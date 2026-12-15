@@ -1,0 +1,1653 @@
+/**
+ * The drive: a side menu (New, My drive, Recent, Starred, Shared, Trash, the space used), the folder with its path, files
+ * and folders as cards or rows, selection, menus, moving, uploads with their progress, previews.
+ *   #/  My drive · #/f/<id> a folder · #/recent · #/starred · #/shared · #/temp (temporary links: assets/temp.js) · #/trash · #/search/<words> · #/vault[/<id>] (vault.js)
+ */
+import { qr } from './qr.js';
+import { ask, btn, renameDialog, bytes, confirm, copyText, ctxAt, dialog, drop, empty, errText, face, fail, h, icon, iconBtn, item, menuAt, mobile, primary, put, segmented, select, toast } from './ui.js';
+import { getLang, has, t, when } from './i18n.js';
+import { eta, duration } from '../../assets/savoffice/eta.js';
+import { S, api, fileUrl, heicThumb, lazyImg, sendCover, setExtraRequests, thumbFor, thumbUrl, upload, onOtherTab } from './store.js';
+import { videoCover } from '../../assets/savoffice/cover.js';
+import { canDecode, decodeJpeg } from '../../assets/savoffice/decode.js';
+import { slots } from '../../assets/savoffice/slots.js';
+import { upPanel } from '../../assets/savoffice/uppanel.js';
+import { askClash } from '../../assets/savoffice/upask.js';
+import { PLACES, brand, commands, credit, go, placeHref, prefs, setPrefs, userMenu } from './account.js';
+import { APPS, KINDS, NAMES, appOf, blankFile, openInApp } from './office.js';
+import { APP_PREVIEW, OFFICE_PREVIEW, contentView, isArchive, lazyApp, lazyFill } from './preview.js';
+import { tempDialog, tempView } from './temp.js';
+import { shareLevels } from '../../assets/savoffice/levels.js';
+import { did, historyDialog, HISTORY_ICON, undoKeys, undoSetup, undoText } from '../../assets/savoffice/undo.js';
+import { pdfView } from '../../assets/savoffice/pdfview.js';
+
+// ------------------------------------------------------------------ small helpers
+
+export { bytes }; // lives in ui.js (the previews use it too); app.js takes it from here
+const ext = (name) => (/\.([a-z0-9]+)$/i.exec(name || '')?.[1] || '').toLowerCase();
+/** What a file is, for its icon, its colour and how it can be shown. */
+/**
+ * Which kinds of files show what is inside them in the cards (Settings → My drive). Off by default (it is slower), except
+ * the pictures peeking out of the folders; the old single switch (previews: true) turns them all on.
+ */
+export const PREVIEW_KINDS = ['images', 'texts', 'office', 'archives', 'folders'];
+export function previewOn(kind) {
+  const p = prefs().previews;
+  if (p === true) return true;
+  if (p && typeof p === 'object' && typeof p[kind] === 'boolean') return p[kind];
+  return kind === 'folders';
+}
+/*
+ * Media detected like SavPhotos: the MIME decides first; when it is missing or generic (octet-stream) the extension does.
+ * Every image/* and video/* and audio/* is shown (the browser decides what it can actually play), so what SavPhotos opens
+ * SavDrive opens too (SVG stays a file: it is blocked inline by the sandbox). Images the browser cannot draw (HEIC…) fall
+ * back to the server thumbnail in the viewer.
+ */
+const EXT_IMG = /^(png|jpe?g|gif|webp|avif|bmp|heic|heif|tiff?)$/;
+const EXT_VIDEO = /^(mp4|mov|m4v|3gp|3gpp|webm|mkv|avi|ogv)$/;
+const EXT_AUDIO = /^(mp3|wav|ogg|oga|flac|m4a|aac|opus)$/;
+const genericMime = (m) => !m || m === 'application/octet-stream' || m === 'binary/octet-stream';
+export function kindOf(it) {
+  if (it.kind === 'folder') return { ic: 'folder', c: it.color || '#5f7d95', k: 'folder' };
+  const m = (it.mime || '').toLowerCase(), e = ext(it.name), g = genericMime(m);
+  if (it.app || appOf(it.name)) return { ic: 'file', c: '#0a6fb0', k: 'office' };
+  if (m === 'image/svg+xml' || (g && e === 'svg')) return { ic: 'file-image', c: '#c45a0c', k: 'file' };
+  if (m.startsWith('image/') || (g && EXT_IMG.test(e))) return { ic: 'file-image', c: '#c45a0c', k: 'image' };
+  if (m.startsWith('video/') || (g && EXT_VIDEO.test(e))) return { ic: 'file-video', c: '#c93a2f', k: 'video' };
+  if (m.startsWith('audio/') || (g && EXT_AUDIO.test(e))) return { ic: 'file-audio', c: '#86329e', k: 'audio' };
+  if (m === 'application/pdf' || (g && e === 'pdf')) return { ic: 'file-text', c: '#c62f3b', k: 'pdf' };
+  if (/^(xlsx|xls|ods|csv|tsv)$/.test(e)) return { ic: 'table-2', c: '#4d7c0f', k: e === 'csv' || e === 'tsv' ? 'text' : 'file' };
+  if (/^(pptx|ppt|odp|key)$/.test(e)) return { ic: 'presentation', c: '#6d3bef', k: 'file' };
+  if (/^(docx|doc|odt|rtf|pages|epub)$/.test(e)) return { ic: 'file-text', c: '#1f56d1', k: 'file' };
+  if (/^(zip|rar|7z|tar|gz|tgz|bz2|xz)$/.test(e)) return { ic: 'file-archive', c: '#7b5434', k: 'file' };
+  if (/^(json|js|mjs|ts|html|htm|css|xml|php|py|java|c|cpp|h|rb|go|rs|sh|yml|yaml|sql|kt|swift)$/.test(e)) return { ic: 'file-code', c: '#0b7a87', k: 'text' };
+  if (m.startsWith('text/') || /^(txt|md|log|ini|cfg)$/.test(e)) return { ic: 'file-text', c: '#55646f', k: 'text' };
+  return { ic: 'file', c: '#55646f', k: 'file' };
+}
+const appIcon = (app, size = 40) => h('img', { src: `../${app}/icons/favicon.svg`, alt: '', width: size, height: size, class: 'appic' });
+const FOLDER_COLORS = ['', '#0a6fb0', '#13a079', '#c45a0c', '#c93a2f', '#86329e', '#c2307a', '#b7791f', '#55646f'];
+
+// ------------------------------------------------------------------ uploads: two at a time, in the panel of the uploads (../../assets/savoffice/uppanel.js)
+
+/** The files: {key, file, folder, name, size, sent, state: wait | run | done | error | skip, abort, opts, send, after, top} */
+const queue = [];
+/** What an upload does before its files travel, a row each: looking at what is already there, making its folders. */
+const preps = [];
+let keyN = 0;
+/** How many uploaded files the folder waits for before showing them: one by one up to 30, then 5, 10 or 25 at a time; LIVE_WAIT at most. */
+const liveBatch = (total) => (total <= 30 ? 1 : total <= 100 ? 5 : total <= 500 ? 10 : 25), LIVE_WAIT = 8000;
+let running = false, afterUpload = null, sameForAll = null;
+const panel = upPanel({ h, icon, iconBtn, btn, t });
+/** A file with this name is already in the folder (it arrived after the upload looked): replace it, keep both ("Name (2)"), or leave this one out. */
+function askConflict(name) {
+  if (sameForAll) return Promise.resolve(sameForAll);
+  return new Promise((res) => {
+    let pick = 'skip';
+    const all = h('sav-checkbox', {}, t('conflict_all'));
+    dialog({ title: t('conflict_title'), width: '28rem', body: h('div.form', h('p', t('conflict_text', { name })), all),
+      actions: [{ label: t('conflict_skip'), run: () => { pick = 'skip'; } }, { label: t('conflict_keep'), run: () => { pick = 'keep'; } }, { label: t('conflict_replace'), primary: true, run: () => { pick = 'replace'; } }],
+      onclose: () => { if (all.checked) sameForAll = pick; res(pick); } });
+  });
+}
+let batchStart = 0;
+const pace = eta({ windowMs: 60000, minMs: 4000 }); // the speed of the last minute (../../assets/savoffice/eta.js)
+const sending = (q) => q.state === 'run' || q.state === 'wait';
+/** The bytes of all the files of the panel (those cancelled, failed or skipped left out), and how many have arrived: the bar on top. */
+function totals() {
+  const live = queue.filter((q) => q.state !== 'error' && q.state !== 'skip');
+  return { max: live.reduce((n, q) => n + q.size, 0) || 1, value: live.reduce((n, q) => n + (q.state === 'done' ? q.size : q.state === 'run' ? q.sent : 0), 0), variant: 'primary' };
+}
+/** How long the uploads have been going and, from the speed of the last minute, how long they still need. */
+function timing() {
+  const { max: total, value: sent } = totals();
+  pace.add(sent);
+  const left = pace.left(total - sent), parts = [t('up_elapsed', { t: duration((Date.now() - batchStart) / 1000) })];
+  parts.push(left != null ? t('up_left', { t: duration(left) }) : total > sent ? t('up_left_wait') : '');
+  return parts.filter(Boolean).join(' · ');
+}
+/** SavOffice for Mac, Windows and Linux: the uploads going on, for its icon in the menu bar or tray (nothing on the site). */
+let told = false;
+function tellDesktop() {
+  const d = window.SavOfficeDesktop;
+  if (!d?.uploads) return;
+  const live = queue.filter(sending);
+  if (!live.length) { if (told) d.uploads(null); told = false; return; }
+  const all = queue.filter((q) => q.state !== 'error' && q.state !== 'skip');
+  d.uploads({ left: live.length, n: all.length, size: all.reduce((n, q) => n + q.size, 0), sent: all.reduce((n, q) => n + (q.state === 'done' ? q.size : q.state === 'run' ? q.sent : 0), 0) });
+  told = true;
+}
+setInterval(() => { if (queue.some((q) => q.state === 'run')) drawPanel(); else tellDesktop(); }, 1000);
+
+const ORDER = { run: 0, prep: 1, wait: 2, error: 3, skip: 4, done: 5 };
+const MAX_ROWS = 300; // a folder of thousands of files: the panel shows the first ones (what is going on comes first)
+/** The uploads under way (their ctrl stops what they still do before the files travel). */
+const jobs = new Set();
+const cancelOne = (q) => { q.abort.abort(); q.state = 'error'; q.error = t('cancelled'); drawPanel(); };
+function stopAll() {
+  for (const j of jobs) j.ctrl.abort();
+  for (const q of queue) if (sending(q)) { q.abort.abort(); q.state = 'error'; q.error = t('cancelled'); }
+  for (const p of preps) if (p.state === 'prep') { p.state = 'error'; p.note = t('cancelled'); }
+  drawPanel();
+}
+function clearPanel() { queue.length = 0; preps.length = 0; drawPanel(); }
+function drawPanel() {
+  tellDesktop();
+  if (!queue.length && !preps.length) { panel.draw(null); batchStart = 0; pace.reset(); return; }
+  const left = queue.filter(sending).length, done = queue.filter((q) => q.state === 'done').length;
+  const preparing = preps.some((p) => p.state === 'prep');
+  if (left && !batchStart) { batchStart = Date.now(); pace.reset(); }
+  if (!left) batchStart = 0;
+  // what is still going on at the top (the files being sent, the folders being made, then those waiting), what is over under them
+  const all = [...preps, ...queue].sort((a, b) => ORDER[a.state] - ORDER[b.state]);
+  panel.draw({
+    title: left ? t('uploading', { n: left }) : preparing ? t('up_preparing') : t('uploaded', { n: done }),
+    time: left ? timing() : null,
+    bar: left ? totals() : null,
+    // while it uploads: one button stops everything (what is done stays); then the panel can be closed
+    actions: left || preparing ? [{ key: 'stop', label: t('cancel_all'), run: stopAll }] : [{ key: 'close', icon: 'x', label: t('close'), run: clearPanel }],
+    rows: all.slice(0, MAX_ROWS).map((x) => (x.file ? {
+      key: x.key, name: x.name, state: x.state, sent: x.sent, size: x.size,
+      icon: x.state === 'done' ? 'check-circle' : x.state === 'error' ? 'alert-circle' : x.state === 'skip' ? 'ban' : kindOf({ name: x.name, mime: x.file?.type || '' }).ic,
+      note: x.state === 'error' ? x.error : x.state === 'skip' ? x.note || t('conflict_skipped') : x.state === 'done' ? bytes(x.size) + (x.note ? ' · ' + x.note : '') : null,
+      cancel: sending(x) ? { label: t('cancel'), run: () => cancelOne(x) } : null,
+    } : { key: x.key, name: x.name, state: x.state, icon: x.state === 'error' ? 'alert-circle' : x.icon, note: x.note })),
+    more: all.length > MAX_ROWS ? t('up_more', { n: all.length - MAX_ROWS }) : '',
+  });
+}
+// a reload or a closed tab while files are uploading: the browser asks first (what is not sent yet would be lost)
+addEventListener('beforeunload', (e) => { if (queue.some(sending) || preps.some((p) => p.state === 'prep')) { e.preventDefault(); e.returnValue = ''; } });
+
+/** Files the systems leave in folders (macOS, Windows): never uploaded. */
+const JUNK = /^(\.DS_Store|Thumbs\.db|desktop\.ini|\._.*|\.localized|\.Spotlight-V100|\.Trashes|\.fseventsd)$/i;
+/** items: [{file, folder, name, opts, skip, note}]: they join the files already travelling (in the same panel) */
+function enqueue(items) {
+  items = items.filter((x) => !JUNK.test(x.name || x.file.name));
+  if (!items.length) return;
+  for (const x of items) queue.push({ ...x, key: 'f' + ++keyN, name: x.name || x.file.name, size: x.file.size, sent: 0, state: x.skip ? 'skip' : 'wait', abort: new AbortController() });
+  drawPanel();
+  if (!items.some((x) => !x.skip)) return;
+  if (pool && !pool.over) pool.poke(); else run();
+}
+/** How many files travel at the same time (like SavPhotos): chosen by the admins (Admin › Settings, 1–10, 2 at the start: auth.config); one that takes long goes on in an extra slot (../../assets/savoffice/slots.js) */
+const upParallel = () => { const n = Math.round(Number(S.config?.upParallel)); return n >= 1 && n <= 10 ? n : 2; };
+let pool = null;
+async function run() {
+  if (running) return;
+  running = true;
+  // the next file still waiting; its state is set to 'run' before any await, so two slots never take the same one
+  const take = () => { const q = queue.find((x) => x.state === 'wait'); if (q) q.state = 'run'; return q || null; };
+  const send = async (q) => {
+    drawPanel();
+    try {
+      const opts = { name: q.name, signal: q.abort.signal, onProgress: (n) => { q.sent = n; drawPanel(); }, ...(q.opts || {}) };
+      let r;
+      // a video: its cover drawn meanwhile from the file on this device (nothing travels for it), sent once it has arrived
+      // the small picture of what the server cannot read, made here from the file: a frame of a video, a HEIC, a TIFF
+      const qk = kindOf({ name: q.name || q.file.name, mime: q.file.type }).k;
+      const qn = q.name || q.file.name;
+      const cover = q.send ? null : qk === 'video' ? videoCover(q.file) : canDecode(q.file.type, qn) ? decodeJpeg(q.file, q.file.type, qn, 480, 0.8).catch(() => null) : null;
+      // q.send: another way to send it (the Vault encrypts it first, vault.js)
+      try { r = await (q.send || upload)(q.file, q.folder, opts); } catch (e) {
+        if (e.code !== 'name_taken') throw e;
+        const what = await askConflict(q.name);
+        if (what === 'skip') { q.state = 'skip'; drawPanel(); return; }
+        r = await upload(q.file, q.folder, what === 'replace' ? { ...opts, replace: e.data.existing } : { ...opts, conflict: 'rename' });
+      }
+      q.state = 'done';
+      q.item = r.item;
+      if (q.opts?.replace) q.note = t('up_replaced');
+      else if (r.item?.name && r.item.name !== q.name) q.note = t('up_named', { name: r.item.name });
+      if (cover && r.item?.id) await Promise.race([cover.then((b) => (b ? sendCover(r.item.id, b) : null)).catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]);
+      if (r.used !== undefined) setSpace(r.used, r.quota, r.parts, r.sub);
+    } catch (e) {
+      if (q.state !== 'error') { q.state = 'error'; q.error = e.code === 'quota' || e.code === 'vault_quota' ? t(e.code === 'quota' ? 'err_quota_file' : 'err_vault_quota_file', { free: bytes(Math.max(0, (e.data?.quota || 0) - (e.data?.used || 0))) }) : errText(e); }
+    }
+    drawPanel();
+    // the file appears in the folder at once (from the answer of the upload, no other request); the whole list once at the end
+    if (q.state === 'done') (q.after || afterUpload)?.(q);
+  };
+  // files added while the last ones were finishing start in a new round, never left waiting
+  do {
+    pool = slots({ take, work: send, normal: upParallel(), onExtra: setExtraRequests, progress: (q) => [q.sent, q.size] });
+    await pool.done;
+  } while (queue.some((q) => q.state === 'wait'));
+  running = false;
+  afterUpload?.(null);
+  sameForAll = null;
+  const over = () => queue.length && queue.every((q) => q.state === 'done' || q.state === 'skip') && !preps.some((p) => p.state !== 'done') && !jobs.size;
+  if (over()) setTimeout(() => { if (over()) clearPanel(); }, 4000);
+}
+
+/** Files (and folders) dropped from the device: folders are walked, and made again in the drive. */
+async function walkDrop(dt) {
+  const out = [], entries = [...(dt.items || [])].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
+  if (!entries.length) return [...(dt.files || [])].map((file) => ({ file, path: '' }));
+  const readAll = (dir) => new Promise((res) => { const r = dir.createReader(), all = []; const next = () => r.readEntries((list) => { if (!list.length) return res(all); all.push(...list); next(); }, () => res(all)); next(); });
+  const walk = async (e, path) => {
+    if (e.isFile) out.push({ file: await new Promise((res, rej) => e.file(res, rej)), path });
+    else if (e.isDirectory) for (const c of await readAll(e)) await walk(c, path ? `${path}/${e.name}` : e.name);
+  };
+  for (const e of entries) await walk(e, '');
+  return out;
+}
+
+/** A row of the panel for a step before the files travel; done(note) / failed(note) when it is over. */
+function prep(ic, name, note) {
+  const p = { key: 'p' + ++keyN, icon: ic, name, note, state: 'prep' };
+  preps.push(p);
+  drawPanel();
+  return p;
+}
+const prepDone = (p, note, state = 'done') => { p.state = state; p.note = note; drawPanel(); };
+const prepGone = (p) => { const i = preps.indexOf(p); if (i >= 0) preps.splice(i, 1); drawPanel(); };
+const cancelled = () => Object.assign(new Error('cancelled'), { code: 'cancelled', silent: true });
+const lastPart = (p) => p.slice(p.lastIndexOf('/') + 1), parentPath = (p) => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : '');
+const slices = (a, k) => Array.from({ length: Math.ceil(a.length / k) }, (_, i) => a.slice(i * k, i * k + k));
+/** Every folder of the paths (a/b/c gives a, a/b, a/b/c), the outer ones first. */
+const allDirs = (paths) => {
+  const set = new Set();
+  for (const p of paths) if (p) { const parts = p.split('/').filter(Boolean); for (let i = 1; i <= parts.length; i++) set.add(parts.slice(0, i).join('/')); }
+  return [...set].sort((a, b) => a.split('/').length - b.split('/').length || a.localeCompare(b));
+};
+/** Which of the folders and files of an upload are already where it goes (api upload.check), asked in parts. */
+async function lookUp(folder, dirs, files) {
+  const out = { addOnly: false, dirs: {}, files: {} }, K = 5000;
+  for (let i = 0; i === 0 || i < Math.max(dirs.length, files.length); i += K) {
+    const r = await api('upload.check', { folder: folder || null, dirs: dirs.slice(i, i + K), files: files.slice(i, i + K) }, {}, { top: true });
+    if (r.addOnly) return { addOnly: true, dirs: {}, files: {} };
+    Object.assign(out.dirs, r.dirs || {});
+    Object.assign(out.files, r.files || {});
+  }
+  return out;
+}
+/**
+ * Makes the folders of an upload under `parent`, a level at a time (25 in one request, api folder.batch), each a row of the
+ * panel, and returns their ids by path. there: the folders already there to use as they are (path → id); fresh: the
+ * outer folders are made new next to those with the same name ("Name (2)") instead of being used again.
+ */
+async function makeFolders(dirs, parent, there, fresh, job) {
+  const ids = { '': parent };
+  const levels = new Map();
+  for (const d of dirs) { const n = d.split('/').length; levels.set(n, [...(levels.get(n) || []), d]); }
+  for (const [, level] of [...levels].sort((a, b) => a[0] - b[0])) {
+    const todo = [];
+    for (const d of level) {
+      if (there[d]) { ids[d] = there[d]; prep('folder', d, t('up_folder_there')).state = 'done'; continue; }
+      todo.push({ d, row: prep('folder', d, t('up_folder_making')) });
+    }
+    for (const part of slices(todo, 25)) {
+      if (job.ctrl.signal.aborted) throw cancelled();
+      let r;
+      try {
+        r = await api('folder.batch', { items: part.map(({ d }) => ({ parent: ids[parentPath(d)] || null, name: lastPart(d), reuse: !(fresh && !d.includes('/')) })) }, {}, { top: true });
+      } catch (e) { for (const { row } of part) prepDone(row, errText(e), 'error'); throw e; }
+      r.items.forEach((it, i) => {
+        const { d, row } = part[i];
+        if (it.error) { prepDone(row, errText({ code: it.error }), 'error'); return; }
+        ids[d] = it.id;
+        prepDone(row, it.reused ? t('up_folder_there') : it.name !== lastPart(d) ? t('up_folder_made_as', { name: it.name }) : t('up_folder_made'));
+      });
+      // a folder that could not be made: nothing goes on (its files would end up in the wrong place)
+      const bad = r.items.find((it) => it.error);
+      if (bad) throw Object.assign(new Error(bad.error), { code: bad.error, silent: true });
+    }
+  }
+  return ids;
+}
+/**
+ * Some of what is uploaded is already there: asked once, before anything travels. dirs: the outer folders already there;
+ * clash(merge): the files already there (with merge false only those outside the folders, the others go into new ones).
+ * Answers {merge, files: replace | keep | skip}, or null (Cancel: nothing is uploaded).
+ */
+function askPlan(dirs, clash, { vault = false } = {}) {
+  return askClash({ h, put, dialog, t }, dirs, clash, vault ? { replaceT: 'clash_replace_vault_t' } : {});
+}
+/**
+ * An upload from the device (chosen, dropped, pasted): the panel opens at once; first what is already there is looked for
+ * (and asked about once), then the folders are made, each shown, and the files join the queue.
+ * list: [{file, path}] (path: the folders inside the upload that hold the file, "Holidays/2026")
+ */
+async function uploadAll(list, folder) {
+  // the files the systems leave in folders, and the folders of them (__MACOSX), stay out: no empty folder made for them
+  list = list.filter((x) => !JUNK.test(x.file.name) && !/(^|\/)(__MACOSX|\.Spotlight-V100|\.Trashes|\.fseventsd)(\/|$)/.test(x.path || ''));
+  if (!list.length) return;
+  const job = { ctrl: new AbortController() };
+  jobs.add(job);
+  const look = prep('file-search', t('up_look'), t('up_look_t', { n: list.length }));
+  const stop = () => { if (job.ctrl.signal.aborted) throw cancelled(); };
+  try {
+    const fileKey = (x) => (x.path ? x.path + '/' : '') + x.file.name;
+    const dirs = allDirs(list.map((x) => x.path || ''));
+    const found = await lookUp(folder, dirs, list.map(fileKey));
+    stop();
+    const topThere = dirs.filter((d) => !d.includes('/') && found.dirs[d]);
+    const clash = (merge) => list.filter((x) => found.files[fileKey(x)] && (merge || !x.path)).map(fileKey);
+    let plan = { merge: true, files: 'skip' };
+    if (!found.addOnly && (topThere.length || clash(true).length)) {
+      // the panel stays while the question is open, saying what it waits for
+      look.note = t('up_look_ask');
+      drawPanel();
+      plan = await askPlan(topThere, clash);
+      stop();
+      if (!plan) { prepDone(look, t('cancelled'), 'error'); return; } // Cancel: nothing travels
+    }
+    prepGone(look);
+    const ids = await makeFolders(dirs, folder, plan.merge ? found.dirs : {}, !plan.merge, job);
+    stop();
+    if (dirs.length) afterUpload?.(null); // the folders just made show up before their files travel
+    // top: the folder dropped (or chosen) that holds the file, as a card of the folder that is open: its count grows live
+    // a file with no path (pasted with ⌘/Ctrl+V, a screenshot, a text) goes into the folder given, like the others at its top
+    enqueue(list.map((x) => {
+      const base = { file: x.file, folder: ids[x.path || ''] || null, top: x.path ? ids[x.path.split('/')[0]] || null : null };
+      const had = (plan.merge || !x.path) && found.files[fileKey(x)];
+      if (!had) return base;
+      if (plan.files === 'skip') return { ...base, skip: true, note: t('up_skip_there') };
+      return { ...base, opts: plan.files === 'replace' ? { replace: had } : { conflict: 'rename' } };
+    }));
+  } catch (e) {
+    if (look.state === 'prep') prepDone(look, e.code === 'cancelled' ? t('cancelled') : errText(e), 'error');
+    if (e.code !== 'cancelled') fail(e);
+  } finally {
+    jobs.delete(job);
+    drawPanel();
+  }
+}
+// the Vault (vault.js) sends its files through the same panel, with its own q.send and q.after; it makes its own folders
+// (their names are encrypted there) with the same rows in the panel, and asks the same question about what is there
+const upSteps = {
+  start() { const job = { ctrl: new AbortController() }; jobs.add(job); return job; },
+  end(job) { jobs.delete(job); drawPanel(); },
+  prep, done: prepDone, gone: prepGone, ask: askPlan, allDirs, lastPart, parentPath, cancelled,
+};
+export { upSteps };
+export { duration };
+export { enqueue as queueUploads, uploadAll as uploadItems, walkDrop, pick as pickFiles, setSpace as showSpace };
+const pick = (o = {}) => new Promise((res) => {
+  const i = h('input', { type: 'file', multiple: true, webkitdirectory: o.dir || null });
+  i.addEventListener('change', () => res([...i.files]));
+  i.addEventListener('cancel', () => res([]));
+  i.click();
+});
+
+// ------------------------------------------------------------------ the space used, in the side menu
+
+let spaceBox = null;
+/** The space of the whole of SavOffice (one for each person): the bar, and what each app keeps, largest first. */
+// sub: the apps that keep their files in SavDrive (SavPhotos, SavPdfs, SavConverter, SavCompresser), shown under it: their bytes are already in SavDrive's
+const APP_NAMES = { savdrive: 'SavDrive', savphotos: 'SavPhotos', savpdfs: 'SavPdfs', savconverter: 'SavConverter', savcompresser: 'SavCompresser' };
+const partRow = (app, b, cls = 'li') => h(cls, h('img', { src: `../${app}/icons/favicon.svg`, alt: '', width: 16, height: 16 }), h('span', NAMES[app] || APP_NAMES[app] || app), h('b', bytes(b)));
+export const spaceParts = (parts, sub) => Object.entries(parts || {}).filter(([, b]) => b > 0).sort((a, b) => b[1] - a[1]).flatMap(([app, b]) => {
+  const inner = app === 'savdrive' ? Object.entries(sub || {}).filter(([, x]) => x > 0).sort((x, y) => y[1] - x[1]) : [];
+  return [partRow(app, b), ...inner.map(([a, x]) => { const li = partRow(a, x, 'li.qsub'); li.title = t('space_in_drive', { app: APP_NAMES[a] || a }); return li; })];
+});
+export const unlimited = (quota) => quota >= 1e18; // the server sends the largest number it has
+/** 'full', 'low' (5% left, at least 50 MB) or '': the rule of every app (../../assets/savoffice/savoffice.js) */
+const spaceLow = (used, quota) => window.SavOffice?.spaceLevel?.(used, quota) ?? (unlimited(quota) || !quota ? '' : used >= quota ? 'full' : quota - used <= Math.max(quota * 0.05, 52428800) ? 'low' : '');
+function setSpace(used, quota, parts, sub) {
+  if (S.user) { S.user.used = used; S.user.quota = quota; if (parts) S.user.parts = parts; if (sub) S.user.sub = sub; }
+  // the note of every app when little is left (../../assets/savoffice/savoffice.js): told at once after an upload
+  dispatchEvent(new CustomEvent('savoffice-space', { detail: { used, quota } }));
+  if (!spaceBox) return;
+  const pc = unlimited(quota) ? 0 : quota ? Math.min(100, (used / quota) * 100) : 0, list = spaceParts(parts || S.user?.parts, sub || S.user?.sub);
+  put(spaceBox, h('div.qhead', icon('hard-drive'), h('b', t('space'))), unlimited(quota) ? null : h('sav-progress-bar', { value: Math.max(pc, used ? 1 : 0), max: 100, variant: spaceLow(used, quota) === 'full' ? 'danger' : spaceLow(used, quota) ? 'warning' : 'primary', 'aria-label': t('space') }),
+    h('small', unlimited(quota) ? t('space_used_unl', { used: bytes(used) }) + ' · ' + t('unlimited').toLowerCase() : t('space_used', { used: bytes(used), quota: bytes(quota) })), spaceLow(used, quota) ? h('small.qwarn', t(spaceLow(used, quota) === 'full' ? 'space_full' : 'space_low')) : null,
+    list.length > 1 || (list.length === 1 && !Object.keys(parts || S.user?.parts || {}).includes('savdrive')) ? h('ul.qparts', { 'aria-label': t('space_apps') }, list) : null);
+}
+
+// ------------------------------------------------------------------ the screen
+
+const VIEWS = { withme: ['users', 'withme'], recent: ['clock', 'recent'], starred: ['star', 'starred'], shared: ['link', 'shared'], temp: ['timer', 'temp'], trash: ['trash-2', 'trash'] };
+/** The levels on something of somebody else (lib/access.php), from the weakest; the owner can do everything. */
+export const ROLES = ['view', 'read', 'comment', 'add', 'write', 'move', 'delete'];
+const LV = { view: 1, read: 2, comment: 3, add: 4, write: 5, move: 6, delete: 7, owner: 9 };
+const can = (x, need) => (LV[x?.role || 'owner'] || 0) >= LV[need];
+/** What was copied or cut in the drive, to be pasted in another folder: {ids, names, cut}. Kept while the tab lives. */
+const CLIP = 'savdrive-clip';
+const CLIP_MARK = 'savdrive:clip:'; // what goes into the system clipboard when things are copied or cut here
+const clipGet = () => { try { const c = JSON.parse(sessionStorage.getItem(CLIP) || 'null'); return c && Array.isArray(c.ids) && c.ids.length ? c : null; } catch { return null; } };
+const clipSet = (c) => { try { if (c) sessionStorage.setItem(CLIP, JSON.stringify(c)); else sessionStorage.removeItem(CLIP); } catch { /* no storage: nothing to paste later */ } };
+
+// ------------------------------------------------------------------ what the apps of SavOffice keep (office.get)
+
+/** The extension of the files of an app ('savdocuments' → 'savdoc'). */
+const EXT = Object.fromEntries(Object.entries(APPS).map(([e, a]) => [a, e]));
+const appUrl = (app, open = '') => `../${app}/${open || ''}`;
+// they look like the items of the drive (cards, rows), with the role "office": nothing can be done to them here but opening
+const officeFile = (app, d) => ({ id: `o:${app}:${d[0]}`, kind: 'file', name: `${d[1] || '—'}.${EXT[app] || app}`, size: d[3] || 0, updated: d[4], app, role: 'office', office: { app, open: d[5] } });
+const appFolder = (o) => ({ id: 'o:' + o.app, kind: 'folder', name: NAMES[o.app] || o.app, color: '#0a6fb0', count: o.count, size: o.size, updated: o.updated, role: 'office', office: { app: o.app, root: true },
+  peek: (o.peek || []).map((p) => ({ name: `${p.name}.${EXT[o.app] || ''}`, app: o.app })) });
+/** One place inside the folder of an app: its folders (with what they hold, at any depth) and its items, and the path. */
+function officePlace(c, folder) {
+  const ids = new Set(c.folders.map((f) => f[0])), parentOf = (f) => (f[2] && ids.has(f[2]) ? f[2] : null);
+  const where = (d) => (d[2] && ids.has(d[2]) ? d[2] : null); // an item of a folder that is gone is at the top
+  const kids = new Map();
+  for (const f of c.folders) { const p = parentOf(f); if (!kids.has(p)) kids.set(p, []); kids.get(p).push(f); }
+  const inside = (id, depth = 0) => { const list = c.items.filter((d) => where(d) === id); for (const f of depth < 30 ? kids.get(id) || [] : []) list.push(...inside(f[0], depth + 1)); return list; };
+  const here = folder && ids.has(folder) ? folder : null;
+  const folders = (kids.get(here) || []).map((f) => {
+    const all = inside(f[0]).sort((x, y) => String(y[4] || '').localeCompare(String(x[4] || '')));
+    return { id: `o:${c.app}:f:${f[0]}`, kind: 'folder', name: f[1] || '—', color: '#0a6fb0', count: all.length, size: all.reduce((n, d) => n + (d[3] || 0), 0), updated: all[0]?.[4], role: 'office',
+      office: { app: c.app, folder: f[0] }, peek: all.slice(0, 2).map((d) => ({ name: `${d[1]}.${EXT[c.app] || ''}`, app: c.app })) };
+  });
+  const path = [];
+  for (let f = here, i = 0; f && i < 30; i++) { const x = c.folders.find((y) => y[0] === f); if (!x) break; path.unshift({ id: x[0], name: x[1] }); f = parentOf(x); }
+  return { items: [...folders, ...c.items.filter((d) => where(d) === here).map((d) => officeFile(c.app, d))], path, role: 'office', office: c.app };
+}
+
+/** A QR code as SVG (dark on white, with its quiet zone). */
+function qrSvg(text, px = 6) {
+  const m = qr(text), n = m.length, q = 4, size = (n + q * 2) * px;
+  let d = '';
+  m.forEach((row, y) => row.forEach((on, x) => { if (on) d += `M${(x + q) * px} ${(y + q) * px}h${px}v${px}h-${px}z`; }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#141b2b"/></svg>`;
+}
+
+export async function home(root, a, b, c) {
+  // #/o/<app>[/<folder>]: the folder of an app of SavOffice
+  const office = a === 'o' && /^sav[a-z]+$/.test(b || '') ? { app: b, folder: c ? decodeURIComponent(c) : null } : null;
+  const where = office ? 'office' : a === 'f' && b ? b : VIEWS[a] ? a : a === 'search' ? 'search' : a === 'vault' ? 'vault' : 'root';
+  const q = a === 'search' ? decodeURIComponent(b || '') : '';
+  const sel = new Set();
+  let data = { items: [], path: [] }, alive = true, dragging = null;
+
+  // --- header
+  const search = h('sav-input.hsearch', { type: 'search', placeholder: t('search_drive'), value: q, clearable: true, pill: true, 'aria-label': t('search_drive') }, icon('search', { slot: 'prefix' }));
+  let to;
+  search.addEventListener('input', () => { clearTimeout(to); to = setTimeout(() => { const v = search.value.trim(); if (where === 'vault') { if (v) go('#/search/' + encodeURIComponent(v)); return; } if (v) history.replaceState(null, '', '#/search/' + encodeURIComponent(v)); else if (where === 'search') history.replaceState(null, '', '#/'); load(v); }, 300); });
+  search.addEventListener('keydown', (e) => { if (e.key === 'Escape') { search.value = ''; go('#/'); } });
+
+  // --- side menu
+  // the folder new things go into: the open one when this person can write there, otherwise their own My drive
+  // where uploads and new folders go: also a folder shared with "Add only" (the server gives a name already there "(2)")
+  const here = () => (where === 'root' || where === 'search' || VIEWS[where] ? null : can(data, 'add') ? where : null);
+  const writable = () => where === 'root' || (!VIEWS[where] && where !== 'search' && can(data, 'add'));
+  const newMenu = () => {
+    const trig = primary(t('new'), { icon: 'plus', size: 'lg', block: true, slot: 'trigger', class: 'newb' });
+    const d = h('sav-dropdown.newd', { placement: 'bottom-start', 'sheet-on-mobile': true, label: t('new') }, trig,
+      item('folder', 'folder-plus', t('new_folder')), item('files', 'upload', t('upload_files')), item('dir', 'folder-up', t('upload_folder')), item('temp', 'send', t('temp_new_item')), h('sav-divider'), h('sav-menu-label', 'SavOffice'),
+      Object.entries(KINDS).map(([k, x]) => h('sav-menu-item', { value: 'k:' + k }, h('img', { slot: 'prefix', src: `../${x.app}/icons/favicon.svg`, alt: '', width: 20, height: 20, class: 'mimg' }), t(x.k), h('small', { slot: 'suffix', class: 'muted' }, '.' + k))));
+    d.addEventListener('sav-select', (e) => {
+      const v = String(e.detail.value);
+      setTimeout(() => {
+        if (v === 'folder') newFolder();
+        else if (v === 'files') pick().then((fs) => uploadAll(fs.map((file) => ({ file, path: '' })), here()));
+        else if (v === 'dir') pick({ dir: true }).then((fs) => uploadAll(fs.map((file) => ({ file, path: (file.webkitRelativePath || '').split('/').slice(0, -1).join('/') })), here()));
+        else if (v === 'temp') newTemp();
+        else if (v.startsWith('k:')) newOffice(v.slice(2));
+      }, 20);
+    });
+    return d;
+  };
+  const placeOf = () => (VIEWS[where] || where === 'vault' ? where : where === 'search' ? null : 'root');
+  const HOME = window.SavOffice?.home;
+  const navItems = () => {
+    const make = (d) => { const x = item(d.id, d.icon, d.label); x.toggleAttribute('current', d.id === placeOf()); return x; };
+    return HOME ? HOME.menu('savdrive', PLACES(), make, placeOf()) : PLACES().map(make);
+  };
+  const nav = h('sav-menu.dnav', { label: t('my_drive'), selectable: true }, navItems());
+  nav.addEventListener('sav-select', (e) => { if (e.detail.value) go(placeHref(e.detail.value)); });
+  // phones and tablets: the pinned places in the bar at the bottom of SavOffice; the others under "More" (an action sheet)
+  const bottom = () => {
+    if (!window.SavOffice?.bottomNav) return null;
+    const b = HOME ? HOME.bar('savdrive', PLACES()) : { defs: PLACES(), max: 5 };
+    return window.SavOffice.bottomNav({ label: t('places'), current: placeOf(), max: b.max,
+      items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: placeHref(d.id) })),
+      more: [['settings', t('settings'), () => go('#/settings')]] });
+  };
+  let bnav = bottom();
+  const bcurrent = (v) => bnav?.setCurrent(v);
+  spaceBox = h('div.quota');
+  setSpace(S.user.used || 0, S.user.quota || 0, S.user.parts, S.user.sub);
+  // things dragged onto "My drive" move there
+  const dropRoot = () => { const r = nav.querySelector('sav-menu-item[value="root"]'); if (r) dropTarget(r, () => null); };
+  dropRoot();
+  // the places pinned, or their order, chosen again (here, in another tab, from the account): the menus drawn again
+  const onHome = (e) => {
+    if (e.detail?.app !== 'savdrive' || !nav.isConnected) return;
+    nav.replaceChildren(...navItems()); dropRoot();
+    const nb = bottom(); if (bnav && nb) { bnav.replaceWith(nb); bnav = nb; }
+  };
+  addEventListener('savoffice-home', onHome);
+
+  // --- main
+  const head = h('div.dhead'), body = h('div.dbody'), main = h('main.hmain.dmain', head, body);
+  const view = () => prefs().view || (mobile() ? 'list' : 'grid');
+  const sortBy = () => prefs().sort || 'name';
+
+  const ipanel = h('aside.ipanel', { 'aria-label': t('details') });
+  const newSlot = where === 'vault' ? h('div.newd') : newMenu(); // the Vault puts its own New there
+  const hbody = h('div.hbody' + (prefs().info && !mobile() && where !== 'vault' ? '.withinfo' : ''), h('nav.hside', newSlot, nav, spaceBox), main, ipanel);
+  put(root, h('div.home.drive', h('header.htop', brand(), search, h('div.spacer'), userMenu()), hbody, credit(), bnav));
+  document.title = 'SavDrive';
+  // the Vault: the same side menu, everything else of its own (encrypted in the browser, vault.js)
+  if (where === 'vault') {
+    // the right button on the places of the side menu, as in the rest of the drive: open it, and pin it or move it (SavOffice.home)
+    nav.addEventListener('contextmenu', (e) => {
+      const place = e.target.closest('sav-menu-item[value]');
+      if (!place || !nav.contains(place)) return;
+      e.preventDefault();
+      const v = place.getAttribute('value'), homeItems = HOME?.context?.(e.target, { open: false }) || [];
+      const label = [...place.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() || place.textContent.trim();
+      ctxAt(e.clientX, e.clientY, v === 'so-hm-more' ? homeItems : [['folder-open', t('open'), () => go(placeHref(v))], ...(homeItems.length ? ['-', ...homeItems] : [])], { label });
+    });
+    const { vaultHome } = await import('./vault.js');
+    const stop = await vaultHome({ page: root.firstElementChild, hbody, head, body, main, newSlot, folder: b ? decodeURIComponent(b) : null });
+    return () => { stop?.(); spaceBox = null; removeEventListener('savoffice-home', onHome); };
+  }
+
+  // files and folders dropped from the device anywhere on the page: into the folder that is open, or the folder card under
+  // them (the veil of every app says which one: SavOffice.dropOpen)
+  // (the cards of the apps of SavOffice are not folders to upload into)
+  const folderAt = (e) => { const n = e.target.closest?.('[data-folder]'), x = n && data.items.find((y) => y.kind === 'folder' && y.id === n.dataset.folder); return x ? { node: n, name: x.name, id: x.id } : null; };
+  const stopDrop = window.SavOffice?.dropOpen?.({ icon: 'upload',
+    when: () => hbody.isConnected && !dragging && where !== 'trash' && (writable() || !!VIEWS[where]),
+    title: () => (where === 'temp' ? t('temp_drop_page') : ''), note: () => t(where === 'temp' ? 'temp_drop_help' : 'up_drop_note'), fail,
+    into: (e) => {
+      if (where === 'temp') return null;
+      return folderAt(e) || { name: here() ? data.path?.at(-1)?.name : t('my_drive') };
+    },
+    drop: async (e) => {
+      if (where === 'temp') return newTemp([...(e.dataTransfer.files || [])]); // dropped on "Temporary": files of a new temporary link
+      const to = folderAt(e)?.id ?? here();
+      uploadAll(await walkDrop(e.dataTransfer), to);
+    },
+  });
+  // Ctrl/⌘+V on the folder: a copied file (or a screenshot) is uploaded; copied text becomes a .txt. Into the open folder,
+  // or a new temporary link when on "Temporary". A paste into a field, a dialog or an editable area is left alone.
+  const onPaste = (e) => {
+    if (e.target.closest?.('sav-input, input, textarea, sav-dialog, [contenteditable]')) return;
+    if (document.querySelector('sav-dialog')) return;
+    if (where === 'trash' || (!writable() && !VIEWS[where])) return;
+    const dt = e.clipboardData;
+    if (!dt) return;
+    // things of the drive put aside: pasted here when the system clipboard holds nothing else, or the mark written into it
+    // when they were put aside (copied or cut); something copied afterwards (a text, a picture) is pasted instead
+    const txt = dt.getData('text/plain'), c = clipGet();
+    if (txt.startsWith(CLIP_MARK)) { e.preventDefault(); if (c && writable()) clipPaste(here()); return; }
+    if (c && writable() && !dt.files.length && !txt) { e.preventDefault(); clipPaste(here()); return; }
+    const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const files = [...(dt.items || [])].filter((it) => it.kind === 'file').map((it) => it.getAsFile()).filter(Boolean);
+    if (files.length) {
+      e.preventDefault();
+      const ext = (m) => ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/avif': 'avif', 'image/svg+xml': 'svg' }[m] || (String(m).split('/')[1] || 'bin'));
+      const list = files.map((f, i) => (f.name && f.name.toLowerCase() !== 'image.png' ? f : new File([f], `${t('paste_image')} ${stamp()}${i ? '-' + (i + 1) : ''}.${ext(f.type || '')}`, { type: f.type })));
+      return where === 'temp' ? newTemp(list) : uploadAll(list.map((f) => ({ file: f })), here());
+    }
+    const text = dt.getData('text/plain');
+    if (text && text.trim()) {
+      e.preventDefault();
+      const first = text.trim().split('\n')[0].replace(/[\\/:*?"<>|\x00-\x1F]+/g, ' ').trim().slice(0, 40);
+      const f = new File([text], `${first || t('paste_text')}.txt`, { type: 'text/plain' });
+      return where === 'temp' ? newTemp([f]) : uploadAll([{ file: f }], here());
+    }
+  };
+  addEventListener('paste', onPaste);
+  const onKey = (e) => {
+    if (e.target.closest?.('sav-input, input, textarea, sav-dialog')) return;
+    if ((e.key === 'Delete' || e.key === 'Backspace') && sel.size && where !== 'trash') { e.preventDefault(); trash([...sel]); }
+    else if (e.key === 'Escape' && sel.size) { sel.clear(); draw(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key === 'a') { e.preventDefault(); data.items.forEach((x) => sel.add(x.id)); draw(); }
+    else if ((e.ctrlKey || e.metaKey) && (e.key === 'c' || e.key === 'x') && sel.size && where !== 'trash' && !String(getSelection())) { // the selected things are put aside, as the menu does
+      const chosen = data.items.filter((x) => sel.has(x.id)), cut = e.key === 'x';
+      if (chosen.length && (cut ? chosen.every((x) => can(x, 'move') && !x.special) : chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special))) { clipTake(chosen, cut); keyTook = true; }
+    }
+  };
+  // the copy / cut of the keys: the mark of what was put aside goes into the system clipboard, in place of what it held
+  let keyTook = false;
+  const onCopy = (e) => { if (!keyTook) return; keyTook = false; const c = clipGet(); if (c?.tok && e.clipboardData) { e.preventDefault(); e.clipboardData.setData('text/plain', c.tok); } };
+  addEventListener('copy', onCopy);
+  addEventListener('cut', onCopy);
+  addEventListener('keydown', onKey);
+  // undo (../../assets/savoffice/undo.js): the messages of this app, and ⌘/Ctrl+Z while the drive is on screen
+  undoSetup({ toast, fail });
+  if (!window.__soUndoKeys) { window.__soUndoKeys = true; undoKeys(() => !!document.querySelector('.drive .dhead')); }
+
+  // a drag on the empty space of the folder draws a rectangle that chooses what it touches (with Ctrl/⌘ or Shift it
+  // adds to what is already chosen); a press there without moving lets the choice go. Nothing of the page is selected as text.
+  main.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.pointerType !== 'mouse' || e.target.closest('[data-id], sav-button, sav-checkbox, sav-dropdown, sav-breadcrumb, button, a, sav-input, sav-radio-group, .offrow, sav-alert')
+      || e.composedPath().some((n) => n.getAttribute?.('part') === 'header')) return; // the head of a section that folds (appsFold)
+    e.preventDefault();
+    getSelection()?.removeAllRanges();
+    const x0 = e.clientX, y0 = e.clientY, keep = e.ctrlKey || e.metaKey || e.shiftKey, base = new Set(keep ? sel : []);
+    const box = h('div.band'), nodes = [...body.querySelectorAll('[data-id]')].filter((n) => !n.dataset.id.startsWith('o:')).map((n) => [n, n.getBoundingClientRect()]); // what the apps keep is not chosen
+    let moved = false;
+    const pick = (ev) => {
+      const l = Math.min(x0, ev.clientX), r = Math.max(x0, ev.clientX), t0 = Math.min(y0, ev.clientY), b = Math.max(y0, ev.clientY);
+      if (!moved && r - l < 5 && b - t0 < 5) return;
+      if (!moved) { moved = true; document.body.append(box); }
+      Object.assign(box.style, { left: l + 'px', top: t0 + 'px', width: r - l + 'px', height: b - t0 + 'px' });
+      sel.clear();
+      base.forEach((id) => sel.add(id));
+      for (const [n, rc] of nodes) {
+        const hit = rc.left < r && rc.right > l && rc.top < b && rc.bottom > t0;
+        if (hit) sel.add(n.dataset.id);
+        const on = sel.has(n.dataset.id);
+        n.classList.toggle('on', on);
+        const c = n.querySelector('sav-checkbox.pick');
+        if (c) c.checked = on;
+      }
+    };
+    const up = () => {
+      removeEventListener('pointermove', pick);
+      removeEventListener('pointerup', up);
+      box.remove();
+      if (!moved && !keep && sel.size) sel.clear();
+      draw();
+    };
+    addEventListener('pointermove', pick);
+    addEventListener('pointerup', up);
+  });
+
+  // the right button: a menu of SavDrive that depends on where it is pressed (text fields keep the menu of the browser)
+  const editable = (e) => e.composedPath().some((n) => n.localName && (/^(input|textarea|sav-input|sav-textarea|sav-search)$/.test(n.localName) || n.isContentEditable));
+  const selMenu = () => {
+    const chosen = data.items.filter((x) => sel.has(x.id)), ids = [...sel], allStar = chosen.every((x) => x.starred), all = (need) => chosen.every((x) => can(x, need));
+    return [{ head: t('n_selected', { n: ids.length }) }, ...(where === 'trash'
+      ? [['rotate-ccw', t('restore'), () => restore(ids)], '-', ['trash-2', t('delete_forever'), () => destroy(ids), { danger: true }]]
+      : [chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special) ? ['copy', t('copy'), () => clipTake(chosen, false), { kbd: 'Mod+C' }] : null,
+        chosen.every((x) => can(x, 'move') && !x.special) ? ['scissors', t('cut'), () => clipTake(chosen, true), { kbd: 'Mod+X' }] : null,
+        chosen.every((x) => x.kind === 'file' && can(x, 'write')) ? ['copy-plus', t('duplicate'), () => chosen.reduce((p, x) => p.then(() => copy(x)), Promise.resolve())] : null,
+        all('move') ? ['folder-input', t('move'), () => moveDialog(ids)] : null, all('owner') ? [allStar ? 'star-off' : 'star', t(allStar ? 'unstar' : 'star'), () => star(ids, !allStar)] : null,
+        all('owner') && !chosen.some((x) => x.special) ? ['send', t('temp_link'), () => tempLinkOf(chosen)] : null, all('read') ? ['download', t('download'), () => downloadAll(chosen)] : null,
+        chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && convertible(x)) ? ['arrow-right-left', t('cv_with'), () => convertWith(chosen)] : null,
+        chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && compressible(x)) ? ['shrink', t('cp_with'), () => compressWith(chosen)] : null,
+        all('delete') ? '-' : null, all('delete') ? ['trash', t('to_trash'), () => trash(ids), { danger: true }] : null]),
+    '-', ['x', t('clear_sel'), () => { sel.clear(); draw(); }]];
+  };
+  const upHere = (folder) => [['folder-plus', t('new_folder'), () => newFolder(folder)], ['upload', t('upload_files'), () => pick().then((fs) => uploadAll(fs.map((file) => ({ file, path: '' })), folder))],
+    ['folder-up', t('upload_folder'), () => pick({ dir: true }).then((fs) => uploadAll(fs.map((file) => ({ file, path: (file.webkitRelativePath || '').split('/').slice(0, -1).join('/') })), folder))]];
+  const areaMenu = () => {
+    const viewSort = [{ head: t('view') }, ['grid', t('v_grid'), () => { setPrefs({ view: 'grid' }).catch(() => {}); draw(); }, { check: view() === 'grid' }], ['list', t('v_list'), () => { setPrefs({ view: 'list' }).catch(() => {}); draw(); }, { check: view() === 'list' }],
+      { head: t('sort') }, ...['name', 'updated', 'size'].map((k) => ['', t('sort_' + k), () => { setPrefs({ sort: k }).catch(() => {}); draw(); }, { check: sortBy() === k }])];
+    const all = data.items.length ? ['square-check', t('select_all'), () => { data.items.forEach((x) => sel.add(x.id)); draw(); }, { kbd: 'Mod+A' }] : null;
+    const refresh = ['refresh-cw', t('refresh'), () => load(search.value.trim(), true)];
+    if (where === 'trash') return [all, '-', ...viewSort, '-', refresh, ...(data.items.length ? ['-', ['trash-2', t('empty_trash'), emptyTrash, { danger: true }]] : [])];
+    if (where === 'temp' && !data.q) return [['send', t('temp_new'), () => newTemp()], '-', refresh];
+    if (VIEWS[where] || data.q) return [all, '-', ...viewSort, '-', refresh];
+    if (!writable()) return [all, '-', ...viewSort, '-', refresh];
+    return [...(clipGet() ? [['clipboard-paste', t('paste_n', { n: clipGet().ids.length }), () => clipPaste(here()), { kbd: 'Mod+V' }], '-'] : []), ...upHere(here()), '-', { head: 'SavOffice' }, ...Object.entries(KINDS).map(([k, x]) => ['file-plus', t(x.k), () => newOffice(k)]), '-', all, '-', ...viewSort, '-', refresh];
+  };
+  const placesMenu = () => [...PLACES().map((d) => [d.icon, d.label, () => go(placeHref(d.id))]),
+    '-', ['settings', t('settings'), () => go('#/settings')], S.user.master ? ['shield', t('admin'), () => go('#/admin')] : null, ['refresh-cw', t('refresh'), () => load(search.value.trim(), true)]];
+  const onMenu = (e) => {
+    if (editable(e) || e.target.closest('sav-dialog, sav-popover, sav-dropdown, .ctxm')) return;
+    e.preventDefault();
+    const at = (items, label) => ctxAt(e.clientX, e.clientY, items, { label });
+    const it = e.target.closest('[data-id]');
+    if (it) {
+      const x = data.items.find((y) => y.id === it.dataset.id) || data.extra?.find((y) => y.id === it.dataset.id);
+      if (!x) return;
+      if (sel.has(x.id) && sel.size > 1) return at(selMenu(), t('n_selected', { n: sel.size }));
+      return at(menuOf(x), x.name);
+    }
+    const crumb = e.target.closest('[data-crumb]');
+    if (crumb) {
+      if (crumb.dataset.crumb === 'withme') return at([['folder-open', t('open'), () => go('#/withme')]], crumb.textContent);
+      const id = crumb.dataset.crumb === 'root' ? null : crumb.dataset.crumb, mine = !data.sharedRoot;
+      return at([['folder-open', t('open'), () => go(id ? '#/f/' + id : '#/')], ...(mine || (id === where && writable()) ? ['-', ...upHere(id)] : [])], crumb.textContent);
+    }
+    const place = e.target.closest('sav-menu-item[value]');
+    // pin, move, customise the sections of the side menu (SavOffice.home)
+    const homeItems = HOME?.context?.(e.target, { open: false }) || [];
+    if (place && nav.contains(place) && place.getAttribute('value') === 'so-hm-more') return at(homeItems, place.firstChild?.textContent?.trim() || t('places'));
+    if (place && nav.contains(place)) {
+      const v = place.getAttribute('value'), to = v === 'root' ? '#/' : '#/' + v;
+      const emptyIt = async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t'), t('empty_trash')))) return; const r = await api('trash.empty', {}); setSpace(r.used, r.quota, r.parts, r.sub); if (where === 'trash') load('', true); };
+      const items = [['folder-open', t('open'), () => go(to)]];
+      if (v === 'root') items.push('-', ...upHere(null));
+      if (v === 'trash') items.push('-', ['trash-2', t('empty_trash'), emptyIt, { danger: true }]);
+      if (v === 'temp') items.push('-', ['send', t('temp_new'), () => newTemp()]);
+      if (homeItems.length) items.push('-', ...homeItems);
+      return at(items, [...place.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim() || place.textContent.trim());
+    }
+    if (e.target.closest('.newd')) return at(upHere(here()).concat([['send', t('temp_new_item'), () => newTemp()], '-', { head: 'SavOffice' }], Object.entries(KINDS).map(([k, x]) => ['file-plus', t(x.k), () => newOffice(k)])), t('new'));
+    // a thing drawn by another module that says what can be done with it (a temporary link: assets/temp.js)
+    for (let n = e.target; n && n !== main && main.contains(n); n = n.parentElement) if (typeof n.soMenu === 'function') return at(n.soMenu(), n.getAttribute('aria-label') || '');
+    if (spaceBox && spaceBox.contains(e.target)) return at([['trash-2', t('trash'), () => go('#/trash')], ['settings', t('space'), () => go('#/settings/space')]], t('space'));
+    if (main.contains(e.target)) { if (sel.size > 1) return at(selMenu(), t('n_selected', { n: sel.size })); return at(areaMenu(), t('my_drive')); }
+    return at(placesMenu(), 'SavDrive');
+  };
+  const page = root.firstElementChild; // before the menu of the app (app.js, on root), which then sees it handled
+  page.addEventListener('contextmenu', onMenu);
+  // q: a file just uploaded (it appears here if it went into this folder); null: the list again, from the server.
+  // Shown one by one for a few files, in groups for many (liveBatch: 5, 10 or 25), never waiting more than LIVE_WAIT
+  let fresh = [], freshTimer = 0;
+  const showFresh = () => {
+    clearTimeout(freshTimer);
+    freshTimer = 0;
+    if (!alive || !fresh.length) { fresh = []; return; }
+    const here = where === 'root' ? null : where;
+    for (const q of fresh) {
+      // a file that went inside a folder shown here (an uploaded folder): its card counts it
+      const card = q.top && q.top !== here ? data.items.find((x) => x.id === q.top && x.kind === 'folder') : null;
+      if (card) { card.count = (card.count || 0) + 1; card.size = (card.size || 0) + (q.size || 0); continue; }
+      if ((q.folder || null) !== here) continue;
+      const i = data.items.findIndex((x) => x.id === q.item.id);
+      if (i >= 0) data.items[i] = { ...data.items[i], ...q.item }; else data.items.push({ ...q.item, role: data.sharedRoot ? data.role || 'write' : 'owner' });
+    }
+    fresh = [];
+    draw();
+  };
+  afterUpload = (q) => {
+    if (!alive) return;
+    if (!q) { fresh = []; clearTimeout(freshTimer); freshTimer = 0; load(search.value.trim(), true); return; }
+    if (!q.item || data.q || VIEWS[where]) return;
+    fresh.push(q);
+    if (fresh.length >= liveBatch(queue.length)) showFresh(); else if (!freshTimer) freshTimer = setTimeout(showFresh, LIVE_WAIT);
+  };
+
+  // ---------------------------------------------------------------- loading and drawing
+
+  async function load(qq = q, quiet = false) {
+    // "Temporary": the temporary links, drawn by assets/temp.js
+    if (where === 'temp' && !qq) { data = { items: [], path: [] }; sel.clear(); setCommands([]); return tempView({ head, body, reload: () => load('', true), space: spaceOf }); }
+    if (!quiet) put(body, h('div.dwait', h('sav-spinner', { style: 'font-size:2rem' })));
+    try {
+      if (office && !qq) data = officePlace(await api('office.get', undefined, { app: office.app }), office.folder);
+      else data = await api('drive.list', undefined, qq ? { q: qq } : { in: where === 'search' || office ? 'root' : where });
+      data.q = qq;
+      if (!alive) return;
+      if (typeof data.office !== 'string') setSpace(data.used, data.quota, data.parts, data.sub);
+      // inside somebody else's folder the place is "Shared with me"
+      if (!VIEWS[where] && where !== 'search') { nav.querySelectorAll('sav-menu-item').forEach((m) => m.toggleAttribute('current', m.getAttribute('value') === (data.sharedRoot ? 'withme' : 'root'))); bcurrent(data.sharedRoot ? 'withme' : 'root'); }
+      for (const id of [...sel]) if (!data.items.some((x) => x.id === id)) sel.delete(id);
+      draw();
+    } catch (e) {
+      if (!alive) return;
+      if (e.code === 'not_found' || e.code === 'in_trash') { toast(t(office ? 'office_gone' : 'err_folder_gone', { app: NAMES[office?.app] || '' }), 'neutral'); go('#/'); return; }
+      put(body, empty('cloud-off', errText(e), '', btn(t('retry'), { onclick: () => load(qq) })));
+    }
+  }
+
+  function title() {
+    if (data.q) return h('h1', t('results_for', { q: data.q }));
+    if (typeof data.office === 'string') {
+      // My drive › the app › its folders; and a way to the app itself
+      const app = data.office, crumbs = [{ href: '#/', name: t('my_drive') }, { href: '#/o/' + app, name: NAMES[app] || app }, ...data.path.map((f) => ({ href: `#/o/${app}/${encodeURIComponent(f.id)}`, name: f.name }))];
+      return h('div.crumbwrap', h('sav-breadcrumb.crumbs', { label: t('path') }, crumbs.map((x, i) => h('sav-breadcrumb-item', { href: i === crumbs.length - 1 ? null : x.href }, x.name))),
+        h('sav-badge.lvl', { variant: 'neutral', appearance: 'soft', pill: true, title: t('office_note', { app: NAMES[app] || app }) }, appIcon(app, 14), t('office_badge')));
+    }
+    if (VIEWS[where]) return h('h1', t(VIEWS[where][1]));
+    // somebody else's folder starts from "Shared with me"
+    const crumbs = [data.sharedRoot ? { id: 'withme', name: t('withme') } : { id: null, name: t('my_drive') }, ...(data.path || [])];
+    // your folder, shared here or from a folder above: said once, inside the name of the folder (the last step of the
+    // path), a button to «Manage people and levels» of this folder
+    const hs = data.here, n = hs ? (hs.people || 0) + (hs.peopleUp || 0) : 0;
+    const shTitle = n ? (hs.people ? t('chip_shared') : t('chip_shared_from', { name: hs.upFrom?.name || '' })) + ' · ' + (n === 1 ? t('chip_1') : t('chip_n', { n })) + ' — ' + t('people_manage') : '';
+    const chip = n && where !== 'root' ? h('button.shchip' + (hs.people ? '' : '.up'), { type: 'button', title: shTitle, 'aria-label': shTitle, onclick: (e) => { e.stopPropagation(); peopleDialog({ id: where, kind: 'folder', name: data.path?.at(-1)?.name || '', people: hs.people, peopleUp: hs.peopleUp }); } },
+      icon('users'), h('span', String(n))) : null;
+    const bc = h('sav-breadcrumb.crumbs', { label: t('path') }, crumbs.map((c, i) => { const x = h('sav-breadcrumb-item', { href: i === crumbs.length - 1 ? null : c.id === 'withme' ? '#/withme' : c.id ? '#/f/' + c.id : '#/', 'data-crumb': c.id || 'root' }, c.name, i === crumbs.length - 1 ? chip : null); if (i < crumbs.length - 1 && c.id !== 'withme' && (!data.sharedRoot || can(data, 'move'))) dropTarget(x, () => c.id); return x; }));
+    const lvl = data.sharedRoot && data.role && data.role !== 'owner' ? h('sav-badge.lvl', { variant: 'neutral', appearance: 'soft', pill: true, title: t('lv_' + data.role + '_t') }, icon('users'), t('lv_' + data.role)) : null;
+    return h('div.crumbwrap', bc, lvl);
+  }
+
+  function draw() {
+    if (where === 'temp' && !data.q) return; // assets/temp.js draws it
+    const items = sorted(data.items);
+    setCommands(items);
+    drawInfo();
+    // My drive: a folder for each app of SavOffice that keeps something; a search: what the apps keep, too
+    const apps = [...items.filter((x) => x.special), ...(data.office && typeof data.office !== 'string' ? data.office : []).map(appFolder)];
+    const hits = (data.officeHits || []).map((d) => officeFile(d.app, [d.id, d.title, d.folder, d.size, d.updated, d.open]));
+    data.extra = [...apps, ...hits];
+    const folders = items.filter((x) => x.kind === 'folder' && !x.special), files = [...items.filter((x) => x.kind === 'file'), ...hits];
+    // header: the path or the name of the view, or what can be done with the chosen items
+    if (sel.size) {
+      const chosen = data.items.filter((x) => sel.has(x.id)), allStar = chosen.every((x) => x.starred), one = chosen.length === 1 ? chosen[0] : null;
+      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); draw(); }), h('b', t('n_selected', { n: sel.size })), h('span.grow'), infoBtn(),
+        where === 'trash' ? [btn(t('restore'), { icon: 'rotate-ccw', size: 'sm', onclick: () => restore([...sel]) }), btn(t('delete_forever'), { icon: 'trash-2', size: 'sm', variant: 'danger', onclick: () => destroy([...sel]) })]
+          : [chosen.every((x) => can(x, 'read')) ? iconBtn('download', chosen.length > 1 ? t('download_n', { n: chosen.length }) : t('download'), () => downloadAll(chosen)) : null,
+            chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && convertible(x)) ? iconBtn('arrow-right-left', t('cv_with'), () => convertWith(chosen)) : null,
+            chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && compressible(x)) ? iconBtn('shrink', t('cp_with'), () => compressWith(chosen)) : null,
+            one && can(one, 'owner') ? iconBtn('user-plus', t(one.people || one.peopleUp ? 'people_manage' : 'people'), () => peopleDialog(one)) : null,
+            one && can(one, 'owner') && !one.special ? iconBtn('link', t(one.shared ? 'link_manage' : 'share_link'), () => shareDialog(one)) : null,
+            chosen.every((x) => can(x, 'move')) ? iconBtn('folder-input', t('move'), () => moveDialog([...sel])) : null,
+            chosen.every((x) => can(x, 'owner')) ? iconBtn(allStar ? 'star-off' : 'star', t(allStar ? 'unstar' : 'star'), () => star([...sel], !allStar)) : null,
+            chosen.every((x) => can(x, 'owner') && !x.special) ? iconBtn('send', t('temp_link'), () => tempLinkOf(chosen)) : null, chosen.every((x) => can(x, 'delete')) ? iconBtn('trash', t('to_trash'), () => trash([...sel])) : null]));
+    } else {
+      put(head, title(), h('span.grow'),
+        where === 'trash' && items.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: emptyTrash }) : null,
+        typeof data.office === 'string' ? btn(t('open_app', { app: NAMES[data.office] || data.office }), { icon: 'external-link', size: 'sm', appearance: 'outline', onclick: () => window.open(appUrl(data.office), '_blank', 'noopener') }) : null,
+        typeof data.office === 'string' ? null : infoBtn(), iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog()), dropSort(), segmented(t('view'), view(), [['grid', 'grid', t('v_grid')], ['list', 'list', t('v_list')]], (v) => { setPrefs({ view: v }).catch(() => {}); draw(); }));
+    }
+    // what to say when there is nothing of the person's own here (also under the folders of the apps in My drive)
+    const emptyState = () => (data.q ? empty('search', t('no_results'), t('no_results_t'))
+        : typeof data.office === 'string' ? empty('folder', t('folder_empty'), '')
+        : where === 'trash' ? empty('trash-2', t('trash_empty'), t('trash_empty_t'))
+          : where === 'starred' ? empty('star', t('no_starred'), t('no_starred_t'))
+            : where === 'shared' ? empty('link', t('no_shared'), t('no_shared_t'))
+              : where === 'withme' ? empty('users', t('no_withme'), t('no_withme_t'))
+                : !writable() ? empty('folder', t('folder_empty'), '')
+              : where === 'recent' ? empty('clock', t('no_recent'), t('no_recent_t'))
+                : empty('upload', t(data.path?.length ? 'folder_empty' : 'drive_empty'), t(data.path?.length ? 'folder_empty_t' : 'drive_empty_t'), h('div.prow.wrap.cen', primary(t('upload_files'), { icon: 'upload', onclick: () => pick().then((fs) => uploadAll(fs.map((file) => ({ file, path: '' })), here())) }), btn(t('new_folder'), { icon: 'folder-plus', onclick: () => newFolder() }))));
+    if (!items.length && !apps.length && !hits.length) {
+      put(body, where === 'trash' ? null : officeRow(), h('div.dempty', emptyState()));
+      return;
+    }
+    // only the folders of the apps (SavPhotos, SavPdfs, SavConverter, SavCompresser, the documents of SavOffice): the empty state below them all the same
+    const none = !folders.length && !files.length ? h('div.dempty', emptyState()) : null;
+    const note = where === 'trash' ? h('sav-alert.tnote', { variant: 'neutral' }, t('trash_note')) : null;
+    if (view() === 'list') {
+      const rest = [...items.filter((x) => !x.special), ...hits];
+      put(body, note, !VIEWS[where] && !office && !data.q && !data.path?.length ? officeRow() : null, apps.length ? appsFold(h('div.dlist', { role: 'list' }, apps.map(row))) : null,
+        rest.length ? h('div.dlist', { role: 'list' }, h('div.lhead', h('span'), h('span', t('name')), h('span.lc-m', t(where === 'trash' ? 'trashed' : where === 'recent' ? 'r_last' : 'modified')), h('span.lc-s', t('size')), h('span')), rest.map(row)) : none);
+    } else {
+      put(body, note, !VIEWS[where] && !office && !data.q && !data.path?.length ? officeRow() : null,
+        apps.length ? appsFold(h('div.dgrid.fgrid', { role: 'list' }, apps.map(card))) : null,
+        folders.length ? [h('h2.dsec', t('folders')), h('div.dgrid.fgrid', { role: 'list' }, folders.map(card))] : null,
+        files.length ? [h('h2.dsec', t('files')), h('div.dgrid', { role: 'list' }, files.map(card))] : null, none);
+    }
+  }
+
+  /**
+   * The section of the apps (SavOffice, and the folders of SavPhotos, SavPdfs, SavConverter and SavCompresser): it folds away with its head (a button
+   * with aria-expanded, from sav-details), and stays as it was left (the settings of the app: foldApps).
+   */
+  function appsFold(content, summary = t('office_apps'), key = 'foldApps') {
+    const d = h('sav-details.dfold', { summary, appearance: 'plain', open: !prefs()[key] || null }, content);
+    // only its own events: the menus of the cards inside it say sav-show / sav-hide too
+    d.addEventListener('sav-show', (e) => { if (e.target === d) setPrefs({ [key]: false }).catch(() => {}); });
+    d.addEventListener('sav-hide', (e) => { if (e.target === d) setPrefs({ [key]: true }).catch(() => {}); });
+    return d;
+  }
+
+  /** What the search of actions (⌘J / Ctrl+J) offers here: new things, the places, the items of this folder or view. */
+  function setCommands(items) {
+    const upFiles = () => pick().then((fs) => uploadAll(fs.map((file) => ({ file, path: '' })), here()));
+    const upDir = () => pick({ dir: true }).then((fs) => uploadAll(fs.map((file) => ({ file, path: (file.webkitRelativePath || '').split('/').slice(0, -1).join('/') })), here()));
+    commands(where === 'trash' || (!writable() && where !== 'temp') ? null : [t('new'), [['folder-plus', t('new_folder'), () => newFolder()], ['upload', t('upload_files'), upFiles], ['folder-up', t('upload_folder'), upDir], ['send', t('temp_new_item'), () => newTemp()],
+        ...Object.entries(KINDS).map(([k, x]) => ['file-plus', t('new_kind', { kind: t(x.k) }), () => newOffice(k), null, x.name])]],
+      [t('places'), [...PLACES().map((d) => [d.icon, d.label, placeHref(d.id)]),
+        where === 'trash' && items.length ? ['trash-2', t('empty_trash'), emptyTrash] : null]],
+      items.length ? [t('in_here'), items.slice(0, 60).map((x) => [x.kind === 'folder' ? 'folder' : kindOf(x).ic, x.name, () => open(x), null, x.kind === 'folder' ? t('folder_l') : bytes(x.size)])] : null);
+  }
+
+  // ---------------------------------------------------------------- the panel of details (on the right; a window on phones)
+
+  const infoOpen = () => hbody.classList.contains('withinfo');
+  const infoBtn = () => { const b = iconBtn('info', t('details'), () => toggleInfo()); b.on(infoOpen()); return b; };
+  function toggleInfo() {
+    if (mobile()) { const box = h('div.ipanel.indialog'); dialog({ title: t('details'), width: '26rem', body: box, actions: [{ label: t('close') }] }); infoContent().then((c) => put(box, c)).catch(fail); return; }
+    const on = !infoOpen();
+    hbody.classList.toggle('withinfo', on);
+    setPrefs({ info: on }).catch(() => {});
+    draw();
+  }
+  /** Show the details panel for one item (the context-menu "Information"): select it, then open the panel (a dialog on phones). */
+  function showInfo(x) { sel.clear(); sel.add(x.id); draw(); if (!infoOpen()) toggleInfo(); }
+  const infoMemo = new Map();
+  const getInfo = (id, v) => { const k = id + '|' + (v || ''); if (!infoMemo.has(k)) infoMemo.set(k, api('node.info', undefined, { id }).then((r) => r.info).catch((e) => { infoMemo.delete(k); throw e; })); return infoMemo.get(k); };
+  let infoTurn = 0;
+  async function drawInfo() {
+    if (!infoOpen()) return;
+    const n = ++infoTurn;
+    try { const c = await infoContent(); if (n === infoTurn) put(ipanel, c); } catch (e) { if (n === infoTurn) put(ipanel, h('p.muted', errText(e))); }
+  }
+  const dt = (iso) => (iso ? new Date(iso).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+  /** What the panel shows: the chosen item, the chosen items together, the folder that is open, or the place. */
+  async function infoContent() {
+    const row = (label, ...v) => (v.filter((x) => x !== null && x !== undefined && x !== '').length ? h('div.irow', h('dt', label), h('dd', v)) : null);
+    const close = mobile() ? null : iconBtn('x', t('close'), () => toggleInfo());
+    const chosen = data.items.filter((x) => sel.has(x.id));
+    if (chosen.length > 1) {
+      const files = chosen.filter((x) => x.kind === 'file').length;
+      return [h('div.ihead', h('span.iic', icon('layers')), h('h3', t('n_selected', { n: chosen.length })), close),
+        h('dl.irows', row(t('size'), bytes(chosen.reduce((a, x) => a + (x.size || 0), 0))), row(t('info_files'), String(files)), row(t('folders'), String(chosen.length - files)))];
+    }
+    const one = chosen[0] || (!VIEWS[where] && where !== 'search' && where !== 'root' ? { id: where, kind: 'folder' } : null);
+    if (!one) {
+      return [h('div.ihead', h('span.iic', icon(VIEWS[where]?.[0] || 'hard-drive')), h('h3', data.q ? t('results_for', { q: data.q }) : VIEWS[where] ? t(VIEWS[where][1]) : t('my_drive')), close),
+        h('dl.irows', row(t('info_items'), String(data.items.length)), row(t('info_files'), String(data.items.filter((x) => x.kind === 'file').length)), row(t('folders'), String(data.items.filter((x) => x.kind === 'folder').length)),
+          where === 'root' ? row(t('space'), unlimited(data.quota) ? t('space_used_unl', { used: bytes(data.used) }) : t('space_used', { used: bytes(data.used), quota: bytes(data.quota) })) : null),
+        h('p.muted.small.ihint', t('info_hint'))];
+    }
+    const x = await getInfo(one.id, one.updated), img = x.image || {}, isFolder = x.kind === 'folder';
+    const k = kindOf(x), app = x.app || appOf(x.name), e = ext(x.name);
+    const place = [h('a', { href: x.mine ? '#/' : '#/withme' }, x.mine ? t('my_drive') : t('withme')), ...(x.path || []).flatMap((p) => [' › ', h('a', { href: '#/f/' + p.id }, p.name)])];
+    // the place: its name (found on the server, without other sites) and the map of SavPhotos (drawn by SavOffice itself)
+    const num = (v, d) => Number(v).toLocaleString(getLang(), { maximumFractionDigits: d });
+    const placeName = [img.place, img.region, img.countryName ? img.countryName[getLang() === 'it' ? 1 : 0] : img.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+    const map = img.lat !== undefined ? h('span.iplace', placeName ? h('span', placeName) : null, h('small', `${num(img.lat, 5)}, ${num(img.lon, 5)}` + (img.alt !== undefined ? ` · ${num(img.alt, 0)} m` : '')), h('a', { href: `../savphotos/#/places/${img.lat},${img.lon}` }, t('info_map'))) : null;
+    const expo = [img.f ? `ƒ/${num(img.f, 1)}` : '', img.exposure ? `${img.exposure} s` : '', img.iso ? `ISO ${img.iso}` : '', img.focal ? `${num(img.focal, 1)} mm` : ''].filter(Boolean).join(' · ');
+    const exifable = !isFolder && (/^image\//.test(x.mime || '') || /\.(dng|cr2|cr3|crw|nef|nrw|arw|srf|sr2|raf|orf|rw2|rwl|pef|srw|3fr|iiq|x3f|erf|kdc|mrw|raw|mp4|mov|m4v)$/i.test(x.name));
+    return [h('div.ihead', h('span.iic', isFolder ? h('span.fic', { style: `--fc:${k.c}` }, icon('folder')) : icon(k.ic)), h('h3', { title: x.name }, x.name), close),
+      isFolder ? null : h('div.ithumb', thumb(x, true)),
+      h('dl.irows',
+        row(t('info_kind'), isFolder ? t('folder_l') : (app ? NAMES[app] + ' · ' : '') + (e ? e.toUpperCase() : x.mime || '—')),
+        row(t('size'), bytes(x.size)),
+        isFolder ? row(t('info_contents'), t('info_contents_n', { files: x.files, folders: x.folders })) : null,
+        row(t('info_place'), place),
+        row(t('info_created'), dt(x.created)),
+        row(t('modified'), dt(x.updated)),
+        isFolder ? row(t('info_inner'), x.innerUpdated ? dt(x.innerUpdated) : t('folder_empty')) : null,
+        x.opened ? row(t('info_opened'), dt(x.opened)) : null,
+        row(t('info_author'), x.linkBy != null ? t(x.linkBy ? 'by_link_name' : 'by_link', { name: x.linkBy }) : x.author),
+        x.mine ? null : row(t('info_owner'), x.ownerName),
+        x.mine || !x.role ? null : row(t('level'), t('lv_' + x.role)),
+        x.mine && x.people ? row(t('info_shared'), x.people === 1 ? t('shared_1') : t('shared_n', { n: x.people })) : null,
+        x.mine && x.peopleUp ? row(t('info_shared_up'), x.peopleUp === 1 ? t('shared_1') : t('shared_n', { n: x.peopleUp })) : null, // reached from a folder above
+        x.shared ? row(t('info_link'), t(x.linkEnded ? 'info_link_ended' : 'info_link_on')) : null,
+        img.width ? row(t('info_dims'), `${img.width} × ${img.height} px`) : null,
+        img.taken ? row(t('info_taken'), new Date(img.taken.replace(' ', 'T')).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' })) : null,
+        img.camera ? row(t('info_camera'), img.camera) : null,
+        img.lens ? row(t('info_lens'), img.lens) : null,
+        expo ? row(t('info_exposure'), expo + (img.flash ? ' · ' + t('info_flash') : '')) : null,
+        map ? row(t('info_where'), map) : null,
+        img.artist || img.copyright ? row(t('info_artist'), [img.artist, img.copyright].filter(Boolean).join(' · ')) : null,
+        x.modifiedOnDevice ? row(t('info_device'), dt(x.modifiedOnDevice)) : null),
+      h('div.prow.wrap.iact', exifable && can(x, 'read') ? btn(t('info_all'), { size: 'sm', icon: 'list', onclick: () => exifDialog(x) }) : null, x.mine ? btn(t(x.people || x.peopleUp ? 'people_manage' : 'people'), { size: 'sm', icon: 'user-plus', onclick: () => peopleDialog(x) }) : null, can(x, 'read') ? btn(t('comments'), { size: 'sm', icon: 'message-square-text', onclick: () => commentsDialog(x) }) : null)];
+  }
+
+  /** Every field written in the file (node.exif): the camera, the date, the place, the author… by section, with a search. */
+  async function exifDialog(x) {
+    const body = h('div.alld', h('sav-skeleton', { style: 'height:10rem' }));
+    dialog({ title: t('info_all'), width: '40rem', body, actions: [{ label: t('close') }] });
+    let rows = [];
+    try { rows = (await api('node.exif', undefined, { id: x.id })).rows; } catch (e) { put(body, h('p.muted', errText(e))); return; }
+    if (!rows.length) { put(body, h('p.muted', t('info_none'))); return; }
+    const find = h('sav-input', { type: 'search', size: 'sm', clearable: true, placeholder: t('info_search'), 'aria-label': t('info_search') }, icon('search', { slot: 'prefix' })), list = h('div.alist');
+    const draw = () => {
+      const q = String(find.value || '').trim().toLowerCase(), secs = new Map();
+      for (const [sec, k, v] of rows) if (!q || k.toLowerCase().includes(q) || v.toLowerCase().includes(q)) { if (!secs.has(sec)) secs.set(sec, []); secs.get(sec).push([k, v]); }
+      put(list, [...secs].map(([sec, l]) => h('section', h('h4', sec), h('dl', l.map(([k, v]) => h('div', h('dt', k), h('dd', v)))))));
+    };
+    find.addEventListener('input', draw);
+    put(body, find, list);
+    draw();
+  }
+
+  function sorted(list) {
+    const s = sortBy(), coll = new Intl.Collator(getLang(), { numeric: true, sensitivity: 'base' });
+    const by = { name: (x, y) => coll.compare(x.name, y.name), updated: (x, y) => (y.updated || '').localeCompare(x.updated || ''), size: (x, y) => (y.size || 0) - (x.size || 0) }[s] || ((x, y) => coll.compare(x.name, y.name));
+    if (where === 'recent') return list;
+    return [...list].sort((x, y) => (x.kind === y.kind ? by(x, y) : x.kind === 'folder' ? -1 : 1));
+  }
+  const dropSort = () => drop(h('sav-button', { icon: 'arrow-up-down', size: 'sm', appearance: 'ghost', variant: 'neutral', caret: true, title: t('sort'), label: t('sort') }, h('span.lbl', t('sort_' + sortBy()))),
+    () => ['name', 'updated', 'size'].map((k) => ['', t('sort_' + k), () => { setPrefs({ sort: k }).catch(() => {}); draw(); }, { check: sortBy() === k }]), { placement: 'bottom-end', label: t('sort') });
+
+  /** The quick start: a new file of an app of SavOffice in one press (at the top of My drive). */
+  function officeRow() {
+    if (prefs().hideOffice) return null;
+    // it folds away like the section of the apps (foldOffice), or goes altogether with its ×
+    return h('section.offrow', appsFold(h('div.offlist', Object.entries(KINDS).map(([k, x]) => h('button.offb', { type: 'button', onclick: () => newOffice(k) }, appIcon(x.app, 34), h('span', h('b', t(x.k)), h('small', x.name))))), t('create_office'), 'foldOffice'),
+      iconBtn('x', t('hide'), () => { setPrefs({ hideOffice: true }).catch(() => {}); draw(); }));
+  }
+
+  // ---------------------------------------------------------------- one item: a card or a row
+
+  const meta = (x) => {
+    if (where === 'trash') return t('trashed_when', { when: when(x.trashed) });
+    if (x.kind === 'folder') return x.count ? `${t(x.count === 1 ? 'n_items_1' : 'n_items', { n: x.count })} · ${bytes(x.size)}` : t('folder_empty');
+    if (where === 'recent') return `${bytes(x.size)} · ${recentWhy(x)}`;
+    return `${bytes(x.size)} · ${when(x.updated)}`;
+  };
+  /** In Recent: why a file is there, the latest of opened, changed, added (made or uploaded) */
+  const recentWhy = (x) => {
+    const o = x.opened || '', u = x.updated || '';
+    if (o && o >= u) return t('r_opened', { when: when(o) });
+    // made and never changed since (within a minute: an upload writes it in pieces)
+    if (x.created && Math.abs(Date.parse(u) - Date.parse(x.created)) < 60000) return t('r_added', { when: when(x.created) });
+    return t('r_modified', { when: when(u) });
+  };
+  const where2 = (x) => x.office && data.q ? h('small.inf', appIcon(x.office.app, 12), NAMES[x.office.app] || x.office.app) : where === 'withme' && x.owner ? h('small.inf', icon('user'), x.owner) : (data.q || ['starred', 'recent', 'shared'].includes(where)) ? h('small.inf', icon('folder'), x.parent?.name || t('my_drive')) : null;
+  /** The mark of what is shared: the people of the owner, or the level of this person on something of somebody else. */
+  const tag = (x) => x.office ? null : x.role && x.role !== 'owner' ? h('span.rtag', { title: t('lv_' + x.role + '_t') + (x.owner ? ' · ' + t('owned_by', { name: x.owner }) : '') }, icon(x.role === 'view' ? 'eye' : 'users'), h('span', t('lv_' + x.role)))
+    : null;
+  // how you shared it, always in the same place (the corner of the picture of a card, after the name in a row): people
+  // with a level and the link; for you, each a button to its window («Share with people», «Share with a link»)
+  const shareMarks = (x, cls) => {
+    const mine = where !== 'trash' && can(x, 'owner') && !x.office;
+    const mk = (ic, title, openIt, extra = '') => mine
+      ? h(`button.${cls}${extra}`, { type: 'button', title, 'aria-label': title, onclick: (e) => { e.stopPropagation(); openIt(x); }, onkeydown: (e) => e.stopPropagation() }, icon(ic))
+      : h(`span.${cls}${extra}`, { title }, icon(ic));
+    // in the views that mix many places (Recent, Starred, a search…) what reaches it from a folder above shows too, lighter
+    const mixed = VIEWS[where] || where === 'search';
+    return [x.people && !x.office ? mk('users', x.people === 1 ? t('shared_1') : t('shared_n', { n: x.people }), peopleDialog)
+      : x.peopleUp && mixed && !x.office ? mk('users', t('shared_up_from', { name: x.upFrom?.name || '' }), peopleDialog, '.up') : null,
+      x.shared ? mk(x.linkEnded ? 'unlink' : 'link', t(x.linkEnded ? 'has_link_ended' : 'has_link'), shareDialog, x.linkEnded ? '.ended' : '') : null].filter(Boolean);
+  };
+  const cardMarks = (x) => { const m = shareMarks(x, 'cglobe'); return m.length ? h('span.cmarks', m) : null; };
+  // the cards show what is inside the kinds of files chosen in Settings (previewOn): a small picture of an image (made by
+  // the server), the first lines of a text or JSON file, a document, a spreadsheet or a slide of SavOffice, the index of
+  // an archive. They are asked together (thumbFor, file.heads): never a burst of requests to the hosting.
+  /** A sheet peeking out of a folder card: the small picture of an image, or the icon and the extension of the file. */
+  function peekSheet(f, i, folder) {
+    const cls = 'i.fs.fs' + (i + 1);
+    if (!f) return h(cls);
+    const fk = kindOf(f), fe = ext(f.name), fapp = f.app || appOf(f.name);
+    const plain = () => h(cls + '.fpk', { style: `--pc:${fk.c}`, title: f.name }, fapp ? appIcon(fapp, 22) : icon(fk.ic), fe && !fapp ? h('em', fe.slice(0, 5)) : null);
+    if (fk.k === 'image' && f.size < 40e6 && previewOn('folders') && can(folder, 'read')) {
+      const el = h(cls + '.fpimg', { title: f.name });
+      el.append(lazyImg(h('img', { alt: '', decoding: 'async' }), () => thumbFor(f.id, f.updated), () => el.replaceWith(plain())));
+      return el;
+    }
+    return plain();
+  }
+  function thumb(x, big) {
+    const k = kindOf(x), app = x.app || appOf(x.name), e = ext(x.name);
+    // a folder: its tile, and on the cards two sheets leaning out from behind it: the first files inside it (pictures
+    // first), or two plain sheets of its colour when it is empty
+    if (x.kind === 'folder') {
+      const peek = big && !x.trashed ? (x.peek || []).slice(0, 2) : [];
+      return h('span.fic.fstack' + (peek.length ? '.haspeek' : ''), { style: `--fc:${k.c}` }, peek.length ? [peekSheet(peek[0], 0, x), peekSheet(peek[1], 1, x)] : [h('i.fs.fs1'), h('i.fs.fs2')],
+        h('span.ftile' + (x.office?.root || x.special ? '.apptile' : ''), x.office?.root || x.special ? appIcon(x.office?.app || x.special, big ? 44 : 22) : icon('folder')));
+    }
+    const plainIcon = () => (app ? h('span.tic.app', appIcon(app, big ? 56 : 30)) : h('span.tic', { style: `--fc:${k.c}` }, icon(k.ic), big && e ? h('em', e.slice(0, 5)) : null));
+    // what an app keeps: its small picture comes from the app (its session in this browser)
+    if (big && x.office && x.kind === 'file' && APP_PREVIEW.includes(x.office.app) && previewOn('office')) return h('span.tic.cwrap', lazyApp(h('span.tic.cprev', plainIcon()), x), h('span.appbadge', appIcon(x.office.app, 22)));
+    if (big && can(x, 'read') && !x.trashed) {
+      // (a HEIC or TIFF without one: made here from the file, see heicThumb)
+      if (k.k === 'image' && x.size < 40e6 && previewOn('images')) return h('span.tic.img', lazyImg(h('img', { alt: '', decoding: 'async' }), () => thumbFor(x.id, x.updated).catch((err) => (canDecode(x.mime, x.name) ? heicThumb(x, can(x, 'write')) : Promise.reject(err))), (im) => im.parentElement?.replaceWith(plainIcon())));
+      // a video: its cover (a frame, made at its upload or the first time it is opened), never the video itself; none: its icon
+      if (k.k === 'video' && previewOn('images')) return h('span.tic.img.vcov', lazyImg(h('img', { alt: '', decoding: 'async' }), () => thumbFor(x.id, x.updated), (im) => im.parentElement?.replaceWith(plainIcon())), h('span.vplay', { 'aria-hidden': 'true' }, icon('play')));
+      if ((k.k === 'text' && x.size < 20e6 && previewOn('texts')) || (OFFICE_PREVIEW.includes(e) && previewOn('office')) || (isArchive(x.name) && e !== '7z' && previewOn('archives'))) return h('span.tic.cwrap', lazyFill(h('span.tic.cprev', plainIcon()), x), app ? h('span.appbadge', appIcon(app, 22)) : null);
+    }
+    return plainIcon();
+  }
+  function check(x) {
+    if (x.office) return null; // what the apps keep is only opened from here
+    const c = h('sav-checkbox.pick', { checked: sel.has(x.id) || null, 'aria-label': t('select_item', { name: x.name }) });
+    c.addEventListener('click', (e) => e.stopPropagation());
+    c.addEventListener('change', () => { if (c.checked) sel.add(x.id); else sel.delete(x.id); draw(); });
+    return c;
+  }
+  const more = (x) => { const b = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => menuOf(x), { placement: 'bottom-end', label: x.name }); b.addEventListener('click', (e) => e.stopPropagation()); return b; };
+  // the star is the favourite button of SavComponents: it fills at once when pressed, and goes back if saving fails
+  const starBtn = (x) => {
+    if (where === 'trash' || !can(x, 'owner')) return null;
+    const b = h('sav-favourite-button.starb', { icon: 'star', pressed: x.starred || null, appearance: 'ghost', size: 'sm', label: t('star'), title: t(x.starred ? 'unstar' : 'star') });
+    b.classList.toggle('on', !!x.starred);
+    b.addEventListener('click', (e) => e.stopPropagation());
+    b.addEventListener('change', async (e) => {
+      const on = !!e.detail?.pressed;
+      b.classList.toggle('on', on); b.title = t(on ? 'unstar' : 'star');
+      try { await api('node.star', { ids: [x.id], on }); x.starred = on; if (where === 'starred') load(search.value.trim(), true); } catch (err) { b.toggleAttribute('pressed', !on); b.classList.toggle('on', !on); fail(err); } // back, without a new change
+    });
+    return b;
+  };
+  function wire(n, x) {
+    n.tabIndex = 0;
+    n.setAttribute('role', 'listitem');
+    n.setAttribute('aria-label', x.name);
+    n.classList.toggle('on', sel.has(x.id));
+    n.dataset.id = x.id;
+    if (x.kind === 'folder') n.dataset.folder = x.id;
+    // a click opens; with Ctrl/⌘ or Shift, or while something is chosen, it chooses
+    n.addEventListener('click', (e) => {
+      if (x.office) return open(x);
+      if (e.ctrlKey || e.metaKey || e.shiftKey || sel.size) { if (e.shiftKey && sel.size) rangeTo(x); else if (sel.has(x.id)) sel.delete(x.id); else sel.add(x.id); draw(); return; }
+      open(x);
+    });
+    n.addEventListener('keydown', (e) => { if (e.target !== n) return; if (e.key === 'Enter') open(x); else if (e.key === ' ' && !x.office) { e.preventDefault(); if (sel.has(x.id)) sel.delete(x.id); else sel.add(x.id); draw(); } });
+    // dragged onto a folder (a card, the path, My drive): moved there
+    if (where !== 'trash' && !mobile() && can(x, 'move')) {
+      n.draggable = !x.special; // the folders of SavPhotos and SavPdfs stay in My drive (things can still be dropped into it)
+      n.addEventListener('dragstart', (e) => { getSelection()?.removeAllRanges(); dragging = sel.has(x.id) ? [...sel] : [x.id]; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', x.name); });
+      n.addEventListener('dragend', () => { dragging = null; });
+      if (x.kind === 'folder') dropTarget(n, () => x.id, x.id);
+    }
+    n.classList.toggle('viewonly', x.role === 'view');
+    return n;
+  }
+  function rangeTo(x) {
+    const list = sorted(data.items), i = list.findIndex((y) => y.id === x.id);
+    let last = list.findIndex((y) => sel.has(y.id));
+    if (last < 0) last = i;
+    for (let k = Math.max(0, Math.min(last, i)); k <= Math.max(last, i) && k < list.length; k++) sel.add(list[k].id);
+  }
+  function dropTarget(n, idOf, self) {
+    n.addEventListener('dragover', (e) => { if (!dragging || (self && dragging.includes(self))) return; e.preventDefault(); e.stopPropagation(); n.classList.add('over'); });
+    n.addEventListener('dragleave', () => n.classList.remove('over'));
+    n.addEventListener('drop', (e) => { n.classList.remove('over'); if (!dragging) return; e.preventDefault(); e.stopPropagation(); const ids = dragging; dragging = null; move(ids, idOf()); });
+  }
+  // a folder is a card as big as the files: its pile of sheets above (they open up on hover), the name and what it holds under it
+  const card = (x) => wire(h('div.dcard' + (x.kind === 'folder' ? '.isfo' : ''), check(x), x.kind === 'folder'
+    ? [h('div.dthumb.fthumb', { style: `--fc:${kindOf(x).c}` }, thumb(x, true), cardMarks(x)), h('div.dinfo', h('div.dname', h('b', { title: x.name }, x.name), h('small', meta(x)), where2(x), tag(x)), starBtn(x), more(x))]
+    : [h('div.dthumb', thumb(x, true), cardMarks(x)), h('div.dinfo', h('div.dname', h('b', { title: x.name }, x.name), h('small', meta(x)), where2(x), tag(x)), starBtn(x), more(x))]), x);
+  const row = (x) => wire(h('div.drow', check(x) || h('span', { 'aria-hidden': 'true' }), h('div.rname', /* an empty first cell keeps the columns of the row */ thumb(x), h('div', h('b', { title: x.name }, x.name), where === 'recent' ? [where2(x), h('small.rmeta', recentWhy(x))] : where2(x) || h('small.rmeta', meta(x))), ...shareMarks(x, 'lnk'), tag(x)),
+    h('span.lc-m', where === 'recent' && x.kind === 'file' ? recentWhy(x) : when(where === 'trash' ? x.trashed : x.updated)), h('span.lc-s', x.kind === 'folder' ? (x.count ? bytes(x.size) : '—') : bytes(x.size)), h('span.ract', starBtn(x), more(x))), x);
+
+  function menuOf(x) {
+    if (x.office) {
+      const o = x.office, name = NAMES[o.app] || o.app;
+      return x.kind === 'folder' ? [['folder-open', t('open'), () => open(x)], ['external-link', t('open_in', { app: name }), () => window.open(appUrl(o.app), '_blank', 'noopener')]]
+        : [['external-link', t('open_in', { app: name }), () => open(x)], { head: t('office_note', { app: name }) }];
+    }
+    const app = x.app || appOf(x.name);
+    if (where === 'trash') return [['rotate-ccw', t('restore'), () => restore([x.id])], '-', ['trash-2', t('delete_forever'), () => destroy([x.id]), { danger: true }]];
+    // only what the level of this person allows (the owner can do everything)
+    if (!can(x, 'read')) return [{ head: t('lv_view_t') }, x.owner ? ['user', t('owned_by', { name: x.owner }), null, { disabled: true }] : null];
+    const owner = can(x, 'owner');
+    // in the usual order: open, change, copy and move, share, download, and the trash last
+    return [
+      x.kind === 'folder' ? ['folder-open', t('open'), () => go('#/f/' + x.id)] : app ? ['external-link', t('open_in', { app: NAMES[app] }), () => openApp(x)] : ['eye', t('preview'), () => preview(x)],
+      x.special ? ['external-link', t('open_in', { app: APP_NAMES[x.special] || x.special }), () => window.open(`../${x.special}/`, '_blank', 'noopener')] : null, // the folder of an app: SavPhotos, SavPdfs, SavConverter, SavCompresser
+      x.kind === 'file' && !app && ext(x.name) === 'pdf' ? ['external-link', t('pdf_open'), () => openPdf(x)] : null, // read and edited there
+      x.kind === 'file' && can(x, 'read') && !x.special && convertible(x) ? ['arrow-right-left', t('cv_with'), () => convertWith([x])] : null, // another format, in SavConverter
+      x.kind === 'file' && can(x, 'read') && !x.special && compressible(x) ? ['shrink', t('cp_with'), () => compressWith([x])] : null, // smaller, in SavCompresser
+      x.kind === 'file' && app ? ['eye', t('preview'), () => preview(x)] : null,
+      x.parent && (data.q || (VIEWS[where] && where !== 'withme')) ? ['folder', t('show_in_folder'), () => go(x.parent.id ? '#/f/' + x.parent.id : '#/')] : null,
+      '-',
+      can(x, 'write') && !x.special ? ['pencil', t('rename'), () => rename(x)] : null, // the folders of SavPhotos and SavPdfs keep their name and place: their apps find them so
+      canEditMedia(x) ? ['sliders-horizontal', t(kindOf(x).k === 'video' ? 'edit_video' : 'edit_image'), () => editMedia(x)] : null,
+      x.kind === 'folder' && can(x, 'write') ? ['palette', t('color'), () => colorDialog(x)] : null,
+      owner ? [x.starred ? 'star-off' : 'star', t(x.starred ? 'unstar' : 'star'), () => star([x.id], !x.starred)] : null,
+      '-',
+      can(x, 'move') && !x.special ? ['folder-input', t('move'), () => moveDialog([x.id])] : null,
+      // copy and cut put it aside (to be pasted in another folder: the menu of a folder, or of the empty part of the page);
+      // only what can be copied (a file that can be read) or moved; «Duplicate» makes the copy right here
+      x.kind === 'file' && can(x, 'read') && !x.special ? ['copy', t('copy'), () => clipTake([x], false), { kbd: 'Mod+C' }] : null,
+      can(x, 'move') && !x.special ? ['scissors', t('cut'), () => clipTake([x], true), { kbd: 'Mod+X' }] : null,
+      x.kind === 'folder' && can(x, 'write') && clipGet() ? ['clipboard-paste', t('paste_here'), () => clipPaste(x.id), { kbd: 'Mod+V' }] : null,
+      x.kind === 'file' && can(x, 'write') ? ['copy-plus', t('duplicate'), () => copy(x)] : null,
+      '-',
+      // the ways to share, side by side: with people (accounts, each with a level), with a link anyone can open, for a time
+      owner ? ['user-plus', t(x.people || x.peopleUp ? 'people_manage' : 'people'), () => peopleDialog(x)] : null, // already shared, here or from a folder above: «Manage people and levels»
+      owner && !x.special ? ['link', t(x.shared ? 'link_manage' : 'share_link'), () => shareDialog(x)] : null, // a file, or a folder to browse (read only)
+      owner && !x.special ? ['send', t('temp_link'), () => tempLinkOf([x])] : null,
+      ['message-square-text', t('comments'), () => commentsDialog(x)],
+      '-',
+      x.kind === 'file' ? ['download', t('download'), () => download(x)] : ['download', t('download_zip'), () => download(x)],
+      ['info', t('info_panel'), () => showInfo(x)],
+      can(x, 'delete') ? '-' : null,
+      can(x, 'delete') ? ['trash', t('to_trash'), () => trash([x.id]), { danger: true }] : null,
+    ].filter((v, i, a) => v !== '-' || (a.slice(0, i).some((y) => y && y !== '-') && a.slice(i + 1).some((y) => y && y !== '-') && a.slice(0, i).filter(Boolean).pop() !== '-'));
+  }
+
+  // ---------------------------------------------------------------- actions
+
+  /** A file of yours opened (its preview, SavPdfs, an app of SavOffice): first in Recent (node.opened) */
+  const opened = (x) => { if (where === 'trash' || x.kind !== 'file' || !can(x, 'owner')) return; x.opened = new Date().toISOString(); api('node.opened', { id: x.id }).catch(() => {}); };
+  const openApp = (x) => { opened(x); openInApp(x); };
+  const openPdf = (x) => { opened(x); window.open(`../savpdfs/?savdrive=${encodeURIComponent(x.id)}`, '_blank', 'noopener'); };
+  // «Convert with SavConverter»: what it reads (SavOffice.convertible), opened there in a new tab (at most 100 files)
+  const convertible = (x) => !!window.SavOffice?.convertible?.(x.name);
+  const convertWith = (xs) => { xs.forEach(opened); window.SavOffice?.convertDrive?.(xs.map((x) => x.id)); };
+  // «Compress with SavCompresser»: what it makes smaller (SavOffice.compressible), opened there in a new tab (at most 100 files)
+  const compressible = (x) => !!window.SavOffice?.compressible?.(x.name);
+  const compressWith = (xs) => { xs.forEach(opened); window.SavOffice?.compressDrive?.(xs.map((x) => x.id)); };
+  function open(x) {
+    // what an app keeps: its folders open here, its items in the app (a new tab, as the files of SavOffice)
+    if (x.office) {
+      if (x.kind === 'folder') return go('#/o/' + x.office.app + (x.office.folder ? '/' + encodeURIComponent(x.office.folder) : ''));
+      return window.open(appUrl(x.office.app, x.office.open), '_blank', 'noopener');
+    }
+    if (where === 'trash') return preview(x);
+    if (!can(x, 'read')) return toast(t('lv_view_t'), 'neutral');
+    if (x.kind === 'folder') return go('#/f/' + x.id);
+    preview(x); // every file opens its preview first; "Open in …" (a PDF: «View or edit in SavPdfs»), download and the rest are there
+  }
+  // a file as it is; a folder as a ZIP made by the server (lib/zipstream.php), after asking whether it can be made
+  // a file as it is; a folder as a ZIP made by the server (lib/zipstream.php), after asking whether it can be made.
+  // quiet: no message for each one (downloadAll says it once)
+  const download = async (x, quiet = false) => {
+    let href = fileUrl(x.id), name = x.name;
+    if (x.kind === 'folder') {
+      try { await api('folder.zip', undefined, { id: x.id, check: 1 }); } catch (e) { toast((e.code === 'empty' ? t('zip_empty') : e.code === 'too_big' ? t('zip_too_big') : errText(e)) + ' (' + x.name + ')', 'danger'); return false; }
+      href = `api/?r=folder.zip&id=${encodeURIComponent(x.id)}`;
+      name = x.name + '.zip';
+      if (!quiet) toast(t('zip_started'), 'neutral');
+    }
+    const a = h('a', { href, download: name }); document.body.append(a); a.click(); a.remove();
+    return true;
+  };
+  /** Everything chosen: one download each (files as they are, folders as ZIP), a little apart so the browser lets them all start. */
+  const downloadAll = async (list) => {
+    if (list.length === 1) return download(list[0]);
+    toast(t('downloads_n', { n: list.length }), 'neutral', { duration: 6000 });
+    for (const [i, x] of list.entries()) {
+      if (i) await new Promise((r) => setTimeout(r, 900));
+      await download(x, true);
+    }
+  };
+  // temporary links (assets/temp.js): files uploaded only for the link, or files and folders of the drive
+  const spaceOf = (r) => { if (r && r.used !== undefined) setSpace(r.used, r.quota, r.parts, r.sub); };
+  const afterTemp = (r) => { spaceOf(r); if (where === 'temp') load('', true); };
+  function newTemp(files = []) { tempDialog({ files, onDone: afterTemp }); }
+  function tempLinkOf(list) { tempDialog({ items: list, onDone: afterTemp }); }
+  const reload = () => load(search.value.trim(), true);
+  /** The folder each of these is in now (null: My drive; undefined: not known here, e.g. in Recent), to move them back. */
+  const fromOf = (ids) => ids.map((id) => { const x = data.items.find((y) => y.id === id); return x?.parent ? (x.parent.id || null) : (VIEWS[where] || where === 'search' ? undefined : where === 'root' ? null : where); });
+  /** Move back: the ones that came from the same folder together. */
+  const moveBack = async (ids, from) => {
+    const by = new Map();
+    ids.forEach((id, i) => { const f = from[i] ?? null; by.set(f, [...(by.get(f) || []), id]); });
+    for (const [to, list] of by) await api('node.move', { ids: list, to });
+    reload();
+  };
+  async function newFolder(parent = here()) {
+    const name = await ask(t('new_folder'), t('name'), t('untitled_folder'), t('create'));
+    if (!name) return;
+    try { const r = await api('folder.create', { name, parent }); did(t('h_folder', { name }), async () => { await api('node.trash', { ids: [r.item.id] }); reload(); }, { icon: 'folder-plus' }); reload(); } catch (e) { fail(e); }
+  }
+  async function newOffice(k) {
+    const x = KINDS[k];
+    let name = null, win = null;
+    await new Promise((res) => {
+      const i = h('sav-input', { label: t('name'), value: t(x.k + '_new'), maxlength: 200, autofocus: true });
+      const opn = h('sav-switch', { checked: true }, t('open_after', { app: x.name }));
+      dialog({ title: t('new_kind', { kind: t(x.k) }), width: '28rem', body: h('div.form', h('div.kindhead', appIcon(x.app, 44), h('div', h('b', x.name), h('small.muted', t('kind_note', { ext: '.' + k })))), i, opn),
+        actions: [{ label: t('cancel') }, { label: t('create'), primary: true, run: () => { const v = i.value.trim(); if (!v) return false; name = v; if (opn.checked) win = window.open('about:blank', '_blank'); return undefined; } }], onclose: res });
+    });
+    if (!name) return;
+    try {
+      const r = await upload(await blankFile(k, name), here(), { conflict: 'rename' });
+      if (r.used !== undefined) setSpace(r.used, r.quota, r.parts, r.sub);
+      toast(t('created', { name: r.item.name }), 'success');
+      if (win) win.location.href = `../${x.app}/?savdrive=${encodeURIComponent(r.item.id)}`;
+      load(search.value.trim(), true);
+    } catch (e) { win?.close(); fail(e); }
+  }
+  async function rename(x) {
+    const name = await renameDialog(t('rename'), x.name, { file: x.kind === 'file' });
+    if (!name || name === x.name) return;
+    try { await api('node.rename', { id: x.id, name }); did(t('h_rename', { from: x.name, name }), async () => { await api('node.rename', { id: x.id, name: x.name }); reload(); }, { icon: 'pencil' }); reload(); } catch (e) { fail(e); }
+  }
+  /** Pictures the browser reads and writes back (not HEIC, TIFF, GIF, SVG) and videos, of someone who can change them. */
+  const canEditMedia = (x) => x?.kind === 'file' && !x.office && can(x, 'write') && (kindOf(x).k === 'video' || (/^image\/(jpeg|png|webp|avif|bmp)$/.test(x.mime || '') && x.size < 40e6));
+  /**
+   * A picture or a video changed with the editors of SavOffice (../../assets/savoffice/photoedit.js and videoedit.js, the
+   * same as in SavPhotos): saved over the file, or as a copy next to it. over: the preview it was opened from (closed when
+   * the file itself changes: it would show the old one).
+   */
+  async function editMedia(x, over = null) {
+    const video = kindOf(x).k === 'video';
+    for (const v of document.querySelectorAll('sav-dialog.pv sav-video, sav-dialog.pv video')) v.pause?.();
+    const open = (signal) => fetch(fileUrl(x.id, true), { credentials: 'same-origin', cache: 'no-store', signal: signal || undefined });
+    const save = async (r) => {
+      const sent = { signal: r.signal, onProgress: (n) => r.onProgress?.(n, r.blob.size) };
+      const file = (name) => new File([r.blob], name, { type: r.blob.type, lastModified: Date.now() });
+      let u;
+      if (r.replace) u = await upload(file(x.name), null, { ...sent, replace: x.id });
+      else {
+        // next to the original; where the page does not know its folder (Recent, a search): a copy of it made by the
+        // server, right there, which the edited file then becomes
+        const to = fromOf([x.id])[0];
+        if (to !== undefined) u = await upload(file(r.name), to, { ...sent, conflict: 'rename' });
+        else {
+          const c = await api('node.copy', { id: x.id });
+          try { u = await upload(file(c.item.name), null, { ...sent, replace: c.item.id }); } catch (e) { api('node.trash', { ids: [c.item.id] }).catch(() => {}); throw e; }
+        }
+      }
+      if (u?.used !== undefined) setSpace(u.used, u.quota, u.parts, u.sub);
+      const id = u?.item?.id || x.id;
+      if (video && r.cover) await sendCover(id, r.cover).catch(() => {}); // the frame its card shows
+      if (r.replace) over?.hide();
+      reload();
+    };
+    try {
+      if (video) (await import('../../assets/savoffice/videoedit.js')).editVideo({ name: x.name, mime: x.mime, size: x.size || 0, src: fileUrl(x.id, true), open, save, errText });
+      else (await import('../../assets/savoffice/photoedit.js')).editImage({ name: x.name, mime: x.mime, open, save, errText });
+    } catch (e) { fail(e); }
+  }
+  async function copy(x) {
+    try { const r = await api('node.copy', { id: x.id }); setSpace(r.used, r.quota, r.parts, r.sub); did(t('copied_as', { name: r.item.name }), async () => { await api('node.trash', { ids: [r.item.id] }); reload(); }, { icon: 'copy-plus' }); reload(); } catch (e) { fail(e); }
+  }
+  /** Copy or cut: the things are put aside, with a word on what to do next. */
+  function clipTake(list, cut) {
+    // from: where each was (for «Undo» of a cut), '?' where not known; tok: the mark that goes into the system clipboard
+    const tok = CLIP_MARK + Math.random().toString(36).slice(2);
+    clipSet({ ids: list.map((x) => x.id), cut, from: fromOf(list.map((x) => x.id)).map((f) => (f === undefined ? '?' : f)), tok });
+    navigator.clipboard?.writeText(tok).catch(() => {}); // the menu (no copy event): the same mark, where the browser lets it
+    toast(t(cut ? 'cut_done' : 'copy_done', { n: list.length }), 'neutral');
+  }
+  /** Paste into a folder (null: My drive): what was cut is moved, what was copied is copied. */
+  async function clipPaste(to) {
+    const c = clipGet();
+    if (!c) return;
+    try {
+      if (c.cut) { await api('node.move', { ids: c.ids, to }); clipSet(null); const from = c.from || []; did(t('moved', { n: c.ids.length }), from.some((f) => f === '?' || f === undefined) || from.length !== c.ids.length ? null : () => moveBack(c.ids, from), { icon: 'folder-input' }); }
+      else { let r = null; const made = []; for (const id of c.ids) { r = await api('node.copy', { id, to }); made.push(r.item.id); } if (r) setSpace(r.used, r.quota, r.parts, r.sub); did(t('pasted_n', { n: c.ids.length }), async () => { await api('node.trash', { ids: made }); reload(); }, { icon: 'clipboard-paste' }); }
+      sel.clear();
+      load(search.value.trim(), true);
+    } catch (e) { fail(e); }
+  }
+  async function star(ids, on) {
+    try { await api('node.star', { ids, on }); sel.clear(); did(t(on ? 'h_star' : 'h_unstar', { n: ids.length }), async () => { await api('node.star', { ids, on: !on }); reload(); }, { icon: 'star' }); reload(); } catch (e) { fail(e); }
+  }
+  async function move(ids, to) {
+    const from = fromOf(ids);
+    try { await api('node.move', { ids, to }); sel.clear(); did(t('moved', { n: ids.length }), from.some((f) => f === undefined) ? null : () => moveBack(ids, from), { icon: 'folder-input' }); reload(); } catch (e) { fail(e); }
+  }
+  async function trash(ids) {
+    try {
+      const r = await api('node.trash', { ids });
+      window.SavOffice?.driveFiles?.(r.files, true); // the documents of the apps opened from these files go to their trash too
+      sel.clear();
+      did(t('trashed_n', { n: ids.length }), async () => { const b = await api('node.restore', { ids }); window.SavOffice?.driveFiles?.(b?.files, false); if (b?.used !== undefined) setSpace(b.used, b.quota, b.parts, b.sub); reload(); }, { variant: 'neutral', icon: 'trash' });
+      load(search.value.trim(), true);
+    } catch (e) { fail(e); }
+  }
+  async function restore(ids) {
+    try { const r = await api('node.restore', { ids }); window.SavOffice?.driveFiles?.(r.files, false); setSpace(r.used, r.quota, r.parts, r.sub); sel.clear(); did(t('restored', { n: ids.length }), async () => { const b = await api('node.trash', { ids }); window.SavOffice?.driveFiles?.(b?.files, true); load('', true); }, { icon: 'rotate-ccw' }); load('', true); } catch (e) { fail(e); }
+  }
+  async function destroy(ids) {
+    if (!(await confirm(t('delete_forever'), t('delete_forever_t', { n: ids.length }), t('delete_forever')))) return;
+    try { const r = await api('node.delete', { ids }); setSpace(r.used, r.quota, r.parts, r.sub); sel.clear(); did(t('h_deleted', { n: ids.length }), null, { variant: 'neutral', icon: 'trash-2' }); load('', true); } catch (e) { fail(e); }
+  }
+  async function emptyTrash() {
+    if (!(await confirm(t('empty_trash'), t('empty_trash_t'), t('empty_trash')))) return;
+    try { const r = await api('trash.empty', {}); setSpace(r.used, r.quota, r.parts, r.sub); load('', true); } catch (e) { fail(e); }
+  }
+
+  /** Where to move: the tree of the folders, the ones being moved (and what is inside them) cannot be chosen. */
+  async function moveDialog(ids) {
+    let folders, mine = true;
+    const others = data.items.filter((x) => ids.includes(x.id) && !can(x, 'owner'));
+    try { const r = await api('drive.folders', undefined, others.length ? { in: others[0].id } : {}); folders = r.folders; mine = r.mine; } catch (e) { return fail(e); }
+    const kids = {}, moving = new Set(ids);
+    for (const f of folders) (kids[f.parent || ''] ||= []).push(f);
+    let target = null;
+    const list = h('sav-menu.mtree', { label: t('move_to'), selectable: true });
+    const add = (parent, depth, blocked) => {
+      for (const f of (kids[parent] || []).sort((a, b) => a.name.localeCompare(b.name, getLang(), { numeric: true }))) {
+        const no = blocked || moving.has(f.id) || f.can === false;
+        list.append(h('sav-menu-item', { value: f.id, disabled: no || null, style: `padding-left:${0.4 + depth * 1.1}rem` }, h('span', { slot: 'prefix', class: 'mfi', style: `--fc:${f.color || '#5f7d95'}` }, icon('folder')), f.name));
+        add(f.id, depth + 1, no);
+      }
+    };
+    if (mine) list.append(h('sav-menu-item', { value: '' }, icon('hard-drive', { slot: 'prefix' }), t('my_drive')));
+    add('', mine ? 1 : 0, false);
+    list.addEventListener('sav-select', (e) => { target = e.detail.value || null; list.querySelectorAll('sav-menu-item').forEach((m) => m.toggleAttribute('current', m.getAttribute('value') === (target || ''))); });
+    dialog({ title: t('move_n', { n: ids.length }), width: '28rem', body: h('div.mbox', list), actions: [{ label: t('cancel') }, { label: t('move_here'), primary: true, run: () => move(ids, target) }] });
+  }
+
+  function colorDialog(x) {
+    const grid = h('div.swatches', FOLDER_COLORS.map((c) => h('button.swatch', { type: 'button', style: `--fc:${c || '#5f7d95'}`, 'aria-label': c || t('color_default'), 'aria-pressed': String((x.color || '') === c), onclick: async () => { d.hide(); const was = x.color || ''; try { await api('node.color', { ids: [x.id], color: c }); did(t('h_color', { name: x.name }), async () => { await api('node.color', { ids: [x.id], color: was }); reload(); }, { icon: 'palette' }); reload(); } catch (e) { fail(e); } } }, icon('folder'))));
+    const d = dialog({ title: t('color'), width: '22rem', body: grid, actions: [{ label: t('close') }] });
+  }
+
+  /**
+   * People and levels of a file or folder (only its owner): who has a level here, and who gets one from a folder above.
+   * Changing the level of somebody who gets it from above (also to "No access") makes an exception here, for this and
+   * everything inside; "As above" takes the exception away.
+   */
+  function peopleDialog(x) {
+    const box = h('div.pbox');
+    // the permissions of SavOffice (../../assets/savoffice/levels.js): each option with its icon and what it allows
+    // Add only is for folders (a file has nothing to add to)
+    const L = shareLevels(Object.fromEntries(ROLES.filter((r) => r !== 'add' || x.kind === 'folder').map((r) => [r, r])), { folder: x.kind === 'folder' });
+    // «As above» only where a folder above gives a level, saying which and from where; «No access» always
+    const extra = (above) => [...(above ? [['~', t('lv_inherit') + ' · ' + L.name(above.role), t('lv_inherit_t', { role: L.name(above.role), name: above.name })]] : []), ['none', t('lv_none'), L.text('none')]];
+    const roleSel = (value, onpick, above, size = 'sm') => L.select(value === '' ? '~' : value, (v) => onpick(v === '~' ? '' : v), { size, class: 'lvsel', 'aria-label': t('level') }, extra(above));
+    // w: {starts, ends} of a level on a schedule (from the form that adds a person, or the one given back by «Undo»)
+    const set = async (email, role, notify = false, before, w = {}) => {
+      try {
+        const r = await api('people.set', { id: x.id, email, role, notify, ...w });
+        drawPeople(r.people);
+        // what it was before comes back with «Undo» (also from Recent actions)
+        if (before !== undefined) did(role === null ? t('h_people_off', { who: email, name: x.name }) : t('h_people', { who: email, level: L.name(role), name: x.name }),
+          async () => { const b = await api('people.set', { id: x.id, email, role: before, notify: false }); if (box.isConnected) drawPeople(b.people); reload(); }, { icon: 'user-plus' });
+        reload();
+        return true;
+      } catch (e) { fail(e); }
+    };
+    // «People»: the email, the permission and «Share», the email to the person (or not) and the schedule, as in every app
+    const form = L.people(async (v) => {
+      const done = await set(v.email, v.role, v.notify, null, { starts: v.starts, ends: v.ends });
+      if (done) toast(L.added(v), 'success');
+      return done;
+    }, { select: roleSel('read', () => {}, null, 'md') }); // the height of the email field next to it
+    // who waits for the start of their level (p.plan): another level, or they no longer get it
+    const setPlan = async (p, role) => {
+      try {
+        const r = await api('people.set', { id: x.id, plan: p.plan, role });
+        drawPeople(r.people);
+        const soon = (iso) => (iso && new Date(iso) > new Date() ? iso : '');
+        // who had it until an end now past: nothing to give back
+        if (role === null && !p.expired) did(t('h_people_off', { who: p.email, name: x.name }), async () => {
+          const b = await api('people.set', { id: x.id, email: p.email, role: p.role, notify: p.notify, starts: soon(p.starts), ends: soon(p.ends) });
+          if (box.isConnected) drawPeople(b.people);
+          reload();
+        }, { icon: 'user-plus' });
+      } catch (e) { fail(e); }
+    };
+    // when a level starts and ends
+    const span = (p) => (p.here && p.role !== 'none' ? L.window(p, async (w) => {
+      try { const r = await api('people.window', { id: x.id, ...(p.plan ? { plan: p.plan } : { email: p.email }), ...w }); drawPeople(r.people); reload(); toast(t('settings_saved'), 'success'); } catch (e) { fail(e); throw e; }
+    }) : null);
+    const drawPeople = (people) => {
+      const rows = people.map((p) => {
+        if (p.plan) {
+          return h('div.prow2', face(p.name || p.email, null, 34), h('div.pwho', h('b', p.name || p.email, L.waiting(p)), p.name ? h('small', p.email) : null, span(p)),
+            L.select(p.role, (v) => setPlan(p, v), { size: 'sm', class: 'lvsel', 'aria-label': t('level') }),
+            iconBtn('x', t('people_remove'), async () => {
+              if (!(await confirm(t('people_remove'), t(x.kind === 'folder' ? 'people_remove_folder_t' : 'people_remove_t', { who: p.name || p.email, name: x.name }), t('people_remove')))) return;
+              setPlan(p, null);
+            }));
+        }
+        // set here: what it falls back to without it (a folder above, or nothing); from above: that level, «As above»
+        const above = p.here ? p.above : { role: p.role, name: p.from?.name || '' };
+        const before = p.here ? p.role : null;
+        const off = p.here ? iconBtn(p.above ? 'rotate-ccw' : 'x', p.above ? t('people_back', { role: L.name(p.above.role), name: p.above.name }) : t('people_remove'), async () => {
+          // taking a person off is asked first (going back to the level of the folder above is not: they keep access)
+          if (!p.above && !(await confirm(t('people_remove'), t(x.kind === 'folder' ? 'people_remove_folder_t' : 'people_remove_t', { who: p.name || p.email, name: x.name }), t('people_remove')))) return;
+          set(p.email, null, false, before);
+        }) : null;
+        return h('div.prow2', face(p.name || p.email, null, 34), h('div.pwho', h('b', p.name || p.email), p.name ? h('small', p.email) : null,
+          h('small.muted', p.here ? (p.above ? t('people_here_above', { role: L.name(p.above.role), name: p.above.name }) : t('people_here')) : t('people_from', { name: p.from?.name || '' })), span(p)),
+          roleSel(p.here ? p.role : '', (v) => set(p.email, v === '' ? null : v, false, before, p.ends && new Date(p.ends) > new Date() && v !== 'none' ? { ends: p.ends } : {}), above), off);
+      });
+      put(box, h('p.muted.small', t(x.kind === 'folder' ? 'people_folder_t' : 'people_file_t')), form.el,
+        rows.length ? h('div.plist2', rows) : h('p.muted', t('people_none')), L.help());
+    };
+    dialog({ title: L.title(x.name, x.people || x.peopleUp ? 1 : 0), width: '38rem', body: box, actions: [{ label: t('done'), primary: true }] });
+    put(box, h('sav-spinner'));
+    api('people.get', undefined, { id: x.id }).then((r) => drawPeople(r.people)).catch(fail);
+  }
+
+  /** Comments on a file or folder: everyone who can read sees them; from "comment" up they can write. */
+  function commentsDialog(x) {
+    const list = h('div.clist'), text = h('sav-textarea', { placeholder: t('comment_ph'), rows: 2, maxlength: 4000, 'aria-label': t('comment_ph') });
+    const loadC = async () => {
+      try {
+        const r = await api('comment.list', undefined, { id: x.id });
+        put(list, r.comments.length ? r.comments.map((c) => h('div.cm', face(c.by || '?', null, 30), h('div.cmb', h('div.cmh', h('b', c.by || t('someone')), h('small.muted', when(c.at)), h('span.grow'),
+          c.canDelete ? iconBtn('trash', t('delete'), async () => { await api('comment.delete', { id: c.id }); loadC(); }) : null), h('p', c.body)))) : h('p.muted', t('no_comments')));
+        text.hidden = sendB.hidden = (LV[r.role] || 0) < LV.comment;
+      } catch (e) { fail(e); }
+    };
+    const sendB = btn(t('comment_send'), { icon: 'send', variant: 'primary', appearance: 'solid', size: 'sm', onclick: async () => { const v = String(text.value || '').trim(); if (!v) return; await api('comment.add', { id: x.id, body: v }); text.value = ''; loadC(); } });
+    dialog({ title: t('comments') + ': ' + x.name, width: '32rem', body: h('div.form', list, text, h('div.prow', h('span.grow'), sendB)), actions: [{ label: t('close') }] });
+    put(list, h('sav-spinner'));
+    loadC();
+  }
+
+  function shareDialog(x) {
+    const link = (tok) => new URL(`#/s/${tok}`, location.href.split('#')[0]).href;
+    const fo = x.kind === 'folder', tf = (k) => t(fo && has(k + '_f') ? k + '_f' : k); // a folder: its own words where they differ
+    const pad = (n) => String(n).padStart(2, '0');
+    const localInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const box = h('div.form');
+    const DEFAULT_REL = { mode: 'none', at: null, released: false, open: true, desc: '', show: { name: true, desc: true, size: false, type: false, time: true } };
+
+    const drawShare = (tok, rel) => {
+      const sw = h('sav-switch', { checked: !!tok || null }, tf('share_on'));
+      sw.addEventListener('change', async () => { try { const on = sw.checked; const r = await api('node.share', { id: x.id, on }); x.shared = !!r.token; x.linkAdd = !!r.add; drawShare(r.token, r.release); did(t(on ? 'h_link_on' : 'h_link_off', { name: x.name }), on ? async () => { await api('node.share', { id: x.id, on: false }); x.shared = false; if (box.isConnected) drawShare(null); reload(); } : null, { icon: 'link' }); reload(); } catch (e) { fail(e); sw.checked = !sw.checked; } });
+      // a folder: the link can also let people add (Add only), as the album links of SavPhotos
+      const addSw = fo && tok ? h('sav-switch', { checked: x.linkAdd || null }, t('share_add')) : null;
+      addSw?.addEventListener('change', async () => { try { const on = addSw.checked; const r = await api('node.share', { id: x.id, on: true, add: on }); x.linkAdd = !!r.add; did(t(on ? 'h_link_add_on' : 'h_link_add_off', { name: x.name }), async () => { const b = await api('node.share', { id: x.id, on: true, add: !on }); x.linkAdd = !!b.add; }); } catch (e) { addSw.checked = !addSw.checked; fail(e); } });
+      put(box, h('p.muted', tf('share_text')), sw,
+        addSw ? h('div', addSw, h('small.muted.addnote', t('share_add_t'))) : null,
+        tok ? h('div.linkrow', h('code', link(tok)), btn(t('copy'), { icon: 'copy', size: 'sm', onclick: () => copyText(link(tok), t('link_copied')) })) : null,
+        tok ? qrToggle(link(tok)) : null,
+        tok ? embargo(tok, rel || DEFAULT_REL) : null);
+    };
+
+    /** The link as a QR code, to open it from a phone: shown on request, with its picture to download (SVG). */
+    const qrToggle = (url) => {
+      const area = h('div.qrbox', { hidden: true });
+      const tg = btn(t('qr_show'), { icon: 'qr-code', size: 'sm', appearance: 'outline', variant: 'neutral', 'aria-expanded': 'false' });
+      tg.addEventListener('click', () => {
+        const open = area.hidden;
+        if (open && !area.firstChild) {
+          const svg = qrSvg(url), file = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+          put(area, h('div.qr', { html: svg, role: 'img', 'aria-label': t('qr_show') + ': ' + url }), h('div.stack', h('span.muted.small', t('qr_text')),
+            h('sav-button', { icon: 'download', size: 'sm', appearance: 'outline', variant: 'neutral', href: file, download: `${(fo ? x.name : x.name.replace(/\.[^.]+$/, '')) || 'link'} - QR.svg` }, t('qr_download'))));
+        }
+        area.hidden = !open;
+        tg.setAttribute('aria-expanded', String(open));
+        tg.lastChild.textContent = t(open ? 'qr_hide' : 'qr_show');
+      });
+      return h('div.qrwrap', tg, area);
+    };
+
+    /** The scheduled release ("embargo") of the link: when it opens, by time or by hand, and what the link shows before then. */
+    const embargo = (tok, rel) => {
+      const locked = !!rel.released; // released by hand: the settings are frozen until the owner withdraws it ("Ritira")
+      let mode = rel.mode;
+      const seg = segmented(t('share_avail'), mode, [['none', '=' + t('share_now'), t('share_now')], ['time', '=' + t('share_time'), t('share_time')], ['manual', '=' + t('share_manual'), t('share_manual')]],
+        (v) => { mode = v; if (v === 'time') show.time.checked = true; sync(); save(true); }, { show: true, class: 'shavail' }); // a time chosen: its countdown is shown too, unless unticked
+      const at = h('sav-date-picker', { mode: 'datetime', 'time-zone': Intl.DateTimeFormat().resolvedOptions().timeZone, label: t('share_when'), value: localInput(rel.at ? new Date(rel.at) : new Date(Date.now() + 86400000)), 'sheet-on-mobile': true, size: 'sm' });
+      const desc = h('sav-textarea', { label: t('share_desc'), placeholder: t('share_desc_ph'), rows: 2, maxlength: 2000, size: 'sm', value: rel.desc || '' });
+      const cb = (k) => h('sav-checkbox', { checked: rel.show[k] || null, hidden: (fo && k === 'type') || null }, tf('share_show_' + k)); // a folder has no type
+      const show = { name: cb('name'), desc: cb('desc'), size: cb('size'), type: cb('type'), time: cb('time') };
+      const details = h('div.shbody', at, desc, h('fieldset.shshow', h('legend', t('share_show')), show.name, show.desc, show.size, show.type, show.time));
+      // "Orario e conto alla rovescia" riguarda solo il rilascio a data/ora: in manuale non c'è nulla da mostrare
+      const sync = () => { at.hidden = mode !== 'time'; show.time.hidden = mode !== 'time'; details.hidden = mode === 'none'; };
+      // optional end of availability (any mode): after it the link closes again
+      const untilOn = h('sav-switch', { size: 'sm', checked: rel.until ? true : null }, t('share_until'));
+      const untilAt = h('sav-date-picker', { mode: 'datetime', 'time-zone': Intl.DateTimeFormat().resolvedOptions().timeZone, label: t('share_until_when'), value: localInput(rel.until ? new Date(rel.until) : new Date(Date.now() + 7 * 86400000)), 'sheet-on-mobile': true, size: 'sm', hidden: !rel.until });
+      const untilRow = h('div.shuntil', untilOn, untilAt);
+      // No «Apply»: every change is saved by itself (it was easy to forget), the text a moment after the typing stops
+      let timer = 0, sent = '';
+      const save = (now) => { clearTimeout(timer); timer = setTimeout(run, now ? 0 : 800); };
+      const run = async () => {
+        if (locked) return;
+        try {
+          const body = { id: x.id, mode, desc: String(desc.value || '').trim(), show: { name: show.name.checked, desc: show.desc.checked, size: show.size.checked, type: show.type.checked, time: show.time.checked } };
+          if (mode === 'time') { const d = new Date(String(at.value || '')); if (!at.value || Number.isNaN(+d)) return; body.at = d.toISOString(); } // a time still being written: saved once it is whole
+          if (untilOn.checked) { const du = new Date(String(untilAt.value || '')); if (!untilAt.value || Number.isNaN(+du)) return; body.until = du.toISOString(); }
+          const key = JSON.stringify(body);
+          if (key === sent) return;
+          sent = key;
+          const r = await api('node.share.config', body);
+          rel = r.release;
+          foot(true);
+          load(search.value.trim(), true); // a new end can bring an expired link back (and its icon in the drive)
+        } catch (e) { sent = ''; fail(e); }
+      };
+      for (const el of [at, untilAt]) for (const ev of ['change', 'sav-change']) el.addEventListener(ev, () => save(true));
+      for (const el of Object.values(show)) el.addEventListener('change', () => save(true));
+      untilOn.addEventListener('change', () => { untilAt.hidden = !untilOn.checked; save(true); });
+      desc.addEventListener('input', () => save());
+      desc.addEventListener('change', () => save(true));
+      if (locked) for (const el of [seg, at, desc, show.name, show.desc, show.size, show.type, show.time, untilOn, untilAt]) el.setAttribute('disabled', '');
+      // a moment that can be ahead (when() only says how long ago): the day and the time, written out
+      const at2 = (iso) => new Date(iso).toLocaleString(document.documentElement.lang || undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      // the buttons and the state under the settings, drawn again after each save
+      const footBox = h('div.shfoot');
+      const foot = (justSaved) => {
+        // an end that is set and not reached yet can be brought forward to now, as "Release now" does for the start
+        const endNow = rel.until && rel.state !== 'expired' && !locked
+          ? btn(t('share_end_now'), { size: 'sm', icon: 'unlink', appearance: 'outline', variant: 'danger', onclick: async () => { try { clearTimeout(timer); const r = await api('node.share.end', { id: x.id }); toast(t('share_ended'), 'success'); drawShare(tok, r.release); load(search.value.trim(), true); } catch (e) { fail(e); } } })
+          : null;
+        const act = locked
+          ? btn(t('share_withdraw'), { size: 'sm', icon: 'rotate-ccw', appearance: 'outline', variant: 'neutral', onclick: async () => { try { const r = await api('node.share.release', { id: x.id, on: false }); toast(t('share_withdrawn'), 'success'); drawShare(tok, r.release); } catch (e) { fail(e); } } })
+          : rel.mode !== 'none' && !rel.open
+            ? btn(t('share_release_now'), { size: 'sm', icon: 'zap', appearance: 'outline', variant: 'primary', onclick: async () => { try { clearTimeout(timer); await run(); const r = await api('node.share.release', { id: x.id }); toast(t('share_applied'), 'success'); drawShare(tok, r.release); } catch (e) { fail(e); } } })
+            : null;
+        const status = rel.state === 'expired' ? t('share_ended_at', { date: at2(rel.until) }) : locked ? t('share_locked_note') : rel.mode === 'none' ? (rel.until ? t('share_ends_at', { date: at2(rel.until) }) : '') : rel.open ? t('share_is_open') + (rel.until ? ' · ' + t('share_ends_at', { date: at2(rel.until) }) : '') : rel.mode === 'time' && rel.at ? t('share_opens_at', { date: at2(rel.at) }) : t('share_waiting');
+        put(footBox, act || endNow ? h('div.shactions', act, endNow) : null,
+          status ? h('small.muted' + (rel.state === 'expired' ? '.shended' : locked ? '.shlock' : '.shstatus'), status) : null,
+          locked ? null : h('small.muted.shsaved' + (justSaved ? '.on' : ''), icon('check'), t(justSaved ? 'share_saved' : 'share_autosave')));
+      };
+      sync();
+      foot(false);
+      return h('div.embargo', h('hr.shsep'), h('p.muted.small', tf('share_emb_note')), seg, details, untilRow, footBox);
+    };
+
+    dialog({ title: t(x.shared ? 'link_manage' : 'share_link') + ': ' + x.name, width: '32rem', body: box, actions: [{ label: t('done'), primary: true }] });
+    if (x.shared) api('node.share', { id: x.id, on: true }).then((r) => { x.linkAdd = !!r.add; drawShare(r.token, r.release); }).catch(fail); else drawShare(null);
+  }
+
+  /** A file in a large window: pictures, PDF, video, audio and text are shown; the arrows go to the files next to it. */
+  function preview(x) {
+    const files = sorted(data.items).filter((y) => y.kind === 'file');
+    let i = Math.max(0, files.findIndex((y) => y.id === x.id));
+    const stage = h('div.pvstage'), info = h('div.pvinfo');
+    const show = async () => {
+      const f = files[i] || x, k = kindOf(f), app = f.app || appOf(f.name), src = fileUrl(f.id, true);
+      opened(f);
+      d.setAttribute('label', f.name);
+      const moreB = where === 'trash' ? null : drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', square: true, size: 'sm' }), () => menuOf(f), { placement: 'top-end', label: f.name });
+      put(info, h('small.muted', `${bytes(f.size)} · ${t('modified')} ${when(f.updated)}`), h('span.grow'),
+        app && where !== 'trash' ? primary(t('open_in', { app: NAMES[app] }), { size: 'sm', icon: 'external-link', onclick: () => openApp(f) }) : null,
+        !app && where !== 'trash' && ext(f.name) === 'pdf' ? primary(t('pdf_open'), { size: 'sm', icon: 'external-link', onclick: () => openPdf(f) }) : null,
+        where !== 'trash' && canEditMedia(f) ? btn(h('span.lbl', t('edit_media')), { size: 'sm', icon: 'sliders-horizontal', label: t(k.k === 'video' ? 'edit_video' : 'edit_image'), onclick: () => editMedia(f, d) }) : null,
+        btn(t('download'), { size: 'sm', icon: 'download', onclick: () => download(f) }),
+        can(f, 'delete') && where !== 'trash' ? btn(t('to_trash'), { size: 'sm', icon: 'trash', variant: 'danger', appearance: 'outline', onclick: () => { d.hide(); trash([f.id]); } }) : null, moreB);
+      if (k.k === 'image') {
+        // a skeleton until the picture has arrived (as in SavPhotos)
+        const spin = h('sav-skeleton.pvload', { shape: 'rect', 'aria-hidden': 'true' });
+        // a picture the browser cannot draw (HEIC, TIFF…): the small picture the server made, then the "no preview" note
+        const fallback = () => put(stage, h('img.pvimg', { src: thumbUrl(f.id, f.updated), alt: f.name, onload: () => spin.remove(),
+          onerror: () => { spin.remove(); put(stage, h('div.pvnone', h('span.tic.big', { style: `--fc:${k.c}` }, icon(k.ic)), h('b', f.name), h('p.muted', t('pv_none')))); } }), spin);
+        // a HEIC or TIFF this browser cannot draw: the file is decoded here (../../assets/savoffice/decode.js); the server's small
+        // picture only if that fails
+        const heic = async () => {
+          try {
+            const res = await fetch(src, { credentials: 'same-origin' });
+            if (!res.ok) throw new Error('heic');
+            const blob = await res.blob();
+            const jpg = await decodeJpeg(blob, f.mime, f.name, 4096, 0.9);
+            if (!stage.contains(im)) return; // another file is shown meanwhile
+            im.src = URL.createObjectURL(jpg);
+            if (can(f, 'write')) thumbFor(f.id, f.updated).catch(() => decodeJpeg(blob, f.mime, f.name, 480, 0.8).then((b) => sendCover(f.id, b))).catch(() => {});
+          } catch { if (stage.contains(im)) fallback(); }
+        };
+        const bad = () => (canDecode(f.mime, f.name) && !im.dataset.heic ? (im.dataset.heic = '1', heic()) : fallback());
+        const im = h('img.pvimg', { src, alt: f.name, onload: () => spin.remove(), onerror: bad });
+        put(stage, im, spin);
+        if (im.complete && !im.naturalWidth) bad();
+        else if (im.complete) spin.remove();
+      }
+      else if (k.k === 'pdf') put(stage, pdfView(src, { title: f.name }));
+      else if (k.k === 'video') {
+        put(stage, h('sav-video.pvvid', { src, label: f.name }));
+        // opened without a cover (uploaded before, or from another app): made now from one frame, for its card
+        if (can(f, 'write')) thumbFor(f.id, f.updated).catch(() => videoCover(src).then((b) => b && sendCover(f.id, b))).catch(() => {});
+      }
+      else if (k.k === 'audio') put(stage, h('div.pvaud', icon('music'), h('sav-audio', { src, label: f.name })));
+      else if (k.k === 'text' || OFFICE_PREVIEW.includes(ext(f.name)) || isArchive(f.name)) {
+        // the first part of a text or JSON file; a document, spreadsheet or presentation of SavOffice drawn as it begins;
+        // what is inside an archive (its index, read by the server without extracting)
+        put(stage, h('sav-spinner'));
+        try { const v = await contentView(f, true); put(stage, v || h('div.pvnone', appIcon(app, 72), h('b', f.name), h('p.muted', t('pv_app', { app: NAMES[app] })))); if (v && app) stage.append(h('p.pvnote.muted', t('pv_office', { app: NAMES[app] }))); } catch { put(stage, empty(k.ic, f.name, t('err_network'))); }
+      } else if ((f.mime || '').startsWith('image/')) {
+        // a picture the browser cannot show (HEIC…): the small picture of the server, if it could make one
+        put(stage, h('img.pvimg', { src: thumbUrl(f.id, f.updated), alt: f.name, onerror: () => put(stage, h('div.pvnone', h('span.tic.big', { style: `--fc:${k.c}` }, icon(k.ic)), h('b', f.name), h('p.muted', t('pv_none')))) }));
+      } else put(stage, h('div.pvnone', app ? appIcon(app, 72) : h('span.tic.big', { style: `--fc:${k.c}` }, icon(k.ic)), h('b', f.name), h('p.muted', app ? t('pv_app', { app: NAMES[app] }) : t('pv_none'))));
+    };
+    const nav = (dir) => { if (files.length < 2) return; i = (i + dir + files.length) % files.length; show(); };
+    const prev = iconBtn('chevron-left', t('previous'), () => nav(-1), { class: 'pvnav l' }), next = iconBtn('chevron-right', t('next'), () => nav(1), { class: 'pvnav r' });
+    const d = dialog({ title: x.name, width: '72rem', cls: 'pv', body: [h('div.pvwrap', files.length > 1 ? prev : null, stage, files.length > 1 ? next : null), info] });
+    d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'ArrowRight') nav(1); });
+    // the right button on the preview: what can be done with this file
+    d.addEventListener('contextmenu', (e) => {
+      if (!stage.contains(e.target) && !info.contains(e.target)) return;
+      e.preventDefault();
+      const f = files[i] || x, app = f.app || appOf(f.name);
+      ctxAt(e.clientX, e.clientY, [app && where !== 'trash' ? ['external-link', t('open_in', { app: NAMES[app] }), () => openApp(f)] : null, !app && where !== 'trash' && ext(f.name) === 'pdf' ? ['external-link', t('pdf_open'), () => openPdf(f)] : null, where !== 'trash' && can(f, 'read') && convertible(f) ? ['arrow-right-left', t('cv_with'), () => convertWith([f])] : null, where !== 'trash' && can(f, 'read') && compressible(f) ? ['shrink', t('cp_with'), () => compressWith([f])] : null, ['download', t('download'), () => download(f)],
+        files.length > 1 ? '-' : null, files.length > 1 ? ['chevron-left', t('previous'), () => nav(-1)] : null, files.length > 1 ? ['chevron-right', t('next'), () => nav(1)] : null,
+        can(f, 'delete') && where !== 'trash' ? '-' : null, can(f, 'delete') && where !== 'trash' ? ['trash', t('to_trash'), () => { d.hide(); trash([f.id]); }, { danger: true }] : null, '-', ['x', t('close'), () => d.hide()]], { label: f.name });
+    });
+    show();
+  }
+
+  await load(q);
+  // Recent stays current: files opened or changed in another tab (at once), in another app or device (every 15 s while it
+  // is on show, and when you come back to the tab). Not while a window or a menu is open over it, nor with files chosen
+  let liveT = 0;
+  const recentAgain = (soon = 0) => {
+    if (where !== 'recent' || q) return;
+    clearTimeout(liveT);
+    liveT = setTimeout(() => { if (alive && !document.hidden && !sel.size && !document.querySelector('sav-dialog[open], .ctxm, sav-dropdown[open]')) load('', true); }, soon);
+  };
+  const stopTabs = onOtherTab(() => recentAgain(1200));
+  const onBack = () => { if (!document.hidden) recentAgain(); };
+  addEventListener('visibilitychange', onBack); addEventListener('focus', onBack);
+  const liveIv = setInterval(() => { if (!document.hidden) recentAgain(); }, 15000);
+  return () => { alive = false; stopDrop?.(); removeEventListener('savoffice-home', onHome); clearTimeout(liveT); clearInterval(liveIv); stopTabs(); removeEventListener('visibilitychange', onBack); removeEventListener('focus', onBack); afterUpload = null; spaceBox = null; removeEventListener('keydown', onKey); removeEventListener('paste', onPaste); removeEventListener('copy', onCopy); removeEventListener('cut', onCopy); page.removeEventListener('contextmenu', onMenu); document.querySelector('.ctxm')?.remove(); };
+}

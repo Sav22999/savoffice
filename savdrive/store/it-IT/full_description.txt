@@ -1,0 +1,14 @@
+Un posto per foto, documenti e cartelle, da ritrovare su qualsiasi dispositivo: carichi file di ogni dimensione, anche intere cartelle trascinandole, li guardi senza scaricarli e li condividi con un link. Il Vault cifra nel browser i file più privati, e il drive si apre anche come un’unità del computer, nel Finder, in Esplora file e su Linux (WebDAV). Ogni account ha 500 MB gratis.
+
+• File temporanei: un link che scade da solo — un’ora, una settimana, fino a un anno — con password, limite di download e un’email a ogni scaricamento
+• Rilascio programmato: un link condiviso che si apre solo all’ora che scegli: fino ad allora mostra soltanto il nome e il messaggio che decidi tu
+• Vault: una cassaforte dove file e nomi sono cifrati nel tuo browser: si apre con un PIN, e nemmeno il server può leggerla
+• Foto e video, come SavPhotos: le tue foto per giorno, in album, con un backup che salta quelle che hai già: SavPhotos vive dentro il drive
+• I file di SavOffice nascono qui: crei documenti, fogli, presentazioni e altro nel drive e li apri nella loro app con un tocco; il tasto a forma di nuvola li risalva qui
+• Guarda dentro gli archivi: vedi cosa c’è in uno ZIP, TAR o RAR senza estrarlo: si legge solo l’indice
+• Apre e salva: ogni file, .savdoc, .savspr, .savpre, .savwhi, .savnot, .savdia, .savrea
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

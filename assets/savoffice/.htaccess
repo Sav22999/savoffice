@@ -1,0 +1,14 @@
+# The modules of SavOffice shared by the apps (links.js, media.js, worldmap.js…) are imported without ?v=: the browser must
+# ask for them again each time (the server answers 304 when nothing changed), not keep them for a year as the rest of
+# /assets/ (../.htaccess). Otherwise a change here did not arrive (Firefox kept the old ones).
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType application/javascript "access plus 0 seconds"
+    ExpiresByType text/javascript "access plus 0 seconds"
+    ExpiresByType text/css "access plus 0 seconds"
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(m?js|css)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

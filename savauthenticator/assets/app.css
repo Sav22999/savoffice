@@ -1,0 +1,188 @@
+/* SavCompresser — look of the app. Same arrangement of the other apps of SavOffice (SavPdfs, SavDrive, SavConverter:
+   they belong together); colours come from the SavComponents tokens with its own primary: the violet of the icon, and
+   the yellow of the suite. The page of compressing: a drop zone with the kinds of files and the four levels, then the
+   list of the files, each with its level and its state (old size → new size); the history on the same side as SavDrive. On phones and tablets the
+   places are in the bar at the bottom (SavOffice.bottomNav). */
+@font-face { font-family: "Stack Sans Notch"; src: url(../../assets/fonts/stack-sans-notch.ttf); font-display: swap; }
+@font-face { font-family: Inter; src: url(../../assets/fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Inter; src: url(../../assets/fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root, .sav-theme-light { --sav-color-primary: #0e6f86; --sav-color-on-primary: #fff; --sav-color-bg: #f4f8f9; --sav-color-surface: #fff; --sav-color-surface-2: #e8f0f2; --sav-color-text: #13252b; --sav-color-text-muted: #56696f; --sav-color-border: #d8e4e7; --sav-indicator-l: .5; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --sun: #ffd166; --sun-ink: #5b3f00; --bar: rgb(255 255 255 / .94); --shadow: 0 8px 28px rgb(10 40 50 / .14), 0 1px 3px rgb(10 40 50 / .1); }
+.sav-theme-dark { --sav-color-primary: #6fd0e6; --sav-color-on-primary: #052a33; --sav-color-bg: #0d1517; --sav-color-surface: #142023; --sav-color-surface-2: #1d2c30; --sav-color-text: #e5f1f3; --sav-color-text-muted: #9bb1b6; --sav-color-border: #26393e; --sav-color-input-bg: #0f1a1d; --sun: #f5c451; --sun-ink: #2a1d00; --bar: rgb(18 30 33 / .95); --shadow: 0 10px 30px rgb(0 0 0 / .5), 0 1px 3px rgb(0 0 0 / .4); }
+@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #6fd0e6; --sav-color-on-primary: #052a33; --sav-color-bg: #0d1517; --sav-color-surface: #142023; --sav-color-surface-2: #1d2c30; --sav-color-text: #e5f1f3; --sav-color-text-muted: #9bb1b6; --sav-color-border: #26393e; --sav-color-input-bg: #0f1a1d; --sun: #f5c451; --sun-ink: #2a1d00; --bar: rgb(18 30 33 / .95); --shadow: 0 10px 30px rgb(0 0 0 / .5), 0 1px 3px rgb(0 0 0 / .4); } }
+*, ::before, ::after { box-sizing: border-box; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100%; background: var(--sav-color-bg); color: var(--sav-color-text); font: 400 15px/1.5 var(--sav-font); -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+a { color: color-mix(in oklab, var(--sav-color-primary) 85%, var(--sav-color-text)); }
+:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 2px; }
+sav-menu-item:focus-visible, sav-tree-item:focus-visible, sav-radio:focus-visible { outline: none; }
+kbd { font: 500 .74rem/1 var(--sav-font); color: var(--sav-color-text-muted); }
+.muted { color: var(--sav-color-text-muted); } .small { font-size: .82rem; } .center { text-align: center; justify-content: center; } .grow { flex: 1; min-width: 0; } .spacer { flex: 1; }
+.stack { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .form { display: grid; gap: .95rem; grid-template-columns: minmax(0, 1fr); }
+.prow { display: flex; align-items: center; gap: .5rem; min-width: 0; } .prow.wrap { flex-wrap: wrap; }
+.wait { min-height: 40dvh; display: grid; place-items: center; padding: 1rem; } .wait.small { min-height: 8rem; }
+sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
+.flabel { font-size: .76rem; color: var(--sav-color-text-muted); display: block; margin-bottom: .2rem; }
+.clist { margin: .6rem 0 0; padding-left: 1.1rem; display: grid; gap: .2rem; font-size: .9rem; } .clist li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+
+/* ------------------------------------------------------------------ first page, as in the other apps */
+.landing, .authp { min-height: 100dvh; display: flex; flex-direction: column; }
+.ltop { display: flex; align-items: center; gap: .6rem; padding: 1rem clamp(1rem, 4vw, 3rem); padding-top: max(1rem, env(safe-area-inset-top)); } .ltop .spacer { flex: 1; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.18rem; letter-spacing: -.015em; color: inherit; text-decoration: none; } .brand b { font-weight: 700; } .brand img { border-radius: 9px; }
+.brand .exp { font-size: .66rem; letter-spacing: 0; }
+.lmain { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding: clamp(1.5rem, 6vh, 5rem) 0 5rem; }
+.hero h1 { font-size: clamp(2.3rem, 5vw, 4rem); line-height: 1.02; letter-spacing: -.045em; font-weight: 700; text-wrap: balance; }
+.hero-t > p { margin: 1.2rem 0 1.6rem; font-size: 1.12rem; color: var(--sav-color-text-muted); max-width: 34rem; text-wrap: pretty; } .hero-t small { display: block; margin-top: 1rem; color: var(--sav-color-text-muted); }
+.kicker { text-decoration: none; display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: var(--sav-color-primary); font-size: .82rem; font-weight: 600; }
+/* conversions that run one after the other: each row fills its bar, then the next one */
+.l-stage { position: relative; display: grid; gap: .55rem; padding: 1.2rem; border-radius: 22px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); box-shadow: var(--shadow); }
+.feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem 2.5rem; padding: 2rem 0 3rem; border-top: 1px solid var(--sav-color-border); }
+.feat sav-icon { font-size: 1.5rem; color: var(--sav-color-primary); } .feat h3 { margin: .5rem 0 .2rem; font-size: 1.05rem; } .feat p { color: var(--sav-color-text-muted); }
+.how { padding: 0 0 3rem; } .how h2 { font-size: 1.3rem; margin-bottom: 1.2rem; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.4rem; } .steps li { display: flex; gap: .9rem; align-items: start; } .steps li > div { display: grid; gap: .15rem; }
+.num { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--sun); color: var(--sun-ink); }
+.amain { flex: 1; display: grid; place-items: center; padding: 1rem; } .aw { width: min(26rem, 100%); } .auth { --sav-card-padding: 1.8rem; display: block; }
+.auth .idl-savbtn, .auth .idl-sav { margin-top: 0; }
+.landing > .credit, .authp > .credit { width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(1rem, 4vw, 3rem); }
+.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; } .sig { font-family: "Stack Sans Notch", sans-serif; }
+.credit .vlink { font-variant-numeric: tabular-nums; text-decoration: none; padding: .05rem .5rem; border-radius: 99px; border: 1px solid var(--sav-color-border); } .credit .vlink:hover { border-color: currentColor; }
+/* who may not come in yet (the experiment is open to the administrators only) */
+.expcard { width: min(30rem, 100%); --sav-card-padding: 1.6rem; }
+@media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; } .l-stage { max-width: 30rem; width: 100%; justify-self: center; } }
+@media (max-width: 600px) {
+  .ltop { gap: .3rem; padding-left: 1rem; padding-right: 1rem; } .langb .lbl { display: none; }
+  .hero { gap: 1.4rem; padding-top: 1.2rem; padding-bottom: 2rem; } .hero-t > p { margin: .9rem 0 1.2rem; font-size: 1.02rem; } .hero-t .prow sav-button { flex: 1 1 auto; }
+  .feats { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding: 1.4rem 0 2rem; }
+  .feat { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); column-gap: .7rem; align-items: start; } .feat sav-icon { grid-row: span 2; font-size: 1.35rem; margin-top: .1rem; } .feat h3 { margin: 0 0 .1rem; font-size: 1rem; } .feat p { font-size: .92rem; }
+  .landing > .credit, .authp > .credit { padding-left: 1rem; padding-right: 1rem; }
+}
+@media (max-width: 360px) { .ltop .brand > span:not(.exp) { display: none; } }
+@media (max-width: 440px) { .htop .brand .exp { display: none; } } /* the name, SavOffice and the account on one line */
+
+
+/* ------------------------------------------------------------------ frame: as in SavDrive */
+.home { min-height: 100dvh; display: flex; flex-direction: column; }
+.htop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: .7rem clamp(.8rem, 2vw, 1.6rem); padding-top: max(.7rem, env(safe-area-inset-top)); background: color-mix(in oklab, var(--sav-color-bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.hsearch { flex: 0 1 30rem; min-width: 0; } .htop .hsearch + .spacer { flex: 1; }
+.umenu { display: flex; align-items: center; gap: .3rem; }
+.hbody { flex: 1; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.6rem; width: 100%; max-width: 1680px; margin: 0 auto; padding: .6rem clamp(.8rem, 2vw, 1.6rem) 2rem; align-content: start; }
+.hside { display: flex; flex-direction: column; gap: .15rem; align-self: start; position: sticky; top: 4.6rem; max-height: calc(100dvh - 5.4rem); min-height: 0; }
+.newd { display: block; width: 100%; margin-bottom: .8rem; } .newb { width: 100%; }
+.mimg { border-radius: 4px; }
+.hmain { min-width: 0; padding-bottom: 1rem; }
+.dhead { display: flex; align-items: center; gap: .4rem; margin-bottom: .9rem; flex-wrap: wrap; min-height: 2.5rem; } .dhead h1 { font-size: 1.5rem; letter-spacing: -.025em; min-width: 0; overflow-wrap: anywhere; } .dhead .spacer { flex: 1; }
+.home > .credit { width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(.8rem, 2vw, 1.6rem); }
+.more { margin-top: 1rem; display: flex; justify-content: center; }
+.tact { margin-left: .3rem; }
+sav-empty-state .prow { margin-top: .6rem; }
+
+
+.l-stage { position: relative; display: grid; gap: .6rem; padding: 1.2rem; border-radius: 22px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); box-shadow: var(--shadow); }
+.l-code-row { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto 2.6rem; align-items: center; gap: .8rem; padding: .7rem .8rem; border-radius: 14px; background: var(--sav-color-surface-2); }
+.l-meta { display: grid; min-width: 0; } .l-meta b { font-size: .95rem; } .l-meta small { color: var(--sav-color-text-muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.l-code { font: 650 1.55rem/1 var(--sav-font); font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--sav-color-primary); }
+.l-ring { --size: 2.2rem; --track-width: 12px; --sav-motion: 0; }
+@media (max-width: 600px) { .l-stage { padding: .8rem; gap: .45rem; } .l-code-row { grid-template-columns: 2.2rem minmax(0, 1fr) auto 2rem; gap: .55rem; padding: .55rem .6rem; } .l-code { font-size: 1.25rem; } .l-ring { --size: 1.8rem; } .l-code-row:nth-child(n+4) { display: none; } }
+
+
+/* ------------------------------------------------------------------ the codes */
+.codesp { max-width: 72rem; }
+.codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: .8rem; }
+/* by hand: the handle at the left edge of each card, the card keeps its press to copy */
+.codes.manual > .code { position: relative; --sav-card-padding: .8rem .6rem .8rem 1.5rem; }
+.codes.manual > .code > [data-sav-grip] { position: absolute; inset-block: 0; inset-inline-start: 0; width: 1.4rem; margin: 0 !important; padding: 0 !important; cursor: grab !important; opacity: .5; transition: opacity .15s, color .15s; }
+.codes.manual > .code:hover > [data-sav-grip], .codes.manual > .code[data-sav-dragging] > [data-sav-grip] { opacity: 1; color: var(--sav-color-primary) !important; }
+/* the card being dragged is solid: the one under it never shows through */
+.codes.manual > .code[data-sav-dragging] { opacity: 1; background: var(--sav-color-surface, #fff); border-color: color-mix(in oklab, var(--sav-color-primary) 45%, var(--sav-color-border)); }
+.code { --sav-card-padding: .8rem .6rem .8rem .9rem; display: block; cursor: pointer; transition: border-color .15s, box-shadow .15s; min-width: 0; }
+.cin { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto auto; grid-template-areas: "av meta ring more" "av num ring more"; column-gap: .75rem; row-gap: .05rem; align-items: center; min-width: 0; }
+.cin > .cav { grid-area: av; align-self: start; margin-top: .15rem; } .cin > .cmeta { grid-area: meta; } .cin > .cnum { grid-area: num; } .cin > .cring, .cin > .chotp, .cin > .ctrash { grid-area: ring; } .cin > sav-dropdown { grid-area: more; }
+.code.bad { cursor: default; } .code.bad .cin { grid-template-columns: 2.6rem minmax(0, 1fr) auto; grid-template-areas: "av meta more"; }
+.cav { width: 2.6rem; height: 2.6rem; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: 1.1rem; color: #fff; background: hsl(var(--h, 190) 52% 42%); flex: none; }
+.code.bad .cav { background: var(--sav-color-surface-2); color: var(--sav-color-text-muted); }
+.cmeta { display: grid; min-width: 0; line-height: 1.3; } .cmeta b { font-size: .95rem; display: flex; align-items: center; gap: .3rem; min-width: 0; } .cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .cmeta small { color: var(--sav-color-text-muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cfav { color: var(--sun); font-size: .85rem; flex: none; }
+.cnum { display: flex; align-items: baseline; gap: .6rem; min-width: 0; flex-wrap: wrap; }
+/* 7 or 8 digits: the code shrinks with its cell instead of running under the ring */
+.cin > .cnum { container-type: inline-size; } .cval.long { font-size: min(1.75rem, 15.5cqi); }
+.cval { font: 650 1.75rem/1.15 var(--sav-font); font-variant-numeric: tabular-nums; letter-spacing: .05em; color: var(--sav-color-primary); white-space: nowrap; user-select: all; }
+.code.hid .cval { letter-spacing: .12em; color: var(--sav-color-text-muted); }
+.cnext { color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; font-size: .78rem; white-space: nowrap; }
+.cring { --size: 2.3rem; --track-width: 11px; --sav-motion: 0; } .csec { font-size: .7rem; font-weight: 600; color: var(--sav-color-text-muted); }
+.ctrash { color: var(--sav-color-text-muted); font-size: .78rem; text-align: right; white-space: nowrap; }
+.code[data-uid]:has(.ctrash) { cursor: default; }
+.code:hover { border-color: color-mix(in oklab, var(--sav-color-primary) 35%, var(--sav-color-border)); }
+/* the card has the corners of its inside, so the rings of «copied» and of dragging follow them */
+.code { border-radius: var(--sav-radius-lg, 1rem); }
+.code.flash { animation: flash .6s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--sav-color-success, var(--sav-color-primary)) 55%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+.cnum { position: relative; }
+.ccopied { position: absolute; inset-inline-start: 0; top: 0; height: 2.05rem; display: inline-flex; align-items: center; gap: .35rem; font: 650 1.2rem/1 var(--sav-font); white-space: nowrap;
+  color: var(--sav-color-success, #1a7f4b); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.ccopied sav-icon { font-size: 1.1em; }
+.cval, .cnext { transition: opacity .2s; }
+.cnum.copied .cval, .cnum.copied .cnext { opacity: 0; }
+.cnum.copied .ccopied { opacity: 1; animation: copied-in .18s ease-out; }
+@keyframes copied-in { from { opacity: 0; transform: translateY(2px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .code.flash, .ccopied { animation: none; } }
+.cnote { margin-bottom: .8rem; max-width: 72rem; } .tnote { margin: -.3rem 0 .8rem; }
+.first { display: grid; gap: 1rem; justify-items: center; padding: 1.5rem 0 1rem; max-width: 46rem; margin: 0 auto; }
+.addb { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.locked { padding-top: 1rem; }
+/* the state of the Vault, at the bottom of the side */
+.vstate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; margin-top: 1rem; padding: .75rem .8rem; border-radius: 14px; background: var(--sav-color-surface-2); font-size: .85rem; }
+.vstate > sav-icon { font-size: 1.1rem; color: var(--sav-color-text-muted); } .vstate.on > sav-icon { color: var(--sav-color-primary); }
+.vstate b { display: block; font-size: .86rem; } .vstate small { color: var(--sav-color-text-muted); font-size: .76rem; line-height: 1.3; display: block; }
+
+
+/* ------------------------------------------------------------------ dialogs: the Vault, the editor, the camera, the QR code, the import */
+.vadlg p { margin-bottom: 1rem; } .vapin { display: block; margin: .4rem 0 .2rem; } .vaswap { margin-top: .6rem; }
+/* the keys in a font where 0 and O, 1 and I look different; only the field, not its label */
+.varec::part(input), .mono::part(input) { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; }
+.edgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; padding-top: .4rem; } .edgrid > :first-child { grid-column: 1 / -1; }
+.camf { position: relative; border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
+.camv { display: block; width: 100%; height: 100%; object-fit: cover; }
+.camaim { position: absolute; inset: 14% 22%; border: 3px solid rgb(255 255 255 / .9); border-radius: 18px; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .35); }
+.camst { margin-top: .8rem; text-align: center; color: var(--sav-color-text-muted); }
+.qrbox { display: grid; place-items: center; margin: 1rem 0; } .qrbox svg { width: min(240px, 70vw); height: auto; border-radius: 10px; border: 1px solid var(--sav-color-border); }
+.rvlist { display: grid; gap: .1rem; max-height: 50vh; overflow: auto; margin-top: .6rem; padding: .2rem; }
+.rvlist sav-checkbox { padding: .45rem .3rem; border-bottom: 1px solid var(--sav-color-border); } .rvlist sav-checkbox:last-child { border-bottom: 0; }
+.rvname { display: inline-grid; margin-right: .5rem; } .rvname small { color: var(--sav-color-text-muted); }
+.impdlg .form, .impdlg > * + * { margin-top: .8rem; } .impz { display: block; --sav-dropzone-min-height: 8rem; }
+.impapps { margin: .4rem 0 0; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .88rem; }
+
+
+/* ------------------------------------------------------------------ settings, as in the other apps */
+.smain { width: 100%; max-width: 1080px; margin: 0 auto; padding: 1rem clamp(.8rem, 3vw, 2rem) 2rem; } .shd { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; flex-wrap: wrap; } .shd h1 { font-size: 1.5rem; letter-spacing: -.025em; }
+.otabs { margin-top: 1rem; --sav-tab-vertical-rail: transparent; } .otabs[placement="start"] { min-height: 60vh; }
+.osec { display: grid; gap: .5rem; max-width: 46rem; } .osec h2 { font-size: 1.25rem; letter-spacing: -.015em; margin: 0; } .osec > .muted { margin: 0 0 .4rem; }
+.ocard { --sav-card-padding: 0; margin: 0; } .orows { display: grid; } .shared { margin: 1rem 1.2rem 0; }
+.orow { display: flex; align-items: center; gap: 1rem 1.6rem; padding: .95rem 1.2rem; border-bottom: 1px solid var(--sav-color-border); } .orow:last-child { border-bottom: 0; }
+.orow-t { flex: 1; min-width: 0; display: grid; gap: .15rem; } .orow-t small { color: var(--sav-color-text-muted); font-size: .84rem; } .orow-c { flex: none; max-width: 55%; display: flex; justify-content: flex-end; } .orow-c > sav-select, .orow-c > sav-input { width: 15rem; max-width: 100%; }
+@media (max-width: 700px) { .orow { flex-wrap: wrap; } .orow-c { max-width: 100%; width: 100%; justify-content: flex-start; } .orow-c > sav-select, .orow-c > sav-input { width: 100%; } }
+.chlog .vlist { display: grid; gap: 1rem; margin-top: 1.2rem; max-width: 46rem; }
+.vcard { background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 16px; padding: 1rem 1.2rem 1.1rem; }
+.vhead { display: flex; align-items: center; gap: .6rem; } .vhead .grow { flex: 1; } .vhead time { color: var(--sav-color-text-muted); font-size: .85rem; } .vnow { color: var(--sav-color-primary); font-weight: 600; }
+.vcard ul { margin: .75rem 0 0; padding-left: 1.2rem; display: grid; gap: .4rem; } .vcard li { line-height: 1.45; }
+
+
+/* ------------------------------------------------------------------ tablets and phones (the row of SavDrive, the bar at the bottom of SavTasks) */
+@media (max-width: 1100px) { .hbody { grid-template-columns: 13.5rem minmax(0, 1fr); gap: 1.2rem; } }
+@media (max-width: 900px) {
+  .hbody { grid-template-columns: minmax(0, 1fr); gap: .7rem; padding-top: .2rem; } .htop { flex-wrap: wrap; gap: .6rem; } .hsearch { order: 3; flex: 1 0 100%; margin: 0; }
+  .hside { position: static; max-height: none; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: .4rem; }
+  .hside .newd { margin: 0; flex: none; width: auto; } .hside .newb { width: auto; }
+  .hside > sav-menu { display: none; } /* the places are in the bar at the bottom (SavOffice.bottomNav) */
+  .vstate { margin: 0 0 0 auto; padding: .35rem .5rem .35rem .7rem; grid-template-columns: auto auto; } .vstate > div { display: none; } .dhead .dlock { display: none; } /* Lock is in the row of «New» */
+  body:has(.so-bnav) sav-toast-stack[placement="bottom-start"] { inset: auto auto calc(5.4rem + env(safe-area-inset-bottom)) .75rem; } /* the messages above the bar */
+}
+@media (max-width: 640px) {
+  .dhead h1 { font-size: 1.25rem; } .dhead .lbl { display: none; }
+  .codes { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .cval { font-size: 1.6rem; } .cval.long { font-size: min(1.6rem, 15.5cqi); }
+  .edgrid { grid-template-columns: minmax(0, 1fr); }
+}

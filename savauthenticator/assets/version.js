@@ -1,0 +1,38 @@
+/** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.0.2';
+
+export const CHANGES = [
+  {
+    v: '1.0.2', date: '2026-12-15', items: [
+      ['Drag a file from your device (the export of another app, a PDF or a picture of the QR code) and drop it anywhere on the page to import it', 'Trascina un file dal dispositivo (l’esportazione di un’altra app, un PDF o un’immagine del codice QR) e rilascialo in qualsiasi punto della pagina per importarlo'],
+    ],
+  },
+  {
+    v: '1.0.1', date: '2026-12-14', items: [
+      ['Codes of 8 digits fit in their card, without running under the ring of the seconds', 'I codici di 8 cifre stanno nella loro scheda, senza finire sotto l’anello dei secondi'],
+      ['The next code shows in the last seconds from the start, as Settings › Codes says', 'Il codice successivo compare negli ultimi secondi fin dall’inizio, come dicono le Impostazioni › Codici'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-12-14', items: [
+      ['SavAuthenticator joins SavOffice: open to every account, in the apps of the suite, with its guides and its app for Android and for the computer', 'SavAuthenticator entra in SavOffice: aperta a ogni account, tra le app della suite, con le sue guide e la sua app per Android e per il computer'],
+      ['A code you copy says «Copied» in its own place for a moment, without moving the other cards; its card lights up along its own corners', 'Un codice copiato dice «Copiato» al suo posto per un momento, senza spostare le altre schede; la sua scheda si illumina lungo i suoi angoli'],
+      ['The code dragged by hand stays solid, without the one under it showing through', 'Il codice trascinato a mano resta pieno, senza che quello sotto si veda attraverso'],
+      ['Import from Proton Authenticator, and from any file that holds links otpauth://', 'Importa da Proton Authenticator, e da ogni file che contiene link otpauth://'],
+      ['A code in the trash counts as one you have: it is restored, not added twice', 'Un codice nel cestino conta come uno che hai: si ripristina, non si aggiunge due volte'],
+      ['The same icons and words as the other apps: Delete, Name Z–A, the recovery password of the Vault', 'Le stesse icone e parole delle altre app: Elimina, Nome Z–A, la password di ripristino del Vault'],
+    ],
+  },
+  {
+    v: '0.1.0', date: '2026-12-14', items: [
+      ['First version, an experiment for the admins of SavOffice: the codes of two-step verification of any site, in your account and on every device', 'Prima versione, sperimentale per gli amministratori di SavOffice: i codici della verifica in due passaggi di qualsiasi sito, nel tuo account e su ogni dispositivo'],
+      ['Encrypted end to end with the Vault of SavDrive (the same PIN and recovery password): the server keeps only what it cannot read, and every change needs the key of the Vault', 'Cifrati end to end con il Vault di SavDrive (lo stesso PIN e la stessa password di ripristino): il server conserva solo ciò che non può leggere, e ogni modifica ha bisogno della chiave del Vault'],
+      ['Codes by time (TOTP) and by counter (HOTP), at 6, 7 or 8 digits, SHA-1, SHA-256 or SHA-512, and the codes of Steam Guard; a press copies a code, a ring shows how long it lasts', 'Codici a tempo (TOTP) e a contatore (HOTP), a 6, 7 o 8 cifre, SHA-1, SHA-256 o SHA-512, e i codici di Steam Guard; un tocco copia un codice, un anello mostra quanto dura'],
+      ['New codes from the camera, from a picture or a screenshot, or with the key typed by hand', 'Nuovi codici dalla fotocamera, da un’immagine o uno screenshot, o con la chiave scritta a mano'],
+      ['Import from Google Authenticator (the QR codes of «Transfer accounts»), Aegis, 2FAS, Bitwarden, andOTP, lists of links otpauth:// and PDF reports (as the one of Step Two) or printouts with QR codes; codes already there are not added twice', 'Importa da Google Authenticator (i codici QR di «Trasferisci account»), Aegis, 2FAS, Bitwarden, andOTP, elenchi di link otpauth:// e resoconti in PDF (come quello di Step Two) o stampe con codici QR; i codici già presenti non vengono aggiunti due volte'],
+      ['Backup in a file encrypted with a password of yours, or export in clear for another app; the QR code of one code to move it elsewhere', 'Backup in un file cifrato con una tua password, o esportazione in chiaro per un’altra app; il codice QR di un codice per spostarlo altrove'],
+      ['Without a connection the codes keep working; the clock of the device is corrected with the one of the server', 'Senza connessione i codici continuano a funzionare; l’orologio del dispositivo viene corretto con quello del server'],
+      ['Favourites, a search, the order by hand (drag the codes) or by name A–Z and Z–A, newest or oldest first, most used, codes hidden until pressed, the next code in the last seconds, a trash kept 30 days, the Vault that locks by itself', 'Preferiti, una ricerca, l’ordine a mano (trascina i codici) o per nome A–Z e Z–A, più o meno recenti prima, più usati, codici nascosti finché non li premi, il codice successivo negli ultimi secondi, un cestino conservato 30 giorni, il Vault che si blocca da solo'],
+    ],
+  },
+];

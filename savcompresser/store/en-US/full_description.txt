@@ -1,0 +1,15 @@
+Make PDFs, photos, videos, audio and Office documents smaller at the quality you choose, right in the browser: the files are not uploaded anywhere. For each file you see how much smaller it got, and if it does not shrink the original stays. It works without an account too.
+
+• Four levels: original, high, medium or low quality: the same for PDFs, photos, videos, audio and documents
+• Before and after: for each file the size before and after and how much smaller it is; if it does not shrink, the original stays
+• In your browser: the files are not uploaded to be compressed: everything happens on the device, videos too
+• Many files, one click: a whole folder or a selection from SavDrive; the results downloaded or saved in SavDrive, and the total of what you have compressed
+• Without an account too: open, compress and download: nothing is kept
+• From the other apps: «Compress with SavCompresser» in SavDrive and SavPhotos brings their files here; the results are downloaded or saved in SavDrive
+• Opens and saves: PDF, JPEG, PNG, HEIC, MP4, MP3, .docx, .pptx, .xlsx, EPUB
+• Works offline: it compresses on the device, and the engine of videos and audio, once downloaded, stays
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

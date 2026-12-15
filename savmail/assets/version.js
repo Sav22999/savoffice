@@ -1,0 +1,113 @@
+/** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '0.10.16';
+
+export const CHANGES = [
+  {
+    v: '0.10.16', date: '2026-12-15', items: [
+      ['While you write a message, drop the files anywhere on the page to attach them, with the same panel as in the other SavOffice apps', 'Mentre scrivi un messaggio, rilascia i file in qualsiasi punto della pagina per allegarli, con lo stesso riquadro delle altre app di SavOffice'],
+    ],
+  },
+  {
+    v: '0.10.15', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '0.10.14', date: '2026-12-12', items: [
+      ['Settings: «Ways to sign in» has the icon of signing in (the shield is the one of the admin area), Sharing the one of sharing, the new items the one of «New», «All options» the one of the custom options', 'Impostazioni: «Modi per entrare» ha l’icona dell’accesso (lo scudo è quella dell’area di amministrazione), Condivisione quella del condividere, i nuovi elementi quella di «Nuovo», «Tutte le opzioni» quella delle opzioni personalizzate'],
+    ],
+  },
+  {
+    v: '0.10.13', date: '2026-12-11', items: [
+      ['Settings: the same icons, descriptions and back button as in the other SavOffice apps; the note on the account says it is the one of SavOffice', 'Impostazioni: le stesse icone, le stesse descrizioni e lo stesso pulsante per tornare indietro delle altre app di SavOffice; la nota sull’account dice che è quello di SavOffice'],
+    ],
+  },
+  {
+    v: '0.10.12', date: '2026-12-11', items: [
+      ['Settings: the same sections, names and order as in the other SavOffice apps', 'Impostazioni: le stesse sezioni, gli stessi nomi e lo stesso ordine delle altre app di SavOffice'],
+    ],
+  },
+  {
+    v: '0.10.11', date: '2026-12-11', items: [
+      ['The right click (a long press on phones) on a message has “Open in a new tab” and “Move to…” too, and on the message open it shows what its bar does; in the Trash it says “Delete forever”, as it is, also on the bar of the message', 'Il clic destro (una pressione lunga sui telefoni) su un messaggio ha anche «Apri in una nuova scheda» e «Sposta in…», e sul messaggio aperto mostra quello che fa la sua barra; nel Cestino dice «Elimina per sempre», com’è davvero, anche nella barra del messaggio'],
+      ['The right click on an attachment previews or downloads it; on a folder of the side menu it opens it, here or in a new tab; on an email address of the settings it opens its inbox, edits or removes it; on the list, outside the messages: write, check for new mail, select all', 'Il clic destro su un allegato lo mostra in anteprima o lo scarica; su una cartella del menu laterale la apre, qui o in una nuova scheda; su un indirizzo email delle impostazioni apre la sua posta in arrivo, lo modifica o lo rimuove; sull’elenco, fuori dai messaggi: scrivi, controlla nuova posta, seleziona tutto'],
+      ['The same icon for the same thing in every app of SavOffice: open, move, edit, delete the account; the filter of the list, the arrows of the preview of the attachments and the “Look” tab of the settings had an empty icon, now they show it', 'La stessa icona per la stessa cosa in tutte le app di SavOffice: apri, sposta, modifica, elimina l’account; il filtro dell’elenco, le frecce dell’anteprima degli allegati e la scheda «Aspetto» delle impostazioni avevano un’icona vuota, ora la mostrano'],
+    ],
+  },
+  {
+    v: '0.10.10', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '0.10.9', date: '2026-12-10', items: [
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+    ],
+  },
+  {
+    v: '0.10.8', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '0.10.7', date: '2026-12-09', items: [
+      ['New colour: SavMail is now dark blue — the icon, the buttons, the links and the light and dark themes — as part of the new colours of SavOffice, whose logo now has the colours of SavDocuments, SavSpreadsheets and SavPresentations', 'Nuovo colore: SavMail ora è blu scuro — l’icona, i pulsanti, i link e i temi chiaro e scuro — nei nuovi colori di SavOffice, il cui logo ora ha i colori di SavDocuments, SavSpreadsheets e SavPresentations'],
+    ],
+  },
+  {
+    v: '0.10.6', date: '2026-12-02', items: [
+      ['Bars: when the buttons do not all fit, «…» at the end shows the others (the bar can still be scrolled)', 'Barre: quando i pulsanti non entrano tutti, «…» in fondo mostra gli altri (la barra si può ancora scorrere)'],
+      ['Fixed: «Paste» from the right-click menu did nothing when the browser did not let the page read the clipboard (a permission refused once, or a browser that asks every time): it only said to use the keys. Now it pastes what was last copied or cut in SavOffice in that tab', 'Corretto: «Incolla» dal menu del clic destro non faceva nulla quando il browser non lasciava leggere gli appunti alla pagina (un permesso negato una volta, o un browser che lo chiede ogni volta): diceva solo di usare i tasti. Ora incolla ciò che è stato copiato o tagliato per ultimo in SavOffice in quella scheda'],
+      ['Changing the password or the servers of a mailbox is counted like adding one: too many attempts in a short time are refused', 'Cambiare la password o i server di una casella è contato come aggiungerne una: troppi tentativi in poco tempo vengono rifiutati'],
+      ['Right click in the message you are writing: «Copy without formatting» and «Paste without formatting»', 'Clic destro nel messaggio che stai scrivendo: «Copia senza formattazione» e «Incolla senza formattazione»'],
+      ['Safer messages: the styles of a message can no longer leave their place in the page that shows it, and pictures hidden in image-set() are held back like the others', 'Messaggi più sicuri: gli stili di un messaggio non possono più uscire dal loro posto nella pagina che lo mostra, e le immagini nascoste in image-set() sono trattenute come le altre'],
+    ],
+  },
+  {
+    v: '0.10.5', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '0.10.4', date: '2026-11-28', items: [
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '0.10.3', date: '2026-11-28', items: [
+      ['Fixed: on phones the button with all the apps of SavOffice is back; the bar on top has the logo and the name on the left, the apps and the account on the right, and the search on a row of its own; the button to write floats above the bar at the bottom', 'Corretto: sui telefoni torna il pulsante con tutte le app di SavOffice; la barra in alto ha logo e nome a sinistra, le app e l’account a destra, e la ricerca su una riga a sé; il pulsante per scrivere sta sopra la barra in basso'],
+    ],
+  },
+  {
+    v: '0.10.2', date: '2026-11-28', items: [
+      ['On phones and tablets the main folders are in the bar at the bottom, as in every app of SavOffice; “More” opens an action sheet with spam, trash, all the folders and the addresses', 'Su telefoni e tablet le cartelle principali sono nella barra in basso, come in ogni app di SavOffice; «Altro» apre un foglio di azioni con spam, cestino, tutte le cartelle e gli indirizzi'],
+    ],
+  },
+  {
+    v: '0.10.1', date: '2026-11-28', items: [
+      ['Keyboard shortcuts: a letter is never a shortcut by itself any more, only with ⌥⇧ (Alt+Shift), so typing or a key pressed by mistake does nothing; the arrows, / and ? work as before', 'Scorciatoie da tastiera: una lettera da sola non è più mai una scorciatoia, solo con ⌥⇧ (Alt+Shift), così scrivere o premere un tasto per sbaglio non fa nulla; frecce, / e ? funzionano come prima'],
+      ['Customise the bars: the preview scrolls when the bar is long and shows “Title” instead of the name of the file; on phones and tablets the list scrolls with a finger (the handle moves the rows)', 'Personalizza le barre: l’anteprima scorre quando la barra è lunga e mostra «Titolo» invece del nome del file; su telefoni e tablet l’elenco scorre con il dito (la maniglia sposta le righe)'],
+    ],
+  },
+  {
+    v: '0.10.0', date: '2026-11-28', items: [
+      ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+      ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu — on a message: open, reply, forward, read or unread, star, archive, spam, delete (on all the ones chosen); on phones and tablets a long press opens it, and it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser — su un messaggio: apri, rispondi, inoltra, letto o non letto, stella, archivia, spam, elimina (su tutti quelli scelti); su telefoni e tablet si apre con una pressione prolungata, e non toglie mai il cursore dal testo che stai scrivendo'],
+      ['The bar of a new message is yours (⋮ → Customise the bars): choose its buttons, their order and the spaces between them, seeing a preview, with more to pick from (strikethrough, alignment, indent, line, undo); it follows your account', 'La barra di un nuovo messaggio è tua (⋮ → Personalizza le barre): scegli i pulsanti, il loro ordine e gli spazi tra loro, con un’anteprima e altri tra cui scegliere (barrato, allineamento, rientro, linea, annulla); segue il tuo account'],
+    ],
+  },
+  {
+    v: '0.9.1', date: '2026-11-27', items: [
+      ['The recipients suggested from SavContacts while you type a name or an address', 'I destinatari suggeriti da SavContacts mentre scrivi un nome o un indirizzo'],
+    ],
+  },
+  {
+    v: '0.9.0', date: '2026-11-27', items: [
+      ['First version, for testing: your mailboxes of Gmail, Outlook, Yahoo, iCloud, Aruba, Libero or any IMAP provider in one place', 'Prima versione, in prova: le tue caselle di Gmail, Outlook, Yahoo, iCloud, Aruba, Libero o di qualsiasi provider IMAP in un solo posto'],
+      ['Up to ten addresses: the folders of all of them together (one inbox for all), or each with its own', 'Fino a dieci indirizzi: le cartelle di tutti insieme (un’unica posta in arrivo), o ciascuno con le sue'],
+      ['Read, reply, forward, write with attachments; drafts, archive, spam, trash and folders, the same as in every other mail app', 'Leggi, rispondi, inoltra, scrivi con allegati; bozze, archivio, spam, cestino e cartelle, gli stessi di ogni altra app di posta'],
+      ['Encrypted: servers, passwords and signatures are locked with a key that only your devices hold; messages are never kept by SavMail', 'Cifrata: server, password e firme sono chiusi con una chiave che hanno solo i tuoi dispositivi; SavMail non conserva mai i messaggi'],
+      ['Pictures from the internet held back until you ask (they tell the sender you read the message); no scripts in messages, ever', 'Le immagini da internet restano bloccate finché non le chiedi (dicono al mittente che hai letto il messaggio); mai script nei messaggi'],
+    ],
+  },
+];

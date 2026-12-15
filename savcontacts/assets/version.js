@@ -1,0 +1,120 @@
+/** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.3.9';
+
+export const CHANGES = [
+  {
+    v: '1.3.9', date: '2026-12-15', items: [
+      ['A file dragged from your device now shows where to drop it and which kinds can be imported', 'Un file trascinato dal dispositivo ora mostra dove rilasciarlo e quali formati si possono importare'],
+    ],
+  },
+  {
+    v: '1.3.8', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '1.3.7', date: '2026-12-12', items: [
+      ['Settings: «Ways to sign in» has the icon of signing in (the shield is the one of the admin area), Sharing the one of sharing, the new items the one of «New», «All options» the one of the custom options', 'Impostazioni: «Modi per entrare» ha l’icona dell’accesso (lo scudo è quella dell’area di amministrazione), Condivisione quella del condividere, i nuovi elementi quella di «Nuovo», «Tutte le opzioni» quella delle opzioni personalizzate'],
+    ],
+  },
+  {
+    v: '1.3.6', date: '2026-12-11', items: [
+      ['Settings: the same icons, descriptions and back button as in the other SavOffice apps; the note on the account says it is the one of SavOffice', 'Impostazioni: le stesse icone, le stesse descrizioni e lo stesso pulsante per tornare indietro delle altre app di SavOffice; la nota sull’account dice che è quello di SavOffice'],
+    ],
+  },
+  {
+    v: '1.3.5', date: '2026-12-11', items: [
+      ['Side menu: the right click (or a long press) on a section opens it, pins it or moves it to «More sections», or opens the window that customises the home; on «More sections» it expands or collapses it', 'Menu laterale: il clic destro (o una pressione prolungata) su una sezione la apre, la fissa o la sposta in «Altre sezioni», oppure apre la finestra che personalizza la home; su «Altre sezioni» la espande o la comprime'],
+      ['Home: choose which sections are pinned in the side menu and in which order (Settings › Sections of the home); the others stay under «More sections»', 'Home: scegli quali sezioni sono fissate nel menu laterale e in che ordine (Impostazioni › Sezioni della home); le altre restano in «Altre sezioni»'],
+      ['Right click: “Open in a new tab” on a contact of the list; the bar on top of an open contact has the contact’s menu too; on a group of the side menu, Rename comes before Export and Delete is last, after a line', 'Clic destro: «Apri in una nuova scheda» su un contatto dell’elenco; anche la barra in cima a un contatto aperto ha il menu del contatto; su un gruppo del menu laterale, Rinomina viene prima di Esporta ed Elimina è in fondo, dopo una riga'],
+      ['The same icon for the same action in every SavOffice app: Open, Open in a new tab, Sort, Write with SavMail, Open the map, Upload a photo, and Delete forever / Empty the trash / Delete the account (a different bin from Move to the trash)', 'La stessa icona per la stessa azione in tutte le app di SavOffice: Apri, Apri in una nuova scheda, Ordina, Scrivi con SavMail, Apri la mappa, Carica una foto, ed Elimina per sempre / Svuota il cestino / Elimina l’account (un cestino diverso da Sposta nel cestino)'],
+    ],
+  },
+  {
+    v: '1.3.4', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '1.3.3', date: '2026-12-11', items: [
+      ['The ⋮ menu shows only when it has something in it: in the Trash, where “Empty the trash” is already a button, it is gone', 'Il menu ⋮ compare solo quando ha qualcosa dentro: nel Cestino, dove «Svuota il cestino» è già un pulsante, non c’è più'],
+    ],
+  },
+  {
+    v: '1.3.2', date: '2026-12-11', items: [
+      ['“Empty the trash” is now a button in sight at the top of the Trash, not only in the ⋮ menu', '«Svuota il cestino» ora è un pulsante in vista in cima al Cestino, non solo nel menu ⋮'],
+    ],
+  },
+  {
+    v: '1.3.1', date: '2026-12-10', items: [
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+      ['A contact you change here changes in SavPhotos too: the person linked to it takes its new name at once (also in a SavPhotos tab already open); contacts merged here stay linked to their people there, through the one kept', 'Un contatto che modifichi qui cambia anche in SavPhotos: la persona collegata prende subito il nuovo nome (anche in una scheda di SavPhotos già aperta); i contatti uniti qui restano collegati alle loro persone là, attraverso quello tenuto'],
+      ['Merge the contacts you choose: select two or more (the same person written more than once) and press “Merge”, in the bar on top or with the right click; you pick which one to keep, the others fill in what it lacks and go to the Trash', 'Unisci i contatti che scegli: selezionane due o più (la stessa persona scritta più volte) e premi «Unisci», nella barra in alto o con il tasto destro; scegli quale tenere, gli altri completano quello che gli manca e finiscono nel Cestino'],
+    ],
+  },
+  {
+    v: '1.3.0', date: '2026-12-10', items: [
+      ['The photo of a contact linked to a person of SavPhotos can be one of their photos there: “Choose from SavPhotos” shows their faces, and the picture is cut around the face', 'La foto di un contatto collegato a una persona di SavPhotos può essere una delle sue foto lì: «Scegli da SavPhotos» mostra i suoi volti, e l’immagine viene ritagliata intorno al viso'],
+      ['The nickname — what everyone calls the person, “Sav” for Saverio — is now next to the name when writing a contact, and in the list', 'Il soprannome — come tutti chiamano la persona, «Sav» per Saverio — ora è accanto al nome quando scrivi un contatto, e nell’elenco'],
+      ['Relationship: who the person is to you (partner, sister, brother, friend, colleague… or written by you), or none. A search finds it too', 'Relazione: chi è per te la persona (partner, sorella, fratello, amico, collega… o scritta da te), oppure nessuna. Anche la ricerca la trova'],
+      ['“This is me”: mark your own card (at the top of the list); the other apps of SavOffice, such as SavPhotos, know it is you', '«Sono io»: segna la tua scheda (in cima all’elenco); le altre app di SavOffice, come SavPhotos, sanno che sei tu'],
+      ['The photos of SavPhotos where the person is: a few on their card, then “See in SavPhotos”', 'Le foto di SavPhotos in cui c’è la persona: alcune nella sua scheda, poi «Vedi in SavPhotos»'],
+      ['New and changed contacts (from your phone, another tab or another app) appear by themselves, without reloading the page', 'I contatti nuovi o modificati (dal telefono, da un’altra scheda o da un’altra app) compaiono da soli, senza ricaricare la pagina'],
+      ['Birthdays on the home: today’s ones in sight, with “Send your wishes” and “Call”; the coming ones as many days before as you choose (1, 2, 3, 7, 14, 30 or your own number). Each can be turned off in the settings', 'Compleanni nella home: quelli di oggi bene in vista, con «Fai gli auguri» e «Chiama»; quelli a breve con quanti giorni di anticipo scegli tu (1, 2, 3, 7, 14, 30 o un numero tuo). Ognuno si può disattivare nelle impostazioni'],
+      ['The right click (a long press on phones) everywhere: the empty space of the list, what is chosen, the card and each of its fields, the places and groups of the side menu, the duplicates', 'Il clic destro (una pressione lunga sui telefoni) ovunque: lo spazio vuoto dell’elenco, ciò che è scelto, la scheda e ognuno dei suoi campi, i luoghi e i gruppi del menu laterale, i duplicati'],
+      ['A search finds the relationship also with the words people use: mum, mummy, papà, babbo, bro, sis…', 'La ricerca trova la relazione anche con le parole di tutti i giorni: mamma, mammina, papà, babbo, bro, sis…'],
+    ],
+  },
+  {
+    v: '1.2.6', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '1.2.5', date: '2026-12-09', items: [
+      ['New colour: SavContacts is now burnt orange — the icon, the buttons, the links and the light and dark themes — as part of the new colours of SavOffice, whose logo now has the colours of SavDocuments, SavSpreadsheets and SavPresentations', 'Nuovo colore: SavContacts ora è arancione bruciato — l’icona, i pulsanti, i link e i temi chiaro e scuro — nei nuovi colori di SavOffice, il cui logo ora ha i colori di SavDocuments, SavSpreadsheets e SavPresentations'],
+    ],
+  },
+  {
+    v: '1.2.4', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '1.2.3', date: '2026-11-28', items: [
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '1.2.2', date: '2026-11-28', items: [
+      ['On phones and tablets the places are in the bar at the bottom, as in every app of SavOffice; when they do not all fit, “More” opens an action sheet with the others', 'Su telefoni e tablet le sezioni sono nella barra in basso, come in ogni app di SavOffice; quando non ci stanno tutte, «Altro» apre un foglio di azioni con le altre'],
+    ],
+  },
+  {
+    v: '1.2.1', date: '2026-11-28', items: [
+      ['Keyboard shortcuts: a letter is never a shortcut by itself any more, only with ⌥⇧ (Alt+Shift), so typing or a key pressed by mistake does nothing; the arrows, / and ? work as before', 'Scorciatoie da tastiera: una lettera da sola non è più mai una scorciatoia, solo con ⌥⇧ (Alt+Shift), così scrivere o premere un tasto per sbaglio non fa nulla; frecce, / e ? funzionano come prima'],
+    ],
+  },
+  {
+    v: '1.2.0', date: '2026-11-28', items: [
+      ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+      ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu — on a contact: open, edit, write an email, call, export, delete (on all the ones chosen); on phones and tablets a long press opens it, and it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser — su un contatto: apri, modifica, scrivi un’email, chiama, esporta, elimina (su tutti quelli scelti); su telefoni e tablet si apre con una pressione prolungata, e non toglie mai il cursore dal testo che stai scrivendo'],
+    ],
+  },
+  {
+    v: '1.1.0', date: '2026-11-27', items: [
+      ['Your contacts in sync with the phone, the computer and Thunderbird (CardDAV): iPhone, Android with DAVx⁵, Mac', 'I contatti in sincronia con il telefono, il computer e Thunderbird (CardDAV): iPhone, Android con DAVx⁵, Mac'],
+      ['A password for each device, never the one of the account, and a button to try the connection', 'Una password per ogni dispositivo, mai quella dell’account, e un pulsante per provare la connessione'],
+      ['A contact opens in a window in the middle (a sheet from the bottom on phones); on phones a bar at the bottom with contacts, favourites, birthdays and groups', 'Un contatto si apre in una finestra al centro (un foglio dal basso sul telefono); sul telefono una barra in basso con contatti, preferiti, compleanni e gruppi'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-11-27', items: [
+      ['First version: the address book of SavOffice, with the same account as SavCalendar, SavTasks and SavMail', 'Prima versione: la rubrica di SavOffice, con lo stesso account di SavCalendar, SavTasks e SavMail'],
+      ['Contacts with as many emails, phones, addresses and websites as needed, each with its label; company, role, birthday, notes and photo', 'Contatti con tutte le email, i telefoni, gli indirizzi e i siti che servono, ognuno con la sua etichetta; azienda, ruolo, compleanno, note e foto'],
+      ['Groups, favourites, quick search, sorting by first or last name, the duplicates found and merged', 'Gruppi, preferiti, ricerca veloce, ordine per nome o cognome, i duplicati trovati e uniti'],
+      ['vCard files (3.0 and 4.0, also many contacts in one file), CSV of Google and Outlook, and .savcon, also from SavDrive', 'File vCard (3.0 e 4.0, anche più contatti in un file), CSV di Google e Outlook, e .savcon, anche da SavDrive'],
+      ['The recipients of SavMail suggested from the contacts, and their birthdays in SavCalendar', 'I destinatari di SavMail suggeriti dai contatti, e i loro compleanni in SavCalendar'],
+    ],
+  },
+];

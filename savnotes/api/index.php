@@ -1,0 +1,462 @@
+<?php
+/**
+ * SavNotes — JSON API.  api/index.php?r=<action>
+ *
+ * Accounts:     the ones of SavSchedules (same users, same session): auth.config, auth.me, auth.register, auth.login
+ *               (and the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password, auth.forgot,
+ *               auth.reset, auth.profile, auth.export, auth.delete
+ * Notebooks:    nb.init, nb.prefs, nb.get, nb.create, nb.save, nb.duplicate, nb.star, nb.trash, nb.restore, nb.delete, nb.empty_trash,
+ *               nb.tags (the tags of some notebooks), nb.tags.rename, nb.tags.delete (a tag in every notebook)
+ *
+ * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
+ */
+
+declare(strict_types=1);
+require_once dirname(__DIR__, 2) . '/include/maintenance-gate.php'; // SavOffice in maintenance: its page, before anything else
+
+require __DIR__ . '/../lib/bootstrap.php';
+require __DIR__ . '/../lib/notebooks.php';
+
+header('X-Robots-Tag: noindex');
+set_exception_handler(function (Throwable $e) {
+    if ($e->getMessage() === 'not_installed') fail('not_installed', 503);
+    if (db_in_transaction()) db()->rollBack();
+    error_log('SavNotes API: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    send_json(['ok' => false, 'error' => 'server', 'detail' => config_value('debug', false) ? $e->getMessage() : null], 500);
+});
+
+$r = (string)($_GET['r'] ?? '');
+
+if ($r === 'auth.config' && !credentials()) send_json(['ok' => true, 'installed' => false]);
+if (!credentials()) fail('not_installed', 503);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) fail('bad_request', 415);
+remember_app_url();
+
+function only(string $method): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== $method) fail('bad_request', 405);
+}
+
+
+// ---------- One space for the whole of SavOffice: the space of SavDrive (../savdrive/lib/space.php)
+
+require_once dirname(__DIR__, 2) . '/savdrive/lib/space.php';
+const SPACE_APP = 'savnotes';
+
+/** What a person keeps in SavNotes: notebooks. It counts in their space of SavOffice. */
+function space_bytes(array $u): int
+{
+    $q = function (string $sql) use ($u): int { $st = db()->prepare($sql); $st->execute([$u['id']]); return (int)$st->fetchColumn(); };
+    return $q('SELECT COALESCE(SUM(bytes),0) FROM ' . t('nb_notebooks') . ' WHERE user_id = ?');
+}
+
+/**
+ * What this app keeps for the person, listed in SavDrive (a folder of the app in My drive): its folders and its
+ * items with the address that opens them here ({@see savspace_catalog_save} in ../savdrive/lib/space.php).
+ */
+function office_catalog(array $u): array
+{
+    $all = function (string $sql, array $args = []) use ($u): array { $st = db()->prepare($sql); $st->execute($args ?: [$u['id']]); return $st->fetchAll(); };
+    return ['folders' => [], 'items' => array_map(fn($b) => [$b['nid'], $b['title'], null, (int)$b['bytes'], $b['updated_at'], '#/n/' . $b['nid']],
+        $all('SELECT nid, title, bytes, updated_at FROM ' . t('nb_notebooks') . ' WHERE user_id = ? AND trashed_at IS NULL ORDER BY updated_at DESC LIMIT 3000'))];
+}
+
+/** Whether the account $uid (the owner of what grows, also when someone else is writing) can keep $more bytes more. */
+function space_allows_id(int $uid, int $more): bool
+{
+    $st = db()->prepare('SELECT * FROM ' . t('users') . ' WHERE id = ?');
+    $st->execute([$uid]);
+    $o = $st->fetch();
+    return !$o || savspace_allows((string)$o['email'], SPACE_APP, $more, space_bytes($o));
+}
+
+/** The space the app shows: the one of SavOffice (used in every app, out of the space of SavDrive); without SavDrive, its old limit. */
+function space_out(array $u, int $used, int $quota): array
+{
+    $i = savspace_info((string)$u['email']);
+    return $i ? ['used' => $i['used'], 'quota' => $i['quota'], 'unlimited' => $i['unlimited'], 'spaceApps' => (object)$i['apps']] : ['used' => $used, 'quota' => $quota];
+}
+
+function writer(bool $unverifiedOk = false): array
+{
+    only('POST');
+    $u = require_user($unverifiedOk);
+    require_csrf($u);
+    // a write that would go beyond the space of SavOffice is refused; then what the app keeps is counted again
+    savspace_gate($u, SPACE_APP, (string)($GLOBALS['r'] ?? ''), fn() => space_bytes($u), fn() => fail('quota', 413), fn() => office_catalog($u));
+    return $u;
+}
+
+function reader(): array
+{
+    only('GET');
+    $u = require_user();
+    savspace_touch($u, SPACE_APP, fn() => space_bytes($u), fn() => office_catalog($u));
+    return $u;
+}
+
+function validate_password(string $pw): void
+{
+    if (mb_strlen($pw) < 8) fail('password_short', 422);
+    if (mb_strlen($pw) > 200) fail('password_long', 422);
+}
+
+function ui_lang(array $b): string
+{
+    $l = (string)($b['lang'] ?? '');
+    return in_array($l, LANGS, true) ? $l : 'en';
+}
+
+function valid_email(string $email): void
+{
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) fail('email_invalid', 422);
+}
+
+function user_row(int $id): array
+{
+    $st = db()->prepare('SELECT * FROM ' . t('users') . ' WHERE id = ?');
+    $st->execute([$id]);
+    return $st->fetch() ?: [];
+}
+
+function new_user(string $name, string $email, string $hash, ?string $googleSub, string $lang): int
+{
+    db()->prepare('INSERT INTO ' . t('users') . ' (name, email, password_hash, google_sub, ui_lang, created_at, last_login_at) VALUES (?,?,?,?,?,?,?)')
+        ->execute([$name, $email, $hash, $googleSub, $lang, now_utc(), now_utc()]);
+    return (int)db()->lastInsertId();
+}
+
+function signed_in(int $uid): void
+{
+    db()->prepare('UPDATE ' . t('users') . ' SET last_login_at = ? WHERE id = ?')->execute([now_utc(), $uid]);
+    $csrf = create_auth_session($uid);
+    send_json(['ok' => true, 'user' => public_user(user_row($uid)), 'csrf' => $csrf]);
+}
+
+function require_master(): array
+{
+    $u = require_user();
+    if (!is_master($u)) fail('forbidden', 403);
+    return $u;
+}
+
+// ---------- SavAccount: signing in and joining an account that already exists ----------
+
+require dirname(__DIR__, 2) . '/identity/identity.php';
+
+/** The language of the messages of the sign-in: the app sends it with every request. */
+function identity_lang(): string
+{
+    $h = strtolower((string)($_SERVER['HTTP_X_LANG'] ?? ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')));
+    return strpos($h, 'it') === 0 ? 'it' : 'en';
+}
+
+identity_setup([
+    'name' => 'SavNotes', 'cookie' => 'savnotes', 'lang' => fn() => identity_lang(),
+    'fail' => function (string $code, int $http): void {
+        fail($code, $http);
+    },
+    'accepted' => fn(array $b) => !empty($b['acceptTerms']),
+    'create' => fn(array $who, array $b) => new_user($who['name'] ?: explode('@', $who['email'])[0], $who['email'], '', null, ui_lang($b)),
+    'writer' => fn() => writer(),
+]);
+identity_route($r);
+
+switch ($r) {
+
+    // ================================================================ accounts
+
+    case 'auth.config':
+        send_json(['ok' => true, 'installed' => true, 'savAccount' => sav_enabled(), 'mailReady' => mail_settings() !== null]);
+
+    case 'auth.me':
+        only('GET');
+        $u = current_user();
+        if (!$u || $u['status'] !== 'active') send_json(['ok' => true, 'user' => null]);
+        send_json(['ok' => true, 'user' => public_user(user_row($u['id'])), 'csrf' => $u['csrf_token']]);
+
+    case 'auth.register':
+        only('POST');
+        if (too_many_attempts('register', 5, 60)) fail('rate_limited', 429);
+        $b = body();
+        $name = s($b, 'name', 80);
+        $email = mb_strtolower(s($b, 'email', 190));
+        $pw = (string)($b['password'] ?? '');
+        if (mb_strlen($name) < 2) fail('name_required', 422);
+        valid_email($email);
+        validate_password($pw);
+        if (empty($b['acceptTerms'])) fail('terms_required', 422);
+        // The same answer whether the address is new or already registered, so nobody can find out who has an account
+        $st = db()->prepare('SELECT * FROM ' . t('users') . ' WHERE email = ?');
+        $st->execute([$email]);
+        $row = $st->fetch();
+        record_attempt('register');
+        if (!$row) send_account_link(user_row(new_user($name, $email, password_hash($pw, PASSWORD_DEFAULT), null, ui_lang($b))), ui_lang($b), 'verify');
+        elseif (empty($row['email_verified_at']) && $row['status'] === 'active' && !too_many_attempts('verify_mail', 3, 60) && suite_register_again($row, $name, $pw)) {
+            record_attempt('verify_mail');
+            send_account_link($row, ui_lang($b), 'verify');
+        }
+        send_json(['ok' => true, 'checkEmail' => true]);
+
+    case 'auth.login':
+        only('POST');
+        if (too_many_attempts('login', 10, 15)) fail('rate_limited', 429);
+        $b = body();
+        $email = mb_strtolower(s($b, 'email', 190));
+        $pw = (string)($b['password'] ?? '');
+        $st = db()->prepare('SELECT * FROM ' . t('users') . ' WHERE email = ?');
+        $st->execute([$email]);
+        $row = $st->fetch();
+        // One answer for an unknown address, a wrong password and an account without a password, in about the same time
+        $ok = $row && $row['password_hash'] !== '' ? password_verify($pw, $row['password_hash']) : password_hash($pw, PASSWORD_DEFAULT) === '';
+        if (!$ok) {
+            record_attempt('login');
+            fail('bad_credentials', 401);
+        }
+        if ($row['status'] !== 'active') fail('disabled', 403);
+        // (the failed attempts of this address stay counted until they expire: clearing them at every sign-in let
+        // anybody start again after one sign-in to an account of their own, and try passwords without end)
+        if (password_needs_rehash($row['password_hash'], PASSWORD_DEFAULT)) db()->prepare('UPDATE ' . t('users') . ' SET password_hash = ? WHERE id = ?')->execute([password_hash($pw, PASSWORD_DEFAULT), $row['id']]);
+        signed_in((int)$row['id']);
+
+    case 'auth.resend':
+        $u = writer(true);
+        if (!empty($u['email_verified_at'])) send_json(['ok' => true, 'user' => public_user(user_row((int)$u['id']))]);
+        if (too_many_attempts('verify_mail', 3, 60)) fail('rate_limited', 429);
+        record_attempt('verify_mail');
+        send_account_link(user_row((int)$u['id']), ui_lang(body()), 'verify');
+        send_json(['ok' => true]);
+
+    case 'auth.verify':
+        // The link of the email opens the app, which asks for this with a button: mail scanners that open links do nothing
+        only('POST');
+        if (too_many_attempts('verify', 20, 15)) fail('rate_limited', 429);
+        $token = (string)(body()['token'] ?? '');
+        $st = db()->prepare('SELECT user_id FROM ' . t('email_tokens') . ' WHERE token_hash = ? AND purpose = \'verify\' AND expires_at > ?');
+        $st->execute([hash('sha256', $token), now_utc()]);
+        $uid = (int)$st->fetchColumn();
+        if (!$uid) {
+            record_attempt('verify');
+            fail('token_invalid', 410);
+        }
+        suite_first_verify($uid); // sessions opened before the address was confirmed end here
+        db()->prepare('UPDATE ' . t('users') . ' SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?')->execute([now_utc(), $uid]);
+        db()->prepare('DELETE FROM ' . t('email_tokens') . ' WHERE user_id = ? AND purpose = \'verify\'')->execute([$uid]);
+        if (user_row($uid)['status'] !== 'active') fail('disabled', 403);
+        signed_in($uid);
+
+    case 'auth.logout':
+        only('POST');
+        $u = current_user();
+        if ($u) require_csrf($u);
+        destroy_auth_session();
+        send_json(['ok' => true]);
+
+    case 'auth.password':
+        $u = writer();
+        $b = body();
+        $row = user_row($u['id']);
+        if ($row['password_hash'] !== '' && !password_verify((string)($b['current'] ?? ''), $row['password_hash'])) fail('bad_password', 422);
+        $pw = (string)($b['password'] ?? '');
+        validate_password($pw);
+        db()->prepare('UPDATE ' . t('users') . ' SET password_hash = ? WHERE id = ?')->execute([password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
+        send_json(['ok' => true, 'user' => public_user(user_row($u['id']))]);
+
+    case 'auth.forgot':
+        // The same answer whether the address has an account or not
+        only('POST');
+        if (too_many_attempts('forgot', 5, 60)) fail('rate_limited', 429);
+        record_attempt('forgot');
+        $b = body();
+        $st = db()->prepare('SELECT * FROM ' . t('users') . " WHERE email = ? AND status = 'active'");
+        $st->execute([mb_strtolower(s($b, 'email', 190))]);
+        $row = $st->fetch();
+        if ($row) send_account_link($row, ui_lang($b), 'reset');
+        send_json(['ok' => true]);
+
+    case 'auth.reset':
+        // The link proves the address too. Every other session of the account ends.
+        only('POST');
+        if (too_many_attempts('verify', 20, 15)) fail('rate_limited', 429);
+        $b = body();
+        $pw = (string)($b['password'] ?? '');
+        validate_password($pw);
+        $st = db()->prepare('SELECT user_id FROM ' . t('email_tokens') . " WHERE token_hash = ? AND purpose = 'reset' AND expires_at > ?");
+        $st->execute([hash('sha256', (string)($b['token'] ?? '')), now_utc()]);
+        $uid = (int)$st->fetchColumn();
+        if (!$uid) {
+            record_attempt('verify');
+            fail('token_invalid', 410);
+        }
+        if (user_row($uid)['status'] !== 'active') fail('disabled', 403);
+        db()->prepare('UPDATE ' . t('users') . ' SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?')->execute([password_hash($pw, PASSWORD_DEFAULT), now_utc(), $uid]);
+        db()->prepare('DELETE FROM ' . t('email_tokens') . ' WHERE user_id = ?')->execute([$uid]);
+        db()->prepare('DELETE FROM ' . t('auth_tokens') . ' WHERE user_id = ?')->execute([$uid]);
+        signed_in($uid);
+
+    case 'auth.profile':
+        // Name and language of the app (also the language of the platform's emails). The email never changes.
+        $u = writer(true);
+        $b = body();
+        $name = s($b, 'name', 80);
+        if ($name !== '' && mb_strlen($name) < 2) fail('name_required', 422);
+        db()->prepare('UPDATE ' . t('users') . ' SET name = IF(? = \'\', name, ?), ui_lang = ? WHERE id = ?')->execute([$name, $name, ui_lang($b), $u['id']]);
+        send_json(['ok' => true, 'user' => public_user(user_row($u['id']))]);
+
+    case 'auth.export':
+        // Everything the notebooks keep of the account, as one JSON file (polls, slots and calendars are exported by their apps)
+        $u = reader();
+        $p = profile($u);
+        $notebooks = array_map(fn($b) => out_notebook($b), q('SELECT * FROM ' . t('nb_notebooks') . ' WHERE user_id = ? ORDER BY created_at', [$u['id']])->fetchAll());
+        header('Content-Disposition: attachment; filename="savnotes-data.json"');
+        send_json(['app' => 'SavNotes', 'exported' => gmdate('c'), 'account' => ['name' => $u['name'], 'email' => $u['email'], 'created' => iso($u['created_at'])],
+            'prefs' => profile_prefs($p), 'notebooks' => $notebooks]);
+
+    case 'auth.delete':
+        $u = writer(true);
+        $b = body();
+        $row = user_row($u['id']);
+        if ($row['password_hash'] !== '' && !password_verify((string)($b['password'] ?? ''), $row['password_hash'])) fail('bad_password', 422);
+        db()->prepare('DELETE FROM ' . t('users') . ' WHERE id = ?')->execute([$u['id']]);
+        set_auth_cookie('', time() - 3600);
+        send_json(['ok' => true]);
+
+    // ================================================================ notebooks
+
+    case 'nb.init':
+        // Everything the home needs: the settings and the notebooks (without their sheets)
+        $u = reader();
+        $p = profile($u);
+        $stars = starred_notebooks((int)$u['id']);
+        send_json(['ok' => true, 'prefs' => (object)profile_prefs($p), 'notebooks' => array_map(fn($b) => out_notebook_card($b) + ['starred' => isset($stars[(int)$b['id']])], notebooks_of($u['id'])), 'trashDays' => TRASH_DAYS]);
+
+    case 'nb.prefs':
+        // Settings of the notebooks (tools, colours, sizes, theme, home view…): read only by the app
+        $u = writer();
+        profile($u);
+        $p = json_out((object)(is_array(body()['prefs'] ?? null) ? body()['prefs'] : []));
+        if (strlen($p) > 6000) fail('bad_request', 413);
+        q('UPDATE ' . t('nb_profiles') . ' SET prefs = ? WHERE user_id = ?', [$p, $u['id']]);
+        send_json(['ok' => true]);
+
+    case 'nb.get':
+        $u = reader();
+        $b = own_notebook($u, $_GET['id'] ?? '', true);
+        if (empty($_GET['quiet'])) q('UPDATE ' . t('nb_notebooks') . ' SET opened_at = ? WHERE id = ?', [now_utc(), $b['id']]);
+        send_json(['ok' => true, 'notebook' => out_notebook($b)]);
+
+    case 'nb.create':
+        // A new notebook: with one empty sheet, or opened from a .savnot file (the sheets come cleaned)
+        $u = writer();
+        $b = body();
+        $lang = ui_lang($b);
+        $nb = create_notebook($u, clean_title($b['title'] ?? '', $lang), is_array($b['settings'] ?? null) ? $b['settings'] : [], clean_sheets($b['sheets'] ?? []), clean_tags($b['tags'] ?? []));
+        send_json(['ok' => true, 'notebook' => out_notebook($nb)]);
+
+    case 'nb.save':
+        // The changes of the editor (see lib/notebooks.php): sheets, drop, order, put, del, iorder, title, settings.
+        // base: the version the browser had; when another tab saved in between, stale tells it to read the notebook again.
+        $u = writer();
+        $b = body();
+        db()->beginTransaction();
+        $row = own_notebook($u, $b['id'] ?? '', false, true);
+        $stale = (int)($b['base'] ?? 0) !== (int)$row['version'];
+        $sets = [];
+        $args = [];
+        $list = fn($k, $n = 100000) => is_array($b[$k] ?? null) ? array_slice($b[$k], 0, $n) : [];
+        $metas = array_values(array_filter(array_map('clean_sheet_meta', $list('sheets', NB_MAX_SHEETS))));
+        $drop = array_values(array_filter($list('drop', NB_MAX_SHEETS), 'valid_id'));
+        $order = is_array($b['order'] ?? null) ? array_values(array_filter(array_slice($b['order'], 0, NB_MAX_SHEETS), 'valid_id')) : null;
+        $put = [];
+        foreach ($list('put', 50000) as $x) { if (is_array($x) && valid_id($x[0] ?? null) && ($i = clean_item($x[1] ?? null))) $put[] = [$x[0], $i]; }
+        $del = [];
+        foreach ($list('del', 50000) as $x) { if (is_array($x) && valid_id($x[0] ?? null) && valid_id($x[1] ?? null)) $del[] = [$x[0], $x[1]]; }
+        $iorder = [];
+        foreach ($list('iorder', NB_MAX_SHEETS) as $x) { if (is_array($x) && valid_id($x[0] ?? null) && is_array($x[1] ?? null)) $iorder[] = [$x[0], array_slice($x[1], 0, NB_MAX_ITEMS)]; }
+        if ($metas || $drop || $order || $put || $del || $iorder) {
+            $sheets = apply_changes(json_decode((string)$row['sheets'], true) ?: [], $metas, $drop, $order, $put, $del, $iorder);
+            $json = json_out($sheets);
+            if (strlen($json) > MAX_NOTEBOOK_BYTES) { db()->rollBack(); fail('notebook_big', 413); }
+            array_push($sets, 'sheets = ?', 'n_sheets = ?', 'bytes = ?');
+            array_push($args, $json, count($sheets), strlen($json));
+        }
+        if (array_key_exists('title', $b)) { $sets[] = 'title = ?'; $args[] = clean_title($b['title'], ui_lang($b)); }
+        if (is_array($b['settings'] ?? null)) { $sets[] = 'settings = ?'; $args[] = json_out(clean_settings($b['settings'])); }
+        if (!$sets) { db()->commit(); send_json(['ok' => true, 'version' => (int)$row['version'], 'stale' => $stale]); }
+        // the view alone (zoom, the sheet that was open) is not a change: the notebook keeps its place in the home
+        $onlyView = count($sets) === 1 && $sets[0] === 'settings = ?' && array_diff_key(clean_settings($b['settings']), ['view' => 1]) == array_diff_key(clean_settings(json_decode((string)$row['settings'], true)), ['view' => 1]);
+        if (!$onlyView) { $sets[] = 'updated_at = ?'; $args[] = now_utc(); }
+        $sets[] = 'version = version + 1';
+        $args[] = $row['id'];
+        q('UPDATE ' . t('nb_notebooks') . ' SET ' . implode(', ', $sets) . ' WHERE id = ?', $args);
+        db()->commit();
+        send_json(['ok' => true, 'version' => (int)$row['version'] + 1, 'stale' => $stale, 'updated' => $onlyView ? iso($row['updated_at']) : gmdate('Y-m-d\TH:i:s\Z')]);
+
+    case 'nb.duplicate':
+        $u = writer();
+        $b = body();
+        $src = own_notebook($u, $b['id'] ?? '');
+        $title = s($b, 'title', 160) ?: mb_substr((ui_lang($b) === 'it' ? 'Copia di ' : 'Copy of ') . $src['title'], 0, 160);
+        $nb = create_notebook($u, $title, json_decode((string)$src['settings'], true) ?: [], json_decode((string)$src['sheets'], true) ?: [], tags_of($src['tags']));
+        send_json(['ok' => true, 'notebook' => out_notebook_card($nb)]);
+
+    case 'nb.star':
+        // {id, on}: the star of a notebook, for this account (as in SavDocuments). Not a change of the notebook: it keeps its
+        // place in the home and its version
+        $u = writer();
+        $b = body();
+        $row = own_notebook($u, $b['id'] ?? '');
+        if (!empty($b['on'])) q('INSERT IGNORE INTO ' . t('nb_stars') . ' (user_id, notebook_id, created_at) VALUES (?,?,?)', [$u['id'], $row['id'], now_utc()]);
+        else q('DELETE FROM ' . t('nb_stars') . ' WHERE user_id = ? AND notebook_id = ?', [$u['id'], $row['id']]);
+        send_json(['ok' => true]);
+
+    case 'nb.trash':
+    case 'nb.restore':
+    case 'nb.delete':
+        // Several notebooks at once (ids). Deleting for good: only from the trash.
+        $u = writer();
+        $ids = array_values(array_filter(array_map('valid_code', is_array(body()['ids'] ?? null) ? array_slice(body()['ids'], 0, 500) : [])));
+        if (!$ids) fail('bad_request', 422);
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        if ($r === 'nb.trash') q('UPDATE ' . t('nb_notebooks') . " SET trashed_at = ? WHERE user_id = ? AND trashed_at IS NULL AND nid IN ($in)", array_merge([now_utc(), $u['id']], $ids));
+        elseif ($r === 'nb.restore') q('UPDATE ' . t('nb_notebooks') . " SET trashed_at = NULL WHERE user_id = ? AND nid IN ($in)", array_merge([$u['id']], $ids));
+        else q('DELETE FROM ' . t('nb_notebooks') . " WHERE user_id = ? AND trashed_at IS NOT NULL AND nid IN ($in)", array_merge([$u['id']], $ids));
+        send_json(['ok' => true]);
+
+    case 'nb.empty_trash':
+        $u = writer();
+        q('DELETE FROM ' . t('nb_notebooks') . ' WHERE user_id = ? AND trashed_at IS NOT NULL', [$u['id']]);
+        send_json(['ok' => true]);
+
+    case 'nb.tags':
+        // The tags of some notebooks (ids): the same list for all of them. Not a change of the notebook: it keeps its
+        // place in the home and its version (an open editor is not told to read it again)
+        $u = writer();
+        $b = body();
+        $ids = array_values(array_filter(array_map('valid_code', is_array($b['ids'] ?? null) ? array_slice($b['ids'], 0, 500) : [])));
+        if (!$ids) fail('bad_request', 422);
+        $col = tags_col(clean_tags($b['tags'] ?? []));
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        q('UPDATE ' . t('nb_notebooks') . " SET tags = ? WHERE user_id = ? AND nid IN ($in)", array_merge([$col, $u['id']], $ids));
+        send_json(['ok' => true, 'tags' => tags_of($col)]);
+
+    case 'nb.tags.rename':
+    case 'nb.tags.delete':
+        // A tag in every notebook of the account: written again as `to` (merged when a notebook has both), or taken away
+        $u = writer();
+        $b = body();
+        $from = clean_tags([$b['from'] ?? ''])[0] ?? '';
+        $to = $r === 'nb.tags.rename' ? (clean_tags([$b['to'] ?? ''])[0] ?? '') : '';
+        if ($from === '' || ($r === 'nb.tags.rename' && $to === '')) fail('bad_request', 422);
+        $rows = q('SELECT id, tags FROM ' . t('nb_notebooks') . " WHERE user_id = ? AND tags LIKE ?", [$u['id'], '%,' . addcslashes($from, '%_\\') . ',%'])->fetchAll();
+        foreach ($rows as $row) {
+            $list = [];
+            foreach (tags_of($row['tags']) as $tg) $list[] = mb_strtolower($tg) === mb_strtolower($from) ? $to : $tg;
+            q('UPDATE ' . t('nb_notebooks') . ' SET tags = ? WHERE id = ?', [tags_col(clean_tags($list)), $row['id']]);
+        }
+        send_json(['ok' => true, 'changed' => count($rows)]);
+
+    default:
+        fail('not_found', 404);
+}

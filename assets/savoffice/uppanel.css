@@ -1,0 +1,46 @@
+/* SavOffice — the panel of the uploads (uppanel.js), the same in SavDrive, SavPhotos and SavPdfs. */
+.upanel { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 60; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom)); overflow: auto; overscroll-behavior: contain; --sav-card-padding: .8rem .9rem; }
+.upanel [hidden] { display: none !important; }
+.upanel .uhead { display: flex; align-items: center; gap: .5rem; }
+.upanel .utitle { display: grid; gap: .1rem; min-width: 0; }
+.upanel .utitle b { overflow-wrap: anywhere; }
+.upanel .utime { font-size: .78rem; font-variant-numeric: tabular-nums; }
+.upanel .grow { flex: 1; }
+.upanel .uacts { display: flex; align-items: center; gap: .25rem; }
+.upanel .ubar { display: block; margin-top: .5rem; }
+.upanel .uabove:not(:empty), .upanel .ubelow:not(:empty) { display: grid; gap: .4rem; margin-top: .5rem; }
+.upanel .usec:empty { display: none; }
+.upanel .ulist { display: grid; gap: .5rem; max-height: 40vh; overflow: auto; overscroll-behavior: contain; margin-top: .6rem; padding-right: .15rem; }
+.upanel .umore { display: block; margin-top: .4rem; font-size: .76rem; }
+.upanel.collapsed > :not(.uhead) { display: none !important; }
+
+.upanel .urow { display: flex; align-items: center; gap: .6rem; }
+.upanel .uic { display: grid; color: var(--sav-color-text-muted); font-size: 1.1rem; }
+.upanel .urow[data-state=done] .uic { color: var(--sav-color-success); }
+.upanel .urow[data-state=error] .uic, .upanel .uerr { color: var(--sav-color-danger); }
+.upanel .urow[data-state=prep] .uic { color: var(--sav-color-primary); }
+.upanel .urow[data-state=skip] { opacity: .75; }
+.upanel .uinfo { flex: 1; min-width: 0; display: grid; gap: .2rem; }
+.upanel .uname { font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upanel .uline { display: block; min-width: 0; }
+.upanel .uline small { display: block; font-size: .76rem; color: var(--sav-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upanel .uline small.uerr { color: var(--sav-color-danger); white-space: normal; }
+.upanel .uline sav-progress-bar { display: block; }
+
+/* the lines over and under the list */
+.upanel .usum { display: block; font-size: .8rem; color: var(--sav-color-text-muted); }
+.upanel .ukeep { display: block; font-size: .76rem; }
+.upanel .uwait { display: flex; align-items: center; gap: .3rem; font-size: .8rem; color: var(--sav-color-warning, var(--sav-color-text)); }
+.upanel .unote { display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: start; padding: .55rem .7rem; border-radius: 10px; background: var(--sav-color-surface-muted, rgba(0,0,0,.04)); color: var(--sav-color-text-muted); }
+.upanel .unote sav-icon { margin-top: .15rem; } .upanel .unote small { font-size: .8rem; line-height: 1.4; } .upanel .unote b { color: var(--sav-color-text); font-weight: 600; }
+.upanel .uskip { display: flex; align-items: center; gap: .4rem; } .upanel .uskip small { flex: 1; min-width: 0; display: flex; align-items: center; gap: .3rem; color: var(--sav-color-warning, var(--sav-color-text-muted)); }
+.upanel .uskiplist { margin: 0; padding: 0 0 0 1.1rem; max-height: 9rem; overflow: auto; font-size: .78rem; color: var(--sav-color-text-muted); overflow-wrap: anywhere; }
+.upanel .uacts2 { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+/* phones and tablets: over the bar at the bottom of every app (SavOffice.bottomNav, up to 900px) */
+@media (max-width: 900px) { .upanel { bottom: calc(4.8rem + env(safe-area-inset-bottom)); max-height: calc(100dvh - 9rem - env(safe-area-inset-bottom)); overflow: auto; } }
+.upanel .uinfo > small { font-size: .76rem; color: var(--sav-color-text-muted); }
+
+/* before an upload, what is already there (upask.js) */
+.clashdlg .cbox { display: grid; gap: .5rem; margin-top: .9rem; } .clashdlg .chead { margin: 0; overflow-wrap: anywhere; }
+.clashdlg .clist { margin: 0; padding: 0 0 0 1.1rem; font-size: .84rem; color: var(--sav-color-text-muted); } .clashdlg .clist li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,0 +1,14 @@
+Attività, liste e bacheche kanban in un’unica app, con scadenze, promemoria e ripetizioni. Ha lo stesso account di SavSchedules e SavCalendar: le attività con scadenza compaiono nel calendario, un’attività può diventare un evento o un sondaggio, e i sondaggi da decidere arrivano qui.
+
+• Scrivi e capisce: «domani 15:00 !alta #lavoro» diventa scadenza, priorità ed etichetta
+• Ogni lista è una bacheca: colonne tue e schede da trascinare, anche col dito
+• Tempo e ore da fatturare: un timer su ogni attività, ore e importi per progetto o cliente
+• Promemoria dove sei tu: scadenze con orario, ripetizioni e avvisi via email e nel browser
+• Dentro SavOffice: le attività nel calendario; un’attività diventa evento o sondaggio
+• Apre e salva: .savtas, CSV, Markdown
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

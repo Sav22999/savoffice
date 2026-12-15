@@ -1,0 +1,13 @@
+Free, open forms, surveys and quizzes, an alternative to Google Forms, Microsoft Forms and LimeSurvey. They are shared with a link and answering needs no account; every question has its chart, and answers can be read one by one or downloaded as CSV. When a form has a deadline it shows in SavCalendar and the form closes by itself. It shares the account with SavSchedules, SavCalendar and SavTasks.
+
+• Fourteen kinds of question: texts, choices, scales, stars, grids, rankings, numbers and dates, on several pages
+• A chart for every question: the answers one by one, or downloaded as CSV
+• Answer with no account: shared with a link; one answer per person, and it can be changed
+• Closes by itself: opening and deadline; the deadline is in SavCalendar
+• Quizzes too: quizzes with points, colours and fonts of your own; .savfor files
+• Opens and saves: .savfor, CSV
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

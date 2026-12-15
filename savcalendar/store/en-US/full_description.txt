@@ -1,0 +1,14 @@
+A free calendar with day, week, month and agenda, several calendars, repetitions and time zones. It shares the account with SavSchedules: dates chosen and places booked show up by themselves, and a poll can start from the calendar.
+
+• Day, week, month, agenda: several calendars, repetitions with exceptions and time zones
+• Events you draw: drag and stretch events; the week the way you want it
+• On your phone, both ways: iPhone, Android, Mac and Thunderbird in sync (CalDAV); a private link for Google and Outlook
+• All of SavOffice shows up here: polls, booked slots, form deadlines and planned newsletters
+• Offline too: .savcal, .ics and CSV files; works with no connection
+• Opens and saves: .savcal, .ics, CSV
+• Works offline: what you open stays on your device, and the changes are saved when the connection is back
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/android/generate.mjs: do not edit by hand. SavConverter. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <application
+            android:allowBackup="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/app_name"
+            android:supportsRtl="true"
+            android:hardwareAccelerated="true"
+            android:enableOnBackInvokedCallback="true"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.App">
+
+        <!-- The web app in a full-screen WebView (mobile/android/core: SavOfficeActivity), on phones and tablets.
+             Offline it opens from the copy of its service worker. -->
+        <activity
+                android:name=".MainActivity"
+                android:exported="true"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+            <!-- Its pages: from the other apps of SavOffice, and links (verified through https://www.savoffice.eu/.well-known/assetlinks.json) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savconverter/"/>
+            </intent-filter>
+
+            <!-- "Open with": .pdf, .docx, .doc, .odt, .rtf, .savdoc, .md, .markdown, .html, .htm, .txt, .epub, .fb2, .savboo, .pptx, .ppt, .odp, .savpre, .xlsx, .xlsm, .xls, .ods, .csv, .tsv, .savspr, .json, .jsonl, .savwhi, .savdia, .drawio, .savnot, .savtas, .vcf, .vcard, .savcon, .ics, .ical, .ifb, .savcal, .srt, .vtt, .ass, .ssa, .sbv, .png, .jpg, .jpeg, .jfif, .webp, .avif, .gif, .bmp, .ico, .tiff, .tif, .svg, .heic, .heif, .zip, .cbz, .mp4, .m4v, .webm, .mov, .qt, .mkv, .avi, .wmv, .asf, .flv, .3gp, .3g2, .mpeg, .mpg, .vob, .ts, .mts, .m2ts, .ogv, .mp3, .wav, .m4a, .aac, .ogg, .oga, .opus, .flac, .aiff, .aif, .aifc, .wma, .amr, .weba, .caf -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/pdf"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:scheme="content" android:mimeType="application/msword"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.text"/>
+                <data android:scheme="content" android:mimeType="application/rtf"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savdocuments.document+zip"/>
+                <data android:scheme="content" android:mimeType="text/markdown"/>
+                <data android:scheme="content" android:mimeType="text/html"/>
+                <data android:scheme="content" android:mimeType="text/plain"/>
+                <data android:scheme="content" android:mimeType="application/epub+zip"/>
+                <data android:scheme="content" android:mimeType="application/x-fictionbook+xml"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savbooks.book+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
+                <data android:scheme="content" android:mimeType="application/vnd.ms-powerpoint"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.presentation"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savpresentations"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:scheme="content" android:mimeType="application/vnd.ms-excel"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.spreadsheet"/>
+                <data android:scheme="content" android:mimeType="text/csv"/>
+                <data android:scheme="content" android:mimeType="text/comma-separated-values"/>
+                <data android:scheme="content" android:mimeType="text/tab-separated-values"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savspreadsheets.workbook+zip"/>
+                <data android:scheme="content" android:mimeType="application/json"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savwhiteboard.board+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savdiagrams.diagram+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.jgraph.mxfile"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savnotes.notebook+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savtasks.list+zip"/>
+                <data android:scheme="content" android:mimeType="text/vcard"/>
+                <data android:scheme="content" android:mimeType="text/x-vcard"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savcontacts.contacts+json"/>
+                <data android:scheme="content" android:mimeType="text/calendar"/>
+                <data android:scheme="content" android:mimeType="text/x-vcalendar"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savcalendar.calendar+zip"/>
+                <data android:scheme="content" android:mimeType="application/x-subrip"/>
+                <data android:scheme="content" android:mimeType="text/vtt"/>
+                <data android:scheme="content" android:mimeType="text/x-ssa"/>
+                <data android:scheme="content" android:mimeType="text/x-sbv"/>
+                <data android:scheme="content" android:mimeType="image/png"/>
+                <data android:scheme="content" android:mimeType="image/jpeg"/>
+                <data android:scheme="content" android:mimeType="image/webp"/>
+                <data android:scheme="content" android:mimeType="image/avif"/>
+                <data android:scheme="content" android:mimeType="image/gif"/>
+                <data android:scheme="content" android:mimeType="image/bmp"/>
+                <data android:scheme="content" android:mimeType="image/x-icon"/>
+                <data android:scheme="content" android:mimeType="image/tiff"/>
+                <data android:scheme="content" android:mimeType="image/svg+xml"/>
+                <data android:scheme="content" android:mimeType="image/heic"/>
+                <data android:scheme="content" android:mimeType="application/zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.comicbook+zip"/>
+                <data android:scheme="content" android:mimeType="video/mp4"/>
+                <data android:scheme="content" android:mimeType="video/webm"/>
+                <data android:scheme="content" android:mimeType="video/quicktime"/>
+                <data android:scheme="content" android:mimeType="video/x-matroska"/>
+                <data android:scheme="content" android:mimeType="video/x-msvideo"/>
+                <data android:scheme="content" android:mimeType="video/x-ms-wmv"/>
+                <data android:scheme="content" android:mimeType="video/x-flv"/>
+                <data android:scheme="content" android:mimeType="video/3gpp"/>
+                <data android:scheme="content" android:mimeType="video/mpeg"/>
+                <data android:scheme="content" android:mimeType="video/mp2t"/>
+                <data android:scheme="content" android:mimeType="video/ogg"/>
+                <data android:scheme="content" android:mimeType="audio/mpeg"/>
+                <data android:scheme="content" android:mimeType="audio/wav"/>
+                <data android:scheme="content" android:mimeType="audio/mp4"/>
+                <data android:scheme="content" android:mimeType="audio/aac"/>
+                <data android:scheme="content" android:mimeType="audio/ogg"/>
+                <data android:scheme="content" android:mimeType="audio/flac"/>
+                <data android:scheme="content" android:mimeType="audio/aiff"/>
+                <data android:scheme="content" android:mimeType="audio/x-ms-wma"/>
+                <data android:scheme="content" android:mimeType="audio/amr"/>
+                <data android:scheme="content" android:mimeType="audio/webm"/>
+                <data android:scheme="content" android:mimeType="audio/x-caf"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savdoc"/>
+                <data android:pathPattern=".*\\..*\\.savdoc"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savdoc"/>
+                <data android:pathPattern=".*\\.savboo"/>
+                <data android:pathPattern=".*\\..*\\.savboo"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savboo"/>
+                <data android:pathPattern=".*\\.savpre"/>
+                <data android:pathPattern=".*\\..*\\.savpre"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savpre"/>
+                <data android:pathPattern=".*\\.savspr"/>
+                <data android:pathPattern=".*\\..*\\.savspr"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savspr"/>
+                <data android:pathPattern=".*\\.savwhi"/>
+                <data android:pathPattern=".*\\..*\\.savwhi"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savwhi"/>
+                <data android:pathPattern=".*\\.savdia"/>
+                <data android:pathPattern=".*\\..*\\.savdia"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savdia"/>
+                <data android:pathPattern=".*\\.savnot"/>
+                <data android:pathPattern=".*\\..*\\.savnot"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savnot"/>
+                <data android:pathPattern=".*\\.savtas"/>
+                <data android:pathPattern=".*\\..*\\.savtas"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savtas"/>
+                <data android:pathPattern=".*\\.savcon"/>
+                <data android:pathPattern=".*\\..*\\.savcon"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savcon"/>
+                <data android:pathPattern=".*\\.savcal"/>
+                <data android:pathPattern=".*\\..*\\.savcal"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savcal"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/pdf"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:mimeType="application/msword"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.text"/>
+                <data android:mimeType="application/rtf"/>
+                <data android:mimeType="application/vnd.savdocuments.document+zip"/>
+                <data android:mimeType="text/markdown"/>
+                <data android:mimeType="text/html"/>
+                <data android:mimeType="text/plain"/>
+                <data android:mimeType="application/epub+zip"/>
+                <data android:mimeType="application/x-fictionbook+xml"/>
+                <data android:mimeType="application/vnd.savbooks.book+zip"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
+                <data android:mimeType="application/vnd.ms-powerpoint"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.presentation"/>
+                <data android:mimeType="application/vnd.savpresentations"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:mimeType="application/vnd.ms-excel"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.spreadsheet"/>
+                <data android:mimeType="text/csv"/>
+                <data android:mimeType="text/comma-separated-values"/>
+                <data android:mimeType="text/tab-separated-values"/>
+                <data android:mimeType="application/vnd.savspreadsheets.workbook+zip"/>
+                <data android:mimeType="application/json"/>
+                <data android:mimeType="application/vnd.savwhiteboard.board+zip"/>
+                <data android:mimeType="application/vnd.savdiagrams.diagram+zip"/>
+                <data android:mimeType="application/vnd.jgraph.mxfile"/>
+                <data android:mimeType="application/vnd.savnotes.notebook+zip"/>
+                <data android:mimeType="application/vnd.savtasks.list+zip"/>
+                <data android:mimeType="text/vcard"/>
+                <data android:mimeType="text/x-vcard"/>
+                <data android:mimeType="application/vnd.savcontacts.contacts+json"/>
+                <data android:mimeType="text/calendar"/>
+                <data android:mimeType="text/x-vcalendar"/>
+                <data android:mimeType="application/vnd.savcalendar.calendar+zip"/>
+                <data android:mimeType="application/x-subrip"/>
+                <data android:mimeType="text/vtt"/>
+                <data android:mimeType="text/x-ssa"/>
+                <data android:mimeType="text/x-sbv"/>
+                <data android:mimeType="image/png"/>
+                <data android:mimeType="image/jpeg"/>
+                <data android:mimeType="image/webp"/>
+                <data android:mimeType="image/avif"/>
+                <data android:mimeType="image/gif"/>
+                <data android:mimeType="image/bmp"/>
+                <data android:mimeType="image/x-icon"/>
+                <data android:mimeType="image/tiff"/>
+                <data android:mimeType="image/svg+xml"/>
+                <data android:mimeType="image/heic"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/vnd.comicbook+zip"/>
+                <data android:mimeType="video/mp4"/>
+                <data android:mimeType="video/webm"/>
+                <data android:mimeType="video/quicktime"/>
+                <data android:mimeType="video/x-matroska"/>
+                <data android:mimeType="video/x-msvideo"/>
+                <data android:mimeType="video/x-ms-wmv"/>
+                <data android:mimeType="video/x-flv"/>
+                <data android:mimeType="video/3gpp"/>
+                <data android:mimeType="video/mpeg"/>
+                <data android:mimeType="video/mp2t"/>
+                <data android:mimeType="video/ogg"/>
+                <data android:mimeType="audio/mpeg"/>
+                <data android:mimeType="audio/wav"/>
+                <data android:mimeType="audio/mp4"/>
+                <data android:mimeType="audio/aac"/>
+                <data android:mimeType="audio/ogg"/>
+                <data android:mimeType="audio/flac"/>
+                <data android:mimeType="audio/aiff"/>
+                <data android:mimeType="audio/x-ms-wma"/>
+                <data android:mimeType="audio/amr"/>
+                <data android:mimeType="audio/webm"/>
+                <data android:mimeType="audio/x-caf"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

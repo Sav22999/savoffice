@@ -1,0 +1,14 @@
+To-dos, lists and kanban boards in one app, with due days, reminders and repetitions. It shares the account with SavSchedules and SavCalendar: tasks with a due day show in the calendar, a task can become an event or a poll, and polls waiting for a decision come here.
+
+• Type and it understands: “tomorrow 3pm !high #work” becomes due time, priority and label
+• Every list is a board: columns of your own and cards to drag, with a finger too
+• Time and billable hours: A timer on every task, hours and amounts by project or client
+• Reminders where you are: due times, repetitions and alerts by email and in the browser
+• Inside SavOffice: tasks in the calendar; a task becomes an event or a poll
+• Opens and saves: .savtas, CSV, Markdown
+• Works offline: what you open stays on your device, and the changes are saved when the connection is back
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

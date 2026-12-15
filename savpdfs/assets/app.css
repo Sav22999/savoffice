@@ -1,0 +1,324 @@
+/* SavPdfs — look of the app. Same arrangement of the other apps of SavOffice (SavDrive, SavReads: they belong
+   together); colours come from the SavComponents tokens with its own primary: the red of the icon, and the yellow of the
+   suite. The viewer has a page of its own, as the reader of SavReads: the bar over the pages (top or bottom, it hides while
+   reading), the side with pages, outline and bookmarks, the pages in the middle. On phones and tablets the places of the
+   home are in the bar at the bottom (SavOffice.bottomNav). */
+@font-face { font-family: "Stack Sans Notch"; src: url(../../assets/fonts/stack-sans-notch.ttf); font-display: swap; }
+@font-face { font-family: Inter; src: url(../../assets/fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: Inter; src: url(../../assets/fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root, .sav-theme-light { --sav-color-primary: #c12d00; --sav-color-on-primary: #fff; --sav-color-bg: #f8f5f6; --sav-color-surface: #fff; --sav-color-surface-2: #f2eaea; --sav-color-text: #251a1b; --sav-color-text-muted: #6f6061; --sav-color-border: #eae0e1; --sav-indicator-l: .5; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --sun: #ffd166; --sun-ink: #5b3f00; --bar: rgb(255 255 255 / .94); --desk: #eae4e5; --shadow: 0 8px 28px rgb(60 20 30 / .14), 0 1px 3px rgb(60 20 30 / .1); }
+.sav-theme-dark { --sav-color-primary: #ff8b7d; --sav-color-on-primary: #3c0503; --sav-color-bg: #141010; --sav-color-surface: #1e1718; --sav-color-surface-2: #292021; --sav-color-text: #f4ecec; --sav-color-text-muted: #ad9e9f; --sav-color-border: #362b2c; --sav-color-input-bg: #181313; --sun: #f5c451; --sun-ink: #2a1d00; --bar: rgb(29 23 25 / .95); --desk: #0d0a0a; --shadow: 0 10px 30px rgb(0 0 0 / .5), 0 1px 3px rgb(0 0 0 / .4); }
+@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #ff8b7d; --sav-color-on-primary: #3c0503; --sav-color-bg: #141010; --sav-color-surface: #1e1718; --sav-color-surface-2: #292021; --sav-color-text: #f4ecec; --sav-color-text-muted: #ad9e9f; --sav-color-border: #362b2c; --sav-color-input-bg: #181313; --sun: #f5c451; --sun-ink: #2a1d00; --bar: rgb(29 23 25 / .95); --desk: #0d0a0a; --shadow: 0 10px 30px rgb(0 0 0 / .5), 0 1px 3px rgb(0 0 0 / .4); } }
+*, ::before, ::after { box-sizing: border-box; }
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100%; background: var(--sav-color-bg); color: var(--sav-color-text); font: 400 15px/1.5 var(--sav-font); -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+a { color: color-mix(in oklab, var(--sav-color-primary) 85%, var(--sav-color-text)); }
+:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 2px; }
+sav-menu-item:focus-visible, sav-tree-item:focus-visible, sav-radio:focus-visible { outline: none; }
+kbd { font: 500 .74rem/1 var(--sav-font); color: var(--sav-color-text-muted); }
+.muted { color: var(--sav-color-text-muted); } .small { font-size: .82rem; } .center { text-align: center; justify-content: center; } .grow { flex: 1; min-width: 0; } .spacer { flex: 1; }
+.stack { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .form { display: grid; gap: .95rem; grid-template-columns: minmax(0, 1fr); }
+.prow { display: flex; align-items: center; gap: .5rem; min-width: 0; } .prow.wrap { flex-wrap: wrap; }
+.wait { min-height: 40dvh; display: grid; place-items: center; padding: 1rem; } .wait.small { min-height: 8rem; }
+sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
+.flabel { font-size: .76rem; color: var(--sav-color-text-muted); display: block; margin-bottom: .2rem; }
+
+
+/* ------------------------------------------------------------------ first page, as in the other apps */
+.landing, .authp { min-height: 100dvh; display: flex; flex-direction: column; }
+.ltop { display: flex; align-items: center; gap: .6rem; padding: 1rem clamp(1rem, 4vw, 3rem); padding-top: max(1rem, env(safe-area-inset-top)); } .ltop .spacer { flex: 1; }
+.brand { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.18rem; letter-spacing: -.015em; color: inherit; text-decoration: none; } .brand b { font-weight: 700; } .brand img { border-radius: 9px; }
+.lmain { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding: clamp(1.5rem, 6vh, 5rem) 0 5rem; }
+.hero h1 { font-size: clamp(2.3rem, 5vw, 4rem); line-height: 1.02; letter-spacing: -.045em; font-weight: 700; text-wrap: balance; }
+.hero-t > p { margin: 1.2rem 0 1.6rem; font-size: 1.12rem; color: var(--sav-color-text-muted); max-width: 34rem; text-wrap: pretty; } .hero-t small { display: block; margin-top: 1rem; color: var(--sav-color-text-muted); } .lguest { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--sav-color-border); } .lguest small { margin: 0 !important; }
+.kicker { text-decoration: none; display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: var(--sav-color-primary); font-size: .82rem; font-weight: 600; }
+/* the pages of articles go down to the right, as the sheets of SavNotes and the covers of SavPodcasts */
+.l-stage { position: relative; aspect-ratio: 1 / .86; }
+.l-card { position: absolute; width: 38%; aspect-ratio: 1 / 1.36; left: calc(2% + var(--i) * 10%); top: calc(1% + var(--i) * 4.6%); border-radius: 14px; overflow: hidden; background: var(--sav-color-surface); box-shadow: 0 14px 40px rgb(15 25 45 / .22); will-change: transform, opacity; backface-visibility: hidden; pointer-events: none; }
+.l-card::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: 0 34px 80px rgb(15 25 45 / .36); opacity: var(--lift, 0); pointer-events: none; }
+.l-in { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.lp-svg { position: relative; } .lp-svg svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.l-read { display: flex; align-items: center; gap: .55rem; padding: .5rem .8rem .65rem; background: #fff; } .l-time { flex: none; font: 600 .7rem/1 Inter, sans-serif; color: #6f6061; font-variant-numeric: tabular-nums; }
+
+.l-bar { flex: 1; height: 4px; border-radius: 4px; background: #f1e3e3; overflow: hidden; } .l-bar i { display: block; height: 100%; background: #c12d00; }
+.feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem 2.5rem; padding: 2rem 0 3rem; border-top: 1px solid var(--sav-color-border); }
+.feat sav-icon { font-size: 1.5rem; color: var(--sav-color-primary); } .feat h3 { margin: .5rem 0 .2rem; font-size: 1.05rem; } .feat p { color: var(--sav-color-text-muted); }
+.how { padding: 0 0 3rem; } .how h2 { font-size: 1.3rem; margin-bottom: 1.2rem; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.4rem; } .steps li { display: flex; gap: .9rem; align-items: start; } .steps li > div { display: grid; gap: .15rem; }
+.num { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--sun); color: var(--sun-ink); }
+.amain { flex: 1; display: grid; place-items: center; padding: 1rem; } .aw { width: min(26rem, 100%); } .auth { --sav-card-padding: 1.8rem; display: block; }
+.auth .idl-savbtn, .auth .idl-sav { margin-top: 0; }
+.landing > .credit, .authp > .credit { width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(1rem, 4vw, 3rem); }
+.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; } .sig { font-family: "Stack Sans Notch", sans-serif; }
+.credit .vlink { font-variant-numeric: tabular-nums; text-decoration: none; padding: .05rem .5rem; border-radius: 99px; border: 1px solid var(--sav-color-border); } .credit .vlink:hover { border-color: currentColor; }
+@media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; } .l-stage { max-width: 30rem; width: 100%; justify-self: center; } }
+@media (max-width: 600px) {
+  .ltop { gap: .3rem; padding-left: 1rem; padding-right: 1rem; } .langb .lbl { display: none; }
+  .hero { gap: 1.4rem; padding-top: 1.2rem; padding-bottom: 2rem; } .hero-t > p { margin: .9rem 0 1.2rem; font-size: 1.02rem; } .hero-t .prow sav-button { flex: 1 1 auto; }
+  .feats { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding: 1.4rem 0 2rem; }
+  .feat { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); column-gap: .7rem; align-items: start; } .feat sav-icon { grid-row: span 2; font-size: 1.35rem; margin-top: .1rem; } .feat h3 { margin: 0 0 .1rem; font-size: 1rem; } .feat p { font-size: .92rem; }
+  .landing > .credit, .authp > .credit { padding-left: 1rem; padding-right: 1rem; }
+}
+@media (max-width: 360px) { .ltop .brand span { display: none; } }
+
+
+/* ------------------------------------------------------------------ frame: as in SavDrive */
+.home { min-height: 100dvh; display: flex; flex-direction: column; }
+.htop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: .7rem clamp(.8rem, 2vw, 1.6rem); padding-top: max(.7rem, env(safe-area-inset-top)); background: color-mix(in oklab, var(--sav-color-bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.hsearch { flex: 0 1 30rem; min-width: 0; } .htop .hsearch + .spacer { flex: 1; }
+.umenu { display: flex; align-items: center; gap: .3rem; }
+.hbody { flex: 1; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.6rem; width: 100%; max-width: 1680px; margin: 0 auto; padding: .6rem clamp(.8rem, 2vw, 1.6rem) 2rem; align-content: start; }
+/* a guest (the page of the tools without an account): no side, the page alone */
+.home.guest .hbody { grid-template-columns: minmax(0, 1fr); max-width: 1240px; }
+.quota { display: grid; gap: .35rem; padding: 1.2rem .8rem; } .quota small { color: var(--sav-color-text-muted); }
+.hside { display: flex; flex-direction: column; gap: .15rem; align-self: start; position: sticky; top: 4.6rem; max-height: calc(100dvh - 5.4rem); min-height: 0; }
+.newd { display: block; width: 100%; margin-bottom: .8rem; } .newb { width: 100%; }
+.mimg { border-radius: 4px; }
+.hmain { min-width: 0; padding-bottom: 1rem; }
+.dhead { display: flex; align-items: center; gap: .4rem; margin-bottom: .9rem; flex-wrap: wrap; min-height: 2.5rem; } .dhead h1 { font-size: 1.5rem; letter-spacing: -.025em; min-width: 0; overflow-wrap: anywhere; } .dhead .spacer { flex: 1; }
+.home > .credit { width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(.8rem, 2vw, 1.6rem); }
+.more { margin-top: 1rem; display: flex; justify-content: center; }
+.tact { margin-left: .3rem; }
+sav-empty-state .prow { margin-top: .6rem; }
+
+/* ------------------------------------------------------------------ settings, as in the other apps */
+.smain { width: 100%; max-width: 1080px; margin: 0 auto; padding: 1rem clamp(.8rem, 3vw, 2rem) 2rem; } .shd { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; flex-wrap: wrap; } .shd h1 { font-size: 1.5rem; letter-spacing: -.025em; }
+.otabs { margin-top: 1rem; --sav-tab-vertical-rail: transparent; } .otabs[placement="start"] { min-height: 60vh; }
+.osec { display: grid; gap: .5rem; max-width: 46rem; } .osec h2 { font-size: 1.25rem; letter-spacing: -.015em; margin: 0; } .osec > .muted { margin: 0 0 .4rem; }
+.ocard { --sav-card-padding: 0; margin: 0; } .orows { display: grid; } .shared { margin: 1rem 1.2rem 0; }
+.orow { display: flex; align-items: center; gap: 1rem 1.6rem; padding: .95rem 1.2rem; border-bottom: 1px solid var(--sav-color-border); } .orow:last-child { border-bottom: 0; }
+.orow-t { flex: 1; min-width: 0; display: grid; gap: .15rem; } .orow-t small { color: var(--sav-color-text-muted); font-size: .84rem; } .orow-c { flex: none; max-width: 55%; display: flex; justify-content: flex-end; } .orow-c > sav-select, .orow-c > sav-input { width: 15rem; max-width: 100%; }
+@media (max-width: 700px) { .orow { flex-wrap: wrap; } .orow-c { max-width: 100%; width: 100%; justify-content: flex-start; } .orow-c > sav-select, .orow-c > sav-input { width: 100%; } }
+.chlog .vlist { display: grid; gap: 1rem; margin-top: 1.2rem; max-width: 46rem; }
+.vcard { background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 16px; padding: 1rem 1.2rem 1.1rem; }
+.vhead { display: flex; align-items: center; gap: .6rem; } .vhead .grow { flex: 1; } .vhead time { color: var(--sav-color-text-muted); font-size: .85rem; } .vnow { color: var(--sav-color-primary); font-weight: 600; }
+.vcard ul { margin: .75rem 0 0; padding-left: 1.2rem; display: grid; gap: .4rem; } .vcard li { line-height: 1.45; }
+
+
+/* ------------------------------------------------------------------ tablets and phones (the row of SavDrive, the bar at the bottom of SavTasks) */
+@media (max-width: 1100px) { .hbody { grid-template-columns: 13.5rem minmax(0, 1fr); gap: 1.2rem; } }
+@media (max-width: 900px) {
+  .hbody { grid-template-columns: minmax(0, 1fr); gap: .7rem; padding-top: .2rem; } .htop { flex-wrap: wrap; gap: .6rem; } .hsearch { order: 3; flex: 1 0 100%; margin: 0; }
+  .hside { position: static; max-height: none; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: .4rem; }
+  .hside .newd { margin: 0; flex: none; width: auto; } .hside .newb { width: auto; }
+  .hside > sav-menu, .hside .quota { display: none; } /* the places are in the bar at the bottom (SavOffice.bottomNav) */
+  body:has(.so-bnav) sav-toast-stack[placement="bottom-start"] { inset: auto auto calc(5.4rem + env(safe-area-inset-bottom)) .75rem; } /* the messages above the bar */
+}
+/* ------------------------------------------------------------------ the home, as in SavDocuments (cards with the first page, rows) */
+.hmain h2 { font-size: 1rem; margin: 1.4rem 0 .7rem; }
+.hhead { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; } .hhead h1 { font-size: 1.5rem; letter-spacing: -.025em; } .hhead .spacer { flex: 1; }
+.tnote { margin: -.4rem 0 1rem; }
+.tile { --sav-card-padding: 0; min-width: 0; cursor: pointer; } .tile::part(body) { min-width: 0; } .tile:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 2px; border-radius: var(--sav-radius-lg); }
+/* the first page peeks out of its frame: its upper part is what tells PDFs apart */
+.cthumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sav-color-surface-2); padding: 8% 13% 0; }
+.cthumb .pthumb { display: block; width: 100%; border-radius: 3px; background: #fff; box-shadow: 0 2px 10px rgb(40 20 25 / .16), 0 0 0 1px rgb(40 20 25 / .08); pointer-events: none; }
+.nopv { display: grid; place-items: center; height: 100%; color: var(--sav-color-primary); } .nopv sav-icon { font-size: 2rem; opacity: .35; }
+.cprog { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in oklab, var(--sav-color-primary) 14%, transparent); } .cprog i { display: block; height: 100%; background: var(--sav-color-primary); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.2rem; }
+.rows { display: grid; gap: .4rem; } .rows .card::part(body) { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; } .rows .cthumb { aspect-ratio: auto; height: 3.9rem; padding: 6px 14px 0; }
+.card { --sav-radius-lg: 16px; } .card .cthumb { border-radius: calc(var(--sav-radius-lg) - 1px) calc(var(--sav-radius-lg) - 1px) 0 0; } .rows .card .cthumb { border-radius: calc(var(--sav-radius-lg) - 1px) 0 0 calc(var(--sav-radius-lg) - 1px); }
+.cinfo { display: flex; align-items: center; gap: .4rem; padding: .7rem .4rem .7rem .9rem; } .cinfo > div:first-child { flex: 1; min-width: 0; display: grid; }
+.cinfo b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .cinfo small { color: var(--sav-color-text-muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.starb { opacity: 0; transition: opacity .15s; } .card:hover .starb, .card:focus-within .starb, .starb.on, .starb:focus-within { opacity: 1; } .starb.on { --sav-tint: 80%; }
+@media (hover: none) { .starb { opacity: 1; } }
+.bmlist { display: grid; gap: 1.2rem; max-width: 46rem; }
+.bmgroup { background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 16px; padding: .4rem .5rem .5rem; }
+.bmfile { display: flex; align-items: center; gap: .5rem; font-size: .98rem; margin: .4rem .5rem .3rem; } .bmfile a { color: inherit; text-decoration: none; } .bmfile a:hover { text-decoration: underline; } .bmfile sav-icon { color: var(--sav-color-primary); }
+.bmrows { display: grid; } .bmrow { display: flex; align-items: center; gap: .4rem; border-top: 1px solid var(--sav-color-border); padding: .1rem 0; }
+.bmgo { flex: 1; min-width: 0; display: flex; align-items: center; gap: .6rem; padding: .55rem .5rem; color: inherit; text-decoration: none; border-radius: 10px; } .bmgo:hover { background: var(--sav-color-surface-2); } .bmgo sav-icon { color: var(--sav-color-primary); flex: none; } .bmgo small { margin-left: auto; white-space: nowrap; } .bmgo .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ozfix { width: 6.5rem; } .ostack { display: grid; gap: .5rem; justify-items: end; } .ohours sav-time-picker { width: 9.6rem; }
+@media (max-width: 700px) { .ostack { justify-items: start; } }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr 1fr; gap: .8rem; } .starb { opacity: 1; } .rows .card::part(body) { grid-template-columns: 5rem minmax(0, 1fr); } .dhead h1 { font-size: 1.25rem; } .dhead .lbl { display: none; } }
+
+/* ------------------------------------------------------------------ the viewer */
+.viewer { --barh: 3.2rem; position: relative; height: 100dvh; display: flex; flex-direction: column; background: var(--desk); overflow: hidden; color: var(--sav-color-text); }
+.vtop { position: absolute; left: 0; right: 0; top: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr); transition: transform .22s ease, opacity .22s; }
+.viewer[data-bar="bottom"] .vtop { top: auto; bottom: 0; }
+.viewer.barhidden .vtop { transform: translateY(-105%); opacity: 0; pointer-events: none; }
+.viewer[data-bar="bottom"].barhidden .vtop { transform: translateY(105%); }
+.vbar { display: flex; align-items: center; gap: .4rem; padding: .4rem clamp(.4rem, 1.5vw, 1rem); padding-top: max(.4rem, env(safe-area-inset-top)); background: var(--bar); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--sav-color-border); min-height: var(--barh); }
+.viewer[data-bar="bottom"] .vbar { order: 3; border-bottom: 0; border-top: 1px solid var(--sav-color-border); padding-top: .4rem; padding-bottom: max(.4rem, env(safe-area-inset-bottom)); }
+.vgrp { display: flex; align-items: center; gap: .15rem; min-width: 0; } .vgrp:first-child { flex: 1 1 0; } .vend { flex: 1 1 0; justify-content: flex-end; } .vmid { flex: none; }
+.vbrand { display: inline-flex; margin: 0 .25rem; } .vbrand img { border-radius: 7px; display: block; }
+.vtitle { min-width: 0; flex: 0 1 17rem; display: grid; line-height: 1.2; } /* the state of the saving under the name, as in SavDocuments (.status) */
+.status { display: inline-flex; gap: .35rem; align-items: center; font-size: .74rem; color: var(--sav-color-text-muted); padding-left: .65rem; white-space: nowrap; } .status[data-s=unsaved] { color: var(--sav-color-danger); }
+/* the name of the PDF, written in to rename it: the title of the other editors (SavDocuments .dtitle) */
+.dtitle { width: 100%; min-width: 0; --sav-color-input-bg: transparent; } .dtitle::part(base) { border-color: transparent; background: none; box-shadow: none; } .dtitle::part(input) { font-weight: 600; font-size: .95rem; text-overflow: ellipsis; } .dtitle:not([readonly]):hover::part(base), .dtitle:focus-within::part(base) { border-color: var(--sav-color-border-strong); }
+.vpage { display: flex; align-items: center; gap: .3rem; } .vpin { width: 3.6rem; text-align: center; } .vpin::part(input) { text-align: center; } .vpof { font-size: .85rem; color: var(--sav-color-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vpbtn { display: none; border: 0; background: var(--sav-color-surface-2); color: inherit; font: 600 .82rem/1 var(--sav-font); padding: .45rem .7rem; border-radius: 99px; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vsep { width: 1px; align-self: stretch; margin: .35rem .25rem; background: var(--sav-color-border); flex: none; }
+.vzl { font-variant-numeric: tabular-nums; min-width: 2.8rem; display: inline-block; text-align: center; }
+.vacct { display: flex; align-items: center; margin-left: .2rem; } .vacct .umenu sav-avatar { --size: 30px !important; --sav-avatar-size: 30px !important; }
+.vfind { display: flex; align-items: center; gap: .3rem; padding: .35rem clamp(.4rem, 1.5vw, 1rem); background: var(--bar); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--sav-color-border); }
+.vfq { flex: 0 1 22rem; min-width: 6rem; } .vfind > .vfx { margin-left: auto; } /* the X at the far right */ .vfc { font-size: .82rem; color: var(--sav-color-text-muted); min-width: 4.5rem; white-space: nowrap; font-variant-numeric: tabular-nums; } .vfc.none { color: var(--sav-color-danger, #a53f00); }
+.vft[aria-pressed="true"] { font-weight: 700; } .ww { text-decoration: underline; text-underline-offset: 3px; }
+.vbody { position: relative; flex: 1; min-height: 0; display: flex; }
+.vscroll { position: relative; flex: 1; min-width: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; outline: none; }
+/* the pages in the middle; one wider than the window starts at its left edge, so all of it can be scrolled to (safe) */
+.vpages { position: relative; display: flex; flex-direction: column; align-items: center; align-items: safe center; gap: var(--gap, 12px); width: 100%; min-height: 100%; padding-left: 12px; padding-right: 12px; transform-origin: 0 0; }
+.viewer[data-dir="ltr"] .vpages, .viewer[data-dir="rtl"] .vpages { flex-direction: row; width: max-content; min-width: 100%; }
+.pg { position: relative; flex: none; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .18), 0 6px 18px rgb(0 0 0 / .08); border-radius: 2px; overflow: hidden; }
+.viewer.single .vpages { justify-content: center; justify-content: safe center; } .viewer.single .pg:not(.cur) { display: none; }
+.pg-n { position: absolute; inset: 0; display: grid; place-items: center; font: 600 1.4rem/1 var(--sav-font); color: #cabfc0; }
+.pg.drawn .pg-n { display: none; }
+.pg-c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* dark pages: the colours turned round (the pictures too, as in most readers), and a dark desk */
+.viewer.night { --desk: #050404; } .viewer.night .pg { background: #000; } .viewer.night .pg-c, .viewer.night .th-pic canvas, .viewer.night .bmi-pic canvas { filter: invert(1) hue-rotate(180deg); }
+.vwarm { position: absolute; inset: 0; z-index: 40; pointer-events: none; background: rgb(255 140 30 / var(--warm, .3)); mix-blend-mode: multiply; }
+/* the text of the pages (pdf.js): invisible, there to be selected, copied and found */
+.textLayer { position: absolute; text-align: initial; inset: 0; overflow: clip; opacity: 1; line-height: 1; -webkit-text-size-adjust: none; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; caret-color: CanvasText; z-index: 1; }
+.textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+.textLayer span.markedContent { top: 0; height: 0; }
+.textLayer > :not(.markedContent):not(.endOfContent), .textLayer .markedContent span:not(.markedContent) { z-index: 1; }
+.textLayer ::selection { background: rgb(196 30 58 / .28); } .textLayer br::selection { background: transparent; }
+.textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; } .textLayer.selecting .endOfContent { top: 0; }
+.textLayer[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); } .textLayer[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); } .textLayer[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
+.textLayer .hl { position: relative; margin: -1px; padding: 1px; border-radius: 3px; background: rgb(255 200 0 / .42); }
+.textLayer .hl.sel { background: rgb(255 120 0 / .55); box-shadow: 0 0 0 2px rgb(255 120 0 / .7); }
+.linkLayer { position: absolute; inset: 0; z-index: 2; pointer-events: none; } .lnk { position: absolute; pointer-events: auto; border-radius: 2px; } .lnk:hover { background: rgb(196 30 58 / .12); box-shadow: 0 0 0 1px rgb(196 30 58 / .35); }
+/* the fields of a form, filled on the page (the annotation layer of pdf.js, forms.js) */
+.annotationLayer { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; transform-origin: 0 0; color-scheme: light; }
+.annotationLayer section { position: absolute; text-align: initial; pointer-events: auto; box-sizing: border-box; transform-origin: 0 0; }
+.annotationLayer :is(.textWidgetAnnotation :is(input, textarea), .choiceWidgetAnnotation select, .buttonWidgetAnnotation:is(.checkBox, .radioButton) input) { background-image: none; background-color: rgb(0 54 255 / .1); border: 1px solid rgb(0 54 255 / .25); border-radius: 2px; box-sizing: border-box; font: calc(9px * var(--scale-factor)) sans-serif; color: #111; height: 100%; margin: 0; padding: 0 calc(2px * var(--scale-factor)); vertical-align: top; width: 100%; }
+.annotationLayer .textWidgetAnnotation textarea { resize: none; padding-top: calc(2px * var(--scale-factor)); }
+.annotationLayer .choiceWidgetAnnotation select option { padding: 0; }
+.annotationLayer .buttonWidgetAnnotation:is(.checkBox, .radioButton) input { appearance: auto; accent-color: #1d4ed8; padding: 0; cursor: pointer; }
+.annotationLayer :is(input, textarea, select):required { border-color: rgb(196 30 58 / .55); }
+.annotationLayer :is(input, textarea, select):hover { border-color: rgb(0 54 255 / .6); }
+.annotationLayer :is(input, textarea, select):focus { background-color: transparent; border-color: #1d4ed8; outline: none; box-shadow: 0 0 0 2px rgb(29 78 216 / .25); }
+.annotationLayer :is(input, textarea, select)[disabled] { background: none; border-color: transparent; cursor: not-allowed; }
+.annotationLayer .textWidgetAnnotation .comb { font-family: monospace; padding-left: 2px; padding-right: 0; }
+.annotationLayer .buttonWidgetAnnotation.pushButton > canvas, .annotationLayer .annotationContent { width: 100%; height: 100%; position: relative; }
+.annotationLayer .popupTriggerArea, .annotationLayer .popup { display: none; }
+.viewer.night .annotationLayer { filter: invert(1) hue-rotate(180deg); }
+.lurl { display: block; margin-top: .6rem; padding: .45rem .6rem; border-radius: 8px; background: var(--sav-color-surface-2); font: 400 .8rem/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+/* the selected text (notes.js): a small bar next to it, a row at the bottom on phones; the list of the notes on the side */
+.vselbar { position: absolute; z-index: 45; display: flex; align-items: center; gap: .15rem; padding: .25rem .35rem; border-radius: 12px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); box-shadow: var(--shadow, 0 6px 24px rgb(0 0 0 / .2)); user-select: none; -webkit-user-select: none; }
+.vselbar[hidden] { display: none; }
+.vselbar.m { left: .6rem !important; right: .6rem; bottom: max(.6rem, env(safe-area-inset-bottom)); top: auto !important; justify-content: space-around; }
+.vselsep { width: 1px; align-self: stretch; margin: .2rem .2rem; background: var(--sav-color-border); }
+.vsw { width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--sav-color-surface); box-shadow: 0 0 0 1px var(--sav-color-border); background: var(--c); cursor: pointer; padding: 0; margin: 0 .1rem; flex: none; }
+.vsw:hover, .vsw:focus-visible { box-shadow: 0 0 0 2px var(--sav-color-primary); outline: none; }
+.vquote { margin: 0 0 .6rem; padding: .45rem .7rem; border-left: 3px solid var(--sav-color-border-strong, var(--sav-color-border)); background: var(--sav-color-surface-2); border-radius: 0 8px 8px 0; font-size: .85rem; color: var(--sav-color-text-muted); overflow-wrap: anywhere; }
+.notes-pane { max-height: calc(100dvh - var(--top, 3.4rem) - 5.2rem); overflow-y: auto; scrollbar-width: thin; }
+.vnl { display: grid; gap: .25rem; padding: .5rem .1rem; }
+.vni { display: flex; gap: .6rem; align-items: flex-start; width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: .45rem; border-radius: 10px; cursor: pointer; }
+.vni:hover { background: var(--sav-color-surface-2); }
+.vni-c { flex: none; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 8px; background: color-mix(in oklab, var(--c) 55%, transparent); color: #3a3000; }
+.vni-t { display: grid; gap: .1rem; min-width: 0; font-size: .85rem; } .vni-t small { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+/* the side: thumbnails, outline, bookmarks */
+.vside { position: relative; flex: none; width: 18rem; display: flex; flex-direction: column; background: var(--sav-color-surface); border-right: 1px solid var(--sav-color-border); overflow: hidden; padding: calc(var(--top, 3.4rem) + .6rem) .6rem .4rem; z-index: 5; }
+/* the tabs stay; each list scrolls by itself */
+.vtabs { flex: 1; min-height: 0; } .vtabs::part(nav) { display: flex; width: 100%; } .vtabs::part(tab) { flex: 1 1 auto; min-width: 0; padding-inline: .3rem; font-size: .8rem; justify-content: center; } .vtabs::part(tab-label) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .thumbs, .outline, .bms, .edpanel { max-height: calc(100dvh - var(--top, 3.4rem) - 5.2rem); overflow-y: auto; scrollbar-width: thin; }
+.viewer[data-bar="bottom"] .vside { padding-top: .6rem; padding-bottom: calc(var(--top, 3.4rem) + .4rem); }
+.vside-h { display: none; align-items: center; justify-content: space-between; margin-bottom: .4rem; }
+.thumbs, .edsort { display: grid; gap: .7rem; padding: .6rem .3rem; justify-items: center; }
+.th { position: relative; display: grid; justify-items: center; gap: .3rem; width: 100%; max-width: 9rem; border: 0; background: none; padding: .35rem; border-radius: 10px; cursor: pointer; color: inherit; font: inherit; }
+.th:hover { background: var(--sav-color-surface-2); } .th.on .th-pic { box-shadow: 0 0 0 3px var(--sav-color-primary); }
+.th-pic { display: block; width: 100%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .2); border-radius: 2px; overflow: hidden; } .th-pic canvas { display: block; width: 100%; height: auto; }
+.th-n { font-size: .74rem; color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; } .th.on .th-n { color: var(--sav-color-primary); font-weight: 700; }
+.outline { padding: .5rem .1rem; } .outline sav-tree { display: block; }
+.bms { display: grid; gap: .6rem; padding: .6rem .1rem; align-content: start; } .bmi-list { display: grid; gap: .3rem; }
+.bmi { display: flex; align-items: center; gap: .2rem; } .bmi-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: .6rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: .35rem; border-radius: 10px; cursor: pointer; } .bmi-go:hover { background: var(--sav-color-surface-2); }
+.bmi-pic { flex: none; width: 2.4rem; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); } .bmi-pic canvas { display: block; width: 100%; height: auto; }
+.bmi-t { display: grid; min-width: 0; } .bmi-t small { color: var(--sav-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* printing: only the pictures of the pages */
+.vprint { display: none; }
+@media print { body > :not(.vprint) { display: none !important; } .vprint { display: block; } .vprint img { display: block; width: 100%; height: auto; break-after: page; page-break-after: always; } @page { margin: 0; } }
+
+/* ------------------------------------------------------------------ the edit mode */
+.vedit { background: var(--bar); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--sav-color-border); padding: .3rem clamp(.4rem, 1.5vw, 1rem); display: grid; gap: .2rem; }
+.viewer[data-bar="bottom"] .vedit { order: 1; border-bottom: 0; border-top: 1px solid var(--sav-color-border); }
+.edrow { display: flex; align-items: center; gap: .2rem; overflow-x: auto; scrollbar-width: none; } .edrow::-webkit-scrollbar { display: none; }
+.edrow > *, .edgrp { flex: none; } .edgrp { display: flex; gap: .1rem; } .edrow .spacer { flex: 1 0 .5rem; }
+.edrow2 { display: flex; align-items: center; min-height: 2.4rem; min-width: 0; } .edstyle { display: flex; align-items: center; gap: .4rem; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; } .edstyle::-webkit-scrollbar { display: none; } .edstyle > * { flex: none; } .edstyle sav-select { width: 9rem; } .edstyle sav-select[aria-label] { width: 8rem; }
+.edtip { font-size: .8rem; color: var(--sav-color-text-muted); white-space: nowrap; }
+.edsel { font-size: .8rem; color: var(--sav-color-primary); font-weight: 600; margin-right: .3rem; white-space: nowrap; }
+.edpanel { display: grid; gap: .3rem; align-content: start; } .edph { display: flex; align-items: center; justify-content: space-between; padding: 0 .2rem; } .edpanel > p { margin: 0 .3rem; }
+.edth sav-checkbox { position: absolute; top: .5rem; left: .5rem; z-index: 2; } .edth.picked .th-pic { box-shadow: 0 0 0 3px color-mix(in oklab, var(--sav-color-primary) 55%, transparent); } .edth { cursor: grab; }
+.viewer.editing .vedb { display: none; }
+.viewer.busy .vpages { opacity: .6; pointer-events: none; transition: opacity .2s .2s; }
+.viewer.tooling .pg { cursor: crosshair; touch-action: none; } .viewer.tooling .textLayer, .viewer.tooling .linkLayer { pointer-events: none; }
+.viewer.retexting .textLayer span:not(.markedContent):hover { background: rgb(196 30 58 / .14); outline: 1px dashed rgb(196 30 58 / .7); cursor: pointer; }
+.edov { position: absolute; inset: 0; z-index: 3; pointer-events: none; } .edov svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.edov .ghost { fill: rgb(196 30 58 / .08); stroke: #c12d00; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; } .edov .ghost.highlight { fill: rgb(255 209 102 / .45); stroke: none; }
+/* the objects over the pages until they are written (edit.js): text typed on the page, pictures, shapes, a line written again */
+.edobjs { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.eo, .eo-cover { position: absolute; left: calc(var(--x) * var(--scale-factor, 1) * 1px); top: calc(var(--y) * var(--scale-factor, 1) * 1px); }
+.eo:not(.eo-text), .eo-cover { width: calc(var(--w) * var(--scale-factor, 1) * 1px); height: calc(var(--h) * var(--scale-factor, 1) * 1px); }
+.eo { pointer-events: auto; cursor: move; z-index: 1; touch-action: none; box-sizing: border-box; }
+.eo-cover { z-index: 0; pointer-events: none; }
+.eo.sel { z-index: 2; outline: 1.5px dashed var(--sav-color-primary, #c12d00); outline-offset: 2px; }
+.eo:not(.sel):hover { outline: 1px dashed color-mix(in oklab, var(--sav-color-primary, #c12d00) 60%, transparent); outline-offset: 2px; }
+.eo-text { font-size: calc(var(--fs) * var(--scale-factor, 1) * 1px); line-height: 1.25; white-space: pre; min-width: .4em; min-height: 1.25em; }
+.eo-text .eo-t { min-height: 1.25em; outline: none; }
+.eo-text.editing { cursor: text; outline: 1.5px solid var(--sav-color-primary, #c12d00); background: rgb(255 255 255 / .35); }
+.eo-text.editing .eo-t { caret-color: currentColor; -webkit-user-select: text; user-select: text; }
+/* the words selected while editing: a light tint of their own colour, the words keeping it (the colour of the system made
+   dark text on a dark highlight, or light on light, unreadable) */
+.eo-text .eo-t::selection { color: inherit; background: rgb(128 128 128 / .28); background: color-mix(in srgb, currentColor 24%, transparent); }
+.eo-text .eo-t *::selection { color: inherit; background: rgb(128 128 128 / .28); background: color-mix(in srgb, currentColor 24%, transparent); }
+.eo-image img, .eo-sign img { display: block; width: 100%; height: 100%; object-fit: fill; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.eo-rect { border: calc(var(--bw) * var(--scale-factor, 1) * 1px) solid; }
+.eo-highlight { opacity: .4; mix-blend-mode: multiply; }
+.eo-draw svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.eo-h { position: absolute; width: 11px; height: 11px; margin: -6px; border-radius: 3px; background: #fff; border: 1.5px solid var(--sav-color-primary, #c12d00); box-sizing: border-box; z-index: 3; }
+.eo-h.nw { left: 0; top: 0; cursor: nwse-resize; } .eo-h.ne { right: 0; top: 0; cursor: nesw-resize; } .eo-h.sw { left: 0; bottom: 0; cursor: nesw-resize; } .eo-h.se { right: 0; bottom: 0; cursor: nwse-resize; }
+@media (pointer: coarse) { .eo-h { width: 18px; height: 18px; margin: -9px; border-radius: 6px; } }
+.eo.editing > .eo-h { display: none; }
+.viewer.retexting .eo { cursor: text; }
+.viewer.night .edobjs { filter: invert(1) hue-rotate(180deg); }
+/* the fields of a form in the edit mode (forms.js): boxes to choose, move, resize */
+.edfields { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.edfld { position: absolute; left: calc(var(--x) * var(--scale-factor, 1) * 1px); top: calc(var(--y) * var(--scale-factor, 1) * 1px); width: calc(var(--w) * var(--scale-factor, 1) * 1px); height: calc(var(--h) * var(--scale-factor, 1) * 1px); box-sizing: border-box; border: 1.5px solid rgb(29 78 216 / .75); background: rgb(59 130 246 / .12); border-radius: 2px; pointer-events: auto; cursor: move; touch-action: none; }
+.edfld.sel { border-color: var(--sav-color-primary, #c12d00); background: rgb(196 30 58 / .1); box-shadow: 0 0 0 2px rgb(196 30 58 / .25); }
+.edfld-n { position: absolute; left: -1px; bottom: 100%; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 10px/1.5 var(--sav-font); color: #fff; background: rgb(29 78 216 / .85); padding: 0 .3rem; border-radius: 3px 3px 0 0; pointer-events: none; }
+.edfld.sel .edfld-n { background: var(--sav-color-primary, #c12d00); }
+.viewer.formtool .pg { cursor: crosshair; } .viewer.formtool .textLayer, .viewer.formtool .linkLayer, .viewer.formtool .edobjs { pointer-events: none; } .viewer.formtool .edobjs .eo { pointer-events: none; }
+.edov .ghost[class*="f-"] { fill: rgb(59 130 246 / .12); stroke: rgb(29 78 216); }
+.edfname { display: grid; line-height: 1.15; margin-right: .3rem; } .edfname b { font-size: .85rem; } .edfname small { font-size: .72rem; color: var(--sav-color-text-muted); }
+.edlbl { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; color: var(--sav-color-text-muted); }
+/* the bars as each person chose them (bars.js): spaces */
+.vbar .spacer { flex: 1 1 0; } .bgap { flex: none; width: .7rem; } .vgrp.vmid:empty { display: none; }
+.signpad { display: block; width: 100%; aspect-ratio: 900 / 320; background: #fff; border: 1px dashed var(--sav-color-border); border-radius: 12px; touch-action: none; cursor: crosshair; }
+.retold { display: grid; gap: .1rem; padding: .5rem .7rem; border-radius: 10px; background: var(--sav-color-surface-2); } .retold b { overflow-wrap: anywhere; }
+.cf { display: grid; gap: .1rem; } .cbtn { --c: transparent; } .cbtn::part(base) { background: var(--c); min-width: 2rem; } .cbtn.none::part(base) { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--sav-color-border) 4px 6px); }
+.cpop { display: grid; gap: .6rem; }
+
+/* ------------------------------------------------------------------ the viewer on tablets and phones */
+@media (max-width: 1100px) { .vbrand { display: none; } }
+@media (max-width: 900px) {
+  .vside { position: absolute; left: 0; top: 0; bottom: 0; width: min(19rem, 86vw); box-shadow: var(--shadow); z-index: 35; padding-top: max(.8rem, env(safe-area-inset-top)); }
+  .viewer[data-bar="bottom"] .vside { padding-bottom: 1rem; }
+  .vside-h { display: flex; }
+  .vpage, .vsep, .vzo, .vzi, .vzb, .vacct, .vedb .lbl { display: none; } .vpbtn { display: inline-block; }
+  .vmid, .vend { flex: none; } .vgrp:first-child { flex: 1 1 0; }
+  .edwide { display: none; } .edrow .lbl { display: none; } .vfsave .lbl { display: none; }
+}
+@media (max-width: 640px) { .vtitle .status { display: none; } } /* as in SavDocuments: no room on phones */
+@media (max-width: 520px) { .vprev, .vnext, .vedb { display: none; } .vbar { gap: .15rem; padding-left: .3rem; padding-right: .3rem; } .dtitle::part(input) { font-size: .86rem; } .vfc { min-width: 0; } .vfind { gap: .1rem; flex-wrap: wrap; } .vfq { flex: 1 0 100%; } }
+@media (prefers-reduced-motion: reduce) { .vtop, .fcard { transition: none; } }
+
+/* the menus (SavOffice.bars.ribbon): while not editing, the Tools tab holds the button that starts it; never in the classic bars */
+.vedit.idle { display: none; }
+.so-rb .vedit.idle { display: flex; }
+.vedidle { display: flex; align-items: center; gap: .7rem; }
+
+/* the tools of the home, where the other apps show their templates (tools.js): the block and the cards as in SavDocuments
+   (.quick, .qrow, .tpl, .tthumb), the icon of the tool on a page of the preview */
+.quick { --sav-card-padding: 1rem 1.2rem 1.2rem; display: block; margin-bottom: 1.4rem; } .quick .qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: .7rem; } .quick .qhead h2 { margin: 0; }
+.qrow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(8.6rem, 1fr); gap: .9rem; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: -4px; } .qrow::-webkit-scrollbar { display: none; }
+.grid.tpls { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+.tpl { --sav-radius-lg: 12px; font-size: .84rem; } .tpl > span { display: block; padding: .45rem .7rem .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpl > small { display: block; padding: 0 .7rem .6rem; margin-top: -.25rem; color: var(--sav-color-text-muted); font-size: .76rem; line-height: 1.3; }
+.tthumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sav-color-surface-2); padding: 10% 14% 0; border-radius: 11px 11px 0 0; }
+.tlpage { height: 100%; display: grid; place-items: center; border-radius: 3px 3px 0 0; background: #fff; box-shadow: 0 2px 10px rgb(40 20 25 / .16), 0 0 0 1px rgb(40 20 25 / .08); color: var(--sav-color-primary); font-size: 2rem; }
+.tlcard[data-busy] { opacity: .6; pointer-events: none; } .tlpage .tlapp { width: 2.6rem; height: 2.6rem; } .tlcard.small .tlpage .tlapp { width: 2rem; height: 2rem; } .tlgrid { grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr)); gap: .7rem; max-height: 60vh; overflow: auto; padding: 2px; } .tlcard.small .tthumb { aspect-ratio: 16 / 10; padding: 8% 16% 0; } .tlcard.small .tlpage { font-size: 1.5rem; } .tlintro { margin: -.4rem 0 1.1rem; }
+.hsub { font-size: 1.05rem; margin: 0 0 .8rem; }
+.tlpick { max-height: 46vh; overflow: auto; } .tllist { display: grid; gap: .45rem; } .tllist sav-checkbox, .tllist sav-radio { display: flex; } .tlname { overflow-wrap: anywhere; } .tlnum { margin-left: .5rem; font-weight: 700; color: var(--sav-color-primary); font-size: .8rem; }
+@media (max-width: 900px) { .qrow { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; overflow: visible; } }
+@media (max-width: 640px) { .qrow, .grid.tpls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

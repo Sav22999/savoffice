@@ -1,0 +1,118 @@
+/** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.4.14';
+
+export const CHANGES = [
+  {
+    v: '1.4.14', date: '2026-12-15', items: [
+      ['Drag a file from your device (SAVTAS, MD, TXT) and drop it anywhere on the page: it becomes a new list', 'Trascina un file dal dispositivo (SAVTAS, MD, TXT) e rilascialo in qualsiasi punto della pagina: diventa una nuova lista'],
+    ],
+  },
+  {
+    v: '1.4.13', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '1.4.12', date: '2026-12-12', items: [
+      ['Settings: «Ways to sign in» has the icon of signing in (the shield is the one of the admin area), Sharing the one of sharing, the new items the one of «New», «All options» the one of the custom options', 'Impostazioni: «Modi per entrare» ha l’icona dell’accesso (lo scudo è quella dell’area di amministrazione), Condivisione quella del condividere, i nuovi elementi quella di «Nuovo», «Tutte le opzioni» quella delle opzioni personalizzate'],
+    ],
+  },
+  {
+    v: '1.4.11', date: '2026-12-11', items: [
+      ['Settings: the same icons, descriptions and back button as in the other SavOffice apps; the note on the account says it is the one of SavOffice', 'Impostazioni: le stesse icone, le stesse descrizioni e lo stesso pulsante per tornare indietro delle altre app di SavOffice; la nota sull’account dice che è quello di SavOffice'],
+    ],
+  },
+  {
+    v: '1.4.10', date: '2026-12-11', items: [
+      ['Side menu: the right click (or a long press) on a section opens it, pins it or moves it to «More sections», or opens the window that customises the home; on «More sections» it expands or collapses it', 'Menu laterale: il clic destro (o una pressione prolungata) su una sezione la apre, la fissa o la sposta in «Altre sezioni», oppure apre la finestra che personalizza la home; su «Altre sezioni» la espande o la comprime'],
+      ['Home: choose which sections are pinned in the side menu and in which order (Settings › Sections of the home); the others stay under «More sections»', 'Home: scegli quali sezioni sono fissate nel menu laterale e in che ordine (Impostazioni › Sezioni della home); le altre restano in «Altre sezioni»'],
+      ['Right click (a long press on phones and tablets): a task has the same menu in every type of list — a row of a list, a card of a board (whose ⋮ now offers it too, with the columns to move it to), a row of the table, of the Gantt and of the habits; a list in the side menu opens or offers what its ⋮ has; the head of a column of a board has the menu of the column; a span of Time opens to be changed. The same icon for the same action as in the other SavOffice apps: open, duplicate, download (CSV, .md), open in SavSpreadsheets, delete the account', 'Clic destro (pressione prolungata su telefoni e tablet): un’attività ha lo stesso menu in ogni tipo di lista — una riga di una lista, una scheda di una bacheca (il cui ⋮ ora lo offre anche lui, con le colonne in cui spostarla), una riga della tabella, del Gantt e delle abitudini; una lista nel menu laterale si apre o offre ciò che ha il suo ⋮; l’intestazione di una colonna della bacheca ha il menu della colonna; un intervallo di Tempo si apre per modificarlo. La stessa icona per la stessa azione delle altre app di SavOffice: apri, duplica, scarica (CSV, .md), apri in SavSpreadsheets, elimina l’account'],
+    ],
+  },
+  {
+    v: '1.4.9', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '1.4.8', date: '2026-12-10', items: [
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+    ],
+  },
+  {
+    v: '1.4.7', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '1.4.6', date: '2026-12-09', items: [
+      ['New colour: SavTasks is now brown — the icon, the buttons, the links and the light and dark themes — as part of the new colours of SavOffice, whose logo now has the colours of SavDocuments, SavSpreadsheets and SavPresentations', 'Nuovo colore: SavTasks ora è marrone — l’icona, i pulsanti, i link e i temi chiaro e scuro — nei nuovi colori di SavOffice, il cui logo ora ha i colori di SavDocuments, SavSpreadsheets e SavPresentations'],
+    ],
+  },
+  {
+    v: '1.4.5', date: '2026-12-02', items: [
+      ['The times of tasks, reminders and tracked time say their time zone (CET, GMT-5…): yours, chosen in the settings', 'Gli orari di attività, promemoria e tempo registrato indicano il loro fuso orario (CET, GMT-5…): il tuo, scelto nelle impostazioni'],
+    ],
+  },
+  {
+    v: '1.4.4', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '1.4.3', date: '2026-11-28', items: [
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '1.4.2', date: '2026-11-28', items: [
+      ['On phones and tablets the places are in the bar at the bottom, as in every app of SavOffice; when they do not all fit, “More” opens an action sheet with the others', 'Su telefoni e tablet le sezioni sono nella barra in basso, come in ogni app di SavOffice; quando non ci stanno tutte, «Altro» apre un foglio di azioni con le altre'],
+    ],
+  },
+  {
+    v: '1.4.1', date: '2026-11-28', items: [
+      ['Keyboard shortcuts: a letter is never a shortcut by itself any more, only with ⌥⇧ (Alt+Shift), so typing or a key pressed by mistake does nothing; the arrows, / and ? work as before', 'Scorciatoie da tastiera: una lettera da sola non è più mai una scorciatoia, solo con ⌥⇧ (Alt+Shift), così scrivere o premere un tasto per sbaglio non fa nulla; frecce, / e ? funzionano come prima'],
+    ],
+  },
+  {
+    v: '1.4.0', date: '2026-11-28', items: [
+      ['New ready-made starts: party, job search, bug tracker, thesis and focus at work', 'Nuovi punti di partenza: festa, ricerca di lavoro, segnalazioni di errori, tesi e concentrazione al lavoro'],
+      ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+      ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu — on a task: open, done, star, due today, tomorrow or in a week, duplicate, delete; on phones and tablets a long press opens it, and it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser — su un’attività: apri, completa, stella, scadenza oggi, domani o tra una settimana, duplica, elimina; su telefoni e tablet si apre con una pressione prolungata, e non toglie mai il cursore dal testo che stai scrivendo'],
+    ],
+  },
+  {
+    v: '1.3.0', date: '2026-11-27', items: [
+      ['Time tracking: a timer on every task, one at a time, always in the bar while it runs and kept on every device', 'Tracciamento del tempo: un timer su ogni attività, uno alla volta, sempre nella barra mentre corre e lo stesso su ogni dispositivo'],
+      ['Time entries by hand (from–to or a length, a note, billable or not); the time of a task in its detail', 'Voci di tempo a mano (dalle–alle o una durata, una nota, fatturabili o no); il tempo di un’attività nel suo dettaglio'],
+      ['Lists as projects or clients with an hourly rate; reports by week, month or days, by project and by task, with hours and amounts', 'Liste come progetti o clienti con una tariffa oraria; report per settimana, mese o intervallo, per progetto e per attività, con ore e importi'],
+      ['Reports as CSV or opened in SavSpreadsheets (saved in SavDrive)', 'Report in CSV o aperti in SavSpreadsheets (salvati in SavDrive)'],
+    ],
+  },
+  {
+    v: '1.2.0', date: '2026-11-27', items: [
+      ['Table: a type of list like a sheet, sorted by any column, with status, due day and priority changed from the cell', 'Tabella: un tipo di lista come un foglio, ordinata per qualsiasi colonna, con stato, scadenza e priorità da cambiare nella cella'],
+      ['Habits: things to do on some days, ticked day by day, with the streak; the ones of the day also in Today', 'Abitudini: cose da fare in certi giorni, spuntate giorno per giorno, con la serie; quelle del giorno anche in Oggi'],
+      ['The type of a list stays as it was made in “New” (list, table, kanban, Gantt, matrix, habits): it is not converted into another', 'Il tipo di una lista resta quello scelto in «Nuovo» (lista, tabella, kanban, Gantt, matrice, abitudini): non si converte in un altro'],
+      ['The details of a task in a dialog in the middle; “Add” opens the dialog of the section (a habit, a bar, an item)', 'I dettagli di un’attività in un dialogo al centro; «Aggiungi» apre il dialogo della sezione (un’abitudine, una barra, un elemento)'],
+    ],
+  },
+  {
+    v: '1.1.0', date: '2026-11-27', items: [
+      ['Gantt: any list becomes a chart of bars from start to due day, dragged and stretched with the mouse or a finger', 'Gantt: ogni lista diventa un diagramma con barre dall’inizio alla scadenza, da trascinare e allungare con il mouse o il dito'],
+      ['Tasks have a start day too (optional); with a due day only they are milestones', 'Le attività hanno anche un giorno di inizio (facoltativo); con la sola scadenza sono tappe'],
+      ['In SavCalendar a task with a start day spans all its days', 'In SavCalendar un’attività con inizio occupa tutti i suoi giorni'],
+      ['“New” opens a dialog in the middle: a task, a list, a kanban board, a Gantt chart or an Eisenhower matrix, with ready-made starts', '«Nuovo» apre un dialogo al centro: un’attività, una lista, una bacheca kanban, un diagramma di Gantt o una matrice di Eisenhower, con modelli pronti'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-11-26', items: [
+      ['First version: to-dos, lists and boards (kanban) in one app, part of SavOffice', 'Prima versione: attività, liste e bacheche (kanban) in un’unica app, parte di SavOffice'],
+      ['Today, upcoming, starred and done; due days with a time, repetitions, priorities, labels and subtasks', 'Oggi, prossimi, speciali e fatti; scadenze con orario, ripetizioni, priorità, etichette e sottoattività'],
+      ['Quick add that understands “tomorrow 15:00 !high #work”, in Italian and English', 'Aggiunta rapida che capisce «domani 15:00 !alta #lavoro», in italiano e in inglese'],
+      ['Reminders by email and in the browser', 'Promemoria via email e nel browser'],
+      ['The same account as SavSchedules and SavCalendar: tasks in the calendar, events and polls made from a task, what SavSchedules asks of you', 'Lo stesso account di SavSchedules e SavCalendar: attività nel calendario, eventi e sondaggi creati da un’attività, quello che SavSchedules ti chiede'],
+      ['.savtas files (the format of SavTasks), CSV and Markdown', 'File .savtas (il formato di SavTasks), CSV e Markdown'],
+    ],
+  },
+];

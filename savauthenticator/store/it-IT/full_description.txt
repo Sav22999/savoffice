@@ -1,0 +1,18 @@
+I codici della verifica in due passaggi di ogni sito, anche fuori da SavOffice, sincronizzati con il tuo account e cifrati nel browser con il PIN del Vault di SavDrive: il server non vede mai un codice. Li aggiungi inquadrando il codice QR o li porti da un’altra app, anche da un PDF.
+
+• Cifrati con il Vault: ogni codice è cifrato nel tuo browser con il PIN del Vault di SavDrive: il server non vede mai un codice, un nome o una chiave
+• Da ogni altra app: Google Authenticator, Aegis, 2FAS, Bitwarden, andOTP, i link otpauth:// e perfino i resoconti in PDF: i codici entrano in un minuto, senza doppioni
+• Un tocco e copiato: il codice si copia premendolo; negli ultimi secondi c’è già il successivo, e l’orologio si corregge con quello del server
+• In ordine come vuoi: trascina i codici dove vuoi, o mettili per nome, per data o per uso: l’ordine ti segue su ogni dispositivo
+• Qualsiasi sito: codici TOTP e HOTP a 6, 7 o 8 cifre con SHA-1, SHA-256 o SHA-512, e i codici di Steam Guard
+• Come vuoi tu: codici nascosti finché non li premi (se vuoi), preferiti, ricerca, un cestino conservato 30 giorni e un Vault che si blocca da solo dopo qualche minuto
+• Con SavDrive: i codici si aprono con il PIN del Vault di SavDrive o con la sua password di ripristino; cambi il PIN lì e i codici seguono
+• Porta dentro: codici QR dalla fotocamera, da un’immagine o da un PDF, i codici QR di trasferimento di Google Authenticator, Aegis, 2FAS, Bitwarden, andOTP ed elenchi di link otpauth://
+• Porta fuori: un file di backup cifrato con una tua password, o un codice come codice QR o link otpauth:// per un’altra app
+• Funziona anche offline: i codici vengono generati sul dispositivo da una copia cifrata, con l’orologio corretto su quello del server; per aggiungere o modificare codici serve la connessione
+• Serve un account SavOffice gratuito: gli stessi codici su telefono, tablet e computer
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

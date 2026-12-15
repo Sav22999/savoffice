@@ -1,0 +1,64 @@
+---
+title: L’interfaccia di SavCompresser
+summary: Il menu laterale con Nuovo e le sezioni, la pagina Comprimi, la ricerca, il menu del tuo account e le scorciatoie da tastiera.
+category: interface
+order: 10
+keywords: interfaccia, menu laterale, nuovo, sezioni, barra in basso, scorciatoie, tastiera, ricerca, schede, trascinare, livelli
+---
+
+Con il tuo account SavCompresser ha la stessa forma delle altre app di SavOffice: la barra in alto, il menu laterale a sinistra e la pagina al centro.
+
+![La pagina Comprimi vuota](img:savcompresser/compress-empty "La pagina Comprimi: gli strumenti in alto, poi i recenti e lo spazio per trascinare i file")
+
+## La barra in alto
+
+- La ricerca **Cerca nella cronologia**: mentre scrivi filtra per nome l’elenco della pagina aperta, i file da comprimere o la [cronologia](help:savcompresser/history).
+- [[apps]] apre le altre app di SavOffice ([La griglia delle app](help:savoffice/apps-grid)).
+- La tua immagine apre [[settings]], [[shortcuts]] e [[sign-out]].
+
+## Il menu laterale
+
+- [[new]], in cima: **Scegli dal dispositivo**, **Scegli una cartella** (entra tutto ciò che contiene e che SavCompresser sa ridurre) e **Scegli da SavDrive**.
+- Le sezioni: [[compress]] è l’elenco dei file da comprimere; [[recent]] le ultime compressioni, dalla più recente; [[icon:history|Cronologia]] tutte le compressioni passate; **PDF**, **Immagini**, **Video**, **Audio** e **Documenti** la cronologia di un solo tipo. Accanto, quante compressioni ci sono.
+- In fondo, lo spazio di SavOffice, condiviso con SavDrive: lì contano i risultati che salvi in SavDrive ([Lo spazio di SavOffice](help:savoffice/storage-space)).
+
+Quali sezioni restano fisse e in che ordine lo scegli in [[menu:Impostazioni > Aspetto > Sezioni della home]] ([Le sezioni della home](help:savoffice/home-sections)). **Comprimi** resta sempre.
+
+## La pagina Comprimi
+
+In alto, come in SavPdfs, ci sono gli **Strumenti**: premine uno per scegliere i file.
+
+- **PDF**, **Immagini**, **Video**, **Audio** e **Documenti**: si possono scegliere solo i file di quel tipo.
+- **Qualità intatta**, **Per l’email** e **Il più leggero possibile**: qualsiasi file, che entra nell’elenco già con qualità originale, media o bassa.
+
+Su un telefono gli strumenti stanno su una riga che scorre di lato. **Tutti gli strumenti**, in alto a destra, apre la pagina con tutti, ognuno con cosa fa: lì ci sono anche **Una cartella intera** e **Da SavDrive**.
+
+Sotto gli strumenti, quando l’elenco è vuoto, la pagina mostra:
+
+- **Recenti**: le ultime compressioni, con **Tutti i recenti** per vederne di più;
+- **Apri dei file**, con lo spazio **Trascina qui i file, oppure sceglili**;
+- i quattro livelli, da **Qualità originale** a **Bassa qualità**, ognuno con una riga che dice cosa fa ([I livelli di qualità](help:savcompresser/levels));
+- una nota sul motore di video, audio e GIF (finché non è sul dispositivo) e una sulla privacy.
+
+In alto ci sono sempre **Aggiungi file** e **Da SavDrive**; con dei file nell’elenco compare anche **Svuota l’elenco**, e sotto gli strumenti, al posto dei recenti, ci sono l’elenco e la barra con **Qualità per tutti**, **Risultati** e [[compress]]. Come si usa è spiegato in [Comprimere più file insieme](help:savcompresser/compress-files).
+
+> [!tip]
+> Puoi trascinare file e cartelle in qualsiasi pagina dell’app: compare **Rilascia i file per ridurli** e i file entrano nell’elenco di Comprimi.
+
+## Sul telefono e sul tablet
+
+Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**. Il pulsante [[new]] sta in cima alla pagina e i menu, come quello del livello di un file, si aprono dal basso. Vedi [SavCompresser sul telefono, installato e offline](help:savcompresser/phone-offline).
+
+## Le scorciatoie da tastiera
+
+| Tasti | Cosa fa |
+|---|---|
+| [[key:Mod+O]] | Aggiungi file |
+| [[key:Mod+Enter]] | Comprimi l’elenco |
+| [[key:Esc]] | Chiudi una finestra |
+| [[key:Mod+?]] | Scorciatoie da tastiera |
+| [[key:Mod+J]] | Cerca tra le azioni ([Cercare un comando](help:savoffice/command-search)) |
+
+La finestra delle scorciatoie si apre anche dal menu della tua immagine › [[shortcuts]].
+
+Il numero della versione, in fondo alla pagina, apre **Novità**: le versioni di SavCompresser e cosa è cambiato in ognuna.

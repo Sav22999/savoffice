@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/android/generate.mjs: do not edit by hand. From its manifest.webmanifest and its icon. -->
+<resources>
+    <color name="savoffice_background">#F9F6EE</color>
+    <color name="savoffice_primary">#8C6A3C</color>
+    <color name="savoffice_text">#4A4F57</color>
+    <color name="ic_launcher_background">#C49A6C</color>
+</resources>

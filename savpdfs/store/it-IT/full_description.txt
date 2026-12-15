@@ -1,0 +1,13 @@
+Un lettore di PDF che diventa un editor quando serve: cerchi nel testo, segui l’indice, evidenzi e commenti, leggi con il filtro scuro; poi correggi il testo direttamente nella pagina, compili o crei moduli, aggiungi, giri, sposti ed elimini pagine, metti immagini e firme. Ogni PDF aperto si salva da solo in SavDrive.
+
+• Ricerca, indice, miniature, segnalibri e preferiti; lettura notturna e a schermo intero
+• Evidenziazioni, commenti e note sul testo selezionato, salvati nel PDF
+• Modifica: testo nella pagina, immagini, firme, disegni e rettangoli; pagine da aggiungere, ruotare, spostare, unire ad altri PDF o estrarre
+• Moduli da compilare, con campi da aggiungere e modificare; file .pdf e .savpdf, anche dall’app desktop
+• Apre e salva: PDF, .savpdf
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

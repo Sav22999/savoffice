@@ -1,0 +1,16 @@
+Convert documents, PDFs, presentations, spreadsheets, pictures, videos, audio, subtitles, contacts and calendars from one format to another, right in the browser: the files are not uploaded anywhere. It also reads the text of scans and photos, turns videos into animated GIFs and works without an account too.
+
+• In your browser: the files are not uploaded to be converted: everything happens on the device, videos and text recognition too
+• Scans become text: A scanned PDF or a photo becomes a Word document to edit, or a PDF you can search and copy
+• GIFs from a video: choose from which second and for how long: the video becomes an animated GIF or WebP
+• Many files, one click: A whole folder or a selection from SavDrive, each in its own format; or the pictures joined in one PDF or video
+• Without an account too: open, convert and download: nothing is kept
+• From the other apps: «Convert with SavConverter» in SavDrive, SavPhotos and SavPdfs brings their files here; the results are downloaded or saved in SavDrive
+• SavOffice files too: documents, sheets, presentations, books, boards, diagrams, notebooks, lists, contacts and calendars, read and written as their own apps do
+• Opens and saves: PDF, .docx, .xlsx, .pptx, HEIC, MP4, GIF, SRT, vCard, .ics, .savdoc
+• Works offline: what you open stays on your device, and the changes are saved when the connection is back
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

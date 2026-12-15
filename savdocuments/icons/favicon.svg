@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <defs>
+        <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8290ff"/>
+            <stop offset="1" stop-color="#4f4fdc"/>
+        </linearGradient>
+        <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3e39a8"/>
+            <stop offset="1" stop-color="#2a2376"/>
+        </linearGradient>
+    </defs>
+    <!-- an S made of two sheets: the first one has a folded corner, on the second one the text is being written -->
+    <path d="M20.500 4H46l12 12v10.500a5 5 0 0 1-5 5H20.500A13.750 13.750 0 0 1 20.500 4z" fill="url(#a)"/>
+    <path d="M46 4v8a4 4 0 0 0 4 4h8z" fill="#c1c5ff"/>
+    <path d="M18 14h19M18 22h28" stroke="#fff" stroke-opacity=".9" stroke-width="3.400" stroke-linecap="round"/>
+    <path d="M43.500 60H11a5 5 0 0 1-5-5V37.500a5 5 0 0 1 5-5h32.500a13.750 13.750 0 0 1 0 27.500z" fill="url(#b)"/>
+    <path d="M14 41.500h24M14 50.500h13" stroke="#fff" stroke-opacity=".85" stroke-width="3.400" stroke-linecap="round"/>
+    <rect x="31" y="44.500" width="4.400" height="12" rx="2.200" fill="#ffd166"/>
+</svg>

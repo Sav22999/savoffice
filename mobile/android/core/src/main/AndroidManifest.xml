@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/android/generate.mjs: do not edit by hand. What every app of SavOffice gets. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- The other apps of the suite: whether they are installed, to open them and to share the sign-in with them -->
+    <queries>
+        <package android:name="com.saverio.savauthenticator"/>
+        <package android:name="com.saverio.savbooks"/>
+        <package android:name="com.saverio.savcalendar"/>
+        <package android:name="com.saverio.savcompresser"/>
+        <package android:name="com.saverio.savcontacts"/>
+        <package android:name="com.saverio.savconverter"/>
+        <package android:name="com.saverio.savdiagrams"/>
+        <package android:name="com.saverio.savdocuments"/>
+        <package android:name="com.saverio.savdrive"/>
+        <package android:name="com.saverio.savforms"/>
+        <package android:name="com.saverio.savmail"/>
+        <package android:name="com.saverio.savnewsletters"/>
+        <package android:name="com.saverio.savnotes"/>
+        <package android:name="com.saverio.savpdfs"/>
+        <package android:name="com.saverio.savphotos"/>
+        <package android:name="com.saverio.savpodcasts"/>
+        <package android:name="com.saverio.savpresentations"/>
+        <package android:name="com.saverio.savreads"/>
+        <package android:name="com.saverio.savschedules"/>
+        <package android:name="com.saverio.savsplits"/>
+        <package android:name="com.saverio.savspreadsheets"/>
+        <package android:name="com.saverio.savtasks"/>
+        <package android:name="com.saverio.savwhiteboard"/>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+    </queries>
+
+    <application>
+        <!-- One sign-in for all the apps (SessionSync): only apps of the suite signed with the same key get an answer -->
+        <provider
+                android:name="com.saverio.savoffice.SessionProvider"
+                android:authorities="${applicationId}.savoffice"
+                android:exported="true"/>
+    </application>
+</manifest>

@@ -1,0 +1,14 @@
+Digital notebooks made of real sheets of a fixed size: squares, lines, ruled with a margin, Cornell notes or dots, on the colour you like. Write by hand with pen, pencil, highlighter, shapes and pictures, or type as in a document, with titles, lists and checklists that sit on the lines. It shares the account with SavSchedules and SavCalendar.
+
+• Real sheets: notebooks made of fixed-size sheets: squares, lines, Cornell or dots
+• By hand and by keyboard: on the same sheet you write by hand and type
+• The text carries on: titles, lists and checklists on the lines; the text moves to the next sheet
+• A notebook per subject: with a cover; inside, sheets to add, move and reorder
+• Free writing: pressure-sensitive pen, pencil, highlighter, eraser, shapes and pictures
+• Opens and saves: .savnot, PDF, PNG
+• Works offline: what you open stays on your device, and the changes are saved when the connection is back
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

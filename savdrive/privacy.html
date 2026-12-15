@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Privacy · SavDrive</title>
+    <meta content="#0a6fb0" name="theme-color">
+    <link rel="icon" href="icons/favicon.ico" sizes="32x32">
+    <link href="icons/favicon.svg" rel="icon" type="image/svg+xml">
+    <style>
+        @font-face { font-family: Inter; src: url(../assets/fonts/inter-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+        :root { color-scheme: light dark; }
+        body { margin: 0; background: light-dark(#f2f6fa, #0f1419); color: light-dark(#14202b, #e5edf4); font: 1rem/1.65 Inter, system-ui, sans-serif; }
+        main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+        h1 { font-size: 1.9rem; letter-spacing: -.02em; line-height: 1.2; }
+        h2 { font-size: 1.1rem; margin: 1.8rem 0 .4rem; }
+        a { color: light-dark(#0a6fb0, #5bb6f0); }
+        .note { padding: .8rem 1rem; border-left: 4px solid #d85a30; background: light-dark(#fff, #171e25); }
+        .en { margin-top: 3.5rem; border-top: 1px solid light-dark(#d9e2ec, #2b3640); }
+        li { margin: .3rem 0; }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="./">← SavDrive</a></p>
+    <h1>Informativa sulla privacy</h1>
+    <p>SavDrive è un’applicazione web di Saverio Morelli per conservare file e cartelle, parte di SavOffice. Questa è
+        l’informativa sul trattamento dei dati personali ai sensi del Regolamento (UE) 2016/679 (GDPR). Ultimo
+        aggiornamento: 10 dicembre 2026.</p>
+    <p class="note"><strong>Valore legale: solo il testo in italiano.</strong> La <a href="#en">versione in inglese</a> è una copia di cortesia, senza valore legale: in caso di differenze o dubbi prevale sempre l’italiano.</p>
+
+    <h2>Titolare del trattamento</h2>
+    <p>Saverio Morelli — <a href="https://www.saveriomorelli.com">www.saveriomorelli.com</a>. Per qualsiasi richiesta:
+        <a href="https://www.saveriomorelli.com/contact-me/email/">modulo di contatto</a>.</p>
+
+    <h2>Quali dati trattiamo</h2>
+    <ul>
+        <li><b>Account:</b> nome, email (unica e non modificabile), password (conservata solo come hash) oppure
+            l’identificativo del tuo SavAccount, lingua, preferenze, se l’account è attivato e lo spazio che ha.</li>
+        <li><b>File e cartelle:</b> i file che carichi o crei, i loro nomi, tipi, dimensioni, cartelle, colori, stelle e
+            le date in cui li hai caricati, modificati o aperti, e la data di ultima modifica che avevano sul tuo
+            dispositivo. I file restano come li hai caricati, con le informazioni che contengono (per esempio i dati EXIF
+            di una foto: fotocamera, data, luogo di scatto).</li>
+        <li><b>Dettagli di foto e video:</b> quando apri i dettagli di una foto o di un video, il server ne legge le
+            informazioni scritte nel file (data, fotocamera, obiettivo, esposizione, autore, coordinate GPS) e, dalle
+            coordinate, ricava il nome della località con un elenco conservato sul server stesso (GeoNames): niente viene
+            inviato ad altri servizi.</li>
+        <li><b>Link di condivisione:</b> se attivi il link di un file, chi ha l’indirizzo può vederlo e scaricarlo,
+            anche senza account, insieme al tuo nome; il link di una cartella mostra allo stesso modo, in sola lettura,
+            i nomi e il contenuto delle cartelle e dei file che contiene.</li>
+        <li><b>File temporanei:</b> se crei un link temporaneo, chi ha l’indirizzo scarica i file senza account fino alla
+            scadenza che scegli, insieme al tuo nome e al messaggio che scrivi. Conserviamo la password del link solo come
+            hash, il numero dei download e il momento dell’ultimo; non registriamo chi scarica. Se chiedi l’avviso, a ogni
+            download ti arriva un’email (al massimo una al minuto).</li>
+        <li><b>Persone e permessi:</b> le email delle persone con cui condividi file e cartelle e il loro livello; chi
+            riceve una condivisione vede il tuo nome e, se lo scegli, riceve un’email. I commenti scritti su file e cartelle,
+            con il nome di chi li scrive. Ciò che altre persone caricano nelle tue cartelle condivise è tuo e occupa il tuo
+            spazio.</li>
+        <li><b>Sicurezza:</b> un cookie tecnico di sessione e, contro i tentativi ripetuti, l’indirizzo IP, cancellato
+            entro 48 ore.</li>
+    </ul>
+    <p>Nessuna pubblicità, nessuna profilazione, nessuna statistica di terzi. SavDrive non analizza il contenuto dei file;
+        se usi SavPhotos, la ricerca dei duplicati e il riconoscimento facciale sulle tue foto sono descritti
+        nell’<a href="../savphotos/privacy.html">informativa di SavPhotos</a>.</p>
+
+    <h2>Chi vede i tuoi file</h2>
+    <p>Solo tu, e chi riceve un link che hai attivato. Gli amministratori vedono il nome e l’email degli account, se
+        sono attivati, quanto spazio usano e quanti file hanno: mai i nomi né il contenuto dei file. L’unica eccezione è
+        il singolo file oggetto di una segnalazione o di un ordine di un’autorità: possiamo esaminarlo per valutarlo, e
+        ogni accesso viene registrato; se illecito, lo rimuoviamo o lo segnaliamo (Digital Services Act). I file del Vault
+        restano cifrati nel tuo browser: nemmeno in questo caso, e nemmeno gli amministratori, possiamo leggerli.</p>
+
+    <h2>Finder e altre app (WebDAV)</h2>
+    <p>Se crei una password WebDAV (Impostazioni › Finder e altre app), un dispositivo può aprire Il mio drive con la tua
+        email e quella password. Della password conserviamo solo un’impronta (SHA-256), il nome del dispositivo che le dai, quando
+        l’hai creata e quando è stata usata l’ultima volta; puoi revocarla quando vuoi. I file nascosti che il Finder e altre
+        app scrivono accanto ai file per sé (come ._nome e .DS_Store) sono conservati a parte, non compaiono nel drive e
+        vengono eliminati con l’account. SavOffice per Mac custodisce la password di quel Mac nel portachiavi di macOS.</p>
+
+    <h2>Il Vault (cifrato nel tuo browser)</h2>
+    <p>Ciò che metti nel Vault viene cifrato nel tuo browser prima di essere inviato: il contenuto dei file e i loro nomi
+        (con tipo e dimensione) arrivano al server solo cifrati (AES-256-GCM) e il server non ha la chiave per leggerli. La
+        chiave si ottiene dal PIN del Vault, che non viene mai inviato, e resta solo nella memoria della pagina finché il
+        Vault è aperto. Del Vault conserviamo: i dati cifrati, la chiave principale cifrata con il PIN e con la password di
+        ripristino (generata alla creazione e mostrata una sola volta), un valore di controllo derivato dalla chiave, il numero di file e cartelle, le loro
+        dimensioni cifrate, in quali cartelle si trovano e le date di modifica. I file del Vault non hanno anteprime né
+        miniature sul server, non si possono condividere e non compaiono nella ricerca né in SavPhotos; contano nel tuo
+        spazio. Un PIN è corto: protegge da chi ottenesse i file, un backup o la tua sessione, ma chi gestisce il database
+        potrebbe in teoria provare tutti i PIN; un PIN di 8 cifre rende la cosa molto più lunga. Se perdi il PIN e la password
+        di ripristino, nessuno, nemmeno noi, può recuperare i file del Vault: puoi avviare un ripristino che, se non lo annulli
+        entro 30 giorni (ti avvisiamo via email all’inizio e qualche giorno prima), elimina tutto il contenuto del Vault e ti
+        permette di crearne uno nuovo. L’esportazione dei dati dell’account non include
+        il Vault: i suoi file si scaricano, decifrati, dal Vault stesso.</p>
+
+    <h2>Le app di SavOffice</h2>
+    <p>Quando apri un file di SavOffice dal drive (un documento, un foglio di calcolo…), la sua app lo legge dal tuo
+        SavDrive nel tuo browser e lo apre nel tuo account di quell’app, che ha la sua informativa. Con il pulsante a forma di
+        nuvola l’app salva di nuovo il file nel tuo SavDrive; il collegamento tra documento e file resta solo nel tuo browser.</p>
+
+    <h2>Accesso con SavAccount</h2>
+    <p>Se lo scegli, riceviamo nome, email (confermata) e un identificativo; la password che usi lì non la vediamo mai.
+        Il pulsante di accesso si carica da <a href="https://www.savaccount.eu">savaccount.eu</a>, anch’esso di Saverio
+        Morelli, che riceve il tuo indirizzo IP quando apri la pagina di accesso.</p>
+
+    <h2>Basi giuridiche e conservazione</h2>
+    <p>Fornire il servizio richiesto (art. 6.1.b) e proteggerlo da abusi (art. 6.1.f). I dati restano finché esiste
+        l’account; i file nel cestino si eliminano dopo 30 giorni; i caricamenti interrotti dopo 24 ore. I file caricati
+        per un link temporaneo si eliminano per sempre, dal disco, appena il link finisce (alla scadenza, raggiunto il numero
+        massimo di download o quando lo revochi), e fino ad allora occupano il tuo spazio; i file del drive collegati a un
+        link temporaneo restano, se ne va solo il link. Eliminando
+        l’account si cancellano subito tutti i file. Le segnalazioni ricevute su un link pubblico e la relativa decisione
+        si conservano due anni (base giuridica art. 6.1.c e 6.1.f, obblighi del Digital Services Act). Il servizio è
+        ospitato nell’Unione europea.</p>
+
+    <h2>Chi risponde dei contenuti</h2>
+    <p>Quello che scrivi, carichi o condividi in SavDrive, compresi i dati di altre persone, lo decidi tu e ne rispondi tu: devi avere il diritto di inserirlo e di condividerlo. Saverio Morelli lo conserva e lo elabora solo per far funzionare il servizio, non lo usa per altro e non risponde di ciò che gli utenti fanno con il servizio o al suo interno: ognuno si prende la responsabilità delle proprie azioni. I dettagli sono nei <a href="terms.html">termini d’uso</a>.</p>
+    <h2>I tuoi diritti</h2>
+    <p>Accesso, rettifica, cancellazione, limitazione, opposizione e portabilità: puoi scaricare ogni file ed eliminare
+        l’account dalle Impostazioni, o scriverci. Puoi presentare reclamo al
+        <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+    <h2 data-gdpr="common">Altre informazioni (artt. 13 e 14 GDPR)</h2>
+    <ul>
+        <li><strong>Fornitori</strong>: il fornitore dell’hosting, Aruba S.p.A. (Italia), agisce come responsabile del trattamento (art. 28 GDPR); gli altri soggetti eventualmente coinvolti sono indicati sopra. I dati non vengono venduti né usati per pubblicità.</li>
+        <li><strong>Trasferimenti fuori dall’UE</strong>: i dati restano nell’Unione europea.</li>
+        <li><strong>Obbligo di fornire i dati</strong>: i dati dell’account sono necessari per usare il servizio; senza, l’account non si può creare. Gli altri dati sono facoltativi.</li>
+        <li><strong>Decisioni automatizzate</strong>: nessuna decisione basata unicamente su un trattamento automatizzato, profilazione compresa (art. 22 GDPR).</li>
+        <li><strong>Consenso</strong>: dove un trattamento si basa sul tuo consenso (per esempio le notifiche), puoi revocarlo in qualsiasi momento, senza effetti su quanto fatto prima.</li>
+        <li><strong>Età</strong>: per creare un account servono almeno 14 anni; sotto, serve il consenso di chi esercita la responsabilità genitoriale (art. 8 GDPR e art. 2-quinquies del Codice privacy, D.Lgs. 196/2003).</li>
+        <li><strong>Cookie e memoria locale</strong>: solo quelli tecnici, strettamente necessari al funzionamento, che non richiedono consenso (art. 122 del Codice privacy; Linee guida del Garante sui cookie del 10 giugno 2021); nessun cookie di profilazione, pubblicitario o statistico di terze parti, salvo quanto indicato sopra per i servizi esterni.</li>
+        <li><strong>Diritti e reclamo</strong>: accesso, rettifica, cancellazione, limitazione, portabilità e opposizione (artt. 15–22 GDPR), dal <a href="https://www.saveriomorelli.com/contact-me/">modulo di contatto</a>; puoi presentare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a> o rivolgerti all’autorità giudiziaria.</li>
+        <li><strong>Termini e segnalazioni</strong>: valgono i <a href="https://www.savoffice.eu/terms/?lang=it">termini d’uso di SavOffice</a>, con le regole per segnalare contenuti illeciti e contestare le decisioni (Digital Services Act, Regolamento UE 2022/2065).</li>
+    </ul>
+
+    <section class="en" id="en" lang="en">
+        <h2>Privacy notice (courtesy copy)</h2>
+        <p class="note"><strong>Courtesy copy.</strong> Only the Italian text above is legally binding; this English version has no legal value and, if the two differ, the Italian text always prevails.</p>
+        <p>SavDrive is a web application by Saverio Morelli to keep files and folders, part of SavOffice. Last updated: 10 December 2026.</p>
+        <h2>Controller</h2>
+        <p>Saverio Morelli — <a href="https://www.saveriomorelli.com">www.saveriomorelli.com</a>,
+            <a href="https://www.saveriomorelli.com/contact-me/email/">contact form</a>.</p>
+        <h2>What we process</h2>
+        <ul>
+            <li><b>Account:</b> name, email (unique, never changed), password (only as a hash) or the identifier of your
+                SavAccount, language, preferences, whether the account is activated and how much space it has.</li>
+            <li><b>Files and folders:</b> the files you upload or create, their names, types, sizes, folders, colours,
+                stars and when you uploaded, changed or opened them, and the date they were last modified on your device.
+                Files stay as you uploaded them, with the information they hold (for instance the EXIF data of a photo:
+                camera, date, where it was taken).</li>
+            <li><b>Details of photos and videos:</b> when you open the details of a photo or a video, the server reads the
+                information written in the file (date, camera, lens, exposure, author, GPS coordinates) and, from the
+                coordinates, finds the name of the place with a list kept on the server itself (GeoNames): nothing is sent
+                to other services.</li>
+            <li><b>Share links:</b> when you turn on the link of a file, whoever has the address can see and download
+                it, without an account, together with your name; the link of a folder shows in the same way, read only,
+                the names and content of the folders and files inside it.</li>
+            <li><b>Temporary files:</b> when you make a temporary link, whoever has the address downloads the files
+                without an account until the expiry you choose, together with your name and the message you write. We keep
+                the password of the link only as a hash, the number of downloads and the time of the last one; we do not
+                record who downloads. If you ask for it, you get an email at each download (at most one a minute).</li>
+            <li><b>People and levels:</b> the emails of the people you share files and folders with and their level; who
+                gets something shared sees your name and, if you choose, gets an email. Comments written on files and
+                folders, with the name of who wrote them. What other people upload into your shared folders is yours and
+                uses your space.</li>
+            <li><b>Security:</b> a technical session cookie and, against repeated attempts, the IP address, deleted
+                within 48 hours.</li>
+        </ul>
+        <p>No ads, no profiling, no third-party statistics. SavDrive does not analyse the contents of files; if you use
+            SavPhotos, the search for duplicates and face recognition on your photos are described in the
+            <a href="../savphotos/privacy.html">notice of SavPhotos</a>.</p>
+        <h2>Who sees your files</h2>
+        <p>Only you, and whoever gets a link you turned on. Administrators see the name and email of accounts, whether
+            they are activated, how much space they use and how many files they have: never the names or contents of
+            the files. The only exception is the single file that is the subject of a report or of an order from an
+            authority: we may examine it to assess it, and every access is logged; if illegal, we remove it or report it
+            (Digital Services Act). Vault files stay encrypted in your browser: not even then, and not even the
+            administrators, can we read them.</p>
+        <h2>Finder and other apps (WebDAV)</h2>
+        <p>If you make a WebDAV password (Settings › Finder and other apps), a device can open My drive with your email and
+            that password. Of the password we keep only a fingerprint (SHA-256), the name of the device you give it, when you
+            made it and when it was last used; you can revoke it at any time. The hidden files Finder and other apps write next
+            to the files for themselves (like ._name and .DS_Store) are kept apart, never show in the drive and are deleted with
+            the account. SavOffice for Mac keeps the password of that Mac in the keychain of macOS.</p>
+
+        <h2>The Vault (encrypted in your browser)</h2>
+        <p>What you put in the Vault is encrypted in your browser before it is sent: the contents of the files and their names
+            (with type and size) reach the server only encrypted (AES-256-GCM), and the server has no key to read them. The key
+            comes from the PIN of the Vault, which is never sent, and stays only in the memory of the page while the Vault is
+            open. Of the Vault we keep: the encrypted data, the master key encrypted with the PIN and with the recovery password
+            (made when the Vault is created and shown only once), a check value derived from the key, how many files and folders there are, their encrypted
+            sizes, the folders they are in and when they changed. Files of the Vault have no previews or small pictures on the
+            server, cannot be shared and do not appear in the search or in SavPhotos; they count in your space. A PIN is
+            short: it protects against whoever got the files, a backup or your session, but whoever runs the database could
+            in theory try every PIN; a PIN of 8 digits makes that much longer. If you lose the PIN and the recovery password,
+            nobody, not even us, can recover the files of the Vault: you can start a reset that, unless you stop it within 30
+            days (we tell you by email at the start and a few days before), deletes everything in the Vault and lets you make
+            a new one. The export of the account data does not include the
+            Vault: its files are downloaded, decrypted, from the Vault itself.</p>
+        <h2>The apps of SavOffice</h2>
+        <p>When you open a SavOffice file from the drive, its app reads it from your SavDrive in your browser and opens
+            it in your account of that app, which has its own notice. With the cloud button the app saves the file back into your
+            SavDrive; the link between document and file is kept only in your browser.</p>
+        <h2>Legal bases and retention</h2>
+        <p>Providing the service you ask for (art. 6.1.b) and protecting it from abuse (art. 6.1.f). Data stays as long
+            as the account exists; files in the trash are deleted after 30 days, interrupted uploads after 24 hours.
+            Files uploaded for a temporary link are deleted for good, from the disk, as soon as the link ends (when it
+            expires, reaches its downloads or you revoke it), and until then they use your space; files of the drive
+            linked by a temporary link stay, only the link goes.
+            Deleting the account deletes all its files at once. Reports received about a public link, and the decision on
+            them, are kept for two years (legal basis arts. 6.1.c and 6.1.f, Digital Services Act obligations). The
+            service is hosted in the European Union.</p>
+        <h2>Who answers for the content</h2>
+        <p>What you write, upload or share in SavDrive, including other people’s data, is your decision and your responsibility: you must have the right to put it in and to share it. Saverio Morelli stores and processes it only to make the service work, does not use it for anything else and is not liable for what users do with or within the service: everyone takes responsibility for their own actions. The details are in the <a href="terms.html">terms of use</a>.</p>
+        <h2>Your rights</h2>
+        <p>Access, rectification, erasure, restriction, objection and portability: you can download every file and
+            delete the account from the Settings, or write to us. You can lodge a complaint with the
+            <a href="https://www.garanteprivacy.it">Italian Data Protection Authority</a>.</p>
+        <h2 data-gdpr="common">More information (arts. 13 and 14 GDPR)</h2>
+        <ul>
+            <li><strong>Providers</strong>: the hosting provider, Aruba S.p.A. (Italy), acts as processor (art. 28 GDPR); any other party involved is listed above. The data is never sold or used for advertising.</li>
+            <li><strong>Transfers outside the EU</strong>: the data stays in the European Union.</li>
+            <li><strong>Whether you must give the data</strong>: the account data is needed to use the service; without it the account cannot be created. Any other data is optional.</li>
+            <li><strong>Automated decisions</strong>: no decision based solely on automated processing, profiling included (art. 22 GDPR).</li>
+            <li><strong>Consent</strong>: where processing relies on your consent (notifications, for example), you can withdraw it at any time, without affecting what was done before.</li>
+            <li><strong>Age</strong>: you must be at least 14 to create an account; below that age, the consent of whoever holds parental responsibility is needed (art. 8 GDPR and art. 2-quinquies of the Italian Privacy Code, Legislative Decree 196/2003).</li>
+            <li><strong>Cookies and local storage</strong>: only technical ones, strictly necessary for the service, which need no consent (art. 122 of the Italian Privacy Code; the Garante’s cookie guidelines of 10 June 2021); no profiling, advertising or third-party analytics cookies, apart from what is said above about external services.</li>
+            <li><strong>Rights and complaints</strong>: access, rectification, erasure, restriction, portability and objection (arts. 15–22 GDPR), with the <a href="https://www.saveriomorelli.com/contact-me/">contact form</a>; you can complain to the Italian data protection authority, the <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>, or go to court.</li>
+            <li><strong>Terms and reports</strong>: the <a href="https://www.savoffice.eu/terms/?lang=en">terms of use of SavOffice</a> apply, with the rules to report illegal content and challenge decisions (Digital Services Act, Regulation (EU) 2022/2065).</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

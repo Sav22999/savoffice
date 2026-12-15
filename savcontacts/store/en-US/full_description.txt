@@ -1,0 +1,14 @@
+Emails, phones, addresses and birthdays of the people you know, in groups and without copies. They come in and out as vCard and as CSV of Google and Outlook, and the other apps of SavOffice find them: SavMail suggests recipients, SavCalendar remembers birthdays. It shares the account with the other apps of SavOffice.
+
+• Without copies: the same contact written twice is found and merged with one press
+• In and out, whole: vCard 3.0 and 4.0, Google and Outlook CSV, losing nothing
+• All you need: emails, phones, addresses and birthdays, with their labels
+• In order: groups, favourites, quick search, sorting by first or last name
+• The other apps find them: SavMail suggests recipients, SavCalendar remembers birthdays
+• Opens and saves: .savcon, vCard, CSV
+• Works offline: what you open stays on your device, and the changes are saved when the connection is back
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

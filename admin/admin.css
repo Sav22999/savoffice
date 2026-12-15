@@ -1,0 +1,153 @@
+/* SavOffice admin portal (index.php, admin.js): the colours, radii and shadows of SavComponents (sav.css). */
+/* the look of SavOffice (index.php): Inter, the typeface of its name and logos, and its violet as the primary */
+@font-face { font-family: Inter; src: url('/assets/fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215; }
+@font-face { font-family: Inter; src: url('/assets/fonts/inter-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF, U+2C60-2C7F, U+A720-A7FF; }
+:root { --sav-color-primary: #6066ef; --sav-color-on-primary: #fff; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; min-height: 100vh; font-family: var(--sav-font); -webkit-font-smoothing: antialiased; }
+.awrap { width: min(1100px, 100% - 2rem); margin-inline: auto; }
+.brand { display: inline-flex; align-items: center; gap: .5rem; color: inherit; text-decoration: none; font-size: 1.15rem; }
+.brand .sav { font-weight: 400; }
+.crumb { color: var(--sav-color-text); font-weight: 650; padding-left: .8rem; border-left: 1px solid var(--sav-color-border); }
+.who { display: flex; align-items: center; min-width: 0; }
+.who .wtrig { display: flex; align-items: center; gap: .5rem; max-width: 16rem; }
+.wwho { display: grid; padding: 0 .8rem .5rem; font-size: .9rem; overflow-wrap: anywhere; }
+.wwho span { color: var(--sav-color-text-muted); }
+.who .wmail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; }
+.alang { display: flex; gap: .2rem; }
+@media (max-width: 560px) { .wwho { display: grid; padding: 0 .8rem .5rem; font-size: .9rem; overflow-wrap: anywhere; }
+.wwho span { color: var(--sav-color-text-muted); }
+.who .wmail { display: none; } .atop .crumb { display: none; } }
+.alang a { color: var(--sav-color-text-muted); text-decoration: none; font-size: .85rem; padding: .25rem .5rem; border-radius: var(--sav-radius-pill); }
+.alang a[aria-current] { color: var(--sav-color-text); background: var(--sav-color-surface-2); font-weight: 600; }
+
+main.awrap { padding-block: 1.6rem 4rem; }
+main h1 { margin: .4rem 0 .3rem; font-size: clamp(1.7rem, 4vw, 2.3rem); }
+.lede { margin: 0 0 1.4rem; color: var(--sav-color-text-muted); max-width: 60ch; }
+#app { display: grid; gap: 1.1rem; }
+#app > sav-spinner { justify-self: center; margin-top: 3rem; }
+/* the skeleton of the page while it loads (index.php): the same grid, cards and sizes as the page drawn by admin.js */
+.skel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+.skel sav-card::part(body) { display: grid; gap: .7rem; }
+.skel .skstat::part(body) { min-height: 3.4rem; align-content: start; }
+.skel .skbig { height: 1.5em; }
+.skel .skact { display: flex; align-items: center; gap: .8rem; }
+.skel .skact span { flex: 1; }
+.skel .skbtn { width: 11rem; height: 2.5rem; }
+.skel .sklist { display: grid; gap: .8rem; }
+.skel .skh2 { width: 9rem; height: 1.3em; }
+.skel .skbar { height: 3rem; }
+.skel .skset::part(body) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.skel .skside::part(body) { gap: .8rem; }
+@media (max-width: 560px) { .skel .skact > sav-skeleton:nth-of-type(2), .skel .skact span { display: none; } .skel .skbtn { flex: 1 1 0; min-width: 0; width: auto; } .skel .skset sav-skeleton:last-child { width: 5rem !important; } }
+h2 { font-size: 1.15rem; margin: 0 0 .7rem; }
+h3 { font-size: 1rem; margin: 1.1rem 0 .5rem; }
+.muted { color: var(--sav-color-text-muted); }
+p.muted { margin: .4rem 0 0; font-size: var(--sav-font-size-sm); }
+code { font: .85em/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.aic { display: inline-flex; color: var(--sav-color-text-muted); }
+.aic svg { display: block; }
+
+.gate { max-width: 34rem; }
+.gate .gin { display: grid; gap: 1rem; padding: .25rem; }
+.gate h2 { margin: 0; }
+.gate p { margin: 0; line-height: 1.55; }
+.gate sav-alert { display: block; margin: 0; }
+.gate .gsign, .gate .gform { display: grid; gap: .9rem; }
+.gate .gerr { color: var(--sav-color-danger, #c0392b); font-size: var(--sav-font-size-sm); min-height: 0; }
+.gate .gerr:empty { display: none; }
+.gate .gor { display: flex; align-items: center; gap: .7rem; color: var(--sav-color-text-muted); font-size: var(--sav-font-size-sm); }
+.gate .gor::before, .gate .gor::after { content: ''; flex: 1; height: 1px; background: var(--sav-color-border); }
+.gate .gact { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .25rem; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .8rem; }
+/* every card of a row as tall as the tallest (one with a line under the value, as Space of the backups) */
+.stats sav-stat { height: 100%; }
+.stats sav-stat::part(base) { height: 100%; box-sizing: border-box; align-content: start; }
+.stats sav-stat::part(value) { font-size: clamp(1.15rem, 2.2vw, 1.45rem); line-height: 1.25; overflow-wrap: anywhere; white-space: pre-line; } /* the day, then the time on a line of its own */
+
+.going sav-progress-bar, .job sav-progress-bar { display: block; margin: .3rem 0 .2rem; }
+.job .btns, .going .btns, .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.job .btns, .going .btns { margin-top: .9rem; }
+.job sav-alert { margin-top: .6rem; display: block; }
+.actions .grow { flex: 1; }
+.bads { margin: .4rem 0 0; padding-left: 1.2rem; font-size: var(--sav-font-size-sm); overflow-wrap: anywhere; }
+.bads li { margin: .2rem 0; }
+
+.list { display: grid; gap: .8rem; }
+.list > h2 { margin: .6rem 0 0; }
+.set { background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: var(--sav-radius-lg); box-shadow: var(--sav-shadow-sm); padding: .5rem 1rem .6rem; }
+.set header { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .35rem 0 .45rem; border-bottom: 1px solid var(--sav-color-border); }
+.set h3 { margin: 0; font-size: .98rem; }
+.set h3::first-letter { text-transform: uppercase; }
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .4rem .8rem; padding: .6rem 0; }
+.row + .row { border-top: 1px dashed var(--sav-color-border); }
+.row .what { display: grid; gap: .1rem; min-width: 0; }
+.row .what b { overflow-wrap: anywhere; }
+.row small { font-size: var(--sav-font-size-sm); }
+.row .bad { color: var(--sav-color-danger); overflow-wrap: anywhere; }
+.row .btns { display: flex; gap: .4rem; justify-content: flex-end; }
+
+.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; align-items: start; }
+.settings dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .45rem 1rem; margin: 0; }
+.settings dt { color: var(--sav-color-text-muted); }
+.settings dd { margin: 0; }
+.settings sav-button { margin-top: .7rem; }
+.history ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; max-height: 28rem; overflow: auto; }
+.history li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: .6rem; font-size: var(--sav-font-size-sm); }
+.history time { color: var(--sav-color-text-muted); }
+
+.rd { display: grid; gap: .8rem; }
+.rd p { margin: 0; }
+.ropt { display: grid; gap: .1rem; }
+.ropt small { font-size: var(--sav-font-size-sm); }
+
+@media (max-width: 760px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .row .btns { grid-column: 1 / -1; justify-content: stretch; }
+  .row .btns sav-button { flex: 1; }
+  .history li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+@media (max-width: 480px) {
+  .crumb { display: none; }
+  .row { grid-template-columns: auto minmax(0, 1fr); }
+  .row > sav-tag { grid-column: 2; justify-self: start; }
+  .actions sav-button { flex: 1 1 100%; }
+  .actions .grow { display: none; }
+  .settings dl { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .settings dd { margin-bottom: .45rem; }
+}
+
+.mtext { display: grid; gap: .3rem; }
+.mtext .muted { font-size: var(--sav-font-size-sm); }
+pre.line { margin: .4rem 0 0; padding: .4rem .6rem; background: var(--sav-color-surface-2); border-radius: var(--sav-radius); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; }
+.mact { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
+.actwrap .ahelp { margin: .45rem 0 0; max-width: 70ch; }
+
+/* the head drawn by header.js: the language (sav-language-choice) and the avatar of the account */
+.alangc { flex: none; max-width: 11rem; }
+/* on a phone the language is in the folded menu of the header (header.js) */
+@media (max-width: 560px) { .alangc { max-width: none; margin: .4rem 0; } }
+.who sav-dropdown { display: flex; }
+
+/* the head is sav-header (index.php, help/index.php): logo with "Admin", the sections as its links, language and account as actions */
+sav-header.atop { position: sticky; top: 0; z-index: 10; --padding: max(1rem, (100% - 1100px) / 2); }
+sav-header .brand { display: inline-flex; align-items: center; gap: .5rem; color: inherit; text-decoration: none; font-size: 1.15rem; white-space: nowrap; }
+sav-header .brand .crumb { font-size: 1rem; }
+sav-header .who { margin-left: 0; }
+@media (max-width: 560px) { sav-header .brand .bname { display: none; } sav-header .brand .crumb { display: inline; padding-left: 0; border-left: 0; } }
+.chkwhat p, .chkwhat ol { margin: 0 0 .6rem; max-width: 75ch; line-height: 1.55; }
+.chkwhat ol { padding-left: 1.3rem; display: grid; gap: .3rem; }
+.chkwhat p:last-child { margin-bottom: 0; }
+
+/* the dates of the backups: sections of sav-accordion (admin.js setDetails) */
+sav-accordion.sets { --gap: .8rem; }
+sav-details.bset::part(base) { border-radius: var(--sav-radius-lg); box-shadow: var(--sav-shadow-sm); }
+sav-details.bset::part(summary) { min-width: 0; }
+.ssum { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .8rem; }
+.ssum .sdate { font-size: .98rem; }
+.ssum .sdate::first-letter { text-transform: uppercase; }
+.ssum .send { color: var(--sav-color-text-muted); font-weight: 400; white-space: nowrap; }
+.ssum .smeta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-weight: 400; }
+sav-details.bset .row:first-child { border-top: 1px solid var(--sav-color-border); }
+.row.off .what, .row.off > :first-child { opacity: .55; } /* a part of a backup that did not end: shown, not usable */

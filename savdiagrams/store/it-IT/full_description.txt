@@ -1,0 +1,15 @@
+Diagrammi di flusso, organigrammi, mappe mentali e schemi semplici, liberi e aperti: un’alternativa a diagrams.net, Lucidchart e Visio. Le forme si allineano alla griglia e alle altre forme, i connettori restano attaccati quando le sposti, e organigrammi e mappe mentali si dispongono da soli. Uno schizzo di SavWhiteboard diventa un diagramma, e un diagramma entra in SavDocuments e SavPresentations. Ha lo stesso account di SavSchedules, SavCalendar e SavWhiteboard.
+
+• I connettori restano attaccati: sposti una forma e le frecce la seguono
+• Si dispone da solo: organigrammi e mappe mentali si ordinano da soli
+• Dallo schizzo al diagramma: uno schizzo di SavWhiteboard diventa un diagramma pulito
+• Undici forme: rettangoli, rombi, ellissi, cilindri, documenti, note, persone e nuvole, con testo e stili
+• Tutto allineato: griglia, guide, allinea e distribuisci, gruppi e livelli
+• Apre i .drawio: file .savdia, PNG, SVG e PDF; e i diagrammi di diagrams.net
+• Apre e salva: .savdia, .drawio, PNG, SVG, PDF
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

@@ -1,0 +1,106 @@
+{
+  "name": "savoffice-desktop",
+  "productName": "SavOffice",
+  "version": "1.3.23",
+  "description": "SavOffice for Mac: the apps of the suite, installed one by one, working offline",
+  "main": "src/main.js",
+  "private": true,
+  "author": "Saverio Morelli",
+  "homepage": "https://www.savoffice.eu/savoffice",
+  "license": "SEE LICENSE IN ../LICENSE",
+  "scripts": {
+    "start": "node tools/prepare.js && electron .",
+    "brand": "electron tools/brand.js",
+    "dist": "node tools/dist.js",
+    "release": "node tools/release.js"
+  },
+  "devDependencies": {
+    "electron": "45.3.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "eu.illerom.savoffice",
+    "productName": "SavOffice",
+    "copyright": "© Saverio Morelli · savoffice.eu",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/apps",
+        "to": "apps",
+        "filter": [
+          "*.icns"
+        ]
+      }
+    ],
+    "protocols": [
+      {
+        "name": "SavOffice",
+        "schemes": [
+          "savoffice"
+        ]
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "minimumSystemVersion": "12.0",
+      "entitlements": "tools/entitlements.mac.plist",
+      "entitlementsInherit": "tools/entitlements.mac.plist",
+      "extendInfo": {
+        "NSCameraUsageDescription": "The apps of SavOffice use the camera only when you ask them to (a photo, a video call, a QR code).",
+        "NSMicrophoneUsageDescription": "The apps of SavOffice use the microphone only when you ask them to (a recording, a call)."
+      },
+      "artifactName": "SavOffice-${arch}.${ext}"
+    },
+    "afterSign": "tools/adhoc-sign.js",
+    "dmg": {
+      "title": "SavOffice",
+      "background": "build/background.tiff",
+      "icon": "build/icon.icns",
+      "iconSize": 128,
+      "window": {
+        "width": 660,
+        "height": 420
+      },
+      "contents": [
+        {
+          "x": 170,
+          "y": 215,
+          "type": "file"
+        },
+        {
+          "x": 490,
+          "y": 215,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "artifactName": "SavOffice-${arch}.${ext}"
+    }
+  }
+}

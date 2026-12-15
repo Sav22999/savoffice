@@ -1,0 +1,24 @@
+- sign-in: the sign-in card of an app (e.g. SavTasks #/signin), with Sign in / Create account, the fields, Forgot your password? and Continue with SavAccount
+- guest-bar: an app used as a guest (e.g. SavDocuments without signing in, a new document), with the bar "Guest: changes are not saved" and Create a free account
+- apps-grid: the SavOffice panel opened from the grid button at the top right of any app, with Find an app…, the pencil and the icons
+- home-sections: Settings › Look › Sections of the home › Customise: the Customise the home window with the pinned sections
+- command-search: the search of commands opened with Ctrl+J / ⌘J in any app, with a few words typed and the groups of results
+- context-menu: the right-click menu on an item of an app (e.g. a task in SavTasks), with its actions, then Search a command, Back, Reload the page
+- shortcuts: the Keyboard shortcuts window of an app (menu of the picture › Keyboard shortcuts, or Ctrl+? / ⌘?)
+- recent-actions: the Recent actions window of an app (its history button), with a few actions and Undo next to each
+- insert-media: the Insert media window of an editor (e.g. SavDocuments › Insert › Picture), with the tabs Picture, Video, SavDrive, SavPhotos…
+- drive-linked: an editor opened from a SavDrive file, with the Linked to SavDrive cloud button next to the apps grid (tooltip visible)
+- trash: the Trash of an app (e.g. SavDocuments), with an item's menu showing Restore and Delete forever, and the note about 30 days
+- share: the sharing window of an app (e.g. SavDrive › Share with people), with a person and their level
+- settings: the settings of an app (e.g. SavTasks #/settings/account), with the sections on the left
+- theme-language: Settings › Look of an app, with Theme (Light, Dark, Auto) and Language
+- customise-bars: an editor's ⋮ › Customise the bars (e.g. SavDocuments), with the bar tabs, the preview and the list of buttons
+- installed-app: a SavOffice app installed from the browser (e.g. SavTasks installed with Chrome), in its own window
+- offline-note: an app with the network off, with the note "You are offline: you see the data of your last visit…" at the bottom
+- account: Settings › Account of an app, with the shared account box, Your name, Password, Ways to sign in and Sign out
+- savaccount-link: the window "You already have an account" shown when signing in with SavAccount to an address that already has an account
+- space: the space bar in the side menu of SavDrive
+- your-data: Settings › Your data of an app, with Download my data, Open a file and Delete the account
+- delete-account: the Delete the account window (Settings › Your data › Delete the account), with the password field and Delete forever
+- maintenance: an app covered by the Maintenance in progress notice (while /.maintenance is set on a test copy), with the end time and Try again
+- status: the page /status/ with The foundations and The apps

@@ -1,0 +1,7 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Ada Example
+N:Example;Ada;;;
+EMAIL:ada@example.com
+TEL:+39 000 000000
+END:VCARD

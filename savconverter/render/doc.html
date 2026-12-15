@@ -1,0 +1,22 @@
+<!doctype html>
+<!--
+  SavConverter — the hidden page that converts documents (opened in an iframe by assets/engines/docs.js). Its base is the
+  folder of SavDocuments, so the pages of a document are laid out and written as PDF exactly as SavDocuments does it, with
+  its stylesheets and fonts (the PDF writer keeps the stylesheets doc.css, app.css and fonts.css), and the fonts kept in the
+  account load from its API. The converters themselves are the modules of SavDocuments and SavBooks: see doc.js.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <base href="../../savdocuments/">
+    <title>SavConverter</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="assets/app.css">
+    <link rel="stylesheet" href="assets/doc.css">
+    <link rel="stylesheet" href="assets/fonts.css">
+    <style>html, body { margin: 0; background: #fff; } .cv-work { position: absolute; left: -100000px; top: 0; width: 1200px; }</style>
+</head>
+<body>
+<script type="module" src="../savconverter/render/doc.js?v=3"></script>
+</body>
+</html>

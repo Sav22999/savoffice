@@ -1,0 +1,14 @@
+Un’alternativa libera a Pocket e Instapaper, con un lettore di feed: salvi un articolo dal suo indirizzo, da un bookmarklet o dal menu Condividi del telefono, e lo leggi pulito, senza pubblicità né tracker, con il carattere, la dimensione e i colori che preferisci. Evidenziazioni con note, tag, preferiti, archivio e ricerca nel testo; il punto di lettura ti segue su ogni dispositivo, anche offline. La lista di Pocket (chiuso nel 2025) e di Instapaper entra con i suoi tag. Ha lo stesso account delle altre app di SavOffice.
+
+• Leggi pulito: salvi un articolo e lo leggi senza pubblicità né tracker
+• Come piace a te: carattere, dimensione, interlinea, larghezza e pagina chiara, seppia o scura
+• Salvi da ovunque: da un link, da un bookmarklet o dal menu Condividi del telefono
+• Evidenzia e ritrova: evidenziazioni con note, tag, archivio, ricerca nel testo e lettura offline
+• I feed accanto: RSS, Atom e JSON in cartelle, OPML, import da Pocket e Instapaper
+• Apre e salva: .savrea, RSS, OPML, Pocket, Instapaper
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

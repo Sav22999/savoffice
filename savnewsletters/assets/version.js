@@ -1,0 +1,108 @@
+/** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.2.15';
+
+export const CHANGES = [
+  {
+    v: '1.2.15', date: '2026-12-15', items: [
+      ['Home: drag a file from your device (SAVNEW) and drop it anywhere on the page to open it', 'Home: trascina un file dal dispositivo (SAVNEW) e rilascialo in qualsiasi punto della pagina per aprirlo'],
+    ],
+  },
+  {
+    v: '1.2.14', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '1.2.13', date: '2026-12-11', items: [
+      ['Admin area: the same name, sections and icons as in the other SavOffice apps', 'Area di amministrazione: lo stesso nome, le stesse sezioni e le stesse icone delle altre app di SavOffice'],
+    ],
+  },
+  {
+    v: '1.2.12', date: '2026-12-11', items: [
+      ['Account: the same names as in the other SavOffice apps (“Delete the account”, “Change the password”)', 'Account: gli stessi nomi delle altre app di SavOffice («Elimina l’account», «Cambia la password»)'],
+    ],
+  },
+  {
+    v: '1.2.11', date: '2026-12-11', items: [
+      ['Right click (a long press on phones) on a group, a newsletter, a template, a subscriber, a member or a block of the editor: Open, Open in a new tab and what its buttons do (make a copy, edit, add to favourites, copy the address, move up or down, delete…)', 'Clic destro (una pressione lunga sui telefoni) su un gruppo, una newsletter, un template, un iscritto, un membro o un blocco dell’editor: Apri, Apri in una nuova scheda e quello che fanno i suoi pulsanti (duplica, modifica, aggiungi ai preferiti, copia l’indirizzo, sposta su o giù, elimina…)'],
+      ['The ⋮ menu of a newsletter can make a copy of it too, as its page does', 'Il menu ⋮ di una newsletter può anche duplicarla, come fa la sua pagina'],
+      ['The same icon for the same action as in the other SavOffice apps: opening or importing a file, editing a template, moving up and down, opening the page, deleting for good', 'La stessa icona per la stessa azione delle altre app di SavOffice: aprire o importare un file, modificare un template, spostare su e giù, aprire la pagina, eliminare per sempre'],
+    ],
+  },
+  {
+    v: '1.2.10', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '1.2.9', date: '2026-12-11', items: [
+      ['Insert media has a SavPhotos tab: your photos, favourites and albums, with a search by file name; one press inserts a photo (or choose several where the app takes more), and HEIC and TIFF photos arrive as JPEG', 'Inserisci media ha una scheda SavPhotos: le tue foto, i preferiti e gli album, con la ricerca per nome del file; un tocco inserisce una foto (o se ne scelgono più d’una dove l’app ne accetta di più), e le foto HEIC e TIFF arrivano come JPEG'],
+    ],
+  },
+  {
+    v: '1.2.8', date: '2026-12-10', items: [
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+    ],
+  },
+  {
+    v: '1.2.7', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '1.2.6', date: '2026-12-02', items: [
+      ['Bars: when the buttons do not all fit, «…» at the end shows the others (the bar can still be scrolled)', 'Barre: quando i pulsanti non entrano tutti, «…» in fondo mostra gli altri (la barra si può ancora scorrere)'],
+      ['«Insert media»: one window, the same in every app of SavOffice, for pictures and videos, with an area where files are dropped and the tabs SavDrive, SavDiagrams and SavSpreadsheets; it opens on the tab of the command that was used', '«Inserisci media»: una sola finestra, uguale in tutte le app di SavOffice, per immagini e video, con un’area dove trascinare i file e le schede SavDrive, SavDiagrams e SavSpreadsheets; si apre sulla scheda del comando usato'],
+      ['Sending is shared out among the newsletters being sent: a large one no longer keeps the others waiting', 'L’invio è diviso tra le newsletter in corso: una grande non fa più aspettare le altre'],
+      ['Sign-in: the failed attempts are no longer cleared by a successful one, and the links in the emails always lead to this site', 'Accesso: i tentativi falliti non vengono più azzerati da uno riuscito, e i link nelle email portano sempre a questo sito'],
+    ],
+  },
+  {
+    v: '1.2.5', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '1.2.4', date: '2026-11-28', items: [
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '1.2.3', date: '2026-11-28', items: [
+      ['Fixed: on phones the bar on top has the logo and the name on the left, the apps and the account on the right, and the search on a row of its own', 'Corretto: sui telefoni la barra in alto ha logo e nome a sinistra, le app e l’account a destra, e la ricerca su una riga a sé'],
+    ],
+  },
+  {
+    v: '1.2.2', date: '2026-11-28', items: [
+      ['On phones and tablets the places are in the bar at the bottom, as in every app of SavOffice, and so are the tabs of a group; when they do not all fit, “More” opens an action sheet with the others', 'Su telefoni e tablet le sezioni sono nella barra in basso, come in ogni app di SavOffice, e così le schede di un gruppo; quando non ci stanno tutte, «Altro» apre un foglio di azioni con le altre'],
+    ],
+  },
+  {
+    v: '1.2.1', date: '2026-11-28', items: [
+      ['Customise the bars: the preview scrolls when the bar is long and shows “Title” instead of the name of the file; on phones and tablets the list scrolls with a finger (the handle moves the rows)', 'Personalizza le barre: l’anteprima scorre quando la barra è lunga e mostra «Titolo» invece del nome del file; su telefoni e tablet l’elenco scorre con il dito (la maniglia sposta le righe)'],
+    ],
+  },
+    {
+        v: '1.2.0', date: '2026-11-28', items: [
+      ['New templates: product launch, thank you, we are hiring and recipe of the month', 'Nuovi modelli: lancio di un prodotto, grazie, cerchiamo persone e ricetta del mese'],
+            ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+            ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu. On phones and tablets a long press opens it; it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser. Su telefoni e tablet si apre con una pressione prolungata; non toglie mai il cursore dal testo che stai scrivendo'],
+            ['The bar of a text is yours (⋮ → Customise the bars): the buttons you choose, in your order and with the spaces you want, seeing a preview, with more to pick from (strikethrough, undo, redo); it follows your account', 'La barra di un testo è tua (⋮ → Personalizza le barre): i pulsanti che scegli, nell’ordine e con gli spazi che vuoi, vedendone l’anteprima, con altri tra cui scegliere (barrato, annulla, ripeti); segue il tuo account'],
+        ],
+    },
+    {
+        v: '1.1.0', date: '2026-11-26', items: [
+            ['What’s new and the version in the footer, the SavOffice button on the first page too, installable as an app and an Android app, as in the other apps of SavOffice',
+                'Novità e versione nel piè di pagina, il pulsante SavOffice anche nella prima pagina, installabile come app e un’app per Android, come nelle altre app di SavOffice'],
+            ['Signing in with SavAccount goes through the service shared by the apps of SavOffice', 'L’accesso con SavAccount passa dal servizio condiviso dalle app di SavOffice'],
+        ],
+    },
+    {
+        v: '1.0.0', date: '2026-11-26', items: [
+            ['OpenNewsletter becomes SavNewsletters and joins SavOffice: the same look as the other apps, the old address leads here', 'OpenNewsletter diventa SavNewsletters ed entra in SavOffice: lo stesso aspetto delle altre app, il vecchio indirizzo porta qui'],
+            ['Groups with roles, proposals approved before sending, sending at the chosen time', 'Gruppi con ruoli, proposte approvate prima dell’invio, invio all’ora scelta'],
+            ['Drag-and-drop editor, templates, subscribers in several languages, subscription page and widget, .savnew files', 'Editor a trascinamento, modelli, iscritti in più lingue, pagina di iscrizione e widget, file .savnew'],
+            ['What is scheduled shows up in SavCalendar', 'Ciò che è programmato compare in SavCalendar'],
+        ],
+    },
+];

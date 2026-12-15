@@ -1,0 +1,48 @@
+{
+  "name": "SavAuthenticator",
+  "short_name": "SavAuthenticator",
+  "description": "The codes of two-step verification of all your accounts, encrypted end to end with your Vault. Part of SavOffice (experimental).",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f8f9",
+  "theme_color": "#0e6f86",
+  "lang": "en",
+  "categories": [
+    "productivity",
+    "security",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Codes",
+      "short_name": "Codes",
+      "url": "./#/"
+    },
+    {
+      "name": "Favourites",
+      "short_name": "Favourites",
+      "url": "./#/favourites"
+    }
+  ]
+}

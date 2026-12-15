@@ -1,0 +1,19 @@
+<!doctype html>
+<!--
+  SavConverter — the hidden page that converts presentations (opened in an iframe by assets/engines/docs.js). Its base is
+  the folder of SavPresentations, so its importers and exporters find their fonts (fonts/) and draw the slides with its own
+  stylesheet, exactly as in SavPresentations. The pictures of a presentation stay in the memory of this page only. See slides.js.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <base href="../../savpresentations/">
+    <title>SavConverter</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="assets/app.css">
+    <style>html, body { margin: 0; background: #fff; overflow: hidden; }</style>
+</head>
+<body>
+<script type="module" src="../savconverter/render/slides.js"></script>
+</body>
+</html>

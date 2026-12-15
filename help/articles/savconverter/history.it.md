@@ -1,0 +1,50 @@
+---
+title: La cronologia delle conversioni
+summary: Ciò che hai convertito, giorno per giorno e su ogni dispositivo: cercare, riaprire un risultato salvato in SavDrive, togliere una voce o svuotare tutto.
+category: organise
+order: 10
+keywords: cronologia, storico, conversioni passate, cercare, svuotare, eliminare, rimuovere, documenti, immagini, video, audio
+---
+
+La sezione [[icon:history|Cronologia]] elenca le conversioni del tuo account, dalla più recente, divise per giorno (**Oggi**, **Ieri**, poi le date). La vedi uguale su ogni dispositivo.
+
+![La cronologia](img:savconverter/history "La cronologia, con le conversioni divise per giorno")
+
+> [!note]
+> La cronologia tiene solo i nomi, i formati, le dimensioni, quando, quanto è durata e dove è andato il risultato: **mai i file**. Un risultato scaricato è sul dispositivo che l’ha scaricato; uno salvato in SavDrive è lì.
+
+## Le sezioni
+
+Nel menu laterale, **Cronologia** mostra tutto; **Documenti**, **Immagini**, **Video** e **Audio** solo le conversioni di quel tipo. Accanto a ogni sezione c’è quante sono.
+
+## Una conversione
+
+Ogni riga mostra:
+
+- il nome del risultato e, sotto, il file di partenza con le due dimensioni;
+- i due formati, per esempio **HEIC → JPG**;
+- l’ora e quanto è durata;
+- dove è andato il risultato: scaricato, in SavDrive o tutte e due.
+
+Per un risultato salvato in SavDrive ci sono [[icon:hard-drive|Mostra in SavDrive]] e [[icon:external-link|Apri in SavDocuments]] (o nell’app che lo legge). [[icon:trash|Rimuovi dalla cronologia]] toglie la riga: il file resta dov’è.
+
+Il clic destro su una riga (una pressione prolungata sui telefoni) apre lo stesso menu, con anche [[icon:arrow-right-left|Converti un altro file]].
+
+## Cercare
+
+Scrivi in **Cerca nella cronologia**, nella barra in alto: restano le conversioni con quelle parole nel nome del file di partenza o del risultato.
+
+## Svuotare la cronologia
+
+1. Premi [[icon:trash-2|Svuota la cronologia]] in alto.
+2. Conferma in **Svuotare la cronologia?**.
+
+L’elenco viene eliminato su ogni dispositivo. I file che hai conservato, sul dispositivo o in SavDrive, restano dove sono.
+
+## Cosa non entra nella cronologia
+
+- Le conversioni fatte senza account.
+- Le conversioni fatte senza connessione: il file si converte, ma la cronologia non lo sa ([SavConverter sul telefono, installato e offline](help:savconverter/phone-offline)).
+- Oltre le ultime 500 conversioni, le più vecchie lasciano il posto alle nuove.
+
+Per avere una copia della cronologia usa [[menu:Impostazioni > I tuoi dati > Scarica i miei dati]] ([Impostazioni di SavConverter](help:savconverter/settings)).

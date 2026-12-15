@@ -1,0 +1,143 @@
+/** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.5.13';
+
+export const CHANGES = [
+  {
+    v: '1.5.13', date: '2026-12-15', items: [
+      ['Drag a file from your device (SAVCAL, ICS) and drop it anywhere on the page to import it: you choose into which calendar', 'Trascina un file dal dispositivo (SAVCAL, ICS) e rilascialo in qualsiasi punto della pagina per importarlo: scegli tu in quale calendario'],
+    ],
+  },
+  {
+    v: '1.5.12', date: '2026-12-14', items: [
+      ['Sharing window: the same in every app of SavOffice — «People», «Email address», the permission and «Share» with its icon, then the people with the owner first, and «Done»', 'Finestra di condivisione: uguale in tutte le app di SavOffice — «Persone», «Indirizzo email», il permesso e «Condividi» con la sua icona, poi le persone con il proprietario per primo, e «Fatto»'],
+      ['«Scheduled» is always blue; when an access reaches its end the person stays in the list as «Expired» (in red) and can no longer open it: change the times to give it back, or remove them', '«Programmato» è sempre azzurro; quando un accesso arriva alla fine la persona resta nell’elenco come «Scaduto» (in rosso) e non può più aprirlo: cambia gli orari per ridarglielo, oppure toglila'],
+      ['Sharing window: in a narrow window «From» and «Until» go one under the other, so the dates are no longer cut short', 'Finestra di condivisione: se la finestra è stretta, «Dal» e «Fino al» vanno uno sotto l’altro, così le date non sono più tagliate'],
+    ],
+  },
+  {
+    v: '1.5.11', date: '2026-12-13', items: [
+      ['Sharing with a person: choose whether to send them an email, and schedule the access — from a day and time and/or until a day and time, on the half hour. Before the start it is not shared with them at all and the email, if chosen, leaves only when the access starts; at the end they lose it. The times can be changed under the name of each person', 'Condivisione con una persona: scegli se inviarle un’email e programma l’accesso, da un giorno e un’ora e/o fino a un giorno e un’ora, a scaglioni di mezz’ora. Prima dell’inizio non le è condiviso affatto e l’email, se scelta, parte solo quando l’accesso inizia; alla fine lo perde. Gli orari si cambiano sotto il nome di ogni persona'],
+      ['Sharing a calendar: the email of the invitation can be left out (the invitation then waits in their SavCalendar); a calendar shared until a time also stops its subscription link at the end', 'Condivisione di un calendario: l’email dell’invito si può non inviare (l’invito aspetta allora nel loro SavCalendar); un calendario condiviso fino a un momento ferma alla fine anche il link di iscrizione'],
+    ],
+  },
+  {
+    v: '1.5.10', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '1.5.9', date: '2026-12-12', items: [
+      ['Settings: «Ways to sign in» has the icon of signing in (the shield is the one of the admin area), Sharing the one of sharing, the new items the one of «New», «All options» the one of the custom options', 'Impostazioni: «Modi per entrare» ha l’icona dell’accesso (lo scudo è quella dell’area di amministrazione), Condivisione quella del condividere, i nuovi elementi quella di «Nuovo», «Tutte le opzioni» quella delle opzioni personalizzate'],
+    ],
+  },
+  {
+    v: '1.5.8', date: '2026-12-11', items: [
+      ['Settings: the same icons, descriptions and back button as in the other SavOffice apps; the note on the account says it is the one of SavOffice', 'Impostazioni: le stesse icone, le stesse descrizioni e lo stesso pulsante per tornare indietro delle altre app di SavOffice; la nota sull’account dice che è quello di SavOffice'],
+    ],
+  },
+  {
+    v: '1.5.7', date: '2026-12-11', items: [
+      ['Settings: the same sections, names and order as in the other SavOffice apps (“With SavOffice”, before “Phone and other apps”)', 'Impostazioni: le stesse sezioni, gli stessi nomi e lo stesso ordine delle altre app di SavOffice («Con SavOffice», prima di «Telefono e altre app»)'],
+    ],
+  },
+  {
+    v: '1.5.6', date: '2026-12-11', items: [
+      ['The right click (a long press) does more: on an empty day or hour “New event” there and “Open the day”; on a calendar of the side the actions of its ⋮; on SavSchedules, SavTasks, SavForms and SavContacts in the side, the way to open them; on a result of the search, its day', 'Il clic destro (una pressione lunga) fa di più: su un giorno o un’ora vuoti «Nuovo evento» lì e «Apri il giorno»; su un calendario a lato le azioni del suo ⋮; su SavSchedules, SavTasks, SavForms e SavContacts a lato, il modo di aprirli; su un risultato della ricerca, il suo giorno'],
+      ['On an event, “Duplicate” from the right click keeps its title and its time (it started empty, at this moment); what comes from another app has “Open in …” there, a task “Mark as done” and a subscription “Update now”', 'Su un evento, «Duplica» dal clic destro tiene il titolo e l’ora (partiva vuoto, da adesso); quello che viene da un’altra app ha lì «Apri in …», un’attività «Segna come fatta» e un abbonamento «Aggiorna ora»'],
+      ['The same icon for the same action as in the other SavOffice apps: open, duplicate, share with people, import a file, download, delete the account', 'La stessa icona per la stessa azione delle altre app di SavOffice: apri, duplica, condividi con persone, importa un file, scarica, elimina l’account'],
+    ],
+  },
+  {
+    v: '1.5.5', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '1.5.4', date: '2026-12-10', items: [
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+    ],
+  },
+  {
+    v: '1.5.3', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '1.5.2', date: '2026-12-09', items: [
+      ['Sharing a calendar: stopping the sharing with a person asks first, with the same window as the other apps of SavOffice; in the ⋮ menu of a calendar already shared, «Share with people» becomes «Manage people»', 'Condivisione di un calendario: smettere di condividere con una persona chiede prima conferma, con la stessa finestra delle altre app di SavOffice; nel menu ⋮ di un calendario già condiviso, «Condividi con persone» diventa «Gestisci persone»'],
+    ],
+  },
+  {
+    v: '1.5.1', date: '2026-12-05', items: [
+      ['Fixed: in the agenda the month and the day of the week line up for every day, with one digit or two', 'Corretto: nell’agenda il mese e il giorno della settimana sono allineati per ogni giorno, con una cifra o due'],
+      ['Fixed: “Your week” opens whole inside the window already the first time', 'Corretto: «La tua settimana» si apre intera dentro la finestra già la prima volta'],
+    ],
+  },
+  {
+    v: '1.5.0', date: '2026-12-04', items: [
+      ['Guests: invite anyone to an event by email, with or without an account; the invitation opens in their own calendar (Gmail, Outlook, Apple…) and on a page where they answer yes, maybe or no, with a note. You see the answers in the event, and they are told when it changes or is cancelled', 'Invitati: invita chiunque a un evento via email, con o senza account; l’invito si apre nel loro calendario (Gmail, Outlook, Apple…) e in una pagina dove rispondono sì, forse o no, con una nota. Vedi le risposte nell’evento, e vengono avvisati quando cambia o viene annullato'],
+      ['Share a calendar with a person by email, to see it or also to change its events (⋮ → Share with people); the calendars shared with you are under “Shared with me”, also on your phone through CalDAV', 'Condividi un calendario con una persona via email, per vederlo o anche per cambiarne gli eventi (⋮ → Condividi con persone); i calendari condivisi con te sono in «Condivisi con me», anche sul telefono tramite CalDAV'],
+      ['The guests a phone or computer adds to an event through CalDAV get the invitation too', 'Anche gli invitati che un telefono o un computer aggiunge a un evento tramite CalDAV ricevono l’invito'],
+    ],
+  },
+  {
+    v: '1.4.0', date: '2026-12-04', items: [
+      ['Your calendars sync both ways with your phone, your computer and Thunderbird (CalDAV): Settings → Phone and other apps, with a password for each device', 'I tuoi calendari si sincronizzano nei due sensi con il telefono, il computer e Thunderbird (CalDAV): Impostazioni → Telefono e altre app, con una password per ogni dispositivo'],
+      ['“Sync with other calendars” has a third tab, Phone and computer', '«Sincronizza con altri calendari» ha una terza scheda, Telefono e computer'],
+    ],
+  },
+  {
+    v: '1.3.5', date: '2026-12-02', items: [
+      ['The times of an event say their time zone (CET, GMT-5…), the one chosen under them; by default your own', 'Gli orari di un evento indicano il loro fuso orario (CET, GMT-5…), quello scelto sotto; di base il tuo'],
+    ],
+  },
+  {
+    v: '1.3.4', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '1.3.3', date: '2026-11-28', items: [
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '1.3.2', date: '2026-11-28', items: [
+      ['On phones and tablets the views (day, week, month, agenda) are in the bar at the bottom, as in every app of SavOffice', 'Su telefoni e tablet le viste (giorno, settimana, mese, agenda) sono nella barra in basso, come in ogni app di SavOffice'],
+    ],
+  },
+  {
+    v: '1.3.1', date: '2026-11-28', items: [
+      ['Keyboard shortcuts: a letter is never a shortcut by itself any more, only with ⌥⇧ (Alt+Shift), so typing or a key pressed by mistake does nothing; the arrows, / and ? work as before', 'Scorciatoie da tastiera: una lettera da sola non è più mai una scorciatoia, solo con ⌥⇧ (Alt+Shift), così scrivere o premere un tasto per sbaglio non fa nulla; frecce, / e ? funzionano come prima'],
+      ['Customise the bars: the preview scrolls when the bar is long and shows “Title” instead of the name of the file; on phones and tablets the list scrolls with a finger (the handle moves the rows)', 'Personalizza le barre: l’anteprima scorre quando la barra è lunga e mostra «Titolo» invece del nome del file; su telefoni e tablet l’elenco scorre con il dito (la maniglia sposta le righe)'],
+    ],
+  },
+  {
+    v: '1.3.0', date: '2026-11-28', items: [
+      ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+      ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu — on an event: open, edit, duplicate, move to the next day, delete; on phones and tablets a long press opens it, and it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser — su un evento: apri, modifica, duplica, sposta al giorno dopo, elimina; su telefoni e tablet si apre con una pressione prolungata, e non toglie mai il cursore dal testo che stai scrivendo'],
+      ['Bars of your own (⋮ → Customise the bars): the title bar with the buttons you choose (today, back and forth, search, view, week days, new event), in your order and with the spaces you want, seeing a preview; it follows your account. The title bar now has its ⋮ menu', 'Barre tutte tue (⋮ → Personalizza le barre): la barra del titolo con i pulsanti che scegli (oggi, avanti e indietro, ricerca, vista, giorni della settimana, nuovo evento), nell’ordine e con gli spazi che vuoi, vedendone l’anteprima; segue il tuo account. La barra del titolo ora ha il suo menu ⋮'],
+    ],
+  },
+  {
+    v: '1.2.0', date: '2026-11-27', items: [
+      ['The birthdays of your contacts of SavContacts in the calendar, with the age they turn (they can be hidden, as the other apps of SavOffice)', 'I compleanni dei tuoi contatti di SavContacts nel calendario, con gli anni che compiono (si possono nascondere, come le altre app di SavOffice)'],
+    ],
+  },
+  {
+    v: '1.1.0', date: '2026-11-26', items: [
+      ['Your week: any first day, and the days shown by the week and month views, in one panel that stays open', 'La tua settimana: qualsiasi primo giorno e i giorni mostrati dalle viste settimana e mese, in un pannello che resta aperto'],
+      ['.savcal files (the format of SavCalendar), .ics and .csv downloads', 'File .savcal (il formato di SavCalendar), download in .ics e .csv'],
+      ['The planned newsletters of SavNewsletters in the calendar; the SavOffice button in every app', 'Le newsletter programmate di SavNewsletters nel calendario; il pulsante SavOffice in ogni app'],
+      ['What’s new and the version in the footer, as in the other Sav apps; an Android app', 'Novità e versione nel piè di pagina, come nelle altre app Sav; un’app per Android'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-11-26', items: [
+      ['First version: day, week, month and agenda, several calendars, repetitions and time zones', 'Prima versione: giorno, settimana, mese e agenda, più calendari, ripetizioni e fusi orari'],
+      ['The same account and session as SavSchedules: dates chosen and places booked in the calendar, polls made from the calendar', 'Lo stesso account e la stessa sessione di SavSchedules: date scelte e posti prenotati nel calendario, sondaggi creati dal calendario'],
+      ['A private link for Google, Outlook and Apple; subscriptions to .ics calendars and import of files', 'Un link privato per Google, Outlook e Apple; iscrizioni a calendari .ics e importazione di file'],
+      ['Read-only events say why, and where they can be changed', 'Gli eventi in sola lettura dicono perché, e dove si possono modificare'],
+    ],
+  },
+];

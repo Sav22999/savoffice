@@ -1,0 +1,14 @@
+Write your book chapter by chapter, design its cover, see it as an e-reader shows it and publish it as EPUB. Start from scratch, from a SavDocuments document (or a .savdoc file) or from a Word, OpenDocument, EPUB, FB2, Markdown or text file: it becomes a book by itself.
+
+• From a document to a book: start from SavDocuments, a .savdoc or a Word file: it becomes a book by itself
+• The cover draws itself: six ready designs or a picture of your own at 1600 × 2560 pixels
+• Ready for the shops: EPUB 3 ready to publish, plus PDF, .savboo and Word
+• Chapters you drag: A list with each one’s word count and a “Chapter One” label
+• Made from the book’s data: title page, colophon, dedication, contents and notes; preview on phone, e-reader and tablet
+• Opens and saves: .savboo, .savdoc, EPUB, PDF, .docx, FB2
+• Works offline: what you open stays on your device, and the changes are saved when the connection is back
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

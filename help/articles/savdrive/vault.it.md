@@ -1,0 +1,67 @@
+---
+title: Il Vault: file che solo tu puoi aprire
+summary: Crea il Vault, aprilo con il suo PIN, mettici dei file, bloccalo e cambia le sue impostazioni.
+category: features
+order: 40
+keywords: vault, cifrato, cifratura, crittografia, privato, PIN, cassaforte, sicuro, end-to-end, bloccare, sbloccare, password, savauthenticator, codici di verifica
+---
+
+Il Vault è un posto di SavDrive in cui i file **e i loro nomi** vengono cifrati nel tuo browser prima di uscirne (AES-256): il server conserva solo dati che non può leggere, e né il server né i suoi amministratori possono aprirlo. Si apre con un PIN di 6 o 8 cifre che conosci solo tu.
+
+> [!warning]
+> Senza PIN né password di ripristino non si recupera nulla del Vault, nemmeno gli amministratori possono farlo. Tieni la password di ripristino in un posto sicuro. Vedi [PIN del Vault dimenticato](help:savdrive/vault-recovery).
+
+## Creare il Vault
+
+1. Tocca [[icon:lock|Vault]] nel menu laterale.
+2. Scegli la **Lunghezza del PIN**: **6 cifre** o **8 cifre** (8 sono molto più difficili da indovinare).
+3. Scrivi il PIN in **PIN del Vault** e di nuovo in **Ripeti il PIN**. Evita date e sequenze come 123456.
+4. Spunta **Ho capito che senza PIN né password di ripristino il contenuto del Vault non si recupera**.
+5. Tocca **Crea il Vault**.
+6. La finestra **La tua password di ripristino** la mostra, solo questa volta: tocca [[copy]] o **Salva come file**, tienila lontana da questo dispositivo, spunta **Ho conservato la password di ripristino in un posto sicuro** e tocca [[done]].
+
+![La creazione del Vault](img:savdrive/vault-setup "La creazione del Vault: il PIN e l’avviso")
+
+## Aprirlo
+
+Il PIN viene chiesto ogni volta che entri nel Vault.
+
+1. Tocca [[icon:lock|Vault]].
+2. Scrivi il PIN: l’ultima cifra lo apre (oppure tocca **Sblocca**).
+3. Spunta **Ricorda per 30 minuti** per rientrare senza PIN per un po’: la testata del Vault dice allora **Aperto fino alle …**.
+
+Il Vault si chiude quando tocchi [[icon:lock|Blocca ora]], esci dall’account, ricarichi o chiudi la pagina, e dopo qualche minuto di inattività.
+
+## Metterci dei file e usarli
+
+- [[new]] nel Vault offre [[new-folder]], [[upload]] e [[upload-folder]]; puoi anche trascinare i file sulla pagina. Vengono cifrati prima di lasciare il dispositivo.
+- Immagini, video, musica e testi si aprono nell’anteprima, decifrati nel tuo browser (**Decifrato in questo browser**).
+- Il menu [[more]] di un elemento ha: **Apri** o [[preview]], [[rename]], [[move]], [[download]] (una cartella: **Scarica (ZIP)**, creato nel browser, fino a 1,5 GB) ed [[delete-forever]].
+
+> [!note]
+> Il Vault non ha un cestino: ciò che elimini lì sparisce subito.
+
+## Cosa non fa il Vault
+
+I file del Vault non compaiono in Il mio drive, Recenti, nella ricerca o in SavPhotos, non hanno miniature create dal server e non si possono condividere con persone né con link. Contano nel tuo spazio (un file cifrato occupa poco di più: 16 byte ogni 4 MB). Il Vault ha bisogno di una pagina sicura (https): un browser senza la sua cifratura mostra **Questo browser non può aprire il Vault**.
+
+## Le impostazioni del Vault
+
+Il pulsante [[settings]] nella testata del Vault aperto, **Impostazioni del Vault**, ha:
+
+- **Cambia il PIN**: chiede il PIN attuale, poi quello nuovo due volte. I file restano come sono e la password di ripristino continua a funzionare.
+- **Nuova password di ripristino**: ne crea una nuova, mostrata una volta; quella vecchia smette di funzionare.
+- **Se non ricordato, blocca dopo**: 5, 10, 30 o 60 minuti di inattività (10 all’inizio).
+- **Come funziona il Vault**: cosa viene cifrato e cosa può vedere il server.
+- **Elimina il Vault**: lo elimina subito con tutto ciò che contiene, dopo il PIN, la password del tuo account e una conferma. Poi puoi crearne uno nuovo. I codici di SavAuthenticator, cifrati con lui, non li può più aprire nessuno: vedi qui sotto.
+
+## Il Vault in SavPhotos e SavAuthenticator
+
+Lo stesso Vault, con lo stesso PIN e la stessa password di ripristino, custodisce anche gli [album nel Vault di SavPhotos](help:savphotos/vault) e i codici della verifica in due passaggi di [SavAuthenticator](help:savauthenticator/vault-pin), cifrati con una chiave che viene dal Vault. Quando qui cambi il PIN o crei una nuova password di ripristino, seguono da soli.
+
+> [!warning]
+> Se elimini il Vault, o lo ripristini, la chiave dei codici di SavAuthenticator se ne va con lui: quei codici non li può più aprire nessuno, nemmeno gli amministratori, e potresti restare chiuso fuori dai siti che proteggono. Prima crea un backup cifrato in SavAuthenticator ([Backup e ripristino](help:savauthenticator/backup)) e tieni i codici di riserva dei siti.
+
+## Cosa può vedere il server
+
+Quanti file e cartelle ci sono, le loro dimensioni cifrate, in quali cartelle si trovano e quando sono cambiati: mai nomi né contenuti. Un PIN è corto: chi possedesse il database del server potrebbe provare tutti i PIN offline, e 8 cifre richiedono cento volte più tempo di 6.

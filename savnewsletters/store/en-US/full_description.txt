@@ -1,0 +1,13 @@
+The newsletter of a club is rarely the work of one person: someone writes, someone else checks, and nobody wants a message to reach hundreds of people by mistake. SavNewsletters gives each group its own roles and an approval step before anything is sent.
+
+• Roles for each group: who writes, who approves and who sends: clear jobs, no mix-ups
+• Approval before sending: A checking step, so nothing goes out to hundreds of people by mistake
+• Drag-and-drop editor: blocks you drag, with ready templates or ones the group saved
+• Scheduled sending: at the time you choose, and the sending shows in SavCalendar
+• Subscribers in several languages: A subscription page and a widget for any site; each group from its own address
+• Opens and saves: .savnew
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

@@ -1,0 +1,55 @@
+# Credentials and secrets
+credentials.php
+.mail-config.php
+.env
+.env.*
+
+# Dumps, logs and backups (may contain data or credentials)
+*.sql.gz
+*.log
+*.bak
+*.enc
+/cron/backups/
+
+# The files of the accounts: the storage folder of SavDrive holds every file of SavOffice (apps/ included, see
+# identity/storage.php); the old folders of the other apps too. Only their .htaccess is kept.
+/savdrive/storage/*
+!/savdrive/storage/.htaccess
+/*/storage/*
+!/*/storage/.htaccess
+
+# Server only: maintenance switch and the PHP settings written for this server (cron/maintenance.php)
+/.maintenance*
+/.user.ini
+
+# IDE, tools and OS
+.idea/
+.vscode/
+.claude/
+.DS_Store
+*.swp
+*~
+__pycache__/
+node_modules/
+
+# Status cache
+/api/status/.cache.json
+
+# SavOffice for Android (mobile/android): builds, the SDK path, keys never kept here
+/mobile/android/*/keystore.properties
+/mobile/android/*/local.properties
+/mobile/android/*/.gradle/
+/mobile/android/*/.idea/
+/mobile/android/*/build/
+/mobile/android/*/app/build/
+/mobile/android/out/
+/mobile/android/**/*.jks
+/mobile/android/**/*.keystore
+/mobile/android/**/google-services.json
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Caches written by the server
+/savpodcasts/cache/

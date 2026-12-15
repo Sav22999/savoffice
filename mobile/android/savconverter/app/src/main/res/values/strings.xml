@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/android/generate.mjs: do not edit by hand.  -->
+<resources>
+    <string name="app_name" translatable="false">SavConverter</string>
+    <string name="savoffice_app_name" translatable="false">SavConverter</string>
+    <string name="savoffice_slug" translatable="false">savconverter</string>
+    <string name="savoffice_short">Convert files</string>
+</resources>

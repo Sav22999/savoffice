@@ -1,0 +1,13 @@
+Le foto e i video di SavDrive in una galleria ordinata per giorno: il backup del telefono o del computer salta i doppioni e tiene la data di scatto, un visore a tutto schermo li mostra uno dopo l’altro, e gli album si condividono con un link. Riconosce i volti e le persone nel tuo browser, mostra i luoghi su una mappa, crea i ricordi e ha gli album del Vault, cifrati. Usa l’account e lo spazio di SavDrive.
+
+• Giorno per giorno: le foto e i video in una galleria ordinata per data di scatto
+• Il backup salta i doppioni: carichi da telefono o computer senza ricaricare ciò che c’è già, e tiene la data
+• Una cartella diventa un album: anche intere cartelle, con copertina e link da condividere
+• Visore a tutto schermo: li mostra uno dopo l’altro; preferiti, video e ricerca
+• Nello spazio di SavDrive: stesso account e stesso spazio, senza registrarti di nuovo
+• Apre e salva: JPEG, PNG, HEIC, MP4, ZIP
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

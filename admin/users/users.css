@@ -1,0 +1,98 @@
+/* SavOffice admin portal: the accounts (users/index.php, users.js). Over admin.css: the colours and radii of SavComponents. */
+
+/* the filters: the search, what to show, the order */
+.ufilters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: .7rem; align-items: end; }
+
+/* the list */
+.set.users { display: grid; }
+.set.users > header .muted { font-size: var(--sav-font-size-sm); }
+.ulist { display: grid; }
+.urow { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(9rem, 13rem) 9.5rem auto; align-items: center; gap: .4rem .9rem;
+  padding: .65rem .5rem; margin: 0 -.5rem; border-radius: var(--sav-radius); cursor: pointer; }
+.urow + .urow { border-top: 1px dashed var(--sav-color-border); }
+.urow:hover { background: var(--sav-color-surface-2); }
+.urow:focus-visible { outline: 2px solid var(--sav-color-focus, var(--sav-color-primary)); outline-offset: -2px; }
+.urow.off .uwho, .urow.off > sav-avatar { opacity: .6; }
+.uwho { display: grid; gap: .1rem; min-width: 0; }
+.uwho small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uname { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .45rem; min-width: 0; }
+.uname b { overflow-wrap: anywhere; }
+.uspace { display: grid; gap: .3rem; min-width: 0; }
+.uspace small { font-size: var(--sav-font-size-sm); color: var(--sav-color-text-muted); }
+.uspace sav-progress-bar { display: block; --height: 6px; }
+.useen { font-size: var(--sav-font-size-sm); }
+.umore { display: flex; justify-content: center; padding: .8rem 0 .3rem; }
+
+/* the window of an account */
+sav-dialog.udlg { --width: min(40rem, 100vw - 2rem); }
+.ud { display: grid; gap: 1.1rem; }
+.ud sav-alert { display: block; margin: 0; }
+.uhead { display: flex; align-items: center; gap: .9rem; min-width: 0; }
+.uhead > div { display: grid; gap: .15rem; min-width: 0; }
+.uhead small { overflow-wrap: anywhere; }
+.udl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .45rem 1rem; margin: 0; font-size: .95rem; }
+.udl dt { color: var(--sav-color-text-muted); }
+.udl dd { margin: 0; overflow-wrap: anywhere; }
+.udl .ok { color: var(--sav-color-success, #2e7d32); }
+.udl .warn { color: var(--sav-color-warning-text, var(--sav-color-warning, #b26a00)); font-weight: 600; }
+.usec { display: grid; gap: .6rem; padding-top: 1rem; border-top: 1px solid var(--sav-color-border); }
+.usec h3 { margin: 0; }
+.usec p.muted { margin: 0; }
+.uparts { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.uparts li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .55rem; font-size: .95rem; }
+.uparts img { display: block; }
+.uquota { display: grid; gap: .7rem; padding: .8rem; border-radius: var(--sav-radius); background: var(--sav-color-surface-2); }
+.uown { display: grid; gap: .55rem; }
+.uown[hidden] { display: none; }
+/* a space: the number and its unit side by side (sizeField in users.js) */
+.sizef { display: grid; grid-template-columns: minmax(0, 12rem) 6.5rem; gap: .5rem; align-items: end; }
+/* the buttons that add to a space, the presets of the settings */
+.uinc { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+/* the settings of SavDrive, next to the history (.cols of admin.css) */
+.uset::part(body) { display: grid; gap: 1rem; }
+.uset h2, .uset > p { margin: 0; }
+.ufield { display: grid; gap: .5rem; }
+.ufield sav-number-input { max-width: 20rem; }
+.ufacts { padding-top: .8rem; border-top: 1px solid var(--sav-color-border); }
+.uacts { display: flex; flex-wrap: wrap; gap: .5rem; }
+.uhist { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; font-size: var(--sav-font-size-sm); }
+.uhist li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .6rem; }
+.uhist time { color: var(--sav-color-text-muted); }
+.history .uhist { max-height: 28rem; overflow: auto; }
+
+/* the skeleton (index.php) */
+.skel .skfield { display: grid; gap: .45rem; }
+.skel .skbox { height: 2.6rem; }
+.skel .skh3 { height: 1.15em; }
+.skel .sksm { height: .8em; }
+.skel .skcard { display: grid; gap: .2rem; }
+.skel .skcard header { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding-bottom: .5rem; }
+.skel .skurow { display: grid; grid-template-columns: auto minmax(0, 1fr) 11rem; align-items: center; gap: .9rem; padding: .65rem 0; }
+.skel .skurow + .skurow { border-top: 1px dashed var(--sav-color-border); }
+.skel .skurow > div { display: grid; gap: .4rem; }
+.skel .skav { width: 38px; height: 38px; }
+.skel .skspace { height: .8em; }
+
+@media (max-width: 900px) {
+  .urow { grid-template-columns: auto minmax(0, 1fr) minmax(8rem, 11rem) auto; }
+  .urow .useen { display: none; }
+}
+@media (max-width: 760px) {
+  .ufilters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ufilters > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  /* the counts two by two: a phone sees the list sooner */
+  #app .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .urow { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .urow .uspace { grid-column: 2 / 3; }
+  .urow > sav-dropdown { grid-row: 1; grid-column: 3; }
+  .skel .skurow { grid-template-columns: auto minmax(0, 1fr); }
+  .skel .skspace { display: none; }
+  .udl { grid-template-columns: minmax(0, 1fr); gap: .05rem; }
+  .udl dd { margin-bottom: .45rem; }
+  .uacts sav-button { flex: 1 1 100%; }
+  .sizef { grid-template-columns: minmax(0, 1fr) 6rem; }
+  .uhist li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

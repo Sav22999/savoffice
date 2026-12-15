@@ -1,0 +1,7 @@
+# the articles, the tools and the notes of the guide are read by PHP, never served
+RedirectMatch 404 ^/help/(articles|tools)(/|$)
+<FilesMatch "^(lib|registry)\.php$|\.md$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>

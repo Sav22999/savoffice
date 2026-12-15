@@ -1,0 +1,225 @@
+/** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.2.20';
+
+export const CHANGES = [
+  {
+    v: '1.2.20', date: '2026-12-15', items: [
+      ['Files dragged from your device show the same panel as in the other SavOffice apps, with the name of the folder they go into; over the card of a folder it says that folder, and over an open Vault or Temporary it says so', 'I file trascinati dal dispositivo mostrano lo stesso riquadro delle altre app di SavOffice, con il nome della cartella in cui vanno; sopra la scheda di una cartella dice quella cartella, e nel Vault aperto o in Temporanei dice dove finiscono'],
+    ],
+  },
+  {
+    v: '1.2.19', date: '2026-12-14', items: [
+      ['Resetting the Vault says that the codes of SavAuthenticator, encrypted with the same Vault, can no longer be opened after it', 'Il ripristino del Vault dice che i codici di SavAuthenticator, cifrati con lo stesso Vault, dopo non si potranno più aprire'],
+    ],
+  },
+  {
+    v: '1.2.18', date: '2026-12-14', items: [
+      ['«Compress with SavCompresser…» in the menu of a file, of several selected files and of the preview: SavCompresser opens with them, to make PDFs, photos, videos and documents lighter at the quality you choose', '«Comprimi con SavCompresser…» nel menu di un file, di più file selezionati e dell’anteprima: SavCompresser si apre con quei file, per rendere più leggeri PDF, foto, video e documenti con la qualità che scegli'],
+      ['The folders SavConverter and SavCompresser in My drive, where those apps save their results, are app folders like the ones of SavPhotos and SavPdfs: with their icon among the apps, their name and place kept, «Open in…» the app, and their space shown under SavDrive', 'Le cartelle SavConverter e SavCompresser in Il mio drive, dove quelle app salvano i risultati, sono cartelle delle app come quelle di SavPhotos e SavPdfs: con la loro icona tra le app, nome e posto che restano, «Apri in…» l’app, e il loro spazio mostrato sotto SavDrive'],
+    ],
+  },
+  {
+    v: '1.2.17', date: '2026-12-14', items: [
+      ['«Convert with SavConverter…» in the menu of a file, of several selected files and of the preview: SavConverter opens with them, to turn them into another format (a HEIC into JPG, a video into a GIF, a Word file into PDF…)', '«Converti con SavConverter…» nel menu di un file, di più file selezionati e dell’anteprima: SavConverter si apre con quei file, per trasformarli in un altro formato (un HEIC in JPG, un video in GIF, un Word in PDF…)'],
+      ['Edit a picture from its preview or its menu, with the editor of SavPhotos: light and colours, filters, crop, rotate, straighten, drawing and words. Saved as a copy next to the file, or over it', 'Modifica un’immagine dalla sua anteprima o dal suo menu, con l’editor di SavPhotos: luce e colori, filtri, ritaglio, rotazione, raddrizzamento, disegno e testo. Salvata come copia accanto al file, oppure al suo posto'],
+      ['Edit a video too: cut off the beginning and the end, change the volume or remove the sound, adjust the light. Everything happens in the browser: trimming is quick, changing the light takes longer', 'Modifica anche un video: taglia l’inizio e la fine, cambia il volume o togli l’audio, regola la luce. Tutto avviene nel browser: accorciare è veloce, cambiare la luce richiede più tempo'],
+    ],
+  },
+  {
+    v: '1.2.16', date: '2026-12-14', items: [
+      ['Sharing window: the same in every app of SavOffice — «People», «Email address», the permission and «Share» with its icon, then the people with the owner first, and «Done»', 'Finestra di condivisione: uguale in tutte le app di SavOffice — «Persone», «Indirizzo email», il permesso e «Condividi» con la sua icona, poi le persone con il proprietario per primo, e «Fatto»'],
+      ['«Scheduled» is always blue; when an access reaches its end the person stays in the list as «Expired» (in red) and can no longer open it: change the times to give it back, or remove them', '«Programmato» è sempre azzurro; quando un accesso arriva alla fine la persona resta nell’elenco come «Scaduto» (in rosso) e non può più aprirlo: cambia gli orari per ridarglielo, oppure toglila'],
+      ['Sharing window: in a narrow window «From» and «Until» go one under the other, so the dates are no longer cut short', 'Finestra di condivisione: se la finestra è stretta, «Dal» e «Fino al» vanno uno sotto l’altro, così le date non sono più tagliate'],
+    ],
+  },
+  {
+    v: '1.2.15', date: '2026-12-13', items: [
+      ['People and levels (a file or a folder shared with a person): choose whether to send them an email, and schedule the access — from a day and time and/or until a day and time, on the half hour. Before the start it is not shared with them at all and the email, if chosen, leaves only when the access starts; at the end they lose it. The times can be changed under the name of each person', 'Persone e livelli (un file o una cartella condivisi con una persona): scegli se inviarle un’email e programma l’accesso, da un giorno e un’ora e/o fino a un giorno e un’ora, a scaglioni di mezz’ora. Prima dell’inizio non le è condiviso affatto e l’email, se scelta, parte solo quando l’accesso inizia; alla fine lo perde. Gli orari si cambiano sotto il nome di ogni persona'],
+    ],
+  },
+  {
+    v: '1.2.14', date: '2026-12-13', items: [
+      ['Upload panel: it never gets taller than the window, so its title and Close are always visible', 'Pannello dei caricamenti: non diventa mai più alto della finestra, così il titolo e Chiudi restano sempre visibili'],
+    ],
+  },
+  {
+    v: '1.2.13', date: '2026-12-12', items: [
+      ['Vault: uploads follow the same steps as the drive: each folder created is shown in the panel, and files and folders already in the Vault are asked about once (put the files into them or create new folders; skip, keep both or replace). Before, a file uploaded again was simply added a second time', 'Vault: i caricamenti seguono gli stessi passaggi del drive: ogni cartella creata compare nel pannello, e per file e cartelle già nel Vault viene chiesto una volta sola cosa fare (metterci i file o creare nuove cartelle; saltare, mantenere entrambi o sostituire). Prima un file caricato di nuovo veniva semplicemente aggiunto una seconda volta'],
+    ],
+  },
+  {
+    v: '1.2.12', date: '2026-12-12', items: [
+      ['Uploads: the panel opens as soon as you choose or drop the files, and shows each step: what is already here is looked at, then each folder is created («Folder created», «Already here») before its files travel', 'Caricamenti: il pannello si apre appena scegli o trascini i file e mostra ogni passaggio: prima il controllo di ciò che c’è già, poi la creazione di ogni cartella («Cartella creata», «Già presente») prima che partano i suoi file'],
+      ['Before anything is uploaded, files and folders already here are asked about once: put the files into the folders there or create new ones next to them; skip, keep both or replace the files', 'Prima di caricare qualcosa, per file e cartelle già presenti viene chiesto una volta sola cosa fare: mettere i file nelle cartelle esistenti o crearne di nuove accanto; saltare, mantenere entrambi o sostituire i file'],
+      ['Files added while others are uploading join the same panel at once, and the folders of a new upload are created without waiting for the files already travelling', 'I file aggiunti mentre altri si stanno caricando entrano subito nello stesso pannello, e le cartelle di un nuovo caricamento vengono create senza aspettare i file già in viaggio'],
+      ['The list of the uploads no longer jumps back to the top while you scroll it, and a bar shows the progress of all the files', 'L’elenco dei caricamenti non torna più in cima mentre lo scorri, e una barra mostra l’avanzamento di tutti i file'],
+      ['The time left is said in days, weeks or months when it is more than 48 hours', 'Il tempo rimanente è indicato in giorni, settimane o mesi quando supera le 48 ore'],
+      ['The panel of the uploads is the same as in SavPhotos', 'Il pannello dei caricamenti è lo stesso di SavPhotos'],
+      ['The bar of the page that stays on top while you scroll has rounded corners also at the top', 'La barra della pagina che resta in alto mentre scorri ha gli angoli arrotondati anche in alto'],
+      ['Admin › Settings › Uploads: how many files are uploaded at the same time, in SavDrive and in the backup of SavPhotos (from 1 to 10, 2 at the start)', 'Admin › Impostazioni › Caricamenti: quanti file vengono caricati contemporaneamente, in SavDrive e nel backup di SavPhotos (da 1 a 10, 2 all’inizio)'],
+    ],
+  },
+  {
+    v: '1.2.11', date: '2026-12-12', items: [
+      ['My drive without files of your own says so («No files yet», with Upload files and New folder) also when the folders of the apps of SavOffice, SavPhotos or SavPdfs are there; before, the page stayed empty below them', 'Il mio drive senza file tuoi lo dice («Ancora nessun file», con Carica file e Nuova cartella) anche quando ci sono le cartelle delle app di SavOffice, SavPhotos o SavPdfs; prima sotto di loro la pagina restava vuota'],
+    ],
+  },
+  {
+    v: '1.2.10', date: '2026-12-12', items: [
+      ['The Vault has a limit of its own inside your space: a share of it chosen by the admins (a quarter at the start), or a limit they give to you. The Vault page shows how much of it is used, and an upload that does not fit says how much is left', 'Il Vault ha un limite suo dentro il tuo spazio: una parte scelta dagli admin (un quarto all’inizio), o un limite che danno a te. La pagina del Vault mostra quanto ne è usato, e un caricamento che non ci sta dice quanto resta'],
+      ['Admin: in Settings the share of the space each Vault can keep; in Accounts › Space a Vault limit of its own for a person (a size, or as much as the whole space), and the Vault used on each account', 'Admin: in Impostazioni la parte dello spazio che ogni Vault può contenere; in Account › Spazio un limite del Vault proprio per una persona (una dimensione, o quanto tutto lo spazio), e il Vault usato su ogni account'],
+    ],
+  },
+  {
+    v: '1.2.9', date: '2026-12-12', items: [
+      ['Settings › Space › Check the files: looks for files that are missing or damaged on the server (gone, cut half-way, not beginning as a file of their kind). «Thorough» also reads every file whole and finds those whose content changed by itself. For each one: show it in its folder, replace it with a copy from your device (it keeps name, folder, links and people) or move it to the trash. The files of the Vault are counted too', 'Impostazioni › Spazio › Verifica i file: cerca i file mancanti o danneggiati sul server (spariti, interrotti a metà, che non iniziano come un file del loro tipo). «Approfondita» legge anche ogni file per intero e trova quelli il cui contenuto è cambiato da solo. Per ciascuno: mostralo nella sua cartella, sostituiscilo con una copia dal tuo dispositivo (mantiene nome, cartella, link e persone) o spostalo nel cestino. Vengono contati anche i file del Vault'],
+      ['Uploads: the time left is worked out from the speed of the last minute, so it follows a faster or slower connection', 'Caricamenti: il tempo rimanente viene calcolato dalla velocità dell’ultimo minuto, così segue una connessione che diventa più veloce o più lenta'],
+    ],
+  },
+  {
+    v: '1.2.8', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '1.2.7', date: '2026-12-12', items: [
+      ['Settings: «Ways to sign in» has the icon of signing in (the shield is the one of the admin area), Sharing the one of sharing, the new items the one of «New», «All options» the one of the custom options', 'Impostazioni: «Modi per entrare» ha l’icona dell’accesso (lo scudo è quella dell’area di amministrazione), Condivisione quella del condividere, i nuovi elementi quella di «Nuovo», «Tutte le opzioni» quella delle opzioni personalizzate'],
+    ],
+  },
+  {
+    v: '1.2.6', date: '2026-12-11', items: [
+      ['Settings: the same icons, descriptions and back button as in the other SavOffice apps; the note on the account says it is the one of SavOffice', 'Impostazioni: le stesse icone, le stesse descrizioni e lo stesso pulsante per tornare indietro delle altre app di SavOffice; la nota sull’account dice che è quello di SavOffice'],
+      ['Admin area: the same name, sections and icons as in the other SavOffice apps', 'Area di amministrazione: lo stesso nome, le stesse sezioni e le stesse icone delle altre app di SavOffice'],
+    ],
+  },
+  {
+    v: '1.2.5', date: '2026-12-11', items: [
+      ['Settings: the same sections, names and order as in the other SavOffice apps', 'Impostazioni: le stesse sezioni, gli stessi nomi e lo stesso ordine delle altre app di SavOffice'],
+    ],
+  },
+  {
+    v: '1.2.4', date: '2026-12-11', items: [
+      ['Side menu: the right click (or a long press) on a section opens it, pins it or moves it to «More sections», or opens the window that customises the home; on «More sections» it expands or collapses it', 'Menu laterale: il clic destro (o una pressione prolungata) su una sezione la apre, la fissa o la sposta in «Altre sezioni», oppure apre la finestra che personalizza la home; su «Altre sezioni» la espande o la comprime'],
+      ['The side menu starts with My drive, then Recent, Starred, Shared with me, Shared by link, Temporary, Vault and Trash. In Settings › Sections of the home you choose which sections are pinned and in which order (also in the bar at the bottom on phones); the others stay under «More sections», folded at the end of the menu', 'Il menu laterale comincia con Il mio drive, poi Recenti, Speciali, Condivisi con me, Condivisi con link, Temporanei, Vault e Cestino. In Impostazioni › Sezioni della home scegli quali sezioni sono fissate e in che ordine (anche nella barra in basso sui telefoni); le altre restano in «Altre sezioni», chiuse in fondo al menu'],
+      ['The right click (a long press on phones) offers more: on the cards of Temporary (open, copy the link, extend, revoke), on the files chosen (also Download), in the Vault (the files chosen, the view and the order, the preview) and on its side menu (pin the sections, as in the rest of the drive), and on the pages of a shared link (preview, download, add, report). The menu of a file follows the usual order: open, change, move and copy, share, download, the trash last. The same icon for the same action everywhere', 'Il clic destro (una pressione prolungata sui telefoni) offre di più: sulle schede dei Temporanei (apri, copia il link, prolunga, revoca), sui file scelti (anche Scarica), nel Vault (i file scelti, la vista e l’ordine, l’anteprima) e sul suo menu laterale (fissare le sezioni, come nel resto del drive), e sulle pagine di un link condiviso (anteprima, scarica, aggiungi, segnala). Il menu di un file segue l’ordine solito: apri, modifica, sposta e copia, condividi, scarica, il cestino in fondo. La stessa icona per la stessa azione ovunque'],
+    ],
+  },
+  {
+    v: '1.2.3', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '1.2.2', date: '2026-12-11', items: [
+      ['SavDrive in Finder is ready in a moment: on macOS 15.4 and later the drive showed up only after about a minute and a half, because of how macOS treats the free space a WebDAV server tells it. Finder no longer gets it; the space stays in SavDrive, under Space', 'SavDrive nel Finder è pronto in un attimo: su macOS 15.4 e successivi il drive compariva solo dopo circa un minuto e mezzo, per come macOS tratta lo spazio libero indicato da un server WebDAV. Il Finder non lo riceve più; lo spazio resta in SavDrive, in Spazio'],
+      ['In SavOffice for Mac, “Show in Finder” says what it is doing while it connects (checking the connection, the password of this Mac, contacting SavDrive, macOS connecting, opening Finder), with the seconds going by. If something goes wrong it says why and offers “Try again”, instead of waiting without end. The first time macOS may ask to confirm the server: click Connect', 'In SavOffice per Mac, «Mostra nel Finder» dice cosa sta facendo mentre si collega (controllo del collegamento, password di questo Mac, contatto con SavDrive, collegamento di macOS, apertura del Finder), con i secondi che passano. Se qualcosa va storto dice perché e propone «Riprova», invece di aspettare senza fine. La prima volta macOS può chiedere di confermare il server: fai clic su Connetti'],
+      ['Once connected, Settings › Finder and other apps explains the name in the Finder sidebar: under Locations macOS shows a network drive with the name of its server (www.savoffice.eu); dragged into Favorites it is called SavDrive', 'Una volta collegato, Impostazioni › Finder e altre app spiega il nome nella barra laterale del Finder: in Posizioni macOS mostra un’unità di rete con il nome del suo server (www.savoffice.eu); trascinato in Preferiti si chiama SavDrive'],
+    ],
+  },
+  {
+    v: '1.2.1', date: '2026-12-10', items: [
+      ['In SavOffice for Mac, Windows and Linux, the icon of SavOffice in the menu bar or tray shows when SavDrive is uploading files', 'In SavOffice per Mac, Windows e Linux, l’icona di SavOffice nella barra dei menu o nell’area di notifica mostra quando SavDrive sta caricando file'],
+      ['SavDrive in Finder, Windows and other apps (WebDAV): Settings › Finder and other apps gives the address and a password for each device, which you can revoke; in SavOffice for Mac “Show in Finder” connects it by itself. Deleted files go to the trash of SavDrive.', 'SavDrive nel Finder, in Windows e in altre app (WebDAV): Impostazioni › Finder e altre app dà l’indirizzo e una password per ogni dispositivo, revocabile; in SavOffice per Mac «Mostra nel Finder» lo collega da solo. I file eliminati vanno nel cestino di SavDrive.'],
+      ['HEIC photos (iPhone and many phones) and TIFF photos in every browser, not only Safari: their small picture on the cards and the whole photo in the preview; the size of a HEIC is now read by the server too', 'Foto HEIC (iPhone e molti telefoni) e TIFF in ogni browser, non solo Safari: l’anteprima sulle schede e la foto intera nell’anteprima; ora il server legge anche le dimensioni di una HEIC'],
+      ['Videos show their cover on the cards (one of their frames, with the play mark): made at the upload from the file on your device, or the first time a video is opened; the video itself loads only when you open it. In Settings, “Pictures” is now “Pictures and videos”', 'I video mostrano la copertina nelle schede (uno dei loro fotogrammi, con il segno di riproduzione): creata al caricamento dal file sul tuo dispositivo, o la prima volta che un video viene aperto; il video vero e proprio si carica solo quando lo apri. Nelle Impostazioni «Immagini» ora è «Immagini e video»'],
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+      ['Fixed: the small picture of a very large photo could stop the server with an error; now it is made only when the server has the memory for it', 'Corretto: l’anteprima di una foto molto grande poteva bloccare il server con un errore; ora viene creata solo se il server ha la memoria per farlo'],
+      ['Recent updates by itself: files opened or changed in another tab appear at once, those changed in other apps within a few seconds', 'Recenti si aggiorna da solo: i file aperti o modificati in un’altra scheda compaiono subito, quelli modificati in altre app entro pochi secondi'],
+      ['Recent: the files you open (also in the preview, in SavPdfs or in an app of SavOffice), change, make or upload, the latest first, each with why it is there (“Opened 5 minutes ago”, “Changed yesterday”, “Added on Monday”)', 'Recenti: i file che apri (anche nell’anteprima, in SavPdfs o in un’app di SavOffice), modifichi, crei o carichi, gli ultimi per primi, ognuno con il perché («Aperto 5 minuti fa», «Modificato ieri», «Aggiunto lunedì»)'],
+    ],
+  },
+  {
+    v: '1.2.0', date: '2026-12-10', items: [
+      ['Faster uploads of many files: a file that takes long (at the speed of your connection it would need more than 10 minutes, or it is still going after 10) goes on in a slot of its own, so the other files keep travelling two at a time instead of waiting behind it; its slot goes away when it arrives', 'Caricamenti di molti file più veloci: un file che ci mette tanto (alla velocità della tua connessione gli servirebbero più di 10 minuti, o dopo 10 è ancora in corso) prosegue in uno spazio tutto suo, così gli altri file continuano a viaggiare due alla volta invece di aspettarlo; quello spazio sparisce quando il file arriva'],
+      ['Links of folders that let people add: in “Manage the link” of a folder turn on “Who has the link can also add files and folders”. Anyone with the link can upload files (also by dropping them on the page) and create folders, and can give their name — shown in the details of what they added — but never change, rename, move or delete anything; a name already there gets “(2)”', 'Link di cartelle a cui si può aggiungere: in «Gestisci il link» di una cartella attiva «Chi ha il link può anche aggiungere file e cartelle». Chiunque abbia il link può caricare file (anche trascinandoli sulla pagina) e creare cartelle, e può lasciare il suo nome — mostrato nei dettagli di ciò che ha aggiunto — ma non può mai modificare, rinominare, spostare o eliminare nulla; a un nome già presente si aggiunge «(2)»'],
+      ['Space: under SavDrive you now see how much of it is taken by SavPhotos and SavPdfs, whose files are kept in their folders of your drive', 'Spazio: sotto SavDrive ora vedi quanto ne occupano SavPhotos e SavPdfs, i cui file sono nelle loro cartelle del tuo drive'],
+      ['A new permission when you share a folder: Add only. Who has it can upload files and create folders, but never replace, rename, move or delete anything; a name already there gets “(2)”. Good for folders where others only bring things', 'Un nuovo permesso quando condividi una cartella: Solo aggiunta. Chi lo ha può caricare file e creare cartelle, ma non sostituire, rinominare, spostare né eliminare nulla; a un nome già presente si aggiunge «(2)». Utile per le cartelle in cui gli altri portano soltanto delle cose'],
+      ['Files keep what they carry: the date they had on your device is kept when they are uploaded (and in the ZIP files you download), and the details of photos and videos are shown — camera, lens, exposure, the name of the place where they were taken (found on our server, without other services) with a link to the map of SavPhotos, the author — with “All the details” for every field written in the file. RAW files of cameras get their preview', 'I file conservano ciò che contengono: la data che avevano sul tuo dispositivo resta quando li carichi (e negli ZIP che scarichi), e i dettagli di foto e video vengono mostrati — fotocamera, obiettivo, esposizione, il nome del luogo dove sono stati scattati (trovato sul nostro server, senza altri servizi) con un link alla mappa di SavPhotos, l’autore — con «Tutti i dettagli» per ogni campo scritto nel file. I file RAW delle fotocamere hanno la loro anteprima'],
+    ],
+  },
+  {
+    v: '1.1.9', date: '2026-12-09', items: [
+      ['Fixed: a file, a picture or a text pasted with ⌘/Ctrl+V inside a folder ended up in My drive; now it goes into the folder open', 'Corretto: un file, un’immagine o un testo incollati con ⌘/Ctrl+V dentro una cartella finivano in Il mio drive; ora vanno nella cartella aperta'],
+    ],
+  },
+  {
+    v: '1.1.8', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '1.1.7', date: '2026-12-09', items: [
+      ['Rename: for a file, the name and its extension are two fields, so writing the name no longer loses the extension; the extension can still be changed (or taken away) on purpose, and the window says what that does (the same in the Vault)', 'Rinomina: per un file il nome e la sua estensione sono due campi, così scrivendo il nome l’estensione non si perde più; l’estensione si può ancora cambiare (o togliere) apposta, e la finestra dice cosa comporta (lo stesso nel Vault)'],
+    ],
+  },
+  {
+    v: '1.1.6', date: '2026-12-09', items: [
+      ['Fixed: Copy (or Cut) and Paste with the keys pasted what the clipboard of the system held before (a text or a picture) instead of the files put aside; now they are pasted in the folder open, and something copied afterwards elsewhere is pasted instead, as expected', 'Corretto: Copia (o Taglia) e Incolla con i tasti incollava ciò che gli appunti del sistema contenevano prima (un testo o un’immagine) invece dei file messi da parte; ora vengono incollati nella cartella aperta, e se dopo copi altro altrove si incolla quello, come ci si aspetta'],
+      ['Fixed: «Create with SavOffice» folded no longer leaves a wide gap, and its × is level with its arrow; the level of each person shows whole («As above · Read only»)', 'Corretto: «Crea con SavOffice» ridotto non lascia più uno spazio largo, e la sua × è allineata alla freccia; il livello di ogni persona si legge intero («Come sopra · Sola lettura»)'],
+      ['Undo (the same in the apps of SavOffice): what you just did (moved, renamed, trashed, restored, copied, pasted, starred, colour, levels of people, link turned on) can be taken back with «Undo» in its message or with ⌘/Ctrl+Z; «Recent actions» (the clock in the head of the page) lists the last ones, each to undo on its own', 'Annulla (lo stesso nelle app di SavOffice): ciò che hai appena fatto (spostato, rinominato, cestinato, ripristinato, copiato, incollato, speciali, colore, livelli delle persone, link attivato) si annulla con «Annulla» nel suo messaggio o con ⌘/Ctrl+Z; «Azioni recenti» (l’orologio nella testata della pagina) elenca le ultime, ognuna da annullare per conto suo'],
+      ['Share with people: «As above» is offered only where a folder above gives a level, and says which and from where; otherwise a person is taken off with «Remove access», which asks first. A row set here says what it replaces', 'Condividi con persone: «Come sopra» compare solo se una cartella sopra dà un livello, e dice quale e da dove; altrimenti una persona si toglie con «Togli l’accesso», che chiede conferma. Una riga impostata qui dice cosa sostituisce'],
+      ['Something already shared says «Manage people and levels» and «Manage the link», also when people reach it from a folder above (the details say «Shared from a folder above»). Inside a shared folder of yours its name in the path carries the people icon with how many (dashed when they come from a folder above), which opens its people; in Recent, Starred and a search, what is shared from above has a lighter mark', 'Ciò che è già condiviso dice «Gestisci persone e livelli» e «Gestisci il link», anche quando le persone ci arrivano da una cartella sopra (i dettagli dicono «Condiviso da una cartella sopra»). Dentro una tua cartella condivisa il suo nome nel percorso porta l’icona delle persone con quante sono (tratteggiata se arrivano da una cartella sopra), che apre le sue persone; in Recenti, Speciali e nella ricerca, ciò che è condiviso da sopra ha un segno più leggero'],
+      ['While you scroll, the head of the page (and the selection bar) gets a light shadow, to show that the list passes under it; at the top, none', 'Mentre scorri, la testata della pagina (e la barra della selezione) ha una leggera ombra, per far vedere che l’elenco ci passa sotto; in cima, nessuna'],
+      ['A folder can have a link to share too: anyone with it browses the folder and the folders inside it (read only), previews its files, downloads them one by one or the whole folder as a ZIP. Turning the link off stops it at once; the scheduled release and the end of availability work as for files; «Shared by link» lists folders too', 'Anche una cartella può avere un link da condividere: chi lo ha sfoglia la cartella e le cartelle che contiene (in sola lettura), vede l’anteprima dei file, li scarica uno per uno o scarica tutta la cartella in ZIP. Spegnendo il link smette subito di funzionare; il rilascio programmato e la fine della disponibilità funzionano come per i file; «Condivisi con link» elenca anche le cartelle'],
+      ['The section «SavOffice apps» of My drive folds away with its arrow, and stays as you left it', 'La sezione «App di SavOffice» del Mio drive si riduce con la sua freccia, e resta come l’hai lasciata'],
+      ['A PDF in the preview is drawn by SavPdfs (pages, zoom, page number), no longer by the viewer of the browser; the pages of share links too', 'Un PDF nell’anteprima è disegnato da SavPdfs (pagine, zoom, numero di pagina), non più dal visualizzatore del browser; anche nelle pagine dei link condivisi'],
+      ['Share links: choosing «At a time» also shows the time and the countdown (untick it if you prefer); the settings are saved by themselves (no more «Apply» to remember); an end of availability can be brought forward with «Expire now»; an expired link has its own red icon in the drive, and its date is written out', 'Link condivisi: scegliendo «A un orario» vengono mostrati anche orario e conto alla rovescia (togli la spunta se preferisci); le impostazioni si salvano da sole (niente più «Applica» da ricordare); la fine della disponibilità si può anticipare con «Fai scadere ora»; un link scaduto ha la sua icona rossa nel drive, e la data è scritta per esteso'],
+      ['The menu says «Share with people», «Share with a link» and «Temporary link», one after the other', 'Il menu dice «Condividi con persone», «Condividi con un link» e «Link temporaneo», uno dopo l’altro'],
+      ['A folder or file you shared shows how, always in the corner of its picture: people and link, each a button that opens its window; under the name stays only your level on what is shared with you', 'Una cartella o un file che hai condiviso mostra come, sempre nell’angolo della sua anteprima: persone e link, ciascuno un pulsante che apre la sua finestra; sotto il nome resta solo il tuo livello su ciò che è condiviso con te'],
+      ['Each permission says whether it lets the person download; «No access» and «As above» have their icon too', 'Ogni permesso dice se consente di scaricare; anche «Nessun accesso» e «Come sopra» hanno la loro icona'],
+      ['«Create with SavOffice» folds away too, and stays as you left it; the head of the page (where you are, sort, view) stays at the top while you scroll', '«Crea con SavOffice» si può ridurre anch’essa, e resta come l’hai lasciata; la testata della pagina (dove sei, ordinamento, vista) resta in alto mentre scorri'],
+    ],
+  },
+  {
+    v: '1.1.5', date: '2026-12-02', items: [
+      ['The folder SavPdfs in My drive is the folder of that app, as the one of SavPhotos: with its icon among the apps, its name and place kept (SavPdfs finds it so) and «Open in SavPdfs» in its menu', 'La cartella SavPdfs del Mio drive è la cartella di quell’app, come quella di SavPhotos: con la sua icona tra le app, nome e posto bloccati (così SavPdfs la ritrova) e «Apri in SavPdfs» nel suo menu'],
+      ['A PDF opens in its preview, as every file; «View or edit in SavPdfs» (also in its menu and with the right click) opens it there, to read it and change it with «Edit»; .savpdf files belong to SavPdfs', 'Un PDF si apre nella sua anteprima, come ogni file; «Visualizza o modifica in SavPdfs» (anche nel suo menu e con il clic destro) lo apre lì, per leggerlo e cambiarlo con «Modifica»; i file .savpdf sono di SavPdfs'],
+      ['The time of a scheduled share or of the end of a link says its time zone (the one of your device)', 'L’orario di una condivisione programmata o della fine di un link indica il suo fuso orario (quello del tuo dispositivo)'],
+      ['Right-click menu of files and folders: «Copy», «Cut» and «Paste» (into a folder, or the folder that is open), next to «Move»; «Duplicate» makes the copy right there. Each one only on what allows it; ⌘/Ctrl+C, X and V do the same on the selection', 'Menu del clic destro di file e cartelle: «Copia», «Taglia» e «Incolla» (in una cartella, o nella cartella aperta), accanto a «Sposta»; «Duplica» crea la copia lì accanto. Ognuna solo su ciò che la permette; ⌘/Ctrl+C, X e V fanno lo stesso sulla selezione'],
+      ['Your pictures, videos and spreadsheets can be chosen from the other apps of SavOffice («From SavDrive»)', 'Le tue immagini, i video e i fogli di calcolo si possono scegliere dalle altre app di SavOffice («Da SavDrive»)'],
+      ['Temporary links: a download asked «from the second byte on» is counted like any other', 'Link temporanei: un download chiesto «dal secondo byte in poi» è contato come gli altri'],
+      ['Sign-in: the failed attempts are no longer cleared by a successful one, and the links in the emails always lead to this site', 'Accesso: i tentativi falliti non vengono più azzerati da uno riuscito, e i link nelle email portano sempre a questo sito'],
+    ],
+  },
+  {
+    v: '1.1.4', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '1.1.3', date: '2026-11-28', items: [
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '1.1.2', date: '2026-11-28', items: [
+      ['On phones and tablets the places are in the bar at the bottom, as in every app of SavOffice; when they do not all fit, “More” opens an action sheet with the others', 'Su telefoni e tablet le sezioni sono nella barra in basso, come in ogni app di SavOffice; quando non ci stanno tutte, «Altro» apre un foglio di azioni con le altre'],
+    ],
+  },
+  {
+    v: '1.1.1', date: '2026-11-28', items: [
+      ['Fixed: on phones and tablets every place (Trash, Temporary, Recent, Starred…) starts at the top of the page again, not halfway down', 'Corretto: su telefoni e tablet ogni sezione (Cestino, Temporanei, Recenti, Speciali…) torna a cominciare in cima alla pagina, non a metà'],
+    ],
+  },
+  {
+    v: '1.1.0', date: '2026-11-28', items: [
+      ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+      ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu. On phones and tablets a long press opens it; it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser. Su telefoni e tablet si apre con una pressione prolungata; non toglie mai il cursore dal testo che stai scrivendo'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-11-27', items: [
+      ['Temporary files, as with WeTransfer: upload files only for a link, or make a link to files and folders of the drive; it expires (1 hour to 30 days, or a date), with an optional password, limit of downloads, email at each download and message. Who receives it downloads without an account (many files as a ZIP or one by one); the files uploaded for it are deleted when it ends. The place Temporary lists the links: time left, downloads, copy, extend, revoke', 'File temporanei, come con WeTransfer: carica file solo per un link, oppure crea un link a file e cartelle del drive; scade (da 1 ora a 30 giorni, o una data), con password, limite di download, email a ogni download e messaggio facoltativi. Chi lo riceve scarica senza account (più file in uno ZIP o uno per uno); i file caricati apposta vengono eliminati quando finisce. Il luogo Temporanei elenca i link: tempo rimasto, download, copia, prolunga, revoca'],
+      ['First version: files and folders, uploads of any size (folders too, by dragging them in), previews of pictures, PDF, videos, music and text', 'Prima versione: file e cartelle, caricamenti di qualsiasi dimensione (anche intere cartelle, trascinandole), anteprime di immagini, PDF, video, musica e testo'],
+      ['New documents, spreadsheets, presentations, books, whiteboards and notebooks of SavOffice, made in the drive and opened in their app', 'Nuovi documenti, fogli di calcolo, presentazioni, libri, lavagne e quaderni di SavOffice, creati nel drive e aperti nella loro app'],
+      ['In each app the cloud next to the grid of the apps saves the file back into the drive, or a copy of any document', 'In ogni app la nuvola accanto alla griglia delle app salva il file nel drive, o una copia di qualsiasi documento'],
+      ['500 MB for each person, one space for the whole of SavOffice (every app counts in it); the admins choose the space of everyone (also unlimited), and activate or deactivate accounts', '500 MB per ogni persona, un solo spazio per tutta SavOffice (ogni app conta); gli amministratori scelgono lo spazio di ciascuno (anche illimitato) e attivano o disattivano gli account'],
+      ['Folders and files shared with people, with six levels (view, read, comment, write, move, delete), inherited by the folders inside and with exceptions lower down; comments; Shared with me', 'Cartelle e file condivisi con persone, con sei livelli (visione, lettura, commento, scrittura, spostare, eliminare), ereditati dalle cartelle interne e con eccezioni più in basso; commenti; Condivisi con me'],
+      ['Previews in the cards (pictures, text and JSON, documents, spreadsheets and slides of SavOffice), off at first, turned on in Settings; every file opens its preview first, with Open in, Download and Delete', 'Anteprime nelle schede (immagini, testo e JSON, documenti, fogli e slide di SavOffice), spente all’inizio, si accendono nelle Impostazioni; ogni file apre prima la sua anteprima, con Apri in, Scarica ed Elimina'],
+      ['A panel of details on the right (dates, place, author, size, the last change inside a folder, where and when a photo was taken); a file with the same name asks whether to replace it or keep both; files can be dropped anywhere on the page', 'Un pannello dei dettagli a destra (date, posizione, autore, dimensione, ultima modifica dentro una cartella, dove e quando è stata scattata una foto); un file con lo stesso nome chiede se sostituirlo o tenerli entrambi; i file si rilasciano ovunque nella pagina'],
+      ['What is inside ZIP, TAR, TAR.GZ and RAR archives, shown as a tree in the preview and in the cards, without extracting anything', 'Il contenuto degli archivi ZIP, TAR, TAR.GZ e RAR, mostrato ad albero nell\'anteprima e nelle schede, senza estrarre nulla'],
+      ['Starred, recent, trash for 30 days, links to share a file, coloured folders', 'Speciali, recenti, cestino per 30 giorni, link per condividere un file, cartelle colorate'],
+      ['Vault: a place in the side menu where files and their names are encrypted in your browser (end to end), opened with a PIN of 6 or 8 digits asked every time (or remembered for 30 minutes); a recovery password, made by the system and shown once, sets a new PIN; without both, a reset deletes the content after 30 days unless stopped; it counts in the space, has no previews on the server, no search and no sharing', 'Vault: un luogo nel menu laterale dove file e nomi sono cifrati nel tuo browser (end-to-end), aperto con un PIN di 6 o 8 cifre chiesto ogni volta (o ricordato per 30 minuti); una password di ripristino, generata dal sistema e mostrata una volta, imposta un nuovo PIN; senza entrambi, un ripristino elimina il contenuto dopo 30 giorni se non lo annulli; conta nello spazio, niente anteprime sul server, niente ricerca né condivisione'],
+    ],
+  },
+];

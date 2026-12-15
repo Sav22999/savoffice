@@ -1,0 +1,17 @@
+# SavDrive — WebDAV (index.php): every path under dav/ is answered by index.php, which needs the password of the client
+# (Authorization: PHP under CGI/FastCGI does not get it by itself) and every method of WebDAV.
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteCond %{REQUEST_URI} !/index\.php$
+  RewriteRule ^ index.php [L]
+</IfModule>
+
+# big files from Finder: no time limit of PHP's own (the body is read in pieces, never kept in memory)
+<IfModule mod_php.c>
+  php_value max_execution_time 0
+  php_value enable_post_data_reading 0
+</IfModule>

@@ -1,0 +1,54 @@
+---
+title: Gestire i tuoi PDF
+summary: Rinominare, mettere tra i preferiti, spostare nel cestino, ripristinare ed eliminare i PDF, e trovarli in SavDrive.
+category: organise
+order: 10
+keywords: rinominare, preferiti, stella, cestino, eliminare, ripristinare, ordinare, savdrive
+---
+
+I tuoi PDF vivono in SavDrive: SavPdfs ne tiene l’elenco, la pagina a cui eri, i preferiti e i segnalibri. Quello che fai qui a un PDF (rinominarlo, cestinarlo, ripristinarlo) succede anche al suo file in SavDrive.
+
+## Rinominare
+
+- Dalla home: [[more]] sulla scheda → [[rename]], scrivi il nome e conferma.
+- Dal visualizzatore: premi il nome in alto, scrivi e premi [[key:Enter]] ([[key:Esc]] annulla).
+
+Se SavDrive non si raggiunge compare **Rinominato qui; non è stato possibile raggiungere SavDrive per rinominare il file.**
+
+## I preferiti
+
+- Premi la stella sulla scheda, oppure [[more]] → [[star]].
+- Nel visualizzatore premi [[icon:star|Preferito]] nella barra.
+
+I preferiti sono nella sezione [[icon:star|Preferiti]]. Per toglierne uno premi di nuovo la stella o **Togli dai preferiti**.
+
+## Ordinare e vedere
+
+Sopra l’elenco scegli l’**Ordine** (**Ultima apertura**, **Data di aggiunta**, **Nome**) e passa dalle anteprime all’elenco con [[view-list]] / [[view-grid]]. SavPdfs ricorda la scelta. La sezione [[recent]] è sempre in ordine di ultima apertura.
+
+## Spostare nel cestino
+
+1. Premi [[more]] sulla scheda → [[to-trash]].
+2. Compare **Spostato nel cestino**, con [[undo]] per tornare indietro subito.
+
+Il PDF va anche nel cestino di SavDrive, che lo elimina dopo 30 giorni.
+
+## Il cestino
+
+Nella sezione [[icon:trash|Cestino]]:
+
+- premi un PDF, o [[more]] → [[restore]], per rimetterlo tra i tuoi PDF (un PDF nel cestino non si apre: SavPdfs chiede prima di ripristinarlo);
+- [[more]] → [[delete-forever]]: il PDF esce da SavPdfs per sempre, con i suoi segnalibri;
+- **Svuota ora**: tutti i PDF del cestino escono da SavPdfs per sempre.
+
+> [!note]
+> Con **Elimina per sempre** e **Svuota ora** i file restano nel cestino di SavDrive finché SavDrive non li elimina. Vedi [Il cestino](help:savoffice/trash).
+
+## Trovarli in SavDrive
+
+- [[more]] sulla scheda → [[icon:hard-drive|Mostra in SavDrive]] apre SavDrive nella cartella del file.
+- I PDF aperti dal dispositivo sono nella cartella **SavPdfs** di SavDrive; quelli aperti da SavDrive restano dove erano.
+
+## Scaricare
+
+[[more]] sulla scheda → [[download]] scarica il PDF senza aprirlo. Per altri modi vedi [Salvare, scaricare e stampare](help:savpdfs/save-and-print).

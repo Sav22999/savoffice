@@ -1,0 +1,14 @@
+Email, telefoni, indirizzi e compleanni delle persone che conosci, in gruppi e senza doppioni. Entrano ed escono come vCard e CSV di Google e Outlook, e le altre app di SavOffice li trovano: SavMail suggerisce i destinatari, SavCalendar ricorda i compleanni. Ha lo stesso account delle altre app di SavOffice.
+
+• Senza doppioni: lo stesso contatto scritto due volte viene trovato e unito con un tocco
+• Entrano ed escono interi: vCard 3.0 e 4.0, CSV di Google e Outlook, senza perdere niente
+• Tutto quello che serve: email, telefoni, indirizzi e compleanni, con le loro etichette
+• In ordine: gruppi, preferiti, ricerca veloce, ordine per nome o cognome
+• Le altre app li trovano: SavMail suggerisce i destinatari, SavCalendar ricorda i compleanni
+• Apre e salva: .savcon, vCard, CSV
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

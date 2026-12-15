@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <defs>
+        <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffc19f"/>
+            <stop offset="1" stop-color="#ee7d14"/>
+        </linearGradient>
+        <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#d86f00"/>
+            <stop offset="1" stop-color="#ad5b0d"/>
+        </linearGradient>
+    </defs>
+    <!-- an S made of two pieces, as in the other apps of SavOffice: a clock and the times proposed, one of them taken;
+         below, the people who answered the poll and the tick of the time that suits everyone, in the yellow of the suite -->
+    <path d="M20.500 4H53a5 5 0 0 1 5 5v17.500a5 5 0 0 1-5 5H20.500A13.750 13.750 0 0 1 20.500 4z" fill="url(#a)"/>
+    <circle cx="20.500" cy="17.750" r="7.200" fill="#fff"/>
+    <path d="M20.500 13.600v4.400l2.900 1.900" fill="none" stroke="#ee7d14" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="32" y="10.800" width="9" height="5.400" rx="2.200" fill="#fff" fill-opacity=".55"/>
+    <rect x="43.500" y="10.800" width="9" height="5.400" rx="2.200" fill="#fff"/>
+    <rect x="32" y="19.300" width="9" height="5.400" rx="2.200" fill="#fff" fill-opacity=".55"/>
+    <rect x="43.500" y="19.300" width="9" height="5.400" rx="2.200" fill="#fff" fill-opacity=".55"/>
+    <path d="M43.500 60H11a5 5 0 0 1-5-5V37.500a5 5 0 0 1 5-5h32.500a13.750 13.750 0 0 1 0 27.500z" fill="url(#b)"/>
+    <g stroke="#ad5b0d" stroke-width="1.800">
+        <circle cx="15.500" cy="46.250" r="5.200" fill="#fff2eb"/>
+        <circle cx="23" cy="46.250" r="5.200" fill="#fff9f5"/>
+        <circle cx="30.500" cy="46.250" r="5.200" fill="#fff"/>
+    </g>
+    <path d="M38.800 46.300l3.800 3.800 7.200-7.700" fill="none" stroke="#ffd166" stroke-width="4.400" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <defs>
+        <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e94b4f"/>
+            <stop offset="1" stop-color="#a5162b"/>
+        </linearGradient>
+        <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f6f1ee"/>
+            <stop offset="1" stop-color="#dcd2cd"/>
+        </linearGradient>
+    </defs>
+    <!-- an S made of two pieces, as in the other apps of SavOffice: above, the file open as in a reader, two pages side by side;
+         below, on a light piece, a page between the marks of a cut: the pages that are edited, cropped, turned -->
+    <path d="M20.500 4H53a5 5 0 0 1 5 5v17.500a5 5 0 0 1-5 5H20.500A13.750 13.750 0 0 1 20.500 4z" fill="url(#a)"/>
+    <rect x="21" y="9" width="14" height="18" rx="1.800" fill="#fff"/>
+    <rect x="37" y="9" width="14" height="18" rx="1.800" fill="#fff" fill-opacity=".85"/>
+    <path d="M24 13.500h8M24 16.800h8M24 20.100h5M40 13.500h8M40 16.800h8M40 20.100h8M40 23.400h4" stroke="#a5162b" stroke-opacity=".55" stroke-width="1.500" stroke-linecap="round"/>
+    <path d="M43.500 60H11a5 5 0 0 1-5-5V37.500a5 5 0 0 1 5-5h32.500a13.750 13.750 0 0 1 0 27.500z" fill="url(#b)"/>
+    <path d="M13 41.500v-3.500h3.500M40 38h3.500v3.500M43.500 50.500v3.500H40M16.500 54H13v-3.500" fill="none" stroke="#a5162b" stroke-width="2.600" stroke-linecap="round"/>
+    <rect x="18" y="41" width="20" height="10" rx="1.400" fill="#a5162b" fill-opacity=".14"/>
+    <path d="M21 44.500h13M21 47.600h9" stroke="#a5162b" stroke-opacity=".7" stroke-width="1.600" stroke-linecap="round"/>
+</svg>

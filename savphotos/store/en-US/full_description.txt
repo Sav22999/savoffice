@@ -1,0 +1,13 @@
+The photos and videos of SavDrive in a gallery sorted by day: the backup of a phone or a computer skips the duplicates and keeps the date they were taken, a full-screen viewer shows them one after another, and albums are shared with a link. It recognises faces and people in your browser, shows places on a map, makes memories and has Vault albums, encrypted. It uses the account and the space of SavDrive.
+
+• Day by day: photos and videos in a gallery sorted by the date they were taken
+• The backup skips duplicates: upload from phone or computer without re-adding what’s there, keeping the date
+• A folder becomes an album: whole folders too, with a cover and a link to share
+• Full-screen viewer: shows them one after another; favourites, videos and search
+• In SavDrive’s space: same account and same space, with no new sign-up
+• Opens and saves: JPEG, PNG, HEIC, MP4, ZIP
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

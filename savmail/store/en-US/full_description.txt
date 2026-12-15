@@ -1,0 +1,13 @@
+The email addresses of any provider, Gmail, Outlook, Yahoo, iCloud, Aruba, Libero or any IMAP mailbox, in one app: each address with its own folders, and the folders of all of them together. Read, reply and forward with attachments; drafts stay in the mailbox itself. The passwords of the mailboxes are encrypted on your devices. It shares the account with the other apps of SavOffice.
+
+• All your mail together: Gmail, Outlook, Yahoo, iCloud, Aruba or any IMAP in one inbox
+• Up to 10 addresses: from any provider, Microsoft sign-in too
+• Passwords encrypted on your devices: the mailbox passwords never leave your devices; there’s a recovery code
+• Reply and forward: reply, reply all and forward with attachments; drafts stay in the mailbox
+• A name and signature per address: each mailbox’s folders and all of them together
+• Opens and saves: EML, attachments
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

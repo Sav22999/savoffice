@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Privacy · SavPhotos</title>
+    <meta content="#946c00" name="theme-color">
+    <link rel="icon" href="icons/favicon.ico" sizes="32x32">
+    <link href="icons/favicon.svg" rel="icon" type="image/svg+xml">
+    <style>
+        @font-face { font-family: Inter; src: url(../assets/fonts/inter-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+        :root { color-scheme: light dark; }
+        body { margin: 0; background: light-dark(#f9f8f1, #13110d); color: light-dark(#231c0b, #f0ecdd); font: 1rem/1.65 Inter, system-ui, sans-serif; }
+        main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+        h1 { font-size: 1.9rem; letter-spacing: -.02em; line-height: 1.2; }
+        h2 { font-size: 1.1rem; margin: 1.8rem 0 .4rem; }
+        a { color: light-dark(#946c00, #e4c600); }
+        .note { padding: .8rem 1rem; border-left: 4px solid #d5ad00; background: light-dark(#fff, #1c1914); }
+        .en { margin-top: 3.5rem; border-top: 1px solid light-dark(#e5dec6, #373120); }
+        li { margin: .3rem 0; }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="./">← SavPhotos</a></p>
+    <h1>Informativa sulla privacy</h1>
+    <p>SavPhotos è un’applicazione web di Saverio Morelli per vedere, mettere al sicuro e raccogliere in album le foto e i
+        video, parte di SavOffice. Funziona dentro SavDrive: usa il tuo account, il tuo spazio e i tuoi file di SavDrive, la
+        cui <a href="../savdrive/privacy.html">informativa</a> vale anche qui. Questa è l’informativa sul trattamento dei
+        dati personali ai sensi del Regolamento (UE) 2016/679 (GDPR) per quello che SavPhotos aggiunge. Ultimo
+        aggiornamento: 12 dicembre 2026.</p>
+    <p class="note"><strong>Valore legale: solo il testo in italiano.</strong> La <a href="#en">versione in inglese</a> è una copia di cortesia, senza valore legale: in caso di differenze o dubbi prevale sempre l’italiano.</p>
+
+    <h2>Titolare del trattamento</h2>
+    <p>Saverio Morelli — <a href="https://www.saveriomorelli.com">www.saveriomorelli.com</a>. Per qualsiasi richiesta:
+        <a href="https://www.saveriomorelli.com/contact-me/email/">modulo di contatto</a>.</p>
+
+    <h2>Quali dati trattiamo</h2>
+    <ul>
+        <li><b>Le foto e i video:</b> sono file del tuo SavDrive. Quelli che carichi da SavPhotos vanno nella cartella
+            «SavPhotos» del tuo drive, divisi per anno, e occupano il tuo spazio come ogni altro file.</li>
+        <li><b>Quello che si legge dalle foto:</b> i file restano come li hai caricati, con tutte le informazioni che
+            contengono (EXIF, IPTC). Per ordinarle, mostrarne i dettagli e permettere la ricerca, SavPhotos legge da ogni
+            foto e video la data e il fuso orario di scatto, le dimensioni, la durata, fotocamera, obiettivo ed
+            esposizione, autore, didascalia e parole chiave e, se la foto li contiene, le coordinate e l’altitudine del
+            luogo di scatto (GPS). Dalle coordinate il nostro server ricava il nome della località, della regione e del
+            paese usando un elenco di località conservato sul server stesso (GeoNames): le coordinate non vengono inviate
+            ad altri servizi. Viene conservata anche la data di ultima modifica che il file aveva sul tuo dispositivo.</li>
+        <li><b>Duplicati</b> (attivo salvo che tu lo disattivi nelle impostazioni): dopo il caricamento il server calcola
+            per ogni foto un’impronta del contenuto (SHA-256) e una piccola impronta dell’aspetto dell’immagine, per
+            trovare le copie della stessa foto. Le impronte non permettono di ricostruire la foto. Sei tu a decidere quali
+            copie spostare nel cestino.</li>
+        <li><b>Riconoscimento facciale</b> (attivo salvo che tu lo disattivi nelle impostazioni): i volti vengono cercati
+            <b>nel tuo browser</b>, con un modello aperto (face-api, licenza MIT) servito da SavPhotos stesso; le foto non
+            vengono inviate ad altri servizi. Per ogni volto trovato il server conserva la sua posizione nella foto, una
+            piccola immagine del volto, la persona a cui appartiene e una sequenza di 128 numeri che ne descrive i tratti,
+            usata solo per riunire i volti della stessa persona nel tuo account. Chi decide di chi è ogni volto lo scegli
+            nelle impostazioni (Dove vengono riconosciuti i volti): di base <b>solo il tuo dispositivo</b>, che per
+            confrontarli scarica dal server le impronte delle persone del tuo account e il server non confronta mai i
+            volti; oppure <b>il dispositivo e il server</b>, e allora è il server a confrontare le impronte di ogni nuovo
+            volto con quelle delle persone del tuo account. Questi dati possono essere dati biometrici (art. 9 GDPR): li
+            vedi solo tu, non vengono mai confrontati con quelli di altri account né usati per altro. Disattivando il
+            riconoscimento facciale vengono cancellati subito tutti i volti, le persone e i loro nomi.</li>
+        <li><b>Persone e SavContacts:</b> i nomi che dai alle persone, quale di esse sei tu («Sono io») e, se lo scegli, il collegamento a un contatto di
+            SavContacts. Quando dai un nuovo nome, SavPhotos può creare il contatto in SavContacts (puoi togliere la
+            spunta ogni volta, o disattivarlo nelle impostazioni); il contatto segue l’<a
+            href="../savcontacts/privacy.html">informativa di SavContacts</a> e resta anche se poi cancelli la persona in
+            SavPhotos.</li>
+        <li><b>Impronte dei file:</b> quando carichi, il tuo browser calcola un’impronta (SHA-256) di ogni file per
+            riconoscere quelli già presenti e non rimandarli; l’impronta non permette di ricostruire il file.</li>
+        <li><b>Anteprime:</b> piccole immagini delle foto e dei video, create dal server o dal tuo browser, conservate
+            accanto ai file e cancellate con loro.</li>
+        <li><b>Album:</b> i nomi degli album, quali foto contengono, la copertina e se hanno un link di condivisione.</li>
+        <li><b>Impostazioni e visite:</b> le tue preferenze di SavPhotos e la data dell’ultima apertura, che vedono gli
+            amministratori.</li>
+    </ul>
+    <p>Nessuna pubblicità, nessuna profilazione, nessuna statistica di terzi.</p>
+
+    <h2>Chi vede le tue foto</h2>
+    <p>Solo tu, e chi riceve il link di un album che hai condiviso: chi ha il link vede le foto dell’album (anche quelle
+        aggiunte dopo), il nome dell’album e il tuo nome, e può scaricare i file originali, con le informazioni che
+        contengono, compreso il luogo di scatto se presente. Spegnendo il link smette di funzionare. Gli amministratori
+        decidono chi può usare SavPhotos e vedono, per ogni account, quante foto e album ha e quanto spazio occupano: mai le
+        foto, i loro nomi o gli album.</p>
+
+    <h2>Mappe</h2>
+    <p>Le mappe di SavPhotos sono disegnate nel tuo browser con dati conservati sul nostro server (Natural Earth, di
+        pubblico dominio, e GeoNames, licenza CC BY 4.0): aprendo una mappa nessuna richiesta parte verso altri servizi e
+        nessuno al di fuori di SavOffice riceve le coordinate delle tue foto.</p>
+    <p>Solo se attivi nelle impostazioni «Mappe più precise con OpenStreetMap» (disattivato salvo tua scelta), il tuo
+        browser chiede le immagini della mappa ai server della <a href="https://osmfoundation.org">OpenStreetMap
+        Foundation</a> (Regno Unito, paese con decisione di adeguatezza della Commissione europea): ricevono il tuo
+        indirizzo IP e le zone della mappa che guardi, comprese quelle dove sono state scattate le foto che apri, ma non
+        le foto né il tuo account. Per quei dati vale l’<a href="https://osmfoundation.org/wiki/Privacy_Policy">informativa
+        della OpenStreetMap Foundation</a>. Disattivandolo, le mappe tornano a essere disegnate senza altri servizi.</p>
+
+    <h2>Le persone nelle tue foto</h2>
+    <p>Usando il riconoscimento facciale tratti i volti delle persone ritratte nelle tue foto. Se lo usi per la tua vita
+        privata e familiare vale l’esenzione dell’art. 2.2.c GDPR; altrimenti sei tu a dover avere una base giuridica,
+        in particolare il consenso delle persone ritratte. Puoi disattivarlo in qualsiasi momento: i dati dei volti
+        vengono cancellati subito.</p>
+
+    <h2>Basi giuridiche e conservazione</h2>
+    <p>Fornire il servizio richiesto (art. 6.1.b) e proteggerlo da abusi (art. 6.1.f); per il riconoscimento facciale,
+        la tua scelta di tenerlo attivo, che puoi revocare in ogni momento disattivandolo (artt. 6.1.a e 9.2.a). I dati restano finché esiste
+        l’account di SavDrive o finché li elimini: una foto spostata nel cestino di SavDrive sparisce da SavPhotos e dagli
+        album, e dopo 30 giorni viene cancellata per sempre insieme a ciò che SavPhotos ne aveva letto. Eliminando
+        l’account di SavDrive si cancella subito tutto. Il servizio è ospitato nell’Unione europea.</p>
+
+    <h2>Chi risponde dei contenuti</h2>
+    <p>Quello che carichi o condividi in SavPhotos, comprese le immagini di altre persone, lo decidi tu e ne rispondi tu: devi avere il diritto di caricarlo e di condividerlo. Saverio Morelli lo conserva e lo elabora solo per far funzionare il servizio, non lo usa per altro e non risponde di ciò che gli utenti fanno con il servizio o al suo interno: ognuno si prende la responsabilità delle proprie azioni. I dettagli sono nei <a href="terms.html">termini d’uso</a>.</p>
+    <h2>I tuoi diritti</h2>
+    <p>Accesso, rettifica, cancellazione, limitazione, opposizione e portabilità: dalle Impostazioni di SavPhotos scarichi
+        i dati di SavPhotos (album, impostazioni, ciò che è stato letto dalle foto), da SavDrive scarichi ogni file ed elimini
+        l’account; oppure scrivici. Puoi presentare reclamo al
+        <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+    <h2 data-gdpr="common">Altre informazioni (artt. 13 e 14 GDPR)</h2>
+    <ul>
+        <li><strong>Fornitori</strong>: il fornitore dell’hosting, Aruba S.p.A. (Italia), agisce come responsabile del trattamento (art. 28 GDPR); gli altri soggetti eventualmente coinvolti sono indicati sopra. I dati non vengono venduti né usati per pubblicità.</li>
+        <li><strong>Trasferimenti fuori dall’UE</strong>: i dati restano nell’Unione europea.</li>
+        <li><strong>Obbligo di fornire i dati</strong>: i dati dell’account di SavDrive sono necessari per usare il servizio; foto, album e il resto sono facoltativi.</li>
+        <li><strong>Decisioni automatizzate</strong>: nessuna decisione basata unicamente su un trattamento automatizzato, profilazione compresa (art. 22 GDPR).</li>
+        <li><strong>Età</strong>: per creare un account servono almeno 14 anni; sotto, serve il consenso di chi esercita la responsabilità genitoriale (art. 8 GDPR e art. 2-quinquies del Codice privacy, D.Lgs. 196/2003).</li>
+        <li><strong>Cookie e memoria locale</strong>: solo quelli tecnici, strettamente necessari al funzionamento (il cookie di sessione di SavDrive, le preferenze nel browser), che non richiedono consenso (art. 122 del Codice privacy; Linee guida del Garante sui cookie del 10 giugno 2021); nessun cookie di profilazione, pubblicitario o statistico di terze parti.</li>
+        <li><strong>Diritti e reclamo</strong>: accesso, rettifica, cancellazione, limitazione, portabilità e opposizione (artt. 15–22 GDPR), dal <a href="https://www.saveriomorelli.com/contact-me/">modulo di contatto</a>; puoi presentare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a> o rivolgerti all’autorità giudiziaria.</li>
+        <li><strong>Termini e segnalazioni</strong>: valgono i <a href="https://www.savoffice.eu/terms/?lang=it">termini d’uso di SavOffice</a>, con le regole per segnalare contenuti illeciti e contestare le decisioni (Digital Services Act, Regolamento UE 2022/2065).</li>
+    </ul>
+
+    <section class="en" id="en" lang="en">
+        <h2>Privacy notice (courtesy copy)</h2>
+        <p class="note"><strong>Courtesy copy.</strong> Only the Italian text above is legally binding; this English version has no legal value and, if the two differ, the Italian text always prevails.</p>
+        <p>SavPhotos is a web application by Saverio Morelli to see, keep safe and gather into albums photos and videos,
+            part of SavOffice. It works inside SavDrive: it uses your account, your space and your files of SavDrive, whose
+            <a href="../savdrive/privacy.html">notice</a> applies here too. This notice covers what SavPhotos adds. Last
+            updated: 12 December 2026.</p>
+        <h2>Controller</h2>
+        <p>Saverio Morelli — <a href="https://www.saveriomorelli.com">www.saveriomorelli.com</a>,
+            <a href="https://www.saveriomorelli.com/contact-me/email/">contact form</a>.</p>
+        <h2>What we process</h2>
+        <ul>
+            <li><b>Photos and videos:</b> they are files of your SavDrive. Those you upload from SavPhotos go into the
+                folder “SavPhotos” of your drive, by year, and use your space like any other file.</li>
+            <li><b>What is read from the photos:</b> files stay as you uploaded them, with all the information they hold
+                (EXIF, IPTC). To order them, show their details and let you search, SavPhotos reads from every photo and
+                video the date and time zone taken, the size, the length, camera, lens and exposure, author, caption and
+                keywords and, when the photo has them, the coordinates and altitude of where it was taken (GPS). From the
+                coordinates our server finds the name of the town, region and country with a list of places kept on the
+                server itself (GeoNames): coordinates are not sent to other services. The date the file was last modified
+                on your device is kept too.</li>
+            <li><b>Duplicates</b> (on unless you turn it off in the settings): after an upload the server computes for each
+                photo a fingerprint of its content (SHA-256) and a small fingerprint of what the picture looks like, to
+                find copies of the same photo. The photo cannot be rebuilt from them. You decide which copies go to the
+                trash.</li>
+            <li><b>Face recognition</b> (on unless you turn it off in the settings): faces are found <b>in your browser</b>,
+                with an open model (face-api, MIT licence) served by SavPhotos itself; photos are not sent to other
+                services. For each face found the server keeps where it is in the photo, a small picture of the face, the
+                person it belongs to and a sequence of 128 numbers describing its features, used only to bring together the
+                faces of the same person in your account. You choose in the settings who decides whose each face is (Where
+                faces are recognised): by default <b>only your device</b>, which downloads the fingerprints of the people
+                of your account from the server to compare them, and the server never compares faces; or <b>your device and
+                the server</b>, and then the server compares the fingerprint of each new face with those of the people of
+                your account. These may be biometric data (art. 9 GDPR): only you see them, they are never compared with
+                other accounts or used for anything else. Turning face recognition off deletes at once every face, person
+                and name.</li>
+            <li><b>People and SavContacts:</b> the names you give to people, which of them is you (“This is me”) and, if you choose, the link to a contact of
+                SavContacts. When you give a new name, SavPhotos can create the contact in SavContacts (you can untick it
+                each time, or turn it off in the settings); the contact follows the <a
+                href="../savcontacts/privacy.html">notice of SavContacts</a> and stays even if you later delete the person
+                in SavPhotos.</li>
+            <li><b>Fingerprints of files:</b> when you upload, your browser computes a fingerprint (SHA-256) of every file
+                to recognise those already there and not send them again; the file cannot be rebuilt from it.</li>
+            <li><b>Previews:</b> small pictures of photos and videos, made by the server or your browser, kept next to the
+                files and deleted with them.</li>
+            <li><b>Albums:</b> their names, which photos they contain, the cover and whether they have a share link.</li>
+            <li><b>Settings and visits:</b> your preferences of SavPhotos and the date it was last opened, which the
+                administrators see.</li>
+        </ul>
+        <p>No ads, no profiling, no third-party statistics.</p>
+        <h2>Who sees your photos</h2>
+        <p>Only you, and whoever gets the link of an album you shared: with the link one sees the photos of the album
+            (also those added later), its name and your name, and can download the original files, with the information
+            they hold, including where they were taken if present. Turning the link off stops it. Administrators decide who
+            can use SavPhotos and see, for each account, how many photos and albums it has and how much space they use:
+            never the photos, their names or the albums.</p>
+        <h2>Maps</h2>
+        <p>The maps of SavPhotos are drawn in your browser with data kept on our server (Natural Earth, public domain, and
+            GeoNames, CC BY 4.0 licence): opening a map sends no request to other services and nobody outside SavOffice
+            receives the coordinates of your photos.</p>
+        <p>Only if you turn on “More detailed maps with OpenStreetMap” in the settings (off unless you choose it), your
+            browser asks the servers of the <a href="https://osmfoundation.org">OpenStreetMap Foundation</a> (United
+            Kingdom, a country with an adequacy decision of the European Commission) for the pictures of the map: they
+            receive your IP address and the areas of the map you look at, including those where the photos you open were
+            taken, but not the photos or your account. For that data the <a
+            href="https://osmfoundation.org/wiki/Privacy_Policy">notice of the OpenStreetMap Foundation</a> applies.
+            Turning it off makes the maps drawn again without other services.</p>
+        <h2>The people in your photos</h2>
+        <p>Using face recognition you process the faces of the people in your photos. If you use it for your private and
+            family life the exemption of art. 2.2.c GDPR applies; otherwise you must have a legal basis yourself, in
+            particular the consent of the people portrayed. You can turn it off at any time: face data is deleted at
+            once.</p>
+        <h2>Legal bases and retention</h2>
+        <p>Providing the service you ask for (art. 6.1.b) and protecting it from abuse (art. 6.1.f); for face recognition,
+            your choice to keep it on, which you can withdraw at any time by turning it off (arts. 6.1.a and 9.2.a). Data stays as long as
+            the SavDrive account exists or until you delete it: a photo moved to the trash of SavDrive leaves SavPhotos and
+            the albums, and after 30 days it is deleted for ever with what SavPhotos read from it. Deleting the SavDrive
+            account deletes everything at once. The service is hosted in the European Union.</p>
+        <h2>Who answers for the content</h2>
+        <p>What you upload or share in SavPhotos, including pictures of other people, is your decision and your responsibility: you must have the right to upload it and to share it. Saverio Morelli stores and processes it only to make the service work, does not use it for anything else and is not liable for what users do with or within the service: everyone takes responsibility for their own actions. The details are in the <a href="terms.html">terms of use</a>.</p>
+        <h2>Your rights</h2>
+        <p>Access, rectification, erasure, restriction, objection and portability: from the Settings of SavPhotos you
+            download the data of SavPhotos (albums, settings, what was read from the photos), from SavDrive you download
+            every file and delete the account; or write to us. You can lodge a complaint with the
+            <a href="https://www.garanteprivacy.it">Italian Data Protection Authority</a>.</p>
+        <h2 data-gdpr="common">More information (arts. 13 and 14 GDPR)</h2>
+        <ul>
+            <li><strong>Providers</strong>: the hosting provider, Aruba S.p.A. (Italy), acts as processor (art. 28 GDPR); any other party involved is listed above. The data is never sold or used for advertising.</li>
+            <li><strong>Transfers outside the EU</strong>: the data stays in the European Union.</li>
+            <li><strong>Whether you must give the data</strong>: the SavDrive account data is needed to use the service; photos, albums and the rest are optional.</li>
+            <li><strong>Automated decisions</strong>: no decision based solely on automated processing, profiling included (art. 22 GDPR).</li>
+            <li><strong>Age</strong>: you must be at least 14 to create an account; below that age, the consent of whoever holds parental responsibility is needed (art. 8 GDPR and art. 2-quinquies of the Italian Privacy Code, Legislative Decree 196/2003).</li>
+            <li><strong>Cookies and local storage</strong>: only technical ones, strictly necessary for the service (the session cookie of SavDrive, preferences in the browser), which need no consent (art. 122 of the Italian Privacy Code; the Garante’s cookie guidelines of 10 June 2021); no profiling, advertising or third-party analytics cookies.</li>
+            <li><strong>Rights and complaints</strong>: access, rectification, erasure, restriction, portability and objection (arts. 15–22 GDPR), with the <a href="https://www.saveriomorelli.com/contact-me/">contact form</a>; you can complain to the Italian data protection authority, the <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>, or go to court.</li>
+            <li><strong>Terms and reports</strong>: the <a href="https://www.savoffice.eu/terms/?lang=en">terms of use of SavOffice</a> apply, with the rules to report illegal content and challenge decisions (Digital Services Act, Regulation (EU) 2022/2065).</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

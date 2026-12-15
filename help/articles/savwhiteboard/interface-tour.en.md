@@ -1,0 +1,47 @@
+---
+title: The parts of the screen
+summary: The home with your boards and, inside a board, the title bar, the tools, the options bar and the zoom.
+category: interface
+order: 10
+keywords: interface, screen, bar, toolbar, tools, home, menu, where is
+---
+
+SavWhiteboard has two screens: the **home**, with your boards, and the open **board**.
+
+## The home
+
+- **At the top**: the logo, **Search boards** and, on the right, [[apps]] and your picture (with [[settings]], [[shortcuts]] and [[sign-out]]).
+- **On the left**: [[new]] **New** and the sections **My boards**, **Starred**, **Trash** and, if you pin it, **Recent**. On phones the sections are in the bar at the bottom.
+- **In the middle**: **Start a board** with a few papers and **All templates**, then your boards and, below, the ones **Shared with me**.
+
+See [Find and organise your boards](help:savwhiteboard/manage-boards).
+
+## Inside a board
+
+![An open board](shot:savwhiteboard/d2.jpg "The title bar at the top, the tools and the zoom at the bottom")
+
+### The title bar
+
+[[bar:back,|,undo,redo,|,icon:palette,download,share,more]]
+
+- [[back]] **All boards** takes you back to the home; next to it are the logo and the **title** (press it to rename the board).
+- The state of saving: [[synced]], **Saving…**, **Not saved: trying again** or **Offline** (see [Saving and working offline](help:savwhiteboard/offline-saving)).
+- The faces of the people **on the board now**, if it is shared.
+- [[undo]] and [[redo]], [[icon:palette|Look of the board]] ([Background and watermark](help:savwhiteboard/board-look)), [[download]] **Download** and [[share]].
+- [[more]] **More**: **Select all**, [[paste]], [[insert-image]], **Turn into a diagram (SavDiagrams)**, **Show everything**, [[fullscreen]], **Share the board**, **Customise the bars**, [[shortcuts]] and **Save a copy in SavDrive**.
+
+### The tools
+
+At the bottom, in the middle, is the toolbar. Above it the **options bar** of the chosen tool shows: colours, sizes, shapes, typeface… When you select something, the same bar shows what you can do with it.
+
+### The zoom
+
+At the bottom right: [[zoom-out]], the percentage (press it to go back to 100%), [[zoom-in]] and [[icon:scan|Show everything]].
+
+## The right click
+
+A right click on an item opens the menu of what it can do (cut, copy, duplicate, bring to front, delete…); on an empty spot it offers paste, select all, insert a picture, show everything and the look of the board. On phones and tablets it opens with a long press, with the **Select** tool.
+
+## On phones
+
+The tools stay at the bottom, the options above them; the zoom moves to the top right, without the + and − buttons. **Look of the board** is in the [[more]] menu. See [Stylus, tablet and phone](help:savwhiteboard/stylus-tablet-phone).

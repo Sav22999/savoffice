@@ -1,0 +1,187 @@
+{
+  "name": "SavCompresser",
+  "short_name": "SavCompresser",
+  "description": "Make PDFs, photos, videos, audio and Office documents smaller, right in the browser. Part of SavOffice (experimental).",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f5fb",
+  "theme_color": "#5b34c9",
+  "lang": "en",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Compress",
+      "short_name": "Compress",
+      "url": "./#/"
+    },
+    {
+      "name": "History",
+      "short_name": "History",
+      "url": "./#/history"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/pdf": [
+          ".pdf"
+        ],
+        "image/jpeg": [
+          ".jpg",
+          ".jpeg",
+          ".jfif"
+        ],
+        "image/png": [
+          ".png"
+        ],
+        "image/webp": [
+          ".webp"
+        ],
+        "image/avif": [
+          ".avif"
+        ],
+        "image/heic": [
+          ".heic",
+          ".heif"
+        ],
+        "image/gif": [
+          ".gif"
+        ],
+        "image/bmp": [
+          ".bmp"
+        ],
+        "image/tiff": [
+          ".tiff",
+          ".tif"
+        ],
+        "video/mp4": [
+          ".mp4",
+          ".m4v"
+        ],
+        "video/quicktime": [
+          ".mov",
+          ".qt"
+        ],
+        "video/x-matroska": [
+          ".mkv"
+        ],
+        "video/webm": [
+          ".webm"
+        ],
+        "video/x-msvideo": [
+          ".avi"
+        ],
+        "video/x-ms-wmv": [
+          ".wmv",
+          ".asf"
+        ],
+        "video/x-flv": [
+          ".flv"
+        ],
+        "video/3gpp": [
+          ".3gp",
+          ".3g2"
+        ],
+        "video/mpeg": [
+          ".mpeg",
+          ".mpg",
+          ".vob"
+        ],
+        "video/mp2t": [
+          ".ts",
+          ".mts",
+          ".m2ts"
+        ],
+        "video/ogg": [
+          ".ogv"
+        ],
+        "audio/mpeg": [
+          ".mp3"
+        ],
+        "audio/mp4": [
+          ".m4a"
+        ],
+        "audio/aac": [
+          ".aac"
+        ],
+        "audio/ogg": [
+          ".ogg",
+          ".oga",
+          ".opus"
+        ],
+        "audio/flac": [
+          ".flac"
+        ],
+        "audio/wav": [
+          ".wav"
+        ],
+        "audio/aiff": [
+          ".aiff",
+          ".aif",
+          ".aifc"
+        ],
+        "audio/x-ms-wma": [
+          ".wma"
+        ],
+        "audio/amr": [
+          ".amr"
+        ],
+        "audio/webm": [
+          ".weba"
+        ],
+        "audio/x-caf": [
+          ".caf"
+        ],
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [
+          ".docx"
+        ],
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [
+          ".xlsx"
+        ],
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation": [
+          ".pptx"
+        ],
+        "application/vnd.oasis.opendocument.text": [
+          ".odt"
+        ],
+        "application/vnd.oasis.opendocument.spreadsheet": [
+          ".ods"
+        ],
+        "application/vnd.oasis.opendocument.presentation": [
+          ".odp"
+        ],
+        "application/epub+zip": [
+          ".epub"
+        ]
+      }
+    }
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
+}

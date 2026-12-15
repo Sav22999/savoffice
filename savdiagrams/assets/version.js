@@ -1,0 +1,107 @@
+/** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.2.10';
+
+export const CHANGES = [
+  {
+    v: '1.2.10', date: '2026-12-15', items: [
+      ['Home: drag a file from your device (SAVDIA, DRAWIO, SAVWHI) and drop it anywhere on the page to open it; also without an account, for this visit only', 'Home: trascina un file dal dispositivo (SAVDIA, DRAWIO, SAVWHI) e rilascialo in qualsiasi punto della pagina per aprirlo; anche senza account, solo per questa visita'],
+    ],
+  },
+  {
+    v: '1.2.9', date: '2026-12-12', items: [
+      ['“Save a copy in SavDrive”: when a file with the same name is already in My drive, you are asked whether to replace it or keep both (before, a numbered copy was always made)', '«Salva una copia in SavDrive»: se in Il mio drive c’è già un file con lo stesso nome, ti viene chiesto se sostituirlo o mantenere entrambi (prima veniva sempre creata una copia numerata)'],
+    ],
+  },
+  {
+    v: '1.2.8', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '1.2.7', date: '2026-12-12', items: [
+      ['Settings: «Ways to sign in» has the icon of signing in (the shield is the one of the admin area), Sharing the one of sharing, the new items the one of «New», «All options» the one of the custom options', 'Impostazioni: «Modi per entrare» ha l’icona dell’accesso (lo scudo è quella dell’area di amministrazione), Condivisione quella del condividere, i nuovi elementi quella di «Nuovo», «Tutte le opzioni» quella delle opzioni personalizzate'],
+    ],
+  },
+  {
+    v: '1.2.6', date: '2026-12-11', items: [
+      ['Settings: the same icons, descriptions and back button as in the other SavOffice apps; the note on the account says it is the one of SavOffice', 'Impostazioni: le stesse icone, le stesse descrizioni e lo stesso pulsante per tornare indietro delle altre app di SavOffice; la nota sull’account dice che è quello di SavOffice'],
+    ],
+  },
+  {
+    v: '1.2.5', date: '2026-12-11', items: [
+      ['Side menu: the right click (or a long press) on a section opens it, pins it or moves it to «More sections», or opens the window that customises the home; on «More sections» it expands or collapses it', 'Menu laterale: il clic destro (o una pressione prolungata) su una sezione la apre, la fissa o la sposta in «Altre sezioni», oppure apre la finestra che personalizza la home; su «Altre sezioni» la espande o la comprime'],
+      ['Home: choose which sections are pinned in the side menu and in which order (Settings › Sections of the home); the others stay under «More sections», and in the bar at the bottom of phones and tablets under «More». New section: Recent, the diagrams opened lately (not pinned at first)', 'Home: scegli quali sezioni sono fissate nel menu laterale e in che ordine (Impostazioni › Sezioni della home); le altre restano in «Altre sezioni», e nella barra in basso di telefoni e tablet in «Altro». Nuova sezione: Recenti, i diagrammi aperti di recente (non fissata all’inizio)'],
+      ['Menus: a diagram of the home has «Open» in its ⋮ menu (and in its right click); the right click on an empty spot of the diagram also opens «Look of the diagram», as in SavWhiteboard, and no longer starts with a line when several things are selected. The same icon for the same action in every app (open, download, delete forever, select all, keyboard shortcuts…)', 'Menu: un diagramma della home ha «Apri» nel suo menu ⋮ (e nel clic destro); il clic destro su un punto vuoto del diagramma apre anche «Aspetto del diagramma», come in SavWhiteboard, e non comincia più con una linea quando sono selezionate più cose. La stessa icona per la stessa azione in tutte le app (apri, scarica, elimina per sempre, seleziona tutto, scorciatoie da tastiera…)'],
+    ],
+  },
+  {
+    v: '1.2.4', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '1.2.3', date: '2026-12-10', items: [
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+    ],
+  },
+  {
+    v: '1.2.2', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '1.2.1', date: '2026-12-09', items: [
+      ['New colour: SavDiagrams is now charcoal grey — the icon, the buttons, the links and the light and dark themes — as part of the new colours of SavOffice, whose logo now has the colours of SavDocuments, SavSpreadsheets and SavPresentations', 'Nuovo colore: SavDiagrams ora è grigio antracite — l’icona, i pulsanti, i link e i temi chiaro e scuro — nei nuovi colori di SavOffice, il cui logo ora ha i colori di SavDocuments, SavSpreadsheets e SavPresentations'],
+    ],
+  },
+  {
+    v: '1.2.0', date: '2026-12-08', items: [
+      ['Starred: press the star of a diagram in the home to find it in «Starred», in the side menu (on phones in the bar at the bottom), as in SavDocuments and SavPresentations. The star is yours: the diagram does not change', 'Preferiti: premi la stella di un diagramma nella home per ritrovarlo in «Preferiti», nel menu a lato (sui telefoni nella barra in basso), come in SavDocuments e SavPresentations. La stella è tua: il diagramma non cambia'],
+    ],
+  },
+  {
+    v: '1.1.4', date: '2026-12-02', items: [
+      ['SavDiagrams without an account: «Use it without an account» on the first page opens a new diagram (from a template too) or a file of your device (.savdia, .drawio, .savwhi). Nothing is saved (not on the server, not in the browser): download it before closing the page. A discreet bar invites to create a free account, and signing in or signing up from there brings the open diagram into the account', 'SavDiagrams senza account: «Usalo senza account» nella prima pagina apre un nuovo diagramma (anche da un modello) o un file del dispositivo (.savdia, .drawio, .savwhi). Niente viene salvato (né sul server né nel browser): scaricalo prima di chiudere la pagina. Una barra discreta invita a creare un account gratuito, e accedendo o registrandosi da lì il diagramma aperto viene portato nell’account'],
+      ['Bars: when the buttons do not all fit, «…» at the end shows the others (the bar can still be scrolled)', 'Barre: quando i pulsanti non entrano tutti, «…» in fondo mostra gli altri (la barra si può ancora scorrere)'],
+      ['After «Save as PDF» a message offers «Open in SavPdfs»: the PDF opens there, to read it, sign it or edit its pages', 'Dopo «Salva come PDF» un messaggio propone «Apri in SavPdfs»: il PDF si apre lì, per leggerlo, firmarlo o modificarne le pagine'],
+      ['In «Insert media» of the other apps a diagram never opened in the editor gets its preview too', 'In «Inserisci media» delle altre app anche un diagramma mai aperto nell’editor ha la sua anteprima'],
+      ['A diagram can be put in SavDocuments, SavBooks, SavPresentations, SavWhiteboard, SavNotes and SavSpreadsheets and stays linked: what is changed here shows there too', 'Un diagramma può essere messo in SavDocuments, SavBooks, SavPresentations, SavWhiteboard, SavNotes e SavSpreadsheets e resta collegato: ciò che si cambia qui si vede anche lì'],
+      ['Right-click menu of the selected elements: «Cut» and «Paste», next to «Copy»', 'Menu del clic destro degli elementi selezionati: «Taglia» e «Incolla», accanto a «Copia»'],
+      ['Fixed: a copy left in the browser from a session without network no longer replaces what was drawn afterwards from another device; only what was changed here is sent', 'Corretto: una copia rimasta nel browser da una sessione senza rete non sostituisce più ciò che è stato disegnato dopo da un altro dispositivo; viene inviato solo ciò che era stato cambiato qui'],
+      ['Sign-in: the failed attempts are no longer cleared by a successful one, and the links in the emails always lead to this site', 'Accesso: i tentativi falliti non vengono più azzerati da uno riuscito, e i link nelle email portano sempre a questo sito'],
+    ],
+  },
+  {
+    v: '1.1.3', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '1.1.2', date: '2026-11-28', items: [
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '1.1.1', date: '2026-11-28', items: [
+      ['Keyboard shortcuts: a letter is never a shortcut by itself any more, only with ⌥⇧ (Alt+Shift), so typing or a key pressed by mistake does nothing; the arrows, / and ? work as before', 'Scorciatoie da tastiera: una lettera da sola non è più mai una scorciatoia, solo con ⌥⇧ (Alt+Shift), così scrivere o premere un tasto per sbaglio non fa nulla; frecce, / e ? funzionano come prima'],
+      ['Customise the bars: the preview scrolls when the bar is long and shows “Title” instead of the name of the file; on phones and tablets the list scrolls with a finger (the handle moves the rows)', 'Personalizza le barre: l’anteprima scorre quando la barra è lunga e mostra «Titolo» invece del nome del file; su telefoni e tablet l’elenco scorre con il dito (la maniglia sposta le righe)'],
+    ],
+  },
+  {
+    v: '1.1.0', date: '2026-11-28', items: [
+      ['New templates: SWOT analysis, timeline, database tables and decision tree', 'Nuovi modelli: analisi SWOT, linea del tempo, tabelle di un database e albero delle decisioni'],
+      ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+      ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu. On phones and tablets a long press opens it; it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser. Su telefoni e tablet si apre con una pressione prolungata; non toglie mai il cursore dal testo che stai scrivendo'],
+      ['Bars of your own (⋮ → Customise the bars): the title bar and the tools, with the buttons you choose, in your order and with the spaces you want, seeing a preview; every shape of the library can have its own button; it follows your account', 'Barre tutte tue (⋮ → Personalizza le barre): barra del titolo e strumenti con i pulsanti che scegli, nell’ordine e con gli spazi che vuoi, vedendone l’anteprima; ogni forma della libreria può avere il suo pulsante; segue il tuo account'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-11-27', items: [
+      ['First version: flowcharts, org charts, mind maps and simple schemes on a page without edges, with grid, snap and alignment guides', 'Prima versione: diagrammi di flusso, organigrammi, mappe mentali e schemi semplici su una pagina senza bordi, con griglia, aggancio e guide di allineamento'],
+      ['Eleven shapes with their text and styles; straight, elbow and curved connectors that stay attached, with heads and labels', 'Undici forme con il loro testo e i loro stili; connettori diritti, a gomito e curvi che restano attaccati, con punte ed etichette'],
+      ['Groups, order, locking, align and distribute; automatic layout of trees (org chart, tree, mind map); a map of the whole diagram', 'Gruppi, ordine, blocco, allinea e distribuisci; disposizione automatica degli alberi (organigramma, albero, mappa mentale); una mappa di tutto il diagramma'],
+      ['.savdia files (the format of SavDiagrams, also in SavDrive), PNG, SVG and PDF; diagrams.net (.drawio) files open too', 'File .savdia (il formato di SavDiagrams, anche in SavDrive), PNG, SVG e PDF; si aprono anche i file di diagrams.net (.drawio)'],
+      ['From the sketch to the diagram: a board of SavWhiteboard becomes a diagram; diagrams go into SavDocuments and SavPresentations', 'Dallo schizzo al diagramma: una lavagna di SavWhiteboard diventa un diagramma; i diagrammi entrano in SavDocuments e SavPresentations'],
+    ],
+  },
+];

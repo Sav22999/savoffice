@@ -1,0 +1,58 @@
+/** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.0.4';
+
+export const CHANGES = [
+  {
+    v: '1.0.4', date: '2026-12-15', items: [
+      ['Files dragged onto the page show the same panel as in the other SavOffice apps, with the kinds of file you can drop', 'I file trascinati nella pagina mostrano lo stesso riquadro delle altre app di SavOffice, con i tipi di file che puoi rilasciare'],
+    ],
+  },
+  {
+    v: '1.0.3', date: '2026-12-14', items: [
+      ['A file being converted says what is happening once, on its bar, no longer twice', 'Un file in conversione dice cosa sta succedendo una volta sola, sulla sua barra, non più due'],
+    ],
+  },
+  {
+    v: '1.0.2', date: '2026-12-14', items: [
+      ['The home as the one of SavPdfs: «Tools» at the top with the usual conversions (HEIC to JPG, pictures to one PDF, Word to PDF, PDF to Word, slides to PDF, video to GIF, the audio of a video, audio to MP3), which add the files already with that format; «All tools» shows sixteen of them, with PDF to pictures, text from a photo, CSV to Excel and more; then the latest conversions and where files come from; on a phone the tools are one row that scrolls', 'La home come quella di SavPdfs: in alto gli «Strumenti» con le conversioni più comuni (HEIC in JPG, immagini in un PDF, Word in PDF, PDF in Word, presentazioni in PDF, video in GIF, l’audio di un video, audio in MP3), che aggiungono i file già con quel formato; «Tutti gli strumenti» ne mostra sedici, con PDF in immagini, testo da una foto, CSV in Excel e altri; poi le ultime conversioni e da dove arrivano i file; sul telefono gli strumenti sono una riga che scorre'],
+      ['«Recent» in the side menu, as in the other apps: your latest conversions, the newest first', '«Recenti» nel menu laterale, come nelle altre app: le tue ultime conversioni, dalla più recente'],
+    ],
+  },
+  {
+    v: '1.0.1', date: '2026-12-14', items: [
+      ['A file sent from SavDrive («Convert with SavConverter…») shows while it arrives: a card at the top with its name and a bar with how much has been loaded, also for several files at once', 'Un file mandato da SavDrive («Converti con SavConverter…») si vede mentre arriva: una scheda in alto con il suo nome e una barra con quanto è stato caricato, anche per più file insieme'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-12-14', items: [
+      ['SavConverter is one of the apps of SavOffice, open to everyone: on the page of SavOffice, in the apps grid, in the Help, in SavOffice for computers and on Android; with an account or without one', 'SavConverter è una delle app di SavOffice, aperta a tutti: nella pagina di SavOffice, nella griglia delle app, nella Guida, in SavOffice per computer e su Android; con un account o senza'],
+      ['«Convert with SavConverter…» in SavDrive (a file, several chosen files, the preview), in SavPhotos (the viewer and the chosen photos) and in the tools of SavPdfs: the files open here, ready to convert', '«Converti con SavConverter…» in SavDrive (un file, più file scelti, l’anteprima), in SavPhotos (il visualizzatore e le foto scelte) e negli strumenti di SavPdfs: i file si aprono qui, pronti da convertire'],
+      ['Several files of SavDrive arrive together (up to 100 at a time)', 'Più file di SavDrive arrivano insieme (fino a 100 alla volta)'],
+      ['«Show in SavDrive» has the same icon as in the other apps', '«Mostra in SavDrive» ha la stessa icona delle altre app'],
+    ],
+  },
+  {
+    v: '0.2.0', date: '2026-12-14', items: [
+      ['Without an account, as in the other apps of SavOffice: «Use it without an account» opens the converter at once; the results are downloaded, nothing is kept and nothing goes to SavDrive (while the app is an experiment, only on a device where an admin has used it)', 'Senza account, come nelle altre app di SavOffice: «Usalo senza account» apre subito il convertitore; i risultati si scaricano, niente viene conservato e niente va in SavDrive (finché l’app è sperimentale, solo su un dispositivo dove l’ha usata un amministratore)'],
+      ['The text of scans and photos (OCR, with Tesseract.js, in the browser): a scanned PDF into Word, OpenDocument, Markdown or text; a PDF whose text can be searched and copied; pictures into a document, or into a PDF with searchable text; Italian and English', 'Il testo di scansioni e foto (OCR, con Tesseract.js, nel browser): un PDF scansionato in Word, OpenDocument, Markdown o testo; un PDF con il testo che si può cercare e copiare; immagini in un documento, o in un PDF con testo ricercabile; italiano e inglese'],
+      ['Videos into animated GIF or WebP, choosing from which second and for how long; into pictures (one every few seconds, or one only); their subtitles into SRT, WebVTT or ASS', 'Video in GIF o WebP animati, scegliendo da che secondo e per quanto; in immagini (una ogni tot secondi, o una sola); i loro sottotitoli in SRT, WebVTT o ASS'],
+      ['Pictures into a video or, joined, into a slideshow, an animated GIF or WebP, one PDF or one document of their text; animated WebP into video and GIF; GIF into animated WebP', 'Immagini in un video o, unite, in una sequenza di foto, una GIF o un WebP animati, un solo PDF o un solo documento con il loro testo; WebP animati in video e GIF; GIF in WebP animati'],
+      ['Subtitles: SRT, WebVTT, ASS/SSA and YouTube (SBV), one into another or into plain text', 'Sottotitoli: SRT, WebVTT, ASS/SSA e YouTube (SBV), l’uno nell’altro o in testo semplice'],
+      ['Contacts and calendars: vCard, the CSV of Google and Outlook and SavContacts; iCalendar, CSV and SavCalendar, read and written in the browser as SavContacts and SavCalendar do', 'Contatti e calendari: vCard, i CSV di Google e Outlook e SavContacts; iCalendar, CSV e SavCalendar, letti e scritti nel browser come fanno SavContacts e SavCalendar'],
+      ['The files of SavWhiteboard, SavDiagrams (and draw.io) and SavNotes into pictures, SVG and PDF; a board or a draw.io file into SavDiagrams; the lists of SavTasks into CSV, Markdown and text, and lines of text into a list', 'I file di SavWhiteboard, SavDiagrams (e draw.io) e SavNotes in immagini, SVG e PDF; una lavagna o un file draw.io in SavDiagrams; le liste di SavTasks in CSV, Markdown e testo, e righe di testo in una lista'],
+      ['What this browser cannot convert is said before starting: its formats greyed in the menu, the reason under the file, and those conversions never start', 'Quello che questo browser non può convertire viene detto prima di partire: i formati in grigio nel menu, il motivo sotto il file, e quelle conversioni non partono'],
+      ['JSON into spreadsheets and spreadsheets into JSON; ZIP and CBZ (comic books) of pictures into PDF, and PDF into CBZ', 'JSON in fogli di calcolo e fogli di calcolo in JSON; ZIP e CBZ (fumetti) di immagini in PDF, e PDF in CBZ'],
+    ],
+  },
+  {
+    v: '0.1.0', date: '2026-12-14', items: [
+      ['First version, an experiment for the admins of SavOffice: convert documents, PDFs, presentations, spreadsheets, pictures, videos and sounds in the browser, one file or many at once', 'Prima versione, sperimentale per gli amministratori di SavOffice: converti documenti, PDF, presentazioni, fogli di calcolo, immagini, video e audio nel browser, un file o molti insieme'],
+      ['Documents with the converters of SavDocuments and SavBooks: Word, OpenDocument, RTF, Markdown, HTML, text, EPUB, SavDocuments and SavBooks, and PDF laid out as in SavDocuments', 'Documenti con i convertitori di SavDocuments e SavBooks: Word, OpenDocument, RTF, Markdown, HTML, testo, EPUB, SavDocuments e SavBooks, e PDF impaginati come in SavDocuments'],
+      ['PDFs into documents (their text), presentations and pictures (their pages), notebooks of SavNotes, boards of SavWhiteboard and, as an experiment, spreadsheets (their tables)', 'PDF in documenti (il testo), presentazioni e immagini (le pagine), quaderni di SavNotes, lavagne di SavWhiteboard e, in via sperimentale, fogli di calcolo (le tabelle)'],
+      ['Presentations with SavPresentations (PowerPoint, OpenDocument, SavPresentations, PDF, pictures of the slides) and spreadsheets with SavSpreadsheets (Excel, OpenDocument, CSV, TSV, SavSpreadsheets, HTML)', 'Presentazioni con SavPresentations (PowerPoint, OpenDocument, SavPresentations, PDF, immagini delle slide) e fogli di calcolo con SavSpreadsheets (Excel, OpenDocument, CSV, TSV, SavSpreadsheets, HTML)'],
+      ['Pictures: PNG, JPEG, WebP, AVIF, GIF, BMP, TIFF, ICO, SVG and HEIC, with quality, size and background; several pictures in one PDF', 'Immagini: PNG, JPEG, WebP, AVIF, GIF, BMP, TIFF, ICO, SVG e HEIC, con qualità, dimensione e sfondo; più immagini in un solo PDF'],
+      ['Videos and sounds with ffmpeg.wasm, free and open: MP4, WebM, MOV, MKV, AVI, WMV, FLV, MPEG and GIF; MP3, M4A, WAV, FLAC, Ogg, Opus, AAC, AIFF and WMA; the sound of a video, and a sound as a video with its wave, a picture or a colour', 'Video e audio con ffmpeg.wasm, libero e aperto: MP4, WebM, MOV, MKV, AVI, WMV, FLV, MPEG e GIF; MP3, M4A, WAV, FLAC, Ogg, Opus, AAC, AIFF e WMA; l’audio di un video, e un audio come video con la sua onda, un’immagine o un colore'],
+      ['The results downloaded, saved in SavDrive (folder SavConverter) or both, and opened in the app of SavOffice that reads them; a history of the conversions in the account', 'I risultati scaricati, salvati in SavDrive (cartella SavConverter) o entrambi, e aperti nell’app di SavOffice che li legge; una cronologia delle conversioni nell’account'],
+    ],
+  },
+];

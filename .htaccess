@@ -1,0 +1,59 @@
+DirectoryIndex index.php index.html
+
+# Nothing to see in hidden files, data, notes and credentials (each app has its own rules too)
+<FilesMatch "^\.|^credentials([-.].*)?\.php$|^maintenance-sample\.json$|\.(sql|sql\.gz|enc|part|log|bak|old|swp|ini|env|md|jks|keystore|properties|gradle|kts)$|~$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+RedirectMatch 404 ^/(data|include|tools|desktop|mobile)(/|$)
+RedirectMatch 404 ^/[a-z0-9-]+/(android|tools)(/|$)
+RedirectMatch 404 /\.(git|github|idea|claude|vscode)(/|$)
+RedirectMatch 404 ^/cron/(backup-lib|backup-restore)\.php$
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml text/xml application/xml font/ttf application/x-font-ttf
+</IfModule>
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 hour"
+    ExpiresByType application/javascript "access plus 1 hour"
+    ExpiresByType text/javascript "access plus 1 hour"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# Files and folders of the apps are served as they are; every other address goes to index.php (the site, /apps/, /help/…)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # one address for everything: the sessions and the copies kept offline belong to www
+    RewriteCond %{HTTP_HOST} ^savoffice\.eu$ [NC]
+    RewriteRule ^ https://www.savoffice.eu%{REQUEST_URI} [L,R=308]
+    # CardDAV discovery (RFC 6764): phones that are given only the name of the site find SavContacts
+    RewriteRule ^\.well-known/carddav/?$ https://www.savoffice.eu/savcontacts/dav/ [R=301,L]
+    # CalDAV discovery: the same for the calendars of SavCalendar
+    RewriteRule ^\.well-known/caldav/?$ https://www.savoffice.eu/savcalendar/dav/ [R=301,L]
+    # no listings of the assets folders
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^assets(/|$) index.php [L]
+    # a folder without its final slash: added staying on https (the proxy of the hosting hides it)
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^(.*[^/])$ https://%{HTTP_HOST}/$1/ [L,R=301]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>

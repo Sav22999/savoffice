@@ -1,0 +1,40 @@
+---
+title: Send a form
+summary: Copy the link of a form, send it by email or with another app, and check who can answer.
+category: share
+order: 10
+keywords: share, send, link, url, email, invite, publish, respondents
+---
+
+A form is shared with its link: whoever has it can answer, from any device, without an account (unless you ask for
+one: [Who can answer](help:savforms/who-can-answer)).
+
+## The window Send the form
+
+1. Open the form and press [[send]] at the top right.
+2. Under **Link**, press [[copy]]: the link is copied (**Link copied**). Paste it in a message, a post, a page.
+3. Or use the buttons below the link:
+   - [[open-external]]: opens the form in a new tab;
+   - [[icon:mail|By email]]: a new email with the title and the link, in your mail app;
+   - [[icon:share-2|Other apps]]: the share sheet of your phone or computer (only where the device offers it).
+4. Under **Who can answer**, check **Takes answers** (it must be on) and read who can answer ("Anybody with the link"
+   or "Signed-in people only") and the deadline. **More settings** opens the Settings tab.
+
+![The window Send the form](img:savforms/send-dialog "Send the form: the link, Copy, Open, By email, Other apps and Who can answer")
+
+## Copy the link from the home
+
+[[more]] on the card of a form → [[copy-link]].
+
+## Try it first
+
+[[preview]] in the bar of the editor opens the form as people see it. A yellow note reminds you that it is your form:
+the answers you send there count too, so delete them afterwards if they were only a test
+([Read the answers one by one](help:savforms/answers-one-by-one)).
+
+> [!tip]
+> The link never changes: you can send it before the form opens. Until then, who opens it reads when it opens
+> ([Open and close a form](help:savforms/open-and-close)).
+
+Forms are answered, not edited by others: SavForms has no shared editing. For the basics of sharing in SavOffice see
+[Share in SavOffice](help:savoffice/share-basics).

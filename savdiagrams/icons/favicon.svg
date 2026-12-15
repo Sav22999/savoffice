@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <defs>
+        <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#696c72"/>
+            <stop offset="1" stop-color="#3a3e45"/>
+        </linearGradient>
+        <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#282b31"/>
+            <stop offset="1" stop-color="#0c0e12"/>
+        </linearGradient>
+    </defs>
+    <!-- an S made of two pieces, as in the other apps of SavOffice: above, a step of a flowchart that goes by an elbow
+         connector to its decision (a diamond); below, an org chart, its root and three children, one of them in the
+         yellow of the suite -->
+    <path d="M20.500 4H53a5 5 0 0 1 5 5v17.500a5 5 0 0 1-5 5H20.500A13.750 13.750 0 0 1 20.500 4z" fill="url(#a)"/>
+    <rect x="13.500" y="12.500" width="13" height="10.500" rx="2.600" fill="#fff"/>
+    <path d="M26.500 17.750h6.500v-3.900h3.600" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M36.200 11.300l3.400 2.550-3.400 2.550z" fill="#fff"/>
+    <path d="M46.500 8.600l7.200 7.200-7.200 7.200-7.200-7.200z" fill="#fff" fill-opacity=".92"/>
+    <circle cx="46.500" cy="15.800" r="1.600" fill="#3a3e45"/>
+    <path d="M43.500 60H11a5 5 0 0 1-5-5V37.500a5 5 0 0 1 5-5h32.500a13.750 13.750 0 0 1 0 27.500z" fill="url(#b)"/>
+    <rect x="20" y="36" width="12" height="6.500" rx="1.800" fill="#fff"/>
+    <path d="M26 42.500v3.500M14 49.500V46h24v3.500M26 46v3.500" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="9.500" y="49.500" width="9" height="6" rx="1.600" fill="#fff" fill-opacity=".8"/>
+    <rect x="21.500" y="49.500" width="9" height="6" rx="1.600" fill="#fff" fill-opacity=".8"/>
+    <rect x="33.500" y="49.500" width="9" height="6" rx="1.600" fill="#ffd166"/>
+</svg>

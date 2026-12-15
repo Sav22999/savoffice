@@ -1,0 +1,155 @@
+/** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.3.14';
+
+export const CHANGES = [
+  {
+    v: '1.3.14', date: '2026-12-15', items: [
+      ['Home: drag a file from your device (SAVWHI) and drop it anywhere on the page to open it; also without an account, for this visit only', 'Home: trascina un file dal dispositivo (SAVWHI) e rilascialo in qualsiasi punto della pagina per aprirlo; anche senza account, solo per questa visita'],
+    ],
+  },
+  {
+    v: '1.3.13', date: '2026-12-14', items: [
+      ['Sharing window: the same in every app of SavOffice — «People», «Email address», the permission and «Share» with its icon, then the people with the owner first, and «Done»', 'Finestra di condivisione: uguale in tutte le app di SavOffice — «Persone», «Indirizzo email», il permesso e «Condividi» con la sua icona, poi le persone con il proprietario per primo, e «Fatto»'],
+      ['«Scheduled» is always blue; when an access reaches its end the person stays in the list as «Expired» (in red) and can no longer open it: change the times to give it back, or remove them', '«Programmato» è sempre azzurro; quando un accesso arriva alla fine la persona resta nell’elenco come «Scaduto» (in rosso) e non può più aprirlo: cambia gli orari per ridarglielo, oppure toglila'],
+      ['Sharing window: in a narrow window «From» and «Until» go one under the other, so the dates are no longer cut short', 'Finestra di condivisione: se la finestra è stretta, «Dal» e «Fino al» vanno uno sotto l’altro, così le date non sono più tagliate'],
+    ],
+  },
+  {
+    v: '1.3.12', date: '2026-12-13', items: [
+      ['Sharing with a person: choose whether to send them an email, and schedule the access — from a day and time and/or until a day and time, on the half hour. Before the start it is not shared with them at all and the email, if chosen, leaves only when the access starts; at the end they lose it. The times can be changed under the name of each person', 'Condivisione con una persona: scegli se inviarle un’email e programma l’accesso, da un giorno e un’ora e/o fino a un giorno e un’ora, a scaglioni di mezz’ora. Prima dell’inizio non le è condiviso affatto e l’email, se scelta, parte solo quando l’accesso inizia; alla fine lo perde. Gli orari si cambiano sotto il nome di ogni persona'],
+      ['Sharing a board: the person can now get an email that tells them, with a button that opens it', 'Condivisione di una lavagna: la persona ora può ricevere un’email che la avvisa, con un pulsante che la apre'],
+    ],
+  },
+  {
+    v: '1.3.11', date: '2026-12-12', items: [
+      ['“Save a copy in SavDrive”: when a file with the same name is already in My drive, you are asked whether to replace it or keep both (before, a numbered copy was always made)', '«Salva una copia in SavDrive»: se in Il mio drive c’è già un file con lo stesso nome, ti viene chiesto se sostituirlo o mantenere entrambi (prima veniva sempre creata una copia numerata)'],
+    ],
+  },
+  {
+    v: '1.3.10', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '1.3.9', date: '2026-12-12', items: [
+      ['Settings: «Ways to sign in» has the icon of signing in (the shield is the one of the admin area), Sharing the one of sharing, the new items the one of «New», «All options» the one of the custom options', 'Impostazioni: «Modi per entrare» ha l’icona dell’accesso (lo scudo è quella dell’area di amministrazione), Condivisione quella del condividere, i nuovi elementi quella di «Nuovo», «Tutte le opzioni» quella delle opzioni personalizzate'],
+    ],
+  },
+  {
+    v: '1.3.8', date: '2026-12-11', items: [
+      ['Settings: the same icons, descriptions and back button as in the other SavOffice apps; the note on the account says it is the one of SavOffice', 'Impostazioni: le stesse icone, le stesse descrizioni e lo stesso pulsante per tornare indietro delle altre app di SavOffice; la nota sull’account dice che è quello di SavOffice'],
+    ],
+  },
+  {
+    v: '1.3.7', date: '2026-12-11', items: [
+      ['Side menu: the right click (or a long press) on a section opens it, pins it or moves it to «More sections», or opens the window that customises the home; on «More sections» it expands or collapses it', 'Menu laterale: il clic destro (o una pressione prolungata) su una sezione la apre, la fissa o la sposta in «Altre sezioni», oppure apre la finestra che personalizza la home; su «Altre sezioni» la espande o la comprime'],
+      ['Home: choose which sections are pinned in the side menu and in which order (Settings › Sections of the home); the others stay under «More sections». New section: Recent, the boards opened lately, yours and the ones shared with you (not pinned at first)', 'Home: scegli quali sezioni sono fissate nel menu laterale e in che ordine (Impostazioni › Sezioni della home); le altre restano in «Altre sezioni». Nuova sezione: Recenti, le lavagne aperte di recente, tue e condivise con te (non fissata all’inizio)'],
+      ['Menus: a board of the home has «Open» in its ⋮ menu (and in its right click); on the board the right click also has «Edit the text» for a text or a sticky note, «Select all», «Insert a picture» and the keys of each action, and on a read-only board it offers only what does not change it. The same icon for the same action in every app (open, download, delete forever, select all, keyboard shortcuts…)', 'Menu: una lavagna della home ha «Apri» nel suo menu ⋮ (e nel clic destro); sulla lavagna il clic destro ha anche «Modifica il testo» per un testo o un foglietto, «Seleziona tutto», «Inserisci un’immagine» e i tasti di ogni azione, e su una lavagna in sola lettura offre solo ciò che non la modifica. La stessa icona per la stessa azione in tutte le app (apri, scarica, elimina per sempre, seleziona tutto, scorciatoie da tastiera…)'],
+    ],
+  },
+  {
+    v: '1.3.6', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '1.3.5', date: '2026-12-11', items: [
+      ['Insert media has a SavPhotos tab: your photos, favourites and albums, with a search by file name; one press inserts a photo (or choose several where the app takes more), and HEIC and TIFF photos arrive as JPEG', 'Inserisci media ha una scheda SavPhotos: le tue foto, i preferiti e gli album, con la ricerca per nome del file; un tocco inserisce una foto (o se ne scelgono più d’una dove l’app ne accetta di più), e le foto HEIC e TIFF arrivano come JPEG'],
+    ],
+  },
+  {
+    v: '1.3.4', date: '2026-12-10', items: [
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+    ],
+  },
+  {
+    v: '1.3.3', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '1.3.2', date: '2026-12-09', items: [
+      ['New colour: SavWhiteboard is now light grey — the icon, the buttons, the links and the light and dark themes — as part of the new colours of SavOffice, whose logo now has the colours of SavDocuments, SavSpreadsheets and SavPresentations', 'Nuovo colore: SavWhiteboard ora è grigio chiaro — l’icona, i pulsanti, i link e i temi chiaro e scuro — nei nuovi colori di SavOffice, il cui logo ora ha i colori di SavDocuments, SavSpreadsheets e SavPresentations'],
+    ],
+  },
+  {
+    v: '1.3.1', date: '2026-12-09', items: [
+      ['Undo in the home: moving a board to the trash, restoring it, renaming it, duplicating it and its star say what was done with «Undo»; «Recent actions» (the clock button next to the view) lists what was done in this visit, each undoable on its own, and ⌘/Ctrl+Z undoes the last one while the list of boards is on screen (inside a board ⌘/Ctrl+Z stays the undo of the board). Deleting for ever and emptying the trash are listed but cannot be undone', 'Annulla nella home: spostare una lavagna nel cestino, ripristinarla, rinominarla, duplicarla e la sua stella dicono cosa è stato fatto con «Annulla»; «Azioni recenti» (il pulsante con l’orologio accanto alla vista) elenca ciò che è stato fatto in questa visita, ognuna annullabile da sola, e ⌘/Ctrl+Z annulla l’ultima mentre l’elenco delle lavagne è sullo schermo (dentro una lavagna ⌘/Ctrl+Z resta l’annulla della lavagna). Eliminare per sempre e svuotare il cestino sono elencati ma non si possono annullare'],
+      ['Sharing: removing a person from a board asks first, with the same window as the other apps of SavOffice, and can then be undone (the person comes back with the same permission, without a new email). The share button says «Manage sharing» once the board is shared with someone', 'Condivisione: togliere una persona da una lavagna chiede prima conferma, con la stessa finestra delle altre app di SavOffice, e poi si può annullare (la persona torna con lo stesso permesso, senza una nuova email). Il pulsante di condivisione dice «Gestisci la condivisione» quando la lavagna è già condivisa con qualcuno'],
+    ],
+  },
+  {
+    v: '1.3.0', date: '2026-12-08', items: [
+      ['Starred: press the star of a board in the home, yours or one shared with you, to find it in «Starred», in the side menu (on phones in the bar at the bottom), as in SavDocuments and SavPresentations. The star is only yours: the others do not see it', 'Preferiti: premi la stella di una lavagna nella home, tua o condivisa con te, per ritrovarla in «Preferiti», nel menu a lato (sui telefoni nella barra in basso), come in SavDocuments e SavPresentations. La stella è solo tua: gli altri non la vedono'],
+    ],
+  },
+  {
+    v: '1.2.5', date: '2026-12-02', items: [
+      ['Use it without an account: «Use it without an account» on the first page starts a new board or opens a .savwhi file of the device. As a guest nothing is saved (no server, nothing kept in the browser): download the board (.savwhi, PNG, SVG or PDF) before closing the page. Pictures come only from the device and stay inside the board; sharing, the free portals and the other apps need an account. Creating the account or signing in from the bar brings the open board into the account', 'Usala senza account: «Usala senza account» nella prima pagina inizia una nuova lavagna o apre un file .savwhi del dispositivo. Come ospite niente viene salvato (niente server, niente conservato nel browser): scarica la lavagna (.savwhi, PNG, SVG o PDF) prima di chiudere la pagina. Le immagini arrivano solo dal dispositivo e restano dentro la lavagna; condivisione, portali liberi e le altre app richiedono un account. Creando l’account o accedendo dalla barra la lavagna aperta viene portata nell’account'],
+      ['Bars: when the buttons do not all fit, «…» at the end shows the others (the bar can still be scrolled)', 'Barre: quando i pulsanti non entrano tutti, «…» in fondo mostra gli altri (la barra si può ancora scorrere)'],
+      ['After «Save as PDF» a message offers «Open in SavPdfs»: the PDF opens there, to read it, sign it or edit its pages', 'Dopo «Salva come PDF» un messaggio propone «Apri in SavPdfs»: il PDF si apre lì, per leggerlo, firmarlo o modificarne le pagine'],
+      ['«Open in SavDiagrams» (or SavWhiteboard, SavSpreadsheets) on a linked object: the original opens in its app, to change it there', '«Apri in SavDiagrams» (o SavWhiteboard, SavSpreadsheets) su un oggetto collegato: l’originale si apre nella sua app, per modificarlo lì'],
+      ['«Detach from the original» on a picture linked to another app of SavOffice: it becomes an ordinary picture, that the original does not change any more', '«Scollega dall’originale» su un’immagine collegata a un’altra app di SavOffice: diventa un’immagine normale, che l’originale non cambia più'],
+      ['«Refresh object» on a diagram, a board or a chart inserted from another app of SavOffice: it is drawn again from the original now (it also refreshes itself when the original changes). The button is there only while the original can be reached: if it was deleted or is not shared with you any more, the picture stays as it is', '«Aggiorna oggetto» su un diagramma, una lavagna o un grafico inseriti da un’altra app di SavOffice: viene ridisegnato adesso dall’originale (si aggiorna anche da solo quando l’originale cambia). Il pulsante c’è solo finché l’originale è raggiungibile: se è stato eliminato o non è più condiviso con te, l’immagine resta com’è'],
+      ['«Insert media»: the spreadsheets of the SavSpreadsheets tab are shown with a preview of their first sheet, and diagrams and boards that had no small picture yet get one', '«Inserisci media»: i fogli di calcolo della scheda SavSpreadsheets si vedono con l’anteprima del primo foglio, e diagrammi e lavagne ancora senza miniatura ne hanno una'],
+      ['Diagrams of SavDiagrams, boards of SavWhiteboard and charts of SavSpreadsheets stay linked to their source: when it changes there, they are drawn again here when the page opens or its window comes back. If the source cannot be reached (deleted, not shared, offline, a file opened elsewhere) the last picture stays. Print and PDF are static; the file of the app keeps both the link and the picture', 'Diagrammi di SavDiagrams, lavagne di SavWhiteboard e grafici di SavSpreadsheets restano collegati alla loro fonte: quando cambiano lì, vengono ridisegnati qui all’apertura della pagina o al ritorno sulla sua finestra. Se la fonte non è raggiungibile (eliminata, non più condivisa, offline, un file aperto altrove) resta l’ultima immagine. Stampa e PDF sono statici; il file dell’app conserva sia il collegamento sia l’immagine'],
+      ['A board can be put in SavDocuments, SavBooks, SavPresentations, SavNotes and SavSpreadsheets and stays linked: what is changed here shows there too', 'Una lavagna può essere messa in SavDocuments, SavBooks, SavPresentations, SavNotes e SavSpreadsheets e resta collegata: ciò che si cambia qui si vede anche lì'],
+      ['Right-click menu of the selected elements: «Cut» and «Paste», next to «Copy»', 'Menu del clic destro degli elementi selezionati: «Taglia» e «Incolla», accanto a «Copia»'],
+      ['«Insert media»: one window, the same in every app of SavOffice, for pictures and videos, with an area where files are dropped and the tabs SavDrive, SavDiagrams and SavSpreadsheets; it opens on the tab of the command that was used', '«Inserisci media»: una sola finestra, uguale in tutte le app di SavOffice, per immagini e video, con un’area dove trascinare i file e le schede SavDrive, SavDiagrams e SavSpreadsheets; si apre sulla scheda del comando usato'],
+      ['Fixed: a copy left in the browser from a session without network no longer replaces what was drawn afterwards from another device or by other people; only what was changed here is sent', 'Corretto: una copia rimasta nel browser da una sessione senza rete non sostituisce più ciò che è stato disegnato dopo da un altro dispositivo o da altre persone; viene inviato solo ciò che era stato cambiato qui'],
+      ['Handwriting with a stylus no longer looks made of dots: the pressure is steady (points that come without one keep the pressure of the one before), the width is evened out along the line, and a line never gets thinner than the screen can draw', 'La scrittura con la penna non sembra più fatta di puntini: la pressione è regolare (i punti che arrivano senza pressione tengono quella del punto prima), lo spessore è uniformato lungo il tratto e una linea non diventa mai più sottile di quanto lo schermo sa disegnare'],
+      ['The pencil is a softer, lighter line without its grain, whose holes broke thin lines and slowed everything down', 'La matita è una linea più morbida e chiara, senza la grana, i cui buchi spezzavano le linee sottili e rallentavano tutto'],
+      ['Erasing on a full board is several times faster: the pieces of a cut stroke go straight to their place (every item of the board was put in order again at each frame), and the board is measured once per press instead of at every point', 'Cancellare su una lavagna piena è molte volte più veloce: i pezzi di un tratto tagliato vanno subito al loro posto (a ogni fotogramma veniva rimesso in ordine ogni elemento della lavagna) e la lavagna si misura una volta per pressione invece che a ogni punto'],
+      ['«Save a copy in SavDrive» is in the ⋮ menu; the cloud button is there only for a board opened from SavDrive', '«Salva una copia in SavDrive» è nel menu ⋮; il pulsante con la nuvola c’è solo per una lavagna aperta da SavDrive'],
+    ],
+  },
+  {
+    v: '1.2.4', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '1.2.3', date: '2026-11-28', items: [
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '1.2.2', date: '2026-11-28', items: [
+      ['On phones and tablets the places are in the bar at the bottom, as in every app of SavOffice; when they do not all fit, “More” opens an action sheet with the others', 'Su telefoni e tablet le sezioni sono nella barra in basso, come in ogni app di SavOffice; quando non ci stanno tutte, «Altro» apre un foglio di azioni con le altre'],
+    ],
+  },
+  {
+    v: '1.2.1', date: '2026-11-28', items: [
+      ['Faster on tablets: the stroke being drawn and the circle of the eraser are on a layer of their own, so the board is not painted again at every movement; the small preview waits until the pen is lifted, and the eraser does less work on touch screens', 'Più veloce sui tablet: il tratto che stai disegnando e il cerchio della gomma stanno su un livello a parte, così la lavagna non viene ridisegnata a ogni movimento; la piccola anteprima aspetta che il pennino si sollevi, e la gomma lavora meno sugli schermi touch'],
+      ['Keyboard shortcuts: a letter is never a shortcut by itself any more, only with ⌥⇧ (Alt+Shift), so typing or a key pressed by mistake does nothing; the arrows, / and ? work as before', 'Scorciatoie da tastiera: una lettera da sola non è più mai una scorciatoia, solo con ⌥⇧ (Alt+Shift), così scrivere o premere un tasto per sbaglio non fa nulla; frecce, / e ? funzionano come prima'],
+      ['Customise the bars: the preview scrolls when the bar is long and shows “Title” instead of the name of the file; on phones and tablets the list scrolls with a finger (the handle moves the rows)', 'Personalizza le barre: l’anteprima scorre quando la barra è lunga e mostra «Titolo» invece del nome del file; su telefoni e tablet l’elenco scorre con il dito (la maniglia sposta le righe)'],
+    ],
+  },
+  {
+    v: '1.2.0', date: '2026-11-28', items: [
+      ['Faster writing and erasing, also with long strokes; the palm resting on the screen no longer stops the stylus or moves the board, and a stylus that lands after the palm writes at once', 'Scrittura e cancellazione più veloci, anche con tratti lunghi; il palmo appoggiato sullo schermo non ferma più il pennino né sposta la lavagna, e il pennino che si appoggia dopo il palmo scrive subito'],
+      ['New boards to start from: corkboard, night grid, mint dots, cream lines and isometric slate', 'Nuove lavagne da cui partire: bacheca di sughero, quadretti notte, puntini menta, righe crema e ardesia isometrica'],
+      ['Boards together: share a board with other people, who can draw and write on it at the same time as you (or only look at it); their changes appear by themselves, and you see who is there; the same goes for your own devices (write on a tablet, watch it on the computer)', 'Lavagne insieme: condividi una lavagna con altre persone, che possono disegnare e scrivere insieme a te nello stesso momento (o solo guardarla); le loro modifiche compaiono da sole, e vedi chi c’è; lo stesso vale per i tuoi dispositivi (scrivi dal tablet, guardi dal computer)'],
+      ['A precise eraser: it cuts only the part of a stroke it passes over, even with thick lines and fast movements; its circle follows the pointer while erasing, and with a finger it also shows above it, so you see how big it is (and in the middle of the page when you choose a size)', 'Una gomma precisa: cancella solo la parte del tratto su cui passa, anche con linee spesse e movimenti veloci; il suo cerchio segue il puntatore mentre cancelli e, con il dito, compare anche sopra di esso, così ne vedi la grandezza (e al centro della pagina quando scegli una misura)'],
+      ['Tablets and iPad: a long tap no longer selects the text of the page, the zoom no longer covers the tools, and the Pencil no longer writes into a text field left open', 'Tablet e iPad: un tocco lungo non seleziona più il testo della pagina, lo zoom non copre più gli strumenti e la Pencil non scrive più in un campo di testo rimasto aperto'],
+      ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+      ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu. On phones and tablets a long press opens it; it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser. Su telefoni e tablet si apre con una pressione prolungata; non toglie mai il cursore dal testo che stai scrivendo'],
+      ['Bars of your own (⋮ → Customise the bars): the title bar and the tools, with the buttons you choose, in your order and with the spaces you want, seeing a preview; it follows your account', 'Barre tutte tue (⋮ → Personalizza le barre): barra del titolo e strumenti con i pulsanti che scegli, nell’ordine e con gli spazi che vuoi, vedendone l’anteprima; segue il tuo account'],
+    ],
+  },
+  {
+    v: '1.1.0', date: '2026-11-26', items: [
+      ['Pictures as in SavPresentations: up to 15 MB, your own pictures, and a search of free portals (Openverse, Wikimedia Commons…)', 'Immagini come in SavPresentations: fino a 15 MB, le tue immagini e la ricerca nei portali liberi (Openverse, Wikimedia Commons…)'],
+      ['The source of a picture can be written under it, and it always is when the licence asks for it', 'La fonte di un’immagine si può scrivere sotto di essa, e c’è sempre quando la licenza lo chiede'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-11-26', items: [
+      ['First version: a board without edges that grows in every direction, with pen, pencil, highlighter, eraser and laser pointer', 'Prima versione: una lavagna senza bordi che cresce in ogni direzione, con penna, matita, evidenziatore, gomma e puntatore laser'],
+      ['Dots, squares, lines or isometric dots as a watermark, on any background colour (blackboard too)', 'Puntini, quadretti, righe o puntini isometrici come filigrana, su qualsiasi colore di sfondo (anche lavagna nera)'],
+      ['Typed text, sticky notes, shapes, arrows and pictures, which can be selected, moved, resized and put in order', 'Testo digitato, foglietti, forme, frecce e immagini, che si selezionano, spostano, ridimensionano e mettono in ordine'],
+      ['Pressure of the pen, two fingers to move and zoom; with a stylus, the finger only moves the board', 'Pressione della penna, due dita per spostare e ingrandire; con un pennino il dito sposta soltanto la lavagna'],
+      ['.savwhi files (the format of SavWhiteboard), PNG, SVG and PDF; the same account as SavSchedules and SavCalendar', 'File .savwhi (il formato di SavWhiteboard), PNG, SVG e PDF; lo stesso account di SavSchedules e SavCalendar'],
+    ],
+  },
+];

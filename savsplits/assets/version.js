@@ -1,0 +1,113 @@
+/** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.4.10';
+
+export const CHANGES = [
+  {
+    v: '1.4.10', date: '2026-12-15', items: [
+      ['Home: drag a file from your device (SAVSPL) and drop it anywhere on the page to open it', 'Home: trascina un file dal dispositivo (SAVSPL) e rilascialo in qualsiasi punto della pagina per aprirlo'],
+    ],
+  },
+  {
+    v: '1.4.9', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '1.4.8', date: '2026-12-12', items: [
+      ['Settings: «Ways to sign in» has the icon of signing in (the shield is the one of the admin area), Sharing the one of sharing, the new items the one of «New», «All options» the one of the custom options', 'Impostazioni: «Modi per entrare» ha l’icona dell’accesso (lo scudo è quella dell’area di amministrazione), Condivisione quella del condividere, i nuovi elementi quella di «Nuovo», «Tutte le opzioni» quella delle opzioni personalizzate'],
+    ],
+  },
+  {
+    v: '1.4.7', date: '2026-12-11', items: [
+      ['Settings: the same icons, descriptions and back button as in the other SavOffice apps; the note on the account says it is the one of SavOffice', 'Impostazioni: le stesse icone, le stesse descrizioni e lo stesso pulsante per tornare indietro delle altre app di SavOffice; la nota sull’account dice che è quello di SavOffice'],
+    ],
+  },
+  {
+    v: '1.4.6', date: '2026-12-11', items: [
+      ['Settings: the same sections, names and order as in the other SavOffice apps («Groups» is now «New groups»)', 'Impostazioni: le stesse sezioni, gli stessi nomi e lo stesso ordine delle altre app di SavOffice («Gruppi» ora è «Nuovi gruppi»)'],
+    ],
+  },
+  {
+    v: '1.4.5', date: '2026-12-11', items: [
+      ['Side menu: the right click (or a long press) on a section opens it, pins it or moves it to «More sections», or opens the window that customises the home; on «More sections» it expands or collapses it', 'Menu laterale: il clic destro (o una pressione prolungata) su una sezione la apre, la fissa o la sposta in «Altre sezioni», oppure apre la finestra che personalizza la home; su «Altre sezioni» la espande o la comprime'],
+      ['Home: choose which sections are pinned in the side menu and in which order (Settings › Sections of the home); the others stay under «More sections». New section: Recent, the groups with something new lately (not pinned at first)', 'Home: scegli quali sezioni sono fissate nel menu laterale e in che ordine (Impostazioni › Sezioni della home); le altre restano in «Altre sezioni». Nuova sezione: Recenti, i gruppi con qualcosa di nuovo di recente (non fissata all’inizio)'],
+      ['Right click (a long press on phones and tablets) on an expense: open or delete it (with «Undo»); on a person of the group: edit. The same icon for the same action as in the other SavOffice apps: open, refresh, share with people, send the link to another app, import from the bank, download (CSV), undo, My groups, delete the account', 'Clic destro (pressione prolungata su telefoni e tablet) su una spesa: aprila o eliminala (con «Annulla»); su una persona del gruppo: modifica. La stessa icona per la stessa azione delle altre app di SavOffice: apri, aggiorna, condividi con persone, invia il link a un’altra app, importa dalla banca, scarica (CSV), annulla, I miei gruppi, elimina l’account'],
+    ],
+  },
+  {
+    v: '1.4.4', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '1.4.3', date: '2026-12-10', items: [
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+    ],
+  },
+  {
+    v: '1.4.2', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '1.4.1', date: '2026-12-09', items: [
+      ['New colour: SavSplits is now light green — the icon, the buttons, the links and the light and dark themes — as part of the new colours of SavOffice, whose logo now has the colours of SavDocuments, SavSpreadsheets and SavPresentations', 'Nuovo colore: SavSplits ora è verde chiaro — l’icona, i pulsanti, i link e i temi chiaro e scuro — nei nuovi colori di SavOffice, il cui logo ora ha i colori di SavDocuments, SavSpreadsheets e SavPresentations'],
+    ],
+  },
+  {
+    v: '1.4.0', date: '2026-12-08', items: [
+      ['Starred: press the star of a group in the home, yours or one you are in, to find it in «Starred», in the side menu (on phones in the bar at the bottom), as in SavDocuments and SavPresentations. The star is only yours: the others in the group do not see it', 'Preferiti: premi la stella di un gruppo nella home, tuo o di cui fai parte, per ritrovarlo in «Preferiti», nel menu a lato (sui telefoni nella barra in basso), come in SavDocuments e SavPresentations. La stella è solo tua: gli altri del gruppo non la vedono'],
+    ],
+  },
+  {
+    v: '1.3.4', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '1.3.3', date: '2026-11-28', items: [
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '1.3.2', date: '2026-11-28', items: [
+      ['On phones and tablets the places are in the bar at the bottom, as in every app of SavOffice, and so are the tabs of a group; when they do not all fit, “More” opens an action sheet with the others', 'Su telefoni e tablet le sezioni sono nella barra in basso, come in ogni app di SavOffice, e così le schede di un gruppo; quando non ci stanno tutte, «Altro» apre un foglio di azioni con le altre'],
+    ],
+  },
+  {
+    v: '1.3.1', date: '2026-11-28', items: [
+      ['Keyboard shortcuts: a letter is never a shortcut by itself any more, only with ⌥⇧ (Alt+Shift), so typing or a key pressed by mistake does nothing; the arrows, / and ? work as before', 'Scorciatoie da tastiera: una lettera da sola non è più mai una scorciatoia, solo con ⌥⇧ (Alt+Shift), così scrivere o premere un tasto per sbaglio non fa nulla; frecce, / e ? funzionano come prima'],
+    ],
+  },
+  {
+    v: '1.3.0', date: '2026-11-28', items: [
+      ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+      ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu. On phones and tablets a long press opens it; it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser. Su telefoni e tablet si apre con una pressione prolungata; non toglie mai il cursore dal testo che stai scrivendo'],
+    ],
+  },
+  {
+    v: '1.2.0', date: '2026-11-27', items: [
+      ['My spending: your share of the expenses of every group, by month and by category, for a period and a group, with its CSV', 'Le mie spese: la tua quota delle spese di tutti i gruppi, per mese e per categoria, per periodo e gruppo, con il suo CSV'],
+      ['Personal group: only you, for private expenses, no link and no balances', 'Gruppo personale: solo tu, per le spese private, senza link né saldi'],
+      ['Monthly caps per category, with a bar and a warning when one is passed', 'Tetti mensili per categoria, con una barra e un avviso quando uno viene superato'],
+      ['Bank statement (CSV) into a group: read in your browser, columns and formats to choose, preview, duplicates left out, categories from remembered keywords', 'Estratto conto (CSV) in un gruppo: letto nel tuo browser, colonne e formati da scegliere, anteprima, doppioni esclusi, categorie dalle parole chiave ricordate'],
+    ],
+  },
+  {
+    v: '1.1.0', date: '2026-11-27', items: [
+      ['Photos of the expenses: receipts and bills attached to an expense (up to 6, 5 MB each), also from the camera of the phone', 'Foto delle spese: scontrini e ricevute allegati a una spesa (fino a 6, da 5 MB), anche dalla fotocamera del telefono'],
+      ['The photos lose the place and the device where they were taken, and only the group sees them', 'Le foto perdono il luogo e il dispositivo dello scatto, e le vede solo il gruppo'],
+      ['.savspl files open from SavDrive', 'I file .savspl si aprono da SavDrive'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-11-27', items: [
+      ['First version: expenses shared in groups, part of SavOffice', 'Prima versione: spese condivise in gruppo, parte di SavOffice'],
+      ['Split equally, by shares, by percentages, by exact amounts or by the thousandths of a table (condominiums)', 'Divisione in parti uguali, per quote, per percentuali, per importi esatti o per i millesimi di una tabella (condomini)'],
+      ['Balances and the fewest payments to settle up, marked as paid with one press', 'Saldi e il minor numero di pagamenti per pareggiare, segnati come fatti con un tocco'],
+      ['A link for the others, without an account: to look or to add expenses too', 'Un link per gli altri, senza account: per guardare o anche per aggiungere spese'],
+      ['Expenses in any currency, with the rates of the European Central Bank', 'Spese in qualsiasi valuta, con i cambi della Banca Centrale Europea'],
+      ['Repeated expenses (rent, bills, instalments), the history of every change, charts, .savspl and CSV files', 'Spese che si ripetono (affitto, bollette, rate), la cronologia di ogni modifica, grafici, file .savspl e CSV'],
+    ],
+  },
+];

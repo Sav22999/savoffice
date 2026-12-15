@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+    <!-- SavOffice: three leaning bars, coloured with the three
+         main apps of the suite, in their order: the blue-violet of SavDocuments, the teal of SavSpreadsheets, the red-magenta
+         of SavPresentations. The hues are the ones of the icons of the apps, with the lightness evened out (none sinks on a
+         dark background) -->
+    <path d="M5.5 10h9l17 44h-9z" fill="#646af9"/>
+    <path d="M19.5 10h9l17 44h-9z" fill="#199388"/>
+    <path d="M33.5 10h9l17 44h-9z" fill="#de365a"/>
+</svg>

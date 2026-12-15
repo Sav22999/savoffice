@@ -1,0 +1,6 @@
+- discover: the Discover page on a computer after a search (Results), with Categories and Popular now below; type a word in the search at the top and press Enter
+- player-sheet: the big player open on a computer, with an episode playing and some episodes Up next; press the chevron-up (Open the player) in the player at the bottom
+- podcast-settings: the window "Settings of this podcast" with Speed, Skip the start and Skip the end; on a followed podcast, ⋮ > Settings of this podcast
+- sleep-menu: the Sleep timer menu open over the player at the bottom (Off, 5–90 minutes, At the end of the episode); press the timer button of the player
+- library: the Library on a computer, Podcasts tab with the covers and the sort menu; side menu > Library
+- settings: the Settings page on a computer, section Listening selected; account menu > Settings > Listening

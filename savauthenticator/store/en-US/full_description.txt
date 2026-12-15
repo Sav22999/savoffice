@@ -1,0 +1,18 @@
+The two-step verification codes of every site, outside SavOffice too, synced with your account and encrypted in the browser with the PIN of the SavDrive Vault: the server never sees a code. Add them by scanning the QR code or bring them from another app, even from a PDF.
+
+• Encrypted with the Vault: every code is encrypted in your browser with the PIN of the SavDrive Vault: the server never sees a code, a name or a key
+• From any other app: Google Authenticator, Aegis, 2FAS, Bitwarden, andOTP, otpauth:// links and even PDF reports: the codes come in within a minute, without duplicates
+• One press, copied: press a code to copy it; in the last seconds the next one is already there, and the clock is corrected with the server’s
+• In the order you want: drag the codes where you want, or sort them by name, by date or by use: the order follows you on every device
+• Any site: TOTP and HOTP codes of 6, 7 or 8 digits with SHA-1, SHA-256 or SHA-512, and the codes of Steam Guard
+• Your way: codes hidden until you press them (if you want), favourites, search, a trash kept 30 days, and a Vault that locks itself after a few minutes
+• With SavDrive: the codes open with the PIN of the SavDrive Vault or its recovery password; change the PIN there and the codes follow
+• Brings in: QR codes from the camera, a picture or a PDF, the transfer QR codes of Google Authenticator, Aegis, 2FAS, Bitwarden, andOTP and lists of otpauth:// links
+• Takes out: a backup file encrypted with a password of your own, or a code as a QR code or an otpauth:// link for another app
+• Works offline: the codes are made on the device from an encrypted copy, with the clock corrected against the server; adding or changing codes needs the connection
+• Needs a free SavOffice account: the same codes on your phone, tablet and computer
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

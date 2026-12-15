@@ -1,0 +1,393 @@
+[
+    {
+        "slug": "savauthenticator",
+        "name": "SavAuthenticator",
+        "color": "#0e6f86",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Codici di verifica",
+            "tag": "I tuoi codici di verifica, al sicuro.",
+            "more": "I codici di verifica di ogni sito, anche fuori da SavOffice, cifrati nel tuo browser con il PIN del Vault: il server non vede mai un codice. Li porti da Google Authenticator, Aegis, 2FAS o da un PDF in un minuto."
+        },
+        "en": {
+            "short": "Verification codes",
+            "tag": "Your verification codes, safe.",
+            "more": "The verification codes of every site, outside SavOffice too, encrypted in your browser with the PIN of the Vault: the server never sees a code. Bring them from Google Authenticator, Aegis, 2FAS or a PDF in a minute."
+        }
+    },
+    {
+        "slug": "savbooks",
+        "name": "SavBooks",
+        "color": "#2d5084",
+        "offline": "edit",
+        "invite": false,
+        "it": {
+            "short": "Libri",
+            "tag": "Dal primo capitolo all’e-book.",
+            "more": "Parte da un documento di SavDocuments o da un file .savdoc e lo trasforma in libro; la copertina si disegna da sola, e l’EPUB è pronto per i negozi."
+        },
+        "en": {
+            "short": "Books",
+            "tag": "From the first chapter to the e-book.",
+            "more": "Starts from a SavDocuments document or a .savdoc file and turns it into a book; the cover draws itself, and the EPUB is ready for the shops."
+        }
+    },
+    {
+        "slug": "savcalendar",
+        "name": "SavCalendar",
+        "color": "#c93a2f",
+        "offline": "queue",
+        "invite": false,
+        "it": {
+            "short": "Calendario",
+            "tag": "Il tuo tempo, in un calendario.",
+            "more": "Inviti chiunque via email (sì, forse, no), condividi i calendari e li sincronizzi con telefono e computer (CalDAV); e ci trovi da soli sondaggi, posti prenotati, scadenze e newsletter."
+        },
+        "en": {
+            "short": "Calendar",
+            "tag": "Your time, in one calendar.",
+            "more": "Invite anyone by email (yes, maybe, no), share your calendars and sync them with your phone and computer (CalDAV); and polls, booked slots, due days and newsletters show up in it by themselves."
+        }
+    },
+    {
+        "slug": "savcompresser",
+        "name": "SavCompresser",
+        "color": "#5b34c9",
+        "offline": "edit",
+        "invite": false,
+        "it": {
+            "short": "Comprimi i file",
+            "tag": "Ogni file, più leggero.",
+            "more": "Quattro livelli, gli stessi per ogni tipo di file, e per ognuno vedi quanto è diventato più piccolo; se un file non si riduce, resta l’originale. Tutto avviene nel browser, anche i video."
+        },
+        "en": {
+            "short": "Compress files",
+            "tag": "Every file, lighter.",
+            "more": "Four levels, the same for every kind of file, and for each one you see how much smaller it got; if a file does not shrink, the original stays. Everything happens in the browser, videos too."
+        }
+    },
+    {
+        "slug": "savcontacts",
+        "name": "SavContacts",
+        "color": "#9c3d0a",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Contatti",
+            "tag": "I tuoi contatti, in ordine e tuoi.",
+            "more": "Lo stesso contatto scritto due volte viene trovato e unito; vCard e CSV di Google e Outlook entrano ed escono senza perdere niente."
+        },
+        "en": {
+            "short": "Contacts",
+            "tag": "Your contacts, tidy and yours.",
+            "more": "The same contact written twice is found and merged; vCard and CSV of Google and Outlook come in and go out without losing anything."
+        }
+    },
+    {
+        "slug": "savconverter",
+        "name": "SavConverter",
+        "color": "#0b7d47",
+        "offline": "edit",
+        "invite": false,
+        "it": {
+            "short": "Converti i file",
+            "tag": "Ogni file, nel formato che ti serve.",
+            "more": "Tutto avviene nel browser, senza caricare i file da nessuna parte: un PDF scansionato diventa un documento da modificare, un video una GIF animata, cento foto HEIC dei JPG."
+        },
+        "en": {
+            "short": "Convert files",
+            "tag": "Every file, in the format you need.",
+            "more": "Everything happens in the browser, without uploading the files anywhere: a scanned PDF becomes a document to edit, a video an animated GIF, a hundred HEIC photos JPGs."
+        }
+    },
+    {
+        "slug": "savdiagrams",
+        "name": "SavDiagrams",
+        "color": "#3a3e45",
+        "offline": "queue",
+        "invite": false,
+        "it": {
+            "short": "Diagrammi",
+            "tag": "Le idee in ordine, a colpo d’occhio.",
+            "more": "I connettori restano attaccati quando sposti le forme, e organigrammi e mappe mentali si dispongono da soli; uno schizzo di SavWhiteboard diventa un diagramma pulito."
+        },
+        "en": {
+            "short": "Diagrams",
+            "tag": "Ideas in order, at a glance.",
+            "more": "Connectors stay attached when you move the shapes, and org charts and mind maps lay themselves out; a sketch in SavWhiteboard becomes a clean diagram."
+        }
+    },
+    {
+        "slug": "savdocuments",
+        "name": "SavDocuments",
+        "color": "#4743d0",
+        "offline": "edit",
+        "invite": false,
+        "it": {
+            "short": "Documenti",
+            "tag": "Documenti veri, senza ingombri.",
+            "more": "Si scrive anche senza connessione: le modifiche partono appena torna la rete. E apre e salva i file Word."
+        },
+        "en": {
+            "short": "Documents",
+            "tag": "Real documents, without the clutter.",
+            "more": "You can write with no connection: changes go out as soon as the network is back. And it opens and saves Word files."
+        }
+    },
+    {
+        "slug": "savdrive",
+        "name": "SavDrive",
+        "color": "#0a6fb0",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "File e cartelle",
+            "tag": "I tuoi file, in un drive tutto tuo.",
+            "more": "Ogni account ha 500 MB, e i documenti, i fogli di calcolo e le presentazioni di SavOffice nascono qui e si aprono nella loro app con un tocco. E per i file grandi, un link temporaneo che scade da solo, anche con password."
+        },
+        "en": {
+            "short": "Files and folders",
+            "tag": "Your files, in a drive of your own.",
+            "more": "Every account has 500 MB, and the documents, spreadsheets and presentations of SavOffice are born here and open in their app with one press. And for big files, a temporary link that expires by itself, with a password too."
+        }
+    },
+    {
+        "slug": "savforms",
+        "name": "SavForms",
+        "color": "#86329e",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Moduli",
+            "tag": "Chiedi di tutto, vedi ogni risposta.",
+            "more": "Quattordici tipi di domande, un grafico per ognuna, e il modulo si chiude da solo alla scadenza, segnata in SavCalendar."
+        },
+        "en": {
+            "short": "Forms",
+            "tag": "Ask anything, see every answer.",
+            "more": "Fourteen kinds of questions, a chart for each, and the form closes by itself at its deadline, marked in SavCalendar."
+        }
+    },
+    {
+        "slug": "savmail",
+        "name": "SavMail",
+        "color": "#27449c",
+        "offline": "online",
+        "invite": false,
+        "it": {
+            "short": "Posta",
+            "tag": "Tutta la tua posta, in un posto solo.",
+            "more": "Gmail, Outlook, Aruba o qualsiasi casella IMAP nella stessa posta in arrivo, e le password delle caselle restano cifrate sui tuoi dispositivi."
+        },
+        "en": {
+            "short": "Email",
+            "tag": "All your email, in one place.",
+            "more": "Gmail, Outlook, Aruba or any IMAP mailbox in the same inbox, and the passwords of the mailboxes stay encrypted on your devices."
+        }
+    },
+    {
+        "slug": "savnewsletters",
+        "name": "SavNewsletters",
+        "color": "#c2307a",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Newsletter",
+            "tag": "Newsletter scritte, approvate e spedite in gruppo.",
+            "more": "Ogni gruppo ha i suoi ruoli: qualcuno scrive, qualcun altro approva, e niente parte per sbaglio a centinaia di persone."
+        },
+        "en": {
+            "short": "Newsletters",
+            "tag": "Newsletters written, approved and sent as a team.",
+            "more": "Each group has its roles: someone writes, someone else approves, and nothing goes out by mistake to hundreds of people."
+        }
+    },
+    {
+        "slug": "savnotes",
+        "name": "SavNotes",
+        "color": "#8c6a3c",
+        "offline": "queue",
+        "invite": false,
+        "it": {
+            "short": "Quaderni",
+            "tag": "I tuoi quaderni, a mano o a tastiera.",
+            "more": "Fogli veri, di formato fisso: sullo stesso foglio scrivi a mano e digiti, e il testo continua sul foglio successivo. Dal telefono o dal tablet scansioni un foglio di carta e diventa una pagina del quaderno."
+        },
+        "en": {
+            "short": "Notebooks",
+            "tag": "Your notebooks, by hand or typed.",
+            "more": "Real sheets of a fixed size: on the same sheet you write by hand and type, and the text carries on to the next sheet. From a phone or tablet you scan a sheet of paper and it becomes a page of the notebook."
+        }
+    },
+    {
+        "slug": "savpdfs",
+        "name": "SavPdfs",
+        "color": "#c12d00",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "PDF",
+            "tag": "Leggere un PDF, e cambiarlo davvero.",
+            "more": "Cerchi nel testo, evidenzi, commenti e leggi di notte; poi modifichi il testo dentro la pagina, compili e crei moduli, aggiungi, giri e sposti pagine, metti immagini e firme. Ogni PDF si salva da solo in SavDrive."
+        },
+        "en": {
+            "short": "PDFs",
+            "tag": "Read a PDF, and really change it.",
+            "more": "Search the text, highlight, comment and read at night; then edit the text right in the page, fill in and make forms, add, turn and move pages, put in pictures and signatures. Every PDF saves itself in SavDrive."
+        }
+    },
+    {
+        "slug": "savphotos",
+        "name": "SavPhotos",
+        "color": "#946c00",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Foto e video",
+            "tag": "Le tue foto e i tuoi video, giorno per giorno.",
+            "more": "Il backup salta le foto che hai già e tiene la data di scatto; una cartella intera diventa un album con il suo nome."
+        },
+        "en": {
+            "short": "Photos and videos",
+            "tag": "Your photos and videos, day by day.",
+            "more": "The backup skips the photos you already have and keeps the date they were taken; a whole folder becomes an album with its name."
+        }
+    },
+    {
+        "slug": "savpodcasts",
+        "name": "SavPodcasts",
+        "color": "#3b4b63",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Podcast",
+            "tag": "I tuoi podcast, dai loro feed.",
+            "more": "I podcast arrivano dai loro feed e dai cataloghi aperti, mai dalle grandi piattaforme; il punto di ascolto ti segue su ogni dispositivo."
+        },
+        "en": {
+            "short": "Podcasts",
+            "tag": "Your podcasts, from their own feeds.",
+            "more": "Podcasts come from their own feeds and open catalogues, never from the big platforms; where you stopped follows you on every device."
+        }
+    },
+    {
+        "slug": "savpresentations",
+        "name": "SavPresentations",
+        "color": "#c51446",
+        "offline": "edit",
+        "invite": false,
+        "it": {
+            "short": "Presentazioni",
+            "tag": "Presentazioni, senza il peso.",
+            "more": "Più persone sulla stessa slide nello stesso momento, link usa e getta per chi deve solo guardare, e funziona anche offline."
+        },
+        "en": {
+            "short": "Presentations",
+            "tag": "Presentations, without the weight.",
+            "more": "Several people on the same slide at once, single-use links for those who only need to look, and it works offline too."
+        }
+    },
+    {
+        "slug": "savreads",
+        "name": "SavReads",
+        "color": "#0d42b4",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Da leggere",
+            "tag": "Leggi dopo, in pace.",
+            "more": "Salvi un articolo e lo leggi pulito, senza pubblicità né tracker, con le tue evidenziazioni; la lista di Pocket entra con i suoi tag, e accanto ci sono i tuoi feed."
+        },
+        "en": {
+            "short": "Read later",
+            "tag": "Read later, in peace.",
+            "more": "Save an article and read it clean, without ads or trackers, with your highlights; your Pocket list comes in with its tags, and your feeds sit next to it."
+        }
+    },
+    {
+        "slug": "savschedules",
+        "name": "SavSchedules",
+        "color": "#c25000",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Sondaggi e posti",
+            "tag": "Trova la data. Distribuisci i posti.",
+            "more": "Chi risponde non deve registrarsi; i posti presi non li può prendere nessun altro, e la data scelta finisce nel tuo calendario."
+        },
+        "en": {
+            "short": "Polls and slots",
+            "tag": "Find the date. Hand out the slots.",
+            "more": "Whoever answers needs no account; a slot once taken cannot be taken by anyone else, and the chosen date lands in your calendar."
+        }
+    },
+    {
+        "slug": "savsplits",
+        "name": "SavSplits",
+        "color": "#377d00",
+        "offline": "queue",
+        "invite": false,
+        "it": {
+            "short": "Spese condivise",
+            "tag": "Spese condivise, senza far conti.",
+            "more": "Chi ha il link entra senza account; i saldi si pareggiano con il minor numero di pagamenti, anche per i millesimi di un condominio. E in «Le mie spese» la tua quota di ogni gruppo, con le spese personali e l’estratto conto della banca."
+        },
+        "en": {
+            "short": "Shared expenses",
+            "tag": "Shared expenses, settled without fuss.",
+            "more": "Whoever has the link joins without an account; balances are settled with the fewest payments, even by the thousandths of a condominium. And in “My spending”, your share of every group, with your personal expenses and your bank statement."
+        }
+    },
+    {
+        "slug": "savspreadsheets",
+        "name": "SavSpreadsheets",
+        "color": "#007e74",
+        "offline": "edit",
+        "invite": false,
+        "it": {
+            "short": "Fogli di calcolo",
+            "tag": "I numeri, chiari e condivisi.",
+            "more": "Le formule si scrivono come in ogni foglio di calcolo, e i file di Excel e LibreOffice si aprono con le loro formule e il loro aspetto. Chi lavora con te vede su quale cella sei."
+        },
+        "en": {
+            "short": "Spreadsheets",
+            "tag": "Numbers, clear and together.",
+            "more": "Formulas are written as in every spreadsheet, and Excel and LibreOffice files open with their formulas and their look. Whoever works with you sees which cell you are on."
+        }
+    },
+    {
+        "slug": "savtasks",
+        "name": "SavTasks",
+        "color": "#6f4321",
+        "offline": "queue",
+        "invite": false,
+        "it": {
+            "short": "Attività",
+            "tag": "Tutto da fare, in un posto solo.",
+            "more": "Scrivi «domani 15:00 !alta #lavoro» e capisce da solo scadenza, priorità ed etichetta. Ogni lista diventa una bacheca, e con il timer tracci il tempo e le ore da fatturare."
+        },
+        "en": {
+            "short": "Tasks",
+            "tag": "Everything to do, in one place.",
+            "more": "Type “tomorrow 3pm !high #work” and it understands the due time, priority and label. Any list becomes a board, and the timer tracks your time and billable hours."
+        }
+    },
+    {
+        "slug": "savwhiteboard",
+        "name": "SavWhiteboard",
+        "color": "#707478",
+        "offline": "queue",
+        "invite": false,
+        "it": {
+            "short": "Lavagna",
+            "tag": "Una lavagna senza bordi.",
+            "more": "La penna sente la pressione e, con il pennino, il palmo non disegna: come scrivere su una lavagna vera, ma senza bordi."
+        },
+        "en": {
+            "short": "Whiteboard",
+            "tag": "A board without edges.",
+            "more": "The pen feels the pressure and, with a stylus, the palm does not draw: like writing on a real board, but without edges."
+        }
+    }
+]

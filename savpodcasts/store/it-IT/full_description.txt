@@ -1,0 +1,13 @@
+Un lettore di podcast libero: i podcast arrivano dai loro feed RSS pubblici, trovati in cataloghi aperti o aggiunti con l’indirizzo del feed, mai dalle grandi piattaforme. I nuovi episodi in un’unica lista, una coda nel tuo ordine, gli episodi preferiti e la cronologia; il punto di ascolto ti segue su ogni dispositivo. Ha lo stesso account delle altre app di SavOffice.
+
+• Dai loro feed: i podcast arrivano dai feed RSS pubblici, mai dalle grandi piattaforme
+• Trova o aggiungi: cerca nei cataloghi aperti, o aggiungi un podcast con l’indirizzo del feed
+• Il punto d’ascolto ti segue: riprendi su ogni dispositivo da dove eri rimasto
+• Nuovi, coda, preferiti, cronologia: i nuovi episodi insieme, una coda nel tuo ordine, i preferiti e la storia
+• Come ascolti tu: velocità, salti avanti e indietro, timer; abbonamenti in OPML
+• Apre e salva: RSS, OPML
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

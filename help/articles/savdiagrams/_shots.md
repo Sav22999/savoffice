@@ -1,0 +1,7 @@
+- arrange-panel: The Arrange window: Arrange: align, distribute, order, groups and locking (asked by arrange)
+- shape-library: The shape library open: The library: the search on top and the sections, one for each kind of diagram (asked by shape-library)
+- new-diagram: The New diagram window: The New diagram window: the title and the templates (asked by templates)
+- text-panel: The text panel: The Text panel of a shape: typeface, size, bold, italic, colour and alignment (asked by text-in-shapes)
+- diagram-look: The look of the diagram: the window Look of the diagram (palette button in the title bar): background colours, Grid, Snap to the grid, Grid size, Clear the diagram (asked by diagram-look)
+- settings: The settings of SavDiagrams: Settings › Diagrams: background of new diagrams, grid, snap, keep the tool, mouse wheel (asked by settings)
+- download-menu: The Download menu: the download button of the title bar open: .savdia, PNG, SVG, PDF (asked by download-export)

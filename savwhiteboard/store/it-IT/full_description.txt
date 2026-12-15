@@ -1,0 +1,14 @@
+Una lavagna libera che cresce in ogni direzione mentre lavori: scrivi a mano o digita, disegna, attacca foglietti e immagini. Sotto, una filigrana di puntini, quadretti o righe su qualsiasi colore, anche nera come una lavagna di scuola. Ha lo stesso account di SavSchedules e SavCalendar.
+
+• Senza bordi: una lavagna che cresce in ogni direzione mentre lavori
+• La penna sente la pressione: penna, matita, evidenziatore, gomma e puntatore laser
+• Il palmo non disegna: con il pennino scrivi appoggiando la mano; due dita per spostare e ingrandire
+• Tutto da spostare: testo digitato, foglietti, forme, frecce e immagini da ridimensionare
+• Lo sfondo che vuoi: puntini, quadretti o righe su qualsiasi colore, anche nero come a scuola
+• Apre e salva: .savwhi, PNG, SVG, PDF
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

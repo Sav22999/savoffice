@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="savoffice_offline_title">Nessuna connessione</string>
+    <string name="savoffice_offline_text">La prima volta %1$s ha bisogno di internet; poi funziona anche offline.</string>
+    <string name="savoffice_retry">Riprova</string>
+    <string name="savoffice_apps">App di SavOffice</string>
+    <string name="savoffice_open">Apri</string>
+    <string name="savoffice_get">Scarica da Google Play</string>
+    <string name="savoffice_installed">installata</string>
+    <string name="savoffice_close">Chiudi</string>
+    <string name="savoffice_saved">Salvato</string>
+    <string name="savoffice_save_failed">Non è stato possibile salvare il file</string>
+    <string name="savoffice_open_failed">Non è stato possibile aprire il file</string>
+    <string name="savoffice_downloading">Download in corso…</string>
+    <string name="savoffice_share">Condividi</string>
+    <string name="savoffice_no_app">Nessuna app può aprire questo link</string>
+</resources>

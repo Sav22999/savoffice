@@ -1,0 +1,74 @@
+/*
+ * SavOffice for Android — what is new, newest first, for Google Play and the GitHub releases (tools/android/play_upload.py
+ * reads the first entry: the same notes for every app of the suite). Add an entry with every release.
+ */
+const RELEASES = [
+  {
+    version: '1.1.3',
+    date: '2026-12-14',
+    notes: {
+      en: [
+        'New in the suite: SavAuthenticator, the two-step verification codes of any site, synced with your account and encrypted end to end with the SavDrive Vault',
+        'SavAuthenticator scans QR codes with the camera: Android asks you the first time, and no other app of the suite uses it',
+        'The SavOffice button lists SavAuthenticator, and the sign-in is shared with it too',
+      ],
+      it: [
+        'Nuova nella suite: SavAuthenticator, i codici della verifica in due passaggi di qualsiasi sito, sincronizzati con il tuo account e cifrati end to end con il Vault di SavDrive',
+        'SavAuthenticator legge i codici QR con la fotocamera: Android te lo chiede la prima volta, e nessun’altra app della suite la usa',
+        'Il pulsante SavOffice elenca SavAuthenticator, e l’accesso è condiviso anche con lui',
+      ],
+    },
+  },
+  {
+    version: '1.1.2',
+    date: '2026-12-14',
+    notes: {
+      en: [
+        'New in the suite: SavCompresser, to make PDFs, photos, videos, audio and documents smaller right on the device, at the quality you choose',
+        'The SavOffice button lists SavCompresser, and the sign-in is shared with it too',
+        '«Compress with SavCompresser» in SavDrive and SavPhotos',
+      ],
+      it: [
+        'Nuova nella suite: SavCompresser, per ridurre PDF, foto, video, audio e documenti direttamente sul dispositivo, con la qualità che scegli',
+        'Il pulsante SavOffice elenca SavCompresser, e l’accesso è condiviso anche con lui',
+        '«Comprimi con SavCompresser» in SavDrive e SavPhotos',
+      ],
+    },
+  },
+  {
+    version: '1.1.1',
+    date: '2026-12-14',
+    notes: {
+      en: [
+        'New in the suite: SavConverter, to convert documents, PDFs, pictures, videos and more right on the device',
+        'The SavOffice button lists SavConverter, and the sign-in is shared with it too',
+        '«Convert with SavConverter» in SavDrive, SavPhotos and SavPdfs',
+      ],
+      it: [
+        'Nuova nella suite: SavConverter, per convertire documenti, PDF, immagini, video e altro direttamente sul dispositivo',
+        'Il pulsante SavOffice elenca SavConverter, e l’accesso è condiviso anche con lui',
+        '«Converti con SavConverter» in SavDrive, SavPhotos e SavPdfs',
+      ],
+    },
+  },
+  {
+    version: '1.1.0',
+    date: '2026-12-13',
+    notes: {
+      en: [
+        'Every app of SavOffice is on Android, on phones and tablets',
+        'The apps talk to each other: a link to another installed app opens it, and the SavOffice button lists them',
+        'Sign in once: the other apps of the suite are signed in too',
+        'Open your files with the app: .sav formats, Word, Excel, PowerPoint, PDF, calendars and contacts',
+        'Save, print (also as PDF) and share from every app; works offline',
+      ],
+      it: [
+        'Tutte le app di SavOffice sono su Android, su telefono e tablet',
+        'Le app si parlano: un link a un’altra app installata la apre, e il pulsante SavOffice le elenca',
+        'Accedi una volta sola: anche le altre app della suite sono dentro',
+        'Apri i tuoi file con l’app: formati .sav, Word, Excel, PowerPoint, PDF, calendari e contatti',
+        'Salva, stampa (anche in PDF) e condividi da ogni app; funziona anche offline',
+      ],
+    },
+  },
+];

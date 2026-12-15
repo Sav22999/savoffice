@@ -1,0 +1,48 @@
+---
+title: Gestire i diagrammi
+summary: Rinominare, duplicare, mettere tra i preferiti, cercare, ordinare, eliminare e ripristinare i diagrammi.
+category: organise
+order: 40
+keywords: rinominare, duplicare, copia, preferiti, stella, cercare, ordinare, cestino, eliminare, ripristinare, svuotare
+---
+
+Tutti i diagrammi del tuo account sono nella home, in **I miei diagrammi**. Ogni scheda ha la stella [[star]] e il menu [[more]].
+
+## Rinominare
+
+- Dalla home: [[more]] sulla scheda → [[rename]], scrivi il nuovo **Titolo** e conferma.
+- Dall’editor: fai clic sul titolo in alto, scrivi e premi [[key:Enter]].
+
+## Fare una copia
+
+[[more]] → [[duplicate]] (**Duplica**): la copia compare in cima alla lista. Utile per partire da un diagramma che hai già, senza toccarlo.
+
+## Preferiti
+
+Premi la stella [[star]] di un diagramma: la stella si riempie e il diagramma compare in [[starred]], nel menu laterale. Premila di nuovo per toglierlo.
+
+## Cercare e ordinare
+
+- **Cerca diagrammi**, in alto, trova i diagrammi per titolo.
+- Il menu dell’ordine, sopra la lista: **Ultima modifica**, **Ultima apertura** o **Per titolo**.
+- [[view-list]] mostra i diagrammi come elenco, [[view-grid]] come griglia.
+- **Recenti** mostra gli ultimi 50 aperti, dal più recente.
+
+L’ordine e la vista restano come li lasci.
+
+## Eliminare e ripristinare
+
+1. [[more]] sulla scheda → [[to-trash]]. Il diagramma va nel [[trash]].
+2. Nel [[trash]], [[more]] → [[restore]] lo riporta tra i tuoi diagrammi.
+3. [[more]] → [[delete-forever]] lo elimina subito, senza ritorno.
+
+I diagrammi restano nel cestino **30 giorni**, poi vengono eliminati da soli. [[empty-trash]], in alto nel cestino, li elimina tutti subito.
+
+> [!warning]
+> Un diagramma eliminato per sempre non si può recuperare. Se vuoi tenerne una copia, prima scaricalo come file .savdia: [[more]] → **File SavDiagrams (.savdia)**.
+
+Vedi anche [Il cestino](help:savoffice/trash).
+
+## Quanti diagrammi
+
+Puoi avere fino a 2000 diagrammi, contando quelli nel cestino. I diagrammi occupano lo spazio di SavOffice, lo stesso di SavDrive.

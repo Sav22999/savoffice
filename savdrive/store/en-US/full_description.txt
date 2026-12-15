@@ -1,0 +1,14 @@
+A place for photos, documents and folders, to reach from any device: upload files of any size, whole folders too by dragging them in, look at them without downloading and share them with a link. The Vault encrypts the most private files in the browser, and the drive also opens as a drive of the computer, in Finder, File Explorer and on Linux (WebDAV). Every account has 500 MB free.
+
+• Temporary files: A link that expires by itself — an hour, a week, up to a year — with a password, a download limit and an email at every download
+• Scheduled release: A share link that opens only at the time you choose: until then it shows just the name and the message you set
+• Vault: A vault where files and names are encrypted in your browser: it opens with a PIN, and not even the server can read it
+• Photos and videos, like SavPhotos: your photos by day, in albums, with a backup that skips the ones you already have: SavPhotos lives inside the drive
+• SavOffice files are born here: create documents, sheets, presentations and more in the drive and open them in their app with one press; the cloud button saves them back here
+• Look inside archives: see what is in a ZIP, TAR or RAR without extracting it: only the index is read
+• Opens and saves: any file, .savdoc, .savspr, .savpre, .savwhi, .savnot, .savdia, .savrea
+• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

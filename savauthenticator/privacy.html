@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Privacy · SavAuthenticator</title>
+    <meta content="#0e6f86" name="theme-color">
+    <link rel="icon" href="icons/favicon.ico" sizes="32x32">
+    <link href="icons/favicon.svg" rel="icon" type="image/svg+xml">
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; background: light-dark(#f4f8f5, #0e1411); color: light-dark(#16221b, #e8f2ec); font: 1rem/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+        h1 { font-size: 1.9rem; letter-spacing: -.02em; line-height: 1.2; }
+        h2 { font-size: 1.1rem; margin: 1.8rem 0 .4rem; }
+        a { color: light-dark(#0e6f86, #6fd0e6); }
+        .note { padding: .8rem 1rem; border-left: 4px solid #ffd166; background: light-dark(#fff, #161e1a); }
+        .en { margin-top: 3.5rem; border-top: 1px solid light-dark(#dbe6df, #2b3730); }
+        li { margin: .3rem 0; }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="./">← SavAuthenticator</a></p>
+    <h1>Informativa sulla privacy</h1>
+    <p>SavAuthenticator è un’app web di Saverio Morelli per conservare e generare i codici della verifica in due passaggi (2FA), parte di SavOffice, per ora in prova (sperimentale). Questa è l’informativa sul trattamento dei dati personali ai sensi del Regolamento (UE) 2016/679 (GDPR). Ultimo aggiornamento: 14 dicembre 2026.</p>
+    <p class="note"><strong>Valore legale: solo il testo in italiano.</strong> La <a href="#en">versione in inglese</a> è una copia di cortesia, senza valore legale: in caso di differenze o dubbi prevale sempre l’italiano.</p>
+    <h2>Titolare del trattamento</h2>
+    <p>Saverio Morelli — <a href="https://www.saveriomorelli.com">www.saveriomorelli.com</a>. Per qualsiasi richiesta: <a href="https://www.saveriomorelli.com/contact-me/email/">modulo di contatto</a>.</p>
+    <h2>Un account con le altre app di SavOffice</h2>
+    <p>SavAuthenticator, <a href="../savschedules/">SavSchedules</a>, <a href="../savdrive/">SavDrive</a> e le altre app di SavOffice usano lo stesso account e la stessa sessione: entrare (o uscire) in una vale anche per le altre. Per l’account vale anche l’<a href="../savschedules/privacy.html">informativa di SavSchedules</a>.</p>
+    <h2>I tuoi codici sono cifrati: il server non può leggerli</h2>
+    <p>Ogni codice (il nome del sito, l’account, la chiave segreta, la nota) viene cifrato nel tuo browser, prima di partire, con una chiave che deriva dal tuo <a href="../savdrive/">Vault di SavDrive</a> (con la sua <a href="../savdrive/privacy.html">informativa</a>) e che si apre solo con il PIN o con la password di ripristino del Vault. Il server conserva solo blocchi cifrati che non può leggere, e quanti sono; né il PIN né la chiave arrivano mai al server. I codici a sei cifre vengono generati sul tuo dispositivo. Le immagini e i file che usi per importare i codici (un codice QR, l’export di un’altra app) vengono letti nel tuo browser e non vengono mai inviati; la fotocamera si usa solo mentre inquadri un codice QR e solo se lo consenti.</p>
+    <h2>Quali dati trattiamo</h2>
+    <ul>
+        <li><strong>Account</strong>: nome, email (non modificabile), password conservata solo come hash oppure l’identificativo del tuo SavAccount, lingua.</li>
+        <li><strong>Codici</strong>: i codici della verifica in due passaggi che aggiungi, solo in forma cifrata (vedi sopra), con quando sono stati creati, modificati o messi nel cestino.</li>
+        <li><strong>Prova della chiave</strong>: l’impronta (SHA-256) di un valore che solo la chiave dei tuoi codici sa produrre, per rifiutare le modifiche di chi non ha aperto il Vault. Non permette di risalire alla chiave.</li>
+        <li><strong>Impostazioni</strong>: l’ordine dei codici, se nasconderli, dopo quanto si blocca il Vault, l’aspetto dell’app. Nel tuo browser restano anche quante volte hai copiato ogni codice (per l’ordine «Più usati») e la differenza tra il tuo orologio e quello del server: non vengono mai inviati.</li>
+        <li><strong>Sicurezza</strong>: un cookie tecnico di sessione e, contro i tentativi ripetuti, l’indirizzo IP, cancellato entro 48 ore.</li>
+        <li>Niente pubblicità, niente profilazione, niente statistiche di terze parti.</li>
+    </ul>
+    <h2>Email e accesso con SavAccount</h2>
+    <p>Mandiamo email solo per l’account (conferma, nuova password). Se scegli SavAccount riceviamo nome, email confermata e un identificativo; il suo pulsante si carica da <a href="https://www.savaccount.eu">savaccount.eu</a>, anch’esso di Saverio Morelli, che riceve il tuo indirizzo IP. Le bandiere della scelta della lingua si caricano da savcomponents.com, anch’esso di Saverio Morelli.</p>
+    <h2>Basi giuridiche e conservazione</h2>
+    <p>Fornire il servizio richiesto (art. 6.1.b) e proteggerlo da abusi (art. 6.1.f). I dati restano finché esiste l’account; i codici nel cestino vengono eliminati dopo 30 giorni. Gli account mai confermati vengono eliminati dopo 7 giorni. Il sito è ospitato nell’Unione europea.</p>
+    <h2>I tuoi diritti</h2>
+    <p>Accesso, rettifica, cancellazione, limitazione, opposizione e portabilità: puoi scaricare i tuoi dati ed eliminare l’account dalle Impostazioni (l’account è lo stesso delle altre app: si elimina in tutte), o scriverci. Puoi presentare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+    <h2 data-gdpr="common">Altre informazioni (artt. 13 e 14 GDPR)</h2>
+    <ul>
+        <li><strong>Fornitori</strong>: il fornitore dell’hosting, Aruba S.p.A. (Italia), agisce come responsabile del trattamento (art. 28 GDPR); gli altri soggetti eventualmente coinvolti sono indicati sopra. I dati non vengono venduti né usati per pubblicità.</li>
+        <li><strong>Trasferimenti fuori dall’UE</strong>: i dati restano nell’Unione europea.</li>
+        <li><strong>Obbligo di fornire i dati</strong>: i dati dell’account sono necessari per usare il servizio; senza, l’account non si può creare. Gli altri dati sono facoltativi.</li>
+        <li><strong>Decisioni automatizzate</strong>: nessuna decisione basata unicamente su un trattamento automatizzato, profilazione compresa (art. 22 GDPR).</li>
+        <li><strong>Consenso</strong>: dove un trattamento si basa sul tuo consenso (per esempio le notifiche), puoi revocarlo in qualsiasi momento, senza effetti su quanto fatto prima.</li>
+        <li><strong>Età</strong>: per creare un account servono almeno 14 anni; sotto, serve il consenso di chi esercita la responsabilità genitoriale (art. 8 GDPR e art. 2-quinquies del Codice privacy, D.Lgs. 196/2003).</li>
+        <li><strong>Cookie e memoria locale</strong>: solo quelli tecnici, strettamente necessari al funzionamento, che non richiedono consenso (art. 122 del Codice privacy; Linee guida del Garante sui cookie del 10 giugno 2021); nessun cookie di profilazione, pubblicitario o statistico di terze parti, salvo quanto indicato sopra per i servizi esterni.</li>
+        <li><strong>Diritti e reclamo</strong>: accesso, rettifica, cancellazione, limitazione, portabilità e opposizione (artt. 15–22 GDPR), dal <a href="https://www.saveriomorelli.com/contact-me/">modulo di contatto</a>; puoi presentare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a> o rivolgerti all’autorità giudiziaria.</li>
+        <li><strong>Termini e segnalazioni</strong>: valgono i <a href="https://www.savoffice.eu/terms/?lang=it">termini d’uso di SavOffice</a>, con le regole per segnalare contenuti illeciti e contestare le decisioni (Digital Services Act, Regolamento UE 2022/2065).</li>
+    </ul>
+    <section class="en" id="en" lang="en">
+        <h1>Privacy notice (courtesy copy)</h1>
+        <p class="note"><strong>Courtesy copy.</strong> Only the Italian text above is legally binding; this English version has no legal value and, if the two differ, the Italian text always prevails.</p>
+        <p>SavAuthenticator is a web app by Saverio Morelli to keep and make the codes of two-step verification (2FA), part of SavOffice, for now on trial (experimental). Last updated: 14 December 2026.</p>
+        <h2>Controller</h2>
+        <p>Saverio Morelli — <a href="https://www.saveriomorelli.com">www.saveriomorelli.com</a>, <a href="https://www.saveriomorelli.com/contact-me/email/">contact form</a>.</p>
+        <h2>One account with the other apps of SavOffice</h2>
+        <p>SavAuthenticator, SavSchedules, SavDrive and the other apps of SavOffice use the same account and session; the privacy notice of SavSchedules applies to the account too.</p>
+        <h2>Your codes are encrypted: the server cannot read them</h2>
+        <p>Every code (the name of the site, the account, the secret key, the note) is encrypted in your browser, before it leaves, with a key that comes from your Vault of SavDrive (with its own privacy notice) and opens only with the PIN or the recovery password of the Vault. The server keeps only encrypted blocks it cannot read, and how many there are; neither the PIN nor the key ever reach it. The six-digit codes are made on your device. The pictures and files you use to import codes (a QR code, the export of another app) are read in your browser and never sent; the camera is used only while you aim at a QR code, and only if you allow it.</p>
+        <h2>What we process</h2>
+        <p>Account (name, email that cannot be changed, password stored only as a hash, or the identifier of your SavAccount, language). Your codes, only encrypted, with when they were made, changed or put in the trash. The fingerprint (SHA-256) of a value only the key of your codes can make, to refuse changes by whoever has not opened the Vault. Settings: the order of the codes, whether they are hidden, when the Vault locks, the look. Kept only in your browser and never sent: how many times you copied each code (for the order «Used most») and how far your clock is from the server. A technical session cookie and, against repeated attempts, the IP address, deleted within 48 hours. No ads, no profiling, no third-party analytics.</p>
+        <h2>Emails and signing in with SavAccount</h2>
+        <p>We send emails only for the account (confirmation, new password). With SavAccount we receive your name, confirmed email and an identifier; its button loads from savaccount.eu, also by Saverio Morelli, which receives your IP address. The flags of the language choice load from savcomponents.com, also by Saverio Morelli.</p>
+        <h2>Legal bases and retention</h2>
+        <p>Providing the service you ask for (art. 6.1.b) and protecting it from abuse (art. 6.1.f). Data stays as long as the account exists; codes in the trash are deleted after 30 days. Accounts never confirmed are deleted after 7 days. The site is hosted in the European Union.</p>
+        <h2>Your rights</h2>
+        <p>Access, rectification, erasure, restriction, objection and portability: download your data and delete the account in the Settings (it is the same account as the other apps: it goes in all of them), or write to us. You can complain to the Italian <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+        <h2 data-gdpr="common">More information (arts. 13 and 14 GDPR)</h2>
+        <ul>
+            <li><strong>Providers</strong>: the hosting provider, Aruba S.p.A. (Italy), acts as processor (art. 28 GDPR); any other party involved is listed above. The data is never sold or used for advertising.</li>
+            <li><strong>Transfers outside the EU</strong>: the data stays in the European Union.</li>
+            <li><strong>Whether you must give the data</strong>: the account data is needed to use the service; without it the account cannot be created. Any other data is optional.</li>
+            <li><strong>Automated decisions</strong>: no decision based solely on automated processing, profiling included (art. 22 GDPR).</li>
+            <li><strong>Consent</strong>: where processing relies on your consent (notifications, for example), you can withdraw it at any time, without affecting what was done before.</li>
+            <li><strong>Age</strong>: you must be at least 14 to create an account; below that age, the consent of whoever holds parental responsibility is needed (art. 8 GDPR and art. 2-quinquies of the Italian Privacy Code, Legislative Decree 196/2003).</li>
+            <li><strong>Cookies and local storage</strong>: only technical ones, strictly necessary for the service, which need no consent (art. 122 of the Italian Privacy Code; the Garante’s cookie guidelines of 10 June 2021); no profiling, advertising or third-party analytics cookies, apart from what is said above about external services.</li>
+            <li><strong>Rights and complaints</strong>: access, rectification, erasure, restriction, portability and objection (arts. 15–22 GDPR), with the <a href="https://www.saveriomorelli.com/contact-me/">contact form</a>; you can complain to the Italian data protection authority, the <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>, or go to court.</li>
+            <li><strong>Terms and reports</strong>: the <a href="https://www.savoffice.eu/terms/?lang=en">terms of use of SavOffice</a> apply, with the rules to report illegal content and challenge decisions (Digital Services Act, Regulation (EU) 2022/2065).</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,256 @@
+# SavOffice for Android (mobile/android): the 23 apps, signed, as APK and AAB.
+#
+#   - at every push to main that touches mobile/android/ (or the web manifests and icons it is made from):
+#     builds every app; an app whose versionName is NOT on GitHub yet gets a public release
+#     "savoffice-android-<app>-v<version>" with its signed APK (a version already published: build only)
+#   - by hand (Actions › SavOffice Android › Run workflow): the apps to build, and optionally the AABs to Google Play
+#     Console as DRAFT releases (nothing is sent for review: "Send for review" stays a click in Play Console)
+#
+# Security:
+#   - the keys are secrets of the environment "savoffice-android", which only jobs running on main can read (pull
+#     requests and other branches never see them); four per app, as tools/android/savoffice-keys.sh --secrets stores them:
+#     <APP>_KEYSTORE_BASE64, <APP>_KEYSTORE_PASSWORD, <APP>_KEY_ALIAS, <APP>_KEY_PASSWORD (APP = the folder in capitals)
+#   - the key is written only in the runner's temporary folder (umask 077), handed to Gradle with -Pkeystore and deleted
+#     at the end of the job, whatever happens; nothing of it is printed; Gradle builds outside the checkout
+#   - the build job can only read the repository; only the job that publishes can write releases, and it never sees a key
+#   - the signature of every APK is checked against mobile/android/certificates.txt: an APK signed by any other
+#     key is never published
+#   - the releases are never "latest": the SavOffice desktop updater reads releases/latest
+name: SavOffice Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/android/**'
+      - '.github/workflows/savoffice-android.yml'
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Apps to build (folder names, comma separated) or "all"'
+        required: true
+        default: all
+      github:
+        description: 'GitHub: a public release for each version not yet published, a private draft, or none'
+        type: choice
+        options: [public, draft, 'no']
+        default: public
+      play:
+        description: 'Google Play Console: upload the .aab as a DRAFT release on this track (nothing is sent for review)'
+        type: choice
+        options: ['no', internal, production]
+        default: 'no'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: savoffice-android
+  cancel-in-progress: false
+
+jobs:
+  # ------------------------------------------------------------------ which apps
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.list.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: list
+        env:
+          WANTED: ${{ inputs.apps || 'all' }}
+        run: |
+          all=$(ls -d mobile/android/sav*/app/build.gradle.kts | cut -d/ -f3)
+          if [ "$(echo "$WANTED" | tr -d ' ')" = "all" ]; then pick="$all"; else pick=$(echo "$WANTED" | tr ',' '\n' | tr -d ' ' | grep -Fx -f <(echo "$all") || true); fi
+          [ -n "$pick" ] || { echo "::error::No app of SavOffice among: $WANTED"; exit 1; }
+          echo "apps=$(echo "$pick" | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+          echo "$pick"
+
+  # ------------------------------------------------------------------ build and sign
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: savoffice-android
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+    defaults:
+      run:
+        working-directory: mobile/android/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - id: gradle
+        run: |
+          v=$(grep -o 'gradle-[0-9.]*-bin' gradle/wrapper/gradle-wrapper.properties | sed 's/gradle-//; s/-bin//')
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "secret=$(echo '${{ matrix.app }}' | tr 'a-z-' 'A-Z_')" >> "$GITHUB_OUTPUT"
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: ${{ steps.gradle.outputs.version }}
+          cache-read-only: true
+
+      # The key, only in the runner's temporary folder; deleted by the last step
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets[format('{0}_KEYSTORE_BASE64', steps.gradle.outputs.secret)] }}
+          KEYSTORE_PASSWORD: ${{ secrets[format('{0}_KEYSTORE_PASSWORD', steps.gradle.outputs.secret)] }}
+          KEY_ALIAS: ${{ secrets[format('{0}_KEY_ALIAS', steps.gradle.outputs.secret)] }}
+          KEY_PASSWORD: ${{ secrets[format('{0}_KEY_PASSWORD', steps.gradle.outputs.secret)] }}
+          PREFIX: ${{ steps.gradle.outputs.secret }}
+        run: |
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Missing secret ${PREFIX}_$v in the environment savoffice-android"; exit 1; }
+          done
+          umask 077
+          mkdir -p "$RUNNER_TEMP/key"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key/upload.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$RUNNER_TEMP/key/upload.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$RUNNER_TEMP/key/keystore.properties"
+          keytool -list -keystore "$RUNNER_TEMP/key/upload.jks" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" > /dev/null \
+            || { echo "::error::The keystore, its password or the alias of ${{ matrix.app }} is wrong"; exit 1; }
+
+      # Maven Central often answers 429 to GitHub's shared runners: its Google mirror goes first, and a failed build is
+      # tried again. Gradle builds in the runner's temporary folder (-PbuildRoot), never in the checkout.
+      - name: Build
+        run: |
+          cat > "$RUNNER_TEMP/mirror.gradle" <<'EOF'
+          settingsEvaluated { s ->
+              [s.pluginManagement.repositories, s.dependencyResolutionManagement.repositories].each { r ->
+                  def m = r.maven { name = 'MavenCentralMirror'; url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                  r.remove(m)
+                  r.addFirst(m)
+              }
+          }
+          EOF
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          for try in 1 2 3; do
+            gradle --no-daemon -I "$RUNNER_TEMP/mirror.gradle" -Pkeystore="$RUNNER_TEMP/key/keystore.properties" -PbuildRoot="$RUNNER_TEMP/build" \
+              assembleRelease bundleRelease && exit 0
+            [ $try -lt 3 ] && { echo "::warning::Build failed (try $try), again in $((try * 45)) s"; sleep $((try * 45)); }
+          done
+          exit 1
+
+      - name: Forget the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/key"
+
+      - name: Check the signatures and name the files
+        id: files
+        run: |
+          out="$RUNNER_TEMP/build"
+          apk=$(ls "$out"/*/app/outputs/apk/release/*.apk | head -1)
+          aab=$(ls "$out"/*/app/outputs/bundle/release/*.aab | head -1)
+          case "$apk" in *unsigned*) echo "::error::The APK came out unsigned"; exit 1;; esac
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          cert=$("$bt/apksigner" verify --print-certs "$apk" | grep -m1 'certificate SHA-256' | sed 's/.*: *//' | tr 'a-f' 'A-F')
+          [ -n "$cert" ] || { echo "::error::The APK signature cannot be read"; exit 1; }
+          colons=$(echo "$cert" | sed 's/../&:/g; s/:$//')
+          grep -q "^$colons ${{ matrix.app }} " ../certificates.txt || { echo "::error::The APK is signed by a key that is not in certificates.txt"; exit 1; }
+          jarsigner -verify "$aab" | grep -q 'jar verified' || { echo "::error::The AAB is not signed"; exit 1; }
+          name=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | cut -d'"' -f2)
+          code=$(grep -o 'versionCode = [0-9]*' app/build.gradle.kts | grep -o '[0-9]*$')
+          label=$(grep -o '<string name="app_name"[^>]*>[^<]*' app/src/main/res/values/strings.xml | sed 's/.*>//')
+          files="$RUNNER_TEMP/files"; mkdir -p "$files"
+          cp "$apk" "$files/${{ matrix.app }}-$name-$code.apk"
+          cp "$aab" "$files/${{ matrix.app }}-$name-$code.aab"
+          printf '%s\n' "$name" "$code" "$label" "$colons" > "$files/info.txt"
+          echo "Signer certificate SHA-256: $colons"
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.app }}
+          path: ${{ steps.files.outputs.files }}
+          retention-days: 14
+          if-no-files-found: error
+
+  # ------------------------------------------------------------------ publish (no key here)
+  release:
+    needs: [plan, build]
+    if: ${{ always() && needs.build.result != 'cancelled' && github.ref == 'refs/heads/main' && (inputs.github || 'public') != 'no' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        id: get
+        continue-on-error: true
+        with:
+          name: ${{ matrix.app }}
+          path: files
+      - name: GitHub release
+        if: steps.get.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ matrix.app }}
+          MODE: ${{ inputs.github || 'public' }}
+        run: |
+          { read -r name; read -r code; read -r label; read -r cert; } < files/info.txt
+          tag="savoffice-android-$APP-v$name"
+          existing=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft 2>/dev/null || true)
+          if [ "$existing" = "false" ]; then echo "$tag is already published: nothing to do (raise versionName in versions.json)"; exit 0; fi
+          apk=$(ls files/*.apk | head -1)
+          sum=$(sha256sum "$apk" | cut -d' ' -f1)
+          {
+            python3 tools/android/play_upload.py "$APP" --markdown
+            echo
+            echo "### Download"
+            echo
+            echo "**$(basename "$apk")**: Android 7.0 or newer, phones and tablets. Open the file on the device and allow the installation."
+            echo
+            echo "Google Play signs its copy with another key: an app installed from Google Play and this APK do not update each"
+            echo "other (uninstall one before installing the other). The apps of SavOffice share the sign-in with each other,"
+            echo "from GitHub or from Google Play alike."
+            echo
+            echo "- SHA-256 of the file: \`$sum\`"
+            echo "- SHA-256 of the signing certificate: \`$cert\`"
+          } > notes.md
+          if [ "$MODE" = draft ]; then
+            [ "$existing" = "true" ] && gh release delete "$tag" --yes --repo "$GITHUB_REPOSITORY"
+            gh release create "$tag" files/*.apk files/*.aab --draft --latest=false --title "$label $name ($code)" --target "$GITHUB_SHA" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
+            exit 0
+          fi
+          [ "$existing" = "true" ] && gh release delete "$tag" --yes --repo "$GITHUB_REPOSITORY"
+          gh release create "$tag" "$apk" --latest=false --title "$label $name ($code)" --target "$GITHUB_SHA" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
+          echo "### $APP: public release $tag" >> "$GITHUB_STEP_SUMMARY"
+
+  # ------------------------------------------------------------------ Google Play Console (by hand only)
+  play:
+    needs: [plan, build]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.play != 'no' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: savoffice-android
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ matrix.app }}
+          path: files
+      - name: Draft release in Play Console
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          TRACK: ${{ inputs.play }}
+        run: |
+          [ -n "$PLAY_SERVICE_ACCOUNT_JSON" ] || { echo "::warning::No secret PLAY_SERVICE_ACCOUNT_JSON: nothing sent to Play Console"; exit 0; }
+          python3 -m pip install --quiet --disable-pip-version-check 'google-api-python-client==2.*' 'google-auth==2.*'
+          python3 tools/android/play_upload.py "${{ matrix.app }}" "$(ls files/*.aab | head -1)" "$TRACK"
+          echo "Google Play Console: draft release on the \"$TRACK\" track" >> "$GITHUB_STEP_SUMMARY"

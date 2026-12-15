@@ -1,0 +1,27 @@
+# SavOffice for Android — the signing certificates the apps trust (SHA-256, then the app and what it is).
+# An app shares the sign-in only with an app of the suite signed by one of these (core: SessionProvider).
+# upload: our keys (tools/android/savoffice-keys.sh), for the APKs of GitHub; play: Google's app signing key of each app
+# (Play Console › Test and release › App integrity › App signing), for the copies installed from Google Play.
+77:8D:CC:21:A2:B9:AA:9E:F3:D2:7B:8E:C9:EB:16:FD:49:C8:8C:F6:93:1D:D0:BF:BE:E8:54:71:31:A9:D6:8E savauthenticator upload
+8F:05:97:22:60:11:29:37:EE:2D:FF:1B:F0:45:39:89:67:B2:88:5D:D3:72:D7:89:6F:3B:B3:6B:04:0C:88:E3 savbooks upload
+F5:E4:27:5B:C9:FF:02:A0:54:0D:E0:9B:26:B3:99:27:C1:48:B5:3A:09:83:7A:7A:E2:11:DB:DA:85:75:43:EE savcalendar upload
+DD:64:59:FA:FE:6A:8B:E5:1D:65:E8:E5:D0:2A:7E:74:70:E1:1B:89:23:77:41:57:19:EB:90:CE:E1:27:D8:1C savcompresser upload
+9A:1B:70:82:5A:B2:AB:EB:B7:F0:B6:1C:6A:B0:02:EF:52:9D:F2:BD:58:56:DD:D9:C7:84:D8:5F:5B:E3:A8:8E savcontacts upload
+E0:03:46:78:F6:53:C5:86:DB:E9:F7:84:C9:D3:32:E2:FC:C0:B9:81:82:2E:04:36:AD:8B:39:87:B3:C8:48:72 savconverter upload
+3C:FE:B5:F2:CE:D2:63:82:86:8F:EF:2F:EF:2F:AC:EB:5A:45:26:9B:68:2F:64:6C:5D:97:3D:7D:AC:AE:FB:DA savdiagrams upload
+39:44:5A:5F:79:84:38:5D:E2:D2:D9:82:6B:49:93:29:13:78:7F:4B:09:4C:23:72:23:8B:33:94:3E:57:CD:7F savdocuments upload
+DD:EB:D3:8C:F4:6A:60:6E:62:9D:AF:0C:BB:8B:32:F9:AB:7A:3C:7A:C9:D7:13:52:0C:B4:1B:CA:6A:46:E8:E9 savdrive upload
+B7:F1:B1:67:CC:4D:1D:10:DC:33:08:88:D3:5B:7D:12:EF:D7:9E:72:07:CE:02:F4:70:B5:FF:1E:30:FC:EC:E2 savforms upload
+05:6E:F8:23:C3:7F:70:80:4B:57:0A:56:DF:26:37:51:33:A8:74:02:E6:D7:35:13:39:86:81:AE:1B:AE:B4:84 savmail upload
+5D:62:AC:12:C3:C6:3D:77:DB:91:C5:F0:CF:44:6F:C8:E9:4E:D2:47:91:51:F4:2C:53:DC:6D:6A:87:53:7A:08 savnewsletters upload
+29:DB:51:AD:DB:31:2C:C9:51:2C:5F:59:D1:B2:34:31:E3:B5:11:6D:47:73:4F:3E:98:A2:93:F8:CC:99:94:36 savnotes upload
+EC:02:33:49:A4:47:B0:03:12:D4:D0:6A:F1:51:2C:E8:19:7A:6D:54:85:D4:58:42:E3:F8:29:B7:91:B2:52:BE savpdfs upload
+5C:CD:D6:6B:4B:E5:A3:11:63:3D:08:CD:6F:A0:A2:28:98:36:D3:E7:AA:48:60:8F:18:66:67:EA:97:79:FB:A0 savphotos upload
+BC:05:18:E5:F4:29:8E:03:C2:BF:6F:52:38:CD:55:F3:0D:E8:4D:14:78:5C:41:16:DA:9C:30:3D:AB:1E:17:6E savpodcasts upload
+B5:E4:31:4C:1C:72:72:81:32:70:DA:F2:75:64:60:44:A8:40:6B:5E:C1:A2:85:A1:38:66:AD:2C:7B:D3:EB:B7 savpresentations upload
+33:78:3C:CD:CA:B5:2B:28:16:40:4C:AD:8C:8C:49:9D:80:37:FD:EE:32:9F:61:5B:CC:3C:D9:00:F4:D2:F8:54 savreads upload
+5D:AC:8F:9B:D8:43:A3:92:17:49:22:E2:87:86:77:37:D5:9A:BA:BC:00:94:6C:6C:2F:C0:17:1B:64:53:02:72 savschedules upload
+BE:90:EB:35:FB:06:F8:62:B8:9C:D7:86:83:6F:93:DA:77:CB:37:69:B5:1A:4C:B4:C6:0F:AF:F4:80:25:7A:E7 savsplits upload
+5D:87:65:AC:F8:6D:79:0E:E5:6B:80:B5:28:C6:10:31:28:EB:8F:35:19:0E:D2:DD:E4:77:A6:81:38:9E:30:EA savspreadsheets upload
+F9:6B:FD:38:09:C1:09:ED:A1:F5:20:76:80:2F:2D:A2:C4:EA:81:9E:4D:B4:B4:EA:32:46:12:3F:0E:3D:85:06 savtasks upload
+EC:A2:E0:15:1D:82:C0:80:40:97:DE:62:0A:C2:BB:41:B5:F6:52:AE:61:4C:33:4A:AE:E2:20:2E:78:37:9D:D2 savwhiteboard upload

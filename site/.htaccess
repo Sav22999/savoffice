@@ -1,0 +1,10 @@
+# Parts of index.php: only landing.php (the first page of the apps, JSON) is asked from the browser
+<FilesMatch "^(?!landing\.php$)">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

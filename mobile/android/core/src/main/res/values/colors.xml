@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every app overrides them (res/values/colors.xml and res/values-night/colors.xml) -->
+<resources>
+    <color name="savoffice_background">#F6F4F9</color>
+    <color name="savoffice_primary">#6A3FE0</color>
+    <color name="savoffice_text">#55645D</color>
+</resources>

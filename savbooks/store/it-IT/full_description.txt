@@ -1,0 +1,14 @@
+Scrivi il tuo libro capitolo per capitolo, disegna la copertina, guardalo come lo mostra un e-reader e pubblicalo in EPUB. Puoi partire da zero, da un documento di SavDocuments (anche da un file .savdoc) o da un file Word, OpenDocument, EPUB, FB2, Markdown o di testo: diventa un libro da solo.
+
+• Da un documento a un libro: parti da SavDocuments, da un .savdoc o da un Word: diventa un libro da solo
+• La copertina si disegna: sei grafiche pronte o una tua immagine a 1600 × 2560 pixel
+• Pronto per i negozi: EPUB 3 pronto da pubblicare, più PDF, .savboo e Word
+• Capitoli da trascinare: un elenco con le parole di ognuno e l’etichetta «Capitolo uno»
+• Fatto dai dati del libro: frontespizio, colophon, dedica, indice e note; anteprima su telefono, e-reader e tablet
+• Apre e salva: .savboo, .savdoc, EPUB, PDF, .docx, FB2
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

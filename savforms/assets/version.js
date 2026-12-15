@@ -1,0 +1,105 @@
+/** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.1.15';
+
+export const CHANGES = [
+  {
+    v: '1.1.15', date: '2026-12-15', items: [
+      ['Home: drag a file from your device (SAVFOR) and drop it anywhere on the page to open it', 'Home: trascina un file dal dispositivo (SAVFOR) e rilascialo in qualsiasi punto della pagina per aprirlo'],
+    ],
+  },
+  {
+    v: '1.1.14', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '1.1.13', date: '2026-12-12', items: [
+      ['Settings: «Ways to sign in» has the icon of signing in (the shield is the one of the admin area), Sharing the one of sharing, the new items the one of «New», «All options» the one of the custom options', 'Impostazioni: «Modi per entrare» ha l’icona dell’accesso (lo scudo è quella dell’area di amministrazione), Condivisione quella del condividere, i nuovi elementi quella di «Nuovo», «Tutte le opzioni» quella delle opzioni personalizzate'],
+    ],
+  },
+  {
+    v: '1.1.12', date: '2026-12-11', items: [
+      ['Settings: the same icons, descriptions and back button as in the other SavOffice apps; the note on the account says it is the one of SavOffice', 'Impostazioni: le stesse icone, le stesse descrizioni e lo stesso pulsante per tornare indietro delle altre app di SavOffice; la nota sull’account dice che è quello di SavOffice'],
+    ],
+  },
+  {
+    v: '1.1.11', date: '2026-12-11', items: [
+      ['Side menu: the right click (or a long press) on a section opens it, pins it or moves it to «More sections», or opens the window that customises the home; on «More sections» it expands or collapses it', 'Menu laterale: il clic destro (o una pressione prolungata) su una sezione la apre, la fissa o la sposta in «Altre sezioni», oppure apre la finestra che personalizza la home; su «Altre sezioni» la espande o la comprime'],
+      ['Home: choose which sections are pinned in the side menu and in which order (Settings › Sections of the home); the others stay under «More sections». New section: Recent, the forms changed lately (not pinned at first)', 'Home: scegli quali sezioni sono fissate nel menu laterale e in che ordine (Impostazioni › Sezioni della home); le altre restano in «Altre sezioni». Nuova sezione: Recenti, i moduli modificati di recente (non fissata all’inizio)'],
+      ['Right click (a long press on phones and tablets) on a question of the editor, chosen or not: move up, move down, duplicate, delete, and the options of a choice question; on a choice to put in order, while answering: move up and move down. The same icon for the same action as in the other SavOffice apps: move up and down, download the answers (CSV), delete all the answers, delete the account', 'Clic destro (pressione prolungata su telefoni e tablet) su una domanda dell’editor, scelta o no: sposta su, sposta giù, duplica, elimina, e le opzioni di una domanda a scelta; su una scelta da mettere in ordine, mentre si risponde: sposta su e sposta giù. La stessa icona per la stessa azione delle altre app di SavOffice: sposta su e giù, scarica le risposte (CSV), elimina tutte le risposte, elimina l’account'],
+    ],
+  },
+  {
+    v: '1.1.10', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '1.1.9', date: '2026-12-11', items: [
+      ['Insert media has a SavPhotos tab: your photos, favourites and albums, with a search by file name; one press inserts a photo (or choose several where the app takes more), and HEIC and TIFF photos arrive as JPEG', 'Inserisci media ha una scheda SavPhotos: le tue foto, i preferiti e gli album, con la ricerca per nome del file; un tocco inserisce una foto (o se ne scelgono più d’una dove l’app ne accetta di più), e le foto HEIC e TIFF arrivano come JPEG'],
+    ],
+  },
+  {
+    v: '1.1.8', date: '2026-12-10', items: [
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+    ],
+  },
+  {
+    v: '1.1.7', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '1.1.6', date: '2026-12-02', items: [
+      ['A question that asks for a time says the time zone of the form (CET, GMT-5…); the opening and closing times of the form too', 'Una domanda che chiede un orario indica il fuso orario del modulo (CET, GMT-5…); anche gli orari di apertura e chiusura del modulo'],
+      ['«Insert media»: one window, the same in every app of SavOffice, for pictures and videos, with an area where files are dropped and the tabs SavDrive, SavDiagrams and SavSpreadsheets; it opens on the tab of the command that was used', '«Inserisci media»: una sola finestra, uguale in tutte le app di SavOffice, per immagini e video, con un’area dove trascinare i file e le schede SavDrive, SavDiagrams e SavSpreadsheets; si apre sulla scheda del comando usato'],
+      ['A form without a limit of its own stops at 20,000 answers', 'Un modulo senza un limite proprio si ferma a 20.000 risposte'],
+      ['Sign-in: the failed attempts are no longer cleared by a successful one, and the links in the emails always lead to this site', 'Accesso: i tentativi falliti non vengono più azzerati da uno riuscito, e i link nelle email portano sempre a questo sito'],
+    ],
+  },
+  {
+    v: '1.1.5', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '1.1.4', date: '2026-11-28', items: [
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '1.1.3', date: '2026-11-28', items: [
+      ['On phones and tablets the tabs of a form (questions, answers, settings) are in the bar at the bottom, as in every app of SavOffice', 'Su telefoni e tablet le schede di un modulo (domande, risposte, impostazioni) sono nella barra in basso, come in ogni app di SavOffice'],
+    ],
+  },
+  {
+    v: '1.1.2', date: '2026-11-28', items: [
+      ['On phones and tablets the places are in the bar at the bottom, as in every app of SavOffice; when they do not all fit, “More” opens an action sheet with the others', 'Su telefoni e tablet le sezioni sono nella barra in basso, come in ogni app di SavOffice; quando non ci stanno tutte, «Altro» apre un foglio di azioni con le altre'],
+    ],
+  },
+  {
+    v: '1.1.1', date: '2026-11-28', items: [
+      ['Customise the bars: the preview scrolls when the bar is long and shows “Title” instead of the name of the file; on phones and tablets the list scrolls with a finger (the handle moves the rows)', 'Personalizza le barre: l’anteprima scorre quando la barra è lunga e mostra «Titolo» invece del nome del file; su telefoni e tablet l’elenco scorre con il dito (la maniglia sposta le righe)'],
+    ],
+  },
+  {
+    v: '1.1.0', date: '2026-11-28', items: [
+      ['New models: survey with branches (different questions by answer), appointment, volunteers and course evaluation', 'Nuovi modelli: sondaggio con percorsi (domande diverse secondo la risposta), appuntamento, volontari e valutazione del corso'],
+      ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+      ['Conditional answers: a question with one choice can send to a section by the answer, and a section can say where to go once done (on, to a section further down, or the end); the questions of the sections skipped are neither asked nor required', 'Risposte condizionate: una domanda a scelta singola può mandare a una sezione in base alla risposta, e una sezione può dire dove andare quando finisce (avanti, a una sezione più in basso o alla fine); le domande delle sezioni saltate non vengono chieste né sono obbligatorie'],
+      ['The question being edited is made of the fields of SavComponents, as in the other apps, with a clearer card', 'La domanda che si modifica è fatta con i campi di SavComponents, come nelle altre app, con una scheda più chiara'],
+      ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu. On phones and tablets a long press opens it; it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser. Su telefoni e tablet si apre con una pressione prolungata; non toglie mai il cursore dal testo che stai scrivendo'],
+      ['Bars of your own (⋮ → Customise the bars): the title bar of a form with the buttons you choose (preview, share, duplicate, download, print), in your order and with the spaces you want, seeing a preview; it follows your account', 'Barre tutte tue (⋮ → Personalizza le barre): la barra del titolo di un modulo con i pulsanti che scegli (anteprima, condividi, duplica, scarica, stampa), nell’ordine e con gli spazi che vuoi, vedendone l’anteprima; segue il tuo account'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-11-26', items: [
+      ['First version: forms, surveys and quizzes, part of SavOffice', 'Prima versione: moduli, sondaggi e quiz, parte di SavOffice'],
+      ['Fourteen kinds of questions: texts, choices, scales, stars, grids, rankings, numbers, dates; pages, texts and pictures between them', 'Quattordici tipi di domande: testi, scelte, scale, stelle, griglie, classifiche, numeri, date; pagine, testi e immagini tra una e l’altra'],
+      ['A link to share, no account needed to answer; one answer per person, answers that can be changed, a limit of answers', 'Un link da condividere, senza account per rispondere; una risposta a persona, risposte modificabili, un limite di risposte'],
+      ['A chart for every question, the answers one by one, CSV for spreadsheets', 'Un grafico per ogni domanda, le risposte una per una, CSV per i fogli di calcolo'],
+      ['Opening and deadline: the deadline shows in SavCalendar, and the form closes by itself', 'Apertura e scadenza: la scadenza compare in SavCalendar e il modulo si chiude da solo'],
+      ['Quizzes with points, an email at every answer, colours and fonts of your own, .savfor files', 'Quiz con punteggio, un’email a ogni risposta, colori e caratteri a scelta, file .savfor'],
+    ],
+  },
+];

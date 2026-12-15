@@ -1,0 +1,124 @@
+/** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.5.9';
+
+export const CHANGES = [
+  {
+    v: '1.5.9', date: '2026-12-15', items: [
+      ['Home: drag a file from your device (SAVSCH) and drop it anywhere on the page to open it', 'Home: trascina un file dal dispositivo (SAVSCH) e rilascialo in qualsiasi punto della pagina per aprirlo'],
+    ],
+  },
+  {
+    v: '1.5.8', date: '2026-12-12', items: [
+      ['Icons: the same drawing in every SavOffice app (some apps drew the account, the look, the trash and other common icons in another way)', 'Icone: lo stesso disegno in tutte le app di SavOffice (alcune app disegnavano l’account, l’aspetto, il cestino e altre icone comuni in un altro modo)'],
+    ],
+  },
+  {
+    v: '1.5.7', date: '2026-12-12', items: [
+      ['Settings: «Ways to sign in» has the icon of signing in (the shield is the one of the admin area), Sharing the one of sharing, the new items the one of «New», «All options» the one of the custom options', 'Impostazioni: «Modi per entrare» ha l’icona dell’accesso (lo scudo è quella dell’area di amministrazione), Condivisione quella del condividere, i nuovi elementi quella di «Nuovo», «Tutte le opzioni» quella delle opzioni personalizzate'],
+    ],
+  },
+  {
+    v: '1.5.6', date: '2026-12-11', items: [
+      ['Settings: the same icons, descriptions and back button as in the other SavOffice apps; the note on the account says it is the one of SavOffice', 'Impostazioni: le stesse icone, le stesse descrizioni e lo stesso pulsante per tornare indietro delle altre app di SavOffice; la nota sull’account dice che è quello di SavOffice'],
+      ['Admin area: the same name, sections and icons as in the other SavOffice apps', 'Area di amministrazione: lo stesso nome, le stesse sezioni e le stesse icone delle altre app di SavOffice'],
+    ],
+  },
+  {
+    v: '1.5.5', date: '2026-12-11', items: [
+      ['Side menu: the right click (or a long press) on a section opens it, pins it or moves it to «More sections», or opens the window that customises the home; on «More sections» it expands or collapses it', 'Menu laterale: il clic destro (o una pressione prolungata) su una sezione la apre, la fissa o la sposta in «Altre sezioni», oppure apre la finestra che personalizza la home; su «Altre sezioni» la espande o la comprime'],
+      ['Home: choose which sections are pinned in the side menu and in which order (Settings › Sections of the home); the others stay under «More sections». New section: Recent, the schedules changed lately (not pinned at first)', 'Home: scegli quali sezioni sono fissate nel menu laterale e in che ordine (Impostazioni › Sezioni della home); le altre restano in «Altre sezioni». Nuova sezione: Recenti, le pianificazioni modificate di recente (non fissata all’inizio)'],
+      ['Right click (a long press on phones and tablets): a schedule you answered opens or copies its link; in the editor a date or a slot (in the calendar and in the list) can be changed or removed, and a day of the list has its own menu; in the answers, a person booked in a slot has their own menu. Closing or reopening comes before «Duplicate», as in SavForms. The same icon for the same action as in the other SavOffice apps: duplicate, restore, delete forever, refresh, share, download (CSV, .ics), delete the account', 'Clic destro (pressione prolungata su telefoni e tablet): una pianificazione a cui hai risposto si apre o ne copia il link; nell’editor una data o una fascia (nel calendario e nell’elenco) si modifica o si rimuove, e un giorno dell’elenco ha il suo menu; nelle risposte, una persona prenotata in una fascia ha il suo menu. Chiudi o riapri viene prima di «Duplica», come in SavForms. La stessa icona per la stessa azione delle altre app di SavOffice: duplica, ripristina, elimina per sempre, aggiorna, condividi, scarica (CSV, .ics), elimina l’account'],
+    ],
+  },
+  {
+    v: '1.5.4', date: '2026-12-11', items: [
+      ['The top bar has the button that searches a command (⌘), next to the SavOffice apps: it opens the same search as ⌘J / Ctrl+J, with a mouse or a finger too. On phones it is in the menu of the long press', 'La barra in alto ha il pulsante che cerca un comando (⌘), accanto alle app di SavOffice: apre la stessa ricerca di ⌘J / Ctrl+J, anche con il mouse o con un dito. Sui telefoni è nel menu della pressione prolungata'],
+    ],
+  },
+  {
+    v: '1.5.3', date: '2026-12-10', items: [
+      ['When your SavOffice space is running out (5% left, at least 50 MB) or is full, a note at the bottom says so in every app, with the way to SavDrive to free some; closed, it comes back the next day', 'Quando il tuo spazio di SavOffice sta per finire (resta il 5%, almeno 50 MB) o è pieno, una nota in basso lo dice in tutte le app, con il modo per liberarne in SavDrive; chiusa, torna il giorno dopo'],
+    ],
+  },
+  {
+    v: '1.5.2', date: '2026-12-09', items: [
+      ['The SavOffice apps can be put in your own order: the pencil next to “Find an app…” in the grid of the apps, then drag them (or Space and the arrows); “Alphabetical order” goes back. The order is kept with your account and is the same in every app and in SavOffice for Mac', 'Le app di SavOffice si possono mettere nell’ordine che vuoi: la matita accanto a «Cerca un’app…» nella griglia delle app, poi trascinale (o Spazio e le frecce); «Ordine alfabetico» torna indietro. L’ordine resta salvato nel tuo account ed è lo stesso in tutte le app e in SavOffice per Mac'],
+    ],
+  },
+  {
+    v: '1.5.1', date: '2026-12-09', items: [
+      ['New colour: SavSchedules is now orange — the icon, the buttons, the links and the light and dark themes — as part of the new colours of SavOffice, whose logo now has the colours of SavDocuments, SavSpreadsheets and SavPresentations', 'Nuovo colore: SavSchedules ora è arancione — l’icona, i pulsanti, i link e i temi chiaro e scuro — nei nuovi colori di SavOffice, il cui logo ora ha i colori di SavDocuments, SavSpreadsheets e SavPresentations'],
+    ],
+  },
+  {
+    v: '1.5.0', date: '2026-12-08', items: [
+      ['Slot assignment: how many slots each person gets (a number, or all of them shared out evenly), and whether the slots of one person come one after the other or spread out (by at least some slots), as a preferred or required rule', 'Assegnazione slot: quanti slot riceve ogni persona (un numero, o tutti divisi in parti uguali), e se gli slot di una persona vengono uno dopo l’altro o distanziati (di almeno qualche slot), come regola preferita o obbligatoria'],
+      ['Fixed: the slots cut by dragging on the week lost their answers at every later change of the schedule, while the editor stayed open', 'Corretto: gli slot creati trascinando sulla settimana perdevano le risposte a ogni modifica successiva della pianificazione, finché l’editor restava aperto'],
+      ['Fixed: after “Change the assignment”, Cancel shows the confirmed assignment again instead of the changes', 'Corretto: dopo «Modifica l’assegnazione», Annulla mostra di nuovo l’assegnazione confermata invece delle modifiche'],
+    ],
+  },
+  {
+    v: '1.4.5', date: '2026-12-02', items: [
+      ['The times you set (slots, deadline) say the time zone of the poll (CET, GMT-5…), the one chosen in its settings', 'Gli orari che imposti (fasce, scadenza) indicano il fuso orario del sondaggio (CET, GMT-5…), quello scelto nelle sue impostazioni'],
+    ],
+  },
+  {
+    v: '1.4.4', date: '2026-11-28', items: [
+      ['“More” and the other action sheets are now the action sheet of SavComponents: drag its handle down to close it, the place shown marked with a tick', '«Altro» e gli altri fogli di azioni sono ora il foglio di azioni di SavComponents: trascina la maniglia in giù per chiuderlo, la sezione mostrata segnata con una spunta'],
+    ],
+  },
+  {
+    v: '1.4.3', date: '2026-11-28', items: [
+      ['Phones: the bar of the panels at the bottom shares its width among its buttons, instead of leaving them on the left', 'Telefoni: la barra dei pannelli in basso divide la sua larghezza tra i pulsanti, invece di lasciarli a sinistra'],
+      ['Fixed: the sheets that rise from the bottom on phones (menus, action sheets) reach the edges of the screen, without a strip along the sides', 'Corretto: i fogli che salgono dal basso sui telefoni (menu, fogli di azioni) arrivano ai bordi dello schermo, senza una striscia ai lati'],
+    ],
+  },
+  {
+    v: '1.4.2', date: '2026-11-28', items: [
+      ['On phones and tablets the bar of the panels at the bottom no longer scrolls: it shows four, and “More” opens an action sheet with the others', 'Su telefoni e tablet la barra dei pannelli in basso non scorre più: ne mostra quattro, e «Altro» apre un foglio di azioni con gli altri'],
+    ],
+  },
+  {
+    v: '1.4.1', date: '2026-11-28', items: [
+      ['On phones and tablets the places are in the bar at the bottom, as in every app of SavOffice; when they do not all fit, “More” opens an action sheet with the others', 'Su telefoni e tablet le sezioni sono nella barra in basso, come in ogni app di SavOffice; quando non ci stanno tutte, «Altro» apre un foglio di azioni con le altre'],
+    ],
+  },
+  {
+    v: '1.4.0', date: '2026-11-28', items: [
+      ['A smarter search of actions (⌘J): besides the commands it finds every option of the page (the items of its menus, its switches, the choices of its lists, its tabs) and what the thing chosen can do, as its right click', 'Una ricerca delle azioni più intelligente (⌘J): oltre ai comandi trova ogni opzione della pagina (le voci dei suoi menu, gli interruttori, le scelte degli elenchi, le schede) e cosa si può fare con ciò che è selezionato, come col clic destro'],
+      ['Right click: the app’s own menu everywhere instead of the browser’s, with the actions of what is under the pointer (the ⋮ of a card or a row), of links, of the text and of the fields; Shift + right click still opens the browser’s menu. On phones and tablets a long press opens it; it never takes the focus from the text you are writing', 'Clic destro: il menu dell’app ovunque al posto di quello del browser, con le azioni di ciò che è sotto il puntatore (il ⋮ di una scheda o di una riga), dei collegamenti, del testo e dei campi; Maiusc + clic destro apre ancora il menu del browser. Su telefoni e tablet si apre con una pressione prolungata; non toglie mai il cursore dal testo che stai scrivendo'],
+    ],
+  },
+  {
+    v: '1.3.0', date: '2026-11-26', items: [
+      ['The editor is arranged as SavDocuments and SavPresentations: the panels open from a rail of icons on the right (at the bottom on phones), and close with a second press', 'L’editor è disposto come SavDocuments e SavPresentations: i pannelli si aprono da una barra di icone a destra (in basso sui telefoni) e si chiudono con una seconda pressione'],
+      ['Top bar of the editor as in the other apps: whether it is saved under the title, Share, Download and a menu with the other actions', 'Barra in alto dell’editor come nelle altre app: sotto il titolo se è salvato, Condividi, Scarica e un menu con le altre azioni'],
+      ['New: a name and a choice, then Create; the ready-made starts are now called templates', 'Nuovo: un nome e una scelta, poi Crea; le partenze pronte ora si chiamano modelli'],
+      ['Same words as the other apps: My schedules, Favourites, Start a schedule, All templates', 'Le stesse parole delle altre app: Le mie pianificazioni, Preferiti, Inizia una pianificazione, Tutti i modelli'],
+    ],
+  },
+  {
+    v: '1.2.0', date: '2026-11-26', items: [
+      ['New kind: slot assignment. Everyone answers available, I can free myself or not available for every slot; then each person gets a slot of their own', 'Nuovo tipo: assegnazione slot. Ognuno risponde disponibile, posso liberarmi o non disponibile per ogni slot; poi ogni persona riceve uno slot tutto suo'],
+      ['The recommended solution and the other possible ones; whoever answers first has priority', 'La soluzione consigliata e le altre possibili; chi risponde per primo ha la precedenza'],
+      ['People who cannot be placed are pointed out and can be forced into a free slot, or moved by hand', 'Chi non si riesce a sistemare viene segnalato e può essere forzato in uno slot libero, o spostato a mano'],
+      ['An email when all the people expected have answered, and to each one with their slot', 'Un’email quando hanno risposto tutte le persone attese, e a ognuno con il suo slot'],
+    ],
+  },
+  {
+    v: '1.1.0', date: '2026-11-26', items: [
+      ['Settings in sections, as in SavDocuments and SavPresentations', 'Impostazioni a sezioni, come in SavDocuments e SavPresentations'],
+      ['The star of favourites fills when it is on; the editor shows whether the changes are saved with an icon', 'La stella dei preferiti si riempie quando è attiva; l’editor mostra con un’icona se le modifiche sono salvate'],
+      ['Home: the title first, then the box to start a new one and the recent ones; "Open a file" next to the title', 'Home: prima il titolo, poi il riquadro per iniziarne una nuova e le recenti; «Apri un file» accanto al titolo'],
+      ['The same icons, menus and page names as the other Sav apps', 'Le stesse icone, gli stessi menu e nomi delle pagine delle altre app Sav'],
+      ['First page on phones: no animations on touch, a tidier top bar and list of features', 'Prima pagina sui telefoni: niente animazioni al tocco, barra in alto ed elenco delle funzioni più ordinati'],
+    ],
+  },
+  {
+    v: '1.0.0', date: '2026-11-26', items: [
+      ['First version: date polls and slot booking, with unique places and a limit per person', 'Prima versione: sondaggi sulle date e prenotazione di posti, con posti unici e un limite a persona'],
+      ['No account needed to answer; results, choice of the date, an email at each answer, calendar files', 'Nessun account per rispondere; risultati, scelta della data, un’email a ogni risposta, file per il calendario'],
+      ['.savsch files, CSV of the answers, QR codes and links to share', 'File .savsch, CSV delle risposte, codici QR e link da condividere'],
+    ],
+  },
+];

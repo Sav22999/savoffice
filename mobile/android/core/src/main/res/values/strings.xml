@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every app overrides savoffice_slug and savoffice_app_name (its own res/values/strings.xml) -->
+<resources>
+    <string name="savoffice_slug" translatable="false"></string>
+    <string name="savoffice_app_name" translatable="false">SavOffice</string>
+    <string name="savoffice_offline_title">No connection</string>
+    <string name="savoffice_offline_text">%1$s needs the internet the first time; then it works offline too.</string>
+    <string name="savoffice_retry">Try again</string>
+    <string name="savoffice_apps">SavOffice apps</string>
+    <string name="savoffice_open">Open</string>
+    <string name="savoffice_get">Get it on Google Play</string>
+    <string name="savoffice_installed">installed</string>
+    <string name="savoffice_close">Close</string>
+    <string name="savoffice_saved">Saved</string>
+    <string name="savoffice_save_failed">The file could not be saved</string>
+    <string name="savoffice_open_failed">The file could not be opened</string>
+    <string name="savoffice_downloading">Downloading…</string>
+    <string name="savoffice_share">Share</string>
+    <string name="savoffice_no_app">No app can open this link</string>
+</resources>
