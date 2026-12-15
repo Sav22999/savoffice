@@ -4,6 +4,20 @@
  */
 const RELEASES = [
   {
+    version: '1.2.0',
+    date: '2026-12-16',
+    notes: {
+      en: [
+        'SavOffice has a home of its own: the apps now use www.savoffice.eu. Your account and your files are the same',
+        'Because of the new address you may have to sign in once more',
+      ],
+      it: [
+        'SavOffice ha una casa tutta sua: le app ora usano www.savoffice.eu. Il tuo account e i tuoi file sono gli stessi',
+        'Per via del nuovo indirizzo può essere necessario accedere un’altra volta',
+      ],
+    },
+  },
+  {
     version: '1.1.3',
     date: '2026-12-14',
     notes: {

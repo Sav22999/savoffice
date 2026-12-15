@@ -246,7 +246,7 @@ public class SavOfficeActivity extends Activity {
         if (!"https".equals(u == null ? null : u.getScheme())) return false;
         if (h.equals("savaccount.eu") || h.endsWith(".savaccount.eu") || h.equals("accounts.google.com")) return true;
         String p = u.getPath() == null ? "" : u.getPath();
-        return onSite(u) && (p.startsWith("/signin") || p.startsWith("/identity/"));
+        return onSite(u) && (p.startsWith("/signin") || p.startsWith("/identity/") || p.equals("/api/"));
     }
 
     /** Where a link the page follows goes: true when the app took care of it (another app, the browser…). */

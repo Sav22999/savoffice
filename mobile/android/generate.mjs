@@ -10,7 +10,7 @@
  *   node mobile/android/generate.mjs            all the apps
  *   node mobile/android/generate.mjs savnotes   only some
  *
- * It writes ../../.well-known/assetlinks.json (the links of the site the apps open), core/src/main/java/com/saverio/Suite.java, core/src/main/AndroidManifest.xml and, for each app,
+ * It writes ../../.well-known/assetlinks.json (the links of the site the apps open), core/src/main/java/com/saverio/savoffice/Suite.java, core/src/main/AndroidManifest.xml and, for each app,
  * <slug>/ (Gradle files, AndroidManifest.xml, MainActivity, resources, icons). It keeps keystore.properties,
  * local.properties, build/ and .gradle/ of an app. The pictures need macOS (sips).
  */
@@ -475,7 +475,7 @@ public final class Suite {
     }
 }
 `;
-write(path.join(HERE, 'core/src/main/java/com/saverio/Suite.java'), suiteJava);
+write(path.join(HERE, 'core/src/main/java/com/saverio/savoffice/Suite.java'), suiteJava);
 write(path.join(HERE, 'core/src/main/AndroidManifest.xml'), `${xmlHead('What every app of SavOffice gets.')}<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET"/>
