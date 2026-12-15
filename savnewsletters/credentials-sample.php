@@ -23,7 +23,7 @@ $master_emails = [];
 
 
 // Sign in with SavAccount (optional): a confidential service created on savaccount.eu, "Manage services", with
-//   redirect address  https://www.savoffice.eu/savnewsletters/api/?r=auth.sav.callback
+//   redirect address  https://www.savoffice.eu/api/?r=auth.sav.callback
 //   data              name and email required
 $savaccount_client_id = "";
 $savaccount_client_secret = "";

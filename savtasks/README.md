@@ -44,7 +44,7 @@ the paths of all three apps** by each of them (`set_auth_cookie()` in every `lib
 one does it in the others. A session opened in SavSchedules before this is handed over by its `auth.me`
 (`share_session()`). Deleting the account deletes it everywhere (the tables reference `sch_users` with `ON DELETE CASCADE`).
 
-SavAccount: add `https://www.savoffice.eu/savtasks/api/?r=auth.sav.callback` to the redirect addresses of the service of
+SavAccount: add `https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service of
 SavSchedules (same service, same pairwise id), or give SavTasks its own in `credentials.php`.
 
 ## Lists, boards, tasks

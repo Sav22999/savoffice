@@ -20,7 +20,7 @@ Themes that already look good, live editing together, precise sharing, PDF, PPTX
 1. Upload the folder, with `storage/` writable. Better: a folder outside the site, set as `$storage_dir`.
 2. Copy `credentials-sample.php` to `credentials.php` (git-ignored) and fill it in.
 3. Google: add the address of the site to the authorised origins of the OAuth client.
-   SavAccount: a confidential service with redirect address `…/savpresentations/api/?r=auth.sav.callback`. Empty =
+   SavAccount: a confidential service with redirect address `…/api/?r=auth.sav.callback` (one for every app). Empty =
    button hidden.
 4. `../cron/cleanup.php` (daily) also cleans this app, as the privacy notice promises.
 

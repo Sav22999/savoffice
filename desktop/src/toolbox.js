@@ -276,7 +276,7 @@ async function signOut() {
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: '{}' });
     } catch { /* offline: the cookie goes all the same */ }
   }
-  for (const c of await session.defaultSession.cookies.get({ name: sync.AUTH })) await session.defaultSession.cookies.remove(`${ORIGIN}${c.path || '/'}`, sync.AUTH).catch(() => {});
+  for (const c of (await session.defaultSession.cookies.get({ name: sync.AUTH })).filter(sync.own)) await session.defaultSession.cookies.remove(`${ORIGIN}${c.path || '/'}`, sync.AUTH).catch(() => {});
   await session.defaultSession.clearStorageData({ origin: ORIGIN, storages: ['cachestorage', 'indexdb', 'localstorage'] }).catch(() => {});
   const was = account?.email || null;
   account = null;
@@ -532,14 +532,15 @@ else {
     // who is signed in, again only when the session really changes: the answers of the apps set the same cookie again on
     // every path (SavSchedules shares its session at every auth.me), and asking at each of those would never end
     let lastToken, cookieTimer = null;
-    const token = async () => (await session.defaultSession.cookies.get({ name: sync.AUTH })).find((c) => c.value)?.value || null;
+    const token = async () => (await session.defaultSession.cookies.get({ name: sync.AUTH })).find((c) => sync.own(c) && c.value)?.value || null;
     lastToken = await token();
     session.defaultSession.cookies.on('changed', (e, cookie) => {
-      if (cookie.name !== sync.AUTH) return;
+      if (!sync.own(cookie)) return;
       clearTimeout(cookieTimer);
       cookieTimer = setTimeout(async () => { const now = await token(); if (now !== lastToken) { lastToken = now; refreshAccount(); } }, 400);
     });
     refreshAccount();
+    require('./recover').recover().catch(() => {}); // the apps opened as windows of SavOffice keep their data in its profile
     syncIcons().catch(() => {}); // the apps of their own again after an update of SavOffice
     online = net.isOnline() && !cut();
     if (online) store.check().catch(() => {});

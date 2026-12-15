@@ -70,7 +70,7 @@ creates a new notebook.
 ## Install
 
 Nothing to fill in when SavSchedules is installed. SavAccount: add
-`https://www.savoffice.eu/savnotes/api/?r=auth.sav.callback` to the redirect addresses of the service of SavSchedules,
+`https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service of SavSchedules,
 or give SavNotes its own in `credentials.php`.
 
 ## Not yet

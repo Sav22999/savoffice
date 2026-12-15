@@ -57,7 +57,7 @@ and history; the position follows you on every device. The same account as **Sav
 
 1. Nothing to fill in when SavSchedules is installed. For Podcast Index: copy `credentials-sample.php` to
    `credentials.php` and add its keys (fyyd works without).
-2. SavAccount: add `https://www.savoffice.eu/savpodcasts/api/?r=auth.sav.callback` to the redirect addresses of the service
+2. SavAccount: add `https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service
    of SavSchedules, or give SavPodcasts its own in `credentials.php`.
 3. Cron, every 15 minutes: `php /path/to/savpodcasts/tools/refresh.php` (feeds stay fresh also without it, when people
    open them).

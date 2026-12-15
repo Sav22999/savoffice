@@ -28,7 +28,7 @@ of SavOffice (the space of SavDrive).
 
 Nothing to do beyond SavSchedules: SavContacts reads `../savschedules/credentials.php` (same database and accounts).
 `credentials.php` here is optional (see `credentials-sample.php`): its own SavAccount service, SMTP, debug.
-For SavAccount, add `https://www.savoffice.eu/savcontacts/api/?r=auth.sav.callback` to the redirect addresses.
+For SavAccount, add `https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses.
 
 ## Formats
 

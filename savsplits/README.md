@@ -129,7 +129,7 @@ Only to look at what was spent: **no bank accounts, no assets, no investments, n
 ## Install
 
 Nothing to fill in when SavSchedules is installed. SavAccount: add
-`https://www.savoffice.eu/savsplits/api/?r=auth.sav.callback` to the redirect addresses of the service of SavSchedules
+`https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service of SavSchedules
 (same service, same pairwise id), or give SavSplits its own in `credentials.php`.
 
 The session is shared with every app of SavOffice because `savsplits` is in `SUITE_APPS` of `../identity/suite.php`:

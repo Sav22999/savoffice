@@ -59,6 +59,9 @@ function openProvider(url, owner, parent = BrowserWindow.fromWebContents(owner))
     try { u = new URL(to); } catch { return false; }
     if (u.origin !== ORIGIN) return false;
     e.preventDefault();
+    // SavAccount comes back to /api/ for every app: straight to the API of the one named in "state", as the site does
+    const app = u.pathname === '/api/' ? (u.searchParams.get('state') || '').split('.')[0] : '';
+    if (SLUGS.has(app)) { u.pathname = `/${app}/api/`; to = u.href; }
     if (!owner.isDestroyed()) owner.loadURL(to);
     setTimeout(() => { if (!win.isDestroyed()) win.close(); }, 50);
     return true;

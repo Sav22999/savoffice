@@ -15,6 +15,10 @@ const AUTH = 'savoffice_auth';
 const FILE = path.join(HOME, 'session.json');
 const PATHS = catalog.map((a) => `/${a.slug}/`);
 
+// only the cookies of this site: a profile of before the move to www.savoffice.eu still has those of the old address
+const HOST = new URL(ORIGIN).hostname;
+const own = (c) => c.name === AUTH && String(c.domain || '').replace(/^\./, '') === HOST;
+
 const read = () => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return null; } };
 function write(x) {
   fs.mkdirSync(HOME, { recursive: true });
@@ -25,7 +29,7 @@ function write(x) {
 /** onSignedOut(): this process was signed out by another one (its offline copies are already deleted). */
 function start({ onSignedOut, onChange } = {}) {
   const ses = session.defaultSession;
-  const mine = async () => (await ses.cookies.get({ name: AUTH })).find((c) => c.value) || null;
+  const mine = async () => (await ses.cookies.get({ name: AUTH })).find((c) => own(c) && c.value) || null;
 
   async function apply(f) {
     const cur = await mine();
@@ -37,7 +41,7 @@ function start({ onSignedOut, onChange } = {}) {
           expirationDate: f.expires || Math.floor(Date.now() / 1000) + 30 * 86400 }).catch(() => {});
       }
     } else {
-      for (const c of await ses.cookies.get({ name: AUTH })) await ses.cookies.remove(ORIGIN + (c.path || '/'), AUTH).catch(() => {});
+      for (const c of (await ses.cookies.get({ name: AUTH })).filter(own)) await ses.cookies.remove(ORIGIN + (c.path || '/'), AUTH).catch(() => {});
       if (cur) {
         await ses.clearStorageData({ origin: ORIGIN, storages: ['cachestorage', 'indexdb', 'localstorage'] }).catch(() => {});
         onSignedOut?.();
@@ -55,7 +59,7 @@ function start({ onSignedOut, onChange } = {}) {
 
   let t1 = null, t2 = null;
   ses.cookies.on('changed', (e, cookie) => {
-    if (cookie.name !== AUTH) return;
+    if (!own(cookie)) return;
     clearTimeout(t1);
     t1 = setTimeout(async () => {
       const c = await mine();
@@ -77,4 +81,4 @@ function start({ onSignedOut, onChange } = {}) {
 // the automatic test (tools/smoke.js: a profile of its own and SAVOFFICE_CI) has no account: it installs and opens all the same
 const signedIn = () => ci || !!read()?.token;
 
-module.exports = { start, signedIn, AUTH };
+module.exports = { start, signedIn, AUTH, own };

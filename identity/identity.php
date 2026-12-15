@@ -319,9 +319,16 @@ function sav_enabled(): bool
     return (string)config_value('savaccount_client_id', '') !== '' && (string)config_value('savaccount_client_secret', '') !== '' && function_exists('curl_init');
 }
 
+/** The app this request is for ("savtasks"), from its address. */
+function sav_app(): string
+{
+    return basename(rtrim((string)parse_url(app_url(), PHP_URL_PATH), '/'));
+}
+
+/** One address for every app of the suite, listed once in the service on savaccount.eu: /api/ sends back to the app named in "state". */
 function sav_redirect_uri(): string
 {
-    return app_url() . 'api/?r=auth.sav.callback';
+    return preg_replace('#[^/]+/$#', '', app_url()) . 'api/?r=auth.sav.callback';
 }
 
 function ident_b64u(string $s): string
@@ -332,7 +339,7 @@ function ident_b64u(string $s): string
 /** $page: where to come back to, one of the names of 'pages' (the app itself when it is empty). */
 function sav_start(string $mode, ?int $uid, string $page = ''): string
 {
-    $state = ident_b64u(random_bytes(32));
+    $state = sav_app() . '.' . ident_b64u(random_bytes(32)); // the app first: /api/ reads it, the rest only this browser knows
     $nonce = ident_b64u(random_bytes(24));
     $verifier = ident_b64u(random_bytes(48));
     ident_new_row('sav', ['kind' => 'flow', 'mode' => $mode, 'state_hash' => hash('sha256', $state), 'nonce' => $nonce, 'verifier' => $verifier, 'user_id' => $uid, 'name' => $page]);

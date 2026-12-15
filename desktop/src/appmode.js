@@ -156,6 +156,7 @@ else {
       app.quit();
       return;
     }
+    await require('./recover').recover().catch(() => {}); // once, after the move to www.savoffice.eu
     // a file opened at the start: the window opens anyway, then gets it
     startPage = show(urlOf(process.argv));
     setTimeout(() => { startPage = null; }, 5000);

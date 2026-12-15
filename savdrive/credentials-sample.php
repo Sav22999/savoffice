@@ -3,7 +3,7 @@
  * SavDrive — template of credentials.php (git-ignored, blocked from the browser).
  * NOT NEEDED: without its own credentials.php SavDrive uses ../savdocuments/credentials.php (the same database, SavAccount,
  * master admins and email, always with its own tables dr_), as SavBooks does. Copy this file only to give it its own.
- * With SavAccount, add https://www.savoffice.eu/savdrive/api/?r=auth.sav.callback to the redirect addresses of the service.
+ * With SavAccount, add https://www.savoffice.eu/api/?r=auth.sav.callback to the redirect addresses of the service.
  * The tables are created by the API at its first answer.
  */
 
@@ -25,7 +25,7 @@ $master_emails = [];
 
 
 // Sign in with SavAccount (optional): a confidential service created on savaccount.eu, "Manage services", with
-//   redirect address  https://www.savoffice.eu/savdrive/api/?r=auth.sav.callback
+//   redirect address  https://www.savoffice.eu/api/?r=auth.sav.callback
 $savaccount_client_id = "";
 $savaccount_client_secret = "";
 

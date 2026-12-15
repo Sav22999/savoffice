@@ -67,7 +67,7 @@ SavOffice. <https://www.savoffice.eu/savmail/>
 
 Nothing to fill in when SavSchedules is installed. Then:
 
-- **SavAccount**: add `https://www.savoffice.eu/savmail/api/?r=auth.sav.callback` to the redirect addresses of the service
+- **SavAccount**: add `https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service
   of SavSchedules on savaccount.eu (or give SavMail its own service in `credentials.php`).
 - **Outlook / Hotmail / Microsoft 365** (optional; without it Outlook is shown as not available yet): register an app on
   entra.microsoft.com — "Accounts in any organizational directory and personal Microsoft accounts", redirect (Web)

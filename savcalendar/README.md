@@ -39,7 +39,7 @@ paths of both apps** by both (`set_auth_cookie()` in each `lib/bootstrap.php`): 
 other. A session opened in SavSchedules before this is handed over by its `auth.me` (`share_session()`). Deleting the
 account deletes it in both (the calendar tables reference `sch_users` with `ON DELETE CASCADE`).
 
-SavAccount: add `https://www.savoffice.eu/savcalendar/api/?r=auth.sav.callback` to the redirect addresses of the service of
+SavAccount: add `https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service of
 SavSchedules (same service, same pairwise id), or give SavCalendar its own in `credentials.php`.
 
 ## What can be changed here

@@ -8,6 +8,7 @@
  *   /help/…                  the guide (site/help.php, help/lib.php)
  *   /status/, /logos/        the service status, the name and logos (site/status.php, site/logos.php)
  *   /terms/, /privacy/       the common terms of use and the privacy notice of the site (site/legal.php)
+ *   /recover/                what a browser kept for the old address, illerom.eu (recover/index.php)
  *   /sitemap.xml, /llms.txt, /llms-full.txt   for search engines and AI assistants (site/sitemap.php, site/llms.php)
  * The descriptions and the lists of features come from data/projects.php, the pictures from assets/projects/<app>/.
  * Italian or English from ?lang= or the browser. No database, no cookies; the only scripts are SavComponents (sav-image
@@ -1001,6 +1002,7 @@ $graph = $legal !== ''
         <a href="/logos/<?= $q !== '' ? '?lang=' . $lang : '' ?>"<?= $logos ? ' aria-current="page"' : '' ?>><?= $L('Loghi', 'Logos') ?></a>
         <a href="/terms/<?= $q !== '' ? '?lang=' . $lang : '' ?>"<?= $legal === 'terms' ? ' aria-current="page"' : '' ?>><?= $L('Termini', 'Terms') ?></a>
         <a href="/privacy/<?= $q !== '' ? '?lang=' . $lang : '' ?>"<?= $legal === 'privacy' ? ' aria-current="page"' : '' ?>>Privacy</a>
+        <a href="/recover/<?= $q !== '' ? '?lang=' . $lang : '' ?>"><?= $L('Vieni da illerom.eu?', 'Coming from illerom.eu?') ?></a>
         <a href="https://github.com/Sav22999/savoffice"><?= $L('Codice', 'Code') ?></a>
         <a href="https://www.saveriomorelli.com/donate/" target="_blank" rel="noopener"><?= $L('Sostieni', 'Support') ?></a>
         <?php if (!$sub): // said once, on the page of the suite; not on the page of each app ?>

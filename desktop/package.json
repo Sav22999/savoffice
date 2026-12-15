@@ -1,12 +1,12 @@
 {
   "name": "savoffice-desktop",
   "productName": "SavOffice",
-  "version": "1.3.23",
+  "version": "1.4.0",
   "description": "SavOffice for Mac: the apps of the suite, installed one by one, working offline",
   "main": "src/main.js",
   "private": true,
   "author": "Saverio Morelli",
-  "homepage": "https://www.savoffice.eu/savoffice",
+  "homepage": "https://www.savoffice.eu",
   "license": "SEE LICENSE IN ../LICENSE",
   "scripts": {
     "start": "node tools/prepare.js && electron .",

@@ -36,7 +36,7 @@ The apps use the users and sessions of SavSchedules. The session cookie (`savoff
 paths of all of them** by each of them (`SUITE_APPS` of `../identity/suite.php`, every app of SavOffice):
 signing in or out in one does it in the others. Deleting the account deletes its forms and their answers everywhere.
 
-SavAccount: add `https://www.savoffice.eu/savforms/api/?r=auth.sav.callback` to the redirect addresses of the service of
+SavAccount: add `https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service of
 SavOffice (same service, same pairwise id), or give SavForms its own in `credentials.php`.
 
 ## Forms

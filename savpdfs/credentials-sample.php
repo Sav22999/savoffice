@@ -6,7 +6,7 @@
  */
 
 // Sign in with SavAccount: the service of SavSchedules works if this address is added to its redirect addresses
-//   https://www.savoffice.eu/savpdfs/api/?r=auth.sav.callback
+//   https://www.savoffice.eu/api/?r=auth.sav.callback
 // otherwise create a confidential service for SavPdfs on savaccount.eu ("Manage services") and put it here:
 // $savaccount_client_id = "";
 // $savaccount_client_secret = "";

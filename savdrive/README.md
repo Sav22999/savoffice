@@ -43,7 +43,7 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
 1. Nothing to configure: without its own `credentials.php` SavDrive uses `../savdocuments/credentials.php` (the same
    database, SavAccount service, master admins and email), always with its own tables `dr_`, as SavBooks does. To give it
    its own, copy `credentials-sample.php` to `credentials.php`.
-2. SavAccount: add `https://www.savoffice.eu/savdrive/api/?r=auth.sav.callback` to the redirect addresses of the service.
+2. SavAccount: add `https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service.
 3. Files go to `savdrive/storage/` (its `.htaccess` refuses every request). Better: set `$storage_dir` in a
    `credentials.php` of SavDrive to a folder outside the web root. The web server must be able to write there.
 4. PHP must accept pieces of 4 MB (`post_max_size` ≥ 8M, set to 16M by `.htaccess` under mod_php).

@@ -60,7 +60,7 @@ new board; dropping one on a board adds its items there.
 ## Install
 
 Nothing to fill in when SavSchedules is installed. SavAccount: add
-`https://www.savoffice.eu/savwhiteboard/api/?r=auth.sav.callback` to the redirect addresses of the service of SavSchedules,
+`https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service of SavSchedules,
 or give SavWhiteboard its own in `credentials.php`.
 
 ## Android

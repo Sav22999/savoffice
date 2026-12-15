@@ -95,7 +95,7 @@ the feeds of sites (RSS, Atom, JSON Feed) in folders, with unread counts and OPM
 ## Install
 
 1. Nothing to fill in when SavSchedules is installed (the tables are created at the first answer).
-2. SavAccount: add `https://www.savoffice.eu/savreads/api/?r=auth.sav.callback` to the redirect addresses of the service
+2. SavAccount: add `https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service
    of SavSchedules, or give SavReads its own service in `credentials.php`.
 3. Cron, e.g. every 15 minutes: `php /path/to/savreads/tools/refresh.php`.
 4. `cache/` must be writable by PHP (pictures), or the temporary folder is used.
