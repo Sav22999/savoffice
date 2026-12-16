@@ -19,7 +19,7 @@ Premi [[download]] nella barra del titolo (sui telefoni: nel menu [[more]]), poi
 | **SavDocuments (.savdoc)** | il file completo: si riapre qui |
 | **Pagina web (.html)** | una pagina per qualsiasi browser |
 | **E-book (.epub)** | per i lettori di e-book |
-| **Markdown (.md)** | testo semplice con titoli ed elenchi |
+| **Markdown (.md)** | testo semplice con titoli, elenchi e tabelle |
 | **Testo semplice (.txt)** | solo le parole |
 
 ![La finestra Scarica](img:savdocuments/download-window "Una scheda per formato")

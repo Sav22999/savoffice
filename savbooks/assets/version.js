@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.24';
+export const VERSION = '1.1.25';
 
 export const CHANGES = [
+  {
+    v: '1.1.25', date: '2026-12-16', items: [
+      ['Markdown files (.md): the tables are read as tables, with the side of each column, and written back the same way; the characters written after a backslash come without it, and code is kept as it is', 'File Markdown (.md): le tabelle si leggono come tabelle, con l’allineamento di ogni colonna, e si riscrivono allo stesso modo; i caratteri scritti dopo una barra rovesciata arrivano senza, e il codice resta com’è'],
+    ],
+  },
   {
     v: '1.1.24', date: '2026-12-15', items: [
       ['Highlights and notes in the reader: select some words, choose one of four colours or write a note. “Highlights and notes” lists them in the order of the book, filters them and exports them as text', 'Evidenziazioni e note nel lettore: seleziona delle parole, scegli uno dei quattro colori o scrivi una nota. «Evidenziazioni e note» le elenca nell’ordine del libro, le filtra e le esporta come testo'],

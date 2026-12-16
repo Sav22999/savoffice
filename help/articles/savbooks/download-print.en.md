@@ -21,7 +21,7 @@ A book can leave SavBooks in many formats: an e-book to publish, a PDF to print,
 | **Word (.docx)** | to edit in Word, LibreOffice, Google Docs |
 | **OpenDocument (.odt)** | for LibreOffice Writer and other open programs |
 | **Web page (.html)** | a page for any browser |
-| **Markdown (.md)** | plain text with headings and lists |
+| **Markdown (.md)** | plain text with headings, lists and tables |
 | **Plain text (.txt)** | only the words |
 
 You read **Preparing the file…**, then the file is downloaded with the name of the book.

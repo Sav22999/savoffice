@@ -1,7 +1,12 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.21';
+export const VERSION = '1.2.22';
 
 export const CHANGES = [
+  {
+    v: '1.2.22', date: '2026-12-16', items: [
+      ['Markdown files (.md): the tables are read as tables, with the side of each column, and written back the same way; the characters written after a backslash come without it, and code is kept as it is', 'File Markdown (.md): le tabelle si leggono come tabelle, con l’allineamento di ogni colonna, e si riscrivono allo stesso modo; i caratteri scritti dopo una barra rovesciata arrivano senza, e il codice resta com’è'],
+    ],
+  },
   {
     v: '1.2.21', date: '2026-12-15', items: [
       ['Home: drag a file from your device (SAVDOC, DOCX, ODT, RTF, HTML, MD…) and drop it anywhere on the page to open it, in the folder you are in; also without an account, for this visit only', 'Home: trascina un file dal dispositivo (SAVDOC, DOCX, ODT, RTF, HTML, MD…) e rilascialo in qualsiasi punto della pagina per aprirlo, nella cartella in cui ti trovi; anche senza account, solo per questa visita'],

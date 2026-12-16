@@ -110,6 +110,10 @@ savoffice-apps { display: inline-flex; align-items: center; }
 /* the search of the commands: not twice when the page shows its own (an editor's title bar), not on phones */
 body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
 @media (max-width: 600px) { savoffice-apps > .so-cmd { display: none; } }
+/* the bar of the first page of every app on a phone: the name, the language, this button and "Sign in" on one line, also with
+   the longest names (SavAuthenticator, SavSpreadsheets) on a screen of 375 px; on a smaller one, the icon without the name */
+@media (max-width: 430px) { .ltop { gap: .1rem; padding-left: .8rem; padding-right: .8rem; } .ltop .brand { gap: .4rem; font-size: 1rem; } .ltop .brand img { width: 28px; height: 28px; } }
+@media (max-width: 374px) { .ltop .brand :is(span, b):not(.exp) { display: none; } }
 .so-pop { --width: min(25rem, calc(100vw - 1.5rem)); }
 /* many apps: a field to find one, then a compact grid of four (the name without "Sav", what it does in the tooltip) that scrolls */
 .so-find { display: block; margin: 0 0 .55rem; }

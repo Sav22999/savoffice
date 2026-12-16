@@ -21,7 +21,7 @@ Un libro può uscire da SavBooks in molti formati: un e-book da pubblicare, un P
 | **Word (.docx)** | da modificare in Word, LibreOffice, Google Docs |
 | **OpenDocument (.odt)** | per LibreOffice Writer e altri programmi aperti |
 | **Pagina web (.html)** | una pagina per qualsiasi browser |
-| **Markdown (.md)** | testo semplice con titoli ed elenchi |
+| **Markdown (.md)** | testo semplice con titoli, elenchi e tabelle |
 | **Testo semplice (.txt)** | solo le parole |
 
 Leggi **Preparo il file…**, poi il file viene scaricato con il nome del libro.

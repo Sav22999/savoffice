@@ -19,7 +19,7 @@ Press [[download]] in the title bar (on phones: in the [[more]] menu), then the 
 | **SavDocuments (.savdoc)** | the complete file: opens again here |
 | **Web page (.html)** | a page for any browser |
 | **E-book (.epub)** | for e-book readers |
-| **Markdown (.md)** | plain text with headings and lists |
+| **Markdown (.md)** | plain text with headings, lists and tables |
 | **Plain text (.txt)** | only the words |
 
 ![The window Download](img:savdocuments/download-window "One card per format")

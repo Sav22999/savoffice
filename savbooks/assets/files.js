@@ -312,7 +312,7 @@ export function toMarkdown({title, blocks}) {
             case 'blockquote': return inl(n).split('\n').map((l) => '> ' + l.trim()).join('\n');
             case 'pre': return '```\n' + n.textContent + '\n```';
             case 'hr': return '---';
-            case 'table': { const rows = [...n.querySelectorAll('tr')].map((r) => [...r.children].map((c) => inl(c).replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|').trim())); if (!rows.length) return ''; const w = Math.max(...rows.map((r) => r.length)); return rows.map((r, i) => `| ${Array.from({length: w}, (_, k) => r[k] || ' ').join(' | ')} |${i ? '' : `\n|${' --- |'.repeat(w)}`}`).join('\n'); }
+            case 'table': { const rows = [...n.querySelectorAll('tr')].map((r) => [...r.children].map((c) => inl(c).replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|').trim())); if (!rows.length) return ''; const w = Math.max(...rows.map((r) => r.length)); return rows.map((r, i) => `| ${Array.from({length: w}, (_, k) => r[k] || ' ').join(' | ')} |${i ? '' : `\n|${Array.from({length: w}, (_, k) => ({center: ' :---: |', right: ' ---: |'})[n.querySelector('tr').children[k]?.style.textAlign] || ' --- |').join('')}`}`).join('\n'); }
             case 'figure': return n.querySelector('figcaption')?.textContent ? `*${n.querySelector('figcaption').textContent}*` : '';
             case 'div': return n.matches('.callout') ? [...n.children].map((p) => '> ' + inl(p)).join('\n>\n') : n.matches('.beside') ? [...n.children].map(one).filter(Boolean).join('\n\n') : '';
             default: return n.matches('.title') ? '# ' + inl(n) : n.matches('.eq') ? `$$\n${n.querySelector('.math')?.dataset.m || ''}\n$$` : inl(n);
@@ -322,12 +322,35 @@ export function toMarkdown({title, blocks}) {
     return new Blob([(/^# /.test(body) ? '' : `# ${title}\n\n`) + body + (notes.length ? '\n\n' + notes.map((x, i) => `[^${i + 1}]: ${x}`).join('\n') : '') + '\n'], {type: 'text/markdown;charset=utf-8'});
 }
 
-const mdInline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+/** The words of a line: code and the characters after a backslash are set aside first, as they are. */
+const mdInline = (s) => {
+    const kept = [], keep = (h) => `\uE000${kept.push(h) - 1}\uE001`;
+    return esc(s.replace(/(`+)(.+?)\1|\\([!-/:-@[-`{-~])/g, (m, tick, code, c) => keep(tick ? `<code>${esc(code.trim())}</code>` : esc(c))))
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')
+        .replace(/\uE000(\d+)\uE001/g, (m, i) => kept[i]);
+};
+
+/** The cells of a row of a table: | a | b |, where \| is a bar in the text. */
+const mdCells = (line) => line.trim().replace(/\\\|/g, '\uE002').replace(/^\||\|$/g, '').split('|').map((c) => c.replace(/\uE002/g, '|').trim());
+
+/** A table from line i on: its names, the line of dashes (with : for where the words sit), its rows. {h, end} or null. */
+function mdTable(lines, i) {
+    if (!lines[i].includes('|') || !/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[i + 1] || '')) return null;
+    const head = mdCells(lines[i]), marks = mdCells(lines[i + 1]);
+    if (head.length !== marks.length) return null;
+    const side = marks.map((m) => (/^:.*:$/.test(m) ? 'center' : m.endsWith(':') ? 'right' : ''));
+    const row = (tag, cells) => `<tr>${head.map((_, k) => `<${tag}${side[k] && ` style="text-align:${side[k]}"`}>${mdInline(cells[k] || '').replace(/&lt;br ?\/?&gt;/g, '<br>') || '<br>'}</${tag}>`).join('')}</tr>`;
+    let h = row('th', head), n = i + 2;
+    while (lines[n]?.trim() && lines[n].includes('|')) h += row('td', mdCells(lines[n++]));
+    return {h: `<table><tbody>${h}</tbody></table>`, end: n - 1};
+}
 
 function fromMarkdown(src) {
     const out = [];
+    const lines = src.replace(/\r/g, '').split('\n');
     let list = null, code = null;
-    for (const line of src.replace(/\r/g, '').split('\n')) {
+    for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
         if (code !== null) {
             if (/^```/.test(line)) {
                 out.push(`<pre>${esc(code.replace(/\n$/, ''))}</pre>`);
@@ -351,6 +374,7 @@ function fromMarkdown(src) {
         else if ((m = line.match(/^(#{1,6})\s+(.*)/))) out.push(`<h${Math.min(4, m[1].length)}>${mdInline(m[2])}</h${Math.min(4, m[1].length)}>`);
         else if (/^(-{3,}|\*{3,})\s*$/.test(line)) out.push('<hr>');
         else if ((m = line.match(/^>\s?(.*)/))) out.push(`<blockquote>${mdInline(m[1])}</blockquote>`);
+        else if ((m = mdTable(lines, i))) { out.push(m.h); i = m.end; }
         else if (line.trim()) out.push(`<p>${mdInline(line)}</p>`);
     }
     if (list) out.push(list.kind === 'ol' ? `<ol>${list.h}</ol>` : `<ul${list.kind === 'check' ? ' class="check"' : ''}>${list.h}</ul>`);
