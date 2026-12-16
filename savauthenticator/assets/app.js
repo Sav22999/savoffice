@@ -66,7 +66,7 @@ async function route() {
   if (n !== turn) return;
   commands(); // the search of actions (⌘J / Ctrl+J): the screen adds its own
   S.homeQ = ''; // the search of the bar starts empty on every page
-  document.querySelectorAll('sav-dialog').forEach((d) => d.hide?.());
+  document.querySelectorAll('sav-dialog:not(.keep)').forEach((d) => d.hide?.());
   document.title = 'SavAuthenticator';
   scrollTo(0, 0);
   try {

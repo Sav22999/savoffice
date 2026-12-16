@@ -157,6 +157,8 @@ export function dialog({ title, body, actions = [], width = '30rem', onclose, cl
   // mandatory: no overlay/Escape dismiss and no close button — the only way out is an action (e.g. after a required checkbox)
   const d = h('sav-dialog' + (cls ? '.' + cls : ''), { label: title, style: `--width:min(${width}, calc(100vw - 2rem))`, 'sheet-on-mobile': true, ...(mandatory ? { persistent: true, 'no-close': true } : {}) });
   d.append(...[body].flat().filter(Boolean));
+  // SavComponents still draws the cross of a no-close dialog (app.css hides it), and Escape closes it
+  if (mandatory) d.addEventListener('sav-request-close', (e) => { if (e.target === d) e.preventDefault(); });
   const err = h('sav-alert', { variant: 'danger', hidden: true, class: 'dlg-err' });
   d.append(err);
   for (const a of actions) {

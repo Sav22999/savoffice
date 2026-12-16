@@ -24,11 +24,14 @@ Il Vault è un posto di SavDrive in cui i file **e i loro nomi** vengono cifrati
 
 ## Aprirlo
 
-Il PIN viene chiesto ogni volta che entri nel Vault.
+Il PIN viene chiesto ogni volta che entri nel Vault, a meno che non sia ricordato.
 
 1. Tocca [[icon:lock|Vault]].
 2. Scrivi il PIN: l’ultima cifra lo apre (oppure tocca **Sblocca**).
-3. Spunta **Ricorda per 30 minuti** per rientrare senza PIN per un po’: la testata del Vault dice allora **Aperto fino alle …**.
+3. Spunta **Ricorda per 30 minuti in tutte le app** per rientrare senza PIN per un po’, anche dopo aver ricaricato la pagina: la testata del Vault dice allora **Aperto fino alle …**. Vale anche in SavPhotos, SavAuthenticator e SavMail, nello stesso browser.
+
+> [!note]
+> Il PIN non viene mai salvato. La chiave del Vault resta cifrata, e ciò che la apre è diviso tra il tuo browser e il server, che elimina la sua metà dopo 30 minuti. **Blocca ora** annulla tutto subito, in ogni app e scheda, e così l’uscita dall’account. Non spuntarlo su un computer che non è tuo.
 
 Il Vault si chiude quando tocchi [[icon:lock|Blocca ora]], esci dall’account, ricarichi o chiudi la pagina, e dopo qualche minuto di inattività.
 
@@ -55,12 +58,14 @@ Il pulsante [[settings]] nella testata del Vault aperto, **Impostazioni del Vaul
 - **Come funziona il Vault**: cosa viene cifrato e cosa può vedere il server.
 - **Elimina il Vault**: lo elimina subito con tutto ciò che contiene, dopo il PIN, la password del tuo account e una conferma. Poi puoi crearne uno nuovo. I codici di SavAuthenticator, cifrati con lui, non li può più aprire nessuno: vedi qui sotto.
 
-## Il Vault in SavPhotos e SavAuthenticator
+## Il Vault nelle altre app
 
-Lo stesso Vault, con lo stesso PIN e la stessa password di ripristino, custodisce anche gli [album nel Vault di SavPhotos](help:savphotos/vault) e i codici della verifica in due passaggi di [SavAuthenticator](help:savauthenticator/vault-pin), cifrati con una chiave che viene dal Vault. Quando qui cambi il PIN o crei una nuova password di ripristino, seguono da soli.
+Lo stesso Vault, con lo stesso PIN e la stessa password di ripristino, custodisce anche gli [album nel Vault di SavPhotos](help:savphotos/vault) e i codici della verifica in due passaggi di [SavAuthenticator](help:savauthenticator/vault-pin), cifrati con una chiave che viene dal Vault. Quando qui cambi il PIN o crei una nuova password di ripristino, seguono da soli. Lo stesso PIN apre anche le caselle di [SavMail](help:savmail/security-and-devices). Il Vault si crea, e se ne cambiano PIN e password di ripristino, da ognuna di queste app.
 
 > [!warning]
 > Se elimini il Vault, o lo ripristini, la chiave dei codici di SavAuthenticator se ne va con lui: quei codici non li può più aprire nessuno, nemmeno gli amministratori, e potresti restare chiuso fuori dai siti che proteggono. Prima crea un backup cifrato in SavAuthenticator ([Backup e ripristino](help:savauthenticator/backup)) e tieni i codici di riserva dei siti.
+>
+> Anche SavMail non si sblocca più: prima controlla che sia aperta su almeno un dispositivo, dove potrai collegare il nuovo Vault. I messaggi restano comunque presso i tuoi provider.
 
 ## Cosa può vedere il server
 

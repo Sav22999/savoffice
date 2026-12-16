@@ -30,9 +30,6 @@ Some providers do not let other mail apps in with your usual password. SavMail k
 
 If SavMail recognises a provider that wants a password for apps, it shows the same box: create one in the settings of your account and paste it. If your usual password is refused, try a password for apps anyway.
 
-> [!note]
-> The password for apps also unlocks SavMail on a new device: it is the one SavMail knows. See [Security and devices](help:savmail/security-and-devices).
-
 ## Outlook, Hotmail and Live
 
 Outlook, Hotmail and Live accept only their own sign-in:
@@ -46,6 +43,3 @@ If it says **Signing in with Microsoft was cancelled** or **Signing in with Micr
 When Outlook stops working (for example after a password change at Microsoft), open **Email addresses**, press [[edit]] on the address, then **Sign in with Microsoft again**.
 
 If Outlook says **Not available yet**, signing in with Microsoft is not set up on this server yet: for now that address cannot be connected.
-
-> [!tip]
-> An Outlook address has no password that SavMail knows, so it cannot unlock SavMail on a new device. If you only have Outlook addresses, create a **recovery code**: [Security and devices](help:savmail/security-and-devices).

@@ -1,5 +1,6 @@
 /**
- * The vault from the side of the person (lib/vault.php): connecting the first mailbox, opening SavMail on a new device,
+ * The vault from the side of the person (lib/vault.php): connecting the first mailbox, opening SavMail on a new device
+ * (the Vault of SavOffice, drivevault.js),
  * and the form that connects a mailbox (also from the settings). Passwords go to the server once, to sign in and to be
  * locked in the vault; the app never keeps them.
  */
@@ -41,9 +42,8 @@ const ASKS = { apppw: 'ask_apppw', oauth: 'ask_oauth', oauth_off: 'ask_oauth_off
  *   1. the provider: Gmail, Outlook, Yahoo, iCloud, Aruba, Libero, or another one whose details the person writes;
  *   2. access: the address and its password (or "Continue with Microsoft"), the servers for another provider; "Check and
  *      continue" signs in to IMAP and SMTP (ml.account.test) and saves nothing;
- *   3. in SavMail: the name people see, the colour, the signature, the copy in Sent (and, the first time, whether this
- *      device stays unlocked); "Add to SavMail" checks again and keeps it in the vault (ml.account.add).
- * opt: {first: the first address of the account, done(result)}. Returns the element.
+ *   3. in SavMail: the name people see, the colour, the signature, the copy in Sent; "Add to SavMail" checks again and keeps it in the vault (ml.account.add).
+ * opt: {done(result)}. Returns the element.
  */
 export function accountForm(opt = {}) {
   let chosen = null, edited = false, lastFound = '', color = '';
@@ -174,7 +174,6 @@ export function accountForm(opt = {}) {
   const sig = h('div.editor.sig', { contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': t('signature'), 'data-placeholder': t('signature_hint') });
   sig.addEventListener('keydown', (e) => e.stopPropagation());
   const sent = h('sav-switch', { checked: true }, t('mb_sent_copy'));
-  const remember = opt.first ? h('sav-switch', { checked: true }, t('remember_device')) : null;
   const err3 = errBox();
   const addBtn = primary(t('add_to_savmail'), { icon: 'check' });
   addBtn.addEventListener('click', async () => {
@@ -183,14 +182,14 @@ export function accountForm(opt = {}) {
     addBtn.loading = true;
     try {
       const r = await api('ml.account.add', { email: email.value.trim(), name: name.value.trim(), password: pw.value, imap: imap.get(), smtp: smtp.get(), provider: chosen?.viaCustom ? chosen.provider : chosen?.provider || 'custom',
-        color, signature: sig.textContent.trim() ? sig.innerHTML : '', sentCopy: sent.checked, remember: remember ? remember.checked : true });
+        color, signature: sig.textContent.trim() ? sig.innerHTML : '', sentCopy: sent.checked });
       pw.value = '';
       takeState(r);
       toast(t('mb_connected', { email: r.account.email }), 'success');
       opt.done?.(r);
     } catch (e) { err3.show(e); } finally { addBtn.loading = false; }
   });
-  const p3 = h('div.wpane', ok3, name, h('div', h('span.flabel', t('color')), sw), h('div', h('span.flabel', t('signature')), sig), sent, remember, err3,
+  const p3 = h('div.wpane', ok3, name, h('div', h('span.flabel', t('color')), sw), h('div', h('span.flabel', t('signature')), sig), sent, err3,
     h('div.wnav', btn(t('back'), { appearance: 'ghost', icon: 'arrow-left', onclick: () => show(2) }), h('span.spacer'), addBtn));
   p3.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.localName === 'sav-input') addBtn.click(); });
 
@@ -205,40 +204,90 @@ export function addAccountDialog(after) {
   return d;
 }
 
-/** No address yet: the app is open, and its page invites to add the first one (the form right there). */
+/**
+ * No address yet. First the Vault of SavOffice, without which no address is kept: made right here when the account has none,
+ * otherwise opened with its PIN (drivevault.js). Then the form of the first address.
+ */
 export function emptyScreen(root) {
+  const card = h('sav-card.vcard2');
+  const draw = () => {
+    if (S.vault === 'open' && S.unlock.vault && !S.vaultGone) { put(card, h('h2.fh', t('add_first')), accountForm({ done: () => go('#/') })); return; }
+    const slot = h('div'), remember = h('sav-switch', { checked: true }, t('remember_device'));
+    put(card, h('div.stack', h('h2.fh', t('dv_first')), h('p.muted.small', t('dv_first_t')), slot, h('sav-divider'), remember));
+    import('./drivevault.js').then((d) => d.vaultStep(slot, { label: t('dv_connect'), text: (n) => t('dv_first_pin', { n }), remember: () => remember.checked, done: draw })).catch((e) => put(slot, h('sav-alert', { variant: 'danger' }, errText(e))));
+  };
   shell(root, { current: 'addresses', content: h('div.welcome',
     h('div.vintro', h('span.kicker', icon('lock'), ' ', t('setup_kicker')), h('h1', t('setup_title')), h('p.muted', t('setup_text')),
       h('ul.vpoints', [['inbox', 'pt_all'], ['lock', 'pt_lock'], ['image-off', 'pt_track'], ['smartphone', 'pt_device']].map(([ic, k]) => h('li', icon(ic), h('div', h('b', t(k)), h('span.muted', t(k + '_t'))))))),
-    h('sav-card.vcard2', h('h2.fh', t('add_first')), accountForm({ first: true, done: () => go('#/') }))) });
+    card) });
+  draw();
   document.title = t('setup_title') + ' – SavMail';
 }
 
-/** The addresses are there but this browser cannot open them: a password of one of them, or the recovery code. */
+/** A page with a lock and one card: opening SavMail, or connecting the Vault. */
+function lockPage(root, title, ...kids) {
+  shell(root, { current: '', action: h('span'), content: h('div.ucenter', h('sav-card.auth.unl', h('div.stack', h('div.ulock', icon('lock')), h('h1', title), kids))) });
+  document.title = title + ' – SavMail';
+}
+const startOver = async () => {
+  if (!await confirm(t('reset_vault'), t('reset_vault_t'), t('reset_vault_go'))) return;
+  takeState(await api('ml.reset', { confirm: true }));
+  S.vaultGone = false;
+  go('#/');
+};
+const foot = (reset) => h('div.prow.wrap', reset ? btn(t('reset_vault'), { size: 'sm', appearance: 'ghost', variant: 'danger', onclick: startOver }) : null, h('span.spacer'), btn(t('sign_out'), { size: 'sm', appearance: 'ghost', onclick: signOut }));
+
+/**
+ * The addresses are open here, but the Vault does not open them: kept before SavMail needed it, or the Vault was made again.
+ * It is connected before anything else. Only when the Vault cannot be used at all now (no network, SavDrive not active for the
+ * account, an old browser) the mail can still be read meanwhile: S.vaultLater.
+ */
+export function connectScreen(root) {
+  const slot = h('div'), here = location.hash;
+  lockPage(root, t('dv_gate'), h('p.muted', t(S.vaultGone ? 'dv_gate_gone' : 'dv_gate_t')), slot, h('sav-divider'), foot(false));
+  const on = () => go(here || '#/');
+  import('./drivevault.js').then((d) => d.vaultStep(slot, { label: t('dv_connect'), text: (n) => t('dv_first_pin', { n }), done: on,
+    other: btn(t('dv_later'), { appearance: 'ghost', onclick: () => { S.vaultLater = true; on(); } }) })).catch((e) => put(slot, h('sav-alert', { variant: 'danger' }, errText(e))));
+}
+
+/**
+ * The addresses are there but this browser cannot open them: the Vault of SavOffice does, with its PIN (drivevault.js). An
+ * account from before the Vault types a password of a mailbox (or its old recovery code) one last time: the Vault is
+ * connected right after (connectScreen) and those ways end.
+ */
 export function unlockScreen(root) {
-  const secret = h('sav-input', { label: t('unlock_label'), type: 'password', 'password-toggle': true, autocomplete: 'off', autofocus: true, help: t(S.unlock.recovery ? 'unlock_help_code' : 'unlock_help') });
-  const remember = h('sav-switch', { checked: true }, t('remember_device'));
-  const err = h('sav-alert', { variant: 'danger', hidden: true });
-  const go1 = primary(t('unlock'), { block: true, icon: 'lock-open' });
-  const run = async () => {
-    if (go1.loading || !secret.value) return;
-    go1.loading = true;
-    err.hidden = true;
-    try { takeState(await api('ml.unlock', { secret: secret.value, remember: remember.checked })); secret.value = ''; toast(t('unlocked'), 'success'); go(location.hash.startsWith('#/m/') ? location.hash : '#/'); }
-    catch (e) { err.textContent = errText(e); err.hidden = false; }
-    finally { go1.loading = false; }
+  const remember = h('sav-switch', { checked: true }, t('remember_device')), slot = h('div');
+  const opened = (d) => { takeState(d); toast(t('unlocked'), 'success'); go(location.hash.startsWith('#/m/') ? location.hash : '#/'); };
+  const lost = (text) => put(slot, h('sav-alert', { variant: 'warning', appearance: 'soft' }, text));
+
+  const byPassword = () => {
+    const secret = h('sav-input', { label: t('unlock_label'), type: 'password', 'password-toggle': true, autocomplete: 'off', autofocus: true, help: t('unlock_help') });
+    const err = h('sav-alert', { variant: 'danger', hidden: true });
+    const go1 = primary(t('unlock'), { block: true, icon: 'lock-open' });
+    const run = async () => {
+      if (go1.loading || !secret.value) return;
+      go1.loading = true;
+      err.hidden = true;
+      try { const d = await api('ml.unlock', { secret: secret.value, remember: remember.checked }); secret.value = ''; opened(d); }
+      catch (e) { err.textContent = errText(e); err.hidden = false; }
+      finally { go1.loading = false; }
+    };
+    go1.addEventListener('click', run);
+    secret.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+    put(slot, h('div.stack', h('p.muted', t('unlock_text')), secret, err, go1));
   };
-  go1.addEventListener('click', run);
-  secret.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
-  const startOver = async () => {
-    if (!await confirm(t('reset_vault'), t('reset_vault_t'), t('reset_vault_go'))) return;
-    takeState(await api('ml.reset', { confirm: true }));
-    go('#/');
+  const byVault = async () => {
+    put(slot, h('sav-spinner'));
+    const { vaultPanel, vaultState, whyText } = await import('./drivevault.js');
+    const st = await vaultState();
+    if (st.why === 'vault_none') return lost(t('err_unlock_vault'));
+    if (st.why) return put(slot, h('div.stack', h('sav-alert', { variant: 'warning', appearance: 'soft' }, whyText(st.why)), st.why === 'no_crypto' ? null : btn(t('retry'), { icon: 'refresh-cw', onclick: byVault })));
+    return vaultPanel(slot, st, { label: t('unlock'), text: (n) => t('dv_unlock_text', { n }), done: async (key) => {
+      try { opened(await api('ml.unlock', { vault: key, remember: remember.checked })); } catch (e) { if (e.code !== 'unlock_vault') throw e; lost(errText(e)); }
+    } });
   };
-  shell(root, { current: '', action: h('span'), content: h('div.ucenter', h('sav-card.auth.unl', h('div.stack',
-    h('div.ulock', icon('lock')), h('h1', t('unlock_title')), h('p.muted', t('unlock_text')), secret, remember, err, go1,
-    h('sav-divider'), h('div.prow.wrap', btn(t('reset_vault'), { size: 'sm', appearance: 'ghost', variant: 'danger', onclick: startOver }), h('span.spacer'), btn(t('sign_out'), { size: 'sm', appearance: 'ghost', onclick: signOut }))))) });
-  document.title = t('unlock_title') + ' – SavMail';
+  lockPage(root, t('unlock_title'), slot, remember, h('sav-divider'), foot(true));
+  if (S.unlock.vault) byVault().catch((e) => lost(errText(e))); else if (S.unlock.old) byPassword(); else lost(t('dv_no_way'));
 }
 
 export { prefs };

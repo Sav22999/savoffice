@@ -8,7 +8,7 @@ keywords: album, collection, folder, trip, party, cover, add photos, rename, del
 
 An album gathers the photos of a trip, a party, a person. The same photo can be in many albums: it is not copied, and deleting an album does not delete its photos (unless you ask for it).
 
-![The Albums page](shot:savphotos/d2.jpg "The albums, each with its cover and how many photos it holds; underneath, the Vault albums")
+![The Albums page](shot:savphotos/d2.jpg "The albums, each with its cover and how many photos it holds")
 
 ## Make an album
 
@@ -71,4 +71,4 @@ Press [[save]]. Useful, for example, for an album of documents or of work photos
 In the Albums page choose more cards (the box on the card, Ctrl/⌘, Shift, the rectangle, [[key:Mod+A]] or [[select-all]]). The bar offers [[share-link]], [[zip]], **Exclude from…** and **Delete the albums**; with one album also **Add photos** and [[rename]]. [[key:Delete]] deletes the albums chosen, after a question.
 
 > [!tip]
-> Making, renaming and adding photos can be undone with [[undo]] or from [[icon:history|Recent actions]] in the header. At the bottom of the Albums page are the [Vault albums](help:savphotos/vault), encrypted with your PIN.
+> Making, renaming and adding photos can be undone with [[undo]] or from [[icon:history|Recent actions]] in the header. The [Vault albums](help:savphotos/vault), encrypted with your PIN, have a section of their own: [[icon:lock|Vault]].

@@ -180,7 +180,7 @@ $signature = [
     'savmail' => [
         ['Tutta la posta insieme', 'Gmail, Outlook, Yahoo, iCloud, Aruba o qualsiasi IMAP in un’unica posta in arrivo.', 'All your mail together', 'Gmail, Outlook, Yahoo, iCloud, Aruba or any IMAP in one inbox.'],
         ['Fino a 10 indirizzi', 'Di qualsiasi provider, anche con l’accesso di Microsoft.', 'Up to 10 addresses', 'From any provider, Microsoft sign-in too.'],
-        ['Password cifrate sui tuoi dispositivi', 'Le password delle caselle non lasciano i tuoi dispositivi; c’è un codice di recupero.', 'Passwords encrypted on your devices', 'The mailbox passwords never leave your devices; there’s a recovery code.'],
+        ['Chiusa con il tuo Vault', 'Le password delle caselle sono cifrate e le apre solo il PIN del tuo Vault di SavOffice.', 'Locked with your Vault', 'Mailbox passwords are encrypted, and only the PIN of your SavOffice Vault opens them.'],
         ['Rispondi e inoltra', 'Rispondi, rispondi a tutti e inoltra con gli allegati; le bozze restano nella casella.', 'Reply and forward', 'Reply, reply all and forward with attachments; drafts stay in the mailbox.'],
         ['Un nome e una firma per indirizzo', 'Le cartelle di ogni casella e le cartelle di tutte insieme.', 'A name and signature per address', 'Each mailbox’s folders and all of them together.'],
     ],
@@ -559,7 +559,7 @@ $everything = [
         ]],
         ['Sicurezza', 'Security', [
             ['Le password delle caselle sono cifrate sui tuoi dispositivi', 'The mailbox passwords are encrypted on your devices'],
-            ['Un codice di recupero', 'A recovery code'],
+            ['Si apre con il PIN del Vault', 'Opens with the PIN of the Vault'],
         ]],
     ],
     'savphotos' => [

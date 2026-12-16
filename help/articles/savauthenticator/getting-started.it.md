@@ -13,7 +13,7 @@ SavAuthenticator conserva i codici della **verifica in due passaggi** (2FA) di q
 ## Cosa ti serve
 
 - **Un account di SavOffice**: SavAuthenticator non si usa come ospite, perché i codici vivono nell’account ([Accedere a SavOffice](help:savoffice/sign-in)).
-- **Il Vault di SavDrive**: ogni codice viene cifrato nel tuo browser con una chiave che viene dal Vault, e si apre con il suo PIN. Se non hai ancora un Vault, lo crei una volta in SavDrive. Vedi [Il Vault e il PIN](help:savauthenticator/vault-pin).
+- **Il Vault di SavOffice**: ogni codice viene cifrato nel tuo browser con una chiave che viene dal Vault, e si apre con il suo PIN. Se non hai ancora un Vault, lo crei una volta, direttamente qui. Vedi [Il Vault e il PIN](help:savauthenticator/vault-pin).
 
 
 ## Aggiungere il primo codice

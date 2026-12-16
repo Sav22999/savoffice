@@ -16,8 +16,8 @@ SavOffice. <https://www.savoffice.eu/savmail/>
    person writes) → **access** (address and password, or "Continue with Microsoft"; "Check and continue" signs in to IMAP
    and SMTP with `ml.account.test` and saves nothing) → **in SavMail** (name, colour, signature, copy in Sent; "Add to
    SavMail" checks again and keeps it in the vault with `ml.account.add`).
-3. Adds more from **Email addresses** (up to 10), reads and writes; on another device the password of any of the
-   addresses (or a recovery code) opens SavMail there.
+3. Adds more from **Email addresses** (up to 10), reads and writes; on another device the PIN of the same Vault opens
+   SavMail. Nothing else does (accounts from before the Vault: a password of a mailbox one last time, then the Vault).
 
 ## Stack
 
@@ -42,6 +42,7 @@ SavOffice. <https://www.savoffice.eu/savmail/>
 | `assets/mail.js` | The mail: lists (one folder, or a role of every address merged by date), the message, actions |
 | `assets/compose.js` | Writing: new, reply, reply all, forward, drafts, attachments |
 | `assets/addresses.js`, `vault.js` | The addresses page; the form that connects one; the first page with no address; unlocking |
+| `assets/drivevault.js` | The Vault of SavOffice that opens SavMail: its PIN in the browser, the key derived from it, connecting it; making it and changing its PIN is `../savdrive/assets/vaultui.js`, shared by the apps |
 | `assets/options.js`, `account.js` | Settings (account, security and devices, look, data); signing in and the first page |
 | `assets/version.js` | The version in the footer and `#/changelog`: add an entry at every release |
 | `sw.js` | Shell for installing the app: bump `CACHE` when the list of files changes |
@@ -51,8 +52,16 @@ SavOffice. <https://www.savoffice.eu/savmail/>
 - **Nothing readable at rest.** The settings of the addresses (servers, user names, passwords, Microsoft tokens,
   signatures) are one block encrypted with a key of the account (XChaCha20-Poly1305). That key is never stored in clear:
   it is locked for each device with 32 random bytes that live only in an HttpOnly cookie of that browser
-  (`savmail_device`), and with the password of each address and the optional recovery code through Argon2id. A copy of
-  the database, of the backups or of the whole server is not enough. Messages are never stored.
+  (`savmail_device`), and with the Vault of SavOffice. A copy of the database, of the backups or of the whole server
+  holds nothing readable. Messages are never stored.
+- **The Vault of SavOffice** (`ml_keys`, kind `vault`) is the only way in, and no address is kept without it
+  (`need_vault()`, error `vault_needed`): the browser opens the master key of the Vault with the PIN or the recovery
+  password and derives from it, by HKDF (`savmail-vault-key-v1`), a key only for SavMail; the server gets that key to
+  connect or to unlock, never the PIN nor the keys of the Vault, and does not keep it. Changing the PIN changes nothing
+  here. A Vault deleted or made again no longer opens SavMail: where SavMail is still open the app notices and connects the
+  new one, elsewhere only starting over is left. The wraps from before the Vault (`password`, `recovery`, Argon2id) are no
+  longer made and are deleted when the Vault is connected. The limit to know: a PIN is short, so who had the whole database
+  could try all the PINs offline (PBKDF2, 600,000 rounds each) and reach the addresses too, as for the rest of the Vault.
 - What nobody can prevent: while someone uses SavMail the server must use the password, so whoever controlled the
   running server at that moment could see it (true of every web mail client). The privacy notice says so.
 - **Messages are shown in an iframe sandboxed without scripts**, after `ml_sanitize()` (allow-list of tags and

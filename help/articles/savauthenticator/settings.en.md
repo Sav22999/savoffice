@@ -30,7 +30,7 @@ The Vault that keeps your codes, and what to do if it is lost ([The Vault and th
 
 - **Lock by itself**: after how long without anything done in the page the Vault locks: 1, 5, 10, 30 or 60 minutes.
 - **Vault open** with [[lock-vault]], or **Vault locked** with [[unlock]].
-- **PIN and recovery password**: they are changed in the SavDrive Vault; **Open the Vault** opens it in a new tab.
+- **PIN and recovery password**: **Change the PIN** and **New password** hold for the SavOffice Vault, in every app.
 - **Clock**: **The clock of this device is right.**, or how many seconds it is ahead or behind (the codes are right anyway).
 - **Delete the codes that cannot be opened** › **Delete them**: only if the Vault was made again or reset in SavDrive. See the warning below.
 

@@ -1,6 +1,13 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.23';
+export const VERSION = '1.2.24';
 export const CHANGES = [
+  {
+    v: '1.2.24', date: '2026-12-16', items: [
+      ['The Vault has a section of its own in the menu, instead of being at the bottom of the albums', 'Il Vault ha una sezione sua nel menu, invece di stare in fondo agli album'],
+      ['Create the Vault, change its PIN or make a new recovery password from here, without going to SavDrive: it is one Vault for all of SavOffice', 'Crea il Vault, cambia il suo PIN o crea una nuova password di ripristino da qui, senza passare da SavDrive: è un solo Vault per tutto SavOffice'],
+      ['The Vault can be remembered for 30 minutes: the PIN is not asked again meanwhile, here and in the other apps that use the Vault. The PIN is never saved, and Lock ends it everywhere at once', 'Il Vault si può ricordare per 30 minuti: nel frattempo il PIN non viene richiesto, qui e nelle altre app che usano il Vault. Il PIN non viene mai salvato, e Blocca annulla tutto subito ovunque'],
+    ],
+  },
   {
     v: '1.2.23', date: '2026-12-15', items: [
       ['Photos dragged from your device show the same panel as in the other SavOffice apps; on an album, or over its card, it says the name of the album', 'Le foto trascinate dal dispositivo mostrano lo stesso riquadro delle altre app di SavOffice; in un album, o sopra la sua scheda, dice il nome dell’album'],

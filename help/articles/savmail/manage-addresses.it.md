@@ -49,4 +49,4 @@ SavMail dimentica l’indirizzo e la sua password. I messaggi restano presso il 
 > [!warning]
 > Se rimuovi l’ultimo indirizzo, SavMail dimentica tutto, su ogni dispositivo: per usarla di nuovo ricolleghi un indirizzo da capo.
 
-In fondo alla pagina un riquadro ricorda come sono conservate le caselle, con il link **Dispositivi e codice di recupero**: vedi [Sicurezza e dispositivi](help:savmail/security-and-devices).
+In fondo alla pagina un riquadro ricorda come sono conservate le caselle, con il link **Vault e dispositivi**: vedi [Sicurezza e dispositivi](help:savmail/security-and-devices).

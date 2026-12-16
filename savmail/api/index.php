@@ -5,7 +5,7 @@
  * Accounts:   the ones of SavSchedules (same users, same session): auth.config, auth.me, auth.register, auth.login (and the
  *             routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password, auth.forgot,
  *             auth.reset, auth.profile, auth.export, auth.delete
- * Vault:      ml.state, ml.unlock, ml.lock, ml.reset, ml.devices, ml.device.remove, ml.recovery, ml.recovery.remove, ml.prefs
+ * Vault:      ml.state, ml.unlock, ml.vault.link, ml.lock, ml.reset, ml.devices, ml.device.remove, ml.prefs
  * Mailboxes:  ml.presets, ml.discover, ml.account.test, ml.account.add, ml.account.update, ml.account.remove, ml.oauth.start, ml.oauth.callback
  * Mail:       ml.icon (the icon of a sender's domain), ml.folders, ml.list, ml.msg, ml.att, ml.flag, ml.move, ml.delete, ml.send, ml.draft
  *
@@ -189,22 +189,24 @@ function test_account(array $u, string $vk, array &$a): array
 
 const COLORS = ['#8f6500', '#0f6e56', '#1d4e89', '#b3261e', '#5b4cf0', '#a1328c', '#0b7a87', '#c45a0c', '#4d7c0f', '#5f6660'];
 
-/** A mailbox of the request, signed in and checked: saved in the vault (a new vault when it is the first one). */
-function save_new_account(array $u, array $a, ?string $secret, bool $remember): array
+/** The Vault of SavOffice comes before any address: SavMail open here, and connected to it. */
+function need_vault(array $u): void
 {
-    $state = ml_state($u);
-    if ($state === 'locked') fail('vault_locked', 423);
-    $vk = $state === 'open' ? (string)ml_vault_key($u) : random_bytes(32); // a new vault's key: the mailbox is tested before anything is written
-    if ($state === 'open') {
-        $d = ml_vault_load($u, $vk);
-        if (count($d['accounts']) >= ML_MAX_ACCOUNTS) fail('too_many_accounts', 422);
-        foreach ($d['accounts'] as $x) if (mb_strtolower($x['email']) === mb_strtolower($a['email'])) fail('account_exists', 409);
-        if (empty($a['color'])) $a['color'] = COLORS[count($d['accounts']) % count(COLORS)];
-    } elseif (empty($a['color'])) $a['color'] = COLORS[0];
+    if (ml_state($u) === 'locked') fail('vault_locked', 423);
+    if (ml_linked($u) === null) fail('vault_needed', 409);
+}
+
+/** A mailbox of the request, signed in and checked: kept with the others. */
+function save_new_account(array $u, array $a): array
+{
+    need_vault($u);
+    $vk = vault_key($u);
+    $d = ml_vault_load($u, $vk);
+    if (count($d['accounts']) >= ML_MAX_ACCOUNTS) fail('too_many_accounts', 422);
+    foreach ($d['accounts'] as $x) if (mb_strtolower($x['email']) === mb_strtolower($a['email'])) fail('account_exists', 409);
+    if (empty($a['color'])) $a['color'] = COLORS[count($d['accounts']) % count(COLORS)];
     $a['special'] = test_account($u, $vk, $a);
-    if ($state === 'open') ml_vault_mutate($u, $vk, function ($d) use ($a) { $d['accounts'][] = $a; return $d; });
-    else $vk = ml_vault_create($u, ['v' => 1, 'accounts' => [$a]], $remember);
-    if ($secret !== null && $secret !== '') ml_secret_wrap($u, $vk, 'password', $a['id'], $secret);
+    ml_vault_mutate($u, $vk, function ($d) use ($a) { $d['accounts'][] = $a; return $d; });
     return $a;
 }
 
@@ -451,23 +453,42 @@ switch ($r) {
         send_json(state_out($u));
 
     case 'ml.unlock':
-        // A new device: the password of one of the mailboxes, or the recovery code, opens the vault and this browser keeps it open
+        // A new device: the Vault of SavOffice ({vault}: the key the browser derives from it) opens SavMail, and this browser
+        // keeps it open. {secret}: a password of a mailbox or the old recovery code, only for an account that has not
+        // connected the Vault yet (there are none of these keys once it has)
         $u = writer();
         $who = 'u' . $u['id'];
         if (too_many_attempts('ml_unlock', 10, 15) || too_many_attempts('ml_unlock', 20, 60, $who)) fail('rate_limited', 429);
-        $secret = (string)(body()['secret'] ?? '');
-        if ($secret === '' || strlen($secret) > 500) fail('unlock_wrong', 422);
-        $vk = ml_unlock_with_secret($u, $secret);
+        $byVault = array_key_exists('vault', body());
+        if ($byVault) {
+            $secret = ml_vault_secret(body()['vault']);
+            if ($secret === null) fail('bad_request', 422);
+            $vk = ml_unlock_with_vault($u, $secret);
+        } else {
+            $secret = (string)(body()['secret'] ?? '');
+            if ($secret === '' || strlen($secret) > 500) fail('unlock_wrong', 422);
+            $vk = ml_unlock_with_secret($u, $secret);
+        }
         if ($vk === null) {
             record_attempt('ml_unlock');
             record_attempt('ml_unlock', $who);
-            fail('unlock_wrong', 422);
+            fail($byVault ? 'unlock_vault' : 'unlock_wrong', 422);
         }
         ml_add_device($u, $vk, !empty(body()['remember']));
         send_json(state_out($u));
 
+    case 'ml.vault.link':
+        // {key, remember}: the Vault of SavOffice (the key derived in the browser from the Vault just opened) is what opens
+        // SavMail: asked before the first address, by an account from before the Vault, and for a Vault made again
+        $u = writer();
+        $secret = ml_vault_secret(body()['key'] ?? null);
+        if ($secret === null) fail('bad_request', 422);
+        $vk = ml_state($u) === 'empty' ? ml_vault_create($u, ['v' => 1, 'accounts' => []], !empty(body()['remember'])) : vault_key($u);
+        ml_vault_wrap($u, $vk, $secret);
+        send_json(state_out($u));
+
     case 'ml.lock':
-        // This browser forgets the key: the next time it needs a password of a mailbox or the recovery code
+        // This browser forgets the key: the next time it needs the Vault
         $u = writer();
         ml_forget_device($u);
         send_json(['ok' => true]);
@@ -489,20 +510,6 @@ switch ($r) {
         if (!preg_match('/^[A-Za-z0-9_-]{16}$/', $kid)) fail('bad_request', 422);
         ml_forget_device($u, $kid);
         send_json(['ok' => true, 'devices' => ml_devices($u)]);
-
-    case 'ml.recovery':
-        // A new recovery code (the old one stops working): shown once, never kept in clear
-        $u = writer();
-        $vk = vault_key($u);
-        $code = ml_recovery_new();
-        ml_secret_wrap($u, $vk, 'recovery', 'code', ml_recovery_norm($code));
-        send_json(['ok' => true, 'code' => $code, 'unlock' => ml_unlock_ways($u)]);
-
-    case 'ml.recovery.remove':
-        $u = writer();
-        vault_key($u);
-        ml_drop_wrap($u, 'recovery', 'code');
-        send_json(['ok' => true, 'unlock' => ml_unlock_ways($u)]);
 
     case 'ml.prefs':
         // The look of the app (theme, density, pictures…): nothing personal, read only by the app
@@ -530,6 +537,7 @@ switch ($r) {
         // add: the third step — the same check again (the server never trusts an earlier answer), then the address is kept
         // in the vault with how it looks in SavMail (name, colour, signature, the copy in Sent).
         $u = writer();
+        need_vault($u);
         if (too_many_attempts('ml_add', 24, 15)) fail('rate_limited', 429);
         record_attempt('ml_add');
         $b = body();
@@ -544,11 +552,11 @@ switch ($r) {
             'color' => preg_match('/^#[0-9a-f]{6}$/i', (string)($b['color'] ?? '')) ? strtolower($b['color']) : '',
             'sentCopy' => !array_key_exists('sentCopy', $b) || !empty($b['sentCopy']), 'signature' => $sig !== '' ? ml_sanitize($sig, [], true)['html'] : '', 'created' => gmdate('c')];
         if ($r === 'ml.account.test') {
-            if (ml_state($u) === 'open') foreach (ml_vault_load($u, (string)ml_vault_key($u))['accounts'] as $x) if (mb_strtolower($x['email']) === $email) fail('account_exists', 409);
+            foreach (ml_vault_load($u, vault_key($u))['accounts'] as $x) if (mb_strtolower($x['email']) === $email) fail('account_exists', 409);
             $special = test_account($u, random_bytes(32), $a);
             send_json(['ok' => true, 'special' => (object)$special]);
         }
-        $a = save_new_account($u, $a, $pw, !array_key_exists('remember', $b) || !empty($b['remember']));
+        $a = save_new_account($u, $a);
         // (the attempts stay counted: cleared at every mailbox added, they let this server try passwords without end)
         send_json(['account' => ml_account_out($a)] + state_out($u));
 
@@ -576,7 +584,6 @@ switch ($r) {
             $a['special'] = test_account($u, $vk, $a);
         }
         ml_vault_mutate($u, $vk, function ($d) use ($a) { foreach ($d['accounts'] as &$x) if ($x['id'] === $a['id']) $x = $a; return $d; });
-        if ($pw !== '' && ($a['auth'] ?? 'password') === 'password') ml_secret_wrap($u, $vk, 'password', $a['id'], $pw);
         send_json(['account' => ml_account_out($a)] + state_out($u));
 
     case 'ml.account.remove':
@@ -592,7 +599,7 @@ switch ($r) {
     case 'ml.oauth.start':
         $u = writer();
         $b = body();
-        if (ml_state($u) === 'locked') fail('vault_locked', 423);
+        if (s($b, 'account', 16) === '') need_vault($u);
         $acc = s($b, 'account', 16);
         if ($acc !== '') ml_account(ml_vault_load($u, vault_key($u)), $acc);
         send_json(['ok' => true, 'url' => ml_oauth_start($u, $acc, mb_strtolower(s($b, 'email', 254)))]);
@@ -624,8 +631,8 @@ switch ($r) {
         $a = ['id' => ml_new_id(), 'email' => $tok['email'], 'name' => mb_substr($tok['name'] ?? '', 0, 120), 'provider' => 'outlook', 'auth' => 'xoauth2',
             'imap' => $p['imap'], 'smtp' => $p['smtp'], 'oauth' => $oauth, 'sentCopy' => false, 'signature' => '', 'created' => gmdate('c')];
         try {
-            if (ml_state($u) === 'locked') $back('locked');
-            save_new_account($u, $a, null, true);
+            if (ml_state($u) !== 'open' || ml_linked($u) === null) $back('locked');
+            save_new_account($u, $a);
         } catch (MlMailError $e) { $back('failed'); }
         $back('ok');
 

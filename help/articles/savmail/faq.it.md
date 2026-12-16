@@ -64,4 +64,4 @@ Sì. SavMail lavora direttamente sulla tua casella: un messaggio eliminato, spos
 
 ## Ho cambiato telefono: devo ricollegare tutto?
 
-No. Entra con il tuo account di SavOffice e scrivi la password di una delle tue caselle (o il codice di recupero): SavMail si sblocca con tutti i tuoi indirizzi ([Sicurezza e dispositivi](help:savmail/security-and-devices)).
+No. Entra con il tuo account di SavOffice e digita il PIN del tuo Vault di SavOffice: SavMail si sblocca con tutti i tuoi indirizzi ([Sicurezza e dispositivi](help:savmail/security-and-devices)).

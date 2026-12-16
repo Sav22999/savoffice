@@ -11,6 +11,6 @@
 - selection: Three messages chosen in the list, with the bar of actions at the top of the list (asked by manage-messages)
 - settings: The settings, Mail section, with the sections on the left: menu of your picture › Settings › Mail (asked by settings)
 - addresses: The Email addresses page with two or three cards, their state and the buttons Inbox, Edit, Remove: menu › Email addresses (asked by manage-addresses)
-- unlock: The page “Unlock SavMail on this device”, with Password of a mailbox, Remember this device and Unlock: open SavMail in a new browser (asked by security-and-devices)
-- settings-security: Settings › Security: the box How your mailboxes are kept, the devices and the recovery code (asked by privacy)
+- unlock: The page “Unlock SavMail on this device”, with the PIN of the Vault, Remember this device and Unlock: open SavMail in a new browser (asked by security-and-devices)
+- settings-security: Settings › Security: the box How your mailboxes are kept, the devices and the SavOffice Vault (asked by privacy)
 - connect-error: The red box at the Access step after a refused password, with “While reading the mail (IMAP)” and the server’s answer: Add an address › wrong password › Check and continue (asked by cannot-connect)

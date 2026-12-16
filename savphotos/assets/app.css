@@ -503,15 +503,7 @@ button.cglobe:focus-visible { outline: 2px solid var(--sav-color-primary); outli
 .wpick small { display: block; margin: .1rem 0 0 1.9rem; color: var(--sav-color-text-quiet, #888); }
 .wsep { border: 0; border-top: 1px solid var(--sav-color-border, #8884); margin: .8rem 0; }
 
-/* Vault albums (vault.js): locked, only the place to unlock them; open, their photos decrypted here */
-.vasec { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--sav-color-border, #8883); }
-.vahead { display: flex; align-items: center; gap: .5rem; margin-bottom: .8rem; flex-wrap: wrap; }
-.vahead h2 { display: flex; align-items: center; gap: .45rem; margin: 0; font-size: 1.1rem; }
-.valock { display: flex; align-items: center; gap: .9rem; padding: 1rem 1.1rem; border-radius: 14px; border: 1px dashed var(--sav-color-border, #8885); }
-.valock .grow { display: grid; gap: .15rem; min-width: 0; }
-.valock small { color: var(--sav-color-text-quiet, #888); }
-.vabig { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: color-mix(in oklab, var(--sav-color-primary) 18%, transparent); color: var(--sav-color-primary); font-size: 1.3rem; flex: none; }
-.vaempty { margin: .2rem 0; }
+/* Vault albums (vault.js): their photos decrypted here */
 .vastage { display: grid; place-items: center; }
 .vastage .vacell, .vastage .vatile { width: 100%; height: 100%; }
 .valockchip { position: absolute; top: .45rem; right: .45rem; display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: rgb(0 0 0 / .55); color: #fff; font-size: .85rem; pointer-events: none; }
@@ -536,7 +528,7 @@ button.cglobe:focus-visible { outline: 2px solid var(--sav-color-primary); outli
 .vanav.prev { left: .6rem; } .vanav.next { right: .6rem; }
 .vavinfo { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .7rem 1rem; }
 @media (max-width: 900px) { .vawall { grid-template-columns: repeat(3, 1fr); gap: 2px; } .vavstage, .vavmedia { max-height: 64vh; } }
-@media (max-width: 900px) { .vahead { flex-wrap: nowrap; } .vahead sav-button .lbl, .vahead sav-badge { display: none; } .vahead h2 { font-size: 1rem; white-space: nowrap; } }
+@media (max-width: 900px) { .vauntil { display: none; } }
 /* many albums chosen: their links (shareAlbums) and what they are kept from (noscanDialog) */
 .shrows { display: grid; gap: .15rem; max-height: 50vh; overflow: auto; margin: .2rem 0 .6rem; }
 .shrow { display: flex; align-items: center; gap: .5rem; min-height: 2.4rem; padding: 0 .2rem; border-bottom: 1px solid var(--sav-color-border, #8882); }

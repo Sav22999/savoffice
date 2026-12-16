@@ -9,10 +9,13 @@
  *
  * Every code is encrypted on its own: a random nonce, its JSON padded to 64 bytes, its uid as associated data (a block copied
  * to another row does not open). Locked, the page keeps only what the server keeps: blocks it cannot read.
+ * "Remember for 30 minutes" spares the PIN meanwhile, in every app that uses the Vault (vaultcore.js, remember).
  * It locks after some minutes without anything done (Settings › Security), when the person presses Lock, signs out or
  * closes the page.
  */
-import { V, vaultSetup, subtle, keysOf, masterFrom, masterFromRecovery, lock as lockCore, onLock, touch, vapi, rand, b64, unb64 } from '../../savdrive/assets/vaultcore.js';
+import { V, vaultSetup, subtle, keysOf, masterFrom, masterFromRecovery, lock as lockCore, lockNow, remember, recall, wish, forget, onLock, touch, vapi, rand, b64, unb64 } from '../../savdrive/assets/vaultcore.js';
+import { vaultUi } from '../../savdrive/assets/vaultui.js';
+import * as ui from './ui.js';
 import { forgetKeys, normalise } from './otp.js';
 import { btn, dialog, h, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
@@ -46,7 +49,8 @@ async function keysFrom(mk) {
 
 /** Locked: the codes opened, their keys and the HMAC keys go from memory; the page draws itself again (event au-lock). */
 onLock.add(() => { S.items.clear(); forgetKeys(); tellCounts(); dispatchEvent(new CustomEvent('au-lock')); });
-export const lock = () => { if (V.K) lockCore(); };
+/** Lock pressed, or signing out: closed, and no longer remembered. */
+export const lock = () => { if (V.K) lockNow(); else forget(); };
 
 // ------------------------------------------------------------------ one code, encrypted and opened
 
@@ -80,16 +84,43 @@ export const foreign = () => S.items.size > 0 && [...S.items.values()].every((x)
 
 // ------------------------------------------------------------------ unlocking
 
+/** The Vault made, its PIN and its recovery password changed, without going to SavDrive (../../savdrive/assets/vaultui.js). */
+export const vaults = vaultUi(ui, { lang: getLang, email: () => S.user?.email || '' });
+/** The form that makes the Vault, on the page: the codes open with it as soon as it is made; done() after. */
+export const vaultForm = (done) => vaults.setupBox({ why: t('need_vault_t'), done: () => { vaultError = null; done(); }, opened: async (mk, until) => {
+  V.K = { ...(await keysOf(mk)), ...(await keysFrom(mk)) };
+  V.rememberUntil = until;
+  touch();
+  await ensureSetup();
+  await openAll();
+} });
+
 /**
- * Opens the Vault with its PIN, or with the recovery password (a dialog): true when it is open. Without a Vault yet, or
- * without SavDrive, vaultError says why (the page shows it with what to do).
+ * Opens the Vault with its PIN, or with the recovery password (a dialog): true when it is open. Without a Vault yet it is
+ * made in a dialog (ask: false: vaultError says so, and the page shows the same form, vaultForm). When it cannot be used
+ * (SavDrive not active for the account, no network) vaultError says why.
  */
-export async function unlock() {
+export async function unlock({ ask = true } = {}) {
   if (isOpen()) return true;
   if (!subtle) { vaultError = 'no_crypto'; return false; }
   let st;
   try { st = await vapi('vault.state'); vaultError = null; } catch (e) { vaultError = e.code || 'server'; return false; }
-  if (!st.setup) { vaultError = 'vault_none'; return false; }
+  const openWith = async (mk, keep, until = 0) => {
+    try { V.K = { ...(await keysOf(mk)), ...(await keysFrom(mk)) }; V.rememberUntil = until; if (keep) await remember(mk); } finally { mk.fill(0); }
+    touch();
+    // whoever opens the Vault stops a reset asked by somebody who had lost both the PIN and the recovery password
+    if (st.reset) await vapi('vault.keep', {}).catch(() => {});
+    await ensureSetup();
+    await openAll();
+  };
+  if (!st.setup) {
+    if (!ask) { vaultError = 'vault_none'; return false; }
+    await vaults.setupDialog({ why: t('need_vault_t'), opened: async (mk, until) => { st = await vapi('vault.state'); await openWith(mk, false, until); } });
+    if (!isOpen()) vaultError = null;
+    return isOpen();
+  }
+  const r = await recall(); // remembered less than 30 minutes ago, here or in another app: no PIN
+  if (r) { try { await openWith(r.mk, false, r.until); return true; } catch (e) { lockCore(); vaultError = e.code || 'server'; return false; } }
   const digits = [6, 8].includes(st.key?.digits) ? st.key.digits : 6;
   return new Promise((res) => {
     let ok = false, recovery = false, pin;
@@ -99,6 +130,7 @@ export async function unlock() {
       f.addEventListener('sav-complete', () => d.primary?.click());
       return f;
     };
+    const keep = h('sav-checkbox', { checked: wish() || null }, t('va_remember'));
     const wrong = h('sav-alert', { variant: 'danger', hidden: true });
     const text = h('p', t('va_unlock_text', { n: digits }));
     const swap = btn(t('va_use_recovery'), { size: 'sm', appearance: 'ghost', icon: 'key-round', onclick: () => {
@@ -110,7 +142,7 @@ export async function unlock() {
     } });
     const d = dialog({
       title: t('va_unlock_title'), width: '27rem', cls: 'vadlg',
-      body: [text, (pin = field()), h('div.vaswap', swap), wrong],
+      body: [text, (pin = field()), keep, h('div.vaswap', swap), wrong],
       actions: [{ label: t('cancel') }, {
         label: t('va_unlock'), primary: true, icon: 'lock-open', run: async () => {
           const v = String(pin.value || '').trim();
@@ -124,13 +156,8 @@ export async function unlock() {
             if (!recovery) { const f = field(); pin.replaceWith(f); pin = f; setTimeout(() => pin.focus?.(), 30); }
             return false;
           }
-          try { V.K = { ...(await keysOf(mk)), ...(await keysFrom(mk)) }; } finally { mk.fill(0); }
-          V.rememberUntil = 0;
-          touch();
-          // whoever opens the Vault stops a reset asked by somebody who had lost both the PIN and the recovery password
-          if (st.reset) await vapi('vault.keep', {}).catch(() => {});
-          await ensureSetup();
-          await openAll();
+          wish(!!keep.checked);
+          await openWith(mk, keep.checked);
           ok = true;
           return undefined;
         },

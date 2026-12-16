@@ -7,7 +7,8 @@
  *   ml_vaults    one per account: the mailboxes (servers, user names, passwords or tokens, signatures), encrypted as one
  *                block with the key of the account (XChaCha20-Poly1305). No address, no server name is ever in clear.
  *   ml_keys      the key of the account, locked once for every way of opening it: a device (its secret lives only in a
- *                cookie of that browser), the password of a mailbox (Argon2id) or a recovery code (Argon2id).
+ *                cookie of that browser) and the Vault of SavOffice (a key only the browser can derive, after its PIN);
+ *                the password of a mailbox or a recovery code (Argon2id) only for accounts from before the Vault.
  *   ml_profiles  the look of the app (theme, density…): nothing personal.
  *   ml_oauth     a sign-in with Microsoft in progress (a few minutes at most): state and PKCE verifier, nothing else.
  * Messages are never kept: they stay on the mail server and pass through the API only while they are shown or sent.

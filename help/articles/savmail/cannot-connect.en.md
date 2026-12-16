@@ -54,7 +54,7 @@ What you wrote stays in the window: fix it and press [[send]] again.
 
 ## Other messages
 
-- **SavMail is locked on this device**: unlock it with the password of a mailbox ([Security and devices](help:savmail/security-and-devices)).
+- **SavMail is locked on this device**: unlock it with the PIN of the Vault ([Security and devices](help:savmail/security-and-devices)).
 - **No connection.**: the device is offline ([SavMail on a phone, installed and offline](help:savmail/phone-and-offline)).
 - **This message is too big to be opened here.**: read it from the provider’s webmail.
 - **This mailbox has no spam folder.**: the provider has no spam folder that SavMail recognises.

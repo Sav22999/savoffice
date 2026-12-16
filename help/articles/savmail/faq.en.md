@@ -64,4 +64,4 @@ Yes. SavMail works directly on your mailbox: a message deleted, moved or read in
 
 ## I changed phone: do I have to connect everything again?
 
-No. Sign in with your SavOffice account and write the password of one of your mailboxes (or the recovery code): SavMail unlocks with all your addresses ([Security and devices](help:savmail/security-and-devices)).
+No. Sign in with your SavOffice account and type the PIN of your SavOffice Vault: SavMail unlocks with all your addresses ([Security and devices](help:savmail/security-and-devices)).

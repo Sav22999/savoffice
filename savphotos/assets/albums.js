@@ -245,14 +245,11 @@ export async function albumList(root) {
     sel.clear();
     draw();
   }
-  // the Vault albums under the others (./vault.js): locked, only the place to unlock them
-  const { vaultSection, leaveVault } = await import('./vault.js');
-  const vs = vaultSection();
   const draw = () => {
     cards = new Map();
-    if (!list.length) { gridEl = null; put(body, h('div.dempty', empty('album', t('no_albums'), t('no_albums_t'), primary(t('new_album'), { icon: 'plus', onclick: newAlbum }))), vs.el); drawHead(); return; }
+    if (!list.length) { gridEl = null; put(body, h('div.dempty', empty('album', t('no_albums'), t('no_albums_t'), primary(t('new_album'), { icon: 'plus', onclick: newAlbum })))); drawHead(); return; }
     gridEl = h('div.dgrid.albums', { role: 'list' }, list.map(card));
-    put(body, gridEl, vs.el);
+    put(body, gridEl);
     sync();
   };
   // after a change from a menu: the card again, or without it
@@ -352,7 +349,7 @@ export async function albumList(root) {
   drawHead();
   list = (await api('photos.albums')).albums;
   draw();
-  return () => { vs.stop(); leaveVault(); clearTimeout(later); removeEventListener('keydown', keys); removeEventListener('savphotos-album', onAlbum); removeEventListener('savphotos-photo', onPhoto); removeEventListener('savphotos-changed', onEnd); stopDrop?.(); };
+  return () => { clearTimeout(later); removeEventListener('keydown', keys); removeEventListener('savphotos-album', onAlbum); removeEventListener('savphotos-photo', onPhoto); removeEventListener('savphotos-changed', onEnd); stopDrop?.(); };
 }
 
 /** Adds photos (ids) to an album chosen in a list, or to a new one. */

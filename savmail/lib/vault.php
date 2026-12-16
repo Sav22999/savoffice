@@ -7,17 +7,22 @@
  *   - The mailboxes (servers, user names, passwords or Microsoft tokens, signatures) are one JSON block, encrypted with VK
  *     (XChaCha20-Poly1305, libsodium) in ml_vaults. The associated data ties each block to its account: a block copied to
  *     another row does not open.
- *   - VK is locked once for every way of opening it (ml_keys):
- *       device    a browser where SavMail was opened: 32 random bytes that live only in an HttpOnly cookie of that browser
+ *   - VK is locked by the Vault of SavOffice (the one of SavDrive, SavPhotos and SavAuthenticator), the only way to open
+ *     SavMail, and by the devices where it was left open (ml_keys):
+ *       vault     a key that the browser derives from the master key of the Vault, after its PIN or its recovery password
+ *                 (HKDF-SHA-256 with a name of SavMail's own, assets/drivevault.js): 32 bytes, from which neither the PIN
+ *                 nor the keys of the Vault can be had back. The server sees it only while the browser connects the Vault
+ *                 or unlocks with it, and never keeps it. No address is kept without it (ml_linked).
+ *       device    a browser where SavMail stays open: 32 random bytes that live only in an HttpOnly cookie of that browser
  *                 (savmail_device, path /savmail/). The server sees them only while that browser makes a request.
- *       password  the password of one of the mailboxes, through Argon2id: on a new device, the password of any mailbox
- *                 opens SavMail again (the mail server checks it too when the mailbox is used).
- *       recovery  a recovery code the person writes down (optional), through Argon2id: for mailboxes without a password
- *                 (Outlook, signed in with Microsoft) or a password changed on the mail server.
+ *       password, recovery   how SavMail opened before the Vault (a password of a mailbox, a recovery code; Argon2id): no
+ *                 longer made, still accepted for an account that has not connected the Vault yet, deleted when it does.
  *   - Messages are never kept: they are read from the mail server on every request and only pass through.
  *
  * What a thief gets with the whole database and the files: encrypted blocks, and wraps that need either a cookie that is
- * not on the server or an Argon2id guess of a mailbox password per try. What nobody can prevent: whoever controls the
+ * not on the server or a guess of the PIN of the Vault, as slow as the Vault makes it (PBKDF2,
+ * savdrive/assets/vaultcore.js): a PIN is short, 8 digits are better than 6.
+ * What nobody can prevent: whoever controls the
  * running server while someone uses SavMail sees what that person's requests carry (true of every web mail client).
  */
 
@@ -25,7 +30,7 @@ declare(strict_types=1);
 
 const ML_DEVICE_COOKIE = 'savmail_device';
 const ML_MAX_ACCOUNTS = 10;
-const ML_PW_OPS = 3;                    // Argon2id: 3 passes over 128 MiB (about half a second on a server)
+const ML_PW_OPS = 3;                    // (the ways from before the Vault) Argon2id: 3 passes over 128 MiB (about half a second on a server)
 const ML_PW_MEM = 134217728;
 const ML_DEVICE_DAYS = 400;             // the longest a browser keeps a cookie
 
@@ -94,6 +99,19 @@ function ml_device_kek(string $dk): string
     return sodium_crypto_kdf_derive_from_key(32, 1, 'mldevice', $dk);
 }
 
+/** The key sent by a browser that opened the Vault of SavDrive (base64url of 32 bytes), or null. */
+function ml_vault_secret($v): ?string
+{
+    $s = is_string($v) && strlen($v) === 43 ? b64u_dec($v) : null;
+    return $s !== null && strlen($s) === 32 ? $s : null;
+}
+
+/** The key that unlocks VK with the Vault of SavDrive: already 256 random bits, so no slow derivation is needed. */
+function ml_vault_kek(string $secret): string
+{
+    return sodium_crypto_kdf_derive_from_key(32, 1, 'mlsvault', $secret);
+}
+
 function ml_pw_kek(string $secret, string $salt): string
 {
     return sodium_crypto_pwhash(32, $secret, $salt, ML_PW_OPS, ML_PW_MEM, SODIUM_CRYPTO_PWHASH_ALG_ARGON2ID13);
@@ -125,7 +143,7 @@ function ml_vault_key(array $u): ?string
     return $memo[$u['id']] = $vk;
 }
 
-/** 'empty' (no mailbox yet), 'locked' (this browser cannot open it) or 'open'. */
+/** 'empty' (nothing kept yet: the Vault comes first), 'locked' (this browser cannot open it) or 'open'. */
 function ml_state(array $u): string
 {
     if (!ml_vault_row($u['id'])) return 'empty';
@@ -157,7 +175,7 @@ function ml_vault_mutate(array $u, string $vk, callable $fn): array
     return [];
 }
 
-/** A new vault for the account (its first mailbox), opened on this browser. Returns VK. */
+/** What SavMail keeps for the account, new (no mailbox yet), opened on this browser. Returns VK. */
 function ml_vault_create(array $u, array $data, bool $remember): string
 {
     $vk = random_bytes(32);
@@ -183,23 +201,37 @@ function ml_add_device(array $u, string $vk, bool $remember): void
     sodium_memzero($dk);
 }
 
-/** VK locked with a secret the person knows ($kind password: a mailbox, kid = its id; recovery: kid = 'code'). */
-function ml_secret_wrap(array $u, string $vk, string $kind, string $kid, string $secret): void
+/** VK locked with the key that comes from the Vault (one per account: a Vault made again replaces the old one); the ways from before the Vault end here. */
+function ml_vault_wrap(array $u, string $vk, string $secret): void
 {
-    $salt = random_bytes(SODIUM_CRYPTO_PWHASH_SALTBYTES);
-    $kek = ml_pw_kek($secret, $salt);
-    q('INSERT INTO ' . t('ml_keys') . ' (user_id, kind, kid, wrap, salt, label, created_at) VALUES (?,?,?,?,?,\'\',?)
-        ON DUPLICATE KEY UPDATE wrap = VALUES(wrap), salt = VALUES(salt), created_at = VALUES(created_at)',
-        [$u['id'], $kind, $kid, ml_seal($vk, $kek, ml_aad_key($u['id'], $kind, $kid)), b64u($salt), now_utc()]);
+    $kek = ml_vault_kek($secret);
+    q('INSERT INTO ' . t('ml_keys') . " (user_id, kind, kid, wrap, label, created_at) VALUES (?, 'vault', 'savdrive', ?, '', ?)
+        ON DUPLICATE KEY UPDATE wrap = VALUES(wrap), created_at = VALUES(created_at)",
+        [$u['id'], ml_seal($vk, $kek, ml_aad_key($u['id'], 'vault', 'savdrive')), now_utc()]);
     sodium_memzero($kek);
+    q('DELETE FROM ' . t('ml_keys') . " WHERE user_id = ? AND kind IN ('password', 'recovery')", [$u['id']]);
 }
 
-function ml_drop_wrap(array $u, string $kind, string $kid): void
+/** When the Vault was connected (UTC), or null: without it no address can be added. */
+function ml_linked(array $u): ?string
 {
-    q('DELETE FROM ' . t('ml_keys') . ' WHERE user_id = ? AND kind = ? AND kid = ?', [$u['id'], $kind, $kid]);
+    return q('SELECT created_at FROM ' . t('ml_keys') . " WHERE user_id = ? AND kind = 'vault' AND kid = 'savdrive'", [$u['id']])->fetchColumn() ?: null;
 }
 
-/** Tries the secret against every password and the recovery code: VK, or null. */
+/** VK opened with the key of the Vault of SavDrive, or null (not connected, or the Vault was made again since). */
+function ml_unlock_with_vault(array $u, string $secret): ?string
+{
+    $row = q('SELECT * FROM ' . t('ml_keys') . " WHERE user_id = ? AND kind = 'vault' AND kid = 'savdrive'", [$u['id']])->fetch();
+    if (!$row) return null;
+    $kek = ml_vault_kek($secret);
+    $vk = ml_open((string)$row['wrap'], $kek, ml_aad_key($u['id'], 'vault', 'savdrive'));
+    sodium_memzero($kek);
+    if ($vk === null || strlen($vk) !== 32) return null;
+    q('UPDATE ' . t('ml_keys') . ' SET used_at = ? WHERE id = ?', [now_utc(), $row['id']]);
+    return $vk;
+}
+
+/** An account from before the Vault: the secret against every password and the recovery code. VK, or null. */
 function ml_unlock_with_secret(array $u, string $secret): ?string
 {
     $rows = q('SELECT * FROM ' . t('ml_keys') . " WHERE user_id = ? AND kind IN ('password', 'recovery') ORDER BY kind = 'recovery', id LIMIT " . (ML_MAX_ACCOUNTS + 1), [$u['id']])->fetchAll();
@@ -219,24 +251,15 @@ function ml_unlock_with_secret(array $u, string $secret): ?string
     return null;
 }
 
-/** Ways to open the vault on a new device (no names: the addresses are inside the vault). */
+/** How SavMail opens on a new device: {vault: the Vault is connected, linked: since when, old: the ways from before the Vault still there}. */
 function ml_unlock_ways(array $u): array
 {
-    $k = q('SELECT kind, COUNT(*) n FROM ' . t('ml_keys') . " WHERE user_id = ? AND kind IN ('password', 'recovery') GROUP BY kind", [$u['id']])->fetchAll(PDO::FETCH_KEY_PAIR);
-    return ['passwords' => (int)($k['password'] ?? 0), 'recovery' => !empty($k['recovery'])];
+    $at = ml_linked($u);
+    $old = (int)q('SELECT COUNT(*) FROM ' . t('ml_keys') . " WHERE user_id = ? AND kind IN ('password', 'recovery')", [$u['id']])->fetchColumn();
+    return ['vault' => $at !== null, 'linked' => $at !== null ? iso($at) : null, 'old' => $old > 0];
 }
 
-// ---------------------------------------------------------------- recovery code
-
-const ML_CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford's: no I, L, O, U
-
-/** 20 characters (100 bits), shown in groups of four. */
-function ml_recovery_new(): string
-{
-    $c = '';
-    for ($i = 0; $i < 20; $i++) $c .= ML_CODE_ALPHABET[random_int(0, 31)];
-    return implode('-', str_split($c, 4));
-}
+// ---------------------------------------------------------------- the recovery code from before the Vault
 
 /** What was typed, as the code: capitals, without spaces or dashes, the letters people mix up read as Crockford does. */
 function ml_recovery_norm(string $s): string

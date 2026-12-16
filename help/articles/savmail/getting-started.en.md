@@ -21,7 +21,7 @@ For the account and the ways of signing in, read [Sign in to SavOffice](help:sav
 
 ## Connect your first address
 
-The first time, SavMail welcomes you and asks for your first address, in three steps:
+The first time, SavMail asks for the PIN of your **SavOffice Vault**, the same as in SavDrive, SavPhotos and SavAuthenticator, or lets you create it right there: the passwords of the mailboxes are kept only under the Vault ([Security and devices](help:savmail/security-and-devices)). Then it asks for your first address, in three steps:
 
 1. **Provider**: choose where your mailbox is (Gmail, Outlook, Yahoo, iCloud, Aruba, Libero) or **Another provider**.
 2. **Access**: write the address and its password, then press **Check and continue**. SavMail tries receiving and sending, and saves nothing yet.

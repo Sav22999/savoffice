@@ -12,17 +12,23 @@
  *                start (wrap_recovery); proof: the SHA-256 of a value only the master key gives (HKDF), asked for every
  *                change, so a stolen session alone cannot empty or lock the Vault; reset_at: when a reset asked by somebody
  *                who remembers neither the PIN nor the recovery password deletes everything (reset_notice: emails sent)
+ *   vault_open   "Remember for 30 minutes" (VAULT_OPEN_MINUTES), in every app that uses the Vault: one row per session, with
+ *                the master key encrypted in the browser (AES-256-GCM) with a random key that never leaves that browser and
+ *                that its scripts cannot read. Neither half opens anything alone, and the PIN is never kept. The time is
+ *                the one of this server: after it, at Lock, at a new PIN or recovery password, or once the session is
+ *                over, the block is not given any more, whatever the browser still has
  *   vault_nodes  files and folders as a tree; meta: the name (and, for a file, its type, size and own key) encrypted
  *                with the master key; size: the bytes kept on disk (encrypted, a little more than the file); a file is
  *                kept as <storage>/<user id>/<bkey> like the others; bkey NULL: an upload still under way
  *
  * Routes (api/?r=vault.*): vault.state, vault.list, vault.get (GET: the encrypted bytes), vault.setup, vault.rekey,
  * vault.folder, vault.rename, vault.move, vault.delete, vault.upload (then upload.chunk, as every upload), vault.reset,
- * vault.forget, vault.keep. Every POST needs X-CSRF-Token and, once the Vault exists, X-Vault-Proof, except:
+ * vault.forget, vault.keep, vault.remember, vault.recall, vault.unremember. Every POST needs X-CSRF-Token and, once the Vault exists, X-Vault-Proof, except:
  *   - vault.forget (PIN and recovery password both lost): with the password of the account it starts a reset that deletes
  *     the Vault after VAULT_RESET_DAYS, unless it is stopped meanwhile (an email at the start and VAULT_REMIND_DAYS before);
  *     a stolen session can never delete the Vault at once
- *   - vault.keep: stops that reset (the browser calls it by itself when the Vault is opened).
+ *   - vault.keep: stops that reset (the browser calls it by itself when the Vault is opened)
+ *   - vault.recall, vault.unremember: the block of this session, given back (a POST, so no cache ever keeps it) or deleted.
  *
  * A PIN of a few digits is easy to try out by whoever holds the database (offline, without limits): the Vault keeps what it
  * holds away from people who reach the files on disk, a backup or a session, and from the admins in the normal course of
@@ -35,6 +41,7 @@ const VAULT_MAX_NODES = 20000;
 const VAULT_META_MAX = 8000;       // characters of an encrypted name (base64)
 const VAULT_WRAP_MAX = 400;        // characters of a wrapped key (base64)
 const VAULT_RESET_DAYS = 30;       // a reset without PIN nor recovery password deletes the Vault after this
+const VAULT_OPEN_MINUTES = 30;     // how long the Vault can be remembered (vault_open)
 const VAULT_REMIND_DAYS = 3;       // ... and reminds by email this many days before
 
 /** The whole Vault of an account, for ever: files, folders, uploads under way, keys. */
@@ -48,6 +55,25 @@ function vault_wipe(int $uid): void
     foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) @unlink(storage_dir($uid) . "/$id.part");
     db()->prepare('DELETE FROM ' . t('uploads') . ' WHERE user_id = ? AND vault_id IS NOT NULL')->execute([$uid]);
     db()->prepare('DELETE FROM ' . t('vault_keys') . ' WHERE user_id = ?')->execute([$uid]);
+    vault_open_forget($uid);
+}
+
+/** The session of this request, as vault_open names it (the SHA-256 of its token, as in auth_tokens). */
+function vault_session(): string
+{
+    return hash('sha256', (string)($_COOKIE[AUTH_COOKIE] ?? ''));
+}
+
+/** The Vaults remembered whose time is over. */
+function vault_open_purge(): void
+{
+    db()->prepare('DELETE FROM ' . t('vault_open') . ' WHERE expires_at <= ?')->execute([now_utc()]);
+}
+
+/** No session of the account remembers the Vault any more (a new PIN, the Vault deleted). */
+function vault_open_forget(int $uid): void
+{
+    db()->prepare('DELETE FROM ' . t('vault_open') . ' WHERE user_id = ?')->execute([$uid]);
 }
 
 /** An email about the reset of a Vault ('start', 'remind', 'done'), when email is set up. */
@@ -291,6 +317,7 @@ function vault_route(string $r): void
             $args[] = now_utc();
             $args[] = $u['id'];
             db()->prepare('UPDATE ' . t('vault_keys') . ' SET ' . implode(', ', $set) . ', updated_at = ? WHERE user_id = ?')->execute($args);
+            vault_open_forget((int)$u['id']);
             send_json(['ok' => true]);
 
         case 'vault.reset':
@@ -322,6 +349,31 @@ function vault_route(string $r): void
             $u = writer();
             db()->prepare('UPDATE ' . t('vault_keys') . ' SET reset_started = NULL, reset_at = NULL, reset_notice = 0 WHERE user_id = ?')->execute([$u['id']]);
             send_json(['ok' => true, 'reset' => null]);
+
+        case 'vault.remember':
+            // {data}: the master key encrypted with a key that stays in the browser, for VAULT_OPEN_MINUTES in this session
+            $u = writer();
+            vault_proof($u);
+            vault_open_purge();
+            $data = vault_b64(body(), 'data', 160);
+            db()->prepare('INSERT INTO ' . t('vault_open') . ' (token_hash, user_id, data, expires_at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), data = VALUES(data), expires_at = VALUES(expires_at)')
+                ->execute([vault_session(), $u['id'], $data, gmdate('Y-m-d H:i:s', time() + VAULT_OPEN_MINUTES * 60)]);
+            send_json(['ok' => true, 'left' => VAULT_OPEN_MINUTES * 60]);
+
+        case 'vault.recall':
+            // The block of this session while its time lasts (asking for it never makes it longer)
+            $u = writer();
+            vault_open_purge();
+            $st = db()->prepare('SELECT data, expires_at FROM ' . t('vault_open') . ' WHERE token_hash = ? AND user_id = ?');
+            $st->execute([vault_session(), $u['id']]);
+            $o = $st->fetch();
+            $left = $o ? strtotime($o['expires_at'] . ' UTC') - time() : 0;
+            send_json(['ok' => true, 'data' => $left > 0 ? $o['data'] : null, 'left' => max(0, $left)]);
+
+        case 'vault.unremember':
+            $u = writer();
+            db()->prepare('DELETE FROM ' . t('vault_open') . ' WHERE token_hash = ? AND user_id = ?')->execute([vault_session(), $u['id']]);
+            send_json(['ok' => true]);
 
         case 'vault.list':
             // Everything of the Vault at once: only the browser can read the names, so it builds the tree itself

@@ -4,6 +4,9 @@
  * (vault.js) and the Vault albums of SavPhotos (../../savphotos/assets/vault.js): the same Vault, the same PIN. Each page
  * opens it on its own (the keys live only in the memory of that page) and tells it how to reach the server (vaultSetup).
  *
+ * "Remember for 30 minutes" (remember, recall, lockNow) holds in every app that uses the Vault, and after a reload: the PIN is
+ * never kept, and the master key only encrypted, with its two halves apart (see below).
+ *
  * How it is made (keys, pieces, names) is told at the top of vault.js. While it is open, previews of pictures are made here
  * from the files decrypted (thumbOf): kept only in the memory of the page, never sent anywhere, gone when it locks.
  */
@@ -75,6 +78,20 @@ export async function masterFromRecovery(st, code) {
   try { return await unwrap(await recoveryKey(raw), st.key.wrapRecovery); } catch { return null; } finally { raw.fill(0); }
 }
 
+/** A new recovery password ({code}: shown once), and the master key wrapped with it. */
+export const newRecovery = async (mk) => { const raw = rand(20), code = toB32(raw), w = await wrap(await recoveryKey(raw), mk); raw.fill(0); return { code, wrap: w }; };
+/** What the server keeps of a new PIN: the master key wrapped with it (new salt). */
+export const pinWrap = async (pin, digits, mk) => { const salt = rand(16); return { digits, iterations: ITERATIONS, salt: b64(salt), wrapPass: await wrap(await passKey(pin, salt, ITERATIONS), mk) }; };
+/** The Vault of the account, made here for the first time: {mk (whoever gets it wipes it), code: its recovery password}. */
+export async function makeVault(pin, digits) {
+  const mk = rand(32);
+  try {
+    const w = await pinWrap(pin, digits, mk), r = await newRecovery(mk);
+    await vapi('vault.setup', { kdf: 'pbkdf2-sha256', ...w, wrapRecovery: r.wrap, proof: (await keysOf(mk)).proof });
+    return { mk, code: r.code };
+  } catch (e) { mk.fill(0); throw e; }
+}
+
 /** A name (and the rest of what describes a file) encrypted with the key of the names, padded so its length tells little. */
 export async function seal(obj) {
   let json = JSON.stringify(obj);
@@ -96,10 +113,9 @@ const fileKey = (raw, use) => subtle.importKey('raw', raw, 'AES-GCM', false, [us
 /** The open Vault: K (its keys, null when locked), rememberUntil (open until then, 0: not remembered), busy (transfers). */
 export const V = { K: null, rememberUntil: 0, busy: 0 };
 let lockTimer = 0;
-export const REMEMBER = 30 * 60000; // "Remember for 30 minutes": open until then, also when the person leaves the Vault
 export const nodes = new Map(); // id -> {id, kind, parent, name, mime, size (in clear), csize (on disk), seg, key, created, updated}
 export const onLock = new Set();
-/** Closes the Vault: the keys, the names and the previews go from memory. */
+/** Closes the Vault in this page: the keys, the names and the previews go from memory (remembered, it opens again by itself). */
 export function lock() {
   V.K = null;
   V.rememberUntil = 0;
@@ -120,6 +136,8 @@ export function touch() {
   lockTimer = setTimeout(() => { if (V.busy && !V.rememberUntil) touch(); else { lock(); C.onAutoLock(); } }, Math.max(0, wait));
 }
 for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart']) addEventListener(ev, touch, { capture: true, passive: true });
+// the timers stop while the computer sleeps: back to the page, a time that is over locks it before anything is done
+document.addEventListener('visibilitychange', () => { if (V.K && V.rememberUntil) touch(); });
 addEventListener('pagehide', lock);
 
 export async function vapi(r, body, query = {}) {
@@ -130,11 +148,76 @@ export async function vapi(r, body, query = {}) {
   try { res = await C.request(`${C.base}?r=${r}${q}`, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' }); } catch (e) { throw e.code ? e : Object.assign(new Error('network'), { code: 'network' }); }
   try { d = await res.json(); } catch { throw Object.assign(new Error('server'), { code: 'server' }); }
   if (!res.ok || d.ok === false) {
-    if (d.error === 'vault_locked') lock();
+    if (d.error === 'vault_locked') lockNow();
     throw Object.assign(new Error(d.error), { code: d.error || 'server', status: res.status, data: d });
   }
   return d;
 }
+
+// ------------------------------------------------------------------ remembered for 30 minutes, in every app
+
+/**
+ * The master key, encrypted here (AES-256-GCM) with a random key that Web Crypto never lets anybody read back. The two
+ * halves are kept apart: the key in this browser (IndexedDB, shared by the apps of the site), the block on the server, tied
+ * to this session and deleted there when the 30 minutes are over. So a copy of the server opens nothing, a copy of this
+ * browser opens nothing once the time is over, and the PIN is in neither. What it cannot stop: who uses this browser,
+ * signed in, within those minutes. A browser that cannot keep the key remembers the Vault only in the page, as long as it is open.
+ */
+const REMEMBER = 30 * 60000;
+const AAD_OPEN = te.encode('savoffice-vault-open-v1');
+const kept = (mode, run) => new Promise((res, rej) => {
+  const q = indexedDB.open('savoffice-vault', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('open');
+  q.onerror = () => rej(q.error);
+  q.onsuccess = () => {
+    const db = q.result, tx = db.transaction('open', mode), r = run(tx.objectStore('open'));
+    tx.oncomplete = () => { db.close(); res(r.result); };
+    tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
+  };
+});
+const tabs = globalThis.BroadcastChannel ? new BroadcastChannel('savoffice-vault') : null;
+if (tabs) tabs.onmessage = (e) => { if (e.data === 'lock' && V.K) lock(); };
+let forgetting = Promise.resolve();
+
+/** Remembers the open Vault (its master key, not wiped yet) for 30 minutes from now. */
+export async function remember(mk) {
+  V.rememberUntil = Date.now() + REMEMBER;
+  try {
+    await forgetting;
+    const key = await subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']), iv = rand(12);
+    const r = await vapi('vault.remember', { data: b64(cat(iv, await subtle.encrypt(gcm(iv, AAD_OPEN), key, mk))) });
+    const until = Date.now() + r.left * 1000;
+    await kept('readwrite', (s) => s.put({ key, until }, 'vault'));
+    V.rememberUntil = until;
+  } catch { /* no network, or a browser that cannot keep the key: remembered only in this page */ }
+}
+/** The Vault remembered: {mk, until}, or null (then the PIN is asked). Whoever gets mk wipes it. Nothing here makes the time longer. */
+export async function recall() {
+  if (!subtle) return null;
+  await forgetting;
+  const x = await kept('readonly', (s) => s.get('vault')).catch(() => null);
+  if (!x) return null;
+  let r = { data: null };
+  if (x.until > Date.now()) { try { r = await vapi('vault.recall', {}); } catch { return null; } }
+  if (r.data && r.left > 0) {
+    try { const u = unb64(r.data); return { mk: new Uint8Array(await subtle.decrypt(gcm(u.subarray(0, 12), AAD_OPEN), x.key, u.subarray(12))), until: Date.now() + r.left * 1000 }; } catch { /* made by another key */ }
+  }
+  await kept('readwrite', (s) => s.delete('vault')).catch(() => {});
+  return null;
+}
+/** Not remembered any more, anywhere in this browser: both halves go, and the other pages with the Vault open lock. */
+export function forget() {
+  forgetting = (async () => {
+    await kept('readwrite', (s) => s.delete('vault')).catch(() => {});
+    tabs?.postMessage('lock');
+    await vapi('vault.unremember', {}).catch(() => {});
+  })();
+  return forgetting;
+}
+/** The person presses Lock (or signs out): closed here and no longer remembered. */
+export function lockNow() { forget(); lock(); }
+/** Whether the person last chose to remember it (only the tick of the box, in this browser). */
+export const wish = (v) => { try { if (v !== undefined) localStorage.setItem('savoffice-vault-remember', v ? '1' : '0'); return localStorage.getItem('savoffice-vault-remember') === '1'; } catch { return false; } };
 
 /** A row of the server, as the browser reads it. */
 export async function plain(x) {

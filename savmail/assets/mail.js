@@ -137,7 +137,7 @@ async function act(kind, list = picked(), extra = {}) {
 let els = null, timer = 0;
 
 export async function mailScreen(root, path, compose) {
-  if (!S.accounts.length) { const { reroute } = await import('./app.js'); S.vault = 'empty'; reroute(); return; }
+  if (!S.accounts.length) { const { reroute } = await import('./app.js'); reroute(); return; }
   // #/m/all/<role> · #/m/<mailbox>/<folder>[/<uid>]
   const [p0 = 'all', p1 = 'inbox', p2 = ''] = path;
   let view = p0 === 'all' ? { kind: 'all', role: ROLES.some((r) => r[0] === p1) ? p1 : 'inbox' } : acc(p0) ? { kind: 'box', a: p0, f: p1 || 'INBOX' } : { kind: 'all', role: 'inbox' };
@@ -262,18 +262,28 @@ function listHead() {
   return h('div.lbar', all, title, h('div.spacer'), fdrop, again, bulk);
 }
 
+/** The star of a message (sav-favourite-button, as in the other apps): in its row and in the bar of the message open. */
+function starButton(m, cls = '') {
+  const b = h('sav-favourite-button' + cls, { icon: 'star', pressed: !!m.flagged, appearance: 'ghost', size: 'sm', label: t('star') });
+  b.addEventListener('change', (e) => { if (e.target !== b) return; act('flagged', [m], { on: b.pressed }).catch((x) => { b.toggleAttribute('pressed', !!m.flagged); fail(x); }); });
+  return b;
+}
+
 function row(m) {
   const k = key(m), a = acc(m.a), sentish = /^(sent|drafts)$/.test(M.view.kind === 'all' ? M.view.role : (S.folders[m.a]?.list?.find((f) => f.raw === m.f)?.role || ''));
   const person = sentish ? (m.to?.[0] || m.from) : m.from;
   const cb = h('sav-checkbox.rsel', { checked: M.sel.has(k), 'aria-label': t('select') });
-  cb.addEventListener('click', (e) => e.stopPropagation());
   cb.addEventListener('change', () => { cb.checked ? M.sel.add(k) : M.sel.delete(k); markSel(); });
-  // the icon inside the button (not its icon attribute), so a starred message shows a full yellow star
-  const star = h('sav-button.rstar' + (m.flagged ? '.on' : ''), { appearance: 'ghost', size: 'sm', square: true, label: t(m.flagged ? 'unstar' : 'star') }, h('sav-icon', { name: m.flagged ? 'star-full' : 'star' }));
-  star.addEventListener('click', (e) => { e.stopPropagation(); act('flagged', [m], { on: !m.flagged }).catch(fail); });
+  // always there when the message is starred; otherwise only with the pointer over the row, in place of the date (app.css)
+  const star = starButton(m, '.rstar' + (m.flagged ? '.on' : ''));
+  star.addEventListener('click', (e) => e.stopPropagation());
+  star.addEventListener('keydown', (e) => e.stopPropagation());
   const av = senderIcon(face(who(person), null, 34), person?.email);
+  // the avatar chooses the message, by touch too (no pointer over it there to show the box): the whole square, the box only shows it
+  const pick = h('div.rpick', { title: t('select') }, av, cb);
+  pick.addEventListener('click', (e) => { e.stopPropagation(); M.sel.has(k) ? M.sel.delete(k) : M.sel.add(k); markSel(); });
   const el = h('div.mrow' + (m.seen ? '' : '.unread') + (M.open && key(M.open) === k ? '.active' : '') + (M.sel.has(k) ? '.sel' : ''), { role: 'option', tabindex: 0, 'aria-selected': String(M.sel.has(k)), 'data-k': k },
-    h('div.rpick', av, cb),
+    pick,
     h('div.rbody',
       h('div.rl1', h('span.rfrom', sentish ? t('to_x', { x: who(person) }) : who(person)), m.draft ? h('span.rdraft', t('draft')) : null, h('span.spacer'),
         m.att ? icon('paperclip', { class: 'ratt', label: t('attachments') }) : null,
@@ -482,20 +492,47 @@ function reader(m) {
     h('div', h('b', t('held_n', { n: m.held })), h('div.small.muted', t('held_t'))),
     h('div.prow.wrap', btn(t('show_images'), { size: 'sm', onclick: () => showImages() }), m.from?.email ? btn(t('always_from', { x: m.from.email }), { size: 'sm', appearance: 'ghost', onclick: () => showImages('sender') }) : null)) : null;
   const people = (label, list) => list?.length ? h('div.rppl', h('span.muted', label + ' '), list.map((p, i) => h('span', { title: p.email }, (i ? ', ' : '') + who(p)))) : null;
-  const tool = h('div.rtool',
-    iconBtn('arrow-left', t('back'), () => closeMessage(), { class: 'rback' }),
-    iconBtn('reply', t('reply'), () => openCompose({ mode: 'reply', msg: m }), { kbd: 'Alt+Shift+R' }),
-    iconBtn('reply-all', t('reply_all'), () => openCompose({ mode: 'all', msg: m }), { kbd: 'Alt+Shift+A' }),
-    iconBtn('forward', t('forward'), () => openCompose({ mode: 'forward', msg: m }), { kbd: 'Alt+Shift+F' }),
-    h('span.tsep'),
-    iconBtn('archive', t('archive'), () => act('move', [m], { to: 'archive' }), { kbd: 'Alt+Shift+E' }),
-    iconBtn('octagon-alert', t('spam'), () => act('move', [m], { to: 'junk' })),
-    roleOf(m) === 'trash' ? iconBtn('trash-2', t('delete_forever'), () => act('delete', [m]), { kbd: '#' }) : iconBtn('trash', t('delete'), () => act('delete', [m]), { kbd: '#' }),
-    h('span.tsep'),
-    iconBtn('mail', t('mark_unread'), async () => { await act('seen', [m], { on: false }); closeMessage(); }, { kbd: 'Alt+Shift+U' }),
-    iconBtn('star', t(m.flagged ? 'unstar' : 'star'), (b) => { act('flagged', [m], { on: !m.flagged }).then(() => b.on(m.flagged)).catch(fail); }),
-    moveMenu(() => [m]));
-  tool.querySelector('sav-tooltip:has([icon="star"])')?.on?.(m.flagged);
+  // the bar: back stays on the left, what does not fit goes in the "…" menu (the last to go: reply, archive and delete)
+  const more = dropBtn('ellipsis', t('more'), () => {
+    const r = more.getBoundingClientRect();
+    return [tools.filter((x) => x.el.hidden).map(({ it }) => (it === '-' ? it : it[0] === 'move' ? ['folder-input', t('move_to') + '…', () => menuAt(r.left, r.bottom, moveItems([m]), { label: t('move_to') })]
+      : it[0] === 'star' ? [m.flagged ? 'star-off' : 'star', t(m.flagged ? 'unstar' : 'star'), it[2]] : it.slice(0, 3)))].flat();
+  }, { caret: false, placement: 'bottom-end' });
+  const starTip = h('sav-tooltip', { content: t('star'), placement: 'bottom', delay: 350 }, starButton(m));
+  starTip.on = (v) => starTip.firstElementChild.toggleAttribute('pressed', !!v);
+  const tools = [
+    ['reply', t('reply'), () => openCompose({ mode: 'reply', msg: m }), { kbd: 'Alt+Shift+R' }, 9],
+    ['reply-all', t('reply_all'), () => openCompose({ mode: 'all', msg: m }), { kbd: 'Alt+Shift+A' }, 4],
+    ['forward', t('forward'), () => openCompose({ mode: 'forward', msg: m }), { kbd: 'Alt+Shift+F' }, 6],
+    '-',
+    ['archive', t('archive'), () => act('move', [m], { to: 'archive' }), { kbd: 'Alt+Shift+E' }, 7],
+    ['octagon-alert', t('spam'), () => act('move', [m], { to: 'junk' }), {}, 2],
+    [...(roleOf(m) === 'trash' ? ['trash-2', t('delete_forever')] : ['trash', t('delete')]), () => act('delete', [m]), { kbd: '#' }, 8],
+    '-',
+    ['mail', t('mark_unread'), async () => { await act('seen', [m], { on: false }); closeMessage(); }, { kbd: 'Alt+Shift+U' }, 5],
+    ['star', t(m.flagged ? 'unstar' : 'star'), () => act('flagged', [m], { on: !m.flagged }).then(() => starTip.on(m.flagged)), {}, 3],
+    ['move', t('move_to'), null, {}, 1],
+  ].map((it) => ({ it, rank: it[4], el: it === '-' ? h('span.tsep') : it[0] === 'move' ? moveMenu(() => [m]) : it[0] === 'star' ? starTip : iconBtn(it[0], it[1], it[2], it[3]) }));
+  const row = h('div.rtools', tools.map((x) => x.el));
+  const tool = h('div.rtool', iconBtn('arrow-left', t('back'), () => closeMessage(), { class: 'rback' }), h('span.tsep.rbsep'), row, more);
+  const fitTools = () => {
+    if (!row.clientWidth) return;
+    const over = () => row.scrollWidth > row.clientWidth + 1;
+    for (const x of tools) x.el.hidden = false;
+    more.hidden = true;
+    if (!over()) return;
+    more.hidden = false;
+    for (const x of tools.filter((y) => y.rank).sort((p, q) => p.rank - q.rank)) {
+      x.el.hidden = true;
+      // a separator only between two groups that still show something
+      let before = false, sep = null;
+      for (const y of tools) { if (y.it === '-') { y.el.hidden = true; if (before) sep = y.el; } else if (!y.el.hidden) { if (sep) sep.hidden = false; sep = null; before = true; } }
+      if (!over()) return;
+    }
+  };
+  const seen = new ResizeObserver(fitTools);
+  seen.observe(tool);
+  seen.observe(tools[0].el); // its width comes when the button is drawn
   // each attachment: a press shows it (previewAtt), the arrow on its side downloads it at once
   const atts = m.atts?.length ? h('div.ratts', h('div.small.muted', icon('paperclip'), ' ', t(m.atts.length === 1 ? 'attachments_1' : 'attachments_n', { n: m.atts.length })), h('div.attl', m.atts.map((x, i) =>
     Object.assign(h('div.att', { title: x.name },
@@ -594,8 +631,11 @@ async function openDraft(m) {
 
 // ------------------------------------------------------------------ keys and ⌘J
 
+/** A menu open when the key went down: the key is the menu's (Escape closes it, and only it). */
+let inMenu = false;
+addEventListener('keydown', () => { inMenu = !!document.querySelector('sav-dropdown[open]'); }, true);
 function keys(e) {
-  if (e.defaultPrevented || e.metaKey || e.ctrlKey || document.querySelector('sav-dialog[open]') || /^(input|textarea|sav-input|sav-chip-input)$/i.test(e.target.localName || '') || e.target.isContentEditable) return;
+  if (inMenu || e.defaultPrevented || e.metaKey || e.ctrlKey || document.querySelector('sav-dialog[open]') || /^(input|textarea|sav-input|sav-chip-input)$/i.test(e.target.localName || '') || e.target.isContentEditable) return;
   // a letter is a shortcut only with ⌥⇧ (Alt+Shift), never alone: read from the key itself (on a Mac ⌥ changes the character)
   const L = e.altKey && e.shiftKey && /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : null;
   if ((e.altKey && !L) || (!L && /^[a-z]$/i.test(e.key))) return;

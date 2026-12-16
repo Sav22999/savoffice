@@ -13,7 +13,7 @@ SavAuthenticator keeps the codes of **two-step verification** (2FA) of any site:
 ## What you need
 
 - **A SavOffice account**: SavAuthenticator cannot be used as a guest, because the codes live in the account ([Sign in to SavOffice](help:savoffice/sign-in)).
-- **The SavDrive Vault**: every code is encrypted in your browser with a key that comes from the Vault, and it opens with the Vault’s PIN. If you do not have a Vault yet, you make it once in SavDrive. See [The Vault and the PIN](help:savauthenticator/vault-pin).
+- **The SavOffice Vault**: every code is encrypted in your browser with a key that comes from the Vault, and it opens with the Vault’s PIN. If you do not have a Vault yet, you create it once, right here. See [The Vault and the PIN](help:savauthenticator/vault-pin).
 
 
 ## Add your first code

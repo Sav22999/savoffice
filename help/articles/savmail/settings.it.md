@@ -37,7 +37,7 @@ Vedi [Immagini e tracciamenti](help:savmail/pictures-and-trackers).
 
 ## Sicurezza
 
-Come sono conservate le tue caselle, i dispositivi dove SavMail è aperta, il codice di recupero, **Blocca questo dispositivo** e **Ricomincia da capo**. Tutto è spiegato in [Sicurezza e dispositivi](help:savmail/security-and-devices).
+Come sono conservate le tue caselle, i dispositivi dove SavMail è aperta, il Vault di SavOffice con il suo PIN e la sua password di ripristino, **Blocca questo dispositivo** e **Ricomincia da capo**. Tutto è spiegato in [Sicurezza e dispositivi](help:savmail/security-and-devices).
 
 ## Aspetto
 

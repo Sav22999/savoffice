@@ -4,7 +4,9 @@ import { getLang } from './i18n.js';
 /**
  * user: the account (the same of SavSchedules and the other apps) · vault: 'empty' | 'locked' | 'open' (lib/vault.php)
  * accounts: the mailboxes (no passwords: they never leave the server) · prefs: the look of the app · unlock: ways to open
- * the vault on a new device · oauth: whether Outlook can sign in here · folders: the folders of each address (id → {list, special, err})
+ * the vault on a new device ({vault: the Vault of SavOffice is connected, linked: since
+ * when, old: a password or a recovery code from before it still opens it}) · vaultGone: that Vault was deleted or made again ·
+ * vaultLater: it cannot be used now, the mail is read meanwhile · oauth: whether Outlook can sign in here · folders: the folders of each address (id → {list, special, err})
  */
 export const S = { user: null, csrf: '', config: {}, vault: null, accounts: [], folders: {}, prefs: null, unlock: {}, oauth: false, presets: null };
 

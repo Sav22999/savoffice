@@ -68,6 +68,7 @@ addEventListener('keydown', (e) => {
   showShortcuts();
 });
 export async function signOut() {
+  S.vaultLock?.(); // the key of the Vault (vault.js) is forgotten at once
   await api('auth.logout', {}).catch(() => {});
   const { forgetThumbs } = await import('./store.js');
   await forgetThumbs(); // the small pictures kept in this browser
@@ -107,7 +108,7 @@ export function commands(...groups) {
 
 // the people only with face recognition on, the copies only with their search on (both on unless turned off in the settings)
 const places = () => [['photos', 'images', '#/'], prefs().faces !== false ? ['people', 'smile', '#/people'] : null, ['locations', 'map', '#/places'], ['albums', 'album', '#/albums'], prefs().animals !== false ? ['animals', 'paw-print', '#/animals'] : null, prefs().cats !== false ? ['cats', 'shapes', '#/cats'] : null,
-  prefs().memories !== false ? ['memories', 'heart', '#/memories'] : null, ['favorites', 'star', '#/favorites'], ['videos', 'film', '#/videos'], prefs().dupes !== false ? ['duplicates', 'copy', '#/duplicates'] : null].filter(Boolean);
+  prefs().memories !== false ? ['memories', 'heart', '#/memories'] : null, ['favorites', 'star', '#/favorites'], ['videos', 'film', '#/videos'], ['vault', 'lock', '#/vault'], prefs().dupes !== false ? ['duplicates', 'copy', '#/duplicates'] : null].filter(Boolean);
 /** The places as sections of the home: which are pinned and in which order is chosen in Settings › Look (SavOffice.home,
  *  ../../assets/savoffice/savoffice.js); the others are under «More sections». Photos is always pinned; People, Animals,
  *  Kinds and Duplicates are under «More sections» until the person pins them (OFF). */

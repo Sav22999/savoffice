@@ -2,7 +2,7 @@ Gli indirizzi email di qualsiasi provider, Gmail, Outlook, Yahoo, iCloud, Aruba,
 
 • Tutta la posta insieme: Gmail, Outlook, Yahoo, iCloud, Aruba o qualsiasi IMAP in un’unica posta in arrivo
 • Fino a 10 indirizzi: di qualsiasi provider, anche con l’accesso di Microsoft
-• Password cifrate sui tuoi dispositivi: le password delle caselle non lasciano i tuoi dispositivi; c’è un codice di recupero
+• Chiusa con il tuo Vault: le password delle caselle sono cifrate e le apre solo il PIN del tuo Vault di SavOffice
 • Rispondi e inoltra: rispondi, rispondi a tutti e inoltra con gli allegati; le bozze restano nella casella
 • Un nome e una firma per indirizzo: le cartelle di ogni casella e le cartelle di tutte insieme
 • Apre e salva: EML, allegati

@@ -10,11 +10,13 @@
  * - A photo moved into a Vault album is encrypted and sent first, then the original is deleted for good (with its RAW when
  *   it has one): a copy in clear never stays behind, not even in the trash. Taken out again, it comes back as a new photo.
  * - It locks after some minutes without anything done, when the page closes, or when the person presses Lock; "Remember
- *   for 30 minutes" keeps it open meanwhile.
+ *   for 30 minutes" keeps it open meanwhile, and spares the PIN in every app that uses the Vault (vaultcore.js, remember).
  */
-import { V, vaultSetup, subtle, keysOf, masterFrom, lock, onLock, touch, REMEMBER, vapi, loadAll, kids, nodes, seal, plain, sendFile, getFile, thumbOf, canThumb } from '../../savdrive/assets/vaultcore.js';
+import { V, vaultSetup, subtle, keysOf, masterFrom, lock, lockNow, remember, recall, wish, onLock, touch, vapi, loadAll, kids, nodes, seal, plain, sendFile, getFile, thumbOf, canThumb } from '../../savdrive/assets/vaultcore.js';
+import { vaultUi } from '../../savdrive/assets/vaultui.js';
+import * as ui from './ui.js';
 import { canDecode, decodeJpeg } from '../../assets/savoffice/decode.js';
-import { bytes, btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
+import { bytes, btn, confirm, ctxAt, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { API, S, api, request } from './store.js';
 import { commands, frame, go } from './account.js';
@@ -25,6 +27,9 @@ vaultSetup({
   cancelUpload: (id) => api('upload.cancel', { id }).catch(() => {}),
 });
 
+S.vaultLock = lockNow;
+/** The Vault made, its PIN and its recovery password changed, without going to SavDrive. */
+const vaults = vaultUi(ui, { lang: getLang, email: () => S.user?.email || '' });
 const ROOT = 'SavPhotos'; // the folder of the Vault that holds the Vault albums (one folder each)
 let state = null; // vault.state, read when it is opened
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -45,39 +50,47 @@ const photosOf = (id) => {
 export const isOpen = () => !!V.K;
 
 /**
- * Opens the Vault with its PIN (a dialog): true when it is open. Without a Vault yet, it says to make one in SavDrive.
+ * Opens the Vault with its PIN (a dialog), or without it when it is remembered: true when it is open. Without a Vault yet, it
+ * is made here. quiet: only when it is remembered, without asking or saying anything.
  */
-export async function unlock() {
+export async function unlock(quiet = false) {
   if (V.K) return true;
-  if (!subtle) { toast(t('va_no_crypto'), 'danger'); return false; }
+  if (!subtle) { if (!quiet) toast(t('va_no_crypto'), 'danger'); return false; }
+  const r = await recall();
+  if (quiet && !r) return false;
   let st;
-  try { st = await vapi('vault.state'); } catch (e) { fail(e); return false; }
+  try { st = await vapi('vault.state'); } catch (e) { r?.mk.fill(0); if (!quiet) fail(e); return false; }
+  const openWith = async (mk, keep, until = 0) => {
+    try { V.K = await keysOf(mk); V.rememberUntil = until; if (keep) await remember(mk); } finally { mk.fill(0); }
+    touch();
+    // whoever opens the Vault stops a reset asked by somebody who had lost both the PIN and the recovery password
+    if (st.reset) await vapi('vault.keep', {}).catch(() => {});
+    state = st;
+    await loadAll();
+  };
+  if (r) { try { await openWith(r.mk, false, r.until); return true; } catch (e) { lock(); if (!quiet) fail(e); return false; } }
   if (!st.setup) {
-    dialog({ title: t('va_setup_title'), width: '28rem', body: h('p', t('va_setup_text')), actions: [{ label: t('cancel') }, { label: t('va_setup_go'), primary: true, run: () => { location.href = '../savdrive/#/vault'; } }] });
-    return false;
+    // no Vault yet: made right here, the same of every app of SavOffice (../../savdrive/assets/vaultui.js)
+    await vaults.setupDialog({ why: t('va_setup_text'), opened: async (mk, until) => { st = await vapi('vault.state'); await openWith(mk, false, until); } });
+    return V.K ? true : unlock(true);
   }
   const digits = [6, 8].includes(st.key?.digits) ? st.key.digits : 6;
   return new Promise((res) => {
     let ok = false;
     const field = () => { const f = h('sav-otp.vapin', { label: t('va_pin'), length: digits, type: 'numeric', mask: true }); f.addEventListener('sav-complete', () => d.primary?.click()); return f; };
     let pin;
-    const remember = h('sav-checkbox', {}, t('va_remember'));
+    const keep = h('sav-checkbox', { checked: wish() || null }, t('va_remember'));
     const wrong = h('sav-alert', { variant: 'danger', hidden: true }, t('va_wrong'));
     const d = dialog({
       title: t('va_unlock_title'), width: '26rem', cls: 'vadlg',
-      body: [h('p', t('va_unlock_text', { n: digits })), (pin = field()), remember, wrong],
+      body: [h('p', t('va_unlock_text', { n: digits })), (pin = field()), keep, h('div', btn(t('va_forgot'), { size: 'sm', appearance: 'ghost', icon: 'key', onclick: () => { d.hide(); setTimeout(() => vaults.newPin({ forgot: true }), 300); } })), wrong],
       actions: [{ label: t('cancel') }, {
         label: t('va_unlock'), primary: true, icon: 'unlock', run: async () => {
           if (!new RegExp(`^\\d{${digits}}$`).test(pin.value || '')) return false;
           const mk = await masterFrom(st, pin.value);
           if (!mk) { await sleep(800); wrong.hidden = false; const f = field(); pin.replaceWith(f); pin = f; setTimeout(() => pin.focus?.(), 30); return false; }
-          try { V.K = await keysOf(mk); } finally { mk.fill(0); }
-          V.rememberUntil = remember.checked ? Date.now() + REMEMBER : 0;
-          touch();
-          // whoever opens the Vault stops a reset asked by somebody who had lost both the PIN and the recovery password
-          if (st.reset) await vapi('vault.keep', {}).catch(() => {});
-          state = st;
-          await loadAll();
+          wish(!!keep.checked);
+          await openWith(mk, keep.checked);
           ok = true;
           return undefined;
         },
@@ -87,8 +100,8 @@ export async function unlock() {
     setTimeout(() => pin.focus?.(), 120);
   });
 }
-/** The pages where the Vault albums are seen: going from one to another keeps it open. */
-const vaultPlace = () => location.hash === '#/albums' || location.hash.startsWith('#/valbum/');
+/** The pages of the Vault: going from one to another keeps it open. */
+const vaultPlace = () => location.hash === '#/vault' || location.hash.startsWith('#/valbum/');
 /** Leaving the Vault albums (for a page that does not show them): it locks, unless it was remembered for 30 minutes. */
 export const leaveVault = () => setTimeout(() => { if (V.K && !V.rememberUntil && !vaultPlace()) lock(); }, 0);
 
@@ -239,24 +252,33 @@ function tile(x, onOpen, extra = null) {
   return h('button.vacell', { type: 'button', 'aria-label': x.name, onclick: (e) => onOpen(x, e) }, box, extra);
 }
 
-/**
- * The Vault on the page of the albums: locked, a card to unlock it (and nothing of what is inside); open, its albums.
- * Returns {el, stop}.
- */
-export function vaultSection() {
-  const el = h('section.vasec');
+/** The Vault, a section of its own (#/vault): locked, only the way to open it (and nothing of what is inside); open, its albums. */
+export async function vaultPage(rootEl) {
+  const head = h('div.dhead'), body = h('div.dbody'), main = h('main.hmain.dmain', head, body);
+  frame(rootEl, 'vault', main, { cls: 'photos' });
+  document.title = t('vault') + ' – SavPhotos';
+  let alive = true, none = false;
+  const open = async () => { if (await unlock()) none = false; draw(); };
+  const add = async () => { if (await newVaultAlbum()) draw(); };
+  const lockIt = () => { lockNow(); toast(t('va_locked_now'), 'neutral'); };
   const draw = () => {
+    if (!alive) return;
     if (!V.K) {
-      put(el, h('div.vahead', h('h2', icon('lock'), t('va_title')), h('span.grow')),
-        h('div.valock', h('span.vabig', icon('lock')), h('div.grow', h('b', t('va_locked')), h('small', t('va_locked_t'))), primary(t('va_unlock'), { icon: 'unlock', size: 'sm', onclick: async () => { if (await unlock()) draw(); } })));
+      commands([t('vault'), [['unlock', t(none ? 'va_create' : 'va_unlock'), open]]]);
+      put(head, h('h1', t('vault')), h('span.grow'));
+      put(body, h('div.dempty', none ? empty('lock', t('va_none'), t('va_setup_text'), primary(t('va_create'), { icon: 'lock', onclick: open }))
+        : empty('lock', t('va_locked'), t('va_locked_t'), primary(t('va_unlock'), { icon: 'unlock', onclick: open }))));
       return;
     }
     const list = vaultAlbums();
     const until = V.rememberUntil ? new Date(V.rememberUntil).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit' }) : '';
-    put(el, h('div.vahead', h('h2', icon('unlock'), t('va_title')), h('span.grow'), until ? h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, icon('clock'), t('va_until', { time: until })) : null,
-      btn(h('span.lbl', t('va_new')), { icon: 'plus', size: 'sm', label: t('va_new'), onclick: async () => { if (await newVaultAlbum()) draw(); } }),
-      iconBtn('lock', t('va_lock'), () => { lock(); toast(t('va_locked_now'), 'neutral'); })),
-    list.length ? h('div.dgrid.albums.vagrid', { role: 'list' }, list.map((a) => card(a))) : h('p.muted.vaempty', t('va_empty')));
+    commands([t('vault'), [['plus', t('va_new'), add], ['lock', t('va_lock'), lockIt]]]);
+    put(head, h('h1', t('vault')), until ? h('sav-badge.vauntil', { variant: 'neutral', appearance: 'soft', pill: true }, icon('clock'), t('va_until', { time: until })) : null, h('span.grow'),
+      iconBtn('lock', t('va_lock'), lockIt),
+      dropBtn('settings', t('va_settings'), () => [{ head: t('va_one') }, ['key', t('va_change_pin'), () => vaults.newPin()], ['refresh-cw', t('va_new_rec'), () => vaults.newRecoveryPassword()]], { caret: false, placement: 'bottom-end' }),
+      btn(h('span.lbl', t('va_new')), { icon: 'plus', size: 'sm', label: t('va_new'), onclick: add }));
+    put(body, list.length ? h('div.dgrid.albums.vagrid', { role: 'list' }, list.map((a) => card(a)))
+      : h('div.dempty', empty('lock', t('va_no_albums'), t('va_empty'), primary(t('va_new'), { icon: 'plus', onclick: add }))));
   };
   function card(a) {
     const ph = photosOf(a.id), cover = ph.find((x) => canThumb(x));
@@ -269,13 +291,15 @@ export function vaultSection() {
   }
   onLock.add(draw);
   draw();
-  return { el, stop: () => onLock.delete(draw) };
+  // remembered for 30 minutes: it opens by itself; none yet: the page says so, and makes it
+  if (!V.K) unlock(true).then(async (ok) => { if (!ok && subtle) none = !(await vapi('vault.state')).setup; draw(); }).catch(() => {});
+  return () => { alive = false; onLock.delete(draw); leaveVault(); };
 }
 
 /** The page of a Vault album (#/valbum/<id>): its photos decrypted here, or the PIN first. */
 export async function vaultAlbumPage(rootEl, id) {
   const head = h('div.dhead'), body = h('div.dbody'), main = h('main.hmain.dmain', head, body);
-  frame(rootEl, 'albums', main, { cls: 'photos' });
+  frame(rootEl, 'vault', main, { cls: 'photos' });
   const sel = new Set();
   let alive = true;
   const album = () => nodes.get(id);
@@ -283,24 +307,24 @@ export async function vaultAlbumPage(rootEl, id) {
     if (!alive) return;
     document.title = (album()?.name || t('va_title')) + ' – SavPhotos';
     if (!V.K) {
-      put(head, h('sav-breadcrumb.crumbs', h('sav-breadcrumb-item', { href: '#/albums' }, t('albums')), h('sav-breadcrumb-item', t('va_title'))));
+      put(head, h('sav-breadcrumb.crumbs', h('sav-breadcrumb-item', { href: '#/vault' }, t('vault')), h('sav-breadcrumb-item', t('va_title'))));
       put(body, h('div.dempty', empty('lock', t('va_locked'), t('va_locked_t'), primary(t('va_unlock'), { icon: 'unlock', onclick: async () => { if (await unlock()) draw(); } }))));
       return;
     }
     const a = album();
-    if (!a) { go('#/albums'); return; }
+    if (!a) { go('#/vault'); return; }
     const list = photosOf(a.id);
     for (const s of [...sel]) if (!nodes.has(s)) sel.delete(s);
-    commands([t('va_title'), [['plus', t('add_photos'), () => go('#/')], ['lock', t('va_lock'), () => lock()]]]);
+    commands([t('va_title'), [['plus', t('add_photos'), () => go('#/')], ['lock', t('va_lock'), () => lockNow()]]]);
     if (sel.size) {
       const chosen = list.filter((x) => sel.has(x.id));
       put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); draw(); }), h('b', t('n_selected', { n: sel.size })), h('span.grow'),
         iconBtn('image-up', t('va_out'), () => moveOut(chosen, () => { sel.clear(); draw(); })),
         iconBtn('trash-2', t('delete_forever'), async () => { if (await deletePhotos(chosen)) { sel.clear(); draw(); } })));
     } else {
-      put(head, h('sav-breadcrumb.crumbs', h('sav-breadcrumb-item', { href: '#/albums' }, t('albums')), h('sav-breadcrumb-item', a.name)),
+      put(head, h('sav-breadcrumb.crumbs', h('sav-breadcrumb-item', { href: '#/vault' }, t('vault')), h('sav-breadcrumb-item', a.name)),
         h('sav-badge.vaenc', { variant: 'success', appearance: 'soft', pill: true, title: t('va_enc_t') }, icon('lock'), t('va_enc')), h('span.grow'),
-        iconBtn('lock', t('va_lock'), () => { lock(); toast(t('va_locked_now'), 'neutral'); }));
+        iconBtn('lock', t('va_lock'), () => { lockNow(); toast(t('va_locked_now'), 'neutral'); }));
     }
     if (!list.length) { put(body, h('div.dempty', empty('lock', t('va_album_empty'), t('va_album_empty_t'), primary(t('va_go_photos'), { icon: 'images', onclick: () => go('#/') })))); return; }
     put(body, h('p.muted.vanote', icon('lock'), t('va_note')), h('div.vawall', { role: 'list' }, list.map((x, i) => {

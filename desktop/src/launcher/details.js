@@ -2826,7 +2826,7 @@ window.SAVOFFICE_DETAILS = {
             "Allegati"
         ],
         "it": {
-            "lead": "Gli indirizzi email di qualsiasi provider, Gmail, Outlook, Yahoo, iCloud, Aruba, Libero o qualsiasi casella IMAP, in un’unica app: ogni indirizzo con le sue cartelle, e le cartelle di tutti insieme. Leggi, rispondi e inoltri con gli allegati; le bozze restano nella casella stessa. Le password delle caselle sono cifrate sui tuoi dispositivi. Ha lo stesso account delle altre app di SavOffice.",
+            "lead": "Gli indirizzi email di qualsiasi provider, Gmail, Outlook, Yahoo, iCloud, Aruba, Libero o qualsiasi casella IMAP, in un’unica app: ogni indirizzo con le sue cartelle, e le cartelle di tutti insieme. Leggi, rispondi e inoltri con gli allegati; le bozze restano nella casella stessa. Le password delle caselle sono cifrate e si aprono solo con il tuo Vault. Ha lo stesso account delle altre app di SavOffice.",
             "feat": [
                 [
                     "Tutta la posta insieme",
@@ -2837,8 +2837,8 @@ window.SAVOFFICE_DETAILS = {
                     "Di qualsiasi provider, anche con l’accesso di Microsoft."
                 ],
                 [
-                    "Password cifrate sui tuoi dispositivi",
-                    "Le password delle caselle non lasciano i tuoi dispositivi; c’è un codice di recupero."
+                    "Chiusa con il tuo Vault",
+                    "Le password delle caselle sono cifrate e le apre solo il PIN del tuo Vault di SavOffice."
                 ],
                 [
                     "Rispondi e inoltra",
@@ -2895,7 +2895,7 @@ window.SAVOFFICE_DETAILS = {
                     "Sicurezza",
                     [
                         "Le password delle caselle sono cifrate sui tuoi dispositivi",
-                        "Un codice di recupero"
+                        "Si apre con il PIN del Vault"
                     ]
                 ]
             ],
@@ -2906,7 +2906,7 @@ window.SAVOFFICE_DETAILS = {
             "langs": "Inglese, italiano"
         },
         "en": {
-            "lead": "The email addresses of any provider, Gmail, Outlook, Yahoo, iCloud, Aruba, Libero or any IMAP mailbox, in one app: each address with its own folders, and the folders of all of them together. Read, reply and forward with attachments; drafts stay in the mailbox itself. The passwords of the mailboxes are encrypted on your devices. It shares the account with the other apps of SavOffice.",
+            "lead": "The email addresses of any provider, Gmail, Outlook, Yahoo, iCloud, Aruba, Libero or any IMAP mailbox, in one app: each address with its own folders, and the folders of all of them together. Read, reply and forward with attachments; drafts stay in the mailbox itself. The passwords of the mailboxes are encrypted and open only with your Vault. It shares the account with the other apps of SavOffice.",
             "feat": [
                 [
                     "All your mail together",
@@ -2917,8 +2917,8 @@ window.SAVOFFICE_DETAILS = {
                     "From any provider, Microsoft sign-in too."
                 ],
                 [
-                    "Passwords encrypted on your devices",
-                    "The mailbox passwords never leave your devices; there’s a recovery code."
+                    "Locked with your Vault",
+                    "Mailbox passwords are encrypted, and only the PIN of your SavOffice Vault opens them."
                 ],
                 [
                     "Reply and forward",
@@ -2975,7 +2975,7 @@ window.SAVOFFICE_DETAILS = {
                     "Security",
                     [
                         "The mailbox passwords are encrypted on your devices",
-                        "A recovery code"
+                        "Opens with the PIN of the Vault"
                     ]
                 ]
             ],

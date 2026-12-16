@@ -4,7 +4,7 @@ import { getLang, setLang, t } from './i18n.js';
 import { S, api, download, forgetUsed } from './store.js';
 import { brand, credit, go, prefs, setPrefs, setUser, signOut, userMenu } from './account.js';
 import { sections } from './shell.js';
-import { AUTO, foreign, isOpen, lock, unlock } from './vault.js';
+import { AUTO, foreign, isOpen, lock, unlock, vaults } from './vault.js';
 import { exportEncrypted, exportPlain } from './backup.js';
 import { importDialog } from './add.js';
 import { SORTS, sortOf } from './codes.js';
@@ -53,7 +53,7 @@ export function settingsScreen(root, want = '') {
     h('sav-alert', { variant: 'neutral', appearance: 'soft', class: 'shared' }, h('sav-icon', { name: 'lock-keyhole', slot: 'icon' }), t('sec_how')),
     pick('lock', t('autolock'), t('autolock_t'), AUTO.map((m) => [String(m), t(m === 1 ? 'min_1' : 'min_n', { n: m })])),
     row(t(isOpen() ? 'vault_open' : 'vault_closed'), t(isOpen() ? 'vault_open_t' : 'vault_closed_t'), isOpen() ? small(t('lock'), { icon: 'lock', onclick: () => { lock(); go('#/settings/security'); } }) : small(t('va_unlock'), { icon: 'lock-open', onclick: async () => { if (await unlock()) go('#/settings/security'); } })),
-    row(t('vault_pin'), t('vault_pin_t'), small(t('vault_open_drive'), { icon: 'hard-drive', href: '../savdrive/#/vault', target: '_blank' })),
+    row(t('vault_pin'), t('vault_pin_t'), h('div.prow.wrap', small(t('vault_change'), { icon: 'key-round', onclick: () => vaults.newPin() }), small(t('vault_new_rec'), { icon: 'refresh-cw', onclick: () => vaults.newRecoveryPassword() }))),
     row(t('clock'), skew ? t(skew > 0 ? 'skew_behind' : 'skew_ahead', { n: Math.abs(skew) }) : t('clock_ok'), null),
     row(t('forget'), t(isOpen() && foreign() ? 'forget_now' : 'forget_short'), btn(t('forget_go'), { icon: 'trash-2', variant: 'danger', appearance: 'soft', size: 'sm', onclick: async () => { const { forgetDialog } = await import('./codes.js'); if (await forgetDialog()) go('#/'); } })));
 

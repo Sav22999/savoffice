@@ -30,7 +30,7 @@ Il Vault che custodisce i tuoi codici, e cosa fare se va perso ([Il Vault e il P
 
 - **Blocco automatico**: dopo quanto tempo senza fare nulla nella pagina il Vault si blocca: 1, 5, 10, 30 o 60 minuti.
 - **Vault aperto** con [[lock-vault]], o **Vault bloccato** con [[unlock]].
-- **PIN e password di ripristino**: si cambiano nel Vault di SavDrive; **Apri il Vault** lo apre in una nuova scheda.
+- **PIN e password di ripristino**: **Cambia il PIN** e **Nuova password** valgono per il Vault di SavOffice, in tutte le app.
 - **Orologio**: **L’orologio di questo dispositivo è giusto.**, oppure di quanti secondi è avanti o indietro (i codici sono giusti lo stesso).
 - **Elimina i codici che non si aprono** › **Eliminali**: solo se il Vault è stato creato di nuovo o reimpostato in SavDrive. Vedi l’avviso qui sotto.
 

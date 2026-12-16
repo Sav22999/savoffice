@@ -37,7 +37,7 @@ See [Pictures and trackers](help:savmail/pictures-and-trackers).
 
 ## Security
 
-How your mailboxes are kept, the devices where SavMail is open, the recovery code, **Lock this device** and **Start over**. Everything is explained in [Security and devices](help:savmail/security-and-devices).
+How your mailboxes are kept, the devices where SavMail is open, the SavOffice Vault with its PIN and its recovery password, **Lock this device** and **Start over**. Everything is explained in [Security and devices](help:savmail/security-and-devices).
 
 ## Look
 

@@ -24,6 +24,8 @@
  * vault_keys   the Vault of an account: how the browser unlocks it (digits of the PIN, salt, iterations, the master key
  *              wrapped with the PIN and with the recovery password; a reset under way) — the server never sees the PIN
  *              (lib/vault.php)
+ * vault_open   the Vault remembered for 30 minutes, one row per session: the master key encrypted with a key that only that
+ *              browser has (lib/vault.php); deleted when it expires, at Lock, at a new PIN
  * vault_nodes  files and folders of the Vault, names encrypted in the browser (meta); the files on disk are encrypted too
  * temp_links   temporary links (lib/temp.php): a token anyone can open until expires_at, with an optional password,
  *              limit of downloads, notice to the owner at each download and message; ready = 0 while its files upload
@@ -169,6 +171,14 @@ function schema_statements(string $p): array
             `created_at` DATETIME NOT NULL,
             `updated_at` DATETIME NOT NULL,
             " . $fk('vk_user', 'user_id', 'users') . "
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}vault_open` (
+            `token_hash` CHAR(64) CHARACTER SET ascii NOT NULL PRIMARY KEY,
+            `user_id` INT UNSIGNED NOT NULL,
+            `data` VARCHAR(160) CHARACTER SET ascii NOT NULL,
+            `expires_at` DATETIME NOT NULL,
+            KEY `ix_expires` (`expires_at`),
+            " . $fk('vo_user', 'user_id', 'users') . "
         ) $e",
         "CREATE TABLE IF NOT EXISTS `{$p}vault_nodes` (
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

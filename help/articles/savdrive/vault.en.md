@@ -24,11 +24,14 @@ The Vault is a place of SavDrive where files **and their names** are encrypted i
 
 ## Open it
 
-The PIN is asked every time you come into the Vault.
+The PIN is asked every time you come into the Vault, unless it is remembered.
 
 1. Press [[icon:lock|Vault]].
 2. Type the PIN: the last digit opens it (or press **Unlock**).
-3. Tick **Remember for 30 minutes** to come back in without the PIN for a while: the head of the Vault then says **Open until …**.
+3. Tick **Remember for 30 minutes in every app** to come back in without the PIN for a while, also after reloading the page: the head of the Vault then says **Open until …**. It also holds in SavPhotos, SavAuthenticator and SavMail, in the same browser.
+
+> [!note]
+> The PIN is never saved. The key of the Vault is kept encrypted, and what opens it is split between your browser and the server, which deletes its half after 30 minutes. **Lock now** ends it at once in every app and tab, and so does signing out. Do not tick it on a computer that is not yours.
 
 The Vault closes when you press [[icon:lock|Lock now]], sign out, reload or close the page, and after some minutes without activity.
 
@@ -55,12 +58,14 @@ The [[settings]] button in the head of the open Vault, **Settings of the Vault**
 - **How the Vault works**: what is encrypted and what the server can see.
 - **Delete the Vault**: deletes it at once with everything in it, after the PIN, the password of your account and a confirmation. Then you can make a new one. The codes of SavAuthenticator, encrypted with it, can no longer be opened by anyone: see below.
 
-## The Vault in SavPhotos and SavAuthenticator
+## The Vault in the other apps
 
-The same Vault, with the same PIN and recovery password, also keeps the [Vault albums of SavPhotos](help:savphotos/vault) and the codes of two-step verification of [SavAuthenticator](help:savauthenticator/vault-pin), encrypted with a key that comes from the Vault. When you change the PIN or make a new recovery password here, they follow by themselves.
+The same Vault, with the same PIN and recovery password, also keeps the [Vault albums of SavPhotos](help:savphotos/vault) and the codes of two-step verification of [SavAuthenticator](help:savauthenticator/vault-pin), encrypted with a key that comes from the Vault. When you change the PIN or make a new recovery password here, they follow by themselves. The same PIN also opens the mailboxes of [SavMail](help:savmail/security-and-devices). The Vault can be made, and its PIN and recovery password changed, from each of these apps.
 
 > [!warning]
 > If you delete the Vault, or reset it, the key of the SavAuthenticator codes goes with it: nobody can open those codes any more, not even the administrators, and you could be shut out of the sites they protect. First make an encrypted backup in SavAuthenticator ([Backup and restore](help:savauthenticator/backup)) and keep the backup codes of the sites.
+>
+> SavMail can no longer be unlocked either: first check that it is open on at least one device, where you can connect the new Vault. Your messages stay with your providers in any case.
 
 ## What the server can see
 

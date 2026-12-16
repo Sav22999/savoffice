@@ -1,26 +1,26 @@
 ---
 title: Vault albums
-summary: Albums encrypted with the PIN of the SavDrive Vault: move photos into them, unlock them, take photos out again, delete them.
+summary: Albums encrypted with the PIN of the SavOffice Vault: move photos into them, unlock them, take photos out again, delete them.
 category: organise
 order: 40
 keywords: vault, safe, encrypted, encryption, PIN, private, hidden, private photos, unlock
 ---
 
-**Vault albums** live in the Vault of SavDrive and are encrypted in your browser with your PIN: the server cannot see these photos. They show nowhere else: not in Photos, not in the search, not in people, animals, kinds, places, duplicates or memories.
-
-![The Vault albums, locked](shot:savphotos/d2.jpg "At the bottom of the Albums page: The Vault is locked, with Unlock")
+**Vault albums** live in the **Vault** section and are encrypted in your browser with your PIN: the server cannot see these photos. They show nowhere else: not in Photos, not in the search, not in people, animals, kinds, places, duplicates or memories.
 
 ## The first time
 
-The Vault is made in SavDrive. If there is none yet, pressing **Unlock** shows **No Vault yet** with **Open SavDrive**: make the Vault and its PIN there (see [The Vault](help:savdrive/vault)), then come back to SavPhotos.
+If you do not have a Vault yet, open [[icon:lock|Vault]] and press **Create the Vault**: choose a PIN of 6 or 8 digits and keep the recovery password, shown only once. It is the Vault of all of SavOffice: the same PIN opens the Vault of [SavDrive](help:savdrive/vault), the codes of [SavAuthenticator](help:savauthenticator/vault-pin) and the mailboxes of [SavMail](help:savmail/security-and-devices).
 
 ## Unlock and lock
 
-1. Open [[icon:album|Albums]]: at the bottom there is the **Vault albums** part.
-2. Press [[icon:lock-open|Unlock]] and type the PIN of the SavDrive Vault.
-3. Tick **Remember for 30 minutes** if you want it to stay open when you leave the page: at the top you read **Open until …**.
+1. Open [[icon:lock|Vault]] in the side menu (on a phone, under **More**).
+2. Press [[icon:lock-open|Unlock]] and type the PIN of the Vault. If you forgot it, **I forgot the PIN** lets you choose a new one with the recovery password.
+3. Tick **Remember for 30 minutes in every app** if you want it to stay open when you leave or reload the page, and in the other apps that use the Vault: at the top you read **Open until …**.
 
-To close it press [[lock]] (**Lock**). Without **Remember for 30 minutes** the Vault locks when you leave the albums; it also locks by itself after a while unused (**The Vault locked itself**).
+To close it press [[lock]] (**Lock**). Without **Remember for 30 minutes in every app** the Vault locks when you leave the Vault section; it also locks by itself after a while unused (**The Vault locked itself**).
+
+With [[icon:settings|PIN and recovery password]], at the top, you change the PIN or make a new recovery password: they hold for the Vault in every app.
 
 ## Move photos into the Vault
 

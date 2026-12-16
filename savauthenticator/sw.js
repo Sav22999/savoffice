@@ -6,9 +6,9 @@
  *   pages, scripts and styles: network first, the kept copy when offline · icons: kept copy first
  */
 importScripts('../assets/savoffice/offline-sw.js');
-const CACHE = 'savauthenticator-5';
+const CACHE = 'savauthenticator-6';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/decode.js', '../identity/identity.css?v=2', '../identity/identity.js?v=3',
-  '../savdrive/assets/vaultcore.js', 'vendor/jsQR.js', 'vendor/qrcode.js',
+  '../savdrive/assets/vaultcore.js', '../savdrive/assets/vaultui.js', 'vendor/jsQR.js', 'vendor/qrcode.js',
   ...['account.js', 'add.js', 'app.css', 'app.js', 'backup.js', 'changelog.js', 'codes.js', 'i18n.js', 'icons.js', 'options.js', 'otp.js', 'pdfread.js', 'qr.js', 'shell.js', 'store.js', 'ui.js', 'vault.js', 'version.js'].map((f) => 'assets/' + f)];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting())));

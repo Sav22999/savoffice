@@ -149,9 +149,14 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
   pieces travel through `vault.upload` → `upload.chunk` (the last piece calls `vault_upload_done`: the file never becomes a
   node of the drive); `vault.get` gives the encrypted bytes back and the browser decrypts them as a stream (downloads,
   folder ZIPs made in the browser, previews of pictures, videos, music and text from memory). The PIN is asked every time
-  the person comes into the Vault (OTP boxes, `sav-otp`); "Remember for 30 minutes" keeps it open meanwhile, only in the
-  memory of the page (a reload, Lock, sign-out or closing the page close it; otherwise after 5–60 minutes without
-  activity). The Vault has no trash, no previews or thumbnails on the server, no search, no links or people, and its files
+  the person comes into the Vault (OTP boxes, `sav-otp`); "Remember for 30 minutes" spares it meanwhile in every app that
+  uses the Vault (SavDrive, SavPhotos, SavAuthenticator, SavMail), also after a reload. The PIN is never kept: the master key
+  is encrypted with a random key that stays in the browser and cannot be exported (IndexedDB `savoffice-vault`), and the
+  encrypted block is on the server (`vault_open`, one per session: `vault.remember`, `vault.recall`, `vault.unremember`),
+  which deletes it after 30 minutes by its own clock; asking for it never makes the time longer. Lock ends it in every
+  app and tab, sign-out, a new PIN or recovery password and deleting the Vault too. Changing the PIN, a new recovery password
+  and deleting the Vault always ask the PIN. Not remembered, the Vault closes with a reload, Lock, sign-out or closing
+  the page, or after 5–60 minutes without activity. The Vault has no trash, no previews or thumbnails on the server, no search, no links or people, and its files
   are not in My drive, Recent, the search or SavPhotos; they count in the space (`vault_bytes`, part `savdrive`).
   **Limit of the Vault**: inside the space, the Vault keeps at most a share of it (meta `vault_percent`, 25% at the start,
   1-100 in the admin settings) or a limit of the person's own (`vault_quotas`, by email; `PHP_INT_MAX` = the whole space),

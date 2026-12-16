@@ -30,9 +30,6 @@ Alcuni provider non lasciano entrare le altre app di posta con la password solit
 
 Se SavMail riconosce un provider che vuole una password per le app, mostra lo stesso riquadro: creala nelle impostazioni del tuo account e incollala. Se la password solita viene rifiutata, prova comunque con una password per le app.
 
-> [!note]
-> La password per le app vale anche per sbloccare SavMail su un nuovo dispositivo: è quella che SavMail conosce. Vedi [Sicurezza e dispositivi](help:savmail/security-and-devices).
-
 ## Outlook, Hotmail e Live
 
 Outlook, Hotmail e Live accettano solo il loro accesso:
@@ -46,6 +43,3 @@ Se compare **Accesso con Microsoft annullato** o **L’accesso con Microsoft non
 Quando Outlook smette di funzionare (per esempio dopo un cambio di password presso Microsoft), apri **Indirizzi email**, premi [[edit]] sull’indirizzo e poi **Accedi di nuovo con Microsoft**.
 
 Se Outlook dice **Non ancora disponibile**, l’accesso con Microsoft non è ancora configurato su questo server: per ora quell’indirizzo non si può collegare.
-
-> [!tip]
-> Un indirizzo Outlook non ha una password che SavMail conosca, quindi non può sbloccare SavMail su un nuovo dispositivo. Se hai solo indirizzi Outlook, crea un **codice di recupero**: [Sicurezza e dispositivi](help:savmail/security-and-devices).

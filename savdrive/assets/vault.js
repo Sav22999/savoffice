@@ -2,13 +2,14 @@
  * The Vault (#/vault, #/vault/<folder>): a place of the drive where files and names are encrypted in this browser before
  * they leave it. The server (lib/vault.php) keeps only what it cannot read.
  *
- * It opens with a PIN of 6 or 8 digits, asked every time the person comes into the Vault ("Remember for 30 minutes" keeps
- * it open meanwhile). A PIN is short: whoever holds the database can try all of them offline, so it keeps the Vault from
+ * It opens with a PIN of 6 or 8 digits, asked every time the person comes into the Vault ("Remember for 30 minutes"
+ * spares it meanwhile, in every app that uses the Vault: vaultcore.js, remember). A PIN is short: whoever holds the database can try all of them offline, so it keeps the Vault from
  * people who get the files, a backup or a session, not from a determined operator of the server (8 digits slow them down).
  *
  * Keys (Web Crypto, nothing else):
- *   - the master key: 32 random bytes made here the first time, never sent in clear and never kept anywhere but in memory
- *     while the Vault is open (as keys that cannot be read back); it is sent wrapped (AES-GCM) with a key derived from the
+ *   - the master key: 32 random bytes made here the first time, never sent in clear and kept only in memory
+ *     while the Vault is open (as keys that cannot be read back) and, when the person asks to remember it for 30 minutes,
+ *     encrypted with its two halves apart (vaultcore.js, remember); it is sent wrapped (AES-GCM) with a key derived from the
  *     PIN (PBKDF2-SHA-256, 600 000 rounds, random salt) and with a recovery password (20 random bytes shown once, at the
  *     start, as 32 letters and digits; HKDF-SHA-256; it stays valid when the PIN changes)
  *   - PIN and recovery password both lost: a reset deletes the Vault after 30 days unless it is stopped (lib/vault.php)
@@ -19,7 +20,7 @@
  *     so pieces cannot be reordered, cut or swapped between files
  *   - the names (with type, size and the key of the file) are padded to 32 bytes before they are encrypted
  * The Vault closes when the person leaves it (unless remembered), after some minutes without anything done in the page,
- * when the person presses Lock, signs out or closes the page. What the server can see: how many files and folders, their encrypted sizes, the folders they
+ * when the person presses Lock (which also ends the 30 minutes), signs out or closes the page. What the server can see: how many files and folders, their encrypted sizes, the folders they
  * are in, when they changed.
  */
 import { btn, bytes, confirm, copyText, ctxAt, dialog, drop, dropBtn, empty, errText, fail, h, icon, iconBtn, menuAt, mobile, primary, put, renameDialog, segmented, toast } from './ui.js';
@@ -29,12 +30,12 @@ import { commands, go, prefs, setPrefs } from './account.js';
 import { kindOf, pickFiles, queueUploads, showSpace, upSteps, walkDrop } from './drive.js';
 
 // the keys, the names and the files (shared with the Vault albums of SavPhotos): ./vaultcore.js
-import { V, vaultSetup, subtle, ITERATIONS, rand, b64, toB32, recoveryKey, wrap, keysOf, masterFrom, masterFromRecovery, passKey, seal, nodes, onLock, lock, touch, REMEMBER, vapi, plain, loadAll as loadCore, kids, inside, pathOf, sendFile, getFile, thumbOf as previewOf, canThumb } from './vaultcore.js';
+import { V, vaultSetup, subtle, makeVault, pinWrap, newRecovery, keysOf, masterFrom, masterFromRecovery, seal, nodes, onLock, lock, lockNow, remember as rememberVault, recall, wish, touch, vapi, plain, loadAll as loadCore, kids, inside, pathOf, sendFile, getFile, thumbOf as previewOf, canThumb } from './vaultcore.js';
 
 const AUTO = [5, 10, 30, 60];
 const autoMin = () => (AUTO.includes(prefs().vaultLock) ? prefs().vaultLock : 10);
 vaultSetup({ base: 'api/', request, csrf: () => S.csrf, lang: getLang, chunk: () => S.config.chunk, autoMin, onAutoLock: () => toast(t('vault_locked_auto'), 'neutral'), unreadable: () => t('vault_unreadable'), cancelUpload: (id) => api('upload.cancel', { id }).catch(() => {}) });
-S.vaultLock = lock;
+S.vaultLock = lockNow;
 /** The most the Vault can keep (the admins choose it, inside the space of the account), from the last answer that told it. */
 let vq = null;
 const keepLimit = (r) => { if (r && r.vaultQuota !== undefined) vq = { quota: r.vaultQuota, unlimited: !!r.vaultUnlimited, space: r.quota }; };
@@ -112,9 +113,6 @@ function showRecovery(code) {
     actions: [{ label: t('done'), primary: true, run: () => { if (!kept.checked) throw no('vault_rec_confirm'); } }], onclose: res });
   });
 }
-const newRecovery = async (mk) => { const raw = rand(20), code = toB32(raw), w = await wrap(await recoveryKey(raw), mk); raw.fill(0); return { code, wrap: w }; };
-/** What the server keeps of a new PIN: the master key wrapped with it (new salt). */
-const pinWrap = async (pin, digits, mk) => { const salt = rand(16); return { digits, iterations: ITERATIONS, salt: b64(salt), wrapPass: await wrap(await passKey(pin, salt, ITERATIONS), mk) }; };
 
 export async function vaultHome({ page, hbody, head, body, main, newSlot, folder }) {
   let alive = true, st = null, dragging = null;
@@ -161,20 +159,18 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
       if (!pinOk(pin.value, digits)) return showErr(box, t('vault_pin_short', { n: digits }));
       if (pin.value !== again.value) return showErr(box, t('vault_pin_differ'));
       if (!understood.checked) return showErr(box, t('vault_understand_need'));
-      const mk = rand(32);
+      let mk = null;
       try {
-        const w = await pinWrap(pin.value, digits, mk);
-        const r = await newRecovery(mk);
-        const keys = await keysOf(mk);
-        await vapi('vault.setup', { kdf: 'pbkdf2-sha256', ...w, wrapRecovery: r.wrap, proof: keys.proof });
-        V.K = keys;
+        const r = await makeVault(pin.value, digits);
+        mk = r.mk;
+        V.K = await keysOf(mk);
         nodes.clear();
         st = await vapi('vault.state');
         touch();
         await showRecovery(r.code);
         toast(t('vault_ready'), 'success');
         redraw();
-      } catch (e) { showErr(box, errText(e)); } finally { mk.fill(0); }
+      } catch (e) { showErr(box, errText(e)); } finally { mk?.fill(0); }
     } });
     put(body, h('div.vwrap', h('sav-card.vlcard', { appearance: 'outlined' },
       h('div.vhero', h('span.vbig', icon('lock')), h('div', h('h2', t('vault_setup_title')), h('p.muted', t('vault_setup_text')))), facts(),
@@ -214,6 +210,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
         const mk = await masterFrom(st, pin.value);
         if (!mk) { await new Promise((r) => setTimeout(r, 800)); showErr(box, t('vault_wrong')); const f = fresh(); pin.replaceWith(f); pin = f; setTimeout(() => pin.focus?.(), 30); return; }
         if (!!prefs().vaultRemember !== remember.checked) setPrefs({ vaultRemember: remember.checked }).catch(() => {});
+        wish(!!remember.checked);
         await openWith(mk, remember.checked);
       } finally { trying = false; }
     } });
@@ -225,11 +222,20 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
       h('div.form.vform', resetAlert(), pin, remember, box, h('div.prow.wrap', btn(t('vault_forgot'), { appearance: 'ghost', size: 'sm', onclick: forgot }), h('span.grow'), go2)),
       h('sav-details.vabout', { summary: t('vault_about'), appearance: 'plain' }, facts()))));
     setTimeout(() => pin.focus?.(), 80);
+    // opened and remembered meanwhile in another tab or app, or this page brought back by the browser: no PIN
+    reopen().catch(() => {});
   }
-  /** Open: whoever opens the Vault remembers it, so a reset under way stops by itself. */
-  async function openWith(mk, remember = false) {
-    try { V.K = await keysOf(mk); } finally { mk.fill(0); }
-    V.rememberUntil = remember ? Date.now() + REMEMBER : 0;
+  /** Remembered (here or in another app, less than 30 minutes ago): open without the PIN. True when it is open. */
+  async function reopen() {
+    const r = await recall();
+    if (!r) return false;
+    if (!alive || V.K) { r.mk.fill(0); return !!V.K; }
+    await openWith(r.mk, false, r.until);
+    return true;
+  }
+  /** Open: whoever opens the Vault remembers it, so a reset under way stops by itself. until: remembered already, to then. */
+  async function openWith(mk, remember = false, until = 0) {
+    try { V.K = await keysOf(mk); V.rememberUntil = until; if (remember) await rememberVault(mk); } finally { mk.fill(0); }
     touch();
     if (st.reset) { try { await keepVault(false); toast(t('vault_reset_stopped'), 'success'); } catch (e) { fail(e); } }
     try { await loadAll(); } catch (e) { fail(e); }
@@ -286,7 +292,11 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
     dialog({ title, width: '30rem', body: h('div.form', intro ? h('p.muted', intro) : null, pin, extra), actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => {
       const mk = await masterFrom(st, pin.value);
       if (!mk) throw no('vault_wrong');
-      try { return await run(mk); } finally { mk.fill(0); }
+      try {
+        const out = await run(mk);
+        if (V.K && V.rememberUntil) { await rememberVault(mk); touch(); } // a new PIN makes the server forget it: remembered again here
+        return out;
+      } finally { mk.fill(0); }
     } }] });
   };
   function changePin() {
@@ -320,7 +330,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
       mk.fill(0);
       const r = await vapi('vault.reset', { password: pw?.value || '' });
       spaceOf(r);
-      lock();
+      lockNow();
       st = await vapi('vault.state');
       toast(t('vault_deleted'), 'neutral');
       redraw();
@@ -409,7 +419,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
     } else {
       const until = V.rememberUntil ? new Date(V.rememberUntil).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit' }) : '';
       put(head, title(), h('span.grow'), until ? h('sav-badge.vuntil', { variant: 'neutral', appearance: 'soft', pill: true, title: t('vault_until_t') }, icon('clock'), t('vault_until', { time: until })) : null, dropSort(), segmented(t('view'), view(), [['grid', 'grid', t('v_grid')], ['list', 'list', t('v_list')]], (v) => { setPrefs({ view: v }).catch(() => {}); draw(); }),
-        iconBtn('lock', t('vault_lock'), () => { lock(); toast(t('vault_locked_now'), 'neutral'); }), dropBtn('settings', t('vault_settings'), settingsItems, { caret: false, placement: 'bottom-end' }));
+        iconBtn('lock', t('vault_lock'), () => { lockNow(); toast(t('vault_locked_now'), 'neutral'); }), dropBtn('settings', t('vault_settings'), settingsItems, { caret: false, placement: 'bottom-end' }));
     }
     const note = prefs().vaultNote === false ? null : h('sav-alert.vnote', { variant: 'neutral', closable: true }, icon('lock', { slot: 'icon' }), t('vault_note'));
     note?.addEventListener('sav-close', () => setPrefs({ vaultNote: false }).catch(() => {}));
@@ -424,7 +434,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
   const dropSort = () => drop(h('sav-button', { icon: 'arrow-up-down', size: 'sm', appearance: 'ghost', variant: 'neutral', caret: true, title: t('sort'), label: t('sort') }, h('span.lbl', t('sort_' + (prefs().sort || 'name')))),
     () => ['name', 'updated', 'size'].map((k) => ['', t('sort_' + k), () => { setPrefs({ sort: k }).catch(() => {}); draw(); }, { check: (prefs().sort || 'name') === k }]), { placement: 'bottom-end', label: t('sort') });
   function setCommands(list) {
-    commands([t('vault'), [['folder-plus', t('new_folder'), () => newFolder()], ['upload', t('upload_files'), upFiles], ['folder-up', t('upload_folder'), upDir], ['lock', t('vault_lock'), () => lock()]]],
+    commands([t('vault'), [['folder-plus', t('new_folder'), () => newFolder()], ['upload', t('upload_files'), upFiles], ['folder-up', t('upload_folder'), upDir], ['lock', t('vault_lock'), () => lockNow()]]],
       [t('places'), [['hard-drive', t('my_drive'), '#/'], ['clock', t('recent'), '#/recent'], ['trash-2', t('trash'), '#/trash']]],
       list.length ? [t('in_here'), list.slice(0, 60).map((x) => [x.kind === 'folder' ? 'folder' : kindOf(x).ic, x.name, () => openItem(x), null, x.kind === 'folder' ? t('folder_l') : bytes(x.size)])] : null);
   }
@@ -621,7 +631,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
       items().length ? ['square-check', t('select_all'), () => { items().forEach((y) => sel.add(y.id)); draw(); }, { kbd: 'Mod+A' }] : null, '-',
       { head: t('view') }, ['grid', t('v_grid'), () => pref({ view: 'grid' }), { check: view() === 'grid' }], ['list', t('v_list'), () => pref({ view: 'list' }), { check: view() === 'list' }],
       { head: t('sort') }, ...['name', 'updated', 'size'].map((k) => ['', t('sort_' + k), () => pref({ sort: k }), { check: (prefs().sort || 'name') === k }]), '-',
-      ['refresh-cw', t('refresh'), () => loadAll().then(draw, fail)], ['lock', t('vault_lock'), () => lock()]], { label: t('vault') });
+      ['refresh-cw', t('refresh'), () => loadAll().then(draw, fail)], ['lock', t('vault_lock'), () => lockNow()]], { label: t('vault') });
   };
   page.addEventListener('contextmenu', onMenu);
 
@@ -629,7 +639,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
   try {
     st = await vapi('vault.state');
     spaceOf(st);
-    if (V.K) await loadAll();
+    if (V.K) await loadAll(); else if (st.setup) await reopen();
   } catch (e) {
     put(body, empty('cloud-off', errText(e), '', btn(t('retry'), { onclick: () => go('#/vault') })));
     return () => { alive = false; stopDrop?.(); onLock.delete(redraw); };

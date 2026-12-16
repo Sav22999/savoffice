@@ -8,7 +8,7 @@ keywords: album, raccolta, cartella, viaggio, festa, copertina, aggiungere foto,
 
 Un album raccoglie le foto di un viaggio, una festa, una persona. La stessa foto può stare in più album: non viene copiata, e eliminare un album non elimina le sue foto (a meno che tu non lo chieda).
 
-![La pagina degli album](shot:savphotos/d2.jpg "Gli album, ciascuno con la sua copertina e il numero di foto; sotto, gli album nel Vault")
+![La pagina degli album](shot:savphotos/d2.jpg "Gli album, ciascuno con la sua copertina e il numero di foto")
 
 ## Creare un album
 
@@ -71,4 +71,4 @@ Premi [[save]]. Utile, per esempio, per un album di documenti o di foto di lavor
 Nella pagina Album scegli più schede (la casella sulla scheda, Ctrl/⌘, Shift, il rettangolo, [[key:Mod+A]] o [[select-all]]). La barra offre [[share-link]], [[zip]], **Escludi da…** e **Elimina gli album**; con un solo album anche **Aggiungi foto** e [[rename]]. [[key:Delete]] elimina gli album scelti, dopo una domanda.
 
 > [!tip]
-> Creazione, nomi e foto aggiunte si annullano con [[undo]] o da [[icon:history|Azioni recenti]] nell’intestazione. In fondo alla pagina Album ci sono gli [album nel Vault](help:savphotos/vault), cifrati con il tuo PIN.
+> Creazione, nomi e foto aggiunte si annullano con [[undo]] o da [[icon:history|Azioni recenti]] nell’intestazione. Gli [album nel Vault](help:savphotos/vault), cifrati con il tuo PIN, hanno una sezione loro: [[icon:lock|Vault]].

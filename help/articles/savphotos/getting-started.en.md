@@ -39,7 +39,8 @@ In the side menu (on a phone, in the bar at the bottom) you find:
 - [[icon:images|Photos]]: all your photos and videos, day by day.
 - [[icon:smile|People]]: the faces recognised, which you give a name to.
 - [[icon:map|Places]]: the map of your photos and the towns where you took them.
-- [[icon:album|Albums]]: your collections, encrypted Vault albums too.
+- [[icon:album|Albums]]: your collections.
+- [[icon:lock|Vault]]: the albums encrypted with your PIN ([Vault albums](help:savphotos/vault)).
 - [[icon:paw-print|Animals]] and [[icon:shapes|Kinds]]: your photos by animal and by kind (landscapes, food, documents…).
 - [[icon:heart|Memories]]: on this day, trips, people over the years.
 - [[icon:star|Favourites]] and [[icon:film|Videos]].

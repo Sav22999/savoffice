@@ -1,5 +1,5 @@
 /** Settings: a page of its own, one section at a time chosen on the side, as in the other apps of SavOffice. */
-import { btn, confirm, copyText, dialog, errText, fail, h, icon, mobile, put, select, toast } from './ui.js';
+import { btn, confirm, dialog, errText, fail, h, icon, mobile, put, select, toast } from './ui.js';
 import { getLang, setLang, t, when } from './i18n.js';
 import { S, api, takeState } from './store.js';
 import { go, lockDevice, prefs, setPrefs, setUser, signOut } from './account.js';
@@ -44,20 +44,10 @@ export function settingsScreen(root, want = '') {
       put(devBox, r.devices.length ? r.devices.map((d) => h('div.orow', icon('smartphone'), h('div.orow-t', h('b', d.label || t('device')), h('small', (d.current ? t('this_device') + ' · ' : '') + t('used_w', { w: when(d.used || d.created) }))),
         h('div.orow-c', btn(t(d.current ? 'lock_device' : 'remove'), { size: 'sm', appearance: 'ghost', variant: d.current ? 'neutral' : 'danger', onclick: async () => { if (d.current) return lockDevice(); await api('ml.device.remove', { id: d.id }); loadDevices(); toast(t('device_removed'), 'success'); } }))))
         : h('div.orow', h('div.orow-t', h('small', t('no_devices')))));
-      drawRecovery();
     } catch (e) { put(devBox, h('div.orow', h('small', errText(e)))); }
   };
-  const recBox = h('div');
-  const drawRecovery = () => put(recBox, row(t('recovery'), t(S.unlock?.recovery ? 'recovery_on' : 'recovery_off'), S.vault === 'open' ? h('div.prow', small(t(S.unlock?.recovery ? 'recovery_new' : 'recovery_make'), { icon: 'key-round', onclick: makeCode }),
-    S.unlock?.recovery ? btn(t('remove'), { size: 'sm', appearance: 'ghost', variant: 'danger', onclick: async () => { if (!await confirm(t('recovery_remove_q'), t('recovery_remove_t'), t('remove'))) return; const r = await api('ml.recovery.remove', {}); S.unlock = r.unlock; drawRecovery(); } }) : null) : null));
-  const makeCode = async () => {
-    if (S.unlock?.recovery && !await confirm(t('recovery_new'), t('recovery_replace_t'), t('recovery_new'), false)) return;
-    const r = await api('ml.recovery', {});
-    S.unlock = r.unlock;
-    drawRecovery();
-    dialog({ title: t('recovery'), width: '28rem', body: h('div.stack', h('p', t('recovery_show_t')), h('div.rcode', r.code), h('sav-alert', { variant: 'warning', appearance: 'soft' }, t('recovery_once'))),
-      actions: [{ label: t('copy'), run: () => { copyText(r.code); return false; } }, { label: t('recovery_saved'), primary: true }] });
-  };
+  // the Vault of SavOffice, the only way in: its PIN and its recovery password are changed here too (drivevault.js)
+  const vaults = (run) => async () => { const { vaults: v } = await import('./drivevault.js'); await v[run](); };
   const startOver = async () => {
     if (!await confirm(t('reset_vault'), t('reset_vault_t'), t('reset_vault_go'))) return;
     takeState(await api('ml.reset', { confirm: true }));
@@ -68,7 +58,9 @@ export function settingsScreen(root, want = '') {
     return h('div.osec', h('h2', t('g_security')), h('p.muted', t('g_security_t')),
       h('sav-alert', { variant: 'neutral', appearance: 'soft' }, h('sav-icon', { name: 'lock', slot: 'icon' }), h('b', t('how_safe')), h('div.small', t('how_safe_t'))),
       h('h3.osub', t('devices')), h('sav-card.ocard', { appearance: 'outlined' }, devBox),
-      h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', recBox,
+      h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
+        row(t('dv_row'), t('dv_on'), null),
+        row(t('dv_pin_row'), t('dv_pin_row_t'), h('div.prow.wrap', small(t('dv_pin_change'), { icon: 'key-round', onclick: vaults('newPin') }), small(t('dv_rec_new'), { icon: 'refresh-cw', onclick: vaults('newRecoveryPassword') }))),
         row(t('lock_device'), t('lock_device_t'), S.vault === 'open' ? small(t('lock_device'), { icon: 'lock', onclick: lockDevice }) : null),
         row(t('reset_vault'), t('reset_vault_short'), btn(t('reset_vault'), { size: 'sm', variant: 'danger', appearance: 'soft', onclick: () => startOver().catch(fail) })))));
   };

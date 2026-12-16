@@ -38,7 +38,7 @@ SavPhotos has no accounts, files, space or database of its own: they are the one
 | `assets/viewer.js`    | The viewer (the preview of SavDrive, a dialog): arrows, keys, swipes, zoom, details, actions; Back closes it |
 | `assets/albums.js`    | Albums, adding to one, the link, the page of an album shared with a link                      |
 | `assets/upload.js`    | The backup: what is already there, date taken, small pictures made in the browser, the panel  |
-| `assets/vault.js`     | Vault albums: folders of the Vault of SavDrive (`../savdrive/assets/vaultcore.js`), opened with its PIN; no previews on the server, no faces or other analysis|
+| `assets/vault.js`     | The Vault section (`#/vault`) and its albums: folders of the Vault of SavDrive (`../savdrive/assets/vaultcore.js`), opened with its PIN; no previews on the server, no faces or other analysis|
 | `assets/details.js`   | The details of a photo (viewer, side panel, “All the details”) and of many chosen at once      |
 | `assets/map.js`       | The maps, drawn in the page: the small one of a photo and the world of Places (pan, zoom)      |
 | `assets/places.js`    | Places: the map with the photos, countries and towns                                          |

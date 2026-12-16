@@ -366,6 +366,7 @@ summary.ar { list-style: none; cursor: pointer; border-radius: 0; } summary.ar::
 .vfi { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px; color: var(--sav-color-primary); background: var(--sav-color-surface-2); }
 .vform { display: grid; gap: .9rem; } .verr[hidden] { display: none; }
 .vabout { margin-top: 1rem; border-top: 1px solid var(--sav-color-border); padding-top: .6rem; } .vabout .vfacts { margin: .6rem 0 0; }
+sav-dialog[no-close]::part(close-button) { display: none; }
 .vcode { display: block; padding: .9rem 1rem; border-radius: 12px; background: var(--sav-color-surface-2); border: 1px dashed var(--sav-color-border); font: 600 1.05rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; text-align: center; word-break: break-all; user-select: all; -webkit-user-select: all; }
 .vnote { margin-bottom: 1rem; }
 .vspace { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: 0 0 1rem; color: var(--sav-color-text-muted); }

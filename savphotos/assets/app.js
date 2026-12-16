@@ -51,7 +51,7 @@ async function route() {
   leave?.();
   leave = null;
   commands();
-  document.querySelectorAll('sav-dialog').forEach((d) => d.hide?.());
+  document.querySelectorAll('sav-dialog:not(.keep)').forEach((d) => d.hide?.());
   document.querySelector('.viewer')?.close?.();
   try {
     document.title = 'SavPhotos';
@@ -82,6 +82,7 @@ async function route() {
     else if (a === 'area' && b) x = await library(root, 'area', b);
     else if (a === 'duplicates') { const { dupesPage } = await import('./dupes.js'); x = await dupesPage(root); }
     else if (a === 'album' && b) x = await library(root, 'album', b);
+    else if (a === 'vault') { const { vaultPage } = await import('./vault.js'); x = await vaultPage(root); }
     else if (a === 'valbum' && b) { const { vaultAlbumPage } = await import('./vault.js'); x = await vaultAlbumPage(root, b); }
     else if (a === 'pick' && b) x = await library(root, 'pick', b);
     else if (a === 'favorites') x = await library(root, 'fav');

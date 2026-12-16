@@ -273,7 +273,7 @@ $ctype = (string)($_SERVER['CONTENT_TYPE'] ?? '');
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && stripos($ctype, 'application/json') !== 0 && !(($r === 'upload.chunk' || $r === 'photos.thumbset' || $r === 'file.cover' || $r === 'photos.pub.add.chunk' || $r === 'pub.add.chunk') && stripos($ctype, 'application/octet-stream') === 0)
     && !($r === 'photos.upload' && stripos($ctype, 'multipart/form-data') === 0)) fail('bad_request', 415); // SavPhotos sends a photo, its data and its small picture in one request
 remember_app_url();
-if (random_int(1, 60) === 1) { purge_old(); vault_resets_due(); temp_purge(); } // temporary links that are over (lib/temp.php)
+if (random_int(1, 60) === 1) { purge_old(); vault_resets_due(); vault_open_purge(); temp_purge(); } // temporary links that are over (lib/temp.php)
 share_tick(); // people on a schedule: whose start has come get in, whose end has come go (lib/access.php)
 
 function only(string $method): void

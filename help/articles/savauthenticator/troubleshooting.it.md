@@ -68,7 +68,7 @@ Per i PDF vedi [Importare da un PDF](help:savauthenticator/import-pdf).
 
 **Posso usare lo stesso codice in due app?** Sì: con la stessa chiave due app danno gli stessi codici ([Passare a un nuovo telefono o a un’altra app](help:savauthenticator/new-phone)).
 
-**Perché non posso usarla senza account?** I codici vivono nell’account, cifrati con il Vault di SavDrive, che ha bisogno di un account.
+**Perché non posso usarla senza account?** I codici vivono nell’account, cifrati con il Vault di SavOffice, che ha bisogno di un account.
 
 **Un codice che ho eliminato?** Resta nel **Cestino** per 30 giorni ([Modificare, spostare ed eliminare un codice](help:savauthenticator/edit-delete#il-cestino)).
 

@@ -118,6 +118,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .srvrow { display: grid; grid-template-columns: minmax(0, 1fr) 5rem 8.5rem; gap: .5rem; }
 .cerr code.srv, code.srv { display: block; margin-top: .35rem; font-size: .76rem; padding: .35rem .5rem; border-radius: 6px; background: rgb(0 0 0 / .06); white-space: pre-wrap; word-break: break-word; border: 0; }
 .safe { display: flex; gap: .35rem; align-items: start; margin: 0; } .safe sav-icon { flex: none; margin-top: .15rem; color: var(--sav-color-primary); }
+.vapin { display: block; } .vaswap { display: flex; }
 .ucenter { display: grid; place-items: center; min-height: 62dvh; } .unl { width: min(27rem, 100%); } .unl h1 { font-size: 1.35rem; letter-spacing: -.02em; }
 .ulock { width: 3.2rem; height: 3.2rem; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklab, var(--sav-color-primary) 14%, transparent); color: var(--sav-color-primary); font-size: 1.4rem; }
 @media (max-width: 900px) { .vgrid { grid-template-columns: minmax(0, 1fr); } .vpoints { display: none; } }
@@ -162,16 +163,21 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .mrow:hover { background: var(--row-hover); } .mrow.active { background: var(--row-active); } .mrow.sel { background: color-mix(in oklab, var(--sav-color-primary) 10%, var(--sav-color-surface)); }
 .mrow:focus-visible { box-shadow: inset 0 0 0 2px var(--sav-color-focus); }
 .mrow.unread::before { content: ""; position: absolute; left: 0; top: .5rem; bottom: .5rem; width: 3px; border-radius: 0 3px 3px 0; background: var(--unread); }
-.rpick { position: relative; width: 34px; height: 34px; display: grid; place-items: center; }
-.rpick .rsel { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; background: none; }
-.mrow:hover .rsel, .mrow.sel .rsel, .mail.selecting .rsel { opacity: 1; } .mrow:hover sav-avatar, .mrow.sel sav-avatar, .mail.selecting .mrow sav-avatar { visibility: hidden; }
+.rpick { position: relative; width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer; } .rpick::after { content: ""; position: absolute; inset: -.62rem -.35rem -.62rem -.85rem; }
+.rpick .rsel { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; background: none; pointer-events: none; }
+.mrow.sel .rsel, .mail.selecting .rsel, .rsel:focus-within { opacity: 1; } .mrow.sel sav-avatar, .mail.selecting .mrow sav-avatar { visibility: hidden; }
+@media (hover: hover) { .mrow:hover .rsel { opacity: 1; } .mrow:hover sav-avatar { visibility: hidden; } }
 .rbody { min-width: 0; display: grid; gap: .1rem; }
 .rl1, .rl2 { display: flex; align-items: center; gap: .4rem; min-width: 0; }
 .rfrom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; } .rsubj { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; color: var(--sav-color-text-muted); }
 .mrow.unread .rfrom { font-weight: 700; } .mrow.unread .rsubj { color: var(--sav-color-text); font-weight: 600; }
 .rdate { flex: none; font-size: .76rem; color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; } .mrow.unread .rdate { color: var(--unread); font-weight: 650; }
 .ratt, .rans { flex: none; font-size: .85rem; color: var(--sav-color-text-muted); } .rdraft { flex: none; font-size: .7rem; font-weight: 700; color: var(--sav-color-danger, #b3261e); text-transform: uppercase; letter-spacing: .04em; }
-.rstar { opacity: 0; --sav-button-height: 1.9rem; } .mrow:hover .rstar, .rstar.on, .rstar:focus-visible { opacity: 1; } .rstar.on sav-icon { color: #7fa1ff; }
+sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --sav-button-height: 1.9rem; } /* a clear yellow on the dark theme too */
+/* the star takes room only where the message is starred: elsewhere it comes with the pointer, over the end of the row */
+.rstar:not(.on) { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); padding-left: .8rem; opacity: 0; pointer-events: none; background: inherit; -webkit-mask-image: linear-gradient(90deg, transparent, #000 .7rem); mask-image: linear-gradient(90deg, transparent, #000 .7rem); }
+.rstar:not(.on):focus-within { opacity: 1; pointer-events: auto; } .mrow:has(.rstar:not(.on):focus-within) .rdate { visibility: hidden; }
+@media (hover: hover) { .mrow:hover .rstar:not(.on) { opacity: 1; pointer-events: auto; } .mrow:hover:has(.rstar:not(.on)) .rdate { visibility: hidden; } }
 .mmore { display: grid; place-items: center; padding: .8rem; } .msent { height: 1px; }
 .skel { display: grid; } .srow { display: flex; gap: .8rem; align-items: center; padding: .8rem .9rem; border-bottom: 1px solid var(--sav-color-border); }
 .mrows sav-empty-state { margin-top: 3rem; }
@@ -179,8 +185,9 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .mread { min-height: 0; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 0 16px 16px 0; overflow: hidden; display: flex; flex-direction: column; }
 .rempty, .rload { flex: 1; display: grid; place-items: center; padding: 2rem; color: var(--sav-color-text-muted); }
 .reader { display: flex; flex-direction: column; min-height: 0; flex: 1; }
-.rtool { display: flex; align-items: center; gap: .1rem; padding: .45rem .6rem; border-bottom: 1px solid var(--sav-color-border); min-height: 3.3rem; overflow-x: auto; scrollbar-width: none; } .rtool::-webkit-scrollbar { display: none; }
-.rback { display: none; }
+.rtool { display: flex; align-items: center; gap: .1rem; padding: .45rem .6rem; border-bottom: 1px solid var(--sav-color-border); min-height: 3.3rem; }
+.rtools { flex: 1; min-width: 0; display: flex; align-items: center; gap: .1rem; overflow: hidden; padding: .2rem 0; } .rtools > * { flex: none; } .rtool [hidden] { display: none !important; }
+.rback, .rbsep { display: none; }
 .tsep { width: 1px; height: 1.4rem; background: var(--sav-color-border); margin: 0 .3rem; flex: none; }
 .rscroll { flex: 1; min-height: 0; overflow-y: auto; padding: 1.2rem clamp(1rem, 2.5vw, 2rem) 2rem; overscroll-behavior: contain; }
 .rtitle { font-size: 1.4rem; line-height: 1.25; letter-spacing: -.02em; margin-bottom: 1rem; overflow-wrap: anywhere; color: var(--sav-color-text); white-space: normal; }
@@ -236,10 +243,10 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
   .mlist, .mread { border-radius: 0; border-left: 0; border-right: 0; border-bottom: 0; }
   .mail[data-pane="list"] .mread, .mail[data-pane="read"] .mlist { display: none; }
   .home.app.fixed:has(.mail[data-pane="read"]) .htop { display: none; }
-  .rback { display: inline-flex; } .rtool { padding-top: max(.45rem, env(safe-area-inset-top)); }
+  .rback { display: inline-flex; } .rbsep { display: block; } .rtool { padding-top: max(.45rem, env(safe-area-inset-top)); }
   .rscroll { padding: 1rem .8rem 2rem; } .rtitle { font-size: 1.2rem; } .rside { max-width: 45%; }
   .rpick .rsel { display: none; } .mail.selecting .rpick .rsel { display: grid; }
-  .rstar { opacity: 1; } .rstar:not(.on) { display: none; }
+  .rstar:not(.on) { display: none; } .mrow:hover .rdate { visibility: visible !important; }
   .htop { gap: .3rem; }
 }
 
@@ -263,7 +270,6 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .osub { font-size: .95rem; margin: .9rem 0 .2rem; } .mbrow .adot { margin-right: .2rem; }
 .sws { display: flex; gap: .45rem; flex-wrap: wrap; } .swb { all: unset; cursor: pointer; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
 .swb.on { box-shadow: 0 0 0 2px var(--sav-color-surface), 0 0 0 4px var(--c); } .swb:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 3px; }
-.rcode { font: 700 1.25rem/1.4 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .06em; text-align: center; padding: .9rem; border-radius: 12px; background: var(--sav-color-surface-2); user-select: all; word-break: break-all; }
 .osec > sav-alert { margin-bottom: .4rem; }
 
 /* ------------------------------------------------------------------ adding an address: three steps */

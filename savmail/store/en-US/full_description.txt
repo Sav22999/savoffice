@@ -2,7 +2,7 @@ The email addresses of any provider, Gmail, Outlook, Yahoo, iCloud, Aruba, Liber
 
 • All your mail together: Gmail, Outlook, Yahoo, iCloud, Aruba or any IMAP in one inbox
 • Up to 10 addresses: from any provider, Microsoft sign-in too
-• Passwords encrypted on your devices: the mailbox passwords never leave your devices; there’s a recovery code
+• Locked with your Vault: mailbox passwords are encrypted, and only the PIN of your SavOffice Vault opens them
 • Reply and forward: reply, reply all and forward with attachments; drafts stay in the mailbox
 • A name and signature per address: each mailbox’s folders and all of them together
 • Opens and saves: EML, attachments

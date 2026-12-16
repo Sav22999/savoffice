@@ -54,7 +54,7 @@ Quello che hai scritto resta nella finestra: correggi e premi di nuovo [[send]].
 
 ## Altri messaggi
 
-- **SavMail è bloccata su questo dispositivo**: sbloccala con la password di una casella ([Sicurezza e dispositivi](help:savmail/security-and-devices)).
+- **SavMail è bloccata su questo dispositivo**: sbloccala con il PIN del Vault ([Sicurezza e dispositivi](help:savmail/security-and-devices)).
 - **Nessuna connessione.**: il dispositivo è offline ([SavMail sul telefono, installata e senza connessione](help:savmail/phone-and-offline)).
 - **Questo messaggio è troppo grande per essere aperto qui.**: leggilo dalla webmail del provider.
 - **Questa casella non ha una cartella spam.**: il provider non ha una cartella per lo spam che SavMail riconosca.

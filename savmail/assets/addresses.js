@@ -12,7 +12,7 @@ const COLORS = ['#8f6500', '#0f6e56', '#1d4e89', '#b3261e', '#5b4cf0', '#a1328c'
 const PROVIDER = { gmail: 'Gmail', outlook: 'Outlook', yahoo: 'Yahoo Mail', icloud: 'iCloud Mail', aruba: 'Aruba', libero: 'Libero Mail', tiscali: 'Tiscali' };
 
 export async function addressesScreen(root, adding) {
-  if (S.vault === 'empty') { const { emptyScreen } = await import('./vault.js'); return emptyScreen(root); }
+  if (S.vault === 'empty' || (S.vault === 'open' && !S.accounts.length)) { const { emptyScreen } = await import('./vault.js'); return emptyScreen(root); }
   if (S.vault === 'locked') { const { unlockScreen } = await import('./vault.js'); return unlockScreen(root); }
   const frame = shell(root, { current: 'addresses' });
   const saved = () => toast(t('settings_saved'), 'success');

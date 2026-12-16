@@ -81,7 +81,7 @@
     <p>Ciò che metti nel Vault viene cifrato nel tuo browser prima di essere inviato: il contenuto dei file e i loro nomi
         (con tipo e dimensione) arrivano al server solo cifrati (AES-256-GCM) e il server non ha la chiave per leggerli. La
         chiave si ottiene dal PIN del Vault, che non viene mai inviato, e resta solo nella memoria della pagina finché il
-        Vault è aperto. Del Vault conserviamo: i dati cifrati, la chiave principale cifrata con il PIN e con la password di
+        Vault è aperto. Se scegli «Ricorda per 30 minuti», per non richiedere il PIN nelle app che usano il Vault, la chiave principale viene conservata per 30 minuti al massimo, cifrata con un’altra chiave che resta solo nel tuo browser e non è esportabile: il blocco cifrato sta sul nostro server, che non può aprirlo, e viene eliminato alla scadenza o quando premi Blocca; dopo l’uscita dall’account non è più utilizzabile. Il PIN non viene mai conservato. Del Vault conserviamo: i dati cifrati, la chiave principale cifrata con il PIN e con la password di
         ripristino (generata alla creazione e mostrata una sola volta), un valore di controllo derivato dalla chiave, il numero di file e cartelle, le loro
         dimensioni cifrate, in quali cartelle si trovano e le date di modifica. I file del Vault non hanno anteprime né
         miniature sul server, non si possono condividere e non compaiono nella ricerca né in SavPhotos; contano nel tuo
@@ -185,7 +185,7 @@
         <p>What you put in the Vault is encrypted in your browser before it is sent: the contents of the files and their names
             (with type and size) reach the server only encrypted (AES-256-GCM), and the server has no key to read them. The key
             comes from the PIN of the Vault, which is never sent, and stays only in the memory of the page while the Vault is
-            open. Of the Vault we keep: the encrypted data, the master key encrypted with the PIN and with the recovery password
+            open. If you choose “Remember for 30 minutes”, so that the apps that use the Vault do not ask the PIN again, the master key is kept for 30 minutes at most, encrypted with another key that stays only in your browser and cannot be exported: the encrypted block is on our server, which cannot open it, and is deleted when the time is over or when you press Lock; after you sign out it can no longer be used. The PIN is never kept. Of the Vault we keep: the encrypted data, the master key encrypted with the PIN and with the recovery password
             (made when the Vault is created and shown only once), a check value derived from the key, how many files and folders there are, their encrypted
             sizes, the folders they are in and when they changed. Files of the Vault have no previews or small pictures on the
             server, cannot be shared and do not appear in the search or in SavPhotos; they count in your space. A PIN is

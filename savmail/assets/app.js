@@ -2,7 +2,8 @@
  * SavMail — the app: start and addresses.
  *   #/ the mail (the first mailbox, its inbox) · #/m/<mailbox>/<folder>[/<uid>] a folder, a message · #/compose?to=…
  *   #/addresses[/new] the email addresses: add, change, remove · #/settings[/<section>] · #/changelog · #/signin · #/signup · #/verify/<token> · #/reset/<token>
- * Before the mail: the vault (lib/vault.php) is empty (connect the first mailbox), locked (open it on this device) or open.
+ * Before the mail: the vault (lib/vault.php) is empty (the Vault of SavOffice
+ * first, then the first address), locked (the PIN of the Vault opens it on this device) or open.
  */
 import { btn, empty, errText, h, primary, put, toast } from './ui.js';
 import { registerIcons } from './icons.js';
@@ -14,6 +15,9 @@ const root = document.getElementById('app');
 let leave = null, turn = 0;
 
 export async function loadState() { takeState(await api('ml.state')); applyTheme(); }
+
+/** The Vault deleted or made again since it was connected: said at once, while SavMail is still open here (never over a message being written). */
+const checkVault = () => import('./drivevault.js').then((d) => d.vaultGone()).then((gone) => { if (gone && !document.querySelector('sav-dialog[open], .editor')) route(); }).catch(() => {});
 
 async function boot() {
   registerIcons();
@@ -60,11 +64,13 @@ async function route() {
     if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.vault) await loadState();
+    if (!S.vault) { await loadState(); checkVault(); }
     if (n !== turn) return;
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, rest[0] || ''); }
+    // the Vault of SavOffice opens SavMail, and only it: connected before anything else (vault.js)
+    if (S.vault === 'open' && (!S.unlock.vault || S.vaultGone) && !S.vaultLater && S.accounts.length) { const { connectScreen } = await import('./vault.js'); return connectScreen(root); }
+    if (S.vault === 'empty' || (S.vault === 'open' && !S.accounts.length)) { const { emptyScreen } = await import('./vault.js'); return emptyScreen(root); }
     if (a === 'addresses') { const { addressesScreen } = await import('./addresses.js'); return addressesScreen(root, rest[0] === 'new'); }
-    if (S.vault === 'empty') { const { emptyScreen } = await import('./vault.js'); return emptyScreen(root); }
     if (S.vault === 'locked') { const { unlockScreen } = await import('./vault.js'); return unlockScreen(root); }
     const { mailScreen } = await import('./mail.js');
     const x = await mailScreen(root, a === 'm' ? rest.map(decodeURIComponent) : [], a === 'compose' ? new URLSearchParams(query) : null);

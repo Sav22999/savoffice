@@ -49,4 +49,4 @@ SavMail forgets the address and its password. The messages stay with the provide
 > [!warning]
 > If you remove the last address, SavMail forgets everything, on every device: to use it again you connect an address from the start.
 
-At the end of the page a box recalls how mailboxes are kept, with the link **Devices and recovery code**: see [Security and devices](help:savmail/security-and-devices).
+At the end of the page a box recalls how mailboxes are kept, with the link **Vault and devices**: see [Security and devices](help:savmail/security-and-devices).

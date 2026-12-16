@@ -21,7 +21,7 @@ Per l’account e i modi di accesso leggi [Accedere a SavOffice](help:savoffice/
 
 ## Collegare il primo indirizzo
 
-La prima volta SavMail ti dà il benvenuto e ti chiede il primo indirizzo, in tre passaggi:
+La prima volta SavMail ti chiede il PIN del tuo **Vault di SavOffice**, lo stesso di SavDrive, SavPhotos e SavAuthenticator, oppure te lo fa creare lì: le password delle caselle si conservano solo sotto il Vault ([Sicurezza e dispositivi](help:savmail/security-and-devices)). Poi ti chiede il primo indirizzo, in tre passaggi:
 
 1. **Provider**: scegli dove si trova la tua casella (Gmail, Outlook, Yahoo, iCloud, Aruba, Libero) oppure **Altro provider**.
 2. **Accesso**: scrivi l’indirizzo e la sua password, poi premi **Verifica e continua**. SavMail prova a ricevere e a inviare, e non salva ancora nulla.

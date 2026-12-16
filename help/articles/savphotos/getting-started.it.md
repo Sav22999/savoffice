@@ -39,7 +39,8 @@ Nel menu laterale (sul telefono, nella barra in basso) trovi:
 - [[icon:images|Foto]]: tutte le foto e i video, giorno per giorno.
 - [[icon:smile|Persone]]: i volti riconosciuti, a cui dai un nome.
 - [[icon:map|Luoghi]]: la mappa delle foto e le città dove le hai scattate.
-- [[icon:album|Album]]: le tue raccolte, anche quelle cifrate del Vault.
+- [[icon:album|Album]]: le tue raccolte.
+- [[icon:lock|Vault]]: gli album cifrati con il tuo PIN ([Gli album nel Vault](help:savphotos/vault)).
 - [[icon:paw-print|Animali]] e [[icon:shapes|Tipologie]]: le foto per animale e per genere (paesaggi, cibo, documenti…).
 - [[icon:heart|Ricordi]]: accadde oggi, viaggi, persone negli anni.
 - [[icon:star|Preferiti]] e [[icon:film|Video]].

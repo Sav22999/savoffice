@@ -65,12 +65,13 @@ addEventListener('keydown', (e) => {
 });
 export async function signOut() {
   await api('auth.logout', {}).catch(() => {});
-  S.user = null; S.csrf = ''; S.accounts = []; S.vault = null; S.prefs = null;
+  S.user = null; S.csrf = ''; S.accounts = []; S.vault = null; S.prefs = null; S.vaultGone = S.vaultLater = false;
   go('#/welcome');
 }
-/** This browser forgets the key of the vault: the next time a password of a mailbox (or the recovery code) opens it again. */
+/** This browser forgets the key of the vault: the next time the Vault of SavOffice opens it again. */
 export async function lockDevice() {
   await api('ml.lock', {});
+  await (await import('./drivevault.js')).forgetVault();
   S.vault = 'locked'; S.accounts = [];
   toast(t('locked_now'), 'success');
   go('#/');

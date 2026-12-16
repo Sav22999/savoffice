@@ -13,13 +13,13 @@ I codici non erano solo sul telefono: sono nel tuo account.
 1. Apri [SavAuthenticator](app:savauthenticator) su un altro dispositivo e accedi.
 2. Digita il PIN del Vault: i codici ci sono tutti.
 
-Chi trova il telefono non vede i codici senza il PIN del Vault, che si blocca da solo dopo pochi minuti e quando la pagina si chiude. Per stare tranquillo, cambia il PIN del Vault in SavDrive ([Il Vault](help:savdrive/vault)) e la password del tuo account ([Il tuo account](help:savoffice/account)).
+Chi trova il telefono non vede i codici senza il PIN del Vault, che si blocca da solo dopo pochi minuti e quando la pagina si chiude. Per stare tranquillo, cambia il PIN del Vault ([Il Vault e il PIN](help:savauthenticator/vault-pin)) e la password del tuo account ([Il tuo account](help:savoffice/account)).
 
 ## Hai dimenticato il PIN
 
 1. Nella finestra **Apri il Vault** premi **Ho dimenticato il PIN**.
 2. Scrivi la **Password di ripristino**, le 32 lettere e cifre mostrate quando hai creato il Vault, e premi [[unlock]].
-3. Poi scegli un nuovo PIN nel Vault di SavDrive ([PIN del Vault dimenticato](help:savdrive/vault-recovery)).
+3. Poi scegli un nuovo PIN: [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]] › **Cambia il PIN** › **Ho dimenticato il PIN**.
 
 ## Hai perso PIN e password di ripristino
 

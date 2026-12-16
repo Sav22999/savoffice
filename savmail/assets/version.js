@@ -1,7 +1,19 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.10.16';
+export const VERSION = '0.11.0';
 
 export const CHANGES = [
+  {
+    v: '0.11.0', date: '2026-12-16', items: [
+      ['The SavOffice Vault opens SavMail, and only it: the same PIN and recovery password as in SavDrive, SavPhotos and SavAuthenticator. It comes before the first address, and if you do not have one you create it right here', 'SavMail si apre con il Vault di SavOffice, e solo con quello: stesso PIN e stessa password di ripristino di SavDrive, SavPhotos e SavAuthenticator. Viene prima del primo indirizzo e, se non ne hai uno, lo crei direttamente qui'],
+      ['If you already used SavMail, it asks you to connect the Vault once and keeps all your mailboxes; the password of a mailbox and the recovery code then stop opening it', 'Se usavi già SavMail, ti chiede una volta di collegare il Vault e tiene tutte le tue caselle; la password di una casella e il codice di recupero poi non la aprono più'],
+      ['Settings › Security: change the PIN of the Vault or make a new recovery password, for every app', 'Impostazioni › Sicurezza: cambia il PIN del Vault o crea una nuova password di ripristino, per tutte le app'],
+      ['The Vault can be remembered for 30 minutes: the PIN is not asked again meanwhile, here and in the other apps that use the Vault. The PIN is never saved, and locking SavMail ends it everywhere at once', 'Il Vault si può ricordare per 30 minuti: nel frattempo il PIN non viene richiesto, qui e nelle altre app che usano il Vault. Il PIN non viene mai salvato, e bloccare SavMail annulla tutto subito ovunque'],
+      ['Press the picture of the sender to choose a message, on the phone too', 'Premi l’immagine del mittente per selezionare un messaggio, anche sul telefono'],
+      ['The bar of an open message: Back stays still on the left, and what does not fit is under «…»', 'La barra di un messaggio aperto: Indietro resta fermo a sinistra, e ciò che non ci sta è sotto «…»'],
+      ['The star of a message takes room in the list only when it is on; with the pointer over a message it shows in place of the date', 'La stella di un messaggio occupa spazio nell’elenco solo quando è attiva; passando il puntatore su un messaggio compare al posto della data'],
+      ['Fixed: Escape in an open menu also closed the message', 'Risolto: Esc in un menu aperto chiudeva anche il messaggio'],
+    ],
+  },
   {
     v: '0.10.16', date: '2026-12-15', items: [
       ['While you write a message, drop the files anywhere on the page to attach them, with the same panel as in the other SavOffice apps', 'Mentre scrivi un messaggio, rilascia i file in qualsiasi punto della pagina per allegarli, con lo stesso riquadro delle altre app di SavOffice'],

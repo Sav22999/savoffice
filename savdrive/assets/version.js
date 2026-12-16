@@ -1,7 +1,14 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.20';
+export const VERSION = '1.2.21';
 
 export const CHANGES = [
+  {
+    v: '1.2.21', date: '2026-12-16', items: [
+      ['The Vault is now made and looked after from SavPhotos, SavAuthenticator and SavMail too; deleting or resetting it also says what happens to SavMail', 'Il Vault ora si crea e si gestisce anche da SavPhotos, SavAuthenticator e SavMail; eliminarlo o ripristinarlo dice anche cosa succede a SavMail'],
+      ['Fixed: the window with the recovery password could be closed before confirming that you kept it', 'Risolto: la finestra con la password di ripristino si poteva chiudere prima di confermare di averla conservata'],
+      ['Vault: «Remember for 30 minutes» now spares the PIN in every app that uses the Vault (SavDrive, SavPhotos, SavAuthenticator, SavMail), also after reloading the page. The PIN is never saved: the key is kept encrypted, half in your browser and half on the server, which deletes it when the time is over; Lock ends it everywhere at once', 'Vault: «Ricorda per 30 minuti» ora evita il PIN in tutte le app che usano il Vault (SavDrive, SavPhotos, SavAuthenticator, SavMail), anche dopo aver ricaricato la pagina. Il PIN non viene mai salvato: la chiave resta cifrata, metà nel tuo browser e metà sul server, che la elimina alla scadenza; Blocca la annulla subito ovunque'],
+    ],
+  },
   {
     v: '1.2.20', date: '2026-12-15', items: [
       ['Files dragged from your device show the same panel as in the other SavOffice apps, with the name of the folder they go into; over the card of a folder it says that folder, and over an open Vault or Temporary it says so', 'I file trascinati dal dispositivo mostrano lo stesso riquadro delle altre app di SavOffice, con il nome della cartella in cui vanno; sopra la scheda di una cartella dice quella cartella, e nel Vault aperto o in Temporanei dice dove finiscono'],
