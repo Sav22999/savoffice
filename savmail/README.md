@@ -81,7 +81,7 @@ Nothing to fill in when SavSchedules is installed. Then:
   of SavSchedules on savaccount.eu (or give SavMail its own service in `credentials.php`).
 - **Outlook / Hotmail / Microsoft 365** (optional; without it Outlook is shown as not available yet): register an app on
   entra.microsoft.com — "Accounts in any organizational directory and personal Microsoft accounts", redirect (Web)
-  `https://www.savoffice.eu/savmail/api/?r=ml.oauth.callback`, API permissions → *Microsoft Graph*, delegated:
+  `https://www.savoffice.eu/savmail/api/microsoft.php`, API permissions → *Microsoft Graph*, delegated:
   `IMAP.AccessAsUser.All`, `SMTP.Send`, `offline_access`, `openid`, `email`; a client secret. Put
   `$microsoft_client_id` and `$microsoft_client_secret` in `savmail/credentials.php`.
 - Gmail, Yahoo and iCloud work with a password for apps (the app explains how): no setup on the server.

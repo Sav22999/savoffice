@@ -4,7 +4,7 @@
  * accepts their password over IMAP and SMTP. OAuth 2.0 authorization code with PKCE, then IMAP and SMTP with XOAUTH2.
  *
  * Needs an app registered on entra.microsoft.com (free): "Accounts in any organizational directory and personal Microsoft
- * accounts", redirect address (Web) https://<site>/savmail/api/?r=ml.oauth.callback, delegated permissions of
+ * accounts", redirect address (Web) https://<site>/savmail/api/microsoft.php, delegated permissions of
  * Microsoft Graph: IMAP.AccessAsUser.All, SMTP.Send, offline_access, email, openid; a client secret (its Value).
  * $microsoft_client_id and $microsoft_client_secret go in savmail/credentials.php. Without them Outlook is shown as not
  * available yet. The tokens are kept only inside the vault (lib/vault.php), like passwords.
@@ -21,9 +21,10 @@ function ml_oauth_ready(): bool
     return (string)config_value('microsoft_client_id', '') !== '';
 }
 
+/** The address registered at Microsoft: no query string, which it refuses for personal accounts. */
 function ml_oauth_redirect(): string
 {
-    return app_url() . 'api/?r=ml.oauth.callback';
+    return app_url() . 'api/microsoft.php';
 }
 
 /** Where to send the browser to sign in with Microsoft. $account: the mailbox signed in again (its id), or '' for a new one. */

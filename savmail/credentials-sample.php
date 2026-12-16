@@ -12,7 +12,7 @@
 // $savaccount_client_secret = "";
 
 // Outlook, Hotmail, Live and Microsoft 365 accept only "Sign in with Microsoft" (see lib/oauth.php): an app registered on
-// entra.microsoft.com, redirect address https://www.savoffice.eu/savmail/api/?r=ml.oauth.callback
+// entra.microsoft.com, redirect address https://www.savoffice.eu/savmail/api/microsoft.php
 // $microsoft_client_id = "";
 // $microsoft_client_secret = "";
 
