@@ -13,7 +13,7 @@ import { allDetails, detailsRows, placeName, selectionRows } from './details.js'
 import { openViewer } from './viewer.js';
 import { addToAlbum, again, albumMenu, didAdd, shareAlbum } from './albums.js';
 import { did, historyDialog, HISTORY_ICON, undoText } from '../../assets/savoffice/undo.js';
-import { memTitle, memoriesStrip, togetherName } from './memories.js';
+import { daysTitle, memTitle, memoriesStrip, togetherName } from './memories.js';
 import { assignFaces } from './match.js';
 import { leftText, pace } from './share.js';
 
@@ -190,6 +190,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
             : mem ? crumbs(t('memories'), [[t('memories'), '#/memories'], [memTitle(mem.from, mem.to, mem.place)]])
             : h('h1', title());
     put(head, heading, count ? h('small.dcount', count) : null, h('span.grow'),
+      (mem || together || person) && grid.items.length > 1 ? (innerWidth > 1150 || innerWidth < 600 ? btn(t('mv_make_it'), { icon: 'clapperboard', size: 'sm', class: 'mvb', onclick: () => film() }) : iconBtn('clapperboard', t('mv_make_it'), () => film(), { class: 'mvb' })) : null,
       person ? dropBtn('ellipsis-vertical', t('more'), () => personItems(), { caret: false, placement: 'bottom-end' }) : null,
       mode === 'album' ? [btn(h('span.lbl', t('add_photos')), { icon: 'image-plus', size: 'sm', label: t('add_photos'), href: '#/pick/' + album.id }),
         iconBtn('link', album.shared ? t('shared') : t('share'), () => shareAlbum(album, (a) => { album = a; drawHead(); }), album.shared ? { variant: 'primary', appearance: 'soft' } : {}),
@@ -197,6 +198,13 @@ export async function library(root, mode, arg, { open = '' } = {}) {
       mobile() && grid.items.length ? iconBtn('square-check', t('select'), () => { grid.choose(true); toast(t('select_hint'), 'neutral'); }) : null,
       iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog()), mode === 'pick' ? null : infoBtn(), jump, mode === 'pick' ? null : sortMenu(), mode === 'pick' ? null : filterMenu(),
       segmented(t('grid_size'), size, [['s', 'grid-3x3', t('size_s')], ['m', 'layout-grid', t('size_m')], ['l', 'grid-2x2', t('size_l')]], (v) => { size = v; grid.setSize(v); setPrefs({ size: v }).catch(() => {}); }, { class: 'sizes' }));
+  }
+
+  /** «Make a video» of the photos of this page (./movie.js), with its name as the title. */
+  async function film() {
+    const { movieDialog } = await import('./movie.js'), years = [...new Set((summary?.months || []).map((m) => m.ym.slice(0, 4)))].sort(), span = years.length ? (years.length > 1 ? `${years[0]} – ${years.at(-1)}` : years[0]) : '';
+    const [a, b] = mem ? (mem.place ? [mem.place, memTitle(mem.from, mem.to, mem.place).split(' · ')[1]] : [daysTitle(mem.from, mem.to)]) : [together ? togetherName(together) : person.name || t('mem_you'), span];
+    await movieDialog({ query: base(), kind: mem ? (mem.place ? 'trip' : 'day') : together ? 'group' : 'person', title: a, sub: b || '', dated: !!mem });
   }
 
   /** The order of the photos: a menu with a tick on the one in use. */

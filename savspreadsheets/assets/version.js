@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.22';
+export const VERSION = '1.1.23';
 
 export const CHANGES = [
+  {
+    v: '1.1.23', date: '2026-12-16', items: [
+      ['Safer miniatures: a spreadsheet made on purpose can no longer put anything of its own in the page', 'Miniature più sicure: un foglio di calcolo creato apposta non può più inserire nulla di suo nella pagina'],
+    ],
+  },
   {
     v: '1.1.22', date: '2026-12-15', items: [
       ['A file dragged onto an open spreadsheet shows the same panel as on the home: it opens as a new spreadsheet', 'Un file trascinato su un foglio aperto mostra lo stesso riquadro della home: si apre come nuovo foglio di calcolo'],

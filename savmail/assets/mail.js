@@ -14,6 +14,7 @@ import { getLang, t } from './i18n.js';
 import { S, api, takeState } from './store.js';
 import { commands, go, prefs, setPrefs } from './account.js';
 import { ROLES, roleBox, shell, sumUnread } from './shell.js';
+import { kindOf, previewKit } from '../../assets/savoffice/preview.js';
 
 /** How often new mail is checked while the mail is on screen and the tab in front (settings: 30 s … 15 min, or by hand only). */
 const every = () => { const v = Number(prefs().every ?? 60); return [30, 60, 120, 300, 600, 900, 0].includes(v) ? v : 60; };
@@ -536,7 +537,7 @@ function reader(m) {
   // each attachment: a press shows it (previewAtt), the arrow on its side downloads it at once
   const atts = m.atts?.length ? h('div.ratts', h('div.small.muted', icon('paperclip'), ' ', t(m.atts.length === 1 ? 'attachments_1' : 'attachments_n', { n: m.atts.length })), h('div.attl', m.atts.map((x, i) =>
     Object.assign(h('div.att', { title: x.name },
-      h('button.attp', { type: 'button', onclick: () => previewAtt(m, i) }, icon(attKind(x).ic), h('span.attn', x.name), h('small', size(x.size))),
+      h('button.attp', { type: 'button', onclick: () => previewAtt(m, i) }, icon(attIcon(x)), h('span.attn', x.name), h('small', size(x.size))),
       h('a.attd', { href: attUrl(m, x), download: x.name, title: t('download'), 'aria-label': `${t('download')} ${x.name}` }, icon('download'))),
     // its right click: the same two things as its press and its arrow
     { soMenu: () => [['eye', t('preview'), () => previewAtt(m, i)], ['download', t('download'), () => { const l = h('a', { href: attUrl(m, x), download: x.name }); document.body.append(l); l.click(); l.remove(); }]] })))) : null;
@@ -560,59 +561,29 @@ function reader(m) {
 // ------------------------------------------------------------------ attachments: preview, or download at once
 
 const attUrl = (m, x) => `api/?r=ml.att&a=${enc(m.a)}&f=${enc(m.f)}&uid=${m.uid}&part=${enc(x.part)}`;
-const EXT = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml', avif: 'image/avif',
-  mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', txt: 'text/plain', csv: 'text/csv', ics: 'text/calendar',
-  json: 'application/json', xml: 'text/xml', md: 'text/markdown', eml: 'message/rfc822', html: 'text/html', htm: 'text/html', log: 'text/plain', vcf: 'text/vcard' };
-/** What an attachment is, from its type or (when the sender said "octet-stream") from its name: how it is shown and its icon. */
-function attKind(x) {
-  let type = String(x.type || '').toLowerCase();
-  if (!type || type === 'application/octet-stream') type = EXT[String(x.name).split('.').pop().toLowerCase()] || type;
-  if (/^image\/(png|jpeg|gif|webp|bmp|svg\+xml|avif)$/.test(type)) return { k: 'image', type, ic: 'image' };
-  if (type === 'application/pdf') return { k: 'pdf', type, ic: 'file-text' };
-  if (/^video\/(mp4|webm|ogg|quicktime)$/.test(type)) return { k: 'video', type, ic: 'file-text' };
-  if (/^audio\//.test(type)) return { k: 'audio', type, ic: 'file-text' };
-  if (/^text\//.test(type) || /^(application\/(json|xml)|message\/rfc822)$/.test(type)) return { k: 'text', type, ic: 'file-text' };
-  return { k: 'none', type, ic: 'paperclip' };
-}
+/** An attachment as the previews of SavOffice want a file. */
+const attFile = (x) => ({ name: x.name || 'file', size: x.size, mime: x.type, part: x.part });
+const attIcon = (x) => { const k = kindOf(attFile(x)); return k.k === 'office' ? 'file-text' : k.ic; };
+const KIT = previewKit({ ctxAt: (x, y, items, o) => { if (!window.SavOffice?.context?.show?.(x, y, items, o)) menuAt(x, y, items, o); }, dialog, h, icon, iconBtn, put }, { lang: getLang });
 
 /**
- * The preview of the attachments of a message, as in SavDrive: one at a time in the large dialog, arrows to the others,
- * "Download" below. The file is read as data and shown with a type chosen here, never as a page of this site: pictures
- * (SVG too, as a picture: no script runs in it), PDF in the viewer of the browser, video and audio, texts as plain text
- * (an HTML file shows its source). Anything else: no preview, the download.
+ * The attachments of a message in the preview window of SavOffice, the one of SavDrive (../../assets/savoffice/preview.js):
+ * one at a time, the arrows go to the others. The file is read as data and shown with a type chosen there, never as a page
+ * of this site (an HTML file shows its source); the index of an archive is read by the server (ml.archive).
  */
 function previewAtt(m, start) {
-  const list = m.atts;
-  let i = start, url = null, turn = 0;
-  const stage = h('div.pvstage'), info = h('div.pvinfo');
-  const free = () => { if (url) URL.revokeObjectURL(url); url = null; };
-  const none = (x, text) => h('div.pvnone', h('span.tic.big', icon(attKind(x).ic)), h('b', x.name), h('p.muted', text));
-  const show = async () => {
-    const x = list[i], k = attKind(x), n = ++turn;
-    free();
-    d.setAttribute('label', x.name);
-    put(info, h('small.muted', size(x.size)), h('span.grow'), h('sav-button', { size: 'sm', icon: 'download', href: attUrl(m, x), download: x.name }, t('download')));
-    if (k.k === 'none') return put(stage, none(x, t('pv_none')));
-    if (x.size > 30 * 1048576) return put(stage, none(x, t('pv_big')));
-    put(stage, h('sav-spinner', { style: 'font-size:2rem' }));
-    try {
-      const r = await fetch(attUrl(m, x), { cache: 'no-store', credentials: 'same-origin' });
-      if (!r.ok) throw new Error();
-      const buf = await r.arrayBuffer();
-      if (n !== turn) return;
-      if (k.k === 'text') { const txt = new TextDecoder().decode(buf.slice(0, 400000)); return put(stage, h('pre.pvtext', txt + (buf.byteLength > 400000 ? '\n…' : ''))); }
-      url = URL.createObjectURL(new Blob([buf], { type: k.type }));
-      if (k.k === 'image') put(stage, h('img.pvimg', { src: url, alt: x.name }));
-      else if (k.k === 'pdf') put(stage, h('iframe.pvpdf', { src: url, title: x.name }));
-      else if (k.k === 'video') put(stage, h('video.pvvid', { src: url, controls: true, playsinline: true }));
-      else put(stage, h('div.pvaud', icon('file-text'), h('audio', { src: url, controls: true })));
-    } catch { if (n === turn) put(stage, none(x, t('pv_failed'))); }
-  };
-  const nav = (dir) => { if (list.length < 2) return; i = (i + dir + list.length) % list.length; show(); };
-  const prev = iconBtn('chevron-left', t('previous'), () => nav(-1), { class: 'pvnav l' }), next = iconBtn('chevron-right', t('next'), () => nav(1), { class: 'pvnav r' });
-  const d = dialog({ title: list[i].name, width: '72rem', cls: 'pv', body: [h('div.pvwrap', list.length > 1 ? prev : null, stage, list.length > 1 ? next : null), info], onclose: free });
-  d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'ArrowRight') nav(1); });
-  show();
+  const read = new Map(); // what was read is kept while the window is open: the arrows go back at once
+  const get = (x, what, ask) => { const k = what + x.part; if (!read.has(k)) { const p = ask(); read.set(k, p); p.catch(() => read.delete(k)); } return read.get(k); };
+  const save = (x) => { const l = h('a', { href: attUrl(m, x), download: x.name }); document.body.append(l); l.click(); l.remove(); };
+  KIT.open({
+    files: m.atts.map(attFile), index: start, max: 30 * 1048576, onclose: () => read.clear(),
+    source: {
+      blob: (x) => get(x, 'b', async () => { const r = await fetch(attUrl(m, x), { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) throw new Error('preview'); return r.blob(); }),
+      archive: (x) => get(x, 'a', () => api('ml.archive', null, { a: m.a, f: m.f, uid: m.uid, part: x.part }).then((r) => r.archive)),
+    },
+    info: (x) => [h('small.muted', size(x.size)), h('span.grow'), btn(t('download'), { size: 'sm', icon: 'download', href: attUrl(m, x), download: x.name })],
+    menu: (x, d) => [['download', t('download'), () => save(x)], 'nav', '-', ['x', t('close'), () => d.hide()]],
+  });
 }
 
 // ------------------------------------------------------------------ writing

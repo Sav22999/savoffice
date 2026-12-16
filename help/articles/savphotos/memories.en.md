@@ -25,7 +25,7 @@ Every day SavPhotos picks a few **memories** from your photos. They change every
 | **Trips** | A month spent in a place other than the usual one, at least a month ago |
 | **Over the years** | A person with a name (or you) in photos of different years (*Anna over the years*) |
 
-Press a memory to see its photos, with the same tools as the Photos page. The right click also offers [[new-tab]].
+Press a memory to see its photos, with the same tools as the Photos page. The right click also offers [[new-tab]]. With [[icon:clapperboard|Make a video]] you get a short video with music, already made: [The video of a memory](help:savphotos/memory-video).
 
 Birthdays, Together and Over the years use the [people](help:savphotos/people): they need face recognition and names. Trips use the [places](help:savphotos/places).
 

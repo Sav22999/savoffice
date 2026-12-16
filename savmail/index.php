@@ -9,8 +9,9 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
 // img-src https: only for the pictures of a message the person asked to see (each message is shown in a sandboxed iframe
 // without scripts, which inherits this policy); blob: for the preview of an attachment (a PDF in a frame, video, audio,
-// read as data by the app); everything else stays on this site
-header("Content-Security-Policy: default-src 'self'; script-src 'self' https://www.savaccount.eu; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://www.savaccount.eu; frame-src 'self' about: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://www.savaccount.eu; frame-ancestors 'self'");
+// read as data by the app); 'wasm-unsafe-eval' for the decoder of the HEIC photos (as in SavDrive: it lets WebAssembly
+// run, not text as code); everything else stays on this site
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.savaccount.eu; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://www.savaccount.eu; frame-src 'self' about: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://www.savaccount.eu; frame-ancestors 'self'");
 $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f) ?: 1);
 ?><!doctype html>
 <html lang="en">
@@ -31,6 +32,7 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="<?= $v('../assets/sav/sav.css') ?>">
     <link rel="stylesheet" href="../identity/identity.css?v=2">
+    <link rel="stylesheet" href="<?= $v('../assets/savoffice/preview.css') ?>">
     <link rel="stylesheet" href="<?= $v('assets/app.css') ?>">
 </head>
 <body>

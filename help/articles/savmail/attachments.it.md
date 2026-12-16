@@ -32,15 +32,17 @@ Nell’elenco, un messaggio con allegati mostra [[icon:paperclip]]. Aperto il me
 
 ## L’anteprima
 
-L’anteprima si apre in una finestra grande. Se il messaggio ha più allegati, le frecce [[previous]] e [[next]] (o [[key:Left]] e [[key:Right]]) passano agli altri. In basso c’è la dimensione e [[download]].
+L’anteprima si apre in una finestra grande, la stessa di [SavDrive](app:savdrive). Se il messaggio ha più allegati, le frecce [[previous]] e [[next]] (o [[key:Left]] e [[key:Right]]) passano agli altri. In basso c’è la dimensione e [[download]].
 
 | Tipo di file | Anteprima |
 |---|---|
-| Immagini (PNG, JPEG, GIF, WebP, SVG…) | sì |
-| PDF | sì, nel visore del browser |
+| Immagini (PNG, JPEG, GIF, WebP, SVG, HEIC, TIFF…) | sì |
+| PDF | sì, le pagine una sotto l’altra |
 | Video e audio | sì, con i comandi per riprodurli |
 | Testi (TXT, CSV, calendari, contatti, messaggi .eml…) | sì, come testo semplice |
-| Altri file (documenti di Word, archivi ZIP…) | no: scaricalo per aprirlo |
+| File di SavOffice (SavDocuments, SavSpreadsheets, SavPresentations…) | sì, l’inizio del file |
+| Archivi (ZIP, 7z, TAR…) | sì, l’elenco di ciò che contengono |
+| Altri file (documenti di Word…) | no: scaricalo per aprirlo |
 
 Un file oltre i 30 MB non ha anteprima: scaricalo.
 

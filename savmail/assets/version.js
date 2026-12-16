@@ -1,7 +1,12 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.11.0';
+export const VERSION = '0.11.1';
 
 export const CHANGES = [
+  {
+    v: '0.11.1', date: '2026-12-16', items: [
+      ['The preview of an attachment is the same window as in SavDrive: PDF pages one under the other, players for video and audio, HEIC and TIFF pictures, the files of SavDocuments, SavSpreadsheets and SavPresentations, and what is inside a ZIP, 7z or TAR archive', 'L’anteprima di un allegato è la stessa finestra di SavDrive: pagine dei PDF una sotto l’altra, lettori per video e audio, immagini HEIC e TIFF, file di SavDocuments, SavSpreadsheets e SavPresentations, e il contenuto di un archivio ZIP, 7z o TAR'],
+    ],
+  },
   {
     v: '0.11.0', date: '2026-12-16', items: [
       ['The SavOffice Vault opens SavMail, and only it: the same PIN and recovery password as in SavDrive, SavPhotos and SavAuthenticator. It comes before the first address, and if you do not have one you create it right here', 'SavMail si apre con il Vault di SavOffice, e solo con quello: stesso PIN e stessa password di ripristino di SavDrive, SavPhotos e SavAuthenticator. Viene prima del primo indirizzo e, se non ne hai uno, lo crei direttamente qui'],

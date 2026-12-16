@@ -38,6 +38,9 @@ SavPhotos has no accounts, files, space or database of its own: they are the one
 | `assets/viewer.js`    | The viewer (the preview of SavDrive, a dialog): arrows, keys, swipes, zoom, details, actions; Back closes it |
 | `assets/albums.js`    | Albums, adding to one, the link, the page of an album shared with a link                      |
 | `assets/upload.js`    | The backup: what is already there, date taken, small pictures made in the browser, the panel  |
+| `assets/memories.js`  | Memories: the strip, the page, hiding one; “Make a video” of each                              |
+| `assets/movie.js`     | The video of a memory: the one ready at once (`tasteOf`), “Customize”, the preview with its sound, download, share, save, link |
+| `assets/moviemaker.js`| How that video is made: the plan (what, when, which movement), the drawing (the same in the preview and in the file), the sound, the MP4: WebCodecs, or FFmpeg (`../assets/savoffice/ffmpeg.js`) where the browser has no H.264 or AAC encoder. Music: `../assets/savoffice/tunes.js`, written by us and played by the browser |
 | `assets/vault.js`     | The Vault section (`#/vault`) and its albums: folders of the Vault of SavDrive (`../savdrive/assets/vaultcore.js`), opened with its PIN; no previews on the server, no faces or other analysis|
 | `assets/details.js`   | The details of a photo (viewer, side panel, “All the details”) and of many chosen at once      |
 | `assets/map.js`       | The maps, drawn in the page: the small one of a photo and the world of Places (pan, zoom)      |

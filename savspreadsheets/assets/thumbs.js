@@ -23,7 +23,7 @@ export function miniSheet(s, o = {}) {
       const cell = cells[k], st = { ...(s.cols?.[colName(c)]?.s || {}), ...(s.rows?.[r]?.s || {}), ...(cell?.s || {}) }, v = o.value ? o.value(k) : cell?.v ?? null;
       const f = v === null || v === undefined ? { text: '' } : formatValue(v, st.nf, L), sp = span.get(k);
       const css = [st.b ? 'font-weight:700' : '', st.i ? 'font-style:italic' : '', st.c || f.color ? `color:${f.color || st.c}` : '', st.bg ? `background:${st.bg}` : '', `text-align:${st.ha === 'c' ? 'center' : st.ha === 'r' || (typeof v === 'number' && !st.ha) ? 'right' : 'left'}`, st.fz ? `font-size:${Math.min(2, st.fz / 10)}em` : '', st.ff ? `font-family:${FONT_STACK[st.ff]}` : '', st.bb ? `border-bottom:${st.bb.startsWith('thick') || st.bb.startsWith('medium') ? 2 : 1}px solid ${st.bb.split(' ')[1]}` : ''].filter(Boolean).join(';');
-      html += `<td${sp ? ` rowspan="${sp[0]}" colspan="${sp[1]}"` : ''} style="${css}">${esc(f.text)}</td>`;
+      html += `<td${sp ? ` rowspan="${sp[0]}" colspan="${sp[1]}"` : ''} style="${esc(css)}">${esc(f.text)}</td>`;
     }
     html += '</tr>';
   }

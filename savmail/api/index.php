@@ -706,6 +706,27 @@ switch ($r) {
         echo $p['body'];
         exit;
 
+    case 'ml.archive':
+        // What is inside an attached archive (ZIP, TAR, TAR.GZ, RAR): its index, read as SavDrive reads it, nothing extracted
+        $u = reader();
+        [$vk, $a] = mailbox($u, s($_GET, 'a', 16));
+        $im = ml_imap($u, $vk, $a);
+        [$raw] = ml_fetch_raw($im, (string)($_GET['f'] ?? 'INBOX'), (int)($_GET['uid'] ?? 0));
+        $im->logout();
+        $p = ml_part(ml_parse($raw), s($_GET, 'part', 40));
+        if (!$p) fail('not_found', 404);
+        if (!preg_match('/\.(zip|tar|tgz|gz|rar|7z)$/i', $p['filename'])) fail('bad_request', 422);
+        require_once dirname(__DIR__, 2) . '/savdrive/lib/archive.php';
+        $tmp = tempnam(sys_get_temp_dir(), 'sma');
+        if ($tmp === false) fail('server', 500);
+        try {
+            file_put_contents($tmp, $p['body']);
+            $list = archive_list($tmp, $p['filename']);
+        } finally {
+            @unlink($tmp);
+        }
+        send_json(['ok' => true, 'archive' => $list]);
+
     case 'ml.flag':
         $u = writer();
         $b = body();

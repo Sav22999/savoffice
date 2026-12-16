@@ -25,7 +25,7 @@ Ogni giorno SavPhotos sceglie dalle tue foto alcuni **ricordi**. Cambiano ogni g
 | **Viaggi** | Un mese passato in un luogo diverso dal solito, almeno un mese fa |
 | **Negli anni** | Una persona con un nome (o tu) in foto di anni diversi (*Anna negli anni*) |
 
-Premi un ricordo per vederne le foto, con gli stessi strumenti della pagina Foto. Il clic destro offre anche [[new-tab]].
+Premi un ricordo per vederne le foto, con gli stessi strumenti della pagina Foto. Il clic destro offre anche [[new-tab]]. Con [[icon:clapperboard|Crea un video]] ne fai un breve video con musica, già pronto: [Il video di un ricordo](help:savphotos/memory-video).
 
 Compleanni, Insieme e Negli anni usano le [persone](help:savphotos/people): servono il riconoscimento dei volti e dei nomi. I viaggi usano i [luoghi](help:savphotos/places).
 

@@ -27,6 +27,7 @@ import { btn, bytes, confirm, copyText, ctxAt, dialog, drop, dropBtn, empty, err
 import { getLang, t, when } from './i18n.js';
 import { S, api, lazyImg, request } from './store.js';
 import { commands, go, prefs, setPrefs } from './account.js';
+import { KIT } from './preview.js';
 import { kindOf, pickFiles, queueUploads, showSpace, upSteps, walkDrop } from './drive.js';
 
 // the keys, the names and the files (shared with the Vault albums of SavPhotos): ./vaultcore.js
@@ -448,28 +449,13 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
     download(x);
   }
   /** A picture, a video, music or a text, decrypted here and shown from memory (nothing of it goes to the server). */
-  async function preview(x) {
-    const stage = h('div.pvstage', h('sav-spinner')), info = h('div.pvinfo');
-    let url = '';
-    const d = dialog({ title: x.name, width: '72rem', cls: 'pv', body: [h('div.pvwrap', stage), info], onclose: () => { if (url) URL.revokeObjectURL(url); } });
-    // the right button on it: what its bar does, as the preview of the drive
-    d.addEventListener('contextmenu', (e) => {
-      if (!stage.contains(e.target) && !info.contains(e.target)) return;
-      e.preventDefault();
-      ctxAt(e.clientX, e.clientY, [['download', t('download'), () => download(x)], '-', ['trash-2', t('delete_forever'), () => { d.hide(); destroy([x.id]); }, { danger: true }], '-', ['x', t('close'), () => d.hide()]], { label: x.name });
+  function preview(x) {
+    KIT.open({
+      files: [x], source: { blob: getFile },
+      info: (f, d) => [h('small.muted', `${bytes(f.size)} · ${t('modified')} ${when(f.updated)}`), h('span.grow'), h('sav-badge', { variant: 'success', appearance: 'soft', pill: true }, icon('lock'), t('vault_local')),
+        btn(t('download'), { size: 'sm', icon: 'download', onclick: () => download(f) }), btn(t('delete_forever'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: () => { d.hide(); destroy([f.id]); } })],
+      menu: (f, d) => [['download', t('download'), () => download(f)], '-', ['trash-2', t('delete_forever'), () => { d.hide(); destroy([f.id]); }, { danger: true }], '-', ['x', t('close'), () => d.hide()]],
     });
-    put(info, h('small.muted', `${bytes(x.size)} · ${t('modified')} ${when(x.updated)}`), h('span.grow'), h('sav-badge', { variant: 'success', appearance: 'soft', pill: true }, icon('lock'), t('vault_local')),
-      btn(t('download'), { size: 'sm', icon: 'download', onclick: () => download(x) }), btn(t('delete_forever'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: () => { d.hide(); destroy([x.id]); } }));
-    try {
-      const blob = await getFile(x);
-      if (!d.isConnected) return;
-      const k = kindOf(x);
-      if (k.k === 'text') { const txt = await blob.slice(0, 400000).text(); put(stage, h('pre.vtext', txt + (blob.size > 400000 ? '\n…' : ''))); return; }
-      url = URL.createObjectURL(blob);
-      if (x.mime.startsWith('image/')) put(stage, h('img.pvimg', { src: url, alt: x.name }));
-      else if (x.mime.startsWith('video/')) put(stage, h('sav-video.pvvid', { src: url, label: x.name }));
-      else put(stage, h('div.pvaud', icon('music'), h('sav-audio', { src: url, label: x.name })));
-    } catch (e) { put(stage, empty('alert-triangle', x.name, errText(e))); }
   }
   const nameDialog = (title2, value, ok) => new Promise((res) => {
     let out = null;

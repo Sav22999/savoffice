@@ -32,15 +32,17 @@ In the list, a message with attachments shows [[icon:paperclip]]. With the messa
 
 ## The preview
 
-The preview opens in a large window. If the message has more attachments, the [[previous]] and [[next]] arrows (or [[key:Left]] and [[key:Right]]) go to the others. At the bottom are the size and [[download]].
+The preview opens in a large window, the same as in [SavDrive](app:savdrive). If the message has more attachments, the [[previous]] and [[next]] arrows (or [[key:Left]] and [[key:Right]]) go to the others. At the bottom are the size and [[download]].
 
 | Kind of file | Preview |
 |---|---|
-| Pictures (PNG, JPEG, GIF, WebP, SVG…) | yes |
-| PDF | yes, in the browser’s viewer |
+| Pictures (PNG, JPEG, GIF, WebP, SVG, HEIC, TIFF…) | yes |
+| PDF | yes, the pages one under the other |
 | Video and audio | yes, with the controls to play them |
 | Texts (TXT, CSV, calendars, contacts, .eml messages…) | yes, as plain text |
-| Other files (Word documents, ZIP archives…) | no: download it to open it |
+| SavOffice files (SavDocuments, SavSpreadsheets, SavPresentations…) | yes, the beginning of the file |
+| Archives (ZIP, 7z, TAR…) | yes, the list of what is inside |
+| Other files (Word documents…) | no: download it to open it |
 
 A file over 30 MB has no preview: download it.
 

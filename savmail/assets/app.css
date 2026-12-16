@@ -205,19 +205,6 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --sav-button-heigh
 .attd { display: grid; place-items: center; padding: 0 .6rem; color: var(--sav-color-text-muted); border-left: 1px solid var(--sav-color-border); }
 .attd:hover { color: var(--sav-color-primary); background: color-mix(in oklab, var(--sav-color-primary) 8%, transparent); }
 .attn { min-width: 0; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .attp small { color: var(--sav-color-text-muted); }
-/* the preview of an attachment (as in SavDrive) */
-.pv { --sav-dialog-padding: .8rem; }
-.pvwrap { position: relative; display: grid; place-items: center; min-height: 50vh; background: var(--sav-color-surface-2); border-radius: 14px; overflow: hidden; }
-.pvstage { width: 100%; display: grid; place-items: center; }
-.pvimg { max-width: 100%; max-height: 72vh; display: block; object-fit: contain; }
-.pvpdf { width: 100%; height: 72vh; border: 0; background: #fff; display: block; }
-.pvvid { width: 100%; max-height: 72vh; display: block; background: #000; }
-.pvaud { display: grid; gap: 1.2rem; justify-items: center; width: min(32rem, 100%); padding: 2rem 1rem; } .pvaud > sav-icon { font-size: 4rem; color: var(--sav-color-primary); } .pvaud audio { width: 100%; }
-.pvtext { width: 100%; max-height: 72vh; overflow: auto; margin: 0; padding: 1rem 1.2rem; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sav-color-surface); text-align: left; align-self: stretch; }
-.pvnone { display: grid; gap: .6rem; justify-items: center; text-align: center; padding: 3rem 1rem; max-width: 28rem; } .pvnone b { overflow-wrap: anywhere; }
-.tic.big { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 18px; background: var(--sav-color-surface); color: var(--sav-color-primary); font-size: 2rem; }
-.pvnav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; } .pvnav.l { left: .5rem; } .pvnav.r { right: .5rem; } .pvnav sav-button { background: color-mix(in oklab, var(--sav-color-surface) 85%, transparent); border-radius: 50%; }
-.pvinfo { display: flex; align-items: center; gap: .5rem; padding-top: .8rem; flex-wrap: wrap; }
 .unsub { margin-top: 1rem; display: flex; align-items: center; gap: .3rem; } .rquick { display: flex; gap: .5rem; margin-top: 1.4rem; flex-wrap: wrap; }
 .mfab { display: none; }
 .mfab { display: none; }
@@ -344,6 +331,5 @@ sav-avatar.logo { box-shadow: 0 0 0 1px var(--sav-color-border); border-radius: 
 /* the settings: a page of its own, without the side menu (as in the other apps of SavOffice), centred */
 .home.app.noside .hbody { grid-template-columns: minmax(0, 1fr); max-width: 1080px; }
 .sett .shd { margin: 0 0 .2rem -.6rem; }
-.pvwrap:has(.pvtext) { place-items: stretch; } .pvwrap:has(.pvtext) .pvstage { place-items: stretch; } .pvtext { min-height: 50vh; }
 /* a fixed space chosen in the bar of a message (⋮ → Customise the bars) */
 .cbar > i.bgap { width: .9rem; flex: none; }

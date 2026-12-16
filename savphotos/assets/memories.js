@@ -3,9 +3,9 @@
  * the years, people together (you and someone, or a few people). Chosen again by the server every day (photos.memories); on
  * unless turned off in the settings. A memory opens as the photos of its days (#/memory/<from>/<to>[/<country>/<place>]), of
  * its person (#/person/<id>) or of its people together (#/together/<id,id>). Each can be hidden for good: that memory, every
- * memory with one of its people, or of its place (photos.memories.hide).
+ * memory with one of its people, or of its place (photos.memories.hide), and each can become a short video (./movie.js).
  */
-import { btn, dialog, empty, errText, h, icon, iconBtn, put, toast } from './ui.js';
+import { btn, dialog, empty, errText, fail, h, icon, iconBtn, put, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { api, thumbFor } from './store.js';
 import { commands, frame, prefs } from './account.js';
@@ -54,6 +54,21 @@ export function memTitle(from, to, place) {
   return from === to ? longDate(from) : `${longDate(from)} – ${longDate(to)}`;
 }
 
+/** The photos of a memory, as photos.list filters them. */
+const memQuery = (m) => (m.kind === 'person' || m.kind === 'birthday' ? { person: m.person.id } : m.kind === 'group' ? { people: m.people.map((p) => p.id).join(',') } : { from: m.from, to: m.to, mem: 1, ...(m.place ? { place: m.place } : {}) });
+/** «Make a video» of a memory (./movie.js), with the words it begins with. */
+export async function memoryMovie(m) {
+  const { movieDialog } = await import('./movie.js');
+  const [a, b] = memText(m), sub = b.split(' · ')[0];
+  return movieDialog({ query: memQuery(m), kind: m.kind, title: m.kind === 'day' ? longDate(m.from) : m.kind === 'birthday' ? m.person.name || t('mem_you') : a, sub: m.kind === 'day' ? a : m.kind === 'birthday' ? '' : sub, dated: m.kind === 'day' || m.kind === 'trip' });
+}
+
+/** The words a video of those days begins with: "10 – 13 August 2023", and the place under it. */
+export function daysTitle(from, to) {
+  const f = new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' });
+  return from === to || !f.formatRange ? longDate(from) : f.formatRange(new Date(from + 'T12:00:00'), new Date(to + 'T12:00:00'));
+}
+
 const KIND_ICON = { day: 'calendar', trip: 'map', person: 'smile', group: 'users', birthday: 'cake' };
 
 /**
@@ -83,12 +98,15 @@ function card(m, again) {
   const a = h('a.mcard', { href: memHref(m), title: `${title} · ${sub}` },
     h('div.mmos.n' + Math.min(4, Math.max(1, cv.length)), cv.slice(0, 4).map((x) => { const im = h('img', { alt: '' }); thumbFor(x).then((u) => { im.src = u; }, () => im.classList.add('noimg')); return im; })),
     h('span.mkind', icon(KIND_ICON[m.kind] || 'heart')), h('div.mtext', h('b', title), h('small', sub)));
+  const film = () => memoryMovie(m).catch(fail), reel = iconBtn('clapperboard', t('mv_make_it'), null, { class: 'mmore mfilm' + (m.key ? ' mbeside' : '') });
+  reel.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); film(); });
+  a.append(reel);
   if (!m.key) return a;
   const hide = () => hideDialog(m, again);
   const more = iconBtn('eye-off', t('mem_hide_t'), (b, e) => { e?.preventDefault?.(); hide(); }, { class: 'mmore' });
   more.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
   a.append(more);
-  a.soMenu = () => [['folder-open', t('open_place'), () => { location.hash = memHref(m); }], ['app-window', t('new_tab'), () => window.open(a.href, '_blank', 'noopener')], '-', ['eye-off', t('mem_hide_t'), hide]];
+  a.soMenu = () => [['folder-open', t('open_place'), () => { location.hash = memHref(m); }], ['app-window', t('new_tab'), () => window.open(a.href, '_blank', 'noopener')], ['clapperboard', t('mv_make_it'), film], '-', ['eye-off', t('mem_hide_t'), hide]];
   return a;
 }
 

@@ -137,7 +137,6 @@ sav-menu-item.over, sav-breadcrumb-item.over { outline: 2px dashed var(--sav-col
 .tic.vcov .vplay sav-icon { font-size: 18px; margin-left: 2px; }
 /* a skeleton while a picture is on its way (a card, the preview), as in SavPhotos */
 .tload { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .tload::part(base) { border-radius: 0; }
-.pvstage:has(.pvload) { position: relative; min-height: 50vh; } .pvload { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .pvload::part(base) { border-radius: 10px; }
 .tic.app img { border-radius: 11px; filter: drop-shadow(0 4px 10px rgb(10 40 70 / .18)); }
 .cmarks { position: absolute; right: .45rem; bottom: .45rem; display: flex; gap: .3rem; }
 .cglobe { width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 50%; border: 0; padding: 0; background: rgb(255 255 255 / .94); color: #14202b; box-shadow: var(--sav-shadow-sm); font-size: .9rem; }
@@ -180,20 +179,7 @@ button.lnk { border: 0; background: none; padding: .15rem; border-radius: 6px; }
 .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; } .swatch { display: grid; place-items: center; height: 3.4rem; border-radius: 12px; border: 2px solid transparent; background: color-mix(in oklab, var(--fc) 14%, transparent); color: var(--fc); font-size: 1.5rem; cursor: pointer; } .swatch[aria-pressed=true] { border-color: var(--fc); } .swatch:focus-visible { outline: 2px solid var(--sav-color-focus); }
 .linkrow { display: flex; gap: .6rem; align-items: center; } .linkrow code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sav-color-surface-2); padding: .5rem .7rem; border-radius: 8px; font-size: .85rem; }
 .undo { margin-left: .6rem; }
-/* previews */
-.pv { --sav-dialog-padding: .8rem; }
-.pvwrap { position: relative; display: grid; place-items: center; min-height: 50vh; background: var(--sav-color-surface-2); border-radius: 14px; overflow: hidden; }
-/* a video keeps its custom controls at the very bottom: inset it so they are not clipped by the rounded preview (SavComponents is fine, this is only the preview frame) */
-.pvwrap:has(.pvvid) { padding: .5rem .5rem .7rem; }
-.pvstage { width: 100%; display: grid; place-items: center; }
-.pvimg { max-width: 100%; max-height: 72vh; display: block; object-fit: contain; }
-.pvpdf { width: 100%; height: 72vh; border: 0; background: #fff; display: block; }
-.pvvid { width: 100%; max-height: 72vh; }
-.pvaud { display: grid; gap: 1.2rem; justify-items: center; width: min(32rem, 100%); padding: 2rem 1rem; } .pvaud > sav-icon { font-size: 4rem; color: #86329e; } .pvaud sav-audio { width: 100%; }
-.pvtext { width: 100%; max-height: 72vh; overflow: auto; margin: 0; padding: 1rem 1.2rem; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sav-color-surface); text-align: left; align-self: stretch; }
-.pvnone { display: grid; gap: .6rem; justify-items: center; text-align: center; padding: 3rem 1rem; max-width: 28rem; } .pvnone img { border-radius: 16px; } .pvnone b { overflow-wrap: anywhere; }
-.pvnav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; } .pvnav.l { left: .5rem; } .pvnav.r { right: .5rem; } .pvnav sav-button { background: color-mix(in oklab, var(--sav-color-surface) 85%, transparent); border-radius: 50%; }
-.pvinfo { display: flex; align-items: center; gap: .5rem; padding-top: .8rem; flex-wrap: wrap; }
+/* the preview window: ../../assets/savoffice/preview.css */
 /* a shared file */
 .pubm { width: 100%; max-width: 1100px; margin: 0 auto; padding: 1rem clamp(.8rem, 3vw, 2rem) 2rem; display: grid; gap: 1rem; }
 .pubhead { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; } .pubhead h1 { font-size: 1.5rem; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -268,7 +254,7 @@ button.lnk { border: 0; background: none; padding: .15rem; border-radius: 6px; }
 @media (max-width: 640px) {
   .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
   .dhead h1 { font-size: 1.2rem; } .dhead sav-button .lbl { display: none; }
-  .offlist { grid-auto-columns: minmax(9.5rem, 1fr); } .pvpdf { height: 65vh; }
+  .offlist { grid-auto-columns: minmax(9.5rem, 1fr); }
   .urow2 { grid-template-columns: auto minmax(0, 1fr); } .ustate { grid-column: 2; flex-direction: row; }
   .credit .langs { margin-left: 0; }
 }
@@ -306,37 +292,6 @@ button.lnk { border: 0; background: none; padding: .15rem; border-radius: 6px; }
 .cprev .oview.opage { align-self: start; justify-self: center; width: 76%; margin-top: 7%; border-radius: 3px; box-shadow: 0 2px 10px rgb(0 0 0 / .14), 0 0 0 1px rgb(0 0 0 / .05); }
 .cprev .oview.oboard { align-self: stretch; height: 100%; display: grid; place-items: center; } .cprev .oview.oboard img { width: 100%; height: 100%; object-fit: cover; }
 .cprev:has(.opage), .cprev:has(.oslides) { background: color-mix(in oklab, var(--sav-color-text) 5%, var(--thumb)); }
-.pvstage > .oview.big { width: min(960px, 100%); max-height: 72vh; overflow: auto; align-self: stretch; padding: 18px; border-radius: 10px; background: color-mix(in oklab, var(--sav-color-text) 6%, var(--sav-color-surface)); }
-.pvstage > .oview.big.osheet { background: #fff; padding: 0; }
-.tprev { margin: 0; padding: .55rem .65rem; font: 9px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--sav-color-text-muted); white-space: pre; overflow: hidden; text-align: left; background: var(--sav-color-surface); }
-.dprev { margin: .5rem .9rem 0; padding: .7rem .8rem; background: #fff; color: #222; border-radius: 4px 4px 0 0; box-shadow: 0 2px 8px rgb(0 0 0 / .15); overflow: hidden; font: 7px/1.4 Georgia, serif; text-align: left; }
-.dprev b { display: block; font: 700 9px/1.25 var(--sav-font); margin: .1rem 0 .3rem; } .dprev p { margin: 0 0 .3rem; } .dprev .li::before { content: "• "; }
-.dprev.big { margin: 0 auto; width: min(46rem, 100%); padding: 2.4rem 2.6rem; font-size: 15px; line-height: 1.6; border-radius: 6px; max-height: 72vh; overflow: auto; }
-.dprev.big h2 { font: 700 1.5rem/1.2 var(--sav-font); margin: 0 0 1rem; } .dprev.big b { font-size: 1.1rem; margin: 1rem 0 .4rem; }
-.sprev { overflow: hidden; background: #fff; color: #222; } .sprev table { border-collapse: collapse; font: 8px/1.2 var(--sav-font); width: 100%; table-layout: fixed; }
-.sprev th, .sprev td { border: 1px solid #dde2e6; padding: .15rem .25rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sprev th { background: #eef2f5; color: #66727c; font-weight: 600; }
-.sprev.big { max-height: 72vh; overflow: auto; width: 100%; } .sprev.big table { font-size: 13px; table-layout: auto; } .sprev.big th, .sprev.big td { padding: .3rem .5rem; min-width: 5rem; }
-.pslide { position: relative; width: 86%; margin: auto; background: #fff; color: #222; border-radius: 4px; box-shadow: 0 2px 8px rgb(0 0 0 / .18); overflow: hidden; container-type: inline-size; align-self: center; justify-self: center; }
-.pslide span { position: absolute; overflow: hidden; line-height: 1.15; font-family: var(--sav-font); } .pslide span.ttl { font-weight: 700; }
-.pslide.big { width: min(60rem, 100%); }
-.pvnote { text-align: center; margin: .6rem 0 0; font-size: .85rem; }
-/* what is inside an archive: the window (a tree) and the cards (the first names) */
-.arcv { align-self: stretch; width: 100%; display: grid; gap: .6rem; padding: 1rem; text-align: left; }
-.ahead { display: flex; align-items: center; gap: .7rem; } .ahead .tic { font-size: 2rem; } .ahead > div { display: grid; gap: .1rem; min-width: 0; }
-.anote { display: flex; align-items: flex-start; gap: .5rem; margin: 0; padding: .55rem .8rem; border-radius: 10px; background: var(--sav-color-surface); font-size: .88rem; } .anote sav-icon { flex: none; margin-top: .15rem; color: var(--sav-color-text-muted); }
-.anote.warn { background: color-mix(in oklab, #b7791f 14%, var(--sav-color-surface)); } .anote.warn sav-icon { color: #b7791f; }
-.atree { max-height: 58vh; overflow: auto; padding: .3rem 0; border: 1px solid var(--sav-color-border); border-radius: 12px; background: var(--sav-color-surface); }
-.ar { display: grid; grid-template-columns: 1rem 1.15rem minmax(0, 1fr) auto 7.5rem; align-items: center; gap: .45rem; padding: .3rem .8rem .3rem calc(.8rem + var(--d, 0) * 1.2rem); font-size: .9rem; line-height: 1.3; }
-.ar > sav-icon { color: var(--sav-color-text-muted); } .adet > summary > sav-icon:first-of-type { color: #5f7d95; }
-summary.ar { list-style: none; cursor: pointer; border-radius: 0; } summary.ar::-webkit-details-marker { display: none; } summary.ar:hover { background: var(--sav-color-surface-2); }
-.ach { display: grid; place-items: center; color: var(--sav-color-text-muted); font-size: .8rem; } .ach sav-icon { transition: transform .15s; } .adet[open] > summary .ach sav-icon { transform: rotate(90deg); }
-.an { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .as, .ad { color: var(--sav-color-text-muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pvwrap:has(.pvnav) .arcv { padding-inline: 3.4rem; } /* the arrows to the files next to it stay outside the tree */
-@media (max-width: 600px) { .ar { grid-template-columns: 1rem 1.15rem minmax(0, 1fr) auto; } .ar .ad { display: none; } .arcv { padding: .6rem; } .pvwrap:has(.pvnav) .arcv { padding-inline: 2.8rem; } }
-.aprev { display: grid; align-content: start; gap: .2rem; padding: .6rem .7rem; overflow: hidden; background: var(--sav-color-surface); text-align: left; }
-.aprev .ar { grid-template-columns: auto minmax(0, 1fr); gap: .35rem; padding: 0; font-size: 10px; color: var(--sav-color-text-muted); } .aprev .ar sav-icon { font-size: 11px; }
-.aprev .ar.top { color: var(--sav-color-text); font-weight: 600; } .aprev .ar.more { display: block; padding-left: 1.05rem; font-style: italic; }
-.pvstage { flex-direction: column; }
 /* the panel of details */
 .ipanel { display: none; }
 .hbody.withinfo { grid-template-columns: 15rem minmax(0, 1fr) 19rem; }
@@ -373,7 +328,6 @@ sav-dialog[no-close]::part(close-button) { display: none; }
 .vspace sav-progress-bar { flex: 1 1 8rem; max-width: 16rem; }
 .venc sav-icon, .lvl sav-icon { margin-right: .25rem; }
 .vtprog { display: flex; align-items: center; gap: .6rem; margin-top: .5rem; } .vtprog sav-progress-bar { flex: 1; min-width: 8rem; }
-.vtext { margin: 0; width: 100%; max-height: 70vh; overflow: auto; padding: 1rem; font: .85rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; background: var(--sav-color-surface-2); border-radius: 12px; text-align: left; }
 @media (max-width: 640px) { .vhero { flex-direction: column; gap: .7rem; } .vlcard::part(body) { padding: 1rem; } .venc .vbt { display: none; } }
 .vpin { justify-self: start; max-width: 100%; } .vlen { justify-self: start; } .vuntil sav-icon { margin-right: .25rem; }
 @media (max-width: 640px) { .vuntil { display: none; } }

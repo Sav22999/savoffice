@@ -1,6 +1,14 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.24';
+export const VERSION = '1.3.0';
 export const CHANGES = [
+  {
+    v: '1.3.0', date: '2026-12-16', items: [
+      ['«Create a video» on every memory, and on the page of a person or of people together: a short video is ready at once, with its title, gentle zooms and passages and music, put together from those photos and videos. Choose portrait or landscape under it, and «Another version» changes photos, words and music', '«Crea un video» su ogni ricordo, e nella pagina di una persona o di più persone insieme: un breve video è subito pronto, con titolo, zoom e passaggi delicati e musica, montato con quelle foto e quei video. Sotto scegli se verticale o orizzontale, e «Un’altra versione» cambia foto, testo e musica'],
+      ['«Customize», if you want: which photos and videos, 15, 30 or 60 seconds, square too, title, words on one picture, the point a video starts from, six looks for the words with their size, place and colour, the music (five tunes free of rights, or a file of yours)', '«Personalizza», se vuoi: quali foto e video, 15, 30 o 60 secondi, anche quadrato, titolo, testo su una singola immagine, punto da cui parte un video, sei stili per il testo con dimensione, posizione e colore, la musica (cinque brani liberi da diritti, o un tuo file)'],
+      ['The video is created in your browser as a light MP4: download it, share it from your device, save it in SavPhotos or copy a link', 'Il video viene creato nel tuo browser come MP4 leggero: scaricalo, condividilo dal dispositivo, salvalo in SavPhotos o copia un link'],
+      ['Fixed: some buttons of the video player had no icon', 'Risolto: alcuni pulsanti del lettore video erano senza icona'],
+    ],
+  },
   {
     v: '1.2.24', date: '2026-12-16', items: [
       ['The Vault has a section of its own in the menu, instead of being at the bottom of the albums', 'Il Vault ha una sezione sua nel menu, invece di stare in fondo agli album'],

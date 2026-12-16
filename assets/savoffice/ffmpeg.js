@@ -10,6 +10,9 @@
  *                           attempts(info) → [{ext, way, args: (IN, OUT) => [...]}], tried in this order until one
  *                           works; info: {v, a, dur, w, h} (the codecs, the seconds and the size of the file);
  *                           length: the seconds of the result (for the progress). Gives {data, ext, way, info}
+ *   toAac(wav), toH264(jpegs, {fps, crf})
+ *                           the sound (a WAV file) as raw AAC, pictures (JPEG files) as raw H.264: for the browsers that
+ *                           cannot encode them by themselves (the mini videos of SavPhotos)
  *   stopEngine()            stops what runs now (the engine is loaded again from the cache the next time)
  *
  * The file is never copied into the memory of the engine: it is mounted read-only (WORKERFS), so long videos fit; only the
@@ -119,3 +122,24 @@ export async function run(file, name, attempts, { onProgress, length } = {}) {
     if (ff === x) { await x.unmount(dir).catch(() => {}); await x.deleteDir(dir).catch(() => {}); }
   }
 }
+
+/** One command on one file, read from where it is; gives the bytes it writes. */
+async function once(blob, ext, args) {
+  const x = await prepare(), dir = '/on' + Date.now().toString(36), out = 'on.' + ext[1];
+  await x.createDir(dir);
+  await x.mount('WORKERFS', { files: [new File([blob], 'in.' + ext[0])] }, dir);
+  logs = [];
+  try {
+    if (await x.exec(args(`${dir}/in.${ext[0]}`, out)) !== 0) throw Object.assign(new Error(logs.slice(-6).join('\n')), { code: 'convert_failed' });
+    const data = await x.readFile(out);
+    await x.deleteFile(out).catch(() => {});
+    return data;
+  } catch (e) {
+    if (ff !== x) throw Object.assign(new Error('aborted'), { code: 'aborted', silent: true });
+    throw e?.code ? e : Object.assign(new Error(String(e?.message || e)), { code: 'convert_failed' });
+  } finally {
+    if (ff === x) { await x.unmount(dir).catch(() => {}); await x.deleteDir(dir).catch(() => {}); }
+  }
+}
+export const toAac = (wav) => once(wav, ['wav', 'aac'], (i, o) => ['-i', i, '-vn', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-ac', '2', '-f', 'adts', o]);
+export const toH264 = (jpegs, { fps = 30, crf = 24 } = {}) => once(new Blob(jpegs), ['mjpeg', 'h264'], (i, o) => ['-f', 'mjpeg', '-r', String(fps), '-i', i, '-an', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', String(crf), '-bf', '0', '-pix_fmt', 'yuv420p', '-x264-params', 'slices=1', '-f', 'h264', o]);

@@ -5,7 +5,7 @@ import { getLang, setLang, t, when } from './i18n.js';
 import { S, api, lazyImg, pubThumbFor, pubUrl, pubZip } from './store.js';
 import { PLACES, applyTheme, brand, commands, credit, go, land, langButton, placeHref, reportDialog, reset, setUser, signOut, unverified, userMenu, verify, waiting } from './account.js';
 import { CHANGES, VERSION } from './version.js';
-import { pdfView } from '../../assets/savoffice/pdfview.js';
+import { KIT } from './preview.js';
 import { stuck } from '../../assets/savoffice/stuck.js';
 stuck('.dhead'); // the head of the page, stuck below the top bar: a light shadow while the page scrolls under it
 
@@ -117,11 +117,10 @@ async function shared(tok, sub = '') {
   if (info.embargo) return embargoPage(tok, info.embargo, sub);
   if (info.folder) return folderPage(tok, info);
   const f = info.file;
-  const { kindOf, bytes } = await import('./drive.js');
+  const { bytes } = await import('./drive.js');
   const { NAMES } = await import('./office.js');
-  const k = kindOf(f), src = pubUrl(tok, true);
-  const view = k.k === 'image' ? h('img.pvimg', { src, alt: f.name }) : k.k === 'pdf' ? pdfView(src, { title: f.name }) : k.k === 'video' ? h('sav-video.pvvid', { src, label: f.name }) : k.k === 'audio' ? h('div.pvaud', icon('music'), h('sav-audio', { src, label: f.name }))
-    : h('div.pvnone', f.app ? h('img', { src: `../${f.app}/icons/favicon.svg`, width: 72, height: 72, alt: '' }) : h('span.tic.big', { style: `--fc:${k.c}` }, icon(k.ic)), h('b', f.name), f.app ? h('p.muted', t('pub_app', { app: NAMES[f.app] })) : null);
+  const view = h('div.pvstage');
+  KIT.show(view, f, { source: { url: () => pubUrl(tok, true) }, alive: () => true, none: () => (f.app ? t('pub_app', { app: NAMES[f.app] || f.app }) : '') });
   // an end of availability: a live "available until … · N left" line; the file locks again when it passes
   const untilLeft = f.until ? h('b.pubuntil-left') : null;
   const untilBar = f.until ? h('div.pubuntil', icon('clock'), h('span', t('emb_until', { date: when(f.until) })), untilLeft) : null;
@@ -222,24 +221,12 @@ async function folderPage(tok, info) {
 
   /** A file of the folder in a large window; the arrows go to the files next to it. */
   function preview(x) {
-    let i = Math.max(0, files.findIndex((y) => y.id === x.id));
-    const stage = h('div.pvstage'), bar = h('div.pvinfo');
-    const show = () => {
-      const g = files[i], k = kindOf(g), src = pubUrl(tok, true, g.id);
-      d.setAttribute('label', g.name);
-      put(bar, h('small.muted', `${bytes(g.size)} · ${t('modified')} ${when(g.updated)}`), h('span.grow'), primary(t('download'), { size: 'sm', icon: 'download', href: pubUrl(tok, false, g.id), download: g.name }));
-      const none = () => h('div.pvnone', plain(g), h('b', g.name), h('p.muted', g.app ? t('pub_app', { app: NAMES[g.app] || g.app }) : t('pv_none')));
-      if (k.k === 'image') put(stage, h('img.pvimg', { src, alt: g.name, onerror: () => put(stage, none()) }));
-      else if (k.k === 'pdf') put(stage, pdfView(src, { title: g.name }));
-      else if (k.k === 'video') put(stage, h('sav-video.pvvid', { src, label: g.name }));
-      else if (k.k === 'audio') put(stage, h('div.pvaud', icon('music'), h('sav-audio', { src, label: g.name })));
-      else put(stage, none());
-    };
-    const nav = (dir) => { if (files.length < 2) return; i = (i + dir + files.length) % files.length; show(); };
-    const prev = iconBtn('chevron-left', t('previous'), () => nav(-1), { class: 'pvnav l' }), next = iconBtn('chevron-right', t('next'), () => nav(1), { class: 'pvnav r' });
-    const d = dialog({ title: x.name, width: '72rem', cls: 'pv', body: [h('div.pvwrap', files.length > 1 ? prev : null, stage, files.length > 1 ? next : null), bar] });
-    d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'ArrowRight') nav(1); });
-    show();
+    KIT.open({
+      // only what this address gives inline is shown: a text, a file of SavOffice or an archive is downloaded
+      files, index: files.findIndex((y) => y.id === x.id), source: { url: (g) => pubUrl(tok, true, g.id) },
+      none: (g) => (g.app ? t('pub_app', { app: NAMES[g.app] || g.app }) : ''),
+      info: (g) => [h('small.muted', `${bytes(g.size)} · ${t('modified')} ${when(g.updated)}`), h('span.grow'), primary(t('download'), { size: 'sm', icon: 'download', href: pubUrl(tok, false, g.id), download: g.name })],
+    });
   }
 }
 

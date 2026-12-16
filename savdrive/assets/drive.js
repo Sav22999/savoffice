@@ -15,17 +15,15 @@ import { upPanel } from '../../assets/savoffice/uppanel.js';
 import { askClash } from '../../assets/savoffice/upask.js';
 import { PLACES, brand, commands, credit, go, placeHref, prefs, setPrefs, userMenu } from './account.js';
 import { APPS, KINDS, NAMES, appOf, blankFile, openInApp } from './office.js';
-import { APP_PREVIEW, OFFICE_PREVIEW, contentView, isArchive, lazyApp, lazyFill } from './preview.js';
+import { APP_PREVIEW, KIT, OFFICE_PREVIEW, SOURCE, isArchive, kindOf, lazyApp, lazyFill } from './preview.js';
 import { tempDialog, tempView } from './temp.js';
 import { shareLevels } from '../../assets/savoffice/levels.js';
 import { did, historyDialog, HISTORY_ICON, undoKeys, undoSetup, undoText } from '../../assets/savoffice/undo.js';
-import { pdfView } from '../../assets/savoffice/pdfview.js';
 
 // ------------------------------------------------------------------ small helpers
 
-export { bytes }; // lives in ui.js (the previews use it too); app.js takes it from here
+export { bytes, kindOf }; // lives in ui.js (the previews use it too); app.js takes it from here
 const ext = (name) => (/\.([a-z0-9]+)$/i.exec(name || '')?.[1] || '').toLowerCase();
-/** What a file is, for its icon, its colour and how it can be shown. */
 /**
  * Which kinds of files show what is inside them in the cards (Settings → My drive). Off by default (it is slower), except
  * the pictures peeking out of the folders; the old single switch (previews: true) turns them all on.
@@ -36,33 +34,6 @@ export function previewOn(kind) {
   if (p === true) return true;
   if (p && typeof p === 'object' && typeof p[kind] === 'boolean') return p[kind];
   return kind === 'folders';
-}
-/*
- * Media detected like SavPhotos: the MIME decides first; when it is missing or generic (octet-stream) the extension does.
- * Every image/* and video/* and audio/* is shown (the browser decides what it can actually play), so what SavPhotos opens
- * SavDrive opens too (SVG stays a file: it is blocked inline by the sandbox). Images the browser cannot draw (HEIC…) fall
- * back to the server thumbnail in the viewer.
- */
-const EXT_IMG = /^(png|jpe?g|gif|webp|avif|bmp|heic|heif|tiff?)$/;
-const EXT_VIDEO = /^(mp4|mov|m4v|3gp|3gpp|webm|mkv|avi|ogv)$/;
-const EXT_AUDIO = /^(mp3|wav|ogg|oga|flac|m4a|aac|opus)$/;
-const genericMime = (m) => !m || m === 'application/octet-stream' || m === 'binary/octet-stream';
-export function kindOf(it) {
-  if (it.kind === 'folder') return { ic: 'folder', c: it.color || '#5f7d95', k: 'folder' };
-  const m = (it.mime || '').toLowerCase(), e = ext(it.name), g = genericMime(m);
-  if (it.app || appOf(it.name)) return { ic: 'file', c: '#0a6fb0', k: 'office' };
-  if (m === 'image/svg+xml' || (g && e === 'svg')) return { ic: 'file-image', c: '#c45a0c', k: 'file' };
-  if (m.startsWith('image/') || (g && EXT_IMG.test(e))) return { ic: 'file-image', c: '#c45a0c', k: 'image' };
-  if (m.startsWith('video/') || (g && EXT_VIDEO.test(e))) return { ic: 'file-video', c: '#c93a2f', k: 'video' };
-  if (m.startsWith('audio/') || (g && EXT_AUDIO.test(e))) return { ic: 'file-audio', c: '#86329e', k: 'audio' };
-  if (m === 'application/pdf' || (g && e === 'pdf')) return { ic: 'file-text', c: '#c62f3b', k: 'pdf' };
-  if (/^(xlsx|xls|ods|csv|tsv)$/.test(e)) return { ic: 'table-2', c: '#4d7c0f', k: e === 'csv' || e === 'tsv' ? 'text' : 'file' };
-  if (/^(pptx|ppt|odp|key)$/.test(e)) return { ic: 'presentation', c: '#6d3bef', k: 'file' };
-  if (/^(docx|doc|odt|rtf|pages|epub)$/.test(e)) return { ic: 'file-text', c: '#1f56d1', k: 'file' };
-  if (/^(zip|rar|7z|tar|gz|tgz|bz2|xz)$/.test(e)) return { ic: 'file-archive', c: '#7b5434', k: 'file' };
-  if (/^(json|js|mjs|ts|html|htm|css|xml|php|py|java|c|cpp|h|rb|go|rs|sh|yml|yaml|sql|kt|swift)$/.test(e)) return { ic: 'file-code', c: '#0b7a87', k: 'text' };
-  if (m.startsWith('text/') || /^(txt|md|log|ini|cfg)$/.test(e)) return { ic: 'file-text', c: '#55646f', k: 'text' };
-  return { ic: 'file', c: '#55646f', k: 'file' };
 }
 const appIcon = (app, size = 40) => h('img', { src: `../${app}/icons/favicon.svg`, alt: '', width: size, height: size, class: 'appic' });
 const FOLDER_COLORS = ['', '#0a6fb0', '#13a079', '#c45a0c', '#c93a2f', '#86329e', '#c2307a', '#b7791f', '#55646f'];
@@ -1562,78 +1533,30 @@ export async function home(root, a, b, c) {
     if (x.shared) api('node.share', { id: x.id, on: true }).then((r) => { x.linkAdd = !!r.add; drawShare(r.token, r.release); }).catch(fail); else drawShare(null);
   }
 
-  /** A file in a large window: pictures, PDF, video, audio and text are shown; the arrows go to the files next to it. */
+  /** A file in the preview window (../../assets/savoffice/preview.js); the arrows go to the files next to it. */
   function preview(x) {
-    const files = sorted(data.items).filter((y) => y.kind === 'file');
-    let i = Math.max(0, files.findIndex((y) => y.id === x.id));
-    const stage = h('div.pvstage'), info = h('div.pvinfo');
-    const show = async () => {
-      const f = files[i] || x, k = kindOf(f), app = f.app || appOf(f.name), src = fileUrl(f.id, true);
-      opened(f);
-      d.setAttribute('label', f.name);
-      const moreB = where === 'trash' ? null : drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', square: true, size: 'sm' }), () => menuOf(f), { placement: 'top-end', label: f.name });
-      put(info, h('small.muted', `${bytes(f.size)} · ${t('modified')} ${when(f.updated)}`), h('span.grow'),
-        app && where !== 'trash' ? primary(t('open_in', { app: NAMES[app] }), { size: 'sm', icon: 'external-link', onclick: () => openApp(f) }) : null,
-        !app && where !== 'trash' && ext(f.name) === 'pdf' ? primary(t('pdf_open'), { size: 'sm', icon: 'external-link', onclick: () => openPdf(f) }) : null,
-        where !== 'trash' && canEditMedia(f) ? btn(h('span.lbl', t('edit_media')), { size: 'sm', icon: 'sliders-horizontal', label: t(k.k === 'video' ? 'edit_video' : 'edit_image'), onclick: () => editMedia(f, d) }) : null,
-        btn(t('download'), { size: 'sm', icon: 'download', onclick: () => download(f) }),
-        can(f, 'delete') && where !== 'trash' ? btn(t('to_trash'), { size: 'sm', icon: 'trash', variant: 'danger', appearance: 'outline', onclick: () => { d.hide(); trash([f.id]); } }) : null, moreB);
-      if (k.k === 'image') {
-        // a skeleton until the picture has arrived (as in SavPhotos)
-        const spin = h('sav-skeleton.pvload', { shape: 'rect', 'aria-hidden': 'true' });
-        // a picture the browser cannot draw (HEIC, TIFF…): the small picture the server made, then the "no preview" note
-        const fallback = () => put(stage, h('img.pvimg', { src: thumbUrl(f.id, f.updated), alt: f.name, onload: () => spin.remove(),
-          onerror: () => { spin.remove(); put(stage, h('div.pvnone', h('span.tic.big', { style: `--fc:${k.c}` }, icon(k.ic)), h('b', f.name), h('p.muted', t('pv_none')))); } }), spin);
-        // a HEIC or TIFF this browser cannot draw: the file is decoded here (../../assets/savoffice/decode.js); the server's small
-        // picture only if that fails
-        const heic = async () => {
-          try {
-            const res = await fetch(src, { credentials: 'same-origin' });
-            if (!res.ok) throw new Error('heic');
-            const blob = await res.blob();
-            const jpg = await decodeJpeg(blob, f.mime, f.name, 4096, 0.9);
-            if (!stage.contains(im)) return; // another file is shown meanwhile
-            im.src = URL.createObjectURL(jpg);
-            if (can(f, 'write')) thumbFor(f.id, f.updated).catch(() => decodeJpeg(blob, f.mime, f.name, 480, 0.8).then((b) => sendCover(f.id, b))).catch(() => {});
-          } catch { if (stage.contains(im)) fallback(); }
-        };
-        const bad = () => (canDecode(f.mime, f.name) && !im.dataset.heic ? (im.dataset.heic = '1', heic()) : fallback());
-        const im = h('img.pvimg', { src, alt: f.name, onload: () => spin.remove(), onerror: bad });
-        put(stage, im, spin);
-        if (im.complete && !im.naturalWidth) bad();
-        else if (im.complete) spin.remove();
-      }
-      else if (k.k === 'pdf') put(stage, pdfView(src, { title: f.name }));
-      else if (k.k === 'video') {
-        put(stage, h('sav-video.pvvid', { src, label: f.name }));
+    const files = sorted(data.items).filter((y) => y.kind === 'file'), i = files.findIndex((y) => y.id === x.id), live = where !== 'trash';
+    const appFor = (f) => f.app || appOf(f.name), pdf = (f) => !appFor(f) && live && ext(f.name) === 'pdf';
+    KIT.open({
+      files: i < 0 ? [x] : files, index: i, source: SOURCE,
+      onshow: (f) => {
+        opened(f);
         // opened without a cover (uploaded before, or from another app): made now from one frame, for its card
-        if (can(f, 'write')) thumbFor(f.id, f.updated).catch(() => videoCover(src).then((b) => b && sendCover(f.id, b))).catch(() => {});
-      }
-      else if (k.k === 'audio') put(stage, h('div.pvaud', icon('music'), h('sav-audio', { src, label: f.name })));
-      else if (k.k === 'text' || OFFICE_PREVIEW.includes(ext(f.name)) || isArchive(f.name)) {
-        // the first part of a text or JSON file; a document, spreadsheet or presentation of SavOffice drawn as it begins;
-        // what is inside an archive (its index, read by the server without extracting)
-        put(stage, h('sav-spinner'));
-        try { const v = await contentView(f, true); put(stage, v || h('div.pvnone', appIcon(app, 72), h('b', f.name), h('p.muted', t('pv_app', { app: NAMES[app] })))); if (v && app) stage.append(h('p.pvnote.muted', t('pv_office', { app: NAMES[app] }))); } catch { put(stage, empty(k.ic, f.name, t('err_network'))); }
-      } else if ((f.mime || '').startsWith('image/')) {
-        // a picture the browser cannot show (HEIC…): the small picture of the server, if it could make one
-        put(stage, h('img.pvimg', { src: thumbUrl(f.id, f.updated), alt: f.name, onerror: () => put(stage, h('div.pvnone', h('span.tic.big', { style: `--fc:${k.c}` }, icon(k.ic)), h('b', f.name), h('p.muted', t('pv_none')))) }));
-      } else put(stage, h('div.pvnone', app ? appIcon(app, 72) : h('span.tic.big', { style: `--fc:${k.c}` }, icon(k.ic)), h('b', f.name), h('p.muted', app ? t('pv_app', { app: NAMES[app] }) : t('pv_none'))));
-    };
-    const nav = (dir) => { if (files.length < 2) return; i = (i + dir + files.length) % files.length; show(); };
-    const prev = iconBtn('chevron-left', t('previous'), () => nav(-1), { class: 'pvnav l' }), next = iconBtn('chevron-right', t('next'), () => nav(1), { class: 'pvnav r' });
-    const d = dialog({ title: x.name, width: '72rem', cls: 'pv', body: [h('div.pvwrap', files.length > 1 ? prev : null, stage, files.length > 1 ? next : null), info] });
-    d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'ArrowRight') nav(1); });
-    // the right button on the preview: what can be done with this file
-    d.addEventListener('contextmenu', (e) => {
-      if (!stage.contains(e.target) && !info.contains(e.target)) return;
-      e.preventDefault();
-      const f = files[i] || x, app = f.app || appOf(f.name);
-      ctxAt(e.clientX, e.clientY, [app && where !== 'trash' ? ['external-link', t('open_in', { app: NAMES[app] }), () => openApp(f)] : null, !app && where !== 'trash' && ext(f.name) === 'pdf' ? ['external-link', t('pdf_open'), () => openPdf(f)] : null, where !== 'trash' && can(f, 'read') && convertible(f) ? ['arrow-right-left', t('cv_with'), () => convertWith([f])] : null, where !== 'trash' && can(f, 'read') && compressible(f) ? ['shrink', t('cp_with'), () => compressWith([f])] : null, ['download', t('download'), () => download(f)],
-        files.length > 1 ? '-' : null, files.length > 1 ? ['chevron-left', t('previous'), () => nav(-1)] : null, files.length > 1 ? ['chevron-right', t('next'), () => nav(1)] : null,
-        can(f, 'delete') && where !== 'trash' ? '-' : null, can(f, 'delete') && where !== 'trash' ? ['trash', t('to_trash'), () => { d.hide(); trash([f.id]); }, { danger: true }] : null, '-', ['x', t('close'), () => d.hide()]], { label: f.name });
+        if (kindOf(f).k === 'video' && can(f, 'write')) thumbFor(f.id, f.updated).catch(() => videoCover(fileUrl(f.id, true)).then((b) => b && sendCover(f.id, b))).catch(() => {});
+      },
+      // a HEIC or TIFF decoded here: its small picture is made too, for its card
+      decoded: (f, blob) => { if (can(f, 'write')) thumbFor(f.id, f.updated).catch(() => decodeJpeg(blob, f.mime, f.name, 480, 0.8).then((b) => sendCover(f.id, b))).catch(() => {}); },
+      info: (f, d) => [h('small.muted', `${bytes(f.size)} · ${t('modified')} ${when(f.updated)}`), h('span.grow'),
+        appFor(f) && live ? primary(t('open_in', { app: NAMES[appFor(f)] }), { size: 'sm', icon: 'external-link', onclick: () => openApp(f) }) : null,
+        pdf(f) ? primary(t('pdf_open'), { size: 'sm', icon: 'external-link', onclick: () => openPdf(f) }) : null,
+        live && canEditMedia(f) ? btn(h('span.lbl', t('edit_media')), { size: 'sm', icon: 'sliders-horizontal', label: t(kindOf(f).k === 'video' ? 'edit_video' : 'edit_image'), onclick: () => editMedia(f, d) }) : null,
+        btn(t('download'), { size: 'sm', icon: 'download', onclick: () => download(f) }),
+        can(f, 'delete') && live ? btn(t('to_trash'), { size: 'sm', icon: 'trash', variant: 'danger', appearance: 'outline', onclick: () => { d.hide(); trash([f.id]); } }) : null,
+        live ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', square: true, size: 'sm' }), () => menuOf(f), { placement: 'top-end', label: f.name }) : null],
+      menu: (f, d) => [appFor(f) && live ? ['external-link', t('open_in', { app: NAMES[appFor(f)] }), () => openApp(f)] : null, pdf(f) ? ['external-link', t('pdf_open'), () => openPdf(f)] : null,
+        live && can(f, 'read') && convertible(f) ? ['arrow-right-left', t('cv_with'), () => convertWith([f])] : null, live && can(f, 'read') && compressible(f) ? ['shrink', t('cp_with'), () => compressWith([f])] : null, ['download', t('download'), () => download(f)], 'nav',
+        ...(can(f, 'delete') && live ? ['-', ['trash', t('to_trash'), () => { d.hide(); trash([f.id]); }, { danger: true }]] : []), '-', ['x', t('close'), () => d.hide()]],
     });
-    show();
   }
 
   await load(q);

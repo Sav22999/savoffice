@@ -67,7 +67,8 @@ SavOffice. <https://www.savoffice.eu/savmail/>
 - **Messages are shown in an iframe sandboxed without scripts**, after `ml_sanitize()` (allow-list of tags and
   attributes; no scripts, frames, forms, SVG, event handlers, `javascript:` links). Pictures from the internet are held
   back until the person asks (or chose "always" for a sender). Attachments are always downloaded, never shown from this
-  address (`Content-Type: application/octet-stream`, CSP sandbox).
+  address (`Content-Type: application/octet-stream`, CSP sandbox); their preview (`../assets/savoffice/preview.js`, shared
+  with SavDrive) is drawn by the page from those bytes, and nothing in a file can run or call another site.
 - **No SSRF**: mail servers only on the known mail ports, always with TLS (SSL or STARTTLS, certificate checked), never
   on private or reserved addresses. `$savmail_private_hosts = true` lifts this only for tests on a computer.
 - Rate limits: unlocking (per IP and per account), adding addresses, finding settings, sending (300 an hour).

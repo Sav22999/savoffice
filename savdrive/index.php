@@ -27,6 +27,7 @@ $space = savspace_size(savspace_default()); // the space of a new account, as th
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="<?= $v('../assets/sav/sav.css') ?>">
     <link rel="stylesheet" href="../identity/identity.css?v=2">
+    <link rel="stylesheet" href="<?= $v('../assets/savoffice/preview.css') ?>">
     <link rel="stylesheet" href="<?= $v('assets/app.css') ?>">
 </head>
 <body>

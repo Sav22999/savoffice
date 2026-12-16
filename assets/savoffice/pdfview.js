@@ -2,7 +2,7 @@
  * A PDF shown in a page of SavOffice (SavDrive's preview, the pages of its share links) with the engine of SavPdfs
  * (its pdf.js, ../../savpdfs/vendor), not with the viewer of the browser: the same pages, the same look, in every browser.
  *
- *   pdfView(src, { title }) -> an element: a small bar (page n of N, − zoom +, fit the width) over the pages.
+ *   pdfView(src, { title }) -> an element (src: an address of this site, or the bytes as a Blob): a small bar (page n of N, − zoom +, fit the width) over the pages.
  *
  * The pages are placeholders of the right size; only the ones near the view are drawn, at the zoom of the moment and the
  * pixels of the screen, and the far ones are let go. Ctrl and the wheel (the trackpad's pinch too) zoom. When SavPdfs is
@@ -83,7 +83,7 @@ export function pdfView(src, { title = '' } = {}) {
 
   const fallback = () => { // no SavPdfs on this server: the browser's viewer, as before
     close();
-    const f = el('iframe', 'pvpdf'); f.src = src; f.title = title; f.style.cssText = 'border:0;width:100%;height:100%;flex:1;background:#fff';
+    const f = el('iframe', 'pvpdf'); f.src = src instanceof Blob ? URL.createObjectURL(src) : src; f.title = title; f.style.cssText = 'border:0;width:100%;height:100%;flex:1;background:#fff';
     box.querySelector('.so-pv-bar').hidden = true;
     pages.replaceWith(f);
   };
@@ -145,7 +145,7 @@ export function pdfView(src, { title = '' } = {}) {
     let L;
     try { L = await pdfjs(); } catch { return fallback(); }
     try {
-      const task = L.getDocument({ url: src, isEvalSupported: false, enableXfa: false, disableRange: true, disableStream: true });
+      const task = L.getDocument({ ...(src instanceof Blob ? { data: await src.arrayBuffer() } : { url: src }), isEvalSupported: false, enableXfa: false, disableRange: true, disableStream: true });
       let locked = false;
       task.onPassword = () => { locked = true; task.destroy(); };
       try { doc = await task.promise; } catch (e) { if (locked || e?.name === 'PasswordException') return note(tr('locked')); throw e; }

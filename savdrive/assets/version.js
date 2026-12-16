@@ -1,7 +1,15 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.21';
+export const VERSION = '1.2.22';
 
 export const CHANGES = [
+  {
+    v: '1.2.22', date: '2026-12-16', items: [
+      ['The preview of a file is now shared with SavMail: the same window in both', 'L’anteprima di un file ora è condivisa con SavMail: la stessa finestra in entrambe'],
+      ['Fixed: the arrows of the preview could not be seen over a white page, and a double click on a picture tinted it', 'Risolto: le frecce dell’anteprima non si vedevano sopra una pagina bianca, e un doppio clic su un’immagine la colorava'],
+      ['Fixed: some buttons of the video and audio players had no icon', 'Risolto: alcuni pulsanti dei lettori video e audio erano senza icona'],
+      ['Safer previews of SavOffice files: one made on purpose can no longer make the page ask anything of another site', 'Anteprime dei file di SavOffice più sicure: un file creato apposta non può più far contattare un altro sito alla pagina'],
+    ],
+  },
   {
     v: '1.2.21', date: '2026-12-16', items: [
       ['The Vault is now made and looked after from SavPhotos, SavAuthenticator and SavMail too; deleting or resetting it also says what happens to SavMail', 'Il Vault ora si crea e si gestisce anche da SavPhotos, SavAuthenticator e SavMail; eliminarlo o ripristinarlo dice anche cosa succede a SavMail'],
