@@ -10,6 +10,7 @@ name: SavOffice desktop
 
 on:
   push:
+    branches: ['**'] # not the tags: a filter on paths does not hold for them, and every Android release makes one
     paths: ['desktop/**', '.github/workflows/savoffice-desktop.yml']
   workflow_dispatch:
     inputs:
