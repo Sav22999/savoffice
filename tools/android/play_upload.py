@@ -5,7 +5,7 @@ Used by .github/workflows/savoffice-android.yml. Needs the environment variable 
 a Google Cloud service account invited to Play Console with release permission on the app) and the official Google
 libraries (pip install google-api-python-client google-auth).
 The package name comes from <app>/android/app/build.gradle.kts (for the apps of SavOffice:
-mobile/android/<app>/app/build.gradle.kts), the release notes (en-GB, it-IT) from the newest entry of
+mobile/android/<app>/app/build.gradle.kts), the release notes (en-US, it-IT) from the newest entry of
 <app>/releases.js (SavOffice: mobile/android/releases.js, the same for the whole suite), cut to the 500
 characters Play allows.
     python3 tools/android/play_upload.py <app folder> --notes      prints the notes only (no upload, no key needed)
@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-LANGS = {'en-GB': 'en', 'it-IT': 'it'}
+LANGS = {'en-US': 'en', 'it-IT': 'it'}
 LIMIT = 500
 
 
