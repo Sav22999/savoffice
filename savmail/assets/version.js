@@ -1,7 +1,14 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.11.1';
+export const VERSION = '1.0.0';
 
 export const CHANGES = [
+  {
+    v: '1.0.0', date: '2026-12-16', items: [
+      ['SavMail 1.0: the tests are over', 'SavMail 1.0: la fase di prova è finita'],
+      ['Your addresses from any provider in one place: one inbox for all of them, or each with its own folders', 'I tuoi indirizzi di qualsiasi provider in un solo posto: un’unica posta in arrivo per tutti, oppure ciascuno con le sue cartelle'],
+      ['Closed by the SavOffice Vault, with senders that cannot see when you read and attachments previewed in the app', 'Chiusa dal Vault di SavOffice, con mittenti che non vedono quando leggi e allegati in anteprima nell’app'],
+    ],
+  },
   {
     v: '0.11.1', date: '2026-12-16', items: [
       ['The preview of an attachment is the same window as in SavDrive: PDF pages one under the other, players for video and audio, HEIC and TIFF pictures, the files of SavDocuments, SavSpreadsheets and SavPresentations, and what is inside a ZIP, 7z or TAR archive', 'L’anteprima di un allegato è la stessa finestra di SavDrive: pagine dei PDF una sotto l’altra, lettori per video e audio, immagini HEIC e TIFF, file di SavDocuments, SavSpreadsheets e SavPresentations, e il contenuto di un archivio ZIP, 7z o TAR'],

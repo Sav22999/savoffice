@@ -86,13 +86,6 @@ Nothing to fill in when SavSchedules is installed. Then:
   `$microsoft_client_id` and `$microsoft_client_secret` in `savmail/credentials.php`.
 - Gmail, Yahoo and iCloud work with a password for apps (the app explains how): no setup on the server.
 
-## Publishing (when the tests are done)
-
-1. Remove the `noindex`: `X-Robots-Tag` and `<meta name="robots">` in `index.php`, the block at the end of `.htaccess`.
-2. List it: `assets/savoffice/savoffice.js` (both `APPS` lists), `index.php` (its card, category and links),
-   `data/projects.php`, `data/services.php` (the status page), the sitemap.
-3. Version 1.0.0 in `assets/version.js`, and the screenshots of the store pages like the other apps.
-
 ## Local tests
 
 A throwaway database and a test mail server (GreenMail: `java -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap
