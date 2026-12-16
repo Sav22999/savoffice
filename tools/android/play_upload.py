@@ -1,7 +1,7 @@
 """
 Uploads a signed .aab to Google Play Console as a DRAFT release (nothing is sent for review, nothing reaches users):
     python3 tools/android/play_upload.py <app folder> <file.aab> <track>        track: production | internal
-Used by .github/workflows/android-release.yml. Needs the environment variable PLAY_SERVICE_ACCOUNT_JSON (the JSON key of
+Used by .github/workflows/savoffice-android.yml. Needs the environment variable PLAY_SERVICE_ACCOUNT_JSON (the JSON key of
 a Google Cloud service account invited to Play Console with release permission on the app) and the official Google
 libraries (pip install google-api-python-client google-auth).
 The package name comes from <app>/android/app/build.gradle.kts (for the apps of SavOffice:
@@ -22,7 +22,7 @@ LANGS = {'en-GB': 'en', 'it-IT': 'it'}
 LIMIT = 500
 
 
-SAVOFFICE = os.path.join(ROOT, 'savoffice', 'mobile', 'android')
+SAVOFFICE = os.path.join(ROOT, 'mobile', 'android')
 
 
 def project(app):
