@@ -259,5 +259,11 @@ function fromJson(j, res) {
 
 /** The same code twice (same secret and kind): an import does not add it again. */
 export const sameCode = (a, b) => a.secret === b.secret && a.type === b.type;
+/**
+ * The codes that open SavOffice itself: kept only here, they are behind the very door they open. 'office' = the two-step
+ * verification of SavOffice (email and password), 'account' = the one of SavAccount, '' = any other code. Told by the name:
+ * both write theirs in the QR code; by hand people may write it too, or the name of an app.
+ */
+export const opensSavOffice = (x) => ({ account: 'account', authenticator: 'account', office: 'office' })[(String(x?.issuer || '').trim() || String(x?.account || '')).match(/(?:^|[^a-z])sav[\s._-]*(account|office|authenticator)(?![a-z])/i)?.[1].toLowerCase()] || '';
 /** A text that can be compared without accents and case. */
 export const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

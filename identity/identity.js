@@ -1,6 +1,6 @@
 /*
  * Sign in with SavAccount, and the questions of identity.php: "this address already has an account, is it yours?", the
- * end of a new account, the ways of signing in. Shared by the projects with accounts: each one calls Identity.setup().
+ * end of a new account, the ways of signing in, the second step (twostep.js). Shared by the projects with accounts: each one calls Identity.setup().
  */
 window.Identity = (() => {
     'use strict';
@@ -36,6 +36,7 @@ window.Identity = (() => {
             create: 'Crea account',
             must_accept: 'Per continuare devi accettare.',
             methods: 'Metodi di accesso',
+            two_step: 'Verifica in due passaggi', two_step_t: 'Una seconda conferma quando entri con email e password: un codice o una passkey.', two_step_go: 'Configura',
             methods_text: 'I modi in cui puoi accedere a {app}. Ne deve restare sempre almeno uno.',
             set: 'Impostata',
             not_set: 'Non impostata',
@@ -102,6 +103,7 @@ window.Identity = (() => {
             create: 'Create account',
             must_accept: 'You need to accept to continue.',
             methods: 'Sign-in methods',
+            two_step: 'Two-step verification', two_step_t: 'A second confirmation when you sign in with email and password: a code or a passkey.', two_step_go: 'Set up',
             methods_text: 'The ways you can sign in to {app}. At least one must always remain.',
             set: 'Set',
             not_set: 'Not set',
@@ -175,7 +177,7 @@ window.Identity = (() => {
         const init = {method: body ? 'POST' : 'GET', headers, credentials: 'same-origin', cache: 'no-store'};
         if (body) {
             headers['Content-Type'] = 'application/json';
-            if (/^auth\.methods/.test(route) || body.mode === 'connect') {
+            if (/^auth\.(methods|2fa\.(?!verify))/.test(route) || body.mode === 'connect') {
                 const me = await call('auth.me');
                 if (me.csrf) headers['X-CSRF-Token'] = me.csrf;
             }
@@ -273,10 +275,21 @@ window.Identity = (() => {
         const finish = async (b, body) => {
             say(m, '');
             try {
-                await busy(b, () => call('auth.link', {...cfg.body(), ...(cfg.invite ? {inviteCode: cfg.invite()} : {}), ...body}));
+                await busy(b, async () => {
+                    try {
+                        await call('auth.link', {...cfg.body(), ...(cfg.invite ? {inviteCode: cfg.invite()} : {}), ...body});
+                    } catch (e) {
+                        if (e.code !== 'second_step') throw e;
+                        done = true; // closing this window must not forget what is being joined
+                        w.close();
+                        await second(e.data, {onCancel: () => call('auth.link.cancel', {}).catch(() => {})});
+                    }
+                });
                 done = true;
                 if (cfg.next) location.replace(cfg.next); else location.reload();
             } catch (e) {
+                if (e.code === 'second_cancelled') return;
+                if (!w.d.isConnected) return note(errText(e));
                 if (e.code === 'link_expired') {
                     w.body.replaceChildren(el('p', {}, errText(e)), el('div', {class: 'idl-row'}, button(t('close'), () => w.close(), 'main')));
                     return;
@@ -517,6 +530,34 @@ window.Identity = (() => {
         return b;
     }
 
+    // ---------- the second step (two-step verification): its windows are in twostep.js, loaded only when they are needed
+    let mail = '';
+    const kit = {
+        el, open, button, message, say, field, busy, note, errText,
+        call: (route, body) => call(route, body),
+        lang: () => (String(cfg.lang()).slice(0, 2) === 'it' ? 'it' : 'en'),
+        email: () => mail,
+        /** A QR code as SVG, drawn in the page (the library of SavAuthenticator). */
+        qr: async (text) => {
+            if (!window.qrcode) await new Promise((res, rej) => document.head.append(el('script', {src: base + '../savauthenticator/vendor/qrcode.js', onload: res, onerror: rej})));
+            const q = window.qrcode(0, 'M');
+            q.addData(text);
+            q.make();
+            return q.createSvgTag({cellSize: 4, margin: 4, scalable: true});
+        },
+    };
+    const steps = () => import(base + 'twostep.js?v=1');
+    /** What the API answered to a sign-in: the same answer as without a second step, after it ({error: "second_step"} only). */
+    const second = async (answer, o) => (await steps()).second(kit, answer, o);
+    async function twoStep() {
+        try {
+            mail = (await call('auth.me')).user?.email || '';
+            await (await steps()).manage(kit);
+        } catch (e) {
+            note(errText(e));
+        }
+    }
+
     async function arrive() {
         if (arrival === null || arrival === 'in') return;
         if (arrival === 'link' || arrival === 'signup') {
@@ -543,7 +584,7 @@ window.Identity = (() => {
             Object.assign(cfg, o);
             if (document.readyState === 'complete') arrive(); else addEventListener('load', arrive, {once: true});
         },
-        button: savButton, link, methods, start,
+        button: savButton, link, methods, start, second, twoStep,
         /** For the error of a Google sign-in: true when it has been handled here. */
         handle(e) {
             const d = e && (e.data || e);

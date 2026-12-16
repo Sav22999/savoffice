@@ -24,7 +24,8 @@ When you open the app, the **Open the Vault** window asks for the PIN, with the 
 
 ![Open the Vault](img:savauthenticator/vault-unlock "The Open the Vault window, with the PIN and I forgot the PIN")
 
-- Tick **Remember for 30 minutes in every app** not to be asked again meanwhile, here and in the other apps that use the Vault, also after a reload. The PIN is never saved; [[lock-vault]] ends it everywhere ([how it works](help:savdrive/vault)).
+- Turn on **Remember for 30 minutes in every app** not to be asked again meanwhile, here and in the other apps that use the Vault, also after a reload. The PIN is never saved; [[lock-vault]] ends it everywhere ([how it works](help:savdrive/vault)).
+- To open it without typing the PIN, with your fingerprint, your face or a passkey, press **Set up** in [[menu:Settings > Security > Fingerprint, face and passkeys]]: it holds in every app that uses the Vault ([how it works](help:savdrive/vault)). The PIN always works too.
 - With a wrong PIN you read **Wrong PIN.**: try again.
 - If you close the window, the page says **Your codes are locked in the Vault**, with how many codes there are: press [[unlock]] whenever you want.
 - If you forgot the PIN, press **I forgot the PIN** and type the **Recovery password**: the 32 letters and digits shown when you made the Vault. Then choose a new PIN in [[menu:Settings > Security > PIN and recovery password]] › **Change the PIN** › **I forgot the PIN**.

@@ -166,6 +166,8 @@ export async function api(route, body, query = '') {
         S.csrf = '';
         window.dispatchEvent(new HashChangeEvent('hashchange'));
     }
+    // two-step verification: its window (../../identity/twostep.js), then the answer of the sign-in as usual
+    if (data.error === 'second_step' && window.Identity?.second) data = await window.Identity.second(data);
     if (!data.ok && data.error !== 'needs_signup') throw Object.assign(new ApiError(data.error || 'server', res.status, data.detail), {data});
     return data;
 }

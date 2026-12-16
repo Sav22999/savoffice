@@ -74,16 +74,18 @@ export async function unlock(quiet = false) {
     await vaults.setupDialog({ why: t('va_setup_text'), opened: async (mk, until) => { st = await vapi('vault.state'); await openWith(mk, false, until); } });
     return V.K ? true : unlock(true);
   }
+  // the fingerprint or the passkey, where this device has one (../../savdrive/assets/vaultkeys.js); closed, the PIN
+  if (await vaults.openNow(st, (mk) => openWith(mk, wish()))) return true;
   const digits = [6, 8].includes(st.key?.digits) ? st.key.digits : 6;
   return new Promise((res) => {
     let ok = false;
     const field = () => { const f = h('sav-otp.vapin', { label: t('va_pin'), length: digits, type: 'numeric', mask: true }); f.addEventListener('sav-complete', () => d.primary?.click()); return f; };
     let pin;
-    const keep = h('sav-checkbox', { checked: wish() || null }, t('va_remember'));
+    const keep = h('sav-switch', { checked: wish() || null }, t('va_remember'));
     const wrong = h('sav-alert', { variant: 'danger', hidden: true }, t('va_wrong'));
     const d = dialog({
       title: t('va_unlock_title'), width: '26rem', cls: 'vadlg',
-      body: [h('p', t('va_unlock_text', { n: digits })), (pin = field()), keep, h('div', btn(t('va_forgot'), { size: 'sm', appearance: 'ghost', icon: 'key', onclick: () => { d.hide(); setTimeout(() => vaults.newPin({ forgot: true }), 300); } })), wrong],
+      body: h('div.vask', h('p', t('va_unlock_text', { n: digits })), (pin = field()), keep, h('div.vways', vaults.quick(st, async (mk) => { wish(!!keep.checked); await openWith(mk, keep.checked); ok = true; d.hide(); }), btn(t('va_forgot'), { size: 'sm', appearance: 'ghost', icon: 'key', onclick: () => { d.hide(); setTimeout(() => vaults.newPin({ forgot: true }), 300); } })), wrong),
       actions: [{ label: t('cancel') }, {
         label: t('va_unlock'), primary: true, icon: 'unlock', run: async () => {
           if (!new RegExp(`^\\d{${digits}}$`).test(pin.value || '')) return false;
@@ -275,7 +277,7 @@ export async function vaultPage(rootEl) {
     commands([t('vault'), [['plus', t('va_new'), add], ['lock', t('va_lock'), lockIt]]]);
     put(head, h('h1', t('vault')), until ? h('sav-badge.vauntil', { variant: 'neutral', appearance: 'soft', pill: true }, icon('clock'), t('va_until', { time: until })) : null, h('span.grow'),
       iconBtn('lock', t('va_lock'), lockIt),
-      dropBtn('settings', t('va_settings'), () => [{ head: t('va_one') }, ['key', t('va_change_pin'), () => vaults.newPin()], ['refresh-cw', t('va_new_rec'), () => vaults.newRecoveryPassword()]], { caret: false, placement: 'bottom-end' }),
+      dropBtn('settings', t('va_settings'), () => [{ head: t('va_one') }, ['key', t('va_change_pin'), () => vaults.newPin()], ['refresh-cw', t('va_new_rec'), () => vaults.newRecoveryPassword()], ['fingerprint', t('va_keys'), () => vaults.keys()]], { caret: false, placement: 'bottom-end' }),
       btn(h('span.lbl', t('va_new')), { icon: 'plus', size: 'sm', label: t('va_new'), onclick: add }));
     put(body, list.length ? h('div.dgrid.albums.vagrid', { role: 'list' }, list.map((a) => card(a)))
       : h('div.dempty', empty('lock', t('va_no_albums'), t('va_empty'), primary(t('va_new'), { icon: 'plus', onclick: add }))));

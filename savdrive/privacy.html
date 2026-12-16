@@ -26,7 +26,7 @@
     <h1>Informativa sulla privacy</h1>
     <p>SavDrive è un’applicazione web di Saverio Morelli per conservare file e cartelle, parte di SavOffice. Questa è
         l’informativa sul trattamento dei dati personali ai sensi del Regolamento (UE) 2016/679 (GDPR). Ultimo
-        aggiornamento: 10 dicembre 2026.</p>
+        aggiornamento: 16 dicembre 2026.</p>
     <p class="note"><strong>Valore legale: solo il testo in italiano.</strong> La <a href="#en">versione in inglese</a> è una copia di cortesia, senza valore legale: in caso di differenze o dubbi prevale sempre l’italiano.</p>
 
     <h2>Titolare del trattamento</h2>
@@ -36,7 +36,7 @@
     <h2>Quali dati trattiamo</h2>
     <ul>
         <li><b>Account:</b> nome, email (unica e non modificabile), password (conservata solo come hash) oppure
-            l’identificativo del tuo SavAccount, lingua, preferenze, se l’account è attivato e lo spazio che ha.</li>
+            l’identificativo del tuo SavAccount, lingua, preferenze, se l’account è attivato e lo spazio che ha. Se attivi la verifica in due passaggi: il segreto dell’app per i codici, il nome e la chiave pubblica delle passkey e i codici di recupero (solo come hash); durante l’accesso un cookie tecnico che dura pochi minuti.</li>
         <li><b>File e cartelle:</b> i file che carichi o crei, i loro nomi, tipi, dimensioni, cartelle, colori, stelle e
             le date in cui li hai caricati, modificati o aperti, e la data di ultima modifica che avevano sul tuo
             dispositivo. I file restano come li hai caricati, con le informazioni che contengono (per esempio i dati EXIF
@@ -81,7 +81,7 @@
     <p>Ciò che metti nel Vault viene cifrato nel tuo browser prima di essere inviato: il contenuto dei file e i loro nomi
         (con tipo e dimensione) arrivano al server solo cifrati (AES-256-GCM) e il server non ha la chiave per leggerli. La
         chiave si ottiene dal PIN del Vault, che non viene mai inviato, e resta solo nella memoria della pagina finché il
-        Vault è aperto. Se scegli «Ricorda per 30 minuti», per non richiedere il PIN nelle app che usano il Vault, la chiave principale viene conservata per 30 minuti al massimo, cifrata con un’altra chiave che resta solo nel tuo browser e non è esportabile: il blocco cifrato sta sul nostro server, che non può aprirlo, e viene eliminato alla scadenza o quando premi Blocca; dopo l’uscita dall’account non è più utilizzabile. Il PIN non viene mai conservato. Del Vault conserviamo: i dati cifrati, la chiave principale cifrata con il PIN e con la password di
+        Vault è aperto. Se scegli «Ricorda per 30 minuti», per non richiedere il PIN nelle app che usano il Vault, la chiave principale viene conservata per 30 minuti al massimo, cifrata con un’altra chiave che resta solo nel tuo browser e non è esportabile: il blocco cifrato sta sul nostro server, che non può aprirlo, e viene eliminato alla scadenza o quando premi Blocca; dopo l’uscita dall’account non è più utilizzabile. Il PIN non viene mai conservato. Se scegli di aprirlo con una passkey, l’impronta o il volto, questi restano sul tuo dispositivo o nel tuo gestore di password: non li riceviamo mai. Conserviamo solo l’identificativo della passkey, il nome del dispositivo su cui l’hai creata, la data e una copia della chiave principale cifrata con un segreto che solo la passkey può dare; quando la rimuovi li eliminiamo. Nelle app per Android questa copia resta soltanto sul dispositivo. Del Vault conserviamo: i dati cifrati, la chiave principale cifrata con il PIN e con la password di
         ripristino (generata alla creazione e mostrata una sola volta), un valore di controllo derivato dalla chiave, il numero di file e cartelle, le loro
         dimensioni cifrate, in quali cartelle si trovano e le date di modifica. I file del Vault non hanno anteprime né
         miniature sul server, non si possono condividere e non compaiono nella ricerca né in SavPhotos; contano nel tuo
@@ -134,14 +134,14 @@
     <section class="en" id="en" lang="en">
         <h2>Privacy notice (courtesy copy)</h2>
         <p class="note"><strong>Courtesy copy.</strong> Only the Italian text above is legally binding; this English version has no legal value and, if the two differ, the Italian text always prevails.</p>
-        <p>SavDrive is a web application by Saverio Morelli to keep files and folders, part of SavOffice. Last updated: 10 December 2026.</p>
+        <p>SavDrive is a web application by Saverio Morelli to keep files and folders, part of SavOffice. Last updated: 16 December 2026.</p>
         <h2>Controller</h2>
         <p>Saverio Morelli — <a href="https://www.saveriomorelli.com">www.saveriomorelli.com</a>,
             <a href="https://www.saveriomorelli.com/contact-me/email/">contact form</a>.</p>
         <h2>What we process</h2>
         <ul>
             <li><b>Account:</b> name, email (unique, never changed), password (only as a hash) or the identifier of your
-                SavAccount, language, preferences, whether the account is activated and how much space it has.</li>
+                SavAccount, language, preferences, whether the account is activated and how much space it has. If you turn on two-step verification: the secret of the authenticator app, the name and public key of the passkeys and the recovery codes (only as hashes); while you sign in, a technical cookie that lasts a few minutes.</li>
             <li><b>Files and folders:</b> the files you upload or create, their names, types, sizes, folders, colours,
                 stars and when you uploaded, changed or opened them, and the date they were last modified on your device.
                 Files stay as you uploaded them, with the information they hold (for instance the EXIF data of a photo:
@@ -185,7 +185,7 @@
         <p>What you put in the Vault is encrypted in your browser before it is sent: the contents of the files and their names
             (with type and size) reach the server only encrypted (AES-256-GCM), and the server has no key to read them. The key
             comes from the PIN of the Vault, which is never sent, and stays only in the memory of the page while the Vault is
-            open. If you choose “Remember for 30 minutes”, so that the apps that use the Vault do not ask the PIN again, the master key is kept for 30 minutes at most, encrypted with another key that stays only in your browser and cannot be exported: the encrypted block is on our server, which cannot open it, and is deleted when the time is over or when you press Lock; after you sign out it can no longer be used. The PIN is never kept. Of the Vault we keep: the encrypted data, the master key encrypted with the PIN and with the recovery password
+            open. If you choose “Remember for 30 minutes”, so that the apps that use the Vault do not ask the PIN again, the master key is kept for 30 minutes at most, encrypted with another key that stays only in your browser and cannot be exported: the encrypted block is on our server, which cannot open it, and is deleted when the time is over or when you press Lock; after you sign out it can no longer be used. The PIN is never kept. If you choose to open it with a passkey, your fingerprint or your face, these stay on your device or in your password manager: we never receive them. We keep only the identifier of the passkey, the name of the device it was made on, the date and a copy of the master key encrypted with a secret that only the passkey can give; when you remove it we delete them. In the apps for Android that copy stays only on the device. Of the Vault we keep: the encrypted data, the master key encrypted with the PIN and with the recovery password
             (made when the Vault is created and shown only once), a check value derived from the key, how many files and folders there are, their encrypted
             sizes, the folders they are in and when they changed. Files of the Vault have no previews or small pictures on the
             server, cannot be shared and do not appear in the search or in SavPhotos; they count in your space. A PIN is

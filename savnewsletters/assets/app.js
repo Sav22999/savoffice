@@ -1679,7 +1679,7 @@ function accountPage() {
                         setUser((await api('auth.profile', {name: name.value, lang: getLang()})).user);
                         toast(t('saved'));
                     }
-                }), window.Identity ? btn(Identity.text('methods'), {icon: 'shield', onclick: Identity.methods}) : null),
+                }), window.Identity ? btn(Identity.text('methods'), {icon: 'shield', onclick: Identity.methods}) : null, window.Identity ? btn(Identity.text('two_step'), {icon: 'shield', onclick: Identity.twoStep}) : null),
                 null),
             scard('shield', t(u.hasPassword ? 'change_password' : 'set_password'), u.hasPassword ? null : t('set_password_text'),
                 u.hasPassword ? field(t('current_password'), cur) : null,

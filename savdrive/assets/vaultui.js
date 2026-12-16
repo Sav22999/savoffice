@@ -1,7 +1,8 @@
 /**
  * The Vault of SavOffice made and looked after without leaving the app: creating it (PIN and recovery password), a new PIN, a
- * new recovery password. Shared by the apps that use the Vault next to SavDrive (SavMail, SavPhotos, SavAuthenticator), so
- * nobody is sent to SavDrive for it; SavDrive has its own page (vault.js). The Vault is one for the account: every screen says
+ * new recovery password, the passkeys and the fingerprint that open it without the PIN (vaultkeys.js). Shared by the apps that
+ * use the Vault next to SavDrive (SavMail, SavPhotos, SavAuthenticator), so nobody is sent to SavDrive for it; SavDrive has
+ * its own page (vault.js) and takes only the passkeys and the fingerprint from here. The Vault is one for the account: every screen says
  * that what is made or changed here holds in all the apps.
  *
  *   const vu = vaultUi(ui, { lang, email });    ui: the ui.js of the app (h, btn, primary, put, dialog, toast, errText…)
@@ -10,9 +11,16 @@
  *   vu.setupDialog({ why, opened })             the same in a dialog: a promise, true when the Vault was made
  *   vu.newPin({ forgot })                       a dialog: the PIN now (or the recovery password), then the new one
  *   vu.newRecoveryPassword()                    a dialog: the PIN, then the new recovery password shown once
+ *   vu.keys()                                   a dialog: the passkeys (or, in the apps for Android, the fingerprint) that
+ *                                               open the Vault, added and removed after the PIN
+ *   vu.openNow(st, open)                        asks for the fingerprint or the passkey at once, when one is set up (closed, the
+ *                                               PIN is there): open(mk) gets the master key and wipes it; true when it went well
+ *   vu.quick(st, open)                          an element for the place where the PIN is typed: the button that opens without
+ *                                               it, or the one that sets it up; empty where this device cannot
  *
  * Nothing in clear leaves the browser: the keys are made and wrapped by vaultcore.js, as in SavDrive.
  */
+import { addPasskey, bioForget, bioKeep, bioOn, keysKind, keysState, masterFromKeys, removePasskey } from './vaultkeys.js';
 import { V, keysOf, makeVault, masterFrom, masterFromRecovery, newRecovery, pinWrap, recall, remember, subtle, touch, vapi, wish } from './vaultcore.js';
 
 const T = {
@@ -39,6 +47,21 @@ const T = {
   change: ['Change the PIN of the Vault', 'Cambia il PIN del Vault'], change_t: ['The new PIN holds for the Vault of SavOffice in every app. The recovery password keeps working.', 'Il nuovo PIN vale per il Vault di SavOffice in tutte le app. La password di ripristino continua a funzionare.'],
   forgot: ['I forgot the PIN', 'Ho dimenticato il PIN'], forgot_t: ['Type the recovery password (the 32 letters and digits shown when you made the Vault) and choose a new PIN: it will hold in every app.', 'Scrivi la password di ripristino (le 32 lettere e cifre mostrate quando hai creato il Vault) e scegli un nuovo PIN: varrà in tutte le app.'],
   changed: ['The PIN of the Vault has changed', 'Il PIN del Vault è cambiato'], save: ['Save', 'Salva'], cancel: ['Cancel', 'Annulla'],
+  k_title: ['Fingerprint, face and passkeys', 'Impronta, volto e passkey'], k_title_a: ['Fingerprint or face', 'Impronta o volto'],
+  k_open: ['Use fingerprint, face or passkey', 'Usa impronta, volto o passkey'], k_open_a: ['Use fingerprint or face', 'Usa impronta o volto'],
+  k_set: ['Open without typing the PIN…', 'Apri senza digitare il PIN…'],
+  k_t: ['A passkey opens the Vault in the place of the PIN, in every app of SavOffice: with the fingerprint or the face of this device (Touch ID, Face ID, Windows Hello), with your password manager or with a security key. The PIN keeps working everywhere.', 'Una passkey apre il Vault al posto del PIN, in tutte le app di SavOffice: con l’impronta o il volto di questo dispositivo (Touch ID, Face ID, Windows Hello), con il tuo gestore di password o con una chiave di sicurezza. Il PIN continua a valere ovunque.'],
+  k_t_a: ['The fingerprint or the face opens the Vault in the place of the PIN, in this app and on this device. The PIN keeps working everywhere.', 'L’impronta o il volto aprono il Vault al posto del PIN, in questa app e su questo dispositivo. Il PIN continua a valere ovunque.'],
+  k_first: ['First, the PIN of the Vault.', 'Prima, il PIN del Vault.'], k_next: ['Continue', 'Continua'],
+  k_add: ['Add a passkey', 'Aggiungi una passkey'], k_remove: ['Remove', 'Rimuovi'], k_none_yet: ['No passkey yet.', 'Ancora nessuna passkey.'], k_made: ['Added on {date}', 'Aggiunta il {date}'],
+  k_added: ['From now on this passkey opens the Vault too', 'Da ora anche questa passkey apre il Vault'], k_removed: ['That passkey no longer opens the Vault', 'Quella passkey non apre più il Vault'],
+  k_on: ['Open with the fingerprint or the face', 'Apri con l’impronta o il volto'], k_on_done: ['From now on the fingerprint or the face opens the Vault here', 'Da ora l’impronta o il volto aprono il Vault qui'], k_off_done: ['Only the PIN opens the Vault here', 'Qui il Vault si apre solo con il PIN'],
+  k_who: ['Anyone whose fingerprint or face is set up on that device, or who knows the code that unlocks it, may open your Vault there: use only devices of yours.', 'Chi ha l’impronta o il volto registrati su quel dispositivo, o ne conosce il codice di sblocco, potrebbe aprire lì il tuo Vault: usa solo dispositivi tuoi.'],
+  k_who_a: ['Anyone whose fingerprint or face is set up on this device can open your Vault here. Adding one to the device turns this off.', 'Chi ha l’impronta o il volto registrati su questo dispositivo può aprire qui il tuo Vault. Se ne viene aggiunto uno al dispositivo, questa opzione si disattiva.'],
+  k_cannot: ['This device or this browser cannot open the Vault with a fingerprint, a face or a passkey. In SavOffice for Mac, Windows and Linux use the PIN, or open the app in the browser.', 'Questo dispositivo o questo browser non può aprire il Vault con impronta, volto o passkey. In SavOffice per Mac, Windows e Linux usa il PIN, oppure apri l’app nel browser.'],
+  k_close: ['Close', 'Chiudi'], k_prompt: ['Open the Vault', 'Apri il Vault'], k_prompt_pin: ['Use the PIN', 'Usa il PIN'],
+  key_have: ['This device already has a passkey of the Vault.', 'Questo dispositivo ha già una passkey del Vault.'], key_none: ['This passkey cannot open the Vault: the browser or the password manager does not support it (extension PRF). Try another browser or another place to keep it.', 'Questa passkey non può aprire il Vault: il browser o il gestore di password non lo supporta (estensione PRF). Prova un altro browser o un altro posto in cui salvarla.'],
+  key_failed: ['It did not work: use the PIN, or try again.', 'Non ha funzionato: usa il PIN, o riprova.'], key_gone: ['The fingerprints or faces of this device have changed: type the PIN, then set it up again.', 'Le impronte o i volti di questo dispositivo sono cambiati: digita il PIN, poi attivala di nuovo.'], vault_passkeys_full: ['There are already 20 passkeys: remove one first.', 'Ci sono già 20 passkey: prima rimuovine una.'],
   new_rec: ['New recovery password', 'Nuova password di ripristino'], new_rec_t: ['A new recovery password is made and shown once; the old one stops working.', 'Viene creata una nuova password di ripristino, mostrata una sola volta; quella vecchia smette di funzionare.'],
 };
 
@@ -76,7 +99,7 @@ export function vaultUi(ui, { lang, email }) {
   function setupBox({ why, opened, done }) {
     let digits = 6;
     const pin = pinField(t('pin'), digits), again = pinField(t('pin_again'), digits), err = errBox();
-    const sure = h('sav-checkbox', {}, t('sure')), keep = h('sav-checkbox', { checked: wish() || null }, t('remember'));
+    const sure = h('sav-checkbox', {}, t('sure')), keep = h('sav-switch', { checked: wish() || null }, t('remember'));
     const go = primary(t('create'), { icon: 'lock', block: true, onclick: async () => {
       err.say('');
       if (!pinOk(pin.value, digits)) return err.say(t('e_short', { n: digits }));
@@ -176,5 +199,86 @@ export function vaultUi(ui, { lang, email }) {
     setTimeout(() => now.focus?.(), 120);
   }
 
-  return { setupBox, setupDialog, newPin, newRecoveryPassword };
+  // ---------------------------------------------------------------- the fingerprint, the face, the passkeys (vaultkeys.js)
+
+  // the icon of it, in the apps that do not have it among theirs (Lucide)
+  window.Sav?.registerIcon?.('fingerprint', '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>');
+  const keyErr = (e) => (T[e?.code] ? t(e.code) : errText(e));
+  const prompt = () => ({ title: t('k_prompt'), cancel: t('k_prompt_pin') });
+  let asking = false; // one window of the system at a time
+
+  /** The fingerprint or the passkey, then open(mk): true when it went well; what went wrong is said. */
+  async function openWithKey(st, open) {
+    if (asking) return false;
+    asking = true;
+    try {
+      const mk = await masterFromKeys(st, email(), prompt());
+      if (!mk) return false;
+      try { await open(mk); } finally { mk.fill(0); }
+      return true;
+    } catch (e) { toast(keyErr(e), 'danger'); return false; } finally { asking = false; }
+  }
+  async function openNow(st, open) { return (await keysState(st, email())).can ? openWithKey(st, open) : false; }
+
+  function quick(st, open) {
+    const box = h('div', { hidden: true });
+    const draw = async () => {
+      const s = await keysState(st, email());
+      box.hidden = !s.kind;
+      if (!s.kind) return;
+      const b = s.can ? btn(t(s.kind === 'android' ? 'k_open_a' : 'k_open'), { icon: 'fingerprint', size: 'sm', variant: 'primary', appearance: 'soft', onclick: async () => { if (!(await openWithKey(st, open))) draw(); } })
+        : btn(t('k_set'), { icon: 'fingerprint', size: 'sm', appearance: 'ghost', onclick: async () => { await keys(); try { Object.assign(st, await vapi('vault.state')); } catch { /* as it was */ } draw(); } });
+      box.replaceChildren(b);
+    };
+    draw();
+    return box;
+  }
+
+  /** The PIN (or the fingerprint or a passkey already there), then run(mk) while the dialog of keys() is open. */
+  function askMaster(st, title) {
+    return new Promise((res) => {
+      let out = null;
+      const now = pinField(t('pin'), digitsOf(st)), err = errBox();
+      const d = dialog({ title, width: '28rem', onclose: () => res(out), body: stack(h('p', t('k_first')), now, err),
+        actions: [{ label: t('cancel') }, { label: t('k_next'), primary: true, run: async () => { err.say(''); out = await master(st, now.value, false, err); return out ? undefined : false; } }] });
+      now.addEventListener('sav-complete', () => d.primary?.click());
+      setTimeout(() => now.focus?.(), 120);
+    });
+  }
+  /** Something asked to the server with the proof of the Vault, also where the Vault is not open in this page. */
+  async function proven(mk, run) {
+    const had = V.K, until = V.rememberUntil;
+    try { V.K ||= await keysOf(mk); return await run(); } finally { if (!had) { V.K = null; V.rememberUntil = until; } }
+  }
+  async function keys() {
+    const st = await state();
+    if (!st) return;
+    const kind = await keysKind(), android = kind === 'android', title = t(android ? 'k_title_a' : 'k_title');
+    let list = st.key.passkeys || [];
+    if (!kind && !list.length) return void dialog({ title, width: '28rem', body: h('p', t('k_cannot')), actions: [{ label: t('k_close'), primary: true }] });
+    const mk = await askMaster(st, title);
+    if (!mk) return;
+    const err = errBox(), body = h('div');
+    const doing = (run) => async () => { err.say(''); try { await run(); } catch (e) { if (e.code !== 'key_cancelled') err.say(keyErr(e)); } await draw(); };
+    const row = (p) => h('div', { style: 'display:flex;align-items:center;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--sav-color-border)' }, h('sav-icon', { name: 'fingerprint' }),
+      h('div', { style: 'flex:1;min-width:0' }, h('b', { style: 'display:block;overflow-wrap:anywhere' }, p.name), small(t('k_made', { date: new Date(p.created).toLocaleDateString(lang(), { day: 'numeric', month: 'long', year: 'numeric' }) }))),
+      btn(t('k_remove'), { size: 'sm', appearance: 'ghost', variant: 'danger', onclick: doing(async () => { list = await proven(mk, () => removePasskey(p)); toast(t('k_removed'), 'success'); }) }));
+    async function draw() {
+      if (android) {
+        const on = await bioOn(st, email()), sw = h('sav-switch', { checked: on || null }, t('k_on'));
+        sw.addEventListener('change', doing(async () => {
+          if (sw.checked) { await bioKeep(st, mk, email(), prompt()); toast(t('k_on_done'), 'success'); } else { await bioForget(); toast(t('k_off_done'), 'success'); }
+        }));
+        body.replaceChildren(stack(h('p', t('k_t_a')), sw, small(t('k_who_a'))));
+        return;
+      }
+      body.replaceChildren(stack(h('p', t('k_t')), list.length ? h('div', list.map(row)) : small(t('k_none_yet')),
+        kind ? h('div', btn(t('k_add'), { icon: 'fingerprint', variant: 'primary', appearance: 'soft', onclick: doing(async () => { list = await proven(mk, () => addPasskey({ key: { ...st.key, passkeys: list } }, mk, email())); toast(t('k_added'), 'success'); }) })) : small(t('k_cannot')), small(t('k_who'))));
+    }
+    await draw();
+    await new Promise((res) => { dialog({ title, width: '32rem', body: [body, err], onclose: res, actions: [{ label: t('done'), primary: true }] }); });
+    mk.fill(0);
+  }
+
+  return { setupBox, setupDialog, newPin, newRecoveryPassword, keys, openNow, quick };
 }

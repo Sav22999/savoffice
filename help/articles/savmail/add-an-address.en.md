@@ -55,8 +55,7 @@ When the check works it says **… works**. Now choose how the address looks:
 - **Your name for this address**: what people see when you write to them;
 - **Colour**: the dot that tells the address apart in the menu and in the mail of every address;
 - **Signature** (optional): added at the end of your messages ([Signatures](help:savmail/signatures));
-- **Keep a copy of sent messages in Sent**: off for Gmail and Outlook, which keep it themselves;
-- **Remember this device** (only for the first address): this browser stays unlocked.
+- **Keep a copy of sent messages in Sent**: off for Gmail and Outlook, which keep it themselves.
 
 Press **Add to SavMail**: the address is connected and its folders show in the menu on the left.
 

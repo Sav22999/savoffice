@@ -26,6 +26,7 @@ Le sezioni sono a sinistra (in alto sui telefoni). Il pulsante con la freccia in
 - **Il tuo nome**;
 - **Password**: **Cambia la password**, oppure **Imposta una password** se entri con SavAccount;
 - **Modi per entrare**: apre **Metodi di accesso** ([SavAccount](help:savoffice/savaccount));
+- **Verifica in due passaggi**: una seconda conferma quando entri con email e password ([come funziona](help:savoffice/two-step));
 - [[sign-out]] da questo dispositivo.
 
 ### Le sezioni dell’app

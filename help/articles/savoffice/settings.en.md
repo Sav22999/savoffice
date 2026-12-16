@@ -26,6 +26,7 @@ It is your SavOffice account, the same in every app ([Your account](help:savoffi
 - **Your name**;
 - **Password**: **Change the password**, or **Set a password** if you sign in with SavAccount;
 - **Ways to sign in**: opens **Sign-in methods** ([SavAccount](help:savoffice/savaccount));
+- **Two-step verification**: a second confirmation when you sign in with email and password ([how it works](help:savoffice/two-step));
 - [[sign-out]] on this device.
 
 ### The app’s sections

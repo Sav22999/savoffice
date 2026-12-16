@@ -28,6 +28,8 @@ Instead of an email and password you can press **Continue with SavAccount**: you
 1. Press [[sign-in]] and stay on **Sign in**.
 2. Write your email and password and press **Sign in** (or [[key:Enter]]), or press **Continue with SavAccount**.
 
+With [two-step verification](help:savoffice/two-step) on, after the password you are also asked for your passkey or a code.
+
 You stay signed in for 30 days on that device, in every SavOffice app.
 
 ## Forgot your password

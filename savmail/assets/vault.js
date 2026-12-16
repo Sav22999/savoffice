@@ -212,9 +212,9 @@ export function emptyScreen(root) {
   const card = h('sav-card.vcard2');
   const draw = () => {
     if (S.vault === 'open' && S.unlock.vault && !S.vaultGone) { put(card, h('h2.fh', t('add_first')), accountForm({ done: () => go('#/') })); return; }
-    const slot = h('div'), remember = h('sav-switch', { checked: true }, t('remember_device'));
-    put(card, h('div.stack', h('h2.fh', t('dv_first')), h('p.muted.small', t('dv_first_t')), slot, h('sav-divider'), remember));
-    import('./drivevault.js').then((d) => d.vaultStep(slot, { label: t('dv_connect'), text: (n) => t('dv_first_pin', { n }), remember: () => remember.checked, done: draw })).catch((e) => put(slot, h('sav-alert', { variant: 'danger' }, errText(e))));
+    const slot = h('div');
+    put(card, h('div.stack', h('h2.fh', t('dv_first')), h('p.muted.small', t('dv_first_t')), slot));
+    import('./drivevault.js').then((d) => d.vaultStep(slot, { label: t('dv_connect'), text: (n) => t('dv_first_pin', { n }), done: draw })).catch((e) => put(slot, h('sav-alert', { variant: 'danger' }, errText(e))));
   };
   shell(root, { current: 'addresses', content: h('div.welcome',
     h('div.vintro', h('span.kicker', icon('lock'), ' ', t('setup_kicker')), h('h1', t('setup_title')), h('p.muted', t('setup_text')),
@@ -224,9 +224,9 @@ export function emptyScreen(root) {
   document.title = t('setup_title') + ' – SavMail';
 }
 
-/** A page with a lock and one card: opening SavMail, or connecting the Vault. */
+/** A page with a lock and one card: opening SavMail, or connecting the Vault. No side menu: there is nothing to go to yet. */
 function lockPage(root, title, ...kids) {
-  shell(root, { current: '', action: h('span'), content: h('div.ucenter', h('sav-card.auth.unl', h('div.stack', h('div.ulock', icon('lock')), h('h1', title), kids))) });
+  shell(root, { current: '', noSide: true, content: h('div.ucenter', h('sav-card.auth.unl', h('div.stack', h('div.ulock', icon('lock')), h('h1', title), kids))) });
   document.title = title + ' – SavMail';
 }
 const startOver = async () => {
@@ -235,7 +235,7 @@ const startOver = async () => {
   S.vaultGone = false;
   go('#/');
 };
-const foot = (reset) => h('div.prow.wrap', reset ? btn(t('reset_vault'), { size: 'sm', appearance: 'ghost', variant: 'danger', onclick: startOver }) : null, h('span.spacer'), btn(t('sign_out'), { size: 'sm', appearance: 'ghost', onclick: signOut }));
+const foot = (reset) => h('div.prow.wrap.ufoot', reset ? btn(t('reset_vault'), { size: 'sm', appearance: 'ghost', variant: 'danger', onclick: startOver }) : null, h('span.spacer'), btn(t('sign_out'), { size: 'sm', appearance: 'ghost', onclick: signOut }));
 
 /**
  * The addresses are open here, but the Vault does not open them: kept before SavMail needed it, or the Vault was made again.
@@ -256,7 +256,7 @@ export function connectScreen(root) {
  * connected right after (connectScreen) and those ways end.
  */
 export function unlockScreen(root) {
-  const remember = h('sav-switch', { checked: true }, t('remember_device')), slot = h('div');
+  const slot = h('div');
   const opened = (d) => { takeState(d); toast(t('unlocked'), 'success'); go(location.hash.startsWith('#/m/') ? location.hash : '#/'); };
   const lost = (text) => put(slot, h('sav-alert', { variant: 'warning', appearance: 'soft' }, text));
 
@@ -268,7 +268,7 @@ export function unlockScreen(root) {
       if (go1.loading || !secret.value) return;
       go1.loading = true;
       err.hidden = true;
-      try { const d = await api('ml.unlock', { secret: secret.value, remember: remember.checked }); secret.value = ''; opened(d); }
+      try { const d = await api('ml.unlock', { secret: secret.value, remember: (await import('./drivevault.js')).keepOpen() }); secret.value = ''; opened(d); }
       catch (e) { err.textContent = errText(e); err.hidden = false; }
       finally { go1.loading = false; }
     };
@@ -278,15 +278,15 @@ export function unlockScreen(root) {
   };
   const byVault = async () => {
     put(slot, h('sav-spinner'));
-    const { vaultPanel, vaultState, whyText } = await import('./drivevault.js');
+    const { vaultPanel, vaultState, whyText, keepOpen } = await import('./drivevault.js');
     const st = await vaultState();
     if (st.why === 'vault_none') return lost(t('err_unlock_vault'));
     if (st.why) return put(slot, h('div.stack', h('sav-alert', { variant: 'warning', appearance: 'soft' }, whyText(st.why)), st.why === 'no_crypto' ? null : btn(t('retry'), { icon: 'refresh-cw', onclick: byVault })));
     return vaultPanel(slot, st, { label: t('unlock'), text: (n) => t('dv_unlock_text', { n }), done: async (key) => {
-      try { opened(await api('ml.unlock', { vault: key, remember: remember.checked })); } catch (e) { if (e.code !== 'unlock_vault') throw e; lost(errText(e)); }
+      try { opened(await api('ml.unlock', { vault: key, remember: keepOpen() })); } catch (e) { if (e.code !== 'unlock_vault') throw e; lost(errText(e)); }
     } });
   };
-  lockPage(root, t('unlock_title'), slot, remember, h('sav-divider'), foot(true));
+  lockPage(root, t(S.unlock.vault ? 'dv_unlock_title' : 'unlock_title'), slot, h('sav-divider'), foot(true));
   if (S.unlock.vault) byVault().catch((e) => lost(errText(e))); else if (S.unlock.old) byPassword(); else lost(t('dv_no_way'));
 }
 

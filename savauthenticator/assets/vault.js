@@ -10,6 +10,7 @@
  * Every code is encrypted on its own: a random nonce, its JSON padded to 64 bytes, its uid as associated data (a block copied
  * to another row does not open). Locked, the page keeps only what the server keeps: blocks it cannot read.
  * "Remember for 30 minutes" spares the PIN meanwhile, in every app that uses the Vault (vaultcore.js, remember).
+ * The fingerprint, the face or a passkey can take the place of the PIN (../../savdrive/assets/vaultkeys.js).
  * It locks after some minutes without anything done (Settings › Security), when the person presses Lock, signs out or
  * closes the page.
  */
@@ -84,7 +85,7 @@ export const foreign = () => S.items.size > 0 && [...S.items.values()].every((x)
 
 // ------------------------------------------------------------------ unlocking
 
-/** The Vault made, its PIN and its recovery password changed, without going to SavDrive (../../savdrive/assets/vaultui.js). */
+/** The Vault made, its PIN, its recovery password and its passkeys changed, without going to SavDrive (../../savdrive/assets/vaultui.js). */
 export const vaults = vaultUi(ui, { lang: getLang, email: () => S.user?.email || '' });
 /** The form that makes the Vault, on the page: the codes open with it as soon as it is made; done() after. */
 export const vaultForm = (done) => vaults.setupBox({ why: t('need_vault_t'), done: () => { vaultError = null; done(); }, opened: async (mk, until) => {
@@ -121,6 +122,8 @@ export async function unlock({ ask = true } = {}) {
   }
   const r = await recall(); // remembered less than 30 minutes ago, here or in another app: no PIN
   if (r) { try { await openWith(r.mk, false, r.until); return true; } catch (e) { lockCore(); vaultError = e.code || 'server'; return false; } }
+  // the fingerprint or the passkey, where this device has one (../../savdrive/assets/vaultkeys.js); closed, the PIN
+  if (await vaults.openNow(st, (mk) => openWith(mk, wish()))) return true;
   const digits = [6, 8].includes(st.key?.digits) ? st.key.digits : 6;
   return new Promise((res) => {
     let ok = false, recovery = false, pin;
@@ -130,7 +133,7 @@ export async function unlock({ ask = true } = {}) {
       f.addEventListener('sav-complete', () => d.primary?.click());
       return f;
     };
-    const keep = h('sav-checkbox', { checked: wish() || null }, t('va_remember'));
+    const keep = h('sav-switch', { checked: wish() || null }, t('va_remember'));
     const wrong = h('sav-alert', { variant: 'danger', hidden: true });
     const text = h('p', t('va_unlock_text', { n: digits }));
     const swap = btn(t('va_use_recovery'), { size: 'sm', appearance: 'ghost', icon: 'key-round', onclick: () => {
@@ -142,7 +145,7 @@ export async function unlock({ ask = true } = {}) {
     } });
     const d = dialog({
       title: t('va_unlock_title'), width: '27rem', cls: 'vadlg',
-      body: [text, (pin = field()), keep, h('div.vaswap', swap), wrong],
+      body: h('div.vask', text, (pin = field()), keep, h('div.vways', vaults.quick(st, async (mk) => { wish(!!keep.checked); await openWith(mk, keep.checked); ok = true; d.hide(); }), swap), wrong),
       actions: [{ label: t('cancel') }, {
         label: t('va_unlock'), primary: true, icon: 'lock-open', run: async () => {
           const v = String(pin.value || '').trim();

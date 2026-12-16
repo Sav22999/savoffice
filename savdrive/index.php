@@ -26,7 +26,7 @@ $space = savspace_size(savspace_default()); // the space of a new account, as th
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="<?= $v('../assets/sav/sav.css') ?>">
-    <link rel="stylesheet" href="../identity/identity.css?v=2">
+    <link rel="stylesheet" href="../identity/identity.css?v=3">
     <link rel="stylesheet" href="<?= $v('../assets/savoffice/preview.css') ?>">
     <link rel="stylesheet" href="<?= $v('assets/app.css') ?>">
 </head>
@@ -36,7 +36,7 @@ $space = savspace_size(savspace_default()); // the space of a new account, as th
 </div>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
-<script defer src="../identity/identity.js?v=3"></script>
+<script defer src="../identity/identity.js?v=4"></script>
 <script type="module" src="<?= $v('assets/app.js') ?>"></script>
 </body>
 </html>

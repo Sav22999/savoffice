@@ -11,7 +11,7 @@ keywords: vault, PIN dimenticato, PIN perso, password di ripristino, ripristino,
 La password di ripristino è quella mostrata quando hai creato il Vault (32 caratteri, a gruppi di quattro).
 
 1. Tocca [[icon:lock|Vault]] nel menu laterale.
-2. Tocca **PIN dimenticato?**.
+2. Tocca **Ho dimenticato il PIN**.
 3. Scrivi la password di ripristino in **Password di ripristino**.
 4. Scegli la lunghezza del nuovo PIN, poi scrivilo in **Nuovo PIN** e **Ripeti il PIN**.
 5. Tocca **Sblocca**: il Vault si apre con il nuovo PIN.
@@ -25,7 +25,7 @@ Nessuno può aprire il Vault senza di loro, quindi il suo contenuto può solo es
 > [!warning]
 > Il ripristino rende illeggibili per sempre anche i codici di SavAuthenticator: sono cifrati con il Vault. Prima che finisca, controlla di avere un backup cifrato dei codici, o i codici di riserva dei siti ([Telefono perso, PIN dimenticato, Vault reimpostato](help:savauthenticator/lost-access)).
 
-1. In **PIN dimenticato?** tocca **Non ricordo né il PIN né la password di ripristino**.
+1. In **Ho dimenticato il PIN** tocca **Non ricordo né il PIN né la password di ripristino**.
 2. Leggi la finestra **Ripristina il Vault**, scrivi la password del tuo account (se ne hai una), spunta la casella con la data e tocca **Avvia il ripristino**.
 3. Ricevi un’email ora e un’altra qualche giorno prima della fine.
 

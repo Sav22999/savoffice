@@ -143,6 +143,7 @@ function new_user(string $name, string $email, string $hash, ?string $googleSub,
 
 function signed_in(int $uid): void
 {
+    two_step_ask($uid); // the second step, when the account has one: it answers and ends here (../../identity/twostep.php)
     db()->prepare('UPDATE ' . t('users') . ' SET last_login_at = ? WHERE id = ?')->execute([now_utc(), $uid]);
     claim_shares(user_row($uid));
     $csrf = create_auth_session($uid);

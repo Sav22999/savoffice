@@ -16,6 +16,8 @@ export async function api(r, body, query = {}) {
   try { res = await fetch(`api/?r=${r}${q}`, { method: body ? 'POST' : 'GET', headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', keepalive: !!body && JSON.stringify(body).length < 60000 }); } catch { throw Object.assign(new Error('network'), { code: 'network' }); }
   S.offline = res.headers.get('X-SavOffice-Offline') === '1';
   try { d = await res.json(); } catch { throw Object.assign(new Error('server'), { code: 'server' }); }
+  // two-step verification: its window (../../identity/twostep.js), then the answer of the sign-in as usual
+  if (d.error === 'second_step' && window.Identity?.second) d = await window.Identity.second(d);
   if (!res.ok || (d.ok === false && d.error !== 'needs_signup')) throw Object.assign(new Error(d.error), { code: d.error || 'server', status: res.status, data: d });
   if (d.csrf) S.csrf = d.csrf;
   return d;

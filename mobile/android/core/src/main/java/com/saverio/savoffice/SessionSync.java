@@ -64,6 +64,7 @@ final class SessionSync {
         if (!prefs.getBoolean("pending", false)) return false;
         prefs.edit().putBoolean("pending", false).apply();
         String want = token();
+        if (want.isEmpty()) Biometrics.forget(ctx); // signed out: the fingerprint opens the Vault no more (Biometrics)
         if (want.equals(cookie())) return false;
         CookieManager cm = CookieManager.getInstance();
         for (String path : Suite.cookiePaths()) {
@@ -83,6 +84,7 @@ final class SessionSync {
             if (prefs.getBoolean("pending", false) || now.equals(token())) return false;
             prefs.edit().putString("token", now).putLong("at", System.currentTimeMillis()).apply();
         }
+        if (now.isEmpty()) Biometrics.forget(ctx);
         new Thread(() -> tellAll(null), "savoffice-session").start();
         return true;
     }

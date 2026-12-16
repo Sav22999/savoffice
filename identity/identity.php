@@ -22,6 +22,7 @@
  *   GET  auth.methods           the ways of signing in of the signed-in account
  *   POST auth.methods.link      {provider: google, credential}
  *   POST auth.methods.unlink    {provider}
+ *   auth.2fa, auth.2fa.*        the second step of signing in (twostep.php)
  *
  * The profile picture of SavAccount (the standard "picture" claim, an address of savaccount.eu that is different for
  * every service) is kept in users.sav_picture at every sign-in or link with SavAccount and dropped when it is unlinked:
@@ -29,6 +30,8 @@
  */
 
 declare(strict_types=1);
+
+require_once __DIR__ . '/twostep.php'; // the second step of signing in (auth.2fa.*)
 
 const IDENT_COLUMNS = ['google' => 'google_sub', 'savaccount' => 'sav_sub'];
 const IDENT_NAMES = ['google' => 'Google', 'savaccount' => 'SavAccount'];
@@ -459,6 +462,7 @@ function sav_callback(): void
 
 function identity_route(string $r): void
 {
+    if (in_array($r, TWO_STEP_ROUTES, true)) two_step_route($r);
     static $routes = ['auth.link', 'auth.link.code', 'auth.link.cancel', 'auth.sav', 'auth.sav.start', 'auth.sav.callback', 'auth.methods', 'auth.methods.link', 'auth.methods.unlink'];
     if (!in_array($r, $routes, true)) return;
     $post = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
@@ -518,6 +522,8 @@ function identity_route(string $r): void
             } else ident_fail('bad_request', 422);
             // The failed attempts are not cleared: proving one's own account would reset the counter between guesses at
             // someone else's password. They expire by themselves
+            // Google answers for itself; a password or a code by email is a sign-in of ours: the second step too, when it is on
+            if ($method !== 'google') two_step_ask((int)$u['id'], 'link', (int)$row['id']);
             ident_join($row, $u);
             ident_done((int)$u['id'], $b);
 

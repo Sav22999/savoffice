@@ -63,6 +63,13 @@ Further down there are the **Note**, for you only and encrypted with the code (f
 > [!note]
 > Steam Guard codes usually come from another app that already knows them (Aegis, 2FAS…): imported, they already have the right kind ([Import from another app](help:savauthenticator/import)).
 
+## The code of SavAccount or of SavOffice
+
+> [!warning]
+> If you sign in to SavOffice with SavAccount and keep the code of its two-step verification here, you can lock yourself out: SavAuthenticator opens with SavAccount, and SavAccount asks for a code that is in SavAuthenticator. A warning says so when you add it. You can keep it here, but keep another way in outside SavOffice too: the **recovery codes** of SavAccount, a passkey, or the same code in another app.
+>
+> The same goes for the code of the [two-step verification of SavOffice](help:savoffice/two-step), if you sign in with email and password and have neither a linked SavAccount nor a passkey.
+
 ## When something is wrong
 
 | Message | What to do |

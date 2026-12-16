@@ -33,6 +33,8 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
 | `assets/admin.js`            | The panel of the master admins                                                        |
 | `assets/vault.js`            | The Vault: PIN, keys and encryption in the browser (Web Crypto), its screen           |
 | `assets/vaultcore.js`        | The core of the Vault (keys, encryption, listing, files), shared with the Vault albums of SavPhotos|
+| `assets/vaultkeys.js`        | The Vault opened without the PIN: passkeys (WebAuthn, PRF) in the browsers, fingerprint or face in the apps for Android; shared by every app that uses the Vault |
+| `assets/vaultui.js`          | The windows of the Vault shared by the apps: making it, its PIN, its recovery password, its passkeys |
 | `assets/preview.js`          | What a file contains, drawn small (cards) or large (preview): text, JSON, SavOffice files, archives |
 | `assets/office.js`           | Empty files of SavOffice (.savdoc, .savspr, .savpre, .savboo, .savwhi, .savnot)       |
 | `assets/store.js`            | API and uploads in pieces                                                             |

@@ -37,19 +37,23 @@ In [[menu:Settings > Security > PIN and recovery password]] press **Change the P
 
 ## Unlock SavMail on a new device
 
-In a browser where you have never used SavMail (or after locking it) you see **Unlock SavMail on this device**.
+In a browser where you have never used SavMail (or after locking it) you see **Open the Vault**, the same window as in the other apps.
 
 1. Type the **PIN of the Vault**. If you forgot it, **I forgot the PIN** asks the recovery password of the Vault.
-2. Leave **Remember this device** on if the device is yours: SavMail stays open there. Turn it off on a shared computer, so the key goes away when you close the browser.
-3. Press **Unlock**.
+2. Press **Unlock**.
 
-**Remember the Vault for 30 minutes in every app** spares the PIN meanwhile: pressing **Unlock** is enough. **Lock this device** ends it everywhere ([how it works](help:savdrive/vault)).
+From then on SavMail stays open on that device.
+
+**Remember for 30 minutes in every app** spares the PIN meanwhile, in SavDrive, SavPhotos and SavAuthenticator too: pressing **Unlock** is enough. **Lock this device** ends it everywhere ([how it works](help:savdrive/vault)).
+
+To open it without typing the PIN, with your fingerprint, your face or a passkey, press **Set up** in [[menu:Settings > Security > Fingerprint, face and passkeys]] ([how it works](help:savdrive/vault)). The PIN always works too.
 
 ## Devices
 
 In [[menu:Settings > Security]], under **Devices where SavMail is open**, is the list of browsers that hold the key, with the last time each was used. **This device** is the one you are using.
 
 - **Remove** on another device locks it: next time it will ask for the PIN of the Vault. Do it if you lost a phone or used a computer that is not yours.
+- **Keep SavMail open on this device**: turn it off on a shared computer, so the key goes away when you close the browser.
 - **Lock this device** (also in the menu of your picture): this browser forgets the key.
 
 > [!tip]

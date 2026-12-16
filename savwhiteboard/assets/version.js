@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.14';
+export const VERSION = '1.3.15';
 
 export const CHANGES = [
+  {
+    v: '1.3.15', date: '2026-12-16', items: [
+      ['Two-step verification: in the settings, under Account, you can ask for a second confirmation when you sign in to SavOffice with email and password, with a passkey (fingerprint, face, security key) or the code of an authenticator app. It holds in every app, with recovery codes for when you lose your phone', 'Verifica in due passaggi: nelle impostazioni, in Account, puoi chiedere una seconda conferma quando entri in SavOffice con email e password, con una passkey (impronta, volto, chiave di sicurezza) o il codice di un’app. Vale in tutte le app, con codici di recupero se perdi il telefono'],
+    ],
+  },
   {
     v: '1.3.14', date: '2026-12-15', items: [
       ['Home: drag a file from your device (SAVWHI) and drop it anywhere on the page to open it; also without an account, for this visit only', 'Home: trascina un file dal dispositivo (SAVWHI) e rilascialo in qualsiasi punto della pagina per aprirlo; anche senza account, solo per questa visita'],

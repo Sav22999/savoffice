@@ -9,12 +9,12 @@
  *   - qrDialog(): the QR code of one code, to move it to another app or device
  * Whatever comes in passes through review(): the codes found, those already kept marked, then added together.
  */
-import { fromMigration, fromText, fromUri, normalise, sameCode, toUri, validSecret, cleanSecret } from './otp.js';
+import { fromMigration, fromText, fromUri, normalise, opensSavOffice, sameCode, toUri, validSecret, cleanSecret } from './otp.js';
 import { canvasOf, qrSvg, readCanvas, readImage } from './qr.js';
 import { btn, copyText, dialog, fail, h, icon, select, toast, unToast } from './ui.js';
 import { fromPdf } from './pdfread.js';
 import { t } from './i18n.js';
-import { S } from './store.js';
+import { S, api } from './store.js';
 import { addCodes, isOpen, putCode, unlock, vaultError } from './vault.js';
 import { isBackup, readBackup } from './backup.js';
 import { go } from './account.js';
@@ -37,6 +37,26 @@ function parse(text) {
   return fromText(s);
 }
 
+/**
+ * The warning about the code that opens SavOffice itself, only when it is a real problem: the one of SavAccount when the
+ * account is linked to it; the one of SavOffice when there is no other way in (no SavAccount linked, no passkey).
+ * look(codes) shows it or hides it.
+ */
+function loopNote() {
+  const text = h('div.small'), note = h('sav-alert.loopn', { variant: 'warning', appearance: 'soft', hidden: true }, icon('triangle-alert', { slot: 'icon' }), h('b', t('loop')), text);
+  const u = S.user;
+  let last = [], keys = 0;
+  note.look = (codes) => {
+    last = codes;
+    const kinds = codes.map(opensSavOffice);
+    const why = u?.savLinked ? (kinds.includes('account') ? (u.hasPassword ? 'loop_pw' : 'loop_t') : '') : u?.hasPassword && !keys && kinds.includes('office') ? 'loop_own' : '';
+    note.hidden = !why;
+    if (why) text.textContent = t(why);
+  };
+  if (u?.hasPassword && !u.savLinked) api('auth.2fa').then((d) => { keys = (d.keys || []).length; note.look(last); }, () => { /* not known: the warning stays */ });
+  return note;
+}
+
 // ------------------------------------------------------------------ the codes found, reviewed and added
 
 /**
@@ -55,13 +75,13 @@ export async function review(found, { skipped = 0, encrypted = false, pdf = fals
     const box = h('sav-checkbox', { checked: !dup || null }, h('span.rvname', h('b', c.issuer || c.account || t('no_name')), c.issuer && c.account ? h('small', c.account) : null), dup ? h('sav-badge', { appearance: 'soft', variant: 'neutral', pill: true }, t('imp_already')) : null);
     return { c, box };
   });
-  const count = h('p.muted.small');
-  const sum = () => { const n = rows.filter((r) => r.box.checked).length; count.textContent = t('imp_count', { n, all: rows.length }) + (skipped ? ' · ' + t('imp_skipped', { n: skipped }) : ''); };
+  const count = h('p.muted.small'), loop = loopNote();
+  const sum = () => { loop.look(rows.filter((r) => r.box.checked).map((r) => r.c)); const n = rows.filter((r) => r.box.checked).length; count.textContent = t('imp_count', { n, all: rows.length }) + (skipped ? ' · ' + t('imp_skipped', { n: skipped }) : ''); };
   rows.forEach((r) => r.box.addEventListener('change', sum));
   sum();
   dialog({
     title: t('imp_title'), width: '32rem', cls: 'rvdlg',
-    body: [pdf ? h('sav-alert.rvwarn', { variant: 'warning', appearance: 'soft' }, icon('triangle-alert', { slot: 'icon' }), t('pdf_warn')) : null, count, h('div.rvlist', rows.map((r) => r.box))],
+    body: [pdf ? h('sav-alert.rvwarn', { variant: 'warning', appearance: 'soft' }, icon('triangle-alert', { slot: 'icon' }), t('pdf_warn')) : null, loop, count, h('div.rvlist', rows.map((r) => r.box))],
     actions: [{ label: t('cancel') }, { label: t('imp_add'), primary: true, icon: 'plus', run: async () => {
       const pick = rows.filter((r) => r.box.checked).map((r) => r.c);
       if (!pick.length) return false;
@@ -177,10 +197,13 @@ export async function editor(x, seed) {
   showAll();
   const custom = !!seed || !!x || c.type !== 'totp';
   const adv = h('sav-details.pfold', { summary: t('f_advanced'), open: custom && (c.type !== 'totp' || c.algo !== 'SHA1' || c.digits !== 6 || c.period !== 30) || null, appearance: 'plain' }, h('div.edgrid', type, algo, digits, period, counter));
+  const loop = loopNote(), look = () => loop.look([{ issuer: issuer.value, account: account.value }]);
+  for (const f of [issuer, account]) for (const ev of ['input', 'change']) f.addEventListener(ev, look);
+  look();
   for (const f of [issuer, account, secret]) f.addEventListener('keydown', (e) => e.stopPropagation());
   dialog({
     title: t(x ? 'edit_title' : 'add_title'), width: '32rem', cls: 'eddlg',
-    body: h('div.form', !x && !seed ? h('p.muted.small', t('add_key_t')) : null, issuer, account, secret, adv, note, fav),
+    body: h('div.form', !x && !seed ? h('p.muted.small', t('add_key_t')) : null, loop, issuer, account, secret, adv, note, fav),
     actions: [{ label: t('cancel') }, { label: t(x ? 'save' : 'add'), primary: true, icon: x ? null : 'plus', run: async () => {
       const s = cleanSecret(secret.value);
       if (!validSecret(s)) throw Object.assign(new Error(), { code: 'bad_secret' });

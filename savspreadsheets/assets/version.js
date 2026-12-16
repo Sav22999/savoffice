@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.23';
+export const VERSION = '1.1.24';
 
 export const CHANGES = [
+  {
+    v: '1.1.24', date: '2026-12-16', items: [
+      ['Two-step verification: in the settings, under Account, you can ask for a second confirmation when you sign in to SavOffice with email and password, with a passkey (fingerprint, face, security key) or the code of an authenticator app. It holds in every app, with recovery codes for when you lose your phone', 'Verifica in due passaggi: nelle impostazioni, in Account, puoi chiedere una seconda conferma quando entri in SavOffice con email e password, con una passkey (impronta, volto, chiave di sicurezza) o il codice di un’app. Vale in tutte le app, con codici di recupero se perdi il telefono'],
+    ],
+  },
   {
     v: '1.1.23', date: '2026-12-16', items: [
       ['Safer miniatures: a spreadsheet made on purpose can no longer put anything of its own in the page', 'Miniature più sicure: un foglio di calcolo creato apposta non può più inserire nulla di suo nella pagina'],

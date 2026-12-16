@@ -55,8 +55,7 @@ Quando la verifica riesce compare **… funziona**. Ora scegli come appare l’i
 - **Il tuo nome per questo indirizzo**: quello che vede chi riceve i tuoi messaggi;
 - **Colore**: il pallino che distingue l’indirizzo nel menu e nella posta di tutti gli indirizzi;
 - **Firma** (facoltativa): aggiunta in fondo ai tuoi messaggi ([Le firme](help:savmail/signatures));
-- **Tieni una copia dei messaggi inviati in Inviata**: spento per Gmail e Outlook, che la tengono da soli;
-- **Ricorda questo dispositivo** (solo per il primo indirizzo): questo browser resta sbloccato.
+- **Tieni una copia dei messaggi inviati in Inviata**: spento per Gmail e Outlook, che la tengono da soli.
 
 Premi **Aggiungi a SavMail**: l’indirizzo è collegato e le sue cartelle compaiono nel menu a sinistra.
 

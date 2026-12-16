@@ -3,7 +3,7 @@ title: Il Vault: file che solo tu puoi aprire
 summary: Crea il Vault, aprilo con il suo PIN, mettici dei file, bloccalo e cambia le sue impostazioni.
 category: features
 order: 40
-keywords: vault, cifrato, cifratura, crittografia, privato, PIN, cassaforte, sicuro, end-to-end, bloccare, sbloccare, password, savauthenticator, codici di verifica
+keywords: vault, cifrato, cifratura, crittografia, privato, PIN, cassaforte, sicuro, end-to-end, passkey, impronta, touch id, face id, windows hello, biometria, bloccare, sbloccare, password, savauthenticator, codici di verifica
 ---
 
 Il Vault è un posto di SavDrive in cui i file **e i loro nomi** vengono cifrati nel tuo browser prima di uscirne (AES-256): il server conserva solo dati che non può leggere, e né il server né i suoi amministratori possono aprirlo. Si apre con un PIN di 6 o 8 cifre che conosci solo tu.
@@ -28,12 +28,27 @@ Il PIN viene chiesto ogni volta che entri nel Vault, a meno che non sia ricordat
 
 1. Tocca [[icon:lock|Vault]].
 2. Scrivi il PIN: l’ultima cifra lo apre (oppure tocca **Sblocca**).
-3. Spunta **Ricorda per 30 minuti in tutte le app** per rientrare senza PIN per un po’, anche dopo aver ricaricato la pagina: la testata del Vault dice allora **Aperto fino alle …**. Vale anche in SavPhotos, SavAuthenticator e SavMail, nello stesso browser.
+3. Attiva **Ricorda per 30 minuti in tutte le app** per rientrare senza PIN per un po’, anche dopo aver ricaricato la pagina: la testata del Vault dice allora **Aperto fino alle …**. Vale anche in SavPhotos, SavAuthenticator e SavMail, nello stesso browser.
 
 > [!note]
-> Il PIN non viene mai salvato. La chiave del Vault resta cifrata, e ciò che la apre è diviso tra il tuo browser e il server, che elimina la sua metà dopo 30 minuti. **Blocca ora** annulla tutto subito, in ogni app e scheda, e così l’uscita dall’account. Non spuntarlo su un computer che non è tuo.
+> Il PIN non viene mai salvato. La chiave del Vault resta cifrata, e ciò che la apre è diviso tra il tuo browser e il server, che elimina la sua metà dopo 30 minuti. **Blocca ora** annulla tutto subito, in ogni app e scheda, e così l’uscita dall’account. Non attivarlo su un computer che non è tuo.
 
 Il Vault si chiude quando tocchi [[icon:lock|Blocca ora]], esci dall’account, ricarichi o chiudi la pagina, e dopo qualche minuto di inattività.
+
+## Aprirlo con impronta, volto o passkey
+
+Al posto del PIN puoi usare l’impronta o il volto del tuo dispositivo (Touch ID, Face ID, Windows Hello), il tuo gestore di password o una chiave di sicurezza. Il PIN resta sempre valido, ovunque.
+
+1. Nelle **Impostazioni del Vault** scegli **Impronta, volto e passkey** (oppure, dove scrivi il PIN, **Apri senza digitare il PIN…**).
+2. Scrivi il PIN e tocca **Continua**.
+3. Tocca **Aggiungi una passkey** e segui la finestra del tuo dispositivo.
+
+Da allora, quando serve aprire il Vault ti viene chiesta subito la passkey. Se la annulli puoi scrivere il PIN, o riprovare con **Usa impronta, volto o passkey**. La passkey vale in SavDrive, SavPhotos, SavMail e SavAuthenticator, e su ogni dispositivo in cui il tuo gestore di password la porta. Per toglierla, nella stessa finestra tocca **Rimuovi**: non apre più il Vault da nessuna parte.
+
+**Nelle app per Android** si attiva allo stesso modo con **Apri con l’impronta o il volto**, una volta in ogni app: vale solo lì. Se aggiungi un’impronta o un volto al telefono, o esci dall’account, si disattiva e serve di nuovo il PIN.
+
+> [!note]
+> Serve un browser aggiornato che lo supporti: se dopo averla creata leggi che la passkey non può aprire il Vault, prova un altro browser o un altro posto in cui salvarla. In SavOffice per Mac, Windows e Linux usa il PIN.
 
 ## Metterci dei file e usarli
 
@@ -54,6 +69,7 @@ Il pulsante [[settings]] nella testata del Vault aperto, **Impostazioni del Vaul
 
 - **Cambia il PIN**: chiede il PIN attuale, poi quello nuovo due volte. I file restano come sono e la password di ripristino continua a funzionare.
 - **Nuova password di ripristino**: ne crea una nuova, mostrata una volta; quella vecchia smette di funzionare.
+- **Impronta, volto e passkey**: ciò che apre il Vault al posto del PIN, da aggiungere o rimuovere.
 - **Se non ricordato, blocca dopo**: 5, 10, 30 o 60 minuti di inattività (10 all’inizio).
 - **Come funziona il Vault**: cosa viene cifrato e cosa può vedere il server.
 - **Elimina il Vault**: lo elimina subito con tutto ciò che contiene, dopo il PIN, la password del tuo account e una conferma. Poi puoi crearne uno nuovo. I codici di SavAuthenticator, cifrati con lui, non li può più aprire nessuno: vedi qui sotto.

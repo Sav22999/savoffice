@@ -37,19 +37,23 @@ In [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]] premi **Camb
 
 ## Sbloccare SavMail su un nuovo dispositivo
 
-Su un browser dove non hai mai usato SavMail (o dopo averlo bloccato) compare **Sblocca SavMail su questo dispositivo**.
+Su un browser dove non hai mai usato SavMail (o dopo averlo bloccato) compare **Apri il Vault**, la stessa finestra delle altre app.
 
 1. Digita il **PIN del Vault**. Se lo hai dimenticato, **Ho dimenticato il PIN** chiede la password di ripristino del Vault.
-2. Lascia acceso **Ricorda questo dispositivo** se il dispositivo è tuo: SavMail resta aperta lì. Spegnilo su un computer condiviso, così la chiave sparisce quando chiudi il browser.
-3. Premi **Sblocca**.
+2. Premi **Sblocca**.
 
-**Ricorda il Vault per 30 minuti in tutte le app** evita il PIN nel frattempo: basta premere **Sblocca**. **Blocca questo dispositivo** annulla tutto ([come funziona](help:savdrive/vault)).
+Da quel momento SavMail resta aperta su quel dispositivo.
+
+**Ricorda per 30 minuti in tutte le app** evita il PIN nel frattempo, anche in SavDrive, SavPhotos e SavAuthenticator: basta premere **Sblocca**. **Blocca questo dispositivo** annulla tutto ([come funziona](help:savdrive/vault)).
+
+Per aprirlo senza scrivere il PIN, con l’impronta, il volto o una passkey, premi **Configura** in [[menu:Impostazioni > Sicurezza > Impronta, volto e passkey]] ([come funziona](help:savdrive/vault)). Il PIN resta sempre valido.
 
 ## I dispositivi
 
 In [[menu:Impostazioni > Sicurezza]], sotto **Dispositivi dove SavMail è aperta**, c’è l’elenco dei browser che tengono la chiave, con l’ultima volta che sono stati usati. **Questo dispositivo** è quello che stai usando.
 
 - **Rimuovi** su un altro dispositivo lo blocca: la prossima volta chiederà il PIN del Vault. Fallo se hai perso un telefono o usato un computer non tuo.
+- **Tieni SavMail aperta su questo dispositivo**: spegnilo su un computer condiviso, così la chiave sparisce quando chiudi il browser.
 - **Blocca questo dispositivo** (anche nel menu della tua immagine): questo browser dimentica la chiave.
 
 > [!tip]

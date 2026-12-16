@@ -1,7 +1,16 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 export const CHANGES = [
+  {
+    v: '1.0.1', date: '2026-12-16', items: [
+      ['Two-step verification: in the settings, under Account, you can ask for a second confirmation when you sign in to SavOffice with email and password, with a passkey (fingerprint, face, security key) or the code of an authenticator app. It holds in every app, with recovery codes for when you lose your phone', 'Verifica in due passaggi: nelle impostazioni, in Account, puoi chiedere una seconda conferma quando entri in SavOffice con email e password, con una passkey (impronta, volto, chiave di sicurezza) o il codice di un’app. Vale in tutte le app, con codici di recupero se perdi il telefono'],
+      ['The Vault opens with a passkey instead of the PIN: the fingerprint or the face of your device (Touch ID, Face ID, Windows Hello), your password manager or a security key. Set it up once in Settings › Security: it holds in SavDrive, SavPhotos, SavMail and SavAuthenticator, and the PIN keeps working', 'Il Vault si apre con una passkey al posto del PIN: l’impronta o il volto del tuo dispositivo (Touch ID, Face ID, Windows Hello), il tuo gestore di password o una chiave di sicurezza. Attivala una volta in Impostazioni › Sicurezza: vale in SavDrive, SavPhotos, SavMail e SavAuthenticator, e il PIN continua a valere'],
+      ['In the apps for Android, the fingerprint or the face opens the Vault (version 1.2.1 of the app)', 'Nelle app per Android il Vault si apre con l’impronta o il volto (versione 1.2.1 dell’app)'],
+      ['The side menu no longer shows while SavMail is locked: it comes back once it is open', 'Il menu laterale non compare più mentre SavMail è bloccata: torna quando la apri'],
+      ['The page that opens the Vault is the same as in the other apps, with one choice: remember it for 30 minutes. Whether SavMail stays open on this device is now in Settings › Security', 'La pagina che apre il Vault è uguale a quella delle altre app, con una sola scelta: ricordarlo per 30 minuti. Se SavMail resta aperta su questo dispositivo si decide ora in Impostazioni › Sicurezza'],
+    ],
+  },
   {
     v: '1.0.0', date: '2026-12-16', items: [
       ['SavMail 1.0: the tests are over', 'SavMail 1.0: la fase di prova è finita'],

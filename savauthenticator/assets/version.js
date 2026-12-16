@@ -1,7 +1,15 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.3';
+export const VERSION = '1.0.4';
 
 export const CHANGES = [
+  {
+    v: '1.0.4', date: '2026-12-16', items: [
+      ['Two-step verification: in the settings, under Account, you can ask for a second confirmation when you sign in to SavOffice with email and password, with a passkey (fingerprint, face, security key) or the code of an authenticator app. It holds in every app, with recovery codes for when you lose your phone', 'Verifica in due passaggi: nelle impostazioni, in Account, puoi chiedere una seconda conferma quando entri in SavOffice con email e password, con una passkey (impronta, volto, chiave di sicurezza) o il codice di un’app. Vale in tutte le app, con codici di recupero se perdi il telefono'],
+      ['The Vault opens with a passkey instead of the PIN: the fingerprint or the face of your device (Touch ID, Face ID, Windows Hello), your password manager or a security key. Set it up once in Settings › Security: it holds in SavDrive, SavPhotos, SavMail and SavAuthenticator, and the PIN keeps working', 'Il Vault si apre con una passkey al posto del PIN: l’impronta o il volto del tuo dispositivo (Touch ID, Face ID, Windows Hello), il tuo gestore di password o una chiave di sicurezza. Attivala una volta in Impostazioni › Sicurezza: vale in SavDrive, SavPhotos, SavMail e SavAuthenticator, e il PIN continua a valere'],
+      ['In the apps for Android, the fingerprint or the face opens the Vault (version 1.2.1 of the app)', 'Nelle app per Android il Vault si apre con l’impronta o il volto (versione 1.2.1 dell’app)'],
+      ['If you sign in to SavOffice with SavAccount and add its code here, a warning: the code that lets you in would be behind its own door. It suggests keeping another way in', 'Se entri in SavOffice con SavAccount e aggiungi qui il suo codice, compare un avviso: il codice per entrare resterebbe chiuso dietro la sua stessa porta. Suggerisce di tenere un altro modo per entrare'],
+    ],
+  },
   {
     v: '1.0.3', date: '2026-12-16', items: [
       ['Create the Vault, change its PIN or make a new recovery password from here, without going to SavDrive: it is one Vault for all of SavOffice', 'Crea il Vault, cambia il suo PIN o crea una nuova password di ripristino da qui, senza passare da SavDrive: è un solo Vault per tutto SavOffice'],

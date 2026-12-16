@@ -17,13 +17,19 @@
  *                that its scripts cannot read. Neither half opens anything alone, and the PIN is never kept. The time is
  *                the one of this server: after it, at Lock, at a new PIN or recovery password, or once the session is
  *                over, the block is not given any more, whatever the browser still has
+ *   vault_passkeys  the passkeys that open the Vault in the place of the PIN, which always works too (assets/vaultkeys.js): the id of
+ *                the credential, a name, and the master key wrapped with a secret that only that passkey gives, in the
+ *                browser, after the fingerprint, the face or the PIN of the device (WebAuthn, extension PRF). That secret is
+ *                never sent: what is here opens nothing. No answer of a passkey is checked by this server: it opens the key,
+ *                it does not sign in
  *   vault_nodes  files and folders as a tree; meta: the name (and, for a file, its type, size and own key) encrypted
  *                with the master key; size: the bytes kept on disk (encrypted, a little more than the file); a file is
  *                kept as <storage>/<user id>/<bkey> like the others; bkey NULL: an upload still under way
  *
  * Routes (api/?r=vault.*): vault.state, vault.list, vault.get (GET: the encrypted bytes), vault.setup, vault.rekey,
  * vault.folder, vault.rename, vault.move, vault.delete, vault.upload (then upload.chunk, as every upload), vault.reset,
- * vault.forget, vault.keep, vault.remember, vault.recall, vault.unremember. Every POST needs X-CSRF-Token and, once the Vault exists, X-Vault-Proof, except:
+ * vault.forget, vault.keep, vault.remember, vault.recall, vault.unremember,
+ * vault.passkey.add, vault.passkey.remove. Every POST needs X-CSRF-Token and, once the Vault exists, X-Vault-Proof, except:
  *   - vault.forget (PIN and recovery password both lost): with the password of the account it starts a reset that deletes
  *     the Vault after VAULT_RESET_DAYS, unless it is stopped meanwhile (an email at the start and VAULT_REMIND_DAYS before);
  *     a stolen session can never delete the Vault at once
@@ -42,6 +48,7 @@ const VAULT_META_MAX = 8000;       // characters of an encrypted name (base64)
 const VAULT_WRAP_MAX = 400;        // characters of a wrapped key (base64)
 const VAULT_RESET_DAYS = 30;       // a reset without PIN nor recovery password deletes the Vault after this
 const VAULT_OPEN_MINUTES = 30;     // how long the Vault can be remembered (vault_open)
+const VAULT_PASSKEYS_MAX = 20;     // passkeys that open the Vault of one account
 const VAULT_REMIND_DAYS = 3;       // ... and reminds by email this many days before
 
 /** The whole Vault of an account, for ever: files, folders, uploads under way, keys. */
@@ -132,6 +139,14 @@ function vault_keys(int $uid): ?array
     $st = db()->prepare('SELECT * FROM ' . t('vault_keys') . ' WHERE user_id = ?');
     $st->execute([$uid]);
     return $st->fetch() ?: null;
+}
+
+/** The passkeys that open the Vault of an account: what the browser needs to use them. */
+function vault_passkeys(int $uid): array
+{
+    $st = db()->prepare('SELECT id, cred, name, wrap, created_at FROM ' . t('vault_passkeys') . ' WHERE user_id = ? ORDER BY id');
+    $st->execute([$uid]);
+    return array_map(fn($x) => ['id' => (int)$x['id'], 'cred' => $x['cred'], 'name' => $x['name'], 'wrap' => $x['wrap'], 'created' => iso($x['created_at'])], $st->fetchAll());
 }
 
 /** A value made in the browser: base64, at most $max characters. */
@@ -276,7 +291,7 @@ function vault_route(string $r): void
             $st = db()->prepare("SELECT COUNT(*) FROM $T WHERE user_id = ? AND (kind = 'folder' OR bkey IS NOT NULL)");
             $st->execute([$u['id']]);
             send_json(['ok' => true, 'setup' => (bool)$k, 'count' => (int)$st->fetchColumn(), 'chunk' => CHUNK_BYTES,
-                'key' => $k ? ['kdf' => $k['kdf'], 'digits' => (int)$k['digits'], 'iterations' => (int)$k['iterations'], 'salt' => $k['salt'], 'wrapPass' => $k['wrap_pass'], 'wrapRecovery' => $k['wrap_recovery'], 'created' => iso($k['created_at']), 'updated' => iso($k['updated_at'])] : null,
+                'key' => $k ? ['kdf' => $k['kdf'], 'digits' => (int)$k['digits'], 'iterations' => (int)$k['iterations'], 'salt' => $k['salt'], 'wrapPass' => $k['wrap_pass'], 'wrapRecovery' => $k['wrap_recovery'], 'created' => iso($k['created_at']), 'updated' => iso($k['updated_at']), 'passkeys' => vault_passkeys((int)$u['id'])] : null,
                 'reset' => $k && $k['reset_at'] ? ['started' => iso($k['reset_started']), 'due' => iso($k['reset_at'])] : null, 'resetDays' => VAULT_RESET_DAYS] + vault_space($u));
 
         case 'vault.setup':
@@ -319,6 +334,27 @@ function vault_route(string $r): void
             db()->prepare('UPDATE ' . t('vault_keys') . ' SET ' . implode(', ', $set) . ', updated_at = ? WHERE user_id = ?')->execute($args);
             vault_open_forget((int)$u['id']);
             send_json(['ok' => true]);
+
+        case 'vault.passkey.add':
+            // {cred, name, wrap}: a passkey opens the Vault too, from now on (the browser wrapped the master key with it)
+            $u = writer();
+            vault_proof($u);
+            $b = body();
+            $cred = vault_b64($b, 'cred', 1400);
+            $wrap = vault_b64($b, 'wrap', VAULT_WRAP_MAX);
+            $name = mb_substr(trim((string)preg_replace('/[\x00-\x1f\x7f]+/', ' ', is_string($b['name'] ?? null) ? $b['name'] : '')), 0, 80);
+            $have = vault_passkeys((int)$u['id']);
+            if (in_array($cred, array_column($have, 'cred'), true)) fail('bad_request', 409);
+            if (count($have) >= VAULT_PASSKEYS_MAX) fail('vault_passkeys_full', 409);
+            db()->prepare('INSERT INTO ' . t('vault_passkeys') . ' (user_id, cred, name, wrap, created_at) VALUES (?,?,?,?,?)')->execute([$u['id'], $cred, $name !== '' ? $name : 'Passkey', $wrap, now_utc()]);
+            send_json(['ok' => true, 'passkeys' => vault_passkeys((int)$u['id'])]);
+
+        case 'vault.passkey.remove':
+            // {id}: that passkey opens the Vault no more, on any device
+            $u = writer();
+            vault_proof($u);
+            db()->prepare('DELETE FROM ' . t('vault_passkeys') . ' WHERE id = ? AND user_id = ?')->execute([(int)(body()['id'] ?? 0), $u['id']]);
+            send_json(['ok' => true, 'passkeys' => vault_passkeys((int)$u['id'])]);
 
         case 'vault.reset':
             // The whole Vault at once and for ever: only from an open Vault (the proof) and with the password of the account

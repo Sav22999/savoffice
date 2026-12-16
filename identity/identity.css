@@ -277,3 +277,96 @@
     width: 20px;
     height: 20px;
 }
+
+/* the second step (twostep.js) */
+.idl-ways {
+    display: grid;
+    justify-items: start;
+    margin-top: .6rem;
+}
+
+.idl-ways:empty {
+    display: none;
+}
+
+.idl-f input.idl-code {
+    font-size: 1.25rem;
+    letter-spacing: .12em;
+    font-variant-numeric: tabular-nums;
+}
+
+.idl-m .idl-b {
+    flex: none;
+}
+
+.idl-sub {
+    padding-inline-start: 1rem;
+}
+
+.idl p.idl-note {
+    margin: .6rem 0 .4rem;
+    font-size: .9rem;
+    color: var(--s);
+}
+
+.idl-b.bad {
+    border-color: transparent;
+    color: var(--bad);
+    margin-inline-end: auto;
+    padding-inline: 0;
+}
+
+.idl-qr {
+    width: 11rem;
+    margin: 0 auto 1rem;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.idl-qr svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.idl p.idl-secret {
+    display: grid;
+    gap: .2rem;
+    margin: 0 0 .6rem;
+}
+
+.idl-secret small {
+    font-size: .85rem;
+    color: var(--s);
+}
+
+.idl-secret code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.idl ul.idl-codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: .4rem 1rem;
+    margin: 0 0 1rem;
+    padding: .9rem 1rem;
+    list-style: none;
+    border-radius: 12px;
+    background: var(--h);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1rem;
+    user-select: text;
+}
+
+.idl-codes li {
+    margin: 0;
+}
+
+.idl-row.idl-start {
+    justify-content: flex-start;
+    margin: 0 0 1rem;
+}

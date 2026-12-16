@@ -134,6 +134,11 @@ const S = {
   acts_t: ['Actions', 'Azioni'],
   a_signout: ['Sign out everywhere', 'Disconnetti ovunque'],
   a_signout_done: ['Signed out: {n} sessions ended.', 'Disconnesso: {n} sessioni chiuse.'],
+  a_two: ['Turn off two-step verification', 'Disattiva la verifica in due passaggi'],
+  two_t: ['Turn off two-step verification of {n}?', 'Disattivare la verifica in due passaggi di {n}?'],
+  two_p: ['Email and password will be enough to sign in. Do it only for who lost the phone, the passkeys and the recovery codes, and only once you are sure of who is asking: the same request could come from somebody who stole the password.', 'Per entrare basteranno email e password. Fallo solo per chi ha perso telefono, passkey e codici di recupero, e solo se sei sicuro di chi te lo chiede: la stessa richiesta potrebbe arrivare da chi ha rubato la password.'],
+  two_done: ['Two-step verification is off.', 'Verifica in due passaggi disattivata.'],
+  m_two: ['two-step verification', 'verifica in due passaggi'],
   a_verify: ['Mark the address as confirmed', 'Segna l’indirizzo come confermato'],
   a_verify_done: ['The address counts as confirmed.', 'L’indirizzo risulta confermato.'],
   a_resend: ['Send the confirmation email again', 'Invia di nuovo l’email di conferma'],
@@ -173,6 +178,7 @@ const S = {
   h_block: ['{t} blocked ({n})', '{t} bloccato ({n})'],
   h_unblock: ['{t} unblocked', '{t} sbloccato'],
   h_user_signout: ['{t} signed out everywhere', '{t} disconnesso ovunque'],
+  h_user_twostep: ['{t}: two-step verification turned off', '{t}: verifica in due passaggi disattivata'],
   h_user_verify: ['{t}: address marked as confirmed', '{t}: indirizzo segnato come confermato'],
   h_user_resend: ['{t}: confirmation email sent again', '{t}: email di conferma inviata di nuovo'],
   h_user_quota: ['{t}: space set to {n}', '{t}: spazio impostato a {n}'],
@@ -501,7 +507,7 @@ function fillDetail(u) {
   const { body, dlg } = detail;
   dlg.setAttribute('label', u.name || u.email);
   const protectedOne = u.master || u.id === data.meId;
-  const methods = [u.password ? t('m_password') : null, u.savAccount ? 'SavAccount' : null, u.google ? 'Google' : null].filter(Boolean);
+  const methods = [u.password ? t('m_password') : null, u.savAccount ? 'SavAccount' : null, u.google ? 'Google' : null, u.twoStep ? t('m_two') : null].filter(Boolean);
   const dl = h('dl.udl',
     h('dt', t('d_email')), h('dd', u.email, ' · ', h('span', { class: u.verified ? 'ok' : 'warn' }, t(u.verified ? 'confirmed' : 'not_confirmed'))),
     h('dt', t('d_created')), h('dd', u.created ? longDate(u.created) : '—'),
@@ -554,6 +560,7 @@ function fillDetail(u) {
       btn(t('a_signout'), 'log-out', (e) => run('signout', { id: u.id }, (r) => t('a_signout_done', { n: num(r.ended) }), e.currentTarget), { disabled: !u.sessions || null }),
       !u.verified && u.status === 'active' ? btn(t('a_resend'), 'send', (e) => run('resend', { id: u.id }, () => t('a_resend_done', { e: u.email }), e.currentTarget)) : null,
       !u.verified ? btn(t('a_verify'), 'mail-check', (e) => run('verify', { id: u.id }, () => t('a_verify_done'), e.currentTarget)) : null,
+      u.twoStep && !protectedOne ? btn(t('a_two'), 'unlock', () => twoStepDialog(u)) : null,
       protectedOne ? null : u.status !== 'active'
         ? btn(t('a_unblock'), 'unlock', (e) => run('unblock', { id: u.id }, () => t('a_unblock_done'), e.currentTarget))
         : btn(t('a_block'), 'ban', () => blockDialog(u), { variant: 'danger' }),
@@ -690,6 +697,17 @@ function settingsCard() {
 }
 
 // ---------------------------------------------------------------- block, delete
+
+function twoStepDialog(u) {
+  const go = h('sav-button', { slot: 'footer', variant: 'danger' }, ic('unlock', 16, 'prefix'), t('a_two'));
+  const dlg = h('sav-dialog', { label: t('two_t', { n: u.name || u.email }) },
+    h('div.rd', h('sav-alert', { variant: 'warning', open: true }, t('two_p'))),
+    h('sav-button', { slot: 'footer', appearance: 'outline', 'data-sav-close': true }, t('cancel')), go);
+  dlg.addEventListener('sav-hide', (e) => { if (e.target === dlg) dlg.remove(); });
+  go.addEventListener('click', async () => { if (await run('twostep', { id: u.id }, () => t('two_done'), go)) dlg.open = false; });
+  document.body.append(dlg);
+  requestAnimationFrame(() => { dlg.open = true; });
+}
 
 function blockDialog(u) {
   const reason = h('sav-select', { label: t('bk_reason'), value: 'spam' }, (data.reasons || ['other']).map((r) => h('option', { value: r }, t('r_' + r))));

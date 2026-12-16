@@ -1,6 +1,12 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.0';
+export const VERSION = '1.3.1';
 export const CHANGES = [
+  {
+    v: '1.3.1', date: '2026-12-16', items: [
+      ['The Vault opens with a passkey instead of the PIN: the fingerprint or the face of your device (Touch ID, Face ID, Windows Hello), your password manager or a security key. Set it up once in the settings of the Vault: it holds in SavDrive, SavPhotos, SavMail and SavAuthenticator, and the PIN keeps working', 'Il Vault si apre con una passkey al posto del PIN: l’impronta o il volto del tuo dispositivo (Touch ID, Face ID, Windows Hello), il tuo gestore di password o una chiave di sicurezza. Attivala una volta in impostazioni del Vault: vale in SavDrive, SavPhotos, SavMail e SavAuthenticator, e il PIN continua a valere'],
+      ['In the apps for Android, the fingerprint or the face opens the Vault (version 1.2.1 of the app)', 'Nelle app per Android il Vault si apre con l’impronta o il volto (versione 1.2.1 dell’app)'],
+    ],
+  },
   {
     v: '1.3.0', date: '2026-12-16', items: [
       ['«Create a video» on every memory, and on the page of a person or of people together: a short video is ready at once, with its title, gentle zooms and passages and music, put together from those photos and videos. Choose portrait or landscape under it, and «Another version» changes photos, words and music', '«Crea un video» su ogni ricordo, e nella pagina di una persona o di più persone insieme: un breve video è subito pronto, con titolo, zoom e passaggi delicati e musica, montato con quelle foto e quei video. Sotto scegli se verticale o orizzontale, e «Un’altra versione» cambia foto, testo e musica'],

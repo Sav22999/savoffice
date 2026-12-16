@@ -149,6 +149,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .camaim { position: absolute; inset: 14% 22%; border: 3px solid rgb(255 255 255 / .9); border-radius: 18px; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .35); }
 .camst { margin-top: .8rem; text-align: center; color: var(--sav-color-text-muted); }
 .qrbox { display: grid; place-items: center; margin: 1rem 0; } .qrbox svg { width: min(240px, 70vw); height: auto; border-radius: 10px; border: 1px solid var(--sav-color-border); }
+.loopn[hidden] { display: none; } .rvdlg .loopn { margin-bottom: .6rem; }
 .rvlist { display: grid; gap: .1rem; max-height: 50vh; overflow: auto; margin-top: .6rem; padding: .2rem; }
 .rvlist sav-checkbox { padding: .45rem .3rem; border-bottom: 1px solid var(--sav-color-border); } .rvlist sav-checkbox:last-child { border-bottom: 0; }
 .rvname { display: inline-grid; margin-right: .5rem; } .rvname small { color: var(--sav-color-text-muted); }
@@ -186,3 +187,7 @@ sav-empty-state .prow { margin-top: .6rem; }
   .cval { font-size: 1.6rem; } .cval.long { font-size: min(1.6rem, 15.5cqi); }
   .edgrid { grid-template-columns: minmax(0, 1fr); }
 }
+/* what opens the Vault (the PIN, 30 minutes, the other ways): the same spaces in SavDrive, SavPhotos, SavMail and SavAuthenticator */
+.vask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; }
+.vask.vask > * { margin: 0; } .vask > sav-alert, .vask > sav-input, .vask > sav-button { justify-self: stretch; } .vask [hidden] { display: none; }
+.vways { display: grid; justify-items: start; gap: .35rem; } .vways sav-button[appearance="ghost"] { margin-inline-start: -.8rem; } /* their words in line with the rest */

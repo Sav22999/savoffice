@@ -10,6 +10,8 @@
  *   POST block       {id, reason, note}: blocked in every app of the suite and signed out everywhere (never a master)
  *   POST unblock     {id}: active again
  *   POST signout     {id}: every session of the account ends (in every app, on every device)
+ *   POST twostep     {id}: the two-step verification of the account is turned off, for who lost the phone, the passkeys and
+ *                    the recovery codes (never of a master, never one's own). Make sure who is asking first
  *   POST verify      {id}: the address counts as confirmed (the person could not open the link)
  *   POST resend      {id}: a new email with the link to confirm the address (the older link stops working); at most one
  *                    every 2 minutes for the same account
@@ -52,7 +54,7 @@ if (!is_master($me)) send_json(['ok' => false, 'error' => 'forbidden', 'me' => (
 if ($post) require_csrf($me);
 
 /** The actions of the masters on the accounts, as the audit log keeps them (block and unblock: moderation.php). */
-const USER_AUDIT = ['block', 'unblock', 'user_signout', 'user_verify', 'user_resend', 'user_quota', 'user_vault', 'drive_settings', 'user_activate', 'user_deactivate', 'user_delete'];
+const USER_AUDIT = ['block', 'unblock', 'user_signout', 'user_twostep', 'user_verify', 'user_resend', 'user_quota', 'user_vault', 'drive_settings', 'user_activate', 'user_deactivate', 'user_delete'];
 
 function body_json(): array
 {
@@ -150,7 +152,7 @@ switch ($r) {
             return ['id' => (int)$x['id'], 'name' => (string)$x['name'], 'email' => (string)$x['email'], 'verified' => !empty($x['email_verified_at']),
                 'status' => (string)$x['status'], 'reason' => (string)($x['block_reason'] ?? ''), 'note' => (string)($x['block_note'] ?? ''), 'blockedAt' => secs($x['blocked_at'] ?? null),
                 'master' => is_master($x), 'activated' => is_activated($x), 'waiting' => isset($x['activated']) && $x['activated'] !== null && !(int)$x['activated'] && !is_master($x),
-                'password' => (string)($x['password_hash'] ?? '') !== '', 'savAccount' => !empty($x['sav_sub']), 'google' => !empty($x['google_sub']), 'picture' => ident_picture($x), 'lang' => (string)($x['ui_lang'] ?? ''),
+                'password' => (string)($x['password_hash'] ?? '') !== '', 'savAccount' => !empty($x['sav_sub']), 'google' => !empty($x['google_sub']), 'twoStep' => two_step_on((int)$x['id']), 'picture' => ident_picture($x), 'lang' => (string)($x['ui_lang'] ?? ''),
                 'created' => secs($x['created_at']), 'login' => secs($x['last_login_at']), 'seen' => secs($x['seen']), 'sessions' => (int)$x['sessions'],
                 'used' => array_sum($parts), 'parts' => (object)$parts, 'files' => (int)$x['files'], 'quota' => $space, 'unlimited' => is_unlimited($space), 'ownQuota' => isset($quotas[$e]),
                 // the Vault: what it keeps, the most it can keep, and its limit of its own (null = the share of everybody;
@@ -198,6 +200,13 @@ switch ($r) {
         $st->execute([$x['id']]);
         mod_audit($me, 'user_signout', (string)$x['email'], (string)$st->rowCount());
         send_json(['ok' => true, 'ended' => $st->rowCount()]);
+
+    case 'twostep':
+        $x = target();
+        if (is_master($x) || $x['id'] === (int)$me['id']) fail('forbidden', 403);
+        two_step_clear($x['id']);
+        mod_audit($me, 'user_twostep', (string)$x['email']);
+        send_json(['ok' => true]);
 
     case 'verify':
         $x = target();

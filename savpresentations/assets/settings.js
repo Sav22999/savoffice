@@ -71,6 +71,7 @@ export function settingsScreen(app, q) {
             row(t('your_name'), t('name_t'), name),
             row(t('password'), u.hasPassword ? t('password_t') : t('password_none_t'), btn(t('change_password'), password, {size: 'sm', appearance: 'outline', variant: 'neutral'})),
             window.Identity && row(t('sign_in_ways'), t('sign_in_ways_t'), btn(window.Identity.text('methods'), () => window.Identity.methods(), {size: 'sm', appearance: 'outline', variant: 'neutral', icon: 'log-in'})),
+            window.Identity && row(window.Identity.text('two_step'), window.Identity.text('two_step_t'), btn(window.Identity.text('two_step_go'), () => window.Identity.twoStep(), {size: 'sm', appearance: 'outline', variant: 'neutral', icon: 'shield'})),
             row(t('sign_out'), t('sign_out_t'), btn(t('sign_out'), logout, {size: 'sm', appearance: 'outline', variant: 'neutral', icon: 'log-out'})))],
         ['new', 'plus', t('new_decks'), () => section(t('new_decks'), t('new_decks_t'),
             h('div.srow.wide', formatPicker(userSetting('format', '16-9'), (f) => save({format: f}))),

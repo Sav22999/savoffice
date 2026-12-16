@@ -32,7 +32,7 @@ $office = is_file(__DIR__ . '/../assets/savoffice/savoffice.js');
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="<?= $v('../assets/sav/sav.css') ?>">
-    <link rel="stylesheet" href="../identity/identity.css?v=2">
+    <link rel="stylesheet" href="../identity/identity.css?v=3">
     <link rel="stylesheet" href="assets/app.css?v=25">
 </head>
 <body>
@@ -43,7 +43,7 @@ $office = is_file(__DIR__ . '/../assets/savoffice/savoffice.js');
 <?php if ($office): ?>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>
 <?php endif ?>
-<script defer src="../identity/identity.js?v=3"></script>
+<script defer src="../identity/identity.js?v=4"></script>
 <script type="module" src="assets/app.js?v=25"></script>
 </body>
 </html>

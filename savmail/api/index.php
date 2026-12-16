@@ -5,7 +5,7 @@
  * Accounts:   the ones of SavSchedules (same users, same session): auth.config, auth.me, auth.register, auth.login (and the
  *             routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password, auth.forgot,
  *             auth.reset, auth.profile, auth.export, auth.delete
- * Vault:      ml.state, ml.unlock, ml.vault.link, ml.lock, ml.reset, ml.devices, ml.device.remove, ml.prefs
+ * Vault:      ml.state, ml.unlock, ml.vault.link, ml.lock, ml.reset, ml.devices, ml.device.remove, ml.device.keep, ml.prefs
  * Mailboxes:  ml.presets, ml.discover, ml.account.test, ml.account.add, ml.account.update, ml.account.remove, ml.oauth.start, ml.oauth.callback
  * Mail:       ml.icon (the icon of a sender's domain), ml.folders, ml.list, ml.msg, ml.att, ml.flag, ml.move, ml.delete, ml.send, ml.draft
  *
@@ -98,6 +98,7 @@ function new_user(string $name, string $email, string $hash, ?string $googleSub,
 
 function signed_in(int $uid): void
 {
+    two_step_ask($uid); // the second step, when the account has one: it answers and ends here (../../identity/twostep.php)
     db()->prepare('UPDATE ' . t('users') . ' SET last_login_at = ? WHERE id = ?')->execute([now_utc(), $uid]);
     $csrf = create_auth_session($uid);
     send_json(['ok' => true, 'user' => public_user(user_row($uid)), 'csrf' => $csrf]);
@@ -503,6 +504,13 @@ switch ($r) {
     case 'ml.devices':
         $u = reader();
         send_json(['ok' => true, 'devices' => ml_devices($u), 'unlock' => ml_unlock_ways($u)]);
+
+    case 'ml.device.keep':
+        // {keep}: whether this browser still opens SavMail after it is closed, or forgets the key then (Settings › Security)
+        $u = writer();
+        need_vault($u);
+        ml_set_device_cookie((string)$_COOKIE[ML_DEVICE_COOKIE], !empty(body()['keep']));
+        send_json(['ok' => true]);
 
     case 'ml.device.remove':
         $u = writer();

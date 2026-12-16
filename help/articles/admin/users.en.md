@@ -56,6 +56,7 @@ The Vault is encrypted in the browser: the bar shows what it keeps and how much 
 - [[icon:log-out|Sign out everywhere]]: ends every session, in every app and on every device.
 - [[icon:send|Send the confirmation email again]]: a new link to confirm the address, valid for 48 hours; the old one stops working. At most one every 2 minutes.
 - **Mark the address as confirmed**: when you know the address is right but the link does not arrive.
+- [[icon:lock-open|Turn off two-step verification]]: there when the person has it on. Use it only for who lost the phone, the passkeys and the recovery codes, and only once you are sure of who is asking: from then on email and password are enough. It does not work on administrators.
 - [[icon:ban|Block]]: choose why and, if you want, a note for the other administrators. The account is signed out and can no longer use any app; what it has stays where it is. [[icon:lock-open|Unblock]] opens it again.
 - [[icon:trash|Delete the account]]: deletes the account and everything it has in the apps, for ever. To confirm, type its address.
 

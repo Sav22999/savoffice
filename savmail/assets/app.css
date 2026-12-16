@@ -333,3 +333,8 @@ sav-avatar.logo { box-shadow: 0 0 0 1px var(--sav-color-border); border-radius: 
 .sett .shd { margin: 0 0 .2rem -.6rem; }
 /* a fixed space chosen in the bar of a message (⋮ → Customise the bars) */
 .cbar > i.bgap { width: .9rem; flex: none; }
+/* what opens the Vault (the PIN, 30 minutes, the other ways): the same spaces in SavDrive, SavPhotos, SavMail and SavAuthenticator */
+.vask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; }
+.vask.vask > * { margin: 0; } .vask > sav-alert, .vask > sav-input, .vask > sav-button { justify-self: stretch; } .vask [hidden] { display: none; }
+.vways { display: grid; justify-items: start; gap: .35rem; } .vways sav-button[appearance="ghost"] { margin-inline-start: -.8rem; } /* their words in line with the rest */
+.unl .ulock { margin-bottom: .35rem; } .unl h1 { margin: 0; } .unl .vask { margin-top: -.1rem; } .unl .ufoot { margin-inline: -.8rem; }

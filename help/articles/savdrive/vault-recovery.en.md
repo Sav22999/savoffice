@@ -11,7 +11,7 @@ keywords: vault, forgot PIN, lost PIN, recovery password, reset, delete vault, s
 The recovery password is the one shown when you made the Vault (32 characters, in groups of four).
 
 1. Press [[icon:lock|Vault]] in the side menu.
-2. Press **Forgot the PIN?**.
+2. Press **I forgot the PIN**.
 3. Type the recovery password in **Recovery password**.
 4. Choose the length of the new PIN, then type it in **New PIN** and **The PIN again**.
 5. Press **Unlock**: the Vault opens with the new PIN.
@@ -25,7 +25,7 @@ Nobody can open the Vault without them, so its content can only be deleted. To p
 > [!warning]
 > The reset also makes the codes of SavAuthenticator unreadable for good: they are encrypted with the Vault. Before it ends, check that you have an encrypted backup of the codes, or the backup codes of the sites ([Lost phone, forgotten PIN, Vault reset](help:savauthenticator/lost-access)).
 
-1. In **Forgot the PIN?**, press **I remember neither the PIN nor the recovery password**.
+1. In **I forgot the PIN**, press **I remember neither the PIN nor the recovery password**.
 2. Read the window **Reset the Vault**, type the password of your account (if you have one), tick the box with the date and press **Start the reset**.
 3. You get an email now and another a few days before the end.
 

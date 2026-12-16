@@ -16,9 +16,11 @@ If you do not have a Vault yet, open [[icon:lock|Vault]] and press **Create the 
 
 1. Open [[icon:lock|Vault]] in the side menu (on a phone, under **More**).
 2. Press [[icon:lock-open|Unlock]] and type the PIN of the Vault. If you forgot it, **I forgot the PIN** lets you choose a new one with the recovery password.
-3. Tick **Remember for 30 minutes in every app** if you want it to stay open when you leave or reload the page, and in the other apps that use the Vault: at the top you read **Open until …**.
+3. Turn on **Remember for 30 minutes in every app** if you want it to stay open when you leave or reload the page, and in the other apps that use the Vault: at the top you read **Open until …**.
 
 To close it press [[lock]] (**Lock**). Without **Remember for 30 minutes in every app** the Vault locks when you leave the Vault section; it also locks by itself after a while unused (**The Vault locked itself**).
+
+To open it without typing the PIN, with your fingerprint, your face or a passkey, press [[settings]] in the Vault section and choose **Fingerprint, face and passkeys** ([how it works](help:savdrive/vault)). The PIN always works too.
 
 With [[icon:settings|PIN and recovery password]], at the top, you change the PIN or make a new recovery password: they hold for the Vault in every app.
 

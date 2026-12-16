@@ -26,6 +26,8 @@
  *              (lib/vault.php)
  * vault_open   the Vault remembered for 30 minutes, one row per session: the master key encrypted with a key that only that
  *              browser has (lib/vault.php); deleted when it expires, at Lock, at a new PIN
+ * vault_passkeys  the passkeys that open the Vault besides the PIN: the master key wrapped with a secret only each of them
+ *              gives in the browser (lib/vault.php); they go with the Vault (vault_keys)
  * vault_nodes  files and folders of the Vault, names encrypted in the browser (meta); the files on disk are encrypted too
  * temp_links   temporary links (lib/temp.php): a token anyone can open until expires_at, with an optional password,
  *              limit of downloads, notice to the owner at each download and message; ready = 0 while its files upload
@@ -179,6 +181,16 @@ function schema_statements(string $p): array
             `expires_at` DATETIME NOT NULL,
             KEY `ix_expires` (`expires_at`),
             " . $fk('vo_user', 'user_id', 'users') . "
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}vault_passkeys` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `user_id` INT UNSIGNED NOT NULL,
+            `cred` VARCHAR(1400) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+            `name` VARCHAR(80) NOT NULL,
+            `wrap` VARCHAR(400) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_user` (`user_id`),
+            CONSTRAINT `fk_{$p}vp_vault` FOREIGN KEY (`user_id`) REFERENCES `{$p}vault_keys` (`user_id`) ON DELETE CASCADE
         ) $e",
         "CREATE TABLE IF NOT EXISTS `{$p}vault_nodes` (
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,

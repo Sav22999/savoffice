@@ -61,7 +61,7 @@ define('SAVOFFICE_MAINTENANCE_GATE', true);
     }
     // signing in to SavOffice (the API of SavDrive, where its session lives): the admin portal signs in through it during
     // the maintenance; everything else of SavOffice still waits, so an account that is not an administrator gets nothing
-    if (preg_match('#^/savdrive/api/(index\.php)?$#', $path) && in_array($_GET['r'] ?? '', ['auth.config', 'auth.me', 'auth.login', 'auth.logout', 'auth.sav.start', 'auth.sav.callback'], true)) return;
+    if (preg_match('#^/savdrive/api/(index\.php)?$#', $path) && in_array($_GET['r'] ?? '', ['auth.config', 'auth.me', 'auth.login', 'auth.2fa.verify', 'auth.logout', 'auth.sav.start', 'auth.sav.callback'], true)) return;
     $credFile = getenv('CRON_CREDENTIALS') ?: $root . '/cron/credentials.php'; // another file: a test copy of the site
     $cron = is_file($credFile) ? (static function (string $f) { return require $f; })($credFile) : [];
     $key = is_array($cron) ? (string)($cron['maintenance_key'] ?? '') : '';

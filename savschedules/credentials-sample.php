@@ -28,4 +28,9 @@ $mail_config = null;
 //     'from_email' => 'noreply@example.com', 'from_name' => 'SavSchedules',
 // ];
 
+// Two-step verification (optional): with a key here the secrets of the authenticator apps are encrypted in the database.
+// 64 hexadecimal digits: php -r 'echo bin2hex(random_bytes(32));'. Keep it: without it those codes no longer work.
+// The secrets saved before it was set still work.
+// $two_step_key = "";
+
 $debug = false;

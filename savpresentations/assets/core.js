@@ -115,7 +115,9 @@ export async function api(action, body, params) {
     } catch {
         throw new ApiError('network', 0);
     }
-    const data = await res.json().catch(() => ({}));
+    let data = await res.json().catch(() => ({}));
+    // two-step verification: its window (../../identity/twostep.js), then the answer of the sign-in as usual
+    if (data.error === 'second_step' && window.Identity?.second) data = await window.Identity.second(data);
     if (!res.ok || data.ok === false) throw new ApiError(data.error || 'server', res.status, data);
     return data;
 }

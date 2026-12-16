@@ -80,7 +80,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *  - SavOffice, the app with all the others in it (../hub), is made of these too: one activity per app, each in its own
  *    task; it changes only where the other apps are and how they open (the methods under "what SavOffice changes");
  *  - the camera (getUserMedia), only in the apps whose manifest declares it (generate.mjs: CAMERA) and only for the pages
- *    of the site; every other request of a page (microphone, MIDI, protected media) is refused, as before.
+ *    of the site; every other request of a page (microphone, MIDI, protected media) is refused, as before;
+ *  - the Vault opened with the fingerprint or the face, in the apps that use it (generate.mjs: VAULT; Biometrics).
  */
 public class SavOfficeActivity extends Activity {
     private static final int REQ_CHOOSE = 1, REQ_SAVE = 2, REQ_CAMERA = 3;
@@ -106,6 +107,7 @@ public class SavOfficeActivity extends Activity {
     private boolean inFront;
     private long lostAt;
     private SessionSync session;
+    private Biometrics biometrics;
     private final List<Incoming> waitingFiles = Collections.synchronizedList(new ArrayList<>());
     /** The files just given to the page, and when: a page that starts again at once (a new version of the site, a new session,
      *  its process stopped) gets them again, or they would be lost. Used with the lock of waitingFiles. */
@@ -149,6 +151,7 @@ public class SavOfficeActivity extends Activity {
         name = appName();
         launchUrl = Suite.ORIGIN + "/" + slug + "/";
         session = new SessionSync(this, slug);
+        biometrics = new Biometrics(this);
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
 
         root = new FrameLayout(this);
@@ -811,6 +814,31 @@ public class SavOfficeActivity extends Activity {
             });
             return "ok";
         }
+
+        // the Vault opened with the fingerprint or the face (savdrive/assets/vaultkeys.js): the answers go to __savofficeBio
+        @JavascriptInterface
+        public String bioState(String id) { return onSitePage ? biometrics.state(id) : ""; }
+
+        @JavascriptInterface
+        public void bioKeep(int call, String id, String secret, String title, String cancel) {
+            if (!onSitePage || id == null || id.isEmpty() || secret == null) return;
+            runOnUiThread(() -> biometrics.keep(id, secret, title, cancel, (status, data) -> bioAnswer(call, status, data)));
+        }
+
+        @JavascriptInterface
+        public void bioOpen(int call, String id, String title, String cancel) {
+            if (!onSitePage) return;
+            runOnUiThread(() -> biometrics.open(id, title, cancel, (status, data) -> bioAnswer(call, status, data)));
+        }
+
+        @JavascriptInterface
+        public void bioForget() { if (onSitePage) Biometrics.forget(SavOfficeActivity.this); }
+    }
+
+    /** The answer to the page that asked; to nobody if the WebView has gone to a page that is not of the site meanwhile. */
+    private void bioAnswer(int call, String status, String data) {
+        if (isDestroyed() || web.getUrl() == null || !underApp(Uri.parse(web.getUrl()))) return;
+        web.evaluateJavascript("window.__savofficeBio&&__savofficeBio(" + call + "," + JSONObject.quote(status) + "," + JSONObject.quote(data) + ")", null);
     }
 
     // ------------------------------------------------------------------ the camera

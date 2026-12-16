@@ -4,6 +4,18 @@
  */
 const RELEASES = [
   {
+    version: '1.2.1',
+    date: '2026-12-16',
+    notes: {
+      en: [
+        'The Vault opens with the fingerprint or the face instead of the PIN, in SavDrive, SavPhotos, SavMail and SavAuthenticator: set it up once in each app. The PIN keeps working',
+      ],
+      it: [
+        'Il Vault si apre con l’impronta o il volto al posto del PIN, in SavDrive, SavPhotos, SavMail e SavAuthenticator: attivalo una volta in ogni app. Il PIN continua a valere',
+      ],
+    },
+  },
+  {
     version: '1.2.0',
     date: '2026-12-16',
     notes: {

@@ -35,6 +35,8 @@ You see **Password** (**Set** or **Not set**) and **SavAccount** (**Linked** or 
 
 At least one must always remain: to unlink SavAccount, set a password first ([Your account](help:savoffice/account)).
 
+The [two-step verification](help:savoffice/two-step) of SavOffice protects signing in with email and password. With SavAccount the one of SavAccount counts, turned on in its own settings.
+
 ## The picture
 
 With SavAccount linked, your SavAccount picture shows as the picture of your account in every app. Unlink it and your initials come back.

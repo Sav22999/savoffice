@@ -33,6 +33,8 @@ export async function api(r, body, query = {}, opt = {}) {
     } catch {
         throw Object.assign(new Error('server'), {code: 'server'});
     }
+    // two-step verification: its window (../../identity/twostep.js), then the answer of the sign-in as usual
+    if (d.error === 'second_step' && window.Identity?.second) d = await window.Identity.second(d);
     if (!res.ok || (d.ok === false && d.error !== 'needs_signup')) throw Object.assign(new Error(d.error), {
         code: d.error || 'server',
         status: res.status,

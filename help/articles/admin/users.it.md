@@ -56,6 +56,7 @@ Il Vault è cifrato nel browser: la barra mostra quanto contiene e quanto può c
 - [[icon:log-out|Disconnetti ovunque]]: chiude tutte le sue sessioni, in ogni app e su ogni dispositivo.
 - [[icon:send|Invia di nuovo l’email di conferma]]: un nuovo link per confermare l’indirizzo, valido 48 ore; quello vecchio smette di funzionare. Al massimo uno ogni 2 minuti.
 - **Segna l’indirizzo come confermato**: se sai che l’indirizzo è giusto ma il link non arriva.
+- [[icon:lock-open|Disattiva la verifica in due passaggi]]: compare se la persona l’ha attivata. Usalo solo per chi ha perso telefono, passkey e codici di recupero, e solo dopo esserti accertato di chi te lo chiede: da quel momento bastano email e password. Non vale per gli amministratori.
 - [[icon:ban|Blocca]]: scegli il motivo e, se vuoi, una nota per gli altri amministratori. L’account viene disconnesso e non può più usare nessuna app; ciò che ha resta dov’è. [[icon:lock-open|Sblocca]] lo riapre.
 - [[icon:trash|Elimina l’account]]: elimina per sempre l’account e tutto ciò che ha nelle app. Per confermare devi scrivere il suo indirizzo.
 

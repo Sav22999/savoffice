@@ -28,6 +28,8 @@ Invece di email e password puoi premere **Continua con SavAccount**: confermi su
 1. Premi [[sign-in]] e resta su **Accedi**.
 2. Scrivi email e password e premi **Accedi** (o [[key:Enter]]), oppure premi **Continua con SavAccount**.
 
+Se hai attivato la [verifica in due passaggi](help:savoffice/two-step), dopo la password ti viene chiesta anche la passkey o un codice.
+
 L’accesso dura 30 giorni su quel dispositivo, in tutte le app di SavOffice.
 
 ## Password dimenticata

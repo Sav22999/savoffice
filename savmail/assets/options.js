@@ -29,6 +29,7 @@ export function settingsScreen(root, want = '') {
     row(t('your_name'), t('name_t'), name),
     row(t('password'), t(u.hasPassword ? 'password_t' : 'password_none_t'), small(t(u.hasPassword ? 'change_pw' : 'set_pw'), { onclick: password })),
     window.Identity ? row(t('sign_in_ways'), t('sign_in_ways_t'), small(window.Identity.text('methods'), { icon: 'log-in', onclick: () => window.Identity.methods() })) : null,
+    window.Identity ? row(window.Identity.text('two_step'), window.Identity.text('two_step_t'), small(window.Identity.text('two_step_go'), { icon: 'shield-check', onclick: () => window.Identity.twoStep() })) : null,
     row(t('sign_out'), t('sign_out_t'), small(t('sign_out'), { icon: 'log-out', onclick: () => signOut() })));
 
   // ---------------------------------------------------------------- mailboxes
@@ -48,6 +49,13 @@ export function settingsScreen(root, want = '') {
   };
   // the Vault of SavOffice, the only way in: its PIN and its recovery password are changed here too (drivevault.js)
   const vaults = (run) => async () => { const { vaults: v } = await import('./drivevault.js'); await v[run](); };
+  // whether this browser still has the key after it is closed (it is not asked where SavMail is unlocked: there the choices are those of every app)
+  const keepSwitch = () => {
+    const sw = h('sav-switch', { 'aria-label': t('keep_device') }), dv = import('./drivevault.js');
+    dv.then((d) => { sw.checked = d.keepOpen(); });
+    sw.addEventListener('change', async () => { const on = sw.checked; try { await (await dv).setKeepOpen(on); toast(t('settings_saved'), 'success'); } catch (e) { sw.checked = !on; fail(e); } });
+    return sw;
+  };
   const startOver = async () => {
     if (!await confirm(t('reset_vault'), t('reset_vault_t'), t('reset_vault_go'))) return;
     takeState(await api('ml.reset', { confirm: true }));
@@ -61,6 +69,8 @@ export function settingsScreen(root, want = '') {
       h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
         row(t('dv_row'), t('dv_on'), null),
         row(t('dv_pin_row'), t('dv_pin_row_t'), h('div.prow.wrap', small(t('dv_pin_change'), { icon: 'key-round', onclick: vaults('newPin') }), small(t('dv_rec_new'), { icon: 'refresh-cw', onclick: vaults('newRecoveryPassword') }))),
+        row(t('dv_keys'), t('dv_keys_t'), small(t('dv_keys_go'), { icon: 'fingerprint', onclick: vaults('keys') })),
+        S.vault === 'open' ? row(t('keep_device'), t('keep_device_t'), keepSwitch()) : null,
         row(t('lock_device'), t('lock_device_t'), S.vault === 'open' ? small(t('lock_device'), { icon: 'lock', onclick: lockDevice }) : null),
         row(t('reset_vault'), t('reset_vault_short'), btn(t('reset_vault'), { size: 'sm', variant: 'danger', appearance: 'soft', onclick: () => startOver().catch(fail) })))));
   };

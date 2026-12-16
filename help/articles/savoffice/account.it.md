@@ -26,6 +26,10 @@ Scrivi in **Il tuo nome** e premi [[key:Enter]] o esci dal campo. Il nome compar
 
 Se entri solo con SavAccount il pulsante dice **Imposta una password**: così puoi entrare anche con email e password.
 
+## Verifica in due passaggi
+
+Accanto a **Verifica in due passaggi** premi **Configura** per chiedere una seconda conferma a chi entra con email e password: una passkey o un codice. Vedi [Verifica in due passaggi](help:savoffice/two-step).
+
 ## L’email e l’immagine
 
 - L’**email** non si può cambiare: è quella con cui hai creato l’account.

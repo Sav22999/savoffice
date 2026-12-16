@@ -440,3 +440,7 @@ sav-dialog[no-close]::part(close-button) { display: none; }
 .chkfoot:empty { display: none; }
 .chkhelp { line-height: 1.45; }
 @media (max-width: 600px) { .chkrow { align-items: flex-start; } .chkfic { margin-top: .15rem; } }
+/* what opens the Vault (the PIN, 30 minutes, the other ways): the same spaces in SavDrive, SavPhotos, SavMail and SavAuthenticator */
+.vask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; }
+.vask.vask > * { margin: 0; } .vask > sav-alert, .vask > sav-input, .vask > sav-button { justify-self: stretch; } .vask [hidden] { display: none; }
+.vways { display: grid; justify-items: start; gap: .35rem; } .vways sav-button[appearance="ghost"] { margin-inline-start: -.8rem; } /* their words in line with the rest */

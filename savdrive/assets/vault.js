@@ -6,6 +6,8 @@
  * spares it meanwhile, in every app that uses the Vault: vaultcore.js, remember). A PIN is short: whoever holds the database can try all of them offline, so it keeps the Vault from
  * people who get the files, a backup or a session, not from a determined operator of the server (8 digits slow them down).
  *
+ * The fingerprint, the face or a passkey can open it in the place of the PIN, which always works too (vaultkeys.js).
+ *
  * Keys (Web Crypto, nothing else):
  *   - the master key: 32 random bytes made here the first time, never sent in clear and kept only in memory
  *     while the Vault is open (as keys that cannot be read back) and, when the person asks to remember it for 30 minutes,
@@ -31,12 +33,17 @@ import { KIT } from './preview.js';
 import { kindOf, pickFiles, queueUploads, showSpace, upSteps, walkDrop } from './drive.js';
 
 // the keys, the names and the files (shared with the Vault albums of SavPhotos): ./vaultcore.js
+import * as ui from './ui.js';
+import { vaultUi } from './vaultui.js';
 import { V, vaultSetup, subtle, makeVault, pinWrap, newRecovery, keysOf, masterFrom, masterFromRecovery, seal, nodes, onLock, lock, lockNow, remember as rememberVault, recall, wish, touch, vapi, plain, loadAll as loadCore, kids, inside, pathOf, sendFile, getFile, thumbOf as previewOf, canThumb } from './vaultcore.js';
 
 const AUTO = [5, 10, 30, 60];
 const autoMin = () => (AUTO.includes(prefs().vaultLock) ? prefs().vaultLock : 10);
 vaultSetup({ base: 'api/', request, csrf: () => S.csrf, lang: getLang, chunk: () => S.config.chunk, autoMin, onAutoLock: () => toast(t('vault_locked_auto'), 'neutral'), unreadable: () => t('vault_unreadable'), cancelUpload: (id) => api('upload.cancel', { id }).catch(() => {}) });
 S.vaultLock = lockNow;
+/** The fingerprint, the face and the passkeys that open the Vault in the place of the PIN (vaultkeys.js): the same windows in every app. */
+const keyUi = vaultUi(ui, { lang: getLang, email: () => S.user?.email || '' });
+let askedKey = false; // asked by itself once, when the page opens; then with its button
 /** The most the Vault can keep (the admins choose it, inside the space of the account), from the last answer that told it. */
 let vq = null;
 const keepLimit = (r) => { if (r && r.vaultQuota !== undefined) vq = { quota: r.vaultQuota, unlimited: !!r.vaultUnlimited, space: r.quota }; };
@@ -201,9 +208,9 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
     const fresh = () => { const f = pinField(t('vault_pin'), digitsOf()); f.addEventListener('sav-complete', () => go2.click()); return f; }; // the last digit opens it, as a code does
     let pin = fresh();
     const box = err();
-    const remember = h('sav-checkbox', { checked: prefs().vaultRemember ? true : null }, t('vault_remember'));
+    const remember = h('sav-switch', { checked: prefs().vaultRemember ? true : null }, t('vault_remember'));
     let trying = false;
-    const go2 = primary(t('vault_unlock'), { icon: 'unlock', onclick: async () => {
+    const go2 = primary(t('vault_unlock'), { icon: 'unlock', block: true, onclick: async () => {
       if (trying || !pinOk(pin.value, digitsOf())) return;
       trying = true;
       showErr(box, '');
@@ -215,16 +222,21 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
         await openWith(mk, remember.checked);
       } finally { trying = false; }
     } });
+    const withKey = async (mk) => { wish(!!remember.checked); await openWith(mk, remember.checked); };
     const said = h('p.muted', t('vault_unlock_text', { n: st.count, d: digitsOf() }));
     // the count read when the page opened may be old (files added before it was locked): asked again
-    vapi('vault.state').then((s) => { if (alive && s && s.count !== st.count) { st.count = s.count; said.textContent = t('vault_unlock_text', { n: s.count, d: digitsOf() }); } }).catch(() => {});
+    vapi('vault.state').then((s) => { if (alive && s?.key) st.key = s.key; if (alive && s && s.count !== st.count) { st.count = s.count; said.textContent = t('vault_unlock_text', { n: s.count, d: digitsOf() }); } }).catch(() => {});
     put(body, h('div.vwrap', h('sav-card.vlcard.vsmall', { appearance: 'outlined' },
       h('div.vhero', h('span.vbig', icon('lock')), h('div', h('h2', t('vault_unlock_title')), said)),
-      h('div.form.vform', resetAlert(), pin, remember, box, h('div.prow.wrap', btn(t('vault_forgot'), { appearance: 'ghost', size: 'sm', onclick: forgot }), h('span.grow'), go2)),
+      h('div.vask', resetAlert(), pin, remember, h('div.vways', keyUi.quick(st, withKey), btn(t('vault_forgot'), { appearance: 'ghost', size: 'sm', icon: 'key', onclick: forgot })), box, go2),
       h('sav-details.vabout', { summary: t('vault_about'), appearance: 'plain' }, facts()))));
     setTimeout(() => pin.focus?.(), 80);
     // opened and remembered meanwhile in another tab or app, or this page brought back by the browser: no PIN
-    reopen().catch(() => {});
+    reopen().then((open) => {
+      if (open || askedKey || !alive) return;
+      askedKey = true;
+      keyUi.openNow(st, withKey); // closed: the PIN is there
+    }).catch(() => {});
   }
   /** Remembered (here or in another app, less than 30 minutes ago): open without the PIN. True when it is open. */
   async function reopen() {
@@ -236,6 +248,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
   }
   /** Open: whoever opens the Vault remembers it, so a reset under way stops by itself. until: remembered already, to then. */
   async function openWith(mk, remember = false, until = 0) {
+    askedKey = true; // once open, Lock must not bring the fingerprint back by itself
     try { V.K = await keysOf(mk); V.rememberUntil = until; if (remember) await rememberVault(mk); } finally { mk.fill(0); }
     touch();
     if (st.reset) { try { await keepVault(false); toast(t('vault_reset_stopped'), 'success'); } catch (e) { fail(e); } }
@@ -338,7 +351,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
     } }] });
   }
   const aboutVault = () => dialog({ title: t('vault_about'), width: '34rem', body: h('div.form', h('p.muted', t('vault_setup_text')), facts(), h('p.small.muted', t('vault_tech'))), actions: [{ label: t('close'), primary: true }] });
-  const settingsItems = () => [{ head: t('vault') }, ['key', t('vault_change_pin'), changePin], ['refresh-cw', t('vault_rec_new'), newRecoveryPassword],
+  const settingsItems = () => [{ head: t('vault') }, ['key', t('vault_change_pin'), changePin], ['refresh-cw', t('vault_rec_new'), newRecoveryPassword], ['fingerprint', t('vault_keys'), () => keyUi.keys().then(async () => { st = await vapi('vault.state'); }).catch(fail)],
     { head: t('vault_auto') }, ...AUTO.map((m) => ['', t('vault_auto_n', { n: m }), () => { setPrefs({ vaultLock: m }).catch(() => {}); touch(); }, { check: autoMin() === m }]),
     '-', ['info', t('vault_about'), aboutVault], ['trash-2', t('vault_delete'), resetVault, { danger: true }]];
 

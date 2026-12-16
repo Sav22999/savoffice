@@ -24,7 +24,8 @@ Quando apri l’app, la finestra **Apri il Vault** chiede il PIN, con le 6 o 8 c
 
 ![Apri il Vault](img:savauthenticator/vault-unlock "La finestra Apri il Vault, con il PIN e Ho dimenticato il PIN")
 
-- Spunta **Ricorda per 30 minuti in tutte le app** perché nel frattempo non venga richiesto, qui e nelle altre app che usano il Vault, anche dopo aver ricaricato la pagina. Il PIN non viene mai salvato; [[lock-vault]] annulla tutto ovunque ([come funziona](help:savdrive/vault)).
+- Attiva **Ricorda per 30 minuti in tutte le app** perché nel frattempo non venga richiesto, qui e nelle altre app che usano il Vault, anche dopo aver ricaricato la pagina. Il PIN non viene mai salvato; [[lock-vault]] annulla tutto ovunque ([come funziona](help:savdrive/vault)).
+- Per aprirlo senza scrivere il PIN, con l’impronta, il volto o una passkey, premi **Configura** in [[menu:Impostazioni > Sicurezza > Impronta, volto e passkey]]: vale in tutte le app che usano il Vault ([come funziona](help:savdrive/vault)). Il PIN resta sempre valido.
 - Con un PIN sbagliato leggi **PIN sbagliato.**: riprova.
 - Se chiudi la finestra, la pagina dice **I tuoi codici sono chiusi nel Vault**, con quanti codici ci sono: premi [[unlock]] quando vuoi.
 - Se hai dimenticato il PIN, premi **Ho dimenticato il PIN** e scrivi la **Password di ripristino**: le 32 lettere e cifre mostrate quando hai creato il Vault. Poi scegli un nuovo PIN in [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]] › **Cambia il PIN** › **Ho dimenticato il PIN**.

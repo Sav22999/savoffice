@@ -26,6 +26,10 @@ Type in **Your name** and press [[key:Enter]] or leave the field. The name shows
 
 If you sign in only with SavAccount the button says **Set a password**: then you can also sign in with email and password.
 
+## Two-step verification
+
+Next to **Two-step verification** press **Set up** to ask whoever signs in with email and password for a second confirmation: a passkey or a code. See [Two-step verification](help:savoffice/two-step).
+
 ## Email and picture
 
 - The **email** cannot be changed: it is the one you created the account with.

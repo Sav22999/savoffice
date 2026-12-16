@@ -37,6 +37,7 @@ export function settingsScreen(root, want = '') {
     row(t('your_name'), t('name_t'), name),
     row(t('password'), t(u.hasPassword ? 'password_t' : 'password_none_t'), small(t(u.hasPassword ? 'change_pw' : 'set_pw'), { onclick: password })),
     window.Identity ? row(t('sign_in_ways'), t('sign_in_ways_t'), small(window.Identity.text('methods'), { icon: 'log-in', onclick: () => window.Identity.methods() })) : null,
+    window.Identity ? row(window.Identity.text('two_step'), window.Identity.text('two_step_t'), small(window.Identity.text('two_step_go'), { icon: 'shield-check', onclick: () => window.Identity.twoStep() })) : null,
     row(t('sign_out'), t('sign_out_t'), small(t('sign_out'), { icon: 'log-out', onclick: () => signOut() })));
 
   // ---------------------------------------------------------------- codes: order, hidden, next
@@ -54,6 +55,7 @@ export function settingsScreen(root, want = '') {
     pick('lock', t('autolock'), t('autolock_t'), AUTO.map((m) => [String(m), t(m === 1 ? 'min_1' : 'min_n', { n: m })])),
     row(t(isOpen() ? 'vault_open' : 'vault_closed'), t(isOpen() ? 'vault_open_t' : 'vault_closed_t'), isOpen() ? small(t('lock'), { icon: 'lock', onclick: () => { lock(); go('#/settings/security'); } }) : small(t('va_unlock'), { icon: 'lock-open', onclick: async () => { if (await unlock()) go('#/settings/security'); } })),
     row(t('vault_pin'), t('vault_pin_t'), h('div.prow.wrap', small(t('vault_change'), { icon: 'key-round', onclick: () => vaults.newPin() }), small(t('vault_new_rec'), { icon: 'refresh-cw', onclick: () => vaults.newRecoveryPassword() }))),
+    row(t('vault_keys'), t('vault_keys_t'), small(t('vault_keys_go'), { icon: 'fingerprint', onclick: () => vaults.keys() })),
     row(t('clock'), skew ? t(skew > 0 ? 'skew_behind' : 'skew_ahead', { n: Math.abs(skew) }) : t('clock_ok'), null),
     row(t('forget'), t(isOpen() && foreign() ? 'forget_now' : 'forget_short'), btn(t('forget_go'), { icon: 'trash-2', variant: 'danger', appearance: 'soft', size: 'sm', onclick: async () => { const { forgetDialog } = await import('./codes.js'); if (await forgetDialog()) go('#/'); } })));
 

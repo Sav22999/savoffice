@@ -208,6 +208,8 @@ export async function api(r, body, query = {}, pace = {}) {
     throw Object.assign(new Error('network'), { code: 'network' });
   }
   try { d = await res.json(); } catch { throw Object.assign(new Error('server'), { code: 'server' }); }
+  // two-step verification: its window (../../identity/twostep.js), then the answer of the sign-in as usual
+  if (d.error === 'second_step' && window.Identity?.second) d = await window.Identity.second(d);
   if (!res.ok || (d.ok === false && d.error !== 'needs_signup')) throw Object.assign(new Error(d.error), { code: d.error || 'server', status: res.status, data: d });
   if (d.csrf) S.csrf = d.csrf;
   if (body && !/^(auth|prefs|account)\./.test(r)) try { tabs?.postMessage(r); } catch { /* closed */ }

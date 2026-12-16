@@ -46,6 +46,12 @@ const EXTRA = {
  * asks the person the first time the page wants it, and SavOfficeActivity gives it to the pages of the site alone.
  */
 const CAMERA = new Set(['savauthenticator']);
+/** The apps that use the Vault: they may ask for the fingerprint or the face to open it (core: Biometrics). */
+const VAULT = new Set(['savauthenticator', 'savdrive', 'savmail', 'savphotos']);
+const BIOMETRIC = `
+    <!-- The Vault opened with the fingerprint or the face in the place of its PIN (core: Biometrics), when the person sets it up -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+`;
 /** Other names Android gives the same types. */
 const ALIASES = { 'text/csv': ['text/comma-separated-values'], 'text/vcard': ['text/x-vcard'], 'text/calendar': ['text/x-vcalendar'], 'text/x-opml': ['application/xml', 'text/xml'] };
 /** The formats of the suite are ZIP or JSON files: Android often only says "some bytes". */
@@ -343,7 +349,7 @@ ${CAMERA.has(slug) ? `
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-` : ''}
+` : ''}${VAULT.has(slug) ? BIOMETRIC : ''}
     <application
             android:allowBackup="true"
             android:icon="@mipmap/ic_launcher"
@@ -433,7 +439,7 @@ ${catalog.map((a) => `    public static class ${a.name} extends PageActivity {}\
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-
+${BIOMETRIC}
     <application
             android:allowBackup="true"
             android:icon="@mipmap/ic_launcher"

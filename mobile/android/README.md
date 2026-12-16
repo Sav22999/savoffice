@@ -41,6 +41,10 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
   `android.permission.CAMERA` (not required to install them). When the page calls `getUserMedia`, `SavOfficeActivity`
   asks Android the first time and gives the page the camera alone (never the microphone), only for `https://www.savoffice.eu`;
   every other app, and every other request of a page, is refused as before.
+- **The Vault with the fingerprint or the face** (`VAULT` in `generate.mjs`: SavAuthenticator, SavDrive, SavMail, SavPhotos;
+  Android 11 or later): a WebView has no passkeys, so `savdrive/assets/vaultkeys.js` asks `Biometrics`. The master key of
+  the Vault is encrypted with a key of the Android Keystore that works only after a strong biometric check, each time, and
+  is destroyed when a fingerprint or a face is added. Each app has its own (SavOffice one for all); it goes when signing out.
 - **Printing** (`window.print()`: a printer or *Save as PDF*), **sharing** (`navigator.share`: the share sheet), full-screen
   videos, the back gesture, edge to edge with the system bars and the keyboard, light and dark.
 - The user agent ends with `<Name>App/Android SavOffice/Android SavAccount` (what `assets/getapp.js` and the `files.js` of

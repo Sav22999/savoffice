@@ -35,6 +35,8 @@ Vedi **Password** (**Impostata** o **Non impostata**) e **SavAccount** (**Colleg
 
 Ne deve restare sempre almeno uno: per scollegare SavAccount, prima imposta una password ([Il tuo account](help:savoffice/account)).
 
+La [verifica in due passaggi](help:savoffice/two-step) di SavOffice protegge l’accesso con email e password. Con SavAccount vale quella di SavAccount, che si attiva nelle sue impostazioni.
+
 ## L’immagine
 
 Con SavAccount collegato, la tua immagine di SavAccount compare come immagine del tuo account in tutte le app. Scollegandolo tornano le iniziali.

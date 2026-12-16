@@ -35,6 +35,16 @@ function h(tag, attrs, ...kids) {
 
 const toast = (msg, variant) => window.Sav?.toast?.(msg, { variant, duration: 8000, closable: true });
 
+/** Two-step verification: its window is the one of every app (../identity/identity.js), loaded only when it is asked. */
+async function secondStep(answer) {
+  if (!window.Identity) {
+    document.head.append(h('link', { rel: 'stylesheet', href: '/identity/identity.css?v=3' }));
+    await new Promise((res, rej) => document.head.append(h('script', { src: '/identity/identity.js?v=4', onload: res, onerror: () => rej(new Error('identity.js')) })));
+    window.Identity.setup({ name: 'SavOffice', lang: () => document.documentElement.lang, api: '/savdrive/api/index.php' });
+  }
+  return window.Identity.second(answer, { onCancel() {} });
+}
+
 /** The form: email and password, and SavAccount when SavDrive offers it. onDone runs once signed in. */
 export function signInForm({ onDone, page = 'admin' }) {
   const email = h('sav-input', { type: 'email', label: t('email'), autocomplete: 'username', required: true });
@@ -50,7 +60,8 @@ export function signInForm({ onDone, page = 'admin' }) {
     go.loading = true;
     try {
       const res = await fetch('/savdrive/api/?r=auth.login', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.value, password: pw.value }) });
-      const j = await res.json().catch(() => null);
+      let j = await res.json().catch(() => null);
+      if (j?.error === 'second_step') j = await secondStep(j);
       if (!res.ok || !j?.ok) {
         err.textContent = j?.error === 'rate_limited' ? t('many') : j?.error === 'disabled' ? t('disabled') : j?.error === 'bad_credentials' ? t('bad') : t('error', { e: j?.error || 'HTTP ' + res.status });
         go.loading = false;
@@ -59,7 +70,7 @@ export function signInForm({ onDone, page = 'admin' }) {
       pw.value = '';
       onDone?.();
     } catch (e) {
-      err.textContent = t('error', { e: e.message });
+      err.textContent = e.code === 'second_cancelled' ? '' : t('error', { e: e.message });
       go.loading = false;
     }
   });

@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.22';
+export const VERSION = '1.2.23';
 
 export const CHANGES = [
+  {
+    v: '1.2.23', date: '2026-12-16', items: [
+      ['Two-step verification: in the settings, under Account, you can ask for a second confirmation when you sign in to SavOffice with email and password, with a passkey (fingerprint, face, security key) or the code of an authenticator app. It holds in every app, with recovery codes for when you lose your phone', 'Verifica in due passaggi: nelle impostazioni, in Account, puoi chiedere una seconda conferma quando entri in SavOffice con email e password, con una passkey (impronta, volto, chiave di sicurezza) o il codice di un’app. Vale in tutte le app, con codici di recupero se perdi il telefono'],
+    ],
+  },
   {
     v: '1.2.22', date: '2026-12-15', items: [
       ['Home: a file dragged from your device now shows where to drop it and which kinds can be opened; also PPT and ODP, and without an account too (for this visit only)', 'Home: un file trascinato dal dispositivo ora mostra dove rilasciarlo e quali formati si possono aprire; anche PPT e ODP, e anche senza account (solo per questa visita)'],
