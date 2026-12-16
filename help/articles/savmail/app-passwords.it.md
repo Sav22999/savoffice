@@ -42,4 +42,4 @@ Se compare **Accesso con Microsoft annullato** o **L’accesso con Microsoft non
 
 Quando Outlook smette di funzionare (per esempio dopo un cambio di password presso Microsoft), apri **Indirizzi email**, premi [[edit]] sull’indirizzo e poi **Accedi di nuovo con Microsoft**.
 
-Se Outlook dice **Non ancora disponibile**, l’accesso con Microsoft non è ancora configurato su questo server: per ora quell’indirizzo non si può collegare.
+Con un indirizzo di lavoro o di scuola, Microsoft può chiedere l’approvazione di un amministratore: in quel caso rivolgiti a chi gestisce gli indirizzi della tua organizzazione.

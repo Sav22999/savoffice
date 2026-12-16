@@ -42,4 +42,4 @@ If it says **Signing in with Microsoft was cancelled** or **Signing in with Micr
 
 When Outlook stops working (for example after a password change at Microsoft), open **Email addresses**, press [[edit]] on the address, then **Sign in with Microsoft again**.
 
-If Outlook says **Not available yet**, signing in with Microsoft is not set up on this server yet: for now that address cannot be connected.
+With a work or school address, Microsoft may ask for the approval of an administrator: in that case, ask whoever manages the addresses of your organisation.

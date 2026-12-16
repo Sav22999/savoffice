@@ -19,7 +19,7 @@ Under **Where is your mailbox?** choose your provider. Under each name it says w
 | Provider | What it needs |
 |---|---|
 | Gmail, Yahoo Mail, iCloud Mail | **With a password for apps** |
-| Outlook (Hotmail and Live too) | **Sign in with Microsoft** (or **Not available yet**, if the server has not set it up yet) |
+| Outlook (Hotmail and Live too) | **Sign in with Microsoft** |
 | Aruba, Libero Mail | **With the password of the mailbox** |
 | **Another provider** | **You write the details of the servers** |
 

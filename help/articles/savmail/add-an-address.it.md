@@ -19,7 +19,7 @@ Sotto **Dove si trova la tua casella?** scegli il tuo provider. Sotto ogni nome 
 | Provider | Cosa serve |
 |---|---|
 | Gmail, Yahoo Mail, iCloud Mail | **Con una password per le app** |
-| Outlook (anche Hotmail e Live) | **Accesso con Microsoft** (oppure **Non ancora disponibile**, se il server non lo ha ancora configurato) |
+| Outlook (anche Hotmail e Live) | **Accesso con Microsoft** |
 | Aruba, Libero Mail | **Con la password della casella** |
 | **Altro provider** | **Inserisci tu i dettagli dei server** |
 

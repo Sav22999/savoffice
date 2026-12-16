@@ -50,9 +50,9 @@ Pictures from the internet are held back until you press **Show the pictures**, 
 
 No: Proton reaches other mail apps only through Proton Bridge, a program on the computer that a web app cannot use.
 
-## Outlook says “Not available yet”
+## Can I connect Outlook, Hotmail or Live?
 
-Signing in with Microsoft is not set up on this server yet: for now Outlook, Hotmail and Live addresses cannot be connected.
+Yes, with Microsoft’s own sign-in and without writing your password in SavMail ([Passwords for apps and Microsoft sign-in](help:savmail/app-passwords)). A work or school address may need the approval of whoever manages it.
 
 ## If I remove an address, do I lose the messages?
 

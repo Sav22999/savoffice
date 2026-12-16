@@ -18,7 +18,7 @@ const ML_MS_SCOPE = 'offline_access openid email https://outlook.office.com/IMAP
 
 function ml_oauth_ready(): bool
 {
-    return (string)config_value('microsoft_client_id', '') !== '';
+    return (string)config_value('microsoft_client_id', '') !== '' && (string)config_value('microsoft_client_secret', '') !== '';
 }
 
 /** The address registered at Microsoft: no query string, which it refuses for personal accounts. */

@@ -50,9 +50,9 @@ Le immagini da internet restano bloccate finché non premi **Mostra le immagini*
 
 No: Proton raggiunge le altre app di posta solo con Proton Bridge, un programma sul computer che un’app web non può usare.
 
-## Outlook dice «Non ancora disponibile»
+## Posso collegare Outlook, Hotmail o Live?
 
-L’accesso con Microsoft non è ancora configurato su questo server: per ora gli indirizzi Outlook, Hotmail e Live non si possono collegare.
+Sì, con l’accesso di Microsoft e senza scrivere la password in SavMail ([Password per le app e accesso con Microsoft](help:savmail/app-passwords)). Per un indirizzo di lavoro o di scuola può servire l’approvazione di chi lo amministra.
 
 ## Se rimuovo un indirizzo, perdo i messaggi?
 
