@@ -5,7 +5,8 @@
  *   ../../<slug>/manifest.webmanifest   the files each app opens (file_handlers), its colours
  *   ../../<slug>/icons/   icon-512.png (older Android) and icon-maskable-512.png (the adaptive icon)
  *   versions.json   versionCode and versionName of each app (raise them here before a release)
- * and EXTRA below (formats an app opens beyond its manifest).
+ * and EXTRA below (formats an app opens beyond its manifest). Last, SavOffice: the app with all of them in it (savoffice/,
+ * its screens in hub/).
  *
  *   node mobile/android/generate.mjs            all the apps
  *   node mobile/android/generate.mjs savnotes   only some
@@ -28,6 +29,8 @@ const GRADLE = '8.13';
 const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'desktop/src/catalog.json'), 'utf8'));
 const versions = JSON.parse(fs.readFileSync(path.join(HERE, 'versions.json'), 'utf8'));
 const only = process.argv.slice(2);
+/** SavOffice: one app with all the others in it (hub/), besides the app of each one. */
+const HUB = { slug: 'savoffice', name: 'SavOffice', id: 'com.saverio.savoffice', namespace: 'com.saverio.savoffice.app', primary: '#6A3FE0', background: '#F6F4F9' };
 /** The signing certificates the apps trust (certificates.txt): SHA-256 in hex, without colons. */
 const TRUSTED = fs.readFileSync(path.join(HERE, 'certificates.txt'), 'utf8').split('\n').filter((l) => /^[0-9A-F:]{95}\s/.test(l)).map((l) => l.slice(0, 95).replace(/:/g, '').toLowerCase());
 
@@ -85,6 +88,8 @@ function filesOf(slug) {
   return { files: [...out].map(([ext, mime]) => ({ ext, mime })), manifest: m };
 }
 
+const coloursOf = (app, m = filesOf(app.slug).manifest) => ({ primary: (m.theme_color || app.color || '#6A3FE0').toUpperCase(), background: (m.background_color || '#F6F4F9').toUpperCase() });
+
 /** The colour of the first pixel of a PNG (the background of a maskable icon). */
 function cornerColour(file) {
   const b = fs.readFileSync(file);
@@ -103,8 +108,7 @@ function cornerColour(file) {
 }
 
 const DENSITIES = [['mdpi', 1], ['hdpi', 1.5], ['xhdpi', 2], ['xxhdpi', 3], ['xxxhdpi', 4]];
-function icons(slug, res, bg) {
-  const src = path.join(ROOT, slug, 'icons');
+function icons(src, res, bg) {
   const tmp = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'savoffice-icon-'));
   for (const [d, k] of DENSITIES) {
     const dir = path.join(res, `mipmap-${d}`);
@@ -166,18 +170,36 @@ ${mimes.map((m) => `                <data android:mimeType="${m}"/>\n`).join('')
   return x;
 }
 
-function appProject(app) {
-  const { slug, name } = app;
-  const v = versions[slug];
-  if (!v) throw new Error(`${slug}: no entry in versions.json`);
-  const dir = path.join(HERE, slug);
-  const { files, manifest } = filesOf(slug);
-  const icon = path.join(ROOT, slug, 'icons/icon-maskable-512.png');
-  const iconBg = cornerColour(icon);
-  const primary = (manifest.theme_color || app.color || '#6A3FE0').toUpperCase();
-  const background = (manifest.background_color || '#F6F4F9').toUpperCase();
+/** The colours and the theme of an app, light and dark. */
+function look(res, { primary, background, iconBg }) {
+  write(path.join(res, 'values/colors.xml'), `${xmlHead('From its manifest.webmanifest and its icon.')}<resources>
+    <color name="savoffice_background">${background}</color>
+    <color name="savoffice_primary">${primary}</color>
+    <color name="savoffice_text">#4A4F57</color>
+    <color name="ic_launcher_background">${iconBg}</color>
+</resources>
+`);
+  write(path.join(res, 'values-night/colors.xml'), `${xmlHead('')}<resources>
+    <color name="savoffice_background">#14171C</color>
+    <color name="savoffice_text">#C9CDD3</color>
+</resources>
+`);
+  const theme = (parent) => `${xmlHead('')}<resources>
+    <style name="Theme.App" parent="${parent}">
+        <item name="android:windowBackground">@color/savoffice_background</item>
+        <item name="android:colorPrimary">@color/savoffice_primary</item>
+        <item name="android:colorAccent">@color/savoffice_primary</item>
+        <item name="android:statusBarColor">@color/savoffice_background</item>
+        <item name="android:navigationBarColor">@color/savoffice_background</item>
+    </style>
+</resources>
+`;
+  write(path.join(res, 'values/themes.xml'), theme('android:style/Theme.Material.Light.NoActionBar'));
+  write(path.join(res, 'values-night/themes.xml'), theme('android:style/Theme.Material.NoActionBar'));
+}
 
-
+/** The Gradle files of an app: the same for all, SavOffice has the module hub/ too. */
+function gradleProject(dir, { name, id, namespace, v, hub = false }) {
   write(path.join(dir, 'settings.gradle.kts'), `${head()}pluginManagement {
     repositories {
         google()
@@ -197,7 +219,10 @@ include(":app")
 // what the apps of SavOffice have in common (../core)
 include(":core")
 project(":core").projectDir = file("../core")
-`);
+${hub ? `// the screens of SavOffice: the grid of the apps, and where links and files enter (../hub)
+include(":hub")
+project(":hub").projectDir = file("../hub")
+` : ''}`);
   write(path.join(dir, 'build.gradle.kts'), `${head()}plugins {
     id("com.android.application") version "${AGP}" apply false
     id("com.android.library") version "${AGP}" apply false
@@ -211,7 +236,7 @@ if (buildRoot != null) {
     allprojects { layout.buildDirectory.set(file("$buildRoot/\${rootProject.name}/\${project.name}")) }
 } else {
     project(":core") { layout.buildDirectory.set(rootProject.layout.buildDirectory.dir("core")) }
-}
+${hub ? '    project(":hub") { layout.buildDirectory.set(rootProject.layout.buildDirectory.dir("hub")) }\n' : ''}}
 `);
   write(path.join(dir, 'gradle.properties'), `org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
 android.useAndroidX=true
@@ -248,12 +273,12 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "com.saverio.${slug}"
+    namespace = "${namespace}"
     compileSdk = 36
 
     defaultConfig {
         // The applicationId is the identity of the app on Google Play: it can never change after the first upload
-        applicationId = "com.saverio.${slug}"
+        applicationId = "${id}"
         minSdk = 24
         targetSdk = 36
         versionCode = ${v.code}
@@ -286,8 +311,21 @@ android {
 
 dependencies {
     implementation(project(":core"))
-}
+${hub ? '    implementation(project(":hub"))\n' : ''}}
 `);
+}
+
+function appProject(app) {
+  const { slug, name } = app;
+  const v = versions[slug];
+  if (!v) throw new Error(`${slug}: no entry in versions.json`);
+  const dir = path.join(HERE, slug);
+  const { files, manifest } = filesOf(slug);
+  const icon = path.join(ROOT, slug, 'icons/icon-maskable-512.png');
+  const iconBg = cornerColour(icon);
+  const { primary, background } = coloursOf(app, manifest);
+
+  gradleProject(dir, { name, id: `com.saverio.${slug}`, namespace: `com.saverio.${slug}`, v });
   write(path.join(dir, `app/src/main/java/com/saverio/${slug}/MainActivity.java`), `${head()}package com.saverio.${slug};
 
 import com.saverio.savoffice.SavOfficeActivity;
@@ -356,33 +394,137 @@ ${fileFilters(files)}
     <string name="savoffice_short">${esc(it)}</string>
 </resources>
 `);
-  write(path.join(res, 'values/colors.xml'), `${xmlHead('From its manifest.webmanifest and its icon.')}<resources>
-    <color name="savoffice_background">${background}</color>
-    <color name="savoffice_primary">${primary}</color>
-    <color name="savoffice_text">#4A4F57</color>
-    <color name="ic_launcher_background">${iconBg}</color>
-</resources>
-`);
-  write(path.join(res, 'values-night/colors.xml'), `${xmlHead('')}<resources>
-    <color name="savoffice_background">#14171C</color>
-    <color name="savoffice_text">#C9CDD3</color>
-</resources>
-`);
-  const theme = (parent) => `${xmlHead('')}<resources>
-    <style name="Theme.App" parent="${parent}">
-        <item name="android:windowBackground">@color/savoffice_background</item>
-        <item name="android:colorPrimary">@color/savoffice_primary</item>
-        <item name="android:colorAccent">@color/savoffice_primary</item>
-        <item name="android:statusBarColor">@color/savoffice_background</item>
-        <item name="android:navigationBarColor">@color/savoffice_background</item>
-    </style>
-</resources>
-`;
-  write(path.join(res, 'values/themes.xml'), theme('android:style/Theme.Material.Light.NoActionBar'));
-  write(path.join(res, 'values-night/themes.xml'), theme('android:style/Theme.Material.NoActionBar'));
-  icons(slug, res, iconBg);
+  look(res, { primary, background, iconBg });
+  icons(path.join(ROOT, slug, 'icons'), res, iconBg);
   prune(dir);
   return { slug, files };
+}
+
+/**
+ * SavOffice, the app with all the others in it: the grid (hub/: HomeActivity), then for each app
+ *   - Apps.<Name>, its page (hub/: PageActivity), in a task of its own: among the recent apps it has its name and icon;
+ *   - open.<slug>, where its links and files enter (hub/: EntryActivity). It is turned off while the app itself is
+ *     installed (hub/: Doors), so that Android does not offer the same app twice.
+ * The icons of the apps are the ones of their own Android projects.
+ */
+function hubProject() {
+  const { slug, name, id, namespace, primary, background } = HUB;
+  const v = versions[slug];
+  if (!v) throw new Error(`${slug}: no entry in versions.json`);
+  const dir = path.join(HERE, slug), res = path.join(dir, 'app/src/main/res');
+  const iconBg = cornerColour(path.join(ROOT, 'icons/icon-maskable-512.png'));
+  gradleProject(dir, { name, id, namespace, v, hub: true });
+  write(path.join(dir, 'app/src/main/java/com/saverio/savoffice/app/Apps.java'), `${head()}package ${namespace};
+
+import com.saverio.savoffice.hub.PageActivity;
+
+/** The page of each app: an activity for each, so that each has its own task, name and icon (mobile/android/hub). */
+public final class Apps {
+    private Apps() {}
+
+${catalog.map((a) => `    public static class ${a.name} extends PageActivity {}\n`).join('')}}
+`);
+  write(path.join(dir, 'app/src/main/AndroidManifest.xml'), `${xmlHead('SavOffice: all the apps in one.')}<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- The camera, only for the pages of ${[...CAMERA].join(', ')} (getUserMedia): asked the first time the page wants it.
+         Not needed to install the app (tablets and Chromebooks without a camera). -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+
+    <application
+            android:allowBackup="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/app_name"
+            android:supportsRtl="true"
+            android:hardwareAccelerated="true"
+            android:enableOnBackInvokedCallback="true"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.App">
+
+        <!-- The grid of the apps -->
+        <activity
+                android:name="com.saverio.savoffice.hub.HomeActivity"
+                android:exported="true"
+                android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- Links and files of every app enter here, and go on to its page -->
+        <activity
+                android:name="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="false"
+                android:excludeFromRecents="true"
+                android:noHistory="true"
+                android:taskAffinity=""
+                android:theme="@android:style/Theme.NoDisplay"/>
+
+        <!-- An app of the suite was removed: its links and files come back here -->
+        <receiver android:name="com.saverio.savoffice.hub.Doors" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED"/>
+                <data android:scheme="package"/>
+            </intent-filter>
+        </receiver>
+${catalog.map((a) => `
+        <!-- ${a.name} -->
+        <activity
+                android:name=".Apps$${a.name}"
+                android:exported="false"
+                android:label="${a.name}"
+                android:icon="@mipmap/app_${a.slug}"
+                android:taskAffinity="${id}.${a.slug}"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.${a.slug}"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="${a.name}"
+                android:icon="@mipmap/app_${a.slug}">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="${HOST}" android:pathPrefix="/${a.slug}/"/>
+            </intent-filter>
+${fileFilters(filesOf(a.slug).files).replace(/^\n/, '')}
+        </activity-alias>
+`).join('')}    </application>
+</manifest>
+`);
+  write(path.join(res, 'values/strings.xml'), `${xmlHead('')}<resources>
+    <string name="app_name" translatable="false">${name}</string>
+    <string name="savoffice_app_name" translatable="false">${name}</string>
+    <string name="savoffice_slug" translatable="false">${slug}</string>
+</resources>
+`);
+  look(res, { primary, background, iconBg });
+  icons(path.join(ROOT, 'icons'), res, iconBg);
+  // the icon of each app, from its own Android project (generated above): one size, the launchers make it smaller
+  for (const { slug: s } of catalog) {
+    const from = path.join(HERE, s, 'app/src/main/res');
+    write(path.join(res, `mipmap-xxhdpi/app_${s}.png`), fs.readFileSync(path.join(from, 'mipmap-xxhdpi/ic_launcher.png')));
+    write(path.join(res, `mipmap-xxhdpi/app_${s}_foreground.png`), fs.readFileSync(path.join(from, 'mipmap-xxhdpi/ic_launcher_foreground.png')));
+    write(path.join(res, `drawable-nodpi/grid_${s}.png`), fs.readFileSync(path.join(ROOT, s, 'icons/icon-192.png')));
+    write(path.join(res, `mipmap-anydpi-v26/app_${s}.xml`), `${xmlHead('')}<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/app_${s}"/>
+    <foreground android:drawable="@mipmap/app_${s}_foreground"/>
+</adaptive-icon>
+`);
+  }
+  write(path.join(res, 'values/apps.xml'), `${xmlHead('The background of the icon of each app.')}<resources>
+${catalog.map((a) => `    <color name="app_${a.slug}">${cornerColour(path.join(ROOT, a.slug, 'icons/icon-maskable-512.png'))}</color>\n`).join('')}</resources>
+`);
+  prune(dir);
+  return { slug, files: [] };
 }
 
 // ---------------------------------------------------------------- the common part: the list of the apps
@@ -404,9 +546,17 @@ public final class Suite {
     public static final String HOST = "${HOST}";
     public static final String ORIGIN = "https://" + HOST;
     public static final String[] SLUGS = {${catalog.map((a) => jstr(a.slug)).join(', ')}};
+    /** SavOffice, the app with all the others in it (mobile/android/hub): com.saverio.savoffice. */
+    public static final String HUB = ${jstr(HUB.slug)};
+    /** The apps that may be installed, each with its session: com.saverio.<one of these>. */
+    static final String[] PACKAGES = {${[...catalog.map((a) => a.slug), HUB.slug].map(jstr).join(', ')}};
     public static final String[] NAMES = {${catalog.map((a) => jstr(a.name)).join(', ')}};
     public static final String[] SHORT_IT = {${catalog.map((a) => jstr(a.it?.short || a.name)).join(', ')}};
     public static final String[] SHORT_EN = {${catalog.map((a) => jstr(a.en?.short || a.name)).join(', ')}};
+    public static final int[] PRIMARY = {${catalog.map((a) => '0xFF' + coloursOf(a).primary.slice(1)).join(', ')}};
+    public static final int[] BACKGROUND = {${catalog.map((a) => '0xFF' + coloursOf(a).background.slice(1)).join(', ')}};
+    /** The apps whose page uses the camera (generate.mjs: CAMERA). */
+    public static final String[] CAMERA = {${[...CAMERA].map(jstr).join(', ')}};
     /** The types of the formats of the suite, by extension (Android does not know them). */
     private static final String[][] TYPES = {${catalog.flatMap((a) => filesOf(a.slug).files.filter((f) => /^sav[a-z]{3}$/.test(f.ext))).filter((f, i, l) => l.findIndex((g) => g.ext === f.ext) === i).map((f) => `{${jstr(f.ext)}, ${jstr(f.mime)}}`).join(', ')}};
 
@@ -414,6 +564,13 @@ public final class Suite {
     private static final String[] TRUSTED = {${TRUSTED.map(jstr).join(',\n            ')}};
 
     public static String packageOf(String slug) { return "com.saverio." + slug; }
+
+    static String slugOf(String pkg) { return pkg.substring(pkg.lastIndexOf('.') + 1); }
+
+    /** Where the pages of an app open: its own app when installed, else SavOffice when installed (it has them all), else null. */
+    static String placeOf(Context ctx, String slug) {
+        return installed(ctx, slug) ? slug : installed(ctx, HUB) ? HUB : null;
+    }
 
     /**
      * An app of the suite we may share the session with: its package is one of the suite and it is signed with the key of
@@ -448,7 +605,7 @@ public final class Suite {
     }
 
     public static boolean isSuitePackage(String pkg) {
-        return pkg != null && pkg.startsWith("com.saverio.") && isSlug(pkg.substring("com.saverio.".length()));
+        return pkg != null && pkg.startsWith("com.saverio.") && (pkg.equals(packageOf(HUB)) || isSlug(pkg.substring("com.saverio.".length())));
     }
 
     /** Installed on this device, and not turned off. */
@@ -482,7 +639,7 @@ write(path.join(HERE, 'core/src/main/AndroidManifest.xml'), `${xmlHead('What eve
 
     <!-- The other apps of the suite: whether they are installed, to open them and to share the sign-in with them -->
     <queries>
-${catalog.map((a) => `        <package android:name="com.saverio.${a.slug}"/>\n`).join('')}        <intent>
+${[...catalog, HUB].map((a) => `        <package android:name="com.saverio.${a.slug}"/>\n`).join('')}        <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
         </intent>
@@ -500,12 +657,13 @@ ${catalog.map((a) => `        <package android:name="com.saverio.${a.slug}"/>\n`
 
 // the site says which apps may open its links: every app of the suite, with each certificate it can be signed with
 const CERTS = fs.readFileSync(path.join(HERE, 'certificates.txt'), 'utf8').split('\n').map((l) => l.match(/^([0-9A-F:]{95})\s+(\S+)/)).filter(Boolean);
-fs.writeFileSync(path.join(ROOT, '.well-known/assetlinks.json'), JSON.stringify(catalog.map(({ slug }) => ({
+fs.writeFileSync(path.join(ROOT, '.well-known/assetlinks.json'), JSON.stringify([...catalog, HUB].filter(({ slug }) => CERTS.some((c) => c[2] === slug)).map(({ slug }) => ({
   relation: ['delegate_permission/common.handle_all_urls'],
   target: { namespace: 'android_app', package_name: `com.saverio.${slug}`, sha256_cert_fingerprints: CERTS.filter((c) => c[2] === slug).map((c) => c[1]) },
 })), null, 2) + '\n');
 
 const done = [];
 for (const app of catalog) if (!only.length || only.includes(app.slug)) done.push(appProject(app));
+if (!only.length || only.includes(HUB.slug)) done.push(hubProject());
 console.log(`SavOffice for Android: ${done.length} apps written`);
 for (const d of done) console.log(`  ${d.slug.padEnd(17)} ${d.files.map((f) => '.' + f.ext).join(' ') || '(no files)'}`);

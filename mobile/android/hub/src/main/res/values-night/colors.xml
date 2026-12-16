@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hub_title">#ECE8F3</color>
+    <color name="hub_muted">#A9A3B5</color>
+    <color name="hub_surface">#1E2229</color>
+    <color name="hub_touch">#33A58BFF</color>
+</resources>

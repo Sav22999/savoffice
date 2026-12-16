@@ -40,7 +40,7 @@ sites. Every app lives in its own folder with its own README, and they share the
 | `api/status/`, `data/services.php` | The public status API and what it checks |
 | `cron/` | [Scheduled jobs](cron/README.md): reminders, newsletters, backups, daily clean-up |
 | `desktop/` | [SavOffice for the computer](desktop/README.md) (Electron): installs the apps and keeps them offline and up to date |
-| `mobile/android/` | [SavOffice for Android](mobile/android/README.md): one app each, written by `generate.mjs` |
+| `mobile/android/` | [SavOffice for Android](mobile/android/README.md): one app each, and SavOffice with all of them in it, written by `generate.mjs` |
 | `tools/` | Store pictures, shared link pictures, signing keys |
 
 ## Run it

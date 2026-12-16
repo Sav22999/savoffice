@@ -13,7 +13,7 @@ import { attach, adb, sleep } from './cdp.mjs';
 const [OUT, KIND = 'phone', ...only] = process.argv.slice(2);
 if (!OUT) { console.error('Usage: screens.mjs <out folder> <phone|tablet> [app…]'); process.exit(1); }
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const APPS = only.length ? only : fs.readdirSync(path.join(HERE, '..')).filter((d) => /^sav[a-z]+$/.test(d) && fs.existsSync(path.join(HERE, '..', d, 'app/build.gradle.kts'))).sort();
+const APPS = only.length ? only : fs.readdirSync(path.join(HERE, '..')).filter((d) => /^sav(?!office)[a-z]+$/.test(d) && fs.existsSync(path.join(HERE, '..', d, 'app/build.gradle.kts'))).sort();
 
 for (const s of APPS) {
   const pkg = `com.saverio.${s}`;

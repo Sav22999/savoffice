@@ -9,6 +9,8 @@
  *                              last the picture that says who made it
  *   tenInchScreenshots/, sevenInchScreenshots/   the tablet screenshots as they are
  *   featureGraphic.png         1024 × 500      icon.png   512 × 512
+ * SavOffice, the app with all the others in it: node … <raw folder> savoffice (test/hub-screens.mjs takes its screenshots);
+ * its pictures are in mobile/android/savoffice/store/.
  * An app whose listing pictures already exist (SavDocuments…) is skipped unless named.
  */
 import { spawn } from 'node:child_process';
@@ -70,23 +72,31 @@ async function draw(cfg, w, h, file) {
 }
 
 const photo = data(path.join(ROOT, 'tools/store/saverio.png'));
-for (const app of catalog) {
-  const { slug, name } = app;
-  const out = path.join(ROOT, slug, 'store', 'en-US', 'images');
+// SavOffice: the grid first, then the apps of its screenshots
+const HUB = {
+  slug: 'savoffice', name: 'SavOffice', en: { tag: `${catalog.length} apps, one account.` },
+  colors: { bg: '#f6f4f9', ink: '#4c2bb0', ink2: '#6a3fe0', muted: '#5a606e', brush: '#d8ccf8' },
+  icons: ['layout-grid', 'file-text', 'chart-column', 'cloud', 'shield-check'],
+  feat: [['Documents', 'Write, with Word files too'], ['Spreadsheets', 'From a budget to an Excel file'], ['Your own drive', 'Files, photos and links to share'], ['Verification codes', 'Safe, and on every device']],
+};
+for (const app of [...catalog, HUB]) {
+  const { slug, name } = app, hub = app === HUB;
+  const out = hub ? path.join(HERE, slug, 'store/en-US/images') : path.join(ROOT, slug, 'store', 'en-US', 'images');
   if (only.length ? !only.includes(slug) : fs.existsSync(path.join(out, 'featureGraphic.png'))) continue;
   const raw = path.join(RAW, slug);
   const phones = fs.existsSync(raw) ? fs.readdirSync(raw).filter((f) => /^phone-\d+\.png$/.test(f)).sort() : [];
   const tablets = fs.existsSync(raw) ? fs.readdirSync(raw).filter((f) => /^tablet-\d+\.png$/.test(f)).sort() : [];
-  const colors = colours(slug, app.color);
-  const icon = data(path.join(ROOT, slug, 'icons', 'icon-512.png'));
-  const lockup = data(path.join(ROOT, 'assets', 'brand', 'savoffice-apps', slug + '-lockup.svg'));
-  const feat = details[slug].en.feat;
+  const colors = app.colors || colours(slug, app.color);
+  const iconFile = path.join(ROOT, hub ? '.' : slug, 'icons/icon-512.png');
+  const icon = data(iconFile);
+  const lockup = data(path.join(ROOT, 'assets/brand', hub ? 'savoffice-lockup.svg' : `savoffice-apps/${slug}-lockup.svg`));
+  const feat = app.feat || details[slug].en.feat;
   let n = 0;
   for (const [i, f] of phones.entries()) {
     const [title, sub] = i === 0 ? [name, app.en.tag] : feat[(i - 1) % feat.length];
-    await draw({ kind: 'shot', lang: 'en', colors, image: data(path.join(raw, f)), icon: ICONS[i % ICONS.length], title, sub, seed: 3 + i, tilt: i % 2 ? 4 : -4 }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
+    await draw({ kind: 'shot', lang: 'en', colors, image: data(path.join(raw, f)), icon: (app.icons || ICONS)[i % (app.icons || ICONS).length], title, sub, seed: 3 + i, tilt: i % 2 ? 4 : -4 }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
   }
-  await draw({ kind: 'credit', lang: 'en', colors, big: ['Free.', 'Open.', 'No ads.'], hl: 2, photo, icon, lockup, name, url: `savoffice.eu/${slug}`, by: 'Developed by', under: 'Published under' }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
+  await draw({ kind: 'credit', lang: 'en', colors, big: ['Free.', 'Open.', 'No ads.'], hl: 2, photo, icon, lockup, name, url: hub ? 'savoffice.eu' : `savoffice.eu/${slug}`, by: 'Developed by', under: 'Published under' }, 1080, 1920, path.join(out, 'phoneScreenshots', `${++n}.png`));
   for (const [i, f] of tablets.entries()) {
     for (const d of ['tenInchScreenshots', 'sevenInchScreenshots']) put(path.join(out, d, `${i + 1}.png`), fs.readFileSync(path.join(raw, f)));
   }
@@ -94,7 +104,7 @@ for (const app of catalog) {
   const extra = (d, keep) => { const dir = path.join(out, d); if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (!(parseInt(f, 10) <= keep)) fs.rmSync(path.join(dir, f)); };
   extra('phoneScreenshots', n); extra('tenInchScreenshots', tablets.length); extra('sevenInchScreenshots', tablets.length);
   await draw({ kind: 'feature', lang: 'en', colors, lockup, name, tagline: app.en.tag.replace(/\.$/, '') }, 1024, 500, path.join(out, 'featureGraphic.png'));
-  put(path.join(out, 'icon.png'), fs.readFileSync(path.join(ROOT, slug, 'icons', 'icon-512.png')));
+  put(path.join(out, 'icon.png'), fs.readFileSync(iconFile));
   console.log(`${slug}: ${n} phone, ${tablets.length} tablet screenshots, feature graphic, icon`);
 }
 ws.close();

@@ -1,0 +1,68 @@
+package com.saverio.savoffice.hub;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.Configuration;
+
+import com.saverio.savoffice.SavOfficeActivity;
+import com.saverio.savoffice.Suite;
+
+/**
+ * An app of the suite inside SavOffice: what its own Android app is (core: SavOfficeActivity), with the other apps next to
+ * it in this same app. Each app has its own class (savoffice/…/Apps.java, written by generate.mjs), named after it, so its
+ * own task. All the pages share one WebView store: signing in once is enough, whatever the app.
+ */
+public abstract class PageActivity extends SavOfficeActivity {
+    private static final String CLASSES = "com.saverio.savoffice.app.Apps$";
+
+    private final int index = indexOfName(getClass().getSimpleName());
+
+    private static int indexOfName(String name) {
+        for (int i = 0; i < Suite.NAMES.length; i++) if (Suite.NAMES[i].equals(name)) return i;
+        throw new IllegalStateException(name + ": not an app of SavOffice");
+    }
+
+    /** Opens the app `slug`, where it was left (or at the address given with setData). */
+    static Intent intent(Context ctx, String slug) {
+        for (int i = 0; i < Suite.SLUGS.length; i++) {
+            if (Suite.SLUGS[i].equals(slug)) return new Intent().setClassName(ctx, CLASSES + Suite.NAMES[i]).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
+        throw new IllegalArgumentException(slug);
+    }
+
+    @Override protected String slug() { return Suite.SLUGS[index]; }
+
+    @Override protected String appName() { return Suite.NAMES[index]; }
+
+    @Override protected int primary() { return Suite.PRIMARY[index]; }
+
+    @Override
+    protected int background() {
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        return night ? super.background() : Suite.BACKGROUND[index];
+    }
+
+    @Override protected boolean has(String other) { return Suite.isSlug(other); }
+
+    @Override protected boolean sharesCookies() { return true; }
+
+    /** Android knows the permission of the whole app: the pages of the other apps are refused here. */
+    @Override
+    protected boolean usesCamera() {
+        for (String s : Suite.CAMERA) if (s.equals(slug())) return true;
+        return false;
+    }
+
+    /** Inside SavOffice everything opens in SavOffice, also an app that is installed on its own. */
+    @Override
+    protected void openApp(String other, String url) {
+        Intent i = intent(this, other);
+        if (url != null) i.setAction(Intent.ACTION_VIEW).setData(android.net.Uri.parse(url));
+        startActivity(i);
+    }
+
+    @Override
+    protected void showApps() {
+        startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+}

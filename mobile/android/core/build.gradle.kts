@@ -1,4 +1,4 @@
-// SavOffice for Android — what the 20 apps have in common (see ../README.md). A library: every app includes it from its
+// SavOffice for Android — what the apps have in common (see ../README.md). A library: every app includes it from its
 // own settings.gradle.kts (project(":core").projectDir = file("../core")) and overrides its savoffice_* resources.
 plugins {
     id("com.android.library")

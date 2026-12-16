@@ -1,18 +1,21 @@
 # SavOffice for Android
 
 The 23 apps of SavOffice as Android apps, for phones and tablets: each one is an app of its own (`com.saverio.<app>`,
-its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a full-screen WebView.
+its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a full-screen WebView. And **SavOffice**
+(`com.saverio.savoffice`), one app with all of them in it: see [below](#savoffice-all-the-apps-in-one).
 
 | Path | What |
 |---|---|
 | `core/` | What every app has (an Android library, Java): `SavOfficeActivity` (the WebView, links, files, printing, sharing), `SessionSync` + `SessionProvider` (one sign-in for all the apps), `Suite` (the apps, written by `generate.mjs`), `assets/savoffice-android.js` (given to every page before its own scripts) |
 | `<app>/` | One app: its Gradle files, `AndroidManifest.xml` (the files it opens), `MainActivity` (only `extends SavOfficeActivity`), colours, words and icons. **Written by `generate.mjs`: do not edit by hand** |
-| `generate.mjs` | Writes `<app>/` and `core/…/Suite.java` from `desktop/src/catalog.json`, the `manifest.webmanifest` and the `icons/` of each app, `versions.json` and `certificates.txt` (needs macOS: `sips`) |
-| `versions.json` | `versionCode` and `versionName` of each app: raise them here, then `node generate.mjs` |
+| `savoffice/` | SavOffice, all the apps in one: its manifest (the page and the door of each app), `Apps.java`, the icons. **Written by `generate.mjs`**, but `store/` |
+| `hub/` | The screens of SavOffice (a library, Java): `HomeActivity` (the grid), `PageActivity` (an app in it), `EntryActivity` and `Doors` (links and files), `releases.js` (its notes) |
+| `generate.mjs` | Writes `<app>/`, `savoffice/` and `core/…/Suite.java` from `desktop/src/catalog.json`, the `manifest.webmanifest` and the `icons/` of each app, `versions.json` and `certificates.txt` (needs macOS: `sips`) |
+| `versions.json` | `versionCode` and `versionName` of each app: raise them here, then `node generate.mjs`. `"hold": true`: GitHub Actions leaves the app out, so nothing of it is published |
 | `releases.js` | What is new, newest first: the notes of Google Play and of the GitHub releases (the same for every app) |
 | `certificates.txt` | The signing certificates the apps trust (SHA-256): the upload key of each app, and Google's app signing key of each app once on Google Play |
 | `build.sh` | Builds on this computer: debug APKs, or signed release APKs and AABs |
-| `test/smoke.mjs` | The automatic test on an emulator or a device (debug builds) |
+| `test/smoke.mjs`, `test/hub.mjs` | The automatic tests on an emulator or a device (debug builds): the apps, and SavOffice |
 
 ## What the apps do
 
@@ -43,6 +46,26 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
 - The user agent ends with `<Name>App/Android SavOffice/Android SavAccount` (what `assets/getapp.js` and the `files.js` of
   the apps look for).
 
+## SavOffice: all the apps in one
+
+`com.saverio.savoffice` opens on a grid of the apps; each one is the same `SavOfficeActivity` as in its own app, in the
+same process:
+
+- **Its own place**: each app has an activity of its own (`savoffice/…/Apps.java`, empty classes) with its task, name and
+  icon, so it is one of the recent apps. Holding an app in the grid offers to put it on the home screen.
+- **One sign-in**: one WebView store for all the pages, so one cookie. A page already open is opened again when it comes
+  back to the front after signing in or out in another one. To the other apps on the device SavOffice is one app more
+  (`SessionSync`): they share the session from the version after 1.2.0, the first one that knows it.
+- **Inside SavOffice everything opens in SavOffice**, also an app installed on its own. An app on its own opens the pages
+  of an app that is not installed in SavOffice, when there is SavOffice.
+- **Links and files from outside** go to the app installed on its own, when there is one: the door of that app in
+  SavOffice (the alias `open.<app>`, with its intent filters) is turned off by `Doors`, so Android lists it once. Android
+  tells SavOffice only when an app is removed, not when one is installed: the doors are looked at again each time the grid
+  or a door opens. The doors lead to `EntryActivity`, which passes on what was given to it: turning off the name a task
+  was started with would close the task.
+- **The camera** is asked by the whole app, and given only to the pages of `CAMERA` (SavAuthenticator).
+- All the pages share one renderer process: when it stops (out of memory) the pages are made again as they are seen.
+
 ## Build
 
     node mobile/android/generate.mjs                     # after a change to the apps, versions.json, certificates.txt
@@ -64,6 +87,9 @@ On Google Play, Google signs each app with its own app signing key: add its SHA-
 App integrity › App signing) to `certificates.txt` as `<sha> <app> play`, then `node generate.mjs` and a new version, so
 that the copies from Google Play share the sign-in too.
 
+SavOffice has its key as the others (`savoffice-keys.sh "<keys folder>" savoffice`). Until its certificate is in
+`certificates.txt` it is not in `.well-known/assetlinks.json`, so Android does not open the links of the site with it.
+
 ## Publish
 
 `.github/workflows/savoffice-android.yml`: at every push to main that touches this folder it builds the 23 apps and
@@ -80,3 +106,8 @@ On an emulator (phone and tablet) with the debug builds installed: every app ope
 another app; a session cookie and signing out reach the other apps; "Open with" gives a file to the page, on a cold start
 and with the app open; Android offers each app for its files (`test/files/` are the samples); only SavAuthenticator asks for the camera, and its
 page gets it once allowed.
+
+    node mobile/android/test/hub.mjs [--only 1,4] [--alone <savnotes debug apk>]
+
+The same for SavOffice (its debug build installed, none of the apps on their own): every app in its task, one sign-in,
+files and links, the camera, the renderer process that stops, and an app installed on its own too.

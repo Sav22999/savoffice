@@ -24,7 +24,7 @@ const args = process.argv.slice(2);
 const outAt = args.indexOf('--out');
 const OUT = outAt >= 0 ? args.splice(outAt, 2)[1] : path.join(process.env.TMPDIR || '/tmp', 'savoffice-android-smoke');
 const HERE = path.dirname(new URL(import.meta.url).pathname);
-const ALL = fs.readdirSync(path.join(HERE, '..')).filter((d) => /^sav[a-z]+$/.test(d) && fs.existsSync(path.join(HERE, '..', d, 'app/build.gradle.kts'))).sort();
+const ALL = fs.readdirSync(path.join(HERE, '..')).filter((d) => /^sav(?!office)[a-z]+$/.test(d) && fs.existsSync(path.join(HERE, '..', d, 'app/build.gradle.kts'))).sort();
 const APPS = args.length ? args : ALL;
 fs.mkdirSync(OUT, { recursive: true });
 const results = [];

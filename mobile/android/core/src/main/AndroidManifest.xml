@@ -29,6 +29,7 @@
         <package android:name="com.saverio.savspreadsheets"/>
         <package android:name="com.saverio.savtasks"/>
         <package android:name="com.saverio.savwhiteboard"/>
+        <package android:name="com.saverio.savoffice"/>
         <intent>
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hub_lead">%1$d apps, one account</string>
+    <string name="hub_help">Guide</string>
+    <string name="hub_pin">Add to the home screen</string>
+    <string name="hub_hint">Press and hold an app to add it to the home screen.</string>
+</resources>

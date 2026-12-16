@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -29,6 +30,7 @@ import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
 import android.webkit.URLUtil;
@@ -75,6 +77,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *  - files: "Open with" and "Share" give the file to the page through window.launchQueue (served to it from
  *    /__savoffice/file/<token>, never from the network); a file the page makes is kept where the person chooses;
  *  - printing (window.print), the share sheet (navigator.share), full-screen videos, the back gesture;
+ *  - SavOffice, the app with all the others in it (../hub), is made of these too: one activity per app, each in its own
+ *    task; it changes only where the other apps are and how they open (the methods under "what SavOffice changes");
  *  - the camera (getUserMedia), only in the apps whose manifest declares it (generate.mjs: CAMERA) and only for the pages
  *    of the site; every other request of a page (microphone, MIDI, protected media) is refused, as before.
  */
@@ -95,8 +99,19 @@ public class SavOfficeActivity extends Activity {
     private PermissionRequest cameraRequest;
     private volatile boolean onSitePage;
     private boolean loaded;
+    /** The session the page on the screen was opened with, for the apps that share their cookies (SavOffice). */
+    private String seen = "";
+    /** The page to open again when the app comes back to the front: the process of the pages had stopped. */
+    private String lostPage;
+    private boolean inFront;
+    private long lostAt;
     private SessionSync session;
     private final List<Incoming> waitingFiles = Collections.synchronizedList(new ArrayList<>());
+    /** The files just given to the page, and when: a page that starts again at once (a new version of the site, a new session,
+     *  its process stopped) gets them again, or they would be lost. Used with the lock of waitingFiles. */
+    private final List<Incoming> givenFiles = new ArrayList<>();
+    private long givenAt;
+    private static final long GIVE_AGAIN = 15000;
     // a file to save: the bytes made by the page, or the address of a download
     private String saveName, saveType, saveUrl;
     private ByteArrayOutputStream saveData;
@@ -106,29 +121,45 @@ public class SavOfficeActivity extends Activity {
         Incoming(Uri uri, String name, String type, long size) { this.uri = uri; this.name = name; this.type = type; this.size = size; }
     }
 
+    // ------------------------------------------------------------------ what SavOffice changes (../hub: PageActivity)
+
+    /** The app of this activity. */
+    protected String slug() { return getString(R.string.savoffice_slug); }
+
+    protected String appName() { return getString(R.string.savoffice_app_name); }
+
+    protected int primary() { return getColor(R.color.savoffice_primary); }
+
+    protected int background() { return getColor(R.color.savoffice_background); }
+
+    /** Another app of the suite can open its own pages: installed on its own, or in SavOffice. Otherwise they open here. */
+    protected boolean has(String other) { return Suite.placeOf(this, other) != null; }
+
+    protected boolean usesCamera() { return declaresCamera(); }
+
+    /** The other apps live in this same app, with the same cookies: signing in or out in one is seen by the others at once. */
+    protected boolean sharesCookies() { return false; }
+
     // ------------------------------------------------------------------ start
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        slug = getString(R.string.savoffice_slug);
-        name = getString(R.string.savoffice_app_name);
+        slug = slug();
+        name = appName();
         launchUrl = Suite.ORIGIN + "/" + slug + "/";
         session = new SessionSync(this, slug);
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(getColor(R.color.savoffice_background));
-        web = new WebView(this);
-        web.setBackgroundColor(getColor(R.color.savoffice_background));
-        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.setBackgroundColor(background());
         setContentView(root);
         setupSystemBars();
         setupWebView();
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
 
         String url = urlFrom(getIntent());
-        if (state != null && web.restoreState(state) != null) { loaded = true; return; }
+        if (state != null && web.restoreState(state) != null) { loaded = true; seen = session.cookie(); return; }
         // the first start: the other apps may already be signed in. Asked away from the screen; the page waits a moment
         // for the answer, then opens anyway (and opens again signed in if the answer comes later)
         if (session.at() == 0) {
@@ -149,11 +180,15 @@ public class SavOfficeActivity extends Activity {
 
     private void load(String url) {
         loaded = true;
+        seen = session.cookie();
         web.loadUrl(url);
     }
 
     @SuppressWarnings("deprecation")
     private void setupWebView() {
+        web = new WebView(this);
+        web.setBackgroundColor(background());
+        root.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -178,9 +213,10 @@ public class SavOfficeActivity extends Activity {
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         web.setDownloadListener((url, ua, disposition, mime, length) -> download(url, URLUtil.guessFileName(url, disposition, mime), mime));
+        ContentResolver files = getApplicationContext().getContentResolver(); // one client for the process: it outlives this activity
         ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
             @Override
-            public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) { return serve(request.getUrl()); }
+            public WebResourceResponse shouldInterceptRequest(WebResourceRequest request) { return serve(files, request.getUrl()); }
         });
     }
 
@@ -252,7 +288,7 @@ public class SavOfficeActivity extends Activity {
     /** Where a link the page follows goes: true when the app took care of it (another app, the browser…). */
     private boolean route(Uri u) {
         String other = appPage(u);
-        if (other != null && !other.equals(slug) && Suite.installed(this, other)) { openApp(other, u.toString()); return true; }
+        if (other != null && !other.equals(slug) && has(other)) { openApp(other, u.toString()); return true; }
         if (underApp(u) || signIn(u)) return false; // this app, an app not installed (here, same account), signing in
         String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
         if (scheme.equals("blob") || scheme.equals("data") || scheme.equals("about") || scheme.equals("javascript")) return true;
@@ -293,15 +329,16 @@ public class SavOfficeActivity extends Activity {
         }
     }
 
-    /** Another app of the suite, installed: it opens there (with this session: told before it starts). */
-    void openApp(String other, String url) {
+    /** Another app of the suite, installed (or in SavOffice): it opens there (with this session: told before it starts). */
+    protected void openApp(String other, String url) {
         session.observe();
+        String place = Suite.placeOf(this, other);
         new Thread(() -> {
-            session.tellAll(other);
+            session.tellAll(place);
             runOnUiThread(() -> {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url == null ? Suite.ORIGIN + "/" + other + "/" : url))
-                            .setPackage(Suite.packageOf(other)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                            .setPackage(Suite.packageOf(place == null ? other : place)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 } catch (ActivityNotFoundException e) {
                     web.loadUrl(url == null ? Suite.ORIGIN + "/" + other + "/" : url);
                 }
@@ -310,19 +347,19 @@ public class SavOfficeActivity extends Activity {
     }
 
     /** All the apps of the suite: the installed ones open, the others are on Google Play. */
-    private void showApps() {
+    protected void showApps() {
         boolean it = Locale.getDefault().getLanguage().equals("it");
         String[] rows = new String[Suite.SLUGS.length];
         for (int i = 0; i < rows.length; i++) {
             String s = Suite.SLUGS[i];
-            rows[i] = Suite.NAMES[i] + " · " + (it ? Suite.SHORT_IT[i] : Suite.SHORT_EN[i]) + (Suite.installed(this, s) ? "  ✓" : "");
+            rows[i] = Suite.NAMES[i] + " · " + (it ? Suite.SHORT_IT[i] : Suite.SHORT_EN[i]) + (has(s) ? "  ✓" : "");
         }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.savoffice_apps)
                 .setItems(rows, (d, which) -> {
                     String s = Suite.SLUGS[which];
                     if (s.equals(slug)) return;
-                    if (Suite.installed(this, s)) { openApp(s, null); return; }
+                    if (has(s)) { openApp(s, null); return; }
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + Suite.packageOf(s))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     } catch (ActivityNotFoundException e) {
@@ -344,33 +381,68 @@ public class SavOfficeActivity extends Activity {
 
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-            return serve(request.getUrl());
+            return serve(getContentResolver(), request.getUrl());
         }
 
         @Override
         public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
             onSitePage = onSite(Uri.parse(url));
+            synchronized (waitingFiles) {
+                if (System.currentTimeMillis() - givenAt < GIVE_AGAIN) waitingFiles.addAll(0, givenFiles);
+                givenFiles.clear();
+            }
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) && onSitePage) view.evaluateJavascript(script(), null);
         }
 
         @Override
         public void onPageFinished(WebView view, String url) {
             session.observe(); // signed in or out in this page: the other apps are told
+            seen = session.cookie();
             CookieManager.getInstance().flush();
+        }
+
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            pagesStopped(view);
+            return true; // without this, Android closes the whole app
         }
 
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (!request.isForMainFrame() || !onSite(request.getUrl())) return;
             String retry = JSONObject.quote(request.getUrl().toString());
-            String primary = String.format("#%06X", 0xFFFFFF & getColor(R.color.savoffice_primary));
+            String primary = String.format("#%06X", 0xFFFFFF & primary());
             String text = String.format("#%06X", 0xFFFFFF & getColor(R.color.savoffice_text));
-            String bg = String.format("#%06X", 0xFFFFFF & getColor(R.color.savoffice_background));
+            String bg = String.format("#%06X", 0xFFFFFF & background());
             String html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style=\"margin:0;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90vh;text-align:center;padding:24px;box-sizing:border-box;background:" + bg + ";color:" + text + "\">"
                     + "<h2 style='margin:0 0 8px;color:" + primary + "'>" + esc(getString(R.string.savoffice_offline_title)) + "</h2><p style='max-width:28em'>" + esc(getString(R.string.savoffice_offline_text, name)) + "</p>"
                     + "<button onclick='location.href=" + retry + "' style='margin-top:16px;padding:12px 26px;border:0;border-radius:999px;background:" + primary + ";color:#fff;font-size:16px'>" + esc(getString(R.string.savoffice_retry)) + "</button></body>";
             view.loadDataWithBaseURL(launchUrl, html, "text/html", "UTF-8", request.getUrl().toString());
         }
+    }
+
+    /** The process of the pages has stopped (out of memory, usually): a new WebView, its page opened again when it is seen. */
+    private void pagesStopped(WebView view) {
+        if (view != web || isDestroyed()) return;
+        String at = view.getUrl();
+        if (fullscreen != null) view.getWebChromeClient().onHideCustomView();
+        if (chooseCallback != null) chooseCallback = null;
+        cameraRequest = null;
+        onSitePage = false;
+        root.removeView(view);
+        view.destroy();
+        setupWebView();
+        lostPage = at != null && underApp(Uri.parse(at)) ? at : launchUrl;
+        long now = System.currentTimeMillis();
+        if (inFront && now - lostAt < 10000) { finish(); return; } // it stops every time: no endless loop
+        lostAt = now;
+        if (inFront) openLostPage();
+    }
+
+    private void openLostPage() {
+        String url = lostPage;
+        lostPage = null;
+        if (url != null) load(url);
     }
 
     private static String esc(String s) {
@@ -530,14 +602,14 @@ public class SavOfficeActivity extends Activity {
     }
 
     /** A file opened with the app, read by the page or its service worker (the token is known only to the page). */
-    private WebResourceResponse serve(Uri u) {
+    private static WebResourceResponse serve(ContentResolver files, Uri u) {
         if (!onSite(u) || u.getPath() == null || !u.getPath().startsWith(FILE_PATH)) return null;
         Incoming f = SERVED.get(u.getPath().substring(FILE_PATH.length()));
         Map<String, String> h = new HashMap<>();
         h.put("Cache-Control", "no-store");
         if (f == null) return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", h, new java.io.ByteArrayInputStream(new byte[0]));
         try {
-            InputStream in = getContentResolver().openInputStream(f.uri);
+            InputStream in = files.openInputStream(f.uri);
             if (f.size >= 0) h.put("Content-Length", String.valueOf(f.size));
             return new WebResourceResponse(f.type.isEmpty() ? "application/octet-stream" : f.type, null, 200, "OK", h, in);
         } catch (Exception e) {
@@ -637,7 +709,7 @@ public class SavOfficeActivity extends Activity {
         public String installed() {
             if (!onSitePage) return "[]";
             JSONArray a = new JSONArray();
-            for (String s : Suite.SLUGS) if (s.equals(slug) || Suite.installed(SavOfficeActivity.this, s)) a.put(s);
+            for (String s : Suite.SLUGS) if (s.equals(slug) || has(s)) a.put(s);
             return a.toString();
         }
 
@@ -646,7 +718,7 @@ public class SavOfficeActivity extends Activity {
             if (!onSitePage || !Suite.isSlug(other)) return;
             runOnUiThread(() -> {
                 if (other.equals(slug)) web.loadUrl(launchUrl);
-                else if (Suite.installed(SavOfficeActivity.this, other)) openApp(other, null);
+                else if (has(other)) openApp(other, null);
                 else web.loadUrl(Suite.ORIGIN + "/" + other + "/");
             });
         }
@@ -678,6 +750,11 @@ public class SavOfficeActivity extends Activity {
                     try {
                         a.put(new JSONObject().put("name", f.name).put("type", f.type).put("size", f.size).put("url", Suite.ORIGIN + FILE_PATH + token));
                     } catch (Exception e) { /* never */ }
+                }
+                if (!waitingFiles.isEmpty()) {
+                    givenFiles.clear();
+                    givenFiles.addAll(waitingFiles);
+                    givenAt = System.currentTimeMillis();
                 }
                 waitingFiles.clear();
             }
@@ -744,7 +821,7 @@ public class SavOfficeActivity extends Activity {
         Uri from = request.getOrigin();
         boolean video = false;
         for (String r : request.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) video = true;
-        if (!video || !declaresCamera() || from == null || !"https".equals(from.getScheme()) || !Suite.HOST.equals(from.getHost())) {
+        if (!video || !usesCamera() || from == null || !"https".equals(from.getScheme()) || !Suite.HOST.equals(from.getHost())) {
             request.deny();
             return;
         }
@@ -790,6 +867,8 @@ public class SavOfficeActivity extends Activity {
         super.onPause();
         CookieManager.getInstance().flush();
         session.observe();
+        seen = session.cookie();
+        inFront = false;
         web.onPause();
     }
 
@@ -797,8 +876,10 @@ public class SavOfficeActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        inFront = true;
+        if (lostPage != null) { session.apply(); openLostPage(); return; }
         // signed in or out in another app meanwhile: the same here
-        if (loaded && session.apply()) web.reload();
+        if (loaded && (session.apply() || (sharesCookies() && !session.cookie().equals(seen)))) web.reload();
     }
 
     @Override

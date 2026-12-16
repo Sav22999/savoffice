@@ -26,12 +26,13 @@ final class SessionSync {
     private static final long MAX_AGE = 90L * 86400; // the server decides how long the session lasts; this only keeps it
 
     private final Context ctx;
-    private final String slug;
+    private final String slug, own;
     private final SharedPreferences prefs;
 
     SessionSync(Context ctx, String slug) {
         this.ctx = ctx.getApplicationContext();
         this.slug = slug;
+        this.own = Suite.slugOf(this.ctx.getPackageName()); // SavOffice holds many apps: to the others it is one
         this.prefs = this.ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
@@ -93,8 +94,8 @@ final class SessionSync {
         b.putLong("at", at());
         if (b.getLong("at") == 0) return;
         List<Thread> all = new ArrayList<>();
-        for (String other : Suite.SLUGS) {
-            if (other.equals(slug) || (only != null && !only.equals(other)) || !Suite.trusted(ctx, Suite.packageOf(other))) continue;
+        for (String other : Suite.PACKAGES) {
+            if (other.equals(own) || (only != null && !only.equals(other)) || !Suite.trusted(ctx, Suite.packageOf(other))) continue;
             Thread t = new Thread(() -> {
                 try {
                     ctx.getContentResolver().call(authority(other), "set", null, b);
@@ -116,8 +117,8 @@ final class SessionSync {
         final String[] best = {null};
         final long[] bestAt = {0};
         List<Thread> all = new ArrayList<>();
-        for (String other : Suite.SLUGS) {
-            if (other.equals(slug) || !Suite.trusted(ctx, Suite.packageOf(other))) continue;
+        for (String other : Suite.PACKAGES) {
+            if (other.equals(own) || !Suite.trusted(ctx, Suite.packageOf(other))) continue;
             Thread t = new Thread(() -> {
                 try {
                     Bundle r = ctx.getContentResolver().call(authority(other), "get", null, null);

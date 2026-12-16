@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/android/generate.mjs: do not edit by hand. The background of the icon of each app. -->
+<resources>
+    <color name="app_savauthenticator">#1A8BA5</color>
+    <color name="app_savbooks">#4A6FA5</color>
+    <color name="app_savcalendar">#C93A2F</color>
+    <color name="app_savcompresser">#7A56E8</color>
+    <color name="app_savcontacts">#C8560F</color>
+    <color name="app_savconverter">#1AA865</color>
+    <color name="app_savdiagrams">#3A3E45</color>
+    <color name="app_savdocuments">#4F4FDC</color>
+    <color name="app_savdrive">#0A6FB0</color>
+    <color name="app_savforms">#86329E</color>
+    <color name="app_savmail">#1E3A8A</color>
+    <color name="app_savnewsletters">#C2307A</color>
+    <color name="app_savnotes">#C49A6C</color>
+    <color name="app_savpdfs">#F0461C</color>
+    <color name="app_savphotos">#D39C00</color>
+    <color name="app_savpodcasts">#3B4B63</color>
+    <color name="app_savpresentations">#D0254F</color>
+    <color name="app_savreads">#2B62D6</color>
+    <color name="app_savschedules">#EE7D14</color>
+    <color name="app_savsplits">#5FB52F</color>
+    <color name="app_savspreadsheets">#0E8F84</color>
+    <color name="app_savtasks">#8B5A2B</color>
+    <color name="app_savwhiteboard">#D9DDE2</color>
+</resources>

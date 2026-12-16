@@ -1,0 +1,1374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/android/generate.mjs: do not edit by hand. SavOffice: all the apps in one. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- The camera, only for the pages of savauthenticator (getUserMedia): asked the first time the page wants it.
+         Not needed to install the app (tablets and Chromebooks without a camera). -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+
+    <application
+            android:allowBackup="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/app_name"
+            android:supportsRtl="true"
+            android:hardwareAccelerated="true"
+            android:enableOnBackInvokedCallback="true"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.App">
+
+        <!-- The grid of the apps -->
+        <activity
+                android:name="com.saverio.savoffice.hub.HomeActivity"
+                android:exported="true"
+                android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+
+        <!-- Links and files of every app enter here, and go on to its page -->
+        <activity
+                android:name="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="false"
+                android:excludeFromRecents="true"
+                android:noHistory="true"
+                android:taskAffinity=""
+                android:theme="@android:style/Theme.NoDisplay"/>
+
+        <!-- An app of the suite was removed: its links and files come back here -->
+        <receiver android:name="com.saverio.savoffice.hub.Doors" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED"/>
+                <data android:scheme="package"/>
+            </intent-filter>
+        </receiver>
+
+        <!-- SavAuthenticator -->
+        <activity
+                android:name=".Apps$SavAuthenticator"
+                android:exported="false"
+                android:label="SavAuthenticator"
+                android:icon="@mipmap/app_savauthenticator"
+                android:taskAffinity="com.saverio.savoffice.savauthenticator"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savauthenticator"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavAuthenticator"
+                android:icon="@mipmap/app_savauthenticator">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savauthenticator/"/>
+            </intent-filter>
+
+        </activity-alias>
+
+        <!-- SavBooks -->
+        <activity
+                android:name=".Apps$SavBooks"
+                android:exported="false"
+                android:label="SavBooks"
+                android:icon="@mipmap/app_savbooks"
+                android:taskAffinity="com.saverio.savoffice.savbooks"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savbooks"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavBooks"
+                android:icon="@mipmap/app_savbooks">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savbooks/"/>
+            </intent-filter>
+            <!-- "Open with": .savboo, .savdoc, .epub, .docx -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savbooks.book+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savdocuments.document+zip"/>
+                <data android:scheme="content" android:mimeType="application/epub+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savboo"/>
+                <data android:pathPattern=".*\\..*\\.savboo"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savboo"/>
+                <data android:pathPattern=".*\\.savdoc"/>
+                <data android:pathPattern=".*\\..*\\.savdoc"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savdoc"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savbooks.book+zip"/>
+                <data android:mimeType="application/vnd.savdocuments.document+zip"/>
+                <data android:mimeType="application/epub+zip"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavCalendar -->
+        <activity
+                android:name=".Apps$SavCalendar"
+                android:exported="false"
+                android:label="SavCalendar"
+                android:icon="@mipmap/app_savcalendar"
+                android:taskAffinity="com.saverio.savoffice.savcalendar"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savcalendar"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavCalendar"
+                android:icon="@mipmap/app_savcalendar">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savcalendar/"/>
+            </intent-filter>
+            <!-- "Open with": .savcal, .ics -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savcalendar.calendar+zip"/>
+                <data android:scheme="content" android:mimeType="text/calendar"/>
+                <data android:scheme="content" android:mimeType="text/x-vcalendar"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savcal"/>
+                <data android:pathPattern=".*\\..*\\.savcal"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savcal"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savcalendar.calendar+zip"/>
+                <data android:mimeType="text/calendar"/>
+                <data android:mimeType="text/x-vcalendar"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavCompresser -->
+        <activity
+                android:name=".Apps$SavCompresser"
+                android:exported="false"
+                android:label="SavCompresser"
+                android:icon="@mipmap/app_savcompresser"
+                android:taskAffinity="com.saverio.savoffice.savcompresser"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savcompresser"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavCompresser"
+                android:icon="@mipmap/app_savcompresser">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savcompresser/"/>
+            </intent-filter>
+            <!-- "Open with": .pdf, .jpg, .jpeg, .jfif, .png, .webp, .avif, .heic, .heif, .gif, .bmp, .tiff, .tif, .mp4, .m4v, .mov, .qt, .mkv, .webm, .avi, .wmv, .asf, .flv, .3gp, .3g2, .mpeg, .mpg, .vob, .ts, .mts, .m2ts, .ogv, .mp3, .m4a, .aac, .ogg, .oga, .opus, .flac, .wav, .aiff, .aif, .aifc, .wma, .amr, .weba, .caf, .docx, .xlsx, .pptx, .odt, .ods, .odp, .epub -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/pdf"/>
+                <data android:scheme="content" android:mimeType="image/jpeg"/>
+                <data android:scheme="content" android:mimeType="image/png"/>
+                <data android:scheme="content" android:mimeType="image/webp"/>
+                <data android:scheme="content" android:mimeType="image/avif"/>
+                <data android:scheme="content" android:mimeType="image/heic"/>
+                <data android:scheme="content" android:mimeType="image/gif"/>
+                <data android:scheme="content" android:mimeType="image/bmp"/>
+                <data android:scheme="content" android:mimeType="image/tiff"/>
+                <data android:scheme="content" android:mimeType="video/mp4"/>
+                <data android:scheme="content" android:mimeType="video/quicktime"/>
+                <data android:scheme="content" android:mimeType="video/x-matroska"/>
+                <data android:scheme="content" android:mimeType="video/webm"/>
+                <data android:scheme="content" android:mimeType="video/x-msvideo"/>
+                <data android:scheme="content" android:mimeType="video/x-ms-wmv"/>
+                <data android:scheme="content" android:mimeType="video/x-flv"/>
+                <data android:scheme="content" android:mimeType="video/3gpp"/>
+                <data android:scheme="content" android:mimeType="video/mpeg"/>
+                <data android:scheme="content" android:mimeType="video/mp2t"/>
+                <data android:scheme="content" android:mimeType="video/ogg"/>
+                <data android:scheme="content" android:mimeType="audio/mpeg"/>
+                <data android:scheme="content" android:mimeType="audio/mp4"/>
+                <data android:scheme="content" android:mimeType="audio/aac"/>
+                <data android:scheme="content" android:mimeType="audio/ogg"/>
+                <data android:scheme="content" android:mimeType="audio/flac"/>
+                <data android:scheme="content" android:mimeType="audio/wav"/>
+                <data android:scheme="content" android:mimeType="audio/aiff"/>
+                <data android:scheme="content" android:mimeType="audio/x-ms-wma"/>
+                <data android:scheme="content" android:mimeType="audio/amr"/>
+                <data android:scheme="content" android:mimeType="audio/webm"/>
+                <data android:scheme="content" android:mimeType="audio/x-caf"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.text"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.spreadsheet"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.presentation"/>
+                <data android:scheme="content" android:mimeType="application/epub+zip"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/pdf"/>
+                <data android:mimeType="image/jpeg"/>
+                <data android:mimeType="image/png"/>
+                <data android:mimeType="image/webp"/>
+                <data android:mimeType="image/avif"/>
+                <data android:mimeType="image/heic"/>
+                <data android:mimeType="image/gif"/>
+                <data android:mimeType="image/bmp"/>
+                <data android:mimeType="image/tiff"/>
+                <data android:mimeType="video/mp4"/>
+                <data android:mimeType="video/quicktime"/>
+                <data android:mimeType="video/x-matroska"/>
+                <data android:mimeType="video/webm"/>
+                <data android:mimeType="video/x-msvideo"/>
+                <data android:mimeType="video/x-ms-wmv"/>
+                <data android:mimeType="video/x-flv"/>
+                <data android:mimeType="video/3gpp"/>
+                <data android:mimeType="video/mpeg"/>
+                <data android:mimeType="video/mp2t"/>
+                <data android:mimeType="video/ogg"/>
+                <data android:mimeType="audio/mpeg"/>
+                <data android:mimeType="audio/mp4"/>
+                <data android:mimeType="audio/aac"/>
+                <data android:mimeType="audio/ogg"/>
+                <data android:mimeType="audio/flac"/>
+                <data android:mimeType="audio/wav"/>
+                <data android:mimeType="audio/aiff"/>
+                <data android:mimeType="audio/x-ms-wma"/>
+                <data android:mimeType="audio/amr"/>
+                <data android:mimeType="audio/webm"/>
+                <data android:mimeType="audio/x-caf"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.text"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.spreadsheet"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.presentation"/>
+                <data android:mimeType="application/epub+zip"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavContacts -->
+        <activity
+                android:name=".Apps$SavContacts"
+                android:exported="false"
+                android:label="SavContacts"
+                android:icon="@mipmap/app_savcontacts"
+                android:taskAffinity="com.saverio.savoffice.savcontacts"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savcontacts"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavContacts"
+                android:icon="@mipmap/app_savcontacts">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savcontacts/"/>
+            </intent-filter>
+            <!-- "Open with": .savcon, .vcf, .vcard -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savcontacts.contacts+json"/>
+                <data android:scheme="content" android:mimeType="text/vcard"/>
+                <data android:scheme="content" android:mimeType="text/x-vcard"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savcon"/>
+                <data android:pathPattern=".*\\..*\\.savcon"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savcon"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savcontacts.contacts+json"/>
+                <data android:mimeType="text/vcard"/>
+                <data android:mimeType="text/x-vcard"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavConverter -->
+        <activity
+                android:name=".Apps$SavConverter"
+                android:exported="false"
+                android:label="SavConverter"
+                android:icon="@mipmap/app_savconverter"
+                android:taskAffinity="com.saverio.savoffice.savconverter"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savconverter"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavConverter"
+                android:icon="@mipmap/app_savconverter">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savconverter/"/>
+            </intent-filter>
+            <!-- "Open with": .pdf, .docx, .doc, .odt, .rtf, .savdoc, .md, .markdown, .html, .htm, .txt, .epub, .fb2, .savboo, .pptx, .ppt, .odp, .savpre, .xlsx, .xlsm, .xls, .ods, .csv, .tsv, .savspr, .json, .jsonl, .savwhi, .savdia, .drawio, .savnot, .savtas, .vcf, .vcard, .savcon, .ics, .ical, .ifb, .savcal, .srt, .vtt, .ass, .ssa, .sbv, .png, .jpg, .jpeg, .jfif, .webp, .avif, .gif, .bmp, .ico, .tiff, .tif, .svg, .heic, .heif, .zip, .cbz, .mp4, .m4v, .webm, .mov, .qt, .mkv, .avi, .wmv, .asf, .flv, .3gp, .3g2, .mpeg, .mpg, .vob, .ts, .mts, .m2ts, .ogv, .mp3, .wav, .m4a, .aac, .ogg, .oga, .opus, .flac, .aiff, .aif, .aifc, .wma, .amr, .weba, .caf -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/pdf"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:scheme="content" android:mimeType="application/msword"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.text"/>
+                <data android:scheme="content" android:mimeType="application/rtf"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savdocuments.document+zip"/>
+                <data android:scheme="content" android:mimeType="text/markdown"/>
+                <data android:scheme="content" android:mimeType="text/html"/>
+                <data android:scheme="content" android:mimeType="text/plain"/>
+                <data android:scheme="content" android:mimeType="application/epub+zip"/>
+                <data android:scheme="content" android:mimeType="application/x-fictionbook+xml"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savbooks.book+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
+                <data android:scheme="content" android:mimeType="application/vnd.ms-powerpoint"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.presentation"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savpresentations"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:scheme="content" android:mimeType="application/vnd.ms-excel"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.spreadsheet"/>
+                <data android:scheme="content" android:mimeType="text/csv"/>
+                <data android:scheme="content" android:mimeType="text/comma-separated-values"/>
+                <data android:scheme="content" android:mimeType="text/tab-separated-values"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savspreadsheets.workbook+zip"/>
+                <data android:scheme="content" android:mimeType="application/json"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savwhiteboard.board+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savdiagrams.diagram+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.jgraph.mxfile"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savnotes.notebook+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savtasks.list+zip"/>
+                <data android:scheme="content" android:mimeType="text/vcard"/>
+                <data android:scheme="content" android:mimeType="text/x-vcard"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savcontacts.contacts+json"/>
+                <data android:scheme="content" android:mimeType="text/calendar"/>
+                <data android:scheme="content" android:mimeType="text/x-vcalendar"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savcalendar.calendar+zip"/>
+                <data android:scheme="content" android:mimeType="application/x-subrip"/>
+                <data android:scheme="content" android:mimeType="text/vtt"/>
+                <data android:scheme="content" android:mimeType="text/x-ssa"/>
+                <data android:scheme="content" android:mimeType="text/x-sbv"/>
+                <data android:scheme="content" android:mimeType="image/png"/>
+                <data android:scheme="content" android:mimeType="image/jpeg"/>
+                <data android:scheme="content" android:mimeType="image/webp"/>
+                <data android:scheme="content" android:mimeType="image/avif"/>
+                <data android:scheme="content" android:mimeType="image/gif"/>
+                <data android:scheme="content" android:mimeType="image/bmp"/>
+                <data android:scheme="content" android:mimeType="image/x-icon"/>
+                <data android:scheme="content" android:mimeType="image/tiff"/>
+                <data android:scheme="content" android:mimeType="image/svg+xml"/>
+                <data android:scheme="content" android:mimeType="image/heic"/>
+                <data android:scheme="content" android:mimeType="application/zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.comicbook+zip"/>
+                <data android:scheme="content" android:mimeType="video/mp4"/>
+                <data android:scheme="content" android:mimeType="video/webm"/>
+                <data android:scheme="content" android:mimeType="video/quicktime"/>
+                <data android:scheme="content" android:mimeType="video/x-matroska"/>
+                <data android:scheme="content" android:mimeType="video/x-msvideo"/>
+                <data android:scheme="content" android:mimeType="video/x-ms-wmv"/>
+                <data android:scheme="content" android:mimeType="video/x-flv"/>
+                <data android:scheme="content" android:mimeType="video/3gpp"/>
+                <data android:scheme="content" android:mimeType="video/mpeg"/>
+                <data android:scheme="content" android:mimeType="video/mp2t"/>
+                <data android:scheme="content" android:mimeType="video/ogg"/>
+                <data android:scheme="content" android:mimeType="audio/mpeg"/>
+                <data android:scheme="content" android:mimeType="audio/wav"/>
+                <data android:scheme="content" android:mimeType="audio/mp4"/>
+                <data android:scheme="content" android:mimeType="audio/aac"/>
+                <data android:scheme="content" android:mimeType="audio/ogg"/>
+                <data android:scheme="content" android:mimeType="audio/flac"/>
+                <data android:scheme="content" android:mimeType="audio/aiff"/>
+                <data android:scheme="content" android:mimeType="audio/x-ms-wma"/>
+                <data android:scheme="content" android:mimeType="audio/amr"/>
+                <data android:scheme="content" android:mimeType="audio/webm"/>
+                <data android:scheme="content" android:mimeType="audio/x-caf"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savdoc"/>
+                <data android:pathPattern=".*\\..*\\.savdoc"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savdoc"/>
+                <data android:pathPattern=".*\\.savboo"/>
+                <data android:pathPattern=".*\\..*\\.savboo"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savboo"/>
+                <data android:pathPattern=".*\\.savpre"/>
+                <data android:pathPattern=".*\\..*\\.savpre"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savpre"/>
+                <data android:pathPattern=".*\\.savspr"/>
+                <data android:pathPattern=".*\\..*\\.savspr"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savspr"/>
+                <data android:pathPattern=".*\\.savwhi"/>
+                <data android:pathPattern=".*\\..*\\.savwhi"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savwhi"/>
+                <data android:pathPattern=".*\\.savdia"/>
+                <data android:pathPattern=".*\\..*\\.savdia"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savdia"/>
+                <data android:pathPattern=".*\\.savnot"/>
+                <data android:pathPattern=".*\\..*\\.savnot"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savnot"/>
+                <data android:pathPattern=".*\\.savtas"/>
+                <data android:pathPattern=".*\\..*\\.savtas"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savtas"/>
+                <data android:pathPattern=".*\\.savcon"/>
+                <data android:pathPattern=".*\\..*\\.savcon"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savcon"/>
+                <data android:pathPattern=".*\\.savcal"/>
+                <data android:pathPattern=".*\\..*\\.savcal"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savcal"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/pdf"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:mimeType="application/msword"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.text"/>
+                <data android:mimeType="application/rtf"/>
+                <data android:mimeType="application/vnd.savdocuments.document+zip"/>
+                <data android:mimeType="text/markdown"/>
+                <data android:mimeType="text/html"/>
+                <data android:mimeType="text/plain"/>
+                <data android:mimeType="application/epub+zip"/>
+                <data android:mimeType="application/x-fictionbook+xml"/>
+                <data android:mimeType="application/vnd.savbooks.book+zip"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
+                <data android:mimeType="application/vnd.ms-powerpoint"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.presentation"/>
+                <data android:mimeType="application/vnd.savpresentations"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:mimeType="application/vnd.ms-excel"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.spreadsheet"/>
+                <data android:mimeType="text/csv"/>
+                <data android:mimeType="text/comma-separated-values"/>
+                <data android:mimeType="text/tab-separated-values"/>
+                <data android:mimeType="application/vnd.savspreadsheets.workbook+zip"/>
+                <data android:mimeType="application/json"/>
+                <data android:mimeType="application/vnd.savwhiteboard.board+zip"/>
+                <data android:mimeType="application/vnd.savdiagrams.diagram+zip"/>
+                <data android:mimeType="application/vnd.jgraph.mxfile"/>
+                <data android:mimeType="application/vnd.savnotes.notebook+zip"/>
+                <data android:mimeType="application/vnd.savtasks.list+zip"/>
+                <data android:mimeType="text/vcard"/>
+                <data android:mimeType="text/x-vcard"/>
+                <data android:mimeType="application/vnd.savcontacts.contacts+json"/>
+                <data android:mimeType="text/calendar"/>
+                <data android:mimeType="text/x-vcalendar"/>
+                <data android:mimeType="application/vnd.savcalendar.calendar+zip"/>
+                <data android:mimeType="application/x-subrip"/>
+                <data android:mimeType="text/vtt"/>
+                <data android:mimeType="text/x-ssa"/>
+                <data android:mimeType="text/x-sbv"/>
+                <data android:mimeType="image/png"/>
+                <data android:mimeType="image/jpeg"/>
+                <data android:mimeType="image/webp"/>
+                <data android:mimeType="image/avif"/>
+                <data android:mimeType="image/gif"/>
+                <data android:mimeType="image/bmp"/>
+                <data android:mimeType="image/x-icon"/>
+                <data android:mimeType="image/tiff"/>
+                <data android:mimeType="image/svg+xml"/>
+                <data android:mimeType="image/heic"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/vnd.comicbook+zip"/>
+                <data android:mimeType="video/mp4"/>
+                <data android:mimeType="video/webm"/>
+                <data android:mimeType="video/quicktime"/>
+                <data android:mimeType="video/x-matroska"/>
+                <data android:mimeType="video/x-msvideo"/>
+                <data android:mimeType="video/x-ms-wmv"/>
+                <data android:mimeType="video/x-flv"/>
+                <data android:mimeType="video/3gpp"/>
+                <data android:mimeType="video/mpeg"/>
+                <data android:mimeType="video/mp2t"/>
+                <data android:mimeType="video/ogg"/>
+                <data android:mimeType="audio/mpeg"/>
+                <data android:mimeType="audio/wav"/>
+                <data android:mimeType="audio/mp4"/>
+                <data android:mimeType="audio/aac"/>
+                <data android:mimeType="audio/ogg"/>
+                <data android:mimeType="audio/flac"/>
+                <data android:mimeType="audio/aiff"/>
+                <data android:mimeType="audio/x-ms-wma"/>
+                <data android:mimeType="audio/amr"/>
+                <data android:mimeType="audio/webm"/>
+                <data android:mimeType="audio/x-caf"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavDiagrams -->
+        <activity
+                android:name=".Apps$SavDiagrams"
+                android:exported="false"
+                android:label="SavDiagrams"
+                android:icon="@mipmap/app_savdiagrams"
+                android:taskAffinity="com.saverio.savoffice.savdiagrams"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savdiagrams"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavDiagrams"
+                android:icon="@mipmap/app_savdiagrams">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savdiagrams/"/>
+            </intent-filter>
+            <!-- "Open with": .savdia, .drawio -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savdiagrams.diagram+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.jgraph.mxfile"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savdia"/>
+                <data android:pathPattern=".*\\..*\\.savdia"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savdia"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savdiagrams.diagram+zip"/>
+                <data android:mimeType="application/vnd.jgraph.mxfile"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavDocuments -->
+        <activity
+                android:name=".Apps$SavDocuments"
+                android:exported="false"
+                android:label="SavDocuments"
+                android:icon="@mipmap/app_savdocuments"
+                android:taskAffinity="com.saverio.savoffice.savdocuments"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savdocuments"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavDocuments"
+                android:icon="@mipmap/app_savdocuments">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savdocuments/"/>
+            </intent-filter>
+            <!-- "Open with": .savdoc, .docx, .odt, .doc, .rtf, .md -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savdocuments.document+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.text"/>
+                <data android:scheme="content" android:mimeType="application/msword"/>
+                <data android:scheme="content" android:mimeType="application/rtf"/>
+                <data android:scheme="content" android:mimeType="text/markdown"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savdoc"/>
+                <data android:pathPattern=".*\\..*\\.savdoc"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savdoc"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savdocuments.document+zip"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.text"/>
+                <data android:mimeType="application/msword"/>
+                <data android:mimeType="application/rtf"/>
+                <data android:mimeType="text/markdown"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavDrive -->
+        <activity
+                android:name=".Apps$SavDrive"
+                android:exported="false"
+                android:label="SavDrive"
+                android:icon="@mipmap/app_savdrive"
+                android:taskAffinity="com.saverio.savoffice.savdrive"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savdrive"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavDrive"
+                android:icon="@mipmap/app_savdrive">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savdrive/"/>
+            </intent-filter>
+
+        </activity-alias>
+
+        <!-- SavForms -->
+        <activity
+                android:name=".Apps$SavForms"
+                android:exported="false"
+                android:label="SavForms"
+                android:icon="@mipmap/app_savforms"
+                android:taskAffinity="com.saverio.savoffice.savforms"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savforms"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavForms"
+                android:icon="@mipmap/app_savforms">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savforms/"/>
+            </intent-filter>
+            <!-- "Open with": .savfor -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savforms.form+zip"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savfor"/>
+                <data android:pathPattern=".*\\..*\\.savfor"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savfor"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savforms.form+zip"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavMail -->
+        <activity
+                android:name=".Apps$SavMail"
+                android:exported="false"
+                android:label="SavMail"
+                android:icon="@mipmap/app_savmail"
+                android:taskAffinity="com.saverio.savoffice.savmail"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savmail"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavMail"
+                android:icon="@mipmap/app_savmail">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savmail/"/>
+            </intent-filter>
+
+        </activity-alias>
+
+        <!-- SavNewsletters -->
+        <activity
+                android:name=".Apps$SavNewsletters"
+                android:exported="false"
+                android:label="SavNewsletters"
+                android:icon="@mipmap/app_savnewsletters"
+                android:taskAffinity="com.saverio.savoffice.savnewsletters"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savnewsletters"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavNewsletters"
+                android:icon="@mipmap/app_savnewsletters">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savnewsletters/"/>
+            </intent-filter>
+            <!-- "Open with": .savnew -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savnewsletters.newsletter+zip"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savnew"/>
+                <data android:pathPattern=".*\\..*\\.savnew"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savnew"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savnewsletters.newsletter+zip"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavNotes -->
+        <activity
+                android:name=".Apps$SavNotes"
+                android:exported="false"
+                android:label="SavNotes"
+                android:icon="@mipmap/app_savnotes"
+                android:taskAffinity="com.saverio.savoffice.savnotes"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savnotes"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavNotes"
+                android:icon="@mipmap/app_savnotes">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savnotes/"/>
+            </intent-filter>
+            <!-- "Open with": .savnot -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savnotes.notebook+zip"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savnot"/>
+                <data android:pathPattern=".*\\..*\\.savnot"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savnot"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savnotes.notebook+zip"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavPdfs -->
+        <activity
+                android:name=".Apps$SavPdfs"
+                android:exported="false"
+                android:label="SavPdfs"
+                android:icon="@mipmap/app_savpdfs"
+                android:taskAffinity="com.saverio.savoffice.savpdfs"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savpdfs"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavPdfs"
+                android:icon="@mipmap/app_savpdfs">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savpdfs/"/>
+            </intent-filter>
+            <!-- "Open with": .pdf, .savpdf -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/pdf"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savpdfs.document+zip"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savpdf"/>
+                <data android:pathPattern=".*\\..*\\.savpdf"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savpdf"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/pdf"/>
+                <data android:mimeType="application/vnd.savpdfs.document+zip"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavPhotos -->
+        <activity
+                android:name=".Apps$SavPhotos"
+                android:exported="false"
+                android:label="SavPhotos"
+                android:icon="@mipmap/app_savphotos"
+                android:taskAffinity="com.saverio.savoffice.savphotos"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savphotos"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavPhotos"
+                android:icon="@mipmap/app_savphotos">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savphotos/"/>
+            </intent-filter>
+
+        </activity-alias>
+
+        <!-- SavPodcasts -->
+        <activity
+                android:name=".Apps$SavPodcasts"
+                android:exported="false"
+                android:label="SavPodcasts"
+                android:icon="@mipmap/app_savpodcasts"
+                android:taskAffinity="com.saverio.savoffice.savpodcasts"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savpodcasts"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavPodcasts"
+                android:icon="@mipmap/app_savpodcasts">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savpodcasts/"/>
+            </intent-filter>
+            <!-- "Open with": .opml -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="text/x-opml"/>
+                <data android:scheme="content" android:mimeType="application/xml"/>
+                <data android:scheme="content" android:mimeType="text/xml"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/x-opml"/>
+                <data android:mimeType="application/xml"/>
+                <data android:mimeType="text/xml"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavPresentations -->
+        <activity
+                android:name=".Apps$SavPresentations"
+                android:exported="false"
+                android:label="SavPresentations"
+                android:icon="@mipmap/app_savpresentations"
+                android:taskAffinity="com.saverio.savoffice.savpresentations"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savpresentations"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavPresentations"
+                android:icon="@mipmap/app_savpresentations">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savpresentations/"/>
+            </intent-filter>
+            <!-- "Open with": .savpre, .pptx, .odp -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savpresentations"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.presentation"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savpre"/>
+                <data android:pathPattern=".*\\..*\\.savpre"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savpre"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savpresentations"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.presentationml.presentation"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.presentation"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavReads -->
+        <activity
+                android:name=".Apps$SavReads"
+                android:exported="false"
+                android:label="SavReads"
+                android:icon="@mipmap/app_savreads"
+                android:taskAffinity="com.saverio.savoffice.savreads"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savreads"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavReads"
+                android:icon="@mipmap/app_savreads">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savreads/"/>
+            </intent-filter>
+            <!-- "Open with": .savrea -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savreads.library+json"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savrea"/>
+                <data android:pathPattern=".*\\..*\\.savrea"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savrea"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savreads.library+json"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavSchedules -->
+        <activity
+                android:name=".Apps$SavSchedules"
+                android:exported="false"
+                android:label="SavSchedules"
+                android:icon="@mipmap/app_savschedules"
+                android:taskAffinity="com.saverio.savoffice.savschedules"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savschedules"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavSchedules"
+                android:icon="@mipmap/app_savschedules">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savschedules/"/>
+            </intent-filter>
+            <!-- "Open with": .savsch -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savschedules.schedule+zip"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savsch"/>
+                <data android:pathPattern=".*\\..*\\.savsch"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savsch"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savschedules.schedule+zip"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavSplits -->
+        <activity
+                android:name=".Apps$SavSplits"
+                android:exported="false"
+                android:label="SavSplits"
+                android:icon="@mipmap/app_savsplits"
+                android:taskAffinity="com.saverio.savoffice.savsplits"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savsplits"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavSplits"
+                android:icon="@mipmap/app_savsplits">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savsplits/"/>
+            </intent-filter>
+            <!-- "Open with": .savspl -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savsplits.group+json"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savspl"/>
+                <data android:pathPattern=".*\\..*\\.savspl"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savspl"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savsplits.group+json"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavSpreadsheets -->
+        <activity
+                android:name=".Apps$SavSpreadsheets"
+                android:exported="false"
+                android:label="SavSpreadsheets"
+                android:icon="@mipmap/app_savspreadsheets"
+                android:taskAffinity="com.saverio.savoffice.savspreadsheets"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savspreadsheets"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavSpreadsheets"
+                android:icon="@mipmap/app_savspreadsheets">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savspreadsheets/"/>
+            </intent-filter>
+            <!-- "Open with": .savspr, .xlsx, .xls, .ods, .csv, .xlsm, .tsv -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savspreadsheets.workbook+zip"/>
+                <data android:scheme="content" android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:scheme="content" android:mimeType="application/vnd.ms-excel"/>
+                <data android:scheme="content" android:mimeType="application/vnd.oasis.opendocument.spreadsheet"/>
+                <data android:scheme="content" android:mimeType="text/csv"/>
+                <data android:scheme="content" android:mimeType="text/comma-separated-values"/>
+                <data android:scheme="content" android:mimeType="application/vnd.ms-excel.sheet.macroEnabled.12"/>
+                <data android:scheme="content" android:mimeType="text/tab-separated-values"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savspr"/>
+                <data android:pathPattern=".*\\..*\\.savspr"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savspr"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savspreadsheets.workbook+zip"/>
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
+                <data android:mimeType="application/vnd.ms-excel"/>
+                <data android:mimeType="application/vnd.oasis.opendocument.spreadsheet"/>
+                <data android:mimeType="text/csv"/>
+                <data android:mimeType="text/comma-separated-values"/>
+                <data android:mimeType="application/vnd.ms-excel.sheet.macroEnabled.12"/>
+                <data android:mimeType="text/tab-separated-values"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavTasks -->
+        <activity
+                android:name=".Apps$SavTasks"
+                android:exported="false"
+                android:label="SavTasks"
+                android:icon="@mipmap/app_savtasks"
+                android:taskAffinity="com.saverio.savoffice.savtasks"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savtasks"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavTasks"
+                android:icon="@mipmap/app_savtasks">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savtasks/"/>
+            </intent-filter>
+            <!-- "Open with": .savtas -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savtasks.list+zip"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savtas"/>
+                <data android:pathPattern=".*\\..*\\.savtas"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savtas"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savtasks.list+zip"/>
+            </intent-filter>
+        </activity-alias>
+
+        <!-- SavWhiteboard -->
+        <activity
+                android:name=".Apps$SavWhiteboard"
+                android:exported="false"
+                android:label="SavWhiteboard"
+                android:icon="@mipmap/app_savwhiteboard"
+                android:taskAffinity="com.saverio.savoffice.savwhiteboard"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savwhiteboard"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavWhiteboard"
+                android:icon="@mipmap/app_savwhiteboard">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savwhiteboard/"/>
+            </intent-filter>
+            <!-- "Open with": .savwhi -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/vnd.savwhiteboard.board+zip"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-zip-compressed"/>
+                <data android:mimeType="application/json"/>
+                <data android:pathPattern=".*\\.savwhi"/>
+                <data android:pathPattern=".*\\..*\\.savwhi"/>
+                <data android:pathPattern=".*\\..*\\..*\\.savwhi"/>
+            </intent-filter>
+            <!-- "Share" a file with the app -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/vnd.savwhiteboard.board+zip"/>
+            </intent-filter>
+        </activity-alias>
+    </application>
+</manifest>

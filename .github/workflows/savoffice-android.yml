@@ -1,8 +1,9 @@
-# SavOffice for Android (mobile/android): the 23 apps, signed, as APK and AAB.
+# SavOffice for Android (mobile/android): the 23 apps, and SavOffice with all of them in it, signed, as APK and AAB.
 #
 #   - at every push to main that touches mobile/android/ (or the web manifests and icons it is made from):
 #     builds every app; an app whose versionName is NOT on GitHub yet gets a public release
 #     "savoffice-android-<app>-v<version>" with its signed APK (a version already published: build only)
+#     An app on hold ("hold": true in versions.json) is left out: it is built only by hand, when named
 #   - by hand (Actions › SavOffice Android › Run workflow): the apps to build, and optionally the AABs to Google Play
 #     Console as DRAFT releases (nothing is sent for review: "Send for review" stays a click in Play Console)
 #
@@ -61,7 +62,8 @@ jobs:
           WANTED: ${{ inputs.apps || 'all' }}
         run: |
           all=$(ls -d mobile/android/sav*/app/build.gradle.kts | cut -d/ -f3)
-          if [ "$(echo "$WANTED" | tr -d ' ')" = "all" ]; then pick="$all"; else pick=$(echo "$WANTED" | tr ',' '\n' | tr -d ' ' | grep -Fx -f <(echo "$all") || true); fi
+          held=$(jq -r 'to_entries[] | select(.value.hold) | .key' mobile/android/versions.json)
+          if [ "$(echo "$WANTED" | tr -d ' ')" = "all" ]; then pick=$(echo "$all" | grep -vFx -f <(echo "${held:-none}")); else pick=$(echo "$WANTED" | tr ',' '\n' | tr -d ' ' | grep -Fx -f <(echo "$all") || true); fi
           [ -n "$pick" ] || { echo "::error::No app of SavOffice among: $WANTED"; exit 1; }
           echo "apps=$(echo "$pick" | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
           echo "$pick"

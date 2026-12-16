@@ -17,9 +17,17 @@ public final class Suite {
     public static final String HOST = "www.savoffice.eu";
     public static final String ORIGIN = "https://" + HOST;
     public static final String[] SLUGS = {"savauthenticator", "savbooks", "savcalendar", "savcompresser", "savcontacts", "savconverter", "savdiagrams", "savdocuments", "savdrive", "savforms", "savmail", "savnewsletters", "savnotes", "savpdfs", "savphotos", "savpodcasts", "savpresentations", "savreads", "savschedules", "savsplits", "savspreadsheets", "savtasks", "savwhiteboard"};
+    /** SavOffice, the app with all the others in it (mobile/android/hub): com.saverio.savoffice. */
+    public static final String HUB = "savoffice";
+    /** The apps that may be installed, each with its session: com.saverio.<one of these>. */
+    static final String[] PACKAGES = {"savauthenticator", "savbooks", "savcalendar", "savcompresser", "savcontacts", "savconverter", "savdiagrams", "savdocuments", "savdrive", "savforms", "savmail", "savnewsletters", "savnotes", "savpdfs", "savphotos", "savpodcasts", "savpresentations", "savreads", "savschedules", "savsplits", "savspreadsheets", "savtasks", "savwhiteboard", "savoffice"};
     public static final String[] NAMES = {"SavAuthenticator", "SavBooks", "SavCalendar", "SavCompresser", "SavContacts", "SavConverter", "SavDiagrams", "SavDocuments", "SavDrive", "SavForms", "SavMail", "SavNewsletters", "SavNotes", "SavPdfs", "SavPhotos", "SavPodcasts", "SavPresentations", "SavReads", "SavSchedules", "SavSplits", "SavSpreadsheets", "SavTasks", "SavWhiteboard"};
     public static final String[] SHORT_IT = {"Codici di verifica", "Libri", "Calendario", "Comprimi i file", "Contatti", "Converti i file", "Diagrammi", "Documenti", "File e cartelle", "Moduli", "Posta", "Newsletter", "Quaderni", "PDF", "Foto e video", "Podcast", "Presentazioni", "Da leggere", "Sondaggi e posti", "Spese condivise", "Fogli di calcolo", "Attività", "Lavagna"};
     public static final String[] SHORT_EN = {"Verification codes", "Books", "Calendar", "Compress files", "Contacts", "Convert files", "Diagrams", "Documents", "Files and folders", "Forms", "Email", "Newsletters", "Notebooks", "PDFs", "Photos and videos", "Podcasts", "Presentations", "Read later", "Polls and slots", "Shared expenses", "Spreadsheets", "Tasks", "Whiteboard"};
+    public static final int[] PRIMARY = {0xFF0E6F86, 0xFF2D5084, 0xFFC93A2F, 0xFF5B34C9, 0xFF9C3D0A, 0xFF0B7D47, 0xFF3A3E45, 0xFF4743D0, 0xFF0A6FB0, 0xFF86329E, 0xFF27449C, 0xFFC2307A, 0xFF8C6A3C, 0xFFC12D00, 0xFF946C00, 0xFF3B4B63, 0xFFC51446, 0xFF0D42B4, 0xFFC25000, 0xFF377D00, 0xFF007E74, 0xFF6F4321, 0xFF7A7E82};
+    public static final int[] BACKGROUND = {0xFFF4F8F9, 0xFFF5F5F7, 0xFFFBF4F2, 0xFFF6F5FB, 0xFFFAF5F1, 0xFFF4F8F5, 0xFFF5F5F6, 0xFFEFF4FD, 0xFFF2F6FA, 0xFFF8F3FA, 0xFFF5F7FF, 0xFFF9F4F7, 0xFFF9F6EE, 0xFFF8F5F6, 0xFFF9F8F1, 0xFFF4F6FA, 0xFFFCF4F4, 0xFFF3F5FD, 0xFFF9F4F0, 0xFFF3F8F2, 0xFFF0F7F5, 0xFFFAF5F3, 0xFFF7F7F7};
+    /** The apps whose page uses the camera (generate.mjs: CAMERA). */
+    public static final String[] CAMERA = {"savauthenticator"};
     /** The types of the formats of the suite, by extension (Android does not know them). */
     private static final String[][] TYPES = {{"savboo", "application/vnd.savbooks.book+zip"}, {"savdoc", "application/vnd.savdocuments.document+zip"}, {"savcal", "application/vnd.savcalendar.calendar+zip"}, {"savcon", "application/vnd.savcontacts.contacts+json"}, {"savpre", "application/vnd.savpresentations"}, {"savspr", "application/vnd.savspreadsheets.workbook+zip"}, {"savwhi", "application/vnd.savwhiteboard.board+zip"}, {"savdia", "application/vnd.savdiagrams.diagram+zip"}, {"savnot", "application/vnd.savnotes.notebook+zip"}, {"savtas", "application/vnd.savtasks.list+zip"}, {"savfor", "application/vnd.savforms.form+zip"}, {"savnew", "application/vnd.savnewsletters.newsletter+zip"}, {"savpdf", "application/vnd.savpdfs.document+zip"}, {"savrea", "application/vnd.savreads.library+json"}, {"savsch", "application/vnd.savschedules.schedule+zip"}, {"savspl", "application/vnd.savsplits.group+json"}};
 
@@ -80,6 +88,13 @@ public final class Suite {
 
     public static String packageOf(String slug) { return "com.saverio." + slug; }
 
+    static String slugOf(String pkg) { return pkg.substring(pkg.lastIndexOf('.') + 1); }
+
+    /** Where the pages of an app open: its own app when installed, else SavOffice when installed (it has them all), else null. */
+    static String placeOf(Context ctx, String slug) {
+        return installed(ctx, slug) ? slug : installed(ctx, HUB) ? HUB : null;
+    }
+
     /**
      * An app of the suite we may share the session with: its package is one of the suite and it is signed with the key of
      * this app, or with one of the keys of the suite (each app has its own upload key, and Google its own signing key).
@@ -113,7 +128,7 @@ public final class Suite {
     }
 
     public static boolean isSuitePackage(String pkg) {
-        return pkg != null && pkg.startsWith("com.saverio.") && isSlug(pkg.substring("com.saverio.".length()));
+        return pkg != null && pkg.startsWith("com.saverio.") && (pkg.equals(packageOf(HUB)) || isSlug(pkg.substring("com.saverio.".length())));
     }
 
     /** Installed on this device, and not turned off. */

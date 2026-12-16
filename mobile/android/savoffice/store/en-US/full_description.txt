@@ -1,0 +1,37 @@
+All of SavOffice in a single app: 23 apps with one account and one sign-in, from documents and spreadsheets to mail, calendar, photos and notes.
+
+• One grid with every app: each one opens as an app of its own, with its name and icon among the recent apps
+• Sign in once: every app is ready, and they open each other
+• Opens your files: Word, Excel, PowerPoint, OpenDocument, PDF, CSV, EPUB, iCalendar, vCard, draw.io and the formats of SavOffice, with “Open with” and “Share”
+• Put the apps you use most on the home screen: press and hold one in the grid
+• Light: one small app, with the tools loaded when you open them, then kept for when you are offline
+• The apps are also available one by one: install SavOffice, only the ones you need, or both
+• Made for phones and tablets, in light and dark
+
+The apps:
+• SavAuthenticator: verification codes
+• SavBooks: books
+• SavCalendar: calendar
+• SavCompresser: compress files
+• SavContacts: contacts
+• SavConverter: convert files
+• SavDiagrams: diagrams
+• SavDocuments: documents
+• SavDrive: files and folders
+• SavForms: forms
+• SavMail: email
+• SavNewsletters: newsletters
+• SavNotes: notebooks
+• SavPdfs: PDFs
+• SavPhotos: photos and videos
+• SavPodcasts: podcasts
+• SavPresentations: presentations
+• SavReads: read later
+• SavSchedules: polls and slots
+• SavSplits: shared expenses
+• SavSpreadsheets: spreadsheets
+• SavTasks: tasks
+• SavWhiteboard: whiteboard
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

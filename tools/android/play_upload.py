@@ -6,8 +6,8 @@ a Google Cloud service account invited to Play Console with release permission o
 libraries (pip install google-api-python-client google-auth).
 The package name comes from <app>/android/app/build.gradle.kts (for the apps of SavOffice:
 mobile/android/<app>/app/build.gradle.kts), the release notes (en-US, it-IT) from the newest entry of
-<app>/releases.js (SavOffice: mobile/android/releases.js, the same for the whole suite), cut to the 500
-characters Play allows.
+<app>/releases.js (SavOffice: mobile/android/releases.js, the same for the whole suite; the app with all of them in it:
+mobile/android/hub/releases.js), cut to the 500 characters Play allows.
     python3 tools/android/play_upload.py <app folder> --notes      prints the notes only (no upload, no key needed)
     python3 tools/android/play_upload.py <app folder> --markdown   the full notes in Markdown, for the GitHub release
 """
@@ -48,7 +48,8 @@ def newest(app):
     """The newest entry of <app>/releases.js ({version, notes: {en: [...], it: [...]}}), or None."""
     path = os.path.join(ROOT, app, 'releases.js')
     if project(app).startswith(SAVOFFICE):
-        path = os.path.join(SAVOFFICE, 'releases.js')
+        # SavOffice, the app with all the others in it, has notes of its own
+        path = os.path.join(SAVOFFICE, 'hub' if app == 'savoffice' else '', 'releases.js')
     if not os.path.exists(path):
         return None
     # releases.js is either "const RELEASES = [...]" or "window.XReleases = [...]": run it in an empty sandbox
