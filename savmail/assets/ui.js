@@ -120,21 +120,32 @@ export const PASTEL = ['#fff3a3', '#ffd9b8', '#ffc9c9', '#d3f3d8', '#cdeaf7', '#
 export function colorPop(label, value, onpick, opt = {}) {
   const sw = opt.trigger || h('sav-button.cbtn', { size: 'sm', appearance: 'outline', variant: 'neutral', label });
   sw.slot = 'trigger';
-  const show = (v) => { sw.style.setProperty('--c', v || 'transparent'); sw.classList.toggle('none', !v); };
+  // the picker of the panel follows the colour shown, also one given from outside with show_ (the cell just selected)
+  let cur = value || '', cp = null;
+  const show = (v) => { cur = v || ''; sw.style.setProperty('--c', v || 'transparent'); sw.classList.toggle('none', !v); if (cp && cp.value !== cur && (cur || opt.none)) cp.value = cur; };
   show(value);
-  const pop = h('sav-popover', { placement: opt.placement || 'bottom-start', 'sheet-on-mobile': true, heading: label, style: '--width:16rem' }, sw);
+  const pop = h('sav-popover', { placement: opt.placement || 'bottom-start', 'sheet-on-mobile': true, heading: label, style: '--width:17rem' }, sw);
   const set = (v) => { show(v); onpick(v); pop.hide(); };
   // the suggested colours are the picker's own swatches (SavComponents): a click on one picks it and closes
   pop.addEventListener('sav-show', () => {
     if (pop.dataset.built) return;
     pop.dataset.built = 1;
     const list = (opt.list || INKS).map((c) => c.toLowerCase());
-    const cp = h('sav-color-picker', { 'sheet-on-mobile': true, value: value || list[0], swatches: list.join(' '), picker: 'custom', size: 'sm', 'aria-label': label });
+    cp = h('sav-color-picker', { 'sheet-on-mobile': true, value: cur || (opt.none ? '' : list[0]), placeholder: opt.none || null, swatches: list.join(' '), picker: 'custom', size: 'sm', 'aria-label': label });
     cp.addEventListener('change', (e) => { const v = String(e.detail?.value ?? cp.value).toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(v)) return; if (list.includes(v)) set(v); else { show(v); onpick(v); } });
-    pop.append(h('div.cpop', cp, opt.none ? btn(opt.none, { size: 'sm', block: true, appearance: 'outline', onclick: () => set('') }) : null));
+    pop.append(h('div.cpop', { style: 'display:grid;gap:.75rem' }, cp, opt.none ? btn(opt.none, { size: 'sm', block: true, appearance: 'outline', onclick: () => set('') }) : null));
   });
   pop.show_ = show;
   return pop;
+}
+/** A row of suggested colours and, last, any other one (the picker of SavComponents). */
+export function colorDots(list, value, onpick) {
+  const label = t('other_color'), other = h('button.swb.any', { type: 'button', title: label, 'aria-label': label });
+  const mark = (v) => box.querySelectorAll('.swb').forEach((x) => { const on = x === other ? !list.includes(v) : x.dataset.c === v; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+  const pick = (v) => { mark(v); onpick(v); };
+  const box = h('div.sws', { role: 'group', 'aria-label': t('color') }, list.map((c) => h('button.swb', { type: 'button', style: `--c:${c}`, 'data-c': c, 'aria-label': c, onclick: () => pick(c) })), colorPop(label, value, (v) => { if (v) pick(v); }, { list: [], trigger: other }));
+  mark(value);
+  return box;
 }
 export const colorField = (label, value, onpick, opt = {}) => h('div.cf', h('span.flabel', label), colorPop(label, value, onpick, opt));
 

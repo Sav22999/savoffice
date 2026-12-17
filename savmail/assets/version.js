@@ -1,7 +1,14 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.4';
+export const VERSION = '1.0.5';
 
 export const CHANGES = [
+  {
+    v: '1.0.5', date: '2026-12-17', items: [
+      ['Addresses: besides the suggested colours, any other one', 'Indirizzi: oltre ai colori pronti, qualsiasi altro'],
+      ['Previews: the note under a document or a spreadsheet no longer touches the edge', 'Anteprime: la nota sotto un documento o un foglio di calcolo non tocca più il bordo'],
+      ['⌘F (Ctrl+F on Windows and Linux) goes to the search of the app; pressed again, it opens the one of the browser. It works inside an open message too', '⌘F (Ctrl+F su Windows e Linux) porta alla ricerca dell’app; premuto di nuovo apre quella del browser. Vale anche dentro un messaggio aperto'],
+    ],
+  },
   {
     v: '1.0.4', date: '2026-12-17', items: [
       ['The attachments you download are in a panel, as in SavDrive, and are saved one at a time: a browser that asks where to save each one no longer loses the others', 'Gli allegati che scarichi compaiono in un pannello, come in SavDrive, e si salvano uno alla volta: un browser che chiede dove salvare ciascuno non perde più gli altri'],

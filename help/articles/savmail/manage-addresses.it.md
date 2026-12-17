@@ -25,7 +25,7 @@ Per aggiungere un indirizzo premi [[icon:plus|Aggiungi un indirizzo]], in alto: 
 Premi [[edit]]. Nella finestra puoi cambiare:
 
 - **Il tuo nome per questo indirizzo**: quello che vede chi riceve i tuoi messaggi;
-- **Colore**: il pallino dell’indirizzo nel menu e nella posta di tutti gli indirizzi;
+- **Colore**: il pallino dell’indirizzo nel menu e nella posta di tutti gli indirizzi (il quadratino arcobaleno fa scegliere qualsiasi colore);
 - **Firma** ([Le firme](help:savmail/signatures));
 - **Tieni una copia dei messaggi inviati in Inviata**;
 - **Nuova password**: solo se l’hai cambiata presso il tuo provider. Viene verificata prima di salvarla;

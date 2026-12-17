@@ -205,7 +205,7 @@ const T = {
   settings_t: ['They apply to this account on every device.', 'Valgono per questo account su ogni dispositivo.'],
   back_mail: ['Back to the mail', 'Torna alla posta'], g_mailboxes: ['Email addresses', 'Indirizzi email'], g_mail: ['Mail', 'Posta'], g_mailboxes_t: ['{n} connected.', '{n} collegati.'],
   vault_is_locked: ['SavMail is locked on this device', 'SavMail è bloccata su questo dispositivo'], vault_is_empty: ['No address connected yet', 'Ancora nessun indirizzo collegato'],
-  via_ms: ['signed in with Microsoft', 'accesso con Microsoft'], color: ['Colour', 'Colore'], signature: ['Signature', 'Firma'],
+  via_ms: ['signed in with Microsoft', 'accesso con Microsoft'], color: ['Colour', 'Colore'], other_color: ['Another colour', 'Un altro colore'], signature: ['Signature', 'Firma'],
   mb_new_password: ['New password', 'Nuova password'], mb_new_password_t: ['Only if you changed it with your provider: it is checked before saving.', 'Solo se l’hai cambiata presso il tuo provider: viene verificata prima di salvarla.'],
   mb_remove_q: ['Remove {email}?', 'Rimuovere {email}?'], mb_remove_t: ['SavMail forgets this address and its password. Its messages stay with the provider.', 'SavMail dimentica questo indirizzo e la sua password. I suoi messaggi restano presso il provider.'],
   mb_remove_last_t: ['It is the last one: SavMail forgets everything, on every device. Its messages stay with the provider.', 'È l’ultima: SavMail dimentica tutto, su ogni dispositivo. I suoi messaggi restano presso il provider.'], mb_removed: ['Address removed', 'Indirizzo rimosso'],

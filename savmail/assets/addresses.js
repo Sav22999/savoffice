@@ -2,7 +2,7 @@
  * The email addresses of the person: the ones connected, how each one is doing, adding one more, changing its name,
  * colour, signature, password or servers, removing it. As the groups in SavNewsletters: one card each.
  */
-import { btn, confirm, dialog, empty, errText, fail, h, icon, put, select, toast } from './ui.js';
+import { btn, colorDots, confirm, dialog, empty, errText, fail, h, icon, put, select, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, takeState } from './store.js';
 import { go } from './account.js';
@@ -20,8 +20,8 @@ export async function addressesScreen(root, adding) {
   const add = async () => { const { addAccountDialog } = await import('./vault.js'); addAccountDialog(async () => { after(); (await import('./mail.js')).loadFolders().then(() => frame.redraw()).catch(() => {}); }); };
   const editBox = (a) => {
     const nm = h('sav-input', { label: t('mb_name'), help: t('mb_name_t'), value: a.name || '', maxlength: 120 });
-    const sw = h('div.sws', COLORS.map((c) => h('button.swb' + (c === a.color ? '.on' : ''), { type: 'button', style: `--c:${c}`, 'aria-label': c, 'aria-pressed': String(c === a.color), onclick: (e) => { color = c; e.currentTarget.parentNode.querySelectorAll('.swb').forEach((x) => { x.classList.toggle('on', x === e.currentTarget); x.setAttribute('aria-pressed', String(x === e.currentTarget)); }); } })));
-    let color = a.color;
+    let color = String(a.color || COLORS[0]).toLowerCase();
+    const sw = colorDots(COLORS, color, (c) => { color = c; });
     const sig = h('div.editor.sig', { contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': t('signature'), html: a.signature || '' });
     sig.addEventListener('keydown', (e) => e.stopPropagation());
     const sent = h('sav-switch', { checked: a.sentCopy }, t('mb_sent_copy'));

@@ -54,7 +54,7 @@ export function userMenu() {
 export const showShortcuts = () => shortcutsDialog();
 export function shortcutsDialog() {
   const row = ([keys, label]) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', { style: 'gap:.3rem' }, keys.map((k) => h('sav-kbd', K(k)))));
-  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Alt+Shift+C'], t('compose')], [['/'], t('search_mail')], [['↑', '↓'], t('k_move')], [['Alt+Shift+R'], t('reply')], [['Alt+Shift+A'], t('reply_all')], [['Alt+Shift+F'], t('forward')], [['Alt+Shift+E'], t('archive')], [['Delete'], t('delete')], [['Alt+Shift+U'], t('mark_unread')], [['Esc'], t('k_close')], [['Mod+Enter'], t('k_send')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row)))], actions: [{ label: t('close') }] });
+  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Alt+Shift+C'], t('compose')], [['/', 'Mod+F'], t('search_mail')], [['↑', '↓'], t('k_move')], [['Alt+Shift+R'], t('reply')], [['Alt+Shift+A'], t('reply_all')], [['Alt+Shift+F'], t('forward')], [['Alt+Shift+E'], t('archive')], [['Delete'], t('delete')], [['Alt+Shift+U'], t('mark_unread')], [['Esc'], t('k_close')], [['Mod+Enter'], t('k_send')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row)))], actions: [{ label: t('close') }] });
 }
 // ⌘? / Ctrl+? opens them on every page of the app, also while writing (as ⌘J), never over a dialog
 addEventListener('keydown', (e) => {

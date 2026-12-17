@@ -50,6 +50,7 @@ Hold [[key:Shift]], [[key:Ctrl]] or ⌘ while you press a message in the list: i
 
 | Keys | What it does |
 |---|---|
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Search the actions ([Search a command](help:savoffice/command-search)) |
 | [[key:Mod+?]] | Keyboard shortcuts |
 | [[key:Left]] [[key:Right]] | In the preview of attachments: the one before or after |

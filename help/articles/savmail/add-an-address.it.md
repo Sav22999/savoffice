@@ -53,7 +53,7 @@ Per i provider dell’elenco i server sono già pronti, chiusi sotto **Impostazi
 Quando la verifica riesce compare **… funziona**. Ora scegli come appare l’indirizzo:
 
 - **Il tuo nome per questo indirizzo**: quello che vede chi riceve i tuoi messaggi;
-- **Colore**: il pallino che distingue l’indirizzo nel menu e nella posta di tutti gli indirizzi;
+- **Colore**: il pallino che distingue l’indirizzo nel menu e nella posta di tutti gli indirizzi (il quadratino arcobaleno fa scegliere qualsiasi colore);
 - **Firma** (facoltativa): aggiunta in fondo ai tuoi messaggi ([Le firme](help:savmail/signatures));
 - **Tieni una copia dei messaggi inviati in Inviata**: spento per Gmail e Outlook, che la tengono da soli.
 

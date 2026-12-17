@@ -536,7 +536,11 @@ function reader(m, w = pane) {
       const d = frame.contentDocument;
       new ResizeObserver(fit).observe(d.body);
       d.querySelectorAll('img').forEach((i) => i.addEventListener('load', fit));
-      if (w !== pane) d.addEventListener('keydown', (e) => { if (e.key === 'Escape') w.d.hide(); }); // the keys pressed in the frame do not reach the window
+      // the keys pressed in the frame do not reach the window
+      d.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && w !== pane) w.d.hide();
+        if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f' && window.SavOffice?.find?.()) e.preventDefault();
+      });
       // a mailto: link writes a message here; the others open in a new tab without saying where they come from
       d.addEventListener('click', (e) => { const l = e.target.closest?.('a[href]'); if (!l) return; const href = l.getAttribute('href'); if (/^mailto:/i.test(href)) { e.preventDefault(); openCompose({ mode: 'new', a: m.a, to: decodeURIComponent(href.slice(7).split('?')[0]) }); } });
     } catch { /* nothing to watch */ }

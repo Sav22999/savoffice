@@ -260,6 +260,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --sav-button-heigh
 .osub { font-size: .95rem; margin: .9rem 0 .2rem; } .mbrow .adot { margin-right: .2rem; }
 .sws { display: flex; gap: .45rem; flex-wrap: wrap; } .swb { all: unset; cursor: pointer; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .15); }
 .swb.on { box-shadow: 0 0 0 2px var(--sav-color-surface), 0 0 0 4px var(--c); } .swb:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 3px; }
+.swb.any { display: grid; place-items: center; background: conic-gradient(from 90deg, #e5484d, #f5a524, #30a46c, #0091ff, #8e4ec6, #e5484d); color: #fff; font-size: .9rem; } .swb.any sav-icon { filter: drop-shadow(0 0 1.5px rgb(0 0 0 / .7)); } .swb.any.on { background: var(--c); }
 .osec > sav-alert { margin-bottom: .4rem; }
 
 /* ------------------------------------------------------------------ adding an address: three steps */

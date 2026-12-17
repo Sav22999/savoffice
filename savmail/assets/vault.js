@@ -4,7 +4,7 @@
  * and the form that connects a mailbox (also from the settings). Passwords go to the server once, to sign in and to be
  * locked in the vault; the app never keeps them.
  */
-import { btn, confirm, dialog, errText, h, icon, primary, put, select, tile, toast } from './ui.js';
+import { btn, colorDots, confirm, dialog, errText, h, icon, primary, put, select, tile, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, takeState } from './store.js';
 import { go, prefs, signOut } from './account.js';
@@ -169,8 +169,7 @@ export function accountForm(opt = {}) {
   const ok3 = h('div');
   const name = h('sav-input', { label: t('mb_name'), help: t('mb_name_t'), value: S.user?.name || '', maxlength: 120, autocomplete: 'name' });
   color = COLORS[S.accounts.length % COLORS.length];
-  const sw = h('div.sws', COLORS.map((c) => h('button.swb' + (c === color ? '.on' : ''), { type: 'button', style: `--c:${c}`, 'aria-label': c, 'aria-pressed': String(c === color),
-    onclick: (e) => { color = c; sw.querySelectorAll('.swb').forEach((x) => { x.classList.toggle('on', x === e.currentTarget); x.setAttribute('aria-pressed', String(x === e.currentTarget)); }); } })));
+  const sw = colorDots(COLORS, color, (c) => { color = c; });
   const sig = h('div.editor.sig', { contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': t('signature'), 'data-placeholder': t('signature_hint') });
   sig.addEventListener('keydown', (e) => e.stopPropagation());
   const sent = h('sav-switch', { checked: true }, t('mb_sent_copy'));

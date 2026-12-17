@@ -25,7 +25,7 @@ To add an address press [[icon:plus|Add an address]], at the top: [Connect an em
 Press [[edit]]. In the window you can change:
 
 - **Your name for this address**: what people see when you write to them;
-- **Colour**: the dot of the address in the menu and in the mail of every address;
+- **Colour**: the dot of the address in the menu and in the mail of every address (the rainbow square lets you choose any colour);
 - **Signature** ([Signatures](help:savmail/signatures));
 - **Keep a copy of sent messages in Sent**;
 - **New password**: only if you changed it with your provider. It is checked before saving;

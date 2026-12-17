@@ -50,6 +50,7 @@ Tieni premuto [[key:Shift]], [[key:Ctrl]] o ⌘ mentre premi un messaggio dell�
 
 | Tasti | Cosa fa |
 |---|---|
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Cerca tra le azioni ([Cercare un comando](help:savoffice/command-search)) |
 | [[key:Mod+?]] | Scorciatoie da tastiera |
 | [[key:Left]] [[key:Right]] | Nell’anteprima degli allegati: quello prima o dopo |
