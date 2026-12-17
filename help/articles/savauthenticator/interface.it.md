@@ -47,6 +47,7 @@ Le sezioni passano nella barra in basso: **Codici**, **Preferiti** e **Cestino**
 | [[key:Alt+L]] | Blocca o sblocca il Vault |
 | [[key:Esc]] | Chiudi una finestra |
 | [[key:Mod+?]] | Scorciatoie da tastiera |
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Cerca tra le azioni ([Cercare un comando](help:savoffice/command-search)) |
 
 Con una scheda selezionata dalla tastiera ([[key:Tab]]), [[key:Enter]] o [[key:Space]] copiano il suo codice. La finestra delle scorciatoie si apre anche dal menu della tua immagine › [[shortcuts]].

@@ -47,6 +47,7 @@ The sections move to the bar at the bottom: **Codes**, **Favourites** and **Tras
 | [[key:Alt+L]] | Lock or unlock the Vault |
 | [[key:Esc]] | Close a window |
 | [[key:Mod+?]] | Keyboard shortcuts |
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Search the actions ([Search a command](help:savoffice/command-search)) |
 
 With a card selected from the keyboard ([[key:Tab]]), [[key:Enter]] or [[key:Space]] copy its code. The shortcuts window also opens from the menu of your picture › [[shortcuts]].
