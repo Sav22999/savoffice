@@ -3,7 +3,7 @@ title: Inserire i dati
 summary: Scrivere testi, numeri e date nelle celle, modificarli, riempire una serie con il quadratino, copiare, incollare e svuotare.
 category: create
 order: 10
-keywords: scrivere, inserire, modificare cella, date, numeri, riempimento, serie, trascinare, copia, incolla, incolla valori, svuota, annulla
+keywords: scrivere, inserire, modificare cella, date, numeri, riempimento, serie, trascinare, completamento automatico, suggerimenti, copia, incolla, incolla valori, svuota, annulla
 ---
 
 ## Scrivere in una cella
@@ -13,6 +13,15 @@ keywords: scrivere, inserire, modificare cella, date, numeri, riempimento, serie
 3. Per **modificare** il contenuto senza cancellarlo, fai doppio clic sulla cella, premi [[key:F2]], oppure premi la barra della formula in alto.
 
 Un testo lungo si allunga sulle celle vuote a destra; per andare a capo dentro la cella premi [[key:Alt+Enter]], oppure usa **Testo a capo** (vedi [Formattare le celle](help:savspreadsheets/format-cells)).
+
+## Testi già scritti
+
+Mentre scrivi, sotto la cella compaiono i testi delle altre celle del foglio che iniziano allo stesso modo, prima quelli della stessa colonna.
+
+- Premi [[key:Down]] per sceglierne uno, poi [[key:Enter]] o [[key:Tab]] per metterlo nella cella; oppure premilo con il mouse o con il dito.
+- Se non scegli nulla, continua a scrivere: [[key:Enter]] conferma quello che hai scritto tu. [[key:Esc]] chiude l’elenco.
+
+Per non vederli, spegni **Suggerisci i testi già scritti** nelle [impostazioni](help:savspreadsheets/settings), in **Scrittura nelle celle**.
 
 ## Numeri, date e testi
 

@@ -1,6 +1,6 @@
 ---
 title: SavSpreadsheets settings
-summary: Every section of the settings: account, new spreadsheets, sharing, offline, look and your data.
+summary: Every section of the settings: account, new spreadsheets, writing in cells, sharing, offline, look and your data.
 category: customise
 order: 10
 keywords: settings, preferences, options, language, currency, theme, general access, offline, home sections, email
@@ -30,6 +30,10 @@ How a new blank spreadsheet starts:
 - **Formulas in English**: a reminder, formulas and what you type are always standard English.
 
 For a spreadsheet already made they are changed in **Workbook settings**: see [Number formats](help:savspreadsheets/number-formats).
+
+## Writing in cells
+
+- **Suggest texts already written**: while you type in a cell, the texts of the other cells that begin the same way ([Enter data](help:savspreadsheets/enter-data)). It is on until you turn it off.
 
 ## Sharing
 

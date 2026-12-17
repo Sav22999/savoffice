@@ -1,5 +1,5 @@
 /** The screen of a workbook: bars, the formula bar, the grid, the tabs of the sheets, the side panels. */
-import { ask, btn, colorPop, confirm, copyText, ctxAt, dialog, drop, dropBtn, empty, errText, face, fail, h, icon, iconBtn, INKS, item, K, keepCaret, menuAt, mobile, PASTEL, primary, put, select, tidy, tile, toast } from './ui.js';
+import { ask, btn, colorPop, confirm, copyText, ctxAt, dialog, drop, dropBtn, empty, errText, face, fail, h, icon, iconBtn, INKS, item, K, keepCaret, MAC, menuAt, mobile, PASTEL, primary, put, select, tidy, tile, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, keep, local, offline } from './store.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
@@ -163,14 +163,50 @@ export async function openSheet(root, pid, opt = {}) {
     }
     ext = extent(sh);
     for (const ch of sh.charts) { const g = parseRange(ch.r); if (g) { ext.r = Math.max(ext.r, g.r2); ext.c = Math.max(ext.c, g.c2); } }
-    // rows grow with big text, as in every spreadsheet
-    rowAuto = new Map();
-    for (const [k, c] of Object.entries(sh.cells)) { if (!c.s?.fz || c.s.fz <= 12) continue; const r = pos(k)[0], hh = Math.ceil(c.s.fz * 1.333 * 1.35 + 6); if (hh > (rowAuto.get(r) || DEF_H)) rowAuto.set(r, hh); }
     refilter();
     cfc = null;
     notes = new Map();
     for (const c of W.comments) if (!c.parent && !c.resolved && c.block?.startsWith(sh.id + '!')) notes.set(c.block.split('!')[1], (notes.get(c.block.split('!')[1]) || 0) + (c.private ? 0 : 1) || -1);
+    fitRows();
   }
+  /**
+   * The height of the rows nobody sized by hand: as high as their tallest text, as in every spreadsheet. Big text, text that
+   * wraps in its cell and text on more lines. What wraps is measured by the browser, drawn out of sight as in its cell; what
+   * was measured once is remembered, so only what changes is measured again.
+   */
+  const tall = new Map(), gauge = h('div.bd.gauge', { 'aria-hidden': 'true' });
+  function fitRows() {
+    rowAuto = new Map();
+    const up = (r, hh) => { if (hh > (rowAuto.get(r) || DEF_H)) rowAuto.set(r, hh); }, zz = z(), todo = new Map(), rows = [];
+    for (const [k, c] of Object.entries(sh.cells)) {
+      const [r, cc] = pos(k), row = sh.rows[r], col = sh.cols[colName(cc)];
+      if (row?.h || row?.x || col?.x) continue;
+      if (c.s?.fz > 12) up(r, Math.ceil(c.s.fz * 1.333 * 1.35 + 6));
+      const v = c.f ? eng.value(sh, k) : c.v;
+      if (v === undefined || v === null || v === '' || !(c.s?.w || row?.s?.w || col?.s?.w || (typeof v === 'string' && v.includes('\n')))) continue;
+      const m = mm.get(r * 1000 + cc);
+      if (m === 'covered' || m?.r2 > r) continue; // a text over several rows makes none of them higher
+      const d = cellView(r, cc);
+      if (!d?.text || /\br[vo]/.test(d.tcls)) continue; // turned text does not wrap
+      let w = 0;
+      for (let i = cc; i <= (m?.c2 || cc); i++) if (!sh.cols[colName(i)]?.x) w += W8(i) * zz;
+      const id = `${d.wrap ? 1 : 0}|${w}|${zz}|${d.css}|${d.text}`;
+      rows.push([r, id]);
+      if (!tall.has(id)) todo.set(id, `<div class="t vb${d.wrap ? ' wr' : ''}" style="width:${w}px;${d.css}"><span>${esc(d.text)}</span></div>`);
+    }
+    if (todo.size) {
+      if (tall.size > 20000) { tall.clear(); rows.length = 0; return fitRows(); }
+      if (!gauge.isConnected) grid.wrap.append(gauge);
+      gauge.innerHTML = [...todo.values()].join('');
+      let i = 0;
+      for (const id of todo.keys()) tall.set(id, Math.min(1000, Math.ceil((gauge.children[i++].offsetHeight + 3) / zz)));
+      gauge.textContent = '';
+    }
+    for (const [r, id] of rows) up(r, tall.get(id));
+  }
+  // a font that arrives later has other widths
+  const refit = () => { if (!tall.size) return; tall.clear(); fitRows(); grid.refresh(); drawCharts(); place(); };
+  document.fonts?.addEventListener?.('loadingdone', refit);
   function refilter() {
     filtered = new Set();
     const f = sh.filter, g = f && parseRange(f.r);
@@ -709,8 +745,9 @@ export async function openSheet(root, pid, opt = {}) {
   function editKey(e, x) {
     if (!editing) return;
     if (!ac.hidden) {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); acMove(e.key === 'ArrowDown' ? 1 : -1); return; }
-      if (e.key === 'Tab' || (e.key === 'Enter' && !e.altKey)) {
+      // texts of other cells are only offered: until one is chosen with the arrow down, every key does what it always does
+      if (e.key === 'ArrowDown' || (e.key === 'ArrowUp' && acI >= 0)) { e.preventDefault(); acMove(e.key === 'ArrowDown' ? 1 : -1); return; }
+      if (acI >= 0 && (e.key === 'Tab' || (e.key === 'Enter' && !e.altKey))) {
         e.preventDefault();
         const value = acList[acI][1] === null;
         acPick(x);
@@ -755,12 +792,14 @@ export async function openSheet(root, pid, opt = {}) {
     }
   }
   // names of functions offered while typing
-  let acList = [], acI = 0;
+  let acList = [], acI = 0, acFree = false; // acFree: nothing is chosen at first (acI -1), and what is being written can stay as it is
   function complete(x) {
     const v = x.value, at = x.selectionStart, m = /(^=|[=(,;+\-*/^&<> ])([A-Za-zÀ-ú][A-Za-z0-9.À-ú]*)$/.exec(v.slice(0, at));
     const dv = editing && v[0] !== '=' ? dvAt(editing.r, editing.c) : null;
     if (dv?.k === 'list' && dv.suggest !== false) { suggestValues(x, dv); return; }
-    if (v[0] !== '=' || !m) { ac.hidden = true; sigHint(x); return; }
+    if (v[0] !== '=') { sigHint(x); suggestTexts(x, dv); return; }
+    if (!m) { ac.hidden = true; sigHint(x); return; }
+    acFree = false;
     const w = m[2].toUpperCase();
     acList = FUNCTIONS.map((f) => [f, f]).filter(([n]) => n.startsWith(w)).sort((a, b) => a[0].length - b[0].length || a[0].localeCompare(b[0])).slice(0, 8);
     if (!acList.length) { ac.hidden = true; return; }
@@ -769,23 +808,51 @@ export async function openSheet(root, pid, opt = {}) {
   }
   /** The values of a dropdown that hold what is being written (those that start with it first). Their f is null. */
   function suggestValues(x, dv) {
+    acFree = false;
     const q = x.value.trim().toLowerCase();
     acList = q ? dv.list.filter((i) => i.toLowerCase().includes(q) && i.toLowerCase() !== q).sort((a, b) => (b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q)) || a.localeCompare(b)).slice(0, 8).map((i) => [i, null]) : [];
     if (!acList.length) { ac.hidden = true; return; }
     acI = 0;
     drawAc(x);
   }
+  /** The texts of the other cells that begin with what is being written: those of the same column first, the nearest ones before. */
+  function suggestTexts(x, dv) {
+    const v = x.value, q = v.toLowerCase();
+    ac.hidden = true;
+    if (prefs().suggest === false || !editing || !v.trim() || v[0] === "'" || v.includes('\n') || x.selectionStart !== v.length || (dv && dv.k !== 'text')) return;
+    const all = (editing.texts ||= textsNear(editing.r, editing.c));
+    if (all.has(q)) return; // written in full already
+    acList = [...all].filter(([low]) => low.startsWith(q)).sort((a, b) => a[1].d - b[1].d).slice(0, 6).map(([, o]) => [o.text, null, editText({ v: o.text }, EN)]);
+    if (!acList.length) return;
+    acI = -1;
+    acFree = true;
+    drawAc(x);
+  }
+  /** The texts written in the sheet, each once, with how far it is from a cell. */
+  function textsNear(r0, c0) {
+    const out = new Map();
+    for (const [k, cell] of Object.entries(sh.cells)) {
+      const text = cell.v;
+      if (typeof text !== 'string' || cell.f || text.length < 2 || text.length > 200 || text.includes('\n')) continue;
+      const [r, c] = pos(k);
+      if (r === r0 && c === c0) continue;
+      const d = Math.abs(c - c0) * MAX_ROWS + Math.abs(r - r0), low = text.toLowerCase(), was = out.get(low);
+      if (!was || d < was.d) out.set(low, { text, d });
+    }
+    return out;
+  }
   function drawAc(x) {
-    put(ac, acList.map(([n, f], i) => h('div.aci' + (i === acI ? '.on' : ''), { role: 'option', onpointerdown: (e) => { e.preventDefault(); acI = i; const value = f === null; acPick(x); if (value) commit(0, 0); } }, h('b', n), f ? h('small', desc(f, ui)) : null)));
+    ac.classList.toggle('texts', acFree);
+    put(ac, acList.map(([n, f], i) => h('div.aci' + (i === acI ? '.on' : ''), { role: 'option', onpointerdown: (e) => { e.preventDefault(); acI = i; const value = f === null; acPick(x); if (value) commit(0, 0); } }, h('b', n), f ? h('small', desc(f, ui)) : null)), acFree && !coarse() ? h('div.achint', t('ac_hint')) : null);
     const r = x.getBoundingClientRect();
     ac.hidden = false;
     ac.style.left = Math.min(innerWidth - 300, r.left) + 'px';
     ac.style.top = (r.bottom + 4 + ac.offsetHeight > innerHeight ? r.top - ac.offsetHeight - 4 : r.bottom + 4) + 'px';
   }
-  const acMove = (d) => { acI = (acI + d + acList.length) % acList.length; drawAc(fxFocus ? fxIn : ceIn); };
+  const acMove = (d) => { const n = acList.length; acI = acFree ? (acI + 1 + d + n + 1) % (n + 1) - 1 : (acI + d + n) % n; drawAc(fxFocus ? fxIn : ceIn); };
   function acPick(x) {
     // a value of a dropdown takes the place of what was written
-    if (acList[acI][1] === null) { x.value = acList[acI][0]; x.setSelectionRange(x.value.length, x.value.length); ac.hidden = true; sync(x); return; }
+    if (acList[acI][1] === null) { x.value = acList[acI][2] ?? acList[acI][0]; x.setSelectionRange(x.value.length, x.value.length); ac.hidden = true; sync(x); return; }
     const [n] = acList[acI], v = x.value, at = x.selectionStart, m = /([A-Za-zÀ-ú][A-Za-z0-9.À-ú]*)$/.exec(v.slice(0, at));
     x.value = v.slice(0, at - m[1].length) + n + '(' + v.slice(at);
     const p = at - m[1].length + n.length + 1;
@@ -1486,6 +1553,7 @@ export async function openSheet(root, pid, opt = {}) {
   };
   /** The tabs of the sheets: a sav-tabs of SavComponents, one sav-tab for each sheet that is not hidden. */
   function drawTabs() {
+    if (tabDrag) return; // a tab is being dragged (and somebody else changed something): they are drawn when it is dropped
     tabsEl.setAttribute('active', sh.id);
     put(tabsEl, book.sheets.filter((s) => !s.hidden).map((s) => h('sav-tab', { name: s.id, label: s.name, icon: tabIcon(s), active: s === sh || null })));
     requestAnimationFrame(() => tabsEl.shadowRoot?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
@@ -1495,6 +1563,74 @@ export async function openSheet(root, pid, opt = {}) {
   const tabAt = (e) => { const b = e.composedPath().find((x) => x.getAttribute?.('role') === 'tab' && x.dataset?.i !== undefined); const tab = b && tabsEl.tabs[+b.dataset.i]; return tab ? book.sheets.find((x) => x.id === tab.getAttribute('name')) : null; };
   tabsEl.addEventListener('contextmenu', (e) => { const s = tabAt(e); if (!s || !editable) return; e.preventDefault(); sheetMenu(s, e.clientX, e.clientY - 10); });
   tabsEl.addEventListener('dblclick', (e) => { const s = tabAt(e); if (s && sheetOk(s)) renameSheet(s); });
+  // ---- a tab dragged along the bar puts its sheet in another place. It moves only sideways, inside the bar, and the others
+  // make room for it; nothing changes until it is dropped, and Esc puts it back. Only with the mouse: a finger scrolls the
+  // bar, and its long press opens the menu, which moves the sheet too.
+  let tabDrag = false;
+  tabsEl.addEventListener('pointerdown', (e) => {
+    if (e.button || e.pointerType !== 'mouse' || (MAC && e.ctrlKey) || tabDrag || !editable || (editing && pickable())) return;
+    const s = tabAt(e);
+    if (!s || !sheetOk(s)) return;
+    const nav = tabsEl.shadowRoot.querySelector('.nav'), x0 = e.clientX;
+    let x = x0, on = false, raf = 0, last = 0, ids, els, box, me, from, to, step, grab;
+    const slide = 'translate calc(.16s * var(--sav-motion, 1)) var(--sav-easing)';
+    const inBar = () => x - nav.getBoundingClientRect().left + nav.scrollLeft;
+    const begin = () => {
+      els = [...nav.querySelectorAll('.tab')]; ids = tabsEl.tabs.map((q) => q.getAttribute('name')); from = to = ids.indexOf(s.id);
+      if (from < 0 || els.length < 2 || els.length !== ids.length) return false;
+      box = els.map((b) => ({ l: b.offsetLeft, w: b.offsetWidth }));
+      me = els[from];
+      step = box[from].w + box[1].l - box[0].l - box[0].w;
+      grab = x0 - nav.getBoundingClientRect().left + nav.scrollLeft - box[from].l;
+      els.forEach((b) => { if (b !== me) b.style.transition = slide; });
+      me.part.add('tab-dragged');
+      me.setPointerCapture(e.pointerId);
+      return (tabDrag = on = true);
+    };
+    const room = () => els.forEach((b, i) => { if (b !== me) b.style.translate = i > from && i <= to ? -step + 'px' : i < from && i >= to ? step + 'px' : ''; });
+    const place = () => {
+      const { l, w } = box[from], end = box.at(-1), at = Math.max(box[0].l, Math.min(end.l + end.w - w, inBar() - grab));
+      me.style.translate = at - l + 'px';
+      // past the middle of another tab, its place is taken
+      to = from + box.filter((q, i) => i > from && at + w > q.l + q.w / 2).length - box.filter((q, i) => i < from && at < q.l + q.w / 2).length;
+      room();
+    };
+    // near the ends of a bar longer than the window, it scrolls by itself
+    const scroll = (now) => { const r = nav.getBoundingClientRect(), d = (x > r.right - 24 ? 1 : x < r.left + 24 ? -1 : 0) * Math.min(50, now - last) * 0.45, was = nav.scrollLeft; last = now; if (d) { nav.scrollLeft += d; if (nav.scrollLeft !== was) place(); } raf = requestAnimationFrame(scroll); };
+    const move = (ev) => {
+      x = ev.clientX;
+      if (!(ev.buttons & 1)) return stop(false); // let go where it could not be seen
+      if (!on) { if (Math.abs(x - x0) < 6) return; if (!begin()) return stop(false); last = performance.now(); raf = requestAnimationFrame(scroll); }
+      place();
+    };
+    const stop = (drop) => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', off); removeEventListener('blur', off); removeEventListener('keydown', esc1, true);
+      if (!on) return;
+      on = false;
+      cancelAnimationFrame(raf);
+      if (!drop) to = from;
+      // a drag is not a click on the tab
+      const eat = (c) => { c.preventDefault(); c.stopPropagation(); };
+      addEventListener('click', eat, { capture: true, once: true });
+      setTimeout(() => removeEventListener('click', eat, true), 0);
+      // it slides into its place, then the sheets are put in the new order
+      room();
+      me.style.transition = slide;
+      me.style.translate = (to > from ? box[to].l + box[to].w - box[from].w : box[to].l) - box[from].l + 'px';
+      setTimeout(() => { tabDrag = false; if (to !== from) moveTab(); drawTabs(); }, 170);
+    };
+    const moveTab = () => {
+      if (editing) commit(0, 0, true);
+      if (editing || !book.sheets.some((q) => q.id === s.id)) return; // what was typed was refused, or the sheet is gone
+      ids.splice(to, 0, ...ids.splice(from, 1));
+      const after = ids.slice(0, to).reverse().find((id) => book.sheets.some((q) => q.id === id)) || '';
+      change([{ t: 'movsheet', id: s.id, after }]);
+      switchTo(s.id); // the sheet just moved is the one open, as in every spreadsheet
+    };
+    const up = () => stop(true), off = () => stop(false);
+    const esc1 = (ev) => { if (on && ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); stop(false); } };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', off); addEventListener('blur', off); addEventListener('keydown', esc1, true);
+  });
   // a long press opens the menu on phones
   // a long press on a tab (phones, tablets) opens the same menu: SavOffice.context hears it as a right click
   function sheetMenu(s, x, y) {
@@ -1884,7 +2020,7 @@ export async function openSheet(root, pid, opt = {}) {
       !isLocal && S.user && !lim.noCopy ? ['copy-plus', t('duplicate'), () => duplicate()] : null, isGuest ? null : ['link', t('copy_link'), () => copyText(`${location.origin}${location.pathname}#/d/${pid}`, t('link_copied'))], '-',
       !mobile() && window.SavOffice?.bars ? ['settings-2', window.SavOffice.bars.menuLabel(), () => toolbarDialog()] : null, !mobile() && editable && window.SavOffice?.bars?.modeItem ? ((m) => [m.icon, m.label, m.run])(window.SavOffice.bars.modeItem()) : null, ['keyboard', t('shortcuts'), () => shortcuts()], !owner && !isLocal ? ['flag', t('report'), () => reportDialog(pid)] : null];
   }
-  zoomEl.addEventListener('change', (e) => { W.zoom = Math.max(0.5, Math.min(2, (+(e.detail?.value ?? zoomEl.value) || 100) / 100)); localStorage.setItem('savspreadsheets-zoom', W.zoom); disp = new Map(); grid.refresh(); drawCharts(); place(); });
+  zoomEl.addEventListener('change', (e) => { W.zoom = Math.max(0.5, Math.min(2, (+(e.detail?.value ?? zoomEl.value) || 100) / 100)); localStorage.setItem('savspreadsheets-zoom', W.zoom); disp = new Map(); fitRows(); grid.refresh(); drawCharts(); place(); });
 
   // ------------------------------------------------------------------ beginning and end
 
@@ -1939,6 +2075,7 @@ export async function openSheet(root, pid, opt = {}) {
     W.sync?.flush().finally(() => W.sync.stop());
     rb?.remove();
     stopLinks?.();
+    document.fonts?.removeEventListener?.('loadingdone', refit);
     grid.destroy();
     ac.remove();
     hint.remove();

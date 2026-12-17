@@ -35,7 +35,7 @@ The starting typeface and size of the whole spreadsheet are chosen in **Workbook
 ## Alignment, wrapping, rotation
 
 - **Alignment** ▾: **Left**, **Centre**, **Right**; **Top**, **Middle**, **Bottom**. With no choice, numbers go right and texts left.
-- **Wrap text**: the text goes on several lines inside the cell instead of running out on the right.
+- **Wrap text**: the text goes on several lines inside the cell instead of running out on the right. The row becomes as high as needed, unless you set its height yourself ([Rows and columns](help:savspreadsheets/rows-columns)).
 - **Text rotation** ▾: **No rotation**, **Slanted up (45°)**, **Slanted down (−45°)**, **Vertical, bottom to top (90°)**, **Vertical, top to bottom (270°)**, **Upside down (180°)**, or **Another angle…**.
 
 ## The Format cells window

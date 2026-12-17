@@ -8,7 +8,8 @@ import { cleanLink } from '../../assets/savoffice/links.js';
 
 export const MAX_ROWS = 100000, MAX_COLS = 702, MAX_SHEETS = 200, MAX_TEXT = 32000, MAX_FORMULA = 8000;
 export const FONTS = ['sans', 'serif', 'mono', 'round', 'hand', 'narrow'];
-export const FONT_STACK = { sans: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif', serif: 'Georgia, "Times New Roman", serif', mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace', round: '"Nunito", "Varela Round", "Arial Rounded MT Bold", system-ui, sans-serif', hand: '"Comic Sans MS", "Segoe Print", "Bradley Hand", cursive', narrow: '"Arial Narrow", "Roboto Condensed", "Helvetica Neue", sans-serif-condensed, sans-serif' };
+// names in single quotes: these go inside style="…", where a double quote cut off the font and every look written after it
+export const FONT_STACK = { sans: "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif", serif: "Georgia, 'Times New Roman', serif", mono: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace", round: "'Nunito', 'Varela Round', 'Arial Rounded MT Bold', system-ui, sans-serif", hand: "'Comic Sans MS', 'Segoe Print', 'Bradley Hand', cursive", narrow: "'Arial Narrow', 'Roboto Condensed', 'Helvetica Neue', sans-serif-condensed, sans-serif" };
 export const BORDER_KINDS = ['thin', 'medium', 'thick', 'dashed', 'dotted', 'double'];
 export const CF_KINDS = ['gt', 'lt', 'ge', 'le', 'eq', 'ne', 'between', 'text', 'empty', 'filled', 'dup', 'top', 'scale', 'bars', 'formula'];
 export const DV_KINDS = ['list', 'number', 'int', 'date', 'text', 'check'];

@@ -32,6 +32,7 @@ Le formule che puntano alle celle spostate si aggiornano da sole.
 
 - Trascina il bordo tra due intestazioni. Se hai scelto più colonne (o righe), cambiano tutte insieme.
 - **Doppio clic** sul bordo: la colonna si adatta al contenuto (la riga, al testo).
+- Una riga è alta quanto il suo testo (anche a capo, o più grande) finché non ne fissi tu l’altezza: da allora resta quella, e **Adatta al testo** la rimette automatica.
 - Dal clic destro: **Larghezza colonna** / **Altezza riga**, in pixel; **Adatta al contenuto** / **Adatta al testo**.
 - [[fit-columns]] nella barra degli strumenti (se l’hai aggiunto) adatta le colonne scelte.
 

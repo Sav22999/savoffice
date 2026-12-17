@@ -1,7 +1,19 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.26';
+export const VERSION = '1.1.28';
 
 export const CHANGES = [
+  {
+    v: '1.1.28', date: '2026-12-17', items: [
+      ['While you type in a cell, the texts already written in the sheet that begin the same way are offered below it: the arrow down chooses one, and if you go on typing nothing changes. It can be turned off in the settings, under Writing in cells', 'Mentre scrivi in una cella, sotto compaiono i testi già scritti nel foglio che iniziano allo stesso modo: la freccia giù ne sceglie uno, e se continui a scrivere non cambia nulla. Si può disattivare nelle impostazioni, in Scrittura nelle celle'],
+      ['Fixed: a row with text that wraps stayed one line high. Rows without a height of their own are now as high as their text, also when the column, the font or the result of a formula changes', 'Corretto: una riga con il testo a capo restava alta una riga sola. Le righe senza un’altezza fissata da te ora sono alte quanto il loro testo, anche quando cambiano la colonna, il carattere o il risultato di una formula'],
+      ['Fixed: the font chosen for a cell was not shown on the sheet nor printed, and bold, italic and the colour of the text were lost with it', 'Corretto: il carattere scelto per una cella non si vedeva nel foglio né in stampa, e con lui si perdevano grassetto, corsivo e colore del testo'],
+    ],
+  },
+  {
+    v: '1.1.27', date: '2026-12-17', items: [
+      ['The sheets can be put in order by dragging their tabs at the bottom: the others make room, Esc cancels. «Move left» and «Move right» are still in the menu of the tab', 'I fogli si possono riordinare trascinando le loro schede in basso: le altre fanno posto, Esc annulla. «Sposta a sinistra» e «Sposta a destra» restano nel menu della scheda'],
+    ],
+  },
   {
     v: '1.1.26', date: '2026-12-17', items: [
       ['Ctrl/⌘+click on a selected cell, row or column takes it out of the selection (dragging, a whole area): it was selected once more, darker and darker, and counted twice in the sum at the bottom', 'Ctrl/⌘+clic su una cella, riga o colonna già selezionata la toglie dalla selezione (trascinando, un’intera area): veniva selezionata ancora, sempre più scura, e contata due volte nella somma in basso'],

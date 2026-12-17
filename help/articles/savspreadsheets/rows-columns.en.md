@@ -32,6 +32,7 @@ Formulas pointing to the cells that moved are updated by themselves.
 
 - Drag the border between two headers. If you chose several columns (or rows), they all change together.
 - **Double-click** the border: the column fits its contents (the row, its text).
+- A row is as high as its text (also when it wraps, or is larger) until you set its height: from then on it keeps that one, and **Fit to text** makes it automatic again.
 - From the right click: **Column width** / **Row height**, in pixels; **Fit to contents** / **Fit to text**.
 - [[fit-columns]] in the toolbar (if you added it) fits the chosen columns.
 

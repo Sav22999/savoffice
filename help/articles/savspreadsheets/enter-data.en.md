@@ -3,7 +3,7 @@ title: Enter data
 summary: Type texts, numbers and dates in the cells, edit them, fill a series with the handle, copy, paste and clear.
 category: create
 order: 10
-keywords: type, enter, edit cell, dates, numbers, fill handle, series, drag, copy, paste, paste values, clear, undo
+keywords: type, enter, edit cell, dates, numbers, fill handle, series, drag, autocomplete, suggestions, copy, paste, paste values, clear, undo
 ---
 
 ## Write in a cell
@@ -13,6 +13,15 @@ keywords: type, enter, edit cell, dates, numbers, fill handle, series, drag, cop
 3. To **edit** what a cell holds without clearing it, double-click it, press [[key:F2]], or press the formula bar at the top.
 
 A long text runs over the empty cells on its right; for a new line inside the cell press [[key:Alt+Enter]], or use **Wrap text** (see [Format cells](help:savspreadsheets/format-cells)).
+
+## Texts already written
+
+While you type, the texts of the other cells of the sheet that begin the same way show below the cell, those of the same column first.
+
+- Press [[key:Down]] to choose one, then [[key:Enter]] or [[key:Tab]] to put it in the cell; or press it with the mouse or a finger.
+- If you choose none, go on typing: [[key:Enter]] confirms what you wrote. [[key:Esc]] closes the list.
+
+To do without them, turn off **Suggest texts already written** in the [settings](help:savspreadsheets/settings), under **Writing in cells**.
 
 ## Numbers, dates and texts
 

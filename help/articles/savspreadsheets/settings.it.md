@@ -1,6 +1,6 @@
 ---
 title: Le impostazioni di SavSpreadsheets
-summary: Ogni sezione delle impostazioni: account, nuovi fogli di calcolo, condivisione, offline, aspetto e i tuoi dati.
+summary: Ogni sezione delle impostazioni: account, nuovi fogli di calcolo, scrittura nelle celle, condivisione, offline, aspetto e i tuoi dati.
 category: customise
 order: 10
 keywords: impostazioni, preferenze, opzioni, lingua, valuta, tema, accesso generale, offline, sezioni della home, email
@@ -30,6 +30,10 @@ Come inizia un nuovo foglio di calcolo vuoto:
 - **Formule in inglese**: un promemoria, le formule e quello che scrivi sono sempre in inglese standard.
 
 Per un foglio di calcolo già fatto si cambiano in **Impostazioni della cartella**: vedi [Formati dei numeri](help:savspreadsheets/number-formats).
+
+## Scrittura nelle celle
+
+- **Suggerisci i testi già scritti**: mentre scrivi in una cella, i testi delle altre celle che iniziano allo stesso modo ([Inserire i dati](help:savspreadsheets/enter-data)). È acceso finché non lo spegni.
 
 ## Condivisione
 

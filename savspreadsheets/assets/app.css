@@ -278,6 +278,8 @@ sav-tab > * { padding-top: 1rem; }
 .bd .tx { z-index: 2; pointer-events: none; }
 .bd .t { position: absolute; box-sizing: border-box; display: flex; padding: 0 4px; white-space: pre; overflow: hidden; line-height: 1.25; }
 .bd .t > span { overflow: hidden; min-width: 0; position: relative; }
+/* where the height of the texts that wrap is measured (fitRows): never seen, takes no room */
+.gauge { position: absolute; top: 0; left: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; contain: strict; }
 .bd .t.wr { white-space: pre-wrap; overflow-wrap: anywhere; } .bd .t.wr > span { width: 100%; }
 .t.al { justify-content: flex-start; } .t.ac { justify-content: center; text-align: center; } .t.ar { justify-content: flex-end; text-align: right; } .t.wr.al > span { text-align: left; }
 .t.vb { align-items: flex-end; padding-bottom: 3px; } .t.vm { align-items: center; } .t.vt { align-items: flex-start; padding-top: 3px; }
@@ -389,6 +391,9 @@ table.mini.big { font-size: 12px; } table.mini.big td { height: 22px; padding: 0
 }
 @media (max-width: 640px) { .sbottom .stats { display: none; } .sbottom sav-zoom { display: none; } .tab { padding: .38rem .65rem; } }
 .keysink { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none; pointer-events: none; overflow: hidden; z-index: -1; }
+/* texts of other cells offered while writing */
+.acpop.texts { min-width: 11rem; max-width: 22rem; } .texts .aci b { font: 500 .88rem/1.35 var(--sav-font); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.achint { padding: .3rem .55rem .15rem; color: var(--sav-color-text-muted); font-size: .72rem; }
 .cemeter { position: absolute; left: -9999px; top: 0; visibility: hidden; white-space: pre; line-height: 1.25; padding: 0; }
 /* "only on hover": hidden until the mouse is on the cell, or the cell is in use (rules set by sheet.js); always on touch screens */
 .t .dvb.hov { opacity: 0; transition: opacity calc(.12s * var(--sav-motion, 1)); } .t .dvb.hov:hover { opacity: .8 !important; }
@@ -403,6 +408,8 @@ table.mini.big { font-size: 12px; } table.mini.big td { height: 22px; padding: 0
 .stabs::part(nav) { gap: .15rem; padding: .1rem 0; }
 .stabs::part(tab) { padding: .36rem .85rem; font-size: .84rem; max-width: 13rem; }
 .stabs::part(tab-icon) { margin-inline-end: -.1rem; }
+/* the one being dragged to another place */
+.stabs::part(tab-dragged) { z-index: 2; cursor: grabbing; color: var(--sav-color-text); background: var(--sav-color-surface); box-shadow: inset 0 0 0 1px var(--sav-color-border-strong); }
 .robadge { flex: none; margin-right: .4rem; }
 /* a sheet that is only to read: the formatting bar sleeps */
 .sheet-ro .fmt { opacity: .4; pointer-events: none; }

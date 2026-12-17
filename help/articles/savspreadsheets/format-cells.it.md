@@ -35,7 +35,7 @@ Il carattere e la dimensione di partenza di tutto il foglio si scelgono in **Imp
 ## Allineamento, a capo, rotazione
 
 - **Allineamento** ▾: **Sinistra**, **Centro**, **Destra**; **In alto**, **Al centro**, **In basso**. Senza scelta, i numeri vanno a destra e i testi a sinistra.
-- **Testo a capo**: il testo va su più righe dentro la cella invece di uscire a destra.
+- **Testo a capo**: il testo va su più righe dentro la cella invece di uscire a destra. La riga diventa alta quanto serve, se non ne hai fissato tu l’altezza ([Righe e colonne](help:savspreadsheets/rows-columns)).
 - **Rotazione del testo** ▾: **Nessuna rotazione**, **Inclinato in su (45°)**, **Inclinato in giù (−45°)**, **Verticale, dal basso in alto (90°)**, **Verticale, dall’alto in basso (270°)**, **Capovolto (180°)**, oppure **Un altro angolo…**.
 
 ## La finestra Formato celle
