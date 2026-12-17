@@ -3,7 +3,7 @@ title: Trovare e organizzare i gruppi
 summary: Le sezioni della home, cercare e ordinare i gruppi, i preferiti, archiviare, uscire da un gruppo ed eliminarlo.
 category: organise
 order: 10
-keywords: home, gruppi, cercare, ordinare, preferiti, archiviare, archivio, eliminare gruppo, uscire, da ricevere, da pagare
+keywords: home, gruppi, cercare, ordinare, preferiti, archiviare, archivio, eliminare gruppo, uscire, da ricevere, da pagare, nascondere, rimuovi dalla lista, nascosti
 ---
 
 La home mostra i tuoi gruppi: quelli che hai creato e quelli in cui sei tra le persone. Ogni gruppo dice quante persone ha, quanto è stato speso, quando è cambiato e il tuo saldo.
@@ -38,6 +38,15 @@ Premi la [[star]] di un gruppo per ritrovarlo in [[starred]]. La stella è solo 
 ## Il menu di un gruppo
 
 [[more]] su un gruppo nella home: [[open]], **Copia il link**, **Scarica (.savspl)**, [[archive]] (o **Ripristina**) e, se l’hai creato tu, **Elimina il gruppo**.
+
+## Togliere un gruppo dall’elenco senza eliminarlo
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non lo apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosto, anche quando lo apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** lo rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Archiviare
 

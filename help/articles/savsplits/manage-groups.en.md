@@ -3,7 +3,7 @@ title: Find and organise your groups
 summary: The sections of the home, search and sort groups, starred groups, archive, leave a group and delete it.
 category: organise
 order: 10
-keywords: home, groups, search, sort, starred, favourites, archive, delete group, leave, to get back, to pay
+keywords: home, groups, search, sort, starred, favourites, archive, delete group, leave, to get back, to pay, hide, remove from the list, hidden
 ---
 
 The home shows your groups: the ones you made and the ones where you are among the people. Each group shows how many people it has, how much was spent, when it changed and your balance.
@@ -38,6 +38,15 @@ Press the [[star]] of a group to find it in [[starred]]. The star is only yours:
 ## The menu of a group
 
 [[more]] on a group in the home: [[open]], **Copy the link**, **Download (.savspl)**, [[archive]] (or **Bring back**) and, if you made it, **Delete the group**.
+
+## Take a group out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## Archive
 
