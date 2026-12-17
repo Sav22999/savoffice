@@ -138,7 +138,7 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
   for each file: its folder, a copy from the device in its place (`upload.start` with `replace`), the trash. Nothing is
   changed by the check itself; `prefs.lastCheck` keeps when it was done and what it found.
 - **Downloads** (`assets/down.js`, `../assets/savoffice/downloads.js`, shared with SavPhotos and SavMail): the page reads the
-  files (two at a time, shown in a panel as the uploads; a file goes on with `Range` when the connection falls) and gives
+  files (as many at a time as the uploads, Admin › Settings; two in SavMail; a 429 is waited out; shown in a panel as the uploads; a file goes on with `Range` when the connection falls) and gives
   them to the browser **one at a time**: the page losing the focus means that the browser is asking where to save, and the
   next file waits until it has it back. Big files are written meanwhile in the private storage of the site (OPFS); what is
   too big for a phone is left to the browser. SavConverter and SavCompresser use the same queue (`saveFile`).

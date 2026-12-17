@@ -57,6 +57,7 @@ Keep the page open until the panel of the uploads has finished ([Upload files an
 
 Each chosen file is downloaded on its own, folders as ZIP. The panel at the bottom right shows what each one has received:
 
+- a few arrive together (two, unless the administrator chose another number), the others wait;
 - the files are saved **one at a time**. If the browser asks where to save them, answer for the first and the question for the next one comes;
 - if you closed a question by mistake, press **Save again** next to the file;
 - after an error, **Try again** starts that download again;

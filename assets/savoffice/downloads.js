@@ -5,9 +5,10 @@
  *   const down = downloads({ h, icon, iconBtn, btn, t, bytes, errText, lang });   // the helpers of the app; t: collapse, expand
  *   down.add([{ name, url, size?, icon?, zip?, after? }]);   // read from the server: url is an attachment of this site
  *   down.add([{ name, make: ({ signal, onProgress }) => Blob, size?, icon? }]);   // made here (a file of the Vault decrypted)
+ *   downloads({ …, parallel: () => 4 })   // how many files arrive at the same time (1–10), asked again at each start
  *   down.busy()   // something is still going on
  *
- * The files are read by the page (PARALLEL at a time, the others wait) and then given to the browser to be saved ONE AT A
+ * The files are read by the page (2 at a time, or as many as parallel() says: the number chosen in Admin; the others wait) and then given to the browser to be saved ONE AT A
  * TIME: when the browser, or SavOffice for the computer, asks where to save each file, the next one waits for the answer.
  * Starting them all together was the trouble: the questions came one over the other and only the first file was saved.
  *
@@ -29,11 +30,13 @@ const W = {
   stop_all: ['Cancel all', 'Annulla tutto'], stop: ['Cancel', 'Annulla'], close: ['Close', 'Chiudi'], again: ['Save again', 'Salva di nuovo'], retry: ['Try again', 'Riprova'],
   choose: ['Choose where to save it', 'Scegli dove salvarlo'], ready: ['Ready: it is saved after the one before it', 'Pronto: si salva dopo quello prima'],
   preparing: ['Preparing the ZIP…', 'Preparazione dello ZIP…'],
+  paused: ['The server asks to slow down: it goes on by itself in a moment', 'Il server chiede di rallentare: riprende da solo tra poco'],
   handed: ['The browser downloads it: find it among its downloads', 'Lo scarica il browser: lo trovi tra i suoi download'],
   cancelled: ['Cancelled', 'Annullato'], more: ['and {n} more', 'e altri {n}'],
+  err_rate_limited: ['The server is refusing too many requests: try again later', 'Il server rifiuta troppe richieste: riprova più tardi'],
   err_not_found: ['Not available any more', 'Non è più disponibile'], err_network: ['The connection was interrupted', 'La connessione si è interrotta'], err_space: ['Not enough space in this browser', 'Spazio insufficiente in questo browser'],
 };
-const PARALLEL = 2, MB = 1048576, MAX_ROWS = 300, SHORT = 15000, DIR = 'savoffice-downloads';
+const MB = 1048576, MAX_ROWS = 300, SHORT = 15000, DIR = 'savoffice-downloads';
 const PHONE = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const IN_ANDROID = !!window.SavOfficeAndroid; // the Android app passes the files of the page in memory: small ones only
 /** The most kept by the page without the storage of the site, and from how much the storage is used. */
@@ -123,16 +126,44 @@ async function store(size) {
   };
 }
 
+/**
+ * fetch for the downloads: at most 50 new requests a minute for each file that may arrive together (the pace of the uploads),
+ * and a 429 of the hosting stops them all for a while, then the request is sent again (onPause: true while it waits).
+ */
+let atOnce = () => 2, pauseUntil = 0, learned = Infinity;
+const starts = [], MINUTE = 60000;
+async function paced(url, { signal, headers, onPause, tries = 8 } = {}) {
+  for (let n = 1; ; n++) {
+    for (;;) {
+      signal?.throwIfAborted();
+      const now = Date.now(), most = Math.min(learned, 50 * Math.max(2, atOnce()));
+      while (starts.length && starts[0] < now - MINUTE) starts.shift();
+      const wait = Math.max(pauseUntil - now, starts.length >= most ? starts[starts.length - most] + MINUTE - now : 0);
+      if (wait <= 0) break;
+      onPause?.(true);
+      await sleep(Math.min(wait, 500)); // in short steps: Cancel is heard at once
+    }
+    onPause?.(false);
+    starts.push(Date.now());
+    const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store', signal, headers });
+    if (res.status !== 429 || n >= tries) return res;
+    res.body?.cancel().catch(() => {});
+    const ra = parseInt(res.headers.get('Retry-After') || '', 10);
+    learned = Math.max(100, Math.min(learned, Math.floor(starts.filter((x) => x > Date.now() - MINUTE).length * 0.8)));
+    pauseUntil = Math.max(pauseUntil, Date.now() + (ra > 0 ? ra * 1000 : Math.min(MINUTE, 5000 * 2 ** (n - 1))));
+  }
+}
+
 /** The error of an answer: its code, or what its number says. */
 async function refused(res) {
   let code = '';
   if (/json/.test(res.headers.get('Content-Type') || '')) code = (await res.json().catch(() => null))?.error || '';
-  return err(code || (res.status === 404 || res.status === 403 ? 'not_found' : 'server'));
+  return err(res.status === 429 ? 'rate_limited' : code || (res.status === 404 || res.status === 403 ? 'not_found' : 'server'));
 }
 
 /** Reads q.url into a file of the page; null when the browser has to do it (too big). */
 async function receive(q, draw) {
-  const signal = q.abort.signal, ask = (headers) => fetch(q.url, { credentials: 'same-origin', cache: 'no-store', signal, headers });
+  const signal = q.abort.signal, ask = (headers) => paced(q.url, { signal, headers, onPause: (v) => { if (q.paused !== v) { q.paused = v; draw(); } } });
   if (q.size > KEEP_MAX && !(await disk)) return null; // known before asking
   let res;
   try { res = await ask(); } catch (e) { throw signal.aborted ? e : err('network'); }
@@ -180,7 +211,8 @@ async function receive(q, draw) {
 
 // ------------------------------------------------------------------ the panel
 
-export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lang = () => document.documentElement.lang }) {
+export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lang = () => document.documentElement.lang, parallel = null }) {
+  if (parallel) atOnce = () => { const n = Math.round(Number(parallel())); return n >= 1 && n <= 10 ? n : 2; };
   const tr = (k, v = {}) => W[k][String(lang() || '').startsWith('it') ? 1 : 0].replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
   const panel = upPanel({ h, icon, iconBtn, btn, t }), pace = eta({ windowMs: 60000, minMs: 4000 });
   /** {key, name, url | make, size, sent, state: wait | run | ready | done | error, note, blob, abort} */
@@ -208,6 +240,7 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
     if (q.state === 'done') return q.handed ? tr('handed') : bytes(q.size || q.sent || 0);
     if (q.state === 'error') return q.note;
     if (q.state === 'ready') return q.asking ? tr('choose') : q.turn ? tr('saving') : tr('ready');
+    if (q.state === 'run' && q.paused) return tr('paused');
     // the server is listing what goes into the ZIP, or the length is not known: words in the place of a bar that stands still
     if (q.state === 'run' && !q.sent && q.zip) return tr('preparing');
     if (q.state === 'run' && q.sent && !q.size) return bytes(q.sent);
@@ -249,6 +282,7 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
     if (q.make) forget(q);
     draw();
     q.after?.();
+    run();
     over();
   }
   /** All over, quickly and well, with the person still here: the panel goes by itself. */
@@ -272,8 +306,10 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
       draw();
     }
   }
+  /** More than two together only while what is arriving, or waits to be saved, is not too much for this browser. */
+  const fits = () => running < 2 || list.reduce((s, q) => s + (q.state === 'run' || q.state === 'ready' ? q.size || 0 : 0), 0) < KEEP_MAX;
   function run() {
-    while (running < PARALLEL) {
+    while (running < atOnce() && fits()) {
       const q = list.find((x) => x.state === 'wait');
       if (!q) return;
       q.state = 'run';
@@ -291,7 +327,7 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
     for (const q of [...items.filter((x) => x.state === 'wait'), ...items]) {
       if (!q.zip || !q.url || q.size || !live(q)) continue;
       try {
-        const r = await fetch(q.url + '&check=1', { credentials: 'same-origin', cache: 'no-store', signal: q.abort.signal }), d = await r.json();
+        const r = await paced(q.url + '&check=1', { signal: q.abort.signal }), d = await r.json();
         if (d.ok && !q.size) q.size = d.bytes || 0;
         else if (!d.ok && q.state === 'wait') { q.state = 'error'; q.note = say(err(d.error)); }
         draw();

@@ -73,7 +73,7 @@ They apply to every account without a choice of its own:
 
 - **Default space**, with quick choices from 500 MB to 100 GB;
 - **Share of the space for the Vault (%)**: 100% means the whole space;
-- **Files uploaded at the same time**, from 1 to 10: more can be faster, but they ask more of the server;
+- **Files uploaded or downloaded at the same time**, from 1 to 10: more can be faster, but they ask more of the server;
 - **New accounts can use SavDrive and SavPhotos at once**: off, they wait until an administrator activates them.
 
 Below are the space given in all, what is kept now and what is free on the disk. Press [[save]] to apply them.

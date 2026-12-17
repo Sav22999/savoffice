@@ -73,7 +73,7 @@ Valgono per ogni account senza una scelta sua:
 
 - **Spazio predefinito**, con le scelte rapide da 500 MB a 100 GB;
 - **Parte dello spazio per il Vault (%)**: 100% vuol dire tutto lo spazio;
-- **File caricati contemporaneamente**, da 1 a 10: di più può essere più veloce, ma chiede di più al server;
+- **File caricati o scaricati contemporaneamente**, da 1 a 10: di più può essere più veloce, ma chiede di più al server;
 - **I nuovi account possono usare subito SavDrive e SavPhotos**: spento, aspettano che un amministratore li attivi.
 
 Sotto ci sono lo spazio assegnato in tutto, quanto è occupato ora e quanto resta libero sul disco. Premi [[save]] per applicarle.
