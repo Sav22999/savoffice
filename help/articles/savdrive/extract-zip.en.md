@@ -8,18 +8,30 @@ keywords: zip, extract, unzip, decompress, archive, unpack, open zip, folder
 
 A ZIP file already in SavDrive can be extracted where it is: no need to download it, unzip it and upload the files again.
 
-1. Open the [[more]] menu of the ZIP (or right-click it), or open its preview.
-2. Press [[icon:file-archive|Extract here]].
+Open the [[more]] menu of the ZIP (or right-click it), or open its preview, and choose:
 
-With more ZIP files chosen together, the bar offers **Extract the N ZIP files here**: they are extracted one after the other.
+- [[icon:file-archive|Extract here into “Holidays”]]: the files go into a **new folder** next to the ZIP, with its name
+  (“Holidays.zip” becomes the folder “Holidays”), even when they are few. If the ZIP holds only a folder with that same
+  name, the new folder gets its content directly, with no folder inside a folder. If the name is taken, the new folder
+  becomes for example “Holidays (2)”.
+- [[icon:folder-output|Extract to…]]: a window opens where you choose **where** (any folder of yours, or My drive) and
+  **how**:
+  - **In a folder “Holidays”**, as above (the choice at the start);
+  - **Straight into the folder chosen**, without a folder more: folders with the same name are joined, and if a file
+    with the same name is already there both are kept, the new one with “(2)”. No file is replaced.
 
-## Where the files go
+## Only some files or folders
 
-Into a new folder next to the ZIP, with its name (“Holidays.zip” becomes the folder “Holidays”). If the whole ZIP is
-already inside one folder, that one becomes the new folder, with no folder inside a folder. If the name is taken, the
-new folder becomes for example “Holidays (2)”. The ZIP stays where it is.
+In **Extract to…**, under **What**, choose **Only the files and folders I choose**: the list of what is in the ZIP shows
+up (folders open with their arrow). Tick what you need: a folder ticked takes everything inside it. Each item arrives as it
+is, without the folders it is in inside the ZIP: ticking “Photos/2024/sea.jpg” gives only “sea.jpg”. It works with one
+ZIP at a time.
 
-If the ZIP is in a folder shared with you where you cannot add files, the files go into your **My drive**.
+With more ZIP files chosen together, the bar offers **Extract here, each into a folder of its own** and **Extract to…**:
+they are extracted one after the other. The ZIP always stays where it is.
+
+If the ZIP is in a folder shared with you where you cannot add files, **Extract here** puts the files into your **My
+drive**.
 
 ## The panel
 

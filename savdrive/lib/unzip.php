@@ -2,8 +2,13 @@
 /**
  * SavDrive — a ZIP extracted inside the drive by the server: nothing is downloaded, nothing is uploaded again.
  *
- *   unzip.start {id}    reads the index of the ZIP, checks space and number of files, makes the folder where everything
- *                       goes (next to the ZIP; when everything inside is in one folder, that one) and answers {job, …}
+ *   unzip.start {id, to?, into?}  reads the index of the ZIP, checks space and number of files and answers {job, …}.
+ *                       to: the folder it goes into (null: My drive; left out: the folder of the ZIP). into: 'folder'
+ *                       (the default) makes there a folder named as the ZIP, with everything inside (a ZIP that holds
+ *                       only a folder of that same name gives its content, not a folder in a folder); 'here' puts the
+ *                       content straight there: folders with the same name are joined, files with the same name get " (2)".
+ *                       only: paths inside the ZIP (as node.archive lists them): just those files and folders, each put
+ *                       where it goes as it is (b/ of a/b/ becomes b/, without a/)
  *   unzip.step {job}    extracts for a few seconds (UNZIP_SECONDS, UNZIP_BYTES) and says where it is: the app asks again
  *                       until done (a long job never meets the time limit of the hosting)
  *   unzip.cancel {job}  stops: what was extracted stays
@@ -86,10 +91,12 @@ function unzip_entries(string $path): ?array
 }
 
 /**
- * What will be extracted: [items, skipped, top]. items: {p: path pieces, d: folder, m, c, u, o, crc, t}; skipped:
- * [name, why]; top: the one folder everything is in (then extracted without it, as that folder), or null.
+ * What will be extracted: [items, skipped]. items: {p: path pieces, d: folder, m, c, u, o, crc, t}; skipped: [name, why].
+ * $depth: how deep the first level goes; $strip: a name; when everything is inside one folder with that name, the content
+ * of that folder is taken (Photos.zip → Photos/…), not a folder in a folder. $only: the paths chosen (null: everything);
+ * each comes without the folders it is in.
  */
-function unzip_plan(array $entries, int $depth): array
+function unzip_plan(array $entries, int $depth, ?string $strip, ?array $only = null): array
 {
     $items = [];
     $skipped = [];
@@ -97,6 +104,13 @@ function unzip_plan(array $entries, int $depth): array
         $raw = archive_name($e['name']);
         if ($raw === '' || preg_match('#(^|/)(__MACOSX(/|$)|\._[^/]*$|\.DS_Store$|Thumbs\.db$|desktop\.ini$)#i', $raw)) continue;
         $dir = substr($raw, -1) === '/';
+        if ($only !== null) {
+            $path = rtrim($raw, '/');
+            $hit = null;
+            foreach ($only as $o) if (($path === $o || str_starts_with($path, $o . '/')) && ($hit === null || strlen($o) > strlen($hit))) $hit = $o;
+            if ($hit === null) continue;
+            $raw = implode('/', array_slice(explode('/', $raw), substr_count($hit, '/'))); // without the folders above what was chosen
+        }
         $parts = [];
         $bad = false;
         foreach (explode('/', $raw) as $i => $x) {
@@ -113,14 +127,12 @@ function unzip_plan(array $entries, int $depth): array
         if (!$dir && !in_array($e['method'], [0, 8], true)) { $skipped[] = [$label, 'method']; continue; }
         $items[] = ['p' => $parts, 'd' => $dir, 'm' => $e['method'], 'c' => $e['csize'], 'u' => $dir ? 0 : $e['usize'], 'o' => $e['off'], 'crc' => $e['crc'], 't' => $e['time']];
     }
-    // everything inside one folder (Photos.zip → Photos/…): that folder is the one made, not a folder inside a folder
-    $top = null;
-    if ($items) {
+    if ($items && $strip !== null) {
         $first = mb_strtolower($items[0]['p'][0]);
         $one = true;
         foreach ($items as $it) if (mb_strtolower($it['p'][0]) !== $first || (count($it['p']) === 1 && !$it['d'])) { $one = false; break; }
-        if ($one) {
-            $top = $items[0]['p'][0];
+        // (a ZIP the drive renamed, «Photos (2).zip», counts as «Photos.zip»)
+        if ($one && in_array($first, [mb_strtolower($strip), mb_strtolower((string)preg_replace('/ \(\d+\)$/', '', $strip))], true)) {
             foreach ($items as $i => $it) $items[$i]['p'] = array_slice($it['p'], 1);
             $items = array_values(array_filter($items, fn($it) => $it['p'] !== []));
         }
@@ -128,10 +140,10 @@ function unzip_plan(array $entries, int $depth): array
     // folders deeper than the drive allows (counted from where they go)
     $keep = [];
     foreach ($items as $it) {
-        if ($depth + 1 + count($it['p']) - ($it['d'] ? 0 : 1) > MAX_DEPTH) { if (!$it['d']) $skipped[] = [implode('/', $it['p']), 'deep']; continue; }
+        if ($depth + count($it['p']) - ($it['d'] ? 0 : 1) > MAX_DEPTH) { if (!$it['d']) $skipped[] = [implode('/', $it['p']), 'deep']; continue; }
         $keep[] = $it;
     }
-    return [$keep, $skipped, $top];
+    return [$keep, $skipped];
 }
 
 /** The two files of a job of this person, or null when the id is not one. */
@@ -142,8 +154,8 @@ function unzip_files(int $uid, $job): ?array
     return ["$d/unzip-$job.json", "$d/unzip-$job.list"];
 }
 
-/** unzip.start: answers {job, folder, total, files, skipped}. */
-function unzip_start(array $u, array $n): array
+/** unzip.start: answers {job, folder (null: My drive), total, files, skipped}. */
+function unzip_start(array $u, array $n, array $b = []): array
 {
     if ($n['trashed_at']) fail('in_trash', 409);
     if (!preg_match('/\.zip$/i', (string)$n['name']) || !$n['bkey']) fail('not_zip', 400);
@@ -154,9 +166,13 @@ function unzip_start(array $u, array $n): array
     @set_time_limit(60);
     $entries = unzip_entries($src);
     if ($entries === null) fail('zip_bad', 422);
-    // where it goes: next to the ZIP when this person can add there, otherwise in their My drive
+    // where it goes: the folder chosen (null: My drive), or next to the ZIP when this person can add there, otherwise
+    // in their My drive
     $parent = null;
-    if ($n['parent_id'] !== null) {
+    if (array_key_exists('to', $b)) {
+        $parent = reach_folder($u, $b['to'], 'add');
+        if ($parent && $parent['trashed_at']) fail('in_trash', 409);
+    } elseif ($n['parent_id'] !== null) {
         $st = db()->prepare('SELECT * FROM ' . t('nodes') . ' WHERE id = ?');
         $st->execute([(int)$n['parent_id']]);
         $p = $st->fetch();
@@ -166,25 +182,36 @@ function unzip_start(array $u, array $n): array
     $pid = $parent ? (int)$parent['id'] : null;
     $depth = $parent ? count(node_path($parent)) : 0;
     if ($depth >= MAX_DEPTH) fail('too_deep', 422);
-    [$items, $skipped, $top] = unzip_plan($entries, $depth);
+    $direct = ($b['into'] ?? 'folder') === 'here';
+    $base = clean_name(preg_replace('/\.zip$/i', '', (string)$n['name'])) ?: 'ZIP';
+    $only = null;
+    if (isset($b['only'])) {
+        if (!is_array($b['only']) || !$b['only'] || count($b['only']) > ARCHIVE_MAX_ENTRIES) fail('bad_request', 422);
+        $only = array_values(array_filter(array_map(fn($p) => is_string($p) ? trim($p, '/') : '', $b['only']), fn($p) => $p !== ''));
+        if (!$only) fail('bad_request', 422);
+    }
+    [$items, $skipped] = unzip_plan($entries, $direct ? $depth : $depth + 1, $direct ? null : $base, $only);
     $files = count(array_filter($items, fn($it) => !$it['d']));
-    if (!$items) fail(count($entries) && $skipped ? 'zip_nothing' : 'zip_empty', 422);
+    if (!$items) fail($only !== null && !$skipped ? 'not_found' : (count($entries) && $skipped ? 'zip_nothing' : 'zip_empty'), $only !== null && !$skipped ? 404 : 422);
     $bytes = array_sum(array_column($items, 'u'));
     $quota = user_quota(user_row($owner));
     if (user_used($owner, true) + $bytes > $quota) send_json(['ok' => false, 'error' => 'quota', 'need' => $bytes, 'used' => user_used($owner), 'quota' => $quota], 413);
     if (count_nodes($owner) + count($items) + 1 > MAX_NODES) fail('too_many', 422);
-    // the folder where everything goes
-    $name = clean_name($top ?? preg_replace('/\.zip$/i', '', (string)$n['name'])) ?: 'ZIP';
-    $uid = new_uid();
-    db()->prepare('INSERT INTO ' . t('nodes') . " (uid, user_id, parent_id, kind, name, created_by, created_at, updated_at) VALUES (?,?,?,'folder',?,?,?,?)")
-        ->execute([$uid, $owner, $pid, free_name($owner, $pid, $name), $u['id'], now_utc(), now_utc()]);
-    $root = node_by_uid($uid);
+    // the folder where everything goes: a new one named as the ZIP, or the one chosen itself
+    if ($direct) $root = $parent;
+    else {
+        $uid = new_uid();
+        db()->prepare('INSERT INTO ' . t('nodes') . " (uid, user_id, parent_id, kind, name, created_by, created_at, updated_at) VALUES (?,?,?,'folder',?,?,?,?)")
+            ->execute([$uid, $owner, $pid, free_name($owner, $pid, $base), $u['id'], now_utc(), now_utc()]);
+        $root = node_by_uid($uid);
+    }
+    $rootId = $root ? (int)$root['id'] : null;
     $job = new_key();
     [$state, $list] = unzip_files((int)$u['id'], $job);
     if (@file_put_contents($list, json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE)) === false) throw new RuntimeException('storage not writable');
-    file_put_contents($state, json_encode(['zip' => (int)$n['id'], 'src' => (int)$n['user_id'], 'bkey' => $n['bkey'], 'owner' => $owner, 'root' => (int)$root['id'],
-        'pos' => 0, 'count' => count($items), 'bytes' => 0, 'total' => $bytes, 'files' => 0, 'all' => $files, 'dirs' => ['' => (int)$root['id']], 'skipped' => $skipped]));
-    return ['job' => $job, 'folder' => out_node($root, ['size' => 0, 'count' => 0]), 'total' => $bytes, 'files' => $files, 'skipped' => count($skipped)];
+    file_put_contents($state, json_encode(['zip' => (int)$n['id'], 'src' => (int)$n['user_id'], 'bkey' => $n['bkey'], 'owner' => $owner, 'root' => $rootId,
+        'pos' => 0, 'count' => count($items), 'bytes' => 0, 'total' => $bytes, 'files' => 0, 'all' => $files, 'dirs' => ['' => $rootId], 'skipped' => $skipped]));
+    return ['job' => $job, 'folder' => $root ? out_node($root) : null, 'total' => $bytes, 'files' => $files, 'skipped' => count($skipped)];
 }
 
 /** One entry into $to: true, or why it was not (damaged). */
@@ -219,14 +246,18 @@ function unzip_copy($zf, array $it, string $to)
     return $n === $it['u'] && hash_final($crc) === sprintf('%08x', $it['crc']) ? true : 'damaged';
 }
 
-/** The folder of these path pieces inside the job, made when missing: its id. */
-function unzip_folder(array &$S, array $parts, int $owner, int $by, int &$nodes): int
+/** The folder of these path pieces inside the job (null: My drive), made when missing or the one already there with that name. */
+function unzip_folder(array &$S, array $parts, int $owner, int $by, int &$nodes): ?int
 {
     $key = '';
-    $id = (int)$S['dirs'][''];
+    $id = $S['dirs'][''] === null ? null : (int)$S['dirs'][''];
     foreach ($parts as $x) {
         $key .= '/' . mb_strtolower($x);
         if (!isset($S['dirs'][$key])) {
+            // extracted straight into a folder: a folder with this name already there gets the files (they are joined)
+            $st = db()->prepare('SELECT id FROM ' . t('nodes') . ' WHERE user_id = ? AND parent_id ' . ($id === null ? 'IS NULL' : '= ' . $id) . " AND kind = 'folder' AND trashed_at IS NULL AND LOWER(name) = LOWER(?) LIMIT 1");
+            $st->execute([$owner, $x]);
+            if ($same = $st->fetchColumn()) { $S['dirs'][$key] = (int)$same; $id = (int)$same; continue; }
             if ($nodes >= MAX_NODES) throw new DomainException('too_many');
             $nodes++;
             $uid = new_uid();
@@ -240,12 +271,13 @@ function unzip_folder(array &$S, array $parts, int $owner, int $by, int &$nodes)
 }
 
 /** A free name in a folder made by the job (its names are asked once per step and kept: thousands of files stay quick). */
-function unzip_name(int $owner, int $pid, string $name): string
+function unzip_name(int $owner, ?int $parent, string $name): string
 {
     static $taken = [];
+    $pid = $parent ?? 0; // 0: My drive
     if (!isset($taken[$pid])) {
-        $st = db()->prepare('SELECT name FROM ' . t('nodes') . ' WHERE user_id = ? AND parent_id = ? AND trashed_at IS NULL');
-        $st->execute([$owner, $pid]);
+        $st = db()->prepare('SELECT name FROM ' . t('nodes') . ' WHERE user_id = ? AND parent_id ' . ($parent === null ? 'IS NULL' : '= ' . $parent) . ' AND trashed_at IS NULL');
+        $st->execute([$owner]);
         $taken[$pid] = array_flip(array_map('mb_strtolower', $st->fetchAll(PDO::FETCH_COLUMN)));
     }
     $try = $name;
@@ -270,7 +302,7 @@ function unzip_step(array $u, $job): array
         if ($done || $error) { @unlink($statePath); @unlink($listPath); }
         flock($lock, LOCK_UN);
         fclose($lock);
-        $root = node_by_uid((string)(db()->query('SELECT uid FROM ' . t('nodes') . ' WHERE id = ' . (int)$S['root'])->fetchColumn() ?: ''));
+        $root = $S['root'] === null ? null : node_by_uid((string)(db()->query('SELECT uid FROM ' . t('nodes') . ' WHERE id = ' . (int)$S['root'])->fetchColumn() ?: ''));
         $out = ['done' => $done, 'error' => $error, 'bytes' => $S['bytes'], 'total' => $S['total'], 'files' => $S['files'], 'all' => $S['all'], 'skipped' => count($S['skipped'])];
         if ($done || $error) $out += ['skippedList' => array_slice($S['skipped'], 0, UNZIP_SKIP_LIST), 'folder' => $root ? out_node($root) : null] + drive_space($u);
         return $out;
@@ -278,11 +310,13 @@ function unzip_step(array $u, $job): array
     $S = json_decode((string)stream_get_contents($lock), true);
     $list = json_decode((string)@file_get_contents($listPath), true);
     if (!is_array($S) || !is_array($list)) { @unlink($statePath); @unlink($listPath); fail('zip_job_gone', 410); }
-    // the folder it goes into must still be there, and this person may still add to it
-    $st = db()->prepare('SELECT * FROM ' . t('nodes') . ' WHERE id = ?');
-    $st->execute([$S['root']]);
-    $root = $st->fetch();
-    if (!$root || $root['trashed_at'] || level(node_role($u, $root)) < level('add')) return $end('zip_folder_gone', $S, false);
+    // the folder it goes into must still be there, and this person may still add to it (My drive always is)
+    if ($S['root'] !== null) {
+        $st = db()->prepare('SELECT * FROM ' . t('nodes') . ' WHERE id = ?');
+        $st->execute([$S['root']]);
+        $root = $st->fetch();
+        if (!$root || $root['trashed_at'] || level(node_role($u, $root)) < level('add')) return $end('zip_folder_gone', $S, false);
+    }
     $src = blob_path((int)$S['src'], (string)$S['bkey']);
     $zf = @fopen($src, 'rb');
     if (!$zf) return $end('not_found', $S, false);

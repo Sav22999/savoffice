@@ -131,15 +131,20 @@ addEventListener('beforeunload', (e) => { if (queue.some(sending) || preps.some(
 
 // ------------------------------------------------------------------ ZIP files extracted here by the server (lib/unzip.php)
 
-/** {key, id, name, state: wait | run | done | error, sent, size, files, all, skipped: [[name, why]], nSkipped, folder, stop, note} */
+/** {key, id, name, opt: {to?, into}, state: wait | run | done | error, sent, size, files, all, skipped: [[name, why]], nSkipped, folder, stop, note} */
 const unzips = [];
 let unzipping = false, unzipAt = 0, unzipList = false, afterUnzip = null;
 const zpanel = upPanel({ h, icon, iconBtn, btn, t }), zpace = eta({ windowMs: 60000, minMs: 4000 });
 const zlive = (z) => z.state === 'wait' || z.state === 'run';
 const isZip = (x) => x?.kind === 'file' && /\.zip$/i.test(x.name || '') && !x.special && !x.office;
-/** ZIP files of the drive, each extracted into a folder next to it, one after the other, in a panel of their own. */
-function unzipFiles(list) {
-  for (const x of list) if (!unzips.some((z) => z.id === x.id && zlive(z))) unzips.push({ key: 'z' + ++keyN, id: x.id, name: x.name, state: 'wait', sent: 0, size: 0, files: 0, all: 0, skipped: [], nSkipped: 0 });
+/** The name of the folder «Extract here» makes: the one of the ZIP without .zip. */
+const zipBase = (x) => (x.name || '').replace(/\.zip$/i, '') || 'ZIP';
+/**
+ * ZIP files of the drive extracted one after the other, in a panel of their own. opt: {to (a folder id, null for My drive;
+ * left out: next to each ZIP), into: 'folder' (a folder named as the ZIP, the default) or 'here' (straight in)}.
+ */
+function unzipFiles(list, opt = { into: 'folder' }) {
+  for (const x of list) if (!unzips.some((z) => z.id === x.id && zlive(z))) unzips.push({ key: 'z' + ++keyN, id: x.id, name: x.name, opt, state: 'wait', sent: 0, size: 0, files: 0, all: 0, skipped: [], nSkipped: 0 });
   unzipDraw();
   requestAnimationFrame(() => zpanel.raise());
   unzipRun();
@@ -157,8 +162,8 @@ async function unzipRun() {
       z.state = 'run';
       unzipDraw();
       try {
-        const s = await api('unzip.start', { id: z.id });
-        Object.assign(z, { size: s.total, all: s.files, folder: s.folder });
+        const s = await api('unzip.start', { id: z.id, ...z.opt });
+        Object.assign(z, { size: s.total, all: s.files, folder: s.folder, started: true });
         afterUnzip?.(); // its folder shows up at once
         for (;;) {
           if (z.stop) { await api('unzip.cancel', { job: s.job }).catch(() => {}); break; }
@@ -167,7 +172,7 @@ async function unzipRun() {
           Object.assign(z, { sent: r.bytes, files: r.files, all: r.all, nSkipped: r.skipped });
           if (r.done || r.error) {
             z.skipped = r.skippedList || [];
-            if (r.folder) z.folder = r.folder;
+            if (r.folder !== undefined) z.folder = r.folder;
             if (r.used !== undefined) setSpace(r.used, r.quota, r.parts, r.sub);
             if (r.error) { z.state = 'error'; z.note = errText({ code: r.error }); } else z.state = 'done';
             break;
@@ -208,7 +213,7 @@ function unzipDraw() {
         : z.state === 'error' ? z.note + (z.files ? ' · ' + t('unzip_done', { n: z.files }) : '')
           : z.stop ? t('unzip_stopping') : z.state === 'run' && !z.size ? t('unzip_reading') : null,
       cancel: zlive(z) && !z.stop ? { label: t('cancel'), run: () => unzipStop(z) } : null,
-      act: z.folder && !zlive(z) && (z.state === 'done' || z.files) ? { label: t('open'), run: () => go('#/f/' + z.folder.id) } : null,
+      act: z.started && !zlive(z) && (z.state === 'done' || z.files) ? { label: t('open'), run: () => go(z.folder ? '#/f/' + z.folder.id : '#/') } : null, // folder null: My drive
     })),
     // what was left out, and why (password, another method…)
     below: more && !live.length ? [{ key: 'skip', sig: more + '|' + unzipList, render: () => [
@@ -711,7 +716,7 @@ export async function home(root, a, b, c) {
       : [chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special) ? ['copy', t('copy'), () => clipTake(chosen, false), { kbd: 'Mod+C' }] : null,
         chosen.every((x) => can(x, 'move') && !x.special) ? ['scissors', t('cut'), () => clipTake(chosen, true), { kbd: 'Mod+X' }] : null,
         chosen.every((x) => x.kind === 'file' && can(x, 'write')) ? ['copy-plus', t('duplicate'), () => chosen.reduce((p, x) => p.then(() => copy(x)), Promise.resolve())] : null,
-        where !== 'trash' && chosen.every((x) => isZip(x) && can(x, 'read')) ? ['file-archive', t(chosen.length > 1 ? 'unzip_n' : 'unzip', { n: chosen.length }), () => unzipFiles(chosen)] : null,
+        ...(where !== 'trash' && chosen.every((x) => isZip(x) && can(x, 'read')) ? [['file-archive', t(chosen.length > 1 ? 'unzip_each' : 'unzip', { n: chosen.length, name: zipBase(chosen[0]) }), () => unzipFiles(chosen)], ['folder-output', t('unzip_to'), () => unzipDialog(chosen)]] : []),
         all('move') ? ['folder-input', t('move'), () => moveDialog(ids)] : null, all('owner') ? [allStar ? 'star-off' : 'star', t(allStar ? 'unstar' : 'star'), () => star(ids, !allStar)] : null,
         all('owner') && !chosen.some((x) => x.special) ? ['send', t('temp_link'), () => tempLinkOf(chosen)] : null, all('read') ? ['download', t('download'), () => downloadAll(chosen)] : null,
         chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && convertible(x)) ? ['arrow-right-left', t('cv_with'), () => convertWith(chosen)] : null,
@@ -1207,7 +1212,9 @@ export async function home(root, a, b, c) {
       can(x, 'move') && !x.special ? ['scissors', t('cut'), () => clipTake([x], true), { kbd: 'Mod+X' }] : null,
       x.kind === 'folder' && can(x, 'write') && clipGet() ? ['clipboard-paste', t('paste_here'), () => clipPaste(x.id), { kbd: 'Mod+V' }] : null,
       x.kind === 'file' && can(x, 'write') ? ['copy-plus', t('duplicate'), () => copy(x)] : null,
-      where !== 'trash' && isZip(x) && can(x, 'read') ? ['file-archive', t('unzip'), () => unzipFiles([x])] : null, // into a folder next to it, by the server
+      // into a folder named as it, next to it (by the server); or where and how it is chosen
+      where !== 'trash' && isZip(x) && can(x, 'read') ? ['file-archive', t('unzip', { name: zipBase(x) }), () => unzipFiles([x])] : null,
+      where !== 'trash' && isZip(x) && can(x, 'read') ? ['folder-output', t('unzip_to'), () => unzipDialog([x])] : null,
       '-',
       // the ways to share, side by side: with people (accounts, each with a level), with a link anyone can open, for a time
       owner ? ['user-plus', t(x.people || x.peopleUp ? 'people_manage' : 'people'), () => peopleDialog(x)] : null, // already shared, here or from a folder above: «Manage people and levels»
@@ -1415,6 +1422,93 @@ export async function home(root, a, b, c) {
     add('', mine ? 1 : 0, false);
     list.addEventListener('sav-select', (e) => { target = e.detail.value || null; list.querySelectorAll('sav-menu-item').forEach((m) => m.toggleAttribute('current', m.getAttribute('value') === (target || ''))); });
     dialog({ title: t('move_n', { n: ids.length }), width: '28rem', body: h('div.mbox', list), actions: [{ label: t('cancel') }, { label: t('move_here'), primary: true, run: () => move(ids, target) }] });
+  }
+
+  /**
+   * «Extract to…»: where (every folder this person can add to; the folder of the ZIP at the start) and how: in a folder
+   * named as the ZIP (the default) or straight into the folder chosen.
+   */
+  async function unzipDialog(list) {
+    let folders, mine = true;
+    try { const r = await api('drive.folders'); folders = r.folders; mine = r.mine; } catch (e) { return fail(e); }
+    const kids = {};
+    for (const f of folders) (kids[f.parent || ''] ||= []).push(f);
+    const first = list[0], start = first.parent ? first.parent.id || null : here();
+    let target = folders.some((f) => f.id === start) ? start : null;
+    const tree = h('sav-menu.mtree', { label: t('unzip_where'), selectable: true });
+    const mark = () => tree.querySelectorAll('sav-menu-item').forEach((m) => m.toggleAttribute('current', m.getAttribute('value') === (target || '')));
+    const add = (parent, depth) => {
+      for (const f of (kids[parent] || []).sort((a, b) => a.name.localeCompare(b.name, getLang(), { numeric: true }))) {
+        tree.append(h('sav-menu-item', { value: f.id, disabled: f.can === false || null, style: `padding-left:${0.4 + depth * 1.1}rem` }, h('span', { slot: 'prefix', class: 'mfi', style: `--fc:${f.color || '#5f7d95'}` }, icon('folder')), f.name));
+        add(f.id, depth + 1);
+      }
+    };
+    if (mine) tree.append(h('sav-menu-item', { value: '' }, icon('hard-drive', { slot: 'prefix' }), t('my_drive')));
+    add('', mine ? 1 : 0);
+    tree.addEventListener('sav-select', (e) => { target = e.detail.value || null; mark(); });
+    mark();
+    requestAnimationFrame(() => tree.querySelector('sav-menu-item[current]')?.scrollIntoView({ block: 'nearest' }));
+    const one = list.length === 1, name = zipBase(first);
+    // what: all the ZIP, or only the files and folders ticked in its list (node.archive: what the preview shows)
+    let tree2 = null;
+    const pick = h('div.zpick', { hidden: true });
+    const what = one ? h('sav-radio-group', { label: t('unzip_what'), value: 'all' }, h('sav-radio', { value: 'all' }, t('unzip_all')), h('sav-radio', { value: 'some' }, t('unzip_some'))) : null;
+    what?.addEventListener('change', async () => {
+      pick.hidden = what.value !== 'some';
+      if (what.value !== 'some' || tree2) return;
+      tree2 = {};
+      put(pick, h('div.zwait', h('sav-spinner')));
+      try {
+        const a = (await api('node.archive', undefined, { id: first.id })).archive;
+        if (a.format !== 'zip' || a.unsupported || !a.entries?.length) return put(pick, h('small.muted', t(a.entries?.length ? 'err_zip_bad' : 'err_zip_empty')));
+        put(pick, zipPicker(a, tree2), a.truncated ? h('small.muted.zmore', t('unzip_first', { n: a.entries.length })) : null);
+      } catch (e) { put(pick, h('small.muted', errText(e))); }
+    });
+    const how = h('sav-radio-group', { label: t('unzip_how'), value: 'folder' },
+      h('sav-radio', { value: 'folder' }, h('b', one ? t('unzip_in_folder', { name }) : t('unzip_in_folders')), h('br'), h('small.muted', t(one ? 'unzip_in_folder_t' : 'unzip_in_folders_t'))),
+      h('sav-radio', { value: 'here' }, h('b', t('unzip_direct')), h('br'), h('small.muted', t('unzip_direct_t'))));
+    dialog({ title: one ? t('unzip_title', { name: first.name }) : t('unzip_title_n', { n: list.length }), width: '32rem', body: h('div.form', what, pick, h('div.zlabel', t('unzip_where')), h('div.mbox.zwhere', tree), how),
+      actions: [{ label: t('cancel') }, { label: t('unzip_go'), primary: true, run: () => {
+        const only = what?.value === 'some' ? tree2?.chosen?.() || [] : null;
+        if (only && !only.length) { toast(t('unzip_pick_none'), 'warning'); return false; }
+        unzipFiles(list, { to: target, into: how.value === 'here' ? 'here' : 'folder', ...(only ? { only } : {}) });
+      } }] });
+  }
+
+  /**
+   * The list of a ZIP with a box on each file and folder (folders open and close; ticking one takes all it holds).
+   * state.chosen(): the paths ticked, without those inside a folder ticked.
+   */
+  function zipPicker(a, state) {
+    const top = { kids: new Map() };
+    for (const e of a.entries) {
+      const parts = e.path.split('/').filter(Boolean);
+      let n = top, path = '';
+      parts.forEach((p, i) => {
+        path = path ? path + '/' + p : p;
+        if (!n.kids.has(p)) n.kids.set(p, { name: p, path, dir: i < parts.length - 1 || e.dir, size: 0, kids: new Map() });
+        n = n.kids.get(p);
+        if (i === parts.length - 1 && !e.dir) n.size = e.size;
+      });
+    }
+    const boxes = [];
+    const row = (n, depth) => {
+      const box = h('sav-checkbox', { size: 'sm' }, h('span.zname', icon(n.dir ? 'folder' : kindOf({ name: n.name, mime: '' }).ic), ' ', n.name), n.dir ? null : h('small.muted', ' · ' + bytes(n.size)));
+      box._n = n;
+      boxes.push(box);
+      const kids = n.dir ? h('div.zkids', { hidden: depth > 0 || null }) : null;
+      const open = n.dir ? iconBtn(depth > 0 ? 'chevron-right' : 'chevron-down', t('unzip_inside'), (btn2) => { kids.hidden = !kids.hidden; btn2.setAttribute('icon', kids.hidden ? 'chevron-right' : 'chevron-down'); }) : h('span.zsp');
+      if (n.dir) {
+        // a folder ticked takes everything inside it: its boxes show it and wait
+        box.addEventListener('change', () => kids.querySelectorAll('sav-checkbox').forEach((c) => { c.checked = box.checked; c.disabled = box.checked; }));
+        for (const k of sorted2(n)) kids.append(row(k, depth + 1));
+      }
+      return h('div.zitem', h('div.zrow', { style: `padding-left:${depth * 1.1}rem` }, open, box), kids);
+    };
+    const sorted2 = (n) => [...n.kids.values()].sort((x, y) => (y.dir - x.dir) || x.name.localeCompare(y.name, getLang(), { numeric: true }));
+    const list = h('div.zlist', sorted2(top).map((k) => row(k, 0)));
+    state.chosen = () => boxes.filter((b) => b.checked && !b.disabled).map((b) => b._n.path);
+    return list;
   }
 
   function colorDialog(x) {
@@ -1652,12 +1746,13 @@ export async function home(root, a, b, c) {
         appFor(f) && live ? primary(t('open_in', { app: NAMES[appFor(f)] }), { size: 'sm', icon: 'external-link', onclick: () => openApp(f) }) : null,
         pdf(f) ? primary(t('pdf_open'), { size: 'sm', icon: 'external-link', onclick: () => openPdf(f) }) : null,
         live && canEditMedia(f) ? btn(h('span.lbl', t('edit_media')), { size: 'sm', icon: 'sliders-horizontal', label: t(kindOf(f).k === 'video' ? 'edit_video' : 'edit_image'), onclick: () => editMedia(f, d) }) : null,
-        live && isZip(f) && can(f, 'read') ? btn(h('span.lbl', t('unzip')), { size: 'sm', icon: 'file-archive', label: t('unzip'), onclick: () => { d.hide(); unzipFiles([f]); } }) : null,
+        live && isZip(f) && can(f, 'read') ? btn(h('span.lbl', t('unzip_short')), { size: 'sm', icon: 'file-archive', label: t('unzip', { name: zipBase(f) }), title: t('unzip', { name: zipBase(f) }), onclick: () => { d.hide(); unzipFiles([f]); } }) : null,
+        live && isZip(f) && can(f, 'read') ? btn(h('span.lbl', t('unzip_to')), { size: 'sm', icon: 'folder-output', label: t('unzip_to'), onclick: () => { d.hide(); unzipDialog([f]); } }) : null,
         btn(t('download'), { size: 'sm', icon: 'download', onclick: () => download(f) }),
         can(f, 'delete') && live ? btn(t('to_trash'), { size: 'sm', icon: 'trash', variant: 'danger', appearance: 'outline', onclick: () => { d.hide(); trash([f.id]); } }) : null,
         live ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', square: true, size: 'sm' }), () => menuOf(f), { placement: 'top-end', label: f.name }) : null],
       menu: (f, d) => [appFor(f) && live ? ['external-link', t('open_in', { app: NAMES[appFor(f)] }), () => openApp(f)] : null, pdf(f) ? ['external-link', t('pdf_open'), () => openPdf(f)] : null,
-        live && can(f, 'read') && convertible(f) ? ['arrow-right-left', t('cv_with'), () => convertWith([f])] : null, live && can(f, 'read') && compressible(f) ? ['shrink', t('cp_with'), () => compressWith([f])] : null, live && isZip(f) && can(f, 'read') ? ['file-archive', t('unzip'), () => { d.hide(); unzipFiles([f]); }] : null, ['download', t('download'), () => download(f)], 'nav',
+        live && can(f, 'read') && convertible(f) ? ['arrow-right-left', t('cv_with'), () => convertWith([f])] : null, live && can(f, 'read') && compressible(f) ? ['shrink', t('cp_with'), () => compressWith([f])] : null, ...(live && isZip(f) && can(f, 'read') ? [['file-archive', t('unzip', { name: zipBase(f) }), () => { d.hide(); unzipFiles([f]); }], ['folder-output', t('unzip_to'), () => { d.hide(); unzipDialog([f]); }]] : []), ['download', t('download'), () => download(f)], 'nav',
         ...(can(f, 'delete') && live ? ['-', ['trash', t('to_trash'), () => { d.hide(); trash([f.id]); }, { danger: true }]] : []), '-', ['x', t('close'), () => d.hide()]],
     });
   }

@@ -17,7 +17,7 @@ In this order:
 - **Open** a folder; [[preview]] a file; [[icon:external-link|Open in SavDocuments]] (or another app) for the files of SavOffice; [[icon:external-link|View or edit in SavPdfs]] for a PDF.
 - **Show in its folder**, in Recent, Starred and the search results.
 - [[rename]], [[icon:sliders-horizontal|Edit the picture]] or **Edit the video** (see [Edit pictures and videos](help:savdrive/edit-media)), [[icon:palette|Colour]] (folders), [[star]] or **Remove from starred**.
-- [[move]], [[copy]], [[cut]], **Paste here** (on a folder, after a copy or a cut), [[icon:copy-plus|Duplicate]] (files), [[icon:file-archive|Extract here]] (ZIP, see [Extract a ZIP](help:savdrive/extract-zip)).
+- [[move]], [[copy]], [[cut]], **Paste here** (on a folder, after a copy or a cut), [[icon:copy-plus|Duplicate]] (files), [[icon:file-archive|Extract here]] and [[icon:folder-output|Extract to…]] (ZIP, see [Extract a ZIP](help:savdrive/extract-zip)).
 - [[icon:user-plus|Share with people]] (or **Manage people and levels**), [[icon:link|Share with a link]] (or **Manage the link**), [[icon:send|Temporary link]], [[comments]].
 - [[download]] (a folder: **Download (ZIP)**), [[icon:info|Information]].
 - [[to-trash]], last.

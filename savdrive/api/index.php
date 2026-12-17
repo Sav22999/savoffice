@@ -1450,10 +1450,10 @@ switch ($r) {
         send_json(['ok' => true, 'archive' => $list]);
 
     case 'unzip.start':
-        // A ZIP extracted here by the server (lib/unzip.php), into a folder next to it: who can read it and add there
+        // A ZIP extracted by the server (lib/unzip.php): next to it or into a folder chosen (to), in a folder of its own or not (into)
         $u = writer();
         require_once __DIR__ . '/../lib/unzip.php';
-        send_json(['ok' => true] + unzip_start($u, reach_node($u, body()['id'] ?? '', 'read', 'file')));
+        send_json(['ok' => true] + unzip_start($u, reach_node($u, body()['id'] ?? '', 'read', 'file'), body()));
 
     case 'unzip.step':
         $u = writer();

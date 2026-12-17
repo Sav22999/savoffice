@@ -1,7 +1,13 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.31';
+export const VERSION = '1.2.32';
 
 export const CHANGES = [
+  {
+    v: '1.2.32', date: '2026-12-18', items: [
+      ['Extract to…: choose the folder, whether the files go into a folder named as the ZIP or straight in, and all the ZIP or only some of its files and folders', 'Estrai…: scegli la cartella, se i file vanno in una cartella con il nome dello ZIP o direttamente lì, e tutto lo ZIP o solo alcuni suoi file e cartelle'],
+      ['«Extract here» says the folder it makes, and always makes it (before, a ZIP holding only one folder gave that folder, whatever its name)', '«Estrai qui» dice la cartella che crea, e la crea sempre (prima uno ZIP con una sola cartella dava quella cartella, qualunque fosse il suo nome)'],
+    ],
+  },
   {
     v: '1.2.31', date: '2026-12-18', items: [
       ['Extract here: a ZIP is extracted right in the drive by the server, into a folder next to it, without downloading it and uploading the files again', 'Estrai qui: uno ZIP si estrae direttamente nel drive dal server, in una cartella accanto, senza scaricarlo e ricaricare i file'],

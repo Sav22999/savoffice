@@ -119,9 +119,12 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
   decompressed in memory, at most 4 seconds). At most 5000 entries are listed (totals count up to 100 000); archives
   with a password show the names when they can; 7z is not readable (its index is compressed). The list is kept as
   `<bkey>.a.json`, deleted with the file. Who can read the file can read the list; in the trash only its owner.
-- **Extracting a ZIP** (`lib/unzip.php`, `assets/drive.js` `unzipFiles`): «Extract here» (menu, selection, preview) has the
-  server extract it into a folder next to it (or in My drive when the person cannot add there; when everything inside is
-  in one folder, that folder): `unzip.start` reads the central directory (ZIP64 too) and checks space and number of files,
+- **Extracting a ZIP** (`lib/unzip.php`, `assets/drive.js` `unzipFiles`, `unzipDialog`): «Extract here into “Name”»
+  (menu, selection, preview) has the server extract it into a new folder named as the ZIP, next to it (or in My drive when
+  the person cannot add there; a ZIP that holds only a folder of that name gives its content, never a folder in a folder);
+  «Extract to…» chooses the folder (`to`) and whether to make that folder or put the content straight in (`into: here`:
+  folders with the same name are joined, files get " (2)") and, for one ZIP, only some of its paths (`only`, ticked in its
+  list from `node.archive`; each comes without the folders above it): `unzip.start` reads the central directory (ZIP64 too) and checks space and number of files,
   `unzip.step` works ~4 s or 256 MB at a time until done (asked again by the page, so no time limit of the hosting is
   met), `unzip.cancel` stops (what is done stays). Stored and deflated entries, inflated 16 KB at a time, each checked
   against its CRC-32 and size; names cleaned piece by piece (no "..", no links); encrypted entries, other methods and
