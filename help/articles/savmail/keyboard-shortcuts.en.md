@@ -25,7 +25,7 @@ Open the list of shortcuts from the menu of your picture, at the top right, with
 | [[key:Alt+Shift+U]] | Mark as unread (and close the message) |
 | [[key:Esc]] | Close the message, or let the chosen ones go |
 
-Replying, archiving and deleting apply to the open message, or to the messages chosen in the list.
+Replying, archiving and deleting apply to the open message (in its [own window](help:savmail/read-messages) too), or to the messages chosen in the list.
 
 > [!note]
 > Letters alone do nothing: a shortcut with a letter always needs [[key:Alt+Shift]] (on a Mac ⌥⇧). So you cannot delete or archive by mistake while typing somewhere else.

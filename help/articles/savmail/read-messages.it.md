@@ -3,13 +3,15 @@ title: Leggere i messaggi
 summary: Aprire un messaggio, vedere mittente e destinatari, i link, le immagini, gli allegati, e annullare l’iscrizione a una lista.
 category: create
 order: 10
-keywords: leggere, aprire messaggio, email, mittente, destinatari, link, annulla iscrizione, newsletter, letto, non letto
+keywords: leggere, aprire messaggio, doppio clic, finestra, email, mittente, destinatari, link, annulla iscrizione, newsletter, letto, non letto
 ---
 
 ## Aprire un messaggio
 
 1. Scegli una cartella nel menu a sinistra.
 2. Premi un messaggio dell’elenco. Su un computer si apre a destra; sui telefoni prende tutto lo schermo.
+
+Per leggerlo più comodamente premilo due volte: si apre in una finestra dedicata, più grande, con gli stessi pulsanti e le stesse scorciatoie. Si chiude con [[key:Esc]]. La trovi anche nel clic destro sul messaggio, con **Apri in una finestra**. Sui telefoni non serve: il messaggio occupa già tutto lo schermo.
 
 Aprendolo, il messaggio diventa letto: perde il grassetto e il numero dei messaggi da leggere scende.
 

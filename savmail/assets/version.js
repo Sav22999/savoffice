@@ -1,7 +1,13 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.1';
+export const VERSION = '1.0.2';
 
 export const CHANGES = [
+  {
+    v: '1.0.2', date: '2026-12-17', items: [
+      ['A double click on a message opens it in a window of its own, larger, with the same buttons and the same keys. It is also in the right click: «Open in a window»', 'Un doppio clic su un messaggio lo apre in una finestra dedicata, più grande, con gli stessi pulsanti e le stesse scorciatoie. È anche nel clic destro: «Apri in una finestra»'],
+      ['Outlook, Hotmail and Live addresses can be connected, with Microsoft’s own sign-in: SavMail never sees your password', 'Gli indirizzi Outlook, Hotmail e Live si possono collegare, con l’accesso di Microsoft: SavMail non vede mai la tua password'],
+    ],
+  },
   {
     v: '1.0.1', date: '2026-12-16', items: [
       ['Two-step verification: in the settings, under Account, you can ask for a second confirmation when you sign in to SavOffice with email and password, with a passkey (fingerprint, face, security key) or the code of an authenticator app. It holds in every app, with recovery codes for when you lose your phone', 'Verifica in due passaggi: nelle impostazioni, in Account, puoi chiedere una seconda conferma quando entri in SavOffice con email e password, con una passkey (impronta, volto, chiave di sicurezza) o il codice di un’app. Vale in tutte le app, con codici di recupero se perdi il telefono'],

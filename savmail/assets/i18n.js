@@ -192,7 +192,7 @@ const T = {
   indent_more: ['Increase indent', 'Aumenta rientro'], indent_less: ['Decrease indent', 'Riduci rientro'], hr: ['Horizontal line', 'Linea orizzontale'], undo: ['Undo', 'Annulla'], redo: ['Redo', 'Ripeti'],
   more: ['More', 'Altro'],
   open: ['Open', 'Apri'], n_selected: ['{n} chosen', '{n} selezionati'],
-  new_tab: ['Open in a new tab', 'Apri in una nuova scheda'], preview: ['Preview', 'Anteprima'], open_inbox_m: ['Open the inbox', 'Apri la posta in arrivo'],
+  open_win: ['Open in a window', 'Apri in una finestra'], new_tab: ['Open in a new tab', 'Apri in una nuova scheda'], preview: ['Preview', 'Anteprima'], open_inbox_m: ['Open the inbox', 'Apri la posta in arrivo'],
   drop_attach: ['Drop the files to attach them', 'Rilascia i file per allegarli'], drop_attach_t: ['Any kind of file, up to 20 MB in all', 'File di ogni tipo, fino a 20 MB in tutto'],
   quote: ['Quote', 'Citazione'], link: ['Link', 'Link'], link_address: ['Address of the link', 'Indirizzo del link'], clear_format: ['Clear formatting', 'Cancella formattazione'], attach: ['Attach files', 'Allega file'],
   send: ['Send', 'Invia'], save_draft: ['Save draft', 'Salva bozza'], discard: ['Discard', 'Scarta'], discard_q: ['Discard this message?', 'Scartare questo messaggio?'],

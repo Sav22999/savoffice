@@ -3,13 +3,15 @@ title: Read your messages
 summary: Open a message, see the sender and recipients, the links, the pictures, the attachments, and unsubscribe from a list.
 category: create
 order: 10
-keywords: read, open message, email, sender, recipients, links, unsubscribe, newsletter, read, unread
+keywords: read, open message, email, sender, recipients, links, unsubscribe, newsletter, read, unread, double click, window
 ---
 
 ## Open a message
 
 1. Choose a folder in the menu on the left.
 2. Press a message in the list. On a computer it opens on the right; on phones it takes the whole screen.
+
+To read it more comfortably, press it twice: it opens in a window of its own, larger, with the same buttons and the same shortcuts. [[key:Esc]] closes it. It is also in the right click on the message, as **Open in a window**. On phones there is no need: the message already takes the whole screen.
 
 When you open it, the message becomes read: it loses the bold and the number of unread messages goes down.
 

@@ -73,12 +73,12 @@ export function drop(trigger, items, o = {}) {
   return d;
 }
 export const dropBtn = (ic, label, items, o = {}) => drop(h('sav-button', { icon: ic, label: o.text ? null : label, title: label, caret: o.caret !== false, appearance: o.appearance || 'ghost', variant: o.variant || 'neutral', size: o.size || 'sm' }, o.text ? h('span.lbl', label) : null), items, { label, ...o });
-/** A menu at a point (right click). */
+/** A menu at a point (right click). Inside the dialog on top, if there is one: outside a modal dialog nothing can be pressed. */
 export function menuAt(x, y, items, o = {}) {
   document.querySelector('.ctxm')?.remove();
   const d = fillMenu(h('sav-dropdown.ctxm', { 'sheet-on-mobile': true, placement: 'bottom-start', style: `left:${x}px;top:${y}px`, label: o.label }, h('span', { slot: 'trigger' })), items);
   d.addEventListener('sav-hide', () => setTimeout(() => d.remove(), 250));
-  document.body.append(d);
+  ([...document.querySelectorAll('sav-dialog[open]')].pop() || document.body).append(d);
   requestAnimationFrame(() => d.show());
   return d;
 }

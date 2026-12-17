@@ -25,7 +25,7 @@ Apri l’elenco delle scorciatoie dal menu della tua immagine, in alto a destra,
 | [[key:Alt+Shift+U]] | Segna come non letto (e chiudi il messaggio) |
 | [[key:Esc]] | Chiudi il messaggio, o togli la scelta |
 
-Rispondere, archiviare ed eliminare valgono per il messaggio aperto, oppure per i messaggi scelti nell’elenco.
+Rispondere, archiviare ed eliminare valgono per il messaggio aperto (anche nella sua [finestra dedicata](help:savmail/read-messages)), oppure per i messaggi scelti nell’elenco.
 
 > [!note]
 > Le lettere da sole non fanno nulla: una scorciatoia con una lettera vuole sempre [[key:Alt+Shift]] (sul Mac ⌥⇧). Così non rischi di eliminare o archiviare per sbaglio mentre scrivi altrove.

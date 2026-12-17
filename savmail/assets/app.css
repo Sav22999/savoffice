@@ -207,6 +207,10 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --sav-button-heigh
 .unsub { margin-top: 1rem; display: flex; align-items: center; gap: .3rem; } .rquick { display: flex; gap: .5rem; margin-top: 1.4rem; flex-wrap: wrap; }
 .mfab { display: none; }
 .mfab { display: none; }
+/* the message in a window of its own (a double click): its subject is the title, its bar stays while the text scrolls */
+.msgdlg::part(body) { padding: 0; overflow: hidden; display: flex; flex-direction: column; } .msgdlg::part(header) { padding-bottom: .6rem; } .msgdlg::part(title) { overflow-wrap: anywhere; }
+.mwin { display: flex; flex-direction: column; height: 52rem; min-height: 0; flex: 0 1 auto; } .mwin .rtool { border-top: 1px solid var(--sav-color-border); }
+.mwin .rtitle, .mwin .rback, .mwin .rbsep { display: none; }
 /* tablets and phones: the menu in a drawer from the bar */
 @media (max-width: 900px) {
   .hbody > .hside { display: none; } .hbody { grid-template-columns: minmax(0, 1fr); } .home.app.noside .mmenu { display: none; }

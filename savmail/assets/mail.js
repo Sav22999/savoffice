@@ -8,6 +8,7 @@
  *   <mailbox>/<folder>  one folder of one mailbox.
  * Every row knows its mailbox and folder (a, f), so the actions work the same in both kinds of view.
  * On phones one pane at a time: the list, or the message; the folders in a drawer.
+ * A double click on a message opens it in a window of its own, larger, over the list (openWindow).
  */
 import { btn, confirm, dialog, drop, dropBtn, empty, errText, fail, face, h, icon, iconBtn, menuAt, mobile, put, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
@@ -24,6 +25,8 @@ const enc = encodeURIComponent;
 
 /** The state of the screen; it lives as long as the page (coming back from the settings keeps the folders). */
 const M = { filter: '', view: null, rows: [], buf: {}, total: 0, sel: new Set(), open: null, q: '', loading: false, more: false, page: 0, gen: 0 };
+/** The message in a window of its own: {m, d: the dialog, show, on}, or null. One at a time. */
+let win = null;
 
 function fmtDate(iso) {
   if (!iso) return '';
@@ -115,8 +118,9 @@ async function act(kind, list = picked(), extra = {}) {
     else if (kind === 'move') await api('ml.move', { a: g.a, f: g.f, uids: g.uids, to: extra.to });
     else if (kind === 'delete') await api('ml.delete', { a: g.a, f: g.f, uids: g.uids });
   }
-  const ks = new Set(list.map(key));
+  const ks = new Set(list.map(key)), inWin = win && ks.has(key(win.m));
   if (gone) {
+    if (inWin) win.d.hide();
     const idx = M.rows.findIndex((m) => ks.has(key(m)));
     M.rows = M.rows.filter((m) => !ks.has(key(m)));
     if (M.total !== null) M.total = Math.max(0, M.total - list.length);
@@ -128,7 +132,9 @@ async function act(kind, list = picked(), extra = {}) {
     M.sel.clear();
     toast(t(kind === 'delete' ? 'deleted_n' : 'moved_n', { n: list.length }), 'success');
   } else for (const m of M.rows) if (ks.has(key(m))) m[kind] = !!extra.on;
+  if (!gone && inWin) win.m[kind] = !!extra.on;
   if (M.open && ks.has(key(M.open))) M.open[kind] = !!extra.on;
+  if (kind === 'flagged') document.querySelectorAll('.reader').forEach((r) => { if (ks.has(r.dataset.k)) r.star(!!extra.on); });
   drawList();
   refreshCounts();
 }
@@ -296,8 +302,14 @@ function row(m) {
   el.soMenu = (e) => msgItems(M.sel.has(k) && M.sel.size > 1 ? picked() : [m], at(e, el), { open: true });
   el.addEventListener('click', (e) => {
     if (e.shiftKey || e.metaKey || e.ctrlKey) { M.sel.has(k) ? M.sel.delete(k) : M.sel.add(k); markSel(); return; }
+    if (e.detail > 1) return; // the second press of a double click: the first one has already opened it
     if (m.draft || (S.folders[m.a]?.list?.find((f) => f.raw === m.f)?.role === 'drafts')) { openDraft(m); return; }
     openMessage(m);
+  });
+  el.addEventListener('dblclick', (e) => {
+    if (onePane() || e.shiftKey || e.metaKey || e.ctrlKey || isDraft(m) || e.target.closest('.rpick, .rstar')) return;
+    getSelection()?.removeAllRanges(); // the word that a double click selects
+    openWindow(m);
   });
   el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
   return el;
@@ -310,14 +322,14 @@ function row(m) {
  */
 function msgItems(list, pos, o = {}) {
   const one = list.length === 1, m = list[0], draft = one && isDraft(m), all = (r) => list.every((x) => roleOf(x) === r);
-  const starBtn = () => o.reader && els?.read.querySelector('sav-tooltip:has([icon="star"])')?.on?.(!!M.open?.flagged);
   return [
     o.open && one ? ['folder-open', t('open'), () => (draft ? openDraft(m) : openMessage(m))] : null,
+    o.open && one && !draft && !onePane() ? ['mail-open', t('open_win'), () => openWindow(m)] : null,
     o.open && one && !draft ? ['app-window', t('new_tab'), () => window.open(`${location.pathname}${location.search}#/m/${enc(m.a)}/${enc(m.f)}/${m.uid}`, '_blank', 'noopener')] : null,
     one ? '-' : { head: t('n_selected', { n: list.length }) },
     one && !draft ? ['reply', t('reply'), () => openCompose({ mode: 'reply', msg: m })] : null, one && !draft ? ['reply-all', t('reply_all'), () => openCompose({ mode: 'all', msg: m })] : null, one && !draft ? ['forward', t('forward'), () => openCompose({ mode: 'forward', msg: m })] : null, one && !draft ? '-' : null,
-    list.every((x) => x.seen) ? ['mail', t('mark_unread'), () => act('seen', list, { on: false }).then(() => { if (o.reader) closeMessage(); }).catch(fail)] : ['mail-open', t('mark_read'), () => act('seen', list, { on: true }).catch(fail)],
-    list.every((x) => x.flagged) ? ['star-off', t('unstar'), () => act('flagged', list, { on: false }).then(starBtn).catch(fail)] : ['star', t('star'), () => act('flagged', list, { on: true }).then(starBtn).catch(fail)], '-',
+    list.every((x) => x.seen) ? ['mail', t('mark_unread'), () => act('seen', list, { on: false }).then(() => { if (o.reader) shut(m); }).catch(fail)] : ['mail-open', t('mark_read'), () => act('seen', list, { on: true }).catch(fail)],
+    list.every((x) => x.flagged) ? ['star-off', t('unstar'), () => act('flagged', list, { on: false }).catch(fail)] : ['star', t('star'), () => act('flagged', list, { on: true }).catch(fail)], '-',
     ['folder-input', t('move_to') + '…', () => menuAt(pos.x, pos.y, moveItems(list), { label: t('move_to') }), { disabled: new Set(list.map((x) => x.a)).size !== 1 }],
     ['archive', t('archive'), () => act('move', list, { to: 'archive' }).catch(fail), { disabled: all('archive') }], ['octagon-alert', t('spam'), () => act('move', list, { to: 'junk' }).catch(fail), { disabled: all('junk') }], '-',
     all('trash') ? ['trash-2', t('delete_forever'), () => act('delete', list).catch(fail), { danger: true }] : ['trash', t('delete'), () => act('delete', list).catch(fail), { danger: true }],
@@ -421,6 +433,24 @@ function showReader(content) {
   else put(els.read, content);
 }
 
+/** On phones the list and the message take turns: there the message is already as large as the screen, no window for it. */
+const onePane = () => matchMedia('(max-width: 760px)').matches;
+
+/** A message from its mailbox, which marks it as read. A double click is a click too: the pane and the window then wait for the same answer. */
+let asked = null;
+function ask(m) {
+  const k = key(m);
+  if (asked?.k === k) return asked.p;
+  const images = prefs().images === 'always' || prefs().imgFrom?.includes(m.from?.email);
+  const p = api('ml.msg', null, { a: m.a, f: m.f, uid: m.uid, images: images ? 1 : '' }).then((r) => {
+    const inList = M.rows.find((x) => key(x) === k);
+    if (inList && !inList.seen) { inList.seen = true; els.list.querySelector(`.mrow[data-k="${CSS.escape(k)}"]`)?.classList.remove('unread'); refreshCounts(); }
+    return r.message;
+  }).finally(() => { if (asked?.p === p) asked = null; });
+  asked = { k, p };
+  return p;
+}
+
 async function openMessage(m, fromUrl = false) {
   M.open = { ...m };
   els.list.querySelectorAll('.mrow.active').forEach((r) => r.classList.remove('active'));
@@ -431,18 +461,44 @@ async function openMessage(m, fromUrl = false) {
   // on phones the message is a step of its own: Back closes it
   if (mobile() && !fromUrl && !history.state?.ml) history.pushState({ ml: 1 }, '', location.href);
   showReader(h('div.rload', h('sav-spinner')));
-  const images = prefs().images === 'always' || prefs().imgFrom?.includes(m.from?.email);
   try {
-    const r = await api('ml.msg', null, { a: m.a, f: m.f, uid: m.uid, images: images ? 1 : '' });
+    const got = await ask(m);
     if (!M.open || key(M.open) !== key(m)) return;
-    Object.assign(M.open, r.message);
-    const inList = M.rows.find((x) => key(x) === key(m));
-    if (inList && !inList.seen) { inList.seen = true; els.list.querySelector(`.mrow[data-k="${CSS.escape(key(m))}"]`)?.classList.remove('unread'); refreshCounts(); }
+    Object.assign(M.open, got);
     showReader(reader(M.open));
   } catch (e) {
     if (e.code === 'vault_locked') { dispatchEvent(new Event('savmail-locked')); return; }
     showReader(h('div.rempty', empty('circle-alert', errText(e), e.data?.server || '', btn(t('retry'), { onclick: () => openMessage(m, true) }))));
   }
+}
+
+/** Where a message is read: the pane beside the list, or the window (openWindow). on: whether it still shows this one. */
+const pane = { show: showReader, on: (m) => M.open === m };
+
+/** The message in a window of its own, over the list, with the same bar and the same keys: a double click on its row, or its menu. */
+async function openWindow(m) {
+  if (win) return;
+  const box = h('div.mwin'), w = win = { m: { ...m }, show: (c) => put(box, c), on: (x) => win === w && w.m === x };
+  w.d = dialog({ title: m.subject || t('no_subject'), width: '64rem', cls: 'msgdlg', body: box, onclose: () => { if (win === w) win = null; } });
+  const load = async () => {
+    w.show(h('div.rload', h('sav-spinner')));
+    try {
+      // the click before the double click has asked for it, or it is already in the pane
+      const got = M.open && key(M.open) === key(m) && M.open.html !== undefined ? M.open : await ask(m);
+      if (win !== w) return;
+      w.show(reader(Object.assign(w.m, got), w));
+    } catch (e) {
+      if (e.code === 'vault_locked') { dispatchEvent(new Event('savmail-locked')); return; }
+      w.show(h('div.rempty', empty('circle-alert', errText(e), e.data?.server || '', btn(t('retry'), { onclick: load }))));
+    }
+  };
+  await load();
+}
+
+/** A message marked as unread closes wherever it is open. */
+function shut(m) {
+  if (win && key(win.m) === key(m)) win.d.hide();
+  if (M.open && key(M.open) === key(m)) closeMessage();
 }
 
 function closeMessage() {
@@ -468,7 +524,8 @@ img{max-width:100%;height:auto}table{max-width:100%}pre{white-space:pre-wrap}blo
 a{color:#7a5600}.plain{white-space:pre-wrap;font:inherit}.plain .q{color:#7a7262}</style><style>${m.css || ''}</style></head><body>${m.html || ''}</body></html>`;
 }
 
-function reader(m) {
+/** The message as it is read, in the pane or in its window (w). */
+function reader(m, w = pane) {
   const a = acc(m.a);
   const frame = h('iframe.rframe', { sandbox: 'allow-same-origin allow-popups allow-popups-to-escape-sandbox', referrerpolicy: 'no-referrer', title: m.subject || t('message'), srcdoc: frameDoc(m) });
   const fit = () => { try { const d = frame.contentDocument; if (!d?.body) return; frame.style.height = Math.max(90, Math.ceil(d.body.getBoundingClientRect().height)) + 'px'; } catch { /* not ready */ } };
@@ -478,6 +535,7 @@ function reader(m) {
       const d = frame.contentDocument;
       new ResizeObserver(fit).observe(d.body);
       d.querySelectorAll('img').forEach((i) => i.addEventListener('load', fit));
+      if (w !== pane) d.addEventListener('keydown', (e) => { if (e.key === 'Escape') w.d.hide(); }); // the keys pressed in the frame do not reach the window
       // a mailto: link writes a message here; the others open in a new tab without saying where they come from
       d.addEventListener('click', (e) => { const l = e.target.closest?.('a[href]'); if (!l) return; const href = l.getAttribute('href'); if (/^mailto:/i.test(href)) { e.preventDefault(); openCompose({ mode: 'new', a: m.a, to: decodeURIComponent(href.slice(7).split('?')[0]) }); } });
     } catch { /* nothing to watch */ }
@@ -485,8 +543,7 @@ function reader(m) {
   const showImages = async (always) => {
     if (always === 'sender') await setPrefs({ imgFrom: [...new Set([...(prefs().imgFrom || []), m.from?.email].filter(Boolean))].slice(-300) });
     const r = await api('ml.msg', null, { a: m.a, f: m.f, uid: m.uid, images: 1, peek: 1 });
-    Object.assign(M.open, r.message, { imagesShown: true });
-    showReader(reader(M.open));
+    if (w.on(m)) w.show(reader(Object.assign(m, r.message, { imagesShown: true }), w));
   };
   if (prefs().images === 'always' || prefs().imgFrom?.includes(m.from?.email)) m.imagesShown = true;
   const held = m.held > 0 && !m.imagesShown ? h('sav-alert.held', { variant: 'neutral', appearance: 'soft' }, h('sav-icon', { name: 'image-off', slot: 'icon' }),
@@ -510,8 +567,8 @@ function reader(m) {
     ['octagon-alert', t('spam'), () => act('move', [m], { to: 'junk' }), {}, 2],
     [...(roleOf(m) === 'trash' ? ['trash-2', t('delete_forever')] : ['trash', t('delete')]), () => act('delete', [m]), { kbd: '#' }, 8],
     '-',
-    ['mail', t('mark_unread'), async () => { await act('seen', [m], { on: false }); closeMessage(); }, { kbd: 'Alt+Shift+U' }, 5],
-    ['star', t(m.flagged ? 'unstar' : 'star'), () => act('flagged', [m], { on: !m.flagged }).then(() => starTip.on(m.flagged)), {}, 3],
+    ['mail', t('mark_unread'), async () => { await act('seen', [m], { on: false }); shut(m); }, { kbd: 'Alt+Shift+U' }, 5],
+    ['star', t(m.flagged ? 'unstar' : 'star'), () => act('flagged', [m], { on: !m.flagged }), {}, 3],
     ['move', t('move_to'), null, {}, 1],
   ].map((it) => ({ it, rank: it[4], el: it === '-' ? h('span.tsep') : it[0] === 'move' ? moveMenu(() => [m]) : it[0] === 'star' ? starTip : iconBtn(it[0], it[1], it[2], it[3]) }));
   const row = h('div.rtools', tools.map((x) => x.el));
@@ -541,7 +598,7 @@ function reader(m) {
       h('a.attd', { href: attUrl(m, x), download: x.name, title: t('download'), 'aria-label': `${t('download')} ${x.name}` }, icon('download'))),
     // its right click: the same two things as its press and its arrow
     { soMenu: () => [['eye', t('preview'), () => previewAtt(m, i)], ['download', t('download'), () => { const l = h('a', { href: attUrl(m, x), download: x.name }); document.body.append(l); l.click(); l.remove(); }]] })))) : null;
-  const art = h('article.reader',
+  const art = h('article.reader', { 'data-k': key(m) },
     tool,
     h('div.rscroll',
       h('h1.rtitle', m.subject || t('no_subject')),
@@ -554,6 +611,7 @@ function reader(m) {
       h('div.rquick', btn(t('reply'), { icon: 'reply', onclick: () => openCompose({ mode: 'reply', msg: m }) }), btn(t('forward'), { icon: 'forward', appearance: 'ghost', onclick: () => openCompose({ mode: 'forward', msg: m }) }))));
   // the right click on the message open (its text is in a frame of its own: there the browser's menu): what its bar does
   art.soMenu = (e) => msgItems([m], at(e, art), { reader: true });
+  art.star = starTip.on; // starred elsewhere (its row, the pane under the window): act
   return art;
 }
 
@@ -606,23 +664,26 @@ async function openDraft(m) {
 let inMenu = false;
 addEventListener('keydown', () => { inMenu = !!document.querySelector('sav-dropdown[open]'); }, true);
 function keys(e) {
-  if (inMenu || e.defaultPrevented || e.metaKey || e.ctrlKey || document.querySelector('sav-dialog[open]') || /^(input|textarea|sav-input|sav-chip-input)$/i.test(e.target.localName || '') || e.target.isContentEditable) return;
+  // over a dialog no key of the mail works, except in the window of a message: there they are about that message
+  const over = [...document.querySelectorAll('sav-dialog[open]')], w = win && over.length === 1 && over[0] === win.d ? win : null;
+  if (inMenu || e.defaultPrevented || e.metaKey || e.ctrlKey || (over.length && !w) || /^(input|textarea|sav-input|sav-chip-input)$/i.test(e.target.localName || '') || e.target.isContentEditable) return;
   // a letter is a shortcut only with ⌥⇧ (Alt+Shift), never alone: read from the key itself (on a Mac ⌥ changes the character)
   const L = e.altKey && e.shiftKey && /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : null;
   if ((e.altKey && !L) || (!L && /^[a-z]$/i.test(e.key))) return;
   const i = M.open ? M.rows.findIndex((x) => key(x) === key(M.open)) : -1;
-  const k = L || e.key;
+  const k = L || e.key, m = w ? w.m : M.open, list = w ? [w.m] : picked();
+  if (w && !/^([rafeu#]|Delete)$/.test(k)) return; // Escape closes the window by itself
   if (k === 'c') { e.preventDefault(); openCompose({ mode: 'new' }); }
   else if (k === '/') { e.preventDefault(); els.search.focus(); }
   else if (k === 'ArrowDown' && !L && M.rows[i + 1]) { e.preventDefault(); openMessage(M.rows[i + 1]); }
   else if (k === 'ArrowUp' && !L && i > 0) { e.preventDefault(); openMessage(M.rows[i - 1]); }
-  else if (!M.open && !M.sel.size) return;
-  else if (k === 'r' && M.open?.html !== undefined) openCompose({ mode: 'reply', msg: M.open });
-  else if (k === 'a' && M.open?.html !== undefined) openCompose({ mode: 'all', msg: M.open });
-  else if (k === 'f' && M.open?.html !== undefined) openCompose({ mode: 'forward', msg: M.open });
-  else if (k === 'e') act('move', picked(), { to: 'archive' }).catch(fail);
-  else if (k === '#' || k === 'Delete') act('delete').catch(fail);
-  else if (k === 'u' && M.open) act('seen', picked(), { on: false }).then(closeMessage).catch(fail);
+  else if (!m && !M.sel.size) return;
+  else if (k === 'r' && m?.html !== undefined) openCompose({ mode: 'reply', msg: m });
+  else if (k === 'a' && m?.html !== undefined) openCompose({ mode: 'all', msg: m });
+  else if (k === 'f' && m?.html !== undefined) openCompose({ mode: 'forward', msg: m });
+  else if (k === 'e') act('move', list, { to: 'archive' }).catch(fail);
+  else if (k === '#' || k === 'Delete') act('delete', list).catch(fail);
+  else if (k === 'u' && m) act('seen', list, { on: false }).then(() => shut(m)).catch(fail);
   else if (k === 'Escape') { if (M.sel.size) { M.sel.clear(); drawList(); } else if (M.open) closeMessage(); }
 }
 
