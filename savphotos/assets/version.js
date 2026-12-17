@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.6';
+export const VERSION = '1.3.7';
 export const CHANGES = [
+  {
+    v: '1.3.7', date: '2026-12-17', items: [
+      ['Downloads too follow the number of files at the same time chosen in Admin › Settings (before, always two). If the server asks to slow down, they wait and go on by themselves', 'Anche i download seguono il numero di file contemporanei scelto in Admin › Impostazioni (prima erano sempre due). Se il server chiede di rallentare, aspettano e riprendono da soli'],
+    ],
+  },
   {
     v: '1.3.6', date: '2026-12-17', items: [
       ['Backup: the note on what SavPhotos does after the upload shows only its title and opens with a click; it stays as you leave it', 'Backup: la nota su ciò che SavPhotos fa dopo il caricamento mostra solo il titolo e si apre con un clic; resta come la lasci'],
