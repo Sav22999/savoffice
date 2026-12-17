@@ -1,9 +1,9 @@
 /** Settings: a page of its own, one section at a time chosen on the side, as in the other apps of SavOffice. */
-import { btn, dialog, fail, h, mobile, put, select, toast } from './ui.js';
+import { btn, colorPop, dialog, fail, h, mobile, put, select, toast } from './ui.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { brand, credit, go, prefs, setPrefs, setUser, signOut, userMenu } from './account.js';
-import { BACKS, PATTERNS, isDark } from './model.js';
+import { BACKS, PATTERNS } from './model.js';
 import { download } from './files.js';
 import { sections } from './home.js';
 
@@ -35,7 +35,7 @@ export function settingsScreen(root, want = '') {
 
   // ---------------------------------------------------------------- the boards
   const boards = () => section(t('g_boards'), t('g_boards_t'),
-    row(t('def_bg'), null, select(null, BACKS.map((c) => [c, c, `background:${c};color:${isDark(c) ? '#fff' : '#111'}`]), p.bg || '#ffffff', (v) => save({ bg: v }), { ...md, 'aria-label': t('def_bg') })),
+    row(t('def_bg'), null, colorPop(t('def_bg'), p.bg || '#ffffff', (v) => { if (v) save({ bg: v }); }, { list: BACKS, placement: 'bottom-end' })),
     row(t('def_pat'), null, select(null, PATTERNS.map((k) => [k, t('pat_' + k)]), p.pat || 'dots', (v) => save({ pat: v }), { ...md, 'aria-label': t('def_pat') })),
     sw('penOnly', t('pen_only'), t('pen_only_t'), false), sw('pressure', t('pressure'), t('pressure_t')),
     row(t('smooth'), t('smooth_t'), h('sav-range', { min: 0, max: 0.85, step: 0.05, value: p.smooth ?? 0.45, 'aria-label': t('smooth'), onchange: (e) => save({ smooth: +e.currentTarget.value }) })),

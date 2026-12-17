@@ -56,6 +56,7 @@ With a board open, [[more]] › [[shortcuts]] (or [[key:Mod+?]]) shows the keys 
 
 | Keys | Action |
 |---|---|
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Search the actions |
 | [[key:Mod+?]] | Keyboard shortcuts |
 

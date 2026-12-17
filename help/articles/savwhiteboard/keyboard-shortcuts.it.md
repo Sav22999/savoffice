@@ -56,6 +56,7 @@ Con una lavagna aperta, [[more]] › [[shortcuts]] (oppure [[key:Mod+?]]) mostra
 
 | Tasti | Azione |
 |---|---|
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Cerca tra le azioni |
 | [[key:Mod+?]] | Scorciatoie da tastiera |
 
