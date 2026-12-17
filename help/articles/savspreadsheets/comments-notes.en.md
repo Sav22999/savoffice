@@ -16,6 +16,8 @@ Comments are seen by everyone who has the spreadsheet; notes only by you, also o
 
 Cells with a comment have a mark in the corner, and the [[comments]] button shows how many comments are open.
 
+Comments and notes go with their cell when you insert, delete or move rows and columns. If you delete the row or the column, the comment stays in the panel, marked **Deleted cell**; [[undo]] puts it back.
+
 ## In the Comments panel
 
 ![The Comments panel](img:savspreadsheets/comments-panel "A comment on a cell, with a reply")

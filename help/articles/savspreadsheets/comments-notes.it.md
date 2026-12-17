@@ -16,6 +16,8 @@ I commenti li vedono tutti quelli che hanno il foglio di calcolo; le note solo t
 
 Le celle con un commento hanno un segno nell’angolo, e il pulsante [[comments]] mostra quanti commenti sono aperti.
 
+I commenti e le note seguono la loro cella quando inserisci, elimini o sposti righe e colonne. Se elimini la riga o la colonna, il commento resta nel pannello con la scritta **Cella eliminata**; [[undo]] lo rimette al suo posto.
+
 ## Nel pannello Commenti
 
 ![Il pannello Commenti](img:savspreadsheets/comments-panel "Un commento su una cella, con una risposta")

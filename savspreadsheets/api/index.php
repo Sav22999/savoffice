@@ -218,9 +218,39 @@ function versions_allowed(array $d, string $role): bool
     return $role === 'owner' || (role_rank($role) >= role_rank('editor') && !has_rules(doc_data($d)));
 }
 
+/** Where the comments of cell $k go with a change of rows or columns: the same as markKey() in assets/model.js. */
+function mark_key(string $k, array $op): string
+{
+    if (preg_match('/^~([a-z0-9]{6})([A-Z]{1,2}[0-9]{1,7})$/', $k, $m)) return ($op['n'] ?? 0) > 0 && $m[1] === ($op['k'] ?? '') ? $m[2] : $k;
+    $p = cell_pos($k);
+    if (!$p) return $k;
+    if (!isset($op['mid'])) return shift_key($k, $op['a'], $op['at'], $op['n']) ?? '~' . ($op['k'] ?? '000000') . $k;
+    $i = $op['a'] === 'r' ? 0 : 1;
+    if ($p[$i] >= $op['lo'] && $p[$i] <= $op['hi']) $p[$i] += $p[$i] < $op['mid'] ? $op['hi'] - $op['mid'] + 1 : $op['lo'] - $op['mid'];
+    return col_name($p[1]) . $p[0];
+}
+
+/** Comments and personal notes (of everybody) go with the rows and columns that these applied changes moved, added or removed. */
+function move_comments(int $doc, array $done): void
+{
+    $moves = array_filter($done, fn($o) => $o['t'] === 'shift' || $o['t'] === 'marks');
+    if (!$moves) return;
+    $st = db()->prepare('SELECT id, block FROM ' . t('comments') . " WHERE doc_id = ? AND block <> ''");
+    $st->execute([$doc]);
+    $set = db()->prepare('UPDATE ' . t('comments') . ' SET block = ? WHERE id = ?');
+    foreach ($st->fetchAll() as $c) {
+        [$sid, $k] = explode('!', (string)$c['block'], 2) + ['', ''];
+        $to = $k;
+        foreach ($moves as $o) if ($o['s'] === $sid) $to = mark_key($to, $o);
+        if ($to === $k) continue;
+        // (the sheet always stays: it decides who may read the comment. The column holds 24 characters)
+        $set->execute([strlen("$sid!$to") <= 24 ? "$sid!$to" : "$sid!~", $c['id']]);
+    }
+}
+
 function comments_stamp(array $d, ?array $u): string
 {
-    $st = db()->prepare('SELECT CONCAT(COUNT(*), \'-\', COALESCE(MAX(id),0), \'-\', COALESCE(SUM(resolved),0)) FROM ' . t('comments') . ' WHERE doc_id = ? AND (private = 0 OR user_id = ?)');
+    $st = db()->prepare('SELECT CONCAT(COUNT(*), \'-\', COALESCE(MAX(id),0), \'-\', COALESCE(SUM(resolved),0), \'-\', COALESCE(SUM(CRC32(CONCAT(id, \':\', block))),0)) FROM ' . t('comments') . ' WHERE doc_id = ? AND (private = 0 OR user_id = ?)');
     $st->execute([$d['id'], $u ? $u['id'] : 0]);
     return (string)$st->fetchColumn();
 }
@@ -580,6 +610,7 @@ switch ($r) {
             if ($done) {
                 keep_version($d, (int)$u['id']);
                 $mine = save_ops($d, $doc, $title, $done, $client, (int)$u['id']);
+                move_comments((int)$d['id'], $done);
                 $applied = $done;
             }
             db()->commit();

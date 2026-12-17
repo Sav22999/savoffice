@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.30';
+export const VERSION = '1.1.31';
 
 export const CHANGES = [
+  {
+    v: '1.1.31', date: '2026-12-17', items: [
+      ['Comments and personal notes go with their cells when rows and columns are inserted, deleted or moved, by you or by the others. If the cell is deleted its comment stays in the panel, marked «Deleted cell», and Undo puts it back', 'Commenti e note personali seguono le loro celle quando righe e colonne vengono inserite, eliminate o spostate, da te o dagli altri. Se la cella viene eliminata il commento resta nel pannello, segnato «Cella eliminata», e Annulla lo rimette al suo posto'],
+    ],
+  },
   {
     v: '1.1.30', date: '2026-12-17', items: [
       ['Rows and columns can be moved from the right click on their header: a row up or down, a column left or right, also more than one together. Formulas go on reading the same cells, and height, width, merged cells, dropdowns and conditional formats go with them', 'Righe e colonne si possono spostare dal clic destro sulla loro intestazione: una riga sopra o sotto, una colonna a sinistra o a destra, anche più d’una insieme. Le formule continuano a leggere le stesse celle, e altezza, larghezza, celle unite, menu a tendina e formattazione condizionale le seguono'],

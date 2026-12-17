@@ -252,6 +252,23 @@ function shiftSheet(sh, axis, at, n) {
   if (sh.filter) { const r = shiftRange(sh.filter.r, axis, at, n); sh.filter = r ? { ...sh.filter, r } : null; }
 }
 
+/**
+ * Where the comments and notes of cell k go with a change of rows or columns: a shift, or {t: 'marks'}, which moves only
+ * them: {s, a, at, n, k} as a shift (how undo takes one back), {s, a, lo, mid, hi} as in moveOps. A cell that goes away
+ * leaves "~<tag><cell>" (tag: the k of the op), and the op that brings its line back with that tag puts them there again.
+ * The same as mark_key() in api/index.php.
+ */
+export function markKey(k, op) {
+  const gone = /^~([a-z0-9]{6})([A-Z]{1,2}\d{1,7})$/.exec(k), p = pos(k);
+  if (gone) return op.n > 0 && gone[1] === op.k ? gone[2] : k;
+  if (!p) return k;
+  if (!op.mid) return shiftKey(k, op.a, op.at, op.n) ?? `~${op.k || '000000'}${k}`;
+  const i = p[op.a === 'r' ? 0 : 1], j = i < op.lo || i > op.hi ? i : i < op.mid ? i + op.hi - op.mid + 1 : i - op.mid + op.lo;
+  return op.a === 'r' ? key(j, p[1]) : key(p[0], j);
+}
+/** The ops that bring the comments back where they were before these ones (cells and sheets: diffBack). */
+export const marksBack = (ops) => ops.filter((o) => o.t === 'shift' || o.t === 'marks').reverse().map((o) => (o.mid ? { ...o, mid: o.lo + o.hi - o.mid + 1 } : { t: 'marks', s: o.s, a: o.a, at: o.at, n: -o.n, ...(o.k ? { k: o.k } : {}) }));
+
 /** Applies one op to the workbook (mutates it). Returns the ids of the sheets it touched. */
 export function applyOp(book, op, setTitle) {
   const find = (id) => book.sheets.find((s) => s.id === id);
@@ -363,7 +380,7 @@ export const dropSheetInFormula = (f, name) => rewrite(f, (r) => (r.sheet && sam
  * sheet rewritten, in one list of ops that the server applies in this same order.
  */
 export function shiftOps(book, sid, axis, at, n) {
-  const sh = book.sheets.find((s) => s.id === sid), ops = [{ t: 'shift', s: sid, a: axis, at, n }];
+  const sh = book.sheets.find((s) => s.id === sid), ops = [{ t: 'shift', s: sid, a: axis, at, n, k: newId().slice(0, 6) }];
   for (const s of book.sheets) {
     const m = {};
     for (const [k, c] of Object.entries(s.cells)) {
@@ -469,6 +486,7 @@ export function moveOps(book, sid, axis, lo, mid, hi, first, { protect = false }
       if (JSON.stringify(cf) !== JSON.stringify(s.cf)) ops.push({ t: 'sheet', id: s.id, p: { cf } });
     }
   }
+  ops.push({ t: 'marks', s: sid, a: axis, lo, mid, hi });
   return ops;
 }
 /** A sheet renamed: the formulas of the whole workbook follow it. */

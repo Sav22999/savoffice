@@ -27,6 +27,7 @@ const T = {
   c_send: ["Comment", "Commenta"],
   c_resolve: ["Resolve", "Risolvi"],
   c_reopen: ["Reopen", "Riapri"],
+  c_gone: ["Deleted cell", "Cella eliminata"],
   c_goto: ["Go to the cell", "Vai alla cella"],
   c_none: ["No comments", "Nessun commento"],
   c_none_t: ["Select a cell or a range to comment on it.", "Seleziona una cella o un intervallo per commentarlo."],

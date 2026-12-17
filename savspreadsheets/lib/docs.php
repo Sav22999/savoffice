@@ -308,7 +308,7 @@ function ops_for(array $ops, array $doc, string $role, ?array $u): array
     $hidden = array_flip(hidden_sheets($doc, $role, $u));
     $out = [];
     foreach ($ops as $o) {
-        $sid = in_array($o['t'] ?? '', ['cells', 'shift'], true) ? ($o['s'] ?? '') : ($o['id'] ?? '');
+        $sid = in_array($o['t'] ?? '', ['cells', 'shift', 'marks'], true) ? ($o['s'] ?? '') : ($o['id'] ?? '');
         if ($sid !== '' && isset($hidden[$sid])) continue;
         // the rules changed: everybody reads the workbook again, with what they may now see and do
         if (($o['t'] ?? '') === 'sheet' && (isset($o['p']['perm']) || isset($o['p']['protect']))) { $out[] = ['t' => 'reload']; continue; }

@@ -466,11 +466,20 @@ function shift_sheet(array &$sh, string $axis, int $at, int $n): void
     }
 }
 
+/** The tag of a change of rows or columns, if it has one: ['k' => tag] */
+function clean_tag($k): array
+{
+    return is_string($k) && preg_match('/^[a-z0-9]{6}$/', $k) === 1 ? ['k' => $k] : [];
+}
+
 /**
  * Applies the changes of one browser to the workbook (already locked). The last change that arrives wins:
  *   {t:'cells', s, m: {A1: cell | null}}       cells written or emptied (null)
  *   {t:'shift', s, a: 'r'|'c', at, n}           rows or columns added (n > 0) or removed (n < 0) from at; formulas are
  *                                               rewritten by the browser, in the same changes, right after
+ *                                               (k: a tag, for the comments of the removed ones)
+ *   {t:'marks', s, a, at, n, k} or {t:'marks', s, a, lo, mid, hi}   only the comments and notes of a sheet go with rows or
+ *                                               columns: see move_comments() in api/index.php
  *   {t:'sheet', id, p: {…}}                     some parts of a sheet (name, colour, widths, merges, charts, rules…)
  *   {t:'addsheet', id, after, sheet}, {t:'delsheet', id}, {t:'movsheet', id, after}   after '' = first
  *   {t:'settings', s}, {t:'title', title}
@@ -517,8 +526,8 @@ function apply_ops(array &$doc, string &$title, array $ops, ?array $who = null):
     foreach (array_slice($ops, 0, 5000) as $op) {
         if (!is_array($op)) continue;
         $type = $op['t'] ?? '';
-        $sid = $type === 'cells' || $type === 'shift' ? ($op['s'] ?? '') : ($op['id'] ?? '');
-        if (in_array($type, ['cells', 'shift', 'sheet', 'delsheet', 'movsheet'], true) && !isset($pos[$sid])) continue;
+        $sid = in_array($type, ['cells', 'shift', 'marks'], true) ? ($op['s'] ?? '') : ($op['id'] ?? '');
+        if (in_array($type, ['cells', 'shift', 'marks', 'sheet', 'delsheet', 'movsheet'], true) && !isset($pos[$sid])) continue;
         $after = isset($op['after']) && valid_block_id($op['after']) ? $op['after'] : '';
         if ($type === 'cells') {
             $m = is_array($op['m'] ?? null) ? $op['m'] : [];
@@ -550,7 +559,20 @@ function apply_ops(array &$doc, string &$title, array $ops, ?array $who = null):
             $n = (int)clean_num($op['n'] ?? 0, -$max, $max, 0);
             if ($n === 0) continue;
             shift_sheet($doc['sheets'][$pos[$sid]], $axis, $at, $n);
-            $done[] = ['t' => 'shift', 's' => $sid, 'a' => $axis, 'at' => $at, 'n' => $n];
+            $done[] = ['t' => 'shift', 's' => $sid, 'a' => $axis, 'at' => $at, 'n' => $n] + clean_tag($op['k'] ?? null);
+        } elseif ($type === 'marks') {
+            if (!$owner && (!$editsSheet($sid) || locked_ranges($doc['sheets'][$pos[$sid]], $u))) { $reload = true; continue; }
+            $axis = ($op['a'] ?? '') === 'c' ? 'c' : 'r';
+            $max = $axis === 'r' ? MAX_ROWS : MAX_COLS;
+            if (isset($op['mid'])) {
+                [$lo, $mid, $hi] = array_map(fn($k) => (int)clean_num($op[$k] ?? 0, 0, $max, 0), ['lo', 'mid', 'hi']);
+                if ($lo < 1 || $mid <= $lo || $hi < $mid) continue;
+                $done[] = ['t' => 'marks', 's' => $sid, 'a' => $axis, 'lo' => $lo, 'mid' => $mid, 'hi' => $hi];
+            } else {
+                $n = (int)clean_num($op['n'] ?? 0, -$max, $max, 0);
+                if ($n === 0) continue;
+                $done[] = ['t' => 'marks', 's' => $sid, 'a' => $axis, 'at' => (int)clean_num($op['at'] ?? 0, 1, $max, 1), 'n' => $n] + clean_tag($op['k'] ?? null);
+            }
         } elseif ($type === 'sheet') {
             $p = clean_sheet_props(is_array($op['p'] ?? null) ? $op['p'] : [], $owner ? SHEET_PROPS : array_diff(SHEET_PROPS, RULE_PROPS));
             if (!$p) continue;

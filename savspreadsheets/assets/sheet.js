@@ -9,7 +9,7 @@ import { editText, formatValue, isDateFormat, LOCALES, loc, nowSerial, parseInpu
 
 /** What is typed and edited in the cells is always standard British English (formulas, numbers, dates); only what the cells show follows the language of the workbook. */
 const EN = LOCALES.en;
-import { applyOp, cleanCell, colName, inRange, DEF_H, DEF_W, diffBack, extent, FONT_STACK, key, MAX_COLS, MAX_ROWS, mergeAt, moveFormula, moveOps, newId, normalize, parseRange, pos, rangeStr, renameOps, sheetRef, shiftOps, snapshot, styleAt, uniqueName, words } from './model.js';
+import { applyOp, cleanCell, colName, inRange, DEF_H, DEF_W, diffBack, extent, FONT_STACK, key, markKey, marksBack, MAX_COLS, MAX_ROWS, mergeAt, moveFormula, moveOps, newId, normalize, parseRange, pos, rangeStr, renameOps, sheetRef, shiftOps, snapshot, styleAt, uniqueName, words } from './model.js';
 import { cellFrom, decimals, fill, fillDv, fromHtml, fromTsv, machine, pageBreaks, pagePrefs, presets, region, setPagePrefs, shownDecimals, tableAt, sortRange, toHtml, toTsv } from './tools.js';
 import { chartData, chartSVG } from './chart.js';
 import { Sync } from './sync.js';
@@ -438,7 +438,7 @@ export async function openSheet(root, pid, opt = {}) {
         const m = {};
         for (const [k, c] of Object.entries(op.m)) { const p = pos(k); if (p && !lockAt(s, p[0], p[1])) m[k] = c; else blocked = true; }
         if (Object.keys(m).length) out.push({ ...op, m });
-      } else if (op.t === 'shift') {
+      } else if (op.t === 'shift' || op.t === 'marks') {
         // the formulas rewritten after a shift belong to it: all or nothing
         if (!s || !sheetOk(s) || s.protect.some((x) => !x.mine)) { toast(t('locked_cells'), 'warning'); return []; }
         out.push(op);
@@ -468,17 +468,24 @@ export async function openSheet(root, pid, opt = {}) {
     if (!structural && ops.every((x) => x.t === 'cells')) back = ops.map((x) => { const s = book.sheets.find((y) => y.id === x.s), m = {}; for (const k in x.m) m[k] = s?.cells[k] || null; return { t: 'cells', s: x.s, m }; }).reverse();
     const snap = back ? null : snapshot(book, touched);
     applyAll(ops, structural);
-    if (!back) back = diffBack(book, snap);
+    if (!back) back = [...diffBack(book, snap), ...marksBack(ops)];
     if (o.record !== false && back.length) { undos.push({ undo: back, redo: ops, sel: { ...grid.sel, sid: sh.id } }); if (undos.length > 200) undos.shift(); if (!o.redo) redos.length = 0; }
     send(ops);
     afterChange();
     if (!o.keepEdit && (document.activeElement === document.body || document.activeElement?.closest?.('.fmt, .sbottom, .etop .hist'))) focusGrid();
   }
-  function applyAll(ops, structural) {
+  /** Comments and notes go with their cells. Those of a change of others come from the server with it: only the one being written. */
+  function moveMarks(op, own) {
+    const to = (x) => { const [sid, k] = (x?.block || '').split('!'); if (k && sid === op.s) x.block = sid + '!' + markKey(k, op); };
+    if (own) W.comments.forEach(to);
+    to(W.draft);
+  }
+  function applyAll(ops, structural, own = true) {
     const keys = new Map();
     for (const op of ops) {
       applyOp(book, op, (x) => { W.title = x; title.value = x; document.title = x + ' – SavSpreadsheets'; });
       if (op.t === 'cells') { let s = keys.get(op.s); if (!s) keys.set(op.s, (s = new Set())); for (const k in op.m) s.add(k); }
+      if (op.t === 'shift' || op.t === 'marks') moveMarks(op, own);
       if (op.t === 'settings') { L = loc(op.s.lang); lang = op.s.lang; eng.setLang(lang); }
     }
     if (structural) eng.invalidateAll(); else for (const [sid, ks] of keys) eng.touch(sid, [...ks]);
@@ -506,7 +513,7 @@ export async function openSheet(root, pid, opt = {}) {
     const ops = back ? e.redo : e.undo;
     const snap = snapshot(book, [...new Set(ops.map((x) => x.s || x.id).filter(Boolean))]);
     applyAll(ops, true);
-    const inv = diffBack(book, snap);
+    const inv = [...diffBack(book, snap), ...marksBack(ops)];
     to.push(back ? { ...e, undo: inv } : { ...e, redo: inv.length ? inv : e.redo });
     send(ops);
     if (e.sel?.sid && e.sel.sid !== sh.id && book.sheets.some((s) => s.id === e.sel.sid)) switchTo(e.sel.sid, true);
@@ -517,7 +524,7 @@ export async function openSheet(root, pid, opt = {}) {
   function remote(ops) {
     const structural = ops.some((x) => ['shift', 'addsheet', 'delsheet', 'movsheet'].includes(x.t) || (x.t === 'sheet' && 'name' in x.p) || x.t === 'settings');
     const keep = editing ? { ...editing, text: fxIn.value } : null;
-    applyAll(ops, structural);
+    applyAll(ops, structural, false);
     // undo keeps working on what is still there; changes of the others are not undone here
     rebuild();
     grid.refresh();
@@ -1948,6 +1955,9 @@ export async function openSheet(root, pid, opt = {}) {
   }
   async function refreshComments() { try { setComments(await api('comment.list', undefined, { doc: pid })); } catch { /* next time */ } }
   function setComments(r) { W.comments = r.comments; if (W.sync) W.sync.stamp = r.stamp; drawRail(); rebuild(); grid.draw(); if (['comments', 'notes'].includes(W.tab) && !panel.querySelector('sav-textarea:focus-within')) drawNotes(W.tab); }
+  /** What a comment is on: the cell as it is called now (it may have moved since), and what it held then. */
+  const markText = (c) => { const k = (c.block || '').split('!')[1] || '', q = c.quote || ''; return pos(k) ? (/^[A-Z]{1,2}\d+(?=:|$)/.test(q) ? q.replace(/^[A-Z]{1,2}\d+/, k) : q || k) : [t('c_gone'), q.replace(/^[A-Z]{1,2}\d+(:\s*|$)/, '')].filter(Boolean).join(' · '); };
+  const markOn = (c) => !!pos((c.block || '').split('!')[1]);
   function startComment(priv) {
     const { r, c } = act();
     W.draft = { block: sh.id + '!' + key(r, c), quote: (key(r, c) + ': ' + shown(r, c)).slice(0, 300) };
@@ -1958,22 +1968,22 @@ export async function openSheet(root, pid, opt = {}) {
     const body = W.pbody, priv = name === 'notes';
     if (!S.user) return put(body, empty(priv ? 'sticky-note' : 'message-square-text', t('c_signin_h'), t('c_signin'), primary(t('sign_in'), { href: '#/signin' })));
     const mayAdd = W.canComment && (priv || can(W.doc.role, 'commenter')), roots = W.comments.filter((c) => !c.parent && c.private === priv && (W.showDone || !c.resolved)), ta = h('sav-textarea', { placeholder: t(priv ? 'n_new' : 'c_new'), rows: 3, maxlength: 4000, size: 'sm' });
-    const send2 = async () => { const v = ta.value.trim(); if (!v) return; const { r, c } = act(); const r2 = await api('comment.add', { doc: pid, body: v, private: priv, ...(W.draft || { block: sh.id + '!' + key(r, c), quote: (key(r, c) + ': ' + shown(r, c)).slice(0, 300) }) }); W.draft = null; setComments(r2); drawNotes(name); };
+    const send2 = async () => { const v = ta.value.trim(); if (!v) return; const { r, c } = act(); W.draft ||= { block: sh.id + '!' + key(r, c), quote: (key(r, c) + ': ' + shown(r, c)).slice(0, 300) }; await W.sync?.flush(); /* rows added just now reach the server first: the cell is named as they leave it */ const r2 = await api('comment.add', { doc: pid, body: v, private: priv, ...(W.draft && markOn(W.draft) ? { block: W.draft.block, quote: markText(W.draft) } : {}) }); W.draft = null; setComments(r2); drawNotes(name); };
     ta.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) send2().catch(fail); });
     const goCell = (c) => { const [sid, k] = (c.block || '').split('!'), p = pos(k); if (!p || !book.sheets.some((s) => s.id === sid)) return; switchTo(sid); setSel(p[0], p[1]); };
     const one = (c) => {
       const reply = c.parent ? null : W.comments.filter((x) => x.parent === c.id), sname = book.sheets.find((s) => s.id === (c.block || '').split('!')[0])?.name;
       const resolve = c.parent || c.private ? null : () => api('comment.resolve', { doc: pid, id: c.id, on: !c.resolved }).then(setComments).catch(fail), drop1 = c.mine || (W.doc.role === 'owner' && !c.private) ? () => api('comment.delete', { doc: pid, id: c.id }).then(setComments).catch(fail) : null;
       const inner = [h('div.chead', face(c.by, null, 28), h('div.grow', h('strong', c.mine ? t('you') : c.by), h('span.muted.small', when(c.at))), resolve ? iconBtn(c.resolved ? 'rotate-ccw' : 'check', t(c.resolved ? 'c_reopen' : 'c_resolve'), resolve) : null, drop1 ? iconBtn('trash', t('delete'), drop1) : null),
-        c.block && !c.parent ? btn((sname && book.sheets.length > 1 ? sname + ' · ' : '') + (c.quote || c.block.split('!')[1]).slice(0, 80), { size: 'sm', appearance: 'ghost', icon: 'map-pin', class: 'quoteb', onclick: () => goCell(c) }) : null, h('p.cbody', c.body)];
+        c.block && !c.parent ? btn((sname && book.sheets.length > 1 ? sname + ' · ' : '') + markText(c).slice(0, 80), { size: 'sm', appearance: 'ghost', icon: 'map-pin', class: 'quoteb', disabled: !markOn(c) || null, onclick: () => goCell(c) }) : null, h('p.cbody', c.body)];
       // its right click (a long press): what its buttons do; a reply has its own (not the one of the comment it answers)
-      const soMenu = (e) => (e?.target?.closest?.('sav-input, sav-textarea') ? null : tidy([c.block && !c.parent ? ['map-pin', t('c_goto'), () => goCell(c)] : null, resolve ? [c.resolved ? 'rotate-ccw' : 'check', t(c.resolved ? 'c_reopen' : 'c_resolve'), resolve] : null, '-', drop1 ? ['trash', t('delete'), drop1, { danger: true }] : null]));
+      const soMenu = (e) => (e?.target?.closest?.('sav-input, sav-textarea') ? null : tidy([markOn(c) && !c.parent ? ['map-pin', t('c_goto'), () => goCell(c)] : null, resolve ? [c.resolved ? 'rotate-ccw' : 'check', t(c.resolved ? 'c_reopen' : 'c_resolve'), resolve] : null, '-', drop1 ? ['trash', t('delete'), drop1, { danger: true }] : null]));
       if (c.parent) return Object.assign(h('div.reply', inner), { soMenu });
       const box = h('sav-input', { placeholder: t('c_reply'), size: 'sm' });
       box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && box.value.trim()) api('comment.add', { doc: pid, parent: c.id, body: box.value.trim() }).then(setComments).catch(fail); });
       return Object.assign(h('sav-card.comment' + (c.resolved ? '.done' : ''), h('div.stack', inner, reply.map(one), !c.private && can(W.doc.role, 'commenter') && W.canComment ? box : null)), { soMenu });
     };
-    const where = W.draft?.quote || (() => { const { r, c } = act(); return key(r, c) + ': ' + shown(r, c); })();
+    const where = (W.draft && markText(W.draft)) || (() => { const { r, c } = act(); return key(r, c) + ': ' + shown(r, c); })();
     return put(body, mayAdd ? h('div.form', h('sav-alert', { variant: 'primary', noicon: true }, icon('map-pin'), ' ', where.slice(0, 80)), ta, h('div.prow', h('span.grow'), primary(t(priv ? 'n_add' : 'c_send'), { size: 'sm', onclick: send2 }))) : null, priv ? null : h('sav-switch.showdone', { size: 'sm', checked: W.showDone || null, onchange: (e) => { W.showDone = e.currentTarget.checked; drawNotes(name); } }, t('c_show_done')), roots.length ? h('div.stack.clist', roots.map(one)) : empty(priv ? 'sticky-note' : 'message-square-text', t(priv ? 'n_none' : 'c_none'), t(priv ? 'n_none_t' : 'c_none_t')));
   }
 
