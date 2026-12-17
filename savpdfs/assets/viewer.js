@@ -17,7 +17,8 @@ import { btn, confirm, copyText, dialog, drop, dropBtn, empty, errText, fail, fa
 import { t } from './i18n.js';
 import { S, api, setCounts } from './store.js';
 import { appsButton, commands, go, prefs, setPrefs, showShortcuts, userMenu } from './account.js';
-import { bytesOf, download, openFile, pdfName, pickFiles, savpdfName, toSavpdf } from './files.js';
+import { askPassword, bytesOf, download, openFile, pdfName, pickFiles, savpdfName, sealed, toSavpdf, unlocked } from './files.js';
+import { lockMay, lockName } from './crypt.js';
 import { CSS_UNITS, openDoc, pageCanvas, pdfjs, thumbOf } from './engine.js';
 import { ROOM, keep } from './offline.js';
 import { driveRename, linkedDriveId } from './drive.js';
@@ -44,16 +45,6 @@ export function nightNow(p = prefs()) {
   return { dark: on(p.dark || 'off', p.darkFrom || '21:00', p.darkTo || '07:00'), warm: on(p.warm || 'off', p.warmFrom || '21:00', p.warmTo || '07:00'), level: Math.max(10, Math.min(70, p.warmLevel || 30)) };
 }
 
-/** The password of a PDF: asked in a window; null when it is closed. */
-function askPassword(name, wrong) {
-  return new Promise((res) => {
-    let out = null;
-    const pw = h('sav-input', { label: t('password'), type: 'password', 'password-toggle': true, autocomplete: 'off', autofocus: true });
-    dialog({ title: t('pdf_locked'), width: '26rem', body: h('div.form', h('p.muted', t('pdf_locked_t', { name })), wrong ? h('sav-alert', { variant: 'danger' }, t('pdf_wrong_pw')) : null, pw),
-      actions: [{ label: t('cancel') }, { label: t('open'), primary: true, icon: 'lock', run: () => { if (!pw.value) return false; out = pw.value; } }], onclose: () => res(out) });
-  });
-}
-
 /** A PDF of the account that cannot be read now (its file of SavDrive is gone, or there is no connection): said plainly. */
 function missingScreen(root, f) {
   put(root, h('div.home.setp', h('header.htop', h('a.brand', { href: '#/' }, h('img', { src: 'icons/favicon.svg', width: 38, height: 38, alt: '' }), h('span', 'Sav', h('b', 'Pdfs'))), h('div.spacer'), userMenu()),
@@ -76,8 +67,19 @@ export async function viewerScreen(root, id) {
     S.open = { id: file.id, bytes, name, key: file.key, file, bookmarks, driveId: file.driveId };
   }
   bookmarks ||= [];
-  let opened;
-  try { opened = await openDoc(bytes, { ask: (wrong) => askPassword(name, wrong) }); } catch (e) {
+  // a protected PDF: from here on its bytes are in clear, and lock protects them again in everything that goes out. One that
+  // crypt.js cannot read is still shown by pdf.js, only to be read
+  let opened, lock = S.open?.bytes === bytes ? S.open.lock || null : null, readOnly = false;
+  try {
+    if (!lock) {
+      try { ({ bytes, lock } = await unlocked(bytes, name)); } catch (e) {
+        if (['cancelled', 'pdf_cert', 'pdf_lock_kind'].includes(e.code)) throw e;
+        console.warn('a protected PDF that can only be read', e);
+        readOnly = true;
+      }
+    }
+    opened = await openDoc(bytes, { ask: (wrong) => askPassword(name, wrong) });
+  } catch (e) {
     if (e.code === 'cancelled') { go('#/'); return null; }
     put(root, h('div.wait', empty('file-text', errText(e), name, h('div.prow', primary(t('home'), { href: '#/' })))));
     return null;
@@ -86,12 +88,15 @@ export async function viewerScreen(root, id) {
   const p0 = prefs(), fv = file?.view || {};
   // ------------------------------------------------------------- the state of the screen
   const V = {
-    id: file?.id ?? 'local', file, name, bytes, doc: opened.doc, password: opened.password, n: opened.doc.numPages,
+    id: file?.id ?? 'local', file, name, bytes, lock, doc: opened.doc, password: opened.password, n: opened.doc.numPages,
     sizes: [], pages: [], drawn: new Map(), text: new Map(), layers: new Map(), links: new Set(),
     dir: fv.dir || p0.defDir || 'ttb', single: fv.single ?? !!p0.defSingle, zoom: fv.zoom ?? (p0.defZoom || 'auto'), scale: 1,
     page: 1, dirty: false, editing: false, bookmarks, alive: true,
   };
-  const locked = !!V.password;
+  const locked = !!V.password || readOnly;
+  /** A PDF that needs a password to open: nothing of it goes to the server, not even the picture of its first page. */
+  const secret = () => !!(V.lock?.pw || V.password);
+  const seal = (b) => sealed(b, V.lock);
   // a guest (no account, SavOffice.guest): the PDF lives only in this page; what needs an account says so
   const guest = !S.user && !file;
   const needAccount = (what) => window.SavOffice?.guest?.need?.(what);
@@ -170,7 +175,7 @@ export async function viewerScreen(root, id) {
   const rbEdit = () => [V.editing ? null : ['pencil', t('edit'), () => startEdit()], ['search', t('find'), () => openFind()], V.file ? ['star', t(V.file.starred ? 'unstar' : 'star_add'), () => starBtn.button.toggle()] : null, ['bookmark', t(isMarked() ? 'bookmark_remove' : 'bookmark_add'), () => bmBtn.button.toggle()], ['file-text', t('page_text'), () => pageTextDialog()]];
   const rbView = () => { const n = nightNow(), dark = nightOver.dark ?? n.dark, wm = nightOver.warm ?? n.warm; return [['panel-left', t('side'), () => toggleSide()], '-', ...[['ttb', 'arrow-down', 'dir_ttb'], ['btt', 'arrow-up', 'dir_btt'], ['ltr', 'arrow-right', 'dir_ltr'], ['rtl', 'arrow-left', 'dir_rtl']].map(([d, ic, l]) => [V.dir === d ? 'check' : ic, t(l), () => { setDir(d); rb?.refresh(); }]), [V.single ? 'check' : 'file', t('single_page'), () => { setSingle(!V.single); rb?.refresh(); }], '-', ['move-horizontal', t('z_width'), () => zoomTo('width')], ['scan', t('z_page'), () => zoomTo('page')], '-', [dark ? 'check' : 'moon', t('dark_pages'), () => { nightOver.dark = !dark; applyNight(); rb?.refresh(); }], [wm ? 'check' : 'sun-moon', t('night_light'), () => { nightOver.warm = !wm; applyNight(); rb?.refresh(); }], canFull ? ['maximize', t('full_screen'), () => toggleFull()] : null]; };
   // the tools of the home on this PDF (tools.js): what they make is a new PDF; organise, edit and sign open the edit mode
-  const curPdf = async () => ({ name: V.name, bytes: await outBytes(), id: V.file?.id, edit: (tool) => editWith(tool) });
+  const curPdf = async () => ({ name: V.name, bytes: await plainBytes(), lock: V.lock, id: V.file?.id, edit: (tool) => editWith(tool) });
   const rbTools = () => TOOLS.filter(([id]) => id !== 'images').map(([id, ic, name]) => [ic, t(name), () => runTool(id, curPdf).catch(fail)]);
   const rbMore = () => [['chevron-first', t('first_page'), () => goTo(1)], ['chevron-last', t('last_page'), () => goTo(V.n)], ['list-ordered', t('go_page'), () => goDialog()], '-', canCustomise() ? ['settings-2', customiseLabel(), () => customise()] : null, guest ? null : ['settings', t('settings'), () => go('#/settings/viewer')]];
   let rb = null;
@@ -744,13 +749,14 @@ export async function viewerScreen(root, id) {
   document.addEventListener('fullscreenchange', onFull);
 
   // ------------------------------------------------------------- the file: share, print, download, its text
-  const blob = () => new Blob([V.bytes], { type: 'application/pdf' });
   const fileName = () => pdfName(V.name);
   /** The PDF as it is to be saved: with the objects of the edit mode written in, and with what the fields of its form hold. */
-  async function outBytes() {
+  async function plainBytes() {
     if (V.ed?.exportBytes) return V.ed.exportBytes();
     return filledBytes(V);
   }
+  /** The same as the file that leaves the app: protected again, when the PDF is. */
+  const outBytes = async () => seal(await plainBytes());
   /** A new name: for the account, the file of SavDrive and the bar (the download takes it too). */
   async function renameTo(v) {
     const base = String(v || '').trim().replace(/\.pdf$/i, '');
@@ -768,14 +774,14 @@ export async function viewerScreen(root, id) {
   /** Downloaded (the fields filled stay fillable): the version kept from now on. */
   async function saveOut() {
     try {
-      const b = await outBytes();
+      const p = await plainBytes(), b = await seal(p);
       download(new Blob([b], { type: 'application/pdf' }), fileName());
-      if (b !== V.bytes || V.dirty) { await ctx.saved(b); formSaved(); }
+      if (p !== V.bytes || V.dirty) { await ctx.saved(b); formSaved(); }
     } catch (e) { fail(e); }
   }
   /** Downloaded with the fields turned into part of the pages (no longer fillable). */
   async function downloadFlat() {
-    try { download(new Blob([await flatBytes(await outBytes())], { type: 'application/pdf' }), fileName()); } catch (e) { fail(e); }
+    try { download(new Blob([await seal(await flatBytes(await plainBytes()))], { type: 'application/pdf' }), fileName()); } catch (e) { fail(e); }
   }
   function formSaveItems() {
     const drive = window.SavOffice?.driveItem?.(prefs().autoDrive === false);
@@ -844,10 +850,12 @@ export async function viewerScreen(root, id) {
       actions: [{ label: t('cancel') }, { label: t('go'), primary: true, run: () => { const v = parseInt(i.value, 10); if (!v) return false; goTo(v); } }] });
   }
   function info() {
-    V.doc.getMetadata().then(({ info: m }) => {
+    Promise.all([V.doc.getMetadata(), seal(V.bytes)]).then(([{ info: m }, out]) => {
+      const L = V.lock, no = L ? Object.entries(lockMay(L)).filter(([, ok]) => !ok).map(([k]) => t('may_' + k)) : [];
+      const prot = L ? [lockName(L), t(L.pw ? 'lock_pw' : 'lock_free'), no.length ? t('lock_limits', { what: no.join(', ').toLowerCase() }) : null].filter(Boolean).join(' · ') : locked ? t('yes') : null;
       const row = (k, v) => (v ? h('div.orow', h('div.orow-t', h('b', k)), h('div.orow-c', h('span', String(v)))) : null);
       const date = (s) => { const x = /^D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?/.exec(s || ''); return x ? new Date(+x[1], (+x[2] || 1) - 1, +x[3] || 1, +x[4] || 0, +x[5] || 0).toLocaleString() : ''; };
-      dialog({ title: t('properties'), width: '30rem', body: h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', row(t('file_name'), V.name), row(t('pages'), V.n), row(t('size'), (V.bytes.length / 1048576).toFixed(2) + ' MB'), row(t('doc_title'), m?.Title), row(t('author'), m?.Author), row(t('subject'), m?.Subject), row(t('creator'), m?.Creator), row(t('producer'), m?.Producer), row(t('created'), date(m?.CreationDate)), row(t('modified'), date(m?.ModDate)), row(t('pdf_version'), m?.PDFFormatVersion), row(t('protected'), locked ? t('yes') : null))), actions: [{ label: t('close') }] });
+      dialog({ title: t('properties'), width: '30rem', body: h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', row(t('file_name'), V.name), row(t('pages'), V.n), row(t('size'), (out.length / 1048576).toFixed(2) + ' MB'), row(t('doc_title'), m?.Title), row(t('author'), m?.Author), row(t('subject'), m?.Subject), row(t('creator'), m?.Creator), row(t('producer'), m?.Producer), row(t('created'), date(m?.CreationDate)), row(t('modified'), date(m?.ModDate)), row(t('pdf_version'), m?.PDFFormatVersion), row(t('protected'), prot))), actions: [{ label: t('close') }] });
     }).catch(fail);
   }
 
@@ -942,7 +950,7 @@ export async function viewerScreen(root, id) {
     if (at) { scroller.scrollTop = at[0]; scroller.scrollLeft = at[1]; pump(); } else goTo(Math.min(V.n, keepPage));
     if (sideBuilt) { buildThumbs(); buildOutline(); buildBookmarks(); if (notesShown) NT?.refresh(); }
     if (F.q) runFind();
-    if (S.open && String(S.open.id) === String(V.id)) S.open.bytes = newBytes;
+    if (S.open && String(S.open.id) === String(V.id)) Object.assign(S.open, { bytes: newBytes, lock: V.lock });
   }
   /** The size of every page (asked in small groups, so that a long document opens at once). */
   async function allSizes(from = 2) {
@@ -962,7 +970,7 @@ export async function viewerScreen(root, id) {
     V, viewer, scroller, box, side, tabs, edbar, bar, title, reload, goTo, pageAt, layout, pump, toggleSide, showBar,
     /** The edit mode ended: its bar is empty again (in the menus, Tools offers to start it). */
     afterEdit() { if (RB?.ribbon) { idleEdit(); rb?.show('view'); } },
-    scaleFor, size, fileName, blob, download, customise, outBytes, topSpace,
+    scaleFor, size, fileName, seal, download, customise, outBytes, topSpace,
     /** The pages drawn again (the edit mode draws the fields on them, the viewer as fields to fill). */
     redraw() { V.drawn.clear(); V.links.clear(); V.pages.forEach((d) => d?.querySelector('.annotationLayer')?.remove()); pump(); },
     viewport: async (n, scale = V.scale) => (await V.doc.getPage(n)).getViewport({ scale }),
@@ -987,10 +995,10 @@ export async function viewerScreen(root, id) {
       V.driveT = setTimeout(run, 4000);
     },
     /** After a save: this version is the one the PDF opens from now on (the cache of this browser, its picture new). */
-    async saved(bytes = V.bytes) {
+    async saved(bytes) { // (as they were saved: protected, when the PDF is)
       if (!V.file) return;
       await keep(V.file.key, V.name, new Blob([bytes], { type: 'application/pdf' }), ROOM);
-      const thumb = await thumbOf(V.doc);
+      const thumb = secret() ? '' : await thumbOf(V.doc);
       api('pdf.update', { id: V.file.id, pages: V.n, size: bytes.length, thumb }).then((r) => { if (r.file) V.file = Object.assign(V.file, r.file); }).catch(() => {});
     },
     openPdf: (f) => openFile(f),
@@ -1050,10 +1058,10 @@ export async function viewerScreen(root, id) {
   // the full screen of the settings: it needs a press of the person, so only when the document was opened by one just now
   if (p0.defFull && navigator.userActivation?.isActive && canFull) viewer.requestFullscreen().catch(() => {});
   // the picture of the first page and the number of pages, for the recent files
-  if (V.file && (!V.file.thumb || V.file.pages !== V.n)) setTimeout(async () => { const thumb = await thumbOf(V.doc); if (V.alive || thumb) api('pdf.update', { id: V.file.id, thumb, pages: V.n }).catch(() => {}); }, 900);
+  if (V.file && (!V.file.thumb !== secret() || V.file.pages !== V.n)) setTimeout(async () => { const thumb = secret() ? '' : await thumbOf(V.doc); if (V.alive || thumb) api('pdf.update', { id: V.file.id, thumb, pages: V.n }).catch(() => {}); }, 900);
   // the document can be saved into SavDrive (over the file it came from, or as a copy) from the ⋮ menu and ⌘J
   if (V.file && window.SavOffice?.exporter) {
-    if (V.file.driveId) await linkDrive(V.file, V.bytes);
+    if (V.file.driveId) await linkDrive(V.file, await seal(V.bytes));
     window.SavOffice.exporter({ key: V.file.key, button: false /* it lives in SavDrive and saves itself: «Saved» under the name says so */, make: async () => ({ blob: new Blob([await outBytes()], { type: 'application/pdf' }), name: fileName() }), saved: () => { if (V.dirty && !V.editing) { ctx.setDirty(false); outBytes().then((b) => ctx.saved(b)).catch(() => {}); } } }); // saved in SavDrive: the copy on this device (the recent file) is this version too
     // a PDF opened from the device (or made here) goes into SavDrive at once, in the folder SavPdfs, and stays linked to
     // it: from then on what changes (pages, text, highlights, notes, fields) goes back there on its own (settings: off)

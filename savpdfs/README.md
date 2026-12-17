@@ -47,6 +47,11 @@ SavOffice. <https://www.savoffice.eu/savpdfs/>
   Ctrl+wheel, fit width/page, auto = width up to 125%). Dark pages (`filter: invert(1) hue-rotate(180deg)`) and the night
   light (a warm veil, `mix-blend-mode: multiply`), each off/on/at its hours. Print draws the pages as pictures in a
   print-only block. Where the reading got to and the view of each PDF are kept in the account.
+- **Protected PDFs** (`assets/crypt.js`, WebCrypto, with RC4 and MD5 of its own): the encryptions of PDF with a password are
+  read and written, RC4 40/128 bit, AES-128, AES-256 (revisions 5 and 6); AES-GCM is read and kept, not offered for new
+  ones; certificates are not supported. In the app the bytes are in clear and `V.lock` holds what protects them again:
+  everything that leaves the viewer goes through `sealed()` (`assets/files.js`), with the same passwords and limits, and the
+  same bytes in give the same file out. No picture of the first page goes to the server when a password is needed to open.
 - **The edit mode** (`assets/edit.js`): each change is written by pdf-lib and shown again by pdf.js at the same page;
   undo/redo keep whole copies (30, within 400 MB). What is written becomes part of the page. Text uses the standard
   fonts of PDF (Helvetica, Times, Courier: Latin letters). Saving: download, or SavDrive through `SavOffice.exporter` /

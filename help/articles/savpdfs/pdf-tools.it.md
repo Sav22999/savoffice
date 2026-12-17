@@ -1,9 +1,9 @@
 ---
 title: Gli strumenti PDF
-summary: Unire, dividere, comprimere, ruotare, togliere ed estrarre pagine, numeri di pagina, filigrana, scansione e altro.
+summary: Unire, dividere, comprimere, ruotare, togliere ed estrarre pagine, numeri di pagina, filigrana, password, scansione e altro.
 category: features
 order: 50
-keywords: strumenti, unire pdf, dividere pdf, comprimere pdf, ridurre dimensione, filigrana, numeri di pagina, scansione, ritagliare, riparare, appiattire
+keywords: strumenti, unire pdf, dividere pdf, comprimere pdf, ridurre dimensione, filigrana, numeri di pagina, scansione, ritagliare, riparare, appiattire, proteggere pdf, password, rimuovi password, togliere password, cifratura, permessi
 ---
 
 Gli strumenti lavorano su un tuo PDF o su uno del dispositivo, tutto in questo browser. Quello che creano è un **nuovo PDF**, che si apre in SavPdfs e va in SavDrive: l’originale resta com’è.
@@ -52,6 +52,18 @@ Gli strumenti lavorano su un tuo PDF o su uno del dispositivo, tutto in questo b
 
 - **Numeri di pagina**: scegli **Dove** (**In basso, al centro**, **In basso a destra**, **In alto a destra**), il **Formato** (`1, 2, 3`, `1 / 10` o **Pagina 1 di 10**) e **Dalla pagina**.
 - **Filigrana**: una scritta su ogni pagina (all’inizio **BOZZA**), **In diagonale** o **Dritta**, con **Intensità** **Leggera**, **Media** o **Forte**.
+
+## Password
+
+- **Proteggi PDF**: scrivi la **Password per aprire il PDF** e ripetila. Se vuoi, togli la spunta a quello che gli altri non devono poter fare (**Stampare**, **Copiare testo e immagini**, **Modificare le pagine**, **Aggiungere note e compilare moduli**): in questo caso serve anche la **Password dei permessi**, diversa dalla prima, che apre il PDF senza limiti. Come **Cifratura** lascia **AES-256 (consigliata)**; le altre servono solo per lettori vecchi.
+- **Rimuovi password**: da un PDF protetto crea una copia che si apre senza password e senza limiti. Serve la password del PDF: senza, non si può togliere.
+
+Alla fine scegli [[download]] o **Apri in SavPdfs**. L’originale resta com’è.
+
+> [!warning]
+> Conserva la password in un posto sicuro: se la dimentichi nessuno può più aprire il PDF, nemmeno SavPdfs. I limiti, invece, sono una richiesta ai programmi: non tutti li rispettano. Per tenere riservato un PDF usa la password per aprirlo.
+
+Puoi usare anche gli altri strumenti su un PDF protetto: ti viene chiesta la sua password, e il nuovo PDF **non** è protetto.
 
 ## Sistemare un PDF
 

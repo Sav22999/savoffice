@@ -47,7 +47,11 @@ A `.savpdf` file holds the PDF together with its name, the page you got to and t
 
 ## A PDF protected by a password
 
-If the PDF has a password, SavPdfs asks for it (**A protected PDF**). Type it and press [[open]]. A protected PDF can be read, but not edited or annotated here.
+If the PDF has a password, SavPdfs asks for it (**A protected PDF**). Type it and press [[open]]. You can read it, edit it, fill it in and annotate it like the others: when you save it, it stays protected, with the same passwords and the same limits.
+
+The password stays in this browser: it is neither saved nor sent, so it is asked again when you reopen the PDF. The list of your PDFs does not show the picture of its first page.
+
+Every encryption with a password is opened (RC4, AES-128 and AES-256). PDFs encrypted for the certificate of a person cannot be opened. To remove or add a password see [The PDF tools](help:savpdfs/pdf-tools).
 
 ## From other apps and from the computer
 

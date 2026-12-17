@@ -4,7 +4,7 @@
  * PDF made opens in SavPdfs (and so goes into SavDrive, as every PDF of the app); pictures, text and pieces are downloaded.
  *   Organise, edit, sign (in the edit mode) · merge, split, remove and extract pages, rotate · compress, repair, flatten ·
  *   pictures to PDF, PDF to pictures, convert to SavDocuments, text · page numbers, watermark, crop, page size, pages per
- *   sheet, properties
+ *   sheet, properties · protect with a password, remove the password
  * «Convert to SavDocuments» hands an HTML file to SavDocuments (SavOffice.handTo), which opens it as a new document.
  * With a PDF open (the viewer: the Tools tab of the grouped view, ⋮ → Tools, ⌘J) a tool works on that PDF: runTool(id, cur)
  * with cur = () => ({ name, bytes, id, edit(tool) }); what it makes is a new PDF, the open one stays as it is.
@@ -15,7 +15,8 @@ import { commands, go } from './account.js';
 import { t } from './i18n.js';
 import { S, api } from './store.js';
 import { openDoc, pdfLib } from './engine.js';
-import { bytesOf, download, fromImages, openFile, pdfName, pickFiles } from './files.js';
+import { bytesOf, download, fromImages, openFile, pdfName, pickFiles, sealed, unlocked } from './files.js';
+import { lockName, newLock } from './crypt.js';
 import { zip } from './zip.js';
 import { flatBytes } from './forms.js';
 import { scanDocument } from '../../assets/savoffice/scan.js';
@@ -25,6 +26,7 @@ export const TOOLS = [
   ['merge', 'combine', 'tl_merge', 'tl_merge_t'], ['compress', 'shrink', 'tl_compress', 'tl_compress_t'], ['split', 'scissors', 'tl_split', 'tl_split_t'],
   ['todocs', 'file-text', 'tl_todocs', 'tl_todocs_t', 'savdocuments'], ['scan', 'scan-line', 'tl_scan', 'tl_scan_t'], ['images', 'images', 'tl_images', 'tl_images_t'], ['toimages', 'file-image', 'tl_toimages', 'tl_toimages_t'],
   ['organize', 'gallery-vertical-end', 'tl_organize', 'tl_organize_t'], ['edit', 'pencil', 'tl_edit', 'tl_edit_t'], ['sign', 'signature', 'tl_sign', 'tl_sign_t'],
+  ['protect', 'lock', 'tl_protect', 'tl_protect_t'], ['unlock', 'lock-open', 'tl_unlock', 'tl_unlock_t'],
   ['rotate', 'rotate-cw', 'tl_rotate', 'tl_rotate_t'], ['remove', 'file-minus', 'tl_remove', 'tl_remove_t'], ['extract', 'file-output', 'tl_extract', 'tl_extract_t'],
   ['numbers', 'list-ordered', 'tl_numbers', 'tl_numbers_t'], ['watermark', 'stamp', 'tl_watermark', 'tl_watermark_t'], ['crop', 'crop', 'tl_crop', 'tl_crop_t'],
   ['resize', 'scaling', 'tl_resize', 'tl_resize_t'], ['nup', 'layout-grid', 'tl_nup', 'tl_nup_t'], ['flatten', 'layers', 'tl_flatten', 'tl_flatten_t'],
@@ -36,14 +38,22 @@ export const TOOLS = [
 ];
 /** The PDF open in the viewer, while a tool started from it runs (runTool). */
 let CUR = null;
+/** Did this run of a tool read a protected PDF? What it makes is not protected, and that is said. */
+let WAS_LOCKED = false;
+/** The PDFs a tool reads, in clear: the password of the protected ones is asked (the open PDF comes with its lock already). */
+async function inClear(list) {
+  for (const p of list || []) { if (!p.lock) Object.assign(p, await unlocked(p.bytes, p.name)); if (p.lock) WAS_LOCKED = true; }
+  return list;
+}
 /** The PDF of a tool: the open one, or one chosen. */
-const one = async (title) => (CUR ? [CUR] : (await choosePdfs({ title })) || []);
+const one = async (title) => inClear(CUR ? [CUR] : (await choosePdfs({ title })) || []);
 
 const base = (n) => String(n || 'document').replace(/\.(pdf|savpdf)$/i, '');
 const mb = (n) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const newPdf = (bytes, name) => openFile(new File([bytes], pdfName(name), { type: 'application/pdf' }), { from: 'new' });
-const loadLib = async (bytes) => { const P = await pdfLib(); return [P, await P.PDFDocument.load(bytes, { ignoreEncryption: true })]; };
+const sayClear = () => { if (WAS_LOCKED) toast(t('tl_in_clear'), 'neutral', { duration: 9000 }); };
+const newPdf = async (bytes, name) => { const f = await openFile(new File([bytes], pdfName(name), { type: 'application/pdf' }), { from: 'new' }); sayClear(); return f; };
+const loadLib = async (bytes) => { const P = await pdfLib(); return [P, await P.PDFDocument.load(bytes)]; };
 
 /**
  * The PDFs a tool works on: among your PDFs (ticked in order: the order of a merge) or from the device. Resolves with
@@ -113,8 +123,9 @@ async function merge() {
   const pdfs = CUR ? [CUR, ...((await choosePdfs({ title: t('tl_merge_with', { name: CUR.name }), multiple: true, min: 1 })) || [])] : await choosePdfs({ title: t('tl_merge'), multiple: true, min: 2 });
   if (!pdfs) return;
   if (pdfs.length < 2) return toast(t('tl_pick_two'), 'neutral');
+  await inClear(pdfs);
   const P = await pdfLib(), out = await P.PDFDocument.create();
-  for (const p of pdfs) { const src = await P.PDFDocument.load(p.bytes, { ignoreEncryption: true }); (await out.copyPages(src, src.getPageIndices())).forEach((pg) => out.addPage(pg)); }
+  for (const p of pdfs) { const src = await P.PDFDocument.load(p.bytes); (await out.copyPages(src, src.getPageIndices())).forEach((pg) => out.addPage(pg)); }
   await newPdf(await out.save(), t('tl_merged_name', { name: base(pdfs[0].name) }));
 }
 
@@ -152,7 +163,7 @@ async function compress() {
   if (saved <= p.bytes.length * 0.02) return toast(t('tl_not_smaller', { size: mb(p.bytes.length) }), 'neutral');
   const name = t('tl_compressed_name', { name: base(p.name) });
   dialog({ title: t('tl_compress'), width: '26rem', body: h('p', t('tl_compressed', { a: mb(p.bytes.length), b: mb(bytes.length), pc: Math.round((saved / p.bytes.length) * 100) })),
-    actions: [{ label: t('download'), icon: 'download', run: () => download(new Blob([bytes], { type: 'application/pdf' }), pdfName(name)) }, { label: t('tl_open'), primary: true, run: () => newPdf(bytes, name) }] });
+    actions: [{ label: t('download'), icon: 'download', run: () => { download(new Blob([bytes], { type: 'application/pdf' }), pdfName(name)); sayClear(); } }, { label: t('tl_open'), primary: true, run: () => newPdf(bytes, name) }] });
 }
 
 async function split() {
@@ -173,6 +184,7 @@ async function split() {
   if (files.length === 1) return newPdf(files[0][1], files[0][0]);
   download(new Blob([await zip(files.map(([nm, b]) => [nm, b, { store: true }]))], { type: 'application/zip' }), `${base(p.name)}.zip`);
   toast(t('tl_split_done', { n: files.length }), 'success');
+  sayClear();
 }
 
 async function toImages() {
@@ -438,6 +450,46 @@ async function props() {
   await newPdf(await doc.save(), base(p.name));
 }
 
+/** A PDF ready: downloaded, or opened here. known: {bytes, lock} of a protected one (its password is not asked again). */
+const ready = (bytes, name, known) => [{ label: t('download'), icon: 'download', run: () => download(new Blob([bytes], { type: 'application/pdf' }), pdfName(name)) },
+  { label: t('tl_open'), primary: true, run: () => openFile(new File([bytes], pdfName(name), { type: 'application/pdf' }), { from: 'new', known }) }];
+
+/** The PDF without its protection: the password and the limits of who made it. */
+async function unlock() {
+  const [p] = await one(t('tl_unlock'));
+  if (!p) return;
+  if (!p.lock) return toast(t('tl_not_locked', { name: p.name }), 'neutral', { duration: 7000 });
+  dialog({ title: t('tl_unlock'), width: '28rem', body: h('div.form', h('p', t('tl_unlocked', { name: p.name, kind: lockName(p.lock) })), p.lock.signed ? h('sav-alert', { variant: 'warning', appearance: 'soft' }, t('tl_signed')) : null, h('p.muted.small', t('tl_unlock_note'))),
+    actions: [{ label: t('cancel') }, ...ready(p.bytes, t('tl_unlocked_name', { name: base(p.name) }))] });
+}
+
+/** The PDF protected by a password, with limits for who opens it. One protected already takes the new protection instead. */
+async function protect() {
+  const [p] = await one(t('tl_protect'));
+  if (!p) return;
+  const field = (label, help) => h('sav-input', { label: t(label), type: 'password', 'password-toggle': true, autocomplete: 'new-password', maxlength: 120, help: help ? t(help) : null });
+  const pw = field('pr_open'), again = field('pr_again'), owner = field('pr_owner', 'pr_owner_h'), weak = h('sav-alert', { variant: 'warning', appearance: 'soft', hidden: true }, t('pr_weak'));
+  const kind = select(t('pr_kind'), [['aes-256', t('pr_aes256')], ['aes-128', t('pr_aes128')], ['rc4-128', t('pr_rc4')], ['rc4-40', t('pr_rc40')]], 'aes-256', () => { weak.hidden = !/^rc4/.test(kind.value); });
+  const may = ['print', 'copy', 'change', 'notes'].map((k) => [k, h('sav-checkbox', { checked: true, onchange: () => show() }, t('may_' + k))]);
+  const limited = () => may.some(([, c]) => !c.checked), show = () => { owner.hidden = !limited(); };
+  show();
+  const bad = (code) => { throw Object.assign(new Error(code), { code }); };
+  let made = null;
+  dialog({ title: t('tl_protect'), width: '30rem', body: h('div.form', h('p', p.name), p.lock ? h('p.muted.small', t('pr_replaces', { kind: lockName(p.lock) })) : null, pw, again,
+    h('div.prmay', h('span.flabel', t('pr_may')), may.map(([, c]) => c)), owner, kind, weak, h('sav-alert', { variant: 'neutral', appearance: 'soft' }, t('pr_forget'))),
+    actions: [{ label: t('cancel') }, { label: t('pr_go'), primary: true, icon: 'lock', run: async () => {
+      if (!pw.value && !limited()) bad('pr_need');
+      if (pw.value !== again.value) bad('pr_again');
+      if (limited() && !owner.value) bad('pr_owner');
+      if (limited() && owner.value === pw.value) bad('pr_same');
+      const lock = await newLock({ user: pw.value, owner: limited() ? owner.value : '', kind: kind.value, may: Object.fromEntries(may.map(([k, c]) => [k, c.checked])) });
+      // other bytes, not the ones read: those still stand for the file with the old protection
+      const bytes = p.bytes.slice();
+      made = { bytes, lock, file: await sealed(bytes, lock) };
+    } }],
+    onclose: () => { if (made) dialog({ title: t('tl_protect'), width: '28rem', body: h('div.form', h('p', t(made.lock.pw ? 'pr_done' : 'pr_done_limits', { kind: lockName(made.lock) })), h('p.muted.small', t('pr_original'))), actions: [{ label: t('close') }, ...ready(made.file, t('tl_protected_name', { name: base(p.name) }), { bytes: made.bytes, lock: made.lock })] }); } });
+}
+
 /** Organise, edit, sign: the edit mode of the viewer on that PDF (with the side of the pages, or the tool of the signature). */
 async function inEditor(tool) {
   if (CUR?.edit) return CUR.edit(tool);
@@ -601,10 +653,11 @@ async function toConv() {
 }
 
 const RUN = { toconv: toConv, tonotes: toNotes, toslides: toSlides, tobooks: toBooks, toboard: toBoard, tosheets: toSheets, scan, merge, compress, split, images: () => fromImages(), toimages: toImages, todocs: toDocs, numbers, watermark, totext: toText,
-  rotate, remove: removePages, extract, crop, resize, nup, flatten, repair, props, organize: () => inEditor('organize'), edit: () => inEditor('edit'), sign: () => inEditor('sign') };
+  rotate, remove: removePages, extract, crop, resize, nup, flatten, repair, props, protect, unlock, organize: () => inEditor('organize'), edit: () => inEditor('edit'), sign: () => inEditor('sign') };
 /** A tool; cur: the open PDF (a function that gives {name, bytes, id, edit}) or nothing. */
 export async function runTool(id, cur) {
   CUR = typeof cur === 'function' ? await cur() : cur || null;
+  WAS_LOCKED = false;
   try { return await RUN[id]?.(); } finally { CUR = null; }
 }
 

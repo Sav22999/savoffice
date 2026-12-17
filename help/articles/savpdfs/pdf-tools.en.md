@@ -1,9 +1,9 @@
 ---
 title: The PDF tools
-summary: Merge, split, compress, rotate, remove and extract pages, page numbers, watermark, scanning and more.
+summary: Merge, split, compress, rotate, remove and extract pages, page numbers, watermark, passwords, scanning and more.
 category: features
 order: 50
-keywords: tools, merge pdf, combine pdf, split pdf, compress pdf, reduce size, watermark, page numbers, scan, crop, repair, flatten
+keywords: tools, merge pdf, combine pdf, split pdf, compress pdf, reduce size, watermark, page numbers, scan, crop, repair, flatten, protect pdf, password, remove password, unlock, encryption, permissions
 ---
 
 The tools work on a PDF of yours or one of the device, all in this browser. What they make is a **new PDF**, which opens in SavPdfs and goes into SavDrive: the original stays as it is.
@@ -52,6 +52,18 @@ The tools work on a PDF of yours or one of the device, all in this browser. What
 
 - **Page numbers**: choose **Where** (**Bottom, in the middle**, **Bottom right**, **Top right**), the **Format** (`1, 2, 3`, `1 / 10` or **Page 1 of 10**) and **From page**.
 - **Watermark**: a word across every page (at first **DRAFT**), **Diagonal** or **Straight**, with **Strength** **Light**, **Medium** or **Strong**.
+
+## Passwords
+
+- **Protect PDF**: type the **Password to open the PDF** and repeat it. If you want, untick what others must not be able to do (**Print**, **Copy text and pictures**, **Change the pages**, **Add notes and fill in forms**): then the **Password of the permissions** is needed too, different from the first one, which opens the PDF without limits. As **Encryption** leave **AES-256 (recommended)**; the others are only for old readers.
+- **Remove password**: from a protected PDF it makes a copy that opens without a password and without limits. The password of the PDF is needed: without it, it cannot be removed.
+
+At the end choose [[download]] or **Open in SavPdfs**. The original stays as it is.
+
+> [!warning]
+> Keep the password somewhere safe: if you forget it, nobody can open the PDF again, not even SavPdfs. The limits, instead, are a request to the programs: not all of them respect it. To keep a PDF private use the password to open it.
+
+The other tools work on a protected PDF too: its password is asked, and the new PDF is **not** protected.
 
 ## Fix a PDF
 

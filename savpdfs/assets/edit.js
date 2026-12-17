@@ -24,7 +24,7 @@ import { btn, colorPop, confirm, dialog, drop, errText, fail, h, iconBtn, mobile
 import { t } from './i18n.js';
 import { S } from './store.js';
 import { pageCanvas, pdfLib } from './engine.js';
-import { isPdf, pdfName, pickFiles } from './files.js';
+import { isPdf, pdfName, pickFiles, unlocked } from './files.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { covers, fontDialog, fontFaces, loadFont } from '../../assets/savoffice/fonts.js';
 import { EDIT_DEF, EDIT_ITEMS, barEl, barList } from './bars.js';
@@ -207,7 +207,7 @@ export async function startEdit(ctx) {
     return where === 'drive' ? window.SavOffice.pickDrive({ ext: ['pdf'], multiple, title: t(titleKey) }) : pickFiles('.pdf,application/pdf', multiple);
   }
   async function loadOther(f) {
-    try { return await P.PDFDocument.load(new Uint8Array(await f.arrayBuffer()), { updateMetadata: false }); } catch (e) { throw /encrypt/i.test(e?.message || '') ? err('other_locked') : err('bad_pdf'); }
+    try { const { bytes } = await unlocked(new Uint8Array(await f.arrayBuffer()), f.name); return await P.PDFDocument.load(bytes, { updateMetadata: false }); } catch (e) { throw e.code ? e : /encrypt/i.test(e?.message || '') ? err('other_locked') : err('bad_pdf'); }
   }
   async function insertPdfs(files, atEnd) {
     files = (files || []).filter(isPdf);
@@ -249,7 +249,7 @@ export async function startEdit(ctx) {
     const bytes = await out.save();
     const name = pdfName(V.name.replace(/\.pdf$/i, '') + ' – ' + (list.length === 1 ? t('page_n', { n: list[0] + 1 }) : t('pages_n_short', { n: list.length })));
     const file = new File([bytes], name, { type: 'application/pdf' });
-    dialog({ title: t('extracted'), width: '28rem', body: h('p', t('extracted_t', { n: list.length, name })), actions: [{ label: t('close') }, { label: t('download'), icon: 'download', run: () => { ctx.download(file, name); } }, { label: t('open_it'), primary: true, icon: 'book-open', run: async () => { await ctx.openPdf(file); } }] });
+    dialog({ title: t('extracted'), width: '28rem', body: h('div.form', h('p', t('extracted_t', { n: list.length, name })), V.lock ? h('p.muted.small', t('tl_in_clear')) : null), actions: [{ label: t('close') }, { label: t('download'), icon: 'download', run: () => { ctx.download(file, name); } }, { label: t('open_it'), primary: true, icon: 'book-open', run: async () => { await ctx.openPdf(file); } }] });
   }
   async function merge() { await insertPdfs(await choosePdfs(true, 'merge_pdfs'), true); }
   async function insertPdfAsk() { await insertPdfs(await choosePdfs(true, 'insert_pdf'), false); }
@@ -942,20 +942,20 @@ export async function startEdit(ctx) {
   // ------------------------------------------------------------- saving
   async function saveDownload() {
     try {
-      const b = await exportBytes();
+      const b = await ctx.seal(await exportBytes());
       ctx.download(new Blob([b], { type: 'application/pdf' }), ctx.fileName());
       ctx.setDirty(false);
       await ctx.saved(b);
     } catch (e) { writeFail(e, 'edit_failed'); }
   }
   async function saveFlat() {
-    try { ctx.download(new Blob([await flatBytes(await exportBytes())], { type: 'application/pdf' }), ctx.fileName()); } catch (e) { writeFail(e, 'edit_failed'); }
+    try { ctx.download(new Blob([await ctx.seal(await flatBytes(await exportBytes()))], { type: 'application/pdf' }), ctx.fileName()); } catch (e) { writeFail(e, 'edit_failed'); }
   }
   async function saveDrive(d) {
     try {
       if ((await d.run()) !== true) return; // the exporter of the viewer asks exportBytes(); a guest: the window of the account, nothing saved
       ctx.setDirty(false);
-      await ctx.saved(await exportBytes());
+      await ctx.saved(await ctx.seal(await exportBytes()));
     } catch (e) { writeFail(e, 'edit_failed'); }
   }
 

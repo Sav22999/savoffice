@@ -11,6 +11,7 @@ import { S, api, setCounts } from './store.js';
 import { go } from './account.js';
 import { linkedDriveId } from './drive.js';
 import { fileKey, looksPdf } from './engine.js';
+import { lockedPdf, maybeLocked, sealPdf } from './crypt.js';
 import { ROOM, getKept, keep } from './offline.js';
 
 /** A file for the device: the browser saves it. */
@@ -38,6 +39,38 @@ export function pickFiles(accept = '.pdf,application/pdf', multiple = false, dir
 }
 
 const err = (code) => Object.assign(new Error(code), { code });
+
+// ------------------------------------------------------------------ PDFs protected by a password (crypt.js)
+
+/** The password of a PDF: asked in a window; null when it is closed. */
+export function askPassword(name, wrong) {
+  return new Promise((res) => {
+    let out = null;
+    const pw = h('sav-input', { label: t('password'), type: 'password', 'password-toggle': true, autocomplete: 'off', autofocus: true });
+    dialog({ title: t('pdf_locked'), width: '26rem', body: h('div.form', h('p.muted', t('pdf_locked_t', { name })), wrong ? h('sav-alert', { variant: 'danger' }, t('pdf_wrong_pw')) : null, pw),
+      actions: [{ label: t('cancel') }, { label: t('open'), primary: true, icon: 'lock', run: () => { if (!pw.value) return false; out = pw.value; } }], onclose: () => res(out) });
+  });
+}
+/** The protected file of some bytes in clear: the one they come from, until they change. */
+const SEALED = new WeakMap();
+/**
+ * The bytes of a file as the app works on them: {bytes, lock}. A protected PDF gives them in clear (its password is asked,
+ * when it needs one) with the lock that protects them again: whatever leaves the app goes through sealed().
+ */
+export async function unlocked(file, name) {
+  const x = maybeLocked(file) ? await lockedPdf(file) : null;
+  if (!x) return { bytes: file, lock: null };
+  for (let pw = ''; !(await x.open(pw));) { pw = await askPassword(name, !!pw); if (pw === null) throw Object.assign(err('cancelled'), { silent: true }); }
+  const bytes = await x.plain();
+  SEALED.set(bytes, file);
+  return { bytes, lock: x.lock };
+}
+/** The PDF as it is to be saved or given: protected as its lock says (the same file when nothing changed). */
+export async function sealed(bytes, lock) {
+  if (!lock) return bytes;
+  if (!SEALED.has(bytes)) SEALED.set(bytes, await sealPdf(bytes, lock));
+  return SEALED.get(bytes);
+}
 export const isPdf = (f) => /\.(pdf|savpdf)$/i.test(f?.name || '') || f?.type === 'application/pdf' || f?.type === SAVPDF_TYPE;
 
 /**
@@ -70,8 +103,9 @@ export const pdfName = (n, def = 'document') => { const s = String(n || '').trim
 /**
  * Opens a PDF: remembered by the account, kept on this device, then shown. from: device | drive | new; driveId: the file of
  * SavDrive it comes from (it stays linked to it). go: false to stay on this page (the edit mode opens its own copies).
+ * known: {bytes, lock} of a PDF protected just now (tools.js): its password is not asked again.
  */
-export async function openFile(file, { from = 'device', driveId = null } = {}) {
+export async function openFile(file, { from = 'device', driveId = null, known = null } = {}) {
   if (!file) return null;
   const busy = toast(t('opening', { name: file.name }), 'neutral', { duration: 60000 });
   let bytes = null, extra = null, name = '';
@@ -95,14 +129,14 @@ export async function openFile(file, { from = 'device', driveId = null } = {}) {
       for (const b of extra.bookmarks) if (!bookmarks.some((x) => x.page === b.page)) { try { bookmarks = (await api('pdf.bm.add', { file: r.file.id, page: b.page, label: b.label })).bookmarks || bookmarks; } catch { break; } }
       if (extra.page > 1) { r.file.page = extra.page; api('pdf.update', { id: r.file.id, page: extra.page }).catch(() => {}); }
     }
-    S.open = { id: r.file.id, bytes, name, key, file: r.file, bookmarks, driveId };
+    S.open = { id: r.file.id, bytes, name, key, file: r.file, bookmarks, driveId, ...known };
     go('#/v/' + r.file.id);
     return r.file;
   } catch (e) {
     if (e.code === 'network' || e.code === 'unauthenticated' || e.code === 'guest') {
       // without the account (a guest, or offline): it still opens, only not remembered (a .savpdf: its PDF, at its page)
       if (!bytes || !looksPdf(bytes)) throw err('not_pdf');
-      S.open = { id: 'local', bytes, name: name || pdfName(file.name), key: '', file: null, bookmarks: [] };
+      S.open = { id: 'local', bytes, name: name || pdfName(file.name), key: '', file: null, bookmarks: [], ...known };
       go('#/v/local' + (extra?.page > 1 ? '?p=' + extra.page : ''));
       return null;
     }

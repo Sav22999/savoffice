@@ -13,12 +13,13 @@ keywords: problemi, errore, pdf non si apre, danneggiato, password, protetto, no
 | **Questo file non è un PDF.** | SavPdfs apre i `.pdf` (e i `.savpdf`): per altri file vedi [Convertire un PDF](help:savpdfs/convert) |
 | **Questo PDF è danneggiato o non si può leggere.** | prova lo strumento **Ripara PDF** ([Gli strumenti PDF](help:savpdfs/pdf-tools)) |
 | **Questo PDF ha bisogno della sua password.** | scrivi la password del PDF, non quella del tuo account |
+| **Questo PDF è cifrato per il certificato di certe persone…** | non ha una password: aprilo con il programma che ha il tuo certificato |
 | **Questo PDF non è tra i tuoi file.** | è stato eliminato o spostato in SavDrive: guarda nel cestino di SavDrive |
 | **Uno di questi PDF ora non si può leggere…** | senza connessione si aprono solo i PDF già aperti su questo dispositivo ([SavPdfs sul telefono e offline](help:savpdfs/phone-and-offline)) |
 
 ## Non riesco a modificare un PDF
 
-- **Un PDF protetto da password non si può modificare qui.** Si può leggere, ma non modificare né annotare
+- **Questo PDF protetto qui si può solo leggere.** La sua protezione non si è potuta ricostruire: si può leggere, ma non modificare né annotare
   ([Aprire un PDF o crearne uno nuovo](help:savpdfs/open-and-new)).
 - **Alcune di queste lettere non si possono scrivere con i caratteri di un PDF (per ora solo lettere latine).** Lettere
   di altri alfabeti, e alcuni simboli, non si possono ancora scrivere

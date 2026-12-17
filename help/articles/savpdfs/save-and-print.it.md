@@ -44,4 +44,4 @@ Per un documento con più di 300 pagine chiede prima **Stampare un documento lun
 
 ## Le proprietà
 
-[[more]] → **Proprietà** mostra: **File**, **Pagine**, **Dimensione**, **Titolo**, **Autore**, **Argomento**, **Creato con**, **PDF prodotto da**, **Creato**, **Modificato**, **Versione PDF** e se è **Protetto da password**. Per cambiare titolo, autore e parole chiave usa lo strumento **Proprietà**.
+[[more]] → **Proprietà** mostra: **File**, **Pagine**, **Dimensione**, **Titolo**, **Autore**, **Argomento**, **Creato con**, **PDF prodotto da**, **Creato**, **Modificato**, **Versione PDF** e, se è protetto, la sua **Protezione** (cifratura e limiti). Per cambiare titolo, autore e parole chiave usa lo strumento **Proprietà**.

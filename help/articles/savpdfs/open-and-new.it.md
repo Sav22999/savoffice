@@ -47,7 +47,11 @@ Un file `.savpdf` contiene il PDF insieme al nome, alla pagina a cui eri e ai se
 
 ## Un PDF protetto da password
 
-Se il PDF ha una password, SavPdfs la chiede (**Un PDF protetto**). Scrivila e premi [[open]]. Un PDF protetto si legge, ma non si può modificare né annotare qui.
+Se il PDF ha una password, SavPdfs la chiede (**Un PDF protetto**). Scrivila e premi [[open]]. Puoi leggerlo, modificarlo, compilarlo e annotarlo come gli altri: quando lo salvi resta protetto, con le stesse password e gli stessi limiti.
+
+La password resta in questo browser: non viene salvata né inviata, quindi ti viene chiesta di nuovo quando riapri il PDF. Nell’elenco dei tuoi PDF non si vede l’immagine della sua prima pagina.
+
+Si aprono tutte le cifrature con password (RC4, AES-128 e AES-256). Non si aprono i PDF cifrati per il certificato di una persona. Per togliere o mettere una password vedi [Gli strumenti PDF](help:savpdfs/pdf-tools).
 
 ## Da altre app e dal computer
 

@@ -176,7 +176,7 @@ export function dialog({ title, body, actions = [], width = '30rem', onclose, cl
     b.addEventListener('click', async () => {
       if (b.loading) return;
       b.loading = true;
-      try { if ((await a.run?.()) !== false) d.hide(); } catch (e) { err.textContent = errText(e); err.hidden = false; } finally { b.loading = false; }
+      try { if ((await a.run?.()) !== false) d.hide(); } catch (e) { err.textContent = errText(e); err.hidden = false; err.scrollIntoView({ block: 'nearest' }); } finally { b.loading = false; }
     });
     if (a.primary) d.primary = b;
     d.append(b);

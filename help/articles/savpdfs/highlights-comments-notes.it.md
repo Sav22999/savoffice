@@ -44,6 +44,6 @@ Accanto al testo compare il simbolo della nota.
 Con il PDF collegato a SavDrive le annotazioni tornano nel file da sole: sotto il nome vedi **Salvataggio…** e poi [[synced]]. Altrimenti scarica il PDF o salvalo in SavDrive (vedi [Salvare, scaricare e stampare](help:savpdfs/save-and-print)).
 
 > [!note]
-> A un PDF protetto da password non si possono aggiungere note qui. Per fissare le annotazioni nella pagina, così che nessuno le possa più cambiare, usa lo strumento **Appiattisci PDF** (vedi [Gli strumenti PDF](help:savpdfs/pdf-tools)).
+> Per fissare le annotazioni nella pagina, così che nessuno le possa più cambiare, usa lo strumento **Appiattisci PDF** (vedi [Gli strumenti PDF](help:savpdfs/pdf-tools)).
 
 Per evidenziare un’area qualsiasi della pagina (anche dove non c’è testo) usa lo strumento **Evidenzia** della modifica: vedi [Immagini, disegni ed evidenziazioni](help:savpdfs/pictures-drawings).

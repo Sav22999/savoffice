@@ -44,6 +44,6 @@ The note symbol shows up next to the text.
 With the PDF linked to SavDrive the annotations go back to the file by themselves: under the name you see **Saving…** and then [[synced]]. Otherwise download the PDF or save it in SavDrive (see [Save, download and print](help:savpdfs/save-and-print)).
 
 > [!note]
-> A PDF protected by a password cannot get notes here. To fix the annotations into the page, so that nobody can change them any more, use the tool **Flatten PDF** (see [The PDF tools](help:savpdfs/pdf-tools)).
+> To fix the annotations into the page, so that nobody can change them any more, use the tool **Flatten PDF** (see [The PDF tools](help:savpdfs/pdf-tools)).
 
 To highlight any area of the page (also where there is no text) use the **Highlight** tool of the edit mode: see [Pictures, drawings and highlights](help:savpdfs/pictures-drawings).

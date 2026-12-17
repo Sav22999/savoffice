@@ -1,7 +1,15 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.17';
+export const VERSION = '1.0.18';
 
 export const CHANGES = [
+  {
+    v: '1.0.18', date: '2026-12-17', items: [
+      ['PDFs protected by a password can now be edited too, filled in and annotated, not only read: give the password once, and when you save them they stay protected with the same passwords and the same limits. All the encryptions with a password are opened, from RC4 40 bit to AES-256', 'I PDF protetti da password ora si possono anche modificare, compilare e annotare, non solo leggere: dai la password una volta e, quando li salvi, restano protetti con le stesse password e gli stessi limiti. Si aprono tutte le cifrature con password, da RC4 a 40 bit ad AES-256'],
+      ['New tool «Protect PDF»: a password to open it and, if you want, what others can do with it (print, copy, change, add notes), with AES-256 or an older encryption', 'Nuovo strumento «Proteggi PDF»: una password per aprirlo e, se vuoi, che cosa gli altri possono farci (stampare, copiare, modificare, aggiungere note), con AES-256 o una cifratura più vecchia'],
+      ['New tool «Remove password»: from a protected PDF, whose password you know, one that opens without it', 'Nuovo strumento «Rimuovi password»: da un PDF protetto, di cui conosci la password, uno che si apre senza'],
+      ['Fixed: from a protected PDF the tools (merge, split and the others) made a PDF with blank pages', 'Corretto: da un PDF protetto gli strumenti (unisci, dividi e gli altri) creavano un PDF con le pagine bianche'],
+    ],
+  },
   {
     v: '1.0.17', date: '2026-12-16', items: [
       ['Two-step verification: in the settings, under Account, you can ask for a second confirmation when you sign in to SavOffice with email and password, with a passkey (fingerprint, face, security key) or the code of an authenticator app. It holds in every app, with recovery codes for when you lose your phone', 'Verifica in due passaggi: nelle impostazioni, in Account, puoi chiedere una seconda conferma quando entri in SavOffice con email e password, con una passkey (impronta, volto, chiave di sicurezza) o il codice di un’app. Vale in tutte le app, con codici di recupero se perdi il telefono'],
