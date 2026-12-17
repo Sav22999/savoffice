@@ -14,6 +14,7 @@ Open the list of shortcuts with [[key:Mod+?]] or from the menu of your account: 
 | [[key:J]] | Back 10 seconds |
 | [[key:L]] | Ahead 10 seconds |
 | [[key:Mod+?]] | Keyboard shortcuts |
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Search the actions |
 
 The listening keys work when there is an episode in the player and you are not typing in a field. When a button or the player itself is selected, the keys of that control apply.

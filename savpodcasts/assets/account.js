@@ -57,7 +57,7 @@ export const guestMenu = () => h('div.umenu', appsButton(), btn(t('sign_in'), { 
 export const showShortcuts = () => shortcutsDialog();
 export function shortcutsDialog() {
   const row = ([keys, label]) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', { style: 'gap:.3rem' }, keys.map((k) => h('sav-kbd', K(k)))));
-  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Space', 'K'], t('k_play')], [['J'], t('k_back')], [['L'], t('k_ahead')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row)))], actions: [{ label: t('close') }] });
+  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Space', 'K'], t('k_play')], [['J'], t('k_back')], [['L'], t('k_ahead')], [['Mod+F'], t('search')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row)))], actions: [{ label: t('close') }] });
 }
 // ⌘? / Ctrl+? opens them on every page of the app, also while writing (as ⌘J), never over a dialog
 addEventListener('keydown', (e) => {

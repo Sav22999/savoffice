@@ -14,6 +14,7 @@ Apri l’elenco delle scorciatoie con [[key:Mod+?]] o dal menu del tuo account: 
 | [[key:J]] | Indietro di 10 secondi |
 | [[key:L]] | Avanti di 10 secondi |
 | [[key:Mod+?]] | Scorciatoie da tastiera |
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Cerca tra le azioni |
 
 I tasti dell’ascolto funzionano quando c’è un episodio nel lettore e non stai scrivendo in un campo. Se hai selezionato un pulsante o il lettore stesso, valgono i tasti di quel controllo.
