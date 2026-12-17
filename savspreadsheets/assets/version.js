@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.28';
+export const VERSION = '1.1.29';
 
 export const CHANGES = [
+  {
+    v: '1.1.29', date: '2026-12-17', items: [
+      ['The dropdowns, checkboxes and other validation rules go with the cells when you drag the fill handle (and with Ctrl/⌘+D and Ctrl/⌘+R): the range of the rule grows over the filled cells, so a dropdown on A1:A5 dragged down to A10 becomes one rule on A1:A10', 'I menu a tendina, le caselle di controllo e le altre regole di convalida seguono le celle quando trascini il quadratino di riempimento (e con Ctrl/⌘+D e Ctrl/⌘+R): l’intervallo della regola si allarga alle celle riempite, così un menu a tendina su A1:A5 trascinato fino ad A10 diventa una sola regola su A1:A10'],
+    ],
+  },
   {
     v: '1.1.28', date: '2026-12-17', items: [
       ['While you type in a cell, the texts already written in the sheet that begin the same way are offered below it: the arrow down chooses one, and if you go on typing nothing changes. It can be turned off in the settings, under Writing in cells', 'Mentre scrivi in una cella, sotto compaiono i testi già scritti nel foglio che iniziano allo stesso modo: la freccia giù ne sceglie uno, e se continui a scrivere non cambia nulla. Si può disattivare nelle impostazioni, in Scrittura nelle celle'],

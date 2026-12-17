@@ -2,7 +2,7 @@
  * What the commands of the grid do to cells, without the screen: filling a series, sorting, the clipboard (to and from
  * other programs: tab-separated text and HTML tables), and the number formats offered in the menus.
  */
-import { colName, DEF_H, DEF_W, extent, key, moveFormula, pos, shownExtent } from './model.js';
+import { colName, DEF_H, DEF_W, extent, key, moveFormula, parseRange, pos, rangeStr, shownExtent } from './model.js';
 import { currencyFormat, dateFormat, formatValue, fromSerial, loc, parseInput, plainNumber } from './format.js';
 
 // ------------------------------------------------------------------ number formats of the menus
@@ -131,6 +131,76 @@ export function fill(sh, from, to, lang) {
   }
   return m;
 }
+
+/**
+ * The validation rules after a fill of `to` from `from` (as fill() above): the filled cells take the rules of the cells they
+ * come from, repeating as the values do, and lose the ones they had. A rule that touches the filled cells grows with them,
+ * so a dropdown on A1:A5 dragged down to A10 becomes one rule on A1:A10. Returns the new list, or null when nothing changes
+ * or when the rules would be more than a sheet keeps (`limit`, as cleanDv in model.js).
+ */
+export function fillDv(dv, from, to, limit = 100) {
+  const vert = to.r1 < from.r1 || to.r2 > from.r2, horiz = !vert && (to.c1 < from.c1 || to.c2 > from.c2);
+  if (!vert && !horiz || !dv?.length) return null;
+  // the filled cells: the part of `to` outside `from` (a fill goes one way only)
+  const T = vert
+    ? (to.r2 > from.r2 ? { r1: from.r2 + 1, r2: to.r2, c1: from.c1, c2: from.c2 } : { r1: to.r1, r2: from.r1 - 1, c1: from.c1, c2: from.c2 })
+    : (to.c2 > from.c2 ? { r1: from.r1, r2: from.r2, c1: from.c2 + 1, c2: to.c2 } : { r1: from.r1, r2: from.r2, c1: to.c1, c2: from.c1 - 1 });
+  const cut = (a, b) => { const g = { r1: Math.max(a.r1, b.r1), r2: Math.min(a.r2, b.r2), c1: Math.max(a.c1, b.c1), c2: Math.min(a.c2, b.c2) }; return g.r1 <= g.r2 && g.c1 <= g.c2 ? g : null; };
+  // two rules are the same when everything but their range is
+  const pk = (d) => JSON.stringify(Object.entries(d).filter(([k]) => k !== 'r').sort(([a], [b]) => (a < b ? -1 : 1)));
+  const len = vert ? from.r2 - from.r1 + 1 : from.c2 - from.c1 + 1, items = [];
+  let changed = false, copies = 0;
+  for (const d of dv) {
+    const q = parseRange(d.r);
+    if (!q) { items.push({ d, g: null }); continue; }
+    const k = pk(d), x = cut(q, T);
+    // 1. the filled cells leave the rule: it is split around them
+    if (!x) items.push({ d, k, g: q });
+    else {
+      changed = true;
+      for (const p of [{ r1: q.r1, r2: x.r1 - 1, c1: q.c1, c2: q.c2 }, { r1: x.r2 + 1, r2: q.r2, c1: q.c1, c2: q.c2 }, { r1: x.r1, r2: x.r2, c1: q.c1, c2: x.c1 - 1 }, { r1: x.r1, r2: x.r2, c1: x.c2 + 1, c2: q.c2 }])
+        if (p.r1 <= p.r2 && p.c1 <= p.c2) items.push({ d, k, g: p, touched: true });
+    }
+    // 2. its part inside `from` repeats every `len` rows (or columns) over the filled cells, right after the rule itself, so the
+    //    order of the rules (the first one of a cell is the one that counts) stays the same in the copies
+    const s = cut(q, from);
+    if (!s) continue;
+    const a = vert ? s.r1 : s.c1, b = vert ? s.r2 : s.c2, t1 = vert ? T.r1 : T.c1, t2 = vert ? T.r2 : T.c2;
+    const span = (lo, hi) => (vert ? { r1: lo, r2: hi, c1: s.c1, c2: s.c2 } : { r1: s.r1, r2: s.r2, c1: lo, c2: hi });
+    if (b - a + 1 === len) { items.push({ d, k, g: span(t1, t2), touched: true }); changed = true; continue; }
+    for (let n = Math.ceil((t1 - b) / len); n <= Math.floor((t2 - a) / len); n++) {
+      const lo = Math.max(a + n * len, t1), hi = Math.min(b + n * len, t2);
+      if (lo > hi) continue;
+      if (++copies > limit) return null;
+      items.push({ d, k, g: span(lo, hi), touched: true });
+      changed = true;
+    }
+  }
+  if (!changed) return null;
+  // 3. the same rules side by side (or one inside the other) become one, in the place of the first one
+  const union = (A, B) => {
+    if (A.r1 <= B.r1 && A.r2 >= B.r2 && A.c1 <= B.c1 && A.c2 >= B.c2) return A;
+    if (B.r1 <= A.r1 && B.r2 >= A.r2 && B.c1 <= A.c1 && B.c2 >= A.c2) return B;
+    if (A.c1 === B.c1 && A.c2 === B.c2 && B.r1 <= A.r2 + 1 && A.r1 <= B.r2 + 1) return { r1: Math.min(A.r1, B.r1), r2: Math.max(A.r2, B.r2), c1: A.c1, c2: A.c2 };
+    if (A.r1 === B.r1 && A.r2 === B.r2 && B.c1 <= A.c2 + 1 && A.c1 <= B.c2 + 1) return { r1: A.r1, r2: A.r2, c1: Math.min(A.c1, B.c1), c2: Math.max(A.c2, B.c2) };
+    return null;
+  };
+  for (let again = true; again;) {
+    again = false;
+    for (let i = 0; i < items.length && !again; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const A = items[i], B = items[j];
+        // only what this fill changed: the rules it did not touch stay as they were
+        if (!A.g || !B.g || !(A.touched || B.touched) || A.k !== B.k) continue;
+        const u = union(A.g, B.g);
+        if (u) { A.g = u; A.touched = true; items.splice(j, 1); again = true; break; }
+      }
+    }
+  }
+  if (items.length > limit) return null;
+  return items.map((it) => (it.touched ? { ...it.d, r: rangeStr(it.g) } : it.d));
+}
+
 /** A series where formulas move by their distance from the cell they come from. */
 function seriesWith(src, n, lang, back, axis) {
   const len = src.length;

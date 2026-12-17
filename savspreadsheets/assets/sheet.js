@@ -10,7 +10,7 @@ import { editText, formatValue, isDateFormat, LOCALES, loc, nowSerial, parseInpu
 /** What is typed and edited in the cells is always standard British English (formulas, numbers, dates); only what the cells show follows the language of the workbook. */
 const EN = LOCALES.en;
 import { applyOp, cleanCell, colName, inRange, DEF_H, DEF_W, diffBack, extent, FONT_STACK, key, MAX_COLS, MAX_ROWS, mergeAt, moveFormula, newId, normalize, parseRange, pos, rangeStr, renameOps, sheetRef, shiftOps, snapshot, styleAt, uniqueName, words } from './model.js';
-import { cellFrom, decimals, fill, fromHtml, fromTsv, machine, pageBreaks, pagePrefs, presets, region, setPagePrefs, shownDecimals, tableAt, sortRange, toHtml, toTsv } from './tools.js';
+import { cellFrom, decimals, fill, fillDv, fromHtml, fromTsv, machine, pageBreaks, pagePrefs, presets, region, setPagePrefs, shownDecimals, tableAt, sortRange, toHtml, toTsv } from './tools.js';
 import { chartData, chartSVG } from './chart.js';
 import { Sync } from './sync.js';
 import { can } from './actions.js';
@@ -1299,7 +1299,9 @@ export async function openSheet(root, pid, opt = {}) {
   function doFill(from, to) {
     const m = fill(sh, from, to, lang);
     for (const k in m) m[k] = cleanCell(m[k]);
-    change([{ t: 'cells', s: sh.id, m }]);
+    // the validation (dropdowns, checkboxes…) goes with the cells: its range grows over the filled ones
+    const dv = fillDv(sh.dv, from, to), ops = dv ? [{ t: 'sheet', id: sh.id, p: { dv } }] : [];
+    change([...ops, { t: 'cells', s: sh.id, m }]);
     grid.sel = { ranges: [to], r: grid.sel.r, c: grid.sel.c };
     grid.overlay();
     selected();
