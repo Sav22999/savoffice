@@ -35,6 +35,7 @@ Vedi [Scrivere una newsletter](help:savnewsletters/write-newsletter) e [Formatta
 | Tasti | Cosa fa |
 |---|---|
 | [[key:Mod+?]] | l’elenco delle scorciatoie |
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | **Cerca tra le azioni**: scrivi cosa vuoi fare o la pagina che cerchi, poi premi [[key:Enter]] ([Cercare un comando](help:savoffice/command-search)) |
 | [[key:Esc]] | chiude la finestra o il menu aperti |
 

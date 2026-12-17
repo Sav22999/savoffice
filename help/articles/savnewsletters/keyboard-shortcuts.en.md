@@ -34,6 +34,7 @@ See [Write a newsletter](help:savnewsletters/write-newsletter) and [Format the t
 | Keys | What it does |
 |---|---|
 | [[key:Mod+?]] | the list of shortcuts |
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | **Search the actions**: type what you want to do or the page you want, then press [[key:Enter]] ([Search a command](help:savoffice/command-search)) |
 | [[key:Esc]] | closes the open window or menu |
 

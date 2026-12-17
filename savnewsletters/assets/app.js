@@ -235,7 +235,7 @@ function userMenu() {
 /** The keys of the app, as in the other apps of SavOffice: in the menu of the account and with ⌘? / Ctrl+?. */
 function shortcutsDialog() {
     const row = ([keys, label]) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', {style: 'gap:.3rem'}, keys.map((k) => h('sav-kbd', {keys: k}))));
-    modal(t('shortcuts'), [h('sav-card.ocard', {appearance: 'outlined'}, h('div.orows', [[['mod+S'], t('save')], [['mod+Z'], t('undo')], [['mod+shift+Z'], t('redo')], [['mod+?'], t('shortcuts')], [['mod+J'], t('actions_search')]].map(row))),
+    modal(t('shortcuts'), [h('sav-card.ocard', {appearance: 'outlined'}, h('div.orows', [[['mod+S'], t('save')], [['mod+Z'], t('undo')], [['mod+shift+Z'], t('redo')], [['mod+F'], t('k_find')], [['mod+?'], t('shortcuts')], [['mod+J'], t('actions_search')]].map(row))),
         h('p.muted.small', {style: 'margin:.9rem 0 0'}, t('k_editor'))], [{label: t('close')}]);
 }
 
