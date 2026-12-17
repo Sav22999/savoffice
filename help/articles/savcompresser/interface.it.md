@@ -57,6 +57,7 @@ Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**
 | [[key:Mod+Enter]] | Comprimi l’elenco |
 | [[key:Esc]] | Chiudi una finestra |
 | [[key:Mod+?]] | Scorciatoie da tastiera |
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Cerca tra le azioni ([Cercare un comando](help:savoffice/command-search)) |
 
 La finestra delle scorciatoie si apre anche dal menu della tua immagine › [[shortcuts]].
