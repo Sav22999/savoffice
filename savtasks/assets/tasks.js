@@ -531,7 +531,7 @@ function schedulesView() {
 
 export function shortcutsDialog() {
   const r = (k, l) => h('div.krow', h('span', l), h('kbd', K(k)));
-  dialog({ title: t('shortcuts'), width: '26rem', body: h('div.keys', r('Alt+Shift+N', t('k_new')), r('/', t('k_search')), r('Alt+Shift+T', t('v_today')), r('Alt+Shift+U', t('v_upcoming')), r('Alt+Shift+I', t('inbox')), r('Alt+Shift+S', t('v_starred')),  r('Mod+?', t('shortcuts')),
+  dialog({ title: t('shortcuts'), width: '26rem', body: h('div.keys', r('Alt+Shift+N', t('k_new')), r('/', t('k_search')), r('Mod+F', t('k_search')), r('Alt+Shift+T', t('v_today')), r('Alt+Shift+U', t('v_upcoming')), r('Alt+Shift+I', t('inbox')), r('Alt+Shift+S', t('v_starred')),  r('Mod+?', t('shortcuts')),
     h('p.muted.small', t('k_quick'))), actions: [{ label: t('close'), primary: true }] });
 }
 

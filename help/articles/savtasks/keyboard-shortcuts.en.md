@@ -45,6 +45,7 @@ See [The Gantt chart](help:savtasks/gantt-chart) and [The kanban board](help:sav
 | Keys | What it does |
 |---|---|
 | [[key:Mod+?]] | the list of shortcuts |
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | **Search the actions**: type what you want to do and press [[key:Enter]] ([Search a command](help:savoffice/command-search)) |
 | [[key:Esc]] | closes the open window |
 

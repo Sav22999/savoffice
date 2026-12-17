@@ -398,7 +398,7 @@ function schedule_todos(array $u): array
         $set = settings_of($s);
         $dl = $set['deadline'] ? gmdate('Y-m-d', strtotime($set['deadline'])) : null;
         $out[] = ['id' => 'sch-d-' . $s['pid'], 'why' => 'decide', 'pid' => $s['pid'], 'title' => $s['title'], 'answers' => (int)$s['answers'], 'due' => $dl, 'time' => null, 'start' => null,
-            'closed' => is_closed($s), 'color' => SCH_COLORS[$set['color']] ?? SCH_COLORS['blue'], 'link' => $sch . '#/r/' . $s['pid']];
+            'closed' => is_closed($s), 'color' => SCH_COLORS[$set['color']] ?? valid_color($set['color'], SCH_COLORS['blue']), 'link' => $sch . '#/r/' . $s['pid']];
     }
     $rows = q('SELECT s.*, own.name owner_name, o.id oid, o.starts_at, o.ends_at, o.day, o.label, c.value FROM ' . t('responses') . ' r JOIN ' . t('schedules') . ' s ON s.id = r.schedule_id
         JOIN ' . t('users') . ' own ON own.id = s.owner_id JOIN ' . t('options') . ' o ON o.schedule_id = s.id LEFT JOIN ' . t('choices') . ' c ON c.response_id = r.id AND c.option_id = o.id
@@ -412,7 +412,7 @@ function schedule_todos(array $u): array
         $out[] = ['id' => 'sch-' . ($isSlot ? 'b' : 'f') . '-' . $r['pid'] . '-' . $r['oid'], 'why' => $isSlot ? 'booked' : 'gfinal', 'pid' => $r['pid'],
             'title' => $r['title'] . ($r['label'] !== '' ? ' · ' . $r['label'] : ''), 'owner' => $r['owner_name'],
             'due' => $r['day'] ?: null, 'start' => $r['day'] ? null : iso($r['starts_at']), 'end' => $r['day'] || !$r['ends_at'] ? null : iso($r['ends_at']), 'tz' => $set['tz'],
-            'color' => SCH_COLORS[$set['color']] ?? SCH_COLORS['blue'], 'link' => $sch . '#/s/' . $r['pid']];
+            'color' => SCH_COLORS[$set['color']] ?? valid_color($set['color'], SCH_COLORS['blue']), 'link' => $sch . '#/s/' . $r['pid']];
     }
     return $out;
 }
