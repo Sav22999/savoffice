@@ -12,6 +12,7 @@ import { t } from './i18n.js';
 import { S } from './store.js';
 import { prefs } from './account.js';
 import { ACCEPT, FORMATS, LEVELS, formatOf, kindOf } from './formats.js';
+import { saveFile } from '../../assets/savoffice/downloads.js';
 
 /** Files of the systems nobody chose, and their folders: left out without being counted. */
 const JUNK = /^(\.DS_Store|Thumbs\.db|desktop\.ini|\._.*|\.localized)$/i, JUNK_DIR = /(^|\/)(__MACOSX|\.Spotlight-V100|\.Trashes|\.fseventsd)(\/|$)/;
@@ -123,14 +124,11 @@ export async function droppedFiles(dt) {
   return out;
 }
 
-/** A file to the device: an <a download> (the installed app and the browsers save it in their usual place). */
-export function download(blob, name) {
-  const url = URL.createObjectURL(blob), a = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
+/**
+ * A file to the device, saved after the ones before it (../../assets/savoffice/downloads.js): with many results in a row, a
+ * browser that asks where to save each one gets the next only when the question of the one before is closed.
+ */
+export const download = (blob, name) => { saveFile(blob, name); };
 
 /** The name of a result: «name (compressed).ext», with the extension of its format. */
 export const resultName = (job, ext) => t('name_small', { name: String(job.name).replace(/\.[^.]+$/, '') }) + '.' + ext;

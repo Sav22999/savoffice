@@ -1,7 +1,12 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.5';
+export const VERSION = '1.0.6';
 
 export const CHANGES = [
+  {
+    v: '1.0.6', date: '2026-12-17', items: [
+      ['Many results in a row are saved one at a time: a browser that asks where to save each file gets the next one only after your answer', 'Tanti risultati di fila si salvano uno alla volta: un browser che chiede dove salvare ogni file riceve il successivo solo dopo la tua risposta'],
+    ],
+  },
   {
     v: '1.0.5', date: '2026-12-16', items: [
       ['Two-step verification: in the settings, under Account, you can ask for a second confirmation when you sign in to SavOffice with email and password, with a passkey (fingerprint, face, security key) or the code of an authenticator app. It holds in every app, with recovery codes for when you lose your phone', 'Verifica in due passaggi: nelle impostazioni, in Account, puoi chiedere una seconda conferma quando entri in SavOffice con email e password, con una passkey (impronta, volto, chiave di sicurezza) o il codice di un’app. Vale in tutte le app, con codici di recupero se perdi il telefono'],

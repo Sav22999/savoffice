@@ -11,6 +11,7 @@ import { t } from './i18n.js';
 import { S } from './store.js';
 import { prefs } from './account.js';
 import { ACCEPT, FORMATS, formatOf, kindOf, targets } from './formats.js';
+import { saveFile } from '../../assets/savoffice/downloads.js';
 import { blockOf, readBlock, webpMoves } from './support.js';
 
 /** Files of the systems nobody chose, and their folders: left out without being counted. */
@@ -140,14 +141,11 @@ export async function droppedFiles(dt) {
   return out;
 }
 
-/** A file to the device: an <a download> (the installed app and the browsers save it in their usual place). */
-export function download(blob, name) {
-  const url = URL.createObjectURL(blob), a = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
+/**
+ * A file to the device, saved after the ones before it (../../assets/savoffice/downloads.js): with many results in a row, a
+ * browser that asks where to save each one gets the next only when the question of the one before is closed.
+ */
+export const download = (blob, name) => { saveFile(blob, name); };
 
 /** The name of a result: the name of the file with the new extension (a ZIP when there are several files); a PDF made searchable keeps its name with «(OCR)». */
 export const resultName = (job, ext) => String(job.name).replace(/\.[^.]+$/, '') + (job.from === ext ? ' (OCR)' : '') + '.' + ext;
