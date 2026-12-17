@@ -12,6 +12,7 @@ Apri l’elenco delle scorciatoie con [[key:Mod+?]] o dal menu del tuo account: 
 |---|---|
 | [[key:Esc]] | Torna all’elenco, mentre leggi |
 | [[key:Mod+?]] | Scorciatoie da tastiera |
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Cerca tra le azioni |
 
 [[key:Esc]] non torna indietro mentre scrivi in un campo (per esempio la nota sull’articolo) o quando è aperta una finestra: in quel caso chiude prima la finestra.

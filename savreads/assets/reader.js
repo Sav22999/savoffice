@@ -10,11 +10,11 @@
  * found again even if the page was read again and moved a little. The text is HTML cleaned by the server (rd_clean):
  * links open apart and say nothing of where the reader comes from.
  */
-import { btn, dialog, dropBtn, empty, errText, fail, favBtn, h, icon, iconBtn, put, segmented, soItems, toast } from './ui.js';
+import { btn, colorPop, dialog, dropBtn, empty, errText, fail, favBtn, h, icon, iconBtn, put, segmented, soItems, toast } from './ui.js';
 import { day, getLang, t } from './i18n.js';
 import { S, api, minutes, setCounts } from './store.js';
 import { commands, go, prefs, setPrefs, userMenu } from './account.js';
-import { articleMenu, readTime, tagsDialog } from './list.js';
+import { articleMenu, hlName, hlStyle, isHex, readTime, tagsDialog } from './list.js';
 import { saveUrl } from './actions.js';
 
 const COLORS = ['yellow', 'green', 'blue', 'pink', 'purple'];
@@ -87,7 +87,7 @@ function wrap(root, start, end, hl) {
     if (a > pos) node = node.splitText(a - pos); // n keeps what comes before: its length is the old one no more
     if (b < pos + len) node.splitText(b - a);
     if (!node.nodeValue.trim() && marks.length === 0) continue;
-    const m = h('mark.hl.hl-' + hl.color, { 'data-hl': hl.id, title: hl.note || null, tabindex: marks.length ? null : 0 });
+    const m = h('mark.hl.hl-' + hlName(hl.color), { style: hlStyle(hl.color), 'data-hl': hl.id, title: hl.note || null, tabindex: marks.length ? null : 0 });
     node.replaceWith(m);
     m.append(node);
     marks.push(m);
@@ -216,8 +216,10 @@ export async function readerScreen(root, kind, id) {
   };
   if (!isItem) paintHls();
 
+  const hlDot = (c) => h('button.hlc.hl-' + hlName(c), { type: 'button', style: hlStyle(c), title: t('hl_add'), 'aria-label': t('hl_add') + ' · ' + c, onmousedown: (e) => e.preventDefault(), onclick: () => addHl(c) });
+  const mine = h('span.hlmine'); // the colour chosen last with the picker, ready for the next words
   const hlBar = h('div.hlbar', { role: 'toolbar', 'aria-label': t('hl_add'), hidden: true },
-    COLORS.map((c) => h('button.hlc.hl-' + c, { type: 'button', title: t('hl_add'), 'aria-label': t('hl_add') + ' · ' + c, onmousedown: (e) => e.preventDefault(), onclick: () => addHl(c) })),
+    COLORS.map((c) => hlDot(c)), mine, iconBtn('rainbow', t('other_color'), () => otherColor(), { place: 'top' }),
     h('span.hlsep'), iconBtn('message-square-text', t('hl_note'), () => addHl(prefs().hlColor || 'yellow', true), { place: 'top' }), iconBtn('copy', t('hl_copy'), () => { navigator.clipboard.writeText(String(getSelection())).then(() => toast(t('copied'), 'success')); hideBar(); }, { place: 'top' }));
   hlBar.addEventListener('mousedown', (e) => e.preventDefault());
   if (!isItem) el.append(hlBar);
@@ -231,6 +233,7 @@ export async function readerScreen(root, kind, id) {
     if (!text.contains(rg.commonAncestorContainer) || !String(s).trim()) { hideBar(); return; }
     selRange = rg.cloneRange();
     const rc = rg.getBoundingClientRect(), touch = matchMedia('(pointer: coarse)').matches;
+    put(mine, isHex(prefs().hlColor) ? hlDot(prefs().hlColor) : null);
     hlBar.hidden = false;
     const w = hlBar.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, rc.left + rc.width / 2 - w / 2));
     // under the selection on touch screens (the system menu sits above it), above with a mouse
@@ -241,6 +244,17 @@ export async function readerScreen(root, kind, id) {
   let selT;
   const selLater = () => { clearTimeout(selT); selT = setTimeout(onSel, 180); };
   document.addEventListener('selectionchange', selLater);
+  /** Any other colour: chosen in a window with the picker of SavComponents, for the words selected now. */
+  function otherColor() {
+    if (!selRange) return;
+    const r = selRange.cloneRange(), now = prefs().hlColor, words = r.toString().trim();
+    const cp = h('sav-color-picker', { label: t('color'), 'sheet-on-mobile': true, picker: 'custom', value: isHex(now) ? now : '#ff9f43' });
+    const q = h('blockquote.hlq.hl-any', words.length > 240 ? words.slice(0, 240) + '…' : words);
+    const look = () => { const v = String(cp.value || '').toLowerCase(); if (isHex(v)) q.setAttribute('style', hlStyle(v)); return v; };
+    for (const ev of ['input', 'change']) cp.addEventListener(ev, look);
+    look();
+    dialog({ title: t('hl_add'), width: '24rem', body: h('div.form', q, cp), actions: [{ label: t('cancel') }, { label: t('hl_add'), primary: true, run: () => { const v = look(); if (!isHex(v)) return false; selRange = r; addHl(v); return true; } }] });
+  }
   async function addHl(color, withNote = false) {
     if (!selRange) return;
     const full = text.textContent;
@@ -263,8 +277,11 @@ export async function readerScreen(root, kind, id) {
     const ta = h('sav-textarea', { label: t('hl_note'), placeholder: t('hl_note_ph'), value: x.note || '', rows: 4, autofocus: true, maxlength: 8000 });
     ta.addEventListener('keydown', (e) => e.stopPropagation());
     let color = x.color;
-    const dots = h('div.hlcolors', COLORS.map((c) => h('button.hlc.hl-' + c + (c === color ? '.on' : ''), { type: 'button', 'aria-label': c, onclick: (e) => { color = c; dots.querySelectorAll('.hlc').forEach((b) => b.classList.toggle('on', b === e.currentTarget)); } })));
-    dialog({ title: t('nav_highlights'), width: '28rem', body: h('div.form', h('blockquote.hlq.hl-' + x.color, x.quote), dots, ta), actions: [
+    const other = h('button.hlc.any', { type: 'button', title: t('other_color'), 'aria-label': t('other_color') });
+    const pick = (c) => { color = c; dots.querySelectorAll('.hlc').forEach((b) => { const on = b === other ? isHex(c) : b.dataset.c === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); if (isHex(c)) other.style.setProperty('--hl', c); };
+    const dots = h('div.hlcolors', COLORS.map((c) => h('button.hlc.hl-' + c, { type: 'button', 'data-c': c, 'aria-label': c, onclick: () => pick(c) })), colorPop(t('other_color'), isHex(color) ? color : '#ff9f43', (v) => { if (v) pick(v); }, { list: [], trigger: other }));
+    pick(color);
+    dialog({ title: t('nav_highlights'), width: '28rem', body: h('div.form', h('blockquote.hlq.hl-' + hlName(x.color), { style: hlStyle(x.color) }, x.quote), dots, ta), actions: [
       { label: t('hl_delete'), icon: 'trash-2', run: () => removeHl(x) },
       { label: t('save'), primary: true, run: async () => { const u = await api('rd.hl.update', { id: x.id, note: ta.value, color }); Object.assign(x, u.highlight); paintHls(); paintPanel(); } },
     ] });
@@ -290,7 +307,7 @@ export async function readerScreen(root, kind, id) {
   const panelList = h('div.hpanel');
   function paintPanel() {
     // the right click (a long press) on one: its note, or away
-    put(panelList, hls.length ? [...hls].sort((p, q) => (p.at ?? p.start) - (q.at ?? q.start)).map((x) => Object.assign(h('button.hpi.hl-' + x.color + (x.lost ? '.lost' : ''), { type: 'button', onclick: () => { const m = text.querySelector(`mark[data-hl="${x.id}"]`); if (m) { drawer?.hide(); m.scrollIntoView({ behavior: 'smooth', block: 'center' }); m.classList.add('flash'); setTimeout(() => m.classList.remove('flash'), 1600); } else editHl(x); } },
+    put(panelList, hls.length ? [...hls].sort((p, q) => (p.at ?? p.start) - (q.at ?? q.start)).map((x) => Object.assign(h('button.hpi.hl-' + hlName(x.color) + (x.lost ? '.lost' : ''), { type: 'button', style: hlStyle(x.color), onclick: () => { const m = text.querySelector(`mark[data-hl="${x.id}"]`); if (m) { drawer?.hide(); m.scrollIntoView({ behavior: 'smooth', block: 'center' }); m.classList.add('flash'); setTimeout(() => m.classList.remove('flash'), 1600); } else editHl(x); } },
       h('span.hpq', x.quote), x.note ? h('span.hpn', icon('message-square-text'), x.note) : null, x.lost ? h('small.muted', t('hl_lost')) : null), { soMenu: () => hlItems(x) })) : h('p.muted', t('hl_none')));
   }
   function openPanel() {

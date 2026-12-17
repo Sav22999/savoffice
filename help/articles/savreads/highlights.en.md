@@ -9,7 +9,7 @@ keywords: highlight, highlighter, underline, notes, colour, quote, passage
 ## Highlight
 
 1. In the reader, select some words of the text (on a phone, press and hold them and stretch the selection).
-2. A small bar appears with five colours: yellow, green, blue, pink and purple. Press one.
+2. A small bar appears with five colours: yellow, green, blue, pink and purple. Press one, or the rainbow circle for any other.
 
 On a computer the bar appears above the selection, on a phone below it (the phone’s own menu sits above). You can also right-click the selection and choose [[highlight]].
 

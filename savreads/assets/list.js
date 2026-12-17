@@ -161,13 +161,18 @@ export async function listScreen(root, view, arg = '') {
 
 // ------------------------------------------------------------------ highlights, all together
 
+/** The colour of a highlight: one of the names of the app (a class), or any other one as #rrggbb (its tones written on the element). */
+export const isHex = (c) => /^#[0-9a-f]{6}$/.test(c || '');
+export const hlName = (c) => (isHex(c) ? 'any' : c);
+export const hlStyle = (c) => (isHex(c) ? `--hl:${c};--hlb:color-mix(in srgb, ${c} 42%, transparent)` : null);
+
 export async function highlightsScreen(root) {
   const main = frame(root, 'highlights', h('div.wait.small', h('sav-spinner')));
   document.title = t('nav_highlights') + ' – SavReads';
   let offset = 0, more = false;
   const list = h('div.hlist'), foot = h('div.more');
   const card = (x) => {
-    const c = h('article.hcard.hl-' + x.color, h('blockquote', x.quote), x.note ? h('p.hc-note', icon('message-square-text'), x.note) : null,
+    const c = h('article.hcard.hl-' + hlName(x.color), { style: hlStyle(x.color) }, h('blockquote', x.quote), x.note ? h('p.hc-note', icon('message-square-text'), x.note) : null,
       h('div.hc-src', h('a', { href: '#/a/' + x.article + '?hl=' + x.id }, x.title), h('span.muted', ' · ' + (x.site || '') + ' · ' + when(x.created))));
     // the right click (a long press): the article at this highlight, or the passage copied
     c.soMenu = () => soItems([['folder-open', t('open'), () => go('#/a/' + x.article + '?hl=' + x.id)], ['copy', t('hl_copy'), () => navigator.clipboard.writeText(x.quote).then(() => toast(t('copied'), 'success'))]]);

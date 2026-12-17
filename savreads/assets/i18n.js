@@ -176,7 +176,7 @@ const T = {
   by: ['by {a}', 'di {a}'], refetch: ['Read the page again', 'Rileggi la pagina'], refetched: ['The page was read again', 'La pagina è stata riletta'],
   no_text: ['The text of this page could not be read', 'Il testo di questa pagina non si è potuto leggere'], no_text_t: ['It may need a subscription, or it is built by scripts. It opens on its site.', 'Forse richiede un abbonamento, o è costruita da script. Si apre sul suo sito.'],
   pending_t: ['The server is reading the page: it will be here in a moment.', 'Il server sta leggendo la pagina: sarà qui tra poco.'],
-  hl_add: ['Highlight', 'Evidenzia'], hl_note: ['Add a note', 'Aggiungi una nota'], hl_note_ph: ['Your note…', 'La tua nota…'], hl_delete: ['Remove the highlight', 'Togli l’evidenziazione'], hl_copy: ['Copy the passage', 'Copia il passaggio'],
+  color: ['Colour', 'Colore'], other_color: ['Another colour', 'Un altro colore'], hl_add: ['Highlight', 'Evidenzia'], hl_note: ['Add a note', 'Aggiungi una nota'], hl_note_ph: ['Your note…', 'La tua nota…'], hl_delete: ['Remove the highlight', 'Togli l’evidenziazione'], hl_copy: ['Copy the passage', 'Copia il passaggio'],
   hl_panel: ['Highlights and notes', 'Evidenziazioni e note'], hl_none: ['Select words in the text to highlight them.', 'Seleziona delle parole nel testo per evidenziarle.'], hl_lost: ['No longer in the text', 'Non più nel testo'],
   note: ['Note on the article', 'Nota sull’articolo'], note_ph: ['What you think of it…', 'Cosa ne pensi…'], note_saved: ['Note saved', 'Nota salvata'],
   end_archive: ['Finished? Archive it', 'Finito? Archivialo'], auto_archived: ['Finished and archived', 'Finito e archiviato'],

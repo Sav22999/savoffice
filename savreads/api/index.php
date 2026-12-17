@@ -318,6 +318,11 @@ function out_highlight(array $h): array
 }
 
 const HL_COLORS = ['yellow', 'green', 'blue', 'pink', 'purple'];
+/** The colour of a highlight: one of the names, any other one as #rrggbb, else $default. */
+function hl_color($c, ?string $default = 'yellow'): ?string
+{
+    return is_string($c) && (in_array($c, HL_COLORS, true) || preg_match('/^#[0-9a-f]{6}$/D', $c)) ? $c : $default;
+}
 
 /** An article saved with what is known of it; its text is read later (status pending) unless $x gives it. Returns its id. */
 function insert_article(int $uid, string $url, array $x, array $more = []): int
@@ -914,7 +919,7 @@ switch ($r) {
         $quote = multiline($b, 'quote', 8000);
         if ($quote === '') fail('bad_request', 422);
         if ((int)q('SELECT COUNT(*) FROM ' . t('rd_highlights') . ' WHERE article_id = ?', [$a['id']])->fetchColumn() >= MAX_HIGHLIGHTS) fail('too_many_highlights', 422);
-        $color = in_array($b['color'] ?? '', HL_COLORS, true) ? $b['color'] : 'yellow';
+        $color = hl_color($b['color'] ?? null);
         q('INSERT INTO ' . t('rd_highlights') . ' (user_id, article_id, quote, prefix, suffix, start, color, note, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
             [$u['id'], $a['id'], $quote, mb_substr((string)($b['prefix'] ?? ''), -80), mb_substr((string)($b['suffix'] ?? ''), 0, 80), max(0, (int)($b['start'] ?? 0)), $color, multiline($b, 'note', 8000) ?: null, now_utc(), now_utc()]);
         $h = q('SELECT * FROM ' . t('rd_highlights') . ' WHERE id = ?', [(int)db()->lastInsertId()])->fetch();
@@ -926,7 +931,7 @@ switch ($r) {
         $h = q('SELECT * FROM ' . t('rd_highlights') . ' WHERE id = ? AND user_id = ?', [id_of($b['id'] ?? 0), $u['id']])->fetch();
         if (!$h) fail('not_found', 404);
         if (array_key_exists('note', $b)) q('UPDATE ' . t('rd_highlights') . ' SET note = ?, updated_at = ? WHERE id = ?', [multiline($b, 'note', 8000) ?: null, now_utc(), $h['id']]);
-        if (in_array($b['color'] ?? '', HL_COLORS, true)) q('UPDATE ' . t('rd_highlights') . ' SET color = ?, updated_at = ? WHERE id = ?', [$b['color'], now_utc(), $h['id']]);
+        if (hl_color($b['color'] ?? null, null)) q('UPDATE ' . t('rd_highlights') . ' SET color = ?, updated_at = ? WHERE id = ?', [$b['color'], now_utc(), $h['id']]);
         send_json(['ok' => true, 'highlight' => out_highlight(q('SELECT * FROM ' . t('rd_highlights') . ' WHERE id = ?', [$h['id']])->fetch())]);
 
     case 'rd.hl.delete':
@@ -1130,7 +1135,7 @@ switch ($r) {
                     if (!is_array($h) || trim((string)($h['quote'] ?? '')) === '') continue;
                     q('INSERT INTO ' . t('rd_highlights') . ' (user_id, article_id, quote, prefix, suffix, start, color, note, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
                         [$u['id'], $id, mb_substr((string)$h['quote'], 0, 8000), mb_substr((string)($h['prefix'] ?? ''), -80), mb_substr((string)($h['suffix'] ?? ''), 0, 80), max(0, (int)($h['start'] ?? 0)),
-                            in_array($h['color'] ?? '', HL_COLORS, true) ? $h['color'] : 'yellow', is_string($h['note'] ?? null) && $h['note'] !== '' ? mb_substr($h['note'], 0, 8000) : null, parse_date((string)($h['created'] ?? '')) ?: now_utc(), now_utc()]);
+                            hl_color($h['color'] ?? null), is_string($h['note'] ?? null) && $h['note'] !== '' ? mb_substr($h['note'], 0, 8000) : null, parse_date((string)($h['created'] ?? '')) ?: now_utc(), now_utc()]);
                 }
                 if ($old) $updated++;
                 else { $known[article_hash($url)] = $id; $added++; }

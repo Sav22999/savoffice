@@ -12,6 +12,7 @@ Open the list of shortcuts with [[key:Mod+?]] or from the menu of your account: 
 |---|---|
 | [[key:Esc]] | Back to the list, while you read |
 | [[key:Mod+?]] | Keyboard shortcuts |
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Search the actions |
 
 [[key:Esc]] does not go back while you type in a field (for example the note on the article) or when a window is open: then it closes the window first.

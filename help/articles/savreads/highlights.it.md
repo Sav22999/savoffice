@@ -9,7 +9,7 @@ keywords: evidenziare, evidenziatore, sottolineare, note, colore, citazione, pas
 ## Evidenziare
 
 1. Nel lettore seleziona delle parole nel testo (sul telefono, tienile premute e allarga la selezione).
-2. Compare una piccola barra con cinque colori: giallo, verde, blu, rosa e viola. Premine uno.
+2. Compare una piccola barra con cinque colori: giallo, verde, blu, rosa e viola. Premine uno, o il cerchio arcobaleno per qualsiasi altro.
 
 Sul computer la barra compare sopra la selezione, sul telefono sotto (sopra c’è il menu del telefono). Puoi anche fare clic destro sulla selezione e scegliere [[highlight]].
 
