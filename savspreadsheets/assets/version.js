@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.32';
+export const VERSION = '1.1.33';
 
 export const CHANGES = [
+  {
+    v: '1.1.33', date: '2026-12-17', items: [
+      ['The menu of a spreadsheet in the list can also remove it from the list (until it is opened again) or always hide it, without deleting it; «Hidden», next to the title, shows what was taken out and puts it back', 'Il menu di un foglio di calcolo nell’elenco permette anche di rimuoverlo dalla lista (finché non si riapre) o di nasconderlo sempre, senza eliminarlo; «Nascosti», accanto al titolo, mostra quello che è stato tolto e lo rimette'],
+    ],
+  },
   {
     v: '1.1.32', date: '2026-12-17', items: [
       ['Text colour and fill: the panel shows the colour of the selected cell, no longer the last one chosen', 'Colore del testo e riempimento: il pannello mostra il colore della cella selezionata, non più l’ultimo scelto'],

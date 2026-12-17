@@ -3,7 +3,7 @@ title: Organise your spreadsheets
 summary: Rename, copy, star, put in folders, move to the trash and restore your spreadsheets.
 category: organise
 order: 10
-keywords: folders, rename, copy, duplicate, starred, favourites, move, trash, restore, delete forever, empty trash
+keywords: folders, rename, copy, duplicate, starred, favourites, move, trash, restore, delete forever, empty trash, hide, remove from the list, hidden
 ---
 
 Everything is done from [the home](help:savspreadsheets/home-screen), with the [[more]] menu of a card (on a phone: long press on the card).
@@ -24,6 +24,15 @@ Press the star on the card (or [[star]] in the menu): the spreadsheet goes into 
 3. Press a folder to see what it holds. The [[more]] menu next to its name has [[rename]] and [[delete]]: when you delete a folder, the spreadsheets inside stay, out of any folder.
 
 A new spreadsheet made while you are in a folder goes there.
+
+## Take a spreadsheet out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## The trash
 

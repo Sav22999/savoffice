@@ -3,7 +3,7 @@ title: Organizzare i fogli di calcolo
 summary: Rinominare, copiare, segnare con la stella, mettere in cartelle, spostare nel cestino e ripristinare i fogli di calcolo.
 category: organise
 order: 10
-keywords: cartelle, rinomina, copia, duplica, preferiti, stella, sposta, cestino, ripristina, elimina per sempre, svuota cestino
+keywords: cartelle, rinomina, copia, duplica, preferiti, stella, sposta, cestino, ripristina, elimina per sempre, svuota cestino, nascondere, rimuovi dalla lista, nascosti
 ---
 
 Tutto si fa dalla [home](help:savspreadsheets/home-screen), con il menu [[more]] di una scheda (su telefono: pressione lunga sulla scheda).
@@ -24,6 +24,15 @@ Premi la stella sulla scheda (o [[star]] nel menu): il foglio va in [[starred]].
 3. Premi una cartella per vedere cosa contiene. Il menu [[more]] accanto al suo nome ha [[rename]] e [[delete]]: eliminando una cartella, i fogli di calcolo che contiene restano, fuori dalla cartella.
 
 Un nuovo foglio di calcolo creato mentre sei in una cartella va lì.
+
+## Togliere un foglio di calcolo dall’elenco senza eliminarlo
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non lo apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosto, anche quando lo apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** lo rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Il cestino
 
