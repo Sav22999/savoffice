@@ -34,8 +34,12 @@
 .upanel .usum { display: block; font-size: .8rem; color: var(--sav-color-text-muted); }
 .upanel .ukeep { display: block; font-size: .76rem; }
 .upanel .uwait { display: flex; align-items: center; gap: .3rem; font-size: .8rem; color: var(--sav-color-warning, var(--sav-color-text)); }
-.upanel .unote { display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: start; padding: .55rem .7rem; border-radius: 10px; background: var(--sav-color-surface-muted, rgba(0,0,0,.04)); color: var(--sav-color-text-muted); }
-.upanel .unote sav-icon { margin-top: .15rem; } .upanel .unote small { font-size: .8rem; line-height: 1.4; } .upanel .unote b { color: var(--sav-color-text); font-weight: 600; }
+/* a note that can be closed: its title is always there, the text only when it is open */
+.upanel .unote { border-radius: 10px; font-size: .8rem; background: var(--sav-color-surface-muted, rgba(0,0,0,.04)); color: var(--sav-color-text-muted); }
+.upanel .unote summary { display: flex; align-items: center; gap: .5rem; padding: .5rem .7rem; border-radius: 10px; cursor: pointer; list-style: none; } .upanel .unote summary::-webkit-details-marker { display: none; }
+.upanel .unote summary:hover { background: var(--sav-color-surface-2); } .upanel .unote summary:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: -2px; }
+.upanel .unote summary b { flex: 1; min-width: 0; } .upanel .unote summary sav-icon:last-child { transition: transform .15s; } .upanel .unote[open] summary sav-icon:last-child { transform: rotate(180deg); }
+.upanel .unote small { display: block; padding: 0 .7rem .6rem 2.1rem; font-size: .8rem; line-height: 1.4; } .upanel .unote b { color: var(--sav-color-text); font-weight: 600; }
 .upanel .uskip { display: flex; align-items: center; gap: .4rem; } .upanel .uskip small { flex: 1; min-width: 0; display: flex; align-items: center; gap: .3rem; color: var(--sav-color-warning, var(--sav-color-text-muted)); }
 .upanel .uskiplist { margin: 0; padding: 0 0 0 1.1rem; max-height: 9rem; overflow: auto; font-size: .78rem; color: var(--sav-color-text-muted); overflow-wrap: anywhere; }
 .upanel .uacts2 { display: flex; flex-wrap: wrap; gap: .4rem; }

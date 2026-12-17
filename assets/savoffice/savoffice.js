@@ -158,7 +158,10 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
 .so-space a { flex: none; border-radius: 999px; padding: .3rem .75rem; font-weight: 650; text-decoration: none; color: var(--sav-color-on-primary, #fff); background: var(--sav-color-primary, #0a6fb0); }
 .so-space button { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 50%; padding: 0; cursor: pointer; color: inherit; background: transparent; }
 .so-space button:hover { background: rgb(127 127 127 / .15); } .so-space button svg { width: 16px; height: 16px; }
-@media (max-width: 767px) { .so-space { bottom: calc(max(.6rem, env(safe-area-inset-bottom)) + 4.4rem); align-items: flex-start; flex-wrap: wrap; width: calc(100vw - 1.5rem); } .so-space span { flex: 1 1 60%; } }`;
+@media (max-width: 767px) { .so-space { bottom: calc(max(.6rem, env(safe-area-inset-bottom)) + 4.4rem); align-items: flex-start; flex-wrap: wrap; width: calc(100vw - 1.5rem); } .so-space span { flex: 1 1 60%; } }
+    /* next to the panel of the uploads and downloads (uppanel.css), never over it; on a phone, where the panel is as wide as the page, once it is closed */
+    @media (min-width: 768px) { body:has(> .upanels) .so-space { left: 1rem; right: calc(26rem + env(safe-area-inset-right)); width: fit-content; max-width: none; margin-inline: auto; transform: none; } }
+    @media (max-width: 767px) { body:has(> .upanels) .so-space { display: none; } }`;
   const it = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
   const root = () => new URL('../', location.href.split('#')[0]);
   const DONATE = 'https://www.saveriomorelli.com/donate/';

@@ -242,6 +242,16 @@ async function sendEntry(j, e) {
   draw();
 }
 
+/** The note on what comes after the upload: only its title until it is opened; this browser remembers it open or closed. */
+const NOTE_OPEN = 'savphotos-prep-note';
+function prepNote(text) {
+  let was = false;
+  try { was = localStorage.getItem(NOTE_OPEN) === '1'; } catch { /* private mode */ }
+  const d = h('details.unote', { open: was || null }, h('summary', icon('info'), h('b', t('up_prep_h')), icon('chevron-down')), h('small', text));
+  d.addEventListener('toggle', () => { try { if (d.open) localStorage.setItem(NOTE_OPEN, '1'); else localStorage.removeItem(NOTE_OPEN); } catch { /* private mode */ } });
+  return d;
+}
+
 /** Which files are already in the drive, asked for 40 at a time. */
 let asking = null;
 async function checked(j, e) {
@@ -538,7 +548,7 @@ function paint() {
     below: [
       j.running ? { key: 'keep', sig: bytes(Math.max(0, n.size - n.sent)), render: () => h('small.muted.ukeep', t('up_keep', { size: bytes(Math.max(0, n.size - n.sent)) })) } : null,
       // what comes after the upload, where it is done and why it takes time (while sending, and once done)
-      j.running || n.done ? { key: 'prep', sig: recog, render: () => h('div.unote', icon('info'), h('small', h('b', t('up_prep_h')), ' ', t(recog === 'server' ? 'up_prep_srv' : 'up_prep'))) } : null,
+      j.running || n.done ? { key: 'prep', sig: recog, render: () => prepNote(t(recog === 'server' ? 'up_prep_srv' : 'up_prep')) } : null,
       // what was left out because it is not a photo or a video
       j.others.length ? { key: 'others', sig: j.others.length + '|' + j.open, render: () => [h('div.uskip', h('small.muted', icon('alert-triangle'), ' ', t('up_others', { n: j.others.length })), btn(j.open ? t('hide') : t('show_which'), { size: 'sm', appearance: 'ghost', onclick: () => { j.open = !j.open; paint(); } })),
         j.open ? h('ul.uskiplist', j.others.slice(0, 200).map((x) => h('li', x)), j.others.length > 200 ? h('li.muted', '…') : null) : null] } : null,
