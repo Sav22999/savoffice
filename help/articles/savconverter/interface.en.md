@@ -51,6 +51,7 @@ The sections move to the bar at the bottom; the ones not pinned are under **More
 | [[key:Mod+Enter]] | Convert the list |
 | [[key:Esc]] | Close a window |
 | [[key:Mod+?]] | Keyboard shortcuts |
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Search the actions ([Search a command](help:savoffice/command-search)) |
 
 The shortcuts window also opens from the menu of your picture › [[shortcuts]].

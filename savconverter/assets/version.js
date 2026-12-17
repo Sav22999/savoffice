@@ -1,7 +1,12 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.6';
+export const VERSION = '1.0.7';
 
 export const CHANGES = [
+  {
+    v: '1.0.7', date: '2026-12-17', items: [
+      ['⌘F (Ctrl+F on Windows and Linux) goes to the search of the app; pressed again, it opens the one of the browser', '⌘F (Ctrl+F su Windows e Linux) porta alla ricerca dell’app; premuto di nuovo apre quella del browser'],
+    ],
+  },
   {
     v: '1.0.6', date: '2026-12-17', items: [
       ['Many results in a row are saved one at a time: a browser that asks where to save each file gets the next one only after your answer', 'Tanti risultati di fila si salvano uno alla volta: un browser che chiede dove salvare ogni file riceve il successivo solo dopo la tua risposta'],
