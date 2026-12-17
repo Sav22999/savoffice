@@ -124,18 +124,20 @@ export const PASTEL = ['#fff3a3', '#ffd9b8', '#ffc9c9', '#d3f3d8', '#cdeaf7', '#
 export function colorPop(label, value, onpick, opt = {}) {
   const sw = opt.trigger || h('sav-button.cbtn', { size: 'sm', appearance: 'outline', variant: 'neutral', label });
   sw.slot = 'trigger';
-  const show = (v) => { sw.style.setProperty('--c', v || 'transparent'); sw.classList.toggle('none', !v); };
+  // the picker of the panel follows the colour shown, also one given from outside with show_ (the cell just selected)
+  let cur = value || '', cp = null;
+  const show = (v) => { cur = v || ''; sw.style.setProperty('--c', v || 'transparent'); sw.classList.toggle('none', !v); if (cp && cp.value !== cur && (cur || opt.none)) cp.value = cur; };
   show(value);
-  const pop = h('sav-popover', { placement: opt.placement || 'bottom-start', 'sheet-on-mobile': true, heading: label, style: '--width:16rem' }, sw);
+  const pop = h('sav-popover', { placement: opt.placement || 'bottom-start', 'sheet-on-mobile': true, heading: label, style: '--width:17rem' }, sw);
   const set = (v) => { show(v); onpick(v); pop.hide(); };
   // the suggested colours are the picker's own swatches (SavComponents): a click on one picks it and closes
   pop.addEventListener('sav-show', () => {
     if (pop.dataset.built) return;
     pop.dataset.built = 1;
     const list = (opt.list || INKS).map((c) => c.toLowerCase());
-    const cp = h('sav-color-picker', { 'sheet-on-mobile': true, value: value || list[0], swatches: list.join(' '), picker: 'custom', size: 'sm', 'aria-label': label });
+    cp = h('sav-color-picker', { 'sheet-on-mobile': true, value: cur || (opt.none ? '' : list[0]), placeholder: opt.none || null, swatches: list.join(' '), picker: 'custom', size: 'sm', 'aria-label': label });
     cp.addEventListener('change', (e) => { const v = String(e.detail?.value ?? cp.value).toLowerCase(); if (!/^#[0-9a-f]{6}$/.test(v)) return; if (list.includes(v)) set(v); else { show(v); onpick(v); } });
-    pop.append(h('div.cpop', cp, opt.none ? btn(opt.none, { size: 'sm', block: true, appearance: 'outline', onclick: () => set('') }) : null));
+    pop.append(h('div.cpop', { style: 'display:grid;gap:.75rem' }, cp, opt.none ? btn(opt.none, { size: 'sm', block: true, appearance: 'outline', onclick: () => set('') }) : null));
   });
   pop.show_ = show;
   return pop;

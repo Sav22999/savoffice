@@ -1,9 +1,9 @@
 /** Settings: a page of its own, one section at a time chosen on the side, as in the other apps of SavOffice. */
-import { btn, dialog, fail, h, mobile, put, select, toast } from './ui.js';
+import { btn, colorPop, dialog, fail, h, mobile, put, select, toast } from './ui.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { brand, credit, go, prefs, setPrefs, setUser, signOut, userMenu } from './account.js';
-import { BACKS, isDark } from './model.js';
+import { BACKS } from './model.js';
 import { download } from './files.js';
 import { bottomNav, sections } from './home.js';
 
@@ -35,7 +35,7 @@ export function settingsScreen(root, want = '') {
 
   // ---------------------------------------------------------------- the diagrams
   const diagrams = () => section(t('g_diagrams'), t('g_diagrams_t'),
-    row(t('def_bg'), null, select(null, BACKS.map((c) => [c, c, `background:${c};color:${isDark(c) ? '#fff' : '#111'}`]), p.bg || '#ffffff', (v) => save({ bg: v }), { ...md, 'aria-label': t('def_bg') })),
+    row(t('def_bg'), null, colorPop(t('def_bg'), p.bg || '#ffffff', (v) => { if (v) save({ bg: v }); }, { list: BACKS, placement: 'bottom-end' })),
     sw('grid', t('def_grid'), t('def_grid_t')), sw('snap', t('def_snap'), t('def_snap_t')), sw('keepTool', t('keep_tool'), t('keep_tool_t'), false),
     row(t('wheel_zoom'), t('wheel_zoom_t'), select(null, [['scroll', t('w_scroll')], ['zoom', t('w_zoom')]], p.wheel || 'scroll', (v) => save({ wheel: v }), { ...md, 'aria-label': t('wheel_zoom') })));
 
