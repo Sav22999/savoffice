@@ -113,11 +113,14 @@ export function homeScreen(root, view = '', tag = '') {
     return x;
   };
 
+  // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
+  const LS = window.SavOffice?.lists?.('savnotes', () => { if (list.isConnected) draw(); });
+  const into = (b, items) => (LS ? LS.into(items, b.id, b.title) : items);
   const card = (b) => {
     const menu = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), trash ? [
       ['rotate-ccw', t('restore'), async () => { await api('nb.restore', { ids: [b.id] }); b.trashed = null; did(t('h_restored', { name: b.title }), () => toTrash(b.id), { icon: 'rotate-ccw' }); draw(); }],
       ['trash-2', t('delete_forever'), async () => { if (!(await confirm(t('delete_forever'), t('delete_forever_t'), t('delete_forever')))) return; await api('nb.delete', { ids: [b.id] }); S.notebooks = S.notebooks.filter((x) => x !== b); did(t('h_deleted', { name: b.title }), null, { variant: 'neutral', icon: 'trash-2' }); draw(); }, { danger: true }],
-    ] : [
+    ] : into(b, [
       ['folder-open', t('open'), () => go('#/n/' + b.id)],
       ['pencil', t('rename'), async () => { const v = await ask(t('rename'), t('title_l'), b.title); if (!v || v === b.title) return; const was = b.title; const r = await api('nb.save', { id: b.id, base: b.version, title: v, lang: getLang() }); b.version = r.version; b.title = v; draw();
         did(t('h_renamed', { from: was, name: v }), async () => { const x = byId(b.id) || b; const r2 = await api('nb.save', { id: b.id, base: x.version, title: was, lang: getLang() }); x.version = r2.version; x.title = was; repaint(); }, { icon: 'pencil' }); }],
@@ -125,7 +128,7 @@ export function homeScreen(root, view = '', tag = '') {
       ['copy-plus', t('duplicate'), async () => { const r = await api('nb.duplicate', { id: b.id, lang: getLang() }); S.notebooks.unshift(r.notebook); did(t('h_copied', { name: r.notebook.title }), () => toTrash(r.notebook.id), { icon: 'copy-plus' }); draw(); }],
       ['download', t('save_savnot'), async () => { const r = await api('nb.get', undefined, { id: b.id, quiet: 1 }); await saveSavnot({ title: r.notebook.title, settings: r.notebook.settings, sheets: r.notebook.list, tags: r.notebook.tags }); }],
       '-', ['trash', t('to_trash'), async () => { await toTrash(b.id, false); did(t('h_trashed', { name: b.title }), async () => { await api('nb.restore', { ids: [b.id] }); const x = byId(b.id); if (x) x.trashed = null; repaint(); }, { variant: 'neutral', icon: 'trash' }); draw(); }, { danger: true }],
-    ], { placement: 'bottom-end', label: b.title });
+    ]), { placement: 'bottom-end', label: b.title });
     const info = (b.sheets === 1 ? t('sheets_1') : t('sheets_n', { n: b.sheets })) + ' · ' + t('changed_w', { w: when(b.updated) });
     const tags = trash ? null : (b.tags || []).map((x) => h('a.nbtag', { href: tagHref(x), onclick: (e) => e.stopPropagation() }, '#' + x));
     // data-id: the right click (a long press) finds the ⋮ of this card (SavOffice.context: a card, a row, [data-id]…)
@@ -141,11 +144,12 @@ export function homeScreen(root, view = '', tag = '') {
     // Recent: the latest opened first (or changed, when never opened), up to 50; no sort of its own
     if (recent) nbs = nbs.sort((a, b) => String(b.opened || b.updated || '').localeCompare(String(a.opened || a.updated || ''))).slice(0, 50);
     else nbs = nbs.sort(sort === 'title' ? (a, b) => a.title.localeCompare(b.title, getLang()) : sort === 'opened' ? (a, b) => String(b.opened || '').localeCompare(String(a.opened || '')) : (a, b) => String(b.updated).localeCompare(String(a.updated)));
+    if (LS) nbs = LS.pick(nbs, !trash && !starred);
     // «Recent actions» (as in SavDrive), in the trash too: what was restored or deleted there
     const historyB = iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog());
-    const head = h('div.hhead', h('h1', trash ? t('trash') : q ? t('results_for', { q }) : byTag ? '#' + tag : starred ? t('starred') : recent ? t('recent') : t('my_notebooks')), h('span.spacer'),
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : byTag ? '#' + tag : starred ? t('starred') : recent ? t('recent') : t('my_notebooks')), h('span.spacer'),
       trash ? [historyB, nbs.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t'), t('delete_forever')))) return; await api('nb.empty_trash', {}); S.notebooks = S.notebooks.filter((b) => !b.trashed); did(t('h_emptied'), null, { variant: 'neutral', icon: 'trash-2' }); draw(); } }) : null]
-        : [recent ? null : drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'opened', 'title'].map((k) => ['', t('sort_' + k), () => { sort = k; setPrefs({ sort }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' }),
+        : [LS?.button(), recent ? null : drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'opened', 'title'].map((k) => ['', t('sort_' + k), () => { sort = k; setPrefs({ sort }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' }),
           iconBtn(asList ? 'layout-grid' : 'list', t(asList ? 'as_grid' : 'as_list'), () => { asList = !asList; setPrefs({ list: asList }).catch(() => {}); draw(); }),
           historyB,
           byTag ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), [
@@ -168,12 +172,12 @@ export function homeScreen(root, view = '', tag = '') {
     commands([t('new_l'), [['plus', t('new_notebook'), () => newNotebook()], ...TEMPLATES.map(([k, ic, s]) => [ic, t('t_' + k), () => quick(k, s)]), ['file-up', t('open_file'), () => pickFile()]]],
       [t('home'), sections().map((d) => [d.icon, d.label, '#/' + d.v])],
       [t('tags'), allTags().map((x) => ['tag', '#' + x.name, tagHref(x.name)])],
-      [t('recent'), S.notebooks.filter((b) => !b.trashed).slice(0, 80).map((b) => ['notebook', b.title, '#/n/' + b.id])]);
+      [t('recent'), (LS ? LS.out(S.notebooks) : S.notebooks).filter((b) => !b.trashed).slice(0, 80).map((b) => ['notebook', b.title, '#/n/' + b.id])]);
     // as in SavDocuments and SavPresentations: the title, the box to start a new one, then "Recent"
     paintTags();
     const starIt = menu.querySelector('sav-menu-item[value="starred"]');
     if (starIt) count(starIt, S.notebooks.filter((b) => b.starred && !b.trashed).length);
-    put(list, head, trash || starred || recent || q || byTag ? null : starts, !trash && !starred && !recent && !q && !byTag && nbs.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
+    put(list, head, LS?.only() || trash || starred || recent || q || byTag ? null : starts, !LS?.only() && !trash && !starred && !recent && !q && !byTag && nbs.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
       nbs.length ? h('div.' + (asList ? 'rows' : 'shelf'), nbs.map(card))
         : trash ? empty('trash', t('trash_empty'), '') : q ? empty('search', t('nothing_found'), '') : byTag ? empty('tag', t('empty_tag'), '') : recent ? empty('clock', t('empty_recent'), t('empty_recent_t')) : starred ? empty('star', t('empty_starred'), t('empty_starred_t')) : empty('notebook', t('none_yet'), t('none_yet_t')));
   }
@@ -228,5 +232,5 @@ export function homeScreen(root, view = '', tag = '') {
   };
   addEventListener('savoffice-home', onHome);
   draw();
-  return () => removeEventListener('savoffice-home', onHome);
+  return () => { LS?.stop(); removeEventListener('savoffice-home', onHome); };
 }

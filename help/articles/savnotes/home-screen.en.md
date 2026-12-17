@@ -3,7 +3,7 @@ title: The home and your notebooks
 summary: A tour of the home: the side menu, the search, the order, the covers, the ⋮ menu of each notebook and the bar at the bottom on phones.
 category: interface
 order: 10
-keywords: home, list of notebooks, search, sort, starred, recent, covers, grid, list
+keywords: home, list of notebooks, search, sort, starred, recent, covers, grid, list, hide, remove from the list, hidden
 ---
 
 The home shows all your notebooks as covers on a shelf.
@@ -57,6 +57,15 @@ Press a notebook to open it. The button [[more]] next to its title (or the right
 ![The menu of a notebook](img:savnotes/home-card-menu "The ⋮ menu of a notebook in the home")
 
 Each action shows a message with **Undo**; you can also undo it with [[key:Mod+Z]] while the home is on screen.
+
+## Take a notebook out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## On a phone
 

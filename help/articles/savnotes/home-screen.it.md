@@ -3,7 +3,7 @@ title: La home e i tuoi quaderni
 summary: Un giro nella home: il menu laterale, la ricerca, l’ordine, le copertine, il menu ⋮ di ogni quaderno e la barra in basso sui telefoni.
 category: interface
 order: 10
-keywords: home, elenco quaderni, cerca, ordina, preferiti, recenti, copertine, griglia, elenco
+keywords: home, elenco quaderni, cerca, ordina, preferiti, recenti, copertine, griglia, elenco, nascondere, rimuovi dalla lista, nascosti
 ---
 
 La home mostra tutti i tuoi quaderni come copertine su uno scaffale.
@@ -57,6 +57,15 @@ Premi un quaderno per aprirlo. Il pulsante [[more]] accanto al titolo (o il clic
 ![Il menu di un quaderno](img:savnotes/home-card-menu "Il menu ⋮ di un quaderno nella home")
 
 Ogni azione compare in un messaggio con **Annulla**; si può annullare anche con [[key:Mod+Z]] mentre la home è a schermo.
+
+## Togliere un quaderno dall’elenco senza eliminarlo
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non lo apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosto, anche quando lo apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** lo rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Sul telefono
 
