@@ -1,8 +1,6 @@
 /* SavContacts — look of the app. Same arrangement of the other apps of SavOffice (they belong together): the header,
    the side menu with the big "New" and the settings of SavDrive, the list and the card side by side as in SavMail. Colours
    come from the SavComponents tokens with its own primary: the deep indigo of SavContacts, and the yellow of the suite. */
-@font-face { font-family: "Stack Sans Notch"; src: url(../../assets/fonts/stack-sans-notch.ttf); font-display: swap; }
-
 :root, .sav-theme-light { --sav-color-primary: #9c3d0a; --sav-color-on-primary: #fff; --sav-color-bg: #faf5f1; --sav-color-surface: #fff; --sav-color-surface-2: #f4eae4; --sav-color-text: #27150b; --sav-color-text-muted: #755d4e; --sav-color-border: #ebe0d9; --sav-indicator-l: .5; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --sun: #ffd166; --sun-ink: #5b3f00; --row-hover: #f8f2ed; --row-active: #f4e6dd; --card: var(--sav-color-surface); }
 .sav-theme-dark { --sav-color-primary: #e4a582; --sav-color-on-primary: #351000; --sav-color-bg: #180e08; --sav-color-surface: #23160e; --sav-color-surface-2: #301f16; --sav-color-text: #f3e8e1; --sav-color-text-muted: #bea596; --sav-color-border: #432d20; --sav-color-input-bg: #1f120a; --sun: #f5c451; --sun-ink: #2a1d00; --row-hover: #2c1b12; --row-active: #3f2517; }
 @media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #e4a582; --sav-color-on-primary: #351000; --sav-color-bg: #180e08; --sav-color-surface: #23160e; --sav-color-surface-2: #301f16; --sav-color-text: #f3e8e1; --sav-color-text-muted: #bea596; --sav-color-border: #432d20; --sav-color-input-bg: #1f120a; --sun: #f5c451; --sun-ink: #2a1d00; --row-hover: #2c1b12; --row-active: #3f2517; } }
@@ -44,7 +42,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .gbox { display: grid; justify-content: center; min-height: 44px; } .auth .idl-savbtn, .auth .idl-sav { margin-top: 0; }
 .landing > .credit, .authp > .credit { width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(1rem, 4vw, 3rem); }
 @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; } .l-stage { max-width: 34rem; width: 100%; justify-self: center; } }
-.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; } .sig { font-family: "Stack Sans Notch", sans-serif; }
+.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; }
 /* settings */
 .smain { width: 100%; max-width: 1080px; margin: 0 auto; padding: 1rem clamp(.8rem, 3vw, 2rem) 2rem; } .shd { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; flex-wrap: wrap; } .shd h1 { font-size: 1.5rem; letter-spacing: -.025em; }
 /* how it works: a section of its own between the features and the footer (as in SavSchedules) */

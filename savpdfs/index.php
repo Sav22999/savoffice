@@ -34,6 +34,7 @@ $drive = preg_match('/^[A-Za-z0-9]{16}$/', (string)($_GET['savdrive'] ?? '')) ? 
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="<?= $v('../assets/sav/sav.css') ?>">
     <link rel="stylesheet" href="../identity/identity.css?v=3">
+    <link rel="stylesheet" href="<?= $v('../assets/brand/credit.css') ?>">
     <link rel="stylesheet" href="<?= $v('assets/app.css') ?>">
 </head>
 <body<?= $drive !== '' ? ' data-drive="' . $drive . '"' : '' ?>>

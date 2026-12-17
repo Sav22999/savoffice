@@ -34,6 +34,7 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="<?= $v('../assets/sav/sav.css') ?>">
     <link rel="stylesheet" href="../identity/identity.css?v=3">
+    <link rel="stylesheet" href="<?= $v('../assets/brand/credit.css') ?>">
     <link rel="stylesheet" href="<?= $v('assets/app.css') ?>">
 </head>
 <body>

@@ -1,8 +1,6 @@
 /* SavForms — look of the app. Same arrangement of the other apps of SavOffice (they belong together); colours come from
    the SavComponents tokens (Soft style) with its own primary: the plum of SavForms, and the yellow of the suite. --fc is the
    colour of a form (chosen by its author): the page of the form, its charts and its controls take it. */
-@font-face { font-family: "Stack Sans Notch"; src: url(../../assets/fonts/stack-sans-notch.ttf); font-display: swap; }
-
 :root, .sav-theme-light { --sav-color-primary: #86329e; --sav-color-on-primary: #fff; --sav-color-bg: #f8f3fa; --sav-color-surface: #fff; --sav-color-surface-2: #f1e6f5; --sav-color-text: #24132b; --sav-color-text-muted: #6e5a78; --sav-color-border: #e6d8ee; --sav-indicator-l: .55; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --c: #86329e; --fc-dark: 0; --sun: #ffd166; --sun-ink: #5b3f00; --grid: #efe5f3; --grid-2: #fbf8fc; --ok: #138a52; --ok-bg: #dcf4e7; --mid: #a66400; --mid-bg: #fff0cc; --no: #b42335; --tint: 9%; }
 .sav-theme-dark { --sav-color-primary: #d99cf0; --sav-color-on-primary: #2a0d35; --sav-color-bg: #151018; --sav-color-surface: #1f1724; --sav-color-surface-2: #2a2030; --sav-color-text: #f1e8f5; --sav-color-text-muted: #b9a6c2; --sav-color-border: #3a2c42; --sav-color-input-bg: #1a131e; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #33283a; --grid-2: #1a131e; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; }
 @media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #d99cf0; --sav-color-on-primary: #2a0d35; --sav-color-bg: #151018; --sav-color-surface: #1f1724; --sav-color-surface-2: #2a2030; --sav-color-text: #f1e8f5; --sav-color-text-muted: #b9a6c2; --sav-color-border: #3a2c42; --sav-color-input-bg: #1a131e; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #33283a; --grid-2: #1a131e; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; } }
@@ -45,7 +43,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .gbox { display: grid; justify-content: center; min-height: 44px; } .auth .idl-savbtn, .auth .idl-sav { margin-top: 0; }
 .landing > .credit, .authp > .credit { width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(1rem, 4vw, 3rem); }
 @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; } .l-stage { max-width: 34rem; width: 100%; justify-self: center; } }
-.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; } .sig { font-family: "Stack Sans Notch", sans-serif; }
+.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; }
 
 /* home: as in SavPresentations (header, side menu with folders and space, quick start card, cards), with the pages of Documents */
 .home { min-height: 100dvh; display: flex; flex-direction: column; }

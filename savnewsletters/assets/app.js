@@ -196,7 +196,7 @@ function credit() {
     return h('footer.credit',
         h('a', {href: 'terms.php?lang=' + getLang(), target: '_blank'}, t('terms')),
         h('a', { href: '../', rel: 'noopener' }, 'SavOffice'),
-        h('span', getLang() === 'it' ? 'di ' : 'by ', h('a.sig', {href: 'https://www.saveriomorelli.com/', target: '_blank', rel: 'noopener'}, 'Saverio Morelli')),
+        h('a.sm-credit', {href: 'https://www.saveriomorelli.com/', target: '_blank', rel: 'noopener'}, (getLang() === 'it' ? 'Sviluppato da' : 'Developed by') + ' Saverio Morelli'),
         h('a.vlink', {href: '#/changelog', title: t('changelog')}, 'v' + VERSION),
         h('span.grow'), langSwitch());
 }

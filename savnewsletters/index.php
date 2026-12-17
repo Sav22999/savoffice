@@ -33,6 +33,7 @@ $office = is_file(__DIR__ . '/../assets/savoffice/savoffice.js');
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="<?= $v('../assets/sav/sav.css') ?>">
     <link rel="stylesheet" href="../identity/identity.css?v=3">
+    <link rel="stylesheet" href="../assets/brand/credit.css?v=1">
     <link rel="stylesheet" href="assets/app.css?v=25">
 </head>
 <body>

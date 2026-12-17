@@ -1,11 +1,5 @@
 /* SavPresentations — look of the app. Colours come from the SavComponents tokens (Soft style), with its own primary. */
 @font-face {
-    font-family: "Stack Sans Notch";
-    src: url("../fonts/stack-sans-notch.ttf");
-    font-display: swap;
-}
-
-@font-face {
     font-family: "UI";
     src: url("../fonts/inter-regular.woff") format("woff");
     font-weight: 400;
@@ -410,10 +404,6 @@ code {
 
 .credit a {
     color: inherit;
-}
-
-.credit .sign {
-    font-family: "Stack Sans Notch", var(--sav-font);
 }
 
 .ltop {

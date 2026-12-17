@@ -199,6 +199,7 @@ $graph = $legal !== ''
     <!-- SavComponents (assets/sav/): sav-image enlarges the screenshots -->
 <?php $v = fn(string $f) => '/assets/sav/' . $f . '?v=' . @filemtime(__DIR__ . '/assets/sav/' . $f); ?>
     <link rel="stylesheet" href="<?= $v('sav.css') ?>">
+    <link rel="stylesheet" href="/assets/brand/credit.css?v=<?= @filemtime(__DIR__ . '/assets/brand/credit.css') ?>">
     <script src="<?= $v('sav.js') ?>" data-flag-base="/assets/sav/flags/1.0.0/" defer></script>
     <script src="/assets/site/page.js?v=<?= @filemtime(__DIR__ . '/assets/site/page.js') ?>" defer></script>
 <?php if ($logos): ?>
@@ -468,7 +469,7 @@ $graph = $legal !== ''
         .support .btn svg { width: 18px; height: 18px; fill: var(--pink); stroke: none; }
         @media (max-width: 760px) { .support { grid-template-columns: minmax(0, 1fr); } .support .btn { justify-self: start; } }
         footer .wrap { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; padding: 1.4rem 0 2rem; color: var(--muted); font-size: .88rem; }
-        footer .wrap span:last-child { margin-left: auto; }
+        footer .wrap .sm-credit { margin-left: auto; }
 
         /* the apps: the three main ones large (sav-card with its screenshots), then the others in groups (sav-card with rows) */
         :root { --sav-color-primary: #6066ef; --sav-color-on-primary: #fff; --sav-font: Inter, system-ui, sans-serif; }
@@ -1008,7 +1009,7 @@ $graph = $legal !== ''
         <?php if (!$sub): // said once, on the page of the suite; not on the page of each app ?>
         <span class="ai" title="<?= $L('Claude, di Anthropic', 'Claude, by Anthropic') ?>"><?= $L('Applicazioni realizzate con il supporto dell’intelligenza artificiale', 'Apps made with the support of artificial intelligence') ?></span>
         <?php endif; ?>
-        <span><?= $L('Un progetto di', 'A project by') ?> <a href="https://www.saveriomorelli.com">Saverio Morelli</a></span>
+        <a class="sm-credit" href="https://www.saveriomorelli.com/"><?= $L('Sviluppato da', 'Developed by') ?> Saverio Morelli</a>
     </div>
 </footer>
 </body>

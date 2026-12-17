@@ -16,14 +16,6 @@
     font-display: swap;
 }
 
-/* Stack Sans Notch is the signature of Saverio Morelli: only the credit uses it, never the app */
-@font-face {
-    font-family: "Stack Sans Notch";
-    src: url("../fonts/stack-sans-notch.ttf") format("truetype");
-    font-weight: 200 700;
-    font-display: swap;
-}
-
 :root, .sav-theme-light, .sav-theme-auto {
     --sav-color-primary: #c2307a;
     --sav-color-on-primary: #fff;
@@ -1364,7 +1356,7 @@ body { font: 400 15px/1.5 var(--sav-font); -webkit-tap-highlight-color: transpar
 .htop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: .7rem clamp(.8rem, 2vw, 1.6rem); padding-top: max(.7rem, env(safe-area-inset-top)); background: color-mix(in oklab, var(--sav-color-bg) 88%, transparent); backdrop-filter: blur(10px); }
 
 .credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; color: var(--sav-color-text-muted); font-size: .85rem; width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(1rem, 4vw, 3rem); }
-.credit a { color: inherit; } .sig { font-family: "Stack Sans Notch", sans-serif; }
+.credit a { color: inherit; }
 .loading sav-spinner { font-size: 1.3rem; }
 
 /* ------------------------------------------------------------------ the small newsletters of the fan (drawn, not real) */

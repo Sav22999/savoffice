@@ -13,10 +13,10 @@ export const brand = () => h('a.brand', {
     href: './',
     'data-go': true
 }, logo(), h('span', 'Sav', h('b', 'Presentations')));
-/** The footer, the same of SavDocuments: Privacy · Terms · SavOffice · by Saverio Morelli, and the language on the right. */
+/** The footer, the same of SavDocuments: Privacy · Terms · SavOffice · Developed by Saverio Morelli (the official file), and the language on the right. */
 export const credit = () => h('footer.credit', h('a', {href: 'privacy.php'}, 'Privacy'), h('a', {href: 'terms.php'}, t('terms_short')),
     h('a', { href: '../', rel: 'noopener' }, 'SavOffice'),
-    h('span', lang() === 'it' ? 'di ' : 'by ', h('a.sign', {href: 'https://www.saveriomorelli.com/', rel: 'noopener'}, 'Saverio Morelli')),
+    h('a.sm-credit', {href: 'https://www.saveriomorelli.com/', rel: 'noopener'}, (lang() === 'it' ? 'Sviluppato da' : 'Developed by') + ' Saverio Morelli'),
     // the version: it leads to the page of the changes
     h('a.vlink', {href: '?p=changelog', 'data-go': true, title: t('changelog')}, 'v' + VERSION),
     h('span.grow'), langSwitch());

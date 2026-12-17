@@ -7,7 +7,7 @@
  */
 importScripts('../assets/savoffice/offline-sw.js');
 const CACHE = 'savpdfs-57';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/links.js', '../assets/savoffice/media.js', '../assets/savoffice/scan.js', '../assets/savoffice/fonts.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/upask.js', '../assets/savoffice/slots.js', '../assets/savoffice/eta.js', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/links.js', '../assets/savoffice/media.js', '../assets/savoffice/scan.js', '../assets/savoffice/fonts.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/upask.js', '../assets/savoffice/slots.js', '../assets/savoffice/eta.js', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
   'vendor/pdf.min.mjs', 'vendor/pdf.worker.min.mjs', 'vendor/pdf-lib.min.js', 'vendor/fontkit.umd.min.js',
   ...['account.js', 'app.css', 'app.js', 'bars.js', 'changelog.js', 'drive.js', 'edit.js', 'engine.js', 'files.js', 'forms.js', 'hero.js', 'home.js', 'i18n.js', 'icons.js', 'mini.js', 'notes.js', 'offline.js', 'options.js', 'shell.js', 'store.js', 'tools.js', 'ui.js', 'upload.js', 'version.js', 'viewer.js', 'zip.js'].map((f) => 'assets/' + f)];
 

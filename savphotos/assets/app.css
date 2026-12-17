@@ -1,8 +1,6 @@
 /* SavPhotos — look of the app: the one of SavDrive (header with the search, side menu with New and the space, the header
    of a folder, cards, the preview, the panel of the uploads, the settings), with the grid of the photos by day. Colours
    come from the SavComponents tokens with its own primary: the amber of an evening light. */
-@font-face { font-family: "Stack Sans Notch"; src: url(../../assets/fonts/stack-sans-notch.ttf); font-display: swap; }
-
 :root, .sav-theme-light { --sav-color-primary: #946c00; --sav-color-on-primary: #fff; --sav-color-bg: #f9f8f1; --sav-color-surface: #fff; --sav-color-surface-2: #efecde; --sav-color-text: #231c0b; --sav-color-text-muted: #695f44; --sav-color-border: #e5dec6; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --accent: #d5ad00; --card: #fff; --thumb: #ede8d6; --tile-r: 6px; }
 .sav-theme-dark { --sav-color-primary: #e4c600; --sav-color-on-primary: #251d00; --sav-color-bg: #13110d; --sav-color-surface: #1c1914; --sav-color-surface-2: #262319; --sav-color-text: #f0ecdd; --sav-color-text-muted: #afa78a; --sav-color-border: #373120; --sav-color-input-bg: #16140d; --accent: #e4c600; --card: #1c1914; --thumb: #252116; }
 @media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #e4c600; --sav-color-on-primary: #251d00; --sav-color-bg: #13110d; --sav-color-surface: #1c1914; --sav-color-surface-2: #262319; --sav-color-text: #f0ecdd; --sav-color-text-muted: #afa78a; --sav-color-border: #373120; --sav-color-input-bg: #16140d; --accent: #e4c600; --card: #1c1914; --thumb: #252116; } }
@@ -48,7 +46,7 @@ sav-menu-item:focus-visible, sav-radio:focus-visible { outline: none; }
 .landing > .credit { width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(1rem, 4vw, 3rem); }
 @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; } .hart { max-width: 34rem; width: 100%; justify-self: center; } }
 @media (max-width: 520px) { .htiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .htiles i:nth-child(n+5) { display: none; } .ltop .langb .lbl { display: none; } }
-.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; } .sig { font-family: "Stack Sans Notch", sans-serif; }
+.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; }
 
 /* the frame, as in SavDrive: header with the search, side menu (New, places, space), the page */
 .home { min-height: 100dvh; display: flex; flex-direction: column; }

@@ -1,7 +1,5 @@
 /* SavDrive — look of the app. The same arrangement of the other apps of SavOffice (header, side menu, cards); colours come
    from the SavComponents tokens (Soft style) with its own primary: the blue of a clear sky, coral for what needs an eye. */
-@font-face { font-family: "Stack Sans Notch"; src: url(../../assets/fonts/stack-sans-notch.ttf); font-display: swap; }
-
 :root, .sav-theme-light { --sav-color-primary: #0a6fb0; --sav-color-on-primary: #fff; --sav-color-bg: #f2f6fa; --sav-color-surface: #fff; --sav-color-surface-2: #e7eef5; --sav-color-text: #14202b; --sav-color-text-muted: #55646f; --sav-color-border: #d9e2ec; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --coral: #d85a30; --card: #fff; --thumb: #eaf0f6; }
 .sav-theme-dark { --sav-color-primary: #5bb6f0; --sav-color-on-primary: #03243a; --sav-color-bg: #0f1419; --sav-color-surface: #171e25; --sav-color-surface-2: #212a33; --sav-color-text: #e5edf4; --sav-color-text-muted: #9aabb9; --sav-color-border: #2b3640; --sav-color-input-bg: #12181e; --coral: #f0875f; --card: #171e25; --thumb: #1d252e; }
 @media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #5bb6f0; --sav-color-on-primary: #03243a; --sav-color-bg: #0f1419; --sav-color-surface: #171e25; --sav-color-surface-2: #212a33; --sav-color-text: #e5edf4; --sav-color-text-muted: #9aabb9; --sav-color-border: #2b3640; --sav-color-input-bg: #12181e; --coral: #f0875f; --card: #171e25; --thumb: #1d252e; } }
@@ -50,7 +48,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .landing > .credit, .authp > .credit { width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(1rem, 4vw, 3rem); }
 @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; } .hart { max-width: 34rem; width: 100%; justify-self: center; } }
 @media (max-width: 520px) { .hfiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hfolders { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hfolders .hf:nth-child(3) { display: none; } .ltop .langb .lbl { display: none; } }
-.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; } .sig { font-family: "Stack Sans Notch", sans-serif; }
+.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; }
 
 /* home: header, side menu (New, places, space), the folder */
 .home { min-height: 100dvh; display: flex; flex-direction: column; }

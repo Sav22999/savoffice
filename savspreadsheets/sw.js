@@ -6,7 +6,7 @@
  */
 importScripts('../assets/savoffice/offline-sw.js'); // the last answers of the API, for when there is no connection (SavOfficeData)
 const CACHE = 'savspreadsheets-50';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/links.js', '../assets/savoffice/media.js', '../assets/savoffice/levels.js', '../assets/savoffice/undo.js', '../assets/savoffice/worldmap.js', '../assets/sav/maps/1.0.0/world.json', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
+const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/links.js', '../assets/savoffice/media.js', '../assets/savoffice/levels.js', '../assets/savoffice/undo.js', '../assets/savoffice/worldmap.js', '../assets/sav/maps/1.0.0/world.json', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
     ...['account.js', 'actions.js', 'admin.js', 'app.css', 'app.js', 'cfb.js', 'changelog.js', 'chart.js', 'dialogs.js', 'files.js', 'format.js', 'formula.js', 'grid.js', 'guide.js', 'hero.js', 'home.js', 'i18n.js', 'icons.js', 'model.js', 'ods.js', 'options.js', 'print.js', 'share.js', 'sheet.js', 'sigs.js', 'store.js', 'sync.js', 'templates.js', 'thumbs.js', 'tools.js', 'ui.js', 'version.js', 'xls.js', 'xlsx.js', 'zip.js'].map((f) => 'assets/' + f)];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting())));

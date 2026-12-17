@@ -1,8 +1,6 @@
 /* SavSplits — look of the app. Same arrangement of the other apps of SavOffice (they belong together); colours come from
    the SavComponents tokens with its own primary: the green of SavSplits, and the yellow of the suite. --c is the colour of
    a group on screen; --pos and --neg are what someone gets back and owes. */
-@font-face { font-family: "Stack Sans Notch"; src: url(../../assets/fonts/stack-sans-notch.ttf); font-display: swap; }
-
 :root, .sav-theme-light { --sav-color-primary: #377d00; --sav-color-on-primary: #fff; --sav-color-bg: #f3f8f2; --sav-color-surface: #fff; --sav-color-surface-2: #e4f1e1; --sav-color-text: #102608; --sav-color-text-muted: #56714e; --sav-color-border: #d6e8d2; --sav-indicator-l: .55; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --c: #377d00; --sun: #ffd166; --sun-ink: #5b3f00; --grid: #e3f0e0; --pos: #288000; --pos-bg: #dcf4db; --neg: #c0362c; --neg-bg: #fde4e1; --tint: 9%; }
 .sav-theme-dark { --sav-color-primary: #74d857; --sav-color-on-primary: #092600; --sav-color-bg: #0f170e; --sav-color-surface: #162113; --sav-color-surface-2: #1e2c1b; --sav-color-text: #e6f5e2; --sav-color-text-muted: #9dbb95; --sav-color-border: #2b3e26; --sav-color-input-bg: #121c10; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #243720; --pos: #61d955; --pos-bg: #123116; --neg: #ff8a7f; --neg-bg: #3a1714; --tint: 20%; }
 @media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #74d857; --sav-color-on-primary: #092600; --sav-color-bg: #0f170e; --sav-color-surface: #162113; --sav-color-surface-2: #1e2c1b; --sav-color-text: #e6f5e2; --sav-color-text-muted: #9dbb95; --sav-color-border: #2b3e26; --sav-color-input-bg: #121c10; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #243720; --pos: #61d955; --pos-bg: #123116; --neg: #ff8a7f; --neg-bg: #3a1714; --tint: 20%; } }
@@ -45,7 +43,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .gbox { display: grid; justify-content: center; min-height: 44px; } .auth .idl-savbtn, .auth .idl-sav { margin-top: 0; }
 .landing > .credit, .authp > .credit { width: 100%; max-width: 1680px; margin: auto auto 0; padding: 1rem clamp(1rem, 4vw, 3rem); }
 @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; } .l-stage { max-width: 34rem; width: 100%; justify-self: center; } }
-.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; } .sig { font-family: "Stack Sans Notch", sans-serif; }
+.credit { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; align-items: center; padding: 1.1rem 0; color: var(--sav-color-text-muted); font-size: .85rem; margin-top: auto; } .credit a { color: inherit; }
 
 /* home: as in SavPresentations (header, side menu with folders and space, quick start card, cards), with the pages of Documents */
 .home { min-height: 100dvh; display: flex; flex-direction: column; }
