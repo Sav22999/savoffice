@@ -43,6 +43,7 @@ Le scorciatoie di SavPhotos si aprono da [[shortcuts]] nel menu dell’account, 
 
 | Tasti | Cosa fa |
 |---|---|
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Cerca tra le azioni (vedi [Cercare un comando](help:savoffice/command-search)) |
 | [[key:Mod+?]] | Scorciatoie da tastiera |
 | [[key:Esc]] nella ricerca | Svuota la ricerca e torna alle foto |

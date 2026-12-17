@@ -43,6 +43,7 @@ The SavPhotos shortcuts open from [[shortcuts]] in the account menu, or with [[k
 
 | Keys | What it does |
 |---|---|
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Search the actions (see [Search a command](help:savoffice/command-search)) |
 | [[key:Mod+?]] | Keyboard shortcuts |
 | [[key:Esc]] in the search | Empties the search and goes back to the photos |
