@@ -3,7 +3,7 @@ title: Organise your schedules
 summary: Search, sort, star, duplicate and move to the trash; restore or delete forever.
 category: organise
 order: 10
-keywords: organise, search, sort, starred, star, duplicate, copy, trash, restore, delete, empty
+keywords: organise, search, sort, starred, star, duplicate, copy, trash, restore, delete, empty, hide, remove from the list, hidden
 ---
 
 ## Search and sort
@@ -29,6 +29,15 @@ Press the star [[star]] on a card: the schedule shows up in [[starred]]. A secon
 3. Press [[create]].
 
 From the page of the answers the copy is made at once, with the title **Copy of…**. The copy has the same dates, places and rules, but no answers, and it opens in the editor. Handy to repeat the same interviews every month.
+
+## Take a schedule out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## Move to the trash
 

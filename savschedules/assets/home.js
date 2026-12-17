@@ -111,6 +111,9 @@ export async function home(root, view = '') {
       h('div.sidebox', h('div', h('strong', String(open)), h('small.muted', t('open_now'))), h('div', h('strong', String(fresh)), h('small.muted', t('new_answers')))));
   }
 
+  // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
+  const LS = window.SavOffice?.lists?.('savschedules', () => { if (main.isConnected) draw(); });
+  const into = (s, items) => (LS && !s.deleted ? LS.into(items, s.id, s.title) : items);
   function menuOf(s) {
     const url = publicUrl(s.id);
     if (s.deleted) return [['rotate-ccw', t('restore'), async () => { await api('sch.restore', { id: s.id }); reload(); }], '-', ['trash-2', t('delete_forever'), async () => { if (await confirm(t('delete_forever'), t('delete_forever_t'), t('delete'))) { await api('sch.delete', { id: s.id }); reload(); } }, { danger: true }]];
@@ -131,7 +134,7 @@ export async function home(root, view = '') {
   function card(s, own = true) {
     const meta = own ? [t('k_' + s.kind), s.deadline && !s.closed ? t('until', { d: shortDate(s.deadline) }) : s.lastAnswer ? t('last_answer', { w: when(s.lastAnswer) }) : t('created_w', { w: when(s.created) })].join(' · ') : t('by_owner', { n: s.owner }) + ' · ' + when(s.at);
     // the click stops at the menu, not at its button: the menu listens inside itself, after the button, and the card must not open
-    const more = own ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), menuOf(s), { placement: 'bottom-end' }) : null;
+    const more = own ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), into(s, menuOf(s)), { placement: 'bottom-end' }) : null;
     more?.addEventListener('click', (e) => e.stopPropagation());
     // the favourite button of SavComponents, as in SavDocuments and SavPresentations: the star fills when it is on
     const star = own && !s.deleted ? h('sav-favourite-button.starb', { icon: 'star', appearance: 'ghost', size: 'sm', label: t('starred'), pressed: !!s.starred, class: s.starred ? 'on' : '', onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() }) : null;
@@ -139,7 +142,7 @@ export async function home(root, view = '') {
     const open = () => go(own ? (s.deleted ? '#/trash' : '#/r/' + s.id) : '#/s/' + s.id);
     const c = tile(s.title, open, { class: 'card' + (s.deleted ? ' away' : '') }, own ? thumb(s) : h('div.cthumb.guest', { style: tintStyle(s.color) }, icon(KINDS[s.kind].icon), h('span', t('you_answered'))), badges(s), h('div.cinfo', h('div', h('b', s.title), h('small', meta)), star, more));
     // one answered by this account has no ⋮: its right click (a long press) opens it or copies its link (SavOffice.context)
-    if (!own) c.soMenu = () => [['folder-open', t('open'), open], ['link', t('copy_link'), () => copyText(publicUrl(s.id), t('link_copied'))]];
+    if (!own) c.soMenu = () => into(s, [['folder-open', t('open'), open], ['link', t('copy_link'), () => copyText(publicUrl(s.id), t('link_copied'))]]);
     return c;
   }
 
@@ -157,21 +160,22 @@ export async function home(root, view = '') {
     // Recent keeps its own order (the latest changed first): no sort menu
     const ordered = view !== 'answered' && (view !== 'recent' || term);
     if (ordered) shown = [...shown].sort((a, b) => (sort === 'title' ? a.title.localeCompare(b.title) : sort === 'date' ? String(a.first || '9').localeCompare(String(b.first || '9')) : b.updated.localeCompare(a.updated)));
+    if (LS) shown = LS.pick(shown, !!view === false || ['recent', 'polls', 'slots', 'assign', 'answered'].includes(view));
     const sorter = drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'date', 'title'].map((k) => ['', t('sort_' + k), () => setPrefs({ sort: k }).then(draw).catch(fail), { check: sort === k }]), { placement: 'bottom-end' });
     const viewBtn = iconBtn(mode() === 'grid' ? 'list' : 'layout-grid', t(mode() === 'grid' ? 'as_list' : 'as_grid'), () => setPrefs({ view: mode() === 'grid' ? 'list' : 'grid' }).then(draw));
-    const head = h('div.hhead', h('h1', term ? t('results_for', { q: term }) : t(V[view][0])), h('div.spacer'), view === 'trash' && shown.length ? btn(t('empty_trash'), { size: 'sm', variant: 'danger', appearance: 'outline', onclick: async () => { if (await confirm(t('empty_trash'), t('delete_forever_t'), t('delete'))) { await api('sch.empty_trash', {}); reload(); } } }) : null, ordered ? sorter : null, viewBtn, view === 'trash' ? null : btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: pickFile }));
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : term ? t('results_for', { q: term }) : t(V[view][0])), h('div.spacer'), LS?.button(), view === 'trash' && shown.length ? btn(t('empty_trash'), { size: 'sm', variant: 'danger', appearance: 'outline', onclick: async () => { if (await confirm(t('empty_trash'), t('delete_forever_t'), t('delete'))) { await api('sch.empty_trash', {}); reload(); } } }) : null, ordered ? sorter : null, viewBtn, view === 'trash' ? null : btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: pickFile }));
     const grid = h('div.' + (mode() === 'grid' ? 'grid' : 'rows'), shown.map((s) => card(s, view !== 'answered')));
     const none = view === 'trash' ? empty('trash', t('trash_empty'), t('trash_t')) : view === 'answered' ? empty('user-check', t('answered_empty'), t('answered_t')) : view === 'recent' && !term ? empty('clock', t('no_recent'), t('no_recent_t')) : term ? empty('search', t('nothing_found'), '') : empty('calendar-plus', t('none_yet'), t('none_yet_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newDialog() }));
     // as in SavDocuments and SavPresentations: the title, the box to start a new one, then "Recent"
     // the search of actions (⌘J / Ctrl+J)
     commands([t('new_l'), [['plus', t('new_schedule'), () => newDialog()], ...['poll', 'slots', 'assign'].map((k) => [KINDS[k].icon, t('k_' + k), '#/new/' + k]), ...Object.keys(PRESETS).map((k) => [PRESETS[k].icon, t('p_' + k), '#/new/' + k, null, t('k_' + PRESETS[k].kind)]), ['file-up', t('open_file'), () => pickFile()]]],
       [t('home'), Object.keys(V).map((v) => [V[v][1], t(V[v][0]), '#/' + v])],
-      [t('recent'), list.filter((s) => !s.deleted).slice(0, 80).map((s) => [KINDS[s.kind].icon, s.title, '#/r/' + s.id, null, t('k_' + s.kind)])]);
-    put(main, head, view === '' && !term ? quick() : null, view === '' && !term && shown.length ? h('h2', t('recent')) : null, view === 'trash' && shown.length ? h('p.muted.tnote', t('trash_t')) : null, shown.length ? grid : none);
+      [t('recent'), (LS ? LS.out(list) : list).filter((s) => !s.deleted).slice(0, 80).map((s) => [KINDS[s.kind].icon, s.title, '#/r/' + s.id, null, t('k_' + s.kind)])]);
+    put(main, head, view === '' && !term && !LS?.only() ? quick() : null, view === '' && !term && shown.length && !LS?.only() ? h('h2', t('recent')) : null, view === 'trash' && shown.length ? h('p.muted.tnote', t('trash_t')) : null, shown.length ? grid : none);
   }
   draw();
   document.title = t(V[view][0]) + ' – SavSchedules';
   const onFocus = () => { if (document.visibilityState === 'visible') reload().catch(() => {}); };
   document.addEventListener('visibilitychange', onFocus);
-  return () => { document.removeEventListener('visibilitychange', onFocus); removeEventListener('savoffice-home', onHome); };
+  return () => { LS?.stop(); document.removeEventListener('visibilitychange', onFocus); removeEventListener('savoffice-home', onHome); };
 }

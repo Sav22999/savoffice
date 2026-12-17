@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.11';
+export const VERSION = '1.5.12';
 
 export const CHANGES = [
+  {
+    v: '1.5.12', date: '2026-12-17', items: [
+      ['The menu of a schedule in the list can also remove it from the list (until it is opened again) or always hide it, without deleting it; «Hidden», next to the title, shows what was taken out and puts it back', 'Il menu di una pianificazione nell’elenco permette anche di rimuoverla dalla lista (finché non si riapre) o di nasconderla sempre, senza eliminarla; «Nascosti», accanto al titolo, mostra quello che è stato tolto e lo rimette'],
+    ],
+  },
   {
     v: '1.5.11', date: '2026-12-17', items: [
       ['Any colour for a poll or a sheet of slots, and for the new ones (settings)', 'Qualsiasi colore per un sondaggio o un foglio di posti, e per quelli nuovi (impostazioni)'],

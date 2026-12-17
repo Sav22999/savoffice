@@ -3,7 +3,7 @@ title: Organizzare le pianificazioni
 summary: Cercare, ordinare, aggiungere ai preferiti, duplicare e spostare nel cestino; ripristinare o eliminare per sempre.
 category: organise
 order: 10
-keywords: organizzare, cercare, ordinare, preferiti, stella, duplicare, copia, cestino, ripristinare, eliminare, svuotare
+keywords: organizzare, cercare, ordinare, preferiti, stella, duplicare, copia, cestino, ripristinare, eliminare, svuotare, nascondere, rimuovi dalla lista, nascosti
 ---
 
 ## Cercare e ordinare
@@ -29,6 +29,15 @@ Premi la stella [[star]] su una scheda: la pianificazione compare in [[starred]]
 3. Premi [[create]].
 
 Dalla pagina delle risposte la copia si crea subito, con il titolo **Copia di…**. La copia ha le stesse date, gli stessi posti e le stesse regole, ma nessuna risposta, e si apre nell’editor. Utile per ripetere ogni mese gli stessi colloqui.
+
+## Togliere una pianificazione dall’elenco senza eliminarla
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non la apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosta, anche quando la apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** la rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Spostare nel cestino
 
