@@ -35,7 +35,7 @@ Muovi il mouse e in basso compare la barra:
 
 - [[previous]] e [[next]], con il numero della slide (**3 / 12**);
 - [[icon:laser|Puntatore laser]] ([[key:Alt+Shift+L]]): un punto rosso segue il mouse;
-- [[pen]] ([[key:Alt+Shift+D]]): disegna sulla slide, in sei colori. [[icon:eraser|Cancella i disegni]] ([[key:Alt+Shift+E]]) li toglie; spariscono anche cambiando slide;
+- [[pen]] ([[key:Alt+Shift+D]]): disegna sulla slide, in sei colori o in qualsiasi altro (l’ultimo quadratino). [[icon:eraser|Cancella i disegni]] ([[key:Alt+Shift+E]]) li toglie; spariscono anche cambiando slide;
 - [[icon:eye-off|Schermo nero]] ([[key:Alt+Shift+B]] o **.**): nasconde la slide, per far guardare te;
 - [[icon:layout-grid|Tutte le slide]] ([[key:Alt+Shift+G]]): premine una per andarci;
 - [[icon:presentation|Vista relatore]] ([[key:Alt+Shift+S]]);

@@ -81,7 +81,7 @@ export const showShortcuts = () => (own ? own() : shortcutsDialog());
 /** The keys of the home, as the list of the editor (in the menu of the account and with ⌘? / Ctrl+?, as in the other apps of SavOffice). */
 export function shortcutsDialog() {
     const r = (k, v) => h('div.kr', h('span', t(v)), h('kbd', k));
-    dialog(t('shortcuts'), h('div', h('div.keys', r(isMac ? '⌘?' : 'Ctrl+?', 'shortcuts'), r(isMac ? '⌘J' : 'Ctrl+J', 'actions_search')), h('p.muted', {style: 'margin:.9rem 0 0;font-size:.85rem'}, t('k_editor'))), [], {width: '30rem'});
+    dialog(t('shortcuts'), h('div', h('div.keys', r(isMac ? '⌘F' : 'Ctrl+F', 'search'), r(isMac ? '⌘?' : 'Ctrl+?', 'shortcuts'), r(isMac ? '⌘J' : 'Ctrl+J', 'actions_search')), h('p.muted', {style: 'margin:.9rem 0 0;font-size:.85rem'}, t('k_editor'))), [], {width: '30rem'});
 }
 // ⌘? / Ctrl+? opens them on every page of the app, also while writing (as ⌘J), never over a dialog
 addEventListener('keydown', (e) => {

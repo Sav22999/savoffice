@@ -58,11 +58,15 @@ export function startShow(ed, fromSid, { follow = '', presenter: withPresenter =
   const AK = (c) => (isMac ? '⌥⇧' : 'Alt+Shift+') + c;
   const toggleBtn = (ic, label, key, fn) => { const tip = iconBtn(ic, `${label} · ${AK(key)}`, fn, { place: 'top' }), b = tip.firstElementChild; b.setAttribute('aria-pressed', 'false'); return { tip, b, set(on) { b.setAttribute('aria-pressed', String(on)); b.variant = on ? 'primary' : 'neutral'; b.appearance = on ? 'solid' : 'ghost'; } }; };
   const laserB = toggleBtn('pointer', t('laser'), 'L', () => setTool(tool === 'laser' ? '' : 'laser')), penB = toggleBtn('pencil', t('pen'), 'D', () => setTool(tool === 'pen' ? '' : 'pen')), blackB = toggleBtn('eye-off', t('black'), 'B', () => setBlack(!black)), overB = toggleBtn('layout-grid', t('overview'), 'G', () => overview()), speakB = toggleBtn('presentation', t('speaker_view'), 'S', () => presenter());
-  const pens = h('div.pens', { hidden: true, role: 'group', 'aria-label': t('pen_color') }, ...PENS.map((c) => h('sav-button.sw.penc', { circle: true, size: 'sm', label: c, style: `--c:${c}`, 'data-c': c, onclick: () => { penColor = c; drawTools(); } })), iconBtn('eraser', t('pen_clear') + ' · ' + AK('E'), () => inkClear(), { place: 'top' }));
+  // any other colour of the pen: the picker of SavComponents, only its swatch
+  const otherPen = h('sav-color-picker.peno', { compact: true, picker: 'custom', size: 'sm', 'sheet-on-mobile': true, value: '#ff9500', title: t('other_color'), 'aria-label': t('other_color') });
+  for (const ev of ['click', 'input', 'change']) otherPen.addEventListener(ev, () => { const v = String(otherPen.value || '').toLowerCase(); if (/^#[0-9a-f]{6}$/.test(v)) { penColor = v; drawTools(); } });
+  const pens = h('div.pens', { hidden: true, role: 'group', 'aria-label': t('pen_color') }, ...PENS.map((c) => h('sav-button.sw.penc', { circle: true, size: 'sm', label: c, style: `--c:${c}`, 'data-c': c, onclick: () => { penColor = c; drawTools(); } })), otherPen, iconBtn('eraser', t('pen_clear') + ' · ' + AK('E'), () => inkClear(), { place: 'top' }));
   function drawTools() {
     laserB.set(tool === 'laser'); penB.set(tool === 'pen'); blackB.set(black); speakB.set(!!win && !win.closed);
     pens.hidden = tool !== 'pen';
     $$('.penc', pens).forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.c === penColor)); b.classList.toggle('on', b.dataset.c === penColor); });
+    otherPen.classList.toggle('on', !PENS.includes(penColor));
     dot.hidden = tool !== 'laser';
     ink.hidden = tool !== 'pen' && !ink.dataset.used; ink.classList.toggle('on', tool === 'pen');
     root.classList.toggle('lasering', tool === 'laser'); root.classList.toggle('black', black); root.classList.toggle('tooling', !!tool || black);
@@ -179,7 +183,7 @@ export function startShow(ed, fromSid, { follow = '', presenter: withPresenter =
 
   let digits = '';
   function keys(e) {
-    if (e.target.closest?.('input,textarea') || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest?.('input,textarea') || e.ctrlKey || e.metaKey || e.composedPath().some((x) => x.localName === 'sav-color-picker')) return;
     // a letter only with ⌥⇧ (Alt+Shift), never alone: read from the key itself (on a Mac ⌥ changes the character)
     const L = e.altKey && e.shiftKey && /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : null;
     if ((e.altKey && !L) || (!L && /^[a-z]$/i.test(e.key))) return;

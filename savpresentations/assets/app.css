@@ -2060,6 +2060,14 @@ html.so-bars-grouped body.ed #app {
     box-shadow: var(--sav-shadow-lg);
 }
 
+.ftany {
+    flex-basis: 100%;
+    display: grid;
+    gap: .3rem;
+    padding-top: .5rem;
+    border-top: 1px solid var(--sav-color-border);
+}
+
 .ctxm {
     position: fixed;
     z-index: 70;
@@ -2846,6 +2854,7 @@ sav-avatar {
 .show-bar > i { width: 1px; height: 1.4rem; margin: 0 .35rem; background: rgb(255 255 255 / .22); }
 .show-bar sav-button[aria-pressed="true"] { --sav-color-primary: #ffd23f; --sav-color-on-primary: #2b1112; }
 .pens { display: flex; align-items: center; gap: .15rem; padding: 0 .4rem; }
+.peno { margin: 0 .3rem; border-radius: 10px; } .peno.on { box-shadow: 0 0 0 2px #291111, 0 0 0 4px #fff; }
 .penc.on::part(base) { box-shadow: 0 0 0 2px #291111, 0 0 0 4px #fff; border-radius: 50%; }
 .show-chip, .show-tip { position: absolute; z-index: 4; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: .5rem; padding: .45rem .9rem; border-radius: 999px; background: rgb(27 20 45 / .92); color: #fff; font-size: .85rem; max-width: calc(100vw - 2rem); }
 .show-chip { pointer-events: none; } .show-chip sav-icon { color: #ffd23f; } .show-chip span { opacity: .75; }

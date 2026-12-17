@@ -138,6 +138,7 @@ export function openText(ed, st, id, caret) {
         document.execCommand('styleWithCSS', false, false);
         if (getSelection().isCollapsed) getSelection().selectAllChildren(rt);
         document.execCommand('foreColor', false, MARK);
+        let first = null; // the selection stays on all the words, also over more lines
         for (const f of $$('font[color]', rt)) {
             if (f.getAttribute('color').toLowerCase() !== MARK) continue;
             const s = document.createElement('span');
@@ -160,8 +161,12 @@ export function openText(ed, st, id, caret) {
                 if (kind === 's') s.style.fontSize = value + 'em';
                 if (kind === 'f') s.style.fontFamily = sc.family(value);
                 f.replaceWith(s);
+                // the same words coloured again: the span around them has nothing left to say
+                for (let q = s.parentElement; q !== rt && q?.localName === 'span' && q.textContent === s.textContent && [...q.attributes].every((x) => x.name === 'data-' + kind || x.name === 'style'); q = s.parentElement) q.replaceWith(s);
+                first ??= s;
                 const r = document.createRange();
                 r.selectNodeContents(s);
+                if (first !== s && first.isConnected) r.setStart(first, 0);
                 getSelection().removeAllRanges();
                 getSelection().addRange(r);
             } else f.replaceWith(...s.childNodes);
@@ -203,6 +208,23 @@ export function openText(ed, st, id, caret) {
         const open = pop.dataset.k === kind && !pop.hidden;
         pop.hidden = open;
         pop.dataset.k = kind;
+        if (open) return;
+        // any other colour (the picker of SavComponents): it takes the focus, so the words selected are kept and given back each time
+        let words = null;
+        const keep = () => { const s = getSelection(); if (s.rangeCount && rt.contains(s.anchorNode)) words = s.getRangeAt(0).cloneRange(); };
+        keep();
+        const any = h('sav-color-picker', {picker: 'custom', size: 'sm', 'sheet-on-mobile': true, value: sc.color(kind === 'c' ? '@accent' : '@accent2').slice(0, 7), 'aria-label': t('other_color')});
+        any.addEventListener('change', (e) => {
+            const v = String(e.detail?.value ?? any.value).toLowerCase();
+            if (!/^#[0-9a-f]{6}$/.test(v) || ed.editing?.id !== id) return;
+            let at = document.activeElement;
+            while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+            rt.focus({preventScroll: true});
+            if (words) { const s = getSelection(); s.removeAllRanges(); s.addRange(words); }
+            wrap(kind, v);
+            keep();
+            if (at && bar.contains(any) && any.contains(document.activeElement) === false && at !== rt) at.focus({preventScroll: true});
+        });
         pop.replaceChildren(...['@fg', '@muted', '@accent', '@accent2', '@onaccent', '@surface', ...PALETTE].map((c) => h('sav-button.sw', {
             circle: true,
             size: 'sm',
@@ -223,7 +245,7 @@ export function openText(ed, st, id, caret) {
                 wrap(kind, '');
                 pop.hidden = true;
             }
-        }));
+        }), h('div.ftany', h('span.flabel', t('other_color')), any));
     };
     const sizes = () => {
         const open = pop.dataset.k === 's' && !pop.hidden;
@@ -271,7 +293,7 @@ export function openText(ed, st, id, caret) {
             }
         }, t('more_fonts')) : '', ...list);
     };
-    const bar = h('div.ftb', {onmousedown: (e) => e.preventDefault(), onpointerdown: (e) => e.stopPropagation()},
+    const bar = h('div.ftb', {onmousedown: (e) => { if (!e.composedPath().some((x) => x.localName === 'sav-color-picker')) e.preventDefault(); }, onpointerdown: (e) => e.stopPropagation()},
         b('type', t('typeface'), fonts), b('a-large-small', t('size'), sizes), h('i'), b('bold', t('bold'), () => cmd('bold'), 'bold'), b('italic', t('italic'), () => cmd('italic'), 'italic'), b('underline', t('underline'), () => cmd('underline'), 'underline'), b('strikethrough', t('strike'), () => cmd('strikeThrough'), 'strikeThrough'),
         h('i'), b('baseline', t('color'), () => colors('c')), b('highlighter', t('highlight'), () => colors('m')), b('link', t('link'), link), h('i'), b('list', t('bullets'), () => cmd('insertUnorderedList'), 'insertUnorderedList'), b('list-ordered', t('numbering'), () => cmd('insertOrderedList'), 'insertOrderedList'), b('remove-formatting', t('clear_format'), () => {
             cmd('removeFormat');

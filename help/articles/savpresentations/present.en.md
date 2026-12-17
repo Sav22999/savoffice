@@ -35,7 +35,7 @@ Move the mouse and the bar appears at the bottom:
 
 - [[previous]] and [[next]], with the number of the slide (**3 / 12**);
 - [[icon:laser|Laser pointer]] ([[key:Alt+Shift+L]]): a red dot follows the mouse;
-- [[pen]] ([[key:Alt+Shift+D]]): draw on the slide, in six colours. [[icon:eraser|Clear the drawings]] ([[key:Alt+Shift+E]]) removes them; they also go when the slide changes;
+- [[pen]] ([[key:Alt+Shift+D]]): draw on the slide, in six colours or any other one (the last square). [[icon:eraser|Clear the drawings]] ([[key:Alt+Shift+E]]) removes them; they also go when the slide changes;
 - [[icon:eye-off|Black screen]] ([[key:Alt+Shift+B]] or **.**): hides the slide, so people look at you;
 - [[icon:layout-grid|All the slides]] ([[key:Alt+Shift+G]]): press one to go to it;
 - [[icon:presentation|Speaker view]] ([[key:Alt+Shift+S]]);
