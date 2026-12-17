@@ -171,18 +171,22 @@ export async function home(root, view = '', arg = '') {
   const SORT = { updated: (a, b) => (a.updated < b.updated ? 1 : -1), opened: (a, b) => ((a.opened || a.updated) < (b.opened || b.updated) ? 1 : -1), name: (a, b) => a.title.localeCompare(b.title, getLang(), { numeric: true }), words: (a, b) => (b.words || 0) - (a.words || 0) };
   const QUICK = ['blank', 'letter', 'report', 'minutes', 'essay', 'cv', 'invoice', 'flyer'];
 
+  // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
+  const LS = window.SavOffice?.lists?.('savdocuments', () => { if (main.isConnected) draw(); });
+
   function draw() {
     drawSide();
     // the search of actions (⌘J / Ctrl+J): new from a template, the views and folders, the documents to open
     commands([t('new_l'), [['plus', t('new_doc'), () => newDialog(folders, folder?.id, 'blank', mineTpl())], ...Object.keys(TEMPLATES).map((id) => ['file-text', tplName(id), () => newDialog(folders, folder?.id, id, mineTpl()), null, catName(TEMPLATES[id].cat)]), ['file-up', t('open_file'), () => importFile(folder?.id)]]],
       [t('home'), [...Object.keys(V).map((v) => [V[v][1], t(V[v][0]), '#/' + v]), ...folders.map((f) => ['folder', f.name, '#/f/' + f.id, null, t('folders')])]],
-      [t('recent'), docs.filter((d) => !d.deleted).sort(SORT.opened).slice(0, 80).map((d) => ['file-text', d.title, () => go('#/d/' + d.id), null, d.mine ? '' : d.owner || ''])]);
+      [t('recent'), (LS ? LS.out(docs) : docs).filter((d) => !d.deleted).sort(SORT.opened).slice(0, 80).map((d) => ['file-text', d.title, () => go('#/d/' + d.id), null, d.mine ? '' : d.owner || ''])]);
     let list = term ? docs.filter((d) => !d.deleted && (d.title + ' ' + (d.owner || '')).toLowerCase().includes(term)) : folder ? docs.filter((d) => d.mine && !d.deleted && d.folder === folder.id) : V[view][2]();
     if (view !== 'recent' || term || folder) list = [...list].sort(SORT[sort] || SORT.updated);
+    if (LS) list = LS.pick(list, !!(term || folder) || !['starred', 'trash', 'templates', 'reading'].includes(view));
     const title = term ? t('search') : folder ? folder.name : t(V[view][0]);
     const sortMenu = drop(h('sav-button', { appearance: 'ghost', variant: 'neutral', size: 'sm', caret: true }, t('sort_' + sort)), () => ['updated', 'opened', 'name', 'words'].map((k) => [null, t('sort_' + k), () => { sort = k; setPrefs({ sort: k }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' });
     const viewBtn = iconBtn(mode === 'grid' ? 'list' : 'layout-grid', t(mode === 'grid' ? 'view_list' : 'view_grid'), () => { mode = mode === 'grid' ? 'list' : 'grid'; setPrefs({ view: mode }).catch(() => {}); draw(); });
-    const head = h('div.hhead', h('h1', title), folder ? folderMenu(folder) : null, h('div.spacer'),
+    const head = h('div.hhead', h('h1', LS?.title() || title), folder ? folderMenu(folder) : null, h('div.spacer'), LS?.button(),
       iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog()),
       view === 'templates' && !term ? null : [view === 'recent' && !folder ? null : sortMenu, viewBtn],
       view === 'trash' && !term ? (list.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'outline', onclick: async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t', { n: list.length }), t('delete_forever')))) return; try { const r = await api('doc.empty_trash', {}); undoable(t('u_emptied', { n: r.deleted ?? list.length }), null, { variant: 'neutral', icon: 'trash-2' }); } catch (e) { fail(e); } reload(); } }) : null)
@@ -192,8 +196,8 @@ export async function home(root, view = '', arg = '') {
     if (locals.length && !term && view === '') body.push(h('section', h('h2', t(S.offline ? 'waiting_net' : 'on_device')), S.offline ? null : h('p.muted.small.tnote', t('on_device_t')), h('div.grid', locals.map((l) => card({ id: l.id, title: l.title, local: true, mine: true, updated: new Date(l.updated).toISOString(), words: null, pv: { settings: l.content.settings, blocks: l.content.blocks.map((b) => b.h) } })))));
     if (view === 'templates' && !term) body.push(...templates());
     else {
-      if (view === '' && !term && !folder) body.push(h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_doc')), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => go('#/templates') })), h('div.qrow', QUICK.slice(0, mobile() ? 6 : 8).map((k) => tplCard(k, (e) => { const c = e.currentTarget; if (c.dataset.busy) return; c.dataset.busy = 1; create(k).catch((x) => { delete c.dataset.busy; fail(x); }); })))));
-      if (view === '' && !term && !folder && list.length) body.push(h('h2', t('recent')));
+      if (view === '' && !term && !folder && !LS?.only()) body.push(h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_doc')), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => go('#/templates') })), h('div.qrow', QUICK.slice(0, mobile() ? 6 : 8).map((k) => tplCard(k, (e) => { const c = e.currentTarget; if (c.dataset.busy) return; c.dataset.busy = 1; create(k).catch((x) => { delete c.dataset.busy; fail(x); }); })))));
+      if (view === '' && !term && !folder && list.length && !LS?.only()) body.push(h('h2', t('recent')));
       if (view === 'trash' && !term) body.push(h('p.muted.small.tnote', t('trash_note')));
       if (list.length) body.push(h(mode === 'grid' ? 'div.grid' : 'div.rows', list.map(card)));
       else if (view === 'recent' && !term && !folder) body.push(empty('clock', t('empty_opened'), t('empty_opened_t')));
@@ -234,7 +238,7 @@ export async function home(root, view = '', arg = '') {
     try { await api('doc.star', { doc: d.id, on }); undoable(t(on ? 'u_star' : 'u_unstar', { name: d.title }), () => api('doc.star', { doc: d.id, on: !on }), { icon: on ? 'star' : 'star-off' }); } catch (x) { d.starred = !on; fail(x); }
     setTimeout(draw, wait);
   }
-  const more = (d) => stop(drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => cardMenu(d), { placement: 'bottom-end', label: d.title }));
+  const more = (d) => stop(drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => (LS && !d.local && !d.deleted ? LS.into(cardMenu(d), d.id, d.title) : cardMenu(d)), { placement: 'bottom-end', label: d.title }));
   const open = async (d) => {
     if (d.deleted) { if (await confirm(t('in_trash'), t('in_trash_t'), t('restore'), false)) { try { await api('doc.restore', { doc: d.id }); undoable(t('u_restore', { name: d.title }), () => api('doc.trash', { doc: d.id }), { icon: 'rotate-ccw' }); } catch (x) { fail(x); } reload(); } return; }
     go('#/d/' + d.id);
@@ -264,7 +268,7 @@ export async function home(root, view = '', arg = '') {
   function moveDialog(d) { const s = select(t('folders'), [['', t('no_folder')], ...folders.map((f) => [String(f.id), f.name])], d.folder ? String(d.folder) : '', null, { size: 'md' }); dialog({ title: t('move_to'), width: '26rem', body: s, actions: [{ label: t('cancel') }, { label: t('apply'), primary: true, run: async () => { const from = d.folder ?? null, to = s.value ? +s.value : null; await api('doc.move', { doc: d.id, folder: to }); if (from !== to) undoable(t('u_move', { name: d.title, to: folderName(to) }), () => api('doc.move', { doc: d.id, folder: from }), { icon: 'folder-input' }); reload(); } }] }); }
   draw();
   document.title = (folder ? folder.name : t(V[view][0])) + ' – SavDocuments';
-  return () => { seen.disconnect(); removeEventListener('online', onLine); removeEventListener('savoffice-home', onHome); if (current === reload) current = null; };
+  return () => { LS?.stop(); seen.disconnect(); removeEventListener('online', onLine); removeEventListener('savoffice-home', onHome); if (current === reload) current = null; };
 }
 
 const bytes = (n) => (n < 1e6 ? `${Math.round(n / 1e3)} KB` : n < 1e9 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB` : `${(n / 1e9).toFixed(1)} GB`).replace('.', getLang() === 'it' ? ',' : '.');

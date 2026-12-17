@@ -3,7 +3,7 @@ title: Organise your documents
 summary: Folders, the star, search, order and view, rename, copy, move, the trash and taking an action back.
 category: organise
 order: 10
-keywords: folders, organise, star, favourites, search, sort, rename, move, copy, trash, delete, restore, empty trash, undo
+keywords: folders, organise, star, favourites, search, sort, rename, move, copy, trash, delete, restore, empty trash, undo, hide, remove from the list, hidden
 ---
 
 ## Folders
@@ -25,6 +25,15 @@ keywords: folders, organise, star, favourites, search, sort, rename, move, copy,
 ## Rename, copy, download
 
 In the [[more]] menu of a card: [[rename]], [[duplicate]] (**Copy of …**), [[download]] (Word, .savdoc, EPUB, web page, Markdown, text: see [Download and print](help:savdocuments/download-print)), [[copy-link]].
+
+## Take a document out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## The trash
 

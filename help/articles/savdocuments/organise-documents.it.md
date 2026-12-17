@@ -3,7 +3,7 @@ title: Organizzare i documenti
 summary: Cartelle, la stella, ricerca, ordine e vista, rinominare, copiare, spostare, il cestino e annullare un’azione.
 category: organise
 order: 10
-keywords: cartelle, organizzare, stella, preferiti, cerca, ordina, rinomina, sposta, copia, cestino, elimina, ripristina, svuota cestino, annulla
+keywords: cartelle, organizzare, stella, preferiti, cerca, ordina, rinomina, sposta, copia, cestino, elimina, ripristina, svuota cestino, annulla, nascondere, rimuovi dalla lista, nascosti
 ---
 
 ## Cartelle
@@ -25,6 +25,15 @@ keywords: cartelle, organizzare, stella, preferiti, cerca, ordina, rinomina, spo
 ## Rinominare, copiare, scaricare
 
 Nel menu [[more]] di una scheda: [[rename]], [[duplicate]] (**Copia di …**), [[download]] (Word, .savdoc, EPUB, pagina web, Markdown, testo: vedi [Scaricare e stampare](help:savdocuments/download-print)), [[copy-link]].
+
+## Togliere un documento dall’elenco senza eliminarlo
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non lo apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosto, anche quando lo apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** lo rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Il cestino
 
