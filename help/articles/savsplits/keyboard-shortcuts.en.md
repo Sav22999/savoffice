@@ -15,6 +15,7 @@ Open the list of keys from the menu of your picture › [[shortcuts]], or with [
 | [[key:1]] … [[key:4]] | Group | The tabs: Expenses, Charts, People, History |
 | `/` | Group | Search the expenses |
 | [[key:Mod+Enter]] | Window of an expense | Add or Save |
+| [[key:Mod+F]] | Everywhere | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Everywhere | Search the actions |
 | [[key:Mod+?]] | Everywhere | Keyboard shortcuts |
 

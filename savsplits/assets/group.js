@@ -499,7 +499,7 @@ function claimDialog(free) {
 }
 
 export function shortcutsDialog() {
-  const rows = [[K('Alt+Shift+N'), t('add_expense')], ['1 – 5', t('tabs_keys')], ['/', t('search_expenses')], [K('Mod+?'), t('shortcuts')], [K('Mod+J'), t('actions_search')]];
+  const rows = [[K('Alt+Shift+N'), t('add_expense')], ['1 – 5', t('tabs_keys')], ['/', t('search_expenses')], [K('Mod+F'), t('search')], [K('Mod+?'), t('shortcuts')], [K('Mod+J'), t('actions_search')]];
   dialog({ title: t('shortcuts'), width: '26rem', body: h('div.keys', rows.map(([k, l]) => h('div.krow', h('kbd', k), h('span', l)))), actions: [{ label: t('close') }] });
 }
 

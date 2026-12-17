@@ -15,6 +15,7 @@ Apri l’elenco dei tasti dal menu della tua immagine › [[shortcuts]], oppure 
 | [[key:1]] … [[key:4]] | Gruppo | Le schede: Spese, Grafici, Persone, Cronologia |
 | `/` | Gruppo | Cerca tra le spese |
 | [[key:Mod+Enter]] | Finestra di una spesa | Aggiungi o Salva |
+| [[key:Mod+F]] | Ovunque | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Ovunque | Cerca tra le azioni |
 | [[key:Mod+?]] | Ovunque | Scorciatoie da tastiera |
 
