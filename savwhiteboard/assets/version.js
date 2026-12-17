@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.16';
+export const VERSION = '1.3.17';
 
 export const CHANGES = [
+  {
+    v: '1.3.17', date: '2026-12-17', items: [
+      ['The menu of a board in the list can also remove it from the list (until it is opened again) or always hide it, without deleting it; «Hidden», next to the title, shows what was taken out and puts it back', 'Il menu di una lavagna nell’elenco permette anche di rimuoverla dalla lista (finché non si riapre) o di nasconderla sempre, senza eliminarla; «Nascosti», accanto al titolo, mostra quello che è stato tolto e lo rimette'],
+    ],
+  },
   {
     v: '1.3.16', date: '2026-12-17', items: [
       ['Settings: any colour for the background of new boards', 'Impostazioni: qualsiasi colore per lo sfondo delle nuove lavagne'],

@@ -3,7 +3,7 @@ title: Find and organise your boards
 summary: Search, sort and see boards as a grid or a list, starred and recent boards, rename, duplicate and undo what you did in the home.
 category: organise
 order: 10
-keywords: home, search, sort, starred, star, favourites, recent, rename, duplicate, copy, list, grid, recent actions
+keywords: home, search, sort, starred, star, favourites, recent, rename, duplicate, copy, list, grid, recent actions, hide, remove from the list, hidden
 ---
 
 The home shows all your boards, with a small preview, the number of items and when they changed.
@@ -36,6 +36,15 @@ Press [[more]] on a board (or right click it):
 - [[duplicate]]: a copy with the same things;
 - **SavWhiteboard file (.savwhi)**: downloads it;
 - [[to-trash]].
+
+## Take a board out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## Undo
 

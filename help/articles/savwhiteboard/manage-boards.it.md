@@ -3,7 +3,7 @@ title: Trovare e organizzare le lavagne
 summary: Cercare, ordinare e vedere le lavagne a griglia o in elenco, i preferiti, le recenti, rinominare, duplicare e annullare le azioni della home.
 category: organise
 order: 10
-keywords: home, cercare, ordinare, preferiti, stella, recenti, rinominare, duplicare, copia, elenco, griglia, azioni recenti
+keywords: home, cercare, ordinare, preferiti, stella, recenti, rinominare, duplicare, copia, elenco, griglia, azioni recenti, nascondere, rimuovi dalla lista, nascosti
 ---
 
 La home mostra tutte le tue lavagne, con una piccola anteprima, il numero di elementi e quando sono cambiate.
@@ -36,6 +36,15 @@ Premi [[more]] su una lavagna (o fai clic destro):
 - [[duplicate]]: una copia con le stesse cose;
 - **File SavWhiteboard (.savwhi)**: la scarica;
 - [[to-trash]].
+
+## Togliere una lavagna dall’elenco senza eliminarla
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non la apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosta, anche quando la apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** la rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Annullare
 
