@@ -34,6 +34,7 @@ const SETTINGS_DEFAULT = [
     'spacingHard' => false,  // assign: false = preferably · true = required (never broken: rather fewer slots)
     'minGap' => 1,           // assign, far: other slots at least between two slots of the same person
 ];
+// the suggested ones have a name; any other one is kept as #rrggbb
 const COLORS = ['blue', 'violet', 'green', 'coral', 'amber', 'pink', 'teal', 'slate'];
 
 function q(string $sql, array $args = []): PDOStatement
@@ -93,7 +94,8 @@ function clean_settings($in, string $kind): array
     $o['askEmail'] = in_array($in['askEmail'] ?? '', ['no', 'optional', 'required'], true) ? $in['askEmail'] : 'optional';
     $tz = (string)($in['tz'] ?? '');
     $o['tz'] = in_array($tz, timezone_identifiers_list(), true) ? $tz : 'UTC';
-    $o['color'] = in_array($in['color'] ?? '', COLORS, true) ? $in['color'] : 'blue';
+    $c = is_string($in['color'] ?? null) ? strtolower($in['color']) : '';
+    $o['color'] = in_array($c, COLORS, true) || preg_match('/^#[0-9a-f]{6}$/D', $c) ? $c : 'blue';
     $o['duration'] = max(5, min(1440, (int)($in['duration'] ?? 60)));
     $o['cap'] = max(1, min(MAX_CAPACITY, (int)($in['cap'] ?? 1)));
     $o['expected'] = max(0, min(MAX_RESPONSES, (int)($in['expected'] ?? 0)));

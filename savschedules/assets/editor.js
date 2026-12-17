@@ -3,11 +3,11 @@
  * drag draws a longer one; the month adds whole days. On the side: the list of what was added, the details, the rules.
  * Changes are saved by themselves (a new schedule is created at its first change).
  */
-import { ask, btn, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, mobile, put, select, segmented, toast, toggle } from './ui.js';
+import { ask, btn, colorPop, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, mobile, put, select, segmented, toast, toggle } from './ui.js';
 import { t, tn } from './i18n.js';
 import { S, api } from './store.js';
 import { commands, go, prefs, userMenu } from './account.js';
-import { BASE, COLORS, KINDS, PRESETS, genSlots } from './plan.js';
+import { BASE, COLORS, KINDS, PRESETS, colorKey, colorOf, genSlots, tint, tintStyle } from './plan.js';
 import { download, fileName, toSavsch } from './files.js';
 import { addDays, byDay, byTime, dayKey, dayLabel, hm, keyParts, LOCAL_TZ, longDay, mondayOf, monthLabel, parts, place, span, todayKey, weekday, zoned, ZONES, zoneName } from './time.js';
 import { publicUrl, shareDialog } from './share.js';
@@ -77,7 +77,7 @@ export async function editor(root, pid, start) {
   title.addEventListener('input', () => { s.title = title.value; changed(); });
   // as in SavDocuments and SavPresentations: the top bar, the work in the middle, a panel and the rail of panels on the right
   const top = h('header.etop'), cal = h('div.cal'), panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') }), toolbar = h('div.ctools');
-  const frame = h('div.edit', { style: `--c:${COLORS[set.color] || COLORS.blue}` }, top, h('div.ebody', h('section.emain', toolbar, cal), panel, rail));
+  const frame = h('div.edit', { style: tintStyle(set.color) }, top, h('div.ebody', h('section.emain', toolbar, cal), panel, rail));
   put(root, frame);
   const download_ = async () => { await flush(); const x = (await api('sch.get', undefined, { id: s.id })).schedule; download(await toSavsch(x), fileName(x.title, 'savsch')); };
   function moreItems() {
@@ -341,8 +341,13 @@ export async function editor(root, pid, start) {
     d.addEventListener('input', () => { s.descr = d.value; changed(); });
     const pl = h('sav-input', { label: t('place'), value: s.place, maxlength: 200, placeholder: t('place_ph') }, icon('map-pin', { slot: 'prefix' }));
     pl.addEventListener('input', () => { s.place = pl.value; changed(); });
-    const colors = h('div.colors', { role: 'radiogroup', 'aria-label': t('color') }, Object.entries(COLORS).map(([k, c]) => h('button.cdot' + (set.color === k ? '.on' : ''), { type: 'button', role: 'radio', 'aria-checked': String(set.color === k), 'aria-label': t('c_' + k), title: t('c_' + k), style: `--c:${c}`, 'data-k': k,
-      onclick: () => { set.color = k; root.querySelector('.edit').style.setProperty('--c', c); colors.querySelectorAll('.cdot').forEach((x) => { x.classList.toggle('on', x.dataset.k === k); x.setAttribute('aria-checked', String(x.dataset.k === k)); }); changed(); } })));
+    // the suggested colours and, last, any other one (the picker of SavComponents)
+    const other = h('button.cdot.any', { type: 'button', role: 'radio', 'aria-label': t('other_color'), title: t('other_color') });
+    const mark = () => colors.querySelectorAll('.cdot').forEach((x) => { const on = x === other ? !COLORS[set.color] : x.dataset.k === set.color; x.classList.toggle('on', on); x.setAttribute('aria-checked', String(on)); });
+    const pick = (k) => { set.color = k; tint(root.querySelector('.edit'), k); mark(); changed(); };
+    const colors = h('div.colors', { role: 'radiogroup', 'aria-label': t('color') }, Object.entries(COLORS).map(([k, c]) => h('button.cdot', { type: 'button', role: 'radio', 'aria-label': t('c_' + k), title: t('c_' + k), style: `--c:${c}`, 'data-k': k, onclick: () => pick(k) })),
+      colorPop(t('other_color'), colorOf(set.color), (v) => { if (v) pick(colorKey(v)); }, { list: [], trigger: other }));
+    mark();
     return h('div.pane.form', d, pl, h('div', h('span.flabel', t('color')), colors, h('p.muted.small', t('color_t'))));
   }
   function rulesPane() {

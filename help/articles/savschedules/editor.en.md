@@ -57,7 +57,7 @@ On the right side there is a column with three panels. A click opens a panel, a 
 1. Open [[icon:sliders-horizontal|Details]].
 2. Write the **Description**: what it is about, what to bring, who to ask (up to 4000 characters).
 3. Write the **Place**: an address, a room or a video call.
-4. Choose the **Colour**: Blue, Violet, Green, Coral, Amber, Pink, Teal or Slate. It is the colour of its page and of its card on the home.
+4. Choose the **Colour**: Blue, Violet, Green, Coral, Amber, Pink, Teal or Slate; the last circle, a rainbow, lets you choose any other colour. It is the colour of its page and of its card on the home.
 
 Description and place show at the top of the page of whoever answers, and in the events of the .ics file.
 

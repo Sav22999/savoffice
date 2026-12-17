@@ -3,7 +3,7 @@ import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, it
 import { t, when, getLang } from './i18n.js';
 import { S, api } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
-import { COLORS, KINDS, PRESETS } from './plan.js';
+import { KINDS, PRESETS, colorOf, tintStyle } from './plan.js';
 import { download, fileName, readSavsch, toSavsch } from './files.js';
 
 import { publicUrl } from './share.js';
@@ -44,13 +44,13 @@ export function newDialog(start = 'poll') {
 
 const shortDate = (iso) => new Date(iso).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' });
 function thumb(s) {
-  const c = COLORS[s.color] || COLORS.blue, first = s.first ? new Date(s.first) : null;
+  const c = colorOf(s.color), first = s.first ? new Date(s.first) : null;
   const tear = h('div.tear', h('b', first ? first.toLocaleDateString(getLang(), { month: 'short' }) : '—'), h('span', first ? String(first.getDate()) : '?'));
   let stat;
   if (s.kind === 'slots' && s.places) stat = h('div.tstat', h('strong', `${s.taken}/${s.places}`), h('small', t('places_taken')), h('sav-progress-bar', { value: Math.round((s.taken / s.places) * 100), style: `--height:6px;--sav-color-primary:${c}`, 'aria-label': t('places_taken') }));
   else if (s.kind === 'assign' && s.expected) stat = h('div.tstat', h('strong', `${s.answers}/${s.expected}`), h('small', t('answers_n')), h('sav-progress-bar', { value: Math.min(100, Math.round((s.answers / s.expected) * 100)), style: `--height:6px;--sav-color-primary:${c}`, 'aria-label': t('answers_n') }));
   else stat = h('div.tstat', h('strong', String(s.answers ?? 0)), h('small', t(s.answers === 1 ? 'answer_1' : 'answers_n')));
-  return h('div.cthumb', { style: `--c:${c}` }, tear, stat, h('span.ckind', icon(KINDS[s.kind].icon)));
+  return h('div.cthumb', { style: tintStyle(s.color) }, tear, stat, h('span.ckind', icon(KINDS[s.kind].icon)));
 }
 
 /** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home). */
@@ -137,7 +137,7 @@ export async function home(root, view = '') {
     const star = own && !s.deleted ? h('sav-favourite-button.starb', { icon: 'star', appearance: 'ghost', size: 'sm', label: t('starred'), pressed: !!s.starred, class: s.starred ? 'on' : '', onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() }) : null;
     star?.addEventListener('change', async (e) => { const on = !!e.detail?.pressed; star.classList.toggle('on', on); try { await api('sch.star', { id: s.id, on }); } catch (x) { fail(x); } setTimeout(reload, 300); });
     const open = () => go(own ? (s.deleted ? '#/trash' : '#/r/' + s.id) : '#/s/' + s.id);
-    const c = tile(s.title, open, { class: 'card' + (s.deleted ? ' away' : '') }, own ? thumb(s) : h('div.cthumb.guest', { style: `--c:${COLORS[s.color] || COLORS.blue}` }, icon(KINDS[s.kind].icon), h('span', t('you_answered'))), badges(s), h('div.cinfo', h('div', h('b', s.title), h('small', meta)), star, more));
+    const c = tile(s.title, open, { class: 'card' + (s.deleted ? ' away' : '') }, own ? thumb(s) : h('div.cthumb.guest', { style: tintStyle(s.color) }, icon(KINDS[s.kind].icon), h('span', t('you_answered'))), badges(s), h('div.cinfo', h('div', h('b', s.title), h('small', meta)), star, more));
     // one answered by this account has no ⋮: its right click (a long press) opens it or copies its link (SavOffice.context)
     if (!own) c.soMenu = () => [['folder-open', t('open'), open], ['link', t('copy_link'), () => copyText(publicUrl(s.id), t('link_copied'))]];
     return c;

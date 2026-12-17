@@ -12,6 +12,7 @@ SavSchedules ha poche scorciatoie sue: quasi tutto si raggiunge con la ricerca d
 | Tasti | Cosa fa |
 |---|---|
 | [[key:Mod+?]] | l’elenco delle scorciatoie |
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | **Cerca tra le azioni** |
 | [[key:Esc]] | chiude la finestra o il menu aperti |
 | [[key:Tab]] · [[key:Shift+Tab]] | passa al campo, al pulsante o alla data successivi o precedenti |

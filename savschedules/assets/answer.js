@@ -8,7 +8,7 @@ import { btn, confirm, copyText, dialog, empty, errText, face, fail, h, icon, pr
 import { getLang, t, tn, when } from './i18n.js';
 import { S, api, guest, keys } from './store.js';
 import { brand, credit, langButton, userMenu } from './account.js';
-import { COLORS } from './plan.js';
+import { tint } from './plan.js';
 import { byDay, dayLabel, LOCAL_TZ, longDay, span, zoneName } from './time.js';
 import { download, fileName, toIcs } from './files.js';
 import { publicUrl } from './share.js';
@@ -30,7 +30,6 @@ export async function answerPage(root, pid, urlKey) {
   const slots = () => s.kind === 'slots';
   const assign = () => s.kind === 'assign';
   resetChoices();
-  const color = () => COLORS[s.settings.color] || COLORS.blue;
   const canAnswer = () => !s.closed && (s.settings.access === 'open' || me);
 
   const page = h('div.pub'), main = h('main.pmain');
@@ -202,7 +201,7 @@ export async function answerPage(root, pid, urlKey) {
   }
 
   function draw() {
-    page.style.setProperty('--c', color());
+    tint(page, s.settings.color);
     put(page, header(), h('main.pmain', hero(), finalBox(), assignedBox(), notices(), mineBox(), optionsBox, formBox, table(), h('p.preport', h('button.linkish', { type: 'button', onclick: report }, icon('flag'), ' ', t('report')))), credit());
     drawOptions();
     drawForm();

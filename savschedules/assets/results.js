@@ -7,7 +7,7 @@ import { btn, confirm, copyText, dialog, drop, empty, face, fail, h, icon, iconB
 import { getLang, t, when } from './i18n.js';
 import { S, api } from './store.js';
 import { brand, credit, go, userMenu } from './account.js';
-import { COLORS, KINDS } from './plan.js';
+import { KINDS, tint } from './plan.js';
 import { byDay, dayLabel, longDay, span } from './time.js';
 import { download, fileName, toCsv, toIcs, toSavsch } from './files.js';
 import { publicUrl, shareDialog } from './share.js';
@@ -114,7 +114,7 @@ export async function results(root, pid) {
       [s.status === 'open' ? 'lock' : 'lock-open', t(s.status === 'open' ? 'close_sch' : 'reopen'), async () => { s = (await api('sch.status', { id: s.id, open: s.status !== 'open' })).schedule; draw(); }, { disabled: s.status === 'suspended' }],
       ['copy-plus', t('duplicate'), async () => { const r = await api('sch.duplicate', { id: s.id, title: t('copy_of', { t: s.title }) }); go('#/e/' + r.id); }], '-',
       ['trash', t('to_trash'), async () => { await api('sch.trash', { id: s.id }); toast(t('trashed'), 'neutral'); go('#/'); }, { danger: true }]], { placement: 'bottom-end' });
-    page.style.setProperty('--c', COLORS[s.settings.color] || COLORS.blue);
+    tint(page, s.settings.color);
     av = assign() && s.responses.length && s.options.length ? assignView(s, { tz: tz(), onSaved: (x) => { s = x; draw(); } }) : null;
     put(page, h('header.htop', brand(), h('div.spacer'), userMenu()),
       h('main.rmain', h('div.rhead', btn(t('home'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: () => go('#/') }), h('span.spacer'), iconBtn('refresh-cw', t('refresh'), reload), btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => go('#/e/' + s.id) }), primary(t('share'), { icon: 'user-plus', size: 'sm', onclick: () => shareDialog(s) }), more),

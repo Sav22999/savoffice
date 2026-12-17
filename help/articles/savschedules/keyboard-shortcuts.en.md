@@ -12,6 +12,7 @@ with [[key:Mod+?]] or from the menu of your picture: [[shortcuts]]. On a Mac [[k
 | Keys | What it does |
 |---|---|
 | [[key:Mod+?]] | the list of shortcuts |
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | **Search the actions** |
 | [[key:Esc]] | closes the open window or menu |
 | [[key:Tab]] · [[key:Shift+Tab]] | moves to the next or the previous field, button or date |

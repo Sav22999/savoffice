@@ -1,9 +1,9 @@
 /** Settings: a page of its own, one section at a time chosen on the side, as in SavPresentations and SavDocuments. */
-import { btn, dialog, fail, h, mobile, put, select, toast } from './ui.js';
+import { btn, colorPop, dialog, fail, h, mobile, put, select, toast } from './ui.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { brand, credit, go, prefs, setPrefs, setUser, signOut, userMenu } from './account.js';
-import { COLORS } from './plan.js';
+import { COLORS, colorKey, colorOf } from './plan.js';
 import { LOCAL_TZ, ZONES } from './time.js';
 import { download } from './files.js';
 import { sections } from './home.js';
@@ -40,7 +40,7 @@ export function settingsScreen(root, want = '') {
     row(t('who_answers'), null, select(null, [['open', t('acc_open')], ['account', t('acc_account')]], d.access, (v) => setDef({ access: v }), { ...md, 'aria-label': t('who_answers') })),
     row(t('ask_email'), null, select(null, [['no', t('email_no')], ['optional', t('email_optional')], ['required', t('email_required')]], d.askEmail, (v) => setDef({ askEmail: v }), { ...md, 'aria-label': t('ask_email') })),
     row(t('timezone'), null, select(null, ZONES.map((z) => [z, z.replace(/_/g, ' ')]), d.tz, (v) => setDef({ tz: v }), { ...md, searchable: true, 'aria-label': t('timezone') })),
-    row(t('color'), null, select(null, Object.keys(COLORS).map((k) => [k, t('c_' + k)]), d.color, (v) => setDef({ color: v }), { ...md, 'aria-label': t('color') })),
+    row(t('color'), null, colorPop(t('color'), colorOf(d.color), (v) => { if (v) setDef({ color: colorKey(v) }); }, { list: Object.values(COLORS), placement: 'bottom-end' })),
     sw('notify', t('notify'), t('notify_t')), sw('hidden', t('hide_answers'), t('hide_answers_t')));
 
   // ---------------------------------------------------------------- look and language

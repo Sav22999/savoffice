@@ -57,7 +57,7 @@ Sul lato destro c’è una colonna con tre pannelli. Un clic apre un pannello, u
 1. Apri [[icon:sliders-horizontal|Dettagli]].
 2. Scrivi la **Descrizione**: di cosa si tratta, cosa portare, a chi chiedere (fino a 4000 caratteri).
 3. Scrivi il **Luogo**: un indirizzo, una stanza o una videochiamata.
-4. Scegli il **Colore**: Blu, Viola, Verde, Corallo, Ambra, Rosa, Ottanio o Ardesia. È il colore della sua pagina e della sua scheda nella home.
+4. Scegli il **Colore**: Blu, Viola, Verde, Corallo, Ambra, Rosa, Ottanio o Ardesia; l’ultimo cerchio, arcobaleno, fa scegliere qualsiasi altro colore. È il colore della sua pagina e della sua scheda nella home.
 
 Descrizione e luogo compaiono in cima alla pagina di chi risponde e negli eventi del file .ics.
 
