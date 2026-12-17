@@ -3,7 +3,7 @@ title: Gestire i tuoi PDF
 summary: Rinominare, mettere tra i preferiti, spostare nel cestino, ripristinare ed eliminare i PDF, e trovarli in SavDrive.
 category: organise
 order: 10
-keywords: rinominare, preferiti, stella, cestino, eliminare, ripristinare, ordinare, savdrive
+keywords: rinominare, preferiti, stella, cestino, eliminare, ripristinare, ordinare, savdrive, nascondere, rimuovi dalla lista, nascosti
 ---
 
 I tuoi PDF vivono in SavDrive: SavPdfs ne tiene l’elenco, la pagina a cui eri, i preferiti e i segnalibri. Quello che fai qui a un PDF (rinominarlo, cestinarlo, ripristinarlo) succede anche al suo file in SavDrive.
@@ -25,6 +25,15 @@ I preferiti sono nella sezione [[icon:star|Preferiti]]. Per toglierne uno premi 
 ## Ordinare e vedere
 
 Sopra l’elenco scegli l’**Ordine** (**Ultima apertura**, **Data di aggiunta**, **Nome**) e passa dalle anteprime all’elenco con [[view-list]] / [[view-grid]]. SavPdfs ricorda la scelta. La sezione [[recent]] è sempre in ordine di ultima apertura.
+
+## Togliere un PDF dall’elenco senza eliminarlo
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non lo apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosto, anche quando lo apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** lo rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Spostare nel cestino
 

@@ -3,7 +3,7 @@ title: Manage your PDFs
 summary: Rename, add to favourites, move to the trash, restore and delete PDFs, and find them in SavDrive.
 category: organise
 order: 10
-keywords: rename, favourites, star, trash, delete, restore, sort, savdrive
+keywords: rename, favourites, star, trash, delete, restore, sort, savdrive, hide, remove from the list, hidden
 ---
 
 Your PDFs live in SavDrive: SavPdfs keeps their list, the page you got to, the favourites and the bookmarks. What you do here to a PDF (rename it, trash it, restore it) also happens to its file in SavDrive.
@@ -25,6 +25,15 @@ The favourites are in the section [[icon:star|Favourites]]. To take one out pres
 ## Sort and view
 
 Above the list choose the **Order** (**Last opened**, **Date added**, **Name**) and switch between previews and list with [[view-list]] / [[view-grid]]. SavPdfs remembers your choice. The section [[recent]] is always in order of last opening.
+
+## Take a PDF out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## Move to the trash
 

@@ -102,7 +102,10 @@ export async function filesScreen(root, view = 'mine') {
     if (f.trashed) { if (await confirm(t('in_trash'), t('in_trash_t'), t('restore'), false)) await restore(f); return; }
     go('#/v/' + f.id);
   };
-  function cardMenu(f) {
+  // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
+  const LS = window.SavOffice?.lists?.('savpdfs', () => { if (main.isConnected) draw(); });
+  const cardMenu = (f) => (LS && !f.trashed ? LS.into(menuOf(f), f.id, f.name) : menuOf(f));
+  function menuOf(f) {
     if (f.trashed) return [['rotate-ccw', t('restore'), () => restore(f)], '-', ['trash-2', t('delete_forever'), () => forever(f), { danger: true }]];
     // the usual order: open, change, download, the trash last
     return [['folder-open', t('open'), () => open(f)], f.driveId ? ['hard-drive', t('show_drive'), () => showInDrive(f.driveId)] : null, '-',
@@ -133,16 +136,17 @@ export async function filesScreen(root, view = 'mine') {
   // ------------------------------------------------------------- the page
   function draw() {
     let list = term ? files.filter((f) => f.name.toLocaleLowerCase().includes(term)) : files;
+    if (LS) list = LS.pick(list, view === 'mine' || view === 'recent');
     list = view === 'recent' ? [...list].sort(SORT.opened) : [...list].sort(SORT[sort] || SORT.opened);
     const sortMenu = view === 'recent' || view === 'trash' ? null : drop(h('sav-button', { appearance: 'ghost', variant: 'neutral', size: 'sm', caret: true }, t('sort_' + sort)), () => Object.keys(SORT).map((k) => [null, t('sort_' + k), () => { sort = k; setPrefs({ sort: k }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' });
     const viewBtn = iconBtn(mode === 'grid' ? 'list' : 'layout-grid', t(mode === 'grid' ? 'view_list' : 'view_grid'), () => { mode = mode === 'grid' ? 'list' : 'grid'; setPrefs({ view: mode }).catch(() => {}); draw(); });
-    const head = h('div.hhead', h('h1', term ? t('search') : title), h('div.spacer'), sortMenu, viewBtn,
+    const head = h('div.hhead', h('h1', LS?.title() || (term ? t('search') : title)), h('div.spacer'), LS?.button(), sortMenu, viewBtn,
       view === 'trash' ? (files.length ? btn(t('empty_trash'), { size: 'sm', variant: 'danger', appearance: 'outline', onclick: () => emptyTrash() }) : null)
         : btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => openDevice() }));
     const body = [];
     if (view === 'trash' && !term) body.push(h('p.muted.small.tnote', t('trash_note')));
     // where the other apps show their templates: the tools (tools.js)
-    if (view === 'mine' && !term) { body.push(toolsRow(fail)); if (list.length) body.push(h('h2.hsub', t('nav_mine'))); }
+    if (view === 'mine' && !term && !LS?.only()) { body.push(toolsRow(fail)); if (list.length) body.push(h('h2.hsub', t('nav_mine'))); }
     if (list.length) body.push(h(mode === 'grid' ? 'div.grid' : 'div.rows', list.map(card)));
     else if (term) body.push(empty('search', t('empty_search'), ''));
     else if (view === 'trash') body.push(empty('trash', t('trash_is_empty'), ''));
@@ -152,7 +156,7 @@ export async function filesScreen(root, view = 'mine') {
     commands([t('new'), [['file-up', t('open_device'), () => openDevice()], ['folder-up', t('open_folder'), () => openFolder()], window.SavOffice?.pickDrive ? ['hard-drive', t('open_drive'), () => openDrive()] : null, ['file-plus', t('new_blank'), () => newBlank()], ['images', t('new_images'), () => fromImages()]]],
       [t('tl_title'), TOOLS.map(([id, ic, name]) => [ic, t(name), () => runTool(id)?.catch?.(fail)])],
       [t('home'), [...Object.keys(VIEWS).map((v) => [VIEWS[v][1], t(VIEWS[v][0]), v === 'mine' ? '#/' : '#/' + v]), ['bookmark', t('nav_bookmarks'), '#/bookmarks']]],
-      [t('nav_mine'), files.filter((f) => !f.trashed).slice(0, 80).map((f) => ['file-text', f.name, () => go('#/v/' + f.id)])]);
+      [t('nav_mine'), (LS ? LS.out(files) : files).filter((f) => !f.trashed).slice(0, 80).map((f) => ['file-text', f.name, () => go('#/v/' + f.id)])]);
   }
   // the search of the bar filters the list
   const onSearch = () => { if (!main.isConnected) { removeEventListener('pdf-search', onSearch); return; } term = (S.homeQ || '').trim().toLocaleLowerCase(); draw(); };
@@ -162,7 +166,7 @@ export async function filesScreen(root, view = 'mine') {
   addEventListener('savpdfs-imported', onImported);
   term = term.trim().toLocaleLowerCase();
   draw();
-  return () => { removeEventListener('pdf-search', onSearch); removeEventListener('savpdfs-imported', onImported); };
+  return () => { LS?.stop(); removeEventListener('pdf-search', onSearch); removeEventListener('savpdfs-imported', onImported); };
 }
 
 /** Every bookmark, grouped by file: a press opens the file at that page. */

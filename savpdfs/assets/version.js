@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.20';
+export const VERSION = '1.0.21';
 
 export const CHANGES = [
+  {
+    v: '1.0.21', date: '2026-12-17', items: [
+      ['The menu of a PDF in the list can also remove it from the list (until it is opened again) or always hide it, without deleting it; «Hidden», next to the title, shows what was taken out and puts it back', 'Il menu di un PDF nell’elenco permette anche di rimuoverlo dalla lista (finché non si riapre) o di nasconderlo sempre, senza eliminarlo; «Nascosti», accanto al titolo, mostra quello che è stato tolto e lo rimette'],
+    ],
+  },
   {
     v: '1.0.20', date: '2026-12-17', items: [
       ['The window of a comment or a note can be small, medium or large, with S, M and L next to its title: the last size chosen holds for all of them', 'La finestra di un commento o di una nota può essere piccola, media o grande, con S, M e L accanto al titolo: l’ultima dimensione scelta vale per tutte'],
