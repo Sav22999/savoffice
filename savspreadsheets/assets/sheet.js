@@ -583,11 +583,12 @@ export async function openSheet(root, pid, opt = {}) {
     if (!lim(rr, cc)) return [dr ? (dr < 0 ? 1 : Math.max(1, ext.r)) : r, dc ? (dc < 0 ? 1 : Math.max(1, ext.c)) : c];
     return [rr, cc];
   }
-  /** Each selected cell, inside the part of the sheet in use (whole columns stop at the last row used). */
+  /** Each selected cell, inside the part of the sheet in use (whole columns, and what is left of one after taking a cell
+      away, stop at the last row used). */
   function eachSel(fn, o = {}) {
     let n = 0;
     for (const g of grid.sel.ranges) {
-      const r2 = Math.min(g.r2, FULLC(g) ? Math.max(ext.r, 1) : g.r2), c2 = Math.min(g.c2, FULLR(g) ? Math.max(ext.c, 1) : g.c2);
+      const r2 = g.r2 >= MAX_ROWS ? Math.max(ext.r, g.r1) : g.r2, c2 = g.c2 >= MAX_COLS ? Math.max(ext.c, g.c1) : g.c2;
       for (let r = g.r1; r <= r2; r++) for (let c = g.c1; c <= c2; c++) { if (++n > (o.max || 500000)) return; if (!o.all && mm.get(r * 1000 + c) === 'covered') continue; fn(r, c); }
     }
   }
@@ -1098,7 +1099,7 @@ export async function openSheet(root, pid, opt = {}) {
     const merge = (s) => { const n = { ...(s || {}) }; for (const [k, v] of Object.entries(typeof patch === 'function' ? patch(s || {}) : patch)) { if (v === null || v === undefined || v === false || v === '') delete n[k]; else n[k] = v; } return n; };
     for (const g of grid.sel.ranges) {
       if (FULLC(g) && !FULLR(g)) { for (let c = g.c1; c <= g.c2; c++) { const k = colName(c), x = { ...(cols[k] || {}) }; x.s = merge(x.s); if (!Object.keys(x.s).length) delete x.s; cols[k] = x; } colsChanged = true; }
-      else if (FULLR(g) && !FULLC(g)) { for (let r = g.r1; r <= g.r2; r++) { const x = { ...(rows[r] || {}) }; x.s = merge(x.s); if (!Object.keys(x.s).length) delete x.s; rows[r] = x; } rowsChanged = true; }
+      else if (FULLR(g) && !FULLC(g)) { for (let r = g.r1; r <= Math.min(g.r2, Math.max(ext.r, g.r1) + 1000); r++) { const x = { ...(rows[r] || {}) }; x.s = merge(x.s); if (!Object.keys(x.s).length) delete x.s; rows[r] = x; } rowsChanged = true; }
     }
     // the cells inside keep their own look, changed the same way
     eachSel((r, c) => {

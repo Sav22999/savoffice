@@ -16,6 +16,17 @@ import { colName, DEF_H, DEF_W, MAX_COLS, MAX_ROWS } from './model.js';
 const HW = 46, HH = 24; // width of the row headers, height of the column headers
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
+/** The rectangles of a list without the cells of x: what is left around it, in pieces (whole columns and rows stay whole when they can). */
+const without = (list, x) => list.flatMap((g) => {
+  const r1 = Math.max(g.r1, x.r1), r2 = Math.min(g.r2, x.r2), c1 = Math.max(g.c1, x.c1), c2 = Math.min(g.c2, x.c2);
+  if (r1 > r2 || c1 > c2) return [g];
+  const left = g.r1 <= 1 && g.r2 >= MAX_ROWS
+    ? [{ ...g, c2: c1 - 1 }, { ...g, c1: c2 + 1 }, { r1: g.r1, r2: r1 - 1, c1, c2 }, { r1: r2 + 1, r2: g.r2, c1, c2 }]
+    : [{ ...g, r2: r1 - 1 }, { ...g, r1: r2 + 1 }, { r1, r2, c1: g.c1, c2: c1 - 1 }, { r1, r2, c1: c2 + 1, c2: g.c2 }];
+  return left.filter((q) => q.r1 <= q.r2 && q.c1 <= q.c2);
+});
+
 export class Grid {
   /**
    * o: {colW(c), rowH(r), colHidden(c), rowHidden(r), freeze() → {r, c}, size() → {r, c} (how many to offer),
@@ -239,7 +250,7 @@ export class Grid {
       w.style.cursor = ed ? (ed.axis === 'c' ? 'col-resize' : 'row-resize') : onFill ? 'crosshair' : '';
     });
     w.addEventListener('pointerdown', (e) => {
-      if (e.button === 2 || e.target.closest('.celledit, .chart, .gpop')) return;
+      if (e.button === 2 || (MAC && e.ctrlKey) /* the right click of the Mac */ || e.target.closest('.celledit, .chart, .gpop')) return;
       const h = this.hit(e.clientX, e.clientY);
       if (h.vx > w.clientWidth || h.vy > w.clientHeight) return; // the scroll bars
       // a hidden row or column, shown again
@@ -258,13 +269,14 @@ export class Grid {
       } else if (h.head === 'corner') { this.select({ ranges: [{ r1: 1, c1: 1, r2: MAX_ROWS, c2: MAX_COLS }], r: 1, c: 1 }, 'all'); return; }
       else if (this.o.on.pick?.(h, e)) { drag = { kind: 'pick', h }; } // writing a formula: a click adds a reference
       else {
-        const add = e.ctrlKey || e.metaKey, ext = e.shiftKey;
-        const g = h.head === 'col' ? { r1: 1, r2: MAX_ROWS, c1: h.c, c2: h.c } : h.head === 'row' ? { r1: h.r, r2: h.r, c1: 1, c2: MAX_COLS } : { r1: h.r, c1: h.c, r2: h.r, c2: h.c };
-        const s = this.sel;
-        if (ext) { const a = s.ranges.at(-1); s.ranges[s.ranges.length - 1] = this.span({ r: s.r, c: s.c }, h, h.head); this.select(s, 'extend'); }
-        else if (add) this.select({ ranges: [...s.ranges, g], r: h.head === 'col' ? 1 : h.r, c: h.head === 'row' ? 1 : h.c }, 'add');
-        else this.select({ ranges: [this.grow(g)], r: h.head === 'col' ? 1 : h.r, c: h.head === 'row' ? 1 : h.c }, 'click');
-        drag = { kind: 'sel', anchor: { r: h.head === 'col' ? 1 : h.r, c: h.head === 'row' ? 1 : h.c }, head: h.head };
+        const s = this.sel, ext = e.shiftKey, add = !ext && (e.ctrlKey || e.metaKey);
+        const at = { r: h.head === 'col' ? 1 : h.r, c: h.head === 'row' ? 1 : h.c }, own = this.span(at, at, h.head);
+        // base: what stays selected besides the area being chosen
+        const base = ext ? s.ranges.slice(0, -1) : add ? s.ranges : [];
+        // Ctrl/⌘ on something selected already takes it away (dragging, the whole area), unless nothing would be left
+        const cut = add && !base.reduce(without, [own]).length && without(base, own).length > 0;
+        drag = { kind: 'sel', head: h.head, anchor: ext ? { r: s.r, c: s.c } : at, base, cut, was: { r: s.r, c: s.c } };
+        this.choose(drag, at, ext ? 'extend' : add ? 'add' : 'click');
       }
       w.setPointerCapture(e.pointerId);
     });
@@ -348,9 +360,24 @@ export class Grid {
       this.overlay();
       return;
     }
-    const s = this.sel;
-    s.ranges[s.ranges.length - 1] = this.span(d.anchor, { r, c }, d.head);
-    this.select(s, 'drag');
+    this.choose(d, { r, c }, 'drag');
+  }
+  /** The area from where the mouse went down to a cell, added to what was selected or taken away from it. No cell is ever
+      selected twice: it would be coloured twice, and counted twice in the sum at the bottom. */
+  choose(d, to, how) {
+    const g = this.span(d.anchor, to, d.head), rest = without(d.base, g);
+    if (!d.cut) { this.select({ ranges: [...rest, g], r: d.anchor.r, c: d.anchor.c }, how); return; }
+    if (!rest.length) return; // something always stays selected
+    // the cell in use stays the same one, when it is still selected; its range goes last, as everywhere
+    const i = rest.findIndex((q) => d.was.r >= q.r1 && d.was.r <= q.r2 && d.was.c >= q.c1 && d.was.c <= q.c2);
+    let { r, c } = d.was;
+    if (i >= 0) rest.push(...rest.splice(i, 1));
+    else {
+      const q = rest.at(-1);
+      for (r = q.r1; r < q.r2 && this.o.rowHidden(r);) r++;
+      for (c = q.c1; c < q.c2 && this.o.colHidden(c);) c++;
+    }
+    this.select({ ranges: rest, r, c }, how);
   }
   /** The rectangle from an anchor to a cell (whole rows or columns when dragging on the headers). */
   span(a, b, head) {

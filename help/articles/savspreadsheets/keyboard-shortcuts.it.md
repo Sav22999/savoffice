@@ -22,6 +22,7 @@ keywords: tasti, scorciatoie, tastiera, Ctrl, Cmd, F2, F4, hotkeys
 | [[key:Mod]] + End | L’ultima cella con dati |
 | [[key:PageUp]] / [[key:PageDown]] | Una schermata su / giù |
 | [[key:Mod+PageDown]] / [[key:Mod+PageUp]] | Foglio successivo / precedente |
+| [[key:Mod]] + clic | Aggiunge una cella, riga o colonna alla scelta; se è già scelta, la toglie. Trascinando, vale per tutta l’area |
 | [[key:Mod+A]] | Sceglie il blocco di celle piene; di nuovo, tutto |
 | [[key:Mod+Space]] | Sceglie la colonna |
 | [[key:Shift+Space]] | Sceglie la riga |

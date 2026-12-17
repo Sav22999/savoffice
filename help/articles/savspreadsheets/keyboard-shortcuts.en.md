@@ -22,6 +22,7 @@ keywords: keys, shortcuts, keyboard, Ctrl, Cmd, F2, F4, hotkeys
 | [[key:Mod]] + End | The last cell with data |
 | [[key:PageUp]] / [[key:PageDown]] | One screen up / down |
 | [[key:Mod+PageDown]] / [[key:Mod+PageUp]] | Next / previous sheet |
+| [[key:Mod]] + click | Adds a cell, row or column to the choice; if it is chosen already, takes it away. Dragging does it for the whole area |
 | [[key:Mod+A]] | Chooses the block of filled cells; again, everything |
 | [[key:Mod+Space]] | Chooses the column |
 | [[key:Shift+Space]] | Chooses the row |

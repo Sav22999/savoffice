@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.25';
+export const VERSION = '1.1.26';
 
 export const CHANGES = [
+  {
+    v: '1.1.26', date: '2026-12-17', items: [
+      ['Ctrl/⌘+click on a selected cell, row or column takes it out of the selection (dragging, a whole area): it was selected once more, darker and darker, and counted twice in the sum at the bottom', 'Ctrl/⌘+clic su una cella, riga o colonna già selezionata la toglie dalla selezione (trascinando, un’intera area): veniva selezionata ancora, sempre più scura, e contata due volte nella somma in basso'],
+    ],
+  },
   {
     v: '1.1.25', date: '2026-12-17', items: [
       ['Fixed: of an Excel or OpenDocument file with several sheets only the first one was opened', 'Risolto: di un file Excel o OpenDocument con più fogli si apriva solo il primo'],
