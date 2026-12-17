@@ -383,6 +383,94 @@ export function shiftOps(book, sid, axis, at, n) {
   }
   return ops;
 }
+/**
+ * Rows or columns moved past the ones next to them: two blocks that change places, lo…mid-1 and mid…hi, the one moved
+ * being the first (down, right) or the second (up, left). Everything written as ops the server knows already: the cells and
+ * the look of those lines, the merged cells, the rules, the filter and the charts of the sheet, and the formulas of every
+ * sheet, which go on reading the same cells. protect: the protected ranges too (only the owner writes them).
+ */
+export function moveOps(book, sid, axis, lo, mid, hi, first, { protect = false } = {}) {
+  const sh = book.sheets.find((s) => s.id === sid), [a, b] = axis === 'r' ? ['r1', 'r2'] : ['c1', 'c2'], ops = [];
+  const to = (i) => (i < lo || i > hi ? i : i < mid ? i + hi - mid + 1 : i - mid + lo), m1 = first ? lo : mid, m2 = first ? mid - 1 : hi;
+  // A range goes on from the first to the last of its lines that were not moved: a line moved out of it leaves it, one moved
+  // in between is taken in, as in every spreadsheet
+  const span = (x1, x2) => {
+    if (x2 < lo || x1 > hi || (x1 <= lo && x2 >= hi)) return [x1, x2];
+    if (x1 >= m1 && x2 <= m2) return [to(x1), to(x2)];
+    return [to(x1 >= m1 && x1 <= m2 ? m2 + 1 : x1), to(x2 >= m1 && x2 <= m2 ? m1 - 1 : x2)];
+  };
+  const out = (g, r) => { const t = key(g.r1, g.c1); return r.includes(':') ? t + ':' + key(g.r2, g.c2) : t; };
+  const range = (r) => { const g = parseRange(r); if (!g) return r; [g[a], g[b]] = span(g[a], g[b]); return out(g, r); };
+  const keyTo = (k) => { const [r, c] = pos(k); return axis === 'r' ? key(to(r), c) : key(r, to(c)); };
+  /** home: the cell of the formula, when it is on this sheet. */
+  const formula = (f, name, home) => rewrite(f, (r) => {
+    if (!same(r.sheet || name, sh.name) || r.kind === (axis === 'r' ? 'cols' : 'rows')) return undefined;
+    let [x, y] = r.kind === 'cell' ? [to(r[a]), to(r[a])] : span(Math.min(r[a], r[b]), Math.max(r[a], r[b]));
+    if (home && r.kind !== 'cell') {
+      // a total moved up among the rows it sums would sum itself: it keeps the ones on its larger side
+      const [hr, hc] = pos(home), i = axis === 'r' ? hr : hc, j = axis === 'r' ? hc : hr, [p, q] = axis === 'r' ? ['c1', 'c2'] : ['r1', 'r2'], n = to(i);
+      const across = r.kind !== 'range' || (j >= Math.min(r[p], r[q]) && j <= Math.max(r[p], r[q]));
+      if (across && (i < r[a] || i > r[b]) && n >= x && n <= y && y > x) { if (n - x >= y - n) y = n - 1; else x = n + 1; }
+    }
+    if (x === r[a] && y === r[b]) return undefined;
+    r[a] = x; r[b] = y;
+    return r;
+  });
+  // the rules of single cells (dropdowns, looks on a condition) stay on the same cells: their range is cut where it must, and
+  // joined again when the pieces come back together. The ones that compare the cells of the whole range keep it whole
+  const pieces = (x) => {
+    const g = parseRange(x.r);
+    const af = (d) => (x.k === 'formula' ? formula(moveFormula('=' + String(x.a).replace(/^=/, ''), axis === 'r' ? d : 0, axis === 'r' ? 0 : d), sh.name).slice(1) : x.a);
+    if (!g || ['dup', 'top', 'scale', 'bars'].includes(x.k)) return [{ ...x, r: range(x.r) }];
+    const cut = [[g[a], Math.min(g[b], lo - 1)], [Math.max(g[a], lo), Math.min(g[b], mid - 1)], [Math.max(g[a], mid), Math.min(g[b], hi)], [Math.max(g[a], hi + 1), g[b]]].filter(([p, q]) => p <= q);
+    return cut.map(([p, q]) => ({ x: { ...x, a: af(p - g[a]) }, g: { ...g, [a]: to(p), [b]: to(q) } })).sort((p, q) => p.g[a] - q.g[a]).map((p) => ({ ...p.x, r: out(p.g, p.g.r1 === p.g.r2 && p.g.c1 === p.g.c2 ? '' : ':') }));
+  };
+  const join = (list) => {
+    const res = [];
+    for (let x of list) for (;;) {
+      const was = res.at(-1), g = parseRange(x.r), p = was && parseRange(was.r), [c1, c2] = axis === 'r' ? ['c1', 'c2'] : ['r1', 'r2'];
+      if (g && p && g[c1] === p[c1] && g[c2] === p[c2] && (p[b] + 1 === g[a] || g[b] + 1 === p[a])) {
+        const [top, low, t, l] = p[a] < g[a] ? [was, x, p, g] : [x, was, g, p], d = l[a] - t[a];
+        const alike = (q, f) => JSON.stringify({ ...q, r: '', a: f });
+        if (alike(low, low.a) === alike(top, top.k === 'formula' ? moveFormula('=' + top.a, axis === 'r' ? d : 0, axis === 'r' ? 0 : d).slice(1) : top.a)) { res.pop(); x = { ...top, r: out({ ...t, [b]: l[b] }, ':') }; continue; }
+      }
+      res.push(x);
+      break;
+    }
+    return res;
+  };
+  const rules = (list) => { const l = join(list.flatMap(pieces)); return l.length <= 100 ? l : list.map((x) => ({ ...x, r: range(x.r) })); };
+
+  const p = {}, put = (k, v) => { if (JSON.stringify(v) !== JSON.stringify(sh[k])) p[k] = v; };
+  const which = axis === 'r' ? 'rows' : 'cols';
+  put(which, Object.fromEntries(Object.entries(sh[which]).map(([k, x]) => [axis === 'r' ? String(to(+k)) : colName(to(colNum(k))), x])));
+  put('merges', sh.merges.map(range));
+  put('cf', rules(sh.cf));
+  put('dv', rules(sh.dv));
+  put('charts', sh.charts.map((x) => ({ ...x, r: range(x.r) })));
+  if (protect) put('protect', sh.protect.map((x) => ({ ...x, r: range(x.r) })));
+  if (sh.filter) {
+    const col = (c) => (axis === 'c' ? colName(to(colNum(c))) : c), f = sh.filter;
+    put('filter', { ...f, r: range(f.r), h: Object.fromEntries(Object.entries(f.h || {}).map(([c, v]) => [col(c), v])), ...(f.sort ? { sort: col(f.sort) } : {}) });
+  }
+  if (Object.keys(p).length) ops.push({ t: 'sheet', id: sid, p });
+  for (const s of book.sheets) {
+    const m = {}, here = s.id === sid;
+    for (const [k, c] of Object.entries(s.cells)) {
+      const k2 = here ? keyTo(k) : k, f = c.f ? formula(c.f, s.name, here ? k : null) : c.f;
+      if (k2 === k && f === c.f) continue;
+      m[k2] = f === c.f ? c : { ...c, f };
+      if (k2 !== k && !(k in m)) m[k] = null; // left empty, unless another cell comes here
+    }
+    const all = Object.entries(m);
+    for (let i = 0; i < all.length; i += 100000) ops.push({ t: 'cells', s: s.id, m: Object.fromEntries(all.slice(i, i + 100000)) });
+    if (!here && s.cf.some((x) => x.k === 'formula')) {
+      const cf = s.cf.map((x) => (x.k === 'formula' ? { ...x, a: formula('=' + String(x.a).replace(/^=/, ''), s.name).slice(1) } : x));
+      if (JSON.stringify(cf) !== JSON.stringify(s.cf)) ops.push({ t: 'sheet', id: s.id, p: { cf } });
+    }
+  }
+  return ops;
+}
 /** A sheet renamed: the formulas of the whole workbook follow it. */
 export function renameOps(book, sid, name) {
   const sh = book.sheets.find((s) => s.id === sid), ops = [{ t: 'sheet', id: sid, p: { name } }];

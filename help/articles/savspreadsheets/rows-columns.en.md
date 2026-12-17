@@ -1,9 +1,9 @@
 ---
 title: Rows and columns
-summary: Insert and delete rows and columns, change width and height, fit them to the contents, hide them and show them again.
+summary: Insert, move and delete rows and columns, change width and height, fit them to the contents, hide them and show them again.
 category: create
 order: 60
-keywords: rows, columns, insert row, delete column, width, height, fit, autofit, hide, show, unhide, resize
+keywords: rows, columns, insert row, move row, move column, delete column, width, height, fit, autofit, hide, show, unhide, resize
 ---
 
 ## Choose rows and columns
@@ -18,12 +18,19 @@ Right-click the chosen headers (on a phone: long press):
 
 - **Insert a row above** / **below** (with more rows chosen: **Insert 3 rows above**, and so on);
 - **Insert a column left** / **right**;
+- **Move the row up** / **down**, **Move the column left** / **right** (see below);
 - [[delete]] **the row** / **the column**;
 - **Clear rows** / **Clear columns**: what they hold goes, the rows stay.
 
 From the right click on cells you find **Insert rows above**, **Insert columns left** and the items to delete them. With the keyboard: [[key:Mod]] + **+** inserts, [[key:Mod]] + **-** deletes.
 
 Formulas pointing to the cells that moved are updated by themselves.
+
+## Move rows and columns
+
+Right-click the header of a row and choose **Move the row up** or **Move the row down**; on a column, **Move the column left** or **Move the column right**. With more of them chosen they move together, and they stay chosen, so you can move them again. Hidden rows and columns are passed over.
+
+Formulas go on reading the same cells. The height or width, the merged cells, the dropdowns and the conditional formats go with the row or the column. If a merged cell is only partly in what you chose, choose all of its rows or columns first, or unmerge it.
 
 > [!tip]
 > **Insert a row above**, **Insert a column left**, **Delete the row** and **Delete the column** can also sit in the toolbar: see [Customise the bars](help:savspreadsheets/customise-toolbar).

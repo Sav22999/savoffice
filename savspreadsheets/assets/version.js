@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.29';
+export const VERSION = '1.1.30';
 
 export const CHANGES = [
+  {
+    v: '1.1.30', date: '2026-12-17', items: [
+      ['Rows and columns can be moved from the right click on their header: a row up or down, a column left or right, also more than one together. Formulas go on reading the same cells, and height, width, merged cells, dropdowns and conditional formats go with them', 'Righe e colonne si possono spostare dal clic destro sulla loro intestazione: una riga sopra o sotto, una colonna a sinistra o a destra, anche più d’una insieme. Le formule continuano a leggere le stesse celle, e altezza, larghezza, celle unite, menu a tendina e formattazione condizionale le seguono'],
+    ],
+  },
   {
     v: '1.1.29', date: '2026-12-17', items: [
       ['The dropdowns, checkboxes and other validation rules go with the cells when you drag the fill handle (and with Ctrl/⌘+D and Ctrl/⌘+R): the range of the rule grows over the filled cells, so a dropdown on A1:A5 dragged down to A10 becomes one rule on A1:A10', 'I menu a tendina, le caselle di controllo e le altre regole di convalida seguono le celle quando trascini il quadratino di riempimento (e con Ctrl/⌘+D e Ctrl/⌘+R): l’intervallo della regola si allarga alle celle riempite, così un menu a tendina su A1:A5 trascinato fino ad A10 diventa una sola regola su A1:A10'],

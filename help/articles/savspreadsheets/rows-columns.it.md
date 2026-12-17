@@ -1,9 +1,9 @@
 ---
 title: Righe e colonne
-summary: Inserire ed eliminare righe e colonne, cambiare larghezza e altezza, adattarle al contenuto, nasconderle e mostrarle di nuovo.
+summary: Inserire, spostare ed eliminare righe e colonne, cambiare larghezza e altezza, adattarle al contenuto, nasconderle e mostrarle di nuovo.
 category: create
 order: 60
-keywords: righe, colonne, inserisci riga, elimina colonna, larghezza, altezza, adatta, nascondi, mostra, ridimensiona
+keywords: righe, colonne, inserisci riga, sposta riga, sposta colonna, elimina colonna, larghezza, altezza, adatta, nascondi, mostra, ridimensiona
 ---
 
 ## Scegliere righe e colonne
@@ -18,12 +18,19 @@ Fai clic destro sulle intestazioni scelte (su telefono: pressione lunga):
 
 - **Inserisci una riga sopra** / **sotto** (con più righe scelte: **Inserisci 3 righe sopra**, e così via);
 - **Inserisci una colonna a sinistra** / **a destra**;
+- **Sposta la riga sopra** / **sotto**, **Sposta la colonna a sinistra** / **a destra** (vedi sotto);
 - [[delete]] **la riga** / **la colonna**;
 - **Svuota le righe** / **Svuota le colonne**: il contenuto va via, le righe restano.
 
 Dal clic destro su delle celle trovi **Inserisci righe sopra**, **Inserisci colonne a sinistra** e le voci per eliminarle. Con la tastiera: [[key:Mod]] + **+** inserisce, [[key:Mod]] + **-** elimina.
 
 Le formule che puntano alle celle spostate si aggiornano da sole.
+
+## Spostare righe e colonne
+
+Fai clic destro sull’intestazione di una riga e scegli **Sposta la riga sopra** o **Sposta la riga sotto**; su una colonna, **Sposta la colonna a sinistra** o **Sposta la colonna a destra**. Se ne scegli più di una si spostano insieme, e restano scelte: puoi spostarle ancora. Le righe e le colonne nascoste vengono saltate.
+
+Le formule continuano a leggere le stesse celle. Altezza o larghezza, celle unite, menu a tendina e formattazione condizionale seguono la riga o la colonna. Se una cella unita è solo in parte tra quelle scelte, scegli prima tutte le sue righe o colonne, oppure separala.
 
 > [!tip]
 > **Inserisci una riga sopra**, **Inserisci una colonna a sinistra**, **Elimina la riga** ed **Elimina la colonna** possono stare anche nella barra degli strumenti: vedi [Personalizzare le barre](help:savspreadsheets/customise-toolbar).
