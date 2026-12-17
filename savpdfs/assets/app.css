@@ -195,6 +195,11 @@ sav-empty-state .prow { margin-top: .6rem; }
 .annotationLayer .popupTriggerArea, .annotationLayer .popup { display: none; }
 .viewer.night .annotationLayer { filter: invert(1) hue-rotate(180deg); }
 .lurl { display: block; margin-top: .6rem; padding: .45rem .6rem; border-radius: 8px; background: var(--sav-color-surface-2); font: 400 .8rem/1.4 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+/* the window of a comment or a note (notes.js): small, medium or large; on phones, where it is as wide as the screen, higher */
+.nwin { --width: min(28rem, calc(100vw - 2rem)) !important; } .nwin[data-size="m"] { --width: min(42rem, calc(100vw - 2rem)) !important; } .nwin[data-size="l"] { --width: min(68rem, calc(100vw - 2rem)) !important; }
+.nwin { --nh: 6.6rem; } .nwin[data-size="m"] { --nh: max(6.6rem, min(20rem, 100dvh - 19rem - var(--nmore, 0rem))); } .nwin[data-size="l"] { --nh: max(6.6rem, 100dvh - 19rem - var(--nmore, 0rem)); }
+.nwin:has(.form.quoted) { --nmore: 8rem; } .nwin sav-textarea::part(textarea) { height: var(--nh); }
+@media (max-width: 40rem) { .nwin:has(.form.quoted) { --nmore: 2.2rem; } .nwin[data-size="m"] { --nh: max(6.6rem, min(13rem, 90dvh - 19.5rem - var(--nmore, 0rem))); } .nwin[data-size="l"] { --nh: max(6.6rem, 90dvh - 19.5rem - var(--nmore, 0rem)); } }
 /* the selected text (notes.js): a small bar next to it, a row at the bottom on phones; the list of the notes on the side */
 .vselbar { position: absolute; z-index: 45; display: flex; align-items: center; gap: .15rem; padding: .25rem .35rem; border-radius: 12px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); box-shadow: var(--shadow, 0 6px 24px rgb(0 0 0 / .2)); user-select: none; -webkit-user-select: none; }
 .vselbar[hidden] { display: none; }

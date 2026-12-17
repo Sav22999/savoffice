@@ -303,6 +303,7 @@ const T = {
   comment_text: ['Text', 'Testo'], comment_add: ['Add a comment', 'Aggiungi un commento'], note_add: ['Add a note', 'Aggiungi una nota'],
   err_note_failed: ['It could not be added to this PDF.', 'Non si è potuto aggiungere a questo PDF.'], notes_tab: ['Notes', 'Note'],
   no_notes: ['No notes yet', 'Ancora nessuna nota'], no_notes_t: ['Select some text to highlight it, comment it or add a note: they are saved in the PDF.', 'Seleziona del testo per evidenziarlo, commentarlo o aggiungere una nota: vengono salvati nel PDF.'],
+  nsize: ['Size of the window', 'Dimensione della finestra'], nsize_s: ['Small', 'Piccola'], nsize_m: ['Medium', 'Media'], nsize_l: ['Large', 'Grande'],
   notes_locked: ['This protected PDF can only be read here: no notes.', 'Questo PDF protetto qui si può solo leggere: niente note.'],
   open_file: ['Open a file', 'Apri un file'], to_trash: ['Move to trash', 'Sposta nel cestino'], moved_trash: ['Moved to trash', 'Spostato nel cestino'], restored: ['Restored', 'Ripristinato'],
   empty_trash: ['Empty now', 'Svuota ora'], empty_trash_t: ['The {n} PDFs in the trash leave SavPdfs for good, with their bookmarks. Their files stay in the trash of SavDrive until it deletes them.', 'I {n} PDF nel cestino escono da SavPdfs per sempre, con i loro segnalibri. I loro file restano nel cestino di SavDrive finché non li elimina.'],

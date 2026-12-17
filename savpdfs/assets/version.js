@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.19';
+export const VERSION = '1.0.20';
 
 export const CHANGES = [
+  {
+    v: '1.0.20', date: '2026-12-17', items: [
+      ['The window of a comment or a note can be small, medium or large, with S, M and L next to its title: the last size chosen holds for all of them', 'La finestra di un commento o di una nota può essere piccola, media o grande, con S, M e L accanto al titolo: l’ultima dimensione scelta vale per tutte'],
+    ],
+  },
   {
     v: '1.0.19', date: '2026-12-17', items: [
       ['Highlights: besides the four colours, any other one; the last one you chose stays in the bar', 'Evidenziazioni: oltre ai quattro colori, qualsiasi altro; l’ultimo scelto resta nella barra'],

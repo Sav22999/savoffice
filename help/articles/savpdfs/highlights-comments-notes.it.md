@@ -34,6 +34,10 @@ Il testo viene evidenziato e il commento resta attaccato all’evidenziazione.
 
 Accanto al testo compare il simbolo della nota.
 
+## Una finestra più grande per scrivere
+
+Accanto al titolo della finestra di un commento o di una nota scegli la dimensione: **S** (piccola), **M** (media) o **L** (grande). SavPdfs ricorda l’ultima scelta e la usa per tutti i commenti e le note.
+
 ## Rileggere, cambiare o eliminare
 
 - Premi un’evidenziazione o una nota sulla pagina: si apre una finestra con il testo. Cambialo e premi [[save]], oppure premi [[delete]].

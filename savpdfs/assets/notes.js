@@ -13,14 +13,32 @@
  * which is then shown again (it is changed: Save, download, SavDrive and .savpdf take them). A press on a highlight or a
  * note opens it: its words can be changed, or it can be deleted. The side lists them (Notes) to go to each one.
  */
-import { btn, colorPop, dialog, h, mobile, put, toast, empty, icon } from './ui.js';
+import { btn, colorPop, dialog, h, mobile, put, segmented, toast, empty, icon } from './ui.js';
 import { t } from './i18n.js';
+import { prefs, setPrefs } from './account.js';
 import { S } from './store.js';
 import { pdfLib } from './engine.js';
 import { filledBytes } from './forms.js';
 
 export const HL_COLORS = ['#ffd84d', '#7ee081', '#7cc4ff', '#ff8fb8'];
 const KINDS = new Set(['Highlight', 'Text', 'Underline', 'StrikeOut', 'Squiggly', 'FreeText']);
+/** The sizes of the window of a comment or a note (app.css, .nwin): the last one chosen holds for all of them. */
+const SIZES = ['s', 'm', 'l'];
+/** That window, with its size to choose in the title. ta: the field of the words, as high as the size says. */
+function noteDialog(o, ta) {
+  const now = SIZES.includes(prefs().noteSize) ? prefs().noteSize : 's';
+  const d = dialog({ ...o, cls: 'nwin' });
+  const pick = segmented(t('nsize'), now, SIZES.map((k) => [k, '=' + k.toUpperCase(), t('nsize_' + k)]), (v) => {
+    d.dataset.size = v;
+    if (ta.native) ta.native.style.height = ''; // the height given by dragging its corner
+    setPrefs({ noteSize: v }).catch(() => { /* kept in this browser */ });
+  }, { class: 'nsize' });
+  pick.slot = 'header-actions';
+  pick.addEventListener('click', (e) => { if (e.detail) ta.focus(); }); // back to the words (not from the keyboard)
+  d.dataset.size = now;
+  d.append(pick);
+  return d;
+}
 const hex = (c) => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); const n = m ? parseInt(m[1], 16) : 0; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 const n2 = (x) => (Math.round(x * 100) / 100).toString();
 
@@ -188,7 +206,7 @@ export function setupNotes(ctx) {
       let out = null;
       const ta = h('sav-textarea', { label: t('comment_text'), value, rows: 4, autofocus: true, maxlength: 4000 });
       ta.addEventListener('keydown', (e) => e.stopPropagation());
-      dialog({ title, width: '28rem', body: h('div.form', ta, extra || null), actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = String(ta.value || '').trim(); if (!v) return false; out = v; } }], onclose: () => res(out) });
+      noteDialog({ title, body: h('div.form' + (extra ? '.quoted' : ''), ta, extra || null), actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = String(ta.value || '').trim(); if (!v) return false; out = v; } }], onclose: () => res(out) }, ta);
     });
   }
   let lastColor = HL_COLORS[0];
@@ -258,7 +276,7 @@ export function setupNotes(ctx) {
     const who = [a.titleObj?.str, a.modificationDate ? dateOf(a.modificationDate) : ''].filter(Boolean).join(' · ');
     const ta = h('sav-textarea', { label: t('comment_text'), value: a.contentsObj?.str || '', rows: 4, maxlength: 4000, autofocus: true });
     ta.addEventListener('keydown', (e) => e.stopPropagation());
-    dialog({ title: kind + ' · ' + t('page_n', { n }), width: '28rem', body: h('div.form', who ? h('p.muted.small', who) : null, ta),
+    noteDialog({ title: kind + ' · ' + t('page_n', { n }), body: h('div.form', who ? h('p.muted.small', who) : null, ta),
       actions: [{ label: t('delete'), danger: true, icon: 'trash', run: () => { out = { del: true }; } }, { label: t('cancel') }, { label: t('save'), primary: true, run: () => { out = { text: String(ta.value || '').trim() }; } }],
       onclose: async () => {
         if (!out) return;
@@ -279,7 +297,7 @@ export function setupNotes(ctx) {
           }
           return n;
         });
-      } });
+      } }, ta);
   }
   const dateOf = (s) => { const x = /^D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?/.exec(s || ''); return x ? new Date(+x[1], (+x[2] || 1) - 1, +x[3] || 1, +x[4] || 0, +x[5] || 0).toLocaleString() : ''; };
 

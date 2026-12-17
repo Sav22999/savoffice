@@ -34,6 +34,10 @@ The text is highlighted and the comment stays attached to the highlight.
 
 The note symbol shows up next to the text.
 
+## A bigger window to write in
+
+Next to the title of the window of a comment or a note choose the size: **S** (small), **M** (medium) or **L** (large). SavPdfs remembers the last one chosen and uses it for every comment and note.
+
 ## Read again, change or delete
 
 - Press a highlight or a note on the page: a window opens with its text. Change it and press [[save]], or press [[delete]].
