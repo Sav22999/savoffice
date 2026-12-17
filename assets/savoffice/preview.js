@@ -34,7 +34,7 @@
  *     onshow(x), decoded(x, blob),  a file is shown; a HEIC or TIFF had to be decoded here
  *     max, none: (x) => text,       bytes above which nothing is read; the words for a file that cannot be shown
  *     onclose,
- *   });
+ *   });                           the window; its fresh(list) takes what changed meanwhile about these files (a new name, a star)
  *   kit.contentView(x, big, source) what is inside a text, a file of SavOffice or an archive, large or small (a card)
  *
  * Its styles are in preview.css, linked by the page. DOM only, its own texts.
@@ -640,11 +640,11 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
     let i = Math.max(0, index), turn = 0, urls = [];
     const stage = h('div.pvstage'), bar = h('div.pvinfo'), many = files.length > 1;
     const free = () => { for (const u of urls) URL.revokeObjectURL(u); urls = []; };
+    const head = () => { const x = files[i]; d.setAttribute('label', x.name); put(bar, info?.(x, d, nav) || []); };
     const go = () => {
       const x = files[i], n = ++turn;
       free();
-      d.setAttribute('label', x.name);
-      put(bar, info?.(x, d, nav) || []);
+      head();
       onshow?.(x);
       show(stage, x, { ...o, alive: () => n === turn, keep: (u) => (n === turn ? urls.push(u) : URL.revokeObjectURL(u)) });
     };
@@ -663,6 +663,16 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
       const x = files[i], items = menu(x, d, nav);
       ctxAt(e.clientX, e.clientY, many ? items.flatMap((m) => (m === 'nav' ? ['-', ['chevron-left', t('previous'), () => nav(-1)], ['chevron-right', t('next'), () => nav(1)]] : [m])) : items.filter((m) => m !== 'nav'), { label: x.name });
     });
+    // the files as they are now, by id: the title and the bar follow, what is shown stays (unless it became another kind of file)
+    d.fresh = (list) => {
+      for (const now of list) {
+        const x = files.find((q) => q.id === now.id);
+        if (!x) continue;
+        const was = JSON.stringify(x), kind = ext(x.name);
+        Object.assign(x, now);
+        if (x === files[i] && JSON.stringify(x) !== was) { if (ext(x.name) === kind) head(); else go(); }
+      }
+    };
     go();
     return d;
   }

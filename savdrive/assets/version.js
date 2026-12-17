@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.24';
+export const VERSION = '1.2.25';
 
 export const CHANGES = [
+  {
+    v: '1.2.25', date: '2026-12-17', items: [
+      ['Fixed: a file renamed from its preview kept the old name in the title of the window, and «Rename» started again from that one. The star and the other things changed from there show at once too', 'Corretto: un file rinominato dalla sua anteprima teneva il nome vecchio nel titolo della finestra, e «Rinomina» ripartiva da quello. Anche la stella e le altre cose cambiate da lì si vedono subito'],
+    ],
+  },
   {
     v: '1.2.24', date: '2026-12-17', items: [
       ['The preview also shows Word, Excel, PowerPoint, OpenDocument and RTF files, e-books, calendars, contacts, draw.io diagrams, and the boards, diagrams, notebooks and lists of SavOffice: in My drive, in the Vault and in the files and folders shared with a link. The small ones show their first page on the cards too', 'L’anteprima mostra anche file Word, Excel, PowerPoint, OpenDocument e RTF, e-book, calendari, contatti, diagrammi draw.io, e lavagne, diagrammi, quaderni ed elenchi di SavOffice: in Il mio drive, nel Vault e nei file e nelle cartelle condivisi con un link. Quelli piccoli mostrano la prima pagina anche sulle schede'],

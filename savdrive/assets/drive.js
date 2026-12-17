@@ -419,7 +419,7 @@ export async function home(root, a, b, c) {
   const where = office ? 'office' : a === 'f' && b ? b : VIEWS[a] ? a : a === 'search' ? 'search' : a === 'vault' ? 'vault' : 'root';
   const q = a === 'search' ? decodeURIComponent(b || '') : '';
   const sel = new Set();
-  let data = { items: [], path: [] }, alive = true, dragging = null;
+  let data = { items: [], path: [] }, alive = true, dragging = null, viewer = null; // viewer: the preview open now
 
   // --- header
   const search = h('sav-input.hsearch', { type: 'search', placeholder: t('search_drive'), value: q, clearable: true, pill: true, 'aria-label': t('search_drive') }, icon('search', { slot: 'prefix' }));
@@ -719,6 +719,7 @@ export async function home(root, a, b, c) {
       else data = await api('drive.list', undefined, qq ? { q: qq } : { in: where === 'search' || office ? 'root' : where });
       data.q = qq;
       if (!alive) return;
+      viewer?.fresh(data.items); // renamed, starred, shared… from the preview: it shows the same things as the page
       if (typeof data.office !== 'string') setSpace(data.used, data.quota, data.parts, data.sub);
       // inside somebody else's folder the place is "Shared with me"
       if (!VIEWS[where] && where !== 'search') { nav.querySelectorAll('sav-menu-item').forEach((m) => m.toggleAttribute('current', m.getAttribute('value') === (data.sharedRoot ? 'withme' : 'root'))); bcurrent(data.sharedRoot ? 'withme' : 'root'); }
@@ -1217,9 +1218,18 @@ export async function home(root, a, b, c) {
     } catch (e) { win?.close(); fail(e); }
   }
   async function rename(x) {
-    const name = await renameDialog(t('rename'), x.name, { file: x.kind === 'file' });
-    if (!name || name === x.name) return;
-    try { await api('node.rename', { id: x.id, name }); did(t('h_rename', { from: x.name, name }), async () => { await api('node.rename', { id: x.id, name: x.name }); reload(); }, { icon: 'pencil' }); reload(); } catch (e) { fail(e); }
+    const was = x.name, name = await renameDialog(t('rename'), was, { file: x.kind === 'file' });
+    if (!name || name === was) return;
+    // the name goes to the file at hand too (as the server keeps it: one already taken gets «(2)»): the preview it was
+    // renamed from still had the old one in its title, and the next «Rename» started from that
+    const to = async (n) => {
+      const { item } = await api('node.rename', { id: x.id, name: n }), now = { id: x.id, name: item.name, mime: item.mime, app: item.app, updated: item.updated };
+      viewer?.fresh([now]);
+      Object.assign(x, now);
+      reload();
+      return item.name;
+    };
+    try { did(t('h_rename', { from: was, name: await to(name) }), () => to(was), { icon: 'pencil' }); } catch (e) { fail(e); }
   }
   /** Pictures the browser reads and writes back (not HEIC, TIFF, GIF, SVG) and videos, of someone who can change them. */
   const canEditMedia = (x) => x?.kind === 'file' && !x.office && can(x, 'write') && (kindOf(x).k === 'video' || (/^image\/(jpeg|png|webp|avif|bmp)$/.test(x.mime || '') && x.size < 40e6));
@@ -1543,8 +1553,9 @@ export async function home(root, a, b, c) {
   function preview(x) {
     const files = sorted(data.items).filter((y) => y.kind === 'file'), i = files.findIndex((y) => y.id === x.id), live = where !== 'trash';
     const appFor = (f) => f.app || appOf(f.name), pdf = (f) => !appFor(f) && live && ext(f.name) === 'pdf';
-    KIT.open({
+    const d = viewer = KIT.open({
       files: i < 0 ? [x] : files, index: i, source: SOURCE,
+      onclose: () => { if (viewer === d) viewer = null; },
       onshow: (f) => {
         opened(f);
         // opened without a cover (uploaded before, or from another app): made now from one frame, for its card
