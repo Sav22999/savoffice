@@ -1,5 +1,5 @@
 /*!
- * SavComponents v1.3.12 — design tokens and themes
+ * SavComponents v1.3.18 — design tokens and themes
  * Every component reads these custom properties: override any of them on :root,
  * on a container or on a single element to customise the look.
  */
@@ -24,7 +24,7 @@
   --sav-color-on-neutral: #ffffff;
   --sav-color-on-protected: #ffffff;
   /* how much of a colour is kept when it is used as text (soft and outline looks, links) */
-  --sav-tint: 52%;   /* how much colour goes into coloured text: 52% keeps 4.5:1 on light backgrounds */
+  --sav-tint: 49%;   /* how much colour goes into coloured text: 49% keeps 4.5:1 on the page and on the soft fills of the colour itself (13% to 22% of it) */
   /* indicators (progress, spinner, range, tab marker, filled star or icon, switch on): a little darker in light mode (same hue, lower lightness), 3:1 against the page */
   --sav-indicator-l: .76;
 
@@ -48,12 +48,12 @@
   --sav-code-gutter: #9aa1b5;
   --sav-code-tag: #c2185b;
   --sav-code-attr: #6a4fd8;
-  --sav-code-string: #0a7f5c;
+  --sav-code-string: #087453;
   --sav-code-keyword: #b5306f;
-  --sav-code-number: #b45309;
+  --sav-code-number: #9c4807;
   --sav-code-function: #2563c9;
-  --sav-code-comment: #8a90a6;
-  --sav-code-punct: #8a90a6;
+  --sav-code-comment: #5f6680;
+  --sav-code-punct: #636a80;
 
   /* Typography */
   --sav-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -124,7 +124,7 @@
   --sav-code-keyword: #ff8fc0;
   --sav-code-number: #ffc46b;
   --sav-code-function: #7cb8ff;
-  --sav-code-comment: #6b7390;
+  --sav-code-comment: #8a92ad;
   --sav-code-punct: #7c84a0;
   --sav-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --sav-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
@@ -169,7 +169,7 @@
     --sav-code-keyword: #ff8fc0;
     --sav-code-number: #ffc46b;
     --sav-code-function: #7cb8ff;
-    --sav-code-comment: #6b7390;
+    --sav-code-comment: #8a92ad;
     --sav-code-punct: #7c84a0;
     --sav-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --sav-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
@@ -222,6 +222,10 @@ sav-select:not(:defined) > option {
 /* Soft is the default: this class only matters to bring it back inside a section of a page that uses another style */
 /* Animations: --sav-motion scales every duration of the components (1 = as designed, 0 = none, 2 = twice as long).
    animation="off" on any element turns them off there and inside it; on a component, animation-duration="ms" sets the pace. */
+/* "Reduce motion" in the settings of the device: no animation and no transition anywhere (what opens, slides or pulses
+   appears at once). Only a spinner and an indeterminate progress bar keep moving, slowly: they are the only sign that
+   something is happening. A page that sets --sav-motion itself, or animation="on", keeps its choice. */
+@media (prefers-reduced-motion: reduce) { :root { --sav-motion: 0; } }
 [animation="off"] { --sav-motion: 0; }
 [animation="on"]:not([animation-duration]) { --sav-motion: 1; }
 
@@ -235,7 +239,7 @@ sav-select:not(:defined) > option {
   --sav-shadow-lg: 0 18px 48px rgb(20 24 40 / 0.18), 0 4px 12px rgb(20 24 40 / 0.08);
   --sav-tilt: initial; --sav-tilt-lift: initial; --sav-card-back: initial; --sav-ring-cap: round; --sav-level-dot-cap: initial; --sav-radius-pill: 999px;
   --sav-knob-radius: initial; --sav-knob-tilt: initial; --sav-avatar-radius: initial; --sav-avatar-tilt: initial; --sav-avatar-inset: initial; --sav-avatar-img-scale: initial;
-  --sav-tab-active-bg: initial; --sav-tab-vertical-active-bg: initial; --sav-tab-vertical-active-behind: initial; --sav-tab-vertical-active-fg: initial; --sav-tab-vertical-active-line: initial; --sav-tab-vertical-active-shadow: initial; --sav-tab-vertical-rail: initial; --sav-tab-vertical-rail-padding: initial; --sav-tab-vertical-divider: initial; --sav-tab-vertical-hover: initial; --sav-button-tilt: initial; --sav-button-tilt-hover: initial; --sav-button-shadow: initial; --sav-button-shadow-hover: initial;
+  --sav-tab-active-bg: initial; --sav-tab-active-behind: initial; --sav-tab-vertical-active-bg: initial; --sav-tab-vertical-active-behind: initial; --sav-tab-vertical-active-fg: initial; --sav-tab-vertical-active-line: initial; --sav-tab-vertical-active-shadow: initial; --sav-tab-vertical-rail: initial; --sav-tab-vertical-rail-padding: initial; --sav-tab-vertical-divider: initial; --sav-tab-vertical-hover: initial; --sav-button-tilt: initial; --sav-button-tilt-hover: initial; --sav-button-shadow: initial; --sav-button-shadow-hover: initial;
   --sav-button-shadow-active: initial; --sav-button-hover-transform: initial; --sav-button-active-transform: initial;
   --sav-button-border-color: initial; --sav-button-letter-spacing: initial; --sav-button-text-transform: initial; --sav-button-font-scale: initial;
   --sav-control-shadow: initial; --sav-alert-shadow: initial; --sav-backdrop: initial; --sav-color-panel: initial; --sav-panel-shadow: initial; --sav-panel-lift: initial; --sav-panel-back: initial; --sav-panel-arrow: initial; --sav-tooltip-shadow: initial;
@@ -273,6 +277,7 @@ sav-select:not(:defined) > option {
   --sav-avatar-img-scale: 1.32;
   /* tabs */
   --sav-tab-active-bg: color-mix(in oklab, var(--sav-color-primary) 16%, transparent);
+  --sav-tab-active-behind: color-mix(in srgb, var(--sav-color-primary) 16%, var(--sav-color-bg)); /* the same fill over the page: what auto-text reads */
   --sav-tab-vertical-active-bg: var(--sav-color-primary); --sav-tab-vertical-active-behind: var(--sav-color-primary);
   --sav-tab-vertical-active-fg: var(--sav-color-on-primary);
   --sav-tab-vertical-active-line: none;
@@ -475,6 +480,7 @@ sav-select:not(:defined) > option {
   --sav-switch-thumb-shadow: 0 2px 6px rgb(20 30 60 / .28), 0 0 0 .5px rgb(20 30 60 / .14);
   --sav-color-tooltip-bg: rgb(26 31 46 / .78);
   --sav-tab-active-bg: rgb(255 255 255 / .6);
+  --sav-tab-active-behind: color-mix(in srgb, #fff 60%, var(--sav-color-bg));
   --sav-tab-segment-shadow: 0 2px 8px rgb(30 40 80 / .12), inset 0 1px 0 rgb(255 255 255 / .7);
   --sav-details-shadow: var(--sav-shadow-sm);
   --sav-details-plain-inline: 1rem; /* plain accordion rows: text off the glass edge */
@@ -519,6 +525,7 @@ sav-select:not(:defined) > option {
   --sav-switch-thumb-shadow: 0 2px 8px rgb(0 0 0 / .45);
   --sav-color-tooltip-bg: rgb(232 235 243 / .82);
   --sav-tab-active-bg: rgb(255 255 255 / .1);
+  --sav-tab-active-behind: color-mix(in srgb, #fff 10%, var(--sav-color-bg));
   --sav-tab-segment-shadow: 0 2px 8px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .1);
   --sav-alert-shadow: 0 6px 20px rgb(0 0 0 / .25), inset 0 1px 0 rgb(255 255 255 / .08);
   --sav-field-sheen: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / 0) 60%);
@@ -555,6 +562,7 @@ sav-select:not(:defined) > option {
   --sav-switch-thumb-shadow: 0 2px 6px rgb(20 30 60 / .28), 0 0 0 .5px rgb(20 30 60 / .14);
   --sav-color-tooltip-bg: rgb(26 31 46 / .78);
   --sav-tab-active-bg: rgb(255 255 255 / .6);
+  --sav-tab-active-behind: color-mix(in srgb, #fff 60%, var(--sav-color-bg));
   --sav-tab-segment-shadow: 0 2px 8px rgb(30 40 80 / .12), inset 0 1px 0 rgb(255 255 255 / .7);
   --sav-alert-shadow: 0 6px 20px rgb(30 40 80 / .08), inset 0 1px 0 rgb(255 255 255 / .55);
   /* fields: etched into the glass (a soft shadow inside at the top, a rim of light at the bottom), brighter on hover and focus,
@@ -588,6 +596,7 @@ sav-select:not(:defined) > option {
     --sav-switch-thumb-shadow: 0 2px 8px rgb(0 0 0 / .45);
     --sav-color-tooltip-bg: rgb(232 235 243 / .82);
     --sav-tab-active-bg: rgb(255 255 255 / .1);
+    --sav-tab-active-behind: color-mix(in srgb, #fff 10%, var(--sav-color-bg));
     --sav-tab-segment-shadow: 0 2px 8px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .1);
     --sav-alert-shadow: 0 6px 20px rgb(0 0 0 / .25), inset 0 1px 0 rgb(255 255 255 / .08);
     --sav-field-sheen: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / 0) 60%);
@@ -608,7 +617,7 @@ sav-select:not(:defined) > option {
   --sav-radius-sm: 0px; --sav-radius: 0px; --sav-radius-lg: 0px; --sav-radius-pill: 0px; --sav-ring-cap: butt; --sav-level-dot-cap: square;
   --sav-tilt: 0deg; --sav-tilt-lift: 0px; --sav-card-back: none; --sav-button-tilt: initial; --sav-button-tilt-hover: 0deg;
   --sav-knob-radius: 0px; --sav-knob-tilt: 0deg; --sav-avatar-radius: 0px; --sav-avatar-tilt: 0deg; --sav-avatar-inset: 0%; --sav-avatar-img-scale: 1;
-  --sav-tab-active-bg: initial; --sav-tab-vertical-active-bg: initial; --sav-tab-vertical-active-behind: initial; --sav-tab-vertical-active-fg: initial; --sav-tab-vertical-active-line: initial; --sav-tab-vertical-active-shadow: initial; --sav-tab-vertical-rail: initial; --sav-tab-vertical-rail-padding: initial; --sav-tab-vertical-divider: initial; --sav-tab-vertical-hover: initial;
+  --sav-tab-active-bg: initial; --sav-tab-active-behind: initial; --sav-tab-vertical-active-bg: initial; --sav-tab-vertical-active-behind: initial; --sav-tab-vertical-active-fg: initial; --sav-tab-vertical-active-line: initial; --sav-tab-vertical-active-shadow: initial; --sav-tab-vertical-rail: initial; --sav-tab-vertical-rail-padding: initial; --sav-tab-vertical-divider: initial; --sav-tab-vertical-hover: initial;
   --sav-range-radius: 0px; --sav-range-thumb-radius: 0px; --sav-range-thumb-tilt: 0deg;
   --sav-spinner-tiles: 0; --sav-spinner-radius: 0px; --sav-ring-radius: 0px; --sav-ring-tilt: 0deg; --sav-ring-start: 12.5;
   --sav-panel-back: none; --sav-panel-arrow: block;
@@ -617,7 +626,7 @@ sav-select:not(:defined) > option {
   --sav-radius-sm: 10px; --sav-radius: 16px; --sav-radius-lg: 24px; --sav-radius-pill: 999px; --sav-ring-cap: round;
   --sav-tilt: 0deg; --sav-tilt-lift: 0px; --sav-card-back: none; --sav-button-tilt: initial; --sav-button-tilt-hover: 0deg;
   --sav-knob-radius: 50%; --sav-knob-tilt: 0deg; --sav-avatar-radius: 50%; --sav-avatar-tilt: 0deg; --sav-avatar-inset: 0%; --sav-avatar-img-scale: 1;
-  --sav-tab-active-bg: initial; --sav-tab-vertical-active-bg: initial; --sav-tab-vertical-active-behind: initial; --sav-tab-vertical-active-fg: initial; --sav-tab-vertical-active-line: initial; --sav-tab-vertical-active-shadow: initial; --sav-tab-vertical-rail: initial; --sav-tab-vertical-rail-padding: initial; --sav-tab-vertical-divider: initial; --sav-tab-vertical-hover: initial;
+  --sav-tab-active-bg: initial; --sav-tab-active-behind: initial; --sav-tab-vertical-active-bg: initial; --sav-tab-vertical-active-behind: initial; --sav-tab-vertical-active-fg: initial; --sav-tab-vertical-active-line: initial; --sav-tab-vertical-active-shadow: initial; --sav-tab-vertical-rail: initial; --sav-tab-vertical-rail-padding: initial; --sav-tab-vertical-divider: initial; --sav-tab-vertical-hover: initial;
   --sav-range-radius: 999px; --sav-range-thumb-radius: 50%; --sav-range-thumb-tilt: 0deg;
   --sav-spinner-tiles: 0; --sav-spinner-radius: 9.5px; --sav-ring-radius: 42px; --sav-ring-tilt: 0deg; --sav-ring-start: 0;
   --sav-panel-back: none; --sav-panel-arrow: block;
@@ -627,6 +636,7 @@ sav-select:not(:defined) > option {
   --sav-tilt: initial; --sav-tilt-lift: -3px; --sav-card-back: block; --sav-button-tilt: initial; --sav-button-tilt-hover: initial; --sav-shadow-sm: none;
   --sav-knob-radius: 0px; --sav-knob-tilt: 10deg; --sav-avatar-radius: 0px; --sav-avatar-tilt: 10deg; --sav-avatar-inset: 7%; --sav-avatar-img-scale: 1.32;
   --sav-tab-active-bg: color-mix(in oklab, var(--sav-color-primary) 16%, transparent);
+  --sav-tab-active-behind: color-mix(in srgb, var(--sav-color-primary) 16%, var(--sav-color-bg)); /* the same fill over the page: what auto-text reads */
   --sav-tab-vertical-active-bg: var(--sav-color-primary); --sav-tab-vertical-active-behind: var(--sav-color-primary); --sav-tab-vertical-active-fg: var(--sav-color-on-primary); --sav-tab-vertical-active-line: none;
   --sav-range-height: .5rem; --sav-range-radius: 0px; --sav-range-thumb-width: 1.15rem; --sav-range-thumb-height: 1.15rem; --sav-range-thumb-radius: 0px; --sav-range-thumb-tilt: 10deg;
   --sav-range-thumb-fill: 1; --sav-range-thumb-border-width: 0px; --sav-range-thumb-shadow: 3px 3px 0 rgb(0 0 0 / .2);

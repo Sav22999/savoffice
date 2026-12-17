@@ -166,7 +166,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .reader[data-page="sepia"] { --r-bg: #f6efe0; --r-text: #4a3a28; --r-muted: #84705a; --r-line-c: #e5d8c0; --r-link: #8a4b14; }
 .reader[data-page="dark"] { --r-bg: #13171f; --r-text: #d9dee8; --r-muted: #949eb5; --r-line-c: #272e3d; --r-link: #9ab4ff; }
 .rtop { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: .2rem; padding: .5rem clamp(.5rem, 2vw, 1.2rem); padding-top: max(.5rem, env(safe-area-inset-top)); background: color-mix(in oklab, var(--r-bg) 90%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--r-text); }
-.reader[data-page] .rtop sav-button, .reader[data-page] .rtop sav-favourite-button { --sav-color-text: var(--r-text); --sav-color-text-muted: var(--r-text); }
+.reader[data-page] .rtop sav-button, .reader[data-page] .rtop sav-favourite-button { --sav-color-bg: var(--r-bg); --sav-color-text: var(--r-text); --sav-color-text-muted: var(--r-text); }
 .rbrand { display: inline-flex; margin-left: .2rem; } .rbrand img { border-radius: 7px; }
 .hlb { position: relative; display: inline-flex; } .hlb sav-badge { position: absolute; top: -.25rem; right: -.25rem; pointer-events: none; transform: scale(.85); }
 .rprog { position: sticky; top: calc(3.1rem + env(safe-area-inset-top)); z-index: 29; height: 3px; background: transparent; } .rprog i { display: block; height: 100%; width: 0; background: var(--r-link); transition: width .12s linear; }

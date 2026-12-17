@@ -2127,6 +2127,11 @@ sav-avatar {
     flex: none;
 }
 
+/* the colour of the person is the background of the avatar itself, where auto-text cannot read it: the initials keep the colour set there */
+sav-avatar::part(base) {
+    color: inherit;
+}
+
 .cm > div {
     flex: 1;
     min-width: 0;
@@ -2264,6 +2269,7 @@ sav-avatar {
     color: #fff;
     opacity: 0;
     transition: opacity .25s;
+    --sav-color-bg: #1b142d; /* what is behind the buttons: auto-text checks their white against it */
     --sav-color-text: #fff;
     --sav-color-neutral: #fff;
 }
@@ -2858,7 +2864,7 @@ sav-avatar {
 .penc.on::part(base) { box-shadow: 0 0 0 2px #291111, 0 0 0 4px #fff; border-radius: 50%; }
 .show-chip, .show-tip { position: absolute; z-index: 4; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: .5rem; padding: .45rem .9rem; border-radius: 999px; background: rgb(27 20 45 / .92); color: #fff; font-size: .85rem; max-width: calc(100vw - 2rem); }
 .show-chip { pointer-events: none; } .show-chip sav-icon { color: #ffd23f; } .show-chip span { opacity: .75; }
-.show-tip { border-radius: 14px; top: calc(60px + env(safe-area-inset-top)); cursor: auto; --sav-color-text: #fff; --sav-color-neutral: #fff; --sav-color-primary: #eb7d7e; --sav-color-on-primary: #32030b; }
+.show-tip { border-radius: 14px; top: calc(60px + env(safe-area-inset-top)); cursor: auto; --sav-color-bg: #1b142d; --sav-color-text: #fff; --sav-color-neutral: #fff; --sav-color-primary: #eb7d7e; --sav-color-on-primary: #32030b; }
 .show.black .show-v, .show.black .ink, .show.black .laser { visibility: hidden; }
 body.spk { overflow: hidden; } body.spk #app { height: 100dvh; }
 .spk-main { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr); gap: 1rem 1.6rem; height: 100%; padding: 1rem 1.4rem 1.2rem; }

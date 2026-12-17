@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.12 — web components, no dependencies
+ * SavComponents v1.3.18 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.12' });
+  const Sav = (window.Sav = { version: '1.3.18' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -28,6 +28,30 @@
   /** An address the components go to by themselves (search suggestions, commands): relative, http(s), mailto or tel; '' for
       anything else, so a javascript: or data: link that came with the data never runs. */
   const safeHref = (u) => { try { const x = new URL(String(u), location.href); return /^(https?|mailto|tel):$/.test(x.protocol) ? x.href : ''; } catch { return ''; } };
+
+  /* ------------------------------------------------------------------ strict Content-Security-Policy and Trusted Types
+     All the HTML the components write goes through these helpers, never straight into innerHTML:
+     - with require-trusted-types-for 'script' it passes the library's own Trusted Types policy, "sav" (allow it with
+       trusted-types sav); the HTML is built in this file, with esc() on every value that comes from outside;
+     - style attributes become CSSOM declarations (el.style.cssText), which a policy without 'unsafe-inline' in style-src
+       still allows, so the components look the same with or without such a policy. */
+  const TT = (() => { try { return window.trustedTypes?.createPolicy('sav', { createHTML: (s) => s }) || null; } catch { return null; } })();
+  const trusted = (s) => (TT ? TT.createHTML(s) : s);
+  // style="…" inside a tag (values are escaped, so a quote never ends one early)
+  const STYLE_ATTR = /(<[a-zA-Z][\w-]*(?:\s[^<>]*?)?)\sstyle="/g;
+  const cssomHTML = (html) => { const s = String(html ?? ''); return s.includes('style="') ? s.replace(STYLE_ATTR, '$1 data-sav-style="') : s; };
+  const applyStyles = (root) => {
+    if (!root?.querySelectorAll) return;
+    for (const el of root.querySelectorAll('[data-sav-style]')) { el.style.cssText = el.getAttribute('data-sav-style'); el.removeAttribute('data-sav-style'); }
+  };
+  /** el.innerHTML = html, safely under a strict policy; returns html (like the assignment) */
+  const setHTML = (el, html) => { el.innerHTML = trusted(cssomHTML(html)); applyStyles(el instanceof HTMLTemplateElement ? el.content : el); return html; };
+  /** el.insertAdjacentHTML(where, html) */
+  const insertHTML = (el, where, html) => { el.insertAdjacentHTML(where, trusted(cssomHTML(html))); applyStyles(/^(beforebegin|afterend)$/i.test(where) ? el.parentNode : el); };
+  /** the nodes of some HTML, ready to insert */
+  const htmlFrag = (html) => { const t = document.createElement('template'); setHTML(t, html); return t.content; };
+  /** el.outerHTML = html */
+  const setOuter = (el, html) => { el.replaceWith(htmlFrag(html)); return html; };
 
   /* ------------------------------------------------------------------ words written by the components */
 
@@ -67,7 +91,7 @@
     '{name}, position {i} of {n}.': '{name}, posizione {i} di {n}.', 'Drop text or links here, or paste them': 'Trascina qui testo o link, oppure incollali',
     'Drop files, text or links here': 'Trascina qui file, testo o link', 'Drop files here or click to choose': 'Trascina qui i file o fai clic per sceglierli',
     'Drop a file here or click to choose': 'Trascina qui un file o fai clic per sceglierlo', 'link': 'link', 'text': 'testo', 'Choose a file.': 'Scegli un file.', 'Series {i}': 'Serie {i}',
-    'Chart': 'Grafico', 'Chart data': 'Dati del grafico', 'Activity': 'Attività', 'Map data': 'Dati della mappa', 'Breadcrumb': 'Percorso',
+    'Chart': 'Grafico', 'Chart data': 'Dati del grafico', 'Activity': 'Attività', 'Map data': 'Dati della mappa', 'Map': 'Mappa', 'Arrow keys move between the values.': 'Le frecce passano da un valore all’altro.', 'Arrow keys move between the areas, Enter chooses.': 'Le frecce passano da un’area all’altra, Invio sceglie.', 'Breadcrumb': 'Percorso',
     'Show the whole path': 'Mostra tutto il percorso', 'Copy': 'Copia', 'Copied': 'Copiato', 'Copy failed': 'Copia non riuscita', 'Pages': 'Pagine', 'Previous page': 'Pagina precedente',
     'Next page': 'Pagina successiva', 'Page {n}': 'Pagina {n}', 'Steps': 'Passaggi', 'Levels': 'Livelli', 'Level {n}': 'Livello {n}', 'level {n} of {of}': 'livello {n} di {of}',
     '{n} of 3 stars': '{n} stelle su 3', 'current level': 'livello attuale', 'locked': 'bloccato', 'Details': 'Dettagli', 'Timeline': 'Cronologia', 'Tree': 'Albero', 'Commands': 'Comandi',
@@ -285,6 +309,8 @@
     svg { display: block; flex: none; }
     :focus { outline: none; }
     :focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; }
+    /* Windows high contrast (forced colors) drops box-shadows, so a focus ring drawn with one would vanish */
+    @media (forced-colors: active) { :focus-visible, :host(:focus-visible) { outline: 2px solid Highlight !important; } }
   `;
 
   const VARIANTS = `
@@ -321,23 +347,71 @@
   const tiltWatch = (src, target = src) => { if (tiltRO && src && !src._tiltOn) { src._tiltOn = true; src._tiltTarget = target; tiltRO.observe(src); } };
   Sav.tiltWatch = tiltWatch;
 
-  /** auto-text: near-black on light backgrounds, white on dark ones. --_eb is the colour behind the text (the fill, mixed with the
-      page where it is see-through); the switch sits where both reach 4.5:1 (WCAG AA). An explicit --text-color still wins. */
-  // the WCAG relative luminance (Y) of what is behind, worked out in CSS: white when Y is below 0.179, black above (there both reach 4.58:1)
   /** Brutal's ink: a ring inside a filled shape in the colour of --sav-ink-border (only Brutal sets it; elsewhere it is transparent) */
   const INK = (w = '2px') => `inset 0 0 0 ${w} var(--sav-ink-border, transparent)`;
   const INK_DROP = (d = '2px') => `${d} ${d} 0 var(--sav-ink-border, transparent)`;
-  const AUTO_TEXT = 'var(--text-color, color(from var(--_eb) srgb clamp(0, (0.179 - (0.2126 * pow(clamp(0, r, 1), 2.2) + 0.7152 * pow(clamp(0, g, 1), 2.2) + 0.0722 * pow(clamp(0, b, 1), 2.2))) * 10000, 1) clamp(0, (0.179 - (0.2126 * pow(clamp(0, r, 1), 2.2) + 0.7152 * pow(clamp(0, g, 1), 2.2) + 0.0722 * pow(clamp(0, b, 1), 2.2))) * 10000, 1) clamp(0, (0.179 - (0.2126 * pow(clamp(0, r, 1), 2.2) + 0.7152 * pow(clamp(0, g, 1), 2.2) + 0.0722 * pow(clamp(0, b, 1), 2.2))) * 10000, 1) / 1))';
-  const SOLID_EB = 'color-mix(in oklab, var(--_c) var(--sav-fill-opacity, 100%), var(--sav-color-bg))';
-  const SOFT_EB = 'color-mix(in oklab, var(--_c) 13%, var(--sav-color-bg))';
+  /** auto-text (on unless auto-text="off"): the text keeps the colour of the style, or the --text-color you set, when it reaches
+      4.5:1 (WCAG AA) on what is behind it; only when it does not, it turns black or white, whichever is readable.
+      --_txt is the colour of the style (written next to every colour it checks), --_eb the colour behind the text (the fill,
+      mixed with the page where it is see-through). Worked out in CSS, so it follows the theme and your own colours by itself:
+        1. the WCAG luminance of the text goes in the red channel of one colour, that of what is behind in the green of another;
+        2. mixed half and half, one colour holds both: from it comes a grey that says what to do, 0 keep the text (it reaches
+           4.5:1), .5 white (what is behind is dark, luminance below 0.179), 1 black;
+        3. that grey mixed 3 to 1 with the text: the channels land in three ranges that do not touch. Below .3125 they are a
+           quarter of the text (times 4: the text again), in the middle white, above black.
+      The rules that use it are not for forced colours, where each part keeps the system colours it names. */
+  const LINEAR = (c) => `((1 - clamp(0, (${c} - 0.04045) * 100000, 1)) * ${c} / 12.92 + clamp(0, (${c} - 0.04045) * 100000, 1) * pow((max(${c}, 0.04045) + 0.055) / 1.055, 2.4))`;
+  const LUMINANCE = `calc(0.2126 * ${LINEAR('clamp(0, r, 1)')} + 0.7152 * ${LINEAR('clamp(0, g, 1)')} + 0.0722 * ${LINEAR('clamp(0, b, 1)')})`;
+  const AUTO_TEXT = (() => {
+    const text = 'var(--text-color, var(--_txt, var(--sav-color-text)))', behind = 'var(--_eb)';
+    const both = `color-mix(in srgb, color(from ${text} srgb ${LUMINANCE} 0 0 / 1) 50%, color(from ${behind} srgb 0 ${LUMINANCE} 0 / 1) 50%)`;
+    // in "both", r * 2 is the luminance of the text and g * 2 that of what is behind
+    const enough = 'clamp(0, max((r * 2 + 0.05) - 4.5 * (g * 2 + 0.05), (g * 2 + 0.05) - 4.5 * (r * 2 + 0.05)) * 100000, 1)';
+    const dark = 'clamp(0, (0.179 - g * 2) * 100000, 1)';
+    const what = `calc((1 - ${enough}) * (1 - 0.5 * ${dark}))`;
+    const mixed = `color-mix(in srgb, color(from ${text} srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1) / 1) 25%, color(from ${both} srgb ${what} ${what} ${what} / 1) 75%)`;
+    const keep = 'clamp(0, (0.3125 - r) * 100000, 1)', white = '(clamp(0, (r - 0.3125) * 100000, 1) * clamp(0, (0.6875 - r) * 100000, 1))';
+    return `color(from ${mixed} srgb calc(${keep} * 4 * r + ${white}) calc(${keep} * 4 * g + ${white}) calc(${keep} * 4 * b + ${white}))`;
+  })();
+  /** Black or white, whichever is readable on --_eb (white below a luminance of 0.179: there both reach 4.5:1); --text-color wins.
+      For text that has no colour of its own in the style: the value written on a progress bar. */
+  const BW_TEXT = 'var(--text-color, color(from var(--_eb) srgb clamp(0, (0.179 - (0.2126 * pow(clamp(0, r, 1), 2.2) + 0.7152 * pow(clamp(0, g, 1), 2.2) + 0.0722 * pow(clamp(0, b, 1), 2.2))) * 10000, 1) clamp(0, (0.179 - (0.2126 * pow(clamp(0, r, 1), 2.2) + 0.7152 * pow(clamp(0, g, 1), 2.2) + 0.0722 * pow(clamp(0, b, 1), 2.2))) * 10000, 1) clamp(0, (0.179 - (0.2126 * pow(clamp(0, r, 1), 2.2) + 0.7152 * pow(clamp(0, g, 1), 2.2) + 0.0722 * pow(clamp(0, b, 1), 2.2))) * 10000, 1) / 1))';
+  /* what is behind the text, as the browser paints it: a fill with some transparency is blended over the page in sRGB
+     (so the mix is in srgb here, whatever space the fill itself is mixed in) */
+  const SOLID_EB = 'color-mix(in srgb, var(--_c) var(--sav-fill-opacity, 100%), var(--sav-color-bg))';
+  const SOFT_EB = 'color-mix(in srgb, var(--_c) 13%, var(--sav-color-bg))';
   /** Animations. --sav-motion scales every duration: 1 = as designed, 0 = none, 2 = twice as long. On one component (and what is
       inside it): animation="off", animation="on", animation-duration="ms" (from 50 to 1000; 200 is the normal pace). */
   const MOTION = { base: 200, min: 50, max: 1000 };
+  /** Says a text to screen readers through one live region of the page (polite or assertive), in the light DOM.
+      For components whose own box has a role that allows only certain children (a list, a feed), where a live region
+      of their own would be a child that does not belong there. Styled through the CSSOM, so a strict CSP allows it. */
+  const announce = (text, assertive = false) => {
+    const kind = assertive ? 'assertive' : 'polite';
+    let el = document.querySelector(`body > [data-sav-live="${kind}"]`);
+    if (!el) {
+      el = document.createElement('div');
+      el.dataset.savLive = kind;
+      el.setAttribute('aria-live', kind);
+      el.style.cssText = 'position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;left:0;top:0';
+      document.body.append(el);
+    }
+    // the same words twice are read twice: empty first, then the text in the next frame
+    el.textContent = '';
+    requestAnimationFrame(() => { el.textContent = text; });
+  };
   const motion = (el) => { const v = el ? parseFloat(getComputedStyle(el).getPropertyValue('--sav-motion')) : NaN; return Number.isFinite(v) ? Math.max(0, v) : 1; };
   /* behind the current item (breadcrumb, menu, header, pagination, tree): a tint, or the solid tile of Tilt and Brutal (--sav-current-behind) */
-  const CUR_EB = (pct) => `var(--sav-current-behind, color-mix(in oklab, var(--sav-color-primary) ${pct}%, var(--sav-color-bg)))`;
-  /** auto-text on a group (steps, timeline, tree, menu, breadcrumb, button, chip and radio groups) reaches its items as data-auto-text */
-  const passAutoText = (group, items) => items.forEach((el) => el.toggleAttribute('data-auto-text', group.hasAttribute('auto-text')));
+  const CUR_EB = (pct) => `var(--sav-current-behind, color-mix(in srgb, var(--sav-color-primary) ${pct}%, var(--sav-color-bg)))`;
+  /** auto-text is on unless it is written off: auto-text="off" keeps the text colours of the style (AT in a selector: not turned off).
+      On a group (steps, timeline, tree, menu, breadcrumb, button, chip and radio groups) "off" reaches its items as
+      data-auto-text="off" (AT_ITEM); an item with its own auto-text decides for itself. */
+  const AT = ':not([auto-text="off"])';
+  const AT_ITEM = ':not(:is([auto-text="off"], [data-auto-text="off"]))';
+  const passAutoText = (group, items) => {
+    const off = group.getAttribute('auto-text') === 'off';
+    items.forEach((el) => (off && !el.hasAttribute('auto-text') ? el.setAttribute('data-auto-text', 'off') : el.removeAttribute('data-auto-text')));
+  };
   const SIZES = `
     :host { --_h: var(--sav-control-md); --_fs: var(--sav-font-size-md); }
     :host([size="sm"]) { --_h: var(--sav-control-sm); --_fs: var(--sav-font-size-sm); }
@@ -468,6 +542,13 @@
       const lt = this.$('.lbl-text'); if (lt) lt.textContent = this.hasSlot('label') ? '' : label ?? '';
       const ht = this.$('.help-text'); if (ht) ht.textContent = this.hasSlot('help') ? '' : help ?? '';
       wrap.classList.toggle('has-label', !!label || this.hasSlot('label'));
+      // an empty label must not be the label of the field (a hidden explicit label): its "for" waits for a label
+      const lab = this.$('label.lbl[for], label.lbl[data-for]');
+      if (lab) {
+        const has = !!label || this.hasSlot('label');
+        if (!has && lab.hasAttribute('for')) { lab.dataset.for = lab.htmlFor; lab.removeAttribute('for'); }
+        else if (has && lab.dataset.for) { lab.htmlFor = lab.dataset.for; delete lab.dataset.for; }
+      }
       wrap.classList.toggle('has-help', !!help || this.hasSlot('help'));
       tiltWatch(this.$('.box'));
     }
@@ -524,6 +605,29 @@
     const ax = a.left + a.width / 2 - x, ay = a.top + a.height / 2 - y;
     el.style.setProperty('--_ax', `${Math.round(Math.max(10, Math.min(ax, r.width - 10)))}px`);
     el.style.setProperty('--_ay', `${Math.round(Math.max(10, Math.min(ay, r.height - 10)))}px`);
+    follow(el, anchor, placement, gap, a, r);
+  }
+  /* A popup stays attached to the field that opened it. Scrolling and resizing already place it again; this also catches
+     the field moving for any other reason while the popup is open: a dialog that grows and centres itself again, a message
+     that appears above the field, an animation, a font that loads. place() remembers each open popup with its anchor, and
+     while any is open one loop checks, once per frame, whether the anchor (or the popup) moved or changed size. */
+  const FOLLOW = new Map();
+  let followRaf = 0;
+  const rectKey = (a, r) => `${Math.round(a.left)},${Math.round(a.top)},${Math.round(a.width)},${Math.round(a.height)},${Math.round(r.width)},${Math.round(r.height)}`;
+  function follow(el, anchor, placement, gap, a, r) {
+    FOLLOW.set(el, { anchor, placement, gap, key: rectKey(a, r), closed: 0 });
+    followRaf ||= requestAnimationFrame(followLoop);
+  }
+  function followLoop() {
+    followRaf = 0;
+    for (const [el, f] of FOLLOW) {
+      const open = el.isConnected && (supportsPopover ? el.matches(':popover-open') : el.classList.contains('open'));
+      // not open (yet, or any more): forgotten after about half a second, so a popup placed just before it opens still counts
+      if (!open || !f.anchor.isConnected) { if (++f.closed > 30) FOLLOW.delete(el); continue; }
+      f.closed = 0;
+      if (rectKey(f.anchor.getBoundingClientRect(), el.getBoundingClientRect()) !== f.key) place(el, f.anchor, f.placement, f.gap);
+    }
+    if (FOLLOW.size) followRaf = requestAnimationFrame(followLoop);
   }
   const supportsPopover = typeof HTMLElement.prototype.showPopover === 'function';
   const showPop = (el) => { if (supportsPopover) { if (!el.matches(':popover-open')) el.showPopover(); } else el.classList.add('open'); };
@@ -547,6 +651,69 @@
       background: color-mix(in oklab, var(--sav-color-primary) 16%, transparent); transform: rotate(calc(${PANEL_TILT} * -2.2)); }
   `;
 
+  /* ------------------------------------------------------------------ target size */
+
+  /** A small button keeps its look but takes the pointer over at least 24 × 24 px (WCAG 2.2, 2.5.8 Target size): an
+      invisible layer, centred on it, larger than the button when the button is smaller. Its ::after must be free. */
+  const HIT = (sel) => `${sel} { position: relative; } ${sel}::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 24px); height: max(100%, 24px); transform: translate(-50%, -50%); }`;
+
+  /* ------------------------------------------------------------------ type-ahead */
+
+  /* Type-ahead, as in the select of the browser: letters typed quickly one after the other make one word, and the first item
+     whose name starts with it is reached ("a" then "b" within a moment → "Abruzzo", not the next item starting with "b").
+     The same letter typed again and again goes through the items that start with it. Case and accents do not count
+     ("e" finds "Élodie"); a pause (TYPE_AHEAD_MS) starts a new word. Used by the select, the menus, the action sheet and the tree. */
+  const TYPE_AHEAD_MS = 700;
+  /** lower case, without accents: what type-ahead compares */
+  const foldText = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  /** The text of a menu item: its own words, not the shortcut (suffix), the icon (prefix) or the items of its submenu. */
+  const itemText = (it) => {
+    let s = '';
+    for (const n of it.childNodes) if (n.nodeType === 3 || (n.nodeType === 1 && !n.slot)) s += n.textContent;
+    return s.trim() || it.getAttribute('label') || '';
+  };
+  class TypeAhead {
+    constructor() { this.word = ''; this.at = 0; }
+    /** True for a key that types a character (not with Ctrl, ⌘ or Alt, not while an input method composes). */
+    static isChar(e) { return e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing; }
+    /** True while a word is being typed: then Space is one of its letters, not "choose". */
+    get typing() { return !!this.word && Date.now() - this.at < TYPE_AHEAD_MS; }
+    reset() { this.word = ''; }
+    /**
+     * Adds a typed character to the word and returns the index of the item it reaches, or -1 (nothing matches: stay).
+     * @param {string} key the character typed
+     * @param {string[]} names the names of the items that can be reached, in order
+     * @param {number} cur the index of the item that is current now (-1: none)
+     * @param {{numbers?: boolean}} [opts] numbers: the names are numbers (days, hours, minutes, years). Then the digits
+     *   typed make the number and nothing goes round ("5" then "5" is 55, not the next one starting with 5), a number typed
+     *   whole wins over one that only starts with it ("1" is 1 or 01, not 10), and the zeros in front do not count ("9" is 09).
+     */
+    find(key, names, cur = -1, opts = {}) {
+      if (!this.typing) this.word = '';
+      this.at = Date.now();
+      if (!this.word && key === ' ') return -1; // a Space alone is not a word
+      this.word += foldText(key);
+      const n = names.length;
+      if (!n) return -1;
+      const list = names.map(foldText), w = this.word;
+      if (opts.numbers) {
+        const bare = (x) => x.replace(/^0+(?=\d)/, ''), bw = bare(w);
+        const exact = list.findIndex((x) => x === w || bare(x) === bw);
+        if (exact >= 0) return exact;
+        const from = w.length === 1 ? cur + 1 : Math.max(cur, 0);
+        for (let k = 0; k < n; k++) { const i = (from + k) % n; if (list[i].startsWith(w) || bare(list[i]).startsWith(bw)) return i; }
+        return -1;
+      }
+      // the same letter again and again: the next item that starts with it, round the list
+      const same = [...w].every((c) => c === w[0]);
+      const want = same ? w[0] : w;
+      // a new word starts after the current item; a longer word may stay on it ("A" on "Abruzzo", then "Ab" keeps it)
+      const from = same || w.length === 1 ? cur + 1 : Math.max(cur, 0);
+      for (let k = 0; k < n; k++) { const i = (from + k) % n; if (list[i].startsWith(want)) return i; }
+      return -1;
+    }
+  }
+
   /* ================================================================== sav-icon */
 
   /* Icons outside the built-in set are SVG files of a shared, separately versioned icon set: <site>/icons/<iconsVersion>/<name>.svg.
@@ -566,7 +733,7 @@
   const SVG_ATTRS = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'width', 'height', 'points', 'transform', 'fill', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'opacity']);
   /** Only plain shapes are kept from a fetched file: no scripts, links or styles. */
   function cleanSvg(text) {
-    const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+    const doc = new DOMParser().parseFromString(trusted(text), 'image/svg+xml');
     const out = [];
     const walk = (n) => {
       for (const c of n.children) {
@@ -601,8 +768,8 @@
     changed() { this.render(); }
     render() {
       const name = this.getAttribute('name') || '';
-      this.shadowRoot.innerHTML = svgRaw(name);
-      if (!ICONS[name] && name) Sav.loadIcon(name).then((svg) => { if (svg && this.getAttribute('name') === name) this.shadowRoot.innerHTML = svgRaw(name); });
+      setHTML(this.shadowRoot, svgRaw(name));
+      if (!ICONS[name] && name) Sav.loadIcon(name).then((svg) => { if (svg && this.getAttribute('name') === name) setHTML(this.shadowRoot, svgRaw(name)); });
       const label = this.getAttribute('label');
       if (label) { this.setAttribute('role', 'img'); this.setAttribute('aria-label', label); }
       else { this.removeAttribute('role'); this.setAttribute('aria-hidden', 'true'); }
@@ -631,7 +798,7 @@
       .btn {
         position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: .5em;
         width: 100%; min-height: var(--_h); margin: 0; padding: 0 var(--_px);
-        border: 0; border-radius: var(--sav-radius); background: none; color: var(--text-color, var(--_fg));
+        border: 0; border-radius: var(--sav-radius); background: none; --_txt: var(--_fg); color: var(--text-color, var(--_fg));
         font: inherit; font-size: calc(var(--_fs) * var(--sav-button-font-scale, 1)); font-weight: var(--sav-font-weight-semibold); line-height: 1.1;
         letter-spacing: var(--sav-button-letter-spacing, normal); text-transform: var(--sav-button-text-transform, none);
         text-decoration: none; white-space: nowrap; cursor: pointer; user-select: none; -webkit-user-select: none;
@@ -660,6 +827,10 @@
       .ic { width: 1.15em; height: 1.15em; }
       :host([square][pill]) .btn, :host([circle]) .btn { width: var(--_h); padding: 0; border-radius: 50%; }
       :host([block]) { display: flex; }
+      /* a toggle button (aria-pressed="true") looks pressed: filled with the soft tint and ringed, or sunk in when solid */
+      :host([aria-pressed="true"]:is([appearance="outline"], [appearance="soft"], [appearance="ghost"])) { --_bg: var(--_c-soft-hover); --_bg-h: var(--_c-soft-hover); --_bd: var(--_c); --_bd-h: var(--_c); }
+      :host([aria-pressed="true"]:not([appearance="outline"], [appearance="soft"], [appearance="ghost"], [appearance="link"])) { --_bg: var(--_c-hover); --_sh: inset 0 2px 5px rgb(0 0 0 / .3); --_sh-h: var(--_sh); }
+      @media (forced-colors: active) { :host([aria-pressed="true"]) .btn { forced-color-adjust: none; color: HighlightText; } :host([aria-pressed="true"]) .btn::before { forced-color-adjust: none; background: Highlight; border-color: Highlight; } }
       :host([disabled]) { cursor: not-allowed; }
       :host([disabled]) .btn { opacity: .5; pointer-events: none; }
       .label { display: inline-flex; align-items: center; gap: .5em; }
@@ -668,7 +839,8 @@
       /* loading: the library's own spinner in the colour of the text, so it follows the style (tiles in Tilt and Glass, a square in Sharp, a ring in Soft and Brutal) */
       .spin { display: none; position: absolute; font-size: 1.15em; }
       :host([loading]) .btn { pointer-events: none; }
-      :host([loading]) .btn > :not(.spin) { visibility: hidden; }
+      /* opacity, not visibility: the text stays the name of the button for screen readers while it loads */
+      :host([loading]) .btn > :not(.spin) { opacity: 0; }
       :host([loading]) .spin { display: inline-flex; }
       :host([data-group="middle"]) .btn { border-radius: 0; }
       :host([data-group="first"]) .btn { border-start-end-radius: 0; border-end-end-radius: 0; }
@@ -682,7 +854,7 @@
       :host { --_eb: ${SOLID_EB}; }
       :host([appearance="soft"]) { --_eb: ${SOFT_EB}; }
       :host(:is([appearance="outline"], [appearance="ghost"], [appearance="link"])) { --_eb: var(--sav-color-bg); }
-      :host(:is([auto-text], [data-auto-text])) .btn { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT_ITEM}) .btn { color: ${AUTO_TEXT}; } }
     `];
     constructor() {
       super();
@@ -711,7 +883,7 @@
       const tag = this.href ? 'a' : 'button';
       const ic = this.getAttribute('icon'), ice = this.getAttribute('icon-end');
       [ic, ice].forEach((n) => n && !ICONS[n] && Sav.loadIcon(n).then((svg) => svg && this.isConnected && this.render()));
-      this.shadowRoot.innerHTML = `<${tag} part="base" class="btn">${ic ? svgIcon(ic, 'ic') : ''}<slot name="prefix"></slot><span part="label" class="label"><slot></slot></span><slot name="suffix"></slot>${ice ? svgIcon(ice, 'ic') : ''}${this.caret ? svgIcon('chevron-down', 'caret') : ''}<sav-spinner class="spin" part="spinner" variant="current" aria-hidden="true"></sav-spinner></${tag}>`;
+      setHTML(this.shadowRoot, `<${tag} part="base" class="btn">${ic ? svgIcon(ic, 'ic') : ''}<slot name="prefix"></slot><span part="label" class="label"><slot></slot></span><slot name="suffix"></slot>${ice ? svgIcon(ice, 'ic') : ''}${this.caret ? svgIcon('chevron-down', 'caret') : ''}<sav-spinner class="spin" part="spinner" variant="current" aria-hidden="true"></sav-spinner></${tag}>`);
       this.$('slot:not([name])').addEventListener('slotchange', () => this.syncLabel());
       tiltWatch(this.$('.btn'));
       this.sync();
@@ -744,6 +916,8 @@
       this.loading ? b.setAttribute('aria-busy', 'true') : b.removeAttribute('aria-busy');
       // the state of a menu or toggle button, set on sav-button, is read on the real button inside
       for (const a of BUTTON_ARIA) { const v = this.getAttribute(a); v === null ? b.removeAttribute(a) : b.setAttribute(a, v); }
+      // roving tab stop set by a sav-button-group with "toolbar" (undefined: never touched)
+      if (this._tab !== undefined) this._tab === null ? b.removeAttribute('tabindex') : (b.tabIndex = this._tab);
     }
     focus(o) { this.$('.btn')?.focus(o); }
     blur() { this.$('.btn')?.blur(); }
@@ -759,17 +933,68 @@
   class SavButtonGroup extends SavElement {
     static styles = `:host { display: inline-flex; vertical-align: middle; } .g { display: inline-flex; }`;
     connectedCallback() {
-      this.shadowRoot.innerHTML = '<div class="g" part="base" role="group"><slot></slot></div>';
+      setHTML(this.shadowRoot, '<div class="g" part="base" role="group"><slot></slot></div>');
       this.$('slot').addEventListener('slotchange', () => this.sync());
       const label = this.getAttribute('label');
       if (label) this.$('.g').setAttribute('aria-label', label);
+      if (!this._keys) {
+        this._keys = true;
+        this.addEventListener('keydown', (e) => this.key(e));
+        // a click or a Tab into the group moves the tab stop there
+        this.addEventListener('focusin', (e) => { const t = this.targetOf(e.target); if (t && this.toolbar) { this._stop = t; this.rove(); } });
+      }
       this.sync();
     }
-    static get observedAttributes() { return ['auto-text']; }
+    static get observedAttributes() { return ['auto-text', 'toolbar']; }
     changed() { this.sync(); }
+    get toolbar() { return this.hasAttribute('toolbar'); }
+    /** The focusable part of each item: the button, or the trigger of a dropdown */
+    targets() {
+      if (!this.$('slot')) return [];
+      return this.$('slot').assignedElements()
+        .map((b) => (b.localName === 'sav-dropdown' ? b.querySelector('[slot="trigger"]') : b.localName === 'sav-button' ? b : null))
+        .filter(Boolean);
+    }
+    targetOf(node) { return this.targets().find((t) => t === node || t.contains(node)) || null; }
+    usable(t) { return !t.disabled && !t.hasAttribute('disabled'); }
+    /** Toolbar (WAI-ARIA): one Tab stop for the whole group, the arrows move inside it */
+    rove() {
+      const ts = this.targets();
+      const on = this.toolbar;
+      if (on && (!this._stop || !ts.includes(this._stop) || !this.usable(this._stop))) this._stop = ts.find((t) => this.usable(t)) || null;
+      ts.forEach((t) => {
+        const v = on ? (t === this._stop ? 0 : -1) : t._tab === undefined ? undefined : null;
+        if (v === undefined) return;
+        t._tab = v;
+        if (t.localName === 'sav-button') t.sync?.(); else v === null ? t.removeAttribute('tabindex') : (t.tabIndex = v);
+      });
+    }
+    key(e) {
+      if (!this.toolbar || e.altKey || e.ctrlKey || e.metaKey) return;
+      const cur = this.targetOf(e.target);
+      if (!cur) return;
+      const ts = this.targets().filter((t) => this.usable(t) || t === cur);
+      const rtl = getComputedStyle(this).direction === 'rtl';
+      let i = ts.indexOf(cur);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const step = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
+        // wraps around, as in most toolbars
+        do i = (i + step + ts.length) % ts.length; while (ts[i] !== cur && !this.usable(ts[i]));
+      } else if (e.key === 'Home') i = ts.findIndex((t) => this.usable(t));
+      else if (e.key === 'End') i = ts.length - 1 - [...ts].reverse().findIndex((t) => this.usable(t));
+      else return;
+      e.preventDefault();
+      const to = ts[i];
+      if (!to || to === cur) return;
+      this._stop = to;
+      this.rove();
+      to.focus();
+    }
     sync() {
       if (!this.$('slot')) return;
       passAutoText(this, this.querySelectorAll('sav-button'));
+      const g = this.$('.g');
+      g.setAttribute('role', this.toolbar ? 'toolbar' : 'group');
       const btns = this.$('slot').assignedElements().filter((e) => e.localName === 'sav-button' || e.localName === 'sav-dropdown');
       btns.forEach((b, i) => {
         const target = b.localName === 'sav-dropdown' ? b.querySelector('[slot="trigger"]') : b;
@@ -778,6 +1003,7 @@
         if (btns.length === 1) delete target.dataset.group;
         if (b !== target) b.style.marginInlineStart = i ? 'calc(var(--sav-border-width) * -1)' : '';
       });
+      this.rove();
     }
   }
   define('sav-button-group', SavButtonGroup);
@@ -790,7 +1016,7 @@
       :host([appearance="soft"]) { --_bb: var(--_c-soft); --_bf: var(--_c-text); }
       :host([appearance="outline"]) { --_bb: transparent; --_bf: var(--_c-text); --_bsh: inset 0 0 0 1px var(--_c-line); }
       .b { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .3em; padding: .2em .55em; border-radius: var(--sav-radius-sm);
-           color: var(--text-color, var(--_bf)); font-size: .75em; font-weight: var(--sav-font-weight-bold); line-height: 1.25; white-space: nowrap; letter-spacing: .01em; }
+           --_txt: var(--_bf); color: var(--text-color, var(--_bf)); font-size: .75em; font-weight: var(--sav-font-weight-bold); line-height: 1.25; white-space: nowrap; letter-spacing: .01em; }
       /* background on a layer: the tilt shape rotates it, the text stays upright */
       .b::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_bb); background-image: var(--sav-sheen, none); box-shadow: var(--_bsh); -webkit-backdrop-filter: var(--sav-button-backdrop, none); backdrop-filter: var(--sav-button-backdrop, none); transform: rotate(${TILT}); }
       :host([dot]) .b::before { transform: none; box-shadow: ${INK('1.5px')}; }
@@ -802,9 +1028,11 @@
       :host { --_eb: ${SOLID_EB}; }
       :host([appearance="soft"]) { --_eb: ${SOFT_EB}; }
       :host([appearance="outline"]) { --_eb: var(--sav-color-bg); }
-      :host([auto-text]) .b { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .b { color: ${AUTO_TEXT}; } }
+      /* forced colors: the background is gone, so the label gets a line; a dot is filled with the text colour */
+      @media (forced-colors: active) { .b::before { border: 1px solid CanvasText; } :host([dot]) .b::before { forced-color-adjust: none; background: CanvasText; } }
     `];
-    connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<span class="b" part="base"><slot></slot></span>'; tiltWatch(this.$('.b')); } }
+    connectedCallback() { if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<span class="b" part="base"><slot></slot></span>'); tiltWatch(this.$('.b')); } }
   }
   props(SavBadge, { variant: String, appearance: String, pill: Boolean, pulse: Boolean, dot: Boolean });
   define('sav-badge', SavBadge);
@@ -819,7 +1047,7 @@
       :host([hidden]) { display: none !important; }
       :host([appearance="soft"]) { --_bb: var(--_c-soft); --_bf: var(--_c-text); }
       .b { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .3em; padding: .2em .55em; border-radius: var(--sav-radius-sm); overflow: hidden;
-           color: var(--text-color, var(--_bf)); font-size: .72em; font-weight: var(--sav-font-weight-bold); line-height: 1.25; white-space: nowrap; letter-spacing: .04em; text-transform: var(--transform, uppercase); }
+           --_txt: var(--_bf); color: var(--text-color, var(--_bf)); font-size: .72em; font-weight: var(--sav-font-weight-bold); line-height: 1.25; white-space: nowrap; letter-spacing: .04em; text-transform: var(--transform, uppercase); }
       .b::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_bb); background-image: var(--sav-sheen, none); box-shadow: var(--sav-badge-shadow, none); transform: rotate(${TILT}); }
       .ic { width: 1.05em; height: 1.05em; flex: none; display: none; }
       :host([sparkle]) .ic { display: block; }
@@ -829,7 +1057,7 @@
       @keyframes sav-new-shine { 0%, 55% { left: -60%; opacity: 0; } 60% { opacity: 1; } 85%, 100% { left: 130%; opacity: 0; } }
       .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       /* text: just the coloured word, next to a menu item or a heading */
-      :host([appearance="text"]) .b { padding: 0; color: var(--text-color, var(--_c-text)); } :host([appearance="text"]) .b::before { display: none; }
+      :host([appearance="text"]) .b { padding: 0; --_txt: var(--_c-text); color: var(--text-color, var(--_c-text)); } :host([appearance="text"]) .b::before { display: none; }
       /* dot: a small pulsing dot; the word stays for screen readers */
       :host([appearance="dot"]) .b { width: .55rem; height: .55rem; padding: 0; border-radius: 50%; overflow: visible; }
       :host([appearance="dot"]) .b::before { border-radius: 50%; transform: none; animation: sav-new-dot calc(1.8s * var(--sav-motion, 1)) ease-out infinite; }
@@ -848,12 +1076,14 @@
       :host { --_eb: ${SOLID_EB}; }
       :host([appearance="soft"]) { --_eb: ${SOFT_EB}; }
       :host(:is([appearance="text"], [appearance="dot"])) { --_eb: var(--sav-color-bg); }
-      :host([auto-text]) .b { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .b { color: ${AUTO_TEXT}; } }
+      /* forced colors: the background is gone, so the label gets a line; a dot is filled with the text colour */
+      @media (forced-colors: active) { .b::before { border: 1px solid CanvasText; } :host([dot]) .b::before { forced-color-adjust: none; background: CanvasText; } }
     `];
     static get observedAttributes() { return ['until', 'seen-key']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<span class="b" part="base">${svgIcon('sparkles', 'ic')}<span class="t" part="label"><slot>${esc(T(this, 'New'))}</slot></span></span>`;
+        setHTML(this.shadowRoot, `<span class="b" part="base">${svgIcon('sparkles', 'ic')}<span class="t" part="label"><slot>${esc(T(this, 'New'))}</slot></span></span>`);
         tiltWatch(this.$('.b'));
       }
       this.check();
@@ -890,17 +1120,18 @@
       :host { --_tb: var(--_c-soft); --_tf: var(--_c-text); --_tbd: var(--_c-line); }
       :host([appearance="solid"]) { --_tb: var(--_c); --_tf: var(--_on); --_tbd: transparent; }
       .t { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .35em; height: calc(var(--_h) * .72); padding: 0 .65em;
-           border-radius: var(--sav-radius); color: var(--text-color, var(--_tf));
+           border-radius: var(--sav-radius); --_txt: var(--_tf); color: var(--text-color, var(--_tf));
            font-size: calc(var(--_fs) * .9); font-weight: var(--sav-font-weight-semibold); white-space: nowrap; }
       .t::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_tb); background-image: var(--sav-sheen, none); border: var(--sav-border-width) solid var(--sav-ink-border, var(--_tbd)); -webkit-backdrop-filter: var(--sav-button-backdrop, none); backdrop-filter: var(--sav-button-backdrop, none); transform: rotate(${TILT}); }
       :host([pill]) .t { border-radius: var(--sav-radius-pill); }
       .x { display: inline-flex; padding: 1px; margin: 0 -.3em 0 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; opacity: .7; }
       .x:hover { opacity: 1; background: var(--_c-soft); }
       .x svg { width: 1em; height: 1em; }
+      ${HIT('.x')}
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: ${SOFT_EB}; }
       :host([appearance="solid"]) { --_eb: ${SOLID_EB}; }
-      :host([auto-text]) .t { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .t { color: ${AUTO_TEXT}; } }
       /* animation: changes of colour and state ease in (paced by --sav-motion) */
       .t { transition: background calc(var(--sav-duration) * var(--sav-motion, 1)), color calc(var(--sav-duration) * var(--sav-motion, 1)), border-color calc(var(--sav-duration) * var(--sav-motion, 1)); }
       .t button, .t .x { transition: background calc(var(--sav-duration) * var(--sav-motion, 1)), color calc(var(--sav-duration) * var(--sav-motion, 1)), transform calc(.15s * var(--sav-motion, 1)); }
@@ -908,7 +1139,7 @@
     connectedCallback() { if (!this.shadowRoot.firstChild) this.render(); }
     changed(n) { if (n === 'removable') this.render(); }
     render() {
-      this.shadowRoot.innerHTML = `<span class="t" part="base"><slot name="prefix"></slot><span part="content"><slot></slot></span>${this.removable ? `<button class="x" part="remove-button" aria-label="${esc(this.getAttribute('remove-label') || T(this, 'Remove'))}">${svgIcon('x')}</button>` : ''}</span>`;
+      setHTML(this.shadowRoot, `<span class="t" part="base"><slot name="prefix"></slot><span part="content"><slot></slot></span>${this.removable ? `<button class="x" part="remove-button" aria-label="${esc(this.getAttribute('remove-label') || T(this, 'Remove'))}">${svgIcon('x')}</button>` : ''}</span>`);
       this.$('.x')?.addEventListener('click', () => { if (this.emit('sav-remove', {}, true)) this.remove(); });
       tiltWatch(this.$('.t'));
     }
@@ -927,7 +1158,7 @@
       :host([appearance="solid"]) { --_ab: var(--_c); --_abd: transparent; --_af: var(--_on); }
       :host([appearance="outline"]) { --_ab: var(--sav-color-surface); }
       .a { position: relative; isolation: isolate; display: flex; gap: .75rem; align-items: flex-start; padding: .9rem 1rem; border-radius: var(--sav-radius);
-           color: var(--_af); font-size: var(--sav-font-size-md); line-height: 1.5; }
+           --_txt: var(--_af); color: var(--_af); font-size: var(--sav-font-size-md); line-height: 1.5; }
       /* background, border and shadow on a layer that the tilt shape rotates a little */
       .a::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_ab); background-image: var(--sav-sheen, none); border: var(--sav-border-width) solid var(--_abd);
            box-shadow: var(--sav-alert-shadow, none); -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none);
@@ -940,10 +1171,17 @@
       :host([noicon]) .ic { display: none; }
       .body { flex: 1; min-width: 0; }
       .h { display: none; font-weight: var(--sav-font-weight-bold); margin-bottom: .15rem; }
+      /* buttons (slot="actions"): under the text; with actions-placement="end" beside it, going under it when there is no room */
+      .act { display: none; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .7rem; }
+      .has-actions .act { display: flex; }
+      :host([actions-placement="end"]) .has-actions .body { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+      :host([actions-placement="end"]) .msg { flex: 1 1 14rem; min-width: 0; }
+      :host([actions-placement="end"]) .act { margin-top: 0; }
       .has-heading .h { display: block; }
       .x { display: inline-flex; margin: -.2rem -.35rem 0 0; padding: .25rem; border: 0; border-radius: var(--sav-radius-sm); background: none; color: inherit; cursor: pointer; opacity: .6; }
       .x:hover { opacity: 1; background: var(--_c-soft); }
       .x svg { width: 1.1em; height: 1.1em; }
+      ${HIT('.x')}
       :host([toast]) { --_ab: var(--sav-color-surface); --_abd: var(--sav-color-border); }
       :host([toast]) .a { box-shadow: var(--sav-panel-shadow, var(--sav-shadow-lg)); overflow: hidden; }
       :host([toast]) .a::before { transform: none; }
@@ -956,10 +1194,8 @@
       :host([toast]) { touch-action: pan-y; }
       @media (max-width: 640px) { :host([toast]) .x { padding: .55rem; margin: -.55rem -.7rem -.55rem 0; } }
       /* auto-text: black or white, whichever is readable on what is behind the text */
-      :host { --_eb: color-mix(in oklab, var(--_c) 9%, var(--sav-color-bg)); }
-      :host([appearance="solid"]) { --_eb: var(--_c); }
-      :host(:is([appearance="outline"], [toast])) { --_eb: var(--sav-color-bg); }
-      :host([auto-text]) .a { color: ${AUTO_TEXT}; }
+      :host { --_eb: var(--_ab); }
+      @media (forced-colors: none) { :host(${AT}) .a { color: ${AUTO_TEXT}; } }
     `];
     connectedCallback() {
       if (!this.shadowRoot.firstChild) this.render();
@@ -971,16 +1207,27 @@
     render() {
       const variant = this.variant || 'primary';
       const role = variant === 'danger' || variant === 'warning' ? 'alert' : 'status';
-      this.shadowRoot.innerHTML = `<div class="a" part="base" role="${role}">
+      setHTML(this.shadowRoot, `<div class="a" part="base" role="${role}">
         <span class="ic" part="icon"><slot name="icon">${svgIcon(VARIANT_ICON[variant] || 'info')}</slot></span>
-        <div class="body" part="message"><div class="h" part="heading"><slot name="heading"></slot><span class="ht"></span></div><slot></slot></div>
+        <div class="body" part="message"><div class="msg"><div class="h" part="heading"><slot name="heading"></slot><span class="ht"></span></div><slot></slot></div><div class="act" part="actions"><slot name="actions"></slot></div></div>
         ${this.closable ? `<button class="x" part="close-button" aria-label="${esc(this.getAttribute('close-label') || T(this, 'Close'))}">${svgIcon('x')}</button>` : ''}
-      </div>`;
+      </div>`);
       const heading = this.getAttribute('heading');
       this.$('.ht').textContent = heading || '';
       this.$('.a').classList.toggle('has-heading', !!heading || this.hasSlot('heading'));
       this.$('.x')?.addEventListener('click', () => this.close());
+      const acts = () => this.$('.a').classList.toggle('has-actions', this.hasSlot('actions'));
+      this.$('slot[name="actions"]').addEventListener('slotchange', acts);
+      acts();
       tiltWatch(this.$('.a'));
+      if (!this._actOn) {
+        this._actOn = true;
+        // a button with data-close, among the actions, also closes the alert once it has done its work
+        this.addEventListener('click', (e) => { const b = e.target.closest?.('[data-close]'); if (b && b.closest('[slot="actions"]') && this.contains(b)) this.close(); });
+        // a toast does not go away while the keyboard is on one of its buttons (WCAG 2.2.1)
+        this.addEventListener('focusin', () => this.pause());
+        this.addEventListener('focusout', (e) => { if (!this.contains(e.relatedTarget)) this.resume(); });
+      }
     }
     armTimer() {
       clearTimeout(this._t);
@@ -993,7 +1240,7 @@
       this._left = d;
       // the mouse only: on a touch screen a tap would leave it paused (no pointer leaves after a tap); a finger pauses it in swipe()
       this.onpointerenter = (e) => { if (e.pointerType === 'mouse') this.pause(); };
-      this.onpointerleave = (e) => { if (e.pointerType === 'mouse') this.resume(); };
+      this.onpointerleave = (e) => { if (e.pointerType === 'mouse' && !this.matches(':focus-within')) this.resume(); };
       this.resume();
     }
     /** Stops the countdown (it goes on from there with resume()). */
@@ -1047,7 +1294,7 @@
       return true;
     }
   }
-  props(SavAlert, { variant: String, appearance: String, heading: String, closable: Boolean, noicon: Boolean, duration: Number });
+  props(SavAlert, { variant: String, appearance: String, heading: String, closable: Boolean, noicon: Boolean, duration: Number, actionsPlacement: String });
   define('sav-alert', SavAlert);
 
   /* ================================================================== toasts */
@@ -1071,7 +1318,7 @@
       }
     `;
     connectedCallback() {
-      this.shadowRoot.innerHTML = '<slot></slot>';
+      setHTML(this.shadowRoot, '<slot></slot>');
       if (supportsPopover) { this.setAttribute('popover', 'manual'); }
     }
   }
@@ -1079,6 +1326,8 @@
 
   /**
    * Sav.toast('Saved', {variant: 'success', heading, duration: 4000, closable: true, placement: 'bottom-end'})
+   * Buttons: Sav.toast('Message deleted', {actions: [{label: 'Undo', onClick: (toast) => restore()}]}) — a button closes
+   * the toast after its onClick (close: false keeps it); with actions the toast stays until it is closed, unless duration is given.
    * Returns the sav-alert element.
    */
   Sav.toast = (message, opts = {}) => {
@@ -1094,9 +1343,21 @@
     t.variant = opts.variant || 'primary';
     if (opts.heading) t.heading = opts.heading;
     if (opts.closable !== false) t.closable = true;
-    t.duration = opts.duration === undefined ? 4500 : opts.duration;
+    const actions = Array.isArray(opts.actions) ? opts.actions : [];
+    // a toast with buttons waits to be answered (WCAG 2.2.1), unless the page gives it a duration
+    t.duration = opts.duration === undefined ? (actions.length ? 0 : 4500) : opts.duration;
     if (opts.icon) { const i = document.createElement('sav-icon'); i.name = opts.icon; i.slot = 'icon'; t.append(i); }
     t.append(document.createTextNode(message));
+    for (const a of actions) {
+      const b = document.createElement('sav-button');
+      b.slot = 'actions';
+      b.setAttribute('size', 'sm');
+      b.setAttribute('appearance', a.appearance || 'soft');
+      b.setAttribute('variant', a.variant || t.variant);
+      b.textContent = String(a.label ?? '');
+      b.addEventListener('click', () => { if (typeof a.onClick === 'function') a.onClick(t); if (a.close !== false) t.close(); });
+      t.append(b);
+    }
     stack.append(t);
     // bring the stack above open dialogs
     if (supportsPopover) { if (stack.matches(':popover-open')) stack.hidePopover(); stack.showPopover(); }
@@ -1132,7 +1393,7 @@
     `;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<div class="back" part="back"></div><div class="c" part="base"><div class="media" part="media"><slot name="media"></slot></div><div class="head" part="header"><slot name="header"></slot></div><div class="body" part="body"><slot></slot></div><div class="foot" part="footer"><slot name="footer"></slot></div></div>`;
+      setHTML(this.shadowRoot, `<div class="back" part="back"></div><div class="c" part="base"><div class="media" part="media"><slot name="media"></slot></div><div class="head" part="header"><slot name="header"></slot></div><div class="body" part="body"><slot></slot></div><div class="foot" part="footer"><slot name="footer"></slot></div></div>`);
       const sync = () => {
         const c = this.$('.c');
         c.classList.toggle('has-media', this.hasSlot('media'));
@@ -1162,7 +1423,7 @@
       /* tilt: a square leaning 10°, like the saveriomorelli.com icon; initials and picture stay upright */
       :host([shape="tilt"]) { --_ar: 0; --_at: 10deg; --_ai: 7%; --_is: 1.32; }
       .a { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; width: var(--size); height: var(--size);
-           color: var(--_c-text); font-size: calc(var(--size) * .38); font-weight: var(--sav-font-weight-bold); user-select: none; flex: none; }
+           --_txt: var(--_c-text); color: var(--_c-text); font-size: calc(var(--size) * .38); font-weight: var(--sav-font-weight-bold); user-select: none; flex: none; }
       /* --ring: a ring drawn on the shape itself (leaning square in Tilt, circle, rounded), e.g. to separate stacked avatars */
       .a::before { content: ""; position: absolute; inset: var(--_ai); z-index: -1; border-radius: var(--_ar); background: var(--_c-soft-hover); transform: rotate(var(--_at)); box-shadow: ${INK()}, ${INK_DROP()}, var(--ring, 0 0 0 0 transparent); }
       .ph::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: ${INK()}; pointer-events: none; }
@@ -1178,8 +1439,10 @@
       a.a:focus-visible::after, button.a:focus-visible::after { box-shadow: 0 0 0 var(--sav-focus-width, 2px) var(--sav-color-bg), 0 0 0 calc(var(--sav-focus-width, 2px) * 2) var(--sav-color-focus, var(--sav-color-primary)); }
       a.a:active, button.a:active { transform: scale(.96); }
       /* auto-text: black or white, whichever is readable on what is behind the text */
-      :host { --_eb: color-mix(in oklab, var(--_c) 22%, var(--sav-color-bg)); }
-      :host([auto-text]) .a { color: ${AUTO_TEXT}; }
+      :host { --_eb: color-mix(in srgb, var(--_c) 22%, var(--sav-color-bg)); }
+      @media (forced-colors: none) { :host(${AT}) .a { color: ${AUTO_TEXT}; } }
+      .in { display: contents; }
+      .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     `];
     connectedCallback() { this.render(); }
     changed() { this.render(); }
@@ -1193,12 +1456,12 @@
       const href = this.getAttribute('href');
       if (href !== null) {
         const target = this.getAttribute('target');
-        this.shadowRoot.innerHTML = `<a class="a" part="base" href="${esc(href)}"${target ? ` target="${esc(target)}"${target === '_blank' ? ' rel="noopener"' : ''}` : ''} aria-label="${name}"><span aria-hidden="true" style="display:contents">${inner}</span></a>`;
+        setHTML(this.shadowRoot, `<a class="a" part="base" href="${esc(href)}"${target ? ` target="${esc(target)}"${target === '_blank' ? ' rel="noopener"' : ''}` : ''}><span class="sr">${name}</span><span class="in" aria-hidden="true">${inner}</span></a>`);
       } else if (this.hasAttribute('button')) {
-        this.shadowRoot.innerHTML = `<button type="button" class="a" part="base" aria-label="${name}"><span aria-hidden="true" style="display:contents">${inner}</span></button>`;
-      } else this.shadowRoot.innerHTML = `<span class="a" part="base" role="img" aria-label="${name}">${inner}</span>`;
+        setHTML(this.shadowRoot, `<button type="button" class="a" part="base"><span class="sr">${name}</span><span class="in" aria-hidden="true">${inner}</span></button>`);
+      } else setHTML(this.shadowRoot, `<span class="a" part="base" role="img" aria-label="${name}">${inner}</span>`);
       const img = this.$('img');
-      if (img) img.onerror = () => { this.$('.ph').replaceWith(document.createRange().createContextualFragment(fallback)); };
+      if (img) img.onerror = () => { this.$('.ph').replaceWith(htmlFrag(fallback)); };
     }
   }
   props(SavAvatar, { image: String, label: String, initials: String, shape: String, size: String, variant: String, href: String, target: String, button: Boolean });
@@ -1228,16 +1491,17 @@
       :host([variant="current"]) .in, :host([variant="current"]) .tiles rect { stroke: currentColor; fill: currentColor; }
       :host([variant="current"]) .in { fill: none; }
       :host([variant="current"]) .tiles .t2 { fill: color-mix(in oklab, currentColor 60%, transparent); }
-      @media (prefers-reduced-motion: reduce) { .ring { animation-duration: calc(2.4s * var(--sav-motion, 1)); } .tiles rect { animation-duration: calc(3s * var(--sav-motion, 1)); } }
+      /* reduce motion: --sav-motion is 0 there, but a spinner still turns, slowly (it is the only sign of the wait) */
+      @media (prefers-reduced-motion: reduce) { .ring { animation-duration: 2.4s; } .tiles rect { animation-duration: 3s; } }
     `];
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       this.setAttribute('role', 'progressbar');
       if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', this.getAttribute('label') || T(this, 'Loading'));
-      this.shadowRoot.innerHTML = `<span class="b" part="base">`
+      setHTML(this.shadowRoot, `<span class="b" part="base">`
         + `<svg class="ring" viewBox="0 0 24 24" aria-hidden="true"><rect class="tr" x="2.5" y="2.5" width="19" height="19" rx="9.5"/><rect class="in" x="2.5" y="2.5" width="19" height="19" rx="9.5" pathLength="80"/></svg>`
         + `<svg class="tiles" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(10 12 12)"><rect class="t1" x="3.8" y="3.8" width="7.8" height="7.8"/><rect class="t2" x="13.2" y="3" width="7.8" height="7.8"/>`
-        + `<rect class="t3" x="12.4" y="12.4" width="7.8" height="7.8"/><rect class="t4" x="3.8" y="12.4" width="7.8" height="7.8"/></g></svg></span>`;
+        + `<rect class="t3" x="12.4" y="12.4" width="7.8" height="7.8"/><rect class="t4" x="3.8" y="12.4" width="7.8" height="7.8"/></g></svg></span>`);
     }
   }
   props(SavSpinner, { variant: String });
@@ -1251,17 +1515,22 @@
       .t { position: relative; height: var(--height); border-radius: var(--sav-radius-pill); background: var(--sav-color-surface-2); overflow: hidden; box-shadow: var(--sav-track-shadow, inset 0 0 0 1px var(--sav-color-border)); -webkit-backdrop-filter: var(--sav-button-backdrop, none); backdrop-filter: var(--sav-button-backdrop, none); }
       /* the value on the bar is always black or white, whichever is readable on the bar (WCAG); --text-color sets it by hand */
       .i { --_fill: oklch(from var(--_c) calc(l * var(--sav-indicator-l, 1)) c h); height: 100%; width: var(--_v, 0%); border-radius: inherit; background: var(--_fill); background-image: var(--sav-sheen, none); transform: skewX(calc(var(--sav-tilt, 0deg) * 4)); transform-origin: left;
-           --_eb: var(--_fill); color: ${AUTO_TEXT}; transition: width calc(.35s * var(--sav-motion, 1)) var(--sav-easing);
+           --_eb: var(--_fill); color: ${BW_TEXT}; transition: width calc(.35s * var(--sav-motion, 1)) var(--sav-easing);
            display: flex; align-items: center; justify-content: flex-end; padding-right: .5em; font-size: calc(var(--height) * .7); font-weight: var(--sav-font-weight-bold); white-space: nowrap; overflow: hidden; }
       :host([striped]) .i { background-image: linear-gradient(45deg, rgb(255 255 255 / .2) 25%, transparent 25% 50%, rgb(255 255 255 / .2) 50% 75%, transparent 75%); background-size: 1rem 1rem; animation: sav-stripes calc(1s * var(--sav-motion, 1)) linear infinite; }
       :host([indeterminate]) .i { width: 40%; position: absolute; animation: sav-indet calc(1.4s * var(--sav-motion, 1)) var(--sav-easing) infinite; }
       .head { display: none; justify-content: space-between; margin-bottom: .35rem; font-size: var(--sav-font-size-sm); color: var(--sav-color-text); }
       .has-head .head { display: flex; } .head .v { color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; }
       @keyframes sav-indet { from { left: -40%; } to { left: 100%; } }
+      /* reduce motion: the stripes stand still (--sav-motion is 0), the indeterminate bar still runs, slowly: stopped, it
+         would stand outside the track and nothing would show that something is happening */
+      @media (prefers-reduced-motion: reduce) { :host([indeterminate]) .i { animation-duration: 2.8s; } }
       @keyframes sav-stripes { to { background-position: 1rem 0; } }
+      /* forced colors: backgrounds turn into the page colour, so the track gets a line and the filled part the highlight */
+      @media (forced-colors: active) { .t { border: 1px solid CanvasText; } .i { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
     `];
     connectedCallback() {
-      if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = `<div class="w"><div class="head" part="label"><span class="l"></span><span class="v"></span></div><div class="t" part="base" role="progressbar"><div class="i" part="indicator"><slot></slot></div></div></div>`;
+      if (!this.shadowRoot.firstChild) setHTML(this.shadowRoot, `<div class="w"><div class="head" part="label"><span class="l"></span><span class="v"></span></div><div class="t" part="base" role="progressbar"><div class="i" part="indicator"><slot></slot></div></div></div>`);
       this.sync();
     }
     changed() { this.sync(); }
@@ -1298,7 +1567,7 @@
       .lab { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--size) * .24); font-weight: var(--sav-font-weight-bold); font-variant-numeric: tabular-nums; color: var(--sav-color-text); }
     `];
     connectedCallback() {
-      if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = `<svg viewBox="0 0 100 100" part="base" role="progressbar"><rect class="tr" x="8" y="8" width="84" height="84" rx="42"/><rect class="in" x="8" y="8" width="84" height="84" rx="42" pathLength="100"/></svg><span class="lab" part="label"><slot></slot></span>`;
+      if (!this.shadowRoot.firstChild) setHTML(this.shadowRoot, `<svg viewBox="0 0 100 100" part="base" role="progressbar"><rect class="tr" x="8" y="8" width="84" height="84" rx="42"/><rect class="in" x="8" y="8" width="84" height="84" rx="42" pathLength="100"/></svg><span class="lab" part="label"><slot></slot></span>`);
       this.sync();
     }
     changed() { this.sync(); }
@@ -1330,7 +1599,7 @@
       if (this.shadowRoot.firstChild) return;
       this.setAttribute('role', 'separator');
       if (this.vertical) this.setAttribute('aria-orientation', 'vertical');
-      this.shadowRoot.innerHTML = '<div class="d" part="base"><slot></slot></div>';
+      setHTML(this.shadowRoot, '<div class="d" part="base"><slot></slot></div>');
       this.$('.d').classList.toggle('has-label', this.hasSlot());
     }
   }
@@ -1353,7 +1622,7 @@
       @keyframes sav-pulse-o { 50% { opacity: .45; } }
       @media (prefers-reduced-motion: reduce) { .s { animation: none !important; } }
     `;
-    connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<div class="s" part="base"></div>'; this.setAttribute('aria-hidden', 'true'); } }
+    connectedCallback() { if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<div class="s" part="base"></div>'); this.setAttribute('aria-hidden', 'true'); } }
   }
   props(SavSkeleton, { shape: String, effect: String });
   define('sav-skeleton', SavSkeleton);
@@ -1371,7 +1640,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('in');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base"><slot name="prefix"></slot>
           <input class="ctl" part="input" id="${id}">
@@ -1379,7 +1648,7 @@
           <button type="button" class="ibtn eye" part="password-toggle-button" aria-label="${esc(T(this, 'Show password'))}">${svgIcon('eye')}</button>
           <slot name="suffix"></slot></div>
         <div class="help" part="help-text" id="${id}-h"><slot name="help"></slot><span class="help-text"></span></div>
-      </div>`;
+      </div>`);
       const input = (this.native = this.$('input'));
       this._default = this.getAttribute('value') ?? '';
       input.value = this._default;
@@ -1395,7 +1664,7 @@
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
         const b = this.$('.eye');
-        b.innerHTML = svgIcon(show ? 'eye-off' : 'eye');
+        setHTML(b, svgIcon(show ? 'eye-off' : 'eye'));
         b.setAttribute('aria-label', show ? T(this, 'Hide password') : T(this, 'Show password'));
       });
       this.$$('slot').forEach((s) => s.addEventListener('slotchange', () => this.syncLabels(this.$('.w'))));
@@ -1480,6 +1749,7 @@
       .step:disabled { color: var(--sav-color-text-muted); cursor: not-allowed; }
       .step:disabled::before { background: var(--sav-color-surface-2); opacity: .6; }
       .step svg { width: 1em; height: 1em; }
+      ${HIT('.step')}
       .unit { flex: none; color: var(--sav-color-text-muted); font-size: .9em; }
       .unit:empty { display: none; }
       .limits { display: block; }
@@ -1492,7 +1762,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('nu');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base">
           <button type="button" class="step minus" part="button decrease-button" tabindex="-1" aria-controls="${id}">${svgIcon('minus')}</button>
@@ -1502,7 +1772,7 @@
           <button type="button" class="step plus" part="button increase-button" tabindex="-1" aria-controls="${id}">${svgIcon('plus')}</button>
         </div>
         <div class="help" part="help-text" id="${id}-h"><slot name="help"></slot><span class="help-text"></span><span class="limits" part="limits" aria-live="polite"></span></div>
-      </div>`;
+      </div>`);
       const input = (this.native = this.$('input'));
       this._default = this.getAttribute('value') ?? '';
       input.value = this._default;
@@ -1683,6 +1953,8 @@
       .sws button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sav-color-bg), 0 0 0 4px var(--sav-color-text); }
       /* the last one, a rainbow: any other colour, from the panel */
       .sws .any { background: conic-gradient(from 90deg, #e5484d, #f5a524, #30a46c, #0091ff, #8e4ec6, #e5484d); }
+      /* forced colors: the colours themselves are the content here, so they keep them */
+      @media (forced-colors: active) { :is(.sw, .sws button, .sv, .hue, .al, .th, .pv) { forced-color-adjust: none; } .sws button[aria-pressed="true"] { outline: 2px solid CanvasText; outline-offset: 2px; } }
       .sws button:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; }
 
       /* the panel: area, hue, opacity, preview, code, eyedropper, suggestions */
@@ -1754,7 +2026,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('co');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base">
           <span class="sw" part="swatch"><input class="pick" type="color" tabindex="-1"><button type="button" class="swb" aria-haspopup="dialog" aria-expanded="false" aria-controls="${id}-p"></button></span>
@@ -1775,13 +2047,13 @@
           <div class="sws psw" role="group" aria-label="${esc(T(this, 'Suggested colours'))}"></div>
           <span class="sr" aria-live="polite"></span>
         </div>
-      </div>`;
+      </div>`);
       const text = (this.native = this.$('.ctl')), pick = this.$('.pick');
       this._default = this.norm(this.getAttribute('value')) || '';
       this._v = this._default;
       // typing: the colour changes as soon as the code is a real colour; leaving the field puts back the last good one
       text.addEventListener('input', (e) => { e.stopPropagation(); const h = this.norm(text.value); if (h) this.set(h, 'input'); });
-      text.addEventListener('change', (e) => { e.stopPropagation(); const h = this.norm(text.value); if (h || (text.value.trim() === '' && this.hasAttribute('clearable'))) this.set(h || '', 'change'); else this.show(); });
+      text.addEventListener('change', (e) => { e.stopPropagation(); const h = this.norm(text.value); if (h || (text.value.trim() === '' && this.hasAttribute('clearable'))) this.set(h || '', 'change'); else this.set(this._v, 'change'); });
       text.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowDown' && (e.altKey || this.custom) && !this.isOpen) { e.preventDefault(); this.open(true); return; }
         if (e.key === 'Enter' && this.form && !e.isComposing) { e.preventDefault(); this.form.requestSubmit(); }
@@ -1794,6 +2066,8 @@
       this.panel();
       this.$('.x').addEventListener('click', () => { this.set('', 'change'); text.focus(); });
       this.shadowRoot.addEventListener('click', (e) => { const b = e.target.closest('.sws button[data-c]'); if (b && !this.isDisabled) { this.set(b.dataset.c, 'change'); } else if (e.target.closest('.sws .any')) this.isOpen ? this.close(true) : this.open(true); });
+      // the press keeps the focus in the open panel: losing it would close the panel, and the click would open it again
+      this.$('.sws').addEventListener('mousedown', (e) => { if (this.isOpen && e.target.closest('.any')) e.preventDefault(); });
       this.$$('slot').forEach((sl) => sl.addEventListener('slotchange', () => this.syncLabels(this.$('.w'))));
       this.sync();
       this.show();
@@ -1833,9 +2107,10 @@
       text.setAttribute('aria-describedby', this.$('.help').id);
       const list = (this.getAttribute('swatches') || '').split(/[\s,]+/).map((c) => this.norm(c)).filter(Boolean);
       const sw = list.map((c) => `<button type="button" data-c="${c}" style="--_v:${c}" aria-label="${c}" title="${c}" ${off ? 'disabled' : ''}></button>`).join('');
-      this.$('.sws').innerHTML = sw && `${sw}<button type="button" class="any" aria-label="${esc(T(this, 'Another colour'))}" title="${esc(T(this, 'Another colour'))}" ${off ? 'disabled' : ''}></button>`;
+      const any = esc(T(this, 'Another colour'));
+      setHTML(this.$('.sws'), sw && `${sw}<button type="button" class="any" aria-label="${any}" title="${any}" ${off ? 'disabled' : ''}></button>`);
       // in the panel the suggestions show only when the field and its own are out of sight (compact, or the panel as a sheet)
-      this.$('.psw').innerHTML = sw;
+      setHTML(this.$('.psw'), sw);
       // the eyedropper: the browser's own (Chrome, Edge); where there is none, on Apple devices the system colour picker has one (Safari, Firefox)
       const eye = this.$('.eye'), own = typeof window.EyeDropper === 'function';
       const apple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -1985,7 +2260,8 @@
       const sheet = this._sheet;
       hidePop(cp); this.$('.swb').setAttribute('aria-expanded', 'false'); this.removeAttribute('open'); this._sheet = false;
       document.removeEventListener('pointerdown', this._outside, true); removeEventListener('scroll', this._reflow, true); removeEventListener('resize', this._reflow);
-      if (this._v !== this._at) { this._at = this._v; this.markTouched(); this.emit('change', { value: this._v }); }
+      // the change of a code typed in the panel is this one: not again when its field loses the focus
+      if (this._v !== this._at) { this._at = this._v; this._typed = false; this.markTouched(); this.emit('change', { value: this._v }); }
       this.emit('sav-hide');
       // after the sheet the focus goes to the swatch, not to the code: on a phone the keyboard would come up
       if (focusBack) (this.hasAttribute('compact') || sheet ? this.$('.swb') : this.native)?.focus({ preventScroll: true });
@@ -2028,11 +2304,11 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('ta');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base"><textarea class="ctl" part="textarea" id="${id}"></textarea></div>
         <div class="foot"><div class="help" part="help-text" id="${id}-h"><slot name="help"></slot><span class="help-text"></span></div><div class="count" part="counter" aria-live="polite"></div></div>
-      </div>`;
+      </div>`);
       const ta = (this.native = this.$('textarea'));
       this._default = this.getAttribute('value') ?? this.textContent.trim();
       ta.value = this._default;
@@ -2214,7 +2490,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('pk');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" id="${id}-l"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base"><slot name="prefix"></slot>
           <button class="trigger" part="trigger" type="button" aria-haspopup="${this.constructor.popupRole}" aria-expanded="false" aria-labelledby="${id}-l ${id}-v"><span class="val" id="${id}-v"></span></button>
@@ -2223,7 +2499,7 @@
         </div>
         <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div>
         <div class="pop float" part="popup" ${supportsPopover ? 'popover="auto"' : ''}><div class="sheet-head" part="sheet-header"><span class="sheet-title"></span><button class="done" type="button">${esc(T(this, 'Done'))}</button></div><div class="body" part="body"></div></div>
-      </div>`;
+      </div>`);
       this.native = this.$('.native');
       this.trigger = this.$('.trigger');
       this.pop = this.$('.pop');
@@ -2240,12 +2516,18 @@
         this.open ? this.hide() : this.show();
       });
       this.trigger.addEventListener('keydown', (e) => {
+        if (this.triggerKey?.(e)) return; // the component used the key (type-ahead, arrows)
         if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key) && !this.open) { e.preventDefault(); this.show(); }
-        else this.triggerKey?.(e);
       });
       this.$('.clear').addEventListener('click', (e) => { e.stopPropagation(); this.setValue(this.emptyValue(), true); this.trigger.focus(); });
       this.$('.done').addEventListener('click', () => this.hide());
       this.pop.addEventListener('toggle', (e) => { if (e.newState === 'closed') this.afterHide(); });
+      // Tab (or Shift+Tab) out of the panel, to something that is not part of the field: the panel closes and the focus goes on
+      // (as in the select and the dropdown). Back to the field itself, or into a list inside the panel, it stays open.
+      this.pop.addEventListener('focusout', (e) => {
+        const to = e.relatedTarget;
+        if (this.open && to && !this.shadowRoot.contains(to) && !this.contains(to)) this.hide();
+      });
       // browsers without popovers: a press outside closes it (removed again when the element leaves the page)
       if (!supportsPopover) { this._outside = (e) => { if (this.open && !e.composedPath().includes(this)) this.hide(); }; document.addEventListener('pointerdown', this._outside); }
       this.native?.addEventListener('change', () => this.fromNative());
@@ -2275,8 +2557,8 @@
     refresh() {
       const text = this.displayHtml();
       const v = this.$('.val');
-      if (text) v.innerHTML = text;
-      else v.innerHTML = `<span class="ph">${esc(this.getAttribute('placeholder') || '')}</span>`;
+      if (text) setHTML(v, text);
+      else setHTML(v, `<span class="ph">${esc(this.getAttribute('placeholder') || '')}</span>`);
       this.$('.box').classList.toggle('has-value', !!text);
       this.internals.setFormValue(this.formValue());
       if (this.required && !this.serialize()) this.internals.setValidity({ valueMissing: true }, T(this, 'Please choose a value.'), this.trigger);
@@ -2345,6 +2627,7 @@
       .chip .x { display: inline-flex; border: 0; padding: 1px; background: none; color: var(--sav-color-text-muted); cursor: pointer; border-radius: 50%; }
       .chip .x:hover { color: var(--sav-color-text); }
       .chip svg { width: .9em; height: .9em; }
+      ${HIT('.chip .x')}
       .more { font-size: .85em; color: var(--sav-color-text-muted); }
       /* the search stays put and only the options scroll, under it: it has no background of its own, so what shows behind it is
          the panel itself, with its corners, its lean and its glass, whatever the style (no square band over a round panel) */
@@ -2375,6 +2658,7 @@
       .opt { position: relative; isolation: isolate; display: flex; align-items: center; gap: .55rem; padding: .5rem .6rem; border-radius: calc(var(--sav-radius) - 2px); cursor: pointer; user-select: none; }
       .opt::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_ob, transparent); transform: rotate(${TILT}); }
       .opt.active { --_ob: var(--sav-color-surface-2); }
+      @media (forced-colors: active) { .opt.active { forced-color-adjust: none; --_ob: Highlight; color: HighlightText; } }
       .opt[aria-selected="true"] { font-weight: var(--sav-font-weight-semibold); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)); }
       .opt[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
       .opt .ck { width: 1em; height: 1em; flex: none; visibility: hidden; }
@@ -2383,7 +2667,7 @@
         border-radius: calc(var(--sav-radius) * .55); background: var(--sav-color-input-bg); transform: rotate(var(--sav-knob-tilt, 0deg));
         transition: background calc(var(--sav-duration) * var(--sav-motion, 1)), border-color calc(var(--sav-duration) * var(--sav-motion, 1)), transform calc(.2s * var(--sav-motion, 1)) var(--sav-easing); }
       :host([multiple]) .opt:hover .ck { border-color: var(--sav-color-primary); }
-      :host([multiple]) .opt[aria-selected="true"] .ck { background: var(--sav-color-primary); border-color: var(--sav-color-primary); color: var(--sav-color-on-primary); transform: rotate(calc(var(--sav-knob-tilt, 0deg) * -.5)); }
+      :host([multiple]) .opt[aria-selected="true"] .ck { background: var(--sav-color-primary); border-color: var(--sav-color-primary); --_txt: var(--sav-color-on-primary); color: var(--sav-color-on-primary); transform: rotate(calc(var(--sav-knob-tilt, 0deg) * -.5)); }
       :host([multiple]) .opt .ck * { stroke-width: 3; }
       :host([multiple]) .opt:not([aria-selected="true"]) .ck * { visibility: hidden; }
       .opt-l { flex: 1; min-width: 0; }
@@ -2396,7 +2680,7 @@
       .opt[hidden], .grp[hidden] { display: none; }
       .empty { padding: .8rem .6rem; color: var(--sav-color-text-muted); font-size: var(--sav-font-size-sm); }
       /* auto-text: black or white, whichever is readable on what is behind the text */
-      :host([auto-text][multiple]) .opt[aria-selected="true"] .ck { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}[multiple]) .opt[aria-selected="true"] .ck { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; } }
     `];
     static get observedAttributes() { return [...SavPicker.observedAttributes, 'multiple', 'searchable', 'max-chips', 'select-all']; }
     init() {
@@ -2440,7 +2724,7 @@
       const opt = (v) => this.opts.find((o) => o.value === v) || { value: v, label: v };
       if (!this.multiple) return `<span class="val">${this.valueInner(opt(this._values[0]))}</span>`;
       const max = Number(this.getAttribute('max-chips')) || 3;
-      const chips = this._values.slice(0, max).map((v) => `<span class="chip">${this.valueInner(opt(v))}<span class="x" data-rm="${esc(v)}" role="button" aria-label="${esc(T(this, 'Remove {name}', { name: label(v) }))}">${svgIcon('x')}</span></span>`).join('');
+      const chips = this._values.slice(0, max).map((v) => `<span class="chip">${this.valueInner(opt(v))}<span class="x" data-rm="${esc(v)}" aria-hidden="true" title="${esc(T(this, 'Remove {name}', { name: label(v) }))}">${svgIcon('x')}</span></span>`).join('');
       return chips + (this._values.length > max ? `<span class="more">+${this._values.length - max}</span>` : '');
     }
     /** The list has a search field on top: with searchable. */
@@ -2457,7 +2741,7 @@
       });
       html += `</div><div class="empty" hidden>${esc(this.getAttribute('empty-text') || T(this, 'No results'))}</div>`;
       const body = this.$('.body');
-      body.innerHTML = html;
+      setHTML(body, html);
       body.querySelectorAll('.opt').forEach((el) => tiltWatch(el));
       const list = body.querySelector('.list');
       list.addEventListener('click', (e) => { const el = e.target.closest('.opt'); if (el) this.pick(Number(el.dataset.i)); });
@@ -2498,13 +2782,16 @@
       else if (e.key === 'ArrowUp') n = opts[Math.max(cur - 1, 0)];
       else if (e.key === 'Home' && !this.$('.search input')) n = opts[0];
       else if (e.key === 'End' && !this.$('.search input')) n = opts[opts.length - 1];
+      else if (TypeAhead.isChar(e) && !this.$('.search input') && (e.key !== ' ' || this.ta.typing)) { e.preventDefault(); this.typeAhead(e.key); return; }
       else if (e.key === 'Enter' || (e.key === ' ' && !this.$('.search input'))) { e.preventDefault(); if (cur >= 0) this.pick(Number(opts[cur].dataset.i)); return; }
       else if (e.key === 'Tab') { this.hide(); return; }
-      else if (e.key.length === 1 && !this.$('.search input')) { // type-ahead
-        const k = e.key.toLowerCase();
-        n = opts.slice(cur + 1).concat(opts.slice(0, cur + 1)).find((el) => this.opts[el.dataset.i].label.toLowerCase().startsWith(k));
-      }
       if (n) { e.preventDefault(); this.setActive(n); }
+    }
+    get ta() { return (this._ta ||= new TypeAhead()); }
+    /** Type-ahead in the open list: the first option whose name starts with what was typed becomes the active one. */
+    typeAhead(key) {
+      const opts = this.visibleOpts(), i = this.ta.find(key, opts.map((el) => this.opts[el.dataset.i].label), opts.indexOf(this.$('.opt.active')));
+      if (i >= 0) this.setActive(opts[i]);
     }
     /** select-all: every option that can be chosen, or none when they all are already (also Ctrl/⌘+A in the list) */
     toggleAll() {
@@ -2517,7 +2804,7 @@
     syncAll() {
       const b = this.$('.all'); if (!b) return;
       const can = this.opts.filter((o) => !o.disabled).map((o) => o.value), all = can.length && can.every((v) => this._values.includes(v));
-      b.innerHTML = `${svgIcon(all ? 'x' : 'check')}<span>${esc(all ? this.getAttribute('clear-all-label') || T(this, 'Clear all') : this.getAttribute('select-all-label') || T(this, 'Select all'))}</span>`;
+      setHTML(b, `${svgIcon(all ? 'x' : 'check')}<span>${esc(all ? this.getAttribute('clear-all-label') || T(this, 'Clear all') : this.getAttribute('select-all-label') || T(this, 'Select all'))}</span>`);
     }
     pick(i) {
       const o = this.opts[i];
@@ -2533,17 +2820,38 @@
         this.hide();
       }
     }
-    triggerKey(e) { // arrows on the closed field change a single value directly
-      if (this.multiple || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    triggerKey(e) {
+      if (this.open || this.isDisabled) return false;
+      // typing on the closed field, as in the select of the browser
+      if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) {
+        if (this.readonly) return false;
+        e.preventDefault();
+        if (this.hasSearch()) { // the list opens and what was typed goes into its search
+          if (e.key === ' ') return true;
+          this.show();
+          const inp = this.$('.search input');
+          if (inp) { inp.value = e.key; this.filter(inp.value); }
+          return true;
+        }
+        if (this.multiple) { this.show(); if (this.open) this.typeAhead(e.key); return true; } // the list opens on the first match
+        // a single value changes at once to the first option whose name starts with what was typed
+        const ok = this.opts.filter((o) => !o.disabled), i = this.ta.find(e.key, ok.map((o) => o.label), ok.findIndex((o) => o.value === this._values[0]));
+        if (i >= 0) this.setValue([ok[i].value], true);
+        return true;
+      }
+      this.ta.reset();
+      // arrows on the closed field change a single value directly
+      if (this.multiple || this.readonly || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return false;
       const ok = this.opts.filter((o) => !o.disabled), i = ok.findIndex((o) => o.value === this._values[0]);
       const n = ok[Math.max(0, Math.min(ok.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))];
       if (n) { e.preventDefault(); this.setValue([n.value], true); }
+      return !!n;
     }
     nativeHtml() { return `<select class="native" tabindex="-1" aria-hidden="true" ${this.hasAttribute('multiple') ? 'multiple' : ''}></select>`; }
     syncNative() {
       const n = this.native; if (!n) return;
       n.multiple = this.multiple;
-      n.innerHTML = (this.multiple ? '' : `<option value="">${esc(this.getAttribute('placeholder') || '')}</option>`) + this.opts.map((o) => `<option value="${esc(o.value)}" ${o.disabled ? 'disabled' : ''}>${esc(o.label)}</option>`).join('');
+      setHTML(n, (this.multiple ? '' : `<option value="">${esc(this.getAttribute('placeholder') || '')}</option>`) + this.opts.map((o) => `<option value="${esc(o.value)}" ${o.disabled ? 'disabled' : ''}>${esc(o.label)}</option>`).join(''));
       this.toNative();
     }
     toNative() { if (this.native) for (const o of this.native.options) o.selected = this._values.includes(o.value); }
@@ -2590,7 +2898,7 @@
     connectedCallback() { this.render(); } changed() { this.render(); }
     render() {
       const code = (this.getAttribute('code') || '').toLowerCase(), label = this.getAttribute('label');
-      this.shadowRoot.innerHTML = flagUrl(code) ? `<img part="image" src="${flagUrl(code)}" alt="${esc(label ?? '')}" loading="lazy" decoding="async">` : '';
+      setHTML(this.shadowRoot, flagUrl(code) ? `<img part="image" src="${flagUrl(code)}" alt="${esc(label ?? '')}" loading="lazy" decoding="async">` : '');
       if (!label) this.setAttribute('aria-hidden', 'true'); else this.removeAttribute('aria-hidden');
     }
   }
@@ -2679,14 +2987,15 @@
       .cell::before { content: ""; position: absolute; inset: 1px; z-index: -1; border-radius: inherit; background: var(--_cb, transparent); transform: rotate(var(--sav-knob-tilt, 0deg)); transition: background calc(var(--sav-duration) * var(--sav-motion, 1)); }
       .cell:hover { --_cb: var(--sav-color-surface-2); }
       .cell.out { color: var(--sav-color-text-muted); opacity: .55; }
-      .cell.today { font-weight: var(--sav-font-weight-bold); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)); }
+      .cell.today { font-weight: var(--sav-font-weight-bold); --_txt: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)); }
       .cell.today::after { content: ""; position: absolute; bottom: 18%; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
-      .cell.sel { color: var(--sav-color-on-primary); font-weight: var(--sav-font-weight-bold); --_cb: var(--sav-color-primary); }
+      .cell.sel { --_txt: var(--sav-color-on-primary); color: var(--sav-color-on-primary); font-weight: var(--sav-font-weight-bold); --_cb: var(--sav-color-primary); }
+      @media (forced-colors: active) { .cell.sel { forced-color-adjust: none; --_cb: Highlight; color: HighlightText; } .cell:disabled { color: GrayText; } }
       .cell:disabled { opacity: .3; cursor: not-allowed; --_cb: transparent; }
       .cell:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 0; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
-      :host([auto-text]) .cell.sel { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; }
-      :host([auto-text]) .cell.today:not(.sel) { --_eb: var(--sav-color-bg); color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .cell.sel { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; } }
+      @media (forced-colors: none) { :host(${AT}) .cell.today:not(.sel) { --_eb: var(--sav-color-bg); color: ${AUTO_TEXT}; } }
       /* mode="datetime": the time under the calendar, hours and minutes typed or moved with the arrows */
       .tm { display: flex; align-items: center; gap: .35rem; margin-top: .55rem; padding-top: .55rem; border-top: 1px solid var(--sav-color-border); }
       .tm-l { flex: 1; font-size: .8rem; font-weight: var(--sav-font-weight-bold); color: var(--sav-color-text-muted); }
@@ -2704,7 +3013,7 @@
     init() {
       this.parse(this.getAttribute('value') || '');
       this.$('.body').addEventListener('click', (e) => this.bodyClick(e));
-      this.$('.body').addEventListener('keydown', (e) => { this.timeKey(e); this.gridKey(e); });
+      this.$('.body').addEventListener('keydown', (e) => { if (this.backKey(e)) return; this.timeKey(e); this.gridKey(e); });
       this.$('.body').addEventListener('input', (e) => this.timeInput(e));
       this.$('.body').addEventListener('focusout', (e) => { const i = e.target.closest?.('.tm input'); if (i && /^\d$/.test(i.value.trim())) i.value = pad(+i.value); });
     }
@@ -2794,11 +3103,13 @@
       // datetime: hours and minutes under the calendar; choosing a day keeps the panel open, Done closes it
       const [hh, mi] = (this.time || this.nowTime()).split(':');
       const time = dt ? `<div class="tm"><span class="tm-l" id="tm-l">${esc(T(this, 'Time'))}</span><input class="hh" inputmode="numeric" maxlength="2" value="${hh}" aria-label="${esc(T(this, 'Hours'))}" aria-describedby="tm-l"><span class="colon" aria-hidden="true">:</span><input class="mi" inputmode="numeric" maxlength="2" value="${mi}" aria-label="${esc(T(this, 'Minutes'))}" aria-describedby="tm-l"></div>` : '';
-      this.$('.body').innerHTML = `<div class="cal-head"><button type="button" class="nav" data-nav="-1" aria-label="${esc(T(this, 'Previous'))}">${svgIcon('chevron-left')}</button>
+      setHTML(this.$('.body'), `<div class="cal-head"><button type="button" class="nav" data-nav="-1" aria-label="${esc(T(this, 'Previous'))}">${svgIcon('chevron-left')}</button>
         <button type="button" class="cal-title" ${this.view === 'years' ? 'disabled' : ''} aria-live="polite">${esc(title)}</button>
         <button type="button" class="nav" data-nav="1" aria-label="${esc(T(this, 'Next'))}">${svgIcon('chevron-right')}</button></div>${grid}${time}
-        <div class="foot"><button type="button" class="lnk" data-act="today">${esc(todayLabel)}</button>${this.hasAttribute('clearable') || !this.required ? `<button type="button" class="lnk" data-act="clear">${esc(T(this, 'Clear'))}</button>` : ''}${dt ? `<button type="button" class="lnk done" data-act="done">${esc(T(this, 'Done'))}</button>` : ''}</div>`;
-      const focus = this.$('.cell.sel:not(:disabled)') || this.$(`.cell[data-k="${this.key(this.cur.y, this.cur.m, this.cur.d)}"]`) || this.$('.cell:not(.out):not(:disabled)');
+        <div class="foot"><button type="button" class="lnk" data-act="today">${esc(todayLabel)}</button>${this.hasAttribute('clearable') || !this.required ? `<button type="button" class="lnk" data-act="clear">${esc(T(this, 'Clear'))}</button>` : ''}${dt ? `<button type="button" class="lnk done" data-act="done">${esc(T(this, 'Done'))}</button>` : ''}</div>`);
+      // the chosen one, else the day, month or year the calendar is on (not the first of the page)
+      const focus = this.$('.cell.sel:not(:disabled)') || this.$(`.cell[data-k="${this.key(this.cur.y, this.cur.m, this.cur.d)}"]:not(:disabled)`)
+        || this.$(`.cell[data-month="${this.cur.m}"]:not(:disabled)`) || this.$(`.cell[data-year="${this.cur.y}"]:not(:disabled)`) || this.$('.cell:not(.out):not(:disabled)');
       if (focus) focus.tabIndex = 0;
     }
     focusInitial() { (this.$('.cell[tabindex="0"]') || this.$('.cal-title')).focus({ preventScroll: true }); }
@@ -2867,31 +3178,117 @@
         this.timeInput(e);
       } else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (this.readTime()) this.hide(); }
     }
+    /**
+     * The keys in the calendar (one Tab stop; Enter or Space chooses).
+     * Days: ← → a day, ↑ ↓ a week, Home and End the first and the last day of the week, PageUp and PageDown a month,
+     * with Shift a year. Months and years: ← → ↑ ↓ move in the grid and go on into the year (or the 12 years) before or after,
+     * Home and End the first and the last, PageUp and PageDown the year (or the 12 years) before or after, and type-ahead
+     * reaches a month by its name ("ott" → ottobre) or a year by its digits. Dates out of min/max are never reached: the focus
+     * stops at the nearest one in range.
+     */
     gridKey(e) {
       const cell = e.target.closest?.('.cell');
-      if (!cell) return;
-      const cells = this.$$('.cell'), i = cells.indexOf(cell), cols = this.view === 'days' ? 7 : 3;
-      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[e.key];
-      if (step && this.view === 'days') {
-        e.preventDefault();
-        const dt = new Date(Date.UTC(...cell.dataset.k.split('-').map((n, j) => (j === 1 ? n - 1 : +n))));
-        dt.setUTCDate(dt.getUTCDate() + step);
-        this.moveTo(dt);
-      } else if (step) {
-        e.preventDefault();
-        const n = cells[Math.max(0, Math.min(cells.length - 1, i + step))];
-        cells.forEach((c) => (c.tabIndex = -1)); n.tabIndex = 0; n.focus();
-      } else if ((e.key === 'PageUp' || e.key === 'PageDown') && this.view === 'days') {
-        e.preventDefault();
-        const [yy, mm, dd] = cell.dataset.k.split('-').map(Number);
-        this.moveTo(new Date(Date.UTC(yy, mm - 1 + (e.key === 'PageDown' ? 1 : -1), dd)));
+      if (!cell || e.ctrlKey || e.metaKey || e.altKey) return;
+      // T, or the first letter of "Today" in the language of the field (O for Oggi), goes to today
+      if (this.view === 'days' && TypeAhead.isChar(e) && ['t', foldText(T(this, 'Today'))[0]].includes(foldText(e.key))) {
+        e.preventDefault(); this.ta.reset();
+        const t = new Date(); this.moveTo(new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())));
+        return;
       }
+      if (!TypeAhead.isChar(e)) this.ta.reset();
+      else if (e.key !== ' ') { e.preventDefault(); this.typeIn(cell, e.key); return; }
+      if (this.view === 'days') {
+        const [yy, mm, dd] = cell.dataset.k.split('-').map(Number);
+        const wd = (new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay() - this.firstDay() + 7) % 7; // place in the week shown
+        const page = e.shiftKey ? 12 : 1;
+        const to = {
+          ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [0, 7], ArrowUp: [0, -7], Home: [0, -wd], End: [0, 6 - wd],
+          PageDown: [page, 0], PageUp: [-page, 0],
+        }[e.key];
+        if (!to) return;
+        e.preventDefault();
+        // a month later on the 31st: the last day of that month (31 January → 28 February, not 3 March)
+        const last = new Date(Date.UTC(yy, mm - 1 + to[0] + 1, 0)).getUTCDate();
+        this.moveTo(new Date(Date.UTC(yy, mm - 1 + to[0], Math.min(dd, last) + to[1])));
+        return;
+      }
+      // months and years: a flat list of 12 cells per page, 3 per row
+      const years = this.view === 'years', cells = this.$$('.cell'), i = cells.indexOf(cell);
+      const val = (c) => (years ? Number(c.dataset.year) : Number(c.dataset.month));
+      // as one number: a month counted from year 0 (y * 12 + m - 1), or a year
+      const n = years ? val(cell) : this.cur.y * 12 + val(cell) - 1, per = 12;
+      const move = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3, PageDown: per, PageUp: -per }[e.key];
+      let target = null;
+      if (move) target = n + move;
+      else if (e.key === 'Home') target = n - i;
+      else if (e.key === 'End') target = n - i + cells.length - 1;
+      else return;
+      e.preventDefault();
+      this.moveToCell(target);
     }
-    moveTo(dt) {
-      this.cur = { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+    get ta() { return (this._ta ||= new TypeAhead()); }
+    /** Escape in the months or the years (opened from the title) goes back to the view below instead of closing the panel:
+        years → months → days. In the view the field starts from, Escape closes it as usual. */
+    backKey(e) {
+      if (e.key !== 'Escape') return false;
+      const base = { month: 'months', year: 'years' }[this.mode] || 'days', order = ['days', 'months', 'years'];
+      if (order.indexOf(this.view) <= order.indexOf(base)) return false;
+      e.preventDefault(); e.stopPropagation();
+      this.view = order[order.indexOf(this.view) - 1];
+      this.renderBody();
+      this.focusInitial();
+      return true; // the key is used: the cell it was pressed on is gone
+    }
+    /**
+     * Type-ahead in the calendar: a day of the month shown by its number ("1" then "5" → the 15th), a month by its name
+     * ("ott" → ottobre), a year by its digits. Days of the months around and dates out of min/max are not reached.
+     */
+    typeIn(cell, key) {
+      const cells = this.$$('.cell'), ok = cells.filter((c) => !c.disabled && !c.classList.contains('out'));
+      const k = this.ta.find(key, ok.map((c) => c.textContent), ok.indexOf(cell), { numbers: this.view !== 'months' });
+      if (k < 0) return;
+      const to = ok[k];
+      if (to.dataset.k) { const [y, m, d] = to.dataset.k.split('-').map(Number); this.cur = { y, m, d }; } // the day stays the current one when the month is drawn again
+      cells.forEach((c) => (c.tabIndex = -1));
+      to.tabIndex = 0;
+      to.focus();
+    }
+    /** Typing on the closed field opens the calendar and goes on there: "15" reaches the 15th of the month shown. */
+    triggerKey(e) {
+      if (this.open || this.isDisabled || this.readonly || !TypeAhead.isChar(e) || e.key === ' ') return false;
+      e.preventDefault();
+      this.show();
+      if (!this.open) return true; // the phone's own picker (native), or sav-show was cancelled
+      this.ta.reset();
+      const cell = this.shadowRoot.activeElement?.closest?.('.cell');
+      if (cell) this.typeIn(cell, e.key);
+      return true;
+    }
+    /** Months and years: the focus goes to month (y * 12 + m - 1) or year n, on another page if needed; out of min/max it
+        stops at the nearest one in range. */
+    moveToCell(n) {
+      const years = this.view === 'years';
+      const num = (v) => { if (!v) return null; const [y, m] = v.split('-').map(Number); return years ? y : y * 12 + (m || 1) - 1; };
+      const min = num(this.getAttribute('min')), max = num(this.getAttribute('max'));
+      if (min !== null && n < min) n = min;
+      if (max !== null && n > max) n = max;
+      if (years) this.cur.y = n; else { this.cur.y = Math.floor(n / 12); this.cur.m = (n % 12) + 1; }
       this.renderBody();
       this.$$('.cell').forEach((c) => (c.tabIndex = -1));
-      const c = this.$(`.cell[data-k="${this.key(this.cur.y, this.cur.m, this.cur.d)}"]`);
+      const c = this.$(years ? `.cell[data-year="${n}"]` : `.cell[data-month="${(n % 12) + 1}"]`);
+      if (c) { c.tabIndex = 0; c.focus(); }
+    }
+    /** Days: the focus goes to the day dt (another month is drawn if needed); a day out of min/max becomes the nearest one in range. */
+    moveTo(dt) {
+      const min = this.getAttribute('min')?.slice(0, 10), max = this.getAttribute('max')?.slice(0, 10);
+      let k = this.key(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+      if (min && k < min) k = min;
+      if (max && k > max) k = max;
+      const [y, m, d] = k.split('-').map(Number);
+      this.cur = { y, m, d };
+      this.renderBody();
+      this.$$('.cell').forEach((c) => (c.tabIndex = -1));
+      const c = this.$(`.cell[data-k="${k}"]`);
       if (c) { c.tabIndex = 0; c.focus(); }
     }
     nativeHtml() {
@@ -2918,10 +3315,11 @@
       .t { position: relative; isolation: isolate; display: block; width: 100%; padding: .45rem 0; border: 0; background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; text-align: center; cursor: pointer; border-radius: var(--sav-radius-sm); scroll-snap-align: center; }
       .t::before { content: ""; position: absolute; inset: 1px 2px; z-index: -1; border-radius: inherit; background: var(--_cb, transparent); transform: rotate(var(--sav-knob-tilt, 0deg)); }
       .t:hover { --_cb: var(--sav-color-surface-2); }
-      .t.sel { color: var(--sav-color-on-primary); font-weight: var(--sav-font-weight-bold); --_cb: var(--sav-color-primary); }
+      .t.sel { --_txt: var(--sav-color-on-primary); color: var(--sav-color-on-primary); font-weight: var(--sav-font-weight-bold); --_cb: var(--sav-color-primary); }
+      @media (forced-colors: active) { .t.sel { forced-color-adjust: none; --_cb: Highlight; color: HighlightText; } .t:disabled { color: GrayText; } }
       .t:disabled { opacity: .3; cursor: not-allowed; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
-      :host([auto-text]) .t.sel { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .t.sel { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; } }
       /* animation: changes of colour and state ease in (paced by --sav-motion) */
       .t::before { transition: background calc(var(--sav-duration) * var(--sav-motion, 1)); }
       /* the time zone: a short name after the time in the field, a list of zones under the columns */
@@ -2933,6 +3331,7 @@
     init() {
       this.parse(this.getAttribute('value') || '');
       this.$('.body').addEventListener('click', (e) => this.bodyClick(e));
+      this.$('.body').addEventListener('keydown', (e) => this.colKey(e));
       this.$('.body').addEventListener('change', (e) => { if (e.target.classList?.contains('tzs')) this.setZone(e.target.value, true); });
     }
     /**
@@ -2976,31 +3375,114 @@
       try { return esc(new Intl.DateTimeFormat(userLocale(this), { hour: 'numeric', minute: '2-digit', hourCycle: this.h12 ? 'h12' : 'h23', timeZone: 'UTC' }).format(Date.UTC(2000, 0, 1, h, m))) + zone; } catch { return this._v + zone; }
     }
     inRange(t) { const min = this.getAttribute('min'), max = this.getAttribute('max'); return !(min && t < min) && !(max && t > max); }
+    /** True when some time of the hour H is in range (min and max may both fall inside it, e.g. 09:10–09:40). */
+    hourMeetsRange(H) { const min = this.getAttribute('min'), max = this.getAttribute('max'), a = `${pad(H)}:00`, z = `${pad(H)}:59`; return !(min && z < min) && !(max && a > max); }
     renderBody() {
       const [h, m] = (this._v || '').split(':').map(Number);
-      const step = Math.max(1, Number(this.getAttribute('step')) || 5);
+      const step = this.step;
       const hours = this.h12 ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : Array.from({ length: 24 }, (_, i) => i);
       // with no time yet, the period of the current time is already chosen: the hour picked next goes with it
       const pm = this._v ? h >= 12 : this.pendingPm();
       const hourOf = (x) => (this.h12 ? (x % 12) + (pm ? 12 : 0) : x);
       const col = (name, items) => `<div class="col" role="listbox" aria-label="${esc(name)}">${items}</div>`;
       const head = (title) => `<span class="col-h">${esc(title)}</span>`;
-      const hh = hours.map((x) => `<button type="button" class="t${this._v && hourOf(x) === h ? ' sel' : ''}" data-h="${hourOf(x)}">${this.h12 ? x : pad(x)}</button>`).join('');
-      const mm = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step).map((x) => `<button type="button" class="t${this._v && x === m ? ' sel' : ''}" data-m="${x}">${pad(x)}</button>`).join('');
-      const ap = this.h12 ? col(T(this, 'Morning or afternoon'), ['AM', 'PM'].map((x, i) => `<button type="button" class="t${(i === 1) === pm ? ' sel' : ''}" data-ap="${i}">${x}</button>`).join('')) : '';
-      this.$('.body').innerHTML = `<div class="cols-h" aria-hidden="true">${head(T(this, 'Hour'))}${head(T(this, 'Min'))}${this.h12 ? head(T(this, 'AM/PM')) : ''}</div>
+      // each time is an option of its column: the chosen one is aria-selected, and only one per column takes the Tab key (colKey)
+      // with min or max, what is out of range is disabled (the arrows skip it): an hour when none of its minutes is in range,
+      // minutes when the chosen hour with them is out of range
+      const opt = (sel, data, text, off) => `<button type="button" class="t${sel ? ' sel' : ''}" role="option" aria-selected="${sel}" tabindex="-1" ${data}${off ? ' disabled' : ''}>${text}</button>`;
+      const hh = hours.map((x) => opt(!!this._v && hourOf(x) === h, `data-h="${hourOf(x)}"`, this.h12 ? x : pad(x), !this.hourMeetsRange(hourOf(x)))).join('');
+      const mm = Array.from({ length: Math.ceil(60 / step) }, (_, i) => i * step).map((x) => opt(!!this._v && x === m, `data-m="${x}"`, pad(x), !!this._v && !this.inRange(`${pad(h)}:${pad(x)}`))).join('');
+      const ap = this.h12 ? col(T(this, 'Morning or afternoon'), ['AM', 'PM'].map((x, i) => opt((i === 1) === pm, `data-ap="${i}"`, x)).join('')) : '';
+      setHTML(this.$('.body'), `<div class="cols-h" aria-hidden="true">${head(T(this, 'Hour'))}${head(T(this, 'Min'))}${this.h12 ? head(T(this, 'AM/PM')) : ''}</div>
         <div class="cols">${col(T(this, 'Hours'), hh)}${col(T(this, 'Minutes'), mm)}${ap}</div>
         ${this.hasAttribute('time-zone-select') ? `<div class="tzrow"><sav-select class="tzs" size="sm" searchable label="${esc(T(this, 'Time zone'))}" value="${esc(this.timeZone)}">${this.zoneOptions()}</sav-select></div>` : ''}
-        <div class="foot"><button type="button" class="lnk" data-act="now">${esc(T(this, 'Now'))}</button><button type="button" class="lnk" data-act="done">${esc(T(this, 'Done'))}</button></div>`;
+        <div class="foot"><button type="button" class="lnk" data-act="now">${esc(T(this, 'Now'))}</button><button type="button" class="lnk" data-act="done">${esc(T(this, 'Done'))}</button></div>`);
+      // one Tab stop per column: its chosen time, else its first
+      this.$$('.col').forEach((c) => { const t = c.querySelector('.t.sel:not(:disabled)') || c.querySelector('.t:not(:disabled)'); if (t) t.tabIndex = 0; });
       requestAnimationFrame(() => this.$$('.col .t.sel').forEach((b) => b.scrollIntoView({ block: 'center' })));
+    }
+    get step() { return Math.max(1, Number(this.getAttribute('step')) || 5); }
+    get ta() { return (this._ta ||= new TypeAhead()); }
+    /**
+     * The keys in a column (a listbox): ↑ ↓ choose the time before or after (round the column), PageUp and PageDown move by
+     * 6 hours or by about 10 minutes, Home and End go to the first and the last; ← → go to the column beside it; digits (and
+     * A or P) reach a time by type-ahead ("1" then "4" → 14); Enter keeps the time and closes. The chosen time follows the focus,
+     * like the arrows of a time field.
+     */
+    colKey(e) {
+      const b = e.target.closest?.('.col .t'); if (!b || e.ctrlKey || e.metaKey || e.altKey) return;
+      const col = b.parentElement, cols = this.$$('.cols .col'), list = [...col.querySelectorAll('.t:not(:disabled)')], i = list.indexOf(b), n = list.length;
+      const page = b.dataset.m !== undefined ? Math.max(1, Math.round(10 / this.step)) : 6;
+      // type-ahead makes words within one column: another key starts a new one (and another column, in typeIn)
+      if (!TypeAhead.isChar(e)) this.ta.reset();
+      const move = { ArrowDown: 1, ArrowUp: -1, PageDown: page, PageUp: -page }[e.key];
+      let to = null;
+      if (move && n) to = list[(((i + move) % n) + n) % n];
+      else if (e.key === 'Home') to = list[0];
+      else if (e.key === 'End') to = list[n - 1];
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const c = cols[cols.indexOf(col) + (e.key === 'ArrowRight' ? 1 : -1)];
+        (c?.querySelector('.t[tabindex="0"]') || c?.querySelector('.t'))?.focus();
+        return;
+      } else if (e.key === 'Enter') { e.preventDefault(); if (!b.classList.contains('sel')) this.press(b); this.hide(); return; }
+      else if (TypeAhead.isChar(e) && e.key !== ' ') { e.preventDefault(); this.typeIn(b, e.key); return; }
+      else return;
+      e.preventDefault();
+      if (!to) return;
+      this.goTo(to);
+    }
+    /** The focus goes to a time of a column, and it is chosen (the chosen time follows the focus). */
+    goTo(to) {
+      to.parentElement.querySelectorAll('.t').forEach((x) => (x.tabIndex = -1));
+      to.tabIndex = 0;
+      to.focus();
+      this.press(to);
+    }
+    /**
+     * Type-ahead in a column: hours and minutes by their digits ("9" → 09, "1" then "4" → 14, "5" then "5" → 55), AM and PM
+     * by their letter. ":" or "." goes on to the next column, so "14:30" can be typed in one go.
+     */
+    typeIn(b, key) {
+      const col = b.parentElement, cols = this.$$('.cols .col');
+      if (key === ':' || key === '.') {
+        const c = cols[cols.indexOf(col) + 1];
+        (c?.querySelector('.t[tabindex="0"]') || c?.querySelector('.t'))?.focus();
+        this.ta.reset();
+        return;
+      }
+      if (this._taCol !== col.getAttribute('aria-label')) this.ta.reset();
+      this._taCol = col.getAttribute('aria-label');
+      const list = [...col.querySelectorAll('.t:not(:disabled)')];
+      const to = list[this.ta.find(key, list.map((x) => x.textContent), list.indexOf(b), { numbers: b.dataset.ap === undefined })];
+      if (to) this.goTo(to);
+    }
+    /** Typing on the closed field opens the panel and goes on in the hours: "14:30" sets the time. */
+    triggerKey(e) {
+      if (this.open || this.isDisabled || this.readonly || !TypeAhead.isChar(e) || e.key === ' ') return false;
+      e.preventDefault();
+      this.show();
+      if (!this.open) return true; // the phone's own picker (native), or sav-show was cancelled
+      this.ta.reset();
+      const b = this.shadowRoot.activeElement?.closest?.('.col .t');
+      if (b) this.typeIn(b, e.key);
+      return true;
     }
     /** 12 hours with no time yet: the period chosen so far (AM or PM), at first the one of the current time */
     pendingPm() { return this._pm ?? new Date().getHours() >= 12; }
     focusInitial() { (this.$('.t.sel[data-h]') || this.$('.t[data-h]')).focus({ preventScroll: true }); }
-    bodyClick(e) {
-      const b = e.target.closest('button'); if (!b) return;
+    bodyClick(e) { const b = e.target.closest('button'); if (b) this.press(b); }
+    /** After the columns are drawn again, the focus goes back to the same time (it was on the button that was replaced). */
+    refocus(b, had) {
+      if (!had || !this.open) return;
+      const k = ['h', 'm', 'ap'].find((x) => b.dataset[x] !== undefined);
+      if (k) this.$(`.col .t[data-${k}="${b.dataset[k]}"]`)?.focus({ preventScroll: true });
+    }
+    /** A time (an hour, minutes, AM or PM) or a link of the foot (Now, Done) is chosen: by a click or by the keys. */
+    press(b) {
+      const had = this.shadowRoot.activeElement === b;
       // no time yet: AM or PM only chooses the period, the time comes with the hour or the minutes
-      if (!this._v && b.dataset.ap !== undefined) { this._pm = b.dataset.ap === '1'; this.renderBody(); this.$(`.t[data-ap="${b.dataset.ap}"]`)?.focus({ preventScroll: true }); return; }
+      if (!this._v && b.dataset.ap !== undefined) { this._pm = b.dataset.ap === '1'; this.renderBody(); this.refocus(b, true); return; }
       let [h, m] = (this._v || (this.h12 && this.pendingPm() ? '12:00' : '00:00')).split(':').map(Number);
       if (b.dataset.h !== undefined) h = Number(b.dataset.h);
       if (b.dataset.m !== undefined) m = Number(b.dataset.m);
@@ -3010,15 +3492,20 @@
         try { const p = new Intl.DateTimeFormat('en-GB', { timeZone: this.timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(n); h = +p.find((x) => x.type === 'hour').value % 24; m = +p.find((x) => x.type === 'minute').value; } catch { /* the device's */ }
       }
       if (b.dataset.act === 'done') { this.hide(); return; }
-      const t = `${pad(h)}:${pad(m)}`;
+      let t = `${pad(h)}:${pad(m)}`;
+      // an hour in range with minutes that are not (min 09:30, 10:15 → 09): the nearest time of that hour in range
+      if (!this.inRange(t) && b.dataset.h !== undefined && this.hourMeetsRange(h)) {
+        const min = this.getAttribute('min'), max = this.getAttribute('max');
+        t = min && t < min ? min.slice(0, 5) : max && t > max ? max.slice(0, 5) : t;
+      }
       if (!this.inRange(t)) return;
       const before = this._v;
       this.parse(t); this.refresh();
       if (before !== this._v) this.emit('input');
       this._changed = true;
-      const keep = this.$('.cols')?.scrollTop;
       this.renderBody();
       if (b.dataset.act === 'now') this.hide();
+      else this.refocus(b, had);
     }
     onClose() { if (this._changed) { this._changed = false; this.emit('change'); this.markTouched(); } }
     nativeHtml() { return '<input class="native" type="time" tabindex="-1" aria-hidden="true">'; }
@@ -3042,7 +3529,7 @@
       input:checked, input:indeterminate { transform: rotate(calc(var(--sav-knob-tilt, 0deg) * -.5)); }
       input:hover { border-color: var(--sav-ink-border, var(--_c)); box-shadow: ${INK_DROP('3px')}; }
       input:checked, input:indeterminate { background: var(--_c); border-color: var(--sav-ink-border, var(--_c)); }
-      .mark { position: absolute; inset: 0; margin: auto; width: 75%; height: 75%; color: var(--_on); pointer-events: none; opacity: 0; transform: scale(.6); transition: opacity calc(var(--sav-duration) * var(--sav-motion, 1)), transform calc(var(--sav-duration) * var(--sav-motion, 1)) var(--sav-easing); }
+      .mark { position: absolute; inset: 0; margin: auto; width: 75%; height: 75%; --_txt: var(--_on); color: var(--_on); pointer-events: none; opacity: 0; transform: scale(.6); transition: opacity calc(var(--sav-duration) * var(--sav-motion, 1)), transform calc(var(--sav-duration) * var(--sav-motion, 1)) var(--sav-easing); }
       .mark * { stroke-width: 3; }
       input:checked ~ .tick, input:indeterminate ~ .dash { opacity: 1; transform: none; }
       input:indeterminate ~ .tick { opacity: 0; }
@@ -3051,13 +3538,13 @@
       .help:empty { display: none; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: var(--_c); }
-      :host(:is([auto-text], [data-auto-text])) .mark { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT_ITEM}) .mark { color: ${AUTO_TEXT}; } }
     `];
     static get observedAttributes() { return [...FC, 'checked', 'indeterminate', 'value', 'help']; }
     static ROLE = 'checkbox';
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = this.template();
+      setHTML(this.shadowRoot, this.template());
       const input = (this.native = this.$('input'));
       this._default = this.hasAttribute('checked');
       input.checked = this._default;
@@ -3120,6 +3607,13 @@
       .thumb { position: absolute; top: 3px; left: 3px; box-sizing: border-box; width: calc(var(--_th) - 6px); height: calc(var(--_th) - 6px); border-radius: var(--sav-knob-radius, 50%); background: var(--sav-switch-thumb-bg, #fff); border: var(--sav-switch-thumb-border, 0);
                box-shadow: var(--sav-switch-thumb-shadow, 0 1px 3px rgb(0 0 0 / .25)); pointer-events: none; transform: rotate(var(--sav-knob-tilt, 0deg)); transition: transform calc(var(--sav-duration) * var(--sav-motion, 1)) var(--sav-easing); }
       input:checked + .thumb { transform: translateX(calc(var(--_w) - var(--_th))) rotate(calc(var(--sav-knob-tilt, 0deg) * -1)); }
+      @media (forced-colors: active) {
+        input { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; box-shadow: none; }
+        .thumb { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+        input:checked { background: Highlight; border-color: Highlight; } input:checked + .thumb { background: HighlightText; }
+        :host([disabled]) input { border-color: GrayText; } :host([disabled]) .thumb { background: GrayText; }
+        :host([disabled]) input:checked { background: GrayText; } :host([disabled]) input:checked + .thumb { background: Canvas; }
+      }
       .help { display: block; font-size: var(--sav-font-size-sm); color: var(--sav-color-text-muted); margin: .15rem 0 0 calc(var(--_w) + .6rem); }
       .help:empty { display: none; }
     `];
@@ -3138,7 +3632,7 @@
       :host([disabled]) .row { opacity: .55; cursor: not-allowed; }
       .dot { flex: none; position: relative; width: var(--_box); height: var(--_box); margin-top: calc((1.4em - var(--_box)) / 2); border-radius: var(--sav-knob-radius, 50%); transform: rotate(var(--sav-knob-tilt, 0deg));
              border: calc(var(--sav-border-width) + .5px) solid var(--sav-color-border-strong); background: var(--sav-color-input-bg); box-shadow: ${INK_DROP()}; transition: box-shadow calc(var(--sav-duration) * var(--sav-motion, 1)), border-color calc(var(--sav-duration) * var(--sav-motion, 1)), background calc(var(--sav-duration) * var(--sav-motion, 1)); }
-      .dot::after { content: ""; position: absolute; inset: 0; margin: auto; width: 42%; height: 42%; border-radius: var(--sav-knob-radius, 50%); background: var(--_on); transform: scale(0); transition: transform calc(var(--sav-duration) * var(--sav-motion, 1)) var(--sav-easing); }
+      .dot::after { content: ""; position: absolute; inset: 0; margin: auto; width: 42%; height: 42%; border-radius: var(--sav-knob-radius, 50%); --_txt: var(--_on); background: var(--_on); transform: scale(0); transition: transform calc(var(--sav-duration) * var(--sav-motion, 1)) var(--sav-easing); }
       .row:hover .dot { border-color: var(--sav-ink-border, var(--_c)); box-shadow: ${INK_DROP('3px')}; }
       :host([checked]) .dot { background: var(--_c); border-color: var(--sav-ink-border, var(--_c)); }
       :host([checked]) .dot::after { transform: scale(1); }
@@ -3157,7 +3651,7 @@
       :host([data-appearance="buttons"]) .lb { display: inline-flex; align-items: center; gap: .4em; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: var(--_c); }
-      :host(:is([auto-text], [data-auto-text])) .dot::after { background: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT_ITEM}) .dot::after { background: ${AUTO_TEXT}; } }
       /* the mark of the chosen option (mark, or data-mark from the group): fill (the default) fills the shape;
          dot fills it with a small mark inside; ring keeps it light, with a coloured border and a mark in the middle */
       :host([data-m="fill"]) .dot::after { display: none; }
@@ -3194,7 +3688,7 @@
     `];
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = '<span class="cb" part="back"></span><div class="row" part="base"><span class="media" part="media"><slot name="media"></slot></span><span class="dot" part="control"></span><span class="lb" part="label"><slot></slot><span class="desc" part="description"><slot name="description"></slot></span></span></div>';
+        setHTML(this.shadowRoot, '<span class="cb" part="back"></span><div class="row" part="base"><span class="media" part="media"><slot name="media"></slot></span><span class="dot" part="control"></span><span class="lb" part="label"><slot></slot><span class="desc" part="description"><slot name="description"></slot></span></span></div>');
         // cards: the picture and the line under the name show only when they are given
         const row = this.$('.row'), parts = () => { row.classList.toggle('has-media', this.hasSlot('media')); row.classList.toggle('has-desc', this.hasSlot('description')); };
         this.$$('slot[name]').forEach((sl) => sl.addEventListener('slotchange', parts));
@@ -3237,12 +3731,12 @@
     static get observedAttributes() { return [...FC, 'label', 'help', 'value', 'appearance', 'size', 'auto-text', 'mark', 'columns']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<fieldset class="w" part="form-control" role="radiogroup">
+      setHTML(this.shadowRoot, `<fieldset class="w" part="form-control" role="radiogroup">
         <legend class="lbl" part="label"><slot name="label"></slot><span class="lbl-text"></span></legend>
         <div class="items" part="base"><slot></slot></div>
         <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div>
         <input class="native" tabindex="-1" aria-hidden="true">
-      </fieldset>`;
+      </fieldset>`);
       this.native = this.$('.native');
       this._default = this.getAttribute('value') ?? '';
       this._value = this._default;
@@ -3336,6 +3830,12 @@
       input:focus-visible { outline: none; }
       input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 var(--sav-focus-width) var(--sav-color-focus); }
       input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 var(--sav-focus-width) var(--sav-color-focus); }
+      @media (forced-colors: active) {
+        input::-webkit-slider-thumb { forced-color-adjust: none; background: ButtonFace; border-color: ButtonText; box-shadow: none; }
+        input::-moz-range-thumb { forced-color-adjust: none; background: ButtonFace; border-color: ButtonText; box-shadow: none; }
+        input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 var(--sav-focus-width) Highlight; }
+        input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 var(--sav-focus-width) Highlight; }
+      }
   `;
 
   class SavRange extends SavFormControl {
@@ -3348,6 +3848,10 @@
       input { appearance: none; -webkit-appearance: none; width: 100%; height: var(--sav-range-height, .4rem); margin: 0; border-radius: var(--sav-range-radius, var(--sav-radius-pill)); cursor: pointer; background:
               linear-gradient(to right, oklch(from var(--_c) calc(l * var(--sav-indicator-l, 1)) c h) 0 var(--_p, 50%), var(--sav-color-surface-2) var(--_p, 50%) 100%); box-shadow: var(--sav-range-track-shadow, inset 0 0 0 1px var(--sav-color-border)); }
       input:disabled { opacity: .5; cursor: not-allowed; }
+      @media (forced-colors: active) {
+        input { forced-color-adjust: none; background: linear-gradient(to right, Highlight 0 var(--_p, 50%), Canvas var(--_p, 50%) 100%); border: 1px solid CanvasText; box-shadow: none; }
+        input:disabled { background: linear-gradient(to right, GrayText 0 var(--_p, 50%), Canvas var(--_p, 50%) 100%); border-color: GrayText; }
+      }
       .ticks { display: flex; justify-content: space-between; font-size: .75rem; color: var(--sav-color-text-muted); margin-top: .15rem; }
       .ticks:empty { display: none; }
     `];
@@ -3355,12 +3859,12 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('rg');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <div class="head"><label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label><output class="out" part="value" for="${id}"></output></div>
         <div class="track" part="base"><input type="range" part="input" id="${id}"></div>
         <div class="ticks" part="labels"></div>
         <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div>
-      </div>`;
+      </div>`);
       const i = (this.native = this.$('input'));
       i.addEventListener('input', () => this.onValue());
       i.addEventListener('change', () => this.emit('change'));
@@ -3379,7 +3883,7 @@
       i.disabled = this.isDisabled;
       this.syncLabels(this.$('.w'));
       const labels = this.getAttribute('labels');
-      this.$('.ticks').innerHTML = labels ? labels.split(',').map((l) => `<span>${esc(l.trim())}</span>`).join('') : '';
+      setHTML(this.$('.ticks'), labels ? labels.split(',').map((l) => `<span>${esc(l.trim())}</span>`).join('') : '');
       this.onValue();
     }
     onValue() {
@@ -3422,6 +3926,8 @@
       input { position: absolute; inset-inline: 0; top: 50%; transform: translateY(-50%); appearance: none; -webkit-appearance: none; width: 100%; height: var(--sav-range-height, .4rem);
               margin: 0; background: none; pointer-events: none; z-index: 1; }
       input::-moz-range-track { background: none; border: 0; }
+      @media (forced-colors: active) { .rail { border: 1px solid CanvasText; } .fill { forced-color-adjust: none; background: Highlight; }
+        :host([disabled]) .rail { border-color: GrayText; } :host([disabled]) .fill { background: GrayText; } }
       input::-webkit-slider-thumb { pointer-events: auto; cursor: grab; }
       input::-moz-range-thumb { pointer-events: auto; cursor: grab; }
       input:active::-webkit-slider-thumb { cursor: grabbing; }
@@ -3435,13 +3941,13 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('rd');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control" role="group" aria-labelledby="${id}-l">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control" role="group" aria-labelledby="${id}-l">
         <div class="head"><label class="lbl" part="label" id="${id}-l" for="${id}-a"><slot name="label"></slot><span class="lbl-text"></span></label><output class="out" part="value"></output></div>
         <div class="track" part="base"><div class="rail" part="track"><div class="fill" part="fill"></div></div>
           <input type="range" class="a" part="input input-start" id="${id}-a" aria-describedby="${id}-h"><input type="range" class="b" part="input input-end" aria-describedby="${id}-h"></div>
         <div class="ticks" part="labels"></div>
         <div class="help" part="help-text" id="${id}-h"><slot name="help"></slot><span class="help-text"></span></div>
-      </div>`;
+      </div>`);
       const a = (this._a = this.$('.a')), b = (this._b = this.$('.b'));
       this.native = a;
       for (const [el, other] of [[a, b], [b, a]]) {
@@ -3495,7 +4001,7 @@
       b.setAttribute('aria-label', this.getAttribute('end-label') || T(this, 'End'));
       this.syncLabels(this.$('.w'));
       const labels = this.getAttribute('labels');
-      this.$('.ticks').innerHTML = labels ? labels.split(',').map((l) => `<span>${esc(l.trim())}</span>`).join('') : '';
+      setHTML(this.$('.ticks'), labels ? labels.split(',').map((l) => `<span>${esc(l.trim())}</span>`).join('') : '');
       this.onValue();
     }
     get gap() { return Math.max(0, Number(this.getAttribute('min-gap')) || 0); }
@@ -3585,9 +4091,9 @@
     static get observedAttributes() { return [...FC, 'label', 'aria-label', 'help', 'value', 'max', 'readonly']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control"><div class="lbl" part="label"><slot name="label"></slot><span class="lbl-text"></span></div>
+      setHTML(this.shadowRoot, `<div class="w" part="form-control"><div class="lbl" part="label"><slot name="label"></slot><span class="lbl-text"></span></div>
         <div class="stars" part="base" role="slider" tabindex="0"></div>
-        <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div></div>`;
+        <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div></div>`);
       this._value = Number(this.getAttribute('value')) || 0;
       this._default = this._value;
       const stars = this.$('.stars');
@@ -3609,7 +4115,7 @@
     sync() {
       const stars = this.$('.stars'); if (!stars) return;
       const max = this.max || 5, icon = this.getAttribute('icon') || 'star';
-      stars.innerHTML = Array.from({ length: max }, (_, k) => `<span class="s" data-i="${k + 1}">${svgIcon(icon)}${svgIcon(icon, 'full')}</span>`).join('');
+      setHTML(stars, Array.from({ length: max }, (_, k) => `<span class="s" data-i="${k + 1}">${svgIcon(icon)}${svgIcon(icon, 'full')}</span>`).join(''));
       stars.tabIndex = this.isDisabled ? -1 : 0;
       stars.setAttribute('aria-valuemin', '0'); stars.setAttribute('aria-valuemax', String(max));
       // label shows a caption above the stars; aria-label only names them for screen readers (a rating next to a title, in a card…)
@@ -3646,8 +4152,15 @@
     static styles = [FLOAT, `
       :host { display: inline-block; }
       :host([block]) { display: block; }
-      .tip { max-width: var(--max-width, 260px); padding: .4rem .65rem; border: 0; border-radius: var(--sav-radius-sm); background: var(--sav-color-tooltip-bg); color: var(--sav-color-tooltip-text); -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none);
-             font-family: var(--sav-font); font-size: var(--sav-font-size-sm); line-height: 1.4; box-shadow: var(--sav-tooltip-shadow, var(--sav-shadow)); pointer-events: none; overflow: visible; z-index: 2147483001; }
+      .tip { max-width: var(--max-width, 260px); padding: .4rem .65rem; border: 0; border-radius: var(--sav-radius-sm); background: var(--sav-color-tooltip-bg); --_txt: var(--sav-color-tooltip-text); color: var(--sav-color-tooltip-text); -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none);
+             font-family: var(--sav-font); font-size: var(--sav-font-size-sm); line-height: 1.4; box-shadow: var(--sav-tooltip-shadow, var(--sav-shadow)); overflow: visible; z-index: 2147483001; }
+      /* the pointer can go from the element onto the tooltip and stay there to read it (WCAG 1.4.13): an invisible bridge
+         covers the gap between them, so the tooltip does not close on the way */
+      .tip::before { content: ""; position: absolute; }
+      .tip[data-side="top"]::before { left: 0; right: 0; top: 100%; height: 10px; }
+      .tip[data-side="bottom"]::before { left: 0; right: 0; bottom: 100%; height: 10px; }
+      .tip[data-side="left"]::before { top: 0; bottom: 0; left: 100%; width: 10px; }
+      .tip[data-side="right"]::before { top: 0; bottom: 0; right: 100%; width: 10px; }
       /* the arrow is a triangle just outside the body: nothing overlaps, so see-through colours (Glass) stay even */
       .tip::after { content: ""; position: absolute; background: inherit; }
       .tip[data-side="top"]::after { bottom: -6px; left: calc(var(--_ax) - 6px); width: 12px; height: 6px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
@@ -3658,19 +4171,23 @@
       @keyframes sav-tip { from { opacity: 0; transform: scale(.96); } }
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: var(--sav-color-tooltip-bg); }
-      :host([auto-text]) .tip { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .tip { color: ${AUTO_TEXT}; } }
     `];
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('tip');
-      this.shadowRoot.innerHTML = `<slot class="anchor"></slot><div class="tip float" part="body" role="tooltip" id="${id}" ${supportsPopover ? 'popover="manual"' : ''}><slot name="content"></slot><span class="txt"></span></div>`;
+      setHTML(this.shadowRoot, `<slot class="anchor"></slot><div class="tip float" part="body" role="tooltip" id="${id}" ${supportsPopover ? 'popover="manual"' : ''}><slot name="content"></slot><span class="txt"></span></div>`);
       this.sync();
-      const show = () => { clearTimeout(this._h); this._s = setTimeout(() => this.show(), this.delay ?? 150); };
-      const hide = () => { clearTimeout(this._s); this._h = setTimeout(() => this.hide(), 80); };
+      // already open (the pointer came back from the tooltip to the element, or the other way): it only stays open
+      const show = () => { clearTimeout(this._h); if (this.open) return; clearTimeout(this._s); this._s = setTimeout(() => this.show(), this.delay ?? 150); };
+      const hide = (ms) => { clearTimeout(this._s); this._h = setTimeout(() => this.hide(), ms); };
       const trig = (this.getAttribute('trigger') || 'hover focus').split(/\s+/);
-      if (trig.includes('hover')) { this.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && show()); this.addEventListener('pointerleave', hide); }
-      if (trig.includes('focus')) { this.addEventListener('focusin', show); this.addEventListener('focusout', hide); }
-      if (trig.includes('click')) this.addEventListener('click', () => (this.open ? this.hide() : this.show()));
+      // the tooltip is in the shadow of the element: going onto it does not leave the element, and a short wait after leaving
+      // both lets the pointer cross a corner without closing it
+      if (trig.includes('hover')) { this.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && show()); this.addEventListener('pointerleave', () => hide(200)); }
+      if (trig.includes('focus')) { this.addEventListener('focusin', show); this.addEventListener('focusout', () => hide(80)); }
+      // a click on the tooltip itself (to select its words) does not close it
+      if (trig.includes('click')) this.addEventListener('click', (e) => { if (e.composedPath().includes(this.$('.tip'))) return; this.open ? this.hide() : this.show(); });
       this.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open) { e.stopPropagation(); this.hide(); } });
     }
     disconnectedCallback() { this.hide(); }
@@ -3694,6 +4211,9 @@
       this._reflow ||= () => { if (!this.open) return; if (anchorGone(this._anchor)) { this.hide(); return; } place(tip, this._anchor, this.placement || 'top', 8); };
       addEventListener('scroll', this._reflow, true);
       addEventListener('resize', this._reflow);
+      // opened by the pointer, the focus may be anywhere: Escape closes it all the same (WCAG 1.4.13, dismissible)
+      this._esc ||= (e) => { if (e.key === 'Escape' && this.open) this.hide(); };
+      document.addEventListener('keydown', this._esc);
     }
     hide() {
       const tip = this.$('.tip'); if (!tip) return;
@@ -3701,6 +4221,7 @@
       this.removeAttribute('open');
       removeEventListener('scroll', this._reflow, true);
       removeEventListener('resize', this._reflow);
+      if (this._esc) document.removeEventListener('keydown', this._esc);
     }
   }
   props(SavTooltip, { content: String, placement: String, disabled: Boolean, delay: Number });
@@ -3732,12 +4253,12 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('dlg');
-      this.shadowRoot.innerHTML = `<dialog part="panel" aria-labelledby="${id}"><span class="grab" part="handle" aria-hidden="true"></span>
+      setHTML(this.shadowRoot, `<dialog part="panel" aria-labelledby="${id}"><span class="grab" part="handle" aria-hidden="true"></span>
         <header class="head" part="header"><h2 class="title" part="title" id="${id}"><slot name="label"></slot><span class="lt"></span></h2><slot name="header-actions"></slot>
           <button class="x" part="close-button" aria-label="${esc(T(this, 'Close'))}">${svgIcon('x')}</button></header>
         <div class="body" part="body"><slot></slot></div>
         <footer class="foot" part="footer"><slot name="footer"></slot></footer>
-      </dialog>`;
+      </dialog>`);
       const d = (this.dlg = this.$('dialog'));
       tiltWatch(d);
       this.$('.x').addEventListener('click', () => this.requestClose('close-button'));
@@ -3915,7 +4436,7 @@
       super.connectedCallback();
       if (!first) return;
       const foot = this.$('.foot');
-      foot.insertAdjacentHTML('beforeend', '<sav-button class="cancel" part="cancel-button" appearance="outline" variant="neutral" block></sav-button>');
+      insertHTML(foot, 'beforeend', '<sav-button class="cancel" part="cancel-button" appearance="outline" variant="neutral" block></sav-button>');
       this.$('.cancel').addEventListener('click', () => this.requestClose('cancel'));
       const body = this.$('.body');
       body.addEventListener('scroll', () => this.$('.head').classList.toggle('scrolled', body.scrollTop > 2), { passive: true });
@@ -3939,7 +4460,7 @@
       if (style === 'text') { x.textContent = this.getAttribute('close-label') || T(this, 'Done'); x.removeAttribute('aria-label'); }
       else {
         const name = this.getAttribute('close-icon');
-        x.innerHTML = name && name !== 'x' ? `<sav-icon name="${esc(name)}"></sav-icon>` : svgIcon('x');
+        setHTML(x, name && name !== 'x' ? `<sav-icon name="${esc(name)}"></sav-icon>` : svgIcon('x'));
         x.setAttribute('aria-label', this.getAttribute('close-label') || T(this, 'Close'));
       }
       cancel.textContent = this.getAttribute('cancel-label') || T(this, 'Cancel');
@@ -4000,13 +4521,11 @@
       else if (e.key === 'ArrowUp') n = items[(cur - 1 + items.length) % items.length];
       else if (e.key === 'Home') n = items[0];
       else if (e.key === 'End') n = items[items.length - 1];
+      else if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) { e.preventDefault(); n = items[this.ta.find(e.key, items.map(itemText), cur)]; } // type-ahead
       else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.choose(items[cur]); return; }
-      else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { // type-ahead
-        const k = e.key.toLowerCase();
-        n = items.slice(cur + 1).concat(items.slice(0, cur + 1)).find((i) => i.textContent.trim().toLowerCase().startsWith(k));
-      }
       if (n) { e.preventDefault(); this.rove(n); n.focus(); }
     }
+    get ta() { return (this._ta ||= new TypeAhead()); }
     /* drag the handle or the title: down closes (or folds an expanded sheet), up unfolds it with expandable; a tap on the handle toggles it */
     startDrag(e) {
       if (e.button > 0) return;
@@ -4087,11 +4606,14 @@
   /* ================================================================== sav-tabs / sav-tab */
 
   class SavTab extends SavElement {
-    static styles = `:host { display: block; } :host(:not([active])) { display: none; } .p { padding: var(--sav-tab-padding, 1rem 0); }`;
+    static styles = `:host { display: block; } :host(:not([active])) { display: none; } .p { padding: var(--sav-tab-padding, 1rem 0); }
+      :host(:focus-visible) { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; border-radius: var(--sav-radius-sm); }`;
     connectedCallback() {
-      if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = '<div class="p" part="base"><slot></slot></div>';
+      if (!this.shadowRoot.firstChild) setHTML(this.shadowRoot, '<div class="p" part="base"><slot></slot></div>');
       this.setAttribute('role', 'tabpanel');
       if (!this.id) this.id = nextId('tabpanel');
+      // Tab from the tabs reaches the panel, also when nothing inside it takes the focus (WAI-ARIA tabs pattern)
+      if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
     }
     changed() { this.closest('sav-tabs')?.build(); }
   }
@@ -4110,7 +4632,7 @@
       .tab::before { content: ""; position: absolute; inset: 3px 0; z-index: -1; border-radius: inherit; background: var(--_tb, transparent); background-image: var(--_tsh-img, none); box-shadow: var(--_ts, none);
                      transform: rotate(${TILT}); transform-origin: center; transition: background calc(var(--sav-duration) * var(--sav-motion, 1)), box-shadow calc(var(--sav-duration) * var(--sav-motion, 1)), transform calc(.22s * var(--sav-motion, 1)) var(--sav-easing); }
       .tab:hover { color: var(--sav-color-text); }
-      .tab[aria-selected="true"] { color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)); --_tb: var(--sav-tab-active-bg, transparent); }
+      .tab[aria-selected="true"] { --_txt: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)); --_tb: var(--sav-tab-active-bg, transparent); }
       .tab:disabled { opacity: .45; cursor: not-allowed; }
       .tab:focus-visible { outline-offset: -3px; }
       .tab svg, .ti sav-icon { width: 1.1em; height: 1.1em; }
@@ -4131,7 +4653,7 @@
       /* across, the segmented bar is as tall as a field or a button (and as the segmented radio buttons) */
       :host([appearance="segmented"]:not([data-vertical])) .tab { min-height: calc(var(--sav-control-md) - 6px - 2 * var(--sav-border-width)); padding-block: 0; }
       :host([appearance="segmented"]) .tab::before { inset: 0; }
-      :host([appearance="segmented"]) .tab[aria-selected="true"] { color: var(--sav-color-text); --_tb: var(--sav-color-surface); --_tsh-img: var(--sav-sheen, none); --_ts: var(--sav-tab-segment-shadow, var(--sav-shadow-sm)); }
+      :host([appearance="segmented"]) .tab[aria-selected="true"] { --_txt: var(--sav-color-text); color: var(--sav-color-text); --_tb: var(--sav-color-surface); --_tsh-img: var(--sav-sheen, none); --_ts: var(--sav-tab-segment-shadow, var(--sav-shadow-sm)); }
       :host([appearance="segmented"]) .ink { display: none; }
       .rail { display: contents; }
       .fold, .ini, .sd, .tip { display: none; }
@@ -4179,7 +4701,7 @@
       :host([data-vertical][collapsed]) .tab:is(:hover, :focus-visible) { z-index: 3; }
       :host([data-vertical][collapsed]) :is(.tab, .fold):is(:hover, :focus-visible) .tip,
       :host([data-vertical][collapsible]:not([collapse-button="row"])) .fold:is(:hover, :focus-visible) .tip { display: block; position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
-        padding: .35rem .6rem; border-radius: var(--sav-radius-sm); background: var(--sav-color-tooltip-bg); color: var(--sav-color-tooltip-text); box-shadow: var(--sav-tooltip-shadow, var(--sav-shadow));
+        padding: .35rem .6rem; border-radius: var(--sav-radius-sm); background: var(--sav-color-tooltip-bg); --_txt: var(--sav-color-tooltip-text); color: var(--sav-color-tooltip-text); box-shadow: var(--sav-tooltip-shadow, var(--sav-shadow));
         font-size: var(--sav-font-size-sm); font-weight: var(--sav-font-weight-semibold); line-height: 1.3; white-space: nowrap; pointer-events: none; animation: sav-tab-tip calc(.15s * var(--sav-motion, 1)) ease-out; }
       .tip::before { content: ""; position: absolute; left: -6px; top: calc(50% - 6px); width: 6px; height: 12px; background: inherit; clip-path: polygon(100% 0, 100% 100%, 0 50%); }
       @keyframes sav-tab-tip { from { opacity: 0; transform: translate(-4px, -50%); } }
@@ -4204,10 +4726,14 @@
       :host([data-vertical]) .tab:not([aria-selected="true"]):not(:disabled):hover { --_tb: var(--sav-tab-vertical-hover, color-mix(in oklab, var(--sav-color-surface) 55%, transparent)); }
       /* the selected tab follows the style: a raised card on the rail (Soft, Sharp), a filled block (Tilt),
          an inked block with a hard shadow (Brutal), a glass plate (Glass) — the --sav-tab-vertical-* tokens */
-      :host([data-vertical]) .tab[aria-selected="true"] { color: var(--sav-tab-vertical-active-fg, var(--sav-color-text));
+      :host([data-vertical]) .tab[aria-selected="true"] { --_txt: var(--sav-tab-vertical-active-fg, var(--sav-color-text)); color: var(--sav-tab-vertical-active-fg, var(--sav-color-text));
         --_tb: var(--sav-tab-vertical-active-bg, var(--sav-color-surface)); --_tsh-img: var(--sav-sheen, none);
         --_ts: var(--sav-tab-vertical-active-shadow, var(--sav-tab-vertical-active-line, 0 0 0 var(--sav-border-width) var(--sav-color-border), var(--sav-shadow-sm))); }
       :host([data-vertical]) .ink { display: none; }
+      @media (forced-colors: active) {
+        .ink { forced-color-adjust: none; background: Highlight; height: 3px; }
+        :host(:is([appearance="pills"], [appearance="segmented"], [data-vertical])) .tab[aria-selected="true"] { forced-color-adjust: none; --_tb: Highlight; --_tsh-img: none; color: HighlightText; }
+      }
       :host([data-vertical]) .panels { flex: 1; min-width: 0; }
       :host([data-vertical]) ::slotted(sav-tab) { --sav-tab-padding: .4rem 0; }
       /* two levels: a tab with level="sub" sits under the one before it, smaller and a little indented, with a thin guide line */
@@ -4228,15 +4754,18 @@
       :host([data-end][collapsible]:not([collapse-button="row"])) .tab:first-child .tip { left: auto; right: calc(100% + 2rem); }
       :host([data-end]) .tab::before { transform-origin: right; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
-      :host { --_eb: color-mix(in oklab, var(--sav-color-primary) 14%, var(--sav-color-bg)); }
-      :host([appearance="segmented"]) { --_eb: var(--sav-color-bg); }
+      :host { --_eb: var(--sav-tab-active-behind, var(--sav-color-bg)); }
+      :host([appearance="pills"]) { --_eb: var(--sav-tab-active-behind, color-mix(in srgb, var(--sav-color-primary) 13%, var(--sav-color-bg))); }
+      :host([appearance="segmented"]) { --_eb: var(--sav-color-surface); }
       :host([data-vertical]) { --_eb: var(--sav-tab-vertical-active-behind, var(--sav-color-bg)); }
-      :host([auto-text]) .tab[aria-selected="true"] { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .tab[aria-selected="true"] { color: ${AUTO_TEXT}; } }
+      /* the tip of a folded tab sits on the tooltip colour (as specific as the rule that shows it) */
+      @media (forced-colors: none) { :host(${AT}[data-vertical]) :is(.tab, .fold):is(:hover, :focus-visible) .tip { --_eb: var(--sav-color-tooltip-bg); color: ${AUTO_TEXT}; } }
     `;
     connectedCallback() {
       this.syncVertical();
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<div class="wrap"><div class="rail" part="rail"><div class="nav" part="nav" role="tablist"></div><button type="button" class="fold" part="collapse-button"></button></div><div class="panels" part="panels"><slot></slot></div></div>';
+      setHTML(this.shadowRoot, '<div class="wrap"><div class="rail" part="rail"><div class="nav" part="nav" role="tablist"></div><button type="button" class="fold" part="collapse-button"></button></div><div class="panels" part="panels"><slot></slot></div></div>');
       this.$('.fold').addEventListener('click', () => (this.collapsed ? this.expand() : this.collapse()));
       this.$('slot').addEventListener('slotchange', () => this.build());
       this.$('.nav').addEventListener('keydown', (e) => this.onKey(e));
@@ -4261,7 +4790,7 @@
       const c = this.collapsed && this.vertical, end = this.end;
       const text = c ? this.getAttribute('expand-label') || T(this, 'Expand') : this.getAttribute('collapse-label') || T(this, 'Collapse');
       const edge = this.getAttribute('collapse-button') !== 'row'; // the handle on the border is the default; "row" puts a row at the bottom
-      b.innerHTML = `${svgIcon(edge ? ((c !== end) ? 'chevrons-right' : 'chevrons-left') : `panel-${end ? 'right' : 'left'}-${c ? 'open' : 'close'}`)}<span class="fold-t">${esc(text)}</span><span class="tip" aria-hidden="true">${esc(text)}</span>`;
+      setHTML(b, `${svgIcon(edge ? ((c !== end) ? 'chevrons-right' : 'chevrons-left') : `panel-${end ? 'right' : 'left'}-${c ? 'open' : 'close'}`)}<span class="fold-t">${esc(text)}</span><span class="tip" aria-hidden="true">${esc(text)}</span>`);
       b.setAttribute('aria-label', text);
       b.setAttribute('aria-expanded', String(!c));
     }
@@ -4287,10 +4816,19 @@
         const extra = `${A(t, 'level') === 'sub' ? '<span class="sd" aria-hidden="true"></span>' : ''}<span class="tip" aria-hidden="true">${esc(label)}</span>`; // collapsed: a dot for sub tabs, the name as tooltip
         return (place(t) === 'start' ? ini + ic + tx : ini + tx + ic) + extra;
       };
-      nav.innerHTML = tabs.map((t, i) => `<button class="tab${A(t, 'level') === 'sub' ? ' sub' : ''}${A(t, 'icon') ? ` icon-${place(t)}` : ''}" part="tab${A(t, 'level') === 'sub' ? ' sub-tab' : ''}" role="tab" type="button" id="${esc(t.id)}-t" aria-controls="${esc(t.id)}" data-i="${i}" ${t.hasAttribute('disabled') ? 'disabled' : ''}>${inner(t, i)}</button>`).join('') + '<span class="ink" part="indicator"></span>';
+      setHTML(nav, tabs.map((t, i) => `<button class="tab${A(t, 'level') === 'sub' ? ' sub' : ''}${A(t, 'icon') ? ` icon-${place(t)}` : ''}" part="tab${A(t, 'level') === 'sub' ? ' sub-tab' : ''}" role="tab" type="button" id="${esc(t.id)}-t" data-i="${i}" ${t.hasAttribute('disabled') ? 'disabled' : ''}>${inner(t, i)}</button>`).join('') + '<span class="ink" part="indicator"></span>');
       nav.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => this.select(tabs[b.dataset.i])));
       nav.querySelectorAll('.tab').forEach((b) => tiltWatch(b));
-      tabs.forEach((t) => t.setAttribute('aria-labelledby', `${t.id}-t`));
+      /* An id cannot point across the shadow boundary: the tab reaches its panel through element reflection
+         (ariaControlsElements, where the browser has it), and the panel is named by the label of its tab. */
+      nav.querySelectorAll('.tab').forEach((b) => { if ('ariaControlsElements' in b) b.ariaControlsElements = [tabs[b.dataset.i]]; });
+      tabs.forEach((t, i) => {
+        if (t.getAttribute('aria-labelledby') === `${t.id}-t`) t.removeAttribute('aria-labelledby'); // set by versions before 1.3.16
+        if (!t.hasAttribute('aria-labelledby') && (!t.hasAttribute('aria-label') || t.dataset.savLabel !== undefined)) {
+          t.setAttribute('aria-label', A(t, 'label') || `Tab ${i + 1}`);
+          t.dataset.savLabel = '';
+        }
+      });
       this._building = false;
       this.syncFold();
       this.select(active, false);
@@ -4329,8 +4867,9 @@
     onKey(e) {
       const btns = this.$$('.tab:not(:disabled)');
       const cur = btns.indexOf(this.shadowRoot.activeElement);
-      const vertical = this.vertical;
-      const map = vertical ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 };
+      const vertical = this.vertical, rtl = getComputedStyle(this).direction === 'rtl';
+      // in a row the arrows follow the direction of the page: written right to left, ← goes to the next tab
+      const map = vertical ? { ArrowDown: 1, ArrowUp: -1 } : rtl ? { ArrowLeft: 1, ArrowRight: -1 } : { ArrowRight: 1, ArrowLeft: -1 };
       let next = null;
       if (e.key in map) next = btns[(cur + map[e.key] + btns.length) % btns.length];
       else if (e.key === 'Home') next = btns[0];
@@ -4373,8 +4912,8 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('det');
-      this.shadowRoot.innerHTML = `<div class="d" part="base"><button class="sum" part="header" aria-controls="${id}" type="button"><slot name="prefix"></slot><span class="st" part="summary"><slot name="summary"></slot><span class="stx"></span></span>${svgIcon('chevron-down', 'chev')}</button>
-        <div class="rg" id="${id}" role="region"><div><div class="c" part="content"><slot></slot></div></div></div></div>`;
+      setHTML(this.shadowRoot, `<div class="d" part="base"><button class="sum" part="header" aria-controls="${id}" type="button"><slot name="prefix"></slot><span class="st" part="summary"><slot name="summary"></slot><span class="stx"></span></span>${svgIcon('chevron-down', 'chev')}</button>
+        <div class="rg" id="${id}" role="region"><div><div class="c" part="content"><slot></slot></div></div></div></div>`);
       this.$('.sum').addEventListener('click', () => { if (!this.disabled) this.open = !this.open; });
       this.$('.rg').addEventListener('transitionend', () => { if (!this.open) this.$('.rg').classList.remove('vis'); });
       this.sync();
@@ -4403,9 +4942,23 @@
     static styles = `:host { display: flex; flex-direction: column; gap: var(--gap, .5rem); } :host([appearance="plain"]) { gap: 0; }`;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<slot></slot>';
+      setHTML(this.shadowRoot, '<slot></slot>');
       const app = this.getAttribute('appearance');
       if (app) this.querySelectorAll(':scope > sav-details').forEach((d) => d.hasAttribute('appearance') || d.setAttribute('appearance', app));
+      this.addEventListener('keydown', (e) => this.key(e));
+    }
+    /** The headers of its sections (not the disabled ones). */
+    get headers() { return [...this.querySelectorAll(':scope > sav-details')].map((d) => d.shadowRoot?.querySelector('.sum')).filter((b) => b && !b.disabled); }
+    /** ↑ ↓ go to the header before or after (round the list), Home and End to the first and the last; Tab still goes through
+        the headers and into an open section. Only from a header: the keys inside a section are its content's. */
+    key(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const hs = this.headers, i = hs.indexOf(e.composedPath()[0]);
+      if (i < 0) return;
+      const n = hs.length, to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      hs[(to + n) % n].focus();
     }
     onOpen(item) {
       if (!this.hasAttribute('exclusive')) return;
@@ -4423,11 +4976,12 @@
       :host(:focus-visible) .i, .i:hover { background: var(--sav-color-surface-2); }
       :host(:focus-visible) .i { box-shadow: inset 0 0 0 2px var(--sav-color-focus); }
       /* the current item: the same highlight as the breadcrumb and the header (tint, tile, underline, inked block, glass, by style) */
-      :host([current]) > .i { color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
+      :host([current]) > .i { --_txt: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text))); color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
         background: var(--sav-breadcrumb-current-bg, color-mix(in oklab, var(--sav-color-primary) 12%, transparent)); box-shadow: var(--sav-breadcrumb-current-shadow, none); font-weight: var(--sav-font-weight-semibold); }
       :host([current]) ::slotted([slot="prefix"]) { color: inherit; }
+      @media (forced-colors: active) { :host([current]) > .i { forced-color-adjust: none; background: Highlight; color: HighlightText; } :host([current]) > .i * { color: inherit; } }
       :host([data-has-current]:not([open])) > .i { font-weight: var(--sav-font-weight-semibold); }
-      :host([variant="danger"]) .i { color: var(--sav-color-danger); }
+      :host([variant="danger"]) .i { --_txt: var(--sav-color-danger); color: var(--sav-color-danger); }
       :host([variant="danger"]) .i:hover, :host([variant="danger"]:focus-visible) .i { background: color-mix(in oklab, var(--sav-color-danger) 12%, transparent); }
       :host([disabled]) .i { opacity: .45; cursor: not-allowed; background: none; }
       .lab { flex: 1; }
@@ -4461,12 +5015,12 @@
       @media (prefers-reduced-motion: reduce) { .arr { transition: none; } }
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: ${CUR_EB(12)}; }
-      :host(:is([auto-text], [data-auto-text])[current]) > .i { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT_ITEM}[current]) > .i { color: ${AUTO_TEXT}; } }
     `;
     static get observedAttributes() { return ['open', 'data-rail', 'disabled', 'checked', 'type', 'href', 'icon-collapsed', 'icon-expanded']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<div class="i" part="base">${svgIcon('check', 'chk')}<slot name="prefix"></slot><span class="lab" part="label"><slot></slot></span><slot name="suffix"></slot>${svgIcon('chevron-right', 'arr')}</div><div class="sub" part="submenu"><slot name="submenu"></slot></div>`;
+        setHTML(this.shadowRoot, `<div class="i" part="base">${svgIcon('check', 'chk')}<slot name="prefix"></slot><span class="lab" part="label"><slot></slot></span><slot name="suffix"></slot>${svgIcon('chevron-right', 'arr')}</div><div class="sub" part="submenu"><slot name="submenu"></slot></div>`);
         this.$('slot[name="submenu"]').addEventListener('slotchange', () => this.sync());
         // href: the item is a link. The menu still fires sav-select first, then the page goes there (Enter does the same,
         // the menus click the item); ⌘/Ctrl or the middle button open it in a new tab, like a link
@@ -4508,7 +5062,7 @@
       const arr = this.shadowRoot.querySelector('.arr'), want = own ? (this.open ? ie || 'chevron-down' : ic || 'chevron-right') : 'chevron-right';
       if (arr && (arr.dataset.icon || 'chevron-right') !== want) {
         const t = document.createElement('template');
-        t.innerHTML = svgIcon(want, 'arr');
+        setHTML(t, svgIcon(want, 'arr'));
         const n = t.content.firstElementChild;
         n.dataset.icon = want;
         arr.replaceWith(n);
@@ -4525,7 +5079,7 @@
 
   class SavMenuLabel extends SavElement {
     static styles = `:host { display: block; padding: .55rem 1.05rem .25rem; font-size: .72rem; font-weight: var(--sav-font-weight-bold); text-transform: uppercase; letter-spacing: .06em; color: var(--sav-color-text-muted); }`;
-    connectedCallback() { if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = '<slot></slot>'; }
+    connectedCallback() { if (!this.shadowRoot.firstChild) setHTML(this.shadowRoot, '<slot></slot>'); }
   }
   define('sav-menu-label', SavMenuLabel);
 
@@ -4545,7 +5099,7 @@
     `];
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<slot name="trigger" part="trigger"></slot><div class="menu float" part="panel" ${supportsPopover ? 'popover="auto"' : ''}><div class="items" role="menu"><slot></slot></div></div>`;
+      setHTML(this.shadowRoot, `<slot name="trigger" part="trigger"></slot><div class="menu float" part="panel" ${supportsPopover ? 'popover="auto"' : ''}><div class="items" role="menu"><slot></slot></div></div>`);
       const menu = (this.menu = this.$('.menu'));
       tiltWatch(menu);
       this.initSheet();
@@ -4633,15 +5187,13 @@
       else if (e.key === 'ArrowUp') n = items[(cur - 1 + items.length) % items.length];
       else if (e.key === 'Home') n = items[0];
       else if (e.key === 'End') n = items[items.length - 1];
+      else if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) { e.preventDefault(); n = items[this.ta.find(e.key, items.map(itemText), cur)]; } // type-ahead
       else if ((e.key === 'Enter' || e.key === ' ') && cur >= 0) { e.preventDefault(); this.choose(items[cur]); return; }
       else if (e.key === 'Tab') { if (!this.sheet) this.hide(); return; } // in the sheet Tab reaches its close and Cancel buttons
       else if (e.key === 'Escape' && !supportsPopover) { this.hide(); this.trigger?.focus(); return; }
-      else if (e.key.length === 1) { // type-ahead
-        const k = e.key.toLowerCase();
-        n = items.slice(cur + 1).concat(items.slice(0, cur + 1)).find((i) => i.textContent.trim().toLowerCase().startsWith(k));
-      }
       if (n) { e.preventDefault(); n.focus(); }
     }
+    get ta() { return (this._ta ||= new TypeAhead()); }
     disconnectedCallback() { if (this._outside) document.removeEventListener('pointerdown', this._outside); if (this.open) this.hide?.(); }
   }
   props(SavDropdown, { placement: String, disabled: Boolean, label: String });
@@ -4671,7 +5223,7 @@
     `];
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<slot name="target" part="target"></slot><div class="menu float" part="panel" ${supportsPopover ? 'popover="manual"' : ''}><div class="items" role="menu"><slot></slot></div></div>`;
+        setHTML(this.shadowRoot, `<slot name="target" part="target"></slot><div class="menu float" part="panel" ${supportsPopover ? 'popover="manual"' : ''}><div class="items" role="menu"><slot></slot></div></div>`);
         const menu = (this.menu = this.$('.menu'));
         tiltWatch(menu);
         this.initSheet();
@@ -4882,8 +5434,8 @@
       else if (e.key === 'End') to = items[n - 1];
       else if (e.key === 'Escape') { done(); this.hide(); return; }
       else if (e.key === 'Tab') { this.hide(); return; }
+      else if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) { done(); to = items[this.ta.find(e.key, items.map(itemText), cur)]; }
       else if (e.key === 'Enter' || e.key === ' ') { done(); const h = this._hovered; if (h?.isConnected && !h.hasAttribute('disabled') && this.contains(h)) h.click(); return; }
-      else if (e.key.length === 1) { done(); const k = e.key.toLowerCase(); to = items.find((i) => i.textContent.trim().toLowerCase().startsWith(k)); }
       else return;
       if (!to) return;
       done();
@@ -4998,6 +5550,7 @@
       .h:empty { display: none; }
       .x { display: inline-flex; margin: -.3rem -.4rem 0 auto; padding: .25rem; border: 0; border-radius: var(--sav-radius-sm); background: none; color: var(--sav-color-text-muted); cursor: pointer; }
       .x svg { width: .95rem; height: .95rem; }
+      ${HIT('.tr')} ${HIT('.x')}
       @keyframes sav-tip { from { opacity: 0; transform: scale(.97); } }
       /* sheet-on-mobile: on a phone the text opens in a sav-action-sheet (MobileSheet) */
       .m-sheet::part(body) { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
@@ -5005,8 +5558,8 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('info');
-      this.shadowRoot.innerHTML = `<button class="tr" part="trigger" type="button" aria-expanded="false" aria-controls="${id}"><slot name="trigger"></slot><span class="lab"></span></button>
-        <div class="tip float" part="body" id="${id}" role="dialog" ${supportsPopover ? 'popover="auto"' : ''}><div class="head"><div class="h" part="heading"></div><button class="x" type="button" aria-label="${esc(T(this, 'Close'))}">${svgIcon('x')}</button></div><div class="content"><slot></slot><span class="txt"></span></div><span class="arr" aria-hidden="true"></span></div>`;
+      setHTML(this.shadowRoot, `<button class="tr" part="trigger" type="button" aria-expanded="false" aria-controls="${id}"><slot name="trigger"></slot><span class="lab"></span></button>
+        <div class="tip float" part="body" id="${id}" role="dialog" ${supportsPopover ? 'popover="auto"' : ''}><div class="head"><div class="h" part="heading"></div><button class="x" type="button" aria-label="${esc(T(this, 'Close'))}">${svgIcon('x')}</button></div><div class="content"><slot></slot><span class="txt"></span></div><span class="arr" aria-hidden="true"></span></div>`);
       // inside a <label> a click must not toggle the control it belongs to
       this.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
       this.$('.tr').addEventListener('click', () => (Date.now() - (this._closedAt || 0) < 150 ? 0 : this.open ? this.hide() : this.show()));
@@ -5022,8 +5575,8 @@
       const hasTrigger = this.hasSlot('trigger');
       const icon = this.getAttribute('icon') || 'help-circle';
       tr.querySelector('svg')?.remove();
-      if (!hasTrigger) tr.insertAdjacentHTML('afterbegin', svgIcon(icon));
-      if (!hasTrigger && !ICONS[icon]) Sav.loadIcon(icon).then(() => this.isConnected && (tr.querySelector('svg').outerHTML = svgIcon(icon)));
+      if (!hasTrigger) insertHTML(tr, 'afterbegin', svgIcon(icon));
+      if (!hasTrigger && !ICONS[icon]) Sav.loadIcon(icon).then(() => this.isConnected && (setOuter(tr.querySelector('svg'), svgIcon(icon))));
       this.$('.lab').textContent = this.getAttribute('label') || '';
       tr.setAttribute('aria-label', this.getAttribute('label') || this.getAttribute('heading') || T(this, 'More information'));
       this.$('.h').textContent = this.getAttribute('heading') || '';
@@ -5081,7 +5634,7 @@
       :host([appearance="surface"]) .c::after { content: ""; display: var(--sav-card-back, none); position: absolute; inset: 0; z-index: -2; border-radius: var(--sav-radius-lg);
              background: color-mix(in oklab, var(--sav-color-primary) 14%, transparent); transform: rotate(calc(${PANEL_TILT} * -2.2)); }
     `;
-    connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<div class="c" part="base"><slot></slot></div>'; tiltWatch(this.$('.c')); } }
+    connectedCallback() { if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<div class="c" part="base"><slot></slot></div>'); tiltWatch(this.$('.c')); } }
   }
   props(SavContainer, { size: String, padding: String, appearance: String });
   define('sav-container', SavContainer);
@@ -5096,7 +5649,7 @@
       :host([appearance="outline"]) { --_lb: transparent; --_lf: var(--_c-text); --_lbd: var(--_c-line); }
       :host([appearance="plain"]) { --_lb: transparent; --_lf: var(--_c-text); }
       .l { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .35em; padding: .3em .7em; border-radius: var(--sav-radius-sm);
-           color: var(--text-color, var(--_lf)); font-size: var(--sav-label-size, .72rem); font-weight: var(--sav-font-weight-bold); letter-spacing: .09em; text-transform: uppercase; line-height: 1.2; white-space: nowrap; }
+           --_txt: var(--_lf); color: var(--text-color, var(--_lf)); font-size: var(--sav-label-size, .72rem); font-weight: var(--sav-font-weight-bold); letter-spacing: .09em; text-transform: uppercase; line-height: 1.2; white-space: nowrap; }
       :host([appearance="plain"]) .l { padding-inline: 0; }
       :host([case="normal"]) .l { text-transform: none; letter-spacing: .01em; }
       .l::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_lb); background-image: var(--sav-sheen, none);
@@ -5107,9 +5660,9 @@
       :host { --_eb: ${SOLID_EB}; }
       :host([appearance="soft"]) { --_eb: ${SOFT_EB}; }
       :host(:is([appearance="outline"], [appearance="plain"])) { --_eb: var(--sav-color-bg); }
-      :host([auto-text]) .l { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .l { color: ${AUTO_TEXT}; } }
     `];
-    connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<span class="l" part="base"><slot name="prefix"></slot><slot></slot></span>'; tiltWatch(this.$('.l')); } }
+    connectedCallback() { if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<span class="l" part="base"><slot name="prefix"></slot><slot></slot></span>'); tiltWatch(this.$('.l')); } }
   }
   props(SavLabel, { variant: String, appearance: String });
   define('sav-label', SavLabel);
@@ -5121,13 +5674,14 @@
     static styles = [VARIANTS, SIZES, `
       :host { display: inline-flex; vertical-align: middle; }
       button { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .4em; height: calc(var(--_h) * .82); padding: 0 .85em; margin: 0; border: 0;
-               border-radius: var(--sav-radius-pill); background: none; color: var(--text-color, var(--sav-color-text)); font: inherit; font-size: calc(var(--_fs) * .92); font-weight: var(--sav-font-weight-semibold); cursor: pointer;
+               border-radius: var(--sav-radius-pill); background: none; --_txt: var(--sav-color-text); color: var(--text-color, var(--sav-color-text)); font: inherit; font-size: calc(var(--_fs) * .92); font-weight: var(--sav-font-weight-semibold); cursor: pointer;
                --_kb: var(--sav-color-surface); --_kbd: var(--sav-color-border-strong); }
       button::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_kb); background-image: var(--sav-sheen, none);
                border: var(--sav-border-width) solid var(--_kbd); box-shadow: var(--sav-copy-shadow, none); transform: rotate(${TILT}); transition: background calc(var(--sav-duration) * var(--sav-motion, 1)), border-color calc(var(--sav-duration) * var(--sav-motion, 1)), transform calc(.2s * var(--sav-motion, 1)) var(--sav-easing); }
       button:hover { --_kb: var(--sav-color-surface-2); }
-      :host([selected]) button { color: var(--text-color, var(--_c-text)); --_kb: var(--_c-soft); --_kbd: var(--sav-ink-border, var(--_c)); }
+      :host([selected]) button { --_txt: var(--_c-text); color: var(--text-color, var(--_c-text)); --_kb: var(--_c-soft); --_kbd: var(--sav-ink-border, var(--_c)); }
       :host([selected]) button::before { transform: rotate(calc(${TILT} * -1)); }
+      @media (forced-colors: active) { :host([selected]) button { forced-color-adjust: none; --_kb: Highlight; --_kbd: Highlight; color: HighlightText; } }
       :host([disabled]) button { opacity: .5; cursor: not-allowed; }
       .ck { display: none; width: 1em; height: 1em; }
       :host([selected]) .ck { display: inline-flex; }
@@ -5135,15 +5689,16 @@
       .x { display: inline-flex; margin-right: -.35em; padding: .15em; border-radius: 50%; color: inherit; opacity: .7; }
       .x:hover { opacity: 1; background: var(--_c-soft); }
       .x svg, .ck svg { width: 1em; height: 1em; }
+      ${HIT('.x')}
       :host(:not([removable])) .x { display: none; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: var(--sav-color-surface); }
-      :host([selected]) { --_eb: color-mix(in oklab, var(--_c) 13%, var(--sav-color-surface)); }
-      :host(:is([auto-text], [data-auto-text])) button { color: ${AUTO_TEXT}; }
+      :host([selected]) { --_eb: color-mix(in srgb, var(--_c) 13%, var(--sav-color-surface)); }
+      @media (forced-colors: none) { :host(${AT_ITEM}) button { color: ${AUTO_TEXT}; } }
     `];
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<button type="button" part="base"><span class="ck" aria-hidden="true">${svgIcon('check')}</span><slot name="prefix"></slot><span part="label"><slot></slot></span><span class="x" part="remove-button" role="button" aria-label="${esc(this.getAttribute('remove-label') || T(this, 'Remove'))}">${svgIcon('x')}</span></button>`;
+      setHTML(this.shadowRoot, `<button type="button" part="base"><span class="ck" aria-hidden="true">${svgIcon('check')}</span><slot name="prefix"></slot><span part="label"><slot></slot></span><span class="x" part="remove-button" role="button" aria-label="${esc(this.getAttribute('remove-label') || T(this, 'Remove'))}">${svgIcon('x')}</span></button>`);
       const b = this.$('button');
       tiltWatch(b);
       b.addEventListener('click', (e) => {
@@ -5152,7 +5707,18 @@
         const group = this.closest('sav-chip-group');
         if (group) group.pick(this); else this.toggle();
       });
+      // removable: Delete or Backspace takes it away, as the × does with the pointer (the × is not a Tab stop of its own)
+      b.addEventListener('keydown', (e) => { if ((e.key === 'Delete' || e.key === 'Backspace') && this.removable && !this.disabled) { e.preventDefault(); this.dropByKey(); } });
       this.sync();
+    }
+    /** Taken away from the keyboard: the focus goes to the chip beside it in its group (after, else before), not to the page. */
+    dropByKey() {
+      const group = this.closest('sav-chip-group');
+      const ok = group ? group.chips.filter((c) => c === this || !c.hasAttribute('disabled')) : [], i = ok.indexOf(this);
+      const next = ok[i + 1] || ok[i - 1];
+      if (!this.emit('sav-remove', {}, true)) return;
+      this.remove();
+      if (next) { group.rove(next); next.shadowRoot?.querySelector('button')?.focus(); }
     }
     changed() { this.sync(); }
     sync() { const b = this.$('button'); if (!b) return; b.setAttribute('aria-pressed', String(this.selected)); b.disabled = this.disabled; }
@@ -5166,12 +5732,39 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('chips');
-      this.shadowRoot.innerHTML = `<span class="lbl" id="${id}"></span><div class="g" part="base" role="group" aria-labelledby="${id}"><slot></slot></div>`;
+      setHTML(this.shadowRoot, `<span class="lbl" id="${id}"></span><div class="g" part="base" role="group" aria-labelledby="${id}"><slot></slot></div>`);
       this.$('.lbl').textContent = this.getAttribute('label') || '';
-      this.$('slot').addEventListener('slotchange', () => passAutoText(this, this.chips));
+      this.$('slot').addEventListener('slotchange', () => { passAutoText(this, this.chips); this.rove(); });
       passAutoText(this, this.chips);
       const v = this.getAttribute('value');
       if (v !== null) this.value = v;
+      this.addEventListener('keydown', (e) => this.key(e));
+      this.addEventListener('focusin', (e) => { const c = e.target.closest?.('sav-chip'); if (c && this.chips.includes(c)) this.rove(c); });
+      requestAnimationFrame(() => this.rove()); // the chips draw their buttons when they are set up
+    }
+    /** The chips you can reach (not the disabled ones). */
+    get reachable() { return this.chips.filter((c) => !c.hasAttribute('disabled')); }
+    /** One Tab stop for the whole group: the chip given (it had the focus), else the last one that had it, else the first
+        selected, else the first. */
+    rove(cur) {
+      if (cur) this._stop = cur;
+      const ok = this.reachable, btn = (c) => c.shadowRoot?.querySelector('button');
+      const keep = ok.includes(this._stop) ? this._stop : ok.find((c) => c.hasAttribute('selected')) || ok[0];
+      this.chips.forEach((c) => { const b = btn(c); if (b) b.tabIndex = c === keep ? 0 : -1; });
+    }
+    /** ← → (and ↑ ↓) go to the chip before or after, round the group, Home and End to the first and the last; Space or
+        Enter chooses it. Mirrored when the page is written right to left. */
+    key(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      const c = e.target.closest?.('sav-chip'), ok = this.reachable, i = ok.indexOf(c);
+      if (i < 0 || e.composedPath()[0] !== c.shadowRoot?.querySelector('button')) return;
+      const back = getComputedStyle(this).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft', fwd = back === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft';
+      const n = ok.length, to = { [fwd]: i + 1, ArrowDown: i + 1, [back]: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const t = ok[(to + n) % n];
+      this.rove(t);
+      t.shadowRoot?.querySelector('button')?.focus();
     }
     changed(name) { if (name === 'auto-text') passAutoText(this, this.chips); }
     get chips() { return [...this.querySelectorAll('sav-chip')]; }
@@ -5190,6 +5783,12 @@
     }
   }
   props(SavChipGroup, { multiple: Boolean, required: Boolean, label: String, autoText: Boolean });
+  // autoText: true unless the attribute says "off" (auto-text is on by default)
+  Object.defineProperty(SavChipGroup.prototype, 'autoText', {
+    configurable: true,
+    get() { return this.getAttribute('auto-text') !== 'off'; },
+    set(v) { if (v) this.removeAttribute('auto-text'); else this.setAttribute('auto-text', 'off'); },
+  });
   define('sav-chip-group', SavChipGroup);
 
   /* ================================================================== sav-heading */
@@ -5213,9 +5812,9 @@
     render() {
       const lvl = Math.min(6, Math.max(1, Number(this.getAttribute('level')) || 2));
       const size = Math.min(6, Math.max(1, Number(this.getAttribute('size')) || lvl));
-      this.shadowRoot.innerHTML = `<span class="eb" part="eyebrow"></span><h${lvl} class="h s${size}" part="base"><span class="mk" aria-hidden="true"></span><span><slot></slot></span></h${lvl}><span class="sub" part="subtitle"></span>`;
+      setHTML(this.shadowRoot, `<span class="eb" part="eyebrow"></span><h${lvl} class="h s${size}" part="base"><span class="mk" aria-hidden="true"></span><span><slot></slot></span></h${lvl}><span class="sub" part="subtitle"></span>`);
       const eb = this.$('.eb');
-      if (this.getAttribute('eyebrow')) { eb.innerHTML = '<sav-label></sav-label>'; eb.firstChild.textContent = this.getAttribute('eyebrow'); }
+      if (this.getAttribute('eyebrow')) { setHTML(eb, '<sav-label></sav-label>'); eb.firstChild.textContent = this.getAttribute('eyebrow'); }
       this.$('.sub').textContent = this.getAttribute('subtitle') || '';
     }
   }
@@ -5233,7 +5832,7 @@
       @media (max-width: 640px) { :host([columns]:not([keep])) { grid-template-columns: repeat(min(var(--_cols), var(--mobile-columns, 1)), minmax(0, 1fr)); } }
     `;
     static get observedAttributes() { return ['columns', 'min', 'gap']; }
-    connectedCallback() { if (!this.shadowRoot.firstChild) this.shadowRoot.innerHTML = '<slot></slot>'; this.sync(); }
+    connectedCallback() { if (!this.shadowRoot.firstChild) setHTML(this.shadowRoot, '<slot></slot>'); this.sync(); }
     changed() { this.sync(); }
     sync() {
       const c = this.getAttribute('columns'); c ? this.style.setProperty('--_cols', c) : this.style.removeProperty('--_cols');
@@ -5255,7 +5854,7 @@
     `;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<div class="w" part="base"><slot></slot></div>';
+      setHTML(this.shadowRoot, '<div class="w" part="base"><slot></slot></div>');
       injectTableCss();
       // the frame is a stop of the Tab key only while the table is wider than it (so the keyboard can scroll it); otherwise it is just a frame
       this._ro = new ResizeObserver(() => this.scrollable());
@@ -5280,7 +5879,7 @@
         if (th.dataset.savSort || th.hasAttribute('data-no-sort')) return;
         th.dataset.savSort = '1';
         const txt = th.innerHTML;
-        th.innerHTML = `<button type="button" class="sav-th-sort">${txt}<span class="sav-th-ar" aria-hidden="true"></span></button>`;
+        setHTML(th, `<button type="button" class="sav-th-sort">${txt}<span class="sav-th-ar" aria-hidden="true"></span></button>`);
         th.setAttribute('aria-sort', 'none');
         th.querySelector('button').addEventListener('click', () => this.sort(i));
       });
@@ -5317,7 +5916,8 @@
       sav-table .sav-th-ar { width: .5em; height: .5em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .35; transform: rotate(45deg); }
       sav-table th[aria-sort="ascending"] .sav-th-ar { opacity: 1; transform: rotate(-135deg) translate(-2px, -2px); }
       sav-table th[aria-sort="descending"] .sav-th-ar { opacity: 1; }`;
-    const s = document.createElement('style'); s.dataset.sav = 'table'; s.textContent = css; document.head.append(s);
+    // a constructed sheet, not a <style> element: a strict style-src blocks those
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet(css)];
   }
   define('sav-table', SavTable);
 
@@ -5344,7 +5944,7 @@
     static get observedAttributes() { return ['src', 'alt', 'ratio', 'fit', 'caption', 'srcset', 'sizes']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<figure part="base"><div class="f"><div class="fr" part="frame"><img part="image" loading="lazy" decoding="async"></div></div><figcaption part="caption"><slot name="caption"></slot><span class="cap"></span></figcaption></figure><dialog part="zoom"><img alt=""></dialog>`;
+        setHTML(this.shadowRoot, `<figure part="base"><div class="f"><div class="fr" part="frame"><img part="image" loading="lazy" decoding="async"></div></div><figcaption part="caption"><slot name="caption"></slot><span class="cap"></span></figcaption></figure><dialog part="zoom"><img alt=""></dialog>`);
         this.$('.fr').addEventListener('click', () => this.openZoom());
         this.$('.fr').addEventListener('keydown', (e) => { if (this.zoom && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); this.openZoom(); } });
         this.$('dialog').addEventListener('click', () => this.$('dialog').close());
@@ -5386,7 +5986,7 @@
       ::slotted(sav-list-item:not(:last-child)) { border-bottom: var(--sav-border-width) solid var(--sav-color-border); }
       :host([appearance="plain"]) ::slotted(sav-list-item) { border-bottom: 0 !important; }
     `;
-    connectedCallback() { if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<div class="l" part="base" role="list"><slot></slot></div>'; } }
+    connectedCallback() { if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<div class="l" part="base" role="list"><slot></slot></div>'); } }
   }
   define('sav-list', SavList);
 
@@ -5413,7 +6013,7 @@
     render() {
       const href = this.getAttribute('href');
       const tag = href ? 'a' : this.hasAttribute('button') ? 'button' : 'div';
-      this.shadowRoot.innerHTML = `<${tag} class="i" part="base" ${href ? `href="${esc(href)}"` : ''} ${tag === 'button' ? 'type="button"' : ''}><slot name="prefix"></slot><span class="t"><span class="tt" part="title"><slot></slot></span><span class="d" part="description"></span></span><slot name="suffix"></slot>${svgIcon('chevron-right', 'ch')}</${tag}>`;
+      setHTML(this.shadowRoot, `<${tag} class="i" part="base" ${href ? `href="${esc(href)}"` : ''} ${tag === 'button' ? 'type="button"' : ''}><slot name="prefix"></slot><span class="t"><span class="tt" part="title"><slot></slot></span><span class="d" part="description"></span></span><slot name="suffix"></slot>${svgIcon('chevron-right', 'ch')}</${tag}>`);
       this.$('.d').textContent = this.getAttribute('description') || '';
       const i = this.$('.i'); if (tag !== 'div') tiltWatch(i);
     }
@@ -5450,8 +6050,8 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('otp');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control"><span class="lbl" part="label" id="${id}-l"><slot name="label"></slot><span class="lbl-text"></span></span>
-        <div class="cells" part="base" role="group" aria-labelledby="${id}-l"></div><div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div></div>`;
+      setHTML(this.shadowRoot, `<div class="w" part="form-control"><span class="lbl" part="label" id="${id}-l"><slot name="label"></slot><span class="lbl-text"></span></span>
+        <div class="cells" part="base" role="group" aria-labelledby="${id}-l"></div><div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div></div>`);
       this._default = this.getAttribute('value') || '';
       this.build();
     }
@@ -5469,7 +6069,7 @@
         html += `<span class="cell" part="cell"><input part="input" type="${this.hasAttribute('mask') ? 'password' : 'text'}" maxlength="1" inputmode="${k === 'numeric' ? 'numeric' : 'text'}"
           ${i === 0 ? 'autocomplete="one-time-code"' : 'autocomplete="off"'} aria-label="${esc(T(this, 'Character {i} of {n}', { i: i + 1, n }))}" ${this.isDisabled ? 'disabled' : ''}></span>`;
       }
-      box.innerHTML = html;
+      setHTML(box, html);
       this.$$('.cell input').forEach((inp, i) => {
         tiltWatch(inp.parentElement);
         inp.addEventListener('input', () => {
@@ -5557,10 +6157,10 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('pw');
-      this.shadowRoot.innerHTML = `<sav-input part="input" type="password" password-toggle autocomplete="${esc(this.getAttribute('autocomplete') || 'new-password')}" aria-describedby="${id}"></sav-input>
+      setHTML(this.shadowRoot, `<sav-input part="input" type="password" password-toggle autocomplete="${esc(this.getAttribute('autocomplete') || 'new-password')}" aria-describedby="${id}"></sav-input>
         <div class="meter" part="meter" aria-hidden="true"><span class="seg"></span><span class="seg"></span><span class="seg"></span><span class="seg"></span></div>
         <div class="row" part="strength"><span class="word" id="${id}" aria-live="polite"></span></div>
-        <ul class="rules" part="rules"></ul>`;
+        <ul class="rules" part="rules"></ul>`);
       const inp = this.$('sav-input');
       for (const a of ['label', 'help', 'placeholder', 'size', 'required', 'disabled']) if (this.hasAttribute(a)) inp.setAttribute(a, this.getAttribute(a));
       inp.addEventListener('input', () => this.onValue(true));
@@ -5580,7 +6180,7 @@
       this.style.setProperty('--_sc', colors[score]);
       this.$$('.seg').forEach((s, i) => s.classList.toggle('on', pw && i < Math.max(1, score)));
       this.$('.word').textContent = pw ? T(this, 'Strength: {word}', { word: words[score] }) : '';
-      this.$('.rules').innerHTML = this.rules.map(([, min, text], i) => `<li class="${passed[i] ? 'ok' : ''}">${svgIcon('check', 'ck')}${svgIcon('x', 'no')}<span>${esc(text(min))}<span class="sr">${passed[i] ? ' — ' + esc(T(this, 'done')) : ''}</span></span></li>`).join('');
+      setHTML(this.$('.rules'), this.rules.map(([, min, text], i) => `<li class="${passed[i] ? 'ok' : ''}">${svgIcon('check', 'ck')}${svgIcon('x', 'no')}<span>${esc(text(min))}<span class="sr">${passed[i] ? ' — ' + esc(T(this, 'done')) : ''}</span></span></li>`).join(''));
       this.internals.setFormValue(pw, '');
       const need = Number(this.getAttribute('min-strength')) || 0;
       if (this.required && !pw) this.internals.setValidity({ valueMissing: true }, T(this, 'Enter a password.'), this.$('sav-input'));
@@ -5605,6 +6205,7 @@
       .seg button { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: .4rem; padding: 0 .7rem; border: 0; border-radius: calc(var(--sav-radius) - 2px); background: none; color: var(--sav-color-text-muted); font: inherit; font-size: var(--sav-font-size-sm); font-weight: var(--sav-font-weight-semibold); cursor: pointer; }
       .seg button::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_b, transparent); background-image: var(--_bi, none); box-shadow: var(--_s, none); transform: rotate(${TILT}); }
       .seg button[aria-checked="true"] { color: var(--sav-color-text); --_b: var(--sav-color-surface); --_bi: var(--sav-sheen, none); --_s: var(--sav-tab-segment-shadow, var(--sav-shadow-sm)); }
+      @media (forced-colors: active) { .seg button[aria-checked="true"] { forced-color-adjust: none; --_b: Highlight; --_bi: none; color: HighlightText; } }
       :host([icons-only]) .seg .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     `];
     static get observedAttributes() { return ['value', 'appearance', 'icons-only', 'apply', 'size', 'no-auto', 'label', 'sheet-on-mobile']; }
@@ -5621,7 +6222,7 @@
     render() {
       const v = this.value;
       if (this.getAttribute('appearance') === 'buttons') {
-        this.shadowRoot.innerHTML = `<div class="seg" role="radiogroup" part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Theme'))}">${this.themes.map(([k, l, ic]) => `<button type="button" role="radio" data-v="${k}" aria-checked="${k === v}" tabindex="${k === v ? 0 : -1}" title="${esc(T(this, l))}"><sav-icon name="${ic}"></sav-icon><span class="t">${esc(T(this, l))}</span></button>`).join('')}</div>`;
+        setHTML(this.shadowRoot, `<div class="seg" role="radiogroup" part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Theme'))}">${this.themes.map(([k, l, ic]) => `<button type="button" role="radio" data-v="${k}" aria-checked="${k === v}" tabindex="${k === v ? 0 : -1}" title="${esc(T(this, l))}"><sav-icon name="${ic}"></sav-icon><span class="t">${esc(T(this, l))}</span></button>`).join('')}</div>`);
         this.$$('.seg button').forEach((b) => { tiltWatch(b); b.addEventListener('click', () => this.pick(b.dataset.v)); });
         this.$('.seg').addEventListener('keydown', (e) => {
           const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return;
@@ -5629,9 +6230,9 @@
         });
       } else {
         // a menu (sheet-on-mobile: an action sheet on phones); a choice updates it in place and closes it
-        this.shadowRoot.innerHTML = `<sav-dropdown part="base" label="${esc(this.getAttribute('label') || T(this, 'Theme'))}" ${this.hasAttribute('sheet-on-mobile') ? 'sheet-on-mobile' : ''}>
+        setHTML(this.shadowRoot, `<sav-dropdown part="base" label="${esc(this.getAttribute('label') || T(this, 'Theme'))}" ${this.hasAttribute('sheet-on-mobile') ? 'sheet-on-mobile' : ''}>
           <sav-button slot="trigger" size="${esc(this.getAttribute('size') || 'md')}" appearance="outline" variant="neutral"></sav-button>
-          ${this.themes.map(([k, l, ic]) => `<sav-menu-item type="checkbox" value="${k}"><sav-icon slot="prefix" name="${ic}"></sav-icon>${esc(T(this, l))}</sav-menu-item>`).join('')}</sav-dropdown>`;
+          ${this.themes.map(([k, l, ic]) => `<sav-menu-item type="checkbox" value="${k}"><sav-icon slot="prefix" name="${ic}"></sav-icon>${esc(T(this, l))}</sav-menu-item>`).join('')}</sav-dropdown>`);
         const dd = this.$('sav-dropdown');
         // the menu's own change (a list of ticked items) stays inside: the theme choice sends its own, with the theme
         dd.addEventListener('change', (e) => { if (e.target === dd) e.stopPropagation(); });
@@ -5651,7 +6252,7 @@
       if (!dd) { this.render(); return; }
       const v = this.value, cur = this.themes.find(([k]) => k === v) || this.themes[this.themes.length - 1], icons = this.hasAttribute('icons-only');
       const tr = dd.querySelector('[slot="trigger"]');
-      tr.innerHTML = `<sav-icon slot="prefix" name="${cur[2]}"></sav-icon>${icons ? '' : esc(T(this, cur[1]))}<sav-icon slot="suffix" name="chevron-down"></sav-icon>`;
+      setHTML(tr, `<sav-icon slot="prefix" name="${cur[2]}"></sav-icon>${icons ? '' : esc(T(this, cur[1]))}<sav-icon slot="suffix" name="chevron-down"></sav-icon>`);
       icons ? tr.setAttribute('label', T(this, 'Theme: {name}', { name: T(this, cur[1]) })) : tr.removeAttribute('label');
       dd.querySelectorAll('sav-menu-item').forEach((i) => i.toggleAttribute('checked', i.value === cur[0]));
     }
@@ -5688,6 +6289,7 @@
       .rm:hover { color: var(--sav-color-text); background: color-mix(in oklab, var(--sav-color-text) 10%, transparent); }
       .rm:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 1px; }
       .rm svg { width: .9em; height: .9em; }
+      ${HIT('.rm')}
       .term.dup { animation: sav-dup calc(.5s * var(--sav-motion, 1)) var(--sav-easing); }
       @keyframes sav-dup { 30%, 70% { transform: translateX(-3px); } 50% { transform: translateX(3px); } }
       .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -5700,6 +6302,7 @@
       .opt { position: relative; isolation: isolate; display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border-radius: calc(var(--sav-radius) - 2px); cursor: pointer; }
       .opt::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_ob, transparent); transform: rotate(${TILT}); }
       .opt.active { --_ob: var(--sav-color-surface-2); }
+      @media (forced-colors: active) { .opt.active { forced-color-adjust: none; --_ob: Highlight; color: HighlightText; } }
       .opt sav-icon { color: var(--sav-color-text-muted); flex: none; }
       .ol { flex: 1; min-width: 0; display: grid; }
       .od { font-size: .82em; color: var(--sav-color-text-muted); }
@@ -5740,7 +6343,7 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('srch');
-      this.shadowRoot.innerHTML = `<div class="w" part="form-control">
+      setHTML(this.shadowRoot, `<div class="w" part="form-control">
         <label class="lbl" part="label" for="${id}"><slot name="label"></slot><span class="lbl-text"></span></label>
         <div class="box" part="base">${svgIcon('search', 'ic')}
           <div class="flow"><span class="terms" part="terms" role="list"></span>
@@ -5751,7 +6354,7 @@
         <div class="help" part="help-text"><slot name="help"></slot><span class="help-text"></span></div>
         <span class="sr" aria-live="polite"></span>
         <div class="pop float" part="popup" ${supportsPopover ? 'popover="manual"' : ''}><div class="list" id="${id}-l" role="listbox"></div></div>
-      </div>`;
+      </div>`);
       const i = (this.native = this.$('input'));
       this.$('.pop').id = `${id}-p`;
       tiltWatch(this.$('.pop'));
@@ -5767,6 +6370,7 @@
         if (this.searches && (this.live || had || typed)) this.search();
       });
       this.$('.terms').addEventListener('click', (e) => { const b = e.target.closest('.rm'); if (b) this.removeTerm(Number(b.dataset.i), true); });
+      this.$('.terms').addEventListener('keydown', (e) => this.termKey(e));
       this.$('.box').addEventListener('mousedown', (e) => { if (e.target === this.$('.box') || e.target === this.$('.flow')) { e.preventDefault(); i.focus(); } });
       this.$('.list').addEventListener('mousedown', (e) => e.preventDefault());
       this.$('.list').addEventListener('click', (e) => { const o = e.target.closest('.opt'); if (o) this.choose(Number(o.dataset.i)); });
@@ -5818,6 +6422,28 @@
       if (!quiet) { this.renderTerms(); this.sync(); this.say(T(this, '{name} added', { name: t })); this.emit('change', { value: this.value }); this.liveSearch(); }
       return true;
     }
+    /**
+     * The keys on a chip (its × button): ← → go to the chip before or after, and from the last one back to the field;
+     * Home and End to the first chip and to the field; Delete or Backspace takes the chip away, and the focus goes to the chip
+     * that takes its place (Backspace: the one before), or to the field. Mirrored when the page is written right to left.
+     */
+    termKey(e) {
+      const b = e.target.closest?.('.rm'); if (!b || e.ctrlKey || e.metaKey || e.altKey) return;
+      const xs = this.$$('.rm'), i = xs.indexOf(b), n = xs.length;
+      const rtl = getComputedStyle(this).direction === 'rtl', back = rtl ? 'ArrowRight' : 'ArrowLeft', fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
+      const go = (k) => { e.preventDefault(); if (k >= n) this.native.focus(); else xs[Math.max(0, k)].focus(); };
+      if (e.key === back) go(i - 1);
+      else if (e.key === fwd) go(i + 1);
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(n);
+      else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        const next = e.key === 'Backspace' ? Math.max(0, i - 1) : i; // after it goes, the chip that takes its place
+        this.removeTerm(i);
+        const left = this.$$('.rm');
+        if (left.length && !(e.key === 'Delete' && next >= left.length)) left[Math.min(next, left.length - 1)].focus(); else this.native.focus();
+      }
+    }
     removeTerm(n, focusInput) {
       const list = this._terms || []; const t = list[n]; if (t === undefined || this.isDisabled) return;
       if (!this.emit('sav-term-remove', { term: t }, true)) return;
@@ -5832,7 +6458,7 @@
     renderTerms() {
       const box = this.$('.terms'); if (!box) return;
       const list = this.multiple ? this._terms || [] : [];
-      box.innerHTML = list.map((t, n) => `<span class="term" part="term" role="listitem"><span class="tt" title="${esc(t)}">${esc(t)}</span><button type="button" class="rm" part="term-remove" data-i="${n}" aria-label="${esc(T(this, 'Remove {name}', { name: t }))}">${svgIcon('x')}</button></span>`).join('');
+      setHTML(box, list.map((t, n) => `<span class="term" part="term" role="listitem"><span class="tt" title="${esc(t)}">${esc(t)}</span><button type="button" class="rm" part="term-remove" data-i="${n}" aria-label="${esc(T(this, 'Remove {name}', { name: t }))}">${svgIcon('x')}</button></span>`).join(''));
       box.querySelectorAll('.term').forEach((el) => tiltWatch(el));
     }
     /** what is typed holds a separator (typed on a phone keyboard, or pasted): the parts before it become terms */
@@ -5897,7 +6523,7 @@
         html += `<div class="opt" role="option" id="${this.native.id}-o${n}" data-i="${n}" aria-selected="false">${it.icon ? `<sav-icon name="${esc(it.icon)}"></sav-icon>` : ''}<span class="ol"><span>${hl(it.label)}</span><span class="od">${esc(it.description || '')}</span></span></div>`;
       });
       if (!items.length) html = `<div class="empty">${esc(this.getAttribute('empty-label') || T(this, 'No results'))}</div>`;
-      list.innerHTML = html;
+      setHTML(list, html);
       this._active = -1;
       list.querySelectorAll('.opt').forEach((o) => tiltWatch(o));
       this.open();
@@ -5926,6 +6552,11 @@
       if (e.key === 'Enter' && this.isOpen && this._active >= 0) { e.preventDefault(); this.choose(this._active); return; }
       const sep = this.multiple && this.separators.includes(e.key), go = this.searchKeys.includes(e.key);
       if (this.multiple && e.key === 'Backspace' && !this.native.value && this.terms.length) { e.preventDefault(); this.removeTerm(this.terms.length - 1); return; }
+      // ← at the start of the field: the focus goes to the last chip (its × button), then termKey moves among them
+      const back = getComputedStyle(this).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+      if (this.multiple && e.key === back && !e.shiftKey && this.native.selectionStart === 0 && this.native.selectionEnd === 0 && this.terms.length) {
+        const xs = this.$$('.rm'); if (xs.length && !xs[0].disabled) { e.preventDefault(); this.close(); xs[xs.length - 1].focus(); return; }
+      }
       if (sep) {
         const t = this.native.value.trim();
         if (t) {
@@ -6008,7 +6639,7 @@
       super.renderTerms();
       if (this.getAttribute('kind') !== 'color') return;
       const list = this._terms || [];
-      this.$$('.term').forEach((el, n) => el.insertAdjacentHTML('afterbegin', `<span class="dot" style="--_v:${esc(list[n] || 'transparent')}" aria-hidden="true"></span>`));
+      this.$$('.term').forEach((el, n) => insertHTML(el, 'afterbegin', `<span class="dot" style="--_v:${esc(list[n] || 'transparent')}" aria-hidden="true"></span>`));
     }
     sync() {
       super.sync();
@@ -6061,10 +6692,10 @@
       if (this.shadowRoot.firstChild) return;
       this.setAttribute('role', 'region'); this.setAttribute('aria-roledescription', T(this, 'carousel'));
       if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', this.getAttribute('label') || T(this, 'Carousel'));
-      this.shadowRoot.innerHTML = `<div class="vp" part="viewport" tabindex="0"><slot></slot></div>
+      setHTML(this.shadowRoot, `<div class="vp" part="viewport" tabindex="0"><slot></slot></div>
         <button type="button" class="nav prev" part="previous" aria-label="${esc(T(this, 'Previous slide'))}">${svgIcon('chevron-left')}</button>
         <button type="button" class="nav next" part="next" aria-label="${esc(T(this, 'Next slide'))}">${svgIcon('chevron-right')}</button>
-        <div class="hint" part="hint" aria-hidden="true"></div><div class="dots" part="dots"></div><div class="live" aria-live="polite"></div>`;
+        <div class="hint" part="hint" aria-hidden="true"></div><div class="dots" part="dots"></div><div class="live" aria-live="polite"></div>`);
       const vp = (this.vp = this.$('.vp'));
       this.$('.prev').addEventListener('click', () => this.go(this.index - 1));
       this.$('.next').addEventListener('click', () => this.go(this.index + 1));
@@ -6136,7 +6767,7 @@
     build() {
       const n = this.slides.length, per = this.perView;
       this.slides.forEach((s, i) => { s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', T(this, 'slide')); s.setAttribute('aria-label', T(this, '{i} of {n}', { i: i + 1, n })); });
-      this.$('.dots').innerHTML = Array.from({ length: this.positions }, (_, i) => `<button type="button" class="dot" aria-label="${esc(per > 1 ? T(this, 'Slides {a} to {b}', { a: i + 1, b: Math.min(n, i + per) }) : T(this, 'Slide {i}', { i: i + 1 }))}" data-i="${i}"></button>`).join('');
+      setHTML(this.$('.dots'), Array.from({ length: this.positions }, (_, i) => `<button type="button" class="dot" aria-label="${esc(per > 1 ? T(this, 'Slides {a} to {b}', { a: i + 1, b: Math.min(n, i + per) }) : T(this, 'Slide {i}', { i: i + 1 }))}" data-i="${i}"></button>`).join(''));
       this.$$('.dot').forEach((d) => d.addEventListener('click', () => this.go(Number(d.dataset.i))));
       this.index = Math.min(this.index || 0, this.positions - 1); this.syncIndex();
     }
@@ -6187,7 +6818,7 @@
     static get observedAttributes() { return ['src', 'alt', 'heading', 'text', 'ratio']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = '<div class="s" part="base"><img part="image" loading="lazy" draggable="false"><div class="t" part="text"><span class="h"></span><span class="p"></span><slot></slot></div></div>';
+        setHTML(this.shadowRoot, '<div class="s" part="base"><img part="image" loading="lazy" draggable="false"><div class="t" part="text"><span class="h"></span><span class="p"></span><slot></slot></div></div>');
         this.$('slot').addEventListener('slotchange', () => this.sync());
       }
       this.sync();
@@ -6220,6 +6851,7 @@
     input.mr::-moz-range-thumb { width: .9rem; height: .9rem; border: 0; border-radius: var(--sav-knob-radius, 50%); background: var(--_mf); box-shadow: 0 0 0 2px var(--_mr); transform: rotate(var(--sav-knob-tilt, 0deg)); }
     input.mr:hover::-webkit-slider-thumb { transform: rotate(var(--sav-knob-tilt, 0deg)) scale(1.15); }
     input.mr:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; border-radius: var(--sav-radius-sm); }
+    @media (forced-colors: active) { input.mr { forced-color-adjust: none; --_mf: Highlight; --_mt: GrayText; --_mr: Canvas; } }
   `;
   const mediaFill = (r) => { const min = Number(r.min) || 0, max = Number(r.max) || 1; r.style.setProperty('--_p', `${Math.min(100, Math.max(0, ((Number(r.value) - min) / ((max - min) || 1)) * 100))}%`); };
 
@@ -6236,6 +6868,7 @@
     .mm button:hover { background: var(--sav-color-surface-2); }
     .mm button:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: -2px; }
     .mm button[aria-pressed="true"] { background: color-mix(in oklab, var(--sav-color-primary) 14%, transparent); }
+    @media (forced-colors: active) { .mm button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
     .mm button:not(.speed)::after { content: attr(aria-label); }
     .mm button svg, .mm button sav-icon { flex: none; width: 1.1rem; height: 1.1rem; font-size: 1.1rem; color: var(--sav-color-text-muted); }
     .mm .speed { font-weight: var(--sav-font-weight-semibold); }
@@ -6325,7 +6958,7 @@
       .fr:focus-visible { box-shadow: 0 0 0 var(--sav-focus-width) var(--sav-color-focus); }
       .fr:fullscreen { border-radius: 0; aspect-ratio: auto; }
       video { display: block; width: 100%; height: 100%; object-fit: var(--fit, contain); }
-      .play { position: absolute; inset: 0; margin: auto; width: 4.4rem; height: 4.4rem; border: 0; border-radius: var(--sav-knob-radius, 50%); background: var(--sav-color-primary); color: var(--sav-color-on-primary);
+      .play { position: absolute; inset: 0; margin: auto; width: 4.4rem; height: 4.4rem; border: 0; border-radius: var(--sav-knob-radius, 50%); background: var(--sav-color-primary); --_txt: var(--sav-color-on-primary); color: var(--sav-color-on-primary);
               display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 24px rgb(0 0 0 / .35); transform: rotate(var(--sav-knob-tilt, 0deg)); transition: transform calc(.2s * var(--sav-motion, 1)) var(--sav-easing), opacity calc(.2s * var(--sav-motion, 1)); z-index: 2; }
       .play:hover { transform: rotate(var(--sav-knob-tilt, 0deg)) scale(1.06); }
       /* waiting for the video (a jump to a part not loaded yet, a slow connection): a spinner in the middle, after a moment so a
@@ -6354,6 +6987,7 @@
       .bar button:hover { background: rgb(255 255 255 / .16); }
       .bar button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
       .bar button[aria-pressed="true"] { background: rgb(255 255 255 / .22); }
+      @media (forced-colors: active) { .bar button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
       .bar svg { width: 1.2rem; height: 1.2rem; }
       .bar .pp svg * { fill: currentColor; }
       .bar input[type=range] { accent-color: var(--sav-color-primary); cursor: pointer; }
@@ -6369,14 +7003,14 @@
       figcaption { font-size: var(--sav-font-size-sm); color: var(--sav-color-text-muted); }
       figcaption:empty { display: none; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
-      :host([auto-text]) .play { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .play { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; } }
       .bar input.mr { --_mf: #fff; --_mt: rgb(255 255 255 / .32); --_mr: rgb(0 0 0 / .25); }
     `];
     static get observedAttributes() { return ['src', 'poster', 'ratio', 'caption', 'label', 'controls', 'replay-label', 'loop']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const ic = (n) => `<sav-icon name="${n}"></sav-icon>`;
-      this.shadowRoot.innerHTML = `<figure part="base"><div class="fr" part="frame" tabindex="-1"><video part="video" preload="metadata" playsinline><slot></slot></video>
+      setHTML(this.shadowRoot, `<figure part="base"><div class="fr" part="frame" tabindex="-1"><video part="video" preload="metadata" playsinline><slot></slot></video>
         <button type="button" class="play" part="play-button">${svgIcon('play')}</button><span class="wait" part="loading" role="status" aria-label="${esc(T(this, 'Loading'))}" aria-hidden="true"><sav-spinner variant="current" aria-hidden="true"></sav-spinner></span><span class="again" part="replay-label" aria-hidden="true"></span>
         <div class="bar" part="controls">
           <button type="button" class="pp" aria-label="${esc(T(this, 'Play'))}">${svgIcon('play')}</button>
@@ -6393,7 +7027,7 @@
           <button type="button" class="fs" aria-label="${esc(T(this, 'Full screen'))}">${svgIcon('maximize')}</button>
           <button type="button" class="more" aria-label="${esc(T(this, 'More controls'))}" aria-haspopup="true" aria-expanded="false" hidden>${svgIcon('more-horizontal')}</button>
         </div><div class="mm float" part="more-menu" role="group" aria-label="${esc(T(this, 'More controls'))}" ${supportsPopover ? 'popover="manual"' : ''}></div>
-        <div class="vp float" part="volume-popup" role="group" aria-label="${esc(T(this, 'Volume'))}" ${supportsPopover ? 'popover="manual"' : ''}><button type="button" class="vmute" aria-label="${esc(T(this, 'Mute'))}" aria-pressed="false">${ic('volume-2')}</button></div></div><figcaption part="caption"></figcaption></figure>`;
+        <div class="vp float" part="volume-popup" role="group" aria-label="${esc(T(this, 'Volume'))}" ${supportsPopover ? 'popover="manual"' : ''}><button type="button" class="vmute" aria-label="${esc(T(this, 'Mute'))}" aria-pressed="false">${ic('volume-2')}</button></div></div><figcaption part="caption"></figcaption></figure>`);
       const v = (this.video = this.$('video')), fr = this.$('.fr'), $ = (q) => this.$(q);
       for (const a of ['autoplay', 'muted', 'loop']) if (this.hasAttribute(a)) v[a] = true;
       mediaLoop(this, v, this.$('.loop'));
@@ -6419,15 +7053,15 @@
         if (!fr.requestFullscreen && v.webkitEnterFullscreen) { v.webkitEnterFullscreen(); return; }
         (document.fullscreenElement ? document.exitFullscreen() : fr.requestFullscreen?.())?.catch?.(() => {});
       });
-      this._fs = () => { const on = document.fullscreenElement === fr; $('.fs').innerHTML = svgIcon(on ? 'minimize' : 'maximize'); $('.fs').setAttribute('aria-label', on ? T(this, 'Exit full screen') : T(this, 'Full screen')); };
+      this._fs = () => { const on = document.fullscreenElement === fr; setHTML($('.fs'), svgIcon(on ? 'minimize' : 'maximize')); $('.fs').setAttribute('aria-label', on ? T(this, 'Exit full screen') : T(this, 'Full screen')); };
       document.addEventListener('fullscreenchange', this._fs);
       const paint = () => {
         const playing = !v.paused && !v.ended, again = v.ended;
-        $('.pp').innerHTML = again ? '<sav-icon name="rotate-ccw"></sav-icon>' : svgIcon(playing ? 'pause' : 'play'); $('.pp').setAttribute('aria-label', again ? this.replayLabel : playing ? T(this, 'Pause') : T(this, T(this, 'Play')));
+        setHTML($('.pp'), again ? '<sav-icon name="rotate-ccw"></sav-icon>' : svgIcon(playing ? 'pause' : 'play')); $('.pp').setAttribute('aria-label', again ? this.replayLabel : playing ? T(this, 'Pause') : T(this, T(this, 'Play')));
         const pop = this.hasAttribute('data-vol-pop'), icon = ic(v.muted || v.volume === 0 ? 'volume-x' : 'volume-2');
-        $('.mute').innerHTML = icon; $('.mute').setAttribute('aria-label', pop ? 'Volume' : v.muted ? T(this, 'Unmute') : T(this, 'Mute'));
+        setHTML($('.mute'), icon); $('.mute').setAttribute('aria-label', pop ? 'Volume' : v.muted ? T(this, 'Unmute') : T(this, 'Mute'));
         pop ? ($('.mute').removeAttribute('aria-pressed'), $('.mute').setAttribute('aria-haspopup', 'true')) : ($('.mute').setAttribute('aria-pressed', String(v.muted)), $('.mute').removeAttribute('aria-haspopup'), $('.mute').removeAttribute('aria-expanded'));
-        $('.vmute').innerHTML = icon; $('.vmute').setAttribute('aria-pressed', String(v.muted)); $('.vmute').setAttribute('aria-label', v.muted ? T(this, 'Unmute') : T(this, 'Mute'));
+        setHTML($('.vmute'), icon); $('.vmute').setAttribute('aria-pressed', String(v.muted)); $('.vmute').setAttribute('aria-label', v.muted ? T(this, 'Unmute') : T(this, 'Mute'));
         if (!this._seeking) vol.value = v.muted ? 0 : v.volume;
         mediaFill(vol);
       };
@@ -6438,9 +7072,9 @@
         if (v.loop) return;
         // the end screen with its Replay button (loop starts again by itself; not with native controls or without controls)
         if (this.hasAttribute('data-bare') || this.hasAttribute('native-controls')) return;
-        fr.classList.add('done'); $('.play').innerHTML = '<sav-icon name="rotate-ccw"></sav-icon>'; $('.play').setAttribute('aria-label', this.replayLabel); $('.again').textContent = this.replayLabel;
+        fr.classList.add('done'); setHTML($('.play'), '<sav-icon name="rotate-ccw"></sav-icon>'); $('.play').setAttribute('aria-label', this.replayLabel); $('.again').textContent = this.replayLabel;
       });
-      v.addEventListener('play', () => { if (fr.classList.contains('done')) { fr.classList.remove('done'); $('.play').innerHTML = svgIcon('play'); this.sync(); } });
+      v.addEventListener('play', () => { if (fr.classList.contains('done')) { fr.classList.remove('done'); setHTML($('.play'), svgIcon('play')); this.sync(); } });
       v.addEventListener('volumechange', paint);
       // waiting for data: the spinner shows (until the video plays again, is paused, ends or fails)
       const wait = (on) => { fr.classList.toggle('waiting', on); $('.wait').setAttribute('aria-hidden', String(!on)); };
@@ -6547,7 +7181,7 @@
       :host { container-type: inline-size; }
       @container (max-width: 17rem) { .cv { display: none; } .p { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "pp head" "pp bar"; } }
       @container (max-width: 15rem) { .dur { display: none; } .bar .seek { min-width: 2.5rem; } }
-      .pp { grid-area: pp; width: 2.7rem; height: 2.7rem; border: 0; border-radius: var(--sav-knob-radius, 50%); background: var(--sav-color-primary); color: var(--sav-color-on-primary); display: grid; place-items: center; cursor: pointer;
+      .pp { grid-area: pp; width: 2.7rem; height: 2.7rem; border: 0; border-radius: var(--sav-knob-radius, 50%); background: var(--sav-color-primary); --_txt: var(--sav-color-on-primary); color: var(--sav-color-on-primary); display: grid; place-items: center; cursor: pointer;
             transform: rotate(var(--sav-knob-tilt, 0deg)); transition: transform calc(.2s * var(--sav-motion, 1)) var(--sav-easing), background calc(var(--sav-duration) * var(--sav-motion, 1)); }
       .pp:hover { transform: rotate(var(--sav-knob-tilt, 0deg)) scale(1.06); }
       .pp:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 3px; }
@@ -6570,6 +7204,7 @@
       .ib:hover { background: var(--sav-color-surface-2); color: var(--sav-color-text); }
       .ib:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 1px; }
       .ib[aria-pressed="true"] { color: var(--sav-color-text); }
+      @media (forced-colors: active) { .ib[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
       .ib svg, .ib sav-icon { width: 1.1rem; height: 1.1rem; font-size: 1.1rem; }
       .speed { min-width: 2.6rem; }
       .t { white-space: nowrap; }
@@ -6580,13 +7215,13 @@
       :host([data-bare]) .p { grid-template-areas: "cv pp head" "cv pp head"; }
       :host([native-controls]) audio { display: block; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
-      :host([auto-text]) .pp { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .pp { --_eb: var(--sav-color-primary); color: ${AUTO_TEXT}; } }
     `];
     static get observedAttributes() { return ['src', 'title', 'artist', 'cover', 'native-controls', 'controls', 'replay-label', 'loop', 'autoplay', 'muted']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const ic = (n) => `<sav-icon name="${n}"></sav-icon>`;
-      this.shadowRoot.innerHTML = `<div class="p" part="base" role="group" aria-label="${esc(T(this, 'Audio player'))}"><img class="cv" part="cover" alt="">
+      setHTML(this.shadowRoot, `<div class="p" part="base" role="group" aria-label="${esc(T(this, 'Audio player'))}"><img class="cv" part="cover" alt="">
         <button type="button" class="pp" part="play-button" aria-label="${esc(T(this, 'Play'))}">${svgIcon('play')}</button>
         <div class="head"><span class="ti" part="title"></span><span class="ar" part="artist"></span></div>
         <div class="bar" part="controls"><button type="button" class="ib skip back" aria-label="${esc(T(this, 'Back 10 seconds'))}">${svgIcon('rewind')}<span class="sn" aria-hidden="true">10</span></button>
@@ -6597,7 +7232,7 @@
           <button type="button" class="ib more" aria-label="${esc(T(this, 'More controls'))}" aria-haspopup="true" aria-expanded="false" hidden>${svgIcon('more-horizontal')}</button></div>
         <div class="mm float" part="more-menu" role="group" aria-label="${esc(T(this, 'More controls'))}" ${supportsPopover ? 'popover="manual"' : ''}></div>
         <div class="vp float" part="volume-popup" role="group" aria-label="${esc(T(this, 'Volume'))}" ${supportsPopover ? 'popover="manual"' : ''}><button type="button" class="vmute" aria-label="${esc(T(this, 'Mute'))}" aria-pressed="false">${ic('volume-2')}</button></div>
-      </div><audio part="audio" preload="metadata"><slot></slot></audio>`;
+      </div><audio part="audio" preload="metadata"><slot></slot></audio>`);
       const a = (this.audio = this.$('audio')), $ = (q) => this.$(q), pp = $('.pp'), seek = $('.seek'), vol = $('.vol');
       tiltWatch($('.p'));
       const toggle = () => (a.paused || a.ended ? a.play() : a.pause());
@@ -6614,11 +7249,11 @@
       const paint = () => {
         const playing = !a.paused && !a.ended;
         const again = a.ended;
-        pp.innerHTML = again ? '<sav-icon name="rotate-ccw"></sav-icon>' : svgIcon(playing ? 'pause' : 'play'); pp.setAttribute('aria-label', again ? (this.getAttribute('replay-label') || T(this, 'Replay')) : playing ? T(this, 'Pause') : T(this, 'Play'));
+        setHTML(pp, again ? '<sav-icon name="rotate-ccw"></sav-icon>' : svgIcon(playing ? 'pause' : 'play')); pp.setAttribute('aria-label', again ? (this.getAttribute('replay-label') || T(this, 'Replay')) : playing ? T(this, 'Pause') : T(this, 'Play'));
         const pop = this.hasAttribute('data-vol-pop'), icon = ic(a.muted || a.volume === 0 ? 'volume-x' : 'volume-2');
-        $('.mute').innerHTML = icon; $('.mute').setAttribute('aria-label', pop ? 'Volume' : a.muted ? T(this, 'Unmute') : T(this, 'Mute'));
+        setHTML($('.mute'), icon); $('.mute').setAttribute('aria-label', pop ? 'Volume' : a.muted ? T(this, 'Unmute') : T(this, 'Mute'));
         pop ? ($('.mute').removeAttribute('aria-pressed'), $('.mute').setAttribute('aria-haspopup', 'true')) : ($('.mute').setAttribute('aria-pressed', String(a.muted)), $('.mute').removeAttribute('aria-haspopup'), $('.mute').removeAttribute('aria-expanded'));
-        $('.vmute').innerHTML = icon; $('.vmute').setAttribute('aria-pressed', String(a.muted)); $('.vmute').setAttribute('aria-label', a.muted ? T(this, 'Unmute') : T(this, 'Mute'));
+        setHTML($('.vmute'), icon); $('.vmute').setAttribute('aria-pressed', String(a.muted)); $('.vmute').setAttribute('aria-label', a.muted ? T(this, 'Unmute') : T(this, 'Mute'));
         vol.value = a.muted ? 0 : a.volume; mediaFill(vol);
       };
       a.addEventListener('play', () => { paint(); this.emit('play'); });
@@ -6692,6 +7327,7 @@
     static styles = `
       :host { display: block; }
       .m { display: grid; gap: 2px; padding: var(--padding, .35rem); border-radius: var(--sav-radius); }
+      .mi { display: contents; }
       :host([appearance="card"]) .m, :host([data-flyout]) .m { border: var(--sav-border-width) solid var(--sav-color-border); background: var(--sav-color-surface); background-image: var(--sav-sheen, none); box-shadow: var(--sav-shadow-sm); }
       /* a submenu that drops down from a bar or flies out of a rail floats over the page: the panel of the popups (thicker in Glass) */
       :host([data-flyout]) .m { background-color: var(--sav-color-panel, var(--sav-color-surface)); box-shadow: var(--sav-panel-shadow, var(--sav-shadow-lg)); min-width: 12rem;
@@ -6716,9 +7352,10 @@
     static get observedAttributes() { return ['collapsed', 'orientation', 'label', 'auto-text']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<div class="m" part="base" role="${this.slot === 'submenu' ? 'menu' : this.getAttribute('orientation') === 'horizontal' ? 'menubar' : 'menu'}"><slot></slot><button type="button" class="tog" part="collapse-button" aria-label="${esc(T(this, 'Fold the menu'))}">${svgIcon('chevrons-left')}<span>${esc(T(this, 'Fold'))}</span></button></div>`;
-      if (this.getAttribute('label')) this.$('.m').setAttribute('aria-label', this.getAttribute('label'));
-      this.$('.m').setAttribute('aria-orientation', this.horizontal ? 'horizontal' : 'vertical');
+      // the role is on an inner box (display: contents) so that the fold button, in the same frame, is not inside the menu
+      setHTML(this.shadowRoot, `<div class="m" part="base"><div class="mi" role="${this.slot === 'submenu' ? 'menu' : this.getAttribute('orientation') === 'horizontal' ? 'menubar' : 'menu'}"><slot></slot></div><button type="button" class="tog" part="collapse-button" aria-label="${esc(T(this, 'Fold the menu'))}">${svgIcon('chevrons-left')}<span>${esc(T(this, 'Fold'))}</span></button></div>`);
+      if (this.getAttribute('label')) this.$('.mi').setAttribute('aria-label', this.getAttribute('label'));
+      this.$('.mi').setAttribute('aria-orientation', this.horizontal ? 'horizontal' : 'vertical');
       this.$('.tog').addEventListener('click', () => { this.toggleAttribute('collapsed'); this.emit('sav-toggle', { collapsed: this.hasAttribute('collapsed') }); });
       this.$('slot').addEventListener('slotchange', () => this.sync());
       this.addEventListener('keydown', (e) => this.key(e));
@@ -6738,7 +7375,7 @@
     }
     disconnectedCallback() { document.removeEventListener('click', this._out); }
     changed(name, v) {
-      if (name === 'label') this.$('.m')?.setAttribute('aria-label', v || '');
+      if (name === 'label') this.$('.mi')?.setAttribute('aria-label', v || '');
       if (name === 'collapsed') this.$('.tog')?.setAttribute('aria-label', v === null ? T(this, 'Fold the menu') : T(this, 'Unfold the menu'));
       this.sync();
     }
@@ -6777,11 +7414,14 @@
       const next = bar ? 'ArrowRight' : 'ArrowDown', prev = bar ? 'ArrowLeft' : 'ArrowUp', into = bar ? 'ArrowDown' : 'ArrowRight';
       const moves = { [next]: cur + 1, [prev]: cur - 1, Home: 0, End: items.length - 1 };
       if (e.key in moves && items.length) { e.preventDefault(); items[(moves[e.key] + items.length) % items.length].focus(); return; }
+      // type-ahead: the first item of this level whose name starts with what was typed
+      if (TypeAhead.isChar(e) && e.target === it && (e.key !== ' ' || this.ta.typing)) { e.preventDefault(); items[this.ta.find(e.key, items.map(itemText), cur)]?.focus(); return; }
       if ((e.key === 'Enter' || e.key === ' ') && e.target === it) { e.preventDefault(); it.click(); if (it.hasSubmenu && it.open) it.firstSubItem()?.focus(); return; }
       if (e.key === into && it.hasSubmenu) { e.preventDefault(); this.openItem(it, true); requestAnimationFrame(() => it.firstSubItem()?.focus()); return; }
       if (parent && (e.key === 'Escape' || (!bar && e.key === 'ArrowLeft'))) { e.preventDefault(); parent.open = false; parent.focus(); }
       else if (e.key === 'Escape' && it.open) { e.preventDefault(); it.open = false; }
     }
+    get ta() { return (this._ta ||= new TypeAhead()); }
   }
   define('sav-menu', SavMenu);
 
@@ -6802,8 +7442,8 @@
     `;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<nav part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Main'))}"><slot></slot>`
-        + `<sav-bottom-nav-item class="more" part="more" icon="more-horizontal" data-more hidden></sav-bottom-nav-item></nav>`;
+      setHTML(this.shadowRoot, `<nav part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Main'))}"><slot></slot>`
+        + `<sav-bottom-nav-item class="more" part="more" icon="more-horizontal" data-more hidden></sav-bottom-nav-item></nav>`);
       this.addEventListener('click', (e) => {
         const it = e.target.closest('sav-bottom-nav-item'); if (!it) return;
         if (!it.hasAttribute('href')) { this.querySelectorAll('sav-bottom-nav-item').forEach((x) => x.toggleAttribute('current', x === it)); }
@@ -6873,6 +7513,7 @@
       .ic::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--sav-radius-pill); background: transparent; transform: rotate(var(--sav-knob-tilt, 0deg)) scale(.6); opacity: 0; transition: transform calc(.25s * var(--sav-motion, 1)) var(--sav-easing), opacity calc(.2s * var(--sav-motion, 1)); }
       :host(:is([current], [data-current])) .i { color: var(--sav-color-text); }
       :host(:is([current], [data-current])) .ic::before { background: color-mix(in oklab, var(--sav-color-primary) 22%, transparent); transform: rotate(calc(var(--sav-knob-tilt, 0deg) * .5)) scale(1); opacity: 1; box-shadow: ${INK()}; }
+      @media (forced-colors: active) { :host(:is([current], [data-current])) .ic { forced-color-adjust: none; color: HighlightText; } :host(:is([current], [data-current])) .ic::before { background: Highlight; box-shadow: none; } }
       ::slotted(sav-icon), .ic sav-icon { font-size: 1.3rem; }
       .b { position: absolute; top: -.15rem; right: .45rem; }
       .b[dot] { top: .1rem; right: .8rem; }
@@ -6886,8 +7527,8 @@
       const badge = this.getAttribute('badge');
       // More (made by the bar) opens a sheet: a button that says so
       const more = this.hasAttribute('data-more') ? 'aria-haspopup="dialog" aria-expanded="false"' : '';
-      this.shadowRoot.innerHTML = `<${tag} class="i" part="base" ${href ? `href="${esc(href)}"` : 'type="button"'} ${this.hasAttribute('current') ? 'aria-current="page"' : ''} ${more}>
-        <span class="ic"><sav-icon name="${esc(this.getAttribute('icon') || 'circle')}"></sav-icon>${badge ? `<sav-badge class="b" pill size="sm">${esc(badge)}</sav-badge>` : this.hasAttribute('data-dot') ? '<sav-badge class="b" dot></sav-badge>' : ''}</span><span class="l">${esc(this.getAttribute('label') || '')}</span></${tag}>`;
+      setHTML(this.shadowRoot, `<${tag} class="i" part="base" ${href ? `href="${esc(href)}"` : 'type="button"'} ${this.hasAttribute('current') ? 'aria-current="page"' : ''} ${more}>
+        <span class="ic"><sav-icon name="${esc(this.getAttribute('icon') || 'circle')}"></sav-icon>${badge ? `<sav-badge class="b" pill size="sm">${esc(badge)}</sav-badge>` : this.hasAttribute('data-dot') ? '<sav-badge class="b" dot></sav-badge>' : ''}</span><span class="l">${esc(this.getAttribute('label') || '')}</span></${tag}>`);
     }
   }
   define('sav-bottom-nav-item', SavBottomNavItem);
@@ -6922,7 +7563,7 @@
       ::slotted(a:hover) { color: var(--sav-color-text); background: var(--sav-color-surface-2); }
       ::slotted(a:focus-visible) { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 1px; }
       /* the current page: the same highlight as the breadcrumb (a tint, a blue tile, an underline, an inked block, glass) */
-      ::slotted(a[aria-current="page"]) { color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
+      ::slotted(a[aria-current="page"]) { --_txt: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text))); color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
         background: var(--sav-breadcrumb-current-bg, color-mix(in oklab, var(--sav-color-primary) 12%, transparent)); box-shadow: var(--sav-breadcrumb-current-shadow, none); }
       .search { flex: 0 1 var(--search-width); min-width: min(10rem, var(--search-width)); display: flex; align-items: center; gap: .4rem; }
       .search ::slotted(*) { flex: 1; min-width: 0; }
@@ -6942,6 +7583,10 @@
       :host([data-compact]:not([data-open])) .nav { display: none; }
       :host([data-compact]) ::slotted(a) { padding: .7rem .8rem; }
       :host([data-compact]) .logo { margin-right: auto; } /* logo on the left, the buttons on the right */
+      /* folded and still too narrow for every action on one row: the actions wrap onto more rows, and when even that is too
+         wide the bar wraps too, instead of leaving the page (WCAG 1.4.10 reflow) */
+      :host([data-compact]) .bar { flex-wrap: wrap; justify-content: flex-end; row-gap: .3rem; padding-block: .3rem; }
+      :host([data-compact]) .actions { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
       /* folded search: a button; open, the field covers the whole header, with an X */
       :host([data-search-folded][data-has-search]) .search-btn { display: grid; }
       :host([data-search-folded]:not([data-searching])) .search { display: none; }
@@ -6953,19 +7598,19 @@
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: ${CUR_EB(12)}; }
       /* !important: a link colour set by the page (a { color }) would win over ::slotted; --text-color still sets it */
-      :host([auto-text]) ::slotted(a[aria-current="page"]) { color: ${AUTO_TEXT} !important; }
+      @media (forced-colors: none) { :host(${AT}) ::slotted(a[aria-current="page"]) { color: ${AUTO_TEXT} !important; } }
     `;
     static get observedAttributes() { return ['breakpoint', 'search-collapse', 'label']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<header class="bar" part="base">
+      setHTML(this.shadowRoot, `<header class="bar" part="base">
           <button type="button" class="ib burger" part="menu-button" aria-label="${esc(T(this, 'Open the menu'))}" aria-expanded="false" aria-controls="nav">${svgIcon('menu')}</button>
           <div class="logo" part="logo"><slot name="logo"></slot></div>
           <nav class="nav" id="nav" part="nav" aria-label="${esc(this.getAttribute('label') || T(this, 'Main'))}"><slot></slot></nav>
           <div class="search" part="search" role="search"><slot name="search"></slot><button type="button" class="ib close" part="search-close" aria-label="${esc(T(this, 'Close the search'))}">${svgIcon('x')}</button></div>
           <button type="button" class="ib search-btn" part="search-button" aria-label="${esc(T(this, 'Search'))}" aria-expanded="false">${svgIcon('search')}</button>
           <div class="actions" part="actions"><slot name="actions"></slot></div>
-        </header>`;
+        </header>`);
       tiltWatch(this.$('.bar'));
       this.$$('slot').forEach((sl) => sl.addEventListener('slotchange', () => this.sync()));
       this.$('.burger').addEventListener('click', () => this.toggleMenu());
@@ -7055,11 +7700,10 @@
       ::slotted([data-sav-grabbed]) { outline: var(--sav-focus-width) dashed var(--sav-color-focus); outline-offset: 3px; }
       /* with handle="grip" only the handle drags: the item itself keeps its normal pointer */
       :host([handle="grip"]) ::slotted(*) { cursor: auto; }
-      .live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     `;
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<slot></slot><div class="live" aria-live="assertive"></div>';
+      setHTML(this.shadowRoot, '<slot></slot>');
       this.setAttribute('role', 'list');
       const prep = () => { this.items.forEach((el) => { el.setAttribute('role', 'listitem'); if (!el.hasAttribute('tabindex')) el.tabIndex = 0; el.setAttribute('aria-roledescription', T(this, 'sortable item')); el.setAttribute('aria-describedby', ''); }); this.grips(); };
       this.$('slot').addEventListener('slotchange', prep); prep(); this.columns();
@@ -7078,7 +7722,7 @@
       for (const el of [...this.children]) {
         let g = el.querySelector(':scope > [data-sav-grip]');
         if (!want || el.hasAttribute('data-no-drag')) { g?.remove(); continue; }
-        if (!g) { g = document.createElement('span'); g.setAttribute('data-sav-grip', ''); g.setAttribute('aria-hidden', 'true'); g.innerHTML = svgIcon('grip-vertical'); }
+        if (!g) { g = document.createElement('span'); g.setAttribute('data-sav-grip', ''); g.setAttribute('aria-hidden', 'true'); setHTML(g, svgIcon('grip-vertical')); }
         g.style.cssText = `display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle;color:var(--sav-color-text-muted);cursor:${only ? 'grab' : 'inherit'};touch-action:none;`
           + `${end ? 'margin-inline-start:auto;padding-inline-start:.5rem' : 'margin-inline-end:.5rem'};`;
         const svg = g.querySelector('svg'); if (svg) svg.style.cssText = `width:1.1em;height:1.1em;${horiz ? 'transform:rotate(90deg)' : ''}`;
@@ -7086,7 +7730,7 @@
       }
     }
     get items() { return [...this.children].filter((c) => !c.hasAttribute('data-no-drag')); }
-    say(t) { this.$('.live').textContent = t; }
+    say(t) { announce(t, true); }
     name(el) { return (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40); }
     down(e) {
       if (e.button) return;
@@ -7177,8 +7821,8 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       this.files = [];
-      this.shadowRoot.innerHTML = `<div class="z" part="base" role="button" tabindex="0"><sav-icon name="upload"></sav-icon><span class="t"></span><span class="h"></span></div>
-        <input type="file"><div class="err" role="alert"></div><ul part="files"></ul>`;
+      setHTML(this.shadowRoot, `<div class="z" part="base" role="button" tabindex="0"><sav-icon name="upload"></sav-icon><span class="t"></span><span class="h"></span></div>
+        <input type="file"><div class="err" role="alert"></div><ul part="files"></ul>`);
       const z = this.$('.z'), inp = this.$('input');
       tiltWatch(z);
       z.addEventListener('click', () => { if (this.kind !== 'data') inp.click(); });
@@ -7200,7 +7844,8 @@
       this.$('.t').textContent = this.getAttribute('label') || (k === 'data' ? T(this, 'Drop text or links here, or paste them') : k === 'any' ? T(this, 'Drop files, text or links here') : this.hasAttribute('multiple') ? T(this, 'Drop files here or click to choose') : T(this, 'Drop a file here or click to choose'));
       this.$('.z sav-icon').setAttribute('name', k === 'data' ? 'clipboard' : 'upload');
       this.$('.h').textContent = this.getAttribute('help') || '';
-      this.$('.z').setAttribute('aria-label', this.$('.t').textContent);
+      // no aria-label: the name is the visible text and the help after it (label in name, WCAG 2.5.3)
+      this.$('.z').removeAttribute('aria-label');
       this.update(false);
     }
     /** What can be dropped: files (default), data (text, links, HTML from other pages and apps) or any. */
@@ -7236,8 +7881,8 @@
     }
     update(fire) {
       this.dropped ||= [];
-      this.$('ul').innerHTML = this.files.map((f, i) => `<li><sav-icon name="file"></sav-icon><span>${esc(f.name)}</span><small>${fmtSize(f.size)}</small><button type="button" data-i="${i}" aria-label="${esc(T(this, 'Remove {name}', { name: f.name }))}">${svgIcon('x')}</button></li>`).join('')
-        + this.dropped.map((d, i) => `<li><sav-icon name="${d.kind === 'url' ? 'link' : 'type'}"></sav-icon><span>${esc(d.kind === 'url' ? d.url : d.text)}</span><small>${d.kind === 'url' ? T(this, 'link') : T(this, 'text')}</small><button type="button" data-d="${i}" aria-label="${esc(T(this, 'Remove'))}">${svgIcon('x')}</button></li>`).join('');
+      setHTML(this.$('ul'), this.files.map((f, i) => `<li><sav-icon name="file"></sav-icon><span>${esc(f.name)}</span><small>${fmtSize(f.size)}</small><button type="button" data-i="${i}" aria-label="${esc(T(this, 'Remove {name}', { name: f.name }))}">${svgIcon('x')}</button></li>`).join('')
+        + this.dropped.map((d, i) => `<li><sav-icon name="${d.kind === 'url' ? 'link' : 'type'}"></sav-icon><span>${esc(d.kind === 'url' ? d.url : d.text)}</span><small>${d.kind === 'url' ? T(this, 'link') : T(this, 'text')}</small><button type="button" data-d="${i}" aria-label="${esc(T(this, 'Remove'))}">${svgIcon('x')}</button></li>`).join(''));
       const fd = new FormData(); const name = this.getAttribute('name') || 'files';
       this.files.forEach((f) => fd.append(name, f));
       this.dropped.forEach((d) => fd.append(name, d.kind === 'url' ? d.url : d.text));
@@ -7307,11 +7952,11 @@
       const deskHtml = desks.map((u, i) => `<div class="desk"><img part="desktop" src="${esc(u)}" alt="${esc(dAlt[i] || '')}" loading="lazy"></div>`).join('');
       const phoneHtml = phones.map((u, i) => `<div class="phone"><img part="mobile" src="${esc(u)}" alt="${esc(mAlt[i] || '')}" loading="lazy"></div>`).join('');
       const cls = desks.length ? `${phones.length ? 'with-desk' : 'only-desk'} d${desks.length}` : `only-phones p${phones.length}`;
-      this.shadowRoot.innerHTML = `<section class="s" part="base"><div class="media ${cls}" part="media" style="--n:${phones.length}">${desks.length ? `<div class="desks ${desks.length === 2 ? 'd2' : ''}">${deskHtml}</div>` : ''}${phones.length ? `<div class="phones">${phoneHtml}</div>` : ''}</div>
-        <div class="txt" part="text"><span class="ey"></span><h2 class="h"></h2><p class="p"></p><slot></slot><div class="act"><slot name="actions"></slot></div></div></section>`;
+      setHTML(this.shadowRoot, `<section class="s" part="base"><div class="media ${cls}" part="media" style="--n:${phones.length}">${desks.length ? `<div class="desks ${desks.length === 2 ? 'd2' : ''}">${deskHtml}</div>` : ''}${phones.length ? `<div class="phones">${phoneHtml}</div>` : ''}</div>
+        <div class="txt" part="text"><span class="ey"></span><h2 class="h"></h2><p class="p"></p><slot></slot><div class="act"><slot name="actions"></slot></div></div></section>`);
       if (!desks.length && !phones.length) this.$('.media').hidden = true;
       this.$('.h').textContent = this.getAttribute('heading') || ''; this.$('.p').textContent = this.getAttribute('text') || '';
-      if (this.getAttribute('eyebrow')) { this.$('.ey').innerHTML = '<sav-label></sav-label>'; this.$('.ey sav-label').textContent = this.getAttribute('eyebrow'); }
+      if (this.getAttribute('eyebrow')) { setHTML(this.$('.ey'), '<sav-label></sav-label>'); this.$('.ey sav-label').textContent = this.getAttribute('eyebrow'); }
     }
   }
   define('sav-showcase', SavShowcase);
@@ -7333,10 +7978,16 @@
     .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .6rem; font-size: .8rem; color: var(--sav-color-text-muted); }
     .legend span { display: inline-flex; align-items: center; gap: .4rem; }
     .legend i { width: .7rem; height: .7rem; border-radius: var(--sav-knob-radius, 3px); transform: rotate(var(--sav-knob-tilt, 0deg)); }
+    .legend .sw { flex: none; overflow: visible; display: block; width: .8rem; height: .8rem; }
+    .legend .sw.ln { width: 1.5rem; height: .75rem; }
     :host([no-legend]) .legend, .legend:empty { display: none; }
-    .tip { position: absolute; pointer-events: none; padding: .3rem .55rem; border-radius: var(--sav-radius-sm); background: var(--sav-color-tooltip-bg); color: var(--sav-color-tooltip-text);
+    /* forced colors: the legend keys keep the colours of the series they name; the tooltip gets a border */
+    @media (forced-colors: active) { .legend :is(i, .sw), .tip i { forced-color-adjust: none; } .tip { border: 1px solid CanvasText; } }
+    .tip { position: absolute; pointer-events: none; padding: .3rem .55rem; border-radius: var(--sav-radius-sm); background: var(--sav-color-tooltip-bg); --_txt: var(--sav-color-tooltip-text); color: var(--sav-color-tooltip-text);
       font-size: .78rem; white-space: nowrap; transform: translate(-50%, calc(-100% - 8px)); opacity: 0; transition: opacity calc(.12s * var(--sav-motion, 1)); z-index: 2; }
     .tip.on { opacity: 1; }
+    /* auto-text: the tooltip keeps its text colour while it is readable on the tooltip colour, black or white when it is not */
+    @media (forced-colors: none) { :host(${AT}) .tip { --_eb: var(--sav-color-tooltip-bg); color: ${AUTO_TEXT}; } }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     [data-t] { cursor: default; transition: opacity calc(.15s * var(--sav-motion, 1)); }
     svg:hover [data-t]:not(:hover) { opacity: var(--dim, .55); }
@@ -7350,12 +8001,46 @@
     @keyframes sav-chart-grow-x { from { transform: scaleX(0); } }
     @keyframes sav-chart-draw { from { stroke-dashoffset: 1; } }
     @media (prefers-reduced-motion: reduce) { .enter * { animation: none !important; } }
+    /* the keyboard (bar, line, pie, radar, map): the chart is one Tab stop, the value reached has the focus ring */
+    .svg:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; border-radius: var(--sav-radius-sm); }
+    /* a ring of the same shape over the value, light under the focus colour: it shows on any colour of bar or slice */
+    .svg .ring { fill: none !important; pointer-events: none; stroke-linejoin: round; animation: none !important; }
+    .svg .ring.halo { stroke: var(--sav-color-surface) !important; stroke-width: 6px !important; }
+    .svg .ring.fr { stroke: var(--sav-color-focus) !important; stroke-width: 3px !important; }
   `;
   const nfmt = (v) => (Math.abs(v) >= 1000 ? Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(v) : Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(v));
   const niceMax = (m) => { if (m <= 0) return 1; const p = 10 ** Math.floor(Math.log10(m)); const f = m / p; return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((x) => f <= x) || 10) * p; };
   const col = (i) => `var(--sav-chart-${(i % 8) + 1})`;
   /** The colour of a series as given in the data: used only if it is a real CSS colour, and escaped (it goes into style="…") */
   const seriesColor = (c) => (typeof c === 'string' && c.length <= 120 && window.CSS?.supports?.('color', c) ? esc(c) : undefined);
+
+  /* "patterns" (WCAG 1.4.1, use of colour): the series can be told apart without seeing colours.
+     Bars and slices get a texture, lines a dash, points a shape; the legend shows the same marks.
+     The first series stays plain, the next ones change texture, dash and shape (8 textures, 6 shapes). */
+  const PAT_MARKS = [
+    '',
+    '<path d="M-2 2l4-4M0 8l8-8M6 10l4-4" style="stroke:M;stroke-width:2"/>',
+    '<circle cx="4" cy="4" r="1.6" style="fill:M"/>',
+    '<path d="M0 4h8" style="stroke:M;stroke-width:2"/>',
+    '<path d="M0 0l8 8M8 0l-8 8" style="stroke:M;stroke-width:1.2"/>',
+    '<path d="M4 0v8" style="stroke:M;stroke-width:2"/>',
+    '<path d="M-2 6l4 4M0 0l8 8M6-2l4 4" style="stroke:M;stroke-width:2"/>',
+    '<path d="M0 0h4v4h-4zM4 4h4v4h-4z" style="fill:M"/>',
+  ];
+  const PAT_DASH = ['', '7 4', '2 3', '10 3 2 3', '4 4', '1 4', '12 4', '6 2 2 2'];
+  /** The colour of the marks on a texture: light on dark colours, dark on light ones (white where relative colours are not supported) */
+  const patInk = (c) => `oklch(from ${c} round(1.15 - l, 1) calc(c * .3) h / .7)`;
+  /** One point of a series, drawn with the shape of the series: circle, square, triangle, diamond, triangle down, plus */
+  const markShape = (j, x, y, r, style, extra = '') => {
+    const k = j % 6;
+    const poly = (pts) => `<polygon ${extra} points="${pts.map(([dx, dy]) => `${(x + dx * r).toFixed(2)},${(y + dy * r).toFixed(2)}`).join(' ')}" style="${style}"/>`;
+    if (k === 0) return `<circle ${extra} cx="${x}" cy="${y}" r="${r}" style="${style}"/>`;
+    if (k === 1) return `<rect ${extra} x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" style="${style}"/>`;
+    if (k === 2) return poly([[0, -1.15], [1.05, 0.75], [-1.05, 0.75]]);
+    if (k === 3) return poly([[0, -1.25], [1.25, 0], [0, 1.25], [-1.25, 0]]);
+    if (k === 4) return poly([[0, 1.15], [1.05, -0.75], [-1.05, -0.75]]);
+    return poly([[-0.4, -1.1], [0.4, -1.1], [0.4, -0.4], [1.1, -0.4], [1.1, 0.4], [0.4, 0.4], [0.4, 1.1], [-0.4, 1.1], [-0.4, 0.4], [-1.1, 0.4], [-1.1, -0.4], [-0.4, -0.4]]);
+  };
 
   class SavChart extends SavElement {
     static styles = CHART_CSS;
@@ -7365,7 +8050,7 @@
     defaultData() { return { labels: [], series: [] }; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<div class="w" part="base"><div class="svg"></div><div class="tip" aria-hidden="true"></div></div><div class="legend" part="legend"></div><table class="sr"></table>`;
+        setHTML(this.shadowRoot, `<div class="w" part="base"><div class="svg"></div><div class="tip" aria-hidden="true"></div></div><div class="legend" part="legend"></div><table class="sr"></table>`);
         this._ro = new ResizeObserver(() => { const w = Math.round(this.getBoundingClientRect().width); if (w && w !== this._w) { this._w = w; this.draw(); } });
         this._ro.observe(this);
         this.$('.svg').addEventListener('pointermove', (e) => { const t = e.target.closest('[data-t]'); const tip = this.$('.tip'); if (!t) { tip.classList.remove('on'); return; } const r = this.$('.w').getBoundingClientRect(); tip.textContent = t.dataset.t; tip.style.left = `${e.clientX - r.left}px`; tip.style.top = `${e.clientY - r.top}px`; tip.classList.add('on'); });
@@ -7379,10 +8064,97 @@
     get H() { return Number(this.getAttribute('height')) || Math.round(Math.min(360, Math.max(200, this.W * 0.55))); }
     /** Series as [{ name, values }]: also accepts { values } (one series) or plain numbers. */
     series() { const d = this.data; if (Array.isArray(d.series)) return d.series.map((s, i) => ({ name: s.name ?? T(this, 'Series {i}', { i: i + 1 }), values: s.values || [], color: seriesColor(s.color) })); if (Array.isArray(d.values)) return [{ name: d.name || this.getAttribute('label') || T(this, 'Values'), values: d.values }]; return []; }
+    get patterned() { return this.hasAttribute('patterns'); }
+    /** Lines and points (line, radar) show their series with dashes and shapes; bars and slices with textures */
+    get lineLike() { return false; }
+    patId(j) { this._pid ||= nextId('sav-pat'); return `${this._pid}-${j}`; }
+    /** The colours the textures are made from, in series order */
+    patColors() { return this.series().map((s, i) => s.color || col(i)); }
+    /** The fill of series j: its colour, or its texture with "patterns" */
+    fillOf(j, c) { return this.patterned && j % 8 ? `url(#${this.patId(j)})` : c; }
+    dashOf(j) { return this.patterned ? PAT_DASH[j % 8] : ''; }
+    patDefs() {
+      return '<defs>' + this.patColors().map((c, j) => (j % 8 ? `<pattern id="${this.patId(j)}" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" style="fill:${c}"/>${PAT_MARKS[j % 8].replace(/(stroke|fill):M/g, (m, k) => `${k}:rgb(255 255 255 / .6);${k}:${patInk(c)}`)}</pattern>` : '')).join('') + '</defs>';
+    }
+    swatch(i, c) {
+      if (!this.patterned) return `<i style="background:${c}"></i>`;
+      if (this.lineLike) {
+        const dash = this.dashOf(i);
+        return `<svg class="sw ln" width="24" height="12" viewBox="0 0 24 12" aria-hidden="true"><line x1="1" y1="6" x2="23" y2="6" style="stroke:${c};stroke-width:2;${dash ? `stroke-dasharray:${dash}` : ''}"/>${markShape(i, 12, 6, 3.5, `fill:${c};stroke:var(--sav-color-surface);stroke-width:1`)}</svg>`;
+      }
+      return `<svg class="sw" width="13" height="13" viewBox="0 0 13 13" aria-hidden="true"><rect width="13" height="13" rx="3" style="fill:${this.fillOf(i, c)}"/></svg>`;
+    }
+    /* The keyboard over the values (bar, line, pie, radar): one Tab stop; ← → go along the labels, ↑ ↓ between the
+       series at the same label (a pie: every arrow to the next slice), Home and End to the first and the last; the
+       tooltip shows the value and a live region says it. The values carry data-i (label) and data-s (series). */
+    get pointNav() { return false; }
+    initPoints() {
+      this._pk = true;
+      const box = this.$('.svg');
+      box.tabIndex = 0;
+      box.setAttribute('role', 'group');
+      insertHTML(this.$('.w'), 'beforeend', '<span class="sr live" aria-live="polite"></span>');
+      box.addEventListener('keydown', (e) => this.pointKey(e));
+      // only from the keyboard: a click on the chart does not light a value by itself
+      box.addEventListener('focus', () => { if (box.matches(':focus-visible')) this.goPoint(this.pointAt(this._kp?.i ?? 0, this._kp?.s ?? 0) || this.points()[0]); });
+      box.addEventListener('blur', () => this.clearPoint());
+    }
+    clearPoint() { this.$('.svg .kf')?.classList.remove('kf'); this.$$('.svg .ring').forEach((r) => r.remove()); this.$('.tip').classList.remove('on'); }
+    points() { return this.$$('.svg [data-t][data-i]'); }
+    pointAt(i, s) { return this.$(`.svg [data-t][data-i="${i}"][data-s="${s}"]`); }
+    pointKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const all = this.points(); if (!all.length) return;
+      const cur = this.$('.svg .kf') || null;
+      const i = Number(cur?.dataset.i ?? 0), s = Number(cur?.dataset.s ?? 0);
+      const labels = Math.max(...all.map((p) => Number(p.dataset.i))) + 1, series = Math.max(...all.map((p) => Number(p.dataset.s))) + 1;
+      const pie = this.localName === 'sav-chart-pie', ring = pie || this.localName === 'sav-chart-radar';
+      const horiz = this.localName === 'sav-chart-bar' && this.getAttribute('orientation') === 'horizontal';
+      let k = e.key;
+      if (horiz) k = { ArrowUp: 'ArrowLeft', ArrowDown: 'ArrowRight', ArrowLeft: 'ArrowUp', ArrowRight: 'ArrowDown' }[k] || k;
+      if (pie) k = { ArrowUp: 'ArrowLeft', ArrowDown: 'ArrowRight' }[k] || k;
+      // the next existing value from (i, s) in a direction: labels with no value for that series are skipped
+      const along = (step) => { for (let n = 1; n <= labels; n++) { let j = i + step * n; if (ring) j = (j + labels) % labels; else if (j < 0 || j >= labels) return null; const p = this.pointAt(j, s); if (p) return p; } return null; };
+      const across = (step) => { for (let t = s + step; t >= 0 && t < series; t += step) { const p = this.pointAt(i, t); if (p) return p; } return null; };
+      let to;
+      if (!cur && /^(Arrow|Home|End)/.test(k)) to = all[0];
+      else if (k === 'ArrowRight') to = along(1);
+      else if (k === 'ArrowLeft') to = along(-1);
+      else if (k === 'ArrowUp') to = across(1);
+      else if (k === 'ArrowDown') to = across(-1);
+      else if (k === 'Home') to = all.filter((p) => Number(p.dataset.s) === s).sort((a, b) => a.dataset.i - b.dataset.i)[0];
+      else if (k === 'End') to = all.filter((p) => Number(p.dataset.s) === s).sort((a, b) => b.dataset.i - a.dataset.i)[0];
+      else if (k === 'Escape' && cur) { this.clearPoint(); return; }
+      else return;
+      e.preventDefault();
+      if (to) this.goPoint(to);
+    }
+    goPoint(p) {
+      if (!p) return;
+      this.clearPoint();
+      p.classList.add('kf');
+      this._kp = { i: p.dataset.i, s: p.dataset.s };
+      // two copies of its shape on top: a light halo, then the focus colour
+      for (const cls of ['halo', 'fr']) {
+        const r = p.cloneNode(false);
+        r.removeAttribute('data-t'); r.removeAttribute('data-i'); r.removeAttribute('data-s');
+        r.setAttribute('class', `ring ${cls}`); r.setAttribute('aria-hidden', 'true');
+        p.parentNode.append(r);
+      }
+      const w = this.$('.w').getBoundingClientRect(), b = p.getBoundingClientRect(), tip = this.$('.tip');
+      tip.textContent = p.dataset.t;
+      tip.style.left = `${b.left + b.width / 2 - w.left}px`;
+      tip.style.top = `${b.top - w.top}px`;
+      tip.classList.add('on');
+      this.$('.live').textContent = p.dataset.t;
+    }
     draw() {
       if (!this.$('.svg')) return;
-      const svg = this.render(), box = this.$('.svg');
-      box.innerHTML = svg;
+      if (this.pointNav && !this._pk) this.initPoints();
+      let svg = this.render();
+      const box = this.$('.svg');
+      if (this.patterned && !this.lineLike) svg = svg.replace(/^<svg([^>]*)>/, (m) => m + this.patDefs());
+      setHTML(box, svg);
       // the first drawing and new data animate in; a redraw for a new width does not
       if (this._enter !== false) {
         this._enter = false;
@@ -7391,21 +8163,27 @@
         this._et = setTimeout(() => box.classList.remove('enter'), 900 * motion(this) + 50);
       }
       const s = this.$('svg'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', (this.getAttribute('label') || T(this, 'Chart')) + '. ' + this.summary());
-      this.$('.legend').innerHTML = this.legendItems().map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
+      setHTML(this.$('.legend'), this.legendItems().map(([n, c], i) => `<span>${this.swatch(i, c)}${esc(n)}</span>`).join(''));
       this.$('.legend').setAttribute('aria-hidden', 'true');
-      this.$('table').innerHTML = this.tableHtml();
+      setHTML(this.$('table'), this.tableHtml());
+      if (this._pk) {
+        this.$('.svg').setAttribute('aria-label', `${this.getAttribute('label') || T(this, 'Chart')}. ${T(this, 'Arrow keys move between the values.')}`);
+        // a new drawing (new width, new data) keeps the value the keyboard was on
+        if (this.$('.svg').matches(':focus-visible') && this._kp) this.goPoint(this.pointAt(this._kp.i, this._kp.s));
+      }
     }
     legendItems() { const ss = this.series(); return ss.length > 1 ? ss.map((s, i) => [s.name, s.color || col(i)]) : []; }
     summary() { const ss = this.series(); return ss.map((s) => T(this, '{name}: {n} values, highest {max}', { name: s.name, n: s.values.length, max: nfmt(Math.max(...s.values)) })).join('; '); }
     tableHtml() {
       const labels = this.data.labels || [], ss = this.series();
-      return `<caption>${esc(this.getAttribute('label') || T(this, 'Chart data'))}</caption><tr><th></th>${ss.map((s) => `<th>${esc(s.name)}</th>`).join('')}</tr>` + labels.map((l, i) => `<tr><th>${esc(l)}</th>${ss.map((s) => `<td>${esc(s.values[i] ?? '')}</td>`).join('')}</tr>`).join('');
+      return `<caption>${esc(this.getAttribute('label') || T(this, 'Chart data'))}</caption><tr><td></td>${ss.map((s) => `<th>${esc(s.name)}</th>`).join('')}</tr>` + labels.map((l, i) => `<tr><th>${esc(l)}</th>${ss.map((s) => `<td>${esc(s.values[i] ?? '')}</td>`).join('')}</tr>`).join('');
     }
   }
 
   /** Bars: vertical or horizontal, grouped or stacked, with spacing, values and the corners of the style. */
   class SavChartBar extends SavChart {
-    static get observedAttributes() { return ['data', 'label', 'height', 'orientation', 'stacked', 'gap', 'show-values', 'max']; }
+    get pointNav() { return true; }
+    static get observedAttributes() { return ['data', 'label', 'height', 'orientation', 'stacked', 'gap', 'show-values', 'max', 'patterns']; }
     render() {
       const labels = this.data.labels || [], ss = this.series(); const n = labels.length; if (!n || !ss.length) return '<svg></svg>';
       const horiz = this.getAttribute('orientation') === 'horizontal', stacked = this.hasAttribute('stacked');
@@ -7432,9 +8210,10 @@
         ss.forEach((s, j) => {
           const v = Math.max(0, s.values[i] || 0), len = ((horiz ? iw : ih) * v) / max;
           const start = (horiz ? pad.t : pad.l) + band * i + (band - inner) / 2 + (stacked ? 0 : barW * j);
-          const t = `${l} · ${s.name}: ${nfmt(v)}`, c = s.color || col(j);
-          if (horiz) { const x = pad.l + ((stacked ? acc : 0) * iw) / max; g += `<rect data-t="${esc(t)}" x="${x}" y="${start}" width="${Math.max(0, len)}" height="${barW - (stacked ? 0 : 2)}" style="fill:${c};rx:${rad};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`; if (showV && !stacked) g += `<text class="val" x="${x + len + 5}" y="${start + barW / 2 + 4}">${nfmt(v)}</text>`; }
-          else { const y = pad.t + ih - ((stacked ? acc + v : v) * ih) / max; g += `<rect data-t="${esc(t)}" x="${start}" y="${y}" width="${barW - (stacked ? 0 : 2)}" height="${Math.max(0, len)}" style="fill:${c};rx:${rad};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`; if (showV && !stacked) g += `<text class="val" x="${start + barW / 2}" y="${y - 5}" text-anchor="middle">${nfmt(v)}</text>`; }
+          const t = `${l} · ${s.name}: ${nfmt(v)}`, c = this.fillOf(j, s.color || col(j));
+          const ix = `data-i="${i}" data-s="${j}"`;
+          if (horiz) { const x = pad.l + ((stacked ? acc : 0) * iw) / max; g += `<rect data-t="${esc(t)}" ${ix} x="${x}" y="${start}" width="${Math.max(0, len)}" height="${barW - (stacked ? 0 : 2)}" style="fill:${c};rx:${rad};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`; if (showV && !stacked) g += `<text class="val" x="${x + len + 5}" y="${start + barW / 2 + 4}">${nfmt(v)}</text>`; }
+          else { const y = pad.t + ih - ((stacked ? acc + v : v) * ih) / max; g += `<rect data-t="${esc(t)}" ${ix} x="${start}" y="${y}" width="${barW - (stacked ? 0 : 2)}" height="${Math.max(0, len)}" style="fill:${c};rx:${rad};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke"/>`; if (showV && !stacked) g += `<text class="val" x="${start + barW / 2}" y="${y - 5}" text-anchor="middle">${nfmt(v)}</text>`; }
           acc += v;
         });
         if (showV && stacked) { const tot = totals[i]; const c = (horiz ? pad.t : pad.l) + band * i + band / 2; g += horiz ? `<text class="val" x="${pad.l + (tot * iw) / max + 5}" y="${c + 4}">${nfmt(tot)}</text>` : `<text class="val" x="${c}" y="${pad.t + ih - (tot * ih) / max - 5}" text-anchor="middle">${nfmt(tot)}</text>`; }
@@ -7446,8 +8225,10 @@
 
   /** Pie or donut: slices with gaps, percentages, a centre text. Data: { labels, values }. */
   class SavChartPie extends SavChart {
-    static get observedAttributes() { return ['data', 'label', 'height', 'type', 'thickness', 'gap', 'show-values', 'center']; }
+    get pointNav() { return true; }
+    static get observedAttributes() { return ['data', 'label', 'height', 'type', 'thickness', 'gap', 'show-values', 'center', 'patterns']; }
     defaultData() { return { labels: [], values: [] }; }
+    patColors() { return (this.data.labels || []).map((_, i) => col(i)); }
     legendItems() { const d = this.data; return (d.labels || []).map((l, i) => [`${l} (${nfmt(d.values[i] || 0)})`, col(i)]); }
     summary() { const d = this.data, tot = (d.values || []).reduce((a, b) => a + b, 0); return (d.labels || []).map((l, i) => `${l} ${Math.round(((d.values[i] || 0) / tot) * 100)}%`).join(', '); }
     tableHtml() { const d = this.data; return `<caption>${esc(this.getAttribute('label') || T(this, 'Chart data'))}</caption>` + (d.labels || []).map((l, i) => `<tr><th>${esc(l)}</th><td>${esc(d.values[i] ?? '')}</td></tr>`).join(''); }
@@ -7482,7 +8263,7 @@
           path = `M${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}L${gx} ${gy}A${h} ${h} 0 0 0 ${fx} ${fy}Z`;
         } else path = `M${apex[0]} ${apex[1]}L${x1} ${y1}A${R} ${R} 0 ${big} 1 ${x2} ${y2}Z`;
         const pct = Math.round((v / tot) * 100);
-        g += `<path data-t="${esc(d.labels?.[i] ?? '')}: ${nfmt(v)} (${pct}%)" d="${path}" style="fill:${col(i)};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke" fill-rule="evenodd"/>`;
+        g += `<path data-t="${esc(d.labels?.[i] ?? '')}: ${nfmt(v)} (${pct}%)" data-i="${i}" data-s="0" d="${path}" style="fill:${this.fillOf(i, col(i))};stroke:var(--sav-ink-border, none);stroke-width:1.5;vector-effect:non-scaling-stroke" fill-rule="evenodd"/>`;
         if (this.hasAttribute('show-values') && pct >= 5) { const [tx, ty] = pt(r0 + th / 2 || R * 0.62, a0 + sweep / 2); g += `<text x="${tx}" y="${ty + 4}" text-anchor="middle" style="fill:#fff;font-weight:700;paint-order:stroke;stroke:rgb(0 0 0 / .25);stroke-width:2px">${pct}%</text>`; }
         a0 += sweep;
       });
@@ -7495,7 +8276,9 @@
 
   /** Radar (spider web): one axis per label, one shape per series, filled or not. */
   class SavChartRadar extends SavChart {
-    static get observedAttributes() { return ['data', 'label', 'height', 'max', 'levels', 'no-fill']; }
+    get pointNav() { return true; }
+    static get observedAttributes() { return ['data', 'label', 'height', 'max', 'levels', 'no-fill', 'patterns']; }
+    get lineLike() { return true; }
     render() {
       const labels = this.data.labels || [], ss = this.series(), n = labels.length; if (n < 3 || !ss.length) return '<svg></svg>';
       const S = Math.min(this.W, Number(this.getAttribute('height')) || 320), cx = S / 2, cy = S / 2, R = S / 2 - 38;
@@ -7509,17 +8292,28 @@
       g += '</g>';
       ss.forEach((s, j) => {
         const c = s.color || col(j), pts = labels.map((_, i) => pt(i, (R * Math.max(0, s.values[i] || 0)) / max));
-        g += `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" style="fill:${this.hasAttribute('no-fill') ? 'none' : `color-mix(in oklab, ${c} 22%, transparent)`};stroke:${c};stroke-width:2;stroke-linejoin:round"/>`;
-        pts.forEach((p, i) => (g += `<circle data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}" cx="${p[0]}" cy="${p[1]}" r="4" style="fill:${c};stroke:var(--sav-ink-border, var(--sav-color-surface));stroke-width:2"/>`));
+        const dash = this.dashOf(j);
+        g += `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" style="fill:${this.hasAttribute('no-fill') ? 'none' : `color-mix(in oklab, ${c} 22%, transparent)`};stroke:${c};stroke-width:2;stroke-linejoin:round${dash ? `;stroke-dasharray:${dash}` : ''}"/>`;
+        const dot = `fill:${c};stroke:var(--sav-ink-border, var(--sav-color-surface));stroke-width:2`;
+        pts.forEach((p, i) => {
+          const t = `data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}" data-i="${i}" data-s="${j}"`;
+          g += this.patterned ? markShape(j, p[0], p[1], 4.5, dot, t) : `<circle ${t} cx="${p[0]}" cy="${p[1]}" r="4" style="${dot}"/>`;
+        });
       });
-      return `<svg viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" style="max-width:${S}px;margin:0 auto">${g}</svg>`;
+      // room for the axis labels on the sides (about 6.5 units a character): in a narrow box the whole chart scales down,
+      // labels included, instead of the labels spilling out of the page (WCAG 1.4.10 reflow)
+      const side = labels.map((l, i) => (Math.abs(pt(i, R + 16)[0] - cx) < 4 ? 0 : String(l).length * 6.5)).reduce((a, b) => Math.max(a, b), 0);
+      const pad = Math.max(0, Math.ceil(side - (S / 2 - R - 16) + 4)), VW = S + pad * 2;
+      return `<svg viewBox="${-pad} 0 ${VW} ${S}" width="${VW}" height="${S}" style="max-width:${VW}px;margin:0 auto">${g}</svg>`;
     }
   }
   define('sav-chart-radar', SavChartRadar);
 
   /** Line or area: filled area, line only, smooth curves, points, stacked areas. */
   class SavChartLine extends SavChart {
-    static get observedAttributes() { return ['data', 'label', 'height', 'type', 'smooth', 'points', 'stacked', 'max', 'min']; }
+    get pointNav() { return true; }
+    static get observedAttributes() { return ['data', 'label', 'height', 'type', 'smooth', 'points', 'stacked', 'max', 'min', 'patterns']; }
+    get lineLike() { return true; }
     render() {
       const labels = this.data.labels || [], ss = this.series(), n = labels.length; if (n < 2 || !ss.length) return '<svg></svg>';
       const area = this.getAttribute('type') !== 'line', stacked = this.hasAttribute('stacked') && area, smooth = this.hasAttribute('smooth');
@@ -7540,8 +8334,15 @@
         const s = ss[j], c = s.color || col(j), pts = stack[j].map((v, i) => [X(i), Y(v)]);
         const base = stacked && j > 0 ? stack[j - 1].map((v, i) => [X(i), Y(v)]).reverse() : [[X(n - 1), Y(0)], [X(0), Y(0)]];
         if (area) g += `<path d="${line(pts)}${stacked && j > 0 ? 'L' + base.map((p) => p.join(' ')).join('L') : `L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}`}Z" style="fill:color-mix(in oklab, ${c} ${stacked ? 55 : 20}%, transparent)"/>`;
-        g += `<path class="draw" pathLength="1" d="${line(pts)}" style="fill:none;stroke:${c};stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/>`;
-        pts.forEach((p, i) => (g += `<circle data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}" cx="${p[0]}" cy="${p[1]}" r="${this.hasAttribute('points') ? 3.5 : 9}" style="fill:${this.hasAttribute('points') ? c : 'transparent'};stroke:${this.hasAttribute('points') ? 'var(--sav-color-surface)' : 'none'};stroke-width:2"/>`));
+        // a dashed line cannot use the drawing entrance (it uses the dashes itself)
+        const dash = this.dashOf(j);
+        g += `<path ${dash ? '' : 'class="draw" pathLength="1"'} d="${line(pts)}" style="fill:none;stroke:${c};stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round${dash ? `;stroke-dasharray:${dash}` : ''}"/>`;
+        const pat = this.patterned, dots = this.hasAttribute('points') && !pat;
+        pts.forEach((p, i) => {
+          // with "patterns" every point shows the shape of its series; a larger invisible circle on top still shows the tooltip
+          if (pat) g += markShape(j, p[0], p[1], 4, `fill:${c};stroke:var(--sav-color-surface);stroke-width:1.5;pointer-events:none`);
+          g += `<circle data-t="${esc(labels[i])} · ${esc(s.name)}: ${nfmt(s.values[i] || 0)}" data-i="${i}" data-s="${j}" cx="${p[0]}" cy="${p[1]}" r="${dots ? 3.5 : 9}" style="fill:${dots ? c : 'transparent'};stroke:${dots ? 'var(--sav-color-surface)' : 'none'};stroke-width:2"/>`;
+        });
       });
       return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${g}</svg>`;
     }
@@ -7582,7 +8383,7 @@
         g += `<rect data-t="${new Intl.DateTimeFormat(loc, { dateStyle: 'medium' }).format(d.date)}: ${d.value}" x="${left + w * step}" y="${top + r * step}" width="${cell}" height="${cell}" style="fill:${fill};rx:${rad};stroke:var(--sav-color-border);stroke-width:${k ? 0 : 1}"/>`;
       });
       const scale = Array.from({ length: lv + 1 }, (_, k) => `<i style="width:${cell}px;height:${cell}px;display:inline-block;border-radius:2px;background:${k ? `color-mix(in oklab, var(--sav-chart-1) ${Math.round(20 + (80 * k) / lv)}%, var(--sav-color-surface-2))` : 'var(--sav-color-surface-2)'}"></i>`).join('');
-      queueMicrotask(() => { this.$('.legend').innerHTML = `<span>Less ${scale} More</span>`; });
+      queueMicrotask(() => { setHTML(this.$('.legend'), `<span>Less ${scale} More</span>`); });
       return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:${W}px">${g}</svg>`;
     }
   }
@@ -7629,6 +8430,10 @@
   let worldP;
   const loadWorld = () => (worldP ||= fetch(Sav.mapBase + 'world.json').then((r) => r.json()).catch(() => ({ countries: [], viewBox: '0 0 1000 520' })));
   class SavChartMap extends SavChart {
+    /* the keyboard: the area that has the focus is drawn with the focus ring (over its neighbours) */
+    static styles = [CHART_CSS, `
+      .svg [data-c].kf, .svg [data-c].kf path { stroke: var(--sav-color-focus) !important; stroke-width: 2.5 !important; }
+    `];
     static get observedAttributes() { return ['data', 'label', 'height', 'focus', 'highlight', 'antarctica', 'levels', 'locale', 'max', 'region', 'by']; }
     /** by="continent": data and highlight name continents ({ "europe": 40 }) and each continent is one area */
     get byContinent() { return this.getAttribute('by') === 'continent'; }
@@ -7644,9 +8449,95 @@
       return (CONTINENT_NAMES[lang] || CONTINENT_NAMES.en)[k];
     }
     defaultData() { return {}; }
+    /**
+     * The keyboard (WCAG 2.1.1): the map is one Tab stop. The arrows go to the nearest area in that direction (as on the map),
+     * Home and End to the first and the last by name, letters to an area by its name (type-ahead), Enter or Space chooses it
+     * (sav-country / sav-continent, as a click). The area shows the focus ring and its tooltip, and a screen reader hears it.
+     * With values or highlight, only those areas are reached; without, every area of the map (of the region, with region).
+     */
+    initKeys() {
+      this._keys = true;
+      const box = this.$('.svg');
+      box.tabIndex = 0;
+      box.setAttribute('role', 'group');
+      insertHTML(this.$('.w'), 'beforeend', '<span class="sr live" aria-live="polite"></span>');
+      box.addEventListener('keydown', (e) => this.mapKey(e));
+      // only from the keyboard: a click on the map does not light an area by itself
+      box.addEventListener('focus', () => { if (box.matches(':focus-visible')) this.goArea(this._ka?.isConnected ? this._ka : this.byName()[0]); });
+      box.addEventListener('blur', () => { this._ka?.classList.remove('kf'); this.$('.tip').classList.remove('on'); });
+    }
+    /** The areas the keys reach (see initKeys). */
+    areas() { const on = this.$$('.svg [data-k="1"]'); return on.length ? on : this.$$('.svg [data-k]'); }
+    areaLabel(a) { return (a.dataset.t || '').split(': ')[0]; }
+    byName() { const loc = elLocale(this); return this.areas().sort((a, b) => this.areaLabel(a).localeCompare(this.areaLabel(b), loc || undefined)); }
+    get ta() { return (this._ta ||= new TypeAhead()); }
+    mapKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const list = this.byName(); if (!list.length) return;
+      const cur = this._ka?.isConnected ? this._ka : null;
+      const dir = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+      let to = null;
+      if (dir) to = cur ? this.nearest(list, cur, dir) : list[0];
+      else if (e.key === 'Home') to = list[0];
+      else if (e.key === 'End') to = list[list.length - 1];
+      else if ((e.key === 'Enter' || e.key === ' ') && cur) {
+        e.preventDefault();
+        this.emit(this.byContinent ? 'sav-continent' : 'sav-country', { code: cur.dataset.c, value: this.values()[cur.dataset.c] ?? null });
+        return;
+      } else if (e.key === 'Escape' && cur) { cur.classList.remove('kf'); this.$('.tip').classList.remove('on'); return; }
+      else if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) { e.preventDefault(); to = list[this.ta.find(e.key, list.map((a) => this.areaLabel(a)), list.indexOf(cur))]; if (to) this.goArea(to); return; }
+      else return;
+      e.preventDefault();
+      this.ta.reset();
+      if (to) this.goArea(to);
+    }
+    /** The area nearest to "from" in a direction ([1, 0] right, [0, 1] down…): far along it counts less than far across it. */
+    /** The middle of an area in the coordinates of the map: of its main land (France without French Guiana), or of the
+        whole continent. */
+    mid(a) {
+      const m = a.localName === 'path' ? mainBox(a.getAttribute('d')) : null;
+      if (m) return [(m[0] + m[2]) / 2, (m[1] + m[3]) / 2];
+      const b = a.getBBox(); return [b.x + b.width / 2, b.y + b.height / 2];
+    }
+    nearest(list, from, [dx, dy]) {
+      const mid = (a) => this.mid(a);
+      const [fx, fy] = mid(from);
+      let best = null, score = Infinity;
+      for (const a of list) {
+        if (a === from) continue;
+        const [x, y] = mid(a), vx = x - fx, vy = y - fy, along = vx * dx + vy * dy;
+        if (along <= 0) continue;
+        const sc = along + 2.5 * Math.abs(vx * dy + vy * dx);
+        if (sc < score) { score = sc; best = a; }
+      }
+      return best || from;
+    }
+    goArea(a) {
+      if (!a) return;
+      this._ka?.classList.remove('kf');
+      this._ka = a;
+      a.classList.add('kf');
+      a.parentNode.append(a); // drawn last: its ring is not hidden under its neighbours
+      // the tooltip over the middle of its main land, as the pointer would show it
+      const r = this.$('.w').getBoundingClientRect(), tip = this.$('.tip'), [mx, my] = this.mid(a);
+      const pt = new DOMPoint(mx, my).matrixTransform(this.$('svg').getScreenCTM());
+      tip.textContent = a.dataset.t;
+      tip.style.left = `${pt.x - r.left}px`;
+      tip.style.top = `${pt.y - r.top}px`;
+      tip.classList.add('on');
+      this.$('.live').textContent = a.dataset.t;
+    }
+    draw() {
+      super.draw();
+      const box = this.$('.svg'); if (!box || !this._keys) return;
+      box.setAttribute('aria-label', `${this.getAttribute('label') || T(this, 'Map')}. ${T(this, 'Arrow keys move between the areas, Enter chooses.')}`);
+      // drawn again (new data, a new size) while an area has the focus: the same area keeps it
+      const code = this._ka?.dataset.c;
+      if (code && this.shadowRoot.activeElement === box) { this._ka = null; this.goArea(this.$(`.svg [data-c="${code}"]`)); }
+    }
     /** region="europe" (africa, asia, north-america, south-america, oceania, antarctica): the map frames that continent and dims the rest */
     get region() { const r = (this.getAttribute('region') || '').toLowerCase(); return CONTINENTS[r] ? r : ''; }
-    connectedCallback() { super.connectedCallback(); loadWorld().then((w) => { this._world = w; this.draw(); }); if (!this._clk) { this._clk = true; this.$('.svg').addEventListener('click', (e) => { const p = e.target.closest('[data-c]'); if (p) this.emit(this.byContinent ? 'sav-continent' : 'sav-country', { code: p.dataset.c, value: this.values()[p.dataset.c] ?? null }); }); } }
+    connectedCallback() { super.connectedCallback(); loadWorld().then((w) => { this._world = w; this.draw(); }); if (!this._keys) this.initKeys(); if (!this._clk) { this._clk = true; this.$('.svg').addEventListener('click', (e) => { const p = e.target.closest('[data-c]'); if (p) this.emit(this.byContinent ? 'sav-continent' : 'sav-country', { code: p.dataset.c, value: this.values()[p.dataset.c] ?? null }); }); } }
     /** Values keyed by alpha-2 (alpha-3 keys are converted). */
     values() { const out = {}; for (const [k, v] of Object.entries(this.data || {})) { if (this.byContinent) { const c = contKey(k); if (c) out[c] = Number(v); continue; } const K = k.toUpperCase(); const c = K.length === 3 ? ISO_COUNTRIES.find((x) => x.a3 === K)?.a2 : K; if (c) out[c] = Number(v); } return out; }
     legendItems() { return []; }
@@ -7669,14 +8560,14 @@
         const fill = v !== undefined ? shade(v) : on ? 'var(--sav-chart-1)' : 'var(--sav-color-surface-2)';
         const name = c.id ? displayName(loc, 'region', c.id) : c.name;
         if (by) { const k = continentOf(c); (groups[k] ||= []).push(c.d); continue; }
-        g += `<path d="${c.d}" ${c.id ? `data-c="${c.id}"` : ''} data-t="${esc(name)}${v !== undefined ? ': ' + nfmt(v) : ''}" style="fill:${fill};stroke:var(--sav-color-surface);stroke-width:.5;vector-effect:non-scaling-stroke${out ? ';opacity:.35' : ''}"/>`;
+        g += `<path d="${c.d}" ${c.id ? `data-c="${c.id}"` : ''}${c.id && !out ? ` data-k="${v !== undefined || on ? 1 : 0}"` : ''} data-t="${esc(name)}${v !== undefined ? ': ' + nfmt(v) : ''}" style="fill:${fill};stroke:var(--sav-color-surface);stroke-width:.5;vector-effect:non-scaling-stroke${out ? ';opacity:.35' : ''}"/>`;
       }
       // by continent: each continent is one shape, filled by its value (or highlighted); its countries are drawn without borders between them
       for (const [k, ds] of Object.entries(groups)) {
         if (!k) continue;
         const v = vals[k], on = hi.has(k), dim = region && k !== region;
         const fill = v !== undefined ? shade(v) : on ? 'var(--sav-chart-1)' : 'var(--sav-color-surface-2)';
-        g += `<g data-c="${k}" data-t="${esc(this.areaName(k))}${v !== undefined ? ': ' + nfmt(v) : ''}" style="fill:${fill};stroke:${fill};stroke-width:.6;vector-effect:non-scaling-stroke${dim ? ';opacity:.35' : ''}">${ds.map((d) => `<path d="${d}" style="vector-effect:non-scaling-stroke"/>`).join('')}</g>`;
+        g += `<g data-c="${k}"${dim ? '' : ` data-k="${v !== undefined || on ? 1 : 0}"`} data-t="${esc(this.areaName(k))}${v !== undefined ? ': ' + nfmt(v) : ''}" style="fill:${fill};stroke:${fill};stroke-width:.6;vector-effect:non-scaling-stroke${dim ? ';opacity:.35' : ''}">${ds.map((d) => `<path d="${d}" style="vector-effect:non-scaling-stroke"/>`).join('')}</g>`;
       }
       const vb = w.viewBox.split(' ').map(Number);
       let box = this.hasAttribute('antarctica') ? vb : [vb[0], vb[1], vb[2], vb[3] * 0.86];
@@ -7695,7 +8586,7 @@
         if (nums.length) { const xs = nums.filter((_, i) => i % 2 === 0), ys = nums.filter((_, i) => i % 2 === 1); const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); const pad = Math.max(x1 - x0, y1 - y0) * 0.15 + 4; box = [x0 - pad, y0 - pad, x1 - x0 + pad * 2, y1 - y0 + pad * 2]; }
       }
       const scale = Object.keys(vals).length ? Array.from({ length: lv }, (_, k) => `<i style="width:1.4rem;height:.6rem;display:inline-block;background:color-mix(in oklab, var(--sav-chart-1) ${Math.round(18 + (82 * (k + 1)) / lv)}%, var(--sav-color-surface-2))"></i>`).join('') : '';
-      queueMicrotask(() => { this.$('.legend').innerHTML = scale ? `<span>0 ${scale} ${nfmt(max)}</span>` : ''; });
+      queueMicrotask(() => { setHTML(this.$('.legend'), scale ? `<span>0 ${scale} ${nfmt(max)}</span>` : ''); });
       return `<svg viewBox="${box.map((n) => n.toFixed(1)).join(' ')}" preserveAspectRatio="xMidYMid meet" style="overflow:hidden;max-height:${Number(this.getAttribute('height')) || 480}px">${g}</svg>`;
     }
   }
@@ -7715,7 +8606,7 @@
       a.i:hover { color: var(--sav-color-text); --_b: var(--sav-color-surface-2); }
       a.i:hover::before { transform: rotate(calc(${TILT} * var(--sav-tilt-hover, -1))); }
       a.i:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 1px; }
-      :host([data-last]) .i { color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
+      :host([data-last]) .i { --_txt: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text))); color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
            --_b: var(--sav-breadcrumb-current-bg, color-mix(in oklab, var(--sav-color-primary) 12%, transparent)); --_bi: var(--sav-sheen, none); --_s: var(--sav-breadcrumb-current-shadow, none); }
       ::slotted(sav-icon) { font-size: 1.05em; }
       /* the words of the step in one box: the gap of .i is only between the icon and them, never inside them
@@ -7729,7 +8620,7 @@
       :host([data-ellipsis]) .more { display: inline-flex; }
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: ${CUR_EB(12)}; }
-      :host(:is([auto-text], [data-auto-text])[data-last]) .i { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT_ITEM}[data-last]) .i { color: ${AUTO_TEXT}; } }
     `;
     connectedCallback() { this.render(); }
     changed() { this.render(); }
@@ -7737,7 +8628,7 @@
       const last = this.hasAttribute('data-last');
       const sep = this.parentElement?.getAttribute('separator');
       const tag = this.href && !last ? 'a' : 'span';
-      this.shadowRoot.innerHTML = `<${tag} class="i" part="label" ${tag === 'a' ? `href="${esc(this.href)}"` : ''} ${last ? 'aria-current="page"' : ''}><slot name="prefix"></slot><span class="t"><slot></slot></span></${tag}><span class="sep" part="separator" aria-hidden="true">${sep ? esc(sep) : svgIcon('chevron-right')}</span>`;
+      setHTML(this.shadowRoot, `<${tag} class="i" part="label" ${tag === 'a' ? `href="${esc(this.href)}"` : ''} ${last ? 'aria-current="page"' : ''}><slot name="prefix"></slot><span class="t"><slot></slot></span></${tag}><span class="sep" part="separator" aria-hidden="true">${sep ? esc(sep) : svgIcon('chevron-right')}</span>`);
       tiltWatch(this.$('.i'));
     }
   }
@@ -7761,7 +8652,7 @@
     static get observedAttributes() { return ['max-items', 'separator', 'auto-text']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<nav part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Breadcrumb'))}"><slot name="first"></slot><button type="button" class="more" part="more" aria-label="${esc(T(this, 'Show the whole path'))}" hidden>…</button><span class="sep" aria-hidden="true" hidden>${svgIcon('chevron-right')}</span><slot></slot></nav>`;
+      setHTML(this.shadowRoot, `<nav part="base" aria-label="${esc(this.getAttribute('label') || T(this, 'Breadcrumb'))}"><slot name="first"></slot><button type="button" class="more" part="more" aria-label="${esc(T(this, 'Show the whole path'))}" hidden>…</button><span class="sep" aria-hidden="true" hidden>${svgIcon('chevron-right')}</span><slot></slot></nav>`);
       this.$('slot:not([name])').addEventListener('slotchange', () => this.sync());
       this.$('.more').addEventListener('click', () => { this._expanded = true; this.sync(); });
       tiltWatch(this.$('nav'));
@@ -7818,10 +8709,15 @@
     `];
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<button part="button" type="button" aria-label="${esc(this.getAttribute('copy-label') || T(this, 'Copy'))}"><span class="ic">${svgIcon('copy')}</span><span class="txt"><slot></slot></span><span class="sr" aria-live="polite"></span></button>`;
+      setHTML(this.shadowRoot, `<button part="button" type="button" aria-label="${esc(this.getAttribute('copy-label') || T(this, 'Copy'))}"><span class="ic">${svgIcon('copy')}</span><span class="txt"><slot></slot></span><span class="sr" aria-live="polite"></span></button>`);
       this.$('button').addEventListener('click', () => this.copy());
       tiltWatch(this.$('button'));
-      const sync = () => this.$('button').classList.toggle('has-text', this.hasSlot());
+      const sync = () => {
+        const b = this.$('button'), text = this.hasSlot();
+        b.classList.toggle('has-text', text);
+        // with visible text the text is the name (label in name, WCAG 2.5.3); without it, "Copy"
+        if (text) b.removeAttribute('aria-label'); else b.setAttribute('aria-label', this.getAttribute('copy-label') || T(this, 'Copy'));
+      };
       this.$('slot').addEventListener('slotchange', sync);
       sync();
     }
@@ -7841,10 +8737,10 @@
       }
       clearTimeout(this._t);
       b.classList.toggle('ok', ok); b.classList.toggle('err', !ok);
-      ic.innerHTML = svgIcon(ok ? 'check' : 'x');
+      setHTML(ic, svgIcon(ok ? 'check' : 'x'));
       live.textContent = ok ? (this.getAttribute('success-label') || T(this, 'Copied')) : (this.getAttribute('error-label') || T(this, 'Copy failed'));
       this.emit(ok ? 'sav-copy' : 'sav-error', { value: text });
-      this._t = setTimeout(() => { b.classList.remove('ok', 'err'); ic.innerHTML = svgIcon('copy'); live.textContent = ''; }, 1600);
+      this._t = setTimeout(() => { b.classList.remove('ok', 'err'); setHTML(ic, svgIcon('copy')); live.textContent = ''; }, 1600);
     }
   }
   props(SavCopyButton, { value: String, from: String, size: String });
@@ -7894,7 +8790,7 @@
     get kind() { const i = this.getAttribute('icon'); return ['star', 'heart', 'bookmark'].includes(i) ? i : 'star'; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = `<button part="button" type="button"><span class="ic" part="icon"></span><span class="txt" part="label"><slot></slot></span></button>`;
+      setHTML(this.shadowRoot, `<button part="button" type="button"><span class="ic" part="icon"></span><span class="txt" part="label"><slot></slot></span></button>`);
       const b = this.$('button');
       b.addEventListener('click', () => this.toggle());
       b.addEventListener('animationend', () => b.classList.remove('pop'));
@@ -7907,7 +8803,7 @@
     changed() { this.sync(); }
     sync() {
       const b = this.$('button'); if (!b) return;
-      this.$('.ic').innerHTML = svgIcon(this.kind);
+      setHTML(this.$('.ic'), svgIcon(this.kind));
       b.setAttribute('aria-pressed', String(this.pressed));
       b.disabled = this.disabled;
       // the name stays the same, aria-pressed tells whether it is on (the label is only needed without visible text)
@@ -8034,11 +8930,11 @@
       code { padding: .12em .4em; border-radius: var(--sav-radius-sm); background: var(--sav-code-bg); color: var(--sav-code-text); box-decoration-break: clone; -webkit-box-decoration-break: clone; overflow-wrap: anywhere; }
     `];
     connectedCallback() {
-      if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<code part="base"></code>'; this._raw = this.textContent; }
+      if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<code part="base"></code>'); this._raw = this.textContent; }
       this.render();
     }
     changed() { this.render(); }
-    render() { const c = this.$('code'); if (c) c.innerHTML = this.language ? Sav.highlight(this._raw, this.language) : esc(this._raw); }
+    render() { const c = this.$('code'); if (c) setHTML(c, this.language ? Sav.highlight(this._raw, this.language) : esc(this._raw)); }
   }
   props(SavCode, { language: String });
   define('sav-code', SavCode);
@@ -8078,9 +8974,9 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       if (this._code === undefined) this._code = dedent(this.textContent);
-      this.shadowRoot.innerHTML = `<div class="cb" part="base"><div class="head" part="header"><span class="lang"></span><span class="title"></span><span class="sp"></span>
+      setHTML(this.shadowRoot, `<div class="cb" part="base"><div class="head" part="header"><span class="lang"></span><span class="title"></span><span class="sp"></span>
         <button class="copy" part="copy-button" type="button">${svgIcon('copy')}<span class="ct">${esc(T(this, 'Copy'))}</span></button></div>
-        <div class="scroll" part="body"><pre><code></code></pre></div></div>`;
+        <div class="scroll" part="body"><pre><code></code></pre></div></div>`);
       this.$('.copy').addEventListener('click', () => this.copy());
       this.render();
     }
@@ -8094,7 +8990,7 @@
       const lang = LANG_ALIAS[raw] || raw;
       this.$('.lang').textContent = this.getAttribute('label') || LANG_NAME[raw] || LANG_NAME[lang] || raw;
       this.$('.title').textContent = this.getAttribute('filename') || '';
-      c.innerHTML = highlightLines(this._code, lang);
+      setHTML(c, highlightLines(this._code, lang));
       const n = this._code.split('\n').length;
       this.$('pre').style.setProperty('--_gw', String(n).length + 'ch');
       const hl = new Set();
@@ -8108,10 +9004,10 @@
       const b = this.$('.copy');
       try { await navigator.clipboard.writeText(this._code); }
       catch { const ta = Object.assign(document.createElement('textarea'), { value: this._code }); ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-      b.classList.add('ok'); b.querySelector('.ct').textContent = T(this, 'Copied'); b.querySelector('svg').outerHTML = svgIcon('check');
+      b.classList.add('ok'); b.querySelector('.ct').textContent = T(this, 'Copied'); setOuter(b.querySelector('svg'), svgIcon('check'));
       this.emit('sav-copy', { value: this._code });
       clearTimeout(this._t);
-      this._t = setTimeout(() => { b.classList.remove('ok'); b.querySelector('.ct').textContent = T(this, 'Copy'); b.querySelector('svg').outerHTML = svgIcon('copy'); }, 1600);
+      this._t = setTimeout(() => { b.classList.remove('ok'); b.querySelector('.ct').textContent = T(this, 'Copy'); setOuter(b.querySelector('svg'), svgIcon('copy')); }, 1600);
     }
   }
   define('sav-code-block', SavCodeBlock);
@@ -8133,8 +9029,9 @@
       .p:hover:not([aria-current]):not(:disabled):not([aria-disabled="true"]) { --_b: var(--sav-color-surface-2); }
       .p:focus-visible { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: 2px; }
       /* the current page: the same highlight as the breadcrumb, by style (tint, blue tile, underline, inked block, glass) */
-      .p[aria-current] { cursor: default; color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
+      .p[aria-current] { cursor: default; --_txt: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text))); color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
            --_b: var(--sav-breadcrumb-current-bg, color-mix(in oklab, var(--sav-color-primary) 14%, transparent)); --_bi: var(--sav-sheen, none); --_s: var(--sav-breadcrumb-current-shadow, none); }
+      @media (forced-colors: active) { .p[aria-current] { forced-color-adjust: none; --_b: Highlight; --_bi: none; color: HighlightText; } }
       .p:disabled, .p[aria-disabled="true"] { opacity: .4; cursor: not-allowed; pointer-events: none; }
       .p svg { width: 1.05em; height: 1.05em; flex: none; }
       .gap { display: inline-flex; align-items: flex-end; justify-content: center; min-width: 1.6rem; height: var(--_h); color: var(--sav-color-text-muted); letter-spacing: .1em; user-select: none; }
@@ -8143,12 +9040,12 @@
       @media (prefers-reduced-motion: reduce) { .p::before { transition: none; } }
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: ${CUR_EB(14)}; }
-      :host([auto-text]) .p[aria-current] { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}) .p[aria-current] { color: ${AUTO_TEXT}; } }
     `];
     static get observedAttributes() { return ['page', 'pages', 'total', 'page-size', 'siblings', 'href', 'appearance', 'label', 'labels']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<nav part="base"></nav>`;
+        setHTML(this.shadowRoot, `<nav part="base"></nav>`);
         this.$('nav').addEventListener('click', (e) => {
           const b = e.target.closest('[data-p]'); if (!b || b.disabled || b.hasAttribute('aria-current')) return;
           const n = Number(b.dataset.p);
@@ -8185,7 +9082,7 @@
       const mid = this.getAttribute('appearance') === 'simple'
         ? `<span class="of" part="summary" aria-live="polite">${cur} of ${n}</span>`
         : this.items().map((p) => (p === '…' ? '<span class="gap" aria-hidden="true">…</span>' : one(p, String(p), `aria-label="${esc(T(this, 'Page {n}', { n: p }))}" ${p === cur ? 'aria-current="page"' : ''}`))).join('');
-      nav.innerHTML = prev + mid + next;
+      setHTML(nav, prev + mid + next);
       this.$$('.p').forEach((b) => tiltWatch(b));
     }
   }
@@ -8205,7 +9102,7 @@
     static get observedAttributes() { return ['current', 'orientation', 'clickable', 'label', 'auto-text']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = '<ol part="base"><slot></slot></ol>';
+        setHTML(this.shadowRoot, '<ol part="base"><slot></slot></ol>');
         this.$('slot').addEventListener('slotchange', () => this.sync());
         this.addEventListener('click', (e) => {
           const st = e.target.closest('sav-step'); if (!st || !this.hasAttribute('clickable') || st.getAttribute('data-state') !== 'done') return;
@@ -8251,11 +9148,17 @@
       .m::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--sav-knob-radius, 50%); background: var(--sav-color-surface);
            box-shadow: inset 0 0 0 2px var(--sav-color-border-strong); transform: rotate(var(--sav-knob-tilt, 0deg)); transition: background calc(var(--sav-duration) * var(--sav-motion, 1)), box-shadow calc(var(--sav-duration) * var(--sav-motion, 1)); }
       .m svg { width: 1rem; height: 1rem; }
-      :host([data-state="current"]) .m { color: oklch(from var(--sav-color-primary) calc(l * var(--sav-indicator-l, 1)) c h); }
+      :host([data-state="current"]) .m { --_txt: oklch(from var(--sav-color-primary) calc(l * var(--sav-indicator-l, 1)) c h); color: oklch(from var(--sav-color-primary) calc(l * var(--sav-indicator-l, 1)) c h); }
       :host([data-state="current"]) .m::before { box-shadow: inset 0 0 0 2px oklch(from var(--sav-color-primary) calc(l * var(--sav-indicator-l, 1)) c h), 0 0 0 4px color-mix(in oklab, var(--sav-color-primary) 18%, transparent); }
-      :host([data-state="done"]) .m { color: var(--sav-color-on-primary); }
+      :host([data-state="done"]) .m { --_txt: var(--sav-color-on-primary); color: var(--sav-color-on-primary); }
       :host([data-state="done"]) .m::before { background: oklch(from var(--sav-color-primary) calc(l * var(--sav-indicator-l, 1)) c h); box-shadow: ${INK()}; }
-      :host([status="error"]) .m { color: var(--sav-color-on-danger); } :host([status="error"]) .m::before { background: var(--sav-color-danger); box-shadow: ${INK()}; }
+      :host([status="error"]) .m { --_txt: var(--sav-color-on-danger); color: var(--sav-color-on-danger); } :host([status="error"]) .m::before { background: var(--sav-color-danger); box-shadow: ${INK()}; }
+      /* forced colors: every marker gets a line; the current one the highlight colour, done ones are filled */
+      @media (forced-colors: active) {
+        .m::before { border: 1px solid CanvasText; }
+        :host([data-state="current"]) .m { forced-color-adjust: none; color: HighlightText; } :host([data-state="current"]) .m::before { forced-color-adjust: none; background: Highlight; border-color: Highlight; box-shadow: none; }
+        :host(:is([data-state="done"], [status="error"])) .m { forced-color-adjust: none; color: Canvas; } :host(:is([data-state="done"], [status="error"])) .m::before { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
+      }
       /* the line to the next step: coloured once this step is done */
       .ln { position: absolute; top: calc(1rem - 1px); left: calc(50% + 1.35rem); right: calc(-50% + 1.35rem); height: 2px; border-radius: 2px; background: var(--sav-color-border-strong); }
       :host([data-vertical]) .ln { top: 2.35rem; bottom: .35rem; left: calc(1rem - 1px); right: auto; width: 2px; height: auto; }
@@ -8270,10 +9173,10 @@
       .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       @media (max-width: 560px) { :host(:not([data-vertical])) .d { display: none; } :host(:not([data-vertical])) .l { font-size: .75rem; } }
       /* auto-text: black or white, whichever is readable on what is behind the text */
-      :host { --_eb: var(--sav-color-bg); }
+      :host { --_eb: var(--sav-color-surface); }
       :host([data-state="done"]) { --_eb: oklch(from var(--sav-color-primary) calc(l * var(--sav-indicator-l, 1)) c h); }
       :host([status="error"]) { --_eb: var(--sav-color-danger); }
-      :host(:is([auto-text], [data-auto-text]):is([data-state="done"], [data-state="current"], [status="error"])) .m { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT_ITEM}:is([data-state="done"], [data-state="current"], [status="error"])) .m { color: ${AUTO_TEXT}; } }
     `;
     static get observedAttributes() { return ['label', 'description', 'icon', 'status']; }
     connectedCallback() { this.setAttribute('role', 'listitem'); this.render(); }
@@ -8283,8 +9186,8 @@
       const mark = err ? svgIcon('x') : st === 'done' ? svgIcon('check') : icon ? svgIcon(icon) : esc(n);
       const tag = this.hasAttribute('data-clickable') ? 'button' : 'div';
       const state = T(this, err ? 'error' : st === 'done' ? 'done' : st === 'current' ? 'current step' : 'not done yet');
-      this.shadowRoot.innerHTML = `<${tag} class="s" part="base" ${tag === 'button' ? 'type="button"' : ''} ${st === 'current' ? 'aria-current="step"' : ''}><span class="m" part="marker" aria-hidden="true">${mark}</span>`
-        + `<span class="tx"><span class="l" part="label">${esc(this.getAttribute('label') || '')}<slot></slot></span><span class="d" part="description">${esc(this.getAttribute('description') || '')}</span><span class="sr">, ${state}</span></span></${tag}><span class="ln" part="line" aria-hidden="true"></span>`;
+      setHTML(this.shadowRoot, `<${tag} class="s" part="base" ${tag === 'button' ? 'type="button"' : ''} ${st === 'current' ? 'aria-current="step"' : ''}><span class="m" part="marker" aria-hidden="true">${mark}</span>`
+        + `<span class="tx"><span class="l" part="label">${esc(this.getAttribute('label') || '')}<slot></slot></span><span class="d" part="description">${esc(this.getAttribute('description') || '')}</span><span class="sr">, ${state}</span></span></${tag}><span class="ln" part="line" aria-hidden="true"></span>`);
     }
   }
   define('sav-step', SavStep);
@@ -8310,7 +9213,7 @@
     static get observedAttributes() { return ['current', 'open', 'wave', 'label', 'current-label', 'no-line']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = '<div class="w" part="base"><svg class="line" part="line" aria-hidden="true"><path class="way"/><path class="walked"/></svg><slot></slot></div>';
+        setHTML(this.shadowRoot, '<div class="w" part="base"><svg class="line" part="line" aria-hidden="true"><path class="way"/><path class="walked"/></svg><slot></slot></div>');
         this.$('slot').addEventListener('slotchange', () => this.sync());
         this.addEventListener('click', (e) => {
           const lv = e.target.closest?.('sav-level'); if (!lv || lv.parentElement !== this) return;
@@ -8394,7 +9297,7 @@
       .c { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: .5rem; margin: 0; padding: 0; border: 0; background: none;
            font: inherit; color: inherit; text-decoration: none; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
       /* the node: the shape and lean of the style's knobs (round; square in Sharp; a leaning tile in Tilt), like the markers of sav-steps */
-      .n { position: relative; isolation: isolate; display: grid; place-items: center; width: var(--size); height: var(--size); color: var(--text-color, var(--_fg));
+      .n { position: relative; isolation: isolate; display: grid; place-items: center; width: var(--size); height: var(--size); --_txt: var(--_fg); color: var(--text-color, var(--_fg));
            font-weight: var(--sav-font-weight-bold); font-size: calc(var(--size) * .34); font-variant-numeric: tabular-nums;
            transition: transform calc(var(--sav-duration) * var(--sav-motion, 1)) var(--sav-easing); }
       .n::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--sav-knob-radius, 50%); transform: rotate(var(--sav-knob-tilt, 0deg));
@@ -8421,7 +9324,7 @@
       :host([data-state="current"]) .n::after { opacity: 1; animation: sav-level-ring calc(1.8s * var(--sav-motion, 1)) ease-in-out infinite; }
       @keyframes sav-level-ring { 50% { inset: -13px; opacity: .45; } }
       .go { position: absolute; bottom: calc(100% + .8rem); left: 50%; z-index: 2; translate: -50% 0; padding: .3rem .7rem; border-radius: var(--sav-radius-sm);
-            background: var(--sav-color-tooltip-bg, var(--sav-color-text)); color: var(--sav-color-tooltip-text, var(--sav-color-bg)); box-shadow: var(--sav-tooltip-shadow, var(--sav-shadow-sm));
+            background: var(--sav-color-tooltip-bg, var(--sav-color-text)); --_txt: var(--sav-color-tooltip-text, var(--sav-color-bg)); color: var(--sav-color-tooltip-text, var(--sav-color-bg)); box-shadow: var(--sav-tooltip-shadow, var(--sav-shadow-sm));
             -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none);
             font-size: .8rem; font-weight: var(--sav-font-weight-bold); line-height: 1.2; white-space: nowrap; letter-spacing: var(--sav-button-letter-spacing, normal); text-transform: var(--sav-button-text-transform, none);
             animation: sav-level-bob calc(1.6s * var(--sav-motion, 1)) ease-in-out infinite; }
@@ -8430,7 +9333,9 @@
       @media (prefers-reduced-motion: reduce) { :host([data-state="current"]) .n::after, .go { animation: none; } }
       /* auto-text: black or white, whichever is readable on the node */
       :host { --_eb: var(--_c); }
-      :host([auto-text]:not([data-state="locked"]):not([data-state="open"])) .n { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT}:not([data-state="locked"]):not([data-state="open"])) .n { color: ${AUTO_TEXT}; } }
+      /* the bubble over the current level sits on the tooltip colour */
+      @media (forced-colors: none) { :host(${AT}) .go { --_eb: var(--sav-color-tooltip-bg, var(--sav-color-text)); color: ${AUTO_TEXT}; } }
       /* the name sits on the page colour, so the line passes behind it */
       .l { max-width: 10rem; padding: .1rem .5rem; border-radius: var(--sav-radius-sm); background: var(--sav-level-label-bg, var(--sav-color-bg));
            font-weight: var(--sav-font-weight-semibold); font-size: var(--sav-font-size-sm); line-height: 1.25; color: var(--sav-color-text); }
@@ -8456,15 +9361,18 @@
       const sv = this.getAttribute('stars'), stars = sv === null || locked ? -1 : Math.max(0, Math.min(3, Number(sv) || 0));
       const starHtml = stars < 0 ? '' : `<span class="st" part="stars" aria-hidden="true">${[1, 2, 3].map((i) => svgIcon('star', i <= stars ? 'on' : 'off')).join('')}</span>`;
       const state = T(this, { done: 'done', current: 'current level', locked: 'locked', open: '' }[st]);
-      const name = [label || T(this, 'Level {n}', { n }), of ? T(this, 'level {n} of {of}', { n, of }) : '', state, stars >= 0 ? T(this, '{n} of 3 stars', { n: stars }) : ''].filter(Boolean).join(', ');
+      const go = st === 'current' ? this.getAttribute('data-go') : null;
+      // visible words first, in the order they are seen: bubble, number in the node, label (label in name, WCAG 2.5.3)
+      const shown = !locked && !icon && st !== 'done' ? String(n) : '';
+      const name = [[go, label ? `${shown} ${label}`.trim() : T(this, 'Level {n}', { n })].filter(Boolean).join(' '), of ? T(this, 'level {n} of {of}', { n, of }) : '', state, stars >= 0 ? T(this, '{n} of 3 stars', { n: stars }) : ''].filter(Boolean).join(', ');
       const href = this.getAttribute('href'), target = this.getAttribute('target');
       const open = href !== null && !locked
         ? `<a class="c" part="base" href="${esc(href)}"${target ? ` target="${esc(target)}"${target === '_blank' ? ' rel="noopener"' : ''}` : ''}`
         : `<button type="button" class="c" part="base"${locked ? ' aria-disabled="true"' : ''}`;
       const tag = open.startsWith('<a') ? 'a' : 'button';
-      this.shadowRoot.innerHTML = `${open} aria-label="${esc(name)}"${st === 'current' ? ' aria-current="step"' : ''}>`
-        + `<span class="n" part="node" aria-hidden="true">${st === 'current' && this.getAttribute('data-go') ? `<span class="go" part="bubble">${esc(this.getAttribute('data-go'))}</span>` : ''}${mark}</span>`
-        + `<span class="l" part="label" aria-hidden="true">${esc(label)}</span>${starHtml}</${tag}>`;
+      setHTML(this.shadowRoot, `${open} aria-label="${esc(name)}"${st === 'current' ? ' aria-current="step"' : ''}>`
+        + `<span class="n" part="node" aria-hidden="true">${st === 'current' && this.getAttribute('data-go') ? `<span class="go" part="bubble">${esc(this.getAttribute('data-go'))}</span>` : ''}${mark}</span> `
+        + `<span class="l" part="label" aria-hidden="true">${esc(label)}</span>${starHtml}</${tag}>`);
     }
   }
   define('sav-level', SavLevel);
@@ -8495,7 +9403,7 @@
       .ch:empty { display: none; }
       .good { --_tc: color-mix(in oklab, var(--sav-color-success) var(--sav-tint, 62%), var(--sav-color-text)); }
       .bad { --_tc: color-mix(in oklab, var(--sav-color-danger) var(--sav-tint, 62%), var(--sav-color-text)); }
-      .flat { --_tc: var(--sav-color-text-muted); }
+      .flat { --_tc: color-mix(in oklab, var(--sav-color-text-muted) 80%, var(--sav-color-text)); } /* on its own tint: at least 4.5:1 */
       .cap { font-size: .8rem; color: var(--sav-color-text-muted); }
       .cap:empty { display: none; }
       .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
@@ -8531,10 +9439,10 @@
       }
       const icon = A('icon');
       const said = `${A('label')}: ${A('prefix')}${A('value')}${A('unit') ? ' ' + A('unit') : ''}${ch ? ', ' + T(this, good === 'good' ? 'better by {n}' : good === 'bad' ? 'worse by {n}' : 'changed by {n}', { n: ch }) : ''}`;
-      this.shadowRoot.innerHTML = `<div class="c" part="base" role="group" aria-label="${esc(said)}">
+      setHTML(this.shadowRoot, `<div class="c" part="base" role="group" aria-label="${esc(said)}">
         <div class="top"><span part="label">${esc(A('label'))}</span><span class="ic" part="icon">${icon ? svgIcon(icon) : ''}</span></div>
         <div class="row"><div><div class="v" part="value">${esc(A('prefix'))}${esc(A('value'))}<span class="u">${esc(A('unit'))}</span></div>
-        <div class="meta"><span class="ch ${good}" part="change">${ch ? arrow + esc(ch) : ''}</span><span class="cap" part="caption">${esc(A('caption'))}</span></div></div>${spark}</div><slot></slot></div>`;
+        <div class="meta"><span class="ch ${good}" part="change">${ch ? arrow + esc(ch) : ''}</span><span class="cap" part="caption">${esc(A('caption'))}</span></div></div>${spark}</div><slot></slot></div>`);
       tiltWatch(this.$('.c'));
     }
   }
@@ -8574,8 +9482,8 @@
     connectedCallback() { this.render(); }
     changed() { this.render(); }
     render() {
-      this.shadowRoot.innerHTML = `<div class="e" part="base"><div class="art" part="image" aria-hidden="true"><slot name="image">${svgIcon(this.getAttribute('icon') || 'inbox')}</slot></div>
-        <p class="h" part="heading" role="heading" aria-level="${esc(this.getAttribute('level') || '3')}">${esc(this.getAttribute('heading') || '')}</p><p class="t" part="text">${esc(this.getAttribute('text') || '')}</p><slot name="text"></slot><div class="a" part="actions"><slot></slot></div></div>`;
+      setHTML(this.shadowRoot, `<div class="e" part="base"><div class="art" part="image" aria-hidden="true"><slot name="image">${svgIcon(this.getAttribute('icon') || 'inbox')}</slot></div>
+        <p class="h" part="heading" role="heading" aria-level="${esc(this.getAttribute('level') || '3')}">${esc(this.getAttribute('heading') || '')}</p><p class="t" part="text">${esc(this.getAttribute('text') || '')}</p><slot name="text"></slot><div class="a" part="actions"><slot></slot></div></div>`);
       // no actions: no empty row under the text
       const sl = this.$('.a slot'), fill = () => (this.$('.a').hidden = !sl.assignedNodes().some((n) => n.nodeType === 1 || n.textContent.trim()));
       sl.addEventListener('slotchange', fill); fill();
@@ -8611,8 +9519,8 @@
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
       const id = nextId('pop');
-      this.shadowRoot.innerHTML = `<slot name="trigger"></slot><div class="pop float" part="body" id="${id}" role="dialog" ${supportsPopover ? 'popover="auto"' : ''}>`
-        + `<div class="head"><div class="h" part="heading"></div><button class="x" type="button" part="close-button" aria-label="${esc(T(this, 'Close'))}">${svgIcon('x')}</button></div><slot></slot></div>`;
+      setHTML(this.shadowRoot, `<slot name="trigger"></slot><div class="pop float" part="body" id="${id}" role="dialog" ${supportsPopover ? 'popover="auto"' : ''}>`
+        + `<div class="head"><div class="h" part="heading"></div><button class="x" type="button" part="close-button" aria-label="${esc(T(this, 'Close'))}">${svgIcon('x')}</button></div><slot></slot></div>`);
       this._id = id;
       const trig = this.$('slot[name="trigger"]');
       trig.addEventListener('click', () => (Date.now() - (this._closedAt || 0) < 150 ? 0 : this.open ? this.hide() : this.show()));
@@ -8677,7 +9585,7 @@
     static styles = `:host { display: block; } ol { margin: 0; padding: 0; list-style: none; }`;
     static get observedAttributes() { return ['label', 'auto-text']; }
     connectedCallback() {
-      if (!this.shadowRoot.firstChild) { this.shadowRoot.innerHTML = '<ol part="base"><slot></slot></ol>'; this.$('slot').addEventListener('slotchange', () => this.sync()); }
+      if (!this.shadowRoot.firstChild) { setHTML(this.shadowRoot, '<ol part="base"><slot></slot></ol>'); this.$('slot').addEventListener('slotchange', () => this.sync()); }
       this.sync();
     }
     changed() { this.sync(); }
@@ -8700,12 +9608,12 @@
       .rail::after { content: ""; position: absolute; top: 1.75rem; bottom: -.25rem; left: calc(50% - 1px); width: 2px; border-radius: 2px; background: var(--sav-color-border); }
       :host([data-last]) .rail::after { display: none; }
       /* the dot (or icon) takes the style's knob shape and lean */
-      .dot { position: relative; isolation: isolate; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-top: .05rem; color: var(--sav-color-on-primary); }
+      .dot { position: relative; isolation: isolate; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; margin-top: .05rem; --_txt: var(--sav-color-on-primary); color: var(--sav-color-on-primary); }
       .dot::before { content: ""; position: absolute; inset: .45rem; z-index: -1; border-radius: var(--sav-knob-radius, 50%); background: var(--_c); box-shadow: ${INK('1.5px')}, 0 0 0 4px color-mix(in oklab, var(--_c) 18%, transparent);
                      transform: rotate(var(--sav-knob-tilt, 0deg)); }
       :host([icon]) .dot::before { inset: 0; box-shadow: ${INK()}; }
-      :host([icon]:not([variant])) .dot { color: var(--sav-color-text); } :host([icon]:not([variant])) .dot::before { background: var(--sav-color-surface-2); box-shadow: inset 0 0 0 1px var(--sav-color-border); }
-      :host([variant="warning"]) .dot { color: var(--sav-color-on-warning); }
+      :host([icon]:not([variant])) .dot { --_txt: var(--sav-color-text); color: var(--sav-color-text); } :host([icon]:not([variant])) .dot::before { background: var(--sav-color-surface-2); box-shadow: inset 0 0 0 1px var(--sav-color-border); }
+      :host([variant="warning"]) .dot { --_txt: var(--sav-color-on-warning); color: var(--sav-color-on-warning); }
       .dot svg, .dot sav-icon { width: .85rem; height: .85rem; }
       .body { min-width: 0; padding-bottom: 1.4rem; }
       :host([data-last]) .body { padding-bottom: 0; }
@@ -8717,7 +9625,7 @@
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: var(--_c); }
       :host([icon]:not([variant])) { --_eb: var(--sav-color-bg); }
-      :host(:is([auto-text], [data-auto-text])[icon]) .dot { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT_ITEM}[icon]) .dot { color: ${AUTO_TEXT}; } }
       /* animation: changes of colour and state ease in (paced by --sav-motion) */
       :host { animation: sav-tl-in calc(.35s * var(--sav-motion, 1)) var(--sav-easing) backwards; }
       @keyframes sav-tl-in { from { opacity: 0; translate: 0 6px; } }
@@ -8728,8 +9636,8 @@
     changed() { this.render(); }
     render() {
       const icon = this.getAttribute('icon'), dt = this.getAttribute('datetime');
-      this.shadowRoot.innerHTML = `<div class="rail" aria-hidden="true"><span class="dot" part="dot">${icon ? svgIcon(icon) : ''}</span></div><div class="body" part="base">`
-        + `<time class="time" part="time" ${dt ? `datetime="${esc(dt)}"` : ''}>${esc(this.getAttribute('time') || '')}</time><span class="h" part="heading">${esc(this.getAttribute('heading') || '')}</span><div class="c" part="content"><slot></slot></div></div>`;
+      setHTML(this.shadowRoot, `<div class="rail" aria-hidden="true"><span class="dot" part="dot">${icon ? svgIcon(icon) : ''}</span></div><div class="body" part="base">`
+        + `<time class="time" part="time" ${dt ? `datetime="${esc(dt)}"` : ''}>${esc(this.getAttribute('time') || '')}</time><span class="h" part="heading">${esc(this.getAttribute('heading') || '')}</span><div class="c" part="content"><slot></slot></div></div>`);
       const sl = this.$('.c slot'), fill = () => (this.$('.c').hidden = !sl.assignedNodes().some((n) => n.nodeType === 1 || n.textContent.trim()));
       sl.addEventListener('slotchange', fill); fill();
     }
@@ -8745,7 +9653,7 @@
     static get observedAttributes() { return ['label', 'selectable', 'auto-text']; }
     connectedCallback() {
       if (this.shadowRoot.firstChild) return;
-      this.shadowRoot.innerHTML = '<div class="t" part="base" role="tree"><slot></slot></div>';
+      setHTML(this.shadowRoot, '<div class="t" part="base" role="tree"><slot></slot></div>');
       this.$('.t').setAttribute('aria-label', this.getAttribute('label') || T(this, 'Tree'));
       this.$('slot').addEventListener('slotchange', () => this.sync());
       this.addEventListener('keydown', (e) => this.key(e));
@@ -8785,6 +9693,13 @@
       const it = e.target.closest?.('sav-tree-item'); if (!it || it.closest('sav-tree') !== this) return;
       const vis = this.visible, i = vis.indexOf(it), parent = it.parentElement?.closest('sav-tree-item');
       const go = (n) => { e.preventDefault(); this.focusItem(n); };
+      // type-ahead: the first item you can see whose label starts with what was typed (disabled ones are skipped)
+      if (TypeAhead.isChar(e) && (e.key !== ' ' || this.ta.typing)) {
+        e.preventDefault();
+        const ok = vis.filter((x) => x === it || !x.hasAttribute('disabled')), n = ok[this.ta.find(e.key, ok.map((x) => x.getAttribute('label') || ''), ok.indexOf(it))];
+        if (n) this.focusItem(n);
+        return;
+      }
       switch (e.key) {
         case 'ArrowDown': go(vis[Math.min(vis.length - 1, i + 1)]); break;
         case 'ArrowUp': go(vis[Math.max(0, i - 1)]); break;
@@ -8795,6 +9710,7 @@
         case 'Enter': case ' ': e.preventDefault(); this.choose(it); break;
       }
     }
+    get ta() { return (this._ta ||= new TypeAhead()); }
   }
   define('sav-tree', SavTree);
 
@@ -8807,9 +9723,10 @@
       .row:hover { --_b: var(--sav-color-surface-2); }
       :host(:focus-visible) > .row { outline: var(--sav-focus-width) solid var(--sav-color-focus); outline-offset: -2px; }
       /* the chosen item: the same highlight as the current page of the breadcrumb */
-      :host([selected]) > .row { color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
+      :host([selected]) > .row { --_txt: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text))); color: var(--sav-breadcrumb-current-fg, color-mix(in oklab, var(--sav-color-primary) var(--sav-tint, 62%), var(--sav-color-text)));
              --_b: var(--sav-breadcrumb-current-bg, color-mix(in oklab, var(--sav-color-primary) 14%, transparent)); --_s: var(--sav-breadcrumb-current-shadow, none); font-weight: var(--sav-font-weight-semibold); }
       :host([disabled]) > .row { opacity: .45; cursor: not-allowed; }
+      @media (forced-colors: active) { :host([selected]) > .row { forced-color-adjust: none; --_b: Highlight; color: HighlightText; } :host([selected]) > .row * { color: inherit; } }
       .tw { display: grid; place-items: center; flex: none; width: 1.3rem; height: 1.3rem; margin: 0; padding: 0; border: 0; border-radius: var(--sav-radius-sm); background: none; color: var(--sav-color-text-muted); cursor: pointer; }
       .tw svg { width: .95rem; height: .95rem; transition: transform calc(.18s * var(--sav-motion, 1)) var(--sav-easing); }
       :host([expanded]) > .row .tw svg { transform: rotate(90deg); }
@@ -8823,12 +9740,12 @@
       @media (prefers-reduced-motion: reduce) { .tw svg { transition: none; } }
       /* auto-text: black or white, whichever is readable on what is behind the text */
       :host { --_eb: ${CUR_EB(14)}; }
-      :host(:is([auto-text], [data-auto-text])[selected]) > .row { color: ${AUTO_TEXT}; }
+      @media (forced-colors: none) { :host(${AT_ITEM}[selected]) > .row { color: ${AUTO_TEXT}; } }
     `;
     static get observedAttributes() { return ['label', 'icon', 'icon-open', 'expanded', 'selected', 'disabled']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = '<div class="row" part="item"><span class="tw" part="toggle" aria-hidden="true"></span><span class="ic" part="icon"></span><span class="lb" part="label"></span></div><div class="kids" role="group" part="children"><slot></slot></div>';
+        setHTML(this.shadowRoot, '<div class="row" part="item"><span class="tw" part="toggle" aria-hidden="true"></span><span class="ic" part="icon"></span><span class="lb" part="label"></span></div><div class="kids" role="group" part="children"><slot></slot></div>');
         this.$('slot').addEventListener('slotchange', () => this.render());
       }
       this.setAttribute('role', 'treeitem');
@@ -8841,9 +9758,9 @@
     render() {
       if (!this.shadowRoot.firstChild) return;
       const kids = this.hasChildren, open = this.hasAttribute('expanded');
-      const tw = this.$('.tw'); tw.classList.toggle('leaf', !kids); tw.innerHTML = kids ? svgIcon('chevron-right') : '';
+      const tw = this.$('.tw'); tw.classList.toggle('leaf', !kids); setHTML(tw, kids ? svgIcon('chevron-right') : '');
       const ic = (open && this.getAttribute('icon-open')) || this.getAttribute('icon');
-      this.$('.ic').innerHTML = ic ? svgIcon(ic) : '';
+      setHTML(this.$('.ic'), ic ? svgIcon(ic) : '');
       this.$('.lb').textContent = this.getAttribute('label') || '';
       kids ? this.setAttribute('aria-expanded', String(open)) : this.removeAttribute('aria-expanded');
       this.setAttribute('aria-selected', String(this.hasAttribute('selected')));
@@ -8878,6 +9795,7 @@
       .it::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--_b, transparent); transform: rotate(${TILT}); }
       .it[aria-selected="true"] { --_b: color-mix(in oklab, var(--sav-color-primary) 14%, transparent); }
       .it .i { display: inline-flex; flex: none; color: var(--sav-color-text-muted); } .it[aria-selected="true"] .i { color: var(--sav-color-primary); }
+      @media (forced-colors: active) { .it[aria-selected="true"] { forced-color-adjust: none; --_b: Highlight; color: HighlightText; } .it[aria-selected="true"] * { color: inherit; } }
       .it .i svg, .it .i sav-icon { width: 1.1rem; height: 1.1rem; }
       .it .t { flex: 1; min-width: 0; display: grid; } .it b { font-weight: var(--sav-font-weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .it small { color: var(--sav-color-text-muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .it small:empty { display: none; }
@@ -8895,8 +9813,8 @@
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
         const id = nextId('cmd');
-        this.shadowRoot.innerHTML = `<dialog part="dialog" aria-label="${esc(T(this, 'Commands'))}"><div class="pnl" part="base"><div class="q">${svgIcon('search')}<input part="input" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" autocomplete="off" spellcheck="false"><button class="esc" type="button" part="close-button" aria-label="${esc(T(this, 'Close'))}">Esc</button></div>`
-          + `<div class="list" part="list" id="${id}" role="listbox"></div><div class="foot" aria-hidden="true"><span><b>↑↓</b> ${esc(T(this, 'move'))}</span><span><b>↵</b> ${esc(T(this, 'open'))}</span><span><b>Esc</b> ${esc(T(this, 'close'))}</span></div></div></dialog>`;
+        setHTML(this.shadowRoot, `<dialog part="dialog" aria-label="${esc(T(this, 'Commands'))}"><div class="pnl" part="base"><div class="q">${svgIcon('search')}<input part="input" role="combobox" aria-expanded="true" aria-controls="${id}" aria-autocomplete="list" autocomplete="off" spellcheck="false"><button class="esc" type="button" part="close-button" aria-label="${esc(T(this, 'Close'))}">Esc</button></div>`
+          + `<div class="list" part="list" id="${id}" role="listbox"></div><div class="foot" aria-hidden="true"><span><b>↑↓</b> ${esc(T(this, 'move'))}</span><span><b>↵</b> ${esc(T(this, 'open'))}</span><span><b>Esc</b> ${esc(T(this, 'close'))}</span></div></div></dialog>`);
         const dlg = this.$('dialog'), inp = this.$('input');
         inp.addEventListener('input', () => { this._a = 0; this.paint(); });
         inp.addEventListener('keydown', (e) => {
@@ -8954,7 +9872,7 @@
         if ((c.group || '') !== group) { group = c.group || ''; if (group) html += `<div class="grp" role="presentation">${esc(group)}</div>`; }
         html += `<div class="it" role="option" id="${this.$('.list').id}-${i}" data-i="${i}" aria-selected="${i === this._a}"><span class="i">${c.icon ? svgIcon(c.icon) : ''}</span><span class="t"><b>${hl(c.label)}</b><small>${esc(c.description || '')}</small></span>${keys(c.shortcut)}</div>`;
       });
-      this.$('.list').innerHTML = html || `<div class="none">${esc(this.getAttribute('empty-label') || T(this, 'Nothing found'))}</div>`;
+      setHTML(this.$('.list'), html || `<div class="none">${esc(this.getAttribute('empty-label') || T(this, 'Nothing found'))}</div>`);
       this.mark(false);
     }
     mark(scroll = true) {
@@ -9007,8 +9925,8 @@
       // "mod+K" is one shortcut; "mod+K, mod+P" or "G then I" are several
       const combos = raw.split(/\s*(?:,|\bthen\b)\s*/i).filter(Boolean);
       const cap = (k) => `<kbd class="c" part="key">${esc(keyName(k, this))}</kbd>`, then = T(this, 'then');
-      this.shadowRoot.innerHTML = `<span class="k" part="base" role="img" aria-label="${esc(combos.map((c) => c.split('+').map((k) => keySpoken(k, this)).join(' + ')).join(`, ${then} `))}">`
-        + combos.map((c) => c.split('+').filter(Boolean).map(cap).join('')).join(`<span class="p">${esc(then)}</span>`) + '</span>';
+      setHTML(this.shadowRoot, `<span class="k" part="base" role="img" aria-label="${esc(combos.map((c) => c.split('+').map((k) => keySpoken(k, this)).join(' + ')).join(`, ${then} `))}">`
+        + combos.map((c) => c.split('+').filter(Boolean).map(cap).join('')).join(`<span class="p">${esc(then)}</span>`) + '</span>');
     }
   }
   props(SavKbd, { size: String });
@@ -9045,8 +9963,8 @@
     static get observedAttributes() { return ['value', 'min', 'max', 'step', 'reset', 'for', 'label', 'reset-label', 'decrease-label', 'increase-label']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<div class="z" part="base" role="group"><button type="button" class="m" part="decrease">${svgIcon('minus')}</button><span class="s"></span>`
-          + `<button type="button" class="v" part="value"></button><span class="s"></span><button type="button" class="p" part="increase">${svgIcon('plus')}</button></div><span class="sr" aria-live="polite"></span>`;
+        setHTML(this.shadowRoot, `<div class="z" part="base" role="group"><button type="button" class="m" part="decrease">${svgIcon('minus')}</button><span class="s"></span>`
+          + `<button type="button" class="v" part="value"></button><span class="s"></span><button type="button" class="p" part="increase">${svgIcon('plus')}</button></div><span class="sr" aria-live="polite"></span>`);
         this.$('.m').addEventListener('click', () => this.stepBy(-1));
         this.$('.p').addEventListener('click', () => this.stepBy(1));
         this.$('.v').addEventListener('click', () => this.reset());
@@ -9116,7 +10034,7 @@
     get date() { const v = this.getAttribute('datetime'); if (!v) return new Date(); const d = /^-?\d+$/.test(v) ? new Date(Number(v)) : new Date(v); return isNaN(d) ? null : d; }
     render() {
       const d = this.date, loc = userLocale(this);
-      if (!d) { this.shadowRoot.innerHTML = `<time part="base">${esc(this.getAttribute('datetime') || '')}</time>`; return; }
+      if (!d) { setHTML(this.shadowRoot, `<time part="base">${esc(this.getAttribute('datetime') || '')}</time>`); return; }
       const fmt = this.getAttribute('format') || 'relative';
       const full = new Intl.DateTimeFormat(loc, { dateStyle: 'long', timeStyle: 'short' }).format(d);
       let text;
@@ -9128,7 +10046,7 @@
         const rtf = new Intl.RelativeTimeFormat(loc, { numeric: this.getAttribute('numeric') || 'auto' });
         text = u === 'second' && a < 10 ? rtf.format(0, 'second') : rtf.format(Math.round(n), u);
       }
-      this.shadowRoot.innerHTML = `<time part="base" datetime="${d.toISOString()}" title="${esc(full)}">${esc(text)}</time>`;
+      setHTML(this.shadowRoot, `<time part="base" datetime="${d.toISOString()}" title="${esc(full)}">${esc(text)}</time>`);
     }
   }
   define('sav-relative-time', SavRelativeTime);
@@ -9155,17 +10073,18 @@
     static get observedAttributes() { return ['threshold', 'mode', 'end-label', 'more-label', 'loading-label', 'error-label', 'retry-label']; }
     connectedCallback() {
       if (!this.shadowRoot.firstChild) {
-        this.shadowRoot.innerHTML = `<div part="base"><slot></slot></div><div class="end" part="footer">
+        setHTML(this.shadowRoot, `<div part="base" class="items"><slot></slot></div><div class="end" part="footer">
             <span class="ld" part="loading" hidden><sav-spinner aria-hidden="true"></sav-spinner><span class="ldt"></span></span>
             <sav-button class="more" part="more-button" appearance="outline" variant="neutral" hidden></sav-button>
             <span class="err" part="error" role="alert" hidden><span class="errt"></span><sav-button class="retry" size="sm" appearance="soft" variant="neutral"><sav-icon slot="prefix" name="refresh-cw"></sav-icon><span class="rt">${esc(T(this, 'Try again'))}</span></sav-button></span>
             <span class="line" part="end" hidden><span class="endt"></span></span>
-          </div><span class="sentinel" aria-hidden="true" style="display:block;height:1px"></span><span class="sr" aria-live="polite"></span>`;
+          </div><span class="sentinel" aria-hidden="true" style="display:block;height:1px"></span><span class="sr" aria-live="polite"></span>`);
         this.$('.more').addEventListener('click', () => this.load());
         this.$('.retry').addEventListener('click', () => this.load());
+        this.$('slot').addEventListener('slotchange', () => this.roles());
       }
       this.page ??= 0;
-      this.setAttribute('role', 'feed');
+      this.roles();
       this.sync();
       this.watch();
     }
@@ -9193,8 +10112,18 @@
       this.$('.more').hidden = !((button || typeof IntersectionObserver === 'undefined') && st === 'idle');
       this.$('.err').hidden = st !== 'error';
       this.$('.line').hidden = st !== 'end';
-      this.toggleAttribute('aria-busy', st === 'loading');
+      this.$('.items').toggleAttribute('aria-busy', st === 'loading');
       this.setAttribute('data-state', st);
+    }
+    /** A feed (WAI-ARIA) when the items are articles, or have no role of their own (they become articles);
+        items with a role of their own (a list, say) keep it, and the box is then a plain one */
+    roles() {
+      const box = this.$('.items'), items = this.$('slot').assignedElements();
+      const feed = items.length > 0 && items.every((e) => !e.hasAttribute('role') || e.getAttribute('role') === 'article');
+      if (feed) {
+        box.setAttribute('role', 'feed');
+        items.forEach((e) => { if (!e.hasAttribute('role')) { e.setAttribute('role', 'article'); e.dataset.savArticle = ''; } });
+      } else box.removeAttribute('role');
     }
     /** asks the page for the next items (sav-load, with the page number); nothing happens while loading or at the end */
     load() {
