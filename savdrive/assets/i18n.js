@@ -379,7 +379,7 @@ const T = {
   star: ['Add to starred', 'Aggiungi agli speciali'],
   unstar: ['Remove from starred', 'Togli dagli speciali'],
   color: ['Colour', 'Colore'],
-  color_default: ['Usual colour', 'Colore normale'],
+  color_default: ['Usual colour', 'Colore normale'], other_color: ['Another colour', 'Un altro colore'], color_use: ['Use', 'Usa'],
   show_in_folder: ['Show in its folder', 'Mostra nella sua cartella'],
   to_trash: ['Move to trash', 'Sposta nel cestino'],
   trashed_n: ['Moved to the trash', 'Spostato nel cestino'],

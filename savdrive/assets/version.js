@@ -1,7 +1,15 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.27';
+export const VERSION = '1.2.28';
 
 export const CHANGES = [
+  {
+    v: '1.2.28', date: '2026-12-17', items: [
+      ['Folders: besides the suggested colours, any other one', 'Cartelle: oltre ai colori pronti, qualsiasi altro'],
+      ['Picture editor: any colour for the pen, the highlighter and the text', 'Editor delle immagini: qualsiasi colore per penna, evidenziatore e testo'],
+      ['Previews: the note under a document or a spreadsheet no longer touches the edge', 'Anteprime: la nota sotto un documento o un foglio di calcolo non tocca più il bordo'],
+      ['⌘F (Ctrl+F on Windows and Linux) goes to the search of the app; pressed again, it opens the one of the browser', '⌘F (Ctrl+F su Windows e Linux) porta alla ricerca dell’app; premuto di nuovo apre quella del browser'],
+    ],
+  },
   {
     v: '1.2.27', date: '2026-12-17', items: [
       ['Fixed: with many folders or albums downloaded together the panel did not say how long was left until the last ones had started', 'Corretto: con più cartelle o album scaricati insieme il pannello non diceva il tempo rimasto finché non partivano gli ultimi'],

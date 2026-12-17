@@ -45,6 +45,7 @@ To see the list in the app, press [[key:Mod+?]] or open your picture at the top 
 
 | Keys | What they do |
 |---|---|
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Search the actions: new things, the places, the files of the folder. See [Search a command](help:savoffice/command-search). |
 | [[key:Mod+?]] | The list of the keyboard shortcuts. |
 | [[key:Esc]] in the search field | Clears the search and goes back to My drive. |

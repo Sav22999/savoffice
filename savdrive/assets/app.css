@@ -175,6 +175,8 @@ button.lnk { border: 0; background: none; padding: .15rem; border-radius: 6px; }
 /* moving, colours, sharing */
 .mbox { max-height: 50vh; overflow: auto; border: 1px solid var(--sav-color-border); border-radius: 12px; padding: .3rem; } .mtree { display: block; } .mfi { color: var(--fc); display: inline-grid; }
 .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; } .swatch { display: grid; place-items: center; height: 3.4rem; border-radius: 12px; border: 2px solid transparent; background: color-mix(in oklab, var(--fc) 14%, transparent); color: var(--fc); font-size: 1.5rem; cursor: pointer; } .swatch[aria-pressed=true] { border-color: var(--fc); } .swatch:focus-visible { outline: 2px solid var(--sav-color-focus); }
+/* any other colour, under the suggested ones */
+.anyc { display: flex; align-items: flex-end; gap: .6rem; padding-top: .9rem; border-top: 1px solid var(--sav-color-border); } .anyc sav-color-picker { flex: 1; min-width: 0; } .anyc .swatch { flex: none; width: 2.75rem; height: 2.75rem; font-size: 1.25rem; cursor: default; } .anyc.on .swatch { border-color: var(--fc); }
 .linkrow { display: flex; gap: .6rem; align-items: center; } .linkrow code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sav-color-surface-2); padding: .5rem .7rem; border-radius: 8px; font-size: .85rem; }
 .undo { margin-left: .6rem; }
 /* the preview window: ../../assets/savoffice/preview.css */

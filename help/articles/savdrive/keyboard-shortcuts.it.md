@@ -45,6 +45,7 @@ Per vedere l’elenco nell’app premi [[key:Mod+?]] oppure apri la tua immagine
 
 | Tasti | Cosa fanno |
 |---|---|
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Cerca tra le azioni: cose nuove, i posti, i file della cartella. Vedi [Cercare un comando](help:savoffice/command-search). |
 | [[key:Mod+?]] | L’elenco delle scorciatoie da tastiera. |
 | [[key:Esc]] nel campo di ricerca | Svuota la ricerca e torna a Il mio drive. |

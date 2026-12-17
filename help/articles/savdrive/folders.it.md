@@ -35,7 +35,7 @@ Quando cambi l’estensione di un file (per esempio da .jpg a .png, o la togli),
 
 1. Apri il menu [[more]] della cartella.
 2. Scegli [[icon:palette|Colore]].
-3. Scegli uno dei colori; il primo, **Colore normale**, toglie il colore.
+3. Scegli uno dei colori; il primo, **Colore normale**, toglie il colore. Per qualsiasi altro usa **Un altro colore** e premi **Usa**.
 
 ![I colori di una cartella](img:savdrive/folder-colour "I colori di una cartella")
 

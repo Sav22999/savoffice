@@ -1324,8 +1324,16 @@ export async function home(root, a, b, c) {
   }
 
   function colorDialog(x) {
-    const grid = h('div.swatches', FOLDER_COLORS.map((c) => h('button.swatch', { type: 'button', style: `--fc:${c || '#5f7d95'}`, 'aria-label': c || t('color_default'), 'aria-pressed': String((x.color || '') === c), onclick: async () => { d.hide(); const was = x.color || ''; try { await api('node.color', { ids: [x.id], color: c }); did(t('h_color', { name: x.name }), async () => { await api('node.color', { ids: [x.id], color: was }); reload(); }, { icon: 'palette' }); reload(); } catch (e) { fail(e); } } }, icon('folder'))));
-    const d = dialog({ title: t('color'), width: '22rem', body: grid, actions: [{ label: t('close') }] });
+    const was = x.color || '', mine = was && !FOLDER_COLORS.includes(was);
+    const pick = async (c) => { d.hide(); try { await api('node.color', { ids: [x.id], color: c }); did(t('h_color', { name: x.name }), async () => { await api('node.color', { ids: [x.id], color: was }); reload(); }, { icon: 'palette' }); reload(); } catch (e) { fail(e); } };
+    const grid = h('div.swatches', FOLDER_COLORS.map((c) => h('button.swatch', { type: 'button', style: `--fc:${c || '#5f7d95'}`, 'aria-label': c || t('color_default'), 'aria-pressed': String(was === c), onclick: () => pick(c) }, icon('folder'))));
+    // any other colour: the picker of SavComponents; the folder next to it shows it before it is given
+    const any = h('sav-color-picker', { label: t('other_color'), 'sheet-on-mobile': true, picker: 'custom', value: was || FOLDER_COLORS[1] }), show = h('span.swatch', { 'aria-hidden': 'true' }, icon('folder'));
+    const look = () => { const v = String(any.value || '').toLowerCase(), ok = /^#[0-9a-f]{6}$/.test(v); if (ok) show.style.setProperty('--fc', v); use.disabled = !ok || v === was; return v; };
+    const use = btn(t('color_use'), { icon: 'check', onclick: () => pick(look()) });
+    for (const e of ['input', 'change']) any.addEventListener(e, look);
+    const d = dialog({ title: t('color'), width: '22rem', body: h('div.form', grid, h('div.anyc' + (mine ? '.on' : ''), show, any, use)), actions: [{ label: t('close') }] });
+    look();
   }
 
   /**

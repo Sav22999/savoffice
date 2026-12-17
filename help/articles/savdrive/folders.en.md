@@ -35,7 +35,7 @@ When you change the extension of a file (for example from .jpg to .png, or you t
 
 1. Open the [[more]] menu of the folder.
 2. Choose [[icon:palette|Colour]].
-3. Pick one of the colours; the first one, **Usual colour**, takes the colour away.
+3. Pick one of the colours; the first one, **Usual colour**, takes the colour away. For any other one use **Another colour** and press **Use**.
 
 ![The colours of a folder](img:savdrive/folder-colour "The colours of a folder")
 
