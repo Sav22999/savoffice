@@ -9,6 +9,7 @@ import { API, LIVE_WAIT, S, api, liveBatch, pubFileUrl, thumbFor } from './store
 import { brand, commands, credit, frame, go, langButton, pageMenu, toDrive, userMenu } from './account.js';
 import { makeGrid } from './grid.js';
 import { openViewer } from './viewer.js';
+import { down } from './down.js';
 import { did, historyDialog, HISTORY_ICON, undoText } from '../../assets/savoffice/undo.js';
 import { addButton, sendToAlbum } from './pubadd.js';
 
@@ -99,27 +100,14 @@ export function deleteAlbums(albums) {
 }
 /** Deletes an album (asking what becomes of its photos): true when it is gone. */
 export const deleteAlbum = (album) => deleteAlbums([album]);
-/**
- * An album as a ZIP made by the server (one request), after asking whether it can be made. pub: the token of a link;
- * quiet: no message (downloadAlbums says it once).
- */
-export async function downloadAlbum(album, pub = null, quiet = false) {
-  const q = pub ? { t: pub, check: 1 } : { id: album.id, check: 1 };
-  try { await api(pub ? 'photos.pub.zip' : 'photos.album.zip', undefined, q); } catch (e) { toast((e.code === 'empty' ? t('zip_empty') : e.code === 'too_big' ? t('zip_too_big') : errText(e)) + (quiet ? ' (' + album.name + ')' : ''), 'danger'); return false; }
-  const a = h('a', { href: `${API}?r=${pub ? `photos.pub.zip&t=${pub}` : `photos.album.zip&id=${encodeURIComponent(album.id)}`}`, download: album.name + '.zip' });
-  document.body.append(a); a.click(); a.remove();
-  if (!quiet) toast(t('zip_started'), 'neutral');
-  return true;
-}
-/** Many albums: one ZIP each, a little apart so the browser lets them all start (empty albums are left out). */
-export async function downloadAlbums(albums) {
+const down1 = (album, pub = null) => ({ name: album.name + '.zip', zip: true, url: `${API}?r=${pub ? `photos.pub.zip&t=${pub}` : `photos.album.zip&id=${encodeURIComponent(album.id)}`}` });
+/** An album as a ZIP made by the server (one request), in the panel of the downloads. pub: the token of a link. */
+export const downloadAlbum = (album, pub = null) => down(down1(album, pub));
+/** Many albums: one ZIP each (empty albums are left out), saved one at a time. */
+export function downloadAlbums(albums) {
   const list = albums.filter((a) => a.count);
-  if (list.length <= 1) return list[0] ? downloadAlbum(list[0]) : toast(t('zip_empty'), 'danger');
-  toast(t('downloads_n', { n: list.length }), 'neutral', { duration: 6000 });
-  for (const [i, a] of list.entries()) {
-    if (i) await new Promise((r) => setTimeout(r, 900));
-    await downloadAlbum(a, null, true);
-  }
+  if (!list.length) return toast(t('zip_empty'), 'danger');
+  down(...list.map((a) => down1(a)));
 }
 /** what the photos of an album are kept from (each a box): the search of people, animals, kinds, copies, and Memories */
 const NOSCAN = ['faces', 'animals', 'cats', 'dupes', 'memories'];
@@ -458,7 +446,7 @@ export async function publicAlbum(root, tok) {
   const menu = (i) => { const x = grid.items[i]; if (!x) return null; return [
     ['folder-open', t(x.video ? 'open_video' : 'open_photo'), () => open(i)],
     ['app-window', t(x.video ? 'open_video_tab' : 'open_photo_tab'), () => window.open(pubFileUrl(tok, x.id, true), '_blank', 'noopener')], '-',
-    ['download', t('download'), () => { const l = h('a', { href: pubFileUrl(tok, x.id), download: x.name }); document.body.append(l); l.click(); l.remove(); }]]; };
+    ['download', t('download'), () => down({ name: x.name, url: pubFileUrl(tok, x.id), size: x.size, video: x.video })]]; };
   const grid = makeGrid({ thumb: (x) => thumbFor(x, tok), onOpen: open, menu });
   async function loadMore() {
     if (!next) return false;

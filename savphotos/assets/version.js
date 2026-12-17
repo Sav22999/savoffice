@@ -1,6 +1,12 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.1';
+export const VERSION = '1.3.2';
 export const CHANGES = [
+  {
+    v: '1.3.2', date: '2026-12-17', items: [
+      ['Fixed: with many albums downloaded together and a browser that asks where to save each one, only the first was saved. Now they are saved one at a time: the next question comes when you have answered the one before', 'Corretto: con più album scaricati insieme e un browser che chiede dove salvare ogni file, veniva salvato solo il primo. Ora si salvano uno alla volta: la domanda successiva arriva quando hai risposto a quella prima'],
+      ['A panel for the downloads, like the one of the uploads: what each file has received, how long is left, Cancel for one or for all, Try again after an error (a file goes on from where it was) and Save again', 'Un pannello per i download, come quello dei caricamenti: quanto è arrivato di ogni file, il tempo rimasto, Annulla per uno o per tutti, Riprova dopo un errore (un file riprende da dove era) e Salva di nuovo'],
+    ],
+  },
   {
     v: '1.3.1', date: '2026-12-16', items: [
       ['The Vault opens with a passkey instead of the PIN: the fingerprint or the face of your device (Touch ID, Face ID, Windows Hello), your password manager or a security key. Set it up once in the settings of the Vault: it holds in SavDrive, SavPhotos, SavMail and SavAuthenticator, and the PIN keeps working', 'Il Vault si apre con una passkey al posto del PIN: l’impronta o il volto del tuo dispositivo (Touch ID, Face ID, Windows Hello), il tuo gestore di password o una chiave di sicurezza. Attivala una volta in impostazioni del Vault: vale in SavDrive, SavPhotos, SavMail e SavAuthenticator, e il PIN continua a valere'],

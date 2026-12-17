@@ -6,11 +6,12 @@
  */
 import { btn, bytes, confirm, dialog, drop, dropBtn, empty, errText, fail, h, icon, iconBtn, mobile, primary, put, segmented, toast } from './ui.js';
 import { getLang, learntText, t } from './i18n.js';
-import { LIVE_WAIT, S, api, driveUrl, liveBatch, openTab, thumbFor, whenQuiet } from './store.js';
+import { LIVE_WAIT, S, api, driveUrl, fileUrl, liveBatch, openTab, thumbFor, whenQuiet } from './store.js';
 import { commands, frame, go, pageMenu, prefs, setPrefs, swap } from './account.js';
 import { makeGrid, monthLabel, typeKey, typeLabel } from './grid.js';
 import { allDetails, detailsRows, placeName, selectionRows } from './details.js';
 import { openViewer } from './viewer.js';
+import { down } from './down.js';
 import { addToAlbum, again, albumMenu, didAdd, shareAlbum } from './albums.js';
 import { did, historyDialog, HISTORY_ICON, undoText } from '../../assets/savoffice/undo.js';
 import { daysTitle, memTitle, memoriesStrip, togetherName } from './memories.js';
@@ -244,7 +245,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
     drawHead();
     if (mode === 'fav') loadSummary();
   }
-  function download(x) { const a = h('a', { href: `../savdrive/api/?r=file.get&id=${encodeURIComponent(x.id)}`, download: x.name }); document.body.append(a); a.click(); a.remove(); }
+  const download = (x) => down({ name: x.name, url: fileUrl(x.id), size: x.size, video: x.video });
   /** Photos moved into a Vault album (./vault.js): encrypted there, then deleted for good here. after(ids moved) */
   async function toVault(list, after) {
     const { moveToVault } = await import('./vault.js');

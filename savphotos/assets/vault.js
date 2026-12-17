@@ -20,6 +20,7 @@ import { bytes, btn, confirm, ctxAt, dialog, drop, dropBtn, empty, fail, h, icon
 import { getLang, t } from './i18n.js';
 import { API, S, api, request } from './store.js';
 import { commands, frame, go } from './account.js';
+import { down } from './down.js';
 
 vaultSetup({
   base: API, request: (url, opts) => request(url, { credentials: 'same-origin', ...opts }), csrf: () => S.csrf, lang: getLang, chunk: () => S.config.chunk,
@@ -235,11 +236,8 @@ async function moveOut(shown, after) {
     }
   } catch (e) { fail(e); } finally { p.done(); after?.(done); }
 }
-const save = (blob, name) => { const u = URL.createObjectURL(blob), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
-async function download(x) {
-  const p = progress(t('va_decrypting', { name: x.name }));
-  try { save(await getFile(x, { signal: p.signal, onProgress: (s) => p.set(x.size ? s / x.size : 1) }), x.name); } catch (e) { if (e.name !== 'AbortError') fail(e); } finally { p.done(); }
-}
+/** A photo, decrypted here: in the panel of the downloads, which forgets it as soon as it is saved. */
+const download = (x) => down({ name: x.name, size: x.size, video: x.mime.startsWith('video/'), make: (o) => getFile(x, o) });
 
 /** A small picture of a Vault photo: made here when it comes near the screen (nothing while locked). */
 const seen = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); e.target._load?.(); } }, { rootMargin: '300px' }) : null;

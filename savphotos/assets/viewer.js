@@ -8,6 +8,7 @@ import { prefs } from './account.js';
 import { t } from './i18n.js';
 import { api, driveUrl, fileUrl, openTab, previewUrl, pubFileUrl, sendThumb, thumbFor } from './store.js';
 import { takenLabel } from './grid.js';
+import { down } from './down.js';
 import { canDecode, decodeJpeg } from '../../assets/savoffice/decode.js';
 import { detailsList } from './details.js';
 import { canEdit } from './edit.js';
@@ -24,7 +25,7 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
   let tagsOn = !pub && localStorage.getItem('savphotos-tags') !== '0', tagFaces = [];
   // a RAW is shown by the JPEG inside it (photos.preview); downloaded as it is
   const full = (x) => (pub ? pubFileUrl(pub, x.id, true) : x.fmt === 'raw' ? previewUrl(x.id) : fileUrl(x.id, true));
-  const dl = (x) => (pub ? pubFileUrl(pub, x.id) : fileUrl(x.id));
+  const dl = (x) => down({ name: x.name, url: pub ? pubFileUrl(pub, x.id) : fileUrl(x.id), size: x.size, video: x.video });
 
   const frame = h('div.pvstage.vframe'), bar = h('div.pvinfo'), info = h('div.pvdetails'), tags = h('div.vtags', { hidden: true });
   // "Add a person": a box drawn over a face the search missed
@@ -65,7 +66,7 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
       low.addEventListener('load', () => spin.remove(), { once: true });
       low.addEventListener('load', () => placeTags(), { once: true });
       media.addEventListener('load', () => { low.remove(); spin.remove(); media.classList.add('ready'); placeTags(); });
-      const noPreview = () => { spin.remove(); media.remove(); media = low; frame.append(h('div.vnote', icon('image-off'), h('span', t('no_preview')), h('a', { href: dl(x), download: x.name }, t('download_original')))); };
+      const noPreview = () => { spin.remove(); media.remove(); media = low; frame.append(h('div.vnote', icon('image-off'), h('span', t('no_preview')), btn(t('download_original'), { size: 'sm', icon: 'download', onclick: () => dl(x) }))); };
       // a HEIC or TIFF this browser cannot draw: the photo is read and drawn here (../../assets/savoffice/decode.js)
       const mine = media;
       mine.addEventListener('error', async () => {
@@ -110,7 +111,7 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
       !pub && canEdit(x) ? btn(h('span.lbl', t('ed_btn')), { size: 'sm', icon: 'sliders-horizontal', label: t('ed_btn'), onclick: () => openEditor(x) }) : null,
       tagFaces.length ? btn(h('span.lbl', t('tags')), { size: 'sm', icon: 'tag', label: t(tagsOn ? 'tags_hide' : 'tags_show'), appearance: tagsOn ? 'soft' : 'outline', variant: tagsOn ? 'primary' : 'neutral', onclick: () => toggleTags() }) : null,
       !pub ? btn(h('span.lbl', t('details')), { size: 'sm', icon: 'info', label: t('details'), appearance: infoOn ? 'soft' : 'outline', variant: infoOn ? 'primary' : 'neutral', onclick: () => toggleInfo() }) : null,
-      btn(h('span.lbl', t('download')), { size: 'sm', icon: 'download', label: t('download'), onclick: () => { const l = h('a', { href: dl(x), download: x.name }); document.body.append(l); l.click(); l.remove(); } }),
+      btn(h('span.lbl', t('download')), { size: 'sm', icon: 'download', label: t('download'), onclick: () => dl(x) }),
       !pub && a.trash ? btn(h('span.lbl', t('delete')), { size: 'sm', icon: 'trash', label: t('delete'), variant: 'danger', appearance: 'outline', onclick: async () => { if (await a.trash(x)) gone(x); } }) : null,
       moreB);
   }
@@ -119,7 +120,6 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
   stage.soMenu = () => {
     const x = items[i], a = actions;
     if (!x) return null;
-    const save = () => { const l = h('a', { href: dl(x), download: x.name }); document.body.append(l); l.click(); l.remove(); };
     // as the menu of a photo in the grid: open, change, move, download, the trash last
     return [
       i > 0 ? ['chevron-left', t('previous'), () => step(-1)] : null,
@@ -144,7 +144,7 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
       canAddFace(x) ? ['user-plus', t('face_add'), () => startAdding()] : null,
       canAddFace(x) ? ['scan-face', t('face_again'), () => lookAgain(x)] : null,
       '-',
-      ['download', t('download'), save],
+      ['download', t('download'), () => dl(x)],
       !pub ? ['info', t('details'), () => toggleInfo(), { check: infoOn }] : null,
       !pub && a.trash ? '-' : null,
       !pub && a.trash ? ['trash', t('delete'), async () => { if (await a.trash(x)) gone(x); }, { danger: true }] : null,
