@@ -202,7 +202,7 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
     pace.add(got);
     const left = unknown ? null : pace.left(total - got);
     return { bar: unknown && all.length > 1 ? { value: all.filter((q) => !live(q)).length, max: all.length } : { value: got, max: total || 1 },
-      time: [tr('elapsed', { t: duration((Date.now() - start) / 1000, lang()) }), left != null ? tr('left', { t: duration(left, lang()) }) : total > got && !unknown ? tr('left_wait') : ''].filter(Boolean).join(' · ') };
+      time: [tr('elapsed', { t: duration((Date.now() - start) / 1000, lang()) }), left != null ? tr('left', { t: duration(left, lang()) }) : unknown || total > got ? tr('left_wait') : ''].filter(Boolean).join(' · ') };
   }
   function rowNote(q) {
     if (q.state === 'done') return q.handed ? tr('handed') : bytes(q.size || q.sent || 0);
@@ -282,14 +282,32 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
       one(q).finally(() => { running--; run(); });
     }
   }
+  /**
+   * How big the ZIPs will be, asked at once (&check=1: the server only adds up what goes into them): the time left is about all
+   * the files, those still waiting too. One at a time, those that wait first (who is travelling says it by itself); what cannot
+   * become a ZIP (empty, too big) is known before its turn.
+   */
+  async function weigh(items) {
+    for (const q of [...items.filter((x) => x.state === 'wait'), ...items]) {
+      if (!q.zip || !q.url || q.size || !live(q)) continue;
+      try {
+        const r = await fetch(q.url + '&check=1', { credentials: 'same-origin', cache: 'no-store', signal: q.abort.signal }), d = await r.json();
+        if (d.ok && !q.size) q.size = d.bytes || 0;
+        else if (!d.ok && q.state === 'wait') { q.state = 'error'; q.note = say(err(d.error)); }
+        draw();
+      } catch { /* it is known when it arrives */ }
+    }
+  }
   return {
     busy,
     add(items) {
       clearTimeout(hideT);
       if (!busy()) { clear(); start = Date.now(); pace.reset(); }
-      for (const x of items) list.push({ ...x, key: 'd' + ++n, sent: 0, state: 'wait', abort: new AbortController() });
+      const added = items.map((x) => ({ ...x, key: 'd' + ++n, sent: 0, state: 'wait', abort: new AbortController() }));
+      list.push(...added);
       draw();
       run();
+      weigh(added);
       requestAnimationFrame(() => panel.raise());
     },
   };

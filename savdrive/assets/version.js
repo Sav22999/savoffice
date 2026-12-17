@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.26';
+export const VERSION = '1.2.27';
 
 export const CHANGES = [
+  {
+    v: '1.2.27', date: '2026-12-17', items: [
+      ['Fixed: with many folders or albums downloaded together the panel did not say how long was left until the last ones had started', 'Corretto: con più cartelle o album scaricati insieme il pannello non diceva il tempo rimasto finché non partivano gli ultimi'],
+    ],
+  },
   {
     v: '1.2.26', date: '2026-12-17', items: [
       ['Fixed: with many downloads and a browser that asks where to save each one, only the first was saved. Now they are saved one at a time: the next question comes when you have answered the one before', 'Corretto: con più download e un browser che chiede dove salvare ogni file, veniva salvato solo il primo. Ora si salvano uno alla volta: la domanda successiva arriva quando hai risposto a quella prima'],
