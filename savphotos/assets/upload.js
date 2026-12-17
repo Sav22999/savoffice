@@ -12,7 +12,7 @@
 import { btn, bytes, dialog, errText, h, icon, iconBtn, put, toast } from './ui.js';
 import { prefs } from './account.js';
 import { t } from './i18n.js';
-import { S, api, setExtraRequests, toBase64, upload, uploadOne, waitLeft } from './store.js';
+import { S, api, setExtraRequests, setUploading, toBase64, upload, uploadOne, waitLeft } from './store.js';
 import { slots } from '../../assets/savoffice/slots.js';
 import { canDecode, decodePicture } from '../../assets/savoffice/decode.js';
 import { duration, eta } from '../../assets/savoffice/eta.js';
@@ -163,7 +163,7 @@ async function run(j) {
     const par = Math.round(Number(S.config?.upParallel));
     // files added meanwhile start in a new round; while another startUpload still gets ready (pending), it waits for it
     for (;;) {
-      j.pool = slots({ take: () => take(j), work: (e) => sendEntry(j, e), normal: par >= 1 && par <= 10 ? par : 2, onExtra: setExtraRequests, progress: (e) => [e.sent, e.file.size] });
+      j.pool = slots({ take: () => take(j), work: (e) => { setUploading(1); return sendEntry(j, e).finally(() => setUploading(-1)); }, normal: par >= 1 && par <= 10 ? par : 2, onExtra: setExtraRequests, progress: (e) => [e.sent, e.file.size] });
       await j.pool.done;
       if (j.ctrl.signal.aborted) break;
       if (j.list.some((e) => e.state === 'wait' && !e.claimed)) continue;

@@ -92,7 +92,7 @@ SavPhotos has no accounts, files, space or database of its own: they are the one
   rectangle, Ctrl/⌘+A): the bar then renames or shares one, or deletes all those chosen.
 - **Never too many requests** (the hosting answers "429" to an address that asks a lot in a short time, as to an attack):
   every request goes through a pacer (`assets/store.js`: at most 2 at once, 0.35 s apart, 100 a minute; `MAX`, `GAP`,
-  `PER_MINUTE`), the API and the uploads before the small pictures. A photo up to `oneShot` bytes (`photos.me`: what PHP
+  `PER_MINUTE`; with more files uploaded together the pace grows with them, and a 429 brings it down), the API and the uploads before the small pictures. A photo up to `oneShot` bytes (`photos.me`: what PHP
   takes, at most 15 MB) travels in **one** request (`photos.upload`: file, data and small picture); bigger ones in pieces.
   The small pictures of the grid come 40 at a time (`photos.thumbs`) and stay in the browser (Cache Storage
   `savphotos-thumbs`, emptied at sign-out). A 429 that still comes stops everything for a while and goes on by itself
