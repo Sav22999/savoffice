@@ -7,7 +7,7 @@ import { qr } from './qr.js';
 import { ask, btn, renameDialog, bytes, confirm, copyText, ctxAt, dialog, drop, empty, errText, face, fail, h, icon, iconBtn, item, menuAt, mobile, primary, put, segmented, select, toast } from './ui.js';
 import { getLang, has, t, when } from './i18n.js';
 import { eta, duration } from '../../assets/savoffice/eta.js';
-import { S, api, fileUrl, heicThumb, lazyImg, sendCover, setExtraRequests, thumbFor, thumbUrl, upload, onOtherTab } from './store.js';
+import { S, api, fileUrl, heicThumb, lazyImg, sendCover, setExtraRequests, setUploading, thumbFor, thumbUrl, upload, onOtherTab } from './store.js';
 import { videoCover } from '../../assets/savoffice/cover.js';
 import { canDecode, decodeJpeg } from '../../assets/savoffice/decode.js';
 import { slots } from '../../assets/savoffice/slots.js';
@@ -180,7 +180,7 @@ async function run() {
   };
   // files added while the last ones were finishing start in a new round, never left waiting
   do {
-    pool = slots({ take, work: send, normal: upParallel(), onExtra: setExtraRequests, progress: (q) => [q.sent, q.size] });
+    pool = slots({ take, work: (q) => { setUploading(1); return send(q).finally(() => setUploading(-1)); }, normal: upParallel(), onExtra: setExtraRequests, progress: (q) => [q.sent, q.size] });
     await pool.done;
   } while (queue.some((q) => q.state === 'wait'));
   running = false;

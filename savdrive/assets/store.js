@@ -12,12 +12,23 @@ export const S = { user: null, csrf: '', config: {} };
 
 // a steady pace, always under what the hosting takes as an attack (it does not say its limit): at most 2 requests at
 // once (or as many as the files uploaded together, chosen in Admin › Settings), starting at least 0.35 s apart, and never
-// more than 100 in a minute. One number to change if it is too strict.
+// more than 100 in a minute; with more files uploaded together the last two grow with them (setUploading).
 const MAX = 2, GAP = 350, PER_MINUTE = 100;
 /** With more files uploaded at the same time (Admin › Settings, upParallel of auth.config) as many requests at once: each file keeps one going. */
 const maxNow = () => { const n = Math.round(Number(S.config?.upParallel)); return Math.max(MAX, n >= 1 && n <= 10 ? n : 0); };
+/**
+ * GAP and PER_MINUTE are the pace of MAX uploads (and of everything else). With more files really travelling it grows as
+ * much as they are: with a fixed one only one or two requests were ever going on, whatever the number chosen in Admin ›
+ * Settings. When the hosting refuses (429) a faster pace, this page stays under what it was asking then, never below PER_MINUTE.
+ */
+let uploading = 0, learned = Infinity;
+const perMinute = () => Math.min(learned, (PER_MINUTE * Math.max(MAX, Math.min(uploading, maxNow() + extra))) / MAX);
+const gapNow = () => Math.max(slow, (GAP * PER_MINUTE) / perMinute());
+/** One more file travelling (1), or one less (-1). */
+export const setUploading = (d) => { uploading = Math.max(0, uploading + d); if (d < 0) pump(); };
 const queue = { top: [], hi: [], lo: [] }, starts = [];
-let running = 0, gap = GAP, lastStart = 0, pauseUntil = 0, timer = 0, extra = 0;
+let slow = 0; // a longer distance between the requests, for a while after a 429
+let running = 0, lastStart = 0, pauseUntil = 0, timer = 0, extra = 0;
 /** One more request at a time for each upload that went into an extra slot (as many as they are; PER_MINUTE and the pauses still hold) (../../assets/savoffice/slots.js): the file that takes long does not hold one of the MAX. */
 export const setExtraRequests = (n) => { extra = Math.max(0, n | 0); pump(); };
 function pump() {
@@ -27,7 +38,7 @@ function pump() {
     const now = Date.now();
     while (starts.length && starts[0] < now - 60000) starts.shift();
     // the next request waits for: a pause asked by the hosting, the distance from the last one, the budget of the minute
-    const wait = Math.max(pauseUntil - now, lastStart + gap - now, starts.length >= PER_MINUTE ? starts[0] + 60000 - now : 0);
+    const wait = Math.max(pauseUntil - now, lastStart + gapNow() - now, starts.length >= perMinute() ? starts[starts.length - Math.floor(perMinute())] + 60000 - now : 0);
     if (wait > 0) { timer = setTimeout(pump, wait); return; }
     const go = queue.top.shift() || queue.hi.shift() || queue.lo.shift();
     running++;
@@ -52,13 +63,14 @@ export function request(url, opts = {}, { lo = false, top = false, tries = 10 } 
           n++;
           const ra = parseInt(res.headers.get('Retry-After') || '', 10);
           pauseUntil = Math.max(pauseUntil, Date.now() + (Number.isFinite(ra) && ra > 0 ? ra * 1000 : Math.min(60000, 5000 * 2 ** Math.min(n - 1, 4))));
-          gap = Math.min(1500, gap * 2);
+          if (uploading > MAX) learned = Math.max(PER_MINUTE, Math.min(learned, Math.floor(starts.filter((x) => x > Date.now() - 60000).length * 0.8)));
+          slow = Math.min(1500, gapNow() * 2);
           if (n >= tries || opts.signal?.aborted) { pump(); reject(Object.assign(new Error('rate_limited'), { code: 'rate_limited' })); return; }
           lane.unshift(go);
           pump();
           return;
         }
-        if (gap > GAP) gap = Math.max(GAP, Math.round(gap * 0.85));
+        if (slow) slow = slow > GAP ? Math.round(slow * 0.85) : 0;
         pump();
         resolve(res);
       }, (err) => { running--; pump(); reject(err); });

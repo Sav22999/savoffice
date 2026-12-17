@@ -121,7 +121,7 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
   `<bkey>.a.json`, deleted with the file. Who can read the file can read the list; in the trash only its owner.
 - **Never too many requests**: the hosting answers "429" to an address that asks a lot in a short time (as to an attack).
   Every request of the app goes through a pacer (`assets/store.js` `request`: at most 2 at once, 0.35 s apart, 100 a
-  minute), the API and the uploads before the previews. The previews of the cards are asked only when they come near
+  minute; with more files uploaded together, Admin › Settings, as many at once and a pace that grows with them, which a 429 brings down), the API and the uploads before the previews. The previews of the cards are asked only when they come near
   the screen (`lazyImg`), and together: 40 small pictures in one request (`file.thumbs`, then kept in the browser's
   Cache Storage until sign-out), 20 texts, SavOffice files and archive indexes in one request (`file.heads`). Documents,
   books, spreadsheets and presentations are drawn by the code of their own apps (`../<app>/assets/thumbs.js`,

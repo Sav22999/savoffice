@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.28';
+export const VERSION = '1.2.29';
 
 export const CHANGES = [
+  {
+    v: '1.2.29', date: '2026-12-17', items: [
+      ['The number of files uploaded at the same time chosen in Admin › Settings is really followed: before, a limit on the requests left only one or two going on at a time. If the server asks to slow down, the pace comes down by itself. In the panel the files still waiting are dimmed', 'Il numero di file caricati contemporaneamente scelto in Admin › Impostazioni viene davvero rispettato: prima un limite sulle richieste ne lasciava andare solo una o due alla volta. Se il server chiede di rallentare, il ritmo scende da solo. Nel pannello i file ancora in attesa sono attenuati'],
+    ],
+  },
   {
     v: '1.2.28', date: '2026-12-17', items: [
       ['Folders: besides the suggested colours, any other one', 'Cartelle: oltre ai colori pronti, qualsiasi altro'],

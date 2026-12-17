@@ -22,6 +22,7 @@
 .upanel .urow[data-state=error] .uic, .upanel .uerr { color: var(--sav-color-danger); }
 .upanel .urow[data-state=prep] .uic { color: var(--sav-color-primary); }
 .upanel .urow[data-state=skip] { opacity: .75; }
+.upanel .urow[data-state=wait] .uic, .upanel .urow[data-state=wait] .uinfo { opacity: .5; } /* not started yet: the ones travelling stand out */
 .upanel .uinfo { flex: 1; min-width: 0; display: grid; gap: .2rem; }
 .upanel .uname { font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .upanel .uline { display: block; min-width: 0; }

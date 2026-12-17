@@ -478,7 +478,7 @@ function vault_route(string $r): void
             // checked before anything travels, as for every upload
             $u = writer();
             vault_proof($u);
-            if (too_many_attempts('upload', 2000, 60)) fail('rate_limited', 429);
+            if (too_many_attempts('upload', max(2, up_parallel()) * 2000, 60)) fail('rate_limited', 429);
             record_attempt('upload');
             $b = body();
             $parent = vault_folder($u, $b['parent'] ?? null);

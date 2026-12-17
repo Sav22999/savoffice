@@ -1597,7 +1597,7 @@ switch ($r) {
     case 'upload.start':
         // Space is checked before anything travels: what is used, the uploads under way and this file
         $u = writer();
-        if (too_many_attempts('upload', 2000, 60)) fail('rate_limited', 429);
+        if (too_many_attempts('upload', max(2, up_parallel()) * 2000, 60)) fail('rate_limited', 429);
         record_attempt('upload');
         $b = body();
         $name = clean_name($b['name'] ?? '');
