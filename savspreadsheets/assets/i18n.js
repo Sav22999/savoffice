@@ -140,6 +140,8 @@ const T = {
   bd_inner: ["Inside", "Interni"],
   bd_left: ["Left", "Sinistra"],
   bd_line: ["Line", "Linea"],
+  other_color: ["Another colour", "Un altro colore"],
+  use_color: ["Use", "Usa"],
   bd_none: ["No borders", "Nessun bordo"],
   bd_outer: ["Outside", "Esterni"],
   bd_right: ["Right", "Destra"],

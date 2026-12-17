@@ -20,12 +20,14 @@ Choose the cells (whole rows or columns too), then use the toolbar. A whole row 
 - [[text-colour]]: a colour, or **Automatic**.
 - [[fill]]: the background colour of the cell, or **None**.
 
+In both, the rainbow square after the suggested colours lets you choose any other colour.
+
 The starting typeface and size of the whole spreadsheet are chosen in **Workbook settings**: see [Number formats](help:savspreadsheets/number-formats).
 
 ## Borders
 
 1. Press **Borders** ▾.
-2. If you like, choose the **Line** first (**Thin**, **Medium**, **Thick**, **Dashed**, **Dotted**, **Double**) and the colour (**Black**, **Grey**, **Green**, **Blue**, **Red**).
+2. If you like, choose the **Line** first (**Thin**, **Medium**, **Thick**, **Dashed**, **Dotted**, **Double**) and the colour (**Black**, **Grey**, **Green**, **Blue**, **Red** or **Another colour**).
 3. Then choose where: **All borders**, **Outside**, **Inside**, **Top**, **Bottom**, **Left**, **Right**, **Horizontal inside**, **Vertical inside**. **No borders** takes them away.
 
 ## Merge cells

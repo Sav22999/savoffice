@@ -51,7 +51,7 @@ export const showShortcuts = () => (own ? own() : shortcutsDialog());
 /** The keys of the app, as in SavContacts: in the menu of the account and with ⌘? / Ctrl+?. */
 export function shortcutsDialog() {
   const row = ([keys, label]) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', { style: 'gap:.3rem' }, keys.map((k) => h('sav-kbd', K(k)))));
-  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row))), h('p.muted.small', t('k_editor'))], actions: [{ label: t('close') }] });
+  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Mod+F'], t('search')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row))), h('p.muted.small', t('k_editor'))], actions: [{ label: t('close') }] });
 }
 // ⌘? / Ctrl+? opens them on every page of the app, also while writing (as ⌘J), never over a dialog
 addEventListener('keydown', (e) => {

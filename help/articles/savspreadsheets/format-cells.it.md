@@ -20,12 +20,14 @@ Scegli le celle (anche righe o colonne intere), poi usa la barra degli strumenti
 - [[text-colour]]: un colore, oppure **Automatico**.
 - [[fill]]: il colore dello sfondo della cella, oppure **Nessuno**.
 
+In tutti e due, il quadratino arcobaleno dopo i colori pronti fa scegliere qualsiasi altro colore.
+
 Il carattere e la dimensione di partenza di tutto il foglio si scelgono in **Impostazioni della cartella**: vedi [Formati dei numeri](help:savspreadsheets/number-formats).
 
 ## Bordi
 
 1. Premi **Bordi** ▾.
-2. Se vuoi, scegli prima la **Linea** (**Sottile**, **Media**, **Spessa**, **Tratteggiata**, **Punteggiata**, **Doppia**) e il colore (**Nero**, **Grigio**, **Verde**, **Blu**, **Rosso**).
+2. Se vuoi, scegli prima la **Linea** (**Sottile**, **Media**, **Spessa**, **Tratteggiata**, **Punteggiata**, **Doppia**) e il colore (**Nero**, **Grigio**, **Verde**, **Blu**, **Rosso** o **Un altro colore**).
 3. Poi scegli dove: **Tutti i bordi**, **Esterni**, **Interni**, **Sopra**, **Sotto**, **Sinistra**, **Destra**, **Orizzontali interni**, **Verticali interni**. **Nessun bordo** li toglie.
 
 ## Unire le celle

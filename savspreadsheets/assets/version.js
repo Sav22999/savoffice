@@ -1,7 +1,15 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.31';
+export const VERSION = '1.1.32';
 
 export const CHANGES = [
+  {
+    v: '1.1.32', date: '2026-12-17', items: [
+      ['Text colour and fill: the panel shows the colour of the selected cell, no longer the last one chosen', 'Colore del testo e riempimento: il pannello mostra il colore della cella selezionata, non più l’ultimo scelto'],
+      ['Borders: any colour', 'Bordi: qualsiasi colore'],
+      ['Colours: after the suggested ones a rainbow square lets you choose any other colour; a code typed by hand is taken too', 'Colori: dopo quelli pronti, un quadratino arcobaleno fa scegliere qualsiasi altro colore; vale anche un codice scritto a mano'],
+      ['⌘F (Ctrl+F on Windows and Linux) goes to the search of the app; pressed again, it opens the one of the browser', '⌘F (Ctrl+F su Windows e Linux) porta alla ricerca dell’app; premuto di nuovo apre quella del browser'],
+    ],
+  },
   {
     v: '1.1.31', date: '2026-12-17', items: [
       ['Comments and personal notes go with their cells when rows and columns are inserted, deleted or moved, by you or by the others. If the cell is deleted its comment stays in the panel, marked «Deleted cell», and Undo puts it back', 'Commenti e note personali seguono le loro celle quando righe e colonne vengono inserite, eliminate o spostate, da te o dagli altri. Se la cella viene eliminata il commento resta nel pannello, segnato «Cella eliminata», e Annulla lo rimette al suo posto'],
