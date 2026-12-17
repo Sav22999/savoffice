@@ -143,7 +143,7 @@ function cleanPerm(v) {
 function cleanProtect(v) {
   const seen = new Set();
   return (Array.isArray(v) ? v : []).slice(0, 100).filter((x) => x && validRange(x.r)).map((x) => {
-    const id = /^[a-z0-9]{4,12}$/.test(x.id) && !seen.has(x.id) ? x.id : newId();
+    const id = /^[a-z0-9]{4,12}$/.test(x.id || '') && !seen.has(x.id) ? x.id : newId();
     seen.add(id);
     const list = (v) => [...new Set((Array.isArray(v) ? v : []).map(email).filter(Boolean))].slice(0, 300);
     const o = { id, r: x.r, out: !!x.out, who: x.who === 'some' ? 'some' : 'all', editors: list(x.editors), users: list(x.users), note: text(x.note, 200) };
@@ -179,11 +179,12 @@ export function cleanCells(m) {
   for (const [k, c] of Object.entries(m && typeof m === 'object' ? m : {})) { if (!pos(k)) continue; const x = cleanCell(c); if (x) out[k] = x; }
   return out;
 }
+/** (a sheet without an id, as the ones read from another program, gets one: test() alone reads undefined as a word) */
 export function cleanSheet(s, n) {
   s = s && typeof s === 'object' ? s : {};
   const p = cleanProps({ name: '', color: '', hidden: false, grid: true, cols: {}, rows: {}, freeze: {}, merges: [], cf: [], dv: [], charts: [], images: [], filter: null, perm: {}, protect: [], ...s });
   if (p.name === 'Sheet') p.name = 'Sheet' + n;
-  return { id: /^[a-z0-9]{4,12}$/.test(s.id) ? s.id : newId(), ...p, cells: cleanCells(s.cells) };
+  return { id: /^[a-z0-9]{4,12}$/.test(s.id || '') ? s.id : newId(), ...p, cells: cleanCells(s.cells) };
 }
 export function cleanSettings(s) {
   s = s && typeof s === 'object' ? s : {};
