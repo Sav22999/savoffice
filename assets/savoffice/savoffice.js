@@ -73,6 +73,13 @@
   if (document.body) watch(document.body); else addEventListener('DOMContentLoaded', () => watch(document.body));
 })();
 
+/* The initials of an account or of a contact: white on the colour of the person. The apps write both on sav-avatar itself
+ * (style="background:hsl(…);color:#fff"), but the component gives its text a colour of its own: here it takes the one written. */
+(() => {
+  if (document.getElementById('so-avatar-css')) return;
+  (document.head || document.documentElement).append(Object.assign(document.createElement('style'), { id: 'so-avatar-css', textContent: 'sav-avatar[style*="color:#fff"]::part(base){color:inherit}' }));
+})();
+
 (() => {
   if (customElements.get('savoffice-apps')) return;
   const APPS = [
