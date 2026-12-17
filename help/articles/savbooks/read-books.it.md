@@ -40,7 +40,7 @@ Non serve metterlo: il libro si riapre sulle stesse parole, anche su un altro di
 ## Evidenziare e prendere note
 
 1. Seleziona delle parole nella pagina: sopra compare una piccola barra (sotto, sugli schermi touch).
-2. Scegli un colore, oppure premi [[icon:sticky-note|Scrivi una nota]]. Con la tastiera: [[key:H]] evidenzia con l’ultimo colore, [[key:N]] scrive una nota.
+2. Scegli un colore (il cerchio arcobaleno per qualsiasi altro), oppure premi [[icon:sticky-note|Scrivi una nota]]. Con la tastiera: [[key:H]] evidenzia con l’ultimo colore, [[key:N]] scrive una nota.
 3. Premi un’evidenziazione per leggere la nota, cambiarla, cambiare colore o toglierla.
 
 [[icon:highlighter|Evidenziazioni e note]], in alto, le elenca nell’ordine del libro: premine una per andarci, mostra solo un colore o solo quelle con una nota, e con [[icon:download|Esporta]] copiale o scaricale come testo.

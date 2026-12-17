@@ -274,6 +274,7 @@ sav-tab > * { padding-top: 1rem; }
 .rdtoc .on { font-weight: 600; color: var(--sav-color-primary); } .rdtoc small { color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; }
 .rdfound mark { background: #ffd54a; color: #1c1c1c; border-radius: 3px; } .rdsize { min-width: 3.2rem; text-align: center; font-variant-numeric: tabular-nums; } .rdnote { white-space: pre-wrap; }
 .wait .prow { flex-wrap: wrap; justify-content: center; }
+sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colour, as big as the dots next to it */
 .mkbar { position: absolute; z-index: 3; left: 0; top: 0; width: max-content; max-width: min(24rem, calc(100% - 12px)); padding: .3rem; border-radius: 12px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); box-shadow: 0 6px 24px rgb(0 0 0 / .25); } .mkbar .prow { gap: .1rem; }
 .mkdot > span { width: 1.45rem; height: 1.45rem; border-radius: 50%; display: grid; place-items: center; color: #1c1c1c; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18); }
 .mkbar > .mknote { margin: .2rem .5rem .4rem; max-height: 9rem; overflow: auto; white-space: pre-wrap; font-size: .9rem; }

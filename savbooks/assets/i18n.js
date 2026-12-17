@@ -626,6 +626,7 @@ const T = {
     err_epub_drm: ['This e-book is protected (DRM): it opens only in the app of the shop where you got it.', 'Questo e-book è protetto (DRM): si apre solo nell’app del negozio da cui l’hai preso.'], err_epub_not_found: ['This e-book is no longer on your shelf.', 'Questo e-book non è più nel tuo scaffale.'],
     err_too_many_epubs: ['The shelf is full (500 e-books): remove some.', 'Lo scaffale è pieno (500 e-book): togline qualcuno.'],
     // highlights and notes of the reader (marks.js)
+    mk_color: ['Colour', 'Colore'], other_color: ['Another colour', 'Un altro colore'], 
     mk_title: ['Highlights and notes', 'Evidenziazioni e note'], mk_yellow: ['Yellow', 'Giallo'], mk_green: ['Green', 'Verde'], mk_blue: ['Blue', 'Blu'], mk_pink: ['Pink', 'Rosa'],
     mk_note: ['Write a note', 'Scrivi una nota'], mk_edit: ['Edit the note', 'Modifica la nota'], mk_remove: ['Remove the highlight', 'Togli l’evidenziazione'], mk_remove_t: ['Its note is deleted too, for good.', 'Anche la sua nota viene eliminata, per sempre.'],
     mk_none: ['Nothing highlighted yet', 'Ancora niente di evidenziato'], mk_none_t: ['Select some words on the page: choose a colour, or write a note. Only you see them.', 'Seleziona delle parole nella pagina: scegli un colore o scrivi una nota. Le vedi solo tu.'],

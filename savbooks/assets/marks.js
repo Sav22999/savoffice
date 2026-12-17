@@ -14,6 +14,10 @@ import { S, api, offline } from './store.js';
 import { download, fileName } from './files.js';
 
 export const COLORS = { yellow: '255 214 51', green: '120 205 90', blue: '90 170 255', pink: '255 120 175' };
+/** Any other colour is kept as #rrggbb. */
+export const isHex = (c) => /^#[0-9a-f]{6}$/.test(c || '');
+/** A colour of a mark as red, green and blue. */
+export const rgbOf = (c) => COLORS[c] || (isHex(c) ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)).join(' ') : COLORS.yellow);
 /** The rules of the highlights, for the style of the page. */
 export const markCss = (night) => Object.entries(COLORS).map(([k, c]) => `::highlight(sb-mark-${k}){background-color:rgb(${c}/${night ? 0.36 : 0.42})}`).join('') + '::highlight(sb-mark-note){text-decoration:underline dotted 2px currentColor}';
 
@@ -140,7 +144,11 @@ export function marksText(title, author, list) {
 export function readerMarks(r) {
   const { book, shell, flow, stage, host } = r;
   let settled = new Map(), bar = null, last = localStorage.getItem('savbooks-mark') || 'yellow', told = false, timer = null, holding = false;
-  if (!COLORS[last]) last = 'yellow';
+  if (!COLORS[last] && !isHex(last)) last = 'yellow';
+  // the rules of the colours chosen with the picker: only the ones on the page, next to the style of the reader
+  const others = window.CSSStyleSheet && 'adoptedStyleSheets' in shell ? new CSSStyleSheet() : null;
+  if (others) shell.adoptedStyleSheets = [...shell.adoptedStyleSheets, others];
+  let shown = [];
   const marks = bookMarks(r.pid, { epub: book.outside, memory: book.memory, remote: !!book.route && !!S.user?.verified }, () => { draw(); refresh(); });
   let refresh = () => {}; // the panel, when it is open
 
@@ -170,9 +178,13 @@ export function readerMarks(r) {
       const range = rangeOf(p);
       if (!range) continue;
       drawn.push({ m, range });
-      by[COLORS[m.color] ? m.color : 'yellow'].push(range);
+      (by[COLORS[m.color] ? m.color : others && isHex(m.color) ? 'x' + m.color.slice(1) : 'yellow'] ||= []).push(range);
       if (m.note) by.note.push(range);
     }
+    const now = Object.keys(by).filter((k) => /^x[0-9a-f]{6}$/.test(k));
+    for (const k of shown) if (!now.includes(k)) CSS.highlights.delete('sb-mark-' + k);
+    if (others && now.join() !== shown.join()) others.replaceSync(now.map((k) => `::highlight(sb-mark-${k}){background-color:rgb(${rgbOf('#' + k.slice(1))}/.4)}`).join(''));
+    shown = now;
     for (const [k, l] of Object.entries(by)) if (l.length) CSS.highlights.set('sb-mark-' + k, new Highlight(...l)); else CSS.highlights.delete('sb-mark-' + k);
   }
   /** The mark under a point of the screen (the smallest one, when there are more). */
@@ -226,13 +238,23 @@ export function readerMarks(r) {
   // ---------- the small bar
 
   function hide() { bar?.remove(); bar = null; }
-  const dot = (c, on, run) => h('sav-button.mkdot', { label: t('mk_' + c), title: t('mk_' + c), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true, 'aria-pressed': String(!!on), onclick: run }, h('span', { style: `background:rgb(${COLORS[c]})` }, on ? icon('check') : null));
+  const nameOf = (c) => (COLORS[c] ? t('mk_' + c) : c.toUpperCase());
+  const dot = (c, on, run) => h('sav-button.mkdot', { label: nameOf(c), title: nameOf(c), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true, 'aria-pressed': String(!!on), onclick: run }, h('span', { style: `background:rgb(${rgbOf(c)})` }, on ? icon('check') : null));
+  /** Any other colour, with the picker of SavComponents: for the mark m, or for the words of the range x. */
+  function otherColor(x, m) {
+    const words = m ? m.quote : x.toString().trim(), cp = h('sav-color-picker', { label: t('mk_color'), 'sheet-on-mobile': true, picker: 'custom', value: [m?.color, last].find(isHex) || '#ff9f43' });
+    const q = h('p.mkquote', words.length > 300 ? words.slice(0, 300) + '…' : words), look = () => { const v = String(cp.value || '').toLowerCase(); if (isHex(v)) q.style.setProperty('--c', v); return v; };
+    for (const ev of ['input', 'change']) cp.addEventListener(ev, look);
+    look();
+    dialog({ title: t('other_color'), width: '24rem', body: h('div.stack', q, cp), actions: [{ label: t('cancel') }, { label: t('highlight'), primary: true, run: () => { const v = look(); if (!isHex(v)) return false; pickColor(v); if (m) keep({ ...m, color: v }); else add(x, v); return true; } }] });
+  }
   /** x: the range it speaks of; m: the mark, when it is already there. */
   function showBar(x, m) {
     hide();
     const free = m || markOf(x), text = m ? m.quote : x.toString();
     bar = keepCaret(h('div.mkbar', { role: 'toolbar', 'aria-label': t('mk_title') }, m?.note ? h('p.mknote', m.note) : null, h('div.prow',
-      free ? Object.keys(COLORS).map((c) => dot(c, m?.color === c, () => { pickColor(c); if (m) keep({ ...m, color: c }); else add(x, c); hide(); })) : null,
+      free ? [...Object.keys(COLORS), ...new Set([m?.color, last].filter(isHex))].map((c) => dot(c, m?.color === c, () => { pickColor(c); if (m) keep({ ...m, color: c }); else add(x, c); hide(); })) : null,
+      free ? iconBtn('rainbow', t('other_color'), () => { const y = m ? null : x.cloneRange(); hide(); otherColor(y, m); }) : null,
       free ? iconBtn(m?.note ? 'pencil' : 'sticky-note', t(m?.note ? 'mk_edit' : 'mk_note'), () => { const y = m || { ...markOf(x), fresh: x }; hide(); write(y); }) : null,
       iconBtn('copy', t('copy'), () => { copyText(text.trim()); hide(); unselect(); }),
       m ? iconBtn('trash', t('mk_remove'), () => { hide(); remove(m); }) : null)));
@@ -250,7 +272,7 @@ export function readerMarks(r) {
   function write(m) {
     const ta = h('sav-textarea', { label: t('mk_note'), rows: 5, maxlength: 4000, value: m.note || '', autofocus: true });
     const save = () => { const note = ta.value.trim(); if (m.fresh) { if (note) add(m.fresh, last, note); } else keep({ ...m, note }); };
-    const d = dialog({ title: t(m.note ? 'mk_edit' : 'mk_note'), width: '30rem', body: h('div.stack', h('p.mkquote', { style: `--c:rgb(${COLORS[m.color || last]})` }, m.quote.length > 300 ? m.quote.slice(0, 300) + '…' : m.quote), ta), actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: save }] });
+    const d = dialog({ title: t(m.note ? 'mk_edit' : 'mk_note'), width: '30rem', body: h('div.stack', h('p.mkquote', { style: `--c:rgb(${rgbOf(m.color || last)})` }, m.quote.length > 300 ? m.quote.slice(0, 300) + '…' : m.quote), ta), actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: save }] });
     ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); d.hide(); } });
   }
   async function remove(m) { if (!m.note || await confirm(t('mk_remove'), t('mk_remove_t'), t('delete'))) marks.remove(m.id); }
@@ -276,13 +298,13 @@ export function readerMarks(r) {
     const card = (m) => {
       const go = m.place ? () => { d.hide(); const p = m.place.from; r.jump(() => r.openPart(r.home[p[0]], () => r.pageOf(p[0], p[1]))); } : null;
       const menu = m.fixed ? null : dropBtn('ellipsis-vertical', t('more'), () => [['pencil', t(m.note ? 'mk_edit' : 'mk_note'), () => write(m)], ['copy', t('copy'), () => copyText(m.quote)], '-', ['trash', t('delete'), () => remove(m), { danger: true }]], { caret: false, placement: 'bottom-end', size: 'sm' });
-      return h('div.mkcard', { style: m.color ? `--c:rgb(${COLORS[m.color] || COLORS.yellow})` : null }, h('div.mkbody', { role: go ? 'button' : null, tabindex: go ? 0 : null, onclick: go, onkeydown: go ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } : null },
+      return h('div.mkcard', { style: m.color ? `--c:rgb(${rgbOf(m.color)})` : null }, h('div.mkbody', { role: go ? 'button' : null, tabindex: go ? 0 : null, onclick: go, onkeydown: go ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } : null },
         m.quote ? h('span.mktext', m.quote) : null, m.note ? h('span.mknote', icon('sticky-note'), m.note) : null,
         h('small', [partName(m), m.place ? `${r.percentOf(m.place.from[0])}%` : t('mk_lost'), m.fixed ? t('mk_editor') : when(new Date(m.created).toISOString())].filter(Boolean).join(' · '))), menu);
     };
     refresh = () => {
       const any = marks.list().length + own.length, l = all();
-      put(box, any ? h('div.prow.end', h('div.grow', select(t('mk_show'), [['', t('mk_all')], ...Object.keys(COLORS).map((c) => [c, t('mk_' + c)]), ['note', t('mk_with')]], filter, (v) => { filter = v; refresh(); })),
+      put(box, any ? h('div.prow.end', h('div.grow', select(t('mk_show'), [['', t('mk_all')], ...[...Object.keys(COLORS), ...new Set(marks.list().map((m) => m.color).filter(isHex))].map((c) => [c, nameOf(c)]), ['note', t('mk_with')]], filter, (v) => { filter = v; refresh(); })),
         dropBtn('download', t('mk_export'), () => [['copy', t('mk_copy'), () => copyText(asText())], ['file-down', t('mk_file'), () => download(new Blob([asText()], { type: 'text/markdown' }), fileName(`${book.title} - ${t('mk_title')}`, 'md'))]], { placement: 'bottom-end' })) : null, list);
       put(list, l.length ? l.map(card) : empty('highlighter', t(any ? 'no_match' : 'mk_none'), any ? '' : t('mk_none_t')), !any || S.user?.verified || book.memory ? null : h('p.muted.small', t('mk_here')));
     };

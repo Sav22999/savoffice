@@ -40,7 +40,7 @@ You do not need to set it: the book opens on the same words, also on another dev
 ## Highlight and take notes
 
 1. Select some words on the page: a small bar appears over them (under them on touch screens).
-2. Choose a colour, or press [[icon:sticky-note|Write a note]]. With the keyboard: [[key:H]] highlights with the last colour, [[key:N]] writes a note.
+2. Choose a colour (the rainbow circle for any other), or press [[icon:sticky-note|Write a note]]. With the keyboard: [[key:H]] highlights with the last colour, [[key:N]] writes a note.
 3. Press a highlight to read its note, edit it, change its colour or remove it.
 
 [[icon:highlighter|Highlights and notes]], at the top, lists them in the order of the book: press one to go there, show only one colour or only the ones with a note, and with [[icon:download|Export]] copy them or download them as text.

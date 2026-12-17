@@ -780,11 +780,11 @@ export async function openWriter(root, pid, opt = {}) {
   }
   /** What was highlighted in the reader (marks.js), under the personal notes: the words, the note, a way to them and to delete it. */
   async function drawMarks(box) {
-    const { COLORS } = await import('./marks.js'), got = await api('mark.list', undefined, { doc: pid }).catch(() => null);
+    const { rgbOf } = await import('./marks.js'), got = await api('mark.list', undefined, { doc: pid }).catch(() => null);
     if (!got?.marks.length || !box.isConnected) return;
     put(box, h('h3', t('mk_reader')), h('div.mklist', got.marks.map((m) => {
       const b = document.getElementById('b-' + m.from[0]), show = () => { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.animate([{ background: '#fbe6dd' }, { background: 'transparent' }], 1400); };
-      return h('div.mkcard', { style: `--c:rgb(${COLORS[m.color]})` }, h('div.mkbody', b ? { role: 'button', tabindex: 0, onclick: show, onkeydown: (e) => { if (e.key === 'Enter') show(); } } : null, h('span.mktext', m.quote), m.note ? h('span.mknote', icon('sticky-note'), m.note) : null, h('small', b ? when(m.created) : t('c_gone'))),
+      return h('div.mkcard', { style: `--c:rgb(${rgbOf(m.color)})` }, h('div.mkbody', b ? { role: 'button', tabindex: 0, onclick: show, onkeydown: (e) => { if (e.key === 'Enter') show(); } } : null, h('span.mktext', m.quote), m.note ? h('span.mknote', icon('sticky-note'), m.note) : null, h('small', b ? when(m.created) : t('c_gone'))),
         iconBtn('trash', t('delete'), async () => { if (m.note && !await confirm(t('mk_remove'), t('mk_remove_t'), t('delete'))) return; await api('mark.save', { doc: pid, marks: [{ id: m.id, gone: 1, ago: 0 }] }); drawMarks(box).then(() => { if (got.marks.length === 1) put(box); }); }));
     })));
   }

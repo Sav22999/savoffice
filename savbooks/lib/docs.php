@@ -117,7 +117,7 @@ function sent_place(array $b): array
 
 // ---------- Highlights and notes of the reader: only for who writes them
 
-const MARK_COLORS = ['yellow', 'green', 'blue', 'pink'];
+const MARK_COLORS = ['yellow', 'green', 'blue', 'pink']; // any other one is kept as #rrggbb
 
 /** The book a request on the marks speaks of: [column, id]. A document this person can read, or an e-book of their shelf. */
 function marks_book(array $u, bool $epub): array
@@ -160,7 +160,7 @@ function save_marks(array $u, string $col, int $id, array $list): void
         [$from, $to] = [$place($m['from'] ?? null), $place($m['to'] ?? null)];
         $quote = s($m, 'quote', 1000);
         if (!$from || !$to || $quote === '') continue;
-        $v = [in_array($m['color'] ?? '', MARK_COLORS, true) ? $m['color'] : MARK_COLORS[0], ...$from, ...$to, $quote, s($m, 'note', 4000), $at];
+        $v = [is_string($m['color'] ?? null) && (in_array($m['color'], MARK_COLORS, true) || preg_match('/^#[0-9a-f]{6}$/D', $m['color'])) ? $m['color'] : MARK_COLORS[0], ...$from, ...$to, $quote, s($m, 'note', 4000), $at];
         if ($old) {
             db()->prepare('UPDATE ' . t('marks') . ' SET color = ?, from_block = ?, from_offset = ?, to_block = ?, to_offset = ?, quote = ?, note = ?, updated_at = ? WHERE id = ?')->execute([...$v, $old['id']]);
         } else {
