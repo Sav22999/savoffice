@@ -33,6 +33,7 @@ fire by mistake while you type.
 | Keys | What it does |
 |---|---|
 | [[key:Mod+?]] | the list of shortcuts |
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | **Search the actions**: type what you want to do and press [[key:Enter]] ([Search a command](help:savoffice/command-search)) |
 | [[key:Enter]] | in the **Search events** box: looks for the word typed |
 | [[key:Esc]] | closes the open window |

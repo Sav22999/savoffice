@@ -1,7 +1,14 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.14';
+export const VERSION = '1.5.15';
 
 export const CHANGES = [
+  {
+    v: '1.5.15', date: '2026-12-17', items: [
+      ['⌘F (Ctrl+F on Windows and Linux) goes to the search of the app; pressed again, it opens the one of the browser', '⌘F (Ctrl+F su Windows e Linux) porta alla ricerca dell’app; premuto di nuovo apre quella del browser'],
+      ['In a narrow window, where the bar has no search field, the search opens in a window of its own (⌘F, Ctrl+F or /)', 'In una finestra stretta, dove la barra non ha il campo di ricerca, la ricerca si apre in una sua finestra (⌘F, Ctrl+F oppure /)'],
+      ['Colours: after the suggested ones a rainbow square lets you choose any other colour; a code typed by hand is taken too', 'Colori: dopo quelli pronti, un quadratino arcobaleno fa scegliere qualsiasi altro colore; vale anche un codice scritto a mano'],
+    ],
+  },
   {
     v: '1.5.14', date: '2026-12-16', items: [
       ['Two-step verification: in the settings, under Account, you can ask for a second confirmation when you sign in to SavOffice with email and password, with a passkey (fingerprint, face, security key) or the code of an authenticator app. It holds in every app, with recovery codes for when you lose your phone', 'Verifica in due passaggi: nelle impostazioni, in Account, puoi chiedere una seconda conferma quando entri in SavOffice con email e password, con una passkey (impronta, volto, chiave di sicurezza) o il codice di un’app. Vale in tutte le app, con codici di recupero se perdi il telefono'],

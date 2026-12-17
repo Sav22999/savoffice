@@ -9,7 +9,7 @@
  * Choosing dates for SavSchedules: "Find a date" turns drawing on the grid into choosing options for a poll or a sheet
  * of slots; the tray at the bottom creates it (cal.sch.create) and opens it in SavSchedules.
  */
-import { btn, dialog, drop, empty, fail, h, icon, iconBtn, mobile, primary, put, segmented, toast, errText } from './ui.js';
+import { ask, btn, dialog, drop, empty, fail, h, icon, iconBtn, MAC, mobile, primary, put, segmented, toast, errText } from './ui.js';
 import { t, getLang } from './i18n.js';
 import { S, api, calById, taskDone } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -202,20 +202,27 @@ export async function calendarScreen(root, view = '', k = '') {
   pick.tray = drawTray;
 
   // ---------------------------------------------------------------- keys
+  // the search: the field of the bar, or a window of its own where the bar has no room for it (a narrow one)
+  const findEvents = async () => {
+    if (q.getClientRects().length) { q.focus(); q.select?.(); return; }
+    const term = ((await ask(t('search_events'), t('search'), q.value, t('search'))) || '').trim();
+    if (term.length > 1) searchDialog(term, (o) => go(`#/day/${o}`));
+  };
   const onKey = (e) => {
+    if (!e.defaultPrevented && (MAC ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'f' && !q.getClientRects().length && !document.querySelector('sav-dialog[open]')) { e.preventDefault(); findEvents(); return; }
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || document.querySelector('sav-dialog[open]')) return;
     if (e.composedPath().some((x) => /^(input|textarea|sav-input|sav-textarea|sav-select)$/.test(x.localName || ''))) return;
     // a letter is a shortcut only with ⌥⇧ (Alt+Shift), never alone: read from the key itself (on a Mac ⌥ changes the character)
     const L = e.altKey && e.shiftKey && /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : null;
     if ((e.altKey && !L) || (!L && /^[a-z]$/i.test(e.key))) return;
-    const map = { t: () => go(`#/${view}/${todayKey(viewTz())}`), j: () => step(1), k: () => step(-1), ArrowRight: () => step(1), ArrowLeft: () => step(-1), d: () => go(`#/day/${k}`), w: () => go(`#/week/${k}`), m: () => go(`#/month/${k}`), a: () => go(`#/agenda/${k}`), c: () => newEvent(), n: () => newEvent(), '/': () => q.focus() };
+    const map = { t: () => go(`#/${view}/${todayKey(viewTz())}`), j: () => step(1), k: () => step(-1), ArrowRight: () => step(1), ArrowLeft: () => step(-1), d: () => go(`#/day/${k}`), w: () => go(`#/week/${k}`), m: () => go(`#/month/${k}`), a: () => go(`#/agenda/${k}`), c: () => newEvent(), n: () => newEvent(), '/': findEvents };
     const kk = L || e.key;
     if (map[kk]) { e.preventDefault(); map[kk](); }
   };
   const newEvent = () => { const s = zoned(...keyParts(k), 9, 0, viewTz()); editEvent(null, { start: s, end: s + 3600e3 }, ctx); };
   ctx.newEvent = newEvent;
   // the search of actions (⌘J / Ctrl+J): the same moves as the keys of the calendar
-  commands([t('new_event'), [['plus', t('new_event'), () => newEvent(), 'Alt+Shift+C'], ['search', t('search_events'), () => q.focus(), '/']]],
+  commands([t('new_event'), [['plus', t('new_event'), () => newEvent(), 'Alt+Shift+C'], ['search', t('search_events'), findEvents, '/']]],
     [t('today'), [['calendar-check', t('today'), () => go(`#/${view}/${todayKey(viewTz())}`), 'Alt+Shift+T'], ['chevron-left', t('previous'), () => step(-1), '←'], ['chevron-right', t('next'), () => step(1), '→'],
       ...VIEWS.map((v) => [{ day: 'calendar', week: 'calendar-range', month: 'calendar-days', agenda: 'list' }[v], t('v_' + v), () => go(`#/${v}/${k}`), 'Alt+Shift+' + v[0].toUpperCase()])]]);
   addEventListener('keydown', onKey);

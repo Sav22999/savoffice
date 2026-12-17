@@ -48,7 +48,7 @@ export function userMenu() {
 export const showShortcuts = () => shortcutsDialog();
 export function shortcutsDialog() {
   const row = ([keys, label]) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', { style: 'gap:.3rem' }, keys.map((k) => h('sav-kbd', K(k)))));
-  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Alt+Shift+C'], t('new_event')], [['/'], t('search_events')], [['Alt+Shift+T'], t('today')], [['←'], t('previous')], [['→'], t('next')], [['Alt+Shift+D'], t('v_day')], [['Alt+Shift+W'], t('v_week')], [['Alt+Shift+M'], t('v_month')], [['Alt+Shift+A'], t('v_agenda')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row)))], actions: [{ label: t('close') }] });
+  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Alt+Shift+C'], t('new_event')], [['/', 'Mod+F'], t('search_events')], [['Alt+Shift+T'], t('today')], [['←'], t('previous')], [['→'], t('next')], [['Alt+Shift+D'], t('v_day')], [['Alt+Shift+W'], t('v_week')], [['Alt+Shift+M'], t('v_month')], [['Alt+Shift+A'], t('v_agenda')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row)))], actions: [{ label: t('close') }] });
 }
 // ⌘? / Ctrl+? opens them on every page of the app, also while writing (as ⌘J), never over a dialog
 addEventListener('keydown', (e) => {

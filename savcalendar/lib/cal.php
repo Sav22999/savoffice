@@ -295,7 +295,7 @@ function schedule_items(array $u, string $from, string $to, bool $proposals): ar
             'id' => 'sch-' . $s['pid'] . '-' . $o['id'], 'source' => 'schedules', 'pid' => $s['pid'], 'kind' => $s['kind'],
             'title' => $s['title'] . ($o['label'] !== '' ? ' · ' . $o['label'] : ''), 'place' => $s['place'], 'descr' => (string)$s['descr'],
             'allDay' => (bool)$day, 'start' => $day ?: iso($o['starts_at']), 'end' => $end, 'tz' => $set['tz'],
-            'color' => SCH_COLORS[$set['color']] ?? SCH_COLORS['blue'], 'readOnly' => true, 'why' => $why,
+            'color' => SCH_COLORS[$set['color']] ?? valid_color($set['color'], SCH_COLORS['blue']), 'readOnly' => true, 'why' => $why,
             'status' => in_array($why, ['proposal', 'voted'], true) ? 'tentative' : 'confirmed', 'busy' => !in_array($why, ['proposal', 'slot'], true),
             'link' => $sch . ($owner ? '#/r/' : '#/s/') . $s['pid'],
             'closed' => is_closed($s),
