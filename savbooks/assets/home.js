@@ -183,19 +183,23 @@ export async function home(root, view = '', arg = '') {
   const SORT = { updated: (a, b) => (a.updated < b.updated ? 1 : -1), opened: (a, b) => ((a.opened || a.updated) < (b.opened || b.updated) ? 1 : -1), name: (a, b) => a.title.localeCompare(b.title, getLang(), { numeric: true }), words: (a, b) => (b.words || 0) - (a.words || 0) };
   const QUICK = ['blank', 'novel', 'stories', 'poetry', 'kids', 'guide', 'cookbook', 'memoir'];
 
+  // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
+  const LS = window.SavOffice?.lists?.('savbooks', () => { if (main.isConnected) draw(); });
+
   function draw() {
     drawSide();
     // the search of actions (⌘J / Ctrl+J): a new book (from a template, SavDocuments or a file), the views and folders, the books to open
     commands([t('new_l'), [['plus', t('new_doc'), () => newDialog(folders, folder?.id, 'blank', mineTpl())], ['file-input', t('from_sd'), () => fromSavDocuments(folder?.id), null, t('from_sd_t')], ['file-up', t('open_file'), () => importFile(folder?.id), null, t('open_book_t')], ...Object.keys(TEMPLATES).map((id) => ['book', tplName(id), () => newDialog(folders, folder?.id, id, mineTpl()), null, catName(TEMPLATES[id].cat)])]],
       [t('home'), [...Object.keys(V).map((v) => [V[v][1], t(V[v][0]), '#/' + v]), ...folders.map((f) => ['folder', f.name, '#/f/' + f.id, null, t('folders')])]],
-      [t('recent'), docs.filter((d) => !d.deleted).sort(SORT.opened).slice(0, 80).map((d) => ['book-open', d.title, () => go('#/d/' + d.id), null, d.mine ? '' : d.owner || ''])],
+      [t('recent'), (LS ? LS.out(docs) : docs).filter((d) => !d.deleted).sort(SORT.opened).slice(0, 80).map((d) => ['book-open', d.title, () => go('#/d/' + d.id), null, d.mine ? '' : d.owner || ''])],
       epubs.length ? [t('ep_shelf'), epubs.slice(0, 80).map((e) => ['book-open', e.title, () => go('#/e/' + e.id), null, e.author])] : null);
     let list = term ? docs.filter((d) => !d.deleted && (d.title + ' ' + (d.owner || '')).toLowerCase().includes(term)) : folder ? docs.filter((d) => d.mine && !d.deleted && d.folder === folder.id) : V[view][2]();
     if (view !== 'recent' || term || folder) list = [...list].sort(SORT[sort] || SORT.updated);
+    if (LS) list = LS.pick(list, !!(term || folder) || !['starred', 'trash', 'templates', 'reading'].includes(view));
     const title = term ? t('search') : folder ? folder.name : t(V[view][0]);
     const sortMenu = drop(h('sav-button', { appearance: 'ghost', variant: 'neutral', size: 'sm', caret: true }, t('sort_' + sort)), () => ['updated', 'opened', 'name', 'words'].map((k) => [null, t('sort_' + k), () => { sort = k; setPrefs({ sort: k }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' });
     const viewBtn = iconBtn(mode === 'grid' ? 'list' : 'layout-grid', t(mode === 'grid' ? 'view_list' : 'view_grid'), () => { mode = mode === 'grid' ? 'list' : 'grid'; setPrefs({ view: mode }).catch(() => {}); draw(); });
-    const head = h('div.hhead', h('h1', title), folder ? folderMenu(folder) : null, h('div.spacer'),
+    const head = h('div.hhead', h('h1', LS?.title() || title), folder ? folderMenu(folder) : null, h('div.spacer'), LS?.button(),
       iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog()),
       view === 'templates' && !term ? null : [(view === 'recent' || view === 'reading') && !folder ? null : sortMenu, viewBtn],
       view === 'trash' && !term ? (list.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'outline', onclick: async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t', { n: list.length }), t('delete_forever')))) return; try { const r = await api('doc.empty_trash', {}); undoable(t('u_emptied', { n: r.deleted ?? list.length }), null, { variant: 'neutral', icon: 'trash-2' }); } catch (e) { fail(e); } reload(); } }) : null)
@@ -208,8 +212,8 @@ export async function home(root, view = '', arg = '') {
     if (view === 'templates' && !term) body.push(...templates());
     else if (view === 'reading' && !term) body.push(...(epubs.length ? [shelfNote(epubs.length, epubs.reduce((a, e) => a + e.bytes, 0)), shelf(epubs)] : [empty('book-open', t('ep_none'), t('ep_shelf_t'), addBtn({ big: true }))]));
     else {
-      if (view === '' && !term && !folder) body.push(h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_doc')), h('div.prow', btn(t('from_sd'), { size: 'sm', appearance: 'ghost', icon: 'file-input', onclick: () => fromSavDocuments() }), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => go('#/templates') }))), h('div.qrow', QUICK.slice(0, mobile() ? 6 : 8).map((k) => tplCard(k, (e) => { const c = e.currentTarget; if (c.dataset.busy) return; c.dataset.busy = 1; create(k).catch((x) => { delete c.dataset.busy; fail(x); }); })))));
-      if (view === '' && !term && !folder && list.length) body.push(h('h2', t('recent')));
+      if (view === '' && !term && !folder && !LS?.only()) body.push(h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_doc')), h('div.prow', btn(t('from_sd'), { size: 'sm', appearance: 'ghost', icon: 'file-input', onclick: () => fromSavDocuments() }), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => go('#/templates') }))), h('div.qrow', QUICK.slice(0, mobile() ? 6 : 8).map((k) => tplCard(k, (e) => { const c = e.currentTarget; if (c.dataset.busy) return; c.dataset.busy = 1; create(k).catch((x) => { delete c.dataset.busy; fail(x); }); })))));
+      if (view === '' && !term && !folder && list.length && !LS?.only()) body.push(h('h2', t('recent')));
       if (view === 'trash' && !term) body.push(h('p.muted.small.tnote', t('trash_note')));
       if (list.length) body.push(h(mode === 'grid' ? 'div.grid' : 'div.rows', list.map(card)));
       else if (term && found.length) { /* only on the shelf, below */ }
@@ -253,7 +257,7 @@ export async function home(root, view = '', arg = '') {
     setTimeout(draw, wait);
   }
   const readB = (d) => (d.deleted || d.away ? null : stop(iconBtn('book-open', t('rr_read'), () => go('#/r/' + d.id))));
-  const more = (d) => stop(drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => cardMenu(d), { placement: 'bottom-end', label: d.title }));
+  const more = (d) => stop(drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => (LS && !d.local && !d.deleted ? LS.into(cardMenu(d), d.id, d.title) : cardMenu(d)), { placement: 'bottom-end', label: d.title }));
   const open = async (d) => {
     if (d.deleted) { if (await confirm(t('in_trash'), t('in_trash_t'), t('restore'), false)) { try { await api('doc.restore', { doc: d.id }); undoable(t('u_restore', { name: d.title }), () => api('doc.trash', { doc: d.id }), { icon: 'rotate-ccw' }); } catch (x) { fail(x); } reload(); } return; }
     go('#/d/' + d.id);
@@ -284,7 +288,7 @@ export async function home(root, view = '', arg = '') {
   function moveDialog(d) { const s = select(t('folders'), [['', t('no_folder')], ...folders.map((f) => [String(f.id), f.name])], d.folder ? String(d.folder) : '', null, { size: 'md' }); dialog({ title: t('move_to'), width: '26rem', body: s, actions: [{ label: t('cancel') }, { label: t('apply'), primary: true, run: async () => { const from = d.folder ?? null, to = s.value ? +s.value : null; await api('doc.move', { doc: d.id, folder: to }); if (from !== to) undoable(t('u_move', { name: d.title, to: folderName(to) }), () => api('doc.move', { doc: d.id, folder: from }), { icon: 'folder-input' }); reload(); } }] }); }
   draw();
   document.title = (folder ? folder.name : t(V[view][0])) + ' – SavBooks';
-  return () => { seen.disconnect(); removeEventListener('online', onLine); removeEventListener('savoffice-home', onHome); if (current === reload) current = null; };
+  return () => { LS?.stop(); seen.disconnect(); removeEventListener('online', onLine); removeEventListener('savoffice-home', onHome); if (current === reload) current = null; };
 }
 
 const bytes = (n) => (n < 1e6 ? `${Math.round(n / 1e3)} KB` : n < 1e9 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB` : `${(n / 1e9).toFixed(1)} GB`).replace('.', getLang() === 'it' ? ',' : '.');

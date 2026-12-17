@@ -3,7 +3,7 @@ title: Organizzare i libri
 summary: Cartelle, preferiti, ricerca e ordine, il cestino, e come annullare quello che hai fatto nell’elenco.
 category: organise
 order: 10
-keywords: cartella, cartelle, preferiti, stella, cercare, ordinare, cestino, ripristinare, eliminare, rinominare, spostare, copia
+keywords: cartella, cartelle, preferiti, stella, cercare, ordinare, cestino, ripristinare, eliminare, rinominare, spostare, copia, nascondere, rimuovi dalla lista, nascosti
 ---
 
 Nella home ogni libro è una scheda con la sua copertina. Ecco come tenerli in ordine.
@@ -32,6 +32,15 @@ Premi [[icon:star|Preferiti]] su una scheda, oppure [[star]] nel suo menu: il li
 ## Il menu di un libro
 
 Da [[more]] su una scheda (o il clic destro, o una pressione lunga): [[open]], [[share]], [[rename]], [[duplicate]], [[move]], [[star]], **Usa come modello** (vedi [Modelli](help:savbooks/templates)), [[download]], [[copy-link]] e [[to-trash]]. Su un libro condiviso con te c’è [[report]], e **Togli dal mio elenco** al posto del cestino.
+
+## Togliere un libro dall’elenco senza eliminarlo
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non lo apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosto, anche quando lo apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** lo rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Il cestino
 

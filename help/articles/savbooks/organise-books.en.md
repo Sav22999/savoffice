@@ -3,7 +3,7 @@ title: Organise your books
 summary: Folders, starred books, search and order, the trash, and how to undo what you did in the list.
 category: organise
 order: 10
-keywords: folder, folders, star, starred, search, sort, trash, restore, delete, rename, move, copy
+keywords: folder, folders, star, starred, search, sort, trash, restore, delete, rename, move, copy, hide, remove from the list, hidden
 ---
 
 On the home every book is a card with its cover. Here is how to keep them in order.
@@ -32,6 +32,15 @@ Press [[icon:star|Starred]] on a card, or [[star]] in its menu: the book appears
 ## The menu of a book
 
 From [[more]] on a card (or the right click, or a long press): [[open]], [[share]], [[rename]], [[duplicate]], [[move]], [[star]], **Use as a template** (see [Templates](help:savbooks/templates)), [[download]], [[copy-link]] and [[to-trash]]. On a book shared with you there is [[report]], and **Remove from my list** instead of the trash.
+
+## Take a book out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## The trash
 
