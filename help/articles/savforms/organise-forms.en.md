@@ -3,7 +3,7 @@ title: Organise your forms
 summary: Find, sort, star, archive, copy and delete your forms.
 category: organise
 order: 10
-keywords: organise, search, sort, star, favourite, archive, duplicate, copy, delete, rename
+keywords: organise, search, sort, star, favourite, archive, duplicate, copy, delete, rename, hide, remove from the list, hidden
 ---
 
 Your forms are on the home ([The home of SavForms](help:savforms/home-screen)).
@@ -33,6 +33,15 @@ still takes them if it is open. To bring it back: [[more]] → **Take out of the
 
 [[more]] → [[duplicate]] (on the home, or in the [[more]] of the editor). The copy, called “… (copy)”, has the same
 questions, look and settings, without the answers and without opening and deadline.
+
+## Take a form out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## Delete a form
 

@@ -89,6 +89,8 @@ export function homeScreen(root, wantNew = false) {
   };
   let bnav = bottom();
 
+  // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
+  const LS = window.SavOffice?.lists?.('savforms', () => { if (main.isConnected) draw(); });
   const card = (f) => {
     // the favourite button of SavComponents, as in the other apps of SavOffice: the star fills at once when it is pressed
     const star = h('sav-favourite-button.starb' + (f.starred ? '.on' : ''), { icon: 'star', pressed: f.starred || null, label: t(f.starred ? 'unstar' : 'star'), appearance: 'ghost', size: 'sm' });
@@ -99,7 +101,7 @@ export function homeScreen(root, wantNew = false) {
         h('div.fsheet', h('i.fband'), h('span', { style: 'width:72%' }), h('span', { style: 'width:46%' }), h('span.fopt'), h('span.fopt'), h('span', { style: 'width:58%' })),
         h('div.tstat', h('strong', String(f.responses)), h('small', t(f.responses === 1 ? 'answer_1' : 'answers_n')), f.new ? h('sav-badge', { variant: 'primary', appearance: 'solid', pill: true }, t('new_n', { n: f.new })) : null),
         h('div.cbadges', stateBadge(f), f.quiz ? h('sav-badge', { appearance: 'soft', pill: true }, icon('trophy')) : null)),
-      h('div.cinfo', h('div', h('b', f.title || t('untitled')), h('small', nextStep(f))), star, dropBtn('ellipsis-vertical', t('more'), formMenu(f, draw), { caret: false, placement: 'bottom-end' })));
+      h('div.cinfo', h('div', h('b', f.title || t('untitled')), h('small', nextStep(f))), star, dropBtn('ellipsis-vertical', t('more'), () => (LS ? LS.into(formMenu(f, draw)(), f.id, f.title || t('untitled')) : formMenu(f, draw)()), { caret: false, placement: 'bottom-end' })));
   };
 
   const quick = () => h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_new')), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => newForm() })),
@@ -127,16 +129,17 @@ export function homeScreen(root, wantNew = false) {
     // Recent: the forms changed lately, latest first (its own order: no sort menu)
     const recent = filter === 'recent' && !query;
     if (recent) list = list.sort(sorts.updated).slice(0, 50); else list.sort(sorts[sort]);
+    if (LS) list = LS.pick(list, !['starred', 'archived'].includes(filter));
     const sorter = dropDown(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), Object.keys(sorts).map((k) => ['', t('sort_' + k), () => setPrefs({ sort: k }).then(draw).catch(fail), { check: sort === k }]), { placement: 'bottom-end' });
-    const head = h('div.hhead', h('h1', query ? t('results_for', { q: query }) : t(V[filter][0])), h('div.spacer'), recent ? null : sorter, btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : query ? t('results_for', { q: query }) : t(V[filter][0])), h('div.spacer'), LS?.button(), recent ? null : sorter, btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
     const none = recent && !list.length ? empty('clock', t('no_recent'), t('no_recent_t')) : S.forms.length ? empty('search', t('nothing_found'), '') : empty('clipboard-list', t('no_forms'), t('no_forms_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newForm() }));
     put(listBox, list.length ? h('div.grid', list.map(card)) : none);
     // the search of actions (⌘J / Ctrl+J): the filters are views of the same page
     commands([t('new_l'), [['plus', t('new_form'), () => newForm()], ...models().map(([k, ic, color, make]) => [ic, t('m_' + k), () => createForm(make, color).catch(fail), null, t('m_' + k + '_t')]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
       [t('home'), Object.keys(V).map((v) => [V[v][1], t(V[v][0]), () => { filter = v; draw(); }])],
-      [t('recent'), S.forms.filter((f) => !f.archived).slice(0, 80).map((f) => ['clipboard-list', f.title || t('untitled'), '#/e/' + f.id, null, nextStep(f)])]);
+      [t('recent'), (LS ? LS.out(S.forms) : S.forms).filter((f) => !f.archived).slice(0, 80).map((f) => ['clipboard-list', f.title || t('untitled'), '#/e/' + f.id, null, nextStep(f)])]);
     // as in SavDocuments and SavPresentations: the title, the box to start a new one, then "Recent"
-    const home = filter === 'all' && !query;
+    const home = filter === 'all' && !query && !LS?.only();
     put(main, head, home ? quick() : null, home && list.length ? h('h2', t('recent')) : null, listBox);
   }
 
@@ -156,5 +159,5 @@ export function homeScreen(root, wantNew = false) {
     draw();
   };
   addEventListener('savoffice-home', onHome);
-  return () => removeEventListener('savoffice-home', onHome);
+  return () => { LS?.stop(); removeEventListener('savoffice-home', onHome); };
 }

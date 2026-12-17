@@ -3,7 +3,7 @@ title: Organizzare i moduli
 summary: Trova, ordina, metti tra i preferiti, archivia, copia ed elimina i tuoi moduli.
 category: organise
 order: 10
-keywords: organizzare, cerca, ordina, preferiti, stella, archivia, duplica, copia, elimina, rinomina
+keywords: organizzare, cerca, ordina, preferiti, stella, archivia, duplica, copia, elimina, rinomina, nascondere, rimuovi dalla lista, nascosti
 ---
 
 I tuoi moduli sono nella home ([La home di SavForms](help:savforms/home-screen)).
@@ -33,6 +33,15 @@ risposte e continua ad accettarle se è aperto. Per riportarlo: [[more]] → **T
 
 [[more]] → [[duplicate]] (nella home, oppure nel [[more]] dell’editor). La copia, chiamata «… (copia)», ha le stesse
 domande, aspetto e impostazioni, senza le risposte e senza apertura e scadenza.
+
+## Togliere un modulo dall’elenco senza eliminarlo
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non lo apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosto, anche quando lo apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** lo rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Eliminare un modulo
 
