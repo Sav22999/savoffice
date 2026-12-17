@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.24';
+export const VERSION = '1.2.25';
 
 export const CHANGES = [
+  {
+    v: '1.2.25', date: '2026-12-17', items: [
+      ['The menu of a presentation in the list can also remove it from the list (until it is opened again) or always hide it, without deleting it; «Hidden», next to the title, shows what was taken out and puts it back', 'Il menu di una presentazione nell’elenco permette anche di rimuoverla dalla lista (finché non si riapre) o di nasconderla sempre, senza eliminarla; «Nascosti», accanto al titolo, mostra quello che è stato tolto e lo rimette'],
+    ],
+  },
   {
     v: '1.2.24', date: '2026-12-17', items: [
       ['Any colour for the words of a text, their highlight and the pen used while presenting', 'Qualsiasi colore per le parole di un testo, per la loro evidenziazione e per la penna durante la presentazione'],

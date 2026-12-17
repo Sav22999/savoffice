@@ -290,6 +290,9 @@ export async function homeScreen(app, q) {
         }
     }
 
+    // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
+    const LS = window.SavOffice?.lists?.('savpresentations', () => { if (main.isConnected) draw(); }), uidOf = (d) => d.uid;
+
     function draw() {
         if (!data) return;
         drawSide();
@@ -298,13 +301,14 @@ export async function homeScreen(app, q) {
         window.SavOffice?.commands([
             {label: t('new'), items: [cmd('plus', t('new_deck'), () => newDialog(folder, data)), ...TEMPLATES.map((x) => cmd('presentation', tplName(x), () => newDialog(0, data, x), t('tc_' + x.cat))), cmd('file-up', t('open_file'), async () => { const [file] = await pickFile('.savpre,.pptx,.ppt,.odp,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint,application/vnd.oasis.opendocument.presentation'); if (file) openFile(file, folder); })]},
             {label: t('home'), items: defs.map((d) => cmd(d.icon, d.label, () => (d.v === 'local' ? go('?p=local') : set(d.v)))).concat(data.folders.map((f) => cmd('folder', f.name, () => set('folder', f.id), t('folders'))))},
-            {label: t('recent'), items: [...data.decks.filter((d) => d.status === 'active'), ...data.shared].slice(0, 80).map((d) => cmd('presentation', d.title, () => go('?d=' + d.uid), d.owner || ''))},
+            {label: t('recent'), items: (LS ? (l) => LS.out(l, uidOf) : (l) => l)([...data.decks.filter((d) => d.status === 'active'), ...data.shared]).slice(0, 80).map((d) => cmd('presentation', d.title, () => go('?d=' + d.uid), d.owner || ''))},
             {label: 'SavPresentations', items: [cmd('settings', t('settings'), () => go('?p=settings')), state.user?.master ? cmd('shield', t('admin'), () => go('?p=admin')) : null, cmd('sparkles', t('changelog'), () => go('?p=changelog')), cmd('log-out', t('sign_out'), () => logout())].filter(Boolean)},
         ]);
         const f = data.folders.find((x) => x.id === folder);
         let list = view === 'latest' ? latest() : view === 'shared' ? data.shared : view === 'starred' ? [...data.decks, ...data.shared].filter((d) => d.status === 'active' && stars().has(d.uid)) : view === 'trash' ? data.decks.filter((d) => d.status === 'trashed') : view === 'templates' ? data.decks.filter((d) => d.template && d.status !== 'trashed') : data.decks.filter((d) => d.status !== 'trashed' && !d.template && (search ? true : view === 'folder' ? d.folder === folder : true));
         if (search) list = [...(view === 'trash' ? list : [...list, ...(view === 'recent' ? data.shared : [])])].filter((d) => (d.title + ' ' + d.owner).toLowerCase().includes(search));
         if (view !== 'latest') list = [...list].sort((a, b) => (sort === 'title' ? a.title.localeCompare(b.title) : a[sort] < b[sort] ? 1 : -1));
+        if (LS) list = LS.pick(list, !['starred', 'trash', 'templates'].includes(view), uidOf);
         const subs = view === 'folder' ? data.folders.filter((x) => x.parent === folder) : [];
         const title = view === 'folder' ? f?.name || t('folders') : t({
             recent: 'my_decks',
@@ -349,19 +353,19 @@ export async function homeScreen(app, q) {
             theme: userSetting('theme') || 'violet',
             format: userSetting('format', '16-9')
         }).meta)), {icon: 'sparkles', appearance: 'outline', variant: 'neutral', size: 'sm'});
-        const head = h('div.hhead', h('h1', title), view === 'folder' && folderMenu(f), h('div.spacer'), iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog(), {size: 'sm'}), view !== 'templates' && view !== 'latest' && sortMenu, view !== 'templates' && viewBtn, fromText, btn(t('open_file'), async () => {
+        const head = h('div.hhead', h('h1', LS?.title() || title), view === 'folder' && folderMenu(f), h('div.spacer'), LS?.button(), iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog(), {size: 'sm'}), view !== 'templates' && view !== 'latest' && sortMenu, view !== 'templates' && viewBtn, fromText, btn(t('open_file'), async () => {
             const [file] = await pickFile('.savpre,.pptx,.ppt,.odp,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint,application/vnd.oasis.opendocument.presentation');
             if (file) openFile(file, folder);
         }, {icon: 'file-up', appearance: 'outline', variant: 'neutral', size: 'sm'}));
         const body = [];
         if (state.offline) body.push(h('sav-alert.offbar', {variant: 'warning', heading: t('offline_title_s')}, t('offline_bar')));
-        if (view === 'recent' && !search) body.push(h('sav-card.quick', {appearance: 'elevated'}, h('div.qhead', h('h2', t('start_new')), btn(t('all_templates'), () => set('templates'), {
+        if (view === 'recent' && !search && !LS?.only()) body.push(h('sav-card.quick', {appearance: 'elevated'}, h('div.qhead', h('h2', t('start_new')), btn(t('all_templates'), () => set('templates'), {
             size: 'sm',
             appearance: 'ghost',
             'icon-end': 'arrow-right'
         })), h('div.qrow', ...['blank', 'launch', 'talk', 'business', 'portfolio', 'lesson', 'event', 'cards'].slice(0, mobile() ? 6 : 8).map((id) => TEMPLATES.find((x) => x.id === id)).map((x) => tplCard(x, () => newDialog(0, data, x))))));
         if (view === 'templates') body.push(...TPL_CATS.flatMap((c) => [h('h2', t('tc_' + c)), h('div.grid.tpls', ...TEMPLATES.filter((x) => x.cat === c).map((x) => tplCard(x, () => newDialog(0, data, x))))]), h('h2', t('my_templates')), !list.length && h('p.muted', t('my_templates_hint')));
-        if (view === 'recent' && !search && list.length) body.push(h('h2', t('recent')));
+        if (view === 'recent' && !search && list.length && !LS?.only()) body.push(h('h2', t('recent')));
         if (subs.length) body.push(h('div.folders', ...subs.map((x) => {
             const el = h('sav-button', {
                 appearance: 'outline',
@@ -484,6 +488,7 @@ export async function homeScreen(app, q) {
         const own = d.role === 'owner', tr = d.status === 'trashed';
         // «Share», or «Manage sharing» once it is shared with somebody (people, anyone with the link)
         const shared = d.shareN ?? (d.shared || 0) + (d.access === 'link' ? 1 : 0);
+        const hide = LS && !tr ? LS.into([], d.uid, d.title) : []; // ['-', [icon, label, run]…]
         const m = h('sav-dropdown', {
                 placement: 'bottom-end',
                 'sheet-on-mobile': true,
@@ -498,8 +503,10 @@ export async function homeScreen(app, q) {
                 label: t('more')
             }),
             ...(tr ? [item('restore', 'rotate-ccw', t('restore')), item('purge', 'trash-2', t('delete_forever'), {variant: 'danger'})] : [item('open', 'folder-open', t('open')), own && item('share', 'user-plus', shareLabel(shared)), (own || d.role === 'editor') && item('rename', 'pencil', t('rename')), item('copy', 'copy-plus', t('make_copy')), own && item('move', 'folder-input', t('move_to')), !tr && d.status === 'active' && (stars().has(d.uid) ? item('star', 'star-off', t('unstar')) : item('star', 'star', t('star'))),
-                own && item('tpl', 'layout-template', d.template ? t('not_template') : t('make_template')), item('dl', 'download', t('download')), item('link', 'link', t('copy_link')), !own && item('report', 'flag', t('report')), h('sav-divider'), own ? item('trash', 'trash', t('move_trash'), {variant: 'danger'}) : item('leave', 'log-out', t('leave'), {variant: 'danger'})]));
+                own && item('tpl', 'layout-template', d.template ? t('not_template') : t('make_template')), item('dl', 'download', t('download')), item('link', 'link', t('copy_link')), !own && item('report', 'flag', t('report')), ...hide.map((x, i) => (x === '-' ? h('sav-divider') : item('hide' + i, x[0], x[1]))), h('sav-divider'), own ? item('trash', 'trash', t('move_trash'), {variant: 'danger'}) : item('leave', 'log-out', t('leave'), {variant: 'danger'})]));
         m.addEventListener('sav-select', async (e) => {
+            const hid = /^hide(\d)$/.exec(e.detail.value);
+            if (hid) return hide[+hid[1]][2]();
             try {
                 switch (e.detail.value) {
                     case 'open':
@@ -584,6 +591,7 @@ export async function homeScreen(app, q) {
     }
     return {
         leave: () => {
+            LS?.stop();
             if (current === me) current = null;
             removeEventListener('online', onLine);
             removeEventListener('savoffice-home', onHome);

@@ -3,7 +3,7 @@ title: Folders, favourites, templates and trash
 summary: Keep your presentations in order: folders and subfolders, the star, your own templates, the trash and undo.
 category: organise
 order: 10
-keywords: folders, organise, favourites, star, templates, trash, restore, delete, sort, search, move
+keywords: folders, organise, favourites, star, templates, trash, restore, delete, sort, search, move, hide, remove from the list, hidden
 ---
 
 ![The home on a tablet](shot:savpresentations/t2.jpg "The side menu with the sections and the folders")
@@ -33,6 +33,15 @@ Any presentation can become a template to start from:
 2. You find it in [[templates]], under **My templates**, and in the **New presentation** window.
 
 To take it away: **Remove from my templates**. [[templates]] also has the ready presentations, grouped in **Talks**, **Work**, **School**, **Creative** and **Pages and posts**.
+
+## Take a presentation out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## The trash
 

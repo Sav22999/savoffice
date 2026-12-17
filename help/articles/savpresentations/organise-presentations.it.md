@@ -3,7 +3,7 @@ title: Cartelle, preferiti, modelli e cestino
 summary: Mettere ordine tra le presentazioni: cartelle e sottocartelle, la stella, i tuoi modelli, il cestino e l’annullamento.
 category: organise
 order: 10
-keywords: cartelle, organizzare, preferiti, stella, modelli, template, cestino, ripristina, elimina, ordina, cerca, sposta
+keywords: cartelle, organizzare, preferiti, stella, modelli, template, cestino, ripristina, elimina, ordina, cerca, sposta, nascondere, rimuovi dalla lista, nascosti
 ---
 
 ![La home su un tablet](shot:savpresentations/t2.jpg "Il menu laterale con le sezioni e le cartelle")
@@ -33,6 +33,15 @@ Ogni presentazione può diventare un modello da cui partire:
 2. La trovi in [[templates]], sotto **I miei modelli**, e nella finestra **Nuova presentazione**.
 
 Per toglierla: **Togli dai miei modelli**. In [[templates]] ci sono anche le presentazioni pronte, divise in **Interventi**, **Lavoro**, **Scuola**, **Creativi** e **Pagine e post**.
+
+## Togliere una presentazione dall’elenco senza eliminarla
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non la apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosta, anche quando la apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** la rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Il cestino
 
