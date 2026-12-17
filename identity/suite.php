@@ -256,6 +256,64 @@ function suite_home_set(int $uid, string $app, $home): array
     return $all;
 }
 
+// ---------- what is out of the lists of each app
+
+/**
+ * The items an account took out of the lists of an app (My documents, My PDFs…) without deleting them
+ * (../assets/savoffice/savoffice.js, SavOffice.lists): always = 1 hidden for good, 0 only until it is opened again. The ids are
+ * the app's, not checked here beyond their shape. Read and written through suite.hidden and suite.hidden.set
+ * (savschedules/api, next to suite.home); the table, next to the one of the accounts, is made the first time it is needed.
+ */
+const SUITE_HIDDEN_MAX = 5000; // of one account in one app
+
+function suite_hidden_run(callable $q)
+{
+    try {
+        return $q();
+    } catch (PDOException $e) {
+        if (($e->errorInfo[1] ?? 0) !== 1146) throw $e; // no table yet
+        db()->exec('CREATE TABLE IF NOT EXISTS ' . t('hidden_items') . ' (
+            `user_id` INT UNSIGNED NOT NULL,
+            `app` VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+            `item` VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+            `always` TINYINT(1) NOT NULL DEFAULT 0,
+            PRIMARY KEY (`user_id`, `app`, `item`),
+            FOREIGN KEY (`user_id`) REFERENCES ' . t('users') . ' (`id`) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+        return $q();
+    }
+}
+
+/** {"savpdfs": {"12": 1, …}, …}, objects also when empty. */
+function suite_hidden_get(int $uid): object
+{
+    $rows = suite_hidden_run(function () use ($uid) {
+        $st = db()->prepare('SELECT app, item, always FROM ' . t('hidden_items') . ' WHERE user_id = ?');
+        $st->execute([$uid]);
+        return $st->fetchAll(PDO::FETCH_NUM);
+    });
+    $out = new stdClass();
+    foreach ($rows as [$app, $item, $always]) {
+        $out->$app ??= new stdClass();
+        $out->$app->{(string)$item} = (int)$always;
+    }
+    return $out;
+}
+
+/** The changes of one app: {"<id>": 0 | 1 | null (back in the lists)}. */
+function suite_hidden_set(int $uid, string $app, $items): void
+{
+    if (!in_array($app, SUITE_APPS, true) || !is_array($items)) return;
+    $add = suite_hidden_run(fn() => db()->prepare('INSERT INTO ' . t('hidden_items') . ' (user_id, app, item, always) SELECT ?, ?, ?, ? FROM DUAL
+        WHERE (SELECT COUNT(*) FROM ' . t('hidden_items') . ' x WHERE x.user_id = ? AND x.app = ?) < ' . SUITE_HIDDEN_MAX . ' ON DUPLICATE KEY UPDATE always = VALUES(always)'));
+    foreach (array_slice($items, 0, 500, true) as $id => $x) {
+        $id = (string)$id;
+        if (!preg_match('/^[A-Za-z0-9_-]{1,64}$/', $id)) continue;
+        if ($x === null) suite_hidden_run(fn() => db()->prepare('DELETE FROM ' . t('hidden_items') . ' WHERE user_id = ? AND app = ? AND item = ?')->execute([$uid, $app, $id]));
+        else suite_hidden_run(fn() => $add->execute([$uid, $app, $id, $x ? 1 : 0, $uid, $app]));
+    }
+}
+
 /**
  * Once only: an app that still has accounts of its own (its table "<prefix>users") drops ALL its tables, the accounts and
  * everything they had, so that it starts again on the shared accounts. True when it did.

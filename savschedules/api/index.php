@@ -5,7 +5,8 @@
  * Accounts:     auth.config, auth.me, auth.register, auth.login (and the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout,
  *               auth.password, auth.forgot, auth.reset, auth.prefs, auth.profile, auth.export, auth.delete
  * Suite:        suite.order, suite.order.set (the order of the apps of SavOffice, the same for the whole account: ../identity/suite.php),
- *               suite.home, suite.home.set (the sections of the home of each app, chosen by the account)
+ *               suite.home, suite.home.set (the sections of the home of each app, chosen by the account),
+ *               suite.hidden, suite.hidden.set (what the account took out of the lists of each app)
  * Owner:        sch.list, sch.create, sch.get, sch.save, sch.status, sch.final, sch.assign, sch.star, sch.seen, sch.duplicate, sch.trash, sch.restore, sch.delete, sch.empty_trash,
  *               resp.delete
  * Answering:    pub.get, pub.answer, pub.withdraw  (no account needed, unless the owner asks for one)
@@ -223,6 +224,20 @@ switch ($r) {
         $u = require_user(true);
         require_csrf($u);
         send_json(['ok' => true, 'layout' => (object)suite_home_set($u['id'], (string)(body()['app'] ?? ''), body()['home'] ?? null)]);
+
+    // what the account took out of the lists of each app, without deleting it (SavOffice.lists in ../../assets/savoffice/savoffice.js)
+    case 'suite.hidden':
+        only('GET');
+        $u = current_user();
+        if (!$u || $u['status'] !== 'active') send_json(['ok' => true, 'hidden' => null]);
+        send_json(['ok' => true, 'who' => (int)$u['id'], 'hidden' => suite_hidden_get((int)$u['id']), 'csrf' => $u['csrf_token']]);
+
+    case 'suite.hidden.set':
+        only('POST');
+        $u = require_user(true);
+        require_csrf($u);
+        suite_hidden_set((int)$u['id'], (string)(body()['app'] ?? ''), body()['items'] ?? null);
+        send_json(['ok' => true]);
 
     case 'auth.register':
         only('POST');

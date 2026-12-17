@@ -2063,6 +2063,160 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
 })();
 
 /*
+ * SavOffice.lists — what the person took out of the lists of an app (My documents, My PDFs, My notebooks…) without deleting it.
+ *   Remove from the list: out until it is opened again, from wherever (its link, SavDrive, «Hidden»…)
+ *   Always hide this item: out for good, opened or not
+ * Both are found again under «Hidden (n)», in the title of the list, and can be put back from there. Nothing happens to the item.
+ * Kept with the SavOffice account (hidden_items, ../../identity/suite.php; suite.hidden and suite.hidden.set in savschedules/api)
+ * and in this browser (localStorage savoffice-hidden: to draw at once; what could not be sent, offline, goes the next time).
+ *   const LS = SavOffice.lists(app, draw)  draw: the list again, when something changes (here, in another tab, from the account)
+ *   LS.pick(list, on = true, id = (x) => x.id) -> the items to show now: without the hidden ones, or only those («Hidden»
+ *     pressed). on: false for the lists where everything shows (the favourites, the trash, the archive)
+ *   LS.button() -> «Hidden (n)» or «Back to the list» for the title of the list just picked; null when there is nothing
+ *   LS.only() -> «Hidden» is pressed: the home shows only those, under LS.title()
+ *   LS.out(list, id) -> the items without the hidden ones (the search of the commands)
+ *   LS.into(menu, id, name) -> the menu of an item with its entries, before the last group (Move to trash)
+ *   LS.stop() -> the home is left
+ * An item opened (OPENS: the address of each app) that was only removed is back in the list.
+ */
+(() => {
+  if (window.SavOffice?.lists) return;
+  const it = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
+  const W = {
+    once: ['Remove from the list', 'Rimuovi dalla lista'], always: ['Always hide this item', 'Nascondi sempre questo elemento'], show: ['Show in the list again', 'Mostra di nuovo nella lista'],
+    hidden: ['Hidden ({n})', 'Nascosti ({n})'], title: ['Hidden', 'Nascosti'], back: ['Back to the list', 'Torna alla lista'], undo: ['Undo', 'Annulla'],
+    once_t: ['“{x}” is out of the list until you open it again. It was not deleted.', '«{x}» non è più nella lista finché non lo riapri. Non è stato eliminato.'],
+    always_t: ['“{x}” will stay hidden. You find it under «Hidden».', '«{x}» resterà nascosto. Lo ritrovi in «Nascosti».'], show_t: ['“{x}” is in the list again.', '«{x}» è di nuovo nella lista.'],
+  };
+  const w = (k, v = {}) => W[k][it() ? 1 : 0].replace(/\{(\w)\}/g, (_, x) => v[x] ?? '');
+  const KEY = 'savoffice-hidden';
+  const OPENS = { savpdfs: /^#\/v\/(\w+)/, savdocuments: /^#\/d\/([\w-]+)/, savspreadsheets: /^#\/d\/([\w-]+)/, savbooks: /^#\/[dr]\/([\w-]+)/, savnotes: /^#\/n\/([\w-]+)/, savwhiteboard: /^#\/b\/([\w-]+)/, savdiagrams: /^#\/d\/([\w-]+)/, savforms: /^#\/[er]\/([\w-]+)/, savschedules: /^#\/[er]\/([\w-]+)/, savsplits: /^#\/g\/([\w-]+)/, savpresentations: /^\?(?:.*&)?d=([\w-]+)/ };
+  // who: the account it belongs to; v: {app: {id: 0 removed | 1 always}}; p: the changes not sent yet {app: {id: 0 | 1 | null}}
+  const read = (s) => { try { const x = JSON.parse(s || 'null'); return { who: x?.who ?? null, v: x?.v || {}, p: x?.p || {} }; } catch { return { who: null, v: {}, p: {} }; } };
+  let st = read((() => { try { return localStorage.getItem(KEY); } catch { return null; } })());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode: for this page only */ } };
+  const told = () => dispatchEvent(new CustomEvent('savoffice-lists'));
+  const state = (app, id) => st.v[app]?.[String(id)];
+  const acc = (r) => new URL('../savschedules/api/?r=' + r, location.href.split(/[?#]/)[0]).href;
+  let csrf = null, pulled = null, sending = null;
+  /** what the account keeps, once a page, with what this browser still has to send on top */
+  const pull = () => pulled || (pulled = fetch(acc('suite.hidden'), { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json()).then((d) => {
+    if (!d?.ok || d.hidden === null || d.hidden === undefined) return;
+    csrf = d.csrf;
+    const was = JSON.stringify(st.v);
+    if (st.who !== d.who) st.p = st.who === null ? st.p : {}; // another account: nothing of the one before
+    const v = {};
+    for (const [app, l] of Object.entries(d.hidden)) v[app] = { ...l };
+    st = { who: d.who, v, p: st.p };
+    for (const [app, l] of Object.entries(st.p)) for (const [id, x] of Object.entries(l)) put(app, id, x);
+    save();
+    if (JSON.stringify(st.v) !== was) told();
+    return push();
+  }).catch(() => { pulled = null; }));
+  const put = (app, id, x) => { const l = (st.v[app] ||= {}); if (x === null || x === undefined) delete l[id]; else l[id] = x; };
+  const push = () => sending || (sending = (async () => {
+    await null; // (with nothing to send it would end before `sending` is set, and stay set)
+    try {
+      while (csrf) {
+        const [app, l] = Object.entries(st.p)[0] || [];
+        if (!app) return;
+        const r = await fetch(acc('suite.hidden.set'), { method: 'POST', credentials: 'same-origin', cache: 'no-store', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({ app, items: l }) });
+        if (!r.ok) return;
+        // sent: what changed meanwhile goes with the next round
+        const now = st.p[app] || {};
+        for (const [id, x] of Object.entries(l)) if (now[id] === x) delete now[id];
+        if (!Object.keys(now).length) delete st.p[app]; else st.p[app] = { ...now };
+        save();
+      }
+    } catch { /* no connection: the next page */ } finally { sending = null; }
+  })());
+  function set(app, id, x) {
+    id = String(id);
+    if ((state(app, id) ?? null) === (x ?? null)) return;
+    put(app, id, x);
+    st.p[app] = { ...(st.p[app] || {}), [id]: x ?? null };
+    save();
+    told();
+    pull().then(push);
+  }
+  addEventListener('storage', (e) => { if (e.key === KEY) { st = read(e.newValue); told(); } });
+
+  // an item opened again is in the list again, when it was only removed
+  const here = (/\/(sav[a-z]+)\//.exec(location.pathname) || [])[1];
+  const opened = () => {
+    const id = OPENS[here]?.exec(here === 'savpresentations' ? location.search : location.hash)?.[1];
+    if (!id) return;
+    const back = () => { if (state(here, id) === 0) set(here, id, null); };
+    back();
+    pull().then(back);
+  };
+  if (OPENS[here]) { addEventListener('hashchange', opened); addEventListener('popstate', opened); opened(); }
+
+  const icons = () => {
+    if (icons.done || !window.Sav?.registerIcon) return;
+    icons.done = true;
+    const eye = '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>';
+    for (const [k, v] of Object.entries({
+      'so-ls-x': '<path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="m19 10-4 4"/><path d="m15 10 4 4"/>', 'so-ls-eye': eye, 'so-ls-back': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+      'so-ls-off': '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+    })) window.Sav.registerIcon(k, v);
+  };
+  /** Said, with the way to take it back. */
+  function say(text, undo) {
+    const n = window.Sav?.toast?.(text, { variant: 'neutral', placement: 'bottom-start', duration: 7000 });
+    if (!n || !undo) return;
+    const b = document.createElement('sav-button');
+    for (const [k, v] of Object.entries({ size: 'sm', appearance: 'ghost' })) b.setAttribute(k, v);
+    b.className = 'tact';
+    b.textContent = w('undo');
+    b.addEventListener('click', () => { undo(); if (n.hide) n.hide(); else n.remove(); });
+    n.append(' ', b);
+  }
+
+  const lists = (app, draw) => {
+    icons();
+    let only = false, n = 0, live = false;
+    const gone = (id) => state(app, id) !== undefined;
+    const onChange = () => draw();
+    addEventListener('savoffice-lists', onChange);
+    pull();
+    const move = (id, name, x) => { const was = state(app, id); set(app, id, x); say(w(x === null ? 'show_t' : x ? 'always_t' : 'once_t', { x: name }), () => set(app, id, was ?? null)); };
+    return {
+      pick(list, on = true, id = (x) => x.id) {
+        live = on;
+        if (!on) { n = 0; only = false; return list; }
+        const out = list.filter((x) => gone(id(x)));
+        n = out.length;
+        if (!n) only = false;
+        return only ? out : list.filter((x) => !gone(id(x)));
+      },
+      out: (list, id = (x) => x.id) => list.filter((x) => !gone(id(x))),
+      only: () => only,
+      title: () => (only ? w('title') : ''),
+      button() {
+        if (!n) return null;
+        const b = document.createElement('sav-button');
+        for (const [k, v] of Object.entries({ size: 'sm', variant: 'neutral', appearance: only ? 'outline' : 'ghost', icon: only ? 'so-ls-back' : 'so-ls-off' })) b.setAttribute(k, v);
+        b.textContent = w(only ? 'back' : 'hidden', { n });
+        b.addEventListener('click', () => { only = !only; draw(); });
+        return b;
+      },
+      into(menu, id, name) {
+        if (!live) return menu;
+        const s = state(app, id), l = menu.filter(Boolean);
+        const mine = s === undefined ? [['so-ls-x', w('once'), () => move(id, name, 0)], ['so-ls-off', w('always'), () => move(id, name, 1)]]
+          : [['so-ls-eye', w('show'), () => move(id, name, null)], s ? null : ['so-ls-off', w('always'), () => move(id, name, 1)]].filter(Boolean);
+        const at = l.lastIndexOf('-');
+        l.splice(at < 0 ? l.length : at, 0, '-', ...mine);
+        return l;
+      },
+      stop() { removeEventListener('savoffice-lists', onChange); },
+    };
+  };
+  window.SavOffice = Object.assign(window.SavOffice || {}, { lists });
+})();
+
+/*
  * SavOffice.context — the right click is the app's, never the generic menu of the browser (Shift + right click still opens it).
  * The menu is sav-context-menu of SavComponents: also a long press on phones and tablets, the menu key and Shift F10, and it
  * leaves the focus where it was (a text field keeps its caret and its selection).
