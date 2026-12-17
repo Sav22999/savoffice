@@ -1,7 +1,12 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.3';
+export const VERSION = '1.0.4';
 
 export const CHANGES = [
+  {
+    v: '1.0.4', date: '2026-12-17', items: [
+      ['The attachments you download are in a panel, as in SavDrive, and are saved one at a time: a browser that asks where to save each one no longer loses the others', 'Gli allegati che scarichi compaiono in un pannello, come in SavDrive, e si salvano uno alla volta: un browser che chiede dove salvare ciascuno non perde più gli altri'],
+    ],
+  },
   {
     v: '1.0.3', date: '2026-12-17', items: [
       ['The preview also shows Word, Excel, PowerPoint, OpenDocument and RTF files, e-books, calendars, contacts, draw.io diagrams, and the boards, diagrams, notebooks and lists of SavOffice: attachments open without downloading them', 'L’anteprima mostra anche file Word, Excel, PowerPoint, OpenDocument e RTF, e-book, calendari, contatti, diagrammi draw.io, e lavagne, diagrammi, quaderni ed elenchi di SavOffice: gli allegati si aprono senza scaricarli'],

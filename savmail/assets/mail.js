@@ -15,6 +15,7 @@ import { getLang, t } from './i18n.js';
 import { S, api, takeState } from './store.js';
 import { commands, go, prefs, setPrefs } from './account.js';
 import { ROLES, roleBox, shell, sumUnread } from './shell.js';
+import { down } from './down.js';
 import { kindOf, previewKit } from '../../assets/savoffice/preview.js';
 
 /** How often new mail is checked while the mail is on screen and the tab in front (settings: 30 s … 15 min, or by hand only). */
@@ -595,9 +596,9 @@ function reader(m, w = pane) {
   const atts = m.atts?.length ? h('div.ratts', h('div.small.muted', icon('paperclip'), ' ', t(m.atts.length === 1 ? 'attachments_1' : 'attachments_n', { n: m.atts.length })), h('div.attl', m.atts.map((x, i) =>
     Object.assign(h('div.att', { title: x.name },
       h('button.attp', { type: 'button', onclick: () => previewAtt(m, i) }, icon(attIcon(x)), h('span.attn', x.name), h('small', size(x.size))),
-      h('a.attd', { href: attUrl(m, x), download: x.name, title: t('download'), 'aria-label': `${t('download')} ${x.name}` }, icon('download'))),
+      h('button.attd', { type: 'button', onclick: () => saveAtt(m, x), title: t('download'), 'aria-label': `${t('download')} ${x.name}` }, icon('download'))),
     // its right click: the same two things as its press and its arrow
-    { soMenu: () => [['eye', t('preview'), () => previewAtt(m, i)], ['download', t('download'), () => { const l = h('a', { href: attUrl(m, x), download: x.name }); document.body.append(l); l.click(); l.remove(); }]] })))) : null;
+    { soMenu: () => [['eye', t('preview'), () => previewAtt(m, i)], ['download', t('download'), () => saveAtt(m, x)]] })))) : null;
   const art = h('article.reader', { 'data-k': key(m) },
     tool,
     h('div.rscroll',
@@ -621,6 +622,8 @@ function reader(m, w = pane) {
 const attUrl = (m, x) => `api/?r=ml.att&a=${enc(m.a)}&f=${enc(m.f)}&uid=${m.uid}&part=${enc(x.part)}`;
 /** An attachment as the previews of SavOffice want a file. */
 const attFile = (x) => ({ name: x.name || 'file', size: x.size, mime: x.type, part: x.part });
+/** Downloaded, in the panel of the downloads (down.js): one saved after the other. */
+const saveAtt = (m, x) => down({ name: x.name || 'file', url: attUrl(m, x), icon: attIcon(x) });
 const attIcon = (x) => { const k = kindOf(attFile(x)); return k.k === 'office' ? 'file-text' : k.ic; };
 const KIT = previewKit({ ctxAt: (x, y, items, o) => { if (!window.SavOffice?.context?.show?.(x, y, items, o)) menuAt(x, y, items, o); }, dialog, h, icon, iconBtn, put }, { lang: getLang });
 
@@ -632,15 +635,14 @@ const KIT = previewKit({ ctxAt: (x, y, items, o) => { if (!window.SavOffice?.con
 function previewAtt(m, start) {
   const read = new Map(); // what was read is kept while the window is open: the arrows go back at once
   const get = (x, what, ask) => { const k = what + x.part; if (!read.has(k)) { const p = ask(); read.set(k, p); p.catch(() => read.delete(k)); } return read.get(k); };
-  const save = (x) => { const l = h('a', { href: attUrl(m, x), download: x.name }); document.body.append(l); l.click(); l.remove(); };
   KIT.open({
     files: m.atts.map(attFile), index: start, max: 30 * 1048576, onclose: () => read.clear(),
     source: {
       blob: (x) => get(x, 'b', async () => { const r = await fetch(attUrl(m, x), { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) throw new Error('preview'); return r.blob(); }),
       archive: (x) => get(x, 'a', () => api('ml.archive', null, { a: m.a, f: m.f, uid: m.uid, part: x.part }).then((r) => r.archive)),
     },
-    info: (x) => [h('small.muted', size(x.size)), h('span.grow'), btn(t('download'), { size: 'sm', icon: 'download', href: attUrl(m, x), download: x.name })],
-    menu: (x, d) => [['download', t('download'), () => save(x)], 'nav', '-', ['x', t('close'), () => d.hide()]],
+    info: (x) => [h('small.muted', size(x.size)), h('span.grow'), btn(t('download'), { size: 'sm', icon: 'download', onclick: () => saveAtt(m, x) })],
+    menu: (x, d) => [['download', t('download'), () => saveAtt(m, x)], 'nav', '-', ['x', t('close'), () => d.hide()]],
   });
 }
 

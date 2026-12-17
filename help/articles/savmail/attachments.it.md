@@ -27,7 +27,7 @@ Nell’elenco, un messaggio con allegati mostra [[icon:paperclip]]. Aperto il me
 ![Un allegato ricevuto](shot:savmail/d2.jpg "Sotto il testo: l’allegato, con la freccia per scaricarlo")
 
 - Premi l’allegato per l’**anteprima**.
-- Premi la freccia [[download]] accanto per **scaricarlo** subito.
+- Premi la freccia [[download]] accanto per **scaricarlo** subito: il pannello in basso mostra i download, che si salvano uno alla volta.
 - Con il clic destro sull’allegato trovi [[preview]] e [[download]].
 
 ## L’anteprima

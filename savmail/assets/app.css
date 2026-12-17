@@ -201,7 +201,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --sav-button-heigh
 .att:hover { border-color: var(--sav-color-primary); }
 .attp { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: .45rem; min-width: 0; padding: .45rem .5rem .45rem .7rem; cursor: pointer; }
 .attp:hover { background: color-mix(in oklab, var(--sav-color-primary) 8%, transparent); } .attp:focus-visible, .attd:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: -2px; }
-.attd { display: grid; place-items: center; padding: 0 .6rem; color: var(--sav-color-text-muted); border-left: 1px solid var(--sav-color-border); }
+.attd { display: grid; place-items: center; padding: 0 .6rem; border: 0; background: none; font: inherit; cursor: pointer; color: var(--sav-color-text-muted); border-left: 1px solid var(--sav-color-border); }
 .attd:hover { color: var(--sav-color-primary); background: color-mix(in oklab, var(--sav-color-primary) 8%, transparent); }
 .attn { min-width: 0; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .attp small { color: var(--sav-color-text-muted); }
 .unsub { margin-top: 1rem; display: flex; align-items: center; gap: .3rem; } .rquick { display: flex; gap: .5rem; margin-top: 1.4rem; flex-wrap: wrap; }

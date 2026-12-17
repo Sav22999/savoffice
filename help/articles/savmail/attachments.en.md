@@ -27,7 +27,7 @@ In the list, a message with attachments shows [[icon:paperclip]]. With the messa
 ![An attachment received](shot:savmail/d2.jpg "Under the text: the attachment, with the arrow to download it")
 
 - Press the attachment for its **preview**.
-- Press the [[download]] arrow next to it to **download** it at once.
+- Press the [[download]] arrow next to it to **download** it at once: the panel at the bottom shows the downloads, which are saved one at a time.
 - With a right click on the attachment you find [[preview]] and [[download]].
 
 ## The preview
