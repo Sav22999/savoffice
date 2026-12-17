@@ -29,7 +29,7 @@ import { btn, bytes, confirm, copyText, ctxAt, dialog, drop, dropBtn, empty, err
 import { getLang, t, when } from './i18n.js';
 import { S, api, lazyImg, request } from './store.js';
 import { commands, go, prefs, setPrefs } from './account.js';
-import { KIT } from './preview.js';
+import { KIT, OFFICE_PREVIEW, READS } from './preview.js';
 import { kindOf, pickFiles, queueUploads, showSpace, upSteps, walkDrop } from './drive.js';
 
 // the keys, the names and the files (shared with the Vault albums of SavPhotos): ./vaultcore.js
@@ -455,13 +455,14 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
 
   // ---------------------------------------------------------------- actions
 
-  const canShow = (x) => x.kind === 'file' && !x.bad && x.size < 300e6 && (/^(image\/(png|jpeg|gif|webp|avif|bmp)|video\/(mp4|webm|ogg)|audio\/)/.test(x.mime) || kindOf(x).k === 'text');
+  const canShow = (x) => x.kind === 'file' && !x.bad && x.size < 300e6 && (/^(image\/(png|jpeg|gif|webp|avif|bmp)|video\/(mp4|webm|ogg)|audio\/)/.test(x.mime) || /^(text|pdf)$/.test(kindOf(x).k) || OFFICE_PREVIEW.includes(extOf(x.name)) || !!READS[extOf(x.name)]);
+  const extOf = (name) => (/\.([a-z0-9]+)$/i.exec(name || '')?.[1] || '').toLowerCase();
   function openItem(x) {
     if (x.kind === 'folder') return go('#/vault/' + x.id);
     if (canShow(x)) return preview(x);
     download(x);
   }
-  /** A picture, a video, music or a text, decrypted here and shown from memory (nothing of it goes to the server). */
+  /** A picture, a video, music, a text, a PDF or a document, decrypted here and shown from memory (nothing of it goes to the server). */
   function preview(x) {
     KIT.open({
       files: [x], source: { blob: getFile },

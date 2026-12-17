@@ -31,7 +31,7 @@ La riga **Crea con SavOffice** si riduce quando tocchi il suo titolo, e sparisce
 
 ## Aprirne uno
 
-Tocca il file: la sua anteprima mostra come inizia. Tocca [[icon:external-link|Apri in …]] (nell’anteprima, o nel suo menu [[more]]) per aprirlo nella sua app e modificarlo.
+Tocca il file: la sua anteprima lo mostra. Tocca [[icon:external-link|Apri in …]] (nell’anteprima, o nel suo menu [[more]]) per aprirlo nella sua app e modificarlo.
 
 Anche un PDF si apre nell’anteprima; [[icon:external-link|Visualizza o modifica in SavPdfs]] lo apre in SavPdfs per annotarlo o cambiarlo.
 

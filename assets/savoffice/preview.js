@@ -6,7 +6,10 @@
  *   PDF             the pages drawn by SavPdfs (./pdfview.js)
  *   video, audio    the players of SavComponents
  *   text, code      the first part, as text: a page (HTML) shows its source, never runs
- *   SavOffice       a document, a book, a spreadsheet or a presentation, drawn by its own app as it begins
+ *   SavOffice       a document, a book, a spreadsheet or a presentation, drawn by its own app; a board, a diagram, a notebook
+ *                   or a list as the app exports it (./foreign.js)
+ *   other programs  Word, Excel, PowerPoint, OpenDocument, RTF, e-books, calendars, contacts: every file an app of SavOffice
+ *                   can open, read and drawn by that app (READS, ./foreign.js)
  *   archives        what is inside, from the index: nothing is extracted
  *
  * Where the bytes come from is the business of the app (its drive, its vault, a mail server): it gives a `source`.
@@ -21,6 +24,8 @@
  *       blob(x),                    its bytes as a Blob: used when there is no address, and to decode HEIC and TIFF
  *       text(x, big),               {text, whole} (otherwise from its bytes)
  *       office(x),                  the JSON inside a file of SavOffice (otherwise from its bytes: {@link officeFrom})
+ *       foreign(x, big),            a file in READS, read and kept by the app (otherwise, or null: from its bytes, as {@link
+ *                                   foreignFrom} gives it, and forgotten with the window)
  *       archive(x, big),            its index, as savdrive/lib/archive.php gives it (without it: no preview)
  *       thumb(x),                   the address of its small picture, when the file itself cannot be drawn
  *     },
@@ -59,6 +64,12 @@ const TX = {
   arc_note: ['What is inside, read without extracting anything: download the archive to use the files.', 'Il contenuto, letto senza estrarre nulla: scarica l\'archivio per usare i file.'],
   pv_none: ['This kind of file cannot be shown here: download it to open it.', 'Questo tipo di file non si può mostrare qui: scaricalo per aprirlo.'],
   pv_app: ['A file of {app}: open it in its app to see and change it.', 'Un file di {app}: aprilo nella sua app per vederlo e modificarlo.'],
+  pv_edit: ['Open it in {app} to change it.', 'Aprilo in {app} per modificarlo.'],
+  pv_foreign: ['Preview by {app}: the look may differ a little from the original.', 'Anteprima di {app}: l’aspetto può essere un po’ diverso dall’originale.'],
+  pv_cut: ['Only the first part is shown.', 'È mostrata solo la prima parte.'],
+  pv_bad: ['This file could not be read: it may be damaged or protected by a password. Download it to open it.', 'Non è stato possibile leggere questo file: potrebbe essere danneggiato o protetto da password. Scaricalo per aprirlo.'],
+  pv_empty: ['This file is empty.', 'Questo file è vuoto.'],
+  sheets: ['Sheets', 'Fogli'],
   pv_office: ['This is how it begins: open it in {app} to see it all and change it.', 'Ecco come inizia: aprilo in {app} per vederlo tutto e modificarlo.'],
   previous: ['Previous', 'Precedente'],
   next: ['Next', 'Successivo'],
@@ -97,6 +108,18 @@ function setup() {
 // ------------------------------------------------------------------ what a file is
 
 export const OFFICE_PREVIEW = ['savdoc', 'savboo', 'savspr', 'savpre'];
+/**
+ * The other files an app of SavOffice opens, by extension, and how they are read (./foreign.js, loaded when one is shown).
+ * A text (.txt, .md, .html) is not here: it is shown as text. ACCEPT of each app has its list.
+ */
+export const READS = Object.fromEntries(Object.entries({
+  document: 'docx doc odt rtf', book: 'epub fb2', sheet: 'xlsx xlsm xls ods csv tsv', slides: 'pptx ppt odp',
+  rows: 'ics ical vcf vcard savcal savcon', drawing: 'savwhi savdia drawio savnot savtas',
+}).flatMap(([kind, list]) => list.split(' ').map((e) => [e, kind])));
+/** The app that draws each kind of file not its own, for the line under the preview. */
+const DRAWN_BY = { document: 'savdocuments', book: 'savbooks', sheet: 'savspreadsheets', slides: 'savpresentations', drawing: 'savdiagrams' }; // (a drawing not of SavOffice: draw.io)
+/** Read whole in the browser: above this, only the download. */
+const MAX_FOREIGN = 40e6;
 /** Archives whose contents can be listed (7z only says why it cannot). */
 export const isArchive = (name) => /\.(zip|tar|tgz|gz|rar|7z)$/i.test(name || '');
 
@@ -156,7 +179,7 @@ function harmlessHtml(html) {
   return doc.body.innerHTML;
 }
 /** What keeps its words as they are in each kind of file (escaped or cleaned when it is drawn). */
-const WORDS = { savdoc: ['h', 'title'], savboo: ['h', 'title'], savspr: ['v', 'f', 'name', 'title'], savpre: ['html', 'title', 'alt', 'notes'] };
+const WORDS = { savdoc: ['h', 'title'], savboo: ['h', 'title'], savspr: ['v', 'f', 'nf', 'name', 'title'], savpre: ['html', 'title', 'alt', 'notes'] };
 
 /**
  * The JSON inside a file of SavOffice, from its bytes (a ZIP). `_names`: the names inside it; `_part(path)`: one of its
@@ -173,6 +196,19 @@ export async function officeFrom(bytes) {
   throw new Error('preview');
 }
 export const officeParts = (d, names, part) => Object.defineProperties(d, { _names: { value: names || [] }, _part: { value: part } });
+
+/** A file in READS from its bytes (a Blob), as ./foreign.js gives it. */
+export async function foreignFrom(blob, name) {
+  const e = ext(name);
+  return (await import('./foreign.js')).readForeign(blob, e, READS[e]);
+}
+/** The bytes of a file: from the app, or from its address. */
+async function bytesOf(x, source) {
+  if (source.blob) return source.blob(x);
+  const r = await fetch(source.url(x), { credentials: 'same-origin' });
+  if (!r.ok) throw new Error('preview');
+  return r.blob();
+}
 
 /** The beginning of a text as it is shown: pretty when it is a small JSON. */
 const pretty = (x, { text, whole }) => {
@@ -327,7 +363,10 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
   const pageSheet = (href) => { if (sheets.has(href)) return; sheets.add(href); document.head.append(h('link', { rel: 'stylesheet', href })); };
   function shadowBox(css, kids, cls = '') {
     const host = h('div.oview' + cls), root = host.attachShadow({ mode: 'open' });
-    root.append(...css.map((href) => h('link', { rel: 'stylesheet', href })), h('style', { html: ':host{display:block;contain:content}.opages{display:grid;gap:16px}.opages.narrow{max-width:760px;margin:0 auto}.opages>*{box-shadow:0 2px 12px rgb(0 0 0 / .16),0 0 0 1px rgb(0 0 0 / .06);border-radius:4px;overflow:hidden;background:#fff}' }), ...[kids].flat());
+    root.append(...css.map((href) => h('link', { rel: 'stylesheet', href })), h('style', { html: ':host{display:block;contain:content}.opages{display:grid;gap:16px}.opages.narrow{max-width:760px;margin:0 auto}.opages>*{box-shadow:0 2px 12px rgb(0 0 0 / .16),0 0 0 1px rgb(0 0 0 / .06);border-radius:4px;overflow:hidden;background:#fff}'
+      // the pages of a document (laid out at their size, then made as wide as the window) and a whole sheet, with its headers kept in sight
+      + '.print-pages.paged{display:grid;gap:20px;justify-content:center}.paged .psheet{box-shadow:0 2px 12px rgb(0 0 0 / .16),0 0 0 1px rgb(0 0 0 / .06);border-radius:4px}'
+      + '.mini-wrap.mbig{width:max-content;min-width:100%;overflow:visible;container-type:normal;pointer-events:auto}.mbig tr:first-child th{position:sticky;top:0;z-index:2}.mbig th:first-child{position:sticky;left:0;z-index:1}.mbig tr:first-child th:first-child{z-index:3}' }), ...[kids].flat());
     return host;
   }
   /** The pictures of the file: name inside the ZIP → blob: address (made once per file). */
@@ -349,6 +388,9 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
     return m.get(key);
   }
 
+  /** Marks a view that does not show the whole file. */
+  const cutAt = (cut, view) => { view.pvCut = cut; return view; };
+
   async function slidesApp(d, big) {
     const [R, T, Lc] = await Promise.all([import('../../savpresentations/assets/render.js'), import('../../savpresentations/assets/themes.js'), import('../../savpresentations/assets/local.js')]);
     if (!sheets.has('sp-fonts')) { sheets.add('sp-fonts'); document.head.append(h('style', { html: T.fontFaces().replaceAll('url("fonts/', `url("${at('savpresentations/fonts/')}`) })); }
@@ -367,56 +409,143 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
     const ctx = T.context({ ...d.meta, format: { w: 1920, h: 1080, ...d.meta?.format }, theme: d.meta?.theme || {} });
     const thumbs = [];
     for (const s of list) thumbs.push(R.fluidThumb(await fix(s.d || { els: {} }), ctx, { index: all.indexOf(s), count: all.length }));
-    return shadowBox([at('savpresentations/assets/app.css')], big ? h('div.opages', thumbs) : thumbs, big ? '.big.oslides' : '.oslides');
+    return cutAt(shown.length > list.length, shadowBox([at('savpresentations/assets/app.css')], big ? h('div.opages', thumbs) : thumbs, big ? '.big.oslides' : '.oslides'));
+  }
+
+  /**
+   * The pages of a document as its app prints them: laid out by its own editor (read only), in a place nobody sees, at their
+   * real size. (In the window they would be measured while it is still opening, and their text would break elsewhere.)
+   */
+  const MAX_BLOCKS = 1500, MAX_PAGES = 60;
+  async function paged(app, css, doc, title, imageUrl) {
+    const [{ Editor }, S, { useFonts }] = await Promise.all([import(`../../${app}/assets/editor.js`), import(`../../${app}/assets/settings.js`), import(`../../${app}/assets/fonts.js`)]);
+    const settings = { ...S.DEFAULTS, ...doc.settings }, paper = h('div.paper');
+    useFonts(settings);
+    const lab = h('div', { 'aria-hidden': 'true', style: 'position:fixed;left:-20000px;top:0;width:2400px;height:10px;overflow:hidden;visibility:hidden' }), root = lab.attachShadow({ mode: 'open' });
+    const links = css.map((href) => h('link', { rel: 'stylesheet', href }));
+    const styled = Promise.all(links.map((l) => new Promise((ok, no) => { l.onload = ok; l.onerror = no; setTimeout(no, 15000); })));
+    root.append(...links, paper);
+    document.body.append(lab);
+    let e = null;
+    try {
+      await styled;
+      e = new Editor(paper, { editable: false, labels: {}, imageUrl: (id) => imageUrl(id) || '', zoom: () => 1, onChange() {} });
+      e.load({ settings, blocks: doc.blocks.map((b, i) => ({ id: 'pv' + i.toString(36).padStart(6, '0'), h: b.h })) }, title);
+      // again with its typefaces and the size of its pictures
+      await Promise.race([Promise.all([document.fonts.ready, ...[...paper.querySelectorAll('img')].map((i) => i.decode?.().catch(() => {}))]), new Promise((r) => setTimeout(r, 8000))]);
+      e.layout();
+      const out = e.pager.printable(e.settings, title), n = out.children.length;
+      while (out.children.length > MAX_PAGES) out.lastChild.remove();
+      out.classList.add('paged');
+      // a link opens in a window of its own (this page stays); one to another place of the document goes nowhere here
+      for (const l of out.querySelectorAll('a[href]')) if (/^https?:/i.test(l.getAttribute('href'))) { l.target = '_blank'; l.rel = 'noopener noreferrer'; } else l.removeAttribute('href');
+      return { out, cut: n > MAX_PAGES, width: e.pager.g.pw };
+    } finally {
+      try { e?.destroy(); } catch { /* gone */ }
+      lab.remove();
+    }
   }
 
   async function pagesApp(app, d, big) {
     const base = at(`${app}/assets/`);
     pageSheet(base + 'fonts.css');
     const [T, C] = await Promise.all([import(`../../${app}/assets/thumbs.js`), import(`../../${app}/assets/clean.js`)]);
-    const blocks = (Array.isArray(d.blocks) ? d.blocks : []).map((b) => ({ h: C.cleanBlocks(String(b?.h || ''))[0] })).filter((b) => b.h);
+    const list = Array.isArray(d.blocks) ? d.blocks : [];
+    const blocks = list.slice(0, big ? MAX_BLOCKS : 60).map((b) => ({ h: C.cleanBlocks(String(b?.h || ''))[0] })).filter((b) => b.h);
+    // the pictures: media/<id>.<ext> inside the file
+    const pictures = async (some) => {
+      const used = new Set(some.flatMap((b) => [...b.h.matchAll(/data-i="([a-f0-9]{24})"/g)].map((m) => m[1]))), urls = {};
+      await Promise.all((d._names || []).map(async (name) => { const m = /^media\/([a-f0-9]{24})\.\w+$/.exec(name); if (m && used.has(m[1])) urls[m[1]] = await blobUrl(d, name, big ? 1600 : 480); }));
+      return (id) => urls[id] || undefined;
+    };
+    const settings = d.settings || {}, css = [base + 'doc.css', base + 'app.css'];
+    if (big && blocks.length) try {
+      const { out, cut, width } = await paged(app, css, { settings, blocks }, String(d.title || ''), await pictures(blocks));
+      const host = shadowBox(css, out, '.big.opage');
+      new ResizeObserver(() => { const w = host.clientWidth - 36; if (w > 0) out.style.zoom = Math.min(1.1, w / width); }).observe(host);
+      return cutAt(cut || list.length > MAX_BLOCKS, host);
+    } catch (err) { console.warn('SavOffice: the pages could not be laid out', err); } // page by page, about as long as a page
     // the pages: a page ends at a page break or after 26 blocks (as the small picture of the app); a card shows the first
     const pages = [];
     let cur = [];
     for (const b of blocks) { if (/class="pb"/.test(b.h) || cur.length >= 26) { if (cur.length) pages.push(cur); cur = []; if (/class="pb"/.test(b.h)) continue; } cur.push(b); }
     if (cur.length || !pages.length) pages.push(cur);
     const shown = big ? pages.slice(0, 40) : pages.slice(0, 1);
-    // the pictures of the pages shown: media/<id>.<ext> inside the file
-    const used = new Set(shown.flat().flatMap((b) => [...b.h.matchAll(/data-i="([a-f0-9]{24})"/g)].map((m) => m[1]))), urls = {};
-    await Promise.all((d._names || []).map(async (name) => { const m = /^media\/([a-f0-9]{24})\.\w+$/.exec(name); if (m && used.has(m[1])) urls[m[1]] = await blobUrl(d, name, big ? 1600 : 480); }));
-    const settings = d.settings || {}, imageUrl = (id) => urls[id] || undefined;
-    if (!big) return shadowBox([base + 'doc.css', base + 'app.css'], T.fluidMini({ settings, blocks: shown[0] }, imageUrl), '.opage');
-    return shadowBox([base + 'doc.css', base + 'app.css'], h('div.opages.narrow', shown.map((p) => T.fluidMini({ settings, blocks: p }, imageUrl))), '.big.opage');
+    const imageUrl = await pictures(shown.flat());
+    if (!big) return shadowBox(css, T.fluidMini({ settings, blocks: shown[0] }, imageUrl), '.opage');
+    return cutAt(list.length > blocks.length || pages.length > shown.length, shadowBox(css, h('div.opages.narrow', shown.map((p) => T.fluidMini({ settings, blocks: p }, imageUrl))), '.big.opage'));
   }
 
   async function sheetApp(d, big) {
     const [T, M, F] = await Promise.all([import('../../savspreadsheets/assets/thumbs.js'), import('../../savspreadsheets/assets/model.js'), import('../../savspreadsheets/assets/formula.js')]);
     // the formulas computed by the engine of SavSpreadsheets (the file keeps the formulas, not always their results)
     const book = M.normalize({ settings: d.settings || {}, sheets: (d.sheets || []).map((x, i) => ({ id: x.id || 's' + (i + 1), ...x })) });
-    const sh = book.sheets.find((x) => !x.hidden) || book.sheets[0];
-    if (!sh) throw new Error('empty');
-    let value;
-    try { const e = new F.Engine(book, book.settings.lang || 'en'); e.recalc(); value = (k) => { const v = e.value(sh, k); return F.isErr(v) ? v.code : v; }; } catch { value = undefined; }
-    const sheet = { ...sh, settings: book.settings };
-    return shadowBox([at('savspreadsheets/assets/app.css')], T.miniSheet(sheet, big ? { big: true, rows: 60, cols: 14, value } : { rows: 14, cols: 7, value }), big ? '.big.osheet' : '.osheet');
+    if (d._as) book.settings.lang = getLang() === 'it' ? 'it' : 'en'; // a file of another program: numbers as the reader writes them
+    const seen = book.sheets.filter((x) => !x.hidden), first = seen[0] || book.sheets[0];
+    if (!first) throw new Error('empty');
+    // the results another program kept are enough; a formula without one is computed
+    let engine = null;
+    if (d._as !== 'savspr' || book.sheets.some((x) => Object.values(x.cells).some((c) => c.f && c.v === undefined))) {
+      try { engine = new F.Engine(book, book.settings.lang || 'en'); engine.recalc(); } catch { engine = null; }
+    }
+    const value = (sh) => (engine ? (k) => { const v = engine.value(sh, k); return F.isErr(v) ? v.code : v; } : undefined);
+    const css = [at('savspreadsheets/assets/app.css')], of = (sh) => ({ ...sh, settings: book.settings });
+    if (!big) return shadowBox(css, T.miniSheet(of(first), { rows: 14, cols: 7, value: value(first) }), '.osheet');
+    const view = (sh) => {
+      const e = M.shownExtent(sh), rows = Math.min(300, Math.max(40, e.r + 2)), cols = Math.min(40, Math.max(12, e.c + 1));
+      return cutAt(e.r > rows || e.c > cols, shadowBox(css, T.miniSheet(of(sh), { big: true, rows, cols, value: value(sh) }), '.big.osheet'));
+    };
+    if (seen.length < 2) return view(first);
+    // its sheets, one at a time, as in the app
+    const box = h('div.pvsheets'), tabs = h('div.pvtabs', { role: 'tablist', 'aria-label': t('sheets') });
+    const pick = (sh, b) => {
+      const v = view(sh);
+      for (const x of tabs.children) x.setAttribute('aria-selected', String(x === b));
+      put(box, v, tabs);
+      cutAt(v.pvCut, box);
+      box.dispatchEvent(new Event('pvcut'));
+    };
+    tabs.append(...seen.map((sh) => { const b = h('button', { type: 'button', role: 'tab', 'aria-selected': 'false', onclick: () => pick(sh, b) }, String(sh.name || '')); return b; }));
+    pick(first, tabs.firstChild);
+    return box;
+  }
+
+  /** A board or a diagram, as a picture; a notebook, as a PDF (its card keeps the icon). */
+  function drawnView(x, { blob, _as }, big, keep) {
+    if (_as === 'pdf') return big ? pdfView(blob, { title: x.name }) : null;
+    const src = URL.createObjectURL(blob);
+    keep?.(src);
+    return big ? h('img.pvimg.pvdrawn', { src, alt: x.name }) : h('div.oview.oboard', { style: 'background:#fff' }, h('img', { src, alt: '', onload: () => URL.revokeObjectURL(src) }));
   }
 
   /** What a file looks like inside, or null when it cannot be shown this way. */
-  async function contentView(x, big, source) {
+  async function contentView(x, big, source, keep) {
     const e = ext(x.name);
     if (isArchive(x.name)) { const a = await source.archive?.(x, big); return a ? archiveView(a, big) : null; }
-    if (OFFICE_PREVIEW.includes(e)) {
-      const raw = await (source.office ? source.office(x) : source.blob(x).then(async (b) => officeFrom(new Uint8Array(await b.arrayBuffer()))));
+    const read = READS[e] && (big || kindOf(x).k !== 'text'); // a card of a .csv, .ics or .vcf: its first lines
+    if (read || OFFICE_PREVIEW.includes(e)) {
+      let raw = read && (await source.foreign?.(x, big));
+      const mine = !raw && (read || !source.office);
+      if (!read) raw = await (source.office ? source.office(x) : bytesOf(x, source).then(async (b) => officeFrom(new Uint8Array(await b.arrayBuffer()))));
+      // of a long .csv its beginning is enough
+      else if (!raw) raw = await foreignFrom(/^[ct]sv$/.test(e) && source.text ? new Blob([(await source.text(x, true)).text]) : await bytesOf(x, source), x.name);
+      if (raw._as === 'text') return textView(raw.text, big);
+      if (raw._as === 'picture' || raw._as === 'pdf') return drawnView(x, raw, big, keep);
+      const as = raw._as || e;
       // made harmless once per file: the same object is drawn small in a card and large in the window
-      if (!raw._safe) Object.defineProperty(raw, '_safe', { value: officeParts(harmless(raw, WORDS[e]), raw._names, raw._part) });
+      if (!raw._safe) Object.defineProperty(raw, '_safe', { value: officeParts(harmless(raw, WORDS[as]), raw._names, raw._part) });
       const d = raw._safe;
+      if (raw._as && !d._as) Object.defineProperty(d, '_as', { value: raw._as });
       try {
-        if (e === 'savpre') return await slidesApp(d, big);
-        if (e === 'savspr') return await sheetApp(d, big);
-        return await pagesApp(e === 'savboo' ? 'savbooks' : 'savdocuments', d, big);
+        if (as === 'savpre') return await slidesApp(d, big);
+        if (as === 'savspr') return await sheetApp(d, big);
+        return await pagesApp(as === 'savboo' ? 'savbooks' : 'savdocuments', d, big);
       } catch (err) {
         console.warn('SavOffice: the app could not draw', x.name, err); // the plain view instead
-        return e === 'savspr' ? sheetView(d, big) : e === 'savpre' ? slideView(d, big) : docView(d, big);
+        return as === 'savspr' ? sheetView(d, big) : as === 'savpre' ? slideView(d, big) : docView(d, big);
+      } finally {
+        // read only for this window: its pictures go with it
+        if (keep && mine) for (const p of mediaOf(d).values()) p.then((u) => u && keep(u));
       }
     }
     if (source.text) return textView(pretty(x, await source.text(x, big)), big);
@@ -442,21 +571,27 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
     setup();
     let k = kindOf(x).k;
     const app = x.app || appOf(x.name), gone = () => put(stage, noneView(x, none?.(x)));
-    const inside = k === 'text' ? source.text || source.blob : OFFICE_PREVIEW.includes(ext(x.name)) ? source.office || source.blob : isArchive(x.name) && source.archive;
+    const e = ext(x.name), read = READS[e], any = source.blob || source.url;
+    const inside = read ? any : k === 'text' ? source.text || source.blob : OFFICE_PREVIEW.includes(e) ? source.office || any : isArchive(x.name) && source.archive;
     if (!source.url && isSvg(x)) k = 'image';
     if (!inside && !/^(image|pdf|video|audio)$/.test(k)) return gone();
-    if (max && x.size > max) return put(stage, noneView(x, t('pv_big')));
+    const cut = /^[ct]sv$/.test(e) && source.text; // only its beginning is read
+    if ((max && x.size > max) || (read && !cut && x.size > MAX_FOREIGN)) return put(stage, noneView(x, t('pv_big')));
     const wait = () => put(stage, h('sav-spinner', { style: 'font-size:2rem' }));
     try {
       if (inside) {
         // the first part of a text or JSON file; a document, spreadsheet or presentation of SavOffice drawn as it begins;
         // what is inside an archive
         wait();
-        const v = await contentView(x, true, source);
+        const v = await contentView(x, true, source, keep);
         if (!alive()) return;
         if (!v) return gone();
         put(stage, v);
-        if (app) stage.append(h('p.pvnote.muted', t('pv_office', { app: NAMES[app] || app })));
+        const by = DRAWN_BY[read], note = h('p.pvnote.muted');
+        const say = () => { note.textContent = app ? t(v.pvCut ? 'pv_office' : 'pv_edit', { app: NAMES[app] || app }) : [by && t('pv_foreign', { app: NAMES[by] }), v.pvCut && t('pv_cut')].filter(Boolean).join(' '); };
+        say();
+        v.addEventListener('pvcut', say); // another sheet of the same file
+        if (note.textContent || read === 'sheet') stage.append(note);
         return;
       }
       let src = source.url?.(x), blob = null;
@@ -495,7 +630,7 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
       put(stage, im, spin);
       if (im.complete && !im.naturalWidth && !isSvg(x)) bad();
       else if (im.complete) spin.remove();
-    } catch { if (alive()) put(stage, noneView(x, t('pv_failed'))); }
+    } catch (err) { if (alive()) put(stage, noneView(x, t({ bad_file: 'pv_bad', empty: 'pv_empty' }[err?.code] || 'pv_failed'))); }
   }
 
   /** The files in a large window, one at a time; the arrows (the keys too) go to the ones next to it. */

@@ -31,7 +31,7 @@ The row **Create with SavOffice** folds away when you press its title, and goes 
 
 ## Open one
 
-Press the file: its preview shows how it begins. Press [[icon:external-link|Open in …]] (in the preview, or in its [[more]] menu) to open it in its app and change it.
+Press the file: its preview shows it. Press [[icon:external-link|Open in …]] (in the preview, or in its [[more]] menu) to open it in its app and change it.
 
 A PDF opens in the preview too; [[icon:external-link|View or edit in SavPdfs]] opens it in SavPdfs to annotate or change it.
 

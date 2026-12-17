@@ -46,8 +46,8 @@ Each kind that is on makes folders a little slower to open: the ones left off sh
 
 - **Pictures and videos**: a small copy of photos and pictures, and the cover of videos.
 - **Texts and code**: the first lines of text, Markdown, CSV, JSON and code files.
-- **SavOffice files**: the first page of documents and books, the first cells of spreadsheets, the first slide of
-  presentations.
+- **Documents, spreadsheets and presentations**: the first page of documents and books, the first cells of spreadsheets,
+  the first slide of presentations, of SavOffice and (up to 2 MB) of Word, Excel, PowerPoint and OpenDocument.
 - **Archives**: what is inside ZIP, TAR and RAR files, with nothing extracted.
 - **Photos in folders**: a couple of the photos inside each folder, peeking out of its card.
 

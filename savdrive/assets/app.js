@@ -222,7 +222,7 @@ async function folderPage(tok, info) {
   /** A file of the folder in a large window; the arrows go to the files next to it. */
   function preview(x) {
     KIT.open({
-      // only what this address gives inline is shown: a text, a file of SavOffice or an archive is downloaded
+      // a text or an archive is only downloaded; a document (of SavOffice, Word, Excel…) is read here from its address
       files, index: files.findIndex((y) => y.id === x.id), source: { url: (g) => pubUrl(tok, true, g.id) },
       none: (g) => (g.app ? t('pub_app', { app: NAMES[g.app] || g.app }) : ''),
       info: (g) => [h('small.muted', `${bytes(g.size)} · ${t('modified')} ${when(g.updated)}`), h('span.grow'), primary(t('download'), { size: 'sm', icon: 'download', href: pubUrl(tok, false, g.id), download: g.name })],

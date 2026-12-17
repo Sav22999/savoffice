@@ -6,9 +6,9 @@
 import { ctxAt, dialog, h, icon, iconBtn, put } from './ui.js';
 import { api, fileUrl, request, thumbUrl } from './store.js';
 import { getLang } from './i18n.js';
-import { officeFrom, officeParts, previewKit } from '../../assets/savoffice/preview.js';
+import { READS, ext, foreignFrom, officeFrom, officeParts, previewKit } from '../../assets/savoffice/preview.js';
 
-export { OFFICE_PREVIEW, isArchive, kindOf } from '../../assets/savoffice/preview.js';
+export { OFFICE_PREVIEW, READS, isArchive, kindOf } from '../../assets/savoffice/preview.js';
 
 export const KIT = previewKit({ ctxAt, dialog, h, icon, iconBtn, put }, { lang: getLang });
 const memo = new Map();
@@ -84,6 +84,26 @@ async function officeOf(x) {
   return p;
 }
 
+/**
+ * A file of another program (Word, Excel, PowerPoint…) or a drawing of SavOffice, read here whole. The small ones are shown
+ * on the cards too, and kept read while the page is open: the cards are drawn again often, and the window opens at once.
+ */
+const SMALL = 2e6;
+export const cardShows = (x) => !!READS[ext(x.name)] && ext(x.name) !== 'savnot' && x.size <= SMALL;
+function foreignOf(x, big) {
+  if (x.size > SMALL || /^[ct]sv$/.test(ext(x.name))) return null; // the preview reads it by itself, and forgets it
+  const key = `f|${x.id}|${x.updated}`;
+  if (memo.has(key)) return memo.get(key);
+  const p = (async () => {
+    const r = await request(fileUrl(x.id, true), { credentials: 'same-origin', cache: 'no-store' }, { lo: !big });
+    if (!r.ok) throw new Error('preview');
+    return foreignFrom(await r.blob(), x.name);
+  })();
+  memo.set(key, p);
+  p.catch((e) => { if (e?.code !== 'bad_file') memo.delete(key); }); // one that cannot be read is not asked again
+  return p;
+}
+
 /** The index of an archive, as the server read it (lib/archive.php): {format, entries, total, bytes, truncated, …}. */
 async function archiveOf(x, big) {
   const key = `a|${x.id}|${x.updated}`;
@@ -96,7 +116,7 @@ async function archiveOf(x, big) {
 }
 
 /** Where the preview of a file of the drive comes from. */
-export const SOURCE = { url: (x) => fileUrl(x.id, true), thumb: (x) => thumbUrl(x.id, x.updated), text: textOf, office: officeOf, archive: archiveOf };
+export const SOURCE = { url: (x) => fileUrl(x.id, true), thumb: (x) => thumbUrl(x.id, x.updated), text: textOf, office: officeOf, foreign: foreignOf, archive: archiveOf };
 
 // ------------------------------------------------------------------ what the apps keep (the folders of the apps in My drive)
 

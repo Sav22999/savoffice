@@ -45,8 +45,8 @@ Ogni tipo acceso rende le cartelle un po’ più lente da aprire: quelli spenti 
 
 - **Immagini e video**: una piccola copia di foto e immagini e la copertina dei video.
 - **Testi e codice**: le prime righe di file di testo, Markdown, CSV, JSON e codice.
-- **File di SavOffice**: la prima pagina di documenti e libri, le prime celle dei fogli, la prima slide delle
-  presentazioni.
+- **Documenti, fogli di calcolo e presentazioni**: la prima pagina di documenti e libri, le prime celle dei fogli, la
+  prima slide delle presentazioni, di SavOffice e (fino a 2 MB) di Word, Excel, PowerPoint e OpenDocument.
 - **Archivi**: cosa c’è dentro i file ZIP, TAR e RAR, senza estrarre nulla.
 - **Foto nelle cartelle**: un paio delle foto contenute in ogni cartella, che spuntano dalla sua scheda.
 

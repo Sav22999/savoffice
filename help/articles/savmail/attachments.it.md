@@ -39,10 +39,12 @@ L’anteprima si apre in una finestra grande, la stessa di [SavDrive](app:savdri
 | Immagini (PNG, JPEG, GIF, WebP, SVG, HEIC, TIFF…) | sì |
 | PDF | sì, le pagine una sotto l’altra |
 | Video e audio | sì, con i comandi per riprodurli |
-| Testi (TXT, CSV, calendari, contatti, messaggi .eml…) | sì, come testo semplice |
-| File di SavOffice (SavDocuments, SavSpreadsheets, SavPresentations…) | sì, l’inizio del file |
+| Word, Excel, PowerPoint, OpenDocument, RTF, e-book | sì, con le pagine, i fogli o le slide (l’aspetto può essere un po’ diverso dall’originale) |
+| File di SavOffice (SavDocuments, SavSpreadsheets, SavPresentations…) | sì |
+| CSV, calendari (ICS) e contatti (VCF) | sì, come tabella |
+| Testi (TXT, messaggi .eml…) | sì, come testo semplice |
 | Archivi (ZIP, 7z, TAR…) | sì, l’elenco di ciò che contengono |
-| Altri file (documenti di Word…) | no: scaricalo per aprirlo |
+| Altri file, e documenti protetti da password | no: scaricalo per aprirlo |
 
 Un file oltre i 30 MB non ha anteprima: scaricalo.
 

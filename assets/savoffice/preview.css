@@ -18,7 +18,14 @@
 .pvstage { flex-direction: column; }
 .pvstage:has(.pvload) { position: relative; min-height: 50vh; } .pvload { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .pvload::part(base) { border-radius: 10px; }
 .pvstage > .oview.big { width: min(960px, 100%); max-height: 72vh; overflow: auto; align-self: stretch; padding: 18px; border-radius: 10px; background: color-mix(in oklab, var(--sav-color-text) 6%, var(--sav-color-surface)); }
-.pvstage > .oview.big.osheet { background: #fff; padding: 0; }
+.pvstage .oview.big.osheet { background: #fff; padding: 0; }
+/* a workbook: the sheet, and its tabs under it */
+.pvsheets { width: 100%; display: grid; min-width: 0; border-radius: 10px; overflow: hidden; background: var(--sav-color-surface); } .pvsheets > .oview.big { max-height: 66vh; overflow: auto; text-align: left; }
+.pvtabs { display: flex; gap: .2rem; overflow-x: auto; padding: .35rem .5rem; border-top: 1px solid var(--sav-color-border); }
+.pvtabs button { flex: none; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; border-radius: 8px; padding: .35rem .7rem; background: none; color: var(--sav-color-text-muted); font: 500 .85rem/1.2 var(--sav-font); cursor: pointer; }
+.pvtabs button:hover { background: var(--sav-color-surface-2); } .pvtabs button:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: -2px; }
+.pvtabs button[aria-selected="true"] { background: var(--sav-color-surface-2); color: var(--sav-color-text); font-weight: 600; }
+.pvimg.pvdrawn { background: #fff; border-radius: 10px; }
 .tprev { margin: 0; padding: .55rem .65rem; font: 9px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--sav-color-text-muted); white-space: pre; overflow: hidden; text-align: left; background: var(--sav-color-surface); }
 .dprev { margin: .5rem .9rem 0; padding: .7rem .8rem; background: #fff; color: #222; border-radius: 4px 4px 0 0; box-shadow: 0 2px 8px rgb(0 0 0 / .15); overflow: hidden; font: 7px/1.4 Georgia, serif; text-align: left; }
 .dprev b { display: block; font: 700 9px/1.25 var(--sav-font); margin: .1rem 0 .3rem; } .dprev p { margin: 0 0 .3rem; } .dprev .li::before { content: "• "; }

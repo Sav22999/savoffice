@@ -1,7 +1,15 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.23';
+export const VERSION = '1.2.24';
 
 export const CHANGES = [
+  {
+    v: '1.2.24', date: '2026-12-17', items: [
+      ['The preview also shows Word, Excel, PowerPoint, OpenDocument and RTF files, e-books, calendars, contacts, draw.io diagrams, and the boards, diagrams, notebooks and lists of SavOffice: in My drive, in the Vault and in the files and folders shared with a link. The small ones show their first page on the cards too', 'L’anteprima mostra anche file Word, Excel, PowerPoint, OpenDocument e RTF, e-book, calendari, contatti, diagrammi draw.io, e lavagne, diagrammi, quaderni ed elenchi di SavOffice: in Il mio drive, nel Vault e nei file e nelle cartelle condivisi con un link. Quelli piccoli mostrano la prima pagina anche sulle schede'],
+      ['Documents and books in the preview have their real pages, whole; a workbook has all its sheets, to go through from the tabs at the bottom', 'Nell’anteprima documenti e libri hanno le loro vere pagine, per intero; una cartella di lavoro ha tutti i suoi fogli, da sfogliare con le schede in basso'],
+      ['The Vault previews PDFs and the files of SavOffice too, decrypted in your browser', 'Il Vault mostra in anteprima anche i PDF e i file di SavOffice, decifrati nel tuo browser'],
+      ['Fixed: with SavDrive installed as an app, a file just created opened inside a window of SavDrive; now it opens in its own app', 'Risolto: con SavDrive installata come app, un file appena creato si apriva dentro una finestra di SavDrive; ora si apre nella sua app'],
+    ],
+  },
   {
     v: '1.2.23', date: '2026-12-16', items: [
       ['Two-step verification: in the settings, under Account, you can ask for a second confirmation when you sign in to SavOffice with email and password, with a passkey (fingerprint, face, security key) or the code of an authenticator app. It holds in every app, with recovery codes for when you lose your phone', 'Verifica in due passaggi: nelle impostazioni, in Account, puoi chiedere una seconda conferma quando entri in SavOffice con email e password, con una passkey (impronta, volto, chiave di sicurezza) o il codice di un’app. Vale in tutte le app, con codici di recupero se perdi il telefono'],

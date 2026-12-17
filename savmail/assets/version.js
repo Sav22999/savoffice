@@ -1,7 +1,13 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.2';
+export const VERSION = '1.0.3';
 
 export const CHANGES = [
+  {
+    v: '1.0.3', date: '2026-12-17', items: [
+      ['The preview also shows Word, Excel, PowerPoint, OpenDocument and RTF files, e-books, calendars, contacts, draw.io diagrams, and the boards, diagrams, notebooks and lists of SavOffice: attachments open without downloading them', 'L’anteprima mostra anche file Word, Excel, PowerPoint, OpenDocument e RTF, e-book, calendari, contatti, diagrammi draw.io, e lavagne, diagrammi, quaderni ed elenchi di SavOffice: gli allegati si aprono senza scaricarli'],
+      ['Documents and books in the preview have their real pages, whole; a workbook has all its sheets, to go through from the tabs at the bottom', 'Nell’anteprima documenti e libri hanno le loro vere pagine, per intero; una cartella di lavoro ha tutti i suoi fogli, da sfogliare con le schede in basso'],
+    ],
+  },
   {
     v: '1.0.2', date: '2026-12-17', items: [
       ['A double click on a message opens it in a window of its own, larger, with the same buttons and the same keys. It is also in the right click: «Open in a window»', 'Un doppio clic su un messaggio lo apre in una finestra dedicata, più grande, con gli stessi pulsanti e le stesse scorciatoie. È anche nel clic destro: «Apri in una finestra»'],

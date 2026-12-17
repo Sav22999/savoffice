@@ -53,7 +53,7 @@ Da allora, quando serve aprire il Vault ti viene chiesta subito la passkey. Se l
 ## Metterci dei file e usarli
 
 - [[new]] nel Vault offre [[new-folder]], [[upload]] e [[upload-folder]]; puoi anche trascinare i file sulla pagina. Vengono cifrati prima di lasciare il dispositivo.
-- Immagini, video, musica e testi si aprono nell’anteprima, decifrati nel tuo browser (**Decifrato in questo browser**).
+- Immagini, video, musica, testi, PDF e documenti (di SavOffice, Word, Excel, PowerPoint…) si aprono nell’anteprima, decifrati nel tuo browser (**Decifrato in questo browser**).
 - Il menu [[more]] di un elemento ha: **Apri** o [[preview]], [[rename]], [[move]], [[download]] (una cartella: **Scarica (ZIP)**, creato nel browser, fino a 1,5 GB) ed [[delete-forever]].
 
 > [!note]

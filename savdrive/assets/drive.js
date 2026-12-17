@@ -15,7 +15,7 @@ import { upPanel } from '../../assets/savoffice/uppanel.js';
 import { askClash } from '../../assets/savoffice/upask.js';
 import { PLACES, brand, commands, credit, go, placeHref, prefs, setPrefs, userMenu } from './account.js';
 import { APPS, KINDS, NAMES, appOf, blankFile, openInApp } from './office.js';
-import { APP_PREVIEW, KIT, OFFICE_PREVIEW, SOURCE, isArchive, kindOf, lazyApp, lazyFill } from './preview.js';
+import { APP_PREVIEW, KIT, OFFICE_PREVIEW, SOURCE, cardShows, isArchive, kindOf, lazyApp, lazyFill } from './preview.js';
 import { tempDialog, tempView } from './temp.js';
 import { shareLevels } from '../../assets/savoffice/levels.js';
 import { did, historyDialog, HISTORY_ICON, undoKeys, undoSetup, undoText } from '../../assets/savoffice/undo.js';
@@ -1012,7 +1012,7 @@ export async function home(root, a, b, c) {
       if (k.k === 'image' && x.size < 40e6 && previewOn('images')) return h('span.tic.img', lazyImg(h('img', { alt: '', decoding: 'async' }), () => thumbFor(x.id, x.updated).catch((err) => (canDecode(x.mime, x.name) ? heicThumb(x, can(x, 'write')) : Promise.reject(err))), (im) => im.parentElement?.replaceWith(plainIcon())));
       // a video: its cover (a frame, made at its upload or the first time it is opened), never the video itself; none: its icon
       if (k.k === 'video' && previewOn('images')) return h('span.tic.img.vcov', lazyImg(h('img', { alt: '', decoding: 'async' }), () => thumbFor(x.id, x.updated), (im) => im.parentElement?.replaceWith(plainIcon())), h('span.vplay', { 'aria-hidden': 'true' }, icon('play')));
-      if ((k.k === 'text' && x.size < 20e6 && previewOn('texts')) || (OFFICE_PREVIEW.includes(e) && previewOn('office')) || (isArchive(x.name) && e !== '7z' && previewOn('archives'))) return h('span.tic.cwrap', lazyFill(h('span.tic.cprev', plainIcon()), x), app ? h('span.appbadge', appIcon(app, 22)) : null);
+      if ((k.k === 'text' && x.size < 20e6 && previewOn('texts')) || ((OFFICE_PREVIEW.includes(e) || (k.k !== 'text' && cardShows(x))) && previewOn('office')) || (isArchive(x.name) && e !== '7z' && previewOn('archives'))) return h('span.tic.cwrap', lazyFill(h('span.tic.cprev', plainIcon()), x), app ? h('span.appbadge', appIcon(app, 22)) : null);
     }
     return plainIcon();
   }
@@ -1192,21 +1192,27 @@ export async function home(root, a, b, c) {
     if (!name) return;
     try { const r = await api('folder.create', { name, parent }); did(t('h_folder', { name }), async () => { await api('node.trash', { ids: [r.item.id] }); reload(); }, { icon: 'folder-plus' }); reload(); } catch (e) { fail(e); }
   }
+  /**
+   * SavDrive as an app of its own (SavOffice for the computer, or installed from the browser). There the window of the new
+   * file opens with its address, once the file is there: an empty one opened first would belong to SavDrive, and the app
+   * would then load inside it. A browser needs the empty one: it lets a page open a window only during the click.
+   */
+  const INSTALLED = () => !!window.SavOfficeDesktop || navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some((m) => matchMedia(`(display-mode: ${m})`).matches);
   async function newOffice(k) {
     const x = KINDS[k];
-    let name = null, win = null;
+    let name = null, win = null, after = false;
     await new Promise((res) => {
       const i = h('sav-input', { label: t('name'), value: t(x.k + '_new'), maxlength: 200, autofocus: true });
       const opn = h('sav-switch', { checked: true }, t('open_after', { app: x.name }));
       dialog({ title: t('new_kind', { kind: t(x.k) }), width: '28rem', body: h('div.form', h('div.kindhead', appIcon(x.app, 44), h('div', h('b', x.name), h('small.muted', t('kind_note', { ext: '.' + k })))), i, opn),
-        actions: [{ label: t('cancel') }, { label: t('create'), primary: true, run: () => { const v = i.value.trim(); if (!v) return false; name = v; if (opn.checked) win = window.open('about:blank', '_blank'); return undefined; } }], onclose: res });
+        actions: [{ label: t('cancel') }, { label: t('create'), primary: true, run: () => { const v = i.value.trim(); if (!v) return false; name = v; after = opn.checked; if (after && !INSTALLED()) win = window.open('about:blank', '_blank'); return undefined; } }], onclose: res });
     });
     if (!name) return;
     try {
       const r = await upload(await blankFile(k, name), here(), { conflict: 'rename' });
       if (r.used !== undefined) setSpace(r.used, r.quota, r.parts, r.sub);
       toast(t('created', { name: r.item.name }), 'success');
-      if (win) win.location.href = `../${x.app}/?savdrive=${encodeURIComponent(r.item.id)}`;
+      if (win) win.location.href = `../${x.app}/?savdrive=${encodeURIComponent(r.item.id)}`; else if (after) openInApp({ id: r.item.id, app: x.app });
       load(search.value.trim(), true);
     } catch (e) { win?.close(); fail(e); }
   }

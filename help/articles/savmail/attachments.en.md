@@ -39,10 +39,12 @@ The preview opens in a large window, the same as in [SavDrive](app:savdrive). If
 | Pictures (PNG, JPEG, GIF, WebP, SVG, HEIC, TIFF…) | yes |
 | PDF | yes, the pages one under the other |
 | Video and audio | yes, with the controls to play them |
-| Texts (TXT, CSV, calendars, contacts, .eml messages…) | yes, as plain text |
-| SavOffice files (SavDocuments, SavSpreadsheets, SavPresentations…) | yes, the beginning of the file |
+| Word, Excel, PowerPoint, OpenDocument, RTF, e-books | yes, with the pages, the sheets or the slides (the look may differ a little from the original) |
+| SavOffice files (SavDocuments, SavSpreadsheets, SavPresentations…) | yes |
+| CSV, calendars (ICS) and contacts (VCF) | yes, as a table |
+| Texts (TXT, .eml messages…) | yes, as plain text |
 | Archives (ZIP, 7z, TAR…) | yes, the list of what is inside |
-| Other files (Word documents…) | no: download it to open it |
+| Other files, and documents with a password | no: download it to open it |
 
 A file over 30 MB has no preview: download it.
 

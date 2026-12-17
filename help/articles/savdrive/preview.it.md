@@ -1,9 +1,9 @@
 ---
 title: Guardare i file senza scaricarli
-summary: L’anteprima di immagini, PDF, video, musica, testo, file di SavOffice e archivi, e le anteprime sulle schede.
+summary: L’anteprima di immagini, PDF, video, musica, testo, file Word, Excel, PowerPoint e di SavOffice e archivi, e le anteprime sulle schede.
 category: features
 order: 10
-keywords: anteprima, vedere, aprire, foto, immagine, HEIC, PDF, video, musica, audio, testo, codice, zip, rar, archivio, miniatura
+keywords: anteprima, Word, Excel, PowerPoint, docx, xlsx, pptx, odt, epub, vedere, aprire, foto, immagine, HEIC, PDF, video, musica, audio, testo, codice, zip, rar, archivio, miniatura
 ---
 
 Tocca un file per aprirne l’anteprima in una finestra grande. Le frecce ai lati, oppure [[key:Left]] e [[key:Right]], passano al file prima o dopo nella stessa cartella.
@@ -17,10 +17,16 @@ Tocca un file per aprirne l’anteprima in una finestra grande. Le frecce ai lat
 | Immagini (JPEG, PNG, GIF, WebP, AVIF, HEIC, TIFF…) | L’immagine intera. Le foto HEIC e TIFF si vedono in ogni browser. |
 | PDF | Le pagine, da scorrere. |
 | Video e musica | Un lettore. |
-| Testo, Markdown, CSV, JSON, codice | La prima parte del file. |
-| File di SavOffice | Come inizia il documento, il foglio o la presentazione. Aprilo nella sua app per vederlo tutto. |
+| Documenti di SavDocuments e SavBooks, Word (DOCX, DOC), OpenDocument (ODT), RTF, e-book (EPUB, FB2) | Le pagine, da scorrere. |
+| Fogli di calcolo di SavSpreadsheets, Excel (XLSX, XLS), OpenDocument (ODS), CSV | Le celle; se i fogli sono più di uno, le loro schede in basso. |
+| Presentazioni di SavPresentations, PowerPoint (PPTX, PPT), OpenDocument (ODP) | Le slide, una sotto l’altra. |
+| Lavagne, diagrammi (anche draw.io), quaderni ed elenchi di SavOffice | Il disegno, le pagine o l’elenco. |
+| Calendari (ICS) e contatti (VCF) | Una tabella, con un evento o un contatto per riga. |
+| Testo, Markdown, JSON, codice | La prima parte del file. |
 | ZIP, TAR, TAR.GZ, GZ, RAR | Cosa c’è dentro (nomi, cartelle, dimensioni), letto senza estrarre nulla. |
 | Altri file | La loro icona e **Questo tipo di file non si può mostrare qui: scaricalo per aprirlo.** |
+
+I file Word, Excel, PowerPoint e degli altri programmi li legge l’app di SavOffice che li apre, nel tuo browser: l’aspetto può essere un po’ diverso dall’originale. Dei file molto lunghi si vede la prima parte; oltre i 40 MB, o se sono protetti da password, vanno scaricati.
 
 Sugli archivi: quelli protetti da password mostrano i nomi quando possono; l’elenco di un archivio 7z è compresso e qui non si può leggere. Sono elencate solo le prime 5.000 voci.
 
@@ -38,4 +44,4 @@ Aprire un file nell’anteprima lo mette in **Recenti**.
 
 ## Le anteprime sulle schede
 
-Nella vista **Schede** i file possono mostrare ciò che contengono: una piccola copia delle immagini, la copertina dei video, le prime righe dei testi, la prima pagina dei file di SavOffice, il contenuto degli archivi. Ogni tipo rende le cartelle un po’ più lente da aprire, quindi scegli tu quali in [[menu:Impostazioni > Drive > Anteprime dei file]]. Vedi [Le impostazioni di SavDrive](help:savdrive/settings).
+Nella vista **Schede** i file possono mostrare ciò che contengono: una piccola copia delle immagini, la copertina dei video, le prime righe dei testi, la prima pagina dei file di SavOffice e di quelli Word, Excel e PowerPoint fino a 2 MB, il contenuto degli archivi. Ogni tipo rende le cartelle un po’ più lente da aprire, quindi scegli tu quali in [[menu:Impostazioni > Drive > Anteprime dei file]]. Vedi [Le impostazioni di SavDrive](help:savdrive/settings).
