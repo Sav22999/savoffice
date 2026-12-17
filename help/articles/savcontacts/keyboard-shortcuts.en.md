@@ -23,6 +23,7 @@ To see the shortcuts in the app press [[key:Mod+?]], or open the menu of your pi
 | [[key:Mod+A]] | Select all |
 | [[key:Esc]] | Clear the selection |
 | [[key:Mod+?]] | Keyboard shortcuts |
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Search the actions |
 
 Letters only work together with [[key:Alt+Shift]] (on a Mac ⌥⇧): typing in a field never sets one off by mistake.

@@ -23,6 +23,7 @@ Per vedere le scorciatoie nell’app premi [[key:Mod+?]], oppure apri il menu de
 | [[key:Mod+A]] | Seleziona tutti |
 | [[key:Esc]] | Annulla la selezione |
 | [[key:Mod+?]] | Scorciatoie da tastiera |
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Cerca tra le azioni |
 
 Le lettere funzionano solo insieme ad [[key:Alt+Shift]] (sul Mac ⌥⇧): scrivendo in un campo non succede niente per sbaglio.
