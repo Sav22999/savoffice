@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.30';
+export const VERSION = '1.2.31';
 
 export const CHANGES = [
+  {
+    v: '1.2.31', date: '2026-12-18', items: [
+      ['Extract here: a ZIP is extracted right in the drive by the server, into a folder next to it, without downloading it and uploading the files again', 'Estrai qui: uno ZIP si estrae direttamente nel drive dal server, in una cartella accanto, senza scaricarlo e ricaricare i file'],
+    ],
+  },
   {
     v: '1.2.30', date: '2026-12-17', items: [
       ['Downloads too follow the number of files at the same time chosen in Admin › Settings (before, always two). If the server asks to slow down, they wait and go on by themselves', 'Anche i download seguono il numero di file contemporanei scelto in Admin › Impostazioni (prima erano sempre due). Se il server chiede di rallentare, aspettano e riprendono da soli'],

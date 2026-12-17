@@ -129,6 +129,97 @@ function drawPanel() {
 // a reload or a closed tab while files are uploading: the browser asks first (what is not sent yet would be lost)
 addEventListener('beforeunload', (e) => { if (queue.some(sending) || preps.some((p) => p.state === 'prep')) { e.preventDefault(); e.returnValue = ''; } });
 
+// ------------------------------------------------------------------ ZIP files extracted here by the server (lib/unzip.php)
+
+/** {key, id, name, state: wait | run | done | error, sent, size, files, all, skipped: [[name, why]], nSkipped, folder, stop, note} */
+const unzips = [];
+let unzipping = false, unzipAt = 0, unzipList = false, afterUnzip = null;
+const zpanel = upPanel({ h, icon, iconBtn, btn, t }), zpace = eta({ windowMs: 60000, minMs: 4000 });
+const zlive = (z) => z.state === 'wait' || z.state === 'run';
+const isZip = (x) => x?.kind === 'file' && /\.zip$/i.test(x.name || '') && !x.special && !x.office;
+/** ZIP files of the drive, each extracted into a folder next to it, one after the other, in a panel of their own. */
+function unzipFiles(list) {
+  for (const x of list) if (!unzips.some((z) => z.id === x.id && zlive(z))) unzips.push({ key: 'z' + ++keyN, id: x.id, name: x.name, state: 'wait', sent: 0, size: 0, files: 0, all: 0, skipped: [], nSkipped: 0 });
+  unzipDraw();
+  requestAnimationFrame(() => zpanel.raise());
+  unzipRun();
+}
+function unzipStop(z) {
+  if (z.state === 'wait') { z.state = 'error'; z.note = t('cancelled'); }
+  else if (z.state === 'run') z.stop = true; // the server finishes the file it is on, then stops
+  unzipDraw();
+}
+async function unzipRun() {
+  if (unzipping) return;
+  unzipping = true;
+  try {
+    for (let z; (z = unzips.find((x) => x.state === 'wait'));) {
+      z.state = 'run';
+      unzipDraw();
+      try {
+        const s = await api('unzip.start', { id: z.id });
+        Object.assign(z, { size: s.total, all: s.files, folder: s.folder });
+        afterUnzip?.(); // its folder shows up at once
+        for (;;) {
+          if (z.stop) { await api('unzip.cancel', { job: s.job }).catch(() => {}); break; }
+          const r = await api('unzip.step', { job: s.job });
+          if (r.busy) { await new Promise((ok) => setTimeout(ok, 1500)); continue; } // a step of before is still working
+          Object.assign(z, { sent: r.bytes, files: r.files, all: r.all, nSkipped: r.skipped });
+          if (r.done || r.error) {
+            z.skipped = r.skippedList || [];
+            if (r.folder) z.folder = r.folder;
+            if (r.used !== undefined) setSpace(r.used, r.quota, r.parts, r.sub);
+            if (r.error) { z.state = 'error'; z.note = errText({ code: r.error }); } else z.state = 'done';
+            break;
+          }
+          unzipDraw();
+        }
+      } catch (e) {
+        if (!z.stop) { z.state = 'error'; z.note = e.code === 'quota' && e.data?.quota ? t('err_quota_file', { free: bytes(Math.max(0, e.data.quota - e.data.used)) }) : errText(e); }
+      }
+      if (z.stop) { z.state = 'error'; z.note = t('unzip_stopped'); }
+      unzipDraw();
+      afterUnzip?.();
+    }
+  } finally { unzipping = false; }
+}
+function unzipDraw() {
+  if (!unzips.length) { zpanel.draw(null); unzipAt = 0; unzipList = false; return; }
+  const live = unzips.filter(zlive), done = unzips.filter((z) => z.state === 'done').length;
+  if (live.length && !unzipAt) { unzipAt = Date.now(); zpace.reset(); }
+  if (!live.length) unzipAt = 0;
+  const ok = unzips.filter((z) => z.state !== 'error' || z.files), total = ok.reduce((n, z) => n + z.size, 0), got = ok.reduce((n, z) => n + (z.state === 'done' ? z.size : z.sent), 0);
+  let time = null;
+  if (live.length) {
+    zpace.add(got);
+    const left = live.some((z) => !z.size) ? null : zpace.left(total - got);
+    time = [t('up_elapsed', { t: duration((Date.now() - unzipAt) / 1000) }), left != null ? t('up_left', { t: duration(left) }) : t('up_left_wait')].join(' · ');
+  }
+  const skipped = unzips.flatMap((z) => z.skipped), more = unzips.reduce((n, z) => n + z.nSkipped, 0);
+  zpanel.draw({
+    title: live.length ? t('unzipping', { n: live.length }) : t('unzipped', { n: done }),
+    time,
+    bar: live.length ? { value: got, max: total || 1, variant: 'primary' } : null,
+    actions: live.length ? [{ key: 'stop', label: t('cancel_all'), run: () => unzips.forEach(unzipStop) }] : [{ key: 'close', icon: 'x', label: t('close'), run: () => { unzips.length = 0; unzipDraw(); } }],
+    rows: unzips.map((z) => ({
+      key: z.key, name: z.name, state: z.state, sent: z.sent, size: z.size || 1,
+      icon: z.state === 'done' ? 'check-circle' : z.state === 'error' ? 'alert-circle' : 'file-archive',
+      note: z.state === 'done' ? t('unzip_done', { n: z.files }) + (z.nSkipped ? ' · ' + t('unzip_left_out', { n: z.nSkipped }) : '')
+        : z.state === 'error' ? z.note + (z.files ? ' · ' + t('unzip_done', { n: z.files }) : '')
+          : z.stop ? t('unzip_stopping') : z.state === 'run' && !z.size ? t('unzip_reading') : null,
+      cancel: zlive(z) && !z.stop ? { label: t('cancel'), run: () => unzipStop(z) } : null,
+      act: z.folder && !zlive(z) && (z.state === 'done' || z.files) ? { label: t('open'), run: () => go('#/f/' + z.folder.id) } : null,
+    })),
+    // what was left out, and why (password, another method…)
+    below: more && !live.length ? [{ key: 'skip', sig: more + '|' + unzipList, render: () => [
+      h('div.uskip', h('small.muted', icon('alert-triangle'), ' ', t('unzip_skipped', { n: more })), btn(unzipList ? t('hide') : t('unzip_which'), { size: 'sm', appearance: 'ghost', onclick: () => { unzipList = !unzipList; unzipDraw(); } })),
+      unzipList ? h('ul.uskiplist', skipped.map(([name, why]) => h('li', `${name} — ${t('unzip_why_' + why)}`)), more > skipped.length ? h('li.muted', '…') : null) : null] }] : [],
+  });
+}
+setInterval(() => { if (unzips.some((z) => z.state === 'run')) unzipDraw(); }, 1000);
+// the steps are asked by this page: leaving it stops the extraction (what is done stays), so the browser asks first
+addEventListener('beforeunload', (e) => { if (unzips.some(zlive)) { e.preventDefault(); e.returnValue = ''; } });
+
 /** Files the systems leave in folders (macOS, Windows): never uploaded. */
 const JUNK = /^(\.DS_Store|Thumbs\.db|desktop\.ini|\._.*|\.localized|\.Spotlight-V100|\.Trashes|\.fseventsd)$/i;
 /** items: [{file, folder, name, opts, skip, note}]: they join the files already travelling (in the same panel) */
@@ -620,6 +711,7 @@ export async function home(root, a, b, c) {
       : [chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special) ? ['copy', t('copy'), () => clipTake(chosen, false), { kbd: 'Mod+C' }] : null,
         chosen.every((x) => can(x, 'move') && !x.special) ? ['scissors', t('cut'), () => clipTake(chosen, true), { kbd: 'Mod+X' }] : null,
         chosen.every((x) => x.kind === 'file' && can(x, 'write')) ? ['copy-plus', t('duplicate'), () => chosen.reduce((p, x) => p.then(() => copy(x)), Promise.resolve())] : null,
+        where !== 'trash' && chosen.every((x) => isZip(x) && can(x, 'read')) ? ['file-archive', t(chosen.length > 1 ? 'unzip_n' : 'unzip', { n: chosen.length }), () => unzipFiles(chosen)] : null,
         all('move') ? ['folder-input', t('move'), () => moveDialog(ids)] : null, all('owner') ? [allStar ? 'star-off' : 'star', t(allStar ? 'unstar' : 'star'), () => star(ids, !allStar)] : null,
         all('owner') && !chosen.some((x) => x.special) ? ['send', t('temp_link'), () => tempLinkOf(chosen)] : null, all('read') ? ['download', t('download'), () => downloadAll(chosen)] : null,
         chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && convertible(x)) ? ['arrow-right-left', t('cv_with'), () => convertWith(chosen)] : null,
@@ -701,6 +793,7 @@ export async function home(root, a, b, c) {
     fresh = [];
     draw();
   };
+  afterUnzip = () => { if (alive) load(search.value.trim(), true); };
   afterUpload = (q) => {
     if (!alive) return;
     if (!q) { fresh = []; clearTimeout(freshTimer); freshTimer = 0; load(search.value.trim(), true); return; }
@@ -1114,6 +1207,7 @@ export async function home(root, a, b, c) {
       can(x, 'move') && !x.special ? ['scissors', t('cut'), () => clipTake([x], true), { kbd: 'Mod+X' }] : null,
       x.kind === 'folder' && can(x, 'write') && clipGet() ? ['clipboard-paste', t('paste_here'), () => clipPaste(x.id), { kbd: 'Mod+V' }] : null,
       x.kind === 'file' && can(x, 'write') ? ['copy-plus', t('duplicate'), () => copy(x)] : null,
+      where !== 'trash' && isZip(x) && can(x, 'read') ? ['file-archive', t('unzip'), () => unzipFiles([x])] : null, // into a folder next to it, by the server
       '-',
       // the ways to share, side by side: with people (accounts, each with a level), with a link anyone can open, for a time
       owner ? ['user-plus', t(x.people || x.peopleUp ? 'people_manage' : 'people'), () => peopleDialog(x)] : null, // already shared, here or from a folder above: «Manage people and levels»
@@ -1558,11 +1652,12 @@ export async function home(root, a, b, c) {
         appFor(f) && live ? primary(t('open_in', { app: NAMES[appFor(f)] }), { size: 'sm', icon: 'external-link', onclick: () => openApp(f) }) : null,
         pdf(f) ? primary(t('pdf_open'), { size: 'sm', icon: 'external-link', onclick: () => openPdf(f) }) : null,
         live && canEditMedia(f) ? btn(h('span.lbl', t('edit_media')), { size: 'sm', icon: 'sliders-horizontal', label: t(kindOf(f).k === 'video' ? 'edit_video' : 'edit_image'), onclick: () => editMedia(f, d) }) : null,
+        live && isZip(f) && can(f, 'read') ? btn(h('span.lbl', t('unzip')), { size: 'sm', icon: 'file-archive', label: t('unzip'), onclick: () => { d.hide(); unzipFiles([f]); } }) : null,
         btn(t('download'), { size: 'sm', icon: 'download', onclick: () => download(f) }),
         can(f, 'delete') && live ? btn(t('to_trash'), { size: 'sm', icon: 'trash', variant: 'danger', appearance: 'outline', onclick: () => { d.hide(); trash([f.id]); } }) : null,
         live ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', square: true, size: 'sm' }), () => menuOf(f), { placement: 'top-end', label: f.name }) : null],
       menu: (f, d) => [appFor(f) && live ? ['external-link', t('open_in', { app: NAMES[appFor(f)] }), () => openApp(f)] : null, pdf(f) ? ['external-link', t('pdf_open'), () => openPdf(f)] : null,
-        live && can(f, 'read') && convertible(f) ? ['arrow-right-left', t('cv_with'), () => convertWith([f])] : null, live && can(f, 'read') && compressible(f) ? ['shrink', t('cp_with'), () => compressWith([f])] : null, ['download', t('download'), () => download(f)], 'nav',
+        live && can(f, 'read') && convertible(f) ? ['arrow-right-left', t('cv_with'), () => convertWith([f])] : null, live && can(f, 'read') && compressible(f) ? ['shrink', t('cp_with'), () => compressWith([f])] : null, live && isZip(f) && can(f, 'read') ? ['file-archive', t('unzip'), () => { d.hide(); unzipFiles([f]); }] : null, ['download', t('download'), () => download(f)], 'nav',
         ...(can(f, 'delete') && live ? ['-', ['trash', t('to_trash'), () => { d.hide(); trash([f.id]); }, { danger: true }]] : []), '-', ['x', t('close'), () => d.hide()]],
     });
   }
@@ -1580,5 +1675,5 @@ export async function home(root, a, b, c) {
   const onBack = () => { if (!document.hidden) recentAgain(); };
   addEventListener('visibilitychange', onBack); addEventListener('focus', onBack);
   const liveIv = setInterval(() => { if (!document.hidden) recentAgain(); }, 15000);
-  return () => { alive = false; stopDrop?.(); removeEventListener('savoffice-home', onHome); clearTimeout(liveT); clearInterval(liveIv); stopTabs(); removeEventListener('visibilitychange', onBack); removeEventListener('focus', onBack); afterUpload = null; spaceBox = null; removeEventListener('keydown', onKey); removeEventListener('paste', onPaste); removeEventListener('copy', onCopy); removeEventListener('cut', onCopy); page.removeEventListener('contextmenu', onMenu); document.querySelector('.ctxm')?.remove(); };
+  return () => { alive = false; stopDrop?.(); removeEventListener('savoffice-home', onHome); clearTimeout(liveT); clearInterval(liveIv); stopTabs(); removeEventListener('visibilitychange', onBack); removeEventListener('focus', onBack); afterUpload = null; afterUnzip = null; spaceBox = null; removeEventListener('keydown', onKey); removeEventListener('paste', onPaste); removeEventListener('copy', onCopy); removeEventListener('cut', onCopy); page.removeEventListener('contextmenu', onMenu); document.querySelector('.ctxm')?.remove(); };
 }

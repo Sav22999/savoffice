@@ -28,7 +28,7 @@ Press a file to open its preview in a large window. The arrows on the sides, or 
 
 Word, Excel, PowerPoint and other programs’ files are read by the SavOffice app that opens them, in your browser: the look may differ a little from the original. Of very long files the first part is shown; above 40 MB, or with a password, they have to be downloaded.
 
-About archives: archives with a password show the names when they can; the list of a 7z archive is compressed and cannot be read here. Only the first 5,000 entries are listed.
+About archives: archives with a password show the names when they can; the list of a 7z archive is compressed and cannot be read here. Only the first 5,000 entries are listed. A ZIP can also be extracted in SavDrive with **Extract here** (see [Extract a ZIP](help:savdrive/extract-zip)).
 
 ## The buttons at the bottom
 

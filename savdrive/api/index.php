@@ -1449,6 +1449,23 @@ switch ($r) {
         }
         send_json(['ok' => true, 'archive' => $list]);
 
+    case 'unzip.start':
+        // A ZIP extracted here by the server (lib/unzip.php), into a folder next to it: who can read it and add there
+        $u = writer();
+        require_once __DIR__ . '/../lib/unzip.php';
+        send_json(['ok' => true] + unzip_start($u, reach_node($u, body()['id'] ?? '', 'read', 'file')));
+
+    case 'unzip.step':
+        $u = writer();
+        require_once __DIR__ . '/../lib/unzip.php';
+        send_json(['ok' => true] + unzip_step($u, body()['job'] ?? ''));
+
+    case 'unzip.cancel':
+        $u = writer();
+        require_once __DIR__ . '/../lib/unzip.php';
+        unzip_cancel($u, body()['job'] ?? '');
+        send_json(['ok' => true]);
+
     case 'file.heads':
         // ?ids=a,b,c (at most 20): what the cards show of many files in one request, so the hosting never sees a burst of
         // requests. For each id: {b64, whole} (the beginning of a text file, or a whole file of SavOffice up to 3 MB),

@@ -28,7 +28,7 @@ Tocca un file per aprirne l’anteprima in una finestra grande. Le frecce ai lat
 
 I file Word, Excel, PowerPoint e degli altri programmi li legge l’app di SavOffice che li apre, nel tuo browser: l’aspetto può essere un po’ diverso dall’originale. Dei file molto lunghi si vede la prima parte; oltre i 40 MB, o se sono protetti da password, vanno scaricati.
 
-Sugli archivi: quelli protetti da password mostrano i nomi quando possono; l’elenco di un archivio 7z è compresso e qui non si può leggere. Sono elencate solo le prime 5.000 voci.
+Sugli archivi: quelli protetti da password mostrano i nomi quando possono; l’elenco di un archivio 7z è compresso e qui non si può leggere. Sono elencate solo le prime 5.000 voci. Uno ZIP si può anche estrarre in SavDrive con **Estrai qui** (vedi [Estrarre uno ZIP](help:savdrive/extract-zip)).
 
 ## I pulsanti in basso
 

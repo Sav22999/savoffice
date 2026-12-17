@@ -17,7 +17,7 @@ In quest’ordine:
 - **Apri** una cartella; [[preview]] di un file; [[icon:external-link|Apri in SavDocuments]] (o in un’altra app) per i file di SavOffice; [[icon:external-link|Visualizza o modifica in SavPdfs]] per un PDF.
 - **Mostra nella sua cartella**, in Recenti, Speciali e nei risultati della ricerca.
 - [[rename]], [[icon:sliders-horizontal|Modifica l’immagine]] o **Modifica il video** (vedi [Modificare immagini e video](help:savdrive/edit-media)), [[icon:palette|Colore]] (cartelle), [[icon:star|Aggiungi agli speciali]] o **Togli dagli speciali**.
-- [[icon:folder-input|Sposta]], [[copy]], [[cut]], **Incolla qui** (su una cartella, dopo una copia o un taglio), [[icon:copy-plus|Duplica]] (file).
+- [[icon:folder-input|Sposta]], [[copy]], [[cut]], **Incolla qui** (su una cartella, dopo una copia o un taglio), [[icon:copy-plus|Duplica]] (file), [[icon:file-archive|Estrai qui]] (ZIP, vedi [Estrarre uno ZIP](help:savdrive/extract-zip)).
 - [[icon:user-plus|Condividi con persone]] (o **Gestisci persone e livelli**), [[icon:link|Condividi con un link]] (o **Gestisci il link**), [[icon:send|Link temporaneo]], [[comments]].
 - [[download]] (una cartella: **Scarica (ZIP)**), [[icon:info|Informazioni]].
 - [[to-trash]], per ultimo.
