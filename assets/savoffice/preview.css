@@ -37,7 +37,7 @@
 .pslide { position: relative; width: 86%; margin: auto; background: #fff; color: #222; border-radius: 4px; box-shadow: 0 2px 8px rgb(0 0 0 / .18); overflow: hidden; container-type: inline-size; align-self: center; justify-self: center; }
 .pslide span { position: absolute; overflow: hidden; line-height: 1.15; font-family: var(--sav-font); } .pslide span.ttl { font-weight: 700; }
 .pslide.big { width: min(60rem, 100%); }
-.pvnote { text-align: center; margin: .6rem 0 0; font-size: .85rem; }
+.pvnote { text-align: center; margin: .75rem 1.2rem .85rem; font-size: .85rem; line-height: 1.4; } .pvnote:empty { display: none; } .arcv .pvnote { margin: 0; }
 /* what is inside an archive: the window (a tree) and the cards (the first names) */
 .arcv { align-self: stretch; width: 100%; display: grid; gap: .6rem; padding: 1rem; text-align: left; }
 .arc-h { display: flex; align-items: center; gap: .7rem; } .arc-h .tic { font-size: 2rem; } .arc-h > div { display: grid; gap: .1rem; min-width: 0; }

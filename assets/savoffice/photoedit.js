@@ -32,7 +32,7 @@ const tx = words({
   f_none: ['Original', 'Originale'], f_vivid: ['Vivid', 'Vivido'], f_warm: ['Warm', 'Caldo'], f_cool: ['Cool', 'Freddo'], f_fade: ['Faded', 'Sbiadito'], f_mono: ['Black and white', 'Bianco e nero'], f_noir: ['Noir', 'Noir'], f_sepia: ['Sepia', 'Seppia'],
   left: ['Rotate left', 'Ruota a sinistra'], right: ['Rotate right', 'Ruota a destra'], mirror: ['Mirror', 'Specchia'], flip: ['Flip upside down', 'Capovolgi'], straight: ['Straighten', 'Raddrizza'],
   free: ['Free', 'Libero'], original: ['Original', 'Originale'],
-  pen: ['Pen', 'Penna'], marker: ['Highlighter', 'Evidenziatore'], text: ['Text', 'Testo'], colour: ['Colour', 'Colore'], size: ['Size', 'Dimensione'],
+  pen: ['Pen', 'Penna'], marker: ['Highlighter', 'Evidenziatore'], text: ['Text', 'Testo'], colour: ['Colour', 'Colore'], other: ['Another colour', 'Un altro colore'], size: ['Size', 'Dimensione'],
   undo: ['Undo the last one', 'Annulla l’ultimo'], clear: ['Remove all', 'Togli tutto'], words: ['Words to write', 'Testo da scrivere'], words_tip: ['Write the words, then touch the picture where they go: keep the finger down to move them.', 'Scrivi il testo, poi tocca l’immagine nel punto in cui va: tieni premuto per spostarlo.'],
   words_first: ['Write the words first', 'Scrivi prima il testo'],
   copy: ['Save as a copy', 'Salva una copia'], replace: ['Replace the original', 'Sostituisci l’originale'], suffix: ['edited', 'modificata'],
@@ -329,10 +329,19 @@ export function editImage({ name, mime, open, save, canReplace = true, errText }
       const field = el('sav-input', { label: tx('words'), value: pen.text, maxlength: 120, size: 'sm' });
       field.addEventListener('input', () => { pen.text = field.value; });
       field.addEventListener('keydown', (e) => e.stopPropagation());
+      // any other colour: the picker of SavComponents, only its swatch (the tools are not drawn again while it is open)
+      const any = el('sav-color-picker', { class: 'so-ed-any', compact: true, picker: 'custom', size: 'sm', 'sheet-on-mobile': true, value: pen.colour, title: tx('other'), 'aria-label': tx('other'), 'data-on': INKS.includes(pen.colour) ? null : '' });
+      for (const ev of ['input', 'change']) any.addEventListener(ev, () => {
+        const v = String(any.value || '').toLowerCase();
+        if (!/^#[0-9a-f]{6}$/.test(v)) return;
+        pen.colour = v;
+        any.toggleAttribute('data-on', !INKS.includes(v));
+        any.parentNode?.querySelectorAll('.so-ed-ink').forEach((b) => b.setAttribute('aria-pressed', String(b.title === v)));
+      });
       tools.replaceChildren(el('div', { class: 'so-ed-stack' },
         el('div', { class: 'so-ed-line apart' },
           el('div', { class: 'so-ed-line' }, tool('pen', tx('pen'), () => set('tool', 'pen'), pen.tool === 'pen'), tool('marker', tx('marker'), () => set('tool', 'marker'), pen.tool === 'marker'), tool('text', tx('text'), () => set('tool', 'text'), pen.tool === 'text')),
-          el('div', { class: 'so-ed-inks', role: 'group', 'aria-label': tx('colour') }, INKS.map((c) => el('button', { type: 'button', class: 'so-ed-ink', style: `background:${c}`, title: c, 'aria-label': tx('colour') + ' ' + c, 'aria-pressed': String(pen.colour === c), onclick: () => set('colour', c) }))),
+          el('div', { class: 'so-ed-inks', role: 'group', 'aria-label': tx('colour') }, INKS.map((c) => el('button', { type: 'button', class: 'so-ed-ink', style: `background:${c}`, title: c, 'aria-label': tx('colour') + ' ' + c, 'aria-pressed': String(pen.colour === c), onclick: () => set('colour', c) })), any),
           el('div', { class: 'so-ed-line so-ed-end' }, tool('undo', tx('undo'), () => { st.marks.pop(); draw(); }), tool('clear', tx('clear'), () => { st.marks = []; draw(); }))),
         el('div', { class: 'so-ed-sliders two' }, range(tx('size'), pen.tool === 'text' ? 'text' : pen.tool, pen.size, 1, 100, 1, (v) => { pen.size = v; }), pen.tool === 'text' ? field : null),
         pen.tool === 'text' ? el('p', { class: 'so-ed-note' }, el('sav-icon', { name: 'so-e-info' }), el('span', {}, tx('words_tip'))) : null));

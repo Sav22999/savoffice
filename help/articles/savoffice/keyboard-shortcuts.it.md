@@ -14,6 +14,7 @@ In questa guida [[key:Mod]] è [[key:Ctrl]] su Windows e Linux e ⌘ sul Mac.
 
 | Tasti | Cosa fa |
 |---|---|
+| [[key:Mod+F]] | va alla ricerca dell’app, o a **Trova** negli editor; premuto di nuovo nel campo di ricerca apre quella del browser |
 | [[key:Mod+J]] | [Cerca un comando](help:savoffice/command-search) |
 | [[key:Mod+?]] | l’elenco delle scorciatoie dell’app |
 | [[key:Mod+Z]] | annulla l’ultima azione su liste e schede ([Annullare](help:savoffice/undo-recent)) |

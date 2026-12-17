@@ -14,6 +14,7 @@ In this guide [[key:Mod]] is [[key:Ctrl]] on Windows and Linux and ⌘ on the Ma
 
 | Keys | What it does |
 |---|---|
+| [[key:Mod+F]] | goes to the search of the app, or to **Find** in the editors; pressed again in the search field, it opens the one of the browser |
 | [[key:Mod+J]] | [Search a command](help:savoffice/command-search) |
 | [[key:Mod+?]] | the list of the app’s shortcuts |
 | [[key:Mod+Z]] | undoes the last action on lists and cards ([Undo](help:savoffice/undo-recent)) |

@@ -62,7 +62,8 @@ const CSS = `
 .so-ed-filter[aria-pressed="true"] canvas { outline-color: var(--sav-color-primary); }
 .so-ed-filter[aria-pressed="true"] { color: var(--sav-color-primary); font-weight: 600; }
 .so-ed-filter:focus-visible canvas { outline-color: var(--sav-color-focus, var(--sav-color-primary)); }
-.so-ed-inks { display: flex; flex-wrap: wrap; gap: .35rem; }
+.so-ed-inks { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.so-ed-any { border-radius: 10px; } .so-ed-any[data-on] { box-shadow: 0 0 0 2px var(--sav-color-primary); }
 .so-ed-ink { width: 1.7rem; height: 1.7rem; border-radius: 50%; border: 2px solid var(--sav-color-surface, #fff); box-shadow: 0 0 0 1px var(--sav-color-border); padding: 0; cursor: pointer; }
 .so-ed-ink[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sav-color-primary); }
 .so-ed-note { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: .5rem; align-items: start; margin: 0; font-size: .86rem; color: var(--sav-color-text-muted); }
