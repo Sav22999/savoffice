@@ -1,7 +1,14 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.25';
+export const VERSION = '1.2.26';
 
 export const CHANGES = [
+  {
+    v: '1.2.26', date: '2026-12-17', items: [
+      ['Fixed: with many downloads and a browser that asks where to save each one, only the first was saved. Now they are saved one at a time: the next question comes when you have answered the one before', 'Corretto: con più download e un browser che chiede dove salvare ogni file, veniva salvato solo il primo. Ora si salvano uno alla volta: la domanda successiva arriva quando hai risposto a quella prima'],
+      ['A panel for the downloads, like the one of the uploads: what each file has received, how long is left, Cancel for one or for all, Try again after an error (a file goes on from where it was) and Save again', 'Un pannello per i download, come quello dei caricamenti: quanto è arrivato di ogni file, il tempo rimasto, Annulla per uno o per tutti, Riprova dopo un errore (un file riprende da dove era) e Salva di nuovo'],
+      ['The panel is there also for the Vault and for who opens a link to a file, a folder or temporary files', 'Il pannello c’è anche per il Vault e per chi apre il link di un file, di una cartella o di file temporanei'],
+    ],
+  },
   {
     v: '1.2.25', date: '2026-12-17', items: [
       ['Fixed: a file renamed from its preview kept the old name in the title of the window, and «Rename» started again from that one. The star and the other things changed from there show at once too', 'Corretto: un file rinominato dalla sua anteprima teneva il nome vecchio nel titolo della finestra, e «Rinomina» ripartiva da quello. Anche la stella e le altre cose cambiate da lì si vedono subito'],

@@ -12,6 +12,7 @@ import { videoCover } from '../../assets/savoffice/cover.js';
 import { canDecode, decodeJpeg } from '../../assets/savoffice/decode.js';
 import { slots } from '../../assets/savoffice/slots.js';
 import { upPanel } from '../../assets/savoffice/uppanel.js';
+import { down } from './down.js';
 import { askClash } from '../../assets/savoffice/upask.js';
 import { PLACES, brand, commands, credit, go, placeHref, prefs, setPrefs, userMenu } from './account.js';
 import { APPS, KINDS, NAMES, appOf, blankFile, openInApp } from './office.js';
@@ -1150,29 +1151,11 @@ export async function home(root, a, b, c) {
     if (x.kind === 'folder') return go('#/f/' + x.id);
     preview(x); // every file opens its preview first; "Open in …" (a PDF: «View or edit in SavPdfs»), download and the rest are there
   }
-  // a file as it is; a folder as a ZIP made by the server (lib/zipstream.php), after asking whether it can be made
-  // a file as it is; a folder as a ZIP made by the server (lib/zipstream.php), after asking whether it can be made.
-  // quiet: no message for each one (downloadAll says it once)
-  const download = async (x, quiet = false) => {
-    let href = fileUrl(x.id), name = x.name;
-    if (x.kind === 'folder') {
-      try { await api('folder.zip', undefined, { id: x.id, check: 1 }); } catch (e) { toast((e.code === 'empty' ? t('zip_empty') : e.code === 'too_big' ? t('zip_too_big') : errText(e)) + ' (' + x.name + ')', 'danger'); return false; }
-      href = `api/?r=folder.zip&id=${encodeURIComponent(x.id)}`;
-      name = x.name + '.zip';
-      if (!quiet) toast(t('zip_started'), 'neutral');
-    }
-    const a = h('a', { href, download: name }); document.body.append(a); a.click(); a.remove();
-    return true;
-  };
-  /** Everything chosen: one download each (files as they are, folders as ZIP), a little apart so the browser lets them all start. */
-  const downloadAll = async (list) => {
-    if (list.length === 1) return download(list[0]);
-    toast(t('downloads_n', { n: list.length }), 'neutral', { duration: 6000 });
-    for (const [i, x] of list.entries()) {
-      if (i) await new Promise((r) => setTimeout(r, 900));
-      await download(x, true);
-    }
-  };
+  // files as they are, folders as a ZIP made by the server (lib/zipstream.php): all in the panel of the downloads, which
+  // saves them one at a time (the browser may ask where each one goes)
+  const down1 = (x) => (x.kind === 'folder' ? { name: x.name + '.zip', url: `api/?r=folder.zip&id=${encodeURIComponent(x.id)}`, zip: true } : { name: x.name, url: fileUrl(x.id), size: x.size, mime: x.mime });
+  const downloadAll = (list) => down(...list.map(down1));
+  const download = (x) => down(down1(x));
   // temporary links (assets/temp.js): files uploaded only for the link, or files and folders of the drive
   const spaceOf = (r) => { if (r && r.used !== undefined) setSpace(r.used, r.quota, r.parts, r.sub); };
   const afterTemp = (r) => { spaceOf(r); if (where === 'temp') load('', true); };

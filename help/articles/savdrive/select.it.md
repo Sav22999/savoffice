@@ -25,7 +25,7 @@ La testata della cartella diventa una barra che dice quanti elementi sono scelti
 
 | Pulsante | Cosa fa |
 |---|---|
-| [[download]] | Un download per ciascuno; le cartelle come ZIP. Se il browser lo chiede, consenti i download multipli. |
+| [[download]] | Un file per ciascuno, le cartelle come ZIP, nel pannello dei download; si salvano uno alla volta. Se il browser lo chiede, consenti i download multipli. |
 | [[icon:user-plus]] **Condividi con persone** | Solo quando è scelto un elemento. |
 | [[icon:link]] **Condividi con un link** | Solo quando è scelto un elemento. |
 | [[move]] | Apre la finestra per scegliere dove. |

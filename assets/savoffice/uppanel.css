@@ -1,5 +1,7 @@
-/* SavOffice — the panel of the uploads (uppanel.js), the same in SavDrive, SavPhotos and SavPdfs. */
-.upanel { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 60; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom)); overflow: auto; overscroll-behavior: contain; --sav-card-padding: .8rem .9rem; }
+/* SavOffice — the panel of the uploads and the one of the downloads (uppanel.js), the same in every app. */
+.upanels { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 60; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: .6rem; }
+.upanels[popover] { inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; }
+.upanel { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; --sav-card-padding: .8rem .9rem; }
 .upanel [hidden] { display: none !important; }
 .upanel .uhead { display: flex; align-items: center; gap: .5rem; }
 .upanel .utitle { display: grid; gap: .1rem; min-width: 0; }
@@ -38,7 +40,7 @@
 .upanel .uacts2 { display: flex; flex-wrap: wrap; gap: .4rem; }
 
 /* phones and tablets: over the bar at the bottom of every app (SavOffice.bottomNav, up to 900px) */
-@media (max-width: 900px) { .upanel { bottom: calc(4.8rem + env(safe-area-inset-bottom)); max-height: calc(100dvh - 9rem - env(safe-area-inset-bottom)); overflow: auto; } }
+@media (max-width: 900px) { .upanels { bottom: calc(4.8rem + env(safe-area-inset-bottom)); max-height: calc(100dvh - 9rem - env(safe-area-inset-bottom)); } }
 .upanel .uinfo > small { font-size: .76rem; color: var(--sav-color-text-muted); }
 
 /* before an upload, what is already there (upask.js) */

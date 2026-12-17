@@ -25,7 +25,7 @@ The head of the folder turns into a bar that says how many are chosen, with the 
 
 | Button | What it does |
 |---|---|
-| [[download]] | One download each; folders as ZIP. If the browser asks, allow multiple downloads. |
+| [[download]] | One file each, folders as ZIP, in the panel of the downloads; they are saved one at a time. If the browser asks, allow multiple downloads. |
 | [[icon:user-plus]] **Share with people** | Only when one thing is chosen. |
 | [[icon:link]] **Share with a link** | Only when one thing is chosen. |
 | [[move]] | Opens the window to choose where. |

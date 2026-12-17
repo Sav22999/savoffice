@@ -11,6 +11,7 @@ import { getLang, t } from './i18n.js';
 import { S, api, upload } from './store.js';
 import { brand, credit, langButton, reportDialog, userMenu } from './account.js';
 import { duration, kindOf } from './drive.js';
+import { down } from './down.js';
 
 export const tempLink = (tok) => new URL(`#/t/${tok}`, location.href.split('#')[0]).href;
 const tmpUrl = (r, tok, k, i) => `api/?r=${r}&t=${encodeURIComponent(tok)}${k ? '&k=' + encodeURIComponent(k) : ''}${i ? '&i=' + i : ''}`;
@@ -258,14 +259,15 @@ export async function tempPage(root, tok) {
   }
   const one = f.items.length === 1 ? f.items[0] : null;
   const name = one ? one.name : t('temp_n_files', { n: f.files });
-  const dl = (href, fname) => { const a = h('a', { href, download: fname || '' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => refresh(), 2500); };
+  // (the number of downloads left is read again once the file has arrived)
+  const dl = (url, x) => down({ name: x ? x.name + (x.kind === 'folder' ? '.zip' : '') : t('temp_n_files', { n: f.files }) + '.zip', url, size: x ? x.size : f.size, zip: !x || x.kind === 'folder', after: () => refresh() });
   const refresh = async () => { try { const g = await api('tmp.info', undefined, { t: tok, k: key || undefined }); if (g.left !== f.left) tempPage(root, tok); } catch { tempPage(root, tok); } };
   const k = one ? kindOf(one) : { ic: 'send', c: '#0a6fb0' };
   const main = one
-    ? primary(one.kind === 'folder' ? t('temp_download_zip') : t('download'), { icon: 'download', size: 'lg', block: true, onclick: () => dl(tmpUrl('tmp.get', tok, key, one.id), one.kind === 'folder' ? one.name + '.zip' : one.name) })
+    ? primary(one.kind === 'folder' ? t('temp_download_zip') : t('download'), { icon: 'download', size: 'lg', block: true, onclick: () => dl(tmpUrl('tmp.get', tok, key, one.id), one) })
     : f.zip ? primary(t('temp_download_all'), { icon: 'download', size: 'lg', block: true, onclick: () => dl(tmpUrl('tmp.zip', tok, key)) }) : null;
   const rows = !one || one.kind === 'folder' ? h('div.tplist', f.items.map((x) => {
-    const kk = kindOf(x), get = () => dl(tmpUrl('tmp.get', tok, key, x.id), x.kind === 'folder' ? x.name + '.zip' : x.name), label = x.kind === 'folder' ? t('temp_download_zip') : t('download');
+    const kk = kindOf(x), get = () => dl(tmpUrl('tmp.get', tok, key, x.id), x), label = x.kind === 'folder' ? t('temp_download_zip') : t('download');
     const r = h('div.tprow', { 'aria-label': x.name }, h('span.tic', { style: `--fc:${kk.c}` }, icon(kk.ic)), h('div.tpn', h('b', { title: x.name }, x.name), h('small.muted', x.kind === 'folder' ? `${t('temp_files_n', { n: x.files })} · ${bytes(x.size)}` : bytes(x.size))),
       one ? null : iconBtn('download', label, get));
     if (!one) r.soMenu = () => [['download', label, get]]; // the right button on it (app.js): its download

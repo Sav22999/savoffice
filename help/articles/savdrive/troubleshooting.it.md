@@ -54,7 +54,14 @@ Tieni aperta la pagina finché il pannello dei caricamenti non ha finito ([Caric
 
 ## Scaricare tanti file insieme
 
-Ogni file scelto si scarica a parte, le cartelle come ZIP. Se il browser chiede di permettere più download, consentilo.
+Ogni file scelto si scarica a parte, le cartelle come ZIP. Il pannello in basso a destra mostra quanto è arrivato di ciascuno:
+
+- i file si salvano **uno alla volta**. Se il browser chiede dove salvarli, rispondi per il primo e arriva la domanda per il successivo;
+- se hai chiuso una domanda per sbaglio, premi **Salva di nuovo** accanto al file;
+- dopo un errore, **Riprova** ricomincia quel download;
+- se il browser chiede di permettere più download, consentilo.
+
+Tieni aperta la pagina finché i download non sono finiti.
 
 ## Il PIN del Vault
 

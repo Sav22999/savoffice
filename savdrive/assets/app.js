@@ -82,8 +82,8 @@ async function route() {
   }
 }
 
-/** A download started from a menu (as the buttons of the pages of a link do with their href and download). */
-const dl = (href, name) => { const a = h('a', { href, download: name || '' }); document.body.append(a); a.click(); a.remove(); };
+/** What is downloaded from the pages of a link: in the panel of the downloads (down.js), read only when it is needed. */
+const dl = async (url, name, size = 0, zip = false) => { const { down } = await import('./down.js'); down({ name, url, size, zip }); };
 
 /** A file or a folder shared with a link: anyone can see it and download it, with or without an account. */
 const pubHeader = () => h('header.htop', brand(S.user ? '#/' : '#/welcome'), h('div.spacer'), S.user ? userMenu() : [langButton(), btn(t('sign_in'), { appearance: 'outline', href: '#/signin' })]);
@@ -125,10 +125,10 @@ async function shared(tok, sub = '') {
   const untilLeft = f.until ? h('b.pubuntil-left') : null;
   const untilBar = f.until ? h('div.pubuntil', icon('clock'), h('span', t('emb_until', { date: when(f.until) })), untilLeft) : null;
   const report = ['flag', t('rep_link'), () => reportDialog(tok)];
-  const pubMain = h('main.pubm', { 'aria-label': f.name }, h('div.pubhead', h('div', h('h1', f.name), h('p.muted', t('pub_by', { name: f.owner, size: bytes(f.size) }))), h('span.grow'), btn(t('rep_link'), { icon: 'flag', appearance: 'ghost', size: 'sm', title: t('rep_link'), onclick: () => reportDialog(tok) }), primary(t('download'), { icon: 'download', href: pubUrl(tok), download: f.name })),
+  const pubMain = h('main.pubm', { 'aria-label': f.name }, h('div.pubhead', h('div', h('h1', f.name), h('p.muted', t('pub_by', { name: f.owner, size: bytes(f.size) }))), h('span.grow'), btn(t('rep_link'), { icon: 'flag', appearance: 'ghost', size: 'sm', title: t('rep_link'), onclick: () => reportDialog(tok) }), primary(t('download'), { icon: 'download', onclick: () => dl(pubUrl(tok), f.name, f.size) })),
       untilBar, f.desc ? h('p.pubdesc.muted', f.desc) : null, h('div.pubview', view));
   // the right button on the page: what its buttons do
-  pubMain.soMenu = () => [['download', t('download'), () => dl(pubUrl(tok), f.name)], '-', report];
+  pubMain.soMenu = () => [['download', t('download'), () => dl(pubUrl(tok), f.name, f.size)], '-', report];
   put(root, h('div.home.pubp', pubHeader(), pubMain, credit()));
   document.title = f.name + ' – SavDrive';
   if (f.until) {
@@ -168,7 +168,7 @@ async function folderPage(tok, info) {
   const files = items.filter((x) => x.kind === 'file');
   const nItems = (n) => t(n === 1 ? 'n_items_1' : 'n_items', { n });
   const zipOk = (x) => x.count > 0 && x.size < 4e9; // a folder inside it: the server checks again (pub.zip)
-  const dlBtn = (href, name, label) => h('sav-tooltip', { content: label, delay: 350 }, h('sav-button', { icon: 'download', label, href, download: name, appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }));
+  const dlBtn = (url, name, label, size, zip) => h('sav-tooltip', { content: label, delay: 350 }, h('sav-button', { icon: 'download', label, onclick: () => dl(url, name, size, zip), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }));
   const plain = (x) => { const k = kindOf(x); return x.app ? h('span.tic.app', h('img', { src: `../${x.app}/icons/favicon.svg`, alt: '', width: 26, height: 26 })) : h('span.tic', { style: `--fc:${k.c}` }, icon(k.ic)); };
   const thumb = (x) => {
     if (x.kind === 'folder') return h('span.fic', { style: '--fc:#5f7d95' }, icon('folder'));
@@ -181,12 +181,12 @@ async function folderPage(tok, info) {
     x.kind === 'folder'
       ? h('a.pfn', { href: addr(x.id) }, h('b', { title: x.name }, x.name), h('small.muted', x.count ? `${nItems(x.count)} · ${bytes(x.size)}` : t('folder_empty')))
       : h('button.pfn', { type: 'button', onclick: () => preview(x) }, h('b', { title: x.name }, x.name), h('small.muted', `${bytes(x.size)} · ${when(x.updated)}`)),
-    x.kind === 'file' ? dlBtn(pubUrl(tok, false, x.id), x.name, t('download')) : zipOk(x) ? dlBtn(pubZip(tok, x.id), x.name + '.zip', t('download_zip')) : null), x);
+    x.kind === 'file' ? dlBtn(pubUrl(tok, false, x.id), x.name, t('download'), x.size) : zipOk(x) ? dlBtn(pubZip(tok, x.id), x.name + '.zip', t('download_zip'), 0, true) : null), x);
   // the right button on a file or a folder of the link: open it, download it
   const menuOn = (n, x) => {
     n.soMenu = () => x.kind === 'folder'
-      ? [['folder-open', t('open'), () => { location.hash = addr(x.id); }], zipOk(x) ? ['download', t('download_zip'), () => dl(pubZip(tok, x.id), x.name + '.zip')] : null]
-      : [['eye', t('preview'), () => preview(x)], ['download', t('download'), () => dl(pubUrl(tok, false, x.id), x.name)]];
+      ? [['folder-open', t('open'), () => { location.hash = addr(x.id); }], zipOk(x) ? ['download', t('download_zip'), () => dl(pubZip(tok, x.id), x.name + '.zip', 0, true)] : null]
+      : [['eye', t('preview'), () => preview(x)], ['download', t('download'), () => dl(pubUrl(tok, false, x.id), x.name, x.size)]];
     return n;
   };
   const crumbs = info.path.length > 1 ? h('sav-breadcrumb.crumbs.pubcrumbs', { label: t('path') }, info.path.map((p, i) => h('sav-breadcrumb-item', { href: i === info.path.length - 1 ? null : addr(p.id) }, p.name))) : null;
@@ -203,13 +203,13 @@ async function folderPage(tok, info) {
   }
   const fMain = h('main.pubm', { 'aria-label': f.name }, h('div.pubhead', h('span.fic.pubfic', { style: '--fc:#5f7d95' }, icon('folder')), h('div.pubht', h('h1', f.name), h('p.muted', t('pub_by', { name: f.owner, size: bytes(f.size) }) + ' · ' + (f.count ? nItems(f.count) : t('folder_empty')))), h('span.grow'),
       btn(t('rep_link'), { icon: 'flag', appearance: 'ghost', size: 'sm', title: t('rep_link'), onclick: () => reportDialog(tok) }),
-      f.zip ? primary(t('download_zip'), { icon: 'download', href: pubZip(tok, sub), download: f.name + '.zip' }) : null),
+      f.zip ? primary(t('download_zip'), { icon: 'download', onclick: () => dl(pubZip(tok, sub), f.name + '.zip', 0, true) }) : null),
       untilBar, f.desc && !sub ? h('p.pubdesc.muted', f.desc) : null, crumbs, adding,
       f.files && !f.zip ? h('p.muted.small', t('zip_too_big')) : null,
       items.length ? h('div.tplist.pflist', { role: 'list', 'aria-label': f.name }, items.map(row)) : h('div.pubview.pfempty', empty('folder', t('folder_empty'), '')),
       h('p.muted.small', t(f.canAdd ? 'pub_folder_note_add' : 'pub_folder_note')));
   // the right button on the page: adding (a link that lets people add), the ZIP of the folder open, a report
-  fMain.soMenu = () => [...(addItems || []), addItems ? '-' : null, f.zip ? ['download', t('download_zip'), () => dl(pubZip(tok, sub), f.name + '.zip')] : null, f.zip ? '-' : null, ['flag', t('rep_link'), () => reportDialog(tok)]];
+  fMain.soMenu = () => [...(addItems || []), addItems ? '-' : null, f.zip ? ['download', t('download_zip'), () => dl(pubZip(tok, sub), f.name + '.zip', 0, true)] : null, f.zip ? '-' : null, ['flag', t('rep_link'), () => reportDialog(tok)]];
   put(root, h('div.home.pubp.pubf', pubHeader(), fMain, credit()));
   document.title = f.name + ' – SavDrive';
   if (sendTo) {
@@ -225,7 +225,7 @@ async function folderPage(tok, info) {
       // a text or an archive is only downloaded; a document (of SavOffice, Word, Excel…) is read here from its address
       files, index: files.findIndex((y) => y.id === x.id), source: { url: (g) => pubUrl(tok, true, g.id) },
       none: (g) => (g.app ? t('pub_app', { app: NAMES[g.app] || g.app }) : ''),
-      info: (g) => [h('small.muted', `${bytes(g.size)} · ${t('modified')} ${when(g.updated)}`), h('span.grow'), primary(t('download'), { size: 'sm', icon: 'download', href: pubUrl(tok, false, g.id), download: g.name })],
+      info: (g) => [h('small.muted', `${bytes(g.size)} · ${t('modified')} ${when(g.updated)}`), h('span.grow'), primary(t('download'), { size: 'sm', icon: 'download', onclick: () => dl(pubUrl(tok, false, g.id), g.name, g.size) })],
     });
   }
 }

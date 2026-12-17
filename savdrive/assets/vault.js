@@ -29,6 +29,7 @@ import { btn, bytes, confirm, copyText, ctxAt, dialog, drop, dropBtn, empty, err
 import { getLang, t, when } from './i18n.js';
 import { S, api, lazyImg, request } from './store.js';
 import { commands, go, prefs, setPrefs } from './account.js';
+import { down } from './down.js';
 import { KIT, OFFICE_PREVIEW, READS } from './preview.js';
 import { kindOf, pickFiles, queueUploads, showSpace, upSteps, walkDrop } from './drive.js';
 
@@ -60,18 +61,9 @@ function limitBar() {
     h('sav-progress-bar', { value: Math.max(pc, used ? 1 : 0), max: 100, variant: pc >= 100 ? 'danger' : pc > 85 ? 'warning' : 'primary', 'aria-label': text }));
 }
 
-/** A progress shown at the bottom while a file is decrypted (it can be stopped). */
-function progressToast(name) {
-  const ctl = new AbortController(), bar = h('sav-progress-bar', { value: 0, max: 100, 'aria-label': name });
-  const tt = toast(t('vault_decrypting', { name }), 'neutral', { duration: 0, closable: false, icon: 'lock' });
-  tt.append?.(h('div.vtprog', bar, h('sav-button', { size: 'sm', appearance: 'outline', variant: 'neutral', onclick: () => ctl.abort() }, t('cancel'))));
-  return { signal: ctl.signal, set: (v) => { bar.value = Math.round(v * 100); }, done: () => tt.remove?.() };
-}
 const save = (blob, name) => { const u = URL.createObjectURL(blob), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
-async function download(x) {
-  const p = progressToast(x.name);
-  try { save(await getFile(x, { signal: p.signal, onProgress: (s) => p.set(x.size ? s / x.size : 1) }), x.name); } catch (e) { if (e.name !== 'AbortError') fail(e); } finally { p.done(); }
-}
+/** A file, decrypted here: in the panel of the downloads, which forgets it as soon as it is saved. */
+const download = (x) => down({ name: x.name, size: x.size, mime: x.mime, make: (o) => getFile(x, o) });
 /** A folder (or many things) as a ZIP made here, in clear: what is decrypted never goes back to the server. */
 async function downloadZip(list, zipName) {
   const files = [];
@@ -80,18 +72,17 @@ async function downloadZip(list, zipName) {
   if (!files.length) return toast(t('zip_empty'), 'neutral');
   const total = files.reduce((n, [, x]) => n + x.size, 0);
   if (total > 1.5e9) return toast(t('vault_zip_big'), 'danger');
-  const p = progressToast(zipName);
-  try {
+  down({ name: zipName, size: total, zip: true, make: async ({ signal, onProgress }) => {
     const { zip } = await import('./zip.js');
     let doneB = 0;
     const entries = [];
     for (const [path, x] of files) {
-      const blob = await getFile(x, { signal: p.signal, onProgress: (s) => p.set(total ? (doneB + s) / total : 1) });
+      const blob = await getFile(x, { signal, onProgress: (s) => onProgress(doneB + s) });
       entries.push([path, new Uint8Array(await blob.arrayBuffer()), { store: true }]);
       doneB += x.size;
     }
-    save(await zip(entries, 'application/zip'), zipName);
-  } catch (e) { if (e.name !== 'AbortError') fail(e); } finally { p.done(); }
+    return zip(entries, 'application/zip');
+  } });
 }
 
 // ------------------------------------------------------------------ the screen

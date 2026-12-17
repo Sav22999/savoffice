@@ -1,5 +1,5 @@
 /**
- * SavOffice — the panel of the uploads, the same in SavDrive, SavPhotos and SavPdfs: a card at the bottom right with a title (and how
+ * SavOffice — the panel of the uploads (SavDrive, SavPhotos, SavPdfs…) and of the downloads (downloads.js): a card at the bottom right with a title (and how
  * long it has been going), Collapse, the app's buttons (Stop, Close…), then the lines and the list of the files.
  *
  * It is drawn again many times a second while files travel, so nothing in it is ever thrown away and made again: each row
@@ -30,6 +30,10 @@ export function panelStyle() {
   document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: CSS_URL }));
 }
 
+/** The corner with the panels of the page (its uploads, its downloads), one over the other; home(): in its place in the page. */
+let corner = null;
+const home = () => { corner.popover = null; document.body.append(corner); };
+
 export function upPanel({ h, icon, iconBtn, btn, t }) {
   let el = null, head = null, titleB = null, timeS = null, actBox = null, minBtn = null, barEl = null, aboveBox = null, list = null, moreEl = null, belowBox = null;
   let min = false, frame = 0, model = null, actSig = '';
@@ -49,7 +53,10 @@ export function upPanel({ h, icon, iconBtn, btn, t }) {
     moreEl = h('small.umore.muted');
     belowBox = h('div.ubelow');
     el = h('sav-card.upanel', { appearance: 'elevated' }, head, barEl, aboveBox, list, moreEl, belowBox);
-    document.body.append(el);
+    // the uploads and the downloads at the same time: one panel over the other, in the same corner
+    if (!corner) corner = h('div.upanels');
+    if (!corner.isConnected) home();
+    corner.append(el);
   }
 
   /** Sections of lines ({key, sig, render}): a box for each key, filled again only when its sig changes. */
@@ -109,8 +116,10 @@ export function upPanel({ h, icon, iconBtn, btn, t }) {
 
   function paint() {
     const m = model;
-    if (!m) { el?.remove(); el = null; rows.clear(); runs.clear(); actSig = ''; return; }
+    if (!m) { el?.remove(); if (corner && !corner.children.length) corner.remove(); el = null; rows.clear(); runs.clear(); actSig = ''; return; }
     if (!el) build();
+    // put over a window (raise) that is closed now: back in its place, under the menus and the windows of the app
+    if (corner.popover && !corner.closest('sav-dialog[open]')) home();
     if (titleB.textContent !== m.title) titleB.textContent = m.title;
     const time = m.time || '';
     if (timeS.textContent !== time) timeS.textContent = time;
@@ -153,5 +162,14 @@ export function upPanel({ h, icon, iconBtn, btn, t }) {
       if (!frame) frame = requestAnimationFrame(() => { frame = 0; paint(); });
     },
     get open() { return !!el; },
+    /** Over the window that is open (a download asked from the preview of a file would go on behind it), until it closes. */
+    raise() {
+      const d = [...document.querySelectorAll('sav-dialog[open]')].pop();
+      if (!el || !d || !corner.showPopover) return;
+      // inside that window: what is outside it cannot be pressed while it is open; a popover is drawn over everything
+      d.append(corner);
+      corner.popover = 'manual';
+      if (!corner.matches(':popover-open')) corner.showPopover();
+    },
   };
 }
