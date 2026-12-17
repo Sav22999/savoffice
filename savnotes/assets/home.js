@@ -1,5 +1,5 @@
 /** Home: the papers to start a new notebook, the notebooks of the account as covers on a shelf (grid or list, search, sort), the starred ones, the notebooks with a tag and the trash. */
-import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, tile, toast } from './ui.js';
+import { btn, colorRow, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, mobile, primary, put, ask, tile, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, guestId, guests } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -66,7 +66,7 @@ export function newNotebook(paperPick) {
   const p = prefs(), s = defaultSettings({ ...(p.nb || {}), paper: paperPick || p.nb?.paper });
   s.cover = COVERS[Math.floor(Math.random() * COVERS.length)];
   const name = h('sav-input', { label: t('title_l'), placeholder: t('untitled'), maxlength: 160, autofocus: true });
-  const covers = h('sav-radio-group.sws', { appearance: 'buttons', size: 'sm', value: s.cover, 'aria-label': t('cover') }, COVERS.map((c) => h('sav-radio', { value: c, title: c, 'aria-label': c }, h('span.sw', { style: `--c:${c}` }))));
+  const { group: covers, row: coverRow } = colorRow(COVERS, s.cover, t('cover'));
   const size = h('sav-select', { 'sheet-on-mobile': true, label: t('page_size'), value: s.size, size: 'sm' }, Object.keys(SIZES).map((k) => h('option', { value: k }, t('size_' + k))));
   const orient = h('sav-radio-group', { appearance: 'buttons', size: 'sm', value: s.orient, label: t('orient') }, h('sav-radio', { value: 'p' }, t('portrait')), h('sav-radio', { value: 'l' }, t('landscape')));
   let pick = TEMPLATES.find(([, , x]) => x.pat === s.paper.pat && x.bg === s.paper.bg)?.[0] || TEMPLATES[0][0];
@@ -76,7 +76,7 @@ export function newNotebook(paperPick) {
   for (const x of [name, covers, size, orient]) { x.addEventListener('input', show); x.addEventListener('change', show); }
   papers.addEventListener('click', () => setTimeout(show));
   show();
-  dialog({ title: t('new_notebook'), width: '40rem', cls: 'newnb', body: h('div.nform', h('div.form', name, h('div', h('span.flabel', t('cover')), covers), h('div.grid2', size, orient), h('div', h('span.flabel', t('paper')), papers)), preview),
+  dialog({ title: t('new_notebook'), width: '40rem', cls: 'newnb', body: h('div.nform', h('div.form', name, h('div', h('span.flabel', t('cover')), coverRow), h('div.grid2', size, orient), h('div', h('span.flabel', t('paper')), papers)), preview),
     actions: [{ label: t('cancel') }, { label: t('create'), primary: true, run: async () => {
       const st = { ...s, cover: covers.value, size: size.value, orient: orient.value, paper: { ...TEMPLATES.find((x) => x[0] === pick)[2], pc: '' } };
       setPrefs({ nb: { size: st.size, orient: st.orient, paper: st.paper } }).catch(() => {});

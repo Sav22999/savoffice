@@ -178,7 +178,7 @@ const T = {
   scan_more: ['Insert and scan another', 'Inserisci e scansiona un’altra'], scan_insert: ['Insert', 'Inserisci'],
   tools: ['Tools', 'Strumenti'], tool_select: ['Select', 'Seleziona'], tool_hand: ['Move the sheets', 'Sposta i fogli'], tool_pen: ['Pen', 'Penna'], tool_pencil: ['Pencil', 'Matita'], tool_marker: ['Highlighter', 'Evidenziatore'], tool_eraser: ['Eraser', 'Gomma'], tool_shape: ['Shapes', 'Forme'], tool_image: ['Picture', 'Immagine'],
   s_rect: ['Rectangle', 'Rettangolo'], s_ellipse: ['Ellipse', 'Ellisse'], s_diamond: ['Diamond', 'Rombo'], s_triangle: ['Triangle', 'Triangolo'], s_line: ['Line', 'Linea'], s_arrow: ['Arrow', 'Freccia'],
-  color: ['Colour', 'Colore'], size: ['Size', 'Spessore'], fill: ['Fill', 'Riempimento'], no_fill: ['No fill', 'Nessun riempimento'], dashed: ['Dashed', 'Tratteggiata'],
+  color: ['Colour', 'Colore'], other_color: ['Another colour', 'Un altro colore'], size: ['Size', 'Spessore'], fill: ['Fill', 'Riempimento'], no_fill: ['No fill', 'Nessun riempimento'], dashed: ['Dashed', 'Tratteggiata'],
   er_partial: ['Erase only where it passes', 'Cancella solo dove passa'], er_whole: ['Erase whole lines', 'Cancella tratti interi'], eraser_mode: ['Eraser', 'Gomma'],
   b_style: ['Style of the paragraph', 'Stile del paragrafo'], b_p: ['Text', 'Testo'], b_h1: ['Title', 'Titolo'], b_h2: ['Heading', 'Intestazione'], b_h3: ['Subheading', 'Sottotitolo'], b_quote: ['Quote', 'Citazione'],
   bold: ['Bold', 'Grassetto'], italic: ['Italic', 'Corsivo'], underline: ['Underline', 'Sottolineato'], strike: ['Strikethrough', 'Barrato'], text_color: ['Colour of the text', 'Colore del testo'], text_mark: ['Highlight', 'Evidenzia'], no_mark: ['None', 'Nessuno'],

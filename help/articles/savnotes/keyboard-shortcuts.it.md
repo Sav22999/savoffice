@@ -14,6 +14,7 @@ Con un quaderno aperto, l’elenco dei tasti è in [[menu:Altro > Scorciatoie da
 
 | Tasti | Cosa fa |
 |---|---|
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | Cerca tra le azioni (vedi [Cercare un comando](help:savoffice/command-search)) |
 | [[key:Mod+Shift+/]] | Scorciatoie da tastiera |
 | [[key:Mod+Z]] | Nella home: annulla l’ultima azione (spostare nel cestino, rinominare…) |

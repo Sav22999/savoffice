@@ -16,7 +16,7 @@ These settings apply to **one notebook only**.
 
 ## The choices
 
-- **Cover**: one of 12 colours; you see it in the home.
+- **Cover**: one of 12 colours, or any other one with the rainbow circle; you see it in the home.
 - **Size of the sheets**: A4, A5, Letter, Square, Wide (16:9). Every sheet of the notebook has the same size; if you change it, what is written stays where it is.
 - **Orientation**: **Portrait** or **Landscape**.
 - **Typeface of the text**: **Sans**, **Serif**, **Monospace** or **Handwriting**, for all the typed text.

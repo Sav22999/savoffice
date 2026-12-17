@@ -18,7 +18,7 @@ Il quaderno si apre subito, **senza titolo** (*Quaderno senza titolo*), con una 
 1. Premi [[new]] in alto a sinistra, oppure **Tutti i modelli** nel riquadro **Inizia un quaderno**.
 2. Nella finestra **Nuovo quaderno**:
    - **Titolo**: il nome del quaderno;
-   - **Copertina**: uno dei 12 colori;
+   - **Copertina**: uno dei 12 colori, o qualsiasi altro con il cerchio arcobaleno;
    - **Formato dei fogli**: A4, A5, Lettera (US), Quadrato o Panoramico (16:9);
    - **Orientamento**: **Verticale** o **Orizzontale**;
    - **Carta**: la carta dei fogli.

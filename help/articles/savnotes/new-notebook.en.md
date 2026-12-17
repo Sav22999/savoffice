@@ -18,7 +18,7 @@ The notebook opens straight away, **without a title** (*Untitled notebook*), wit
 1. Press [[new]] at the top left, or **All templates** in the box **Start a notebook**.
 2. In the window **New notebook**:
    - **Title**: the name of the notebook;
-   - **Cover**: one of 12 colours;
+   - **Cover**: one of 12 colours, or any other one with the rainbow circle;
    - **Size of the sheets**: A4, A5, Letter, Square or Wide (16:9);
    - **Orientation**: **Portrait** or **Landscape**;
    - **Paper**: the paper of the sheets.

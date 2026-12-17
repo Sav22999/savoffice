@@ -12,7 +12,7 @@
  * Coordinates of a sheet are units of the page (see model.js); the view has one zoom z: a unit is z pixels on screen.
  * Every change of the ink goes into the history (undo/redo) and into the next save, which sends only what changed.
  */
-import { btn, colorPop, confirm, dialog, drop, fail, h, icon, iconBtn, K, keepCaret, mobile, put, tile, toast } from './ui.js';
+import { btn, colorPop, colorRow, confirm, dialog, drop, fail, h, icon, iconBtn, K, keepCaret, mobile, put, tile, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { linkOf } from '../../assets/savoffice/links.js';
 import { getLang, t } from './i18n.js';
@@ -1383,7 +1383,7 @@ export async function notebookScreen(root, id) {
   /** The notebook itself: cover, size of the sheets, typeface of the text. */
   function notebookSettings() {
     const s = { ...settings };
-    const covers = h('sav-radio-group.sws', { appearance: 'buttons', size: 'sm', value: s.cover, 'aria-label': t('cover') }, COVERS.map((c) => h('sav-radio', { value: c, title: c, 'aria-label': c }, h('span.sw', { style: `--c:${c}` }))));
+    const { group: covers, row: coverRow } = colorRow(COVERS, s.cover, t('cover'));
     covers.addEventListener('change', () => { s.cover = covers.value; });
     const size = h('sav-select', { 'sheet-on-mobile': true, label: t('page_size'), value: s.size, size: 'sm' }, Object.keys(SIZES).map((k) => h('option', { value: k }, t('size_' + k))));
     size.addEventListener('change', () => { s.size = size.value; });
@@ -1397,7 +1397,7 @@ export async function notebookScreen(root, id) {
     flow.addEventListener('change', () => { s.flow = flow.value; });
     const scroll = h('sav-radio-group', { appearance: 'buttons', size: 'sm', value: s.scroll || 'free', label: t('scrolling') }, h('sav-radio', { value: 'free' }, t('scroll_free')), h('sav-radio', { value: 'snap' }, t('scroll_snap')));
     scroll.addEventListener('change', () => { s.scroll = scroll.value; });
-    dialog({ title: t('nb_settings'), width: '28rem', body: h('div.form', h('div', h('span.flabel', t('cover')), covers), h('div.grid2', size, orient), h('p.small.muted', t('page_size_t')), h('div.grid2', font, ts), flow, scroll, h('p.small.muted', t('scroll_t'))),
+    dialog({ title: t('nb_settings'), width: '28rem', body: h('div.form', h('div', h('span.flabel', t('cover')), coverRow), h('div.grid2', size, orient), h('p.small.muted', t('page_size_t')), h('div.grid2', font, ts), flow, scroll, h('p.small.muted', t('scroll_t'))),
       actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: () => {
         const resize = s.size !== settings.size || s.orient !== settings.orient, retype = resize || s.font !== settings.font || s.tsize !== settings.tsize, reflowed = (s.flow || 'v') !== (settings.flow || 'v'), resnap = (s.scroll || 'free') !== (settings.scroll || 'free');
         Object.assign(settings, s);

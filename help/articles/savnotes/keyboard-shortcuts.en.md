@@ -14,6 +14,7 @@ With a notebook open, the list of keys is in [[menu:More > Keyboard shortcuts]] 
 
 | Keys | What it does |
 |---|---|
+| [[key:Mod+F]] | Search: goes to the search field of the page |
 | [[key:Mod+J]] | Search the actions (see [Search a command](help:savoffice/command-search)) |
 | [[key:Mod+Shift+/]] | Keyboard shortcuts |
 | [[key:Mod+Z]] | In the home: undo the last action (moving to the trash, renaming…) |

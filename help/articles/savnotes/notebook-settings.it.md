@@ -16,7 +16,7 @@ Queste impostazioni valgono per **un solo quaderno**.
 
 ## Le scelte
 
-- **Copertina**: uno dei 12 colori; la vedi nella home.
+- **Copertina**: uno dei 12 colori, o qualsiasi altro con il cerchio arcobaleno; la vedi nella home.
 - **Formato dei fogli**: A4, A5, Lettera (US), Quadrato, Panoramico (16:9). Tutti i fogli del quaderno hanno lo stesso formato; se lo cambi, ciò che è scritto resta dov’è.
 - **Orientamento**: **Verticale** o **Orizzontale**.
 - **Carattere del testo**: **Senza grazie**, **Con grazie**, **Monospaziato** o **Calligrafico**, per tutto il testo scritto a tastiera.
