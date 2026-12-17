@@ -13,7 +13,7 @@ While you read you can highlight the text, comment on it or add a note next to i
 ## Highlight
 
 1. Select the text by dragging over it (on a phone, press and hold a word).
-2. In the small bar next to the selection press one of the four colours.
+2. In the small bar next to the selection press one of the four colours, or the rainbow circle for any other.
 
 The bar holds: [[copy]], the colours to highlight, [[comment]] and [[icon:sticky-note|Note]]. On a phone it sits at the bottom. The same actions are in the right click on the selection.
 

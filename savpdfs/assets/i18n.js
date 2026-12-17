@@ -134,7 +134,7 @@ const T = {
   shared_account: ['This is your SavOffice account: name, password and ways to sign in are the same in every SavOffice app.', 'Questo è il tuo account di SavOffice: nome, password e modi per entrare sono gli stessi in tutte le app di SavOffice.'],
   changelog_t: ['The versions of SavPdfs and what changed in each. This is version {v}.', 'Le versioni di SavPdfs e cosa è cambiato in ognuna. Questa è la versione {v}.'],
   star: ['Favourite', 'Preferito'], unstar: ['Remove from favourites', 'Togli dai preferiti'], new: ['New', 'Nuovo'], font: ['Font', 'Carattere'],
-  back: ['Back', 'Indietro'], ok: ['OK', 'OK'], go: ['Go', 'Vai'], clear: ['Clear', 'Cancella'], reset: ['Reset', 'Ripristina'], text: ['Text', 'Testo'], colour: ['Colour', 'Colore'], thickness: ['Thickness', 'Spessore'], from: ['From', 'Dalle'], to: ['To', 'Alle'], on: ['On', 'Attiva'], off: ['Off', 'Spenta'], view: ['View', 'Visualizzazione'], untitled: ['Untitled', 'Senza titolo'],
+  back: ['Back', 'Indietro'], ok: ['OK', 'OK'], go: ['Go', 'Vai'], clear: ['Clear', 'Cancella'], reset: ['Reset', 'Ripristina'], text: ['Text', 'Testo'], colour: ['Colour', 'Colore'], other_color: ['Another colour', 'Un altro colore'], thickness: ['Thickness', 'Spessore'], from: ['From', 'Dalle'], to: ['To', 'Alle'], on: ['On', 'Attiva'], off: ['Off', 'Spenta'], view: ['View', 'Visualizzazione'], untitled: ['Untitled', 'Senza titolo'],
   rename: ['Rename', 'Rinomina'], share: ['Share', 'Condividi'], print: ['Print', 'Stampa'], copy_all: ['Copy all', 'Copia tutto'], open_it: ['Open it', 'Aprilo'],
 
   // first page

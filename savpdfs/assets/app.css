@@ -201,6 +201,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .vselbar.m { left: .6rem !important; right: .6rem; bottom: max(.6rem, env(safe-area-inset-bottom)); top: auto !important; justify-content: space-around; }
 .vselsep { width: 1px; align-self: stretch; margin: .2rem .2rem; background: var(--sav-color-border); }
 .vsw { width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--sav-color-surface); box-shadow: 0 0 0 1px var(--sav-color-border); background: var(--c); cursor: pointer; padding: 0; margin: 0 .1rem; flex: none; }
+.vmine { display: contents; }
 .vsw:hover, .vsw:focus-visible { box-shadow: 0 0 0 2px var(--sav-color-primary); outline: none; }
 .vquote { margin: 0 0 .6rem; padding: .45rem .7rem; border-left: 3px solid var(--sav-color-border-strong, var(--sav-color-border)); background: var(--sav-color-surface-2); border-radius: 0 8px 8px 0; font-size: .85rem; color: var(--sav-color-text-muted); overflow-wrap: anywhere; }
 .notes-pane { max-height: calc(100dvh - var(--top, 3.4rem) - 5.2rem); overflow-y: auto; scrollbar-width: thin; }
@@ -287,6 +288,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .retold { display: grid; gap: .1rem; padding: .5rem .7rem; border-radius: 10px; background: var(--sav-color-surface-2); } .retold b { overflow-wrap: anywhere; }
 .cf { display: grid; gap: .1rem; } .cbtn { --c: transparent; } .cbtn::part(base) { background: var(--c); min-width: 2rem; } .cbtn.none::part(base) { background: repeating-linear-gradient(45deg, transparent 0 4px, var(--sav-color-border) 4px 6px); }
 .cpop { display: grid; gap: .6rem; }
+sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colour, as big as the dots next to it */
 
 /* ------------------------------------------------------------------ the viewer on tablets and phones */
 @media (max-width: 1100px) { .vbrand { display: none; } }

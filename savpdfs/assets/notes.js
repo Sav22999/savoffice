@@ -38,7 +38,8 @@ export function setupNotes(ctx) {
   const keepSel = (b) => { b.addEventListener('pointerdown', (e) => e.preventDefault()); b.addEventListener('mousedown', (e) => e.preventDefault()); return b; };
   const tool = (ic, label, run) => keepSel(h('sav-button', { icon: ic, size: 'sm', appearance: 'ghost', variant: 'neutral', title: label, label, onclick: run }));
   const swatch = (c) => keepSel(h('button.vsw', { type: 'button', title: t('highlight') + ' ' + c, 'aria-label': t('highlight'), style: `--c:${c}`, onclick: () => highlight(c) }));
-  put(bar, tool('copy', t('copy'), () => copySel()), h('i.vselsep'), HL_COLORS.map(swatch), h('i.vselsep'), tool('message-square-text', t('comment'), () => comment()), tool('sticky-note', t('note'), () => note()));
+  const mine = h('span.vmine'); // the last colour chosen with the picker, ready for the next words
+  put(bar, tool('copy', t('copy'), () => copySel()), h('i.vselsep'), HL_COLORS.map(swatch), mine, tool('rainbow', t('other_color'), () => otherColor()), h('i.vselsep'), tool('message-square-text', t('comment'), () => comment()), tool('sticky-note', t('note'), () => note()));
   viewer.append(bar);
 
   /** The selection on the pages, as rectangles of each page (CSS pixels of the page as shown), merged one per line. */
@@ -192,6 +193,21 @@ export function setupNotes(ctx) {
   }
   let lastColor = HL_COLORS[0];
   async function highlight(color = lastColor) { const sel = selected(); if (!sel) return; lastColor = color; await addHighlight(sel, color, ''); }
+  /** Any other colour: chosen in a window with the picker of SavComponents, for the words selected now. */
+  function otherColor() {
+    const sel = selected();
+    if (!sel) return;
+    const cp = h('sav-color-picker', { label: t('colour'), 'sheet-on-mobile': true, picker: 'custom', value: lastColor, swatches: HL_COLORS.join(' ') });
+    const quote = h('blockquote.vquote', sel.text.length > 240 ? sel.text.slice(0, 240) + '…' : sel.text);
+    dialog({ title: t('highlight'), width: '24rem', body: h('div.form', quote, cp), actions: [{ label: t('cancel') }, { label: t('highlight'), primary: true, run: () => {
+      const v = String(cp.value || '').toLowerCase();
+      if (!/^#[0-9a-f]{6}$/.test(v)) return false;
+      lastColor = v;
+      if (!HL_COLORS.includes(v)) put(mine, swatch(v));
+      addHighlight(sel, v, '');
+      return true;
+    } }] });
+  }
   async function comment() {
     const sel = selected();
     if (!sel) return;

@@ -1,7 +1,13 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.18';
+export const VERSION = '1.0.19';
 
 export const CHANGES = [
+  {
+    v: '1.0.19', date: '2026-12-17', items: [
+      ['Highlights: besides the four colours, any other one; the last one you chose stays in the bar', 'Evidenziazioni: oltre ai quattro colori, qualsiasi altro; l’ultimo scelto resta nella barra'],
+      ['⌘F (Ctrl+F on Windows and Linux) goes to the search of the app; pressed again, it opens the one of the browser', '⌘F (Ctrl+F su Windows e Linux) porta alla ricerca dell’app; premuto di nuovo apre quella del browser'],
+    ],
+  },
   {
     v: '1.0.18', date: '2026-12-17', items: [
       ['PDFs protected by a password can now be edited too, filled in and annotated, not only read: give the password once, and when you save them they stay protected with the same passwords and the same limits. All the encryptions with a password are opened, from RC4 40 bit to AES-256', 'I PDF protetti da password ora si possono anche modificare, compilare e annotare, non solo leggere: dai la password una volta e, quando li salvi, restano protetti con le stesse password e gli stessi limiti. Si aprono tutte le cifrature con password, da RC4 a 40 bit ad AES-256'],

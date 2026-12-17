@@ -13,7 +13,7 @@ Mentre leggi puoi evidenziare il testo, commentarlo o aggiungere una nota accant
 ## Evidenziare
 
 1. Seleziona il testo trascinandoci sopra (sul telefono tieni premuto su una parola).
-2. Nella piccola barra accanto alla selezione premi uno dei quattro colori.
+2. Nella piccola barra accanto alla selezione premi uno dei quattro colori, o il cerchio arcobaleno per qualsiasi altro.
 
 La barra contiene: [[copy]], i colori per evidenziare, [[comment]] e [[icon:sticky-note|Nota]]. Sul telefono sta in basso. Le stesse azioni sono nel clic destro sulla selezione.
 
