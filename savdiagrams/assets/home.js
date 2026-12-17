@@ -164,17 +164,20 @@ export function homeScreen(root, view = '') {
     return x;
   };
 
+  // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
+  const LS = window.SavOffice?.lists?.('savdiagrams', () => { if (list.isConnected) draw(); });
+  const into = (b, items) => (LS ? LS.into(items, b.id, b.title) : items);
   const card = (b) => {
     const menu = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), trash ? [
       ['rotate-ccw', t('restore'), async () => { await api('dg.restore', { ids: [b.id] }); b.trashed = null; toast(t('restored'), 'success'); draw(); }],
       ['trash-2', t('delete_forever'), async () => { if (!(await confirm(t('delete_forever'), t('delete_forever_t'), t('delete_forever')))) return; await api('dg.delete', { ids: [b.id] }); S.diagrams = S.diagrams.filter((x) => x !== b); draw(); }, { danger: true }],
-    ] : [
+    ] : into(b, [
       ['folder-open', t('open'), () => go('#/d/' + b.id)],
       ['pencil', t('rename'), async () => { const v = await ask(t('rename'), t('title_l'), b.title); if (!v || v === b.title) return; await api('dg.save', { id: b.id, base: b.version, title: v, lang: getLang() }).then((r) => { b.version = r.version; b.title = v; draw(); }); }],
       ['copy-plus', t('duplicate'), async () => { const r = await api('dg.duplicate', { id: b.id, lang: getLang() }); S.diagrams.unshift(r.diagram); draw(); }],
       ['download', t('save_savdia'), async () => { const r = await api('dg.get', undefined, { id: b.id, quiet: 1 }); await saveSavdia({ title: r.diagram.title, settings: r.diagram.settings, items: r.diagram.list }); }],
       '-', ['trash', t('to_trash'), async () => { await api('dg.trash', { ids: [b.id] }); b.trashed = new Date().toISOString(); toast(t('trashed'), 'neutral', { duration: 5000 }); draw(); }, { danger: true }],
-    ], { placement: 'bottom-end', label: b.title });
+    ]), { placement: 'bottom-end', label: b.title });
     const info = b.items === 0 ? t('items_0') : b.items === 1 ? t('items_1') : t('items_n', { n: b.items });
     const pic = h('div.thumbw', { style: `background:${b.bg}` }, b.thumb ? h('img', { src: b.thumb, alt: '', loading: 'lazy' }) : icon('workflow'));
     return h('sav-card.card' + (trash ? '.away' : ''), { interactive: !trash || null, onclick: (e) => { if (!trash && !e.composedPath().some((x) => x.localName === 'sav-dropdown')) go('#/d/' + b.id); } },
@@ -189,15 +192,16 @@ export function homeScreen(root, view = '') {
     // Recent: the latest opened first (or changed, when never opened), up to 50; no sort of its own
     if (recent) ds = ds.sort((a, b) => String(b.opened || b.updated || '').localeCompare(String(a.opened || a.updated || ''))).slice(0, 50);
     else ds = ds.sort(sort === 'title' ? (a, b) => a.title.localeCompare(b.title, getLang()) : sort === 'opened' ? (a, b) => String(b.opened || '').localeCompare(String(a.opened || '')) : (a, b) => String(b.updated).localeCompare(String(a.updated)));
-    const head = h('div.hhead', h('h1', trash ? t('trash') : q ? t('results_for', { q }) : starred ? t('starred') : recent ? t('recent') : t('my_diagrams')), h('span.spacer'),
+    if (LS) ds = LS.pick(ds, !trash && !starred);
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : starred ? t('starred') : recent ? t('recent') : t('my_diagrams')), h('span.spacer'),
       trash ? (ds.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t'), t('delete_forever')))) return; await api('dg.empty_trash', {}); S.diagrams = S.diagrams.filter((b) => !b.trashed); draw(); } }) : null)
-        : [recent ? null : drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'opened', 'title'].map((k) => ['', t('sort_' + k), () => { sort = k; setPrefs({ sort }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' }),
+        : [LS?.button(), recent ? null : drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'opened', 'title'].map((k) => ['', t('sort_' + k), () => { sort = k; setPrefs({ sort }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' }),
           iconBtn(asList ? 'layout-grid' : 'list', t(asList ? 'as_grid' : 'as_list'), () => { asList = !asList; setPrefs({ list: asList }).catch(() => {}); draw(); }),
           btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: pickFile, title: t('open_file_t') })]);
     commands([t('new_l'), [['plus', t('new_diagram'), () => newDiagram()], ...TEMPLATES.map(([k, ic]) => [ic, t('t_' + k), () => fromTpl(k).catch(fail)]), ['whiteboard', t('from_board'), () => fromBoardScreen().catch(fail)], ['file-up', t('open_file'), () => pickFile()]]],
       [t('home'), sections().map((d) => [d.icon, d.label, '#/' + d.v])],
-      [t('recent'), S.diagrams.filter((b) => !b.trashed).slice(0, 80).map((b) => ['workflow', b.title, '#/d/' + b.id])]);
-    put(list, head, trash || starred || recent || q ? null : starts, !trash && !starred && !recent && !q && ds.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
+      [t('recent'), (LS ? LS.out(S.diagrams) : S.diagrams).filter((b) => !b.trashed).slice(0, 80).map((b) => ['workflow', b.title, '#/d/' + b.id])]);
+    put(list, head, LS?.only() || trash || starred || recent || q ? null : starts, !LS?.only() && !trash && !starred && !recent && !q && ds.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
       ds.length ? h('div.' + (asList ? 'rows' : 'grid'), ds.map(card))
         : trash ? empty('trash', t('trash_empty'), '') : q ? empty('search', t('nothing_found'), '') : starred ? empty('star', t('empty_starred'), t('empty_starred_t')) : recent ? empty('clock', t('empty_recent'), t('empty_recent_t')) : empty('workflow', t('none_yet'), t('none_yet_t')));
   }
@@ -222,5 +226,5 @@ export function homeScreen(root, view = '') {
   addEventListener('savoffice-home', onHome);
   draw();
   void mobile;
-  return () => removeEventListener('savoffice-home', onHome);
+  return () => { LS?.stop(); removeEventListener('savoffice-home', onHome); };
 }

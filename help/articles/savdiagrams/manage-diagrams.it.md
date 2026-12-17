@@ -3,7 +3,7 @@ title: Gestire i diagrammi
 summary: Rinominare, duplicare, mettere tra i preferiti, cercare, ordinare, eliminare e ripristinare i diagrammi.
 category: organise
 order: 40
-keywords: rinominare, duplicare, copia, preferiti, stella, cercare, ordinare, cestino, eliminare, ripristinare, svuotare
+keywords: rinominare, duplicare, copia, preferiti, stella, cercare, ordinare, cestino, eliminare, ripristinare, svuotare, nascondere, rimuovi dalla lista, nascosti
 ---
 
 Tutti i diagrammi del tuo account sono nella home, in **I miei diagrammi**. Ogni scheda ha la stella [[star]] e il menu [[more]].
@@ -29,6 +29,15 @@ Premi la stella [[star]] di un diagramma: la stella si riempie e il diagramma co
 - **Recenti** mostra gli ultimi 50 aperti, dal più recente.
 
 L’ordine e la vista restano come li lasci.
+
+## Togliere un diagramma dall’elenco senza eliminarlo
+
+Da [[more]] (o con il clic destro):
+
+- **Rimuovi dalla lista**: sparisce dall’elenco finché non lo apri di nuovo.
+- **Nascondi sempre questo elemento**: resta nascosto, anche quando lo apri.
+
+Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** lo rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
 ## Eliminare e ripristinare
 

@@ -3,7 +3,7 @@ title: Manage your diagrams
 summary: Rename, copy, star, search, sort, delete and restore diagrams.
 category: organise
 order: 40
-keywords: rename, duplicate, copy, starred, star, search, sort, trash, delete, restore, empty
+keywords: rename, duplicate, copy, starred, star, search, sort, trash, delete, restore, empty, hide, remove from the list, hidden
 ---
 
 All the diagrams of your account are on the home, in **My diagrams**. Each card has the star [[star]] and the [[more]] menu.
@@ -29,6 +29,15 @@ Press the star [[star]] of a diagram: the star fills and the diagram shows up in
 - **Recent** shows the last 50 opened, the latest first.
 
 The sort order and the view stay as you leave them.
+
+## Take a diagram out of the list without deleting it
+
+From [[more]] (or with the right click):
+
+- **Remove from the list**: it leaves the list until you open it again.
+- **Always hide this item**: it stays hidden, also when you open it.
+
+Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
 ## Delete and restore
 
