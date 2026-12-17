@@ -16,6 +16,7 @@ i tasti.
 | [[key:Enter]] | Una nuova opzione sotto, mentre scrivi un’opzione |
 | [[key:Backspace]] | In un’opzione vuota: la toglie |
 | [[key:Mod+?]] | [[shortcuts]] |
+| [[key:Mod+F]] | Cerca: porta al campo di ricerca della pagina |
 | [[key:Mod+J]] | [[commands]]: le schede, i pulsanti della barra, i modelli, le sezioni della home |
 
 Nella finestra **Nuovo modulo**, [[key:Enter]] nel nome crea il modulo.
