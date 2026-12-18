@@ -5,7 +5,7 @@
  *
  * A page: { date: 'YYYY-MM-DD', time: 'HH:MM' | '', title, text, mood: 0–5 (0: not said), emotions: [id or own word],
  *   color: '#rrggbb' | '', body: [part], energy: 0–5, sleep: hours | null, sleepQ: 0–5, weather: '' | id,
- *   places: [], people: [], tags: [], photos: [{uid, w, h}], fav }
+ *   places: [], geo: {lat, lon, acc} | null (where the device was, only when asked), people: [], tags: [], photos: [{uid, w, h}], fav }
  */
 import { getLang, t } from './i18n.js';
 
@@ -37,7 +37,9 @@ export const emotionName = (e) => (FAMILY.has(e) ? t('em_' + e) : e);
 export const emotionColor = (e) => FAMILY.get(e)?.color || '#8a8f98';
 
 /** The parts of the body (the figure of art.js draws the same ones, back included). */
-export const BODY = ['head', 'throat', 'shoulders', 'chest', 'stomach', 'belly', 'back', 'arms', 'hands', 'legs', 'feet', 'skin'];
+export const BODY = ['head', 'throat', 'shoulder_r', 'shoulder_l', 'chest', 'stomach', 'belly', 'back', 'arm_r', 'arm_l', 'hand_r', 'hand_l', 'leg_r', 'leg_l', 'foot_r', 'foot_l', 'skin'];
+/** The pairs of 1.0, chosen together: a page that had one has both sides now. */
+const PAIRS = { shoulders: ['shoulder_r', 'shoulder_l'], arms: ['arm_r', 'arm_l'], hands: ['hand_r', 'hand_l'], legs: ['leg_r', 'leg_l'], feet: ['foot_r', 'foot_l'] };
 export const bodyName = (b) => t('body_' + b);
 
 /** The weather of the day, each with its icon. */
@@ -48,7 +50,7 @@ export const weatherIcon = (w) => (WEATHER.find((x) => x[0] === w) || [])[1] || 
 export const COLORS = ['#e5484d', '#f76b15', '#ffc53d', '#9bd158', '#30a46c', '#12a594', '#3ea7e0', '#3e63dd', '#8e4ec6', '#d6409f', '#a07553', '#7c818b'];
 
 /** The fields of a page that can be hidden in Settings › Diary (the text, the day and the mood always show). */
-export const FIELDS = ['emotions', 'color', 'body', 'energy', 'sleep', 'weather', 'places', 'people', 'tags', 'photos'];
+export const FIELDS = ['emotions', 'color', 'body', 'energy', 'sleep', 'weather', 'places', 'location', 'people', 'tags', 'photos'];
 
 // ------------------------------------------------------------------ days
 
@@ -81,17 +83,26 @@ export function normalise(x) {
     title: str(x.title, 200), text: str(x.text, 200000),
     mood: int(x.mood, 0, 5), emotions: list(x.emotions, 30, 40),
     color: /^#[0-9a-f]{6}$/i.test(x.color || '') ? x.color.toLowerCase() : '',
-    body: list(x.body).filter((b) => BODY.includes(b)), energy: int(x.energy, 0, 5),
+    body: [...new Set(list(x.body).flatMap((b) => PAIRS[b] || [b]))].filter((b) => BODY.includes(b)), energy: int(x.energy, 0, 5),
     sleep: Number.isFinite(sl) ? sl : null, sleepQ: int(x.sleepQ, 0, 5),
     weather: WEATHER.some((w) => w[0] === x.weather) ? x.weather : '',
-    places: list(x.places), people: list(x.people), tags: list(x.tags).map((s) => s.replace(/^#/, '')).filter(Boolean),
+    places: list(x.places), geo: geo(x.geo), people: list(x.people), tags: list(x.tags).map((s) => s.replace(/^#/, '')).filter(Boolean),
     photos: (Array.isArray(x.photos) ? x.photos : []).filter((p) => p && /^[A-Za-z0-9_-]{8,24}$/.test(p.uid || '')).slice(0, 8).map((p) => ({ uid: p.uid, w: int(p.w, 0, 20000), h: int(p.h, 0, 20000) })),
     fav: !!x.fav,
   };
 }
 export const blank = (date = today()) => normalise({ date });
+/** A position: latitude and longitude to 5 decimals (about a metre), the accuracy in metres; anything else is none. */
+function geo(g) {
+  const lat = +g?.lat, lon = +g?.lon;
+  if (!g || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5, acc: int(g.acc, 0, 1e6) };
+}
+/** A position written for people, and its place on OpenStreetMap (opened only when pressed). */
+export const geoText = (g) => `${g.lat.toFixed(5)}, ${g.lon.toFixed(5)}`;
+export const geoMap = (g) => `https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=16/${g.lat}/${g.lon}`;
 /** Whether a page says anything at all (an empty new page is never saved). */
-export const said = (p) => !!(p.title.trim() || p.text.trim() || p.mood || p.emotions.length || p.color || p.body.length || p.energy || p.sleep !== null || p.sleepQ || p.weather || p.places.length || p.people.length || p.tags.length || p.photos.length);
+export const said = (p) => !!(p.title.trim() || p.text.trim() || p.mood || p.emotions.length || p.color || p.body.length || p.energy || p.sleep !== null || p.sleepQ || p.weather || p.places.length || p.geo || p.people.length || p.tags.length || p.photos.length);
 
 /** Letters without accents and in lower case, to search. */
 export const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

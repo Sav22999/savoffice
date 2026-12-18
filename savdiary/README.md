@@ -6,9 +6,10 @@ Italian and English.
 - **Pages** — one or more a day, with day, time (optional), title (optional) and text. Saved by themselves while you
   write (⌘/Ctrl+S saves at once); a page changed meanwhile on another device asks which one to keep.
 - **How it went** — mood in five faces; some thirty emotions in six families (joy, calm, sadness, fear, anger,
-  surprise) plus words of your own; the body, a figure to press where something was felt (or a list of twelve parts);
+  surprise) plus words of your own; the body, a figure to press where something was felt (or a list of seventeen parts:
+  shoulders, arms, hands, legs and feet right and left one by one);
   the colour of the day (twelve, or any other); energy (1–5); hours and quality of sleep; weather (ten kinds); places,
-  people and tags, suggesting the ones already used. Up to 8 photos a page (HEIC too), made smaller in the browser.
+  people and tags, suggesting the ones already used; the GPS location, taken only when asked. Up to 8 photos a page (HEIC too), made smaller in the browser.
   The fields not used are hidden in the settings, keeping what was written.
 - **Diary** — the pages by month, a card for today ("How are you today?": a face starts today's page), search in
   title, text, emotions, people, places and tags, filters (mood, emotions, colour, body, people, places, tags, dates,

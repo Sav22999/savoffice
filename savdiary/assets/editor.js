@@ -11,7 +11,7 @@ import { S, pages } from './store.js';
 import { commands, go, prefs } from './account.js';
 import { frame, gate } from './shell.js';
 import { dropPhotos, isOpen, newUid, putPage, trashPages } from './vault.js';
-import { BODY, COLORS, FAMILIES, FIELDS, WEATHER, blank, bodyName, emotionName, isDay, isKnown, longDay, said, today } from './model.js';
+import { BODY, COLORS, FAMILIES, FIELDS, WEATHER, blank, bodyName, emotionName, geoMap, geoText, isDay, isKnown, longDay, said, today } from './model.js';
 import { figure, moodPicker } from './art.js';
 import { chooseFiles, sendAll, thumb, viewer } from './photos.js';
 import { used } from './diary.js';
@@ -124,10 +124,38 @@ export async function editorScreen(root, uid, newDay) {
     return sec('weather', 'cloud-sun', t('weather'), row);
   }
   /** Places, people, tags: chips, with what the other pages already say as suggestions. */
+  /**
+   * The position: taken from the device only when the button is pressed (the browser asks for the permission the first time),
+   * kept in the page and encrypted like the rest; the map opens OpenStreetMap only when pressed.
+   */
+  function geoBlock() {
+    const box = h('div.geo', { 'aria-live': 'polite' });
+    let busy = false;
+    const take = () => {
+      if (!navigator.geolocation) { toast(t('geo_none'), 'danger'); return; }
+      busy = true; paint();
+      navigator.geolocation.getCurrentPosition((pos) => {
+        busy = false;
+        p.geo = { lat: Math.round(pos.coords.latitude * 1e5) / 1e5, lon: Math.round(pos.coords.longitude * 1e5) / 1e5, acc: Math.round(pos.coords.accuracy || 0) };
+        paint(); touched();
+      }, (e) => { busy = false; paint(); toast(t(e.code === 1 ? 'geo_denied' : 'geo_fail'), 'danger'); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+    };
+    const paint = () => {
+      if (p.geo) {
+        box.replaceChildren(icon('locate-fixed', { class: 'geoic' }),
+          h('div.geotxt', h('b', geoText(p.geo)), p.geo.acc ? h('small.muted', t('geo_acc', { m: p.geo.acc })) : null),
+          h('a.geomap', { href: geoMap(p.geo), target: '_blank', rel: 'noopener noreferrer', title: t('geo_map_t') }, icon('external-link'), t('geo_map')),
+          iconBtn('locate-fixed', t('geo_again'), take), iconBtn('x', t('geo_remove'), () => { p.geo = null; paint(); touched(); }));
+      } else box.replaceChildren(btn(busy ? t('geo_busy') : t('geo_add'), { icon: 'locate-fixed', size: 'sm', disabled: busy, onclick: take }), h('small.muted', t('geo_t')));
+    };
+    paint();
+    return box;
+  }
   function chipsField(k, ic) {
     const c = h('sav-chip-input', { 'aria-label': t(k), placeholder: t(k + '_ph'), size: 'sm', 'max-terms': 40 }, used(k).slice(0, 80).map((v) => h('option', v)));
     customElements.whenDefined('sav-chip-input').then(() => { c.value = p[k]; });
     c.addEventListener('change', () => { p[k] = [...new Set([].concat(c.value || []).map(String).map((s) => (k === 'tags' ? s.replace(/^#+/, '') : s).trim()).filter(Boolean))]; touched(); });
+    if (k === 'places' && shown('location')) return sec(k, ic, t(k), c, h('div.geobox', h('span.flabel', t('location')), geoBlock()));
     return sec(k, ic, t(k), c);
   }
   function photosField() {
@@ -196,6 +224,7 @@ export async function editorScreen(root, uid, newDay) {
     if (shown('sleep')) fields.push(sleepField());
     if (shown('weather')) fields.push(weatherField());
     for (const [k, ic] of [['places', 'map-pin'], ['people', 'users'], ['tags', 'hash']]) if (shown(k)) fields.push(chipsField(k, ic));
+    if (!shown('places') && shown('location')) fields.splice(fields.length - (shown('people') ? 1 : 0) - (shown('tags') ? 1 : 0), 0, sec('location', 'locate-fixed', t('location'), geoBlock()));
     photoCard = shown('photos') ? photosField() : null;
     if (photoCard) fields.push(photoCard);
     const hidden = FIELDS.filter((k) => !shown(k));

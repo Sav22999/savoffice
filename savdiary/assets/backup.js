@@ -10,7 +10,7 @@ import { confirm, dialog, errText, h, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, download, pages } from './store.js';
 import { addPages, newUid, photoPlain, sendPhoto } from './vault.js';
-import { bodyName, emotionName, longDay, moodOf, normalise } from './model.js';
+import { bodyName, emotionName, geoText, longDay, moodOf, normalise } from './model.js';
 import { b64, unb64 } from '../../savdrive/assets/vaultcore.js';
 
 const te = new TextEncoder(), td = new TextDecoder();
@@ -76,6 +76,7 @@ function md(p) {
     p.sleep !== null ? `${t('sleep')}: ${p.sleep} h${p.sleepQ ? ` (${p.sleepQ}/5)` : ''}` : '',
     p.weather ? `${t('weather')}: ${t('w_' + p.weather)}` : '',
     p.places.length ? `${t('places')}: ${p.places.join(', ')}` : '',
+    p.geo ? `${t('location')}: ${geoText(p.geo)}` : '',
     p.people.length ? `${t('people')}: ${p.people.join(', ')}` : '',
     p.tags.length ? `${t('tags')}: ${p.tags.map((x) => '#' + x).join(' ')}` : '',
   ].filter(Boolean);

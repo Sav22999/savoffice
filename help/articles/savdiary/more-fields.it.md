@@ -1,9 +1,9 @@
 ---
 title: Gli altri campi e le foto
-summary: Energia, sonno, meteo, luoghi, persone e tag di una pagina, e come aggiungere fino a otto foto cifrate.
+summary: Energia, sonno, meteo, luoghi, posizione GPS, persone e tag di una pagina, e come aggiungere fino a otto foto cifrate.
 category: create
 order: 30
-keywords: energia, sonno, ore dormite, meteo, luoghi, persone, tag, etichette, foto, immagini, heic, trascinare
+keywords: energia, sonno, ore dormite, meteo, luoghi, posizione, gps, mappa, persone, tag, etichette, foto, immagini, heic, trascinare
 ---
 
 ## Energia e sonno
@@ -22,6 +22,12 @@ Dieci tipi di tempo, da Sole a Freddo: tocca quello del giorno, toccalo di nuovo
 Scrivi un luogo, una persona o un tag e premi Invio. Mentre scrivi, SavDiary propone quelli che hai già usato, così lo stesso nome resta scritto allo stesso modo. La × su un nome lo toglie.
 
 Nel diario puoi poi [filtrare](help:savdiary/find-filter) le pagine per luogo, persona o tag, e nelle statistiche **Persone, luoghi e altro** mostra quante volte tornano e con che umore.
+
+## Posizione
+
+Sotto i luoghi, **Aggiungi la mia posizione** prende le coordinate dal GPS del dispositivo. Succede solo quando premi: la prima volta il browser (o, nell’app per Android, il telefono) ti chiede il permesso. Se lo hai negato, consentilo a SavDiary nelle impostazioni del browser o del dispositivo.
+
+La posizione resta nella pagina, cifrata come il resto. **Mappa** la apre su OpenStreetMap (solo se lo premi); il mirino la prende di nuovo e la × la toglie. Se non ti serve, nascondi il campo in [Impostazioni › Diario](help:savdiary/settings).
 
 ## Le foto
 

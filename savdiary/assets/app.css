@@ -153,11 +153,11 @@ sav-chip.cchip { --_c: var(--c); --_c-soft: color-mix(in oklab, var(--c) 24%, va
 .month + .month { margin-top: 1.4rem; }
 .mhead { font-size: .95rem; font-weight: 650; color: var(--sav-color-text-muted); margin: 0 0 .6rem .2rem; letter-spacing: .01em; }
 .entries { display: grid; gap: .6rem; }
-.entry { --edge: 16px; position: relative; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: .9rem; padding: .9rem .6rem .9rem calc(var(--edge) + .8rem); border-radius: var(--edge); background: var(--sav-color-surface); border: 1px solid var(--sav-color-border);
+.entry { position: relative; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: .9rem; padding: .9rem .6rem .9rem 1rem; border-radius: 16px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border);
   color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s; overflow: hidden; }
-/* the colour of the day: an edge as wide as the corner is round */
-.entry::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--edge); background: var(--day, transparent); }
-.entry[href]:hover { border-color: color-mix(in oklab, var(--sav-color-primary) 35%, var(--sav-color-border)); box-shadow: var(--shadow); }
+/* the colour of the day: a thick edge that follows the round corners, as the coloured edges of the other apps (6px) */
+.entry { border-inline-start: 6px solid var(--day, var(--sav-color-border)); }
+.entry[href]:hover { border-block-color: color-mix(in oklab, var(--sav-color-primary) 35%, var(--sav-color-border)); border-inline-end-color: color-mix(in oklab, var(--sav-color-primary) 35%, var(--sav-color-border)); box-shadow: var(--shadow); }
 .entry:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 2px; }
 .edate { display: grid; justify-items: center; align-content: start; gap: .05rem; padding-top: .1rem; }
 .edate b { font-size: 1.6rem; line-height: 1; font-weight: 700; letter-spacing: -.03em; }
@@ -224,9 +224,9 @@ sav-chip.cchip { --_c: var(--c); --_c-soft: color-mix(in oklab, var(--c) 24%, va
 .bodyrow { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1.2rem; align-items: center; }
 .bodyrow sav-chip-group { display: flex; flex-wrap: wrap; gap: .3rem; }
 .figure svg { display: block; width: 100%; height: auto; max-height: 18rem; }
-.figure .bp { fill: color-mix(in oklab, var(--sav-color-text-muted) 16%, var(--sav-color-surface)); stroke: color-mix(in oklab, var(--sav-color-text-muted) 45%, transparent); stroke-width: 1; transition: fill .15s; }
+.figure .bp { fill: color-mix(in oklab, var(--sav-color-text-muted) 18%, var(--sav-color-surface)); stroke: var(--sav-color-surface); stroke-width: 1.4; stroke-linejoin: round; paint-order: stroke; transition: fill .15s; }
 .figure.pick .bp { cursor: pointer; } .figure.pick .bp:hover { fill: color-mix(in oklab, var(--sav-color-primary) 22%, var(--sav-color-surface)); }
-.figure .bp.on { fill: color-mix(in oklab, var(--sav-color-primary) 70%, var(--sav-color-surface)); stroke: var(--sav-color-primary); }
+.figure .bp.on { fill: color-mix(in oklab, var(--sav-color-primary) 75%, var(--sav-color-surface)); }
 .figure.heat .bp { fill: color-mix(in oklab, var(--sav-color-primary) calc(var(--heat) * 85%), color-mix(in oklab, var(--sav-color-text-muted) 12%, var(--sav-color-surface))); }
 .ratew { display: flex; align-items: center; gap: .3rem; } .rate { --size: 1.6rem; } .rate[icon="zap"] { --color: #e9a92a; }
 .sleeprow { display: flex; flex-wrap: wrap; gap: 1rem 1.4rem; align-items: end; } .sleeprow sav-number-input { width: 9rem; }
@@ -299,8 +299,7 @@ button.thumb { cursor: zoom-in; } button.thumb:focus-visible { outline: 2px soli
 
 /* ------------------------------------------------------------------ the first page: pages of a diary */
 .l-stage { gap: .6rem; }
-.l-page { --edge: 14px; position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .8rem; padding: .8rem .9rem .8rem calc(var(--edge) + .7rem); border-radius: var(--edge); background: var(--sav-color-surface-2); overflow: hidden; animation: page-in .6s both; animation-delay: calc(var(--i) * .18s); }
-.l-page::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--edge); background: var(--day); }
+.l-page { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .8rem; padding: .8rem .9rem .8rem 1rem; border-radius: 14px; border-inline-start: 6px solid var(--day); background: var(--sav-color-surface-2); overflow: hidden; animation: page-in .6s both; animation-delay: calc(var(--i) * .18s); }
 .l-page .etext { -webkit-line-clamp: 2; font-size: .86rem; }
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .l-page { animation: none; } }
@@ -314,7 +313,7 @@ button.thumb { cursor: zoom-in; } button.thumb:focus-visible { outline: 2px soli
   .sgrid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-  .entry { grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: .6rem; padding: .75rem .3rem .75rem calc(var(--edge) + .6rem); } .edate b { font-size: 1.35rem; }
+  .entry { grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: .6rem; padding: .75rem .3rem .75rem .75rem; } .edate b { font-size: 1.35rem; }
   .fields { grid-template-columns: minmax(0, 1fr); }
   .fam { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
   .bodyrow, .bodystats { grid-template-columns: 6.5rem minmax(0, 1fr); gap: .8rem; }
@@ -326,3 +325,12 @@ button.thumb { cursor: zoom-in; } button.thumb:focus-visible { outline: 2px soli
   .edates .edatep { width: 9.25rem; } .edates .etimep { width: 8.25rem; }
   .writer { --sav-card-padding: 1rem .9rem 1.1rem; }
 }
+
+/* the location, under the places */
+.geobox { display: grid; gap: .45rem; margin-top: 1rem; }
+.geo { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; min-height: 2rem; }
+.geo > small { flex-basis: 100%; }
+.geoic { color: var(--sav-color-primary); flex: none; }
+.geotxt { display: grid; line-height: 1.25; } .geotxt b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.geomap { display: inline-flex; align-items: center; gap: .3rem; margin-inline-start: auto; font-size: .85rem; font-weight: 600; color: var(--sav-color-primary); text-decoration: none; }
+.geomap:hover { text-decoration: underline; }

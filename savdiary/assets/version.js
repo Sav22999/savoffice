@@ -1,7 +1,16 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.2';
+export const VERSION = '1.1.0';
 
 export const CHANGES = [
+  {
+    v: '1.1.0', date: '2026-12-18', items: [
+      ['SavDiary is stable: no longer in testing', 'SavDiary è stabile: non è più in prova'],
+      ['Location, under the places: the GPS position of the device, taken only when you press, encrypted like the rest, with a link to the map', 'Posizione, sotto i luoghi: la posizione GPS del dispositivo, presa solo quando premi, cifrata come il resto, con un link alla mappa'],
+      ['Shoulders, arms, hands, legs and feet one by one, right or left, as many as you like; the pages that had a pair keep both sides', 'Spalle, braccia, mani, gambe e piedi uno per uno, destro o sinistro, quanti ne vuoi; le pagine che avevano una coppia tengono entrambi i lati'],
+      ['A softer figure of the body, still of nobody in particular', 'Una figura del corpo più morbida, sempre di nessuno in particolare'],
+      ['The colour of the day as a thick edge that follows the round corners of the page, as in the other apps of SavOffice', 'Il colore del giorno come un bordo spesso che segue gli angoli arrotondati della pagina, come nelle altre app di SavOffice'],
+    ],
+  },
   {
     v: '1.0.2', date: '2026-12-18', items: [
       ['In SavOffice for Mac the Vault opens with Touch ID too, as in SavDrive', 'In SavOffice per Mac il Vault si apre anche con Touch ID, come in SavDrive'],

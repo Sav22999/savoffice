@@ -777,7 +777,7 @@ $everything = [
             ['Umore in cinque facce, emozioni in sei famiglie, e le tue', 'Mood in five faces, emotions in six families, and your own'],
             ['Il corpo: tocchi le parti dove hai sentito qualcosa', 'The body: touch the parts where you felt something'],
             ['Colore della giornata, energia, ore e qualità del sonno, meteo', 'Colour of the day, energy, hours and quality of sleep, weather'],
-            ['Luoghi, persone e tag, con i suggerimenti di quelli già usati', 'Places, people and tags, suggesting the ones already used'],
+            ['Luoghi, persone e tag, con i suggerimenti di quelli già usati; la posizione GPS, se vuoi', 'Places, people and tags, suggesting the ones already used; the GPS location, if you like'],
             ['Fino a 8 foto per pagina, anche HEIC, ridotte e cifrate', 'Up to 8 photos a page, HEIC too, made smaller and encrypted'],
             ['Salvataggio automatico, preferiti e cestino per 30 giorni', 'Saved by itself, favourites and a trash kept 30 days'],
             ['I campi che non usi si nascondono nelle impostazioni', 'The fields you do not use are hidden in the settings'],

@@ -10,7 +10,7 @@ import { S, counts, loadRaw, pages } from './store.js';
 import { commands, go } from './account.js';
 import { frame, gate, head, lockBtn } from './shell.js';
 import { deletePages, emptyTrash, isOpen, lock, openAll, putPage, trashPages } from './vault.js';
-import { BODY, MOODS, blank, bodyName, byDay, emotionColor, emotionName, fold, headOf, monthName, moodOf, parseDay, searchText, today, weatherIcon, weekdayShort } from './model.js';
+import { BODY, MOODS, blank, bodyName, byDay, emotionColor, emotionName, fold, geoText, headOf, monthName, moodOf, parseDay, searchText, today, weatherIcon, weekdayShort } from './model.js';
 import { face, moodPicker } from './art.js';
 import { thumb } from './photos.js';
 
@@ -53,6 +53,7 @@ export function card(x, o = {}) {
     p.energy ? h('span.fact', { title: t('energy') }, icon('zap'), String(p.energy)) : null,
     p.sleep !== null ? h('span.fact', { title: t('sleep') }, icon('moon'), t('hours_n', { n: String(p.sleep).replace('.', getLang() === 'it' ? ',' : '.') })) : null,
     p.places.length ? h('span.fact', { title: t('places') }, icon('map-pin'), p.places.slice(0, 2).join(', ')) : null,
+    p.geo && !p.places.length ? h('span.fact', { title: t('location') }, icon('locate-fixed'), geoText(p.geo)) : null,
     p.people.length ? h('span.fact', { title: t('people') }, icon('users'), p.people.slice(0, 2).join(', ') + (p.people.length > 2 ? ' +' + (p.people.length - 2) : '')) : null,
     p.tags.length ? h('span.fact.tags', p.tags.slice(0, 3).map((x) => '#' + x).join(' ')) : null,
     p.body.length ? h('span.fact', { title: t('body') }, icon('person-standing'), p.body.slice(0, 2).map(bodyName).join(', ') + (p.body.length > 2 ? ' +' + (p.body.length - 2) : '')) : null,

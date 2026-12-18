@@ -19,6 +19,10 @@ RedirectMatch 404 ^/savdiary/(lib|tools)(/|$)
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # The location of a page, taken only when the person presses for it (the main site disables it)
+  Header unset Permissions-Policy
+  Header always unset Permissions-Policy
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
   <FilesMatch "\.(js|mjs|css)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>

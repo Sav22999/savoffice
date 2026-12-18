@@ -45,16 +45,23 @@ export function moodPicker(value, onpick, o = {}) {
 
 /** The parts of the body on the figure (the back and the skin are not drawn: they are chosen by name). */
 const PARTS = {
-  head: '<ellipse cx="60" cy="25" rx="15" ry="18"/>',
-  throat: '<rect x="53" y="42" width="14" height="12" rx="4"/>',
-  shoulders: '<path d="M30 66c0-8 5-12 12-12h3v16H30z M90 66c0-8-5-12-12-12h-3v16h15z"/>',
-  chest: '<rect x="46" y="55" width="28" height="31" rx="6"/>',
-  stomach: '<rect x="46" y="88" width="28" height="22" rx="5"/>',
-  belly: '<path d="M46 112h28v20c0 6-4 10-10 10h-8c-6 0-10-4-10-10z"/>',
-  arms: '<path d="M30 72h14v12l-4 50H28l2-50z M90 72H76v12l4 50h12l-2-50z"/>',
-  hands: '<ellipse cx="33" cy="146" rx="7.5" ry="9"/><ellipse cx="87" cy="146" rx="7.5" ry="9"/>',
-  legs: '<path d="M46 143h13l-1 72H46z M61 143h13l0 72H62z"/>',
-  feet: '<ellipse cx="51" cy="223" rx="9.5" ry="6"/><ellipse cx="69" cy="223" rx="9.5" ry="6"/>',
+  // a figure of nobody in particular: soft, rounded shapes, neither male nor female; the parts that come in pairs one by
+  // one, and since the figure faces you, its right side is on your left
+  head: '<ellipse cx="60" cy="23.4" rx="13.4" ry="15.4"/>',
+  throat: '<path d="M55 40.6 H65 L65.6 50 C63.8 51.6 62 52.2 60 52.2 C58 52.2 56.2 51.6 54.4 50 Z"/>',
+  shoulder_r: '<path d="M43 55.5 C35.6 55.8 31.4 60.4 31.4 67.2 L31.3 70.4 H43.2 Z"/>',
+  shoulder_l: '<path d="M 77 55.5 C 84.4 55.8 88.6 60.4 88.6 67.2 L 88.7 70.4 H 76.8Z"/>',
+  chest: '<path d="M52 54.2 H68 C72.6 54.2 75.6 56.8 75.4 61.2 L74.2 84.2 H45.8 L44.6 61.2 C44.4 56.8 47.4 54.2 52 54.2 Z"/>',
+  stomach: '<path d="M46 86.2 H74 L72.8 108.2 H47.2 Z"/>',
+  belly: '<path d="M47.2 110.2 H72.8 C73.5 118 75.6 124 75.6 130.2 C75.6 137.2 69 140.6 60 140.6 C51 140.6 44.4 137.2 44.4 130.2 C44.4 124 46.5 118 47.2 110.2 Z"/>',
+  arm_r: '<path d="M31.4 72.4 H42.8 L41.6 100 C41.4 104 40.2 106.4 39.6 110 L37.8 132.4 H28.4 L29.2 110 C29.4 105.6 29.9 102.6 30.2 100 Z"/>',
+  arm_l: '<path d="M 88.6 72.4 H 77.2 L 78.4 100 C 78.6 104 79.8 106.4 80.4 110 L 82.2 132.4 H 91.6 L 90.8 110 C 90.6 105.6 90.1 102.6 89.8 100Z"/>',
+  hand_r: '<path d="M28.2 134.6 H37.9 C39 137.8 39.3 141 39.1 144 C38.7 149 36.1 152.2 33.1 152.2 C30.1 152.2 27.5 149 27.1 144 C26.9 141 27.1 137.8 28.2 134.6 Z"/>',
+  hand_l: '<path d="M 91.8 134.6 H 82.1 C 81 137.8 80.7 141 80.9 144 C 81.3 149 83.9 152.2 86.9 152.2 C 89.9 152.2 92.5 149 92.9 144 C 93.1 141 92.9 137.8 91.8 134.6Z"/>',
+  leg_r: '<path d="M45.2 142.6 C49.2 144.1 54 144.7 59 144.6 L58.5 176 C58.3 181.6 57.9 184.2 57.7 188 L56.8 216 H48.4 L47.8 188 C47.6 184.2 46.9 181.6 46.7 176 Z"/>',
+  leg_l: '<path d="M 74.8 142.6 C 70.8 144.1 66 144.7 61 144.6 L 61.5 176 C 61.7 181.6 62.1 184.2 62.3 188 L 63.2 216 H 71.6 L 72.2 188 C 72.4 184.2 73.1 181.6 73.3 176Z"/>',
+  foot_r: '<path d="M48.2 218 H56.9 C57.5 220 57.7 222 57.5 224 C57.1 226.6 55.1 227.6 52.1 227.6 H45.5 C43.3 227.6 42.5 226.1 43.3 224.5 C44.3 222.1 46.5 220.5 48.2 218 Z"/>',
+  foot_l: '<path d="M 71.8 218 H 63.1 C 62.5 220 62.3 222 62.5 224 C 62.9 226.6 64.9 227.6 67.9 227.6 H 74.5 C 76.7 227.6 77.5 226.1 76.7 224.5 C 75.7 222.1 73.5 220.5 71.8 218Z"/>',
 };
 export const DRAWN = Object.keys(PARTS);
 

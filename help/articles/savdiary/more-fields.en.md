@@ -1,9 +1,9 @@
 ---
 title: The other fields and photos
-summary: Energy, sleep, weather, places, people and tags of a page, and how to add up to eight encrypted photos.
+summary: Energy, sleep, weather, places, GPS location, people and tags of a page, and how to add up to eight encrypted photos.
 category: create
 order: 30
-keywords: energy, sleep, hours slept, weather, places, people, tags, labels, photos, pictures, heic, drag
+keywords: energy, sleep, hours slept, weather, places, location, gps, map, people, tags, labels, photos, pictures, heic, drag
 ---
 
 ## Energy and sleep
@@ -22,6 +22,12 @@ Ten kinds of weather, from Sunny to Cold: press the one of the day, press it aga
 Write a place, a person or a tag and press Enter. While you type, SavDiary suggests the ones you already used, so the same name stays written the same way. The × on a name takes it away.
 
 In the diary you can then [filter](help:savdiary/find-filter) the pages by place, person or tag, and in the statistics **People, places and more** shows how often they come back and with what mood.
+
+## Location
+
+Under the places, **Add my location** takes the coordinates from the GPS of the device. It happens only when you press: the first time the browser (or, in the app for Android, the phone) asks for your permission. If you denied it, allow it for SavDiary in the settings of the browser or of the device.
+
+The location stays in the page, encrypted like the rest. **Map** opens it on OpenStreetMap (only if you press it); the crosshair takes it again and the × removes it. If you do not need it, hide the field in [Settings › Diary](help:savdiary/settings).
 
 ## Photos
 

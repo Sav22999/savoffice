@@ -16,7 +16,7 @@ In the diary the emotions show under the text of the page, and in the [statistic
 
 ## The body
 
-Emotions are felt in the body too: a knot in the stomach, tense shoulders, a light head. In the **Body** section press the parts of the figure where you felt something today, or choose them from the list next to it: head, throat, shoulders, chest, stomach, belly, back, arms, hands, legs, feet and skin. The parts chosen are coloured.
+Emotions are felt in the body too: a knot in the stomach, tense shoulders, a light head. In the **Body** section press the parts of the figure where you felt something today, or choose them from the list next to it: head, throat, chest, stomach, belly, back and skin, and shoulders, arms, hands, legs and feet one by one, right or left. Choose as many as you like; the parts chosen are coloured. The figure faces you: its right side is on your left.
 
 In the statistics the figure becomes a map: the more a part is coloured, the more often you marked it, with the average mood of those days.
 

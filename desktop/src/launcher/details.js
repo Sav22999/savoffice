@@ -1858,7 +1858,7 @@ window.SAVOFFICE_DETAILS = {
         "privacy": "https://www.savoffice.eu/savdiary/privacy.html",
         "status": "https://www.savoffice.eu/status/?lang=%s#savdiary",
         "source": "https://github.com/Sav22999/savoffice/tree/main/savdiary",
-        "level": 2,
+        "level": 3,
         "files": [
             "Markdown",
             "JSON",
@@ -1908,7 +1908,7 @@ window.SAVOFFICE_DETAILS = {
                         "Umore in cinque facce, emozioni in sei famiglie, e le tue",
                         "Il corpo: tocchi le parti dove hai sentito qualcosa",
                         "Colore della giornata, energia, ore e qualità del sonno, meteo",
-                        "Luoghi, persone e tag, con i suggerimenti di quelli già usati",
+                        "Luoghi, persone e tag, con i suggerimenti di quelli già usati; la posizione GPS, se vuoi",
                         "Fino a 8 foto per pagina, anche HEIC, ridotte e cifrate",
                         "Salvataggio automatico, preferiti e cestino per 30 giorni",
                         "I campi che non usi si nascondono nelle impostazioni"
@@ -1934,8 +1934,8 @@ window.SAVOFFICE_DETAILS = {
                     ]
                 ]
             ],
-            "level": "In prova",
-            "level_t": "Si usa già, ma può cambiare ancora parecchio.",
+            "level": "Stabile",
+            "level_t": "Fa quello che promette e cambia poco.",
             "account": "Serve per usarla",
             "offline": "Sì, dopo la prima visita",
             "langs": "Inglese, italiano"
@@ -1983,7 +1983,7 @@ window.SAVOFFICE_DETAILS = {
                         "Mood in five faces, emotions in six families, and your own",
                         "The body: touch the parts where you felt something",
                         "Colour of the day, energy, hours and quality of sleep, weather",
-                        "Places, people and tags, suggesting the ones already used",
+                        "Places, people and tags, suggesting the ones already used; the GPS location, if you like",
                         "Up to 8 photos a page, HEIC too, made smaller and encrypted",
                         "Saved by itself, favourites and a trash kept 30 days",
                         "The fields you do not use are hidden in the settings"
@@ -2009,8 +2009,8 @@ window.SAVOFFICE_DETAILS = {
                     ]
                 ]
             ],
-            "level": "In testing",
-            "level_t": "It already works, but it may still change a lot.",
+            "level": "Stable",
+            "level_t": "It does what it promises and changes little.",
             "account": "Needed to use it",
             "offline": "Yes, after the first visit",
             "langs": "English, Italian"

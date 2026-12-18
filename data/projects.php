@@ -115,7 +115,7 @@ return [
             ['TOTP, HOTP and Steam codes: one press copies them, and in the last seconds the next one is there', 'Import from Google Authenticator, Aegis, 2FAS, Bitwarden, andOTP, otpauth:// links and PDF reports', 'Encrypted with the SavDrive Vault: the same PIN, and a stolen session is not enough to change them', 'Order by hand or by name, date and use, favourites, offline and a backup encrypted with your password']],
     ],
     'savdiary' => [
-        'name' => 'SavDiary', 'suite' => 'savoffice', 'cat' => 'work', 'level' => 2, 'account' => 'required', 'offline' => true, 'play' => '',
+        'name' => 'SavDiary', 'suite' => 'savoffice', 'cat' => 'work', 'level' => 3, 'account' => 'required', 'offline' => true, 'play' => '',
         'url' => '/savdiary/', 'source' => 'savdiary', 'privacy' => 'privacy.html', 'langs' => $two, 'shots' => 1, 'tablet' => 1, 'desk' => 1,
         'it' => ['Il tuo diario, solo tuo.',
             'Un diario personale: ogni giorno una pagina con quello che è successo, come stavi, le emozioni, dove le hai sentite nel corpo, il colore della giornata, il sonno, le persone e le foto. Tutto è cifrato nel browser con il PIN del Vault di SavOffice: il server non legge una parola. Un calendario e le statistiche ti mostrano come cambia l’umore nel tempo. Fa parte di SavOffice.',

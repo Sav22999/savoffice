@@ -16,7 +16,7 @@ Nel diario le emozioni si vedono sotto il testo della pagina, e nelle [statistic
 
 ## Il corpo
 
-Le emozioni si sentono anche nel corpo: un nodo allo stomaco, le spalle tese, la testa leggera. Nella sezione **Corpo** tocca le parti della figura dove hai sentito qualcosa oggi, oppure sceglile dall’elenco accanto: testa, gola, spalle, petto, stomaco, pancia, schiena, braccia, mani, gambe, piedi e pelle. Le parti scelte si colorano.
+Le emozioni si sentono anche nel corpo: un nodo allo stomaco, le spalle tese, la testa leggera. Nella sezione **Corpo** tocca le parti della figura dove hai sentito qualcosa oggi, oppure sceglile dall’elenco accanto: testa, gola, petto, stomaco, pancia, schiena e pelle, e spalle, braccia, mani, gambe e piedi una per una, destra o sinistra. Puoi sceglierne quante vuoi; le parti scelte si colorano. La figura ti guarda: la sua destra è alla tua sinistra.
 
 Nelle statistiche la figura diventa una mappa: più una parte è colorata, più spesso l’hai segnata, con l’umore medio di quei giorni.
 

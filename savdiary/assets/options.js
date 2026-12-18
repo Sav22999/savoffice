@@ -39,7 +39,7 @@ export function settingsScreen(root, want = '') {
     row(t('sign_out'), t('sign_out_t'), small(t('sign_out'), { icon: 'log-out', onclick: () => signOut() })));
 
   // ---------------------------------------------------------------- the diary: fields of a page, week, calendar
-  const fieldIcons = { emotions: 'heart', color: 'palette', body: 'person-standing', energy: 'zap', sleep: 'moon', weather: 'cloud-sun', places: 'map-pin', people: 'users', tags: 'hash', photos: 'image' };
+  const fieldIcons = { emotions: 'heart', color: 'palette', body: 'person-standing', energy: 'zap', sleep: 'moon', weather: 'cloud-sun', places: 'map-pin', location: 'locate-fixed', people: 'users', tags: 'hash', photos: 'image' };
   const field = (k) => { const s = h('sav-switch', { checked: (p.fields || {})[k] !== false || null, 'aria-label': t(k) }); s.addEventListener('change', () => { p.fields = { ...(prefs().fields || {}), [k]: s.checked }; save({ fields: p.fields }); }); return row(h('span.prow', h('sav-icon', { name: fieldIcons[k] }), t(k)), null, s); };
   const diary = () => h('div',
     section(t('g_fields'), t('g_fields_t'), ...FIELDS.map(field)),
