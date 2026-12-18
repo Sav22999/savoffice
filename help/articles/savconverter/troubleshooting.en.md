@@ -38,6 +38,8 @@ More messages, about SavOffice files, contacts, calendars and subtitles, are in 
 | **The engine could not be downloaded: check the connection and try again.** | the engine (32 MB) is downloaded the first time: it needs the connection |
 | **The engine could not start in this browser.** | try without extensions or with another browser ([Browsers and what they can do](help:savconverter/browsers)) |
 | **The engine stopped unexpectedly: try again.** | press **Try again**; with a very big video try a lower **Size** |
+| **There is not enough free space on this device for the result: free some space and try again.** | the result is written on the disk: it needs about as much free space as the video |
+| **The result is too big for the memory of this browser: try with Chrome, Edge, Firefox or SavOffice for the computer, or choose a lower resolution.** | this browser cannot write the result on the disk (a private window, for example): use one of those or a lower **Size** |
 
 ## SavDrive
 

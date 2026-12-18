@@ -18,7 +18,7 @@ import { toolsRow } from './tools.js';
 import { frame, head } from './shell.js';
 import { APP_NAME, APP_OF, FORMATS, MERGE_TO, labelOf, nameOf, readable, tagOf, targets } from './formats.js';
 import { changed, enqueue, pickDevice, pickDrive } from './files.js';
-import { busy, joinable, keep, optionsOf, start, stop } from './runner.js';
+import { busy, dropResults, joinable, keep, optionsOf, start, stop } from './runner.js';
 import { blockOf, jobBlock, loadSupport, readBlock, support } from './support.js';
 
 const KIND_ICON = { document: 'file-text', image: 'image', video: 'film', audio: 'audio-lines' };
@@ -94,7 +94,7 @@ export async function convertScreen(root) {
   mergeSw.addEventListener('change', () => { S.merge = mergeSw.checked; });
   const bar = h('div.cbar', h('div.cbar-l', allBox, mergeSw), h('div.cbar-r', h('span.flabel.destl', t('dest')), destSel, goBtn));
   const list = h('div.jlist');
-  const clearBtn = btn(h('span.lbl', t('clear_list')), { icon: 'list-x', appearance: 'ghost', size: 'sm', label: t('clear_list'), onclick: () => { S.queue = S.queue.filter((j) => j.state === 'running' || j.state === 'waiting'); changed(); } });
+  const clearBtn = btn(h('span.lbl', t('clear_list')), { icon: 'list-x', appearance: 'ghost', size: 'sm', label: t('clear_list'), onclick: () => { dropResults(S.queue.filter((j) => j.state !== 'running' && j.state !== 'waiting')); S.queue = S.queue.filter((j) => j.state === 'running' || j.state === 'waiting'); changed(); } });
   const addBtn = btn(h('span.lbl', t('add_files')), { icon: 'file-up', size: 'sm', label: t('add_files'), onclick: () => pickDevice() });
   const driveBtn = btn(h('span.lbl', t('from_drive')), { icon: 'hard-drive', size: 'sm', label: t('from_drive'), onclick: () => pickDrive() });
   const listBox = h('div.cfull', bar, list);
@@ -171,7 +171,7 @@ export async function convertScreen(root) {
       const why = unsup ? j.why : !run && !wait && !done && jobBlock(j); // what this browser lacks for it
       const pick = unsup ? h('span.muted.small', t(j.why ? 'nb_title' : 'err_unsupported')) : (j.combo || run || wait || done) ? h('span.jto', tagOf(j.to)) : targetSelect(j, (v) => { j.to = v; j.opt = {}; r.draw(); drawAll(); });
       const opts = !unsup && !run && !wait && !done && hasOptions(j) ? iconBtn('sliders-horizontal', t('options'), () => optionsDialog(j, r)) : null;
-      const remove = run ? iconBtn('square', t('stop'), () => stop(j)) : wait ? iconBtn('x', t('stop'), () => stop(j)) : iconBtn('x', t('remove'), () => { S.queue = S.queue.filter((x) => x !== j); changed(); });
+      const remove = run ? iconBtn('square', t('stop'), () => stop(j)) : wait ? iconBtn('x', t('stop'), () => stop(j)) : iconBtn('x', t('remove'), () => { dropResults([j]); S.queue = S.queue.filter((x) => x !== j); changed(); });
       let state = null;
       if (run) state = h('div.jstate', h('sav-progress-bar', { value: Math.round((j.progress || 0) * 100), indeterminate: !j.progress || j.stage === 'engine' && !j.load ? true : null, style: '--height:6px', label: stageText(j) })); // the bar says what happens (its label), once
       else if (wait) state = h('div.jstate', h('small.muted', icon('clock'), ' ', t('st_waiting')));

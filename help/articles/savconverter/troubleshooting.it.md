@@ -38,6 +38,8 @@ Altri messaggi, sui file di SavOffice, i contatti, i calendari e i sottotitoli, 
 | **Il motore non si è potuto scaricare: controlla la connessione e riprova.** | il motore (32 MB) si scarica la prima volta: serve la connessione |
 | **Il motore non si è potuto avviare in questo browser.** | prova senza estensioni o con un altro browser ([I browser e cosa sanno fare](help:savconverter/browsers)) |
 | **Il motore si è fermato all’improvviso: riprova.** | premi **Riprova**; con un video molto grande prova una **Dimensione** più bassa |
+| **Non c’è abbastanza spazio libero su questo dispositivo per il risultato: libera un po’ di spazio e riprova.** | il risultato si scrive sul disco: serve spazio libero quanto il video, più o meno |
+| **Il risultato è troppo grande per la memoria di questo browser: prova con Chrome, Edge, Firefox o SavOffice per il computer, oppure scegli una risoluzione più bassa.** | questo browser non può scrivere il risultato sul disco (per esempio una finestra privata): usa uno di quelli o una **Dimensione** più bassa |
 
 ## SavDrive
 

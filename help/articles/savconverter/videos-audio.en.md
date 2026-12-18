@@ -68,4 +68,6 @@ With **Background colour** you choose the colour behind the wave or the picture,
 
 ## Time and big files
 
-The conversion uses the processor of the device: a long video can take minutes, more on a phone. The file is not copied into the memory of the engine, so long videos fit too. Keep the page open until it ends; [[icon:square|Stop]] stops it.
+The conversion uses the processor of the device: a long video can take minutes, more on a phone. The file is not copied into the memory of the engine and the result is written on the disk, in the storage of the site, so videos of several GB fit too: it only needs free space on the device, about as much as the video. Going from MOV to MP4 (or MKV) without changing the **Size** copies the streams as they are: even a 4–5 GB video is ready in about a minute. Keep the page open until it ends; [[icon:square|Stop]] stops it.
+
+In the Android app, results bigger than 250 MB cannot be saved on the phone: save them into SavDrive, or convert the video in the browser of the phone.

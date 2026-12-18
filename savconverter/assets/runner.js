@@ -7,6 +7,7 @@
  *   stop(job)         stops a job (videos and sounds: the worker of ffmpeg is closed; the others are left to end, unseen)
  *   busy()            whether something runs or waits
  *   keep(job, where)  a result kept again: 'download' or 'drive' (the buttons of a row)
+ *   dropResults(jobs) jobs that leave the list: their results kept on the disk of the site go (videos, engines/media.js)
  *
  * Where a result goes is chosen in the page (prefs.dest: download | drive | both). Each conversion that ends well is
  * remembered in the history of the account (cv.job.add), with its file in SavDrive when it went there. Without an account
@@ -27,6 +28,13 @@ const where = () => (S.user ? prefs().dest || 'download' : 'download');
 const picked = {}; // format chosen for each source format in this batch
 const tick = (job) => dispatchEvent(new CustomEvent('cv-job', { detail: job }));
 export const busy = () => S.queue.some((j) => j.state === 'running' || j.state === 'waiting');
+/** The Android app takes a file of the page in one piece, in its memory: what is bigger than this cannot be saved from it. */
+const APP_SAVE_MAX = 250 * 1048576;
+
+export function dropResults(jobs) {
+  const disk = jobs.map((j) => j.result?.blob).filter((b) => b instanceof Blob && b.size > 0);
+  if (disk.length) import('./engines/media.js').then((m) => disk.forEach((b) => m.forgetResult(b))).catch(() => {});
+}
 
 /** The options of a conversion: the ones of the job, over the defaults chosen in the settings. */
 export function optionsOf(job) {
@@ -86,6 +94,7 @@ async function remember(job) {
 
 async function runOne(job) {
   const { convert, mergeImages } = await import('./engines/run.js');
+  if (job.result) dropResults([job]);
   job.state = 'running'; job.progress = 0; job.stage = ''; job.error = null; job.result = null; job.saved = {}; job.driveId = null; job.driveName = null; job.remembered = false;
   const ctrl = new AbortController();
   job.ctrl = ctrl;
@@ -142,6 +151,7 @@ async function pump() {
 export async function keep(job, where, quiet) {
   if (!job.result) return;
   if (where === 'download') {
+    if (window.SavOfficeAndroid && job.result.blob.size > APP_SAVE_MAX) { toast(t('app_save_big'), 'warning'); return; }
     download(job.result.blob, job.result.name);
     job.saved = { ...(job.saved || {}), download: true };
     if (!quiet) tick(job);

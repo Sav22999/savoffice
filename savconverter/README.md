@@ -64,7 +64,14 @@ in SavDrive (folder `SavConverter`). Everything is converted **in the browser**:
   `LICENSE-ffmpeg-core.txt`). The 32 MB `ffmpeg-core.wasm` is downloaded the first time a video or an audio is
   converted and kept in the Cache Storage `savconverter-ffmpeg-<version>` (not by the service worker); Settings › Engine
   downloads or removes it. The input file is mounted (WORKERFS), not copied into the memory of the engine. Streams are
-  copied when the container allows it (fast); otherwise H.264/AAC, VP8/Vorbis, MPEG-4, etc.
+  copied when the container allows it (fast); otherwise H.264/AAC, VP8/Vorbis, MPEG-4, etc. The result of a video or
+  an audio is written straight into the Origin Private File System (folder `savconverter-results`): `vendor/ffmpeg/worker.js`
+  has one addition, a mount of type `OPFS` whose files are FileSystemSyncAccessHandles, so results of several GB never
+  sit in memory (the memory of the engine tops out around 4 GB). Each page holds a Web Lock on the results it keeps; the
+  others are deleted at the next conversion. Without OPFS in the worker the result stays in memory, and a stream copy
+  bigger than 1.5 GB is refused at once (`too_big_memory`); too little free space gives `no_space`. Above 1 GB an MP4 or
+  MOV keeps its index at the end (no `+faststart`, which would read and write the whole file again). In the Android app
+  a result above 250 MB is not handed to the app (it takes files in one piece, in memory): it can go to SavDrive.
 - **Tesseract.js 7** in `vendor/tesseract/` (Apache-2.0, see `vendor/tesseract/README.txt`): the worker, the core with
   and without WebAssembly SIMD and the Italian and English models (tessdata_best, integer). Loaded only when the OCR is
   used; the models are kept by Tesseract.js in IndexedDB (Settings › Engine shows and removes them). Pages are drawn and

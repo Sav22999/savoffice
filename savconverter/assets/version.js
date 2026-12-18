@@ -1,7 +1,14 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.9';
+export const VERSION = '1.0.10';
 
 export const CHANGES = [
+  {
+    v: '1.0.10', date: '2026-12-18', items: [
+      ['Very big videos (several GB) are converted to the end: the result is written on the disk, in the storage of the site, no longer in memory, so a 4.7 GB MOV becomes an MP4 in less than a minute when its streams can be copied', 'I video molto grandi (diversi GB) vengono convertiti fino alla fine: il risultato si scrive sul disco, nello spazio del sito, non più in memoria, così un MOV da 4,7 GB diventa un MP4 in meno di un minuto quando i suoi flussi si possono copiare'],
+      ['When there is not enough free space, or the browser has not enough memory, it is said at once in words, instead of a generic error after a long wait', 'Se manca lo spazio libero o la memoria del browser non basta, lo dice subito a parole, invece di un errore generico dopo una lunga attesa'],
+      ['The results kept on the disk go as soon as they leave the list or the page is closed', 'I risultati tenuti sul disco se ne vanno appena escono dall’elenco o si chiude la pagina'],
+    ],
+  },
   {
     v: '1.0.9', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavConverter (Settings › SavConverter: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavConverter (Impostazioni › SavConverter: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],

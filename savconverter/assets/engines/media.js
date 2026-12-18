@@ -19,8 +19,16 @@
  *   imageViaFfmpeg(file, to)      a picture the canvas cannot write (TIFF, GIF), through ffmpeg
  *   cancelMedia()                 stops the conversion that is running (the engine is loaded again next time)
  *
- * The file is never copied into the memory of the engine: it is mounted read-only (WORKERFS), so long videos fit; only the
- * result lives there until it is read back.
+ * The file is never copied into the memory of the engine: it is mounted read-only (WORKERFS), so long videos fit. A video
+ * or a sound is written straight into the private storage of the site (OPFS, a folder of the engine's worker mounted as
+ * 'OPFS': vendor/ffmpeg/worker.js), so a result of several gigabytes never has to fit in memory: it comes back as a File
+ * of that storage, kept until the page lets it go (forgetResult) or is closed (then the next conversion, in any page,
+ * deletes it: sweep). Where that
+ * storage cannot be written (old browsers, private windows) the result lives in the memory of the engine until it is
+ * read back: then a copy of streams bigger than MEM_MAX is refused at once, and running out of memory is said in words.
+ *
+ *   forgetResult(blob)            a result the page no longer shows: its file in the storage of the site goes (later,
+ *                                 so that a download still going on can end)
  */
 
 const VERSION = '0.12.10';
@@ -30,6 +38,114 @@ const CACHE = 'savconverter-ffmpeg-' + VERSION;
 const WASM_SIZE = 32232419; // when the server does not say it (Content-Length): the progress still moves
 
 let ff = null, loading = null, wasmUrl = null, logs = [], running = null;
+
+// ------------------------------------------------------------------ the results, on the disk
+const RESULTS = 'savconverter-results', DAY = 86400000, MB = 1048576;
+/** The most the memory of the engine is asked to hold (a result read back is copied twice more on its way to the page). */
+const MEM_MAX = 1500 * MB;
+/** Above this, an MP4 or MOV keeps its index at the end: moving it to the beginning reads and writes the whole file again. */
+const FASTSTART_MAX = 1000 * MB;
+const err = (code) => Object.assign(new Error(code), { code });
+let resultsDir = null;
+const mine = new Map(), names = new WeakMap(); // mine: name → lets go of its lock
+const LOCK = 'savconverter-result:';
+/** The folder of the results in the private storage of the site (null where there is none). */
+function results() {
+  if (!resultsDir) resultsDir = (async () => {
+    try { return navigator.storage?.getDirectory ? await (await navigator.storage.getDirectory()).getDirectoryHandle(RESULTS, { create: true }) : null; } catch { return null; }
+  })();
+  return resultsDir;
+}
+/**
+ * What no open page uses any more goes: each page holds a lock (Web Locks) on each result it keeps, which the browser
+ * lets go when the page closes, so a page closed all at once leaves nothing behind for long. Without Web Locks: what is
+ * older than a day.
+ */
+async function sweep(dir) {
+  let held = null;
+  try { held = new Set(((await navigator.locks?.query())?.held || []).map((l) => l.name)); } catch { /* none */ }
+  try {
+    for await (const name of dir.keys()) {
+      if (mine.has(name)) continue;
+      if (held ? !held.has(LOCK + name) : !(Date.now() - parseInt(name, 10) < DAY)) await dir.removeEntry(name).catch(() => {});
+    }
+  } catch { /* the folder is read again next time */ }
+}
+/** This page keeps that result: a lock tells the other pages (resolved once it is held). */
+function hold(name) {
+  if (!navigator.locks) { mine.set(name, () => {}); return Promise.resolve(); }
+  return new Promise((ok) => {
+    navigator.locks.request(LOCK + name, () => new Promise((free) => { mine.set(name, free); ok(); })).catch(() => { if (!mine.has(name)) mine.set(name, () => {}); ok(); });
+  });
+}
+/** A result's file goes (once more a moment later when the engine that wrote it, just stopped, still holds it). */
+const unlinkResult = (name) => {
+  mine.get(name)?.();
+  mine.delete(name);
+  results().then((dir) => dir?.removeEntry(name).catch(() => new Promise((r) => setTimeout(r, 3000)).then(() => dir.removeEntry(name)))).catch(() => {});
+};
+export function forgetResult(blob) {
+  const name = blob && names.get(blob);
+  if (!name) return;
+  names.delete(blob);
+  setTimeout(() => unlinkResult(name), 10 * 60000);
+}
+// the page closed: its results are of no use to anybody (what cannot go now goes with the next page, after a day)
+addEventListener('pagehide', (e) => { if (!e.persisted) for (const name of [...mine.keys()]) unlinkResult(name); });
+
+/**
+ * Where ffmpeg writes the result: a file of the private storage of the site (mounted in the engine), or the memory of the
+ * engine. expect: about how big it will be, when it is known (the streams copied as they are); 0 when it is not.
+ * The free space is not asked first: some browsers tell a made-up quota (Brave: about 2 GB); a disk really full stops
+ * the writing with QuotaExceededError, said as no_space.
+ */
+async function place(x, id, ext, expect) {
+  const dir = await results();
+  if (dir) {
+    await sweep(dir);
+    const name = `${Date.now()}-${id}.${ext}`, mnt = '/res' + id;
+    await hold(name);
+    try {
+      await x.createDir(mnt);
+      await x.mount('OPFS', { dir: RESULTS, files: [{ name: 'out.' + ext, as: name }] }, mnt);
+      return { path: `${mnt}/out.${ext}`, mnt, name, dir };
+    } catch {
+      // this browser cannot write there from the engine (no synchronous handles): the memory of the engine
+      await x.deleteDir(mnt).catch(() => {});
+      unlinkResult(name);
+    }
+  }
+  if (expect > MEM_MAX) throw err('too_big_memory');
+  return { path: `/out-${id}.${ext}` };
+}
+/** The result written by ffmpeg, as a Blob of the right type (a File of the disk when it went there). */
+async function takeResult(x, out, mime) {
+  if (!out.mnt) {
+    const data = await x.readFile(out.path);
+    await x.deleteFile(out.path).catch(() => {});
+    return new Blob([data], { type: mime });
+  }
+  await x.unmount(out.mnt);
+  await x.deleteDir(out.mnt).catch(() => {});
+  out.mnt = null;
+  const file = await (await out.dir.getFileHandle(out.name)).getFile();
+  const blob = new Blob([file], { type: mime });
+  names.set(blob, out.name);
+  return blob;
+}
+/** A result that will not be given (failed, stopped): its file goes now. */
+async function dropResult(x, out) {
+  if (!out) return;
+  if (out.mnt && ff === x) { await x.unmount(out.mnt).catch(() => {}); await x.deleteDir(out.mnt).catch(() => {}); }
+  if (out.name) unlinkResult(out.name);
+}
+/** What the worker says when the disk or the memory is full, as a code the page can say in words. */
+function limitOf(e) {
+  const msg = String(e?.message || e || '');
+  if (/QuotaExceeded|quota|no space/i.test(msg)) return 'no_space';
+  if (/allocation failed|out of memory|Array buffer|Invalid typed array length|RangeError/i.test(msg)) return 'too_big_memory';
+  return null;
+}
 
 export async function engineReady() {
   try { return !!(await (await caches.open(CACHE)).match(WASM)); } catch { return false; }
@@ -90,7 +206,7 @@ export function cancelMedia() {
 }
 
 /** The engine broke inside (WebAssembly traps: memory, signatures…): it is dropped, the next conversion gets a new one. */
-const crashed = (e) => e instanceof Error && !e.code && /RuntimeError|memory access|signature mismatch|unreachable|out of bounds/i.test(String(e));
+const crashed = (e) => ((e instanceof Error && !e.code) || typeof e === 'string') && /RuntimeError|memory access|signature mismatch|unreachable|out of bounds/i.test(String(e));
 function drop(x) { if (x && ff === x) { try { x.terminate(); } catch { /* gone */ } ff = null; } }
 const broken = (e) => Object.assign(new Error(String(e?.message || e)), { code: 'engine_crash' });
 /** Runs fn once more, with a new engine, when the first one broke inside. */
@@ -134,11 +250,12 @@ function argsFor(to, info, opt, IN, OUT, extra = {}) {
     return [...part, '-i', IN, '-filter_complex', `fps=${fps},scale=${w}:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4`, '-loop', '0', OUT];
   }
   // the streams copied as they are when the new container takes them and nothing has to change (fast, no loss)
+  const fast = (to === 'mp4' || to === 'mov') && !extra.big ? ['-movflags', '+faststart'] : [];
   if (!opt.compat && !hgt && extra.copy !== false && COPY_OK[to] && info.v && COPY_OK[to].includes(info.v) && (!info.a || COPY_OK[to].includes(info.a))) {
-    return ['-i', IN, '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', ...(to === 'mp4' || to === 'mov' ? ['-movflags', '+faststart'] : []), OUT];
+    return ['-i', IN, '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', ...fast, OUT];
   }
   const map = ['-map', '0:v:0', '-map', '0:a:0?'];
-  if (to === 'mp4' || to === 'mov' || to === 'mkv' || to === 'flv') return ['-i', IN, ...map, ...x264, ...vf(), '-c:a', 'aac', '-b:a', ab, ...(to === 'mp4' || to === 'mov' ? ['-movflags', '+faststart'] : []), OUT];
+  if (to === 'mp4' || to === 'mov' || to === 'mkv' || to === 'flv') return ['-i', IN, ...map, ...x264, ...vf(), '-c:a', 'aac', '-b:a', ab, ...fast, OUT];
   if (to === 'webm') return ['-i', IN, ...map, '-c:v', 'libvpx', '-deadline', 'realtime', '-cpu-used', opt.quality === 'small' ? '4' : '8', '-b:v', opt.quality === 'small' ? '900k' : '1600k', '-crf', '10', ...vf(), '-c:a', 'libvorbis', '-q:a', '5', OUT];
   if (to === 'avi') return ['-i', IN, ...map, '-c:v', 'mpeg4', '-vtag', 'xvid', '-q:v', opt.quality === 'small' ? '7' : '4', ...vf(), '-c:a', 'libmp3lame', '-b:a', ab, OUT];
   if (to === 'wmv') return ['-i', IN, ...map, '-c:v', 'wmv2', '-q:v', opt.quality === 'small' ? '7' : '4', ...vf(), '-c:a', 'wmav2', '-b:a', ab, OUT];
@@ -174,7 +291,8 @@ async function mediaOnce(file, from, to, opt = {}, { onProgress, onStage, onLoad
   const x = await (to === 'webp' ? renew(onLoad) : prepare(onLoad));
   if (signal?.aborted) throw aborted();
   const id = Math.random().toString(36).slice(2, 8), dir = '/in' + id, picDir = '/pic' + id, frameDir = '/fr' + id;
-  const inName = 'input.' + (from || 'bin'), OUT = `/out-${id}.${to === 'mpeg' ? 'mpg' : to}`;
+  const ext = to === 'mpeg' ? 'mpg' : to, inName = 'input.' + (from || 'bin');
+  let OUT = `/out-${id}.${ext}`, out = null;
   const IN = `${dir}/${inName}`;
   await x.createDir(dir);
   await x.mount('WORKERFS', { files: [new File([file], inName, { type: file.type })] }, dir);
@@ -211,7 +329,11 @@ async function mediaOnce(file, from, to, opt = {}, { onProgress, onStage, onLoad
     const videoOut = ['mp4', 'webm', 'mov', 'mkv', 'avi', 'wmv', 'flv', 'mpeg', 'gif', 'webp'].includes(to);
     if (videoOut && !info.v && !isAudioSrc) throw Object.assign(new Error('media'), { code: 'no_video' });
     if (!videoOut && !info.a) throw Object.assign(new Error('media'), { code: 'no_audio' });
-    const build = (copy) => (videoOut && isAudioSrc && to !== 'gif' && to !== 'webp' ? audioToVideo(to, info, opt, IN, OUT, PIC) : argsFor(to, info, opt, IN, OUT, { copy }));
+    const big = file.size > FASTSTART_MAX;
+    const build = (copy) => (videoOut && isAudioSrc && to !== 'gif' && to !== 'webp' ? audioToVideo(to, info, opt, IN, OUT, PIC) : argsFor(to, info, opt, IN, OUT, { copy, big }));
+    // the result on the disk (or in memory): with the streams copied it is about as big as the file
+    out = await place(x, id, ext, build(true).includes('copy') ? file.size : 0);
+    OUT = out.path;
     onStage?.('converting');
     const run = async (args) => {
       logs = [];
@@ -224,15 +346,20 @@ async function mediaOnce(file, from, to, opt = {}, { onProgress, onStage, onLoad
     };
     let args = build(true), ret = await run(args);
     // the copy of the streams was refused (a codec the container does not take after all): encoded again
-    if (ret !== 0 && args.includes('copy')) { await x.deleteFile(OUT).catch(() => {}); args = build(false); ret = await run(args); }
+    // (not when the disk or the memory is full: encoding again would only fill it again, much more slowly)
+    if (ret !== 0 && args.includes('copy') && !limitOf(logs.slice(-6).join('\n'))) { await x.deleteFile(OUT).catch(() => {}); args = build(false); ret = await run(args); }
     if (signal?.aborted) throw aborted();
-    if (ret !== 0) throw Object.assign(new Error(logs.slice(-6).join('\n')), { code: 'convert_failed' });
-    const data = await x.readFile(OUT);
-    await x.deleteFile(OUT).catch(() => {});
-    if (!data?.length) throw Object.assign(new Error('empty'), { code: (to === 'gif' || to === 'webp') && +opt.start > 0 ? 'bad_start' : 'convert_failed' });
+    if (ret !== 0) throw Object.assign(new Error(logs.slice(-6).join('\n')), { code: limitOf(logs.slice(-6).join('\n')) || 'convert_failed' });
+    const blob = await takeResult(x, out, mime || 'application/octet-stream');
+    if (!blob.size) throw Object.assign(new Error('empty'), { code: (to === 'gif' || to === 'webp') && +opt.start > 0 ? 'bad_start' : 'convert_failed' });
     onProgress?.(1);
-    return { blob: new Blob([data], { type: mime || 'application/octet-stream' }), ext: to };
+    out = null;
+    return { blob, ext: to };
   } catch (e) {
+    await dropResult(x, out);
+    // the disk or the memory full in the middle of ffmpeg: that engine is left (it stopped half-way), the next is new
+    const limit = !signal?.aborted && limitOf(e);
+    if (limit) { drop(x); throw err(limit); }
     if (crashed(e) && !signal?.aborted) { drop(x); throw broken(e); }
     if (signal?.aborted || !ff) throw aborted();
     throw e;
