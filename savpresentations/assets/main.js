@@ -76,7 +76,10 @@ async function route() {
     }
     if (!u) return show(import('./auth.js'), 'landing');
     if (q.get('p') === 'settings') return show(import('./settings.js'), 'settingsScreen', q);
-    if (q.get('p') === 'admin' && u.master) return show(import('./admin.js'), 'adminScreen', q);
+    // the administration is in SavOffice Admin (../admin/settings/): the menu item and old links go there; a presentation
+    // to look at, opened from there, is the only page of it left here
+    if (q.get('p') === 'admin' && u.master) return location.replace(`../admin/settings/${lang() === 'it' ? '?lang=it' : ''}#/savpresentations`);
+    if (q.get('p') === 'review' && u.master) return show(import('./review.js'), 'reviewScreen', q);
     return show(import('./home.js'), 'homeScreen', q);
 }
 

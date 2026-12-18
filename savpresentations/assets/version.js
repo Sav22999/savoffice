@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.27';
+export const VERSION = '1.2.28';
 
 export const CHANGES = [
+  {
+    v: '1.2.28', date: '2026-12-18', items: [
+      ['The admin area has moved to SavOffice Admin (Settings › SavPresentations): numbers, presentations, reports and log; the people are blocked, signed out or deleted in Users, for every app; the item of the menu opens it', 'L’area di amministrazione si è spostata in SavOffice Admin (Impostazioni › SavPresentations): numeri, presentazioni, segnalazioni e registro; le persone si bloccano, disconnettono o eliminano in Utenti, per tutte le app; la voce del menu la apre'],
+    ],
+  },
   {
     v: '1.2.27', date: '2026-12-18', items: [
       ['A file of SavDrive opened again opens the same presentation instead of adding another one to the list; if the file changed in SavDrive meanwhile, its updated version opens and the presentation of before goes to the trash', 'Un file di SavDrive aperto di nuovo apre la presentazione di prima invece di aggiungerne un’altra all’elenco; se nel frattempo il file è cambiato in SavDrive, si apre la sua versione aggiornata e la presentazione di prima va nel cestino'],

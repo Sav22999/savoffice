@@ -2367,12 +2367,6 @@ sav-avatar::part(base) {
     margin-bottom: 1.2rem;
 }
 
-.stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: 1rem;
-    margin-bottom: 1.2rem;
-}
 
 /* the admin area: the title of each section and the privacy note, as in the other SavOffice apps */
 .abody .ah {
@@ -2386,61 +2380,14 @@ sav-avatar::part(base) {
     margin-top: 1rem;
 }
 
-.afilter {
-    display: flex;
-    gap: .8rem;
-    align-items: center;
-    flex-wrap: wrap;
-    margin-bottom: 1rem;
-}
 
-.afilter sav-input {
-    width: 20rem;
-    max-width: 100%;
-}
 
-.atable {
-    display: block;
-    overflow-x: auto;
-}
 
-.atable small {
-    color: var(--sav-color-text-muted);
-}
 
-.pager {
-    display: flex;
-    gap: .8rem;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-}
 
-.replist {
-    display: grid;
-    gap: .8rem;
-}
 
-.rep {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-    flex-wrap: wrap;
-}
 
-.repi {
-    flex: 1;
-    min-width: 16rem;
-    display: grid;
-    gap: .15rem;
-    justify-items: start;
-}
 
-.repa {
-    display: flex;
-    gap: .5rem;
-    flex-wrap: wrap;
-}
 
 .aview {
     grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));

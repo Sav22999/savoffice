@@ -37,15 +37,6 @@ account|Account|Account
 action|Action|Azione
 active|Active|Attivo
 active7|Active in 7 days|Attivi in 7 giorni
-ad_decks|Presentations|Presentazioni
-ad_delete_t|The account, its presentations and its pictures are deleted for good.|L’account, le sue presentazioni e le sue immagini vengono eliminati per sempre.
-ad_log|Log|Registro
-ad_overview|Overview|Panoramica
-ad_back|Back to SavPresentations|Torna a SavPresentations
-ad_private_t|Admins see the title, the owner and the numbers of each presentation; a private one can never be looked at: only public or reported ones, and every look is logged.|Gli admin vedono titolo, proprietario e numeri di ogni presentazione; una privata non si può mai guardare: solo quelle pubbliche o segnalate, e ogni visione finisce nel registro.
-ad_reports|Reports|Segnalazioni
-ad_users|Accounts|Account
-ad_admin|Admin|Admin
 admin|Admin area|Area di amministrazione
 al_bottom|Align bottom|Allinea in basso
 al_center|Align centre|Allinea al centro
@@ -74,12 +65,7 @@ bad_link|This address does not work|Questo indirizzo non funziona
 behaviour|In the show|Durante la presentazione
 bg_all|Use on all the slides|Usa su tutte le slide
 block|Block|Blocca
-block_note|Internal note|Nota interna
-block_note_t|Only admins see it.|La vedono solo gli admin.
-block_notify|Tell them by email|Avvisa via email
-block_owner|Block its owner|Blocca il proprietario
 block_reason|Reason|Motivo
-block_t|They are signed out everywhere, cannot sign in or register again with this email, and nobody can open their presentations.|Viene disconnesso ovunque, non può più accedere né registrarsi con questa email, e nessuno può aprire le sue presentazioni.
 block_title|Block {name}|Blocca {name}
 blocked|Blocked|Bloccato
 bold|Bold|Grassetto
@@ -98,7 +84,6 @@ choose_picture|Choose a picture|Scegli un’immagine
 choose_video|Choose a video|Scegli un video
 clear_format|Clear formatting|Togli formattazione
 close|Close|Chiudi
-close_report|Close report|Chiudi segnalazione
 color|Colour|Colore
 comment|Comment|Commento
 comment_ph|Write a comment…|Scrivi un commento…
@@ -197,12 +182,6 @@ filter|Filter|Filtro
 fit|Fit to the window|Adatta alla finestra
 fit_contain|Whole|Intera
 fit_cover|Fill|Riempi
-fl_all|All|Tutti
-fl_blocked|Blocked|Bloccati
-fl_public|Public|Pubbliche
-fl_reported|Reported|Segnalate
-fl_suspended|Suspended|Sospese
-fl_unverified|Not confirmed|Non confermati
 flip|Mirror|Specchia
 fmt_16-10|16:10|16:10
 fmt_16-9|16:9|16:9
@@ -222,7 +201,6 @@ folders|Folders|Cartelle
 font_body|Text typeface|Carattere dei testi
 font_head|Title typeface|Carattere dei titoli
 footer|Footer|Piè di pagina
-force_signout|Sign out everywhere|Disconnetti ovunque
 forgot|New password|Nuova password
 forgot_q|Forgot your password?|Password dimenticata?
 forgot_sent|If this address has an account, a link to choose a new password is on its way.|Se questo indirizzo ha un account, sta arrivando un link per scegliere una nuova password.
@@ -283,8 +261,6 @@ l_text|Write, drag, share. A presentation editor that opens at once, works with 
 l_title|Presentations, without the weight.|Presentazioni, senza il peso.
 language|Language|Lingua
 laser|Laser pointer|Puntatore laser
-last_30|Last 30 days|Ultimi 30 giorni
-last_seen|Last access|Ultimo accesso
 last_slide|A presentation needs at least one slide|Una presentazione ha bisogno di almeno una slide
 lay_agenda|Agenda|Indice
 lay_blank|Blank|Vuota
@@ -336,19 +312,9 @@ link_slide|Link to a slide|Link a una slide
 link_until|until {when}|fino al {when}
 link_used_by|used by {name}, {when}|usato da {name}, {when}
 lock|Lock|Blocca
-log_block|Person blocked|Utente bloccato
-log_delete_user|Account deleted|Account eliminato
-log_report_close|Report closed|Segnalazione chiusa
-log_report_open|Report reopened|Segnalazione riaperta
-log_signout|Signed out everywhere|Disconnesso ovunque
-log_suspend|Presentation suspended|Presentazione sospesa
-log_unblock|Person unblocked|Utente sbloccato
-log_unsuspend|Presentation restored|Presentazione riattivata
-log_view|Presentation looked at|Presentazione guardata
 login_title|Welcome back|Che bello rivederti
 look|Look|Aspetto
 look_app|Look|Aspetto
-look_at|View content|Vedi contenuto
 loop|Start again at the end|Ricomincia alla fine
 mail_comments|Tell me by email about new comments|Avvisami via email dei nuovi commenti
 mail_share|Tell me by email when someone shares a presentation with me|Avvisami via email quando qualcuno condivide una presentazione con me
@@ -372,13 +338,9 @@ sav_diagrams|SavDiagrams|SavDiagrams
 sav_diagrams_off|SavDiagrams is not reachable from here.|SavDiagrams non è raggiungibile da qui.
 my_templates|My templates|I miei modelli
 my_templates_hint|Any presentation can become a template, from its menu.|Ogni presentazione può diventare un modello, dal suo menu.
-n_people|{n} people|{n} persone
-n_public|{n} public|{n} pubbliche
 n_selected|{n} elements|{n} elementi
 n_slides|{n} slides|{n} slide
 one_slide|1 slide|1 slide
-n_suspended|{n} suspended presentations|{n} presentazioni sospese
-n_unverified|{n} not confirmed|{n} non confermati
 name|Name|Nome
 need_sign_in|Sign in to open this presentation|Accedi per aprire questa presentazione
 new|New|Nuova
@@ -387,7 +349,6 @@ new_decks|New presentations|Nuove presentazioni
 new_folder|New folder|Nuova cartella
 new_password|New password|Nuova password
 new_slide|New slide|Nuova slide
-new_users|New accounts|Nuovi account
 next|Next|Avanti
 no_account|Create an account|Crea un account
 no_comments|No comments here.|Nessun commento qui.
@@ -395,7 +356,6 @@ no_credits|No pictures or videos with credits|Nessuna immagine o video con credi
 no_folder|No folder|Nessuna cartella
 no_notes|No notes here.|Nessuna nota qui.
 no_pictures|No pictures yet.|Ancora nessuna immagine.
-no_reports|No reports|Nessuna segnalazione
 no_results|Nothing found.|Nessun risultato.
 no_speaker_notes|No notes for this slide.|Nessuna nota per questa slide.
 none|None|Nessuno
@@ -481,7 +441,6 @@ report_note|What is wrong? (optional)|Che cosa non va? (facoltativo)
 report_reason|Reason|Motivo
 report_sent|Thank you, we will look into it|Grazie, la controlleremo
 report_t|Report presentations that try to deceive people or contain forbidden content.|Segnala le presentazioni che cercano di ingannare o contengono cose vietate.
-reported_by|Reported by {who}, {when}|Segnalata da {who}, {when}
 resend|Send it again|Invia di nuovo
 reset|Reset|Ripristina
 reset_title|Choose a new password|Scegli una nuova password
@@ -498,15 +457,11 @@ save|Save|Salva
 saved|Saved|Salvato
 saved_all|Saved|Salvato
 saving|Saving…|Salvo…
-search_all_decks|Find a title, an email or a code|Cerca un titolo, un’email o un codice
 search_decks|Search your presentations|Cerca tra le tue presentazioni
 search_hint|Search in English for more results.|Cerca in inglese per avere più risultati.
 search_images|Search pictures|Cerca immagini
-search_users|Find a name or an email|Cerca un nome o un’email
 search_videos|Search videos|Cerca video
 search_web|Free portals|Portali liberi
-see_decks|Their presentations|Le sue presentazioni
-see_owner|Its owner|Il proprietario
 send|Send|Invia
 send_link|Send the link|Invia il link
 sent|Sent|Inviata
@@ -581,7 +536,6 @@ shortcuts|Keyboard shortcuts|Scorciatoie da tastiera
 actions_search|Search the actions|Cerca tra le azioni
 k_editor|With a presentation open, here are the keys of the editor.|Con una presentazione aperta, qui trovi i tasti dell’editor.
 show|Show|Presentazione
-show_closed|Closed ones|Quelle chiuse
 show_slide|Show the page|Mostra la pagina
 sign_in|Sign in|Accedi
 sign_in_first|Sign in to write|Accedi per scrivere
@@ -614,7 +568,6 @@ status|Status|Stato
 strike|Strikethrough|Barrato
 style|Text style|Stile del testo
 suspend|Suspend|Sospendi
-suspend_t|Nobody can open it until it is restored.|Nessuno può aprirla finché non viene riattivata.
 suspended|Suspended|Sospesa
 tap_insert|Press to add it to the slide.|Premi per aggiungerlo alla slide.
 target|On|Su
@@ -654,8 +607,6 @@ try_again|Try again|Riprova
 try_again_text|Something went wrong. Please try again in a moment.|Qualcosa è andato storto. Riprova tra un momento.
 type_email|Type {email} to confirm|Scrivi {email} per confermare
 typeface|Typeface|Carattere
-unblock|Unblock|Sblocca
-unblock_t|{name} can sign in again and their presentations open again.|{name} può accedere di nuovo e le sue presentazioni si riaprono.
 underline|Underline|Sottolineato
 undo|Undo|Annulla
 unlock|Unlock|Sblocca

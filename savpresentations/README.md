@@ -85,8 +85,9 @@ Themes that already look good, live editing together, precise sharing, PDF, PPTX
   screen.
 - **Rich text** is rebuilt node by node from a white list, in the browser (`richtext.js`) and on the server
   (`clean_rich`).
-- **Admin** (`$master_emails`): people (block with a reason, unblock, sign out, delete), presentations, reports, log.
-  The
+- **Admin** (`$master_emails`): in SavOffice Admin (`../admin/settings/#/savpresentations`: presentations, reports,
+  log; the people are blocked, signed out or deleted in its Users, for every app). `?p=admin` goes there; `?p=review&d=`
+  is the only page of it left here, to look at a presentation. The
   content of private presentations cannot be opened, only public or reported ones, and every look is logged.
 
 Keep in step: `ELEMENT_FIELDS`, `SHAPES`, `FONT_IDS`, layouts and roles in `lib/clean.php` with the same lists in

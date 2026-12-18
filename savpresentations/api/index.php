@@ -11,7 +11,8 @@
  * Comments:      comment.list|add|edit|resolve|delete        Personal notes: note.list|save|delete
  * Pictures:      media (public by id), media.upload, media.video.begin|piece|end|drop, media.list, media.delete, media.import, media.poster, search, search.thumb
  * Reports:       report.create
- * Master admin:  admin.overview, admin.users, admin.user, admin.decks, admin.deck, admin.view, admin.reports, admin.report, admin.log
+ * Master admin:  admin.overview, admin.decks, admin.deck, admin.view, admin.reports, admin.report, admin.log (asked by SavOffice
+ *                 Admin, ../admin/settings/, and admin.view by ?p=review; the accounts: Users of SavOffice Admin, for every app)
  *
  * Every POST of a signed-in person needs the X-CSRF-Token header (given at sign-in). Roles: see lib/decks.php.
  */
@@ -1173,58 +1174,6 @@ switch ($r) {
             'active7' => $one('SELECT COUNT(DISTINCT user_id) FROM ' . t('auth_tokens') . ' WHERE last_seen_at > UTC_TIMESTAMP() - INTERVAL 7 DAY'), 'decks' => $one('SELECT COUNT(*) FROM ' . t('decks')), 'public' => $one('SELECT COUNT(*) FROM ' . t('decks') . " WHERE access = 'link' AND status = 'active'"),
             'slides' => $one('SELECT COUNT(*) FROM ' . t('slides')), 'suspended' => $one('SELECT COUNT(*) FROM ' . t('decks') . " WHERE status = 'suspended'"), 'media' => $one('SELECT COUNT(*) FROM ' . t('media')), 'bytes' => $one('SELECT COALESCE(SUM(bytes),0) FROM ' . t('media')),
             'reports' => $one('SELECT COUNT(*) FROM ' . t('reports') . " WHERE status = 'open'"), 'online' => $one('SELECT COUNT(DISTINCT client) FROM ' . t('presence') . ' WHERE seen_at > UTC_TIMESTAMP() - INTERVAL 30 SECOND'), 'series' => $series]);
-
-    case 'admin.users':
-        require_master();
-        $q = '%' . addcslashes(s($_GET, 'q', 80), '%_\\') . '%';
-        $f = (string)($_GET['f'] ?? '');
-        $where = $f === 'blocked' ? " AND u.status = 'blocked'" : ($f === 'unverified' ? ' AND u.email_verified_at IS NULL' : '');
-        $page = max(0, (int)($_GET['page'] ?? 0));
-        $st = db()->prepare('SELECT u.*, (SELECT COUNT(*) FROM ' . t('decks') . ' d WHERE d.owner_id = u.id) AS n_decks, (SELECT COALESCE(SUM(m.bytes),0) FROM ' . t('media') . ' m WHERE m.user_id = u.id) AS bytes,
-            (SELECT COUNT(*) FROM ' . t('reports') . ' r JOIN ' . t('decks') . " d ON d.id = r.deck_id WHERE d.owner_id = u.id) AS n_reports FROM " . t('users') . " u WHERE (u.name LIKE ? OR u.email LIKE ?)$where ORDER BY u.id DESC LIMIT 51 OFFSET " . $page * 50);
-        $st->execute([$q, $q]);
-        $rows = $st->fetchAll();
-        send_json(['ok' => true, 'more' => count($rows) > 50, 'users' => array_map(fn($x) => ['id' => (int)$x['id'], 'name' => $x['name'], 'email' => $x['email'], 'verified' => !empty($x['email_verified_at']), 'google' => !empty($x['google_sub']), 'master' => is_master($x), 'status' => $x['status'], 'reason' => $x['block_reason'], 'note' => $x['block_note'],
-            'created' => iso($x['created_at']), 'seen' => iso($x['last_login_at']), 'decks' => (int)$x['n_decks'], 'bytes' => (int)$x['bytes'], 'reports' => (int)$x['n_reports']], array_slice($rows, 0, 50))]);
-
-    case 'admin.user':
-        only('POST');
-        $u = require_master();
-        $b = body();
-        $row = user_row((int)($b['id'] ?? 0));
-        if (!$row) fail('user_not_found', 404);
-        if (is_master($row)) fail('admin_protected', 403);
-        $T = mail_t($row['ui_lang']);
-        switch ((string)($b['do'] ?? '')) {
-            case 'block':
-                $reason = (string)($b['reason'] ?? '');
-                if (!in_array($reason, BLOCK_REASONS, true)) fail('bad_request', 422);
-                $note = multiline($b, 'note', 500);
-                db()->prepare('UPDATE ' . t('users') . " SET status = 'blocked', block_reason = ?, block_note = ?, blocked_at = ? WHERE id = ?")->execute([$reason, $note, now_utc(), $row['id']]);
-                db()->prepare('DELETE FROM ' . t('auth_tokens') . ' WHERE user_id = ?')->execute([$row['id']]);
-                db()->prepare('DELETE FROM ' . t('email_tokens') . ' WHERE user_id = ?')->execute([$row['id']]);
-                db()->prepare('DELETE FROM ' . t('presence') . ' WHERE user_id = ?')->execute([$row['id']]);
-                audit($u, 'block', $row['email'], $reason . ($note !== '' ? ': ' . $note : ''));
-                if (!empty($b['notify'])) send_notice($row['email'], $row['name'], $row['ui_lang'], $T['block_subject'], $T['block_title'], [fill($T['block_body'], ['reason' => $T['reason_' . $reason]]), $T['block_contact']]);
-                break;
-            case 'unblock':
-                db()->prepare('UPDATE ' . t('users') . " SET status = 'active', block_reason = '', block_note = '', blocked_at = NULL WHERE id = ?")->execute([$row['id']]);
-                audit($u, 'unblock', $row['email']);
-                if (!empty($b['notify'])) send_notice($row['email'], $row['name'], $row['ui_lang'], $T['unblock_subject'], $T['unblock_title'], [$T['unblock_body']], app_url(), 'SavPresentations');
-                break;
-            case 'signout':
-                db()->prepare('DELETE FROM ' . t('auth_tokens') . ' WHERE user_id = ?')->execute([$row['id']]);
-                audit($u, 'signout', $row['email']);
-                break;
-            case 'delete':
-                if (mb_strtolower(s($b, 'confirm', 190)) !== mb_strtolower($row['email'])) fail('email_mismatch', 422);
-                audit($u, 'delete_user', 'user #' . $row['id']);
-                delete_user((int)$row['id']);
-                break;
-            default:
-                fail('bad_request', 422);
-        }
-        send_json(['ok' => true]);
 
     case 'admin.decks':
         require_master();
