@@ -23,7 +23,7 @@ Se dice **Questa password di ripristino non apre il Vault.**, controllala letter
 Nessuno può aprire il Vault senza di loro, quindi il suo contenuto può solo essere eliminato. Per proteggerti non avviene subito: succede dopo 30 giorni, se non lo annulli.
 
 > [!warning]
-> Il ripristino rende illeggibili per sempre anche i codici di SavAuthenticator: sono cifrati con il Vault. Prima che finisca, controlla di avere un backup cifrato dei codici, o i codici di riserva dei siti ([Telefono perso, PIN dimenticato, Vault reimpostato](help:savauthenticator/lost-access)).
+> Il ripristino rende illeggibili per sempre anche i codici di SavAuthenticator: sono cifrati con il Vault. Prima che finisca, controlla di avere un backup cifrato dei codici, o i codici di riserva dei siti ([Telefono perso, PIN dimenticato, Vault reimpostato](help:savauthenticator/lost-access)). Lo stesso vale per le pagine di SavDiary: tieni un loro [backup cifrato](help:savdiary/backup).
 
 1. In **Ho dimenticato il PIN** tocca **Non ricordo né il PIN né la password di ripristino**.
 2. Leggi la finestra **Ripristina il Vault**, scrivi la password del tuo account (se ne hai una), spunta la casella con la data e tocca **Avvia il ripristino**.

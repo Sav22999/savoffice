@@ -1,0 +1,53 @@
+{
+  "name": "SavDiary",
+  "short_name": "SavDiary",
+  "description": "A personal diary with mood, emotions, colours and the body, encrypted end to end with your Vault. Part of SavOffice.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf6f8",
+  "theme_color": "#8a3f74",
+  "lang": "en",
+  "categories": [
+    "lifestyle",
+    "health",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Write",
+      "short_name": "Write",
+      "url": "./#/new/"
+    },
+    {
+      "name": "Calendar",
+      "short_name": "Calendar",
+      "url": "./#/calendar"
+    },
+    {
+      "name": "Statistics",
+      "short_name": "Statistics",
+      "url": "./#/stats"
+    }
+  ]
+}

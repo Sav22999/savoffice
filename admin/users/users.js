@@ -211,7 +211,7 @@ const t = (k, v = {}) => String(S[k]?.[IT ? 1 : 0] ?? k).replace(/\{(\w+)\}/g, (
 const errText = (e) => (S['e_' + e.code] ? t('e_' + e.code) : t('error', { e: e.message }));
 
 /** The names of the apps of the suite, for the space of each. */
-const APPS = { savauthenticator: 'SavAuthenticator', savbooks: 'SavBooks', savcalendar: 'SavCalendar', savcompresser: 'SavCompresser', savcontacts: 'SavContacts', savconverter: 'SavConverter', savdiagrams: 'SavDiagrams',
+const APPS = { savauthenticator: 'SavAuthenticator', savbooks: 'SavBooks', savcalendar: 'SavCalendar', savcompresser: 'SavCompresser', savcontacts: 'SavContacts', savconverter: 'SavConverter', savdiagrams: 'SavDiagrams', savdiary: 'SavDiary',
   savdocuments: 'SavDocuments', savdrive: 'SavDrive', savforms: 'SavForms', savmail: 'SavMail', savnewsletters: 'SavNewsletters', savnotes: 'SavNotes', savpdfs: 'SavPdfs', savphotos: 'SavPhotos',
   savpodcasts: 'SavPodcasts', savpresentations: 'SavPresentations', savreads: 'SavReads', savschedules: 'SavSchedules', savsplits: 'SavSplits', savspreadsheets: 'SavSpreadsheets', savtasks: 'SavTasks', savwhiteboard: 'SavWhiteboard' };
 

@@ -1,7 +1,7 @@
 /**
  * The Vault of SavOffice made and looked after without leaving the app: creating it (PIN and recovery password), a new PIN, a
  * new recovery password, the passkeys and the fingerprint that open it without the PIN (vaultkeys.js). Shared by the apps that
- * use the Vault next to SavDrive (SavMail, SavPhotos, SavAuthenticator), so nobody is sent to SavDrive for it; SavDrive has
+ * use the Vault next to SavDrive (SavMail, SavPhotos, SavAuthenticator, SavDiary), so nobody is sent to SavDrive for it; SavDrive has
  * its own page (vault.js) and takes only the passkeys and the fingerprint from here. The Vault is one for the account: every screen says
  * that what is made or changed here holds in all the apps.
  *
@@ -26,7 +26,7 @@ import { V, keysOf, makeVault, masterFrom, masterFromRecovery, newRecovery, pinW
 const T = {
   title: ['Create your SavOffice Vault', 'Crea il tuo Vault di SavOffice'],
   one: ['One Vault for all of SavOffice', 'Un solo Vault per tutto SavOffice'],
-  one_t: ['It is not only for this app: with the same PIN it opens the Vault of SavDrive, the Vault albums of SavPhotos, the codes of SavAuthenticator and the mailboxes of SavMail.', 'Non vale solo per questa app: con lo stesso PIN si aprono il Vault di SavDrive, gli album nel Vault di SavPhotos, i codici di SavAuthenticator e le caselle di SavMail.'],
+  one_t: ['It is not only for this app: with the same PIN it opens the Vault of SavDrive, the Vault albums of SavPhotos, the codes of SavAuthenticator, the mailboxes of SavMail and the diary of SavDiary.', 'Non vale solo per questa app: con lo stesso PIN si aprono il Vault di SavDrive, gli album nel Vault di SavPhotos, i codici di SavAuthenticator, le caselle di SavMail e il diario di SavDiary.'],
   len: ['Length of the PIN', 'Lunghezza del PIN'], digits: ['{n} digits', '{n} cifre'],
   pin: ['PIN of the Vault', 'PIN del Vault'], pin_again: ['The PIN again', 'Ripeti il PIN'], pin_now: ['The PIN now', 'Il PIN attuale'], pin_new: ['New PIN', 'Nuovo PIN'],
   pin_help: ['Only digits. Avoid dates and sequences such as 123456; 8 digits are much harder to guess than 6.', 'Solo cifre. Evita date e sequenze come 123456; 8 cifre sono molto più difficili da indovinare di 6.'],

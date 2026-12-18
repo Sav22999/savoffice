@@ -23,7 +23,7 @@ If it says **This recovery password does not open the Vault.**, check it letter 
 Nobody can open the Vault without them, so its content can only be deleted. To protect you, it does not happen at once: it happens after 30 days, unless you stop it.
 
 > [!warning]
-> The reset also makes the codes of SavAuthenticator unreadable for good: they are encrypted with the Vault. Before it ends, check that you have an encrypted backup of the codes, or the backup codes of the sites ([Lost phone, forgotten PIN, Vault reset](help:savauthenticator/lost-access)).
+> The reset also makes the codes of SavAuthenticator unreadable for good: they are encrypted with the Vault. Before it ends, check that you have an encrypted backup of the codes, or the backup codes of the sites ([Lost phone, forgotten PIN, Vault reset](help:savauthenticator/lost-access)). The same holds for the pages of SavDiary: keep an [encrypted backup](help:savdiary/backup) of them.
 
 1. In **I forgot the PIN**, press **I remember neither the PIN nor the recovery password**.
 2. Read the window **Reset the Vault**, type the password of your account (if you have one), tick the box with the date and press **Start the reset**.

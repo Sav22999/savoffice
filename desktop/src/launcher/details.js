@@ -1852,6 +1852,170 @@ window.SAVOFFICE_DETAILS = {
             "langs": "English, Italian"
         }
     },
+    "savdiary": {
+        "page": "https://www.savoffice.eu/apps/savdiary/",
+        "url": "https://www.savoffice.eu/savdiary/",
+        "privacy": "https://www.savoffice.eu/savdiary/privacy.html",
+        "status": "https://www.savoffice.eu/status/?lang=%s#savdiary",
+        "source": "https://github.com/Sav22999/savoffice/tree/main/savdiary",
+        "level": 2,
+        "files": [
+            "Markdown",
+            "JSON",
+            "JPEG",
+            "HEIC"
+        ],
+        "it": {
+            "lead": "Un diario personale: ogni giorno una pagina con quello che è successo, come stavi, le emozioni, dove le hai sentite nel corpo, il colore della giornata, il sonno, le persone e le foto. Tutto è cifrato nel browser con il PIN del Vault di SavOffice: il server non legge una parola. Un calendario e le statistiche ti mostrano come cambia l’umore nel tempo.",
+            "feat": [
+                [
+                    "Cifrato con il Vault",
+                    "Ogni pagina e ogni foto sono cifrate nel tuo browser con il PIN del Vault di SavOffice: il server non legge una parola, un umore e nemmeno il giorno di una pagina."
+                ],
+                [
+                    "Come stai, in un tocco",
+                    "Cinque facce per l’umore, emozioni in sei famiglie e il corpo da toccare dove le hai sentite."
+                ],
+                [
+                    "Il colore della giornata",
+                    "Se oggi fosse un colore, quale sarebbe? Il calendario si tinge dei colori dei tuoi giorni: con più pagine, tutti i loro colori."
+                ],
+                [
+                    "Statistiche che spiegano",
+                    "L’umore nel tempo, le emozioni che tornano, il sonno e l’energia accanto all’umore, le persone e i luoghi dei giorni migliori, l’anno in pixel."
+                ],
+                [
+                    "Foto, cifrate anche loro",
+                    "Fino a otto foto per pagina, ridotte e cifrate prima di partire; e un backup cifrato con la tua password le porta con sé."
+                ]
+            ],
+            "extra": "Ogni pagina è cifrata nel tuo browser con il PIN del Vault, foto comprese: il server non legge una parola, un umore o un giorno. E il calendario prende i colori che scegli per i tuoi giorni, mese dopo mese.",
+            "works": [
+                [
+                    "savdrive",
+                    "Le pagine e le foto sono cifrate con la chiave del Vault di SavDrive: lo stesso PIN e la stessa password di ripristino, e nemmeno il server le può leggere.",
+                    [
+                        "Le pagine si aprono con il PIN del Vault di SavDrive, o con la sua password di ripristino",
+                        "Il PIN si cambia nel Vault di SavDrive, e il diario segue"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "Le pagine",
+                    [
+                        "Una o più pagine per giorno, con titolo, testo e ora",
+                        "Umore in cinque facce, emozioni in sei famiglie, e le tue",
+                        "Il corpo: tocchi le parti dove hai sentito qualcosa",
+                        "Colore della giornata, energia, ore e qualità del sonno, meteo",
+                        "Luoghi, persone e tag, con i suggerimenti di quelli già usati",
+                        "Fino a 8 foto per pagina, anche HEIC, ridotte e cifrate",
+                        "Salvataggio automatico, preferiti e cestino per 30 giorni",
+                        "I campi che non usi si nascondono nelle impostazioni"
+                    ]
+                ],
+                [
+                    "Ritrovare e capire",
+                    [
+                        "Ricerca nel testo, filtri per umore, emozioni, colore, corpo, persone, luoghi, tag, date e foto",
+                        "Calendario del mese nei colori scelti per le pagine, divisi a metà, in terzi… quando sono più d’una",
+                        "Statistiche su 30 giorni, 3 mesi, un anno o tutto: umore nel tempo, emozioni, corpo, sonno ed energia, persone e luoghi",
+                        "Giorni di fila, l’anno in pixel"
+                    ]
+                ],
+                [
+                    "Sicurezza e backup",
+                    [
+                        "Cifrato end-to-end con il Vault di SavOffice: stesso PIN di SavDrive, SavPhotos, SavAuthenticator e SavMail",
+                        "Ogni modifica chiede la prova del Vault aperto: una sessione rubata non basta per cambiare o cancellare le pagine",
+                        "Il Vault si blocca da solo dopo i minuti che scegli",
+                        "Backup cifrato con una tua password, foto comprese; esportazione in Markdown e JSON",
+                        "Si legge anche offline, dopo la prima apertura"
+                    ]
+                ]
+            ],
+            "level": "In prova",
+            "level_t": "Si usa già, ma può cambiare ancora parecchio.",
+            "account": "Serve per usarla",
+            "offline": "Sì, dopo la prima visita",
+            "langs": "Inglese, italiano"
+        },
+        "en": {
+            "lead": "A personal diary: every day a page with what happened, how you felt, the emotions, where you felt them in the body, the colour of the day, sleep, people and photos. Everything is encrypted in the browser with the PIN of the SavOffice Vault: the server cannot read a word. A calendar and the statistics show how your mood changes over time.",
+            "feat": [
+                [
+                    "Encrypted with the Vault",
+                    "Every page and every photo is encrypted in your browser with the PIN of the SavOffice Vault: the server cannot read a word, a mood or even the day of a page."
+                ],
+                [
+                    "How you are, in one touch",
+                    "Five faces for the mood, emotions in six families and the body to touch where you felt them."
+                ],
+                [
+                    "The colour of the day",
+                    "If today were a colour, which would it be? The calendar takes the colours of your days: with more pages, all their colours."
+                ],
+                [
+                    "Statistics that explain",
+                    "Mood over time, the emotions that come back, sleep and energy next to mood, the people and places of the best days, the year in pixels."
+                ],
+                [
+                    "Photos, encrypted too",
+                    "Up to eight photos a page, made smaller and encrypted before they leave; and a backup encrypted with your password takes them along."
+                ]
+            ],
+            "extra": "Every page is encrypted in your browser with the PIN of the Vault, photos included: the server cannot read a word, a mood or a day. And the calendar takes the colours you choose for your days, month after month.",
+            "works": [
+                [
+                    "savdrive",
+                    "The pages and photos are encrypted with the key of the SavDrive Vault: the same PIN and the same recovery password, and not even the server can read them.",
+                    [
+                        "The pages open with the PIN of the SavDrive Vault, or with its recovery password",
+                        "The PIN is changed in the SavDrive Vault, and the diary follows"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "Pages",
+                    [
+                        "One or more pages a day, with a title, text and time",
+                        "Mood in five faces, emotions in six families, and your own",
+                        "The body: touch the parts where you felt something",
+                        "Colour of the day, energy, hours and quality of sleep, weather",
+                        "Places, people and tags, suggesting the ones already used",
+                        "Up to 8 photos a page, HEIC too, made smaller and encrypted",
+                        "Saved by itself, favourites and a trash kept 30 days",
+                        "The fields you do not use are hidden in the settings"
+                    ]
+                ],
+                [
+                    "Finding and understanding",
+                    [
+                        "Search in the text, filters by mood, emotions, colour, body, people, places, tags, dates and photos",
+                        "Calendar of the month in the colours chosen for the pages, split in halves, thirds… when there are more",
+                        "Statistics over 30 days, 3 months, a year or everything: mood over time, emotions, body, sleep and energy, people and places",
+                        "Days in a row, the year in pixels"
+                    ]
+                ],
+                [
+                    "Security and backups",
+                    [
+                        "End-to-end encrypted with the SavOffice Vault: the same PIN as SavDrive, SavPhotos, SavAuthenticator and SavMail",
+                        "Every change needs the proof of the open Vault: a stolen session is not enough to change or delete the pages",
+                        "The Vault locks itself after the minutes you choose",
+                        "A backup encrypted with a password of your own, photos included; export to Markdown and JSON",
+                        "It can be read offline too, after the first opening"
+                    ]
+                ]
+            ],
+            "level": "In testing",
+            "level_t": "It already works, but it may still change a lot.",
+            "account": "Needed to use it",
+            "offline": "Yes, after the first visit",
+            "langs": "English, Italian"
+        }
+    },
     "savdocuments": {
         "page": "https://www.savoffice.eu/apps/savdocuments/",
         "url": "https://www.savoffice.eu/savdocuments/",

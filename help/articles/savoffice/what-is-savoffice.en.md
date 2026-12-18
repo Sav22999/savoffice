@@ -21,6 +21,7 @@ SavOffice is a complete office made of separate apps that work together: documen
 | Drawing and thinking | SavWhiteboard, SavDiagrams, SavNotes |
 | Reading and listening | SavReads, SavPodcasts |
 | Protecting your accounts | SavAuthenticator |
+| Keeping a diary | SavDiary |
 
 Each does its job well, but the best part comes when you use them together: the date chosen in a SavSchedules poll, the due day of a task or a form show up in SavCalendar by themselves; documents, sheets and presentations are born and kept in SavDrive.
 

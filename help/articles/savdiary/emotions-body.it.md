@@ -1,0 +1,28 @@
+---
+title: Emozioni, corpo e colore
+summary: Scegliere le emozioni della giornata, segnare dove le hai sentite nel corpo e dare un colore al giorno.
+category: create
+order: 20
+keywords: emozioni, sentimenti, gioia, tristezza, paura, rabbia, ansia, corpo, tensione, dolore, colore del giorno, colore
+---
+
+## Le emozioni
+
+Nella sezione **Emozioni** le emozioni sono raccolte in sei famiglie, ognuna con il suo colore: **Gioia**, **Calma**, **Tristezza**, **Paura**, **Rabbia** e **Sorpresa**. Tocca tutte quelle che hai provato; toccale di nuovo per toglierle.
+
+Se non trovi la parola giusta, scrivila in **Altre emozioni** e premi Invio: resta tua, e la volta dopo te la propone.
+
+Nel diario le emozioni si vedono sotto il testo della pagina, e nelle [statistiche](help:savdiary/statistics) **Emozioni che sono tornate** dice quante volte sono tornate e con che umore.
+
+## Il corpo
+
+Le emozioni si sentono anche nel corpo: un nodo allo stomaco, le spalle tese, la testa leggera. Nella sezione **Corpo** tocca le parti della figura dove hai sentito qualcosa oggi, oppure sceglile dall’elenco accanto: testa, gola, spalle, petto, stomaco, pancia, schiena, braccia, mani, gambe, piedi e pelle. Le parti scelte si colorano.
+
+Nelle statistiche la figura diventa una mappa: più una parte è colorata, più spesso l’hai segnata, con l’umore medio di quei giorni.
+
+## Il colore del giorno
+
+**Se oggi fosse un colore, quale sarebbe?** Scegli uno dei dodici colori, oppure **Un altro colore** per sceglierlo tu; **Nessun colore** lo toglie. Il colore borda la pagina nel diario e colora il giorno nel [calendario](help:savdiary/calendar) e nell’anno delle statistiche; con più pagine nello stesso giorno, i loro colori stanno uno accanto all’altro.
+
+> [!tip]
+> Se non usi una sezione, nascondila in [[menu:Impostazioni > Diario > Campi di una pagina]]: ciò che c’era già scritto resta.

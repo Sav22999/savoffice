@@ -32,6 +32,7 @@ Per funzionare [senza connessione](help:savoffice/offline) le app tengono nel br
 - SavMail non salva mai la posta sui dispositivi, e le password delle caselle restano cifrate.
 - SavDocuments, SavSpreadsheets, SavPresentations e SavBooks tengono le loro copie per lavorare offline.
 - SavAuthenticator tiene i codici della verifica in due passaggi solo cifrati, sul dispositivo come sul server: si aprono nel browser con il PIN del Vault di SavDrive ([Privacy e sicurezza in SavAuthenticator](help:savauthenticator/privacy)).
+- SavDiary cifra ogni pagina e ogni foto nel browser con il PIN del Vault: sul dispositivo e sul server restano solo blocchi che nessuno può leggere ([Privacy e sicurezza in SavDiary](help:savdiary/privacy)).
 
 > [!tip]
 > Su un computer condiviso, ricordati di premere [[sign-out]] quando hai finito.

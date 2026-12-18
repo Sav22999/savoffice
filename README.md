@@ -1,6 +1,6 @@
 # SavOffice
 
-A free, open office of your own: 23 apps that work together, with one account, the same look and the data in the European
+A free, open office of your own: 24 apps that work together, with one account, the same look and the data in the European
 Union. No adverts, no third-party tracking. In Italian and English.
 
 **[www.savoffice.eu](https://www.savoffice.eu/)** · [Help](https://www.savoffice.eu/help/) ·
@@ -16,7 +16,7 @@ Union. No adverts, no third-party tracking. In Italian and English.
 | [SavBooks](savbooks/) | [SavForms](savforms/) | [SavConverter](savconverter/) | [SavReads](savreads/) |
 | [SavNotes](savnotes/) | [SavSplits](savsplits/) | [SavCompresser](savcompresser/) | [SavPodcasts](savpodcasts/) |
 | [SavWhiteboard](savwhiteboard/) | [SavAuthenticator](savauthenticator/) | | |
-| [SavDiagrams](savdiagrams/) | | | |
+| [SavDiagrams](savdiagrams/) | [SavDiary](savdiary/) | | |
 
 They run in the browser, as installed web apps (most of them offline too), as a [desktop app](desktop/) and as
 [Android apps](mobile/android/).

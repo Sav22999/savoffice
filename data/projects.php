@@ -114,6 +114,16 @@ return [
             'The two-step verification codes of every site, outside SavOffice too, synced with your account and encrypted in the browser with the PIN of the SavDrive Vault: the server never sees a code. Add them by scanning the QR code or bring them from another app, even from a PDF. Part of SavOffice.',
             ['TOTP, HOTP and Steam codes: one press copies them, and in the last seconds the next one is there', 'Import from Google Authenticator, Aegis, 2FAS, Bitwarden, andOTP, otpauth:// links and PDF reports', 'Encrypted with the SavDrive Vault: the same PIN, and a stolen session is not enough to change them', 'Order by hand or by name, date and use, favourites, offline and a backup encrypted with your password']],
     ],
+    'savdiary' => [
+        'name' => 'SavDiary', 'suite' => 'savoffice', 'cat' => 'work', 'level' => 2, 'account' => 'required', 'offline' => true, 'play' => '',
+        'url' => '/savdiary/', 'source' => 'savdiary', 'privacy' => 'privacy.html', 'langs' => $two, 'shots' => 1, 'tablet' => 1, 'desk' => 1,
+        'it' => ['Il tuo diario, solo tuo.',
+            'Un diario personale: ogni giorno una pagina con quello che è successo, come stavi, le emozioni, dove le hai sentite nel corpo, il colore della giornata, il sonno, le persone e le foto. Tutto è cifrato nel browser con il PIN del Vault di SavOffice: il server non legge una parola. Un calendario e le statistiche ti mostrano come cambia l’umore nel tempo. Fa parte di SavOffice.',
+            ['Umore in cinque facce, emozioni in sei famiglie e il corpo da toccare dove le senti', 'Colore della giornata, energia, sonno, meteo, luoghi, persone e tag', 'Calendario dei mesi nei colori che scegli, statistiche e l’anno in pixel', 'Cifrato end-to-end con il Vault, foto comprese; backup cifrato, Markdown e JSON']],
+        'en' => ['Your diary, yours only.',
+            'A personal diary: every day a page with what happened, how you felt, the emotions, where you felt them in the body, the colour of the day, sleep, people and photos. Everything is encrypted in the browser with the PIN of the SavOffice Vault: the server cannot read a word. A calendar and the statistics show how your mood changes over time. Part of SavOffice.',
+            ['Mood in five faces, emotions in six families and the body to touch where you feel them', 'Colour of the day, energy, sleep, weather, places, people and tags', 'Calendar of the months in the colours you choose, statistics and the year in pixels', 'End-to-end encrypted with the Vault, photos included; encrypted backup, Markdown and JSON']],
+    ],
     'savschedules' => [
         'name' => 'SavSchedules', 'suite' => 'savoffice', 'cat' => 'work', 'level' => 3, 'account' => 'required', 'offline' => false, 'play' => '',
         'url' => '/savschedules/', 'source' => 'savschedules', 'privacy' => 'privacy.html', 'langs' => $two, 'shots' => 2, 'tablet' => 2, 'desk' => 2,

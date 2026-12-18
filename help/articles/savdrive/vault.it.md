@@ -76,10 +76,10 @@ Il pulsante [[settings]] nella testata del Vault aperto, **Impostazioni del Vaul
 
 ## Il Vault nelle altre app
 
-Lo stesso Vault, con lo stesso PIN e la stessa password di ripristino, custodisce anche gli [album nel Vault di SavPhotos](help:savphotos/vault) e i codici della verifica in due passaggi di [SavAuthenticator](help:savauthenticator/vault-pin), cifrati con una chiave che viene dal Vault. Quando qui cambi il PIN o crei una nuova password di ripristino, seguono da soli. Lo stesso PIN apre anche le caselle di [SavMail](help:savmail/security-and-devices). Il Vault si crea, e se ne cambiano PIN e password di ripristino, da ognuna di queste app.
+Lo stesso Vault, con lo stesso PIN e la stessa password di ripristino, custodisce anche gli [album nel Vault di SavPhotos](help:savphotos/vault) i codici della verifica in due passaggi di [SavAuthenticator](help:savauthenticator/vault-pin) e il diario di [SavDiary](help:savdiary/vault-pin), cifrati con una chiave che viene dal Vault. Quando qui cambi il PIN o crei una nuova password di ripristino, seguono da soli. Lo stesso PIN apre anche le caselle di [SavMail](help:savmail/security-and-devices). Il Vault si crea, e se ne cambiano PIN e password di ripristino, da ognuna di queste app.
 
 > [!warning]
-> Se elimini il Vault, o lo ripristini, la chiave dei codici di SavAuthenticator se ne va con lui: quei codici non li può più aprire nessuno, nemmeno gli amministratori, e potresti restare chiuso fuori dai siti che proteggono. Prima crea un backup cifrato in SavAuthenticator ([Backup e ripristino](help:savauthenticator/backup)) e tieni i codici di riserva dei siti.
+> Se elimini il Vault, o lo ripristini, la chiave dei codici di SavAuthenticator se ne va con lui: quei codici non li può più aprire nessuno, nemmeno gli amministratori, e potresti restare chiuso fuori dai siti che proteggono. Prima crea un backup cifrato in SavAuthenticator ([Backup e ripristino](help:savauthenticator/backup)) e tieni i codici di riserva dei siti. Lo stesso vale per il diario di SavDiary: prima fai un suo [backup cifrato](help:savdiary/backup).
 >
 > Anche SavMail non si sblocca più: prima controlla che sia aperta su almeno un dispositivo, dove potrai collegare il nuovo Vault. I messaggi restano comunque presso i tuoi provider.
 

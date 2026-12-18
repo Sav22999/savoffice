@@ -76,10 +76,10 @@ The [[settings]] button in the head of the open Vault, **Settings of the Vault**
 
 ## The Vault in the other apps
 
-The same Vault, with the same PIN and recovery password, also keeps the [Vault albums of SavPhotos](help:savphotos/vault) and the codes of two-step verification of [SavAuthenticator](help:savauthenticator/vault-pin), encrypted with a key that comes from the Vault. When you change the PIN or make a new recovery password here, they follow by themselves. The same PIN also opens the mailboxes of [SavMail](help:savmail/security-and-devices). The Vault can be made, and its PIN and recovery password changed, from each of these apps.
+The same Vault, with the same PIN and recovery password, also keeps the [Vault albums of SavPhotos](help:savphotos/vault) the codes of two-step verification of [SavAuthenticator](help:savauthenticator/vault-pin) and the diary of [SavDiary](help:savdiary/vault-pin), encrypted with a key that comes from the Vault. When you change the PIN or make a new recovery password here, they follow by themselves. The same PIN also opens the mailboxes of [SavMail](help:savmail/security-and-devices). The Vault can be made, and its PIN and recovery password changed, from each of these apps.
 
 > [!warning]
-> If you delete the Vault, or reset it, the key of the SavAuthenticator codes goes with it: nobody can open those codes any more, not even the administrators, and you could be shut out of the sites they protect. First make an encrypted backup in SavAuthenticator ([Backup and restore](help:savauthenticator/backup)) and keep the backup codes of the sites.
+> If you delete the Vault, or reset it, the key of the SavAuthenticator codes goes with it: nobody can open those codes any more, not even the administrators, and you could be shut out of the sites they protect. First make an encrypted backup in SavAuthenticator ([Backup and restore](help:savauthenticator/backup)) and keep the backup codes of the sites. The same holds for the diary of SavDiary: make an [encrypted backup](help:savdiary/backup) of it first.
 >
 > SavMail can no longer be unlocked either: first check that it is open on at least one device, where you can connect the new Vault. Your messages stay with your providers in any case.
 

@@ -119,6 +119,23 @@
         }
     },
     {
+        "slug": "savdiary",
+        "name": "SavDiary",
+        "color": "#8a3f74",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Diario",
+            "tag": "Il tuo diario, solo tuo.",
+            "more": "Ogni pagina è cifrata nel tuo browser con il PIN del Vault, foto comprese: il server non legge una parola, un umore o un giorno. E il calendario prende i colori che scegli per i tuoi giorni, mese dopo mese."
+        },
+        "en": {
+            "short": "Diary",
+            "tag": "Your diary, yours only.",
+            "more": "Every page is encrypted in your browser with the PIN of the Vault, photos included: the server cannot read a word, a mood or a day. And the calendar takes the colours you choose for your days, month after month."
+        }
+    },
+    {
         "slug": "savdocuments",
         "name": "SavDocuments",
         "color": "#4743d0",
