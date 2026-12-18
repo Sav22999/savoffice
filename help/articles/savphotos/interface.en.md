@@ -16,7 +16,7 @@ SavPhotos looks like SavDrive, on purpose: the same top bar with the search, the
 - **Search the photos**: type a place, a name, a camera, a year… See [Search your photos](help:savphotos/search).
 - [[commands]]: the search of actions, the same as [[key:Mod+J]] (see [Search a command](help:savoffice/command-search)).
 - [[apps]]: the grid of the other SavOffice apps (see [The apps grid](help:savoffice/apps-grid)).
-- **Your picture**: the account menu, with [[settings]], [[shortcuts]], [[admin]] (administrators only), [[icon:hard-drive|Open SavDrive]] and [[sign-out]].
+- **Your picture**: the account menu, with [[settings]], [[shortcuts]], [[admin]] (administrators only: it opens the section of SavPhotos in the settings of SavOffice Admin), [[icon:hard-drive|Open SavDrive]] and [[sign-out]].
 
 ## The side menu
 

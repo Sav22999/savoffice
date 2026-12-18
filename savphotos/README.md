@@ -3,8 +3,9 @@
 The photos and videos of SavDrive, day by day: the backup of a phone or a computer, a viewer on the whole screen, albums
 and links to share them. Part of SavOffice, inside SavDrive. <https://www.savoffice.eu/savphotos/>
 
-**Open to everybody, for now:** since 1.2.2 every account of SavOffice can use SavPhotos (`#/admin/settings` › **On
-for everybody**). An administrator can still turn it off for one account in `#/admin/users`. To limit it again, see
+**Open to everybody, for now:** since 1.2.2 every account of SavOffice can use SavPhotos (SavOffice Admin › Settings ›
+SavPhotos › **Every account that can use SavDrive**). An administrator can still turn it off for one account in its
+Accounts there. To limit it again, see
 [Limiting it again](#limiting-it-again).
 
 ## How it is made
@@ -49,7 +50,6 @@ SavPhotos has no accounts, files, space or database of its own: they are the one
 | `assets/match.js`     | Who each face is, decided in the browser: the rules of matching, re-checks, copies that follow |
 | `assets/people.js`    | People: naming, merging, hiding, SavContacts                                                  |
 | `assets/dupes.js`     | Duplicates: groups, which copy to keep, merging with Undo                                     |
-| `assets/admin.js`     | The panel of the master admins                                                                |
 | `assets/options.js`   | Settings                                                                                      |
 
 ## How it works
@@ -129,8 +129,9 @@ SavPhotos has no accounts, files, space or database of its own: they are the one
 - **Albums**: a photo can be in many; deleting an album leaves its photos where they are. **The link of an album**
   (`#/a/<token>`, `photos.pub.*`) shows its photos to anyone, without an account, while the owner can use SavDrive and
   SavPhotos; turning SavPhotos off for the owner turns the link off too.
-- **Who can use it**: the master admins always; the others as the admins choose in `#/admin/users` (on, off, or as the
-  default), and the default (`#/admin/settings`, meta `photos_default`, **off** at the start). The account must also be
+- **Who can use it**: the master admins always; the others as the admins choose in SavOffice Admin
+  (`../admin/settings/#/savphotos`: on, off, or as the default, and the default, meta `photos_default`, **off** at the
+  start; the app has no admin area of its own, `#/admin` goes there). The account must also be
   activated in SavDrive. An account that gets SavPhotos is told by email (when the email of SavDrive is set up).
 - **Space**: photos are files of SavDrive and count in the one space of SavOffice.
 - **Editing pictures and videos**: `assets/edit.js` opens the editors of SavOffice, the same in SavPhotos and SavDrive
@@ -147,7 +148,7 @@ SavPhotos has no accounts, files, space or database of its own: they are the one
 
 ## Limiting it again
 
-1. In `#/admin/settings` choose off by default, then turn on the accounts one by one in `#/admin/users`.
+1. In SavOffice Admin › Settings › SavPhotos choose off by default, then turn on the accounts one by one in its Accounts.
 2. Set `'invite' => true` again on SavPhotos in `../data/projects.php`: the pages of SavOffice and the portal show "By
    invitation" with the address to ask for it, and the Toolbox of SavOffice for the computer shows it from its next
    version (`desktop/tools/catalog.php` copies it into `desktop/src/catalog.json`).

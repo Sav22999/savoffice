@@ -65,7 +65,8 @@ async function route() {
     if (!S.photos.allowed) return waiting(root);
     let x;
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
-    if (a === 'admin' && S.user.master) { const { admin } = await import('./admin.js'); return await admin(root, b || 'overview'); }
+    // the administration of SavPhotos is in SavOffice Admin (../admin/settings/): the menu item and old links go there
+    if (a === 'admin' && S.user.master) { location.replace(`../admin/settings/${getLang() === 'it' ? '?lang=it' : ''}#/savphotos`); return; }
     const { library } = await import('./library.js');
     if (a === 'albums') { const { albumList } = await import('./albums.js'); x = await albumList(root); }
     else if (a === 'memories') { const { memoriesPage } = await import('./memories.js'); x = await memoriesPage(root); }
