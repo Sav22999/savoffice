@@ -21,7 +21,7 @@ needs no account (unless the organiser asks for one). Part of the same family as
 | `assets/home.js`, `plan.js` | Home (as in SavDocuments), kinds, colours, ready-made starts, the slot generator |
 | `assets/time.js` | Time zones without libraries: options in UTC, planned in the zone of the schedule, shown in the zone of the viewer |
 | `assets/files.js`, `zip.js`, `qr.js`, `share.js` | .savsch, CSV, .ics; sharing with link and QR code |
-| `assets/account.js`, `hero.js`, `options.js`, `admin.js`, `ui.js` | First page and accounts, settings, administration, SavComponents helpers |
+| `assets/account.js`, `hero.js`, `options.js`, `ui.js` | First page and accounts, settings, SavComponents helpers (the administration is in SavOffice Admin, `../admin/settings/`) |
 | `sw.js` | Shell for installing the app: bump `CACHE` when the list of files changes |
 
 ## Install

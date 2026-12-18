@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.14';
+export const VERSION = '1.5.15';
 
 export const CHANGES = [
+  {
+    v: '1.5.15', date: '2026-12-18', items: [
+      ['The admin area has moved to SavOffice Admin (Settings › SavSchedules): numbers, schedules and reports; the accounts are blocked in Users, for every app; the item of the menu opens it', 'L’area di amministrazione si è spostata in SavOffice Admin (Impostazioni › SavSchedules): numeri, pianificazioni e segnalazioni; gli account si bloccano in Utenti, per tutte le app; la voce del menu la apre'],
+    ],
+  },
   {
     v: '1.5.14', date: '2026-12-18', items: [
       ['A file of SavDrive opened again opens the schedule made from it the first time, instead of making another one; a file changed in SavDrive meanwhile is taken in again as a new schedule', 'Un file di SavDrive aperto di nuovo apre la pianificazione creata la prima volta, invece di crearne un’altra; un file cambiato nel frattempo in SavDrive viene importato di nuovo come nuova pianificazione'],

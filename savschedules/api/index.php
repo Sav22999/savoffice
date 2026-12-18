@@ -11,7 +11,8 @@
  *               resp.delete
  * Answering:    pub.get, pub.answer, pub.withdraw  (no account needed, unless the owner asks for one)
  * Abuse:        report.add
- * Master admin: master.overview, master.users, master.block, master.schedules, master.suspend, master.reports, master.report
+ * Master admin: master.overview, master.schedules, master.suspend, master.reports, master.report (asked by SavOffice Admin,
+ *               ../admin/settings/; the accounts are blocked there, in Users, for every app)
  *
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in). An answer without an account is
  * recognised by its private key (48 hex characters), kept by the browser and sent in the email of the answer.
@@ -723,24 +724,6 @@ switch ($r) {
         send_json(['ok' => true, 'users' => $n('SELECT COUNT(*) FROM ' . t('users')), 'active30' => $n('SELECT COUNT(*) FROM ' . t('users') . ' WHERE last_login_at > UTC_TIMESTAMP() - INTERVAL 30 DAY'),
             'schedules' => $n('SELECT COUNT(*) FROM ' . t('schedules') . ' WHERE deleted_at IS NULL'), 'polls' => $n('SELECT COUNT(*) FROM ' . t('schedules') . " WHERE kind = 'poll' AND deleted_at IS NULL"),
             'answers' => $n('SELECT COUNT(*) FROM ' . t('responses')), 'guests' => $n('SELECT COUNT(*) FROM ' . t('responses') . ' WHERE user_id IS NULL'), 'reports' => $n('SELECT COUNT(*) FROM ' . t('reports') . " WHERE status = 'open'")]);
-
-    case 'master.users':
-        require_master();
-        $term = '%' . addcslashes(s($_GET, 'q', 80), '%_\\') . '%';
-        $rows = q('SELECT u.id, u.name, u.email, u.status, u.email_verified_at, u.created_at, u.last_login_at, (SELECT COUNT(*) FROM ' . t('schedules') . ' s WHERE s.owner_id = u.id) schedules
-            FROM ' . t('users') . ' u WHERE u.name LIKE ? OR u.email LIKE ? ORDER BY u.id DESC LIMIT 200', [$term, $term])->fetchAll();
-        send_json(['ok' => true, 'users' => array_map(fn($x) => ['id' => (int)$x['id'], 'name' => $x['name'], 'email' => $x['email'], 'status' => $x['status'], 'verified' => $x['email_verified_at'] !== null,
-            'created' => iso($x['created_at']), 'seen' => iso($x['last_login_at']), 'schedules' => (int)$x['schedules']], $rows)]);
-
-    case 'master.block':
-        $me = require_master();
-        require_csrf($me);
-        $b = body();
-        $id = (int)($b['user'] ?? 0);
-        if ($id === $me['id']) fail('forbidden', 403);
-        q('UPDATE ' . t('users') . ' SET status = ? WHERE id = ?', [($b['blocked'] ?? false) ? 'disabled' : 'active', $id]);
-        if ($b['blocked'] ?? false) q('DELETE FROM ' . t('auth_tokens') . ' WHERE user_id = ?', [$id]);
-        send_json(['ok' => true]);
 
     case 'master.schedules':
         // Titles, owners and numbers: never the answers
