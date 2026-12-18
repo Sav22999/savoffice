@@ -47,8 +47,10 @@ From then on, when the Vault has to be opened the passkey is asked at once. If y
 
 **In the apps for Android** you turn it on in the same way with **Open with the fingerprint or the face**, once in each app: it holds only there. If you add a fingerprint or a face to the phone, or sign out, it turns off and the PIN is needed again.
 
+**In SavOffice for Mac** (on a Mac with Touch ID) you turn it on with **Open with Touch ID**: it holds for all the apps of SavOffice on that Mac. The key of the Vault stays on the Mac, encrypted with its keychain, and SavOffice uses it only after Touch ID. Every 30 days the PIN is asked again, once; if you change the PIN, Touch ID turns off and must be turned on again.
+
 > [!note]
-> It needs a recent browser that supports it: if, once made, you read that the passkey cannot open the Vault, try another browser or another place to keep it. In SavOffice for Mac, Windows and Linux use the PIN.
+> It needs a recent browser that supports it: if, once made, you read that the passkey cannot open the Vault, try another browser or another place to keep it. In SavOffice for Windows and Linux, and on a Mac without Touch ID, use the PIN.
 
 ## Put files in it and use them
 

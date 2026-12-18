@@ -12,6 +12,9 @@
  *   - the app for Android (a WebView has no passkeys): a key of the Android Keystore that wants the fingerprint or the face
  *     at every use and is destroyed when one is added to the device. The master key encrypted with it stays in that app, on
  *     that device (mobile/android/core: Biometrics.java, through window.SavOfficeAndroid)
+ *   - SavOffice for Mac (macOS gives passkeys only to the browsers): Touch ID. The master key stays on that Mac, encrypted
+ *     with its keychain, and the app gives it back after Touch ID; the PIN again every 30 days, and a new PIN turns it off
+ *     (desktop/src/touchid.js, through window.SavOfficeDesktop.touchId)
  */
 import { b64, rand, subtle, unb64, unwrap, vapi, wrap } from './vaultcore.js';
 
@@ -27,13 +30,19 @@ const closed = (e) => e?.name === 'NotAllowedError' || e?.name === 'AbortError';
 
 /** The app for Android, when it can do it. */
 const A = () => (typeof window.SavOfficeAndroid?.bioState === 'function' ? window.SavOfficeAndroid : null);
+/** SavOffice for Mac, when it has Touch ID for the Vault. */
+const M = () => (typeof window.SavOfficeDesktop?.touchId?.state === 'function' ? window.SavOfficeDesktop.touchId : null);
+/** This Vault of this account with this PIN, for Touch ID: a new PIN, on any device, makes it another one (turned off). */
+const macId = async (st, email) => b64(new Uint8Array(await subtle.digest('SHA-256', te.encode(`savoffice-vault-mac|${email}|${st.key.created}|${st.key.wrapPass}`))));
 /**
- * 'android' (the app: fingerprint or face), 'web' (passkeys) or '' (neither: SavOffice for Mac, Windows and Linux, where the
- * systems give no passkeys to the app, an older browser, a device without a fingerprint or a face set up).
+ * 'android' (the app: fingerprint or face), 'mac' (SavOffice for Mac: Touch ID), 'web' (passkeys) or '' (neither: SavOffice
+ * for Windows and Linux and a Mac without Touch ID, where the systems give no passkeys to the app, an older browser, a device
+ * without a fingerprint or a face set up).
  */
 export async function keysKind() {
   if (!subtle) return '';
   if (A()) return A().bioState('') === '' ? '' : 'android';
+  if (M()) { try { return (await M().state('')) === '' ? '' : 'mac'; } catch { return ''; } }
   if (window.SavOfficeDesktop || window.SavOfficeAndroid || !window.PublicKeyCredential || !navigator.credentials?.create) return '';
   try { return (await window.PublicKeyCredential.getClientCapabilities?.())?.['extension:prf'] === false ? '' : 'web'; } catch { return 'web'; }
 }
@@ -110,28 +119,46 @@ const ask = (f, ...args) => new Promise((res) => {
   A()[f](n, ...args);
 });
 const bioId = async (st, email) => b64(await vaultId(st, email));
-/** Whether the fingerprint or the face opens this Vault in this app. */
-export const bioOn = async (st, email) => !!A() && !!st.key && A().bioState(await bioId(st, email)) === 'on';
-/** From now on (mk: not wiped here). title, cancel: the words of the window of Android. Errors: key_cancelled, key_failed. */
-export async function bioKeep(st, mk, email, { title, cancel }) {
+/** Touch ID in SavOffice for Mac for this Vault: '' (not there), 'off', 'on' or 'expired' (the PIN once, then on again). */
+const macState = async (st, email) => (M() && st.key ? M().state(await macId(st, email)) : '');
+/** Whether the fingerprint, the face or Touch ID opens this Vault in this app. */
+export const bioOn = async (st, email) => (M() ? (await macState(st, email)) === 'on' : !!A() && !!st.key && A().bioState(await bioId(st, email)) === 'on');
+/**
+ * From now on (mk: not wiped here). title, cancel: the words of the window of Android; reason: of the one of macOS ("SavOffice
+ * is trying to …"). Errors: key_cancelled, key_failed.
+ */
+export async function bioKeep(st, mk, email, { title, cancel, reason }) {
+  if (M()) {
+    const s = await M().keep(await macId(st, email), b64(mk), reason);
+    if (s !== 'ok') throw oops(s === 'cancelled' ? 'key_cancelled' : 'key_failed');
+    return;
+  }
   const r = await ask('bioKeep', await bioId(st, email), b64(mk), title, cancel);
   if (r.status !== 'ok') throw oops(r.status === 'cancelled' ? 'key_cancelled' : 'key_failed');
 }
 /** Only the PIN again in this app. */
-export const bioForget = async () => { A()?.bioForget(); };
+export const bioForget = async () => { if (M()) await M().forget(); else A()?.bioForget(); };
 
 // ------------------------------------------------------------------ opening
 
 /** How the Vault can be opened here without the PIN: {kind ('': not on this device), can: something is set up}. */
 export async function keysState(st, email) {
   const kind = await keysKind();
+  if (kind === 'mac') { const s = await macState(st, email); return { kind, can: s === 'on', expired: s === 'expired' }; }
   return { kind, can: kind === 'android' ? await bioOn(st, email) : kind === 'web' && !!st.key?.passkeys?.length };
 }
 /**
  * The master key, after the fingerprint, the face or the passkey (whoever gets it wipes it); null when the person closed the
- * window. Errors: key_gone (the fingerprints of the device changed: only the PIN, then set up again), key_none, key_failed.
+ * window. Errors: key_gone (the fingerprints of the device changed: only the PIN, then set up again), key_gone_mac (a new PIN),
+ * key_expired (30 days: the PIN once), key_none, key_failed.
  */
-export async function masterFromKeys(st, email, { title, cancel }) {
+export async function masterFromKeys(st, email, { title, cancel, reason }) {
+  if (M()) {
+    const r = await M().open(await macId(st, email), reason);
+    if (r?.status === 'ok') return unb64(r.data);
+    if (r?.status === 'cancelled') return null;
+    throw oops(r?.status === 'expired' ? 'key_expired' : r?.status === 'gone' ? 'key_gone_mac' : 'key_failed');
+  }
   if (A()) {
     const r = await ask('bioOpen', await bioId(st, email), title, cancel);
     if (r.status === 'ok') return unb64(r.data);

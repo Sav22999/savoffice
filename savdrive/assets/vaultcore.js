@@ -70,7 +70,11 @@ export async function keysOf(mk) {
 }
 /** The master key from the PIN (null when it is not the right one). */
 export async function masterFrom(st, pass) {
-  try { return await unwrap(await passKey(pass, unb64(st.key.salt), st.key.iterations), st.key.wrapPass); } catch { return null; }
+  let mk;
+  try { mk = await unwrap(await passKey(pass, unb64(st.key.salt), st.key.iterations), st.key.wrapPass); } catch { return null; }
+  // SavOffice for Mac: the PIN was right, so Touch ID (when it is on for this key) gets other 30 days (desktop/src/touchid.js)
+  try { globalThis.SavOfficeDesktop?.touchId?.renew?.(b64(mk))?.catch?.(() => {}); } catch { /* not there */ }
+  return mk;
 }
 export async function masterFromRecovery(st, code) {
   const raw = fromB32(code);

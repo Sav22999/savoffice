@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.38';
+export const VERSION = '1.2.39';
 
 export const CHANGES = [
+  {
+    v: '1.2.39', date: '2026-12-18', items: [
+      ['SavOffice for Mac: the Vault opens with Touch ID too (Settings of the Vault › Touch ID): the key stays on that Mac, encrypted with its keychain; the PIN again every 30 days, and a new PIN turns it off', 'SavOffice per Mac: il Vault si apre anche con Touch ID (Impostazioni del Vault › Touch ID): la chiave resta su quel Mac, cifrata con il suo portachiavi; il PIN di nuovo ogni 30 giorni, e un nuovo PIN lo disattiva'],
+    ],
+  },
   {
     v: '1.2.38', date: '2026-12-18', items: [
       ['When you replace a file (an upload, a file found already there, an edit, the Vault) the switch «Keep what it had as a version» chooses whether the old content stays as a version or is deleted at once; an “i” tells what versions are. How it starts is in Settings › Drive', 'Quando sostituisci un file (un caricamento, un file già presente, una modifica, il Vault) l’interruttore «Tieni il contenuto di prima come versione» sceglie se il contenuto di prima resta come versione o viene eliminato subito; una «i» spiega che cos’è il versionamento. Come parte si sceglie in Impostazioni › Drive'],

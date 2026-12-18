@@ -1,6 +1,6 @@
 /**
  * The Vault of SavOffice made and looked after without leaving the app: creating it (PIN and recovery password), a new PIN, a
- * new recovery password, the passkeys and the fingerprint that open it without the PIN (vaultkeys.js). Shared by the apps that
+ * new recovery password, the passkeys, the fingerprint and Touch ID (SavOffice for Mac) that open it without the PIN (vaultkeys.js). Shared by the apps that
  * use the Vault next to SavDrive (SavMail, SavPhotos, SavAuthenticator, SavDiary), so nobody is sent to SavDrive for it; SavDrive has
  * its own page (vault.js) and takes only the passkeys and the fingerprint from here. The Vault is one for the account: every screen says
  * that what is made or changed here holds in all the apps.
@@ -58,7 +58,15 @@ const T = {
   k_on: ['Open with the fingerprint or the face', 'Apri con l’impronta o il volto'], k_on_done: ['From now on the fingerprint or the face opens the Vault here', 'Da ora l’impronta o il volto aprono il Vault qui'], k_off_done: ['Only the PIN opens the Vault here', 'Qui il Vault si apre solo con il PIN'],
   k_who: ['Anyone whose fingerprint or face is set up on that device, or who knows the code that unlocks it, may open your Vault there: use only devices of yours.', 'Chi ha l’impronta o il volto registrati su quel dispositivo, o ne conosce il codice di sblocco, potrebbe aprire lì il tuo Vault: usa solo dispositivi tuoi.'],
   k_who_a: ['Anyone whose fingerprint or face is set up on this device can open your Vault here. Adding one to the device turns this off.', 'Chi ha l’impronta o il volto registrati su questo dispositivo può aprire qui il tuo Vault. Se ne viene aggiunto uno al dispositivo, questa opzione si disattiva.'],
-  k_cannot: ['This device or this browser cannot open the Vault with a fingerprint, a face or a passkey. In SavOffice for Mac, Windows and Linux use the PIN, or open the app in the browser.', 'Questo dispositivo o questo browser non può aprire il Vault con impronta, volto o passkey. In SavOffice per Mac, Windows e Linux usa il PIN, oppure apri l’app nel browser.'],
+  k_cannot: ['This device or this browser cannot open the Vault with a fingerprint, a face or a passkey. In SavOffice for Windows and Linux, and on a Mac without Touch ID, use the PIN, or open the app in the browser.', 'Questo dispositivo o questo browser non può aprire il Vault con impronta, volto o passkey. In SavOffice per Windows e Linux, e su un Mac senza Touch ID, usa il PIN, oppure apri l’app nel browser.'],
+  k_title_m: ['Touch ID', 'Touch ID'], k_open_m: ['Use Touch ID', 'Usa Touch ID'], k_on_m: ['Open with Touch ID', 'Apri con Touch ID'],
+  k_t_m: ['Touch ID opens the Vault in the place of the PIN, in the apps of SavOffice on this Mac. The PIN keeps working everywhere, and it is asked again every 30 days.', 'Touch ID apre il Vault al posto del PIN, nelle app di SavOffice su questo Mac. Il PIN continua a valere ovunque, e viene chiesto di nuovo ogni 30 giorni.'],
+  k_who_m: ['The key of the Vault stays on this Mac, encrypted with its keychain, and SavOffice gives it back only after Touch ID. Anyone whose fingerprint is set up on this Mac can open your Vault here: use it only on a Mac of yours. A new PIN turns it off.', 'La chiave del Vault resta su questo Mac, cifrata con il suo portachiavi, e SavOffice la usa solo dopo Touch ID. Chi ha l’impronta registrata su questo Mac può aprire qui il tuo Vault: usalo solo su un Mac tuo. Un nuovo PIN lo disattiva.'],
+  k_on_done_m: ['From now on Touch ID opens the Vault on this Mac', 'Da ora Touch ID apre il Vault su questo Mac'],
+  k_expired: ['Touch ID: 30 days have passed. Type the PIN once and it works again.', 'Touch ID: sono passati 30 giorni. Scrivi il PIN una volta e torna a funzionare.'],
+  k_reason: ['open the Vault', 'aprire il Vault'], k_reason_on: ['use Touch ID for the Vault', 'usare Touch ID per il Vault'],
+  key_expired: ['30 days have passed since the PIN: type it once, then Touch ID works again.', 'Sono passati 30 giorni dal PIN: scrivilo una volta, poi Touch ID torna a funzionare.'],
+  key_gone_mac: ['The PIN of the Vault has changed: type it, then turn Touch ID on again.', 'Il PIN del Vault è cambiato: scrivilo, poi riattiva Touch ID.'],
   k_close: ['Close', 'Chiudi'], k_prompt: ['Open the Vault', 'Apri il Vault'], k_prompt_pin: ['Use the PIN', 'Usa il PIN'],
   key_have: ['This device already has a passkey of the Vault.', 'Questo dispositivo ha già una passkey del Vault.'], key_none: ['This passkey cannot open the Vault: the browser or the password manager does not support it (extension PRF). Try another browser or another place to keep it.', 'Questa passkey non può aprire il Vault: il browser o il gestore di password non lo supporta (estensione PRF). Prova un altro browser o un altro posto in cui salvarla.'],
   key_failed: ['It did not work: use the PIN, or try again.', 'Non ha funzionato: usa il PIN, o riprova.'], key_gone: ['The fingerprints or faces of this device have changed: type the PIN, then set it up again.', 'Le impronte o i volti di questo dispositivo sono cambiati: digita il PIN, poi attivala di nuovo.'], vault_passkeys_full: ['There are already 20 passkeys: remove one first.', 'Ci sono già 20 passkey: prima rimuovine una.'],
@@ -204,7 +212,7 @@ export function vaultUi(ui, { lang, email }) {
   // the icon of it, in the apps that do not have it among theirs (Lucide)
   window.Sav?.registerIcon?.('fingerprint', '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>');
   const keyErr = (e) => (T[e?.code] ? t(e.code) : errText(e));
-  const prompt = () => ({ title: t('k_prompt'), cancel: t('k_prompt_pin') });
+  const prompt = (on) => ({ title: t('k_prompt'), cancel: t('k_prompt_pin'), reason: t(on ? 'k_reason_on' : 'k_reason') });
   let asking = false; // one window of the system at a time
 
   /** The fingerprint or the passkey, then open(mk): true when it went well; what went wrong is said. */
@@ -226,7 +234,8 @@ export function vaultUi(ui, { lang, email }) {
       const s = await keysState(st, email());
       box.hidden = !s.kind;
       if (!s.kind) return;
-      const b = s.can ? btn(t(s.kind === 'android' ? 'k_open_a' : 'k_open'), { icon: 'fingerprint', size: 'sm', variant: 'primary', appearance: 'soft', onclick: async () => { if (!(await openWithKey(st, open))) draw(); } })
+      if (s.expired) return void box.replaceChildren(small(t('k_expired')));
+      const b = s.can ? btn(t(s.kind === 'android' ? 'k_open_a' : s.kind === 'mac' ? 'k_open_m' : 'k_open'), { icon: 'fingerprint', size: 'sm', variant: 'primary', appearance: 'soft', onclick: async () => { if (!(await openWithKey(st, open))) draw(); } })
         : btn(t('k_set'), { icon: 'fingerprint', size: 'sm', appearance: 'ghost', onclick: async () => { await keys(); try { Object.assign(st, await vapi('vault.state')); } catch { /* as it was */ } draw(); } });
       box.replaceChildren(b);
     };
@@ -253,7 +262,7 @@ export function vaultUi(ui, { lang, email }) {
   async function keys() {
     const st = await state();
     if (!st) return;
-    const kind = await keysKind(), android = kind === 'android', title = t(android ? 'k_title_a' : 'k_title');
+    const kind = await keysKind(), mac = kind === 'mac', android = kind === 'android' || mac, title = t(mac ? 'k_title_m' : android ? 'k_title_a' : 'k_title');
     let list = st.key.passkeys || [];
     if (!kind && !list.length) return void dialog({ title, width: '28rem', body: h('p', t('k_cannot')), actions: [{ label: t('k_close'), primary: true }] });
     const mk = await askMaster(st, title);
@@ -265,11 +274,11 @@ export function vaultUi(ui, { lang, email }) {
       btn(t('k_remove'), { size: 'sm', appearance: 'ghost', variant: 'danger', onclick: doing(async () => { list = await proven(mk, () => removePasskey(p)); toast(t('k_removed'), 'success'); }) }));
     async function draw() {
       if (android) {
-        const on = await bioOn(st, email()), sw = h('sav-switch', { checked: on || null }, t('k_on'));
+        const on = await bioOn(st, email()), sw = h('sav-switch', { checked: on || null }, t(mac ? 'k_on_m' : 'k_on'));
         sw.addEventListener('change', doing(async () => {
-          if (sw.checked) { await bioKeep(st, mk, email(), prompt()); toast(t('k_on_done'), 'success'); } else { await bioForget(); toast(t('k_off_done'), 'success'); }
+          if (sw.checked) { await bioKeep(st, mk, email(), prompt(true)); toast(t(mac ? 'k_on_done_m' : 'k_on_done'), 'success'); } else { await bioForget(); toast(t('k_off_done'), 'success'); }
         }));
-        body.replaceChildren(stack(h('p', t('k_t_a')), sw, small(t('k_who_a'))));
+        body.replaceChildren(stack(h('p', t(mac ? 'k_t_m' : 'k_t_a')), sw, small(t(mac ? 'k_who_m' : 'k_who_a'))));
         return;
       }
       body.replaceChildren(stack(h('p', t('k_t')), list.length ? h('div', list.map(row)) : small(t('k_none_yet')),
