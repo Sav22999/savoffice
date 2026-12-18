@@ -150,10 +150,11 @@ $statusBar = '<span class="sb" aria-hidden="true"><span>9:41</span><svg viewBox=
     <meta property="og:title" content="<?= $legal !== '' ? $h($strings[$legal === 'missing' ? 'nf_title' : $legal . '_title']) . ' · SavOffice' : ($app ? $h($projects[$app]['name']) . ' · SavOffice' : ($status ? $L('Stato dei servizi', 'Service status') . ' · SavOffice' : ($logos ? $L('Nome e loghi', 'Name and logos') . ' · SavOffice' : ($help ? $h($helpTitle) . ' · SavOffice' : 'SavOffice')))) ?>">
     <meta property="og:description" content="<?= $legal !== '' ? $h($strings[$legal === 'missing' ? 'nf_p' : $legal . '_desc']) : ($help ? $h($helpDesc) : ($app ? $h($projects[$app][$lang][0] . ' ' . ($it ? 'Gratuita e open source, parte di SavOffice.' : 'Free and open source, part of SavOffice.')) : $L('Un ufficio libero, aperto, tuo: ' . $n . ' app gratuite e open source che lavorano insieme.', 'A free, open office of your own: ' . $n . ' free, open-source apps that work together.'))) ?>">
     <meta property="og:url" content="<?= $pageUrl ?>?lang=<?= $lang ?>">
-    <meta property="og:image" content="https://www.savoffice.eu/assets/site/og-<?= $lang ?>.png?v=<?= @filemtime(__DIR__ . "/assets/site/og-$lang.png") ?>">
+<?php $ogPic = $app && is_file(__DIR__ . "/assets/site/og/$app-$lang.png") ? "assets/site/og/$app-$lang.png" : "assets/site/og-$lang.png"; // an app: its own picture (tools/og.sh) ?>
+    <meta property="og:image" content="https://www.savoffice.eu/<?= $ogPic ?>?v=<?= @filemtime(__DIR__ . '/' . $ogPic) ?>">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="SavOffice: <?= $L('un ufficio libero, aperto, tuo', 'a free, open office of your own') ?>">
+    <meta property="og:image:alt" content="<?= $ogPic !== "assets/site/og-$lang.png" ? $h($projects[$app]['name'] . ': ' . $projects[$app][$lang][0]) : 'SavOffice: ' . $L('un ufficio libero, aperto, tuo', 'a free, open office of your own') ?>">
     <meta name="twitter:card" content="summary_large_image">
 <?php
 // structured data for search engines and AI assistants: the suite and its apps, or one app with its breadcrumb
@@ -760,7 +761,7 @@ $graph = $legal !== ''
         $main = ['savdocuments', 'savspreadsheets', 'savpresentations'];
         $drive = 'savdrive'; // right under them, wide: their files are born and kept there
         $groups = [
-            'time' => ['Organizzare', 'Organise', 'Il tempo, le cose da fare, le persone, i conti in comune e i codici per entrare nei tuoi account.', 'Time, things to do, people, shared bills and the codes to sign in to your accounts.', ['savauthenticator', 'savcalendar', 'savcontacts', 'savschedules', 'savsplits', 'savtasks']],
+            'time' => ['Organizzare', 'Organise', 'Il tempo, le cose da fare, le persone, i conti in comune, i codici per entrare nei tuoi account e il tuo diario.', 'Time, things to do, people, shared bills, the codes to sign in to your accounts and your diary.', ['savauthenticator', 'savcalendar', 'savcontacts', 'savdiary', 'savschedules', 'savsplits', 'savtasks']],
             'make' => ['Creare', 'Create', 'Libri, diagrammi, una lavagna senza bordi e quaderni a mano.', 'Books, diagrams, a board without edges and handwritten notebooks.', ['savbooks', 'savdiagrams', 'savnotes', 'savwhiteboard']],
             'files' => ['File e media', 'Files and media', 'I PDF, le foto, i podcast, gli articoli da leggere e i file da convertire o da comprimere, accanto ai tuoi file.', 'PDFs, photos, podcasts, articles to read and files to convert or compress, next to your files.', ['savcompresser', 'savconverter', 'savpdfs', 'savphotos', 'savpodcasts', 'savreads']],
             'talk' => ['Comunicare', 'Communicate', 'La posta, le newsletter e i moduli per raccogliere risposte.', 'Email, newsletters and forms to collect answers.', ['savforms', 'savmail', 'savnewsletters']],
