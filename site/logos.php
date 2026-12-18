@@ -2,7 +2,7 @@
 /**
  * SavOffice — the name and logos of the suite and of its apps (/logos/): what can be done with them, the brand
  * sheet of SavOffice (../assets/brand/savoffice-sheet-<lang>.html: versions, colours, typeface, size, contrast, accessibility,
- * correct and wrong uses) and the icon of every app, with how its name is written.
+ * correct and wrong uses) and the icon of every app, with how its name is written and how it sits next to SavOffice.
  * Needs what index.php sets ($apps, $projects, $short, $L, $h, $name, $lang, $it, $n).
  */
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); return; } // a part of index.php, not a page
@@ -30,6 +30,18 @@ $spell = [
     [false, '<span class="so-n so-plain">Savdocuments</span>', $L('Con la seconda parola minuscola', 'With the second word in small letters')],
     [false, '<span class="so-n so-plain">SAVDOCUMENTS</span>', $L('Tutto in maiuscolo', 'All in capitals')],
 ];
+// SavOffice next to one of its apps (SavDrive as the example): SavOffice first, a thin line, the app; both official files
+$so = '/assets/brand/savoffice-lockup';
+$dr = '/assets/brand/savoffice-apps/savdrive-lockup';
+$pair = fn(string $a, string $b, string $cls = '') => '<span class="so-pair' . ($cls ? " $cls" : '') . '"><img src="' . $a . '.svg" alt=""><span class="so-sep"></span><img src="' . $b . '.svg" alt=""></span>';
+$pairs = [
+    [true, 'bk-light', $pair($so, $dr), $L('Prima SavOffice, poi l’app: due file ufficiali alla stessa altezza, con una linea sottile in mezzo', 'SavOffice first, then the app: two official files at the same height, with a thin line between them')],
+    [true, 'bk-dark', $pair("$so-dark", "$dr-dark"), $L('Su fondo scuro, con i file per gli sfondi scuri di tutti e due', 'On a dark background, with the files for dark backgrounds of both')],
+    [false, 'bk-light', $pair($dr, $so), $L('L’app prima di SavOffice', 'The app before SavOffice')],
+    [false, 'bk-light', $pair($so, $dr, 'so-x-size'), $L('Ad altezze diverse', 'At different heights')],
+    [false, 'bk-light', $pair($so, $dr, 'so-x-tight'), $L('Attaccati, senza linea e senza spazio libero', 'Joined, with no line and no free space')],
+    [false, 'bk-light', '<span class="so-pair"><img src="' . $so . '.svg" alt=""><span class="so-n so-x-join"><b>Drive</b></span></span>', $L('Uniti in un nome nuovo, come «SavOffice Drive»', 'Merged into a new name, like “SavOffice Drive”')],
+];
 ?>
     <section class="wrap sthero">
         <p class="eyebrow"><img src="/icons/favicon.svg" alt="" width="22" height="22"><?= $L('Nome e loghi', 'Name and logos') ?></p>
@@ -38,7 +50,7 @@ $spell = [
     </section>
 
     <section class="wrap lgpage">
-        <p class="lgnote"><?= $L('Ultimo aggiornamento: 6 dicembre 2026', 'Last updated: 6 December 2026') ?></p>
+        <p class="lgnote"><?= $L('Ultimo aggiornamento: 18 dicembre 2026', 'Last updated: 18 December 2026') ?></p>
         <?php foreach ($rules as [$title, $items]): ?>
             <h2><?= $h($title) ?></h2>
             <?php if (count($items) === 1): ?>
@@ -61,6 +73,23 @@ $spell = [
             <ul class="bk-examples">
                 <?php foreach ($spell as [$good, $sample, $cap]): ?>
                     <li><div class="bk-ex bk-light so-ex"><img src="/savdocuments/icons/favicon.svg" alt="" class="bk-x-icon"><?= $sample ?></div><p><?= $good ? $ok : $no ?><?= $h($cap) ?></p></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+
+        <h3 id="with-savoffice"><?= $L('SavOffice con un’app', 'SavOffice with an app') ?></h3>
+        <p><?= $L('Per dire che un’app fa parte di SavOffice, per esempio in un’email, in una presentazione o in una pagina, puoi mettere i due loghi uno accanto all’altro:', 'To say that an app is part of SavOffice, for example in an email, a presentation or a page, you can put the two logos side by side:') ?></p>
+        <ul>
+            <li><?= $L('Prima SavOffice, poi l’app, nella versione con icona e nome di tutti e due, dai file di questa pagina.', 'SavOffice first, then the app, both in the version with icon and name, from the files on this page.') ?></li>
+            <li><?= $L('Alla stessa altezza e sulla stessa riga, con le icone allineate. Le dimensioni minime sono quelle di sempre: icone alte almeno 20 px sullo schermo e 6 mm in stampa.', 'At the same height and on the same line, with the icons aligned. The minimum sizes are the usual ones: icons at least 20 px tall on screen and 6 mm in print.') ?></li>
+            <li><?= $L('In mezzo una linea verticale sottile (1 px sullo schermo), alta come le icone e di un grigio tenue (#C9CED6 sui fondi chiari, #3F3F46 su quelli scuri). La linea sta fuori dallo spazio libero di tutti e due: almeno un quarto dell’altezza dell’icona per parte, meglio metà.', 'Between them a thin vertical line (1 px on screen), as tall as the icons and in a soft grey (#C9CED6 on light backgrounds, #3F3F46 on dark ones). The line stays outside the free space of both: at least a quarter of the icon height on each side, better half.') ?></li>
+            <li><?= $L('Tutti e due nella stessa versione: per sfondi chiari, per sfondi scuri o monocolore, con un contrasto di almeno 3:1.', 'Both in the same version: for light backgrounds, for dark backgrounds or single-colour, with a contrast of at least 3:1.') ?></li>
+            <li><?= $L('Testo alternativo: il nome di ciascuno,', 'Alternative text: the name of each,') ?> <code>alt="SavOffice"</code> <?= $L('e', 'and') ?> <code>alt="SavDrive"</code><?= $L('; la linea è decorativa.', '; the line is decorative.') ?></li>
+        </ul>
+        <div class="bk">
+            <ul class="bk-examples so-pairs">
+                <?php foreach ($pairs as [$good, $bg, $sample, $cap]): ?>
+                    <li><div class="bk-ex <?= $bg ?>"><?= $sample ?></div><p><?= $good ? $ok : $no ?><?= $h($cap) ?></p></li>
                 <?php endforeach; ?>
             </ul>
         </div>

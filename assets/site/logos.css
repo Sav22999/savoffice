@@ -21,6 +21,18 @@
 .so-get { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem .8rem; font-size: .85rem; font-weight: 600; }
 .so-lab { flex-basis: 100%; text-align: center; font-weight: 400; color: var(--muted, #6b6b75); font-size: .78rem; }
 .so-lk { margin-top: .35rem; }
+/* SavOffice next to one of its apps: the two lockups, a thin line outside the free space of both */
+.lgpage code { font-size: .88em; overflow-wrap: anywhere; }
+.bk .bk-examples.so-pairs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 21em), 1fr)); }
+.so-pair { display: flex; align-items: center; gap: .9em; font-size: min(1em, 3.9vw); }
+.bk .bk-ex .so-pair img { height: 1.8em; flex: none; }
+.so-sep { flex: none; align-self: center; width: 1px; height: 1.8em; background: #c9ced6; }
+.bk-dark .so-sep { background: #3f3f46; }
+.bk .bk-ex .so-x-size img:last-child { height: 1.15em; }
+.so-x-tight { gap: 0; }
+.so-x-tight .so-sep { display: none; }
+.bk .bk-ex .so-x-tight img:last-child { margin-inline-start: -.15em; }
+.so-x-join { margin-inline-start: -.45em; font-size: 1.32em; line-height: 1; }
 
 .bk { --bk-border: var(--line); }
 /* the brand sheet of the logos page: versions, colours, space, correct and wrong uses (the same on every project) */
