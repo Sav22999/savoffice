@@ -1,7 +1,12 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.7';
+export const VERSION = '1.0.8';
 
 export const CHANGES = [
+  {
+    v: '1.0.8', date: '2026-12-18', items: [
+      ['Emails: the logo of SavOffice next to the one of SavConverter, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavConverter, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
+    ],
+  },
   {
     v: '1.0.7', date: '2026-12-17', items: [
       ['⌘F (Ctrl+F on Windows and Linux) goes to the search of the app; pressed again, it opens the one of the browser', '⌘F (Ctrl+F su Windows e Linux) porta alla ricerca dell’app; premuto di nuovo apre quella del browser'],
