@@ -712,10 +712,20 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       }
       driveFile().then(async (f) => {
         if (!f) return;
-        const h = await fileHash(f);
-        const [key, link] = Object.entries(links()).find(([k, v]) => k.startsWith(appId + ':') && v.id === driveId) || [];
-        if (link?.href && await sameFile(link, f, h)) {
-          if (link.v !== 2 || link.next) setLink(key, { ...link, h, v: 2, next: undefined }); // the hash of now (a save that had not said it was done, or a link made before)
+        const [h, acc] = await Promise.all([fileHash(f), accountLink(driveId)]);
+        let [key, link] = Object.entries(links()).find(([k, v]) => k.startsWith(appId + ':') && v.id === driveId) || [];
+        // the account knows which document the file became (also in another browser or on another device): that one
+        const sameSite = (u) => { try { return new URL(u, location.href).origin === location.origin; } catch { return false; } };
+        if (acc && sameSite(acc.href)) {
+          const k = appId + ':' + acc.key, mine = links()[k];
+          if (key && key !== k) setLink(key, null, false); // this browser had another document for it: no longer its own
+          key = k;
+          link = { id: driveId, name: f.name, href: acc.href, h: acc.h, v: 2, only: acc.only ? 1 : undefined, next: mine?.next, also: mine?.v === 2 ? mine.h : undefined };
+          setLink(key, link, false);
+        }
+        if (link?.href && sameSite(link.href) && await sameFile(link, f, h)) {
+          // the hash of now (a save that had not said it was done, a link made before, one the account did not know yet)
+          if (link.v !== 2 || link.next || link.also || acc === null || acc?.h !== h) setLink(key, { ...link, h, v: 2, next: undefined, also: undefined }, acc === null || (!!acc && acc.h !== h));
           say(it() ? 'Aperto il documento collegato al file di SavDrive.' : 'Opened the document linked to the SavDrive file.', 'neutral');
           if (link.href !== location.pathname + location.search + location.hash) location.assign(link.href);
           return;
@@ -733,7 +743,24 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const LINKS = 'savoffice-drive-links';
   const appId = location.pathname.split('/').filter(Boolean).find((x) => APPS.some((a) => a[0] === x)) || '';
   const links = () => { try { return JSON.parse(localStorage.getItem(LINKS) || '{}') || {}; } catch { return {}; } };
-  const setLink = (key, v) => { const l = links(); if (v) l[key] = v; else delete l[key]; try { localStorage.setItem(LINKS, JSON.stringify(l)); } catch { /* private mode */ } };
+  // sync: false for what matters only to this browser (a save on its way) or was just read from the account
+  const setLink = (key, v, sync = true) => { const l = links(), old = l[key]; if (v) l[key] = v; else delete l[key]; try { localStorage.setItem(LINKS, JSON.stringify(l)); } catch { /* private mode */ } if (sync) syncLink(key, v, old); };
+  /**
+   * The links are kept with the account too (SavDrive: link.get, link.set, link.drop), so the same file opened from another
+   * browser or device opens the same document. Not for SavPdfs (its server finds a PDF by its file of SavDrive) and not
+   * for the documents that live only in one browser (local-…, guest-…, the presentations kept on the device: l…).
+   */
+  const ownOnly = (app, k) => app === 'savpdfs' || /^(local-|guest-)/.test(k) || (app === 'savpresentations' && /^l[a-z0-9]{12}$/.test(k));
+  function syncLink(key, v, old) {
+    const i = key.indexOf(':'), app = key.slice(0, i), k = key.slice(i + 1), id = (v || old)?.id;
+    if (!id || ownOnly(app, k)) return;
+    const body = v ? { id, app, key: k, href: v.href, h: v.v === 2 ? v.h || '' : '', only: !!v.only } : { id, app, key: k };
+    driveMe().then((d) => d && post(v ? 'link.set' : 'link.drop', body, d.csrf)).catch(() => { /* this browser still knows it */ });
+  }
+  /** The link of the account for a file of SavDrive in this app: {key, href, h, only}, null (none), undefined (not reachable). */
+  const accountLink = (id) => (ownOnly(appId, '') ? Promise.resolve(undefined)
+    : fetch(api('link.get') + '&id=' + encodeURIComponent(id) + '&app=' + appId, { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null)).then((d) => (d?.ok ? d.link : undefined)).catch(() => undefined));
   const linkKey = () => (exp ? appId + ':' + exp.key : '');
   let exp = null, pending = null, me = null, busy = false, driveOk = null; // driveOk: this account can use SavDrive (null: not asked yet)
   /**
@@ -769,7 +796,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   /** Whether the file of SavDrive is the one this link last knew: what it saved (h), or a save of it not yet said done (next). */
   async function sameFile(link, blob, h) {
     if (!link || !h) return false;
-    if (link.next && link.next === h) return true;
+    if ((link.next && link.next === h) || (link.also && link.also === h)) return true;
     if (link.v === 2) return link.h === h;
     return !!link.h && link.h === await oldHash(blob); // a link made before version 2: the hash of the ZIP as it is
   }
@@ -856,7 +883,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
         }
       }
       // a save on its way: the file opened again from SavDrive meanwhile (in another tab) is still this document, not a change
-      if (link && h) setLink(key, { ...link, next: h });
+      if (link && h) setLink(key, { ...link, next: h }, false);
       try { r = await send(blob, name, link?.id || over, d.csrf); } catch (e) {
         if (!link || !['not_found', 'in_trash'].includes(e.code)) throw e;
         if (auto) { setLink(key, null); return false; } // the file of the drive is gone: no new one without asking
@@ -1008,7 +1035,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     savdocuments: (k, gone) => ['doc.' + (gone ? 'trash' : 'restore'), { doc: k }],
     savspreadsheets: (k, gone) => ['doc.' + (gone ? 'trash' : 'restore'), { doc: k }],
     savbooks: (k, gone) => ['doc.' + (gone ? 'trash' : 'restore'), { doc: k }],
-    savpresentations: (k, gone) => (k.startsWith('l') ? null : ['deck.' + (gone ? 'trash' : 'restore'), { d: k }]), // "l…": only in that browser
+    savpresentations: (k, gone) => (/^l[a-z0-9]{12}$/.test(k) ? null : ['deck.' + (gone ? 'trash' : 'restore'), { d: k }]), // "l…": only in that browser
     savwhiteboard: (k, gone) => ['wb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
     savnotes: (k, gone) => ['nb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
     savdiagrams: (k, gone) => ['dg.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
