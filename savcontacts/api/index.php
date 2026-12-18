@@ -15,6 +15,9 @@
  *            made by the same signed-in person. See README.md.
  *
  * Every POST needs the X-CSRF-Token header (given at sign-in).
+ *
+ * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
+ * for the masters (master_emails) only; Settings of /admin/ asks it.
  */
 
 declare(strict_types=1);
@@ -166,6 +169,13 @@ identity_setup([
 identity_route($r);
 
 switch ($r) {
+
+    // ================================================================ SavOffice Admin
+
+    case 'master.overview':
+        // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
+        if (!is_master(require_user())) fail('forbidden', 403);
+        send_json(['ok' => true] + admin_numbers(['users' => 'con_profiles', 'contacts' => 'con_contacts', 'groups' => 'con_groups']));
 
     // ================================================================ accounts
 
