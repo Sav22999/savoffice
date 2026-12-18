@@ -723,6 +723,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
           link = { id: driveId, name: f.name, href: acc.href, h: acc.h, v: 2, only: acc.only ? 1 : undefined, next: mine?.next, also: mine?.v === 2 ? mine.h : undefined };
           setLink(key, link, false);
         }
+        // the document is gone from the app, or in its trash: the file opens as a new document (nothing else to move)
+        if (key && link && await alive(key) === false) { setLink(key, null); key = undefined; link = undefined; }
         if (link?.href && sameSite(link.href) && await sameFile(link, f, h)) {
           // the hash of now (a save that had not said it was done, a link made before, one the account did not know yet)
           if (link.v !== 2 || link.next || link.also || acc === null || acc?.h !== h) setLink(key, { ...link, h, v: 2, next: undefined, also: undefined }, acc === null || (!!acc && acc.h !== h));
@@ -732,7 +734,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
         }
         // not linked yet, or the file changed in SavDrive since this document last saw it: the file opens as it is now
         // there; its document of before (was) leaves the list of the app when the new one is open (exporter, below)
-        pending = { id: driveId, name: f.name, at: Date.now(), h, was: key || null };
+        pending = { id: driveId, name: f.name, at: Date.now(), h, was: key || null, file: f };
         consumer({ files: [{ kind: 'file', name: f.name, getFile: async () => f }] });
       });
     },
@@ -1030,6 +1032,32 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     } else if (was) say(changed, 'neutral');
     else if (!only) say(l ? 'Aperto da SavDrive: le modifiche tornano da sole nel file del drive.' : 'Opened from SavDrive: your changes go back into the drive file on their own.', 'neutral');
   }
+  /**
+   * How to ask an app for one of its documents (k: its key), to know whether it is still there and out of its trash: a
+   * document deleted or thrown away there is no longer the one of its file. The apps not listed are taken at their word.
+   */
+  const ALIVE = {
+    savdocuments: (k) => `doc.get&doc=${k}&quiet=1`, savspreadsheets: (k) => `doc.get&doc=${k}&quiet=1`, savbooks: (k) => `doc.get&doc=${k}&quiet=1`,
+    savpresentations: (k) => (/^l[a-z0-9]{12}$/.test(k) ? null : `deck.get&d=${k}`),
+    savwhiteboard: (k) => `wb.get&id=${k}&quiet=1`, savnotes: (k) => `nb.get&id=${k}&quiet=1`, savdiagrams: (k) => `dg.get&id=${k}&quiet=1`,
+    savforms: (k) => `forms.get&id=${k}`, savschedules: (k) => `sch.get&id=${k}`,
+    savcalendar: (k) => ['cal.init', (d) => (d.calendars || []).some((c) => c.id === k)], // [what to ask, whether the answer has it]
+  };
+  /** false: that document ("<app>:<key>") is gone or in the trash of its app; true, or null when it cannot be told. */
+  async function alive(key) {
+    const i = key.indexOf(':'), app = key.slice(0, i), k = key.slice(i + 1), a = /^[A-Za-z0-9_-]{1,80}$/.test(k) ? ALIVE[app]?.(k) : null;
+    if (!a) return null;
+    const [q, has] = Array.isArray(a) ? a : [a, null];
+    try {
+      const r = await fetch(new URL(app + '/api/?r=' + q, root()).href, { credentials: 'same-origin', cache: 'no-store' });
+      if (r.status === 404) return false;
+      if (!r.ok) return null; // not signed in there, no connection: as before
+      const d = await r.json();
+      if (has) return d?.ok ? has(d) : null;
+      const o = Object.entries(d || {}).find(([n, v]) => n !== 'me' && v && typeof v === 'object' && !Array.isArray(v))?.[1];
+      return !(o && (o.deleted || o.trashed || o.trash === true || o.status === 'trashed'));
+    } catch { return null; }
+  }
   /** How each app moves one of its documents (k: its key, as in the links) to its trash (gone) or back. */
   const TRASH = {
     savdocuments: (k, gone) => ['doc.' + (gone ? 'trash' : 'restore'), { doc: k }],
@@ -1039,11 +1067,11 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     savwhiteboard: (k, gone) => ['wb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
     savnotes: (k, gone) => ['nb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
     savdiagrams: (k, gone) => ['dg.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
-    savpdfs: (k, gone) => ['pdf.trash', { key: k, on: !!gone }], // a PDF: out of «I miei PDF» into the trash of SavPdfs (back with it)
+    savpdfs: (k, gone, drives) => ['pdf.trash', drives ? { drives, on: !!gone } : { key: k, on: !!gone }], // a PDF: out of «I miei PDF» into the trash of SavPdfs (back with it)
   };
   /** A document of an app to its trash or back, through the API of that app (csrf: the tokens already asked, by app). True when done. */
-  async function appTrash(app, k, gone, csrf = {}) {
-    const call = TRASH[app]?.(k, gone);
+  async function appTrash(app, k, gone, csrf = {}, drives = null) {
+    const call = TRASH[app]?.(k, gone, drives);
     if (!call) return false;
     try {
       const url = (r) => new URL(app + '/api/?r=' + r, root()).href;
@@ -1072,8 +1100,9 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
      * from SavDrive, the same file opens that document instead of making another; a file changed in SavDrive meanwhile is
      * taken in again (the document of before stays, with what was done in it).
      */
-    driveOpened(key, hash) {
-      if (key == null || !pending || Date.now() - pending.at > 120000) return;
+    // file: the one handed over (the app may first ask the person what to do with it, for as long as it takes)
+    driveOpened(key, hash, file) {
+      if (key == null || !pending || (file ? file !== pending.file : Date.now() - pending.at > 120000)) return;
       takePending(appId + ':' + key, location.pathname + location.search + (hash || location.hash), false, true);
     },
     /**
@@ -1093,13 +1122,26 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
      * SavDrive moved files to its trash (gone) or back: the documents of the apps linked to them in this browser go to
      * the trash of their app too, or come back from it. uids: the files of SavDrive (node.trash / node.restore say which).
      */
-    async driveFiles(uids, gone) {
-      const want = new Set(uids || []), csrf = {};
-      for (const [key, v] of Object.entries(links())) {
-        if (!want.has(v.id) || v.only) continue; // a document only taken in from the file (driveOpened) is not the file
-        const i = key.indexOf(':');
-        await appTrash(key.slice(0, i), key.slice(i + 1), gone, csrf);
+    // acc: the documents these files became that the account knows ([{id, app, key}], node.trash / node.restore), so
+    // the ones made in another browser or on another device go too
+    async driveFiles(uids, gone, acc) {
+      const want = new Set(uids || []), csrf = {}, keys = new Set();
+      for (const [key, v] of Object.entries(links())) if (want.has(v.id) && !v.only) keys.add(key); // a document only taken in from the file (driveOpened) is not the file
+      for (const l of Array.isArray(acc) ? acc : []) if (l && typeof l.app === 'string' && typeof l.key === 'string') keys.add(l.app + ':' + l.key);
+      for (const key of keys) {
+        const i = key.indexOf(':'), app = key.slice(0, i);
+        if (app !== 'savpdfs') await appTrash(app, key.slice(i + 1), gone, csrf);
       }
+      // SavPdfs finds its PDFs by their file of SavDrive, whatever browser opened them
+      if (want.size) await appTrash('savpdfs', '', gone, csrf, [...want]);
+    },
+    /**
+     * For an app that takes a file in (SavCalendar): the key of the document the file of SavDrive just handed over became
+     * the time before, when it is still there; null otherwise. The app can take the file into that same document.
+     */
+    driveBefore() {
+      const w = pending && Date.now() - pending.at < 120000 ? pending.was : null;
+      return w && w.startsWith(appId + ':') ? w.slice(appId.length + 1) : null;
     },
     /** for the search of actions */
     driveCommands() {
