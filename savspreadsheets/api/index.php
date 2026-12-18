@@ -573,6 +573,7 @@ switch ($r) {
         $u = current_user();
         $d = doc_by_pid(pid());
         // a master admin reads a document only while a report on it is open
+        if ($d && $u && is_master($u) && isset($_GET['review']) && has_report((int)$d['id'])) admin_log('savspreadsheets', $u, 'view', $d['pid']); // a master looks at a reported one: in the log of the administrators
         if ($d && $u && is_master($u) && isset($_GET['review']) && has_report((int)$d['id'])) send_json(['ok' => true, 'doc' => out_meta($d, 'viewer', ['owner' => names_of([$d['owner_id']])[(int)$d['owner_id']] ?? '', 'review' => true]), 'content' => doc_data($d), 'comments' => [], 'stamp' => '']);
         [$d, $role] = require_doc($u, pid(), 'viewer');
         if ($u && !empty($u['email_verified_at']) && !isset($_GET['quiet'])) db()->prepare('INSERT INTO ' . t('visits') . ' (user_id, doc_id, opened_at) VALUES (?,?,?) ON DUPLICATE KEY UPDATE opened_at = VALUES(opened_at)')->execute([$u['id'], $d['id'], now_utc()]);
@@ -983,6 +984,7 @@ switch ($r) {
         $d = doc_by_pid(pid());
         if (!$d) fail('doc_not_found', 404);
         db()->prepare('UPDATE ' . t('documents') . ' SET status = ? WHERE id = ?')->execute([empty(body()['on']) ? 'active' : 'suspended', $d['id']]);
+        admin_log('savspreadsheets', $u, empty(body()['on']) ? 'unsuspend' : 'suspend', $d['pid']);
         send_json(['ok' => true]);
 
     case 'master.reports':
@@ -998,6 +1000,7 @@ switch ($r) {
         $u = require_master();
         require_csrf($u);
         db()->prepare('UPDATE ' . t('reports') . ' SET status = ? WHERE id = ?')->execute([empty(body()['closed']) ? 'open' : 'closed', (int)(body()['id'] ?? 0)]);
+        admin_log('savspreadsheets', $u, empty(body()['closed']) ? 'report_open' : 'report_close', 'report #' . (int)(body()['id'] ?? 0));
         send_json(['ok' => true]);
 
     default:

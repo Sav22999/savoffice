@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.36';
+export const VERSION = '1.1.37';
 
 export const CHANGES = [
+  {
+    v: '1.1.37', date: '2026-12-18', items: [
+      ['What the administrators do in SavSpreadsheets (look at, suspend, restore, decide a report) is written in the log of SavOffice Admin (Settings › SavSpreadsheets › Log), kept 7 days', 'Cosa fanno gli amministratori in SavSpreadsheets (guardare, sospendere, riattivare, decidere una segnalazione) finisce nel registro di SavOffice Admin (Impostazioni › SavSpreadsheets › Registro), tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.1.36', date: '2026-12-18', items: [
       ['The admin area has moved to SavOffice Admin (Settings › SavSpreadsheets): numbers, workbooks and reports; the accounts are blocked in Users, for every app; the item of the menu opens it', 'L’area di amministrazione si è spostata in SavOffice Admin (Impostazioni › SavSpreadsheets): numeri, cartelle di lavoro e segnalazioni; gli account si bloccano in Utenti, per tutte le app; la voce del menu la apre'],
