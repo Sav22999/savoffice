@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.17';
+export const VERSION = '1.5.18';
 
 export const CHANGES = [
+  {
+    v: '1.5.18', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavCalendar (Settings › SavCalendar: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavCalendar (Impostazioni › SavCalendar: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.5.17', date: '2026-12-18', items: [
       ['A calendar file of SavDrive opened again goes into the calendar made from it the first time: no new calendar, and its events are updated (unchanged, it simply opens the calendar)', 'Un file di calendario di SavDrive aperto di nuovo va nel calendario creato la prima volta: nessun nuovo calendario, e i suoi eventi vengono aggiornati (se non è cambiato, apre semplicemente il calendario)'],
