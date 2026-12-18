@@ -1422,14 +1422,14 @@ export async function home(root, a, b, c) {
   async function trash(ids) {
     try {
       const r = await api('node.trash', { ids });
-      window.SavOffice?.driveFiles?.(r.files, true); // the documents of the apps opened from these files go to their trash too
+      window.SavOffice?.driveFiles?.(r.files, true, r.links); // the documents of the apps opened from these files go to their trash too
       sel.clear();
-      did(t('trashed_n', { n: ids.length }), async () => { const b = await api('node.restore', { ids }); window.SavOffice?.driveFiles?.(b?.files, false); if (b?.used !== undefined) setSpace(b.used, b.quota, b.parts, b.sub); reload(); }, { variant: 'neutral', icon: 'trash' });
+      did(t('trashed_n', { n: ids.length }), async () => { const b = await api('node.restore', { ids }); window.SavOffice?.driveFiles?.(b?.files, false, b?.links); if (b?.used !== undefined) setSpace(b.used, b.quota, b.parts, b.sub); reload(); }, { variant: 'neutral', icon: 'trash' });
       load(search.value.trim(), true);
     } catch (e) { fail(e); }
   }
   async function restore(ids) {
-    try { const r = await api('node.restore', { ids }); window.SavOffice?.driveFiles?.(r.files, false); setSpace(r.used, r.quota, r.parts, r.sub); sel.clear(); did(t('restored', { n: ids.length }), async () => { const b = await api('node.trash', { ids }); window.SavOffice?.driveFiles?.(b?.files, true); load('', true); }, { icon: 'rotate-ccw' }); load('', true); } catch (e) { fail(e); }
+    try { const r = await api('node.restore', { ids }); window.SavOffice?.driveFiles?.(r.files, false, r.links); setSpace(r.used, r.quota, r.parts, r.sub); sel.clear(); did(t('restored', { n: ids.length }), async () => { const b = await api('node.trash', { ids }); window.SavOffice?.driveFiles?.(b?.files, true); load('', true); }, { icon: 'rotate-ccw' }); load('', true); } catch (e) { fail(e); }
   }
   async function destroy(ids) {
     if (!(await confirm(t('delete_forever'), t('delete_forever_t', { n: ids.length }), t('delete_forever')))) return;

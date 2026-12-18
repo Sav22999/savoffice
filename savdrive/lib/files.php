@@ -377,10 +377,28 @@ function out_node(array $n, array $extra = []): array
 /** The uids of the files of SavOffice among these node ids (a list of ints, already safe): still there, or in the trash. */
 function office_uids(int $uid, string $ids, bool $alive): array
 {
-    $ext = implode(' OR ', array_map(fn($x) => "name LIKE '%.$x'", ['savdoc', 'savspr', 'savpre', 'savboo', 'savwhi', 'savnot', 'savdia']));
+    // and the PDFs: SavPdfs finds its own by their file of SavDrive (pdf.trash with drives)
+    $ext = implode(' OR ', array_map(fn($x) => "name LIKE '%.$x'", ['savdoc', 'savspr', 'savpre', 'savboo', 'savwhi', 'savnot', 'savdia', 'pdf']));
     $st = db()->prepare('SELECT uid FROM ' . t('nodes') . " WHERE user_id = ? AND id IN ($ids) AND kind = 'file' AND trashed_at IS " . ($alive ? 'NULL' : 'NOT NULL') . " AND ($ext) LIMIT 2000");
     $st->execute([$uid]);
     return $st->fetchAll(PDO::FETCH_COLUMN);
+}
+
+/**
+ * The documents of the apps that these files (node ids, a list for IN) became for this person, from any browser or device
+ * (app_links: assets/savoffice/savoffice.js): [{id, app, key}]. Not the ones of the apps that only took a file in.
+ */
+function app_links_of(int $userId, string $ids): array
+{
+    if ($ids === '') return [];
+    try {
+        $st = db()->prepare('SELECT n.uid AS id, l.app, l.doc_key AS `key` FROM ' . t('app_links') . ' l JOIN ' . t('nodes') . " n ON n.id = l.node_id WHERE l.user_id = ? AND l.only_in = 0 AND l.node_id IN ($ids) LIMIT 2000");
+        $st->execute([$userId]);
+        return $st->fetchAll();
+    } catch (PDOException $e) {
+        if ($e->getCode() === '42S02') return []; // the table is not there yet
+        throw $e;
+    }
 }
 
 /** Deletes rows and their files on disk (the rows of what is inside a folder go with it, by the foreign key). */

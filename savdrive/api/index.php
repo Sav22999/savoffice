@@ -1123,21 +1123,24 @@ switch ($r) {
         db()->beginTransaction();
         // into the trash of the owner (who can restore it); who is not the owner needs "delete"
         $files = []; // the files of SavOffice that go: the apps put their linked documents in their trash too (savoffice.js)
+        $links = []; // the documents these files became, known to the account (on any device)
         foreach (reach_nodes($u, 'delete') as $n) {
             if ($n['trashed_at']) continue;
             $ids = implode(',', subtree_ids((int)$n['user_id'], (int)$n['id']));
             $files = array_merge($files, office_uids((int)$n['user_id'], $ids, true));
+            $links = array_merge($links, app_links_of((int)$u['id'], $ids));
             db()->prepare('UPDATE ' . t('nodes') . " SET trashed_at = ?, trash_root = 0, share_token = NULL WHERE user_id = ? AND id IN ($ids) AND trashed_at IS NULL")->execute([now_utc(), $n['user_id']]);
             db()->prepare('UPDATE ' . t('nodes') . ' SET trash_root = 1 WHERE id = ?')->execute([$n['id']]);
         }
         db()->commit();
-        send_json(['ok' => true, 'files' => $files]);
+        send_json(['ok' => true, 'files' => $files, 'links' => $links]);
 
     case 'node.restore':
         // Back where it was; if that folder is gone (or still in the trash), to My drive
         $u = writer();
         db()->beginTransaction();
         $files = []; // the files of SavOffice that come back: their linked documents come back in the apps too
+        $links = [];
         foreach (own_nodes($u) as $n) {
             if (!$n['trash_root']) continue;
             $pid = $n['parent_id'] === null ? null : (int)$n['parent_id'];
@@ -1149,11 +1152,12 @@ switch ($r) {
             }
             $ids = implode(',', subtree_ids((int)$u['id'], (int)$n['id']));
             $files = array_merge($files, office_uids((int)$u['id'], $ids, false));
+            $links = array_merge($links, app_links_of((int)$u['id'], $ids));
             db()->prepare('UPDATE ' . t('nodes') . " SET trashed_at = NULL, trash_root = 0 WHERE user_id = ? AND id IN ($ids)")->execute([$u['id']]);
             db()->prepare('UPDATE ' . t('nodes') . ' SET parent_id = ?, name = ? WHERE id = ?')->execute([$pid, free_name((int)$u['id'], $pid, (string)$n['name'], (int)$n['id']), $n['id']]);
         }
         db()->commit();
-        send_json(['ok' => true, 'files' => $files] + drive_space($u));
+        send_json(['ok' => true, 'files' => $files, 'links' => $links] + drive_space($u));
 
     case 'node.delete':
         // For ever: only what is in the trash

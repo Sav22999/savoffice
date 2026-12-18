@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.42';
+export const VERSION = '1.2.43';
 
 export const CHANGES = [
+  {
+    v: '1.2.43', date: '2026-12-18', items: [
+      ['A file moved to the trash, or back from it, does the same to the documents it became in the apps of SavOffice on every browser and device, and to its PDF in SavPdfs', 'Un file spostato nel cestino, o ripristinato, fa lo stesso con i documenti che è diventato nelle app di SavOffice su ogni browser e dispositivo, e con il suo PDF in SavPdfs'],
+    ],
+  },
   {
     v: '1.2.42', date: '2026-12-18', items: [
       ['A file opened in an app of SavOffice opens the same document again also from another browser or device: the account remembers which document each file became', 'Un file aperto in un’app di SavOffice riapre lo stesso documento anche da un altro browser o dispositivo: l’account ricorda quale documento è diventato ogni file'],
