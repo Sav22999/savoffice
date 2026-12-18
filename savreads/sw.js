@@ -7,7 +7,7 @@
  * The share menu of the phone opens ./?share… (manifest.webmanifest, share_target): a navigation like any other.
  */
 importScripts('../assets/savoffice/offline-sw.js');
-const CACHE = 'savreads-39';
+const CACHE = 'savreads-40';
 const ART = 'savreads-img';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/upask.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
   ...['account.js', 'actions.js', 'app.css', 'app.js', 'changelog.js', 'feeds.js', 'files.js', 'hero.js', 'i18n.js', 'icons.js', 'list.js', 'office.js', 'offline.js', 'options.js', 'reader.js', 'shell.js', 'store.js', 'ui.js', 'version.js'].map((f) => 'assets/' + f)];

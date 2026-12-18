@@ -1,7 +1,12 @@
 /** The version of SavReads (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.19';
+export const VERSION = '1.1.20';
 
 export const CHANGES = [
+  {
+    v: '1.1.20', date: '2026-12-18', items: [
+      ['Emails: the logo of SavOffice next to the one of SavReads, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavReads, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
+    ],
+  },
   {
     v: '1.1.19', date: '2026-12-17', items: [
       ['Highlights: besides the five colours, any other one; the last one you chose stays in the bar', 'Evidenziazioni: oltre ai cinque colori, qualsiasi altro; l’ultimo scelto resta nella barra'],
