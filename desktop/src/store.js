@@ -34,8 +34,36 @@ const slugOf = (pathname) => pathname.split('/').filter(Boolean)[0] || '';
 const keyOf = (u) => { const x = new URL(u); x.hash = ''; return x.href; };
 const root = () => path.join(HOME, 'apps'); // shared by the Toolbox and the apps (env.js)
 
-/** The network, past serve.js (which would otherwise answer from the bundles). */
-const netFetch = (url, opts = {}) => session.defaultSession.fetch(url, { bypassCustomProtocolHandlers: true, cache: 'no-store', ...opts });
+/**
+ * The network, past serve.js (which would otherwise answer from the bundles). A check of every app and their downloads
+ * together asked for more than a hundred files at once, and the hosting of the site closes connections beyond a few
+ * (net::ERR_CONNECTION_CLOSED): one closed file made the whole update of an app fail. So, for every app together:
+ *   - at most NET_MAX requests at a time, each holding its place until its whole body has arrived;
+ *   - a connection closed, reset or timed out, or an answer 429 / 502 / 503 / 504, is tried again (NET_TRIES in all,
+ *     waiting a little more each time). Without a connection at all nothing is tried again.
+ * The answer is given back as a Response already read, so the body can never break off later.
+ */
+const NET_MAX = 6;
+const NET_TRIES = 4;
+const NET_AGAIN = /ERR_(CONNECTION_(CLOSED|RESET|ABORTED|TIMED_OUT|FAILED)|EMPTY_RESPONSE|NETWORK_CHANGED|TIMED_OUT|HTTP2_[A-Z_]+|QUIC_PROTOCOL_ERROR|SOCKET_NOT_CONNECTED|SSL_PROTOCOL_ERROR)/;
+let netBusy = 0;
+const netWaiting = [];
+const netTake = () => new Promise((res) => { if (netBusy < NET_MAX) { netBusy++; res(); } else netWaiting.push(res); });
+const netGive = () => { const next = netWaiting.shift(); if (next) next(); else netBusy--; };
+async function netFetch(url, opts = {}) {
+  for (let i = 1; ; i++) {
+    await netTake();
+    let out = null, err = null;
+    try {
+      const r = await session.defaultSession.fetch(url, { bypassCustomProtocolHandlers: true, cache: 'no-store', ...opts });
+      const body = [101, 204, 205, 304].includes(r.status) ? null : Buffer.from(await r.arrayBuffer());
+      out = new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
+    } catch (e) { err = e; } finally { netGive(); }
+    const again = err ? NET_AGAIN.test(String(err?.message || err)) : [429, 502, 503, 504].includes(out.status);
+    if (!again || i >= NET_TRIES) { if (err) throw err; return out; }
+    await new Promise((res) => setTimeout(res, 700 * 2 ** (i - 1) + Math.random() * 300));
+  }
+}
 
 /**
  * CACHE and SHELL of a sw.js, read from its text. The file comes from the site and is never run here: this is the main
