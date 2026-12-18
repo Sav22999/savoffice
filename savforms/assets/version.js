@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.20';
+export const VERSION = '1.1.21';
 
 export const CHANGES = [
+  {
+    v: '1.1.21', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavForms (Settings › SavForms: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavForms (Impostazioni › SavForms: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.1.20', date: '2026-12-18', items: [
       ['A file of SavDrive opened again opens the form made from it the first time, instead of making another one; a file changed in SavDrive meanwhile is taken in again as a new form', 'Un file di SavDrive aperto di nuovo apre il modulo creato la prima volta, invece di crearne un altro; un file cambiato nel frattempo in SavDrive viene importato di nuovo come nuovo modulo'],

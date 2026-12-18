@@ -12,6 +12,9 @@
  *
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in). The deadlines of the forms show in
  * SavCalendar, which reads these tables itself (savcalendar/lib/cal.php, form_items()).
+ *
+ * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
+ * for the masters (master_emails) only; Settings of /admin/ asks it.
  */
 
 declare(strict_types=1);
@@ -170,6 +173,13 @@ identity_setup([
 identity_route($r);
 
 switch ($r) {
+
+    // ================================================================ SavOffice Admin
+
+    case 'master.overview':
+        // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
+        if (!is_master(require_user())) fail('forbidden', 403);
+        send_json(['ok' => true] + admin_numbers(['users' => 'form_profiles', 'forms' => 'form_forms', 'responses' => 'form_responses']));
 
     // ================================================================ accounts
 
