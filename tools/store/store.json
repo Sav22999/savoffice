@@ -12,6 +12,17 @@
     "credit": { "en": ["Free.", "Open.", "No ads."], "it": ["Gratis.", "Aperto.", "Senza pubblicità."] },
     "tagline": { "en": "Documents, without the clutter.", "it": "Documenti, senza ingombri." }
   },
+  "savnotes": {
+    "name": "SavNotebooks", "url": "savoffice.eu/savnotes",
+    "colors": { "bg": "#f9f6ee", "ink": "#69502d", "ink2": "#8c6a3c", "muted": "#5a606e", "brush": "#e6ded4" },
+    "shots": [
+      { "raw": "1-home", "icon": "file-text", "en": ["SavNotebooks", "Your notebooks, by hand or typed."], "it": ["SavNotebooks", "I tuoi quaderni, a mano o a tastiera."] },
+      { "raw": "2-features", "icon": "layout-template", "en": ["Real sheets", "Notebooks made of fixed-size sheets: squares, lines, Cornell or dots."], "it": ["Fogli veri", "Quaderni divisi in fogli di formato fisso: a quadretti, a righe, Cornell o puntini."] },
+      { "raw": "3-apps", "icon": "chart-column", "en": ["By hand and by keyboard", "On the same sheet you write by hand and type."], "it": ["A mano e a tastiera", "Sullo stesso foglio scrivi a mano e digiti."] }
+    ],
+    "credit": { "en": ["Free.", "Open.", "No ads."], "it": ["Gratis.", "Aperto.", "Senza pubblicità."] },
+    "tagline": { "en": "Your notebooks, by hand or typed", "it": "I tuoi quaderni, a mano o a tastiera" }
+  },
   "savpresentations": {
     "name": "SavPresentations", "url": "savoffice.eu/savpresentations",
     "colors": { "bg": "#fcf5f6", "ink": "#930037", "ink2": "#c51446", "muted": "#745458", "brush": "#fbcdd6" },
