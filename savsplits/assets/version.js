@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.14';
+export const VERSION = '1.4.15';
 
 export const CHANGES = [
+  {
+    v: '1.4.15', date: '2026-12-18', items: [
+      ['A file of SavDrive opened again opens the group made from it the first time, instead of making another one; a file changed in SavDrive meanwhile is taken in again as a new group', 'Un file di SavDrive aperto di nuovo apre il gruppo creato la prima volta, invece di crearne un altro; un file cambiato nel frattempo in SavDrive viene importato di nuovo come nuovo gruppo'],
+    ],
+  },
   {
     v: '1.4.14', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavSplits, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavSplits, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],

@@ -46,6 +46,7 @@ export async function openFile(file) {
   const r = await api('splits.import', { data });
   toast(t('opened_group', { n: r.group.name, x: r.expenses.length }), 'success');
   go('#/g/' + r.group.id + '/people');
+  window.SavOffice?.driveOpened?.(r.group.id, '#/g/' + r.group.id + '/people'); // a file of SavDrive opened again: this group, not another
 }
 
 export function openFileDialog() {
