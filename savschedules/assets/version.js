@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.13';
+export const VERSION = '1.5.14';
 
 export const CHANGES = [
+  {
+    v: '1.5.14', date: '2026-12-18', items: [
+      ['A file of SavDrive opened again opens the schedule made from it the first time, instead of making another one; a file changed in SavDrive meanwhile is taken in again as a new schedule', 'Un file di SavDrive aperto di nuovo apre la pianificazione creata la prima volta, invece di crearne un’altra; un file cambiato nel frattempo in SavDrive viene importato di nuovo come nuova pianificazione'],
+    ],
+  },
   {
     v: '1.5.13', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavSchedules, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavSchedules, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
