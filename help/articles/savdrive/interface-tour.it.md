@@ -12,7 +12,7 @@ keywords: interfaccia, schermata, menu laterale, barra in alto, testata, schede,
 
 - **SavDrive**, a sinistra: torna a Il mio drive da qualsiasi punto.
 - **Cerca nel drive**: trova file e cartelle per nome, in tutte le cartelle. Vedi [Cercare nel drive](help:savdrive/search).
-- A destra la griglia delle [[apps]] (vedi [La griglia delle app](help:savoffice/apps-grid)) e la tua immagine. La tua immagine apre un menu con la tua email, [[settings]], [[shortcuts]], l’[[admin]] (solo per gli amministratori) ed [[sign-out]].
+- A destra la griglia delle [[apps]] (vedi [La griglia delle app](help:savoffice/apps-grid)) e la tua immagine. La tua immagine apre un menu con la tua email, [[settings]], [[shortcuts]], l’[[admin]] (solo per gli amministratori: apre le impostazioni di SavOffice Admin) ed [[sign-out]].
 
 ## Il menu laterale
 

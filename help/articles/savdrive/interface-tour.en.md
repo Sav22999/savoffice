@@ -12,7 +12,7 @@ keywords: interface, screen, layout, side menu, top bar, header, cards, list, si
 
 - **SavDrive**, on the left: back to My drive from anywhere.
 - **Search in the drive**: finds files and folders by name in every folder. See [Search the drive](help:savdrive/search).
-- On the right, the grid of the [[apps]] (see [The apps grid](help:savoffice/apps-grid)) and your picture. Your picture opens a menu with your email, [[settings]], [[shortcuts]], the [[admin]] (only for administrators) and [[sign-out]].
+- On the right, the grid of the [[apps]] (see [The apps grid](help:savoffice/apps-grid)) and your picture. Your picture opens a menu with your email, [[settings]], [[shortcuts]], the [[admin]] (only for administrators: it opens the settings of SavOffice Admin) and [[sign-out]].
 
 ## The side menu
 

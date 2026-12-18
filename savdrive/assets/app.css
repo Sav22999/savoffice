@@ -20,7 +20,6 @@ sav-menu-item:focus-visible, sav-tree-item:focus-visible, sav-radio:focus-visibl
 .rn-row { display: flex; gap: .6rem; align-items: flex-end; } .rn-row .rn-name { flex: 1 1 auto; min-width: 0; } .rn-row .rn-ext { flex: 0 0 8rem; } .rn-dot { color: var(--sav-color-text-muted, #777); font-weight: 600; } .rn-warn { margin-top: .8rem; }
 @media (max-width: 420px) { .rn-row .rn-ext { flex-basis: 6.5rem; } }
 sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
-.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .8rem; }
 .mimg { border-radius: 5px; }
 
 /* first page */
@@ -224,15 +223,7 @@ button.lnk { border: 0; background: none; padding: .15rem; border-radius: 6px; }
 .shactions { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; } .shstatus { display: block; }
 @media (max-width: 480px) { .shshow { grid-template-columns: 1fr; } }
 /* administration */
-.ah { font-size: 1.5rem; letter-spacing: -.025em; margin: .3rem 0 1rem; } .amain2 .acard { display: block; margin: 1rem 0; max-width: 46rem; } .acard h2 { font-size: 1.05rem; }
-.atools { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-bottom: 1rem; } .atools > sav-input { flex: 1 1 16rem; max-width: 26rem; }
-.ulist2 { display: grid; gap: .6rem; } .wbar { display: block; }
 .ucard { --sav-card-padding: .85rem 1rem; display: block; }
-.urow2 { display: grid; grid-template-columns: auto minmax(0, 1.4fr) auto minmax(9rem, 1fr) auto; align-items: center; gap: .6rem 1rem; }
-.uwho { display: grid; min-width: 0; line-height: 1.35; } .uwho b { display: flex; align-items: center; gap: .4rem; } .uwho small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ustate { display: flex; flex-direction: column; gap: .25rem; align-items: flex-start; } .uspace { display: grid; gap: .3rem; min-width: 0; } .uspace small { color: var(--sav-color-text-muted); font-size: .78rem; }
-.uact { display: flex; gap: .35rem; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
-@media (max-width: 1100px) { .urow2 { grid-template-columns: auto minmax(0, 1fr) auto; } .uspace { grid-column: 2 / -1; } .uact { grid-column: 1 / -1; justify-content: flex-start; } }
 /* settings and what's new */
 .smain { width: 100%; max-width: 1080px; margin: 0 auto; padding: 1rem clamp(.8rem, 3vw, 2rem) 2rem; } .shd { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; flex-wrap: wrap; } .shd h1 { font-size: 1.5rem; letter-spacing: -.025em; }
 .otabs { margin-top: 1rem; --sav-tab-vertical-rail: transparent; } .otabs[placement="start"] { min-height: 60vh; }
@@ -261,7 +252,6 @@ button.lnk { border: 0; background: none; padding: .15rem; border-radius: 6px; }
   .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
   .dhead h1 { font-size: 1.2rem; } .dhead sav-button .lbl { display: none; }
   .offlist { grid-auto-columns: minmax(9.5rem, 1fr); }
-  .urow2 { grid-template-columns: auto minmax(0, 1fr); } .ustate { grid-column: 2; flex-direction: row; }
   .credit .langs { margin-left: 0; }
 }
 /* the space, app by app (one space for the whole of SavOffice) */
@@ -314,7 +304,6 @@ button.lnk { border: 0; background: none; padding: .15rem; border-radius: 6px; }
 @media (max-width: 900px) { .hbody.withinfo { grid-template-columns: minmax(0, 1fr); } .hbody.withinfo .ipanel { display: none; } }
 .tic.cwrap { position: absolute; inset: 0; } .appbadge { position: absolute; left: .45rem; bottom: .45rem; display: grid; padding: 3px; border-radius: 8px; background: var(--card); box-shadow: var(--sav-shadow-sm); } .appbadge img { border-radius: 5px; }
 /* a space: a number and its unit, side by side and of the same height */
-.sizef { display: flex; align-items: flex-end; gap: .5rem; } .sizef .unitsel { width: 6.5rem; flex: none; } .fhelp { margin: .35rem 0 0; }
 /* the upload panel: how long it has taken and how long it still needs */
 /* the Vault (vault.js): encrypted in the browser */
 .vwrap { display: grid; justify-items: center; padding: .4rem 0 2rem; }

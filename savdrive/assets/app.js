@@ -69,7 +69,8 @@ async function route() {
     if (!S.user.verified) return unverified(root);
     if (!S.user.activated) return waiting(root);
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
-    if (a === 'admin' && S.user.master) { const { admin } = await import('./admin.js'); return await admin(root, b || 'overview'); }
+    // the administration of SavDrive is in SavOffice Admin (../admin/settings/): the menu item and old links go there
+    if (a === 'admin' && S.user.master) { location.replace(`../admin/settings/${getLang() === 'it' ? '?lang=it' : ''}#/savdrive`); return; }
     const { home } = await import('./drive.js');
     const x = await home(root, a, b, c);
     if (n === turn) leave = x; else x?.();

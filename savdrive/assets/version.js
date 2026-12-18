@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.40';
+export const VERSION = '1.2.41';
 
 export const CHANGES = [
+  {
+    v: '1.2.41', date: '2026-12-18', items: [
+      ['The admin area has moved to SavOffice Admin: the shared settings in Settings, the reports of the links in Settings › SavDrive, the accounts in Users; the item of the menu opens it', 'L’area di amministrazione si è spostata in SavOffice Admin: le impostazioni condivise in Impostazioni, le segnalazioni dei link in Impostazioni › SavDrive, gli account in Utenti; la voce del menu la apre'],
+    ],
+  },
   {
     v: '1.2.40', date: '2026-12-18', items: [
       ['«Keep versions when a file is replaced» is one setting with SavPhotos: changed in either app, it holds in both', '«Tieni le versioni quando sostituisci un file» è un’unica impostazione con SavPhotos: cambiata in una delle due app, vale per entrambe'],

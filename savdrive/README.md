@@ -30,7 +30,6 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
 | `assets/drive.js`            | The drive: side menu (a bottom bar on phones), folders, cards and rows, selection, uploads, moving, previews |
 | `assets/temp.js`             | Temporary files: the dialog that makes a link, the place Temporary, the page `#/t/<token>` |
 | `assets/check.js`            | Settings › Space › Check the files: the dialog of the check, with the time left and what to do with each file |
-| `assets/admin.js`            | The panel of the master admins                                                        |
 | `assets/vault.js`            | The Vault: PIN, keys and encryption in the browser (Web Crypto), its screen           |
 | `assets/vaultcore.js`        | The core of the Vault (keys, encryption, listing, files), shared with the Vault albums of SavPhotos|
 | `assets/vaultkeys.js`        | The Vault opened without the PIN: passkeys (WebAuthn, PRF) in the browsers, fingerprint or face in the apps for Android; shared by every app that uses the Vault |
@@ -57,11 +56,11 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
 
 - **One space for the whole of SavOffice**: a person (the same email) has one space, the one of SavDrive: the default one
   (meta `default_quota`, 500 MB at the start) or one of their own (`quotas`, by email, also for people without an account
-  here; `PHP_INT_MAX` = unlimited, chosen with a switch in the admin panel). It counts the files of SavDrive (the trash and the uploads under way too) and what the person keeps in every other
+  here; `PHP_INT_MAX` = unlimited, chosen in Users of SavOffice Admin, `../admin/users/`). It counts the files of SavDrive (the trash and the uploads under way too) and what the person keeps in every other
   app, even if their account of SavDrive is not activated or does not exist. `lib/space.php` is required by the API of
   every app: its `writer()` refuses (`quota`, 413) a write that would go beyond the space (deleting, trash, sign-in and admin
   always pass) and then reports what the app keeps for that person into `usage`; its `reader()` keeps that count fresh. The
-  apps show this space instead of their old limits; SavDrive shows it app by app (sidebar, settings, admin panel).
+  apps show this space instead of their old limits; SavDrive shows it app by app (sidebar, settings), and so does Users of SavOffice Admin.
   If SavDrive cannot be reached nothing is refused.
 - **The apps of SavOffice in My drive**: the documents a person creates in the apps that make documents (documents,
   sheets, presentations, books, boards, notebooks, forms: `OFFICE_FOLDERS`) are listed in My drive, in a folder
@@ -80,9 +79,11 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
 - **Activation**: `users.activated`. New accounts are activated at once or wait, as the admins choose (meta
   `default_active`). Waiting accounts can sign in, see that they wait and delete themselves; an activated account gets an
   email. Deactivating signs the account out everywhere. Masters (`$master_emails`) are always activated.
-- **Admin panel** (`#/admin`): overview, accounts (search, filter, activate/deactivate one or all, space of its own and
-  limit of its Vault (`master.vault`), delete with its files), settings (default space, share of it for the Vault, new
-  accounts activated or not). Admins never see file names.
+- **Administration**: in SavOffice Admin, not in the app (`#/admin` goes there). Users (`../admin/users/`, `api/users.php`):
+  the accounts (activate/deactivate one or all, space of its own and limit of its Vault, delete with its files). Settings
+  (`../admin/settings/`): the shared settings (default space, share of it for the Vault, files sent at once, new accounts
+  activated or not: `api/users.php?r=settings`), and for SavDrive its numbers and the reports of the links
+  (`master.overview`, `master.reports`, `master.report.resolve`). Admins never see file names.
 - **Uploads**: `upload.start` → `upload.chunk&id=&offset=` (the body is the piece, `application/octet-stream`) until the
   last piece makes the file. A wrong offset answers with what the server has, and the browser goes on from there.
 - **Trash**: a folder goes there with everything inside (`trash_root` marks what was chosen); 30 days.
@@ -131,7 +132,7 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
   folders too deep are left out and listed. Plain PHP and zlib. TAR, RAR and 7z are not extracted.
 - **Never too many requests**: the hosting answers "429" to an address that asks a lot in a short time (as to an attack).
   Every request of the app goes through a pacer (`assets/store.js` `request`: at most 2 at once, 0.35 s apart, 100 a
-  minute; with more files uploaded together, Admin › Settings, as many at once and a pace that grows with them, which a 429 brings down), the API and the uploads before the previews. The previews of the cards are asked only when they come near
+  minute; with more files uploaded together, Settings of SavOffice Admin, as many at once and a pace that grows with them, which a 429 brings down), the API and the uploads before the previews. The previews of the cards are asked only when they come near
   the screen (`lazyImg`), and together: 40 small pictures in one request (`file.thumbs`, then kept in the browser's
   Cache Storage until sign-out), 20 texts, SavOffice files and archive indexes in one request (`file.heads`). Documents,
   books, spreadsheets and presentations are drawn by the code of their own apps (`../<app>/assets/thumbs.js`,
@@ -148,7 +149,7 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
   for each file: its folder, a copy from the device in its place (`upload.start` with `replace`), the trash. Nothing is
   changed by the check itself; `prefs.lastCheck` keeps when it was done and what it found.
 - **Downloads** (`assets/down.js`, `../assets/savoffice/downloads.js`, shared with SavPhotos and SavMail): the page reads the
-  files (as many at a time as the uploads, Admin › Settings; two in SavMail; a 429 is waited out; shown in a panel as the uploads; a file goes on with `Range` when the connection falls) and gives
+  files (as many at a time as the uploads, Settings of SavOffice Admin; two in SavMail; a 429 is waited out; shown in a panel as the uploads; a file goes on with `Range` when the connection falls) and gives
   them to the browser **one at a time**: the page losing the focus means that the browser is asking where to save, and the
   next file waits until it has it back. Big files are written meanwhile in the private storage of the site (OPFS); what is
   too big for a phone is left to the browser. SavConverter and SavCompresser use the same queue (`saveFile`).
@@ -176,7 +177,7 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
   the page, or after 5–60 minutes without activity. The Vault has no trash, no previews or thumbnails on the server, no search, no links or people, and its files
   are not in My drive, Recent, the search or SavPhotos; they count in the space (`vault_bytes`, part `savdrive`).
   **Limit of the Vault**: inside the space, the Vault keeps at most a share of it (meta `vault_percent`, 25% at the start,
-  1-100 in the admin settings) or a limit of the person's own (`vault_quotas`, by email; `PHP_INT_MAX` = the whole space),
+  1-100 in Settings of SavOffice Admin) or a limit of the person's own (`vault_quotas`, by email; `PHP_INT_MAX` = the whole space),
   never more than the space (`vault_quota()`, `vault_limit()`). `vault.upload` refuses beyond it (`vault_quota`, 413,
   uploads under way counted); lowering it deletes nothing. The Vault page shows the limit when it is smaller than the space.
   **PIN and recovery password both lost**: `vault.forget` (password of the account) starts a reset; the Vault is deleted
