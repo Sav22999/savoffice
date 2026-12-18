@@ -57,6 +57,7 @@ fails or is missing does not stop the others. A run still going makes the next o
 | `savtasks-reminders.php` | SavTasks: the reminders of the tasks by email |
 | `savoffice-shares.php?app=…` | [Sharing on a schedule](#sharing-on-a-schedule): who gets access now (with the email) and whose access ends, once for each app that shares with people |
 | `backup.php` | The [backups](#backups): once a day, a little at each run until complete |
+| `indexnow.php` | [IndexNow](#indexnow): the pages of the site new or changed since the last run, told to Bing and the other engines of IndexNow |
 
 A new app with something to check every 30 minutes: one more line in `JOBS` at the top of the script. A line can carry a
 query (`savoffice-shares.php?app=savdrive`): added to the address by URL, given as `--app=savdrive` from the command line. Each script still
@@ -277,3 +278,13 @@ and reopens the app when the site is back.
 the command line they still run). From the command
 line: `php maintenance.php status|on|off|install [--until="…"]`. `/.maintenance` and `/.user.ini` belong to the server
 only and are never in git.
+
+## IndexNow
+
+`indexnow.php` (every 30 minutes through `savoffice-checks.php`) reads `/sitemap.xml` and sends to IndexNow
+(`api.indexnow.org`: Bing, Yandex, Seznam, Naver, Yep) only the pages new or changed since the last run, by their
+`<lastmod>`. What was sent is kept in `<storage of SavDrive>/apps/indexnow/sent.json`; a refusal is sent again next time.
+Google does not take part in IndexNow: it reads the sitemap, submitted in Search Console.
+
+The key is public by design: the file `/<key>.txt` at the root of the site (keep it, with the same key as `KEY` in the
+script). Every page again: `php indexnow.php --all` or `…/cron/indexnow.php?key=YOUR_KEY&all=1`.

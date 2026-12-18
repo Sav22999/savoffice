@@ -31,6 +31,7 @@ const JOBS = [
     'savoffice-shares.php?app=savcalendar',
     'savoffice-shares.php?app=savwhiteboard',
     'backup.php',                   // the backups: once a day (backup_hour), a little at each call until complete
+    'indexnow.php',                 // IndexNow: the pages new or changed since the last run, told to Bing and the others
 ];
 const JOB_TIMEOUT = 300;            // seconds for each script (the sending of newsletters takes up to about 4 minutes)
 
