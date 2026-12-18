@@ -1190,7 +1190,7 @@ function photo_into_album(array $u, array $n, $albumUid): void
 
 /**
  * An album as a ZIP (lib/zipstream.php): its photos and videos as they are, in the order they were taken. With
- * ?check=1 only whether it can be made ({files, bytes} or the error), so the app asks before the download starts.
+ * ?check=1 only what it is (the app asks before the download starts); ?list=1, ?file=, ?part=: see zip_serve.
  */
 function photo_album_zip(array $a): void
 {
@@ -1199,10 +1199,7 @@ function photo_album_zip(array $a): void
         WHERE ai.album_id = ? AND n.trashed_at IS NULL AND n.bkey IS NOT NULL AND ' . PHOTO_MEDIA . ' ORDER BY m.taken_at, n.id');
     $st->execute([$a['id']]);
     $entries = array_map(fn($n) => ['name' => $n['name'], 'path' => blob_path((int)$n['user_id'], (string)$n['bkey']), 'size' => (int)$n['size'], 'time' => $n['modified_at'] ?? $n['updated_at']], $st->fetchAll());
-    $err = zip_check($entries);
-    if (!empty($_GET['check'])) send_json($err ? ['ok' => false, 'error' => $err] : ['ok' => true, 'files' => count($entries), 'bytes' => array_sum(array_column($entries, 'size'))], $err ? 422 : 200);
-    if ($err) fail($err, 422);
-    zip_send(clean_name($a['name']) . '.zip', $entries);
+    zip_serve(clean_name($a['name']), $entries); // too big for one ZIP: as a folder, or in several ZIPs
 }
 
 /** The person of this account a request names (?person=uid): its id, or fail. */

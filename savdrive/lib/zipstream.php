@@ -7,6 +7,12 @@
  * descriptor (its CRC-32 is computed while it is sent), names in UTF-8. The length of the whole ZIP is known before
  * it starts, so the browser shows the progress. Limits of the plain ZIP format: 4 GB in all and 65 535 files
  * (zip_check answers too_big beyond them).
+ *
+ * Beyond them a download is not refused: zip_serve() answers the requests of the panel of the downloads
+ * (assets/savoffice/downloads.js) for a folder too big for one ZIP. It is either saved as a folder, file by file
+ * (&list=1, then &file=<path> for each one), or sent as several ZIPs of whole files (&part=1, &part=2…); a file bigger
+ * than a ZIP can hold is a part of its own, sent as itself. Without ZIP64 on purpose: the Archive Utility of macOS does
+ * not open the very large ZIP64 made while they travel.
  */
 
 declare(strict_types=1);
@@ -41,6 +47,64 @@ function zip_check(array $entries): ?string
     $total = 0;
     foreach ($entries as $e) $total += (int)$e['size'] + 100 + 2 * strlen((string)$e['name']);
     return $total > ZIP_MAX_BYTES ? 'too_big' : null;
+}
+
+/**
+ * The parts of a download too big for one ZIP: whole files, in their order, each part within the limits of a ZIP.
+ * [['one' => false, 'entries' => [...]], …]; one: a single file bigger than a ZIP can hold, sent as itself.
+ */
+function zip_parts(array $entries): array
+{
+    $parts = [];
+    $cur = [];
+    $bytes = 0;
+    $close = function () use (&$parts, &$cur, &$bytes): void { if ($cur) $parts[] = ['one' => false, 'entries' => $cur]; $cur = []; $bytes = 0; };
+    foreach ($entries as $e) {
+        $w = (int)$e['size'] + 100 + 2 * strlen((string)$e['name']);
+        if ($w > ZIP_MAX_BYTES) { $close(); $parts[] = ['one' => true, 'entries' => [$e]]; continue; }
+        if ($cur && ($bytes + $w > ZIP_MAX_BYTES || count($cur) >= ZIP_MAX_FILES)) $close();
+        $cur[] = $e;
+        $bytes += $w;
+    }
+    $close();
+    return $parts;
+}
+
+/**
+ * Answers a download of many files (a folder, an album, the items of a link) and ends the request. $base: the name of
+ * the ZIP without .zip; $count(bool $more): a download that is counted (a temporary link), false when it is not
+ * allowed; $more: a part after the first one, or one file of the folder (free for who already started this download).
+ *   ?check=1  what it is: {files, bytes, parts: [{files, bytes, one}]} (more than one part: too big for one ZIP)
+ *   ?list=1   the files, for saving it as a folder: {files: [{p: path inside it, s: bytes}]}
+ *   ?file=    one of those files, as itself (its path, as the list gives it)
+ *   ?part=    one of the parts (from 1): a ZIP, or the file itself when it is a part of its own
+ *   (none)    the whole ZIP, when it fits in one; otherwise too_big
+ */
+function zip_serve(string $base, array $entries, ?callable $count = null): void
+{
+    $entries = zip_names($entries);
+    if (!$entries) fail('empty', 422);
+    $parts = zip_parts($entries);
+    if (!empty($_GET['check'])) send_json(['ok' => true, 'files' => count($entries), 'bytes' => array_sum(array_column($entries, 'size')),
+        'parts' => array_map(fn($p) => ['files' => count($p['entries']), 'bytes' => array_sum(array_column($p['entries'], 'size')), 'one' => $p['one'] ? $p['entries'][0]['name'] : null], $parts)]);
+    if (!empty($_GET['list'])) send_json(['ok' => true, 'files' => array_map(fn($e) => ['p' => $e['name'], 's' => (int)$e['size']], $entries)]);
+    $one = fn(array $e) => stream_file((string)$e['path'], basename((string)$e['name']), guess_mime(basename((string)$e['name']), ''), false);
+    if (isset($_GET['file'])) {
+        $want = (string)$_GET['file'];
+        foreach ($entries as $e) if ($e['name'] === $want) { if ($count && !$count(true)) fail('not_found', 404); $one($e); }
+        fail('not_found', 404); // gone, or renamed meanwhile
+    }
+    if (isset($_GET['part'])) {
+        $k = (int)$_GET['part'];
+        $p = $parts[$k - 1] ?? null;
+        if (!$p) fail('not_found', 404);
+        if ($count && !$count($k > 1)) fail('not_found', 404);
+        if ($p['one']) $one($p['entries'][0]);
+        zip_send($base . (count($parts) > 1 ? " ($k-" . count($parts) . ')' : '') . '.zip', $p['entries']);
+    }
+    if (count($parts) > 1 || $parts[0]['one']) fail('too_big', 422);
+    if ($count && !$count(false)) fail('not_found', 404);
+    zip_send($base . '.zip', $entries);
 }
 
 /** DOS date and time of a UTC datetime of the database. */

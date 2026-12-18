@@ -177,7 +177,29 @@ function temp_unlocked(array $l, string $key): bool
  * the link has no downloads left. The owner gets an email when they asked for it (at most one a minute); the last
  * download allowed ends the link once it is sent.
  */
-function temp_count(array $l, bool $pieces = true): bool
+/** Whether this browser holds the mark of a download of this link that was counted (temp_count sets it, for 12 hours). */
+function temp_marked(array $l): bool
+{
+    $sig = substr(hash_hmac('sha256', 'tdl|' . $l['id'] . '|' . $l['token'], hash('sha256', config_value('pass', '') . '|' . config_value('name', '') . '|' . config_value('prefix', ''))), 0, 32);
+    return hash_equals($sig, (string)($_COOKIE['tdl' . (int)$l['id']] ?? ''));
+}
+
+/**
+ * A request that goes on with a download already counted, by the browser that started it: a later part of a download
+ * too big for one ZIP, one of its files saved as a folder, the rest of a file (Range). The last download allowed does not
+ * end the link before they are done (until it expires).
+ */
+function temp_follows(array $l): bool
+{
+    if (strtotime($l['expires_at'] . ' UTC') <= time()) return false;
+    $range = (string)($_SERVER['HTTP_RANGE'] ?? '');
+    $more = isset($_GET['file']) || (int)($_GET['part'] ?? 0) > 1 || ($range !== '' && !preg_match('/^bytes=0-/', $range));
+    return $more && temp_marked($l);
+}
+
+// $more: a part of a download too big for one ZIP after the first, or one file of it saved as a folder (zip_serve): free
+// for the browser that holds the mark of that download, counted for anybody else
+function temp_count(array $l, bool $pieces = true, bool $more = false): bool
 {
     // The next pieces are free only for the browser that started a download that was counted: it holds a mark of that
     // start, signed with what only the server knows. A request for «the rest of the file» from anybody else is a download
@@ -186,7 +208,7 @@ function temp_count(array $l, bool $pieces = true): bool
     $range = $pieces ? (string)($_SERVER['HTTP_RANGE'] ?? '') : '';
     $mark = 'tdl' . (int)$l['id'];
     $sig = substr(hash_hmac('sha256', 'tdl|' . $l['id'] . '|' . $l['token'], hash('sha256', config_value('pass', '') . '|' . config_value('name', '') . '|' . config_value('prefix', ''))), 0, 32);
-    if ($range !== '' && !preg_match('/^bytes=0-/', $range) && hash_equals($sig, (string)($_COOKIE[$mark] ?? ''))) return true;
+    if (($more || ($range !== '' && !preg_match('/^bytes=0-/', $range))) && hash_equals($sig, (string)($_COOKIE[$mark] ?? ''))) return true;
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') return true;
     $st = db()->prepare('UPDATE ' . t('temp_links') . ' SET downloads = downloads + 1, last_download_at = ? WHERE id = ? AND (max_downloads IS NULL OR downloads < max_downloads)');
     $st->execute([now_utc(), $l['id']]);
@@ -202,7 +224,10 @@ function temp_count(array $l, bool $pieces = true): bool
         send_notice((string)$l['owner_email'], (string)$l['owner'], $lang, fill($T['temp_subject'], ['name' => $name]), $T['temp_title'],
             [$l['owner'] ? fill($T['hello'], ['name' => $l['owner']]) : $T['hello_plain'], fill($T['temp_body'], ['name' => $name, 'count' => $count])], app_url() . '#/temp', $T['temp_button']);
     }
-    if ($l['max_downloads'] !== null && $done >= (int)$l['max_downloads']) {
+    // a download in several requests (too big for one ZIP: its parts, or its files saved as a folder; zip_serve) keeps the
+    // link until the rest has arrived: it ends at the first request after it that is not part of it (temp_follows), or when it expires
+    $several = isset($_GET['file']) || isset($_GET['part']);
+    if ($l['max_downloads'] !== null && $done >= (int)$l['max_downloads'] && !$several) {
         // the last one: the link ends after this answer (the file being sent is still open, so it arrives whole)
         $id = (int)$l['id'];
         register_shutdown_function(function () use ($id) {

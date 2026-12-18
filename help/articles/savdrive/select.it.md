@@ -25,7 +25,7 @@ La testata della cartella diventa una barra che dice quanti elementi sono scelti
 
 | Pulsante | Cosa fa |
 |---|---|
-| [[download]] | Un file per ciascuno, le cartelle come ZIP, nel pannello dei download; si salvano uno alla volta. Se il browser lo chiede, consenti i download multipli. |
+| [[download]] | Un file per ciascuno, le cartelle come ZIP, nel pannello dei download; si salvano uno alla volta. Se il browser lo chiede, consenti i download multipli. Una cartella troppo grande per un solo ZIP (più di 4 GB o 65.000 file) in Chrome, Edge e SavOffice per il computer si salva come cartella, file per file, dove scegli tu (**Scegli la cartella** nel pannello); negli altri browser arriva in più ZIP, «Nome (1 di 3).zip» e così via. |
 | [[icon:user-plus]] **Condividi con persone** | Solo quando è scelto un elemento. |
 | [[icon:link]] **Condividi con un link** | Solo quando è scelto un elemento. |
 | [[move]] | Apre la finestra per scegliere dove. |

@@ -168,7 +168,7 @@ async function folderPage(tok, info) {
   const items = [...info.items].sort((x, y) => (x.kind === y.kind ? coll.compare(x.name, y.name) : x.kind === 'folder' ? -1 : 1));
   const files = items.filter((x) => x.kind === 'file');
   const nItems = (n) => t(n === 1 ? 'n_items_1' : 'n_items', { n });
-  const zipOk = (x) => x.count > 0 && x.size < 4e9; // a folder inside it: the server checks again (pub.zip)
+  const zipOk = (x) => x.count > 0; // too big for one ZIP: as a folder, or in several ZIPs (the panel of the downloads, pub.zip)
   const dlBtn = (url, name, label, size, zip) => h('sav-tooltip', { content: label, delay: 350 }, h('sav-button', { icon: 'download', label, onclick: () => dl(url, name, size, zip), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }));
   const plain = (x) => { const k = kindOf(x); return x.app ? h('span.tic.app', h('img', { src: `../${x.app}/icons/favicon.svg`, alt: '', width: 26, height: 26 })) : h('span.tic', { style: `--fc:${k.c}` }, icon(k.ic)); };
   const thumb = (x) => {

@@ -195,7 +195,7 @@ if ($r === 'file.part') {
 }
 
 // A folder as a ZIP (lib/zipstream.php), with the folders inside it: who can read it (only what they can read, when it is
-// shared with exceptions lower down). ?check=1: only whether it can be made ({files, bytes} or the error)
+// shared with exceptions lower down). ?check=1, ?list=1, ?file=, ?part=: see zip_serve (a folder too big for one ZIP)
 if ($r === 'folder.zip') {
     require_once __DIR__ . '/../lib/zipstream.php';
     $u = current_user();
@@ -206,11 +206,7 @@ if ($r === 'folder.zip') {
         exit;
     }
     $owner = (int)$f['user_id'];
-    $entries = folder_zip_entries($owner, $f, $role === 'owner' ? null : tree_roles($u, $owner));
-    $err = zip_check($entries);
-    if (!empty($_GET['check'])) send_json($err ? ['ok' => false, 'error' => $err] : ['ok' => true, 'files' => count($entries), 'bytes' => array_sum(array_column($entries, 'size'))], $err ? 422 : 200);
-    if ($err) fail($err, 422);
-    zip_send(clean_name($f['name']) . '.zip', $entries);
+    zip_serve(clean_name($f['name']), folder_zip_entries($owner, $f, $role === 'owner' ? null : tree_roles($u, $owner)));
 }
 
 // A file shared with a link (pub.get), or what is inside a folder shared with a link: one of its files (pub.get?id=), the
@@ -262,11 +258,8 @@ if ($r === 'pub.get' || $r === 'pub.thumbs' || $r === 'pub.zip') {
         http_response_code(404);
         exit;
     }
-    $entries = folder_zip_entries((int)$root['user_id'], $f);
-    $err = zip_check($entries);
-    if (!empty($_GET['check'])) send_json($err ? ['ok' => false, 'error' => $err] : ['ok' => true, 'files' => count($entries), 'bytes' => array_sum(array_column($entries, 'size'))], $err ? 422 : 200);
-    if ($err) fail($err, 422);
-    zip_send(clean_name($f['name']) . '.zip', $entries);
+    $json = $json || !empty($_GET['list']);
+    zip_serve(clean_name($f['name']), folder_zip_entries((int)$root['user_id'], $f));
 }
 
 // A temporary link (lib/temp.php): one of its items (?i=, a folder as a ZIP) or all of them in a ZIP. ?k=: the key given by
@@ -274,7 +267,8 @@ if ($r === 'pub.get' || $r === 'pub.thumbs' || $r === 'pub.zip') {
 if ($r === 'tmp.get' || $r === 'tmp.zip') {
     require_once __DIR__ . '/../lib/zipstream.php';
     $l = temp_by_token((string)($_GET['t'] ?? ''));
-    if ($l && temp_over($l)) { temp_delete($l); $l = null; }
+    // the last download allowed: what follows it in the same browser (its other parts, its files, the rest) still arrives
+    if ($l && temp_over($l) && !temp_follows($l)) { temp_delete($l); $l = null; }
     $items = $l && (int)$l['ready'] && temp_unlocked($l, (string)($_GET['k'] ?? '')) ? temp_items($l) : [];
     if ($r === 'tmp.get') $items = array_values(array_filter($items, fn($i) => $i['id'] === (int)($_GET['i'] ?? 0)));
     if (!$items) {
@@ -286,12 +280,8 @@ if ($r === 'tmp.get' || $r === 'tmp.zip') {
         if (!is_file($path) || !temp_count($l)) { http_response_code(404); exit; }
         stream_file($path, (string)$items[0]['name'], (string)$items[0]['mime'], false);
     }
-    $entries = temp_entries($l, $items);
-    if (zip_check($entries) || !temp_count($l, false)) {
-        http_response_code(422);
-        exit;
-    }
-    zip_send(count($items) === 1 ? clean_name($items[0]['name']) . '.zip' : 'SavDrive ' . gmdate('Y-m-d') . '.zip', $entries);
+    // too big for one ZIP: a folder file by file, or several ZIPs (zip_serve); only the first request of them is counted
+    zip_serve(count($items) === 1 ? clean_name($items[0]['name']) : 'SavDrive ' . gmdate('Y-m-d'), temp_entries($l, $items), fn(bool $more) => temp_count($l, false, $more));
 }
 
 // POST is JSON (a form of another site cannot send it); only a piece of an upload or a small picture (a cover) travels as itself, with the X-CSRF-Token header
@@ -1301,7 +1291,7 @@ switch ($r) {
         require_once __DIR__ . '/../lib/zipstream.php';
         send_json(['ok' => true, 'folder' => ['id' => $f['uid'], 'root' => $n['uid'], 'name' => $f['name'], 'rootName' => $n['name'], 'owner' => $n['owner'],
             'size' => $bytes, 'count' => $count, 'files' => $files, 'updated' => iso($f['updated_at']),
-            'zip' => $files > 0 && $files <= ZIP_MAX_FILES && $bytes + 400 * $files <= ZIP_MAX_BYTES,
+            'zip' => $files > 0, // too big for one ZIP: as a folder, or in several ZIPs (zip_serve)
             'desc' => $desc, 'until' => $until, 'revocable' => $revocable, 'canAdd' => !empty($n['link_add'])], 'items' => $items, 'path' => $path]);
 
     // ================================================================ adding through a folder link (Add only, no account)
@@ -1489,7 +1479,7 @@ switch ($r) {
         send_json(['ok' => true, 'locked' => false, 'owner' => $l['owner'], 'message' => $l['message'], 'expires' => iso($l['expires_at']),
             'left' => $l['max_downloads'] === null ? null : (int)$l['max_downloads'] - (int)$l['downloads'],
             'items' => array_map(fn($i) => ['id' => $i['id'], 'name' => $i['name'], 'kind' => $i['kind'], 'size' => $i['size'], 'mime' => $i['mime'], 'files' => $i['files']], $items),
-            'size' => array_sum(array_column($items, 'size')), 'files' => array_sum(array_column($items, 'files')), 'zip' => zip_check(temp_entries($l, $items)) === null]);
+            'size' => array_sum(array_column($items, 'size')), 'files' => array_sum(array_column($items, 'files')), 'zip' => (bool)temp_entries($l, $items)]);
 
     case 'tmp.unlock':
         // {t, password}: the key of a link with a password (the download addresses carry it)

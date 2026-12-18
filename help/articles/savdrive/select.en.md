@@ -25,7 +25,7 @@ The head of the folder turns into a bar that says how many are chosen, with the 
 
 | Button | What it does |
 |---|---|
-| [[download]] | One file each, folders as ZIP, in the panel of the downloads; they are saved one at a time. If the browser asks, allow multiple downloads. |
+| [[download]] | One file each, folders as ZIP, in the panel of the downloads; they are saved one at a time. If the browser asks, allow multiple downloads. A folder too big for one ZIP (more than 4 GB or 65,000 files) is saved as a folder, file by file, where you choose, in Chrome, Edge and SavOffice for the computer (**Choose the folder** in the panel); in the other browsers it comes as several ZIPs, “Name (1 of 3).zip” and so on. |
 | [[icon:user-plus]] **Share with people** | Only when one thing is chosen. |
 | [[icon:link]] **Share with a link** | Only when one thing is chosen. |
 | [[move]] | Opens the window to choose where. |
