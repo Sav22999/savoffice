@@ -15,7 +15,7 @@ body {
 body.mac { padding-left: 82px; }
 body.mac.full { padding-left: 8px; }
 
-.bar { display: flex; align-items: flex-end; gap: 2px; min-width: 0; height: 100%; flex: 0 1 auto; }
+.bar { position: relative; display: flex; align-items: flex-end; gap: 2px; min-width: 0; height: 100%; flex: 0 1 auto; }
 .tab {
   -webkit-app-region: no-drag; position: relative; isolation: isolate; display: flex; align-items: center; gap: 7px;
   flex: 1 1 210px; min-width: 52px; max-width: 230px; height: 31px; box-sizing: border-box; margin: 0; padding: 0 5px 0 10px;
@@ -62,6 +62,21 @@ body.mac.full { padding-left: 8px; }
 svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .add svg { width: 16px; height: 16px; }
 
-/* dragging a tab: it follows the pointer; far below the bar it leaves for a window of its own */
-.tab.dragging { z-index: 2; transition: none; }
+/* a pinned tab: small, only its icon and the start of its title (only the icon for the start page of the app), no × */
+.tab.pin { flex: none; min-width: 0; max-width: none; width: auto; padding: 0 9px; gap: 6px; }
+.tab.pin .t { flex: none; max-width: 54px; }
+.tab.pin.bare { width: 38px; padding: 0; justify-content: center; }
+.tab.pin.bare .t { display: none; }
+
+/* dragging a tab: it follows the pointer above the row, held inside its group; a placeholder shows where it lands; far
+   below the bar it leaves for a window of its own */
+.tab.dragging { z-index: 3; transition: none; --_tb: var(--sav-tab-active-bg, var(--sav-color-surface)); box-shadow: var(--sav-shadow-md, 0 2px 8px rgb(0 0 0 / .18)); }
 .tab.dragging.out { opacity: .55; }
+.bar.sorting .tab:not(.dragging) { transition: translate calc(.16s * var(--sav-motion, 1)) var(--sav-easing, ease); }
+.ph {
+  flex: none; height: 27px; margin-bottom: 2px; box-sizing: border-box; border-radius: var(--sav-radius);
+  border: var(--sav-focus-width, 2px) dashed color-mix(in oklab, var(--sav-color-primary, var(--sav-color-focus)) 70%, transparent);
+  background: color-mix(in oklab, var(--sav-color-primary, var(--sav-color-focus)) 10%, transparent);
+}
+.bar.detaching .ph { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .bar.sorting .tab:not(.dragging) { transition: none; } }

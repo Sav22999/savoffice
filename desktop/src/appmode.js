@@ -88,7 +88,7 @@ let startPage = null; // the page opened at the start, still free for the first 
 function pageForFile() {
   let page;
   if (settings.tabsMode() === 'off') page = windows.pagesOf(slug)[0] || show();
-  else if (startPage && !startPage.wc.isDestroyed()) page = startPage;
+  else if (startPage && !startPage.wc.isDestroyed() && !startPage.pinned) page = startPage;
   else page = windows.openApp(slug, `${ORIGIN}/${slug}/`);
   startPage = null;
   windows.reveal(page.win);
@@ -159,7 +159,9 @@ else {
     }
     await require('./recover').recover().catch(() => {}); // once, after the move to www.savoffice.eu
     // a file opened at the start: the window opens anyway, then gets it
-    startPage = show(urlOf(process.argv));
+    // (a pinned tab opened again is not free: the file gets a tab of its own)
+    const first = show(urlOf(process.argv));
+    startPage = first && !first.pinned ? first : null;
     setTimeout(() => { startPage = null; }, 5000);
     if (process.platform !== 'darwin') toOpen.push(...filesOf(process.argv));
     appReady = true;

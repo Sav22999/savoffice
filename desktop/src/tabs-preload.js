@@ -1,7 +1,8 @@
 /*
  * SavOffice — the tab bar of SavOffice (tabs/, common.js): what it is told to draw, and what it asks for.
- *   onState(fn)   fn({ tabs: [{ id, slug, title, loading }], active, mac, full, style, lang, words }) at every change
- *   select(id), focus() (the page in front takes the keys), close(id), add(), move(id, index), detach(id), menu(id)
+ *   onState(fn)   fn({ tabs: [{ id, slug, title, loading, pinned }], active, mac, full, style, lang, words }) at every change
+ *   select(id), focus() (the page in front takes the keys), close(id), add(), move(id, index) (kept inside the group of
+ *   the tab: pinned or not), detach(id), menu(id) (pin, unpin, move left or right are there)
  */
 const { contextBridge, ipcRenderer } = require('electron');
 

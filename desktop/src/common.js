@@ -16,11 +16,13 @@ const W = {
   it: { settings: 'Impostazioni…', show: 'Mostra SavOffice', apps: 'App', none: 'Nessuna app installata', view: 'Vista', file: 'File', edit: 'Modifica', window: 'Finestra', help: 'Aiuto', guide: 'Guida di {app}',
     site: 'SavOffice sul web', source: 'Codice sorgente', check: 'Controlla aggiornamenti', cut: 'Taglia', copy: 'Copia', paste: 'Incolla', all: 'Seleziona tutto', link: 'Copia link', openLink: 'Apri link nel browser',
     image: 'Copia immagine', about: 'Informazioni su', quit: 'Esci da', hide: 'Nascondi', missing: '{app} non è installata', need_account: 'Accedi a SavOffice per aprire {app}', need_account_t: 'Le app si scaricano e si aprono solo dopo l’accesso: apri SavOffice e accedi.', missing_t: 'Aprila da SavOffice per installarla di nuovo.', open_so: 'Apri SavOffice', ok: 'OK',
-    tabs: 'Schede', newTab: 'Nuova scheda', closeTab: 'Chiudi scheda', closeOthers: 'Chiudi le altre schede', moveWindow: 'Sposta la scheda in una nuova finestra', nextTab: 'Scheda successiva', prevTab: 'Scheda precedente' },
+    tabs: 'Schede', newTab: 'Nuova scheda', closeTab: 'Chiudi scheda', closeOthers: 'Chiudi le altre schede', moveWindow: 'Sposta la scheda in una nuova finestra', nextTab: 'Scheda successiva', prevTab: 'Scheda precedente',
+    pinTab: 'Fissa la scheda', unpinTab: 'Sblocca la scheda', pinned: 'fissata', tabLeft: 'Sposta la scheda a sinistra', tabRight: 'Sposta la scheda a destra' },
   en: { settings: 'Settings…', show: 'Show SavOffice', apps: 'Apps', none: 'No app installed', view: 'View', file: 'File', edit: 'Edit', window: 'Window', help: 'Help', guide: '{app} help',
     site: 'SavOffice on the web', source: 'Source code', check: 'Check for updates', cut: 'Cut', copy: 'Copy', paste: 'Paste', all: 'Select all', link: 'Copy link', openLink: 'Open link in browser',
     image: 'Copy image', about: 'About', quit: 'Quit', hide: 'Hide', missing: '{app} is not installed', need_account: 'Sign in to SavOffice to open {app}', need_account_t: 'The apps are downloaded and opened only after signing in: open SavOffice and sign in.', missing_t: 'Open it from SavOffice to install it again.', open_so: 'Open SavOffice', ok: 'OK',
-    tabs: 'Tabs', newTab: 'New tab', closeTab: 'Close tab', closeOthers: 'Close other tabs', moveWindow: 'Move tab to new window', nextTab: 'Next tab', prevTab: 'Previous tab' },
+    tabs: 'Tabs', newTab: 'New tab', closeTab: 'Close tab', closeOthers: 'Close other tabs', moveWindow: 'Move tab to new window', nextTab: 'Next tab', prevTab: 'Previous tab',
+    pinTab: 'Pin tab', unpinTab: 'Unpin tab', pinned: 'pinned', tabLeft: 'Move tab left', tabRight: 'Move tab right' },
 };
 const t = (k, v = {}) => W[lang()][k].replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
 const nameOf = (slug) => catalog.find((a) => a.slug === slug)?.name || slug;
@@ -92,7 +94,11 @@ const APP_CSS = 'footer.credit, footer.ffoot { display: none !important; }';
  * setting tabs (settings.tabsMode()):
  *   off     one window per page, as before: a file opened goes to the window of the app;
  *   custom  (the default) a window ("host") with the tab bar of SavOffice (tabs/, its own webContents, at the top) and
- *           one WebContentsView per page under it; on macOS the bar sits in the title bar, beside the traffic lights;
+ *           one WebContentsView per page under it; on macOS the bar sits in the title bar, beside the traffic lights.
+ *           A tab can be pinned: small (its icon and the start of its title), always on the left before the others, never closed by ⌘W, the ×
+ *           or "Close other tabs" (only with its window); the pinned tabs of an app are kept (settings: pinned) and open
+ *           again with the first window of that app. Tabs are dragged, or moved with ⌘⌥⇧← / ⌘⌥⇧→ (Ctrl+Shift+PageUp /
+ *           PageDown too), only among the tabs of their own group: the pinned ones, or the others;
  *   native  (macOS, when chosen) one window per page, grouped by macOS as tabs (tabbingIdentifier, addTabbedWindow): the
  *           tab bar, "Merge All Windows", "Move Tab to New Window" are the ones of the system.
  * Changing the setting changes the windows opened from then on.
@@ -161,12 +167,15 @@ function makeWindows({ store, openOther }) {
         if (p.host) draw(p.host);
       }
     });
+    // a pinned tab opens again where it was
+    wc.on('did-navigate', () => { if (p.pinned) savePins(p.host); });
+    wc.on('did-navigate-in-page', (e, url, main) => { if (main && p.pinned) savePins(p.host); });
     wc.on('page-title-updated', (e, title) => {
       p.title = shortTitle(title, p.slug);
       // a window of its own (the tabs of macOS show its title): the short title, not the one of the page
       if (!p.host) { e.preventDefault(); if (!p.win.isDestroyed()) p.win.setTitle(p.title || nameOf(p.slug)); }
       if (p.host && p.host.active === p && !p.win.isDestroyed()) p.win.setTitle(p.title);
-      if (p.host) draw(p.host);
+      if (p.host) { draw(p.host); if (p.pinned) savePins(p.host); }
     });
     wc.on('did-start-loading', () => { if (p.host) draw(p.host); });
     wc.on('did-stop-loading', () => { if (p.host) draw(p.host); });
@@ -202,7 +211,7 @@ function makeWindows({ store, openOther }) {
       ...(tabbing && MAC ? { tabbingIdentifier: `eu.illerom.savoffice.${slug}` } : {}),
       webPreferences: pagePrefs(),
     });
-    const p = { id: win.webContents.id, win, wc: win.webContents, slug, host: null, view: null, title: '' };
+    const p = { id: win.webContents.id, win, wc: win.webContents, slug, host: null, view: null, title: '', pinned: false };
     wire(p);
     win.once('ready-to-show', () => win.show());
     remember(win);
@@ -265,15 +274,17 @@ function makeWindows({ store, openOther }) {
     if (focus && h.win.isFocused() && !p.wc.isDestroyed()) p.wc.focus();
     draw(h);
   }
-  function addTab(h, slug, url, at) {
+  /** A new tab: at the end, or with pinned at the end of the pinned ones (title: shown until the page gives its own). */
+  function addTab(h, slug, url, { pinned = false, title = '', show = true } = {}) {
     const view = new WebContentsView({ webPreferences: pagePrefs() });
     view.setBackgroundColor(bg());
-    const p = { id: view.webContents.id, win: h.win, wc: view.webContents, slug, host: h, view, title: '' };
-    h.tabs.splice(at ?? h.tabs.length, 0, p);
+    const p = { id: view.webContents.id, win: h.win, wc: view.webContents, slug, host: h, view, title, pinned, url };
+    h.tabs.splice(pinned ? pinCount(h) : h.tabs.length, 0, p);
     h.win.contentView.addChildView(view);
+    view.setVisible(false);
     wire(p);
     view.webContents.loadURL(url);
-    activate(h, p);
+    if (show || !h.active) activate(h, p); else draw(h);
     events.changed();
     return p;
   }
@@ -290,21 +301,79 @@ function makeWindows({ store, openOther }) {
     }
     p.host = to;
     p.win = to.win;
-    to.tabs.push(p);
+    to.tabs.splice(p.pinned ? pinCount(to) : to.tabs.length, 0, p);
     to.win.contentView.addChildView(p.view);
     activate(to, p);
     if (from.active === p) activate(from, from.tabs[Math.min(i, from.tabs.length - 1)]); else draw(from);
+    if (p.pinned) { savePins(from); savePins(to); }
     reveal(to.win);
   }
   const closeTab = (p) => { if (live(p)) p.wc.close({ waitForBeforeUnload: true }); };
+  /** Closed by the person (⌘W, the ×, a middle click, the menus): never a pinned tab. */
+  const closeByHand = (p) => { if (live(p) && !p.pinned) closeTab(p); };
+
+  /* the pinned tabs: always the first ones of their window */
+  const pinCount = (h) => h.tabs.findIndex((x) => !x.pinned) < 0 ? h.tabs.length : h.tabs.findIndex((x) => !x.pinned);
+  /** Where a tab may go: the indexes of its own group (the pinned tabs, or the others). */
+  const groupOf = (h, p) => (p.pinned ? [0, pinCount(h) - 1] : [pinCount(h), h.tabs.length - 1]);
+  /** Puts a tab at an index of the window, kept inside its own group. */
+  function place(h, p, to) {
+    const [lo, hi] = groupOf(h, p);
+    to = Math.max(lo, Math.min(hi, to));
+    const i = h.tabs.indexOf(p);
+    if (i < 0 || i === to) return false;
+    h.tabs.splice(i, 1);
+    h.tabs.splice(to, 0, p);
+    if (p.pinned) savePins(h);
+    draw(h);
+    return true;
+  }
+  /** One place to the left (-1) or to the right (1), inside its group. */
+  const shift = (h, p, by) => p && place(h, p, h.tabs.indexOf(p) + by);
+  /** Pins or unpins a tab: a pinned tab goes at the end of the pinned ones, an unpinned one right after them. */
+  function setPinned(h, p, on) {
+    if (!p || p.pinned === on) return;
+    h.tabs.splice(h.tabs.indexOf(p), 1);
+    p.pinned = on;
+    h.tabs.splice(pinCount(h), 0, p);
+    savePins(h);
+    draw(h);
+  }
+  /** The pinned tabs of the app of a window, kept for the next time: those of all its windows, in order. */
+  function savePins(h) {
+    if (!h || h.win.isDestroyed()) return;
+    const list = [];
+    for (const x of hosts.values()) {
+      if (x.slug !== h.slug) continue;
+      for (const p of x.tabs) {
+        if (!p.pinned || p.wc.isDestroyed()) continue;
+        let url = p.wc.getURL();
+        try { if (new URL(url).origin !== ORIGIN) url = ''; } catch { url = ''; }
+        if (!url) url = p.url || `${ORIGIN}/${p.slug}/`; // still loading: the address it was opened with
+        list.push({ url, title: p.title || '' });
+      }
+    }
+    settings.set({ pinned: { ...settings.get('pinned'), [h.slug]: list } });
+  }
+  /** The pinned tabs kept for an app, to open again (only pages of the suite). */
+  const savedPins = (slug) => (settings.get('pinned')?.[slug] || []).filter((x) => {
+    try { return x && new URL(x.url).origin === ORIGIN && SLUGS.has(slugOf(new URL(x.url).pathname)); } catch { return false; }
+  });
   function step(h, by) {
     if (h.tabs.length < 2) return;
     const i = h.tabs.indexOf(h.active);
     activate(h, h.tabs[(i + by + h.tabs.length) % h.tabs.length]);
   }
-  /** The keys of the tabs: Ctrl+Tab and Ctrl+Shift+Tab, Ctrl+PageDown and Ctrl+PageUp; on macOS also ⌘⇧] and ⌘⇧[. */
+  /** The keys of the tabs: Ctrl+Tab and Ctrl+Shift+Tab, Ctrl+PageDown and Ctrl+PageUp; on macOS also ⌘⇧] and ⌘⇧[;
+   *  moving the tab in front inside its group (pinned or not): ⌘⌥⇧← / ⌘⌥⇧→ and Ctrl+Shift+PageUp / PageDown. */
   function keys(e, i, h) {
-    if (i.type !== 'keyDown' || i.alt) return;
+    if (i.type !== 'keyDown') return;
+    // moving the tab in front: ⌘⌥⇧← / ⌘⌥⇧→ on macOS (Ctrl+Alt+Shift elsewhere), Ctrl+Shift+PageUp / PageDown everywhere
+    let move = 0;
+    if ((MAC ? i.meta && !i.control : i.control && !i.meta) && i.alt && i.shift && (i.key === 'ArrowLeft' || i.key === 'ArrowRight')) move = i.key === 'ArrowRight' ? 1 : -1;
+    else if (i.control && i.shift && !i.meta && !i.alt && (i.key === 'PageDown' || i.key === 'PageUp')) move = i.key === 'PageDown' ? 1 : -1;
+    if (move) { e.preventDefault(); shift(h, h.active, move); return; }
+    if (i.alt) return;
     let by = 0;
     if (i.control && !i.meta && i.key === 'Tab') by = i.shift ? -1 : 1;
     else if (i.control && !i.meta && !i.shift && (i.key === 'PageDown' || i.key === 'PageUp')) by = i.key === 'PageDown' ? 1 : -1;
@@ -318,38 +387,56 @@ function makeWindows({ store, openOther }) {
     if (h.win.isDestroyed() || h.win.webContents.isDestroyed()) return;
     if (h.active) h.win.setTitle(h.active.title || nameOf(h.active.slug));
     h.win.webContents.send('tabs-state', {
-      tabs: h.tabs.filter(live).map((t) => ({ id: t.id, slug: t.slug, title: t.title || nameOf(t.slug), loading: t.wc.isLoading() })),
+      tabs: h.tabs.filter(live).map((t) => ({ id: t.id, slug: t.slug, title: t.title || nameOf(t.slug), loading: t.wc.isLoading(), pinned: !!t.pinned, plain: !t.title || t.title === nameOf(t.slug) })),
       active: h.active?.id ?? null,
       mac: MAC, full: h.win.isFullScreen(), style: settings.style(), lang: lang(),
-      words: { add: t('newTab'), close: t('closeTab'), tabs: t('tabs') },
+      words: { add: t('newTab'), close: t('closeTab'), tabs: t('tabs'), pinned: t('pinned') },
     });
+    syncMenu(h);
   }
+  /** The items of the Window and File menus about the tab in front of the window in front: pinned, closable, movable
+   *  (a window without the tab bar: ⌘W closes it, the rest is off). */
+  function syncMenu(h, win = h?.win) {
+    if (!win || win.isDestroyed() || BrowserWindow.getFocusedWindow() !== win) return;
+    const menu = Menu.getApplicationMenu(), p = h?.active;
+    if (!menu) return;
+    const set = (id, enabled, checked) => { const it = menu.getMenuItemById(id); if (it) { it.enabled = enabled; if (checked !== undefined) it.checked = checked; } };
+    const [lo, hi] = p ? groupOf(h, p) : [0, -1], i = p ? h.tabs.indexOf(p) : -1;
+    set('tab-pin', !!p, !!p?.pinned);
+    set('tab-close', !p?.pinned);
+    set('tab-left', !!p && i > lo);
+    set('tab-right', !!p && i < hi);
+  }
+  app.on('browser-window-focus', (e, win) => syncMenu(hosts.get(win.id) || null, win));
   const hostOf = (e) => hosts.get(BrowserWindow.fromWebContents(e.sender)?.id);
   const tabOf = (h, id) => h?.tabs.find((x) => x.id === id) || null;
   // a tab pressed in the bar comes forward at once; the page takes the keys when the button is released (tabs-focus),
   // so that the bar keeps the pointer while a tab is dragged
   ipcMain.on('tabs-select', (e, id) => { const h = hostOf(e), p = tabOf(h, id); if (p) activate(h, p, false); });
   ipcMain.on('tabs-focus', (e) => { const h = hostOf(e); if (live(h?.active)) h.active.wc.focus(); });
-  ipcMain.on('tabs-close', (e, id) => closeTab(tabOf(hostOf(e), id)));
+  ipcMain.on('tabs-close', (e, id) => closeByHand(tabOf(hostOf(e), id)));
   ipcMain.on('tabs-new', (e) => { const h = hostOf(e); if (h) newTab(h.win); });
   ipcMain.on('tabs-move', (e, id, to) => {
     const h = hostOf(e), p = tabOf(h, id);
     if (!p || !Number.isInteger(to)) return;
-    h.tabs.splice(h.tabs.indexOf(p), 1);
-    h.tabs.splice(Math.max(0, Math.min(to, h.tabs.length)), 0, p);
-    draw(h);
+    if (!place(h, p, to)) draw(h);
   });
   ipcMain.on('tabs-detach', (e, id) => moveTab(tabOf(hostOf(e), id)));
   ipcMain.on('tabs-menu', (e, id) => {
     const h = hostOf(e), p = tabOf(h, id);
     if (!p) return;
+    const [lo, hi] = groupOf(h, p), i = h.tabs.indexOf(p);
+    const others = h.tabs.filter((x) => x !== p && !x.pinned);
     Menu.buildFromTemplate([
       { label: t('newTab'), click: () => newTab(h.win) },
       { type: 'separator' },
+      { label: p.pinned ? t('unpinTab') : t('pinTab'), click: () => setPinned(h, p, !p.pinned) },
+      { label: t('tabLeft'), accelerator: MAC ? 'Cmd+Alt+Shift+Left' : 'Ctrl+Shift+PageUp', registerAccelerator: false, enabled: i > lo, click: () => shift(h, p, -1) },
+      { label: t('tabRight'), accelerator: MAC ? 'Cmd+Alt+Shift+Right' : 'Ctrl+Shift+PageDown', registerAccelerator: false, enabled: i < hi, click: () => shift(h, p, 1) },
       { label: t('moveWindow'), enabled: h.tabs.length > 1, click: () => moveTab(p) },
       { type: 'separator' },
-      { label: t('closeTab'), click: () => closeTab(p) },
-      { label: t('closeOthers'), enabled: h.tabs.length > 1, click: () => { for (const x of [...h.tabs]) if (x !== p) closeTab(x); } },
+      { label: t('closeTab'), enabled: !p.pinned, click: () => closeByHand(p) },
+      { label: t('closeOthers'), enabled: others.length > 0, click: () => { for (const x of others) closeByHand(x); } },
     ]).popup({ window: h.win });
   });
 
@@ -379,7 +466,16 @@ function makeWindows({ store, openOther }) {
         return p;
       }
     }
-    if (mode === 'custom') return addTab(hostWindow(slug), slug, url);
+    if (mode === 'custom') {
+      // the first window of the app: its pinned tabs first, as they were left; the page asked for after them (none
+      // asked for, and some pinned: the first pinned tab is in front)
+      const h = hostWindow(slug);
+      const pins = mine.length ? [] : savedPins(slug);
+      for (const x of pins) addTab(h, slug, x.url, { pinned: true, title: typeof x.title === 'string' ? x.title.slice(0, 200) : '', show: false });
+      if (address || !pins.length) return addTab(h, slug, url);
+      activate(h, h.tabs[0]);
+      return h.tabs[0];
+    }
     return plainWindow(slug, url, mode === 'native');
   }
   /** A new tab with the start page of the app of a window (File › New tab, ⌘T, the + of the tab bar). */
@@ -394,7 +490,7 @@ function makeWindows({ store, openOther }) {
   function closeCurrent(win) {
     if (!win || win.isDestroyed()) return;
     const h = hosts.get(win.id);
-    if (h && h.active) closeTab(h.active); else win.close();
+    if (h && h.active) closeByHand(h.active); else win.close();
   }
 
   /** The items of the menus about the tabs, as the setting is now: the File menu and the Window menu. */
@@ -403,7 +499,7 @@ function makeWindows({ store, openOther }) {
     if (mode === 'off') return [{ role: 'close' }];
     const items = [{ label: t('newTab'), accelerator: 'CmdOrCtrl+T', click: () => newTab(BrowserWindow.getFocusedWindow()) }, { type: 'separator' }];
     if (mode === 'native') items.push({ role: 'close' });
-    else items.push({ label: t('closeTab'), accelerator: 'CmdOrCtrl+W', click: () => closeCurrent(BrowserWindow.getFocusedWindow()) });
+    else items.push({ id: 'tab-close', label: t('closeTab'), accelerator: 'CmdOrCtrl+W', click: () => closeCurrent(BrowserWindow.getFocusedWindow()) });
     return items;
   }
   function windowMenu() {
@@ -413,6 +509,10 @@ function makeWindows({ store, openOther }) {
     const tabs = [
       { label: t('nextTab'), accelerator: 'Ctrl+Tab', registerAccelerator: false, click: () => { const h = focused(); if (h) step(h, 1); } },
       { label: t('prevTab'), accelerator: 'Ctrl+Shift+Tab', registerAccelerator: false, click: () => { const h = focused(); if (h) step(h, -1); } },
+      { type: 'separator' },
+      { id: 'tab-pin', label: t('pinTab'), type: 'checkbox', checked: false, click: () => { const h = focused(); if (h?.active) setPinned(h, h.active, !h.active.pinned); else syncMenu(h); } },
+      { id: 'tab-left', label: t('tabLeft'), accelerator: MAC ? 'Cmd+Alt+Shift+Left' : 'Ctrl+Shift+PageUp', registerAccelerator: false, click: () => { const h = focused(); if (h) shift(h, h.active, -1); } },
+      { id: 'tab-right', label: t('tabRight'), accelerator: MAC ? 'Cmd+Alt+Shift+Right' : 'Ctrl+Shift+PageDown', registerAccelerator: false, click: () => { const h = focused(); if (h) shift(h, h.active, 1); } },
       { label: t('moveWindow'), click: () => { const h = focused(); if (h?.active) moveTab(h.active); } },
     ];
     return MAC
