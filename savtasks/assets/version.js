@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.16';
+export const VERSION = '1.4.17';
 
 export const CHANGES = [
+  {
+    v: '1.4.17', date: '2026-12-18', items: [
+      ['Emails: the logo of SavOffice next to the one of SavTasks, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavTasks, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
+    ],
+  },
   {
     v: '1.4.16', date: '2026-12-17', items: [
       ['Colours: after the suggested ones a rainbow square lets you choose any other colour; a code typed by hand is taken too', 'Colori: dopo quelli pronti, un quadratino arcobaleno fa scegliere qualsiasi altro colore; vale anche un codice scritto a mano'],

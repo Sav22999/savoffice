@@ -65,14 +65,14 @@ const RESET_HOURS = 2;
 
 const MAIL_TEXT = [
     'en' => [
-        'footer' => 'Automatic email sent by SavTasks. Please do not reply to this message.',
+        'footer' => 'Automatic email sent by SavOffice. Please do not reply to this message.',
         'hello' => 'Hi {name},', 'hello_plain' => 'Hi,',
         'remind_subject' => 'Reminder: {title}', 'remind_subject_n' => '{n} reminders from SavTasks', 'remind_title' => 'A reminder', 'remind_title_n' => 'Your reminders',
         'remind_due' => 'Due {when}', 'remind_overdue' => 'Overdue since {when}', 'remind_list' => 'List: {list}', 'remind_button' => 'Open SavTasks',
         'remind_off' => 'You can switch these emails off in the settings of SavTasks.', 'no_title' => '(no title)',
     ],
     'it' => [
-        'footer' => 'Email automatica inviata da SavTasks. Non rispondere a questo messaggio.',
+        'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
         'hello' => 'Ciao {name},', 'hello_plain' => 'Ciao,',
         'remind_subject' => 'Promemoria: {title}', 'remind_subject_n' => '{n} promemoria da SavTasks', 'remind_title' => 'Un promemoria', 'remind_title_n' => 'I tuoi promemoria',
         'remind_due' => 'Scadenza {when}', 'remind_overdue' => 'Scaduta da {when}', 'remind_list' => 'Lista: {list}', 'remind_button' => 'Apri SavTasks',
@@ -101,17 +101,16 @@ function mail_button(string $url, string $label, string $color = '#6F4321'): str
 function mail_layout(string $lang, string $title, array $blocks, string $footer = ''): string
 {
     $T = mail_t($lang);
-    $logo = suite_mail_logo(basename(dirname(__DIR__))); // inside the email, never loaded from the site (../../identity/suite.php)
-    return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . e($title) . '</title></head>'
+    // the logos of SavOffice and of this app travel inside the email, never loaded from the site (../../identity/suite.php)
+    return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' . e($title) . '</title></head>'
         . '<body style="margin:0;padding:0;background:#FAF5F3;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#2C1F13">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF5F3"><tr><td align="center" style="padding:32px 16px">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
-        . '<tr><td style="padding:0 4px 18px"><img src="' . e($logo) . '" width="36" height="36" alt="" style="vertical-align:middle;border-radius:9px"> '
-        . '<span style="font-size:19px;font-weight:800;vertical-align:middle;letter-spacing:-.02em">SavTasks</span></td></tr>'
+        . '<tr><td style="padding:0 4px 18px">' . suite_mail_brand(basename(dirname(__DIR__)), 'SavTasks') . '</td></tr>'
         . '<tr><td style="background:#ffffff;border-radius:18px;padding:28px 28px 26px;border:1px solid #ECE0D6;font-size:15px;line-height:1.55">'
         . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;letter-spacing:-.02em">' . e($title) . '</h1>'
         . implode('', $blocks)
-        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;color:#7a6758">' . e($footer ?: $T['footer']) . '</td></tr>'
+        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.6;color:#7a6758">' . suite_mail_foot($lang, $footer ?: $T['footer']) . '</td></tr>'
         . '</table></td></tr></table></body></html>';
 }
 
