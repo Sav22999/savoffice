@@ -10,6 +10,9 @@
  * Pictures:     media (public by its random id), media.upload, media.list, media.delete, search, search.thumb, media.import
  *
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
+ *
+ * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
+ * for the masters (master_emails) only; Settings of /admin/ asks it.
  */
 
 declare(strict_types=1);
@@ -172,6 +175,13 @@ identity_setup([
 identity_route($r);
 
 switch ($r) {
+
+    // ================================================================ SavOffice Admin
+
+    case 'master.overview':
+        // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
+        if (!is_master(require_user())) fail('forbidden', 403);
+        send_json(['ok' => true] + admin_numbers(['users' => 'wb_profiles', 'boards' => 'wb_boards', 'media' => 'wb_media']));
 
     // ================================================================ accounts
 

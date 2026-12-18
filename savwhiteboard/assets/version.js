@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.19';
+export const VERSION = '1.3.20';
 
 export const CHANGES = [
+  {
+    v: '1.3.20', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavWhiteboard (Settings › SavWhiteboard: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavWhiteboard (Impostazioni › SavWhiteboard: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.3.19', date: '2026-12-18', items: [
       ['A file of SavDrive opened again opens the same board instead of adding another one to the list; if the file changed in SavDrive meanwhile, its updated version opens and the board of before goes to the trash', 'Un file di SavDrive aperto di nuovo apre la lavagna di prima invece di aggiungerne un’altra all’elenco; se nel frattempo il file è cambiato in SavDrive, si apre la sua versione aggiornata e la lavagna di prima va nel cestino'],
