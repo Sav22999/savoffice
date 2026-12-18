@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.23';
+export const VERSION = '1.0.24';
 
 export const CHANGES = [
+  {
+    v: '1.0.24', date: '2026-12-18', items: [
+      ['A PDF whose file goes to the trash of SavDrive, from any device, goes to the trash of SavPdfs too, and comes back with it', 'Un PDF il cui file va nel cestino di SavDrive, da qualsiasi dispositivo, va anche nel cestino di SavPdfs e torna con lui'],
+    ],
+  },
   {
     v: '1.0.23', date: '2026-12-18', items: [
       ['A PDF of SavDrive opened again is the same PDF of the list, not a second one, also when it first came from the device or another browser; if it changed in SavDrive meanwhile, its updated version opens', 'Un PDF di SavDrive aperto di nuovo è lo stesso PDF dell’elenco, non un secondo, anche se la prima volta arrivava dal dispositivo o da un altro browser; se nel frattempo è cambiato in SavDrive, si apre la sua versione aggiornata'],

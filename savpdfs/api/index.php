@@ -518,6 +518,11 @@ switch ($r) {
         $b = body();
         $on = ($b['on'] ?? true) !== false;
         $ids = ids_of($b['ids'] ?? []);
+        // drives: the files of SavDrive that went to its trash or came back (any device): the PDFs that live in them
+        if (!$ids && is_array($b['drives'] ?? null)) {
+            $dr = array_values(array_filter(array_slice($b['drives'], 0, 2000), fn($x) => is_string($x) && preg_match('/^[A-Za-z0-9]{16}$/', $x)));
+            if ($dr) $ids = array_map('intval', q('SELECT id FROM ' . t('pdf_files') . ' WHERE user_id = ? AND drive_id IN (' . implode(',', array_fill(0, count($dr), '?')) . ')', [$u['id'], ...$dr])->fetchAll(PDO::FETCH_COLUMN));
+        }
         if (!$ids && isset($b['key'])) { $id = (int)q('SELECT id FROM ' . t('pdf_files') . ' WHERE user_id = ? AND fkey = ?', [$u['id'], file_key($b['key'])])->fetchColumn(); if ($id) $ids = [$id]; }
         if ($ids) q('UPDATE ' . t('pdf_files') . ' SET trashed_at = ' . ($on ? 'COALESCE(trashed_at, ?)' : 'NULL') . ', updated_at = ? WHERE user_id = ? AND id IN (' . in_list($ids) . ')', $on ? [now_utc(), now_utc(), $u['id'], ...$ids] : [now_utc(), $u['id'], ...$ids]);
         send_json(['ok' => true, 'counts' => counts_of($u['id'])]);
