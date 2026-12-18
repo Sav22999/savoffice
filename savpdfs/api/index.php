@@ -12,6 +12,9 @@
  * The PDFs never come here: only what is needed to list them (name, size, pages, where the reading got to, the star, the
  * bookmarks, a small picture of the first page, the trash). The file itself lives in SavDrive (drive_id).
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
+ *
+ * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
+ * for the masters (master_emails) only; Settings of /admin/ asks it.
  */
 
 declare(strict_types=1);
@@ -267,6 +270,13 @@ function export_of(array $u): array
 }
 
 switch ($r) {
+
+    // ================================================================ SavOffice Admin
+
+    case 'master.overview':
+        // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
+        if (!is_master(require_user())) fail('forbidden', 403);
+        send_json(['ok' => true] + admin_numbers(['users' => 'pdf_profiles', 'pdfs' => 'pdf_files']));
 
     // ================================================================ accounts
 

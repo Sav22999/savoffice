@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.24';
+export const VERSION = '1.0.25';
 
 export const CHANGES = [
+  {
+    v: '1.0.25', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavPdfs (Settings › SavPdfs: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavPdfs (Impostazioni › SavPdfs: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.0.24', date: '2026-12-18', items: [
       ['A PDF whose file goes to the trash of SavDrive, from any device, goes to the trash of SavPdfs too, and comes back with it', 'Un PDF il cui file va nel cestino di SavDrive, da qualsiasi dispositivo, va anche nel cestino di SavPdfs e torna con lui'],
