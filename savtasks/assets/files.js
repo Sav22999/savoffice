@@ -122,6 +122,7 @@ export async function importFile(file) {
   S.lists.push(r.list);
   toast(t('opened_list', { l: r.list.name, n: r.added }), 'success');
   go('#/l/' + r.list.id);
+  window.SavOffice?.driveOpened?.(r.list.id, '#/l/' + r.list.id); // a file of SavDrive opened again: this list, not another
   return r;
 }
 

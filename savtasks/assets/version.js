@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.17';
+export const VERSION = '1.4.18';
 
 export const CHANGES = [
+  {
+    v: '1.4.18', date: '2026-12-18', items: [
+      ['A file of SavDrive opened again opens the list made from it the first time, instead of making another one; a file changed in SavDrive meanwhile is taken in again as a new list', 'Un file di SavDrive aperto di nuovo apre la lista creata la prima volta, invece di crearne un’altra; un file cambiato nel frattempo in SavDrive viene importato di nuovo come nuova lista'],
+    ],
+  },
   {
     v: '1.4.17', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavTasks, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavTasks, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
