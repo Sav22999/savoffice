@@ -1983,10 +1983,11 @@ switch ($r) {
         // ?id=&i=&inline=: a master opens the content of a REPORTED link, to assess it. Only files that a report points to can
         // be reached here (so the masters see reported content and nothing else). Each view is noted (mod_report_seen).
         only('GET');
-        require_master();
+        $u = require_master();
         $rep = mod_report_get((int)($_GET['id'] ?? 0));
         if (!$rep) fail('not_found', 404);
         mod_report_seen((int)$rep['id']);
+        if (empty($_SERVER['HTTP_RANGE'])) admin_log('savdrive', $u, 'view', 'report #' . (int)$rep['id'], isset($_GET['i']) ? 'item ' . (int)$_GET['i'] : ''); // a video asks again in parts: noted once
         $cid = $rep['content_id'] !== null ? (int)$rep['content_id'] : 0;
         if ($rep['content_kind'] === 'share') {
             if (!$cid) fail('gone', 410);

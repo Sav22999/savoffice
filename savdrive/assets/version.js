@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.43';
+export const VERSION = '1.2.44';
 
 export const CHANGES = [
+  {
+    v: '1.2.44', date: '2026-12-18', items: [
+      ['The log of the administrators is one for every app and keeps 7 days (SavOffice Admin: Users › History, Settings › <app> › Log); what SavDrive and SavPhotos administrators do is written there, also each look at a reported file', 'Il registro degli amministratori è uno per tutte le app e tiene 7 giorni (SavOffice Admin: Utenti › Cronologia, Impostazioni › <app> › Registro); ci finisce cosa fanno gli amministratori di SavDrive e SavPhotos, anche ogni sguardo a un file segnalato'],
+    ],
+  },
   {
     v: '1.2.43', date: '2026-12-18', items: [
       ['A file moved to the trash, or back from it, does the same to the documents it became in the apps of SavOffice on every browser and device, and to its PDF in SavPdfs', 'Un file spostato nel cestino, o ripristinato, fa lo stesso con i documenti che è diventato nelle app di SavOffice su ogni browser e dispositivo, e con il suo PDF in SavPdfs'],

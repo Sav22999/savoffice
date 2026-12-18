@@ -4332,9 +4332,11 @@ function photos_route(string $r): void
             $ids = $b['ids'] ?? (isset($b['id']) ? [$b['id']] : []);
             if (!is_array($ids) || !$ids || count($ids) > 500) fail('bad_request', 422);
             $done = 0;
+            $who = [];
             foreach (array_unique(array_map('intval', $ids)) as $id) {
                 $x = user_row($id);
                 if (!$x) continue;
+                $who[] = (string)$x['email'];
                 $before = photo_allowed($x);
                 db()->prepare('INSERT INTO ' . t('photo_users') . ' (user_id, enabled, changed_at) VALUES (?,?,?) ON DUPLICATE KEY UPDATE enabled = VALUES(enabled), changed_at = VALUES(changed_at)')
                     ->execute([$id, $on === null ? null : ($on ? 1 : 0), now_utc()]);
@@ -4346,6 +4348,7 @@ function photos_route(string $r): void
                 }
                 if ($after !== $before || $on === null) $done++;
             }
+            if ($who) admin_log('savphotos', $u, $on === null ? 'photos_default' : ($on ? 'photos_on' : 'photos_off'), count($who) > 3 ? count($who) . ' accounts' : implode(', ', $who), count($who) > 3 ? implode(', ', array_slice($who, 0, 10)) : '');
             send_json(['ok' => true, 'changed' => $done]);
 
         case 'photos.admin.settings':
@@ -4353,7 +4356,10 @@ function photos_route(string $r): void
             $u = require_master();
             only('POST');
             require_csrf($u);
-            if (array_key_exists('defaultOn', body())) set_setting('photos_default', !empty(body()['defaultOn']) ? '1' : '0');
+            if (array_key_exists('defaultOn', body())) {
+                set_setting('photos_default', !empty(body()['defaultOn']) ? '1' : '0');
+                admin_log('savphotos', $u, 'photos_settings', '', !empty(body()['defaultOn']) ? 'on' : 'off');
+            }
             send_json(['ok' => true, 'defaultOn' => photos_default()]);
 
         default:

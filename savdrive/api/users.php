@@ -7,6 +7,8 @@
  *
  *   GET  list        ?q= name or email · ?show=all|new|unverified|blocked|waiting|masters: the counts of the whole suite,
  *                    the accounts (with their space in every app, their sessions, their state) and what the masters did
+ *   GET  log         ?app=<app of the suite> | users: the log of the administrators of that app (what they looked at,
+ *                    suspended, decided, blocked…), the last ADMIN_LOG_DAYS (7): older lines are deleted
  *   POST block       {id, reason, note}: blocked in every app of the suite and signed out everywhere (never a master)
  *   POST unblock     {id}: active again
  *   POST signout     {id}: every session of the account ends (in every app, on every device)
@@ -27,8 +29,8 @@
  *   POST delete      {id, email}: the account, everything it has in the apps of the database and its files, for ever
  *                    (never a master, never oneself; email: the address typed again, as a confirmation)
  *
- * POST is JSON with the X-CSRF-Token header (given by list). Every change is written in the audit log of the masters
- * (../../identity/moderation.php). It passes the maintenance gate (../../include/maintenance-gate.php), like backups.php.
+ * POST is JSON with the X-CSRF-Token header (given by list). Every change is written in the log of the administrators,
+ * under the accounts (mod_audit() of ../../identity/moderation.php, admin_log() of ../../identity/suite.php). It passes the maintenance gate (../../include/maintenance-gate.php), like backups.php.
  */
 
 declare(strict_types=1);
@@ -47,7 +49,7 @@ set_exception_handler(function (Throwable $e) {
 $r = (string)($_GET['r'] ?? '');
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($post && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) fail('bad_request', 415);
-if (!$post && $r !== 'list' && $r !== 'settings') fail('method_not_allowed', 405); // every change is a POST, with the CSRF token of the session
+if (!$post && !in_array($r, ['list', 'settings', 'log'], true)) fail('method_not_allowed', 405); // every change is a POST, with the CSRF token of the session
 
 if (!credentials()) fail('not_installed', 503);
 ensure_schema();
@@ -57,7 +59,20 @@ if (!is_master($me)) send_json(['ok' => false, 'error' => 'forbidden', 'me' => (
 if ($post) require_csrf($me);
 
 /** The actions of the masters on the accounts, as the audit log keeps them (block and unblock: moderation.php). */
+/** Its changes go under the accounts in the log of the administrators (mod_audit()). */
+const ADMIN_LOG_APP = 'users';
+
 const USER_AUDIT = ['block', 'unblock', 'user_signout', 'user_twostep', 'user_verify', 'user_resend', 'user_quota', 'user_vault', 'drive_settings', 'user_activate', 'user_deactivate', 'user_delete'];
+
+/**
+ * The log of the administrators of one app (or 'users'), kept ADMIN_LOG_DAYS (../../identity/suite.php); the old log of
+ * SavDrive (its audit table) moves there first, once.
+ */
+function admin_log_lines(string $app, int $limit = 300): array
+{
+    admin_log_adopt(t('audit'), t('users'), fn($a) => in_array($a, USER_AUDIT, true) ? 'users' : 'savdrive');
+    return admin_log_read($app, $limit);
+}
 
 function body_json(): array
 {
@@ -178,18 +193,17 @@ switch ($r) {
         }, $rows);
 
         // what the masters did to the accounts (the newest first), with the name of who did it
-        $audit = [];
-        try {
-            $in = implode(',', array_fill(0, count(USER_AUDIT), '?'));
-            $st = db()->prepare('SELECT a.action, a.target, a.note, a.created_at, u.name admin_name, u.email admin_email FROM ' . t('audit') . " a LEFT JOIN $U u ON u.id = a.admin_id WHERE a.action IN ($in) ORDER BY a.id DESC LIMIT 200");
-            $st->execute(USER_AUDIT);
-            foreach ($st->fetchAll() as $a) $audit[] = ['action' => $a['action'], 'target' => $a['target'], 'note' => $a['note'], 'at' => secs($a['created_at']), 'by' => (string)($a['admin_name'] ?: $a['admin_email'] ?: '')];
-        } catch (PDOException $e) {
-            // the audit log comes with version 10 of the tables
-        }
+        $audit = array_map(fn($a) => ['action' => $a['action'], 'target' => $a['target'], 'note' => $a['note'], 'at' => secs($a['created_at']), 'by' => (string)($a['admin_name'] ?: $a['admin_email'] ?: '')], admin_log_lines('users', 200));
         $drive = drive_settings();
         send_json(['ok' => true, 'csrf' => $me['csrf_token'] ?? null, 'drive' => $drive, 'me' => (string)$me['email'], 'meId' => (int)$me['id'], 'name' => (string)$me['name'], 'picture' => ident_picture($me),
             'now' => time(), 'stats' => $stats, 'defaultQuota' => $def, 'maxQuota' => MAX_QUOTA, 'reasons' => MOD_BLOCK_REASONS, 'more' => $more, 'users' => $users, 'audit' => $audit]);
+
+    case 'log':
+        // ?app=: the log of the administrators of an app of the suite, or of the accounts (users); the last ADMIN_LOG_DAYS
+        $app = (string)($_GET['app'] ?? '');
+        if ($app !== 'users' && !in_array($app, SUITE_APPS, true)) fail('bad_request', 422);
+        send_json(['ok' => true, 'days' => ADMIN_LOG_DAYS, 'log' => array_map(fn($a) => ['action' => $a['action'], 'target' => $a['target'], 'note' => $a['note'], 'at' => secs($a['created_at']),
+            'by' => (string)($a['admin_name'] ?: $a['admin_email'] ?: ''), 'email' => (string)$a['admin_email']], admin_log_lines($app))]);
 
     case 'block':
         $x = target();
