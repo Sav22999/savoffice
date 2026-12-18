@@ -162,7 +162,7 @@ function subscribeDialog(screen, url = '') {
 }
 
 /** A file opened from the device (double click on a .savcal, or "Open with"): straight to the import dialog. */
-export const openFile = (screen, file) => importDialog(screen, null, file);
+export const openFile = (screen, file, intoId = null) => importDialog(screen, (intoId && S.calendars.find((c) => c.id === intoId && c.kind === 'local')) || null, file);
 
 export function importDialog(screen, into = null, given = null) {
   const own = S.calendars.filter((c) => c.kind === 'local');
@@ -185,6 +185,7 @@ export function importDialog(screen, into = null, given = null) {
       const f = await readCalendarFile(file);
       const r = await api('cal.import', { ...(f.savcal ? { savcal: f.savcal } : { ics: f.ics }), id: target.value || undefined, name: target.value ? undefined : f.name, tz: prefs().tz || LOCAL_TZ });
       setCal(r.calendar);
+      if (given && file === given) window.SavOffice?.driveOpened?.(r.calendar.id, '#/', given); // a file of SavDrive opened again: this calendar, not another
       toast(t('imported_n', { n: r.added, u: r.updated }), 'success');
       screen.reload();
     } }] });

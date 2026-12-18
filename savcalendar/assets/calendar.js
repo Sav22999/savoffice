@@ -234,7 +234,8 @@ export async function calendarScreen(root, view = '', k = '') {
   put(main, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
   await refresh(true);
   // a .savcal or .ics opened from the device (double click, "Open with")
-  if (S.pendingFile) { const f = S.pendingFile; S.pendingFile = null; openFile(api_side(), f); }
+  // (a file of SavDrive taken in before goes into the same calendar: SavOffice.driveBefore)
+  if (S.pendingFile) { const f = S.pendingFile; S.pendingFile = null; openFile(api_side(), f, window.SavOffice?.driveBefore?.()); }
   return () => { leaving = true; removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); };
 }
 

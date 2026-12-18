@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.16';
+export const VERSION = '1.5.17';
 
 export const CHANGES = [
+  {
+    v: '1.5.17', date: '2026-12-18', items: [
+      ['A calendar file of SavDrive opened again goes into the calendar made from it the first time: no new calendar, and its events are updated (unchanged, it simply opens the calendar)', 'Un file di calendario di SavDrive aperto di nuovo va nel calendario creato la prima volta: nessun nuovo calendario, e i suoi eventi vengono aggiornati (se non è cambiato, apre semplicemente il calendario)'],
+    ],
+  },
   {
     v: '1.5.16', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavCalendar, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavCalendar, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
