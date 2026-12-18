@@ -61,6 +61,6 @@ $fonts = '@font-face{font-family:Notch;src:url(' . $f('assets/fonts/stack-sans-n
 <ul class="grid">
     <?php foreach (array_keys($suite) as $a): ?><li><img src="<?= $f("$a/icons/favicon.svg") ?>" alt=""></li><?php endforeach; ?>
 </ul>
-<p class="url"><i></i>savoffice.eu/savoffice</p>
+<p class="url"><i></i>savoffice.eu</p>
 </body>
 </html>

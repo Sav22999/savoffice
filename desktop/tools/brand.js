@@ -160,7 +160,7 @@ const dmg = (k, mark) => `
       <path d="M262 214 C 300 180, 360 180, 398 214" fill="none" stroke="url(#g)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 13"/>
       <path d="M386 196 L402 217 L377 222" fill="none" stroke="#de365a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <div style="position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:11px;color:#9a93a8;letter-spacing:.02em">savoffice.eu/savoffice</div>
+    <div style="position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:11px;color:#9a93a8;letter-spacing:.02em">savoffice.eu</div>
   </div>`;
 
 app.on('window-all-closed', () => {}); // a window at a time: the app stays until the end

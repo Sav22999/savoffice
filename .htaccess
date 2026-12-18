@@ -43,6 +43,8 @@ RedirectMatch 404 ^/cron/(backup-lib|backup-restore)\.php$
     # one address for everything: the sessions and the copies kept offline belong to www
     RewriteCond %{HTTP_HOST} ^savoffice\.eu$ [NC]
     RewriteRule ^ https://www.savoffice.eu%{REQUEST_URI} [L,R=308]
+    # the page of the suite was /savoffice/ on the old address: links and bookmarks from then come to the home
+    RewriteRule ^savoffice/?$ https://www.savoffice.eu/ [R=301,L]
     # CardDAV discovery (RFC 6764): phones that are given only the name of the site find SavContacts
     RewriteRule ^\.well-known/carddav/?$ https://www.savoffice.eu/savcontacts/dav/ [R=301,L]
     # CalDAV discovery: the same for the calendars of SavCalendar
