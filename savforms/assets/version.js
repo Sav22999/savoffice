@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.18';
+export const VERSION = '1.1.19';
 
 export const CHANGES = [
+  {
+    v: '1.1.19', date: '2026-12-18', items: [
+      ['Emails: the logo of SavOffice next to the one of SavForms, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavForms, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
+    ],
+  },
   {
     v: '1.1.18', date: '2026-12-17', items: [
       ['The menu of a form in the list can also remove it from the list (until it is opened again) or always hide it, without deleting it; «Hidden», next to the title, shows what was taken out and puts it back', 'Il menu di un modulo nell’elenco permette anche di rimuoverlo dalla lista (finché non si riapre) o di nasconderlo sempre, senza eliminarlo; «Nascosti», accanto al titolo, mostra quello che è stato tolto e lo rimette'],
