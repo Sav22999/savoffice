@@ -1,7 +1,13 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.14';
+export const VERSION = '1.2.15';
 
 export const CHANGES = [
+  {
+    v: '1.2.15', date: '2026-12-18', items: [
+      ['A file of SavDrive opened again opens the same diagram instead of adding another one to the list; if the file changed in SavDrive meanwhile, its updated version opens and the diagram of before goes to the trash', 'Un file di SavDrive aperto di nuovo apre il diagramma di prima invece di aggiungerne un altro all’elenco; se nel frattempo il file è cambiato in SavDrive, si apre la sua versione aggiornata e il diagramma di prima va nel cestino'],
+      ['A diagram linked to SavDrive is no longer sent back there every 30 seconds when nothing changed', 'Il diagramma collegato a SavDrive non viene più rimandato lì ogni 30 secondi quando non è cambiato niente'],
+    ],
+  },
   {
     v: '1.2.14', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavDiagrams, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavDiagrams, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
