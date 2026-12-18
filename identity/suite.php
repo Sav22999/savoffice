@@ -197,6 +197,124 @@ function suite_order_set(int $uid, $list): array
     return $list;
 }
 
+// ---------- the log of the administrators
+
+/** How long a line of the log of the administrators is kept. */
+const ADMIN_LOG_DAYS = 7;
+
+/**
+ * The log of the administrators of every app (SavOffice Admin, Settings > <app> > Log): who looked at, suspended, decided,
+ * blocked what, and when. One table next to the accounts (`db`.`<prefix>admin_log`, whatever the database of the app),
+ * made the first time it is needed; a line older than ADMIN_LOG_DAYS is deleted at each write and each read. Writing never
+ * stops the action it notes: a failure only goes to the error log of PHP.
+ */
+function admin_log_table(): string
+{
+    $a = suite_accounts();
+    if (!$a) throw new RuntimeException('SavOffice: the accounts need savschedules/credentials.php');
+    return '`' . $a['db'] . '`.`' . $a['prefix'] . 'admin_log`';
+}
+
+function admin_log_run(callable $q)
+{
+    try {
+        return $q();
+    } catch (PDOException $e) {
+        if (($e->errorInfo[1] ?? 0) !== 1146) throw $e; // no table yet
+        db()->exec('CREATE TABLE IF NOT EXISTS ' . admin_log_table() . ' (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `app` VARCHAR(24) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+            `admin_id` INT UNSIGNED NULL,
+            `admin_name` VARCHAR(190) NOT NULL DEFAULT \'\',
+            `admin_email` VARCHAR(190) NOT NULL DEFAULT \'\',
+            `action` VARCHAR(40) NOT NULL,
+            `target` VARCHAR(190) NOT NULL DEFAULT \'\',
+            `note` VARCHAR(500) NOT NULL DEFAULT \'\',
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_app` (`app`, `created_at`),
+            KEY `ix_time` (`created_at`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+        return $q();
+    }
+}
+
+/** The oldest time a line may have (UTC, as the table keeps it). */
+function admin_log_cutoff(): string
+{
+    return gmdate('Y-m-d H:i:s', time() - ADMIN_LOG_DAYS * 86400);
+}
+
+/** Deletes the lines older than ADMIN_LOG_DAYS. */
+function admin_log_purge(): void
+{
+    admin_log_run(fn() => db()->prepare('DELETE FROM ' . admin_log_table() . ' WHERE created_at < ?')->execute([admin_log_cutoff()]));
+}
+
+/** A line of the log: $app one of SUITE_APPS or 'users' (the accounts), $admin the account row of the administrator. */
+function admin_log(string $app, array $admin, string $action, string $target = '', string $note = '', ?string $at = null): void
+{
+    try {
+        admin_log_run(fn() => db()->prepare('INSERT INTO ' . admin_log_table() . ' (app, admin_id, admin_name, admin_email, action, target, note, created_at) VALUES (?,?,?,?,?,?,?,?)')
+            ->execute([substr($app, 0, 24), isset($admin['id']) ? (int)$admin['id'] : null, mb_substr((string)($admin['name'] ?? ''), 0, 190), mb_substr((string)($admin['email'] ?? ''), 0, 190),
+                substr($action, 0, 40), mb_substr($target, 0, 190), mb_substr($note, 0, 500), $at ?? gmdate('Y-m-d H:i:s')]));
+        admin_log_purge();
+    } catch (Throwable $e) {
+        error_log('SavOffice: the log of the administrators cannot be written: ' . $e->getMessage());
+    }
+}
+
+/** The lines of one app (null: every app), newest first. */
+function admin_log_read(?string $app, int $limit = 300): array
+{
+    admin_log_purge();
+    return admin_log_run(function () use ($app, $limit) {
+        $st = db()->prepare('SELECT app, admin_name, admin_email, action, target, note, created_at FROM ' . admin_log_table() . ($app !== null ? ' WHERE app = ?' : '')
+            . ' ORDER BY id DESC LIMIT ' . max(1, min(1000, $limit)));
+        $st->execute($app !== null ? [$app] : []);
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    });
+}
+
+/**
+ * Once: the old log of an app (its <prefix>audit table: admin_id, action, target, note, created_at) moves here, its last
+ * ADMIN_LOG_DAYS only, and the old table is emptied. $users: the accounts table as the app names it; $appOf(action): the app
+ * of a line. Nothing happens when the old table is missing or empty.
+ */
+function admin_log_adopt(string $legacy, string $users, callable $appOf): void
+{
+    try {
+        $max = (int)db()->query("SELECT COALESCE(MAX(id), 0) FROM $legacy")->fetchColumn();
+        if (!$max) return;
+        $st = db()->prepare("SELECT a.action, a.target, a.note, a.created_at, a.admin_id, u.name, u.email FROM $legacy a LEFT JOIN $users u ON u.id = a.admin_id WHERE a.id <= ? AND a.created_at >= ? ORDER BY a.id");
+        $st->execute([$max, admin_log_cutoff()]);
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        $del = db()->prepare("DELETE FROM $legacy WHERE id <= ?");
+        $del->execute([$max]);
+        if (!$del->rowCount()) return; // another request moved them
+        foreach ($rows as $x) admin_log($appOf((string)$x['action']), ['id' => $x['admin_id'], 'name' => $x['name'] ?? '', 'email' => $x['email'] ?? ''], (string)$x['action'], (string)$x['target'], (string)$x['note'], (string)$x['created_at']);
+    } catch (Throwable $e) {
+        if (!($e instanceof PDOException && ($e->errorInfo[1] ?? 0) === 1146)) error_log('SavOffice: the old log cannot be moved: ' . $e->getMessage());
+    }
+}
+
+/**
+ * The numbers of an app for SavOffice Admin (Settings > <app> > Overview): ['name' => table as t() takes it], each the count of
+ * its rows; a table missing (the app never ran) counts 0. Never the content.
+ */
+function admin_numbers(array $tables): array
+{
+    $out = [];
+    foreach ($tables as $k => $tab) {
+        try {
+            $out[$k] = (int)db()->query('SELECT COUNT(*) FROM ' . t($tab))->fetchColumn();
+        } catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? 0) !== 1146) throw $e;
+            $out[$k] = 0;
+        }
+    }
+    return $out;
+}
+
 // ---------- the sections of the home of each app
 
 const SUITE_HOME_COLUMN = 'TEXT NULL';

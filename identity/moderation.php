@@ -62,11 +62,16 @@ function moderation_schema(string $p): array
     ];
 }
 
-/** Write a line to the admin audit log. $admin is the master's account row (id used). */
+/**
+ * Write a line to the log of the administrators of every app (admin_log() in suite.php, kept ADMIN_LOG_DAYS). $admin is the
+ * master's account row. A block or an unblock is about the account, so it goes under the accounts ('users', the page Users);
+ * the rest under the app that acts: ADMIN_LOG_APP when the script defines it, SavDrive otherwise. The <prefix>audit table
+ * of moderation_schema() is not written any more: what it had moves to the shared log (admin_log_adopt()).
+ */
 function mod_audit(array $admin, string $action, string $target = '', string $note = ''): void
 {
-    db()->prepare('INSERT INTO ' . t('audit') . ' (admin_id, action, target, note, created_at) VALUES (?,?,?,?,?)')
-        ->execute([$admin['id'] ?? null, $action, mb_substr($target, 0, 190), mb_substr($note, 0, 500), now_utc()]);
+    $app = in_array($action, ['block', 'unblock'], true) ? 'users' : (defined('ADMIN_LOG_APP') ? ADMIN_LOG_APP : 'savdrive');
+    admin_log($app, $admin, $action, $target, $note);
 }
 
 /**
