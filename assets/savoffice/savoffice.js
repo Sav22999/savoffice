@@ -21,8 +21,10 @@
  * what it was for. An app whose documents always live in SavDrive and say so themselves (SavPdfs: «Saved» under the
  * name) passes button: false, and has no cloud.
  * A document linked to a file of SavDrive saves into it on its own (every 30 s, when the tab or window is left, when it closes:
- * only when it changed), and that file opened again from SavDrive opens the same document (href), not a new copy,
- * as long as the file has not changed in SavDrive meanwhile (h: its hash, the times inside the ZIP left out).
+ * only when it changed), and that file opened again from SavDrive opens the same document (href), not a new copy, as
+ * long as the file has not changed in SavDrive meanwhile (h: its hash, the times inside the ZIP and the moment of the
+ * export left out; next: the hash of a save still on its way; v: 2 for this hash). A file changed in SavDrive opens as
+ * it is there now, and its document of before goes to the trash of the app: one document in the list for one file.
  */
 
 /*
@@ -712,13 +714,15 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
         if (!f) return;
         const h = await fileHash(f);
         const [key, link] = Object.entries(links()).find(([k, v]) => k.startsWith(appId + ':') && v.id === driveId) || [];
-        if (link?.href && h && link.h === h) {
+        if (link?.href && await sameFile(link, f, h)) {
+          if (link.v !== 2 || link.next) setLink(key, { ...link, h, v: 2, next: undefined }); // the hash of now (a save that had not said it was done, or a link made before)
           say(it() ? 'Aperto il documento collegato al file di SavDrive.' : 'Opened the document linked to the SavDrive file.', 'neutral');
           if (link.href !== location.pathname + location.search + location.hash) location.assign(link.href);
           return;
         }
-        if (key) setLink(key, null); // the file changed in SavDrive: the old copy is no longer its document
-        pending = { id: driveId, name: f.name, at: Date.now(), h };
+        // not linked yet, or the file changed in SavDrive since this document last saw it: the file opens as it is now
+        // there; its document of before (was) leaves the list of the app when the new one is open (exporter, below)
+        pending = { id: driveId, name: f.name, at: Date.now(), h, was: key || null };
         consumer({ files: [{ kind: 'file', name: f.name, getFile: async () => f }] });
       });
     },
@@ -733,10 +737,44 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const linkKey = () => (exp ? appId + ':' + exp.key : '');
   let exp = null, pending = null, me = null, busy = false, driveOk = null; // driveOk: this account can use SavDrive (null: not asked yet)
   /**
-   * What a file holds, as a hash: the files of SavOffice are ZIPs whose entries carry the time they were made, so those
-   * times are left out (the same document makes the same hash). '' when the browser cannot hash.
+   * What a file holds, as a hash (links of version 2): the files of SavOffice are ZIPs whose entries carry the time they
+   * were made, and some of them the moment of the export inside their JSON ("exported": SavWhiteboard, SavNotes,
+   * SavDiagrams), so the hash is of the entries as they read, without that moment: the same document makes the same hash,
+   * and a document saved again without changes is not sent again (nor seen as changed in SavDrive). Any other file: its
+   * bytes. '' when the browser cannot hash.
    */
   async function fileHash(blob) {
+    try {
+      const b = new Uint8Array(await blob.arrayBuffer()), v = new DataView(b.buffer), hex = async (x) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', x))].map((y) => y.toString(16).padStart(2, '0')).join('');
+      let e = b.length - 22;
+      while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+      if (e < 0 || !(b[0] === 0x50 && b[1] === 0x4b)) return await hex(b);
+      const parts = [], dec = new TextDecoder(), enc = new TextEncoder();
+      const n = v.getUint16(e + 10, true);
+      for (let i = 0, p = v.getUint32(e + 16, true); i < n; i++) {
+        if (p + 46 > b.length || v.getUint32(p, true) !== 0x02014b50) return await hex(b);
+        const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), off = v.getUint32(p + 42, true);
+        const name = dec.decode(b.subarray(p + 46, p + 46 + nl));
+        if (off + 30 > b.length || v.getUint32(off, true) !== 0x04034b50) return await hex(b);
+        const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), raw = b.subarray(start, start + size);
+        let data = method === 0 ? raw : method === 8 ? new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : null;
+        if (!data) return await hex(b);
+        if (/\.json$/i.test(name)) { try { const j = JSON.parse(dec.decode(data)); if (j && typeof j === 'object' && 'exported' in j) { delete j.exported; data = enc.encode(JSON.stringify(j)); } } catch { /* as it is */ } }
+        parts.push([name, await hex(data)]);
+        p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+      }
+      return 'z' + await hex(enc.encode(parts.sort((x, y) => (x[0] < y[0] ? -1 : 1)).map((x) => x.join(':')).join('\n')));
+    } catch { return oldHash(blob); }
+  }
+  /** Whether the file of SavDrive is the one this link last knew: what it saved (h), or a save of it not yet said done (next). */
+  async function sameFile(link, blob, h) {
+    if (!link || !h) return false;
+    if (link.next && link.next === h) return true;
+    if (link.v === 2) return link.h === h;
+    return !!link.h && link.h === await oldHash(blob); // a link made before version 2: the hash of the ZIP as it is
+  }
+  /** The hash of the links made before version 2: the bytes, the times of the ZIP entries left out. */
+  async function oldHash(blob) {
     try {
       const b = new Uint8Array(await blob.arrayBuffer()), v = new DataView(b.buffer);
       let e = b.length - 22;
@@ -804,7 +842,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     try {
       const { blob, name } = await cur.make();
       const h = await fileHash(blob);
-      if (auto && h && link.h === h) { try { cur.saved?.(); } catch { /* the editor's */ } return true; } // nothing changed since the last time: SavDrive has this version already
+      if (auto && h && await sameFile(link, blob, h)) { try { cur.saved?.(); } catch { /* the editor's */ } return true; } // nothing changed since the last time: SavDrive has this version already
       let r, over = null;
       if (!auto) setDeclined(key, false); // saved by hand: kept from now on
       // a copy saved by hand into My drive, where a file has the same name: asked first (replace it or keep both), as every
@@ -817,12 +855,14 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
           if (what === 'replace') over = there;
         }
       }
+      // a save on its way: the file opened again from SavDrive meanwhile (in another tab) is still this document, not a change
+      if (link && h) setLink(key, { ...link, next: h });
       try { r = await send(blob, name, link?.id || over, d.csrf); } catch (e) {
         if (!link || !['not_found', 'in_trash'].includes(e.code)) throw e;
         if (auto) { setLink(key, null); return false; } // the file of the drive is gone: no new one without asking
         r = await send(blob, name, null, d.csrf); // the file of the drive is gone (or in the trash): a new one
       }
-      setLink(key, { id: r.item.id, name: r.item.name, href: link?.href || here(), h });
+      setLink(key, { id: r.item.id, name: r.item.name, href: link?.href || here(), h, v: 2 });
       try { cur.saved?.(); } catch { /* the editor's */ }
       if (!auto) say((l ? (r.replaced ? 'Salvato in SavDrive: ' : 'Salvato in SavDrive come ') : (r.replaced ? 'Saved in SavDrive: ' : 'Saved in SavDrive as ')) + r.item.name);
       return true;
@@ -906,7 +946,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       if (progress) { progress.start({ name, size: blob.size, cancel: () => stop.abort() }); shown = true; }
       const h = await fileHash(blob), r = await send(blob, name, replace, d.csrf, fid, { onProgress: progress ? (n) => progress.sent(n) : null, signal: stop.signal });
       if (shown) progress.end(true, null, r.item);
-      setLink(key, { id: r.item.id, name: r.item.name, href: here(), h });
+      setLink(key, { id: r.item.id, name: r.item.name, href: here(), h, v: 2 });
       try { cur.saved?.(); } catch { /* the editor's */ }
       const l = it();
       say((l ? 'Salvato in SavDrive' : 'Saved in SavDrive') + (folder ? (l ? ', nella cartella ' : ', in the folder ') + folder : '') + (l ? ': le modifiche ci tornano da sole.' : ': your changes go back there on their own.'), 'neutral');
@@ -944,6 +984,48 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     b.loading = busy;
   }
   const paintAll = () => document.querySelectorAll('savoffice-apps').forEach((el) => paintDrive(el));
+  /**
+   * The file of SavDrive handed over just now (pending) became the document `now` ("<app>:<key>"), at href: linked to it.
+   * The document it had become before (the file changed in SavDrive since) is no longer its document: with trash, it goes
+   * to the trash of the app (it can come back from there), so the list keeps one document for one file. only: the app
+   * takes the file in and never saves back into it (SavOffice.driveOpened).
+   */
+  function takePending(now, href, trash, only) {
+    const was = pending.was, l = it();
+    setLink(now, { id: pending.id, name: pending.name, href, h: pending.h, v: 2, only: only ? 1 : undefined });
+    pending = null;
+    const changed = l ? 'Il file era cambiato in SavDrive: aperta la sua versione aggiornata.' : 'The file had changed in SavDrive: its updated version is open.';
+    if (was && was !== now) {
+      setLink(was, null);
+      const i = was.indexOf(':');
+      if (!trash) return say(changed, 'neutral');
+      appTrash(was.slice(0, i), was.slice(i + 1), true).then((ok) => say(ok ? changed + (l ? ' Il documento di prima è nel cestino.' : ' The document of before is in the trash.') : changed, 'neutral'));
+    } else if (was) say(changed, 'neutral');
+    else if (!only) say(l ? 'Aperto da SavDrive: le modifiche tornano da sole nel file del drive.' : 'Opened from SavDrive: your changes go back into the drive file on their own.', 'neutral');
+  }
+  /** How each app moves one of its documents (k: its key, as in the links) to its trash (gone) or back. */
+  const TRASH = {
+    savdocuments: (k, gone) => ['doc.' + (gone ? 'trash' : 'restore'), { doc: k }],
+    savspreadsheets: (k, gone) => ['doc.' + (gone ? 'trash' : 'restore'), { doc: k }],
+    savbooks: (k, gone) => ['doc.' + (gone ? 'trash' : 'restore'), { doc: k }],
+    savpresentations: (k, gone) => (k.startsWith('l') ? null : ['deck.' + (gone ? 'trash' : 'restore'), { d: k }]), // "l…": only in that browser
+    savwhiteboard: (k, gone) => ['wb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
+    savnotes: (k, gone) => ['nb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
+    savdiagrams: (k, gone) => ['dg.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
+    savpdfs: (k, gone) => ['pdf.trash', { key: k, on: !!gone }], // a PDF: out of «I miei PDF» into the trash of SavPdfs (back with it)
+  };
+  /** A document of an app to its trash or back, through the API of that app (csrf: the tokens already asked, by app). True when done. */
+  async function appTrash(app, k, gone, csrf = {}) {
+    const call = TRASH[app]?.(k, gone);
+    if (!call) return false;
+    try {
+      const url = (r) => new URL(app + '/api/?r=' + r, root()).href;
+      csrf[app] ??= await fetch(url('auth.me'), { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json()).then((d) => d.csrf || '').catch(() => '');
+      if (!csrf[app]) return false; // not signed in to that app here
+      const r = await fetch(url(call[0]), { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf[app] }, body: JSON.stringify(call[1]) });
+      return r.ok;
+    } catch { return false; } // the document stays: never in the way of SavDrive
+  }
   window.SavOffice = Object.assign(window.SavOffice || {}, {
     paintDrive,
     exporter(x) {
@@ -951,15 +1033,22 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       if (exp && (!x || String(x.key) !== exp.key)) saveToDrive(true);
       exp = x && x.key != null && typeof x.make === 'function' ? { key: String(x.key), make: x.make, saved: typeof x.saved === 'function' ? x.saved : null, button: x.button !== false } : null;
       // the first document opened after a file of SavDrive was handed over is that file
-      if (exp && pending && Date.now() - pending.at < 120000) {
-        setLink(linkKey(), { id: pending.id, name: pending.name, href: here(), h: pending.h });
-        pending = null;
-        say(it() ? 'Aperto da SavDrive: le modifiche tornano da sole nel file del drive.' : 'Opened from SavDrive: your changes go back into the drive file on their own.', 'neutral');
-      } else if (exp) { const k = linkKey(), l = links()[k]; if (l && l.href !== here()) setLink(k, { ...l, href: here() }); } // where it is opened now
+      if (exp && pending && Date.now() - pending.at < 120000) takePending(linkKey(), here(), true);
+      else if (exp) { const k = linkKey(), l = links()[k]; if (l && l.href !== here()) setLink(k, { ...l, href: here() }); } // where it is opened now
       paintAll();
     },
     saveToDrive,
     keepInDrive,
+    /**
+     * An app that takes a file of SavDrive in and never saves back into it (SavForms, SavSchedules, SavSplits, SavTasks)
+     * says which of its documents the file just handed over became (key) and where it opens (hash, as #/e/12): opened again
+     * from SavDrive, the same file opens that document instead of making another; a file changed in SavDrive meanwhile is
+     * taken in again (the document of before stays, with what was done in it).
+     */
+    driveOpened(key, hash) {
+      if (key == null || !pending || Date.now() - pending.at > 120000) return;
+      takePending(appId + ':' + key, location.pathname + location.search + (hash || location.hash), false, true);
+    },
     /**
      * For the ⋮ menu of an editor: {label, run} to save the open document into SavDrive, or null. On a small screen always
      * (small: the bar has no room for the cloud button); elsewhere only for a document that is not linked to a file of the
@@ -979,26 +1068,10 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
      */
     async driveFiles(uids, gone) {
       const want = new Set(uids || []), csrf = {};
-      const TRASH = {
-        savdocuments: (k) => ['doc.' + (gone ? 'trash' : 'restore'), { doc: k }],
-        savspreadsheets: (k) => ['doc.' + (gone ? 'trash' : 'restore'), { doc: k }],
-        savbooks: (k) => ['doc.' + (gone ? 'trash' : 'restore'), { doc: k }],
-        savpresentations: (k) => (k.startsWith('l') ? null : ['deck.' + (gone ? 'trash' : 'restore'), { d: k }]), // "l…": only in that browser
-        savwhiteboard: (k) => ['wb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
-        savnotes: (k) => ['nb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
-        savdiagrams: (k) => ['dg.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
-        savpdfs: (k) => ['pdf.trash', { key: k, on: !!gone }], // a PDF: out of «I miei PDF» into the trash of SavPdfs (back with it)
-      };
       for (const [key, v] of Object.entries(links())) {
-        if (!want.has(v.id)) continue;
-        const i = key.indexOf(':'), app = key.slice(0, i), call = TRASH[app]?.(key.slice(i + 1));
-        if (!call) continue;
-        try {
-          const url = (r) => new URL(app + '/api/?r=' + r, root()).href;
-          csrf[app] ??= await fetch(url('auth.me'), { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json()).then((d) => d.csrf || '').catch(() => '');
-          if (!csrf[app]) continue; // not signed in to that app here
-          await fetch(url(call[0]), { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf[app] }, body: JSON.stringify(call[1]) });
-        } catch { /* the document stays: never in the way of SavDrive */ }
+        if (!want.has(v.id) || v.only) continue; // a document only taken in from the file (driveOpened) is not the file
+        const i = key.indexOf(':');
+        await appTrash(key.slice(0, i), key.slice(i + 1), gone, csrf);
       }
     },
     /** for the search of actions */
