@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 
 export const CHANGES = [
+  {
+    v: '1.2.1', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavDiary (Settings › SavDiary: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavDiary (Impostazioni › SavDiary: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.2.0', date: '2026-12-18', items: [
       ['The detail of a hand and of the head: choose the fingers, the palm, the wrist, or the forehead, the eyes, the mouth and more, or leave the whole; a dashed line joins it to the figure, and the × closes it', 'Il dettaglio di una mano e della testa: scegli le dita, il palmo, il polso, oppure la fronte, gli occhi, la bocca e altro, o lasciala tutta; una linea tratteggiata lo unisce alla figura, e la × lo chiude'],
