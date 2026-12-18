@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.9';
+export const VERSION = '1.3.10';
 export const CHANGES = [
+  {
+    v: '1.3.10', date: '2026-12-18', items: [
+      ['«Keep versions when a file is replaced» is one setting with SavDrive: changed in either app, it holds in both', '«Tieni le versioni quando sostituisci un file» è un’unica impostazione con SavDrive: cambiata in una delle due app, vale per entrambe'],
+    ],
+  },
   {
     v: '1.3.9', date: '2026-12-18', items: [
       ['When you replace a photo (Replace the original in the editor, an upload of one already there) the switch «Keep what it had as a version» chooses whether what it was stays as a version or is deleted at once; an “i” tells what versions are. How it starts is in Settings › Photos', 'Quando sostituisci una foto (Sostituisci l’originale nell’editor, un caricamento di una già presente) l’interruttore «Tieni il contenuto di prima come versione» sceglie se com’era resta come versione o viene eliminata subito; una «i» spiega che cos’è il versionamento. Come parte si sceglie in Impostazioni › Foto'],

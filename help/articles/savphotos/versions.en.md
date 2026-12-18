@@ -10,7 +10,8 @@ When a photo or a video is replaced, what it was is not lost: it stays as a **ve
 you save an edit with [[icon:save|Replace the original]] (see [Edit a photo](help:savphotos/edit-photo) and
 [Edit a video](help:savphotos/edit-video)), when you upload a photo already there and choose **Replace**, and when a
 photo is replaced in SavDrive. If you turn off **Keep what it had as a version** (an [[icon:info|i]] explains it), what
-it was is deleted at once; how the switch starts is chosen in [Settings](help:savphotos/settings) › **Photos**.
+it was is deleted at once; how the switch starts is chosen in [Settings](help:savphotos/settings) › **Photos** or in
+SavDrive: it is one setting for both.
 
 Open the photo, press [[more]] and choose [[icon:file-clock|Versions]] (it is in the right-click on the photo too). You
 see the **Current** version and, below, the earlier ones with their small picture. For each:

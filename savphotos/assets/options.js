@@ -7,7 +7,7 @@ import { TYPE_KEYS } from './grid.js';
 import { FMTS, fmtName } from './library.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, API, api, driveUrl } from './store.js';
-import { brand, credit, go, homeDefs, prefs, setPrefs, signOut, userMenu } from './account.js';
+import { brand, credit, go, homeDefs, keepVersions, prefs, setKeepVersions, setPrefs, signOut, userMenu } from './account.js';
 import { SCANS, reshare } from './share.js';
 
 // the precisions of recognition, from the default to the least strict (LEVELS in match.js)
@@ -26,7 +26,7 @@ export function settingsScreen(root, want = '') {
     row(t('grid_size'), t('s_size_t'), select(null, [['s', t('size_s')], ['m', t('size_m')], ['l', t('size_l')]], p.size || 'm', (v) => save({ size: v }), { ...md, 'aria-label': t('grid_size') })),
     row(t('file_types'), t('s_types_t'), checks(FMTS, Array.isArray(p.types) ? p.types : FMTS, fmtName, (v) => save({ types: v.length === FMTS.length ? undefined : v }), true)),
     // how the switch «Keep what it had as a version» starts, when a photo is replaced (../../assets/savoffice/keepver.js)
-    row(t('keep_versions'), t('keep_versions_t'), (() => { const s = h('sav-switch', { checked: p.keepVersions !== false || null, 'aria-label': t('keep_versions') }); s.addEventListener('change', () => save({ keepVersions: !!s.checked }, true)); return s; })()));
+    row(t('keep_versions'), t('keep_versions_t'), (() => { const s = h('sav-switch', { checked: keepVersions() || null, 'aria-label': t('keep_versions') }); s.addEventListener('change', () => setKeepVersions(s.checked).catch((e) => { s.checked = !s.checked; fail(e); })); return s; })()));
 
   /** Checkboxes, one for each kind of file; least: at least one stays on. */
   function checks(keys, on, name, done, least) {

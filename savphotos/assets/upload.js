@@ -10,7 +10,7 @@
  * listed at the end.
  */
 import { btn, bytes, dialog, errText, h, icon, iconBtn, put, toast } from './ui.js';
-import { prefs } from './account.js';
+import { keepVersions, prefs } from './account.js';
 import { t } from './i18n.js';
 import { S, api, setExtraRequests, setUploading, toBase64, upload, uploadOne, waitLeft } from './store.js';
 import { slots } from '../../assets/savoffice/slots.js';
@@ -141,7 +141,7 @@ export async function startUpload(items, album = null) {
 /** The words of the question for SavPhotos (the others are its keys clash_*). */
 const CLASH = { replaceT: 'dup_replace_t', skip: 'dup_skip', skipT: 'dup_skip_t' };
 /** The question, with the switch «Keep what it had as a version» under Replace, as the settings say it starts. */
-const clashOpts = () => ({ ...CLASH, version: { on: prefs().keepVersions !== false } });
+const clashOpts = () => ({ ...CLASH, version: { on: keepVersions() } });
 /** A row of the panel for a step before the photos travel (looking at what is there, an album). */
 function prep(j, ic, name, note) { const p = { key: 'r' + ++keyN, icon: ic, name, note, state: 'prep' }; j.preps.push(p); draw(); return p; }
 const prepDone = (p, note, state = 'done') => { p.state = state; p.note = note; draw(); };

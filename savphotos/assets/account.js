@@ -21,6 +21,15 @@ export async function setPrefs(p) {
   applyTheme();
   if (S.photos?.allowed) await api('photos.prefs', { prefs: all });
 }
+/**
+ * How the switch «Keep what it had as a version» starts when a photo is replaced: one setting with SavDrive (it is kept with
+ * the settings of SavDrive, api auth.versions), shown in the settings of both.
+ */
+export const keepVersions = () => S.user?.prefs?.keepVersions !== false;
+export async function setKeepVersions(on) {
+  await api('auth.versions', { keep: !!on });
+  if (S.user) S.user.prefs = { ...(S.user.prefs || {}), keepVersions: !!on };
+}
 /** The theme of SavPhotos, or the one chosen in SavDrive. */
 export const applyTheme = () => window.Sav?.setMode(prefs().theme || S.user?.prefs?.theme || 'auto');
 export function setUser(u, csrf) {

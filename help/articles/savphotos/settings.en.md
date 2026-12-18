@@ -21,7 +21,7 @@ The account is the one of SavDrive: name, password, space and deleting the accou
 - **Which photos**: **Only the folder SavPhotos** (the default: only what you uploaded from here, so the pictures of documents and work stay out) or **All of SavDrive** (every photo and video, in any folder). People and duplicates follow the same choice.
 - **Size of the grid**: Small, Medium or Large.
 - **Kinds of file**: the kinds shown among the photos (JPEG, PNG, GIF, HEIC, WEBP, RAW, Videos, Others); at least one stays.
-- **Keep versions when a photo is replaced**: how the switch **Keep what it had as a version** starts when you replace a photo or a video (see [Versions of a photo](help:savphotos/versions)).
+- **Keep versions when a file is replaced**: how the switch **Keep what it had as a version** starts when you replace a photo or a video (see [Versions of a photo](help:savphotos/versions)); the same setting as in SavDrive.
 
 ### Label of the kind of file
 

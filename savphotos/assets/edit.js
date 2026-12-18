@@ -9,7 +9,7 @@
  *   editPhoto(x, {saved}): the editor; saved({id, replaced}) once it is saved.
  */
 import { errText } from './ui.js';
-import { prefs } from './account.js';
+import { keepVersions } from './account.js';
 import { S, api, fileUrl, request, toBase64, upload, uploadOne } from './store.js';
 import { canDecode } from '../../assets/savoffice/decode.js';
 
@@ -24,8 +24,8 @@ export async function editPhoto(x, { saved } = {}) {
   return (await import('../../assets/savoffice/photoedit.js')).editImage({ name: x.name, mime: x.mime, open, save, errText, version: keepOn() });
 }
 
-/** How the switch «Keep what it had as a version» starts when the original is replaced (Settings › Photos). */
-const keepOn = () => ({ on: prefs().keepVersions !== false });
+/** How the switch «Keep what it had as a version» starts when the original is replaced (Settings › Photos, or SavDrive: one setting). */
+const keepOn = () => ({ on: keepVersions() });
 /** The edited file into SavDrive: over the original, or next to it; then what SavPhotos knows of it (date, size, small picture). */
 async function keep(x, r, saved) {
   const it = (await api('photos.item', undefined, { id: x.id }).catch(() => null))?.item;
