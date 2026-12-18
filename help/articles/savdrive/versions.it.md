@@ -53,5 +53,13 @@ prende solo la versione attuale.
 ## Chi le vede
 
 Le versioni le vede e le usa chi può modificare il file: tu, se è tuo, e chi lo ha in condivisione con il livello
-**Scrittura** o più alto. Chi può solo vedere o commentare non le vede. I file del [Vault](help:savdrive/vault) non hanno
-versioni.
+**Scrittura** o più alto. Chi può solo vedere o commentare non le vede.
+
+## Nel Vault
+
+Anche i file del [Vault](help:savdrive/vault) hanno versioni: quando carichi un file con lo stesso nome e scegli
+**Sostituisci**, il contenuto di prima resta come versione, cifrato come il file (anche il suo nome). Le apri dallo stesso
+menu [[more]] › [[icon:file-clock|Versioni]], con il Vault aperto: si guardano, si scaricano e si ripristinano decifrate
+nel tuo browser. Valgono le stesse regole (30 giorni, al massimo 50, quelle tenute per sempre), e contano anche nel limite
+del Vault. Non c’è un cestino: una versione eliminata sparisce subito. **Elimina le versioni** in Impostazioni non tocca
+quelle del Vault.

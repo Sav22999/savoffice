@@ -29,6 +29,8 @@
  * vault_passkeys  the passkeys that open the Vault besides the PIN: the master key wrapped with a secret only each of them
  *              gives in the browser (lib/vault.php); they go with the Vault (vault_keys)
  * vault_nodes  files and folders of the Vault, names encrypted in the browser (meta); the files on disk are encrypted too
+ * vault_versions  the earlier contents of a file of the Vault (lib/vault.php): its meta (name, type, own key: encrypted) and
+ *              its encrypted bytes, as the versions of the drive; on vault_nodes: ver, ver_from
  * temp_links   temporary links (lib/temp.php): a token anyone can open until expires_at, with an optional password,
  *              limit of downloads, notice to the owner at each download and message; ready = 0 while its files upload
  * temp_items   what a temporary link gives: a file or folder of the drive (node_id, it stays when the link ends) or a
@@ -270,6 +272,24 @@ function schema_statements(string $p): array
             " . $fk('ver_node', 'node_id', 'nodes') . ",
             " . $fk('ver_user', 'user_id', 'users') . "
         ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}vault_versions` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `node_id` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `n` INT UNSIGNED NOT NULL,
+            `meta` TEXT NOT NULL,
+            `size` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            `bkey` CHAR(32) NOT NULL,
+            `made_at` DATETIME NOT NULL,
+            `restored_from` INT UNSIGNED NULL,
+            `keep_it` TINYINT(1) NOT NULL DEFAULT 0,
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_node` (`node_id`, `n`),
+            KEY `ix_user` (`user_id`),
+            KEY `ix_old` (`keep_it`, `created_at`),
+            " . $fk('vv_node', 'node_id', 'vault_nodes') . ",
+            " . $fk('vv_user', 'user_id', 'users') . "
+        ) $e",
         "CREATE TABLE IF NOT EXISTS `{$p}dav_keys` (
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             `user_id` INT UNSIGNED NOT NULL,
@@ -328,6 +348,8 @@ function install_schema(PDO $pdo, string $prefix): void
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}nodes` LIKE 'link_by'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}nodes` ADD COLUMN `link_by` VARCHAR(80) NULL AFTER `created_by`");
     // the versions of a file (lib/versions.php): its number, when and by whom its content was made, restored from which
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}nodes` LIKE 'ver'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}nodes` ADD COLUMN `ver` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `modified_at`, ADD COLUMN `ver_at` DATETIME NULL AFTER `ver`, ADD COLUMN `ver_by` INT UNSIGNED NULL AFTER `ver_at`, ADD COLUMN `ver_from` INT UNSIGNED NULL AFTER `ver_by`");
+    // the versions of a file of the Vault (lib/vault.php): its number, restored from which
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}vault_nodes` LIKE 'ver'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}vault_nodes` ADD COLUMN `ver` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `bkey`, ADD COLUMN `ver_from` INT UNSIGNED NULL AFTER `ver`");
     // a replacement chosen by a person (always a new version) or an app saving it (close saves make one version)
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}uploads` LIKE 'ver_new'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}uploads` ADD COLUMN `ver_new` TINYINT(1) NOT NULL DEFAULT 0 AFTER `replace_id`");
     // people on a schedule: who waits for the start of their level, and the end of a level (../../identity/share-plans.php)

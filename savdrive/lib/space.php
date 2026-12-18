@@ -157,6 +157,8 @@ function savspace_apps(string $email): array
     $drive += $st ? (int)$st->fetchColumn() : 0;
     $st = savspace_q('SELECT COALESCE(SUM(w.size),0) FROM `{p}versions` w JOIN `{p}users` u ON u.id = w.user_id WHERE u.email = ?', [$email]); // the earlier versions of the files (lib/versions.php)
     $drive += $st ? (int)$st->fetchColumn() : 0;
+    $st = savspace_q('SELECT COALESCE(SUM(w.size),0) FROM `{p}vault_versions` w JOIN `{p}users` u ON u.id = w.user_id WHERE u.email = ?', [$email]); // and of the files of the Vault
+    $drive += $st ? (int)$st->fetchColumn() : 0;
     $st = savspace_q('SELECT COALESCE(SUM(p.size),0) FROM `{p}uploads` p JOIN `{p}users` u ON u.id = p.user_id WHERE u.email = ? AND p.expires_at > UTC_TIMESTAMP()', [$email]);
     $drive += $st ? (int)$st->fetchColumn() : 0;
     // the files uploaded only for a temporary link, while it lasts

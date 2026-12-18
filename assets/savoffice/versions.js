@@ -9,14 +9,17 @@
  *   lang      () => 'it' | 'en'
  *   api       (r, body, query) => the answer of SavDrive (the app's own, with its token)
  *   url       (id, v, inline, thumb) => the address of a version (api file.version)
- *   current   (x, at) => the address of the small picture of the file itself, or ''
+ *   current   (x, at) => the address of the small picture of the file itself, or '' (or a promise of it)
+ *   small     (v) => the small picture of a version, or a promise of it, or '' (optional: otherwise the server's, or the
+ *             image itself when it is small)
  *   kind      ({name, mime}) => {ic}: the icon of a kind of file
- *   look      (file, bar): shows a version (file: {id, name, mime, size, updated, src, small}); bar(close) gives what goes
+ *   look      (file, bar, v): shows a version (file: {id, name, mime, size, updated, src, small}); bar(close) gives what goes
  *             under it (what it is, Restore, Download)
- *   down      (item) => downloads {name, url, size, mime}
+ *   down      (item, v) => downloads {name, url, size, mime}
  *   changed   (answer of version.restore | version.delete, restored) after a restore (the file has another content) or a
  *             delete (the space changed)
  *   live      false: the file is in the trash
+ *   vault     true: a file of the Vault (only an upload with the same name replaces it)
  */
 const TEXT = {
   versions_of: ['Versions of “{name}”', 'Versioni di «{name}»'],
@@ -25,6 +28,7 @@ const TEXT = {
   list: ['Versions', 'Versioni'], current: ['Current', 'Attuale'], by: ['by {name}', 'di {name}'], from: ['restored from v{n}', 'ripristinata dalla v{n}'],
   until: ['goes on {date}', 'scade il {date}'], kept: ['Kept for ever', 'Tenuta per sempre'],
   none: ['No earlier versions yet', 'Ancora nessuna versione precedente'],
+  none_vault: ['When this file is replaced by an upload with the same name, what it had stays here, encrypted as the file.', 'Quando questo file viene sostituito da un caricamento con lo stesso nome, il contenuto di prima resta qui, cifrato come il file.'],
   none_t: ['When this file is replaced (by an upload, an app saving it, Finder or Explorer, an edit), what it had stays here.', 'Quando questo file viene sostituito (da un caricamento, da un’app che lo salva, dal Finder o da Esplora file, da una modifica), il contenuto di prima resta qui.'],
   look: ['Preview', 'Anteprima'], download: ['Download', 'Scarica'], more: ['More', 'Altro'], close: ['Close', 'Chiudi'], cancel: ['Cancel', 'Annulla'],
   restore: ['Restore', 'Ripristina'], restore_q: ['Restore v{n}?', 'Ripristinare la v{n}?'],
@@ -46,6 +50,14 @@ export function versionsDialog(x, o) {
   const when = (iso) => (iso ? new Date(iso).toLocaleString(o.lang(), { dateStyle: 'medium', timeStyle: 'short' }) : '—');
   const day = (iso) => new Date(iso).toLocaleDateString(o.lang(), { dateStyle: 'medium' });
   const pic = (url, k) => h('img', { src: url, alt: '', loading: 'lazy', onerror: (e) => e.currentTarget.replaceWith(icon(k.ic)) });
+  // a small picture given at once, or later (made in the browser): the icon of the kind meanwhile
+  const art = (s, k) => {
+    if (!s) return icon(k.ic);
+    if (typeof s === 'string') return pic(s, k);
+    const el = icon(k.ic);
+    Promise.resolve(s).then((u) => { if (u && el.parentNode) el.replaceWith(pic(u, k)); }, () => {});
+    return el;
+  };
   let live = o.live !== false;
 
   const box = h('div.verbox', h('sav-skeleton', { shape: 'rect', style: 'height:6rem' }));
@@ -56,18 +68,18 @@ export function versionsDialog(x, o) {
     live = live && !r.trashed;
     const c = r.current, kx = o.kind(x), small0 = o.current?.(x, c.at) || '';
     const cur = h('li.verrow.vercur',
-      h('span.veric', small0 ? pic(small0, kx) : icon(kx.ic)),
+      h('span.veric', art(small0, kx)),
       h('div.vertx', h('b', `v${c.n}`, ' ', h('sav-badge', { variant: 'primary', appearance: 'soft', pill: true }, w('current'))),
         h('small', [when(c.at), c.by ? w('by', { name: c.by }) : '', bytes(c.size), c.from ? w('from', { n: c.from }) : ''].filter(Boolean).join(' · '))));
     const rows = r.versions.map((v) => {
       const src = o.url(x.id, v.id, true);
       const k = o.kind({ name: v.name || x.name, mime: v.mime });
       // its small picture, if the server made one; a small image is its own picture
-      const small = v.thumb ? o.url(x.id, v.id, false, true) : /^image\/(png|jpeg|gif|webp|avif)$/.test(v.mime) && v.size <= 3e6 ? src : '';
+      const small = o.small ? o.small(v) : v.thumb ? o.url(x.id, v.id, false, true) : /^image\/(png|jpeg|gif|webp|avif)$/.test(v.mime) && v.size <= 3e6 ? src : '';
       const look = () => o.look({ id: `${x.id}@${v.id}`, name: versionName(v.name || x.name, v.n), mime: v.mime, size: v.size, updated: v.replaced, src, small },
         (close) => [h('small.muted', `v${v.n} · ${when(v.at)}${v.by ? ' · ' + w('by', { name: v.by }) : ''} · ${bytes(v.size)}`), h('span.grow'),
           live ? h('sav-button', { size: 'sm', icon: 'rotate-ccw', variant: 'primary', appearance: 'solid', onclick: () => { close(); restore(v); } }, w('restore')) : null,
-          h('sav-button', { size: 'sm', icon: 'download', appearance: 'outline', variant: 'neutral', onclick: () => get(v) }, w('download'))]);
+          h('sav-button', { size: 'sm', icon: 'download', appearance: 'outline', variant: 'neutral', onclick: () => get(v) }, w('download'))], v);
       const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: w('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => [
         ['eye', w('look'), look],
         ['download', w('download'), () => get(v)],
@@ -77,16 +89,16 @@ export function versionsDialog(x, o) {
         live ? ['trash', w('delete'), () => remove(v), { danger: true }] : null,
       ].filter(Boolean), { placement: 'bottom-end', label: `v${v.n}` });
       return h('li.verrow',
-        h('button.veric', { type: 'button', title: w('look'), 'aria-label': `${w('look')} v${v.n}`, onclick: look }, small ? pic(small, k) : icon(k.ic)),
+        h('button.veric', { type: 'button', title: w('look'), 'aria-label': `${w('look')} v${v.n}`, onclick: look }, art(small, k)),
         h('div.vertx', h('b', `v${v.n}`, v.keep ? [' ', h('sav-badge', { variant: 'success', appearance: 'soft', pill: true }, w('kept'))] : null),
           h('small', [when(v.at), v.by ? w('by', { name: v.by }) : '', bytes(v.size), v.from ? w('from', { n: v.from }) : '', !v.keep && v.until ? w('until', { date: day(v.until) }) : ''].filter(Boolean).join(' · '))),
         live ? iconBtn('rotate-ccw', w('restore'), () => restore(v)) : null,
         more);
     });
     put(box, h('p.muted.small.verintro', w(live ? 'intro' : 'intro_trash', { days: r.days, max: r.max })), h('ul.verlist', { 'aria-label': w('list') }, cur, rows),
-      rows.length ? null : empty('file-clock', w('none'), w('none_t')));
+      rows.length ? null : empty('file-clock', w('none'), w(o.vault ? 'none_vault' : 'none_t')));
   };
-  const get = (v) => o.down({ name: versionName(v.name || x.name, v.n), url: o.url(x.id, v.id), size: v.size, mime: v.mime });
+  const get = (v) => o.down({ name: versionName(v.name || x.name, v.n), url: o.url(x.id, v.id), size: v.size, mime: v.mime }, v);
   const restore = async (v) => {
     if (!(await confirm(w('restore_q', { n: v.n }), w('restore_t', { n: v.n }), w('restore'), false))) return;
     try {

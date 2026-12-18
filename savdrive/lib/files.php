@@ -404,6 +404,7 @@ function delete_nodes_forever(int $uid, array $ids): int
 function purge_old(int $limit = 20): void
 {
     version_purge($limit * 10);
+    vault_version_purge($limit * 10);
     $st = db()->prepare('SELECT id, user_id FROM ' . t('nodes') . ' WHERE trash_root = 1 AND trashed_at < ? LIMIT ' . (int)$limit);
     $st->execute([gmdate('Y-m-d H:i:s', time() - TRASH_DAYS * 86400)]);
     foreach ($st->fetchAll() as $r) delete_nodes_forever((int)$r['user_id'], [(int)$r['id']]);

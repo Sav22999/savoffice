@@ -298,7 +298,9 @@ export async function getFile(x, { onProgress, signal } = {}) {
   if (!x.key || !x.seg) throw Object.assign(new Error('vault_corrupt'), { code: 'vault_corrupt' });
   V.busy++;
   try {
-    const res = await C.request(`${C.base}?r=vault.get&id=${encodeURIComponent(x.id)}`, { credentials: 'same-origin', cache: 'no-store', signal });
+    // a version (x.of: its file, x.version: its id) has its own address
+    const url = x.version ? `${C.base}?r=vault.version.get&id=${encodeURIComponent(x.of)}&v=${encodeURIComponent(x.version)}` : `${C.base}?r=vault.get&id=${encodeURIComponent(x.id)}`;
+    const res = await C.request(url, { credentials: 'same-origin', cache: 'no-store', signal });
     if (!res.ok) throw Object.assign(new Error('not_found'), { code: res.status === 404 ? 'not_found' : 'server' });
     const raw = unb64(x.key), key = await fileKey(raw, 'decrypt');
     raw.fill(0);
@@ -332,6 +334,12 @@ const waiting = [];
 const THUMB_MAX = 60e6; // bytes: larger files get no preview (decrypting them all only for a tile would take too long)
 /** Whether a small preview of this file can be made here (a picture or a video it can read). */
 export const canThumb = (x) => x?.kind === 'file' && !x.bad && x.size <= THUMB_MAX && (/^image\/(png|jpeg|gif|webp|avif|bmp)$/.test(x.mime) || canDecode(x.mime, x.name) || /^video\/(mp4|webm|quicktime)$/.test(x.mime));
+/** The small picture of a file forgotten: its content changed (a replacement, a version restored), the same id. */
+export function dropThumb(id) {
+  const u = thumbs.get(id);
+  thumbs.delete(id);
+  if (typeof u === 'string') URL.revokeObjectURL(u);
+}
 /** The preview of a file, made once while the Vault is open (two at a time): an object URL, or null. Never kept on disk. */
 export function thumbOf(x, side = 360) {
   if (!canThumb(x) || !V.K) return Promise.resolve(null);

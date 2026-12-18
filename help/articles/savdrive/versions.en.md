@@ -52,5 +52,13 @@ current version.
 ## Who sees them
 
 The versions are seen and used by who can change the file: you, if it is yours, and the people who have it shared with the
-level **Write** or higher. Who can only view or comment does not see them. The files of the [Vault](help:savdrive/vault)
-have no versions.
+level **Write** or higher. Who can only view or comment does not see them.
+
+## In the Vault
+
+The files of the [Vault](help:savdrive/vault) have versions too: when you upload a file with the same name and choose
+**Replace**, what it had stays as a version, encrypted as the file (its name too). You open them from the same menu
+[[more]] › [[icon:file-clock|Versions]], with the Vault open: they are looked at, downloaded and restored decrypted in your
+browser. The same rules hold (30 days, at most 50, the ones kept for ever), and they count in the limit of the Vault too.
+There is no trash: a version deleted is gone at once. **Delete versions** in Settings does not touch the ones of the
+Vault.

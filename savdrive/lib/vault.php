@@ -22,6 +22,9 @@
  *                browser, after the fingerprint, the face or the PIN of the device (WebAuthn, extension PRF). That secret is
  *                never sent: what is here opens nothing. No answer of a passkey is checked by this server: it opens the key,
  *                it does not sign in
+ *   vault_versions  what a file had before it was replaced (an upload with the same name) or restored, as the versions of the
+ *                drive (lib/versions.php: 30 days, at most 50, kept for ever): its meta and its bytes as they were, still
+ *                encrypted with the key of that content; vault_nodes.ver is the number of the file itself
  *   vault_nodes  files and folders as a tree; meta: the name (and, for a file, its type, size and own key) encrypted
  *                with the master key; size: the bytes kept on disk (encrypted, a little more than the file); a file is
  *                kept as <storage>/<user id>/<bkey> like the others; bkey NULL: an upload still under way
@@ -29,7 +32,8 @@
  * Routes (api/?r=vault.*): vault.state, vault.list, vault.get (GET: the encrypted bytes), vault.setup, vault.rekey,
  * vault.folder, vault.rename, vault.move, vault.delete, vault.upload (then upload.chunk, as every upload), vault.reset,
  * vault.forget, vault.keep, vault.remember, vault.recall, vault.unremember,
- * vault.passkey.add, vault.passkey.remove. Every POST needs X-CSRF-Token and, once the Vault exists, X-Vault-Proof, except:
+ * vault.passkey.add, vault.passkey.remove, vault.supersede, vault.versions, vault.version.get, vault.version.restore,
+ * vault.version.keep, vault.version.delete. Every POST needs X-CSRF-Token and, once the Vault exists, X-Vault-Proof, except:
  *   - vault.forget (PIN and recovery password both lost): with the password of the account it starts a reset that deletes
  *     the Vault after VAULT_RESET_DAYS, unless it is stopped meanwhile (an email at the start and VAULT_REMIND_DAYS before);
  *     a stolen session can never delete the Vault at once
@@ -122,7 +126,7 @@ function vault_bytes(int $uid, bool $withUploads = false): int
     try {
         $st = db()->prepare('SELECT COALESCE(SUM(size),0) FROM ' . t('vault_nodes') . " WHERE user_id = ? AND kind = 'file' AND bkey IS NOT NULL");
         $st->execute([$uid]);
-        $n = (int)$st->fetchColumn();
+        $n = (int)$st->fetchColumn() + vault_version_bytes($uid);
         if ($withUploads) {
             $st = db()->prepare('SELECT COALESCE(SUM(size),0) FROM ' . t('uploads') . ' WHERE user_id = ? AND vault_id IS NOT NULL AND expires_at > ?');
             $st->execute([$uid, now_utc()]);
@@ -205,7 +209,7 @@ function vault_space(array $u): array
     $row->execute([$u['id']]);
     $row = $row->fetch() ?: $u;
     $vq = vault_quota($row);
-    return ['used' => user_used((int)$u['id']), 'quota' => user_quota($row), 'unlimited' => is_unlimited(user_quota($row)), 'parts' => (object)space_parts((int)$u['id']), 'sub' => (object)space_sub((int)$u['id']), 'vault' => vault_bytes((int)$u['id']),
+    return ['used' => user_used((int)$u['id']), 'quota' => user_quota($row), 'unlimited' => is_unlimited(user_quota($row)), 'parts' => (object)space_parts((int)$u['id']), 'sub' => (object)space_sub((int)$u['id']), 'vault' => vault_bytes((int)$u['id']), 'vaultVersions' => vault_version_bytes((int)$u['id']),
         'vaultQuota' => $vq, 'vaultUnlimited' => is_unlimited($vq)]; // vaultQuota: the most the Vault can keep (the admins choose it, never more than the space)
 }
 
@@ -247,8 +251,78 @@ function vault_delete_forever(int $uid, array $ids): void
     $st = db()->prepare('SELECT bkey FROM ' . t('vault_nodes') . " WHERE user_id = ? AND id IN ($in) AND bkey IS NOT NULL");
     $st->execute([$uid]);
     $keys = $st->fetchAll(PDO::FETCH_COLUMN);
+    try { // and their versions (the rows go with the files, by the foreign key)
+        $st = db()->prepare('SELECT bkey FROM ' . t('vault_versions') . " WHERE user_id = ? AND node_id IN ($in)");
+        $st->execute([$uid]);
+        $keys = array_merge($keys, $st->fetchAll(PDO::FETCH_COLUMN));
+    } catch (PDOException $e) { /* before the table of version 23 */
+    }
     db()->prepare('DELETE FROM ' . t('vault_nodes') . ' WHERE user_id = ? AND id IN (' . implode(',', $ids) . ')')->execute([$uid]);
     foreach ($keys as $k) @unlink(blob_path($uid, (string)$k));
+}
+
+/** Bytes the versions of the Vault of an account keep on disk (inside vault_bytes()). */
+function vault_version_bytes(int $uid): int
+{
+    try {
+        $st = db()->prepare('SELECT COALESCE(SUM(size),0) FROM ' . t('vault_versions') . ' WHERE user_id = ?');
+        $st->execute([$uid]);
+        return (int)$st->fetchColumn();
+    } catch (PDOException $e) {
+        return 0; // before the table of version 23
+    }
+}
+
+/** What a file of the Vault has now (a row of vault_nodes, locked) becomes its version, with the number of the file. */
+function vault_version_add(array $n): void
+{
+    db()->prepare('INSERT INTO ' . t('vault_versions') . ' (node_id, user_id, n, meta, size, bkey, made_at, restored_from, created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+        ->execute([$n['id'], $n['user_id'], (int)($n['ver'] ?? 1), $n['meta'], $n['size'], $n['bkey'], $n['updated_at'], $n['ver_from'] ?? null, now_utc()]);
+}
+
+/** The versions of a file beyond VERSION_MAX (the ones kept for ever apart) are deleted: the keys of their bytes, to forget after the commit. */
+function vault_version_trim(int $nodeId): array
+{
+    $st = db()->prepare('SELECT id, bkey FROM ' . t('vault_versions') . ' WHERE node_id = ? AND keep_it = 0 ORDER BY n DESC LIMIT 1000000 OFFSET ' . VERSION_MAX);
+    $st->execute([$nodeId]);
+    $rows = $st->fetchAll();
+    if (!$rows) return [];
+    db()->exec('DELETE FROM ' . t('vault_versions') . ' WHERE id IN (' . implode(',', array_map(fn($r) => (int)$r['id'], $rows)) . ')');
+    return array_column($rows, 'bkey');
+}
+
+/** A version of a file of the Vault (its id, as vault.versions gives it), or 404. */
+function vault_version_of(array $n, $vid): array
+{
+    if (!is_scalar($vid) || !preg_match('/^\d{1,10}$/', (string)$vid)) fail('not_found', 404);
+    $st = db()->prepare('SELECT * FROM ' . t('vault_versions') . ' WHERE id = ? AND node_id = ?');
+    $st->execute([(int)$vid, $n['id']]);
+    $v = $st->fetch();
+    if (!$v) fail('not_found', 404);
+    return $v;
+}
+
+/** The versions of the Vault older than VERSION_DAYS, and not kept for ever, are deleted with their bytes (a few at a time). */
+function vault_version_purge(int $limit = 200): void
+{
+    try {
+        $st = db()->prepare('SELECT id, user_id, bkey FROM ' . t('vault_versions') . ' WHERE keep_it = 0 AND created_at < ? ORDER BY created_at LIMIT ' . (int)$limit);
+        $st->execute([gmdate('Y-m-d H:i:s', time() - VERSION_DAYS * 86400)]);
+    } catch (PDOException $e) {
+        return;
+    }
+    $rows = $st->fetchAll();
+    if (!$rows) return;
+    db()->exec('DELETE FROM ' . t('vault_versions') . ' WHERE id IN (' . implode(',', array_map(fn($r) => (int)$r['id'], $rows)) . ')');
+    foreach ($rows as $r) @unlink(blob_path((int)$r['user_id'], (string)$r['bkey']));
+}
+
+/** A version as the browser gets it: its meta still encrypted (only the browser reads the name, the type and the key). */
+function vault_version_out(array $v): array
+{
+    return ['id' => (string)$v['id'], 'n' => (int)$v['n'], 'meta' => $v['meta'], 'size' => (int)$v['size'], 'at' => iso($v['made_at']), 'replaced' => iso($v['created_at']),
+        'keep' => (bool)$v['keep_it'], 'from' => $v['restored_from'] !== null ? (int)$v['restored_from'] : null,
+        'until' => $v['keep_it'] ? null : iso(gmdate('Y-m-d H:i:s', strtotime($v['created_at'] . ' UTC') + VERSION_DAYS * 86400))];
 }
 
 /** The last piece of an upload of the Vault has arrived (called by upload.chunk, inside its transaction). */
@@ -506,6 +580,105 @@ function vault_route(string $r): void
                 ->execute([$id, $u['id'], $size, $vid, now_utc(), gmdate('Y-m-d H:i:s', time() + UPLOAD_HOURS * 3600)]);
             if (@file_put_contents(storage_dir((int)$u['id']) . "/$id.part", '') === false) throw new RuntimeException('storage not writable');
             send_json(['ok' => true, 'upload' => $id, 'chunk' => CHUNK_BYTES]);
+
+        case 'vault.supersede':
+            // {old, new}: a file just uploaded (new) takes the place of one with the same name (old). The file stays the
+            // one it was (its id, its folder, its albums) with the new content, and what it had becomes its version, as in
+            // the drive; the row of the upload goes, its bytes are the file's now
+            $u = writer();
+            vault_proof($u);
+            $b = body();
+            $uid = (int)$u['id'];
+            $o = vault_node($u, $b['old'] ?? '', 'file');
+            $w = vault_node($u, $b['new'] ?? '', 'file');
+            if ($o['id'] === $w['id']) fail('bad_request', 422);
+            db()->beginTransaction();
+            $st = db()->prepare("SELECT * FROM $T WHERE id IN (?, ?) AND user_id = ? AND kind = 'file' AND bkey IS NOT NULL FOR UPDATE");
+            $st->execute([$o['id'], $w['id'], $uid]);
+            $rows = array_column($st->fetchAll(), null, 'id');
+            $o = $rows[$o['id']] ?? null;
+            $w = $rows[$w['id']] ?? null;
+            if (!$o || !$w) { db()->rollBack(); fail('not_found', 404); }
+            vault_version_add($o);
+            db()->prepare("UPDATE $T SET meta = ?, size = ?, bkey = ?, ver = ?, ver_from = NULL, updated_at = ? WHERE id = ?")
+                ->execute([$w['meta'], $w['size'], $w['bkey'], (int)$o['ver'] + 1, now_utc(), $o['id']]);
+            db()->prepare("DELETE FROM $T WHERE id = ?")->execute([$w['id']]);
+            $gone = vault_version_trim((int)$o['id']);
+            db()->commit();
+            foreach ($gone as $k) @unlink(blob_path($uid, (string)$k));
+            send_json(['ok' => true, 'ver' => (int)$o['ver'] + 1] + vault_space($u));
+
+        case 'vault.versions':
+            // GET id: the earlier contents of a file, newest first (their names and keys encrypted: the browser reads them)
+            $u = reader();
+            $n = vault_node($u, (string)($_GET['id'] ?? ''), 'file');
+            $st = db()->prepare('SELECT * FROM ' . t('vault_versions') . ' WHERE node_id = ? ORDER BY n DESC');
+            $st->execute([$n['id']]);
+            send_json(['ok' => true, 'current' => ['n' => (int)$n['ver'], 'at' => iso($n['updated_at']), 'size' => (int)$n['size'], 'from' => $n['ver_from'] !== null ? (int)$n['ver_from'] : null],
+                'versions' => array_map('vault_version_out', $st->fetchAll()), 'days' => VERSION_DAYS, 'max' => VERSION_MAX]);
+
+        case 'vault.version.get':
+            // GET id, v: the encrypted bytes of a version (only its owner): the browser decrypts them with the key in its meta
+            $u = current_user();
+            if (!$u || $u['status'] !== 'active' || !is_activated($u)) { http_response_code(404); exit; }
+            only('GET');
+            $n = vault_node($u, (string)($_GET['id'] ?? ''), 'file');
+            $v = vault_version_of($n, $_GET['v'] ?? '');
+            stream_file(blob_path((int)$u['id'], (string)$v['bkey']), 'vault-' . $n['uid'] . '-v' . $v['n'] . '.bin', 'application/octet-stream', false);
+
+        case 'vault.version.restore':
+            // {id, v, meta}: the file gets back that content; meta: the one of the version, sealed again in the browser with the
+            // name the file has now. What the file had becomes a version too, and the version restored stays (its bytes are
+            // shared on disk, but they count twice in the space, as in the drive)
+            $u = writer();
+            vault_proof($u);
+            $b = body();
+            $uid = (int)$u['id'];
+            $n = vault_node($u, $b['id'] ?? '', 'file');
+            $v = vault_version_of($n, $b['v'] ?? '');
+            $meta = vault_b64($b, 'meta', VAULT_META_MAX);
+            $row = db()->prepare('SELECT * FROM ' . t('users') . ' WHERE id = ?');
+            $row->execute([$uid]);
+            $row = $row->fetch();
+            $quota = user_quota($row);
+            if (user_used($uid, true) + (int)$v['size'] > $quota) send_json(['ok' => false, 'error' => 'quota', 'used' => user_used($uid), 'quota' => $quota], 413);
+            $vq = vault_quota($row);
+            $vused = vault_bytes($uid, true);
+            if (!is_unlimited($vq) && $vused + (int)$v['size'] > $vq) send_json(['ok' => false, 'error' => 'vault_quota', 'used' => $vused, 'quota' => $vq], 413);
+            $key = version_share($uid, (string)$v['bkey']);
+            db()->beginTransaction();
+            $st = db()->prepare("SELECT * FROM $T WHERE id = ? AND bkey IS NOT NULL FOR UPDATE");
+            $st->execute([$n['id']]);
+            $n = $st->fetch();
+            $st = db()->prepare('SELECT id FROM ' . t('vault_versions') . ' WHERE id = ? FOR UPDATE');
+            $st->execute([$v['id']]);
+            if (!$n || !$st->fetch()) { db()->rollBack(); @unlink(blob_path($uid, $key)); fail('not_found', 404); }
+            vault_version_add($n);
+            db()->prepare("UPDATE $T SET meta = ?, size = ?, bkey = ?, ver = ?, ver_from = ?, updated_at = ? WHERE id = ?")
+                ->execute([$meta, $v['size'], $key, (int)$n['ver'] + 1, $v['n'], now_utc(), $n['id']]);
+            $gone = vault_version_trim((int)$n['id']);
+            db()->commit();
+            foreach ($gone as $k) @unlink(blob_path($uid, (string)$k));
+            send_json(['ok' => true, 'ver' => (int)$n['ver'] + 1] + vault_space($u));
+
+        case 'vault.version.keep':
+            // {id, v, keep}: kept for ever (it never goes and does not count in the most versions of a file), or not any more
+            $u = writer();
+            vault_proof($u);
+            $b = body();
+            $v = vault_version_of(vault_node($u, $b['id'] ?? '', 'file'), $b['v'] ?? '');
+            db()->prepare('UPDATE ' . t('vault_versions') . ' SET keep_it = ? WHERE id = ?')->execute([!empty($b['keep']) ? 1 : 0, $v['id']]);
+            send_json(['ok' => true]);
+
+        case 'vault.version.delete':
+            // {id, v}: at once and for ever, its space freed
+            $u = writer();
+            vault_proof($u);
+            $b = body();
+            $v = vault_version_of(vault_node($u, $b['id'] ?? '', 'file'), $b['v'] ?? '');
+            db()->prepare('DELETE FROM ' . t('vault_versions') . ' WHERE id = ?')->execute([$v['id']]);
+            @unlink(blob_path((int)$u['id'], (string)$v['bkey']));
+            send_json(['ok' => true] + vault_space($u));
 
         case 'vault.get':
             // The encrypted bytes of a file (only its owner): the browser decrypts them

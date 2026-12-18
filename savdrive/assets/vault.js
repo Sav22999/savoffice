@@ -36,7 +36,8 @@ import { kindOf, pickFiles, queueUploads, showSpace, upSteps, walkDrop } from '.
 // the keys, the names and the files (shared with the Vault albums of SavPhotos): ./vaultcore.js
 import * as ui from './ui.js';
 import { vaultUi } from './vaultui.js';
-import { V, vaultSetup, subtle, makeVault, pinWrap, newRecovery, keysOf, masterFrom, masterFromRecovery, seal, nodes, onLock, lock, lockNow, remember as rememberVault, recall, wish, touch, vapi, plain, loadAll as loadCore, kids, inside, pathOf, sendFile, getFile, thumbOf as previewOf, canThumb } from './vaultcore.js';
+import { V, vaultSetup, subtle, makeVault, pinWrap, newRecovery, keysOf, masterFrom, masterFromRecovery, seal, nodes, onLock, lock, lockNow, remember as rememberVault, recall, wish, touch, vapi, plain, loadAll as loadCore, kids, inside, pathOf, sendFile, getFile, thumbOf as previewOf, canThumb, unseal, dropThumb } from './vaultcore.js';
+import { versionsDialog } from '../../assets/savoffice/versions.js';
 
 const AUTO = [5, 10, 30, 60];
 const autoMin = () => (AUTO.includes(prefs().vaultLock) ? prefs().vaultLock : 10);
@@ -47,7 +48,7 @@ const keyUi = vaultUi(ui, { lang: getLang, email: () => S.user?.email || '' });
 let askedKey = false; // asked by itself once, when the page opens; then with its button
 /** The most the Vault can keep (the admins choose it, inside the space of the account), from the last answer that told it. */
 let vq = null;
-const keepLimit = (r) => { if (r && r.vaultQuota !== undefined) vq = { quota: r.vaultQuota, unlimited: !!r.vaultUnlimited, space: r.quota }; };
+const keepLimit = (r) => { if (r && r.vaultQuota !== undefined) vq = { quota: r.vaultQuota, unlimited: !!r.vaultUnlimited, space: r.quota, versions: r.vaultVersions || 0 }; };
 /** The space of the drive shown, and the limit of the Vault kept. */
 const spaceOf = (r) => { keepLimit(r); showSpace(r.used, r.quota, r.parts); };
 /** Every file and folder of the Vault, read again (and the space of the drive shown). */
@@ -55,7 +56,7 @@ async function loadAll() { const r = await loadCore(); spaceOf(r); return r; }
 /** What the Vault keeps against its limit: shown only when the limit is smaller than the space (otherwise the space says it all). */
 function limitBar() {
   if (!capped()) return null;
-  const used = [...nodes.values()].reduce((n, x) => n + (x.kind === 'file' ? x.csize || 0 : 0), 0), pc = vq.quota ? Math.min(100, (used / vq.quota) * 100) : 100;
+  const used = [...nodes.values()].reduce((n, x) => n + (x.kind === 'file' ? x.csize || 0 : 0), vq.versions || 0), pc = vq.quota ? Math.min(100, (used / vq.quota) * 100) : 100;
   const text = t('vault_space', { used: bytes(used), quota: bytes(vq.quota) });
   return h('div.vspace', { title: t('vault_space_t') }, icon('lock'), h('small', text),
     h('sav-progress-bar', { value: Math.max(pc, used ? 1 : 0), max: 100, variant: pc >= 100 ? 'danger' : pc > 85 ? 'warning' : 'primary', 'aria-label': text }));
@@ -404,6 +405,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
     return [x.kind === 'folder' ? ['folder-open', t('open'), () => openItem(x)] : canShow(x) ? ['eye', t('preview'), () => preview(x)] : null,
       x.kind === 'folder' || canShow(x) ? '-' : null, ['pencil', t('rename'), () => rename(x)], ['folder-input', t('move'), () => moveDialog([x.id])],
       '-', x.kind === 'file' ? ['download', t('download'), () => download(x)] : ['download', t('download_zip'), () => downloadZip([x], x.name + '.zip')],
+      x.kind === 'file' ? ['file-clock', t('versions'), () => versions(x)] : null,
       '-', ['trash-2', t('delete_forever'), () => destroy([x.id]), { danger: true }]];
   }
 
@@ -459,7 +461,52 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
       files: [x], source: { blob: getFile },
       info: (f, d) => [h('small.muted', `${bytes(f.size)} · ${t('modified')} ${when(f.updated)}`), h('span.grow'), h('sav-badge', { variant: 'success', appearance: 'soft', pill: true }, icon('lock'), t('vault_local')),
         btn(t('download'), { size: 'sm', icon: 'download', onclick: () => download(f) }), btn(t('delete_forever'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: () => { d.hide(); destroy([f.id]); } })],
-      menu: (f, d) => [['download', t('download'), () => download(f)], '-', ['trash-2', t('delete_forever'), () => { d.hide(); destroy([f.id]); }, { danger: true }], '-', ['x', t('close'), () => d.hide()]],
+      menu: (f, d) => [['download', t('download'), () => download(f)], ['file-clock', t('versions'), () => versions(f)], '-', ['trash-2', t('delete_forever'), () => { d.hide(); destroy([f.id]); }, { danger: true }], '-', ['x', t('close'), () => d.hide()]],
+    });
+  }
+  /**
+   * The versions of a file (vault.versions): the window of the drive, but everything is read here. A version keeps its
+   * name, its type and its own key encrypted (meta), and its bytes encrypted with that key, as they were.
+   */
+  function versions(x) {
+    const files = new Map(); // id of a version -> the version as a file of the Vault (its key, its pieces)
+    const asFile = async (v) => {
+      let m;
+      try { m = await unseal(v.meta); } catch { m = { n: x.name, bad: true }; }
+      const f = { id: `${x.id}@${v.id}`, of: x.id, version: v.id, kind: 'file', parent: null, name: String(m.n || x.name), mime: m.t || '', size: m.s ?? v.size,
+        csize: v.size, seg: m.b, key: m.k, modified: m.m || null, created: v.replaced, updated: v.at, bad: !!m.bad, meta: m };
+      files.set(v.id, f);
+      return f;
+    };
+    versionsDialog(x, {
+      ui, lang: getLang, vault: true,
+      api: async (r, body) => {
+        if (r === 'file.versions') {
+          const a = await vapi('vault.versions', undefined, { id: x.id });
+          const now = nodes.get(x.id);
+          if (now) a.current.size = now.size; // in clear, as the list shows it
+          a.versions = await Promise.all(a.versions.map(async (v) => { const f = await asFile(v); return { ...v, name: f.name, mime: f.mime, size: f.size }; }));
+          return a;
+        }
+        if (r === 'version.restore') {
+          // the content of the version with the name the file has now: its meta sealed again here
+          const f = files.get(body.v), now = nodes.get(x.id);
+          if (!f || f.bad) throw Object.assign(new Error('vault_corrupt'), { code: 'vault_corrupt' });
+          const answer = await vapi('vault.version.restore', { id: x.id, v: body.v, meta: await seal({ ...f.meta, n: now?.name || x.name }) });
+          dropThumb(x.id);
+          await loadAll();
+          if (alive) draw();
+          return answer;
+        }
+        return vapi('vault.' + r, body); // version.keep, version.delete
+      },
+      url: () => '',
+      small: (v) => { const f = files.get(v.id); return canThumb(f) ? previewOf(f, 120) : ''; },
+      current: (y) => { const n = nodes.get(y.id); return canThumb(n) ? previewOf(n) : ''; },
+      kind: kindOf,
+      look: (file, bar, v) => KIT.open({ files: [{ ...files.get(v.id), name: file.name }], index: 0, source: { blob: getFile }, info: (ff, pd) => bar(() => pd.hide()) }),
+      down: (item, v) => { const f = files.get(v.id); down({ name: item.name, size: f.size, mime: f.mime, make: (o) => getFile(f, o) }); },
+      changed: (r) => { if (r?.used !== undefined) spaceOf(r); },
     });
   }
   const nameDialog = (title2, value, ok) => new Promise((res) => {
@@ -567,17 +614,21 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
         if (!old) return base;
         if (plan.files === 'skip') return { ...base, skip: true, note: t('up_skip_there') };
         if (plan.files === 'keep') return { ...base, name: freeName(folder, x.file.name) };
-        // replace: the old one goes for ever once the new one has arrived (the Vault has no trash)
-        return { ...base, opts: { replace: old }, after: (q) => { arrived(q); dropOld(old); } };
+        // replace: once the new one has arrived the file takes its content, and what it had becomes a version
+        return { ...base, opts: { replace: old }, after: (q) => { arrived(q); supersede(old, q.item?.id); } };
       }));
     } catch (e) { if (e.code !== 'cancelled') fail(e); } finally { end(job); }
   }
-  /** A file replaced by one just uploaded: deleted for ever. */
-  async function dropOld(id) {
+  /** A file replaced by one just uploaded: it keeps its id and its place with the new content; what it had becomes a version. */
+  async function supersede(old, id) {
+    if (!id) return;
     try {
-      const r = await vapi('vault.delete', { ids: [id] });
+      const r = await vapi('vault.supersede', { old, new: id });
+      const was = nodes.get(old), now = nodes.get(id);
       nodes.delete(id);
-      if (r.used !== undefined) spaceOf(r);
+      if (now) nodes.set(old, { ...now, id: old, parent: was?.parent ?? now.parent, created: was?.created ?? now.created });
+      dropThumb(old);
+      spaceOf(r);
       if (alive && !sel.size) draw();
     } catch (e) { fail(e); }
   }

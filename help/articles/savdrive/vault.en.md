@@ -54,7 +54,7 @@ From then on, when the Vault has to be opened the passkey is asked at once. If y
 
 - [[new]] in the Vault offers [[new-folder]], [[upload]] and [[upload-folder]]; you can also drop files on the page. They are encrypted before they leave the device.
 - Pictures, videos, music, texts, PDFs and documents (of SavOffice, Word, Excel, PowerPoint…) open in the preview, decrypted in your browser (**Decrypted in this browser**).
-- The [[more]] menu of an item has: **Open** or [[preview]], [[rename]], [[move]], [[download]] (a folder: **Download (ZIP)**, made in the browser, up to 1.5 GB) and [[delete-forever]].
+- The [[more]] menu of an item has: **Open** or [[preview]], [[rename]], [[move]], [[download]] (a folder: **Download (ZIP)**, made in the browser, up to 1.5 GB), for a file [[icon:file-clock|Versions]] (see [Versions of a file](help:savdrive/versions)) and [[delete-forever]].
 
 > [!note]
 > The Vault has no trash: what you delete there is gone at once.

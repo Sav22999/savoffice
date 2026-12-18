@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.36';
+export const VERSION = '1.2.37';
 
 export const CHANGES = [
+  {
+    v: '1.2.37', date: '2026-12-18', items: [
+      ['Versions in the Vault too: a file replaced by an upload with the same name keeps what it had as a version, encrypted as the file, to look at, download or restore in the browser, keep for ever or delete (30 days, at most 50; they count in the limit of the Vault)', 'Versioni anche nel Vault: un file sostituito da un caricamento con lo stesso nome tiene il contenuto di prima come versione, cifrata come il file, da guardare, scaricare o ripristinare nel browser, tenere per sempre o eliminare (30 giorni, al massimo 50; contano nel limite del Vault)'],
+    ],
+  },
   {
     v: '1.2.36', date: '2026-12-18', items: [
       ['Versions: when a file is replaced (an upload, an app saving it, Finder or Explorer) what it had stays as v1, v2, v3…, for 30 days (at most 50), to look at, download, restore, keep for ever or delete; saves close together make one version', 'Versioni: quando un file viene sostituito (un caricamento, un’app che lo salva, il Finder o Esplora file) il contenuto di prima resta come v1, v2, v3…, per 30 giorni (al massimo 50), da guardare, scaricare, ripristinare, tenere per sempre o eliminare; i salvataggi ravvicinati fanno una sola versione'],
