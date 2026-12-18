@@ -246,8 +246,10 @@ export async function openWriter(root, pid, opt = {}) {
     if (k === 'date') return void ed.do(() => document.execCommand('insertText', false, new Date().toLocaleDateString(ed.settings.lang, { day: 'numeric', month: 'long', year: 'numeric' })));
     const o = newObject(k, a, L);
     if (!o) return;
-    ed.insertObject(o, objectWidth(o));
-    if (!mobile()) setTab('format');
+    // a file of another format of SavDrive (an .epub): an object there is only a picture, asked first (SavOffice.driveNeeds)
+    const go = () => { ed.insertObject(o, objectWidth(o)); if (!mobile()) setTab('format'); };
+    if (!window.SavOffice?.driveNeeds) return void go();
+    window.SavOffice.driveNeeds('objects').then((ok) => { if (!ok) return; focusText(); go(); });
   };
   // pictures dropped beside the text (the margins, between the pages) go to the nearest paragraph; other files are not opened by the tab
   desk.addEventListener('dragover', (e) => { if (!W.editable || ![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
@@ -823,7 +825,21 @@ export async function openWriter(root, pid, opt = {}) {
   }
   W.bundle = bundle;
   // SavDrive: the cloud next to the grid of the apps saves this file into the drive (../assets/savoffice/savoffice.js)
-  if (!lim.noDownload) window.SavOffice?.exporter?.({ key: pid, make: async () => { const b = await bundle(); return { blob: await toSavboo(b), name: fileName(b.title, 'savboo') }; } });
+  // a file of another format (an .epub of SavDrive) goes back in its format, written by SavBooks as «Download» writes it;
+  // what it does not keep is said on its button next to the cloud (SavOffice.driveNeeds); an .fb2 is never written
+  const OBJECTS = ['Charts, diagrams and other objects drawn in the book (saved as pictures: they can no longer be edited)', 'Grafici, schemi e altri oggetti disegnati nel libro (si salvano come immagini: non si modificano più)'];
+  const FORMATS = {
+    epub: { name: 'EPUB', lost: { objects: OBJECTS, look: ['The look of the original EPUB: SavBooks writes it with its own pages, styles and cover', 'L’aspetto dell’EPUB originale: SavBooks lo scrive con le sue pagine, i suoi stili e la sua copertina'] } },
+    docx: { name: 'Word', lost: { objects: OBJECTS }, unread: /^word\/(comments|charts\/|embeddings\/|diagrams\/|vbaProject)/i, why: ['comments, charts, embedded objects or SmartArt', 'commenti, grafici, oggetti incorporati o SmartArt'] },
+    odt: { name: 'OpenDocument', lost: { objects: OBJECTS }, unread: /^(Object \d+|ObjectReplacements)\//i, why: ['charts or embedded objects', 'grafici o oggetti incorporati'] },
+  };
+  if (!lim.noDownload) window.SavOffice?.exporter?.({ key: pid, formats: FORMATS, make: async (ext) => {
+    const b = await bundle();
+    if (ext === 'epub') return { blob: await toBookEpub(b), name: fileName(b.title, 'epub') };
+    if (ext === 'docx') return { blob: await (await import('./docx.js')).toDocx(b), name: fileName(b.title, 'docx') };
+    if (ext === 'odt') return { blob: await (await import('./odf.js')).toOdt(b), name: fileName(b.title, 'odt') };
+    return { blob: await toSavboo(b), name: fileName(b.title, 'savboo') };
+  } });
   // a guest: the bar that invites to an account; signing in from it brings this book along (SavOffice.guest)
   if (isGuest) window.SavOffice?.guest?.start?.({ app: 'SavBooks', exportNow: async () => { const b = await bundle(); return { blob: await toSavboo(b), name: fileName(b.title, 'savboo') }; }, signIn: () => { location.hash = '#/signin'; }, signUp: () => { location.hash = '#/signup'; }, dirty: () => guestDirty });
   if (isGuest) setState('guest');

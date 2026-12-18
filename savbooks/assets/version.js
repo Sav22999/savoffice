@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.32';
+export const VERSION = '1.1.33';
 
 export const CHANGES = [
+  {
+    v: '1.1.33', date: '2026-12-18', items: [
+      ['An .epub opened from SavDrive and made into a book to edit is saved back as an EPUB written by SavBooks, only once something changed, and what it had stays among its versions; the button of the format next to the cloud says what it does not keep and converts the book to SavBooks. An .fb2 is never written over', 'Un .epub aperto da SavDrive e trasformato in un libro da modificare si risalva come EPUB scritto da SavBooks, solo quando qualcosa è cambiato, e quello che aveva resta tra le sue versioni; il pulsante del formato accanto alla nuvola dice cosa non conserva e converte il libro in SavBooks. Un .fb2 non viene mai sovrascritto'],
+    ],
+  },
   {
     v: '1.1.32', date: '2026-12-18', items: [
       ['What the administrators do in SavBooks (look at, suspend, restore, decide a report) is written in the log of SavOffice Admin (Settings › SavBooks › Log), kept 7 days', 'Cosa fanno gli amministratori in SavBooks (guardare, sospendere, riattivare, decidere una segnalazione) finisce nel registro di SavOffice Admin (Impostazioni › SavBooks › Registro), tenuto 7 giorni'],
