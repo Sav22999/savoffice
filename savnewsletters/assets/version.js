@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.19';
+export const VERSION = '1.2.20';
 
 export const CHANGES = [
+  {
+    v: '1.2.20', date: '2026-12-18', items: [
+      ['A .savnew of SavDrive opened again opens the newsletter made from it the first time, instead of making another one', 'Un .savnew di SavDrive aperto di nuovo apre la newsletter creata la prima volta, invece di crearne un’altra'],
+    ],
+  },
   {
     v: '1.2.19', date: '2026-12-18', items: [
       ['The admin area of the platform has moved to SavOffice Admin (Settings › SavNewsletters): every group, its newsletters and subscribers, suspend and reactivate; the item of the menu opens it', 'L’area di amministrazione della piattaforma si è spostata in SavOffice Admin (Impostazioni › SavNewsletters): ogni gruppo, le sue newsletter e i suoi iscritti, sospendere e riattivare; la voce del menu la apre'],

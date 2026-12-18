@@ -501,6 +501,7 @@ async function importInto(g, file) {
         const n = await openSavnew(file, g);
         toast(t('savnew_opened'));
         go('#/g/' + g.id + '/n/' + n.id);
+        window.SavOffice?.driveOpened?.(n.id, '#/g/' + g.id + '/n/' + n.id, file); // a file of SavDrive opened again: this newsletter, not another
     } catch (e) {
         failToast(e);
     }
