@@ -359,7 +359,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       help.addEventListener('click', () => pop.hide?.());
       const foot = document.createElement('div');
       foot.className = 'so-foot';
-      const hub = Object.assign(document.createElement('a'), { href: new URL('savoffice/', base).href, textContent: lang ? 'Cos’è SavOffice →' : 'About SavOffice →' });
+      const hub = Object.assign(document.createElement('a'), { href: base.href, textContent: lang ? 'Cos’è SavOffice →' : 'About SavOffice →' });
       if (DESK) {
         hub.textContent = lang ? 'Tutte le app →' : 'All the apps →';
         hub.addEventListener('click', (e) => { e.preventDefault(); pop.hide?.(); DESK.toolbox(); });
