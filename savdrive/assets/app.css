@@ -364,7 +364,7 @@ sav-dialog[no-close]::part(close-button) { display: none; }
 .thead { display: flex; align-items: center; gap: 1rem; min-width: 0; } .tht { min-width: 0; display: grid; gap: .15rem; }
 .tht h1 { font-size: 1.45rem; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; margin: 0; } .tht p { margin: 0; }
 .tbig { --fc: var(--sav-color-primary); width: 3.6rem; height: 3.6rem; flex: none; display: grid; place-items: center; border-radius: 16px; background: color-mix(in oklab, var(--fc) 13%, transparent); color: var(--fc); font-size: 1.8rem; }
-.tmsg { margin: 0; padding: .8rem 1rem; border-left: 3px solid var(--sav-color-primary); background: var(--sav-color-surface-2); border-radius: 0 10px 10px 0; display: grid; gap: .25rem; } .tmsg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tmsg { margin: 0; padding: .8rem 1rem; border-left: 6px solid var(--sav-color-primary); background: var(--sav-color-surface-2); border-radius: 0 10px 10px 0; display: grid; gap: .25rem; } .tmsg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tplist { display: grid; border: 1px solid var(--sav-color-border); border-radius: 12px; overflow: hidden; }
 .tprow { display: flex; align-items: center; gap: .7rem; padding: .5rem .7rem; border-bottom: 1px solid var(--sav-color-border); } .tprow:last-child { border-bottom: 0; } .tprow .tic { font-size: 1.2rem; flex: none; }
 .tpn { flex: 1; min-width: 0; display: grid; } .tpn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }

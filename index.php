@@ -478,7 +478,6 @@ $graph = $legal !== ''
         :root { --sav-color-primary: #6066ef; --sav-color-on-primary: #fff; --sav-font: Inter, system-ui, sans-serif; }
         .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
         .big { display: block; height: 100%; scroll-margin-top: 6rem; --sav-card-padding: 1.3rem; }
-        .big::part(base) { border-top: 4px solid var(--c); }
         .big-shot { position: relative; display: block; padding: 1.4rem 1.4rem 0; overflow: hidden; aspect-ratio: 16 / 11; container-type: inline-size; background: radial-gradient(130% 110% at 0% 0%, color-mix(in oklab, var(--c) 30%, var(--card)), color-mix(in oklab, var(--c) 10%, var(--card)) 70%); }
         .big-desk { display: block; width: 100%; height: auto; border: .75cqi solid #1d1d22; border-radius: 1.6cqi; background: #1d1d22; box-shadow: 0 18px 40px -16px rgb(20 10 30 / .45), 0 0 0 1px light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .14)); transition: transform .35s var(--sav-easing); }
         .big-phone { position: absolute; right: 1rem; bottom: -12%; width: 27cqi; aspect-ratio: 9 / 18; padding: .75cqi; border-radius: 4.2cqi; background: #1d1d22; box-shadow: 0 16px 30px -10px rgb(20 10 30 / .5), 0 0 0 1px light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .14)); transition: transform .35s var(--sav-easing); }
@@ -529,7 +528,7 @@ $graph = $legal !== ''
         }
         /* SavDrive, under the three apps: the drive where their files are born, with what only it does */
         .drive { display: block; margin-top: 1.2rem; scroll-margin-top: 6rem; --sav-card-padding: 0; }
-        .drive::part(base) { border-top: 4px solid var(--c); overflow: hidden; }
+        .drive::part(base) { overflow: hidden; }
         .drive-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
         .drive-text { padding: clamp(1.3rem, 3vw, 2.2rem) clamp(1.3rem, 3vw, 2.2rem) 1.2rem; align-self: center; }
         .drive-foot { padding: 1.2rem clamp(1.3rem, 3vw, 2.2rem) clamp(1.3rem, 3vw, 2.2rem); }

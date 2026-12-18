@@ -134,7 +134,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 
 /* highlights, all together */
 .hlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; }
-.hcard { display: grid; gap: .55rem; align-content: start; padding: 1rem 1.1rem; border-radius: 16px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-left: 4px solid var(--hl); }
+.hcard { display: grid; gap: .55rem; align-content: start; padding: 1rem 1.1rem; border-radius: 16px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-left: 6px solid var(--hl); }
 .hcard blockquote { margin: 0; font: 400 1.02rem/1.55 "Iowan Old Style", Palatino, Georgia, serif; }
 .hc-note { display: flex; gap: .4rem; font-size: .88rem; color: var(--sav-color-text-muted); } .hc-note sav-icon { flex: none; margin-top: .2rem; }
 .hc-src { font-size: .8rem; } .hc-src a { color: inherit; font-weight: 600; text-decoration: none; } .hc-src a:hover { text-decoration: underline; }
@@ -206,9 +206,9 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
 .hlsep { width: 1px; align-self: stretch; margin: .1rem .1rem; background: var(--sav-color-border); }
 .hlcolors { display: flex; gap: .55rem; } .hlmine { display: contents; }
 .hlc.any { display: grid; place-items: center; background: conic-gradient(from 90deg, #e5484d, #f5a524, #30a46c, #0091ff, #8e4ec6, #e5484d); border-color: var(--sav-color-border); color: #fff; font-size: .9rem; } .hlc.any sav-icon { filter: drop-shadow(0 0 1.5px rgb(0 0 0 / .7)); } .hlc.any.on { background: var(--hl); }
-.hlq { margin: 0; padding: .6rem .8rem; border-left: 4px solid var(--hl); background: var(--hlb); border-radius: 6px; font: 400 .98rem/1.5 "Iowan Old Style", Palatino, Georgia, serif; }
+.hlq { margin: 0; padding: .6rem .8rem; border-left: 6px solid var(--hl); background: var(--hlb); border-radius: 6px; font: 400 .98rem/1.5 "Iowan Old Style", Palatino, Georgia, serif; }
 .hpanel { display: grid; gap: .6rem; }
-.hpi { display: grid; gap: .3rem; text-align: left; padding: .7rem .8rem; border: 0; border-left: 4px solid var(--hl); border-radius: 8px; background: var(--sav-color-surface-2); color: inherit; font: inherit; cursor: pointer; } .hpi:hover { background: color-mix(in oklab, var(--hl) 16%, var(--sav-color-surface-2)); } .hpi.lost { opacity: .6; }
+.hpi { display: grid; gap: .3rem; text-align: left; padding: .7rem .8rem; border: 0; border-left: 6px solid var(--hl); border-radius: 8px; background: var(--sav-color-surface-2); color: inherit; font: inherit; cursor: pointer; } .hpi:hover { background: color-mix(in oklab, var(--hl) 16%, var(--sav-color-surface-2)); } .hpi.lost { opacity: .6; }
 .hpq { font: 400 .95rem/1.45 "Iowan Old Style", Palatino, Georgia, serif; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; } .hpn { display: flex; gap: .35rem; font-size: .84rem; color: var(--sav-color-text-muted); } .hpn sav-icon { flex: none; margin-top: .15rem; }
 /* the look (Aa) */
 .look { gap: .9rem; } .fonts sav-radio:nth-child(1) { font-family: "Iowan Old Style", Palatino, Georgia, serif; } .fonts sav-radio:nth-child(3) { font-family: ui-monospace, Menlo, monospace; }

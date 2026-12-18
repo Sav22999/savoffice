@@ -891,9 +891,9 @@ p {
     gap: 2px;
     background: var(--surface-2);
     border-radius: 14px;
-    padding: 12px 14px;
+    padding: 12px 16px;
     font-size: 13px;
-    border-left: 4px solid var(--primary);
+    border-left: 6px solid var(--primary);
 }
 
 .inbox-preview span {

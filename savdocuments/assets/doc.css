@@ -350,7 +350,7 @@
     padding: .7em 1em;
     border-radius: 6px;
     background: #eef4fb;
-    border-left: 4px solid #3b7dbf;
+    border-left: 6px solid #3b7dbf;
 }
 
 .doc .callout[data-k=tip] {
