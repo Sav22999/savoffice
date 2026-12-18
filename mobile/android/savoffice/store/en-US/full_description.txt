@@ -16,6 +16,7 @@ The apps:
 • SavContacts: contacts
 • SavConverter: convert files
 • SavDiagrams: diagrams
+• SavDiary: diary
 • SavDocuments: documents
 • SavDrive: files and folders
 • SavForms: forms

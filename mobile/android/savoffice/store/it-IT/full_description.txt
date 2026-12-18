@@ -16,6 +16,7 @@ Le app:
 • SavContacts: contatti
 • SavConverter: converti i file
 • SavDiagrams: diagrammi
+• SavDiary: diario
 • SavDocuments: documenti
 • SavDrive: file e cartelle
 • SavForms: moduli
