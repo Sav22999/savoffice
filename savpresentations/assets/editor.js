@@ -81,7 +81,24 @@ export async function deckScreen(app, deckId, q) {
   ed.share = () => (deck.guest ? needAccount(t('share')) : shareDialog(deck.uid, deck.title, ed)); // also from the palette (⌘J)
   ed.copyLink = () => copyText(deckUrl(deck.uid));
   // SavDrive: the cloud next to the grid of the apps saves this presentation into the drive (../assets/savoffice/savoffice.js)
-  if (deck.canEdit || deck.meta.opts?.download !== false) window.SavOffice?.exporter?.({ key: localId ? 'l' + localId : deckId, make: async () => ({ blob: await (await import('./files.js')).makeSavpre(ed.deck), name: fileName(ed.deck.title, 'savpre') }) });
+  // a file of another format (a .pptx, an .odp of SavDrive) goes back in its format, as «Download» writes it; what it does
+  // not keep is said on its button next to the cloud and asked before it is used (keeps); a .ppt is never written
+  const PARTS = ['Charts, tables and icons (they become empty boxes)', 'Grafici, tabelle e icone (diventano riquadri vuoti)'], ANIM = ['Animations of the elements', 'Animazioni degli elementi'];
+  // what the reading of a PPTX or an ODP leaves out: written over, the file would lose it
+  const slidesHave = (re, which) => async (names, read) => (await Promise.all(names.filter((n) => which.test(n)).map(read))).some((x) => re.test(x));
+  const FORMATS = {
+    pptx: { name: 'PowerPoint', lost: { parts: PARTS, anim: ANIM },
+      unread: async (names, read) => names.some((n) => /^ppt\/(charts|diagrams|embeddings|comments|vbaProject)/i.test(n)) || slidesHave(/<p:graphicFrame\b|<p:timing\b|<p:transition\b|<mc:AlternateContent\b/, /^ppt\/slides\/slide\d+\.xml$/i)(names, read),
+      why: ['tables, charts, SmartArt, animations or transitions', 'tabelle, grafici, SmartArt, animazioni o transizioni'] },
+    odp: { name: 'OpenDocument', lost: { parts: PARTS, anim: ANIM, trans: ['Transitions between the slides', 'Transizioni tra le diapositive'] },
+      unread: async (names, read) => names.some((n) => /^Object \d+\//i.test(n)) || slidesHave(/<table:table\b|<draw:object\b|<anim:|presentation:transition|smil:type/, /^content\.xml$/)(names, read),
+      why: ['tables, charts, animations or transitions', 'tabelle, grafici, animazioni o transizioni'] },
+  };
+  if (deck.canEdit || deck.meta.opts?.download !== false) window.SavOffice?.exporter?.({ key: localId ? 'l' + localId : deckId, formats: FORMATS, make: async (ext) => {
+    const F = await import('./files.js');
+    if (FORMATS[ext]) return { blob: await F.build(ed.deck, ed.ctx, ext, () => {}), name: fileName(ed.deck.title, ext) };
+    return { blob: await F.makeSavpre(ed.deck), name: fileName(ed.deck.title, 'savpre') };
+  } });
   menu.addEventListener('sav-select', async (e) => {
     try {
       switch (e.detail.value) {
@@ -373,9 +390,11 @@ export async function deckScreen(app, deckId, q) {
       const r = await pickMedia(kind === 'sheet' ? 'sheets' : kind, { sheets: true });
       if (r?.t === 'image') ed.insertImage(r.m, p);
       else if (r?.t === 'video') ed.insertVideo(r.v, p);
-      else if (r?.t === 'sheet') { const part = sheetPart(r.x); put({ ...part, ...(part.t === 'table' ? centered(Math.min(ed.ctx.W * .86, Math.max(360, 170 * part.cells[0].length) * s), Math.min(ed.ctx.H * .8, 46 * part.cells.length * s), p) : centered(620 * s, 360 * s, p)) }); }
+      else if (r?.t === 'sheet' && (!window.SavOffice?.driveNeeds || await window.SavOffice.driveNeeds('parts'))) { const part = sheetPart(r.x); put({ ...part, ...(part.t === 'table' ? centered(Math.min(ed.ctx.W * .86, Math.max(360, 170 * part.cells[0].length) * s), Math.min(ed.ctx.H * .8, 46 * part.cells.length * s), p) : centered(620 * s, 360 * s, p)) }); }
       return;
     }
+    // charts, tables and icons do not reach a .pptx or an .odp of SavDrive: asked first (SavOffice.driveNeeds)
+    if (['chart', 'table', 'icon'].includes(kind) && window.SavOffice?.driveNeeds && !(await window.SavOffice.driveNeeds('parts'))) return;
     if (kind === 'chart' && a === 'map') return put({ t: 'chart', ct: 'map', chart: { labels: ['IT', 'FR', 'DE', 'ES', 'US', 'BR', 'IN', 'JP', 'AU'], series: [{ name: t('series') + ' A', values: [52, 31, 44, 24, 60, 18, 38, 26, 12] }] }, ...centered(760 * s, 400 * s, p) });
     if (kind === 'chart' && a === 'funnel') return put({ t: 'chart', ct: 'funnel', chart: { labels: [1, 2, 3, 4].map((n) => t('quarter') + n), series: [{ name: t('series') + ' A', values: [100, 62, 38, 21] }] }, ...centered(560 * s, 360 * s, p) });
     if (kind === 'chart') return put({ t: 'chart', ct: a || 'bar', chart: sampleChart({ labels: [1, 2, 3, 4].map((n) => t('quarter') + n), a: t('series') + ' A', b: t('series') + ' B' }), ...centered(620 * s, 360 * s, p) });

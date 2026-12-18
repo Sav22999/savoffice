@@ -38,7 +38,7 @@ export async function makeSavpre(deck) {
   return zip([['mimetype', 'application/vnd.savpresentations', { store: true }], ['deck.json', JSON.stringify(json)], ...[...media.values(), ...videos.values()].map((m) => ['media/' + m.name, m.blob])], 'application/vnd.savpresentations');
 }
 
-async function build(deck, ctx, kind, onProgress) {
+export async function build(deck, ctx, kind, onProgress) {
   if (kind === 'pdf') return (await import('./export-pdf.js')).exportPdf(deck, ctx, { onProgress });
   if (kind === 'pptx') return (await import('./export-pptx.js')).exportPptx(deck, ctx, await loadMedia(deck));
   if (kind === 'odp') return (await import('./export-odp.js')).exportOdp(deck, ctx, await loadMedia(deck));
