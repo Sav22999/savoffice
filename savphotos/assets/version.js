@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.8';
+export const VERSION = '1.3.9';
 export const CHANGES = [
+  {
+    v: '1.3.9', date: '2026-12-18', items: [
+      ['When you replace a photo (Replace the original in the editor, an upload of one already there) the switch «Keep what it had as a version» chooses whether what it was stays as a version or is deleted at once; an “i” tells what versions are. How it starts is in Settings › Photos', 'Quando sostituisci una foto (Sostituisci l’originale nell’editor, un caricamento di una già presente) l’interruttore «Tieni il contenuto di prima come versione» sceglie se com’era resta come versione o viene eliminata subito; una «i» spiega che cos’è il versionamento. Come parte si sceglie in Impostazioni › Foto'],
+    ],
+  },
   {
     v: '1.3.8', date: '2026-12-18', items: [
       ['Versions: when a photo is edited or replaced, what it was stays as v1, v2, v3… for 30 days (at most 50), to look at, download, restore, keep for ever or delete (the menu of the photo, Versions)', 'Versioni: quando una foto viene modificata o sostituita, com’era prima resta come v1, v2, v3… per 30 giorni (al massimo 50), da guardare, scaricare, ripristinare, tenere per sempre o eliminare (il menu della foto, Versioni)'],

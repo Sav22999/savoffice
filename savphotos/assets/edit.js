@@ -9,6 +9,7 @@
  *   editPhoto(x, {saved}): the editor; saved({id, replaced}) once it is saved.
  */
 import { errText } from './ui.js';
+import { prefs } from './account.js';
 import { S, api, fileUrl, request, toBase64, upload, uploadOne } from './store.js';
 import { canDecode } from '../../assets/savoffice/decode.js';
 
@@ -19,10 +20,12 @@ export const canEdit = (x) => !!x && (x.video ? /^video\//.test(x.mime || '') : 
 export async function editPhoto(x, { saved } = {}) {
   const open = (signal) => request(fileUrl(x.id, true), { credentials: 'same-origin', cache: 'no-store', signal: signal || undefined });
   const save = (r) => keep(x, r, saved);
-  if (x.video) return (await import('../../assets/savoffice/videoedit.js')).editVideo({ name: x.name, mime: x.mime, size: x.size || 0, src: fileUrl(x.id, true), open, save, errText });
-  return (await import('../../assets/savoffice/photoedit.js')).editImage({ name: x.name, mime: x.mime, open, save, errText });
+  if (x.video) return (await import('../../assets/savoffice/videoedit.js')).editVideo({ name: x.name, mime: x.mime, size: x.size || 0, src: fileUrl(x.id, true), open, save, errText, version: keepOn() });
+  return (await import('../../assets/savoffice/photoedit.js')).editImage({ name: x.name, mime: x.mime, open, save, errText, version: keepOn() });
 }
 
+/** How the switch «Keep what it had as a version» starts when the original is replaced (Settings › Photos). */
+const keepOn = () => ({ on: prefs().keepVersions !== false });
 /** The edited file into SavDrive: over the original, or next to it; then what SavPhotos knows of it (date, size, small picture). */
 async function keep(x, r, saved) {
   const it = (await api('photos.item', undefined, { id: x.id }).catch(() => null))?.item;
@@ -34,7 +37,7 @@ async function keep(x, r, saved) {
   let id;
   if (r.replace) {
     // over the original: its name, folder, albums and star stay
-    const u = await upload(file, null, { ...sent, replace: x.id });
+    const u = await upload(file, null, { ...sent, replace: x.id, version: r.version });
     id = u.item?.id || x.id;
     await added(id);
   } else {

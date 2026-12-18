@@ -52,7 +52,7 @@ To go back to the video you started from press [[icon:rotate-ccw|Start again]].
 ## Save
 
 - [[icon:copy-plus|Save as a copy]] (the default choice): the edited video is saved next to the original, with *(edited)* in its name. The original stays as it is.
-- [[icon:save|Replace the original]]: the edited video takes the place of the one before, with the same name, the same albums and the same star. SavPhotos asks you first. The video as it was stays among its [versions](help:savphotos/versions) for 30 days.
+- [[icon:save|Replace the original]]: the edited video takes the place of the one before, with the same name, the same albums and the same star. SavPhotos asks you first: with **Keep what it had as a version** on, the video as it was stays among its [versions](help:savphotos/versions) for 30 days; off, it is deleted.
 
 While it works, the window says where it has got to (**Trimming the video…**, **Changing the sound…**, **Writing the video again: this is the slow part…**, **Saving…**). Keep it open until it has finished; **Cancel** stops it. The first time it downloads the video engine (32 MB), then keeps it on the device.
 

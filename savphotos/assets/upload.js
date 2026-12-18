@@ -101,7 +101,7 @@ export async function startUpload(items, album = null) {
     if (topThere.length || have.size) {
       look.note = t('up_look_ask');
       draw();
-      plan = await askClash({ h, put, dialog, t }, topThere, () => media.filter((x, i) => have.has(i)).map(keyOf), CLASH);
+      plan = await askClash({ h, put, dialog, t }, topThere, () => media.filter((x, i) => have.has(i)).map(keyOf), clashOpts());
       stop();
       if (!plan) { prepDone(look, t('cancelled'), 'error'); return; } // Cancel: nothing of these travels
     }
@@ -132,7 +132,7 @@ export async function startUpload(items, album = null) {
     }
     stop();
     const into = album ? Promise.resolve(album) : null;
-    addEntries(j, media.map(({ file, folder }) => ({ file, folder: album ? null : folder, albumP: into || (folder ? albums[folder] : null), dup: plan?.files || null, state: 'wait', sent: 0, err: null, id: null, checked: false, claimed: false, abort: new AbortController() })));
+    addEntries(j, media.map(({ file, folder }) => ({ file, folder: album ? null : folder, albumP: into || (folder ? albums[folder] : null), dup: plan?.files || null, keepVer: plan ? plan.version : undefined, state: 'wait', sent: 0, err: null, id: null, checked: false, claimed: false, abort: new AbortController() })));
   } catch (e) {
     if (look.state === 'prep') prepDone(look, e.code === 'cancelled' ? t('cancelled') : errText(e), 'error');
     if (e.code !== 'cancelled') toast(errText(e), 'danger');
@@ -140,6 +140,8 @@ export async function startUpload(items, album = null) {
 }
 /** The words of the question for SavPhotos (the others are its keys clash_*). */
 const CLASH = { replaceT: 'dup_replace_t', skip: 'dup_skip', skipT: 'dup_skip_t' };
+/** The question, with the switch «Keep what it had as a version» under Replace, as the settings say it starts. */
+const clashOpts = () => ({ ...CLASH, version: { on: prefs().keepVersions !== false } });
 /** A row of the panel for a step before the photos travel (looking at what is there, an album). */
 function prep(j, ic, name, note) { const p = { key: 'r' + ++keyN, icon: ic, name, note, state: 'prep' }; j.preps.push(p); draw(); return p; }
 const prepDone = (p, note, state = 'done') => { p.state = state; p.note = note; draw(); };
@@ -265,12 +267,14 @@ async function checked(j, e) {
         // what to do with them, with the question of every upload (the choice holds for those found later too)
         const open = r.have.filter((k) => !batch[k].dup && !j.dup);
         if (open.length) {
-          j.dup = (await askClash({ h, put, dialog, t }, [], () => open.map((k) => batch[k].file.name), CLASH))?.files || null;
+          const a = await askClash({ h, put, dialog, t }, [], () => open.map((k) => batch[k].file.name), clashOpts());
+          j.dup = a?.files || null;
+          j.keepVer = a?.version;
           if (!j.dup) { j.ctrl.abort(); throw Object.assign(new Error('aborted'), { code: 'aborted' }); } // Cancel: the backup stops
         }
         for (const k of r.have) {
           const x = batch[k], id = r.ids?.[k] || null, dup = x.dup || j.dup;
-          if (dup === 'skip' || !id) { x.state = 'skip'; x.id = id; } else if (dup === 'replace') x.replace = id; // keep: sent as a new photo
+          if (dup === 'skip' || !id) { x.state = 'skip'; x.id = id; } else if (dup === 'replace') { x.replace = id; if (x.keepVer === undefined) x.keepVer = j.keepVer; } // keep: sent as a new photo
         }
         // photos already in the drive still go into the album of their folder (or the one they were dropped on), now
         const into = new Map();
@@ -319,7 +323,7 @@ async function sendOne(j, e) {
   }
   if (!r) {
     // a big file (or one that replaces the photo already there): in pieces, then its data and its small picture
-    r = await upload(f, e.replace ? null : folder, { signal, replace: e.replace || null, onProgress: (n) => { e.sent = n; draw(); } });
+    r = await upload(f, e.replace ? null : folder, { signal, replace: e.replace || null, version: e.keepVer !== false, onProgress: (n) => { e.sent = n; draw(); } });
     const thumb = small ? await toBase64(small).catch(() => null) : null;
     const a = await api('photos.added', { id: r.item.id, ...meta, thumb }).catch(() => null);
     r.photo = a?.photo;

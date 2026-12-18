@@ -52,7 +52,7 @@ Per tornare al video di partenza premi [[icon:rotate-ccw|Ricomincia]].
 ## Salvare
 
 - [[icon:copy-plus|Salva una copia]] (la scelta di base): il video modificato viene salvato accanto all’originale, con *(modificato)* nel nome. L’originale resta com’è.
-- [[icon:save|Sostituisci l’originale]]: il video modificato prende il posto di quello di prima, con lo stesso nome, gli stessi album e la stessa stella. SavPhotos te lo chiede prima. Il video com’era resta tra le sue [versioni](help:savphotos/versions) per 30 giorni.
+- [[icon:save|Sostituisci l’originale]]: il video modificato prende il posto di quello di prima, con lo stesso nome, gli stessi album e la stessa stella. SavPhotos te lo chiede prima: con **Tieni il contenuto di prima come versione** acceso il video com’era resta tra le sue [versioni](help:savphotos/versions) per 30 giorni, spento viene eliminato.
 
 Mentre lavora, la finestra dice a che punto è (**Accorcio il video…**, **Modifico l’audio…**, **Riscrivo il video: questa è la parte lenta…**, **Salvo…**). Tienila aperta finché non ha finito; **Annulla** lo interrompe. La prima volta scarica il motore video (32 MB), poi lo tiene sul dispositivo.
 

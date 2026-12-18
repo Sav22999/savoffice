@@ -8,7 +8,10 @@ keywords: versioni, versione precedente, originale, foto originale, ripristinare
 
 Quando una foto o un video viene sostituito, com’era prima non si perde: resta come **versione**, per 30 giorni. Succede
 quando salvi una modifica con [[icon:save|Sostituisci l’originale]] (vedi [Modificare una foto](help:savphotos/edit-photo)
-e [Modificare un video](help:savphotos/edit-video)) e quando una foto viene sostituita in SavDrive.
+e [Modificare un video](help:savphotos/edit-video)), quando carichi una foto già presente e scegli **Sostituisci**, e
+quando una foto viene sostituita in SavDrive. Se spegni **Tieni il contenuto di prima come versione** (c’è una [[icon:info|i]]
+che lo spiega), com’era viene eliminata subito; come parte l’interruttore si sceglie in
+[Impostazioni](help:savphotos/settings) › **Foto**.
 
 Apri la foto, premi [[more]] e scegli [[icon:file-clock|Versioni]] (c’è anche nel clic destro sulla foto). Vedi la
 versione **Attuale** e, sotto, le precedenti con la loro miniatura. Per ognuna:

@@ -24,7 +24,9 @@ export function settingsScreen(root, want = '') {
   const photos = () => section(t('s_photos'), t('s_source_t'),
     row(t('s_source'), p.source !== 'all' ? t('s_folder_t') : t('s_all_t'), select(null, [['folder', t('s_folder')], ['all', t('s_all')]], p.source === 'all' ? 'all' : 'folder', (v) => save({ source: v }), { ...md, 'aria-label': t('s_source') })),
     row(t('grid_size'), t('s_size_t'), select(null, [['s', t('size_s')], ['m', t('size_m')], ['l', t('size_l')]], p.size || 'm', (v) => save({ size: v }), { ...md, 'aria-label': t('grid_size') })),
-    row(t('file_types'), t('s_types_t'), checks(FMTS, Array.isArray(p.types) ? p.types : FMTS, fmtName, (v) => save({ types: v.length === FMTS.length ? undefined : v }), true)));
+    row(t('file_types'), t('s_types_t'), checks(FMTS, Array.isArray(p.types) ? p.types : FMTS, fmtName, (v) => save({ types: v.length === FMTS.length ? undefined : v }), true)),
+    // how the switch «Keep what it had as a version» starts, when a photo is replaced (../../assets/savoffice/keepver.js)
+    row(t('keep_versions'), t('keep_versions_t'), (() => { const s = h('sav-switch', { checked: p.keepVersions !== false || null, 'aria-label': t('keep_versions') }); s.addEventListener('change', () => save({ keepVersions: !!s.checked }, true)); return s; })()));
 
   /** Checkboxes, one for each kind of file; least: at least one stays on. */
   function checks(keys, on, name, done, least) {

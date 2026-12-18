@@ -21,6 +21,7 @@ L’account è quello di SavDrive: nome, password, spazio ed eliminazione dell�
 - **Quali foto**: **Solo la cartella SavPhotos** (di base: solo quello che hai caricato da qui, così le immagini di documenti e lavoro restano fuori) oppure **Tutto SavDrive** (ogni foto e video, in qualsiasi cartella). Persone e duplicati seguono la stessa scelta.
 - **Dimensione della griglia**: Piccola, Media o Grande.
 - **Tipi di file**: i tipi mostrati tra le foto (JPEG, PNG, GIF, HEIC, WEBP, RAW, Video, Altri); almeno uno resta.
+- **Tieni le versioni quando sostituisci una foto**: come parte l’interruttore **Tieni il contenuto di prima come versione** quando sostituisci una foto o un video (vedi [Versioni di una foto](help:savphotos/versions)).
 
 ### Etichetta del tipo di file
 

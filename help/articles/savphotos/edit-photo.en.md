@@ -60,7 +60,7 @@ To go back to the photo you started from press [[icon:rotate-ccw|Start again]].
 ## Save
 
 - [[icon:copy-plus|Save as a copy]] (the default choice): the edited photo is saved next to the original, in the same folder, with *(edited)* in its name. The original stays as it is.
-- [[icon:save|Replace the original]]: the edited photo takes the place of the one before, with the same name, the same albums and the same star. SavPhotos asks you first (**Replace the original?**). The photo as it was stays among its [versions](help:savphotos/versions) for 30 days.
+- [[icon:save|Replace the original]]: the edited photo takes the place of the one before, with the same name, the same albums and the same star. SavPhotos asks you first (**Replace the original?**): with **Keep what it had as a version** on, the photo as it was stays among its [versions](help:savphotos/versions) for 30 days; off, it is deleted.
 
 An edited JPEG stays a JPEG and keeps its details (date, camera, place); PNG and WebP stay as they are, AVIF and BMP become JPEG, and keep at least the date taken. A very large photo is saved at 16 megapixels at most. After saving, the faces, animals and kinds of the photo are looked for again.
 
