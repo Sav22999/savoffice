@@ -94,22 +94,26 @@ const HAND_PARTS = {
   index: '<rect x="68" y="14" width="10" height="43" rx="5"/>',
   thumb: '<path d="M87 94l13.5-24c3-5 9-6.5 12.5-2.5s3.5 8.5.5 13l-15.5 27z"/>',
 };
-/** The head, the face towards you (so its right side on your left), of nobody in particular. */
+/**
+ * The head, the face towards you (so its right side on your left), of nobody in particular: each part has a shape of its
+ * own (almond eyes with their pupil, a nose, lips, ears like a C, the chin as the bottom of the face), and the brows and
+ * the neck are drawn only as a guide.
+ */
+const M = (d) => `<path transform="matrix(-1 0 0 1 120 0)" d="${d}"/>`; // the same shape on the other side
+const EAR = 'M23 62C16 59 11 64 11 73s5 15 12 12v-6c-3 1-6-2-6-6s3-7 6-6z';
+const EYE = 'M35 63c6-7 16-7 22 0-6 7-16 7-22 0z';
 const HEAD_PARTS = {
-  ear_r: '<ellipse cx="17" cy="72" rx="6.5" ry="13"/>',
-  ear_l: '<ellipse cx="103" cy="72" rx="6.5" ry="13"/>',
-  forehead: '<path d="M37 45c0-16 10-25 23-25s23 9 23 25z"/>',
-  temple_r: '<ellipse cx="29.5" cy="52" rx="5.5" ry="10"/>',
-  temple_l: '<ellipse cx="90.5" cy="52" rx="5.5" ry="10"/>',
-  eye_r: '<ellipse cx="46" cy="61" rx="9" ry="5.5"/>',
-  eye_l: '<ellipse cx="74" cy="61" rx="9" ry="5.5"/>',
-  nose: '<path d="M56.5 68h7l5 23h-17z"/>',
-  cheek_r: '<ellipse cx="37" cy="89" rx="10" ry="9"/>',
-  cheek_l: '<ellipse cx="83" cy="89" rx="10" ry="9"/>',
-  mouth: '<rect x="46" y="100" width="28" height="10" rx="5"/>',
-  chin: '<path d="M46 118h28c-3 10-8 15-14 15s-11-5-14-15z"/>',
+  ear_r: `<path d="${EAR}"/>`,
+  ear_l: M(EAR),
+  forehead: '<path d="M33 42c2-16 13-26 27-26s25 10 27 26c-8-4-17-6-27-6s-19 2-27 6z"/>',
+  eye_r: `<path d="${EYE}"/><circle class="pp" cx="46" cy="63" r="2.6"/>`,
+  eye_l: `${M(EYE)}<circle class="pp" cx="74" cy="63" r="2.6"/>`,
+  nose: '<path d="M57 66h6l2 16c3 1 5 3 4 6-2 3-6 3-9 2-3 1-7 1-9-2-1-3 1-5 4-6z"/>',
+  mouth: '<path d="M45 104c5-4 10-4 15-2 5-2 10-2 15 2-4 7-11 9-15 9s-11-2-15-9z"/>',
+  chin: '<path d="M35 120c10-6 40-6 50 0-2 10-13 18-25 18s-23-8-25-18z"/>', // the bottom of the face, along the jaw
 };
-const HEAD_BASE = '<path class="bbase" d="M60 8c24 0 38 20 38 48v18c0 34-18 64-38 64S22 108 22 74V56C22 28 36 8 60 8z"/>';
+const HEAD_BASE = '<path class="bbase" d="M48 128h24v22H48z"/><path class="bbase" d="M60 8c24 0 38 20 38 48v18c0 34-18 64-38 64S22 108 22 74V56C22 28 36 8 60 8z"/>'
+  + '<path class="bguide" d="M36 54c6-4 14-4 20-1M84 54c-6-4-14-4-20-1"/>';
 
 /**
  * The detail of a part (DETAIL in model.js): a hand or the head, big, its parts to press. o.picked: the parts chosen
@@ -119,7 +123,7 @@ export function detailFigure(top, o = {}) {
   const head = top === 'head', parts = head ? HEAD_PARTS : HAND_PARTS, picked = new Set(o.picked || []);
   const g = Object.entries(parts).map(([k, d]) => `<g class="bp${picked.has(k) ? ' on' : ''}" data-sub="${k}"><title>${t('bd_' + k)}</title>${d}</g>`).join('');
   const inner = head ? HEAD_BASE + g : top === 'hand_r' ? `<g transform="translate(120 0) scale(-1 1)">${g}</g>` : g;
-  const el = h('div.figure.dfig', { class: 'pick', html: `<svg viewBox="0 0 120 ${head ? 142 : 160}" aria-hidden="true" focusable="false">${inner}</svg>` });
+  const el = h('div.figure.dfig', { class: 'pick', html: `<svg viewBox="0 0 120 ${head ? 152 : 160}" aria-hidden="true" focusable="false">${inner}</svg>` });
   if (o.onpart) el.addEventListener('click', (e) => { const p = e.target.closest?.('[data-sub]'); if (p) o.onpart(p.dataset.sub); });
   el.set = (list) => { const s = new Set(list); el.querySelectorAll('[data-sub]').forEach((p) => p.classList.toggle('on', s.has(p.dataset.sub))); };
   return el;

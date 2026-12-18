@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.1';
+export const VERSION = '1.2.2';
 
 export const CHANGES = [
+  {
+    v: '1.2.2', date: '2026-12-18', items: [
+      ['A clearer head: almond eyes, a nose, lips, ears and the chin along the jaw, recognised at once; only the main parts (forehead, eyes, ears, nose, mouth, chin, back of the head): a temple chosen before is now the forehead, a cheek the whole head', 'Una testa più chiara: occhi a mandorla, naso, labbra, orecchie e il mento lungo la mascella, riconoscibili subito; solo le parti principali (fronte, occhi, orecchie, naso, bocca, mento, nuca): una tempia scelta prima ora è la fronte, una guancia tutta la testa'],
+    ],
+  },
   {
     v: '1.2.1', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavDiary (Settings › SavDiary: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavDiary (Impostazioni › SavDiary: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],

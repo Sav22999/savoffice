@@ -45,7 +45,9 @@ const PAIRS = { shoulders: ['shoulder_r', 'shoulder_l'], arms: ['arm_r', 'arm_l'
  * never both: a part chosen turns the whole off, and with none chosen the whole is chosen again.
  */
 const HAND = ['thumb', 'index', 'middle', 'ring', 'little', 'palm', 'wrist'];
-export const DETAIL = { head: ['forehead', 'temple_r', 'temple_l', 'eye_r', 'eye_l', 'ear_r', 'ear_l', 'nose', 'cheek_r', 'cheek_l', 'mouth', 'chin', 'nape'], hand_r: HAND, hand_l: HAND };
+export const DETAIL = { head: ['forehead', 'eye_r', 'eye_l', 'ear_r', 'ear_l', 'nose', 'mouth', 'chin', 'nape'], hand_r: HAND, hand_l: HAND };
+/** Parts of the head there were in 1.2.0: a temple is the forehead now, a cheek the whole head. */
+const GONE = { 'head.temple_r': 'head.forehead', 'head.temple_l': 'head.forehead', 'head.cheek_r': 'head', 'head.cheek_l': 'head' };
 /** The part of the figure a choice belongs to ('hand_r.thumb' → 'hand_r'). */
 export const topOf = (b) => String(b).split('.')[0];
 /** Whether a page marked a part of the figure, as a whole or in some of its parts. */
@@ -99,7 +101,7 @@ export function normalise(x) {
     title: str(x.title, 200), text: str(x.text, 200000),
     mood: int(x.mood, 0, 5), emotions: list(x.emotions, 30, 40),
     color: /^#[0-9a-f]{6}$/i.test(x.color || '') ? x.color.toLowerCase() : '',
-    body: [...new Set(list(x.body).flatMap((b) => PAIRS[b] || [b]))].filter(validBody).filter((b, _, all) => b.includes('.') || !all.some((y) => y.startsWith(b + '.'))), energy: int(x.energy, 0, 5),
+    body: [...new Set(list(x.body).flatMap((b) => PAIRS[b] || [GONE[b] || b]))].filter(validBody).filter((b, _, all) => b.includes('.') || !all.some((y) => y.startsWith(b + '.'))), energy: int(x.energy, 0, 5),
     sleep: Number.isFinite(sl) ? sl : null, sleepQ: int(x.sleepQ, 0, 5),
     weather: WEATHER.some((w) => w[0] === x.weather) ? x.weather : '',
     places: list(x.places), geo: geo(x.geo), people: list(x.people), tags: list(x.tags).map((s) => s.replace(/^#/, '')).filter(Boolean),
