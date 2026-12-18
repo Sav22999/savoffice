@@ -13,7 +13,7 @@
  *               nl.submit, nl.withdraw, nl.reschedule, nl.approve, nl.reject, nl.cancel
  * Images:       img.upload, img (public)
  * Public:       pub.subscribe, pub.confirm, pub.unsubscribe, pub.unsubRequest (subscription pages and widget)
- * Master admin: master.overview, master.group, master.status, master.preview
+ * Master admin: master.overview, master.group, master.status, master.preview (asked by SavOffice Admin, ../admin/settings/)
  *
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in). Roles: see lib/groups.php.
  */

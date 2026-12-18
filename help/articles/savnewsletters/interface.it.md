@@ -11,7 +11,7 @@ keywords: home, menu, schede, barra, gruppi, tasto destro, telefono
 - A sinistra il logo di SavNewsletters: riporta alla home.
 - Nella home c'è la casella **Cerca nei tuoi gruppi**, che filtra i gruppi per nome e descrizione.
 - A destra il pulsante [[apps]], per passare alle altre app di SavOffice (vedi [La griglia delle app](help:savoffice/apps-grid)).
-- Infine la tua immagine (o le tue iniziali): apre il menu con [[account]], [[shortcuts]] (vedi [Scorciatoie da tastiera](help:savnewsletters/keyboard-shortcuts)), [[admin]] (solo per gli amministratori della piattaforma) e [[sign-out]].
+- Infine la tua immagine (o le tue iniziali): apre il menu con [[account]], [[shortcuts]] (vedi [Scorciatoie da tastiera](help:savnewsletters/keyboard-shortcuts)), [[admin]] (solo per gli amministratori della piattaforma: apre la sezione di SavNewsletters nelle impostazioni di SavOffice Admin) e [[sign-out]].
 
 ## Il menu laterale
 

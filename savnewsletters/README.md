@@ -66,7 +66,8 @@ the prefix `on_`.
   deletes it).
 - Members are added by email: an existing confirmed account joins at once, anyone else gets an invitation applied when
   they confirm an account with that address (`on_invites`, `accept_invites()`).
-- **Master admins** (`$master_emails` in `credentials.php`) see every group (members, newsletters, subscribers, reasons
+- **Master admins** (`$master_emails` in `credentials.php`), in SavOffice Admin (`../admin/settings/#/savnewsletters`;
+  `#/master` goes there), see every group (members, newsletters, subscribers, reasons
   for leaving) and can suspend it. They never see the SMTP settings: only the sender address, read-only.
 
 ## Newsletters

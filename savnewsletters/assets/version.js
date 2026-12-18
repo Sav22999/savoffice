@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.18';
+export const VERSION = '1.2.19';
 
 export const CHANGES = [
+  {
+    v: '1.2.19', date: '2026-12-18', items: [
+      ['The admin area of the platform has moved to SavOffice Admin (Settings › SavNewsletters): every group, its newsletters and subscribers, suspend and reactivate; the item of the menu opens it', 'L’area di amministrazione della piattaforma si è spostata in SavOffice Admin (Impostazioni › SavNewsletters): ogni gruppo, le sue newsletter e i suoi iscritti, sospendere e riattivare; la voce del menu la apre'],
+    ],
+  },
   {
     v: '1.2.18', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavNewsletters, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavNewsletters, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],

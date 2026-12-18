@@ -11,7 +11,7 @@ keywords: home, menu, tabs, bar, groups, right click, phone
 - On the left, the SavNewsletters logo: it takes you back to the home page.
 - On the home page there is the **Search your groups** box, which filters the groups by name and description.
 - On the right, the [[apps]] button, to switch to the other apps of SavOffice (see [The apps grid](help:savoffice/apps-grid)).
-- Last, your picture (or your initials): it opens the menu with [[account]], [[shortcuts]] (see [Keyboard shortcuts](help:savnewsletters/keyboard-shortcuts)), [[admin]] (only for the platform administrators) and [[sign-out]].
+- Last, your picture (or your initials): it opens the menu with [[account]], [[shortcuts]] (see [Keyboard shortcuts](help:savnewsletters/keyboard-shortcuts)), [[admin]] (only for the platform administrators: it opens the section of SavNewsletters in the settings of SavOffice Admin) and [[sign-out]].
 
 ## The side menu
 

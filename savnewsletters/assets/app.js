@@ -1,12 +1,13 @@
 /**
- * SavNewsletters — the app: accounts, groups and their tabs, the review of proposals, the master admin.
+ * SavNewsletters — the app: accounts, groups and their tabs, the review of proposals. The master admin of the platform
+ * is in SavOffice Admin (../admin/settings/#/savnewsletters).
  *
  * Routes (hash):  #/                     my groups
  *                 #/g/ID[/TAB]           a group: newsletters, subscribers, templates, members, share, settings
  *                 #/g/ID/n/NID           a newsletter: the editor while it is a draft, otherwise its page (preview, review)
  *                 #/g/ID/t/TID           a template of the group in the editor
  *                 #/account              profile, password, delete the account
- *                 #/master[/g/ID]        master admin of the whole platform
+ *                 #/master[/g/ID]        to SavOffice Admin (../admin/settings/#/savnewsletters): the master admin
  * The newsletter editor is assets/editor.js; texts are in assets/i18n.js.
  */
 
@@ -45,7 +46,7 @@ import {
     textarea,
     toast
 } from './ui.js?v=25';
-import {editorView, previewDialog, slotDialog} from './editor.js?v=25';
+import {editorView, slotDialog} from './editor.js?v=25';
 import {registerIcons} from './icons.js?v=25';
 import {heroDeck} from './hero.js?v=25';
 import {openSavnew, pickSavnew, saveSavnew} from './files.js?v=25';
@@ -144,7 +145,8 @@ function route() {
         return groupPage(Number(parts[1]), parts[2] || 'newsletters');
     }
     if (parts[0] === 'account') return accountPage();
-    if (parts[0] === 'master' && S.user.master) return parts[1] === 'g' && parts[2] ? masterGroup(Number(parts[2])) : masterPage();
+    // the master admin of the platform is in SavOffice Admin (../admin/settings/): the menu item and old links go there
+    if (parts[0] === 'master' && S.user.master) return location.replace(`../admin/settings/${getLang() === 'it' ? '?lang=it' : ''}#/savnewsletters${parts[1] === 'g' && parts[2] ? '/groups/g/' + Number(parts[2]) : ''}`);
     return dashboard();
 }
 
@@ -1693,95 +1695,6 @@ function accountPage() {
                 }))),
             del),
     ], {current: 'account'});
-}
-
-// ---------------------------------------------------------------- master admin
-
-async function masterPage() {
-    shell(loading(), {current: 'master'});
-    document.title = t('master') + ' – SavNewsletters';
-    let r;
-    try {
-        r = await api('master.overview');
-    } catch (e) {
-        return failPage(e, '#/', {current: 'master'});
-    }
-    const q = input({type: 'search', size: 'sm', placeholder: t('search_groups'), 'aria-label': t('search_groups')});
-    q.prepend(icon('search', {slot: 'prefix'}));
-    const tbody = h('tbody');
-    const draw = () => {
-        const v = String(q.value || '').toLowerCase();
-        const rows = r.groups.filter((g) => !v || (g.name + ' ' + g.slug + ' ' + (g.ownerEmail || '')).toLowerCase().includes(v));
-        if (!rows.length) return put(tbody, emptyRow(8, v ? t('no_results') : t('no_groups')));
-        put(tbody, rows.map((g) => Object.assign(h('tr', {class: 'click', onclick: () => go('#/master/g/' + g.id)},
-            h('td', h('strong', g.name), h('div.muted.small', g.slug)), h('td', g.owner || '—', h('div.muted.small', g.ownerEmail || '')),
-            h('td', g.fromEmail ? h('span.mono.small', g.fromEmail) : h('span.muted.small', t('not_configured'))),
-            h('td.num', String(g.members)), h('td.num', String(g.subscribers)), h('td.num', String(g.sent)), h('td.num', String(g.upcoming)),
-            h('td', badge(t('gst_' + g.status), g.status === 'active' ? 'success' : 'danger'))), {soMenu: () => openItems('#/master/g/' + g.id)})));
-    };
-    q.addEventListener('input', draw);
-    q.addEventListener('sav-clear', draw);
-    draw();
-    shell([
-        pageHead(t('master_title'), t('master_text')),
-        h('div.stats', stat(t('m_users'), r.totals.users, 'user'), stat(t('m_groups'), r.totals.groups, 'layout-grid'), stat(t('stat_active'), r.totals.subscribers, 'users'), stat(t('m_sent'), r.totals.sent, 'send')),
-        h('div.filters', q),
-        h('sav-table', {hover: true, sortable: true}, h('table', h('thead', h('tr', [t('group'), t('owner'), t('from_email'), t('m_members'), t('m_subs'), t('m_nl_sent'), t('m_upcoming'), t('status')].map((c, i) => h('th', {class: i >= 3 && i <= 6 ? 'num' : null}, c)))), tbody)),
-    ], {current: 'master'});
-}
-
-async function masterGroup(id) {
-    shell(loading(), {current: 'master'});
-    document.title = t('master') + ' – SavNewsletters';
-    let r;
-    try {
-        r = await api('master.group', null, 'group=' + id);
-    } catch (e) {
-        return failPage(e, '#/master', {current: 'master'});
-    }
-    const g = r.group;
-    const toggle = btn(t(g.status === 'active' ? 'suspend' : 'reactivate'), {
-        icon: g.status === 'active' ? 'ban' : 'circle-check', variant: g.status === 'active' ? 'danger' : 'primary', appearance: g.status === 'active' ? 'outline' : 'solid', onclick: async () => {
-            const to = g.status === 'active' ? 'disabled' : 'active';
-            if (to === 'disabled' && !(await confirmDialog(t('suspend_title'), t('suspend_text', {name: g.name}), t('suspend'), true))) return;
-            await api('master.status', {group: g.id, status: to});
-            masterGroup(id);
-        }
-    });
-    const facts = [[t('group_slug'), g.slug], [t('status'), badge(t('gst_' + g.status), g.status === 'active' ? 'success' : 'danger')], [t('from_email'), g.fromEmail ? h('span.mono', g.fromEmail) : t('not_configured')],
-        [t('from_name'), g.fromName || '—'], [t('sub_langs'), g.langs.map((l) => LANG_NAMES[l] || l).join(', ')], [t('timezone'), g.timezone],
-        [t('created'), fmtDate(g.createdAt, g.timezone, false)], [t('subscribe_link'), h('a', {href: g.links.subscribe, target: '_blank'}, g.links.subscribe)]];
-    shell([
-        h('sav-breadcrumb', h('sav-breadcrumb-item', {href: '#/master'}, t('master')), h('sav-breadcrumb-item', g.name)),
-        pageHead(g.name, g.description, toggle),
-        alert(t('master_smtp_note'), 'protected', {icon: 'shield'}),
-        h('div.stats', stat(t('stat_active'), g.subscribers.active, 'users'), stat(t('stat_pending'), g.subscribers.pending, 'clock'), stat(t('stat_unsub'), g.subscribers.unsubscribed, 'ban'), stat(t('m_members'), r.members.length, 'user')),
-        h('div.sgrid',
-            scard('settings', t('general'), null, h('dl.facts', facts.map(([k, v]) => [h('dt', k), h('dd', v)]))),
-            scard('user', t('tab_members'), null, r.members.length ? h('sav-table', h('table', h('tbody', r.members.map((m) => h('tr', h('td', h('strong', m.name), h('div.muted.small', m.email)), h('td', roleBadge(m.role))))))) : h('p.muted.small', t('no_members'))),
-            scard('ban', t('unsub_reasons'), null, r.reasons.length ? h('ul.reasons', r.reasons.map((x) => h('li', h('span', reasonText(x.unsub_reason)), h('strong', String(x.n))))) : h('p.muted.small', t('no_reasons')))),
-        h('h2', t('tab_newsletters')),
-        r.newsletters.length ? h('div.rows', r.newsletters.map((n) => h('sav-card.nlc', {
-                interactive: true, role: 'button', tabindex: 0, onclick: async () => {
-                    try {
-                        previewDialog((await api('master.preview', null, 'id=' + n.id)).html, n.subject);
-                    } catch (e) {
-                        failToast(e);
-                    }
-                }
-            }, h('div.nlc-main', h('b', n.subject || t('untitled')), h('small', n.author ? t('by', {name: n.author}) : '')),
-            h('div.nlc-when', h('span', fmtDate(n.sentAt || n.scheduledAt || n.proposedAt || n.updatedAt, g.timezone))), h('div.nlc-num', n.total ? h('b', n.sent + '/' + n.total) : null), statusChip(n.status), h('span')))) : empty('mail', t('no_newsletters'), ''),
-        h('h2', t('tab_subscribers')),
-        r.subscribers.length ? h('sav-table', {hover: true}, h('table', h('thead', h('tr', [t('email'), t('lang'), t('browser'), t('source'), t('since'), t('status')].map((c) => h('th', c)))),
-                h('tbody', r.subscribers.map((s) => h('tr', h('td', s.email, s.reason && s.status === 'unsubscribed' ? h('div.muted.small', reasonText(s.reason)) : null), h('td', LANG_NAMES[s.lang] || s.lang), h('td', s.browser || '—'),
-                    h('td', t('src_' + s.source)), h('td', fmtDate(s.createdAt, g.timezone, false)), h('td', badge(t('st_sub_' + s.status), SUB_VARIANT[s.status])))))))
-            : empty('users', t('no_subscribers'), ''),
-    ], {current: 'master'});
-}
-
-/** A table row that says the list is empty (instead of a bare header that looks like it is still loading). */
-function emptyRow(cols, text) {
-    return h('tr', h('td.empty-cell', {colspan: cols}, text));
 }
 
 boot();
