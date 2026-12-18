@@ -7,7 +7,7 @@ Un calendario libero con giorno, settimana, mese e agenda, più calendari, ripet
 • Anche offline: file .savcal, .ics e CSV; funziona senza connessione
 • Apre e salva: .savcal, .ics, CSV
 • Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
-• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Fa parte di SavOffice, 24 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
 • Pensata per telefoni e tablet, chiara e scura
 
 Gratis, open source, senza pubblicità e senza tracciamento.

@@ -628,6 +628,31 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- SavDiary -->
+        <activity
+                android:name=".Apps$SavDiary"
+                android:exported="false"
+                android:label="SavDiary"
+                android:icon="@mipmap/app_savdiary"
+                android:taskAffinity="com.saverio.savoffice.savdiary"
+                android:launchMode="singleTask"
+                android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
+                android:windowSoftInputMode="adjustResize"/>
+        <activity-alias
+                android:name=".open.savdiary"
+                android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
+                android:exported="true"
+                android:label="SavDiary"
+                android:icon="@mipmap/app_savdiary">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="www.savoffice.eu" android:pathPrefix="/savdiary/"/>
+            </intent-filter>
+
+        </activity-alias>
+
         <!-- SavDocuments -->
         <activity
                 android:name=".Apps$SavDocuments"

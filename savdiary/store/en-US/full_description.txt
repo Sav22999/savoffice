@@ -1,0 +1,16 @@
+A personal diary: every day a page with what happened, how you felt, the emotions, where you felt them in the body, the colour of the day, sleep, people and photos. Everything is encrypted in the browser with the PIN of the SavOffice Vault: the server cannot read a word. A calendar and the statistics show how your mood changes over time.
+
+• Encrypted with the Vault: every page and every photo is encrypted in your browser with the PIN of the SavOffice Vault: the server cannot read a word, a mood or even the day of a page
+• How you are, in one touch: five faces for the mood, emotions in six families and the body to touch where you felt them
+• The colour of the day: if today were a colour, which would it be? The calendar takes the colours of your days: with more pages, all their colours
+• Statistics that explain: mood over time, the emotions that come back, sleep and energy next to mood, the people and places of the best days, the year in pixels
+• Photos, encrypted too: up to eight photos a page, made smaller and encrypted before they leave; and a backup encrypted with your password takes them along
+• Opens with the fingerprint or the face: once set up, the Vault opens without typing the PIN, and it locks by itself after a while
+• Your diary goes with you: a backup encrypted with your password, or all of it in Markdown or JSON
+• Readable offline: the pages already opened stay on the device, encrypted; to write you need the connection
+• Needs a free SavOffice account: the same diary on phone, tablet and computer
+• Part of SavOffice, 24 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

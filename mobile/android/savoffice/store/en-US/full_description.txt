@@ -1,4 +1,4 @@
-All of SavOffice in a single app: 23 apps with one account and one sign-in, from documents and spreadsheets to mail, calendar, photos and notes.
+All of SavOffice in a single app: 24 apps with one account and one sign-in, from documents and spreadsheets to mail, calendar, photos and notes.
 
 • One grid with every app: each one opens as an app of its own, with its name and icon among the recent apps
 • Sign in once: every app is ready, and they open each other

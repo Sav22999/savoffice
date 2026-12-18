@@ -1,0 +1,16 @@
+Un diario personale: ogni giorno una pagina con quello che è successo, come stavi, le emozioni, dove le hai sentite nel corpo, il colore della giornata, il sonno, le persone e le foto. Tutto è cifrato nel browser con il PIN del Vault di SavOffice: il server non legge una parola. Un calendario e le statistiche ti mostrano come cambia l’umore nel tempo.
+
+• Cifrato con il Vault: ogni pagina e ogni foto sono cifrate nel tuo browser con il PIN del Vault di SavOffice: il server non legge una parola, un umore e nemmeno il giorno di una pagina
+• Come stai, in un tocco: cinque facce per l’umore, emozioni in sei famiglie e il corpo da toccare dove le hai sentite
+• Il colore della giornata: se oggi fosse un colore, quale sarebbe? Il calendario si tinge dei colori dei tuoi giorni: con più pagine, tutti i loro colori
+• Statistiche che spiegano: l’umore nel tempo, le emozioni che tornano, il sonno e l’energia accanto all’umore, le persone e i luoghi dei giorni migliori, l’anno in pixel
+• Foto, cifrate anche loro: fino a otto foto per pagina, ridotte e cifrate prima di partire; e un backup cifrato con la tua password le porta con sé
+• Si apre con l’impronta o il volto: una volta attivati, il Vault si apre senza scrivere il PIN, e si blocca da solo dopo un po’
+• Il diario viene con te: un backup cifrato con una tua password, o tutto in Markdown o JSON
+• Si legge anche offline: le pagine già aperte restano sul dispositivo, cifrate; per scrivere serve la connessione
+• Serve un account SavOffice gratuito: lo stesso diario su telefono, tablet e computer
+• Fa parte di SavOffice, 24 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

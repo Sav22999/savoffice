@@ -7,7 +7,7 @@ A place for photos, documents and folders, to reach from any device: upload file
 • SavOffice files are born here: create documents, sheets, presentations and more in the drive and open them in their app with one press; the cloud button saves them back here
 • Look inside archives: see what is in a ZIP, TAR or RAR without extracting it: only the index is read
 • Opens and saves: any file, .savdoc, .savspr, .savpre, .savwhi, .savnot, .savdia, .savrea
-• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Part of SavOffice, 24 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, in light and dark
 
 Free, open source, no ads, no trackers.

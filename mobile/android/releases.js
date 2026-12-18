@@ -4,6 +4,20 @@
  */
 const RELEASES = [
   {
+    version: '1.2.2',
+    date: '2026-12-18',
+    notes: {
+      en: [
+        'New in the suite: SavDiary, a personal diary with mood, emotions, the body, the colour of the day and photos, encrypted end to end with the Vault; it opens with the fingerprint or the face too',
+        'The SavOffice button lists SavDiary, and the sign-in is shared with it too',
+      ],
+      it: [
+        'Nuova nella suite: SavDiary, un diario personale con umore, emozioni, il corpo, il colore del giorno e le foto, cifrato end to end con il Vault; si apre anche con l’impronta o il volto',
+        'Il pulsante SavOffice elenca SavDiary, e l’accesso è condiviso anche con lei',
+      ],
+    },
+  },
+  {
     version: '1.2.1',
     date: '2026-12-16',
     notes: {

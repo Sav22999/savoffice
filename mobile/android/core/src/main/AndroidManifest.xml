@@ -13,6 +13,7 @@
         <package android:name="com.saverio.savcontacts"/>
         <package android:name="com.saverio.savconverter"/>
         <package android:name="com.saverio.savdiagrams"/>
+        <package android:name="com.saverio.savdiary"/>
         <package android:name="com.saverio.savdocuments"/>
         <package android:name="com.saverio.savdrive"/>
         <package android:name="com.saverio.savforms"/>

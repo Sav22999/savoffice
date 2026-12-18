@@ -6,7 +6,7 @@ A PDF reader that becomes an editor when you need it: search the text, follow th
 • Forms to fill in, with fields to add and change; .pdf and .savpdf files, also from the desktop app
 • Opens and saves: PDF, .savpdf
 • Works offline: what you open stays on your device, and the changes are saved when the connection is back
-• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Part of SavOffice, 24 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, in light and dark
 
 Free, open source, no ads, no trackers.

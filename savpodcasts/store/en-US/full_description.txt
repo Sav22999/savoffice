@@ -6,7 +6,7 @@ A free podcast player: podcasts come from their public RSS feeds, found in open 
 • New, queue, favourites, history: the new episodes together, a queue in your order, favourites and the history
 • The way you listen: speed, skips back and forward, a timer; subscriptions in OPML
 • Opens and saves: RSS, OPML
-• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Part of SavOffice, 24 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, in light and dark
 
 Free, open source, no ads, no trackers.

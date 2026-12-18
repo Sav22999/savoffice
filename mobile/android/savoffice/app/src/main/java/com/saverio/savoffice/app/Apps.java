@@ -14,6 +14,7 @@ public final class Apps {
     public static class SavContacts extends PageActivity {}
     public static class SavConverter extends PageActivity {}
     public static class SavDiagrams extends PageActivity {}
+    public static class SavDiary extends PageActivity {}
     public static class SavDocuments extends PageActivity {}
     public static class SavDrive extends PageActivity {}
     public static class SavForms extends PageActivity {}

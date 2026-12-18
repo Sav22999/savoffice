@@ -6,7 +6,7 @@ The photos and videos of SavDrive in a gallery sorted by day: the backup of a ph
 • Full-screen viewer: shows them one after another; favourites, videos and search
 • In SavDrive’s space: same account and same space, with no new sign-up
 • Opens and saves: JPEG, PNG, HEIC, MP4, ZIP
-• Part of SavOffice, 23 free apps with one account: the installed apps open each other and you sign in only once
+• Part of SavOffice, 24 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, in light and dark
 
 Free, open source, no ads, no trackers.

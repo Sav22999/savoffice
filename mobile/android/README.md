@@ -1,6 +1,6 @@
 # SavOffice for Android
 
-The 23 apps of SavOffice as Android apps, for phones and tablets: each one is an app of its own (`com.saverio.<app>`,
+The 24 apps of SavOffice as Android apps, for phones and tablets: each one is an app of its own (`com.saverio.<app>`,
 its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a full-screen WebView. And **SavOffice**
 (`com.saverio.savoffice`), one app with all of them in it: see [below](#savoffice-all-the-apps-in-one).
 
@@ -41,7 +41,7 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
   `android.permission.CAMERA` (not required to install them). When the page calls `getUserMedia`, `SavOfficeActivity`
   asks Android the first time and gives the page the camera alone (never the microphone), only for `https://www.savoffice.eu`;
   every other app, and every other request of a page, is refused as before.
-- **The Vault with the fingerprint or the face** (`VAULT` in `generate.mjs`: SavAuthenticator, SavDrive, SavMail, SavPhotos;
+- **The Vault with the fingerprint or the face** (`VAULT` in `generate.mjs`: SavAuthenticator, SavDiary, SavDrive, SavMail, SavPhotos;
   Android 11 or later): a WebView has no passkeys, so `savdrive/assets/vaultkeys.js` asks `Biometrics`. The master key of
   the Vault is encrypted with a key of the Android Keystore that works only after a strong biometric check, each time, and
   is destroyed when a fingerprint or a face is added. Each app has its own (SavOffice one for all); it goes when signing out.
@@ -96,7 +96,7 @@ SavOffice has its key as the others (`savoffice-keys.sh "<keys folder>" savoffic
 
 ## Publish
 
-`.github/workflows/savoffice-android.yml`: at every push to main that touches this folder it builds the 23 apps and
+`.github/workflows/savoffice-android.yml`: at every push to main that touches this folder it builds the 24 apps and
 publishes `savoffice-android-<app>-v<version>` on GitHub (the signed APK) for every version not published yet; by hand
 it can also send the AABs to Play Console as drafts (`PLAY_SERVICE_ACCOUNT_JSON`). So: raise the version in
 `versions.json`, `node generate.mjs`, add the notes to `releases.js`, push.

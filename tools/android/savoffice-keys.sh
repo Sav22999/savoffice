@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The upload keys of the Android apps of SavOffice (mobile/android), one per app, made where the keys of the
 # other apps are kept and in the same format (see new-upload-key.sh):
-#   tools/android/savoffice-keys.sh "<keys folder>" [app…]       (no app: the 23 apps of the suite, and SavOffice)
+#   tools/android/savoffice-keys.sh "<keys folder>" [app…]       (no app: the 24 apps of the suite, and SavOffice)
 # For each app without a key, in "<keys folder>/<Name>" (SavNotes, SavDrive…):
 #   - <slug>.jks  PKCS12, RSA 4096, alias "upload", valid 30 years (Play wants it past 2033)
 #   - <slug>.txt  "password key / key-alias / password key-alias", the password made at random here, never shown

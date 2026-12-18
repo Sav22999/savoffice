@@ -7,7 +7,7 @@ Attività, liste e bacheche kanban in un’unica app, con scadenze, promemoria e
 • Dentro SavOffice: le attività nel calendario; un’attività diventa evento o sondaggio
 • Apre e salva: .savtas, CSV, Markdown
 • Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
-• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Fa parte di SavOffice, 24 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
 • Pensata per telefoni e tablet, chiara e scura
 
 Gratis, open source, senza pubblicità e senza tracciamento.

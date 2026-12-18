@@ -6,7 +6,7 @@ Moduli, sondaggi e quiz liberi e aperti, un’alternativa a Google Moduli, Micro
 • Si chiude da solo: apertura e scadenza; la scadenza è in SavCalendar
 • Anche quiz: quiz con punteggio, colori e caratteri a scelta; file .savfor
 • Apre e salva: .savfor, CSV
-• Fa parte di SavOffice, 23 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Fa parte di SavOffice, 24 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
 • Pensata per telefoni e tablet, chiara e scura
 
 Gratis, open source, senza pubblicità e senza tracciamento.
