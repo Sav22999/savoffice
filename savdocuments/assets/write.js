@@ -260,8 +260,10 @@ export async function openWriter(root, pid, opt = {}) {
     if (k === 'date') return void ed.do(() => document.execCommand('insertText', false, new Date().toLocaleDateString(ed.settings.lang, { day: 'numeric', month: 'long', year: 'numeric' })));
     const o = newObject(k, a, L);
     if (!o) return;
-    ed.insertObject(o, objectWidth(o));
-    if (!mobile()) setTab('format');
+    // a file of another format of SavDrive (a .docx): an object there is only a picture, asked first (SavOffice.driveNeeds)
+    const go = () => { ed.insertObject(o, objectWidth(o)); if (!mobile()) setTab('format'); };
+    if (!window.SavOffice?.driveNeeds) return void go();
+    window.SavOffice.driveNeeds('objects').then((ok) => { if (!ok) return; focusText(); go(); });
   };
   // pictures dropped beside the text (the margins, between the pages) go to the nearest paragraph; other files are not opened by the tab
   desk.addEventListener('dragover', (e) => { if (!W.editable || ![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
@@ -824,7 +826,19 @@ export async function openWriter(root, pid, opt = {}) {
   }
   W.bundle = bundle;
   // SavDrive: the cloud next to the grid of the apps saves this file into the drive (../assets/savoffice/savoffice.js)
-  if (!lim.noDownload) window.SavOffice?.exporter?.({ key: pid, make: async () => { const b = await bundle(); return { blob: await toSavdoc(b), name: fileName(b.title, 'savdoc') }; } });
+  // a file of another format (a .docx, an .odt of SavDrive) goes back in its format; what it does not keep is said on its
+  // button next to the cloud and asked before it is used (SavOffice.driveNeeds); a .doc or an .rtf is never written
+  const OBJECTS = ['Charts, diagrams and other objects drawn in the document (saved as pictures: they can no longer be edited)', 'Grafici, schemi e altri oggetti disegnati nel documento (si salvano come immagini: non si modificano più)'];
+  const FORMATS = {
+    docx: { name: 'Word', lost: { objects: OBJECTS }, unread: /^word\/(comments|charts\/|embeddings\/|diagrams\/|vbaProject)/i, why: ['comments, charts, embedded objects or SmartArt', 'commenti, grafici, oggetti incorporati o SmartArt'] },
+    odt: { name: 'OpenDocument', lost: { objects: OBJECTS }, unread: /^(Object \d+|ObjectReplacements)\//i, why: ['charts or embedded objects', 'grafici o oggetti incorporati'] },
+  };
+  if (!lim.noDownload) window.SavOffice?.exporter?.({ key: pid, formats: FORMATS, make: async (ext) => {
+    const b = await bundle();
+    if (ext === 'docx') return { blob: await (await import('./docx.js')).toDocx(b), name: fileName(b.title, 'docx') };
+    if (ext === 'odt') return { blob: await (await import('./odf.js')).toOdt(b), name: fileName(b.title, 'odt') };
+    return { blob: await toSavdoc(b), name: fileName(b.title, 'savdoc') };
+  } });
   // a guest: the bar that invites to an account; signing in from it brings this document along (SavOffice.guest)
   if (isGuest) window.SavOffice?.guest?.start?.({ app: 'SavDocuments', exportNow: async () => { const b = await bundle(); return { blob: await toSavdoc(b), name: fileName(b.title, 'savdoc') }; }, signIn: () => { location.hash = '#/signin'; }, signUp: () => { location.hash = '#/signup'; }, dirty: () => guestDirty });
   if (isGuest) setState('guest');
