@@ -1,7 +1,12 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.6';
+export const VERSION = '1.0.7';
 
 export const CHANGES = [
+  {
+    v: '1.0.7', date: '2026-12-18', items: [
+      ['SavOffice for Mac: the codes in the Vault open with Touch ID too; the PIN again every 30 days', 'SavOffice per Mac: i codici nel Vault si aprono anche con Touch ID; il PIN di nuovo ogni 30 giorni'],
+    ],
+  },
   {
     v: '1.0.6', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavAuthenticator, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavAuthenticator, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
