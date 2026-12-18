@@ -15,6 +15,9 @@
  *             (SavOffice.guest): GET only, the session is never read, nothing of any account is read or written
  *
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
+ *
+ * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
+ * for the masters (master_emails) only; Settings of /admin/ asks it.
  */
 
 declare(strict_types=1);
@@ -398,6 +401,13 @@ function searcher(string $r): int
 }
 
 switch ($r) {
+
+    // ================================================================ SavOffice Admin
+
+    case 'master.overview':
+        // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
+        if (!is_master(require_user())) fail('forbidden', 403);
+        send_json(['ok' => true] + admin_numbers(['users' => 'pod_profiles', 'podcasts' => 'pod_feeds', 'subscriptions' => 'pod_subs']));
 
     // ================================================================ accounts
 
