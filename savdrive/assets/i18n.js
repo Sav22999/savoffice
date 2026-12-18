@@ -462,7 +462,7 @@ const T = {
   // SavOffice
   create_office: ['Create with SavOffice', 'Crea con SavOffice'],
   keep_versions: ['Keep versions when a file is replaced', 'Tieni le versioni quando sostituisci un file'],
-  keep_versions_t: ['How the switch «Keep what it had as a version» starts when you replace a file (an upload, an edit, the Vault): what it had stays among its versions for 30 days. You can change it each time.', 'Come parte l’interruttore «Tieni il contenuto di prima come versione» quando sostituisci un file (un caricamento, una modifica, il Vault): il contenuto di prima resta tra le sue versioni per 30 giorni. Puoi cambiarlo ogni volta.'],
+  keep_versions_t: ['How the switch «Keep what it had as a version» starts when you replace a file (an upload, an edit, the Vault): what it had stays among its versions for 30 days. You can change it each time. The same setting holds in SavPhotos.', 'Come parte l’interruttore «Tieni il contenuto di prima come versione» quando sostituisci un file (un caricamento, una modifica, il Vault): il contenuto di prima resta tra le sue versioni per 30 giorni. Puoi cambiarlo ogni volta. È la stessa impostazione di SavPhotos.'],
   create_office_t: ['The row of new SavOffice files at the top of My drive.', 'La riga dei nuovi file di SavOffice in cima a Il mio drive.'],
   k_doc: ['Document', 'Documento'],
   k_spr: ['Spreadsheet', 'Foglio di calcolo'],

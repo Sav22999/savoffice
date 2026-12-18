@@ -15,7 +15,7 @@ import { upPanel } from '../../assets/savoffice/uppanel.js';
 import { down } from './down.js';
 import { askClash } from '../../assets/savoffice/upask.js';
 import { keepSwitch } from '../../assets/savoffice/keepver.js';
-import { PLACES, brand, commands, credit, go, placeHref, prefs, setPrefs, userMenu } from './account.js';
+import { PLACES, brand, commands, credit, go, keepVersions, placeHref, prefs, setPrefs, userMenu } from './account.js';
 import { APPS, KINDS, NAMES, appOf, blankFile, openInApp } from './office.js';
 import { APP_PREVIEW, KIT, OFFICE_PREVIEW, SOURCE, cardShows, isArchive, kindOf, lazyApp, lazyFill } from './preview.js';
 import { tempDialog, tempView } from './temp.js';
@@ -56,7 +56,7 @@ const panel = upPanel({ h, icon, iconBtn, btn, t });
  * A file with this name is already in the folder (it arrived after the upload looked): replace it, keep both ("Name (2)"),
  * or leave this one out. Answers {pick, version}: version false, what the file had is not kept when it is replaced.
  */
-const keepOn = () => prefs().keepVersions !== false; // the switch «Keep what it had as a version» starts so (Settings › Drive)
+const keepOn = keepVersions; // the switch «Keep what it had as a version» starts so (Settings › Drive, or SavPhotos: one setting)
 function askConflict(name) {
   if (sameForAll) return Promise.resolve(sameForAll);
   return new Promise((res) => {

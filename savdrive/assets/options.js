@@ -2,7 +2,7 @@
 import { ask, btn, confirm, copyText, dialog, errText, fail, h, icon, mobile, primary, put, select, toast } from './ui.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, forgetThumbs } from './store.js';
-import { PLACES, brand, credit, go, prefs, setPrefs, setUser, signOut, userMenu } from './account.js';
+import { PLACES, brand, credit, go, keepVersions, prefs, setKeepVersions, setPrefs, setUser, signOut, userMenu } from './account.js';
 import { PREVIEW_KINDS, bytes, previewOn, spaceParts, unlimited } from './drive.js';
 
 export function settingsScreen(root, want = '') {
@@ -55,7 +55,7 @@ export function settingsScreen(root, want = '') {
       })))),
     row(t('create_office'), t('create_office_t'), (() => { const s = h('sav-switch', { checked: !p.hideOffice || null, 'aria-label': t('create_office') }); s.addEventListener('change', () => save({ hideOffice: !s.checked }, true)); return s; })()),
     // how the switch «Keep what it had as a version» starts, wherever a file is replaced (../../assets/savoffice/keepver.js)
-    row(t('keep_versions'), t('keep_versions_t'), (() => { const s = h('sav-switch', { checked: p.keepVersions !== false || null, 'aria-label': t('keep_versions') }); s.addEventListener('change', () => save({ keepVersions: !!s.checked }, true)); return s; })()));
+    row(t('keep_versions'), t('keep_versions_t'), (() => { const s = h('sav-switch', { checked: keepVersions() || null, 'aria-label': t('keep_versions') }); s.addEventListener('change', () => setKeepVersions(s.checked).catch((e) => { s.checked = !s.checked; fail(e); })); return s; })()));
 
   const look = () => {
     const theme = h('sav-theme-choice', { value: p.theme || 'auto', appearance: 'buttons', size: 'sm', 'aria-label': t('theme') });

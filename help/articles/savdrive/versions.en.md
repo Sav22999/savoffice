@@ -38,7 +38,8 @@ version**, with an [[icon:info|i]] that tells what versions are. On, what it had
 at once and its space freed.
 
 How the switch starts is chosen in [Settings](help:savdrive/settings) › **Drive** › **Keep versions when a file is
-replaced** (on at the start); you can still change it each time. The saves of the apps of SavOffice and those from Finder
+replaced** (on at the start), or from the settings of SavPhotos: it is one setting and holds in both. You can still
+change it each time. The saves of the apps of SavOffice and those from Finder
 or Explorer always make a version.
 
 ## How long they stay

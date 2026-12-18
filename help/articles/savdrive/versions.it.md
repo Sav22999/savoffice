@@ -39,7 +39,8 @@ Quando sei tu a scegliere di sostituire (**Sostituisci** in un caricamento, un f
 contenuto di prima resta come versione; spento, viene eliminato subito e il suo spazio si libera.
 
 Come parte l’interruttore si sceglie in [Impostazioni](help:savdrive/settings) › **Drive** › **Tieni le versioni quando
-sostituisci un file** (acceso di base); puoi comunque cambiarlo ogni volta. I salvataggi delle app di SavOffice e quelli
+sostituisci un file** (acceso di base), oppure dalle impostazioni di SavPhotos: è un’unica impostazione e vale per
+entrambe. Puoi comunque cambiarlo ogni volta. I salvataggi delle app di SavOffice e quelli
 dal Finder o da Esplora file fanno sempre una versione.
 
 ## Quanto restano

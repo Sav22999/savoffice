@@ -17,6 +17,15 @@ export async function setPrefs(p) {
   if (S.user) await api('auth.prefs', { prefs: all });
 }
 export const applyTheme = () => window.Sav?.setMode(prefs().theme || 'auto');
+/**
+ * How the switch «Keep what it had as a version» starts when a file is replaced: one setting with SavPhotos, on the server
+ * (api auth.versions), shown in the settings of both.
+ */
+export const keepVersions = () => S.user?.prefs?.keepVersions !== false;
+export async function setKeepVersions(on) {
+  await api('auth.versions', { keep: !!on });
+  if (S.user) S.user.prefs = { ...(S.user.prefs || {}), keepVersions: !!on };
+}
 export function setUser(u, csrf) {
   S.user = u;
   if (csrf) S.csrf = csrf;

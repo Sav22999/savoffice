@@ -3,7 +3,7 @@
  * SavDrive — JSON API.  api/index.php?r=<action>
  *
  * Accounts:     auth.config, auth.me, auth.register, auth.login (and the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout,
- *               auth.password, auth.forgot, auth.reset, auth.prefs, auth.profile, auth.export, auth.delete
+ *               auth.password, auth.forgot, auth.reset, auth.prefs, auth.versions, auth.profile, auth.export, auth.delete
  * Drive:        drive.list, drive.folders, office.get (what an app of SavOffice keeps, listed), folder.create, folder.batch (many at once), node.rename, node.move, node.copy, node.star, node.opened, node.color,
  *               node.trash, node.restore, node.delete, trash.empty, node.share
  * Check:        drive.check (the files of the account that are missing or damaged on the server, a step at a time: lib/check.php)
@@ -575,10 +575,24 @@ switch ($r) {
     case 'auth.prefs':
         // Settings of the app (view, sorting, theme): a small JSON object read only by the app
         $u = writer();
-        $p = json_out((object)(is_array(body()['prefs'] ?? null) ? body()['prefs'] : []));
+        $in = is_array(body()['prefs'] ?? null) ? body()['prefs'] : [];
+        // keepVersions is shared with SavPhotos: only auth.versions changes it (a page with an older copy never undoes it)
+        unset($in['keepVersions']);
+        $was = prefs_of((int)$u['id']);
+        if (array_key_exists('keepVersions', $was)) $in['keepVersions'] = (bool)$was['keepVersions'];
+        $p = json_out((object)$in);
         if (strlen($p) > 4000) fail('bad_request', 413);
         save_prefs((int)$u['id'], $p); // the settings of this app: its own table (profiles), the account is the suite's
         send_json(['ok' => true]);
+
+    case 'auth.versions':
+        // {keep}: how the switch «Keep what it had as a version» starts when a file is replaced, one setting for SavDrive and
+        // SavPhotos (each shows it in its own settings); kept with the settings of SavDrive
+        $u = writer();
+        $p = prefs_of((int)$u['id']);
+        $p['keepVersions'] = !empty(body()['keep']);
+        save_prefs((int)$u['id'], json_out((object)$p));
+        send_json(['ok' => true, 'keep' => $p['keepVersions']]);
 
     case 'auth.profile':
         // Name and language of the app (also the language of the emails). The email never changes.
