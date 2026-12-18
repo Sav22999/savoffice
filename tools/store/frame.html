@@ -17,12 +17,15 @@
   #c { position: relative; overflow: hidden; background: var(--bg); font-family: Inter, sans-serif; }
   /* ---------------------------------------------------------------- a screenshot */
   .shot { width: 1080px; height: 1920px; }
-  .phone { position: absolute; left: 50%; top: -230px; width: 700px; height: 1560px; margin-left: -350px; border-radius: 96px; padding: 24px; background: linear-gradient(145deg, #2a2d33, #0d0f12 55%, #24272c);
+  .phone { position: absolute; left: 50%; top: 80px; width: 700px; height: 1560px; margin-left: -350px; border-radius: 96px; padding: 24px; background: linear-gradient(145deg, #2a2d33, #0d0f12 55%, #24272c);
            box-shadow: 0 60px 110px rgb(0 0 0 / .28), 0 18px 40px rgb(0 0 0 / .18), inset 0 0 0 3px rgb(255 255 255 / .06); transform: rotate(var(--tilt)); transform-origin: 50% 0; }
   .phone::before, .phone::after { content: ""; position: absolute; right: -9px; width: 9px; border-radius: 0 6px 6px 0; background: #1b1d21; }
   .phone::before { top: 360px; height: 150px; } .phone::after { top: 560px; height: 90px; }
-  .screen { width: 100%; height: 100%; border-radius: 74px; overflow: hidden; background: #fff; }
-  .screen img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .screen { width: 100%; height: 100%; border-radius: 74px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+  .screen img { flex: none; width: 100%; height: auto; display: block; }
+  .sbar { flex: none; display: flex; align-items: center; justify-content: space-between; font-family: Inter, sans-serif; letter-spacing: .01em; }
+  .sbar span { display: flex; gap: .35em; align-items: center; } .sbar svg { width: 1.15em; height: 1.15em; fill: currentColor; }
+  .nbar { flex: none; display: grid; place-items: center; } .nbar i { display: block; border-radius: 99px; opacity: .85; }
   .words { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; display: grid; justify-items: center; align-content: end; padding: 0 60px 96px; text-align: center; }
   .brush { position: absolute; left: 50%; bottom: 210px; width: 900px; height: 330px; margin-left: -450px; }
   .ic { position: relative; width: 120px; height: 120px; display: grid; place-items: center; margin-bottom: 18px; }
@@ -83,6 +86,8 @@
     'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
     'layout-grid': '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
   };
+  // the icons of the status bar: signal, wi-fi, battery
+  const SYS = '<svg viewBox="0 0 24 24"><path d="M2 22h20V2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 21 1 8.5a16 16 0 0 1 22 0z"/></svg><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   window.render = async (o) => {
     const c = document.getElementById('c');
@@ -93,6 +98,24 @@
       c.className = 'shot';
       c.innerHTML = `<div class="phone"><div class="screen"><img src="${o.image}" alt=""></div></div>
         <div class="words">${brush(o.colors.brush, o.seed || 3)}<div class="ic"><svg viewBox="0 0 24 24">${ICONS[o.icon] || ''}</svg></div><h1 class="title">${esc(o.title)}</h1><p class="sub">${esc(o.sub)}</p></div>`;
+      // the phone as tall as the room above the words, in the proportions of a phone, whole; its screen has the bars of
+      // Android (the time on top, the navigation below) in the colours of the page, and the page between them
+      const img = c.querySelector('.screen img'), ph = c.querySelector('.phone'), ic = c.querySelector('.words .ic'), sc = c.querySelector('.screen');
+      await img.decode().catch(() => {});
+      const top = 70, gap = 70, pad = 18;
+      // the whole page, never cut: the phone is as wide as the page needs, with the bars (30 + 22 points of a phone 412 wide)
+      const h = Math.min(1560, Math.round(ic.getBoundingClientRect().top - c.getBoundingClientRect().top - top - gap));
+      const pts = img.naturalHeight * 412 / img.naturalWidth + 52, w = Math.round((h - 2 * pad) * 412 / pts + 2 * pad);
+      const r = Math.round(w * .13);
+      Object.assign(ph.style, { top: top + 'px', height: h + 'px', width: w + 'px', marginLeft: -w / 2 + 'px', padding: pad + 'px', borderRadius: r + 'px' });
+      sc.style.borderRadius = (r - pad + 2) + 'px';
+      const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+      const at = (y) => { const d = g.getImageData(4, y, 1, 1).data; return { css: `rgb(${d[0]} ${d[1]} ${d[2]})`, dark: d[0] * .3 + d[1] * .59 + d[2] * .11 < 140 }; };
+      const t = at(2), b = at(img.naturalHeight - 3), ink = (x) => (x.dark ? '#fff' : '#1d1d22');
+      const u = (w - 2 * pad) / 412; // one point of the phone
+      sc.insertAdjacentHTML('afterbegin', `<div class="sbar" style="background:${t.css};color:${ink(t)};height:${Math.round(30 * u)}px;font-size:${Math.round(13 * u)}px;padding:0 ${Math.round(22 * u)}px"><b>9:41</b><span>${SYS}</span></div>`);
+      sc.insertAdjacentHTML('beforeend', `<div class="nbar" style="background:${b.css};height:${Math.round(22 * u)}px"><i style="background:${ink(b)};width:${Math.round(108 * u)}px;height:${Math.max(3, Math.round(4 * u))}px"></i></div>`);
     } else if (o.kind === 'credit') {
       c.className = 'shot credit';
       c.innerHTML = `<div class="lines"><h1 class="big">${o.big.map((x, i) => `<span class="${i === o.hl ? 'hl' : ''}">${i === o.hl ? brush(o.colors.brush, 7) : ''}<span style="position:relative">${esc(x)}</span></span>`).join('')}</h1></div>

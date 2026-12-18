@@ -102,7 +102,8 @@ for (const app of [...catalog, HUB]) {
   }
   // older screenshots beyond the new ones go
   const extra = (d, keep) => { const dir = path.join(out, d); if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (!(parseInt(f, 10) <= keep)) fs.rmSync(path.join(dir, f)); };
-  extra('phoneScreenshots', n); extra('tenInchScreenshots', tablets.length); extra('sevenInchScreenshots', tablets.length);
+  // (the tablet screenshots are kept when no new ones are given: they are not drawn in the frame)
+  extra('phoneScreenshots', n); if (tablets.length) { extra('tenInchScreenshots', tablets.length); extra('sevenInchScreenshots', tablets.length); }
   await draw({ kind: 'feature', lang: 'en', colors, lockup, name, tagline: app.en.tag.replace(/\.$/, '') }, 1024, 500, path.join(out, 'featureGraphic.png'));
   put(path.join(out, 'icon.png'), fs.readFileSync(iconFile));
   console.log(`${slug}: ${n} phone, ${tablets.length} tablet screenshots, feature graphic, icon`);
