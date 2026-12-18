@@ -21,8 +21,8 @@ android {
         applicationId = "com.saverio.savdocuments"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.2.0"
+        versionCode = 8
+        versionName = "1.2.2"
     }
 
     signingConfigs {

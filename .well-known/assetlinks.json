@@ -97,6 +97,18 @@
     ],
     "target": {
       "namespace": "android_app",
+      "package_name": "com.saverio.savdiary",
+      "sha256_cert_fingerprints": [
+        "C8:E9:73:2C:48:8F:D4:BD:FB:B2:9D:50:64:E0:78:52:FA:8F:3A:F0:5A:14:E5:67:4F:A5:CD:6D:95:E1:B6:18"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
       "package_name": "com.saverio.savdocuments",
       "sha256_cert_fingerprints": [
         "39:44:5A:5F:79:84:38:5D:E2:D2:D9:82:6B:49:93:29:13:78:7F:4B:09:4C:23:72:23:8B:33:94:3E:57:CD:7F",

@@ -10,10 +10,12 @@ const RELEASES = [
       en: [
         'New in the suite: SavDiary, a personal diary with mood, emotions, the body, the colour of the day and photos, encrypted end to end with the Vault; it opens with the fingerprint or the face too',
         'The SavOffice button lists SavDiary, and the sign-in is shared with it too',
+        'SavDiary can add where you are to a page, only when you ask: Android asks for the position the first time',
       ],
       it: [
         'Nuova nella suite: SavDiary, un diario personale con umore, emozioni, il corpo, il colore del giorno e le foto, cifrato end to end con il Vault; si apre anche con l’impronta o il volto',
         'Il pulsante SavOffice elenca SavDiary, e l’accesso è condiviso anche con lei',
+        'SavDiary può aggiungere a una pagina dove sei, solo quando lo chiedi: Android chiede la posizione la prima volta',
       ],
     },
   },
