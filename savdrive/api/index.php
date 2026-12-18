@@ -4,7 +4,7 @@
  *
  * Accounts:     auth.config, auth.me, auth.register, auth.login (and the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout,
  *               auth.password, auth.forgot, auth.reset, auth.prefs, auth.versions, auth.profile, auth.export, auth.delete
- * Drive:        drive.list, drive.folders, office.get (what an app of SavOffice keeps, listed), folder.create, folder.batch (many at once), node.rename, node.move, node.copy, node.star, node.opened, node.color,
+ * Drive:        drive.list, drive.folders, office.get (what an app of SavOffice keeps, listed), folder.create, folder.batch (many at once), node.rename, node.move, node.copy, node.star, node.opened, link.get / link.set / link.drop (the document of an app each file became, for every device), node.color,
  *               node.trash, node.restore, node.delete, trash.empty, node.share
  * Check:        drive.check (the files of the account that are missing or damaged on the server, a step at a time: lib/check.php)
  * Files:        file.get (GET: the file itself; inline=1 shows it in the page when it is safe), folder.zip (a folder as a ZIP), file.thumb, file.thumbs, file.heads (what the cards show of many files), file.part (a picture inside a file of SavOffice), node.info, upload.start
@@ -313,6 +313,26 @@ function writer(bool $unverifiedOk = false): array
     $u = require_user($unverifiedOk);
     require_csrf($u);
     return $u;
+}
+
+/**
+ * A query on the links of the apps (app_links, schema 24): the table is made here when the update of the schema ran
+ * without it (the new code goes online one file at a time), then the query runs again.
+ */
+function links_q(string $sql, array $args): PDOStatement
+{
+    try {
+        $st = db()->prepare($sql);
+        $st->execute($args);
+        return $st;
+    } catch (PDOException $e) {
+        if ($e->getCode() !== '42S02') throw $e;
+        require_once dirname(__DIR__) . '/lib/schema.php';
+        foreach (schema_statements((string)credentials()['prefix']) as $sq) if (str_contains($sq, 'app_links')) db()->exec($sq);
+        $st = db()->prepare($sql);
+        $st->execute($args);
+        return $st;
+    }
 }
 
 function reader(): array
@@ -1040,6 +1060,41 @@ switch ($r) {
         if ($n && $n['kind'] === 'file' && (int)$n['user_id'] === (int)$u['id'] && !$n['trashed_at']) {
             db()->prepare('UPDATE ' . t('nodes') . ' SET opened_at = ? WHERE id = ? AND (opened_at IS NULL OR opened_at < ?)')->execute([now_utc(), $n['id'], gmdate('Y-m-d H:i:s', time() - 30)]);
         }
+        send_json(['ok' => true]);
+
+    case 'link.get':
+        // ?id=<file>&app=<app>: the document of that app the file became for this person (assets/savoffice/savoffice.js),
+        // or null: the file opened again from another browser or device opens that document, not a new one
+        $u = reader();
+        $app = (string)($_GET['app'] ?? '');
+        $n = node_by_uid((string)($_GET['id'] ?? ''));
+        if (!$n || !preg_match('/^sav[a-z]{2,28}$/', $app) || node_role($u, $n) === null) send_json(['ok' => true, 'link' => null]);
+        $l = links_q('SELECT doc_key, href, h, only_in, updated_at FROM ' . t('app_links') . ' WHERE user_id = ? AND node_id = ? AND app = ?', [$u['id'], $n['id'], $app])->fetch();
+        send_json(['ok' => true, 'link' => $l ? ['key' => $l['doc_key'], 'href' => $l['href'], 'h' => $l['h'], 'only' => (bool)$l['only_in'], 'at' => iso($l['updated_at'])] : null]);
+
+    case 'link.set':
+        // {id, app, key, href, h, only}: the file became (or is still) that document of the app, for this person
+        $u = writer();
+        $b = body();
+        $app = (string)($b['app'] ?? '');
+        $key = (string)($b['key'] ?? '');
+        $href = (string)($b['href'] ?? '');
+        $h = (string)($b['h'] ?? '');
+        if (!preg_match('/^sav[a-z]{2,28}$/', $app) || !preg_match('/^[A-Za-z0-9:_.-]{1,80}$/', $key) || strlen($href) > 300
+            || !str_starts_with($href, '/') || str_starts_with($href, '//') || str_contains($href, '\\') || !str_contains($href, '/' . $app . '/') || preg_match('/[\x00-\x1f]/', $href) || !preg_match('/^z?[a-f0-9]{0,64}$/', $h)) fail('bad_request', 422);
+        $n = node_by_uid((string)($b['id'] ?? ''));
+        if (!$n || $n['kind'] !== 'file' || node_role($u, $n) === null) fail('not_found', 404);
+        links_q('INSERT INTO ' . t('app_links') . ' (user_id, node_id, app, doc_key, href, h, only_in, updated_at) VALUES (?,?,?,?,?,?,?,?)
+            ON DUPLICATE KEY UPDATE doc_key = VALUES(doc_key), href = VALUES(href), h = VALUES(h), only_in = VALUES(only_in), updated_at = VALUES(updated_at)',
+            [$u['id'], $n['id'], $app, $key, $href, $h, empty($b['only']) ? 0 : 1, now_utc()]);
+        send_json(['ok' => true]);
+
+    case 'link.drop':
+        // {id, app, key}: that document is no longer the one of the file (only when it is still the one kept)
+        $u = writer();
+        $b = body();
+        $n = node_by_uid((string)($b['id'] ?? ''));
+        if ($n) links_q('DELETE FROM ' . t('app_links') . ' WHERE user_id = ? AND node_id = ? AND app = ? AND doc_key = ?', [$u['id'], $n['id'], (string)($b['app'] ?? ''), (string)($b['key'] ?? '')]);
         send_json(['ok' => true]);
 
     case 'node.color':

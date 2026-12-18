@@ -43,6 +43,11 @@
  *              it had on the disk then; made by lib/check.php the first time it is needed, goes with its node
  * dav_keys     the passwords of WebDAV (dav/index.php: SavDrive as a drive of Finder, Windows or another app): one per
  *              device, made in the settings and shown once; only a SHA-256 of it is kept (it is random, never chosen)
+ * app_links    the document of an app of SavOffice that a file of the drive became when it was opened there, for each
+ *              person (assets/savoffice/savoffice.js): the same file opened again, from any browser or device, opens that
+ *              document (href) instead of a new one; h: the hash of the file as that document last saw it (a file changed
+ *              since opens as it is now); only: the app takes the file in and never saves back into it. It goes with the
+ *              file and with the account
  * dav_junk     what Finder and other WebDAV clients write next to the files only for themselves (._name, .DS_Store,
  *              names with control characters): kept here by path, never shown in the drive, not counted in the space
  * reports      a public link (a share link or a temporary link) that a visitor reported as illegal or against the terms
@@ -310,6 +315,20 @@ function schema_statements(string $p): array
             `updated_at` DATETIME NOT NULL,
             PRIMARY KEY (`user_id`, `phash`),
             " . $fk('dj_user', 'user_id', 'users') . "
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}app_links` (
+            `user_id` INT UNSIGNED NOT NULL,
+            `node_id` INT UNSIGNED NOT NULL,
+            `app` VARCHAR(32) NOT NULL,
+            `doc_key` VARCHAR(80) NOT NULL,
+            `href` VARCHAR(300) NOT NULL,
+            `h` VARCHAR(80) NOT NULL DEFAULT '',
+            `only_in` TINYINT(1) NOT NULL DEFAULT 0,
+            `updated_at` DATETIME NOT NULL,
+            PRIMARY KEY (`user_id`, `node_id`, `app`),
+            KEY `ix_node` (`node_id`),
+            " . $fk('al_user', 'user_id', 'users') . ",
+            " . $fk('al_node', 'node_id', 'nodes') . "
         ) $e",
     ];
     // reports of public links and the admin audit log (../../identity/moderation.php) are added separately, best-effort, by
