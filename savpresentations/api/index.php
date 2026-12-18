@@ -11,7 +11,7 @@
  * Comments:      comment.list|add|edit|resolve|delete        Personal notes: note.list|save|delete
  * Pictures:      media (public by id), media.upload, media.video.begin|piece|end|drop, media.list, media.delete, media.import, media.poster, search, search.thumb
  * Reports:       report.create
- * Master admin:  admin.overview, admin.decks, admin.deck, admin.view, admin.reports, admin.report, admin.log (asked by SavOffice
+ * Master admin:  admin.overview, admin.decks, admin.deck, admin.view, admin.reports, admin.report (asked by SavOffice
  *                 Admin, ../admin/settings/, and admin.view by ?p=review; the accounts: Users of SavOffice Admin, for every app)
  *
  * Every POST of a signed-in person needs the X-CSRF-Token header (given at sign-in). Roles: see lib/decks.php.
@@ -251,9 +251,14 @@ function require_master(): array
     return $u;
 }
 
+/**
+ * A line in the log of the administrators of every app (admin_log() in ../../identity/suite.php, kept ADMIN_LOG_DAYS), read
+ * by SavOffice Admin (Settings > SavPresentations > Log). The old audit table of the app moves there first, once.
+ */
 function audit(array $admin, string $action, string $target, string $note = ''): void
 {
-    db()->prepare('INSERT INTO ' . t('audit') . ' (admin_id, action, target, note, created_at) VALUES (?,?,?,?,?)')->execute([$admin['id'], $action, mb_substr($target, 0, 190), mb_substr($note, 0, 500), now_utc()]);
+    admin_log_adopt(t('audit'), t('users'), fn() => 'savpresentations');
+    admin_log('savpresentations', $admin, $action, $target, $note);
 }
 
 function anchor($v): string
@@ -1162,6 +1167,7 @@ switch ($r) {
 
     case 'admin.overview':
         require_master();
+        admin_log_adopt(t('audit'), t('users'), fn() => 'savpresentations'); // the old log of the app: to the shared one, once
         $one = fn(string $sql) => (int)db()->query($sql)->fetchColumn();
         $days = db()->query('SELECT DATE(created_at) d, COUNT(*) n FROM ' . t('users') . ' WHERE created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY GROUP BY d')->fetchAll(PDO::FETCH_KEY_PAIR);
         $decksDays = db()->query('SELECT DATE(created_at) d, COUNT(*) n FROM ' . t('decks') . ' WHERE created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY GROUP BY d')->fetchAll(PDO::FETCH_KEY_PAIR);
@@ -1226,11 +1232,6 @@ switch ($r) {
         db()->prepare('UPDATE ' . t('reports') . ' SET status = ? WHERE id = ?')->execute([empty($b['close']) ? 'open' : 'closed', (int)($b['id'] ?? 0)]);
         audit($u, empty($b['close']) ? 'report_open' : 'report_close', '#' . (int)($b['id'] ?? 0));
         send_json(['ok' => true]);
-
-    case 'admin.log':
-        require_master();
-        $rows = db()->query('SELECT a.*, u.name FROM ' . t('audit') . ' a LEFT JOIN ' . t('users') . ' u ON u.id = a.admin_id ORDER BY a.id DESC LIMIT 200')->fetchAll();
-        send_json(['ok' => true, 'log' => array_map(fn($x) => ['at' => iso($x['created_at']), 'by' => $x['name'] ?? '', 'action' => $x['action'], 'target' => $x['target'], 'note' => $x['note']], $rows)]);
 
     default:
         fail('not_found', 404);

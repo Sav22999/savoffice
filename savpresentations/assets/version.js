@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.28';
+export const VERSION = '1.2.29';
 
 export const CHANGES = [
+  {
+    v: '1.2.29', date: '2026-12-18', items: [
+      ['The log of the administrators is the one of SavOffice Admin (Settings › SavPresentations › Log), kept 7 days; the old one moves there', 'Il registro degli amministratori è quello di SavOffice Admin (Impostazioni › SavPresentations › Registro), tenuto 7 giorni; quello di prima si sposta lì'],
+    ],
+  },
   {
     v: '1.2.28', date: '2026-12-18', items: [
       ['The admin area has moved to SavOffice Admin (Settings › SavPresentations): numbers, presentations, reports and log; the people are blocked, signed out or deleted in Users, for every app; the item of the menu opens it', 'L’area di amministrazione si è spostata in SavOffice Admin (Impostazioni › SavPresentations): numeri, presentazioni, segnalazioni e registro; le persone si bloccano, disconnettono o eliminano in Utenti, per tutte le app; la voce del menu la apre'],
