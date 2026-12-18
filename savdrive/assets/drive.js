@@ -16,7 +16,7 @@ import { down } from './down.js';
 import { askClash } from '../../assets/savoffice/upask.js';
 import { keepSwitch } from '../../assets/savoffice/keepver.js';
 import { PLACES, brand, commands, credit, go, keepVersions, placeHref, prefs, setPrefs, userMenu } from './account.js';
-import { APPS, KINDS, NAMES, appOf, blankFile, editorOf, openInApp } from './office.js';
+import { APPS, KINDS, NAMES, alsoOf, appOf, blankFile, editorOf, openInApp } from './office.js';
 import { APP_PREVIEW, KIT, OFFICE_PREVIEW, SOURCE, cardShows, isArchive, kindOf, lazyApp, lazyFill } from './preview.js';
 import { tempDialog, tempView } from './temp.js';
 import { versionsDialog } from './versions.js';
@@ -1228,6 +1228,7 @@ export async function home(root, a, b, c) {
     return [
       x.kind === 'folder' ? ['folder-open', t('open'), () => go('#/f/' + x.id)] : app ? ['external-link', t('open_in', { app: NAMES[app] }), () => openApp(x)] : ['eye', t('preview'), () => preview(x)],
       x.kind === 'file' && !app && editorOf(x.name) ? ['external-link', t('open_in', { app: NAMES[editorOf(x.name)] }), () => openApp(x)] : null, // an .xlsx, a .docx…: edited there, saved back in its format
+      x.kind === 'file' && !app && alsoOf(x.name) ? ['external-link', t('open_in', { app: NAMES[alsoOf(x.name)] }), () => openApp(x, alsoOf(x.name))] : null, // a .md, a .txt: a list of SavTasks, saved back
       x.special ? ['external-link', t('open_in', { app: APP_NAMES[x.special] || x.special }), () => window.open(`../${x.special}/`, '_blank', 'noopener')] : null, // the folder of an app: SavPhotos, SavPdfs, SavConverter, SavCompresser
       x.kind === 'file' && !app && ext(x.name) === 'pdf' ? ['external-link', t('pdf_open'), () => openPdf(x)] : null, // read and edited there
       x.kind === 'file' && can(x, 'read') && !x.special && convertible(x) ? ['arrow-right-left', t('cv_with'), () => convertWith([x])] : null, // another format, in SavConverter
@@ -1272,7 +1273,7 @@ export async function home(root, a, b, c) {
 
   /** A file of yours opened (its preview, SavPdfs, an app of SavOffice): first in Recent (node.opened) */
   const opened = (x) => { if (where === 'trash' || x.kind !== 'file' || !can(x, 'owner')) return; x.opened = new Date().toISOString(); api('node.opened', { id: x.id }).catch(() => {}); };
-  const openApp = (x) => { opened(x); openInApp(x); };
+  const openApp = (x, app) => { opened(x); openInApp(x, app); };
   const openPdf = (x) => { opened(x); window.open(`../savpdfs/?savdrive=${encodeURIComponent(x.id)}`, '_blank', 'noopener'); };
   // «Convert with SavConverter»: what it reads (SavOffice.convertible), opened there in a new tab (at most 100 files)
   const convertible = (x) => !!window.SavOffice?.convertible?.(x.name);

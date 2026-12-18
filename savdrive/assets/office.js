@@ -36,7 +36,11 @@ export const appOf = (name) => APPS[(/\.([a-z]+)$/i.exec(name || '')?.[1] || '')
  * there too, and the app saves them back in their own format when it can write it (assets/savoffice/savoffice.js).
  */
 export const EDITS = { xlsx: 'savspreadsheets', xlsm: 'savspreadsheets', xls: 'savspreadsheets', ods: 'savspreadsheets', csv: 'savspreadsheets', tsv: 'savspreadsheets',
-  docx: 'savdocuments', doc: 'savdocuments', odt: 'savdocuments', rtf: 'savdocuments', epub: 'savbooks', fb2: 'savbooks', pptx: 'savpresentations', ppt: 'savpresentations', odp: 'savpresentations', drawio: 'savdiagrams' };
+  docx: 'savdocuments', doc: 'savdocuments', odt: 'savdocuments', rtf: 'savdocuments', epub: 'savbooks', fb2: 'savbooks', pptx: 'savpresentations', ppt: 'savpresentations', odp: 'savpresentations', drawio: 'savdiagrams',
+  ics: 'savcalendar', ical: 'savcalendar' };
+/** Files an app can also open and save back, offered only in the menu (a text file is not a list of SavTasks by itself). */
+export const ALSO = { md: 'savtasks', markdown: 'savtasks', txt: 'savtasks' };
+export const alsoOf = (name) => ALSO[(/\.([a-z0-9]+)$/i.exec(name || '')?.[1] || '').toLowerCase()] || null;
 /** The app that edits a file: its own (appOf), or one that opens its format. */
 export const editorOf = (name) => appOf(name) || EDITS[(/\.([a-z0-9]+)$/i.exec(name || '')?.[1] || '').toLowerCase()] || null;
 
@@ -48,8 +52,7 @@ export async function blankFile(ext, title) {
 }
 
 /** Opens a file of the drive in its app, in a new tab (the drive stays where it is). */
-export function openInApp(item) {
-  const app = item.app || editorOf(item.name);
+export function openInApp(item, app = item.app || editorOf(item.name)) {
   if (!app) return false;
   window.open(`../${app}/?savdrive=${encodeURIComponent(item.id)}`, '_blank', 'noopener');
   return true;

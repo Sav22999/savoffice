@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.46';
+export const VERSION = '1.2.47';
 
 export const CHANGES = [
+  {
+    v: '1.2.47', date: '2026-12-18', items: [
+      ['.ics files open in SavCalendar, and .md and .txt files have Open in SavTasks in their menu: the changes go back into the file in its format', 'I file .ics si aprono in SavCalendar, e i file .md e .txt hanno Apri in SavTasks nel menu: le modifiche tornano nel file, nel suo formato'],
+    ],
+  },
   {
     v: '1.2.46', date: '2026-12-18', items: [
       ['A folder too big for one ZIP (more than 4 GB or 65,000 files) can be downloaded: in Chrome, Edge and SavOffice for the computer it is saved as a folder, file by file, where you choose (Choose the folder, in the panel of the downloads; tried again, what is there already is skipped); in the other browsers it comes as several ZIPs of whole files, «Name (1 of 3).zip» and so on. The same for the folders of the links and the temporary links, where a download in parts counts once', 'Una cartella troppo grande per un solo ZIP (più di 4 GB o 65.000 file) ora si scarica: in Chrome, Edge e SavOffice per il computer si salva come cartella, file per file, dove scegli tu (Scegli la cartella, nel pannello dei download; riprovando, quello che c’è già viene saltato); negli altri browser arriva in più ZIP di file interi, «Nome (1 di 3).zip» e così via. Lo stesso per le cartelle dei link e i link temporanei, dove un download in più parti conta una volta sola'],
