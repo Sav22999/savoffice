@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.31';
+export const VERSION = '1.1.32';
 
 export const CHANGES = [
+  {
+    v: '1.1.32', date: '2026-12-18', items: [
+      ['What the administrators do in SavBooks (look at, suspend, restore, decide a report) is written in the log of SavOffice Admin (Settings › SavBooks › Log), kept 7 days', 'Cosa fanno gli amministratori in SavBooks (guardare, sospendere, riattivare, decidere una segnalazione) finisce nel registro di SavOffice Admin (Impostazioni › SavBooks › Registro), tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.1.31', date: '2026-12-18', items: [
       ['The admin area has moved to SavOffice Admin (Settings › SavBooks): numbers, books and reports; the accounts are blocked in Users, for every app; the item of the menu opens it', 'L’area di amministrazione si è spostata in SavOffice Admin (Impostazioni › SavBooks): numeri, libri e segnalazioni; gli account si bloccano in Utenti, per tutte le app; la voce del menu la apre'],
