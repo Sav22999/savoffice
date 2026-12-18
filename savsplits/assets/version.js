@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.15';
+export const VERSION = '1.4.16';
 
 export const CHANGES = [
+  {
+    v: '1.4.16', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavSplits (Settings › SavSplits: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavSplits (Impostazioni › SavSplits: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.4.15', date: '2026-12-18', items: [
       ['A file of SavDrive opened again opens the group made from it the first time, instead of making another one; a file changed in SavDrive meanwhile is taken in again as a new group', 'Un file di SavDrive aperto di nuovo apre il gruppo creato la prima volta, invece di crearne un altro; un file cambiato nel frattempo in SavDrive viene importato di nuovo come nuovo gruppo'],
