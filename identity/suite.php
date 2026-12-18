@@ -580,13 +580,15 @@ function suite_mail_logo_png(string $folder): ?string
  */
 function suite_mail_related(string $altType, string $altBody, string $html): array
 {
-    preg_match_all('/cid:logo\.([a-z]+)@savoffice/', $html, $m);
+    // the icons (logo.<folder>) and the files with icon and name (lockup.<folder>: suite_mail_brand)
+    preg_match_all('/cid:(logo|lockup)\.([a-z]+)@savoffice/', $html, $m, PREG_SET_ORDER);
     $parts = [];
-    foreach (array_unique($m[1]) as $folder) {
-        $png = suite_mail_logo_png($folder);
+    foreach (array_unique(array_map(fn($x) => $x[1] . '.' . $x[2], $m)) as $id) {
+        [$kind, $folder] = explode('.', $id);
+        $png = $kind === 'lockup' ? suite_mail_lockup_png($folder) : suite_mail_logo_png($folder);
         if ($png === null) continue;
-        $parts[] = "Content-Type: image/png; name=\"$folder.png\"\r\nContent-Transfer-Encoding: base64\r\n"
-            . "Content-ID: <logo.$folder@savoffice>\r\nContent-Disposition: inline; filename=\"$folder.png\"\r\n\r\n"
+        $parts[] = "Content-Type: image/png; name=\"$id.png\"\r\nContent-Transfer-Encoding: base64\r\n"
+            . "Content-ID: <$id@savoffice>\r\nContent-Disposition: inline; filename=\"$id.png\"\r\n\r\n"
             . rtrim(chunk_split(base64_encode($png), 76, "\r\n")) . "\r\n";
     }
     if (!$parts) return [$altType, $altBody];
@@ -594,6 +596,72 @@ function suite_mail_related(string $altType, string $altBody, string $html): arr
     $body = '--' . $r . "\r\nContent-Type: " . $altType . "\r\n\r\n" . $altBody;
     foreach ($parts as $p) $body .= '--' . $r . "\r\n" . $p;
     return ['multipart/related; type="multipart/alternative"; boundary="' . $r . '"', $body . '--' . $r . "--\r\n"];
+}
+
+/**
+ * The top of an email of the suite: the logo of SavOffice and, after it, the one of the app that writes (the files of
+ * /logos/ with icon and name, never the names typed by hand), each with its free space around it (a quarter of the height
+ * of the icon) and over 20 px of icon. $folder 'savoffice': SavOffice alone. $name: the name of the app, for who does not see
+ * pictures.
+ */
+const SUITE_MAIL_LOCKUP_H = 30; // the height of the files with icon and name in an email (their icon: about 24 px)
+
+function suite_mail_brand(string $folder = 'savoffice', string $name = ''): string
+{
+    $img = function (string $f, string $alt): string {
+        $size = @getimagesize(suite_mail_lockup_file($f) ?? '');
+        $w = $size ? (int)round($size[0] * SUITE_MAIL_LOCKUP_H / $size[1]) : SUITE_MAIL_LOCKUP_H * 4;
+        return '<img src="cid:lockup.' . $f . '@savoffice" width="' . $w . '" height="' . SUITE_MAIL_LOCKUP_H . '" alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '" style="display:block;border:0;outline:none">';
+    };
+    $cells = '<td style="padding:0">' . $img('savoffice', 'SavOffice') . '</td>';
+    if ($folder !== 'savoffice' && suite_mail_lockup_file($folder)) {
+        // a thin line between the two, out of the free space of both
+        $cells .= '<td style="padding:0 16px"><div style="width:1px;height:' . SUITE_MAIL_LOCKUP_H . 'px;background:#C9CED6;font-size:0;line-height:0">&nbsp;</div></td>'
+            . '<td style="padding:0">' . $img($folder, $name !== '' ? $name : $folder) . '</td>';
+    }
+    return '<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>' . $cells . '</tr></table>';
+}
+
+/** The file with icon and name of SavOffice, or of an app of the suite, for light backgrounds (assets/brand/); null if missing. */
+function suite_mail_lockup_file(string $folder): ?string
+{
+    if ($folder !== 'savoffice' && !in_array($folder, SUITE_APPS, true)) return null;
+    $file = dirname(__DIR__) . '/assets/brand/' . ($folder === 'savoffice' ? 'savoffice-lockup.png' : "savoffice-apps/$folder-lockup.png");
+    return is_file($file) ? $file : null;
+}
+
+/** That file as a PNG twice as tall as it is shown (sharp screens, a small email); null if missing. */
+function suite_mail_lockup_png(string $folder): ?string
+{
+    static $cache = [];
+    if (array_key_exists($folder, $cache)) return $cache[$folder];
+    $file = suite_mail_lockup_file($folder);
+    if (!$file) return $cache[$folder] = null;
+    $png = (string)file_get_contents($file);
+    if (function_exists('imagecreatefromstring') && ($src = @imagecreatefromstring($png))) {
+        $h = SUITE_MAIL_LOCKUP_H * 2;
+        $w = (int)round(imagesx($src) * $h / imagesy($src));
+        $dst = imagecreatetruecolor($w, $h);
+        imagealphablending($dst, false);
+        imagesavealpha($dst, true);
+        imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $w, $h, imagesx($src), imagesy($src));
+        ob_start();
+        imagepng($dst, null, 9);
+        $small = (string)ob_get_clean();
+        if ($small !== '') $png = $small;
+    }
+    return $cache[$folder] = $png;
+}
+
+/** The foot of an email of the suite: its words (sent by SavOffice, do not reply…), then whose project SavOffice is. */
+function suite_mail_foot(string $lang, string $text): string
+{
+    $h = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $it = str_starts_with($lang, 'it');
+    $link = fn(string $url, string $label): string => '<a href="' . $url . '" style="color:inherit;text-decoration:underline">' . $label . '</a>';
+    return $h($text) . '<br>' . ($it ? 'SavOffice è un progetto di ' : 'SavOffice is a project by ') . $link('https://www.saveriomorelli.com/', 'Saverio Morelli')
+        . ' · ' . $link('https://www.savoffice.eu/', 'savoffice.eu');
 }
 
 /** An email of the account ('verify' or 'reset'): [subject, html, text]. */
@@ -605,20 +673,18 @@ function suite_account_mail(string $lang, string $purpose, string $name, string 
     $name = trim($name);
     $paragraphs = [$name !== '' ? str_replace('{name}', $name, $T['hello']) : $T['hello_plain'], $T[$purpose . '_body'], $T[$purpose . '_expires']];
     $title = $T[$purpose . '_title'];
-    $logo = suite_mail_logo('savoffice');
     // the colours of the pages of SavOffice (index.php): warm grey, near-black text, the main button in the colour of the text
-    $html = '<!DOCTYPE html><html lang="' . $h($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $h($title) . '</title></head>'
+    $html = '<!DOCTYPE html><html lang="' . $h($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' . $h($title) . '</title></head>'
         . '<body style="margin:0;padding:0;background:#f6f5f3;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#1d1d22">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5f3"><tr><td align="center" style="padding:32px 16px">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
-        . '<tr><td style="padding:0 4px 18px"><img src="' . $h($logo) . '" width="36" height="36" alt="SavOffice" style="vertical-align:middle"> '
-        . '<span style="font-size:19px;font-weight:400;vertical-align:middle;letter-spacing:-.02em">Sav<b style="font-weight:700">Office</b></span></td></tr>'
+        . '<tr><td style="padding:0 4px 18px">' . suite_mail_brand('savoffice') . '</td></tr>'
         . '<tr><td style="background:#ffffff;border-radius:18px;padding:28px 28px 26px;border:1px solid #e4e2de;font-size:15px;line-height:1.55">'
         . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;letter-spacing:-.02em">' . $h($title) . '</h1>'
         . implode('', array_map(fn($p) => '<p style="margin:0 0 14px">' . $h($p) . '</p>', $paragraphs))
         . '<div style="padding-top:6px"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:#1d1d22">'
         . '<a href="' . $h($url) . '" style="display:inline-block;padding:12px 26px;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px">' . $h($T[$purpose . '_button']) . '</a></td></tr></table></div>'
-        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;color:#5e5e68">' . $h($T['footer']) . '</td></tr>'
+        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.6;color:#5e5e68">' . suite_mail_foot($lang, $T['footer']) . '</td></tr>'
         . '</table></td></tr></table></body></html>';
     return [$T[$purpose . '_subject'], $html, implode("\n\n", $paragraphs) . "\n\n" . $url];
 }
