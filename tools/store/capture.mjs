@@ -13,7 +13,8 @@ import { tmpdir } from 'node:os';
 const [, , BASE, OUT, LIST = new URL('shots.json', import.meta.url).pathname] = process.argv;
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 let PORT = +process.env.STORE_PORT || 9333 + Math.floor(Math.random() * 300); // STORE_PORT: when several runs share the machine
-const W = 412, H = 915, DPR = 2.625; // a common Android phone (1082 × 2402 px)
+// a common Android phone (412 × 915 at 2.625): the page between its bars, which frame.html draws (30 + 22 points)
+const W = 412, H = 915 - 52, DPR = 2.625;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let ws, seq = 0, chrome, profile;
