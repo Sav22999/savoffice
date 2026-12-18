@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.20';
+export const VERSION = '1.2.21';
 
 export const CHANGES = [
+  {
+    v: '1.2.21', date: '2026-12-18', items: [
+      ['What the administrators do in SavNewsletters (look at, suspend, restore, decide a report) is written in the log of SavOffice Admin (Settings › SavNewsletters › Log), kept 7 days', 'Cosa fanno gli amministratori in SavNewsletters (guardare, sospendere, riattivare, decidere una segnalazione) finisce nel registro di SavOffice Admin (Impostazioni › SavNewsletters › Registro), tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.2.20', date: '2026-12-18', items: [
       ['A .savnew of SavDrive opened again opens the newsletter made from it the first time, instead of making another one', 'Un .savnew di SavDrive aperto di nuovo apre la newsletter creata la prima volta, invece di crearne un’altra'],

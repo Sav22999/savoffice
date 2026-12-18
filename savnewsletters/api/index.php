@@ -1060,9 +1060,10 @@ switch ($r) {
     case 'master.group':
         // Everything about one group except its SMTP settings: only the sending address, read-only
         only('GET');
-        require_master();
+        $u = require_master();
         $g = group_row((int)($_GET['group'] ?? 0));
         if (!$g) fail('group_not_found', 404);
+        admin_log('savnewsletters', $u, 'view_group', $g['name'] . ' (' . $g['slug'] . ')'); // its members and subscribers: in the log of the administrators
         $info = public_group($g, 'user');
         unset($info['smtp'], $info['smtpCheckedAt']);
         $st = db()->prepare('SELECT u.id, u.name, u.email, m.role, m.created_at FROM ' . t('members') . ' m JOIN ' . t('users') . ' u ON u.id = m.user_id WHERE m.group_id = ? ORDER BY FIELD(m.role, \'owner\',\'admin\',\'publisher\',\'moderator\',\'user\'), u.name');
@@ -1085,14 +1086,17 @@ switch ($r) {
         $b = body();
         $status = ($b['status'] ?? '') === 'disabled' ? 'disabled' : 'active';
         db()->prepare('UPDATE ' . t('groups') . ' SET status = ?, updated_at = ? WHERE id = ?')->execute([$status, now_utc(), (int)($b['group'] ?? 0)]);
+        $g = group_row((int)($b['group'] ?? 0));
+        admin_log('savnewsletters', $u, $status === 'disabled' ? 'group_suspend' : 'group_active', $g ? $g['name'] . ' (' . $g['slug'] . ')' : '#' . (int)($b['group'] ?? 0));
         send_json(['ok' => true]);
 
     case 'master.preview':
         only('GET');
-        require_master();
+        $u = require_master();
         $n = nl_row((int)($_GET['id'] ?? 0));
         if (!$n) fail('nl_not_found', 404);
         $g = group_row((int)$n['group_id']);
+        admin_log('savnewsletters', $u, 'view', $n['subject'] . ($g ? ' · ' . $g['name'] : ''));
         send_json(['ok' => true, 'html' => preview_html(clean_doc(json_decode($n['doc'], true)), $g, $n['subject'], $n['preheader'], $n['lang'])]);
 
     default:
