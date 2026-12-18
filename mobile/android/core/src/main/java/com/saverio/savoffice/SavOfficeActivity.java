@@ -29,6 +29,7 @@ import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
+import android.webkit.GeolocationPermissions;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ServiceWorkerClient;
@@ -81,10 +82,12 @@ import java.util.concurrent.ConcurrentHashMap;
  *    task; it changes only where the other apps are and how they open (the methods under "what SavOffice changes");
  *  - the camera (getUserMedia), only in the apps whose manifest declares it (generate.mjs: CAMERA) and only for the pages
  *    of the site; every other request of a page (microphone, MIDI, protected media) is refused, as before;
+ *  - the location (navigator.geolocation), the same way: only in the apps that declare it (generate.mjs: LOCATION), only
+ *    for the pages of the site, asked to Android the first time;
  *  - the Vault opened with the fingerprint or the face, in the apps that use it (generate.mjs: VAULT; Biometrics).
  */
 public class SavOfficeActivity extends Activity {
-    private static final int REQ_CHOOSE = 1, REQ_SAVE = 2, REQ_CAMERA = 3;
+    private static final int REQ_CHOOSE = 1, REQ_SAVE = 2, REQ_CAMERA = 3, REQ_LOCATION = 4;
     private static final String FILE_PATH = "/__savoffice/file/";
     /** Files opened with an app, by token: read by the page (and by its service worker) from FILE_PATH. Process-wide. */
     private static final Map<String, Incoming> SERVED = new ConcurrentHashMap<>();
@@ -138,6 +141,8 @@ public class SavOfficeActivity extends Activity {
     protected boolean has(String other) { return Suite.placeOf(this, other) != null; }
 
     protected boolean usesCamera() { return declaresCamera(); }
+
+    protected boolean usesLocation() { return declares(Manifest.permission.ACCESS_FINE_LOCATION); }
 
     /** The other apps live in this same app, with the same cookies: signing in or out in one is seen by the others at once. */
     protected boolean sharesCookies() { return false; }
@@ -197,6 +202,7 @@ public class SavOfficeActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setGeolocationEnabled(usesLocation()); // the location reaches the page only through location() below
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setSupportZoom(false);
@@ -515,6 +521,17 @@ public class SavOfficeActivity extends Activity {
         @Override
         public void onPermissionRequestCanceled(PermissionRequest request) {
             if (request == cameraRequest) cameraRequest = null;
+        }
+
+        /** navigator.geolocation: for the pages of the site, in an app that declares it; anything else is refused. */
+        @Override
+        public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+            runOnUiThread(() -> location(origin, callback));
+        }
+
+        @Override
+        public void onGeolocationPermissionsHidePrompt() {
+            locationAsk = null;
         }
 
         @Override
@@ -864,17 +881,51 @@ public class SavOfficeActivity extends Activity {
     }
 
     /** The app asks for the camera in its manifest (generate.mjs: CAMERA): the other apps never get it. */
-    private boolean declaresCamera() {
+    private boolean declaresCamera() { return declares(Manifest.permission.CAMERA); }
+
+    /** Whether the manifest of this app asks for a permission. */
+    private boolean declares(String permission) {
         try {
             String[] asked = getPackageManager().getPackageInfo(getPackageName(), PackageManager.GET_PERMISSIONS).requestedPermissions;
-            if (asked != null) for (String p : asked) if (Manifest.permission.CAMERA.equals(p)) return true;
+            if (asked != null) for (String p : asked) if (permission.equals(p)) return true;
         } catch (PackageManager.NameNotFoundException e) { /* this app: always there */ }
         return false;
+    }
+
+    // ------------------------------------------------------------------ the location
+
+    /** A request of the page for the location, waiting for the answer of the person to Android. */
+    private String locationOrigin;
+    private GeolocationPermissions.Callback locationAsk;
+
+    private void location(String origin, GeolocationPermissions.Callback callback) {
+        Uri from = origin == null ? null : Uri.parse(origin);
+        if (!usesLocation() || from == null || !"https".equals(from.getScheme()) || !Suite.HOST.equals(from.getHost())) {
+            callback.invoke(origin, false, false);
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            callback.invoke(origin, true, false);
+            return;
+        }
+        if (locationAsk != null) locationAsk.invoke(locationOrigin, false, false);
+        locationOrigin = origin;
+        locationAsk = callback;
+        requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQ_LOCATION && locationAsk != null) {
+            boolean any = false;
+            for (int r : results) if (r == PackageManager.PERMISSION_GRANTED) any = true; // the precise one or the approximate
+            GeolocationPermissions.Callback c = locationAsk;
+            locationAsk = null;
+            c.invoke(locationOrigin, any, false);
+            return;
+        }
         if (requestCode != REQ_CAMERA || cameraRequest == null) return;
         PermissionRequest r = cameraRequest;
         cameraRequest = null;

@@ -46,6 +46,18 @@ const EXTRA = {
  * asks the person the first time the page wants it, and SavOfficeActivity gives it to the pages of the site alone.
  */
 const CAMERA = new Set(['savauthenticator']);
+/**
+ * The apps whose page asks for the location (navigator.geolocation: SavDiary, when the person presses for it). Only they
+ * declare it: Android asks the person the first time, and SavOfficeActivity gives it to the pages of the site alone.
+ */
+const LOCATION = new Set(['savdiary']);
+const LOCATION_XML = (who) => `
+    <!-- The location, only for ${who} (navigator.geolocation), only for https://${HOST}: asked the first time the page wants
+         it. Not needed to install the app (devices without GPS). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+`;
 /** The apps that use the Vault: they may ask for the fingerprint or the face to open it (core: Biometrics). */
 const VAULT = new Set(['savauthenticator', 'savdiary', 'savdrive', 'savmail', 'savphotos']);
 const BIOMETRIC = `
@@ -349,7 +361,7 @@ ${CAMERA.has(slug) ? `
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-` : ''}${VAULT.has(slug) ? BIOMETRIC : ''}
+` : ''}${LOCATION.has(slug) ? LOCATION_XML('the page') : ''}${VAULT.has(slug) ? BIOMETRIC : ''}
     <application
             android:allowBackup="true"
             android:icon="@mipmap/ic_launcher"
@@ -439,7 +451,7 @@ ${catalog.map((a) => `    public static class ${a.name} extends PageActivity {}\
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-${BIOMETRIC}
+${LOCATION_XML('the pages of ' + [...LOCATION].join(', '))}${BIOMETRIC}
     <application
             android:allowBackup="true"
             android:icon="@mipmap/ic_launcher"
@@ -563,6 +575,8 @@ public final class Suite {
     public static final int[] BACKGROUND = {${catalog.map((a) => '0xFF' + coloursOf(a).background.slice(1)).join(', ')}};
     /** The apps whose page uses the camera (generate.mjs: CAMERA). */
     public static final String[] CAMERA = {${[...CAMERA].map(jstr).join(', ')}};
+    /** The apps whose page asks for the location (generate.mjs: LOCATION). */
+    public static final String[] LOCATION = {${[...LOCATION].map(jstr).join(', ')}};
     /** The types of the formats of the suite, by extension (Android does not know them). */
     private static final String[][] TYPES = {${catalog.flatMap((a) => filesOf(a.slug).files.filter((f) => /^sav[a-z]{3}$/.test(f.ext))).filter((f, i, l) => l.findIndex((g) => g.ext === f.ext) === i).map((f) => `{${jstr(f.ext)}, ${jstr(f.mime)}}`).join(', ')}};
 

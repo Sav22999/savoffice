@@ -73,7 +73,9 @@
       "entitlementsInherit": "tools/entitlements.mac.plist",
       "extendInfo": {
         "NSCameraUsageDescription": "The apps of SavOffice use the camera only when you ask them to (a photo, a video call, a QR code).",
-        "NSMicrophoneUsageDescription": "The apps of SavOffice use the microphone only when you ask them to (a recording, a call)."
+        "NSMicrophoneUsageDescription": "The apps of SavOffice use the microphone only when you ask them to (a recording, a call).",
+        "NSLocationUsageDescription": "SavDiary uses your location only when you ask it to add it to a page of your diary.",
+        "NSLocationWhenInUseUsageDescription": "SavDiary uses your location only when you ask it to add it to a page of your diary."
       },
       "artifactName": "SavOffice-${arch}.${ext}"
     },

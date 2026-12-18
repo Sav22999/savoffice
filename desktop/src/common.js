@@ -482,7 +482,11 @@ function makeWindows({ store, openOther }) {
 
 /** Permissions the apps may ask for, and the browser they look like (some sites, Google sign-in, refuse "Electron"). */
 function prepareSession(session) {
-  session.defaultSession.setPermissionRequestHandler((wc, permission, done) => done(['notifications', 'clipboard-read', 'clipboard-sanitized-write', 'fullscreen', 'media', 'fileSystem', 'persistent-storage', 'window-management'].includes(permission)));
+  session.defaultSession.setPermissionRequestHandler((wc, permission, done, details) => {
+    // the location only for the pages of SavDiary, which ask for it when the person presses for it
+    if (permission === 'geolocation') return done(/^https:\/\/www\.savoffice\.eu\/savdiary\//.test(details?.requestingUrl || wc.getURL()));
+    done(['notifications', 'clipboard-read', 'clipboard-sanitized-write', 'fullscreen', 'media', 'fileSystem', 'persistent-storage', 'window-management'].includes(permission));
+  });
 }
 
 module.exports = { lang, t, nameOf, iconFor, isGoogle, isSavAccount, makeWindows, prepareSession };

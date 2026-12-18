@@ -28,6 +28,8 @@ public final class Suite {
     public static final int[] BACKGROUND = {0xFFF4F8F9, 0xFFF5F5F7, 0xFFFBF4F2, 0xFFF6F5FB, 0xFFFAF5F1, 0xFFF4F8F5, 0xFFF5F5F6, 0xFFFAF6F8, 0xFFEFF4FD, 0xFFF2F6FA, 0xFFF8F3FA, 0xFFF5F7FF, 0xFFF9F4F7, 0xFFF9F6EE, 0xFFF8F5F6, 0xFFF9F8F1, 0xFFF4F6FA, 0xFFFCF4F4, 0xFFF3F5FD, 0xFFF9F4F0, 0xFFF3F8F2, 0xFFF0F7F5, 0xFFFAF5F3, 0xFFF7F7F7};
     /** The apps whose page uses the camera (generate.mjs: CAMERA). */
     public static final String[] CAMERA = {"savauthenticator"};
+    /** The apps whose page asks for the location (generate.mjs: LOCATION). */
+    public static final String[] LOCATION = {"savdiary"};
     /** The types of the formats of the suite, by extension (Android does not know them). */
     private static final String[][] TYPES = {{"savboo", "application/vnd.savbooks.book+zip"}, {"savdoc", "application/vnd.savdocuments.document+zip"}, {"savcal", "application/vnd.savcalendar.calendar+zip"}, {"savcon", "application/vnd.savcontacts.contacts+json"}, {"savpre", "application/vnd.savpresentations"}, {"savspr", "application/vnd.savspreadsheets.workbook+zip"}, {"savwhi", "application/vnd.savwhiteboard.board+zip"}, {"savdia", "application/vnd.savdiagrams.diagram+zip"}, {"savnot", "application/vnd.savnotes.notebook+zip"}, {"savtas", "application/vnd.savtasks.list+zip"}, {"savfor", "application/vnd.savforms.form+zip"}, {"savnew", "application/vnd.savnewsletters.newsletter+zip"}, {"savpdf", "application/vnd.savpdfs.document+zip"}, {"savrea", "application/vnd.savreads.library+json"}, {"savsch", "application/vnd.savschedules.schedule+zip"}, {"savspl", "application/vnd.savsplits.group+json"}};
 

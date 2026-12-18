@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- SavOffice for Mac — what the hardened runtime allows when the app is signed with a Developer ID (tools/dist.js):
-     the JavaScript engine of Electron (JIT), and the camera and the microphone the apps may ask for (calls, recordings). -->
+     the JavaScript engine of Electron (JIT), the camera and the microphone the apps may ask for (calls, recordings), and the
+     location SavDiary asks for when the person adds it to a page. -->
 <plist version="1.0">
 <dict>
   <key>com.apple.security.cs.allow-jit</key><true/>
   <key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>
   <key>com.apple.security.device.camera</key><true/>
   <key>com.apple.security.device.audio-input</key><true/>
+  <key>com.apple.security.personal-information.location</key><true/>
 </dict>
 </plist>

@@ -10,6 +10,12 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
 
+    <!-- The location, only for the pages of savdiary (navigator.geolocation), only for https://www.savoffice.eu: asked the first time the page wants
+         it. Not needed to install the app (devices without GPS). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
+
     <!-- The Vault opened with the fingerprint or the face in the place of its PIN (core: Biometrics), when the person sets it up -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
 

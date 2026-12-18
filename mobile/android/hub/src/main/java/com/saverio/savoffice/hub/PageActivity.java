@@ -53,6 +53,13 @@ public abstract class PageActivity extends SavOfficeActivity {
         return false;
     }
 
+    /** The same for the location: only the pages of the apps that ask for it (Suite.LOCATION). */
+    @Override
+    protected boolean usesLocation() {
+        for (String s : Suite.LOCATION) if (s.equals(slug())) return true;
+        return false;
+    }
+
     /** Inside SavOffice everything opens in SavOffice, also an app that is installed on its own. */
     @Override
     protected void openApp(String other, String url) {
