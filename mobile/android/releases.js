@@ -4,6 +4,22 @@
  */
 const RELEASES = [
   {
+    version: '1.2.3',
+    date: '2026-12-19',
+    notes: {
+      en: [
+        'Files made in the apps are saved whatever their size, also videos of several GB converted with SavConverter',
+        'If the device has no room for a file, the app says so',
+        'Several files saved one after the other are asked about one at a time',
+      ],
+      it: [
+        'I file creati nelle app si salvano qualunque sia la loro dimensione, anche i video di diversi GB convertiti con SavConverter',
+        'Se sul dispositivo non c’è spazio per un file, l’app lo dice',
+        'Più file salvati uno dopo l’altro vengono chiesti uno alla volta',
+      ],
+    },
+  },
+  {
     version: '1.2.2',
     date: '2026-12-18',
     notes: {
