@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.29';
+export const VERSION = '1.1.30';
 
 export const CHANGES = [
+  {
+    v: '1.1.30', date: '2026-12-18', items: [
+      ['A file of SavDrive opened again opens the same book instead of adding another one to the list; if the file changed in SavDrive meanwhile, its updated version opens and the book of before goes to the trash', 'Un file di SavDrive aperto di nuovo apre il libro di prima invece di aggiungerne un altro all’elenco; se nel frattempo il file è cambiato in SavDrive, si apre la sua versione aggiornata e il libro di prima va nel cestino'],
+    ],
+  },
   {
     v: '1.1.29', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavBooks, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavBooks, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
