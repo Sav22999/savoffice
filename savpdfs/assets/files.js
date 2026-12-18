@@ -118,10 +118,11 @@ export async function openFile(file, { from = 'device', driveId = null, known = 
     name = pdfName(extra?.name || file.name.replace(/\.savpdf$/i, '.pdf'));
     // a guest (no account, SavOffice.guest): only in memory while the page is open, nothing kept on this device
     if (!S.user) throw err('guest');
-    const key = driveId ? 'drive:' + driveId : await fileKey(bytes);
+    let key = driveId ? 'drive:' + driveId : await fileKey(bytes);
+    const r = await api('pdf.open', { key, name, size: bytes.length, source: from, driveId });
+    key = r.file?.key || key; // a file of SavDrive the account already has under another key: that PDF, with its key
     // kept on this device (up to the room of the settings), so it opens again from the recent files
     keep(key, name, new Blob([bytes], { type: 'application/pdf' }), ROOM); // the cache of this browser (it opens again at once, also offline)
-    const r = await api('pdf.open', { key, name, size: bytes.length, source: from, driveId });
     setCounts(r);
     // a .savpdf brings its bookmarks (the ones not there yet) and the page where it was
     let bookmarks = r.bookmarks || [];

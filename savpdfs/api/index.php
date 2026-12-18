@@ -464,6 +464,9 @@ switch ($r) {
         $pages = max(0, min(1000000, (int)($b['pages'] ?? 0)));
         $recent = true; // every PDF opened is listed (the old setting that turned the recent files off is gone)
         $old = q('SELECT id FROM ' . t('pdf_files') . ' WHERE user_id = ? AND fkey = ?', [$u['id'], $key])->fetchColumn();
+        // a file of SavDrive already among the PDFs under another key (opened from the device and kept in SavDrive, or
+        // changed in SavDrive since): the same PDF, not a second one (its key stays: the copy of the browser goes with it)
+        if (!$old && $drive !== '') $old = q('SELECT id FROM ' . t('pdf_files') . ' WHERE user_id = ? AND drive_id = ? ORDER BY trashed_at IS NOT NULL, opened_at DESC LIMIT 1', [$u['id'], $drive])->fetchColumn();
         if ($old) {
             q('UPDATE ' . t('pdf_files') . ' SET name = ?, size = ?, pages = IF(? > 0, ?, pages), source = ?, drive_id = IF(? <> \'\', ?, drive_id), in_recents = IF(?, 1, in_recents), trashed_at = NULL, opened_at = ?, updated_at = ? WHERE id = ?',
                 [$name, $size, $pages, $pages, $source, $drive, $drive, $recent ? 1 : 0, now_utc(), now_utc(), $old]);

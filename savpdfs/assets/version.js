@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.22';
+export const VERSION = '1.0.23';
 
 export const CHANGES = [
+  {
+    v: '1.0.23', date: '2026-12-18', items: [
+      ['A PDF of SavDrive opened again is the same PDF of the list, not a second one, also when it first came from the device or another browser; if it changed in SavDrive meanwhile, its updated version opens', 'Un PDF di SavDrive aperto di nuovo è lo stesso PDF dell’elenco, non un secondo, anche se la prima volta arrivava dal dispositivo o da un altro browser; se nel frattempo è cambiato in SavDrive, si apre la sua versione aggiornata'],
+    ],
+  },
   {
     v: '1.0.22', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavPdfs, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavPdfs, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
