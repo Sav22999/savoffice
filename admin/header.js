@@ -1,5 +1,5 @@
 /**
- * SavOffice admin portal: the head shared by its pages (index.php, help/index.php), drawn as in the apps of SavOffice:
+ * SavOffice admin portal: the head shared by its pages (index.php, users/, settings/, help/), drawn as in the apps of SavOffice:
  * the language with sav-language-choice, the account with the avatar of the apps (a sav-avatar button with its menu).
  */
 

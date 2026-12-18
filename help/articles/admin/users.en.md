@@ -3,7 +3,7 @@ title: Manage the users
 summary: The Users section of the admin portal: find an account, see its space and activity, change its space and Vault, confirm it, block it or delete it.
 category: features
 order: 10
-keywords: users, accounts, administrator, admin, space, quota, vault, block, unblock, delete, confirm email, sign out, sessions, savdrive settings
+keywords: users, accounts, administrator, admin, space, quota, vault, block, unblock, delete, confirm email, sign out, sessions, activate all, waiting
 ---
 
 The **Users** section of the [admin portal](/admin/users/) gathers every account of SavOffice: one per person, valid in every app. Only the administrators open it, that is the accounts listed in `master_emails` of SavDrive, and it works while SavOffice is in maintenance too.
@@ -23,7 +23,9 @@ Below are the search and the list:
 
 Each row shows the name, the address, the labels (**You**, **Administrator**, **Not confirmed**, **Blocked**, **Waiting for SavDrive**), the space used with its bar and the last activity. A click on the row opens the account; [[icon:ellipsis|Actions]] at the end of the row has the quickest actions.
 
-At the bottom of the page are the **Settings of SavDrive** and the **History**: who did what, and when.
+With **Show** on **Waiting for SavDrive**, when more than one account waits, **Activate all** shows above the list: it activates them all at once and each one gets an email.
+
+At the bottom of the page is the **History**: who did what, and when. The settings for every account (default space, Vault, new accounts) are in [Settings](help:admin/settings).
 
 ## The window of an account
 
@@ -66,14 +68,3 @@ The Vault is encrypted in the browser: the bar shows what it keeps and how much 
 An administrator, and your own account, cannot be blocked or deleted here: take it out of `master_emails` first.
 
 At the bottom of the window, **What the administrators did** lists the actions taken on that account.
-
-## Settings of SavDrive
-
-They apply to every account without a choice of its own:
-
-- **Default space**, with quick choices from 500 MB to 100 GB;
-- **Share of the space for the Vault (%)**: 100% means the whole space;
-- **Files uploaded or downloaded at the same time**, from 1 to 10: more can be faster, but they ask more of the server;
-- **New accounts can use SavDrive and SavPhotos at once**: off, they wait until an administrator activates them.
-
-Below are the space given in all, what is kept now and what is free on the disk. Press [[save]] to apply them.

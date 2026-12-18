@@ -3,7 +3,7 @@ title: Gestire gli utenti
 summary: La sezione Utenti dell’amministrazione: cercare un account, vederne spazio e attività, cambiarne lo spazio e il Vault, confermarlo, bloccarlo o eliminarlo.
 category: features
 order: 10
-keywords: utenti, account, amministratore, admin, spazio, quota, vault, bloccare, sbloccare, eliminare, confermare email, disconnettere, sessioni, impostazioni savdrive
+keywords: utenti, account, amministratore, admin, spazio, quota, vault, bloccare, sbloccare, eliminare, confermare email, disconnettere, sessioni, attivare tutti, in attesa
 ---
 
 La sezione **Utenti** dell’[amministrazione](/admin/users/) raccoglie tutti gli account di SavOffice: uno per persona, valido in tutte le app. La aprono solo gli amministratori, cioè gli account elencati in `master_emails` di SavDrive, e funziona anche quando SavOffice è in manutenzione.
@@ -23,7 +23,9 @@ Sotto ci sono la ricerca e l’elenco:
 
 Ogni riga mostra il nome, l’indirizzo, le etichette (**Tu**, **Amministratore**, **Non confermato**, **Bloccato**, **In attesa di SavDrive**), lo spazio usato con la sua barra e l’ultima attività. Un clic sulla riga apre l’account; [[icon:ellipsis|Azioni]] in fondo alla riga ha le azioni più veloci.
 
-In fondo alla pagina ci sono le **Impostazioni di SavDrive** e la **Cronologia**: chi ha fatto cosa, e quando.
+Con **Mostra** su **In attesa di SavDrive**, se gli account in attesa sono più di uno, sopra l’elenco compare **Attiva tutti**: li attiva tutti insieme e ognuno riceve un’email.
+
+In fondo alla pagina c’è la **Cronologia**: chi ha fatto cosa, e quando. Le impostazioni che valgono per tutti gli account (spazio predefinito, Vault, nuovi account) sono in [Impostazioni](help:admin/settings).
 
 ## La finestra di un account
 
@@ -66,14 +68,3 @@ Il Vault è cifrato nel browser: la barra mostra quanto contiene e quanto può c
 Un amministratore, e il tuo stesso account, non si possono bloccare né eliminare da qui: prima va tolto da `master_emails`.
 
 In fondo alla finestra, **Cosa hanno fatto gli amministratori** elenca le azioni fatte su quell’account.
-
-## Impostazioni di SavDrive
-
-Valgono per ogni account senza una scelta sua:
-
-- **Spazio predefinito**, con le scelte rapide da 500 MB a 100 GB;
-- **Parte dello spazio per il Vault (%)**: 100% vuol dire tutto lo spazio;
-- **File caricati o scaricati contemporaneamente**, da 1 a 10: di più può essere più veloce, ma chiede di più al server;
-- **I nuovi account possono usare subito SavDrive e SavPhotos**: spento, aspettano che un amministratore li attivi.
-
-Sotto ci sono lo spazio assegnato in tutto, quanto è occupato ora e quanto resta libero sul disco. Premi [[save]] per applicarle.

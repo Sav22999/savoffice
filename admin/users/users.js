@@ -1,7 +1,8 @@
 /**
  * SavOffice admin portal: the accounts of the suite (see index.php). Asks /savdrive/api/users.php, which answers only to
  * the masters. One page: the counts, the filters, the list; an account opens in a window with what it has and what can be
- * done to it (space, access to SavDrive, sessions, block, delete); at the bottom what the masters did.
+ * done to it (space, access to SavDrive, sessions, block, delete); at the bottom what the masters did. The settings shared
+ * by every account (default space, Vault, uploads, new accounts) are on the Settings page (../settings/).
  */
 import { profile } from '/admin/header.js';
 import { signInForm, backFromSavAccount } from '/admin/signin.js';
@@ -104,24 +105,10 @@ const S = {
   v_size: ['Limit', 'Limite'],
   v_saved: ['The limit of the Vault is saved.', 'Il limite del Vault è salvato.'],
   v_p: ['The Vault is encrypted in the browser: what it keeps counts in the space too, and it never goes beyond the space.', 'Il Vault è cifrato nel browser: ciò che contiene conta anche nello spazio, e non va mai oltre lo spazio.'],
-  // the settings of SavDrive for everybody
-  set_t: ['Settings of SavDrive', 'Impostazioni di SavDrive'],
-  set_p: ['For every account without a choice of its own.', 'Per ogni account senza una scelta sua.'],
-  set_space: ['Default space', 'Spazio predefinito'],
-  set_space_h: ['The space of the whole suite of every account without one of its own.', 'Lo spazio di tutta la suite di ogni account senza uno spazio suo.'],
-  set_vault: ['Share of the space for the Vault (%)', 'Parte dello spazio per il Vault (%)'],
-  set_vault_h: ['The Vault of each account without a limit of its own keeps at most this share of its space (100% = all of it).', 'Il Vault di ogni account senza un limite suo contiene al massimo questa parte del suo spazio (100% = tutto).'],
-  set_up: ['Files uploaded or downloaded at the same time', 'File caricati o scaricati contemporaneamente'],
-  set_up_h: ['From 1 to 10, in SavDrive and SavPhotos. More can be faster, but they ask more of the server.', 'Da 1 a 10, in SavDrive e SavPhotos. Di più può essere più veloce, ma chiede di più al server.'],
-  set_active: ['New accounts can use SavDrive and SavPhotos at once', 'I nuovi account possono usare subito SavDrive e SavPhotos'],
-  set_active_h: ['Off: they wait until an administrator activates them here.', 'Spento: aspettano che un amministratore li attivi da qui.'],
-  set_saved: ['The settings are saved.', 'Le impostazioni sono salvate.'],
-  set_bad_pc: ['Write a share from 1 to 100.', 'Scrivi una parte da 1 a 100.'],
-  set_bad_up: ['Write a number from 1 to 10.', 'Scrivi un numero da 1 a 10.'],
-  set_given: ['Space given in all: {g}', 'Spazio assegnato in tutto: {g}'],
-  set_unl: ['{n} with unlimited space', '{n} con spazio illimitato'],
-  set_stored: ['Kept now: {s}', 'Occupato ora: {s}'],
-  set_free: ['{f} free on the disk', '{f} liberi sul disco'],
+  // the accounts waiting for SavDrive, all at once
+  wait_all: ['{n} accounts wait to use SavDrive and SavPhotos.', '{n} account aspettano di usare SavDrive e SavPhotos.'],
+  wait_all_b: ['Activate all', 'Attiva tutti'],
+  wait_all_done: ['Activated {n}: they were told by email.', 'Attivati {n}: sono stati avvisati via email.'],
   q_bad: ['Write a space between 1 MB and 10 TB.', 'Scrivi uno spazio tra 1 MB e 10 TB.'],
   drive_t: ['SavDrive and SavPhotos', 'SavDrive e SavPhotos'],
   drive_on: ['It can use SavDrive and SavPhotos', 'Può usare SavDrive e SavPhotos'],
@@ -304,7 +291,13 @@ async function api(r, body, query = '') {
 // ---------------------------------------------------------------- the page
 
 let data = null;
+// the filters can come in the address (?q=, ?show=): the Settings page links to the owner of a report, or to the waiting
 const f = { q: '', show: 'all', sort: 'new' };
+{
+  const p = new URLSearchParams(location.search);
+  f.q = (p.get('q') || '').trim().toLowerCase();
+  if (['all', 'new', 'unverified', 'blocked', 'waiting', 'masters'].includes(p.get('show'))) f.show = p.get('show');
+}
 let shown = 50;
 let detail = null; // the window of an account, while open: { id, dlg, body }
 
@@ -378,7 +371,7 @@ function draw() {
   fill(app, stats, draw.filters,
     h('section.set.users', h('header', h('h3', t('st_total')), countEl), listBox),
     data.more ? h('sav-alert', { variant: 'neutral', open: true }, t('capped')) : null,
-    h('div.cols', settingsCard(), historyCard(data.audit)));
+    historyCard(data.audit));
   drawList();
 }
 
@@ -437,7 +430,11 @@ function drawList() {
     return row;
   });
   const left = all.length - shown;
-  fill(listBox, rows, left > 0 ? h('div.umore', h('sav-button', { appearance: 'outline', size: 'sm', onclick: () => { shown += 50; drawList(); } }, t('more', { n: num(Math.min(50, left)) }))) : null);
+  // waiting for SavDrive: all of them at once
+  const waiting = f.show === 'waiting' ? all.filter((u) => u.waiting) : [];
+  const bulk = waiting.length > 1 ? h('sav-alert', { variant: 'warning', open: true }, t('wait_all', { n: num(waiting.length) }), ' ',
+    h('sav-button', { size: 'sm', onclick: (e) => activateAll(waiting, e.currentTarget) }, ic('user-check', 16, 'prefix'), t('wait_all_b'))) : null;
+  fill(listBox, bulk, rows, left > 0 ? h('div.umore', h('sav-button', { appearance: 'outline', size: 'sm', onclick: () => { shown += 50; drawList(); } }, t('more', { n: num(Math.min(50, left)) }))) : null);
 }
 
 /** The menu of the actions of an account (the dots at the end of its row). */
@@ -486,6 +483,21 @@ async function run(r, body, said, btn) {
     return null;
   } finally {
     if (btn) btn.loading = false;
+  }
+}
+
+/** Activates every account given (one call each: users.php activates one account at a time), then reads everything again. */
+async function activateAll(list, btn) {
+  btn.loading = true;
+  let n = 0;
+  try {
+    for (const u of list) { await api('activate', { id: u.id, on: true }); n++; }
+    toast(t('wait_all_done', { n: num(n) }), 'success');
+  } catch (e) {
+    toast(errText(e), 'danger');
+  } finally {
+    btn.loading = false;
+    await refresh();
   }
 }
 
@@ -665,35 +677,6 @@ function vaultForm(u) {
     await run('vault', body, () => t('v_saved'), go);
   });
   return h('div.uquota', radios, own, h('div', go));
-}
-
-/** The settings of SavDrive for everybody, and how the space of the server is used. */
-function settingsCard() {
-  const d = data.drive;
-  if (!d) return null;
-  const space = sizeField(t('set_space'), d.defaultQuota);
-  const presets = h('div.uinc', [[500, 'MB'], [1, 'GB'], [2, 'GB'], [5, 'GB'], [10, 'GB'], [50, 'GB'], [100, 'GB']].map(([n, k]) => h('sav-button', { size: 'sm', appearance: 'outline', onclick: () => { space.bytes = n * UNITS[k]; } }, `${n} ${k}`)));
-  const vpc = h('sav-number-input', { label: t('set_vault'), min: '1', max: '100', step: '1', value: String(d.vaultPercent) });
-  const vpresets = h('div.uinc', [10, 25, 50, 75, 100].map((n) => h('sav-button', { size: 'sm', appearance: 'outline', onclick: () => { vpc.value = String(n); } }, `${n}%`)));
-  const up = h('sav-number-input', { label: t('set_up'), min: '1', max: '10', step: '1', value: String(d.upParallel) });
-  const act = h('sav-switch', { checked: d.defaultActive || null }, t('set_active'));
-  const go = h('sav-button', { variant: 'primary', size: 'sm' }, t('save'));
-  go.addEventListener('click', async () => {
-    const b = space.bytes, p = Number(String(vpc.value).replace(',', '.')), n = Number(up.value);
-    if (!(b >= UNITS.MB && b <= data.maxQuota)) { toast(t('q_bad'), 'warning'); return; }
-    if (!Number.isInteger(p) || p < 1 || p > 100) { toast(t('set_bad_pc'), 'warning'); return; }
-    if (!Number.isInteger(n) || n < 1 || n > 10) { toast(t('set_bad_up'), 'warning'); return; }
-    await run('settings', { defaultQuota: b, vaultPercent: p, upParallel: n, defaultActive: !!act.checked }, () => t('set_saved'), go);
-  });
-  const facts = [t('set_given', { g: size(d.given) }), d.unlimitedN ? t('set_unl', { n: num(d.unlimitedN) }) : null, t('set_stored', { s: size(d.stored) }), d.free != null ? t('set_free', { f: size(d.free) }) : null].filter(Boolean);
-  return h('sav-card.uset', {},
-    h('h2', t('set_t')), h('p.muted', t('set_p')),
-    h('div.ufield', space, presets, h('small.muted', t('set_space_h'))),
-    h('div.ufield', vpc, vpresets, h('small.muted', t('set_vault_h'))),
-    h('div.ufield', up, h('small.muted', t('set_up_h'))),
-    h('div.ufield', act, h('small.muted', t('set_active_h'))),
-    h('div', go),
-    h('p.muted.ufacts', facts.join(' · ')));
 }
 
 // ---------------------------------------------------------------- block, delete

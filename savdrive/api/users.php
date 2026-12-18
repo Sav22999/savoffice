@@ -1,7 +1,7 @@
 <?php
 /**
- * The accounts of SavOffice, for the admin portal (/admin/users/): the masters of SavDrive (master_emails),
- * signed in. The accounts are the ones of the whole suite (../../identity/suite.php, t('users')); here because the session
+ * The accounts of SavOffice, for the admin portal (/admin/users/, and its settings, /admin/settings/): the masters of
+ * SavDrive (master_emails), signed in. The accounts are the ones of the whole suite (../../identity/suite.php, t('users')); here because the session
  * of the suite reaches the paths of its apps, and SavDrive keeps the space of the whole suite (quotas, usage).
  * users.php?r=<action>
  *
@@ -18,8 +18,11 @@
  *   POST quota       {id, quota | unlimited}: the space of the whole suite, in bytes, or null = the default one
  *   POST vault       {id, quota | whole}: the most the Vault of the account can keep, in bytes (never more than its space),
  *                    the whole space, or null = the share of the space of everybody (settings)
- *   POST settings    {defaultQuota, vaultPercent, upParallel, defaultActive}: the settings of SavDrive for everybody, as
- *                    master.settings of SavDrive (any of them)
+ *   GET  settings    the settings shared by every app (Settings of the admin portal, /admin/settings/): the space of
+ *                    every account, the share of it for the Vault, the files an upload sends at once, whether new accounts
+ *                    are activated at once; how the space of the server is used; the CSRF token, also for the APIs of
+ *                    the apps that the same page asks (the session of the suite is one)
+ *   POST settings    {defaultQuota, vaultPercent, upParallel, defaultActive}: those settings (any of them)
  *   POST activate    {id, on}: SavDrive and SavPhotos open (or not) for the account; the activation is told by email
  *   POST delete      {id, email}: the account, everything it has in the apps of the database and its files, for ever
  *                    (never a master, never oneself; email: the address typed again, as a confirmation)
@@ -44,7 +47,7 @@ set_exception_handler(function (Throwable $e) {
 $r = (string)($_GET['r'] ?? '');
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($post && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) fail('bad_request', 415);
-if (!$post && $r !== 'list') fail('method_not_allowed', 405); // every change is a POST, with the CSRF token of the session
+if (!$post && $r !== 'list' && $r !== 'settings') fail('method_not_allowed', 405); // every change is a POST, with the CSRF token of the session
 
 if (!credentials()) fail('not_installed', 503);
 ensure_schema();
@@ -81,6 +84,20 @@ function target(): array
 function secs(?string $utc): ?int
 {
     return $utc ? (int)strtotime($utc . ' UTC') : null;
+}
+
+/** The settings shared by every app (default space, Vault share, uploads at once, new accounts), and how the space of the server is used. */
+function drive_settings(): array
+{
+    $n = fn(string $sql) => (int)db()->query($sql)->fetchColumn();
+    $def = default_quota();
+    $free = @disk_free_space(storage_dir());
+    return ['defaultQuota' => $def, 'vaultPercent' => vault_percent(), 'upParallel' => up_parallel(), 'defaultActive' => default_active(),
+        'stored' => $n('SELECT COALESCE(SUM(size),0) FROM ' . t('nodes') . " WHERE kind = 'file'") + $n('SELECT COALESCE(SUM(size),0) FROM ' . t('vault_nodes') . " WHERE kind = 'file' AND bkey IS NOT NULL")
+            + $n('SELECT COALESCE(SUM(size),0) FROM ' . t('temp_items') . ' WHERE bkey IS NOT NULL') + $n('SELECT COALESCE(SUM(bytes),0) FROM ' . t('usage') . " WHERE app <> 'savdrive'"),
+        'given' => $n('SELECT COALESCE(SUM(COALESCE(q.quota, ' . $def . ')),0) FROM ' . t('users') . ' u LEFT JOIN ' . t('quotas') . ' q ON q.email = u.email WHERE (q.quota IS NULL OR q.quota < ' . UNLIMITED . ')'),
+        'unlimitedN' => $n('SELECT COUNT(*) FROM ' . t('quotas') . ' WHERE quota >= ' . UNLIMITED),
+        'free' => $free === false ? null : (int)$free];
 }
 
 $masters = (array)config_value('master_emails', []);
@@ -170,14 +187,7 @@ switch ($r) {
         } catch (PDOException $e) {
             // the audit log comes with version 10 of the tables
         }
-        // the settings of SavDrive for everybody, and how the space of the server is used
-        $free = @disk_free_space(storage_dir());
-        $drive = ['defaultQuota' => $def, 'vaultPercent' => vault_percent(), 'upParallel' => up_parallel(), 'defaultActive' => default_active(),
-            'stored' => $n('SELECT COALESCE(SUM(size),0) FROM ' . t('nodes') . " WHERE kind = 'file'") + $n('SELECT COALESCE(SUM(size),0) FROM ' . t('vault_nodes') . " WHERE kind = 'file' AND bkey IS NOT NULL")
-                + $n('SELECT COALESCE(SUM(size),0) FROM ' . t('temp_items') . ' WHERE bkey IS NOT NULL') + $n('SELECT COALESCE(SUM(bytes),0) FROM ' . t('usage') . " WHERE app <> 'savdrive'"),
-            'given' => $n("SELECT COALESCE(SUM(COALESCE(q.quota, $def)),0) FROM $U u LEFT JOIN " . t('quotas') . ' q ON q.email = u.email WHERE (q.quota IS NULL OR q.quota < ' . UNLIMITED . ')'),
-            'unlimitedN' => $n('SELECT COUNT(*) FROM ' . t('quotas') . ' WHERE quota >= ' . UNLIMITED),
-            'free' => $free === false ? null : (int)$free];
+        $drive = drive_settings();
         send_json(['ok' => true, 'csrf' => $me['csrf_token'] ?? null, 'drive' => $drive, 'me' => (string)$me['email'], 'meId' => (int)$me['id'], 'name' => (string)$me['name'], 'picture' => ident_picture($me),
             'now' => time(), 'stats' => $stats, 'defaultQuota' => $def, 'maxQuota' => MAX_QUOTA, 'reasons' => MOD_BLOCK_REASONS, 'more' => $more, 'users' => $users, 'audit' => $audit]);
 
@@ -265,7 +275,9 @@ switch ($r) {
         send_json(['ok' => true, 'vaultQuota' => $now, 'vaultUnlimited' => is_unlimited($now)]);
 
     case 'settings':
-        // as master.settings of SavDrive: the space of the accounts without one of their own, the share of it their Vault
+        if (!$post) send_json(['ok' => true, 'csrf' => $me['csrf_token'] ?? null, 'me' => (string)$me['email'], 'meId' => (int)$me['id'], 'name' => (string)$me['name'], 'picture' => ident_picture($me),
+            'drive' => drive_settings(), 'maxQuota' => MAX_QUOTA]);
+        // the space of the accounts without one of their own, the share of it their Vault
         // can use, how many files an upload sends at the same time, whether new accounts can use SavDrive at once
         $b = body_json();
         $said = [];
@@ -298,7 +310,7 @@ switch ($r) {
         send_json(['ok' => true]);
 
     case 'activate':
-        // as master.activate of SavDrive: activated (told by email) or not (signed out everywhere)
+        // SavDrive and SavPhotos for the account: activated (told by email) or not (signed out everywhere)
         $x = target();
         $on = !empty(body_json()['on']);
         if (is_master($x)) fail('forbidden', 403);

@@ -1,0 +1,74 @@
+---
+title: Le impostazioni
+summary: La sezione Impostazioni dell’amministrazione: le impostazioni condivise da tutte le app e, app per app, numeri, contenuti e segnalazioni da controllare.
+category: features
+order: 15
+keywords: impostazioni, amministrazione, admin, spazio predefinito, vault, caricamenti, nuovi account, attivazione, segnalazioni, moderazione, sospendere, savdrive, savphotos, savdocuments, savspreadsheets, savbooks, savpresentations, savschedules, savnewsletters
+---
+
+La sezione **Impostazioni** dell’[amministrazione](/admin/settings/) raccoglie tutto quello che un amministratore cambia o controlla nelle app di SavOffice. Le app non hanno più un’area di amministrazione propria: la voce [[admin]] del loro menu apre direttamente la loro parte qui.
+
+> [!note]
+> Questa sezione della guida la vedono solo gli amministratori collegati: gli altri non la trovano né nella guida né nella ricerca.
+
+A sinistra c’è l’elenco delle sezioni: prima **Condivise**, poi un’app alla volta. Su un telefono l’elenco diventa una riga che scorre sotto il titolo. Un numero rosso accanto a un’app dice quante segnalazioni aspettano.
+
+## Chi la può usare
+
+La pagina la aprono gli amministratori di SavDrive (gli account in `master_emails` di SavDrive). Ogni app però risponde solo ai propri amministratori, cioè agli indirizzi in `master_emails` nel suo `credentials.php`: se apri un’app di cui non sei amministratore, la sua parte te lo dice e non mostra nulla.
+
+## Condivise
+
+Valgono per tutte le app, per ogni account senza una scelta sua:
+
+- **Spazio predefinito**, con le scelte rapide da 500 MB a 100 GB: lo spazio di tutta la suite, uguale per file, documenti, foto… di ogni app;
+- **Parte dello spazio per il Vault (%)**: 100% vuol dire tutto lo spazio;
+- **File caricati o scaricati contemporaneamente**, da 1 a 10, in SavDrive e SavPhotos: di più può essere più veloce, ma chiede di più al server;
+- **I nuovi account possono usare subito SavDrive e SavPhotos**: spento, aspettano che un amministratore li attivi in [Utenti](help:admin/users).
+
+Sotto ci sono lo spazio assegnato in tutto, quanto è occupato ora e quanto resta libero sul disco. Premi [[save]] per applicarle.
+
+Più in basso, **Altrove nell’amministrazione** porta a [Utenti](help:admin/users) (lo spazio o il Vault di una persona, l’attivazione, il blocco, l’eliminazione), a [Backup](help:admin/backups) (anche la manutenzione del sito) e alla [Guida](help:admin/guide).
+
+## Le app
+
+Ogni app ha in alto il suo nome, il pulsante [[icon:external-link|Apri l’app]] e le sue schede. La **Panoramica** mostra i suoi numeri. Gli account non si gestiscono qui: bloccarli, sbloccarli, eliminarli o cambiarne lo spazio si fa in [Utenti](help:admin/users), e vale per tutte le app. Accanto al proprietario di una segnalazione, **Proprietario in Utenti** apre subito il suo account.
+
+Gli amministratori vedono di chi è un contenuto e quanto è grande, mai cosa contiene: un contenuto segnalato si può guardare finché la segnalazione è aperta.
+
+### SavDrive
+
+- **Panoramica**: account, file, cartelle, spazio occupato, spazio libero sul disco e segnalazioni aperte. Se ci sono account in attesa, un avviso porta a Utenti già filtrato.
+- **Segnalazioni**: i link pubblici e i link temporanei segnalati. Scegli **Da decidere**, **Decise** o **Tutte**. [[icon:eye|Guarda]] apre il file segnalato; per una cartella, **Apri il link** apre la sua pagina. **Decidi** chiede la decisione:
+  - **Rimuovi**: disattiva il link e, se vuoi, sposta il file nel cestino del proprietario o blocca il proprietario in tutte le app;
+  - **Archivia**: il contenuto resta.
+
+  Scrivi il perché: con l’email configurata il proprietario riceve la decisione e il motivo.
+
+### SavPhotos
+
+- **Panoramica**: i numeri di SavPhotos e **Chi può usare SavPhotos** per gli account senza una scelta loro: nessuno finché un amministratore non lo attiva, oppure ogni account che può usare SavDrive. Premi [[save]].
+- **Account**: cerca, filtra (**Tutti**, **Con SavPhotos**, **Senza SavPhotos**) e premi **Attiva** o **Spegni**; **Torna al predefinito** toglie la scelta fatta per quell’account. Con più account spenti, **Attiva per tutti** li accende insieme. Chi riceve SavPhotos viene avvisato via email.
+
+### SavDocuments, SavSpreadsheets e SavBooks
+
+- **Panoramica**: account, bloccati, documenti (o cartelle di lavoro, o libri), quelli modificati in 30 giorni, le immagini e le segnalazioni aperte.
+- **Documenti**, **Cartelle di lavoro** o **Libri**: cerca e premi **Sospendi** (nessuno lo apre più) o **Riattiva**.
+- **Segnalazioni**: quelle aperte; **Mostra quelle chiuse** fa vedere anche le altre. **Esamina** apre il contenuto segnalato nell’app, poi **Sospendi** o **Chiudi la segnalazione**.
+
+### SavPresentations
+
+- **Panoramica**: i numeri e il grafico degli ultimi 30 giorni.
+- **Presentazioni**: cerca, filtra (**Tutte**, **Con link**, **Segnalate**, **Sospese**), **Guarda** (solo quelle con link o segnalate), **Sospendi** con una nota per il proprietario, **Riattiva**.
+- **Segnalazioni**: **Guarda**, **Sospendi**, **Chiudi la segnalazione** o **Riapri**.
+- **Registro**: chi ha fatto cosa. Anche ogni sguardo a una presentazione finisce qui.
+
+### SavSchedules
+
+- **Panoramica**: account, pianificazioni, sondaggi, risposte, ospiti e segnalazioni aperte.
+- **Pianificazioni**: cerca, **Guarda**, **Sospendi** o **Riattiva**.
+- **Segnalazioni**: **Guarda**, **Sospendi** e **Chiudi la segnalazione**.
+
+### SavNewsletters
+
+Tutti i gruppi della piattaforma, con chi li possiede, l’indirizzo da cui inviano, i membri, gli iscritti e le newsletter. Un clic su un gruppo apre i suoi dati, i membri, i motivi delle disiscrizioni, le newsletter (un clic ne apre l’anteprima) e gli iscritti. **Sospendi il gruppo** lo ferma: finché non lo riattivi non si può cambiare né inviare nulla e non si raccolgono iscritti. Le impostazioni di invio del gruppo (SMTP) qui non si vedono mai.
