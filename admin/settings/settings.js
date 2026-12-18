@@ -198,14 +198,16 @@ const S = {
   suspend_note: ['Note (the owner sees it)', 'Nota (la vede il proprietario)'],
   view: ['Look at it', 'Guarda'],
   review: ['Review', 'Esamina'],
-  r_open: ['Open', 'Aperta'],
-  r_closed: ['Closed', 'Chiusa'],
-  r_close: ['Close the report', 'Chiudi la segnalazione'],
   r_reopen: ['Reopen', 'Riapri'],
-  r_show_closed: ['Show the closed ones', 'Mostra quelle chiuse'],
+  rd_lede: ['The reports of the people: look at what was reported, then decide. Removing suspends the content: the owner keeps it but cannot share or change it until an administrator restores it.', 'Le segnalazioni delle persone: guarda cosa è stato segnalato, poi decidi. Rimuovere sospende il contenuto: il proprietario lo conserva ma non può condividerlo né modificarlo finché un amministratore non lo riattiva.'],
+  rd_sus_doc: ['Suspend the document', 'Sospendi il documento'],
+  rd_sus_sheet: ['Suspend the spreadsheet', 'Sospendi il foglio di calcolo'],
+  rd_sus_book: ['Suspend the book', 'Sospendi il libro'],
+  rd_sus_sch: ['Suspend the schedule', 'Sospendi la pianificazione'],
+  rd_sus_deck: ['Suspend the presentation', 'Sospendi la presentazione'],
+  rd_block: ['To block the owner in every app, use Users.', 'Per bloccare il proprietario in tutte le app usa Utenti.'],
+  rd_reopen_t: ['Back among those to decide', 'Torna tra quelle da decidere'],
   r_none: ['No reports.', 'Nessuna segnalazione.'],
-  r_by: ['Reported by {w} · {d}', 'Segnalata da {w} · {d}'],
-  r_guest: ['a visitor', 'un visitatore'],
   words_n: ['{n} words', '{n} parole'],
   cells_n: ['{n} cells', '{n} celle'],
   answers_n: ['{n} answers', '{n} risposte'],
@@ -819,15 +821,58 @@ function forceDialog() {
 
 const accountsNote = () => h('sav-alert.snote', { variant: 'neutral', open: true }, icon('users', 'icon'), t('accounts_in_users'), ' ', h('a', { href: usersLink() }, t('go_users')));
 
-/** Reports with a switch for the closed ones: load(closed) returns the cards. */
-function reportsBox(content, load) {
-  let closed = false;
-  const sw = h('sav-switch', {}, t('r_show_closed'));
+/**
+ * The reports of an app, as in SavDrive: To decide / Decided / All, a card each, Decide (remove: suspend the content;
+ * dismiss: it stays) on the open ones. o: load() → reports {id, open, at, reason, title, owner: {name, email, blocked},
+ * note, by, suspended, look (an address or null)}; suspend(rep, on, note); close(rep); reopen(rep) or none; sus (the
+ * label of the suspension); note: the decision asks a note for the suspension.
+ */
+async function decideBox(content, o) {
+  let show = 'open';
   const list = h('div.slist');
-  const draw = async () => { fill(list, h('div.sload', h('sav-spinner'))); fill(list, await load(closed, draw)); };
-  sw.addEventListener('change', () => { closed = !!sw.checked; draw().catch((e) => toast(errText(e), 'danger')); });
-  fill(content, h('p.muted.small', t('privacy')), h('div.sfilters', sw), list);
-  return draw();
+  const filter = h('sav-radio-group', { appearance: 'buttons', size: 'sm', label: t('dr_show'), value: show },
+    [['open', t('dr_open')], ['resolved', t('dr_resolved')], ['all', t('dr_all')]].map(([v, l]) => h('sav-radio', { value: v }, l)));
+  filter.addEventListener('change', () => { show = filter.value; load().catch((e) => toast(errText(e), 'danger')); });
+  const look = (rep) => (rep.look ? h('sav-button', { size: 'sm', appearance: 'outline', href: rep.look, target: '_blank' }, icon('eye', 'prefix'), t('view')) : null);
+  const act = (fn) => async () => { try { await fn(); toast(t('done'), 'success'); await load(); } catch (e) { toast(errText(e), 'danger'); } };
+  const decide = (rep) => {
+    const dec = h('sav-radio-group', { label: t('dr_decision'), value: 'removed' },
+      h('sav-radio', { value: 'removed' }, h('b', t('dr_remove')), h('br'), h('small.muted', t('dr_remove_t'))),
+      h('sav-radio', { value: 'dismissed' }, h('b', t('dr_dismiss')), h('br'), h('small.muted', t('dr_dismiss_t'))));
+    const sus = rep.suspended ? null : h('sav-checkbox', { checked: true }, t(o.sus));
+    const note = o.note && sus ? h('sav-textarea', { label: t('suspend_note'), rows: '2', maxlength: '300' }) : null;
+    const acts = h('div.sstack', sus, note, h('small.muted', t('rd_block'), ' ', rep.owner?.email ? h('a', { href: usersLink(rep.owner.email), target: '_blank' }, t('owner_in_users')) : null));
+    dec.addEventListener('change', () => { acts.hidden = dec.value !== 'removed'; });
+    dialog(t('dr_resolve'), h('div.rd', dec, acts), [{ label: t('cancel') }, { label: t('dr_apply'), variant: 'primary', icon: 'shield-check', run: async () => {
+      if (dec.value === 'removed' && sus?.checked) await o.suspend(rep, true, (note?.value || '').trim());
+      await o.close(rep);
+      toast(t('done'), 'success');
+      load().catch(() => {});
+    } }]);
+  };
+  const card = (rep) => {
+    const s = rep.open ? 'open' : rep.suspended ? 'removed' : 'dismissed';
+    return h('sav-card.srep', {}, h('div.sstack',
+      h('div.srephead', badge(['illegal', 'phishing', 'csam'].includes(rep.reason) ? 'danger' : 'neutral', reason(rep.reason)),
+        badge(s === 'open' ? 'warning' : s === 'removed' ? 'danger' : 'neutral', t('dr_st_' + s)), h('span.grow'), h('small.muted', { title: longDate(rep.at) }, ago(rep.at))),
+      h('b', rep.title),
+      rep.owner?.email ? h('div', h('b', rep.owner.name || rep.owner.email), ' ', h('small.muted', rep.owner.email), ' ', rep.owner.blocked ? badge('danger', t('dr_blocked')) : null, ' ', h('a.small', { href: usersLink(rep.owner.email) }, t('owner_in_users')))
+        : h('small.muted', t('dr_owner_gone')),
+      rep.note ? h('p.snote2', rep.note) : null,
+      rep.by !== undefined ? h('small.muted', t('dr_reporter', { w: rep.by || t('dr_anon') })) : null,
+      h('div.sacts', look(rep),
+        rep.open ? h('sav-button', { size: 'sm', variant: 'primary', onclick: () => decide(rep) }, icon('shield-check', 'prefix'), t('dr_resolve')) : null,
+        !rep.open && rep.suspended ? btn(t('unsuspend'), 'circle-check', act(() => o.suspend(rep, false, ''))) : null,
+        !rep.open && o.reopen ? btn(t('r_reopen'), 'rotate-ccw', act(() => o.reopen(rep)), { title: t('rd_reopen_t') }) : null)));
+  };
+  async function load() {
+    fill(list, h('div.sload', h('sav-spinner')));
+    const all = await o.load(show);
+    const rows = all.filter((r) => show === 'all' || (show === 'open') === r.open);
+    fill(list, rows.length ? rows.map(card) : emptyState('flag', t('r_none')));
+  }
+  fill(content, h('p.muted', t('rd_lede')), h('p.muted.small', t('privacy')), h('div.sfilters', filter), list);
+  await load();
 }
 const emptyState = (ic, text) => h('sav-empty-state', { icon: ic, heading: text });
 const ownerCell = (name, email) => [h('b', name || email || '—'), email ? h('div.muted.small', email) : null];
@@ -980,14 +1025,13 @@ const SECTIONS = {
       await load();
       return;
     }
-    await reportsBox(content, async (closed, again) => {
-      const { reports } = await call(A, 'master.reports');
-      const rows = reports.filter((r) => (closed ? true : r.open));
-      return rows.length ? rows.map((r) => h('sav-card.srep', {}, h('div.sstack',
-        h('div.srephead', badge('warning', reason(r.reason)), badge(r.open ? 'warning' : 'neutral', t(r.open ? 'r_open' : 'r_closed')), r.suspended ? badge('danger', t('suspended')) : null, h('span.grow'), h('small.muted', { title: longDate(r.at) }, ago(r.at))),
-        h('b', r.title), r.note ? h('p.snote2', r.note) : null,
-        h('div.sacts', view(r.schedule), sus(r.schedule, !r.suspended, again),
-          r.open ? btn(t('r_close'), 'check', async () => { try { await call(A, 'master.report', { report: r.id }); toast(t('done'), 'success'); await again(); } catch (e) { toast(errText(e), 'danger'); } }) : null)))) : [emptyState('flag', t('r_none'))];
+    await decideBox(content, {
+      sus: 'rd_sus_sch',
+      load: async () => (await call(A, 'master.reports')).reports.map((r) => ({ id: r.id, open: r.open, at: r.at, reason: r.reason, title: r.title, owner: r.email ? { name: r.owner, email: r.email } : null,
+        note: r.note, suspended: r.suspended, look: `/${A}/#/s/${r.schedule}`, schedule: r.schedule })),
+      suspend: (r, on) => call(A, 'master.suspend', { id: r.schedule, on }),
+      close: (r) => call(A, 'master.report', { report: r.id }),
+      reopen: (r) => call(A, 'master.report', { report: r.id, open: true }),
     });
   },
 
@@ -1038,16 +1082,18 @@ const SECTIONS = {
         : emptyState('list', t('none')));
       return;
     }
-    await reportsBox(content, async (closed, again) => {
-      const r = await call(A, 'admin.reports', undefined, { f: closed ? 'closed' : 'open' });
-      return r.reports.length ? r.reports.map((x) => h('sav-card.srep', {}, h('div.sstack',
-        h('div.srephead', badge(x.reason === 'phishing' || x.reason === 'illegal' ? 'danger' : 'warning', reason(x.reason)), x.deckStatus === 'suspended' ? badge('danger', t('suspended')) : null, h('span.grow'), h('small.muted', { title: longDate(x.at) }, ago(x.at))),
-        h('b', x.title),
-        h('div', h('small', x.owner.name + ' · ' + x.owner.email), x.owner.status === 'blocked' ? [' ', badge('danger', t('dr_blocked'))] : null, ' ', h('a.small', { href: usersLink(x.owner.email) }, t('owner_in_users'))),
-        x.note ? h('p.snote2', x.note) : null,
-        h('small.muted', t('r_by', { w: x.reporter || t('r_guest'), d: ago(x.at) })),
-        h('div.sacts', look(x.uid), susBtn(x.uid, x.deckStatus === 'suspended', again),
-          btn(t(closed ? 'r_reopen' : 'r_close'), closed ? 'rotate-ccw' : 'check', async () => { try { await call(A, 'admin.report', { id: x.id, close: !closed }); await again(); } catch (e) { toast(errText(e), 'danger'); } }))))) : [emptyState('flag', t('r_none'))];
+    const norm = (x, open) => ({ id: x.id, open, at: x.at, reason: x.reason, title: x.title, owner: { name: x.owner.name, email: x.owner.email, blocked: x.owner.status === 'blocked' },
+      note: x.note, by: x.reporter || '', suspended: x.deckStatus === 'suspended', look: `/${A}/?p=review&d=${encodeURIComponent(x.uid)}`, uid: x.uid });
+    await decideBox(content, {
+      sus: 'rd_sus_deck', note: true,
+      load: async (show) => {
+        const ask = async (f) => (await call(A, 'admin.reports', undefined, { f })).reports.map((x) => norm(x, f === 'open'));
+        const [open, closed] = await Promise.all([show !== 'resolved' ? ask('open') : [], show !== 'open' ? ask('closed') : []]);
+        return [...open, ...closed].sort((a, b) => b.id - a.id);
+      },
+      suspend: (r, on, note) => call(A, 'admin.deck', { d: r.uid, do: on ? 'suspend' : 'restore', note }),
+      close: (r) => call(A, 'admin.report', { id: r.id, close: true }),
+      reopen: (r) => call(A, 'admin.report', { id: r.id, close: false }),
     });
   },
 
@@ -1106,17 +1152,13 @@ async function docsSection(content, tab, rest, x) {
     await load();
     return;
   }
-  await reportsBox(content, async (closed, again) => {
-    const { reports } = await call(A, 'master.reports');
-    const rows = reports.filter((r) => (closed ? true : r.open));
-    return rows.length ? rows.map((r) => h('sav-card.srep', {}, h('div.sstack',
-      h('div.srephead', badge('warning', reason(r.reason)), badge(r.open ? 'warning' : 'neutral', t(r.open ? 'r_open' : 'r_closed')), r.suspended ? badge('danger', t('suspended')) : null, h('span.grow'), h('small.muted', { title: longDate(r.at) }, ago(r.at))),
-      h('b', r.title || r.doc),
-      h('div', h('small', ownerCell(r.owner, r.email)), ' ', r.email ? h('a.small', { href: usersLink(r.email) }, t('owner_in_users')) : null),
-      r.note ? h('p.snote2', r.note) : null,
-      h('div.sacts', r.open ? h('sav-button', { size: 'sm', appearance: 'outline', href: `/${A}/#/d/${r.doc}/review`, target: '_blank' }, icon('eye', 'prefix'), t('review')) : null,
-        susBtn(r.doc, !!r.suspended, again),
-        btn(t(r.open ? 'r_close' : 'r_reopen'), r.open ? 'check' : 'rotate-ccw', async () => { try { await call(A, 'master.report', { id: r.id, closed: r.open }); await again(); } catch (e) { toast(errText(e), 'danger'); } }))))) : [emptyState('flag', t('r_none'))];
+  await decideBox(content, {
+    sus: { doc: 'rd_sus_doc', sheet: 'rd_sus_sheet', book: 'rd_sus_book' }[x.kind],
+    load: async () => (await call(A, 'master.reports')).reports.map((r) => ({ id: r.id, open: r.open, at: r.at, reason: r.reason, title: r.title || r.doc, owner: r.email ? { name: r.owner, email: r.email } : null,
+      note: r.note, by: r.by || '', suspended: r.suspended, look: r.open ? `/${A}/#/d/${r.doc}/review` : null, doc: r.doc })),
+    suspend: (r, on) => call(A, 'master.suspend', { doc: r.doc, on }),
+    close: (r) => call(A, 'master.report', { id: r.id, closed: true }),
+    reopen: (r) => call(A, 'master.report', { id: r.id, closed: false }),
   });
 }
 
