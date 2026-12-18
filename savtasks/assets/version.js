@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.18';
+export const VERSION = '1.4.19';
 
 export const CHANGES = [
+  {
+    v: '1.4.19', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavTasks (Settings › SavTasks: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavTasks (Impostazioni › SavTasks: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.4.18', date: '2026-12-18', items: [
       ['A file of SavDrive opened again opens the list made from it the first time, instead of making another one; a file changed in SavDrive meanwhile is taken in again as a new list', 'Un file di SavDrive aperto di nuovo apre la lista creata la prima volta, invece di crearne un’altra; un file cambiato nel frattempo in SavDrive viene importato di nuovo come nuova lista'],
