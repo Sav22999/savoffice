@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.11';
+export const VERSION = '1.3.12';
 export const CHANGES = [
+  {
+    v: '1.3.12', date: '2026-12-18', items: [
+      ['An album too big for one ZIP (more than 4 GB or 65,000 files) can be downloaded: in Chrome, Edge and SavOffice for the computer it is saved as a folder, photo by photo, where you choose; in the other browsers it comes as several ZIPs, «Name (1 of 3).zip» and so on', 'Un album troppo grande per un solo ZIP (più di 4 GB o 65.000 file) ora si scarica: in Chrome, Edge e SavOffice per il computer si salva come cartella, foto per foto, dove scegli tu; negli altri browser arriva in più ZIP, «Nome (1 di 3).zip» e così via'],
+    ],
+  },
   {
     v: '1.3.11', date: '2026-12-18', items: [
       ['The admin area has moved to SavOffice Admin (Settings › SavPhotos): who can use SavPhotos, account by account and as the default; the item of the menu opens it', 'L’area di amministrazione si è spostata in SavOffice Admin (Impostazioni › SavPhotos): chi può usare SavPhotos, account per account e come predefinito; la voce del menu la apre'],

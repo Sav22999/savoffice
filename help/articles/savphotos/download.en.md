@@ -18,7 +18,7 @@ You download the **original file**, as it was uploaded, with all the information
 1. Open the [[more]] menu of the album (at the top of the album, or on its card).
 2. Press [[zip]] (**Download (ZIP)**).
 
-The panel at the bottom right shows how much has arrived: big albums can take a while, keep the page open. One ZIP can hold at most 4 GB or 65,000 files; beyond that you read **Too big for one ZIP**: split the photos into more albums.
+The panel at the bottom right shows how much has arrived: big albums can take a while, keep the page open. One ZIP can hold at most 4 GB or 65,000 files. A bigger album is saved as a folder, photo by photo, where you choose, in Chrome, Edge and SavOffice for the computer (**Choose the folder** in the panel); in the other browsers it comes as several ZIPs, “Name (1 of 3).zip” and so on.
 
 > [!tip]
 > To download many photos that are not in an album, put them in a new album (see [Albums](help:savphotos/albums)) and download that.

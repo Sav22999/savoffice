@@ -18,7 +18,7 @@ Scarichi il **file originale**, così come è stato caricato, con tutte le infor
 1. Apri il menu [[more]] dell’album (in alto nell’album, o sulla sua scheda).
 2. Premi [[zip]] (**Scarica (ZIP)**).
 
-Il pannello in basso a destra mostra quanto ne è arrivato: per album grandi può volerci un po’, tieni aperta la pagina. Uno ZIP può contenere al massimo 4 GB o 65.000 file; oltre leggi **Troppo grande per un solo ZIP**: dividi le foto in più album.
+Il pannello in basso a destra mostra quanto ne è arrivato: per album grandi può volerci un po’, tieni aperta la pagina. Uno ZIP può contenere al massimo 4 GB o 65.000 file. Un album più grande in Chrome, Edge e SavOffice per il computer si salva come cartella, foto per foto, dove scegli tu (**Scegli la cartella** nel pannello); negli altri browser arriva in più ZIP, «Nome (1 di 3).zip» e così via.
 
 > [!tip]
 > Per scaricare insieme tante foto che non sono in un album, mettile in un album nuovo (vedi [Gli album](help:savphotos/albums)) e scarica quello.
