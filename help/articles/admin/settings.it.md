@@ -65,20 +65,20 @@ Gli amministratori vedono di chi è un contenuto e quanto è grande, mai cosa co
 
 - **Panoramica**: account, bloccati, documenti (o cartelle di lavoro, o libri), quelli modificati in 30 giorni, le immagini e le segnalazioni aperte.
 - **Documenti**, **Cartelle di lavoro** o **Libri**: cerca e premi **Sospendi** (nessuno lo apre più) o **Riattiva**.
-- **Segnalazioni**: quelle aperte; **Mostra quelle chiuse** fa vedere anche le altre. **Esamina** apre il contenuto segnalato nell’app, poi **Sospendi** o **Chiudi la segnalazione**.
+- **Segnalazioni**: come in SavDrive, scegli **Da decidere**, **Decise** o **Tutte**. **Esamina** apre il contenuto segnalato; **Decidi** chiede la decisione: **Rimuovi** sospende il documento (o la cartella di lavoro, o il libro) e, se vuoi, blocca il proprietario in tutte le app; **Archivia** chiude la segnalazione e il contenuto resta. Una segnalazione decisa si può **Riattiva**re (toglie la sospensione) o **Riapri**re.
 
 ### SavPresentations
 
 - **Panoramica**: i numeri e il grafico degli ultimi 30 giorni.
 - **Presentazioni**: cerca, filtra (**Tutte**, **Con link**, **Segnalate**, **Sospese**), **Guarda** (solo quelle con link o segnalate), **Sospendi** con una nota per il proprietario, **Riattiva**.
-- **Segnalazioni**: **Guarda**, **Sospendi**, **Chiudi la segnalazione** o **Riapri**.
+- **Segnalazioni**: come in SavDrive, scegli **Da decidere**, **Decise** o **Tutte**. [[icon:eye|Guarda]] apre il contenuto segnalato; **Decidi** chiede la decisione: **Rimuovi** sospende la presentazione (con una nota) e, se vuoi, blocca il proprietario in tutte le app; **Archivia** chiude la segnalazione e il contenuto resta. Una segnalazione decisa si può **Riattiva**re (toglie la sospensione) o **Riapri**re.
 - **Registro**: chi ha fatto cosa. Anche ogni sguardo a una presentazione finisce qui.
 
 ### SavSchedules
 
 - **Panoramica**: account, pianificazioni, sondaggi, risposte, ospiti e segnalazioni aperte.
 - **Pianificazioni**: cerca, **Guarda**, **Sospendi** o **Riattiva**.
-- **Segnalazioni**: **Guarda**, **Sospendi** e **Chiudi la segnalazione**.
+- **Segnalazioni**: come in SavDrive, scegli **Da decidere**, **Decise** o **Tutte**. [[icon:eye|Guarda]] apre il contenuto segnalato; **Decidi** chiede la decisione: **Rimuovi** sospende la pianificazione e, se vuoi, blocca il proprietario in tutte le app; **Archivia** chiude la segnalazione e il contenuto resta. Una segnalazione decisa si può **Riattiva**re (toglie la sospensione) o **Riapri**re.
 
 ### SavNewsletters
 

@@ -205,7 +205,7 @@ const S = {
   rd_sus_book: ['Suspend the book', 'Sospendi il libro'],
   rd_sus_sch: ['Suspend the schedule', 'Sospendi la pianificazione'],
   rd_sus_deck: ['Suspend the presentation', 'Sospendi la presentazione'],
-  rd_block: ['To block the owner in every app, use Users.', 'Per bloccare il proprietario in tutte le app usa Utenti.'],
+  rd_blocked_already: ['The owner is already blocked in every app.', 'Il proprietario è già bloccato in tutte le app.'],
   rd_reopen_t: ['Back among those to decide', 'Torna tra quelle da decidere'],
   r_none: ['No reports.', 'Nessuna segnalazione.'],
   words_n: ['{n} words', '{n} parole'],
@@ -835,16 +835,30 @@ async function decideBox(content, o) {
   filter.addEventListener('change', () => { show = filter.value; load().catch((e) => toast(errText(e), 'danger')); });
   const look = (rep) => (rep.look ? h('sav-button', { size: 'sm', appearance: 'outline', href: rep.look, target: '_blank' }, icon('eye', 'prefix'), t('view')) : null);
   const act = (fn) => async () => { try { await fn(); toast(t('done'), 'success'); await load(); } catch (e) { toast(errText(e), 'danger'); } };
-  const decide = (rep) => {
+  const decide = async (rep) => {
+    // the account of the owner in the suite (users.php): blocked there, it is blocked in every app
+    let acc = null, reasons = [];
+    try {
+      if (rep.owner?.email) {
+        const r = await call('users', 'list', undefined, { q: rep.owner.email });
+        acc = r.users.find((u) => String(u.email).toLowerCase() === rep.owner.email.toLowerCase()) || null;
+        reasons = r.reasons || [];
+      }
+    } catch { /* without it, no box to block */ }
     const dec = h('sav-radio-group', { label: t('dr_decision'), value: 'removed' },
       h('sav-radio', { value: 'removed' }, h('b', t('dr_remove')), h('br'), h('small.muted', t('dr_remove_t'))),
       h('sav-radio', { value: 'dismissed' }, h('b', t('dr_dismiss')), h('br'), h('small.muted', t('dr_dismiss_t'))));
     const sus = rep.suspended ? null : h('sav-checkbox', { checked: true }, t(o.sus));
     const note = o.note && sus ? h('sav-textarea', { label: t('suspend_note'), rows: '2', maxlength: '300' }) : null;
-    const acts = h('div.sstack', sus, note, h('small.muted', t('rd_block'), ' ', rep.owner?.email ? h('a', { href: usersLink(rep.owner.email), target: '_blank' }, t('owner_in_users')) : null));
+    const canBlock = acc && acc.status === 'active' && !acc.master && acc.email !== me?.me;
+    const block = canBlock ? h('sav-checkbox', {}, t('dr_act_block')) : null;
+    const acts = h('div.sstack', sus, note, block, block ? h('small.muted', t('dr_block_note')) : acc && acc.status !== 'active' ? h('small.muted', t('rd_blocked_already')) : null);
     dec.addEventListener('change', () => { acts.hidden = dec.value !== 'removed'; });
     dialog(t('dr_resolve'), h('div.rd', dec, acts), [{ label: t('cancel') }, { label: t('dr_apply'), variant: 'primary', icon: 'shield-check', run: async () => {
       if (dec.value === 'removed' && sus?.checked) await o.suspend(rep, true, (note?.value || '').trim());
+      if (dec.value === 'removed' && block?.checked) {
+        await call('users', 'block', { id: acc.id, reason: reasons.includes(rep.reason) ? rep.reason : 'other', note: (note?.value || '').trim() });
+      }
       await o.close(rep);
       toast(t('done'), 'success');
       load().catch(() => {});
@@ -861,7 +875,7 @@ async function decideBox(content, o) {
       rep.note ? h('p.snote2', rep.note) : null,
       rep.by !== undefined ? h('small.muted', t('dr_reporter', { w: rep.by || t('dr_anon') })) : null,
       h('div.sacts', look(rep),
-        rep.open ? h('sav-button', { size: 'sm', variant: 'primary', onclick: () => decide(rep) }, icon('shield-check', 'prefix'), t('dr_resolve')) : null,
+        rep.open ? h('sav-button', { size: 'sm', variant: 'primary', onclick: () => decide(rep).catch((e) => toast(errText(e), 'danger')) }, icon('shield-check', 'prefix'), t('dr_resolve')) : null,
         !rep.open && rep.suspended ? btn(t('unsuspend'), 'circle-check', act(() => o.suspend(rep, false, ''))) : null,
         !rep.open && o.reopen ? btn(t('r_reopen'), 'rotate-ccw', act(() => o.reopen(rep)), { title: t('rd_reopen_t') }) : null)));
   };

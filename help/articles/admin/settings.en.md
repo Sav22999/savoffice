@@ -65,20 +65,20 @@ The administrators see who owns something and how big it is, never what is insid
 
 - **Overview**: accounts, blocked ones, documents (or workbooks, or books), the ones changed in 30 days, the pictures and the open reports.
 - **Documents**, **Workbooks** or **Books**: search and press **Suspend** (nobody can open it any more) or **Restore**.
-- **Reports**: the open ones; **Show the closed ones** shows the others too. **Review** opens the reported item in the app, then **Suspend** or **Close the report**.
+- **Reports**: as in SavDrive, choose **To decide**, **Decided** or **All**. **Review** opens the reported item; **Decide** asks for the decision: **Remove** suspends the document (or the workbook, or the book) and, if you want, blocks the owner in every app; **Dismiss** closes the report and the content stays. A decided report can be **Restore**d (the suspension goes) or **Reopen**ed.
 
 ### SavPresentations
 
 - **Overview**: the numbers and the chart of the last 30 days.
 - **Presentations**: search, filter (**All**, **With a link**, **Reported**, **Suspended**), **Look at it** (only the ones with a link or reported), **Suspend** with a note for the owner, **Restore**.
-- **Reports**: **Look at it**, **Suspend**, **Close the report** or **Reopen**.
+- **Reports**: as in SavDrive, choose **To decide**, **Decided** or **All**. [[icon:eye|Look at it]] opens the reported item; **Decide** asks for the decision: **Remove** suspends the presentation (with a note) and, if you want, blocks the owner in every app; **Dismiss** closes the report and the content stays. A decided report can be **Restore**d (the suspension goes) or **Reopen**ed.
 - **Log**: who did what. Every look at a presentation is written here too.
 
 ### SavSchedules
 
 - **Overview**: accounts, schedules, polls, answers, guests and open reports.
 - **Schedules**: search, **Look at it**, **Suspend** or **Restore**.
-- **Reports**: **Look at it**, **Suspend** and **Close the report**.
+- **Reports**: as in SavDrive, choose **To decide**, **Decided** or **All**. [[icon:eye|Look at it]] opens the reported item; **Decide** asks for the decision: **Remove** suspends the schedule and, if you want, blocks the owner in every app; **Dismiss** closes the report and the content stays. A decided report can be **Restore**d (the suspension goes) or **Reopen**ed.
 
 ### SavNewsletters
 
