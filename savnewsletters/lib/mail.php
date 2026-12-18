@@ -67,7 +67,7 @@ const VERIFY_HOURS = 48;
 
 const MAIL_TEXT = [
     'en' => [
-        'footer' => 'Automatic email sent by SavNewsletters. Please do not reply to this message.',
+        'footer' => 'Automatic email sent by SavOffice. Please do not reply to this message.',
         'hello' => 'Hi {name},',
         'invite_subject' => 'You have been added to {group} on SavNewsletters', 'invite_title' => 'A new group for you',
         'invite_body' => '{by} added you to the group “{group}” with the role {role}.', 'invite_signup' => 'Create your account with this email address to join it.',
@@ -88,7 +88,7 @@ const MAIL_TEXT = [
         'roles' => ['user' => 'user', 'moderator' => 'moderator', 'publisher' => 'publisher', 'admin' => 'administrator', 'owner' => 'owner'],
     ],
     'it' => [
-        'footer' => 'Email automatica inviata da SavNewsletters. Non rispondere a questo messaggio.',
+        'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
         'hello' => 'Ciao {name},',
         'invite_subject' => 'Sei stato aggiunto a {group} su SavNewsletters', 'invite_title' => 'Un nuovo gruppo per te',
         'invite_body' => '{by} ti ha aggiunto al gruppo «{group}» con il ruolo {role}.', 'invite_signup' => 'Crea il tuo account con questo indirizzo email per entrare.',
@@ -131,17 +131,16 @@ function mail_button(string $url, string $label, string $color = '#C2307A'): str
 function mail_layout(string $lang, string $title, array $blocks, string $footer = ''): string
 {
     $T = mail_t($lang);
-    $logo = suite_mail_logo(basename(dirname(__DIR__))); // inside the email, never loaded from the site (../../identity/suite.php)
-    return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . e($title) . '</title></head>'
+    // the logos of SavOffice and of this app travel inside the email, never loaded from the site (../../identity/suite.php)
+    return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' . e($title) . '</title></head>'
         . '<body style="margin:0;padding:0;background:#F9F4F7;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#22141B">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F4F7"><tr><td align="center" style="padding:32px 16px">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
-        . '<tr><td style="padding:0 4px 18px"><img src="' . e($logo) . '" width="36" height="36" alt="" style="vertical-align:middle;border-radius:9px"> '
-        . '<span style="font-size:19px;font-weight:400;vertical-align:middle;letter-spacing:-.015em">Sav<b style="font-weight:700">Newsletters</b></span></td></tr>'
+        . '<tr><td style="padding:0 4px 18px">' . suite_mail_brand(basename(dirname(__DIR__)), 'SavNewsletters') . '</td></tr>'
         . '<tr><td style="background:#ffffff;border-radius:18px;padding:28px 28px 26px;border:1px solid #EDDDE6;font-size:15px;line-height:1.55">'
         . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;letter-spacing:-.02em">' . e($title) . '</h1>'
         . implode('', $blocks)
-        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;color:#6A5561">' . e($footer ?: $T['footer']) . '</td></tr>'
+        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.6;color:#6A5561">' . suite_mail_foot($lang, $footer ?: $T['footer']) . '</td></tr>'
         . '</table></td></tr></table></body></html>';
 }
 
