@@ -64,10 +64,10 @@ const RESET_HOURS = 2;
 
 const MAIL_TEXT = [
     'en' => [
-        'footer' => 'Automatic email sent by SavDrive. Please do not reply to this message.',
+        'footer' => 'Automatic email sent by SavOffice. Please do not reply to this message.',
         'hello' => 'Hi {name},', 'hello_plain' => 'Hi,',
-        'active_subject' => 'Your SavDrive account is active', 'active_title' => 'Your account is active',
-        'active_body' => 'An administrator has activated your account: your {quota} of space are ready.', 'active_button' => 'Open SavDrive',
+        'active_subject' => 'SavDrive is active for your SavOffice account', 'active_title' => 'SavDrive is active',
+        'active_body' => 'An administrator has activated SavDrive for your SavOffice account: your {quota} of space are ready.', 'active_button' => 'Open SavDrive',
         'vreset_start_subject' => 'The reset of your Vault has started', 'vreset_start_title' => 'Reset of the Vault',
         'vreset_start_body' => 'Somebody signed in to your account asked to reset your Vault because they remember neither the PIN nor the recovery password. Everything in the Vault will be deleted for ever on {date}. If it was not you, or you remember the PIN, open the Vault or press “Stop the reset” there before then.',
         'vreset_remind_subject' => 'Your Vault will be deleted soon', 'vreset_remind_title' => 'The Vault will be deleted soon',
@@ -77,7 +77,7 @@ const MAIL_TEXT = [
         'vreset_button' => 'Open the Vault',
         'dshare_subject' => '{by} shared “{name}” with you', 'dshare_title' => 'Something shared with you',
         'dshare_body' => '{by} shared “{name}” with you in SavDrive. You can: {role}.', 'dshare_button' => 'Open in SavDrive',
-        'dshare_signup' => 'Sign in, or create an account of SavDrive with this email address, to open it.',
+        'dshare_signup' => 'Sign in, or create a SavOffice account with this email address, to open it.',
         'temp_subject' => '“{name}” was downloaded', 'temp_title' => 'Your temporary link was used',
         'temp_body' => 'Somebody downloaded “{name}” from your temporary link of SavDrive ({count}).', 'temp_button' => 'See your temporary links',
         'temp_count' => 'downloads so far: {n}', 'temp_count_of' => '{n} of {max} downloads',
@@ -93,10 +93,10 @@ const MAIL_TEXT = [
         'reason_spam' => 'spam', 'reason_phishing' => 'phishing or a scam', 'reason_abuse' => 'abusive content', 'reason_illegal' => 'illegal content', 'reason_copyright' => 'copyright infringement', 'reason_csam' => 'material that exploits minors', 'reason_other' => 'breach of the terms of use',
     ],
     'it' => [
-        'footer' => 'Email automatica inviata da SavDrive. Non rispondere a questo messaggio.',
+        'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
         'hello' => 'Ciao {name},', 'hello_plain' => 'Ciao,',
-        'active_subject' => 'Il tuo account SavDrive è attivo', 'active_title' => 'Il tuo account è attivo',
-        'active_body' => 'Un amministratore ha attivato il tuo account: i tuoi {quota} di spazio sono pronti.', 'active_button' => 'Apri SavDrive',
+        'active_subject' => 'SavDrive è attivo per il tuo account SavOffice', 'active_title' => 'SavDrive è attivo',
+        'active_body' => 'Un amministratore ha attivato SavDrive per il tuo account SavOffice: i tuoi {quota} di spazio sono pronti.', 'active_button' => 'Apri SavDrive',
         'vreset_start_subject' => 'È iniziato il ripristino del tuo Vault', 'vreset_start_title' => 'Ripristino del Vault',
         'vreset_start_body' => 'Qualcuno che ha accesso al tuo account ha chiesto di ripristinare il tuo Vault perché non ricorda né il PIN né la password di ripristino. Tutto il contenuto del Vault sarà eliminato per sempre il {date}. Se non sei stato tu, o ricordi il PIN, prima di allora apri il Vault o premi lì «Annulla il ripristino».',
         'vreset_remind_subject' => 'Il tuo Vault sarà eliminato a breve', 'vreset_remind_title' => 'Il Vault sarà eliminato a breve',
@@ -106,7 +106,7 @@ const MAIL_TEXT = [
         'vreset_button' => 'Apri il Vault',
         'dshare_subject' => '{by} ha condiviso con te «{name}»', 'dshare_title' => 'Qualcosa condiviso con te',
         'dshare_body' => '{by} ha condiviso con te «{name}» in SavDrive. Puoi: {role}.', 'dshare_button' => 'Apri in SavDrive',
-        'dshare_signup' => 'Accedi, o crea un account SavDrive con questo indirizzo email, per aprirlo.',
+        'dshare_signup' => 'Accedi, o crea un account SavOffice con questo indirizzo email, per aprirlo.',
         'temp_subject' => '«{name}» è stato scaricato', 'temp_title' => 'Il tuo link temporaneo è stato usato',
         'temp_body' => 'Qualcuno ha scaricato «{name}» dal tuo link temporaneo di SavDrive ({count}).', 'temp_button' => 'Vedi i tuoi link temporanei',
         'temp_count' => 'download finora: {n}', 'temp_count_of' => '{n} download su {max}',
@@ -144,17 +144,16 @@ function mail_button(string $url, string $label, string $color = '#0A6FB0'): str
 function mail_layout(string $lang, string $title, array $blocks, string $footer = ''): string
 {
     $T = mail_t($lang);
-    $logo = suite_mail_logo(basename(dirname(__DIR__))); // inside the email, never loaded from the site (../../identity/suite.php)
-    return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . e($title) . '</title></head>'
+    // the logos of SavOffice and of this app travel inside the email, never loaded from the site (../../identity/suite.php)
+    return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' . e($title) . '</title></head>'
         . '<body style="margin:0;padding:0;background:#EEF3F8;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#14202B">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3F8"><tr><td align="center" style="padding:32px 16px">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
-        . '<tr><td style="padding:0 4px 18px"><img src="' . e($logo) . '" width="36" height="36" alt="" style="vertical-align:middle;border-radius:9px"> '
-        . '<span style="font-size:19px;font-weight:800;vertical-align:middle;letter-spacing:-.02em">SavDrive</span></td></tr>'
+        . '<tr><td style="padding:0 4px 18px">' . suite_mail_brand(basename(dirname(__DIR__)), 'SavDrive') . '</td></tr>'
         . '<tr><td style="background:#ffffff;border-radius:18px;padding:28px 28px 26px;border:1px solid #D9E2EC;font-size:15px;line-height:1.55">'
         . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;letter-spacing:-.02em">' . e($title) . '</h1>'
         . implode('', $blocks)
-        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;color:#5C6873">' . e($footer ?: $T['footer']) . '</td></tr>'
+        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.6;color:#5C6873">' . suite_mail_foot($lang, $footer ?: $T['footer']) . '</td></tr>'
         . '</table></td></tr></table></body></html>';
 }
 

@@ -2627,9 +2627,9 @@ function photo_accounts(string $q = ''): array
 
 const PHOTO_MAIL = [
     'en' => ['subject' => 'SavPhotos is ready for you', 'title' => 'SavPhotos is on for your account', 'button' => 'Open SavPhotos',
-        'body' => 'An administrator has turned on SavPhotos for you: the photos and videos of your SavDrive, day by day, with albums and the backup of your phone. It uses your SavDrive account and space.'],
+        'body' => 'An administrator has turned on SavPhotos for you: the photos and videos of your SavDrive, day by day, with albums and the backup of your phone. It uses your SavOffice account and your space of SavDrive.'],
     'it' => ['subject' => 'SavPhotos è pronto per te', 'title' => 'SavPhotos è attivo per il tuo account', 'button' => 'Apri SavPhotos',
-        'body' => 'Un amministratore ha attivato SavPhotos per te: le foto e i video del tuo SavDrive, giorno per giorno, con gli album e il backup del telefono. Usa il tuo account e il tuo spazio di SavDrive.'],
+        'body' => 'Un amministratore ha attivato SavPhotos per te: le foto e i video del tuo SavDrive, giorno per giorno, con gli album e il backup del telefono. Usa il tuo account SavOffice e il tuo spazio di SavDrive.'],
 ];
 
 // ---------------------------------------------------------------- the routes: api/?r=photos.*

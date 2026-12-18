@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.33';
+export const VERSION = '1.2.34';
 
 export const CHANGES = [
+  {
+    v: '1.2.34', date: '2026-12-18', items: [
+      ['Emails: the logo of SavOffice next to the one of SavDrive, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavDrive, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
+    ],
+  },
   {
     v: '1.2.33', date: '2026-12-18', items: [
       ['Uploading folders: when the connection dropped for a moment, the folders gave “No connection” and the upload stopped; now they are asked again by themselves, never made twice', 'Caricamento di cartelle: quando la connessione cadeva per un attimo, le cartelle davano «Nessuna connessione» e il caricamento si fermava; ora vengono richieste di nuovo da sole, senza mai crearle due volte'],
