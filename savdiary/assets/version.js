@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.3';
+export const VERSION = '1.2.4';
 
 export const CHANGES = [
+  {
+    v: '1.2.4', date: '2026-12-18', items: [
+      ['A part of the body already chosen keeps its colour under the pointer', 'Una parte del corpo già scelta tiene il suo colore sotto il puntatore'],
+    ],
+  },
   {
     v: '1.2.3', date: '2026-12-18', items: [
       ['The detail of the feet too, like the hands: the big toe, the other toes, the ball of the foot, the arch and the heel to press, and the ankle and the top of the foot', 'Il dettaglio anche dei piedi, come per le mani: l’alluce, le altre dita, l’avampiede, l’arco plantare e il tallone da toccare, e la caviglia e il dorso del piede'],

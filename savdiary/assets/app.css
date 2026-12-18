@@ -240,7 +240,7 @@ sav-chip.cchip { --_c: var(--c); --_c-soft: color-mix(in oklab, var(--c) 24%, va
 .bodyrow sav-chip-group { display: flex; flex-wrap: wrap; gap: .3rem; }
 .figure svg { display: block; width: 100%; height: auto; max-height: 18rem; }
 .figure .bp { fill: color-mix(in oklab, var(--sav-color-text-muted) 18%, var(--sav-color-surface)); stroke: var(--sav-color-surface); stroke-width: 1.4; stroke-linejoin: round; paint-order: stroke; transition: fill .15s; }
-.figure.pick .bp { cursor: pointer; } .figure.pick .bp:hover { fill: color-mix(in oklab, var(--sav-color-primary) 22%, var(--sav-color-surface)); }
+.figure.pick .bp { cursor: pointer; } .figure.pick .bp:not(.on):hover { fill: color-mix(in oklab, var(--sav-color-primary) 22%, var(--sav-color-surface)); }
 .figure .bp.on { fill: color-mix(in oklab, var(--sav-color-primary) 75%, var(--sav-color-surface)); }
 .figure.heat .bp { fill: color-mix(in oklab, var(--sav-color-primary) calc(var(--heat) * 85%), color-mix(in oklab, var(--sav-color-text-muted) 12%, var(--sav-color-surface))); }
 .ratew { display: flex; align-items: center; gap: .3rem; } .rate { --size: 1.6rem; } .rate[icon="zap"] { --color: #e9a92a; }
