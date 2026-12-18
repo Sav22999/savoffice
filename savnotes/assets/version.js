@@ -1,7 +1,12 @@
 /** The version of SavNotes (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.17';
+export const VERSION = '1.3.18';
 
 export const CHANGES = [
+  {
+    v: '1.3.18', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavNotes (Settings › SavNotes: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavNotes (Impostazioni › SavNotes: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.3.17', date: '2026-12-18', items: [
       ['A file of SavDrive opened again opens the same notebook instead of adding another one to the list; if the file changed in SavDrive meanwhile, its updated version opens and the notebook of before goes to the trash', 'Un file di SavDrive aperto di nuovo apre il quaderno di prima invece di aggiungerne un altro all’elenco; se nel frattempo il file è cambiato in SavDrive, si apre la sua versione aggiornata e il quaderno di prima va nel cestino'],
