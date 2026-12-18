@@ -14,6 +14,7 @@ async function start() {
   const r = await api('cal.init', undefined, { tz: LOCAL_TZ });
   S.cal = r.prefs && !Array.isArray(r.prefs) ? r.prefs : {};
   S.calendars = r.calendars;
+  import('./files.js').then((m) => m.driveCals()).catch(() => {}); // SavDrive: the calendars that go back into their files
   S.feed = r.feed;
   S.invites = r.invites || [];
   S.schedulesUrl = r.schedules || '../savschedules/';

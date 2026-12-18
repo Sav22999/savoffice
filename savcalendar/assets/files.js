@@ -4,12 +4,16 @@
  * .ics (Google, Outlook, Apple, Thunderbird… read it; written by the server, the same writer of the feed) and .csv for
  * spreadsheets.
  *
+ * A calendar made from a .savcal or .ics of SavDrive stays that file: its changes go back into it, in its format, a moment
+ * after each one (SavOffice.driveDocs, driveChanged: driveCals, makeFile, FORMATS). What an .ics cannot hold stays in
+ * SavCalendar; an .ics with parts SavCalendar does not read (tasks, reminders, guests, attachments) is never written over.
+ *
  * .savcal: a ZIP with `mimetype` (application/vnd.savcalendar.calendar+zip, stored first) and calendar.json
  *   {format: "savcal", version: 1, app, exported, name, color, descr, tz, events: [{uid, title, descr, place, url, allDay,
  *    start, end, tz, rrule, exdates, recurId, status, busy, color}]}   (times as cal.events gives them: ISO UTC, or dates)
  */
 import { zip, unzip, text } from './zip.js';
-import { api } from './store.js';
+import { S, api } from './store.js';
 
 export const SAVCAL = 'application/vnd.savcalendar.calendar+zip';
 export const fileName = (title, ext) => (String(title || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 100) || 'calendar') + '.' + ext;
@@ -36,16 +40,48 @@ const bad = (code) => Object.assign(new Error(code), { code });
 const whole = (id) => api('cal.cal.export', undefined, { id });
 
 export async function saveSavcal(id) {
+  const f = await makeSavcal(id);
+  download(f.blob, f.name);
+}
+async function makeSavcal(id) {
   const { calendar: c, events } = await whole(id);
   const json = { format: 'savcal', version: 1, app: 'SavCalendar', exported: new Date().toISOString(), name: c.name, color: c.color, descr: c.descr, tz: c.tz,
     events: events.map(({ uid, title, descr, place, url, allDay, start, end, tz, rrule, exdates, recurId, status, busy, color }) => ({ uid, title, descr, place, url, allDay, start, end, tz, rrule, exdates, recurId, status, busy, color })) };
-  download(await zip([['mimetype', SAVCAL, { store: true }], ['calendar.json', JSON.stringify(json, null, 1)]], SAVCAL), fileName(c.name, 'savcal'));
+  return { blob: await zip([['mimetype', SAVCAL, { store: true }], ['calendar.json', JSON.stringify(json, null, 1)]], SAVCAL), name: fileName(c.name, 'savcal') };
 }
 
-export async function saveIcs(id, name) {
+async function icsOf(id) {
   const r = await fetch('api/?r=cal.cal.ics&id=' + encodeURIComponent(id), { cache: 'no-store' }).catch(() => null);
   if (!r?.ok) throw bad(r ? 'server' : 'network');
-  download(await r.blob(), fileName(name, 'ics'));
+  return new Blob([await r.arrayBuffer()], { type: 'text/calendar' });
+}
+export async function saveIcs(id, name) {
+  download(await icsOf(id), fileName(name, 'ics'));
+}
+
+// ------------------------------------------------------------------ back into SavDrive
+/** The file of a calendar in one of its formats (savcal, ics, ical): for SavDrive (SavOffice.driveDocs). */
+export async function makeFile(id, ext = 'savcal') {
+  if (ext !== 'ics' && ext !== 'ical') return makeSavcal(id);
+  const c = S.calendars.find((x) => x.id === id);
+  return { blob: await icsOf(id), name: fileName(c?.name, ext) };
+}
+// what an .ics does not keep of SavCalendar; and what SavCalendar does not read of an .ics, so that file is not written over
+const LOST = { color: ['Colours of single events', 'Colori dei singoli eventi'], cal_color: ['The colour of the calendar', 'Il colore del calendario'], guests: ['Guests', 'Invitati'] };
+const ICS = { name: 'iCalendar', lost: LOST, unread: /^(BEGIN:(VTODO|VJOURNAL|VALARM|VFREEBUSY)|ATTENDEE[;:]|ATTACH[;:]|RDATE[;:])/im,
+  why: ['This .ics file has tasks, reminders, guests or attachments that SavCalendar does not read', 'Questo file .ics ha attività, promemoria, invitati o allegati che SavCalendar non legge'] };
+export const FORMATS = { ics: ICS, ical: ICS };
+/** The calendars of one's own, each one a document that goes back into its file of SavDrive when it comes from one. */
+export function driveCals() {
+  window.SavOffice?.driveDocs?.(S.calendars.filter((c) => c.kind === 'local').map((c) => ({ key: c.id, formats: FORMATS, make: (ext) => makeFile(c.id, ext) })));
+}
+/**
+ * Something changed in the calendars (r: what was asked): those linked to a file of SavDrive go back into it (only the ones
+ * that changed are sent). Not for a file taken in (cal.import): the calendar it made is that file already.
+ */
+export function calsChanged(r) {
+  driveCals();
+  if (r !== 'cal.import') for (const c of S.calendars) if (c.kind === 'local') window.SavOffice?.driveChanged?.(c.id);
 }
 
 const csvCell = (v) => { const s = String(v ?? ''); return /[",;\n\r]/.test(s) || /^[=+\-@]/.test(s) ? '"' + (/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"' : s; };

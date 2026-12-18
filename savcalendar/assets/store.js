@@ -56,8 +56,11 @@ async function withWaiting(d) {
   }
   return { ...d, events };
 }
+// what changes the events or the calendars: those that go back into a file of SavDrive are written again (files.js)
+const CHANGES = new Set(['cal.event.save', 'cal.event.delete', 'cal.cal.save', 'cal.cal.delete', 'cal.import']);
 export async function api(r, body, query) {
   const d = await Q.api(r, body, query);
+  if (CHANGES.has(r) && window.SavOffice?.driveDocs) setTimeout(() => import('./files.js').then((m) => m.calsChanged(r)).catch(() => {}), 0); // after the caller took the answer in
   return r === 'cal.events' ? withWaiting(d) : d;
 }
 if (window.SavOffice) window.SavOffice.offlineEdit = true;

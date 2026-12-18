@@ -293,7 +293,15 @@ export function editEvent(o, init, ctx) {
   if (e.recurId) { rep.hidden = true; customBox.hidden = true; } // a changed occurrence is one event: it does not repeat
   // the guests: the whole event (a series with its changes), so not in the editor of a single changed occurrence
   const guests = e.recurId ? null : guestsField(o ? e.guests || [] : (e.guests || []).map((g) => ({ email: g.email, name: g.name })));
-  const body = h('div.form.eform', title, h('div.erow', allSw), h('div.grid2', d1, t1), h('div.grid2', d2, t2), zoneBox, rep, customBox, h('div.prow.end', calSel, h('div.cf', h('span.flabel', t('color')), colorBtn)), place, guests?.el,
+  // a calendar that goes back into an .ics of SavDrive: what that file does not keep is said here
+  const fileNote = h('div');
+  const paintNote = () => {
+    const f = window.SavOffice?.driveFormat?.(calSel.value), lost = f?.ok ? Object.values(f.lost || {}) : [];
+    fileNote.replaceChildren(...(lost.length ? [h('sav-alert', { variant: 'neutral', appearance: 'soft' }, icon('file-text', { slot: 'icon' }), t('drive_lost', { ext: f.ext, what: lost.map((w) => w[getLang() === 'it' ? 1 : 0].toLowerCase()).join(', ') }))] : []));
+  };
+  calSel.addEventListener('change', paintNote);
+  paintNote();
+  const body = h('div.form.eform', title, fileNote, h('div.erow', allSw), h('div.grid2', d1, t1), h('div.grid2', d2, t2), zoneBox, rep, customBox, h('div.prow.end', calSel, h('div.cf', h('span.flabel', t('color')), colorBtn)), place, guests?.el,
     h('sav-details.pfold', { summary: t('more_details'), appearance: 'plain' }, h('div.stack', url, descr, toggle(t('show_busy'), busy, (v) => { busy = v; }), toggle(t('tentative_l'), tent, (v) => { tent = v; }))));
   times();
   drawCustom();

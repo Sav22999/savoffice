@@ -15,7 +15,7 @@ import { t, getLang, when } from './i18n.js';
 import { S, api, calById } from './store.js';
 import { prefs, setPrefs } from './account.js';
 import { addDays, keyParts, todayKey, weekday, dayLabel, monthLabel, LOCAL_TZ, ZONES } from './time.js';
-import { readCalendarFile, saveCsv, saveIcs, saveSavcal } from './files.js';
+import { driveCals, readCalendarFile, saveCsv, saveIcs, saveSavcal } from './files.js';
 import { firstDay } from './week.js';
 import { invitation, shareDialog } from './people.js';
 
@@ -185,7 +185,10 @@ export function importDialog(screen, into = null, given = null) {
       const f = await readCalendarFile(file);
       const r = await api('cal.import', { ...(f.savcal ? { savcal: f.savcal } : { ics: f.ics }), id: target.value || undefined, name: target.value ? undefined : f.name, tz: prefs().tz || LOCAL_TZ });
       setCal(r.calendar);
-      if (given && file === given) window.SavOffice?.driveOpened?.(r.calendar.id, '#/', given); // a file of SavDrive opened again: this calendar, not another
+      // a file of SavDrive opened again: this calendar, not another. Made from the file (a new calendar, or the one it
+      // went back into before), the calendar is the file and its changes go back into it; added to a calendar that
+      // already had other events, the file is only taken in
+      if (given && file === given) { driveCals(); window.SavOffice?.driveOpened?.(r.calendar.id, '#/', given, target.value ? 'was' : true); }
       toast(t('imported_n', { n: r.added, u: r.updated }), 'success');
       screen.reload();
     } }] });

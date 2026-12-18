@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.18';
+export const VERSION = '1.5.19';
 
 export const CHANGES = [
+  {
+    v: '1.5.19', date: '2026-12-18', items: [
+      ['A calendar made from an .ics or .savcal of SavDrive goes back into that file, in its format, a moment after each change; what an .ics does not keep (colours, guests) is said in the editor of the event. An .ics with reminders, guests, tasks or attachments is not written over, and one added to a calendar that already existed is only taken in', 'Un calendario creato da un .ics o un .savcal di SavDrive torna in quel file, nel suo formato, poco dopo ogni modifica; ciò che un .ics non conserva (colori, invitati) lo dice l’editor dell’evento. Un .ics con promemoria, invitati, attività o allegati non viene sovrascritto, e uno aggiunto a un calendario che esisteva già viene solo importato'],
+    ],
+  },
   {
     v: '1.5.18', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavCalendar (Settings › SavCalendar: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavCalendar (Impostazioni › SavCalendar: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
