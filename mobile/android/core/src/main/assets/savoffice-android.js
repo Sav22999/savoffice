@@ -66,13 +66,30 @@
     fr.onerror = () => ko(fr.error);
     fr.readAsDataURL(blob);
   });
-  const save = async (blob, name) => {
-    const b64 = await asBase64(blob);
-    call('saveBegin', name || 'file', blob.type || 'application/octet-stream');
-    for (let i = 0; i < b64.length; i += 524288) call('saveFile', b64.slice(i, i + 524288));
+  // read and sent a piece at a time, so a file of several GB never sits whole in the page or in the app (which writes the
+  // pieces into a file of its own); 3 MB is a multiple of 3, so the base64 of each piece has no padding in the middle
+  const PIECE = 3 * 1048576;
+  const send = async (blob, name) => {
+    if (call('saveBegin', name || 'file', blob.type || 'application/octet-stream', blob.size) !== 'ok') return; // no room: the app said so
+    try {
+      for (let at = 0; at < blob.size; at += PIECE) {
+        if (call('saveFile', await asBase64(blob.slice(at, at + PIECE))) !== 'ok') return; // dropped by the app (full)
+      }
+    } catch (e) {
+      call('saveCancel');
+      throw e;
+    }
     call('saveEnd');
   };
+  // one file at a time: the pieces of two files must not mix
+  let saving = Promise.resolve();
+  const save = (blob, name) => {
+    const p = saving.then(() => send(blob, name));
+    saving = p.catch(() => {});
+    return p;
+  };
   window.__savofficeSave = save;
+  window.__savofficeSavesBig = true; // read by the pages: files of any size can be saved (older apps kept them in memory)
   const nameOf = (a) => a.getAttribute('download') || decodeURIComponent((a.pathname || '').split('/').pop() || '') || 'file';
   /** a link that downloads a file of the page (blob: or data:): kept by the app; true when it took it */
   const grab = (a) => {

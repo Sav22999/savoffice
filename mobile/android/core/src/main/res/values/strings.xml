@@ -13,6 +13,7 @@
     <string name="savoffice_close">Close</string>
     <string name="savoffice_saved">Saved</string>
     <string name="savoffice_save_failed">The file could not be saved</string>
+    <string name="savoffice_save_space">There is not enough space on the device to save this file</string>
     <string name="savoffice_open_failed">The file could not be opened</string>
     <string name="savoffice_downloading">Downloading…</string>
     <string name="savoffice_share">Share</string>

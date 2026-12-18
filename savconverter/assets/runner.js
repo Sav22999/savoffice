@@ -28,8 +28,10 @@ const where = () => (S.user ? prefs().dest || 'download' : 'download');
 const picked = {}; // format chosen for each source format in this batch
 const tick = (job) => dispatchEvent(new CustomEvent('cv-job', { detail: job }));
 export const busy = () => S.queue.some((j) => j.state === 'running' || j.state === 'waiting');
-/** The Android app takes a file of the page in one piece, in its memory: what is bigger than this cannot be saved from it. */
+/** Android apps older than the bridge that saves in pieces (window.__savofficeSavesBig) take a file of the page in one
+ *  piece, in their memory: what is bigger than this cannot be saved from them. */
 const APP_SAVE_MAX = 250 * 1048576;
+const oldApp = () => !!window.SavOfficeAndroid && !window.__savofficeSavesBig;
 
 export function dropResults(jobs) {
   const disk = jobs.map((j) => j.result?.blob).filter((b) => b instanceof Blob && b.size > 0);
@@ -151,7 +153,7 @@ async function pump() {
 export async function keep(job, where, quiet) {
   if (!job.result) return;
   if (where === 'download') {
-    if (window.SavOfficeAndroid && job.result.blob.size > APP_SAVE_MAX) { toast(t('app_save_big'), 'warning'); return; }
+    if (oldApp() && job.result.blob.size > APP_SAVE_MAX) { toast(t('app_save_big'), 'warning'); return; }
     download(job.result.blob, job.result.name);
     job.saved = { ...(job.saved || {}), download: true };
     if (!quiet) tick(job);

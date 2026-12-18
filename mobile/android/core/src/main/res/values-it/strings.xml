@@ -10,6 +10,7 @@
     <string name="savoffice_close">Chiudi</string>
     <string name="savoffice_saved">Salvato</string>
     <string name="savoffice_save_failed">Non è stato possibile salvare il file</string>
+    <string name="savoffice_save_space">Non c’è abbastanza spazio sul dispositivo per salvare questo file</string>
     <string name="savoffice_open_failed">Non è stato possibile aprire il file</string>
     <string name="savoffice_downloading">Download in corso…</string>
     <string name="savoffice_share">Condividi</string>

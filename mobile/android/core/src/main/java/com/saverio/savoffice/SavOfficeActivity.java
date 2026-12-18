@@ -52,12 +52,17 @@ import androidx.webkit.WebViewFeature;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.SecureRandom;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -117,9 +122,23 @@ public class SavOfficeActivity extends Activity {
     private final List<Incoming> givenFiles = new ArrayList<>();
     private long givenAt;
     private static final long GIVE_AGAIN = 15000;
-    // a file to save: the bytes made by the page, or the address of a download
-    private String saveName, saveType, saveUrl;
-    private ByteArrayOutputStream saveData;
+    // the files to save, one question at a time: the ones waiting, and the one Android is asking about (UI thread)
+    private final ArrayDeque<Save> saves = new ArrayDeque<>();
+    private Save asking;
+    // the file the page is sending, in pieces written into a file of the cache (the thread of the bridge; guarded by saves)
+    private String saveName, saveType;
+    private File saveFile;
+    private OutputStream saveOut;
+    /** When this process started using this class: a file of the cache older than this was left by a process that stopped. */
+    private static final long LOADED = System.currentTimeMillis();
+    private static boolean savesSwept;
+
+    /** A file to save: one made by the page (in the cache, deleted once saved or not), or the address of a download. */
+    private static final class Save {
+        final String name, type, url; final File file;
+        Save(String name, String type, File file, String url) { this.name = name; this.type = type; this.file = file; this.url = url; }
+        void drop() { if (file != null) file.delete(); }
+    }
 
     private static final class Incoming {
         final Uri uri; final String name, type; final long size;
@@ -646,25 +665,36 @@ public class SavOfficeActivity extends Activity {
             chooseCallback.onReceiveValue(chosen(resultCode, data));
             chooseCallback = null;
         } else if (requestCode == REQ_SAVE) {
-            ByteArrayOutputStream bytes = saveData;
-            String from = saveUrl;
-            saveData = null;
-            saveUrl = null;
-            if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+            Save s = asking;
+            asking = null;
+            if (s == null) return;
+            if (resultCode != RESULT_OK || data == null || data.getData() == null) { s.drop(); askNext(); return; }
             Uri to = data.getData();
+            ContentResolver resolver = getContentResolver();
             new Thread(() -> {
                 boolean ok;
-                try (OutputStream out = getContentResolver().openOutputStream(to)) {
+                try (OutputStream out = resolver.openOutputStream(to)) {
                     if (out == null) throw new java.io.IOException("no output");
-                    if (bytes != null) bytes.writeTo(out);
-                    else if (from != null) fetchInto(from, out);
+                    if (s.file != null) copy(s.file, out);
+                    else if (s.url != null) fetchInto(s.url, out);
                     ok = true;
                 } catch (Exception e) {
                     ok = false;
+                } finally {
+                    s.drop();
                 }
+                if (!ok) try { android.provider.DocumentsContract.deleteDocument(resolver, to); } catch (Exception e) { /* not ours to delete */ }
                 boolean done = ok;
-                runOnUiThread(() -> Toast.makeText(this, done ? R.string.savoffice_saved : R.string.savoffice_save_failed, Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> Toast.makeText(getApplicationContext(), done ? R.string.savoffice_saved : R.string.savoffice_save_failed, Toast.LENGTH_SHORT).show());
             }, "savoffice-save").start();
+            askNext();
+        }
+    }
+
+    private static void copy(File from, OutputStream out) throws java.io.IOException {
+        try (InputStream in = new FileInputStream(from)) {
+            byte[] buf = new byte[1 << 20];
+            for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
         }
     }
 
@@ -679,17 +709,49 @@ public class SavOfficeActivity extends Activity {
         return WebChromeClient.FileChooserParams.parseResult(resultCode, data);
     }
 
-    private void askWhereToSave(String fileName, String type) {
-        runOnUiThread(() -> {
-            try {
-                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType(type == null || type.isEmpty() ? "application/octet-stream" : type).putExtra(Intent.EXTRA_TITLE, fileName), REQ_SAVE);
-            } catch (ActivityNotFoundException e) {
-                saveData = null;
-                saveUrl = null;
-                Toast.makeText(this, R.string.savoffice_save_failed, Toast.LENGTH_SHORT).show();
+    /** A file to save joins the others: Android asks where to keep each one, one after the other. */
+    private void askWhereToSave(Save s) {
+        synchronized (saves) { saves.add(s); }
+        runOnUiThread(this::askNext);
+    }
+
+    private void askNext() {
+        if (asking != null || isFinishing() || isDestroyed()) return;
+        Save s;
+        synchronized (saves) { s = saves.poll(); }
+        if (s == null) return;
+        try {
+            asking = s;
+            startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(s.type == null || s.type.isEmpty() ? "application/octet-stream" : s.type).putExtra(Intent.EXTRA_TITLE, s.name), REQ_SAVE);
+        } catch (ActivityNotFoundException e) {
+            asking = null;
+            s.drop();
+            Toast.makeText(this, R.string.savoffice_save_failed, Toast.LENGTH_SHORT).show();
+            askNext();
+        }
+    }
+
+    /** The folder of the files the page sends; once in a process, what a process that stopped left there goes. */
+    private File savesDir() {
+        File dir = new File(getCacheDir(), "saves");
+        if (!dir.isDirectory() && !dir.mkdirs()) return null;
+        synchronized (SavOfficeActivity.class) {
+            if (!savesSwept) {
+                savesSwept = true;
+                File[] old = dir.listFiles();
+                if (old != null) for (File f : old) if (f.lastModified() < LOADED) f.delete();
             }
-        });
+        }
+        return dir;
+    }
+
+    /** The file the page was sending is dropped (failed, cancelled, or another one begins). Called with the lock of saves. */
+    private void dropSending() {
+        if (saveOut != null) try { saveOut.close(); } catch (Exception e) { /* gone anyway */ }
+        if (saveFile != null) saveFile.delete();
+        saveOut = null;
+        saveFile = null;
     }
 
     /** A download of the site (an export of the API): asked with the cookies of this app, kept where the person chooses. */
@@ -697,9 +759,7 @@ public class SavOfficeActivity extends Activity {
         Uri u = Uri.parse(url);
         if (!"https".equals(u.getScheme())) return; // blob: and data: are taken by savoffice-android.js
         if (!onSite(u)) { openExternal(u); return; }
-        saveData = null;
-        saveUrl = url;
-        askWhereToSave(fileName, mime);
+        askWhereToSave(new Save(fileName, mime, null, url));
     }
 
     private void fetchInto(String url, OutputStream out) throws java.io.IOException {
@@ -785,27 +845,80 @@ public class SavOfficeActivity extends Activity {
         @JavascriptInterface
         public String pendingFile() { return ""; }
 
-        // a file made by the page arrives in pieces, then Android asks where to keep it
+        // a file made by the page arrives in pieces (base64), written into a file of the cache as they come, so its size
+        // does not matter to the memory; then Android asks where to keep it, and the file of the cache goes. "ok" or ""
         @JavascriptInterface
-        public void saveBegin(String fileName, String type) {
-            if (!onSitePage) return;
-            saveName = (fileName == null || fileName.isEmpty() ? "file" : fileName).replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", " ").trim();
-            saveType = type;
-            saveUrl = null;
-            saveData = new ByteArrayOutputStream();
+        public String saveBegin(String fileName, String type) { return saveBegin(fileName, type, ""); }
+
+        /** size: in bytes, when known (savoffice-android.js): a file that does not fit in the device is refused at once. */
+        @JavascriptInterface
+        public String saveBegin(String fileName, String type, String size) {
+            if (!onSitePage) return "";
+            synchronized (saves) {
+                dropSending();
+                File dir = savesDir();
+                long need = 0;
+                try { need = Long.parseLong(size); } catch (Exception e) { /* not known */ }
+                if (dir == null || (need > 0 && dir.getUsableSpace() < need + 32L * 1048576)) { failed(R.string.savoffice_save_space); return ""; }
+                try {
+                    saveFile = File.createTempFile("save-", ".part", dir);
+                    saveOut = new BufferedOutputStream(new FileOutputStream(saveFile), 1 << 20);
+                } catch (Exception e) {
+                    dropSending();
+                    failed(R.string.savoffice_save_failed);
+                    return "";
+                }
+                saveName = (fileName == null || fileName.isEmpty() ? "file" : fileName).replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", " ").trim();
+                saveType = type;
+                return "ok";
+            }
         }
 
         @JavascriptInterface
-        public void saveFile(String base64) {
-            if (!onSitePage || saveData == null) return;
-            byte[] b = Base64.decode(base64, Base64.DEFAULT);
-            saveData.write(b, 0, b.length);
+        public String saveFile(String base64) {
+            synchronized (saves) {
+                if (!onSitePage) dropSending(); // the page went elsewhere meanwhile
+                if (saveOut == null) return "";
+                try {
+                    saveOut.write(Base64.decode(base64, Base64.DEFAULT));
+                    return "ok";
+                } catch (Exception e) { // the device is full, or the piece is not base64
+                    dropSending();
+                    failed(e instanceof java.io.IOException ? R.string.savoffice_save_space : R.string.savoffice_save_failed);
+                    return "";
+                }
+            }
         }
 
         @JavascriptInterface
         public void saveEnd() {
-            if (!onSitePage || saveData == null) return;
-            askWhereToSave(saveName, saveType);
+            Save s;
+            synchronized (saves) {
+                if (!onSitePage) dropSending();
+                if (saveOut == null) return;
+                try {
+                    saveOut.close();
+                } catch (Exception e) {
+                    saveOut = null;
+                    dropSending();
+                    failed(R.string.savoffice_save_space);
+                    return;
+                }
+                s = new Save(saveName, saveType, saveFile, null);
+                saveOut = null;
+                saveFile = null;
+            }
+            askWhereToSave(s);
+        }
+
+        /** The page could not read the rest of the file: what arrived goes. */
+        @JavascriptInterface
+        public void saveCancel() {
+            synchronized (saves) { dropSending(); }
+        }
+
+        private void failed(int message) {
+            runOnUiThread(() -> Toast.makeText(SavOfficeActivity.this, message, Toast.LENGTH_LONG).show());
         }
 
         @JavascriptInterface
@@ -963,6 +1076,13 @@ public class SavOfficeActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        // the files of the cache that were still to be saved go (a file being copied is deleted by its thread)
+        synchronized (saves) {
+            dropSending();
+            for (Save s : saves) s.drop();
+            saves.clear();
+        }
+        if (asking != null) { asking.drop(); asking = null; }
         web.destroy();
         super.onDestroy();
     }

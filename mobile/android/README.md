@@ -36,7 +36,9 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
   page through `window.launchQueue`, as in an installed web app or SavOffice for Mac: the page reads it from
   `/__savoffice/file/<token>`, which the app answers itself from the file (never the network).
 - **Saving**: a file made by the page (`<a download>` of a `blob:` or `data:`, or the `<Name>Android.saveFile` the apps
-  already call) and a download of the site: Android asks where to keep it.
+  already call) and a download of the site: Android asks where to keep it, one file at a time. A file of the page comes in
+  pieces of 3 MB (`savoffice-android.js` reads the blob a slice at a time), written into a file of the cache, then copied
+  where the person chose and deleted (also when they cancel), so files of several GB are saved with flat memory.
 - **The camera**: only the apps that need it (`CAMERA` in `generate.mjs`: SavAuthenticator, for QR codes) declare
   `android.permission.CAMERA` (not required to install them). When the page calls `getUserMedia`, `SavOfficeActivity`
   asks Android the first time and gives the page the camera alone (never the microphone), only for `https://www.savoffice.eu`;

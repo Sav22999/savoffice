@@ -47,13 +47,14 @@ const W = {
 };
 const MB = 1048576, MAX_ROWS = 300, SHORT = 15000, DIR = 'savoffice-downloads';
 const PHONE = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const IN_ANDROID = !!window.SavOfficeAndroid; // the Android app passes the files of the page in memory: small ones only
+const IN_ANDROID = !!window.SavOfficeAndroid; // the Android app: no folders, it asks where to keep each file
+const OLD_ANDROID = IN_ANDROID && !window.__savofficeSavesBig; // its versions before the saving in pieces keep the files in memory
 /** Whether this browser can write a folder of files into a folder of the computer the person chooses. */
 const DIRS = !PHONE && !IN_ANDROID && typeof window.showDirectoryPicker === 'function';
 /** A name a folder of the computer takes (Windows refuses <>:"|?* and names ending in a dot or a space). */
 const safe = (s) => String(s || '').replace(/[<>:"|?*\\/\x00-\x1f]/g, '_').replace(/[. ]+$/, '').trim() || '_';
 /** The most kept by the page without the storage of the site, and from how much the storage is used. */
-const KEEP_MAX = IN_ANDROID ? 40 * MB : PHONE ? 300 * MB : 2000 * MB, DISK_FROM = 64 * MB;
+const KEEP_MAX = OLD_ANDROID ? 40 * MB : PHONE ? 300 * MB : 2000 * MB, DISK_FROM = 64 * MB;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const err = (code) => Object.assign(new Error(code), { code });
 

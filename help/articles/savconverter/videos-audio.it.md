@@ -70,4 +70,4 @@ Con **Colore di sfondo** scegli il colore dietro l’onda o l’immagine, con **
 
 La conversione usa il processore del dispositivo: un video lungo può richiedere minuti, di più su un telefono. Il file non viene copiato nella memoria del motore e il risultato si scrive sul disco, nello spazio del sito, così anche i video di diversi GB ci stanno: serve solo spazio libero sul dispositivo, circa quanto il video. Passare da MOV a MP4 (o a MKV) senza cambiare **Dimensione** copia i flussi così come sono: anche un video da 4–5 GB è pronto in un minuto circa. Tieni aperta la pagina finché finisce; [[icon:square|Interrompi]] la ferma.
 
-Nell’app per Android i risultati più grandi di 250 MB non si possono salvare sul telefono: salvali in SavDrive, oppure converti il video nel browser del telefono.
+Nell’app per Android anche i risultati di diversi GB si salvano sul telefono: dopo che hai scelto dove, l’app ci copia il file, il che per un video grande richiede un momento in più e, mentre lo fa, spazio libero per un’altra copia. Le versioni dell’app precedenti salvano solo risultati fino a 250 MB: aggiorna l’app, oppure salvali in SavDrive.
