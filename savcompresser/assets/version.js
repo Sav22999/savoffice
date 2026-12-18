@@ -1,7 +1,12 @@
 /** The version of SavCompresser (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.6';
+export const VERSION = '1.0.7';
 
 export const CHANGES = [
+  {
+    v: '1.0.7', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavCompresser (Settings › SavCompresser: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavCompresser (Impostazioni › SavCompresser: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.0.6', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavCompresser, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavCompresser, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],

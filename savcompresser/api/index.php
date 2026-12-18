@@ -12,6 +12,9 @@
  * went), so the person finds them again.
  * The cp.* routes answer every account; with EXPERIMENT_MASTERS_ONLY (lib/bootstrap.php) only the master admins (not_admin otherwise).
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
+ *
+ * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
+ * for the masters (master_emails) only; Settings of /admin/ asks it.
  */
 
 declare(strict_types=1);
@@ -210,6 +213,13 @@ function export_of(array $u): array
 }
 
 switch ($r) {
+
+    // ================================================================ SavOffice Admin
+
+    case 'master.overview':
+        // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
+        if (!is_master(require_user())) fail('forbidden', 403);
+        send_json(['ok' => true] + admin_numbers(['users' => 'cp_profiles', 'jobs' => 'cp_jobs']));
 
     // ================================================================ accounts
 
