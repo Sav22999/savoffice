@@ -7,8 +7,8 @@ Italian and English.
   write (⌘/Ctrl+S saves at once); a page changed meanwhile on another device asks which one to keep.
 - **How it went** — mood in five faces; some thirty emotions in six families (joy, calm, sadness, fear, anger,
   surprise) plus words of your own; the body, a figure to press where something was felt (or a list of seventeen parts:
-  shoulders, arms, hands, legs and feet right and left one by one; a hand or the head opens its detail, with the
-  fingers, the palm and the wrist, or the parts of the face, joined to the figure by a dashed line);
+  shoulders, arms, hands, legs and feet right and left one by one; a hand, a foot or the head opens its detail, with the
+  fingers, the palm and the wrist, the toes, the heel and more, or the parts of the face, joined to the figure by a dashed line);
   the colour of the day (twelve, or any other); energy (1–5); hours and quality of sleep; weather (ten kinds); places,
   people and tags, suggesting the ones already used; the GPS location, taken only when asked. Up to 8 photos a page (HEIC too), made smaller in the browser.
   The fields not used are hidden in the settings, keeping what was written.

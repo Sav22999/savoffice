@@ -112,17 +112,28 @@ const HEAD_PARTS = {
   mouth: '<path d="M45 104c5-4 10-4 15-2 5-2 10-2 15 2-4 7-11 9-15 9s-11-2-15-9z"/>',
   chin: '<path d="M35 120c10-6 40-6 50 0-2 10-13 18-25 18s-23-8-25-18z"/>', // the bottom of the face, along the jaw
 };
+/**
+ * A right foot from above, the toes up: the big toe on the inside (towards the middle of the figure, on your right); the
+ * left foot is the same, mirrored. The ankle and the top of the foot are only among the chips.
+ */
+const FOOT_PARTS = {
+  big_toe: '<ellipse cx="80" cy="24" rx="10" ry="13"/>',
+  toes: '<ellipse cx="61" cy="17" rx="6.5" ry="8.5"/><ellipse cx="47" cy="22" rx="5.8" ry="7.5"/><ellipse cx="35.5" cy="30" rx="5.2" ry="6.6"/><ellipse cx="26.5" cy="40.5" rx="4.6" ry="5.6"/>',
+  ball: '<path d="M23 62c0-11 9-19 24-21 15-2 33-2 42 3 7 4 8 12 7 21-1 7-3 13-6 17H33c-6-5-10-12-10-20z"/>',
+  arch: '<path d="M35 86h54c-5 8-7 17-6 28H42c-1-10-3-19-7-28z"/>',
+  heel: '<path d="M42 118h42c3 7 4 15 2 23-3 9-11 14-22 14s-20-5-23-14c-2-8-1-16 1-23z"/>',
+};
 const HEAD_BASE = '<path class="bbase" d="M48 128h24v22H48z"/><path class="bbase" d="M60 8c24 0 38 20 38 48v18c0 34-18 64-38 64S22 108 22 74V56C22 28 36 8 60 8z"/>'
   + '<path class="bguide" d="M36 54c6-4 14-4 20-1M84 54c-6-4-14-4-20-1"/>';
 
 /**
- * The detail of a part (DETAIL in model.js): a hand or the head, big, its parts to press. o.picked: the parts chosen
- * ('thumb'…); o.onpart(sub). The chips next to it say the same and work with the keys (the back of the head is only there).
+ * The detail of a part (DETAIL in model.js): a hand, a foot or the head, big, its parts to press. o.picked: the parts chosen
+ * ('thumb'…); o.onpart(sub). The chips next to it say the same and work with the keys (the back of the head, the ankle and the top of the foot are only there).
  */
 export function detailFigure(top, o = {}) {
-  const head = top === 'head', parts = head ? HEAD_PARTS : HAND_PARTS, picked = new Set(o.picked || []);
+  const head = top === 'head', parts = head ? HEAD_PARTS : top.startsWith('foot') ? FOOT_PARTS : HAND_PARTS, picked = new Set(o.picked || []);
   const g = Object.entries(parts).map(([k, d]) => `<g class="bp${picked.has(k) ? ' on' : ''}" data-sub="${k}"><title>${t('bd_' + k)}</title>${d}</g>`).join('');
-  const inner = head ? HEAD_BASE + g : top === 'hand_r' ? `<g transform="translate(120 0) scale(-1 1)">${g}</g>` : g;
+  const inner = head ? HEAD_BASE + g : top === 'hand_r' || top === 'foot_l' ? `<g transform="translate(120 0) scale(-1 1)">${g}</g>` : g;
   const el = h('div.figure.dfig', { class: 'pick', html: `<svg viewBox="0 0 120 ${head ? 152 : 160}" aria-hidden="true" focusable="false">${inner}</svg>` });
   if (o.onpart) el.addEventListener('click', (e) => { const p = e.target.closest?.('[data-sub]'); if (p) o.onpart(p.dataset.sub); });
   el.set = (list) => { const s = new Set(list); el.querySelectorAll('[data-sub]').forEach((p) => p.classList.toggle('on', s.has(p.dataset.sub))); };

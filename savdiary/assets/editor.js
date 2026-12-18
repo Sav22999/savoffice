@@ -125,7 +125,7 @@ export async function editorScreen(root, uid, newDay) {
     function detail(k) {
       const picked = p.body.filter((b) => b.startsWith(k + '.')).map((b) => b.split('.')[1]);
       const dfig = detailFigure(k, { picked, onpart: (s) => sub(k, s) });
-      const all = h('sav-chip', { value: '*', size: 'sm', selected: p.body.includes(k) || null }, t(k === 'head' ? 'bd_whole_head' : 'bd_whole_hand'));
+      const all = h('sav-chip', { value: '*', size: 'sm', selected: p.body.includes(k) || null }, t(k === 'head' ? 'bd_whole_head' : k.startsWith('foot') ? 'bd_whole_foot' : 'bd_whole_hand'));
       const chips = h('sav-chip-group', { multiple: true, 'aria-label': bodyName(k), size: 'sm' }, all, DETAIL[k].map((s) => h('sav-chip', { value: s, size: 'sm', selected: picked.includes(s) || null }, t('bd_' + s))));
       chips.addEventListener('change', () => {
         const on = new Set([...chips.querySelectorAll('sav-chip[selected]')].map((c) => c.getAttribute('value')));
@@ -133,7 +133,7 @@ export async function editorScreen(root, uid, newDay) {
         if (changed) sub(k, changed); else whole(k); // «whole» pressed: it takes the place of the parts (and stays, when alone)
       });
       return h('div.bdcard', h('div.bdhead', h('b', bodyName(k)), iconBtn('x', t('bd_close'), () => { open = null; paint(); })),
-        h('p.muted.small', t('bd_t')), h('div.bdbody', dfig, chips));
+        h('p.muted.small', t(k.startsWith('foot') ? 'bd_t_foot' : 'bd_t')), h('div.bdbody', dfig, chips));
     }
     function paint() {
       if (open && !has(open)) open = null;

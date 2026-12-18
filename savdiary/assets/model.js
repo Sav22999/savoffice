@@ -41,11 +41,12 @@ export const BODY = ['head', 'throat', 'shoulder_r', 'shoulder_l', 'chest', 'sto
 /** The pairs of 1.0, chosen together: a page that had one has both sides now. */
 const PAIRS = { shoulders: ['shoulder_r', 'shoulder_l'], arms: ['arm_r', 'arm_l'], hands: ['hand_r', 'hand_l'], legs: ['leg_r', 'leg_l'], feet: ['foot_r', 'foot_l'] };
 /**
- * The parts with a detail of their own: a hand or the head as a whole ('hand_r'), or some of its parts ('hand_r.thumb');
+ * The parts with a detail of their own: a hand, a foot or the head as a whole ('hand_r'), or some of its parts ('hand_r.thumb');
  * never both: a part chosen turns the whole off, and with none chosen the whole is chosen again.
  */
 const HAND = ['thumb', 'index', 'middle', 'ring', 'little', 'palm', 'wrist'];
-export const DETAIL = { head: ['forehead', 'eye_r', 'eye_l', 'ear_r', 'ear_l', 'nose', 'mouth', 'chin', 'nape'], hand_r: HAND, hand_l: HAND };
+const FOOT = ['big_toe', 'toes', 'ball', 'arch', 'heel', 'ankle', 'instep'];
+export const DETAIL = { head: ['forehead', 'eye_r', 'eye_l', 'ear_r', 'ear_l', 'nose', 'mouth', 'chin', 'nape'], hand_r: HAND, hand_l: HAND, foot_r: FOOT, foot_l: FOOT };
 /** Parts of the head there were in 1.2.0: a temple is the forehead now, a cheek the whole head. */
 const GONE = { 'head.temple_r': 'head.forehead', 'head.temple_l': 'head.forehead', 'head.cheek_r': 'head', 'head.cheek_l': 'head' };
 /** The part of the figure a choice belongs to ('hand_r.thumb' → 'hand_r'). */
