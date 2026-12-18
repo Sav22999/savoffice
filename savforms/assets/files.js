@@ -56,6 +56,7 @@ export async function openFile(file) {
     keep(r.form);
     toast(r.answers ? t('opened_with_answers', { n: r.answers }) : t('file_opened'), 'success');
     go('#/e/' + r.form.id);
+    window.SavOffice?.driveOpened?.(r.form.id, '#/e/' + r.form.id); // a file of SavDrive opened again: this form, not another
   } catch (e) { fail(e); }
 }
 
