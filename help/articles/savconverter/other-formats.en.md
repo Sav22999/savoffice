@@ -35,7 +35,7 @@ iCalendar (`.ics`) and SavCalendar files (`.savcal`) become iCalendar, CSV or `.
 | A SavWhiteboard board (`.savwhi`) | PNG, JPG, WebP or SVG (**What is drawn, as a picture**); PDF (**One page as big as the drawing**); a `.savdia` diagram (**Shapes and arrows become a diagram**) |
 | A SavDiagrams diagram (`.savdia`) | PNG, JPG, WebP, SVG or PDF |
 | A draw.io file (`.drawio`) | a `.savdia` diagram, or PNG, JPG, WebP, SVG or PDF |
-| A SavNotes notebook (`.savnot`) | PDF (**Every sheet a page, as it is drawn**); PNG, JPG or WebP (**Every sheet as a picture**) |
+| A SavNotebooks notebook (`.savnot`) | PDF (**Every sheet a page, as it is drawn**); PNG, JPG or WebP (**Every sheet as a picture**) |
 
 An empty board says **There is nothing drawn in this file.**; a board with no shapes, texts or arrows does not become a diagram.
 
@@ -48,4 +48,4 @@ A file with no tasks says **No task found in this file.**
 
 ## Open the result
 
-**Open in…** opens the result in its app: SavContacts, SavCalendar, SavWhiteboard, SavDiagrams, SavNotes or SavTasks ([SavConverter and the other apps](help:savconverter/other-apps)).
+**Open in…** opens the result in its app: SavContacts, SavCalendar, SavWhiteboard, SavDiagrams, SavNotebooks or SavTasks ([SavConverter and the other apps](help:savconverter/other-apps)).

@@ -1,6 +1,6 @@
 <?php
 /**
- * SavPodcasts — bootstrap of the API. SavPodcasts, SavSchedules, SavCalendar, SavTasks, SavWhiteboard and SavNotes are one
+ * SavPodcasts — bootstrap of the API. SavPodcasts, SavSchedules, SavCalendar, SavTasks, SavWhiteboard and SavNotebooks are one
  * service with several faces: the same database, the same accounts (the tables of SavSchedules, prefix "sch_") and the same
  * session, whose cookie is set on the paths of all the apps (sign in once, use all). The podcasts keep their own tables next
  * to them: sch_pod_*.

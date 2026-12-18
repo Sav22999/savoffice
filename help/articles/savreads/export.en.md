@@ -24,7 +24,7 @@ Press [[icon:download|Export OPML]]: you download the feeds you follow, with the
 
 ## A single article
 
-There is no export of one article on its own: from the [[more]] menu you can **Copy the link**, **Open the original**, or send the highlights to SavNotes with **Notes in SavNotes** (see [Send to other apps](help:savreads/send-to-apps)).
+There is no export of one article on its own: from the [[more]] menu you can **Copy the link**, **Open the original**, or send the highlights to SavNotebooks with **Notes in SavNotebooks** (see [Send to other apps](help:savreads/send-to-apps)).
 
 > [!tip]
 > Before you [delete the account](help:savoffice/delete-account), download a .savrea file: it is the only way to get the library back later.

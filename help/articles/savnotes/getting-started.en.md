@@ -1,12 +1,12 @@
 ---
-title: Get started with SavNotes
-summary: What SavNotes is, how to create your first notebook and how to write by hand or with the keyboard.
+title: Get started with SavNotebooks
+summary: What SavNotebooks is, how to create your first notebook and how to write by hand or with the keyboard.
 category: start
 order: 10
 keywords: notebook, notes, notepad, OneNote, GoodNotes, Notability, first steps
 ---
 
-SavNotes is the **notebooks** app of SavOffice. Each notebook has its own cover and, inside, **real sheets**, all of the same size (A4, A5, Letter, square or wide), with lines, squares, dots or blank, on the colour you like.
+SavNotebooks is the **notebooks** app of SavOffice. Each notebook has its own cover and, inside, **real sheets**, all of the same size (A4, A5, Letter, square or wide), with lines, squares, dots or blank, on the colour you like.
 
 On every sheet you can write in two ways:
 
@@ -15,11 +15,11 @@ On every sheet you can write in two ways:
 
 Everything saves by itself in your SavOffice account: you find your notebooks on every device.
 
-![The home of SavNotes with the notebooks](shot:savnotes/d2.jpg "The home: at the top the papers to start a notebook, below your notebooks as covers")
+![The home of SavNotebooks with the notebooks](shot:savnotes/d2.jpg "The home: at the top the papers to start a notebook, below your notebooks as covers")
 
 ## Create your first notebook
 
-1. Open [SavNotes](app:savnotes) and sign in with your SavOffice account (see [Sign in](help:savoffice/sign-in)).
+1. Open [SavNotebooks](app:savnotes) and sign in with your SavOffice account (see [Sign in](help:savoffice/sign-in)).
 2. In the box **Start a notebook**, press a paper, for example **Lines** or **Squares**: the notebook opens straight away.
 3. To choose the title, cover and size as well, press [[new]] at the top left (or **All templates**): see [Create a new notebook](help:savnotes/new-notebook).
 
@@ -41,4 +41,4 @@ Everything saves by itself in your SavOffice account: you find your notebooks on
 - [A tour of the home](help:savnotes/home-screen) and [of an open notebook](help:savnotes/editor-tour).
 - [Write by hand](help:savnotes/write-by-hand) and [type text](help:savnotes/type-text).
 - [Add and reorder sheets](help:savnotes/sheets) and [change the paper](help:savnotes/paper).
-- Just want to try it? [Use SavNotes without an account](help:savnotes/guest-mode).
+- Just want to try it? [Use SavNotebooks without an account](help:savnotes/guest-mode).

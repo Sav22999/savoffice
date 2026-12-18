@@ -1,6 +1,6 @@
 ---
-title: Mandare un articolo a SavTasks o SavNotes
-summary: Trasforma un articolo in un’attività da leggere in SavTasks, o in un quaderno di SavNotes con le evidenziazioni; condividi il link.
+title: Mandare un articolo a SavTasks o SavNotebooks
+summary: Trasforma un articolo in un’attività da leggere in SavTasks, o in un quaderno di SavNotebooks con le evidenziazioni; condividi il link.
 category: features
 order: 30
 keywords: savtasks, savnotes, attività, quaderno, appunti, condividere, link
@@ -15,15 +15,15 @@ Dal menu [[more]] di un articolo (nell’elenco o nel lettore), sotto **SavOffic
 
 Nella casella di SavTasks arriva l’attività «Leggere: …», con l’indirizzo dell’articolo e il tempo che serve per leggerlo. Il messaggio ha **Apri SavTasks**.
 
-## Appunti in SavNotes
+## Appunti in SavNotebooks
 
 1. Apri l’articolo nel lettore e premi [[more]] in alto.
-2. Scegli **Appunti in SavNotes**.
+2. Scegli **Appunti in SavNotebooks**.
 
-In SavNotes compare un quaderno con il titolo, l’indirizzo, la tua nota sull’articolo e le evidenziazioni, con le loro note. Dal menu ⋮ di un elenco il quaderno ha solo titolo, indirizzo e nota, senza evidenziazioni. Il messaggio ha **Apri SavNotes**.
+In SavNotebooks compare un quaderno con il titolo, l’indirizzo, la tua nota sull’articolo e le evidenziazioni, con le loro note. Dal menu ⋮ di un elenco il quaderno ha solo titolo, indirizzo e nota, senza evidenziazioni. Il messaggio ha **Apri SavNotebooks**.
 
 > [!note]
-> Se compare «Accedi una volta a SavTasks, poi riprova» (o SavNotes), apri quell’app una volta con lo stesso account, poi riprova.
+> Se compare «Accedi una volta a SavTasks, poi riprova» (o SavNotebooks), apri quell’app una volta con lo stesso account, poi riprova.
 
 ## Condividere e copiare il link
 

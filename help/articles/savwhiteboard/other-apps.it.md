@@ -14,7 +14,7 @@ Hai abbozzato uno schema a mano? [[more]] › [[icon:workflow|Trasforma in diagr
 
 ## Una lavagna in un documento
 
-Una lavagna si può mettere in SavDocuments, SavBooks, SavPresentations, SavNotes e SavSpreadsheets, dalla finestra **Inserisci media** di quelle app (vedi [Inserire immagini e video](help:savoffice/insert-media)). Resta collegata: quello che cambi qui compare anche lì.
+Una lavagna si può mettere in SavDocuments, SavBooks, SavPresentations, SavNotebooks e SavSpreadsheets, dalla finestra **Inserisci media** di quelle app (vedi [Inserire immagini e video](help:savoffice/insert-media)). Resta collegata: quello che cambi qui compare anche lì.
 
 Allo stesso modo, un diagramma di SavDiagrams o un grafico di SavSpreadsheets inseriti in una lavagna restano collegati all’originale: vedi [Immagini](help:savwhiteboard/pictures).
 

@@ -1,16 +1,16 @@
 ---
-title: Usare SavNotes senza account
+title: Usare SavNotebooks senza account
 summary: Scrivi o apri un quaderno come ospite: niente viene salvato, lo scarichi tu prima di chiudere.
 category: start
 order: 20
 keywords: ospite, senza registrazione, prova, guest, senza account
 ---
 
-Puoi provare SavNotes anche senza account. Come ospite il quaderno vive **solo finché la pagina è aperta**: non viene salvato né sul server né nel browser.
+Puoi provare SavNotebooks anche senza account. Come ospite il quaderno vive **solo finché la pagina è aperta**: non viene salvato né sul server né nel browser.
 
 ## Iniziare come ospite
 
-1. Apri [SavNotes](app:savnotes) senza accedere.
+1. Apri [SavNotebooks](app:savnotes) senza accedere.
 2. Nella prima pagina premi **Usalo senza account**.
 3. Nella finestra **Senza account** scegli:
    - **Nuovo quaderno**, per crearne uno (titolo, copertina, formato e carta, come in [Creare un nuovo quaderno](help:savnotes/new-notebook));
@@ -25,9 +25,9 @@ In alto, accanto al titolo, leggi [[icon:cloud-off|Ospite: non salvato]].
 Prima di chiudere la pagina, scarica il quaderno:
 
 1. Premi [[download]] in alto (sul telefono: [[more]]).
-2. Scegli **File SavNotes (.savnot)**. Puoi anche stamparlo o salvarlo in PDF: vedi [Scaricare, stampare e aprire i quaderni](help:savnotes/download-print).
+2. Scegli **File SavNotebooks (.savnot)**. Puoi anche stamparlo o salvarlo in PDF: vedi [Scaricare, stampare e aprire i quaderni](help:savnotes/download-print).
 
-Se premi [[key:Mod+S]], SavNotes ti ricorda che come ospite niente si salva e ti propone di accedere.
+Se premi [[key:Mod+S]], SavNotebooks ti ricorda che come ospite niente si salva e ti propone di accedere.
 
 ## Passare a un account
 

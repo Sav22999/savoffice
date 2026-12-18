@@ -1,5 +1,5 @@
 /**
- * Files. .savnot is the format of SavNotes: one notebook, whole (cover, size, every sheet with its paper, typed text and
+ * Files. .savnot is the format of SavNotebooks: one notebook, whole (cover, size, every sheet with its paper, typed text and
  * ink), opened again exactly as it was. A notebook can also be printed or kept as PDF (the printing of the browser, so the
  * typed text stays text), and a sheet can leave as a picture (PNG).
  *
@@ -14,12 +14,15 @@ import { cleanSettings, cleanSheets, isDark, pageSize } from './model.js';
 export const SAVNOT = 'application/vnd.savnotes.notebook+zip';
 export const fileName = (title, ext) => (String(title || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 100) || 'notebook') + '.' + ext;
 /** Inside the Android app: the file goes to the app in pieces, then the system asks where to keep it. */
-export const inApp = () => /SavNotesApp\/Android/.test(navigator.userAgent) && !!window.SavNotesAndroid?.saveFile;
+// The app was called SavNotes before SavNotebooks: its older versions still say so in the user agent and the bridge
+const bridge = () => window.SavNotebooksAndroid || window.SavNotesAndroid;
+export const inApp = () => /SavNote(book)?sApp\/Android/.test(navigator.userAgent) && !!bridge()?.saveFile;
 async function saveInApp(blob, name) {
   const b64 = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-  window.SavNotesAndroid.saveBegin(name, blob.type || 'application/octet-stream');
-  for (let i = 0; i < b64.length; i += 524288) window.SavNotesAndroid.saveFile(b64.slice(i, i + 524288));
-  window.SavNotesAndroid.saveEnd();
+  const app = bridge();
+  app.saveBegin(name, blob.type || 'application/octet-stream');
+  for (let i = 0; i < b64.length; i += 524288) app.saveFile(b64.slice(i, i + 524288));
+  app.saveEnd();
 }
 export function download(blob, name) {
   if (inApp()) return void saveInApp(blob, name);
@@ -46,7 +49,7 @@ export async function makeSavnot(nb) {
     media.push([path, b64bytes(m[2]), { store: true }]);
     return { ...i, src: path };
   }) }));
-  const json = { format: 'savnot', version: 1, app: 'SavNotes', exported: new Date().toISOString(), title: nb.title, settings: { ...nb.settings, view: undefined }, tags: nb.tags?.length ? nb.tags : undefined, sheets };
+  const json = { format: 'savnot', version: 1, app: 'SavNotebooks', exported: new Date().toISOString(), title: nb.title, settings: { ...nb.settings, view: undefined }, tags: nb.tags?.length ? nb.tags : undefined, sheets };
   return zip([['mimetype', SAVNOT, { store: true }], ['notebook.json', JSON.stringify(json)], ...media], SAVNOT);
 }
 export async function saveSavnot(nb) { download(await makeSavnot(nb), fileName(nb.title, 'savnot')); }

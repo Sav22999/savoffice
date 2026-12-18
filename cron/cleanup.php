@@ -189,7 +189,7 @@ function cleanApp($project, $defaultPrefix)
         $result['trash'] = $db->exec("DELETE FROM `{$prefix}schedules` WHERE deleted_at < UTC_TIMESTAMP() - INTERVAL " . TRASH_DAYS . " DAY");
         // SavWhiteboard keeps its boards next to them (same accounts): the trash after 30 days too
         if ($db->query("SHOW TABLES LIKE " . $db->quote(addcslashes($prefix, '_%') . 'wb_boards'))->fetchColumn()) $result['boards_trash'] = $db->exec("DELETE FROM `{$prefix}wb_boards` WHERE trashed_at < UTC_TIMESTAMP() - INTERVAL " . TRASH_DAYS . " DAY");
-        // SavNotes too: its notebooks in the trash after 30 days
+        // SavNotebooks too: its notebooks in the trash after 30 days
         if ($db->query("SHOW TABLES LIKE " . $db->quote(addcslashes($prefix, '_%') . 'nb_notebooks'))->fetchColumn()) $result['notebooks_trash'] = $db->exec("DELETE FROM `{$prefix}nb_notebooks` WHERE trashed_at < UTC_TIMESTAMP() - INTERVAL " . TRASH_DAYS . " DAY");
         // SavDiagrams too: its diagrams in the trash after 30 days
         if ($db->query("SHOW TABLES LIKE " . $db->quote(addcslashes($prefix, '_%') . 'dg_diagrams'))->fetchColumn()) $result['diagrams_trash'] = $db->exec("DELETE FROM `{$prefix}dg_diagrams` WHERE trashed_at < UTC_TIMESTAMP() - INTERVAL " . TRASH_DAYS . " DAY");

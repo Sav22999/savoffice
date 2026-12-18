@@ -14,7 +14,7 @@ Union. No adverts, no third-party tracking. In Italian and English.
 | [SavSpreadsheets](savspreadsheets/) | [SavTasks](savtasks/) | [SavPhotos](savphotos/) | [SavContacts](savcontacts/) |
 | [SavPresentations](savpresentations/) | [SavSchedules](savschedules/) | [SavPdfs](savpdfs/) | [SavNewsletters](savnewsletters/) |
 | [SavBooks](savbooks/) | [SavForms](savforms/) | [SavConverter](savconverter/) | [SavReads](savreads/) |
-| [SavNotes](savnotes/) | [SavSplits](savsplits/) | [SavCompresser](savcompresser/) | [SavPodcasts](savpodcasts/) |
+| [SavNotebooks](savnotes/) | [SavSplits](savsplits/) | [SavCompresser](savcompresser/) | [SavPodcasts](savpodcasts/) |
 | [SavWhiteboard](savwhiteboard/) | [SavAuthenticator](savauthenticator/) | | |
 | [SavDiagrams](savdiagrams/) | [SavDiary](savdiary/) | | |
 

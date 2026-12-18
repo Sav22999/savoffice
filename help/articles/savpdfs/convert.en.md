@@ -1,6 +1,6 @@
 ---
 title: Convert a PDF
-summary: Turn a PDF into pictures, text or a file of SavDocuments, SavNotes, SavPresentations, SavBooks, SavWhiteboard and SavSpreadsheets.
+summary: Turn a PDF into pictures, text or a file of SavDocuments, SavNotebooks, SavPresentations, SavBooks, SavWhiteboard and SavSpreadsheets.
 category: files
 order: 20
 keywords: convert, pdf to word, pdf to images, pdf to jpg, pdf to png, extract text, pdf to excel, export, savconverter, ocr, searchable pdf
@@ -25,7 +25,7 @@ A single page is downloaded as a picture; several pages come in a ZIP file.
 Each tool makes a new file and opens it in the other app:
 
 - **Convert to SavDocuments**: the text of the PDF as a document to edit.
-- **Convert to SavNotes**: each page a sheet of a notebook, to write on by hand.
+- **Convert to SavNotebooks**: each page a sheet of a notebook, to write on by hand.
 - **Convert to SavPresentations**: each page a slide, to present it.
 - **Convert to SavBooks**: the text as a book, its titles as chapters.
 - **Convert to SavWhiteboard**: the pages side by side on a board, to comment them.
@@ -36,7 +36,7 @@ Each tool makes a new file and opens it in the other app:
 
 ## If the PDF has no text
 
-The tools that take the text say **This PDF has no text to take (maybe it is a scan).** when the pages are pictures. Then use **PDF to pictures**, or **Convert to SavNotes**, **Convert to SavPresentations** or **Convert to SavWhiteboard**, which use the pages as pictures. To get the text of a scan use [[convert-savconverter]] (below): SavConverter reads it with the OCR.
+The tools that take the text say **This PDF has no text to take (maybe it is a scan).** when the pages are pictures. Then use **PDF to pictures**, or **Convert to SavNotebooks**, **Convert to SavPresentations** or **Convert to SavWhiteboard**, which use the pages as pictures. To get the text of a scan use [[convert-savconverter]] (below): SavConverter reads it with the OCR.
 
 ## Other formats with SavConverter
 

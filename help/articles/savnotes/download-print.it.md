@@ -10,13 +10,13 @@ keywords: scaricare, esportare, stampare, PDF, PNG, immagine, savnot, importare,
 
 1. Premi [[download]] in alto (sul telefono le stesse voci sono nel menu [[more]]).
 2. Scegli:
-   - [[icon:download|File SavNotes (.savnot)]]: tutto il quaderno, con i fogli, le immagini e i tag, da riaprire in SavNotes;
+   - [[icon:download|File SavNotebooks (.savnot)]]: tutto il quaderno, con i fogli, le immagini e i tag, da riaprire in SavNotebooks;
    - [[print]] **Stampa o PDF**: apre la stampa del browser;
    - [[image]] **Questo foglio come immagine (.png)**: il foglio davanti, come immagine.
 
 ![Il menu Scarica](img:savnotes/download-menu "Il menu Scarica del quaderno aperto")
 
-Dalla home puoi scaricare il `.savnot` senza aprire il quaderno: [[more]] sul quaderno → **File SavNotes (.savnot)**.
+Dalla home puoi scaricare il `.savnot` senza aprire il quaderno: [[more]] sul quaderno → **File SavNotebooks (.savnot)**.
 
 ## Stampare o fare un PDF
 
@@ -40,6 +40,6 @@ Puoi anche aprire un `.savnot` da SavDrive o, con l’app installata, dai file d
 
 ## Il file .savnot
 
-È un archivio ZIP con il quaderno (`notebook.json`) e le immagini in una cartella `media`. È il formato giusto per una copia di sicurezza o per passare un quaderno a qualcuno che usa SavNotes.
+È un archivio ZIP con il quaderno (`notebook.json`) e le immagini in una cartella `media`. È il formato giusto per una copia di sicurezza o per passare un quaderno a qualcuno che usa SavNotebooks.
 
-Per scaricare **tutti** i quaderni in un file solo vedi [Impostazioni di SavNotes](help:savnotes/settings), sezione **I tuoi dati**.
+Per scaricare **tutti** i quaderni in un file solo vedi [Impostazioni di SavNotebooks](help:savnotes/settings), sezione **I tuoi dati**.

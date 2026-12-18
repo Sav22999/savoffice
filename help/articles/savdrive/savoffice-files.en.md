@@ -15,7 +15,7 @@ SavDrive makes the files of the other SavOffice apps and opens them there, in a 
 | Presentation | .savpre | SavPresentations |
 | Book | .savboo | SavBooks |
 | Whiteboard | .savwhi | SavWhiteboard |
-| Notebook | .savnot | SavNotes |
+| Notebook | .savnot | SavNotebooks |
 | Diagram | .savdia | SavDiagrams |
 
 ## Create one
@@ -37,7 +37,7 @@ A PDF opens in the preview too; [[icon:external-link|View or edit in SavPdfs]] o
 
 ## Save it back into the drive
 
-In SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavWhiteboard and SavNotes, a cloud button next to the grid of the apps saves the open document into SavDrive: over the file it was opened from (same name, folder, star and link), or as a new file in My drive. The search of commands ([[key:Mod+J]]) offers it as **Save in SavDrive**.
+In SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavWhiteboard and SavNotebooks, a cloud button next to the grid of the apps saves the open document into SavDrive: over the file it was opened from (same name, folder, star and link), or as a new file in My drive. The search of commands ([[key:Mod+J]]) offers it as **Save in SavDrive**.
 
 ## Files of other formats: Excel, Word, PowerPoint…
 

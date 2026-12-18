@@ -60,7 +60,7 @@ If you press [[key:Backspace]] right at the start of a sheet, its first paragrap
 
 ## Paste
 
-Pasted text keeps only what SavNotes can show (titles, bold, lists, colours, links…); the rest of the formatting is taken away. A pasted picture becomes a picture on the sheet.
+Pasted text keeps only what SavNotebooks can show (titles, bold, lists, colours, links…); the rest of the formatting is taken away. A pasted picture becomes a picture on the sheet.
 
 > [!note]
 > In the Typed way, [[undo]] and [[redo]] use the history of the browser, which covers the text only.

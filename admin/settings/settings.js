@@ -407,7 +407,7 @@ const APPS = [ // every app of the suite; basic: no administration of its own, o
   { key: 'savforms', name: 'SavForms', tabs: ['overview', 'log'], basic: [['forms', 'clipboard-list'], ['responses', 'inbox']] },
   { key: 'savmail', name: 'SavMail', tabs: ['overview', 'log'], basic: [['mailboxes', 'mail']] },
   { key: 'savnewsletters', name: 'SavNewsletters', tabs: ['groups', 'log'] },
-  { key: 'savnotes', name: 'SavNotes', tabs: ['overview', 'log'], basic: [['notebooks', 'notebook']] },
+  { key: 'savnotes', name: 'SavNotebooks', tabs: ['overview', 'log'], basic: [['notebooks', 'notebook']] },
   { key: 'savpdfs', name: 'SavPdfs', tabs: ['overview', 'log'], basic: [['pdfs', 'file-text']] },
   { key: 'savphotos', name: 'SavPhotos', api: 'savdrive', tabs: ['overview', 'accounts', 'log'] },
   { key: 'savpodcasts', name: 'SavPodcasts', tabs: ['overview', 'log'], basic: [['podcasts', 'podcast'], ['subscriptions', 'list']] },

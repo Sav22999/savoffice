@@ -2,7 +2,7 @@
 import { getLang } from './i18n.js';
 
 /**
- * user: the account (the same of SavSchedules, SavCalendar, SavNotes, SavPodcasts…) · prefs: settings of SavReads ·
+ * user: the account (the same of SavSchedules, SavCalendar, SavNotebooks, SavPodcasts…) · prefs: settings of SavReads ·
  * counts: how many articles in each place, and the tags · subs: the feeds followed
  */
 export const S = { user: null, csrf: '', config: {}, prefs: null, counts: { unread: 0, starred: 0, archive: 0, highlights: 0, pending: 0, tags: [] }, subs: [], offline: false };

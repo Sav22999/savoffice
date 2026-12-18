@@ -1,6 +1,6 @@
 <?php
 /**
- * SavNotes — notebooks and what they may contain.
+ * SavNotebooks — notebooks and what they may contain.
  *
  * A notebook is {title, settings, sheets}. settings: {cover, size, orient, font, tsize, flow (v | h: the sheets one under the other, or side by side like a book), scroll (free | snap: it stops on whole sheets), paper {bg, pat, gap, pc}, view}.
  * sheets is the list of its sheets, in order. Every sheet has an id (made by the browser), its paper (bg, pat, gap, pc),

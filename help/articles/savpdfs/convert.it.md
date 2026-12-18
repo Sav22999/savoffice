@@ -1,6 +1,6 @@
 ---
 title: Convertire un PDF
-summary: Trasformare un PDF in immagini, in testo o in un file di SavDocuments, SavNotes, SavPresentations, SavBooks, SavWhiteboard e SavSpreadsheets.
+summary: Trasformare un PDF in immagini, in testo o in un file di SavDocuments, SavNotebooks, SavPresentations, SavBooks, SavWhiteboard e SavSpreadsheets.
 category: files
 order: 20
 keywords: convertire, pdf in word, pdf in immagini, pdf in jpg, pdf in png, estrarre testo, pdf in excel, esportare, savconverter, ocr, pdf ricercabile
@@ -25,7 +25,7 @@ Una pagina sola viene scaricata come immagine; più pagine arrivano in un file Z
 Ogni strumento crea un nuovo file e lo apre nell’altra app:
 
 - **Converti in SavDocuments**: il testo del PDF come documento da modificare.
-- **Converti in SavNotes**: ogni pagina un foglio del quaderno, da annotare a mano.
+- **Converti in SavNotebooks**: ogni pagina un foglio del quaderno, da annotare a mano.
 - **Converti in SavPresentations**: ogni pagina una slide, da presentare.
 - **Converti in SavBooks**: il testo come libro, i titoli come capitoli.
 - **Converti in SavWhiteboard**: le pagine affiancate su una lavagna, da commentare.
@@ -36,7 +36,7 @@ Ogni strumento crea un nuovo file e lo apre nell’altra app:
 
 ## Se il PDF non ha testo
 
-Gli strumenti che prendono il testo dicono **Questo PDF non ha testo da prendere (forse è una scansione).** quando le pagine sono immagini. In quel caso usa **PDF in immagini**, oppure **Converti in SavNotes**, **Converti in SavPresentations** o **Converti in SavWhiteboard**, che usano le pagine come immagini. Per avere il testo di una scansione usa [[convert-savconverter]] (qui sotto): SavConverter lo legge con l’OCR.
+Gli strumenti che prendono il testo dicono **Questo PDF non ha testo da prendere (forse è una scansione).** quando le pagine sono immagini. In quel caso usa **PDF in immagini**, oppure **Converti in SavNotebooks**, **Converti in SavPresentations** o **Converti in SavWhiteboard**, che usano le pagine come immagini. Per avere il testo di una scansione usa [[convert-savconverter]] (qui sotto): SavConverter lo legge con l’OCR.
 
 ## Altri formati con SavConverter
 

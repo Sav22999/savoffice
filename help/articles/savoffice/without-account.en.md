@@ -6,7 +6,7 @@ order: 30
 keywords: guest, no account, without signing up, try, anonymous
 ---
 
-Some SavOffice apps can be used as a **guest**, without an account: SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavPdfs, SavDiagrams, SavWhiteboard, SavNotes, SavPodcasts, SavConverter and SavCompresser.
+Some SavOffice apps can be used as a **guest**, without an account: SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavPdfs, SavDiagrams, SavWhiteboard, SavNotebooks, SavPodcasts, SavConverter and SavCompresser.
 
 ## What you can do as a guest
 

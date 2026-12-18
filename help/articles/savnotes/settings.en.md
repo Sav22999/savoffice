@@ -1,5 +1,5 @@
 ---
-title: SavNotes settings
+title: SavNotebooks settings
 summary: Every setting of the app, section by section: account, notebooks (size, paper, stylus, pressure, smoothing), look and your data.
 category: customise
 order: 10
@@ -8,7 +8,7 @@ keywords: settings, preferences, options, stylus, pressure, smoothing, theme, la
 
 Open the settings from your [[account]] at the top right → [[settings]]. They apply to your account **on every device**. On a computer the sections are on the left; on a phone they are tabs at the top.
 
-![The settings of SavNotes](img:savnotes/settings-notebooks "The Settings page, section Notebooks")
+![The settings of SavNotebooks](img:savnotes/settings-notebooks "The Settings page, section Notebooks")
 
 ## Account
 

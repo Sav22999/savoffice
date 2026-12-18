@@ -221,7 +221,7 @@ export function homeScreen(root, view = '', tag = '') {
   let bnav = bottom();
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),
     h('div.hbody', nav, h('main.hmain', list)), credit(), bnav));
-  document.title = (trash ? t('trash') + ' – ' : starred ? t('starred') + ' – ' : recent ? t('recent') + ' – ' : byTag ? '#' + tag + ' – ' : '') + 'SavNotes';
+  document.title = (trash ? t('trash') + ' – ' : starred ? t('starred') + ' – ' : recent ? t('recent') + ' – ' : byTag ? '#' + tag + ' – ' : '') + 'SavNotebooks';
   repaint = () => { if (list.isConnected) draw(); };
   // the sections pinned, or their order, chosen again (here, in another tab, from the account): the menus drawn again
   const onHome = (e) => {

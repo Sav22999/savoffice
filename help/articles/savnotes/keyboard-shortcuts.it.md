@@ -1,5 +1,5 @@
 ---
-title: Scorciatoie da tastiera di SavNotes
+title: Scorciatoie da tastiera di SavNotebooks
 summary: Tutti i tasti del quaderno: gli strumenti, la scrittura a tastiera, lo zoom e i fogli.
 category: interface
 order: 30

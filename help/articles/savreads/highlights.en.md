@@ -43,7 +43,7 @@ If the page was read again and the text changed, SavReads finds the highlights e
 The [[icon:highlighter|Highlights]] place of the side menu shows the highlights of all your articles, newest first, with the notes and the title of the article. Press the title to open the article right at that point; with the right click you can also **Copy the passage**.
 
 > [!tip]
-> Want your highlights in a notebook? Use **Notes in SavNotes**: see [Send an article to SavTasks or SavNotes](help:savreads/send-to-apps).
+> Want your highlights in a notebook? Use **Notes in SavNotebooks**: see [Send an article to SavTasks or SavNotebooks](help:savreads/send-to-apps).
 
 > [!note]
 > An article can have up to 2000 highlights. Articles of feeds cannot be highlighted: save them first with [[icon:bookmark-plus|Save to read later]].

@@ -222,7 +222,7 @@
     },
     {
         "slug": "savnotes",
-        "name": "SavNotes",
+        "name": "SavNotebooks",
         "color": "#8c6a3c",
         "offline": "queue",
         "invite": false,

@@ -22,7 +22,7 @@ The apps:
 • SavForms: forms
 • SavMail: email
 • SavNewsletters: newsletters
-• SavNotes: notebooks
+• SavNotebooks: notebooks
 • SavPdfs: PDFs
 • SavPhotos: photos and videos
 • SavPodcasts: podcasts

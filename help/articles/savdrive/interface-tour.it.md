@@ -46,7 +46,7 @@ Quando scegli dei file, la testata diventa la barra degli elementi scelti: vedi 
 In Il mio drive vedi, dall’alto:
 
 1. **Crea con SavOffice**: un tocco crea un nuovo documento, foglio di calcolo, presentazione e così via. Riducila toccando il titolo, oppure nascondila con [[close]] (torna dalle Impostazioni).
-2. **App di SavOffice**: una cartella per ogni app di SavOffice che conserva qualcosa di tuo (SavDocuments, SavNotes, SavPhotos…). Anche questa si riduce.
+2. **App di SavOffice**: una cartella per ogni app di SavOffice che conserva qualcosa di tuo (SavDocuments, SavNotebooks, SavPhotos…). Anche questa si riduce.
 3. **Cartelle** e **File**: i tuoi.
 
 Ogni scheda ha una stella (per aggiungerla agli Speciali), il pulsante [[more]] con tutto ciò che puoi farci, e un piccolo segno quando è condivisa: [[icon:users]] con persone, [[icon:link]] con un link. Tocca il segno per aprire la sua finestra.

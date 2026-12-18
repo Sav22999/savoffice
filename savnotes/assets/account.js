@@ -35,7 +35,7 @@ export function setUser(u, csrf) {
 
 // ------------------------------------------------------------------ pieces of every page
 
-export const brand = (to = '#/') => h('a.brand', { href: to }, h('img', { src: 'icons/favicon.svg', width: 38, height: 38, alt: '' }), h('span', 'Sav', h('b', 'Notes')));
+export const brand = (to = '#/') => h('a.brand', { href: to }, h('img', { src: 'icons/favicon.svg', width: 38, height: 38, alt: '' }), h('span', 'Sav', h('b', 'Notebooks')));
 /** Italian or English, kept in this browser and in the account. */
 export function useLang(l) { setLang(l); if (S.user) { S.user.lang = l; api('auth.profile', { lang: l }).catch(() => {}); } dispatchEvent(new HashChangeEvent('hashchange')); }
 /** The language of the footer: the SavComponents language choice, only the two languages of the app, with their own names. */
@@ -82,7 +82,7 @@ export function commands(...groups) {
   const item = ([icon, label, to, shortcut, description]) => ({ icon, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
   const pages = S.user ? [['layout-grid', t('home'), '#/'], ['settings', t('settings'), '#/settings'], ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
     : [['', t('sign_in'), '#/signin'], ['', t('sign_up'), '#/signup'], ['sparkles', t('changelog'), '#/changelog']];
-  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavNotes', items: pages.map(item) }]);
+  window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavNotebooks', items: pages.map(item) }]);
 }
 
 // ------------------------------------------------------------------ signing in
@@ -165,7 +165,7 @@ function pages() {
 export function land(root, mode, note) {
   if (/^#\/(n|trash|settings)\b/.test(location.hash)) sessionStorage.setItem('savnotes-next', location.hash);
   const top = (...right) => h('header.ltop', brand('#/welcome'), h('div.spacer'), langButton(), appsButton(), ...right);
-  document.title = 'SavNotes';
+  document.title = 'SavNotebooks';
   if (mode === 'signin' || mode === 'signup') {
     put(root, h('div.authp', top(), h('main.amain', h('div.stack.aw', note || null, authCard(mode))), credit()));
     return () => {};

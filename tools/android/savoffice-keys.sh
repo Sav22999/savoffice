@@ -2,7 +2,7 @@
 # The upload keys of the Android apps of SavOffice (mobile/android), one per app, made where the keys of the
 # other apps are kept and in the same format (see new-upload-key.sh):
 #   tools/android/savoffice-keys.sh "<keys folder>" [app…]       (no app: the 24 apps of the suite, and SavOffice)
-# For each app without a key, in "<keys folder>/<Name>" (SavNotes, SavDrive…):
+# For each app without a key, in "<keys folder>/<Name>" (SavNotebooks, SavDrive…):
 #   - <slug>.jks  PKCS12, RSA 4096, alias "upload", valid 30 years (Play wants it past 2033)
 #   - <slug>.txt  "password key / key-alias / password key-alias", the password made at random here, never shown
 #   - upload_certificate.pem, for Play Console
@@ -23,11 +23,15 @@ command -v keytool > /dev/null || { echo "keytool is missing (install a JDK)"; e
 command -v openssl > /dev/null || { echo "openssl is missing"; exit 1; }
 
 name_of() { grep -o '<string name="app_name"[^>]*>[^<]*' "mobile/android/$1/app/src/main/res/values/strings.xml" | sed 's/.*>//'; }
+# the name an app had before a rename, whose folder of keys may still be called so (SavNotebooks was SavNotes)
+former() { case "$1" in savnotes) echo SavNotes ;; esac; }
+# the folder of the key of an app: <Name>, or its former name when only that one is there
+key_dir() { local n o; n=$(name_of "$1"); o=$(former "$1"); if [ ! -d "$KEYS/$n" ] && [ -n "$o" ] && [ -d "$KEYS/$o" ]; then n=$o; fi; echo "$KEYS/$n"; }
 
 for app in "${apps[@]}"; do
   name=$(name_of "$app")
   [ -n "$name" ] || { echo "✗ $app: not an app of mobile/android"; continue; }
-  dir="$KEYS/$name"
+  dir=$(key_dir "$app")
   if [ -f "$dir/$app.jks" ]; then echo "· $name: a key is already there, left alone"; continue; fi
   mkdir -p "$dir"
   umask 077
@@ -47,8 +51,8 @@ if [ $secrets = 1 ]; then SECRETS_ENV=savoffice-android tools/android/secrets-fr
 echo
 echo "SHA-256 of the certificates (mobile/android/certificates.txt):"
 for app in "${apps[@]}"; do
-  name=$(name_of "$app")
-  [ -f "$KEYS/$name/upload_certificate.pem" ] || continue
-  sha=$(keytool -printcert -file "$KEYS/$name/upload_certificate.pem" | awk '/SHA256:/{print $2}')
+  dir=$(key_dir "$app")
+  [ -f "$dir/upload_certificate.pem" ] || continue
+  sha=$(keytool -printcert -file "$dir/upload_certificate.pem" | awk '/SHA256:/{print $2}')
   echo "$sha $app upload"
 done

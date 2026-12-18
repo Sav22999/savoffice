@@ -6,7 +6,7 @@
  *   pagePictures(bytes, px, type)  each page as a picture [{w, h, blob}] (w, h: the size of the page in points)
  *   pdfPages(bytes, fmt, opt)      each page as a PNG, JPEG or WebP file: one picture, or a ZIP of them (or a comic book, .cbz)
  *   pageSource(bytes, px)          the pages drawn one at a time, for the OCR
- *   pdfNotes(bytes, title)         a notebook of SavNotes (.savnot), each page a sheet to write on
+ *   pdfNotes(bytes, title)         a notebook of SavNotebooks (.savnot), each page a sheet to write on
  *   pdfBoard(bytes, title)         a board of SavWhiteboard (.savwhi), the pages side by side
  *
  * pdfHtml, pdfCsv and pagePictures do what the tools of SavPdfs do (../../savpdfs/assets/tools.js), with the bytes given
@@ -151,7 +151,7 @@ export async function pageSource(bytes, px = 2400) {
   };
 }
 
-/** Into SavNotes: each page a sheet of a notebook (the page as a picture on a blank paper), to write on it by hand. */
+/** Into SavNotebooks: each page a sheet of a notebook (the page as a picture on a blank paper), to write on it by hand. */
 export async function pdfNotes(bytes, title, onProgress) {
   const pics = await pagePictures(bytes, 1700, 'image/jpeg', 0.82, onProgress), first = pics[0] || { w: 595, h: 842 }, land = first.w > first.h * 1.05, wide = first.w / first.h > 1.5;
   const size = wide ? 'wide' : Math.abs(first.h / first.w - 11 / 8.5) < 0.04 ? 'letter' : 'a4';

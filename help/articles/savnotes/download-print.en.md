@@ -10,13 +10,13 @@ keywords: download, export, print, PDF, PNG, picture, savnot, import, open file,
 
 1. Press [[download]] at the top (on a phone the same choices are in the menu [[more]]).
 2. Choose:
-   - [[icon:download|SavNotes file (.savnot)]]: the whole notebook, with its sheets, pictures and tags, to open again in SavNotes;
+   - [[icon:download|SavNotebooks file (.savnot)]]: the whole notebook, with its sheets, pictures and tags, to open again in SavNotebooks;
    - [[print]] **Print or PDF**: opens the printing of the browser;
    - [[image]] **This sheet as a picture (.png)**: the sheet in front, as a picture.
 
 ![The Download menu](img:savnotes/download-menu "The Download menu of an open notebook")
 
-From the home you can download the `.savnot` without opening the notebook: [[more]] on the notebook → **SavNotes file (.savnot)**.
+From the home you can download the `.savnot` without opening the notebook: [[more]] on the notebook → **SavNotebooks file (.savnot)**.
 
 ## Print or make a PDF
 
@@ -40,6 +40,6 @@ You can also open a `.savnot` from SavDrive or, with the app installed, from the
 
 ## The .savnot file
 
-It is a ZIP archive with the notebook (`notebook.json`) and the pictures in a folder `media`. It is the right format for a backup copy or to pass a notebook to someone who uses SavNotes.
+It is a ZIP archive with the notebook (`notebook.json`) and the pictures in a folder `media`. It is the right format for a backup copy or to pass a notebook to someone who uses SavNotebooks.
 
-To download **all** your notebooks in one file, see [SavNotes settings](help:savnotes/settings), section **Your data**.
+To download **all** your notebooks in one file, see [SavNotebooks settings](help:savnotes/settings), section **Your data**.

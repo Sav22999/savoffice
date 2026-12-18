@@ -6,7 +6,7 @@ order: 10
 keywords: inserisci, immagine, foto, video, media, picture, savdrive, savphotos, diagramma, grafico, trascina
 ---
 
-Le app che accettano immagini (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavNotes, SavWhiteboard, SavForms, SavNewsletters, SavPdfs…) usano tutte la stessa finestra: **Inserisci media**. La apri con [[insert-image]] o dal menu **Inserisci** dell’app.
+Le app che accettano immagini (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavNotebooks, SavWhiteboard, SavForms, SavNewsletters, SavPdfs…) usano tutte la stessa finestra: **Inserisci media**. La apri con [[insert-image]] o dal menu **Inserisci** dell’app.
 
 ![Inserisci media](img:savoffice/insert-media "La finestra Inserisci media, con le schede in alto")
 

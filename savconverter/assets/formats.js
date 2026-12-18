@@ -12,7 +12,7 @@
  *
  * Every conversion runs in the browser: the documents with the converters of SavDocuments, SavBooks, SavSpreadsheets and
  * SavPresentations, the PDFs with pdf.js, the pictures with the canvas (HEIC and TIFF with the decoders of SavOffice), the
- * videos and sounds with ffmpeg.wasm, the drawings with the modules of SavWhiteboard, SavDiagrams and SavNotes, the text
+ * videos and sounds with ffmpeg.wasm, the drawings with the modules of SavWhiteboard, SavDiagrams and SavNotebooks, the text
  * of pictures and scans with Tesseract.js (OCR), contacts, calendars, subtitles and data with engines of their own
  * (engines/).
  */
@@ -53,7 +53,7 @@ export const FORMATS = {
   savwhi: { kind: 'document', label: 'SavWhiteboard', ext: ['savwhi'], mime: 'application/vnd.savwhiteboard.board+zip', read: 'apps', write: 'pdf', app: 'savwhiteboard' },
   savdia: { kind: 'document', label: 'SavDiagrams', ext: ['savdia'], mime: 'application/vnd.savdiagrams.diagram+zip', read: 'apps', write: 'apps', app: 'savdiagrams' },
   drawio: { kind: 'document', label: 'draw.io', ext: ['drawio'], mime: 'application/vnd.jgraph.mxfile', read: 'apps' },
-  savnot: { kind: 'document', label: 'SavNotes', ext: ['savnot'], mime: 'application/vnd.savnotes.notebook+zip', read: 'apps', write: 'pdf', app: 'savnotes' },
+  savnot: { kind: 'document', label: 'SavNotebooks', ext: ['savnot'], mime: 'application/vnd.savnotes.notebook+zip', read: 'apps', write: 'pdf', app: 'savnotes' },
   savtas: { kind: 'document', label: 'SavTasks', ext: ['savtas'], mime: 'application/vnd.savtasks.list+zip', read: 'apps', write: 'apps', app: 'savtasks' },
 
   // ------------------------------------------------------------ contacts and calendars
@@ -128,7 +128,7 @@ export const OCR_OUT = ['docx', 'odt', 'txt', 'md'];
 export const APP_OF = { pdf: 'savpdfs', savdoc: 'savdocuments', docx: 'savdocuments', odt: 'savdocuments', md: 'savdocuments', html: 'savdocuments', txt: 'savdocuments', doc: 'savdocuments', savboo: 'savbooks', epub: 'savbooks',
   savpre: 'savpresentations', pptx: 'savpresentations', odp: 'savpresentations', savspr: 'savspreadsheets', xlsx: 'savspreadsheets', ods: 'savspreadsheets', xls: 'savspreadsheets', csv: 'savspreadsheets', tsv: 'savspreadsheets',
   savnot: 'savnotes', savwhi: 'savwhiteboard', savdia: 'savdiagrams', savtas: 'savtasks', savcon: 'savcontacts', vcf: 'savcontacts', savcal: 'savcalendar', ics: 'savcalendar' };
-export const APP_NAME = { savpdfs: 'SavPdfs', savdocuments: 'SavDocuments', savbooks: 'SavBooks', savpresentations: 'SavPresentations', savspreadsheets: 'SavSpreadsheets', savnotes: 'SavNotes', savwhiteboard: 'SavWhiteboard',
+export const APP_NAME = { savpdfs: 'SavPdfs', savdocuments: 'SavDocuments', savbooks: 'SavBooks', savpresentations: 'SavPresentations', savspreadsheets: 'SavSpreadsheets', savnotes: 'SavNotebooks', savwhiteboard: 'SavWhiteboard',
   savdiagrams: 'SavDiagrams', savtasks: 'SavTasks', savcontacts: 'SavContacts', savcalendar: 'SavCalendar' };
 
 const BY_EXT = new Map();

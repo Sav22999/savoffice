@@ -1,6 +1,6 @@
 ---
-title: SavNotes problems and questions
-summary: The error messages of SavNotes, the limits of notebooks and the fixes for the most common problems.
+title: SavNotebooks problems and questions
+summary: The error messages of SavNotebooks, the limits of notebooks and the fixes for the most common problems.
 category: problems
 order: 10
 keywords: problems, error, not saving, too big, limit, stylus, questions, FAQ, help
@@ -20,15 +20,15 @@ The space is one for every app, the space of SavDrive. Free some (in SavDrive or
 
 ## Next to the title I read “Not saved: trying again” or “Offline”
 
-SavNotes tries again by itself; do not close the page until you read **Saved**. Without a network the changes stay in the browser and leave when it is back: see [Saving and undo](help:savnotes/saving-and-undo).
+SavNotebooks tries again by itself; do not close the page until you read **Saved**. Without a network the changes stay in the browser and leave when it is back: see [Saving and undo](help:savnotes/saving-and-undo).
 
 ## “The notebook was changed in another window”
 
-The same notebook is open somewhere else too (another tab or another device): SavNotes has loaded the newest version. To avoid it, write in one window only.
+The same notebook is open somewhere else too (another tab or another device): SavNotebooks has loaded the newest version. To avoid it, write in one window only.
 
 ## “This is not a .savnot notebook” / “The file is too big”
 
-**Open a file** takes only `.savnot` notebooks of SavNotes, up to 80 MB. To put a photo or a PDF on a sheet, use [[image]] instead: see [Pictures and scans](help:savnotes/pictures-and-scans).
+**Open a file** takes only `.savnot` notebooks of SavNotebooks, up to 80 MB. To put a photo or a PDF on a sheet, use [[image]] instead: see [Pictures and scans](help:savnotes/pictures-and-scans).
 
 ## “This picture cannot be read”
 

@@ -53,7 +53,7 @@ The saved results count in your SavOffice space, one for every app ([Your SavOff
 | EPUB, `.savboo` | SavBooks |
 | PPTX, ODP, `.savpre` | SavPresentations |
 | XLSX, XLS, ODS, CSV, TSV, `.savspr` | SavSpreadsheets |
-| `.savnot`, `.savwhi`, `.savdia`, `.savtas` | SavNotes, SavWhiteboard, SavDiagrams, SavTasks |
+| `.savnot`, `.savwhi`, `.savdia`, `.savtas` | SavNotebooks, SavWhiteboard, SavDiagrams, SavTasks |
 | vCard, `.savcon` · iCalendar, `.savcal` | SavContacts · SavCalendar |
 
 If the result is in SavDrive, the app opens that file; otherwise it gets a copy of the result.

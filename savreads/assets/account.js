@@ -1,4 +1,4 @@
-/** Accounts (the same of SavSchedules, SavCalendar, SavNotes and SavPodcasts: one account, one session for all): preferences, signing in, the first page. */
+/** Accounts (the same of SavSchedules, SavCalendar, SavNotebooks and SavPodcasts: one account, one session for all): preferences, signing in, the first page. */
 import { btn, confirm, dialog, drop, errText, fail, h, icon, primary, put, segmented, select, toast, toggle, face, empty, K } from './ui.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
@@ -143,7 +143,7 @@ function pages() {
   return [a, b, c, d, e];
 }
 /**
- * The first page, as in SavDocuments, SavNotes and SavPodcasts: a bar with the language and "Sign in", the title with
+ * The first page, as in SavDocuments, SavNotebooks and SavPodcasts: a bar with the language and "Sign in", the title with
  * the two buttons, a fan of article pages that open up and come forward under the pointer, six features and how it
  * works. Signing in and creating an account have a page of their own (#/signin, #/signup).
  */

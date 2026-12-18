@@ -1,6 +1,6 @@
 <?php
 /**
- * SavNotes — outgoing email (the account is the same of SavSchedules: the emails of the account come from the app where it was asked).
+ * SavNotebooks — outgoing email (the account is the same of SavSchedules: the emails of the account come from the app where it was asked).
  *
  * Sender: $mail_config in credentials.php, otherwise the settings of the site (/.mail-config.php in the site root).
  * Platform messages leave after the JSON response (fastcgi_finish_request). Without SMTP and with $debug on, the
@@ -36,12 +36,12 @@ function queue_mail(string $to, string $name, string $subject, string $html, str
     static $queue = null;
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return;
     if (!mail_settings()) {
-        if (config_value('debug', false)) error_log("SavNotes mail (not sent, no SMTP) to $to: $subject\n$text");
+        if (config_value('debug', false)) error_log("SavNotebooks mail (not sent, no SMTP) to $to: $subject\n$text");
         return;
     }
     if (PHP_SAPI === 'cli') {
         $r = smtp_send_all(mail_settings(), [compact('to', 'name', 'subject', 'html', 'text')]);
-        if (!$r[0]['ok']) error_log('SavNotes mail not sent: ' . $r[0]['error']);
+        if (!$r[0]['ok']) error_log('SavNotebooks mail not sent: ' . $r[0]['error']);
         return;
     }
     if ($queue === null) {
@@ -52,7 +52,7 @@ function queue_mail(string $to, string $name, string $subject, string $html, str
             ignore_user_abort(true);
             @set_time_limit(60);
             foreach (smtp_send_all(mail_settings(), $queue->getArrayCopy()) as $i => $r) {
-                if (!$r['ok']) error_log('SavNotes mail #' . $i . ' not sent: ' . $r['error']);
+                if (!$r['ok']) error_log('SavNotebooks mail #' . $i . ' not sent: ' . $r['error']);
             }
         });
     }
@@ -117,7 +117,7 @@ function mail_layout(string $lang, string $title, array $blocks, string $footer 
         . '<body style="margin:0;padding:0;background:#FBF5EE;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#2A1A09">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF5EE"><tr><td align="center" style="padding:32px 16px">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
-        . '<tr><td style="padding:0 4px 18px">' . suite_mail_brand(basename(dirname(__DIR__)), 'SavNotes') . '</td></tr>'
+        . '<tr><td style="padding:0 4px 18px">' . suite_mail_brand(basename(dirname(__DIR__)), 'SavNotebooks') . '</td></tr>'
         . '<tr><td style="background:#ffffff;border-radius:18px;padding:28px 28px 26px;border:1px solid #F0E1CE;font-size:15px;line-height:1.55">'
         . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;letter-spacing:-.02em">' . e($title) . '</h1>'
         . implode('', $blocks)
@@ -149,7 +149,7 @@ function send_account_link(array $user, string $lang, string $purpose): void
         ->execute([hash('sha256', $token), $user['id'], $purpose, now_utc(), gmdate('Y-m-d H:i:s', time() + $hours * 3600)]);
     $url = app_url() . '#/' . $purpose . '/' . $token;
     if (!mail_settings()) {
-        error_log(config_value('debug', false) ? "SavNotes $purpose link for user #" . $user['id'] . ': ' . $url : 'SavNotes: email is not configured');
+        error_log(config_value('debug', false) ? "SavNotebooks $purpose link for user #" . $user['id'] . ': ' . $url : 'SavNotebooks: email is not configured');
         return;
     }
     // the account is SavOffice's, not this app's: its name and icon (../../identity/suite.php)

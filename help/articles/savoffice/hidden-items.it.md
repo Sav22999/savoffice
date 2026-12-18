@@ -29,4 +29,4 @@ Un messaggio conferma, con [[undo]] per tornare indietro subito.
 - Vale solo per te: le altre persone lo vedono come prima.
 - La scelta è nel tuo account, quindi la ritrovi su ogni dispositivo.
 
-C’è in SavDocuments, SavSpreadsheets, SavPresentations, SavPdfs, SavBooks, SavNotes, SavWhiteboard, SavDiagrams, SavForms, SavSchedules e SavSplits.
+C’è in SavDocuments, SavSpreadsheets, SavPresentations, SavPdfs, SavBooks, SavNotebooks, SavWhiteboard, SavDiagrams, SavForms, SavSchedules e SavSplits.

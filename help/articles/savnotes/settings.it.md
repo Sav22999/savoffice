@@ -1,5 +1,5 @@
 ---
-title: Impostazioni di SavNotes
+title: Impostazioni di SavNotebooks
 summary: Tutte le impostazioni dell’app, sezione per sezione: account, quaderni (formato, carta, pennino, pressione, arrotondamento), aspetto e i tuoi dati.
 category: customise
 order: 10
@@ -8,7 +8,7 @@ keywords: impostazioni, preferenze, opzioni, pennino, pressione, arrotondamento,
 
 Apri le impostazioni dal tuo [[account]] in alto a destra → [[settings]]. Valgono per il tuo account **su ogni dispositivo**. Sul computer le sezioni sono a sinistra; sul telefono sono schede in alto.
 
-![Le impostazioni di SavNotes](img:savnotes/settings-notebooks "La pagina Impostazioni, sezione Quaderni")
+![Le impostazioni di SavNotebooks](img:savnotes/settings-notebooks "La pagina Impostazioni, sezione Quaderni")
 
 ## Account
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * SavAuthenticator — bootstrap of the API. SavAuthenticator, SavSchedules, SavCalendar, SavTasks, SavNotes, SavPodcasts and the other apps
+ * SavAuthenticator — bootstrap of the API. SavAuthenticator, SavSchedules, SavCalendar, SavTasks, SavNotebooks, SavPodcasts and the other apps
  * with the shared account are one service with several faces: the same database, the same accounts (the tables of
  * SavSchedules, prefix "sch_") and the same session, whose cookie is set on the paths of all the apps (sign in once, use
  * all). The codes of an account keep their own tables next to them: sch_au_*. Every code (its secret, its name, its

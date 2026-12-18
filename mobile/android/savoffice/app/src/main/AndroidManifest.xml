@@ -869,11 +869,11 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- SavNotes -->
+        <!-- SavNotebooks -->
         <activity
                 android:name=".Apps$SavNotes"
                 android:exported="false"
-                android:label="SavNotes"
+                android:label="SavNotebooks"
                 android:icon="@mipmap/app_savnotes"
                 android:taskAffinity="com.saverio.savoffice.savnotes"
                 android:launchMode="singleTask"
@@ -883,7 +883,7 @@
                 android:name=".open.savnotes"
                 android:targetActivity="com.saverio.savoffice.hub.EntryActivity"
                 android:exported="true"
-                android:label="SavNotes"
+                android:label="SavNotebooks"
                 android:icon="@mipmap/app_savnotes">
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>

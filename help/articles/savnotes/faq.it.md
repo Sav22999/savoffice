@@ -1,6 +1,6 @@
 ---
-title: Problemi e domande su SavNotes
-summary: I messaggi di errore di SavNotes, i limiti dei quaderni e le soluzioni ai problemi più comuni.
+title: Problemi e domande su SavNotebooks
+summary: I messaggi di errore di SavNotebooks, i limiti dei quaderni e le soluzioni ai problemi più comuni.
 category: problems
 order: 10
 keywords: problemi, errore, non salva, troppo grande, limite, pennino, domande, FAQ, aiuto
@@ -20,15 +20,15 @@ Lo spazio è uno per tutte le app, quello di SavDrive. Liberane un po’ (in Sav
 
 ## Accanto al titolo leggo «Non salvato: riprovo» o «Senza connessione»
 
-SavNotes riprova da solo; non chiudere la pagina finché non leggi **Salvato**. Senza rete le modifiche restano nel browser e partono quando torna: vedi [Salvataggio e annullare](help:savnotes/saving-and-undo).
+SavNotebooks riprova da solo; non chiudere la pagina finché non leggi **Salvato**. Senza rete le modifiche restano nel browser e partono quando torna: vedi [Salvataggio e annullare](help:savnotes/saving-and-undo).
 
 ## «Il quaderno è stato modificato in un’altra finestra»
 
-Lo stesso quaderno è aperto anche altrove (un’altra scheda o un altro dispositivo): SavNotes ha caricato la versione più nuova. Per evitarlo, scrivi in una finestra sola.
+Lo stesso quaderno è aperto anche altrove (un’altra scheda o un altro dispositivo): SavNotebooks ha caricato la versione più nuova. Per evitarlo, scrivi in una finestra sola.
 
 ## «Questo non è un quaderno .savnot» / «Il file è troppo grande»
 
-**Apri un file** accetta solo i quaderni `.savnot` di SavNotes, fino a 80 MB. Per mettere una foto o un PDF su un foglio usa invece [[image]]: vedi [Immagini e scansioni](help:savnotes/pictures-and-scans).
+**Apri un file** accetta solo i quaderni `.savnot` di SavNotebooks, fino a 80 MB. Per mettere una foto o un PDF su un foglio usa invece [[image]]: vedi [Immagini e scansioni](help:savnotes/pictures-and-scans).
 
 ## «Questa immagine non si riesce a leggere»
 

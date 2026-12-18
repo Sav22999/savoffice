@@ -1,6 +1,6 @@
 <?php
 /**
- * SavNotes — bootstrap of the API. SavNotes, SavSchedules, SavCalendar, SavTasks and SavWhiteboard are one service with
+ * SavNotebooks — bootstrap of the API. SavNotebooks, SavSchedules, SavCalendar, SavTasks and SavWhiteboard are one service with
  * several faces: the same database, the same accounts (the tables of SavSchedules, prefix "sch_") and the same session,
  * whose cookie is set on the paths of all the apps (sign in once, use all). The notebooks keep their own tables next to
  * them: sch_nb_*.
@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/identity/suite.php'; // one account for all the apps of SavOffice
 
-const APP_NAME = 'SavNotes';
+const APP_NAME = 'SavNotebooks';
 const AUTH_COOKIE = SUITE_COOKIE; // the session of the whole suite (../identity/suite.php)
 const SHARED_APPS = SUITE_APPS; // every app of SavOffice shares the session (../identity/suite.php)
 const SCHEMA_VERSION = 1;              // of the tables of SavSchedules (created here only if SavSchedules never ran)
@@ -37,7 +37,7 @@ function credentials_file(): string
 
 /**
  * Reads the credentials of SavSchedules, then savnotes/credentials.php when it is there (optional, see
- * credentials-sample.php): it may give SavNotes its own SavAccount service. Null when nothing is installed yet.
+ * credentials-sample.php): it may give SavNotebooks its own SavAccount service. Null when nothing is installed yet.
  */
 function credentials(): ?array
 {

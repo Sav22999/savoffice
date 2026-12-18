@@ -15,7 +15,7 @@ SavDrive crea i file delle altre app di SavOffice e li apre lì, in una nuova sc
 | Presentazione | .savpre | SavPresentations |
 | Libro | .savboo | SavBooks |
 | Lavagna | .savwhi | SavWhiteboard |
-| Quaderno | .savnot | SavNotes |
+| Quaderno | .savnot | SavNotebooks |
 | Diagramma | .savdia | SavDiagrams |
 
 ## Crearne uno
@@ -37,7 +37,7 @@ Anche un PDF si apre nell’anteprima; [[icon:external-link|Visualizza o modific
 
 ## Risalvarlo nel drive
 
-In SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavWhiteboard e SavNotes, un pulsante a forma di nuvola accanto alla griglia delle app salva il documento aperto in SavDrive: sopra il file da cui è stato aperto (stesso nome, cartella, stella e link), oppure come nuovo file in Il mio drive. La ricerca dei comandi ([[key:Mod+J]]) lo offre come **Salva in SavDrive**.
+In SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavWhiteboard e SavNotebooks, un pulsante a forma di nuvola accanto alla griglia delle app salva il documento aperto in SavDrive: sopra il file da cui è stato aperto (stesso nome, cartella, stella e link), oppure come nuovo file in Il mio drive. La ricerca dei comandi ([[key:Mod+J]]) lo offre come **Salva in SavDrive**.
 
 ## File di altri formati: Excel, Word, PowerPoint…
 

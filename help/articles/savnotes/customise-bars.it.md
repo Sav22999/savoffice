@@ -6,7 +6,7 @@ order: 30
 keywords: personalizzare, barra, pulsanti, strumenti, ordine, toolbar
 ---
 
-SavNotes ha tre barre che puoi personalizzare:
+SavNotebooks ha tre barre che puoi personalizzare:
 
 - **Barra del titolo**: [[undo]], [[redo]], [[icon:notebook|Carta]], [[download]];
 - **Barra degli strumenti** (modo **A mano**): Seleziona, Sposta i fogli, Penna, Matita, Evidenziatore, Gomma, Forme, Immagine (e Scansiona sui telefoni e tablet);

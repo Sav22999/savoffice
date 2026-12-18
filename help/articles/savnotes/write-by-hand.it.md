@@ -55,4 +55,4 @@ Sparisce tutto ciò che è scritto sul foglio, a mano e a tastiera.
 - [Disegnare le forme](help:savnotes/shapes)
 - [Selezionare, spostare e ridimensionare](help:savnotes/select-and-move)
 - [Scrivere a tastiera](help:savnotes/type-text)
-- In [[menu:Impostazioni > Quaderni]] trovi **Pressione della penna** e **Arrotondamento**: vedi [Impostazioni di SavNotes](help:savnotes/settings).
+- In [[menu:Impostazioni > Quaderni]] trovi **Pressione della penna** e **Arrotondamento**: vedi [Impostazioni di SavNotebooks](help:savnotes/settings).

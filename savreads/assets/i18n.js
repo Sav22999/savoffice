@@ -181,7 +181,7 @@ const T = {
   note: ['Note on the article', 'Nota sull’articolo'], note_ph: ['What you think of it…', 'Cosa ne pensi…'], note_saved: ['Note saved', 'Nota salvata'],
   end_archive: ['Finished? Archive it', 'Finito? Archivialo'], auto_archived: ['Finished and archived', 'Finito e archiviato'],
   to_tasks: ['Read it as a task in SavTasks', 'Leggilo come attività in SavTasks'], to_tasks_title: ['Read: {t}', 'Leggere: {t}'], task_made: ['Task added to SavTasks', 'Attività aggiunta a SavTasks'], open_tasks: ['Open SavTasks', 'Apri SavTasks'],
-  to_notes: ['Notes in SavNotes', 'Appunti in SavNotes'], notes_made: ['A notebook with the highlights is ready in SavNotes', 'In SavNotes c’è un quaderno con le evidenziazioni'], open_notes: ['Open SavNotes', 'Apri SavNotes'],
+  to_notes: ['Notes in SavNotebooks', 'Appunti in SavNotebooks'], notes_made: ['A notebook with the highlights is ready in SavNotebooks', 'In SavNotebooks c’è un quaderno con le evidenziazioni'], open_notes: ['Open SavNotebooks', 'Apri SavNotebooks'],
   other_app_off: ['Sign in to {app} once, then try again.', 'Accedi una volta a {app}, poi riprova.'],
   delete_article: ['Delete', 'Elimina'], edit_title: ['Rename', 'Rinomina'], title: ['Title', 'Titolo'],
 

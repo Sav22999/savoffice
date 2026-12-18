@@ -31,7 +31,7 @@ Nel menu di un PDF:
 | **Testo letto dalle immagini (OCR)** | **PDF con testo ricercabile**: le stesse pagine, con il testo che si può cercare e copiare |
 | **Presentazioni** | PPTX, ODP, `.savpre`: **Ogni pagina come diapositiva** |
 | **Pagine come immagini** | PNG, JPG, WebP: **Ogni pagina come immagine**, più pagine in uno ZIP; CBZ: **Un fumetto: ogni pagina un’immagine** |
-| **Altre app di SavOffice** | un quaderno di SavNotes su cui scrivere, o una lavagna di SavWhiteboard: ogni pagina come immagine |
+| **Altre app di SavOffice** | un quaderno di SavNotebooks su cui scrivere, o una lavagna di SavWhiteboard: ogni pagina come immagine |
 | **Fogli di calcolo** | XLSX, ODS, CSV, `.savspr`, JSON: **Le tabelle trovate nel testo** (sperimentale) |
 
 Le tabelle sono un esperimento: righe e colonne vengono indovinate da dove sta il testo nella pagina. Le tabelle semplici vengono bene; celle unite, testo su più righe o tabelle che sono immagini possono uscire sbagliate.

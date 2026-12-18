@@ -1,5 +1,5 @@
 /*
- * SavOffice — the apps of the suite (SavBooks, SavCalendar, SavContacts, SavDiagrams, SavDocuments, SavDrive, SavForms, SavMail, SavNewsletters, SavNotes, SavPhotos, SavPodcasts, SavPresentations, SavReads, SavSchedules, SavSplits, SavSpreadsheets, SavTasks, SavWhiteboard) from inside each one:
+ * SavOffice — the apps of the suite (SavBooks, SavCalendar, SavContacts, SavDiagrams, SavDocuments, SavDrive, SavForms, SavMail, SavNewsletters, SavNotebooks, SavPhotos, SavPodcasts, SavPresentations, SavReads, SavSchedules, SavSplits, SavSpreadsheets, SavTasks, SavWhiteboard) from inside each one:
  * <savoffice-apps current="savcalendar"></savoffice-apps> is a button with a grid that opens the list of the apps and the
  * page of SavOffice. Before it, the button that searches a command (⌘: SavOffice.palette(), as ⌘J / Ctrl+J), so every app has
  * one in its top bar (palette="off" leaves it out): not when the page shows one of its own (an editor's title bar: that
@@ -106,7 +106,7 @@
     ['savforms', 'SavForms', 'Moduli e sondaggi', 'Forms and surveys'],
     ['savmail', 'SavMail', 'Posta', 'Email'],
     ['savnewsletters', 'SavNewsletters', 'Newsletter', 'Newsletters'],
-    ['savnotes', 'SavNotes', 'Quaderni', 'Notebooks'],
+    ['savnotes', 'SavNotebooks', 'Quaderni', 'Notebooks'],
     ['savpdfs', 'SavPdfs', 'PDF', 'PDFs'],
     ['savphotos', 'SavPhotos', 'Foto e video', 'Photos and videos'],
     ['savpodcasts', 'SavPodcasts', 'Podcast', 'Podcasts'],
@@ -829,7 +829,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const still = (cur) => !!cur && (cur === exp || docs.get(cur.key) === cur);
   /**
    * What a file holds, as a hash (links of version 2): the files of SavOffice are ZIPs whose entries carry the time they
-   * were made, and some of them the moment of the export inside their JSON ("exported": SavWhiteboard, SavNotes,
+   * were made, and some of them the moment of the export inside their JSON ("exported": SavWhiteboard, SavNotebooks,
    * SavDiagrams), so the hash is of the entries as they read, without that moment: the same document makes the same hash,
    * and a document saved again without changes is not sent again (nor seen as changed in SavDrive). Any other file: its
    * bytes. '' when the browser cannot hash.
@@ -1695,7 +1695,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const reachable = (id) => (DESK ? installedNow().includes(id) : !STANDALONE);
   const it = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
   const APPS = [['savauthenticator', 'SavAuthenticator', 'Codici di verifica', 'Verification codes'], ['savbooks', 'SavBooks', 'Libri ed e-book', 'Books and e-books'], ['savcalendar', 'SavCalendar', 'Calendario', 'Calendar'], ['savcompresser', 'SavCompresser', 'Comprimi i file', 'Compress files'], ['savcontacts', 'SavContacts', 'Contatti', 'Contacts'], ['savconverter', 'SavConverter', 'Converti i file', 'Convert files'], ['savdiagrams', 'SavDiagrams', 'Diagrammi', 'Diagrams'], ['savdiary', 'SavDiary', 'Diario', 'Diary'], ['savdocuments', 'SavDocuments', 'Documenti', 'Documents'], ['savdrive', 'SavDrive', 'File e cartelle', 'Files and folders'],
-    ['savforms', 'SavForms', 'Moduli e sondaggi', 'Forms and surveys'], ['savmail', 'SavMail', 'Posta', 'Email'], ['savnewsletters', 'SavNewsletters', 'Newsletter', 'Newsletters'], ['savnotes', 'SavNotes', 'Quaderni', 'Notebooks'],
+    ['savforms', 'SavForms', 'Moduli e sondaggi', 'Forms and surveys'], ['savmail', 'SavMail', 'Posta', 'Email'], ['savnewsletters', 'SavNewsletters', 'Newsletter', 'Newsletters'], ['savnotes', 'SavNotebooks', 'Quaderni', 'Notebooks'],
     ['savpdfs', 'SavPdfs', 'PDF', 'PDFs'], ['savphotos', 'SavPhotos', 'Foto e video', 'Photos and videos'], ['savpodcasts', 'SavPodcasts', 'Podcast', 'Podcasts'], ['savpresentations', 'SavPresentations', 'Presentazioni', 'Presentations'],
     ['savreads', 'SavReads', 'Da leggere e feed', 'Read later and feeds'], ['savschedules', 'SavSchedules', 'Sondaggi e posti', 'Polls and slots'], ['savsplits', 'SavSplits', 'Spese condivise', 'Shared expenses'], ['savspreadsheets', 'SavSpreadsheets', 'Fogli di calcolo', 'Spreadsheets'], ['savtasks', 'SavTasks', 'Attività', 'Tasks'], ['savwhiteboard', 'SavWhiteboard', 'Lavagna', 'Whiteboard']];
   const GRIP = '<circle cx="12" cy="5" r="1"/><circle cx="19" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="19" cy="19" r="1"/><circle cx="5" cy="19" r="1"/>';

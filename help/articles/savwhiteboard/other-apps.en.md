@@ -14,7 +14,7 @@ Sketched a chart by hand? [[more]] › [[icon:workflow|Turn into a diagram (SavD
 
 ## A board in a document
 
-A board can be put in SavDocuments, SavBooks, SavPresentations, SavNotes and SavSpreadsheets, from the **Insert media** window of those apps (see [Insert pictures and videos](help:savoffice/insert-media)). It stays linked: what you change here shows there too.
+A board can be put in SavDocuments, SavBooks, SavPresentations, SavNotebooks and SavSpreadsheets, from the **Insert media** window of those apps (see [Insert pictures and videos](help:savoffice/insert-media)). It stays linked: what you change here shows there too.
 
 In the same way, a SavDiagrams diagram or a SavSpreadsheets chart inserted in a board stays linked to the original: see [Pictures](help:savwhiteboard/pictures).
 

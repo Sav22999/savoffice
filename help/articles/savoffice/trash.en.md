@@ -6,7 +6,7 @@ order: 10
 keywords: trash, bin, recycle bin, delete, restore, recover, empty the trash, delete forever, 30 days
 ---
 
-In the apps that keep documents, files or items (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavPdfs, SavDrive, SavCalendar, SavContacts, SavSchedules, SavNotes…) what you delete does not disappear at once: it goes to that app’s [[trash]].
+In the apps that keep documents, files or items (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavPdfs, SavDrive, SavCalendar, SavContacts, SavSchedules, SavNotebooks…) what you delete does not disappear at once: it goes to that app’s [[trash]].
 
 ## Move to the trash
 

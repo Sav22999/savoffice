@@ -6,7 +6,7 @@ order: 10
 keywords: insert, picture, image, photo, video, media, savdrive, savphotos, diagram, chart, drag and drop
 ---
 
-The apps that take pictures (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavNotes, SavWhiteboard, SavForms, SavNewsletters, SavPdfs…) all use the same window: **Insert media**. Open it with [[insert-image]] or from the app’s **Insert** menu.
+The apps that take pictures (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavNotebooks, SavWhiteboard, SavForms, SavNewsletters, SavPdfs…) all use the same window: **Insert media**. Open it with [[insert-image]] or from the app’s **Insert** menu.
 
 ![Insert media](img:savoffice/insert-media "The Insert media window, with the tabs at the top")
 

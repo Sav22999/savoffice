@@ -1,17 +1,17 @@
 /**
  * SavConverter — the files of the apps of SavOffice that draw (SavWhiteboard, SavDiagrams and the draw.io files it reads,
- * SavNotes) and the lists of SavTasks, read and written with the modules of those apps.
+ * SavNotebooks) and the lists of SavTasks, read and written with the modules of those apps.
  *
  *   boardOut(file, to, opt)     a board of SavWhiteboard (.savwhi) → png | jpg | webp | svg | pdf | savdia
  *   diagramOut(file, to, opt)   a diagram of SavDiagrams (.savdia) or a draw.io file (.drawio) → png | jpg | webp | svg | pdf | savdia
- *   notesOut(file, to, opt)     a notebook of SavNotes (.savnot) → pdf (one page a sheet) | png | jpg | webp (one picture a
+ *   notesOut(file, to, opt)     a notebook of SavNotebooks (.savnot) → pdf (one page a sheet) | png | jpg | webp (one picture a
  *                               sheet: a ZIP when there are more)
  *   tasksOut(file, to)          a list of SavTasks (.savtas) → csv | md | txt, as SavTasks writes them
  *   textToTasks(file)           lines of text or a Markdown checklist (.txt, .md) → a list of SavTasks (.savtas)
  *   Each returns {blob, ext, count?}.
  *
  * The pictures are drawn as the apps draw them (their SVG on a canvas, with their typefaces inside); a PDF has one page
- * as big as what is drawn (a sheet of SavNotes: its paper), with the picture inside, as the apps write it.
+ * as big as what is drawn (a sheet of SavNotebooks: its paper), with the picture inside, as the apps write it.
  */
 import { zip, unzip, text } from '../../../savdocuments/assets/zip.js';
 import { makePdf } from '../../../savpdfs/assets/mini.js';
@@ -118,7 +118,7 @@ export async function diagramOut(file, to, opt = {}) {
   return { blob: await encode(c, to, +opt.quality || 0.9), ext: to };
 }
 
-// ------------------------------------------------------------------ SavNotes
+// ------------------------------------------------------------------ SavNotebooks
 
 export async function notesOut(file, to, opt = {}, onProgress) {
   const [{ readSavnot }, { sheetSVG }, { pageSize }] = await Promise.all([import('../../../savnotes/assets/files.js'), import('../../../savnotes/assets/render.js'), import('../../../savnotes/assets/model.js')]);

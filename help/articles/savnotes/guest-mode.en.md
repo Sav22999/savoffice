@@ -1,16 +1,16 @@
 ---
-title: Use SavNotes without an account
+title: Use SavNotebooks without an account
 summary: Write or open a notebook as a guest: nothing is saved, you download it before closing.
 category: start
 order: 20
 keywords: guest, no sign up, try, without an account
 ---
 
-You can try SavNotes without an account too. As a guest, the notebook lives **only while the page is open**: it is saved neither on the server nor in the browser.
+You can try SavNotebooks without an account too. As a guest, the notebook lives **only while the page is open**: it is saved neither on the server nor in the browser.
 
 ## Start as a guest
 
-1. Open [SavNotes](app:savnotes) without signing in.
+1. Open [SavNotebooks](app:savnotes) without signing in.
 2. On the first page, press **Use it without an account**.
 3. In the window **Without an account**, choose:
    - **New notebook**, to create one (title, cover, size and paper, as in [Create a new notebook](help:savnotes/new-notebook));
@@ -25,9 +25,9 @@ At the top, next to the title, you read [[icon:cloud-off|Guest: not saved]].
 Before you close the page, download the notebook:
 
 1. Press [[download]] at the top (on a phone: [[more]]).
-2. Choose **SavNotes file (.savnot)**. You can also print it or save it as PDF: see [Download, print and open notebooks](help:savnotes/download-print).
+2. Choose **SavNotebooks file (.savnot)**. You can also print it or save it as PDF: see [Download, print and open notebooks](help:savnotes/download-print).
 
-If you press [[key:Mod+S]], SavNotes reminds you that nothing is saved as a guest and offers to sign in.
+If you press [[key:Mod+S]], SavNotebooks reminds you that nothing is saved as a guest and offers to sign in.
 
 ## Move to an account
 

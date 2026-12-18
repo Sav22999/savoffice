@@ -1,6 +1,6 @@
 ---
 title: Phone, tablet and stylus
-summary: Write with a stylus or a finger, rest your palm, the gestures, SavNotes on a phone, installed as an app and without a network.
+summary: Write with a stylus or a finger, rest your palm, the gestures, SavNotebooks on a phone, installed as an app and without a network.
 category: devices
 order: 10
 keywords: phone, tablet, iPad, stylus, pen, Apple Pencil, palm, gestures, install, app, offline
@@ -8,13 +8,13 @@ keywords: phone, tablet, iPad, stylus, pen, Apple Pencil, palm, gestures, instal
 
 ## With a stylus
 
-The first time a stylus touches a sheet, SavNotes notices it: **Stylus found: a finger now scrolls the sheets.** From then on:
+The first time a stylus touches a sheet, SavNotebooks notices it: **Stylus found: a finger now scrolls the sheets.** From then on:
 
 - the **stylus** writes;
 - a **finger** only scrolls the sheets, and a resting palm leaves no marks;
 - with a pressure-sensitive stylus, **pressure** makes the line thicker or thinner.
 
-To write with a finger again, switch off [[menu:Settings > Notebooks > Write only with the stylus]]. There you also find **Pressure of the pen** and **Smoothing**: see [SavNotes settings](help:savnotes/settings).
+To write with a finger again, switch off [[menu:Settings > Notebooks > Write only with the stylus]]. There you also find **Pressure of the pen** and **Smoothing**: see [SavNotebooks settings](help:savnotes/settings).
 
 ## With a finger
 
@@ -24,7 +24,7 @@ Without a stylus (or with **Write only with the stylus** off):
 - **two fingers** scroll the sheets, and a **pinch** zooms in or out;
 - the tool [[icon:hand|Move the sheets]] scrolls with one finger too.
 
-## SavNotes on a phone
+## SavNotebooks on a phone
 
 ![A notebook on a phone](shot:savnotes/1.jpg "A notebook on a phone: the short title bar and the tools at the bottom")
 
@@ -34,9 +34,9 @@ Without a stylus (or with **Write only with the stylus** off):
 - Instead of the right click, press and hold: on notebooks in the home, on the bars and, in the **By hand** way, on the sheet.
 - On phones and tablets there is [[icon:scan-line|Scan a photo or a document]]: see [Pictures and scans](help:savnotes/pictures-and-scans).
 
-## Install SavNotes
+## Install SavNotebooks
 
-You can install SavNotes as an app on your phone, tablet or computer: it opens in its own window and, on a computer, opens the `.savnot` files of the device. See [Install the app](help:savoffice/install-app) and [SavOffice for the computer](help:savoffice/desktop-app).
+You can install SavNotebooks as an app on your phone, tablet or computer: it opens in its own window and, on a computer, opens the `.savnot` files of the device. See [Install the app](help:savoffice/install-app) and [SavOffice for the computer](help:savoffice/desktop-app).
 
 ## Without a network
 

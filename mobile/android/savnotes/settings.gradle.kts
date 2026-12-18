@@ -13,7 +13,7 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "SavNotes"
+rootProject.name = "SavNotebooks"
 include(":app")
 // what the apps of SavOffice have in common (../core)
 include(":core")

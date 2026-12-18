@@ -40,7 +40,7 @@ From the [[more]] of the row, the right click (on a phone, a long press) or the 
 - [[icon:star|Favourite]] / **Remove from favourites**, [[archive]] / **Back to read**;
 - [[icon:tag|Tags]]: see [Tags](help:savreads/tags);
 - [[rename]]: changes the title of the article;
-- **Read it as a task in SavTasks** and **Notes in SavNotes** (see [Send to other apps](help:savreads/send-to-apps));
+- **Read it as a task in SavTasks** and **Notes in SavNotebooks** (see [Send to other apps](help:savreads/send-to-apps));
 - [[icon:trash-2|Delete]].
 
 > [!warning]

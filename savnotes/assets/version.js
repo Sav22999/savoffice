@@ -1,10 +1,15 @@
-/** The version of SavNotes (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.18';
+/** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.3.19';
 
 export const CHANGES = [
   {
+    v: '1.3.19', date: '2026-12-19', items: [
+      ['SavNotes is now called SavNotebooks, a name that says what it is: notebooks with their covers and sheets. Notebooks, accounts, the address, the .savnot files and the Android app stay the same', 'SavNotes ora si chiama SavNotebooks, un nome che dice cos’è: quaderni con le loro copertine e i loro fogli. Quaderni, account, indirizzo, file .savnot e app Android restano gli stessi'],
+    ],
+  },
+  {
     v: '1.3.18', date: '2026-12-18', items: [
-      ['SavOffice Admin shows the numbers of SavNotes (Settings › SavNotes: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavNotes (Impostazioni › SavNotes: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+      ['SavOffice Admin shows the numbers of SavNotebooks (Settings › SavNotebooks: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavNotebooks (Impostazioni › SavNotebooks: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
     ],
   },
   {
@@ -15,7 +20,7 @@ export const CHANGES = [
   },
   {
     v: '1.3.16', date: '2026-12-18', items: [
-      ['Emails: the logo of SavOffice next to the one of SavNotes, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavNotes, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
+      ['Emails: the logo of SavOffice next to the one of SavNotebooks, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavNotebooks, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
     ],
   },
   {
@@ -89,7 +94,7 @@ export const CHANGES = [
   },
   {
     v: '1.3.2', date: '2026-12-09', items: [
-      ['New colour: SavNotes is now tan — the icon, the buttons, the links and the light and dark themes — as part of the new colours of SavOffice, whose logo now has the colours of SavDocuments, SavSpreadsheets and SavPresentations', 'Nuovo colore: SavNotes ora è beige-marrone chiaro — l’icona, i pulsanti, i link e i temi chiaro e scuro — nei nuovi colori di SavOffice, il cui logo ora ha i colori di SavDocuments, SavSpreadsheets e SavPresentations'],
+      ['New colour: SavNotebooks is now tan — the icon, the buttons, the links and the light and dark themes — as part of the new colours of SavOffice, whose logo now has the colours of SavDocuments, SavSpreadsheets and SavPresentations', 'Nuovo colore: SavNotebooks ora è beige-marrone chiaro — l’icona, i pulsanti, i link e i temi chiaro e scuro — nei nuovi colori di SavOffice, il cui logo ora ha i colori di SavDocuments, SavSpreadsheets e SavPresentations'],
     ],
   },
   {
@@ -110,7 +115,7 @@ export const CHANGES = [
   {
     v: '1.1.5', date: '2026-12-02', items: [
       ['Scan a document of many pages: after each page «Add a page» or «Done»; before the end the pages can be put in order or taken away. The first page goes on this sheet, the next ones on new sheets', 'Scansione di documenti di più pagine: dopo ogni pagina «Aggiungi pagina» o «Fine»; prima della fine le pagine si possono riordinare o togliere. La prima pagina va su questo foglio, le altre su fogli nuovi'],
-      ['SavNotes without an account: «Use it without an account» on the first page opens a new notebook or a .savnot of your device. Nothing is saved (not on the server, not in the browser): download it before closing the page. A discreet bar invites to create a free account, and signing in or signing up from there brings the open notebook into the account', 'SavNotes senza account: «Usalo senza account» nella prima pagina apre un nuovo quaderno o un .savnot del dispositivo. Niente viene salvato (né sul server né nel browser): scaricalo prima di chiudere la pagina. Una barra discreta invita a creare un account gratuito, e accedendo o registrandosi da lì il quaderno aperto viene portato nell’account'],
+      ['SavNotebooks without an account: «Use it without an account» on the first page opens a new notebook or a .savnot of your device. Nothing is saved (not on the server, not in the browser): download it before closing the page. A discreet bar invites to create a free account, and signing in or signing up from there brings the open notebook into the account', 'SavNotebooks senza account: «Usalo senza account» nella prima pagina apre un nuovo quaderno o un .savnot del dispositivo. Niente viene salvato (né sul server né nel browser): scaricalo prima di chiudere la pagina. Una barra discreta invita a creare un account gratuito, e accedendo o registrandosi da lì il quaderno aperto viene portato nell’account'],
       ['Bars: when the buttons do not all fit, «…» at the end shows the others (the bar can still be scrolled)', 'Barre: quando i pulsanti non entrano tutti, «…» in fondo mostra gli altri (la barra si può ancora scorrere)'],
       ['Phones and tablets: «Scan a photo or a document» (a tool of the bar, a tab of «Insert media», the long press on a sheet): the camera takes the sheet, its edges are found and can be moved, it is straightened and made clean (document, black and white, grays, colour or original, with brightness and contrast); more pages one after the other, each on a sheet of its own. Nothing leaves the device', 'Telefoni e tablet: «Scansiona foto o documento» (uno strumento della barra, una scheda di «Inserisci media», la pressione lunga su un foglio): la fotocamera riprende il foglio, i bordi vengono trovati e si possono spostare, l’immagine viene raddrizzata e ripulita (documento, bianco e nero, grigi, colore o originale, con luminosità e contrasto); più pagine una dopo l’altra, ognuna su un foglio. Niente lascia il dispositivo'],
       ['«Open in SavDiagrams» (or SavWhiteboard, SavSpreadsheets) on a linked object: the original opens in its app, to change it there', '«Apri in SavDiagrams» (o SavWhiteboard, SavSpreadsheets) su un oggetto collegato: l’originale si apre nella sua app, per modificarlo lì'],
@@ -172,7 +177,7 @@ export const CHANGES = [
       ['Squares, lines, ruled with a margin, Cornell notes, dots, isometric or blank paper, on any colour; each sheet its own', 'Carta a quadretti, a righe, con margine, appunti Cornell, puntini, isometrica o bianca, di qualsiasi colore; ogni foglio la sua'],
       ['Free writing: pen with pressure, pencil, highlighter, eraser, shapes and pictures; with a stylus the finger only scrolls', 'Scrittura libera: penna con pressione, matita, evidenziatore, gomma, forme e immagini; con un pennino il dito scorre soltanto'],
       ['Digital document: titles, bold, colours, lists and checklists on the lines of the paper; a full sheet goes on to the next one', 'Documento digitale: titoli, grassetto, colori, elenchi e liste di controllo sulle righe della carta; un foglio pieno continua sul successivo'],
-      ['.savnot files (the format of SavNotes), print and PDF, PNG of a sheet; the same account as SavSchedules and SavCalendar', 'File .savnot (il formato di SavNotes), stampa e PDF, PNG di un foglio; lo stesso account di SavSchedules e SavCalendar'],
+      ['.savnot files (the format of SavNotebooks), print and PDF, PNG of a sheet; the same account as SavSchedules and SavCalendar', 'File .savnot (il formato di SavNotebooks), stampa e PDF, PNG di un foglio; lo stesso account di SavSchedules e SavCalendar'],
     ],
   },
 ];

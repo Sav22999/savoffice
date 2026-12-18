@@ -53,7 +53,7 @@ I risultati salvati contano nello spazio di SavOffice, uno solo per tutte le app
 | EPUB, `.savboo` | SavBooks |
 | PPTX, ODP, `.savpre` | SavPresentations |
 | XLSX, XLS, ODS, CSV, TSV, `.savspr` | SavSpreadsheets |
-| `.savnot`, `.savwhi`, `.savdia`, `.savtas` | SavNotes, SavWhiteboard, SavDiagrams, SavTasks |
+| `.savnot`, `.savwhi`, `.savdia`, `.savtas` | SavNotebooks, SavWhiteboard, SavDiagrams, SavTasks |
 | vCard, `.savcon` · iCalendar, `.savcal` | SavContacts · SavCalendar |
 
 Se il risultato è in SavDrive, l’app apre quel file; altrimenti riceve una copia del risultato.

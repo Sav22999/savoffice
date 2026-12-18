@@ -1,7 +1,7 @@
 /**
  * What can be done from anywhere: save an article (also from the bookmarklet, the share menu of the phone, a file opened
  * from SavDrive), follow a feed, import a list from Pocket, Instapaper, OPML or .savrea; the texts still to be read after an
- * import; and the two sister apps an article can go to (SavTasks, SavNotes).
+ * import; and the two sister apps an article can go to (SavTasks, SavNotebooks).
  */
 import { btn, confirm, dialog, errText, fail, h, put, select, toast } from './ui.js';
 import { askClash } from '../../assets/savoffice/upask.js';
@@ -188,7 +188,7 @@ export async function toTasks(a) {
   } catch (e) { sisterFail(e, 'SavTasks'); }
 }
 
-/** A notebook of SavNotes for an article: its title, its address, its note and highlights as typed text on lined paper. */
+/** A notebook of SavNotebooks for an article: its title, its address, its note and highlights as typed text on lined paper. */
 export async function toNotes(a, highlights = []) {
   const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const doc = [`<p><b>${esc(a.title)}</b></p>`, `<p>${esc(a.url)}</p>`, a.note ? `<p>${esc(a.note)}</p>` : '', ...highlights.map((x) => `<p>“${esc(x.quote)}”${x.note ? ' — ' + esc(x.note) : ''}</p>`), '<p><br></p>'].join('');
@@ -196,7 +196,7 @@ export async function toNotes(a, highlights = []) {
     const r = await sister('savnotes', 'nb.create', { title: a.title.slice(0, 120), lang: getLang(), sheets: [{ id: 's' + Date.now().toString(36), pat: 'lines', doc, items: [] }] });
     const id = r.notebook?.id;
     toast(t('notes_made'), 'success', { action: btn(t('open_notes'), { size: 'sm', appearance: 'ghost', href: '../savnotes/' + (id ? '#/n/' + id : ''), target: '_blank' }) });
-  } catch (e) { sisterFail(e, 'SavNotes'); }
+  } catch (e) { sisterFail(e, 'SavNotebooks'); }
 }
 
 // ------------------------------------------------------------------ a feed, a folder, a tag: their menus

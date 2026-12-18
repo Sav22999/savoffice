@@ -55,4 +55,4 @@ Everything written on the sheet goes, by hand and typed.
 - [Draw shapes](help:savnotes/shapes)
 - [Select, move and resize](help:savnotes/select-and-move)
 - [Type text](help:savnotes/type-text)
-- In [[menu:Settings > Notebooks]] you find **Pressure of the pen** and **Smoothing**: see [SavNotes settings](help:savnotes/settings).
+- In [[menu:Settings > Notebooks]] you find **Pressure of the pen** and **Smoothing**: see [SavNotebooks settings](help:savnotes/settings).

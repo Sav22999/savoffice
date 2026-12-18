@@ -51,7 +51,7 @@ Premi un quaderno per aprirlo. Il pulsante [[more]] accanto al titolo (o il clic
 - [[rename]]
 - [[icon:tag|Tag]]: vedi [Usare i tag](help:savnotes/tags)
 - [[icon:copy-plus|Duplica]]: una copia del quaderno
-- [[icon:download|File SavNotes (.savnot)]]: scarica il quaderno
+- [[icon:download|File SavNotebooks (.savnot)]]: scarica il quaderno
 - [[to-trash]]
 
 ![Il menu di un quaderno](img:savnotes/home-card-menu "Il menu ⋮ di un quaderno nella home")

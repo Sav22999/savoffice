@@ -49,7 +49,7 @@ The administrators see who owns something and how big it is, never what is insid
 
 Every app also has the **Log**: what the administrators did in that app (looked at, suspended, restored, decided a report…), who and when. It keeps the last 7 days: older lines are deleted by themselves. Blocks and unblocks of accounts go instead to the **History** of [Users](help:admin/users), for 7 days too.
 
-The list has every app of the suite. The ones without an administration of their own (for example SavCalendar, SavNotes, SavTasks) only have the **Overview**, with how many accounts used them and how many things they keep, never what: and the **Log**.
+The list has every app of the suite. The ones without an administration of their own (for example SavCalendar, SavNotebooks, SavTasks) only have the **Overview**, with how many accounts used them and how many things they keep, never what: and the **Log**.
 
 ### SavDrive
 

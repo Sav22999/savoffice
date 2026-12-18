@@ -41,7 +41,7 @@ Per un’immagine che diventa un video, o più immagini unite in un video o in u
 
 ## Pagine come immagini
 
-Un PDF, una presentazione o un quaderno di SavNotes in PNG, JPG o WebP, e un PDF in CBZ:
+Un PDF, una presentazione o un quaderno di SavNotebooks in PNG, JPG o WebP, e un PDF in CBZ:
 
 - **Dimensione delle immagini**: il lato più lungo di ogni pagina, 1000, 2000 o 3000 px;
 - **Qualità dell’immagine**, per JPG e WebP.

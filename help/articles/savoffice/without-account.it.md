@@ -6,7 +6,7 @@ order: 30
 keywords: ospite, senza account, senza registrazione, prova, guest, anonimo
 ---
 
-Alcune app di SavOffice si possono usare come **ospite**, senza account: SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavPdfs, SavDiagrams, SavWhiteboard, SavNotes, SavPodcasts, SavConverter e SavCompresser.
+Alcune app di SavOffice si possono usare come **ospite**, senza account: SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavPdfs, SavDiagrams, SavWhiteboard, SavNotebooks, SavPodcasts, SavConverter e SavCompresser.
 
 ## Cosa puoi fare come ospite
 

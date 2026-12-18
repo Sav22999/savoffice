@@ -51,7 +51,7 @@ in SavDrive (folder `SavConverter`). Everything is converted **in the browser**:
 | Subtitles (SRT, VTT, ASS/SSA, SBV) | each other, plain text | `assets/engines/subs.js` |
 | Contacts (VCF, SAVCON; CSV of Google/Outlook) | each other, CSV | `assets/engines/contacts.js` (a port of `savcontacts/lib/vcard.php`) |
 | Calendars (ICS, SAVCAL; CSV of Google/Outlook) | each other, CSV | `assets/engines/calendar.js` (a port of `savcalendar/lib/ics.php`) |
-| SAVWHI, SAVDIA, DRAWIO, SAVNOT | PNG, JPEG, WebP, SVG, PDF; SAVWHI and DRAWIO also SAVDIA | `assets/engines/apps.js` with the modules of **SavWhiteboard**, **SavDiagrams**, **SavNotes** |
+| SAVWHI, SAVDIA, DRAWIO, SAVNOT | PNG, JPEG, WebP, SVG, PDF; SAVWHI and DRAWIO also SAVDIA | `assets/engines/apps.js` with the modules of **SavWhiteboard**, **SavDiagrams**, **SavNotebooks** |
 | SAVTAS · TXT/MD | CSV, MD, TXT · SAVTAS | `assets/engines/apps.js` (as SavTasks writes and reads them) |
 | JSON · spreadsheets | spreadsheets · JSON | `assets/engines/data.js` + SavSpreadsheets (`render/doc.js` → `writeSheet('json')`) |
 | ZIP, CBZ of pictures · PDF | PDF · CBZ | `data.js` → `archivePictures`; `pdf.js` → `pdfPages(…, {cbz})` |

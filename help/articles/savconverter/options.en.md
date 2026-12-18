@@ -41,7 +41,7 @@ For a picture that becomes a video, or several pictures joined into a video or a
 
 ## Pages as pictures
 
-A PDF, a presentation or a SavNotes notebook into PNG, JPG or WebP, and a PDF into CBZ:
+A PDF, a presentation or a SavNotebooks notebook into PNG, JPG or WebP, and a PDF into CBZ:
 
 - **Size of the pictures**: the longest side of each page, 1000, 2000 or 3000 px;
 - **Picture quality**, for JPG and WebP.

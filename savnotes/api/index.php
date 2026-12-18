@@ -1,6 +1,6 @@
 <?php
 /**
- * SavNotes — JSON API.  api/index.php?r=<action>
+ * SavNotebooks — JSON API.  api/index.php?r=<action>
  *
  * Accounts:     the ones of SavSchedules (same users, same session): auth.config, auth.me, auth.register, auth.login
  *               (and the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password, auth.forgot,
@@ -24,7 +24,7 @@ header('X-Robots-Tag: noindex');
 set_exception_handler(function (Throwable $e) {
     if ($e->getMessage() === 'not_installed') fail('not_installed', 503);
     if (db_in_transaction()) db()->rollBack();
-    error_log('SavNotes API: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    error_log('SavNotebooks API: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
     send_json(['ok' => false, 'error' => 'server', 'detail' => config_value('debug', false) ? $e->getMessage() : null], 500);
 });
 
@@ -47,7 +47,7 @@ function only(string $method): void
 require_once dirname(__DIR__, 2) . '/savdrive/lib/space.php';
 const SPACE_APP = 'savnotes';
 
-/** What a person keeps in SavNotes: notebooks. It counts in their space of SavOffice. */
+/** What a person keeps in SavNotebooks: notebooks. It counts in their space of SavOffice. */
 function space_bytes(array $u): int
 {
     $q = function (string $sql) use ($u): int { $st = db()->prepare($sql); $st->execute([$u['id']]); return (int)$st->fetchColumn(); };
@@ -157,7 +157,7 @@ function identity_lang(): string
 }
 
 identity_setup([
-    'name' => 'SavNotes', 'cookie' => 'savnotes', 'lang' => fn() => identity_lang(),
+    'name' => 'SavNotebooks', 'cookie' => 'savnotes', 'lang' => fn() => identity_lang(),
     'fail' => function (string $code, int $http): void {
         fail($code, $http);
     },
@@ -321,7 +321,7 @@ switch ($r) {
         $p = profile($u);
         $notebooks = array_map(fn($b) => out_notebook($b), q('SELECT * FROM ' . t('nb_notebooks') . ' WHERE user_id = ? ORDER BY created_at', [$u['id']])->fetchAll());
         header('Content-Disposition: attachment; filename="savnotes-data.json"');
-        send_json(['app' => 'SavNotes', 'exported' => gmdate('c'), 'account' => ['name' => $u['name'], 'email' => $u['email'], 'created' => iso($u['created_at'])],
+        send_json(['app' => 'SavNotebooks', 'exported' => gmdate('c'), 'account' => ['name' => $u['name'], 'email' => $u['email'], 'created' => iso($u['created_at'])],
             'prefs' => profile_prefs($p), 'notebooks' => $notebooks]);
 
     case 'auth.delete':

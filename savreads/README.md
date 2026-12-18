@@ -6,7 +6,7 @@ and keeps only the article (title, author, date, picture, clean text: no scripts
 of your own (font, size, line spacing, width, a light, sepia or dark page), with highlights and notes, tags,
 favourites, archive and search in the whole text; where you stopped follows you on every device, offline too. Next to it,
 the feeds of sites (RSS, Atom, JSON Feed) in folders, with unread counts and OPML. The same account as **SavSchedules**,
-**SavCalendar**, **SavNotes**, **SavPodcasts** and the other apps of the shared account. <https://www.savoffice.eu/savreads/>
+**SavCalendar**, **SavNotebooks**, **SavPodcasts** and the other apps of the shared account. <https://www.savoffice.eu/savreads/>
 
 ## Stack
 
@@ -30,7 +30,7 @@ the feeds of sites (RSS, Atom, JSON Feed) in folders, with unread counts and OPM
 | `assets/list.js` | The lists of articles (to read, favourites, archive, tags, search), selection, the highlights page |
 | `assets/reader.js` | The reader: look, progress, highlights and notes, the articles of feeds |
 | `assets/feeds.js` | The articles of the feeds, of a folder or of one feed; managing the feeds |
-| `assets/actions.js` | Saving (dialog, bookmarklet, share target), adding feeds, imports, the texts still to read, SavTasks and SavNotes |
+| `assets/actions.js` | Saving (dialog, bookmarklet, share target), adding feeds, imports, the texts still to read, SavTasks and SavNotebooks |
 | `assets/offline.js` | The newest articles to read kept on the device (with their pictures) |
 | `assets/shell.js`, `account.js`, `options.js`, `hero.js`, `ui.js`, `i18n.js`, `icons.js` | The frame (as in SavDrive), first page and accounts, settings, helpers |
 | `tools/refresh.php` | From cron: the feeds followed read again, the articles waiting for their text, the clean-up |
@@ -86,7 +86,7 @@ the feeds of sites (RSS, Atom, JSON Feed) in folders, with unread counts and OPM
   an imported file is cleaned again (`rd_clean`). SavDrive knows the extension (`savdrive/lib/files.php`,
   `savdrive/assets/office.js`): "Open in SavReads" imports it.
 - **Sister apps**: from the menu of an article, "Read it as a task in SavTasks" (`tasks.task.save` in its inbox, with the
-  address and the time it takes) and "Notes in SavNotes" (`nb.create`: a notebook with the title, the address, the note and
+  address and the time it takes) and "Notes in SavNotebooks" (`nb.create`: a notebook with the title, the address, the note and
   the highlights as typed text). Both call the API of that app from the browser (same site, same session, its own CSRF
   token from its `auth.me`).
 - **Limits**: 20,000 articles, 2,000 highlights per article, 1,000 feeds per account; 150 pages and 60 new feeds every

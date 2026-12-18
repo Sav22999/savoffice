@@ -1,4 +1,4 @@
-# SavNotes
+# SavNotebooks
 
 Free, open digital notebooks, part of **SavOffice**. Each notebook (with its cover) is made of **sheets of a fixed size**
 (A4, A5, Letter, square or wide): squares, lines, ruled with a margin, Cornell notes, dots, isometric or blank, on any
@@ -71,7 +71,7 @@ creates a new notebook.
 
 Nothing to fill in when SavSchedules is installed. SavAccount: add
 `https://www.savoffice.eu/api/?r=auth.sav.callback` to the redirect addresses of the service of SavSchedules,
-or give SavNotes its own in `credentials.php`.
+or give SavNotebooks its own in `credentials.php`.
 
 ## Not yet
 

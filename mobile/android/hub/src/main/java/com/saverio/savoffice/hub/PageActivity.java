@@ -9,23 +9,23 @@ import com.saverio.savoffice.Suite;
 
 /**
  * An app of the suite inside SavOffice: what its own Android app is (core: SavOfficeActivity), with the other apps next to
- * it in this same app. Each app has its own class (savoffice/…/Apps.java, written by generate.mjs), named after it, so its
+ * it in this same app. Each app has its own class (savoffice/…/Apps.java, written by generate.mjs), named after it (Suite.CLASSES), so its
  * own task. All the pages share one WebView store: signing in once is enough, whatever the app.
  */
 public abstract class PageActivity extends SavOfficeActivity {
     private static final String CLASSES = "com.saverio.savoffice.app.Apps$";
 
-    private final int index = indexOfName(getClass().getSimpleName());
+    private final int index = indexOfClass(getClass().getSimpleName());
 
-    private static int indexOfName(String name) {
-        for (int i = 0; i < Suite.NAMES.length; i++) if (Suite.NAMES[i].equals(name)) return i;
+    private static int indexOfClass(String name) {
+        for (int i = 0; i < Suite.CLASSES.length; i++) if (Suite.CLASSES[i].equals(name)) return i;
         throw new IllegalStateException(name + ": not an app of SavOffice");
     }
 
     /** Opens the app `slug`, where it was left (or at the address given with setData). */
     static Intent intent(Context ctx, String slug) {
         for (int i = 0; i < Suite.SLUGS.length; i++) {
-            if (Suite.SLUGS[i].equals(slug)) return new Intent().setClassName(ctx, CLASSES + Suite.NAMES[i]).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (Suite.SLUGS[i].equals(slug)) return new Intent().setClassName(ctx, CLASSES + Suite.CLASSES[i]).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         }
         throw new IllegalArgumentException(slug);
     }

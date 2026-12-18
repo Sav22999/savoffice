@@ -2,7 +2,7 @@
 import { getLang } from './i18n.js';
 
 /**
- * user: the account (the same of SavSchedules, SavCalendar, SavNotes…) · prefs: settings of SavPodcasts · subs: the
+ * user: the account (the same of SavSchedules, SavCalendar, SavNotebooks…) · prefs: settings of SavPodcasts · subs: the
  * podcasts followed · queue: the episodes to play next · catalog: the open catalogue in use (fyyd | podcastindex)
  */
 export const S = { user: null, csrf: '', config: {}, prefs: null, subs: [], queue: [], catalog: 'fyyd', pending: 0 };

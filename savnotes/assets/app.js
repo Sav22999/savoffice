@@ -1,4 +1,4 @@
-/** SavNotes — the app: start and addresses (#/ home · #/recent · #/starred · #/trash · #/tag/<name> the notebooks with a tag · #/n/<id> a notebook · #/settings · #/changelog). */
+/** SavNotebooks — the app: start and addresses (#/ home · #/recent · #/starred · #/trash · #/tag/<name> the notebooks with a tag · #/n/<id> a notebook · #/settings · #/changelog). */
 import { btn, empty, errText, fail, h, primary, put } from './ui.js';
 import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
@@ -33,7 +33,7 @@ async function boot() {
     S.config = { installed: false, down: true };
     if (e.code !== 'network') console.error(e);
   }
-  window.Identity?.setup({ name: 'SavNotes', lang: getLang, accent: '#8C6A3C', accept: 'acceptTerms', acceptUrl: () => 'terms.html', body: () => ({ lang: getLang() }) });
+  window.Identity?.setup({ name: 'SavNotebooks', lang: getLang, accent: '#8C6A3C', accept: 'acceptTerms', acceptUrl: () => 'terms.html', body: () => ({ lang: getLang() }) });
   const next = sessionStorage.getItem('savnotes-next');
   if (S.user?.verified && next) { sessionStorage.removeItem('savnotes-next'); if (/^(#\/?(signin|signup|welcome)?)?$/.test(location.hash)) history.replaceState(null, '', next); }
   // a file dropped anywhere on the home opens (SavOffice.dropOpen)
@@ -68,11 +68,11 @@ async function route() {
   commands(); // the search of actions (⌘J / Ctrl+J): the screen adds its own
   document.querySelectorAll('sav-dialog').forEach((d) => d.hide?.());
   document.body.classList.toggle('onboard', a === 'n');
-  document.title = 'SavNotes';
+  document.title = 'SavNotebooks';
   try {
     if (a === 'verify') return verify(root, b);
     if (a === 'reset') return reset(root, b);
-    if (a === 'changelog') { const { changelogScreen } = await import('./changelog.js'); return changelogScreen(root, 'SavNotes'); }
+    if (a === 'changelog') { const { changelogScreen } = await import('./changelog.js'); return changelogScreen(root, 'SavNotebooks'); }
     if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
     // without an account: a notebook of this visit only, kept in memory while the page is open (SavOffice.guest)
     if (!S.user && a === 'n' && isGuest(b)) { const { notebookScreen } = await import('./notebook.js'); const x = await notebookScreen(root, b); if (n === turn) leave = x; else x?.(); return; }

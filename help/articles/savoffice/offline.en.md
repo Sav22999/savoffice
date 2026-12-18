@@ -13,7 +13,7 @@ SavOffice apps remember what you saw last time and open without a connection too
 | Without a connection | Apps |
 |---|---|
 | **Create and edit everything** | SavDocuments, SavSpreadsheets, SavPresentations, SavBooks |
-| **Changes wait for the network** | SavCalendar, SavTasks, SavNotes, SavDiagrams, SavWhiteboard, SavSplits |
+| **Changes wait for the network** | SavCalendar, SavTasks, SavNotebooks, SavDiagrams, SavWhiteboard, SavSplits |
 | **Read what was already open** | SavDrive, SavPhotos, SavPdfs, SavContacts, SavForms, SavSchedules, SavNewsletters, SavReads, SavPodcasts, SavDiary |
 | **Codes work, changes wait for the network** | SavAuthenticator: the verification codes are made on the device offline too; they are added and changed only with the network |
 | **Convert and compress in the browser** | SavConverter and SavCompresser: files are converted and compressed offline too, once the engines for video, audio and OCR are downloaded; SavDrive waits for the network |

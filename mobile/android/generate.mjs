@@ -31,6 +31,12 @@ const versions = JSON.parse(fs.readFileSync(path.join(HERE, 'versions.json'), 'u
 const only = process.argv.slice(2);
 /** SavOffice: one app with all the others in it (hub/), besides the app of each one. */
 const HUB = { slug: 'savoffice', name: 'SavOffice', id: 'com.saverio.savoffice', namespace: 'com.saverio.savoffice.app', primary: '#6A3FE0', background: '#F6F4F9' };
+/**
+ * The class of an app's page inside SavOffice (Apps.<class>) once the app is renamed: the class keeps the old name, since
+ * the shortcuts pinned to the Home screen and the recent tasks point at it. SavNotebooks was SavNotes.
+ */
+const CLASS = { savnotes: 'SavNotes' };
+const classOf = (app) => CLASS[app.slug] || app.name;
 /** The signing certificates the apps trust (certificates.txt): SHA-256 in hex, without colons. */
 const TRUSTED = fs.readFileSync(path.join(HERE, 'certificates.txt'), 'utf8').split('\n').filter((l) => /^[0-9A-F:]{95}\s/.test(l)).map((l) => l.slice(0, 95).replace(/:/g, '').toLowerCase());
 
@@ -420,7 +426,7 @@ ${fileFilters(files)}
 
 /**
  * SavOffice, the app with all the others in it: the grid (hub/: HomeActivity), then for each app
- *   - Apps.<Name>, its page (hub/: PageActivity), in a task of its own: among the recent apps it has its name and icon;
+ *   - Apps.<class>, its page (hub/: PageActivity), in a task of its own: among the recent apps it has its name and icon;
  *   - open.<slug>, where its links and files enter (hub/: EntryActivity). It is turned off while the app itself is
  *     installed (hub/: Doors), so that Android does not offer the same app twice.
  * The icons of the apps are the ones of their own Android projects.
@@ -440,7 +446,7 @@ import com.saverio.savoffice.hub.PageActivity;
 public final class Apps {
     private Apps() {}
 
-${catalog.map((a) => `    public static class ${a.name} extends PageActivity {}\n`).join('')}}
+${catalog.map((a) => `    public static class ${classOf(a)} extends PageActivity {}\n`).join('')}}
 `);
   write(path.join(dir, 'app/src/main/AndroidManifest.xml'), `${xmlHead('SavOffice: all the apps in one.')}<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -493,7 +499,7 @@ ${LOCATION_XML('the pages of ' + [...LOCATION].join(', '))}${BIOMETRIC}
 ${catalog.map((a) => `
         <!-- ${a.name} -->
         <activity
-                android:name=".Apps$${a.name}"
+                android:name=".Apps$${classOf(a)}"
                 android:exported="false"
                 android:label="${a.name}"
                 android:icon="@mipmap/app_${a.slug}"
@@ -569,6 +575,8 @@ public final class Suite {
     /** The apps that may be installed, each with its session: com.saverio.<one of these>. */
     static final String[] PACKAGES = {${[...catalog.map((a) => a.slug), HUB.slug].map(jstr).join(', ')}};
     public static final String[] NAMES = {${catalog.map((a) => jstr(a.name)).join(', ')}};
+    /** The class of each page in SavOffice (hub/: PageActivity): Apps.<this>, the name an app had before a rename. */
+    public static final String[] CLASSES = {${catalog.map((a) => jstr(classOf(a))).join(', ')}};
     public static final String[] SHORT_IT = {${catalog.map((a) => jstr(a.it?.short || a.name)).join(', ')}};
     public static final String[] SHORT_EN = {${catalog.map((a) => jstr(a.en?.short || a.name)).join(', ')}};
     public static final int[] PRIMARY = {${catalog.map((a) => '0xFF' + coloursOf(a).primary.slice(1)).join(', ')}};

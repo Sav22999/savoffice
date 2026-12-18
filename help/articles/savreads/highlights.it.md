@@ -43,7 +43,7 @@ Se la pagina è stata riletta e il testo è cambiato, SavReads ritrova le eviden
 La sezione [[icon:highlighter|Evidenziazioni]] del menu laterale mostra le evidenziazioni di tutti i tuoi articoli, le più recenti prima, con le note e il titolo dell’articolo. Premi il titolo per aprire l’articolo proprio in quel punto; con il clic destro puoi anche **Copia il passaggio**.
 
 > [!tip]
-> Vuoi le evidenziazioni in un quaderno? Usa **Appunti in SavNotes**: vedi [Mandare un articolo a SavTasks o SavNotes](help:savreads/send-to-apps).
+> Vuoi le evidenziazioni in un quaderno? Usa **Appunti in SavNotebooks**: vedi [Mandare un articolo a SavTasks o SavNotebooks](help:savreads/send-to-apps).
 
 > [!note]
 > Un articolo può avere fino a 2000 evidenziazioni. Gli articoli dei feed non si possono evidenziare: salvali prima con [[icon:bookmark-plus|Salva da leggere dopo]].

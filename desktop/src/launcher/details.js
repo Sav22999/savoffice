@@ -1622,9 +1622,9 @@ window.SAVOFFICE_DETAILS = {
                 ],
                 [
                     "savnotes",
-                    "Un diagramma entra in SavNotes dalla finestra «Inserisci media», e resta collegato.",
+                    "Un diagramma entra in SavNotebooks dalla finestra «Inserisci media», e resta collegato.",
                     [
-                        "Un diagramma entra in SavNotes dalla finestra «Inserisci media», e resta collegato"
+                        "Un diagramma entra in SavNotebooks dalla finestra «Inserisci media», e resta collegato"
                     ]
                 ],
                 [
@@ -1771,9 +1771,9 @@ window.SAVOFFICE_DETAILS = {
                 ],
                 [
                     "savnotes",
-                    "A diagram goes into SavNotes from the Insert media window, and stays linked.",
+                    "A diagram goes into SavNotebooks from the Insert media window, and stays linked.",
                     [
-                        "A diagram goes into SavNotes from the Insert media window, and stays linked"
+                        "A diagram goes into SavNotebooks from the Insert media window, and stays linked"
                     ]
                 ],
                 [
@@ -2087,9 +2087,9 @@ window.SAVOFFICE_DETAILS = {
                 ],
                 [
                     "savnotes",
-                    "Gli appunti a mano in SavNotes, il testo da consegnare qui.",
+                    "Gli appunti a mano in SavNotebooks, il testo da consegnare qui.",
                     [
-                        "Gli appunti a mano in SavNotes, il testo da consegnare qui"
+                        "Gli appunti a mano in SavNotebooks, il testo da consegnare qui"
                     ]
                 ],
                 [
@@ -2227,9 +2227,9 @@ window.SAVOFFICE_DETAILS = {
                 ],
                 [
                     "savnotes",
-                    "Handwritten notes in SavNotes, the text to hand in here.",
+                    "Handwritten notes in SavNotebooks, the text to hand in here.",
                     [
-                        "Handwritten notes in SavNotes, the text to hand in here"
+                        "Handwritten notes in SavNotebooks, the text to hand in here"
                     ]
                 ],
                 [
@@ -2423,9 +2423,9 @@ window.SAVOFFICE_DETAILS = {
                 ],
                 [
                     "savnotes",
-                    "Nuovi quaderni creati nel drive, aperti in SavNotes e risalvati qui.",
+                    "Nuovi quaderni creati nel drive, aperti in SavNotebooks e risalvati qui.",
                     [
-                        "Nuovi quaderni creati nel drive, aperti in SavNotes e risalvati qui"
+                        "Nuovi quaderni creati nel drive, aperti in SavNotebooks e risalvati qui"
                     ]
                 ],
                 [
@@ -2635,9 +2635,9 @@ window.SAVOFFICE_DETAILS = {
                 ],
                 [
                     "savnotes",
-                    "New notebooks created in the drive, opened in SavNotes and saved back here.",
+                    "New notebooks created in the drive, opened in SavNotebooks and saved back here.",
                     [
-                        "New notebooks created in the drive, opened in SavNotes and saved back here"
+                        "New notebooks created in the drive, opened in SavNotebooks and saved back here"
                     ]
                 ],
                 [
@@ -5182,9 +5182,9 @@ window.SAVOFFICE_DETAILS = {
                 ],
                 [
                     "savnotes",
-                    "Un grafico entra in SavNotes come immagine, dalla finestra «Inserisci media».",
+                    "Un grafico entra in SavNotebooks come immagine, dalla finestra «Inserisci media».",
                     [
-                        "Un grafico entra in SavNotes come immagine, dalla finestra «Inserisci media»"
+                        "Un grafico entra in SavNotebooks come immagine, dalla finestra «Inserisci media»"
                     ]
                 ],
                 [
@@ -5333,9 +5333,9 @@ window.SAVOFFICE_DETAILS = {
                 ],
                 [
                     "savnotes",
-                    "A chart goes into SavNotes as a picture, from the Insert media window.",
+                    "A chart goes into SavNotebooks as a picture, from the Insert media window.",
                     [
-                        "A chart goes into SavNotes as a picture, from the Insert media window"
+                        "A chart goes into SavNotebooks as a picture, from the Insert media window"
                     ]
                 ],
                 [
@@ -5651,7 +5651,7 @@ window.SAVOFFICE_DETAILS = {
                     "Stessi strumenti di scrittura a mano, ma su fogli di quaderno.",
                     [
                         "Stessi strumenti di scrittura a mano, ma su fogli di quaderno",
-                        "Una lavagna entra in SavNotes dalla finestra «Inserisci media», e resta collegata"
+                        "Una lavagna entra in SavNotebooks dalla finestra «Inserisci media», e resta collegata"
                     ]
                 ],
                 [
@@ -5797,7 +5797,7 @@ window.SAVOFFICE_DETAILS = {
                     "The same handwriting tools, but on notebook sheets.",
                     [
                         "The same handwriting tools, but on notebook sheets",
-                        "A board goes into SavNotes from the Insert media window, and stays linked"
+                        "A board goes into SavNotebooks from the Insert media window, and stays linked"
                     ]
                 ],
                 [

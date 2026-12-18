@@ -1,5 +1,5 @@
 /**
- * «Scan a document» for every app of SavOffice (SavNotes, SavPdfs…): photos taken with the camera (or chosen from the
+ * «Scan a document» for every app of SavOffice (SavNotebooks, SavPdfs…): photos taken with the camera (or chosen from the
  * gallery) become the clean pages of a document of one page or many. For each page: the edges of the sheet are found by
  * themselves (the largest bright shape on a darker background) and can be moved with the four corners; the picture is
  * straightened (perspective) and, as a document, made white with dark ink, or kept in grays, colour, black and white, with

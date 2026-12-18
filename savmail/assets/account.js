@@ -150,7 +150,7 @@ function letters() {
   return [list, invite, hello, invoice, photo];
 }
 /**
- * The first page, as in SavDocuments and SavNotes: a bar with the language and "Sign in", the title with the two buttons,
+ * The first page, as in SavDocuments and SavNotebooks: a bar with the language and "Sign in", the title with the two buttons,
  * a fan of small messages that open up and come forward under the pointer, six features and how it works.
  * Signing in and creating an account have a page of their own (#/signin, #/signup).
  */

@@ -24,7 +24,7 @@ Premi [[icon:download|Esporta OPML]]: scarichi i feed che segui, con le loro car
 
 ## Un solo articolo
 
-Per un articolo non c’è un export a sé: dal menu [[more]] puoi **Copia il link**, **Apri l’originale**, o mandare le evidenziazioni in SavNotes con **Appunti in SavNotes** (vedi [Mandare alle altre app](help:savreads/send-to-apps)).
+Per un articolo non c’è un export a sé: dal menu [[more]] puoi **Copia il link**, **Apri l’originale**, o mandare le evidenziazioni in SavNotebooks con **Appunti in SavNotebooks** (vedi [Mandare alle altre app](help:savreads/send-to-apps)).
 
 > [!tip]
 > Prima di [eliminare l’account](help:savoffice/delete-account), scarica un file .savrea: è l’unico modo per riavere la libreria in seguito.

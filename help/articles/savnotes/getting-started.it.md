@@ -1,12 +1,12 @@
 ---
-title: Iniziare con SavNotes
-summary: Cos’è SavNotes, come crei il primo quaderno e come scrivi a mano o a tastiera.
+title: Iniziare con SavNotebooks
+summary: Cos’è SavNotebooks, come crei il primo quaderno e come scrivi a mano o a tastiera.
 category: start
 order: 10
 keywords: quaderno, appunti, note, blocco note, OneNote, GoodNotes, Notability, primi passi
 ---
 
-SavNotes è l’app dei **quaderni** di SavOffice. Ogni quaderno ha la sua copertina e dentro dei **fogli veri**, tutti dello stesso formato (A4, A5, Lettera, quadrato o panoramico), a righe, a quadretti, a puntini o bianchi, del colore che preferisci.
+SavNotebooks è l’app dei **quaderni** di SavOffice. Ogni quaderno ha la sua copertina e dentro dei **fogli veri**, tutti dello stesso formato (A4, A5, Lettera, quadrato o panoramico), a righe, a quadretti, a puntini o bianchi, del colore che preferisci.
 
 Su ogni foglio puoi scrivere in due modi:
 
@@ -15,11 +15,11 @@ Su ogni foglio puoi scrivere in due modi:
 
 Tutto si salva da solo nel tuo account di SavOffice: ritrovi i quaderni su ogni dispositivo.
 
-![La home di SavNotes con i quaderni](shot:savnotes/d2.jpg "La home: in alto le carte per iniziare un quaderno, sotto i tuoi quaderni come copertine")
+![La home di SavNotebooks con i quaderni](shot:savnotes/d2.jpg "La home: in alto le carte per iniziare un quaderno, sotto i tuoi quaderni come copertine")
 
 ## Creare il primo quaderno
 
-1. Apri [SavNotes](app:savnotes) e accedi con il tuo account di SavOffice (vedi [Accedere](help:savoffice/sign-in)).
+1. Apri [SavNotebooks](app:savnotes) e accedi con il tuo account di SavOffice (vedi [Accedere](help:savoffice/sign-in)).
 2. Nel riquadro **Inizia un quaderno** premi una carta, per esempio **Righe** o **Quadretti**: il quaderno si apre subito.
 3. Per scegliere anche titolo, copertina e formato, premi [[new]] in alto a sinistra (o **Tutti i modelli**): vedi [Creare un nuovo quaderno](help:savnotes/new-notebook).
 
@@ -41,4 +41,4 @@ Tutto si salva da solo nel tuo account di SavOffice: ritrovi i quaderni su ogni 
 - [Fare un giro nella home](help:savnotes/home-screen) e [nel quaderno aperto](help:savnotes/editor-tour).
 - [Scrivere a mano](help:savnotes/write-by-hand) e [scrivere a tastiera](help:savnotes/type-text).
 - [Aggiungere e riordinare i fogli](help:savnotes/sheets) e [cambiare la carta](help:savnotes/paper).
-- Vuoi solo provare? [Usare SavNotes senza account](help:savnotes/guest-mode).
+- Vuoi solo provare? [Usare SavNotebooks senza account](help:savnotes/guest-mode).

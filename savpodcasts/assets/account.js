@@ -1,4 +1,4 @@
-/** Accounts (the same of SavSchedules, SavCalendar and SavNotes: one account, one session for all): preferences, signing in, the first page. */
+/** Accounts (the same of SavSchedules, SavCalendar and SavNotebooks: one account, one session for all): preferences, signing in, the first page. */
 import { btn, confirm, dialog, drop, errText, fail, h, icon, primary, put, segmented, select, toast, toggle, face, empty, K } from './ui.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
@@ -146,7 +146,7 @@ function covers() {
   return [talk, story, sci, news, night];
 }
 /**
- * The first page, as in SavDocuments and SavNotes: a bar with the language and "Sign in", the title with the two
+ * The first page, as in SavDocuments and SavNotebooks: a bar with the language and "Sign in", the title with the two
  * buttons, a fan of covers that open up and come forward under the pointer, six features and how it works.
  * Signing in and creating an account have a page of their own (#/signin, #/signup).
  */

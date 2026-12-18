@@ -18,10 +18,16 @@ REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner)
 # repository itself holds at most 100 secrets)
 WHERE=(--repo "$REPO" --env "${SECRETS_ENV:-savoffice-android}")
 
-# app folder in this repository → its subfolder in the keys folder
+# the name an app had before a rename, whose folder of keys may still be called so (SavNotebooks was SavNotes)
+former() { case "$1" in savnotes) echo SavNotes ;; esac; }
+# app folder in this repository → its subfolder in the keys folder (<Name>, or its former name when only that one is there)
 folder() {
+  local n o
   case "$1" in
-    sav*) grep -o '<string name="app_name"[^>]*>[^<]*' "mobile/android/$1/app/src/main/res/values/strings.xml" 2>/dev/null | sed 's/.*>//' ;;
+    sav*) n=$(grep -o '<string name="app_name"[^>]*>[^<]*' "mobile/android/$1/app/src/main/res/values/strings.xml" 2>/dev/null | sed 's/.*>//')
+          o=$(former "$1")
+          if [ ! -d "$KEYS/$n" ] && [ -n "$o" ] && [ -d "$KEYS/$o" ]; then n=$o; fi
+          echo "$n" ;;
     *) echo "" ;;
   esac
 }

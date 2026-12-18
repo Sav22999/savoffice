@@ -34,7 +34,7 @@ The results you save in SavDrive go into the **SavConverter** folder: from there
 
 ## The same converters as the apps
 
-SavConverter reads and writes the files as the apps that make them: SavDocuments and SavBooks for documents, SavPresentations for presentations, SavSpreadsheets for spreadsheets, SavContacts and SavCalendar for contacts and calendars, SavWhiteboard, SavDiagrams, SavNotes and SavTasks for their files. So a result opens in its app as if the app had made it.
+SavConverter reads and writes the files as the apps that make them: SavDocuments and SavBooks for documents, SavPresentations for presentations, SavSpreadsheets for spreadsheets, SavContacts and SavCalendar for contacts and calendars, SavWhiteboard, SavDiagrams, SavNotebooks and SavTasks for their files. So a result opens in its app as if the app had made it.
 
 > [!note]
 > Without an account SavDrive cannot be reached from here: the files come from the device and the results are downloaded ([Use SavConverter without an account](help:savconverter/without-account)).

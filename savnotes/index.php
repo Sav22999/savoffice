@@ -1,5 +1,5 @@
 <?php
-/** SavNotes — entry point: the app, all in assets/app.js. API: api/. */
+/** SavNotebooks — entry point: the app, all in assets/app.js. API: api/. */
 
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/include/maintenance-gate.php'; // SavOffice in maintenance: its page, before anything else
@@ -14,7 +14,7 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-    <title>SavNotes</title>
+    <title>SavNotebooks</title>
 <?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savnotes'); ?>
     <meta name="description" content="Free, open digital notebooks: notebooks of sheets with squares, lines or dots, written by hand with pen, pencil and highlighter, or typed as a document. Part of SavOffice.">
     <meta name="theme-color" content="#8c6a3c">
@@ -31,7 +31,7 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
 </head>
 <body>
 <div id="app">
-    <noscript>SavNotes needs JavaScript.</noscript>
+    <noscript>SavNotebooks needs JavaScript.</noscript>
 </div>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>
 <script defer src="<?= $v('../assets/savoffice/savoffice.js') ?>"></script>

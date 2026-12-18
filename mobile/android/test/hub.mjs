@@ -10,8 +10,8 @@
  *   5. Android offers SavOffice for the files of each app;
  *   6. the camera: only for the pages of SavAuthenticator;
  *   7. the process of the pages stops: the app stays, and the page comes back;
- *   8. (--alone) SavNotes installed on its own: it alone is offered for its files and links, and SavOffice again once it is
- *      removed. It is installed and REMOVED by the test: use a device where SavNotes is not installed.
+ *   8. (--alone) SavNotebooks installed on its own: it alone is offered for its files and links, and SavOffice again once it is
+ *      removed. It is installed and REMOVED by the test: use a device where SavNotebooks is not installed.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,6 +28,8 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 const PKG = 'com.saverio.savoffice', SITE = 'https://www.savoffice.eu';
 const APPS = JSON.parse(fs.readFileSync(path.join(HERE, '../../../desktop/src/catalog.json'), 'utf8'));
 const NAME = Object.fromEntries(APPS.map((a) => [a.slug, a.name]));
+// the class of a page in SavOffice: CLASS of generate.mjs (SavNotebooks was SavNotes)
+const CLASS = (a) => ({ savnotes: 'SavNotes' })[a.slug] || a.name;
 fs.mkdirSync(OUT, { recursive: true });
 const results = [];
 const step = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? '✓' : '✗'} ${name}${detail ? ' — ' + detail : ''}`); };
@@ -47,17 +49,18 @@ stop();
 grid();
 await sleep(1500);
 shot('grid');
-if (runs(1)) for (const { slug, name } of APPS) {
+if (runs(1)) for (const app of APPS) {
+  const { slug, name } = app;
   await safe(`1 ${slug} opens`, async () => {
     link(slug);
-    const now = await inFront(`Apps$${name}`);
+    const now = await inFront(`Apps$${CLASS(app)}`);
     const p = await page(slug);
     await ready(p, slug);
     const i = await p.eval(`return { seen: SavOfficeDesktop.installedNow().length, ua: navigator.userAgent.includes(' ${name}App/Android SavOffice/Android'), own: !!window['${name}Android'], lq: typeof launchQueue?.setConsumer }`);
     p.close();
     await sleep(1200);
     shot(`1-${slug}`);
-    step(`1 ${slug} opens`, now.endsWith(`Apps$${name}`) && i.seen === APPS.length && i.ua && i.own && i.lq === 'function', JSON.stringify(i));
+    step(`1 ${slug} opens`, now.endsWith(`Apps$${CLASS(app)}`) && i.seen === APPS.length && i.ua && i.own && i.lq === 'function', JSON.stringify(i));
   });
 }
 if (runs(1)) {
@@ -187,19 +190,19 @@ if (runs(7)) await safe('7 the pages stop', async () => {
 
 // ---------------------------------------------------------------- 8. an app installed on its own too
 if (ALONE && runs(8)) await safe('8 savnotes on its own', async () => {
-  if (shell('pm', 'list', 'packages', 'com.saverio.savnotes').includes('savnotes')) throw new Error('SavNotes is already installed on this device: not touched');
+  if (shell('pm', 'list', 'packages', 'com.saverio.savnotes').includes('savnotes')) throw new Error('SavNotebooks is already installed on this device: not touched');
   adb('install', ALONE);
   try {
     link('savnotes'); // before SavOffice has looked: the link already goes to the app
-    step('8 a link given to SavOffice goes on to SavNotes', (await inFront('com.saverio.savnotes/.MainActivity')).startsWith('com.saverio.savnotes/'), top());
+    step('8 a link given to SavOffice goes on to SavNotebooks', (await inFront('com.saverio.savnotes/.MainActivity')).startsWith('com.saverio.savnotes/'), top());
     grid(); await sleep(2000);
     const got = offered('savnot', 'application/octet-stream');
-    step('8 its files are offered once, by SavNotes', got.includes('own:savnotes') && !got.includes('hub:savnotes'), got.join(' '));
+    step('8 its files are offered once, by SavNotebooks', got.includes('own:savnotes') && !got.includes('hub:savnotes'), got.join(' '));
     shell('input', 'keyevent', 'KEYCODE_HOME');
   } finally { adb('uninstall', 'com.saverio.savnotes'); }
   await sleep(3000);
   const back = offered('savnot', 'application/octet-stream');
-  step('8 SavNotes removed: SavOffice is offered again', back.includes('hub:savnotes'), back.join(' '));
+  step('8 SavNotebooks removed: SavOffice is offered again', back.includes('hub:savnotes'), back.join(' '));
 });
 
 stop();

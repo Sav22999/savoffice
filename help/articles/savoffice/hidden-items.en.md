@@ -29,4 +29,4 @@ A message confirms it, with [[undo]] to go back at once.
 - It holds only for you: the other people see it as before.
 - The choice is in your account, so you find it on every device.
 
-It is in SavDocuments, SavSpreadsheets, SavPresentations, SavPdfs, SavBooks, SavNotes, SavWhiteboard, SavDiagrams, SavForms, SavSchedules and SavSplits.
+It is in SavDocuments, SavSpreadsheets, SavPresentations, SavPdfs, SavBooks, SavNotebooks, SavWhiteboard, SavDiagrams, SavForms, SavSchedules and SavSplits.

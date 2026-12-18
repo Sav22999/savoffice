@@ -106,7 +106,7 @@ SavOffice opened in their app. <https://www.savoffice.eu/savdrive/>
   `../<app>/?savdrive=<id>`: `../assets/savoffice/savoffice.js` (`SavOffice.fromDrive`) reads the file from
   `api/?r=file.get` (same site, the cookie of SavDrive) and gives it to the app as a file opened from the device. The app
   keeps it in its own account.
-- **Saving back**: each editor (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavWhiteboard, SavNotes) tells
+- **Saving back**: each editor (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavWhiteboard, SavNotebooks) tells
   `SavOffice.exporter({key, make})` which document is open and how to make its file. A cloud button next to the grid of the
   apps (and in ⌘J) saves it into SavDrive: over the file it was opened from (`upload.start` with `replace`: same id, name,
   folder, star and link; the space counts only the difference), or as a new file in My drive, which is then remembered

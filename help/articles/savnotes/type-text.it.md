@@ -60,7 +60,7 @@ Se premi [[key:Backspace]] proprio all’inizio di un foglio, il primo paragrafo
 
 ## Incollare
 
-Il testo incollato tiene solo ciò che SavNotes sa mostrare (titoli, grassetto, elenchi, colori, link…); il resto della formattazione viene tolto. Un’immagine incollata diventa un’immagine sul foglio.
+Il testo incollato tiene solo ciò che SavNotebooks sa mostrare (titoli, grassetto, elenchi, colori, link…); il resto della formattazione viene tolto. Un’immagine incollata diventa un’immagine sul foglio.
 
 > [!note]
 > Nel modo Tastiera [[undo]] e [[redo]] usano la cronologia del browser, che riguarda solo il testo.

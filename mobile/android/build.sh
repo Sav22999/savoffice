@@ -30,10 +30,14 @@ if [ "$kind" = release ]; then
   trap 'rm -rf "$SECRET_DIR"' EXIT
 fi
 field() { awk -v k="$2" '{ i=index($0,":"); if (i && tolower(substr($0,1,i-1))==k) { v=substr($0,i+1); gsub(/^[ \t]+|[ \t\r]+$/,"",v); print v; exit } }' "$1"; }
+# the name an app had before a rename, whose folder of keys may still be called so (SavNotebooks was SavNotes)
+former() { case "$1" in savnotes) echo SavNotes ;; esac; }
 signing() { # $1 app → -Pkeystore=<temporary properties>
-  local name dir props
+  local name dir props old
   name=$(grep -o '<string name="app_name"[^>]*>[^<]*' "$1/app/src/main/res/values/strings.xml" | sed 's/.*>//')
   dir="$SAVOFFICE_KEYS/$name"
+  old=$(former "$1")
+  if [ ! -d "$dir" ] && [ -n "$old" ] && [ -d "$SAVOFFICE_KEYS/$old" ]; then dir="$SAVOFFICE_KEYS/$old"; fi
   [ -f "$dir/$1.jks" ] && [ -f "$dir/$1.txt" ] || { echo "no key for $1 in $dir" >&2; return 1; }
   props="$SECRET_DIR/$1.properties"
   ( umask 077; printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$dir/$1.jks" "$(field "$dir/$1.txt" 'password key')" "$(field "$dir/$1.txt" 'key-alias')" "$(field "$dir/$1.txt" 'password key-alias')" > "$props" )

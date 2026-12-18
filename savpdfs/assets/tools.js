@@ -530,7 +530,7 @@ const hand = (app, blob, name) => window.SavOffice?.handTo?.(app, blob, name);
 /** A long work: a message while it runs (the window of the other app opens when it is done). */
 async function working(fn) { const n = toast(t('tl_working'), 'neutral', { duration: 0 }); try { return await fn(); } finally { unToast(n); } }
 
-/** Into SavNotes: each page a sheet of a notebook (the page as a picture on a blank paper), to write on it by hand. */
+/** Into SavNotebooks: each page a sheet of a notebook (the page as a picture on a blank paper), to write on it by hand. */
 async function toNotes() {
   const [p] = await one(t('tl_tonotes'));
   if (!p) return;

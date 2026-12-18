@@ -35,7 +35,7 @@ iCalendar (`.ics`) e i file di SavCalendar (`.savcal`) diventano iCalendar, CSV 
 | Una lavagna di SavWhiteboard (`.savwhi`) | PNG, JPG, WebP o SVG (**Ciò che è disegnato, come immagine**); PDF (**Una pagina grande quanto il disegno**); un diagramma `.savdia` (**Forme e frecce diventano un diagramma**) |
 | Un diagramma di SavDiagrams (`.savdia`) | PNG, JPG, WebP, SVG o PDF |
 | Un file draw.io (`.drawio`) | un diagramma `.savdia`, oppure PNG, JPG, WebP, SVG o PDF |
-| Un quaderno di SavNotes (`.savnot`) | PDF (**Ogni foglio una pagina, così com’è disegnato**); PNG, JPG o WebP (**Ogni foglio come immagine**) |
+| Un quaderno di SavNotebooks (`.savnot`) | PDF (**Ogni foglio una pagina, così com’è disegnato**); PNG, JPG o WebP (**Ogni foglio come immagine**) |
 
 Una lavagna vuota dice **In questo file non c’è niente di disegnato.**; una lavagna senza forme, testi o frecce non diventa un diagramma.
 
@@ -48,4 +48,4 @@ Un file senza attività dice **In questo file non c’è nessuna attività.**
 
 ## Aprire il risultato
 
-**Apri in…** apre il risultato nella sua app: SavContacts, SavCalendar, SavWhiteboard, SavDiagrams, SavNotes o SavTasks ([SavConverter e le altre app](help:savconverter/other-apps)).
+**Apri in…** apre il risultato nella sua app: SavContacts, SavCalendar, SavWhiteboard, SavDiagrams, SavNotebooks o SavTasks ([SavConverter e le altre app](help:savconverter/other-apps)).

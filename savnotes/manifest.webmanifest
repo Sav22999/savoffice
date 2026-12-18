@@ -1,6 +1,6 @@
 {
-  "name": "SavNotes",
-  "short_name": "SavNotes",
+  "name": "SavNotebooks",
+  "short_name": "SavNotebooks",
   "description": "Free, open notebooks: write by hand on squares, lines or dots, or type as in a document, on sheets of a fixed size. Part of SavOffice.",
   "id": "./",
   "start_url": "./",

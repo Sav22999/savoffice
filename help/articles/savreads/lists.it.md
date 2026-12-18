@@ -40,7 +40,7 @@ Dal [[more]] della riga, dal clic destro (sul telefono, pressione lunga) o dal [
 - [[icon:star|Preferito]] / **Togli dai preferiti**, [[archive]] / **Rimetti da leggere**;
 - [[icon:tag|Tag]]: vedi [I tag](help:savreads/tags);
 - [[rename]]: cambia il titolo dell’articolo;
-- **Leggilo come attività in SavTasks** e **Appunti in SavNotes** (vedi [Mandare alle altre app](help:savreads/send-to-apps));
+- **Leggilo come attività in SavTasks** e **Appunti in SavNotebooks** (vedi [Mandare alle altre app](help:savreads/send-to-apps));
 - [[icon:trash-2|Elimina]].
 
 > [!warning]

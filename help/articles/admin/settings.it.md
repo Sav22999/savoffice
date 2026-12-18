@@ -49,7 +49,7 @@ Gli amministratori vedono di chi è un contenuto e quanto è grande, mai cosa co
 
 Ogni app ha anche il **Registro**: cosa hanno fatto gli amministratori in quell’app (guardato, sospeso, riattivato, deciso una segnalazione…), chi e quando. Tiene gli ultimi 7 giorni: le righe più vecchie si cancellano da sole. Blocchi e sblocchi degli account finiscono invece nella **Cronologia** di [Utenti](help:admin/users), anche loro per 7 giorni.
 
-Nell’elenco ci sono tutte le app della suite. Quelle senza un’amministrazione propria (per esempio SavCalendar, SavNotes, SavTasks) hanno solo la **Panoramica**, con quanti account le hanno usate e quante cose contengono, mai cosa: e il **Registro**.
+Nell’elenco ci sono tutte le app della suite. Quelle senza un’amministrazione propria (per esempio SavCalendar, SavNotebooks, SavTasks) hanno solo la **Panoramica**, con quanti account le hanno usate e quante cose contengono, mai cosa: e il **Registro**.
 
 ### SavDrive
 

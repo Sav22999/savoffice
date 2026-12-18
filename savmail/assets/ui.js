@@ -1,4 +1,4 @@
-/** Helpers of the interface (the same as SavNotes). Every control is a SavComponent; what is composed here is made of them. */
+/** Helpers of the interface (the same as SavNotebooks). Every control is a SavComponent; what is composed here is made of them. */
 import { has, t } from './i18n.js';
 import { svg } from './icons.js';
 

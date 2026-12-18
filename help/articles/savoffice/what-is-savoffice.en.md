@@ -18,7 +18,7 @@ SavOffice is a complete office made of separate apps that work together: documen
 | Files, photos, conversions and compression | SavDrive, SavPhotos, SavConverter, SavCompresser |
 | Getting organised | SavCalendar, SavTasks, SavSchedules, SavContacts, SavSplits |
 | Communicating | SavMail, SavNewsletters, SavForms |
-| Drawing and thinking | SavWhiteboard, SavDiagrams, SavNotes |
+| Drawing and thinking | SavWhiteboard, SavDiagrams, SavNotebooks |
 | Reading and listening | SavReads, SavPodcasts |
 | Protecting your accounts | SavAuthenticator |
 | Keeping a diary | SavDiary |

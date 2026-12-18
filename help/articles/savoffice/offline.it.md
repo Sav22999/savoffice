@@ -13,7 +13,7 @@ Le app di SavOffice ricordano quello che hai visto l’ultima volta e si aprono 
 | Senza connessione | App |
 |---|---|
 | **Si crea e si modifica tutto** | SavDocuments, SavSpreadsheets, SavPresentations, SavBooks |
-| **Le modifiche aspettano la rete** | SavCalendar, SavTasks, SavNotes, SavDiagrams, SavWhiteboard, SavSplits |
+| **Le modifiche aspettano la rete** | SavCalendar, SavTasks, SavNotebooks, SavDiagrams, SavWhiteboard, SavSplits |
 | **Si legge quello già aperto** | SavDrive, SavPhotos, SavPdfs, SavContacts, SavForms, SavSchedules, SavNewsletters, SavReads, SavPodcasts, SavDiary |
 | **I codici funzionano, le modifiche aspettano la rete** | SavAuthenticator: i codici di verifica si generano sul dispositivo anche offline; si aggiungono e si modificano solo con la rete |
 | **Si converte e si comprime nel browser** | SavConverter e SavCompresser: i file si convertono e si comprimono anche offline, una volta scaricati i motori di video, audio e OCR; SavDrive aspetta la rete |

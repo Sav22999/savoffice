@@ -4,7 +4,7 @@ Free, open podcast player, part of **SavOffice**. Podcasts come from their own *
 catalogues** (fyyd.de, or Podcast Index with its free keys) or added by the address of the feed; never from the
 directories of the big platforms. Follow podcasts, the new episodes in one list, a queue in your order, starred episodes
 and history; the position follows you on every device. The same account as **SavSchedules**, **SavCalendar** and
-**SavNotes**. <https://www.savoffice.eu/savpodcasts/>
+**SavNotebooks**. <https://www.savoffice.eu/savpodcasts/>
 
 > **Public**: listed in SavOffice and in the portal, open to search engines (see [Going public](#going-public)).
 
@@ -64,7 +64,7 @@ and history; the position follows you on every device. The same account as **Sav
 4. `cache/` must be writable by PHP (otherwise the temporary folder is used).
 
 The session is shared with every app of SavOffice through `SUITE_APPS` in `../identity/suite.php` (read by the `lib/bootstrap.php` of each app),
-SavCalendar, SavTasks, SavForms, SavWhiteboard and SavNotes, which include `savpodcasts`.
+SavCalendar, SavTasks, SavForms, SavWhiteboard and SavNotebooks, which include `savpodcasts`.
 
 ## Going public
 

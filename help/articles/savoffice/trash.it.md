@@ -6,7 +6,7 @@ order: 10
 keywords: cestino, elimina, ripristina, recupera, svuota il cestino, elimina per sempre, 30 giorni
 ---
 
-Nelle app che conservano documenti, file o elementi (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavPdfs, SavDrive, SavCalendar, SavContacts, SavSchedules, SavNotes…) quello che elimini non sparisce subito: va nel [[trash]] di quell’app.
+Nelle app che conservano documenti, file o elementi (SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavPdfs, SavDrive, SavCalendar, SavContacts, SavSchedules, SavNotebooks…) quello che elimini non sparisce subito: va nel [[trash]] di quell’app.
 
 ## Mettere nel cestino
 

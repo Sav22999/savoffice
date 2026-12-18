@@ -1,5 +1,5 @@
 ---
-title: SavNotes keyboard shortcuts
+title: SavNotebooks keyboard shortcuts
 summary: Every key of the notebook: the tools, typing, the zoom and the sheets.
 category: interface
 order: 30

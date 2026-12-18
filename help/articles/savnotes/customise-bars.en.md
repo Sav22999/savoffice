@@ -6,7 +6,7 @@ order: 30
 keywords: customise, bar, buttons, tools, order, toolbar
 ---
 
-SavNotes has three bars you can customise:
+SavNotebooks has three bars you can customise:
 
 - **Title bar**: [[undo]], [[redo]], [[icon:notebook|Paper]], [[download]];
 - **Toolbar** (the **By hand** way): Select, Move the sheets, Pen, Pencil, Highlighter, Eraser, Shapes, Picture (and Scan on phones and tablets);

@@ -10,7 +10,7 @@
 - insert-media: The window Insert media: The window Insert media opened from a notebook (asked by pictures-and-scans)
 - scan: Scanning a document: The scan: the corners of the sheet and the look of the page (asked by pictures-and-scans)
 - selection-bar: The bar of the selection: An item selected with its handles and, above the bar, its options (asked by select-and-move)
-- settings-notebooks: The settings of SavNotes: The Settings page, section Notebooks (asked by settings)
+- settings-notebooks: The settings of SavNotebooks: The Settings page, section Notebooks (asked by settings)
 - shape-options: The options of the shapes: The options of the shapes: the kind, the colours, the size, the fill and the dashes (asked by shapes)
 - sheet-menu: The menu of a sheet: The ⋮ menu of a small sheet in the panel Sheets (asked by sheets)
 - tags-dialog: The window of the tags: The window Tags with the tags of the notebook (asked by tags)

@@ -97,14 +97,14 @@ const T = {
   download: ["Download","Scarica"]
   ,
 
-  // accounts and settings of SavNotes
+  // accounts and settings of SavNotebooks
   name_t: ['Shown on your account, in every app of SavOffice that uses it.', 'Compare sul tuo account, in ogni app di SavOffice che lo usa.'],
   settings_t: ['They apply to this account on every device.', 'Valgono per questo account su ogni dispositivo.'],
-  your_data_t: ['Download or delete what SavNotes keeps.', 'Scarica o elimina quello che SavNotes conserva.'],
+  your_data_t: ['Download or delete what SavNotebooks keeps.', 'Scarica o elimina quello che SavNotebooks conserva.'],
   export_data_t: ['All your notebooks, in one file. Polls, slots and calendars are downloaded from their apps.', 'Tutti i tuoi quaderni, in un file. Sondaggi, posti e calendari si scaricano dalle loro app.'],
   delete_account_text: ['The account is the same in every app of SavOffice: deleting it deletes it in all of them, for good, with everything it has there (documents, files, calendars, polls…), also for the people you shared them with.', 'L’account è lo stesso in tutte le app di SavOffice: eliminarlo lo elimina in tutte, per sempre, con tutto quello che contiene (documenti, file, calendari, sondaggi…), anche per le persone con cui li hai condivisi.'],
   shared_account: ['This is your SavOffice account: name, password and ways to sign in are the same in every SavOffice app.', 'Questo è il tuo account di SavOffice: nome, password e modi per entrare sono gli stessi in tutte le app di SavOffice.'],
-  changelog_t: ['The versions of SavNotes and what changed in each. This is version {v}.', 'Le versioni di SavNotes e cosa è cambiato in ognuna. Questa è la versione {v}.'],
+  changelog_t: ['The versions of SavNotebooks and what changed in each. This is version {v}.', 'Le versioni di SavNotebooks e cosa è cambiato in ognuna. Questa è la versione {v}.'],
   err_not_found: ['This notebook does not exist, or it is not yours.', 'Questo quaderno non esiste, o non è tuo.'],
   err_notebook_big: ['The notebook is too big to be saved: remove some pictures, or start a new notebook.', 'Il quaderno è troppo grande per essere salvato: togli qualche immagine, o inizia un nuovo quaderno.'],
   err_too_many: ['You have reached the most notebooks (2000): empty the trash.', 'Hai raggiunto il massimo di quaderni (2000): svuota il cestino.'],
@@ -200,7 +200,7 @@ const T = {
   obj_gone: ['The original cannot be reached any more (deleted or not shared with you): the picture stays as it is', 'L’originale non è più raggiungibile (eliminato o non più condiviso con te): l’immagine resta com’è'],
   duplicate_sel: ['Duplicate', 'Duplica'], cut_sel: ['Cut', 'Taglia'], delete_sel: ['Delete', 'Elimina'], front: ['Bring to front', 'Porta in primo piano'], back: ['Send to back', 'Porta in fondo'], copy_sel: ['Copy', 'Copia'], paste: ['Paste', 'Incolla'], select_all: ['Select all', 'Seleziona tutto'],
   clear_sheet: ['Clear the sheet', 'Pulisci il foglio'], clear_sheet_t: ['Everything written on this sheet will be removed.', 'Tutto ciò che è scritto su questo foglio verrà rimosso.'], clear: ['Clear', 'Pulisci'],
-  save_savnot: ['SavNotes file (.savnot)', 'File SavNotes (.savnot)'], save_pdf: ['Print or PDF', 'Stampa o PDF'], save_png: ['This sheet as a picture (.png)', 'Questo foglio come immagine (.png)'],
+  save_savnot: ['SavNotebooks file (.savnot)', 'File SavNotebooks (.savnot)'], save_pdf: ['Print or PDF', 'Stampa o PDF'], save_png: ['This sheet as a picture (.png)', 'Questo foglio come immagine (.png)'],
   insert_image: ['Insert a picture', 'Inserisci un’immagine'], shortcuts: ['Keyboard shortcuts', 'Scorciatoie da tastiera'],
   hint_pan: ['Two fingers or the middle button: scroll. Ctrl + wheel or pinch: zoom.', 'Due dita o tasto centrale: scorri. Ctrl + rotellina o pizzico: ingrandisci.'],
   hint_md: ['At the start of a line: "- " list, "1. " numbers, "[] " checklist, "# " title, "> " quote.', 'All’inizio di una riga: «- » elenco, «1. » numeri, «[] » lista di controllo, «# » titolo, «> » citazione.'],

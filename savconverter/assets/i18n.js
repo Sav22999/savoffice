@@ -392,7 +392,7 @@ const T = {
   k_subs: ['Subtitles', 'Sottotitoli'],
   k_subs_t: ['SRT, WebVTT, ASS and YouTube, one into another, or to plain text.', 'SRT, WebVTT, ASS e YouTube, l’uno nell’altro, o in testo semplice.'],
   k_drawings: ['Drawings and notes', 'Disegni e appunti'],
-  k_drawings_t: ['SavWhiteboard, SavDiagrams, draw.io and SavNotes to pictures, SVG or PDF.', 'SavWhiteboard, SavDiagrams, draw.io e SavNotes in immagini, SVG o PDF.'],
+  k_drawings_t: ['SavWhiteboard, SavDiagrams, draw.io and SavNotebooks to pictures, SVG or PDF.', 'SavWhiteboard, SavDiagrams, draw.io e SavNotebooks in immagini, SVG o PDF.'],
   k_organise: ['Contacts, calendars and tasks', 'Contatti, calendari e attività'],
   k_organise_t: ['vCard, iCalendar and the files of SavContacts, SavCalendar and SavTasks, to CSV and back.', 'vCard, iCalendar e i file di SavContacts, SavCalendar e SavTasks, in CSV e viceversa.'],
   merge: ['Join the pictures into one file', 'Unisci le immagini in un solo file'],

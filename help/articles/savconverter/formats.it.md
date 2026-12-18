@@ -28,7 +28,7 @@ Nel menu accanto a un file ci sono solo i formati che quel file può diventare, 
 | **Calendari**: iCalendar, `.savcal` | iCalendar, CSV, `.savcal` |
 | **SavWhiteboard** (`.savwhi`) | PNG, JPG, WebP, SVG, PDF; `.savdia` |
 | **SavDiagrams** (`.savdia`) e **draw.io** | PNG, JPG, WebP, SVG, PDF; un file draw.io anche `.savdia` |
-| **SavNotes** (`.savnot`) | PDF; PNG, JPG, WebP (ogni foglio) |
+| **SavNotebooks** (`.savnot`) | PDF; PNG, JPG, WebP (ogni foglio) |
 | **SavTasks** (`.savtas`) | CSV, Markdown, TXT |
 
 Un file non diventa il suo stesso formato: per esempio un MP4 non si converte in MP4. L’unica eccezione è il **PDF con testo ricercabile**, che aggiunge il testo letto con l’OCR alle stesse pagine.

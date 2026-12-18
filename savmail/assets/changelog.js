@@ -1,4 +1,4 @@
-/** What's new: the versions of SavNotes and what changed in each, newest first. The version in the footer leads here; no account needed. */
+/** What's new: the versions of SavNotebooks and what changed in each, newest first. The version in the footer leads here; no account needed. */
 import { btn, h, put } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S } from './store.js';

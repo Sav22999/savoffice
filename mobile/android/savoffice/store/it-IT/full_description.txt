@@ -22,7 +22,7 @@ Le app:
 • SavForms: moduli
 • SavMail: posta
 • SavNewsletters: newsletter
-• SavNotes: quaderni
+• SavNotebooks: quaderni
 • SavPdfs: PDF
 • SavPhotos: foto e video
 • SavPodcasts: podcast

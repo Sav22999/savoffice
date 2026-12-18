@@ -1439,10 +1439,10 @@ export async function notebookScreen(root, id) {
 
   const titleIn = h('sav-input.dtitle', { value: title, maxlength: 160, size: 'sm', 'aria-label': t('rename'), spellcheck: 'false' });
   titleIn.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') titleIn.blur(); });
-  titleIn.addEventListener('change', () => { const v = titleIn.value.trim(); if (!v) { titleIn.value = title; return; } if (v === title) return; title = v; titleDirty = true; document.title = title + ' – SavNotes'; queueSave(300); });
+  titleIn.addEventListener('change', () => { const v = titleIn.value.trim(); if (!v) { titleIn.value = title; return; } if (v === title) return; title = v; titleDirty = true; document.title = title + ' – SavNotebooks'; queueSave(300); });
 
   // the title bar: back, the logo, the sheets and the title on the left, ⋮ and the account on the right (always); between them the list
-  const backB = iconBtn('arrow-left', t('back_home'), () => go('#/'), { kbd: '' }), brandA = h('a.wbrand.mhide', { href: '#/', title: 'SavNotes' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), titleEl = h('div.wtitle', titleIn), accountEl = h('span.mhide', userMenu());
+  const backB = iconBtn('arrow-left', t('back_home'), () => go('#/'), { kbd: '' }), brandA = h('a.wbrand.mhide', { href: '#/', title: 'SavNotebooks' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), titleEl = h('div.wtitle', titleIn), accountEl = h('span.mhide', userMenu());
   const T2 = { undo: undoB, redo: redoB, paper: h('span.mhide', paperPop), download: h('span.mhide', downloadB) };
   const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['paper', 'notebook', t('sheet_paper')], ['download', 'download', t('download_as')]];
   const TITLE_DEF = ['~', 'undo', 'redo', '|', 'paper', 'download'];
@@ -1467,10 +1467,10 @@ export async function notebookScreen(root, id) {
   commands([t('tools'), TOOLS.map(([k, ic, key]) => [ic, t('tool_' + k), () => setTool(k), key])],
     [t('more_tools'), [['undo-2', t('undo'), () => undo(), 'Mod+Z'], ['redo-2', t('redo'), () => redo(), 'Mod+Shift+Z'], ['notebook', t('sheet_paper'), () => paperB.button.click()], ...asCmd(moreList())]],
     [t('download_as'), asCmd(dlList)]);
-  document.title = title + ' – SavNotes';
+  document.title = title + ' – SavNotebooks';
   setStatus('saved');
   // a guest: the bar that invites to an account; signing in from it brings this notebook along (SavOffice.guest)
-  if (guest) window.SavOffice?.guest?.start?.({ app: 'SavNotes', exportNow: async () => { const b = whole(), f = await import('./files.js'); return { blob: await f.makeSavnot(b), name: f.fileName(b.title, 'savnot') }; }, signIn: () => { location.hash = '#/signin'; }, signUp: () => { location.hash = '#/signup'; }, dirty: () => guestDirty || pending() });
+  if (guest) window.SavOffice?.guest?.start?.({ app: 'SavNotebooks', exportNow: async () => { const b = whole(), f = await import('./files.js'); return { blob: await f.makeSavnot(b), name: f.fileName(b.title, 'savnot') }; }, signIn: () => { location.hash = '#/signin'; }, signUp: () => { location.hash = '#/signup'; }, dirty: () => guestDirty || pending() });
 
   function shortcuts() {
     const row = (k, l) => h('div.kb', h('span', l), h('kbd', K(k)));

@@ -51,7 +51,7 @@ Press a notebook to open it. The button [[more]] next to its title (or the right
 - [[rename]]
 - [[icon:tag|Tags]]: see [Use tags](help:savnotes/tags)
 - [[icon:copy-plus|Duplicate]]: a copy of the notebook
-- [[icon:download|SavNotes file (.savnot)]]: downloads the notebook
+- [[icon:download|SavNotebooks file (.savnot)]]: downloads the notebook
 - [[icon:trash|Move to the trash]]
 
 ![The menu of a notebook](img:savnotes/home-card-menu "The ⋮ menu of a notebook in the home")

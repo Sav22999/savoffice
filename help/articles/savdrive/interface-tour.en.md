@@ -46,7 +46,7 @@ When you choose files, the head turns into the bar of the chosen ones: see [Choo
 In My drive you see, from the top:
 
 1. **Create with SavOffice**: one press makes a new document, spreadsheet, presentation and so on. Fold it with its title, or hide it with [[close]] (it comes back from Settings).
-2. **SavOffice apps**: a folder for each app of SavOffice that keeps something for you (SavDocuments, SavNotes, SavPhotos…). It folds away too.
+2. **SavOffice apps**: a folder for each app of SavOffice that keeps something for you (SavDocuments, SavNotebooks, SavPhotos…). It folds away too.
 3. **Folders** and **Files**: yours.
 
 Each card has a star (to add it to Starred), the [[more]] button with everything you can do with it, and a small mark when it is shared: [[icon:users]] with people, [[icon:link]] with a link. Press the mark to open its window.

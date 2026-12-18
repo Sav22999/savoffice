@@ -31,7 +31,7 @@ In the menu of a PDF:
 | **Text read from the pictures (OCR)** | **PDF with searchable text**: the same pages, with text that can be searched and copied |
 | **Presentations** | PPTX, ODP, `.savpre`: **Every page as a slide** |
 | **Pages as pictures** | PNG, JPG, WebP: **Every page as a picture**, several pages in a ZIP; CBZ: **A comic book: every page a picture** |
-| **Other apps of SavOffice** | a SavNotes notebook to write on, or a SavWhiteboard board: every page as a picture |
+| **Other apps of SavOffice** | a SavNotebooks notebook to write on, or a SavWhiteboard board: every page as a picture |
 | **Spreadsheets** | XLSX, ODS, CSV, `.savspr`, JSON: **The tables found in the text** (experimental) |
 
 The tables are an experiment: rows and columns are guessed from where the text is on the page. Simple tables come out well; merged cells, text on several lines or tables that are pictures may come out wrong.

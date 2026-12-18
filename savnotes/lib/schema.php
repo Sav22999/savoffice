@@ -1,6 +1,6 @@
 <?php
 /**
- * SavNotes — its tables, next to the ones of SavSchedules (same prefix, "sch_nb_…"): the accounts are the users of
+ * SavNotebooks — its tables, next to the ones of SavSchedules (same prefix, "sch_nb_…"): the accounts are the users of
  * SavSchedules. Every statement is idempotent: the API creates the tables by itself the first time it answers.
  *
  * nb_profiles   one per account that opened the notebooks: its settings (tools, colours, sizes, theme…)

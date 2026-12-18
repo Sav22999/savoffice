@@ -1,6 +1,6 @@
 <?php
 /**
- * SavMail — bootstrap of the API. SavMail, SavSchedules, SavCalendar, SavTasks, SavWhiteboard, SavNotes and SavForms are
+ * SavMail — bootstrap of the API. SavMail, SavSchedules, SavCalendar, SavTasks, SavWhiteboard, SavNotebooks and SavForms are
  * one service with several faces: the same database, the same accounts (the tables of SavSchedules, prefix "sch_") and
  * the same session, whose cookie is set on the paths of all the apps (sign in once, use all). The mail keeps its own
  * tables next to them: sch_ml_* — and they hold nothing readable (see lib/vault.php).
