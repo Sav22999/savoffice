@@ -30,6 +30,17 @@ and when it goes. For each you can:
 - from the menu [[more]] of the version: **Download** (with its number in the name, for example “Report (v2).docx”),
   [[icon:pin|Keep for ever]] and **Delete this version**.
 
+## Replacing without keeping a version
+
+When you choose to replace (**Replace** in an upload, a file found already there while uploading, **Replace the
+original** after an edit, the [Vault](help:savdrive/vault)), under the choice there is the switch **Keep what it had as a
+version**, with an [[icon:info|i]] that tells what versions are. On, what it had stays as a version; off, it is deleted
+at once and its space freed.
+
+How the switch starts is chosen in [Settings](help:savdrive/settings) › **Drive** › **Keep versions when a file is
+replaced** (on at the start); you can still change it each time. The saves of the apps of SavOffice and those from Finder
+or Explorer always make a version.
+
 ## How long they stay
 
 Each version stays **30 days** from when it was replaced, and a file keeps at most **50** of them: beyond that, the oldest

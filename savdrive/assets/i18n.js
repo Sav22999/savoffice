@@ -418,7 +418,7 @@ const T = {
   clash_skip: ['Skip them', 'Saltali'], clash_skip_t: ['Only what is new is uploaded', 'Viene caricato solo ciò che è nuovo'],
   clash_keep_t: ['The new ones get a number, for example “photo (2).jpg”', 'I nuovi ricevono un numero, per esempio «foto (2).jpg»'],
   clash_replace_t: ['The new content takes the place of the old one; the name, the star and the links stay', 'Il nuovo contenuto prende il posto del vecchio; nome, stella e link restano'],
-  clash_replace_vault_t: ['The new one is uploaded with the same name; what the old one had stays among the versions of the file for 30 days, encrypted', 'Il nuovo viene caricato con lo stesso nome; il contenuto di prima resta tra le versioni del file per 30 giorni, cifrato'],
+  clash_replace_vault_t: ['The new one takes its place, with the same name', 'Il nuovo prende il suo posto, con lo stesso nome'],
   clash_more: ['and {n} more', 'e altri {n}'], clash_go: ['Upload', 'Carica'],
   space: ['Space', 'Spazio'],
   space_used: ['{used} of {quota} used', '{used} su {quota} usati'],
@@ -461,6 +461,8 @@ const T = {
   chk_delete_q: ['Delete «{name}» for good?', 'Eliminare definitivamente «{name}»?'], chk_delete_t: ['It cannot be undone.', 'Non si può annullare.'],
   // SavOffice
   create_office: ['Create with SavOffice', 'Crea con SavOffice'],
+  keep_versions: ['Keep versions when a file is replaced', 'Tieni le versioni quando sostituisci un file'],
+  keep_versions_t: ['How the switch «Keep what it had as a version» starts when you replace a file (an upload, an edit, the Vault): what it had stays among its versions for 30 days. You can change it each time.', 'Come parte l’interruttore «Tieni il contenuto di prima come versione» quando sostituisci un file (un caricamento, una modifica, il Vault): il contenuto di prima resta tra le sue versioni per 30 giorni. Puoi cambiarlo ogni volta.'],
   create_office_t: ['The row of new SavOffice files at the top of My drive.', 'La riga dei nuovi file di SavOffice in cima a Il mio drive.'],
   k_doc: ['Document', 'Documento'],
   k_spr: ['Spreadsheet', 'Foglio di calcolo'],

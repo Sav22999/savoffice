@@ -614,10 +614,20 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
         if (!old) return base;
         if (plan.files === 'skip') return { ...base, skip: true, note: t('up_skip_there') };
         if (plan.files === 'keep') return { ...base, name: freeName(folder, x.file.name) };
-        // replace: once the new one has arrived the file takes its content, and what it had becomes a version
-        return { ...base, opts: { replace: old }, after: (q) => { arrived(q); supersede(old, q.item?.id); } };
+        // replace: once the new one has arrived the file takes its content, and what it had becomes a version (or, chosen
+        // so, the old one goes for ever)
+        return { ...base, opts: { replace: old }, after: (q) => { arrived(q); if (plan.version === false) dropOld(old); else supersede(old, q.item?.id); } };
       }));
     } catch (e) { if (e.code !== 'cancelled') fail(e); } finally { end(job); }
+  }
+  /** A file replaced by one just uploaded, without keeping a version: deleted for ever (the Vault has no trash). */
+  async function dropOld(id) {
+    try {
+      const r = await vapi('vault.delete', { ids: [id] });
+      nodes.delete(id);
+      if (r.used !== undefined) spaceOf(r);
+      if (alive && !sel.size) draw();
+    } catch (e) { fail(e); }
   }
   /** A file replaced by one just uploaded: it keeps its id and its place with the new content; what it had becomes a version. */
   async function supersede(old, id) {

@@ -50,4 +50,5 @@
 
 /* before an upload, what is already there (upask.js) */
 .clashdlg .cbox { display: grid; gap: .5rem; margin-top: .9rem; } .clashdlg .chead { margin: 0; overflow-wrap: anywhere; }
+.clashdlg .cver { margin: .1rem 0 0 1.75rem; }
 .clashdlg .clist { margin: 0; padding: 0 0 0 1.1rem; font-size: .84rem; color: var(--sav-color-text-muted); } .clashdlg .clist li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -37,6 +37,7 @@ How much space you use (one for the whole of SavOffice) and how much each app ta
 | **Sort by** | **Name**, **Last modified** or **Size** |
 | **Previews of files** | which files show what is inside them in the cards (below) |
 | **Create with SavOffice** | the row of new SavOffice files at the top of My drive |
+| **Keep versions when a file is replaced** | how the switch **Keep what it had as a version** starts when you replace a file (see [Versions of a file](help:savdrive/versions)) |
 
 View and order can also be changed from the head of every folder ([Cards or list, and the order of files](help:savdrive/view-sort)).
 

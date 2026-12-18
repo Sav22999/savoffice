@@ -14,6 +14,7 @@ import { slots } from '../../assets/savoffice/slots.js';
 import { upPanel } from '../../assets/savoffice/uppanel.js';
 import { down } from './down.js';
 import { askClash } from '../../assets/savoffice/upask.js';
+import { keepSwitch } from '../../assets/savoffice/keepver.js';
 import { PLACES, brand, commands, credit, go, placeHref, prefs, setPrefs, userMenu } from './account.js';
 import { APPS, KINDS, NAMES, appOf, blankFile, openInApp } from './office.js';
 import { APP_PREVIEW, KIT, OFFICE_PREVIEW, SOURCE, cardShows, isArchive, kindOf, lazyApp, lazyFill } from './preview.js';
@@ -51,15 +52,20 @@ let keyN = 0;
 const liveBatch = (total) => (total <= 30 ? 1 : total <= 100 ? 5 : total <= 500 ? 10 : 25), LIVE_WAIT = 8000;
 let running = false, afterUpload = null, sameForAll = null;
 const panel = upPanel({ h, icon, iconBtn, btn, t });
-/** A file with this name is already in the folder (it arrived after the upload looked): replace it, keep both ("Name (2)"), or leave this one out. */
+/**
+ * A file with this name is already in the folder (it arrived after the upload looked): replace it, keep both ("Name (2)"),
+ * or leave this one out. Answers {pick, version}: version false, what the file had is not kept when it is replaced.
+ */
+const keepOn = () => prefs().keepVersions !== false; // the switch «Keep what it had as a version» starts so (Settings › Drive)
 function askConflict(name) {
   if (sameForAll) return Promise.resolve(sameForAll);
   return new Promise((res) => {
     let pick = 'skip';
     const all = h('sav-checkbox', {}, t('conflict_all'));
-    dialog({ title: t('conflict_title'), width: '28rem', body: h('div.form', h('p', t('conflict_text', { name })), all),
+    const keep = keepSwitch(keepOn());
+    dialog({ title: t('conflict_title'), width: '28rem', body: h('div.form', h('p', t('conflict_text', { name })), keep.el, all),
       actions: [{ label: t('conflict_skip'), run: () => { pick = 'skip'; } }, { label: t('conflict_keep'), run: () => { pick = 'keep'; } }, { label: t('conflict_replace'), primary: true, run: () => { pick = 'replace'; } }],
-      onclose: () => { if (all.checked) sameForAll = pick; res(pick); } });
+      onclose: () => { const out = { pick, version: keep.on() }; if (all.checked) sameForAll = out; res(out); } });
   });
 }
 let batchStart = 0;
@@ -258,9 +264,9 @@ async function run() {
       // q.send: another way to send it (the Vault encrypts it first, vault.js)
       try { r = await (q.send || upload)(q.file, q.folder, opts); } catch (e) {
         if (e.code !== 'name_taken') throw e;
-        const what = await askConflict(q.name);
+        const { pick: what, version } = await askConflict(q.name);
         if (what === 'skip') { q.state = 'skip'; drawPanel(); return; }
-        r = await upload(q.file, q.folder, what === 'replace' ? { ...opts, replace: e.data.existing } : { ...opts, conflict: 'rename' });
+        r = await upload(q.file, q.folder, what === 'replace' ? { ...opts, replace: e.data.existing, version } : { ...opts, conflict: 'rename' });
       }
       q.state = 'done';
       q.item = r.item;
@@ -382,10 +388,11 @@ async function makeFolders(dirs, parent, there, fresh, job) {
 /**
  * Some of what is uploaded is already there: asked once, before anything travels. dirs: the outer folders already there;
  * clash(merge): the files already there (with merge false only those outside the folders, the others go into new ones).
- * Answers {merge, files: replace | keep | skip}, or null (Cancel: nothing is uploaded).
+ * Answers {merge, files: replace | keep | skip, version}, or null (Cancel: nothing is uploaded); version false: replaced
+ * without keeping what they had.
  */
 function askPlan(dirs, clash, { vault = false } = {}) {
-  return askClash({ h, put, dialog, t }, dirs, clash, vault ? { replaceT: 'clash_replace_vault_t' } : {});
+  return askClash({ h, put, dialog, t }, dirs, clash, { ...(vault ? { replaceT: 'clash_replace_vault_t' } : {}), version: { on: keepOn(), vault } });
 }
 /**
  * An upload from the device (chosen, dropped, pasted): the panel opens at once; first what is already there is looked for
@@ -427,7 +434,7 @@ async function uploadAll(list, folder) {
       const had = (plan.merge || !x.path) && found.files[fileKey(x)];
       if (!had) return base;
       if (plan.files === 'skip') return { ...base, skip: true, note: t('up_skip_there') };
-      return { ...base, opts: plan.files === 'replace' ? { replace: had } : { conflict: 'rename' } };
+      return { ...base, opts: plan.files === 'replace' ? { replace: had, version: plan.version } : { conflict: 'rename' } };
     }));
   } catch (e) {
     if (look.state === 'prep') prepDone(look, e.code === 'cancelled' ? t('cancelled') : errText(e), 'error');
@@ -1361,7 +1368,7 @@ export async function home(root, a, b, c) {
       const sent = { signal: r.signal, onProgress: (n) => r.onProgress?.(n, r.blob.size) };
       const file = (name) => new File([r.blob], name, { type: r.blob.type, lastModified: Date.now() });
       let u;
-      if (r.replace) u = await upload(file(x.name), null, { ...sent, replace: x.id });
+      if (r.replace) u = await upload(file(x.name), null, { ...sent, replace: x.id, version: r.version });
       else {
         // next to the original; where the page does not know its folder (Recent, a search): a copy of it made by the
         // server, right there, which the edited file then becomes
@@ -1369,7 +1376,7 @@ export async function home(root, a, b, c) {
         if (to !== undefined) u = await upload(file(r.name), to, { ...sent, conflict: 'rename' });
         else {
           const c = await api('node.copy', { id: x.id });
-          try { u = await upload(file(c.item.name), null, { ...sent, replace: c.item.id }); } catch (e) { api('node.trash', { ids: [c.item.id] }).catch(() => {}); throw e; }
+          try { u = await upload(file(c.item.name), null, { ...sent, replace: c.item.id, version: false /* a copy: nothing of it to keep */ }); } catch (e) { api('node.trash', { ids: [c.item.id] }).catch(() => {}); throw e; }
         }
       }
       if (u?.used !== undefined) setSpace(u.used, u.quota, u.parts, u.sub);
@@ -1379,8 +1386,8 @@ export async function home(root, a, b, c) {
       reload();
     };
     try {
-      if (video) (await import('../../assets/savoffice/videoedit.js')).editVideo({ name: x.name, mime: x.mime, size: x.size || 0, src: fileUrl(x.id, true), open, save, errText });
-      else (await import('../../assets/savoffice/photoedit.js')).editImage({ name: x.name, mime: x.mime, open, save, errText });
+      if (video) (await import('../../assets/savoffice/videoedit.js')).editVideo({ name: x.name, mime: x.mime, size: x.size || 0, src: fileUrl(x.id, true), open, save, errText, version: { on: keepOn() } });
+      else (await import('../../assets/savoffice/photoedit.js')).editImage({ name: x.name, mime: x.mime, open, save, errText, version: { on: keepOn() } });
     } catch (e) { fail(e); }
   }
   async function copy(x) {

@@ -350,7 +350,7 @@ function install_schema(PDO $pdo, string $prefix): void
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}nodes` LIKE 'ver'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}nodes` ADD COLUMN `ver` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `modified_at`, ADD COLUMN `ver_at` DATETIME NULL AFTER `ver`, ADD COLUMN `ver_by` INT UNSIGNED NULL AFTER `ver_at`, ADD COLUMN `ver_from` INT UNSIGNED NULL AFTER `ver_by`");
     // the versions of a file of the Vault (lib/vault.php): its number, restored from which
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}vault_nodes` LIKE 'ver'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}vault_nodes` ADD COLUMN `ver` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `bkey`, ADD COLUMN `ver_from` INT UNSIGNED NULL AFTER `ver`");
-    // a replacement chosen by a person (always a new version) or an app saving it (close saves make one version)
+    // a replacement chosen by a person (1: always a new version; 2: without keeping what it had) or an app saving it (0: close saves make one version)
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}uploads` LIKE 'ver_new'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}uploads` ADD COLUMN `ver_new` TINYINT(1) NOT NULL DEFAULT 0 AFTER `replace_id`");
     // people on a schedule: who waits for the start of their level, and the end of a level (../../identity/share-plans.php)
     share_plans_install($pdo, $prefix . 'share_plans', $prefix . 'shares', 'role');

@@ -26,10 +26,14 @@ function version_now_of(array $n): array
     return [$by, strtotime((string)($n['ver_at'] ?: $n['created_at']) . ' UTC') ?: 0];
 }
 
-/** Whether replacing the content of $n now, by $by, only replaces its current version (true) or keeps it as a version. */
-function version_folds(array $n, int $by, bool $chosen): bool
+/**
+ * Whether replacing the content of $n now, by $by, only replaces its current version (true) or keeps it as a version.
+ * $keep false: the person chose not to keep what it had (it is deleted).
+ */
+function version_folds(array $n, int $by, bool $chosen, bool $keep = true): bool
 {
     if (empty($n['bkey'])) return true; // nothing to keep
+    if (!$keep) return true;
     if ($chosen) return false;
     [$was, $since] = version_now_of($n);
     return $was === $by && time() - $since < VERSION_FOLD;
@@ -38,18 +42,19 @@ function version_folds(array $n, int $by, bool $chosen): bool
 /**
  * Gives the file $n (a row of nodes, read FOR UPDATE inside the transaction of the caller) the content $key ($size bytes),
  * made by $by; $chosen: a replacement a person chose (always a new version). $set: other columns of the file to change
- * (mime, modified_at, ver_from…). Returns the keys of the contents that are no longer needed, to delete after the commit
- * (version_forget).
+ * (mime, modified_at, ver_from…); $keep false: what it had is not kept (no version, deleted). Returns the keys of the
+ * contents that are no longer needed, to delete after the commit (version_forget).
  */
-function version_replace(array $n, string $key, int $size, int $by, bool $chosen, array $set = []): array
+function version_replace(array $n, string $key, int $size, int $by, bool $chosen, array $set = [], bool $keep = true): array
 {
     $now = now_utc();
     $gone = [];
     $old = (string)($n['bkey'] ?? '');
     $ver = max(1, (int)($n['ver'] ?? 1));
-    if (version_folds($n, $by, $chosen)) {
+    if (version_folds($n, $by, $chosen, $keep)) {
         if ($old !== '') $gone[] = $old;
         $cols = ['bkey' => $key, 'size' => $size, 'updated_at' => $now];
+        if (!$keep) $cols += ['ver_at' => $now, 'ver_by' => $by, 'ver_from' => null]; // a new content, by this person (close saves after it fold into it)
     } else {
         [$was, $since] = version_now_of($n);
         db()->prepare('INSERT INTO ' . t('versions') . ' (node_id, user_id, n, bkey, size, mime, name, made_by, made_at, modified_at, restored_from, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')

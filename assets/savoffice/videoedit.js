@@ -18,10 +18,11 @@
  *     save: async ({blob, name, replace, width, height, duration, cover, onProgress, signal}) => …,
  *                                       replace: over the original, otherwise a copy called `name`; cover: a frame as
  *                                       a small JPEG (or null); onProgress(sent, total) while it travels
- *     canReplace, errText,              as in photoedit.js
+ *     canReplace, errText, version,     as in photoedit.js (save gets version too)
  *   });
  */
 import { ask, el, narrow, readAll, say, win, words } from './editkit.js';
+import { keepSwitch } from './keepver.js';
 import { videoCover } from './cover.js';
 
 const tx = words({
@@ -34,7 +35,7 @@ const tx = words({
   b: ['Brightness', 'Luminosità'], c: ['Contrast', 'Contrasto'], s: ['Saturation', 'Saturazione'],
   light_tip: ['Changing the light writes the whole video again: it takes much longer than trimming (minutes for a long video) and the video is saved at 1080p at most.', 'Cambiare la luce riscrive tutto il video: richiede molto più tempo dell’accorciarlo (minuti per un video lungo) e il video viene salvato al massimo a 1080p.'],
   copy: ['Save as a copy', 'Salva una copia'], replace: ['Replace the original', 'Sostituisci l’originale'], suffix: ['edited', 'modificato'],
-  replace_q: ['Replace the original?', 'Sostituire l’originale?'], replace_qt: ['The video as it is now is replaced by the edited one; it stays among the versions of the file for 30 days. To have two files, save a copy.', 'Il video com’è ora viene sostituito da quello modificato; resta tra le versioni del file per 30 giorni. Per avere due file, salva una copia.'],
+  replace_q: ['Replace the original?', 'Sostituire l’originale?'], replace_qt: ['The video as it is now is replaced by the edited one. To have two files, save a copy.', 'Il video com’è ora viene sostituito da quello modificato. Per avere due file, salva una copia.'],
   nothing: ['Nothing changed yet', 'Non hai ancora modificato nulla'], cannot: ['This video cannot be edited here: the browser cannot play it.', 'Questo video non si può modificare qui: il browser non riesce a riprodurlo.'],
   too_big: ['This video is too large to be edited in this browser (at most {max}).', 'Questo video è troppo grande per essere modificato in questo browser (al massimo {max}).'],
   too_long: ['The part chosen is too large to be made in this browser (at most {max}): choose a shorter one.', 'La parte scelta è troppo grande per essere creata in questo browser (al massimo {max}): scegline una più breve.'],
@@ -73,7 +74,7 @@ async function describe(blob) {
   return { ...out, cover };
 }
 
-export function editVideo({ name, mime, size: bytes = 0, src, open, save, canReplace = true, errText }) {
+export function editVideo({ name, mime, size: bytes = 0, src, open, save, canReplace = true, errText, version = null }) {
   const phone = narrow() || /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
   const MAX_IN = phone ? 7e8 : 2e9, MAX_OUT = phone ? 3e8 : 1.2e9, SIDE = phone ? 1280 : 1920;
   const ext = (/\.([a-z0-9]{1,5})$/i.exec(name || '')?.[1] || 'mp4').toLowerCase();
@@ -242,7 +243,8 @@ export function editVideo({ name, mime, size: bytes = 0, src, open, save, canRep
     if (JSON.stringify(st) === JSON.stringify(fresh(dur))) { say(tx('nothing'), 'neutral'); return false; }
     const len = st.end - st.start, guess = bytes * (len / dur);
     if (guess > MAX_OUT) throw Object.assign(new Error(tx('too_long', { max: size(MAX_OUT) })), { code: 'too_long' });
-    if (replace && !(await ask(tx('replace_q'), tx('replace_qt'), tx('replace')))) return false;
+    const keep = replace && version ? keepSwitch(version.on !== false) : null;
+    if (replace && !(await ask(tx('replace_q'), tx('replace_qt'), tx('replace'), keep?.el))) return false;
     v.pause();
     const ctrl = new AbortController(), line = el('p', {}), bar = el('sav-progress-bar', { value: 0, max: 100 });
     const step = (text, part = null) => { line.textContent = text; if (part === null) bar.setAttribute('indeterminate', ''); else { bar.removeAttribute('indeterminate'); bar.setAttribute('value', String(Math.round(part * 100))); } bar.setAttribute('aria-label', text); };
@@ -267,7 +269,7 @@ export function editVideo({ name, mime, size: bytes = 0, src, open, save, canRep
       quit();
       // over the original only when the format is still the same (a file keeps its name): otherwise a copy
       const over = replace && r.ext === ext, base = String(name).replace(/\.[^.]+$/, '');
-      await save({ blob, name: over ? name : `${base} (${tx('suffix')}).${r.ext}`, replace: over, width: info.width, height: info.height, duration: info.duration || len, cover: info.cover,
+      await save({ blob, name: over ? name : `${base} (${tx('suffix')}).${r.ext}`, replace: over, version: over && keep ? keep.on() : undefined, width: info.width, height: info.height, duration: info.duration || len, cover: info.cover,
         onProgress: (sent, total) => step(tx('w_save'), total ? sent / total : null), signal: ctrl.signal });
       say(tx(over ? 'replaced' : replace ? 'copied_format' : 'copied'), 'success');
       return true;

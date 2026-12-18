@@ -8,7 +8,7 @@
  *   win({title, cls, width, body, actions, onclose, errText})
  *                                 the window: actions [{label, icon, primary, run}]; an action without run closes it; run
  *                                 that returns false keeps it open, one that throws is shown in it (errText(e))
- *   ask(title, text, label)       a question: true when confirmed
+ *   ask(title, text, label, extra) a question: true when confirmed (extra: a node under the text, such as a switch)
  *   say(message, variant)         a short note at the edge of the screen
  *   blobOf(canvas, type, quality) the canvas as a file
  *   readAll(response, onProgress) the whole answer as a Blob, with its progress (received, total)
@@ -133,9 +133,9 @@ export function win({ title, cls = '', width = '60rem', body, actions = [], oncl
   return d;
 }
 
-export const ask = (title, text, label) => new Promise((res) => {
+export const ask = (title, text, label, extra = null) => new Promise((res) => {
   let yes = false;
-  win({ title, width: '27rem', body: el('p', {}, text), actions: [{ label: tx('cancel') }, { label, primary: true, run: () => { yes = true; } }], onclose: () => res(yes) });
+  win({ title, width: '27rem', body: extra ? el('div', { class: 'so-ed-ask', style: 'display: grid; gap: .9rem' }, el('p', { style: 'margin: 0' }, text), extra) : el('p', {}, text), actions: [{ label: tx('cancel') }, { label, primary: true, run: () => { yes = true; } }], onclose: () => res(yes) });
 });
 
 /** The whole answer of the server as a Blob: its pieces are joined every 32 MB, so a long video does not stay in memory twice. */

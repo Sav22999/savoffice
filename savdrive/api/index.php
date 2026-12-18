@@ -1754,14 +1754,17 @@ switch ($r) {
         $row = user_row($owner);
         $quota = user_quota($row);
         // version 'new': a replacement a person chose (always a new version, lib/versions.php); otherwise an app saving it
+        // version: 'new' a replacement chosen by the person (what it had becomes a version), 'none' chosen without keeping
+        // what it had (deleted), otherwise an app saving it (saves close together make one version)
         $verNew = $old && ($b['version'] ?? null) === 'new';
+        $verNone = $old && ($b['version'] ?? null) === 'none';
         // the content it had stays as a version, unless it is only replaced (saves close together): then it frees its space
-        if (user_used($owner, true) + $size - ($old && version_folds($old, (int)$u['id'], $verNew) ? (int)$old['size'] : 0) > $quota) send_json(['ok' => false, 'error' => 'quota', 'used' => user_used($owner), 'quota' => $quota], 413);
+        if (user_used($owner, true) + $size - ($old && version_folds($old, (int)$u['id'], $verNew, !$verNone) ? (int)$old['size'] : 0) > $quota) send_json(['ok' => false, 'error' => 'quota', 'used' => user_used($owner), 'quota' => $quota], 413);
         if (!$old && !$temp && count_nodes($owner) >= MAX_NODES) fail('too_many', 422);
         $id = new_key();
         // modified: the date of the file on the device (File.lastModified, ms): kept as a property of the file
         db()->prepare('INSERT INTO ' . t('uploads') . ' (id, user_id, parent_id, name, mime, size, replace_id, ver_new, temp_id, modified_at, created_at, expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
-            ->execute([$id, $u['id'], $parent ? $parent['id'] : null, $name, guess_mime($name, (string)($b['mime'] ?? '')), $size, $old ? $old['id'] : null, $verNew ? 1 : 0, $temp ? $temp['id'] : null, modified_from($b['modified'] ?? null), now_utc(), gmdate('Y-m-d H:i:s', time() + UPLOAD_HOURS * 3600)]);
+            ->execute([$id, $u['id'], $parent ? $parent['id'] : null, $name, guess_mime($name, (string)($b['mime'] ?? '')), $size, $old ? $old['id'] : null, $verNone ? 2 : ($verNew ? 1 : 0), $temp ? $temp['id'] : null, modified_from($b['modified'] ?? null), now_utc(), gmdate('Y-m-d H:i:s', time() + UPLOAD_HOURS * 3600)]);
         if (@file_put_contents(storage_dir((int)$u['id']) . "/$id.part", '') === false) throw new RuntimeException('storage not writable');
         // an empty file is already complete
         if ($size === 0) $_GET['id'] = $id;
@@ -1849,7 +1852,7 @@ switch ($r) {
         // the new content of a file that is still there (and not in the trash): same id, name, folder, star and link; the
         // content it had stays as a version (lib/versions.php)
         if ($old) {
-            $gone = version_replace($old, $key, (int)$up['size'], (int)$u['id'], !empty($up['ver_new']), ['modified_at' => $up['modified_at'] ?? $old['modified_at']]);
+            $gone = version_replace($old, $key, (int)$up['size'], (int)$u['id'], (int)$up['ver_new'] === 1, ['modified_at' => $up['modified_at'] ?? $old['modified_at']], (int)$up['ver_new'] !== 2);
             db()->prepare('DELETE FROM ' . t('uploads') . ' WHERE id = ?')->execute([$id]);
             db()->commit();
             version_forget($owner, $gone);

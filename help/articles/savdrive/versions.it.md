@@ -31,6 +31,17 @@ dimensione e quando scade. Per ognuna puoi:
 - dal menu [[more]] della versione: **Scarica** (con il numero nel nome, per esempio «Relazione (v2).docx»),
   [[icon:pin|Tieni per sempre]] ed **Elimina questa versione**.
 
+## Sostituire senza tenere la versione
+
+Quando sei tu a scegliere di sostituire (**Sostituisci** in un caricamento, un file già presente durante il caricamento,
+**Sostituisci l’originale** dopo una modifica, il [Vault](help:savdrive/vault)), sotto la scelta c’è l’interruttore
+**Tieni il contenuto di prima come versione**, con la [[icon:info|i]] che spiega che cosa sono le versioni. Acceso, il
+contenuto di prima resta come versione; spento, viene eliminato subito e il suo spazio si libera.
+
+Come parte l’interruttore si sceglie in [Impostazioni](help:savdrive/settings) › **Drive** › **Tieni le versioni quando
+sostituisci un file** (acceso di base); puoi comunque cambiarlo ogni volta. I salvataggi delle app di SavOffice e quelli
+dal Finder o da Esplora file fanno sempre una versione.
+
 ## Quanto restano
 
 Ogni versione resta **30 giorni** da quando è stata sostituita, e un file ne tiene al massimo **50**: oltre, se ne va la

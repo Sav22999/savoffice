@@ -1,7 +1,13 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.37';
+export const VERSION = '1.2.38';
 
 export const CHANGES = [
+  {
+    v: '1.2.38', date: '2026-12-18', items: [
+      ['When you replace a file (an upload, a file found already there, an edit, the Vault) the switch «Keep what it had as a version» chooses whether the old content stays as a version or is deleted at once; an “i” tells what versions are. How it starts is in Settings › Drive', 'Quando sostituisci un file (un caricamento, un file già presente, una modifica, il Vault) l’interruttore «Tieni il contenuto di prima come versione» sceglie se il contenuto di prima resta come versione o viene eliminato subito; una «i» spiega che cos’è il versionamento. Come parte si sceglie in Impostazioni › Drive'],
+      ['An edited picture or video saved as a copy from Recent or a search no longer gets the original as its first version', 'Un’immagine o un video modificati e salvati come copia da Recenti o da una ricerca non ricevono più l’originale come prima versione'],
+    ],
+  },
   {
     v: '1.2.37', date: '2026-12-18', items: [
       ['Versions in the Vault too: a file replaced by an upload with the same name keeps what it had as a version, encrypted as the file, to look at, download or restore in the browser, keep for ever or delete (30 days, at most 50; they count in the limit of the Vault)', 'Versioni anche nel Vault: un file sostituito da un caricamento con lo stesso nome tiene il contenuto di prima come versione, cifrata come il file, da guardare, scaricare o ripristinare nel browser, tenere per sempre o eliminare (30 giorni, al massimo 50; contano nel limite del Vault)'],

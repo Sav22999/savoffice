@@ -15,8 +15,11 @@
  *     open: () => fetch(…),             its bytes (a Response)
  *     save: async ({blob, name, replace, width, height, thumb}) => …,
  *                                       replace: over the original (asked first here), otherwise a copy called `name`;
+ *                                       version: false when the person chose not to keep the original as a version
  *                                       thumb(side) gives the small picture (a JPEG Blob) when the app keeps one
  *     canReplace,                       false: only a copy can be saved (default true)
+ *     version: {on},                    over the original, the switch «Keep what it had as a version» (keepver.js),
+ *                                       on: how it starts (the settings of the app); without it no switch
  *     errText: (e) => words,            the words of an error of the app (null: the general ones)
  *   });
  *
@@ -24,6 +27,7 @@
  * a PNG stays a PNG, a WebP a WebP where the browser writes it; the others are saved as JPEG.
  */
 import { ask, blobOf, el, say, win, words } from './editkit.js';
+import { keepSwitch } from './keepver.js';
 
 const tx = words({
   title: ['Edit the picture', 'Modifica l’immagine'], cancel: ['Cancel', 'Annulla'],
@@ -36,7 +40,7 @@ const tx = words({
   undo: ['Undo the last one', 'Annulla l’ultimo'], clear: ['Remove all', 'Togli tutto'], words: ['Words to write', 'Testo da scrivere'], words_tip: ['Write the words, then touch the picture where they go: keep the finger down to move them.', 'Scrivi il testo, poi tocca l’immagine nel punto in cui va: tieni premuto per spostarlo.'],
   words_first: ['Write the words first', 'Scrivi prima il testo'],
   copy: ['Save as a copy', 'Salva una copia'], replace: ['Replace the original', 'Sostituisci l’originale'], suffix: ['edited', 'modificata'],
-  replace_q: ['Replace the original?', 'Sostituire l’originale?'], replace_qt: ['The picture as it is now is replaced by the edited one; it stays among the versions of the file for 30 days. To have two files, save a copy.', 'L’immagine com’è ora viene sostituita da quella modificata; resta tra le versioni del file per 30 giorni. Per avere due file, salva una copia.'],
+  replace_q: ['Replace the original?', 'Sostituire l’originale?'], replace_qt: ['The picture as it is now is replaced by the edited one. To have two files, save a copy.', 'L’immagine com’è ora viene sostituita da quella modificata. Per avere due file, salva una copia.'],
   nothing: ['Nothing changed yet', 'Non hai ancora modificato nulla'], cannot: ['This picture cannot be edited here.', 'Questa immagine non si può modificare qui.'],
   copied: ['Copy saved next to the original', 'Copia salvata accanto all’originale'], replaced: ['Picture replaced', 'Immagine sostituita'],
 });
@@ -225,7 +229,7 @@ function thumbOf(c, side = 480) {
 
 // ---------------------------------------------------------------- the editor
 
-export function editImage({ name, mime, open, save, canReplace = true, errText }) {
+export function editImage({ name, mime, open, save, canReplace = true, errText, version = null }) {
   let st = fresh(), src = null, small = null, bytes = null, tab = 'adjust', closed = false;
   const pen = { tool: 'pen', colour: INKS[2], size: 30, text: '' };
 
@@ -439,7 +443,8 @@ export function editImage({ name, mime, open, save, canReplace = true, errText }
   async function store(replace) {
     if (!src) return false;
     if (JSON.stringify({ ...st, ratio: null }) === JSON.stringify(fresh())) { say(tx('nothing'), 'neutral'); return false; }
-    if (replace && !(await ask(tx('replace_q'), tx('replace_qt'), tx('replace')))) return false;
+    const keep = replace && version ? keepSwitch(version.on !== false) : null;
+    if (replace && !(await ask(tx('replace_q'), tx('replace_qt'), tx('replace'), keep?.el))) return false;
     // the whole picture, as big as a phone can draw it
     const f = frameOf(src.width, src.height, st), area = f.fw * f.fh * st.crop.w * st.crop.h, k = Math.min(1, Math.sqrt(MAX_AREA / area));
     const out = render(src, st, k);
@@ -449,7 +454,7 @@ export function editImage({ name, mime, open, save, canReplace = true, errText }
     const seg = blob.type === 'image/jpeg' && bytes ? exifOf(bytes) : null;
     if (seg) blob = await withExif(blob, seg);
     const base = String(name).replace(/\.[^.]+$/, ''), ext = { 'image/png': '.png', 'image/webp': '.webp' }[blob.type] || '.jpg';
-    await save({ blob, name: replace ? name : `${base} (${tx('suffix')})${ext}`, replace, width: out.width, height: out.height, thumb: (side) => thumbOf(out, side) });
+    await save({ blob, name: replace ? name : `${base} (${tx('suffix')})${ext}`, replace, version: keep ? keep.on() : undefined, width: out.width, height: out.height, thumb: (side) => thumbOf(out, side) });
     say(tx(replace ? 'replaced' : 'copied'), 'success');
     return true;
   }

@@ -36,6 +36,7 @@ Quanto spazio usi (uno solo per tutta SavOffice) e quanto ne occupa ogni app, il
 | **Ordina per** | **Nome**, **Ultima modifica** o **Dimensione** |
 | **Anteprime dei file** | quali file mostrano il loro contenuto nelle schede (sotto) |
 | **Crea con SavOffice** | la riga dei nuovi file di SavOffice in cima a Il mio drive |
+| **Tieni le versioni quando sostituisci un file** | come parte l’interruttore **Tieni il contenuto di prima come versione** quando sostituisci un file (vedi [Versioni di un file](help:savdrive/versions)) |
 
 Vista e ordine si cambiano anche dalla testa di ogni cartella ([Schede o elenco, e l’ordine dei file](help:savdrive/view-sort)).
 

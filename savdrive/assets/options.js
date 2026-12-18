@@ -53,7 +53,9 @@ export function settingsScreen(root, want = '') {
         c.addEventListener('change', () => save({ previews: Object.fromEntries(PREVIEW_KINDS.map((x) => [x, x === k ? !!c.checked : previewOn(x)])) }, true));
         return c;
       })))),
-    row(t('create_office'), t('create_office_t'), (() => { const s = h('sav-switch', { checked: !p.hideOffice || null, 'aria-label': t('create_office') }); s.addEventListener('change', () => save({ hideOffice: !s.checked }, true)); return s; })()));
+    row(t('create_office'), t('create_office_t'), (() => { const s = h('sav-switch', { checked: !p.hideOffice || null, 'aria-label': t('create_office') }); s.addEventListener('change', () => save({ hideOffice: !s.checked }, true)); return s; })()),
+    // how the switch «Keep what it had as a version» starts, wherever a file is replaced (../../assets/savoffice/keepver.js)
+    row(t('keep_versions'), t('keep_versions_t'), (() => { const s = h('sav-switch', { checked: p.keepVersions !== false || null, 'aria-label': t('keep_versions') }); s.addEventListener('change', () => save({ keepVersions: !!s.checked }, true)); return s; })()));
 
   const look = () => {
     const theme = h('sav-theme-choice', { value: p.theme || 'auto', appearance: 'buttons', size: 'sm', 'aria-label': t('theme') });

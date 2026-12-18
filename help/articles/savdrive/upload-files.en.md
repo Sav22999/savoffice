@@ -63,8 +63,9 @@ For the **files already here**:
 
 - **Skip them**: only what is new is uploaded;
 - **Keep both**: the new ones get a number, for example “photo (2).jpg”;
-- **Replace**: the new content takes the place of the old one; the name, the star and the links stay, and the content it
-  had stays among the [versions](help:savdrive/versions) of the file.
+- **Replace**: the new content takes the place of the old one; the name, the star and the links stay. With the switch
+  **Keep what it had as a version** (on at the start) what it had stays among the [versions](help:savdrive/versions) of
+  the file; off, it is deleted at once.
 
 Then press **Upload**, or **Cancel** to upload nothing.
 
