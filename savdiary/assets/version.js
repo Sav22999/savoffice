@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 export const CHANGES = [
+  {
+    v: '1.0.1', date: '2026-12-18', items: [
+      ['The colour of the day stands out more in the diary: a wider edge beside every page', 'Il colore del giorno si vede di più nel diario: un bordo più largo accanto a ogni pagina'],
+    ],
+  },
   {
     v: '1.0.0', date: '2026-12-18', items: [
       ['SavDiary: a personal diary, encrypted in your browser with the PIN of the SavOffice Vault, so not even the server can read it', 'SavDiary: un diario personale, cifrato nel tuo browser con il PIN del Vault di SavOffice, così nemmeno il server può leggerlo'],

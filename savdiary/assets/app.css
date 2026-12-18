@@ -153,9 +153,10 @@ sav-chip.cchip { --_c: var(--c); --_c-soft: color-mix(in oklab, var(--c) 24%, va
 .month + .month { margin-top: 1.4rem; }
 .mhead { font-size: .95rem; font-weight: 650; color: var(--sav-color-text-muted); margin: 0 0 .6rem .2rem; letter-spacing: .01em; }
 .entries { display: grid; gap: .6rem; }
-.entry { position: relative; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: .9rem; padding: .9rem .6rem .9rem 1.1rem; border-radius: 16px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border);
+.entry { --edge: 16px; position: relative; display: grid; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: .9rem; padding: .9rem .6rem .9rem calc(var(--edge) + .8rem); border-radius: var(--edge); background: var(--sav-color-surface); border: 1px solid var(--sav-color-border);
   color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s; overflow: hidden; }
-.entry::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: var(--day, transparent); }
+/* the colour of the day: an edge as wide as the corner is round */
+.entry::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--edge); background: var(--day, transparent); }
 .entry[href]:hover { border-color: color-mix(in oklab, var(--sav-color-primary) 35%, var(--sav-color-border)); box-shadow: var(--shadow); }
 .entry:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 2px; }
 .edate { display: grid; justify-items: center; align-content: start; gap: .05rem; padding-top: .1rem; }
@@ -298,8 +299,8 @@ button.thumb { cursor: zoom-in; } button.thumb:focus-visible { outline: 2px soli
 
 /* ------------------------------------------------------------------ the first page: pages of a diary */
 .l-stage { gap: .6rem; }
-.l-page { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .8rem; padding: .8rem .9rem .8rem 1.1rem; border-radius: 14px; background: var(--sav-color-surface-2); overflow: hidden; animation: page-in .6s both; animation-delay: calc(var(--i) * .18s); }
-.l-page::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px; background: var(--day); }
+.l-page { --edge: 14px; position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: .8rem; padding: .8rem .9rem .8rem calc(var(--edge) + .7rem); border-radius: var(--edge); background: var(--sav-color-surface-2); overflow: hidden; animation: page-in .6s both; animation-delay: calc(var(--i) * .18s); }
+.l-page::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--edge); background: var(--day); }
 .l-page .etext { -webkit-line-clamp: 2; font-size: .86rem; }
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .l-page { animation: none; } }
@@ -313,7 +314,7 @@ button.thumb { cursor: zoom-in; } button.thumb:focus-visible { outline: 2px soli
   .sgrid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-  .entry { grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: .6rem; padding: .75rem .3rem .75rem .85rem; } .edate b { font-size: 1.35rem; }
+  .entry { grid-template-columns: 2.6rem minmax(0, 1fr) auto; gap: .6rem; padding: .75rem .3rem .75rem calc(var(--edge) + .6rem); } .edate b { font-size: 1.35rem; }
   .fields { grid-template-columns: minmax(0, 1fr); }
   .fam { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
   .bodyrow, .bodystats { grid-template-columns: 6.5rem minmax(0, 1fr); gap: .8rem; }
