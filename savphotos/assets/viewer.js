@@ -3,10 +3,10 @@
  * photos: keys (← → Esc, I for the details, F for favourite), swipes on phones, double click or double tap, Ctrl + wheel
  * or two fingers to zoom, and the details (date taken, camera, place, albums, the folder in SavDrive). Back closes it.
  */
-import { bytes, btn, clock, dialog, drop, fail, h, icon, iconBtn, put, toast } from './ui.js';
+import { bytes, btn, clock, confirm, dialog, drop, empty, fail, h, icon, iconBtn, put, toast } from './ui.js';
 import { prefs } from './account.js';
-import { t } from './i18n.js';
-import { api, driveUrl, fileUrl, openTab, previewUrl, pubFileUrl, sendThumb, thumbFor } from './store.js';
+import { getLang, t } from './i18n.js';
+import { API, api, driveUrl, fileUrl, openTab, previewUrl, pubFileUrl, sendThumb, thumbFor, thumbUrl } from './store.js';
 import { takenLabel } from './grid.js';
 import { down } from './down.js';
 import { canDecode, decodeJpeg } from '../../assets/savoffice/decode.js';
@@ -42,6 +42,27 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
   let zoom = 1, px = 0, py = 0, media = null;
   const apply = () => { if (media?.localName === 'img') media.style.transform = zoom === 1 ? '' : `translate(${px}px, ${py}px) scale(${zoom})`; stage.classList.toggle('zoomed', zoom > 1); };
   const resetZoom = () => { zoom = 1; px = py = 0; apply(); };
+
+  /**
+   * The versions of a photo (the window of SavDrive, ../../assets/savoffice/versions.js): what it was before each edit or
+   * replacement, to look at, download, restore, keep or delete. A version restored is shown at once, here and in the grid.
+   */
+  const versions = (x) => import('../../assets/savoffice/versions.js').then(({ versionsDialog }) => versionsDialog(x, {
+    ui: { bytes, confirm, dialog, drop, empty, fail, h, icon, iconBtn, put, toast }, lang: getLang, api,
+    url: (id, v, inline = false, small = false) => `${API}?r=file.version&id=${encodeURIComponent(id)}&v=${encodeURIComponent(v)}${inline ? '&inline=1' : ''}${small ? '&thumb=1' : ''}`,
+    current: (y) => thumbUrl(y), kind: (y) => ({ ic: /^video\//.test(y.mime || '') ? 'film' : 'image' }),
+    look: (f, bar) => {
+      const what = /^video\//.test(f.mime || '') ? h('video', { src: f.src, controls: true, playsinline: true }) : h('img', { src: f.src, alt: f.name });
+      const dd = dialog({ title: f.name, width: '56rem', body: h('div.verlook', what, h('div.verbar', bar(() => dd.hide()))) });
+    },
+    down: (item) => down(item),
+    changed: (r, restored) => {
+      if (!restored || !r?.item) return;
+      x.v = r.v || x.v; x.size = r.item.size; delete x.noThumb;
+      actions.changed?.(x);
+      if (items[i] === x && !closed) show();
+    },
+  })).catch(fail);
 
   function show() {
     const x = items[i];
@@ -103,6 +124,7 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
       a.cover ? ['image', t('set_cover'), () => a.cover(x)] : null,
       a.remove ? ['minus-circle', t('remove_from_album'), async () => { if (await a.remove(x)) gone(x); }] : null,
       ['hard-drive', t('show_in_drive'), async () => { const it = await api('photos.item', undefined, { id: x.id }); location.href = driveUrl(it.item.folder ? '#/f/' + it.item.folder : '#/'); }],
+      ['file-clock', t('versions'), () => versions(x)],
       window.SavOffice?.convertible?.(x.name) ? ['arrow-right-left', t('cv_with'), () => window.SavOffice.convertDrive([x.id])] : null,
       window.SavOffice?.compressible?.(x.name) ? ['shrink', t('cp_with'), () => window.SavOffice.compressDrive([x.id])] : null,
     ], { placement: 'top-end', label: x.name }) : null;
@@ -128,6 +150,7 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
       // in SavPhotos, a new tab of it with this photo in the viewer; in an album shared by a link, the file itself
       ['app-window', t(x.video ? 'open_video_tab' : 'open_photo_tab'), () => (pub ? window.open(full(x), '_blank', 'noopener') : openTab(x.id))],
       !pub ? ['hard-drive', t('show_in_drive'), async () => { const it = await api('photos.item', undefined, { id: x.id }); location.href = driveUrl(it.item.folder ? '#/f/' + it.item.folder : '#/'); }] : null,
+      !pub ? ['file-clock', t('versions'), () => versions(x)] : null, // what it was before each edit or replacement
       // into another format (JPG, PNG, PDF, a GIF from a video…): SavConverter, in a new tab, reads it from SavDrive
       !pub && window.SavOffice?.convertible?.(x.name) ? ['arrow-right-left', t('cv_with'), () => window.SavOffice.convertDrive([x.id])] : null,
       // lighter, at the quality chosen there: SavCompresser, in a new tab, reads it from SavDrive

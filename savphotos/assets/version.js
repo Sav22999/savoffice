@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.7';
+export const VERSION = '1.3.8';
 export const CHANGES = [
+  {
+    v: '1.3.8', date: '2026-12-18', items: [
+      ['Versions: when a photo is edited or replaced, what it was stays as v1, v2, v3… for 30 days (at most 50), to look at, download, restore, keep for ever or delete (the menu of the photo, Versions)', 'Versioni: quando una foto viene modificata o sostituita, com’era prima resta come v1, v2, v3… per 30 giorni (al massimo 50), da guardare, scaricare, ripristinare, tenere per sempre o eliminare (il menu della foto, Versioni)'],
+    ],
+  },
   {
     v: '1.3.7', date: '2026-12-17', items: [
       ['Downloads too follow the number of files at the same time chosen in Admin › Settings (before, always two). If the server asks to slow down, they wait and go on by themselves', 'Anche i download seguono il numero di file contemporanei scelto in Admin › Impostazioni (prima erano sempre due). Se il server chiede di rallentare, aspettano e riprendono da soli'],

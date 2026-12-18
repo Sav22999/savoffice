@@ -299,8 +299,9 @@ export async function uploadOne(file, folder, meta = {}, thumb = null, signal = 
  * Returns the answer of the last piece ({item, used, quota}). A name already there keeps both.
  */
 export async function upload(file, folder, { onProgress, signal, replace = null } = {}) {
-  // replace: the id of a file whose content this becomes (an edited photo saved over the original)
-  const start = await api('upload.start', { name: file.name, size: file.size, mime: file.type || '', folder, conflict: 'rename', modified: file.lastModified || null, ...(replace ? { replace } : {}) });
+  // replace: the id of a file whose content this becomes (an edited photo saved over the original): what it had stays as
+  // a version (version 'new': chosen by the person, ../../savdrive/lib/versions.php)
+  const start = await api('upload.start', { name: file.name, size: file.size, mime: file.type || '', folder, conflict: 'rename', modified: file.lastModified || null, ...(replace ? { replace, version: 'new' } : {}) });
   if (start.done) return start;
   const id = start.upload, size = start.chunk || 4194304;
   let offset = 0, tries = 0;

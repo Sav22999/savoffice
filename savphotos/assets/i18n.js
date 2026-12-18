@@ -158,6 +158,7 @@ const T = {
   no_preview: ['This browser cannot show this format.', 'Questo browser non sa mostrare questo formato.'],
   download_original: ['Download the original', 'Scarica l’originale'],
   show_in_drive: ['Show in SavDrive', 'Mostra in SavDrive'],
+  versions: ['Versions', 'Versioni'], // what a photo was before each edit or replacement (../../assets/savoffice/versions.js)
   cv_with: ['Convert with SavConverter…', 'Converti con SavConverter…'],
   cp_with: ['Compress with SavCompresser…', 'Comprimi con SavCompresser…'],
   open_map: ['Open the map', 'Apri la mappa'],

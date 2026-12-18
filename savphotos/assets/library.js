@@ -435,6 +435,8 @@ export async function library(root, mode, arg, { open = '' } = {}) {
         face: async (f) => { const { nameDialog } = await import('./people.js'); const p = await nameDialog({ face: f, onUndo: () => { infoMemo.clear(); facesDirty = true; } }); if (p) { infoMemo.clear(); facesDirty = true; } return p; },
         // a name changed from a tag on a face: what is remembered of the photos is read again, the page when it is a person's
         faceChanged: () => { infoMemo.clear(); facesDirty = true; },
+        // an earlier version restored: its new picture in the grid, what is remembered of it read again
+        changed: (x) => { infoMemo.clear(); grid.update(x); },
       },
     });
   }
