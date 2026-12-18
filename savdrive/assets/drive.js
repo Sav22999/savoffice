@@ -18,6 +18,7 @@ import { PLACES, brand, commands, credit, go, placeHref, prefs, setPrefs, userMe
 import { APPS, KINDS, NAMES, appOf, blankFile, openInApp } from './office.js';
 import { APP_PREVIEW, KIT, OFFICE_PREVIEW, SOURCE, cardShows, isArchive, kindOf, lazyApp, lazyFill } from './preview.js';
 import { tempDialog, tempView } from './temp.js';
+import { versionsDialog } from './versions.js';
 import { shareLevels } from '../../assets/savoffice/levels.js';
 import { did, historyDialog, HISTORY_ICON, undoKeys, undoSetup, undoText } from '../../assets/savoffice/undo.js';
 
@@ -459,10 +460,10 @@ let spaceBox = null;
 /** The space of the whole of SavOffice (one for each person): the bar, and what each app keeps, largest first. */
 // sub: the apps that keep their files in SavDrive (SavPhotos, SavPdfs, SavConverter, SavCompresser), shown under it: their bytes are already in SavDrive's
 const APP_NAMES = { savdrive: 'SavDrive', savphotos: 'SavPhotos', savpdfs: 'SavPdfs', savconverter: 'SavConverter', savcompresser: 'SavCompresser' };
-const partRow = (app, b, cls = 'li') => h(cls, h('img', { src: `../${app}/icons/favicon.svg`, alt: '', width: 16, height: 16 }), h('span', NAMES[app] || APP_NAMES[app] || app), h('b', bytes(b)));
+const partRow = (app, b, cls = 'li') => h(cls, app === 'versions' ? icon('file-clock', { class: 'qvic' }) : h('img', { src: `../${app}/icons/favicon.svg`, alt: '', width: 16, height: 16 }), h('span', app === 'versions' ? t('ver_space') : NAMES[app] || APP_NAMES[app] || app), h('b', bytes(b)));
 export const spaceParts = (parts, sub) => Object.entries(parts || {}).filter(([, b]) => b > 0).sort((a, b) => b[1] - a[1]).flatMap(([app, b]) => {
   const inner = app === 'savdrive' ? Object.entries(sub || {}).filter(([, x]) => x > 0).sort((x, y) => y[1] - x[1]) : [];
-  return [partRow(app, b), ...inner.map(([a, x]) => { const li = partRow(a, x, 'li.qsub'); li.title = t('space_in_drive', { app: APP_NAMES[a] || a }); return li; })];
+  return [partRow(app, b), ...inner.map(([a, x]) => { const li = partRow(a, x, 'li.qsub'); li.title = a === 'versions' ? t('ver_space_hint') : t('space_in_drive', { app: APP_NAMES[a] || a }); return li; })];
 });
 export const unlimited = (quota) => quota >= 1e18; // the server sends the largest number it has
 /** 'full', 'low' (5% left, at least 50 MB) or '': the rule of every app (../../assets/savoffice/savoffice.js) */
@@ -1016,6 +1017,7 @@ export async function home(root, a, b, c) {
         row(t('info_place'), place),
         row(t('info_created'), dt(x.created)),
         row(t('modified'), dt(x.updated)),
+        !isFolder && can(x, 'write') ? row(t('info_version'), h('span', `v${x.ver || 1} · `, h('a', { href: '#', onclick: (e) => { e.preventDefault(); versions(x); } }, t('ver_see')))) : null,
         isFolder ? row(t('info_inner'), x.innerUpdated ? dt(x.innerUpdated) : t('folder_empty')) : null,
         x.opened ? row(t('info_opened'), dt(x.opened)) : null,
         row(t('info_author'), x.linkBy != null ? t(x.linkBy ? 'by_link_name' : 'by_link', { name: x.linkBy }) : x.author),
@@ -1248,6 +1250,7 @@ export async function home(root, a, b, c) {
       ['message-square-text', t('comments'), () => commentsDialog(x)],
       '-',
       x.kind === 'file' ? ['download', t('download'), () => download(x)] : ['download', t('download_zip'), () => download(x)],
+      x.kind === 'file' && can(x, 'write') && !x.special ? ['file-clock', t('versions'), () => versions(x)] : null, // what it had before each replacement
       ['info', t('info_panel'), () => showInfo(x)],
       can(x, 'delete') ? '-' : null,
       can(x, 'delete') ? ['trash', t('to_trash'), () => trash([x.id]), { danger: true }] : null,
@@ -1255,6 +1258,9 @@ export async function home(root, a, b, c) {
   }
 
   // ---------------------------------------------------------------- actions
+
+  /** The versions of a file (assets/versions.js): a version restored gives the file another content, the space changes */
+  const versions = (x) => versionsDialog(x, { live: where !== 'trash', changed: (item, r) => { if (r?.used !== undefined) setSpace(r.used, r.quota, r.parts, r.sub); if (item) load(q, true); } });
 
   /** A file of yours opened (its preview, SavPdfs, an app of SavOffice): first in Recent (node.opened) */
   const opened = (x) => { if (where === 'trash' || x.kind !== 'file' || !can(x, 'owner')) return; x.opened = new Date().toISOString(); api('node.opened', { id: x.id }).catch(() => {}); };
@@ -1778,6 +1784,7 @@ export async function home(root, a, b, c) {
         live ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', square: true, size: 'sm' }), () => menuOf(f), { placement: 'top-end', label: f.name }) : null],
       menu: (f, d) => [appFor(f) && live ? ['external-link', t('open_in', { app: NAMES[appFor(f)] }), () => openApp(f)] : null, pdf(f) ? ['external-link', t('pdf_open'), () => openPdf(f)] : null,
         live && can(f, 'read') && convertible(f) ? ['arrow-right-left', t('cv_with'), () => convertWith([f])] : null, live && can(f, 'read') && compressible(f) ? ['shrink', t('cp_with'), () => compressWith([f])] : null, ...(live && isZip(f) && can(f, 'read') ? [['file-archive', t('unzip', { name: zipBase(f) }), () => { d.hide(); unzipFiles([f]); }], ['folder-output', t('unzip_to'), () => { d.hide(); unzipDialog([f]); }]] : []), ['download', t('download'), () => download(f)], 'nav',
+        can(f, 'write') && !f.special ? ['file-clock', t('versions'), () => { d.hide(); versions(f); }] : null,
         ...(can(f, 'delete') && live ? ['-', ['trash', t('to_trash'), () => { d.hide(); trash([f.id]); }, { danger: true }]] : []), '-', ['x', t('close'), () => d.hide()]],
     });
   }

@@ -40,6 +40,6 @@ I video si possono modificare fino a 2 GB su un computer e a 700 MB su un telefo
 ## Salvare
 
 - [[icon:copy-plus|Salva una copia]] (la scelta di base): il file modificato viene salvato nella stessa cartella dell’originale, con *(modificata)* o *(modificato)* nel nome. L’originale resta com’è. La copia occupa il suo [spazio](help:savdrive/space).
-- [[icon:save|Sostituisci l’originale]]: il file modificato prende il posto di quello di prima, con lo stesso nome, le stesse condivisioni e gli stessi commenti. SavDrive te lo chiede prima, perché il file com’era **non si potrà recuperare**.
+- [[icon:save|Sostituisci l’originale]]: il file modificato prende il posto di quello di prima, con lo stesso nome, le stesse condivisioni e gli stessi commenti. SavDrive te lo chiede prima. Il file com’era resta tra le sue [versioni](help:savdrive/versions) per 30 giorni.
 
 Con un video, tieni aperta la finestra finché non ha finito: **Annulla** lo interrompe.

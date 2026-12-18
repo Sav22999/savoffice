@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.35';
+export const VERSION = '1.2.36';
 
 export const CHANGES = [
+  {
+    v: '1.2.36', date: '2026-12-18', items: [
+      ['Versions: when a file is replaced (an upload, an app saving it, Finder or Explorer) what it had stays as v1, v2, v3…, for 30 days (at most 50), to look at, download, restore, keep for ever or delete; saves close together make one version', 'Versioni: quando un file viene sostituito (un caricamento, un’app che lo salva, il Finder o Esplora file) il contenuto di prima resta come v1, v2, v3…, per 30 giorni (al massimo 50), da guardare, scaricare, ripristinare, tenere per sempre o eliminare; i salvataggi ravvicinati fanno una sola versione'],
+    ],
+  },
   {
     v: '1.2.35', date: '2026-12-18', items: [
       ['Folders copied in the Finder (or in Explorer) and pasted into the drive are now uploaded with all they hold, as when they are dragged, instead of giving “No connection”; a file that can’t be read says so', 'Le cartelle copiate nel Finder (o in Esplora file) e incollate nel drive ora vengono caricate con tutto il loro contenuto, come quando si trascinano, invece di dare «Nessuna connessione»; un file che non si può leggere lo dice'],

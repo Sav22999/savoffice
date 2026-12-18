@@ -33,6 +33,10 @@
  *              limit of downloads, notice to the owner at each download and message; ready = 0 while its files upload
  * temp_items   what a temporary link gives: a file or folder of the drive (node_id, it stays when the link ends) or a
  *              file uploaded only for the link (bkey, under <storage>/<user_id>/, deleted with the link, counted in the space)
+ * versions     the earlier contents of a file (lib/versions.php): n is its number (the file itself is nodes.ver), bkey its
+ *              bytes under <storage>/<user_id>/, made_at / made_by when and by whom that content was made, keep_it: kept for
+ *              ever; the others go after 30 days. On nodes: ver, ver_at / ver_by (its current content), ver_from (restored
+ *              from that version)
  * checks       the fingerprint (SHA-256) of each file read by the thorough check of the files, with the size and the date
  *              it had on the disk then; made by lib/check.php the first time it is needed, goes with its node
  * dav_keys     the passwords of WebDAV (dav/index.php: SavDrive as a drive of Finder, Windows or another app): one per
@@ -245,6 +249,27 @@ function schema_statements(string $p): array
             " . $fk('ti_user', 'user_id', 'users') . ",
             " . $fk('ti_node', 'node_id', 'nodes') . "
         ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}versions` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `node_id` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `n` INT UNSIGNED NOT NULL,
+            `bkey` CHAR(32) NOT NULL,
+            `size` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            `mime` VARCHAR(100) NOT NULL DEFAULT '',
+            `name` VARCHAR(255) NOT NULL DEFAULT '',
+            `made_by` INT UNSIGNED NULL,
+            `made_at` DATETIME NOT NULL,
+            `modified_at` DATETIME NULL,
+            `restored_from` INT UNSIGNED NULL,
+            `keep_it` TINYINT(1) NOT NULL DEFAULT 0,
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_node` (`node_id`, `n`),
+            KEY `ix_user` (`user_id`),
+            KEY `ix_old` (`keep_it`, `created_at`),
+            " . $fk('ver_node', 'node_id', 'nodes') . ",
+            " . $fk('ver_user', 'user_id', 'users') . "
+        ) $e",
         "CREATE TABLE IF NOT EXISTS `{$p}dav_keys` (
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             `user_id` INT UNSIGNED NOT NULL,
@@ -301,6 +326,10 @@ function install_schema(PDO $pdo, string $prefix): void
     // a folder link that also lets people add files and folders (Add only, without an account); who added it, as they said
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}nodes` LIKE 'link_add'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}nodes` ADD COLUMN `link_add` TINYINT(1) NOT NULL DEFAULT 0 AFTER `share_token`");
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}nodes` LIKE 'link_by'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}nodes` ADD COLUMN `link_by` VARCHAR(80) NULL AFTER `created_by`");
+    // the versions of a file (lib/versions.php): its number, when and by whom its content was made, restored from which
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}nodes` LIKE 'ver'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}nodes` ADD COLUMN `ver` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `modified_at`, ADD COLUMN `ver_at` DATETIME NULL AFTER `ver`, ADD COLUMN `ver_by` INT UNSIGNED NULL AFTER `ver_at`, ADD COLUMN `ver_from` INT UNSIGNED NULL AFTER `ver_by`");
+    // a replacement chosen by a person (always a new version) or an app saving it (close saves make one version)
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}uploads` LIKE 'ver_new'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}uploads` ADD COLUMN `ver_new` TINYINT(1) NOT NULL DEFAULT 0 AFTER `replace_id`");
     // people on a schedule: who waits for the start of their level, and the end of a level (../../identity/share-plans.php)
     share_plans_install($pdo, $prefix . 'share_plans', $prefix . 'shares', 'role');
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)SCHEMA_VERSION]);

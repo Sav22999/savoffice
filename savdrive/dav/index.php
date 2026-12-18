@@ -509,7 +509,8 @@ switch ($method) {
         if (!dav_name_ok($name)) dav_end(403);
         if ($node && $node['kind'] !== 'file') dav_end(405);
         [$used, $free] = dav_space();
-        $old = $node ? (int)$node['size'] : 0;
+        // the content it had stays as a version (lib/versions.php), unless saves close together only replace it
+        $old = $node && version_folds($node, $UID, false) ? (int)$node['size'] : 0;
         $len = $_SERVER['HTTP_X_EXPECTED_ENTITY_LENGTH'] ?? ($_SERVER['CONTENT_LENGTH'] ?? null);
         if ($len !== null && ctype_digit((string)$len) && (int)$len > $free + $old) dav_end(507, "Not enough space in SavDrive.\n");
         $pid = dav_pid($parent);
@@ -518,9 +519,14 @@ switch ($method) {
         $key = new_key();
         if (!@rename($part, blob_path($UID, $key))) { @unlink($part); throw new RuntimeException('cannot store the file'); }
         if ($node) {
-            // the new content of the file: same id, name, folder, star and link (as an app of SavOffice saving back)
-            db()->prepare('UPDATE ' . t('nodes') . ' SET bkey = ?, size = ?, mime = ?, updated_at = ?, modified_at = NULL WHERE id = ?')->execute([$key, $size, guess_mime((string)$node['name'], (string)$node['mime']), now_utc(), $node['id']]);
-            if ($node['bkey']) { $b = blob_path($UID, (string)$node['bkey']); @unlink($b); @unlink($b . '.t.jpg'); @unlink($b . '.a.json'); foreach (glob($b . '.p*') ?: [] as $f) @unlink($f); }
+            // the new content of the file: same id, name, folder, star and link (as an app of SavOffice saving back); the
+            // content it had stays as a version (lib/versions.php)
+            db()->beginTransaction();
+            $st = db()->prepare('SELECT * FROM ' . t('nodes') . ' WHERE id = ? FOR UPDATE');
+            $st->execute([$node['id']]);
+            $gone = version_replace($st->fetch() ?: $node, $key, $size, $UID, false, ['mime' => guess_mime((string)$node['name'], (string)$node['mime']), 'modified_at' => null]);
+            db()->commit();
+            version_forget($UID, $gone);
             dav_end(204, '', ['ETag' => "\"$key-$size\""]);
         }
         if (($parent['kind'] ?? '') === 'folder' && dav_depth_of($parent) >= MAX_DEPTH + 1) { @unlink(blob_path($UID, $key)); dav_end(403); }

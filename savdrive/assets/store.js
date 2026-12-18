@@ -242,6 +242,9 @@ export async function apiAgain(r, body, query = {}, pace = {}, tries = 6) {
   }
 }
 
+/** The address of an earlier version of a file (api file.versions): to download it, to show it (inline), or its small picture. */
+export const versionUrl = (id, v, inline = false, thumb = false) => `api/?r=file.version&id=${encodeURIComponent(id)}&v=${encodeURIComponent(v)}${inline ? '&inline=1' : ''}${thumb ? '&thumb=1' : ''}`;
+
 /** The address of a file of the account: to download it, or (inline) to show it in the page. */
 export const fileUrl = (id, inline = false) => `api/?r=file.get&id=${encodeURIComponent(id)}${inline ? '&inline=1' : ''}`;
 /** The small picture of an image (made by the server the first time). */
@@ -297,7 +300,7 @@ export async function upload(file, folder, { onProgress, signal, name, replace, 
   // temporary link waiting for its files (assets/temp.js): the file becomes part of the link, not of the drive
   if (!(await readable(file))) throw unreadable(); // before anything is asked of the server
   // a start sent twice (the answer of the first one lost) only leaves an empty upload behind, forgotten after a day
-  const start = await apiAgain('upload.start', { name: name || file.name, size: file.size, mime: file.type, folder: folder || null, replace: replace || null, conflict: conflict || null, temp: temp || null, modified: file.lastModified || null }); // the date of the file on the device stays with it
+  const start = await apiAgain('upload.start', { name: name || file.name, size: file.size, mime: file.type, folder: folder || null, replace: replace || null, version: replace ? 'new' : null, conflict: conflict || null, temp: temp || null, modified: file.lastModified || null }); // the date of the file on the device stays with it
   if (start.done) return start;
   const id = start.upload, size = start.chunk || S.config.chunk || 4194304;
   let offset = 0, tries = 0;

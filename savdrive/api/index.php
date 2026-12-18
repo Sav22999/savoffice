@@ -85,6 +85,31 @@ if ($r === 'file.get') {
     stream_file(blob_path((int)$n['user_id'], (string)$n['bkey']), (string)$n['name'], (string)$n['mime'], !empty($_GET['inline']));
 }
 
+// An earlier version of a file (lib/versions.php): ?id=&v= (&inline=1 to show it, &thumb=1 its small picture), for who
+// can change the file. Downloaded as «Name (v3).ext».
+if ($r === 'file.version') {
+    $u = current_user();
+    $n = $u && $u['status'] === 'active' && is_activated($u) ? node_by_uid((string)($_GET['id'] ?? '')) : null;
+    $role = $n && $n['kind'] === 'file' ? node_role($u, $n) : null;
+    if (!$role || ($role !== 'owner' && ($n['trashed_at'] || level($role) < level('write') || !owner_active((int)$n['user_id'])))) {
+        http_response_code(404);
+        exit;
+    }
+    $st = db()->prepare('SELECT * FROM ' . t('versions') . ' WHERE id = ? AND node_id = ?');
+    $st->execute([(int)($_GET['v'] ?? 0), (int)$n['id']]);
+    $v = $st->fetch();
+    if (!$v) { http_response_code(404); exit; }
+    $p = blob_path((int)$n['user_id'], (string)$v['bkey']);
+    if (!empty($_GET['thumb'])) {
+        header('Cache-Control: private, max-age=86400');
+        stream_file($p . '.t.jpg', 'thumb.jpg', 'image/jpeg', true);
+    }
+    $name = (string)($v['name'] ?: $n['name']);
+    $dot = strrpos($name, '.');
+    $label = $dot > 0 ? substr($name, 0, $dot) . ' (v' . (int)$v['n'] . ')' . substr($name, $dot) : $name . ' (v' . (int)$v['n'] . ')';
+    stream_file($p, $label, (string)$v['mime'], !empty($_GET['inline']));
+}
+
 // The small picture of an image (for the cards of the grid): who can read the file
 /**
  * Whether a file can have a small picture: an image (drawn by GD when it has none), or a video with its cover (a frame
@@ -1432,6 +1457,72 @@ switch ($r) {
         if ($n['role'] !== 'owner') unset($x['opened']);
         send_json(['ok' => true, 'info' => $x]);
 
+    case 'file.versions':
+        // ?id=: the earlier versions of a file (lib/versions.php), newest first, for who can change it; current: the file itself
+        $u = reader();
+        $n = reach_node($u, (string)($_GET['id'] ?? ''), 'write', 'file');
+        $st = db()->prepare('SELECT * FROM ' . t('versions') . ' WHERE node_id = ? ORDER BY n DESC');
+        $st->execute([$n['id']]);
+        $rows = $st->fetchAll();
+        [$by, $since] = version_now_of($n);
+        $names = names_by_id(array_merge([$by], array_map(fn($v) => (int)($v['made_by'] ?? 0), $rows)));
+        send_json(['ok' => true, 'current' => ['n' => max(1, (int)($n['ver'] ?? 1)), 'at' => gmdate('Y-m-d\TH:i:s\Z', $since ?: time()), 'by' => $names[$by] ?? '', 'size' => (int)$n['size'],
+            'from' => $n['ver_from'] !== null ? (int)$n['ver_from'] : null], 'versions' => array_map(fn($v) => out_version($v, $names), $rows), 'days' => VERSION_DAYS, 'max' => VERSION_MAX,
+            'trashed' => $n['trashed_at'] !== null]);
+
+    case 'version.restore':
+        // {id, v}: the file gets again the content of that version; the content it had becomes a version too (nothing lost)
+        $u = writer();
+        $n = reach_node($u, s(body(), 'id', 40), 'write', 'file');
+        if ($n['trashed_at']) fail('in_trash', 409);
+        db()->beginTransaction();
+        $st = db()->prepare('SELECT * FROM ' . t('nodes') . ' WHERE id = ? FOR UPDATE');
+        $st->execute([$n['id']]);
+        $n = $st->fetch();
+        $v = version_of($n, body()['v'] ?? 0);
+        $owner = (int)$n['user_id'];
+        $quota = user_quota(user_row($owner));
+        if (user_used($owner, true) + (int)$v['size'] > $quota) { db()->rollBack(); send_json(['ok' => false, 'error' => 'quota', 'used' => user_used($owner), 'quota' => $quota], 413); }
+        $key = version_share($owner, (string)$v['bkey']);
+        try {
+            $gone = version_replace($n, $key, (int)$v['size'], (int)$u['id'], true, ['mime' => $v['mime'], 'modified_at' => $v['modified_at'], 'ver_from' => (int)$v['n']]);
+            db()->commit();
+        } catch (Throwable $e) {
+            db()->rollBack();
+            version_forget($owner, [$key]);
+            throw $e;
+        }
+        version_forget($owner, $gone);
+        // v: what SavPhotos calls the version of a photo (the start of the key of its content: its pictures are asked again)
+        send_json(['ok' => true, 'item' => out_node(node_by_uid((string)$n['uid'])), 'v' => substr($key, 0, 8)] + drive_space($u));
+
+    case 'version.keep':
+        // {id, v, keep}: a version kept for ever (it never goes by itself), or not any more
+        $u = writer();
+        $n = reach_node($u, s(body(), 'id', 40), 'write', 'file');
+        $v = version_of($n, body()['v'] ?? 0);
+        db()->prepare('UPDATE ' . t('versions') . ' SET keep_it = ? WHERE id = ?')->execute([!empty(body()['keep']) ? 1 : 0, $v['id']]);
+        send_json(['ok' => true]);
+
+    case 'version.delete':
+        // {id, v}: a version deleted for ever (its space is free at once)
+        $u = writer();
+        $n = reach_node($u, s(body(), 'id', 40), 'write', 'file');
+        $v = version_of($n, body()['v'] ?? 0);
+        db()->prepare('DELETE FROM ' . t('versions') . ' WHERE id = ?')->execute([$v['id']]);
+        version_forget((int)$n['user_id'], [(string)$v['bkey']]);
+        send_json(['ok' => true] + drive_space($u));
+
+    case 'versions.clear':
+        // the earlier versions of all the files of this account, except the ones kept for ever, deleted to free their space
+        $u = writer();
+        $st = db()->prepare('SELECT id, bkey FROM ' . t('versions') . ' WHERE user_id = ? AND keep_it = 0');
+        $st->execute([$u['id']]);
+        $rows = $st->fetchAll();
+        foreach (array_chunk($rows, 500) as $part) db()->prepare('DELETE FROM ' . t('versions') . ' WHERE id IN (' . implode(',', array_map(fn($r) => (int)$r['id'], $part)) . ')')->execute();
+        version_forget((int)$u['id'], array_column($rows, 'bkey'));
+        send_json(['ok' => true, 'deleted' => count($rows)] + drive_space($u));
+
     case 'node.exif':
         // ?id=: every field written in a picture (EXIF, GPS…), section by section, to look at (lib/exif.php)
         $u = reader();
@@ -1662,12 +1753,15 @@ switch ($r) {
         $owner = $old ? (int)$old['user_id'] : ($parent ? (int)$parent['user_id'] : (int)$u['id']);
         $row = user_row($owner);
         $quota = user_quota($row);
-        if (user_used($owner, true) + $size - ($old ? (int)$old['size'] : 0) > $quota) send_json(['ok' => false, 'error' => 'quota', 'used' => user_used($owner), 'quota' => $quota], 413);
+        // version 'new': a replacement a person chose (always a new version, lib/versions.php); otherwise an app saving it
+        $verNew = $old && ($b['version'] ?? null) === 'new';
+        // the content it had stays as a version, unless it is only replaced (saves close together): then it frees its space
+        if (user_used($owner, true) + $size - ($old && version_folds($old, (int)$u['id'], $verNew) ? (int)$old['size'] : 0) > $quota) send_json(['ok' => false, 'error' => 'quota', 'used' => user_used($owner), 'quota' => $quota], 413);
         if (!$old && !$temp && count_nodes($owner) >= MAX_NODES) fail('too_many', 422);
         $id = new_key();
         // modified: the date of the file on the device (File.lastModified, ms): kept as a property of the file
-        db()->prepare('INSERT INTO ' . t('uploads') . ' (id, user_id, parent_id, name, mime, size, replace_id, temp_id, modified_at, created_at, expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
-            ->execute([$id, $u['id'], $parent ? $parent['id'] : null, $name, guess_mime($name, (string)($b['mime'] ?? '')), $size, $old ? $old['id'] : null, $temp ? $temp['id'] : null, modified_from($b['modified'] ?? null), now_utc(), gmdate('Y-m-d H:i:s', time() + UPLOAD_HOURS * 3600)]);
+        db()->prepare('INSERT INTO ' . t('uploads') . ' (id, user_id, parent_id, name, mime, size, replace_id, ver_new, temp_id, modified_at, created_at, expires_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)')
+            ->execute([$id, $u['id'], $parent ? $parent['id'] : null, $name, guess_mime($name, (string)($b['mime'] ?? '')), $size, $old ? $old['id'] : null, $verNew ? 1 : 0, $temp ? $temp['id'] : null, modified_from($b['modified'] ?? null), now_utc(), gmdate('Y-m-d H:i:s', time() + UPLOAD_HOURS * 3600)]);
         if (@file_put_contents(storage_dir((int)$u['id']) . "/$id.part", '') === false) throw new RuntimeException('storage not writable');
         // an empty file is already complete
         if ($size === 0) $_GET['id'] = $id;
@@ -1752,12 +1846,13 @@ switch ($r) {
         }
         $key = new_key();
         if (!@rename($part, blob_path($owner, $key))) throw new RuntimeException('cannot store the file');
-        // the new content of a file that is still there (and not in the trash): same id, name, folder, star and link
+        // the new content of a file that is still there (and not in the trash): same id, name, folder, star and link; the
+        // content it had stays as a version (lib/versions.php)
         if ($old) {
-            db()->prepare('UPDATE ' . t('nodes') . ' SET bkey = ?, size = ?, updated_at = ?, modified_at = COALESCE(?, modified_at) WHERE id = ?')->execute([$key, $up['size'], now_utc(), $up['modified_at'] ?? null, $old['id']]);
+            $gone = version_replace($old, $key, (int)$up['size'], (int)$u['id'], !empty($up['ver_new']), ['modified_at' => $up['modified_at'] ?? $old['modified_at']]);
             db()->prepare('DELETE FROM ' . t('uploads') . ' WHERE id = ?')->execute([$id]);
             db()->commit();
-            if ($old['bkey']) { @unlink(blob_path($owner, (string)$old['bkey'])); @unlink(blob_path($owner, (string)$old['bkey']) . '.t.jpg'); @unlink(blob_path($owner, (string)$old['bkey']) . '.a.json'); foreach (glob(blob_path($owner, (string)$old['bkey']) . '.p*') ?: [] as $x) @unlink($x); }
+            version_forget($owner, $gone);
             send_json(['ok' => true, 'done' => true, 'replaced' => true, 'item' => out_node(node_by_uid((string)$old['uid']))] + drive_space($u));
         }
         // a file to replace that is gone meanwhile (or no longer writable) becomes a new file
@@ -1849,7 +1944,7 @@ switch ($r) {
         $n = fn(string $sql) => (int)db()->query($sql)->fetchColumn();
         send_json(['ok' => true, 'users' => $n('SELECT COUNT(*) FROM ' . t('users')), 'active' => $n('SELECT COUNT(*) FROM ' . t('users') . ' WHERE activated = 1'),
             'waiting' => $n('SELECT COUNT(*) FROM ' . t('users') . ' WHERE activated = 0'), 'files' => $n('SELECT COUNT(*) FROM ' . t('nodes') . " WHERE kind = 'file'"),
-            'folders' => $n('SELECT COUNT(*) FROM ' . t('nodes') . " WHERE kind = 'folder'"), 'bytes' => $n('SELECT COALESCE(SUM(size),0) FROM ' . t('nodes') . " WHERE kind = 'file'") + $n('SELECT COALESCE(SUM(size),0) FROM ' . t('vault_nodes') . " WHERE kind = 'file' AND bkey IS NOT NULL") + $n('SELECT COALESCE(SUM(size),0) FROM ' . t('temp_items') . ' WHERE bkey IS NOT NULL') + $n('SELECT COALESCE(SUM(bytes),0) FROM ' . t('usage') . " WHERE app <> 'savdrive'"),
+            'folders' => $n('SELECT COUNT(*) FROM ' . t('nodes') . " WHERE kind = 'folder'"), 'bytes' => $n('SELECT COALESCE(SUM(size),0) FROM ' . t('nodes') . " WHERE kind = 'file'") + $n('SELECT COALESCE(SUM(size),0) FROM ' . t('versions')) + $n('SELECT COALESCE(SUM(size),0) FROM ' . t('vault_nodes') . " WHERE kind = 'file' AND bkey IS NOT NULL") + $n('SELECT COALESCE(SUM(size),0) FROM ' . t('temp_items') . ' WHERE bkey IS NOT NULL') + $n('SELECT COALESCE(SUM(bytes),0) FROM ' . t('usage') . " WHERE app <> 'savdrive'"),
             'driveBytes' => $n('SELECT COALESCE(SUM(size),0) FROM ' . t('nodes') . " WHERE kind = 'file'"), 'people' => $n('SELECT COUNT(*) FROM (SELECT email FROM ' . t('users') . ' UNION SELECT email FROM ' . t('usage') . ') x'),
             'given' => $n('SELECT COALESCE(SUM(COALESCE(q.quota, ' . default_quota() . ')),0) FROM ' . t('users') . ' u LEFT JOIN ' . t('quotas') . ' q ON q.email = u.email WHERE u.activated = 1 AND (q.quota IS NULL OR q.quota < ' . UNLIMITED . ')'),
             'unlimited' => $n('SELECT COUNT(*) FROM ' . t('quotas') . ' WHERE quota >= ' . UNLIMITED),
@@ -1890,7 +1985,7 @@ switch ($r) {
         $q = '%' . addcslashes(s($_GET, 'q', 80), '%_\\') . '%';
         $show = (string)($_GET['show'] ?? 'all');
         $extra = $show === 'waiting' ? ' AND u.activated = 0' : ($show === 'active' ? ' AND u.activated = 1' : '');
-        $st = db()->prepare('SELECT u.*, (SELECT COALESCE(SUM(n.size),0) FROM ' . t('nodes') . " n WHERE n.user_id = u.id AND n.kind = 'file') + (SELECT COALESCE(SUM(v.size),0) FROM " . t('vault_nodes') . " v WHERE v.user_id = u.id AND v.kind = 'file' AND v.bkey IS NOT NULL) + (SELECT COALESCE(SUM(i.size),0) FROM " . t('temp_items') . " i WHERE i.user_id = u.id AND i.bkey IS NOT NULL) used, (SELECT COUNT(*) FROM " . t('nodes') . " n WHERE n.user_id = u.id AND n.kind = 'file') files,
+        $st = db()->prepare('SELECT u.*, (SELECT COALESCE(SUM(n.size),0) FROM ' . t('nodes') . " n WHERE n.user_id = u.id AND n.kind = 'file') + (SELECT COALESCE(SUM(v.size),0) FROM " . t('vault_nodes') . " v WHERE v.user_id = u.id AND v.kind = 'file' AND v.bkey IS NOT NULL) + (SELECT COALESCE(SUM(i.size),0) FROM " . t('temp_items') . " i WHERE i.user_id = u.id AND i.bkey IS NOT NULL) + (SELECT COALESCE(SUM(w.size),0) FROM " . t('versions') . " w WHERE w.user_id = u.id) used, (SELECT COUNT(*) FROM " . t('nodes') . " n WHERE n.user_id = u.id AND n.kind = 'file') files,
             (SELECT COALESCE(SUM(v.size),0) FROM " . t('vault_nodes') . " v WHERE v.user_id = u.id AND v.kind = 'file' AND v.bkey IS NOT NULL) vused
             FROM " . t('users') . " u WHERE (u.name LIKE ? OR u.email LIKE ?)$extra ORDER BY u.activated, u.id DESC LIMIT 500");
         $st->execute([$q, $q]);

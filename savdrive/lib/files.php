@@ -368,6 +368,7 @@ function out_node(array $n, array $extra = []): array
         'app' => $n['kind'] === 'file' && isset(SAVOFFICE[$ext]) ? SAVOFFICE[$ext][0] : null,
         'trashed' => iso($n['trashed_at']),
         'created' => iso($n['created_at']),
+        'ver' => max(1, (int)($n['ver'] ?? 1)), // its version (lib/versions.php): 1 until its content is replaced
         'updated' => iso($n['updated_at']),
         'opened' => iso($n['opened_at']),
     ];
@@ -393,15 +394,16 @@ function delete_nodes_forever(int $uid, array $ids): int
     $in = implode(',', $all);
     $st = db()->prepare('SELECT bkey FROM ' . t('nodes') . " WHERE user_id = ? AND id IN ($in) AND bkey IS NOT NULL");
     $st->execute([$uid]);
-    $keys = $st->fetchAll(PDO::FETCH_COLUMN);
+    $keys = array_merge($st->fetchAll(PDO::FETCH_COLUMN), version_keys_of($in)); // their earlier versions go with them (lib/versions.php)
     db()->prepare('DELETE FROM ' . t('nodes') . " WHERE user_id = ? AND id IN (" . implode(',', $ids) . ')')->execute([$uid]);
     foreach ($keys as $k) { @unlink(blob_path($uid, (string)$k)); @unlink(blob_path($uid, (string)$k) . '.t.jpg'); @unlink(blob_path($uid, (string)$k) . '.a.json'); foreach (glob(blob_path($uid, (string)$k) . '.p*') ?: [] as $x) @unlink($x); }
     return count($all);
 }
 
-/** Everything left in the trash for TRASH_DAYS, and uploads abandoned half-way (a few accounts per call). */
+/** Everything left in the trash for TRASH_DAYS, versions older than VERSION_DAYS, uploads abandoned half-way (a few per call). */
 function purge_old(int $limit = 20): void
 {
+    version_purge($limit * 10);
     $st = db()->prepare('SELECT id, user_id FROM ' . t('nodes') . ' WHERE trash_root = 1 AND trashed_at < ? LIMIT ' . (int)$limit);
     $st->execute([gmdate('Y-m-d H:i:s', time() - TRASH_DAYS * 86400)]);
     foreach ($st->fetchAll() as $r) delete_nodes_forever((int)$r['user_id'], [(int)$r['id']]);

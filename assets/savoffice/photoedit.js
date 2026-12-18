@@ -36,7 +36,7 @@ const tx = words({
   undo: ['Undo the last one', 'Annulla l’ultimo'], clear: ['Remove all', 'Togli tutto'], words: ['Words to write', 'Testo da scrivere'], words_tip: ['Write the words, then touch the picture where they go: keep the finger down to move them.', 'Scrivi il testo, poi tocca l’immagine nel punto in cui va: tieni premuto per spostarlo.'],
   words_first: ['Write the words first', 'Scrivi prima il testo'],
   copy: ['Save as a copy', 'Salva una copia'], replace: ['Replace the original', 'Sostituisci l’originale'], suffix: ['edited', 'modificata'],
-  replace_q: ['Replace the original?', 'Sostituire l’originale?'], replace_qt: ['The picture as it is now is replaced by the edited one and cannot be brought back. To keep both, save a copy.', 'L’immagine com’è ora viene sostituita da quella modificata e non si potrà recuperare. Per tenerle entrambe, salva una copia.'],
+  replace_q: ['Replace the original?', 'Sostituire l’originale?'], replace_qt: ['The picture as it is now is replaced by the edited one; it stays among the versions of the file for 30 days. To have two files, save a copy.', 'L’immagine com’è ora viene sostituita da quella modificata; resta tra le versioni del file per 30 giorni. Per avere due file, salva una copia.'],
   nothing: ['Nothing changed yet', 'Non hai ancora modificato nulla'], cannot: ['This picture cannot be edited here.', 'Questa immagine non si può modificare qui.'],
   copied: ['Copy saved next to the original', 'Copia salvata accanto all’originale'], replaced: ['Picture replaced', 'Immagine sostituita'],
 });

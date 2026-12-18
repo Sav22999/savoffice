@@ -40,6 +40,6 @@ Videos can be edited up to 2 GB on a computer and 700 MB on a phone. The details
 ## Save
 
 - [[icon:copy-plus|Save as a copy]] (the default choice): the edited file is saved in the same folder as the original, with *(edited)* in its name. The original stays as it is. The copy takes up its own [space](help:savdrive/space).
-- [[icon:save|Replace the original]]: the edited file takes the place of the one before, with the same name, the same sharing and the same comments. SavDrive asks you first, because the file as it was **cannot be brought back**.
+- [[icon:save|Replace the original]]: the edited file takes the place of the one before, with the same name, the same sharing and the same comments. SavDrive asks you first. The file as it was stays among its [versions](help:savdrive/versions) for 30 days.
 
 With a video, keep the window open until it has finished: **Cancel** stops it.

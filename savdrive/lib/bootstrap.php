@@ -20,7 +20,7 @@ require_once dirname(__DIR__, 2) . '/identity/suite.php'; // one account for all
 
 const APP_NAME = 'SavDrive';
 const AUTH_COOKIE = SUITE_COOKIE; // the session of the whole suite (../identity/suite.php)
-const SCHEMA_VERSION = 21; // 21: vault_passkeys (the Vault opened with a passkey, a fingerprint or a face) · 20: vault_open (the Vault remembered for 30 minutes) · 19: share_plans.ended_at (who had a level, «Expired») · 18: share_plans, shares.ends_at (people on a schedule) · 17: vault_quotas (a limit of the Vault of its own, by email) · 16: dav_keys, dav_junk (WebDAV: dav/index.php) · 15: nodes.link_add, nodes.link_by (a folder link that lets people add) · 14: shares.role "add" (Add only) · 2: uploads.replace_id (an app of SavOffice saves its file back into the drive) · 3: usage (the space used by the other apps) · 4: shares, comments, nodes.created_by · 5: temporary links (temp_links, temp_items, uploads.temp_id) · 6: the Vault (vault_keys, vault_nodes, uploads.vault_id) · 7: the two together · 8: the accounts of the suite (../identity/suite.php), settings in profiles · 9: reports of public links for the masters · 10: reports + audit of the shared moderation module (../../identity/moderation.php) · 11: scheduled release ("embargo") of a share link (nodes.release_at/release_manual/released/release_cfg) · 12: optional end of availability (nodes.release_until) · 13: nodes.modified_at / uploads.modified_at (the date of the file on the device it came from)
+const SCHEMA_VERSION = 22; // 22: versions (the earlier contents of a file, lib/versions.php) · 21: vault_passkeys (the Vault opened with a passkey, a fingerprint or a face) · 20: vault_open (the Vault remembered for 30 minutes) · 19: share_plans.ended_at (who had a level, «Expired») · 18: share_plans, shares.ends_at (people on a schedule) · 17: vault_quotas (a limit of the Vault of its own, by email) · 16: dav_keys, dav_junk (WebDAV: dav/index.php) · 15: nodes.link_add, nodes.link_by (a folder link that lets people add) · 14: shares.role "add" (Add only) · 2: uploads.replace_id (an app of SavOffice saves its file back into the drive) · 3: usage (the space used by the other apps) · 4: shares, comments, nodes.created_by · 5: temporary links (temp_links, temp_items, uploads.temp_id) · 6: the Vault (vault_keys, vault_nodes, uploads.vault_id) · 7: the two together · 8: the accounts of the suite (../identity/suite.php), settings in profiles · 9: reports of public links for the masters · 10: reports + audit of the shared moderation module (../../identity/moderation.php) · 11: scheduled release ("embargo") of a share link (nodes.release_at/release_manual/released/release_cfg) · 12: optional end of availability (nodes.release_until) · 13: nodes.modified_at / uploads.modified_at (the date of the file on the device it came from)
 
 // Where a report or a complaint about a decision is handled (the single point of contact, DSA arts. 11, 12, 16, 17)
 const REPORT_CONTACT_URL = 'https://www.saveriomorelli.com/contact-me/';
@@ -450,12 +450,12 @@ function vault_quota(array $u): int
     return vault_limit(user_quota($u), email_vault_quota((string)($u['email'] ?? '')));
 }
 
-/** Bytes used by an account: its files (the trash and the Vault too, as in every drive) and the uploads that are under way. */
+/** Bytes used by an account: its files (the trash, the Vault and the earlier versions too, as in every drive) and the uploads that are under way. */
 function user_used(int $uid, bool $withUploads = false): int
 {
     $st = db()->prepare('SELECT COALESCE(SUM(size),0) FROM ' . t('nodes') . " WHERE user_id = ? AND kind = 'file'");
     $st->execute([$uid]);
-    $n = (int)$st->fetchColumn() + vault_bytes($uid) + temp_used($uid) + array_sum(other_apps($uid));
+    $n = (int)$st->fetchColumn() + vault_bytes($uid) + temp_used($uid) + version_bytes($uid) + array_sum(other_apps($uid));
     if ($withUploads) {
         $st = db()->prepare('SELECT COALESCE(SUM(size),0) FROM ' . t('uploads') . ' WHERE user_id = ? AND expires_at > ?');
         $st->execute([$uid, now_utc()]);
@@ -527,7 +527,7 @@ function space_parts(int $uid): array
 {
     $st = db()->prepare('SELECT COALESCE(SUM(size),0) FROM ' . t('nodes') . " WHERE user_id = ? AND kind = 'file'");
     $st->execute([$uid]);
-    return array_filter(['savdrive' => (int)$st->fetchColumn() + vault_bytes($uid) + temp_used($uid)] + other_apps($uid));
+    return array_filter(['savdrive' => (int)$st->fetchColumn() + vault_bytes($uid) + temp_used($uid) + version_bytes($uid)] + other_apps($uid));
 }
 
 /** The apps that keep their files in a folder of My drive named after them (besides SavPhotos: lib/photos.php). */
@@ -537,7 +537,7 @@ const APP_FOLDERS = ['savpdfs' => 'SavPdfs', 'savconverter' => 'SavConverter', '
  * The part of SavDrive's files that belongs to an app that keeps its files there: what is in its folder of My drive
  * ("SavPhotos": the photos sent from SavPhotos and the ones added to its albums; "SavPdfs": the PDFs opened from the
  * device; "SavConverter", "SavCompresser": their results), in the trash too, as SavDrive counts them.
- * ['savphotos' => bytes, 'savpdfs' => bytes…] (only what is not zero): already inside 'savdrive' of space_parts(), shown under it.
+ * ['savphotos' => bytes, 'savpdfs' => bytes…, 'versions' => the earlier versions of the files] (only what is not zero): already inside 'savdrive' of space_parts(), shown under it.
  */
 function space_sub(int $uid): array
 {
@@ -549,6 +549,7 @@ function space_sub(int $uid): array
         $st->execute([$uid, $name]);
         if ($b = (int)$st->fetchColumn()) $out[$app] = $b;
     }
+    if ($b = version_bytes($uid)) $out['versions'] = $b; // the earlier versions of the files (lib/versions.php)
     return $out;
 }
 
@@ -656,3 +657,4 @@ require_once __DIR__ . '/access.php';
 require_once __DIR__ . '/temp.php';
 require_once __DIR__ . '/archive.php';
 require_once __DIR__ . '/vault.php';
+require_once __DIR__ . '/versions.php';

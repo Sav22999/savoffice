@@ -63,7 +63,8 @@ Per i **file già presenti**:
 
 - **Saltali**: viene caricato solo ciò che è nuovo;
 - **Mantieni entrambi**: i nuovi ricevono un numero, per esempio «foto (2).jpg»;
-- **Sostituisci**: il nuovo contenuto prende il posto del vecchio; nome, stella e link restano.
+- **Sostituisci**: il nuovo contenuto prende il posto del vecchio; nome, stella e link restano, e il contenuto di prima
+  resta tra le [versioni](help:savdrive/versions) del file.
 
 Poi premi **Carica**, oppure **Annulla** per non caricare nulla.
 

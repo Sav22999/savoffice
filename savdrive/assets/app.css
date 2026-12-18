@@ -446,6 +446,8 @@ sav-dialog[no-close]::part(close-button) { display: none; }
 .chkfoot:empty { display: none; }
 .chkhelp { line-height: 1.45; }
 @media (max-width: 600px) { .chkrow { align-items: flex-start; } .chkfic { margin-top: .15rem; } }
+/* the earlier versions, in the list of the space (the window of the versions brings its own look: ../../assets/savoffice/versions.js) */
+.qvic { width: 16px; height: 16px; font-size: 16px; color: var(--sav-color-text-muted); }
 /* what opens the Vault (the PIN, 30 minutes, the other ways): the same spaces in SavDrive, SavPhotos, SavMail and SavAuthenticator */
 .vask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; }
 .vask.vask > * { margin: 0; } .vask > sav-alert, .vask > sav-input, .vask > sav-button { justify-self: stretch; } .vask [hidden] { display: none; }

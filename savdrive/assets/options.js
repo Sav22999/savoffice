@@ -31,6 +31,9 @@ export function settingsScreen(root, want = '') {
     return section(t('space'), t('space_t'),
       h('div.orow', h('div.orow-t', h('b', unlimited(u.quota) ? t('space_used_unl', { used: bytes(u.used) }) + ' · ' + t('unlimited').toLowerCase() : t('space_used', { used: bytes(u.used), quota: bytes(u.quota) })), unlimited(u.quota) ? null : h('sav-progress-bar', { value: Math.max(pc, u.used ? 1 : 0), max: 100, 'aria-label': t('space') }), Object.keys(u.parts || {}).length ? h('ul.qparts', spaceParts(u.parts, u.sub)) : null, h('small', t('space_more')))),
       row(t('trash'), t('space_trash'), small(t('trash'), { icon: 'trash', onclick: () => go('#/trash') })),
+      // the earlier versions of the files (assets/versions.js): their space, and a way to free it
+      row(t('ver_space'), u.sub?.versions ? t('ver_space_t', { size: bytes(u.sub.versions) }) : t('ver_space_none'),
+        u.sub?.versions ? small(t('ver_clear'), { icon: 'file-clock', onclick: () => import('./versions.js').then((m) => m.clearVersions((r) => { Object.assign(S.user, { used: r.used, quota: r.quota, parts: r.parts, sub: r.sub }); settingsScreen(root, 'space'); })).catch(fail) }) : null),
       // which files are missing or damaged on the server (assets/check.js); under it, when it was last done and what it found
       (() => {
         const last = h('small.chklast');
