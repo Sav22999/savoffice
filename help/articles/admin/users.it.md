@@ -25,7 +25,7 @@ Ogni riga mostra il nome, l’indirizzo, le etichette (**Tu**, **Amministratore*
 
 Con **Mostra** su **In attesa di SavDrive**, se gli account in attesa sono più di uno, sopra l’elenco compare **Attiva tutti**: li attiva tutti insieme e ognuno riceve un’email.
 
-In fondo alla pagina c’è la **Cronologia**: chi ha fatto cosa, e quando. Le impostazioni che valgono per tutti gli account (spazio predefinito, Vault, nuovi account) sono in [Impostazioni](help:admin/settings).
+In fondo alla pagina c’è la **Cronologia**: chi ha fatto cosa agli account, e quando, in tutte le app. Tiene gli ultimi 7 giorni, poi si cancella da sola. Le impostazioni che valgono per tutti gli account (spazio predefinito, Vault, nuovi account) sono in [Impostazioni](help:admin/settings).
 
 ## La finestra di un account
 

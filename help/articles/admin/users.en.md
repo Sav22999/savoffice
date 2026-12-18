@@ -25,7 +25,7 @@ Each row shows the name, the address, the labels (**You**, **Administrator**, **
 
 With **Show** on **Waiting for SavDrive**, when more than one account waits, **Activate all** shows above the list: it activates them all at once and each one gets an email.
 
-At the bottom of the page is the **History**: who did what, and when. The settings for every account (default space, Vault, new accounts) are in [Settings](help:admin/settings).
+At the bottom of the page is the **History**: who did what to the accounts, and when, in every app. It keeps the last 7 days, then it is deleted by itself. The settings for every account (default space, Vault, new accounts) are in [Settings](help:admin/settings).
 
 ## The window of an account
 

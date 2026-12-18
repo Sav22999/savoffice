@@ -47,6 +47,10 @@ Each app has at the top its name, the [[icon:external-link|Open the app]] button
 
 The administrators see who owns something and how big it is, never what is inside: a reported item can be looked at while its report is open.
 
+Every app also has the **Log**: what the administrators did in that app (looked at, suspended, restored, decided a report…), who and when. It keeps the last 7 days: older lines are deleted by themselves. Blocks and unblocks of accounts go instead to the **History** of [Users](help:admin/users), for 7 days too.
+
+The list has every app of the suite. The ones without an administration of their own (for example SavCalendar, SavNotes, SavTasks) only have the **Overview**, with how many accounts used them and how many things they keep, never what: and the **Log**.
+
 ### SavDrive
 
 - **Overview**: accounts, files, folders, space kept, space free on the disk and open reports. When accounts are waiting, a notice leads to Users, already filtered.
@@ -72,7 +76,7 @@ The administrators see who owns something and how big it is, never what is insid
 - **Overview**: the numbers and the chart of the last 30 days.
 - **Presentations**: search, filter (**All**, **With a link**, **Reported**, **Suspended**), **Look at it** (only the ones with a link or reported), **Suspend** with a note for the owner, **Restore**.
 - **Reports**: as in SavDrive, choose **To decide**, **Decided** or **All**. [[icon:eye|Look at it]] opens the reported item; **Decide** asks for the decision: **Remove** suspends the presentation (with a note) and, if you want, blocks the owner in every app; **Dismiss** closes the report and the content stays. A decided report can be **Restore**d (the suspension goes) or **Reopen**ed.
-- **Log**: who did what. Every look at a presentation is written here too.
+- **Log**: who did what, in the last 7 days. Every look at a presentation is written here too.
 
 ### SavSchedules
 

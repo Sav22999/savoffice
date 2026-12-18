@@ -161,7 +161,8 @@ const S = {
   del_done: ['The account is deleted.', 'L’account è eliminato.'],
   // history
   hist_t: ['History', 'Cronologia'],
-  hist_none: ['Nothing yet.', 'Ancora niente.'],
+  hist_none: ['Nothing in the last 7 days.', 'Niente negli ultimi 7 giorni.'],
+  hist_days: ['What the administrators did to the accounts, in every app: the last 7 days, then it is deleted by itself.', 'Cosa hanno fatto gli amministratori agli account, in tutte le app: gli ultimi 7 giorni, poi si cancella da solo.'],
   h_block: ['{t} blocked ({n})', '{t} bloccato ({n})'],
   h_unblock: ['{t} unblocked', '{t} sbloccato'],
   h_user_signout: ['{t} signed out everywhere', '{t} disconnesso ovunque'],
@@ -750,7 +751,7 @@ function historyList(rows, withTarget) {
 }
 
 function historyCard(rows) {
-  return h('sav-card.history', {}, h('h2', t('hist_t')), rows?.length ? historyList(rows.slice(0, 60), true) : h('p.muted', t('hist_none')));
+  return h('sav-card.history', {}, h('h2', t('hist_t')), h('p.muted', t('hist_days')), rows?.length ? historyList(rows.slice(0, 60), true) : h('p.muted', t('hist_none')));
 }
 
 backFromSavAccount();

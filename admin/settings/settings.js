@@ -4,7 +4,8 @@
  *   #/                      the settings every app shares (users.php?r=settings): the space, the Vault, the uploads, the
  *                           new accounts; links to the accounts (Users) and to the backups
  *   #/maintenance           the maintenance of SavOffice: on, off, its end, its message (backups.php of SavDrive)
- *   #/<app>[/<tab>]         an app: its numbers, its content, its reports (the API of the app, /<app>/api/, which answers
+ *   #/<app>[/<tab>]         an app (every app of the suite): its numbers, its content, its reports, the log of what the
+ *                           administrators did in it (users.php?r=log, 7 days); the API of the app, /<app>/api/, answers
  *                           only to its own masters: master_emails in its credentials.php)
  *   #/savnewsletters/g/<id> a group of SavNewsletters
  * The accounts themselves (block, space, activation, delete) are on the Users page: one place for every app.
@@ -144,6 +145,28 @@ const S = {
   owner_in_users: ['Owner in Users', 'Proprietario in Utenti'],
   // numbers
   n_users: ['Accounts', 'Account'],
+  b_users: ['Accounts that used it', 'Account che l’hanno usata'],
+  b_lede: ['{a} has no administration of its own: here are its numbers, never what is inside. The accounts are managed in Users, for every app.', '{a} non ha un’amministrazione sua: qui ci sono i suoi numeri, mai cosa contengono. Gli account si gestiscono in Utenti, per tutte le app.'],
+  n_codes: ['Codes', 'Codici'],
+  n_calendars: ['Calendars', 'Calendari'],
+  n_events: ['Events', 'Eventi'],
+  n_jobs: ['Jobs', 'Lavori'],
+  n_contacts: ['Contacts', 'Contatti'],
+  n_diagrams: ['Diagrams', 'Diagrammi'],
+  n_entries: ['Entries', 'Pagine'],
+  n_forms: ['Forms', 'Moduli'],
+  n_responses: ['Responses', 'Risposte'],
+  n_mailboxes: ['Accounts with their mail set up', 'Account con la posta configurata'],
+  n_notebooks: ['Notebooks', 'Quaderni'],
+  n_pdfs: ['PDFs', 'PDF'],
+  n_podcasts: ['Podcasts', 'Podcast'],
+  n_subscriptions: ['Subscriptions', 'Iscrizioni'],
+  n_articles: ['Articles', 'Articoli'],
+  n_feeds: ['Feeds', 'Feed'],
+  n_expenses: ['Expenses', 'Spese'],
+  n_lists: ['Lists', 'Liste'],
+  n_tasks: ['Tasks', 'Attività'],
+  n_boards: ['Boards', 'Lavagne'],
   n_active: ['Active', 'Attivi'],
   n_active30: ['Active in 30 days', 'Attivi in 30 giorni'],
   n_active7: ['Active in 7 days', 'Attivi in 7 giorni'],
@@ -304,16 +327,25 @@ const S = {
   pr_action: ['Action', 'Azione'],
   pr_target: ['On', 'Su'],
   pr_note: ['Note', 'Nota'],
-  log_block: ['Person blocked', 'Utente bloccato'],
-  log_unblock: ['Person unblocked', 'Utente sbloccato'],
+  log_lede: ['What the administrators did in this app: the last {n} days, then it is deleted by itself.', 'Cosa hanno fatto gli amministratori in questa app: gli ultimi {n} giorni, poi si cancella da solo.'],
+  log_none: ['Nothing in the last {n} days.', 'Niente negli ultimi {n} giorni.'],
+  log_block: ['Account blocked', 'Account bloccato'],
+  log_unblock: ['Account unblocked', 'Account sbloccato'],
   log_delete_user: ['Account deleted', 'Account eliminato'],
   log_signout: ['Signed out everywhere', 'Disconnesso ovunque'],
-  log_suspend: ['Presentation suspended', 'Presentazione sospesa'],
-  log_unsuspend: ['Presentation restored', 'Presentazione riattivata'],
-  log_restore: ['Presentation restored', 'Presentazione riattivata'],
-  log_report_close: ['Report closed', 'Segnalazione chiusa'],
+  log_suspend: ['Suspended', 'Sospeso'],
+  log_unsuspend: ['Restored', 'Riattivato'],
+  log_restore: ['Restored', 'Riattivato'],
+  log_report_close: ['Report decided', 'Segnalazione decisa'],
   log_report_open: ['Report reopened', 'Segnalazione riaperta'],
-  log_view: ['Presentation looked at', 'Presentazione guardata'],
+  log_view: ['Looked at', 'Guardato'],
+  log_view_group: ['Group opened (members and subscribers)', 'Gruppo aperto (membri e iscritti)'],
+  log_group_suspend: ['Group suspended', 'Gruppo sospeso'],
+  log_group_active: ['Group reactivated', 'Gruppo riattivato'],
+  log_photos_on: ['SavPhotos turned on', 'SavPhotos attivata'],
+  log_photos_off: ['SavPhotos turned off', 'SavPhotos disattivata'],
+  log_photos_default: ['Back to the default', 'Tornato al predefinito'],
+  log_photos_settings: ['Who can use SavPhotos changed', 'Cambiato chi può usare SavPhotos'],
   // SavNewsletters
   nl_lede: ['Every group of the platform. A suspended group cannot change or send anything and collects no subscribers. Its outgoing settings (SMTP) are never shown here.', 'Tutti i gruppi della piattaforma. Un gruppo sospeso non può cambiare né inviare nulla e non raccoglie iscritti. Le sue impostazioni di invio (SMTP) qui non si vedono mai.'],
   nl_search: ['Search groups', 'Cerca gruppi'],
@@ -361,15 +393,31 @@ function t(k, v = {}) {
 }
 
 /** The apps with a part of their own here, and their sections. api: the app whose API answers (SavPhotos lives in SavDrive). */
-const APPS = [
-  { key: 'savdrive', name: 'SavDrive', tabs: ['overview', 'reports'] },
-  { key: 'savphotos', name: 'SavPhotos', api: 'savdrive', tabs: ['overview', 'accounts'] },
-  { key: 'savdocuments', name: 'SavDocuments', kind: 'doc', tabs: ['overview', 'docs', 'reports'] },
-  { key: 'savspreadsheets', name: 'SavSpreadsheets', kind: 'sheet', tabs: ['overview', 'sheets', 'reports'] },
-  { key: 'savbooks', name: 'SavBooks', kind: 'book', tabs: ['overview', 'books', 'reports'] },
+const APPS = [ // every app of the suite; basic: no administration of its own, only its numbers (master.overview) and the log
+  { key: 'savauthenticator', name: 'SavAuthenticator', tabs: ['overview', 'log'], basic: [['codes', 'key-round']] },
+  { key: 'savbooks', name: 'SavBooks', kind: 'book', tabs: ['overview', 'books', 'reports', 'log'] },
+  { key: 'savcalendar', name: 'SavCalendar', tabs: ['overview', 'log'], basic: [['calendars', 'calendar'], ['events', 'calendar-days']] },
+  { key: 'savcompresser', name: 'SavCompresser', tabs: ['overview', 'log'], basic: [['jobs', 'archive']] },
+  { key: 'savcontacts', name: 'SavContacts', tabs: ['overview', 'log'], basic: [['contacts', 'contact'], ['groups', 'users']] },
+  { key: 'savconverter', name: 'SavConverter', tabs: ['overview', 'log'], basic: [['jobs', 'refresh-cw']] },
+  { key: 'savdiagrams', name: 'SavDiagrams', tabs: ['overview', 'log'], basic: [['diagrams', 'workflow']] },
+  { key: 'savdiary', name: 'SavDiary', tabs: ['overview', 'log'], basic: [['entries', 'book-open'], ['photos', 'image']] },
+  { key: 'savdocuments', name: 'SavDocuments', kind: 'doc', tabs: ['overview', 'docs', 'reports', 'log'] },
+  { key: 'savdrive', name: 'SavDrive', tabs: ['overview', 'reports', 'log'] },
+  { key: 'savforms', name: 'SavForms', tabs: ['overview', 'log'], basic: [['forms', 'clipboard-list'], ['responses', 'inbox']] },
+  { key: 'savmail', name: 'SavMail', tabs: ['overview', 'log'], basic: [['mailboxes', 'mail']] },
+  { key: 'savnewsletters', name: 'SavNewsletters', tabs: ['groups', 'log'] },
+  { key: 'savnotes', name: 'SavNotes', tabs: ['overview', 'log'], basic: [['notebooks', 'notebook']] },
+  { key: 'savpdfs', name: 'SavPdfs', tabs: ['overview', 'log'], basic: [['pdfs', 'file-text']] },
+  { key: 'savphotos', name: 'SavPhotos', api: 'savdrive', tabs: ['overview', 'accounts', 'log'] },
+  { key: 'savpodcasts', name: 'SavPodcasts', tabs: ['overview', 'log'], basic: [['podcasts', 'podcast'], ['subscriptions', 'list']] },
   { key: 'savpresentations', name: 'SavPresentations', tabs: ['overview', 'decks', 'reports', 'log'] },
-  { key: 'savschedules', name: 'SavSchedules', tabs: ['overview', 'schedules', 'reports'] },
-  { key: 'savnewsletters', name: 'SavNewsletters', tabs: ['groups'] },
+  { key: 'savreads', name: 'SavReads', tabs: ['overview', 'log'], basic: [['articles', 'newspaper'], ['feeds', 'rss']] },
+  { key: 'savschedules', name: 'SavSchedules', tabs: ['overview', 'schedules', 'reports', 'log'] },
+  { key: 'savsplits', name: 'SavSplits', tabs: ['overview', 'log'], basic: [['groups', 'users'], ['expenses', 'receipt']] },
+  { key: 'savspreadsheets', name: 'SavSpreadsheets', kind: 'sheet', tabs: ['overview', 'sheets', 'reports', 'log'] },
+  { key: 'savtasks', name: 'SavTasks', tabs: ['overview', 'log'], basic: [['lists', 'list'], ['tasks', 'list-checks']] },
+  { key: 'savwhiteboard', name: 'SavWhiteboard', tabs: ['overview', 'log'], basic: [['boards', 'presentation'], ['media', 'images']] },
 ];
 const appOf = (k) => APPS.find((a) => a.key === k);
 
@@ -578,7 +626,9 @@ async function route() {
       h('sav-button', { size: 'sm', appearance: 'outline', variant: 'neutral', href: `/${x.key}/`, target: '_blank' }, icon('external-link', 'prefix'), t('open_app', { a: x.name }))),
     tabs, content);
   try {
-    await SECTIONS[x.key](content, tab, p.slice(2), x);
+    if (tab === 'log') await logTab(content, x);
+    else if (x.basic) await basicSection(content, x);
+    else await SECTIONS[x.key](content, tab, p.slice(2), x);
   } catch (e) {
     if (my !== drawing) return;
     const msg = e.status === 403 && (e.code === 'forbidden' || e.code === 'admin_private') ? t('app_forbidden', { a: x.name })
@@ -1090,12 +1140,6 @@ const SECTIONS = {
       await load();
       return;
     }
-    if (tab === 'log') {
-      const r = await call(A, 'admin.log');
-      fill(content, r.log.length ? table([t('pr_when'), t('pr_who'), t('pr_action'), t('pr_target'), t('pr_note')], r.log.map((x) => [h('span', { title: longDate(x.at) }, shortDate(x.at)), x.by, S['log_' + x.action] ? t('log_' + x.action) : x.action, x.target, x.note]))
-        : emptyState('list', t('none')));
-      return;
-    }
     const norm = (x, open) => ({ id: x.id, open, at: x.at, reason: x.reason, title: x.title, owner: { name: x.owner.name, email: x.owner.email, blocked: x.owner.status === 'blocked' },
       note: x.note, by: x.reporter || '', suspended: x.deckStatus === 'suspended', look: `/${A}/?p=review&d=${encodeURIComponent(x.uid)}`, uid: x.uid });
     await decideBox(content, {
@@ -1139,6 +1183,24 @@ const SECTIONS = {
       h('sav-table', { hover: true }, h('table', h('thead', h('tr', [t('nl_group'), t('owner'), t('nl_from'), t('nl_members'), t('nl_subs'), t('nl_sent'), t('nl_upcoming'), t('status')].map((c, i) => h('th', { class: i >= 3 && i <= 6 ? 'num' : null }, c)))), tbody)));
   },
 };
+
+/** The log of the administrators of an app (users.php?r=log): the last ADMIN_LOG_DAYS days, newest first. */
+async function logTab(content, x) {
+  const r = await call('users', 'log', undefined, { app: x.key });
+  const when = (sec) => new Intl.DateTimeFormat(IT ? 'it' : 'en', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(sec * 1000));
+  fill(content, h('p.muted', t('log_lede', { n: r.days })),
+    r.log.length ? table([t('pr_when'), t('pr_who'), t('pr_action'), t('pr_target'), t('pr_note')], r.log.map((l) => [
+      h('span', { title: longDate(l.at) }, when(l.at)), h('span', { title: l.email || null }, l.by || '—'), S['log_' + l.action] ? t('log_' + l.action) : l.action, l.target, l.note]))
+      : emptyState('list', t('log_none', { n: r.days })));
+}
+
+/** An app without an administration of its own: its numbers (master.overview of its API, counts only). */
+async function basicSection(content, x) {
+  const o = await call(x.key, 'master.overview');
+  fill(content, h('p.muted', t('b_lede', { a: x.name })),
+    h('div.stats', stat(t('b_users'), o.users, 'users'), x.basic.map(([k, ic]) => stat(t('n_' + k), o[k], ic))),
+    accountsNote());
+}
 
 /** SavDocuments, SavSpreadsheets and SavBooks: the same administration, a different content. */
 async function docsSection(content, tab, rest, x) {

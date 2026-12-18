@@ -47,6 +47,10 @@ Ogni app ha in alto il suo nome, il pulsante [[icon:external-link|Apri l’app]]
 
 Gli amministratori vedono di chi è un contenuto e quanto è grande, mai cosa contiene: un contenuto segnalato si può guardare finché la segnalazione è aperta.
 
+Ogni app ha anche il **Registro**: cosa hanno fatto gli amministratori in quell’app (guardato, sospeso, riattivato, deciso una segnalazione…), chi e quando. Tiene gli ultimi 7 giorni: le righe più vecchie si cancellano da sole. Blocchi e sblocchi degli account finiscono invece nella **Cronologia** di [Utenti](help:admin/users), anche loro per 7 giorni.
+
+Nell’elenco ci sono tutte le app della suite. Quelle senza un’amministrazione propria (per esempio SavCalendar, SavNotes, SavTasks) hanno solo la **Panoramica**, con quanti account le hanno usate e quante cose contengono, mai cosa: e il **Registro**.
+
 ### SavDrive
 
 - **Panoramica**: account, file, cartelle, spazio occupato, spazio libero sul disco e segnalazioni aperte. Se ci sono account in attesa, un avviso porta a Utenti già filtrato.
@@ -72,7 +76,7 @@ Gli amministratori vedono di chi è un contenuto e quanto è grande, mai cosa co
 - **Panoramica**: i numeri e il grafico degli ultimi 30 giorni.
 - **Presentazioni**: cerca, filtra (**Tutte**, **Con link**, **Segnalate**, **Sospese**), **Guarda** (solo quelle con link o segnalate), **Sospendi** con una nota per il proprietario, **Riattiva**.
 - **Segnalazioni**: come in SavDrive, scegli **Da decidere**, **Decise** o **Tutte**. [[icon:eye|Guarda]] apre il contenuto segnalato; **Decidi** chiede la decisione: **Rimuovi** sospende la presentazione (con una nota) e, se vuoi, blocca il proprietario in tutte le app; **Archivia** chiude la segnalazione e il contenuto resta. Una segnalazione decisa si può **Riattiva**re (toglie la sospensione) o **Riapri**re.
-- **Registro**: chi ha fatto cosa. Anche ogni sguardo a una presentazione finisce qui.
+- **Registro**: chi ha fatto cosa, negli ultimi 7 giorni. Anche ogni sguardo a una presentazione finisce qui.
 
 ### SavSchedules
 
