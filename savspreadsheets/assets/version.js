@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.37';
+export const VERSION = '1.1.38';
 
 export const CHANGES = [
+  {
+    v: '1.1.38', date: '2026-12-18', items: [
+      ['An .xlsx, .xls, .ods, .csv or .tsv opened from SavDrive is saved back in its own format (a CSV: its first sheet), only once something changed, and what it had stays among its versions. The button of the format next to the cloud says what that format does not keep, charts, pictures, protection, checkboxes and so on are asked before they are used, and «Convert to SavSpreadsheets» makes a .savspr next to it. An .xlsx with charts, pictures, pivot tables, comments or macros, or an .xlsm, is never written over', 'Un .xlsx, .xls, .ods, .csv o .tsv aperto da SavDrive si risalva nel suo formato (un CSV: il suo primo foglio), solo quando qualcosa è cambiato, e quello che aveva resta tra le sue versioni. Il pulsante del formato accanto alla nuvola dice cosa quel formato non conserva, grafici, immagini, protezione, caselle di controllo e così via vengono chiesti prima di usarli, e «Converti in SavSpreadsheets» crea un .savspr accanto. Un .xlsx con grafici, immagini, tabelle pivot, commenti o macro, o un .xlsm, non viene mai sovrascritto'],
+    ],
+  },
   {
     v: '1.1.37', date: '2026-12-18', items: [
       ['What the administrators do in SavSpreadsheets (look at, suspend, restore, decide a report) is written in the log of SavOffice Admin (Settings › SavSpreadsheets › Log), kept 7 days', 'Cosa fanno gli amministratori in SavSpreadsheets (guardare, sospendere, riattivare, decidere una segnalazione) finisce nel registro di SavOffice Admin (Impostazioni › SavSpreadsheets › Registro), tenuto 7 giorni'],

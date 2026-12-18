@@ -1359,8 +1359,9 @@ export async function openSheet(root, pid, opt = {}) {
     if (txt.endsWith('()')) { ceIn.setSelectionRange(ceIn.value.length - 1, ceIn.value.length - 1); point = null; }
   }
   // ---------------------------------------------------------------- filters
-  function toggleFilter() {
+  async function toggleFilter() {
     if (sh.filter) { change([{ t: 'sheet', id: sh.id, p: { filter: null } }]); return; }
+    if (!(await keeps('filter'))) return;
     let g = cur();
     // a whole column: the table it holds; one cell: the table it is in; more cells: just those
     if (FULLC(g)) { let last = Math.max(1, ext.r); while (last > 1 && !shown(last, g.c1)) last--; const t0 = tableAt(sh, last, g.c1); g = { ...t0, c1: Math.min(t0.c1, g.c1), c2: Math.max(t0.c2, g.c2) }; } else if (g.r1 === g.r2 && g.c1 === g.c2) g = tableAt(sh, g.r1, g.c1);
@@ -1674,12 +1675,14 @@ export async function openSheet(root, pid, opt = {}) {
     if (!sheetOk(s)) return ctxAt(x, y, rules.length ? rules : [['lock', t('sheet_ro'), null, { disabled: true }]], { label: s.name });
     ctxAt(x, y, [...rules, ['pencil', t('rename'), () => renameSheet(s)], ['copy-plus', t('duplicate'), () => dupSheet(s)], ['palette', t('tab_color'), () => colorDialog(s)], ['arrow-left', t('move_left'), () => change([{ t: 'movsheet', id: s.id, after: book.sheets[i - 2]?.id || '' }]), { disabled: i === 0 }], ['arrow-right', t('move_right'), () => change([{ t: 'movsheet', id: s.id, after: book.sheets[i + 1]?.id || s.id }]), { disabled: i === book.sheets.length - 1 }], ['eye-off', t('hide_sheet'), () => { change([{ t: 'sheet', id: s.id, p: { hidden: true } }]); if (s === sh) switchTo(vis.find((q) => q !== s)?.id); }, { disabled: vis.length < 2 }], ['grid-3x3', t(s.grid === false ? 'grid_show' : 'grid_hide'), () => change([{ t: 'sheet', id: s.id, p: { grid: s.grid === false } }])], '-', ['trash', t('delete'), () => delSheet(s), { danger: true, disabled: book.sheets.length < 2 }]], { label: s.name });
   }
-  function addSheet() {
+  async function addSheet() {
+    if (!(await keeps('sheets'))) return;
     const id = newId(), name = uniqueName(book, t('sheet_n', { n: book.sheets.length + 1 }));
     change([{ t: 'addsheet', id, after: sh.id, sheet: { name, cells: {}, cols: {}, rows: {}, merges: [], cf: [], dv: [], charts: [], freeze: { r: 0, c: 0 }, grid: true, hidden: false, color: '', filter: null } }]);
     switchTo(id);
   }
-  function dupSheet(s) {
+  async function dupSheet(s) {
+    if (!(await keeps('sheets'))) return;
     const id = newId(), copy = structuredClone({ ...s, id: undefined });
     copy.name = uniqueName(book, `${s.name} (${t('copy_short')})`.slice(0, 60));
     copy.charts = copy.charts.map((c) => ({ ...c, id: newId() }));
@@ -1700,7 +1703,8 @@ export async function openSheet(root, pid, opt = {}) {
     if (s === sh) switchTo(book.sheets.find((x) => x !== s && !x.hidden)?.id || book.sheets.find((x) => x !== s).id, true);
     change([{ t: 'delsheet', id: s.id }]);
   }
-  function colorDialog(s) {
+  async function colorDialog(s) {
+    if (!(await keeps('tabcolor'))) return;
     const c = colorPop(t('tab_color'), s.color, (v) => change([{ t: 'sheet', id: s.id, p: { color: v || '' } }]), { none: t('none'), list: ['#4d7c0f', '#16a34a', '#0891b2', '#2563eb', '#7c3aed', '#db2777', '#dc2626', '#ea580c', '#ca8a04', '#475569'] });
     dialog({ title: t('tab_color'), width: '20rem', body: c, actions: [{ label: t('close') }] });
     setTimeout(() => c.show?.(), 100);
@@ -1725,7 +1729,7 @@ export async function openSheet(root, pid, opt = {}) {
   }
   /** Pictures put on the sheet, from the cell in use on (each a little lower and to the right of the one before). */
   async function addPictures(files, lk = null) { // lk: the link to the object of another app it was drawn from (links.js)
-    if (!editable) return;
+    if (!editable || !(await keeps('images'))) return;
     const g = cur(), list = [...(sh.images || [])];
     let x = Math.round(grid.x(g.c1) / z()), y = Math.round(grid.y(g.r1) / z());
     for (const f of files) {
@@ -1843,12 +1847,14 @@ export async function openSheet(root, pid, opt = {}) {
     const r = h('sav-number-input', { label: t('rows'), value: fr.r || 0, min: 0, max: 100, step: 1, size: 'sm' }), c = h('sav-number-input', { label: t('columns'), value: fr.c || 0, min: 0, max: 50, step: 1, size: 'sm' });
     dialog({ title: t('freeze'), width: '22rem', body: h('div.form', h('p.muted', t('freeze_custom_t')), h('div.grid2', r, c)), actions: [{ label: t('cancel') }, { label: t('apply'), primary: true, run: () => change([{ t: 'sheet', id: sh.id, p: { freeze: { r: Math.max(0, Math.min(100, Math.trunc(+r.value || 0))), c: Math.max(0, Math.min(50, Math.trunc(+c.value || 0))) } } }]) }] });
   }
-  const cfDialog = (quick) => D().then((d) => d.cfDialog(ctx(), quick)).catch(fail);
-  const dvDialog = (k0) => D().then((d) => d.dvDialog(ctx(), k0)).catch(fail);
+  // what the format of the linked file of SavDrive does not keep asks first (SavOffice.driveNeeds): true to go on
+  const keeps = async (what) => !window.SavOffice?.driveNeeds || window.SavOffice.driveNeeds(what);
+  const cfDialog = (quick) => keeps('cf').then((go) => go && D().then((d) => d.cfDialog(ctx(), quick))).catch(fail);
+  const dvDialog = (k0) => keeps(k0 === 'list' ? 'dv' : 'dv_check').then((go) => go && keeps('dv')).then((go) => go && D().then((d) => d.dvDialog(ctx(), k0))).catch(fail);
   /** The common rules one click away; the ones without a value are added at once, the others open their rule. */
   const cfItems = () => [{ head: t('cf_quick') }, ...[['gt', 'chevron-right'], ['lt', 'chevron-left'], ['between', 'between-horizontal-start'], ['text', 'text-search'], ['dup', 'copy'], ['scale', 'palette'], ['bars', 'chart-bar']].map(([k, ic]) => [ic, t('cf_' + (k === 'text' ? 'text_k' : k)) + (['dup', 'scale', 'bars'].includes(k) ? '' : '…'), () => cfDialog(k)]), '-', ['settings-2', t('cf_manage'), () => cfDialog()]];
   const dvItems = () => [['list-collapse', t('dv_dropdown') + '…', () => dvDialog('list')], ['square-check', t('dv_check'), () => dvDialog('check')], ['square-minus', t('dv_check3'), () => dvDialog('check3')], '-', ['list-checks', t('validation') + '…', () => dvDialog()]];
-  const chartDialog = (ch) => D().then((d) => d.chartDialog(ctx(), ch, (id) => { chartSel = id; drawCharts(); })).catch(fail);
+  const chartDialog = (ch) => (ch ? Promise.resolve(true) : keeps('charts')).then((go) => go && D().then((d) => d.chartDialog(ctx(), ch, (id) => { chartSel = id; drawCharts(); }))).catch(fail);
   const sortDialog = () => D().then((d) => d.sortDialog(ctx())).catch(fail);
   /** What the panel "Formula" makes: into the formula being written (where the caret is), or into the cell in use. */
   function insertFormula(text, full) {
@@ -1863,7 +1869,7 @@ export async function openSheet(root, pid, opt = {}) {
   const functionDialog = () => D().then((d) => d.functionDialog(ctx(), (name) => { const n = name; if (editing) { const x = fxFocus ? fxIn : ceIn, at = x.selectionStart; x.setRangeText(n + '(', at, x.selectionEnd, 'end'); sync(x); x.focus(); } else startEdit('edit', '=' + n + '('); })).catch(fail);
   W.settingsDialog = () => D().then((d) => d.bookDialog(ctx())).catch(fail);
   const permDialog = (s) => D().then((d) => d.permDialog(ctx(), s)).catch(fail);
-  const protectDialog = (s, r, out) => D().then((d) => d.protectDialog(ctx(), s, r, out)).catch(fail);
+  const protectDialog = (s, r, out) => keeps('protect').then((go) => go && D().then((d) => d.protectDialog(ctx(), s, r, out))).catch(fail);
   W.permDialog = () => permDialog(sh);
 
   // ------------------------------------------------------------------ side panels: comments, notes, history, find
@@ -2006,7 +2012,29 @@ export async function openSheet(root, pid, opt = {}) {
   }
   W.download = downloadDialog;
   // SavDrive: the cloud next to the grid of the apps saves this workbook into the drive (../assets/savoffice/savoffice.js)
-  if (!lim.noDownload) window.SavOffice?.exporter?.({ key: pid, make: async () => { const b = W.bundle(), files = await import('./files.js'); return { blob: await files.write('savspr', b, sh), name: files.fileName(b.title, 'savspr') }; } });
+  // a file of another format (an .xlsx, an .ods… of SavDrive) goes back in its format: what each one does not keep is
+  // said on its button next to the cloud, and asked before it is used (keeps, below); an .xlsm (its macros) is never written
+  const FL = {
+    charts: ['Charts', 'Grafici'], images: ['Pictures', 'Immagini'], protect: ['Protected cells and the permissions of the sheets', 'Celle protette e permessi dei fogli'],
+    cf: ['Conditional formatting', 'Formattazione condizionale'], cf_some: ['Conditional formatting beyond the simplest rules', 'Formattazione condizionale oltre le regole più semplici'],
+    dv: ['Drop-down lists and checkboxes', 'Elenchi a discesa e caselle di controllo'], dv_check: ['Checkboxes in cells', 'Caselle di controllo nelle celle'],
+    filter: ['Filters', 'Filtri'], freeze: ['Frozen rows and columns', 'Righe e colonne bloccate'], tabcolor: ['Colours of the sheet tabs', 'Colori delle schede dei fogli'],
+    sheets: ['More than one sheet (only the first one is saved)', 'Più di un foglio (si salva solo il primo)'], look: ['Formatting, widths, heights and merged cells', 'Formattazione, larghezze, altezze e celle unite'],
+    formulas: ['Formulas (only their results are saved)', 'Formule (si salvano solo i risultati)'], f_new: ['Functions newer than Excel 97 (only their results are saved), more than 65,536 rows or 256 columns', 'Funzioni più recenti di Excel 97 (si salvano solo i risultati), più di 65.536 righe o 256 colonne'],
+  };
+  const fl = (...k) => Object.fromEntries(k.map((x) => [x, FL[x]]));
+  const ZIPPED = ['charts, pictures, pivot tables, comments or macros', 'grafici, immagini, tabelle pivot, commenti o macro'];
+  const FORMATS = {
+    xlsx: { name: 'Excel', lost: fl('charts', 'images', 'protect', 'cf_some', 'dv_check'), unread: /^xl\/(charts|drawings|media|pivotTables|pivotCache|vbaProject|comments|threadedComments|embeddings)\b/i, why: ZIPPED },
+    ods: { name: 'OpenDocument', lost: fl('charts', 'images', 'protect', 'cf', 'dv', 'filter', 'freeze', 'tabcolor'), unread: /^(Object \d+|Pictures)\//i, why: ['charts or pictures', 'grafici o immagini'] },
+    xls: { name: 'Excel 97–2003', lost: fl('charts', 'images', 'protect', 'cf', 'dv', 'filter', 'tabcolor', 'f_new') },
+    csv: { name: 'CSV', lost: fl('sheets', 'formulas', 'look', 'charts', 'images', 'protect', 'cf', 'dv', 'filter', 'freeze', 'tabcolor') },
+    tsv: { name: 'TSV', lost: fl('sheets', 'formulas', 'look', 'charts', 'images', 'protect', 'cf', 'dv', 'filter', 'freeze', 'tabcolor') },
+  };
+  if (!lim.noDownload) window.SavOffice?.exporter?.({ key: pid, formats: FORMATS, make: async (ext) => {
+    const b = W.bundle(), files = await import('./files.js'), k = FORMATS[ext] ? ext : 'savspr';
+    return { blob: await files.write(k, b, k === 'csv' || k === 'tsv' ? b.sheets[0] : sh), name: files.fileName(b.title, k) }; // a CSV: always its first sheet
+  } });
   // a guest: the bar that invites to an account; signing in from it brings this workbook along (SavOffice.guest)
   if (isGuest) window.SavOffice?.guest?.start?.({ app: 'SavSpreadsheets', exportNow: async () => { const b = W.bundle(), files = await import('./files.js'); return { blob: await files.write('savspr', b, sh), name: files.fileName(b.title, 'savspr') }; }, signIn: () => { location.hash = '#/signin'; }, signUp: () => { location.hash = '#/signup'; }, dirty: () => guestDirty });
   async function save(kind) {
