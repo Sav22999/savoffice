@@ -1,7 +1,12 @@
 /** The version of SavReads (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.20';
+export const VERSION = '1.1.21';
 
 export const CHANGES = [
+  {
+    v: '1.1.21', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavReads (Settings › SavReads: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavReads (Impostazioni › SavReads: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.1.20', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavReads, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavReads, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
