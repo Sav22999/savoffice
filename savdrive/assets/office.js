@@ -31,6 +31,14 @@ export const KINDS = {
 export const APPS = { savdoc: 'savdocuments', savspr: 'savspreadsheets', savpre: 'savpresentations', savboo: 'savbooks', savwhi: 'savwhiteboard', savnot: 'savnotes', savdia: 'savdiagrams', savfor: 'savforms', savtas: 'savtasks', savcal: 'savcalendar', savsch: 'savschedules', savnew: 'savnewsletters', savspl: 'savsplits', savcon: 'savcontacts', savrea: 'savreads', savpdf: 'savpdfs' };
 export const NAMES = { savdocuments: 'SavDocuments', savspreadsheets: 'SavSpreadsheets', savpresentations: 'SavPresentations', savbooks: 'SavBooks', savwhiteboard: 'SavWhiteboard', savnotes: 'SavNotes', savdiagrams: 'SavDiagrams', savforms: 'SavForms', savtasks: 'SavTasks', savcalendar: 'SavCalendar', savschedules: 'SavSchedules', savnewsletters: 'SavNewsletters', savsplits: 'SavSplits', savcontacts: 'SavContacts', savreads: 'SavReads', savpdfs: 'SavPdfs' };
 export const appOf = (name) => APPS[(/\.([a-z]+)$/i.exec(name || '')?.[1] || '').toLowerCase()] || null;
+/**
+ * The files of other formats an app of SavOffice opens and edits (an .xlsx in SavSpreadsheets): «Open in …» opens them
+ * there too, and the app saves them back in their own format when it can write it (assets/savoffice/savoffice.js).
+ */
+export const EDITS = { xlsx: 'savspreadsheets', xlsm: 'savspreadsheets', xls: 'savspreadsheets', ods: 'savspreadsheets', csv: 'savspreadsheets', tsv: 'savspreadsheets',
+  docx: 'savdocuments', doc: 'savdocuments', odt: 'savdocuments', rtf: 'savdocuments', epub: 'savbooks', fb2: 'savbooks', pptx: 'savpresentations', ppt: 'savpresentations', odp: 'savpresentations', drawio: 'savdiagrams' };
+/** The app that edits a file: its own (appOf), or one that opens its format. */
+export const editorOf = (name) => appOf(name) || EDITS[(/\.([a-z0-9]+)$/i.exec(name || '')?.[1] || '').toLowerCase()] || null;
 
 /** An empty file of this kind, ready to upload. */
 export async function blankFile(ext, title) {
@@ -41,7 +49,7 @@ export async function blankFile(ext, title) {
 
 /** Opens a file of the drive in its app, in a new tab (the drive stays where it is). */
 export function openInApp(item) {
-  const app = item.app || appOf(item.name);
+  const app = item.app || editorOf(item.name);
   if (!app) return false;
   window.open(`../${app}/?savdrive=${encodeURIComponent(item.id)}`, '_blank', 'noopener');
   return true;

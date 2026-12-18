@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.44';
+export const VERSION = '1.2.45';
 
 export const CHANGES = [
+  {
+    v: '1.2.45', date: '2026-12-18', items: [
+      ['«Open in …» opens files of other formats in their app too: .xlsx, .xls, .ods, .csv and .tsv in SavSpreadsheets, .docx, .odt, .doc and .rtf in SavDocuments, .pptx, .odp and .ppt in SavPresentations, .epub and .fb2 in SavBooks, .drawio in SavDiagrams; the changes go back into the file in its own format when the app can write it (help: Create and open SavOffice files)', '«Apri in …» apre nella loro app anche i file di altri formati: .xlsx, .xls, .ods, .csv e .tsv in SavSpreadsheets, .docx, .odt, .doc e .rtf in SavDocuments, .pptx, .odp e .ppt in SavPresentations, .epub e .fb2 in SavBooks, .drawio in SavDiagrams; le modifiche tornano nel file nel suo formato quando l’app sa scriverlo (guida: Creare e aprire file di SavOffice)'],
+    ],
+  },
   {
     v: '1.2.44', date: '2026-12-18', items: [
       ['The log of the administrators is one for every app and keeps 7 days (SavOffice Admin: Users › History, Settings › <app> › Log); what SavDrive and SavPhotos administrators do is written there, also each look at a reported file', 'Il registro degli amministratori è uno per tutte le app e tiene 7 giorni (SavOffice Admin: Utenti › Cronologia, Impostazioni › <app> › Registro); ci finisce cosa fanno gli amministratori di SavDrive e SavPhotos, anche ogni sguardo a un file segnalato'],

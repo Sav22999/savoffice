@@ -3,7 +3,7 @@ title: Create and open SavOffice files
 summary: Make a new document, spreadsheet, presentation, book, whiteboard, notebook or diagram in the drive, open it in its app and save it back.
 category: create
 order: 30
-keywords: savdoc, savspr, savpre, savboo, savwhi, savnot, savdia, document, spreadsheet, presentation, Word, Excel, PowerPoint, PDF, SavPdfs, open in app, save to drive
+keywords: savdoc, savspr, savpre, savboo, savwhi, savnot, savdia, xlsx, ods, csv, docx, odt, pptx, odp, epub, document, spreadsheet, presentation, Word, Excel, PowerPoint, PDF, SavPdfs, open in app, save to drive
 ---
 
 SavDrive makes the files of the other SavOffice apps and opens them there, in a new tab: the drive stays where it is.
@@ -38,6 +38,29 @@ A PDF opens in the preview too; [[icon:external-link|View or edit in SavPdfs]] o
 ## Save it back into the drive
 
 In SavDocuments, SavSpreadsheets, SavPresentations, SavBooks, SavWhiteboard and SavNotes, a cloud button next to the grid of the apps saves the open document into SavDrive: over the file it was opened from (same name, folder, star and link), or as a new file in My drive. The search of commands ([[key:Mod+J]]) offers it as **Save in SavDrive**.
+
+## Files of other formats: Excel, Word, PowerPoint…
+
+Files of other programs open in the SavOffice app that reads them too: [[icon:external-link|Open in …]] is in their [[more]] menu and in their preview.
+
+| File | Opens in | The changes go back into the file as |
+|---|---|---|
+| .xlsx, .xls, .ods, .csv, .tsv | SavSpreadsheets | the same format |
+| .xlsm (with macros) | SavSpreadsheets | — |
+| .docx, .odt | SavDocuments | the same format |
+| .doc, .rtf | SavDocuments | — |
+| .epub | SavBooks | EPUB, written by SavBooks |
+| .fb2 | SavBooks | — |
+| .pptx, .odp | SavPresentations | the same format |
+| .ppt | SavPresentations | — |
+| .drawio | SavDiagrams | — |
+
+- **It is saved in its own format.** An .xlsx stays an .xlsx: the changes go back into the file on their own, as with the files of SavOffice. As long as you change nothing, the file stays as it was.
+- **What it had before stays among the versions** of the file: the first time the app writes it again, the file as it was is in [[icon:file-clock|Versions]].
+- **The format is next to the cloud** (for example **.XLSX**). Press it to see what that format does not keep: in an .xlsx, for example, the charts and pictures of SavSpreadsheets. Before you use one of those features the app asks: you can cancel, use it anyway (it stays in the app but does not reach the file) or convert the document.
+- **Convert to …** makes a file of the app in the same folder (for example **Budget.savspr**) with all its features: from then on the document saves there, and the original file stays as it is.
+- **A format the app cannot write** (the ones with —) is never written over: the changes stay in the app, and the button of the format is yellow. You can convert it.
+- **A file with parts the app does not read** (for example an .xlsx with charts, pivot tables or macros, or a .pptx with tables or animations) is not written over, because it would lose them. The button of the format says so and offers **Convert to …** or **Save anyway**.
 
 ## What the apps keep: the SavOffice apps section
 

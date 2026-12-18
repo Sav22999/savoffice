@@ -16,7 +16,7 @@ import { down } from './down.js';
 import { askClash } from '../../assets/savoffice/upask.js';
 import { keepSwitch } from '../../assets/savoffice/keepver.js';
 import { PLACES, brand, commands, credit, go, keepVersions, placeHref, prefs, setPrefs, userMenu } from './account.js';
-import { APPS, KINDS, NAMES, appOf, blankFile, openInApp } from './office.js';
+import { APPS, KINDS, NAMES, appOf, blankFile, editorOf, openInApp } from './office.js';
 import { APP_PREVIEW, KIT, OFFICE_PREVIEW, SOURCE, cardShows, isArchive, kindOf, lazyApp, lazyFill } from './preview.js';
 import { tempDialog, tempView } from './temp.js';
 import { versionsDialog } from './versions.js';
@@ -1227,6 +1227,7 @@ export async function home(root, a, b, c) {
     // in the usual order: open, change, copy and move, share, download, and the trash last
     return [
       x.kind === 'folder' ? ['folder-open', t('open'), () => go('#/f/' + x.id)] : app ? ['external-link', t('open_in', { app: NAMES[app] }), () => openApp(x)] : ['eye', t('preview'), () => preview(x)],
+      x.kind === 'file' && !app && editorOf(x.name) ? ['external-link', t('open_in', { app: NAMES[editorOf(x.name)] }), () => openApp(x)] : null, // an .xlsx, a .docx…: edited there, saved back in its format
       x.special ? ['external-link', t('open_in', { app: APP_NAMES[x.special] || x.special }), () => window.open(`../${x.special}/`, '_blank', 'noopener')] : null, // the folder of an app: SavPhotos, SavPdfs, SavConverter, SavCompresser
       x.kind === 'file' && !app && ext(x.name) === 'pdf' ? ['external-link', t('pdf_open'), () => openPdf(x)] : null, // read and edited there
       x.kind === 'file' && can(x, 'read') && !x.special && convertible(x) ? ['arrow-right-left', t('cv_with'), () => convertWith([x])] : null, // another format, in SavConverter
@@ -1769,7 +1770,7 @@ export async function home(root, a, b, c) {
   /** A file in the preview window (../../assets/savoffice/preview.js); the arrows go to the files next to it. */
   function preview(x) {
     const files = sorted(data.items).filter((y) => y.kind === 'file'), i = files.findIndex((y) => y.id === x.id), live = where !== 'trash';
-    const appFor = (f) => f.app || appOf(f.name), pdf = (f) => !appFor(f) && live && ext(f.name) === 'pdf';
+    const appFor = (f) => f.app || editorOf(f.name), pdf = (f) => !appFor(f) && live && ext(f.name) === 'pdf'; // an .xlsx, a .docx… too: edited in its app
     const d = viewer = KIT.open({
       files: i < 0 ? [x] : files, index: i, source: SOURCE,
       onclose: () => { if (viewer === d) viewer = null; },
