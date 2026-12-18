@@ -64,7 +64,7 @@ const RESET_HOURS = 2;
 
 const MAIL_TEXT = [
     'en' => [
-        'footer' => 'Automatic email sent by SavWhiteboard. Please do not reply to this message.',
+        'footer' => 'Automatic email sent by SavOffice. Please do not reply to this message.',
         'hello' => 'Hi {name},', 'hello_plain' => 'Hi,',
         'answer_subject' => '{name} answered “{title}”', 'answer_title' => 'A new answer',
         'answer_body' => '{name} answered your schedule “{title}”.', 'answer_changed' => '{name} changed their answer to “{title}”.',
@@ -80,7 +80,7 @@ const MAIL_TEXT = [
         'role_viewer' => 'look at it', 'role_editor' => 'write and draw on it',
     ],
     'it' => [
-        'footer' => 'Email automatica inviata da SavWhiteboard. Non rispondere a questo messaggio.',
+        'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
         'hello' => 'Ciao {name},', 'hello_plain' => 'Ciao,',
         'answer_subject' => '{name} ha risposto a «{title}»', 'answer_title' => 'Una nuova risposta',
         'answer_body' => '{name} ha risposto alla tua pianificazione «{title}».', 'answer_changed' => '{name} ha cambiato la sua risposta a «{title}».',
@@ -118,17 +118,16 @@ function mail_button(string $url, string $label, string $color = '#707478'): str
 function mail_layout(string $lang, string $title, array $blocks, string $footer = ''): string
 {
     $T = mail_t($lang);
-    $logo = suite_mail_logo(basename(dirname(__DIR__))); // inside the email, never loaded from the site (../../identity/suite.php)
-    return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . e($title) . '</title></head>'
+    // the logos of SavOffice and of this app travel inside the email, never loaded from the site (../../identity/suite.php)
+    return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' . e($title) . '</title></head>'
         . '<body style="margin:0;padding:0;background:#F6F6F6;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#1E1E1F">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F6F6"><tr><td align="center" style="padding:32px 16px">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
-        . '<tr><td style="padding:0 4px 18px"><img src="' . e($logo) . '" width="36" height="36" alt="" style="vertical-align:middle;border-radius:9px"> '
-        . '<span style="font-size:19px;font-weight:800;vertical-align:middle;letter-spacing:-.02em">SavWhiteboard</span></td></tr>'
+        . '<tr><td style="padding:0 4px 18px">' . suite_mail_brand(basename(dirname(__DIR__)), 'SavWhiteboard') . '</td></tr>'
         . '<tr><td style="background:#ffffff;border-radius:18px;padding:28px 28px 26px;border:1px solid #E3E3E4;font-size:15px;line-height:1.55">'
         . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;letter-spacing:-.02em">' . e($title) . '</h1>'
         . implode('', $blocks)
-        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;color:#656667">' . e($footer ?: $T['footer']) . '</td></tr>'
+        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.6;color:#656667">' . suite_mail_foot($lang, $footer ?: $T['footer']) . '</td></tr>'
         . '</table></td></tr></table></body></html>';
 }
 
