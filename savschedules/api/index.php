@@ -742,6 +742,7 @@ switch ($r) {
         $s = sch_by_pid((string)($b['id'] ?? ''));
         if (!$s) fail('not_found', 404);
         q('UPDATE ' . t('schedules') . ' SET status = ? WHERE id = ?', [($b['on'] ?? false) ? 'suspended' : 'closed', $s['id']]);
+        admin_log('savschedules', $me, ($b['on'] ?? false) ? 'suspend' : 'unsuspend', $s['title'] . ' (' . $s['pid'] . ')');
         send_json(['ok' => true]);
 
     case 'master.reports':
@@ -755,6 +756,7 @@ switch ($r) {
         $me = require_master();
         require_csrf($me);
         q('UPDATE ' . t('reports') . ' SET status = ? WHERE id = ?', [empty(body()['open']) ? 'closed' : 'open', (int)(body()['report'] ?? 0)]); // open: back among those to decide
+        admin_log('savschedules', $me, empty(body()['open']) ? 'report_close' : 'report_open', 'report #' . (int)(body()['report'] ?? 0));
         send_json(['ok' => true]);
 
     default:

@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.16';
+export const VERSION = '1.5.17';
 
 export const CHANGES = [
+  {
+    v: '1.5.17', date: '2026-12-18', items: [
+      ['What the administrators do in SavSchedules (look at, suspend, restore, decide a report) is written in the log of SavOffice Admin (Settings › SavSchedules › Log), kept 7 days', 'Cosa fanno gli amministratori in SavSchedules (guardare, sospendere, riattivare, decidere una segnalazione) finisce nel registro di SavOffice Admin (Impostazioni › SavSchedules › Registro), tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.5.16', date: '2026-12-18', items: [
       ['The reports in SavOffice Admin say who owns the schedule, and a decided report can go back among those to decide', 'Le segnalazioni in SavOffice Admin dicono di chi è la pianificazione, e una segnalazione decisa può tornare tra quelle da decidere'],
