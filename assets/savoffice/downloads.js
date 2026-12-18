@@ -15,6 +15,11 @@
  * saveFile(blob, name) is the same queue alone, for what is already here (SavConverter and SavCompresser save many results
  * in a row): it resolves when the file was handed over and the question, if there was one, is closed.
  *
+ * Too big for one ZIP (more than 4 GB or 65,000 files: the server says so, &check=1, savdrive/lib/zipstream.php zip_serve):
+ * where the browser can write into a folder of the computer (Chrome, Edge, SavOffice for the computer) the person chooses one
+ * and the files are written there one by one, inside a folder with the name of the ZIP (&list=1, &file=); tried again, what
+ * is already there whole is skipped. Elsewhere it comes as several ZIPs of whole files, «Name (1 of 3).zip»… (&part=).
+ *
  * Memory: the big files are written in the private storage of the site while they arrive (OPFS), the others are kept in pieces
  * the browser can put on the disk. What is too big for this browser (phones above all) is handed to the browser as a link,
  * which downloads it on its own: the panel says so. The files stay available for «Save again» until the panel is closed; what comes
@@ -33,12 +38,20 @@ const W = {
   paused: ['The server asks to slow down: it goes on by itself in a moment', 'Il server chiede di rallentare: riprende da solo tra poco'],
   handed: ['The browser downloads it: find it among its downloads', 'Lo scarica il browser: lo trovi tra i suoi download'],
   cancelled: ['Cancelled', 'Annullato'], more: ['and {n} more', 'e altri {n}'],
+  big_dir: ['Too big for one ZIP: choose where to save it, as a folder', 'Troppo grande per un solo ZIP: scegli dove salvarlo, come cartella'], pick: ['Choose the folder', 'Scegli la cartella'],
+  into: ['{n} of {m} files', '{n} di {m} file'], in_dir: ['Saved as a folder, “{name}”', 'Salvato come cartella, «{name}»'], part: ['{name} ({k} of {n})', '{name} ({k} di {n})'],
+  err_dir_some: ['{n} files were not saved: try again (what is there already is skipped)', '{n} file non sono stati salvati: riprova (quelli già salvati vengono saltati)'],
+  err_dir_denied: ['The browser did not let it write in that folder', 'Il browser non ha permesso di scrivere in quella cartella'],
   err_rate_limited: ['The server is refusing too many requests: try again later', 'Il server rifiuta troppe richieste: riprova più tardi'],
   err_not_found: ['Not available any more', 'Non è più disponibile'], err_network: ['The connection was interrupted', 'La connessione si è interrotta'], err_space: ['Not enough space in this browser', 'Spazio insufficiente in questo browser'],
 };
 const MB = 1048576, MAX_ROWS = 300, SHORT = 15000, DIR = 'savoffice-downloads';
 const PHONE = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const IN_ANDROID = !!window.SavOfficeAndroid; // the Android app passes the files of the page in memory: small ones only
+/** Whether this browser can write a folder of files into a folder of the computer the person chooses. */
+const DIRS = !PHONE && !IN_ANDROID && typeof window.showDirectoryPicker === 'function';
+/** A name a folder of the computer takes (Windows refuses <>:"|?* and names ending in a dot or a space). */
+const safe = (s) => String(s || '').replace(/[<>:"|?*\\/\x00-\x1f]/g, '_').replace(/[. ]+$/, '').trim() || '_';
 /** The most kept by the page without the storage of the site, and from how much the storage is used. */
 const KEEP_MAX = IN_ANDROID ? 40 * MB : PHONE ? 300 * MB : 2000 * MB, DISK_FROM = 64 * MB;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -167,6 +180,7 @@ async function receive(q, draw) {
   if (q.size > KEEP_MAX && !(await disk)) return null; // known before asking
   let res;
   try { res = await ask(); } catch (e) { throw signal.aborted ? e : err('network'); }
+  q.onStart?.(); // its answer has come (the parts after the first one may start: see tooBig)
   if (!res.ok) throw await refused(res);
   const total = res.headers.get('Content-Encoding') ? 0 : Number(res.headers.get('Content-Length')) || 0;
   if (total) q.size = total;
@@ -218,15 +232,15 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
   /** {key, name, url | make, size, sent, state: wait | run | ready | done | error, note, blob, abort} */
   const list = [];
   let n = 0, start = 0, running = 0, hideT = 0;
-  const live = (q) => q.state === 'wait' || q.state === 'run' || q.state === 'ready';
+  const live = (q) => q.state === 'wait' || q.state === 'run' || q.state === 'ready' || q.state === 'pick'; // pick: waits for its folder
   const busy = () => list.some(live);
-  const ORDER = { ready: 0, run: 1, wait: 2, error: 3, done: 4 };
+  const ORDER = { pick: 0, ready: 0, run: 1, wait: 2, error: 3, done: 4 };
 
   /** Everything the panel knows goes: the files kept for «Save again» too. */
   function clear() { clearTimeout(hideT); for (const q of list) forget(q); list.length = 0; draw(); }
   function forget(q) { q.blob = null; const d = q.drop; q.drop = null; if (d) setTimeout(d, q.saved ? 300000 : 0); } // (the browser may still be copying it)
   const cancel = (q) => { if (!live(q)) return; q.abort.abort(); q.state = 'error'; q.note = tr('cancelled'); forget(q); draw(); };
-  const say = (e) => (W['err_' + e?.code] ? tr('err_' + e.code) : errText ? errText(e) : tr('err_network'));
+  const say = (e) => (W['err_' + e?.code] ? tr('err_' + e.code, e) : errText ? errText(e) : tr('err_network'));
 
   function timing() {
     const all = list.filter((q) => q.state !== 'error'), got = all.reduce((s, q) => s + (q.sent || 0), 0);
@@ -237,7 +251,9 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
       time: [tr('elapsed', { t: duration((Date.now() - start) / 1000, lang()) }), left != null ? tr('left', { t: duration(left, lang()) }) : unknown || total > got ? tr('left_wait') : ''].filter(Boolean).join(' · ') };
   }
   function rowNote(q) {
-    if (q.state === 'done') return q.handed ? tr('handed') : bytes(q.size || q.sent || 0);
+    if (q.state === 'done') return q.dir ? tr('in_dir', { name: q.dirName }) : q.handed ? tr('handed') : bytes(q.size || q.sent || 0);
+    if (q.state === 'pick') return tr('big_dir');
+    if (q.state === 'run' && q.dir && q.count) return tr('into', { n: q.got, m: q.count }) + ' · ' + bytes(q.sent || 0) + ' / ' + bytes(q.size || 0);
     if (q.state === 'error') return q.note;
     if (q.state === 'ready') return q.asking ? tr('choose') : q.turn ? tr('saving') : tr('ready');
     if (q.state === 'run' && q.paused) return tr('paused');
@@ -255,10 +271,10 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
       time: now?.time, bar: now?.bar,
       actions: left ? [{ key: 'stop', label: tr('stop_all'), run: () => list.forEach(cancel) }] : [{ key: 'close', icon: 'x', label: tr('close'), run: clear }],
       rows: all.slice(0, MAX_ROWS).map((q) => ({
-        key: q.key, name: q.name, state: q.state === 'ready' ? 'prep' : q.state, sent: q.sent, size: q.size, note: rowNote(q),
+        key: q.key, name: q.name, state: q.state === 'ready' || q.state === 'pick' ? 'prep' : q.state, sent: q.sent, size: q.size, note: rowNote(q),
         icon: q.state === 'done' ? 'check-circle' : q.state === 'error' ? 'alert-circle' : q.icon || 'download',
         cancel: live(q) && !q.turn ? { label: tr('stop'), run: () => cancel(q) } : null,
-        act: q.state === 'error' ? { label: tr('retry'), run: () => again(q) } : q.state === 'done' && (q.blob || q.handed) ? { label: tr('again'), run: () => (q.handed ? again(q) : give(q)) } : null,
+        act: q.state === 'pick' ? { label: tr('pick'), run: () => pick(q) } : q.state === 'error' ? { label: tr('retry'), run: () => again(q) } : q.state === 'done' && (q.blob || q.handed) ? { label: tr('again'), run: () => (q.handed ? again(q) : give(q)) } : null,
       })),
       more: all.length > MAX_ROWS ? tr('more', { n: all.length - MAX_ROWS }) : '',
     });
@@ -291,10 +307,110 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
     clearTimeout(hideT);
     hideT = setTimeout(() => { if (!busy() && document.hasFocus() && !document.querySelector('.upanel:hover, .upanel:focus-within')) clear(); }, 9000);
   }
-  function again(q) { forget(q); Object.assign(q, { state: 'wait', sent: 0, note: '', handed: false, saved: false, abort: new AbortController() }); clearTimeout(hideT); if (!list.some((x) => x !== q && live(x))) { start = Date.now(); pace.reset(); } draw(); run(); }
+  function again(q) { forget(q); if (!q.part) q.plan = null; Object.assign(q, { state: 'wait', sent: 0, note: '', handed: false, saved: false, abort: new AbortController() }); clearTimeout(hideT); if (!list.some((x) => x !== q && live(x))) { start = Date.now(); pace.reset(); } draw(); run(); }
+
+  // ---------------------------------------------------------------- too big for one ZIP
+  /** What a ZIP of the server will be (&check=1), asked once: {bytes, parts: [{files, bytes, one}]}. */
+  const plan = (q) => (q.plan ||= paced(q.url + '&check=1', { signal: q.abort.signal }).then(async (r) => { const d = await r.json().catch(() => null); if (!d?.ok) throw err(d?.error || 'server'); return d; }));
+  const big = (d) => Array.isArray(d?.parts) && (d.parts.length > 1 || !!d.parts[0]?.one);
+  /** Too big for one ZIP: it waits for a folder of the computer (DIRS), or becomes its parts, in its place in the list. */
+  function tooBig(q, d) {
+    q.size = d.bytes || q.size;
+    if (DIRS) { q.state = 'pick'; draw(); return; }
+    const base = q.name.replace(/\.zip$/i, ''), all = d.parts.length;
+    // the first part goes alone: a link that counts its downloads counts that one, and the others follow it for free
+    let first;
+    const started = new Promise((r) => { first = r; });
+    const parts = d.parts.map((p, i) => ({ ...(i ? { wait1: started } : { onStart: first }), name: p.one ? p.one.split('/').pop() : tr('part', { name: base, k: i + 1, n: all }) + '.zip', url: q.url + '&part=' + (i + 1),
+      size: p.bytes, zip: !p.one, icon: q.icon, part: true, plan: Promise.resolve({ ok: true, bytes: p.bytes, parts: [{ one: null }] }),
+      key: 'd' + ++n, sent: 0, state: 'wait', abort: new AbortController() }));
+    list.splice(list.indexOf(q), 1, ...parts);
+    draw();
+  }
+  /** The folder of the computer it goes into, chosen by the person (the press of the button is what lets the browser ask). */
+  async function pick(q) {
+    let dir;
+    try { dir = await window.showDirectoryPicker({ id: 'savoffice-downloads', mode: 'readwrite', startIn: 'downloads' }); } catch { return; } // closed: it waits
+    if (q.state !== 'pick') return;
+    Object.assign(q, { dir, state: 'wait', note: '' });
+    draw();
+    run();
+  }
+  /** The files of q, one by one, into a folder with its name inside the folder chosen; a file already there whole is skipped. */
+  async function toFolder(q) {
+    const signal = q.abort.signal;
+    const r = await paced(q.url + '&list=1', { signal });
+    if (!r.ok) throw await refused(r);
+    const files = (await r.json()).files || [];
+    q.dirName = safe(q.name.replace(/\.zip$/i, ''));
+    let top;
+    try {
+      if (await q.dir.requestPermission?.({ mode: 'readwrite' }) === 'denied') throw err('dir_denied');
+      top = await q.dir.getDirectoryHandle(q.dirName, { create: true });
+    } catch (e) { throw e.code ? e : err('dir_denied'); }
+    Object.assign(q, { size: files.reduce((s, f) => s + f.s, 0), sent: 0, count: files.length, got: 0, started: true });
+    draw();
+    const dirs = new Map([['', Promise.resolve(top)]]);
+    const dirOf = (parts) => {
+      const key = parts.join('/');
+      if (!dirs.has(key)) dirs.set(key, dirOf(parts.slice(0, -1)).then((d) => d.getDirectoryHandle(safe(parts[parts.length - 1]), { create: true })));
+      return dirs.get(key);
+    };
+    const failed = [];
+    const save = async (f) => {
+      const parts = f.p.split('/'), name = safe(parts.pop()), d = await dirOf(parts);
+      try { if ((await (await d.getFileHandle(name)).getFile()).size === f.s) { q.sent += f.s; q.got++; draw(); return; } } catch { /* not there yet */ }
+      const fh = await d.getFileHandle(name, { create: true });
+      for (let tries = 1; ; tries++) {
+        const w = await fh.createWritable();
+        let got = 0;
+        try {
+          const res = await paced(q.url + '&file=' + encodeURIComponent(f.p), { signal });
+          if (!res.ok) throw await refused(res);
+          const rd = res.body.getReader();
+          for (;;) {
+            const { done, value } = await rd.read();
+            if (done) break;
+            await w.write(value);
+            got += value.length;
+            q.sent += value.length;
+            draw();
+          }
+          await w.close();
+          q.got++;
+          draw();
+          return;
+        } catch (e) {
+          q.sent -= got;
+          await w.abort().catch(() => {});
+          if (signal.aborted) throw e;
+          if (e.code === 'not_found' || e.code === 'rate_limited' || tries >= 3) { failed.push(f.p); return; }
+          await sleep(1500 * tries);
+        }
+      }
+    };
+    // the first file alone (a link that counts its downloads counts that one, and the others follow it for free)
+    let i = 0;
+    if (files.length) await save(files[i++]);
+    const worker = async () => { while (i < files.length) { if (signal.aborted) throw err('cancelled'); await save(files[i++]); } };
+    await Promise.all(Array.from({ length: Math.max(1, Math.min(atOnce(), files.length)) }, worker));
+    if (failed.length) throw Object.assign(err('dir_some'), { n: failed.length });
+  }
 
   async function one(q) {
     try {
+      // a folder, an album… made into a ZIP by the server: too big for one, it waits for a folder or becomes its parts
+      if (q.zip && q.url && !q.make && !q.dir && big(await plan(q))) { if (q.state === 'run') tooBig(q, await plan(q)); return; }
+      if (q.dir) {
+        await toFolder(q);
+        if (q.state !== 'run') return;
+        Object.assign(q, { state: 'done', saved: true, handed: false });
+        draw();
+        q.after?.();
+        over();
+        return;
+      }
+      if (q.wait1) await q.wait1; // the first part has started (or ended)
       const blob = q.make ? await q.make({ signal: q.abort.signal, onProgress: (s) => { q.sent = s; draw(); } }) : await receive(q, draw);
       if (q.state !== 'run') { q.blob = blob; forget(q); return; } // cancelled meanwhile
       if (blob) { q.blob = blob; q.sent = q.size = blob.size; }
@@ -304,7 +420,7 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
       q.state = 'error';
       q.note = q.abort.signal.aborted || e.name === 'AbortError' ? tr('cancelled') : say(e);
       draw();
-    }
+    } finally { q.onStart?.(); }
   }
   /** More than two together only while what is arriving, or waits to be saved, is not too much for this browser. */
   const fits = () => running < 2 || list.reduce((s, q) => s + (q.state === 'run' || q.state === 'ready' ? q.size || 0 : 0), 0) < KEEP_MAX;
@@ -327,11 +443,14 @@ export function downloads({ h, icon, iconBtn, btn, t, bytes, errText = null, lan
     for (const q of [...items.filter((x) => x.state === 'wait'), ...items]) {
       if (!q.zip || !q.url || q.size || !live(q)) continue;
       try {
-        const r = await paced(q.url + '&check=1', { signal: q.abort.signal }), d = await r.json();
-        if (d.ok && !q.size) q.size = d.bytes || 0;
-        else if (!d.ok && q.state === 'wait') { q.state = 'error'; q.note = say(err(d.error)); }
+        const d = await plan(q);
+        if (!q.size) q.size = d.bytes || 0;
+        if (big(d) && q.state === 'wait') tooBig(q, d);
         draw();
-      } catch { /* it is known when it arrives */ }
+      } catch (e) {
+        if (e.code && e.code !== 'server' && q.state === 'wait') { q.state = 'error'; q.note = say(e); draw(); }
+        q.plan = null; // asked again in its turn
+      }
     }
   }
   return {
