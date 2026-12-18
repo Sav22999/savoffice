@@ -1,7 +1,13 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.18';
+export const VERSION = '1.3.19';
 
 export const CHANGES = [
+  {
+    v: '1.3.19', date: '2026-12-18', items: [
+      ['A file of SavDrive opened again opens the same board instead of adding another one to the list; if the file changed in SavDrive meanwhile, its updated version opens and the board of before goes to the trash', 'Un file di SavDrive aperto di nuovo apre la lavagna di prima invece di aggiungerne un’altra all’elenco; se nel frattempo il file è cambiato in SavDrive, si apre la sua versione aggiornata e la lavagna di prima va nel cestino'],
+      ['A board linked to SavDrive is no longer sent back there every 30 seconds when nothing changed', 'La lavagna collegata a SavDrive non viene più rimandata lì ogni 30 secondi quando non è cambiato niente'],
+    ],
+  },
   {
     v: '1.3.18', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavWhiteboard, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavWhiteboard, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
