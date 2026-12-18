@@ -56,7 +56,7 @@ Files of other programs open in the SavOffice app that reads them too: [[icon:ex
 | .pdf | SavPdfs | the same format |
 | .ics | SavCalendar | the same format |
 | .md, .txt | SavTasks | the same format |
-| .drawio | SavDiagrams | — |
+| .drawio | SavDiagrams | the same format |
 
 - **It is saved in its own format.** An .xlsx stays an .xlsx: the changes go back into the file on their own, as with the files of SavOffice. As long as you change nothing, the file stays as it was.
 - **What it had before stays among the versions** of the file: the first time the app writes it again, the file as it was is in [[icon:file-clock|Versions]].
@@ -64,7 +64,7 @@ Files of other programs open in the SavOffice app that reads them too: [[icon:ex
 - **Convert to …** makes a file of the app in the same folder (for example **Budget.savspr**) with all its features: from then on the document saves there, and the original file stays as it is.
 - **A format the app cannot write** (the ones with —) is never written over: the changes stay in the app, and the button of the format is yellow. You can convert it.
 - **Calendars and lists.** An .ics becomes a calendar of SavCalendar, an .md or a .txt a list of SavTasks (for these two **Open in SavTasks** is only in the [[more]] menu: a text file is not always a list). The changes go back into the file: in SavCalendar a moment after each change, in SavTasks while the list is open. In the panel of the event or of the task a note says what the file does not keep: in an .ics the colours and the guests, in an .md or .txt the notes, the priority and the reminders. An .ics added to a calendar that already existed is only taken in, and the file stays as it is.
-- **A file with parts the app does not read** (for example an .xlsx with charts, pivot tables or macros, a .pptx with tables or animations, an .ics with reminders or guests) is not written over, because it would lose them. The button of the format says so and offers **Convert to …** or **Save anyway**.
+- **A file with parts the app does not read** (for example an .xlsx with charts, pivot tables or macros, a .pptx with tables or animations, an .ics with reminders or guests, a .drawio with more pages, pictures or tables) is not written over, because it would lose them. The button of the format says so and offers **Convert to …** or **Save anyway**.
 
 ## What the apps keep: the SavOffice apps section
 

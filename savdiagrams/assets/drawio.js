@@ -8,7 +8,7 @@
  *
  * A page is an <mxGraphModel>, inside the file as it is or compressed: base64 of the raw deflate of its URI-encoded XML.
  */
-import { cleanItems, defaultSettings, uid } from './model.js';
+import { cleanItems, defaultSettings, uid, SHAPES } from './model.js';
 
 const bad = (code) => Object.assign(new Error(code), { code });
 
@@ -57,14 +57,15 @@ function plain(v, html) {
 }
 /** The kind of SavDiagrams that a style of draw.io becomes: its basic shapes, network icons, UML, BPMN, swimlanes. */
 function kindOf(st) {
+  if (SHAPES.includes(st.savKind)) return st.savKind; // written by SavDiagrams (drawio-write.js): its own kind
   const shape = st.shape || '', any = (re) => re.test(shape + ' ' + (st.resIcon || '') + ' ' + (st.prIcon || '')); // the icon of an AWS / Azure / GCP stencil names what it is
   if (any(/umlLifeline/)) return 'lifeline';
   if (any(/umlFrame/)) return 'frame';
   if (any(/startState/)) return 'start';
   if (any(/endState/)) return 'end';
-  if (any(/^(component|module)$|umlComponent/)) return 'comp';
-  if (any(/^cube$/)) return 'cube';
-  if (any(/^folder$|umlPackage/)) return 'package';
+  if (/^(component|module)$/.test(shape) || any(/umlComponent/)) return 'comp';
+  if (shape === 'cube') return 'cube';
+  if (shape === 'folder' || any(/umlPackage/)) return 'package';
   if (any(/bpmn/)) {
     const gw = st.gwType || st.symbol || '';
     if (/gateway|Gw$/i.test(shape + gw) || /rhombus/i.test(st.perimeter || '')) return /parallel/i.test(gw) ? 'gwp' : /inclusive/i.test(gw) ? 'gwo' : 'gwx';
@@ -76,7 +77,7 @@ function kindOf(st) {
     if (any(/resistor/i)) return 'res';
     if (any(/capacitor/i)) return 'cap';
     if (any(/inductor|coil/i)) return 'ind';
-    if (any(/battery|cell/i)) return 'bat';
+    if (any(/batter|monocell|multicell/i)) return 'bat';
     if (any(/\bled|light_emitting/i)) return 'led';
     if (any(/diode/i)) return 'diode';
     if (any(/lamp|bulb/i)) return 'lamp';
@@ -128,6 +129,10 @@ function kindOf(st) {
   if (st.rounded === '1' || shape === 'process' && st.rounded === '1') return 'round';
   return 'rect';
 }
+/** Dashed, or dotted when its dashes are short (dashPattern "1 4"). */
+const dashOf = (st) => (st.dashed === '1' ? (/^\s*[0-2](\.\d+)?(\s|$)/.test(st.dashPattern || '') ? 'dot' : 'dash') : '');
+/** What SavDiagrams writes into a style that draw.io keeps: locks, the photo of an org chart card. */
+const extras = (st) => ({ ...(st.locked === '1' ? { lk: true } : {}), ...(/^data:image\/(png|jpeg|webp),/.test(st.image || '') ? { img: st.image.replace(/^data:(image\/[a-z]+),/, 'data:$1;base64,') } : {}) });
 const HEAD = { none: 'none', '': 'none', classic: 'arrow', classicThin: 'arrow', block: 'arrow', blockThin: 'arrow', open: 'open', openThin: 'open', openAsync: 'open', async: 'arrow', diamond: 'diamond', diamondThin: 'diamond', ERmandOne: 'er1', ERone: 'bar', ERzeroToOne: 'er01', ERoneToMany: 'ern', ERmany: 'ern', ERzeroToMany: 'er0n', dash: 'bar', oval: 'circle', circle: 'circle', circlePlus: 'circle', box: 'diamond' };
 /** A head of draw.io: its kind, hollow when it is not filled (inheritance, aggregation, BPMN message flows). */
 const headOf = (kind, fill) => { const k = HEAD[kind] || 'arrow'; if (fill !== '0') return k; return { arrow: /^block/.test(kind) ? 'tri' : 'open', diamond: 'odiamond', circle: 'ocircle' }[k] || k; };
@@ -135,7 +140,8 @@ const headOf = (kind, fill) => { const k = HEAD[kind] || 'arrow'; if (fill !== '
 const side = (x, y) => {
   x = parseFloat(x); y = parseFloat(y);
   if (!Number.isFinite(x) || !Number.isFinite(y)) return { p: '' };
-  const p = y <= .05 ? 't' : y >= .95 ? 'b' : x <= .05 ? 'l' : x >= .95 ? 'r' : '', f = p === 't' || p === 'b' ? x : y;
+  // an exact 0 or 1 first (SavDiagrams writes them so: a point near a corner keeps its side), then near a side
+  const p = y === 0 ? 't' : y === 1 ? 'b' : x === 0 ? 'l' : x === 1 ? 'r' : y <= .05 ? 't' : y >= .95 ? 'b' : x <= .05 ? 'l' : x >= .95 ? 'r' : '', f = p === 't' || p === 'b' ? x : y;
   return p && Math.abs(f - .5) > .02 ? { p, o: Math.round(Math.max(0, Math.min(1, f)) * 1000) / 1000 } : { p };
 };
 
@@ -171,18 +177,20 @@ export async function fromDrawio(xml, name = '') {
     const [ox, oy] = offset(c), id = uid(), fs = +st.fontSize || 12, fstyle = +st.fontStyle || 0;
     let k = kindOf(st), text = plain(c.value, st.html === '1');
     // a UML class of draw.io is a swimlane whose children are its lines (a "line" between the parts): one class here
-    if ((k === 'lane' || k === 'vlane') && st.childLayout === 'stackLayout') {
+    if ((k === 'lane' || k === 'vlane' || k === 'class' || k === 'entity') && st.childLayout === 'stackLayout') {
       const rows = cells.filter((x) => x.el.getAttribute('parent') === c.id && x.el.getAttribute('vertex') === '1').sort((a, b) => (geo(a)?.y || 0) - (geo(b)?.y || 0));
       const lines = [text];
-      for (const r of rows) { consumed.add(r.id); const rs = styleOf(r.el.getAttribute('style')); if (rs._line || rs.shape === 'line') lines.push('--'); else { if (lines.length === 1) lines.push('--'); lines.push(plain(r.value, rs.html === '1')); } }
-      k = 'class'; text = lines.join('\n');
+      // a table of SavDiagrams (savKind=entity): its columns follow its name, without a line
+      for (const r of rows) { consumed.add(r.id); const rs = styleOf(r.el.getAttribute('style')); if (rs._line || rs.shape === 'line') lines.push('--'); else { if (lines.length === 1 && k !== 'entity') lines.push('--'); lines.push(plain(r.value, rs.html === '1')); } }
+      k = k === 'entity' ? 'entity' : 'class'; text = lines.join('\n');
     }
     ids.set(c.id, id);
     const fill = st.fillColor === undefined ? (k === 'text' ? '' : '#ffffff') : hex(st.fillColor);
     const stroke = st.strokeColor === undefined ? (k === 'text' ? '' : '#1c1c1c') : hex(st.strokeColor);
-    items.push({ id, t: 'node', k, x: g.x + ox, y: g.y + oy, w: Math.max(4, g.w), h: Math.max(4, g.h), text, f: fill, c: stroke, s: stroke ? +st.strokeWidth || 1 : 0,
-      d: st.dashed === '1' ? 'dash' : '', tc: hex(st.fontColor) || '#1c1c1c', fs: Math.max(6, Math.round(fs * 1.15)), ff: /mono|courier/i.test(st.fontFamily || '') ? 'mono' : /serif|times|georgia/i.test(st.fontFamily || '') && !/sans/i.test(st.fontFamily || '') ? 'serif' : 'sans',
-      b: !!(fstyle & 1), i: !!(fstyle & 2), al: ['left', 'right'].includes(st.align) ? st.align : 'center', va: st.verticalAlign === 'top' ? 'top' : st.verticalAlign === 'bottom' ? 'bottom' : 'middle', _parent: c.el.getAttribute('parent') });
+    items.push({ id, t: 'node', k, x: g.x + ox, y: g.y + oy, w: Math.max(4, g.w), h: Math.max(4, g.h), text, f: fill, c: stroke, s: stroke ? +st.strokeWidth || 1 : +st.strokeWidth || 0,
+      d: dashOf(st), tc: hex(st.fontColor) || '#1c1c1c', fs: Math.max(6, Math.round(fs * 1.15)), ff: /caveat|comic|cursive/i.test(st.fontFamily || '') ? 'hand' : /mono|courier/i.test(st.fontFamily || '') ? 'mono' : /serif|times|georgia/i.test(st.fontFamily || '') && !/sans/i.test(st.fontFamily || '') ? 'serif' : 'sans',
+      b: !!(fstyle & 1), i: !!(fstyle & 2), al: ['left', 'center', 'right'].includes(st.savAl) ? st.savAl : ['left', 'right'].includes(st.align) ? st.align : 'center',
+      va: ['top', 'middle', 'bottom'].includes(st.savVa) ? st.savVa : st.verticalAlign === 'top' ? 'top' : st.verticalAlign === 'bottom' ? 'bottom' : 'middle', ...extras(st), _parent: c.el.getAttribute('parent') });
   }
   // groups: what was inside one group stays together
   for (const n of items) { const g = groupOf.get(n._parent); if (g) n.g = g; delete n._parent; }
@@ -208,9 +216,13 @@ export async function fromDrawio(xml, name = '') {
     if (!a.n) { a.x += ox; a.y += oy; }
     if (!b.n) { b.x += ox; b.y += oy; }
     const stroke = hex(st.strokeColor) || '#1c1c1c';
-    items.push({ id: uid(), t: 'edge', a, b, r: /orthogonal|elbow|entityRelation/i.test(st.edgeStyle || '') ? 'elbow' : st.curved === '1' ? 'curve' : 'straight', c: stroke, s: +st.strokeWidth || 1.5, d: st.dashed === '1' ? 'dash' : '',
+    items.push({ id: uid(), t: 'edge', a, b, r: /orthogonal|elbow|entityRelation/i.test(st.edgeStyle || '') ? 'elbow' : st.curved === '1' ? 'curve' : 'straight', c: stroke, s: +st.strokeWidth || 1.5, d: dashOf(st),
+      g: groupOf.get(c.el.getAttribute('parent')), ...(st.locked === '1' ? { lk: true } : {}),
       sa: headOf(st.startArrow ?? 'none', st.startFill), ea: headOf(st.endArrow ?? 'classic', st.endFill), text: [plain(c.value, st.html === '1'), labels.get(c.id)].filter(Boolean).join(' '), fs: Math.round((+st.fontSize || 11) * 1.15), tc: hex(st.fontColor) || '#1c1c1c' });
   }
   if (!items.length) throw bad('file_empty');
-  return { title: (title && !/^Page-\d+$/i.test(title) ? title : name.replace(/\.(drawio|xml)$/i, '')).slice(0, 160), settings: defaultSettings(), items: cleanItems(items) };
+  // the look of the page: its background and grid (draw.io has one switch for showing the grid and snapping to it)
+  const grid = model.getAttribute('grid') !== '0', settings = defaultSettings({ bg: hex(model.getAttribute('background')) || undefined, grid, snap: grid, gs: +model.getAttribute('gridSize') || undefined });
+  // the name of the file first (a file of SavDrive saved back keeps its name); the name of the page when there is none
+  return { title: (name.replace(/\.(drawio|xml)$/i, '').trim() || (title && !/^Page-\d+$/i.test(title) ? title : 'Diagram')).slice(0, 160), settings, items: cleanItems(items) };
 }

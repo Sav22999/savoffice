@@ -1,7 +1,12 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.16';
+export const VERSION = '1.2.17';
 
 export const CHANGES = [
+  {
+    v: '1.2.17', date: '2026-12-18', items: [
+      ['A .drawio opened from SavDrive goes back into that file as a .drawio, written by SavDiagrams (every kind of shape, connector, group and container; draw.io reads it, and SavDiagrams reads it back as it was); a .drawio with more pages, pictures, tables or layers is not written over. Reading a .drawio: the name of the file is the title, and components, cubes, folders, dotted lines, the background and the grid are read right', 'Un .drawio aperto da SavDrive torna in quel file come .drawio, scritto da SavDiagrams (ogni tipo di forma, connettore, gruppo e contenitore; draw.io lo legge, e SavDiagrams lo rilegge com’era); un .drawio con più pagine, immagini, tabelle o livelli non viene sovrascritto. Nella lettura di un .drawio il titolo è il nome del file, e componenti, cubi, cartelle, linee punteggiate, sfondo e griglia vengono letti bene'],
+    ],
+  },
   {
     v: '1.2.16', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavDiagrams (Settings › SavDiagrams: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavDiagrams (Impostazioni › SavDiagrams: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],

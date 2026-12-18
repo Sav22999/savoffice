@@ -1071,7 +1071,18 @@ export async function editorScreen(root, id) {
   const undoB = iconBtn('undo-2', t('undo'), () => undo(), { kbd: 'Mod+Z' }), redoB = iconBtn('redo-2', t('redo'), () => redo(), { kbd: 'Mod+Shift+Z' });
   const whole = () => ({ title, settings, items: all() });
   // SavDrive: the cloud next to the grid of the apps saves this diagram into the drive (../assets/savoffice/savoffice.js)
-  window.SavOffice?.exporter?.({ key: id, make: async () => { finishEdit(); const d = whole(), f = await import('./files.js'); return { blob: await f.makeSavdia(d), name: f.fileName(d.title, 'savdia') }; } });
+  // a .drawio opened from SavDrive goes back into it as a .drawio (drawio-write.js); one with parts SavDiagrams does not read
+  // (more pages, pictures, tables, layers…) is not written over
+  const DRAWIO = { name: 'draw.io', lost: { shapes: ['Shapes draw.io does not have: there they look like similar shapes (SavDiagrams reads them back as they were)', 'Forme che draw.io non ha: lì appaiono come forme simili (SavDiagrams le rilegge com’erano)'],
+    look: ['A grid shown without snapping to it, or the reverse', 'Una griglia mostrata senza aggancio, o il contrario'], blank_lines: ['Empty lines and spaces at the start or end of a text', 'Righe vuote e spazi all’inizio o alla fine di un testo'] },
+    unread: async (names, read) => (await import('./drawio-write.js')).drawioUnread(await read(), { patched: true }),
+    why: ['This .drawio file has parts SavDiagrams does not read (more pages, pictures, tables, layers…)', 'Questo file .drawio ha parti che SavDiagrams non legge (più pagine, immagini, tabelle, livelli…)'] };
+  window.SavOffice?.exporter?.({ key: id, formats: { drawio: DRAWIO }, make: async (ext) => {
+    finishEdit();
+    const d = whole(), f = await import('./files.js');
+    if (ext === 'drawio') return { blob: (await import('./drawio-write.js')).toDrawio(d), name: f.fileName(d.title, 'drawio') };
+    return { blob: await f.makeSavdia(d), name: f.fileName(d.title, 'savdia') };
+  } });
   const exp = async (name) => { finishEdit(); const f = await import('./files.js'); if (!items.size && name !== 'saveSavdia') return toast(t('export_empty'), 'neutral'); try { await f[name](whole()); if (guest && name === 'saveSavdia' && !busy()) guestDirty = false; /* a guest kept it as a file */ } catch (e) { fail(e); } };
   const dlList = [['download', t('save_savdia'), () => exp('saveSavdia')], '-', ['image', t('save_png'), () => exp('savePng')], ['file-image', t('save_svg'), () => exp('saveSvg')], ['file-text', t('save_pdf'), () => exp('savePdf')]];
   const downloadB = drop(h('sav-button', { icon: 'download', label: t('download_as'), title: t('download_as'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), dlList, { placement: 'bottom-end', label: t('download_as') });

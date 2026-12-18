@@ -56,7 +56,7 @@ Anche i file di altri programmi si aprono nell’app di SavOffice che li legge: 
 | .pdf | SavPdfs | lo stesso formato |
 | .ics | SavCalendar | lo stesso formato |
 | .md, .txt | SavTasks | lo stesso formato |
-| .drawio | SavDiagrams | — |
+| .drawio | SavDiagrams | lo stesso formato |
 
 - **Si salva nel suo formato.** Un .xlsx resta un .xlsx: le modifiche tornano da sole nel file, come per i file di SavOffice. Finché non cambi niente, il file resta com’era.
 - **Il contenuto di prima resta tra le versioni** del file: la prima volta che l’app lo riscrive, il file com’era si trova in [[icon:file-clock|Versioni]].
@@ -64,7 +64,7 @@ Anche i file di altri programmi si aprono nell’app di SavOffice che li legge: 
 - **Converti in …** crea nella stessa cartella un file dell’app (per esempio **Budget.savspr**) con tutte le sue funzioni: da quel momento il documento si salva lì, e il file originale resta com’è.
 - **Un formato che l’app non sa scrivere** (quelli con —) non viene mai sovrascritto: le modifiche restano nell’app, e il pulsante del formato è giallo. Puoi convertirlo.
 - **Calendari e liste.** Un .ics diventa un calendario di SavCalendar, un .md o un .txt una lista di SavTasks (per questi due **Apri in SavTasks** c’è solo nel menu [[more]]: un file di testo non è per forza una lista). Le modifiche tornano nel file: in SavCalendar poco dopo ogni modifica, in SavTasks mentre la lista è aperta. Nel pannello dell’evento o del compito un avviso dice cosa il file non conserva: in un .ics i colori e gli invitati, in un .md o .txt le note, la priorità e i promemoria. Un .ics aggiunto a un calendario che esisteva già viene solo importato, e il file resta com’è.
-- **Un file con parti che l’app non legge** (per esempio un .xlsx con grafici, tabelle pivot o macro, un .pptx con tabelle o animazioni, un .ics con promemoria o invitati) non viene sovrascritto, perché le perderebbe. Il pulsante del formato lo dice e propone **Converti in …** oppure **Salva comunque**.
+- **Un file con parti che l’app non legge** (per esempio un .xlsx con grafici, tabelle pivot o macro, un .pptx con tabelle o animazioni, un .ics con promemoria o invitati, un .drawio con più pagine, immagini o tabelle) non viene sovrascritto, perché le perderebbe. Il pulsante del formato lo dice e propone **Converti in …** oppure **Salva comunque**.
 
 ## Ciò che conservano le app: la sezione App di SavOffice
 
