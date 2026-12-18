@@ -30,6 +30,9 @@
  * keep is said on the button of the format next to the cloud, and asked before it is used (SavOffice.driveNeeds). A
  * format the editor cannot write, or a file with parts the editor does not read, is never written over: its changes stay
  * in the app, and «Convert to <app>» makes a file of the app next to it (SavOffice.driveConvert).
+ * An app that shows many documents at once (SavCalendar: every calendar together) gives them with SavOffice.driveDocs([{key,
+ * make, formats}]): each one linked to a file of SavDrive goes back into it the same way, in the background, after the app
+ * says it changed (SavOffice.driveChanged(key)), with no cloud button.
  */
 
 /*
@@ -771,7 +774,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       .then((r) => (r.ok ? r.json() : null)).then((d) => (d?.ok ? d.link : undefined)).catch(() => undefined));
   const linkKey = () => (exp ? appId + ':' + exp.key : '');
   /** The extension of the files each app writes as its own. */
-  const OWN_EXT = { savdocuments: 'savdoc', savspreadsheets: 'savspr', savpresentations: 'savpre', savbooks: 'savboo', savwhiteboard: 'savwhi', savnotes: 'savnot', savdiagrams: 'savdia', savpdfs: 'pdf' };
+  const OWN_EXT = { savdocuments: 'savdoc', savspreadsheets: 'savspr', savpresentations: 'savpre', savbooks: 'savboo', savwhiteboard: 'savwhi', savnotes: 'savnot', savdiagrams: 'savdia', savpdfs: 'pdf', savtasks: 'savtas', savcalendar: 'savcal' };
   const extOf = (n) => (/\.([a-z0-9]+)$/i.exec(n || '')?.[1] || '').toLowerCase();
   const appName = () => APPS.find((a) => a[0] === appId)?.[1] || 'SavOffice';
   /**
@@ -780,10 +783,11 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
    * entries of the ZIP or (names, read) -> boolean, why: [en, it]}), null when it cannot write it; ok: the changes go back into the file (written in its format). A file with
    * parts the editor does not read (link.unread) is written only when the person chose so (link.force).
    */
-  function fmtNow() {
-    const link = exp && links()[linkKey()], ext = extOf(link?.name);
+  // cur: the open document (exp), or one of the documents an app shows together (driveDocs)
+  function fmtNow(cur = exp) {
+    const link = cur && links()[appId + ':' + cur.key], ext = extOf(link?.name);
     if (!link || link.only || !ext || ext === OWN_EXT[appId]) return null;
-    const f = exp.formats?.[ext] || null;
+    const f = cur.formats?.[ext] || null;
     // link.unread: 1 parts the editor does not read, 0 none, undefined not looked at yet in this browser (checkUnread)
     return { ext, f, link, ok: !!f && (!f.unread || link.unread === 0 || !!link.force) };
   }
@@ -805,15 +809,24 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     } catch { /* not a ZIP */ }
     return { names: [...at.keys()], read: (n) => (at.get(n)?.() || Promise.resolve('')).catch(() => '') };
   }
-  /** Whether a file of another format has parts the editor does not read (f.unread: a RegExp of the names of its entries, or (names, read) -> boolean). */
+  /**
+   * Whether a file of another format has parts the editor does not read (f.unread: a RegExp of the names of its entries, or
+   * (names, read) -> boolean). A file that is not a ZIP (an .ics, an .md): the RegExp is tried on its text, and the
+   * function has no names and read() gives its text.
+   */
   async function unreadIn(f, file) {
     if (!f?.unread || !file) return false;
     try {
       const z = await zipEntries(file);
+      if (!z.names.length) { const txt = await file.text(); return f.unread instanceof RegExp ? f.unread.test(txt) : !!(await f.unread([], async () => txt)); }
       return f.unread instanceof RegExp ? z.names.some((n) => f.unread.test(n)) : !!(await f.unread(z.names, z.read));
     } catch { return true; } // it cannot be told: not written over
   }
   let exp = null, pending = null, me = null, busy = false, driveOk = null; // driveOk: this account can use SavDrive (null: not asked yet)
+  /** The documents an app shows together (driveDocs), by key: {key, make, formats, base, dirty, button: false}. */
+  const docs = new Map();
+  /** Whether a document is still the one open (exp) or still one of those shown (docs). */
+  const still = (cur) => !!cur && (cur === exp || docs.get(cur.key) === cur);
   /**
    * What a file holds, as a hash (links of version 2): the files of SavOffice are ZIPs whose entries carry the time they
    * were made, and some of them the moment of the export inside their JSON ("exported": SavWhiteboard, SavNotes,
@@ -826,7 +839,12 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       const b = new Uint8Array(await blob.arrayBuffer()), v = new DataView(b.buffer), hex = async (x) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', x))].map((y) => y.toString(16).padStart(2, '0')).join('');
       let e = b.length - 22;
       while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-      if (e < 0 || !(b[0] === 0x50 && b[1] === 0x4b)) return await hex(b);
+      if (e < 0 || !(b[0] === 0x50 && b[1] === 0x4b)) {
+        // an iCalendar file (.ics) carries the moment it was written on every event (DTSTAMP): left out
+        const head = new TextDecoder().decode(b.subarray(0, 64));
+        if (/^\uFEFF?\s*BEGIN:VCALENDAR/i.test(head)) return 'c' + await hex(new TextEncoder().encode(new TextDecoder().decode(b).replace(/^DTSTAMP[:;][^\r\n]*(\r?\n[ \t][^\r\n]*)*\r?\n/gim, '')));
+        return await hex(b);
+      }
       const parts = [], dec = new TextDecoder(), enc = new TextEncoder();
       const n = v.getUint16(e + 10, true);
       for (let i = 0, p = v.getUint32(e + 16, true); i < n; i++) {
@@ -909,17 +927,17 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
    * own for a linked document (every little while, when the tab is left, when the editor closes): silent, and only when
    * something changed.
    */
-  async function saveToDrive(auto) {
+  async function saveToDrive(auto, doc) {
     auto = auto === true;
     // as a guest nothing goes to SavDrive: the window that says an account is needed (SavOffice.guest)
     if (window.SavOffice?.guest?.on?.()) return auto ? false : window.SavOffice.guest.need(it() ? 'Salvare in SavDrive' : 'Saving in SavDrive');
-    const cur = exp;
+    const cur = doc && docs.get(doc.key) === doc ? doc : exp; // one of the documents shown together (driveDocs), or the open one
     if (!cur) return false;
     if (busy) return 'busy'; // another save is running: the app may try again a moment later
     const key = appId + ':' + cur.key, link = links()[key];
     if (auto && !link) return false;
     // a file of another format: written in its format, or never (its changes stay in the app: the window of the format)
-    const fmt = link ? fmtNow() : null;
+    const fmt = link ? fmtNow(cur) : null;
     if (fmt && !fmt.ok) { if (!auto) formatDialog(); return false; }
     const l = it(), d = await driveMe(!auto);
     if (!d) { if (!auto) { say(l ? 'Accedi a SavDrive (in un’altra scheda) per salvare qui i tuoi file.' : 'Sign in to SavDrive (in another tab) to save your files there.', 'neutral'); window.open(new URL('savdrive/', root()).href, '_blank', 'noopener'); } return false; }
@@ -1051,10 +1069,18 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   }
   // a document linked to a file of SavDrive goes back there on its own: every 30 seconds while it is open, when the tab
   // or the window is left and when the editor closes (only what changed is sent)
-  setInterval(() => { if (exp && document.visibilityState === 'visible') saveToDrive(true); }, 30000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && exp) saveToDrive(true); });
-  addEventListener('blur', () => { if (exp) saveToDrive(true); }); // another tab or window (SavDrive, to look at the file)
-  addEventListener('pagehide', () => { if (exp) saveToDrive(true); });
+  /** The documents shown together that changed (driveChanged), each into its file, one after the other. */
+  async function saveDocs() {
+    for (const d of [...docs.values()]) {
+      if (!d.dirty || !still(d)) continue;
+      d.dirty = false;
+      if (await saveToDrive(true, d) === 'busy') { d.dirty = true; setTimeout(saveDocs, 3000); return; }
+    }
+  }
+  setInterval(() => { if (exp && document.visibilityState === 'visible') saveToDrive(true); saveDocs(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (exp) saveToDrive(true); saveDocs(); } });
+  addEventListener('blur', () => { if (exp) saveToDrive(true); saveDocs(); }); // another tab or window (SavDrive, to look at the file)
+  addEventListener('pagehide', () => { if (exp) saveToDrive(true); saveDocs(); });
 
   /** The cloud button next to the grid: only in an editor whose document comes from a file of SavDrive (it is linked to it). */
   async function paintDrive(el) {
@@ -1180,12 +1206,12 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
    * to the trash of the app (it can come back from there), so the list keeps one document for one file. only: the app
    * takes the file in and never saves back into it (SavOffice.driveOpened).
    */
-  function takePending(now, href, trash, only) {
+  function takePending(now, href, trash, only, cur = exp) {
     const was = pending.was, l = it(), file = pending.file, ext = extOf(pending.name), foreign = !only && ext && ext !== OWN_EXT[appId];
     // a file of another format: its hash of now is the original (written over the first time, it stays as a version)
     setLink(now, { id: pending.id, name: pending.name, href, h: pending.h, v: 2, only: only ? 1 : undefined, ...(foreign ? { orig: pending.h } : {}) });
     pending = null;
-    if (foreign) return foreignOpened(now, file, was, trash);
+    if (foreign) return foreignOpened(now, file, was, trash, cur);
     const changed = l ? 'Il file era cambiato in SavDrive: aperta la sua versione aggiornata.' : 'The file had changed in SavDrive: its updated version is open.';
     if (was && was !== now) {
       setLink(was, null);
@@ -1199,14 +1225,20 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
    * A file of another format just became the document `now`: whether it has parts the editor does not read (then it is
    * never written over unless the person says so), the document of before to the trash, and what happens to the changes.
    */
-  async function foreignOpened(now, file, was, trash) {
-    const l = it(), app = appName(), f = exp?.formats?.[extOf(links()[now]?.name)] || null;
+  async function foreignOpened(now, file, was, trash, cur = exp) {
+    const l = it(), app = appName(), f = cur?.formats?.[extOf(links()[now]?.name)] || null;
     if (f?.unread) { const bad = await unreadIn(f, file), k = links()[now]; if (k) setLink(now, { ...k, unread: bad ? 1 : 0 }, false); }
     paintAll();
-    startBase();
+    startBase(cur);
     if (was && was !== now) { setLink(was, null); if (trash) await appTrash(was.slice(0, was.indexOf(':')), was.slice(was.indexOf(':') + 1), true); }
-    const fmt = fmtNow();
+    const fmt = fmtNow(cur);
     if (!fmt) return;
+    // a document with no button of its format (driveDocs): said here in words
+    if (cur && cur.button === false) {
+      const lost = fmt.ok ? Object.values(fmt.f.lost || {}).map((x) => x[l ? 1 : 0].toLowerCase()) : [];
+      return say(fmt.ok ? (l ? `Aperto da SavDrive: le modifiche tornano da sole nel file, in formato .${fmt.ext}.` : `Opened from SavDrive: your changes go back into the file on their own, as .${fmt.ext}.`) + (lost.length ? (l ? ` Non si salvano nel file: ${lost.join(', ')}.` : ` Not kept in the file: ${lost.join(', ')}.`) : '')
+        : (l ? `Questo file .${fmt.ext} ha parti che ${app} non legge: non viene sovrascritto, le modifiche restano in ${app}.` : `This .${fmt.ext} file has parts ${app} does not read: it is not written over, your changes stay in ${app}.`), 'neutral');
+    }
     const lost = fmt.ok && Object.keys(fmt.f.lost || {}).length;
     say(fmt.ok ? (l ? `Aperto da SavDrive: le modifiche tornano da sole nel file, in formato .${fmt.ext}.` : `Opened from SavDrive: your changes go back into the file on their own, as .${fmt.ext}.`) + (lost ? (l ? ` Alcune funzioni di ${app} non si salvano in questo formato: il pulsante .${fmt.ext.toUpperCase()} dice quali.` : ` Some features of ${app} are not kept in this format: the .${fmt.ext.toUpperCase()} button says which.`) : '')
       : (l ? `Le modifiche a questo file .${fmt.ext} restano in ${app}: il pulsante .${fmt.ext.toUpperCase()} dice perché, e lo converte.` : `The changes to this .${fmt.ext} file stay in ${app}: the .${fmt.ext.toUpperCase()} button says why, and converts it.`), 'neutral');
@@ -1215,24 +1247,24 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
    * A document linked to a file of another format in another browser or on another device: whether that file has parts
    * the editor does not read is looked at here once (until then nothing is written over it).
    */
-  async function checkUnread() {
-    const cur = exp, key = linkKey(), fmt = fmtNow();
+  async function checkUnread(cur = exp) {
+    const key = cur ? appId + ':' + cur.key : '', fmt = fmtNow(cur);
     if (!fmt?.f?.unread || fmt.link.unread !== undefined || fmt.link.force) return;
     try {
       const r = await fetch(api('file.get') + '&id=' + encodeURIComponent(fmt.link.id), { credentials: 'same-origin', cache: 'no-store' });
-      if (!r.ok || exp !== cur) return;
+      if (!r.ok || !still(cur)) return;
       const bad = await unreadIn(fmt.f, await r.blob()), k = links()[key];
       if (k && k.id === fmt.link.id) setLink(key, { ...k, unread: bad ? 1 : 0 }, false);
       paintAll();
-      startBase();
+      startBase(cur);
     } catch { /* looked at the next time */ }
   }
   /** The hash of the open document of another format as it is now (exp.base): a save that makes the same has nothing new. */
-  function startBase() {
-    const cur = exp, fmt = fmtNow();
+  function startBase(cur = exp) {
+    const fmt = fmtNow(cur);
     if (!cur || !fmt?.f || cur.base) return; // also a file not written yet (parts not read): «Save anyway» compares with it as opened
     // a moment later: what the editor works out when it opens (the results of the formulas…) is part of the file as opened
-    cur.base = new Promise((res) => setTimeout(res, 800)).then(() => (exp === cur ? cur.make(fmt.ext) : null)).then((x) => (x ? fileHash(x.blob) : null)).catch(() => null);
+    cur.base = new Promise((res) => setTimeout(res, 800)).then(() => (still(cur) ? cur.make(fmt.ext) : null)).then((x) => (x ? fileHash(x.blob) : null)).catch(() => null);
   }
   /**
    * How to ask an app for one of its documents (k: its key), to know whether it is still there and out of its trash: a
@@ -1290,8 +1322,12 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       if (exp && (!x || String(x.key) !== exp.key)) saveToDrive(true);
       // formats: the other formats it writes, {ext: {name, lost, unread, why}} (fmtNow); make(ext) makes the file in one of them
       exp = x && x.key != null && typeof x.make === 'function' ? { key: String(x.key), make: x.make, saved: typeof x.saved === 'function' ? x.saved : null, button: x.button !== false, formats: x.formats || null, base: null } : null;
+      // back: an app that used to take its files in only (driveOpened) and now writes them back: its documents of before
+      // that were only taken in from a file go back into it from now on
+      if (exp && x.back) { const k = linkKey(), l = links()[k], ext = extOf(l?.name); if (l?.only) setLink(k, { ...l, only: undefined, ...(ext && ext !== OWN_EXT[appId] ? { orig: l.h } : {}) }); }
       // the first document opened after a file of SavDrive was handed over is that file
-      if (exp && pending && Date.now() - pending.at < 120000) takePending(linkKey(), here(), true);
+      // (file: an editor that says which file its document came from takes only that one)
+      if (exp && pending && Date.now() - pending.at < 120000 && (!('file' in x) || x.file === pending.file)) takePending(linkKey(), here(), true);
       else if (exp) { const k = linkKey(), l = links()[k]; if (l && l.href !== here()) setLink(k, { ...l, href: here() }); startBase(); checkUnread(); } // where it is opened now
       paintAll();
     },
@@ -1304,9 +1340,36 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
      * taken in again (the document of before stays, with what was done in it).
      */
     // file: the one handed over (the app may first ask the person what to do with it, for as long as it takes)
-    driveOpened(key, hash, file) {
+    // back: the document is the file (one of the documents shown together, driveDocs): its changes go back into it
+    driveOpened(key, hash, file, back) {
       if (key == null || !pending || (file ? file !== pending.file : Date.now() - pending.at > 120000)) return;
-      takePending(appId + ':' + key, location.pathname + location.search + (hash || location.hash), false, true);
+      // back 'was': only when the file goes again into the document it went back into before
+      if (back === 'was') { const w = pending.was && links()[pending.was]; back = pending.was === appId + ':' + key && !!w && !w.only; }
+      const d = back ? docs.get(String(key)) : null;
+      takePending(appId + ':' + key, location.pathname + location.search + (hash || location.hash), false, !d, d || undefined);
+    },
+    /**
+     * The documents an app shows together (SavCalendar: its calendars), [{key, make(ext), formats}]: those linked to a file
+     * of SavDrive go back into it after SavOffice.driveChanged(key), as the open document of an editor does (exporter).
+     */
+    driveDocs(list) {
+      const keep = new Map();
+      for (const x of Array.isArray(list) ? list : []) {
+        if (!x || x.key == null || typeof x.make !== 'function') continue;
+        const k = String(x.key), old = docs.get(k);
+        keep.set(k, old ? Object.assign(old, { make: x.make, formats: x.formats || null }) : { key: k, make: x.make, formats: x.formats || null, saved: null, button: false, base: null, dirty: false });
+      }
+      for (const [k, d] of docs) if (!keep.has(k) && d.dirty) saveToDrive(true, d); // a document no longer shown: its last change
+      docs.clear();
+      for (const [k, d] of keep) { docs.set(k, d); const l = links()[appId + ':' + k]; if (l && !l.only) { startBase(d); checkUnread(d); } }
+    },
+    /** A document shown together with others (driveDocs) changed: into its file a moment later, when it is linked to one. */
+    driveChanged(key) {
+      const d = docs.get(String(key)), l = d && links()[appId + ':' + d.key];
+      if (!d || !l || l.only) return;
+      d.dirty = true;
+      clearTimeout(d.timer);
+      d.timer = setTimeout(saveDocs, 2500);
     },
     /**
      * For the ⋮ menu of an editor: {label, run} to save the open document into SavDrive, or null. On a small screen always
@@ -1347,7 +1410,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       return w && w.startsWith(appId + ':') ? w.slice(appId.length + 1) : null;
     },
     /** The format of the file of SavDrive the open document goes back into, when it is not the app's own: {ext, name, ok}, or null. */
-    driveFormat() { const f = fmtNow(); return f && { ext: f.ext, name: f.f?.name || f.ext.toUpperCase(), ok: f.ok }; },
+    // key: one of the documents shown together (driveDocs) instead of the open one
+    driveFormat(key) { const f = fmtNow(key != null ? docs.get(String(key)) : exp); return f && { ext: f.ext, name: f.f?.name || f.ext.toUpperCase(), ok: f.ok, lost: f.ok ? f.f.lost || {} : {}, file: f.link.name }; },
     /**
      * Before a feature the format of the linked file does not keep (what: a key of formats[ext].lost): true to go on. It
      * asks: convert the document to the app first, use it anyway (kept in the app, not in the file) or not.
