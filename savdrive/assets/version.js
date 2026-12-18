@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.34';
+export const VERSION = '1.2.35';
 
 export const CHANGES = [
+  {
+    v: '1.2.35', date: '2026-12-18', items: [
+      ['Folders copied in the Finder (or in Explorer) and pasted into the drive are now uploaded with all they hold, as when they are dragged, instead of giving “No connection”; a file that can’t be read says so', 'Le cartelle copiate nel Finder (o in Esplora file) e incollate nel drive ora vengono caricate con tutto il loro contenuto, come quando si trascinano, invece di dare «Nessuna connessione»; un file che non si può leggere lo dice'],
+    ],
+  },
   {
     v: '1.2.34', date: '2026-12-18', items: [
       ['Emails: the logo of SavOffice next to the one of SavDrive, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavDrive, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],

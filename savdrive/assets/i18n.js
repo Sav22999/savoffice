@@ -274,6 +274,7 @@ const T = {
   temp_drop_page: ['Drop the files to share them with a temporary link', 'Rilascia i file per condividerli con un link temporaneo'],
   up_drop_note: ['Any kind of file, also whole folders', 'File di ogni tipo, anche cartelle intere'],
   vault_drop_note: ['Encrypted before they leave this device', 'Vengono cifrati prima di lasciare questo dispositivo'],
+  temp_no_folders: ['Folders can’t go into a temporary link: only files.', 'Le cartelle non possono andare in un link temporaneo: solo i file.'],
   temp_drop_help: ['Any size: big files travel in pieces.', 'Di qualsiasi dimensione: i file grandi viaggiano a pezzi.'],
   temp_none: ['No files chosen yet', 'Ancora nessun file scelto'],
   temp_total: ['{n} files · {size}', '{n} file · {size}'],
@@ -746,6 +747,7 @@ const T = {
 
   // errors
   err_network: ['No connection. Try again in a moment.', 'Nessuna connessione. Riprova tra poco.'],
+  err_unreadable: ['This file can’t be read: it may have been moved or deleted, or it’s a folder. Drag it here, or use Upload a folder.', 'Questo file non si può leggere: forse è stato spostato o eliminato, o è una cartella. Trascinalo qui, o usa Carica una cartella.'],
   err_server: ['Something went wrong. Try again.', 'Qualcosa è andato storto. Riprova.'],
   err_not_installed: ['The administrator has to fill in credentials.php.', 'L’amministratore deve compilare credentials.php.'],
   err_unauthenticated: ['Sign in again.', 'Accedi di nuovo.'],

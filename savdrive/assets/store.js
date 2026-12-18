@@ -281,10 +281,21 @@ export const pubZip = (tok, id = '') => `api/?r=pub.zip&t=${encodeURIComponent(t
  * Sends one file. onProgress(bytes sent). signal: an AbortSignal (the upload is cancelled on the server too).
  * Returns {item, used, quota}.
  */
+/**
+ * Whether the content of a file of the device can be read: a folder copied in the Finder, or a file moved or deleted after
+ * it was chosen, cannot (sending it would fail as if there were no connection).
+ */
+export async function readable(file) {
+  if (!file?.size) return true;
+  try { await file.slice(0, 1).arrayBuffer(); return true; } catch { return false; }
+}
+const unreadable = () => Object.assign(new Error('unreadable'), { code: 'unreadable' });
+
 export async function upload(file, folder, { onProgress, signal, name, replace, conflict, temp } = {}) {
   // replace: the id of the file it becomes the new content of; conflict: 'rename' keeps both when the name is taken
   // (otherwise a name already there answers name_taken, with the id of that file in e.data.existing); temp: the id of a
   // temporary link waiting for its files (assets/temp.js): the file becomes part of the link, not of the drive
+  if (!(await readable(file))) throw unreadable(); // before anything is asked of the server
   // a start sent twice (the answer of the first one lost) only leaves an empty upload behind, forgotten after a day
   const start = await apiAgain('upload.start', { name: name || file.name, size: file.size, mime: file.type, folder: folder || null, replace: replace || null, conflict: conflict || null, temp: temp || null, modified: file.lastModified || null }); // the date of the file on the device stays with it
   if (start.done) return start;
@@ -302,6 +313,7 @@ export async function upload(file, folder, { onProgress, signal, name, replace, 
       } catch (e) {
         if (signal?.aborted) throw Object.assign(new Error('aborted'), { code: 'aborted', silent: true });
         if (e.code === 'rate_limited') throw e;
+        if (!(await readable(piece))) throw unreadable(); // the file went away from the device: no connection would help
         // a moment without connection: the same piece again, a few times
         if (++tries > 5) throw Object.assign(new Error('network'), { code: 'network' });
         await new Promise((r) => setTimeout(r, 1000 * tries));

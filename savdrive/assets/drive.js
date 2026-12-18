@@ -7,7 +7,7 @@ import { qr } from './qr.js';
 import { ask, btn, renameDialog, bytes, confirm, copyText, ctxAt, dialog, drop, empty, errText, face, fail, h, icon, iconBtn, item, menuAt, mobile, primary, put, segmented, select, toast } from './ui.js';
 import { getLang, has, t, when } from './i18n.js';
 import { eta, duration } from '../../assets/savoffice/eta.js';
-import { S, api, apiAgain, fileUrl, heicThumb, lazyImg, sendCover, setExtraRequests, setUploading, thumbFor, thumbUrl, upload, onOtherTab } from './store.js';
+import { S, api, apiAgain, readable, fileUrl, heicThumb, lazyImg, sendCover, setExtraRequests, setUploading, thumbFor, thumbUrl, upload, onOtherTab } from './store.js';
 import { videoCover } from '../../assets/savoffice/cover.js';
 import { canDecode, decodeJpeg } from '../../assets/savoffice/decode.js';
 import { slots } from '../../assets/savoffice/slots.js';
@@ -286,9 +286,12 @@ async function run() {
   if (over()) setTimeout(() => { if (over()) clearPanel(); }, 4000);
 }
 
-/** Files (and folders) dropped from the device: folders are walked, and made again in the drive. */
-async function walkDrop(dt) {
-  const out = [], entries = [...(dt.items || [])].map((i) => i.webkitGetAsEntry?.()).filter(Boolean);
+/**
+ * Files (and folders) dropped or pasted from the device: folders are walked, and made again in the drive. entries: those of
+ * dt.items, taken at once by the caller when it awaits something first (they last only while the event is going on).
+ */
+async function walkDrop(dt, entries = [...(dt.items || [])].map((i) => i.webkitGetAsEntry?.()).filter(Boolean)) {
+  const out = [];
   if (!entries.length) return [...(dt.files || [])].map((file) => ({ file, path: '' }));
   const readAll = (dir) => new Promise((res) => { const r = dir.createReader(), all = []; const next = () => r.readEntries((list) => { if (!list.length) return res(all); all.push(...list); next(); }, () => res(all)); next(); });
   const walk = async (e, path) => {
@@ -297,6 +300,17 @@ async function walkDrop(dt) {
   };
   for (const e of entries) await walk(e, '');
   return out;
+}
+
+/**
+ * The files that can be read, of those dropped or pasted on "Temporary" (a link holds files): a folder comes as a file that
+ * cannot be read, and is left out with a word.
+ */
+async function onlyFiles(files) {
+  const ok = [];
+  for (const f of files) if (await readable(f)) ok.push(f);
+  if (ok.length < files.length) toast(t('temp_no_folders'), 'warning');
+  return ok;
 }
 
 /** A row of the panel for a step before the files travel; done(note) / failed(note) when it is over. */
@@ -617,14 +631,14 @@ export async function home(root, a, b, c) {
       return folderAt(e) || { name: here() ? data.path?.at(-1)?.name : t('my_drive') };
     },
     drop: async (e) => {
-      if (where === 'temp') return newTemp([...(e.dataTransfer.files || [])]); // dropped on "Temporary": files of a new temporary link
+      if (where === 'temp') return newTemp(await onlyFiles([...(e.dataTransfer.files || [])])); // dropped on "Temporary": files of a new temporary link
       const to = folderAt(e)?.id ?? here();
       uploadAll(await walkDrop(e.dataTransfer), to);
     },
   });
   // Ctrl/⌘+V on the folder: a copied file (or a screenshot) is uploaded; copied text becomes a .txt. Into the open folder,
   // or a new temporary link when on "Temporary". A paste into a field, a dialog or an editable area is left alone.
-  const onPaste = (e) => {
+  const onPaste = async (e) => { // nothing is awaited before preventDefault: the paste stays ours
     if (e.target.closest?.('sav-input, input, textarea, sav-dialog, [contenteditable]')) return;
     if (document.querySelector('sav-dialog')) return;
     if (where === 'trash' || (!writable() && !VIEWS[where])) return;
@@ -636,9 +650,18 @@ export async function home(root, a, b, c) {
     if (txt.startsWith(CLIP_MARK)) { e.preventDefault(); if (c && writable()) clipPaste(here()); return; }
     if (c && writable() && !dt.files.length && !txt) { e.preventDefault(); clipPaste(here()); return; }
     const stamp = () => new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    // folders copied in the Finder (or in Explorer) come as files that cannot be read: walked here as when dropped
+    const entries = [...(dt.items || [])].filter((it) => it.kind === 'file').map((it) => it.webkitGetAsEntry?.()).filter(Boolean);
+    if (entries.some((en) => en.isDirectory)) {
+      e.preventDefault();
+      if (where === 'temp') return newTemp(await onlyFiles([...(dt.items || [])].filter((it) => it.kind === 'file').map((it) => it.getAsFile()).filter(Boolean)));
+      return walkDrop(dt, entries).then((list) => uploadAll(list, here()), fail);
+    }
     const files = [...(dt.items || [])].filter((it) => it.kind === 'file').map((it) => it.getAsFile()).filter(Boolean);
     if (files.length) {
       e.preventDefault();
+      if (where === 'temp') files.splice(0, files.length, ...(await onlyFiles(files)));
+      if (!files.length) return;
       const ext = (m) => ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp', 'image/avif': 'avif', 'image/svg+xml': 'svg' }[m] || (String(m).split('/')[1] || 'bin'));
       const list = files.map((f, i) => (f.name && f.name.toLowerCase() !== 'image.png' ? f : new File([f], `${t('paste_image')} ${stamp()}${i ? '-' + (i + 1) : ''}.${ext(f.type || '')}`, { type: f.type })));
       return where === 'temp' ? newTemp(list) : uploadAll(list.map((f) => ({ file: f })), here());
