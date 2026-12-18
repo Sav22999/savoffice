@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.35';
+export const VERSION = '1.1.36';
 
 export const CHANGES = [
+  {
+    v: '1.1.36', date: '2026-12-18', items: [
+      ['The admin area has moved to SavOffice Admin (Settings › SavSpreadsheets): numbers, workbooks and reports; the accounts are blocked in Users, for every app; the item of the menu opens it', 'L’area di amministrazione si è spostata in SavOffice Admin (Impostazioni › SavSpreadsheets): numeri, cartelle di lavoro e segnalazioni; gli account si bloccano in Utenti, per tutte le app; la voce del menu la apre'],
+    ],
+  },
   {
     v: '1.1.35', date: '2026-12-18', items: [
       ['A file of SavDrive opened again opens the same spreadsheet instead of adding another one to the list; if the file changed in SavDrive meanwhile, its updated version opens and the spreadsheet of before goes to the trash', 'Un file di SavDrive aperto di nuovo apre il foglio di calcolo di prima invece di aggiungerne un altro all’elenco; se nel frattempo il file è cambiato in SavDrive, si apre la sua versione aggiornata e il foglio di calcolo di prima va nel cestino'],

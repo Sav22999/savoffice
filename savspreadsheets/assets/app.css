@@ -63,7 +63,6 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 sav-menu-item.over, sav-tree-item.over { outline: 2px dashed var(--sav-color-primary); border-radius: 10px; }
 .hmain { min-width: 0; } .hmain h2 { font-size: 1rem; margin: 1.4rem 0 .7rem; }
 /* the admin area: the title of each section, as in SavDrive */
-.ah { font-size: 1.5rem; letter-spacing: -.025em; margin: .3rem 0 1rem; }
 .hhead { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; } .hhead h1 { font-size: 1.5rem; letter-spacing: -.025em; } .hhead .spacer { flex: 1; }
 .offbar { display: block; margin-bottom: 1rem; } .tnote { margin: -.4rem 0 1rem; }
 .quick { --sav-card-padding: 1rem 1.2rem 1.2rem; display: block; } .quick .qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: .7rem; } .quick .qhead h2 { margin: 0; }

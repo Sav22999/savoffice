@@ -28,7 +28,7 @@ LibreOffice (.ods). Same arrangement as SavDocuments and SavPresentations. <http
 | `assets/sync.js`, `store.js` | Saving and working together; the account and the copies kept for working offline |
 | `assets/home.js`, `templates.js`, `thumbs.js` | Home (as in SavDocuments), the 17 templates in 5 groups, small pictures of sheets |
 | `assets/sigs.js` | The arguments and descriptions of the functions (hints while typing, window of the functions) |
-| `assets/app.js`, `account.js`, `share.js`, `admin.js`, `options.js`, `ui.js`, `i18n.js`, `icons.js` | Routes, accounts, sharing, administration, settings, helpers, texts, icons |
+| `assets/app.js`, `account.js`, `share.js`, `options.js`, `ui.js`, `i18n.js`, `icons.js` | Routes, accounts, sharing, settings, helpers, texts, icons (the administration is in SavOffice Admin, `../admin/settings/`) |
 | `sw.js` | Offline shell: bump `CACHE` when the list of files changes |
 
 ## How it works
