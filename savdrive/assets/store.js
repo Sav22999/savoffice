@@ -228,6 +228,20 @@ export async function api(r, body, query = {}, pace = {}) {
   return d;
 }
 
+/**
+ * api, sent again when the connection drops a moment (a 'network' error: nothing came back), as the pieces of the files
+ * are: a few times, waiting a little longer each time. Only for what can be sent twice without harm (asking, or a request
+ * the server answers once per key: folder.batch).
+ */
+export async function apiAgain(r, body, query = {}, pace = {}, tries = 6) {
+  for (let n = 1; ; n++) {
+    try { return await api(r, body, query, pace); } catch (e) {
+      if (e.code !== 'network' || n >= tries) throw e;
+      await new Promise((ok) => setTimeout(ok, 1000 * n));
+    }
+  }
+}
+
 /** The address of a file of the account: to download it, or (inline) to show it in the page. */
 export const fileUrl = (id, inline = false) => `api/?r=file.get&id=${encodeURIComponent(id)}${inline ? '&inline=1' : ''}`;
 /** The small picture of an image (made by the server the first time). */
@@ -271,7 +285,8 @@ export async function upload(file, folder, { onProgress, signal, name, replace, 
   // replace: the id of the file it becomes the new content of; conflict: 'rename' keeps both when the name is taken
   // (otherwise a name already there answers name_taken, with the id of that file in e.data.existing); temp: the id of a
   // temporary link waiting for its files (assets/temp.js): the file becomes part of the link, not of the drive
-  const start = await api('upload.start', { name: name || file.name, size: file.size, mime: file.type, folder: folder || null, replace: replace || null, conflict: conflict || null, temp: temp || null, modified: file.lastModified || null }); // the date of the file on the device stays with it
+  // a start sent twice (the answer of the first one lost) only leaves an empty upload behind, forgotten after a day
+  const start = await apiAgain('upload.start', { name: name || file.name, size: file.size, mime: file.type, folder: folder || null, replace: replace || null, conflict: conflict || null, temp: temp || null, modified: file.lastModified || null }); // the date of the file on the device stays with it
   if (start.done) return start;
   const id = start.upload, size = start.chunk || S.config.chunk || 4194304;
   let offset = 0, tries = 0;

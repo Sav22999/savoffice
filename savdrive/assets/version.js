@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.32';
+export const VERSION = '1.2.33';
 
 export const CHANGES = [
+  {
+    v: '1.2.33', date: '2026-12-18', items: [
+      ['Uploading folders: when the connection dropped for a moment, the folders gave “No connection” and the upload stopped; now they are asked again by themselves, never made twice', 'Caricamento di cartelle: quando la connessione cadeva per un attimo, le cartelle davano «Nessuna connessione» e il caricamento si fermava; ora vengono richieste di nuovo da sole, senza mai crearle due volte'],
+    ],
+  },
   {
     v: '1.2.32', date: '2026-12-18', items: [
       ['Extract to…: choose the folder, whether the files go into a folder named as the ZIP or straight in, and all the ZIP or only some of its files and folders', 'Estrai…: scegli la cartella, se i file vanno in una cartella con il nome dello ZIP o direttamente lì, e tutto lo ZIP o solo alcuni suoi file e cartelle'],

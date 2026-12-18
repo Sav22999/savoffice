@@ -823,9 +823,22 @@ switch ($r) {
         // Many folders in one request (the folders of an upload, a level at a time): items [{parent, name, reuse}], at most
         // 50; parent null is My drive. reuse: a folder with that name already there is used as it is; otherwise a new one,
         // with " (2)" when the name is taken. Answers, in the same order, {id, name, reused} or {error}.
+        // key (32 hex): the same request sent again (its answer was lost on the way) gets the same answer, nothing is made
+        // twice; the answers are kept an hour, next to the files of the person
         $u = writer();
         $items = body()['items'] ?? null;
         if (!is_array($items) || !$items || count($items) > 50) fail('bad_request', 422);
+        $once = null;
+        if (is_string(body()['key'] ?? null) && preg_match('/^[a-f0-9]{32}$/', body()['key'])) {
+            $dir = storage_dir((int)$u['id']);
+            foreach (glob("$dir/batch-*.json") ?: [] as $old) if (filemtime($old) < time() - 3600) @unlink($old);
+            $once = @fopen("$dir/batch-" . body()['key'] . '.json', 'c+');
+            if ($once) {
+                flock($once, LOCK_EX); // a copy still working: wait for its answer
+                $was = json_decode((string)stream_get_contents($once), true);
+                if (is_array($was)) send_json($was);
+            }
+        }
         $out = [];
         $parents = [];
         foreach ($items as $it) {
@@ -849,6 +862,7 @@ switch ($r) {
                 ->execute([$uid, $owner, $pid, $final, $u['id'], now_utc(), now_utc()]);
             $out[] = ['id' => $uid, 'name' => $final, 'reused' => false];
         }
+        if ($once) { ftruncate($once, 0); rewind($once); fwrite($once, json_encode(['ok' => true, 'items' => $out], JSON_UNESCAPED_UNICODE)); fflush($once); }
         send_json(['ok' => true, 'items' => $out]);
 
     case 'upload.check':

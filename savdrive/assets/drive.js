@@ -7,7 +7,7 @@ import { qr } from './qr.js';
 import { ask, btn, renameDialog, bytes, confirm, copyText, ctxAt, dialog, drop, empty, errText, face, fail, h, icon, iconBtn, item, menuAt, mobile, primary, put, segmented, select, toast } from './ui.js';
 import { getLang, has, t, when } from './i18n.js';
 import { eta, duration } from '../../assets/savoffice/eta.js';
-import { S, api, fileUrl, heicThumb, lazyImg, sendCover, setExtraRequests, setUploading, thumbFor, thumbUrl, upload, onOtherTab } from './store.js';
+import { S, api, apiAgain, fileUrl, heicThumb, lazyImg, sendCover, setExtraRequests, setUploading, thumbFor, thumbUrl, upload, onOtherTab } from './store.js';
 import { videoCover } from '../../assets/savoffice/cover.js';
 import { canDecode, decodeJpeg } from '../../assets/savoffice/decode.js';
 import { slots } from '../../assets/savoffice/slots.js';
@@ -321,7 +321,7 @@ const allDirs = (paths) => {
 async function lookUp(folder, dirs, files) {
   const out = { addOnly: false, dirs: {}, files: {} }, K = 5000;
   for (let i = 0; i === 0 || i < Math.max(dirs.length, files.length); i += K) {
-    const r = await api('upload.check', { folder: folder || null, dirs: dirs.slice(i, i + K), files: files.slice(i, i + K) }, {}, { top: true });
+    const r = await apiAgain('upload.check', { folder: folder || null, dirs: dirs.slice(i, i + K), files: files.slice(i, i + K) }, {}, { top: true });
     if (r.addOnly) return { addOnly: true, dirs: {}, files: {} };
     Object.assign(out.dirs, r.dirs || {});
     Object.assign(out.files, r.files || {});
@@ -346,8 +346,10 @@ async function makeFolders(dirs, parent, there, fresh, job) {
     for (const part of slices(todo, 25)) {
       if (job.ctrl.signal.aborted) throw cancelled();
       let r;
+      // key: sent again after a connection that dropped, the server gives the same answer instead of making the folders twice
+      const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
       try {
-        r = await api('folder.batch', { items: part.map(({ d }) => ({ parent: ids[parentPath(d)] || null, name: lastPart(d), reuse: !(fresh && !d.includes('/')) })) }, {}, { top: true });
+        r = await apiAgain('folder.batch', { key, items: part.map(({ d }) => ({ parent: ids[parentPath(d)] || null, name: lastPart(d), reuse: !(fresh && !d.includes('/')) })) }, {}, { top: true });
       } catch (e) { for (const { row } of part) prepDone(row, errText(e), 'error'); throw e; }
       r.items.forEach((it, i) => {
         const { d, row } = part[i];
