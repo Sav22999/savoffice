@@ -62,7 +62,7 @@ const RESET_HOURS = 2;
 
 const MAIL_TEXT = [
     'en' => [
-        'footer' => 'Automatic email sent by SavPresentations. Please do not reply to this message.',
+        'footer' => 'Automatic email sent by SavOffice. Please do not reply to this message.',
         'hello' => 'Hi {name},',
         'share_subject' => '{by} shared “{title}” with you', 'share_title' => 'A presentation for you',
         'share_body' => '{by} shared the presentation “{title}” with you. You can: {role}.',
@@ -70,25 +70,25 @@ const MAIL_TEXT = [
         'share_warn' => 'If you don’t know who sent it, don’t open its links: you can report it from the presentation itself.',
         'role_viewer' => 'view it', 'role_commenter' => 'view and comment', 'role_editor' => 'view, comment and edit',
         'comment_subject' => 'New comment on “{title}”', 'comment_title' => 'New comment', 'comment_body' => '{by} wrote on “{title}”:', 'comment_button' => 'See the comment',
-        'block_subject' => 'Your SavPresentations account has been blocked', 'block_title' => 'Account blocked',
+        'block_subject' => 'Your SavOffice account has been blocked', 'block_title' => 'Account blocked',
         'block_body' => 'Your account has been blocked by the administrators. Reason: {reason}.',
         'block_contact' => 'Your presentations can no longer be opened by anybody. If you think this is a mistake, write from the contact page of saveriomorelli.com.',
-        'unblock_subject' => 'Your SavPresentations account works again', 'unblock_title' => 'Account unblocked', 'unblock_body' => 'Your account has been unblocked: you can sign in again.',
+        'unblock_subject' => 'Your SavOffice account works again', 'unblock_title' => 'Account unblocked', 'unblock_body' => 'Your account has been unblocked: you can sign in again.',
         'reason_spam' => 'spam', 'reason_phishing' => 'phishing or scam', 'reason_abuse' => 'abusive content', 'reason_illegal' => 'illegal content', 'reason_copyright' => 'copyright infringement', 'reason_other' => 'breach of the terms of use',
     ],
     'it' => [
-        'footer' => 'Email automatica inviata da SavPresentations. Non rispondere a questo messaggio.',
+        'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
         'hello' => 'Ciao {name},',
         'share_subject' => '{by} ha condiviso con te “{title}”', 'share_title' => 'Una presentazione per te',
         'share_body' => '{by} ha condiviso con te la presentazione “{title}”. Puoi: {role}.',
-        'share_signup' => 'Per aprirla crea un account gratuito con questo indirizzo email.', 'share_button' => 'Apri la presentazione',
+        'share_signup' => 'Per aprirla crea un account SavOffice gratuito con questo indirizzo email.', 'share_button' => 'Apri la presentazione',
         'share_warn' => 'Se non sai chi te l’ha mandata, non aprire i suoi link: puoi segnalarla dalla presentazione stessa.',
         'role_viewer' => 'vederla', 'role_commenter' => 'vederla e commentarla', 'role_editor' => 'vederla, commentarla e modificarla',
         'comment_subject' => 'Nuovo commento su “{title}”', 'comment_title' => 'Nuovo commento', 'comment_body' => '{by} ha scritto su “{title}”:', 'comment_button' => 'Vedi il commento',
-        'block_subject' => 'Il tuo account SavPresentations è stato bloccato', 'block_title' => 'Account bloccato',
+        'block_subject' => 'Il tuo account SavOffice è stato bloccato', 'block_title' => 'Account bloccato',
         'block_body' => 'Il tuo account è stato bloccato dagli amministratori. Motivo: {reason}.',
         'block_contact' => 'Le tue presentazioni non possono più essere aperte da nessuno. Se pensi sia un errore, scrivi dalla pagina dei contatti di saveriomorelli.com.',
-        'unblock_subject' => 'Il tuo account SavPresentations funziona di nuovo', 'unblock_title' => 'Account sbloccato', 'unblock_body' => 'Il tuo account è stato sbloccato: puoi accedere di nuovo.',
+        'unblock_subject' => 'Il tuo account SavOffice funziona di nuovo', 'unblock_title' => 'Account sbloccato', 'unblock_body' => 'Il tuo account è stato sbloccato: puoi accedere di nuovo.',
         'reason_spam' => 'spam', 'reason_phishing' => 'phishing o truffa', 'reason_abuse' => 'contenuti offensivi', 'reason_illegal' => 'contenuti illegali', 'reason_copyright' => 'violazione del diritto d’autore', 'reason_other' => 'violazione dei termini d’uso',
     ],
 ];
@@ -114,17 +114,16 @@ function mail_button(string $url, string $label, string $color = '#C51446'): str
 function mail_layout(string $lang, string $title, array $blocks, string $footer = ''): string
 {
     $T = mail_t($lang);
-    $logo = suite_mail_logo(basename(dirname(__DIR__))); // inside the email, never loaded from the site (../../identity/suite.php)
-    return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . e($title) . '</title></head>'
+    // the logos of SavOffice and of this app travel inside the email, never loaded from the site (../../identity/suite.php)
+    return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' . e($title) . '</title></head>'
         . '<body style="margin:0;padding:0;background:#F9EFEE;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#2B1112">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F9EFEE"><tr><td align="center" style="padding:32px 16px">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
-        . '<tr><td style="padding:0 4px 18px"><img src="' . e($logo) . '" width="36" height="36" alt="" style="vertical-align:middle;border-radius:9px"> '
-        . '<span style="font-size:19px;font-weight:800;vertical-align:middle;letter-spacing:-.02em">SavPresentations</span></td></tr>'
+        . '<tr><td style="padding:0 4px 18px">' . suite_mail_brand(basename(dirname(__DIR__)), 'SavPresentations') . '</td></tr>'
         . '<tr><td style="background:#ffffff;border-radius:18px;padding:28px 28px 26px;border:1px solid #F1DBD8;font-size:15px;line-height:1.55">'
         . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;letter-spacing:-.02em">' . e($title) . '</h1>'
         . implode('', $blocks)
-        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;color:#785957">' . e($footer ?: $T['footer']) . '</td></tr>'
+        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.6;color:#785957">' . suite_mail_foot($lang, $footer ?: $T['footer']) . '</td></tr>'
         . '</table></td></tr></table></body></html>';
 }
 
