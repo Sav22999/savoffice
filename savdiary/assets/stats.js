@@ -11,7 +11,7 @@ import { getLang, t } from './i18n.js';
 import { pages } from './store.js';
 import { commands, go } from './account.js';
 import { frame, gate, head, lockBtn } from './shell.js';
-import { BODY, FAMILIES, MOODS, addDays, bodyName, dayColors, dayKey, emotionColor, emotionName, moodOf, parseDay, today, words } from './model.js';
+import { BODY, FAMILIES, MOODS, addDays, bodyName, dayColors, dayKey, emotionColor, emotionName, marks, moodOf, parseDay, today, topOf, words } from './model.js';
 import { face, figure } from './art.js';
 
 const PERIODS = [['30', 30], ['90', 90], ['365', 365], ['all', 0]];
@@ -97,10 +97,10 @@ export function statsScreen(root, want) {
 
     // ---------------------------------------------------------------- the body
     const bc = new Map();
-    for (const x of list) for (const b of x.page.body) bc.set(b, (bc.get(b) || 0) + 1);
+    for (const x of list) for (const b of new Set(x.page.body.map(topOf))) bc.set(b, (bc.get(b) || 0) + 1); // a hand with its fingers, once
     const bmax = Math.max(1, ...bc.values());
     const bodyCard = bc.size ? card(t('body'), t('body_stats_t'), h('div.bodystats', figure({ heat: Object.fromEntries(BODY.map((b) => [b, (bc.get(b) || 0) / bmax])) }),
-      bars([...bc].sort((a, b) => b[1] - a[1]).map(([b, n]) => [bodyName(b), n, null, moodTag(list.filter((x) => x.page.body.includes(b) && x.page.mood).map((x) => x.page.mood))])))) : null;
+      bars([...bc].sort((a, b) => b[1] - a[1]).map(([b, n]) => [bodyName(b), n, null, moodTag(list.filter((x) => marks(x.page.body, b) && x.page.mood).map((x) => x.page.mood))])))) : null;
 
     // ---------------------------------------------------------------- sleep and energy next to the mood
     const sl = list.filter((x) => x.page.sleep !== null), en = list.filter((x) => x.page.energy);

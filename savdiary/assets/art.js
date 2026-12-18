@@ -81,3 +81,46 @@ export function figure(o = {}) {
   el.set = (list) => { const s = new Set(list); el.querySelectorAll('[data-part]').forEach((g) => g.classList.toggle('on', s.has(g.dataset.part))); };
   return el;
 }
+
+// ------------------------------------------------------------------ the detail of a hand or of the head
+
+/** A left hand, palm towards you (its thumb on your right); the right hand is the same, mirrored. */
+const HAND_PARTS = {
+  wrist: '<rect x="36" y="134" width="44" height="22" rx="8"/>',
+  palm: '<path d="M30 68c0-7 4-11 10-11h36c6 0 10 4 10 11v50c0 9-7 14-16 14H46c-9 0-16-5-16-14z"/>',
+  little: '<rect x="31" y="28" width="10" height="29" rx="5"/>',
+  ring: '<rect x="43" y="14" width="10.5" height="43" rx="5.25"/>',
+  middle: '<rect x="55.5" y="7" width="10.5" height="50" rx="5.25"/>',
+  index: '<rect x="68" y="14" width="10" height="43" rx="5"/>',
+  thumb: '<path d="M87 94l13.5-24c3-5 9-6.5 12.5-2.5s3.5 8.5.5 13l-15.5 27z"/>',
+};
+/** The head, the face towards you (so its right side on your left), of nobody in particular. */
+const HEAD_PARTS = {
+  ear_r: '<ellipse cx="17" cy="72" rx="6.5" ry="13"/>',
+  ear_l: '<ellipse cx="103" cy="72" rx="6.5" ry="13"/>',
+  forehead: '<path d="M37 45c0-16 10-25 23-25s23 9 23 25z"/>',
+  temple_r: '<ellipse cx="29.5" cy="52" rx="5.5" ry="10"/>',
+  temple_l: '<ellipse cx="90.5" cy="52" rx="5.5" ry="10"/>',
+  eye_r: '<ellipse cx="46" cy="61" rx="9" ry="5.5"/>',
+  eye_l: '<ellipse cx="74" cy="61" rx="9" ry="5.5"/>',
+  nose: '<path d="M56.5 68h7l5 23h-17z"/>',
+  cheek_r: '<ellipse cx="37" cy="89" rx="10" ry="9"/>',
+  cheek_l: '<ellipse cx="83" cy="89" rx="10" ry="9"/>',
+  mouth: '<rect x="46" y="100" width="28" height="10" rx="5"/>',
+  chin: '<path d="M46 118h28c-3 10-8 15-14 15s-11-5-14-15z"/>',
+};
+const HEAD_BASE = '<path class="bbase" d="M60 8c24 0 38 20 38 48v18c0 34-18 64-38 64S22 108 22 74V56C22 28 36 8 60 8z"/>';
+
+/**
+ * The detail of a part (DETAIL in model.js): a hand or the head, big, its parts to press. o.picked: the parts chosen
+ * ('thumb'…); o.onpart(sub). The chips next to it say the same and work with the keys (the back of the head is only there).
+ */
+export function detailFigure(top, o = {}) {
+  const head = top === 'head', parts = head ? HEAD_PARTS : HAND_PARTS, picked = new Set(o.picked || []);
+  const g = Object.entries(parts).map(([k, d]) => `<g class="bp${picked.has(k) ? ' on' : ''}" data-sub="${k}"><title>${t('bd_' + k)}</title>${d}</g>`).join('');
+  const inner = head ? HEAD_BASE + g : top === 'hand_r' ? `<g transform="translate(120 0) scale(-1 1)">${g}</g>` : g;
+  const el = h('div.figure.dfig', { class: 'pick', html: `<svg viewBox="0 0 120 ${head ? 142 : 160}" aria-hidden="true" focusable="false">${inner}</svg>` });
+  if (o.onpart) el.addEventListener('click', (e) => { const p = e.target.closest?.('[data-sub]'); if (p) o.onpart(p.dataset.sub); });
+  el.set = (list) => { const s = new Set(list); el.querySelectorAll('[data-sub]').forEach((p) => p.classList.toggle('on', s.has(p.dataset.sub))); };
+  return el;
+}

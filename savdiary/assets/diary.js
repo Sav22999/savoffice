@@ -10,7 +10,7 @@ import { S, counts, loadRaw, pages } from './store.js';
 import { commands, go } from './account.js';
 import { frame, gate, head, lockBtn } from './shell.js';
 import { deletePages, emptyTrash, isOpen, lock, openAll, putPage, trashPages } from './vault.js';
-import { BODY, MOODS, blank, bodyName, byDay, emotionColor, emotionName, fold, geoText, headOf, monthName, moodOf, parseDay, searchText, today, weatherIcon, weekdayShort } from './model.js';
+import { BODY, MOODS, blank, bodyName, byDay, emotionColor, emotionName, fold, geoText, headOf, marks, monthName, moodOf, parseDay, searchText, today, weatherIcon, weekdayShort } from './model.js';
 import { face, moodPicker } from './art.js';
 import { thumb } from './photos.js';
 
@@ -23,7 +23,7 @@ export function passes(x, f, q) {
   if (f.moods?.length && !f.moods.includes(p.mood)) return false;
   if (f.emotions?.length && !f.emotions.some((e) => p.emotions.includes(e))) return false;
   if (f.colors?.length && !f.colors.includes(p.color)) return false;
-  if (f.body?.length && !f.body.some((b) => p.body.includes(b))) return false;
+  if (f.body?.length && !f.body.some((b) => marks(p.body, b))) return false; // a hand counts with its fingers
   if (f.tags?.length && !f.tags.some((e) => p.tags.includes(e))) return false;
   if (f.people?.length && !f.people.some((e) => p.people.includes(e))) return false;
   if (f.places?.length && !f.places.some((e) => p.places.includes(e))) return false;
@@ -125,7 +125,7 @@ export async function diaryScreen(root, place = 'diary') {
       chips('moods', MOODS.map((m) => [m.v, t(m.k), m.color, face(m.v, 16, { label: false })]).reverse(), t('mood')),
       chips('emotions', usedEmo.map((e) => [e, emotionName(e), emotionColor(e)]), t('emotions')),
       colors.length ? h('div.fsec', h('span.flabel', t('color')), h('div.swatches', colors.map((c) => { const on = (f.colors || []).includes(c); return h('button.sw', { type: 'button', style: `--c:${c}`, 'aria-pressed': String(on), 'aria-label': c, title: c, onclick: () => set('colors', on ? f.colors.filter((x) => x !== c) : [...(f.colors || []), c]) }, on ? icon('check') : null); }))) : null,
-      chips('body', BODY.filter((b) => pages().some((x) => x.page.body.includes(b))).map((b) => [b, bodyName(b)]), t('body')),
+      chips('body', BODY.filter((b) => pages().some((x) => marks(x.page.body, b))).map((b) => [b, bodyName(b)]), t('body')),
       chips('tags', used('tags').slice(0, 40).map((v) => [v, '#' + v]), t('tags')),
       chips('people', used('people').slice(0, 40).map((v) => [v, v]), t('people')),
       chips('places', used('places').slice(0, 40).map((v) => [v, v]), t('places')),

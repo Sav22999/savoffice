@@ -11,8 +11,8 @@ import { S, pages } from './store.js';
 import { commands, go, prefs } from './account.js';
 import { frame, gate } from './shell.js';
 import { dropPhotos, isOpen, newUid, putPage, trashPages } from './vault.js';
-import { BODY, COLORS, FAMILIES, FIELDS, WEATHER, blank, bodyName, emotionName, geoMap, geoText, isDay, isKnown, longDay, said, today } from './model.js';
-import { figure, moodPicker } from './art.js';
+import { BODY, COLORS, DETAIL, FAMILIES, FIELDS, WEATHER, blank, bodyName, emotionName, geoMap, geoText, isDay, isKnown, longDay, marks, said, today, topOf } from './model.js';
+import { detailFigure, figure, moodPicker } from './art.js';
 import { chooseFiles, sendAll, thumb, viewer } from './photos.js';
 import { used } from './diary.js';
 
@@ -92,12 +92,75 @@ export async function editorScreen(root, uid, newDay) {
     return sec('color', 'palette', t('color'), h('p.muted.small', t('color_t')), row, h('div.prow', other, btn(t('color_none'), { size: 'sm', appearance: 'ghost', onclick: () => pick('') })));
   }
 
+  /**
+   * The body: the figure and the chips of its parts; a hand or the head chosen opens its detail beside them (a dashed line
+   * from the part to it), where the whole stays chosen until some of its parts are, and comes back when none is left.
+   */
   function bodyField() {
-    const fig = figure({ picked: p.body, onpart: (b) => toggle(b) });
-    const g = h('sav-chip-group', { multiple: true, 'aria-label': t('body'), size: 'sm' }, BODY.map((b) => h('sav-chip', { value: b, size: 'sm', selected: p.body.includes(b) || null }, bodyName(b))));
-    const toggle = (b) => { p.body = p.body.includes(b) ? p.body.filter((y) => y !== b) : [...p.body, b]; fig.set(p.body); g.querySelectorAll('sav-chip').forEach((c) => c.toggleAttribute('selected', p.body.includes(c.getAttribute('value')))); touched(); };
-    g.addEventListener('change', () => { p.body = [...g.querySelectorAll('sav-chip[selected]')].map((c) => c.getAttribute('value')); fig.set(p.body); touched(); });
-    return sec('body', 'person-standing', t('body'), h('p.muted.small', t('body_t')), h('div.bodyrow', fig, g));
+    const has = (k) => marks(p.body, k);
+    let open = null; // the part whose detail is shown
+    const fig = figure({ picked: BODY.filter(has), onpart: (k) => { if (DETAIL[k] && has(k) && open !== k) { open = k; paint(); } else toggle(k); } });
+    const g = h('sav-chip-group', { multiple: true, 'aria-label': t('body'), size: 'sm' }, BODY.map((b) => h('sav-chip', { value: b, size: 'sm', selected: has(b) || null }, bodyName(b))));
+    const panel = h('div.bdetail');
+    const line = h('div.bline', { 'aria-hidden': 'true' });
+    const row = h('div.bodyrow', fig, panel, g, line);
+    const toggle = (k) => {
+      if (has(k)) { p.body = p.body.filter((b) => topOf(b) !== k); if (open === k) open = null; }
+      else { p.body = [...p.body, k]; if (DETAIL[k]) open = k; }
+      paint(); touched();
+    };
+    g.addEventListener('change', () => {
+      const on = new Set([...g.querySelectorAll('sav-chip[selected]')].map((c) => c.getAttribute('value')));
+      const k = BODY.find((b) => on.has(b) !== has(b));
+      if (k) toggle(k);
+    });
+    /** A part of the detail pressed: with none of them left, the whole again. */
+    const sub = (k, s) => {
+      const key = k + '.' + s, others = p.body.filter((b) => topOf(b) !== k), subs = p.body.filter((b) => b.startsWith(k + '.'));
+      const next = subs.includes(key) ? subs.filter((b) => b !== key) : [...subs, key];
+      p.body = [...others, ...(next.length ? next : [k])];
+      paint(); touched();
+    };
+    const whole = (k) => { p.body = [...p.body.filter((b) => topOf(b) !== k), k]; paint(); touched(); };
+    function detail(k) {
+      const picked = p.body.filter((b) => b.startsWith(k + '.')).map((b) => b.split('.')[1]);
+      const dfig = detailFigure(k, { picked, onpart: (s) => sub(k, s) });
+      const all = h('sav-chip', { value: '*', size: 'sm', selected: p.body.includes(k) || null }, t(k === 'head' ? 'bd_whole_head' : 'bd_whole_hand'));
+      const chips = h('sav-chip-group', { multiple: true, 'aria-label': bodyName(k), size: 'sm' }, all, DETAIL[k].map((s) => h('sav-chip', { value: s, size: 'sm', selected: picked.includes(s) || null }, t('bd_' + s))));
+      chips.addEventListener('change', () => {
+        const on = new Set([...chips.querySelectorAll('sav-chip[selected]')].map((c) => c.getAttribute('value')));
+        const changed = DETAIL[k].find((s) => on.has(s) !== picked.includes(s));
+        if (changed) sub(k, changed); else whole(k); // «whole» pressed: it takes the place of the parts (and stays, when alone)
+      });
+      return h('div.bdcard', h('div.bdhead', h('b', bodyName(k)), iconBtn('x', t('bd_close'), () => { open = null; paint(); })),
+        h('p.muted.small', t('bd_t')), h('div.bdbody', dfig, chips));
+    }
+    function paint() {
+      if (open && !has(open)) open = null;
+      fig.set(BODY.filter(has));
+      g.querySelectorAll('sav-chip').forEach((c) => c.toggleAttribute('selected', has(c.getAttribute('value'))));
+      panel.replaceChildren(open ? detail(open) : '');
+      panel.hidden = !open;
+      row.classList.toggle('detailed', !!open);
+      requestAnimationFrame(drawLine);
+    }
+    /** The dashed line from the part in the figure to its detail. */
+    function drawLine() {
+      line.replaceChildren();
+      if (!open || !row.isConnected) return;
+      const part = fig.querySelector(`[data-part="${open}"]`), card = panel.firstElementChild;
+      if (!part || !card) return;
+      const o = row.getBoundingClientRect(), a = part.getBoundingClientRect(), c = card.getBoundingClientRect();
+      const x1 = a.left + a.width / 2 - o.left, y1 = a.top + a.height / 2 - o.top;
+      const side = c.left - o.left > x1 + 8; // the detail beside the figure, or under it
+      const x2 = side ? c.left - o.left : Math.min(Math.max(x1, c.left - o.left + 24), c.right - o.left - 24);
+      const y2 = side ? Math.min(Math.max(y1, c.top - o.top + 24), c.bottom - o.top - 24) : c.top - o.top;
+      const d = side ? `M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}` : `M${x1} ${y1}C${x1} ${(y1 + y2) / 2} ${x2} ${(y1 + y2) / 2} ${x2} ${y2}`;
+      line.innerHTML = `<svg width="${o.width}" height="${o.height}"><path d="${d}"/><circle cx="${x1}" cy="${y1}" r="2.5"/></svg>`;
+    }
+    new ResizeObserver(() => drawLine()).observe(row);
+    paint();
+    return sec('body', 'person-standing', t('body'), h('p.muted.small', t('body_t')), row);
   }
 
   function rating(label, value, ic, onchange) {

@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 export const CHANGES = [
+  {
+    v: '1.2.0', date: '2026-12-18', items: [
+      ['The detail of a hand and of the head: choose the fingers, the palm, the wrist, or the forehead, the eyes, the mouth and more, or leave the whole; a dashed line joins it to the figure, and the × closes it', 'Il dettaglio di una mano e della testa: scegli le dita, il palmo, il polso, oppure la fronte, gli occhi, la bocca e altro, o lasciala tutta; una linea tratteggiata lo unisce alla figura, e la × lo chiude'],
+    ],
+  },
   {
     v: '1.1.0', date: '2026-12-18', items: [
       ['SavDiary is stable: no longer in testing', 'SavDiary è stabile: non è più in prova'],

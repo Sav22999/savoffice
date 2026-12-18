@@ -40,7 +40,23 @@ export const emotionColor = (e) => FAMILY.get(e)?.color || '#8a8f98';
 export const BODY = ['head', 'throat', 'shoulder_r', 'shoulder_l', 'chest', 'stomach', 'belly', 'back', 'arm_r', 'arm_l', 'hand_r', 'hand_l', 'leg_r', 'leg_l', 'foot_r', 'foot_l', 'skin'];
 /** The pairs of 1.0, chosen together: a page that had one has both sides now. */
 const PAIRS = { shoulders: ['shoulder_r', 'shoulder_l'], arms: ['arm_r', 'arm_l'], hands: ['hand_r', 'hand_l'], legs: ['leg_r', 'leg_l'], feet: ['foot_r', 'foot_l'] };
-export const bodyName = (b) => t('body_' + b);
+/**
+ * The parts with a detail of their own: a hand or the head as a whole ('hand_r'), or some of its parts ('hand_r.thumb');
+ * never both: a part chosen turns the whole off, and with none chosen the whole is chosen again.
+ */
+const HAND = ['thumb', 'index', 'middle', 'ring', 'little', 'palm', 'wrist'];
+export const DETAIL = { head: ['forehead', 'temple_r', 'temple_l', 'eye_r', 'eye_l', 'ear_r', 'ear_l', 'nose', 'cheek_r', 'cheek_l', 'mouth', 'chin', 'nape'], hand_r: HAND, hand_l: HAND };
+/** The part of the figure a choice belongs to ('hand_r.thumb' → 'hand_r'). */
+export const topOf = (b) => String(b).split('.')[0];
+/** Whether a page marked a part of the figure, as a whole or in some of its parts. */
+export const marks = (body, top) => body.some((b) => topOf(b) === top);
+const lower = (s) => s.charAt(0).toLocaleLowerCase() + s.slice(1);
+export const bodyName = (b) => {
+  const [top, sub] = String(b).split('.');
+  if (!sub) return t('body_' + top);
+  return top === 'head' ? t('bd_' + sub) : `${t('body_' + top)} · ${lower(t('bd_' + sub))}`;
+};
+const validBody = (b) => { const [top, sub, more] = String(b).split('.'); return more === undefined && BODY.includes(top) && (sub === undefined || (DETAIL[top] || []).includes(sub)); };
 
 /** The weather of the day, each with its icon. */
 export const WEATHER = [['sun', 'sun'], ['partly', 'cloud-sun'], ['cloud', 'cloud'], ['rain', 'cloud-rain'], ['storm', 'cloud-lightning'], ['snow', 'snowflake'], ['fog', 'cloud-fog'], ['wind', 'wind'], ['hot', 'thermometer-sun'], ['cold', 'thermometer-snowflake']];
@@ -83,7 +99,7 @@ export function normalise(x) {
     title: str(x.title, 200), text: str(x.text, 200000),
     mood: int(x.mood, 0, 5), emotions: list(x.emotions, 30, 40),
     color: /^#[0-9a-f]{6}$/i.test(x.color || '') ? x.color.toLowerCase() : '',
-    body: [...new Set(list(x.body).flatMap((b) => PAIRS[b] || [b]))].filter((b) => BODY.includes(b)), energy: int(x.energy, 0, 5),
+    body: [...new Set(list(x.body).flatMap((b) => PAIRS[b] || [b]))].filter(validBody).filter((b, _, all) => b.includes('.') || !all.some((y) => y.startsWith(b + '.'))), energy: int(x.energy, 0, 5),
     sleep: Number.isFinite(sl) ? sl : null, sleepQ: int(x.sleepQ, 0, 5),
     weather: WEATHER.some((w) => w[0] === x.weather) ? x.weather : '',
     places: list(x.places), geo: geo(x.geo), people: list(x.people), tags: list(x.tags).map((s) => s.replace(/^#/, '')).filter(Boolean),
