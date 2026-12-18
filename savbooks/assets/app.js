@@ -101,7 +101,8 @@ async function route() {
     if (a === 'signin' || a === 'signup') return S.user ? go('#/') : await landing(a);
     if (!S.user) return await landing(a === '' || a === 'welcome' ? '' : 'signin', a === '' || a === 'welcome' ? null : undefined); // SavBooks works only with an account
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
-    if (a === 'admin' && S.user?.master) { const { admin } = await import('./admin.js'); return await admin(root, b || 'overview'); }
+    // the administration of SavBooks is in SavOffice Admin (../admin/settings/): the menu item and old links go there
+    if (a === 'admin' && S.user?.master) { location.replace(`../admin/settings/${getLang() === 'it' ? '?lang=it' : ''}#/savbooks`); return; }
     if (S.user && !S.user.verified) return unverified(root);
     const { home } = await import('./home.js');
     const x = await home(root, a, b);

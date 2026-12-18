@@ -36,7 +36,7 @@ SavBooks is SavDocuments with a book on top: the same editor, accounts, sharing,
 | `assets/home.js`, `templates.js`, `thumbs.js` | Home (every book shown by its cover), the 13 book templates in 3 groups |
 | `assets/options.js`                    | The settings page                                                                  |
 | `assets/fonts.js`, `assets/fonts.css`, `hero.js` | Typefaces (included, Bunny Fonts, from file); the fan of pages of the first page |
-| `assets/app.js`, `account.js`, `share.js`, `admin.js`, `ui.js` | Routes, accounts, sharing, administration, SavComponents helpers |
+| `assets/app.js`, `account.js`, `share.js`, `ui.js` | Routes, accounts, sharing, SavComponents helpers (the administration is in SavOffice Admin, `../admin/settings/`) |
 | `assets/docx.js`, `files.js`, `zip.js` | .savboo, .savdoc, EPUB and FB2 in; Word, HTML, Markdown and text in and out       |
 | `assets/pdf.js`                        | PDF without the print window: each page drawn as it prints, the text invisible over it (selectable), links, bookmarks |
 | `sw.js`                                | Offline shell: bump `CACHE` when the list of files changes                         |
