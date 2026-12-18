@@ -13,7 +13,8 @@
  * Images:       img (GET), img.upload, img.search, img.import, img.mine, img.copy
  * Typefaces:    font (GET), font.list, font.upload (the file is the body), font.delete
  * Abuse:        report.add
- * Master admin: master.overview, master.users, master.block, master.docs, master.suspend, master.reports, master.report
+ * Master admin: master.overview, master.docs, master.suspend, master.reports, master.report (asked by SavOffice Admin,
+ *               ../admin/settings/; the accounts are blocked there, in Users, for every app)
  *
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in). Roles: viewer, commenter, editor, owner.
  */
@@ -1001,31 +1002,9 @@ switch ($r) {
         require_master();
         $n = fn(string $sql) => (int)db()->query($sql)->fetchColumn();
         $day = gmdate('Y-m-d H:i:s', time() - 30 * 86400);
-        send_json(['ok' => true, 'users' => $n('SELECT COUNT(*) FROM ' . t('users')), 'blocked' => $n('SELECT COUNT(*) FROM ' . t('users') . " WHERE status = 'disabled'"),
+        send_json(['ok' => true, 'users' => $n('SELECT COUNT(*) FROM ' . t('users')), 'blocked' => $n('SELECT COUNT(*) FROM ' . t('users') . " WHERE status <> 'active'"),
             'docs' => $n('SELECT COUNT(*) FROM ' . t('documents') . ' WHERE deleted_at IS NULL'), 'active' => $n('SELECT COUNT(*) FROM ' . t('documents') . " WHERE updated_at > '$day'"),
             'images' => $n('SELECT COALESCE(SUM(bytes),0) FROM ' . t('images')), 'reports' => $n('SELECT COUNT(*) FROM ' . t('reports') . " WHERE status = 'open'")]);
-
-    case 'master.users':
-        only('GET');
-        require_master();
-        $q = '%' . addcslashes(s($_GET, 'q', 80), '%_\\') . '%';
-        $st = db()->prepare('SELECT u.*, (SELECT COUNT(*) FROM ' . t('documents') . ' d WHERE d.owner_id = u.id) docs FROM ' . t('users') . ' u WHERE u.name LIKE ? OR u.email LIKE ? ORDER BY u.id DESC LIMIT 200');
-        $st->execute([$q, $q]);
-        send_json(['ok' => true, 'users' => array_map(fn($x) => ['id' => (int)$x['id'], 'name' => $x['name'], 'email' => $x['email'], 'verified' => !empty($x['email_verified_at']), 'blocked' => $x['status'] !== 'active', 'reason' => $x['block_reason'],
-            'note' => $x['block_note'], 'docs' => (int)$x['docs'], 'created' => iso($x['created_at']), 'login' => iso($x['last_login_at']), 'master' => is_master($x)], $st->fetchAll())]);
-
-    case 'master.block':
-        only('POST');
-        $u = require_master();
-        require_csrf($u);
-        $x = user_row((int)(body()['id'] ?? 0));
-        if (!$x || is_master($x)) fail('forbidden', 403);
-        $on = !empty(body()['on']);
-        $reason = (string)(body()['reason'] ?? '');
-        if ($on && !in_array($reason, ['spam', 'phishing', 'illegal', 'other'], true)) fail('bad_request', 422);
-        db()->prepare('UPDATE ' . t('users') . ' SET status = ?, block_reason = ?, block_note = ? WHERE id = ?')->execute([$on ? 'disabled' : 'active', $on ? $reason : '', $on ? s(body(), 'note', 300) : '', $x['id']]);
-        if ($on) db()->prepare('DELETE FROM ' . t('auth_tokens') . ' WHERE user_id = ?')->execute([$x['id']]);
-        send_json(['ok' => true]);
 
     case 'master.docs':
         // Only what describes a document, never its text

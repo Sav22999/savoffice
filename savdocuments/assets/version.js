@@ -1,7 +1,12 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.27';
+export const VERSION = '1.2.28';
 
 export const CHANGES = [
+  {
+    v: '1.2.28', date: '2026-12-18', items: [
+      ['The admin area has moved to SavOffice Admin (Settings › SavDocuments): numbers, documents and reports; the accounts are blocked in Users, for every app; the item of the menu opens it', 'L’area di amministrazione si è spostata in SavOffice Admin (Impostazioni › SavDocuments): numeri, documenti e segnalazioni; gli account si bloccano in Utenti, per tutte le app; la voce del menu la apre'],
+    ],
+  },
   {
     v: '1.2.27', date: '2026-12-18', items: [
       ['A file of SavDrive opened again opens the same document instead of adding another one to the list; if the file changed in SavDrive meanwhile, its updated version opens and the document of before goes to the trash', 'Un file di SavDrive aperto di nuovo apre il documento di prima invece di aggiungerne un altro all’elenco; se nel frattempo il file è cambiato in SavDrive, si apre la sua versione aggiornata e il documento di prima va nel cestino'],
