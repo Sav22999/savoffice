@@ -96,7 +96,7 @@ if ($help) {
 $helpTitle = !$help ? '' : ($hQ !== '' ? ($it ? 'Cerca: ' : 'Search: ') . $hQ : ($hArticle ? $hArticle['title'] . ($hApp === HELP_SUITE ? '' : ' · ' . help_app_name($hApp, $projects, $lang)) : ($hApp !== '' ? ($it ? 'Guida di ' : 'Guide to ') . help_app_name($hApp, $projects, $lang) : ($it ? 'Guida' : 'Help'))));
 $helpDesc = !$help ? '' : ($hArticle && $hArticle['summary'] !== '' ? $hArticle['summary'] : ($hApp !== '' ? ($it ? 'Come si usa ' . help_app_name($hApp, $projects) . ', passo per passo: interfaccia, funzioni, personalizzazione e domande.' : 'How to use ' . help_app_name($hApp, $projects) . ', step by step: interface, features, customisation and questions.') : ($it ? 'La guida di SavOffice: ogni app passo per passo, con una ricerca su tutti gli articoli.' : 'The guide to SavOffice: every app step by step, with a search across every article.')));
 $sub = $app !== '' || $status || $logos || $help || $legal !== ''; // a page inside the suite: the links of the header lead back to the page of the suite
-$pageUrl = 'https://www.savoffice.eu/' . ($app ? "$app/" : ($status ? 'status/' : ($logos ? 'logos/' : ($help ? 'help/' . ($hApp ? "$hApp/" . ($hArticle ? "$hArt/" : '') : '') : ($legal === 'terms' || $legal === 'privacy' ? "$legal/" : '')))));
+$pageUrl = 'https://www.savoffice.eu/' . ($app ? "apps/$app/" : ($status ? 'status/' : ($logos ? 'logos/' : ($help ? 'help/' . ($hApp ? "$hApp/" . ($hArticle ? "$hArt/" : '') : '') : ($legal === 'terms' || $legal === 'privacy' ? "$legal/" : '')))));
 if ($status) {
     // what /api/status/ checks for the apps of the suite (data/services.php)
     require_once __DIR__ . '/include/lib.php';
@@ -143,10 +143,12 @@ $statusBar = '<span class="sb" aria-hidden="true"><span>9:41</span><svg viewBox=
     <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <!-- the picture of a shared link: 1200 × 630, one per language (tools/og.sh): the mark, the words of the hero and the icons of the apps -->
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="<?= $hArticle ? 'article' : 'website' ?>">
+    <meta property="og:locale" content="<?= $it ? 'it_IT' : 'en_GB' ?>">
+    <meta property="og:locale:alternate" content="<?= $it ? 'en_GB' : 'it_IT' ?>">
     <meta property="og:site_name" content="SavOffice">
     <meta property="og:title" content="<?= $legal !== '' ? $h($strings[$legal === 'missing' ? 'nf_title' : $legal . '_title']) . ' · SavOffice' : ($app ? $h($projects[$app]['name']) . ' · SavOffice' : ($status ? $L('Stato dei servizi', 'Service status') . ' · SavOffice' : ($logos ? $L('Nome e loghi', 'Name and logos') . ' · SavOffice' : ($help ? $h($helpTitle) . ' · SavOffice' : 'SavOffice')))) ?>">
-    <meta property="og:description" content="<?= $L('Un ufficio libero, aperto, tuo: ' . $n . ' app gratuite e open source che lavorano insieme.', 'A free, open office of your own: ' . $n . ' free, open-source apps that work together.') ?>">
+    <meta property="og:description" content="<?= $legal !== '' ? $h($strings[$legal === 'missing' ? 'nf_p' : $legal . '_desc']) : ($help ? $h($helpDesc) : ($app ? $h($projects[$app][$lang][0] . ' ' . ($it ? 'Gratuita e open source, parte di SavOffice.' : 'Free and open source, part of SavOffice.')) : $L('Un ufficio libero, aperto, tuo: ' . $n . ' app gratuite e open source che lavorano insieme.', 'A free, open office of your own: ' . $n . ' free, open-source apps that work together.'))) ?>">
     <meta property="og:url" content="<?= $pageUrl ?>?lang=<?= $lang ?>">
     <meta property="og:image" content="https://www.savoffice.eu/assets/site/og-<?= $lang ?>.png?v=<?= @filemtime(__DIR__ . "/assets/site/og-$lang.png") ?>">
     <meta property="og:image:width" content="1200">

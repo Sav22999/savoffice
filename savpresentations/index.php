@@ -17,13 +17,11 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavPresentations</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savpresentations'); ?>
     <meta name="description"
           content="A free, open source presentation editor: themes that already look good, live collaboration, precise sharing, PDF, PowerPoint and OpenDocument files.">
     <meta name="theme-color" content="#fcf4f4" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#1a0b0b" media="(prefers-color-scheme: dark)">
-    <meta property="og:title" content="SavPresentations">
-    <meta property="og:description" content="Presentations, without the weight.">
-    <meta property="og:image" content="https://www.savoffice.eu/savpresentations/icons/icon-512.png">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">

@@ -21,12 +21,10 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavTasks</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savtasks'); ?>
     <meta name="description" content="Free, open tasks: to-dos, lists, reminders and boards, together with SavCalendar and SavSchedules. Part of SavOffice.">
     <meta name="theme-color" content="#6f4321">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta property="og:title" content="SavTasks">
-    <meta property="og:description" content="Everything to do, in one place. Part of SavOffice.">
-    <meta property="og:image" content="icons/icon-512.png">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">

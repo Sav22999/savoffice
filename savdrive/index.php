@@ -17,6 +17,7 @@ $space = savspace_size(savspace_default()); // the space of a new account, as th
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavDrive</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savdrive'); ?>
     <meta name="description" content="A free, open drive for your files: <?= $space ?> for each account, folders, previews, links to share and the files of SavOffice.">
     <meta name="theme-color" content="#0a6fb0">
     <meta name="referrer" content="strict-origin-when-cross-origin">

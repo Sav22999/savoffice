@@ -21,12 +21,10 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavAuthenticator</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savauthenticator'); ?>
     <meta name="description" content="The codes of two-step verification of all your accounts, in sync and encrypted end to end with your Vault. Part of SavOffice.">
     <meta name="theme-color" content="#0e6f86">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta property="og:title" content="SavAuthenticator">
-    <meta property="og:description" content="Your two-step verification codes, encrypted end to end and on every device. Part of SavOffice.">
-    <meta property="og:image" content="icons/icon-512.png">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">

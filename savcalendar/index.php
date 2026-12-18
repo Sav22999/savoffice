@@ -15,12 +15,10 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavCalendar</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savcalendar'); ?>
     <meta name="description" content="A free, open calendar: events, repetitions and time zones, together with SavSchedules. Show it in Google, Outlook or Apple, and bring their calendars here.">
     <meta name="theme-color" content="#c93a2f">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta property="og:title" content="SavCalendar">
-    <meta property="og:description" content="Your time, in one calendar. Part of SavOffice.">
-    <meta property="og:image" content="icons/icon-512.png">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">

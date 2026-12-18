@@ -20,12 +20,10 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavConverter</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savconverter'); ?>
     <meta name="description" content="Convert documents, PDFs, presentations, spreadsheets, pictures, videos and audio from one format to another, right in the browser, without uploading them. Part of SavOffice.">
     <meta name="theme-color" content="#0b7d47">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta property="og:title" content="SavConverter">
-    <meta property="og:description" content="Convert any file, privately: everything happens in your browser. Part of SavOffice.">
-    <meta property="og:image" content="icons/icon-512.png">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">

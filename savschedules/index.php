@@ -15,12 +15,10 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavSchedules</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savschedules'); ?>
     <meta name="description" content="Free, open date polls and slot booking: find the date of a meeting, or let people book a time nobody else can take. No account needed to answer.">
     <meta name="theme-color" content="#c25000">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta property="og:title" content="SavSchedules">
-    <meta property="og:description" content="Find the date. Hand out the slots. No account needed to answer.">
-    <meta property="og:image" content="icons/icon-512.png">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">

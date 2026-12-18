@@ -16,6 +16,7 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavDocuments</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savdocuments'); ?>
     <meta name="description"
           content="A free, open word processor: real pages, tables, images, Word files and people writing together.">
     <meta name="theme-color" content="#4743d0">

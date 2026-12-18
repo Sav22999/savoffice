@@ -20,12 +20,10 @@ $office = is_file(__DIR__ . '/../assets/savoffice/savoffice.js');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>SavNewsletters</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savnewsletters'); ?>
     <meta name="description"
           content="Write, approve and send newsletters as a team: drag-and-drop editor, approval workflow, subscribers in every language, a subscription page and a widget for your site. Part of SavOffice.">
     <meta name="theme-color" content="#c2307a">
-    <meta property="og:title" content="SavNewsletters">
-    <meta property="og:description" content="Newsletters your team writes, approves and sends together.">
-    <meta property="og:image" content="icons/icon-512.png">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">

@@ -16,6 +16,7 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavBooks</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savbooks'); ?>
     <meta name="description"
           content="Write books chapter by chapter, design the cover and publish them as EPUB. Free and open: start from SavDocuments, Word or an e-book.">
     <meta name="theme-color" content="#2d5084">

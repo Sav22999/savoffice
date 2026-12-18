@@ -16,12 +16,10 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavSplits</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savsplits'); ?>
     <meta name="description" content="Free, open shared expenses: trips, flatmates, couples, clubs and condominiums. Who paid, who owes whom, and the fewest payments to settle up. Part of SavOffice.">
     <meta name="theme-color" content="#377d00">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta property="og:title" content="SavSplits">
-    <meta property="og:description" content="Shared expenses, settled without fuss. Part of SavOffice.">
-    <meta property="og:image" content="icons/icon-512.png">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">

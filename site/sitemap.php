@@ -13,4 +13,13 @@ foreach ($list as $r) foreach (['it', 'en'] as $l) {
     foreach (['it', 'en'] as $a) echo '<xhtml:link rel="alternate" hreflang="', $a, '" href="', $u, "/$r?lang=$a\"/>";
     echo "</url>\n";
 }
+// every article of the help, in the languages it is written in, with the day it last changed
+foreach (help_all() as $s => $slugs) {
+    if ($s === HELP_ADMIN) continue;
+    foreach ($slugs as $slug => $langs) foreach ($langs as $l => $a) {
+        echo '  <url><loc>', $u, "/help/$s/$slug/?lang=$l</loc>", $a['updated'] ? '<lastmod>' . substr((string)$a['updated'], 0, 10) . '</lastmod>' : $mod;
+        foreach (array_keys($langs) as $b) echo '<xhtml:link rel="alternate" hreflang="', $b, '" href="', $u, "/help/$s/$slug/?lang=$b\"/>";
+        echo "</url>\n";
+    }
+}
 echo "</urlset>\n";

@@ -16,6 +16,7 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavSpreadsheets</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savspreadsheets'); ?>
     <meta name="description"
           content="A free, open spreadsheet: formulas, charts, Excel and OpenDocument files, people working together. Part of SavOffice.">
     <meta name="theme-color" content="#007e74">

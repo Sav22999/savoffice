@@ -16,7 +16,11 @@ $page = fn(string $s, array $p): string => "$u/apps/$s/?lang=en";
 $open = fn(array $p): string => $p['url'] === '' ? '' : (is_external($p['url']) ? $p['url'] : $u . $p['url']);
 
 /** One app: a line, or (full) a section with everything its page says. */
-$item = function (string $s, array $p) use ($full, $t, $page, $open, $site): string {
+require_once __DIR__ . '/../help/lib.php';
+/** The articles of the help, in English (or in Italian when there is no English): [app => [slug => article]]. */
+$guides = [];
+foreach (help_all() as $s => $slugs) if ($s !== HELP_ADMIN) foreach ($slugs as $slug => $langs) $guides[$s][$slug] = $langs['en'] ?? reset($langs);
+$item = function (string $s, array $p) use ($full, $t, $page, $open, $site, $u, $guides): string {
     [$tag, $desc, $features] = $p['en'];
     if (!$full) return "- [{$p['name']}]({$page($s, $p)}): $tag " . $desc . ($open($p) ? " Open it at {$open($p)}" : '') . "\n";
     $facts = [
@@ -29,12 +33,17 @@ $item = function (string $s, array $p) use ($full, $t, $page, $open, $site): str
         'Open it' => $open($p) ?: 'not yet',
         'Page' => $page($s, $p),
         'Source code' => source_url($p, $site) ?: 'not published yet',
+        'Help' => isset($guides[$s]) ? "$u/help/$s/?lang=en" : '',
         'Privacy' => $open($p) && $p['privacy'] ? $open($p) . $p['privacy'] : '',
     ];
     $o = "### {$p['name']}\n\n$tag $desc\n\n";
     foreach ($features as $f) $o .= "- $f\n";
     $o .= "\n";
     foreach (array_filter($facts) as $k => $v) $o .= "- $k: $v\n";
+    if (!empty($guides[$s])) {
+        $o .= "\nHelp articles:\n\n";
+        foreach ($guides[$s] as $slug => $a) $o .= "- [{$a['title']}]($u/help/$s/$slug/?lang={$a['lang']})" . ($a['summary'] !== '' ? ": {$a['summary']}" : '') . "\n";
+    }
     return $o . "\n";
 };
 
@@ -54,6 +63,12 @@ echo "## Apps\n\n";
 foreach ($suite as $s => $p) echo $item($s, $p);
 echo $full ? '' : "\n";
 
+if (!$full) {
+    echo "## Help\n\n";
+    foreach ($suite as $s => $p) if (!empty($guides[$s])) echo "- [Help for {$p['name']}]($u/help/$s/?lang=en): " . count($guides[$s]) . " articles, step by step\n";
+    if (!empty($guides['savoffice'])) echo "- [Help for SavOffice]($u/help/savoffice/?lang=en): the account, the apps together\n";
+    echo "\n";
+}
 echo "## Optional\n\n";
 echo $full ? "- [Short version]($u/llms.txt): one line per app\n" : "- [Full version]($u/llms-full.txt): every app with its features and facts\n";
 echo "- [Sitemap]($u/sitemap.xml)\n";

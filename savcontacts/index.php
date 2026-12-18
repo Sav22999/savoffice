@@ -16,12 +16,10 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavContacts</title>
+<?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savcontacts'); ?>
     <meta name="description" content="Free, open address book: contacts with emails, phones, addresses and birthdays, groups, duplicates merged, vCard and CSV files. Part of SavOffice.">
     <meta name="theme-color" content="#9c3d0a">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta property="og:title" content="SavContacts">
-    <meta property="og:description" content="Your contacts, tidy and yours. Part of SavOffice.">
-    <meta property="og:image" content="icons/icon-512.png">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
