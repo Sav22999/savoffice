@@ -1,8 +1,8 @@
 <?php
 /**
  * SavOffice — the admin portal (/admin/): the backups of the site (made every night by cron/backup.php):
- * which ones there are, a check of each, a backup now, a restore of a database or of the files, the maintenance of the
- * site. For the masters of SavDrive, signed in to SavOffice; the page only draws, admin.js asks
+ * which ones there are, a check of each, a backup now, a restore of a database or of the files (the maintenance of the
+ * site is switched in settings/, Settings > Maintenance). For the masters of SavDrive, signed in to SavOffice; the page only draws, admin.js asks
  * /savdrive/api/backups.php (where the session of the suite arrives) and that answers only to them.
  * It passes the maintenance gate (include/maintenance-gate.php), like its API.
  */

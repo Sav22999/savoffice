@@ -1,9 +1,9 @@
 ---
 title: The settings
-summary: The Settings section of the admin portal: the settings every app shares and, app by app, the numbers, the content and the reports to review.
+summary: The Settings section of the admin portal: the settings every app shares, the maintenance of the site and, app by app, the numbers, the content and the reports to review.
 category: features
 order: 15
-keywords: settings, administration, admin, default space, vault, uploads, new accounts, activation, reports, moderation, suspend, savdrive, savphotos, savdocuments, savspreadsheets, savbooks, savpresentations, savschedules, savnewsletters
+keywords: settings, administration, admin, maintenance, maintenance key, default space, vault, uploads, new accounts, activation, reports, moderation, suspend, savdrive, savphotos, savdocuments, savspreadsheets, savbooks, savpresentations, savschedules, savnewsletters
 ---
 
 The **Settings** section of the [admin portal](/admin/settings/) holds everything an administrator changes or reviews in the apps of SavOffice. The apps have no admin area of their own any more: the [[admin]] item of their menu opens their part here.
@@ -11,7 +11,7 @@ The **Settings** section of the [admin portal](/admin/settings/) holds everythin
 > [!note]
 > Only administrators who are signed in see this section of the guide: the others find it neither in the guide nor in the search.
 
-On the left is the list of the sections: first **Shared**, then one app at a time. On a phone the list becomes a row that scrolls under the title. A red number next to an app says how many reports are waiting.
+On the left is the list of the sections: first **Shared** and **Maintenance**, then one app at a time. On a phone the list becomes a row that scrolls under the title. A red number next to an app says how many reports are waiting; **on** next to Maintenance says that SavOffice is in maintenance.
 
 ## Who can use it
 
@@ -28,7 +28,18 @@ They apply to every app, for every account without a choice of its own:
 
 Below are the space given in all, what is kept now and what is free on the disk. Press [[save]] to apply them.
 
-Further down, **Elsewhere in the admin portal** leads to [Users](help:admin/users) (the space or the Vault of one person, activation, block, delete), to [Backups](help:admin/backups) (the maintenance of the site too) and to [Help](help:admin/guide).
+Further down, **Elsewhere in the admin portal** leads to [Users](help:admin/users) (the space or the Vault of one person, activation, block, delete), to [Backups](help:admin/backups) (the nightly backups and the restores) and to [Help](help:admin/guide).
+
+## Maintenance
+
+While SavOffice is in maintenance, its page and its apps show the [maintenance](help:savoffice/maintenance) notice instead of working; the rest of the site stays open. The admin portal keeps working, signing in included.
+
+- **Put SavOffice in maintenance**: choose when it ends by itself (**Until**, Rome time; empty: until you leave it) and, if you like, a message for the visitors.
+- **Change the end or the message** lengthens it, shortens it (also with +15 min, +30 min, +1 hour) or takes the end away; **Leave maintenance** opens everything again.
+
+While it is on, the page checks as a visitor that the notice is really shown: if visitors still see the site, it tells you. During a [restore](help:admin/backups) the maintenance ends by itself at the end; **Open SavOffice anyway** ends it earlier, but it is not advised.
+
+**The key of the maintenance** (`maintenance_key` in `cron/credentials.php`) lets whoever uses it see the site as usual: open a page of the site once with `?maintenance=` followed by the key, and that browser sees everything for 7 days, with a small badge at the bottom. At the bottom are the last times the maintenance was switched on, changed or off.
 
 ## The apps
 

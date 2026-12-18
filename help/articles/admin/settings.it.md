@@ -1,9 +1,9 @@
 ---
 title: Le impostazioni
-summary: La sezione Impostazioni dell’amministrazione: le impostazioni condivise da tutte le app e, app per app, numeri, contenuti e segnalazioni da controllare.
+summary: La sezione Impostazioni dell’amministrazione: le impostazioni condivise da tutte le app, la manutenzione del sito e, app per app, numeri, contenuti e segnalazioni da controllare.
 category: features
 order: 15
-keywords: impostazioni, amministrazione, admin, spazio predefinito, vault, caricamenti, nuovi account, attivazione, segnalazioni, moderazione, sospendere, savdrive, savphotos, savdocuments, savspreadsheets, savbooks, savpresentations, savschedules, savnewsletters
+keywords: impostazioni, amministrazione, admin, manutenzione, chiave della manutenzione, spazio predefinito, vault, caricamenti, nuovi account, attivazione, segnalazioni, moderazione, sospendere, savdrive, savphotos, savdocuments, savspreadsheets, savbooks, savpresentations, savschedules, savnewsletters
 ---
 
 La sezione **Impostazioni** dell’[amministrazione](/admin/settings/) raccoglie tutto quello che un amministratore cambia o controlla nelle app di SavOffice. Le app non hanno più un’area di amministrazione propria: la voce [[admin]] del loro menu apre direttamente la loro parte qui.
@@ -11,7 +11,7 @@ La sezione **Impostazioni** dell’[amministrazione](/admin/settings/) raccoglie
 > [!note]
 > Questa sezione della guida la vedono solo gli amministratori collegati: gli altri non la trovano né nella guida né nella ricerca.
 
-A sinistra c’è l’elenco delle sezioni: prima **Condivise**, poi un’app alla volta. Su un telefono l’elenco diventa una riga che scorre sotto il titolo. Un numero rosso accanto a un’app dice quante segnalazioni aspettano.
+A sinistra c’è l’elenco delle sezioni: prima **Condivise** e **Manutenzione**, poi un’app alla volta. Su un telefono l’elenco diventa una riga che scorre sotto il titolo. Un numero rosso accanto a un’app dice quante segnalazioni aspettano; **attiva** accanto a Manutenzione dice che SavOffice è in manutenzione.
 
 ## Chi la può usare
 
@@ -28,7 +28,18 @@ Valgono per tutte le app, per ogni account senza una scelta sua:
 
 Sotto ci sono lo spazio assegnato in tutto, quanto è occupato ora e quanto resta libero sul disco. Premi [[save]] per applicarle.
 
-Più in basso, **Altrove nell’amministrazione** porta a [Utenti](help:admin/users) (lo spazio o il Vault di una persona, l’attivazione, il blocco, l’eliminazione), a [Backup](help:admin/backups) (anche la manutenzione del sito) e alla [Guida](help:admin/guide).
+Più in basso, **Altrove nell’amministrazione** porta a [Utenti](help:admin/users) (lo spazio o il Vault di una persona, l’attivazione, il blocco, l’eliminazione), a [Backup](help:admin/backups) (i backup di ogni notte e i ripristini) e alla [Guida](help:admin/guide).
+
+## Manutenzione
+
+Mentre SavOffice è in manutenzione, la sua pagina e le sue app mostrano l’avviso di [manutenzione](help:savoffice/maintenance) invece di funzionare; il resto del sito resta aperto. L’amministrazione continua a funzionare, compreso l’accesso.
+
+- **Metti SavOffice in manutenzione**: scegli quando finisce da sola (**Fino a**, ora di Roma; vuoto: finché non la togli tu) e, se vuoi, un messaggio per i visitatori.
+- **Cambia orario o messaggio** la allunga, la accorcia (anche con +15 min, +30 min, +1 ora) o toglie la fine; **Esci dalla manutenzione** riapre tutto.
+
+Quando è attiva, la pagina controlla come un visitatore che l’avviso si veda davvero: se i visitatori vedono ancora il sito, te lo dice. Durante un [ripristino](help:admin/backups) la manutenzione si toglie da sola alla fine; **Riapri SavOffice comunque** la toglie prima, ma è sconsigliato.
+
+**La chiave della manutenzione** (`maintenance_key` in `cron/credentials.php`) fa vedere il sito come sempre a chi la usa: apri una volta una pagina del sito con `?maintenance=` seguito dalla chiave, e da quel browser vedi tutto per 7 giorni, con un piccolo badge in basso. In fondo ci sono le ultime volte che la manutenzione è stata attivata, cambiata o tolta.
 
 ## Le app
 

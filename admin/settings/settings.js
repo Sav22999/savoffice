@@ -2,7 +2,8 @@
  * SavOffice admin portal: the settings (see index.php). The apps have no admin area of their own: everything an
  * administrator changes or reviews is here. In the address after #:
  *   #/                      the settings every app shares (users.php?r=settings): the space, the Vault, the uploads, the
- *                           new accounts; links to the maintenance (Backups) and to the accounts (Users)
+ *                           new accounts; links to the accounts (Users) and to the backups
+ *   #/maintenance           the maintenance of SavOffice: on, off, its end, its message (backups.php of SavDrive)
  *   #/<app>[/<tab>]         an app: its numbers, its content, its reports (the API of the app, /<app>/api/, which answers
  *                           only to its own masters: master_emails in its credentials.php)
  *   #/savnewsletters/g/<id> a group of SavNewsletters
@@ -40,6 +41,60 @@ const S = {
   prev: ['Previous', 'Precedente'],
   next: ['Next', 'Successiva'],
   never: ['never', 'mai'],
+  // the maintenance
+  mt_t: ['Maintenance', 'Manutenzione'],
+  mt_lede: ['While SavOffice is in maintenance, its page and its apps show a notice instead of working; the rest of the site stays open. The admin portal keeps working.', 'Mentre SavOffice è in manutenzione, la sua pagina e le sue app mostrano un avviso invece di funzionare; il resto del sito resta aperto. L’amministrazione continua a funzionare.'],
+  mt_nav_on: ['on', 'attiva'],
+  mt_off_t: ['SavOffice is open', 'SavOffice è aperto'],
+  mt_off_p: ['Everyone can use the apps. Switch the maintenance on before work on the server or on the data: you can choose when it ends by itself and a message for the visitors.', 'Tutti possono usare le app. Attiva la manutenzione prima di lavori sul server o sui dati: puoi scegliere quando finisce da sola e un messaggio per i visitatori.'],
+  mt_on: ['SavOffice is in maintenance: its page and its apps are seen only by the administrators with the key (and the admin portal); the rest of the site is open.', 'SavOffice è in manutenzione: la sua pagina e le sue app le vedono solo gli amministratori con la chiave (e l’amministrazione); il resto del sito è aperto.'],
+  mt_on_site: ['The whole site is in maintenance (switched on outside this page: cron/maintenance.php or the file /.maintenance by FTP).', 'Tutto il sito è in manutenzione (attivata fuori da questa pagina: cron/maintenance.php o il file /.maintenance via FTP).'],
+  mt_until: ['It ends by itself on {at} (Rome time).', 'Finisce da sola {at} (ora di Roma).'],
+  mt_no_end: ['It has no end: it lasts until you leave it.', 'Non ha una fine: dura finché non la togli tu.'],
+  mt_note: ['Message for the visitors: “{n}”', 'Messaggio per i visitatori: «{n}»'],
+  mt_restore: ['A restore is in progress (Backups): SavOffice opens again when it ends.', 'È in corso un ripristino (Backup): SavOffice si riapre quando finisce.'],
+  mt_restore_left: ['It was switched on by a restore that did not end: check the data, then leave maintenance.', 'L’ha attivata un ripristino che non è finito: controlla i dati, poi esci dalla manutenzione.'],
+  mt_on_b: ['Put SavOffice in maintenance', 'Metti SavOffice in manutenzione'],
+  mt_off_b: ['Leave maintenance', 'Esci dalla manutenzione'],
+  mt_change_b: ['Change the end or the message', 'Cambia orario o messaggio'],
+  mt_done_on: ['SavOffice is in maintenance.', 'SavOffice è in manutenzione.'],
+  mt_done_off: ['The site is open again.', 'Il sito è di nuovo aperto.'],
+  mt_ended: ['Maintenance over: SavOffice is open again.', 'Manutenzione finita: SavOffice è di nuovo aperto.'],
+  mt_seen: ['Checked now: visitors see the maintenance page.', 'Verificato ora: i visitatori vedono la pagina di manutenzione.'],
+  mt_open_t: ['Visitors still see SavOffice as usual', 'I visitatori vedono ancora SavOffice come sempre'],
+  mt_open_p: ['A page asked as a visitor came back as usual: the files of the gate may not be on the server yet (include/maintenance-gate.php), or a cache in front of the site keeps the pages.', 'Una pagina chiesta come visitatore è tornata normale: forse i file del blocco non sono ancora sul server (include/maintenance-gate.php), o una cache davanti al sito conserva le pagine.'],
+  mt_check: ['Check again', 'Verifica di nuovo'],
+  mt_key_t: ['The key of the maintenance', 'La chiave della manutenzione'],
+  mt_key_p: ['Who has the key (maintenance_key in cron/credentials.php) opens any page of the site once with ?maintenance=<key>: that browser then sees the site as usual for 7 days, with a small badge at the bottom.', 'Chi ha la chiave (maintenance_key in cron/credentials.php) apre una volta una pagina qualsiasi del sito con ?maintenance=<chiave>: da quel browser vede il sito come sempre per 7 giorni, con un piccolo badge in basso.'],
+  mt_key_none: ['No key is set (maintenance_key in cron/credentials.php, at least 16 characters): during the maintenance only the admin portal works.', 'Non c’è una chiave (maintenance_key in cron/credentials.php, almeno 16 caratteri): durante la manutenzione funziona solo l’amministrazione.'],
+  mt_bypass: ['This browser has the key: you see the site as usual; visitors do not.', 'Questo browser ha la chiave: tu vedi il sito come sempre; i visitatori no.'],
+  mt_bypass_off: ['Remove the key from this browser', 'Togli la chiave da questo browser'],
+  mt_hist_t: ['Last changes', 'Ultime modifiche'],
+  mt_h_on: ['Switched on', 'Attivata'],
+  mt_h_on_until: ['Switched on, until {at}', 'Attivata, fino a {at}'],
+  mt_h_off: ['Switched off', 'Tolta'],
+  mt_h_forced: ['Switched off during a restore', 'Tolta durante un ripristino'],
+  mt_h_changed: ['New end: {at}', 'Nuovo orario: {at}'],
+  mt_h_changed_none: ['End taken away', 'Tolto l’orario di fine'],
+  mt_h_auto: ['by itself', 'da sola'],
+  md_t: ['Put SavOffice in maintenance?', 'Mettere SavOffice in manutenzione?'],
+  md_p: ['The page of SavOffice and every app of the suite show that they are under maintenance. The administrators with the key, and the admin portal, still see everything.', 'La pagina di SavOffice e ogni app della suite mostrano che sono in manutenzione. Gli amministratori con la chiave, e l’amministrazione, vedono ancora tutto.'],
+  md_until: ['Until (optional)', 'Fino a (facoltativo)'],
+  md_until_h: ['At that time the site opens again by itself (Rome time). Empty: until you leave it.', 'A quell’ora il sito si riapre da solo (ora di Roma). Vuoto: finché non la togli tu.'],
+  md_note: ['Message for the visitors (optional)', 'Messaggio per i visitatori (facoltativo)'],
+  md_go: ['Switch on', 'Attiva'],
+  md_past: ['Choose a time in the future.', 'Scegli un orario nel futuro.'],
+  md_restoring: ['A restore is in progress: the maintenance ends with it.', 'È in corso un ripristino: la manutenzione finisce con lui.'],
+  mc_t: ['Change the maintenance', 'Cambiare la manutenzione'],
+  mc_p: ['Lengthen it, shorten it or take its end away: the pages of maintenance already open show the new time by themselves.', 'Allungala, accorciala o togli l’orario di fine: le pagine di manutenzione già aperte mostrano da sole il nuovo orario.'],
+  mc_done: ['The maintenance has a new end.', 'La manutenzione ha un nuovo orario.'],
+  mc_none: ['No end', 'Senza fine'],
+  mc_plus: ['+{n} min', '+{n} min'],
+  mc_plus_h: ['+1 hour', '+1 ora'],
+  mf_b: ['Open SavOffice anyway', 'Riapri SavOffice comunque'],
+  mf_t: ['Open SavOffice during the restore?', 'Riaprire SavOffice durante il ripristino?'],
+  mf_p: ['The restore is still running and goes on. With SavOffice open, people may change data that the restore is putting back, or see it half done: not advised. The maintenance does not come back by itself.', 'Il ripristino è ancora in corso e continua. Con SavOffice aperto, chi lo usa può modificare dati che il ripristino sta rimettendo a posto, o vederli a metà: sconsigliato. La manutenzione non torna da sola.'],
+  mf_sure: ['I understand, open SavOffice now', 'Ho capito, riapri SavOffice adesso'],
   // the menu
   nav: ['Sections', 'Sezioni'],
   shared: ['Shared', 'Condivise'],
@@ -66,7 +121,7 @@ const S = {
   set_free: ['{f} free on the disk', '{f} liberi sul disco'],
   more_t: ['Elsewhere in the admin portal', 'Altrove nell’amministrazione'],
   more_users: ['Accounts: the space or the Vault of one person, activation, sessions, block, delete', 'Account: lo spazio o il Vault di una persona, attivazione, sessioni, blocco, eliminazione'],
-  more_maint: ['Maintenance of the site, with the backups', 'Manutenzione del sito, insieme ai backup'],
+  more_backups: ['The backups of every night, the restores', 'I backup di ogni notte, i ripristini'],
   more_help: ['The articles of the guide', 'Gli articoli della guida'],
   masters_note: ['Every app answers only to its own administrators (master_emails in its credentials.php): an app you are not an administrator of says so in its section.', 'Ogni app risponde solo ai suoi amministratori (master_emails nel suo credentials.php): un’app di cui non sei amministratore lo dice nella sua sezione.'],
   // an app
@@ -400,6 +455,8 @@ const usersLink = (q = '', show = '') => `/admin/users/${L}${L ? '&' : '?'}${new
 async function loadIcons() {
   let icons = {};
   try { icons = await fetch('/help/icons.json', { cache: 'force-cache' }).then((x) => x.json()); } catch { return; }
+  // the sign of the maintenance (as on the Backups page): not in the set of the guide
+  icons.construction ??= '<rect x="2" y="6" width="20" height="8" rx="1"/><path d="M17 14v7"/><path d="M7 14v7"/><path d="M17 3v3"/><path d="M7 3v3"/><path d="M10 14 2.3 6.3"/><path d="m14 6 7.7 7.7"/><path d="m8 6 8 8"/>';
   const reg = () => { if (!window.Sav?.registerIcon) return false; for (const [k, v] of Object.entries(icons)) window.Sav.registerIcon(k, v); return true; };
   if (!reg()) await new Promise((r) => addEventListener('load', () => { reg(); r(); }, { once: true }));
 }
@@ -409,12 +466,14 @@ async function loadIcons() {
 let csrf = '';
 let me = null; // users.php?r=settings: who is signed in, the shared settings
 /**
- * Asks an API: 'users' is users.php of SavDrive (the shared settings), any other name the API of that app (/<app>/api/).
+ * Asks an API: 'users' is users.php of SavDrive (the shared settings), 'backups' backups.php of SavDrive (the
+ * maintenance), any other name the API of that app (/<app>/api/).
  * body undefined: GET.
  */
 async function call(where, r, body, query = {}) {
   const qs = Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('');
-  const url = where === 'users' ? `${USERS}?r=${encodeURIComponent(r)}${qs}` : `/${where}/api/?r=${encodeURIComponent(r)}${qs}`;
+  const url = where === 'users' ? `${USERS}?r=${encodeURIComponent(r)}${qs}` : where === 'backups' ? `/savdrive/api/backups.php?r=${encodeURIComponent(r)}${qs}`
+    : `/${where}/api/?r=${encodeURIComponent(r)}${qs}`;
   const post = body !== undefined;
   let res, j = null;
   try {
@@ -479,6 +538,7 @@ function drawError(e) {
 function counts() {
   const ask = { savdrive: ['master.overview', (o) => o.reports], savdocuments: ['master.overview', (o) => o.reports], savspreadsheets: ['master.overview', (o) => o.reports],
     savbooks: ['master.overview', (o) => o.reports], savpresentations: ['admin.overview', (o) => o.reports], savschedules: ['master.overview', (o) => o.reports] };
+  call('backups', 'maintenance.status').then((o) => { state.maint = !!o.maintenance?.on; drawNav(); }).catch(() => {});
   for (const [k, [r, pick]] of Object.entries(ask)) {
     call(k, r).then((o) => { state.badges[k] = Number(pick(o)) || 0; drawNav(); }).catch(() => {});
   }
@@ -486,11 +546,12 @@ function counts() {
 
 function drawNav() {
   const [where] = path();
-  const a = (key, href, label, img, n) => h('a', { href, 'aria-current': where === key ? 'page' : null },
-    img ? h('img', { src: img, alt: '', width: 20, height: 20, loading: 'lazy' }) : icon('settings-2'),
-    h('span', label), n ? h('sav-badge', { size: 'sm', variant: 'danger', pill: true }, String(n)) : null);
+  const a = (key, href, label, img, n, ic = 'settings-2', on = false) => h('a', { href, 'aria-current': where === key ? 'page' : null },
+    img ? h('img', { src: img, alt: '', width: 20, height: 20, loading: 'lazy' }) : icon(ic),
+    h('span', label), n ? h('sav-badge', { size: 'sm', variant: 'danger', pill: true }, String(n)) : on ? h('sav-badge', { size: 'sm', variant: 'warning', pill: true }, t('mt_nav_on')) : null);
   fill(navEl,
     a('', '#/', t('shared')),
+    a('maintenance', '#/maintenance', t('mt_t'), null, 0, 'construction', state.maint),
     h('span.snavl', t('apps')),
     APPS.map((x) => a(x.key, '#/' + x.key, x.name, `/${x.key}/icons/favicon.svg`, state.badges[x.key])));
 }
@@ -501,6 +562,8 @@ let drawing = 0;
 async function route() {
   const p = path();
   drawNav();
+  clearTimeout(maintPoll);
+  if (p[0] === 'maintenance') { maintenance(); return; }
   const my = ++drawing;
   const x = appOf(p[0]);
   if (!x) { shared(); return; }
@@ -581,9 +644,175 @@ function shared() {
     h('sav-card.smore', {},
       h('h3', t('more_t')),
       link(`/admin/users/${L}`, 'users', IT ? 'Utenti' : 'Users', t('more_users')),
-      link(`/admin/${L}`, 'archive', IT ? 'Backup' : 'Backups', t('more_maint')),
+      link(`/admin/${L}`, 'archive', IT ? 'Backup' : 'Backups', t('more_backups')),
       link(`/admin/help/${L}`, 'book-open', IT ? 'Guida' : 'Help', t('more_help')),
       h('p.muted', t('masters_note'))));
+}
+
+// ---------------------------------------------------------------- the maintenance
+
+const TZ = { timeZone: 'Europe/Rome' }; // the time of the site
+const romeWhen = (sec) => new Intl.DateTimeFormat(IT ? 'it' : 'en', { ...TZ, weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(sec * 1000));
+let maintPoll = null;
+let maintWasOn = null; // on at the last look (to say when it is over by itself)
+
+/** A text with its names of files, settings and addresses (maintenance_key, cron/credentials.php, ?maintenance=…) as code. */
+const codes = (text) => text.split(/(\?maintenance=<[^>]+>|maintenance_key|cron\/credentials\.php)/).map((x, i) => (i % 2 ? h('code', x) : x));
+
+/** Ask a page and an API of the site as a visitor (no cookie): do they answer with the maintenance? */
+async function probeVisitors() {
+  const one = async (url, accept) => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'probe=' + Date.now(), { credentials: 'omit', cache: 'no-store', redirect: 'manual', headers: { Accept: accept }, signal: ctl.signal });
+      return r.status === 503 && r.headers.get('X-Maintenance') === 'on';
+    } finally { clearTimeout(timer); }
+  };
+  try {
+    // a page and an API call of an app that the gate always stops (not the sign-in, which passes it)
+    const [page, api] = await Promise.all([one('/', 'text/html'), one('/savdrive/api/?r=maintenance.probe', 'application/json')]);
+    return page && api ? 'on' : 'open';
+  } catch {
+    return null; // no answer: nothing to say
+  }
+}
+
+/**
+ * Settings > Maintenance (the API of the backups, which passes the maintenance gate): on or off, its end, its message,
+ * the key. quiet: drawn again in place (its own timer), without the spinner.
+ */
+async function maintenance(quiet = false) {
+  const my = ++drawing;
+  clearTimeout(maintPoll);
+  let content = body.querySelector('.scontent.smaint');
+  if (!quiet || !content) {
+    scrollTo(0, 0);
+    content = h('div.scontent.smaint', h('div.sload', h('sav-spinner')));
+    fill(body, h('div.shead', h('span.shic', icon('construction')), h('h2', t('mt_t'))), h('p.muted.slede', t('mt_lede')), content);
+  }
+  let d, probe = null;
+  try {
+    d = await call('backups', 'maintenance.status');
+    csrf = d.csrf || csrf;
+    if (d.maintenance?.on) probe = await probeVisitors();
+  } catch (e) {
+    if (my !== drawing) return;
+    fill(content, h('sav-alert', { variant: 'danger', open: true }, errText(e), h('div.mact', h('sav-button', { size: 'sm', appearance: 'outline', onclick: () => maintenance() }, t('retry')))));
+    return;
+  }
+  if (my !== drawing) return;
+  const m = d.maintenance || {};
+  if (maintWasOn && !m.on) toast(t('mt_ended'), 'success'); // over by itself (its time, the end of a restore)
+  maintWasOn = !!m.on;
+  if (state.maint !== !!m.on) { state.maint = !!m.on; drawNav(); }
+  const btn = (ic, label, run, variant = null, appearance = 'outline') => {
+    const b = h('sav-button', { size: 'sm', appearance, variant }, icon(ic, 'prefix'), label);
+    b.addEventListener('click', run);
+    return b;
+  };
+  const note = m.note?.[IT ? 'it' : 'en'] || m.note?.it || m.note?.en || '';
+  const now = m.on
+    ? h('sav-alert', { variant: 'warning', open: true }, icon('construction', 'icon'),
+      h('div.sstack',
+        h('div', t(m.scope === 'site' ? 'mt_on_site' : 'mt_on')),
+        h('div', d.restoring ? t('mt_restore') : m.restore ? t('mt_restore_left') : m.until ? t('mt_until', { at: romeWhen(m.until) }) : t('mt_no_end')),
+        note ? h('div.muted', t('mt_note', { n: note })) : null,
+        probe === 'on' ? h('div.muted', t('mt_seen')) : null,
+        h('div.mact', d.restoring
+          ? btn('construction', t('mf_b'), () => forceDialog(), 'danger')
+          : [btn('clock', t('mt_change_b'), () => maintDialog(m, true)), btn('door-open', t('mt_off_b'), () => setMaint(false))])))
+    : h('sav-card.uset', {}, h('h3', t('mt_off_t')), h('p.muted', t('mt_off_p')),
+      h('div', btn('construction', t('mt_on_b'), () => maintDialog(m, false), 'primary', null)));
+  const gate = m.on && probe === 'open'
+    ? h('sav-alert', { variant: 'danger', open: true }, h('div.sstack', h('b', t('mt_open_t')), h('div', t('mt_open_p')),
+      h('div.mact', btn('refresh-cw', t('mt_check'), () => maintenance(true)))))
+    : null;
+  const key = h('sav-card.uset', {}, h('h3', t('mt_key_t')),
+    h('p.muted', codes(t(m.key ? 'mt_key_p' : 'mt_key_none'))),
+    m.bypass ? h('p', t('mt_bypass'), ' ', h('a', { href: '/admin/settings/?maintenance=off' + (IT ? '&lang=it' : '') + '#/maintenance' }, t('mt_bypass_off'))) : null);
+  const line = (e) => {
+    const what = e.what === 'maintenance_on' ? (e.until ? t('mt_h_on_until', { at: romeWhen(e.until) }) : t('mt_h_on'))
+      : e.what === 'maintenance_off' ? t(e.forced ? 'mt_h_forced' : 'mt_h_off')
+        : e.until ? t('mt_h_changed', { at: romeWhen(e.until) }) : t('mt_h_changed_none');
+    return h('li', h('span', what), h('small.muted', `${romeWhen(e.at)}${e.by ? ' · ' + (e.by === 'auto' ? t('mt_h_auto') : e.by) : ''}`));
+  };
+  const hist = d.history?.length ? h('sav-card.uset', {}, h('h3', t('mt_hist_t')), h('ul.slines', d.history.map(line))) : null;
+  fill(content, now, gate, key, hist);
+  if (m.on) { // its end (its time, or the end of a restore run elsewhere) shows by itself
+    const atEnd = m.until ? Math.max(2000, m.until * 1000 - Date.now() + 1500) : 60000;
+    maintPoll = setTimeout(() => { if (path()[0] === 'maintenance' && !document.hidden) maintenance(true); }, Math.min(atEnd, probe === 'open' ? 30000 : 60000));
+  }
+}
+
+async function setMaint(on, until = '', note = '', force = false) {
+  try {
+    await call('backups', 'maintenance', { on, until, note, force });
+    maintWasOn = on; // switched here: not "over by itself"
+    toast(t(on ? 'mt_done_on' : 'mt_done_off'), 'success');
+  } catch (e) {
+    toast(e.code === 'until_past' ? t('md_past') : e.code === 'restore_running' ? t('md_restoring') : errText(e), 'danger');
+    maintenance(true);
+    return false;
+  }
+  maintenance(true);
+  return true;
+}
+
+async function changeMaint(until, note) {
+  try {
+    await call('backups', 'maintenance.change', { until, note });
+    toast(t('mc_done'), 'success');
+  } catch (e) {
+    toast(e.code === 'until_past' ? t('md_past') : e.code === 'restore_running' ? t('md_restoring') : errText(e), 'danger');
+    return false;
+  } finally {
+    maintenance(true);
+  }
+  return true;
+}
+
+/**
+ * On: until when (optional: then it ends by itself) and a message. change: the maintenance that runs gets another end
+ * (longer, shorter, none) or message. The times are the time of Rome (the time of the site), sent as written.
+ */
+function maintDialog(m, change) {
+  // the time of Rome, as the field shows it
+  const rome = (ms) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { ...TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+  };
+  const start = change ? (m.until ? m.until * 1000 : 0) : Date.now() + 2 * 3600000;
+  const until = h('sav-input', { type: 'datetime-local', label: t('md_until'), help: t('md_until_h'), min: rome(Date.now() + 2 * 60000), value: start ? rome(start) : '' });
+  const note = h('sav-textarea', { label: t('md_note'), maxlength: 300, rows: 2, value: change ? (m.note?.[IT ? 'it' : 'en'] || m.note?.it || '') : '' });
+  // quick changes: from the end set now (or from now, when there is none or it has passed)
+  const plus = (min) => {
+    const typed = until.value;
+    const from = typed && rome(Date.now()) < typed ? typed : rome(Date.now());
+    const [dd, tm] = from.split('T');
+    const dt = new Date(`${dd}T${tm}:00Z`);
+    dt.setUTCMinutes(dt.getUTCMinutes() + min);
+    until.value = dt.toISOString().slice(0, 16);
+  };
+  const qb = (label, run) => { const b = h('sav-button', { size: 'sm', appearance: 'outline' }, label); b.addEventListener('click', run); return b; };
+  const quick = h('div.mact', qb(t('mc_plus', { n: 15 }), () => plus(15)), qb(t('mc_plus', { n: 30 }), () => plus(30)), qb(t('mc_plus_h'), () => plus(60)), qb(t('mc_none'), () => { until.value = ''; }));
+  dialog(t(change ? 'mc_t' : 'md_t'), h('div.sstack', h('p', t(change ? 'mc_p' : 'md_p')), until, quick, note), [
+    { label: t('cancel') },
+    { label: t(change ? 'save' : 'md_go'), variant: 'primary', icon: 'construction', run: () => (change ? changeMaint(until.value || '', note.value || '') : setMaint(true, until.value || '', note.value || '')) },
+  ]);
+}
+
+/** Off during a restore: possible, not advised, after a clear warning. */
+function forceDialog() {
+  const sure = h('sav-checkbox', {}, t('mf_sure'));
+  const dlg = dialog(t('mf_t'), h('div.sstack', h('sav-alert', { variant: 'danger', open: true }, t('mf_p')), sure), [
+    { label: t('cancel') },
+    { label: t('mf_b'), variant: 'danger', run: () => setMaint(false, '', '', true) },
+  ]);
+  const go = dlg.querySelector('sav-button[variant="danger"]');
+  go.disabled = true;
+  sure.addEventListener('change', () => { go.disabled = !sure.checked; });
+  sure.addEventListener('sav-change', () => { go.disabled = !sure.checked; });
 }
 
 // ---------------------------------------------------------------- the apps

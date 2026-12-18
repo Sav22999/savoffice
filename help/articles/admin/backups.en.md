@@ -1,6 +1,6 @@
 ---
-title: Backups and maintenance
-summary: The Backups section of the admin portal: the encrypted nightly backups, a backup now, checking them, restoring a database or the files, and putting SavOffice in maintenance.
+title: Backups
+summary: The Backups section of the admin portal: the encrypted nightly backups, a backup now, checking them, restoring a database or the files; the maintenance is in Settings.
 category: features
 order: 20
 keywords: backup, backups, restore, check, verify, maintenance, database, files, incremental, full copy, cron
@@ -70,12 +70,7 @@ Files that are on the disk now but were not then stay where they are. Keep the p
 
 ## Maintenance
 
-From **Settings** › **Maintenance**:
-
-- **Put SavOffice in maintenance**: the page of SavOffice and every app show the [maintenance](help:savoffice/maintenance) notice; the rest of the site stays open. You can choose when it ends (**Until**, Rome time) and a message for the visitors.
-- **Change the end** lengthens, shortens or takes away the end; **Leave maintenance** opens everything again.
-
-Once it is on, the page checks as a visitor that the notice is really shown. The administrators with the maintenance key see the site as usual, with a small badge at the bottom.
+The maintenance of the site is switched on, changed and off in [Settings › Maintenance](help:admin/settings). While it is on, a notice at the top of this page says until when and leads there. A restore switches it on by itself and off at the end.
 
 ## Settings and history
 

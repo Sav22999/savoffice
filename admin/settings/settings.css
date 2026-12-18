@@ -94,3 +94,6 @@ sav-dialog.sdlg-wide { --width: min(60rem, 100vw - 2rem); }
   .shead h2 { font-size: 1.2rem; }
   .sfilters sav-input { max-width: none; }
 }
+
+/* the maintenance: names and the address of the key, never cut */
+.smaint code { white-space: nowrap; }

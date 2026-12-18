@@ -84,8 +84,8 @@ define('SAVOFFICE_MAINTENANCE_GATE', true);
     }
 
     // (after ?maintenance=…, which works on them too) they check who asks by themselves: the scripts by their key, the backups of the admin portal by its masters (a
-    // restore runs with the site in maintenance)
-    if (preg_match('#^/(cron/(maintenance|backup)\.php|savdrive/api/(backups|users)\.php|admin/(((help|users)/)?index\.php)?|admin/(help|users)/)$#', $path)) return;
+    // restore runs with the site in maintenance); its pages too (backups, users, settings: the switch of the maintenance, help)
+    if (preg_match('#^/(cron/(maintenance|backup)\.php|savdrive/api/(backups|users)\.php|admin/(((help|users|settings)/)?index\.php)?|admin/(help|users|settings)/)$#', $path)) return;
     // the guide in the admin portal (/admin/help/): its API answers the administrators only (help/api/index.php)
     if (preg_match('#^/help/api/(index\.php)?$#', $path) && preg_match('/^(me|img|admin\.[a-z.]+)$/', (string)($_GET['r'] ?? ''))) return;
 

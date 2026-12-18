@@ -7,6 +7,7 @@ import { profile } from '/admin/header.js';
 import { signInForm, backFromSavAccount } from '/admin/signin.js';
 
 const IT = document.documentElement.lang === 'it';
+const MAINT = `/admin/settings/${IT ? '?lang=it' : ''}#/maintenance`; // the maintenance is switched in Settings
 const main = document.getElementById('main');
 const app = document.getElementById('app');
 const API = main.dataset.api;
@@ -42,43 +43,15 @@ const S = {
   // maintenance
   maint_on: ['SavOffice is in maintenance: its page and its apps are seen only by the administrators with the key (and this page); the rest of the site is open.', 'SavOffice è in manutenzione: la sua pagina e le sue app le vedono solo gli amministratori con la chiave (e questa pagina); il resto del sito è aperto.'],
   maint_on_site: ['The whole site is in maintenance (switched on outside this page: cron/maintenance.php or the file /.maintenance by FTP).', 'Tutto il sito è in manutenzione (attivata fuori da questa pagina: cron/maintenance.php o il file /.maintenance via FTP).'],
-  maint_off_b: ['Leave maintenance', 'Esci dalla manutenzione'],
-  maint_on_b: ['Put SavOffice in maintenance', 'Metti SavOffice in manutenzione'],
   maint_t: ['Maintenance', 'Manutenzione'],
-  maint_done_on: ['SavOffice is in maintenance.', 'SavOffice è in manutenzione.'],
-  maint_done_off: ['The site is open again.', 'Il sito è di nuovo aperto.'],
+  maint_manage: ['Open Settings › Maintenance', 'Apri Impostazioni › Manutenzione'],
+  maint_moved: ['It is switched on and off, with its end and its message, in Settings.', 'Si attiva e si toglie, con l’orario di fine e il messaggio, in Impostazioni.'],
   maint_until: ['It ends by itself {at}.', 'Finisce da sola {at}.'],
   maint_restore: ['A restore is in progress: SavOffice opens again when it ends.', 'È in corso un ripristino: SavOffice si riapre quando finisce.'],
   maint_restore_left: ['It was switched on by a restore that did not end: check the data, then leave maintenance.', 'L’ha attivata un ripristino che non è finito: controlla i dati, poi esci dalla manutenzione.'],
-  md_t: ['Put SavOffice in maintenance?', 'Mettere SavOffice in manutenzione?'],
-  md_p: ['The page of SavOffice and every app of the suite show that they are under maintenance. The administrators with the key, and this page, still see everything.', 'La pagina di SavOffice e ogni app della suite mostrano che sono in manutenzione. Gli amministratori con la chiave, e questa pagina, vedono ancora tutto.'],
-  md_until: ['Until (optional)', 'Fino a (facoltativo)'],
-  md_until_h: ['At that time the site opens again by itself (Rome time). Empty: until you leave it.', 'A quell’ora il sito si riapre da solo (ora di Roma). Vuoto: finché non la togli tu.'],
-  md_note: ['Message for the visitors (optional)', 'Messaggio per i visitatori (facoltativo)'],
-  md_go: ['Switch on', 'Attiva'],
-  md_past: ['Choose a time in the future.', 'Scegli un orario nel futuro.'],
-  md_restoring: ['A restore is in progress: the maintenance ends with it.', 'È in corso un ripristino: la manutenzione finisce con lui.'],
   maint_ended: ['Maintenance over: SavOffice is open again.', 'Manutenzione finita: SavOffice è di nuovo aperto.'],
-  maint_seen: ['Checked now: visitors see the maintenance page.', 'Verificato ora: i visitatori vedono la pagina di manutenzione.'],
-  maint_open_t: ['Visitors still see SavOffice as usual', 'I visitatori vedono ancora SavOffice come sempre'],
-  maint_open_cache: ['A page asked as a visitor came back as usual: the files of the gate may not be on the server yet (include/maintenance-gate.php), or a cache in front of the site keeps the pages.', 'Una pagina chiesta come visitatore è tornata normale: forse i file del blocco non sono ancora sul server (include/maintenance-gate.php), o una cache davanti al sito conserva le pagine.'],
-  maint_change_b: ['Change the end', 'Cambia orario'],
-  mc_t: ['Change the maintenance', 'Cambiare la manutenzione?'],
-  mc_p: ['Lengthen it, shorten it or take its end away: the pages of maintenance already open show the new time by themselves.', 'Allungala, accorciala o togli l’orario di fine: le pagine di manutenzione già aperte mostrano da sole il nuovo orario.'],
-  mc_go: ['Save', 'Salva'],
-  mc_done: ['The maintenance has a new end.', 'La manutenzione ha un nuovo orario.'],
-  mc_none: ['No end', 'Senza fine'],
-  mc_plus: ['+{n} min', '+{n} min'],
-  mc_plus_h: ['+1 hour', '+1 ora'],
   h_maint_changed: ['Maintenance end changed: {at}', 'Orario della manutenzione cambiato: {at}'],
   h_maint_changed_none: ['Maintenance end taken away', 'Tolto l’orario di fine della manutenzione'],
-  maint_check_again: ['Check again', 'Verifica di nuovo'],
-  maint_bypass: ['This browser has the maintenance key: you see the site as usual, with a small badge at the bottom; visitors do not.', 'Questo browser ha la chiave della manutenzione: tu vedi il sito come sempre, con un piccolo badge in basso; i visitatori no.'],
-  maint_bypass_off: ['Remove the key from this browser', 'Togli la chiave da questo browser'],
-  maint_force_b: ['Open SavOffice anyway', 'Riapri SavOffice comunque'],
-  mf_t: ['Open SavOffice during the restore?', 'Riaprire SavOffice durante il ripristino?'],
-  mf_p: ['The restore is still running and goes on. With SavOffice open, people may change data that the restore is putting back, or see it half done: not advised. The maintenance does not come back by itself.', 'Il ripristino è ancora in corso e continua. Con SavOffice aperto, chi lo usa può modificare dati che il ripristino sta rimettendo a posto, o vederli a metà: sconsigliato. La manutenzione non torna da sola.'],
-  mf_sure: ['I understand, open SavOffice now', 'Ho capito, riapri SavOffice adesso'],
   // the backup in progress
   going_t: ['Backup in progress', 'Backup in corso'],
   going_paused_t: ['Backup paused', 'Backup in pausa'],
@@ -379,7 +352,6 @@ let dismissed = sessionStorage.getItem('so-backup-dismissed') || '';
 let poll = null;
 let wasOn = false; // the maintenance was on at the last look (to say when it is over)
 let ended = false; // it ended by itself since then
-let probe = null; // what a visitor gets now: 'on' (the maintenance page), 'open' (the site), null (not asked)
 
 /** Who is signed in, top right: the avatar of the apps and its menu, with Sign out (header.js, as in the other pages). */
 function drawWho(email, name, picture) {
@@ -413,7 +385,6 @@ async function load() {
     const on = !!data.maintenance?.on;
     if (wasOn && !on) { ended = true; toast(t('maint_ended'), 'success'); } // over by itself (its time, the end of a restore)
     wasOn = on;
-    probe = on ? await probeVisitors() : null;
     drawWho(data.me, data.name, data.picture);
     draw();
   } catch (e) {
@@ -428,7 +399,7 @@ async function load() {
   const m = data.maintenance;
   if (m?.on) { // its end (its time, or the end of a restore run elsewhere) shows by itself
     const atEnd = m.until ? Math.max(2000, m.until * 1000 - Date.now() + 1500) : 60000;
-    next = Math.min(next || 60000, atEnd, probe === 'open' ? 30000 : 60000); // waiting for the gate: sooner
+    next = Math.min(next || 60000, atEnd);
   }
   if (next) poll = setTimeout(refresh, next);
   if (data.job && !data.job.over && !looping) runJob();
@@ -465,13 +436,7 @@ function draw() {
     app.append(h('sav-alert.maint', { variant: 'warning', open: true }, h('span', { slot: 'icon', html: svg('construction', 20) }),
       h('div.mtext',
         h('div', t(m.scope === 'site' ? 'maint_on_site' : 'maint_on'), ' ', restoring ? t('maint_restore') : m.restore ? t('maint_restore_left') : m.until ? t('maint_until', { at: when(m.until) }) : ''),
-        probe === 'on' ? h('div.muted', t('maint_seen')) : null,
-        m.bypass ? h('div.muted', t('maint_bypass'), ' ', h('a', { href: '?maintenance=off' }, t('maint_bypass_off'))) : null,
-        h('div.mact', restoring
-          ? h('sav-button', { size: 'sm', appearance: 'outline', variant: 'danger', icon: 'construction', onclick: forceDialog }, t('maint_force_b'))
-          : [h('sav-button', { size: 'sm', appearance: 'outline', icon: 'clock', onclick: () => maintDialog(true) }, t('maint_change_b')),
-            h('sav-button', { size: 'sm', appearance: 'outline', icon: 'construction', onclick: () => setMaint(false) }, t('maint_off_b'))]))));
-    if (probe === 'open') app.append(gateAlert());
+        h('div.mact', h('sav-button', { size: 'sm', appearance: 'outline', icon: 'construction', href: MAINT }, t('maint_manage'))))));
   } else if (ended) {
     app.append(h('sav-alert', { variant: 'success', open: true, closable: true }, t('maint_ended')));
   }
@@ -678,121 +643,6 @@ function stopDialog() {
 }
 
 const shortTime = (sec) => new Intl.DateTimeFormat(IT ? 'it' : 'en', { ...TZ, hour: '2-digit', minute: '2-digit' }).format(new Date(sec * 1000));
-
-/** Visitors see the site as usual although the maintenance is on: why, and what happens now (it checks again by itself). */
-function gateAlert() {
-  return h('sav-alert', { variant: 'danger', open: true }, h('div.mtext', h('b', t('maint_open_t')), h('div', t('maint_open_cache')),
-    h('div.mact', h('sav-button', { size: 'sm', appearance: 'outline', icon: 'refresh-cw', onclick: refresh }, t('maint_check_again')))));
-}
-
-/** Ask a page and an API of the site as a visitor (no cookie): do they answer with the maintenance? */
-async function probeVisitors() {
-  const one = async (url, accept) => {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 8000);
-    try {
-      const r = await fetch(url + (url.includes('?') ? '&' : '?') + 'probe=' + Date.now(), { credentials: 'omit', cache: 'no-store', redirect: 'manual', headers: { Accept: accept }, signal: ctl.signal });
-      return r.status === 503 && r.headers.get('X-Maintenance') === 'on';
-    } finally { clearTimeout(timer); }
-  };
-  try {
-    // a page and an API call of an app that the gate always stops (not the sign-in, which passes it)
-    const [page, api] = await Promise.all([one('/', 'text/html'), one('/savdrive/api/?r=maintenance.probe', 'application/json')]);
-    return page && api ? 'on' : 'open';
-  } catch {
-    return null; // no answer: nothing to say
-  }
-}
-
-/** Off during a restore: possible, not advised, after a clear warning. */
-function forceDialog() {
-  const sure = h('sav-checkbox', {}, t('mf_sure'));
-  const go = h('sav-button', { slot: 'footer', variant: 'danger', disabled: true }, t('maint_force_b'));
-  sure.addEventListener('sav-change', () => { go.disabled = !sure.checked; });
-  const dlg = h('sav-dialog', { label: t('mf_t') },
-    h('div.rd', h('sav-alert', { variant: 'danger', open: true }, t('mf_p')), sure),
-    h('sav-button', { slot: 'footer', appearance: 'outline', 'data-sav-close': true }, t('cancel')), go);
-  dlg.addEventListener('sav-hide', () => dlg.remove());
-  go.addEventListener('click', async () => {
-    go.loading = true;
-    if (await setMaint(false, '', '', true)) dlg.open = false;
-    else go.loading = false;
-  });
-  document.body.append(dlg);
-  requestAnimationFrame(() => { dlg.open = true; });
-}
-
-async function setMaint(on, until = '', note = '', force = false) {
-  try {
-    await api('maintenance', { on, until, note, force });
-    if (!on) wasOn = false; // switched off here: not "over by itself"
-    ended = false;
-    toast(t(on ? 'maint_done_on' : 'maint_done_off'), 'success');
-  } catch (e) {
-    toast(e.code === 'until_past' ? t('md_past') : e.code === 'restore_running' ? t('md_restoring') : t('error', { e: e.message }), 'danger');
-    refresh();
-    return false;
-  }
-  refresh();
-  return true;
-}
-
-/**
- * Maintenance on: until when (optional: then it ends by itself) and a message. With change: the maintenance that runs
- * gets another end (longer, shorter, none) or message.
- */
-function maintDialog(change = false) {
-  const m = data.maintenance || {};
-  const pad = (n) => String(n).padStart(2, '0');
-  // the time of Rome, as the field shows it (the time of the site)
-  const rome = (ms) => {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { ...TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
-    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
-  };
-  const start = change ? (m.until ? m.until * 1000 : 0) : Date.now() + 2 * 3600000;
-  const until = h('sav-input', { type: 'datetime-local', label: t('md_until'), help: t('md_until_h'), min: rome(Date.now() + 2 * 60000), value: start ? rome(start) : '' });
-  const note = h('sav-textarea', { label: t('md_note'), maxlength: 300, rows: 2, value: change ? (m.note?.[IT ? 'it' : 'en'] || m.note?.it || '') : '' });
-  // quick changes: from the end set now (or from now, when there is none or it has passed)
-  const plus = (min) => {
-    const typed = until.value; // the field holds the time of Rome: shifted as written
-    const from = typed && rome(Date.now()) < typed ? typed : rome(Date.now());
-    const [d, tm] = from.split('T');
-    const dt = new Date(`${d}T${tm}:00Z`);
-    dt.setUTCMinutes(dt.getUTCMinutes() + min);
-    until.value = dt.toISOString().slice(0, 16);
-  };
-  const quick = h('div.mact', h('sav-button', { size: 'sm', appearance: 'outline', onclick: () => plus(15) }, t('mc_plus', { n: 15 })),
-    h('sav-button', { size: 'sm', appearance: 'outline', onclick: () => plus(30) }, t('mc_plus', { n: 30 })),
-    h('sav-button', { size: 'sm', appearance: 'outline', onclick: () => plus(60) }, t('mc_plus_h')),
-    h('sav-button', { size: 'sm', appearance: 'outline', onclick: () => { until.value = ''; } }, t('mc_none')));
-  const go = h('sav-button', { slot: 'footer', variant: 'primary', icon: 'construction' }, t(change ? 'mc_go' : 'md_go'));
-  const dlg = h('sav-dialog', { label: t(change ? 'mc_t' : 'md_t') },
-    h('div.rd', h('p', t(change ? 'mc_p' : 'md_p')), until, quick, note),
-    h('sav-button', { slot: 'footer', appearance: 'outline', 'data-sav-close': true }, t('cancel')), go);
-  dlg.addEventListener('sav-hide', () => dlg.remove());
-  go.addEventListener('click', async () => {
-    go.loading = true;
-    // the time typed is the time of Rome (the time of the site): sent as written
-    const ok = change ? await changeMaint(until.value || '', note.value || '') : await setMaint(true, until.value || '', note.value || '');
-    if (ok) dlg.open = false;
-    else go.loading = false;
-  });
-  document.body.append(dlg);
-  requestAnimationFrame(() => { dlg.open = true; });
-}
-
-async function changeMaint(until, note) {
-  try {
-    await api('maintenance.change', { until, note });
-    toast(t('mc_done'), 'success');
-  } catch (e) {
-    toast(e.code === 'until_past' ? t('md_past') : e.code === 'restore_running' ? t('md_restoring') : t('error', { e: e.message }), 'danger');
-    return false;
-  } finally {
-    refresh();
-  }
-  return true;
-}
 
 // ---------------------------------------------------------------- the list of the backups
 
@@ -1092,19 +942,13 @@ function settingsCard(d) {
     [t('set_files'), c.files ? t('set_files_v', { n: c.full_days, k: c.full_keep }) : t('set_files_off')],
     [t('set_dir'), h('code', c.dir)],
   ];
-  const m = d.maintenance || {};
-  const restoring = d.job && !d.job.over && d.job.kind === 'restore';
   return h('sav-card.settings', {},
     h('h2', t('set_t')),
     h('dl', rows.map(([k, v]) => [h('dt', k), h('dd', v)])),
     h('p.muted', t('set_where')),
     h('p.muted', t('set_offsite')),
     h('h3', t('maint_t')),
-    m.on && m.until ? h('p.muted', t('maint_until', { at: when(m.until) })) : null,
-    m.on && restoring
-      ? h('sav-button', { size: 'sm', appearance: 'outline', variant: 'danger', icon: 'construction', onclick: forceDialog }, t('maint_force_b'))
-      : h('div.mact', m.on ? h('sav-button', { size: 'sm', appearance: 'outline', icon: 'clock', onclick: () => maintDialog(true) }, t('maint_change_b')) : null,
-        h('sav-button', { size: 'sm', appearance: 'outline', icon: 'construction', onclick: () => (m.on ? setMaint(false) : maintDialog()) }, t(m.on ? 'maint_off_b' : 'maint_on_b'))));
+    h('p.muted', t('maint_moved'), ' ', h('a', { href: MAINT }, t('maint_manage'))));
 }
 
 function historyLine(e) {

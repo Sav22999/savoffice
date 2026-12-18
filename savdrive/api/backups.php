@@ -18,6 +18,8 @@
  *   POST job.step       the next step of the job (also with its token alone, in X-Backup-Job: a restore of the accounts
  *                       signs everyone out)
  *   POST job.cancel     stops the job
+ *   GET  maintenance.status  the maintenance alone (for Settings > Maintenance of the admin portal): its state, whether a
+ *                       restore runs, its last changes
  *   POST maintenance    {on, until, note, force}: the maintenance of the site (until: when it ends by itself, Rome time;
  *                       force: off also while a restore runs)
  *   POST logout         signs out of SavOffice (here: it works during the maintenance too)
@@ -47,7 +49,7 @@ $r = (string)($_GET['r'] ?? '');
 $cfg = backup_config();
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($post && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) fail('bad_request', 415);
-if (!$post && $r !== 'status') fail('method_not_allowed', 405); // every change is a POST, with the CSRF token of the session
+if (!$post && !in_array($r, ['status', 'maintenance.status'], true)) fail('method_not_allowed', 405); // every change is a POST, with the CSRF token of the session
 
 // who asks: a master signed in, or the token of the job in progress (for its steps only)
 $work = null;
@@ -75,7 +77,7 @@ if (!$byJob) { // the token of an older job: the session decides
     $me = (string)$u['email'];
 }
 if ($problem = backup_problem($cfg)) {
-    if ($r === 'status') send_json(['ok' => true, 'problem' => $problem, 'csrf' => $u['csrf_token'] ?? null, 'config' => public_config($cfg), 'maintenance' => maint_state($cfg)]);
+    if ($r === 'status' || $r === 'maintenance.status') send_json(['ok' => true, 'problem' => $problem, 'restoring' => false, 'history' => [], 'csrf' => $u['csrf_token'] ?? null, 'config' => public_config($cfg), 'maintenance' => maint_state($cfg)]);
     fail('not_configured', 503);
 }
 $work = $work ?? backup_folders($cfg);
@@ -250,6 +252,12 @@ switch ($r) {
             job_finish($work, $job, false, 'stopped');
         }
         send_json(['ok' => true, 'job' => job_public($job)]);
+
+    case 'maintenance.status': // the maintenance alone, for Settings > Maintenance of the admin portal (lighter than status)
+        $job = job_load($work);
+        $maint = array_values(array_filter(load_json("$work/history.json", []), static fn($e) => is_array($e) && str_starts_with((string)($e['what'] ?? ''), 'maintenance_')));
+        send_json(['ok' => true, 'csrf' => $u['csrf_token'] ?? null, 'maintenance' => maint_state($cfg), 'history' => array_slice($maint, 0, 10),
+            'restoring' => $job && empty($job['over']) && $job['kind'] === 'restore' && time() - (int)($job['seen'] ?? 0) < 3600]);
 
     case 'maintenance':
         $b = body_json();

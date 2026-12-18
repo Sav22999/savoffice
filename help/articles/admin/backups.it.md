@@ -1,6 +1,6 @@
 ---
-title: Backup e manutenzione
-summary: La sezione Backup dell’amministrazione: i backup cifrati di ogni notte, un backup adesso, verificarli, ripristinare un database o i file, e mettere SavOffice in manutenzione.
+title: Backup
+summary: La sezione Backup dell’amministrazione: i backup cifrati di ogni notte, un backup adesso, verificarli, ripristinare un database o i file; la manutenzione è in Impostazioni.
 category: features
 order: 20
 keywords: backup, copia di sicurezza, ripristino, ripristinare, restore, verifica, manutenzione, database, file, incrementale, copia completa, cron
@@ -70,12 +70,7 @@ I file che ci sono adesso ma allora non c’erano restano dove sono. Tieni apert
 
 ## Manutenzione
 
-Da **Impostazioni** › **Manutenzione**:
-
-- **Metti SavOffice in manutenzione**: la pagina di SavOffice e ogni app mostrano l’avviso di [manutenzione](help:savoffice/maintenance); il resto del sito resta aperto. Puoi scegliere un orario di fine (**Fino a**, ora di Roma) e un messaggio per i visitatori.
-- **Cambia orario** allunga, accorcia o toglie la fine; **Esci dalla manutenzione** riapre tutto.
-
-Dopo averla attivata, la pagina controlla come un visitatore che l’avviso si veda davvero. Gli amministratori con la chiave della manutenzione vedono il sito come sempre, con un piccolo badge in basso.
+La manutenzione del sito si attiva, si cambia e si toglie in [Impostazioni › Manutenzione](help:admin/settings). Quando è attiva, in cima a questa pagina un avviso dice fino a quando e porta lì. Un ripristino la attiva da solo e la toglie alla fine.
 
 ## Impostazioni e cronologia
 
