@@ -1,7 +1,12 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.7';
+export const VERSION = '1.0.8';
 
 export const CHANGES = [
+  {
+    v: '1.0.8', date: '2026-12-18', items: [
+      ['SavOffice Admin shows the numbers of SavAuthenticator (Settings › SavAuthenticator: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavAuthenticator (Impostazioni › SavAuthenticator: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
+    ],
+  },
   {
     v: '1.0.7', date: '2026-12-18', items: [
       ['SavOffice for Mac: the codes in the Vault open with Touch ID too; the PIN again every 30 days', 'SavOffice per Mac: i codici nel Vault si aprono anche con Touch ID; il PIN di nuovo ogni 30 giorni'],
