@@ -103,7 +103,7 @@ export async function tasksScreen(root, view, arg) {
   addEventListener('keydown', screen.onKey);
   document.addEventListener('visibilitychange', screen.onVis);
   addEventListener('savoffice-home', screen.onHome);
-  return () => { removeEventListener('keydown', screen.onKey); document.removeEventListener('visibilitychange', screen.onVis); removeEventListener('savoffice-home', screen.onHome); };
+  return () => { removeEventListener('keydown', screen.onKey); document.removeEventListener('visibilitychange', screen.onVis); removeEventListener('savoffice-home', screen.onHome); driveList(null); };
 }
 
 function build(root) {
@@ -225,6 +225,7 @@ function drawMain(main, sc) {
   ctx.list = d.list || null;
   ctx.view = sc.view;
   const l = d.list;
+  driveList(l);
   if (d.timeView) return timeView(main, ctx);
   const head = h('div.vhead', { style: `--c:${d.color || '#0b7a87'}` },
     h('span.vicon', icon(d.icon || 'list-checks')),
@@ -253,6 +254,22 @@ function drawMain(main, sc) {
     title ? h('h2.ghead', title, list.length ? h('small', String(list.length)) : null, kind === 'late' && list.length ? btn(t('move_today'), { size: 'sm', appearance: 'ghost', icon: 'sun', onclick: () => moveAll(list, today(), ctx) }) : null) : null,
     list.length ? h('div.tlist', list.map((x) => taskRow(x, ctx, { showList: true, noDay: kind === 'day' || kind === 'today' }))) : h('p.gempty', kind === 'day' ? t('nothing_planned') : t('nothing_here')))),
   sc.view === 'today' ? schItems : null);
+}
+
+/**
+ * SavDrive: the list open is the document of SavOffice.exporter, so a list made from a file of SavDrive (.savtas, .md, .txt)
+ * goes back into it, in its format. Told again only when another list opens: what the file held when it opened stays the
+ * measure of what changed. Not while a file of SavDrive is on its way: the list it becomes is the one linked to it.
+ */
+async function driveList(l) {
+  const id = l?.id || null;
+  if (id === S.driveList || S.pendingFile || S.importing || !window.SavOffice?.exporter) return;
+  S.driveList = id;
+  if (!id) return window.SavOffice.exporter(null);
+  const m = await import('./files.js');
+  if (S.driveList !== id) return;
+  // back: a list taken in from a file before (it did not go back into it then) goes back into it from now on
+  window.SavOffice.exporter({ key: id, back: true, file: S.fromFile?.id === id ? S.fromFile.file : null, formats: m.FORMATS, make: (ext) => m.makeFile(id, ext) });
 }
 
 function emptyView(view, d) {

@@ -3,6 +3,9 @@
  * with its checklist, labels, due day, repetition and reminder, the done ones too), opened again as a new list exactly
  * as it was. The other formats: .csv for spreadsheets (the columns most apps read), .md as a checklist of Markdown
  * (- [ ] / - [x]), and lines of text (pasted, or a .txt/.md file) that become tasks.
+ * A .md or .txt opened from SavDrive stays that file: the list goes back into it in the same format (makeFile, FORMATS:
+ * each task on its line with its days and labels, its checklist indented under it); what such a file cannot hold (notes,
+ * priority, reminders) stays in SavTasks. A file with headings or lines SavTasks does not read is not written over.
  *
  * .savtas: a ZIP with `mimetype` (application/vnd.savtasks.list+zip, stored first) and list.json
  *   {format: "savtas", version: 1, app, exported, name, color, icon, view, columns: [{id, name, done}],
@@ -10,7 +13,7 @@
  *   (log: the days a habit was done)
  */
 import { zip, unzip, text } from './zip.js';
-import { S, api, listById } from './store.js';
+import { S, api, listById, loadAll } from './store.js';
 import { dialog, fail, h, toast } from './ui.js';
 import { t } from './i18n.js';
 import { go, prefs } from './account.js';
@@ -38,13 +41,14 @@ export function download(blob, name) {
 const bad = (code) => Object.assign(new Error(code), { code });
 const whole = (id) => api('tasks.list.export', undefined, { id });
 
+async function makeSavtas(id) {
+  const { list: l, tasks } = await whole(id);
+  const json = { format: 'savtas', version: 1, app: 'SavTasks', exported: new Date().toISOString(), name: l.name, color: l.color, icon: l.icon, view: l.view, columns: l.columns,
+    tasks: tasks.map(({ title, notes, checklist, tags, priority, starred, col, start, due, time, tz: z, remind, rrule, log, done }) => ({ title, notes, checklist, tags, priority, starred, col, start, due, time, tz: z, remind, rrule, log, done })) };
+  return { blob: await zip([['mimetype', SAVTAS, { store: true }], ['list.json', JSON.stringify(json, null, 1)]], SAVTAS), name: fileName(l.name, 'savtas') };
+}
 export async function saveSavtas(id) {
-  try {
-    const { list: l, tasks } = await whole(id);
-    const json = { format: 'savtas', version: 1, app: 'SavTasks', exported: new Date().toISOString(), name: l.name, color: l.color, icon: l.icon, view: l.view, columns: l.columns,
-      tasks: tasks.map(({ title, notes, checklist, tags, priority, starred, col, start, due, time, tz: z, remind, rrule, log, done }) => ({ title, notes, checklist, tags, priority, starred, col, start, due, time, tz: z, remind, rrule, log, done })) };
-    download(await zip([['mimetype', SAVTAS, { store: true }], ['list.json', JSON.stringify(json, null, 1)]], SAVTAS), fileName(l.name, 'savtas'));
-  } catch (e) { fail(e); }
+  try { const f = await makeSavtas(id); download(f.blob, f.name); } catch (e) { fail(e); }
 }
 
 export const csvCell = (v) => { const s = String(v ?? ''); return /[",;\n\r]/.test(s) || /^[=+\-@]/.test(s) ? '"' + (/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"' : s; };
@@ -58,15 +62,48 @@ export async function saveCsv(id) {
   } catch (e) { fail(e); }
 }
 
+/**
+ * The list as a Markdown checklist (md) or as lines of text (txt: a task per line, "[x] " before the done ones), each task
+ * with its days " (start → due time)" and its labels " #label", its checklist indented under it: what linesToTasks reads back.
+ */
+async function makeText(id, kind = 'md') {
+  const { list: l, tasks } = await whole(id), md = kind === 'md';
+  const mark = (done) => (md ? `- [${done ? 'x' : ' '}] ` : done ? '[x] ' : '');
+  const days = (x) => (x.due ? ' (' + (x.start ? x.start + ' → ' : '') + x.due + (x.time ? ' ' + x.time : '') + ')' : '');
+  const line = (x) => [mark(!!x.done) + x.title + days(x) + (x.tags.length ? ' ' + x.tags.map((g) => '#' + g).join(' ') : ''),
+    ...(x.checklist || []).map((c) => '  ' + mark(!!c.d) + c.t)].join('\n');
+  let out = md ? `# ${l.name}\n\n` : '';
+  if (md && l.view === 'board') for (const c of l.columns) { const list = tasks.filter((x) => x.col === c.id); if (list.length) out += `## ${c.name}\n\n${list.map(line).join('\n')}\n\n`; }
+  else out += tasks.map(line).join('\n') + '\n';
+  return { blob: new Blob([out], { type: md ? 'text/markdown;charset=utf-8' : 'text/plain;charset=utf-8' }), name: fileName(l.name, kind) };
+}
 export async function saveMd(id) {
-  try {
-    const { list: l, tasks } = await whole(id);
-    const line = (x) => `- [${x.done ? 'x' : ' '}] ${x.title}${x.due ? ' (' + (x.start ? x.start + ' → ' : '') + x.due + (x.time ? ' ' + x.time : '') + ')' : ''}${x.tags.length ? ' ' + x.tags.map((g) => '#' + g).join(' ') : ''}` + x.checklist.map((c) => `\n  - [${c.d ? 'x' : ' '}] ${c.t}`).join('');
-    let md = `# ${l.name}\n\n`;
-    if (l.view === 'board') for (const c of l.columns) { const list = tasks.filter((x) => x.col === c.id); if (list.length) md += `## ${c.name}\n\n${list.map(line).join('\n')}\n\n`; }
-    else md += tasks.map(line).join('\n') + '\n';
-    download(new Blob([md], { type: 'text/markdown;charset=utf-8' }), fileName(l.name, 'md'));
-  } catch (e) { fail(e); }
+  try { const f = await makeText(id, 'md'); download(f.blob, f.name); } catch (e) { fail(e); }
+}
+/** The file of a list in one of its formats (savtas, md, markdown, txt): for SavDrive (SavOffice.exporter). */
+export const makeFile = async (id, ext = 'savtas') => {
+  if (ext !== 'md' && ext !== 'markdown' && ext !== 'txt') return makeSavtas(id);
+  const f = await makeText(id, ext === 'txt' ? 'txt' : 'md');
+  return ext === 'markdown' ? { ...f, name: f.name.replace(/\.md$/, '.markdown') } : f;
+};
+// what a .md or .txt cannot hold; and a file SavTasks does not read whole is not written over: headings (one title at
+// the top of a .md is the name of the list), lines beginning with # in a .txt, more lines than a list takes
+const LOST = { notes: ['Notes', 'Note'], priority: ['Priority and star', 'Priorità e stella'], remind: ['Reminders and repetitions', 'Promemoria e ripetizioni'] };
+const unreadText = (heads) => async (names, read) => { const lines = (await read()).split(/\r?\n/); return lines.filter((x) => /^\s*#/.test(x)).length > heads || lines.filter((x) => x.trim()).length > 1000; };
+const MD = { name: 'Markdown', lost: LOST, unread: unreadText(1), why: ['This Markdown file has headings, or more lines than SavTasks reads', 'Questo file Markdown ha dei titoli, o più righe di quante SavTasks ne legge'] };
+export const FORMATS = {
+  md: MD, markdown: MD,
+  txt: { name: 'Text', lost: LOST, unread: unreadText(0), why: ['This text file has lines SavTasks does not read (beginning with #), or more lines than it reads', 'Questo file di testo ha righe che SavTasks non legge (che iniziano con #), o più righe di quante ne legge'] },
+};
+
+/** The days " (2026-12-20)", " (2026-12-18 → 2026-12-20 09:30)" and the labels " #work" at the end of a line (makeText). */
+function tail(title) {
+  const x = { title };
+  const tags = /((?:\s#\p{L}[\p{L}\p{N}_-]*)+)$/u.exec(x.title);
+  if (tags) { x.tags = tags[1].trim().split(/\s+/).map((g) => g.slice(1)).slice(0, 20); x.title = x.title.slice(0, tags.index).trimEnd(); }
+  const d = /\s\((?:(\d{4}-\d\d-\d\d) → )?(\d{4}-\d\d-\d\d)(?: (\d\d:\d\d))?\)$/.exec(x.title);
+  if (d) { x.due = d[2]; if (d[1]) x.start = d[1]; if (d[3]) x.time = d[3]; x.title = x.title.slice(0, d.index).trimEnd(); }
+  return x.title ? x : { title };
 }
 
 /** Lines of text as tasks: "- [ ] buy bread", "* milk", "1. call Anna", "[x] done"; indented lines are subtasks. */
@@ -79,7 +116,7 @@ export function linesToTasks(s) {
     if (!m) continue;
     const title = m[2].trim().slice(0, 255), done = /x/i.test(m[1] || '');
     if (sub) out[out.length - 1].checklist.push({ t: title.slice(0, 200), d: done });
-    else out.push({ title, done: done ? new Date().toISOString() : null, checklist: [] });
+    else out.push({ ...tail(title), done: done ? new Date().toISOString() : null, checklist: [] });
     if (out.length >= 1000) break;
   }
   return out;
@@ -116,14 +153,19 @@ export async function readTasksFile(file) {
 }
 
 /** A file becomes a new list (a .savtas exactly as it was; text: one task per line). */
+// a file of SavDrive becomes the list that opens next (S.fromFile): that list goes back into the file (tasks.js, driveList)
 export async function importFile(file) {
   const r0 = await readTasksFile(file);
-  const r = await api('tasks.import', { ...r0, tz: tz() });
-  S.lists.push(r.list);
-  toast(t('opened_list', { l: r.list.name, n: r.added }), 'success');
-  go('#/l/' + r.list.id);
-  window.SavOffice?.driveOpened?.(r.list.id, '#/l/' + r.list.id); // a file of SavDrive opened again: this list, not another
-  return r;
+  S.importing = true;
+  try {
+    const r = await api('tasks.import', { ...r0, tz: tz() });
+    S.lists.push(r.list);
+    await loadAll().catch(() => {}); // its tasks, there when the list opens
+    S.fromFile = { id: r.list.id, file };
+    toast(t('opened_list', { l: r.list.name, n: r.added }), 'success');
+    go('#/l/' + r.list.id);
+    return r;
+  } finally { S.importing = false; }
 }
 
 export function openFileDialog() {

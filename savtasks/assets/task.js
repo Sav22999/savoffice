@@ -234,8 +234,11 @@ export function openTask(id, ctx, init = {}) {
     primary(t('done'), { slot: 'footer', onclick: () => drawer.hide() })];
 
   const sec = (label, ...kids) => h('section.dsec', label ? h('sav-label', { appearance: 'plain', case: 'normal', variant: 'neutral' }, label) : null, kids);
+  // a list that goes back into a .md or .txt of SavDrive: what that file does not keep is said here
+  const fmt = !isNew && x.list === S.driveList ? window.SavOffice?.driveFormat?.() : null, lost = fmt?.ok ? Object.values(fmt.lost || {}) : [];
   drawer.append(h('div.dbody',
     h('div.dhead', tick, title),
+    lost.length ? h('sav-alert', { variant: 'neutral', appearance: 'soft' }, icon('file-text', { slot: 'icon' }), t('drive_lost', { ext: fmt.ext, what: lost.map((w) => w[getLang() === 'it' ? 1 : 0].toLowerCase()).join(', ') })) : null,
     h('div.grid2', listSel, colBox),
     habit ? habitSection(x, save) : sec(t('when'), quick, h('div.grid2', datePick, timePick), startPick, ruleBox, remindBox),
     sec(null, prio, star),
