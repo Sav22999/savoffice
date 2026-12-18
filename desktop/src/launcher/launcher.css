@@ -100,7 +100,8 @@ sav-menu-item[current] .cnt { color: inherit; opacity: .85; }
 .hrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem .9rem; align-items: start; padding: .8rem 0; border-top: 1px solid var(--sav-color-border); }
 .hrow:first-child { border-top: 0; }
 .hicon { width: 34px; height: 34px; border-radius: 10px; padding: 5px; background: color-mix(in oklab, var(--c) 10%, var(--sav-color-surface)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 16%, transparent); }
-.hmain { display: grid; gap: .55rem; min-width: 0; padding-top: .35rem; }
+/* the text of a row of the history (not main.hmain, the page itself: a grid there stretched its rows to the height of the sidebar) */
+.hmid { display: grid; gap: .55rem; min-width: 0; padding-top: .35rem; }
 .hline { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .7rem; }
 .hline b, .hname { font-size: .95rem; font-weight: 700; }
 .hname { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }

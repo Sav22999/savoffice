@@ -607,7 +607,7 @@ function historyBox() {
     const notes = e.notes ? (L() === 'it' ? e.notes.it : e.notes.en) || e.notes.it || '' : '';
     return h('li.hrow', { style: `--c:${c.color}` },
       h('img.hicon', { src: `icons/${c.slug}.svg`, alt: '' }),
-      h('div.hmain', h('div.hline',
+      h('div.hmid', h('div.hline',
         e.slug === 'savoffice' ? h('b', c.name) : h('button.hname', { type: 'button', onclick: () => openApp(e.slug) }, c.name),
         h('span.hver', fromTo(e.from, e.to))), notes ? newsBox(notes) : null),
       h('time.hwhen', { datetime: new Date(e.at).toISOString(), title: new Date(e.at).toLocaleString(L() === 'it' ? 'it-IT' : 'en-GB') }, when(e.at)));
