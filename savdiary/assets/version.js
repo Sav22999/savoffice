@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.1';
+export const VERSION = '1.0.2';
 
 export const CHANGES = [
+  {
+    v: '1.0.2', date: '2026-12-18', items: [
+      ['In SavOffice for Mac the Vault opens with Touch ID too, as in SavDrive', 'In SavOffice per Mac il Vault si apre anche con Touch ID, come in SavDrive'],
+    ],
+  },
   {
     v: '1.0.1', date: '2026-12-18', items: [
       ['The colour of the day stands out more in the diary: a wider edge beside every page', 'Il colore del giorno si vede di più nel diario: un bordo più largo accanto a ogni pagina'],
