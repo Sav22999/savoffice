@@ -9,6 +9,7 @@
  *   orderChanged()  the order of the apps was changed with the pencil of the grid: the Toolbox and the menus read it again
  *   uploads(st)  the uploads going on in the page, for the icon of the menu bar or tray (uploads.js, tray.js)
  *   finder     SavDrive in Finder (finder.js): show({url, user, key?}, onStep?), off({url}), state({url, user})
+ *   touchId    the Vault opened with Touch ID (touchid.js): state(id), keep(id, key, reason), open(id, reason), renew(key), forget()
  * It also puts the style of SavComponents chosen in the Toolbox on the pages (sav-style-soft | tilt | glass).
  */
 const { contextBridge, ipcRenderer } = require('electron');
@@ -70,5 +71,12 @@ contextBridge.exposeInMainWorld('SavOfficeDesktop', {
     },
     off: (o) => ipcRenderer.invoke('desk-finder-off', { url: String(o?.url || '') }),
     state: (o) => ipcRenderer.invoke('desk-finder-state', { url: String(o?.url || ''), user: String(o?.user || '') }),
+  },
+  touchId: {
+    state: (id) => ipcRenderer.invoke('desk-touchid-state', String(id || '')),
+    keep: (id, key, reason) => ipcRenderer.invoke('desk-touchid-keep', String(id || ''), String(key || ''), String(reason || '')),
+    open: (id, reason) => ipcRenderer.invoke('desk-touchid-open', String(id || ''), String(reason || '')),
+    renew: (key) => ipcRenderer.invoke('desk-touchid-renew', String(key || '')),
+    forget: () => ipcRenderer.invoke('desk-touchid-forget'),
   },
 });

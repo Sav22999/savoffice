@@ -68,6 +68,7 @@ ipcMain.handle('desk-toolbox', () => bundles.openToolbox());
 ipcMain.handle('desk-order', () => {}); // the order of the apps changed: the Toolbox, another process, reads it again when it shows
 ipcMain.on('desk-style', (e) => { e.returnValue = settings.style(); });
 require('./finder').register(); // SavDrive in Finder (the settings of SavDrive: window.SavOfficeDesktop.finder)
+require('./touchid').register(); // the Vault opened with Touch ID (vaultkeys.js: window.SavOfficeDesktop.touchId)
 require('./uploads').register(); // the uploads of SavDrive, SavPhotos and SavPdfs, for the icon of the menu bar (tray.js)
 
 /*

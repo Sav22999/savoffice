@@ -354,6 +354,7 @@ ipcMain.handle('desk-open', (e, slug) => { if (SLUGS.has(slug)) open(slug); });
 ipcMain.handle('desk-toolbox', () => { showLauncher('all'); });
 ipcMain.handle('desk-order', () => refreshOrder());
 require('./finder').register(); // SavDrive in Finder (the settings of SavDrive: window.SavOfficeDesktop.finder)
+require('./touchid').register(); // the Vault opened with Touch ID (vaultkeys.js: window.SavOfficeDesktop.touchId)
 require('./uploads').register(); // the uploads of SavDrive, SavPhotos and SavPdfs, for the icon of the menu bar (tray.js)
 ipcMain.handle('order-set', (e, list) => setOrder(list));
 // the window of the Toolbox (preload.js)
