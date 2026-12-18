@@ -1,7 +1,12 @@
 /** The version of SavNotes (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.15';
+export const VERSION = '1.3.16';
 
 export const CHANGES = [
+  {
+    v: '1.3.16', date: '2026-12-18', items: [
+      ['Emails: the logo of SavOffice next to the one of SavNotes, “SavOffice account”, and in the footer who sends them and whose project SavOffice is', 'Email: il logo di SavOffice accanto a quello di SavNotes, «account SavOffice», e nel piè di pagina chi le invia e di chi è il progetto SavOffice'],
+    ],
+  },
   {
     v: '1.3.15', date: '2026-12-17', items: [
       ['The menu of a notebook in the list can also remove it from the list (until it is opened again) or always hide it, without deleting it; «Hidden», next to the title, shows what was taken out and puts it back', 'Il menu di un quaderno nell’elenco permette anche di rimuoverlo dalla lista (finché non si riapre) o di nasconderlo sempre, senza eliminarlo; «Nascosti», accanto al titolo, mostra quello che è stato tolto e lo rimette'],
