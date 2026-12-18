@@ -746,14 +746,15 @@ switch ($r) {
 
     case 'master.reports':
         require_master();
-        $rows = q('SELECT p.*, s.pid, s.title, s.status sstatus FROM ' . t('reports') . ' p JOIN ' . t('schedules') . ' s ON s.id = p.schedule_id ORDER BY p.status = \'open\' DESC, p.id DESC LIMIT 200')->fetchAll();
-        send_json(['ok' => true, 'reports' => array_map(fn($x) => ['id' => (int)$x['id'], 'schedule' => $x['pid'], 'title' => $x['title'], 'suspended' => $x['sstatus'] === 'suspended', 'reason' => $x['reason'], 'note' => $x['note'],
+        $rows = q('SELECT p.*, s.pid, s.title, s.status sstatus, u.name owner, u.email FROM ' . t('reports') . ' p JOIN ' . t('schedules') . ' s ON s.id = p.schedule_id
+            LEFT JOIN ' . t('users') . ' u ON u.id = s.owner_id ORDER BY p.status = \'open\' DESC, p.id DESC LIMIT 200')->fetchAll();
+        send_json(['ok' => true, 'reports' => array_map(fn($x) => ['id' => (int)$x['id'], 'schedule' => $x['pid'], 'title' => $x['title'], 'owner' => $x['owner'], 'email' => $x['email'], 'suspended' => $x['sstatus'] === 'suspended', 'reason' => $x['reason'], 'note' => $x['note'],
             'open' => $x['status'] === 'open', 'at' => iso($x['created_at'])], $rows)]);
 
     case 'master.report':
         $me = require_master();
         require_csrf($me);
-        q('UPDATE ' . t('reports') . ' SET status = \'closed\' WHERE id = ?', [(int)(body()['report'] ?? 0)]);
+        q('UPDATE ' . t('reports') . ' SET status = ? WHERE id = ?', [empty(body()['open']) ? 'closed' : 'open', (int)(body()['report'] ?? 0)]); // open: back among those to decide
         send_json(['ok' => true]);
 
     default:

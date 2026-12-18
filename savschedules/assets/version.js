@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.15';
+export const VERSION = '1.5.16';
 
 export const CHANGES = [
+  {
+    v: '1.5.16', date: '2026-12-18', items: [
+      ['The reports in SavOffice Admin say who owns the schedule, and a decided report can go back among those to decide', 'Le segnalazioni in SavOffice Admin dicono di chi è la pianificazione, e una segnalazione decisa può tornare tra quelle da decidere'],
+    ],
+  },
   {
     v: '1.5.15', date: '2026-12-18', items: [
       ['The admin area has moved to SavOffice Admin (Settings › SavSchedules): numbers, schedules and reports; the accounts are blocked in Users, for every app; the item of the menu opens it', 'L’area di amministrazione si è spostata in SavOffice Admin (Impostazioni › SavSchedules): numeri, pianificazioni e segnalazioni; gli account si bloccano in Utenti, per tutte le app; la voce del menu la apre'],
