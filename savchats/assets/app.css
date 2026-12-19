@@ -409,3 +409,26 @@ video.vimg { width: 100%; background: #000; }
 .polldlg sav-switch { margin-top: .9rem; }
 .pvoters { display: grid; gap: .8rem; } .pvhead { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
 .pvsec ul { margin: .3rem 0 0; padding-left: 1.1rem; } .pvsec p { margin: .3rem 0 0; font-size: .88rem; }
+
+/* the position: the small map drawn here (no service on the internet), its name, the nearest town, Open the map, Copy */
+.bloc { display: grid; gap: .45rem; width: min(18rem, 66vw); }
+.lmapbox { position: relative; display: block; aspect-ratio: 25 / 13; margin: -.15rem -.45rem 0; border-radius: calc(var(--r) - 4px); overflow: hidden; background: #cfe3f3; }
+.locdlg .lmapbox { margin: 0; border-radius: 10px; }
+.lmap { display: block; width: 100%; height: 100%; }
+.lsea { fill: #cfe3f3; } .lland path { fill: #eef0e6; stroke: #a9b3a1; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.ltowns circle { fill: #59606b; } .ltowns text { fill: #3f4650; font-family: var(--sav-font); paint-order: stroke; stroke: #fff; stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sav-theme-dark .lsea, .sav-theme-dark .lmapbox { fill: #1b2a3c; background: #1b2a3c; } .sav-theme-dark .lland path { fill: #2a3140; stroke: #4a5468; }
+.sav-theme-dark .ltowns circle { fill: #b5bccb; } .sav-theme-dark .ltowns text { fill: #d6dbe6; stroke: #1b2230; }
+@media (prefers-color-scheme: dark) { .sav-theme-auto .lsea, .sav-theme-auto .lmapbox { fill: #1b2a3c; background: #1b2a3c; } .sav-theme-auto .lland path { fill: #2a3140; stroke: #4a5468; } .sav-theme-auto .ltowns circle { fill: #b5bccb; } .sav-theme-auto .ltowns text { fill: #d6dbe6; stroke: #1b2230; } }
+.lpin { position: absolute; left: 50%; top: 50%; translate: -50% -92%; font-size: 2rem; color: #d33; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .35)); }
+.lmapbox:focus-visible, .lact:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: 2px; }
+.linfo { display: grid; gap: .1rem; min-width: 0; } .linfo b { overflow-wrap: anywhere; } .linfo b sav-icon { opacity: .75; }
+.lnear { font-size: .82rem; opacity: .85; } .lnear:empty { display: none; } .lcoord { font-size: .76rem; opacity: .7; font-variant-numeric: tabular-nums; }
+.lacts { display: flex; gap: .4rem; flex-wrap: wrap; }
+.lact { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .6rem; border-radius: 8px; font-size: .82rem; font-weight: 600; background: rgb(0 0 0 / .06); color: inherit; }
+.msg.me .lact { background: rgb(255 255 255 / .16); } .lact:hover { filter: brightness(.95); }
+.lnew { display: grid; gap: .6rem; margin-bottom: .8rem; min-height: 4rem; }
+.lwait { display: flex; align-items: center; gap: .6rem; color: var(--sav-color-text-muted); }
+.lerr { display: flex; align-items: flex-start; gap: .5rem; margin: 0; color: var(--sav-color-danger, #b3261e); }
+.lhere { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.lnote { margin: .7rem 0 0; font-size: .82rem; color: var(--sav-color-text-muted); }

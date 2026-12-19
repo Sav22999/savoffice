@@ -252,6 +252,17 @@ export function cleanPoll(p) {
   const opts = (Array.isArray(p.opts) ? p.opts : []).slice(0, POLL_OPTS).map((o) => ({ id: String(o?.id || '').slice(0, 8), text: String(o?.text || '').trim().slice(0, 100) })).filter((o) => o.id && o.text && !seen.has(o.id) && seen.add(o.id));
   return q && opts.length >= 2 ? { q, opts, multi: !!p.multi } : null;
 }
+/** A position as it came in a message: {lat, lon, acc (metres), name} (nothing if it is not one). */
+export function cleanLoc(l) {
+  if (!l || typeof l !== 'object') return null;
+  const lat = Number(l.lat), lon = Number(l.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  const acc = Math.max(0, Math.min(100000, Math.round(Number(l.acc) || 0)));
+  const name = String(l.name || '').trim().slice(0, 80);
+  return { lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5, acc, ...(name ? { name } : {}) };
+}
+/** The words an older SavChats shows for a position (it does not know them): the place and a link to the map. */
+export const locFallback = (l) => `📍 ${l.name ? l.name + ' · ' : ''}${l.lat}, ${l.lon} https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lon}#map=16/${l.lat}/${l.lon}`;
 /** The files of a message: the ones of an album (several photos and videos sent together), or its one file. */
 export const filesOf = (m) => (m?.album?.length ? m.album : m?.file ? [m.file] : []);
 /** Messages deleted for good (for this account), with the files only they kept. */

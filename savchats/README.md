@@ -23,7 +23,9 @@ indexed; the suite cookie reaches it (`SUITE_COOKIE_ALSO` in `identity/suite.php
   in the chat (MediaRecorder: Opus, or AAC on Safari; at most 15 minutes), sent as an encrypted file whose message also
   carries its length and the shape of its sound (48 levels), heard with their bars, a point to go to and 1×/1.5×/2×;
   “is recording a voice message…” travels with “is writing…”; polls in groups (`assets/polls.js`: a message `t: 'poll'`
-  with 2–12 answers, votes sent as `{k: 'vote'}` to the group and counted on every device, closed by who made it). The microphone is allowed by `.htaccess` (Permissions-Policy).
+  with 2–12 answers, votes sent as `{k: 'vote'}` to the group and counted on every device, closed by who made it); the position of now
+  (`assets/location.js`: a message `t: 'loc'` {lat, lon, acc, name}, shown on a small map drawn from `../assets/savoffice/geo/`
+  with the nearest large town, OpenStreetMap only when «Open the map» is pressed; `.htaccess` allows geolocation). The microphone is allowed by `.htaccess` (Permissions-Policy).
 - **As one likes** — Settings › Messages, with a preview: the ticks of sent, delivered to the device and read each on
   or off; the time (24 or 12 hours, seconds); days between messages; the colour of one's bubbles and of the others',
   their shape (round, with a tail, square), the size of the text, the space, the background (six, drawn in CSS); names

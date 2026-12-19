@@ -17,6 +17,7 @@ import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
 import { pollDialog, pollView, closePoll } from './polls.js';
+import { locDialog, locName, locView } from './location.js';
 import { ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -73,6 +74,7 @@ const preview = (m) => {
   if (m.del) return t('msg_deleted');
   if (m.t === 'sys') return sysText(m);
   if (m.t === 'poll') return '📊 ' + (m.poll?.q || '');
+  if (m.t === 'loc') return '📍 ' + locName(m.loc);
   if (m.t === 'file' && isVoice(m.file)) return '🎤 ' + fileLabel(m.file);
   if (m.t === 'file' && m.album?.length > 1) return '📷 ' + (m.text || albumText(m.album));
   if (m.t === 'file') return (isImage(m.file) ? '📷 ' : isVideo(m.file) ? '🎬 ' : isAudio(m.file) ? '🎵 ' : '📎 ') + (m.text || m.file?.name || t('file'));
@@ -481,6 +483,7 @@ async function convView(pane, c, o = {}) {
       if (m.reply) b.append(h('button.bquote', { type: 'button', onclick: () => jump(m.reply.mid) }, h('b', { style: `--h:${hue(m.reply.from || '')}` }, m.reply.from === S.me.id || m.reply.me ? t('you') : nameOf(m.reply.from)), h('span', m.reply.text || t('file'))));
       if (m.file) b.append(fileView(m));
       if (m.t === 'poll' && m.poll) b.append(pollView(c, m));
+      if (m.t === 'loc' && m.loc) b.append(locView(m));
       if (m.text) {
         const big = pref('bigEmoji') && !m.file && onlyEmoji(m.text);
         b.append(h('div.btext' + (big ? '.bigemoji' : ''), richText(m.text)));
@@ -629,6 +632,7 @@ async function convView(pane, c, o = {}) {
     ['image', t('attach_photo'), () => pickFiles('image/*,video/*')],
     ['file', t('attach_file'), () => pickFiles()],
     ['hard-drive', driveLabel(), async () => { const files = await fromDrive(); if (files?.length) await sendFiles(files); }],
+    ['map-pin', t('loc_menu'), () => { if (!c.left) locDialog(c); }], // the position of now
     c.type === 'g' ? ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }] : null, // a poll: in groups
   ].filter(Boolean), { placement: 'top-start' });
   // a voice message: the microphone takes the place of Send while nothing is written (where the browser can record)
@@ -1024,10 +1028,10 @@ function panelBody(c, tab, ctx, redraw) {
     const run = () => {
       const w = String(q.value || '').trim().toLowerCase();
       if (!w) return put(out, h('small.muted', t('find_t')));
-      const hits = (ctx.msgs?.() || []).filter((m) => !m.del && ((m.text || '').toLowerCase().includes(w) || (m.file?.name || '').toLowerCase().includes(w) || (m.poll?.q || '').toLowerCase().includes(w))).reverse().slice(0, 200);
+      const hits = (ctx.msgs?.() || []).filter((m) => !m.del && ((m.text || '').toLowerCase().includes(w) || (m.file?.name || '').toLowerCase().includes(w) || (m.poll?.q || '').toLowerCase().includes(w) || (m.loc?.name || '').toLowerCase().includes(w))).reverse().slice(0, 200);
       if (!hits.length) return put(out, h('small.muted', t('no_results')));
       put(out, h('small.muted', t('find_n', { n: hits.length })), hits.map((m) => {
-        const txt = m.text || m.file?.name || m.poll?.q || '', i = txt.toLowerCase().indexOf(w), from = Math.max(0, i - 40);
+        const txt = m.text || m.file?.name || m.poll?.q || m.loc?.name || '', i = txt.toLowerCase().indexOf(w), from = Math.max(0, i - 40);
         return h('button.fhit', { type: 'button', onclick: () => { ctx.jump?.(m.mid); if (mobile()) ctx.setTab?.('find'); } }, h('span.fwho', h('b', m.me ? t('you') : nameOf(m.from)), h('small.muted', fmtDay(m.at) + ' · ' + fmtTime(m.at))),
           h('span.ftxt', (from ? '…' : '') + txt.slice(from, i), h('mark', txt.slice(i, i + w.length)), txt.slice(i + w.length, i + w.length + 80)));
       }));

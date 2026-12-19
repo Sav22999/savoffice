@@ -1,7 +1,13 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.13';
+export const VERSION = '0.1.14';
 
 export const CHANGES = [
+  {
+    v: '0.1.14', date: '2026-12-19', items: [
+      ['Your position, as it is now: «Position» in the menu of +, found by the device, shown before sending with the nearest large town, the coordinates and how precise; a name for the place if you like. It goes once (it does not follow where you go), encrypted as every message', 'La tua posizione, quella di adesso: «Posizione» nel menu di +, trovata dal dispositivo, mostrata prima di inviarla con la città grande più vicina, le coordinate e la precisione; un nome del luogo se vuoi. Parte una volta (non segue i tuoi spostamenti), cifrata come ogni messaggio'],
+      ['A position shows on a small map drawn in the app, without services on the internet; «Open the map» opens OpenStreetMap there, «Copy» copies the coordinates', 'Una posizione si vede su una piccola mappa disegnata nell’app, senza servizi su internet; «Apri la mappa» apre OpenStreetMap in quel punto, «Copia» copia le coordinate'],
+    ],
+  },
   {
     v: '0.1.13', date: '2026-12-19', items: [
       ['The home, menus and first page match the rest of SavOffice: Open and Open in a new tab on chats and contacts, Open a file, Lock in the account menu, the trash icon for Delete, and the chat of the first page now plays', 'La home, i menu e la prima pagina sono come nel resto di SavOffice: Apri e Apri in una nuova scheda su chat e contatti, Apri un file, Blocca nel menu dell\'account, l\'icona del cestino per Elimina, e la chat della prima pagina ora si anima'],

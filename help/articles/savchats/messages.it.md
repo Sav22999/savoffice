@@ -1,9 +1,9 @@
 ---
 title: Scrivere i messaggi
-summary: Inviare, rispondere, reagire, modificare ed eliminare un messaggio, le spunte, le bozze, la ricerca e i messaggi a scomparsa.
+summary: Inviare, rispondere, reagire, modificare ed eliminare un messaggio, le spunte, le bozze, la ricerca, la posizione e i messaggi a scomparsa.
 category: create
 order: 10
-keywords: messaggio, scrivere, inviare, rispondere, risposta, reazione, emoji, modificare, eliminare, elimina per tutti, spunte, letto, consegnato, bozza, cercare, messaggi a scomparsa, timer
+keywords: messaggio, posizione, inviare la posizione, dove sono, mappa, scrivere, inviare, rispondere, risposta, reazione, emoji, modificare, eliminare, elimina per tutti, spunte, letto, consegnato, bozza, cercare, messaggi a scomparsa, timer
 ---
 
 ## Scrivere e inviare
@@ -14,6 +14,12 @@ Un messaggio può essere lungo fino a 20.000 caratteri. Gli indirizzi web divent
 
 > [!tip]
 > Quello che lasci scritto senza inviare resta: è la **bozza** di quella chat, e la ritrovi quando ci torni, anche su un altro dispositivo.
+
+## Inviare la posizione
+
+Premi [[icon:plus|Allega]] accanto al riquadro, poi [[icon:map-pin|Posizione]]. La prima volta il browser chiede il permesso. SavChats trova dove sei e lo mostra su una piccola mappa, con la città grande più vicina, le coordinate e la precisione. Se vuoi, dai un **Nome del luogo** (es. Casa), poi **Invia**; [[icon:locate-fixed|Cerca di nuovo]] riprova.
+
+Parte solo la posizione di quel momento, una volta: non segue i tuoi spostamenti. È cifrata end to end come ogni messaggio. La mappa è disegnata nell’app, senza servizi su internet. **Apri la mappa** apre OpenStreetMap in quel punto, e solo allora il sito di OpenStreetMap riceve le coordinate. **Copia** copia le coordinate.
 
 ## Le spunte
 
