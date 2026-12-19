@@ -42,6 +42,3 @@ Under each of your messages the ticks tell how it is going: one when the server 
 - **At the bottom left**, the state of the Vault: **Vault open** with [[lock-vault]], or **Vault locked**.
 
 A chat open has its own screen, with the chats on the left and the panels on the right: see [The screens of SavChats](help:savchats/interface).
-
-> [!note]
-> SavChats is still in testing: for now only the administrators of SavOffice see it. If you open the page and read **SavChats is not open yet**, it will come to everyone when it is ready.

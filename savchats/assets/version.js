@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.16';
+export const VERSION = '1.0.0';
 
 export const CHANGES = [
+  {
+    v: '1.0.0', date: '2026-12-19', items: [
+      ['SavChats is stable: no longer in testing', 'SavChats è stabile: non è più in prova'],
+    ],
+  },
   {
     v: '0.1.16', date: '2026-12-19', items: [
       ['Footer above the phone bar; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Piè di pagina sopra la barra del telefono; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

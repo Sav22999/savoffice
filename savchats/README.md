@@ -1,8 +1,7 @@
 # SavChats
 
 Free, open messages encrypted end to end, without a phone number, kept in the SavOffice Vault on every device. Part
-of [SavOffice](../), at `/savchats/`. Italian and English. **In testing**: not in the lists of the site yet, not
-indexed; the suite cookie reaches it (`SUITE_COOKIE_ALSO` in `identity/suite.php`).
+of [SavOffice](../), at `/savchats/`. Italian and English.
 
 - **The screens of SavOffice** — the home as in the other apps (the side menu with «New», Chats, Archived, Contacts and the
   state of the Vault; the list as the page; a contact in a window, as in SavContacts) and a chat open as a document in
@@ -34,10 +33,9 @@ indexed; the suite cookie reaches it (`SUITE_COOKIE_ALSO` in `identity/suite.php
   does not see the others' either); notifications with or without the text; blocking.
 - **With the other apps** — files of SavDrive sent in a chat (`SavOffice.pickDrive`), files of a chat kept in SavDrive
   (its upload API), opened in the app of the suite that reads them (`SavOffice.handTo`: SavPdfs, SavDocuments,
-  SavSpreadsheets, SavPresentations, SavContacts, SavCalendar, SavBooks, SavDiagrams…, also the apps still in testing
-  such as SavInvites and SavScores, when the account can use them), converted with SavConverter, made smaller with
-  SavCompresser. Files handed over by another app (`?handoff=`) or opened from SavDrive (`?savdrive=`) are sent in a
-  chat the person chooses.
+  SavSpreadsheets, SavPresentations, SavContacts, SavCalendar, SavBooks, SavDiagrams, SavScores, SavInvites…),
+  converted with SavConverter, made smaller with SavCompresser. Files handed over by another app (`?handoff=`) or
+  opened from SavDrive (`?savdrive=`) are sent in a chat the person chooses.
 - **`.savcha` files** — a chat or the whole archive (contacts, chats, messages, settings) exported in one file encrypted
   with the Vault (`application/vnd.savchats.archive+json`), downloaded or kept in SavDrive, and brought back on any
   device by merging. SavDrive knows it as a file of SavChats (`savdrive/lib/files.php`, `assets/office.js`).
@@ -76,7 +74,7 @@ Same structure as SavAuthenticator and SavDiary, whose account, Vault and offlin
 
 | | |
 |---|---|
-| `index.php` | the page (CSP, noindex, SavComponents, the SavOffice button, SavAccount) |
+| `index.php` | the page (CSP, SavComponents, the SavOffice button, SavAccount) |
 | `api/index.php` | JSON API: the accounts of SavSchedules (`auth.*`) and `ch.init`, `ch.setup`, `ch.put`, `ch.msgs`, `ch.get`, `ch.drop`, `ch.clear`, `ch.read`, `ch.forget`, `ch.lookup`, `ch.send`, `ch.poll`, `ch.ack`, `ch.file.new`, `ch.file.part`, `ch.file`, `ch.file.unref` |
 | `lib/bootstrap.php` | database, session (cookie shared with the other apps), limits |
 | `lib/schema.php` | tables `sch_ch_profiles`, `sch_ch_items`, `sch_ch_inbox`, `sch_ch_files`, `sch_ch_file_parts`, `sch_ch_file_refs`, created by the API the first time |
@@ -95,6 +93,5 @@ account, 120 IDs looked up an hour. No database of its own: it uses the one of S
 
 ## Next steps
 
-- Out of testing: the page on the site, the menu of the apps, help, screenshots.
 - Push notifications while the page is closed (Web Push carries only a wake-up, the message stays encrypted).
 - Voice messages and calls.

@@ -42,6 +42,3 @@ Sotto ogni tuo messaggio le spunte dicono come va: una quando il server l’ha r
 - **In basso a sinistra**, lo stato del Vault: **Vault aperto** con [[lock-vault]], oppure **Vault bloccato**.
 
 Una chat aperta ha la sua schermata, con le chat a sinistra e i pannelli a destra: vedi [Le schermate di SavChats](help:savchats/interface).
-
-> [!note]
-> SavChats è ancora in prova: per ora la vedono solo gli amministratori di SavOffice. Se apri la pagina e leggi **SavChats non è ancora aperta**, arriverà a tutti quando sarà pronta.

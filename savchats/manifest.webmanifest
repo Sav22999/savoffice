@@ -1,7 +1,7 @@
 {
   "name": "SavChats",
   "short_name": "SavChats",
-  "description": "Messages encrypted end to end, without a phone number, kept in your Vault on every device. Part of SavOffice (in testing).",
+  "description": "Messages encrypted end to end, without a phone number, kept in your Vault on every device. Part of SavOffice.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

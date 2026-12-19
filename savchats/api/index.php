@@ -148,7 +148,7 @@ function profile(array $u): array
     return $p;
 }
 
-/** Experimental app: only the master admins of the platform use it (the app shows the others a page that says so). */
+/** While EXPERIMENT_MASTERS_ONLY is on, only the master admins of the platform use it (the app shows the others a page that says so). */
 function member(array $u): array
 {
     if (EXPERIMENT_MASTERS_ONLY && !is_master($u)) fail('not_admin', 403);

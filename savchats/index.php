@@ -4,7 +4,7 @@
  * Messages encrypted end to end, without a phone number: every account has a SavChats ID, contacts and chats are kept in
  * the account encrypted in the browser with the Vault of SavDrive (../savdrive/assets/vaultcore.js); only an account can
  * use it, never a guest. QR codes are read with the camera (BarcodeDetector, or jsQR) and drawn by qrcode-generator, both
- * from ../savauthenticator/vendor/. In testing: not in the lists of the site yet, not indexed.
+ * from ../savauthenticator/vendor/.
  */
 
 declare(strict_types=1);
@@ -21,7 +21,6 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>SavChats</title>
-    <meta name="robots" content="noindex">
     <meta name="description" content="Messages encrypted end to end, without a phone number, kept in your Vault on every device. Part of SavOffice.">
     <meta name="theme-color" content="#24345a">
     <meta name="referrer" content="no-referrer">

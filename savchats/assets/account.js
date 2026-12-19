@@ -1,4 +1,4 @@
-/** Accounts (the same of SavSchedules, SavDrive and every app of SavOffice: one account, one session for all): signing in, the first page, and the page for who is not an admin while the app is an experiment. SavChats has no guests: everything lives in the account, encrypted. */
+/** Accounts (the same of SavSchedules, SavDrive and every app of SavOffice: one account, one session for all): signing in, the first page, and the page for who may not use it while it is kept to the admins (EXPERIMENT_MASTERS_ONLY). SavChats has no guests: everything lives in the account, encrypted. */
 import { btn, dialog, drop, errText, h, icon, primary, put, segmented, toast, face, empty, K } from './ui.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
@@ -18,7 +18,7 @@ export function setUser(u, csrf) {
 
 // ------------------------------------------------------------------ pieces of every page
 
-export const brand = (to = '#/') => h('a.brand', { href: to }, h('img', { src: 'icons/favicon.svg', width: 38, height: 38, alt: '' }), h('span', 'Sav', h('b', 'Chats')), h('sav-badge.exp', { variant: 'warning', appearance: 'soft', pill: true, size: 'sm' }, t('testing')));
+export const brand = (to = '#/') => h('a.brand', { href: to }, h('img', { src: 'icons/favicon.svg', width: 38, height: 38, alt: '' }), h('span', 'Sav', h('b', 'Chats')));
 /** Italian or English, kept in this browser and in the account. */
 export function useLang(l) { setLang(l); if (S.user) { S.user.lang = l; api('auth.profile', { lang: l }).catch(() => {}); } dispatchEvent(new HashChangeEvent('hashchange')); }
 /** The language of the footer: the SavComponents language choice, only the two languages of the app, with their own names. */
@@ -174,6 +174,6 @@ export const unverified = (root) => centered(root, empty('mail', t('unverified')
 export function adminOnly(root) {
   document.title = 'SavChats';
   put(root, h('div.home.setp', h('header.htop', brand(), h('div.spacer'), userMenu()),
-    h('div.wait', h('sav-card.auth.expcard', h('div.stack', empty('flask-conical', t('exp_title'), t('exp_text')),
+    h('div.wait', h('sav-card.auth.expcard', h('div.stack', empty('lock', t('exp_title'), t('exp_text')),
       h('div.prow.center.wrap', primary(t('exp_back'), { icon: 'grip', href: '../' }), btn(t('sign_out'), { icon: 'log-out', onclick: signOut }))))), credit()));
 }

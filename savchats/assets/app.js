@@ -26,7 +26,7 @@ import { startSync } from './sync.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0, asked = false;
-const shut = () => S.config?.mastersOnly !== false && !S.user?.master; // the experiment is not open to this account
+const shut = () => S.config?.mastersOnly !== false && !S.user?.master; // kept to the master admins, and this account is not one
 
 // the Vault opened: the archive read again and opened, and the messages start to arrive
 onOpen(async () => { await loadAll(); applyTheme(); startSync(); if (S.pending) setTimeout(shareFiles, 50); });

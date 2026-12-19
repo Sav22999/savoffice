@@ -5,8 +5,8 @@
  *
  * With the other apps of SavOffice (the same account, the same site):
  *   - a file of SavDrive sent in a chat (SavOffice.pickDrive), and a file of a chat kept in SavDrive (its upload API);
- *   - a file of a chat opened in the app that reads it (SavOffice.handTo: SavPdfs, SavDocuments, SavSpreadsheets…, also the
- *     apps still in testing that take files), converted with SavConverter or made smaller with SavCompresser;
+ *   - a file of a chat opened in the app that reads it (SavOffice.handTo: SavPdfs, SavDocuments, SavSpreadsheets…, every app
+ *     of the suite that takes files), converted with SavConverter or made smaller with SavCompresser;
  *   - a file handed to SavChats by another app (?handoff=…) or opened from SavDrive (?savdrive=…): SavOffice.fromDrive gives
  *     it here, and the person chooses the chat.
  */

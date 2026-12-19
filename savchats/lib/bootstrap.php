@@ -41,7 +41,7 @@ const FILE_MAX = 104857600;            // bytes of one encrypted file (100 MB), 
 const PART_MAX = 4194304;              // bytes of one piece (4 MB: under the usual post_max_size of PHP)
 const FILES_SPACE = 2147483648;        // bytes of files one account may have sent and still kept (2 GB)
 const LOOKUPS_PER_HOUR = 120;          // IDs one browser may look up in an hour
-const EXPERIMENT_MASTERS_ONLY = false; // true: only the master admins may use it (ch.* routes; the app says so), while an app is an experiment
+const EXPERIMENT_MASTERS_ONLY = false; // true: only the master admins may use it (ch.* routes; the app says so)
 
 
 // ---------- Configuration ----------
