@@ -21,7 +21,7 @@ Apri l’elenco delle scorciatoie dal menu della tua immagine, in alto a destra,
 | [[key:Alt+Shift+A]] | Rispondi a tutti |
 | [[key:Alt+Shift+F]] | Inoltra |
 | [[key:Alt+Shift+E]] | Archivia |
-| [[key:Delete]] | Elimina |
+| [[key:Delete]] | Sposta nel cestino |
 | [[key:Alt+Shift+U]] | Segna come non letto (e chiudi il messaggio) |
 | [[key:Esc]] | Chiudi il messaggio, o togli la scelta |
 

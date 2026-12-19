@@ -54,7 +54,7 @@ export function userMenu() {
 export const showShortcuts = () => shortcutsDialog();
 export function shortcutsDialog() {
   const row = ([keys, label]) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', { style: 'gap:.3rem' }, keys.map((k) => h('sav-kbd', K(k)))));
-  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Alt+Shift+C'], t('compose')], [['/', 'Mod+F'], t('search_mail')], [['↑', '↓'], t('k_move')], [['Alt+Shift+R'], t('reply')], [['Alt+Shift+A'], t('reply_all')], [['Alt+Shift+F'], t('forward')], [['Alt+Shift+E'], t('archive')], [['Delete'], t('delete')], [['Alt+Shift+U'], t('mark_unread')], [['Esc'], t('k_close')], [['Mod+Enter'], t('k_send')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row)))], actions: [{ label: t('close') }] });
+  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Alt+Shift+C'], t('compose')], [['/', 'Mod+F'], t('search_mail')], [['↑', '↓'], t('k_move')], [['Alt+Shift+R'], t('reply')], [['Alt+Shift+A'], t('reply_all')], [['Alt+Shift+F'], t('forward')], [['Alt+Shift+E'], t('archive')], [['Delete'], t('to_trash')], [['Alt+Shift+U'], t('mark_unread')], [['Esc'], t('k_close')], [['Mod+Enter'], t('k_send')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row)))], actions: [{ label: t('close') }] });
 }
 // ⌘? / Ctrl+? opens them on every page of the app, also while writing (as ⌘J), never over a dialog
 addEventListener('keydown', (e) => {
@@ -169,7 +169,7 @@ export function land(root, mode, note) {
   const feat = (ic, k) => h('div.feat', icon(ic), h('h3', t(k)), h('p', t(k + '_t')));
   const step = (n, k) => h('li', h('span.num', String(n)), h('div', h('strong', t(k)), h('span.muted', t(k + '_t'))));
   put(root, h('div.landing', top(btn(t('sign_in'), { appearance: 'outline', href: '#/signin' })),
-    h('main.lmain', h('section.hero', h('div.hero-t', h('span.kicker', icon('grip'), ' ', t('land_kicker')), h('h1', t('land_title')), h('p', t('land_text')), h('div.prow', primary(t('l_cta'), { size: 'lg', href: '#/signin' }), btn(t('sign_up'), { size: 'lg', appearance: 'ghost', href: '#/signup' })), h('small', t('l_small'))), stage),
+    h('main.lmain', h('section.hero', h('div.hero-t', h('span.kicker', icon('grip'), ' ', t('land_kicker')), h('h1', t('land_title')), h('p', t('land_text')), h('div.prow', primary(t('l_cta'), { size: 'lg', href: '#/signup' }), btn(t('sign_in'), { size: 'lg', appearance: 'ghost', href: '#/signin' })), h('small', t('l_small'))), stage),
       h('section.feats', feat('inbox', 'ft_all'), feat('lock', 'ft_lock'), feat('image-off', 'ft_track'), feat('paperclip', 'ft_write'), feat('server', 'ft_yours'), feat('shield', 'ft_free')),
       h('section.how', h('h2', t('how_title')), h('ol.steps', step(1, 'how_1'), step(2, 'how_2'), step(3, 'how_3')))), credit()));
   return scene ? () => {} : heroDeck(stage, cards);

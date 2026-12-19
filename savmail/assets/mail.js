@@ -29,14 +29,16 @@ const M = { filter: '', view: null, rows: [], buf: {}, total: 0, sel: new Set(),
 /** The message in a window of its own: {m, d: the dialog, show, on}, or null. One at a time. */
 let win = null;
 
+/** The locale of the dates: British English or Italian, always with the 24-hour clock (as the rest of the suite). */
+const loc = () => (getLang() === 'it' ? 'it-IT' : 'en-GB');
 function fmtDate(iso) {
   if (!iso) return '';
-  const d = new Date(iso), now = new Date(), l = getLang();
-  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(l, { hour: '2-digit', minute: '2-digit' });
+  const d = new Date(iso), now = new Date(), l = loc();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString(l, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   if (d.getFullYear() === now.getFullYear()) return d.toLocaleDateString(l, { day: 'numeric', month: 'short' });
   return d.toLocaleDateString(l, { day: '2-digit', month: '2-digit', year: '2-digit' });
 }
-const longDate = (iso) => iso ? new Date(iso).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' }) : '';
+const longDate = (iso) => iso ? new Date(iso).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' }) : '';
 const size = (n) => n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1).replace('.0', '') + ' MB';
 const who = (p) => p?.name || p?.email || t('nobody');
 /** The role of the folder a message is in ('inbox', 'drafts', 'trash'…), or '' for a folder of one's own. */
@@ -114,10 +116,11 @@ const groups = (list) => { const g = new Map(); for (const m of list) { const k 
 async function act(kind, list = picked(), extra = {}) {
   if (!list.length) return;
   const gone = kind === 'move' || kind === 'delete';
+  let forever = true; // a delete moves to the trash; from the trash (or with no trash) the server deletes for good, and says so
   for (const g of groups(list)) {
     if (kind === 'seen' || kind === 'flagged') await api('ml.flag', { a: g.a, f: g.f, uids: g.uids, flag: kind, on: extra.on });
     else if (kind === 'move') await api('ml.move', { a: g.a, f: g.f, uids: g.uids, to: extra.to });
-    else if (kind === 'delete') await api('ml.delete', { a: g.a, f: g.f, uids: g.uids });
+    else if (kind === 'delete') { const r = await api('ml.delete', { a: g.a, f: g.f, uids: g.uids }); if (!r.forever) forever = false; }
   }
   const ks = new Set(list.map(key)), inWin = win && ks.has(key(win.m));
   if (gone) {
@@ -131,7 +134,7 @@ async function act(kind, list = picked(), extra = {}) {
       if (next) openMessage(next); else showReader();
     }
     M.sel.clear();
-    toast(t(kind === 'delete' ? 'deleted_n' : 'moved_n', { n: list.length }), 'success');
+    toast(t(kind === 'delete' ? (forever ? 'deleted_n' : 'trashed_n') : 'moved_n', { n: list.length }), 'success');
   } else for (const m of M.rows) if (ks.has(key(m))) m[kind] = !!extra.on;
   if (!gone && inWin) win.m[kind] = !!extra.on;
   if (M.open && ks.has(key(M.open))) M.open[kind] = !!extra.on;
@@ -152,9 +155,9 @@ export async function mailScreen(root, path, compose) {
   // with one mailbox the folders of "all" are simply its own
   if (view.kind === 'all' && S.accounts.length === 1) view = { kind: 'box', a: S.accounts[0].id, f: roleBox(S.accounts[0], view.role) || 'INBOX' };
   const same = M.view && JSON.stringify(M.view) === JSON.stringify(view) && root.contains(els?.list);
-  if (!same) { M.view = view; M.sel.clear(); M.q = ''; M.filter = ''; if (!els || !root.contains(els?.list)) build(root); }
+  if (!same) { M.view = view; M.sel.clear(); M.q = ''; M.filter = ''; if (!els || !root.contains(els?.list)) build(root); else els.search.value = ''; } // another folder: its whole list, not the last search
   else if (!root.contains(els?.list)) build(root);
-    drawNav();
+  drawNav();
   setTitle();
   if (!Object.keys(S.folders).length) loadFolders().then(() => { drawNav(); setTitle(); }).catch(fail);
   if (!same) {
@@ -240,15 +243,19 @@ function listHead() {
   const all = h('sav-checkbox.selall', { 'aria-label': t('select_all') });
   all.addEventListener('change', () => { if (all.checked) M.rows.forEach((m) => M.sel.add(key(m))); else M.sel.clear(); drawList(); });
   const title = h('div.lttl', h('h1', viewName()), h('small.muted.lcount', ''));
+  // while messages are chosen their number takes the place of the title (as in SavContacts)
+  const selc = h('b.lselc', { 'aria-live': 'polite' });
+  // in the Trash the messages go for good (the server does so): its own icon and words
+  const inTrash = M.view.kind === 'all' ? M.view.role === 'trash' : roleBox(acc(M.view.a), 'trash') === M.view.f;
   const bulk = h('div.bulk', { hidden: true },
     iconBtn('archive', t('archive'), () => act('move', picked(), { to: 'archive' })),
     iconBtn('octagon-alert', t('spam'), () => act('move', picked(), { to: 'junk' })),
-    iconBtn('trash', t('delete'), () => act('delete')),
+    inTrash ? iconBtn('trash-2', t('delete_forever'), () => act('delete')) : iconBtn('trash', t('to_trash'), () => act('delete')),
     iconBtn('mail-open', t('mark_read'), () => act('seen', picked(), { on: true })),
     iconBtn('mail', t('mark_unread'), () => act('seen', picked(), { on: false })),
     iconBtn('star', t('star'), () => act('flagged', picked(), { on: true })),
     moveMenu(() => picked()));
-  els.bulk = bulk; els.selall = all; els.lcount = title.querySelector('.lcount');
+  els.bulk = bulk; els.selall = all; els.lcount = title.querySelector('.lcount'); els.selc = selc;
   // checking for new mail belongs to the folder on screen: at the end of its row (it turns while it works)
   // the icon is inside the button (not its icon attribute) so that it can turn; while it turns the button does nothing
   const btnR = h('sav-button.lrefresh', { appearance: 'ghost', variant: 'neutral', size: 'sm', square: true, label: t('refresh') }, h('sav-icon', { name: 'refresh-cw' }));
@@ -267,7 +274,7 @@ function listHead() {
       labels.length ? '-' : null, labels.length ? { head: t('f_label') } : null, ...labels.map((f) => opt('label:' + f.raw, 'folder', f.name.split(f.delim || '/').join(' › ')))];
   }, { placement: 'bottom-end', label: t('filter') });
   els.filterBtn = fbtn;
-  return h('div.lbar', all, title, h('div.spacer'), fdrop, again, bulk);
+  return h('div.lbar', all, title, selc, h('div.spacer'), fdrop, again, bulk);
 }
 
 /** The star of a message (sav-favourite-button, as in the other apps): in its row and in the bar of the message open. */
@@ -333,7 +340,7 @@ function msgItems(list, pos, o = {}) {
     list.every((x) => x.flagged) ? ['star-off', t('unstar'), () => act('flagged', list, { on: false }).catch(fail)] : ['star', t('star'), () => act('flagged', list, { on: true }).catch(fail)], '-',
     ['folder-input', t('move_to') + '…', () => menuAt(pos.x, pos.y, moveItems(list), { label: t('move_to') }), { disabled: new Set(list.map((x) => x.a)).size !== 1 }],
     ['archive', t('archive'), () => act('move', list, { to: 'archive' }).catch(fail), { disabled: all('archive') }], ['octagon-alert', t('spam'), () => act('move', list, { to: 'junk' }).catch(fail), { disabled: all('junk') }], '-',
-    all('trash') ? ['trash-2', t('delete_forever'), () => act('delete', list).catch(fail), { danger: true }] : ['trash', t('delete'), () => act('delete', list).catch(fail), { danger: true }],
+    all('trash') ? ['trash-2', t('delete_forever'), () => act('delete', list).catch(fail), { danger: true }] : ['trash', t('to_trash'), () => act('delete', list).catch(fail), { danger: true }],
   ].filter(Boolean);
 }
 
@@ -367,12 +374,14 @@ function markSel() {
   els.selall.checked = M.sel.size > 0 && M.sel.size === M.rows.length;
   els.selall.indeterminate = M.sel.size > 0 && M.sel.size < M.rows.length;
   els.root.classList.toggle('selecting', M.sel.size > 0);
+  if (els.selc) els.selc.textContent = M.sel.size ? t('n_selected', { n: M.sel.size }) : '';
 }
 
 function drawList() {
   if (!els) return;
   if (!M.rows.length) put(els.list, empty(M.q ? 'search' : 'inbox', M.q ? t('nothing_found') : t('folder_empty'), M.q ? t('nothing_found_t', { q: M.q }) : ''));
   else put(els.list, M.rows.map(row), M.more ? h('div.mmore', btn(t('load_more'), { size: 'sm', appearance: 'ghost', onclick: () => more() })) : null, els.sentinel);
+  if (!M.open) showReader();
   if (els.lcount) els.lcount.textContent = [M.total === null ? t('results_more', { n: M.rows.length }) : M.total ? (M.q || M.filter ? t(M.total === 1 ? 'results_1' : 'results_n', { n: M.total }) : t(M.total === 1 ? 'messages_1' : 'messages_n', { n: M.total })) : '', M.filter ? filterName() : ''].filter(Boolean).join(' · ');
   paintFilter();
   markSel();
@@ -430,7 +439,8 @@ function moveItems(sel) {
 
 function showReader(content) {
   if (!els) return;
-  if (!content) put(els.read, h('div.rempty', empty('mail', t('pick_message'), M.rows.length ? '' : '')));
+  // nothing open: "pick a message" while the list has some; an empty folder says so once, in the list
+  if (!content) put(els.read, M.rows.length ? h('div.rempty', empty('mail', t('pick_message'))) : h('div.rempty'));
   else put(els.read, content);
 }
 
@@ -570,7 +580,7 @@ function reader(m, w = pane) {
     '-',
     ['archive', t('archive'), () => act('move', [m], { to: 'archive' }), { kbd: 'Alt+Shift+E' }, 7],
     ['octagon-alert', t('spam'), () => act('move', [m], { to: 'junk' }), {}, 2],
-    [...(roleOf(m) === 'trash' ? ['trash-2', t('delete_forever')] : ['trash', t('delete')]), () => act('delete', [m]), { kbd: '#' }, 8],
+    [...(roleOf(m) === 'trash' ? ['trash-2', t('delete_forever')] : ['trash', t('to_trash')]), () => act('delete', [m]), { kbd: '#' }, 8],
     '-',
     ['mail', t('mark_unread'), async () => { await act('seen', [m], { on: false }); shut(m); }, { kbd: 'Alt+Shift+U' }, 5],
     ['star', t(m.flagged ? 'unstar' : 'star'), () => act('flagged', [m], { on: !m.flagged }), {}, 3],

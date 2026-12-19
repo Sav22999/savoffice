@@ -14,7 +14,7 @@ SavMail non è un nuovo indirizzo email: mostra la posta delle caselle che colle
 
 ## Entrare
 
-1. Apri [SavMail](app:savmail) e premi **Apri la tua posta**.
+1. Apri [SavMail](app:savmail) e premi **Inizia gratis**, oppure **Accedi** se hai già un account di SavOffice.
 2. Entra con SavAccount o con email e password. Se hai già un account di SavOffice usa quello: è lo stesso in tutte le app.
 
 Per l’account e i modi di accesso leggi [Accedere a SavOffice](help:savoffice/sign-in).

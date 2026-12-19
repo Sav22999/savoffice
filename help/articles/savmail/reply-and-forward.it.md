@@ -8,7 +8,7 @@ keywords: rispondere, rispondi a tutti, inoltrare, inoltro, Re, Fwd, citazione, 
 
 Apri il messaggio e usa i pulsanti della barra in alto, oppure quelli sotto il testo:
 
-[[bar:back,|,*reply,reply-all,forward,|,archive,icon:octagon-alert|Spam,delete]]
+[[bar:back,|,*reply,reply-all,forward,|,archive,icon:octagon-alert|Spam,to-trash]]
 
 | Pulsante | Tasti | A chi va |
 |---|---|---|

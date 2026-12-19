@@ -14,7 +14,7 @@ SavMail is not a new email address: it shows the mail of the mailboxes you conne
 
 ## Sign in
 
-1. Open [SavMail](app:savmail) and press **Open your mail**.
+1. Open [SavMail](app:savmail) and press **Start for free**, or **Sign in** if you already have a SavOffice account.
 2. Sign in with SavAccount or with email and password. If you already have a SavOffice account, use that one: it is the same in every app.
 
 For the account and the ways of signing in, read [Sign in to SavOffice](help:savoffice/sign-in).

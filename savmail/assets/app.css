@@ -20,7 +20,7 @@ kbd { font: 500 .74rem/1 var(--sav-font); color: var(--sav-color-text-muted); }
 .stack { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .form { display: grid; gap: .95rem; grid-template-columns: minmax(0, 1fr); }
 .prow { display: flex; align-items: center; gap: .5rem; min-width: 0; } .prow.wrap { flex-wrap: wrap; } .prow.end { align-items: flex-end; } .prow0 { display: flex; align-items: center; } .prow > sav-number-input, .prow > sav-select, .prow > .cf { flex: 1; min-width: 0; }
 .grid2 { display: grid; gap: .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { display: grid; gap: .9rem; grid-template-columns: repeat(3, minmax(0, 1fr)); } .w9 { width: 10.5rem; }
-.flabel { font-size: .76rem; color: var(--sav-color-text-muted); display: block; margin-bottom: .2rem; }
+.flabel { font-size: var(--sav-font-size-sm); font-weight: var(--sav-font-weight-semibold); line-height: 1.3; color: var(--sav-color-text); display: block; margin-bottom: .4rem; } /* the label of a sav-input */
 .wait { min-height: 60dvh; display: grid; place-items: center; padding: 1rem; }
 sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; }
@@ -98,7 +98,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 /* first page: "How it works" with room above the footer, the language choice as wide as it needs (as SavSchedules) */
 .how { padding: 1rem 0 3.5rem; } .how h2 { font-size: 1.4rem; letter-spacing: -.02em; margin-bottom: 1.2rem; }
 .langs { width: max-content; max-width: 100%; }
-.umenu { display: flex; align-items: center; gap: .3rem; } .umenu sav-avatar { --size: 30px !important; }
+.umenu { display: inline-flex; align-items: center; gap: .3rem; flex: none; } .umenu sav-avatar { --size: 30px !important; }
 
 /* ------------------------------------------------------------------ the vault: first mailbox, unlocking */
 .vmain { width: 100%; max-width: 1180px; margin: 0 auto; padding: 1rem clamp(.8rem, 3vw, 2rem) 2.5rem; }
@@ -132,7 +132,6 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .gdot.small { width: .62rem; height: .62rem; border-radius: 50%; font-size: 0; } .gdot.big { width: 3rem; height: 3rem; border-radius: 14px; font-size: 1.3rem; }
 .alabel { display: flex; align-items: center; gap: .45rem; text-transform: none; letter-spacing: 0; overflow: hidden; } .alabel span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aerr { color: var(--sav-color-danger, #b3261e); }
-.mmenu { display: none; }
 .hsearch { flex: 0 1 34rem; min-width: 0; } .msearch { width: 100%; }
 /* the mail fills the window: the page does not scroll, its panes do */
 .home.app.fixed { position: fixed; inset: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); }
@@ -143,7 +142,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .mail { display: grid; grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr); min-height: 0; height: 100%; }
 .addr .agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
 .acard { --sav-card-padding: 1.1rem 1.1rem .8rem; display: block; } .ahead { display: flex; gap: .8rem; align-items: center; } .ahead .grow { display: grid; min-width: 0; }
-.aemail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.aemail { overflow-wrap: anywhere; font-size: 1rem; line-height: 1.3; } /* the whole address, never cut */
 .astat { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin: .9rem 0 .7rem; font-size: .86rem; color: var(--sav-color-text-muted); } .astat.ok sav-icon { color: #2f8a4c; } .astat.bad { color: var(--sav-color-danger, #b3261e); } .astat code.srv { flex-basis: 100%; margin: 0; }
 .aact { display: flex; align-items: center; gap: .2rem; border-top: 1px solid var(--sav-color-border); padding-top: .6rem; }
 .asafe { max-width: 46rem; } .asafe a { display: inline-block; margin-top: .35rem; font-weight: 600; }
@@ -156,6 +155,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .lbar { display: flex; align-items: center; gap: .6rem; padding: .55rem .7rem .55rem .9rem; min-height: 3.3rem; }
 .lttl { display: grid; min-width: 0; } .lttl h1 { font-size: 1.05rem; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lcount { font-size: .76rem; }
 .bulk { display: flex; align-items: center; gap: .05rem; } .mail.selecting .lttl { display: none; }
+.lselc { display: none; min-width: 0; font-size: .95rem; white-space: nowrap; } .mail.selecting .lselc { display: block; } /* how many are chosen, in the place of the title */
 .mrows { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; outline: none; }
 .mrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .7rem; padding: .62rem .5rem .62rem .85rem; border-bottom: 1px solid color-mix(in oklab, var(--sav-color-border) 70%, transparent); cursor: pointer; position: relative; outline: none; }
 [data-density="compact"] .mrow { padding-top: .38rem; padding-bottom: .38rem; } [data-density="compact"] .rpick sav-avatar { --size: 26px !important; width: 26px; height: 26px; }
@@ -206,14 +206,13 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /*
 .attn { min-width: 0; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .attp small { color: var(--sav-color-text-muted); }
 .unsub { margin-top: 1rem; display: flex; align-items: center; gap: .3rem; } .rquick { display: flex; gap: .5rem; margin-top: 1.4rem; flex-wrap: wrap; }
 .mfab { display: none; }
-.mfab { display: none; }
 /* the message in a window of its own (a double click): its subject is the title, its bar stays while the text scrolls */
 .msgdlg::part(body) { padding: 0; overflow: hidden; display: flex; flex-direction: column; } .msgdlg::part(header) { padding-bottom: .6rem; } .msgdlg::part(title) { overflow-wrap: anywhere; }
 .mwin { display: flex; flex-direction: column; height: 52rem; min-height: 0; flex: 0 1 auto; } .mwin .rtool { border-top: 1px solid var(--sav-color-border); }
 .mwin .rtitle, .mwin .rback, .mwin .rbsep { display: none; }
 /* tablets and phones: the menu in a drawer from the bar */
 @media (max-width: 900px) {
-  .hbody > .hside { display: none; } .hbody { grid-template-columns: minmax(0, 1fr); } .home.app.noside .mmenu { display: none; }
+  .hbody > .hside { display: none; } .hbody { grid-template-columns: minmax(0, 1fr); }
   /* the folders are in the bar at the bottom (SavOffice.bottomNav): the page that fills the window ends above it */
   body:has(.so-bnav) .home.app.fixed { bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
   /* the bar on top, as in every app of SavOffice: logo and name on the left, the apps and the account on the right; the search
@@ -237,7 +236,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /*
   .rscroll { padding: 1rem .8rem 2rem; } .rtitle { font-size: 1.2rem; } .rside { max-width: 45%; }
   .rpick .rsel { display: none; } .mail.selecting .rpick .rsel { display: grid; }
   .rstar:not(.on) { display: none; } .mrow:hover .rdate { visibility: visible !important; }
-  .htop { gap: .3rem; }
+  .htop { gap: .3rem; } .htop .brand span { display: none; } /* only the logo, as in SavContacts and SavTasks */
 }
 
 /* ------------------------------------------------------------------ writing */
@@ -252,8 +251,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /*
 .editor .ml-quote { color: var(--sav-color-text-muted); font-size: .94em; } .editor .plain { white-space: pre-wrap; } .editor .ml-sig { color: var(--sav-color-text-muted); }
 .editor.sig { min-height: 5rem; border-radius: 10px; }
 .catts { display: flex; flex-wrap: wrap; gap: .4rem; } .catts:empty { display: none; } .catts sav-alert { flex-basis: 100%; }
-.cfile { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .2rem .15rem .55rem; border-radius: 99px; background: var(--sav-color-surface-2); font-size: .82rem; max-width: 100%; }
-.cfile span { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cfile small { color: var(--sav-color-text-muted); }
+.cfile { max-width: 100%; } .cfile > span { display: inline-block; vertical-align: bottom; max-width: min(26rem, 62vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cfile small { color: var(--sav-color-text-muted); }
 @media (max-width: 640px) { .editor { min-height: 40dvh; max-height: none; } }
 
 /* ------------------------------------------------------------------ settings */
@@ -302,6 +300,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /*
    edge, the names in a tip on hover or focus, a dot where something is unread */
 .home.app .hbody { --sidew: 15rem; position: relative; grid-template-columns: var(--sidew) minmax(0, 1fr); transition: grid-template-columns .28s var(--sav-easing, ease); }
 .home.app.side-mini .hbody { --sidew: 3.4rem; }
+@media (min-width: 901px) { .home.app:not(.fixed):not(.noside) .hmain { padding-left: .5rem; } } /* the round handle of the side menu stays clear of the title of the pages that scroll */
 .sfold { all: unset; box-sizing: border-box; position: absolute; z-index: 6; top: .25rem; left: calc(clamp(.8rem, 2vw, 1.6rem) + var(--sidew) + .25rem); width: 1.7rem; height: 1.7rem; display: grid; place-items: center;
   border-radius: 50%; background: var(--sav-color-surface); color: var(--sav-color-text-muted); box-shadow: 0 0 0 1px var(--sav-color-border), var(--sav-shadow-sm, 0 1px 3px rgb(0 0 0 / .12)); cursor: pointer;
   transition: left .28s var(--sav-easing, ease), color .15s, transform .15s; }
@@ -333,7 +332,7 @@ sav-avatar.logo::part(image) { background: #fff; object-fit: cover; width: 100%;
 sav-avatar.logo { box-shadow: 0 0 0 1px var(--sav-color-border); border-radius: 50%; }
 
 /* the settings: a page of its own, without the side menu (as in the other apps of SavOffice), centred */
-.home.app.noside .hbody { grid-template-columns: minmax(0, 1fr); max-width: 1080px; }
+.home.app.noside .hbody { grid-template-columns: minmax(0, 1fr); max-width: 1080px; padding: 1rem clamp(.8rem, 3vw, 2rem) 2rem; } /* the spaces of the settings of SavContacts */
 /* a fixed space chosen in the bar of a message (⋮ → Customise the bars) */
 .cbar > i.bgap { width: .9rem; flex: none; }
 /* what opens the Vault (the PIN, 30 minutes, the other ways): the same spaces in SavDrive, SavPhotos, SavMail and SavAuthenticator */

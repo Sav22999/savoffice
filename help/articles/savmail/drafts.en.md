@@ -30,4 +30,4 @@ To save at once, press **Save draft**, at the bottom of the window: it says **Dr
 
 In the writing window press **Discard**, then confirm **Discard this message?**: what you wrote and its draft are gone.
 
-You can also delete a draft from the list like any message, with [[delete]] ([Manage your messages](help:savmail/manage-messages)).
+You can also delete a draft from the list like any message, with [[to-trash]] ([Manage your messages](help:savmail/manage-messages)).

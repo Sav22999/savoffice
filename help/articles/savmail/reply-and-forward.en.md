@@ -8,7 +8,7 @@ keywords: reply, reply all, forward, Re, Fwd, quote, answer
 
 Open the message and use the buttons of the bar at the top, or the ones under the text:
 
-[[bar:back,|,*reply,reply-all,forward,|,archive,icon:octagon-alert|Spam,delete]]
+[[bar:back,|,*reply,reply-all,forward,|,archive,icon:octagon-alert|Spam,to-trash]]
 
 | Button | Keys | Who it goes to |
 |---|---|---|

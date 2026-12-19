@@ -74,7 +74,7 @@ export async function addressesScreen(root, adding) {
     return c;
   };
   const draw = () => put(frame.main, h('div.addr',
-    h('div.hhead', h('div', h('h1', t('g_mailboxes')), h('p.muted', t('addresses_t'))), h('span.spacer'), S.accounts.length < 10 ? btn(t('add_mailbox'), { icon: 'plus', variant: 'primary', appearance: 'solid', onclick: add }) : null),
+    h('div.hhead', h('div', h('h1', t('g_mailboxes')), h('p.muted', t('addresses_t'))), h('span.spacer'), S.accounts.length < 10 ? btn(t('add_mailbox'), { icon: 'plus', variant: 'primary', appearance: 'soft', onclick: add }) : null),
     h('div.agrid', S.accounts.map(card)),
     h('sav-alert.asafe', { variant: 'neutral', appearance: 'soft' }, h('sav-icon', { name: 'lock', slot: 'icon' }), h('b', t('how_safe')), h('div.small', t('how_safe_short')), h('a.small', { href: '#/settings/security' }, t('security_link')))));
   draw();

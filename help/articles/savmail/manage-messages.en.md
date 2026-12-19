@@ -12,9 +12,9 @@ keywords: select, choose several messages, read, unread, star, flag, favourites,
 - Or hold [[key:Shift]], [[key:Ctrl]] or ⌘ and press the messages.
 - The box at the top of the list chooses them all (so does [[select-all]], with a right click on the list).
 
-When you have chosen some messages, the bar of actions shows at the top of the list:
+When you have chosen some messages, their number takes the place of the folder’s name (**3 selected**) and the bar of actions shows at the top of the list:
 
-[[bar:archive,icon:octagon-alert|Spam,delete,icon:mail-open|Mark as read,icon:mail|Mark as unread,star,move]]
+[[bar:archive,icon:octagon-alert|Spam,to-trash,icon:mail-open|Mark as read,icon:mail|Mark as unread,star,move]]
 
 [[key:Esc]] lets the chosen ones go. The same actions are in the right click on one of the chosen messages.
 
@@ -39,7 +39,7 @@ The star is your mailbox’s own: in Gmail it matches the “Starred” messages
 
 ## Delete and recover
 
-- [[delete]] (or [[key:Delete]]) moves the message to the **Trash**. It says **Deleted (n)**.
+- [[to-trash]] (or [[key:Delete]]) moves the message to the **Trash**. It says **n moved to the trash**.
 - In the **Trash** the same button becomes [[delete-forever]]: the message goes from the server, with no way back.
 
 To get a message back from the **Trash**, open (or choose) it and use [[move]] to put it back, for example, in **Inbox**.

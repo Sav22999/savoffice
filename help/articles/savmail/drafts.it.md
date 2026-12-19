@@ -30,4 +30,4 @@ Per salvare subito premi **Salva bozza**, in fondo alla finestra: compare **Bozz
 
 Nella finestra di scrittura premi **Scarta**, poi conferma **Scartare questo messaggio?**: quello che hai scritto e la sua bozza spariscono.
 
-Puoi anche eliminare una bozza dall’elenco come un messaggio qualsiasi, con [[delete]] ([Gestire i messaggi](help:savmail/manage-messages)).
+Puoi anche eliminare una bozza dall’elenco come un messaggio qualsiasi, con [[to-trash]] ([Gestire i messaggi](help:savmail/manage-messages)).

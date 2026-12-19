@@ -12,9 +12,9 @@ keywords: selezionare, scegliere più messaggi, letto, non letto, stella, prefer
 - Oppure tieni premuto [[key:Shift]], [[key:Ctrl]] o ⌘ e premi i messaggi.
 - La casella in cima all’elenco li sceglie tutti (anche [[select-all]], con il clic destro sull’elenco).
 
-Quando hai scelto dei messaggi, in cima all’elenco compare la barra delle azioni:
+Quando hai scelto dei messaggi, il loro numero prende il posto del nome della cartella (**3 selezionati**) e in cima all’elenco compare la barra delle azioni:
 
-[[bar:archive,icon:octagon-alert|Spam,delete,icon:mail-open|Segna come letto,icon:mail|Segna come non letto,star,move]]
+[[bar:archive,icon:octagon-alert|Spam,to-trash,icon:mail-open|Segna come letto,icon:mail|Segna come non letto,star,move]]
 
 [[key:Esc]] toglie la scelta. Le stesse azioni sono nel clic destro su uno dei messaggi scelti.
 
@@ -39,7 +39,7 @@ La stella è quella della tua casella: in Gmail corrisponde ai messaggi «Specia
 
 ## Eliminare e recuperare
 
-- [[delete]] (o [[key:Delete]]) sposta il messaggio nel **Cestino**. Compare **Eliminati (n)**.
+- [[to-trash]] (o [[key:Delete]]) sposta il messaggio nel **Cestino**. Compare **n spostati nel cestino**.
 - Nel **Cestino** lo stesso pulsante diventa [[delete-forever]]: il messaggio sparisce dal server, senza ritorno.
 
 Per recuperare un messaggio dal **Cestino**, aprilo (o sceglilo) e usa [[move]] per rimetterlo, per esempio, in **Posta in arrivo**.

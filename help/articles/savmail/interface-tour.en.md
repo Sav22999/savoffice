@@ -51,7 +51,7 @@ Unread messages are in bold, with a coloured line on the left. Scrolling to the 
 
 ## The open message
 
-At the top is the bar of actions: [[back]], [[reply]], [[reply-all]], [[forward]], [[archive]], [[icon:octagon-alert|Spam]], [[delete]], [[icon:mail|Mark as unread]], [[star]] and [[move]]. Below are the subject, the sender, the recipients, the date and, if you have more addresses, the one that received it. Then the text, the attachments and the [[reply]] and [[forward]] buttons.
+At the top is the bar of actions: [[back]], [[reply]], [[reply-all]], [[forward]], [[archive]], [[icon:octagon-alert|Spam]], [[to-trash]], [[icon:mail|Mark as unread]], [[star]] and [[move]]. Below are the subject, the sender, the recipients, the date and, if you have more addresses, the one that received it. Then the text, the attachments and the [[reply]] and [[forward]] buttons.
 
 See [Read your messages](help:savmail/read-messages).
 

@@ -51,7 +51,7 @@ I messaggi da leggere sono in grassetto, con una riga colorata a sinistra. Scorr
 
 ## Il messaggio aperto
 
-In alto c’è la barra delle azioni: [[back]], [[reply]], [[reply-all]], [[forward]], [[archive]], [[icon:octagon-alert|Spam]], [[delete]], [[icon:mail|Segna come non letto]], [[star]] e [[move]]. Sotto trovi l’oggetto, il mittente, i destinatari, la data e, se hai più indirizzi, quello che lo ha ricevuto. Poi il testo, gli allegati e i pulsanti [[reply]] e [[forward]].
+In alto c’è la barra delle azioni: [[back]], [[reply]], [[reply-all]], [[forward]], [[archive]], [[icon:octagon-alert|Spam]], [[to-trash]], [[icon:mail|Segna come non letto]], [[star]] e [[move]]. Sotto trovi l’oggetto, il mittente, i destinatari, la data e, se hai più indirizzi, quello che lo ha ricevuto. Poi il testo, gli allegati e i pulsanti [[reply]] e [[forward]].
 
 Vedi [Leggere i messaggi](help:savmail/read-messages).
 

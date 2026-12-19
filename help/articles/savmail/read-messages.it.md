@@ -44,7 +44,7 @@ Se il messaggio arriva da una lista (una newsletter, per esempio) che lo permett
 | [[reply]], [[reply-all]], [[forward]] | [Rispondere e inoltrare](help:savmail/reply-and-forward) |
 | [[archive]] | Lo sposta in **Archivio** |
 | [[icon:octagon-alert]] **Spam** | Lo sposta in **Spam** ([Lo spam](help:savmail/spam)) |
-| [[delete]] | Lo sposta nel **Cestino** (nel Cestino: [[delete-forever]]) |
+| [[to-trash]] | Lo sposta nel **Cestino** (nel Cestino: [[delete-forever]]) |
 | [[icon:mail]] **Segna come non letto** | Lo rimette tra i da leggere e lo chiude |
 | [[star]] | Aggiunge o toglie la stella |
 | [[move]] | Lo sposta in un’altra cartella della stessa casella |

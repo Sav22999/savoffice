@@ -34,7 +34,7 @@ export function settingsScreen(root, want = '') {
 
   // ---------------------------------------------------------------- mailboxes
   const mailboxes = () => section(t('g_mailboxes'), t('g_mailboxes_t', { n: S.accounts.length }),
-    row(t('manage_addresses'), t('manage_addresses_t'), btn(t('open_addresses'), { size: 'sm', icon: 'at-sign', variant: 'primary', appearance: 'soft', href: '#/addresses' })));
+    row(t('manage_addresses'), t('manage_addresses_t'), small(t('open_addresses'), { icon: 'at-sign', href: '#/addresses' })));
 
   // ---------------------------------------------------------------- security: the vault on the devices
   const devBox = h('div.orows');
@@ -103,7 +103,7 @@ export function settingsScreen(root, want = '') {
     row(t('delete_account'), t('delete_account_short'), btn(t('delete_account'), { icon: 'trash-2', variant: 'danger', appearance: 'soft', size: 'sm', onclick: del })));
 
   const SECTIONS = [['account', 'user', t('g_account'), account], ['mailboxes', 'inbox', t('g_mailboxes'), mailboxes], ['mail', 'mail', t('g_mail'), mail], ['security', 'shield-check', t('g_security'), security], ['look', 'palette', t('look_app'), look], ['data', 'database', t('your_data'), data]];
-  const tabs = h('sav-tabs.otabs', { placement: mobile() ? null : 'start', active: SECTIONS.some((s) => s[0] === want) ? want : 'mailboxes' }, SECTIONS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body())));
+  const tabs = h('sav-tabs.otabs', { placement: mobile() ? null : 'start', active: SECTIONS.some((s) => s[0] === want) ? want : 'account' }, SECTIONS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body())));
   tabs.addEventListener('sav-tab-show', (e) => history.replaceState(null, '', '#/settings/' + e.detail.name));
 
   shell(root, { current: 'settings', noSide: true, content: h('div.sett', h('div.hhead', h('div', h('h1', t('settings')), h('p.muted', t('settings_t')))), tabs) });

@@ -4,7 +4,7 @@
  * each address, the addresses and the settings), and the page. The menu folds into a column of icons; on phones it is a
  * drawer opened from the bar.
  */
-import { h, iconBtn, primary, put } from './ui.js';
+import { h, primary, put } from './ui.js';
 import { t } from './i18n.js';
 import { S } from './store.js';
 import { brand, credit, go, userMenu } from './account.js';
@@ -28,8 +28,9 @@ export function shell(root, o = {}) {
   const main = h('main.hmain' + (o.fixed ? '.fixed' : ''));
   const nav = h('nav.hside', { 'aria-label': t('folders') });
   const drawer = h('sav-drawer.mdrawer', { placement: 'start', label: 'SavMail', style: '--size:min(19rem, 86vw)' });
-  const menuBtn = o.noSide ? null : iconBtn('menu', t('menu'), () => { put(drawer, side(o, () => drawer.hide(), false)); drawer.show(); }, { class: 'mmenu' });
-  const top = h('header.htop', menuBtn, brand(), o.search ? h('div.hsearch', o.search) : null, h('div.spacer'), o.tools || null, userMenu());
+  // the bar on top, as in SavContacts: the logo first, in line with the big button of the side menu (on phones the folders
+  // are in the bar at the bottom, whose "All folders" opens the whole menu in the drawer)
+  const top = h('header.htop', brand(), o.search ? h('div.hsearch', o.search) : null, h('div.spacer'), o.tools || null, userMenu());
   // the side menu folds into a column of icons, as the collapsible vertical tabs of SavComponents: the round handle on its
   // edge, the names in a tip on hover; remembered in this browser. On phones it is a drawer instead.
   const handle = h('button.sfold', { type: 'button' }, h('sav-icon', { name: 'panel-left-close' }));
@@ -85,7 +86,8 @@ function mailNav(o, allFolders) {
   const multi = S.accounts.length > 1, a0 = S.accounts[0];
   const href = (r) => (multi ? '#/m/all/' + r : roleBox(a0, r) ? `#/m/${enc(a0.id)}/${enc(roleBox(a0, r))}` : null);
   const icon = Object.fromEntries(ROLES);
-  const place = (r) => (href(r) ? { value: r, icon: icon[r], label: t('role_' + r), href: href(r), badge: r === 'inbox' && sumUnread('inbox') ? String(Math.min(99, sumUnread('inbox'))) : null } : null);
+  // the bar is narrow: the inbox by its short name there («In arrivo»), never cut
+  const place = (r) => (href(r) ? { value: r, icon: icon[r], label: t(r === 'inbox' ? 'role_inbox_s' : 'role_' + r), href: href(r), badge: r === 'inbox' && sumUnread('inbox') ? String(Math.min(99, sumUnread('inbox'))) : null } : null);
   const cur = roleOf(o.current);
   return window.SavOffice.bottomNav({
     label: t('folders'), current: cur, max: 5,

@@ -44,7 +44,7 @@ If the message comes from a list (a newsletter, for example) that allows it, [[i
 | [[reply]], [[reply-all]], [[forward]] | [Reply and forward](help:savmail/reply-and-forward) |
 | [[archive]] | Moves it to **Archive** |
 | [[icon:octagon-alert]] **Spam** | Moves it to **Spam** ([Spam](help:savmail/spam)) |
-| [[delete]] | Moves it to the **Trash** (in the Trash: [[delete-forever]]) |
+| [[to-trash]] | Moves it to the **Trash** (in the Trash: [[delete-forever]]) |
 | [[icon:mail]] **Mark as unread** | Puts it back among the unread and closes it |
 | [[star]] | Adds or removes the star |
 | [[move]] | Moves it to another folder of the same mailbox |

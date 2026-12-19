@@ -21,7 +21,7 @@ Open the list of shortcuts from the menu of your picture, at the top right, with
 | [[key:Alt+Shift+A]] | Reply to all |
 | [[key:Alt+Shift+F]] | Forward |
 | [[key:Alt+Shift+E]] | Archive |
-| [[key:Delete]] | Delete |
+| [[key:Delete]] | Move to the trash |
 | [[key:Alt+Shift+U]] | Mark as unread (and close the message) |
 | [[key:Esc]] | Close the message, or let the chosen ones go |
 

@@ -15,6 +15,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const fmtAddr = (p) => p.name ? `${p.name} <${p.email}>` : p.email;
 /** "Ada <ada@x.it>" or "ada@x.it" → {name, email} */
 const parseAddr = (s) => { const m = String(s).trim().match(/^(.*?)\s*<([^<>]+)>$/); return m ? { name: m[1].replace(/^"|"$/g, '').trim(), email: m[2].trim() } : { name: '', email: String(s).trim() }; };
+/** The locale of the dates in a quoted message: British English or Italian, with the 24-hour clock. */
+const loc = () => (getLang() === 'it' ? 'it-IT' : 'en-GB');
 const prefix = (p, s) => (new RegExp('^\\s*' + p + '\\s*:', 'i').test(s || '') ? s : `${p === 'fwd' ? 'Fwd' : 'Re'}: ${s || ''}`).trim();
 
 /**
@@ -82,10 +84,10 @@ export function composeDialog(o) {
 
   // ---------------------------------------------------------------- the text
   const sig = (acc) => acc.signature ? `<div class="ml-sig"><br>-- <br>${acc.signature}</div>` : '';
-  const quoteHead = (msg) => t('wrote', { date: msg.date ? new Date(msg.date).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' }) : '', who: esc(fmtAddr(msg.from || { email: '' })) });
+  const quoteHead = (msg) => t('wrote', { date: msg.date ? new Date(msg.date).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short', hourCycle: 'h23' }) : '', who: esc(fmtAddr(msg.from || { email: '' })) });
   let body = '<p><br></p>';
   if (mode === 'reply' || mode === 'all') body = `<p><br></p>${sig(a)}<div class="ml-quote"><p>${quoteHead(m)}</p><blockquote type="cite">${m.html || esc(m.text)}</blockquote></div>`;
-  else if (mode === 'forward') body = `<p><br></p>${sig(a)}<div class="ml-quote"><p>---------- ${esc(t('fwd_head'))} ----------<br>${esc(t('from'))}: ${esc(fmtAddr(m.from))}<br>${esc(t('date'))}: ${esc(m.date ? new Date(m.date).toLocaleString(getLang()) : '')}<br>${esc(t('subject'))}: ${esc(m.subject)}<br>${esc(t('to'))}: ${esc((m.to || []).map(fmtAddr).join(', '))}</p>${m.html || esc(m.text)}</div>`;
+  else if (mode === 'forward') body = `<p><br></p>${sig(a)}<div class="ml-quote"><p>---------- ${esc(t('fwd_head'))} ----------<br>${esc(t('from'))}: ${esc(fmtAddr(m.from))}<br>${esc(t('date'))}: ${esc(m.date ? new Date(m.date).toLocaleString(loc(), { hourCycle: 'h23' }) : '')}<br>${esc(t('subject'))}: ${esc(m.subject)}<br>${esc(t('to'))}: ${esc((m.to || []).map(fmtAddr).join(', '))}</p>${m.html || esc(m.text)}</div>`;
   else if (mode === 'draft') body = m.html || esc(m.text);
   else if (o.body) body = String(o.body).slice(0, 20000).split(/\r?\n/).map((l) => `<p>${l.trim() ? esc(l) : '<br>'}</p>`).join('') + `<p><br></p>${sig(a)}`; // the text of a link of another app
   else body = `<p><br></p>${sig(a)}`;
@@ -135,11 +137,13 @@ export function composeDialog(o) {
   // a right click (a long press) on a bar or on one of its buttons: «Customise…», the window of the bars on that bar
   window.SavOffice?.bars?.attach?.({ tools: bar }, () => toolsDialog(TOOLS, drawBar));
   const attList = h('div.catts');
+  // each attachment is a tag of SavComponents with its ×, as the recipients are chips
+  const fileTag = (name, n, drop) => { const x = h('sav-tag.cfile', { removable: true, pill: true, size: 'sm', 'remove-label': `${t('remove')} ${name}`, title: name }, icon('paperclip', { slot: 'prefix' }), h('span', name), ' ', h('small', size(n))); x.addEventListener('sav-remove', drop); return x; };
   const drawAtts = () => {
     const total = files.reduce((s, f) => s + f.size, 0);
     put(attList,
-      ...(fwd?.list || []).map((x) => h('span.cfile', icon('paperclip'), h('span', x.name), h('small', size(x.size)), iconBtn('x', t('remove'), () => { fwd.list = fwd.list.filter((y) => y !== x); fwd.parts = fwd.list.map((y) => y.part); drawAtts(); }))),
-      ...files.map((f) => h('span.cfile', icon('paperclip'), h('span', f.name), h('small', size(f.size)), iconBtn('x', t('remove'), () => { files = files.filter((y) => y !== f); dirty = true; drawAtts(); }))),
+      ...(fwd?.list || []).map((x) => fileTag(x.name, x.size, () => { fwd.list = fwd.list.filter((y) => y !== x); fwd.parts = fwd.list.map((y) => y.part); drawAtts(); })),
+      ...files.map((f) => fileTag(f.name, f.size, () => { files = files.filter((y) => y !== f); dirty = true; drawAtts(); })),
       total > MAX ? h('sav-alert', { variant: 'danger' }, t('err_attachments_big')) : null);
   };
   const size = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
