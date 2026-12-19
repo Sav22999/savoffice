@@ -1136,7 +1136,7 @@ export async function boardScreen(root, id) {
         did(t('h_share_off', { who: p.name || p.email, name: title }), async () => { people = (await api('wb.share', { id: B.id, email: p.email, role: p.role === 'viewer' ? 'viewer' : 'editor', notify: !!(p.plan && p.notify), starts: p.plan ? soon(p.starts) : '', ends: soon(p.ends) })).people; if (list.isConnected) draw(); else shareTip(); }, { variant: 'neutral', icon: 'user' });
       })]))); };
     draw();
-    dlg = dialog({ title: L.title(title, people.filter((p) => p.role !== 'owner').length), width: '38rem', body: h('div.form', h('p.muted', t('share_t')), form.el, list, L.help()), actions: [{ label: L.word('done'), primary: true }] });
+    dlg = dialog({ title: L.title(title, people.filter((p) => p.role !== 'owner').length), width: '38rem', body: h('div.form', h('p.muted', t('share_t')), form.el, list, L.help()), actions: [{ label: L.word('done') }] }); // «Done» outline: «Share» is the one solid
   }
   const T2 = { undo: undoB, redo: redoB, look: h('span.lookw', lookPop), download: downloadB, share: shareB };
   const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('board_look')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]].filter(([k]) => k !== 'share' || role === 'owner');

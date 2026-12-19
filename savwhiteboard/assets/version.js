@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.27';
+export const VERSION = '1.3.28';
 
 export const CHANGES = [
+  {
+    v: '1.3.28', date: '2026-12-19', items: [
+      ['Boards in short on phones; Done outline in Share; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Lavagne in breve sul telefono; Fatto a contorno in Condividi; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.3.27', date: '2026-12-19', items: [
       ['A Templates section with every paper; Share as a soft button, no longer also in ⋮; the ⋮ menu as in SavDocuments (Save a copy in SavDrive first, Download, Duplicate, Copy the link, Move to the trash); undo and redo by the title; zoom as fit − % +; the laser is red again; on phones every colour in sight and the colour buttons of Look shown', 'Una sezione Modelli con tutte le carte; Condividi come pulsante tenue, non più anche in ⋮; il menu ⋮ come in SavDocuments (Salva una copia in SavDrive per prima, Scarica, Duplica, Copia il link, Sposta nel cestino); annulla e ripeti accanto al titolo; zoom come adatta − % +; il laser torna rosso; sui telefoni tutti i colori in vista e i pulsanti dei colori di Aspetto visibili'],

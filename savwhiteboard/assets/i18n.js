@@ -157,7 +157,7 @@ const T = {
   p_lesson: ['Lesson', 'Lezione'], p_plan: ['Plan', 'Piano'], p_ideas: ['Ideas', 'Idee'],
 
   // home
-  new_board: ['New board', 'Nuova lavagna'], my_boards: ['My boards', 'Le mie lavagne'], search_boards: ['Search boards', 'Cerca lavagne'], trash: ['Trash', 'Cestino'], recent: ['Recent', 'Recenti'],
+  new_board: ['New board', 'Nuova lavagna'], my_boards: ['My boards', 'Le mie lavagne'], my_boards_s: ['Boards', 'Lavagne'], search_boards: ['Search boards', 'Cerca lavagne'], trash: ['Trash', 'Cestino'], recent: ['Recent', 'Recenti'],
   starred: ['Starred', 'Preferiti'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a board to find it here.', 'Premi la stella di una lavagna per ritrovarla qui.'],
   empty_recent: ['Nothing opened yet', 'Ancora niente aperto'], empty_recent_t: ['The boards you open, yours and the ones shared with you, are found here, the latest first.', 'Le lavagne che apri, tue e condivise con te, si ritrovano qui, dalla più recente.'],
   tools: ['Tools', 'Strumenti'], new_l: ['New', 'Nuova'], all_templates: ['All templates', 'Tutti i modelli'], paper_l: ['Paper', 'Carta'],
@@ -231,5 +231,5 @@ export function when(iso) {
   if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
   if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
   if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString((lang === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }

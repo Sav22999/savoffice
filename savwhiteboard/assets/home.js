@@ -59,7 +59,7 @@ export function newBoard(start) {
 /** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home).
  *  Templates as in SavDiagrams, SavDocuments and SavPresentations: every paper, on a page of the home. */
 export const sections = () => [['all', '', 'my_boards', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['templates', 'templates', 'nav_templates', 'layout-template'], ['trash', 'trash', 'trash', 'trash']]
-  .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
+  .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), short: id === 'all' ? t('my_boards_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 
 /** Every paper, as a page of the home (as the Templates of SavDiagrams); «All templates» is the New window instead. */
 function templatesView(pickFile) {
@@ -192,7 +192,7 @@ export function homeScreen(root, view = '') {
   // phones and tablets: the pinned sections in the bar at the bottom of SavOffice, the others under "More" (the menu on the side is left out)
   const bottom = () => {
     const b = HOME ? HOME.bar('savwhiteboard', defs) : { defs, max: 5 };
-    return window.SavOffice?.bottomNav?.({ label: t('my_boards'), current: place, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: '#/' + d.v })) }) || null;
+    return window.SavOffice?.bottomNav?.({ label: t('my_boards'), current: place, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, href: '#/' + d.v })) }) || null;
   };
   let bnav = bottom();
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),
