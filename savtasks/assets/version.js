@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.24';
+export const VERSION = '1.4.25';
 
 export const CHANGES = [
+  {
+    v: '1.4.25', date: '2026-12-19', items: [
+      ['A class of SavClasses without a colour of its own shows in green, the colour of SavClasses', 'Una classe di SavClasses senza un colore suo si vede in verde, il colore di SavClasses'],
+    ],
+  },
   {
     v: '1.4.24', date: '2026-12-19', items: [
       ['The Classes view (from SavClasses) has the new green of the app', 'La vista Classi (da SavClasses) ha il nuovo verde dell’app'],

@@ -427,7 +427,7 @@ function schedule_todos(array $u): array
 function class_todos(array $u): ?array
 {
     $cls = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savclasses/';
-    $color = fn($c) => preg_match('/^#[0-9a-f]{6}$/i', (string)$c) ? $c : '#7d5536';
+    $color = fn($c) => preg_match('/^#[0-9a-f]{6}$/i', (string)$c) ? $c : '#2f7a4c';
     try {
         if (!q('SELECT 1 FROM ' . t('cls_members') . ' m JOIN ' . t('cls_classes') . ' c ON c.id = m.class_id WHERE m.user_id = ? AND c.archived_at IS NULL LIMIT 1', [$u['id']])->fetchColumn()) return null;
         // open for the student (savclasses/lib/classes.php post_state): forced open, or not forced, already opened and not closed
