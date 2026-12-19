@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.7';
+export const VERSION = '1.2.8';
 
 export const CHANGES = [
+  {
+    v: '1.2.8', date: '2026-12-19', items: [
+      ['In English, the date and the time at the top of a page are in British format too (19 Dec 2026, 9:40)', 'In inglese anche la data e l’ora in cima a una pagina sono nel formato britannico'],
+    ],
+  },
   {
     v: '1.2.7', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Star», «Unstar», «Starred»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice'],

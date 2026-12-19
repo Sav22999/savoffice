@@ -522,7 +522,7 @@ export const locale = () => (lang === 'it' ? 'it-IT' : 'en-GB');
 export function setLang(l) {
   lang = l === 'it' ? 'it' : 'en';
   try { localStorage.setItem('savdiary-lang', lang); } catch { /* private mode */ }
-  document.documentElement.lang = lang;
+  document.documentElement.lang = locale(); // en-GB also for the date and time pickers of SavComponents
 }
 const DEV = /^(localhost|127\.)/.test(location.hostname);
 export const t = (k, v = {}) => { if (!T[k] && DEV) console.warn('i18n missing:', k); return (T[k] ? T[k][lang === 'it' ? 1 : 0] : k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m); };
