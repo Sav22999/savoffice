@@ -282,7 +282,7 @@ export async function readerScreen(root, kind, id) {
     const dots = h('div.hlcolors', COLORS.map((c) => h('button.hlc.hl-' + c, { type: 'button', 'data-c': c, 'aria-label': c, onclick: () => pick(c) })), colorPop(t('other_color'), isHex(color) ? color : '#ff9f43', (v) => { if (v) pick(v); }, { list: [], trigger: other }));
     pick(color);
     dialog({ title: t('nav_highlights'), width: '28rem', body: h('div.form', h('blockquote.hlq.hl-' + hlName(x.color), { style: hlStyle(x.color) }, x.quote), dots, ta), actions: [
-      { label: t('hl_delete'), icon: 'trash-2', run: () => removeHl(x) },
+      { label: t('hl_delete'), icon: 'trash', run: () => removeHl(x) },
       { label: t('save'), primary: true, run: async () => { const u = await api('rd.hl.update', { id: x.id, note: ta.value, color }); Object.assign(x, u.highlight); paintHls(); paintPanel(); } },
     ] });
   }
@@ -290,7 +290,7 @@ export async function readerScreen(root, kind, id) {
   text.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('mark.hl')) e.target.click(); });
   async function removeHl(x) { await api('rd.hl.delete', { id: x.id }); hls = hls.filter((y) => y.id !== x.id); paintHls(); paintPanel(); }
   /** A highlight's own items: its note (and colour), or away. */
-  const hlItems = (x) => soItems([['message-square-text', t('hl_note'), () => editHl(x)], ['trash-2', t('hl_delete'), () => removeHl(x), { danger: true }]]);
+  const hlItems = (x) => soItems([['message-square-text', t('hl_note'), () => editHl(x)], ['trash', t('hl_delete'), () => removeHl(x), { danger: true }]]);
   // the right click (a long press) in the text: on words selected, highlight them (or with a note); on a highlight, its items
   text.soMenu = (e) => {
     if (isItem) return null;

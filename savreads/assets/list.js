@@ -46,7 +46,7 @@ export function articleMenu(a, { onChange, onDelete, highlights, open } = {}) {
     [null, t('to_tasks'), () => toTasks(a), { img: '../savtasks/icons/favicon.svg' }],
     [null, t('to_notes'), () => toNotes(a, highlights?.() || []), { img: '../savnotes/icons/favicon.svg' }],
     '-',
-    ['trash-2', t('delete_article'), async () => { if (!(await confirm(t('delete_one_q'), t('delete_t'), t('delete')))) return; const r = await api('rd.delete', { ids: [a.id] }); setCounts(r); toast(t('deleted'), 'success'); onDelete?.(a); }, { danger: true }],
+    ['trash', t('delete_article'), async () => { if (!(await confirm(t('delete_one_q'), t('delete_t'), t('delete')))) return; const r = await api('rd.delete', { ids: [a.id] }); setCounts(r); toast(t('deleted'), 'success'); onDelete?.(a); }, { danger: true }],
   ];
 }
 
@@ -119,7 +119,7 @@ export async function listScreen(root, view, arg = '') {
           view === 'archive' ? iconBtn('inbox', t('unarchive'), () => bulk({ archived: false }, 'unarchived')) : iconBtn('archive', t('archive'), () => bulk({ archived: true }, 'archived')),
           iconBtn('star', t('star'), () => bulk({ starred: view !== 'starred' }, 'settings_saved')),
           iconBtn('tag', t('edit_tags'), () => tagsDialog(items.filter((a) => sel.has(a.id)), () => { stopSel(); load(true); })),
-          iconBtn('trash-2', t('delete'), async () => { if (!(await confirm(t('delete_q', { n: sel.size }), t('delete_t'), t('delete')))) return; const r = await api('rd.delete', { ids: [...sel] }); setCounts(r); toast(t('deleted'), 'success'); stopSel(); load(true); }, { variant: 'danger' }),
+          iconBtn('trash', t('delete'), async () => { if (!(await confirm(t('delete_q', { n: sel.size }), t('delete_t'), t('delete')))) return; const r = await api('rd.delete', { ids: [...sel] }); setCounts(r); toast(t('deleted'), 'success'); stopSel(); load(true); }, { variant: 'danger' }),
         ] : null));
       return;
     }

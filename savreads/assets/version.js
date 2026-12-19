@@ -1,7 +1,12 @@
 /** The version of SavReads (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.22';
+export const VERSION = '1.1.23';
 
 export const CHANGES = [
+  {
+    v: '1.1.23', date: '2026-12-19', items: [
+      ['Delete (an article, a tag, a highlight) uses the same bin icon as the rest of SavOffice', 'Elimina (un articolo, un\'etichetta, un\'evidenziazione) usa lo stesso cestino del resto di SavOffice'],
+    ],
+  },
   {
     v: '1.1.22', date: '2026-12-19', items: [
       ['The icon of «Other colour» among the highlights shows again; the app also starts without a connection the first time after an update', 'L’icona di «Altro colore» tra le evidenziazioni si vede di nuovo; l’app parte anche senza connessione la prima volta dopo un aggiornamento'],

@@ -234,7 +234,7 @@ export const tagActions = (name, o = {}) => {
   return [
     o.open ? ['folder-open', t('open'), () => go(own)] : null, o.open ? '-' : null,
     ['pencil', t('rename_tag'), () => { const i = h('sav-input', { label: t('rename_tag'), value: name, maxlength: 40, autofocus: true }); dialog({ title: t('rename_tag'), body: i, actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => { const r = await api('rd.tags.rename', { from: name, to: i.value.trim() }); setCounts(r); after(own, '#/tag/' + encodeURIComponent(i.value.trim())); } }] }); }],
-    ['trash-2', t('delete_tag'), async () => { if (!(await confirm(t('delete_tag'), t('delete_tag_t'), t('delete')))) return; const r = await api('rd.tags.delete', { from: name }); setCounts(r); after(own, '#/'); }, { danger: true }],
+    ['trash', t('delete_tag'), async () => { if (!(await confirm(t('delete_tag'), t('delete_tag_t'), t('delete')))) return; const r = await api('rd.tags.delete', { from: name }); setCounts(r); after(own, '#/'); }, { danger: true }],
   ];
 };
 
