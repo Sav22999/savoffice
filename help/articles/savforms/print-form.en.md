@@ -11,6 +11,8 @@ keywords: print, paper, PDF, save as PDF, hand out
 2. The form opens in a new tab, as people see it.
 3. Print it with [[key:Mod+P]] (or the menu of the browser). To get a PDF, choose **Save as PDF** as the printer.
 
+![The ⋮ menu of the editor](img:savforms/editor-more-menu "The ⋮ menu of the editor, with Print")
+
 On paper the form has no bars, buttons or notes: only its cards, in its colours, and a question is never cut between
 two sheets.
 

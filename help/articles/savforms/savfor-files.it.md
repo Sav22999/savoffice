@@ -22,6 +22,8 @@ scadenza), con le sue risposte quando lo scegli.
 3. Se contiene risposte, SavForms chiede: **Il file contiene anche 12 risposte. Le importo?** Premi **Con le
    risposte** per portarle, oppure **Annulla** per aprire solo il modulo.
 
+![Aprire un file con le risposte](img:savforms/open-with-answers "La domanda quando il file .savfor contiene anche delle risposte")
+
 Il file diventa un **nuovo modulo**, esattamente com’era, e si apre il suo editor. Parte **chiuso**: attiva **Accetta
 risposte** quando è pronto ([Aprire e chiudere un modulo](help:savforms/open-and-close)).
 

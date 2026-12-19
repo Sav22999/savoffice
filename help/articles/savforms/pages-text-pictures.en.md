@@ -8,6 +8,8 @@ keywords: pages, sections, new page, title, text, picture, image, caption, alt t
 
 Under **Layout**, in **Add a question**, there are three items that are not questions.
 
+![Title and text, picture and new page](img:savforms/layout-items "In the editor: a Title and text card, a picture with its caption and the start of a new page")
+
 ## New page
 
 [[icon:rows-3|New page]] starts a new page: who answers sees the questions up to it, presses **Next**, and goes on.

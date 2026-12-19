@@ -40,6 +40,8 @@ Le opzioni si scrivono nella domanda: vedi [Scelte e opzioni](help:savforms/choi
 
 In una griglia, **Obbligatoria** vuol dire che ogni riga deve avere una risposta.
 
+![Domande di tipi diversi](img:savforms/question-kinds "Una scala lineare, una valutazione a stelle, una griglia e un elenco a discesa, come li vede chi risponde")
+
 ## Data e ora
 
 | Tipo | Chi risponde… |

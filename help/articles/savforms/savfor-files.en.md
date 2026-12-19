@@ -22,6 +22,8 @@ deadline), with its answers when you choose.
 3. If it holds answers, SavForms asks: **The file has 12 answers too. Bring them in?** Press **With the answers** to
    bring them, or **Cancel** to open only the form.
 
+![Open a file with answers](img:savforms/open-with-answers "The question asked when the .savfor file holds answers too")
+
 The file becomes a **new form**, exactly as it was, and its editor opens. It starts **closed**: switch **Takes
 answers** on when it is ready ([Open and close a form](help:savforms/open-and-close)).
 

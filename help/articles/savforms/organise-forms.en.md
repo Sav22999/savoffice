@@ -15,6 +15,8 @@ Your forms are on the home ([The home of SavForms](help:savforms/home-screen)).
 - [[sort]] above the list: **Last changed**, **Newest first**, **Title**, **Most answers**. The order is kept with your
   account (also in [[settings]] → **Forms** → **Order of the forms**).
 
+![The order of the forms](img:savforms/home-sort-menu "The order menu open above the list, with the sections on the side")
+
 ## Rename a form
 
 Open it and write in the title, in the bar on top or in the first card of the form.

@@ -13,6 +13,8 @@ Le risposte possono uscire da SavForms quando vuoi, dalla scheda [[icon:chart-co
 1. Apri il modulo → [[icon:chart-column|Risposte]].
 2. Premi [[icon:download|CSV]] tra gli strumenti.
 
+![Gli strumenti delle risposte](img:savforms/answers-tools "La scheda Risposte: i numeri in alto e, tra gli strumenti, CSV e .savfor")
+
 Il file ha il nome del modulo e si apre in SavSpreadsheets, Excel, LibreOffice e altri (UTF-8, quindi gli accenti
 restano):
 

@@ -9,6 +9,8 @@ keywords: anonimo, email, raccogli email, accedi, account, una risposta a person
 Per rispondere non serve un account, a meno che tu non lo chieda. Scegli nella scheda [[icon:settings|Impostazioni]] →
 **Chi risponde**.
 
+![La sezione Chi risponde](img:savforms/who-answers "Impostazioni › Chi risponde: chi ha risposto, solo chi ha un account, una risposta a persona, risposte modificabili")
+
 ## Chi ha risposto
 
 - **Anonime**: le risposte arrivano senza nome né indirizzo.

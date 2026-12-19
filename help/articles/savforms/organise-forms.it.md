@@ -15,6 +15,8 @@ I tuoi moduli sono nella home ([La home di SavForms](help:savforms/home-screen))
 - [[sort]] sopra l’elenco: **Ultima modifica**, **Più recenti prima**, **Titolo**, **Più risposte**. L’ordine resta
   salvato con il tuo account (anche in [[settings]] → **Moduli** → **Ordine dei moduli**).
 
+![L’ordine dei moduli](img:savforms/home-sort-menu "Il menu dell’ordine aperto sopra l’elenco, con le sezioni sul lato")
+
 ## Rinominare un modulo
 
 Aprilo e scrivi nel titolo, nella barra in alto o nella prima scheda del modulo.

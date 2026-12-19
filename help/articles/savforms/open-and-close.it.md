@@ -51,6 +51,8 @@ Scrivi un numero in **Risposte al massimo**: dopo queste, il modulo è completo.
 | [[icon:calendar-clock\|Non ancora aperto]] | Prima di **Apre** |
 | [[icon:ban\|Completo]] | Ha raggiunto **Risposte al massimo** |
 
+![Moduli in stati diversi](img:savforms/form-states "Nella home: moduli aperti, non ancora aperti, scaduti, completi e chiusi, ognuno con la sua etichetta")
+
 Chi apre il link di un modulo chiuso legge **Questo modulo è chiuso**, **Non ancora aperto** o **Questo modulo è
 completo**, oppure le tue parole scritte in **Quando è chiuso** ([Impostazioni di un modulo](help:savforms/form-settings)).
 Se il modulo mostrava i grafici, **Vedi i risultati** resta lì.

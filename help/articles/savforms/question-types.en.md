@@ -40,6 +40,8 @@ The options are written in the question: see [Choices and options](help:savforms
 
 In a grid, **Required** means that every row needs an answer.
 
+![Questions of different kinds](img:savforms/question-kinds "A linear scale, a star rating, a grid and a dropdown, as who answers sees them")
+
 ## Date and time
 
 | Kind | Who answers… |

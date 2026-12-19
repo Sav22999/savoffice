@@ -8,6 +8,8 @@ keywords: pagine, sezioni, nuova pagina, titolo, testo, immagine, foto, didascal
 
 Sotto **Impaginazione**, in **Aggiungi una domanda**, ci sono tre elementi che non sono domande.
 
+![Titolo e testo, immagine e nuova pagina](img:savforms/layout-items "Nell’editor: una scheda Titolo e testo, un’immagine con la didascalia e l’inizio di una nuova pagina")
+
 ## Nuova pagina
 
 [[icon:rows-3|Nuova pagina]] inizia una nuova pagina: chi risponde vede le domande fino a lì, preme **Avanti** e

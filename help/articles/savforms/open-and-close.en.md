@@ -50,6 +50,8 @@ up to 20,000 answers in any case).
 | [[icon:calendar-clock\|Not open yet]] | Before **Opens** |
 | [[icon:ban\|Full]] | It reached **Most answers** |
 
+![Forms in different states](img:savforms/form-states "On the home: forms open, not open yet, ended, full and closed, each with its badge")
+
 Who opens the link of a closed form reads **This form is closed**, **Not open yet** or **This form is full**, or your
 own words set in **When it is closed** ([Settings of a form](help:savforms/form-settings)). If the form showed its
 charts, **See the results** stays there.

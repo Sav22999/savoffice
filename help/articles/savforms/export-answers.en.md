@@ -13,6 +13,8 @@ The answers can leave SavForms whenever you like, from the tab [[icon:chart-colu
 1. Open the form → [[icon:chart-column|Answers]].
 2. Press [[icon:download|CSV]] among the tools.
 
+![The tools of the answers](img:savforms/answers-tools "The Answers tab: the numbers at the top and, among the tools, CSV and .savfor")
+
 The file is named after the form and opens in SavSpreadsheets, Excel, LibreOffice and others (UTF-8, so the accents are
 kept):
 

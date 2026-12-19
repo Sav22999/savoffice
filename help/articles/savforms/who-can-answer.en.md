@@ -9,6 +9,8 @@ keywords: anonymous, email, collect email, sign in, account, one answer per pers
 Nobody needs an account to answer, unless you ask for one. Choose in the tab [[icon:settings|Settings]] → **Who
 answers**.
 
+![The Who answers section](img:savforms/who-answers "Settings › Who answers: who answered, only signed-in people, one answer per person, answers can be changed")
+
 ## Who answered
 
 - **Anonymous**: the answers come without a name or address.
