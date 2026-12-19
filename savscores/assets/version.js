@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.2';
+export const VERSION = '1.0.3';
 
 export const CHANGES = [
+  {
+    v: '1.0.3', date: '2026-12-19', items: [
+      ['The line at the bottom of the editor names the instrument of the selected note even when it has no name of its own', 'La riga in basso nell’editor dice lo strumento della nota selezionata anche quando non ha un nome suo'],
+      ['In dark mode the bars have the same neutral grey as the rest of the app', 'In modalità scura le barre hanno lo stesso grigio neutro del resto dell’app'],
+    ],
+  },
   {
     v: '1.0.2', date: '2026-12-19', items: [
       ['The panels on the right look right: the number fields no longer overlap or go past the edge, the fields in a row line up, the crescendo and diminuendo signs are visible, the jump marks (D.C. al Fine…) fit on one line', 'I pannelli a destra si vedono bene: i campi numerici non si sovrappongono più e non escono dal bordo, i campi sulla stessa riga sono allineati, i segni di crescendo e diminuendo si vedono, i salti (D.C. al Fine…) stanno su una riga'],

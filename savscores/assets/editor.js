@@ -887,7 +887,8 @@ export async function editorScreen(root, id) {
     else if (x) {
       const p = partOf(x.sk), beat = 1 + Math.floor(E.startOf(measures()[x.mi].s[x.sk][x.v], info[x.mi].len, x.ei) / (1920 / info[x.mi].ts[1]));
       const what = x.e.r ? t('rest') + (x.e.d ? ' · ' + t('dur_' + x.e.d) : '') : (sel.ni >= 0 ? nameOf(x.e.n[sel.ni], noteLang()) : x.e.n.map((n) => nameOf(n, noteLang())).join(' ')) + ' · ' + t('dur_' + x.e.d);
-      s = `${t('measure')} ${info[x.mi].num || 1}, ${t('beat')} ${beat} · ${p?.name || ''}${p?.staves.length > 1 ? ' (' + (+x.sk.split('.').pop() + 1) + ')' : ''} · ${t('voice')} ${x.v + 1} · ${what}`;
+      const pn = (p?.name || INSTRUMENT[p?.ins]?.[it ? 2 : 1] || '') + (p?.staves.length > 1 ? ' (' + (+x.sk.split('.').pop() + 1) + ')' : '');
+      s = [`${t('measure')} ${info[x.mi].num || 1}, ${t('beat')} ${beat}`, pn, `${t('voice')} ${x.v + 1}`, what].filter(Boolean).join(' · ');
     } else if (sel?.k === 'range') s = sel.m0 === sel.m1 ? `${t('measure')} ${info[sel.m0]?.num}` : t('measures_sel', { a: info[sel.m0]?.num, b: info[sel.m1]?.num });
     else s = t('st_hint');
     statusLine.textContent = s; statusLine.title = s;
