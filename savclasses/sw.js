@@ -6,9 +6,9 @@
  *   pages, scripts and styles: network first, the kept copy when offline · icons: kept copy first
  */
 importScripts('../assets/savoffice/offline-sw.js');
-const CACHE = 'savclasses-5';
+const CACHE = 'savclasses-6';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
-  ...['account.js', 'app.css', 'app.js', 'changelog.js', 'home.js', 'i18n.js', 'icons.js', 'klass.js', 'options.js', 'post.js', 'shell.js', 'store.js', 'todo.js', 'ui.js', 'version.js', 'work.js'].map((f) => 'assets/' + f)];
+  ...['account.js', 'app.css', 'app.js', 'changelog.js', 'files.js', 'home.js', 'i18n.js', 'icons.js', 'klass.js', 'options.js', 'post.js', 'shell.js', 'store.js', 'todo.js', 'ui.js', 'version.js', 'work.js', 'zip.js'].map((f) => 'assets/' + f)];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => /^savclasses-\d+$/.test(x) && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));

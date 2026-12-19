@@ -10,7 +10,7 @@
  * it. Only an account can use it, never a guest. While it is in testing only the master admins make classes
  * (CREATE_MASTERS_ONLY in lib/bootstrap.php); everybody joins with a code. A class has as many teachers as it needs.
  */
-import { btn, empty, errText, h, primary, put, toast } from './ui.js';
+import { btn, empty, errText, fail, h, primary, put, toast } from './ui.js';
 import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, loadHome } from './store.js';
@@ -39,6 +39,14 @@ async function boot() {
   const next = sessionStorage.getItem('savclasses-next');
   if (S.user?.verified && next) { sessionStorage.removeItem('savclasses-next'); if (/^(#\/?(signin|signup|welcome)?)?$/.test(location.hash)) history.replaceState(null, '', next); }
   addEventListener('hashchange', route);
+  // a .savcla dropped anywhere on the classes (SavOffice.dropOpen), opened from the files of the device (installed app)
+  // or from SavDrive (?savdrive=<id>, given like a file of the device): it becomes a new class
+  window.SavOffice?.dropOpen?.({ accept: '.savcla', fail, when: () => S.user?.verified && S.loaded && S.canCreate && /^(#\/?)?$/.test(location.hash),
+    open: ([f]) => import('./files.js').then((m) => m.openFile(f)) });
+  { const take = async (p) => { const f = p.files?.[0]; if (!f) return; S.pendingFile = await f.getFile(); if (S.user?.verified && S.loaded) import('./files.js').then((m) => m.openPending()); };
+    window.launchQueue?.setConsumer(take);
+    window.SavOffice?.fromDrive?.(take);
+  }
   // Alt+J: join a class · Alt+T: the work to do, from anywhere once signed in
   addEventListener('keydown', (e) => {
     if (e.defaultPrevented || !e.altKey || e.metaKey || e.ctrlKey || !S.user?.verified || document.querySelector('sav-dialog[open]')) return;
@@ -72,6 +80,7 @@ async function route() {
       // the time zone of this browser, for the times in the emails (due moments, reminders)
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (tz && prefs().tz !== tz) setPrefs({ tz }).catch(() => {});
+      if (S.pendingFile) import('./files.js').then((m) => m.openPending()); // a .savcla given before the classes were there
     }
     if (n !== turn) return;
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }

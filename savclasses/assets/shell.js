@@ -15,7 +15,8 @@ let offHome = null; // the listener of the frame on screen (cls-home): one at a 
 /** The big button on top of the side: create a class (who may) or join one. */
 export function newButton() {
   const b = h('sav-button.newb', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', block: true }, t('new')); // as in the other apps: no caret, even though it opens a menu
-  return drop(b, () => [S.canCreate ? ['school', t('create_class'), () => import('./home.js').then((m) => m.classDialog())] : null, ['log-in', t('join_class'), () => import('./home.js').then((m) => m.joinDialog()), { kbd: 'Alt+J' }]], { label: t('new') });
+  return drop(b, () => [S.canCreate ? ['school', t('create_class'), () => import('./home.js').then((m) => m.classDialog())] : null, ['log-in', t('join_class'), () => import('./home.js').then((m) => m.joinDialog()), { kbd: 'Alt+J' }],
+    S.canCreate ? '-' : null, S.canCreate ? ['folder-open', t('cla_open_file'), () => import('./files.js').then((m) => m.openFileDialog())] : null], { label: t('new') });
 }
 
 /** The small square of the colour of a class, in the menus. */

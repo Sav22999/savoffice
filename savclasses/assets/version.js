@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 export const CHANGES = [
+  {
+    v: '0.4.0', date: '2026-12-19', items: [
+      ['.savcla files: a class saved whole (its announcements, assignments and materials with texts, links, files, due dates, points, kinds and times; never its people, their work or grades) and opened again as a new class, from the device, dropped on the classes or from SavDrive', 'File .savcla: una classe salvata per intero (annunci, compiti e materiali con testi, link, file, scadenze, punti, tipi e orari; mai le persone, i loro lavori o i voti) e riaperta come una nuova classe, dal dispositivo, trascinandola sulle classi o da SavDrive'],
+    ],
+  },
   {
     v: '0.3.0', date: '2026-12-19', items: [
       ['A copy for each student: a file of an assignment can be given as a copy, and each student gets their own to change (kept in the SavDrive of the teacher, shared with the student); once handed in or closed, they can only read it', 'Una copia per ogni studente: un file di un compito si può dare in copia, e ogni studente riceve la sua da modificare (nel SavDrive dell’insegnante, condivisa con lo studente); dopo la consegna o la chiusura può solo leggerla'],

@@ -38,5 +38,18 @@
       "short_name": "To do",
       "url": "./#/todo"
     }
-  ]
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/vnd.savclasses.class+zip": [
+          ".savcla"
+        ]
+      }
+    }
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  }
 }

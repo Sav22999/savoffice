@@ -69,6 +69,15 @@ the emails (`mail`), the reminders (`remind`) or the private comments (`talk`) i
   file SavDrive makes, `../savdrive/assets/office.js`). A form of SavForms (a quiz too) is attached as the link to answer
   it, chosen from the forms of the account (`../savforms/api/?r=forms.list`).
 
+## .savcla files
+
+A class saved whole (class menu › Save as a .savcla file; api `cls.export`): a ZIP with `mimetype`
+(`application/vnd.savclasses.class+zip`), `class.json` (the class and its posts: kind, texts, links, due moments, points,
+times, which files are given as a copy) and the files of the posts. Never its people, their work, grades or comments.
+Opened (New › Open a .savcla file, dropped on the classes, an installed app, or from SavDrive with `?savdrive=<id>`) it
+becomes a new class of who opens it (`cls.import`, then each file uploaded again and attached with `cls.attach`); no email
+leaves, and the file is never written back. See `assets/files.js`.
+
 ## Who sees what
 
 All the members of a class see each other's names, the announcements, assignments, materials and public comments. Only

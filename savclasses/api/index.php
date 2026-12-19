@@ -10,6 +10,8 @@
  * Posts:        cls.post, cls.post.delete, cls.pin, cls.comment, cls.comment.delete
  * Work:         cls.work, cls.submit, cls.grade, cls.remind (a reminder to who has not handed in), cls.state (opened or
  *               closed by hand, or back to its times)
+ * .savcla:      cls.export (a class whole, for its file: never its people nor their work), cls.import (a .savcla becomes a
+ *               new class), cls.attach (the files of the file, uploaded again, go to their post)
  * Files:        cls.file.put (POST, the bytes as the body: into the SavDrive of who sends it, lib/drive.php), cls.file (GET),
  *               cls.open (a file to open in its app of SavOffice: its id in SavDrive, shared with who opens it)
  *
@@ -520,6 +522,77 @@ switch ($r) {
         db()->commit();
         profile($u);
         send_json(['ok' => true, 'cid' => $cid]);
+
+    case 'cls.export':
+        // ?cid=: a class as its .savcla keeps it (assets/files.js): the class and every post with its links, files (to be
+        // fetched by the page), times and kind. Never its people, their work, grades or comments. Its teachers
+        $u = reader();
+        [$c] = need_class($u, (string)($_GET['cid'] ?? ''), true);
+        $posts = q('SELECT * FROM ' . t('cls_posts') . ' WHERE class_id = ? ORDER BY created_at, id', [$c['id']])->fetchAll();
+        $files = files_by('post_id', array_map(fn($p) => (int)$p['id'], $posts));
+        send_json(['ok' => true, 'class' => ['name' => $c['name'], 'section' => $c['section'], 'subject' => $c['subject'], 'room' => $c['room'], 'descr' => (string)$c['descr'], 'color' => $c['color']],
+            'posts' => array_map(fn($p) => ['kind' => $p['kind'], 'wtype' => $p['wtype'], 'title' => $p['title'], 'body' => (string)$p['body'], 'topic' => $p['topic'], 'links' => links_out($p['links']),
+                'due' => iso($p['due_at']), 'points' => $p['points'] === null ? null : (int)$p['points'], 'pinned' => (bool)$p['pinned'], 'opens' => iso($p['opens_at']), 'closes' => iso($p['closes_at']),
+                'afterClose' => $p['after_close'], 'created' => iso($p['created_at']),
+                'files' => array_map(fn($f) => ['fid' => $f['fid'], 'name' => $f['name'], 'type' => $f['type'], 'bytes' => $f['bytes'], 'copy' => $f['copy']], $files[(int)$p['id']] ?? [])], $posts)]);
+
+    case 'cls.import':
+        // {class, posts}: a .savcla opened, as a new class of who opens it (its first teacher, with new codes): its posts as
+        // they were (kind, texts, links, due moments, points, times), no email to anybody; the files follow (cls.attach).
+        // Answers {cid, pids} (the pid of each post, in the order of the file)
+        $u = writer();
+        if (!can_create($u)) fail('cls_create_closed', 403);
+        if ((int)q('SELECT COUNT(*) FROM ' . t('cls_classes') . ' WHERE owner_id = ?', [$u['id']])->fetchColumn() >= MAX_CLASSES) fail('cls_too_many', 409);
+        if ((int)q('SELECT COUNT(*) FROM ' . t('cls_members') . ' WHERE user_id = ?', [$u['id']])->fetchColumn() >= MAX_JOINED) fail('cls_too_many', 409);
+        $b = body();
+        $f = class_fields(is_array($b['class'] ?? null) ? $b['class'] : []);
+        $in = array_slice(array_values(array_filter(is_array($b['posts'] ?? null) ? $b['posts'] : [], 'is_array')), 0, MAX_POSTS);
+        $cid = rid(12);
+        db()->beginTransaction();
+        q('INSERT INTO ' . t('cls_classes') . ' (cid, owner_id, name, section, subject, room, descr, color, code, tcode, joining, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?)',
+            [$cid, $u['id'], $f['name'], $f['section'], $f['subject'], $f['room'], $f['descr'], $f['color'], new_code(), new_code(), now_utc(), now_utc()]);
+        $classId = (int)db()->lastInsertId();
+        q('INSERT INTO ' . t('cls_members') . ' (class_id, user_id, role, joined_at) VALUES (?,?,\'teacher\',?)', [$classId, $u['id'], now_utc()]);
+        $pids = [];
+        $n = 0;
+        foreach ($in as $x) {
+            $kind = in_array($x['kind'] ?? '', ['post', 'work', 'material'], true) ? $x['kind'] : 'post';
+            $title = $kind === 'post' ? '' : s($x, 'title', 200);
+            $text = multiline($x, 'body', 60000);
+            if ($kind !== 'post' && $title === '') $title = '…';
+            if ($kind === 'post' && trim($text) === '' && empty($x['links']) && empty($x['files'])) { $pids[] = null; continue; }
+            $work = $kind === 'work';
+            $points = $work && isset($x['points']) && is_numeric($x['points']) ? max(1, min(1000, (int)$x['points'])) : null;
+            $opens = $work ? utc_of($x['opens'] ?? null) : null;
+            $closes = $work ? utc_of($x['closes'] ?? null) : null;
+            if ($opens && $closes && $closes <= $opens) $closes = null;
+            // a due moment already past (or within the day): no reminder for it; a later one gets its reminder as usual
+            $due = $work ? utc_of($x['due'] ?? null) : null;
+            $reminded = $due !== null && $due <= gmdate('Y-m-d H:i:s', time() + 86400) ? now_utc() : null;
+            // the order of the file stays: each post a second after the one before
+            $at = gmdate('Y-m-d H:i:s', time() - count($in) + $n++);
+            $pid = rid(12);
+            q('INSERT INTO ' . t('cls_posts') . ' (pid, class_id, author_id, kind, title, body, topic, links, due_at, points, pinned, wtype, opens_at, closes_at, after_close, reminded_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                [$pid, $classId, $u['id'], $kind, $title, $text, $kind === 'post' ? '' : s($x, 'topic', 80), json_out(links_of($x['links'] ?? [])), $due, $points,
+                 $kind === 'post' && !empty($x['pinned']) ? 1 : 0, $work && in_array($x['wtype'] ?? null, WORK_TYPES, true) ? $x['wtype'] : 'assignment', $opens, $closes,
+                 ($x['afterClose'] ?? '') === 'hidden' ? 'hidden' : 'readonly', $reminded, $at, $at]);
+            $pids[] = $pid;
+        }
+        db()->commit();
+        profile($u);
+        send_json(['ok' => true, 'cid' => $cid, 'pids' => $pids]);
+
+    case 'cls.attach':
+        // {pid, files, copies}: files uploaded by its teacher (still loose) attached to a post, the ones of copies given as a
+        // copy to each student: the files of a .savcla opened (cls.import). The files already there stay
+        $u = writer();
+        $b = body();
+        [$p, $c] = need_post($u, $b['pid'] ?? '', true, true);
+        $list = array_values(array_filter(array_slice(is_array($b['files'] ?? null) ? $b['files'] : [], 0, MAX_FILES), fn($f) => is_string($f) && preg_match('/^[a-f0-9]{32}$/', $f)));
+        if ($list) q('UPDATE ' . t('cls_files') . ' SET post_id = ? WHERE class_id = ? AND owner_id = ? AND post_id IS NULL AND sub_id IS NULL AND fid IN (' . implode(',', array_fill(0, count($list), '?')) . ')', array_merge([$p['id'], $c['id'], $u['id']], $list));
+        $copies = $p['kind'] === 'work' ? array_values(array_intersect($list, is_array($b['copies'] ?? null) ? $b['copies'] : [])) : [];
+        if ($copies) q('UPDATE ' . t('cls_files') . ' SET copy = 1 WHERE post_id = ? AND fid IN (' . implode(',', array_fill(0, count($copies), '?')) . ')', array_merge([$p['id']], $copies));
+        send_json(['ok' => true]);
 
     case 'cls.update':
         // {cid, name, section, subject, room, descr, color}: its teachers
