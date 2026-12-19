@@ -441,7 +441,9 @@ function form_scores(array $p, array $students, array $teacherIds): array
     $sids = array_map(fn($s) => (int)$s['id'], $students);
     $out = [];
     try {
-        $forms = q('SELECT id, title FROM ' . t('form_forms') . ' WHERE fid IN (' . implode(',', array_fill(0, count($ids), '?')) . ') AND user_id IN (' . implode(',', array_fill(0, count($teacherIds), '?')) . ')',
+        static $bin = null; // SavForms 1.1.32+ has a trash: a form in it is left out, as its link is
+        if ($bin === null) $bin = (bool)q('SHOW COLUMNS FROM ' . t('form_forms') . " LIKE 'deleted_at'")->fetch();
+        $forms = q('SELECT id, title FROM ' . t('form_forms') . ' WHERE' . ($bin ? ' deleted_at IS NULL AND' : '') . ' fid IN (' . implode(',', array_fill(0, count($ids), '?')) . ') AND user_id IN (' . implode(',', array_fill(0, count($teacherIds), '?')) . ')',
             array_merge($ids, $teacherIds))->fetchAll();
         foreach ($forms as $f) {
             $rows = q('SELECT user_id, email, score, max_score, updated_at FROM ' . t('form_responses') . ' WHERE form_id = ? AND (user_id IN (' . implode(',', array_fill(0, count($sids), '?')) . ')

@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.13';
+export const VERSION = '0.5.14';
 
 export const CHANGES = [
+  {
+    v: '0.5.14', date: '2026-12-19', items: [
+      ['The scores of a form in the SavForms trash are no longer shown', 'I punteggi di un modulo nel cestino di SavForms non vengono più mostrati'],
+    ],
+  },
   {
     v: '0.5.13', date: '2026-12-19', items: [
       ['Join a class is a whole button under the sections, and next to New on phones, at the same height', 'Partecipa a una classe è un pulsante intero sotto le sezioni, e accanto a Nuovo sul telefono, alla stessa altezza'],
