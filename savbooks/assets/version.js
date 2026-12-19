@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.38';
+export const VERSION = '1.1.39';
 
 export const CHANGES = [
+  {
+    v: '1.1.39', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Duplicate», «Move to the trash», «Empty the trash»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («e l’», «informativa sulla privacy», «Invia il link»…)'],
+    ],
+  },
   {
     v: '1.1.38', date: '2026-12-19', items: [
       ['In justified text the lines after a line break no longer start with a space; the title and the subtitle are no longer justified', 'Nel testo giustificato le righe dopo un a capo non cominciano più con uno spazio; titolo e sottotitolo non sono più giustificati'],
