@@ -82,7 +82,7 @@ change_password|Change password|Cambia password
 check_mail|Check your email|Controlla la tua email
 choose_picture|Choose a picture|Scegli un’immagine
 choose_video|Choose a video|Scegli un video
-clear_format|Clear formatting|Togli formattazione
+clear_format|Clear formatting|Cancella formattazione
 close|Close|Chiudi
 color|Colour|Colore
 comment|Comment|Commento
@@ -94,7 +94,7 @@ copy|Copy|Copia
 cut|Cut|Taglia
 paste|Paste|Incolla
 paste_keys|The browser did not let the clipboard be read from here, and nothing copied in SavOffice is kept: press {k}.|Il browser non ha lasciato leggere gli appunti da qui, e non c’è nulla di copiato in SavOffice: premi {k}.
-copy_link|Copy link|Copia link
+copy_link|Copy the link|Copia il link
 copy_manual|Copy this:|Copia questo:
 copy_of|Copy of {title}|Copia di {title}
 corners|Round corners|Angoli arrotondati
@@ -117,7 +117,7 @@ delete_account_t|The account is the same in every app of SavOffice: deleting it 
 delete_comment_t|The comment and its replies are deleted.|Il commento e le sue risposte vengono eliminati.
 delete_folder|Delete folder|Elimina cartella
 delete_folder_t|“{name}” is deleted; the presentations inside move one level up.|“{name}” viene eliminata; le presentazioni dentro salgono di un livello.
-delete_forever|Delete for good|Elimina per sempre
+delete_forever|Delete forever|Elimina per sempre
 delete_forever_t|“{title}” is deleted for good. This cannot be undone.|“{title}” viene eliminata per sempre. Non si può annullare.
 delete_note_t|This note is deleted for good.|Questa nota viene eliminata per sempre.
 delete_picture|Delete picture|Elimina immagine
@@ -318,7 +318,7 @@ look_app|Look|Aspetto
 loop|Start again at the end|Ricomincia alla fine
 mail_comments|Tell me by email about new comments|Avvisami via email dei nuovi commenti
 mail_share|Tell me by email when someone shares a presentation with me|Avvisami via email quando qualcuno condivide una presentazione con me
-make_copy|Make a copy|Crea una copia
+make_copy|Duplicate|Duplica
 make_template|Use as a template|Usa come modello
 mask|Cut into a shape|Ritaglia in una forma
 media|Media|Media
@@ -328,7 +328,7 @@ more_results|More|Altri
 move|Move|Sposta
 move_down|Move down|Sposta giù
 move_to|Move to…|Sposta in…
-move_trash|Move to trash|Sposta nel cestino
+move_trash|Move to the trash|Sposta nel cestino
 move_up|Move up|Sposta su
 moved|Moved|Spostata
 my_decks|My presentations|Le mie presentazioni
@@ -456,7 +456,7 @@ rotate|Rotate|Ruota
 save|Save|Salva
 saved|Saved|Salvato
 saved_all|Saved|Salvato
-saving|Saving…|Salvo…
+saving|Saving…|Salvataggio…
 search_decks|Search your presentations|Cerca tra le tue presentazioni
 search_hint|Search in English for more results.|Cerca in inglese per avere più risultati.
 search_images|Search pictures|Cerca immagini
@@ -656,7 +656,7 @@ ct_hbar|Bars|Barre
 ct_line|Lines|Linee
 ct_pie|Pie|Torta
 data|Data|Dati
-empty_starred|No favourites yet|Ancora nessun preferito
+empty_starred|Nothing starred yet|Ancora nessun preferito
 empty_starred_t|Press the star of a presentation to find it here.|Premi la stella di una presentazione per ritrovarla qui.
 find|Find|Trova
 find_replace|Find and replace|Trova e sostituisci
@@ -737,7 +737,7 @@ save_version|Save a version|Salva una versione
 search_icons|Search icons|Cerca icone
 series|Series|Serie
 show_values|Values|Valori
-starred|Favourites|Preferiti
+starred|Starred|Preferiti
 star|Star|Aggiungi ai preferiti
 unstar|Unstar|Togli dai preferiti
 style_copied|Style copied|Stile copiato

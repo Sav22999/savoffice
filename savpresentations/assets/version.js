@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.32';
+export const VERSION = '1.2.33';
 
 export const CHANGES = [
+  {
+    v: '1.2.33', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Copy the link», «Delete forever», «Duplicate»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Cancella formattazione», «Copia il link», «Duplica»…)'],
+    ],
+  },
   {
     v: '1.2.32', date: '2026-12-19', items: [
       ['Format › Text style: Lines, Letters and Margin fit the panel side by side (Letters stuck out of it, with no gap); the same for Position', 'Formato › Stile del testo: Righe, Lettere e Margine stanno affiancati nel pannello (Lettere ne usciva, senza spazio in mezzo); lo stesso per Posizione'],
