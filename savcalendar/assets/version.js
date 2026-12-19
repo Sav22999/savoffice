@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.26';
+export const VERSION = '1.5.27';
 
 export const CHANGES = [
+  {
+    v: '1.5.27', date: '2026-12-19', items: [
+      ['Texts left over from an older version removed from the translations (nothing changes on screen)', 'Testi rimasti da una versione precedente tolti dalle traduzioni (sullo schermo non cambia nulla)'],
+    ],
+  },
   {
     v: '1.5.26', date: '2026-12-19', items: [
       ['The layers of SavClasses and SavTrackers have the new colours of the two apps (green and plum)', 'I livelli di SavClasses e SavTrackers hanno i nuovi colori delle due app (verde e prugna)'],
