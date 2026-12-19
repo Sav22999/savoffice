@@ -180,7 +180,7 @@ const T = {
   untitled: ['Untitled form', 'Modulo senza titolo'],
   new_form: ['New form', 'Nuovo modulo'],
   start_new: ['Start a form', 'Inizia un modulo'],
-  your_forms: ['My forms', 'I miei moduli'],
+  your_forms: ['My forms', 'I miei moduli'], your_forms_s: ['Forms', 'Moduli'],
   new_l: ['New', 'Nuovo'], all_templates: ['All templates', 'Tutti i modelli'], recent: ['Recent', 'Recenti'], form_name: ['Name of the form', 'Nome del modulo'],
   models_l: ['Templates', 'Modelli'], new_answers: ['new answers', 'nuove risposte'], results_for: ['Results for “{q}”', 'Risultati per «{q}»'],
   search_forms: ['Search forms', 'Cerca moduli'],
@@ -580,5 +580,5 @@ export function when(iso) {
   if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
   if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
   if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString((lang === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }

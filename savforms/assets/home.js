@@ -114,7 +114,7 @@ export function newForm() {
 
 /** The sections of the home (filters of the same page), in their own order; Recent is not pinned at first (SavOffice.home). */
 export const sections = () => [['all', 'your_forms', 'layout-grid'], ['recent', 'recent', 'clock'], ['open', 'f_open', 'door-open'], ['closed', 'f_closed', 'door-closed'], ['starred', 'f_starred', 'star'], ['archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash']]
-  .map(([id, k, icon]) => ({ id, icon, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
+  .map(([id, k, icon]) => ({ id, icon, label: t(k), short: id === 'all' ? t('your_forms_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 
 export function homeScreen(root, wantNew = false) {
   let filter = 'all', query = '';
@@ -129,7 +129,7 @@ export function homeScreen(root, wantNew = false) {
   // phones and tablets: the pinned sections in the bar at the bottom of SavOffice, the others under "More" (the menu on the side is left out)
   const bottom = () => {
     const b = HOME ? HOME.bar('savforms', defs) : { defs, max: 5 };
-    return window.SavOffice?.bottomNav?.({ label: t('your_forms'), current: filter, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, run: () => { filter = d.id; draw(); } })) });
+    return window.SavOffice?.bottomNav?.({ label: t('your_forms'), current: filter, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, run: () => { filter = d.id; draw(); } })) });
   };
   let bnav = bottom();
 

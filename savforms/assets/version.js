@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.32';
+export const VERSION = '1.1.33';
 
 export const CHANGES = [
+  {
+    v: '1.1.33', date: '2026-12-19', items: [
+      ['Forms in short on phones; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Moduli in breve sul telefono; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.1.32', date: '2026-12-19', items: [
       ['Trash: forms go to the trash for 30 days, with Undo, Restore and Delete forever; a trashed form\'s link takes no answers until it is restored', 'Cestino: i moduli restano nel cestino 30 giorni, con Annulla, Ripristina ed Elimina per sempre; il link di un modulo nel cestino non accetta risposte finché non lo ripristini'],
