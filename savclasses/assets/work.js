@@ -24,7 +24,7 @@ export async function workScreen(root, pid, sid) {
   const k = await api('cls.get', null, { cid: c.cid }); // the class around it: the classwork on the left, the bar
   const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
   // the menu of the assignment (teachers), also in the search of actions (⌘J)
-  const workItems = [['pencil', t('edit'), () => postDialog(c, 'work', p, k.topics || [], reload)], ...stateItems(p, reload), '-', ['trash-2', t('delete'), async () => { if (!(await confirm(t('del_post_q'), t('del_work_t'), t('delete')))) return; await api('cls.post.delete', { pid }); go('#/c/' + c.cid + '/work'); }, { danger: true }]];
+  const workItems = [['pencil', t('edit'), () => postDialog(c, 'work', p, k.topics || [], reload)], ...stateItems(p, reload), '-', ['trash', t('delete'), async () => { if (!(await confirm(t('del_post_q'), t('del_work_t'), t('delete')))) return; await api('cls.post.delete', { pid }); go('#/c/' + c.cid + '/work'); }, { danger: true }]];
   const info = h('div.winfo',
     h('div.whead', h('span.pic.work', kindIcon('work', p.wtype)), h('div.ptx', h('h1', p.title), meta(p)), h('span.spacer'),
       teacher && !ro ? dropBtn('more-vertical', t('more'), workItems, { placement: 'bottom-end', caret: false }) : null),

@@ -148,7 +148,7 @@ export function attachBox(cid, files = [], links = [], cls = null, o = {}) {
 /** A comment: who, when, the words; × for who wrote it and for the teachers. */
 function comment(k, ondelete) {
   return h('div.cmt', who({ name: k.by, picture: k.picture }, 28), h('div.cmtb', h('div.cmth', h('b', k.by), h('small.muted', when(k.at))), h('p', k.body)),
-    k.canDelete ? iconBtn('trash-2', t('delete'), async () => { if (!(await confirm(t('del_comment_q'), t('del_comment_t'), t('delete')))) return; await api('cls.comment.delete', { id: k.id }); ondelete(); }) : null);
+    k.canDelete ? iconBtn('trash', t('delete'), async () => { if (!(await confirm(t('del_comment_q'), t('del_comment_t'), t('delete')))) return; await api('cls.comment.delete', { id: k.id }); ondelete(); }) : null);
 }
 
 /**

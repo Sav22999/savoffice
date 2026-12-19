@@ -59,7 +59,7 @@ function cardMenu(c) {
     // the owner leaves from the class itself, where it sees whether another teacher stays
     c.mine ? null : ['log-out', t('leave_class'), async () => { if (!(await confirm(t('leave_q'), t('leave_t'), t('leave_class')))) return; await api('cls.leave', { cid }); reload(); }, { danger: true }],
     c.mine ? '-' : null,
-    c.mine ? ['trash-2', t('delete_class'), () => import('./klass.js').then((m) => m.deleteClass(c)), { danger: true }] : null,
+    c.mine ? ['trash', t('delete_class'), () => import('./klass.js').then((m) => m.deleteClass(c)), { danger: true }] : null,
   ].filter(Boolean).filter((x, k, a) => !(x === '-' && (!a[k - 1] || a[k - 1] === '-' || k === a.length - 1)));
 }
 

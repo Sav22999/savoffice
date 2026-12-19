@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.6';
+export const VERSION = '0.5.7';
 
 export const CHANGES = [
+  {
+    v: '0.5.7', date: '2026-12-19', items: [
+      ['Delete has the same bin icon as in the other apps', 'Elimina ha la stessa icona del cestino delle altre app'],
+    ],
+  },
   {
     v: '0.5.6', date: '2026-12-19', items: [
       ['Create is no longer in the bar on top, which keeps Invite only, as Share in the editors: it is on top of the classwork (as Add a question in SavForms) and, as «+ New» in the side panel of the other apps, at the bottom of the classwork panel on the left; both open every type of work, an announcement, a material', 'Crea non è più nella barra in alto, che tiene solo Invita, come Condividi negli editor: è in cima ai lavori del corso (come Aggiungi una domanda in SavForms) e, come «+ Nuovo» nel pannello laterale delle altre app, in fondo al pannello dei lavori a sinistra; tutti e due aprono ogni tipo di lavoro, un annuncio, un materiale'],

@@ -47,7 +47,7 @@ export async function classScreen(root, cid, tab) {
       ['pencil', t('edit'), () => write(p.kind, p)],
       ...stateItems(p, reload),
       '-',
-      ['trash-2', t('delete'), () => deletePost(p, reload), { danger: true }],
+      ['trash', t('delete'), () => deletePost(p, reload), { danger: true }],
     ], { placement: 'bottom-end', caret: false }) : null;
     if (p.kind !== 'post') {
       // an assignment or a material: one line in the stream, the whole of it on its own page (or in Classwork)
@@ -72,7 +72,7 @@ export async function classScreen(root, cid, tab) {
     const open = p.kind === 'work' ? () => go('#/w/' + p.pid) : () => material(p);
     return h('div.wrow', h('button.wmain', { type: 'button', onclick: open }, h('span.pic', { class: p.kind }, kindIcon(p.kind, p.wtype)), h('span.ptx', h('b', p.title), h('small.muted', p.kind === 'work' ? (p.due ? t('due_on', { when: moment(p.due) }) : t('no_due')) : t('posted_on', { when: when(p.created) })))),
       workState(p), counts, !teacher && p.kind === 'work' ? stateBadge(p.mine, p.points) : null,
-      teacher && !ro ? dropBtn('more-vertical', t('more'), [['pencil', t('edit'), () => write(p.kind, p)], ...stateItems(p, reload), '-', ['trash-2', t('delete'), () => deletePost(p, reload), { danger: true }]], { placement: 'bottom-end', caret: false }) : null);
+      teacher && !ro ? dropBtn('more-vertical', t('more'), [['pencil', t('edit'), () => write(p.kind, p)], ...stateItems(p, reload), '-', ['trash', t('delete'), () => deletePost(p, reload), { danger: true }]], { placement: 'bottom-end', caret: false }) : null);
   };
   const material = (p) => {
     const d = h('sav-dialog', { label: p.title, style: '--width:min(40rem, calc(100vw - 2rem))', 'sheet-on-mobile': true }, meta(p), p.body ? h('div.pbody', p.body) : null, attList(p.files, p.links), h('h3.csub', t('class_comments')), comments(p.pid, p.comments, { open: true, readOnly: ro }));
@@ -171,7 +171,7 @@ export function classSpace(root, r, o = {}) {
     c.mine ? [c.archived ? 'archive-restore' : 'archive', t(c.archived ? 'unarchive' : 'archive'), async () => { if (!c.archived && !(await confirm(t('archive_q'), t('archive_t'), t('archive'), false))) return; await api('cls.archive', { cid, on: !c.archived }); await loadHome(); reload(); }] : null,
     !c.mine || teachers.length > 1 ? ['log-out', t('leave_class'), async () => { if (!(await confirm(t('leave_q'), t(c.mine ? 'leave_owner_t' : 'leave_t'), t('leave_class')))) return; await api('cls.leave', { cid }); await loadHome(); go('#/'); }, { danger: true }] : null,
     c.mine ? '-' : null,
-    c.mine ? ['trash-2', t('delete_class'), () => deleteClass(c), { danger: true }] : null,
+    c.mine ? ['trash', t('delete_class'), () => deleteClass(c), { danger: true }] : null,
   ].filter((x, k, a) => !(x === '-' && (!a[k - 1] || a[k - 1] === '-')));
   const classMenu = dropBtn('more-vertical', t('class_settings'), menuItems, { placement: 'bottom-end', appearance: 'ghost', caret: false });
   // Create: no longer in the bar (as in the editors, the bar keeps Invite only); on top of the classwork and, as «+ New»,
