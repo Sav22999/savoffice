@@ -73,6 +73,28 @@ export async function compressPdf(file, level, { onProgress, onStage } = {}) {
     }
   }
 
+  /** ASCII85 (Adobe: optional <~, ends at ~>, z for four zeros) to bytes; null when it is not valid. */
+  function fromA85(b) {
+    const s = new TextDecoder('latin1').decode(b).replace(/^\s*<~/, '').replace(/~>[\s\S]*$/, '').replace(/\s+/g, '');
+    const out = [];
+    let n = 0, k = 0;
+    for (const chr of s) {
+      if (chr === 'z' && k === 0) { out.push(0, 0, 0, 0); continue; }
+      const c = chr.charCodeAt(0) - 33;
+      if (c < 0 || c > 84) return null;
+      n = n * 85 + c;
+      if (++k === 5) { out.push((n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255); n = 0; k = 0; }
+    }
+    if (k) { const pad = 5 - k; for (let i = 0; i < pad; i++) n = n * 85 + 84; const t4 = [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]; out.push(...t4.slice(0, 4 - pad)); }
+    return new Uint8Array(out);
+  }
+  /** ASCIIHex (ends at >) to bytes. */
+  function fromHex(b) {
+    const s = new TextDecoder('latin1').decode(b).replace(/>[\s\S]*$/, '').replace(/[^0-9a-f]/gi, '');
+    const out = new Uint8Array(Math.ceil(s.length / 2));
+    for (let i = 0; i < out.length; i++) out[i] = parseInt((s.slice(i * 2, i * 2 + 2) + '0').slice(0, 2), 16);
+    return out;
+  }
   async function rewriteImage(ref, o) {
     const d = o.dict;
     if (d.lookup(N('ImageMask')) === PDFBool.True || d.has(N('Decode')) || d.lookup(N('Mask')) instanceof PDFArray) return;
@@ -81,7 +103,15 @@ export async function compressPdf(file, level, { onProgress, onStage } = {}) {
     if (w < 16 || h < 16) return;
     let filters = d.lookup(N('Filter'));
     filters = filters instanceof PDFArray ? filters.asArray().map((f) => ctx.lookup(f)) : filters ? [filters] : [];
+    // ASCII85 or ASCIIHex in front of the real filter (some programs write the pictures of a scan so): undone first
+    let data = o.contents, parms = d.lookup(N('DecodeParms'));
+    while (filters.length > 1 && (filters[0] === N('ASCII85Decode') || filters[0] === N('ASCIIHexDecode'))) {
+      data = filters[0] === N('ASCII85Decode') ? fromA85(data) : fromHex(data);
+      if (!data) return;
+      filters.shift();
+    }
     if (filters.length !== 1) return;
+    if (parms instanceof PDFArray) parms = ctx.lookup(parms.get(parms.size() - 1)); // the parameters of the last filter
     // the colours: RGB or grey (directly, or by an ICC profile of 3 or 1 components)
     const cs = d.lookup(N('ColorSpace'));
     let ch = 0;
@@ -90,12 +120,12 @@ export async function compressPdf(file, level, { onProgress, onStage } = {}) {
     else if (cs instanceof PDFArray && ctx.lookup(cs.get(0)) === N('ICCBased')) { const icc = ctx.lookup(cs.get(1)); ch = icc instanceof PDFRawStream ? num(icc.dict.lookup(N('N'))) : 0; if (ch !== 1 && ch !== 3) ch = 0; }
     if (!ch) return;
     let bitmap;
-    if (filters[0] === N('DCTDecode')) bitmap = await createImageBitmap(new Blob([o.contents], { type: 'image/jpeg' }));
+    if (filters[0] === N('DCTDecode')) bitmap = await createImageBitmap(new Blob([data], { type: 'image/jpeg' }));
     else if (filters[0] === N('FlateDecode')) {
-      const parms = d.lookup(N('DecodeParms')), pred = parms instanceof PDFDict ? num(parms.lookup(N('Predictor'))) : 0;
+      const pred = parms instanceof PDFDict ? num(parms.lookup(N('Predictor'))) : 0;
       if (pred && pred < 10) return; // TIFF predictor: rare, left alone
       if (parms instanceof PDFDict && (num(parms.lookup(N('Colors'))) || ch) !== ch) return;
-      const px = unpredict(await inflate(o.contents), w, ch, pred);
+      const px = unpredict(await inflate(data), w, ch, pred);
       if (px.length < w * h * ch) return;
       const rgba = new Uint8ClampedArray(w * h * 4);
       for (let i = 0, j = 0; i < w * h; i++, j += ch) {

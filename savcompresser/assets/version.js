@@ -1,7 +1,12 @@
 /** The version of SavCompresser (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.10';
+export const VERSION = '1.0.11';
 
 export const CHANGES = [
+  {
+    v: '1.0.11', date: '2026-12-19', items: [
+      ['PDF: the pictures written with ASCII85 or ASCIIHex in front of JPEG or Flate (some scans) are made smaller too, instead of being kept as they were', 'PDF: anche le immagini scritte con ASCII85 o ASCIIHex davanti a JPEG o Flate (alcune scansioni) vengono rimpicciolite, invece di restare com’erano'],
+    ],
+  },
   {
     v: '1.0.10', date: '2026-12-19', items: [
       ['The tools file is kept for offline use', 'Il file degli strumenti è tenuto per l\'uso offline'],
