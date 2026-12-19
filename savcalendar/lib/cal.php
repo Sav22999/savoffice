@@ -529,10 +529,20 @@ function invite_items(array $u, string $from, string $to, array $prefs): array
 function in_trackers(int $uid): bool
 {
     try {
-        foreach (q('SELECT fields, settings FROM ' . t('tracker_trackers') . ' WHERE owner_id = ? LIMIT 200', [$uid])->fetchAll() as $r) if (tracker_date_field($r)) return true;
+        foreach (q('SELECT fields, settings FROM ' . t('tracker_trackers') . ' WHERE owner_id = ?' . trk_alive() . ' LIMIT 200', [$uid])->fetchAll() as $r) if (tracker_date_field($r)) return true;
     } catch (PDOException $e) {
     }
     return false;
+}
+
+/** " AND deleted_at IS NULL" once SavTrackers has its trash (schema 2: trackers and items in the trash are left out), else ''. */
+function trk_alive(string $alias = ''): string
+{
+    static $has = null;
+    if ($has === null) {
+        try { $has = (bool)q('SHOW COLUMNS FROM ' . t('tracker_items') . " LIKE 'deleted_at'")->fetch(); } catch (PDOException $e) { $has = false; }
+    }
+    return $has ? ' AND ' . $alias . 'deleted_at IS NULL' : '';
 }
 
 /** The field of a tracker that dates its items: the one chosen in its settings, else its first date or period. [key, type] or null. */
@@ -547,7 +557,8 @@ function tracker_date_field(array $tr): ?array
 }
 
 /**
- * The items of the trackers of the account in SavTrackers (the same database: its tables sch_tracker_*) in [from, to):
+ * The items of the trackers of the account in SavTrackers (the same database: its tables sch_tracker_*; not those in its
+ * trash, nor the items of a tracker in the trash) in [from, to):
  * each on the date of its tracker (a day, or a period over its days), whole days, in the colour of the tracker. Only the
  * date is read from each item (JSON_EXTRACT; the whole item where the database cannot). Read-only here, never in the
  * feed. [] when SavTrackers never ran on this database.
@@ -557,7 +568,7 @@ function tracker_items(array $u, string $from, string $to, array $prefs): array
     if (($prefs['trackers'] ?? true) === false) return [];
     $app = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savtrackers/';
     try {
-        $trackers = q('SELECT id, tkid, name, icon, color, fields, settings FROM ' . t('tracker_trackers') . ' WHERE owner_id = ? LIMIT 200', [$u['id']])->fetchAll();
+        $trackers = q('SELECT id, tkid, name, icon, color, fields, settings FROM ' . t('tracker_trackers') . ' WHERE owner_id = ?' . trk_alive() . ' LIMIT 200', [$u['id']])->fetchAll();
     } catch (PDOException $e) {
         return [];
     }
@@ -568,10 +579,10 @@ function tracker_items(array $u, string $from, string $to, array $prefs): array
         if (!($df = tracker_date_field($tr))) continue;
         [$k, $type] = $df;
         try {
-            $rows = q('SELECT iid, title, JSON_EXTRACT(data, ?) AS v FROM ' . t('tracker_items') . ' WHERE tracker_id = ? AND JSON_EXTRACT(data, ?) IS NOT NULL LIMIT 5000', ['$."' . $k . '"', $tr['id'], '$."' . $k . '"'])->fetchAll();
+            $rows = q('SELECT iid, title, JSON_EXTRACT(data, ?) AS v FROM ' . t('tracker_items') . ' WHERE tracker_id = ?' . trk_alive() . ' AND JSON_EXTRACT(data, ?) IS NOT NULL LIMIT 5000', ['$."' . $k . '"', $tr['id'], '$."' . $k . '"'])->fetchAll();
         } catch (PDOException $e) {
             $rows = array_map(fn($r) => ['iid' => $r['iid'], 'title' => $r['title'], 'v' => json_encode((json_decode((string)$r['data'], true) ?: [])[$k] ?? null)],
-                q('SELECT iid, title, data FROM ' . t('tracker_items') . ' WHERE tracker_id = ? LIMIT 5000', [$tr['id']])->fetchAll());
+                q('SELECT iid, title, data FROM ' . t('tracker_items') . ' WHERE tracker_id = ?' . trk_alive() . ' LIMIT 5000', [$tr['id']])->fetchAll());
         }
         $color = preg_match('/^#[0-9a-f]{6}$/i', (string)$tr['color']) ? $tr['color'] : '#a8284f';
         foreach ($rows as $r) {

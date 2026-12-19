@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.30';
+export const VERSION = '1.5.31';
 
 export const CHANGES = [
+  {
+    v: '1.5.31', date: '2026-12-19', items: [
+      ['Trackers and items in the trash of SavTrackers are left out of the calendar', 'I tracker e gli elementi nel cestino di SavTrackers non compaiono nel calendario'],
+    ],
+  },
   {
     v: '1.5.30', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Unstar»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Preferiti», «Aggiungi ai preferiti», «Togli dai preferiti»…)'],
