@@ -25,7 +25,7 @@ import { driveRename, linkedDriveId } from './drive.js';
 import { VIEW_DEF, VIEW_ITEMS, barEl, barList, canCustomise, customiseLabel, toolsDialog } from './bars.js';
 import { filledBytes, flatBytes, formInfo, formLayer } from './forms.js';
 import { setupNotes } from './notes.js';
-import { TOOLS, runTool, toolsDialog as pdfTools } from './tools.js';
+import { TOOLS, mb, runTool, toolsDialog as pdfTools } from './tools.js';
 
 const ZOOMS = [10, 25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500];
 const GAP = 12;                // between the pages (CSS pixels)
@@ -857,7 +857,7 @@ export async function viewerScreen(root, id) {
       const prot = L ? [lockName(L), t(L.pw ? 'lock_pw' : 'lock_free'), no.length ? t('lock_limits', { what: no.join(', ').toLowerCase() }) : null].filter(Boolean).join(' · ') : locked ? t('yes') : null;
       const row = (k, v) => (v ? h('div.orow', h('div.orow-t', h('b', k)), h('div.orow-c', h('span', String(v)))) : null);
       const date = (s) => { const x = /^D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?/.exec(s || ''); return x ? new Date(+x[1], (+x[2] || 1) - 1, +x[3] || 1, +x[4] || 0, +x[5] || 0).toLocaleString() : ''; };
-      dialog({ title: t('properties'), width: '30rem', body: h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', row(t('file_name'), V.name), row(t('pages'), V.n), row(t('size'), (out.length / 1048576).toFixed(2) + ' MB'), row(t('doc_title'), m?.Title), row(t('author'), m?.Author), row(t('subject'), m?.Subject), row(t('creator'), m?.Creator), row(t('producer'), m?.Producer), row(t('created'), date(m?.CreationDate)), row(t('modified'), date(m?.ModDate)), row(t('pdf_version'), m?.PDFFormatVersion), row(t('protected'), prot))), actions: [{ label: t('close') }] });
+      dialog({ title: t('properties'), width: '30rem', body: h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', row(t('file_name'), V.name), row(t('pages'), V.n), row(t('size'), mb(out.length, 2)), row(t('doc_title'), m?.Title), row(t('author'), m?.Author), row(t('subject'), m?.Subject), row(t('creator'), m?.Creator), row(t('producer'), m?.Producer), row(t('created'), date(m?.CreationDate)), row(t('modified'), date(m?.ModDate)), row(t('pdf_version'), m?.PDFFormatVersion), row(t('protected'), prot))), actions: [{ label: t('close') }] });
     }).catch(fail);
   }
 

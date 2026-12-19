@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.26';
+export const VERSION = '1.0.27';
 
 export const CHANGES = [
+  {
+    v: '1.0.27', date: '2026-12-19', items: [
+      ['Properties: the size in KB or MB, with a comma in Italian; the sizes of Compress too', 'Proprietà: la dimensione in KB o MB, con la virgola in italiano; anche le dimensioni di Comprimi'],
+    ],
+  },
   {
     v: '1.0.26', date: '2026-12-19', items: [
       ['«Send in SavChats» in the File menu of a PDF: the PDF as it is now opens in SavChats, in testing, where you choose the chat', '«Invia in SavChats» nel menu File di un PDF: il PDF com’è adesso si apre in SavChats, in prova, dove scegli la chat'],

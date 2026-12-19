@@ -12,7 +12,7 @@
 import { btn, dialog, h, icon, mobile, put, select, tile, toast, unToast } from './ui.js';
 import { frame } from './shell.js';
 import { commands, go } from './account.js';
-import { t } from './i18n.js';
+import { getLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { openDoc, pdfLib } from './engine.js';
 import { bytesOf, download, fromImages, openFile, pdfName, pickFiles, sealed, unlocked } from './files.js';
@@ -49,7 +49,8 @@ async function inClear(list) {
 const one = async (title) => inClear(CUR ? [CUR] : (await choosePdfs({ title })) || []);
 
 const base = (n) => String(n || 'document').replace(/\.(pdf|savpdf)$/i, '');
-const mb = (n) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`);
+/** A size in KB or MB, with the decimal comma in Italian. */
+export const mb = (n, digits = 1) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits })} MB`);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sayClear = () => { if (WAS_LOCKED) toast(t('tl_in_clear'), 'neutral', { duration: 9000 }); };
 const newPdf = async (bytes, name) => { const f = await openFile(new File([bytes], pdfName(name), { type: 'application/pdf' }), { from: 'new' }); sayClear(); return f; };
