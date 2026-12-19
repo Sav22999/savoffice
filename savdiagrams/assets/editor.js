@@ -821,6 +821,7 @@ export async function editorScreen(root, id) {
     svg.dataset.tool = k;
     hover = null;
     drawOverlay();
+    buildProps(); // the hint of a shape tool or of the connector
   }
 
   // ---------------------------------------------------------------- the library and the tools

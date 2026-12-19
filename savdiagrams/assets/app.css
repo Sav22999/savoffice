@@ -188,7 +188,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .fsel { width: 9.5rem; } .fssel { width: 5rem; }
 .zoom { right: max(.6rem, env(safe-area-inset-right)); bottom: max(.8rem, env(safe-area-inset-bottom)); padding: .25rem; }
 .zoom .zl { min-width: 3.6rem; font-variant-numeric: tabular-nums; }
-.look { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .look sav-range { width: 100%; } .look .prow { justify-content: space-between; } .look .flabel { margin: .2rem 0 -.2rem; }
+.look { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .look sav-radio-group::part(base) { flex-wrap: wrap; overflow: visible; } /* every head in sight, on two rows if needed */ .look sav-range { width: 100%; } .look .prow { justify-content: space-between; } .look .flabel { margin: .2rem 0 -.2rem; }
 .ted { position: absolute; z-index: 4; margin: 0; padding: 0; border: 0; outline: 1.5px dashed var(--sav-color-primary); outline-offset: 4px; background: transparent; resize: none; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 1em; }
 .ted.note { outline-offset: 0; border-radius: 3px; box-shadow: 0 3px 8px rgb(0 0 0 / .18); white-space: pre-wrap; }
 .kbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.4rem; } .kbs .muted { grid-column: 1 / -1; margin-top: .6rem; }
@@ -253,7 +253,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .minimap svg { display: block; } .minimap .mview { fill: color-mix(in oklab, var(--sav-color-primary) 14%, transparent); stroke: var(--sav-color-primary); }
 .tplp { background: #fff; } .tplp svg { display: block; } .tplp.wbp { display: grid; place-items: center; background: var(--sav-color-surface-2); }
 .cthumb .thumbw > sav-icon { font-size: 2.2rem; color: var(--sav-color-primary); opacity: .5; }
-.bpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .7rem; max-height: 55vh; overflow: auto; padding: 4px; min-height: 6rem; } .bpick .thumbw { aspect-ratio: 16 / 10; height: auto; border-bottom: 1px solid var(--sav-color-border); }
+.bpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .7rem; max-height: 55vh; overflow: auto; padding: 4px; min-height: 6rem; } .bpick .thumbw { aspect-ratio: 16 / 10; height: auto; min-height: 0; overflow: hidden; border-bottom: 1px solid var(--sav-color-border); } /* a tall board stays in its box: the title is never pushed out */
 @media (max-width: 900px) { .minimap { width: 150px; height: 100px; } }
 @media (max-width: 640px) {
   .minimap { display: none; }
