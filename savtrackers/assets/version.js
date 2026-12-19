@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
 
 export const CHANGES = [
+  {
+    v: '0.1.2', date: '2026-12-19', items: [
+      ['The items with a date show in SavCalendar by themselves (a layer of their own there), and an item opens in SavDocuments as a document, with its lists and the table of its days', 'Gli elementi con una data compaiono da soli in SavCalendar (lì hanno un livello tutto loro), e un elemento si apre in SavDocuments come documento, con i suoi elenchi e la tabella dei giorni'],
+    ],
+  },
   {
     v: '0.1.1', date: '2026-12-19', items: [
       ['A .savtra backup kept in SavDrive opens in SavTrackers with a press, and becomes a new tracker with its photos', 'Un backup .savtra salvato in SavDrive si apre in SavTrackers con un tocco e diventa un nuovo tracker con le sue foto'],

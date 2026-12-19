@@ -263,6 +263,7 @@ const T = {
   tasks_done: ["{n} items in a new list of SavTasks","{n} voci in una nuova lista di SavTasks"],
   drive_done: ["“{n}” kept in SavDrive","«{n}» salvato in SavDrive"],
   to_invites: ["Make an invitation","Crea un invito"],
+  to_documents: ["Open in SavDocuments","Apri in SavDocuments"],
   type_text: ["Text","Testo"],
   type_longtext: ["Long text","Testo lungo"],
   type_number: ["Number","Numero"],

@@ -39,14 +39,14 @@ export function rangeOf(view, k) {
 
 // ------------------------------------------------------------------ data
 
-const D = { from: 0, to: 0, events: [], schedules: [], newsletters: [], tasks: [], forms: [], classes: [], invites: [], birthdays: [], turn: 0 };
+const D = { from: 0, to: 0, events: [], schedules: [], newsletters: [], tasks: [], forms: [], classes: [], invites: [], birthdays: [], trackers: [], turn: 0 };
 /** Asks the server for what may touch [a, b) (a margin of two days on each side). */
 export async function load(a, b, force) {
   if (!force && a >= D.from && b <= D.to) return false;
   const n = ++D.turn, from = a - 2 * 864e5, to = b + 2 * 864e5;
   const r = await api('cal.events', undefined, { from: iso(from), to: iso(to) });
   if (n !== D.turn) return false;
-  Object.assign(D, { from, to, events: r.events, schedules: r.schedules || [], newsletters: r.newsletters || [], tasks: r.tasks || [], forms: r.forms || [], classes: r.classes || [], invites: r.invites || [], birthdays: r.birthdays || [] });
+  Object.assign(D, { from, to, events: r.events, schedules: r.schedules || [], newsletters: r.newsletters || [], tasks: r.tasks || [], forms: r.forms || [], classes: r.classes || [], invites: r.invites || [], birthdays: r.birthdays || [], trackers: r.trackers || [] });
   return true;
 }
 export const forget = () => { D.from = D.to = 0; };
@@ -84,6 +84,7 @@ export function occurrences(a, b) {
   if (prefs().classes !== false) for (const s of D.classes) add({ ...s, title: (s.handed ? '✓ ' : '') + s.title }, null, s.start, s.end, null, 'classes'); // the assignments of SavClasses, in the colour of the class
   if (prefs().invites !== false) for (const s of D.invites) add(s, null, s.start, s.end, null, 'invites'); // the events of SavInvites, sent or answered, in the colour of the invitation
   if (prefs().birthdays !== false) for (const s of D.birthdays) add({ ...s, title: s.age ? t('bday_title_age', { name: s.name, n: s.age }) : t('bday_title', { name: s.name }) }, null, s.start, s.end, null, 'birthdays'); // the birthdays of SavContacts
+  if (prefs().trackers !== false) for (const s of D.trackers) add(s, null, s.start, s.end, null, 'trackers'); // the items of SavTrackers on their date (a trip over its days), in the colour of the tracker
   return out.sort((x, y) => x.s - y.s || (y.en - y.s) - (x.en - x.s));
 }
 
@@ -250,7 +251,7 @@ function weekTitle(a, b) {
 // ------------------------------------------------------------------ pieces
 
 const lockOf = (o) => (o.readOnly ? h('sav-icon.lk', { name: 'lock', label: t('read_only') }) : null);
-const srcIcon = (o) => (o.source === 'schedules' ? h('sav-icon.lk', { name: o.e.kind === 'slots' ? 'ticket' : 'vote' }) : o.source === 'newsletters' ? h('sav-icon.lk', { name: 'mail' }) : o.source === 'tasks' ? h('sav-icon.lk', { name: o.e.done ? 'circle-check' : 'list-checks' }) : o.source === 'forms' ? h('sav-icon.lk', { name: 'hourglass' }) : o.source === 'classes' ? h('sav-icon.lk', { name: 'graduation-cap' }) : o.source === 'invites' ? h('sav-icon.lk', { name: 'party-popper' }) : o.source === 'birthdays' ? h('sav-icon.lk', { name: 'cake' }) : o.e.rrule || o.e.recurId ? h('sav-icon.lk', { name: 'repeat' }) : null);
+const srcIcon = (o) => (o.source === 'schedules' ? h('sav-icon.lk', { name: o.e.kind === 'slots' ? 'ticket' : 'vote' }) : o.source === 'newsletters' ? h('sav-icon.lk', { name: 'mail' }) : o.source === 'tasks' ? h('sav-icon.lk', { name: o.e.done ? 'circle-check' : 'list-checks' }) : o.source === 'forms' ? h('sav-icon.lk', { name: 'hourglass' }) : o.source === 'classes' ? h('sav-icon.lk', { name: 'graduation-cap' }) : o.source === 'invites' ? h('sav-icon.lk', { name: 'party-popper' }) : o.source === 'birthdays' ? h('sav-icon.lk', { name: 'cake' }) : o.source === 'trackers' ? h('sav-icon.lk', { name: 'layout-grid' }) : o.e.rrule || o.e.recurId ? h('sav-icon.lk', { name: 'repeat' }) : null);
 const timeText = (o, tz) => (o.allDay ? t('all_day') : clock(o.s, tz));
 /** What can be done with an event: open it, change it, a copy, one day later, away (what cannot be changed only opens,
  *  with the way to where it can: the other app, a task ticked, a subscription updated) — its right click and ⌘J

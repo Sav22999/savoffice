@@ -523,6 +523,75 @@ function invite_items(array $u, string $from, string $to, array $prefs): array
     return $out;
 }
 
+// ------------------------------------------------------------------ SavTrackers
+
+/** Whether the account has trackers of SavTrackers with a date (the layer is shown only then). */
+function in_trackers(int $uid): bool
+{
+    try {
+        foreach (q('SELECT fields, settings FROM ' . t('tracker_trackers') . ' WHERE owner_id = ? LIMIT 200', [$uid])->fetchAll() as $r) if (tracker_date_field($r)) return true;
+    } catch (PDOException $e) {
+    }
+    return false;
+}
+
+/** The field of a tracker that dates its items: the one chosen in its settings, else its first date or period. [key, type] or null. */
+function tracker_date_field(array $tr): ?array
+{
+    $fields = json_decode((string)$tr['fields'], true) ?: [];
+    $want = (string)((json_decode((string)$tr['settings'], true) ?: [])['date'] ?? '');
+    $ok = fn($f) => is_array($f) && in_array($f['type'] ?? '', ['date', 'period'], true) && preg_match('/^[A-Za-z0-9_]{1,40}$/', (string)($f['k'] ?? ''));
+    foreach ($fields as $f) if ($ok($f) && $want !== '' && $f['k'] === $want) return [$f['k'], $f['type']];
+    foreach ($fields as $f) if ($ok($f)) return [$f['k'], $f['type']];
+    return null;
+}
+
+/**
+ * The items of the trackers of the account in SavTrackers (the same database: its tables sch_tracker_*) in [from, to):
+ * each on the date of its tracker (a day, or a period over its days), whole days, in the colour of the tracker. Only the
+ * date is read from each item (JSON_EXTRACT; the whole item where the database cannot). Read-only here, never in the
+ * feed. [] when SavTrackers never ran on this database.
+ */
+function tracker_items(array $u, string $from, string $to, array $prefs): array
+{
+    if (($prefs['trackers'] ?? true) === false) return [];
+    $app = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savtrackers/';
+    try {
+        $trackers = q('SELECT id, tkid, name, icon, color, fields, settings FROM ' . t('tracker_trackers') . ' WHERE owner_id = ? LIMIT 200', [$u['id']])->fetchAll();
+    } catch (PDOException $e) {
+        return [];
+    }
+    $f0 = substr($from, 0, 10);
+    $t0 = substr($to, 0, 10);
+    $out = [];
+    foreach ($trackers as $tr) {
+        if (!($df = tracker_date_field($tr))) continue;
+        [$k, $type] = $df;
+        try {
+            $rows = q('SELECT iid, title, JSON_EXTRACT(data, ?) AS v FROM ' . t('tracker_items') . ' WHERE tracker_id = ? AND JSON_EXTRACT(data, ?) IS NOT NULL LIMIT 5000', ['$."' . $k . '"', $tr['id'], '$."' . $k . '"'])->fetchAll();
+        } catch (PDOException $e) {
+            $rows = array_map(fn($r) => ['iid' => $r['iid'], 'title' => $r['title'], 'v' => json_encode((json_decode((string)$r['data'], true) ?: [])[$k] ?? null)],
+                q('SELECT iid, title, data FROM ' . t('tracker_items') . ' WHERE tracker_id = ? LIMIT 5000', [$tr['id']])->fetchAll());
+        }
+        $color = preg_match('/^#[0-9a-f]{6}$/i', (string)$tr['color']) ? $tr['color'] : '#a8284f';
+        foreach ($rows as $r) {
+            $v = json_decode((string)$r['v'], true);
+            $s = $type === 'date' ? $v : ($v['s'] ?? null);
+            $e = $type === 'date' ? $v : (($v['e'] ?? '') ?: $s);
+            if (!is_string($s) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $s) || !is_string($e) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $e)) continue;
+            if ($e < $s) $e = $s;
+            if ($s >= $t0 || $e < $f0) continue;
+            $out[] = [
+                'id' => 'trk-' . $r['iid'], 'source' => 'trackers', 'iid' => $r['iid'], 'title' => $r['title'] !== '' ? $r['title'] : '…', 'tracker' => $tr['name'], 'descr' => '', 'place' => '',
+                'allDay' => true, 'start' => $s, 'end' => gmdate('Y-m-d', strtotime($e . ' UTC') + 86400), 'color' => $color, 'readOnly' => true, 'why' => 'tracker',
+                'status' => 'confirmed', 'busy' => false, 'link' => $app . '#/t/' . $tr['tkid'] . '/i/' . $r['iid'],
+            ];
+            if (count($out) >= 2000) return $out;
+        }
+    }
+    return $out;
+}
+
 // ------------------------------------------------------------------ SavContacts
 
 /**

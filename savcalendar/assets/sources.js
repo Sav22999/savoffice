@@ -94,6 +94,7 @@ export function sidebar(screen) {
     S.classesUrl ? layer('classes', 'SavClasses', 'graduation-cap', '#7d5536', t('class_layer_t'), S.classesUrl) : null,
     S.invitesUrl ? layer('invites', 'SavInvites', 'party-popper', '#b4566a', t('invite_layer_t'), S.invitesUrl) : null,
     layer('birthdays', 'SavContacts', 'cake', '#4338ca', t('bday_layer_t'), '../savcontacts/'),
+    S.trackersUrl ? layer('trackers', 'SavTrackers', 'layout-grid', '#a8284f', t('tracker_layer_t'), S.trackersUrl) : null,
     h('div.sfoot', btn(t('sync'), { icon: 'refresh-cw', size: 'sm', appearance: 'outline', onclick: () => syncDialog(screen) })));
 }
 

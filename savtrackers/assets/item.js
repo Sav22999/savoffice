@@ -9,8 +9,8 @@ import { S, api, loadItem, loadTracker, photoUrl, setTracker, uploadPhoto } from
 import { brand, commands, credit, go, userMenu } from './account.js';
 import { block, chipOf, dayText, durText, fieldEditor, fmtNum, isEmpty, periodText, textOf } from './fields.js';
 import { geoMap } from './map.js';
-import { shoppingLines } from './kitchen.js';
-import { peopleOf, toCalendar, toInvites, toSplits } from './apps.js';
+import { ingLine, shoppingLines } from './kitchen.js';
+import { peopleOf, toCalendar, toDocuments, toInvites, toSplits } from './apps.js';
 
 /** Every place and track of an item (in its rows too): {points, lines}. */
 export function geoOf(fields, data, label = '') {
@@ -182,7 +182,7 @@ export async function itemScreen(root, src, iid, editing) {
   const toggle = own ? btn(editing ? t('done') : t('edit'), { icon: editing ? 'check' : 'pencil', variant: editing ? 'primary' : 'neutral', appearance: editing ? 'solid' : 'outline', size: 'sm', onclick: async () => { await save(); go(`${base}/i/${item.id}${editing ? '' : '/edit'}`); } }) : null;
   const more = own ? drop(h('sav-button', { icon: 'ellipsis', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), () => [
     ['link', t('share_item'), share], ['copy', t('duplicate'), duplicate], ['printer', t('print'), () => print()], '-', { head: t('other_apps') },
-    dates() ? ['calendar-plus', t('to_calendar'), calendar] : null, splits && tracker.template === 'trips' ? ['wallet', t('to_splits'), splits] : null, ['party-popper', t('to_invites'), invite], ['calendar-arrow-down', t('ics'), ics], '-', ['trash-2', t('item_delete'), del, { danger: true }]], { placement: 'bottom-end' }) : null;
+    dates() ? ['calendar-plus', t('to_calendar'), calendar] : null, splits && tracker.template === 'trips' ? ['wallet', t('to_splits'), splits] : null, ['party-popper', t('to_invites'), invite], ['file-text', t('to_documents'), () => toDocuments(tracker, draft, fields, textOf, ingLine).catch(fail)], ['calendar-arrow-down', t('ics'), ics], '-', ['trash-2', t('item_delete'), del, { danger: true }]], { placement: 'bottom-end' }) : null;
 
   const top = h('header.htop', brand(own ? '#/' : base || '#/welcome'), h('div.spacer'), S.user ? userMenu() : btn(t('sign_in'), { appearance: 'outline', size: 'sm', href: '#/signin' }));
   const bar = h('div.ibar', base ? btn(tracker.name, { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: async () => { await save(); go(base); } }) : null, h('span.grow'), status, star, own ? iconBtn('link', t('share_item'), share) : null, toggle, more);

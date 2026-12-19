@@ -354,7 +354,7 @@ switch ($r) {
             q('SELECT s.token, s.role, c.name, c.color, o.name oname, o.email oemail FROM ' . t('cal_shares') . ' s JOIN ' . t('cal_calendars') . ' c ON c.id = s.calendar_id JOIN ' . t('users') . ' o ON o.id = c.user_id
                 WHERE s.email = ? AND s.user_id IS NULL AND c.user_id <> ? ORDER BY s.id LIMIT 20', [strtolower((string)$u['email']), $u['id']])->fetchAll());
         send_json(['ok' => true, 'prefs' => (object)profile_prefs($p), 'feed' => $p['feed_token'] ? feed_url($p['feed_token']) : null, 'invites' => $invites,
-            'calendars' => array_map('out_calendar', calendars_seen($u['id'])), 'schedules' => rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savschedules/', 'tasks' => rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savtasks/', 'forms' => rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savforms/', 'classes' => in_classes($u['id']) ? rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savclasses/' : null, 'savinvites' => in_invites($u['id']) ? rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savinvites/' : null]);
+            'calendars' => array_map('out_calendar', calendars_seen($u['id'])), 'schedules' => rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savschedules/', 'tasks' => rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savtasks/', 'forms' => rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savforms/', 'classes' => in_classes($u['id']) ? rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savclasses/' : null, 'savinvites' => in_invites($u['id']) ? rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savinvites/' : null, 'savtrackers' => in_trackers($u['id']) ? rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savtrackers/' : null]);
 
     case 'cal.prefs':
         // Settings of the calendar (view, first day of the week, hours, what of SavSchedules to show…): read only by the app
@@ -373,7 +373,7 @@ switch ($r) {
         if (!$from || !$to || $to <= $from || strtotime($to) - strtotime($from) > 120 * 86400) fail('bad_request', 422);
         $prefs = profile_prefs(profile($u));
         $sch = ($prefs['schedules'] ?? true) !== false ? schedule_items($u, $from, $to, ($prefs['proposals'] ?? true) !== false) : [];
-        send_json(['ok' => true, 'events' => events_between(calendars_seen($u['id']), $from, $to), 'schedules' => $sch, 'newsletters' => newsletter_items($u, $from, $to, $prefs), 'tasks' => task_items($u, $from, $to, $prefs), 'forms' => form_items($u, $from, $to, $prefs), 'classes' => class_items($u, $from, $to, $prefs), 'invites' => invite_items($u, $from, $to, $prefs), 'birthdays' => birthday_items($u, $from, $to, $prefs)]);
+        send_json(['ok' => true, 'events' => events_between(calendars_seen($u['id']), $from, $to), 'schedules' => $sch, 'newsletters' => newsletter_items($u, $from, $to, $prefs), 'tasks' => task_items($u, $from, $to, $prefs), 'forms' => form_items($u, $from, $to, $prefs), 'classes' => class_items($u, $from, $to, $prefs), 'invites' => invite_items($u, $from, $to, $prefs), 'birthdays' => birthday_items($u, $from, $to, $prefs), 'trackers' => tracker_items($u, $from, $to, $prefs)]);
 
     case 'cal.search':
         // Titles, places and descriptions of the own events (and of the subscriptions)

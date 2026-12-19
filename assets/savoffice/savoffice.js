@@ -3158,6 +3158,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
  * «Export as PDF», «Save as PDF») opens in SavPdfs, to read it, sign it, merge it, edit its pages. The apps are on the same
  * site: the file waits a few minutes in IndexedDB (savoffice-handoff) and SavPdfs, opened with ?handoff=<key>, takes it and
  * forgets it. pdfMade() is called by an app after its PDF was downloaded: a message with «Open in SavPdfs».
+ * SavOffice.csvMade(blob, name) — the same for a table: called by an app after its CSV was downloaded (the grades of a
+ * class, the answers of a form, the expenses of a group…), a message with «Open in SavSpreadsheets», which opens it there.
  */
 (() => {
   const DB = 'savoffice-handoff', KEEP = 10 * 60e3;
@@ -3194,7 +3196,17 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     b.addEventListener('click', () => { openInPdfs(blob, name).catch(() => {}); tst.hide?.(); tst.remove?.(); });
     tst.append(b);
   }
-  window.SavOffice = Object.assign(window.SavOffice || {}, { openInPdfs, handTo, takeHandoff, pdfMade });
+  function csvMade(blob, name) {
+    if (!blob || /\/savspreadsheets\//.test(location.pathname) || !window.Sav?.toast) return;
+    const tst = window.Sav.toast(it() ? 'CSV pronto. Aprilo in SavSpreadsheets per ordinarlo, filtrarlo o farne un grafico.' : 'CSV ready. Open it in SavSpreadsheets to sort it, filter it or chart it.', { variant: 'neutral', duration: 9000 });
+    const b = document.createElement('sav-button');
+    b.setAttribute('size', 'sm'); b.setAttribute('appearance', 'outline'); b.setAttribute('variant', 'neutral');
+    b.style.cssText = 'display:flex;width:fit-content;margin-top:.45rem';
+    b.textContent = it() ? 'Apri in SavSpreadsheets' : 'Open in SavSpreadsheets';
+    b.addEventListener('click', () => { handTo('savspreadsheets', blob, name || 'table.csv').catch(() => {}); tst.hide?.(); tst.remove?.(); });
+    tst.append(b);
+  }
+  window.SavOffice = Object.assign(window.SavOffice || {}, { openInPdfs, handTo, takeHandoff, pdfMade, csvMade });
 })();
 
 /*

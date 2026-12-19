@@ -51,6 +51,7 @@ export function settingsScreen(root, want = '') {
     S.classesUrl ? sw('classes', 'SavClasses', t('class_layer_long')) : null,
     S.invitesUrl ? sw('invites', 'SavInvites', t('invite_layer_long')) : null,
     sw('birthdays', 'SavContacts', t('bday_layer_long')),
+    S.trackersUrl ? sw('trackers', 'SavTrackers', t('tracker_layer_long')) : null,
     row(t('open_schedules'), null, small(t('open'), { icon: 'external-link', href: S.schedulesUrl })));
 
   // ---------------------------------------------------------------- look and language

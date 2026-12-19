@@ -22,6 +22,7 @@ async function start() {
   S.formsUrl = r.forms || '../savforms/';
   S.classesUrl = r.classes || null; // only for who is in a class of SavClasses
   S.invitesUrl = r.savinvites || null; // only for who has invitations of SavInvites ('invites' are the shared calendars waiting)
+  S.trackersUrl = r.savtrackers || null; // only for who has trackers of SavTrackers with a date
   applyTheme();
 }
 
