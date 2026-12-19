@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.8';
+export const VERSION = '1.0.9';
 
 export const CHANGES = [
+  {
+    v: '1.0.9', date: '2026-12-19', items: [
+      ['Started for the first time without a connection, the app also has the pieces it shares with the other apps (the links to their files, the window to insert media)', 'Aperta la prima volta senza connessione, l’app ha anche i pezzi che condivide con le altre app (i collegamenti ai loro file, la finestra per inserire media)'],
+    ],
+  },
   {
     v: '1.0.8', date: '2026-12-19', items: [
       ['Nothing overlaps over the staff: rehearsal marks and tempos stay at their measure, words and D.C., D.S., Fine go after them or one row higher, voltas go above all of them, and the measure number at the start of a line is left free', 'Sopra il pentagramma niente si sovrappone più: lettere di chiamata e andamenti restano alla loro battuta, testi e D.C., D.S., Fine vanno dopo o una riga più su, le volte stanno sopra tutto, e il numero di battuta a inizio riga resta libero'],
