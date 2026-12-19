@@ -16,7 +16,7 @@ export async function todoScreen(root) {
   const r = await api('cls.todo');
   const learn = r.items.filter((x) => x.role === 'student'), teach = r.items.filter((x) => x.role === 'teacher');
   const main = frame(root, 'todo');
-  const row = (x, right) => h('a.trow', { href: '#/w/' + x.pid, style: `--c:${x.color}` }, h('span.pic.work', kindIcon('work')), h('span.ptx', h('b', x.title), h('small.muted', h('span.tcls', x.class), ' · ', x.due ? t('due_on', { when: moment(x.due) }) : t('no_due'))), right);
+  const row = (x, right) => h('a.trow', { href: '#/w/' + x.pid, style: `--c:${x.color}` }, h('span.pic.work', kindIcon('work', x.wtype)), h('span.ptx', h('b', x.title), h('small.muted', h('span.tcls', x.class), ' · ', x.due ? t('due_on', { when: moment(x.due) }) : t('no_due'))), right);
   const groups = (list) => {
     // by when: this week, next week, later, without a due date
     const now = Date.now(), week = 7 * 86400000, out = [['soon', []], ['next', []], ['later', []], ['nodue', []], ['past', []]];
@@ -24,7 +24,9 @@ export async function todoScreen(root) {
     return out.filter(([, l]) => l.length).map(([k, l]) => h('section.tgroup', h('h2', t('when_' + k), h('small.muted', ' · ' + l.length)), l.map((x) => row(x, stateBadge(x, x.points)))));
   };
   const paint = () => {
-    const sets = { todo: learn.filter((x) => x.state === 'draft' && !x.late), missing: learn.filter((x) => x.state === 'draft' && x.late), done: learn.filter((x) => x.state !== 'draft') };
+    // closed without handing it in: missing, as one past its due moment
+    const gone = (x) => x.late || x.postState === 'closed';
+    const sets = { todo: learn.filter((x) => x.state === 'draft' && !gone(x)), missing: learn.filter((x) => x.state === 'draft' && gone(x)), done: learn.filter((x) => x.state !== 'draft') };
     const studentPart = learn.length ? [segmented(t('nav_todo'), tab, [['todo', '=' + t('tab_todo', { n: sets.todo.length }), t('tab_todo', { n: sets.todo.length })], ['missing', '=' + t('tab_missing', { n: sets.missing.length }), t('tab_missing', { n: sets.missing.length })], ['done', '=' + t('tab_done', { n: sets.done.length }), t('tab_done', { n: sets.done.length })]], (v) => { tab = v; paint(); }, { class: 'ttabs' }),
       sets[tab].length ? groups(sets[tab]) : empty(tab === 'done' ? 'inbox' : 'party-popper', t('none_' + tab), '')] : null;
     const waiting = teach.filter((x) => x.handed > 0);

@@ -13,7 +13,12 @@
  * cls_posts        what the teachers write in a class: an announcement (post), an assignment (work) or a material.
  *                  title, body, topic, links (JSON), due_at (UTC, assignments), points (assignments: the highest grade, or
  *                  NULL when it has no grade), pinned, reminded_at (the reminder of the day before left: the students
- *                  who had not handed in got an email), nudged_at (the last reminder a teacher sent by hand)
+ *                  who had not handed in got an email), nudged_at (the last reminder a teacher sent by hand),
+ *                  wtype (what kind of work: an assignment, a written test, an exercise, an oral test, a project;
+ *                  they all work alike), opens_at and closes_at (an assignment shown to the students from, and closed to changes at: lib/classes.php
+ *                  post_state), force_state (opened or closed by hand: it wins over the two), after_close (closed:
+ *                  readonly, the students still see it; hidden, they no longer do), notify_pending (the email of a new
+ *                  assignment leaves when it opens)
  * cls_comments     a comment under a post, by a teacher or a student; private_for: the student of a private comment on
  *                  an assignment (seen only by that student and the teachers)
  * cls_submissions  the work of a student on an assignment: text, links (JSON), state (draft → handed_in → returned),
@@ -22,6 +27,10 @@
  *                  (lib/drive.php), or, without SavDrive, kept in the folder of the app (<storage>/<2 letters>/<fid>.bin).
  *                  Uploaded first (post_id and sub_id NULL), then taken by the post or the work when it is saved; a file
  *                  left loose for LOOSE_HOURS goes (to the trash of SavDrive)
+ *                  copy: a file of an assignment given as a copy to each student; copy_of: a student's copy (part of
+ *                  their work, kept in the SavDrive of the teacher who owns the original and shared with the student),
+ *                  the id of the file it was made from; level: what the student was given on it in SavDrive (write while
+ *                  the assignment is open and the work not handed in, then read; lib/classes.php copy_levels)
  * cls_folders      the folder of SavDrive of each person for each class (My drive › SavClasses › <class>)
  *
  * Deleting an account takes away its memberships, its work and its comments; the classes it made stay with their other
@@ -88,6 +97,12 @@ function cls_schema_statements(string $p): array
             `pinned` TINYINT(1) NOT NULL DEFAULT 0,
             `reminded_at` DATETIME NULL,
             `nudged_at` DATETIME NULL,
+            `wtype` ENUM('assignment','test','exercise','oral','project') NOT NULL DEFAULT 'assignment',
+            `opens_at` DATETIME NULL,
+            `closes_at` DATETIME NULL,
+            `force_state` ENUM('open','closed') NULL,
+            `after_close` ENUM('readonly','hidden') NOT NULL DEFAULT 'readonly',
+            `notify_pending` TINYINT(1) NOT NULL DEFAULT 0,
             `created_at` DATETIME NOT NULL,
             `updated_at` DATETIME NOT NULL,
             UNIQUE KEY `ux_pid` (`pid`),
@@ -136,11 +151,15 @@ function cls_schema_statements(string $p): array
             `type` VARCHAR(120) CHARACTER SET ascii NOT NULL DEFAULT 'application/octet-stream',
             `bytes` INT UNSIGNED NOT NULL,
             `drive_uid` CHAR(16) CHARACTER SET ascii NULL,
+            `copy` TINYINT(1) NOT NULL DEFAULT 0,
+            `copy_of` INT UNSIGNED NULL,
+            `level` ENUM('read','write') NULL,
             `created_at` DATETIME NOT NULL,
             UNIQUE KEY `ux_fid` (`fid`),
             KEY `ix_class` (`class_id`),
             KEY `ix_post` (`post_id`),
             KEY `ix_sub` (`sub_id`),
+            KEY `ix_copy_of` (`copy_of`),
             CONSTRAINT `fk_{$p}clsf_class` FOREIGN KEY (`class_id`) REFERENCES `{$p}cls_classes` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}clsf_owner` FOREIGN KEY (`owner_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}clsf_post` FOREIGN KEY (`post_id`) REFERENCES `{$p}cls_posts` (`id`) ON DELETE CASCADE,
@@ -164,5 +183,16 @@ function install_cls_schema(PDO $pdo, string $prefix): void
     foreach (['reminded_at' => 'pinned', 'nudged_at' => 'reminded_at'] as $col => $after) {
         if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}cls_posts` LIKE '$col'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}cls_posts` ADD COLUMN `$col` DATETIME NULL AFTER `$after`");
     }
+    // (3) when an assignment opens and closes, opened or closed by hand, what the students see once it is closed, the
+    // email of the new assignment waiting for it to open; the files given as a copy to each student and those copies
+    $more = [
+        'cls_posts' => ['wtype' => "ENUM('assignment','test','exercise','oral','project') NOT NULL DEFAULT 'assignment' AFTER `nudged_at`", 'opens_at' => 'DATETIME NULL AFTER `wtype`', 'closes_at' => 'DATETIME NULL AFTER `opens_at`', 'force_state' => "ENUM('open','closed') NULL AFTER `closes_at`",
+            'after_close' => "ENUM('readonly','hidden') NOT NULL DEFAULT 'readonly' AFTER `force_state`", 'notify_pending' => 'TINYINT(1) NOT NULL DEFAULT 0 AFTER `after_close`'],
+        'cls_files' => ['copy' => 'TINYINT(1) NOT NULL DEFAULT 0 AFTER `drive_uid`', 'copy_of' => 'INT UNSIGNED NULL AFTER `copy`', 'level' => "ENUM('read','write') NULL AFTER `copy_of`"],
+    ];
+    foreach ($more as $table => $cols) foreach ($cols as $col => $def) {
+        if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}$table` LIKE '$col'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}$table` ADD COLUMN `$col` $def");
+    }
+    if (!$pdo->query("SHOW INDEX FROM `{$prefix}cls_files` WHERE Key_name = 'ix_copy_of'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}cls_files` ADD KEY `ix_copy_of` (`copy_of`)");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('cls_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)CLS_SCHEMA_VERSION]);
 }

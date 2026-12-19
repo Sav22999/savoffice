@@ -117,7 +117,47 @@ function need_post(array $u, $pid, bool $teacher = false, bool $write = false): 
     if (!$p) fail('not_found', 404);
     $cid = (string)q('SELECT cid FROM ' . t('cls_classes') . ' WHERE id = ?', [$p['class_id']])->fetchColumn();
     [$c, $role] = need_class($u, $cid, $teacher, $write);
+    if ($role === 'student' && post_hidden($p)) fail('not_found', 404); // not open yet, or closed and hidden
     return [$p, $c, $role];
+}
+
+// ---------------------------------------------------------------- when an assignment is open
+
+/**
+ * Where a post stands for its students: 'scheduled' (not shown yet: opens_at to come), 'open', or 'closed' (no more
+ * hand-in nor changes: closes_at passed). Opened or closed by hand (force_state), it stays so whatever the times say.
+ */
+function post_state(array $p): string
+{
+    if ($p['force_state'] === 'open' || $p['force_state'] === 'closed') return (string)$p['force_state'];
+    $now = gmdate('Y-m-d H:i:s');
+    if ($p['opens_at'] !== null && $p['opens_at'] > $now) return 'scheduled';
+    if ($p['closes_at'] !== null && $p['closes_at'] <= $now) return 'closed';
+    return 'open';
+}
+
+/** Whether the students do not see a post: not open yet, or closed and hidden (after_close). */
+function post_hidden(array $p): bool
+{
+    $st = post_state($p);
+    return $st === 'scheduled' || ($st === 'closed' && $p['after_close'] === 'hidden');
+}
+
+/** post_hidden in SQL, for the posts (as $a) a student sees: NOT (…). */
+function shown_sql(string $a = 'p'): string
+{
+    return "($a.force_state = 'open' OR ($a.force_state = 'closed' AND $a.after_close = 'readonly')
+        OR ($a.force_state IS NULL AND ($a.opens_at IS NULL OR $a.opens_at <= UTC_TIMESTAMP())
+            AND ($a.after_close = 'readonly' OR $a.closes_at IS NULL OR $a.closes_at > UTC_TIMESTAMP())))";
+}
+
+/** The kinds of work (cls_posts.wtype): they all work as an assignment, with their own name and icon. */
+const WORK_TYPES = ['assignment', 'test', 'exercise', 'oral', 'project'];
+
+/** A student may change their work only while the assignment is open. */
+function need_open(array $p): void
+{
+    if (post_state($p) !== 'open') fail('cls_work_closed', 409);
 }
 
 function people_of(int $classId, ?string $role = null): array
@@ -186,7 +226,9 @@ function utc_of($v): ?string
 
 function out_file(array $f): array
 {
-    return ['fid' => $f['fid'], 'name' => $f['name'], 'type' => $f['type'], 'bytes' => (int)$f['bytes']];
+    // copy: a file of an assignment each student gets a copy of; isCopy: that copy, part of a student's work
+    return ['fid' => $f['fid'], 'name' => $f['name'], 'type' => $f['type'], 'bytes' => (int)$f['bytes'], 'copy' => (bool)$f['copy'], 'isCopy' => $f['copy_of'] !== null,
+        'drive' => !empty($f['drive_uid'])];
 }
 
 /** The files of many posts (or pieces of work) at once: id -> [files]. */
@@ -229,7 +271,8 @@ function out_post(array $p, array $files = [], array $comments = [], array $extr
     return ['pid' => $p['pid'], 'kind' => $p['kind'], 'title' => $p['title'], 'body' => (string)$p['body'], 'topic' => $p['topic'], 'links' => links_out($p['links']),
         'files' => $files, 'due' => iso($p['due_at']), 'points' => $p['points'] === null ? null : (int)$p['points'], 'pinned' => (bool)$p['pinned'],
         'by' => $author === false ? '' : (string)$author, 'byId' => $p['author_id'] ? (int)$p['author_id'] : null, 'created' => iso($p['created_at']), 'updated' => iso($p['updated_at']),
-        'comments' => $comments] + $extra;
+        'comments' => $comments, 'wtype' => $p['wtype'] ?? 'assignment', 'opens' => iso($p['opens_at']), 'closes' => iso($p['closes_at']), 'force' => $p['force_state'], 'afterClose' => $p['after_close'],
+        'state' => post_state($p)] + $extra;
 }
 
 /** Whether a piece of work is late: handed in after the due moment, or not handed in and the moment passed. */
@@ -329,7 +372,8 @@ function class_bytes(int $classId): int
 function keep_files(int $classId, int $uid, string $col, int $id, $fids): void
 {
     $list = array_values(array_unique(array_filter(array_map(fn($f) => is_string($f) && preg_match('/^[a-f0-9]{32}$/', $f) ? $f : '', array_slice(is_array($fids) ? $fids : [], 0, MAX_FILES)))));
-    $old = q('SELECT * FROM ' . t('cls_files') . " WHERE $col = ?", [$id])->fetchAll();
+    // the copies of a student (copy_of) stay with their work whatever the list says
+    $old = q('SELECT * FROM ' . t('cls_files') . " WHERE $col = ? AND copy_of IS NULL", [$id])->fetchAll();
     drop_files(array_values(array_filter($old, fn($f) => !in_array($f['fid'], $list, true))));
     if ($list) q('UPDATE ' . t('cls_files') . " SET $col = ? WHERE class_id = ? AND owner_id = ? AND post_id IS NULL AND sub_id IS NULL AND fid IN (" . implode(',', array_fill(0, count($list), '?')) . ')',
         array_merge([$id, $classId, $uid], $list));
@@ -366,10 +410,86 @@ function may_read_file(array $f, array $u): bool
 {
     $role = role_in((int)$f['class_id'], $u['id']);
     if (!$role) return false;
-    if ($f['sub_id'] !== null) {
-        if ($role === 'teacher') return true;
-        return (int)q('SELECT student_id FROM ' . t('cls_submissions') . ' WHERE id = ?', [$f['sub_id']])->fetchColumn() === $u['id'];
+    if ($role === 'teacher') return $f['post_id'] !== null || $f['sub_id'] !== null || (int)$f['owner_id'] === $u['id'];
+    // a student: never the files of an assignment they no longer see (or not yet), their copies included
+    $postId = $f['post_id'] ?? q('SELECT post_id FROM ' . t('cls_submissions') . ' WHERE id = ?', [$f['sub_id']])->fetchColumn();
+    if ($postId) {
+        $p = q('SELECT * FROM ' . t('cls_posts') . ' WHERE id = ?', [$postId])->fetch();
+        if (!$p || post_hidden($p)) return false;
     }
+    if ($f['sub_id'] !== null) return (int)q('SELECT student_id FROM ' . t('cls_submissions') . ' WHERE id = ?', [$f['sub_id']])->fetchColumn() === $u['id'];
     if ($f['post_id'] !== null) return true;
     return (int)$f['owner_id'] === $u['id']; // loose: only who uploaded it
+}
+
+// ---------------------------------------------------------------- a copy for each student
+
+/**
+ * The copies a student still lacks of the files of an assignment given as a copy (cls_files.copy). Each one is a file of
+ * the SavDrive of the teacher who owns the original, in the folder of the class, named "<student> – <file>", part of the
+ * work of the student (sub_id, copy_of) and shared with them: they change it while the assignment is open and the work is
+ * not handed in, then only read it (copy_levels), as the teachers keep it. Only while the assignment is open; a copy that
+ * does not fit the space of the teacher is left out (answered as how many are missing).
+ */
+function make_copies(array $u, array $c, array $p): int
+{
+    if ($p['kind'] !== 'work' || post_state($p) !== 'open') return 0;
+    $src = q('SELECT * FROM ' . t('cls_files') . ' WHERE post_id = ? AND copy = 1 ORDER BY id', [$p['id']])->fetchAll();
+    if (!$src) return 0;
+    $s = sub_make((int)$p['id'], $u['id']);
+    if ($s['state'] !== 'draft') return 0;
+    $have = array_map('intval', q('SELECT copy_of FROM ' . t('cls_files') . ' WHERE sub_id = ? AND copy_of IS NOT NULL', [$s['id']])->fetchAll(PDO::FETCH_COLUMN));
+    $missing = 0;
+    foreach ($src as $f) {
+        if (in_array((int)$f['id'], $have, true)) continue;
+        $from = bytes_of($f);
+        $owner = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$f['owner_id']])->fetch();
+        if ($from === null || !$owner) { $missing++; continue; } // gone from the SavDrive of the teacher
+        $name = mb_substr($u['name'] . ' – ' . $f['name'], 0, 200);
+        $fid = bin2hex(random_bytes(16));
+        $drive = null;
+        if (!empty($f['drive_uid']) && drive_ready()) {
+            $drive = drive_copy($owner, $c, $from, $name, (string)$f['type'], (int)$f['bytes']);
+            if ($drive === null) { $missing++; continue; }
+        } else {
+            if (class_bytes((int)$c['id']) + (int)$f['bytes'] > CLASS_SPACE || !@copy($from, file_dir($fid) . '/' . $fid . '.bin')) { $missing++; continue; }
+        }
+        q('INSERT INTO ' . t('cls_files') . ' (fid, class_id, owner_id, sub_id, name, type, bytes, drive_uid, copy_of, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)',
+            [$fid, $c['id'], $owner['id'], $s['id'], $name, $f['type'], $f['bytes'], $drive, $f['id'], now_utc()]);
+    }
+    return $missing;
+}
+
+/** What a student may do on their copy now: write while the assignment is open and the work not handed in; read; null (hidden). */
+function copy_level(array $p, ?array $s): ?string
+{
+    if (post_hidden($p)) return null;
+    return post_state($p) === 'open' && (!$s || $s['state'] === 'draft') ? 'write' : 'read';
+}
+
+/**
+ * The copies of the work of the students given as $ids (cls_submissions) brought to what they may do now in SavDrive
+ * (copy_level): after a hand-in, once the assignment closes (by its time: cron/savclasses-reminders.php; by hand: api
+ * cls.state), when it is taken back. Only the copies the student opened (level set) are touched.
+ */
+function copy_levels(array $subIds): void
+{
+    if (!$subIds || !drive_ready()) return;
+    $rows = q('SELECT f.*, s.state, s.student_id, s.post_id FROM ' . t('cls_files') . ' f JOIN ' . t('cls_submissions') . ' s ON s.id = f.sub_id
+        WHERE f.copy_of IS NOT NULL AND f.level IS NOT NULL AND f.drive_uid IS NOT NULL AND f.sub_id IN (' . implode(',', array_fill(0, count($subIds), '?')) . ')', array_values($subIds))->fetchAll();
+    $posts = [];
+    foreach ($rows as $f) {
+        $p = $posts[(int)$f['post_id']] ??= q('SELECT * FROM ' . t('cls_posts') . ' WHERE id = ?', [$f['post_id']])->fetch();
+        $want = $p ? copy_level($p, ['state' => $f['state']]) : null;
+        if ($want === $f['level']) continue;
+        $email = q('SELECT email FROM ' . t('users') . ' WHERE id = ?', [$f['student_id']])->fetchColumn();
+        if ($email !== false) drive_level((string)$f['drive_uid'], (int)$f['owner_id'], (string)$email, $want, (int)$f['owner_id']);
+        q('UPDATE ' . t('cls_files') . ' SET level = ? WHERE id = ?', [$want, $f['id']]);
+    }
+}
+
+/** copy_levels for every student of an assignment. */
+function post_copy_levels(int $postId): void
+{
+    copy_levels(array_map('intval', q('SELECT id FROM ' . t('cls_submissions') . ' WHERE post_id = ?', [$postId])->fetchAll(PDO::FETCH_COLUMN)));
 }

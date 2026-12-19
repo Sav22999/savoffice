@@ -50,6 +50,25 @@ a reminder sent by a teacher (`cls.remind`, at most every 6 hours) and the remin
 Times are written in the time zone of each person (its browser's, kept in its settings). Each person can turn off all
 the emails (`mail`), the reminders (`remind`) or the private comments (`talk`) in the settings.
 
+## Opening and closing, copies, the other apps
+
+- Every piece of work has a kind (`cls_posts.wtype`): an assignment, a written test, an exercise, an oral test or a
+  project. They all work alike; the kind gives its name and icon in the stream, To do, the register, the emails and
+  SavCalendar.
+- An assignment has an opening and a closing moment (both optional; `cls_posts.opens_at`, `closes_at`). Before it opens
+  the students do not see it (nor in To do, nor in SavCalendar), and its email leaves when it opens
+  (`cron/savclasses-reminders.php`). Once closed, the work no longer changes, and the students still see it read only or
+  no longer see it (`after_close`). A teacher can open it or close it by hand, whatever the times say (`force_state`),
+  and bring it back to its times (api `cls.state`).
+- A file of an assignment can be given as a copy (`cls_files.copy`): the first time a student opens the assignment,
+  while it is open, each gets their own copy, a file of the SavDrive of the teacher who owns the original, shared with the
+  student (`copy_of`, `level`): to change while the work is not handed in and the assignment is open, then to read.
+- A document of SavOffice kept in SavDrive opens in its app (`../<app>/?savdrive=<id>`, as SavDrive opens it; api
+  `cls.open` shares it in SavDrive with who opens it). An empty document of SavDocuments, SavSpreadsheets,
+  SavPresentations, SavWhiteboard, SavDiagrams or SavNotebooks is made right in an assignment or a piece of work (the same
+  file SavDrive makes, `../savdrive/assets/office.js`). A form of SavForms (a quiz too) is attached as the link to answer
+  it, chosen from the forms of the account (`../savforms/api/?r=forms.list`).
+
 ## Who sees what
 
 All the members of a class see each other's names, the announcements, assignments, materials and public comments. Only

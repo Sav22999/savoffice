@@ -1,7 +1,17 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 export const CHANGES = [
+  {
+    v: '0.3.0', date: '2026-12-19', items: [
+      ['A copy for each student: a file of an assignment can be given as a copy, and each student gets their own to change (kept in the SavDrive of the teacher, shared with the student); once handed in or closed, they can only read it', 'Una copia per ogni studente: un file di un compito si può dare in copia, e ogni studente riceve la sua da modificare (nel SavDrive dell’insegnante, condivisa con lo studente); dopo la consegna o la chiusura può solo leggerla'],
+      ['Assignments open and close by themselves: before opening the students do not see them (the email leaves when they open), after closing the work no longer changes; once closed they stay visible read only, or are hidden', 'I compiti si aprono e si chiudono da soli: prima dell’apertura gli studenti non li vedono (l’email parte all’apertura), dopo la chiusura il lavoro non si modifica più; chiusi, restano visibili in sola lettura oppure spariscono'],
+      ['Open now, close now and back to its times: an assignment by hand, whatever its times say', 'Apri ora, chiudi ora e torna agli orari: un compito a mano, qualunque cosa dicano gli orari'],
+      ['With the other apps of SavOffice: documents, spreadsheets, presentations, whiteboards, diagrams and notebooks open in their app, a new empty one is made right in an assignment or in a piece of work, and a form of SavForms (a quiz too) is attached to be answered', 'Con le altre app di SavOffice: documenti, fogli di calcolo, presentazioni, lavagne, diagrammi e quaderni si aprono nella loro app, se ne crea uno nuovo vuoto direttamente in un compito o nel lavoro, e si allega un modulo di SavForms (anche un quiz) da compilare'],
+      ['Kinds of work besides the assignment: written test, exercise, oral test and project, each with its name and icon (in the stream, To do, the register, the emails and SavCalendar)', 'Tipi di lavoro oltre al compito: verifica scritta, esercitazione, interrogazione e progetto, ognuno con il suo nome e la sua icona (in bacheca, in Da fare, nel registro, nelle email e in SavCalendar)'],
+      ['An invitation of SavInvites for the class, from its menu (teachers); tidier spaces in the banner of the class and in the stream', 'Un invito di SavInvites per la classe, dal suo menu (insegnanti); spazi più ordinati nel riquadro della classe e in bacheca'],
+    ],
+  },
   {
     v: '0.2.0', date: '2026-12-19', items: [
       ['The day before an assignment is due, the students who have not handed it in get a reminder by email (several assignments in one email); changing the due date sends it again', 'Il giorno prima della scadenza di un compito, gli studenti che non l’hanno consegnato ricevono un promemoria via email (più compiti in una sola email); cambiando la scadenza parte di nuovo'],

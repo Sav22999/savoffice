@@ -67,6 +67,8 @@ const MAIL_TEXT = [
         'footer' => 'Automatic email sent by SavOffice. Please do not reply to this message.',
         'hello' => 'Hi {name},', 'hello_plain' => 'Hi,',
         'work_subject' => 'New assignment in {class}: {title}', 'work_title' => 'A new assignment',
+        'wt_subject' => '{type} in {class}: {title}', 'wt_body' => '{by} posted in {class}: {type}, “{title}”.', 'wt_button' => 'Open it',
+        'wt' => ['test' => 'Written test', 'exercise' => 'Exercise', 'oral' => 'Oral test', 'project' => 'Project'],
         'work_body' => '{by} gave a new assignment in {class}: “{title}”.', 'work_due' => 'Due: {due}.', 'work_nodue' => 'No due date.',
         'work_button' => 'Open the assignment',
         'post_subject' => 'New in {class}', 'post_title' => 'A new announcement', 'post_body' => '{by} wrote in {class}:',
@@ -88,6 +90,8 @@ const MAIL_TEXT = [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
         'hello' => 'Ciao {name},', 'hello_plain' => 'Ciao,',
         'work_subject' => 'Nuovo compito in {class}: {title}', 'work_title' => 'Un nuovo compito',
+        'wt_subject' => '{type} in {class}: {title}', 'wt_body' => '{by} ha pubblicato in {class}: {type}, «{title}».', 'wt_button' => 'Apri',
+        'wt' => ['test' => 'Verifica scritta', 'exercise' => 'Esercitazione', 'oral' => 'Interrogazione', 'project' => 'Progetto'],
         'work_body' => '{by} ha assegnato un nuovo compito in {class}: «{title}».', 'work_due' => 'Scadenza: {due}.', 'work_nodue' => 'Nessuna scadenza.',
         'work_button' => 'Apri il compito',
         'post_subject' => 'Novità in {class}', 'post_title' => 'Un nuovo annuncio', 'post_body' => '{by} ha scritto in {class}:',
@@ -231,6 +235,8 @@ function person_tz(array $prefs): string
 function reminder_message(array $who, string $lang, string $tz, array $items): array
 {
     $T = mail_t($lang);
+    // a written test, an exercise…: its name before the title
+    $items = array_map(fn($x) => isset($x['wtype'], $T['wt'][$x['wtype']]) ? ['title' => $T['wt'][$x['wtype']] . ': ' . $x['title']] + $x : $x, $items);
     $subject = count($items) === 1 ? fill($T['remind_one'], ['title' => $items[0]['title']]) : fill($T['remind_many'], ['n' => count($items)]);
     $lines = array_map(fn($x) => fill($T['remind_line'], ['title' => $x['title'], 'class' => $x['class'], 'due' => when_mail($x['due'], $lang, $tz)]), $items);
     $url = count($items) === 1 ? $items[0]['url'] : app_url() . '#/todo';
@@ -240,6 +246,26 @@ function reminder_message(array $who, string $lang, string $tz, array $items): a
     $blocks[] = p_html($T['off'], 'margin:18px 0 0;font-size:13px;color:#5E6B7E');
     $text = fill($T['hello'], ['name' => $who['name']]) . "\n\n" . $T['remind_intro'] . "\n" . implode("\n", array_map(fn($x, $l) => '- ' . $l . ': ' . $x['url'], $items, $lines)) . "\n\n" . $T['off'];
     return ['to' => (string)$who['email'], 'name' => (string)$who['name'], 'subject' => $subject, 'html' => mail_layout($lang, $T['remind_title'], $blocks), 'text' => $text];
+}
+
+/** The teachers of a post's class say who wrote it in the emails; the students of the class receive them. */
+function notify_post(array $c, array $p, array $by): void
+{
+    $students = people_of((int)$c['id'], 'student');
+    $url = app_url() . ($p['kind'] === 'work' ? '#/w/' . $p['pid'] : '#/c/' . $c['cid']);
+    class_mail($students, function (array $T, array $who, string $lang, string $tz) use ($c, $p, $by, $url) {
+        $vars = ['class' => $c['name'], 'title' => $p['title'], 'by' => $by['name']];
+        if ($p['kind'] === 'work' && ($p['wtype'] ?? 'assignment') !== 'assignment' && isset($T['wt'][$p['wtype']])) {
+            // a written test, an exercise, an oral test, a project: said by its name
+            $v = $vars + ['type' => $T['wt'][$p['wtype']]];
+            return [fill($T['wt_subject'], $v), $v['type'], [fill($T['wt_body'], $v), $p['due_at'] ? fill($T['work_due'], ['due' => when_mail($p['due_at'], $lang, $tz)]) : $T['work_nodue']], $url, $T['wt_button']];
+        }
+        if ($p['kind'] === 'work') {
+            return [fill($T['work_subject'], $vars), $T['work_title'], [fill($T['work_body'], $vars), $p['due_at'] ? fill($T['work_due'], ['due' => when_mail($p['due_at'], $lang, $tz)]) : $T['work_nodue']], $url, $T['work_button']];
+        }
+        $text = mb_substr(trim((string)$p['body']), 0, 600);
+        return [fill($T['post_subject'], $vars), $p['title'] !== '' ? $p['title'] : $T['post_title'], [fill($T['post_body'], $vars), $text], $url, $T['post_button']];
+    });
 }
 
 // ---------------------------------------------------------------- SMTP client (the same of the other projects)

@@ -14,7 +14,7 @@ let offHome = null; // the listener of the frame on screen (cls-home): one at a 
 
 /** The big button on top of the side: create a class (who may) or join one. */
 export function newButton() {
-  const b = h('sav-button.newb', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', block: true, caret: true }, t('new'));
+  const b = h('sav-button.newb', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', block: true }, t('new')); // as in the other apps: no caret, even though it opens a menu
   return drop(b, () => [S.canCreate ? ['school', t('create_class'), () => import('./home.js').then((m) => m.classDialog())] : null, ['log-in', t('join_class'), () => import('./home.js').then((m) => m.joinDialog()), { kbd: 'Alt+J' }]], { label: t('new') });
 }
 
@@ -63,4 +63,7 @@ export function who(p, size = 32) {
 
 /** The icon of each kind of post. */
 export const KIND_ICON = { post: 'megaphone', work: 'clipboard-list', material: 'book-open' };
-export const kindIcon = (k) => icon(KIND_ICON[k] || 'file-text');
+/** The kinds of work (all alike: due date, points, opening and closing, copies), each with its icon. */
+export const WORK_TYPES = ['assignment', 'test', 'exercise', 'oral', 'project'];
+export const WTYPE_ICON = { assignment: 'clipboard-list', test: 'file-pen-line', exercise: 'notebook-pen', oral: 'mic', project: 'lightbulb' };
+export const kindIcon = (k, wtype) => icon((k === 'work' && WTYPE_ICON[wtype]) || KIND_ICON[k] || 'file-text');

@@ -8,8 +8,10 @@
  * Classes:      cls.home, cls.todo, cls.prefs, cls.create, cls.update, cls.archive, cls.delete, cls.code, cls.join,
  *               cls.leave, cls.member, cls.invite, cls.owner, cls.get, cls.grades
  * Posts:        cls.post, cls.post.delete, cls.pin, cls.comment, cls.comment.delete
- * Work:         cls.work, cls.submit, cls.grade, cls.remind (a reminder to who has not handed in)
- * Files:        cls.file.put (POST, the bytes as the body: into the SavDrive of who sends it, lib/drive.php), cls.file (GET)
+ * Work:         cls.work, cls.submit, cls.grade, cls.remind (a reminder to who has not handed in), cls.state (opened or
+ *               closed by hand, or back to its times)
+ * Files:        cls.file.put (POST, the bytes as the body: into the SavDrive of who sends it, lib/drive.php), cls.file (GET),
+ *               cls.open (a file to open in its app of SavOffice: its id in SavDrive, shared with who opens it)
  *
  * Who may do what: lib/classes.php. Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
  * While CREATE_MASTERS_ONLY is on (lib/bootstrap.php) only the master admins make classes (cls_create_closed otherwise).
@@ -150,7 +152,7 @@ function home_of(array $u): array
         if ($c['role'] === 'student') {
             // the next assignments not handed in yet (with or without a due date), at most 3
             $next = q('SELECT p.pid, p.title, p.due_at FROM ' . t('cls_posts') . ' p LEFT JOIN ' . t('cls_submissions') . " s ON s.post_id = p.id AND s.student_id = ?
-                WHERE p.class_id = ? AND p.kind = 'work' AND (s.id IS NULL OR s.state = 'draft') AND (p.due_at IS NULL OR p.due_at > ?) ORDER BY p.due_at IS NULL, p.due_at LIMIT 3", [$u['id'], $c['id'], gmdate('Y-m-d H:i:s', time() - 86400)])->fetchAll();
+                WHERE p.class_id = ? AND p.kind = 'work' AND (s.id IS NULL OR s.state = 'draft') AND (p.due_at IS NULL OR p.due_at > ?) AND " . shown_sql('p') . " ORDER BY p.due_at IS NULL, p.due_at LIMIT 3", [$u['id'], $c['id'], gmdate('Y-m-d H:i:s', time() - 86400)])->fetchAll();
             $extra['next'] = array_map(fn($p) => ['pid' => $p['pid'], 'title' => $p['title'], 'due' => iso($p['due_at'])], $next);
         } else {
             $extra['toReview'] = (int)q('SELECT COUNT(*) FROM ' . t('cls_submissions') . ' s JOIN ' . t('cls_posts') . " p ON p.id = s.post_id WHERE p.class_id = ? AND s.state = 'handed_in'", [$c['id']])->fetchColumn();
@@ -166,11 +168,11 @@ function todo_of(array $u): array
     $rows = q('SELECT p.*, c.cid, c.name AS class_name, c.color, m.role, s.state, s.grade, s.handed_at, s.returned_at FROM ' . t('cls_posts') . ' p
         JOIN ' . t('cls_classes') . ' c ON c.id = p.class_id JOIN ' . t('cls_members') . ' m ON m.class_id = c.id AND m.user_id = ?
         LEFT JOIN ' . t('cls_submissions') . " s ON s.post_id = p.id AND s.student_id = ?
-        WHERE p.kind = 'work' AND c.archived_at IS NULL ORDER BY p.due_at IS NULL, p.due_at, p.created_at DESC LIMIT 2000", [$u['id'], $u['id']])->fetchAll();
+        WHERE p.kind = 'work' AND c.archived_at IS NULL AND (m.role = 'teacher' OR " . shown_sql('p') . ") ORDER BY p.due_at IS NULL, p.due_at, p.created_at DESC LIMIT 2000", [$u['id'], $u['id']])->fetchAll();
     $out = [];
     foreach ($rows as $p) {
         $x = ['pid' => $p['pid'], 'cid' => $p['cid'], 'class' => $p['class_name'], 'color' => $p['color'], 'title' => $p['title'], 'due' => iso($p['due_at']),
-            'points' => $p['points'] === null ? null : (int)$p['points'], 'role' => $p['role'], 'created' => iso($p['created_at'])];
+            'points' => $p['points'] === null ? null : (int)$p['points'], 'role' => $p['role'], 'created' => iso($p['created_at']), 'postState' => post_state($p), 'wtype' => $p['wtype']];
         if ($p['role'] === 'student') {
             $sub = $p['state'] ? ['state' => $p['state'], 'handed_at' => $p['handed_at']] : null;
             $x += ['state' => $p['state'] ?: 'draft', 'grade' => $p['returned_at'] ? grade_out($p['grade']) : null, 'late' => late($p, $sub)];
@@ -195,6 +197,7 @@ function class_page(array $u, array $c, string $role): array
 {
     $teacher = $role === 'teacher';
     $posts = q('SELECT * FROM ' . t('cls_posts') . ' WHERE class_id = ? ORDER BY pinned DESC, created_at DESC LIMIT ' . MAX_POSTS, [$c['id']])->fetchAll();
+    if (!$teacher) $posts = array_values(array_filter($posts, fn($p) => !post_hidden($p))); // not open yet, or closed and hidden
     $ids = array_map(fn($p) => (int)$p['id'], $posts);
     $files = files_by('post_id', $ids);
     $comments = comments_of($ids, $u, $role, false);
@@ -241,7 +244,10 @@ function work_page(array $u, array $p, array $c, string $role): array
         $out['work'] = $rows;
         $out['counts'] = work_counts((int)$p['id'], (int)$c['id']);
     } else {
+        // the copies of the files given as a copy, made the first time the student opens it (while it is open)
+        $missing = make_copies($u, $c, $p);
         $s = for_student(sub_row((int)$p['id'], $u['id']));
+        $out['copyMissing'] = $missing;
         $out['mine'] = out_sub($s, $p, $s ? (files_by('sub_id', [(int)$s['id']])[(int)$s['id']] ?? []) : []) + ['talk' => $private];
     }
     return $out;
@@ -260,7 +266,7 @@ function grades_page(array $c): array
     $wmap = [];
     foreach ($works as $w) $wmap[(int)$w['id']] = $w;
     return [
-        'works' => array_map(fn($w) => ['pid' => $w['pid'], 'title' => $w['title'], 'due' => iso($w['due_at']), 'points' => $w['points'] === null ? null : (int)$w['points'], 'topic' => $w['topic']], $works),
+        'works' => array_map(fn($w) => ['pid' => $w['pid'], 'title' => $w['title'], 'due' => iso($w['due_at']), 'points' => $w['points'] === null ? null : (int)$w['points'], 'topic' => $w['topic'], 'wtype' => $w['wtype']], $works),
         'students' => array_map(function ($st) use ($works, $cells) {
             $row = [];
             foreach ($works as $w) {
@@ -270,21 +276,6 @@ function grades_page(array $c): array
             return ['student' => out_person($st, true), 'cells' => $row];
         }, $students),
     ];
-}
-
-/** The teachers of a post's class say who wrote it in the emails; the students of the class receive them. */
-function notify_post(array $c, array $p, array $by): void
-{
-    $students = people_of((int)$c['id'], 'student');
-    $url = app_url() . ($p['kind'] === 'work' ? '#/w/' . $p['pid'] : '#/c/' . $c['cid']);
-    class_mail($students, function (array $T, array $who, string $lang, string $tz) use ($c, $p, $by, $url) {
-        $vars = ['class' => $c['name'], 'title' => $p['title'], 'by' => $by['name']];
-        if ($p['kind'] === 'work') {
-            return [fill($T['work_subject'], $vars), $T['work_title'], [fill($T['work_body'], $vars), $p['due_at'] ? fill($T['work_due'], ['due' => when_mail($p['due_at'], $lang, $tz)]) : $T['work_nodue']], $url, $T['work_button']];
-        }
-        $text = mb_substr(trim((string)$p['body']), 0, 600);
-        return [fill($T['post_subject'], $vars), $p['title'] !== '' ? $p['title'] : $T['post_title'], [fill($T['post_body'], $vars), $text], $url, $T['post_button']];
-    });
 }
 
 /**
@@ -692,22 +683,41 @@ switch ($r) {
         $due = $kind === 'work' ? utc_of($b['due'] ?? null) : null;
         $points = $kind === 'work' && isset($b['points']) && $b['points'] !== '' && $b['points'] !== null ? max(1, min(1000, (int)$b['points'])) : null;
         $links = json_out(links_of($b['links'] ?? []));
+        // an assignment shown from (opens) and closed at (closes), and what its students see once it is closed
+        $opens = $kind === 'work' ? utc_of($b['opens'] ?? null) : null;
+        $closes = $kind === 'work' ? utc_of($b['closes'] ?? null) : null;
+        if ($opens && $closes && $closes <= $opens) fail('cls_times', 422);
+        $after = (string)($b['afterClose'] ?? 'readonly') === 'hidden' ? 'hidden' : 'readonly';
+        // an assignment, a written test, an exercise, an oral test, a project: the same, with its own name
+        $wtype = in_array($b['wtype'] ?? null, WORK_TYPES, true) ? $b['wtype'] : ($pid !== '' && $kind === 'work' ? $p['wtype'] : 'assignment');
         $topic = $kind === 'post' ? '' : s($b, 'topic', 80);
         if ($pid === '') {
             if ((int)q('SELECT COUNT(*) FROM ' . t('cls_posts') . ' WHERE class_id = ?', [$c['id']])->fetchColumn() >= MAX_POSTS) fail('cls_posts_full', 409);
             $pid = rid(12);
-            q('INSERT INTO ' . t('cls_posts') . ' (pid, class_id, author_id, kind, title, body, topic, links, due_at, points, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-                [$pid, $c['id'], $u['id'], $kind, $title, $text, $topic, $links, $due, $points, now_utc(), now_utc()]);
+            q('INSERT INTO ' . t('cls_posts') . ' (pid, class_id, author_id, kind, title, body, topic, links, due_at, points, wtype, opens_at, closes_at, after_close, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                [$pid, $c['id'], $u['id'], $kind, $title, $text, $topic, $links, $due, $points, $wtype, $opens, $closes, $after, now_utc(), now_utc()]);
             $new = true;
         } else {
-            q('UPDATE ' . t('cls_posts') . ' SET title = ?, body = ?, topic = ?, links = ?, due_at = ?, points = ?, updated_at = ? WHERE id = ?', [$title, $text, $topic, $links, $due, $points, now_utc(), $p['id']]);
+            q('UPDATE ' . t('cls_posts') . ' SET title = ?, body = ?, topic = ?, links = ?, due_at = ?, points = ?, wtype = ?, opens_at = ?, closes_at = ?, after_close = ?, updated_at = ? WHERE id = ?',
+                [$title, $text, $topic, $links, $due, $points, $wtype, $opens, $closes, $after, now_utc(), $p['id']]);
             // a new due moment: its reminder leaves again, the day before it (cron/savclasses-reminders.php)
             if ($due !== $p['due_at']) q('UPDATE ' . t('cls_posts') . ' SET reminded_at = NULL WHERE id = ?', [$p['id']]);
             $new = false;
         }
         $p = q('SELECT * FROM ' . t('cls_posts') . ' WHERE pid = ?', [$pid])->fetch();
         if (array_key_exists('files', $b)) keep_files((int)$c['id'], $u['id'], 'post_id', (int)$p['id'], $b['files']);
-        if ($new && !empty($b['notify'])) notify_post($c, $p, $u);
+        // copies: the files of an assignment each student gets a copy of (the copies already made stay)
+        if ($kind === 'work' && array_key_exists('copies', $b)) {
+            $copies = array_values(array_filter(is_array($b['copies']) ? $b['copies'] : [], fn($f) => is_string($f) && preg_match('/^[a-f0-9]{32}$/', $f)));
+            q('UPDATE ' . t('cls_files') . ' SET copy = 0 WHERE post_id = ?', [$p['id']]);
+            if ($copies) q('UPDATE ' . t('cls_files') . ' SET copy = 1 WHERE post_id = ? AND fid IN (' . implode(',', array_fill(0, count($copies), '?')) . ')', array_merge([$p['id']], $copies));
+        }
+        // the email of a new post leaves now, or when it opens (cron/savclasses-reminders.php, or opened by hand)
+        if ($new && !empty($b['notify'])) {
+            if (post_state($p) === 'scheduled') q('UPDATE ' . t('cls_posts') . ' SET notify_pending = 1 WHERE id = ?', [$p['id']]);
+            else notify_post($c, $p, $u);
+        }
+        if (!$new && $kind === 'work') post_copy_levels((int)$p['id']); // new times: the copies of the students follow
         send_json(['ok' => true, 'pid' => $pid]);
 
     case 'cls.post.delete':
@@ -774,6 +784,7 @@ switch ($r) {
         [$p, $c, $role] = need_post($u, $b['pid'] ?? '', false, true);
         if ($role !== 'student' || $p['kind'] !== 'work') fail('forbidden', 403);
         $op = (string)($b['op'] ?? 'save');
+        need_open($p); // closed (by its time or by hand): nothing changes any more
         $s = sub_make((int)$p['id'], $u['id']);
         if ($op === 'unhand') {
             q('UPDATE ' . t('cls_submissions') . ' SET state = \'draft\', handed_at = NULL, updated_at = ? WHERE id = ?', [now_utc(), $s['id']]);
@@ -783,6 +794,7 @@ switch ($r) {
             if (array_key_exists('files', $b)) keep_files((int)$c['id'], $u['id'], 'sub_id', (int)$s['id'], $b['files']);
             if ($op === 'hand') q('UPDATE ' . t('cls_submissions') . ' SET state = \'handed_in\', handed_at = ?, updated_at = ? WHERE id = ?', [now_utc(), now_utc(), $s['id']]);
         }
+        copy_levels([(int)$s['id']]); // handed in: their copies only to read; taken back: to change again
         $s = for_student(sub_row((int)$p['id'], $u['id']));
         send_json(['ok' => true, 'mine' => out_sub($s, $p, files_by('sub_id', [(int)$s['id']])[(int)$s['id']] ?? [])]);
 
@@ -823,6 +835,7 @@ switch ($r) {
         $u = writer();
         [$p, $c] = need_post($u, body()['pid'] ?? '', true, true);
         if ($p['kind'] !== 'work') fail('bad_request', 422);
+        if (post_state($p) !== 'open') fail('cls_work_closed', 409);
         if ($p['nudged_at'] && strtotime($p['nudged_at'] . ' UTC') > time() - 6 * 3600) fail('cls_reminded', 429);
         $late = q('SELECT u.* FROM ' . t('cls_members') . ' m JOIN ' . t('users') . ' u ON u.id = m.user_id LEFT JOIN ' . t('cls_submissions') . " s ON s.post_id = ? AND s.student_id = u.id
             WHERE m.class_id = ? AND m.role = 'student' AND (s.id IS NULL OR s.state = 'draft') ORDER BY u.name", [$p['id'], $c['id']])->fetchAll();
@@ -832,6 +845,24 @@ switch ($r) {
         class_mail($late, fn(array $T, array $who, string $lang, string $tz) => [fill($T['nudge_subject'], ['title' => $p['title']]), $T['nudge_title'],
             [fill($T['nudge_body'], ['by' => $u['name'], 'title' => $p['title'], 'class' => $c['name']]), $p['due_at'] ? fill($T['work_due'], ['due' => when_mail($p['due_at'], $lang, $tz)]) : ''], $url, $T['nudge_button']]);
         send_json(['ok' => true, 'sent' => count($late)]);
+
+    case 'cls.state':
+        // {pid, op: open|close|auto}: an assignment opened or closed now by hand (whatever its times say), or back to its
+        // times (auto); its teachers. Opened: the email of the new assignment still waiting leaves
+        $u = writer();
+        [$p, $c] = need_post($u, body()['pid'] ?? '', true, true);
+        if ($p['kind'] !== 'work') fail('bad_request', 422);
+        $op = (string)(body()['op'] ?? '');
+        $force = ['open' => 'open', 'close' => 'closed', 'auto' => null];
+        if (!array_key_exists($op, $force)) fail('bad_request', 422);
+        q('UPDATE ' . t('cls_posts') . ' SET force_state = ?, updated_at = ? WHERE id = ?', [$force[$op], now_utc(), $p['id']]);
+        $p = q('SELECT * FROM ' . t('cls_posts') . ' WHERE id = ?', [$p['id']])->fetch();
+        if ($p['notify_pending'] && post_state($p) === 'open') {
+            q('UPDATE ' . t('cls_posts') . ' SET notify_pending = 0 WHERE id = ?', [$p['id']]);
+            notify_post($c, $p, $u);
+        }
+        post_copy_levels((int)$p['id']);
+        send_json(['ok' => true, 'state' => post_state($p)]);
 
     // ================================================================ files
 
@@ -873,6 +904,32 @@ switch ($r) {
         }
         q('INSERT INTO ' . t('cls_files') . ' (fid, class_id, owner_id, name, type, bytes, drive_uid, created_at) VALUES (?,?,?,?,?,?,?,?)', [$fid, $c['id'], $u['id'], $name, $type, $n, $drive, now_utc()]);
         send_json(['ok' => true, 'file' => ['fid' => $fid, 'name' => $name, 'type' => $type, 'bytes' => $n, 'drive' => $drive !== null]]);
+
+    case 'cls.open':
+        // {fid}: a file of the class to open in its app of SavOffice (SavDocuments, SavSpreadsheets, SavPresentations…,
+        // ?savdrive=<id>): its id in SavDrive. Who is not its owner gets a share of it in SavDrive: the teachers can change
+        // the work of their students (their copies included), everybody else can read. drive false: open it as a download
+        $u = writer();
+        $fid = (string)(body()['fid'] ?? '');
+        $f = preg_match('/^[a-f0-9]{32}$/', $fid) ? q('SELECT * FROM ' . t('cls_files') . ' WHERE fid = ?', [$fid])->fetch() : null;
+        if (!$f || !may_read_file($f, $u)) fail('not_found', 404);
+        if (empty($f['drive_uid']) || !drive_ready() || !drive_active($u) || drive_path((string)$f['drive_uid'], (int)$f['owner_id']) === null) send_json(['ok' => true, 'drive' => false]);
+        $teacher = role_in((int)$f['class_id'], $u['id']) === 'teacher';
+        $level = 'write';
+        if ((int)$f['owner_id'] !== $u['id']) {
+            if ($f['copy_of'] !== null && !$teacher) {
+                // their copy: changed while the assignment is open and the work not handed in, read after (copy_levels)
+                $s = q('SELECT * FROM ' . t('cls_submissions') . ' WHERE id = ?', [$f['sub_id']])->fetch();
+                $p = q('SELECT * FROM ' . t('cls_posts') . ' WHERE id = ?', [$s['post_id']])->fetch();
+                $level = copy_level($p, $s) ?? 'read';
+                if (!drive_level((string)$f['drive_uid'], (int)$f['owner_id'], (string)$u['email'], $level, (int)$f['owner_id'])) send_json(['ok' => true, 'drive' => false]);
+                q('UPDATE ' . t('cls_files') . ' SET level = ? WHERE id = ?', [$level, $f['id']]);
+            } else {
+                $level = $teacher && $f['sub_id'] !== null ? 'write' : 'read';
+                if (!drive_share((string)$f['drive_uid'], (int)$f['owner_id'], (string)$u['email'], $level, (int)$f['owner_id'])) send_json(['ok' => true, 'drive' => false]);
+            }
+        }
+        send_json(['ok' => true, 'drive' => true, 'id' => $f['drive_uid'], 'level' => $level]);
 
     case 'cls.file':
         // ?f=<fid>[&dl=1]: the bytes of a file, to who may see it (lib/classes.php may_read_file)

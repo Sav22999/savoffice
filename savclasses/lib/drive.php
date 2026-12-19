@@ -150,3 +150,74 @@ function drive_trash(array $rows): void
         savspace_q("UPDATE `{p}nodes` SET trashed_at = UTC_TIMESTAMP(), trash_root = 1 WHERE uid = ? AND user_id = ? AND kind = 'file' AND trashed_at IS NULL", [$f['drive_uid'], (int)$f['owner_id']]);
     }
 }
+
+/**
+ * A copy of the bytes at $src as a new file of the SavDrive of $u in the folder of the class $c (a copy for a student):
+ * its uid, or null when it does not fit their space or their drive (never an error: the page says a copy is missing).
+ */
+function drive_copy(array $u, array $c, string $src, string $name, string $mime, int $size): ?string
+{
+    $st = savspace_q('SELECT COUNT(*) FROM `{p}nodes` WHERE user_id = ?', [(int)$u['id']]);
+    if (($st && (int)$st->fetchColumn() >= DRIVE_MAX_NODES) || !savspace_allows((string)$u['email'], 'savdrive', $size)) return null;
+    $tmp = tempnam(sys_get_temp_dir(), 'cls');
+    if ($tmp === false || !@copy($src, $tmp)) { if ($tmp) @unlink($tmp); return null; }
+    try {
+        return drive_store($u, $c, $tmp, $name, $mime, (int)filesize($tmp));
+    } catch (Throwable $e) {
+        @unlink($tmp);
+        error_log('SavClasses copy: ' . $e->getMessage());
+        return null;
+    }
+}
+
+/**
+ * $email may reach the file $uid of $owner in SavDrive with at least $role ('read' or 'write'), so that its app opens it
+ * (SavDocuments, SavSpreadsheets…: ?savdrive=<uid>): a share of SavDrive, as its owner would give it. A level already
+ * higher stays, an exclusion (none) stays. False when the file has too many shares (200, as SavDrive) or is not there.
+ */
+function drive_share(string $uid, int $owner, string $email, string $role, int $by): bool
+{
+    $st = savspace_q("SELECT id FROM `{p}nodes` WHERE uid = ? AND user_id = ? AND trashed_at IS NULL", [$uid, $owner]);
+    $node = $st ? (int)$st->fetchColumn() : 0;
+    if (!$node) return false;
+    $email = mb_strtolower($email);
+    $st = savspace_q('SELECT role FROM `{p}shares` WHERE node_id = ? AND email = ?', [$node, $email]);
+    $had = $st ? $st->fetchColumn() : false;
+    if ($had === 'none') return false;
+    $levels = ['view' => 1, 'read' => 2, 'comment' => 3, 'add' => 4, 'write' => 5, 'move' => 6, 'delete' => 7];
+    if ($had !== false && ($levels[$had] ?? 0) >= ($levels[$role] ?? 0)) return true;
+    if ($had === false) {
+        $st = savspace_q('SELECT COUNT(*) FROM `{p}shares` WHERE node_id = ?', [$node]);
+        if ($st && (int)$st->fetchColumn() >= 200) return false;
+    }
+    return savspace_q('INSERT INTO `{p}shares` (node_id, email, role, created_by, created_at) VALUES (?,?,?,?,UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE role = VALUES(role)',
+        [$node, $email, $role, $by]) !== null;
+}
+
+/**
+ * The level of $email on the file $uid of $owner in SavDrive set to exactly $role ('read' | 'write'), or taken away
+ * (null): the copy of a student (lib/classes.php copy_levels). An exclusion (none) the owner set stays.
+ */
+function drive_level(string $uid, int $owner, string $email, ?string $role, int $by): bool
+{
+    $st = savspace_q("SELECT id FROM `{p}nodes` WHERE uid = ? AND user_id = ?", [$uid, $owner]);
+    $node = $st ? (int)$st->fetchColumn() : 0;
+    if (!$node) return false;
+    $email = mb_strtolower($email);
+    if ($role === null) return savspace_q("DELETE FROM `{p}shares` WHERE node_id = ? AND email = ? AND role <> 'none'", [$node, $email]) !== null;
+    return savspace_q("INSERT INTO `{p}shares` (node_id, email, role, created_by, created_at) VALUES (?,?,?,?,UTC_TIMESTAMP())
+        ON DUPLICATE KEY UPDATE role = IF(role = 'none', role, VALUES(role))", [$node, $email, $role, $by]) !== null;
+}
+
+/** Whether an account can open files in SavDrive (its account there activated: SavDrive refuses the others). */
+function drive_active(array $u): bool
+{
+    if (is_master($u)) return true;
+    $st = savspace_q('SELECT activated FROM `{p}users` WHERE id = ?', [(int)$u['id']]);
+    $on = $st ? $st->fetchColumn() : false;
+    if ($on !== null) return (string)$on === '1';
+    // never seen in SavDrive yet: it gets the default of the new accounts at its first visit
+    $st = savspace_q("SELECT v FROM `{p}meta` WHERE k = 'default_active'");
+    $d = $st ? $st->fetchColumn() : false;
+    return $d === false || (string)$d === '1';
+}
