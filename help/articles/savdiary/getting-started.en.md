@@ -21,7 +21,7 @@ SavDiary is a **personal diary**: every day a page with what happened and how yo
 2. At the top of the diary, in the **How are you today?** box, press the face that looks like you: today’s page opens with that mood already chosen. Or press **Write**.
 3. Write how it went. The title is optional.
 4. Under the text add, if you want, emotions, colour of the day, body and the other fields.
-5. There is nothing to save: the page saves itself while you write, and at the top you read **Saved**. Go back to the diary with the back arrow.
+5. There is nothing to save: the page saves itself while you write, and at the top you read **Saved**. Go back to the diary with the logo at the top left, or with [[key:Esc]].
 
 See [Write a page](help:savdiary/write-page).
 

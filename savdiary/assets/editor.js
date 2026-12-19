@@ -292,7 +292,8 @@ export async function editorScreen(root, uid, newDay) {
     if (photoCard) fields.push(photoCard);
     const hidden = FIELDS.filter((k) => !shown(k));
     put(box,
-      h('div.ebar', iconBtn('arrow-left', t('back_list'), () => back(), { kbd: 'Esc' }), h('div.edates', date, time), h('span.spacer'), status, fav, menu),
+      // back to the calendar, the statistics… it was opened from; from the diary itself none: the logo leads there (Esc too)
+      h('div.ebar', S.from && S.from !== '#/' ? iconBtn('arrow-left', t('back_list'), () => back(), { kbd: 'Esc' }) : null, h('div.edates', date, time), h('span.spacer'), status, fav, menu),
       h('sav-card.writer', { appearance: 'outlined' }, h('div.wtop', dayName, sameDay), title, h('div.moodrow', h('span.flabel', t('mood_q')), mood), text),
       h('div.fields', fields),
       hidden.length ? h('p.muted.small.center.hiddenf', t('fields_hidden', { n: hidden.length }), ' ', h('a', { href: '#/settings/diary' }, t('fields_choose'))) : null);

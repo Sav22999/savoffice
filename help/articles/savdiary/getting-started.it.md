@@ -21,7 +21,7 @@ SavDiary è un **diario personale**: ogni giorno una pagina con quello che è su
 2. In cima al diario, nel riquadro **Come stai oggi?**, tocca la faccia che ti somiglia: si apre la pagina di oggi con l’umore già scelto. Oppure premi **Scrivi**.
 3. Scrivi com’è andata. Il titolo è facoltativo.
 4. Sotto il testo aggiungi, se vuoi, emozioni, colore del giorno, corpo e gli altri campi.
-5. Non serve salvare: la pagina si salva da sola mentre scrivi, e in alto leggi **Salvata**. Torna al diario con la freccia indietro.
+5. Non serve salvare: la pagina si salva da sola mentre scrivi, e in alto leggi **Salvata**. Torna al diario con il logo in alto a sinistra, o con [[key:Esc]].
 
 Vedi [Scrivere una pagina](help:savdiary/write-page).
 

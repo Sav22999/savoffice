@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.8';
+export const VERSION = '1.2.9';
 
 export const CHANGES = [
+  {
+    v: '1.2.9', date: '2026-12-19', items: [
+      ['The arrow in a page shows only when you came from another view: the logo takes you home', 'La freccia in una pagina compare solo se arrivi da un\'altra vista: alla home ci porta il logo'],
+    ],
+  },
   {
     v: '1.2.8', date: '2026-12-19', items: [
       ['In English, the date and the time at the top of a page are in British format too (19 Dec 2026, 9:40)', 'In inglese anche la data e l’ora in cima a una pagina sono nel formato britannico'],
