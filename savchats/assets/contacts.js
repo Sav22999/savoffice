@@ -16,7 +16,7 @@ import { S, api } from './store.js';
 import { contact, directWith, dropContact, fmtId, nameOf, nick, putContact, putConv, setPrefs } from './data.js';
 import { fingerprint, keyHash } from './crypto.js';
 import { newGroup } from './sync.js';
-import { frame } from './shell.js';
+import { frame, head, titleCount } from './shell.js';
 import { go } from './account.js';
 import { isOpen, unlock } from './vault.js';
 import { avatar, levelDots, lockedPane } from './chats.js';
@@ -254,34 +254,39 @@ export async function newGroupDialog() {
 // ------------------------------------------------------------------ the page of the contacts
 
 export async function contactsScreen(root, openId) {
-  const panes = frame(root, 'contacts', null, null, { open: !!openId });
-  const drawList = () => put(panes.list, listPane(openId));
-  const drawView = async () => {
-    if (!isOpen()) return put(panes.view, lockedPane());
-    const k = openId ? contact(openId) : null;
-    if (!k) return put(panes.view, h('div.cwelcome', empty('contact', t('pick_contact'), t('pick_contact_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', onclick: () => addContactDialog() }), btn(t('my_id'), { icon: 'qr-code', appearance: 'ghost', onclick: () => myProfile() })))));
-    put(panes.view, await contactView(k));
-  };
-  drawList();
-  await drawView();
+  const { main } = frame(root, 'contacts');
+  const draw = () => put(main, listPage());
+  draw();
   document.title = t('nav_contacts') + ' – SavChats';
-  const onChange = (e) => { if (!panes.list.isConnected) return; if (['contacts', 'all', 'vault'].includes(e.detail)) { drawList(); drawView(); } };
-  const onSearch = () => drawList();
-  const onLock = () => { drawList(); drawView(); };
+  titleCount();
+  // a contact opens in a window over the list, as in SavContacts; closed, the address goes back to the list
+  let dlg = null;
+  const openOne = async () => {
+    const k = openId && isOpen() ? contact(openId) : null;
+    if (!k) { dlg?.hide(); return; }
+    const body = await contactView(k);
+    // closed by the person: back to the list (closed because the page changed: dlg is already null, nothing to do)
+    dlg = dialog({ title: nameOf(k.id), width: '36rem', cls: 'kdlg', body, onclose: () => { const was = dlg; dlg = null; if (was && location.hash.startsWith('#/contacts/')) go('#/contacts'); } });
+  };
+  await openOne();
+  const onChange = (e) => { if (!main.isConnected) return; if (['contacts', 'all', 'vault'].includes(e.detail)) { draw(); if (dlg?.isConnected && openId && contact(openId)) contactView(contact(openId)).then((b) => { const old = dlg?.querySelector('.kview'); if (old) old.replaceWith(b); }); } };
   addEventListener('ch-change', onChange);
-  addEventListener('ch-search', onSearch);
-  addEventListener('ch-lock', onLock);
-  return () => { removeEventListener('ch-change', onChange); removeEventListener('ch-search', onSearch); removeEventListener('ch-lock', onLock); };
+  addEventListener('ch-search', draw);
+  addEventListener('ch-lock', draw);
+  return () => { removeEventListener('ch-change', onChange); removeEventListener('ch-search', draw); removeEventListener('ch-lock', draw); if (dlg?.isConnected) { const d = dlg; dlg = null; d.hide(); } };
 }
 
-function listPane(openId) {
-  const head = h('div.lhead', h('h1', t('nav_contacts')), h('span.spacer'), iconBtn('user-plus', t('add_contact'), () => addContactDialog(), { kbd: 'Alt+K' }), iconBtn('qr-code', t('my_id'), () => myProfile()));
-  if (!isOpen()) return [head, h('div.lempty', empty('lock', t('locked_title'), t('locked_list')))];
+/** The page of the contacts, as the list of SavContacts. */
+function listPage() {
+  const top = head(t('nav_contacts'),
+    btn(t('my_id'), { size: 'sm', icon: 'qr-code', appearance: 'outline', variant: 'neutral', onclick: () => myProfile() }),
+    btn(t('add_contact'), { size: 'sm', icon: 'user-plus', appearance: 'outline', variant: 'neutral', onclick: () => addContactDialog() }));
+  if (!isOpen()) return [top, lockedPane()];
   const q = (S.homeQ || '').trim().toLowerCase();
   const all = [...S.contacts.values()].sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id), getLang()));
   const shown = all.filter((c) => !q || nameOf(c.id).toLowerCase().includes(q) || c.id.toLowerCase().includes(q.replace(/\s/g, '')));
-  if (!shown.length) return [head, h('div.lempty', q ? empty('search', t('no_results'), '') : empty('contact', t('no_contacts'), t('no_contacts_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', onclick: () => addContactDialog() }))))];
-  return [head, h('div.clist', shown.map((c) => h('a.crow', { href: '#/contacts/' + c.id, class: c.id === openId ? 'on' : '' }, face(nameOf(c.id), hue(c.id), 42),
+  if (!shown.length) return [top, h('div.hempty', q ? empty('search', t('no_results'), '') : empty('contact', t('no_contacts'), t('no_contacts_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', onclick: () => addContactDialog() }), btn(t('invite_contact'), { icon: 'mail', appearance: 'outline', variant: 'neutral', onclick: () => inviteDialog() }))))];
+  return [top, h('div.clist.hlist', { role: 'list', 'aria-label': t('nav_contacts') }, shown.map((c) => h('a.crow', { href: '#/contacts/' + c.id, role: 'listitem' }, face(nameOf(c.id), hue(c.id), 42),
     h('div.cmid', h('div.ctop', h('b.cname', nameOf(c.id)), c.level === 3 ? icon('badge-check', { class: 'vok' }) : null, h('span.spacer'), c.blocked ? icon('ban', { class: 'muted', title: t('blocked') }) : null),
       h('div.cbot', h('span.prev', levelDots(c.level), ' ', fmtId(c.id), c.nick && c.alias ? ' · ' + c.nick : '')))))) ];
 }
@@ -324,7 +329,6 @@ async function contactView(k) {
   const alias = h('sav-input', { value: k.alias || '', placeholder: k.nick || fmtId(k.id), maxlength: 60, size: 'sm', 'aria-label': t('alias') });
   alias.addEventListener('change', () => putContact({ id: k.id, alias: String(alias.value || '').trim() }));
   return h('div.kview',
-    mobile() ? h('div.prow', iconBtn('arrow-left', t('back'), () => go('#/contacts'))) : null,
     h('div.ihead', face(nameOf(k.id), hue(k.id), 84), h('h2', nameOf(k.id)), h('div.prow.center', levelDots(k.level), h('span.muted', t('level_' + k.level))),
       h('div.prow.center.wrap', btn(t('message'), { icon: 'message-circle', variant: 'primary', appearance: 'solid', size: 'sm', onclick: () => go('#/c/' + directWith(k.id).uid) }), btn(t('verify'), { icon: 'scan-line', size: 'sm', onclick: () => verifyDialog(k.id) }))),
     k.was ? h('sav-alert', { variant: 'warning', appearance: 'soft' }, h('sav-icon', { name: 'key-round', slot: 'icon' }), t('key_changed_t', { who: nameOf(k.id) })) : null,

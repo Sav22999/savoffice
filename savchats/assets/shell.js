@@ -1,8 +1,7 @@
 /**
- * The frame of every page once signed in, as in the other apps of SavOffice: the bar at the top (brand, the pill search,
+ * The home of the app once signed in, as in the other apps of SavOffice: the bar at the top (brand, the pill search,
  * SavOffice, the account), the side with the big "New" menu, the places with their counts and the state of the Vault; then
- * the page. In SavChats the page has two panes: the list (chats or contacts) and what is open (a chat, a contact). On phones
- * the places are in the bar at the bottom (SavOffice.bottomNav) and one pane shows at a time.
+ * the page. On phones the places are in the bar at the bottom (SavOffice.bottomNav).
  */
 import { h, icon, item, put } from './ui.js';
 import { t } from './i18n.js';
@@ -53,34 +52,32 @@ function vaultBox() {
 }
 
 /**
- * frame(root, active, list, view): active is one of PLACES; list the left pane, view the right one (null: nothing open).
- * o.open: on phones the view is shown instead of the list. Returns {list, view} (the two panes, to fill again).
+ * frame(root, active): the home of the app (Chats, Archived, Contacts), as the home of the other apps of SavOffice: the bar on
+ * top, the side menu (the big «New», the places with their counts, the state of the Vault) and the page, returned as main.
+ * A chat opened has the screen of an editor instead (chats.js: the chats on the left, the panels on the right).
  */
-export function frame(root, active, listPane, viewPane, o = {}) {
+export function frame(root, active) {
   const badge = (k) => { const n = countOf(k); return n ? h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: 'primary', pill: true }, n99(n)) : null; };
   const HOME = window.SavOffice?.home, defs = sections();
   const make = (d) => { const x = item(d.id, d.icon, d.label); x.toggleAttribute('current', d.id === active); const b = badge(d.id); if (b) x.append(b); return x; };
   const navItems = () => (HOME ? HOME.menu('savchats', defs, make, active) : defs.map(make));
-  const menu = h('sav-menu.dnav', { label: 'SavChats', selectable: true }, navItems());
+  const menu = h('sav-menu', { label: 'SavChats', selectable: true }, navItems());
   menu.addEventListener('sav-select', (e) => { const d = defs.find((x) => x.id === e.detail.value); if (d) go(d.to); });
   let vb = vaultBox();
   const side = h('nav.hside', { 'aria-label': 'SavChats' }, newMenu(), menu, vb);
-  const list = h('section.cpane', listPane), view = h('section.cview', viewPane);
-  const body = h('div.hbody.chbody', { class: o.open ? 'opened' : '' }, side, list, view);
+  const main = h('main.hmain');
   const bottom = () => {
-    if (o.open) return null; // a chat open on a phone: the whole height for it
     const b = HOME ? HOME.bar('savchats', defs) : { defs, max: 5 };
     return window.SavOffice?.bottomNav?.({ label: 'SavChats', current: active, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: d.to, badge: countOf(d.id) ? n99(countOf(d.id)) : null })) }) || null;
   };
   let bar = bottom();
-  put(root, h('div.home.chhome', { class: o.open ? 'opened' : '' }, h('header.htop', brand(), searchBox(), h('div.spacer'), userMenu()), body, o.open ? null : credit(), bar));
+  put(root, h('div.home.chhome', h('header.htop', brand(), searchBox(), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit(), bar));
   const again = () => {
     if (!side.isConnected) { removeEventListener('ch-change', onChange); removeEventListener('ch-lock', again); return; }
     for (const [k] of PLACES) { const mi = menu.querySelector(`sav-menu-item[value="${k}"]`); mi?.querySelector('sav-badge')?.remove(); const b = badge(k); if (b) mi?.append(b); }
     const nv = vaultBox(); vb.replaceWith(nv); vb = nv;
     const nb = bottom(); if (bar && nb) { bar.replaceWith(nb); bar = nb; }
-    const n = unreadTotal();
-    document.title = (n ? `(${n}) ` : '') + (document.title.replace(/^\(\d+\)\s*/, '') || 'SavChats');
+    titleCount();
   };
   const onChange = (e) => { if (['unread', 'msgs', 'convs', 'vault', 'all'].includes(e.detail)) again(); };
   addEventListener('ch-change', onChange);
@@ -95,8 +92,14 @@ export function frame(root, active, listPane, viewPane, o = {}) {
   };
   offHome = off;
   addEventListener('savoffice-home', onHome);
-  return { list, view };
+  return { main };
 }
 
-/** The title of a pane with what goes on its right. */
-export const head = (title, ...right) => h('div.dhead', h('h1', title), h('span.spacer'), right);
+/** The unread messages in the title of the tab: «(3) SavChats». */
+export function titleCount() {
+  const n = unreadTotal();
+  document.title = (n ? `(${n}) ` : '') + (document.title.replace(/^\(\d+\)\s*/, '') || 'SavChats');
+}
+
+/** The title of a page of the home with what goes on its right (as «My documents» in SavDocuments). */
+export const head = (title, ...right) => h('div.hhead', h('h1', title), h('span.spacer'), right);

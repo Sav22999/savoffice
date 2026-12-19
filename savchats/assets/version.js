@@ -1,7 +1,13 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
 
 export const CHANGES = [
+  {
+    v: '0.1.2', date: '2026-12-19', items: [
+      ['The screens follow the other apps of SavOffice: the home with the side menu and the list as the page, a contact in a window as in SavContacts, and a chat open as a document in SavDocuments, with the chats in a panel on the left that can be closed and the panels on the right: Info, Members, Photos and files, Search, Look', 'Le schermate seguono le altre app di SavOffice: la home con il menu laterale e l’elenco come pagina, un contatto in una finestra come in SavContacts, e una chat aperta come un documento in SavDocuments, con le chat in un pannello a sinistra che si può chiudere e i pannelli a destra: Info, Membri, Foto e file, Cerca, Aspetto'],
+      ['New: the photos and files of a chat in one place, and the search of words in its messages', 'Novità: le foto e i file di una chat in un unico posto, e la ricerca di parole nei suoi messaggi'],
+    ],
+  },
   {
     v: '0.1.1', date: '2026-12-19', items: [
       ['«Send in SavChats» in the other apps: files of SavDrive and SavPhotos (up to 30 together), the PDF open in SavPdfs and the document open in any editor (⌘J) open here, where you choose the chat', '«Invia in SavChats» nelle altre app: i file di SavDrive e SavPhotos (fino a 30 insieme), il PDF aperto in SavPdfs e il documento aperto in qualsiasi editor (⌘J) si aprono qui, dove scegli la chat'],

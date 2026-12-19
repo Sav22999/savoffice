@@ -2,14 +2,19 @@
  * The chats: the list (with the last message, the ticks, what is unread, who is writing) and a chat open, with its messages
  * and the box to write. Everything shown is opened in this browser; every look of the messages (ticks, time, bubbles,
  * size, background…) follows Settings › Messages, and each chat may have its own colour and background (its info panel).
+ *
+ * The screens follow the other apps of SavOffice: the home (the side menu, the list as the page) and, for a chat open, the
+ * screen of an editor (SavDocuments): the bar on top with the chat, the list of the chats as a panel on the left that can be
+ * closed (as the outline), the messages in the middle, the panels on the right chosen on the rail (Info, Members, Photos and
+ * files, Search, Look). On phones one thing at a time: the list, the chat, a panel.
  */
 import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, menuAt, mobile, put, select, toast, face, hue, copyText } from './ui.js';
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
 import { contact, convName, dropConv, dropMsgs, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact } from './data.js';
 import { deleteForAll, deliver, editMsg, isAdmin, leaveGroup, react, readNow, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
-import { frame } from './shell.js';
-import { go } from './account.js';
+import { frame, head, titleCount } from './shell.js';
+import { go, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
 import { fetchFile, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, suiteActions, upload } from './files.js';
 
@@ -111,29 +116,125 @@ export async function chatsScreen(root, place, openUid) {
   const archived = place === 'archived';
   const c = openUid ? S.convs.get(openUid) : null;
   if (openUid && !c && isOpen()) { go(archived ? '#/archived' : '#/'); return null; }
-  S.open = c?.uid || null;
-  current = S.open;
-  const panes = frame(root, archived ? 'archived' : 'chats', null, null, { open: !!c });
-  const drawList = () => put(panes.list, listPane(archived));
-  drawList();
-  let conv = null;
-  if (!isOpen()) put(panes.view, lockedPane());
-  else if (c) conv = await convView(panes.view, c);
-  else put(panes.view, h('div.cwelcome', empty('message-circle', t('pick_chat'), t('pick_chat_t'), h('div.prow.center', btn(t('new_chat'), { icon: 'message-circle-plus', onclick: async () => (await import('./contacts.js')).newChatDialog() }), btn(t('my_id'), { icon: 'qr-code', appearance: 'ghost', onclick: async () => (await import('./contacts.js')).myProfile() })))));
-  document.title = (c ? convName(c) + ' – ' : '') + 'SavChats';
+  if (c && isOpen()) return chatScreen(root, c, archived);
+  S.open = null;
+  current = null;
+  const { main } = frame(root, archived ? 'archived' : 'chats');
+  const draw = () => put(main, homeList(archived));
+  draw();
+  document.title = t(archived ? 'nav_archived' : 'nav_chats') + ' – SavChats';
+  titleCount();
   let raf = 0;
   const onChange = (e) => {
-    if (!panes.list.isConnected) return;
-    if (['msgs', 'convs', 'unread', 'typing', 'contacts', 'prefs', 'all'].includes(e.detail)) { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawList); }
+    if (!main.isConnected) return;
+    if (['msgs', 'convs', 'unread', 'typing', 'contacts', 'prefs', 'all'].includes(e.detail)) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
     if (e.detail === 'vault') go(location.hash);
   };
-  const onSearch = () => drawList();
-  const onLock = () => { put(panes.view, lockedPane()); drawList(); };
   addEventListener('ch-change', onChange);
-  addEventListener('ch-search', onSearch);
+  addEventListener('ch-search', draw);
+  addEventListener('ch-lock', draw);
+  return () => { removeEventListener('ch-change', onChange); removeEventListener('ch-search', draw); removeEventListener('ch-lock', draw); };
+}
+
+/** The page of the home: Chats or Archived, as «My documents» in SavDocuments. */
+function homeList(archived) {
+  const newChat = async () => (await import('./contacts.js')).newChatDialog(), newGroup = async () => (await import('./contacts.js')).newGroupDialog();
+  const top = head(t(archived ? 'nav_archived' : 'nav_chats'), archived ? null : [
+    btn(t('new_group'), { size: 'sm', icon: 'users', appearance: 'outline', variant: 'neutral', onclick: newGroup }),
+    btn(t('new_chat'), { size: 'sm', icon: 'message-circle-plus', appearance: 'outline', variant: 'neutral', onclick: newChat })]);
+  if (!isOpen()) return [top, lockedPane()];
+  const { list, q } = chatsOf(archived);
+  if (!list.length) return [top, h('div.hempty', q ? empty('search', t('no_results'), '') : archived ? empty('archive', t('no_archived'), t('no_archived_t'))
+    : empty('message-circle', t('no_chats'), t('no_chats_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', onclick: async () => (await import('./contacts.js')).addContactDialog() }), btn(t('my_id'), { icon: 'qr-code', appearance: 'outline', variant: 'neutral', onclick: async () => (await import('./contacts.js')).myProfile() }))))];
+  return [top, h('div.clist.hlist', { role: 'list', 'aria-label': t(archived ? 'nav_archived' : 'nav_chats') }, list.map((c) => chatRow(c)))];
+}
+
+/** The chats of a place, pinned first then the newest, filtered by the search. */
+function chatsOf(archived, term = S.homeQ) {
+  const q = (term || '').trim().toLowerCase();
+  const all = [...S.convs.values()].filter((c) => (c.rev || S.last.get(c.uid)) && !!c.archived === archived);
+  const match = (c) => !q || convName(c).toLowerCase().includes(q) || (c.type === 'd' && c.peer.toLowerCase().includes(q.replace(/\s/g, ''))) || preview(S.last.get(c.uid)).toLowerCase().includes(q);
+  return { q, list: all.filter(match).sort((a, b) => (!!b.pinned - !!a.pinned) || ((S.last.get(b.uid)?.at || b.created || 0) - (S.last.get(a.uid)?.at || a.created || 0))) };
+}
+
+// ------------------------------------------------------------------ a chat open: the screen of an editor
+
+const LEFT_KEY = 'savchats-left';
+const leftPref = () => { try { const v = localStorage.getItem(LEFT_KEY); return v === null ? innerWidth > 1100 : v === '1'; } catch { return innerWidth > 1100; } };
+/** The panels of the rail, in this order (Members only in a group). */
+const tabsOf = (c) => [['info', 'info'], ...(c.type === 'g' ? [['members', 'users']] : []), ['media', 'images'], ['find', 'search'], ['look', 'palette']];
+let lastTab = '';
+
+async function chatScreen(root, c, archived) {
+  S.open = c.uid;
+  current = c.uid;
+  const home = archived ? '#/archived' : '#/';
+  const left = h('aside.eleft'), center = h('section.ecenter.cview'), panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
+  const who = h('div.vtop');
+  const leftBtn = iconBtn('panel-left', t('chat_list'), () => toggleLeft(), { class: 'lefttog' });
+  const homeA = mobile() ? iconBtn('arrow-left', t('back'), () => go(home)) : h('a.ehome', { href: home, title: t(archived ? 'nav_archived' : 'nav_chats'), 'aria-label': t(archived ? 'nav_archived' : 'nav_chats') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
+  const top = h('header.etop', homeA, mobile() ? null : leftBtn, who, userMenu());
+  const screen = h('div.writer.chwriter', top, h('div.emain', left, center, panel, rail));
+  put(root, screen);
+  document.title = convName(c) + ' – SavChats';
+
+  // ---- the chats, on the left (as the outline of SavDocuments): closed and opened again, remembered in this browser
+  let leftOn = !mobile() && leftPref(), term = '';
+  const find = h('sav-input', { type: 'search', size: 'sm', placeholder: t('search_ph'), clearable: true, pill: true, 'aria-label': t('search') }, icon('search', { slot: 'prefix' }));
+  find.addEventListener('input', () => { term = String(find.value || ''); drawLeft(); });
+  find.addEventListener('sav-clear', () => { term = ''; drawLeft(); });
+  const lbox = h('div.clist.llist', { role: 'list' });
+  const toggleLeft = () => { leftOn = !leftOn; try { localStorage.setItem(LEFT_KEY, leftOn ? '1' : '0'); } catch {} drawLeft(); };
+  function drawLeft() {
+    screen.classList.toggle('left-open', leftOn);
+    if (!leftOn) return;
+    if (!left.firstChild) put(left, h('div.phead', h('h2', t(archived ? 'nav_archived' : 'nav_chats')), h('span.spacer'), iconBtn('message-circle-plus', t('new_chat'), async () => (await import('./contacts.js')).newChatDialog(), { kbd: 'Alt+N' }), iconBtn('panel-left-close', t('close'), () => toggleLeft())), h('div.lfind', find), lbox);
+    const { list } = chatsOf(archived, term);
+    put(lbox, list.length ? list.map((x) => chatRow(x)) : h('p.muted.small.lnone', t(term ? 'no_results' : 'no_chats')));
+  }
+  drawLeft();
+
+  // ---- the panels on the right, chosen on the rail (as Elements, Format… in SavDocuments)
+  let tab = !mobile() && tabsOf(c).some(([k]) => k === lastTab) ? lastTab : '';
+  const ctx = {};
+  function drawRail() {
+    put(rail, tabsOf(c).map(([k, ic]) => h('sav-bottom-nav-item', { label: t('tab_' + k), icon: ic, value: k, current: tab === k || null })));
+  }
+  rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(e.detail.value); });
+  function setTab(name, force) {
+    tab = tab === name && !force ? '' : name;
+    lastTab = tab;
+    screen.classList.toggle('has-panel', !!tab);
+    drawRail();
+    drawPanel();
+  }
+  ctx.setTab = setTab;
+  function drawPanel() {
+    if (!tab) return put(panel);
+    const body = h('div.pbody');
+    put(panel, h('div.phead', mobile() ? iconBtn('arrow-left', t('back'), () => setTab(tab)) : null, h('h2', t('tab_' + tab)), h('span.spacer'), mobile() ? null : iconBtn('x', t('close'), () => setTab(tab))), body);
+    put(body, panelBody(c, tab, ctx, drawPanel));
+  }
+  drawRail();
+  drawPanel();
+  screen.classList.toggle('has-panel', !!tab);
+
+  const conv = await convView(center, c, { head: who, ctx });
+  let raf = 0;
+  const onChange = (e) => {
+    if (!screen.isConnected) return;
+    const d = e.detail;
+    if (['msgs', 'convs', 'unread', 'typing', 'contacts', 'prefs', 'all'].includes(d)) { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (leftOn) drawLeft(); titleCount(); }); }
+    if (['convs', 'contacts', 'all'].includes(d) && tab && tab !== 'find') drawPanel();
+    if (d === 'msgs' && tab === 'media') drawPanel();
+    if (d === 'vault') go(location.hash);
+  };
+  const onLock = () => go(location.hash);
+  addEventListener('ch-change', onChange);
   addEventListener('ch-lock', onLock);
+  titleCount();
   return async () => {
-    removeEventListener('ch-change', onChange); removeEventListener('ch-search', onSearch); removeEventListener('ch-lock', onLock);
+    removeEventListener('ch-change', onChange); removeEventListener('ch-lock', onLock);
     await conv?.();
     S.open = null;
     current = null;
@@ -153,21 +254,6 @@ export function lockedPane() {
 }
 
 // ------------------------------------------------------------------ the list
-
-function listPane(archived) {
-  const q = (S.homeQ || '').trim().toLowerCase();
-  const all = [...S.convs.values()].filter((c) => (c.rev || S.last.get(c.uid)) && !!c.archived === archived);
-  const match = (c) => !q || convName(c).toLowerCase().includes(q) || (c.type === 'd' && c.peer.toLowerCase().includes(q.replace(/\s/g, ''))) || preview(S.last.get(c.uid)).toLowerCase().includes(q);
-  const list = all.filter(match).sort((a, b) => (!!b.pinned - !!a.pinned) || ((S.last.get(b.uid)?.at || b.created || 0) - (S.last.get(a.uid)?.at || a.created || 0)));
-  const head = h('div.lhead', h('h1', t(archived ? 'nav_archived' : 'nav_chats')), h('span.spacer'),
-    iconBtn('message-circle-plus', t('new_chat'), async () => (await import('./contacts.js')).newChatDialog(), { kbd: 'Alt+N' }),
-    iconBtn('users', t('new_group'), async () => (await import('./contacts.js')).newGroupDialog()));
-  if (!isOpen()) return [head, h('div.lempty', empty('lock', t('locked_title'), t('locked_list')))];
-  if (!list.length) return [head, h('div.lempty', q ? empty('search', t('no_results'), '') : archived ? empty('archive', t('no_archived'), t('no_archived_t')) : empty('message-circle', t('no_chats'), t('no_chats_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', onclick: async () => (await import('./contacts.js')).addContactDialog() }))))];
-  const rows = list.map((c) => chatRow(c));
-  const box = h('div.clist', { role: 'list' }, rows);
-  return [head, box];
-}
 
 function chatRow(c) {
   const m = S.last.get(c.uid), n = S.unread.get(c.uid) || 0, who = typers(c);
@@ -219,7 +305,8 @@ async function deleteChat(c) {
 
 // ------------------------------------------------------------------ a chat open
 
-async function convView(pane, c) {
+/** The messages of a chat and the box to write, in pane; o.head: the bar on top, where the chat says who it is. */
+async function convView(pane, c, o = {}) {
   awake();
   const look = () => {
     const color = c.color || pref('bubble');
@@ -233,13 +320,13 @@ async function convView(pane, c) {
     pane.dataset.density = pref('density');
   };
   look();
-  const header = h('div.vhead');
+  const header = o.head || h('div.vhead'), info = () => o.ctx?.setTab?.('info', true);
   const scroller = h('div.vmsgs', { role: 'log', 'aria-live': 'polite' });
   const inner = h('div.vinner');
   scroller.append(inner);
   const banner = h('div.vbanner');
   const composer = h('div.vcomp');
-  put(pane, header, banner, scroller, composer);
+  put(pane, ...(o.head ? [] : [header]), banner, scroller, composer);
   let replyTo = null, editing = null, box;
   try { box = await loadMsgs(c.uid); } catch (e) { put(inner, empty('cloud-off', t('err_server'), '')); fail(e); return () => {}; }
   await sweep(c).catch(() => {});
@@ -251,12 +338,14 @@ async function convView(pane, c) {
       : c.type === 'g' ? h('small', c.left ? t('group_left') : (c.members || []).map(nameOf).join(', '))
         : h('small', levelDots(k?.level || 1), ' ', fmtId(c.peer), c.timer ? [' · ', icon('timer'), ' ', TIMER_LABEL(c.timer)] : null);
     put(header,
-      mobile() ? iconBtn('arrow-left', t('back'), () => go(c.archived ? '#/archived' : '#/')) : null,
-      h('button.vwho', { type: 'button', onclick: () => infoPanel(c), title: t('chat_info') }, avatar(c, 40), h('span.vname', h('b', convName(c)), sub)),
+      h('button.vwho', { type: 'button', onclick: info, title: t('chat_info') }, avatar(c, 36), h('span.vname', h('b', convName(c)), sub)),
       h('span.spacer'),
       iconBtn('paperclip', t('attach'), () => pickFiles()),
-      iconBtn('info', t('chat_info'), () => infoPanel(c)),
-      drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => chatMenu(c), { placement: 'bottom-end' }));
+      mobile() ? iconBtn('info', t('chat_info'), info) : null, // on phones the rail is not there
+      drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => [
+        // on phones the rail is not there: its panels are here
+        ...(mobile() && o.ctx?.setTab ? [...tabsOf(c).filter(([k]) => k !== 'info').map(([k, ic]) => [ic, t('tab_' + k), () => o.ctx.setTab(k, true)]), '-'] : []),
+        ...chatMenu(c)], { placement: 'bottom-end' }));
   };
   drawHead();
 
@@ -515,6 +604,8 @@ async function convView(pane, c) {
   addEventListener('focus', onVis);
   const tick = setInterval(() => { if (box.list.some((m) => m.exp && m.exp < now())) sweep(c).then(() => drawMsgs()).catch(() => {}); }, 15000);
   if (!mobile()) setTimeout(() => ta.focus(), 60);
+  // what the panels of the screen need: the messages loaded, going to one, the viewer of a picture
+  if (o.ctx) Object.assign(o.ctx, { msgs: () => box.list.filter((m) => !m.exp || m.exp > now()), jump, viewer, hasMore: () => !!box.more, more: async () => { if (!box.more) return false; box = await loadMsgs(c.uid, true); drawMsgs(false); return true; } });
   return async () => {
     removeEventListener('ch-change', onChange);
     document.removeEventListener('visibilitychange', onVis);
@@ -537,38 +628,102 @@ export function inkOn(hex) {
 
 // ------------------------------------------------------------------ the info of a chat
 
-export function infoPanel(c) {
-  const d = h('sav-drawer.infod', { label: t('chat_info'), placement: 'end', style: '--size:min(26rem, 100vw)' });
-  const draw = () => {
-    const k = c.type === 'd' ? contact(c.peer) : null;
-    const row = (label, help, control) => h('div.orow', h('div.orow-t', h('b', label), help ? h('small', help) : null), h('div.orow-c', control));
-    const sw = (key, label, help, after) => { const s = h('sav-switch', { checked: !!c[key] || null, 'aria-label': label }); s.addEventListener('change', () => { c[key] = s.checked; putConv(c); after?.(); }); return row(label, help, s); };
-    const swatch = (val, cur, pick, lbl) => h('button.sw', { type: 'button', class: (val || '') === (cur || '') ? 'on' : '', style: val ? `--c:${val}` : null, title: lbl, 'aria-label': lbl, onclick: () => pick(val) }, val ? null : icon('x'));
-    const people = c.type === 'g' ? (c.members || []).map((id) => h('div.mrow', face(nameOf(id), hue(id), 34), h('div.grow', h('b', nameOf(id)), h('small.muted', fmtId(id), isAdmin(c, id) ? ' · ' + t('admin') : '')),
-      isAdmin(c) && id !== S.me.id && !c.left ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), [
-        [isAdmin(c, id) ? 'shield-off' : 'shield', t(isAdmin(c, id) ? 'admin_remove' : 'admin_make'), async () => { c.admins = isAdmin(c, id) ? c.admins.filter((x) => x !== id) : [...(c.admins || []), id]; await putConv(c); await sendGroup(c); draw(); }],
-        ['user-minus', t('member_remove'), async () => { if (!(await confirm(t('member_remove_q'), t('member_remove_t', { who: nameOf(id) }), t('member_remove')))) return; c.members = c.members.filter((x) => x !== id); c.admins = (c.admins || []).filter((x) => x !== id); await putConv(c); await sysMsg(c, { k: 'removed', by: S.me.id, who: id }); await sendGroup(c, [id]); draw(); }, { danger: true }],
-      ], { placement: 'bottom-end' }) : null)) : null;
-    put(d,
+/**
+ * What a panel of the rail shows for a chat: info (who, notifications, pinned, disappearing messages, block, clear, delete),
+ * members (a group), media (the photos and files sent), find (words in the messages loaded), look (colour, background).
+ */
+function panelBody(c, tab, ctx, redraw) {
+  const k = c.type === 'd' ? contact(c.peer) : null;
+  const row = (label, help, control) => h('div.orow', h('div.orow-t', h('b', label), help ? h('small', help) : null), h('div.orow-c', control));
+  const sw = (key, label, help, after) => { const x = h('sav-switch', { checked: !!c[key] || null, 'aria-label': label }); x.addEventListener('change', () => { c[key] = x.checked; putConv(c); after?.(); }); return row(label, help, x); };
+  const sec = (title, ...kids) => h('section.psec', title ? h('h3', title) : null, kids);
+  if (tab === 'info') {
+    return [
       h('div.ihead', avatar(c, 72), h('h2', convName(c)), c.type === 'd' ? h('div.prow.center', levelDots(k?.level || 1), h('span.muted', t('level_' + (k?.level || 1)))) : h('span.muted', t('group_n', { n: (c.members || []).length })),
-        c.type === 'd' ? h('div.prow.center.wrap', btn(t('contact_open'), { size: 'sm', icon: 'contact', onclick: () => { d.hide(); go('#/contacts/' + c.peer); } }), btn(t('verify'), { size: 'sm', icon: 'scan-line', onclick: async () => (await import('./contacts.js')).verifyDialog(c.peer) })) : null),
-      c.type === 'g' && isAdmin(c) && !c.left ? h('div.isec', btn(t('group_rename'), { size: 'sm', icon: 'pencil', onclick: async () => { const { ask } = await import('./ui.js'); const v = await ask(t('group_rename'), t('group_name'), c.name); if (!v || v === c.name) return; c.name = v.slice(0, 80); await putConv(c); await sysMsg(c, { k: 'name', by: S.me.id, val: c.name }); await sendGroup(c); draw(); } }),
-        btn(t('member_add'), { size: 'sm', icon: 'user-plus', onclick: async () => { const m = await import('./contacts.js'); const ids = await m.pickContacts(t('member_add'), (c.members || [])); if (!ids.length) return; const room = (S.limits.group || 64) - c.members.length; const add = ids.slice(0, room); c.members = [...c.members, ...add]; c.keys = c.keys || {}; for (const id of add) { const p = contact(id)?.pub; if (p) c.keys[id] = p; } await putConv(c); for (const id of add) await sysMsg(c, { k: 'added', by: S.me.id, who: id }); await sendGroup(c); draw(); } })) : null,
-      h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
+        c.type === 'd' ? h('div.prow.center.wrap', btn(t('contact_open'), { size: 'sm', icon: 'contact', onclick: () => go('#/contacts/' + c.peer) }), btn(t('verify'), { size: 'sm', icon: 'scan-line', onclick: async () => (await import('./contacts.js')).verifyDialog(c.peer) })) : null),
+      h('div.ocard.pcard', h('div.orows',
         sw('muted', t('mute'), t('mute_t'), () => tell('unread')),
         sw('pinned', t('pin'), null),
-        row(t('timer'), t(c.type === 'g' && !isAdmin(c) ? 'timer_admins' : 'timer_t'), select(null, TIMERS.map((s) => [String(s), TIMER_LABEL(s)]), String(c.timer || 0), async (v) => { await setTimer(c, +v).catch(fail); draw(); }, { size: 'sm', 'aria-label': t('timer'), disabled: (c.type === 'g' && !isAdmin(c)) || c.left ? true : null })))),
-      h('div.isec', h('h3', t('chat_color')), h('div.swatches', COLORS.map((x) => swatch(x, c.color, (v) => { c.color = v; putConv(c); draw(); }, x || t('as_settings'))))),
-      h('div.isec', h('h3', t('chat_wall')), h('div.walls', ['', ...WALLS].map((w) => h('button.wsw', { type: 'button', 'data-wall': w || pref('wall'), class: (c.wall || '') === w ? 'on' : '', onclick: () => { c.wall = w; putConv(c); draw(); }, title: w ? t('wall_' + w) : t('as_settings') }, w ? null : h('small', t('as_settings')))))),
-      people ? h('div.isec', h('h3', t('members')), h('div.mlist', people)) : null,
-      h('div.isec.idanger',
-        c.type === 'd' && k ? btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: async () => { await putContact({ id: k.id, blocked: !k.blocked }); draw(); } }) : null,
-        c.type === 'g' && !c.left ? btn(t('group_leave'), { icon: 'log-out', appearance: 'soft', variant: 'danger', onclick: async () => { if (!(await confirm(t('group_leave_q'), t('group_leave_t'), t('group_leave')))) return; await leaveGroup(c); draw(); } }) : null,
-        btn(t('clear_chat'), { icon: 'eraser', appearance: 'soft', variant: 'danger', onclick: async () => { await clearChat(c); } }),
-        btn(t('delete_chat'), { icon: 'trash-2', appearance: 'soft', variant: 'danger', onclick: async () => { d.hide(); await deleteChat(c); } })));
-  };
-  draw();
-  document.body.append(d);
-  d.addEventListener('sav-after-hide', (e) => { if (e.target === d) d.remove(); });
-  customElements.whenDefined('sav-drawer').then(() => d.show());
+        row(t('timer'), t(c.type === 'g' && !isAdmin(c) ? 'timer_admins' : 'timer_t'), select(null, TIMERS.map((x) => [String(x), TIMER_LABEL(x)]), String(c.timer || 0), async (v) => { await setTimer(c, +v).catch(fail); redraw(); }, { size: 'sm', 'aria-label': t('timer'), disabled: (c.type === 'g' && !isAdmin(c)) || c.left ? true : null })))),
+      sec(null, h('div.pacts',
+        c.rev ? btn(t('export_chat'), { icon: 'file-down', size: 'sm', appearance: 'outline', variant: 'neutral', onclick: () => import('./backup.js').then((b) => b.exportDialog(c)) }) : null,
+        c.type === 'd' && k ? btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', size: 'sm', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: async () => { await putContact({ id: k.id, blocked: !k.blocked }); redraw(); } }) : null,
+        c.type === 'g' && !c.left ? btn(t('group_leave'), { icon: 'log-out', size: 'sm', appearance: 'soft', variant: 'danger', onclick: async () => { if (!(await confirm(t('group_leave_q'), t('group_leave_t'), t('group_leave')))) return; await leaveGroup(c); redraw(); } }) : null,
+        btn(t('clear_chat'), { icon: 'eraser', size: 'sm', appearance: 'soft', variant: 'danger', onclick: () => clearChat(c) }),
+        btn(t('delete_chat'), { icon: 'trash-2', size: 'sm', appearance: 'soft', variant: 'danger', onclick: () => deleteChat(c) }))),
+    ];
+  }
+  if (tab === 'members') {
+    const admin = isAdmin(c) && !c.left;
+    const people = (c.members || []).map((id) => h('div.mrow', face(nameOf(id), hue(id), 34), h('div.grow', h('b', nameOf(id)), h('small.muted', fmtId(id), isAdmin(c, id) ? ' · ' + t('admin') : '')),
+      admin && id !== S.me.id ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), [
+        [isAdmin(c, id) ? 'shield-off' : 'shield', t(isAdmin(c, id) ? 'admin_remove' : 'admin_make'), async () => { c.admins = isAdmin(c, id) ? c.admins.filter((x) => x !== id) : [...(c.admins || []), id]; await putConv(c); await sendGroup(c); redraw(); }],
+        ['user-minus', t('member_remove'), async () => { if (!(await confirm(t('member_remove_q'), t('member_remove_t', { who: nameOf(id) }), t('member_remove')))) return; c.members = c.members.filter((x) => x !== id); c.admins = (c.admins || []).filter((x) => x !== id); await putConv(c); await sysMsg(c, { k: 'removed', by: S.me.id, who: id }); await sendGroup(c, [id]); redraw(); }, { danger: true }],
+      ], { placement: 'bottom-end' }) : null));
+    return [
+      admin ? h('div.pacts', btn(t('member_add'), { size: 'sm', icon: 'user-plus', onclick: async () => {
+        const m = await import('./contacts.js');
+        const ids = await m.pickContacts(t('member_add'), (c.members || []));
+        if (!ids.length) return;
+        const room = (S.limits.group || 64) - c.members.length;
+        const add = ids.slice(0, room);
+        c.members = [...c.members, ...add];
+        c.keys = c.keys || {};
+        for (const id of add) { const p = contact(id)?.pub; if (p) c.keys[id] = p; }
+        await putConv(c);
+        for (const id of add) await sysMsg(c, { k: 'added', by: S.me.id, who: id });
+        await sendGroup(c);
+        redraw();
+      } }), btn(t('group_rename'), { size: 'sm', icon: 'pencil', appearance: 'outline', variant: 'neutral', onclick: async () => {
+        const { ask } = await import('./ui.js');
+        const v = await ask(t('group_rename'), t('group_name'), c.name);
+        if (!v || v === c.name) return;
+        c.name = v.slice(0, 80); await putConv(c); await sysMsg(c, { k: 'name', by: S.me.id, val: c.name }); await sendGroup(c); redraw();
+      } })) : null,
+      h('small.muted.pnote', t('group_n', { n: (c.members || []).length })),
+      h('div.mlist', people),
+    ];
+  }
+  if (tab === 'media') {
+    const files = (ctx.msgs?.() || []).filter((m) => m.file && !m.del).reverse();
+    const pics = files.filter((m) => isImage(m.file) || isVideo(m.file)), rest = files.filter((m) => !pics.includes(m));
+    const goTo = (m) => { ctx.jump?.(m.mid); if (mobile()) ctx.setTab?.('media'); };
+    const more = ctx.hasMore?.() ? btn(t('older'), { size: 'sm', appearance: 'outline', variant: 'neutral', onclick: async () => { if (await ctx.more()) redraw(); } }) : null;
+    if (!files.length) return [h('div.pempty', empty('images', t('media_none'), t('media_none_t'))), more];
+    return [
+      pics.length ? sec(t('media_pics'), h('div.mgrid', pics.map((m) => h('button.mpic', { type: 'button', title: m.file.name, onclick: () => (isImage(m.file) ? ctx.viewer?.(m) : goTo(m)) },
+        m.file.thumb ? h('img', { src: m.file.thumb, alt: m.file.name, loading: 'lazy' }) : icon(isVideo(m.file) ? 'film' : 'image'), isVideo(m.file) ? icon('play', { class: 'mplay' }) : null)))) : null,
+      rest.length ? sec(t('media_files'), h('div.mfiles', rest.map((m) => h('button.mfile', { type: 'button', onclick: () => goTo(m) }, icon(isAudio(m.file) ? 'audio-lines' : 'file'),
+        h('span.grow', h('b', m.file.name), h('small.muted', size(m.file.size || 0) + ' · ' + fmtDay(m.at))))))) : null,
+      more,
+    ];
+  }
+  if (tab === 'find') {
+    const q = h('sav-input', { type: 'search', size: 'sm', placeholder: t('find_ph'), clearable: true, autofocus: true, 'aria-label': t('tab_find') }, icon('search', { slot: 'prefix' }));
+    const out = h('div.fres');
+    const run = () => {
+      const w = String(q.value || '').trim().toLowerCase();
+      if (!w) return put(out, h('small.muted', t('find_t')));
+      const hits = (ctx.msgs?.() || []).filter((m) => !m.del && ((m.text || '').toLowerCase().includes(w) || (m.file?.name || '').toLowerCase().includes(w))).reverse().slice(0, 200);
+      if (!hits.length) return put(out, h('small.muted', t('no_results')));
+      put(out, h('small.muted', t('find_n', { n: hits.length })), hits.map((m) => {
+        const txt = m.text || m.file?.name || '', i = txt.toLowerCase().indexOf(w), from = Math.max(0, i - 40);
+        return h('button.fhit', { type: 'button', onclick: () => { ctx.jump?.(m.mid); if (mobile()) ctx.setTab?.('find'); } }, h('span.fwho', h('b', m.me ? t('you') : nameOf(m.from)), h('small.muted', fmtDay(m.at) + ' · ' + fmtTime(m.at))),
+          h('span.ftxt', (from ? '…' : '') + txt.slice(from, i), h('mark', txt.slice(i, i + w.length)), txt.slice(i + w.length, i + w.length + 80)));
+      }));
+    };
+    let tm = 0;
+    q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 150); });
+    q.addEventListener('sav-clear', run);
+    run();
+    if (!mobile()) setTimeout(() => q.focus?.(), 60);
+    return [q, h('small.muted.pnote', t('find_loaded')), out];
+  }
+  // look: the colour of the bubbles and the background of this chat
+  const swatch = (val, cur, pick, lbl) => h('button.sw', { type: 'button', class: (val || '') === (cur || '') ? 'on' : '', style: val ? `--c:${val}` : null, title: lbl, 'aria-label': lbl, onclick: () => pick(val) }, val ? null : icon('x'));
+  return [
+    sec(t('chat_color'), h('div.swatches', COLORS.map((x) => swatch(x, c.color, (v) => { c.color = v; putConv(c); redraw(); }, x || t('as_settings'))))),
+    sec(t('chat_wall'), h('div.walls', ['', ...WALLS].map((w) => h('button.wsw', { type: 'button', 'data-wall': w || pref('wall'), class: (c.wall || '') === w ? 'on' : '', title: w ? t('wall_' + w) : t('as_settings'), 'aria-label': w ? t('wall_' + w) : t('as_settings'), onclick: () => { c.wall = w; putConv(c); redraw(); } }, w ? null : h('small', t('as_settings')))))),
+    h('small.muted.pnote', t('look_more'), ' ', h('a', { href: '#/settings/messages' }, t('settings'))),
+  ];
 }

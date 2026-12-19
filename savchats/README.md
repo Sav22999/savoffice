@@ -4,6 +4,11 @@ Free, open messages encrypted end to end, without a phone number, kept in the Sa
 of [SavOffice](../), at `/savchats/`. Italian and English. **In testing**: not in the lists of the site yet, not
 indexed; the suite cookie reaches it (`SUITE_COOKIE_ALSO` in `identity/suite.php`).
 
+- **The screens of SavOffice** — the home as in the other apps (the side menu with «New», Chats, Archived, Contacts and the
+  state of the Vault; the list as the page; a contact in a window, as in SavContacts) and a chat open as a document in
+  SavDocuments: the bar on top with the chat, the chats as a panel on the left that can be closed (remembered in the
+  browser), the messages in the middle, the panels on the right chosen on the rail: Info, Members (groups), Photos and
+  files, Search, Look. On phones the places are in the bar at the bottom and the panels in the ⋮ menu of the chat.
 - **An ID, not a number** — every account gets a random SavChats ID of eight characters (`ABCD 2345`, without 0, O, 1,
   I). It is given by link (`#/add/<ID>`), QR code or by email to somebody of SavContacts (with SavMail or the mail app
   of the device); nobody is found by phone number or address book.
