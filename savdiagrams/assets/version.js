@@ -1,7 +1,12 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.19';
+export const VERSION = '1.2.20';
 
 export const CHANGES = [
+  {
+    v: '1.2.20', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Ancora niente aperto»…)'],
+    ],
+  },
   {
     v: '1.2.19', date: '2026-12-19', items: [
       ['Choosing a shape or the Connector shows its hint again (“Click on the page to place it…”, “Drag from a shape to another one.”); the Arrow heads window shows every head, on two rows; long menus, like the right click on a selection, show every item when there is room; in “From a SavWhiteboard sketch” a tall board no longer pushes its title out of the card', 'Scegliendo una forma o il Connettore torna il suo suggerimento («Fai clic sulla pagina per posarla…», «Trascina da una forma a un’altra.»); la finestra Punte mostra tutte le punte, su due righe; i menu lunghi, come il clic destro su una selezione, mostrano tutte le voci quando c’è spazio; in «Da uno schizzo di SavWhiteboard» una lavagna alta non spinge più fuori il suo titolo'],

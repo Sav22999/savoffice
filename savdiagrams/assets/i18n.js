@@ -141,7 +141,7 @@ const T = {
   // home
   new_diagram: ['New diagram', 'Nuovo diagramma'], my_diagrams: ['My diagrams', 'I miei diagrammi'], search_diagrams: ['Search diagrams', 'Cerca diagrammi'], trash: ['Trash', 'Cestino'], recent: ['Recent', 'Recenti'],
   starred: ['Starred', 'Preferiti'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a diagram to find it here.', 'Premi la stella di un diagramma per ritrovarlo qui.'],
-  empty_recent: ['Nothing opened yet', 'Ancora nulla di aperto'], empty_recent_t: ['The diagrams you open are found here, the latest first.', 'I diagrammi che apri si ritrovano qui, dal più recente.'],
+  empty_recent: ['Nothing opened yet', 'Ancora niente aperto'], empty_recent_t: ['The diagrams you open are found here, the latest first.', 'I diagrammi che apri si ritrovano qui, dal più recente.'],
   tools: ['Tools', 'Strumenti'], new_l: ['New', 'Nuovo'], all_templates: ['All templates', 'Tutti i modelli'], template_l: ['Template', 'Modello'],
   start_with: ['Start a diagram', 'Inizia un diagramma'], open_file: ['Open a file', 'Apri un file'], open_file_t: ['.savdia, diagrams.net (.drawio) or a board of SavWhiteboard (.savwhi)', '.savdia, diagrams.net (.drawio) o una lavagna di SavWhiteboard (.savwhi)'], opened_file: ['Diagram opened from the file', 'Diagramma aperto dal file'],
   none_yet: ['No diagrams yet', 'Ancora nessun diagramma'], none_yet_t: ['Pick a template above and start drawing.', 'Scegli un modello qui sopra e inizia a disegnare.'],
