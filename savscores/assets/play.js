@@ -14,16 +14,19 @@ export function playOrder(measures) {
   const n = measures.length, out = [], jumped = new Set();
   const segno = measures.findIndex((m) => m.nav === 'segno'), coda = measures.findIndex((m) => m.nav === 'coda');
   const has = (v, pass) => { const nums = String(v).match(/\d+/g); return !nums || nums.map(Number).includes(pass); };
+  // after a D.C. or D.S. the repeats are not taken again: of first and second endings only the last one is played
+  const lastEnding = (k) => { let e = k; while (e + 1 < n && measures[e + 1].volta) e++; return measures[k].volta === measures[e].volta; };
   let i = 0, pass = 1, rs = 0, lastRe = -1, after = false, fine = false, toCoda = false;
   while (i < n && out.length < 5000) {
     const m = measures[i];
     if (m.rs && pass === 1) rs = i;
-    if (m.volta && !has(m.volta, pass)) { i++; continue; }
-    if (!m.volta && i > lastRe && pass > 1 && !m.re) pass = 1;
+    if (m.volta && (after ? !lastEnding(i) : !has(m.volta, pass))) { i++; continue; }
+    // out of the endings: a later end of repeat without a start goes back here, not to the start of the repeat before
+    if (!m.volta && i > lastRe && pass > 1 && !m.re) { pass = 1; if (!after) rs = i; }
     out.push(i);
     if (fine && m.nav === 'fine') break;
     if (toCoda && m.nav === 'tocoda' && coda > i) { i = coda; toCoda = false; continue; }
-    if (m.re && !after) { if (pass < m.re) { pass++; lastRe = i; i = rs; continue; } pass = 1; }
+    if (m.re && !after) { if (pass < m.re) { pass++; lastRe = i; i = rs; continue; } pass = 1; rs = i + 1; }
     if (['dc', 'dcfine', 'ds', 'dsfine', 'dscoda'].includes(m.nav) && !jumped.has(i)) {
       jumped.add(i); after = true; fine = /fine/.test(m.nav); toCoda = m.nav === 'dscoda';
       i = m.nav.startsWith('dc') ? 0 : Math.max(0, segno); pass = 1; continue;
@@ -35,7 +38,8 @@ export function playOrder(measures) {
 
 /**
  * Every note to play: {t, dur (seconds), midi, vel, part, ch, id, sk}; marks: {t, id, mi} for the cursor (one per event
- * start); beats for the metronome; total length. opt: {from: index of measure, chords: play the chord symbols}
+ * start); beats for the metronome; bars: {mi, t, end} each measure as it is played (repeats and jumps counted); total
+ * length. opt: {from: index of measure, chords: play the chord symbols}
  */
 export function schedule(score, opt = {}) {
   const { settings } = score, measures = score.items.filter((x) => x.t === 'm'), info = walk(score.items, settings);
@@ -49,7 +53,7 @@ export function schedule(score, opt = {}) {
     for (const l of lines) for (const list of Object.values(seq)) { const a = list.indexOf(l.a), b = list.indexOf(l.b); if (a >= 0 && b >= a) for (let k = a; k <= b; k++) shift.set(list[k], l.k === '8va' ? 12 : -12); }
   }
   const order = playOrder(measures);
-  const notes = [], marks = [], beats = [];
+  const notes = [], marks = [], beats = [], bars = [];
   let t = 0, qbpm = 100;
   const dyn = {}, ties = new Map();
   const tempoOf = (tp) => tp.bpm * (4 / tp.bu) * (tp.dot ? 1.5 : 1);
@@ -84,11 +88,14 @@ export function schedule(score, opt = {}) {
             e.n.forEach((n) => {
               const key = sk + ':' + v + ':' + n.s;
               const midi = drums ? (drumAt(n.s)?.[1] ?? 38) : midiOf(n) + p.tr + (shift.get(e.id) || 0);
-              const prev = ties.get(key);
-              if (prev && !drums) { prev.dur += len * spt * fermata; if (!n.ti) { prev.dur *= gate; ties.delete(key); } return; }
+              // a tie joins only the note that starts where the tied one ends; a tie left open (another pitch, a rest
+              // between) is let go, so a later note of the same pitch is not swallowed by it
+              let prev = ties.get(key);
+              if (prev && Math.abs(prev.end - et) > 1e-6) { prev.dur *= .92; ties.delete(key); prev = null; }
+              if (prev && !drums) { prev.dur += len * spt * fermata; prev.end = et + len * spt; if (!n.ti) { prev.dur *= gate; ties.delete(key); } return; }
               const x = { t: et + (art.includes('arp') ? e.n.indexOf(n) * .035 : 0), dur: len * spt * fermata, midi, vel, part: p.id, ins: p.ins, sound: ins[8], ch: drums ? 9 : parts.indexOf(p) % 15 + (parts.indexOf(p) % 15 >= 9 ? 1 : 0), program: ins[6], id: e.id, sk };
               notes.push(x);
-              if (n.ti && !drums) ties.set(key, x); else x.dur *= drums ? 1 : gate;
+              if (n.ti && !drums) { ties.set(key, x); x.end = et + len * spt; } else x.dur *= drums ? 1 : gate;
             });
           }
           if (e.ch && opt.chords && v === 0 && sk === Object.keys(m.s)[0]) for (const md of chordNotes(e.ch)) notes.push({ t: et, dur: Math.max(.3, len * spt * .9), midi: md, vel: .45, part: '_chords', ins: 'piano', sound: 'piano', ch: 15, program: 0, id: e.id, sk });
@@ -96,11 +103,13 @@ export function schedule(score, opt = {}) {
         });
       });
     }
+    bars.push({ mi, t, end: t + w.len * spt });
     t += w.len * spt;
   }
   for (const x of ties.values()) x.dur *= .92;
+  for (const x of notes) delete x.end;
   marks.sort((a, b) => a.t - b.t);
-  return { notes: notes.sort((a, b) => a.t - b.t), marks, beats, total: t };
+  return { notes: notes.sort((a, b) => a.t - b.t), marks, beats, bars, total: t };
 }
 
 // ------------------------------------------------------------------ the synthesizer
@@ -209,7 +218,7 @@ function voice(sound, midi, vel, t, dur, out) {
     }
     default: { const [o, og] = osc('triangle', f, .5); og.connect(g); env(g, t, .01, v * .4, .2, .7, end, .1); o.start(t); }
   }
-  for (const n of nodes) n.stop(stopAt);
+  for (const n of nodes) { n.stop(stopAt); n._end = stopAt; }
   return nodes;
 }
 
@@ -233,39 +242,83 @@ function drum(midi, vel, t, out) {
 }
 
 /**
- * The player: play(score, {from, scale, metronome, chords, mutes, volumes}), stop(), pause/resume by play again, onPos(mark)
- * called as the music goes on, onEnd() at the end. preview(midi, ins) plays one note (entering notes).
+ * The player: play(score, {from, to, startId, fromTime, loop, scale, metronome, chords, mutes, volumes}), stop(), onPos(mark)
+ * called as the music goes on, onEnd() at the end. What it plays is a stretch of the score's time [t0, t1): from the start
+ * of measure `from` (or the note `startId`) to the end of measure `to` (the first time they are played, repeats and jumps
+ * counted), else from the beginning to the end; fromTime (a pause) starts inside it. With loop the stretch plays again and
+ * again until stop(). preview(midi, ins) plays one note (entering notes).
  */
 export function createPlayer() {
-  let timer = 0, raf = 0, sched = null, idx = 0, base = 0, offset = 0, playing = false, nodes = [], out = null, onPos = null, onEnd = null, mk = 0, bk = 0, opts = {};
+  let timer = 0, raf = 0, sched = null, playing = false, nodes = [], out = null, onPos = null, onEnd = null, opts = {};
+  // the stretch: t0…t1 in the score's time, start where the first lap begins (t0, or the place of a pause), base the audio
+  // clock at start; the first lap is start…t1, the next ones t0…t1
+  let t0 = 0, t1 = 0, start = 0, base = 0, loop = false, cut = Infinity;
+  // what is still to give to the audio clock (the lap and the next note, the next beat) and the cursor (its lap, next mark)
+  const N = { lap: 0, i: 0 }, B = { lap: 0, i: 0 };
+  let mLap = 0, mk = 0;
+  const first = (list, t) => { const i = list.findIndex((x) => x.t >= t - .01); return i < 0 ? list.length : i; };
+  /** The audio clock at which a lap begins, minus the score's time of its beginning: + x.t gives the clock of x. */
+  const lapAt = (k) => base + (k ? t1 - start + (k - 1) * (t1 - t0) - t0 : -start);
+  /** Where the music is: [lap, time of the score]. */
+  const where = () => {
+    const v = ac.currentTime - base;
+    if (!loop || v < t1 - start) return [0, start + v];
+    const w = v - (t1 - start), k = Math.floor(w / (t1 - t0));
+    return [k + 1, t0 + w - k * (t1 - t0)];
+  };
   const stopAll = () => { for (const n of nodes) { try { n.stop(); } catch { /* already stopped */ } } nodes = []; if (out) { try { out.disconnect(); } catch { /* gone */ } } out = null; };
+  /** One note into the synthesizer at the time of the audio clock it falls on (late: what is left of it, from now). */
+  function sound(x, at, dur) {
+    const vol = opts.volumes?.[x.part] ?? .8;
+    if (x.sound === 'drums') drum(x.midi, x.vel * vol * 1.2, at, out);
+    else nodes.push(...voice(x.sound, x.midi, x.vel * vol * 1.15, at, dur, out));
+  }
+  /** The events of a list (notes, beats) whose time comes before `ahead`, lap after lap, each given once to play(x, at). */
+  function feed(list, st, ahead, play) {
+    for (;;) {
+      const x = list[st.i];
+      if (!x || x.t >= t1 - 1e-6) {
+        // the end of the stretch: the next lap, once its beginning is near enough
+        if (!loop || lapAt(st.lap + 1) + t0 >= ahead) return;
+        st.lap++; st.i = first(list, t0); continue;
+      }
+      const at = lapAt(st.lap) + x.t;
+      if (at >= ahead) return;
+      st.i++;
+      play(x, at);
+    }
+  }
+  // The notes are given to the audio clock ahead of time, in the timer: when the timer comes late (a busy page, a tab in
+  // the background, where timers run once a second at most) the notes whose time has gone are not all started at
+  // once on the same instant: a short note that is over is left out, a long one plays what is left of it.
   function tick() {
     if (!playing) return;
-    const now = ac.currentTime - base + offset, ahead = now + .35;
-    while (idx < sched.notes.length && sched.notes[idx].t < ahead) {
-      const x = sched.notes[idx++];
-      if (x.t < offset - .01) continue;
-      if (opts.mutes?.has(x.part)) continue;
-      const vol = opts.volumes?.[x.part] ?? .8, at = base + x.t - offset;
-      if (x.sound === 'drums') drum(x.midi, x.vel * vol * 1.2, Math.max(ac.currentTime, at), out);
-      else nodes.push(...voice(x.sound, x.midi, x.vel * vol * 1.15, Math.max(ac.currentTime, at), x.dur, out));
-    }
-    if (opts.metronome) while (bk < sched.beats.length && sched.beats[bk].t < ahead) {
-      const b = sched.beats[bk++];
-      if (b.t < offset - .01) continue;
-      const o = ac.createOscillator(), g = ac.createGain(), at = Math.max(ac.currentTime, base + b.t - offset);
+    const cur = ac.currentTime, ahead = cur + (document.hidden ? 2.5 : .6);
+    feed(sched.notes, N, ahead, (x, at) => {
+      if (opts.mutes?.has(x.part)) return;
+      const dur = Math.min(x.dur, cut - x.t); // a stretch ends where it ends: no note rings into the next lap
+      if (at >= cur - .03) sound(x, Math.max(cur, at), dur);
+      else if (x.sound !== 'drums' && at + dur > cur + .15) sound(x, cur, at + dur - cur);
+    });
+    if (opts.metronome) feed(sched.beats, B, ahead, (b, at) => {
+      if (at < cur - .03) return;
+      const o = ac.createOscillator(), g = ac.createGain();
+      at = Math.max(cur, at);
       o.frequency.value = b.strong ? 1600 : 1100; g.gain.setValueAtTime(.25, at); g.gain.exponentialRampToValueAtTime(.001, at + .05);
       o.connect(g).connect(out); o.start(at); o.stop(at + .06);
-    }
-    if (nodes.length > 600) nodes = nodes.slice(-300);
+    });
+    // the nodes that have played are let go (they stop by themselves): those still to come stay, for stop()
+    if (nodes.length > 600) nodes = nodes.filter((n) => (n._end ?? Infinity) > ac.currentTime);
   }
   function frame() {
     if (!playing) return;
-    const now = ac.currentTime - base + offset;
+    const [k, now] = where();
+    // a new lap: the cursor goes back to the beginning of the stretch, the only time it goes back but at a repeat
+    if (k !== mLap) { mLap = k; mk = first(sched.marks, t0); }
     let last = null;
-    while (mk < sched.marks.length && sched.marks[mk].t <= now + .02) last = sched.marks[mk++];
+    while (mk < sched.marks.length && sched.marks[mk].t <= now + .02 && sched.marks[mk].t < t1 - 1e-6) last = sched.marks[mk++];
     if (last) onPos?.(last, now);
-    if (now > sched.total + .3) { stop(); onEnd?.(); return; }
+    if (!loop && now > t1 + .3) { stop(); onEnd?.(); return; }
     raf = requestAnimationFrame(frame);
   }
   function stop() {
@@ -280,24 +333,34 @@ export function createPlayer() {
       stop();
       audio();
       opts = o;
-      sched = schedule(score, { from: o.from, scale: o.scale, chords: o.chords });
-      offset = o.fromTime || (sched.marks[0]?.t ?? 0);
-      if (o.from) offset = sched.marks.find((x) => x.mi === o.from)?.t ?? offset;
-      if (o.startId) { const m = sched.marks.find((x) => x.id === o.startId); if (m) offset = m.t; }
-      idx = sched.notes.findIndex((x) => x.t >= offset - .01); if (idx < 0) idx = sched.notes.length;
-      mk = sched.marks.findIndex((x) => x.t >= offset - .01); if (mk < 0) mk = sched.marks.length;
-      bk = sched.beats.findIndex((x) => x.t >= offset - .01); if (bk < 0) bk = sched.beats.length;
+      sched = schedule(score, { scale: o.scale, chords: o.chords });
+      // the stretch: the first time measure `from` (or the note) is played, to the end of the first `to` after it
+      t0 = 0; t1 = sched.total;
+      if (o.from != null) { const b = sched.bars.find((x) => x.mi === o.from); if (b) t0 = b.t; }
+      if (o.startId) { const m = sched.marks.find((x) => x.id === o.startId && x.t >= t0 - 1e-6) || sched.marks.find((x) => x.id === o.startId); if (m) t0 = m.t; }
+      if (o.to != null) { const b = sched.bars.find((x) => x.mi === o.to && x.end > t0 + 1e-6); if (b) t1 = b.end; }
+      if (t1 - t0 < .05) t1 = sched.total;
+      loop = !!o.loop && t1 - t0 > .2;
+      // the notes are cut at the end of a stretch that is not the whole score (and of every lap)
+      cut = loop || t1 < sched.total - 1e-6 ? t1 : Infinity;
+      start = o.fromTime != null ? Math.max(t0, Math.min(o.fromTime, t1)) : t0;
+      N.lap = B.lap = mLap = 0;
+      N.i = first(sched.notes, start); B.i = first(sched.beats, start); mk = first(sched.marks, start);
       out = ac.createGain(); out.connect(master);
       base = ac.currentTime + .08;
       playing = true;
+      // played again from a pause in the middle of a long note: the rest of it sounds, as it was
+      for (let k = 0; k < N.i; k++) { const x = sched.notes[k], end = Math.min(x.t + x.dur, cut); if (x.sound !== 'drums' && !opts.mutes?.has(x.part) && x.t >= t0 - .01 && end > start + .15) sound(x, base, end - start); }
       tick();
       timer = setInterval(tick, 40);
       raf = requestAnimationFrame(frame);
-      return sched;
+      return { ...sched, t0, t1 };
     },
     stop,
-    /** The time (seconds from the start) the player is at. */
-    get time() { return playing ? ac.currentTime - base + offset : 0; },
+    /** The time (seconds of the score) the player is at. */
+    get time() { return playing ? where()[1] : 0; },
+    /** The stretch played: [t0, t1], and whether it loops. */
+    get range() { return { t0, t1, loop }; },
     preview(midi, ins = 'piano', vel = .7) {
       audio();
       const o = ac.createGain(); o.connect(master);

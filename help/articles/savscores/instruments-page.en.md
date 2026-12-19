@@ -8,7 +8,7 @@ keywords: instruments, parts, add instrument, staves, paper, A4, Letter, landsca
 
 ## Instruments
 
-Open the [[icon:users|Instruments]] panel on the right, or press [[key:I]]. You see the instruments of the score, top to bottom; every change goes into the score at once:
+Open the **Instruments** panel with [[icon:users|Players]] in the rail on the right, or press [[key:I]]. You see the instruments of the score, top to bottom; every change goes into the score at once:
 
 - **Add an instrument**: piano, organ, voices, strings, winds, brass, guitar, bass, drums and percussion, about forty in all, in their families.
 - Move them up and down, rename them, change the short name written before the staves, their clefs and their transposition, or remove them.

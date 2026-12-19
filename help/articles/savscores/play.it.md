@@ -1,16 +1,35 @@
 ---
 title: Ascoltare lo spartito
-summary: Fai suonare lo spartito, cambia la velocità, il volume di ogni strumento, il metronomo e il suono mentre scrivi.
+summary: Fai suonare lo spartito, mettilo in pausa e fermalo, cambia la velocità, il volume di ogni strumento, il metronomo e il suono mentre scrivi.
 category: features
 order: 20
-keywords: riproduci, ascolta, ascolto, suono, audio, velocità, andamento, metronomo, volume, muto, suono dello strumento
+keywords: riproduci, pausa, riprendi, ciclo, dall’inizio, sezione, riga, selezione, ascolta, ascolto, suono, audio, velocità, andamento, metronomo, volume, muto, suono dello strumento
 ---
 
-## Riproduci e ferma
+## Riproduci, metti in pausa e ferma
 
-Premi [[icon:play|Riproduci]] in alto, o [[key:Space]]. Lo spartito suona dalla nota selezionata (o dall’inizio) e una linea segue la musica sulla pagina. Premi di nuovo, o [[key:Space]], per fermarlo.
+Premi [[icon:play|Riproduci]] in alto, o [[key:Space]]. Lo spartito suona dalla nota o dalle battute selezionate (o dall’inizio) e una linea segue la musica sulla pagina.
 
-Ritornelli, volte, D.C., D.S. e code suonano come sono scritti; le legature di valore tengono la nota, le dinamiche cambiano il volume.
+- [[icon:pause|Pausa]] (o di nuovo [[key:Space]]) ferma la musica e lascia la linea dov’era: [[icon:play|Riproduci]] riprende da lì. Seleziona prima un’altra nota per ripartire da quella.
+- [[icon:square|Ferma]] chiude l’ascolto: il [[icon:play|Riproduci]] dopo riparte dalla selezione o dall’inizio.
+
+## Scegliere cosa suonare
+
+Il pulsante [[icon:chevron-down|Altri modi di riprodurre]] accanto a Riproduci apre le scelte; le trovi anche con il clic destro sullo spartito (tieni premuto sui telefoni) e nella ricerca dei comandi ([[key:Mod+J]]):
+
+| Scelta | Cosa suona |
+|---|---|
+| [[icon:skip-back|Riproduci dall’inizio]] ([[key:Shift+Space]]) | tutto lo spartito |
+| [[icon:play|Riproduci dalla selezione]] | dalla nota o dalla battuta selezionata fino alla fine |
+| [[icon:rows-3|Riproduci questa riga]] | la riga di musica (il sistema) in cui c’è la selezione |
+| [[icon:bookmark|Riproduci questa sezione]] | le battute fra due lettere di chiamata, doppie stanghette o segni di ritornello attorno alla selezione |
+| [[icon:square-dashed|Riproduci la selezione]] | le battute selezionate (con una nota selezionata, la sua battuta) |
+
+[[icon:repeat|Riproduci a ciclo]] fa ricominciare ognuna di queste alla fine, finché premi [[icon:pause|Pausa]] o [[icon:square|Ferma]]: utile per esercitarsi su un passaggio. Quando è attivo, il pulsante mostra [[icon:repeat|Ciclo]] al posto della freccia; premilo di nuovo per spegnerlo.
+
+Le scelte che vogliono una selezione restano grigie finché non selezioni una nota o una battuta. I ritornelli dentro il tratto suonano come sono scritti.
+
+Ritornelli, volte, D.C., D.S. e code suonano come sono scritti. Dopo un D.C. o un D.S. i ritornelli non si ripetono più e si suona solo l’ultima volta. Un ritornello che finisce senza un inizio torna all’inizio del brano, o subito dopo il ritornello precedente. Le legature di valore tengono la nota, le dinamiche cambiano il volume.
 
 ## Suono
 

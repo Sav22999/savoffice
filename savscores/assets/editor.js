@@ -738,17 +738,65 @@ export async function editorScreen(root, id) {
 
   // ---------------------------------------------------------------- playback
   const playing = () => !!player?.playing;
-  function play() {
+  // Pause keeps the place (and the cursor on it): Play goes on from there, unless another note or measure was chosen
+  // meanwhile; Stop goes back to the start
+  let resume = null, playScale = 1, loopOn = false, playRange = null; // playRange: what is playing ({from, to, startId})
+  /** The measures of a section: from a rehearsal mark, a start of repeat, a segno or coda, or the measure after a double or
+   *  final barline or an end of repeat, to the measure before the next one. */
+  function sectionOf(mi) {
+    const ms = measures(), starts = (i) => i === 0 || !!(ms[i].rs || ms[i].mark || ms[i].nav === 'segno' || ms[i].nav === 'coda' || ms[i - 1].re || ms[i - 1].bl === 'double' || ms[i - 1].bl === 'final');
+    let a = mi, b = mi;
+    while (a > 0 && !starts(a)) a--;
+    while (b < ms.length - 1 && !starts(b + 1)) b++;
+    return [a, b];
+  }
+  /** What a way of playing plays: {from, to, startId} for the player (null: it needs a selection that is not there).
+   *  start: the whole score · here: from the note or the measures selected (or the beginning) to the end · system: the line
+   *  the selection is in · section: its section · selection: the measures selected (the measure of the note). */
+  function rangeOf(mode) {
+    const x = selEv(), mi = selMeasure();
+    if (mode === 'start') return {};
+    if (mode === 'here') return sel?.k === 'range' ? { from: sel.m0 } : x ? { startId: x.e.id } : {};
+    if (mi == null) return null;
+    if (mode === 'system') { const sy = L?.systems?.find((q) => q.list.includes(mi)); return sy ? { from: sy.list[0], to: sy.list[sy.list.length - 1] } : { from: mi, to: mi }; }
+    if (mode === 'section') { const [a, b] = sectionOf(mi); return { from: a, to: b }; }
+    return sel?.k === 'range' ? { from: sel.m0, to: sel.m1 } : { from: mi, to: mi };
+  }
+  /** Play (Space, the button): pause, or go on from the pause, or play from the selection. play(mode): one of the ways of
+   *  the menu ▾, from its beginning (also while playing). */
+  function play(mode) {
     const pl = ensurePlayer();
-    if (pl.playing) { pl.stop(); playAt = null; syncPlay(); paint(); return; }
-    const x = selEv(), mi = sel?.k === 'range' ? sel.m0 : null;
+    const scale = (P.tempoScale || 100) / 100;
+    if (pl.playing && !mode) { resume = { t: pl.time * playScale, sel, r: playRange }; pl.stop(); syncPlay(); paint(); return; }
+    // (the time kept is the one at 100%: the speed may change before Play)
+    const back = !mode && resume && resume.sel === sel ? resume : null;
+    const r = back ? back.r : rangeOf(mode || 'here');
+    if (!r) { toast(t('play_pick'), 'neutral'); return; }
+    resume = null; playScale = scale; playRange = r;
     const mutes = new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes = Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8]));
     pl.onPos = (mk) => { playAt = mk.id; paint(); followPlay(mk.id); };
-    pl.onEnd = () => { playAt = null; syncPlay(); paint(); };
-    pl.play(doc(), { startId: x?.e.id, from: mi, scale: (P.tempoScale || 100) / 100, metronome: !!P.metronome, chords: !!P.playChords, mutes, volumes });
+    pl.onEnd = () => { playAt = null; resume = null; syncPlay(); paint(); };
+    pl.play(doc(), { ...r, fromTime: back ? back.t / scale : null, loop: loopOn, scale, metronome: !!P.metronome, chords: !!P.playChords, mutes, volumes });
     syncPlay();
   }
-  function stopPlay() { if (player?.playing) player.stop(); playAt = null; syncPlay(); paint(); }
+  /** Play in a loop, on or off: while playing, the same stretch goes on from where it is. */
+  function toggleLoop() {
+    loopOn = !loopOn;
+    syncPlay();
+    const pl = player;
+    if (pl?.playing && playRange) { const at = pl.time; pl.play(doc(), { ...playRange, fromTime: at, loop: loopOn, scale: playScale, metronome: !!P.metronome, chords: !!P.playChords, mutes: new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes: Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8])) }); }
+    else if (resume) resume = null;
+    toast(t(loopOn ? 'loop_on' : 'loop_off'), 'neutral');
+  }
+  /** The ways of playing: the menu ▾ of Play, the right click on the score and ⌘J. */
+  const playWays = () => { const has = selMeasure() != null; return [
+    ['skip-back', t('play_start'), () => play('start'), { kbd: 'Shift+Space' }],
+    ['play', t('play_here'), () => play('here'), { disabled: !has }],
+    ['rows-3', t('play_system'), () => play('system'), { disabled: !has }],
+    ['bookmark', t('play_section'), () => play('section'), { disabled: !has }],
+    ['square-dashed', t('play_sel'), () => play('selection'), { disabled: !has }],
+  ]; };
+  function stopPlay() { if (player?.playing) player.stop(); playAt = null; resume = null; syncPlay(); paint(); }
   function followPlay(eid) {
     const a = L.at.get(eid);
     if (!a || !pageEls[a.page]) return;
@@ -763,8 +811,10 @@ export async function editorScreen(root, id) {
   const playIc = h('sav-icon', { slot: 'prefix', name: 'play' }), playTx = h('span.ptx', t('play'));
   const playB = h('sav-button', { variant: 'primary', size: 'sm', title: t('play') + ' (' + K('Space') + ')' }, playIc, playTx), stopB = h('sav-button', { variant: 'primary', size: 'sm', square: true, icon: 'square', label: t('stop'), title: t('stop') });
   playB.addEventListener('click', () => play()); stopB.addEventListener('click', () => stopPlay());
-  const playG = h('sav-button-group.pgroup', playB, stopB);
-  const syncPlay = () => { const on = playing(); playIc.setAttribute('name', on ? 'pause' : 'play'); playTx.textContent = t(on ? 'pause' : 'play'); };
+  // ▾ beside Play, as beside «Present» in SavPresentations: from the beginning, this line, this section, the selection, loop
+  const playM = drop(h('sav-button.playm', { variant: 'primary', size: 'sm', square: true, icon: 'chevron-down', label: t('play_more'), title: t('play_more') }), () => [...playWays(), '-', [loopOn ? 'check' : 'repeat', t('play_loop'), () => toggleLoop()]], { placement: 'bottom-end', label: t('play_more') });
+  const playG = h('sav-button-group.pgroup', playB, playM, stopB);
+  const syncPlay = () => { const on = playing(); playIc.setAttribute('name', on ? 'pause' : 'play'); playTx.textContent = t(on ? 'pause' : 'play'); playB.title = t(on ? 'pause' : 'play') + ' (' + K('Space') + ')' + (loopOn ? ' · ' + t('play_loop') : ''); playG.classList.toggle('looping', loopOn); playM.querySelector('sav-button')?.setAttribute('icon', loopOn ? 'repeat' : 'chevron-down'); }; // ▾ shows the loop while it is on
   const ed = {
     get settings() { return settings; }, get sel() { return sel; }, get input() { return input; }, get info() { return info; }, it, measures, keys, selEvents, selEv, selMeasure, selStaff, partOf,
     setSettings, patchMeasure, measureProps, setTime, setKey, setClef, setAcc, toggleArt, setDyn, setHead, setBeam, setStem, addLine, removeLinesOf, toRest, toggleTie, toggleDot, setDuration, tuplet, flipStem,
@@ -828,12 +878,14 @@ export async function editorScreen(root, id) {
 
   // the panels, from the rail on the right (as in SavDocuments and SavPresentations): one open at a time, with its title
   // and its close button; on phones the rail is at the bottom and a panel opens as a sheet over the score
-  const TABS = [['palette', 'shapes', 'palettes'], ['props', 'sliders-horizontal', 'format_tab'], ['instruments', 'users', 'instruments'], ['page', 'panel-top', 'page_tab'], ['sound', 'audio-lines', 'sound_tab']];
+  // in the order of the suite: the app's own panels (Instruments, Sound), then Elements (here Palettes), Format, Page; the
+  // rail has one short word (≤ 9 letters), the panel its whole title (the fourth item, when it differs)
+  const TABS = [['instruments', 'users', 'instruments', 'instr_rail'], ['sound', 'audio-lines', 'sound_tab'], ['palette', 'shapes', 'palettes'], ['props', 'sliders-horizontal', 'format_tab'], ['page', 'panel-top', 'page_tab']];
   let tab = mobile() ? '' : (P.tab === undefined ? 'palette' : P.tab || '');
   if (!TABS.some((x) => x[0] === tab)) tab = mobile() ? '' : 'palette';
   const rail = h('sav-bottom-nav.rail', { label: t('panels') }), panel = h('aside.epanel');
   let paletteEl = null;
-  const drawRail = () => { rail.replaceChildren(...TABS.map(([k, ic, l]) => h('sav-bottom-nav-item', { label: t(l), icon: ic, value: k, current: tab === k || null }))); queueMicrotask(() => window.SavOffice?.railMore?.(rail)); };
+  const drawRail = () => { rail.replaceChildren(...TABS.map(([k, ic, l, short]) => h('sav-bottom-nav-item', { label: t(short || l), icon: ic, value: k, current: tab === k || null }))); queueMicrotask(() => window.SavOffice?.railMore?.(rail)); };
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(tab === e.detail.value ? '' : e.detail.value); });
   const panelBody = () => tab === 'palette' ? (paletteEl ||= buildPalette(ed)) : tab === 'props' ? buildProps(ed) : tab === 'instruments' ? instrumentsPanel(ed, () => drawPanel()) : tab === 'page' ? pagePanel(ed, title, setTitle) : soundPanel(ed);
   function drawPanel(fresh) {
@@ -851,7 +903,8 @@ export async function editorScreen(root, id) {
 
   // on the left the pages, small (as the slides in SavPresentations): one press goes to that page
   const strip = h('div.strip', { role: 'list', 'aria-label': t('pages_tab') });
-  const addMB = h('sav-button', { icon: 'plus', appearance: 'outline', variant: 'neutral', size: 'sm', block: true, title: t('append_measures') + ' (' + K('Mod+B') + ')' }, t('add_measures'));
+  // «Add measures» under the pages: soft, as the «Add …» buttons inside the panels of the suite
+  const addMB = h('sav-button', { icon: 'plus', appearance: 'soft', variant: 'primary', size: 'sm', block: true, title: t('append_measures') + ' (' + K('Mod+B') + ')' }, t('add_measures'));
   addMB.addEventListener('click', () => appendMeasures(1));
   const left = h('aside.eleft', strip, addMB);
   let stripT = 0, curPage = 0;
@@ -1050,6 +1103,8 @@ export async function editorScreen(root, id) {
       x ? ['type', t('staff_text'), () => startText('tx'), { kbd: 'Mod+T' }] : null,
       x && !x.e.r ? ['spline', t('slur'), () => addLine('slur'), { kbd: 'S' }] : null,
       '-',
+      ...playWays().slice(1),
+      '-',
       ['plus', t('insert_measure'), () => insertMeasures(1)], ['trash-2', t('delete_measures'), () => deleteMeasures(), { danger: true }],
     ]);
   });
@@ -1080,7 +1135,7 @@ export async function editorScreen(root, id) {
     if (mod && e.altKey && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); stepStaff(k === 'ArrowUp' ? -1 : 1); return; }
     if (mod && (k === 'ArrowLeft' || k === 'ArrowRight')) { e.preventDefault(); stepMeasure(k === 'ArrowLeft' ? -1 : 1); return; }
     if (mod) return;
-    if (k === ' ') { e.preventDefault(); play(); return; }
+    if (k === ' ') { e.preventDefault(); if (e.shiftKey) play('start'); else play(); return; }
     if (k === 'Escape') { if (input.on) setInput(false); else if (sel) select(null, true); return; }
     if (low === 'n' && !e.shiftKey) { e.preventDefault(); setInput(!input.on); return; }
     if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); toRest(); return; }
@@ -1143,7 +1198,7 @@ export async function editorScreen(root, id) {
     dialog({ title: t('shortcuts'), width: '40rem', body: h('div.kbs', row('N', t('input_mode')), row('1 … 7', t('k_durations')), row('A … G', t('k_letters')), row('Shift+A … G', t('k_chord')), row('Alt+2 … 9', t('k_interval')), row('0', t('rest')), row('.', t('dot')), row('+', t('tie')),
       row('↑ ↓', t('k_semitone')), row('Mod+↑ ↓', t('k_octave')), row('Alt+Shift+↑ ↓', t('k_step')), row('- = #', t('k_accidentals')), row('← →', t('k_move')), row('Mod+← →', t('k_measure')), row('Mod+Alt+↑ ↓', t('k_staff')), row('Shift+← →', t('k_extend')),
       row('Mod+Alt+1 / 2', t('voice')), row('Mod+3', t('triplet')), row('X', t('flip')), row('S', t('slur')), row('< >', t('k_hairpins')), row('Mod+L', t('lyrics')), row('Mod+K', t('chord')), row('Mod+T', t('staff_text')), row('Mod+M', t('rehearsal')),
-      row('R', t('k_repeat')), row('Mod+C / X / V', t('k_clipboard')), row('Del', t('to_rest')), row('Mod+B', t('append_measures')), row('Ins', t('insert_measure')), row('Mod+Del', t('delete_measures')), row('Space', t('play')), row('I', t('instruments')), row('Shift+P', t('keyboard')), row('Mod+Z', t('undo')), row('Mod+Shift+Z', t('redo')), row('Mod+P', t('print')),
+      row('R', t('k_repeat')), row('Mod+C / X / V', t('k_clipboard')), row('Del', t('to_rest')), row('Mod+B', t('append_measures')), row('Ins', t('insert_measure')), row('Mod+Del', t('delete_measures')), row('Space', t('play') + ' / ' + t('pause')), row('Shift+Space', t('play_start')), row('I', t('instruments')), row('Shift+P', t('keyboard')), row('Mod+Z', t('undo')), row('Mod+Shift+Z', t('redo')), row('Mod+P', t('print')),
       h('p.muted.small', t('k_hint'))) });
   }
 
@@ -1180,6 +1235,7 @@ export async function editorScreen(root, id) {
   addEventListener('resize', onResize);
 
   commands([t('notes'), [['pencil', t('input_mode'), () => setInput(!input.on), 'N'], ...[1, 2, 4, 8, 16, 32].map((d) => ['music', t('dur_' + d), () => setDuration(d, 0), DUR_KEYS[d]]), ['play', t('play'), () => play(), 'Space']]],
+    [t('sec_play'), [...playWays().map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]), ['repeat', t('play_loop'), () => toggleLoop(), null]]],
     [t('more_tools'), moreList().filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null])], [t('download_as'), dlList.filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn])]);
   document.title = title + ' – SavScores';
   setStatus('saved');

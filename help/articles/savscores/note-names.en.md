@@ -18,7 +18,7 @@ SavScores names the notes in five ways:
 
 ## In the app
 
-[[menu:Settings > Scores > Names of the notes]]: the names used in the properties, in the bar at the bottom and on the piano keyboard. **The language of the app** follows the language you chose for SavScores.
+[[menu:Settings > Scores > Names of the notes]]: the names used in the Format panel, in the bar at the bottom and on the piano keyboard. **The language of the app** follows the language you chose for SavScores.
 
 ## Under the notes of a score
 

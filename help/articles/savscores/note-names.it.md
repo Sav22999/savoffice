@@ -18,7 +18,7 @@ SavScores chiama le note in cinque modi:
 
 ## Nell’app
 
-[[menu:Impostazioni > Spartiti > Nomi delle note]]: i nomi usati nelle proprietà, nella barra in basso e sulla tastiera del pianoforte. **La lingua dell’app** segue la lingua scelta per SavScores.
+[[menu:Impostazioni > Spartiti > Nomi delle note]]: i nomi usati nel pannello Formato, nella barra in basso e sulla tastiera del pianoforte. **La lingua dell’app** segue la lingua scelta per SavScores.
 
 ## Sotto le note di uno spartito
 

@@ -24,6 +24,6 @@ Every symbol that is not a note is in the [[icon:shapes|Palettes]] panel on the 
 
 A clef, key or time signature put on a measure in the middle of the piece holds from there on. A slur ([[key:S]]) or a hairpin ([[key:<]] [[key:>]]) goes from the first to the last selected note.
 
-## The properties
+## The Format panel
 
 The [[icon:sliders-horizontal|Format]] panel shows what is selected and lets you change it: the duration, the pitch and the accidental of a note, its stem, its head, the beam; for a measure, its barline, the repeat, the ending and the tempo. [[key:X]] flips the stem or the slur.

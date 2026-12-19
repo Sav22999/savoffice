@@ -24,6 +24,6 @@ Ogni simbolo che non è una nota è nel pannello [[icon:shapes|Tavolozze]] a des
 
 Una chiave, un’armatura o un tempo messi su una battuta a metà brano valgono da lì in poi. Una legatura di portamento ([[key:S]]) o una forcella ([[key:<]] [[key:>]]) va dalla prima all’ultima nota selezionata.
 
-## Le proprietà
+## Il pannello Formato
 
 Il pannello [[icon:sliders-horizontal|Formato]] mostra ciò che è selezionato e ti fa cambiarlo: durata, altezza e alterazione di una nota, il gambo, la testa, la travatura; per una battuta la stanghetta, il ritornello, la volta e l’andamento. [[key:X]] capovolge il gambo o la legatura.

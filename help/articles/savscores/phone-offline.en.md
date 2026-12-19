@@ -8,7 +8,7 @@ keywords: phone, tablet, touch, iPhone, Android, iPad, install, app, offline, no
 
 ## With a finger
 
-On a phone the panels (palettes, properties, instruments, page, sound) are in the bar at the bottom: each opens over the page and closes with its [[icon:x|Close]], so the page has the whole screen. To write the notes, turn on **Note input** and touch the staff at the height of the note, or open the **Piano keyboard** and press its keys. The zoom is at the bottom of the page.
+On a phone the panels (players, sound, palettes, format, page) are in the bar at the bottom: each opens over the page and closes with its [[icon:x|Close]], so the page has the whole screen. To write the notes, turn on **Note input** and touch the staff at the height of the note, or open the **Piano keyboard** and press its keys. The zoom is at the bottom of the page.
 
 ## Install it
 

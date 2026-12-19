@@ -1,16 +1,35 @@
 ---
 title: Listen to the score
-summary: Play the score, change the speed, the volume of each instrument, the metronome and the sound while you write.
+summary: Play, pause and stop the score, change the speed, the volume of each instrument, the metronome and the sound while you write.
 category: features
 order: 20
-keywords: play, listen, playback, sound, audio, speed, tempo, metronome, volume, mute, instrument sound
+keywords: play, pause, resume, loop, from the beginning, section, line, selection, listen, playback, sound, audio, speed, tempo, metronome, volume, mute, instrument sound
 ---
 
-## Play and stop
+## Play, pause and stop
 
-Press [[icon:play|Play]] at the top, or [[key:Space]]. The score plays from the selected note (or from the beginning), and a line follows the music on the page. Press again, or [[key:Space]], to stop.
+Press [[icon:play|Play]] at the top, or [[key:Space]]. The score plays from the selected note or measures (or from the beginning), and a line follows the music on the page.
 
-Repeats, endings, D.C., D.S. and codas are played as written; ties hold the note, dynamics change the loudness.
+- [[icon:pause|Pause]] (or [[key:Space]] again) stops the music and keeps the line where it was: [[icon:play|Play]] goes on from there. Select another note first to start from that one instead.
+- [[icon:square|Stop]] ends the playback: the next [[icon:play|Play]] starts again from the selection or the beginning.
+
+## Choose what to play
+
+The [[icon:chevron-down|More ways to play]] button next to Play opens the choices; you find them also with a right click on the score (press and hold on phones) and in the search of commands ([[key:Mod+J]]):
+
+| Choice | What plays |
+|---|---|
+| [[icon:skip-back|Play from the beginning]] ([[key:Shift+Space]]) | the whole score |
+| [[icon:play|Play from the selection]] | from the selected note or measure to the end |
+| [[icon:rows-3|Play this line]] | the line of music (system) the selection is in |
+| [[icon:bookmark|Play this section]] | the measures between two rehearsal marks, double barlines or repeat signs around the selection |
+| [[icon:square-dashed|Play the selection]] | the selected measures (with a note selected, its measure) |
+
+[[icon:repeat|Play in a loop]] makes any of them start again at the end, until you press [[icon:pause|Pause]] or [[icon:square|Stop]]: useful to practise a passage. While it is on, the button shows [[icon:repeat|Loop]] instead of the arrow; press it again to turn it off.
+
+The choices that need a selection are greyed out until you select a note or a measure. Repeats inside the stretch are played as written.
+
+Repeats, endings, D.C., D.S. and codas are played as written. After a D.C. or a D.S. the repeats are not taken again and only the last ending is played. An end repeat with no start repeat goes back to the beginning, or to just after the repeat before it. Ties hold the note, dynamics change the loudness.
 
 ## Sound
 
