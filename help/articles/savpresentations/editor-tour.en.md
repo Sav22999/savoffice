@@ -12,7 +12,7 @@ When you open a presentation you see its editor. This is what each part does.
 
 ## The title bar
 
-[[bar:undo,redo,|,text,image,icon:film,chart,table,icon:grid-3x3,shapes,icon:smile,|,share,*present,download,commands,more]]
+[[bar:undo,redo,|,text,image,icon:film,chart,table,icon:grid-3x3,shapes,icon:smile,|,share,*present,download,more,commands]]
 
 From left to right:
 
@@ -24,8 +24,8 @@ From left to right:
 - [[share]]: see [Share a presentation](help:savpresentations/share).
 - [[present]] and its ▾: see [Present](help:savpresentations/present).
 - [[download]]: see [Download as PDF, PowerPoint or OpenDocument](help:savpresentations/download-print).
-- [[commands]]: every command of the app, by name ([[key:Mod+J]]). See [Search a command](help:savoffice/command-search).
 - [[more]]: the menu of the presentation (below).
+- [[commands]]: every command of the app, by name ([[key:Mod+J]]). See [Search a command](help:savoffice/command-search).
 - [[apps]] and your picture.
 
 ## The ⋮ menu

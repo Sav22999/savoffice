@@ -10,7 +10,7 @@ The editor has three bars you can arrange as you like. The choice is kept with y
 
 | Bar | Where | What it can hold |
 |---|---|---|
-| **Title bar** | at the top | undo, redo, the Insert bar, the people in the presentation, Share, Present (always), Download, Search a command |
+| **Title bar** | at the top | undo, redo, the Insert bar, the people in the presentation, Share, Present (always), Download |
 | **Insert bar** | at the top, next to the title | Text, Big title, List, Quote, Image, Video, Chart, Table, Spreadsheet, Shape, Icon, Big number |
 | **Status bar** | under the slide | show or hide the pages, the number of the slide (always), Speaker notes, Fit to the window, Zoom |
 
@@ -23,7 +23,7 @@ The editor has three bars you can arrange as you like. The choice is kept with y
 
 ![The Customise the bars window](img:savpresentations/customise-bars "The tabs of the three bars, the preview and the buttons to choose")
 
-The logo, the title, [[more]], the SavOffice apps and your account always stay at the ends of the title bar.
+The logo, the title, [[more]], [[commands]], the SavOffice apps and your account always stay at the ends of the title bar.
 
 ## The grouped view
 

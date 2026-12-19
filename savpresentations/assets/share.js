@@ -22,7 +22,8 @@ export async function shareDialog(uid, title, ed = null, o = {}) {
     const body = h('div.share', h('div.center', h('sav-spinner')));
     const head = (n) => L.title(title, n); // the same words in every app
     let dlg = null;
-    const p = dialog(head(o.shared ?? ed?.shared ?? 0), body, [[t('done'), true]], {width: '38rem', class: 'sharedlg', ref: (d) => (dlg = d)});
+    // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
+    const p = dialog(head(o.shared ?? ed?.shared ?? 0), body, [[t('done'), true, {appearance: 'outline', variant: 'neutral'}]], {width: '38rem', class: 'sharedlg', ref: (d) => (dlg = d)});
     const run = (action, data, msg) => api(action, {d: uid, ...data}).then(async (r) => { if (msg) ok(msg); await load(); return r; }).catch(oops);
     let fresh = '';
     async function load() {

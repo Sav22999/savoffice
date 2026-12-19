@@ -12,7 +12,7 @@ Quando apri una presentazione vedi il suo editor. Ecco a cosa serve ogni parte.
 
 ## La barra del titolo
 
-[[bar:undo,redo,|,text,image,icon:film,chart,table,icon:grid-3x3,shapes,icon:smile,|,share,*present,download,commands,more]]
+[[bar:undo,redo,|,text,image,icon:film,chart,table,icon:grid-3x3,shapes,icon:smile,|,share,*present,download,more,commands]]
 
 Da sinistra a destra:
 
@@ -24,8 +24,8 @@ Da sinistra a destra:
 - [[share]]: vedi [Condividere una presentazione](help:savpresentations/share).
 - [[present]] e la sua ▾: vedi [Presentare](help:savpresentations/present).
 - [[download]]: vedi [Scaricare in PDF, PowerPoint o OpenDocument](help:savpresentations/download-print).
-- [[commands]]: ogni comando dell’app, per nome ([[key:Mod+J]]). Vedi [Cercare un comando](help:savoffice/command-search).
 - [[more]]: il menu della presentazione (qui sotto).
+- [[commands]]: ogni comando dell’app, per nome ([[key:Mod+J]]). Vedi [Cercare un comando](help:savoffice/command-search).
 - [[apps]] e la tua immagine.
 
 ## Il menu ⋮

@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.37';
+export const VERSION = '1.2.38';
 
 export const CHANGES = [
+  {
+    v: '1.2.38', date: '2026-12-19', items: [
+      ['Phone bar with short names (Mine, Shared); ⌘ after ⋮; Done outline in Share; no New in an empty Starred; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Barra del telefono con nomi brevi (Le mie, Condivise); ⌘ dopo ⋮; Fatto a contorno in Condividi; niente Nuova in Preferiti vuoti; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.2.37', date: '2026-12-19', items: [
       ['Simple mode no longer changes your presentations: opening or switching modes leaves every slide as it is, and a slide becomes a grid only when you turn it into one (that slide alone, and you can undo)', 'La modalità semplice non modifica più le presentazioni: aprirle o cambiare modalità lascia ogni slide com\'è, e una slide diventa una griglia solo quando la trasformi tu (solo quella, e puoi annullare)'],

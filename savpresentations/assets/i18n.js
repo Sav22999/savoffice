@@ -331,6 +331,7 @@ move_trash|Move to the trash|Sposta nel cestino
 move_up|Move up|Sposta su
 moved|Moved|Spostata
 my_decks|My presentations|Le mie presentazioni
+my_decks_s|Mine|Le mie
 my_note|Personal note|Nota personale
 my_pictures|My pictures|Le mie immagini
 sav_diagrams|SavDiagrams|SavDiagrams
@@ -531,6 +532,7 @@ u_emptied|Trash emptied ({n})|Cestino svuotato ({n})
 u_left|“{title}” removed from your list|“{title}” tolta dal tuo elenco
 u_share_off|{who} no longer reaches “{title}”|{who} non raggiunge più “{title}”
 shared|Shared with me|Condivise con me
+shared_s|Shared|Condivise
 sharing|Sharing|Condivisione
 shortcuts|Keyboard shortcuts|Scorciatoie da tastiera
 actions_search|Search the actions|Cerca tra le azioni

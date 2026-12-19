@@ -10,7 +10,7 @@ L’editor ha tre barre che puoi sistemare come vuoi. La scelta resta nel tuo ac
 
 | Barra | Dove | Cosa può avere |
 |---|---|---|
-| **Barra del titolo** | in alto | annulla, ripeti, la barra Inserisci, le persone nella presentazione, Condividi, Presenta (sempre), Scarica, Cerca un comando |
+| **Barra del titolo** | in alto | annulla, ripeti, la barra Inserisci, le persone nella presentazione, Condividi, Presenta (sempre), Scarica |
 | **Barra Inserisci** | in alto, accanto al titolo | Testo, Titolo grande, Elenco, Citazione, Immagine, Video, Grafico, Tabella, Foglio di calcolo, Forma, Icona, Numero grande |
 | **Barra di stato** | sotto la slide | mostra o nascondi le pagine, il numero della slide (sempre), Note del relatore, Adatta alla finestra, Zoom |
 
@@ -23,7 +23,7 @@ L’editor ha tre barre che puoi sistemare come vuoi. La scelta resta nel tuo ac
 
 ![La finestra Personalizza le barre](img:savpresentations/customise-bars "Le schede delle tre barre, l’anteprima e i pulsanti da scegliere")
 
-Il logo, il titolo, [[more]], le app di SavOffice e il tuo account restano sempre ai lati della barra del titolo.
+Il logo, il titolo, [[more]], [[commands]], le app di SavOffice e il tuo account restano sempre ai lati della barra del titolo.
 
 ## La vista raggruppata
 

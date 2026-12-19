@@ -324,7 +324,7 @@ export function ago(iso) {
     if (s < 3600) return f.format(-Math.round(s / 60), 'minute');
     if (s < 86400) return f.format(-Math.round(s / 3600), 'hour');
     if (s < 86400 * 14) return f.format(-Math.round(s / 86400), 'day');
-    return new Date(iso).toLocaleDateString(document.documentElement.lang, {
+    return new Date(iso).toLocaleDateString((document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB'), {
         day: 'numeric',
         month: 'short',
         year: 'numeric'

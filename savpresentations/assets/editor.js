@@ -177,7 +177,7 @@ export async function deckScreen(app, deckId, q) {
   function toolsDialog() {
     if (!window.SavOffice?.bars) return;
     const insItems = Object.keys(TOOLS).map((k) => [k, TOOLS[k][0], t(TOOLS[k][1])]);
-    const bars = [{ id: 'title', items: TITLE_ITEMS(), def: TITLE_DEF, before: [[null, deck.meta.title || t('untitled')]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }, ed.editor && { id: 'insert', items: insItems, def: TOOLS_DEF }, { id: 'status', items: STATUS_ITEMS(), def: STATUS_DEF }].filter(Boolean);
+    const bars = [{ id: 'title', items: TITLE_ITEMS(), def: TITLE_DEF, before: [[null, deck.meta.title || t('untitled')]], after: [['ellipsis-vertical', t('more')], ['command', t('palette_l')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }, ed.editor && { id: 'insert', items: insItems, def: TOOLS_DEF }, { id: 'status', items: STATUS_ITEMS(), def: STATUS_DEF }].filter(Boolean);
     const value = { title: barPick('title', TITLE_DEF, TITLE_ITEMS()), insert: barPick('insert', TOOLS_DEF, insItems, userSetting('tools', TOOLS_DEF)), status: barPick('status', STATUS_DEF, STATUS_ITEMS()) };
     window.SavOffice.bars.dialog({ bars, value, save: async (v) => { const all = { ...barsSaved(), ...v }; if (state.user) state.user = (await api('auth.settings', { settings: { bars: all } })).user; else localStorage.setItem('savpresentations-bars', JSON.stringify(all)); layoutTitle(); drawTools(); layoutStatus(); } });
   }
@@ -185,8 +185,8 @@ export async function deckScreen(app, deckId, q) {
   const present = h('sav-button', { icon: 'play', onclick: () => show() , class: 'presentb' }, h('span.insl', t('present')));
   const presentM = h('sav-dropdown', { 'sheet-on-mobile': true, placement: 'bottom-end' }, h('sav-button.presentm', { slot: 'trigger', icon: 'chevron-down', label: t('more'), square: true }), item('here', 'play', t('present_here'), { kbd: '⇧F5' }), item('start', 'play', t('present_start'), { kbd: 'F5' }), !isApp && h('sav-divider'), !isApp && item('view', 'presentation', t('present_speaker')));
   presentM.addEventListener('sav-select', (e) => ({ here: () => show(ed.sid), start: () => show(deck.order()[0]?.sid), view: () => show(ed.sid, { presenter: true }) })[e.detail.value]());
-  const paletteB = iconBtn('command', t('palette_l') + ' · ' + (isMac ? '⌘J' : 'Ctrl+J'), () => ed.palette());
-  paletteB.dataset.soPalette = ''; // the ⌘ of the title bar: the one next to the apps of SavOffice stays hidden (savoffice-apps)
+  // the search of the commands (⌘J) is the ⌘ of SavOffice after ⋮ (savoffice-apps), as in every app of the suite: it opens
+  // this editor's palette
   // «Share», or «Manage sharing» once it is shared with somebody (people, anyone with the link); the dialog tells the changes
   ed.shared = (data.deck.shared || 0) + (deck.access === 'link' ? 1 : 0);
   ed.shareLabel = () => shareLabel(ed.shared);
@@ -196,10 +196,10 @@ export async function deckScreen(app, deckId, q) {
   const homeA = h('a.ehome', { href: './', 'data-go': true, title: t('home'), 'aria-label': t('home') }, logo(30)), etitle = h('div.etitle', title, status), presentG = h('sav-button-group.pgroup', present, presentM);
   // on the right, always: ⋮, the apps of SavOffice and the account (signed out too: the apps, then Sign in)
   const accountEl = state.user ? userMenu() : !mobile() && (h('span.umenu', h('savoffice-apps', { current: 'savpresentations' }), btn(t('sign_in'), () => { if (deck.guest) return void needAccount(t('guest_save')); /* the presentation comes along (SavOffice.guest) */ sessionStorage.setItem('sp-back', location.pathname + location.search); go('?signin=login'); }, { appearance: 'outline', variant: 'neutral' })));
-  const T2 = { undo: ed.editor && undoB, redo: ed.editor && redoB, people, share: (deck.guest || (!deck.local && (deck.role === 'owner' || deck.role === 'editor'))) && shareB /* a guest: it says an account is needed */, download: !mobile() && (deck.canEdit || deck.meta.opts.download !== false) && iconBtn('download', t('download'), () => downloadMenu(ed)), palette: !mobile() && paletteB };
+  const T2 = { undo: ed.editor && undoB, redo: ed.editor && redoB, people, share: (deck.guest || (!deck.local && (deck.role === 'owner' || deck.role === 'editor'))) && shareB /* a guest: it says an account is needed */, download: !mobile() && (deck.canEdit || deck.meta.opts.download !== false) && iconBtn('download', t('download'), () => downloadMenu(ed)) };
   T2.insbar = ins; T2.present = presentG;
-  const TITLE_ITEMS = () => [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['insbar', 'square-plus', t('bar_insbar')], ['people', 'users', t('bar_people')], ['share', 'user-plus', t('share')], ['present', 'play', t('present'), { lock: true }], ['download', 'download', t('download')], ['palette', 'command', t('palette_l')]].filter(([k]) => T2[k]);
-  const TITLE_DEF = ['undo', 'redo', 'insbar', '~', 'people', 'share', 'present', 'download', 'palette'];
+  const TITLE_ITEMS = () => [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['insbar', 'square-plus', t('bar_insbar')], ['people', 'users', t('bar_people')], ['share', 'user-plus', t('share')], ['present', 'play', t('present'), { lock: true }], ['download', 'download', t('download')]].filter(([k]) => T2[k]);
+  const TITLE_DEF = ['undo', 'redo', 'insbar', '~', 'people', 'share', 'present', 'download'];
   const top = h('header.etop');
   /** The title bar: the logo and the title first, ⋮ and the account last (always); between them the list, in its order. */
   function layoutTitle() { top.replaceChildren(...[homeA, etitle, ...barList('title', TITLE_DEF, TITLE_ITEMS()).map((k) => barEl(k, T2)), menu, accountEl].filter(Boolean)); }

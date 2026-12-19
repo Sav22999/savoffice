@@ -96,7 +96,7 @@ addEventListener('keydown', (e) => {
  * labelled «My presentations» (the default view, kept for its old addresses); «latest» is Recent, not pinned at first.
  */
 export const sections = () => [['recent', 'layout-grid', 'my_decks'], ['latest', 'clock', 'recent'], ['starred', 'star', 'starred'], ['shared', 'users', 'shared'], ['templates', 'layout-template', 'templates'], ['local', 'hard-drive', 'local_title'], ['trash', 'trash', 'trash']]
-    .map(([id, icon, k]) => ({id, v: id, icon, label: t(k), keep: id === 'recent' || null, off: id === 'latest' || null}));
+    .map(([id, icon, k]) => ({id, v: id, icon, label: t(k), short: id === 'recent' || id === 'shared' ? t(k + '_s') : null, keep: id === 'recent' || null, off: id === 'latest' || null}));
 
 const metaCtx = (c) => context({format: c.format, theme: {colors: {}, fonts: {}, ...c.theme}, opts: {}});
 
@@ -228,7 +228,7 @@ export async function homeScreen(app, q) {
         const b = HOME ? HOME.bar('savpresentations', defs) : {defs, max: 5};
         const nb = window.SavOffice?.bottomNav?.({
             label: t('home'), current: view === 'folder' ? 'f' + folder : view, max: b.max,
-            items: [...b.defs.map((d) => ({value: d.id, icon: d.icon, label: d.label, run: () => set(d.v)})),
+            items: [...b.defs.map((d) => ({value: d.id, icon: d.icon, label: d.label, short: d.short, run: () => set(d.v)})),
                 ...data.folders.filter((f) => !f.parent).map((f) => ({value: 'f' + f.id, icon: 'folder', label: f.name, run: () => set('folder', f.id)}))],
         });
         if (nb) { if (bnavEl?.isConnected) bnavEl.replaceWith(nb); else app.append(nb); bnavEl = nb; }
@@ -385,8 +385,8 @@ export async function homeScreen(app, q) {
         else if (view !== 'templates') body.push(h('sav-empty-state', {
             heading: t(view === 'trash' ? 'trash_is_empty' : 'empty_' + view),
             text: search ? t('empty_search') : t(view === 'trash' ? 'trash_is_empty_t' : 'empty_' + view + '_t'),
-            icon: view === 'trash' ? 'trash' : view === 'shared' ? 'users' : 'presentation'
-        }, view !== 'trash' && view !== 'shared' && btn(t('new'), () => newDialog(folder, data), {icon: 'plus'})));
+            icon: view === 'trash' ? 'trash' : view === 'shared' ? 'users' : view === 'starred' ? 'star' : 'presentation'
+        }, view !== 'trash' && view !== 'shared' && view !== 'starred' && btn(t('new'), () => newDialog(folder, data), {icon: 'plus'}))); // no New in Starred: a new one is not starred
         if (view === 'trash' && list.length) head.append(btn(t('empty_trash'), async () => {
             if (!(await confirmBox(t('empty_trash'), t('empty_trash_t', {n: list.length}), t('delete_forever')))) return;
             let n = 0;
