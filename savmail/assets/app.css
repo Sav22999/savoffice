@@ -334,7 +334,6 @@ sav-avatar.logo { box-shadow: 0 0 0 1px var(--sav-color-border); border-radius: 
 
 /* the settings: a page of its own, without the side menu (as in the other apps of SavOffice), centred */
 .home.app.noside .hbody { grid-template-columns: minmax(0, 1fr); max-width: 1080px; }
-.sett .shd { margin: 0 0 .2rem -.6rem; }
 /* a fixed space chosen in the bar of a message (⋮ → Customise the bars) */
 .cbar > i.bgap { width: .9rem; flex: none; }
 /* what opens the Vault (the PIN, 30 minutes, the other ways): the same spaces in SavDrive, SavPhotos, SavMail and SavAuthenticator */

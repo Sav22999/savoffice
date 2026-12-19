@@ -106,6 +106,6 @@ export function settingsScreen(root, want = '') {
   const tabs = h('sav-tabs.otabs', { placement: mobile() ? null : 'start', active: SECTIONS.some((s) => s[0] === want) ? want : 'mailboxes' }, SECTIONS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body())));
   tabs.addEventListener('sav-tab-show', (e) => history.replaceState(null, '', '#/settings/' + e.detail.name));
 
-  shell(root, { current: 'settings', noSide: true, content: h('div.sett', h('div.shd', btn(t('back_mail'), { icon: 'arrow-left', appearance: 'ghost', onclick: () => go('#/') })), h('div.hhead', h('div', h('h1', t('settings')), h('p.muted', t('settings_t')))), tabs) });
+  shell(root, { current: 'settings', noSide: true, content: h('div.sett', h('div.hhead', h('div', h('h1', t('settings')), h('p.muted', t('settings_t')))), tabs) });
   document.title = t('settings') + ' – SavMail';
 }

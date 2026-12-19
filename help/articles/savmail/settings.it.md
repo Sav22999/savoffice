@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, opzioni, controlla nuova posta, densità, immagini, icone dei mittenti, tema, lingua
 ---
 
-Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]] (oppure **Impostazioni** in fondo al menu a sinistra). Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo. **Torna alla posta** ti riporta ai messaggi.
+Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]] (oppure **Impostazioni** in fondo al menu a sinistra). Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo. Il logo, in alto a sinistra, ti riporta ai messaggi.
 
 ![Le impostazioni di SavMail](img:savmail/settings "Le impostazioni, con le sezioni a sinistra")
 

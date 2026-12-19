@@ -1,7 +1,12 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.12';
+export const VERSION = '1.0.13';
 
 export const CHANGES = [
+  {
+    v: '1.0.13', date: '2026-12-19', items: [
+      ['No more Back to the home buttons: the logo takes you there', 'Niente più pulsanti Torna alla home: ci porta il logo'],
+    ],
+  },
   {
     v: '1.0.12', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Unstar»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Preferiti», «Aggiungi ai preferiti», «Togli dai preferiti»…)'],

@@ -203,7 +203,7 @@ const T = {
 
   // settings
   settings_t: ['They apply to this account on every device.', 'Valgono per questo account su ogni dispositivo.'],
-  back_mail: ['Back to the mail', 'Torna alla posta'], g_mailboxes: ['Email addresses', 'Indirizzi email'], g_mail: ['Mail', 'Posta'], g_mailboxes_t: ['{n} connected.', '{n} collegati.'],
+  g_mailboxes: ['Email addresses', 'Indirizzi email'], g_mail: ['Mail', 'Posta'], g_mailboxes_t: ['{n} connected.', '{n} collegati.'],
   vault_is_locked: ['SavMail is locked on this device', 'SavMail è bloccata su questo dispositivo'], vault_is_empty: ['No address connected yet', 'Ancora nessun indirizzo collegato'],
   via_ms: ['signed in with Microsoft', 'accesso con Microsoft'], color: ['Colour', 'Colore'], other_color: ['Another colour', 'Un altro colore'], signature: ['Signature', 'Firma'],
   mb_new_password: ['New password', 'Nuova password'], mb_new_password_t: ['Only if you changed it with your provider: it is checked before saving.', 'Solo se l’hai cambiata presso il tuo provider: viene verificata prima di salvarla.'],

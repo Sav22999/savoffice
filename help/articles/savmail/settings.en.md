@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, options, check for new mail, density, pictures, sender icons, theme, language
 ---
 
-Open the settings from the menu of your picture, at the top right: [[settings]] (or **Settings** at the end of the menu on the left). The sections are on the left (at the top on phones); they apply to your account on every device. **Back to the mail** takes you back to your messages.
+Open the settings from the menu of your picture, at the top right: [[settings]] (or **Settings** at the end of the menu on the left). The sections are on the left (at the top on phones); they apply to your account on every device. The logo, at the top left, takes you back to your messages.
 
 ![SavMail settings](img:savmail/settings "The settings, with the sections on the left")
 
