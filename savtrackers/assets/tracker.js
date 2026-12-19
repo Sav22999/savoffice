@@ -1,15 +1,16 @@
 /**
- * A tracker, as the page of a group in SavSplits (and of a schedule in SavSchedules): the bar (back, fields, share, new,
- * more), the title with its template, four numbers, then its views as tabs in a card, each with the search, the filters
- * (favourites, the choices, the tags, a rating at least) and the order. A recipe from a link, the shopping list, the link
- * to share it and its backups. Opened from its read-only link it can only be read.
+ * A tracker, as a document of SavDocuments or a presentation of SavPresentations: the title bar (its name, saved or not,
+ * share, ⋮), the bar of its views with the search, the filters, the order and New; the trackers of the account on the
+ * left; its items in the middle with the status bar under them; on the right the panels with their rail (details,
+ * fields, look, opening, share, the shopping list of the recipes, backup). Opened from its read-only link it can only be read.
  */
-import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, primary, put, select, toast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, mobile, primary, put, select, tile, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, loadTracker, photoUrl, setTracker } from './store.js';
-import { brand, commands, credit, go, langButton, userMenu } from './account.js';
+import { commands, go, langButton, userMenu } from './account.js';
 import { appsButton } from './office.js';
 import { TEMPLATE_LIST } from './templates.js';
+import { trackerForms } from './schema.js';
 import { VIEW_FN, VIEW_ICONS, dateOf, ratingOf, viewsOf } from './views.js';
 import { itemWords } from './item.js';
 import { fmtNum } from './fields.js';
@@ -44,7 +45,8 @@ async function importRecipe(tracker) {
   });
 }
 
-function shareTracker(tracker) {
+/** The read-only link of a tracker, for its panel. */
+function shareBox(tracker) {
   let code = tracker.share;
   const box = h('div.share'), link = () => `${location.origin}${location.pathname}#/s/${code}`;
   const call = async (mode) => { code = (await api('trk.tracker.share', { id: tracker.id, mode })).share; tracker.share = code; setTracker({ id: tracker.id, share: code }); fill(); };
@@ -52,14 +54,15 @@ function shareTracker(tracker) {
     h('div.prow.wrap', code ? null : btn(t('share_make'), { variant: 'primary', appearance: 'solid', size: 'sm', icon: 'link', onclick: () => call('on') }), code ? btn(t('share_new'), { size: 'sm', icon: 'refresh-cw', onclick: () => call('new') }) : null, code ? btn(t('share_off'), { size: 'sm', variant: 'danger', appearance: 'ghost', icon: 'link-2-off', onclick: () => call('off') }) : null),
     tracker.fields.some((f) => f.type === 'checklist' && f.opts?.private) ? h('small.muted', t('share_private_t')) : null);
   fill();
-  dialog({ title: t('share_tracker'), width: '32rem', body: box, actions: [{ label: t('close'), primary: true }] });
+  return box;
 }
 
-export async function trackerScreen(root, src, want = '') {
+export async function trackerScreen(root, src, want = '', wantPanel = '') {
   const own = !!src.id;
   if (!own || S.T?.src?.id !== src.id || S.T?.src?.s !== src.s) put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
   await loadTracker(src);
-  const { tracker } = S.T, views = viewsOf(tracker);
+  const tracker = S.T.tracker;
+  let views = viewsOf(tracker);
   let view = views.includes(want) ? want : views.includes(tracker.settings?.view) ? tracker.settings.view : 'grid';
   const base = own ? `#/t/${tracker.id}` : `#/s/${src.s}`;
   const key = 'savtrackers-f-' + (tracker.id || src.s);
@@ -91,7 +94,7 @@ export async function trackerScreen(root, src, want = '') {
   };
 
   const body = h('div.tbody'), count = h('small.muted.tcount'), filtersOn = h('div.fchips');
-  const choiceFields = tracker.fields.filter((f) => f.type === 'choice' && f.opts?.options?.length).slice(0, 4), tagFields = tracker.fields.filter((f) => f.type === 'tags');
+  const choiceFields = () => tracker.fields.filter((f) => f.type === 'choice' && f.opts?.options?.length).slice(0, 4), tagFields = () => tracker.fields.filter((f) => f.type === 'tags');
   let mapEl = null;
   function draw() {
     mapEl?.querySelector?.('.wmap')?.destroy?.();
@@ -104,6 +107,7 @@ export async function trackerScreen(root, src, want = '') {
     if (F.tag) chips.push(['#' + F.tag, () => { F.tag = ''; }]);
     if (F.min) chips.push([t('rating_min', { n: F.min }), () => { F.min = 0; }]);
     put(filtersOn, chips.map(([l, off]) => h('sav-tag', { size: 'sm', removable: true, 'onsav-remove': () => { off(); keep(); draw(); } }, l)));
+    if (!views.includes(view)) view = views[0];
     const node = VIEW_FN[view](tracker, list, ctx);
     if (!S.T.items.length) put(body, empty(tracker.icon || 'list', t('tracker_empty'), own ? t('tracker_empty_t') : '', own ? primary(t('new_item'), { icon: 'plus', onclick: newItem }) : null, own && hasRecipe ? btn(t('import_recipe'), { icon: 'link', onclick: () => importRecipe(tracker) }) : null));
     else if (!list.length) put(body, empty('search-x', t('nothing_found'), t('nothing_found_t'), btn(t('filters_clear'), { onclick: () => { F = { ...F, q: '', star: false, choice: {}, tag: '', min: 0 }; search.value = ''; keep(); draw(); } })));
@@ -122,53 +126,130 @@ export async function trackerScreen(root, src, want = '') {
   let st = 0;
   search.addEventListener('input', () => { clearTimeout(st); st = setTimeout(() => { F.q = search.value; keep(); draw(); }, 150); });
   search.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { search.value = ''; F.q = ''; keep(); draw(); search.blur(); } });
-  const sortSel = select(null, [['updated', t('sort_updated')], ['created', t('sort_created')], ['date', t('sort_date')], ['date_asc', t('sort_date_asc')], ['title', t('sort_title')], ['rating', t('sort_rating')]], F.sort, (v) => { F.sort = v; keep(); draw(); }, { 'aria-label': t('sort'), size: 'sm', style: 'width:11rem' });
-  const filterMenu = drop(h('sav-button', { icon: 'list-filter', size: 'sm', appearance: 'outline', caret: true }, t('filters')), () => [
+  const sortSel = select(null, [['updated', t('sort_updated')], ['created', t('sort_created')], ['date', t('sort_date')], ['date_asc', t('sort_date_asc')], ['title', t('sort_title')], ['rating', t('sort_rating')]], F.sort, (v) => { F.sort = v; keep(); draw(); }, { 'aria-label': t('sort'), size: 'sm', class: 'esort' });
+  const filterMenu = drop(h('sav-button.efilt', { icon: 'list-filter', size: 'sm', appearance: 'outline', caret: true, label: t('filters') }, h('span.lbl', t('filters'))), () => [
     ['star', t('favourites_only'), () => { F.star = !F.star; keep(); draw(); }, { check: F.star }],
-    ...choiceFields.flatMap((f) => [{ head: f.label }, ...f.opts.options.map((o) => [o.i || 'circle', o.l, () => { F.choice[f.k] = F.choice[f.k] === o.v ? '' : o.v; keep(); draw(); }, { check: F.choice[f.k] === o.v }])]),
-    ...tagFields.flatMap((f) => { const all = [...new Set(S.T.items.flatMap((it) => it.data?.[f.k] || []))].sort().slice(0, 20); return all.length ? [{ head: f.label }, ...all.map((w) => ['tag', w, () => { F.tag = F.tag === w ? '' : w; keep(); draw(); }, { check: F.tag === w }])] : []; }),
+    ...choiceFields().flatMap((f) => [{ head: f.label }, ...f.opts.options.map((o) => [o.i || 'circle', o.l, () => { F.choice[f.k] = F.choice[f.k] === o.v ? '' : o.v; keep(); draw(); }, { check: F.choice[f.k] === o.v }])]),
+    ...tagFields().flatMap((f) => { const all = [...new Set(S.T.items.flatMap((it) => it.data?.[f.k] || []))].sort().slice(0, 20); return all.length ? [{ head: f.label }, ...all.map((w) => ['tag', w, () => { F.tag = F.tag === w ? '' : w; keep(); draw(); }, { check: F.tag === w }])] : []; }),
     tracker.fields.some((f) => f.type === 'rating' && f.role !== 'effort') ? { head: t('rating') } : null,
     ...(tracker.fields.some((f) => f.type === 'rating' && f.role !== 'effort') ? [3, 4, 5].map((n) => ['star', t('rating_min', { n }), () => { F.min = F.min === n ? 0 : n; keep(); draw(); }, { check: F.min === n }]) : []),
   ], { placement: 'bottom-end' });
-  const shop = () => import('./shop.js').then((m) => m.shopDialog(S.T.tracker));
-  const more = own ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), () => [
-    hasRecipe ? ['shopping-basket', t('shop_list'), shop] : null,
-    hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null,
-    hasRecipe ? '-' : null, { head: t('backup_export') },
+  // ---------------------------------------------------------------- saving what the panels change (name, look, fields, opening)
+  const status = h('span.status', { role: 'status' }, own ? t('saved') : '');
+  let timer = 0, saving = null;
+  const saveTracker = () => {
+    clearTimeout(timer); timer = 0; status.textContent = t('saving');
+    tracker.settings.shop = S.T.tracker.settings?.shop || tracker.settings.shop || []; // the shopping list is saved by its own panel
+    saving = api('trk.tracker.save', { id: tracker.id, name: tracker.name || t('untitled'), icon: tracker.icon, color: tracker.color, fields: tracker.fields, settings: tracker.settings })
+      .then((r) => { setTracker({ id: tracker.id, name: tracker.name, icon: tracker.icon, color: tracker.color, updated: r.tracker.updated }); S.T.tracker = tracker; status.textContent = t('saved'); })
+      .catch((e) => { status.textContent = t('not_saved'); fail(e); }).finally(() => { saving = null; });
+    return saving;
+  };
+  const later = () => { status.textContent = t('changed'); clearTimeout(timer); timer = setTimeout(saveTracker, 700); };
+  const leave = async (to) => { if (timer) await saveTracker(); else await saving; go(to); };
+
+  // ---------------------------------------------------------------- the title bar, as the editors of SavOffice
+  const tpl = TEMPLATE_LIST().find((x) => x[0] === tracker.template);
+  const title = h('sav-input.dtitle', { value: tracker.name, placeholder: t('untitled'), maxlength: 120, readonly: !own, size: 'sm', 'aria-label': t('tracker_name'), spellcheck: 'false' });
+  title.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') title.blur(); });
+  title.addEventListener('input', () => { tracker.name = title.value.trim(); later(); drawRows(); document.title = `${tracker.name || t('untitled')} – SavTrackers`; search.placeholder = t('search_in', { n: tracker.name }); });
+  const kind = h('span.etk', { style: `--c:${tracker.color}` }, icon(tracker.icon || 'list-checks'), h('span', own ? tpl ? tpl[3] : t('tpl_own') : t('shared_by', { n: S.T.by || '' })));
+  const etitle = h('div.etitle', title, h('div.esub', kind, status));
+  const homeA = h('a.ehome', { href: own ? '#/' : base, title: 'SavTrackers', 'aria-label': 'SavTrackers' }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
+  const star = own ? h('sav-favourite-button', { icon: 'star', appearance: 'ghost', label: t('starred'), pressed: !!tracker.starred }) : null;
+  star?.addEventListener('change', (e) => { tracker.starred = !!e.detail?.pressed; setTracker({ id: tracker.id, starred: tracker.starred }); api('trk.tracker.star', { id: tracker.id, on: tracker.starred }).catch(fail); });
+  const shareB = own ? btn(h('span.lbl', t('share')), { icon: 'link', label: t('share'), variant: 'primary', appearance: 'soft', onclick: () => setTab('share', true) }) : null;
+  const more = own ? drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => [
+    ['plus', t('new_item'), () => newItem().catch(fail), { kbd: 'Alt+Shift+N' }], hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null, '-',
+    ['list', t('fields'), () => setTab('fields', true)], ['palette', t('tracker_look'), () => setTab('look', true)], ['link', t('share_tracker'), () => setTab('share', true)], hasRecipe ? ['shopping-basket', t('shop_list'), () => setTab('shop', true)] : null,
+    '-', { head: t('backup_export') },
     ['archive', t('backup'), () => import('./backup.js').then((m) => m.backup(tracker))], ['hard-drive-upload', t('backup_drive'), () => import('./backup.js').then((m) => m.backup(tracker, 'drive'))],
     ['sheet', t('export_csv'), () => import('./backup.js').then((m) => m.exportAs(tracker, 'csv'))], ['braces', t('export_json'), () => import('./backup.js').then((m) => m.exportAs(tracker, 'json'))],
-    '-', ['trash-2', t('tracker_delete'), async () => { if (!(await confirm(t('tracker_delete'), t('tracker_delete_t', { n: tracker.name, c: S.T.items.length }), t('delete_forever')))) return; await api('trk.tracker.delete', { id: tracker.id }); S.trackers = S.trackers.filter((x) => x.id !== tracker.id); go('#/'); }, { danger: true }],
-  ], { placement: 'bottom-end' }) : null;
+    '-', ['trash-2', t('tracker_delete'), async () => { if (!(await confirm(t('tracker_delete'), t('tracker_delete_t', { n: tracker.name, c: S.T.items.length }), t('delete_forever')))) return; clearTimeout(timer); timer = 0; await api('trk.tracker.delete', { id: tracker.id }); S.trackers = S.trackers.filter((x) => x.id !== tracker.id); go('#/'); }, { danger: true }],
+  ], { placement: 'bottom-end', label: tracker.name }) : null;
+  const account = S.user ? userMenu() : h('span.umenu', langButton(), appsButton(), btn(t('sign_in'), { appearance: 'outline', size: 'sm', onclick: () => { sessionStorage.setItem('savtrackers-next', location.hash); go('#/signin'); } }));
+  const top = h('header.etop', homeA, etitle, h('div.spacer'), star, shareB, more, account);
 
-  const top = h('header.htop', brand(own ? '#/' : base), h('div.spacer'),
-    S.user ? userMenu() : [langButton(), appsButton(), btn(t('sign_in'), { appearance: 'outline', size: 'sm', onclick: () => { sessionStorage.setItem('savtrackers-next', location.hash); go('#/signin'); } })]);
-  const head = h('div.rhead', own ? btn(t('my_trackers'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: () => go('#/') }) : null, h('span.spacer'),
-    own ? btn(t('fields'), { icon: 'sliders-horizontal', size: 'sm', class: 'rlb', label: t('fields'), onclick: () => go(`${base}/fields`) }) : null,
-    own ? btn(t('share'), { icon: 'link', size: 'sm', class: 'rlb', label: t('share'), onclick: () => shareTracker(tracker) }) : null,
-    own ? primary(t('new_item'), { icon: 'plus', size: 'sm', class: 'addb', onclick: newItem }) : null, more);
-  const tpl = TEMPLATE_LIST().find((x) => x[0] === tracker.template);
-  const last = S.T.items.reduce((a, it) => (it.updated > a ? it.updated : a), '');
-  const title = h('div.rtitle', h('span.rk', icon(tracker.icon || 'list-checks'), tpl ? tpl[3] : t('tpl_own')), h('h1', tracker.name),
-    h('p.muted', own ? [count, last ? ' · ' + t('changed_w', { w: when(last) }) : ''] : t('shared_by', { n: S.T.by || '' })));
-  // four numbers: how many, the favourites, the average rating (or the ones with photos), the last change
-  const stat = (label, value, ic) => h('sav-card.stat', h('div.sti', icon(ic)), h('div', h('small.muted', label), h('strong', value)));
-  const rated = S.T.items.map((it) => ratingOf(tracker, it)).filter((v) => v > 0);
-  const stats = h('div.stats', stat(t('items_n'), String(S.T.items.length), tracker.icon || 'list-checks'), stat(t('favourites'), String(S.T.items.filter((it) => it.starred).length), 'star'),
-    rated.length ? stat(t('avg_rating'), fmtNum(rated.reduce((a, b) => a + b, 0) / rated.length, 1), 'star-half') : stat(t('with_photos'), String(S.T.items.filter((it) => it.cover).length), 'image'),
-    stat(t('last_change'), last ? when(last) : '—', 'clock'));
-  // the views as tabs; the search, the filters and the order go with the tab open
-  const tools = h('div.etools', search, h('span.grow'), filterMenu, sortSel);
-  const tabs = h('sav-tabs.gtabs', { active: view }, views.map((v) => h('sav-tab', { name: v, label: t('view_' + v), icon: VIEW_ICONS[v] }, h('div.tabbody', { 'data-tab': v }))));
-  const fill = () => { const box = tabs.querySelector(`.tabbody[data-tab="${view}"]`); tabs.querySelectorAll('.tabbody').forEach((b) => { if (b !== box) b.replaceChildren(); }); box?.replaceChildren(tools, filtersOn, body); draw(); };
-  const setView = (v) => { view = v; if (tabs.active !== v) tabs.active = v; history.replaceState(null, '', `${base}/${v}`); fill(); };
-  tabs.addEventListener('sav-tab-show', (e) => { if (e.target !== tabs) return; setView(e.detail.name); });
-  const fab = own ? h('sav-button.fab', { variant: 'primary', appearance: 'solid', icon: 'plus', label: t('new_item'), size: 'lg', onclick: () => newItem().catch(fail) }) : null;
-  // phones and tablets: the views in the bar at the bottom of SavOffice (the row of tabs is left out)
-  const bnav = window.SavOffice?.bottomNav?.({ label: tracker.name, current: view, items: views.map((v) => ({ value: v, icon: VIEW_ICONS[v], label: t('view_' + v), run: () => setView(v) })) });
-  put(root, h('div.home.resp.trackp', { style: `--c:${tracker.color};--tc:${tracker.color}` }, top, h('main.rmain', head, title, stats, h('div.rbody.solo', h('sav-card.tcard', tabs))), credit(), fab, bnav));
-  fill();
+  // ---------------------------------------------------------------- the bar of the views (as the bar of the tools of SavDocuments)
+  const viewBox = h('div.evsel');
+  const setView = (v) => { view = v; history.replaceState(null, '', `${base}/${v}`); drawViews(); draw(); };
+  const drawViews = () => {
+    const g = h('sav-radio-group.vsel', { appearance: 'buttons', size: 'sm', value: view, 'aria-label': t('view'), onchange: (e) => setView(e.currentTarget.value) },
+      views.map((v) => h('sav-radio', { value: v, title: t('view_' + v) }, icon(VIEW_ICONS[v]), h('span.lbl', t('view_' + v)))));
+    put(viewBox, g);
+  };
+  filterMenu.classList.add('efilt');
+  const tools = h('div.fmt.ttools', { role: 'toolbar', 'aria-label': t('view') }, viewBox, h('i.sep'), search, h('div.spacer'), filterMenu, sortSel,
+    own ? primary(h('span.lbl', t('new_item')), { icon: 'plus', size: 'sm', label: t('new_item'), class: 'enew', onclick: newItem }) : null);
+
+  // ---------------------------------------------------------------- on the left: the trackers of the account (as the slides of SavPresentations)
+  const left = h('aside.eleft'), mine = own && S.user ? S.trackers : [];
+  const lq = h('sav-input', { type: 'search', size: 'sm', placeholder: t('search_trackers'), clearable: true, 'aria-label': t('search') }, icon('search', { slot: 'prefix' }));
+  lq.addEventListener('keydown', (e) => e.stopPropagation());
+  const rows = h('div.ilist', { role: 'list' });
+  const drawRows = () => {
+    const q = (lq.value || '').trim().toLowerCase();
+    const list = [...mine].sort((a, b) => (b.starred ? 1 : 0) - (a.starred ? 1 : 0) || (b.last || b.updated || '').localeCompare(a.last || a.updated || ''));
+    put(rows, list.filter((x) => !q || (x.name || '').toLowerCase().includes(q)).map((x) => { const on = x.id === tracker.id, c = on ? tracker.color : x.color;
+      return h('a.irow', { role: 'listitem', href: '#/t/' + x.id, class: on ? 'on' : '', 'aria-current': on ? 'page' : null, onclick: (e) => { e.preventDefault(); if (!on) leave('#/t/' + x.id); } },
+        h('span.ith.ic', { style: `--c:${c}` }, icon((on ? tracker.icon : x.icon) || 'list-checks')), h('span.irt', h('b', on ? tracker.name || t('untitled') : x.name), h('small', t((on ? S.T.items.length : x.count) === 1 ? 'n_item' : 'n_items', { n: on ? S.T.items.length : x.count || 0 }))), x.starred ? icon('star-on', { class: 'ist' }) : null); }));
+  };
+  lq.addEventListener('input', drawRows); lq.addEventListener('sav-clear', drawRows);
+  const hasLeft = mine.length > 0;
+  if (hasLeft) { put(left, h('div.phead', h('h2', t('my_trackers')), iconBtn('panel-left-close', t('close'), () => toggleLeft())), h('div.lsearch', lq), rows,
+    h('div.lfoot', btn(t('new_tracker'), { icon: 'plus', block: true, onclick: () => import('./home.js').then((m) => m.newTrackerDialog()) }))); drawRows(); }
+  const LK = 'savtrackers-left';
+  const toggleLeft = (on) => { const v = on ?? !frame.classList.contains('left-open'); frame.classList.toggle('left-open', v && hasLeft); if (!mobile()) localStorage.setItem(LK, v ? '1' : '0'); };
+
+  // ---------------------------------------------------------------- under the items: the status bar
+  const bottom = h('div.ebottom', hasLeft ? iconBtn('panel-left', t('my_trackers'), () => toggleLeft(), { place: 'top' }) : null, h('span.epos', count), filtersOn, h('div.spacer'), iconBtn('printer', t('print'), () => print(), { place: 'top' }));
+
+  // ---------------------------------------------------------------- on the right: the panels and their rail (as in SavDocuments)
+  const forms = own ? trackerForms(tracker, later, { fields: () => { views = viewsOf(tracker); words.clear(); drawViews(); draw(); }, look: () => { frame.style.setProperty('--tc', tracker.color); kind.style.setProperty('--c', tracker.color); put(kind, icon(tracker.icon || 'list-checks'), h('span', tpl ? tpl[3] : t('tpl_own'))); drawRows(); } }) : null;
+  const panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
+  const TABS = [['details', 'info'], ...(own ? [['fields', 'list'], ['look', 'palette'], ['open', 'door-open'], ['share', 'link'], ...(hasRecipe ? [['shop', 'shopping-basket']] : []), ['backup', 'archive']] : [])];
+  const tabName = (k) => ({ fields: t('fields'), look: t('tracker_look'), open: t('tracker_settings'), shop: t('shop_list'), backup: t('backup_export') }[k] || t('tab_' + k));
+  let tab = wantPanel || (() => { const v = localStorage.getItem('savtrackers-tpanel'); return mobile() ? '' : v === null ? 'details' : v; })();
+  if (!TABS.some((x) => x[0] === tab)) tab = '';
+  function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: tabName(k), icon: ic, value: k, current: tab === k }))); }
+  rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(e.detail.value); });
+  function setTab(k, force) {
+    tab = force || tab !== k ? k : '';
+    if (!mobile()) localStorage.setItem('savtrackers-tpanel', tab);
+    frame.classList.toggle('has-panel', !!tab);
+    drawRail(); drawPanel();
+  }
+  const kv = (label, value) => h('div.kv', h('small.muted', label), h('span', value));
+  const appT = (ic, label, text, run) => tile(label, run, { class: 'apt' }, icon(ic), h('div', h('b', label), h('small.muted', text)));
+  function drawPanel() {
+    if (!tab) return put(panel);
+    let body;
+    if (tab === 'details') {
+      const items = S.T.items, rated = items.map((it) => ratingOf(tracker, it)).filter((v) => v > 0), last = items.reduce((a, it) => (it.updated > a ? it.updated : a), '');
+      body = [h('section.psec', kv(t('items_n'), String(items.length)), kv(t('favourites'), String(items.filter((it) => it.starred).length)),
+        rated.length ? kv(t('avg_rating'), fmtNum(rated.reduce((a, b) => a + b, 0) / rated.length, 1)) : null, kv(t('with_photos'), String(items.filter((it) => it.cover).length)), kv(t('last_change'), last ? when(last) : '—')),
+        h('section.psec', kv(t('template'), tpl ? tpl[3] : t('tpl_own')), kv(t('fields'), String(tracker.fields.length)), !own && S.T.by ? kv(t('shared_by_l'), S.T.by) : null),
+        views.includes('stats') ? h('section.psec', btn(t('view_stats'), { icon: VIEW_ICONS.stats, size: 'sm', onclick: () => setView('stats') })) : null];
+    } else if (tab === 'fields') body = [forms.fields()];
+    else if (tab === 'look') body = [h('p.muted.hint', t('tracker_look_t')), forms.look()];
+    else if (tab === 'open') body = [h('p.muted.hint', t('tracker_settings_t')), forms.open()];
+    else if (tab === 'share') body = [shareBox(tracker)];
+    else if (tab === 'shop') { body = [h('p.muted.hint', t('shop_panel_t'))]; import('./shop.js').then((m) => { if (tab === 'shop') panel.querySelector('.pbody')?.append(m.shopBox(S.T.tracker)); }); }
+    else body = [h('p.muted.hint', t('backup_panel_t')), h('div.apts',
+      appT('archive', t('backup'), t('backup_t'), () => import('./backup.js').then((m) => m.backup(tracker))), appT('hard-drive-upload', t('backup_drive'), 'SavDrive', () => import('./backup.js').then((m) => m.backup(tracker, 'drive'))),
+      appT('sheet', t('export_csv'), t('export_csv_t'), () => import('./backup.js').then((m) => m.exportAs(tracker, 'csv'))), appT('braces', t('export_json'), t('export_json_t'), () => import('./backup.js').then((m) => m.exportAs(tracker, 'json'))),
+      hasRecipe ? appT('download', t('import_recipe'), t('import_recipe_short'), () => importRecipe(tracker)) : null)];
+    put(panel, h('div.phead', h('h2', tabName(tab)), iconBtn('x', t('close'), () => setTab(tab))), h('div.pbody', body));
+  }
+
+  const frame = h('div.writer.trackw', { style: `--tc:${tracker.color}` }, top, tools, h('div.emain', left, h('section.ecenter', h('div.desk', h('div.tpaper', body)), bottom), panel, rail));
+  if (hasLeft && !mobile() && localStorage.getItem(LK) !== '0') frame.classList.add('left-open');
+  if (tab) frame.classList.add('has-panel');
+  put(root, frame);
+  drawViews(); drawRail(); drawPanel(); draw();
   document.title = `${tracker.name} – SavTrackers`;
-  commands([tracker.name, [own ? ['plus', t('new_item'), newItem, 'Alt+Shift+N'] : null, own && hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null, own && hasRecipe ? ['shopping-basket', t('shop_list'), shop] : null, own ? ['sliders-horizontal', t('edit_fields'), `${base}/fields`] : null, own ? ['link', t('share_tracker'), () => shareTracker(tracker)] : null, ...views.map((v) => [VIEW_ICONS[v], t('view_' + v), () => setView(v)])]]);
+  commands([tracker.name, [own ? ['plus', t('new_item'), newItem, 'Alt+Shift+N'] : null, own && hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null, hasLeft ? ['panel-left', t('my_trackers'), () => toggleLeft()] : null,
+    ...TABS.map(([k, ic]) => [ic, tabName(k), () => setTab(k, true)]), ...views.map((v) => [VIEW_ICONS[v], t('view_' + v), () => setView(v)])]]);
 
   const keys = (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || document.querySelector('sav-dialog[open], sav-dropdown[open]')) return;
@@ -177,5 +258,5 @@ export async function trackerScreen(root, src, want = '') {
     if (!e.altKey && e.key === '/') { e.preventDefault(); search.focus(); }
   };
   addEventListener('keydown', keys);
-  return () => { removeEventListener('keydown', keys); body.querySelector('.wmap')?.destroy?.(); };
+  return () => { removeEventListener('keydown', keys); body.querySelector('.wmap')?.destroy?.(); if (timer) saveTracker(); };
 }

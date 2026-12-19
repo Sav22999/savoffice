@@ -412,3 +412,17 @@ body.cooking { overflow: hidden; }
 @media print { .etop, .eleft, .epanel, .rail, .ebottom { display: none !important; } .writer { height: auto; display: block; background: #fff; } .desk { overflow: visible; padding: 0; } }
 /* a phone: the title first; favourite and Share stay in ⋮ and in the panels at the bottom */
 @media (max-width: 640px) { .etop > sav-favourite-button, .etop > sav-button[icon=link] { display: none; } .emode { margin-left: 0; } }
+
+/* ------------------------------------------------------------------ a tracker: the same frame, with the bar of its views under the title bar (as the bar of the tools of SavDocuments) */
+.trackw { grid-template-rows: auto auto minmax(0, 1fr); }
+.trackw .etop { border-bottom: 0; }
+.fmt { display: flex; align-items: center; gap: .4rem; padding: .25rem .7rem .45rem; background: var(--sav-color-surface); border-bottom: 1px solid var(--sav-color-border); overflow-x: auto; scrollbar-width: none; } .fmt::-webkit-scrollbar { display: none; }
+.fmt > i.sep { width: 1px; align-self: stretch; margin: .35rem .2rem; background: var(--sav-color-border); flex: none; } .fmt > .spacer { flex: 1; }
+.fmt .eq { flex: 0 1 18rem; min-width: 9rem; } .fmt > * { flex: none; } .evsel sav-radio sav-icon + .lbl { margin-left: .3rem; }
+.tpaper { width: 100%; max-width: 1240px; margin: 0 auto; }
+.ebottom .fchips { display: flex; gap: .3rem; flex-wrap: nowrap; overflow: hidden; margin-left: .4rem; }
+.fpanel { display: grid; gap: .7rem; } .fpanel > sav-button { justify-self: start; } .fpanel .frow { gap: .35rem; }
+@media (max-width: 1280px) { .fmt .lbl { display: none; } }
+.fmt .esort { width: 11rem; }
+/* a phone: two rows, the views, the filters and New first, then the search and the order */
+@media (max-width: 640px) { .fmt { flex-wrap: wrap; padding: .25rem .4rem .45rem; row-gap: .35rem; } .fmt > i.sep { display: none; } .fmt > .evsel { order: 1; } .fmt > .spacer { order: 2; } .fmt > .efilt { order: 3; } .fmt > .enew { order: 4; } .fmt > .eq { order: 5; flex: 1 1 10rem; } .fmt .esort { order: 6; width: 8.5rem; } }

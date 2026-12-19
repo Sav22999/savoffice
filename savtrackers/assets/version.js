@@ -1,7 +1,13 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.5';
+export const VERSION = '0.1.6';
 
 export const CHANGES = [
+  {
+    v: '0.1.6', date: '2026-12-19', items: [
+      ['A tracker as the editors of SavOffice: its name in the title bar, the bar of its views with search, filters, order and New, your trackers on the left, the status bar under the items', 'Un tracker come gli editor di SavOffice: il nome nella barra del titolo, la barra delle viste con ricerca, filtri, ordine e Nuovo, i tuoi tracker a sinistra, la barra di stato sotto gli elementi'],
+      ['Its panels on the right: Details, Fields, Look, Opening, Share, the shopping list of the recipes and Backup; Fields and settings is no longer a page of its own', 'I suoi pannelli a destra: Dettagli, Campi, Aspetto, Apertura, Condividi, la lista della spesa delle ricette e Backup; Campi e impostazioni non è più una pagina a sé'],
+    ],
+  },
   {
     v: '0.1.5', date: '2026-12-19', items: [
       ['An item as a document of SavDocuments or a presentation of SavPresentations: the title in the bar (it can be changed while reading), saved or not, Read and Edit, Share, ⋮', 'Un elemento come un documento di SavDocuments o una presentazione di SavPresentations: il titolo nella barra (si cambia anche mentre leggi), salvato o no, Leggi e Modifica, Condividi, ⋮'],

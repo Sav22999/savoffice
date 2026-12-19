@@ -10,7 +10,7 @@ let leave = null, turn = 0;
 
 /**
  * Addresses:  #/ (the trackers)  #/t/<tracker>[/<view>] (a tracker: grid, list, timeline, map, stats, progress)
- *             #/t/<tracker>/i/<item>[/edit] (an item)  #/t/<tracker>/fields (its fields and settings)
+ *             #/t/<tracker>/i/<item>[/edit] (an item)  #/t/<tracker>/fields (the tracker with its Fields panel open)
  *             #/s/<link>[/i/<item>] (a tracker by its read-only link, also without an account)  #/si/<link> (an item by
  *             its own read-only link)  #/settings/<section>  #/welcome  #/signin  #/signup  #/verify/<token>
  *             #/reset/<token>  #/changelog (what's new)
@@ -79,10 +79,9 @@ async function route() {
     if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await loadHome(); applyTheme(); if (n !== turn) return; }
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 't' && b) {
-      if (c === 'fields') { const { fieldsScreen } = await import('./schema.js'); return show(n, () => fieldsScreen(root, b)); }
       if (c === 'i' && d) { const { itemScreen } = await import('./item.js'); return show(n, () => itemScreen(root, { id: b }, d, e === 'edit')); }
       const { trackerScreen } = await import('./tracker.js');
-      return show(n, () => trackerScreen(root, { id: b }, c));
+      return show(n, () => trackerScreen(root, { id: b }, c === 'fields' ? '' : c, c === 'fields' ? 'fields' : ''));
     }
     const { homeScreen } = await import('./home.js');
     return show(n, () => homeScreen(root, ['recent', 'starred'].includes(a) ? a : ''));

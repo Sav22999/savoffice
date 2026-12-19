@@ -4,7 +4,8 @@ import { t } from './i18n.js';
 import { S, api, setTracker } from './store.js';
 import { toTasks } from './apps.js';
 
-export function shopDialog(tracker = S.T?.tracker) {
+/** The list itself, for the panel of a tracker of recipes (and the window opened from a recipe). */
+export function shopBox(tracker = S.T?.tracker) {
   let list = (tracker.settings.shop || []).map((x) => ({ ...x }));
   const box = h('div.shop');
   const save = async () => { const r = await api('trk.tracker.save', { id: tracker.id, settings: { ...tracker.settings, shop: list } }); setTracker(r.tracker); tracker = r.tracker; };
@@ -24,5 +25,6 @@ export function shopDialog(tracker = S.T?.tracker) {
       btn(t('to_tasks'), { size: 'sm', icon: 'list-checks', onclick: () => toTasks(`${t('shop_list')} · ${tracker.name}`, list.filter((x) => !x.d).map((x) => x.t)) }), btn(t('copy'), { size: 'sm', icon: 'copy', onclick: () => copyText(text()) }), navigator.share ? btn(t('share'), { size: 'sm', icon: 'share-2', onclick: () => navigator.share({ title: t('shop_list'), text: text() }).catch(() => {}) }) : null) : null);
   };
   draw();
-  dialog({ title: t('shop_list'), width: '30rem', body: box, actions: [{ label: t('close'), primary: true }] });
+  return box;
 }
+export const shopDialog = (tracker = S.T?.tracker) => dialog({ title: t('shop_list'), width: '30rem', body: shopBox(tracker), actions: [{ label: t('close'), primary: true }] });

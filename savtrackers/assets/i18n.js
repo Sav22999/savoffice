@@ -1,5 +1,11 @@
 /** Texts of the app, in English and Italian: the ones shared with the other apps of SavOffice (accounts, settings), then the trackers, their fields and views. */
 const T = {
+  shop_panel_t: ["What the recipes added, to tick off at the shop.","Quello che hanno aggiunto le ricette, da spuntare al negozio."],
+  backup_panel_t: ["A copy of the whole tracker, to keep or to open again; or its items as a table.","Una copia dell’intero tracker, da tenere o riaprire; oppure i suoi elementi come tabella."],
+  backup_t: ["A .savtra file with fields, items and photos","Un file .savtra con campi, elementi e foto"],
+  export_csv_t: ["The items as a table, for a spreadsheet","Gli elementi come tabella, per un foglio di calcolo"],
+  export_json_t: ["The items as data, for other programs","Gli elementi come dati, per altri programmi"],
+  import_recipe_short: ["A recipe from the address of a page","Una ricetta dall’indirizzo di una pagina"],
   mode: ["Mode","Modalità"],
   mode_read: ["Read","Leggi"],
   mode_edit: ["Edit","Modifica"],
@@ -33,7 +39,7 @@ const T = {
   drive_t: ["Backups (.savtra) can be saved in SavDrive and opened from there.","I backup (.savtra) si possono salvare in SavDrive e aprire da lì."],
   open_drive: ["Open SavDrive","Apri SavDrive"],
   tracker_fields_t: ["The fields of the items, the look and how the tracker opens. Changes are saved at once.","I campi degli elementi, l’aspetto e come si apre il tracker. Le modifiche si salvano subito."],
-  tracker_look_t: ["Its name, colour and icon, on the home and on its page.","Nome, colore e icona, nella home e nella sua pagina."],
+  tracker_look_t: ["Its colour and icon, on the home and on its page; the name is in the bar at the top.","Colore e icona, nella home e nella sua pagina; il nome è nella barra in alto."],
   tracker_settings_t: ["What shows first when you open it.","Cosa si vede per primo quando lo apri."],
   tpl_own: ["Your own","Su misura"],
   all_trackers: ["All the trackers","Tutti i tracker"],
