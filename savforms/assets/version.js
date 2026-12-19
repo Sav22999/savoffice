@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.29';
+export const VERSION = '1.1.30';
 
 export const CHANGES = [
+  {
+    v: '1.1.30', date: '2026-12-19', items: [
+      ['The cards of the home reach their edges again, with no white frame around the cover', 'Le schede della home arrivano di nuovo ai bordi, senza la cornice bianca attorno alla copertina'],
+    ],
+  },
   {
     v: '1.1.29', date: '2026-12-19', items: [
       ['Add a question is a soft button in the colour of SavForms; the account buttons line up with the rest of the bar; no more Back to the forms buttons on computers: the logo takes you there', 'Aggiungi una domanda è un pulsante tenue nel colore di SavForms; i pulsanti dell\'account sono allineati con il resto della barra; niente più pulsanti Torna ai moduli sui computer: ci porta il logo'],

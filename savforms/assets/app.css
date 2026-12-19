@@ -320,3 +320,5 @@ body.filling { background: var(--sav-color-bg); }
 /* the logo leads to the forms; the arrow only on phones, where the logo is hidden */
 .elogo { display: inline-flex; } .elogo img { display: block; border-radius: 8px; }
 @media (min-width: 761px) { .etop .mback { display: none; } }
+/* the cards of the home: no inner padding, the cover reaches the edges, as in SavDocuments and SavDiagrams */
+.formc { --sav-card-padding: 0; }
