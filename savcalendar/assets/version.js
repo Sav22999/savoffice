@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.31';
+export const VERSION = '1.5.32';
 
 export const CHANGES = [
+  {
+    v: '1.5.32', date: '2026-12-19', items: [
+      ['No more Back to the home buttons: the logo takes you there', 'Niente più pulsanti Torna alla home: ci porta il logo'],
+    ],
+  },
   {
     v: '1.5.31', date: '2026-12-19', items: [
       ['Trackers and items in the trash of SavTrackers are left out of the calendar', 'I tracker e gli elementi nel cestino di SavTrackers non compaiono nel calendario'],

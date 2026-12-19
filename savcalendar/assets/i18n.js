@@ -150,7 +150,7 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
   password_t: ['To sign in with your email.', 'Per entrare con la tua email.'],
   password_none_t: ['You sign in with SavAccount: you can add one.', 'Entri con SavAccount: puoi aggiungerne una.'],
   sign_in_ways: ['Ways to sign in', 'Modi per entrare'], sign_in_ways_t: ['SavAccount and password, joined to this account.', 'SavAccount e password, collegati a questo account.'],
-  back_list: ['Back to the calendar', 'Torna al calendario'], sign_out_t: ['On this device.', 'Su questo dispositivo.'],
+  sign_out_t: ['On this device.', 'Su questo dispositivo.'],
   recent: ['Recent', 'Recenti'],
 };
 // ================================================================== SavCalendar (these win over the texts of SavSchedules above)
@@ -158,7 +158,7 @@ Object.assign(T, {
   ok: ['OK', 'OK'], and: ['and', 'e'], other: ['Other', 'Altro'], manage: ['Manage', 'Gestisci'], link: ['Link', 'Link'], start: ['Start', 'Inizio'], end: ['End', 'Fine'],
   title_l: ['Title', 'Titolo'], title_ph: ['Add a title', 'Aggiungi un titolo'], place: ['Place', 'Luogo'], description: ['Description', 'Descrizione'], color: ['Colour', 'Colore'], timezone: ['Time zone', 'Fuso orario'],
   calendar: ['Calendar', 'Calendario'], calendars: ['Calendars', 'Calendari'], event: ['Event', 'Evento'], no_title: ['(no title)', '(senza titolo)'], repeats: ['repeats', 'si ripete'],
-  open_schedules: ['Open SavSchedules', 'Apri SavSchedules'], back_calendar: ['Calendar', 'Calendario'],
+  open_schedules: ['Open SavSchedules', 'Apri SavSchedules'],
   // first page
   land_kicker: ['Part of SavOffice · free and open', 'Parte di SavOffice · libero e aperto'],
   land_title: ['Your time, in one calendar.', 'Il tuo tempo, in un calendario.'],

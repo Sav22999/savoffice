@@ -8,7 +8,7 @@ keywords: settings, preferences, options, time zone, week, first day, weekend, s
 
 Open the settings from the menu of your picture, at the top right: [[settings]]. You also reach them from [[more]] in
 the bar at the top. The sections are on the left (at the top on phones); they apply to your account on every device.
-[[icon:arrow-left|Back to the calendar]] takes you back to the calendar.
+The logo, at the top left, takes you back to the calendar.
 
 ![Settings of SavCalendar](img:savcalendar/settings "The settings, with the sections on the left")
 

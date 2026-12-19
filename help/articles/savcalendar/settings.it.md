@@ -8,7 +8,7 @@ keywords: impostazioni, preferenze, opzioni, fuso orario, settimana, primo giorn
 
 Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Ci arrivi anche da [[more]] nella
 barra in alto. Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo.
-[[icon:arrow-left|Torna al calendario]] ti riporta al calendario.
+Il logo, in alto a sinistra, ti riporta al calendario.
 
 ![Le impostazioni di SavCalendar](img:savcalendar/settings "Le impostazioni, con le sezioni a sinistra")
 
