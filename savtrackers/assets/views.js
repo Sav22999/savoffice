@@ -76,7 +76,7 @@ export function mapView(tracker, items, ctx) {
   const box = h('div.mapv'), legend = h('p.muted.small');
   const all = [...points.map((p) => [p.lat, p.lon]), ...lines.map((l) => l.pts[0])];
   countriesOf(all).then((c) => {
-    legend.textContent = c.size ? t('countries_n', { n: c.size }) + ': ' + [...c.keys()].sort().join(', ') : '';
+    legend.textContent = c.size ? t(c.size === 1 ? 'country_1' : 'countries_n', { n: c.size }) + ': ' + [...c.keys()].sort().join(', ') : '';
     const m = geoMap({ points: points.map((p) => ({ ...p, color: tracker.color })), lines: lines.map((l) => ({ ...l, color: tracker.color })), countries: [...c.keys()], onPoint: (p) => { location.hash = ctx.href({ id: p.id }); } });
     box.replaceChildren(m, legend);
   }).catch(() => box.replaceChildren(geoMap({ points, lines, onPoint: (p) => { location.hash = ctx.href({ id: p.id }); } })));
@@ -150,7 +150,7 @@ export function statsView(tracker, items) {
   // the countries of the places
   const pts = items.flatMap((it) => geoOf(fields, it.data).points.map((p) => [p.lat, p.lon]));
   const countryBox = h('div');
-  if (pts.length) countriesOf(pts).then((c) => { if (!c.size) return; tiles.splice(1, 0); countryBox.replaceChildren(h('sav-card.scard', { appearance: 'outlined' }, h('h3', t('countries_n', { n: c.size })), h('div.tags', [...c.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => h('sav-tag', { size: 'sm' }, n))))); }).catch(() => {});
+  if (pts.length) countriesOf(pts).then((c) => { if (!c.size) return; tiles.splice(1, 0); countryBox.replaceChildren(h('sav-card.scard', { appearance: 'outlined' }, h('h3', t(c.size === 1 ? 'country_1' : 'countries_n', { n: c.size })), h('div.tags', [...c.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => h('sav-tag', { size: 'sm' }, n))))); }).catch(() => {});
   const starred = items.filter((it) => it.starred).length;
   if (starred) tiles.push(stat(t('favourites'), starred, 'star'));
   return h('div.statsv', h('div.stats', tiles), countryBox, h('div.sgrid', cards.filter(Boolean)));

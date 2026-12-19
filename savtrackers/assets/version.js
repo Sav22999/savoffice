@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.9';
+export const VERSION = '0.1.10';
 
 export const CHANGES = [
+  {
+    v: '0.1.10', date: '2026-12-19', items: [
+      ['The icon of «Long text» shows again among the field types; «1 country» in the singular in the map and the statistics', 'L’icona di «Testo lungo» si vede di nuovo tra i tipi di campo; «1 paese» al singolare nella mappa e nelle statistiche'],
+    ],
+  },
   {
     v: '0.1.9', date: '2026-12-19', items: [
       ['The label of the presentation page says In prova in Italian too', 'L’etichetta della pagina di presentazione dice In prova anche in italiano'],

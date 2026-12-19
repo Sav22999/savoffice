@@ -303,6 +303,7 @@ const T = {
   map_empty: ["No places yet","Ancora nessun luogo"],
   map_empty_t: ["The places and GPS tracks of the items show here.","Qui compaiono i luoghi e le tracce GPS degli elementi."],
   countries_n: ["{n} countries","{n} paesi"],
+  country_1: ["1 country","1 paese"],
   by_year: ["By year","Per anno"],
   avg_rating: ["Average rating","Voto medio"],
   days_total: ["Days","Giorni"],
