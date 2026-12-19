@@ -121,9 +121,10 @@ export async function openReader(root, pid, book) {
   if (rtl) [prevB, nextB].forEach((b, i) => { b.button.setAttribute('icon', i ? 'chevron-left' : 'chevron-right'); b.setAttribute('placement', i ? 'right' : 'left'); });
   const stage = h('div.rdstage', h('div.rdside', rtl ? nextB : prevB), host, h('div.rdside', rtl ? prevB : nextB));
   const fullB = document.fullscreenEnabled && !mobile() ? iconBtn('maximize', t('rr_full'), () => full(), { kbd: 'F', size: 'md' }) : null;
-  // the logo leads back to the books (as in the writer), no arrow
+  // the logo leads back to the books (as in the writer), no arrow; on phones highlights and search go in ⋮, so the title is not cut
+  const phone = matchMedia('(max-width: 640px)').matches;
   const top = h('header.rdtop', h('a.ehome', { href: book.home || '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), h('div.rdtitle', h('b', title), chapter),
-    iconBtn('list', t('chapters'), () => contents(), { size: 'md' }), iconBtn('highlighter', t('mk_title'), () => marks.panel(), { size: 'md' }), iconBtn('search', t('rr_find'), () => finder(), { kbd: 'Mod+F', size: 'md' }), lookPop(), fullB,
+    iconBtn('list', t('chapters'), () => contents(), { size: 'md' }), phone ? null : [iconBtn('highlighter', t('mk_title'), () => marks.panel(), { size: 'md' }), iconBtn('search', t('rr_find'), () => finder(), { kbd: 'Mod+F', size: 'md' })], lookPop(), fullB,
     book.edit ? btn(h('span.lbl', t('rr_edit')), { icon: 'pencil', label: t('rr_edit'), appearance: 'soft', variant: 'primary', onclick: () => go(book.edit) }) : null,
     drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => menu(), { placement: 'bottom-end', label: title }));
   const foot = h('footer.rdfoot', backB, slider, where);
@@ -367,7 +368,7 @@ ${theme === 'night' && !book.outside ? `.flow h1,.flow h2,.flow h3,.flow h4,.flo
   function menu() {
     return [!S.user ? ['log-in', t('sign_in'), () => go('#/signin')] : null, ...book.menu().filter(Boolean),
       book.epub ? ['download', t('bk_epub'), () => epub()] : null,
-      '-', ['undo-2', t('rr_start'), () => jump(() => openPart(0))], book.report ? ['flag', t('report'), () => book.report()] : null];
+      '-', phone ? ['highlighter', t('mk_title'), () => marks.panel()] : null, phone ? ['search', t('rr_find'), () => finder()] : null, ['undo-2', t('rr_start'), () => jump(() => openPart(0))], book.report ? ['flag', t('report'), () => book.report()] : null];
   }
   async function epub() { const n = toast(t('preparing'), 'neutral', { duration: 0 }); try { await book.epub(); } finally { n.remove(); } }
   const full = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});

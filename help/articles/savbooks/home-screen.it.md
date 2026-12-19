@@ -38,7 +38,7 @@ Nel [[trash]] al loro posto c’è [[empty-trash]].
 
 ## Inizia un libro
 
-Nella sezione **I miei libri**, il riquadro **Inizia un libro** mostra alcuni modelli: premine uno e il libro si apre subito. **Tutti i modelli** apre la sezione [[templates]].
+Nella sezione **I miei libri**, il riquadro **Inizia un libro** mostra alcuni modelli: premine uno e il libro si apre subito. **Tutti i modelli** apre la finestra **Nuovo libro**, con tutti i modelli divisi per tipo.
 
 ## I libri
 
@@ -46,7 +46,7 @@ Ogni scheda mostra la copertina, il titolo, quando è cambiato e quante parole h
 
 - Premi la scheda per aprirlo.
 - [[icon:star|Preferiti]] sulla scheda lo aggiunge o lo toglie dai preferiti.
-- Il suo [[more]] (o il clic destro, o una pressione lunga sul telefono) apre: [[open]], [[share]], [[rename]], [[duplicate]], [[move]], [[star]], **Usa come modello**, [[download]], [[copy-link]], [[report]] (sui libri degli altri) e [[to-trash]] (o **Togli dal mio elenco** per un libro condiviso con te).
+- Il suo [[more]] (o il clic destro, o una pressione lunga sul telefono) apre: [[open]], [[icon:book-open|Leggi]], [[share]], [[rename]], [[duplicate]], [[move]], [[star]], **Usa come modello**, [[download]], [[copy-link]], [[report]] (sui libri degli altri) e [[to-trash]] (o **Togli dal mio elenco** per un libro condiviso con te).
 - Trascina una scheda su una cartella del menu per spostarla lì.
 
 ![Il menu di un libro](img:savbooks/card-menu "Il menu ⋮ di un libro nella home")

@@ -12,7 +12,7 @@ A template is a book ready to be filled: the chapters are already there, with an
 
 ## The quickest way
 
-In **My books**, the **Start a book** box shows some templates (**Blank book**, **Novel**, **Short stories**, **Poems**…): press one and the book opens straight away. **All templates** opens the [[templates]] section.
+In **My books**, the **Start a book** box shows some templates (**Blank book**, **Novel**, **Short stories**, **Poems**…): press one and the book opens straight away. **All templates** opens the **New book** window, with every template by kind; the [[templates]] section of the menu shows them all too.
 
 ## The New book window
 

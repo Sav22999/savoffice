@@ -10,7 +10,7 @@ Se il testo esiste già, non serve copiarlo: SavBooks lo trasforma in un libro n
 
 ## Da un documento di SavDocuments
 
-1. Nella home premi **Da SavDocuments** (in alto, o nel riquadro **Inizia un libro**).
+1. Nella home premi **Da SavDocuments**, in alto.
 2. Si apre la finestra **Da SavDocuments** con i tuoi documenti, i più recenti per primi. Cerca con **Cerca nei tuoi documenti**.
 3. Premi il documento: leggi **Preparo il libro dal documento…**, poi **Il documento ora è un libro** e il libro si apre.
 

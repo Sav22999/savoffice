@@ -30,6 +30,7 @@ export async function openWriter(root, pid, opt = {}) {
   const editable = (W.editable = !data.doc.review && !data.doc.deleted && can(data.doc.role, 'editor') && (isLocal || !!S.user));
   // what the owner lets who only reads (or comments) do
   const lim = editable ? {} : data.content.settings || {};
+  W.lim = lim; // what the owner keeps from who only reads (no download, no copy…): the Book panel's preview follows it too
   W.canComment = !isLocal && !!S.user && !data.doc.review && !data.doc.deleted && !lim.noComments;
   const P = prefs();
   let ed;

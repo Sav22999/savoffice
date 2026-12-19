@@ -6,9 +6,9 @@ order: 10
 keywords: pubblicare, EPUB, e-book, ebook, controllo, Kobo, Apple Books, Google Play, autopubblicazione, e-reader
 ---
 
-Quando il libro è pronto, SavBooks fa l’**EPUB**: il file di un e-book, leggibile da ogni e-reader e accettato dai negozi (Kobo, Apple Books, Google Play…). Tutto è nella sezione **Pubblica**, in cima al pannello [[icon:book-open|Libro]].
+Quando il libro è pronto, SavBooks fa l’**EPUB**: il file di un e-book, leggibile da ogni e-reader e accettato dai negozi (Kobo, Apple Books, Google Play…). La sezione **Pubblica**, in cima al pannello [[icon:book-open|Libro]], lo controlla e te lo fa vedere in anteprima; il file è in [[download]], in alto.
 
-![La sezione Pubblica del pannello Libro](img:savbooks/book-publish "La sezione Pubblica: Scarica l’e-book (EPUB), Anteprima come e-book e Controlla il libro")
+![La sezione Pubblica del pannello Libro](img:savbooks/book-publish "La sezione Pubblica: Anteprima come e-book e Controlla il libro")
 
 ## 1. Controlla il libro
 
@@ -26,7 +26,7 @@ Premi [[icon:tablet-smartphone|Anteprima come e-book]] e sfoglialo come su un te
 
 ## 3. Scarica l’EPUB
 
-Premi [[download]] **Scarica l’e-book (EPUB)** (anche in fondo al controllo e all’anteprima, oppure in [[download]] → **E-book (.epub)**). Ottieni un file `.epub` con il nome del libro.
+Premi [[download]] in alto e scegli **E-book (.epub)** (oppure **Scarica l’e-book (EPUB)** in fondo al controllo e all’anteprima). Ottieni un file `.epub` con il nome del libro.
 
 ## Cosa contiene
 

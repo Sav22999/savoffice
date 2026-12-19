@@ -38,7 +38,7 @@ In the [[trash]] you find [[empty-trash]] in their place.
 
 ## Start a book
 
-In **My books**, the **Start a book** box shows some templates: press one and the book opens straight away. **All templates** opens the [[templates]] section.
+In **My books**, the **Start a book** box shows some templates: press one and the book opens straight away. **All templates** opens the **New book** window, with every template by kind.
 
 ## The books
 
@@ -46,7 +46,7 @@ Each card shows the cover, the title, when it changed and how many words it has.
 
 - Press the card to open it.
 - [[icon:star|Starred]] on the card adds it to or removes it from the starred ones.
-- Its [[more]] (or the right click, or a long press on a phone) opens: [[open]], [[share]], [[rename]], [[duplicate]], [[move]], [[star]], **Use as a template**, [[download]], [[copy-link]], [[report]] (on books of others) and [[to-trash]] (or **Remove from my list** for a book shared with you).
+- Its [[more]] (or the right click, or a long press on a phone) opens: [[open]], [[icon:book-open|Read]], [[share]], [[rename]], [[duplicate]], [[move]], [[star]], **Use as a template**, [[download]], [[copy-link]], [[report]] (on books of others) and [[to-trash]] (or **Remove from my list** for a book shared with you).
 - Drag a card onto a folder of the menu to move it there.
 
 ![The menu of a book](img:savbooks/card-menu "The ⋮ menu of a book on the home")

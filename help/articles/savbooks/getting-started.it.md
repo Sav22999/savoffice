@@ -50,7 +50,7 @@ Nel pannello [[icon:book-open|Libro]] a destra (il primo della colonna) scrivi l
 
 1. Nel pannello **Libro**, sezione **Pubblica**, premi **Controlla il libro**: ti dice cosa manca (autore, descrizione, capitoli vuoti…).
 2. Premi **Anteprima come e-book** per sfogliarlo come su un telefono, un e-reader o un tablet.
-3. Premi **Scarica l’e-book (EPUB)**.
+3. Premi [[download]] in alto e scegli **E-book (.epub)**.
 
 Vedi [Pubblicare l’e-book (EPUB)](help:savbooks/publish-epub).
 

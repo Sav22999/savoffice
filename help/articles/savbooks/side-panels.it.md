@@ -14,7 +14,7 @@ La colonna a destra di un libro aperto apre i pannelli. Premi un’icona per apr
 
 [[icon:book-open|Libro]] è il pannello proprio di SavBooks, il primo della colonna. Ha quattro parti:
 
-- **Pubblica**: **Scarica l’e-book (EPUB)**, **Anteprima come e-book** e **Controlla il libro** (vedi [Pubblicare l’e-book](help:savbooks/publish-epub)).
+- **Pubblica**: **Anteprima come e-book** e **Controlla il libro** (l’EPUB è in [[download]], in alto) (vedi [Pubblicare l’e-book](help:savbooks/publish-epub)).
 - **Copertina**: colore, immagine e grafica (vedi [La copertina](help:savbooks/cover)).
 - **Dati del libro**: titolo, autore, ISBN, descrizione… (vedi [I dati del libro](help:savbooks/book-details)).
 - **Pagine del libro**: frontespizio, pagina del copyright, indice, dedica e cosa scrivere sopra ogni capitolo (vedi [Le pagine del libro](help:savbooks/book-pages)).

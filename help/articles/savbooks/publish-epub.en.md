@@ -6,9 +6,9 @@ order: 10
 keywords: publish, EPUB, e-book, ebook, check, Kobo, Apple Books, Google Play, self-publishing, e-reader
 ---
 
-When the book is ready, SavBooks makes the **EPUB**: the file of an e-book, readable by every e-reader and accepted by the shops (Kobo, Apple Books, Google Play…). Everything is in the **Publish** section, at the top of the [[icon:book-open|Book]] panel.
+When the book is ready, SavBooks makes the **EPUB**: the file of an e-book, readable by every e-reader and accepted by the shops (Kobo, Apple Books, Google Play…). The **Publish** section, at the top of the [[icon:book-open|Book]] panel, checks it and previews it; the file itself is in [[download]], at the top.
 
-![The Publish section of the Book panel](img:savbooks/book-publish "The Publish section: Download the e-book (EPUB), Preview as an e-book and Check the book")
+![The Publish section of the Book panel](img:savbooks/book-publish "The Publish section: Preview as an e-book and Check the book")
 
 ## 1. Check the book
 
@@ -26,7 +26,7 @@ Press [[icon:tablet-smartphone|Preview as an e-book]] and leaf through it as on 
 
 ## 3. Download the EPUB
 
-Press [[download]] **Download the e-book (EPUB)** (also at the foot of the check and of the preview, or in [[download]] → **E-book (.epub)**). You get a `.epub` file named after the book.
+Press [[download]] at the top and choose **E-book (.epub)** (or **Download the e-book (EPUB)** at the foot of the check and of the preview). You get a `.epub` file named after the book.
 
 ## What is inside
 

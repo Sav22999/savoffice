@@ -212,7 +212,7 @@ export async function home(root, view = '', arg = '') {
     if (view === 'templates' && !term) body.push(...templates());
     else if (view === 'reading' && !term) body.push(...(epubs.length ? [shelfNote(epubs.length, epubs.reduce((a, e) => a + e.bytes, 0)), shelf(epubs)] : [empty('book-open', t('ep_none'), t('ep_shelf_t'), addBtn({ big: true }))]));
     else {
-      if (view === '' && !term && !folder && !LS?.only()) body.push(h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_doc')), h('div.prow', btn(t('from_sd'), { size: 'sm', appearance: 'ghost', icon: 'file-input', onclick: () => fromSavDocuments() }), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => go('#/templates') }))), h('div.qrow', QUICK.slice(0, mobile() ? 6 : 8).map((k) => tplCard(k, (e) => { const c = e.currentTarget; if (c.dataset.busy) return; c.dataset.busy = 1; create(k).catch((x) => { delete c.dataset.busy; fail(x); }); })))));
+      if (view === '' && !term && !folder && !LS?.only()) body.push(h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_doc')), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => newDialog(folders, folder?.id, 'blank', mineTpl()) })), h('div.qrow', QUICK.slice(0, mobile() ? 6 : 8).map((k) => tplCard(k, (e) => { const c = e.currentTarget; if (c.dataset.busy) return; c.dataset.busy = 1; create(k).catch((x) => { delete c.dataset.busy; fail(x); }); })))));
       if (view === '' && !term && !folder && list.length && !LS?.only()) body.push(h('h2', t('recent')));
       if (view === 'trash' && !term) body.push(h('p.muted.small.tnote', t('trash_note')));
       if (list.length) body.push(h(mode === 'grid' ? 'div.grid' : 'div.rows', list.map(card)));
@@ -256,7 +256,6 @@ export async function home(root, view = '', arg = '') {
     try { await api('doc.star', { doc: d.id, on }); undoable(t(on ? 'u_star' : 'u_unstar', { name: d.title }), () => api('doc.star', { doc: d.id, on: !on }), { icon: on ? 'star' : 'star-off' }); } catch (x) { d.starred = !on; fail(x); }
     setTimeout(draw, wait);
   }
-  const readB = (d) => (d.deleted || d.away ? null : stop(iconBtn('book-open', t('rr_read'), () => go('#/r/' + d.id))));
   const more = (d) => stop(drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => (LS && !d.local && !d.deleted ? LS.into(cardMenu(d), d.id, d.title) : cardMenu(d)), { placement: 'bottom-end', label: d.title }));
   const open = async (d) => {
     if (d.deleted) { if (await confirm(t('in_trash'), t('in_trash_t'), t('restore'), false)) { try { await api('doc.restore', { doc: d.id }); undoable(t('u_restore', { name: d.title }), () => api('doc.trash', { doc: d.id }), { icon: 'rotate-ccw' }); } catch (x) { fail(x); } reload(); } return; }
@@ -264,7 +263,7 @@ export async function home(root, view = '', arg = '') {
   };
   function card(d) {
     const th = h('div.cthumb', thumb(d), d.visibility === 'link' && !d.deleted ? h('sav-icon.cglobe', { name: 'globe', label: t('v_link'), title: t('v_link') }) : null, d.people > 0 ? h('sav-icon.cglobe', { name: 'users', label: t('sh_people'), title: t('sh_people'), class: d.visibility === 'link' ? 'second' : '' }) : null, d.suspended ? h('sav-badge.cbadge', { variant: 'danger' }, t('suspended')) : null);
-    const c = tile(d.title, (e) => { if (!e.target.closest?.('sav-dropdown, .starb')) open(d); }, { class: 'card' + (d.away ? ' away' : ''), draggable: d.mine && !d.deleted && !d.local ? 'true' : null }, th, h('div.cinfo', h('div', h('b', d.title), h('small', info(d))), star(d), readB(d), more(d)));
+    const c = tile(d.title, (e) => { if (!e.target.closest?.('sav-dropdown, .starb')) open(d); }, { class: 'card' + (d.away ? ' away' : ''), draggable: d.mine && !d.deleted && !d.local ? 'true' : null }, th, h('div.cinfo', h('div', h('b', d.title), h('small', info(d))), star(d), more(d)));
     c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/sb-doc', d.id); e.dataTransfer.effectAllowed = 'move'; });
     return c;
   }

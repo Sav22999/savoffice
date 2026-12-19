@@ -12,7 +12,7 @@ Un modello è un libro pronto da riempire: i capitoli ci sono già, con un testo
 
 ## Il modo più veloce
 
-In **I miei libri**, il riquadro **Inizia un libro** mostra alcuni modelli (**Libro vuoto**, **Romanzo**, **Racconti**, **Poesie**…): premine uno e il libro si apre subito. **Tutti i modelli** apre la sezione [[templates]].
+In **I miei libri**, il riquadro **Inizia un libro** mostra alcuni modelli (**Libro vuoto**, **Romanzo**, **Racconti**, **Poesie**…): premine uno e il libro si apre subito. **Tutti i modelli** apre la finestra **Nuovo libro**, con tutti i modelli divisi per tipo; li mostra tutti anche la sezione [[templates]] del menu.
 
 ## La finestra Nuovo libro
 

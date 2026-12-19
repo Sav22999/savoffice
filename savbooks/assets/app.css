@@ -19,7 +19,7 @@ kbd { font: 500 .74rem/1 var(--sav-font); color: var(--sav-color-text-muted); }
 .stack { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .form { display: grid; gap: .95rem; grid-template-columns: minmax(0, 1fr); }
 .prow { display: flex; align-items: center; gap: .5rem; min-width: 0; } .prow.wrap { flex-wrap: wrap; } .prow.end { align-items: flex-end; } .prow0 { display: flex; align-items: center; } .prow > sav-number-input, .prow > sav-select, .prow > .cf { flex: 1; min-width: 0; }
 .grid2 { display: grid; gap: .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { display: grid; gap: .9rem; grid-template-columns: repeat(3, minmax(0, 1fr)); } .w9 { width: 10.5rem; }
-.flabel { font-size: .76rem; color: var(--sav-color-text-muted); display: block; margin-bottom: .2rem; }
+.flabel { font-size: var(--sav-font-size-sm); font-weight: var(--sav-font-weight-semibold); line-height: 1.3; color: var(--sav-color-text); display: block; margin-bottom: .4rem; }
 .wait { min-height: 60dvh; display: grid; place-items: center; padding: 1rem; }
 sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; }
@@ -239,12 +239,12 @@ sav-tab > * { padding-top: 1rem; }
 .chtt { font-size: .88rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chgo small { font-size: .72rem; }
 .chapters > sav-button { margin-top: .5rem; } .chsum { padding: .3rem .4rem 0; }
 .bkpanel { display: flex; flex-direction: column; gap: .2rem; }
-.bkcoverrow { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .9rem; align-items: start; margin-bottom: .6rem; } .bkimg { gap: .3rem; }
+.bkcoverrow { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .9rem; align-items: start; margin-bottom: .6rem; } .bkimg { gap: .3rem; } .bkimg sav-button::part(base) { padding: .3rem .5rem; white-space: normal; line-height: 1.2; } /* «Aggiungi un’immagine» fits the column beside the cover, on two lines if it must */
 .bkcover { width: 7.5rem; height: auto; aspect-ratio: 1600 / 2560; border-radius: 3px 8px 8px 3px; box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 8px 22px rgb(40 10 20 / .22), inset 3px 0 0 rgb(0 0 0 / .1); cursor: zoom-in; background: var(--sav-color-surface-2); }
 .bkdesigns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin-bottom: .5rem; }
 .bkdesign { all: unset; display: grid; justify-items: center; gap: .15rem; padding: .25rem .1rem; border-radius: 9px; cursor: pointer; border: 2px solid transparent; }
 .bkdesign canvas { width: 100%; max-width: 2.8rem; aspect-ratio: 1600 / 2560; height: auto; border-radius: 2px 4px 4px 2px; box-shadow: 0 1px 4px rgb(0 0 0 / .22); }
-.bkdesign small { font-size: .66rem; color: var(--sav-color-text-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bkdesign small { font-size: .66rem; color: var(--sav-color-text-muted); max-width: 100%; text-align: center; line-height: 1.2; overflow-wrap: anywhere; } /* «Your picture» on two lines, not cut */
 .bkdesign.on { border-color: var(--sav-color-primary); background: color-mix(in oklab, var(--sav-color-primary) 9%, transparent); } .bkdesign.on small { color: var(--sav-color-primary); font-weight: 650; }
 .bkdesign:focus-visible { outline: 2px solid var(--sav-color-primary); } .bkdesign[disabled] { cursor: default; }
 .bkcoverwrap { display: grid; place-items: center; padding: .4rem 0 .8rem; } .bkcoverbig { width: min(100%, 20rem); height: auto; border-radius: 3px 10px 10px 3px; box-shadow: 0 2px 4px rgb(0 0 0 / .2), 0 18px 40px rgb(40 10 20 / .28); }

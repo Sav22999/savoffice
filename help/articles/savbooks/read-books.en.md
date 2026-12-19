@@ -31,7 +31,7 @@ The e-book stays **as it is**: with its typefaces, pictures, contents and notes.
 
 An e-book that reads from right to left (Arabic, Hebrew, manga) turns its pages that way: the next page is on the left.
 
-At the top you find the chapters, **Search in the book**, **Look of the page** (colour, typeface, size, line spacing and margins) and **Full screen**. The number of a note opens it without leaving the page.
+At the top you find the chapters, **Search in the book** (in [[more]] on a phone), **Look of the page** (colour, typeface, size, line spacing and margins) and **Full screen**. The number of a note opens it without leaving the page.
 
 ## The bookmark
 
@@ -45,7 +45,7 @@ You do not need to set it: the book opens on the same words, also on another dev
 
 ![The reader](img:savbooks/reader "The reader with two facing pages, a highlight and the bar above the selected words")
 
-[[icon:highlighter|Highlights and notes]], at the top, lists them in the order of the book: press one to go there, show only one colour or only the ones with a note, and with [[icon:download|Export]] copy them or download them as text.
+[[icon:highlighter|Highlights and notes]], at the top (in [[more]] on a phone), lists them in the order of the book: press one to go there, show only one colour or only the ones with a note, and with [[icon:download|Export]] copy them or download them as text.
 
 **Only you** see them, also in a shared book, and you find them on every device. If the text of a SavBooks book changes, they stay on their words; if those words were removed, the list says so. In your own books you find them in the editor too, in [[icon:sticky-note|My notes]].
 

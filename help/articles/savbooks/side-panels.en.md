@@ -14,7 +14,7 @@ The column on the right of an open book opens the panels. Press an icon to open 
 
 [[icon:book-open|Book]] is the panel of SavBooks itself, the first in the column. It has four parts:
 
-- **Publish**: **Download the e-book (EPUB)**, **Preview as an e-book** and **Check the book** (see [Publish the e-book](help:savbooks/publish-epub)).
+- **Publish**: **Preview as an e-book** and **Check the book** (the EPUB itself is in [[download]], at the top) (see [Publish the e-book](help:savbooks/publish-epub)).
 - **Cover**: colour, picture and design (see [The cover](help:savbooks/cover)).
 - **Details**: title, author, ISBN, description… (see [The details of the book](help:savbooks/book-details)).
 - **Pages of the book**: title page, copyright page, contents, dedication and what to write over each chapter (see [The pages of the book](help:savbooks/book-pages)).

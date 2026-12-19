@@ -380,7 +380,7 @@ function charsTab(W, p, chs, st, ro, redraw) {
   const used = (id) => p.scenes.filter((s) => s.pov === id || (s.chars || []).includes(id)).length;
   const menu = (c) => () => [['pencil', t('pl_open'), () => charDialog(W, c.id)], '-', ['trash', t('delete'), () => askRemove(W, 'chars', c.id, c.name), { danger: true }]];
   const rows = p.chars.map((c) => rowItem(c.id, !ro, avatar(c), c.name, [roleName(c.role), used(c.id) ? nScenes(used(c.id)) : ''].filter(Boolean).join(' · '), () => charDialog(W, c.id), ro ? null : menu(c), [c.name, c.alias, roleName(c.role)].join(' ')));
-  const add = ro ? null : btn(t('pl_char_add'), { icon: 'user-plus', size: 'sm', block: true, onclick: async () => { const name = await ask(t('pl_char_add'), t('name')); if (!name) return; const id = addItem(W, 'chars', { name: name.slice(0, 80), alias: '', role: p.chars.length ? 'sup' : 'pro', color: COLORS[p.chars.length % COLORS.length], rel: [] }); if (id) charDialog(W, id); } });
+  const add = ro ? null : btn(t('pl_char_add'), { icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', block: true, onclick: async () => { const name = await ask(t('pl_char_add'), t('name')); if (!name) return; const id = addItem(W, 'chars', { name: name.slice(0, 80), alias: '', role: p.chars.length ? 'sup' : 'pro', color: COLORS[p.chars.length % COLORS.length], rel: [] }); if (id) charDialog(W, id); } });
   return [p.chars.length > 7 ? searchBox(st, 'qc') : null,
     p.chars.length ? [!ro ? sortList(rows, (ids) => save(W, { chars: reorderSome(P(W).chars, ids) }), t('pl_chars')) : h('div.chlist', rows), noneFound()] : empty('users', t('pl_chars_none'), t('pl_chars_none_t')),
     add, ro ? null : h('p.muted.hint', t('pl_link_tip'))];
@@ -390,7 +390,7 @@ function placesTab(W, p, chs, st, ro, redraw) {
   const used = (id) => p.scenes.filter((s) => s.place === id).length;
   const menu = (x) => () => [['pencil', t('pl_open'), () => placeDialog(W, x.id)], '-', ['trash', t('delete'), () => askRemove(W, 'places', x.id, x.name), { danger: true }]];
   const rows = p.places.map((x) => rowItem(x.id, !ro, h('span.chno', icon('map-pin')), x.name, [x.kind, used(x.id) ? nScenes(used(x.id)) : ''].filter(Boolean).join(' · '), () => placeDialog(W, x.id), ro ? null : menu(x), [x.name, x.alias, x.kind].join(' ')));
-  const add = ro ? null : btn(t('pl_place_add'), { icon: 'plus', size: 'sm', block: true, onclick: async () => { const name = await ask(t('pl_place_add'), t('name')); if (!name) return; const id = addItem(W, 'places', { name: name.slice(0, 80), alias: '', kind: '' }); if (id) placeDialog(W, id); } });
+  const add = ro ? null : btn(t('pl_place_add'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', block: true, onclick: async () => { const name = await ask(t('pl_place_add'), t('name')); if (!name) return; const id = addItem(W, 'places', { name: name.slice(0, 80), alias: '', kind: '' }); if (id) placeDialog(W, id); } });
   return [p.places.length > 7 ? searchBox(st, 'qp') : null,
     p.places.length ? [!ro ? sortList(rows, (ids) => save(W, { places: reorderSome(P(W).places, ids) }), t('pl_places')) : h('div.chlist', rows), noneFound()] : empty('map-pin', t('pl_places_none'), t('pl_places_none_t')),
     add];
@@ -414,7 +414,7 @@ function scenesTab(W, p, chs, st, ro, redraw) {
     const l = p.scenes.filter((s) => chOf(s) === st.ch);
     body = l.length ? [!ro ? sortList(l.map((s) => row(s, true)), (ids) => save(W, { scenes: reorderSome(P(W).scenes, ids) }), t('pl_scenes')) : h('div.chlist', l.map((s) => row(s, false))), noneFound()] : null;
   }
-  const add = ro ? null : btn(t('pl_scene_add'), { icon: 'plus', size: 'sm', block: true, onclick: async () => { const title = await ask(t('pl_scene_add'), t('pl_title')); if (!title) return; const ch = st.ch !== '*' ? st.ch : chapterAtCaret(W); const id = addItem(W, 'scenes', { title: title.slice(0, 120), ch, st: 'idea', pov: '', chars: [], place: '', thread: '', when: '', sum: '' }); if (id) sceneDialog(W, id); } });
+  const add = ro ? null : btn(t('pl_scene_add'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', block: true, onclick: async () => { const title = await ask(t('pl_scene_add'), t('pl_title')); if (!title) return; const ch = st.ch !== '*' ? st.ch : chapterAtCaret(W); const id = addItem(W, 'scenes', { title: title.slice(0, 120), ch, st: 'idea', pov: '', chars: [], place: '', thread: '', when: '', sum: '' }); if (id) sceneDialog(W, id); } });
   return [p.scenes.length ? h('div.plprog', h('div.prow', h('small.muted.grow', t(p.scenes.length === 1 ? 'pl_progress1' : 'pl_progress', { n: p.scenes.length, d: done })), h('small.muted', Math.round((done / p.scenes.length) * 100) + '%')), h('sav-progress-bar', { value: Math.round((done / p.scenes.length) * 100), size: 'sm', 'aria-label': t(p.scenes.length === 1 ? 'pl_progress1' : 'pl_progress', { n: p.scenes.length, d: done }) })) : null,
     filter, p.scenes.length > 7 ? searchBox(st, 'qs') : null,
     body || (p.scenes.length ? h('p.muted.hint', t('pl_scenes_here_none')) : empty('clapperboard', t('pl_scenes_none'), t('pl_scenes_none_t'))),
@@ -442,7 +442,7 @@ function plotTab(W, p, chs, st, ro, redraw) {
   const menu = (x) => () => [['pencil', t('pl_open'), () => threadDialog(W, x.id)], '-', ['trash', t('delete'), () => askRemove(W, 'threads', x.id, x.name), { danger: true }]];
   const rows = p.threads.map((x) => rowItem(x.id, !ro, h('span.chno.plth', { style: `--th:${x.color || '#5f6660'}` }), x.name, n(x.id) ? nScenes(n(x.id)) : t('pl_no_scenes'), () => threadDialog(W, x.id), ro ? null : menu(x)));
   const lines = sec(t('pl_threads'), h('p.muted.hint', t('pl_threads_h')), rows.length ? (ro ? h('div.chlist', rows) : sortList(rows, (ids) => save(W, { threads: reorderSome(P(W).threads, ids) }), t('pl_threads'))) : null,
-    ro ? null : btn(t('pl_thread_add'), { icon: 'plus', size: 'sm', block: true, onclick: async () => { const name = await ask(t('pl_thread_add'), t('name'), p.threads.length ? '' : t('pl_thread_main')); if (!name) return; const id = addItem(W, 'threads', { name: name.slice(0, 80), color: COLORS[(p.threads.length + 1) % COLORS.length], desc: '' }); if (id) threadDialog(W, id); } }));
+    ro ? null : btn(t('pl_thread_add'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', block: true, onclick: async () => { const name = await ask(t('pl_thread_add'), t('name'), p.threads.length ? '' : t('pl_thread_main')); if (!name) return; const id = addItem(W, 'threads', { name: name.slice(0, 80), color: COLORS[(p.threads.length + 1) % COLORS.length], desc: '' }); if (id) threadDialog(W, id); } }));
   return [idea, struct, lines];
 }
 

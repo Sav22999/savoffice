@@ -50,7 +50,7 @@ In the [[icon:book-open|Book]] panel on the right (the first in the column) writ
 
 1. In the **Book** panel, section **Publish**, press **Check the book**: it tells you what is missing (author, description, empty chapters…).
 2. Press **Preview as an e-book** to leaf through it as on a phone, an e-reader or a tablet.
-3. Press **Download the e-book (EPUB)**.
+3. Press [[download]] at the top and choose **E-book (.epub)**.
 
 See [Publish the e-book (EPUB)](help:savbooks/publish-epub).
 

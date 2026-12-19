@@ -10,7 +10,7 @@ If the text already exists there is no need to copy it: SavBooks turns it into a
 
 ## From a SavDocuments document
 
-1. On the home press **From SavDocuments** (at the top, or in the **Start a book** box).
+1. On the home press **From SavDocuments**, at the top.
 2. The **From SavDocuments** window opens with your documents, the latest first. Search with **Search your documents**.
 3. Press the document: you read **Making the book from the document…**, then **The document is now a book** and the book opens.
 

@@ -31,7 +31,7 @@ L’e-book resta **com’è**: con i suoi caratteri, le immagini, l’indice e l
 
 Un e-book che si legge da destra a sinistra (arabo, ebraico, manga) gira le pagine in quel verso: la pagina successiva è a sinistra.
 
-In alto trovi i capitoli, **Cerca nel libro**, **Aspetto della pagina** (colore, carattere, dimensione, interlinea e margini) e **Schermo intero**. Il numero di una nota la apre senza lasciare la pagina.
+In alto trovi i capitoli, **Cerca nel libro** (in [[more]] sul telefono), **Aspetto della pagina** (colore, carattere, dimensione, interlinea e margini) e **Schermo intero**. Il numero di una nota la apre senza lasciare la pagina.
 
 ## Il segnalibro
 
@@ -45,7 +45,7 @@ Non serve metterlo: il libro si riapre sulle stesse parole, anche su un altro di
 
 ![Il lettore](img:savbooks/reader "Il lettore con due pagine affiancate, un’evidenziazione e la barra sopra le parole selezionate")
 
-[[icon:highlighter|Evidenziazioni e note]], in alto, le elenca nell’ordine del libro: premine una per andarci, mostra solo un colore o solo quelle con una nota, e con [[icon:download|Esporta]] copiale o scaricale come testo.
+[[icon:highlighter|Evidenziazioni e note]], in alto (in [[more]] sul telefono), le elenca nell’ordine del libro: premine una per andarci, mostra solo un colore o solo quelle con una nota, e con [[icon:download|Esporta]] copiale o scaricale come testo.
 
 Le vedi **solo tu**, anche in un libro condiviso, e le ritrovi su ogni dispositivo. Se il testo di un libro di SavBooks cambia, restano sulle loro parole; se quelle parole sono state tolte, l’elenco lo dice. Nei tuoi libri le trovi anche nell’editor, in [[icon:sticky-note|Le mie note]].
 
