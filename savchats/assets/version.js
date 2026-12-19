@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.6';
+export const VERSION = '0.1.7';
 
 export const CHANGES = [
+  {
+    v: '0.1.7', date: '2026-12-19', items: [
+      ['Your own messages no longer leave an empty space under each bubble; in English, dates and times are written the British way (24 hours, 17 December)', 'I tuoi messaggi non lasciano più uno spazio vuoto sotto ogni fumetto; in inglese date e ore sono scritte all’inglese britannico (24 ore, 17 December)'],
+    ],
+  },
   {
     v: '0.1.6', date: '2026-12-19', items: [
       ['The label of the presentation page says In prova in Italian too', 'L’etichetta della pagina di presentazione dice In prova anche in italiano'],

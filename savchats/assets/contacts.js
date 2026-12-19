@@ -88,7 +88,7 @@ export async function myProfile() {
   nickIn.addEventListener('change', () => setPrefs({ nick: String(nickIn.value || '').trim().slice(0, 40) }));
   dialog({
     title: t('my_id'), width: '30rem', cls: 'medlg',
-    body: h('div.me', h('p.muted', t('my_id_t')), h('div.meid', h('span', fmtId(S.me.id)), iconBtn('copy', t('copy'), () => copyText(S.me.id))), qr, h('p.muted.small.center', t('qr_t')),
+    body: h('div.myid', h('p.muted', t('my_id_t')), h('div.meid', h('span', fmtId(S.me.id)), iconBtn('copy', t('copy'), () => copyText(S.me.id))), qr, h('p.muted.small.center', t('qr_t')),
       h('div.prow.center.wrap', btn(t('share_link'), { icon: 'share-2', size: 'sm', onclick: () => share() }), btn(t('invite_contact'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog() })),
       h('div.fpbox', h('small', t('fingerprint')), h('code', fp), h('small.muted', t('fingerprint_t'))), nickIn),
     actions: [{ label: t('close'), primary: true }],
@@ -338,7 +338,7 @@ async function contactView(k) {
       row(t('nick_theirs'), t('nick_theirs_t'), h('span', k.nick || '—')),
       row(t('fingerprint'), t('fingerprint_c'), h('code.fpc', fp)),
       contactsRow(k, row),
-      row(t('added_on'), null, h('span', k.added ? new Date(k.added).toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }) : '—')))),
+      row(t('added_on'), null, h('span', k.added ? new Date(k.added).toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—')))),
     h('div.isec.idanger',
       btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: () => putContact({ id: k.id, blocked: !k.blocked }) }),
       btn(t('contact_delete'), { icon: 'trash-2', appearance: 'soft', variant: 'danger', onclick: async () => { if (!(await confirm(t('contact_delete_q'), t('contact_delete_t'), t('contact_delete')))) return; await dropContact(k.id); go('#/contacts'); } })));

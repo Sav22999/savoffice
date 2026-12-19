@@ -253,7 +253,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .fpbox { display: grid; gap: .2rem; padding: .7rem .9rem; border-radius: 12px; background: var(--sav-color-surface-2); } .fpbox code { font: .9rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; word-spacing: .25em; overflow-wrap: anywhere; } .fpbox small { font-size: .78rem; }
 
 /* my ID, the camera, the lists of people */
-.me { display: grid; gap: .9rem; }
+.myid { display: grid; gap: .9rem; } /* the window My ID (not .me: that is also your own messages, .msg.me and .l-msg.me) */
 .meid { display: flex; align-items: center; justify-content: center; gap: .3rem; } .meid span { font: 700 2rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; color: var(--sav-color-primary); }
 .qr { display: grid; place-items: center; } .qr svg { width: min(220px, 64vw); height: auto; border-radius: 12px; background: #fff; padding: 6px; border: 1px solid var(--sav-color-border); }
 .qrbox { position: relative; margin: 0; border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; display: block; }

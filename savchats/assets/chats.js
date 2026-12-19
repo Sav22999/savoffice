@@ -26,14 +26,14 @@ export const WALLS = ['none', 'dots', 'grid', 'waves', 'paper', 'stars'];
 // ------------------------------------------------------------------ time, ticks, names
 
 const hour12 = () => (pref('clock') === '12' ? true : pref('clock') === '24' ? false : undefined);
-export const fmtTime = (ms) => new Date(ms).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit', second: pref('seconds') ? '2-digit' : undefined, hour12: hour12() });
+export const fmtTime = (ms) => new Date(ms).toLocaleTimeString(getLang() === 'it' ? 'it-IT' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: pref('seconds') ? '2-digit' : undefined, hour12: hour12() });
 export function fmtDay(ms) {
   const d = new Date(ms), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1);
   if (d.toDateString() === n.toDateString()) return t('today');
   if (d.toDateString() === y.toDateString()) return t('yesterday');
-  return d.toLocaleDateString(getLang(), { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === n.getFullYear() ? undefined : 'numeric' });
 }
-const fmtWhen = (ms) => { const d = new Date(ms), n = new Date(); if (d.toDateString() === n.toDateString()) return new Date(ms).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit', hour12: hour12() }); if (now() - ms < 6 * 86400000) return d.toLocaleDateString(getLang(), { weekday: 'short' }); return d.toLocaleDateString(getLang(), { day: 'numeric', month: 'short' }); };
+const fmtWhen = (ms) => { const d = new Date(ms), n = new Date(); if (d.toDateString() === n.toDateString()) return new Date(ms).toLocaleTimeString(getLang() === 'it' ? 'it-IT' : 'en-GB', { hour: '2-digit', minute: '2-digit', hour12: hour12() }); if (now() - ms < 6 * 86400000) return d.toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB', { weekday: 'short' }); return d.toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short' }); };
 export const TIMER_LABEL = (s) => (!s ? t('timer_off') : s < 60 ? t('sec_n', { n: s }) : s < 3600 ? t('min_n', { n: s / 60 }) : s < 86400 ? t(s === 3600 ? 'hour_1' : 'hour_n', { n: s / 3600 }) : s < 604800 ? t(s === 86400 ? 'day_1' : 'day_n', { n: s / 86400 }) : s < 2592000 ? t('week_1') : t('month_1'));
 
 /** The state of a message of this account: failed, sending, sent, delivered, read (as the settings show it: '' for nothing). */
@@ -464,7 +464,7 @@ async function convView(pane, c, o = {}) {
         b.append(h('div.btext' + (big ? '.bigemoji' : ''), richText(m.text)));
       }
     }
-    const meta = h('span.bmeta', m.edited && !m.del ? h('i', t('edited')) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang()) }, fmtTime(m.at)) : null, mine && !m.del ? ticks(m) : null);
+    const meta = h('span.bmeta', m.edited && !m.del ? h('i', t('edited')) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtTime(m.at)) : null, mine && !m.del ? ticks(m) : null);
     b.append(meta);
     if (m.st === 'failed') b.append(h('div.bfail', btn(t('send_again'), { size: 'sm', appearance: 'outline', icon: 'refresh-cw', onclick: async () => { m.st = 'sending'; drawMsgs(); await deliver(c, m); } })));
     const re = Object.entries(m.re || {});
@@ -543,12 +543,12 @@ async function convView(pane, c, o = {}) {
   }
   function msgInfo(c, m) {
     const row = (label, val) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', val));
-    const people = (m.me ? m.to || [] : []).map((id) => row(nameOf(id), h('span.muted', m.rd?.[id] ? t('st_read') + ' · ' + new Date(m.rd[id]).toLocaleString(getLang()) : m.dl?.[id] ? t('st_delivered') + ' · ' + new Date(m.dl[id]).toLocaleString(getLang()) : t('st_sent'))));
+    const people = (m.me ? m.to || [] : []).map((id) => row(nameOf(id), h('span.muted', m.rd?.[id] ? t('st_read') + ' · ' + new Date(m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : m.dl?.[id] ? t('st_delivered') + ' · ' + new Date(m.dl[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : t('st_sent'))));
     dialog({ title: t('msg_info'), width: '28rem', body: h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
-      row(t(m.me ? 'sent_at' : 'received_at'), new Date(m.me ? m.at : m.rx || m.at).toLocaleString(getLang())),
-      !m.me ? row(t('sent_at'), new Date(m.at).toLocaleString(getLang())) : null,
-      m.edited ? row(t('edited'), new Date(m.edited).toLocaleString(getLang())) : null,
-      m.exp ? row(t('goes_at'), new Date(m.exp).toLocaleString(getLang())) : null,
+      row(t(m.me ? 'sent_at' : 'received_at'), new Date(m.me ? m.at : m.rx || m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')),
+      !m.me ? row(t('sent_at'), new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
+      m.edited ? row(t('edited'), new Date(m.edited).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
+      m.exp ? row(t('goes_at'), new Date(m.exp).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
       m.file ? row(t('file'), `${m.file.name} · ${size(m.file.size || 0)}`) : null,
       people, row(t('encryption'), h('span.muted', t('e2e_short'))))), actions: [{ label: t('close'), primary: true }] });
   }

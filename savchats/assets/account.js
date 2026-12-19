@@ -125,7 +125,7 @@ function stage() {
     if (!box.isConnected) return;
     if (i >= lines.length) { i = 0; list.replaceChildren(); }
     const mine = i % 2 === 1, txt = lines[i];
-    const time = new Date(Date.now() - (lines.length - i) * 60000).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit' });
+    const time = new Date(Date.now() - (lines.length - i) * 60000).toLocaleTimeString(getLang() === 'it' ? 'it-IT' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
     const el = h('div.l-msg' + (mine ? '.me' : ''), h('span', txt), h('small', time, mine ? h('span.l-ticks', { html: '<svg viewBox="0 0 24 16" width="18" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 8.5l4 4L14 4"/><path d="M10 12.5l.6.6L19 4"/></svg>' }) : null));
     list.querySelector('.l-dots')?.remove();
     list.append(el);
