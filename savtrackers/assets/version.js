@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.7';
+export const VERSION = '0.1.8';
 
 export const CHANGES = [
+  {
+    v: '0.1.8', date: '2026-12-19', items: [
+      ['Duplicate has the same icon as in the other apps', 'Duplica ha la stessa icona delle altre app'],
+    ],
+  },
   {
     v: '0.1.7', date: '2026-12-19', items: [
       ['New colour: plum instead of pink, so SavTrackers no longer looks like SavPresentations, SavNewsletters and SavScores (icon, the colours of the app in light and dark mode, emails, privacy notice and terms)', 'Nuovo colore: prugna invece del rosa, così SavTrackers non si confonde più con SavPresentations, SavNewsletters e SavScores (icona, colori dell’app in modalità chiara e scura, email, informativa e termini)'],
