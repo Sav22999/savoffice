@@ -1,7 +1,13 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.7.2';
+export const VERSION = '0.7.3';
 
 export const CHANGES = [
+  {
+    v: '0.7.3', date: '2026-12-19', items: [
+      ['In the Answers panel the switches of «For you» stay inside their card: the link to SavCalendar is under the text', 'Nel pannello Risposte gli interruttori di «Per te» restano dentro la loro scheda: il link a SavCalendar è sotto il testo'],
+      ['The menu of who is asked a question has a line of its own, so its words show', 'Il menu di chi riceve una domanda ha una riga tutta sua, così le sue parole si leggono'],
+    ],
+  },
   {
     v: '0.7.2', date: '2026-12-19', items: [
       ['The page of an invitation opens again for the guests when its board has a message (it showed «Something went wrong»); «With 1 more person» and «1 adult» in the singular', 'La pagina di un invito si apre di nuovo per gli ospiti quando la bacheca ha un messaggio (mostrava «Qualcosa è andato storto»); «Con un’altra persona» e «1 adulto» al singolare'],

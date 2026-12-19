@@ -313,7 +313,8 @@ export async function editorScreen(root, id, tab = 'edit') {
           setSw('weather', t('s_weather'), t('s_weather_t'))),
         group(t('g_notify'),
           setSw('notify', t('s_notify'), S.config.mailReady === false ? t('mail_off') : t('s_notify_t', { e: S.user.email })),
-          row(t('in_calendar'), t('in_calendar_t'), h('div.prow', E.starts ? btn(t('see_in_calendar'), { size: 'sm', appearance: 'ghost', icon: 'external-link', href: S.calendarUrl + '#/day/' + toLocalInput(E.starts, E.tz).slice(0, 10), target: '_blank', rel: 'noopener' }) : null, inCal))),
+          // the link to SavCalendar under the text, the switch alone on the right: in the narrow panel both fit
+          h('div.orow', h('div.orow-t', h('b', t('in_calendar')), h('small', t('in_calendar_t')), E.starts ? h('a.olink', { href: S.calendarUrl + '#/day/' + toLocalInput(E.starts, E.tz).slice(0, 10), target: '_blank', rel: 'noopener' }, icon('external-link'), ' ', t('see_in_calendar')) : null), h('div.orow-c', inCal))),
         h('div.osec', h('h3', t('questions')), h('p.muted.small', t('questions_t')), questionsBox()));
     };
     draw();
@@ -330,7 +331,7 @@ export async function editorScreen(root, id, tab = 'edit') {
         h('div.prow', h('div.grow', text(null, q.title, (v) => { q.title = v; saveSettings(); }, { max: 300, ph: t('q_title_ph'), size: 'sm' })),
           select(null, [['short', t('qt_short')], ['long', t('qt_long')], ['single', t('qt_single')], ['multi', t('qt_multi')]], q.t, (v) => { q.t = v; if ((v === 'single' || v === 'multi') && !q.opts?.length) q.opts = [{ id: uid(), label: '' }, { id: uid(), label: '' }]; saveSettings(); draw(); }, { 'aria-label': t('q_type') })),
         opts,
-        h('div.prow.wrap', select(null, [['yes', t('q_who_yes')], ['all', t('q_who_all')]], q.who, (v) => { q.who = v; saveSettings(); }, { 'aria-label': t('q_who') }),
+        h('div.prow.wrap.qfoot', select(null, [['yes', t('q_who_yes')], ['all', t('q_who_all')]], q.who, (v) => { q.who = v; saveSettings(); }, { 'aria-label': t('q_who'), class: 'qwho' }),
           (() => { const s = h('sav-switch', { checked: q.req || null, size: 'sm' }, t('required')); s.addEventListener('change', () => { q.req = s.checked; saveSettings(); }); return s; })(), h('div.spacer'),
           i > 0 ? iconBtn('arrow-up', t('move_up'), () => { qs.splice(i - 1, 0, qs.splice(i, 1)[0]); saveSettings(); draw(); }) : null,
           i < qs.length - 1 ? iconBtn('arrow-down', t('move_down'), () => { qs.splice(i + 1, 0, qs.splice(i, 1)[0]); saveSettings(); draw(); }) : null,

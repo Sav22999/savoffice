@@ -390,3 +390,7 @@ body.inviting { background: var(--sav-color-bg); }
 .ogroup { display: grid; gap: .7rem; margin-bottom: 1.6rem; } .ogroup h2 { font-size: 1.05rem; margin: 0; }
 .mpage { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .7rem; }
 @media (max-width: 640px) { .mpage { grid-template-columns: minmax(0, 1fr); } .rows .invc .cthumb { height: 4rem; } .rows .invc::part(body) { grid-template-columns: 4.4rem minmax(0, 1fr); } .rows .ithumb { place-items: center; padding: 0; } .rows .cbadges { display: none; } }
+/* the Answers panel: the link under the text of a row; the menu "who answers" of a question keeps room for its words */
+.olink { display: inline-flex; align-items: center; gap: .3rem; width: max-content; margin-top: .2rem; font-size: .84rem; font-weight: 600; color: var(--sav-color-primary); text-decoration: none; } .olink:hover { text-decoration: underline; }
+.qfoot .qwho { flex: 1 1 100%; min-width: 0; } .qfoot { row-gap: .5rem; }
+.epanel .orow-c:has(> sav-switch) { max-width: none; flex: none; } .epanel .orow-t { min-width: 0; }
