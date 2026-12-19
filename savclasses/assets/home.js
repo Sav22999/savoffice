@@ -9,8 +9,8 @@ import { S, api, loadHome } from './store.js';
 import { commands, go } from './account.js';
 import { frame, head } from './shell.js';
 
-/** The colours a class may have: the brown of SavClasses first, then warm and cool ones readable with white text. */
-export const CLASS_COLORS = ['#7d5536', '#a0522d', '#b3261e', '#c2410c', '#a16207', '#4d7c0f', '#0f6e56', '#0e7490', '#1d4e89', '#4338ca', '#7e22ce', '#a1328c', '#475569'];
+/** The colours a class may have: the chalkboard green of SavClasses first, then warm and cool ones readable with white text. */
+export const CLASS_COLORS = ['#2f7a4c', '#7d5536', '#a0522d', '#b3261e', '#c2410c', '#a16207', '#4d7c0f', '#0f6e56', '#0e7490', '#1d4e89', '#4338ca', '#7e22ce', '#a1328c', '#475569'];
 
 function card(c) {
   const open = () => go('#/c/' + c.cid);

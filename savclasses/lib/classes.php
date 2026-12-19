@@ -189,7 +189,7 @@ function class_fields(array $b): array
     $name = s($b, 'name', 120);
     if ($name === '') fail('cls_name', 422);
     $color = strtolower(s($b, 'color', 7));
-    if (!preg_match('/^#[0-9a-f]{6}$/', $color)) $color = '#7d5536';
+    if (!preg_match('/^#[0-9a-f]{6}$/', $color)) $color = '#2f7a4c'; // the green of SavClasses
     return ['name' => $name, 'section' => s($b, 'section', 80), 'subject' => s($b, 'subject', 80), 'room' => s($b, 'room', 80), 'descr' => multiline($b, 'descr', 4000), 'color' => $color];
 }
 

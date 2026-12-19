@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.3';
+export const VERSION = '0.5.4';
 
 export const CHANGES = [
+  {
+    v: '0.5.4', date: '2026-12-19', items: [
+      ['The green of SavClasses is the first colour offered for a class (the brown stays among the others)', 'Il verde di SavClasses è il primo colore proposto per una classe (il marrone resta tra gli altri)'],
+    ],
+  },
   {
     v: '0.5.3', date: '2026-12-19', items: [
       ['The label of the presentation page says In prova in Italian too', 'L’etichetta della pagina di presentazione dice In prova anche in italiano'],

@@ -20,7 +20,7 @@ export function newButton() {
 }
 
 /** The small square of the colour of a class, in the menus. */
-export const dot = (color) => h('span.cdot', { slot: 'prefix', style: `--c:${color || '#7d5536'}` });
+export const dot = (color) => h('span.cdot', { slot: 'prefix', style: `--c:${color || '#2f7a4c'}` });
 
 /** frame(root, active, ...content): active is one of PLACES, or 'c:<cid>' for a class. Returns the <main>. */
 export function frame(root, active, ...content) {
