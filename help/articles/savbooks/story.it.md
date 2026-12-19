@@ -40,6 +40,17 @@ La parola diventa uno dei nomi di quel personaggio (la trovi in **Chiamato anche
 
 Mentre il pannello Storia è aperto i nomi dei personaggi e dei luoghi sono sottolineati a puntini nel testo; il clic destro su uno di loro mostra **Apri «Elena»**, che apre la sua scheda.
 
+### Nomi da collegare
+
+Se il testo usa un nome che la storia non conosce ancora, SavBooks te lo propone. Il numero sul pulsante **Storia** dice quanti sono, e in cima al pannello trovi **Nomi da collegare**. Nel testo quei nomi sono sottolineati a trattini. Ti vengono proposti:
+
+- una parte del nome di un personaggio o di un luogo usata da sola, come «Clara» per **Clara Neri**;
+- un nome con la maiuscola ripetuto almeno tre volte a metà frase che non è in nessuna scheda, come un soprannome o un personaggio nuovo.
+
+Premi **Collega** per aggiungerlo ai nomi di quel personaggio (**Collega a…** se può indicare più di uno, o se è nuovo). Premi [[icon:x]] se non è un nome da collegare: non verrà più proposto, e [[key:Mod+Z]] lo riporta. Premi il nome per trovarlo nel testo. Le stesse scelte sono nel clic destro sulla parola sottolineata.
+
+I suggerimenti compaiono solo quando la storia ha almeno un personaggio o un luogo.
+
 ## Trama
 
 - **L’idea**: la **Logline** (la storia in una frase), il **Tema** e la **Sinossi**, finale compreso.

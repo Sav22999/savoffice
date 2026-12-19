@@ -9,7 +9,7 @@ import { BUILTIN, FONTS, fontStack } from './settings.js';
 import { fontDialog, fontOptions, useFonts, withFont } from './fonts.js';
 import { download, fileName, imageIds, toHtml, toMarkdown, toSavboo, toText } from './files.js';
 import { addChapter, book, bookPanel, chapterPanel, dressChapters, readerDialog, toBookEpub } from './book.js';
-import { paintMentions, planSig, storyAt, storyItems, storyPanel } from './plan.js';
+import { paintMentions, planSig, refreshSuggestions, storyHere, storyItems, storyPanel } from './plan.js';
 import { CHARTS, CHART_ICONS, FLOWS, FLOW_ICONS, newObject, objectWidth, RULES } from './objects.js';
 import { elementsPanel, formatPanel, imageDialog, imagesPanel, pageForm, styleForm } from './panels.js';
 import { charsDialog, drawDialog, linkDialog, mathDialog, noteDialog, tableDialog, refreshSheet, sheetDialog } from './inserts.js';
@@ -66,7 +66,7 @@ export async function openWriter(root, pid, opt = {}) {
   const T2 = { undo: editable ? undoB : null, redo: editable ? redoB : null, people, share: shareB, read: mobile() ? null : readB, download: mobile() || lim.noDownload ? null : downB, palette: mobile() ? null : ((b) => { b.dataset.soPalette = ''; return b; })(iconBtn('command', t('palette_l'), () => W.palette.show(), { kbd: 'Mod+J', size: 'md' })) /* data-so-palette: the ⌘ next to the apps of SavOffice stays hidden */ };
   const top = h('header.etop');
   const note = editable ? null : h('sav-alert.robar', { variant: data.doc.review ? 'warning' : 'neutral', noicon: true }, data.doc.review ? t('a_review_bar') : data.doc.role === 'commenter' ? t('can_comment') : t('read_only'));
-  const SB = { side: iconBtn('library', t('chapters'), () => toggleLeft(), { place: 'top' }), pages: pageB, words: wordB, ovr: editable ? ovrB : null, focus: editable ? iconBtn('maximize', t('focus'), () => focusMode(), { place: 'top' }) : null, fit: iconBtn('fullscreen', t('fit'), () => setZoom('fit'), { place: 'top' }), zoom: zoomEl };
+  const SB = { side: iconBtn('panel-left', t('chapters'), () => toggleLeft(), { place: 'top' }), pages: pageB, words: wordB, ovr: editable ? ovrB : null, focus: editable ? iconBtn('maximize', t('focus'), () => focusMode(), { place: 'top' }) : null, fit: iconBtn('fullscreen', t('fit'), () => setZoom('fit'), { place: 'top' }), zoom: zoomEl };
   const bottom = h('div.ebottom');
   /** A bar as each person chose it (⋮ → Customise the bars, kept with the account): its list, in order, with '|' a separator,
    *  '_' a fixed space and '~' an adaptive one (SavOffice.bars); what it has at first when nothing was chosen. */
@@ -79,7 +79,7 @@ export async function openWriter(root, pid, opt = {}) {
   const TITLE_DEF = ['undo', 'redo', 'insbar', '~', 'people', 'share', 'read', 'download', 'palette'];
   /** The title bar: the logo and the title first, ⋮ and the account last (always); between them the list, in its order. */
   function layoutTitle() { put(top, homeA, etitle, barList('title', TITLE_DEF, TITLE_ITEMS()).map((k) => barEl(k, T2)), menuB, accountEl); }
-  const STATUS_ITEMS = () => [['side', 'library', t('chapters')], ['pages', 'file', t('bar_pages')], ['words', 'whole-word', t('bar_words')], ['ovr', 'text-cursor-input', t('bar_ovr')], ['focus', 'maximize', t('focus')], ['fit', 'fullscreen', t('fit')], ['zoom', 'zoom-in', t('bar_zoom')]].filter(([k]) => SB[k]);
+  const STATUS_ITEMS = () => [['side', 'panel-left', t('chapters')], ['pages', 'file', t('bar_pages')], ['words', 'whole-word', t('bar_words')], ['ovr', 'text-cursor-input', t('bar_ovr')], ['focus', 'maximize', t('focus')], ['fit', 'fullscreen', t('fit')], ['zoom', 'zoom-in', t('bar_zoom')]].filter(([k]) => SB[k]);
   const STATUS_DEF = ['side', 'pages', 'words', 'ovr', '~', 'focus', 'fit', 'zoom'];
   function layoutStatus() { put(bottom, barList('status', STATUS_DEF, STATUS_ITEMS()).map((k) => barEl(k, SB))); }
   layoutTitle();
@@ -531,7 +531,7 @@ export async function openWriter(root, pid, opt = {}) {
   if (editable) ed.ed.addEventListener('contextmenu', (e) => {
     const lt = e.target.closest('table[data-ss]'), cell = lt ? null : e.target.closest('td,th'), fig = e.target.closest('figure'), mark = lt ? '' : document.getSelection().toString();
     // on a name of the story (a character, a place) the menu opens its sheet, also without a selection
-    const here = !cell && !fig && !mark && !lt ? document.caretRangeFromPoint?.(e.clientX, e.clientY) || null : null, named = here && storyAt(W, here);
+    const here = !cell && !fig && !mark && !lt ? document.caretRangeFromPoint?.(e.clientX, e.clientY) || null : null, named = here && storyHere(W, here);
     if (!cell && !fig && !mark && !lt && !named && !e.target.closest('hr,.toc,.pb')) return; // the menu of the browser has the spelling
     if (mark && !cell && !fig && e.shiftKey) return;
     e.preventDefault();
@@ -671,6 +671,7 @@ export async function openWriter(root, pid, opt = {}) {
   function drawLeft(force) {
     dressBook();
     frame.classList.toggle('left-open', leftOn);
+    SB.side?.on?.(leftOn); // lit while the panel is open, as in the other apps
     if (!leftOn) return;
     if (left.contains(document.activeElement) && !force && left.querySelector('[data-sav-grabbed]')) return;
     const key = JSON.stringify([ed.headings().filter((x) => x.level === 1), ed.counts().words >> 4, book(ed.settings).chap, ed.settings.lang, W.editable]);
@@ -684,7 +685,7 @@ export async function openWriter(root, pid, opt = {}) {
 
   const TABS = [['book', 'book-open'], ['story', 'notebook-pen'], ...(editable ? [['elements', 'shapes'], ['format', 'sliders-horizontal'], ['page', 'panel-top'], ['style', 'palette'], ['images', 'images']] : []), ...(isLocal ? [] : [['comments', 'message-square-text'], ['notes', 'sticky-note']]), ...(editable && !isLocal ? [['history', 'history']] : [])];
   function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); // at the bottom (phones, tablets): from the fifth panel on, "More"
-    put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t('tab_' + k), icon: ic, value: k, badge: k === 'comments' ? W.comments.filter((c) => !c.parent && !c.resolved && !c.private).length || null : null, current: W.tab === k }))); rail.hidden = !TABS.length; }
+    put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t('tab_' + k), icon: ic, value: k, badge: k === 'comments' ? W.comments.filter((c) => !c.parent && !c.resolved && !c.private).length || null : k === 'story' ? W.storySug?.length || null : null, current: W.tab === k }))); rail.hidden = !TABS.length; }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); W.backTab = undefined; setTab(e.detail.value); });
   keepCaret(rail);
   function setTab(name, force) {
@@ -699,7 +700,12 @@ export async function openWriter(root, pid, opt = {}) {
     setTimeout(() => (W.fit ? setZoom('fit', true) : ed.later()), 30);
   }
   W.setTab = setTab;
-  W.paintMentions = () => paintMentions(W);
+  // the names the text seems to use for the story, suggested for linking: their count on the Story button
+  W.paintMentions = () => {
+    const n = refreshSuggestions(W), it = rail.querySelector('sav-bottom-nav-item[value="story"]');
+    if (it && String(it.getAttribute('badge') || '') !== String(n || '')) { if (n) it.setAttribute('badge', n); else it.removeAttribute('badge'); }
+    paintMentions(W);
+  };
   /** The story behind the book changed: its panel (and the board, when open) shows it. mine: written by the panel itself. */
   W.planRefresh = (mine) => {
     if (!mine && planSig(ed.settings) !== W.planSeen) W.boardDraw?.();
@@ -966,7 +972,7 @@ export async function openWriter(root, pid, opt = {}) {
     group(t('styles'), [...TYPES.map((k) => [TYPE_ICONS[k], t('s_' + k), () => act(() => ed.block(k))]), ['list', t('s_ul'), () => act(() => ed.list('ul'))], ['list-ordered', t('s_ol'), () => act(() => ed.list('ol'))], ['list-checks', t('s_check'), () => act(() => ed.list('check'))]]);
     group(t('panels'), TABS.map(([k, ic]) => [ic, t('tab_' + k), () => setTab(k, true)]));
   }
-  group(t('tools'), [...moreItems().filter((x) => Array.isArray(x)), ['library', t('chapters'), () => toggleLeft()]]);
+  group(t('tools'), [...moreItems().filter((x) => Array.isArray(x)), ['panel-left', t('chapters'), () => toggleLeft()]]);
   pal.addEventListener('sav-select', (e) => { const fn = cmds[e.detail.value]; if (fn) setTimeout(() => { const r = fn(); if (r?.catch) r.catch(fail); }, 80); });
   document.body.append(pal);
 
@@ -990,6 +996,7 @@ export async function openWriter(root, pid, opt = {}) {
   dressBook();
   drawRail();
   drawLeft();
+  setTimeout(() => W.paintMentions(), 600); // the names to link, counted on the Story button
   // a new book: its details first (title, author, cover)
   if (editable && !mobile() && !book(ed.settings).author && innerWidth > 1100) setTab('book', true);
   if (editable) { selection(ed.state()); if (!matchMedia('(pointer: coarse)').matches) { ed.ed.focus({ preventScroll: true }); const f = ed.ed.firstElementChild; ed.collapse(f.matches('table') ? ed.ed.querySelector('td,th') : f); } }
@@ -1004,7 +1011,7 @@ export async function openWriter(root, pid, opt = {}) {
       ...((() => { const d = window.SavOffice?.driveItem?.(true); return d ? [['cloud-upload', d.label, d.run]] : []; })()), '-', !isLocal ? ['history', t('history'), () => setTab('history', true)] : null, !isLocal ? ['link', t('copy_link'), () => copyText(location.href)] : null] },
     { id: 'edit', items: () => [['undo-2', t('undo'), () => ed.undo()], ['redo-2', t('redo'), () => ed.undo(true)], '-', ['scissors', t('cut'), () => rbClip(true)], ['copy', t('copy'), () => rbClip(false)], ['clipboard-paste', t('paste'), () => pasteFromMenu(false, rbBack)], ['clipboard-type', t('paste_plain'), () => pasteFromMenu(true, rbBack)], '-', ['replace', t('find'), () => setTab('find', true)]] },
     { id: 'insert', node: ins }, { id: 'format', node: fmt },
-    { id: 'view', items: () => [['list-tree', t('outline'), () => toggleLeft()], ['maximize', t('focus'), () => focusMode()], readB ? ['book-open', t('rr_read'), () => toReader()] : null, '-', ...TABS.map(([k, ic]) => [ic, t('tab_' + k), () => setTab(k, true)])] },
+    { id: 'view', items: () => [['panel-left', t('outline'), () => toggleLeft()], ['maximize', t('focus'), () => focusMode()], readB ? ['book-open', t('rr_read'), () => toReader()] : null, '-', ...TABS.map(([k, ic]) => [ic, t('tab_' + k), () => setTab(k, true)])] },
     { id: 'more', items: () => [['volume-2', speaking() ? t('stop_reading') : t('read_aloud'), () => speak()], ['tally-5', t('counts'), () => countsDialog()], ['keyboard', t('shortcuts'), () => shortcuts()], '-', ['settings-2', window.SavOffice.bars.menuLabel(), () => toolsDialog()], ((m) => [m.icon, m.label, m.run])(window.SavOffice.bars.modeItem())] },
   ] }) : null);
   // the classic and the grouped view have their own buttons (SavOffice.bars.choose): laid out again when the view changes

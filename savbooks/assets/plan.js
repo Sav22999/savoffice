@@ -9,6 +9,9 @@
  *                characters × chapters (how many times the text names each one)
  *   in the text  a word selected is linked to a character or a place (it becomes one of its names); while the panel is
  *                open the names are underlined, and the right click on one opens its sheet. Nothing is written in the text.
+ *   suggestions  a word of the text that looks like one of them (a part of the name, as Clara for Clara Neri) or a name
+ *                said again and again that is in no sheet: proposed to be linked (panel, dashed underline, right click);
+ *                the ones refused are kept in plan.no, never suggested again
  * clean_plan() in lib/clean.php checks the same fields with the same limits: keep them in step.
  */
 import { ask, btn, colorField, confirm, dialog, empty, field, h, icon, iconBtn, menuAt, put, sec, segmented, select, toast } from './ui.js';
@@ -17,12 +20,12 @@ import { newId } from './clean.js';
 import { chapters, words } from './book.js';
 import { download, fileName } from './files.js';
 
-export const PLAN = { log: '', theme: '', syn: '', tpl: '', beats: {}, threads: [], chars: [], places: [], scenes: [] };
+export const PLAN = { log: '', theme: '', syn: '', tpl: '', beats: {}, threads: [], chars: [], places: [], scenes: [], no: [] };
 const LIST = { chars: 300, places: 300, threads: 40, scenes: 1000 };
 /** The plan of a book, every field there. */
 export const plan = (s) => {
   const p = s?.plan || {};
-  return { ...PLAN, ...p, beats: p.beats && !Array.isArray(p.beats) ? p.beats : {}, threads: p.threads || [], chars: p.chars || [], places: p.places || [], scenes: p.scenes || [] };
+  return { ...PLAN, ...p, beats: p.beats && !Array.isArray(p.beats) ? p.beats : {}, threads: p.threads || [], chars: p.chars || [], places: p.places || [], scenes: p.scenes || [], no: Array.isArray(p.no) ? p.no : [] };
 };
 /** What the panel last drew (or wrote): a plan changed by someone else, or by undo, is drawn again. */
 export const planSig = (s) => JSON.stringify(plan(s));
@@ -183,6 +186,118 @@ function mentionRe(terms) {
 /** How many times the text of each chapter names it. */
 const mentions = (x, chs) => { const re = mentionRe(termsOf(x)); return chs.map((c) => (re ? (textOf(c).match(re) || []).length : 0)); };
 
+// ------------------------------------------------------------------ names to link, suggested
+
+/** Little words of names that are never a name by themselves (Faro di Sant’Elmo, the Lady of…). */
+const PARTICLES = new Set(['di', 'da', 'del', 'della', 'dello', 'dei', 'degli', 'delle', 'de', 'la', 'lo', 'il', 'le', 'gli', 'un', 'una', 'san', 'santa', 'sant', 'santo', 'signor', 'signora', 'signorina', 'dottor', 'dottore', 'dottoressa', 'zio', 'zia', 'nonno', 'nonna', 'the', 'of', 'van', 'von', 'mr', 'mrs', 'ms', 'dr', 'saint', 'st', 'lady', 'lord', 'sir', 'miss', 'uncle', 'aunt', 'el', 'al', 'dio', 'god']);
+/** A word that starts with a capital letter (with ’ or - inside: Sant’Elmo, Jean-Luc). */
+const CAPITAL = /(?<![\p{L}\p{N}])\p{Lu}[\p{L}\p{M}\p{N}]*(?:[’'-]\p{L}[\p{L}\p{M}\p{N}]*)*/gu;
+let calendar = null;
+/** The months and the days, in both languages: capital in English, never names. */
+const calendarWords = () => (calendar ||= new Set(['it-IT', 'en-GB'].flatMap((l) => [...Array.from({ length: 12 }, (_, m) => new Date(2024, m, 15).toLocaleDateString(l, { month: 'long' })), ...Array.from({ length: 7 }, (_, d) => new Date(2024, 0, 7 + d).toLocaleDateString(l, { weekday: 'long' }))]).map((w) => w.charAt(0).toUpperCase() + w.slice(1))));
+/**
+ * What the text seems to say about the story without being linked: [{ w, n, items: [[kind, item]…] }…]
+ *   a part of the name of a character or a place, said alone (Clara for Clara Neri): items are the ones it can mean;
+ *   a name in the middle of a sentence, three times or more, that is in no sheet (a nickname, someone new): items empty.
+ * Nothing when the story has no character and no place yet (who does not use it is never bothered).
+ */
+export function storySuggestions(W) {
+  const p = P(W), items = [...p.chars.map((x) => ['chars', x]), ...p.places.map((x) => ['places', x])];
+  if (!items.length || !W.ed?.ed) return [];
+  const known = new Set(items.flatMap(([, x]) => termsOf(x))), no = new Set(p.no), knownRe = mentionRe([...known]);
+  // the parts of the names that could be said alone, and whom each can mean
+  const parts = new Map();
+  for (const [kind, x] of items) {
+    for (const w of String(x.name || '').split(/\s+/).map((v) => v.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''))) {
+      if (w.length < 3 || !/^\p{Lu}/u.test(w) || PARTICLES.has(w.toLowerCase()) || known.has(w) || no.has(w)) continue;
+      if (!parts.has(w)) parts.set(w, []);
+      if (!parts.get(w).some(([, y]) => y === x)) parts.get(w).push([kind, x]);
+    }
+  }
+  // one look at the text: the names already linked taken out, then every word with a capital (and where it stands)
+  const all = new Map(), mid = new Map(), lower = new Map();
+  for (const b of W.ed.ed.children) {
+    if (b.matches('.toc,.pb,hr,h1')) continue;
+    const txt = knownRe ? b.textContent.replace(knownRe, (m) => 'x'.repeat(m.length)) : b.textContent;
+    for (const m of txt.matchAll(CAPITAL)) {
+      const w = m[0];
+      all.set(w, (all.get(w) || 0) + 1);
+      const before = txt.slice(Math.max(0, m.index - 3), m.index).trimEnd().slice(-1);
+      if (before && /[\p{Ll}\p{N},;)]/u.test(before)) mid.set(w, (mid.get(w) || 0) + 1);
+    }
+    for (const m of txt.matchAll(/(?<![\p{L}\p{N}])\p{Ll}[\p{L}\p{M}]{2,}/gu)) lower.set(m[0], (lower.get(m[0]) || 0) + 1);
+  }
+  const out = [];
+  for (const [w, who] of parts) if (all.get(w)) out.push({ w, n: all.get(w), items: who });
+  out.sort((a, b) => b.n - a.n);
+  const cal = calendarWords(), fresh = [];
+  for (const [w, n] of mid) {
+    if (n < 3 || w.length < 3 || known.has(w) || no.has(w) || parts.has(w) || cal.has(w) || PARTICLES.has(w.toLowerCase())) continue;
+    if ((lower.get(w.toLowerCase()) || 0) >= n) continue; // a common word written with a capital now and then
+    fresh.push({ w, n: all.get(w) || n, items: [] });
+  }
+  fresh.sort((a, b) => b.n - a.n);
+  return [...out, ...fresh.slice(0, 8)];
+}
+const sugSig = (list) => list.map((x) => x.w + ':' + x.n + ':' + x.items.length).join('|');
+/** Never suggested again (undone with Ctrl+Z, as every change of the story). */
+function refuse(W, w) {
+  save(W, { no: [...P(W).no.filter((v) => v !== w), w].slice(-300) });
+  W.paintMentions?.();
+  toast(t('pl_sug_hidden', { w }), 'neutral');
+}
+/** What to do with a suggestion: link it to the one it means (one button, or a menu when it can mean more), or say no. */
+function sugActions(W, s, small = true) {
+  const link = s.items.length === 1 ? () => linkWord(W, s.items[0][0], s.items[0][1].id, s.w)
+    : s.items.length ? (b, e) => { const r = (e?.currentTarget || b).getBoundingClientRect(); menuAt(r.left, r.bottom, s.items.map(([kind, x]) => [kind === 'chars' ? 'user' : 'map-pin', x.name, () => linkWord(W, kind, x.id, s.w)])); }
+      : () => linkDialog(W, s.w);
+  return [btn(s.items.length > 1 || !s.items.length ? t('pl_sug_link_more') : t('pl_sug_link'), { icon: 'link-2', size: small ? 'sm' : null, appearance: 'outline', onclick: (e) => link(e?.currentTarget, e) }),
+    iconBtn('x', t('pl_sug_no'), () => refuse(W, s.w), { size: 'sm' })];
+}
+/** The card at the top of the Story panel; drawn again when the text changes (W.sugBox). */
+function sugCard(W, st) {
+  const box = h('div.plsug');
+  const fill = (list) => {
+    W.sugShown = sugSig(list);
+    if (!list.length || !W.editable) { box.hidden = true; box.replaceChildren(); return; }
+    box.hidden = false;
+    const n1 = (n) => t(n === 1 ? 'pl_sug_n1' : 'pl_sug_n', { n });
+    const who = (s) => (s.items.length ? '→ ' + s.items.map(([, x]) => x.name).join(t('pl_sug_or')) : t('pl_sug_new'));
+    const shown = st.sugAll ? list : list.slice(0, 3);
+    put(box, h('div.plsugh', icon('lightbulb'), h('b', t('pl_sug')), h('small.muted', String(list.length))),
+      h('p.muted.small', t('pl_sug_t')),
+      shown.map((s) => h('div.plsugr', h('div.plsugw', h('button.plsugb', { type: 'button', title: t('pl_sug_find'), onclick: () => findWord(W, s.w) }, s.w), h('small.muted', `${n1(s.n)} · ${who(s)}`)), h('div.plsuga', sugActions(W, s)))),
+      list.length > 3 ? btn(st.sugAll ? t('pl_sug_less') : t('pl_sug_more', { n: list.length - 3 }), { size: 'sm', appearance: 'ghost', onclick: () => { st.sugAll = !st.sugAll; fill(W.storySug || []); } }) : null);
+  };
+  box.fill = fill;
+  fill(W.storySug ||= storySuggestions(W));
+  return box;
+}
+/** The first time the text says the word, selected (the next one each time it is pressed again). */
+function findWord(W, w) {
+  W.ed.scan?.();
+  const edge = (n, i) => i < 0 || i >= n.nodeValue.length || !/[\p{L}\p{N}]/u.test(n.nodeValue[i]);
+  const all = (W.ed.find(w, { matchCase: true }) || []).filter((r) => r.startContainer.nodeType !== 3 || (edge(r.startContainer, r.startOffset - 1) && edge(r.endContainer, r.endOffset)));
+  if (!all.length) return;
+  const sel = getSelection(), cur = sel.rangeCount ? sel.getRangeAt(0) : null;
+  const r = (cur && all.find((x) => x.compareBoundaryPoints(Range.START_TO_START, cur) > 0)) || all[0];
+  r.startContainer.parentElement?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  sel.removeAllRanges(); sel.addRange(r);
+}
+/** The suggestion whose word is where the range starts (for the right click). */
+function sugAt(W, r) {
+  const list = W.storySug || [];
+  if (!list.length || !r || r.startContainer.nodeType !== 3) return null;
+  const txt = r.startContainer.nodeValue, off = r.startOffset;
+  for (const s of list) {
+    for (let i = txt.indexOf(s.w); i >= 0; i = txt.indexOf(s.w, i + 1)) {
+      const edge = (c) => !c || !/[\p{L}\p{N}]/u.test(c);
+      if (i <= off && off <= i + s.w.length && edge(txt[i - 1]) && edge(txt[i + s.w.length])) return s;
+    }
+  }
+  return null;
+}
+
 // ------------------------------------------------------------------ small pieces
 
 const avatar = (c, size = 28) => h('sav-avatar.plav', { label: c?.name || '?', title: c?.name || '', style: `--size:${size}px;--sav-avatar-size:${size}px;background:${c?.color || '#5f6660'};color:#fff;border-radius:50%` });
@@ -252,7 +367,8 @@ export function storyPanel(W) {
     const tabs = h('sav-tabs.pltabs', { active: st.tab }, [['chars', t('pl_chars')], ['plot', t('pl_plot')], ['scenes', t('pl_scenes')], ['places', t('pl_places')]].map(([k, l]) => h('sav-tab', { name: k, label: l }, h('div.stack.pltab'))));
     for (const at of tabs.querySelectorAll('.pltab')) if (at.parentElement.getAttribute('name') === st.tab) fill(at, st.tab);
     tabs.addEventListener('sav-tab-show', (e) => { if (e.target !== tabs) return; st.tab = e.detail.name; const at = tabs.querySelector(`sav-tab[name="${st.tab}"] > .pltab`); if (at && !at.firstChild) fill(at, st.tab); });
-    put(box, h('div.plbar', btn(t('pl_board'), { icon: 'columns-3', size: 'sm', block: true, onclick: () => boardDialog(W) })), tabs);
+    W.sugBox = ro ? null : sugCard(W, st);
+    put(box, h('div.plbar', btn(t('pl_board'), { icon: 'columns-3', size: 'sm', block: true, onclick: () => boardDialog(W) })), W.sugBox, tabs);
     queueMicrotask(() => paintMentions(W));
   };
   W.planDraw = draw;
@@ -552,6 +668,7 @@ const at = (nodes, p, end) => { for (let k = nodes.length - 1; k >= 0; k--) if (
 export function paintMentions(W) {
   if (!window.CSS?.highlights) return;
   const p = W.tab === 'story' ? P(W) : null, re = p && mentionRe([...new Set([...p.chars, ...p.places].flatMap(termsOf))]);
+  paintRe(W, 'sb-story-sug', p && W.editable && mentionRe((W.storySug || []).map((x) => x.w)));
   if (!re) { CSS.highlights.delete('sb-story'); return; }
   const ranges = [];
   for (const b of W.ed.ed.children) {
@@ -563,6 +680,30 @@ export function paintMentions(W) {
     for (const m of txt.matchAll(re)) { const r = document.createRange(); r.setStart(...at(nodes, m.index, false)); r.setEnd(...at(nodes, m.index + m[0].length, true)); ranges.push(r); }
   }
   CSS.highlights.set('sb-story', new Highlight(...ranges));
+}
+/** The words of a pattern, as a CSS highlight (none without a pattern). */
+function paintRe(W, name, re) {
+  if (!re) { CSS.highlights.delete(name); return; }
+  const ranges = [];
+  for (const b of W.ed.ed.children) {
+    if (b.matches('.toc,.pb,hr,h1') || ranges.length > 3000) continue;
+    const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nodes = [];
+    let txt = '';
+    for (let n = w.nextNode(); n; n = w.nextNode()) { nodes.push([n, txt.length]); txt += n.nodeValue; }
+    if (txt) for (const m of txt.matchAll(re)) { const r = document.createRange(); r.setStart(...at(nodes, m.index, false)); r.setEnd(...at(nodes, m.index + m[0].length, true)); ranges.push(r); }
+  }
+  CSS.highlights.set(name, new Highlight(...ranges));
+}
+/**
+ * The text changed (or the story): the suggestions are looked for again, the count on the Story button, the card and
+ * the dashed underlines follow. Returns how many there are.
+ */
+export function refreshSuggestions(W) {
+  const list = W.editable ? storySuggestions(W) : [];
+  const changed = sugSig(list) !== W.sugShown;
+  W.storySug = list;
+  if (changed && W.sugBox?.isConnected) W.sugBox.fill(list);
+  return list.length;
 }
 /** The character or place whose name is where the range starts. */
 export function storyAt(W, r) {
@@ -579,10 +720,19 @@ export function storyAt(W, r) {
   }
   return null;
 }
+/** Whether the right click there has items of the story: a name linked, or (panel open) a name suggested. */
+export const storyHere = (W, r) => !!(storyAt(W, r) || (W.tab === 'story' && W.editable && sugAt(W, r)));
 /** The items of the right click on the text: the sheet of the name there, and linking the words selected to the story. */
 export function storyItems(W, words, range) {
   const out = [], hit = storyAt(W, range), w = (words || '').trim().replace(/\s+/g, ' ');
   if (hit) out.push([hit.kind === 'chars' ? 'user' : 'map-pin', t('pl_open_x', { name: hit.x.name }), () => (hit.kind === 'chars' ? charDialog : placeDialog)(W, hit.x.id)]);
+  const sug = !hit && W.tab === 'story' && W.editable && (!w || w === sugAt(W, range)?.w) ? sugAt(W, range) : null;
+  if (sug) {
+    for (const [kind, x] of sug.items) out.push([kind === 'chars' ? 'user' : 'map-pin', t('pl_sug_link_to', { w: sug.w, name: x.name }), () => linkWord(W, kind, x.id, sug.w)]);
+    if (!sug.items.length) out.push(['link-2', t('pl_link'), () => linkDialog(W, sug.w)]);
+    out.push(['x', t('pl_sug_no_x', { w: sug.w }), () => refuse(W, sug.w)]);
+    return out;
+  }
   if (W.editable && w.length >= 2 && w.length <= 60 && !/[\n,;]/.test(words.trim())) out.push(['link-2', t('pl_link'), () => linkDialog(W, w)]);
   return out;
 }

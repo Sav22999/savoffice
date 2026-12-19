@@ -40,6 +40,17 @@ The word becomes one of the names of that character (you find it in **Also calle
 
 While the Story panel is open the names of characters and places are underlined with dots in the text; the right click on one of them shows **Open “Elena”**, which opens their sheet.
 
+### Names to link
+
+When the text uses a name the story does not know yet, SavBooks suggests it. The number on the **Story** button says how many there are, and at the top of the panel you find **Names to link**. In the text those names have a dashed underline. It suggests:
+
+- a part of the name of a character or a place used on its own, like “Clara” for **Clara Neri**;
+- a name with a capital letter said at least three times in the middle of a sentence that is in no sheet, like a nickname or a new character.
+
+Press **Link** to add it to the names of that character (**Link to…** when it can mean more than one, or when it is new). Press [[icon:x]] when it is not a name to link: it will not be suggested again, and [[key:Mod+Z]] brings it back. Press the name to find it in the text. The right click on the underlined word has the same choices.
+
+Suggestions appear only once the story has at least one character or place.
+
 ## Plot
 
 - **The idea**: the **Logline** (the story in one sentence), the **Theme** and the **Synopsis**, ending included.

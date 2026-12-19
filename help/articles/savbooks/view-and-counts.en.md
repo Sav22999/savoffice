@@ -8,7 +8,7 @@ keywords: view, zoom, pages, continuous, rulers, paragraph marks, focus, word co
 
 The status bar at the bottom of an open book holds the view and the counts.
 
-[[bar:icon:library,|,icon:file,icon:whole-word,icon:text-cursor-input,|,focus,fit,zoom-in]]
+[[bar:icon:panel-left,|,icon:file,icon:whole-word,icon:text-cursor-input,|,focus,fit,zoom-in]]
 
 ## Pages or continuous text
 

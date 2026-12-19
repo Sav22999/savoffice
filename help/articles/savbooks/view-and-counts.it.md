@@ -8,7 +8,7 @@ keywords: vista, zoom, pagine, continuo, righelli, segni di paragrafo, concentra
 
 La barra di stato in fondo a un libro aperto contiene la vista e i conteggi.
 
-[[bar:icon:library,|,icon:file,icon:whole-word,icon:text-cursor-input,|,focus,fit,zoom-in]]
+[[bar:icon:panel-left,|,icon:file,icon:whole-word,icon:text-cursor-input,|,focus,fit,zoom-in]]
 
 ## Pagine o testo continuo
 

@@ -147,7 +147,7 @@ sav-menu-item.over, sav-tree-item.over { outline: 2px dashed var(--sav-color-pri
 [data-ui=grip] { position: absolute; width: 18px; height: 18px; margin: -11px 0 0 -11px; border-radius: 50%; background: #d85a30; border: 3px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .35); cursor: nwse-resize; touch-action: none; }
 /* while a picture is resized: its width, live, next to the handle */
 [data-ui=grip].live::after { content: attr(data-w) "%"; position: absolute; left: 18px; top: 18px; padding: .15rem .45rem; border-radius: 6px; background: #1c1c1c; color: #fff; font: 600 12px/1.3 var(--sav-font, system-ui); white-space: nowrap; pointer-events: none; }
-::highlight(sb-find) { background: #ffe58a; color: #222; } ::highlight(sb-find-now) { background: #f7a35c; color: #111; } ::highlight(sb-comment) { background: #ffefb8; } ::highlight(sb-story) { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: #8a2346; text-decoration-thickness: 2px; text-underline-offset: 3px; } ::highlight(sb-note) { background: #d8ecff; }
+::highlight(sb-find) { background: #ffe58a; color: #222; } ::highlight(sb-find-now) { background: #f7a35c; color: #111; } ::highlight(sb-comment) { background: #ffefb8; } ::highlight(sb-story) { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: #8a2346; text-decoration-thickness: 2px; text-underline-offset: 3px; } ::highlight(sb-story-sug) { text-decoration-line: underline; text-decoration-style: dashed; text-decoration-color: #c08a2a; text-decoration-thickness: 1.5px; text-underline-offset: 3px; } ::highlight(sb-note) { background: #d8ecff; }
 .focusing .etop, .focusing .fmt, .focusing .eleft, .focusing .epanel, .focusing .rail, .focusing .ebottom, .focusing .ruler { display: none !important; }
 
 /* dialogs */
@@ -359,3 +359,16 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
 .crop-h[data-k=sw] { left: 0; top: 100%; cursor: nesw-resize; } .crop-h[data-k=w] { left: 0; top: 50%; cursor: ew-resize; }
 @media (pointer: coarse) { .crop-h { width: 24px; height: 24px; margin: -12px 0 0 -12px; } }
 .crop-bar { justify-content: space-between; align-items: end; gap: .6rem; } .crop-size { font-variant-numeric: tabular-nums; font-size: .85rem; }
+
+/* Story panel: the names the text seems to use, to link */
+.plsug { border: 1px solid color-mix(in srgb, var(--sav-color-warning) 45%, var(--sav-color-border)); background: color-mix(in srgb, var(--sav-color-warning) 9%, var(--sav-color-surface)); border-radius: .6rem; padding: .55rem .65rem; display: grid; gap: .35rem; }
+.plsugh { display: flex; align-items: center; gap: .4rem; }
+.plsugh sav-icon, .plsugh svg { color: color-mix(in srgb, var(--sav-color-warning) 75%, var(--sav-color-text)); flex: none; }
+.plsugh small { margin-left: auto; }
+.plsug > p { margin: 0; }
+.plsugr { display: flex; align-items: center; gap: .4rem; padding: .25rem 0; border-top: 1px solid color-mix(in srgb, var(--sav-color-warning) 25%, var(--sav-color-border)); }
+.plsugw { flex: 1; min-width: 0; display: grid; }
+.plsugw small { overflow-wrap: anywhere; }
+.plsugb { all: unset; cursor: pointer; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline dashed #c08a2a; text-underline-offset: 3px; }
+.plsugb:focus-visible { outline: 2px solid var(--sav-color-primary); border-radius: 3px; }
+.plsuga { display: flex; align-items: center; gap: .15rem; flex: none; }

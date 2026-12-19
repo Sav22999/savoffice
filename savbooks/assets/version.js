@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.39';
+export const VERSION = '1.1.40';
 
 export const CHANGES = [
+  {
+    v: '1.1.40', date: '2026-12-19', items: [
+      ['Story: SavBooks suggests the names to link, a part of a name said alone (Clara for Clara Neri) or a name said again and again that is in no sheet: their number on the Story button, a card on top of the panel, a dashed underline and the right click, to Link them or say no (never suggested again); the Chapters button has the icon of the left panel and is lit while the panel is open, as in the other apps', 'Storia: SavBooks suggerisce i nomi da collegare, una parte di un nome usata da sola (Clara per Clara Neri) o un nome ripetuto che non è in nessuna scheda: il loro numero sul pulsante Storia, un riquadro in cima al pannello, una sottolineatura a trattini e il clic destro, per collegarli o scartarli (non tornano più); il pulsante Capitoli ha l’icona del pannello a sinistra ed è acceso mentre il pannello è aperto, come nelle altre app'],
+    ],
+  },
   {
     v: '1.1.39', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Duplicate», «Move to the trash», «Empty the trash»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («e l’», «informativa sulla privacy», «Invia il link»…)'],

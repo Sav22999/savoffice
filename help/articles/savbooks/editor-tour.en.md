@@ -34,7 +34,7 @@ Paragraph style, typeface, size, bold and the rest: see [Write and format](help:
 
 ## The chapters, on the left
 
-The **Chapters** panel lists the chapters with the words of each: press a chapter to go there, drag it to move it. It opens and closes with [[icon:library|Chapters]] in the status bar. See [Chapters](help:savbooks/chapters).
+The **Chapters** panel lists the chapters with the words of each: press a chapter to go there, drag it to move it. It opens and closes with [[icon:panel-left|Chapters]] in the status bar. See [Chapters](help:savbooks/chapters).
 
 ## The panels, on the right
 
@@ -42,9 +42,9 @@ The column on the right opens the panels: [[icon:book-open|Book]], [[icon:shapes
 
 ## The status bar
 
-[[bar:icon:library,|,icon:file,icon:whole-word,icon:text-cursor-input,|,focus,fit,zoom-in]]
+[[bar:icon:panel-left,|,icon:file,icon:whole-word,icon:text-cursor-input,|,focus,fit,zoom-in]]
 
-- [[icon:library|Chapters]]: shows or hides the chapters panel.
+- [[icon:panel-left|Chapters]]: shows or hides the chapters panel.
 - **Page 3 of 40**: press it to choose **Pages** or **Continuous text**, and to show the **Rulers** and the **Paragraph marks**.
 - The **Words**: press them for [[icon:tally-5|Count and readability]].
 - **INS** / **OVR**: insert or overwrite (like the Insert key).
@@ -56,4 +56,4 @@ See [View, zoom and counts](help:savbooks/view-and-counts). Which buttons each b
 
 ![An open book on a phone](shot:savbooks/1.jpg "On a phone the panels are in the bar at the bottom: Book, Elements, Format, Page and More")
 
-On a phone the book opens as **Continuous text**, the chapters open from [[icon:library|Chapters]] and the panels are in the bar at the bottom (**Book**, **Elements**, **Format**, **Page** and **More**). [[download]], [[undo]] and [[redo]] are in the [[more]] menu. See [Phone, tablet and offline](help:savbooks/phone-and-offline).
+On a phone the book opens as **Continuous text**, the chapters open from [[icon:panel-left|Chapters]] and the panels are in the bar at the bottom (**Book**, **Elements**, **Format**, **Page** and **More**). [[download]], [[undo]] and [[redo]] are in the [[more]] menu. See [Phone, tablet and offline](help:savbooks/phone-and-offline).

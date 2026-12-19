@@ -12,7 +12,7 @@ In SavBooks un capitolo è semplicemente un **Titolo 1** e tutto quello che lo s
 
 ## Il pannello Capitoli
 
-È a sinistra del libro aperto. Lo mostri o nascondi con [[icon:library|Capitoli]] nella barra di stato (sul computer scegli se si apre da solo in [[menu:Impostazioni > Editor > Mostra la struttura]]).
+È a sinistra del libro aperto. Lo mostri o nascondi con [[icon:panel-left|Capitoli]] nella barra di stato (sul computer scegli se si apre da solo in [[menu:Impostazioni > Editor > Mostra la struttura]]).
 
 Ogni riga mostra il numero del capitolo, il titolo e quante parole ha. In fondo leggi il totale, per esempio **4 capitoli · 266 parole**.
 

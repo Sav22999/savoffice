@@ -34,7 +34,7 @@ Stile del paragrafo, carattere, dimensione, grassetto e il resto: vedi [Scrivere
 
 ## I capitoli, a sinistra
 
-Il pannello **Capitoli** elenca i capitoli con le parole di ognuno: premi un capitolo per andarci, trascinalo per spostarlo. Si apre e chiude con [[icon:library|Capitoli]] nella barra di stato. Vedi [I capitoli](help:savbooks/chapters).
+Il pannello **Capitoli** elenca i capitoli con le parole di ognuno: premi un capitolo per andarci, trascinalo per spostarlo. Si apre e chiude con [[icon:panel-left|Capitoli]] nella barra di stato. Vedi [I capitoli](help:savbooks/chapters).
 
 ## I pannelli, a destra
 
@@ -42,9 +42,9 @@ La colonna a destra apre i pannelli: [[icon:book-open|Libro]], [[icon:shapes|Ele
 
 ## La barra di stato
 
-[[bar:icon:library,|,icon:file,icon:whole-word,icon:text-cursor-input,|,focus,fit,zoom-in]]
+[[bar:icon:panel-left,|,icon:file,icon:whole-word,icon:text-cursor-input,|,focus,fit,zoom-in]]
 
-- [[icon:library|Capitoli]]: mostra o nasconde il pannello dei capitoli.
+- [[icon:panel-left|Capitoli]]: mostra o nasconde il pannello dei capitoli.
 - **Pagina 3 di 40**: premilo per scegliere **Pagine** o **Testo continuo**, e per mostrare i **Righelli** e i **Segni di paragrafo**.
 - Le **Parole**: premile per [[icon:tally-5|Conteggio e leggibilità]].
 - **INS** / **SSC**: inserimento o sovrascrittura (come il tasto Ins).
@@ -56,4 +56,4 @@ Vedi [Vista, zoom e conteggi](help:savbooks/view-and-counts). Quali pulsanti ten
 
 ![Un libro aperto sul telefono](shot:savbooks/1.jpg "Sul telefono i pannelli sono nella barra in basso: Libro, Elementi, Formato, Pagina e Altro")
 
-Sul telefono il libro si apre come **Testo continuo**, i capitoli si aprono da [[icon:library|Capitoli]] e i pannelli sono nella barra in basso (**Libro**, **Elementi**, **Formato**, **Pagina** e **Altro**). [[download]], [[undo]] e [[redo]] sono nel menu [[more]]. Vedi [Telefono, tablet e offline](help:savbooks/phone-and-offline).
+Sul telefono il libro si apre come **Testo continuo**, i capitoli si aprono da [[icon:panel-left|Capitoli]] e i pannelli sono nella barra in basso (**Libro**, **Elementi**, **Formato**, **Pagina** e **Altro**). [[download]], [[undo]] e [[redo]] sono nel menu [[more]]. Vedi [Telefono, tablet e offline](help:savbooks/phone-and-offline).

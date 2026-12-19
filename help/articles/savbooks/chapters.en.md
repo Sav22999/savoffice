@@ -12,7 +12,7 @@ In SavBooks a chapter is simply a **Heading 1** and everything after it, up to t
 
 ## The Chapters panel
 
-It is on the left of the open book. Show or hide it with [[icon:library|Chapters]] in the status bar (on a computer you choose whether it opens by itself in [[menu:Settings > Editor > Show the outline]]).
+It is on the left of the open book. Show or hide it with [[icon:panel-left|Chapters]] in the status bar (on a computer you choose whether it opens by itself in [[menu:Settings > Editor > Show the outline]]).
 
 Each row shows the number of the chapter, its title and how many words it has. At the bottom you read the total, for example **4 chapters · 266 words**.
 

@@ -283,12 +283,14 @@ function clean_plan($p): ?array
         $one = ['n' => $text($b['n'] ?? '', 2000), 'ch' => valid_block_id($b['ch'] ?? null) ? $b['ch'] : ''];
         if ($one['n'] !== '' || $one['ch'] !== '') $beats[$k] = $one;
     }
+    // the names never to suggest again for linking (refused in the Story panel)
+    $no = array_values(array_unique(array_filter(array_map(fn($v) => $line($v, 80), array_slice(is_array($p['no'] ?? null) ? array_values($p['no']) : [], -300)), fn($v) => $v !== '')));
     $out = [
         'log' => $line($p['log'] ?? '', 300), 'theme' => $line($p['theme'] ?? '', 300), 'syn' => $text($p['syn'] ?? '', 8000),
         'tpl' => in_array($p['tpl'] ?? '', PLAN_TEMPLATES, true) ? $p['tpl'] : '',
-        'beats' => (object)$beats, 'threads' => $threads, 'chars' => $chars, 'places' => $places, 'scenes' => $scenes,
+        'beats' => (object)$beats, 'threads' => $threads, 'chars' => $chars, 'places' => $places, 'scenes' => $scenes, 'no' => $no,
     ];
-    return $out['log'] === '' && $out['theme'] === '' && $out['syn'] === '' && $out['tpl'] === '' && !$beats && !$threads && !$chars && !$places && !$scenes ? null : $out;
+    return $out['log'] === '' && $out['theme'] === '' && $out['syn'] === '' && $out['tpl'] === '' && !$beats && !$threads && !$chars && !$places && !$scenes && !$no ? null : $out;
 }
 
 function clean_settings($s): array
