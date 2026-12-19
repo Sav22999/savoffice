@@ -12,7 +12,7 @@ import { pickDevice, pickDrive, pickFolder } from './files.js';
 
 const PLACES = [['compress', 'shrink', 'nav_compress', '#/'], ['recent', 'clock', 'nav_recent', '#/recent'], ['history', 'history', 'nav_history', '#/history'], ['pdf', 'file-type', 'nav_pdfs', '#/history/pdf'], ['image', 'image', 'nav_images', '#/history/image'], ['video', 'film', 'nav_videos', '#/history/video'], ['audio', 'audio-lines', 'nav_audio', '#/history/audio'], ['document', 'file-text', 'nav_documents', '#/history/document']];
 /** The places of the side, in their own order: which are pinned and in which order is chosen in Settings (SavOffice.home). */
-export const sections = () => PLACES.map(([id, ic, k, to]) => ({ id, icon: ic, label: t(k), to, keep: id === 'compress' || null }));
+export const sections = () => PLACES.map(([id, ic, k, to]) => ({ id, icon: ic, label: t(k), to, keep: id === 'compress' || null, off: id === 'recent' || null })); // Recent unpinned until chosen, as in every app but SavDrive
 let offHome = null; // the listener of the frame on screen (savoffice-home): one at a time
 const COUNT = { history: 'all', pdf: 'pdf', image: 'image', video: 'video', audio: 'audio', document: 'document' };
 /** As in SavDocuments: 5,1 MB di 524 MB */
