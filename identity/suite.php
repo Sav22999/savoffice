@@ -516,16 +516,26 @@ function suite_first_verify(int $uid): void
  *
  * Passkeys (Touch ID, the iCloud Keychain) work only in the browsers Apple allows, not inside SavOffice for Mac. So the
  * app can sign in in the browser and get the session back:
- *   1. the app opens  <SavSchedules>/api/?r=auth.handoff&n=<nonce>  in the browser (the nonce: random, known only to it);
- *   2. signed in there already: a code for one use (SUITE_HANDOFF_MINUTES) is made and the page opens
- *      savoffice://signed-in?code=…&n=…  (the app); not signed in: off to SavAccount, and back here when it is done (a new
- *      account, or one to join to SavAccount, is confirmed on the way on a page of SavOffice: ../signin.php);
+ *   1. the app opens  /signin.php?n=<nonce>  in the browser (the nonce: random, known only to it), which goes on to
+ *      <SavSchedules>/api/?r=auth.handoff&n=<nonce>  (older apps open that one directly);
+ *   2. signed in there already: a code for one use (SUITE_HANDOFF_MINUTES) is made and the browser goes back to
+ *      /signin.php?handoff=ready, which opens  savoffice://signed-in?code=…&n=…  (the app); not signed in: off to SavAccount,
+ *      and back here when it is done (a new account, or one to join to SavAccount, is confirmed on the way on that same page);
  *   3. the app sends the code and its nonce to  auth.handoff.redeem  and gets a session of its own (its own cookie).
- * The session itself never travels: only the code, which works once, for minutes, with the nonce of who asked for it.
+ * The session itself never travels: only the code, which works once, for minutes, with the nonce of who asked for it. It
+ * goes to ../signin.php in a cookie of that page alone (SUITE_HANDOFF_DONE), never in an address. Every page the browser
+ * shows is a page of SavOffice (../signin.php), never one of SavSchedules, which only keeps the accounts.
  * Called by the API of SavSchedules (the owner of the accounts): it uses its db(), t(), current_user(), body()…
  */
 const SUITE_HANDOFF_COOKIE = 'savoffice_handoff';
+const SUITE_HANDOFF_DONE = 'savoffice_handoff_done'; // "<code>.<nonce>", read once by ../signin.php
 const SUITE_HANDOFF_MINUTES = 3;
+
+/** The page of SavOffice for signing in in the browser: /signin.php, next to the folders of the apps. */
+function suite_signin_page(): string
+{
+    return rtrim(dirname(rtrim(app_base_path(), '/')), '/') . '/signin.php';
+}
 
 function suite_handoff_install(): void
 {
@@ -557,14 +567,15 @@ function suite_handoff(callable $savStart, bool $savEnabled): void
         db()->prepare('INSERT INTO ' . t('handoffs') . ' (code_hash, user_id, nonce, created_at, expires_at) VALUES (?,?,?,?,?)')
             ->execute([hash('sha256', $code), (int)$u['id'], $n, now_utc(), gmdate('Y-m-d H:i:s', time() + SUITE_HANDOFF_MINUTES * 60)]);
         $cookie('', time() - 3600);
-        suite_handoff_page('ready', 'savoffice://signed-in?code=' . $code . '&n=' . $n);
+        setcookie(SUITE_HANDOFF_DONE, $code . '.' . $n, ['expires' => time() + SUITE_HANDOFF_MINUTES * 60, 'path' => suite_signin_page(), 'secure' => is_https(), 'httponly' => true, 'samesite' => 'Lax']);
+        suite_handoff_page('ready');
     }
     $sav = (string)($_GET['sav'] ?? '');
     if ($sav === 'signup' || $sav === 'link') {
         // a new account, or one to join: the question is asked on a page of SavOffice (../signin.php), never inside
         // one app (it used to open SavSchedules, as if the sign-in had led there); once answered it comes back here
         header('Cache-Control: no-store');
-        header('Location: ' . rtrim(dirname(rtrim(app_base_path(), '/')), '/') . '/signin.php?sav=' . $sav, true, 302);
+        header('Location: ' . suite_signin_page() . '?sav=' . $sav, true, 302);
         exit;
     }
     if ($sav !== '' && $sav !== 'in') suite_handoff_page($sav === 'cancelled' ? 'cancelled' : 'failed');
@@ -594,33 +605,12 @@ function suite_handoff_redeem(): void
     send_json(['ok' => true, 'csrf' => $csrf]);
 }
 
-/** The page of the browser: open SavOffice, finish the sign-in in the app, or what went wrong. */
-function suite_handoff_page(string $state, string $link = ''): void
+/** How it went, on the page of SavOffice (../signin.php): ready (it opens SavOffice), cancelled, expired or failed. */
+function suite_handoff_page(string $state): void
 {
-    $it = stripos((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''), 'it') === 0;
-    $L = fn(string $i, string $e) => htmlspecialchars($it ? $i : $e, ENT_QUOTES, 'UTF-8');
-    $retry = htmlspecialchars(app_base_path() . 'api/?r=auth.handoff', ENT_QUOTES, 'UTF-8');
-    $href = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
-    $texts = [
-        'ready' => [$L('Accesso fatto', 'Signed in'), $L('Torna a SavOffice: sei dentro in tutte le app. Puoi chiudere questa scheda.', 'Go back to SavOffice: you are in every app. You can close this tab.'), $L('Apri SavOffice', 'Open SavOffice')],
-        'cancelled' => [$L('Accesso annullato', 'Sign-in cancelled'), $L('Puoi riprovare quando vuoi.', 'You can try again whenever you like.'), ''],
-        'expired' => [$L('Richiesta scaduta', 'Request expired'), $L('Torna a SavOffice e premi di nuovo «Accedi con SavAccount».', 'Go back to SavOffice and press “Sign in with SavAccount” again.'), ''],
-        'failed' => [$L('Non è riuscito', 'It did not work'), $L('Riprova tra poco.', 'Try again in a moment.'), ''],
-    ][$state] ?? [$L('Non è riuscito', 'It did not work'), '', ''];
-    http_response_code($state === 'expired' ? 410 : 200);
-    header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
     header('Referrer-Policy: no-referrer');
-    header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
-    $go = $state === 'ready' ? '<meta http-equiv="refresh" content="0;url=' . $href . '">' : '';
-    $main = $texts[2] !== '' ? '<a class="b" href="' . $href . '">' . $texts[2] . '</a>' : '';
-    $again = in_array($state, ['cancelled', 'failed'], true) ? '<a class="b" href="' . $retry . '">' . $L('Riprova', 'Try again') . '</a>' : '';
-    echo '<!doctype html><html lang="' . ($it ? 'it' : 'en') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' . $go
-        . '<title>SavOffice</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 -apple-system,system-ui,sans-serif;background:light-dark(#f6f4f9,#121016);color:light-dark(#1b1724,#ece8f3)}'
-        . 'main{width:min(26rem,calc(100% - 2rem));padding:2rem;border-radius:20px;background:light-dark(#fff,#1b1820);box-shadow:0 18px 40px rgb(30 20 50/.12);text-align:center}'
-        . 'img{width:56px;height:56px}h1{font-size:1.4rem;margin:.6rem 0 .3rem}p{margin:0 0 1.2rem;color:light-dark(#625b70,#a39cb0)}'
-        . '.b{display:block;margin:.5rem 0 0;padding:.8rem 1rem;border-radius:12px;background:#6a3fe0;color:#fff;text-decoration:none;font-weight:600}.b.o{background:none;color:inherit;border:1px solid light-dark(#e2ddea,#2f2a37)}</style></head>'
-        . '<body><main><img src="/icons/favicon.svg" alt=""><h1>' . $texts[0] . '</h1><p>' . $texts[1] . '</p>' . $main . $again . '</main></body></html>';
+    header('Location: ' . suite_signin_page() . '?handoff=' . (in_array($state, ['ready', 'cancelled', 'expired', 'failed'], true) ? $state : 'failed'), true, 302);
     exit;
 }
 

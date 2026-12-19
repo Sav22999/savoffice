@@ -229,7 +229,7 @@ function openSignin(mode = 'signin') {
 
 /*
  * SavAccount in the browser: passkeys (Touch ID, the iCloud Keychain) work only in the browsers Apple allows, not here.
- * The browser opens the page of the suite that signs in (with SavAccount when needed) and then opens
+ * The browser opens the page of SavOffice that signs in (/signin.php, with SavAccount when needed) and then opens
  * savoffice://signed-in?code=…&n=… : a code for one use, for minutes, given only with the nonce made here.
  * The Toolbox exchanges it for a session of its own (../../identity/suite.php, auth.handoff / auth.handoff.redeem),
  * which session-sync.js gives to every app.
@@ -240,7 +240,7 @@ const handoffWaiting = () => !!handoff && !handoff.error && Date.now() - handoff
 
 function signinBrowser() {
   handoff = { nonce: crypto.randomBytes(16).toString('hex'), at: Date.now(), error: null };
-  shell.openExternal(`${ACCOUNT_API}?r=auth.handoff&n=${handoff.nonce}`);
+  shell.openExternal(`${ORIGIN}/signin.php?n=${handoff.nonce}`); // a page of SavOffice, which goes on to auth.handoff
   store.changed();
 }
 
