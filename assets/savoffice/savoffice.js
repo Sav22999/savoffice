@@ -776,7 +776,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       .then((r) => (r.ok ? r.json() : null)).then((d) => (d?.ok ? d.link : undefined)).catch(() => undefined));
   const linkKey = () => (exp ? appId + ':' + exp.key : '');
   /** The extension of the files each app writes as its own. */
-  const OWN_EXT = { savdocuments: 'savdoc', savspreadsheets: 'savspr', savpresentations: 'savpre', savbooks: 'savboo', savwhiteboard: 'savwhi', savnotes: 'savnot', savdiagrams: 'savdia', savscores: 'savsco', savpdfs: 'pdf', savtasks: 'savtas', savcalendar: 'savcal' };
+  const OWN_EXT = { savdocuments: 'savdoc', savspreadsheets: 'savspr', savpresentations: 'savpre', savbooks: 'savboo', savwhiteboard: 'savwhi', savnotes: 'savnot', savdiagrams: 'savdia', savscores: 'savsco', savpdfs: 'pdf', savtasks: 'savtas', savcalendar: 'savcal', savsplits: 'savspl', savforms: 'savfor', savschedules: 'savsch' };
   const extOf = (n) => (/\.([a-z0-9]+)$/i.exec(n || '')?.[1] || '').toLowerCase();
   const appName = () => APPS.find((a) => a[0] === appId)?.[1] || 'SavOffice';
   /**
@@ -833,8 +833,9 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
    * What a file holds, as a hash (links of version 2): the files of SavOffice are ZIPs whose entries carry the time they
    * were made, and some of them the moment of the export inside their JSON ("exported": SavWhiteboard, SavNotebooks,
    * SavDiagrams), so the hash is of the entries as they read, without that moment: the same document makes the same hash,
-   * and a document saved again without changes is not sent again (nor seen as changed in SavDrive). Any other file: its
-   * bytes. '' when the browser cannot hash.
+   * and a document saved again without changes is not sent again (nor seen as changed in SavDrive). A file that is JSON
+   * alone (SavSplits: .savspl) with that moment in it: its JSON without it ('z…' as well: the only mark the links kept with
+   * the account take, link.set). Any other file: its bytes. '' when the browser cannot hash.
    */
   async function fileHash(blob) {
     try {
@@ -845,6 +846,12 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
         // an iCalendar file (.ics) carries the moment it was written on every event (DTSTAMP): left out
         const head = new TextDecoder().decode(b.subarray(0, 64));
         if (/^\uFEFF?\s*BEGIN:VCALENDAR/i.test(head)) return 'c' + await hex(new TextEncoder().encode(new TextDecoder().decode(b).replace(/^DTSTAMP[:;][^\r\n]*(\r?\n[ \t][^\r\n]*)*\r?\n/gim, '')));
+        // a file that is JSON alone with the moment of its export in it (SavSplits: .savspl): left out, as inside the ZIPs
+        if (/^\uFEFF?\s*\{/.test(head) && b.length < 20e6) {
+          let j = null;
+          try { j = JSON.parse(new TextDecoder().decode(b).replace(/^\uFEFF/, '')); } catch { /* not JSON: its bytes */ }
+          if (j && typeof j === 'object' && !Array.isArray(j) && 'exported' in j) { delete j.exported; return 'z' + await hex(new TextEncoder().encode(JSON.stringify(j))); }
+        }
         return await hex(b);
       }
       const parts = [], dec = new TextDecoder(), enc = new TextEncoder();
@@ -871,7 +878,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   async function sameFile(link, blob, h) {
     if (!link || !h) return false;
     if ((link.next && link.next === h) || (link.also && link.also === h)) return true;
-    if (link.v === 2) return link.h === h;
+    // a hash of another kind than the one made now (a JSON file linked before its hash left the moment of export out): its bytes
+    if (link.v === 2) return link.h === h || (!!link.h && (link.h[0] === 'z') !== (h[0] === 'z') && link.h === await oldHash(blob));
     return !!link.h && link.h === await oldHash(blob); // a link made before version 2: the hash of the ZIP as it is
   }
   /** The hash of the links made before version 2: the bytes, the times of the ZIP entries left out. */
@@ -1276,7 +1284,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     savdocuments: (k) => `doc.get&doc=${k}&quiet=1`, savspreadsheets: (k) => `doc.get&doc=${k}&quiet=1`, savbooks: (k) => `doc.get&doc=${k}&quiet=1`,
     savpresentations: (k) => (/^l[a-z0-9]{12}$/.test(k) ? null : `deck.get&d=${k}`),
     savwhiteboard: (k) => `wb.get&id=${k}&quiet=1`, savnotes: (k) => `nb.get&id=${k}&quiet=1`, savdiagrams: (k) => `dg.get&id=${k}&quiet=1`, savscores: (k) => `sc.get&id=${k}&quiet=1`,
-    savforms: (k) => `forms.get&id=${k}`, savschedules: (k) => `sch.get&id=${k}`,
+    savforms: (k) => `forms.get&id=${k}`, savschedules: (k) => `sch.get&id=${k}`, savsplits: (k) => `splits.group&id=${k}`,
     savcalendar: (k) => ['cal.init', (d) => (d.calendars || []).some((c) => c.id === k)], // [what to ask, whether the answer has it]
     savtasks: (k) => ['tasks.all', (d) => (d.lists || []).some((l) => String(l.id) === k)],
   };
@@ -1305,6 +1313,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     savnotes: (k, gone) => ['nb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
     savdiagrams: (k, gone) => ['dg.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
     savscores: (k, gone) => ['sc.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
+    savschedules: (k, gone) => ['sch.' + (gone ? 'trash' : 'restore'), { id: k }],
     savpdfs: (k, gone, drives) => ['pdf.trash', drives ? { drives, on: !!gone } : { key: k, on: !!gone }], // a PDF: out of «I miei PDF» into the trash of SavPdfs (back with it)
   };
   /** A document of an app to its trash or back, through the API of that app (csrf: the tokens already asked, by app). True when done. */
@@ -1338,7 +1347,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     saveToDrive,
     keepInDrive,
     /**
-     * An app that takes a file of SavDrive in and never saves back into it (SavForms, SavSchedules, SavSplits, SavTasks)
+     * An app that takes a file of SavDrive in and never saves back into it (SavClasses, SavNewsletters)
      * says which of its documents the file just handed over became (key) and where it opens (hash, as #/e/12): opened again
      * from SavDrive, the same file opens that document instead of making another; a file changed in SavDrive meanwhile is
      * taken in again (the document of before stays, with what was done in it).
@@ -1436,6 +1445,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     /** for the search of actions */
     driveCommands() {
       if (!exp) return [];
+      window.Sav?.registerIcon?.('so-cloud-up', CLOUD); // its drawing here too: not yet registered when no cloud button was shown (else fetched from the icon set, which the CSP blocks)
       const l = it(), link = links()[linkKey()];
       const fmt = fmtNow(), app = appName();
       return [{ label: 'SavDrive', items: [{ icon: 'so-cloud-up', label: link ? (l ? 'Salva in SavDrive' : 'Save in SavDrive') : (l ? 'Salva una copia in SavDrive' : 'Save a copy in SavDrive'), description: link?.name || '', keywords: 'drive cloud save salva', run: saveToDrive },
