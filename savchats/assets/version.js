@@ -1,7 +1,13 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.7';
+export const VERSION = '0.1.8';
 
 export const CHANGES = [
+  {
+    v: '0.1.8', date: '2026-12-19', items: [
+      ['A video sent has its preview (a frame near its start, encrypted in the message as the preview of a photo): in «Photos and files» and in the player before it starts', 'Un video inviato ha la sua anteprima (un fotogramma vicino all’inizio, cifrato nel messaggio come l’anteprima di una foto): in «Foto e file» e nel lettore prima che parta'],
+      ['Fixed: in the Info panel «Disappearing messages» has its choice under the words, no longer squeezed beside them; a video sent before has its icon and its name in «Photos and files»', 'Corretto: nel pannello Info «Messaggi a scomparsa» ha la scelta sotto le parole, non più schiacciata accanto; un video inviato prima ha la sua icona e il suo nome in «Foto e file»'],
+    ],
+  },
   {
     v: '0.1.7', date: '2026-12-19', items: [
       ['Your own messages no longer leave an empty space under each bubble; in English, dates and times are written the British way (24 hours, 17 December)', 'I tuoi messaggi non lasciano più uno spazio vuoto sotto ogni fumetto; in inglese date e ore sono scritte all’inglese britannico (24 ore, 17 December)'],

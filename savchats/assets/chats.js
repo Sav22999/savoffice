@@ -492,7 +492,7 @@ async function convView(pane, c, o = {}) {
     }
     if ((isVideo(f) || isAudio(f))) {
       const holder = h('div.bmedia');
-      const show = async () => { const b = await fetchFile(f, (p) => { bar.value = Math.round(p * 100); }); put(holder, h(isVideo(f) ? 'video' : 'audio', { src: URL.createObjectURL(b), controls: true, preload: 'metadata', playsinline: true })); };
+      const show = async () => { const b = await fetchFile(f, (p) => { bar.value = Math.round(p * 100); }); put(holder, h(isVideo(f) ? 'video' : 'audio', { src: URL.createObjectURL(b), poster: isVideo(f) ? f.thumb || null : null, controls: true, preload: 'metadata', playsinline: true })); };
       const bar = h('sav-progress-bar', { value: 0, hidden: true });
       if (isFetched(f)) show(); else put(holder, h('button.bfile', { type: 'button', onclick: async () => { bar.hidden = false; try { await show(); } catch (e) { fail(e); bar.hidden = true; } } }, icon(isVideo(f) ? 'film' : 'audio-lines'), h('span', h('b', f.name), h('small', size(f.size || 0))), icon('play')), bar);
       return holder;
@@ -732,7 +732,8 @@ function panelBody(c, tab, ctx, redraw) {
     if (!files.length) return [h('div.pempty', empty('images', t('media_none'), t('media_none_t'))), more];
     return [
       pics.length ? sec(t('media_pics'), h('div.mgrid', pics.map((m) => h('button.mpic', { type: 'button', title: m.file.name, onclick: () => (isImage(m.file) ? ctx.viewer?.(m) : goTo(m)) },
-        m.file.thumb ? h('img', { src: m.file.thumb, alt: m.file.name, loading: 'lazy' }) : icon(isVideo(m.file) ? 'film' : 'image'), isVideo(m.file) ? icon('play', { class: 'mplay' }) : null)))) : null,
+        // a preview (with ▶ on a video); a video sent before previews existed: its icon and its name
+        m.file.thumb ? [h('img', { src: m.file.thumb, alt: m.file.name, loading: 'lazy' }), isVideo(m.file) ? icon('play', { class: 'mplay' }) : null] : h('span.mnone', icon(isVideo(m.file) ? 'film' : 'image'), h('small', m.file.name)))))) : null,
       rest.length ? sec(t('media_files'), h('div.mfiles', rest.map((m) => h('button.mfile', { type: 'button', onclick: () => goTo(m) }, icon(isAudio(m.file) ? 'audio-lines' : 'file'),
         h('span.grow', h('b', m.file.name), h('small.muted', size(m.file.size || 0) + ' · ' + fmtDay(m.at))))))) : null,
       more,

@@ -44,6 +44,30 @@ const dataUrl = (blob) => new Promise((res) => { const r = new FileReader(); r.o
  * A file sent: encrypted and uploaded in pieces. onProgress(0…1). Returns what the message carries:
  * {fuid, name, mime, size, key, parts, w, h, thumb}.
  */
+/** A frame of a video (near its start), as a small JPEG: the preview of a video sent. Null when the browser cannot read it. */
+function videoFrame(file, max = 360) {
+  return new Promise((res) => {
+    const url = URL.createObjectURL(file), v = document.createElement('video');
+    let done = false;
+    const end = (x) => { if (done) return; done = true; clearTimeout(tm); v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); res(x); };
+    const tm = setTimeout(() => end(null), 6000);
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.addEventListener('loadedmetadata', () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 3); }, { once: true });
+    v.addEventListener('seeked', () => {
+      try {
+        const k = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight || 1));
+        const w = Math.max(1, Math.round(v.videoWidth * k)), hh = Math.max(1, Math.round(v.videoHeight * k));
+        if (!v.videoWidth) return end(null);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+        cv.getContext('2d').drawImage(v, 0, 0, w, hh);
+        cv.toBlob((b) => end(b ? { blob: b, w: v.videoWidth, h: v.videoHeight } : null), 'image/jpeg', 0.7);
+      } catch { end(null); }
+    }, { once: true });
+    v.addEventListener('error', () => end(null), { once: true });
+    v.src = url;
+  });
+}
+
 export async function upload(file, onProgress = () => {}, signal) {
   let blob = file, name = file.name || 'file', mime = file.type || 'application/octet-stream', w, hh, thumb;
   if (IMG.test(mime) && mime !== 'image/gif') {
@@ -55,6 +79,7 @@ export async function upload(file, onProgress = () => {}, signal) {
       if (big && big.blob.size < file.size) { blob = big.blob; mime = 'image/jpeg'; name = name.replace(/\.(png|webp|avif|bmp|heic|heif)$/i, '') .replace(/(\.jpe?g)?$/i, '.jpg'); }
     }
   }
+  if (/^video\//.test(mime)) { const tb = await videoFrame(file).catch(() => null); if (tb) { thumb = await dataUrl(tb.blob); w = tb.w; hh = tb.h; } } // its preview, as for pictures
   if (blob.size > (S.limits.file || 104857600)) throw Object.assign(new Error('ch_file_big'), { code: 'ch_file_big' });
   const { key, b64: k64 } = await fileKey();
   const parts = Math.max(1, Math.ceil(blob.size / PIECE));
