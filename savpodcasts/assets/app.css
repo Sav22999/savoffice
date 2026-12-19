@@ -238,7 +238,7 @@ body.has-dock.dock-mini .home { padding-bottom: 4.6rem; }
 .pl-q span { display: grid; min-width: 0; } .pl-q b, .pl-q small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pl-q b { font-weight: 600; font-size: .9rem; } .pl-q small { color: var(--sav-color-text-muted); font-size: .78rem; }
 
 /* ------------------------------------------------------------------ tablets and phones */
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .hbody { grid-template-columns: 13rem minmax(0, 1fr); gap: 1.2rem; } .newbtn sav-button { font-size: .95em; }
   .htop { gap: .6rem; }
 }
@@ -246,7 +246,7 @@ body.has-dock.dock-mini .home { padding-bottom: 4.6rem; }
   /* phones and tablets, as every app of SavOffice: the places move to the bar at the bottom; the search under the brand */
   .hbody { grid-template-columns: minmax(0, 1fr); padding-top: .2rem; } .hside { display: none; }
   .htop { flex-wrap: wrap; row-gap: .5rem; } .hsearch { order: 3; flex: 1 0 100%; }
-  .home { padding-bottom: 4.8rem; } body.has-dock .home { padding-bottom: calc(4.8rem + 6.4rem); }
+  .home { padding-bottom: calc(4.8rem + env(safe-area-inset-bottom)); } body.has-dock .home { padding-bottom: calc(4.8rem + 6.4rem + env(safe-area-inset-bottom)); }
   .home > .credit { padding-bottom: 1.4rem; }
   .dock { bottom: calc(5.1rem + env(safe-area-inset-bottom)); width: calc(100vw - 1rem); gap: .35rem; }
   .dk-q, .dk-sleep { display: none; }

@@ -1,7 +1,12 @@
 /** The version of SavPodcasts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.17';
+export const VERSION = '1.1.18';
 
 export const CHANGES = [
+  {
+    v: '1.1.18', date: '2026-12-19', items: [
+      ['Tablets have their own layout between 900 and 1100 pixels; on phones with a notch the last episode is no longer under the bar at the bottom', 'I tablet hanno la loro disposizione tra 900 e 1100 pixel; sui telefoni con il notch l’ultimo episodio non finisce più sotto la barra in basso'],
+    ],
+  },
   {
     v: '1.1.17', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavPodcasts (Settings › SavPodcasts: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavPodcasts (Impostazioni › SavPodcasts: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
