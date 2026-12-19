@@ -153,21 +153,44 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 @media (max-width: 640px) { .mrow { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(11.5rem, 70%); overflow-x: auto; } }
 
 /* ------------------------------------------------------------------ the editor */
-.editor { min-height: 100dvh; display: flex; flex-direction: column; }
-.etop { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: .5rem; padding: .55rem clamp(.6rem, 2vw, 1.2rem); padding-top: max(.55rem, env(safe-area-inset-top)); background: color-mix(in oklab, var(--sav-color-bg) 90%, transparent); backdrop-filter: blur(10px); }
-.elogo { border-radius: 8px; flex: none; } .etitlebox { min-width: 0; display: grid; flex: 0 1 30rem; }
-.etitle { font: 600 1.08rem var(--sav-font); color: inherit; border: 0; border-radius: 6px; background: transparent; padding: .15rem .35rem; min-width: 0; letter-spacing: -.01em; } .etitle:hover { background: var(--sav-color-surface-2); } .etitle:focus { outline: 2px solid var(--sav-color-focus); background: var(--sav-color-surface); }
-.emeta { display: flex; align-items: center; gap: .5rem; padding-left: .35rem; font-size: .76rem; } .ebadge sav-badge { --sav-badge-font-size: .7rem; } .savest { color: var(--sav-color-text-muted); } .savest[data-s="not_saved"] { color: #c93a2f; }
-.etabbar { display: flex; justify-content: center; padding: .1rem 1rem .6rem; border-bottom: 1px solid var(--sav-color-border); background: color-mix(in oklab, var(--sav-color-bg) 90%, transparent); position: sticky; top: 3.6rem; z-index: 29; backdrop-filter: blur(10px); }
-.etabs sav-radio { white-space: nowrap; } .tcount { margin-left: .35rem; padding: 0 .4rem; border-radius: 99px; font-size: .72rem; background: color-mix(in oklab, var(--sav-color-primary) 16%, transparent); }
-.ebody { flex: 1; display: flex; flex-direction: column; }
-@media (max-width: 760px) {
-  .etop { gap: .2rem; } .etitlebox { flex: 1 1 auto; } .elogo, .etop .umenu { display: none; }
-  .etop > sav-button .lbl, .etop .share-l { display: none; } .etabbar { top: 0; position: static; padding: .4rem .6rem .5rem; } .etabs { width: 100%; } .etabs sav-radio { flex: 1; }
-  /* the two parts of the invitation on a row of their own, under the title and the buttons */
-  .etop { flex-wrap: wrap; row-gap: .45rem; } .etop > .spacer { display: none; } .etop > .etabs { order: 9; flex: 1 1 100%; }
+/* the editor, as the other editors of SavOffice (SavSchedules, SavDocuments): the bar on top, the parts of the invitation on
+   the left, the invitation in the middle with its status bar, the panel and its rail on the right (at the bottom on phones) */
+.editor { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--sav-color-bg); }
+.etop { display: flex; align-items: center; gap: .4rem; padding: .45rem .7rem; padding-top: max(.45rem, env(safe-area-inset-top)); background: var(--sav-color-surface); border-bottom: 1px solid var(--sav-color-border); min-width: 0; }
+.ehome { display: grid; flex: none; } .ehome img { border-radius: 8px; } .etitle { display: grid; flex: 0 1 19rem; min-width: 7rem; }
+.dtitle { width: 100%; min-width: 0; --sav-color-input-bg: transparent; } .dtitle::part(base) { border-color: transparent; background: none; box-shadow: none; } .dtitle::part(input) { font-weight: 600; font-size: 1rem; text-overflow: ellipsis; } .dtitle:hover::part(base), .dtitle:focus-within::part(base) { border-color: var(--sav-color-border-strong); }
+.emeta { display: flex; align-items: center; gap: .5rem; padding-left: .65rem; font-size: .74rem; min-width: 0; white-space: nowrap; } .ebadge sav-badge { --sav-badge-font-size: .68rem; } .savest { color: var(--sav-color-text-muted); } .savest[data-s="not_saved"] { color: #c93a2f; }
+.tcount { margin-left: .35rem; padding: 0 .4rem; border-radius: 99px; font-size: .72rem; background: color-mix(in oklab, var(--sav-color-primary) 16%, transparent); }
+.emain { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; min-height: 0; }
+.eleft { width: 0; overflow: hidden; background: var(--sav-color-surface); border-right: 0 solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; } .left-open .eleft { width: 15.5rem; border-right-width: 1px; }
+.lhead, .phead { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .6rem .4rem .4rem 1rem; } .lhead h2, .phead h2 { font-size: 1rem; margin: 0; white-space: nowrap; }
+.outl { flex: 1; overflow: auto; scrollbar-width: thin; display: grid; align-content: start; gap: .15rem; padding: .2rem .5rem 1.5rem; }
+.oitem { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: .55rem; align-items: center; padding: .45rem .5rem; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.oitem:hover { background: var(--sav-color-surface-2); } .oitem.on { background: color-mix(in oklab, var(--sav-color-primary) 13%, transparent); }
+.oic { width: 2rem; height: 2rem; border-radius: 9px; display: grid; place-items: center; background: var(--sav-color-surface-2); color: var(--sav-color-primary); } .oitem.on .oic { background: var(--sav-color-primary); color: var(--sav-color-on-primary); }
+.otx { display: grid; min-width: 0; } .otx b { font-size: .86rem; font-weight: 600; } .otx small { font-size: .74rem; color: var(--sav-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ecenter { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.edesk { overflow: auto; min-height: 0; position: relative; display: flex; justify-content: center; }
+.edesk .eprevpage { position: relative; flex: 1; min-height: 100%; } .eprevpage .iwrap { padding-top: 1.2rem; }
+.edesk.phone { padding: 1.2rem 1rem 2rem; background: var(--sav-color-surface-2); } .edesk.phone .eprevpage { flex: 0 0 24rem; max-width: 100%; min-height: 0; height: max-content; border-radius: 30px; border: 8px solid #1d1d1f; box-shadow: var(--sav-shadow-lg); overflow: hidden; }
+.ebottom { display: flex; align-items: center; gap: .4rem; padding: .25rem .5rem; border-top: 1px solid var(--sav-color-border); background: var(--sav-color-surface); min-width: 0; } .ebnote { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eguests { overflow: auto; min-height: 0; grid-row: 1 / -1; } .guests-on .eleft { width: 0; border-right-width: 0; } /* the guests take the whole middle */
+.epanel { width: 0; overflow: hidden; background: var(--sav-color-surface); border-left: 0 solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; } .has-panel .epanel { width: 380px; border-left-width: 1px; }
+.pbody { flex: 1; overflow: auto; scrollbar-width: thin; padding: .2rem 1rem 2.5rem; } .pbody > .stack { gap: 1rem; }
+.rail { width: 84px; background: var(--sav-color-surface); border-left: 1px solid var(--sav-color-border); overflow: auto; scrollbar-width: none; } .rail::part(base) { flex-direction: column; border: 0; border-radius: 0; box-shadow: none; padding: .4rem .2rem; background: none; backdrop-filter: none; } .rail sav-bottom-nav-item { flex: none; }
+/* a part chosen on the left: its field in the panel and its piece of the invitation, for a moment */
+.flash { animation: eflash 1.4s ease; border-radius: 12px; } .iflash { animation: eflash 1.4s ease; }
+@keyframes eflash { 0%, 60% { box-shadow: 0 0 0 3px color-mix(in oklab, var(--sav-color-primary) 70%, transparent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+@media (max-width: 1280px) { .etop .lbl { display: none; } .etitle { flex-basis: 14rem; } }
+@media (max-width: 1100px) { .has-panel .epanel { width: 330px; } .rail { width: 70px; } .left-open .eleft { width: 13.5rem; } .ebnote { display: none; } }
+@media (max-width: 900px) {
+  .emain { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .ecenter { grid-row: 1; grid-column: 1; }
+  .rail { grid-row: 2; width: auto; border-left: 0; border-top: 1px solid var(--sav-color-border); padding-bottom: env(safe-area-inset-bottom); } .rail::part(base) { flex-direction: row; overflow: hidden; justify-content: stretch; padding: .1rem .3rem; } .rail sav-bottom-nav-item { flex: 1 1 0; min-width: 0; }
+  .eleft, .epanel { grid-row: 1; grid-column: 1; z-index: 20; } .left-open .eleft { width: min(20rem, 86%); box-shadow: var(--sav-shadow-lg); justify-self: start; }
+  .has-panel .epanel { width: auto; align-self: end; height: min(72%, 36rem); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / .22); }
   .kbody.grid2 { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 640px) { .etop { gap: .2rem; padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); } .etop > .spacer { display: none; } .etitle { flex: 1; min-width: 0; } .etop .savest { display: none; } .etop sav-tooltip:has([icon=eye]), .etop .umenu { display: none; } }
 
 
 /* first page: "How it works" with room above the footer, the language choice as wide as it needs (as SavSchedules) */
@@ -296,15 +319,10 @@ body.inviting { background: var(--sav-color-bg); }
 @media (max-width: 560px) { .icard { padding: 1.1rem 1rem; border-radius: 18px; } .inv { padding: 0; } .ideco { height: 6.5rem; } .irsvp h2 { font-size: 1.3rem; } }
 @media print { .itop, .ifoot, .ibanner, .irsvp, .iboard, .celebrate, .iacts { display: none !important; } .ipage { background-image: none; } .icard { box-shadow: none; break-inside: avoid; } }
 
-/* ------------------------------------------------------------------ the editor */
-.etitletext { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: .35rem; }
-.editor > .ebody { flex-direction: row; align-items: stretch; }
-.epanel { flex: 0 0 min(34rem, 46%); min-width: 0; border-right: 1px solid var(--sav-color-border); background: var(--sav-color-surface); padding: .4rem 1rem 3rem; }
-.ptabs { --sav-tab-vertical-rail: transparent; } .ptabs sav-tab > .stack { padding-top: 1rem; gap: 1rem; }
-.epanel .osec { max-width: none; } .epanel .osec h3 { font-size: .98rem; margin: .4rem 0 0; } .epanel .orow { padding: .75rem 1rem; } .epanel .orow-c { max-width: 60%; }
-.eprev { flex: 1; min-width: 0; position: sticky; top: 3.7rem; align-self: flex-start; height: calc(100dvh - 3.7rem); overflow: auto; display: flex; flex-direction: column; }
-.eprevbar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem 1rem; position: sticky; top: 0; z-index: 2; background: color-mix(in oklab, var(--sav-color-bg) 90%, transparent); backdrop-filter: blur(8px); }
-.eprevpage { position: relative; flex: 1; min-height: auto; } .eprevpage .iwrap { padding-top: 1.2rem; }
+.epanel .osec { max-width: none; } .epanel .osec h3 { font-size: .95rem; margin: .4rem 0 0; } .epanel .orow { padding: .7rem .85rem; gap: .5rem 1rem; } .epanel .orow-c { max-width: 58%; }
+/* in a narrow panel a row with a long control goes on two lines (as on phones) */
+.epanel .orow:has(sav-select, sav-date-picker, sav-radio-group, sav-input) { flex-wrap: wrap; } .epanel .orow:has(sav-select, sav-date-picker, sav-radio-group, sav-input) .orow-c { max-width: 100%; width: 100%; justify-content: flex-start; } .epanel .orow-c > sav-select, .epanel .orow-c > sav-date-picker { width: 100%; }
+.epanel .kpick { grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr)); }
 .epart, .eitem { display: flex; gap: .5rem; align-items: flex-start; padding: .8rem; border-radius: 14px; border: 1px solid var(--sav-color-border); background: var(--sav-color-surface-2); }
 .qcard { --sav-card-padding: .8rem; } .qopts { display: grid; gap: .35rem; padding-left: .3rem; } .qopts > .prow > sav-icon { color: var(--sav-color-text-muted); }
 .kgroups { display: grid; gap: .9rem; } .kgroup { display: grid; gap: .35rem; }
@@ -319,8 +337,6 @@ body.inviting { background: var(--sav-color-bg); }
 .pal i { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--c); box-shadow: .45rem .45rem 0 -.25rem var(--k); } .pal.on { border-color: var(--sav-color-primary); box-shadow: 0 0 0 2px var(--sav-color-primary); }
 .cf { display: grid; } .cbtn { --c: transparent; } .cbtn::part(base) { background: linear-gradient(var(--c), var(--c)); min-width: 3rem; }
 .places .placebtn { width: 100%; } .placebtn::part(base) { justify-content: flex-start; height: auto; padding: .55rem .8rem; text-align: left; } .ptxt { display: grid; white-space: normal; } .ptxt small { color: var(--sav-color-text-muted); font-weight: 400; }
-.emprev { position: sticky; bottom: 0; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); background: var(--sav-color-surface); border-top: 1px solid var(--sav-color-border); }
-@media (max-width: 900px) { .editor > .ebody { flex-direction: column; } .epanel { flex: 1 1 auto; border-right: 0; padding: .3rem .7rem 2rem; } .epanel .orow-c { max-width: 100%; } }
 
 /* ------------------------------------------------------------------ the guests */
 .gwrap { width: 100%; max-width: 76rem; margin: 0 auto; padding: 1rem clamp(.6rem, 2vw, 1.4rem) 2.5rem; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1rem; align-items: start; }

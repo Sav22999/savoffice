@@ -1,7 +1,15 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 
 export const CHANGES = [
+  {
+    v: '0.6.0', date: '2026-12-19', items: [
+      ['The editor looks like the other SavOffice editors: the title in the bar on top, the invitation in the middle, its panels (Event, Look, Answers, Things to bring) on the right with their rail, at the bottom on phones', 'L’editor è come quello delle altre app di SavOffice: il titolo nella barra in alto, l’invito al centro, i suoi pannelli (Evento, Aspetto, Risposte, Da portare) a destra con la loro colonna, in basso sul telefono'],
+      ['On the left, the parts of the invitation (cover, title, when, where, moments, message, style, answers, things to bring) with what each one says: a click opens its field and shows it on the invitation', 'A sinistra, le parti dell’invito (copertina, titolo, quando, dove, momenti, messaggio, stile, risposte, da portare) con quello che dice ciascuna: un clic apre il suo campo e lo mostra sull’invito'],
+      ['A status bar under the invitation: show or hide the parts, see it on a computer or on a phone, play the celebration', 'Una barra di stato sotto l’invito: mostra o nascondi le parti, guardalo come su un computer o su un telefono, riproduci la festa'],
+      ['The guests open from the button in the bar, in the middle of the editor', 'Gli ospiti si aprono dal pulsante nella barra, al centro dell’editor'],
+    ],
+  },
   {
     v: '0.5.0', date: '2026-12-19', items: [
       ['Seventeen more patterns, thirty-three in all: big dots, moons, rings, gifts, clouds, film, glasses, lemons, cherries, palms, shells, fir trees, eggs, bats, diamonds, scales and terrazzo', 'Diciassette motivi in più, trentatré in tutto: pois grandi, lune, fedi, regali, nuvole, pellicola, calici, limoni, ciliegie, palme, conchiglie, abeti, uova, pipistrelli, rombi, squame e graniglia'],

@@ -13,7 +13,7 @@ import { ANIMS, ANIM_AMOUNT, ANIM_LEN, ANIM_WHEN, FONTS, FONT_STACK, FRAMES, GRO
 import { animOpts, celebrate } from './anim.js';
 import { renderInvite, shareInvite } from './invite.js';
 import { stateBadge } from './home.js';
-import { LOCAL_TZ, ZONES, fromLocalInput, toLocalInput } from './time.js';
+import { LOCAL_TZ, ZONES, fromLocalInput, moment, toLocalInput } from './time.js';
 
 /** A picture made smaller in the browser (at most `side` pixels, JPEG, under the limit of the server) as a data: URL. */
 export async function shrinkImage(file, side = 1600, limit = 420000) {
@@ -55,7 +55,7 @@ export async function editorScreen(root, id, tab = 'edit') {
   const r = await api('inv.get', undefined, { id });
   const E = r.event;
   let items = r.items.map((i) => ({ id: i.id, label: i.label, qty: i.qty, link: i.link }));
-  let pending = {}, timer = 0, saving = null, gone = false;
+  let pending = {}, timer = 0, saving = null, gone = false, titleField = null;
   const status = h('span.savest', { 'aria-live': 'polite' });
   const setStatus = (k) => { status.textContent = k ? t(k) : ''; status.dataset.s = k; };
 
@@ -87,54 +87,105 @@ export async function editorScreen(root, id, tab = 'edit') {
   const onUnload = (e) => { if (Object.keys(pending).length) { flush(); e.preventDefault(); e.returnValue = ''; } };
   addEventListener('beforeunload', onUnload);
 
-  // ---------------------------------------------------------------- the bar
-  const titleText = h('b.etitletext');
+  // ---------------------------------------------------------------- the frame, as in the other editors of SavOffice
+  // the bar on top (logo, title, status, actions), the parts of the invitation on the left, the invitation in the middle with
+  // its status bar, the panel of what is chosen on the right and its rail (at the bottom on phones)
+  const title = h('sav-input.dtitle', { value: E.title || '', maxlength: 200, size: 'sm', placeholder: t('untitled'), 'aria-label': t('f_title'), spellcheck: 'false' });
+  title.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') title.blur(); });
+  title.addEventListener('input', () => { E.title = title.value; save({ title: title.value }); refreshHead(true); });
   const badge = h('span.ebadge');
-  const tabs = segmented(t('tabs'), tab, [['edit', 'pencil', t('tab_edit')], ['guests', 'users', t('tab_guests')]], (v) => { history.replaceState(null, '', (v === 'guests' ? '#/g/' : '#/e/') + E.id); show(v); }, { class: 'etabs' });
-  const tabLabels = () => tabs.querySelectorAll('sav-radio').forEach((x) => { const v = x.getAttribute('value'); x.replaceChildren(icon(v === 'guests' ? 'users' : 'pencil'), ' ', t('tab_' + v), ...(v === 'guests' && E.counts.heads ? [h('span.tcount', String(E.counts.heads))] : [])); });
-  const pubBtn = h('span');
-  const refreshHead = () => {
-    titleText.textContent = E.title || t('untitled');
+  const guestsB = h('sav-button.gbtn', { icon: 'users', appearance: 'ghost', variant: 'neutral', size: 'md', label: t('tab_guests') });
+  guestsB.addEventListener('click', () => show(mode === 'guests' ? 'edit' : 'guests'));
+  const pubBtn = h('span.epub');
+  const refreshHead = (fromTitle) => {
+    if (!fromTitle && title.value !== (E.title || '')) title.value = E.title || '';
+    if (fromTitle && titleField && titleField.value !== title.value) titleField.value = title.value;
     put(badge, stateBadge(E));
-    tabLabels();
-    put(pubBtn, E.status === 'draft' ? primary(t('publish'), { icon: 'send', size: 'sm', onclick: publish }) : btn(t('share'), { icon: 'share-2', variant: 'primary', appearance: 'solid', size: 'sm', onclick: () => shareDialog(E) }));
+    put(guestsB, h('span.lbl', t('tab_guests')), E.counts.heads ? h('span.tcount', String(E.counts.heads)) : null);
+    guestsB.variant = mode === 'guests' ? 'primary' : 'neutral'; guestsB.appearance = mode === 'guests' ? 'soft' : 'ghost';
+    put(pubBtn, E.status === 'draft' ? primary(h('span.lbl', t('publish')), { icon: 'send', label: t('publish'), onclick: publish }) : btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', onclick: () => shareDialog(E) }));
+    drawOutline();
   };
   async function publish() {
-    if (!E.starts) { toast(t('err_date_required'), 'danger'); show('edit'); return; }
+    if (!E.starts) { toast(t('err_date_required'), 'danger'); show('edit'); setTab('event', true); return; }
     save({ status: 'published' }, true);
     await flush();
     if (E.status === 'published') { toast(t('published'), 'success'); shareDialog(E); }
   }
+  const openPreview = () => { flush(); window.open(inviteHash(E.id), '_blank', 'noopener'); };
+  const downloadInv = async () => { await flush(); (await import('./files.js')).saveSavinv(E.id, false); };
   const moreList = () => [
-    ['eye', t('preview'), () => { flush(); window.open(inviteHash(E.id), '_blank', 'noopener'); }],
+    ['eye', t('preview'), openPreview],
     E.status !== 'draft' ? ['link', t('copy_link'), () => copyText(shareLink(E.id), t('link_copied'))] : null,
     '-',
     E.status === 'published' ? ['pencil', t('unpublish'), async () => { if (await confirm(t('unpublish'), t('unpublish_t'), t('unpublish'), false)) { save({ status: 'draft' }, true); } }] : null,
     E.status === 'published' ? ['ban', t('cancel_event'), async () => { if (await confirm(t('cancel_event'), t('cancel_event_t'), t('cancel_event'))) { save({ status: 'cancelled' }, true); } }] : null,
     E.status === 'cancelled' ? ['rotate-ccw', t('restore_event'), () => save({ status: 'published' }, true)] : null,
     ['copy-plus', t('duplicate'), async () => { await flush(); const x = await api('inv.duplicate', { id: E.id }); keep(x.event); go('#/e/' + x.event.id); }],
-    ['download', t('download_savinv'), async () => { await flush(); (await import('./files.js')).saveSavinv(E.id, false); }],
-    ['printer', t('print_invite'), () => { flush(); window.open(inviteHash(E.id), '_blank', 'noopener'); }],
+    ['download', t('download_savinv'), downloadInv],
+    ['printer', t('print_invite'), openPreview],
     '-', ['trash', t('delete_invite'), async () => {
       const n = E.counts.yes + E.counts.maybe + E.counts.no + E.counts.wait;
       if (!(await confirm(t('delete_invite'), n ? t('delete_invite_guests', { n }) : t('delete_invite_text'), t('delete')))) return;
       pending = {}; await api('inv.delete', { id: E.id }); dropEvent(E.id); go('#/');
     }, { danger: true }],
   ];
-  const bar = h('header.etop', iconBtn('arrow-left', t('back_invites'), () => go('#/')), h('img.elogo', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }),
-    h('div.etitlebox', titleText, h('div.emeta', badge, status)), h('div.spacer'), tabs, h('div.spacer'),
-    iconBtn('eye', t('preview'), () => { flush(); window.open(inviteHash(E.id), '_blank', 'noopener'); }), pubBtn,
+  const top = h('header.etop', h('a.ehome', { href: '#/', title: t('back_invites'), 'aria-label': t('back_invites'), onclick: async (e) => { e.preventDefault(); await flush(); go('#/'); } }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })),
+    h('div.etitle', title, h('div.emeta', badge, status)), h('span.spacer'),
+    iconBtn('eye', t('preview'), openPreview, { size: 'md' }), guestsB, pubBtn, mobile() ? null : iconBtn('download', t('download_savinv'), () => downloadInv(), { size: 'md' }),
     dropBtn('ellipsis-vertical', t('more'), moreList, { caret: false, placement: 'bottom-end' }), userMenu());
-  const body = h('div.ebody');
-  put(root, h('div.editor', bar, body));
+  const left = h('aside.eleft'), center = h('section.ecenter'), panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
+  const frame = h('div.editor' + (mobile() ? '' : '.left-open'), top, h('div.emain', left, center, panel, rail));
+  put(root, frame);
 
-  // ---------------------------------------------------------------- the preview
+  // ---------------------------------------------------------------- the invitation in the middle, and its status bar
   const prevPage = h('div.ipage.eprevpage');
-  const preview = h('aside.eprev', { 'aria-label': t('preview') }, h('div.eprevbar', h('small.muted', t('preview_t')), btn(t('play_anim'), { size: 'sm', appearance: 'ghost', icon: 'sparkles', onclick: () => celebrate(E.theme.anim, E.theme.color, animOpts(E.theme, { into: prevPage })) })), prevPage);
+  const desk = h('div.edesk', prevPage);
+  let device = localStorage.getItem('savinvites-device') || 'computer';
+  const deviceSeg = segmented(t('preview_on'), device, [['computer', 'monitor', t('on_computer')], ['phone', 'smartphone', t('on_phone')]].map(([k, ic, l]) => [k, ic, l]), (v) => { device = v; try { localStorage.setItem('savinvites-device', v); } catch { /* private */ } desk.classList.toggle('phone', v === 'phone'); }, { size: 'sm', class: 'devseg', icons: true });
+  desk.classList.toggle('phone', !mobile() && device === 'phone'); // on a phone the invitation is already as on a phone
+  const leftB = iconBtn('panel-left', t('parts_panel'), () => toggleLeft(), { place: 'top' });
+  const bottom = h('div.ebottom', leftB, h('small.muted.ebnote', t('preview_t')), h('span.spacer'), mobile() ? null : deviceSeg,
+    btn(h('span.lbl', t('play_anim')), { size: 'sm', appearance: 'ghost', icon: 'sparkles', label: t('play_anim'), onclick: () => celebrate(E.theme.anim, E.theme.color, animOpts(E.theme, { into: prevPage })) }));
   let pv = 0;
   function paintPreview() {
     cancelAnimationFrame(pv);
-    pv = requestAnimationFrame(() => { applyLook(prevPage, E.theme); put(prevPage, h('div.iwrap', renderInvite({ ...E, state: E.status === 'draft' ? 'open' : E.state }, { preview: true }))); });
+    pv = requestAnimationFrame(() => { applyLook(prevPage, E.theme); put(prevPage, h('div.iwrap', renderInvite({ ...E, state: E.status === 'draft' ? 'open' : E.state }, { preview: true }))); drawOutline(); });
+  }
+  function toggleLeft(v) { frame.classList.toggle('left-open', v ?? !frame.classList.contains('left-open')); leftB.on(frame.classList.contains('left-open')); }
+
+  // ---------------------------------------------------------------- the parts of the invitation, on the left
+  // each one: where it is on the invitation, the panel (and the field) where it changes, and what it says now
+  const PARTS = () => [
+    ['cover', E.theme.cover ? 'image' : kindIcon(E.theme.kind), t('o_cover'), E.theme.cover ? t('o_cover_pic') : t('k_' + E.theme.kind), 'look', '.icover, .ideco'],
+    ['title', 'type', t('o_title'), E.title || t('untitled'), 'event', '.ititle'],
+    ['when', 'calendar-heart', t('o_when'), E.starts ? moment(E.starts, E.tz) : t('date_tbd'), 'event', '.iwhen'],
+    ['where', 'map-pin', t('o_where'), E.place || E.address || t('o_none'), 'event', '.iwhere'],
+    ['parts', 'list-ordered', t('parts'), E.parts.length ? t(E.parts.length === 1 ? 'o_1_parts' : 'o_n_parts', { n: E.parts.length }) : t('o_none'), 'event', '.iparts'],
+    ['descr', 'align-left', t('o_descr'), (E.descr || '').trim().split('\n')[0].slice(0, 60) || t('o_none'), 'event', '.idescr'],
+    ['style', 'palette', t('o_style'), [t('font_' + E.theme.font), t('pat_' + E.theme.pattern)].join(' · '), 'look', null],
+    ['answers', 'user-check', t('p_answers'), t(E.settings.questions.length === 1 ? 'o_1_questions' : 'o_n_questions', { n: E.settings.questions.length }), 'answers', null],
+    ['bring', 'gift', t('p_bring'), E.settings.bring ? t(items.length === 1 ? 'o_1_items' : 'o_n_items', { n: items.length }) : t('o_off'), 'bring', null],
+  ];
+  function drawOutline() {
+    put(left, h('div.lhead', h('h2', t('parts_panel')), iconBtn('panel-left-close', t('close'), () => toggleLeft(false))),
+      h('nav.outl', { 'aria-label': t('parts_panel') }, PARTS().map(([k, ic, label, sub, tabK, sel]) => h('button.oitem' + (focusK === k ? '.on' : ''), { type: 'button', onclick: () => goPart(k, tabK, sel) },
+        h('span.oic', icon(ic)), h('span.otx', h('b', label), h('small', sub))))));
+  }
+  let focusK = '';
+  function goPart(k, tabK, sel) {
+    focusK = k;
+    if (mode !== 'edit') show('edit');
+    setTab(tabK, true);
+    drawOutline();
+    // the field in the panel, and the piece of the invitation, for a moment
+    requestAnimationFrame(() => {
+      const f = panel.querySelector(`[data-k="${k}"]`);
+      if (f) { f.scrollIntoView({ block: 'start', behavior: 'smooth' }); f.classList.add('flash'); setTimeout(() => f.classList.remove('flash'), 1400); }
+      const p = sel && prevPage.querySelector(sel);
+      if (p) { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); p.classList.add('iflash'); setTimeout(() => p.classList.remove('iflash'), 1400); }
+      if (mobile()) toggleLeft(false);
+    });
   }
 
   // ---------------------------------------------------------------- pieces of the panels
@@ -153,19 +204,19 @@ export async function editorScreen(root, id, tab = 'edit') {
   function eventTab() {
     const box = h('div.stack');
     const draw = () => put(box,
-      text(t('f_title'), E.title, (v) => { E.title = v; save({ title: v }); refreshHead(); }, { max: 200 }),
+      (titleField = text(t('f_title'), E.title, (v) => { E.title = v; save({ title: v }); refreshHead(); }, { max: 200 }), titleField.dataset.k = 'title', titleField),
       text(t('f_hosts'), E.hosts, (v) => { E.hosts = v; save({ hosts: v }); }, { max: 200, ph: t('f_hosts_ph'), help: t('f_hosts_t') }),
-      h('div.grid2', datePick(t('f_starts'), E.starts, (v) => { E.starts = v; save({ starts: v }); }), datePick(t('f_ends'), E.ends, (v) => { E.ends = v; save({ ends: v }); }, { clear: true, redraw: draw })),
+      h('div.grid2', { 'data-k': 'when' }, datePick(t('f_starts'), E.starts, (v) => { E.starts = v; save({ starts: v }); }), datePick(t('f_ends'), E.ends, (v) => { E.ends = v; save({ ends: v }); }, { clear: true, redraw: draw })),
       select(t('timezone'), ZONES.map((z) => [z, z.replace(/_/g, ' ')]), E.tz || LOCAL_TZ, (v) => { E.tz = v; save({ tz: v }); draw(); }, { searchable: true }),
       h('sav-divider'),
-      text(t('f_place'), E.place, (v) => { E.place = v; save({ place: v }); }, { max: 200, ph: t('f_place_ph') }),
+      h('div.stack', { 'data-k': 'where' }, text(t('f_place'), E.place, (v) => { E.place = v; save({ place: v }); }, { max: 200, ph: t('f_place_ph') }),
       text(t('f_address'), E.address, (v) => { E.address = v; save({ address: v }); }, { max: 400, ph: t('f_address_ph') }),
       h('div.prow.wrap', btn(t('find_map'), { icon: 'map-pin', size: 'sm', onclick: () => findPlace(draw) }),
         E.lat != null ? h('sav-badge', { variant: 'success', appearance: 'soft', pill: true }, icon('check'), ' ', t('on_map')) : h('small.muted', t('on_map_t')),
-        E.lat != null ? btn(t('remove'), { size: 'sm', appearance: 'ghost', onclick: () => { E.lat = E.lng = null; save({ lat: null, lng: null }); draw(); } }) : null),
+        E.lat != null ? btn(t('remove'), { size: 'sm', appearance: 'ghost', onclick: () => { E.lat = E.lng = null; save({ lat: null, lng: null }); draw(); } }) : null)),
       h('sav-divider'),
-      text(t('f_descr'), E.descr, (v) => { E.descr = v; save({ descr: v }); }, { multi: true, max: 5000, rows: 5, ph: t('f_descr_ph') }),
-      h('div.osec', h('h3', t('parts')), h('p.muted.small', t('parts_t')), partsBox()));
+      h('div', { 'data-k': 'descr' }, text(t('f_descr'), E.descr, (v) => { E.descr = v; save({ descr: v }); }, { multi: true, max: 5000, rows: 5, ph: t('f_descr_ph') })),
+      h('div.osec', { 'data-k': 'parts' }, h('h3', t('parts')), h('p.muted.small', t('parts_t')), partsBox()));
     draw();
     return box;
   }
@@ -220,10 +271,10 @@ export async function editorScreen(root, id, tab = 'edit') {
       put(box,
         group(t('occasion'), h('div.orow.kwrap', kinds), h('small.muted.kh', t('occasion_t'))),
         group(t('styles'), h('div.orow.lookrow', h('small.muted', t('styles_t')), styles)),
-        group(t('cover'), cover, coverY, row(t('cover'), t('cover_t'), h('div.prow', btn(t(th.cover ? 'replace_image' : 'choose_image'), { icon: 'image-plus', size: 'sm', onclick: () => mediaDialog({ image: { onFiles: async ([f]) => { th.cover = await shrinkImage(f); saveTheme(); draw(); } } }) }),
-          th.cover ? btn(t('remove'), { size: 'sm', appearance: 'ghost', onclick: () => { th.cover = ''; saveTheme(); draw(); } }) : null))),
+        h('div', { 'data-k': 'cover' }, group(t('cover'), cover, coverY, row(t('cover'), t('cover_t'), h('div.prow', btn(t(th.cover ? 'replace_image' : 'choose_image'), { icon: 'image-plus', size: 'sm', onclick: () => mediaDialog({ image: { onFiles: async ([f]) => { th.cover = await shrinkImage(f); saveTheme(); draw(); } } }) }),
+          th.cover ? btn(t('remove'), { size: 'sm', appearance: 'ghost', onclick: () => { th.cover = ''; saveTheme(); draw(); } }) : null)))),
         group(t('colours'), h('div.orow', pal), h('div.orow.grid3', color('color', t('c_accent')), color('bg', t('c_back')), color('ink', t('c_ink')))),
-        group(t('style'),
+        h('div', { 'data-k': 'style' }, group(t('style'),
           h('div.orow.lookrow', h('span.flabel', t('font')), fonts),
           h('div.orow.lookrow', h('span.flabel', t('pattern')), pats),
           row(t('frame'), null, select(null, FRAMES.map((f) => [f, t('frame_' + f)]), th.frame || 'none', (v) => { th.frame = v; saveTheme(); }, { 'aria-label': t('frame') })),
@@ -232,7 +283,7 @@ export async function editorScreen(root, id, tab = 'edit') {
           // how the celebration plays: when, how long, how many (not shown with no celebration)
           th.anim && th.anim !== 'none' ? row(t('anim_when'), t('anim_when_t'), select(null, ANIM_WHEN.map((v) => [v, t('aw_' + v)]), th.animWhen || 'both', (v) => { th.animWhen = v; saveTheme(); }, { 'aria-label': t('anim_when') })) : null,
           th.anim && th.anim !== 'none' ? row(t('anim_len'), null, segmented(t('anim_len'), th.animLen || 'normal', ANIM_LEN.map((v) => [v, '=' + t('al_' + v), t('al_' + v)]), (v) => { th.animLen = v; saveTheme(); celebrate(th.anim, th.color, animOpts(th, { into: prevPage })); })) : null,
-          th.anim && th.anim !== 'none' ? row(t('anim_amount'), null, segmented(t('anim_amount'), th.animAmount || 'normal', ANIM_AMOUNT.map((v) => [v, '=' + t('aa_' + v), t('aa_' + v)]), (v) => { th.animAmount = v; saveTheme(); celebrate(th.anim, th.color, animOpts(th, { into: prevPage })); })) : null));
+          th.anim && th.anim !== 'none' ? row(t('anim_amount'), null, segmented(t('anim_amount'), th.animAmount || 'normal', ANIM_AMOUNT.map((v) => [v, '=' + t('aa_' + v), t('aa_' + v)]), (v) => { th.animAmount = v; saveTheme(); celebrate(th.anim, th.color, animOpts(th, { into: prevPage })); })) : null)));
     };
     draw();
     return box;
@@ -306,30 +357,49 @@ export async function editorScreen(root, id, tab = 'edit') {
     return box;
   }
 
-  // ---------------------------------------------------------------- the two tabs
-  let leaveGuests = null, panelTab = 'event';
+  // ---------------------------------------------------------------- the panels (rail) and the guests
+  let leaveGuests = null, panelTab = mobile() ? '' : 'event', mode = 'edit';
+  const TABS = [['event', 'calendar-heart', 'p_event', eventTab], ['look', 'palette', 'p_look', lookTab], ['answers', 'user-check', 'p_answers', answersTab], ['bring', 'gift', 'p_bring', bringTab]];
+  function drawRail() {
+    queueMicrotask(() => window.SavOffice?.railMore?.(rail));
+    put(rail, TABS.map(([k, ic, l]) => h('sav-bottom-nav-item', { label: t(l), icon: ic, value: k, badge: k === 'answers' && E.settings.questions.length ? E.settings.questions.length : null, current: mode === 'edit' && panelTab === k })));
+  }
+  rail.addEventListener('sav-select', (e) => { e.stopPropagation(); if (mode !== 'edit') { show('edit'); setTab(e.detail.value, true); } else setTab(e.detail.value); });
+  function setTab(name, force) { panelTab = force ? name : panelTab === name ? '' : name; drawSide(); }
+  function drawSide() {
+    frame.classList.toggle('has-panel', mode === 'edit' && !!panelTab);
+    drawRail();
+    titleField = null;
+    if (mode !== 'edit' || !panelTab) return put(panel);
+    const [, , l, make] = TABS.find((x) => x[0] === panelTab);
+    put(panel, h('div.phead', h('h2', t(l)), iconBtn('x', t('close'), () => setTab(panelTab))), h('div.pbody', make()));
+    return undefined;
+  }
   async function show(v) {
     leaveGuests?.(); leaveGuests = null;
-    tabs.value = v;
+    mode = v;
+    history.replaceState(null, '', (v === 'guests' ? '#/g/' : '#/e/') + E.id);
+    frame.classList.toggle('guests-on', v === 'guests');
+    refreshHead();
+    drawSide();
     if (v === 'guests') {
       await flush();
       const { guestsView } = await import('./guests.js');
       if (gone) return;
-      leaveGuests = await guestsView(body, E, { refreshHead, shareDialog: () => shareDialog(E) });
+      const gbox = h('div.eguests');
+      put(center, gbox);
+      leaveGuests = await guestsView(gbox, E, { refreshHead, shareDialog: () => shareDialog(E) });
       document.title = t('tab_guests') + ' – ' + (E.title || t('untitled'));
       return;
     }
-    const P = { event: ['calendar-heart', t('p_event'), eventTab], look: ['palette', t('p_look'), lookTab], answers: ['user-check', t('p_answers'), answersTab], bring: ['gift', t('p_bring'), bringTab] };
-    const ptabs = h('sav-tabs.ptabs', { active: panelTab }, Object.entries(P).map(([k, [ic, label, make]]) => h('sav-tab', { name: k, label }, make())));
-    ptabs.addEventListener('sav-tab-show', (e) => { panelTab = e.detail.name; });
-    put(body, h('div.epanel', ptabs), mobile() ? null : preview);
-    if (mobile()) body.append(h('div.emprev', btn(t('preview'), { icon: 'eye', block: true, onclick: () => { flush(); window.open(inviteHash(E.id), '_blank', 'noopener'); } })));
+    put(center, desk, bottom);
     paintPreview();
-    document.title = E.title || t('untitled');
+    document.title = (E.title || t('untitled')) + ' – SavInvites';
   }
-  commands([t('tab_edit'), [['send', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : shareDialog(E))], ['eye', t('preview'), () => window.open(inviteHash(E.id), '_blank', 'noopener')], ['users', t('tab_guests'), () => { history.replaceState(null, '', '#/g/' + E.id); show('guests'); }]]]);
-  refreshHead();
-  await show(tab);
+  commands([t('tab_edit'), [['send', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : shareDialog(E))], ['eye', t('preview'), openPreview], ['users', t('tab_guests'), () => show('guests')],
+    ...TABS.map(([k, ic, l]) => [ic, t(l), () => { show('edit'); setTab(k, true); }]), ['panel-left', t('parts_panel'), () => toggleLeft()]]]);
+  toggleLeft(frame.classList.contains('left-open'));
+  await show(tab === 'guests' ? 'guests' : 'edit');
   return () => { gone = true; leaveGuests?.(); flush(); removeEventListener('beforeunload', onUnload); };
 }
 

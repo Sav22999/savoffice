@@ -24,7 +24,7 @@ SavOffice. **In testing.**
 | `lib/schema.php` | The tables `sch_inv_profiles`, `sch_inv_events`, `sch_inv_guests`, `sch_inv_items`, `sch_inv_claims`, `sch_inv_posts` |
 | `lib/mail.php` | Emails of the account, a new answer to the hosts, the answer and its link to the guest, news, reminders, a freed place, a cancelled event |
 | `assets/home.js` | The invitations of the account (coming up, drafts, past…) and the occasions to start from (`themes.js`) |
-| `assets/editor.js` | The editor: event, look, answers, things to bring, with the invitation drawn next to it; publishing and sharing |
+| `assets/editor.js` | The editor, laid out as the other SavOffice editors: the parts of the invitation on the left, the invitation in the middle with its status bar, the panels (event, look, answers, things to bring) on the right with their rail; publishing and sharing |
 | `assets/guests.js` | The guests of an invitation: numbers, answers, answers written by hand, reminders, CSV, things to bring, the board |
 | `assets/invite.js` | The invitation (`#/i/<invitation>[/g/<secret>]`): answering, who is coming, what to bring, the board |
 | `assets/themes.js`, `anim.js` | Occasions, colours, fonts, patterns; the little celebration (respects reduced motion) |
