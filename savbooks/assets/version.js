@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.43';
+export const VERSION = '1.1.44';
 
 export const CHANGES = [
+  {
+    v: '1.1.44', date: '2026-12-19', items: [
+      ['Shared in short on phones; ⌘ after ⋮; Done outline in Share; Starred and Shared empty states; cover buttons on one line in the Book panel; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Condivisi in breve sul telefono; ⌘ dopo ⋮; Fatto a contorno in Condividi; Preferiti e Condivisi vuoti spiegati; pulsanti della copertina su una riga nel pannello Libro; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.1.43', date: '2026-12-19', items: [
       ['Credits of free pictures as a switch; the style list shows the longest names in full, as in SavDocuments', 'I crediti delle immagini libere con un interruttore; l\'elenco degli stili mostra per intero anche i nomi più lunghi, come in SavDocuments'],

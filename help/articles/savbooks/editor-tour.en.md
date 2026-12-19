@@ -12,15 +12,16 @@ When you open a book you see, from top to bottom: the title bar, the formatting 
 
 ## The title bar
 
-[[bar:icon:book,|,undo,redo,icon:square-plus,|,people,share,download,commands,more]]
+[[bar:icon:book,|,undo,redo,icon:square-plus,|,people,share,download,more,commands]]
 
 - The SavBooks logo takes you back to your books.
 - The **Title of the book**: press it and type to rename it. Next to it is the saving state: [[synced]] when everything is safe, or that it is saving or that you are [[offline]].
 - [[undo]] and [[redo]].
 - **The Insert bar** [[icon:square-plus|Insert]]: **New chapter**, [[image]], [[footnote]], [[table]], **Separators**, [[link]] and **More** with every element (see [Tables and elements](help:savbooks/tables-and-elements)).
 - The **People in the book**: who is looking at it now.
-- [[share]] (see [Share a book](help:savbooks/share-book)), [[download]] (see [Download, print and PDF](help:savbooks/download-print)) and [[commands]] (see [Search a command](help:savoffice/command-search)).
+- [[share]] (see [Share a book](help:savbooks/share-book)) and [[download]] (see [Download, print and PDF](help:savbooks/download-print)).
 - [[more]]: everything else, below.
+- [[commands]]: every command by name ([[key:Mod+J]]). See [Search a command](help:savoffice/command-search).
 
 ## The ⋮ menu
 

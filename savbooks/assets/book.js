@@ -105,7 +105,7 @@ export function chapterPanel(W, close) {
     const menu = W.editable && !c.open ? iconBtn('ellipsis-vertical', t('more'), (b) => { const r = b.getBoundingClientRect(); menuAt(r.left, r.bottom, items()); }, { size: 'sm' }) : null;
     return Object.assign(h('div.chrow' + (c.open ? '.open' : ''), { 'data-id': c.id || null },
       W.editable && !c.open ? icon('grip-vertical', { class: 'grip' }) : h('span.grip'),
-      h('button.chgo', { type: 'button', onclick: () => goTo(c), title: label }, h('span.chno', c.open ? icon('book-open') : bk.chap === 'r' ? roman(no) : String(no)), h('span.chtt', label), h('small.muted', `${words(c.nodes).toLocaleString(getLang())} ${t('words')}`)), menu), { soMenu: menu ? items : null });
+      h('button.chgo', { type: 'button', onclick: () => goTo(c), title: label }, h('span.chno', c.open ? icon('book-open') : bk.chap === 'r' ? roman(no) : String(no)), h('span.chtt', label), h('small.muted', `${words(c.nodes).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'))} ${t('words')}`)), menu), { soMenu: menu ? items : null });
   });
   const opening = rows.filter((r) => r.classList.contains('open')), rest = rows.filter((r) => !r.classList.contains('open'));
   const sortable = h('sav-sortable.chlist', { handle: '.grip', 'aria-label': t('chapters') }, rest);
@@ -113,7 +113,7 @@ export function chapterPanel(W, close) {
   const add = W.editable ? btn(t('ch_add'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', block: true, onclick: () => addChapter(W) }) : null;
   const total = words([...ed.ed.children]);
   return [h('div.phead', h('h2', t('chapters')), iconBtn('panel-left-close', t('close'), () => close())),
-    h('div.outl.chapters', opening, list.some((c) => !c.open) ? sortable : h('p.muted.hint', t('ch_none')), add, h('p.muted.small.chsum', t('ch_total', { n: list.filter((c) => !c.open).length, w: total.toLocaleString(getLang()) })))];
+    h('div.outl.chapters', opening, list.some((c) => !c.open) ? sortable : h('p.muted.hint', t('ch_none')), add, h('p.muted.small.chsum', t('ch_total', { n: list.filter((c) => !c.open).length, w: total.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })))];
 }
 
 /** A new chapter at the end of the book: a page break, its heading (selected, ready to be named) and an empty paragraph. */
@@ -461,7 +461,7 @@ export function bookPanel(W) {
     btn(t('bk_cover_dl'), { size: 'sm', appearance: 'ghost', icon: 'download', block: true, onclick: async () => download(await coverBlob(meta(), bk(), s(), coverSrc()), fileName(ed.title + ' – cover', 'jpg')) }));
   drawImgBtns();
   W.coverButtons = drawImgBtns;
-  const coverBox = sec(t('bk_cover'), h('div.bkcoverrow', big, h('div.stack.grow', ro ? null : colorField(t('bk_color'), bk().cc, (v) => set({ cc: v || '#8a2346' }), { list: ['#8a2346', '#1d3557', '#0f6e56', '#2b2d42', '#7b5434', '#c45a0c', '#5b4cf0', '#b3261e', '#3a5a40', '#111111', '#e9c46a', '#f1ece2'] }), imgBtns)),
+  const coverBox = sec(t('bk_cover'), h('div.bkcoverrow', big, h('div.stack.grow', ro ? null : colorField(t('bk_color'), bk().cc, (v) => set({ cc: v || '#8a2346' }), { list: ['#8a2346', '#1d3557', '#0f6e56', '#2b2d42', '#7b5434', '#c45a0c', '#5b4cf0', '#b3261e', '#3a5a40', '#111111', '#e9c46a', '#f1ece2'] }))), imgBtns, // the picture buttons under the row, the whole width: one line each
     h('span.flabel', t('bk_design')), designs,
     ro ? null : select(t('bk_face'), [['', t('bk_face_doc')], ...fontOptions(s().fonts)], bk().cf, (v) => set({ cf: v }), { searchable: true }),
     h('p.muted.hint', t('bk_cover_hint')));
@@ -679,7 +679,7 @@ export function savDocumentsDialog(onpick, onfile) {
   const open = () => window.open(new URL('#/signin', SD()).href, '_blank', 'noopener');
   const draw = () => {
     const term = (q.value || '').trim().toLowerCase(), list = docs.filter((x) => !term || x.title.toLowerCase().includes(term));
-    put(body, q, list.length ? h('div.sdlist', list.map((x) => tile(x.title, async () => { d.hide(); await onpick(x.id); }, { class: 'sditem' }, h('div.sdrow', h('span.sdic', h('img', { src: '../savdocuments/icons/favicon.svg', width: 28, height: 28, alt: '' })), h('span.grow', h('strong', x.title), h('small.muted', `${x.words.toLocaleString(getLang())} ${t('words')} · ${when(x.updated)}${x.mine ? '' : ' · ' + (x.owner || '')}`)), icon('chevron-right'))))) : empty('file-text', docs.length ? t('empty_search') : t('sd_none'), docs.length ? '' : t('sd_none_t')));
+    put(body, q, list.length ? h('div.sdlist', list.map((x) => tile(x.title, async () => { d.hide(); await onpick(x.id); }, { class: 'sditem' }, h('div.sdrow', h('span.sdic', h('img', { src: '../savdocuments/icons/favicon.svg', width: 28, height: 28, alt: '' })), h('span.grow', h('strong', x.title), h('small.muted', `${x.words.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'))} ${t('words')} · ${when(x.updated)}${x.mine ? '' : ' · ' + (x.owner || '')}`)), icon('chevron-right'))))) : empty('file-text', docs.length ? t('empty_search') : t('sd_none'), docs.length ? '' : t('sd_none_t')));
   };
   q.addEventListener('input', draw); q.addEventListener('sav-clear', draw); q.addEventListener('keydown', (e) => e.stopPropagation());
   d = dialog({ title: t('sd_title'), width: '36rem', body: h('div.form', h('p.muted', t('sd_text')), body), actions: [{ label: t('sd_file'), icon: 'file-up', appearance: 'ghost', run: () => onfile() }, { label: t('cancel') }] });

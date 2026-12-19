@@ -12,15 +12,16 @@ Quando apri un libro vedi, dall’alto in basso: la barra del titolo, la barra d
 
 ## La barra del titolo
 
-[[bar:icon:book,|,undo,redo,icon:square-plus,|,people,share,download,commands,more]]
+[[bar:icon:book,|,undo,redo,icon:square-plus,|,people,share,download,more,commands]]
 
 - Il logo di SavBooks ti riporta ai tuoi libri.
 - Il **Titolo del libro**: premilo e scrivi per rinominarlo. Accanto c’è lo stato del salvataggio: [[synced]] quando è tutto al sicuro, oppure che sta salvando o che sei [[offline]].
 - [[undo]] e [[redo]].
 - **La barra Inserisci** [[icon:square-plus|Inserisci]]: **Nuovo capitolo**, [[image]], [[footnote]], [[table]], **Separatori**, [[link]] e **Altro** con tutti gli elementi (vedi [Tabelle ed elementi](help:savbooks/tables-and-elements)).
 - Le **Persone nel libro**: chi lo sta guardando adesso.
-- [[share]] (vedi [Condividere un libro](help:savbooks/share-book)), [[download]] (vedi [Scaricare, stampare e PDF](help:savbooks/download-print)) e [[commands]] (vedi [Cercare un comando](help:savoffice/command-search)).
+- [[share]] (vedi [Condividere un libro](help:savbooks/share-book)) e [[download]] (vedi [Scaricare, stampare e PDF](help:savbooks/download-print)).
 - [[more]]: tutto il resto, sotto.
+- [[commands]]: ogni comando per nome ([[key:Mod+J]]). Vedi [Cercare un comando](help:savoffice/command-search).
 
 ## Il menu ⋮
 

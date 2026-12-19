@@ -70,7 +70,7 @@ const T = {
     new_doc: ['New book', 'Nuovo libro'],
     all_docs: ['All books', 'Tutti i libri'],
     recent: ['Recent', 'Recenti'],
-    shared: ['Shared with me', 'Condivisi con me'],
+    shared: ['Shared with me', 'Condivisi con me'], shared_s: ['Shared', 'Condivisi'],
     starred: ['Starred', 'Preferiti'],
     trash: ['Trash', 'Cestino'],
     on_device: ['On this device', 'Su questo dispositivo'],
@@ -105,7 +105,7 @@ const T = {
     ft_tpl: ['EPUB ready to publish', 'EPUB pronto da pubblicare'], ft_tpl_t: ['Title page, copyright, contents and notes are made for you; a check tells you what is missing.', 'Frontespizio, colophon, indice e note li fa l’app; un controllo ti dice cosa manca.'],
     ft_off: ['Also offline', 'Anche offline'], ft_off_t: ['Your recent books stay on your device: write without a connection, they are saved when it is back.', 'I libri recenti restano sul tuo dispositivo: scrivi senza connessione, si salvano quando torna.'],
     on_device_t: ['Books written in this browser without an account: save them in yours from their menu (⋮), or delete them.', 'Libri scritti in questo browser senza account: salvali nel tuo dal loro menu (⋮), oppure eliminali.'],
-    my_docs: ['My books', 'I miei libri'], start_doc: ['Start a book', 'Inizia un libro'], empty_shared: ['Nothing shared with you yet', 'Ancora niente condiviso con te'], my_templates_hint: ['Turn one of your books into a template from its menu (⋮).', 'Trasforma un tuo libro in modello dal suo menu (⋮).'],
+    my_docs: ['My books', 'I miei libri'], start_doc: ['Start a book', 'Inizia un libro'], empty_shared: ['Nothing shared with you', 'Niente di condiviso con te'], empty_shared_t: ['The books other people share with you appear here.', 'Qui compaiono i libri che altri condividono con te.'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a book to find it here.', 'Premi la stella di un libro per ritrovarlo qui.'], my_templates_hint: ['Turn one of your books into a template from its menu (⋮).', 'Trasforma un tuo libro in modello dal suo menu (⋮).'],
     sort_opened: ['Last opened', 'Ultima apertura'], move_to: ['Move to…', 'Sposta in…'], moved: ['Moved', 'Spostato'], in_trash: ['In the trash', 'Nel cestino'], in_trash_t: ['This book is in the trash. Restore it to open it.', 'Questo libro è nel cestino. Ripristinalo per aprirlo.'],
     space: ['Space of SavOffice (shared with SavDrive)', 'Spazio di SavOffice (condiviso con SavDrive)'], space_used: ['{a} of {b}', '{a} di {b}'],
     offline_title: ['Offline', 'Offline'], offline_text: ['Books opened recently stay on this device: without a connection you can open and change them, and the changes are saved as soon as the connection is back.', 'I libri aperti di recente restano su questo dispositivo: senza connessione puoi aprirli e modificarli, e le modifiche si salvano appena torna la connessione.'],
@@ -693,7 +693,7 @@ export function when(iso) {
     if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
     if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
     if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-    return d.toLocaleDateString(lang, {
+    return d.toLocaleDateString((lang === 'it' ? 'it-IT' : 'en-GB'), {
         day: 'numeric',
         month: 'short',
         year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'

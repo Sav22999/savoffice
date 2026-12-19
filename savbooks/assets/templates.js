@@ -27,7 +27,7 @@ const icon = (n, w = 12, c = '') => obj({ k: 'icon', n, c }, w);
 const sign = (x, w = 38, a = 'r') => obj({ k: 'sign', x }, w, '', a);
 const eq = (m) => `<p class="eq"><span class="math" data-m="${attr(m)}"></span></p>`;
 const fn = (x) => `<sup class="fn" data-n="${attr(x)}"></sup>`;
-const today = () => new Date().toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' });
+const today = () => new Date().toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
 const months = () => L('Jan,Feb,Mar,Apr,May,Jun', 'Gen,Feb,Mar,Apr,Mag,Giu').split(',');
 const weekdays = () => L('Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday', 'Lunedì,Martedì,Mercoledì,Giovedì,Venerdì,Sabato,Domenica').split(',');
 

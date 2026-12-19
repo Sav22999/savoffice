@@ -14,7 +14,8 @@ const HOURS = () => [['1', t('exp_h1')], ['24', t('exp_h24')], ['168', t('exp_d7
 export async function shareDialog(W) {
   const { pid } = W, title = W.title || W.doc?.title || '';
   const body = h('div.share', h('div.wait', h('sav-spinner')));
-  const dlg = dialog({ title: L.title(title), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done'), primary: true }] });
+  // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
+  const dlg = dialog({ title: L.title(title), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done') }] });
   // «Share» or, once somebody (or a link) has it, «Manage sharing»
   const named = (d) => { const n = d.people.length + (d.visibility === 'link' ? 1 : 0) + (d.links || []).filter((l) => !l.used && new Date(l.expires) > new Date()).length; dlg.setAttribute('label', L.title(title, n)); };
   const link = `${location.origin}${location.pathname}#/d/${pid}`, md = { size: 'md' };

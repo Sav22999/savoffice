@@ -239,7 +239,7 @@ sav-tab > * { padding-top: 1rem; }
 .chtt { font-size: .88rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chgo small { font-size: .72rem; }
 .chapters > sav-button { margin-top: .5rem; } .chsum { padding: .3rem .4rem 0; }
 .bkpanel { display: flex; flex-direction: column; gap: .2rem; }
-.bkcoverrow { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .9rem; align-items: start; margin-bottom: .6rem; } .bkimg { gap: .3rem; } .bkimg sav-button::part(base) { padding: .3rem .5rem; white-space: normal; line-height: 1.2; } /* «Aggiungi un’immagine» fits the column beside the cover, on two lines if it must */
+.bkcoverrow { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .9rem; align-items: start; margin-bottom: .6rem; } .bkimg { gap: .3rem; margin-bottom: .6rem; } /* under the cover and its colour, the whole width of the panel: «Aggiungi un’immagine» on one line */
 .bkcover { width: 7.5rem; height: auto; aspect-ratio: 1600 / 2560; border-radius: 3px 8px 8px 3px; box-shadow: 0 1px 2px rgb(0 0 0 / .18), 0 8px 22px rgb(40 10 20 / .22), inset 3px 0 0 rgb(0 0 0 / .1); cursor: zoom-in; background: var(--sav-color-surface-2); }
 .bkdesigns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin-bottom: .5rem; }
 .bkdesign { all: unset; display: grid; justify-items: center; gap: .15rem; padding: .25rem .1rem; border-radius: 9px; cursor: pointer; border: 2px solid transparent; }

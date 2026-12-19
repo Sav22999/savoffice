@@ -64,7 +64,7 @@ export async function openWriter(root, pid, opt = {}) {
   // the pieces of the bars that each person may show or not, and in what order (⋮ → Customise the bars, kept with the account)
   const homeA = h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', title, status), accountEl = S.user ? userMenu() : h('span.umenu', h('savoffice-apps', { current: 'savbooks' }), mobile() ? null : btn(t('sign_in'), { appearance: 'outline', variant: 'neutral', href: '#/signin' })); // on the right, always: ⋮, the apps of SavOffice, the account
   const readB = isGuest || data.doc.deleted ? null : iconBtn('book-open', t('rr_read'), () => toReader(), { size: 'md' });
-  const T2 = { undo: editable ? undoB : null, redo: editable ? redoB : null, people, share: shareB, read: mobile() ? null : readB, download: mobile() || lim.noDownload ? null : downB, palette: mobile() ? null : ((b) => { b.dataset.soPalette = ''; return b; })(iconBtn('command', t('palette_l'), () => W.palette.show(), { kbd: 'Mod+J', size: 'md' })) /* data-so-palette: the ⌘ next to the apps of SavOffice stays hidden */ };
+  const T2 = { undo: editable ? undoB : null, redo: editable ? redoB : null, people, share: shareB, read: mobile() ? null : readB, download: mobile() || lim.noDownload ? null : downB }; // ⌘ is the one of SavOffice after ⋮ (savoffice-apps), as in every app of the suite: it opens this editor's palette
   const top = h('header.etop');
   const note = editable ? null : h('sav-alert.robar', { variant: data.doc.review ? 'warning' : 'neutral', noicon: true }, data.doc.review ? t('a_review_bar') : data.doc.role === 'commenter' ? t('can_comment') : t('read_only'));
   const SB = { side: iconBtn('panel-left', t('chapters'), () => toggleLeft(), { place: 'top' }), pages: pageB, words: wordB, ovr: editable ? ovrB : null, focus: editable ? iconBtn('maximize', t('focus'), () => focusMode(), { place: 'top' }) : null, fit: iconBtn('fullscreen', t('fit'), () => setZoom('fit'), { place: 'top' }), zoom: zoomEl };
@@ -76,8 +76,8 @@ export async function openWriter(root, pid, opt = {}) {
   const barList = (id, def, items, old) => { const l = barPick(id, def, items, old); return BARS ? BARS.layout(l) : l; };
   const barEl = (k, map) => (k === '|' ? h('i.sep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('div.spacer') : map[k]);
   T2.insbar = editable ? ins : null;
-  const TITLE_ITEMS = () => [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['insbar', 'square-plus', t('bar_insbar')], ['people', 'users', t('bar_people')], ['share', 'user-plus', t('share')], ['read', 'book-open', t('rr_read')], ['download', 'download', t('download')], ['palette', 'command', t('palette_l')]].filter(([k]) => T2[k]);
-  const TITLE_DEF = ['undo', 'redo', 'insbar', '~', 'people', 'share', 'read', 'download', 'palette'];
+  const TITLE_ITEMS = () => [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['insbar', 'square-plus', t('bar_insbar')], ['people', 'users', t('bar_people')], ['share', 'user-plus', t('share')], ['read', 'book-open', t('rr_read')], ['download', 'download', t('download')]].filter(([k]) => T2[k]);
+  const TITLE_DEF = ['undo', 'redo', 'insbar', '~', 'people', 'share', 'read', 'download'];
   /** The title bar: the logo and the title first, ⋮ and the account last (always); between them the list, in its order. */
   function layoutTitle() { put(top, homeA, etitle, barList('title', TITLE_DEF, TITLE_ITEMS()).map((k) => barEl(k, T2)), menuB, accountEl); }
   const STATUS_ITEMS = () => [['side', 'panel-left', t('chapters')], ['pages', 'file', t('bar_pages')], ['words', 'whole-word', t('bar_words')], ['ovr', 'text-cursor-input', t('bar_ovr')], ['focus', 'maximize', t('focus')], ['fit', 'fullscreen', t('fit')], ['zoom', 'zoom-in', t('bar_zoom')]].filter(([k]) => SB[k]);
@@ -175,7 +175,7 @@ export async function openWriter(root, pid, opt = {}) {
   const pageText = () => { const y = (desk.scrollTop + desk.clientHeight / 3 - paper.offsetTop * W.zoom) / W.zoom; const s = W.fluid ? t('no_pages') : `${t('page')} ${ed.pager.pageAt(Math.max(0, y))} ${t('of')} ${ed.pager.pages}`; if (pageB._t !== s) { pageB._t = s; pageB.textContent = s; } };
   function afterLayout() {
     pageText();
-    if (W.countsDirty !== false) { W.countsDirty = false; W.counts = ed.counts(); const goal = +localStorage.getItem('savbooks-goal-' + pid) || 0; put(wordB, `${W.counts.words.toLocaleString(getLang())} ${goal ? '/ ' + goal.toLocaleString(getLang()) + ' ' : ''}${W.counts.words === 1 ? t('word') : t('words')}`); wordB.variant = goal && W.counts.words >= goal ? 'primary' : 'neutral'; }
+    if (W.countsDirty !== false) { W.countsDirty = false; W.counts = ed.counts(); const goal = +localStorage.getItem('savbooks-goal-' + pid) || 0; put(wordB, `${W.counts.words.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'))} ${goal ? '/ ' + goal.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) + ' ' : ''}${W.counts.words === 1 ? t('word') : t('words')}`); wordB.variant = goal && W.counts.words >= goal ? 'primary' : 'neutral'; }
     zoomEl.hidden = W.fluid;
     drawPresence();
     drawComments();
@@ -416,7 +416,7 @@ export async function openWriter(root, pid, opt = {}) {
   function toolsDialog() {
     if (!window.SavOffice?.bars) return;
     const insItems = Object.keys(TOOLS).map((k) => [k, TOOLS[k][0], t(TOOLS[k][1])]);
-    const bars = [{ id: 'title', items: TITLE_ITEMS(), def: TITLE_DEF, before: [[null, data.doc.title]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }, editable ? { id: 'insert', items: insItems, def: TOOLS_DEF } : null, editable ? { id: 'tools', items: FMT_ITEMS(), def: FMT_DEF } : null, { id: 'status', items: STATUS_ITEMS(), def: STATUS_DEF }].filter(Boolean);
+    const bars = [{ id: 'title', items: TITLE_ITEMS(), def: TITLE_DEF, before: [[null, data.doc.title]], after: [['ellipsis-vertical', t('more')], ['command', t('palette_l')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }, editable ? { id: 'insert', items: insItems, def: TOOLS_DEF } : null, editable ? { id: 'tools', items: FMT_ITEMS(), def: FMT_DEF } : null, { id: 'status', items: STATUS_ITEMS(), def: STATUS_DEF }].filter(Boolean);
     const value = { title: barPick('title', TITLE_DEF, TITLE_ITEMS()), insert: barPick('insert', TOOLS_DEF, insItems, prefs().tools), tools: barPick('tools', FMT_DEF, FMT_ITEMS()), status: barPick('status', STATUS_DEF, STATUS_ITEMS()) };
     window.SavOffice.bars.dialog({ bars, value, save: async (v) => { await setPrefs({ bars: { ...(prefs().bars || {}), ...v } }); layoutTitle(); if (editable) { drawTools(); layoutFmt(); } layoutStatus(); } });
   }
@@ -767,7 +767,7 @@ export async function openWriter(root, pid, opt = {}) {
       if (body !== W.pbody) return;
       put(body, btn(t('h_save'), { icon: 'history', size: 'sm', block: true, onclick: async () => { const n = await ask(t('h_save'), t('h_name')); if (n) { await W.sync.flush(); await api('version.save', { doc: pid, name: n }); drawHistory(); } } }),
         // a version: pressed, its preview; the right click (a long press) also restores it
-        versions.length ? h('div.stack.versions', versions.map((v) => Object.assign(tile(v.name || when(v.at), () => preview(v).catch(fail), { class: 'version' }, h('strong', v.name || new Date(v.at).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' })), h('span.muted.small', `${v.name ? when(v.at) : t('h_auto')} · ${v.words} ${t('words')}${v.by ? ' · ' + v.by : ''}`)), { soMenu: () => [['eye', t('h_preview'), () => preview(v).catch(fail)], ['rotate-ccw', t('h_restore'), () => restoreVersion(v).catch(fail)]] }))) : empty('history', t('h_none'), t('h_none_t')));
+        versions.length ? h('div.stack.versions', versions.map((v) => Object.assign(tile(v.name || when(v.at), () => preview(v).catch(fail), { class: 'version' }, h('strong', v.name || new Date(v.at).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' })), h('span.muted.small', `${v.name ? when(v.at) : t('h_auto')} · ${v.words} ${t('words')}${v.by ? ' · ' + v.by : ''}`)), { soMenu: () => [['eye', t('h_preview'), () => preview(v).catch(fail)], ['rotate-ccw', t('h_restore'), () => restoreVersion(v).catch(fail)]] }))) : empty('history', t('h_none'), t('h_none_t')));
     } catch (e) { put(body, h('p.muted', errText(e))); }
   }
   /** Back to a version, once confirmed (false: the window that asked stays open). */
@@ -950,7 +950,7 @@ export async function openWriter(root, pid, opt = {}) {
     const c = W.counts, text = [...ed.ed.children].filter((b) => !b.matches('.toc,.pb')).map((b) => b.innerText).join('\n'), sent = Math.max(1, (text.match(/[.!?…]+(\s|$)/g) || []).length), letters = (text.match(/\p{L}/gu) || []).length;
     const it = ed.settings.lang === 'it', score = !c.words ? null : it ? Math.round(89 + (300 * sent - 10 * letters) / c.words) : ed.settings.lang === 'en' ? Math.round(206.835 - 1.015 * (c.words / sent) - 84.6 * ((text.match(/[aeiouy]+/gi) || []).length / c.words)) : null, clamp = score === null ? null : Math.max(0, Math.min(100, score));
     const sel = getSelection().toString().trim(), goal = num(t('goal'), +localStorage.getItem('savbooks-goal-' + pid) || '', (v) => { if (v) localStorage.setItem('savbooks-goal-' + pid, v); else localStorage.removeItem('savbooks-goal-' + pid); W.countsDirty = true; ed.later(); }, { min: 0, max: 1e6, step: 100, empty: true, size: 'md' });
-    const stat = (v, l) => h('sav-stat', { label: l, value: typeof v === 'number' ? v.toLocaleString(getLang()) : v });
+    const stat = (v, l) => h('sav-stat', { label: l, value: typeof v === 'number' ? v.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) : v });
     dialog({ title: t('counts'), width: '34rem', body: h('div.form', h('div.stats', stat(c.words, t('words_l')), stat(c.chars, t('characters_l')), stat(W.fluid ? '–' : ed.pager.pages, t('pages_l')), stat(ed.ed.querySelectorAll('p,li').length, t('paragraphs_l')), stat(sent, t('sentences_l')), stat(`${Math.max(1, Math.round(c.words / 220))}'`, t('reading_l'))), sel ? h('p.muted', t('sel_counts', { n: (sel.match(/[\p{L}\p{N}][\p{L}\p{N}’'-]*/gu) || []).length, m: sel.length })) : null, clamp === null ? null : h('div', h('span.flabel', `${t('readability')}: ${clamp}/100 · ${t(clamp > 79 ? 'rd_easy' : clamp > 59 ? 'rd_mid' : clamp > 39 ? 'rd_hard' : 'rd_very')}`), h('sav-progress-bar', { value: clamp, max: 100 })), goal), actions: [{ label: t('done'), primary: true }] });
   }
   function shortcuts() {

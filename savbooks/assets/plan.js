@@ -598,7 +598,7 @@ export function boardDialog(W) {
 
 function sceneBoard(W, p, chs, ro, redraw, reopen) {
   const known = new Set(chs.map((c) => c.id)), chOf = (s) => (known.has(s.ch) ? s.ch : '');
-  const cols = [...chs.map((c) => ({ id: c.id, title: chapName(c), sub: `${c.words.toLocaleString(getLang())} ${t('words')}` })), { id: '', title: t('pl_no_chap'), sub: '' }];
+  const cols = [...chs.map((c) => ({ id: c.id, title: chapName(c), sub: `${c.words.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'))} ${t('words')}` })), { id: '', title: t('pl_no_chap'), sub: '' }];
   let dragged = null;
   const move = (sid, ch, before) => {
     const list = [...P(W).scenes], i = list.findIndex((x) => x.id === sid);
