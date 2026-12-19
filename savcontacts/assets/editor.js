@@ -153,7 +153,7 @@ export function openEditor(c0, o = {}) {
     // ---- birthday: day, month, year (optional)
     const b = c.birthday || '';
     const bd = { d: b ? String(+b.slice(-2)) : '', m: b ? String(+b.slice(-5, -3)) : '', y: b && b[0] !== '-' ? b.slice(0, 4) : '' };
-    const months = Array.from({ length: 12 }, (_, i) => [String(i + 1), new Date(2000, i, 1).toLocaleDateString(getLang(), { month: 'long' })]);
+    const months = Array.from({ length: 12 }, (_, i) => [String(i + 1), new Date(2000, i, 1).toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { month: 'long' })]);
     const daySel = select(t('day_l'), [['', '—'], ...Array.from({ length: 31 }, (_, i) => [String(i + 1), String(i + 1)])], bd.d, (v) => { bd.d = v; });
     const monSel = select(t('month_l'), [['', '—'], ...months], bd.m, (v) => { bd.m = v; });
     const year = h('sav-input', { label: t('year_opt'), value: bd.y, size: 'sm', inputmode: 'numeric', maxlength: 4 });

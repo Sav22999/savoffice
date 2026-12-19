@@ -1,7 +1,12 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.21';
+export const VERSION = '1.3.22';
 
 export const CHANGES = [
+  {
+    v: '1.3.22', date: '2026-12-19', items: [
+      ['Footer above the phone bar; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Piè di pagina sopra la barra del telefono; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.3.21', date: '2026-12-19', items: [
       ['Move to the trash as in the rest of SavOffice, dates in British English, Plan a party in SavInvites always in sight under the birthday (and in ⋮), groups in the card\'s ⋮, What\'s new in cards, standard field labels, one solid button on Duplicates', 'Sposta nel cestino come nel resto di SavOffice, Organizza una festa in SavInvites sempre visibile sotto il compleanno (e nel ⋮), gruppi nel ⋮ della scheda, Novità in schede, etichette dei campi standard, un solo pulsante pieno nei Duplicati'],

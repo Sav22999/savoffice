@@ -57,7 +57,7 @@ export function exportDialog(o = {}) {
   if (o.one) scopes.push(['one', o.one]);
   else if (o.ids?.length) scopes.push(['sel', t('exp_sel', { n: o.ids.length })]);
   if (o.group) scopes.push(['group', t('exp_group', { g: group(o.group)?.name || '', n: S.contacts.filter((c) => c.groups.includes(o.group)).length })]);
-  scopes.push(['all', t('exp_all', { n: n.toLocaleString(getLang()) })]);
+  scopes.push(['all', t('exp_all', { n: n.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })]);
   let scope = scopes[0][0], fmt = 'vcf3';
   const sc = h('sav-radio-group', { label: t('export_t'), value: scope }, scopes.map(([v, l]) => h('sav-radio', { value: v }, l)));
   sc.addEventListener('change', () => { scope = sc.value; });

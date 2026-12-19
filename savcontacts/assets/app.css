@@ -244,7 +244,7 @@ sav-avatar.cav { flex: none; color: #fff; }
 .cbottom { display: none; }
 @media (max-width: 900px) {
   .cbottom { display: block; }
-  .home.cont { padding-bottom: calc(4.4rem + env(safe-area-inset-bottom)); }
+  .home.cont { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom)); } /* the height of the bar, so the footer stays above it */
   .hside > sav-menu.dnav { display: none; }
  
 }
