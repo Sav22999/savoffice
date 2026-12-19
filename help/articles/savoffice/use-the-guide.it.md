@@ -30,10 +30,12 @@ resta com’è.
 
 ## Leggere un articolo
 
-- **Sei qui** in alto dice dove si trova l’articolo; **In questa pagina** elenca le sue sezioni.
+- Il percorso in alto (per esempio *Guida › SavOffice › Personalizzazione*) dice dove si trova l’articolo; **In questa pagina** elenca le sue sezioni.
 - I pulsanti e le icone sono scritti come appaiono nell’app, così li ritrovi sullo schermo.
 - **Precedente** e **Successivo** in fondo scorrono gli articoli della stessa app; **Altri articoli** ne suggerisce altri.
-- La lingua si sceglie con **IT** ed **EN** in alto. Gli articoli sono in italiano e in inglese.
+- La lingua si sceglie dal menu in alto a destra (**Italiano** / **English**). Gli articoli sono in italiano e in inglese.
+
+![Un articolo della guida](img:savoffice/guide-article "Un articolo della guida: il percorso in alto, il titolo, Condividi e In questa pagina a destra")
 
 > [!tip]
 > Per stampare un articolo usa il comando di stampa del browser ([[key:Mod+P]]): menu e pulsanti restano fuori dal
@@ -46,6 +48,8 @@ In fondo a ogni articolo scegli da 1 a 5 stelle. Puoi anche scrivere come miglio
 - Accanto alle stelle si vedono la media e quante persone hanno risposto.
 - Puoi cambiare il tuo voto: scegli di nuovo e prende il posto di quello di prima.
 - Quello che scrivi lo leggono solo gli amministratori di SavOffice, per migliorare la guida. Non scrivere dati personali.
+
+![Questo articolo ti è stato utile?](img:savoffice/guide-rating "Le stelle in fondo a un articolo dopo il voto, con la media, il campo per un suggerimento e Invia, poi Precedente e Successivo")
 
 ## Condividere un articolo
 

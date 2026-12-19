@@ -17,6 +17,8 @@ Con la verifica in due passaggi, la password da sola non basta: dopo averla scri
    - **Passkey**: premi **Aggiungi** e conferma con l’impronta, il volto, il PIN del dispositivo o una chiave di sicurezza. Puoi aggiungerne fino a 10.
 4. Conserva i 10 **codici di recupero** che compaiono: li vedi solo in quel momento.
 
+![Verifica in due passaggi](img:savoffice/two-step "La finestra Verifica in due passaggi, con App per i codici e Passkey, ognuna con Aggiungi")
+
 > [!tip]
 > Attiva anche l’app per i codici se usi le app per Android o per computer: lì le passkey non funzionano e serve un codice.
 

@@ -15,6 +15,8 @@ Press [[more]] on the card (or the right click, or a long press) and choose:
 - **Remove from the list**: it is gone until you open it again, for example from its link or from SavDrive.
 - **Always hide this item**: it stays hidden, also when you open it.
 
+![Hide an item](img:savoffice/hide-menu "The ⋮ menu of a document, with Remove from the list and Always hide this item; at the top Hidden (2)")
+
 A message confirms it, with [[undo]] to go back at once.
 
 ## Find it again

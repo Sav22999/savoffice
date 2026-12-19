@@ -30,10 +30,12 @@ as it is.
 
 ## Read an article
 
-- **You are here** on top says where the article is; **On this page** lists its sections.
+- The path on top (for example *Guide › SavOffice › Customisation*) says where the article is; **On this page** lists its sections.
 - The buttons and the icons are written as they look in the app, so you can find them on the screen.
 - **Previous** and **Next** at the bottom go through the articles of the same app; **More articles** suggests others.
-- The language is chosen with **IT** and **EN** on top. The articles are in Italian and English.
+- The language is chosen from the menu on the top right (**Italiano** / **English**). The articles are in Italian and English.
+
+![An article of the guide](img:savoffice/guide-article "An article of the guide: the path on top, the title, Share and On this page on the right")
 
 > [!tip]
 > To print an article, use the print command of the browser ([[key:Mod+P]]): the menus and the buttons are left out of
@@ -47,6 +49,8 @@ At the bottom of each article choose from 1 to 5 stars. You can also write how i
 - The average and how many people answered are shown next to the stars.
 - You can change your rating: choose again and it takes the place of the one before.
 - What you write is read only by the administrators of SavOffice, to make the guide better. Do not write personal data.
+
+![Was this article helpful?](img:savoffice/guide-rating "The stars at the foot of an article after rating it, with the average, the field for a suggestion and Send, then Previous and Next")
 
 ## Share an article
 

@@ -17,6 +17,8 @@ With two-step verification the password alone is not enough: after typing it you
    - **Passkeys**: press **Add** and confirm with the fingerprint, the face, the PIN of the device or a security key. You can add up to 10.
 4. Keep the 10 **recovery codes** that show: you see them only then.
 
+![Two-step verification](img:savoffice/two-step "The Two-step verification window, with Authenticator app and Passkeys, each with Add")
+
 > [!tip]
 > Turn on the authenticator app too if you use the apps for Android or for computers: passkeys do not work there and a code is needed.
 

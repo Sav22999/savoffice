@@ -15,6 +15,8 @@ Premi [[more]] sulla scheda (o il clic destro, o una pressione lunga) e scegli:
 - **Rimuovi dalla lista**: sparisce finché non lo apri di nuovo, per esempio dal suo link o da SavDrive.
 - **Nascondi sempre questo elemento**: resta nascosto, anche quando lo apri.
 
+![Nascondere un elemento](img:savoffice/hide-menu "Il menu ⋮ di un documento, con Rimuovi dalla lista e Nascondi sempre questo elemento; in alto Nascosti (2)")
+
 Un messaggio conferma, con [[undo]] per tornare indietro subito.
 
 ## Ritrovarlo
