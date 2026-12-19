@@ -98,7 +98,7 @@ export async function dupesPage(root) {
       drawHead(); shown.clear();
       // still photos to prepare: none so far, not "no copies"
       if (data.left > 0) put(box, h('p.muted.dnone', t('dupes_none_yet')));
-      else put(box, h('div.dempty', empty('check-circle', t('no_dupes'), t('no_dupes_t'), btn(t('photos'), { icon: 'images', onclick: () => go('#/') }))));
+      else put(box, h('div.dempty', empty('check-circle', t('no_dupes'), t('no_dupes_t'))));
       return;
     }
     // the groups already on screen are kept as they are (their pictures are not loaded again, nothing jumps), unless what

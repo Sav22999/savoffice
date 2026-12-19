@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.16';
+export const VERSION = '1.3.17';
 export const CHANGES = [
+  {
+    v: '1.3.17', date: '2026-12-19', items: [
+      ['No more Back to the home buttons: the logo takes you there; Star and Unstar in the words', 'Niente più pulsanti Torna alla home: ci porta il logo'],
+    ],
+  },
   {
     v: '1.3.16', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Starred only», «Delete forever», «Settings saved»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Elimina per sempre», «Impostazioni salvate», «Ancora nessun preferito»…)'],

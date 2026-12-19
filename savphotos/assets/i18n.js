@@ -6,7 +6,7 @@ const T = {
   cancel: ['Cancel', 'Annulla'],
   close: ['Close', 'Chiudi'],
   collapse: ['Collapse', 'Riduci'], expand: ['Expand', 'Espandi'],
-  shortcuts: ['Keyboard shortcuts', 'Scorciatoie da tastiera'], actions_search: ['Search the actions', 'Cerca tra le azioni'], k_del: ['Move what is chosen to the trash', 'Sposta nel cestino ciò che hai scelto'], k_none: ['Let the chosen ones go', 'Togli la scelta'], k_browse: ['The photo before or after, while you look at it', 'La foto prima o dopo, mentre la guardi'], k_info: ['Show or hide the details of the photo', 'Mostra o nascondi i dettagli della foto'], k_fav: ['Add to the favourites, or take away', 'Aggiungi ai preferiti, o togli'],
+  shortcuts: ['Keyboard shortcuts', 'Scorciatoie da tastiera'], actions_search: ['Search the actions', 'Cerca tra le azioni'], k_del: ['Move what is chosen to the trash', 'Sposta nel cestino ciò che hai scelto'], k_none: ['Let the chosen ones go', 'Togli la scelta'], k_browse: ['The photo before or after, while you look at it', 'La foto prima o dopo, mentre la guardi'], k_info: ['Show or hide the details of the photo', 'Mostra o nascondi i dettagli della foto'], k_fav: ['Star, or unstar', 'Aggiungi ai preferiti, o togli'],
   save: ['Save', 'Salva'],
   create: ['Create', 'Crea'],
   done: ['Done', 'Fatto'],
@@ -34,7 +34,7 @@ const T = {
   va_out: ['Take out of the Vault', 'Togli dal Vault'], va_out_q: ['Take {n} out of the Vault?', 'Togliere {n} dal Vault?'], va_out_t: ['They are decrypted in this browser and go back to SavPhotos as new photos (in clear, and looked at again for people and the rest); then they are deleted from the Vault.', 'Vengono decifrate in questo browser e tornano in SavPhotos come nuove foto (in chiaro, e analizzate di nuovo per persone e il resto); poi vengono eliminate dal Vault.'], va_out_go: ['Take out', 'Togli'], va_taking_out: ['Decrypting…', 'Decifratura…'], va_out_done: ['{n} back in SavPhotos', '{n} di nuovo in SavPhotos'],
   va_enc: ['Encrypted', 'Cifrato'], va_enc_t: ['Encrypted in this browser: the server cannot see these photos', 'Cifrato in questo browser: il server non può vedere queste foto'], va_local: ['Decrypted here only', 'Decifrata solo qui'],
   va_note: ['Previews are made here while the Vault is open and vanish when it locks.', 'Le anteprime vengono create qui mentre il Vault è aperto e spariscono quando si blocca.'],
-  va_album_empty: ['This Vault album is empty', 'Questo album del Vault è vuoto'], va_album_empty_t: ['Choose photos in SavPhotos and “Move to Vault album”.', 'Scegli delle foto in SavPhotos e «Sposta in un album del Vault».'], va_go_photos: ['Go to the photos', 'Vai alle foto'],
+  va_album_empty: ['This Vault album is empty', 'Questo album del Vault è vuoto'], va_album_empty_t: ['Choose photos in SavPhotos and “Move to Vault album”.', 'Scegli delle foto in SavPhotos e «Sposta in un album del Vault».'],
   ns_title_n: ['Exclude {n} albums from…', 'Escludi {n} album da…'], ns_mixed: ['Only {k} of the {n} albums: left as each one is, unless you change it', 'Solo {k} dei {n} album: resta com’è per ciascuno, a meno che tu non lo cambi'],
   share_albums_n: ['Share {n} albums', 'Condividi {n} album'], share_all_on: ['All with a link', 'Tutti con un link'], share_all_off: ['Remove all links', 'Togli tutti i link'],
   copy_links: ['Copy the links ({n})', 'Copia i link ({n})'], links_copied: ['Links copied', 'Link copiati'], h_links_on: ['Link made for {n} albums', 'Link creato per {n} album'], h_links_off: ['Link removed from {n} albums', 'Link tolto da {n} album'],
@@ -145,8 +145,8 @@ const T = {
   n_chosen: ['{n} chosen', '{n} scelte'],
   fav: ['Favourite', 'Preferito'],
   unfav: ['Unstar', 'Togli dai preferiti'],
-  faved_n: ['{n} in the favourites', '{n} nei preferiti'],
-  unfaved_n: ['{n} out of the favourites', '{n} tolte dai preferiti'],
+  faved_n: ['{n} starred', '{n} nei preferiti'],
+  unfaved_n: ['{n} unstarred', '{n} tolte dai preferiti'],
   delete_q: ['Move {n} to the trash?', 'Spostare {n} nel cestino?'],
   delete_t: ['They go to the trash of SavDrive, where they stay 30 days before going for ever; you can put them back from there.', 'Vanno nel cestino di SavDrive, dove restano 30 giorni prima di sparire per sempre; da lì puoi rimetterle a posto.'],
   deleted_n: ['{n} moved to the trash of SavDrive', '{n} spostate nel cestino di SavDrive'],
@@ -335,7 +335,6 @@ const T = {
   export_data: ['Download my data', 'Scarica i miei dati'],
   export_data_t: ['Albums, settings and what SavPhotos read from your photos (JSON). The photos are in SavDrive.', 'Album, impostazioni e quello che SavPhotos ha letto dalle tue foto (JSON). Le foto sono in SavDrive.'],
 
-  back_photos: ['Back to the photos', 'Torna alle foto'],
 
   // errors (codes of the API of SavDrive and SavPhotos)
   download_zip: ['Download (ZIP)', 'Scarica (ZIP)'],
@@ -399,7 +398,7 @@ const T = {
   faces_off: ['Face recognition is off', 'Il riconoscimento facciale è disattivato'], faces_off_t: ['Turn it on in the settings to find the people in your photos.', 'Attivalo nelle impostazioni per trovare le persone nelle tue foto.'],
   no_people: ['No people yet', 'Ancora nessuna persona'], no_people_t: ['Faces found in your photos show up here.', 'I volti trovati nelle tue foto appaiono qui.'], no_people_wait: ['Your photos are being looked at: the people show up here in a moment.', 'Le tue foto vengono esaminate: le persone appaiono qui tra poco.'],
   // duplicates
-  dupes_count: ['{groups} · {copies} · {size} to free', '{groups} · {copies} · {size} da liberare'], n_groups: ['{n} groups', '{n} gruppi'], n_groups_1: ['1 group', '1 gruppo'], n_copies: ['{n} copies', '{n} copie'], n_copies_1: ['1 copy', '1 copia'], dupes_hint: ['Press the photo to keep in a group; the others go to the trash of SavDrive (Undo brings them back). Albums and favourites move to the one kept.', 'Premi la foto da tenere in un gruppo; le altre vanno nel cestino di SavDrive (Annulla le riporta). Album e preferiti passano a quella tenuta.'],
+  dupes_count: ['{groups} · {copies} · {size} to free', '{groups} · {copies} · {size} da liberare'], n_groups: ['{n} groups', '{n} gruppi'], n_groups_1: ['1 group', '1 gruppo'], n_copies: ['{n} copies', '{n} copie'], n_copies_1: ['1 copy', '1 copia'], dupes_hint: ['Press the photo to keep in a group; the others go to the trash of SavDrive (Undo brings them back). Albums and stars move to the one kept.', 'Premi la foto da tenere in un gruppo; le altre vanno nel cestino di SavDrive (Annulla le riporta). Album e preferiti passano a quella tenuta.'],
   dupes_scanning: ['Getting {n} photos ready…', 'Preparazione di {n} foto…'], dupes_scanning_1: ['Getting 1 photo ready…', 'Preparazione di 1 foto…'], dupes_wait: ['Looking for copies…', 'Ricerca dei doppioni…'],
   who_pick: ['Choose from everyone…', 'Scegli tra tutte…'], who_pick_title: ['Who is it?', 'Chi è?'], who_pick_t: ['All your people, also those SavPhotos did not suggest and the hidden ones. Search by name, or give a new name.', 'Tutte le tue persone, anche quelle che SavPhotos non ha proposto e quelle nascoste. Cerca per nome, o dai un nome nuovo.'],
   who_new_named: ['New person “{name}”', 'Nuova persona «{name}»'],

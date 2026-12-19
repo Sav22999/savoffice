@@ -326,7 +326,7 @@ export async function vaultAlbumPage(rootEl, id) {
         h('sav-badge.vaenc', { variant: 'success', appearance: 'soft', pill: true, title: t('va_enc_t') }, icon('lock'), t('va_enc')), h('span.grow'),
         iconBtn('lock', t('va_lock'), () => { lockNow(); toast(t('va_locked_now'), 'neutral'); }));
     }
-    if (!list.length) { put(body, h('div.dempty', empty('lock', t('va_album_empty'), t('va_album_empty_t'), primary(t('va_go_photos'), { icon: 'images', onclick: () => go('#/') })))); return; }
+    if (!list.length) { put(body, h('div.dempty', empty('lock', t('va_album_empty'), t('va_album_empty_t')))); return; }
     put(body, h('p.muted.vanote', icon('lock'), t('va_note')), h('div.vawall', { role: 'list' }, list.map((x, i) => {
       const pick = h('sav-checkbox.pick', { checked: sel.has(x.id) || null, 'aria-label': t('select_item', { name: x.name }) });
       pick.addEventListener('click', (e) => e.stopPropagation());
