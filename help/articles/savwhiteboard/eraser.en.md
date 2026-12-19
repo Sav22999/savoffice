@@ -17,6 +17,8 @@ In the options bar choose how it erases:
 
 Next to it choose one of the four sizes: for a moment the circle shows in the middle of the board.
 
+![The eraser](img:savwhiteboard/eraser-tool "The two ways of the eraser and its four sizes; the circle shows where it erases, and the red line is cut where it passed")
+
 ## Go back
 
 Everything you erase in one stroke is a single step: [[undo]] ([[key:Mod+Z]]) brings it back.

@@ -13,6 +13,8 @@ You can take the whole board away, with its pictures inside, in four formats.
 1. Open the board and press [[download]] **Download** in the title bar.
 2. Choose the format.
 
+![The Download menu](img:savwhiteboard/download-menu "The four formats of Download, in the title bar of a board")
+
 | Format | What it is for |
 |---|---|
 | **SavWhiteboard file (.savwhi)** | The board as it is, to open and change again in SavWhiteboard |

@@ -17,6 +17,8 @@ In the home press [[more]] on a board › [[to-trash]]. The message that shows o
 1. Open [[trash]] in the menu on the left (on phones in the bar at the bottom).
 2. Press [[more]] on the board › [[restore]]: it goes back to **My boards**.
 
+![The trash](img:savwhiteboard/trash "The trash with three boards, the note on the 30 days and Empty the trash")
+
 ## Delete forever
 
 - [[more]] on a board › [[delete-forever]], after you confirm.

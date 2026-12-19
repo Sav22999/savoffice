@@ -21,6 +21,8 @@ A click without dragging puts a medium-sized shape at that spot.
 - Hold [[key:Shift]] while dragging: a square, a circle, a regular diamond; lines and arrows go in steps of 45°.
 - **Fill** is not there for lines and arrows; **No fill** leaves the shape empty.
 
+![The Shapes tool](img:savwhiteboard/shapes-tool "The Shapes tool chosen, with the arrow among the shapes, the colours and the sizes in the options bar")
+
 ## Keys
 
 | Key | Shape |

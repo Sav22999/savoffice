@@ -13,6 +13,8 @@ Puoi portare via la lavagna intera, con le immagini dentro, in quattro formati.
 1. Apri la lavagna e premi [[download]] **Scarica** nella barra del titolo.
 2. Scegli il formato.
 
+![Il menu Scarica](img:savwhiteboard/download-menu "I quattro formati di Scarica, nella barra del titolo di una lavagna")
+
 | Formato | A cosa serve |
 |---|---|
 | **File SavWhiteboard (.savwhi)** | La lavagna com’è, da riaprire e modificare in SavWhiteboard |

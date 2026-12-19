@@ -14,6 +14,8 @@ You can draw on a board without an account too. As a guest, though, **nothing is
 2. On the first page press **Use it without an account**.
 3. In the **Without an account** window choose [[new]] **New board**, or **Open a file** to open a `.savwhi` file from the device.
 
+![The Without an account window](img:savwhiteboard/guest-window "The “Without an account” window: New board, or Open a file from the device")
+
 At the top, next to the title, [[icon:cloud-off|Guest: not saved]] shows.
 
 ## Keep what you drew

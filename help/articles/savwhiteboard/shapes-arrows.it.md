@@ -21,6 +21,8 @@ Un clic senza trascinare mette una forma di grandezza media in quel punto.
 - Tieni premuto [[key:Shift]] mentre trascini: un quadrato, un cerchio, un rombo regolare; linee e frecce vanno a passi di 45°.
 - **Riempimento** non c’è per linee e frecce; **Nessun riempimento** lascia la forma vuota.
 
+![Lo strumento Forme](img:savwhiteboard/shapes-tool "Lo strumento Forme scelto, con la freccia tra le forme, i colori e gli spessori nella barra delle opzioni")
+
 ## Tasti
 
 | Tasto | Forma |

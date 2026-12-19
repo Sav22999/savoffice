@@ -990,8 +990,13 @@ export async function boardScreen(root, id) {
       if (list.length === 1 && canEdit() && first.lk) kids.push(canRefresh(first) ? act('refresh-cw', t('obj_refresh'), () => refreshObject(first.id)) : null, act('external-link', t('obj_open', { app: appOf(first.lk) }), () => openSource(first.lk)), act('unlink', t('obj_detach'), () => detach(first.id)), sep());
       kids.push(sep(), act('copy-plus', t('duplicate_sel'), () => duplicate(), { kbd: 'Mod+D' }), act('bring-to-front', t('front'), () => arrange(true), { kbd: ']' }), act('send-to-back', t('back'), () => arrange(false), { kbd: '[' }), act('trash', t('delete_sel'), () => removeSel(), { kbd: 'Del' }));
     }
-    put(props, kids);
-    props.hidden = !kids.length;
+    // a separator only between two controls: not first, not last, never two in a row
+    const isSep = (k) => k?.classList?.contains('psep');
+    const shown = [];
+    for (const k of kids.flat(5)) if (k && (!isSep(k) || (shown.length && !isSep(shown.at(-1))))) shown.push(k);
+    if (isSep(shown.at(-1))) shown.pop();
+    put(props, shown);
+    props.hidden = !shown.length;
   }
   function textControls(o, apply) {
     const font = h('sav-select', { 'sheet-on-mobile': true, size: 'sm', value: o.ff, 'aria-label': t('font'), class: 'fsel' }, Object.keys(FONTS).map((k) => h('option', { value: k, style: `font-family:${FONTS[k]}` }, t('f_' + k))));
@@ -1064,6 +1069,7 @@ export async function boardScreen(root, id) {
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? ['-', ['cloud-upload', d.label, d.run]] : []; })()),
   ];
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
+  moreB.style.setProperty('--max-height', '40rem'); // every item in sight when the window is tall enough
 
   const titleIn = h('sav-input.dtitle', { value: title, maxlength: 160, size: 'sm', 'aria-label': t('rename'), spellcheck: 'false' });
   titleIn.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') titleIn.blur(); });

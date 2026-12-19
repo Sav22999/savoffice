@@ -28,6 +28,8 @@ In the [settings](help:savwhiteboard/settings), **Mouse wheel** can make the whe
 
 [[icon:scan|Show everything]] ([[key:Shift+1]]) brings into view everything that is on the board. It is at the bottom right, in the [[more]] menu and in the right click on an empty spot.
 
+![A whole board in view](img:savwhiteboard/zoom-controls "After Show everything the whole board is in view; at the bottom right the zoom buttons and the percentage")
+
 ## Full screen
 
 [[more]] › [[fullscreen]] hides the bars of the browser; **Leave full screen** goes back.

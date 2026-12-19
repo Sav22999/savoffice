@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.20';
+export const VERSION = '1.3.22';
 
 export const CHANGES = [
+  {
+    v: '1.3.22', date: '2026-12-19', items: [
+      ['The bar of options no longer gets cut off on a computer: when it does not fit on one row it goes on two (with the Shapes tool the sizes, the fill and the dashed line; with a selection “Bring to front”, “Send to back” and “Delete” were hidden); the ⋮ menu of a board shows every item without scrolling; no separator at the start of the bar with a picture selected; in “Without an account” the three buttons stay on one row in Italian too', 'La barra delle opzioni non è più tagliata sul computer: quando non sta su una riga va su due (con lo strumento Forme erano nascosti dimensioni, riempimento e tratteggio; con una selezione «Porta avanti», «Porta dietro» ed «Elimina»); il menu ⋮ di una lavagna mostra tutte le voci senza scorrere; niente separatore all’inizio della barra con un’immagine selezionata; in «Senza account» i tre pulsanti restano su una riga anche in italiano'],
+    ],
+  },
   {
     v: '1.3.20', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavWhiteboard (Settings › SavWhiteboard: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavWhiteboard (Impostazioni › SavWhiteboard: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],

@@ -15,6 +15,8 @@ Under the title is who shared it with you and what you can do:
 - **From Anna · you can edit**: you have the **Write** permission and draw together with the others;
 - **From Anna · only to look**: you have **Read only**.
 
+![Shared with me](img:savwhiteboard/shared-with-me "Under your boards, the boards shared with you, with who shared them and what you can do")
+
 You can add them to [[starred]] with the [[star]], and they show in [[recent]] too.
 
 ## On a board only to look at

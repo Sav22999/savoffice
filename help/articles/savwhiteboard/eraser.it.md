@@ -17,6 +17,8 @@ Nella barra delle opzioni scegli come cancella:
 
 Accanto scegli una delle quattro grandezze: per un momento il cerchio compare al centro della lavagna.
 
+![La gomma](img:savwhiteboard/eraser-tool "I due modi della gomma e le sue quattro grandezze; il cerchio mostra dove cancella, e la linea rossa è tagliata dove è passata")
+
 ## Tornare indietro
 
 Tutto quello che cancelli con una passata è un solo passo: [[undo]] ([[key:Mod+Z]]) lo riporta.

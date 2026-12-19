@@ -13,6 +13,8 @@ SavWhiteboard va bene anche davanti a una classe o a una riunione: scrivi dal vi
 1. Premi [[icon:laser|Puntatore laser]] ([[key:Alt+Shift+L]]).
 2. Trascina sulla lavagna: lascia una scia luminosa che sparisce da sola dopo un attimo.
 
+![Il puntatore laser](img:savwhiteboard/laser-pointer "La scia luminosa del puntatore laser intorno a una parola, durante una lezione su una lavagna verde")
+
 Il laser non disegna niente e non cambia la lavagna. Quando riapri la lavagna, lo strumento torna quello di prima.
 
 ## Schermo intero

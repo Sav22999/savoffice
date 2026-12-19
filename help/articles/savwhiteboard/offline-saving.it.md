@@ -19,6 +19,8 @@ Una lavagna si salva da sola, circa un secondo dopo ogni modifica. Non c’è un
 
 Sui telefoni compare solo l’icona.
 
+![Una lavagna senza connessione](img:savwhiteboard/offline-state "Accanto al titolo, lo stato di una lavagna cambiata senza connessione")
+
 ## Senza connessione
 
 Se la rete cade mentre disegni, continua pure: le modifiche restano in questo browser, anche se chiudi la pagina. Quando la connessione torna e riapri la lavagna, compare **Le modifiche fatte senza rete vengono salvate ora.**

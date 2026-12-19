@@ -17,6 +17,8 @@ Nella home premi [[more]] su una lavagna › [[to-trash]]. Il messaggio che comp
 1. Apri [[trash]] nel menu a sinistra (sui telefoni nella barra in basso).
 2. Premi [[more]] sulla lavagna › [[restore]]: torna tra **Le mie lavagne**.
 
+![Il cestino](img:savwhiteboard/trash "Il cestino con tre lavagne, la nota sui 30 giorni e Svuota il cestino")
+
 ## Eliminare per sempre
 
 - [[more]] su una lavagna › [[delete-forever]], dopo una conferma.

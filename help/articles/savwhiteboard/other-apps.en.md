@@ -12,6 +12,8 @@ SavWhiteboard uses the same account as the other SavOffice apps, and a board can
 
 Sketched a chart by hand? [[more]] › [[icon:workflow|Turn into a diagram (SavDiagrams)]] opens SavDiagrams in a new tab: it reads the board and makes a diagram of its shapes, texts and arrows, to tidy up there.
 
+![The ⋮ menu of a board](img:savwhiteboard/board-menu "The ⋮ menu of a board, with Turn into a diagram (SavDiagrams) and Save a copy in SavDrive")
+
 ## A board in a document
 
 A board can be put in SavDocuments, SavBooks, SavPresentations, SavNotebooks and SavSpreadsheets, from the **Insert media** window of those apps (see [Insert pictures and videos](help:savoffice/insert-media)). It stays linked: what you change here shows there too.

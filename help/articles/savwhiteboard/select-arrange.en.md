@@ -33,6 +33,8 @@ The options bar, above the tools, shows what applies to the chosen items:
 - [[bring-front]] (`]`) and [[send-back]] (`[`): items in front cover the ones behind;
 - [[delete]] ([[key:Delete]] or [[key:Backspace]]).
 
+![A selection](img:savwhiteboard/selection "Three items taken with a rectangle: the frame with its handles and, above the tools, what the selection can do")
+
 With the right click (or a long press) you also find [[cut]] ([[key:Mod+X]]), [[copy]] ([[key:Mod+C]]) and [[paste]] ([[key:Mod+V]]), which pastes where you clicked. You can paste on another board too.
 
 ## Undo

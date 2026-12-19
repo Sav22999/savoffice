@@ -15,6 +15,8 @@ Sotto il titolo c’è chi te l’ha condivisa e cosa puoi fare:
 - **Di Anna · puoi modificare**: hai il permesso **Scrittura**, disegni insieme agli altri;
 - **Di Anna · solo da guardare**: hai **Sola lettura**.
 
+![Condivise con me](img:savwhiteboard/shared-with-me "Sotto le tue lavagne, quelle condivise con te, con chi le ha condivise e cosa puoi fare")
+
 Puoi metterle tra i [[starred]] con la [[star]], e compaiono anche in [[recent]].
 
 ## Su una lavagna da guardare

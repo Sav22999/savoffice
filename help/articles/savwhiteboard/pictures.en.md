@@ -8,6 +8,8 @@ keywords: picture, image, photo, insert, paste, drop, Openverse, Wikimedia, cred
 
 Pictures sit on the board like the other items: they can be moved, resized and put in front or behind.
 
+![Pictures on a board](img:savwhiteboard/pictures-board "A board with three pictures: the selected one has its handles and, in the options bar, duplicate, front, back and delete")
+
 ## Insert a picture
 
 1. Press [[image]] ([[key:Alt+Shift+I]]) in the bar at the bottom, or [[more]] › [[insert-image]], or right click on an empty spot › [[insert-image]].

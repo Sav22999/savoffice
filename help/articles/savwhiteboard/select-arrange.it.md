@@ -33,6 +33,8 @@ La barra delle opzioni, sopra gli strumenti, mostra quello che vale per gli elem
 - [[bring-front]] (`]`) e [[send-back]] (`[`): gli elementi davanti coprono quelli dietro;
 - [[delete]] ([[key:Delete]] o [[key:Backspace]]).
 
+![Una selezione](img:savwhiteboard/selection "Tre elementi presi con un rettangolo: la cornice con le maniglie e, sopra gli strumenti, quello che la selezione può fare")
+
 Con il clic destro (o una pressione prolungata) trovi anche [[cut]] ([[key:Mod+X]]), [[copy]] ([[key:Mod+C]]) e [[paste]] ([[key:Mod+V]]), che incolla nel punto del clic. Si può incollare anche su un’altra lavagna.
 
 ## Annullare

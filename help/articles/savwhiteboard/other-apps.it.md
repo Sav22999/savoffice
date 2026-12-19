@@ -12,6 +12,8 @@ SavWhiteboard usa lo stesso account delle altre app di SavOffice, e una lavagna 
 
 Hai abbozzato uno schema a mano? [[more]] › [[icon:workflow|Trasforma in diagramma (SavDiagrams)]] apre SavDiagrams in una nuova scheda: legge la lavagna e fa un diagramma delle sue forme, dei testi e delle frecce, da sistemare lì.
 
+![Il menu ⋮ di una lavagna](img:savwhiteboard/board-menu "Il menu ⋮ di una lavagna, con Trasforma in diagramma (SavDiagrams) e Salva una copia in SavDrive")
+
 ## Una lavagna in un documento
 
 Una lavagna si può mettere in SavDocuments, SavBooks, SavPresentations, SavNotebooks e SavSpreadsheets, dalla finestra **Inserisci media** di quelle app (vedi [Inserire immagini e video](help:savoffice/insert-media)). Resta collegata: quello che cambi qui compare anche lì.

@@ -28,6 +28,8 @@ Nelle [impostazioni](help:savwhiteboard/settings), **Rotellina del mouse** può 
 
 [[icon:scan|Mostra tutto]] ([[key:Shift+1]]) porta in vista tutto quello che c’è sulla lavagna. Lo trovi in basso a destra, nel menu [[more]] e nel clic destro su un punto vuoto.
 
+![Una lavagna tutta in vista](img:savwhiteboard/zoom-controls "Dopo Mostra tutto la lavagna è tutta in vista; in basso a destra i pulsanti dello zoom e la percentuale")
+
 ## Schermo intero
 
 [[more]] › [[fullscreen]] nasconde le barre del browser; **Esci da schermo intero** torna indietro.

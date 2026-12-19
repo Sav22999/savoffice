@@ -14,6 +14,8 @@ Puoi disegnare su una lavagna anche senza account. Come ospite però **niente vi
 2. Nella prima pagina premi **Usala senza account**.
 3. Nella finestra **Senza account** scegli [[new]] **Nuova lavagna**, oppure **Apri un file** per aprire un file `.savwhi` dal dispositivo.
 
+![La finestra Senza account](img:savwhiteboard/guest-window "La finestra «Senza account»: Nuova lavagna, oppure Apri un file dal dispositivo")
+
 In alto, accanto al titolo, compare [[icon:cloud-off|Ospite: non salvata]].
 
 ## Tenere quello che hai disegnato

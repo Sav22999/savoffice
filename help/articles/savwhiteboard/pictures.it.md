@@ -8,6 +8,8 @@ keywords: immagine, foto, inserire, incollare, trascinare, Openverse, Wikimedia,
 
 Le immagini stanno sulla lavagna come gli altri elementi: si spostano, si ridimensionano e si mettono davanti o dietro.
 
+![Immagini su una lavagna](img:savwhiteboard/pictures-board "Una lavagna con tre immagini: quella selezionata ha le maniglie e, nella barra delle opzioni, duplica, davanti, dietro ed elimina")
+
 ## Inserire un’immagine
 
 1. Premi [[image]] ([[key:Alt+Shift+I]]) nella barra in basso, oppure [[more]] › [[insert-image]], oppure clic destro su un punto vuoto › [[insert-image]].

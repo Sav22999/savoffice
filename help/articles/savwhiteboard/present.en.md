@@ -13,6 +13,8 @@ SavWhiteboard also works in front of a class or a meeting: write live, point wit
 1. Press [[icon:laser|Laser pointer]] ([[key:Alt+Shift+L]]).
 2. Drag on the board: it leaves a glowing trail that fades by itself after a moment.
 
+![The laser pointer](img:savwhiteboard/laser-pointer "The glowing trail of the laser pointer around a word, during a lesson on a green board")
+
 The laser draws nothing and does not change the board. When you open the board again, the tool goes back to the one before.
 
 ## Full screen

@@ -39,7 +39,7 @@ export function pickBoardFile() { const f = h('input', { type: 'file', accept: '
 
 /** «Use it without an account»: a new board or a .savwhi of the device, for this visit only (nothing is saved). */
 export function guestStart() {
-  dialog({ title: t('guest_title'), width: '28rem', body: [h('p', t('guest_text')), h('p.muted.small', t('guest_text2'))],
+  dialog({ title: t('guest_title'), width: '34rem', body: [h('p', t('guest_text')), h('p.muted.small', t('guest_text2'))],
     actions: [{ label: t('cancel') }, { label: t('guest_open'), icon: 'file-up', run: () => { pickBoardFile(); } }, { label: t('guest_new'), icon: 'plus', primary: true, run: () => { setTimeout(() => newBoard(), 60); } }] });
 }
 

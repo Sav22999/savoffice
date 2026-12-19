@@ -19,6 +19,8 @@ A board saves itself, about a second after each change. There is no button to sa
 
 On phones only the icon shows.
 
+![A board offline](img:savwhiteboard/offline-state "Next to the title, the state of a board changed without a connection")
+
 ## Without a connection
 
 If the network drops while you draw, carry on: the changes stay in this browser, even if you close the page. When the connection is back and you open the board again, **The changes made without a network are being saved now.** shows.
