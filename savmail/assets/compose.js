@@ -72,7 +72,12 @@ export function composeDialog(o) {
     if (mine) a = S.accounts.find((x) => x.email.toLowerCase() === mine.email.toLowerCase()) || a;
   } else if (mode === 'forward') subject = prefix('fwd', m.subject);
   else if (mode === 'draft') { to = m.to || []; cc = m.cc || []; subject = m.subject || ''; }
-  if (o.to) to = String(o.to).split(/[,;]/).map(parseAddr).filter((p) => p.email);
+  // a link of another app (#/compose?to=…&cc=…&bcc=…&subject=…): SavClasses writes to a class with its students in bcc
+  const list = (v) => String(v).split(/[,;]/).map(parseAddr).filter((p) => p.email);
+  if (o.to) to = list(o.to);
+  if (o.cc) cc = list(o.cc);
+  const bcc0 = o.bcc ? list(o.bcc) : [];
+  if (o.subject && !subject) subject = String(o.subject).slice(0, 900);
 
   // ---------------------------------------------------------------- the text
   const sig = (acc) => acc.signature ? `<div class="ml-sig"><br>-- <br>${acc.signature}</div>` : '';
@@ -94,12 +99,12 @@ export function composeDialog(o) {
     return c;
   };
   const fromSel = select(t('from'), S.accounts.map((x) => [x.id, x.name ? `${x.name} <${x.email}>` : x.email]), a.id, (v) => { const old = a; a = S.accounts.find((x) => x.id === v) || a; swapSig(old, a); dirty = true; }, { class: 'cfrom' });
-  const toF = chips(t('to'), to), ccF = chips(t('cc'), cc), bccF = chips(t('bcc'), []);
+  const toF = chips(t('to'), to), ccF = chips(t('cc'), cc), bccF = chips(t('bcc'), bcc0);
   const subj = h('sav-input.csubj', { label: t('subject'), size: 'sm', value: subject, maxlength: 900 });
   subj.addEventListener('input', () => { dirty = true; });
   subj.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); ed.focus(); } });
-  const showCc = !!cc.length;
-  ccF.hidden = !showCc; bccF.hidden = true;
+  const showCc = !!cc.length || !!bcc0.length;
+  ccF.hidden = !showCc; bccF.hidden = !bcc0.length;
   const ccBtn = btn(t('cc_bcc'), { size: 'sm', appearance: 'ghost', class: 'ccbtn', hidden: showCc, onclick: () => { ccF.hidden = false; bccF.hidden = false; ccBtn.hidden = true; ccF.focus?.(); } });
 
   const ed = h('div.editor', { contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': t('message'), spellcheck: 'true', lang: getLang(), html: body });

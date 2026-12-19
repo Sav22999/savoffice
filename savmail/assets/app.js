@@ -1,6 +1,6 @@
 /**
  * SavMail — the app: start and addresses.
- *   #/ the mail (the first mailbox, its inbox) · #/m/<mailbox>/<folder>[/<uid>] a folder, a message · #/compose?to=…
+ *   #/ the mail (the first mailbox, its inbox) · #/m/<mailbox>/<folder>[/<uid>] a folder, a message · #/compose?to=…[&cc=…&bcc=…&subject=…]
  *   #/addresses[/new] the email addresses: add, change, remove · #/settings[/<section>] · #/changelog · #/signin · #/signup · #/verify/<token> · #/reset/<token>
  * Before the mail: the vault (lib/vault.php) is empty (the Vault of SavOffice
  * first, then the first address), locked (the PIN of the Vault opens it on this device) or open.

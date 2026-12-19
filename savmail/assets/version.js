@@ -1,7 +1,12 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.8';
+export const VERSION = '1.0.9';
 
 export const CHANGES = [
+  {
+    v: '1.0.9', date: '2026-12-19', items: [
+      ['Other apps can open a new message with its recipients in cc and bcc and its subject already filled (SavClasses writes to a class with its students in bcc)', 'Le altre app possono aprire un nuovo messaggio con destinatari in cc e ccn e oggetto già compilati (SavClasses scrive a una classe con gli studenti in ccn)'],
+    ],
+  },
   {
     v: '1.0.8', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavMail (Settings › SavMail: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavMail (Impostazioni › SavMail: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
