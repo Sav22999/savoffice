@@ -75,6 +75,7 @@ export function openItem(o, ctx) {
     e.place ? line('map-pin', e.place) : null,
     e.url ? line('link', h('a', { href: e.url, target: '_blank', rel: 'noopener noreferrer' }, e.url)) : null,
     ...extra,
+    inviteLine(o, tz, line),
     tentativeText(o) ? line('circle-alert', tentativeText(o)) : null,
     e.guests?.length ? line('users', h('b', guestsSummary(e.guests)), guestsList(e.guests)) : null,
     e.descr ? line('text', linkify(e.descr)) : null,
@@ -90,6 +91,15 @@ export function openItem(o, ctx) {
     actions.push({ label: t(e.done ? 'task_reopen' : 'task_done'), icon: 'circle-check', primary: true, run: async () => { const r = await taskDone(e.tid, !e.done); toast(t(e.done ? 'task_reopened' : r.next ? 'task_done_next' : 'task_done_ok'), 'success'); ctx.changed(); } });
   } else actions.push({ label: t('close'), primary: true });
   const d = dialog({ title: t(o.source === 'tasks' ? 'task' : o.source === 'forms' ? 'form_deadline' : o.source === 'classes' ? 'class_deadline' : o.source === 'invites' ? 'invite_event' : o.source === 'birthdays' ? 'birthday' : 'event'), width: '30rem', body, actions, cls: 'edlg' });
+}
+/** "Make an invitation": an event of one's own calendars, or a birthday, becomes an invitation of SavInvites ready to create. */
+function inviteLine(o, tz, line) {
+  const own = o.source === 'cal' && !o.readOnly && o.cal?.kind !== 'sub' && o.e.status !== 'cancelled';
+  if (!own && o.source !== 'birthdays') return null;
+  const e = o.e, when = o.allDay ? { day: o.startKey } : { start: new Date(o.s).toISOString(), end: new Date(o.en).toISOString() };
+  const q = o.source === 'birthdays' ? { kind: 'birthday', title: t('party_for', { n: e.name || o.title }), day: o.startKey, tz }
+    : { kind: 'party', title: o.title, ...when, tz, place: e.place || '', descr: (e.descr || '').slice(0, 2000) };
+  return line('party-popper', h('a', { href: '../savinvites/#/new?' + new URLSearchParams({ ...q, from: 'savcalendar' }), target: '_blank', rel: 'noopener' }, t(o.source === 'birthdays' ? 'plan_party' : 'make_invite')));
 }
 function tentativeText(o) {
   if (o.source === 'cal' && o.e.status === 'tentative') return t('tentative');
