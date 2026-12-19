@@ -121,6 +121,7 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
 
   // answers (owner)
   places_taken_l: ['Places taken', 'Posti presi'], slots_full: ['Full slots', 'Orari pieni'], best_date: ['Best date', 'Data migliore'], ranking: ['Dates by preference', 'Date in ordine di preferenza'],
+  make_invite: ['Make an invitation', 'Crea un invito'], make_invite_t: ['An invitation for this date in SavInvites, with the title and the place of the poll', 'Un invito per questa data in SavInvites, con il titolo e il luogo del sondaggio'],
   choose: ['Choose', 'Scegli'], undo_choice: ['Undo', 'Annulla scelta'], choose_date: ['Choose this date', 'Scegli questa data'], choose_date_t: ['The answers close and the page of the schedule shows the date to everyone.', 'Le risposte si chiudono e la pagina della pianificazione mostra la data a tutti.'],
   final_mail: ['Tell the people who left an email', 'Avvisa chi ha lasciato un’email'], final_mail_t: ['They get an email with the date.', 'Ricevono un’email con la data.'],
   no_answers: ['No answers yet', 'Ancora nessuna risposta'], no_answers_t: ['Share the link: the answers show up here as they arrive.', 'Condividi il link: le risposte compaiono qui man mano che arrivano.'],

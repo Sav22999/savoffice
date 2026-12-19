@@ -346,3 +346,4 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
   .arow { grid-template-columns: minmax(0, 1fr) auto; } .arow .aslot { grid-column: 1 / -1; } .arow.out .aperson { grid-column: auto; }
   .ahead h2 { font-size: 1rem; } .vrow:has(.vbtns.av) .vbar { grid-row: 3; }
 }
+.finacts { display: flex; gap: .3rem; flex-wrap: wrap; justify-content: flex-end; }

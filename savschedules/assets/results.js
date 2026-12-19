@@ -24,6 +24,8 @@ export async function results(root, pid) {
   put(root, page);
   const reload = async () => { s = (await api('sch.get', undefined, { id: pid })).schedule; draw(); };
   const score = (o) => o.yes * 2 + o.maybe;
+  /** SavInvites with an invitation for this date, ready to create (title, the date, place and text of the poll). */
+  const inviteLink = (o) => '../savinvites/#/new?' + new URLSearchParams({ kind: 'party', title: s.title || '', ...(o.day ? { day: o.day } : { start: o.start, end: o.end || '' }), tz: tz(), place: s.place || '', descr: (s.descr || '').slice(0, 2000), from: 'savschedules' });
   const optText = (o) => (o.day ? longDay(o.day) : longDay(byDay([o], tz())[0][0]) + ' · ' + span(o, tz(), '')) + (o.label ? ' · ' + o.label : '');
 
   function csv() {
@@ -72,7 +74,7 @@ export async function results(root, pid) {
       const fin = s.final === o.id;
       return h('li' + (fin ? '.fin' : '') + (i === 0 && score(o) ? '.top' : ''), h('div.rtext', h('b', o.day ? longDay(o.day) : dayLabel(byDay([o], tz())[0][0], { weekday: 'long', day: 'numeric', month: 'long' })), h('small', [o.day ? t('all_day') : span(o, tz(), ''), o.label].filter(Boolean).join(' · '))),
         h('div.rbar', h('span.y', { style: `width:${(o.yes / n) * 100}%` }), h('span.m', { style: `width:${(o.maybe / n) * 100}%` })), h('div.rnum', h('b', String(o.yes)), o.maybe ? h('small', `+${o.maybe}`) : null),
-        fin ? btn(t('undo_choice'), { size: 'sm', appearance: 'ghost', icon: 'undo-2', onclick: () => setFinal(null) }) : btn(t('choose'), { size: 'sm', appearance: score(o) === max ? 'solid' : 'outline', variant: score(o) === max ? 'primary' : 'neutral', icon: 'calendar-check', onclick: () => setFinal(o), disabled: s.status === 'suspended' || null }));
+        fin ? h('div.finacts', btn(t('make_invite'), { size: 'sm', appearance: 'outline', icon: 'party-popper', title: t('make_invite_t'), href: inviteLink(o), target: '_blank', rel: 'noopener' }), btn(t('undo_choice'), { size: 'sm', appearance: 'ghost', icon: 'undo-2', onclick: () => setFinal(null) })) : btn(t('choose'), { size: 'sm', appearance: score(o) === max ? 'solid' : 'outline', variant: score(o) === max ? 'primary' : 'neutral', icon: 'calendar-check', onclick: () => setFinal(o), disabled: s.status === 'suspended' || null }));
     })) : empty('calendar-x', t('no_options'), ''));
     return [rank, tableView()];
   }

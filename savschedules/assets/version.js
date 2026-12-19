@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.17';
+export const VERSION = '1.5.18';
 
 export const CHANGES = [
+  {
+    v: '1.5.18', date: '2026-12-19', items: [
+      ['Once the date of a poll is chosen, “Make an invitation” opens SavInvites with an invitation for that date, its title, place and text', 'Scelta la data di un sondaggio, «Crea un invito» apre SavInvites con un invito per quella data, con titolo, luogo e testo'],
+    ],
+  },
   {
     v: '1.5.17', date: '2026-12-18', items: [
       ['What the administrators do in SavSchedules (look at, suspend, restore, decide a report) is written in the log of SavOffice Admin (Settings › SavSchedules › Log), kept 7 days', 'Cosa fanno gli amministratori in SavSchedules (guardare, sospendere, riattivare, decidere una segnalazione) finisce nel registro di SavOffice Admin (Impostazioni › SavSchedules › Registro), tenuto 7 giorni'],
