@@ -35,6 +35,11 @@ export function nextStep(f) {
   return t('changed_w', { w: when(f.updated) });
 }
 
+/** The star of a form, the same for the button of its card and the entry of its menu; false when it failed. */
+async function starForm(f, on) {
+  try { keep((await api('forms.save', { id: f.id, starred: on })).form); return true; } catch (err) { fail(err); return false; }
+}
+
 export function formMenu(f, after = () => {}) {
   return () => [
     ['pencil', t('edit'), () => go('#/e/' + f.id)],
@@ -44,6 +49,8 @@ export function formMenu(f, after = () => {}) {
     '-',
     [f.state === 'open' || f.state === 'full' ? 'door-closed' : 'door-open', t(f.state === 'open' || f.state === 'full' ? 'stop_answers' : 'take_answers'), async () => { const r = await api('forms.save', { id: f.id, accepting: !(f.state === 'open' || f.state === 'full') }); keep(r.form); after(); }],
     ['copy-plus', t('duplicate'), async () => { const r = await api('forms.duplicate', { id: f.id }); keep(r.form); toast(t('duplicated'), 'success'); after(); }],
+    // the star of the card, also from the menu (as in SavDocuments)
+    ['star' + (f.starred ? '-off' : ''), t(f.starred ? 'unstar' : 'star'), async () => { await starForm(f, !f.starred); after(); }],
     ['download', t('download_savfor'), () => import('./files.js').then((m) => m.saveSavfor(f.id, false))],
     [f.archived ? 'inbox' : 'archive', t(f.archived ? 'unarchive' : 'archive'), async () => { const r = await api('forms.save', { id: f.id, archived: !f.archived }); keep(r.form); after(); }],
     '-',
@@ -95,7 +102,7 @@ export function homeScreen(root, wantNew = false) {
     // the favourite button of SavComponents, as in the other apps of SavOffice: the star fills at once when it is pressed
     const star = h('sav-favourite-button.starb' + (f.starred ? '.on' : ''), { icon: 'star', pressed: f.starred || null, label: t(f.starred ? 'unstar' : 'star'), appearance: 'ghost', size: 'sm' });
     star.addEventListener('click', (e) => e.stopPropagation());
-    star.addEventListener('change', async (e) => { const on = !!e.detail?.pressed; star.classList.toggle('on', on); try { keep((await api('forms.save', { id: f.id, starred: on })).form); } catch (err) { star.toggleAttribute('pressed', !on); star.classList.toggle('on', !on); fail(err); } setTimeout(draw, 300); });
+    star.addEventListener('change', async (e) => { const on = !!e.detail?.pressed; star.classList.toggle('on', on); if (!(await starForm(f, on))) { star.toggleAttribute('pressed', !on); star.classList.toggle('on', !on); } setTimeout(draw, 300); });
     return h('sav-card.card.formc' + (f.archived ? '.away' : ''), { style: `--c:${f.color}` },
       h('a.cthumb', { href: '#/e/' + f.id, 'aria-label': f.title || t('untitled') },
         h('div.fsheet', h('i.fband'), h('span', { style: 'width:72%' }), h('span', { style: 'width:46%' }), h('span.fopt'), h('span.fopt'), h('span', { style: 'width:58%' })),

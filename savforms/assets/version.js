@@ -1,7 +1,14 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.23';
+export const VERSION = '1.1.24';
 
 export const CHANGES = [
+  {
+    v: '1.1.24', date: '2026-12-19', items: [
+      ['⌘S / Ctrl+S saves the form at once (also in ⌘J and among the shortcuts), instead of opening «Save page» of the browser', '⌘S / Ctrl+S salva subito il modulo (anche in ⌘J e tra le scorciatoie), invece di aprire «Salva pagina» del browser'],
+      ['Star / Unstar in the ⋮ menu of a form (and with a right click)', 'Aggiungi ai preferiti / Togli dai preferiti nel menu ⋮ di un modulo (e con il clic destro)'],
+      ['Between 900 and 1000 pixels the Look of the form can be opened again (the button opens it in a window)', 'Tra 900 e 1000 pixel l’Aspetto del modulo si apre di nuovo (il pulsante lo apre in una finestra)'],
+    ],
+  },
   {
     v: '1.1.23', date: '2026-12-19', items: [
       ['«Add to SavContacts» in the answers: who answered with an email goes into SavContacts, in a group named as the form', '«Aggiungi a SavContacts» nelle risposte: chi ha risposto con un’email va in SavContacts, in un gruppo con il nome del modulo'],

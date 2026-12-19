@@ -15,6 +15,9 @@ import { headCard, richText, themed } from './fill.js';
 import { stateBadge } from './home.js';
 import { LOCAL_TZ, ZONES, fromLocalInput, moment, toLocalInput } from './time.js';
 
+// the side panel of the look shows above 1000px (app.css hides .qside below); under it the Look button opens it in a window
+const narrow = () => matchMedia('(max-width: 1000px)').matches;
+
 const COLORS = ['#86329e', '#6a2cf0', '#1f56d1', '#0b7a87', '#0f8a63', '#c27a06', '#e0532f', '#c93a2f', '#c2307a', '#4a5875'];
 const GRADED = ['single', 'dropdown', 'multi', 'short'];
 
@@ -80,6 +83,10 @@ export async function editorScreen(root, id, tab = 'questions') {
   const saveItems = () => save({ items: F.items });
   const onUnload = (e) => { if (Object.keys(pending).length) { flush(); e.preventDefault(); e.returnValue = ''; } };
   addEventListener('beforeunload', onUnload);
+  // ⌘S / Ctrl+S: the form saves as one works, so the keys save at once instead of opening the browser's «Save page»
+  // (as SavDocuments and SavScores), also while writing in a field; with nothing left to save they just say «Saved»
+  const saveNow = () => { if (Object.keys(pending).length) flush(); else if (status.dataset.s !== 'saving') setStatus('saved'); };
+  const onSaveKey = (e) => { if (gone || !(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 's') return; e.preventDefault(); saveNow(); };
 
   // ---------------------------------------------------------------- the bar
   const title = h('input.etitle', { value: F.title, placeholder: t('untitled'), maxlength: 200, 'aria-label': t('form_title') });
@@ -124,7 +131,7 @@ export async function editorScreen(root, id, tab = 'questions') {
   refreshHead();
   // the search of actions (⌘J / Ctrl+J): the tabs, then what the bar and its menu do
   commands([t('tabs'), [['clipboard-list', t('tab_questions'), () => { tabs.value = 'questions'; history.replaceState(null, '', '#/e/' + F.id + '/questions'); show('questions'); }], ['chart-column', t('tab_answers'), () => { tabs.value = 'answers'; history.replaceState(null, '', '#/e/' + F.id + '/answers'); show('answers'); }], ['settings', t('tab_settings'), () => { tabs.value = 'settings'; history.replaceState(null, '', '#/e/' + F.id + '/settings'); show('settings'); }]]],
-    [t('more'), [['send', t('share'), () => shareDialog()], ['eye', t('preview'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }], ...moreList().filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn]), ['arrow-left', t('back_forms'), '#/']]]);
+    [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ['send', t('share'), () => shareDialog()], ['eye', t('preview'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }], ...moreList().filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn]), ['arrow-left', t('back_forms'), '#/']]]);
   syncTitle();
 
   function show(v) {
@@ -139,7 +146,7 @@ export async function editorScreen(root, id, tab = 'questions') {
   let canvas = null;
   function questionsTab() {
     canvas = themed(h('div.canvas'), F.theme);
-    const side = mobile() ? null : lookPanel();
+    const side = narrow() ? null : lookPanel();
     put(body, h('div.qlayout', h('div.qcol', canvas), side ? h('aside.qside', side) : null));
     drawCanvas();
   }
@@ -167,7 +174,7 @@ export async function editorScreen(root, id, tab = 'questions') {
     const list = h('div.qlist');
     F.items.forEach((q, i) => list.append(itemCard(q, i)));
     put(canvas, h('div.fwrap', head, list, F.items.length ? null : h('section.fcard.qempty', empty('clipboard-list', t('no_questions'), t('no_questions_t'))),
-      h('div.addrow', addMenu(t('add_question'), { appearance: 'solid', variant: 'primary', after: null }), mobile() ? btn(t('look'), { icon: 'palette', size: 'sm', onclick: () => dialog({ title: t('look'), body: lookPanel(), width: '24rem' }) }) : null)));
+      h('div.addrow', addMenu(t('add_question'), { appearance: 'solid', variant: 'primary', after: null }), narrow() ? btn(t('look'), { icon: 'palette', size: 'sm', onclick: () => dialog({ title: t('look'), body: lookPanel(), width: '24rem' }) }) : null)));
   }
   const markSel = () => canvas?.querySelectorAll('.qcard, .ehead').forEach((c) => c.classList.toggle('on', (c.dataset.id || 'head') === sel));
   const redraw = (q) => { const old = canvas.querySelector(`[data-id="${q.id}"]`); if (old) old.replaceWith(itemCard(q, pos(q.id))); };
@@ -406,5 +413,6 @@ export async function editorScreen(root, id, tab = 'questions') {
   }
 
   show(tab);
-  return () => { gone = true; removeEventListener('beforeunload', onUnload); flush(); };
+  addEventListener('keydown', onSaveKey);
+  return () => { gone = true; removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); flush(); };
 }
