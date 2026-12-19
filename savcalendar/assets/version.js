@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.19';
+export const VERSION = '1.5.20';
 
 export const CHANGES = [
+  {
+    v: '1.5.20', date: '2026-12-19', items: [
+      ['Who is in a class of SavClasses (an experiment) sees when its assignments are due, in the colour of the class, with a tick once handed in; the layer can be hidden like the others', 'Chi è in una classe di SavClasses (un esperimento) vede quando scadono i suoi compiti, nel colore della classe, con la spunta una volta consegnati; il livello si nasconde come gli altri'],
+    ],
+  },
   {
     v: '1.5.19', date: '2026-12-18', items: [
       ['A calendar made from an .ics or .savcal of SavDrive goes back into that file, in its format, a moment after each change; what an .ics does not keep (colours, guests) is said in the editor of the event. An .ics with reminders, guests, tasks or attachments is not written over, and one added to a calendar that already existed is only taken in', 'Un calendario creato da un .ics o un .savcal di SavDrive torna in quel file, nel suo formato, poco dopo ogni modifica; ciò che un .ics non conserva (colori, invitati) lo dice l’editor dell’evento. Un .ics con promemoria, invitati, attività o allegati non viene sovrascritto, e uno aggiunto a un calendario che esisteva già viene solo importato'],

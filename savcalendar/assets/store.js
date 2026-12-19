@@ -3,7 +3,7 @@ import { getLang } from './i18n.js';
 import { offlineQueue, tmp } from '../../assets/savoffice/offline-queue.js';
 
 /** user: the account (the same of SavSchedules) · cal: settings of the calendar · calendars · schedulesUrl · tasksUrl · feed */
-export const S = { user: null, csrf: '', config: {}, cal: {}, calendars: [], schedulesUrl: '../savschedules/', tasksUrl: '../savtasks/', formsUrl: '../savforms/', feed: null };
+export const S = { user: null, csrf: '', config: {}, cal: {}, calendars: [], schedulesUrl: '../savschedules/', tasksUrl: '../savtasks/', formsUrl: '../savforms/', classesUrl: null, feed: null };
 
 /** The API as it is (the network): changes made offline go through the queue below first. */
 async function send(r, body, query = {}) {

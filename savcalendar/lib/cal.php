@@ -417,6 +417,49 @@ function form_items(array $u, string $from, string $to, array $prefs): array
     return $out;
 }
 
+// ------------------------------------------------------------------ SavClasses
+
+/** Whether the account is in a class of SavClasses (the layer of its assignments is shown only then). */
+function in_classes(int $uid): bool
+{
+    try {
+        return (bool)q('SELECT 1 FROM ' . t('cls_members') . ' WHERE user_id = ? LIMIT 1', [$uid])->fetchColumn();
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+/**
+ * The due moments of the assignments of the classes of the account in SavClasses (the same database: its tables
+ * sch_cls_*) in [from, to): the 30 minutes up to the due moment (an assignment due at 23:59 stays on its day), in the colour of the class, for its teachers and its
+ * students (a student sees whether it is handed in). Classes archived are left out. Read-only here, never in the feed.
+ * [] when SavClasses never ran on this database.
+ */
+function class_items(array $u, string $from, string $to, array $prefs): array
+{
+    if (($prefs['classes'] ?? true) === false) return [];
+    $classes = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savclasses/';
+    try {
+        $rows = q('SELECT p.pid, p.title, p.body, p.due_at, p.points, c.name AS class_name, c.color, m.role, s.state FROM ' . t('cls_posts') . ' p
+            JOIN ' . t('cls_classes') . ' c ON c.id = p.class_id JOIN ' . t('cls_members') . ' m ON m.class_id = c.id AND m.user_id = ?
+            LEFT JOIN ' . t('cls_submissions') . " s ON s.post_id = p.id AND s.student_id = m.user_id
+            WHERE p.kind = 'work' AND c.archived_at IS NULL AND p.due_at >= ? AND p.due_at < ? ORDER BY p.due_at LIMIT 1000", [$u['id'], $from, $to])->fetchAll();
+    } catch (PDOException $e) {
+        return [];
+    }
+    $out = [];
+    foreach ($rows as $r) {
+        $color = preg_match('/^#[0-9a-f]{6}$/i', (string)$r['color']) ? $r['color'] : '#7d5536';
+        $out[] = [
+            'id' => 'class-' . $r['pid'], 'source' => 'classes', 'pid' => $r['pid'], 'title' => $r['title'] !== '' ? $r['title'] : '…', 'descr' => mb_substr((string)$r['body'], 0, 500), 'place' => '',
+            'class' => $r['class_name'], 'allDay' => false, 'start' => iso(gmdate('Y-m-d H:i:s', strtotime($r['due_at'] . ' UTC') - 1800)), 'end' => iso($r['due_at']), 'color' => $color,
+            'readOnly' => true, 'why' => 'class_work', 'teacher' => $r['role'] === 'teacher', 'handed' => $r['role'] === 'student' && in_array($r['state'], ['handed_in', 'returned'], true),
+            'status' => 'confirmed', 'busy' => false, 'link' => $classes . '#/w/' . $r['pid'],
+        ];
+    }
+    return $out;
+}
+
 // ------------------------------------------------------------------ SavContacts
 
 /**

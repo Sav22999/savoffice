@@ -20,6 +20,7 @@ async function start() {
   S.schedulesUrl = r.schedules || '../savschedules/';
   S.tasksUrl = r.tasks || '../savtasks/';
   S.formsUrl = r.forms || '../savforms/';
+  S.classesUrl = r.classes || null; // only for who is in a class of SavClasses
   applyTheme();
 }
 
