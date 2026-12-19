@@ -20,6 +20,8 @@ keywords: files, savsch, csv, excel, spreadsheet, ics, calendar, google calendar
 1. Open the page of the answers.
 2. [[more]] menu › [[icon:download|Download the answers (CSV)]].
 
+![The menu of the answers page](img:savschedules/answers-more-menu "The ⋮ menu of the page of the answers: CSV, .ics, .savsch and Print")
+
 Each row is a person: **Name**, **Email**, **Note**, **Answered** (when they answered) and one column for each date or time. In a poll the cells say **Yes** or **If need be**; in a booking there is an **X** where the person booked; in an assignment there is also the **Assigned slot** column. The file opens in SavSpreadsheets, Excel, LibreOffice or Google Sheets, with accented letters in their place.
 
 ## Events for the calendar (.ics)

@@ -51,6 +51,8 @@ Nothing is deleted. What you took out is under **Hidden**, next to the title of 
    - [[delete-forever]]: the schedule and all its answers are gone for good.
 3. To delete everything, press [[empty-trash]] at the top.
 
+![The trash](img:savschedules/trash "The trash with the ⋮ menu of a card: Restore and Delete forever, and Empty the trash at the top")
+
 > [!warning]
 > **Delete forever** and **Empty the trash** cannot be undone.
 

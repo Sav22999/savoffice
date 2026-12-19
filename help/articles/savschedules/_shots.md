@@ -12,3 +12,7 @@
 - settings-new: Settings, the New schedules section: The rules every new schedule starts with (asked by settings)
 - share-dialog: The Share window: The link, who can answer and the QR code (asked by share)
 - shortcuts: The list of keys: Keyboard shortcuts, opened from the menu of your picture or with Mod+? (asked by keyboard-shortcuts)
+- slots-panel: The slots of a booking: The editor of a slot booking: 20-minute slots on two days, two times with 10 places, the Slots panel open (asked by add-slots)
+- card-menu-stop: Stop the answers from the home: The home with the ⋮ menu of a booking open (Stop the answers) and another card with the Closed badge (asked by close-answers)
+- trash: The trash: The Trash section with two schedules, the ⋮ menu of one open (asked by organise)
+- answers-more-menu: The menu of the answers page: The page of the answers of a booking with its ⋮ menu open (asked by files)

@@ -18,6 +18,8 @@ Choose one of these ways:
 
 The card on the home shows [[icon:lock|Closed]].
 
+![Stop the answers from the home](img:savschedules/card-menu-stop "The ⋮ menu of a card with Stop the answers, and a schedule already closed")
+
 ## Stop them with a deadline
 
 1. In the editor, open [[icon:list-checks|Rules]].

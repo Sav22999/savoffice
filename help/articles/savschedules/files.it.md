@@ -20,6 +20,8 @@ keywords: file, savsch, csv, excel, foglio di calcolo, ics, calendario, google c
 1. Apri la pagina delle risposte.
 2. Menu [[more]] › [[icon:download|Scarica le risposte (CSV)]].
 
+![Il menu della pagina delle risposte](img:savschedules/answers-more-menu "Il menu ⋮ della pagina delle risposte: CSV, .ics, .savsch e Stampa")
+
 Ogni riga è una persona: **Nome**, **Email**, **Nota**, **Risposta del** (quando ha risposto) e una colonna per ogni data o orario. In un sondaggio le celle dicono **Sì** o **Se serve**; in una prenotazione c’è una **X** dove la persona ha prenotato; in un’assegnazione c’è anche la colonna **Slot assegnato**. Il file si apre in SavSpreadsheets, Excel, LibreOffice o Google Fogli, con le lettere accentate al loro posto.
 
 ## Gli eventi per il calendario (.ics)

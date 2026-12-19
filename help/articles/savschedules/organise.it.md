@@ -51,6 +51,8 @@ Menu [[more]] › [[to-trash]]. La pianificazione sparisce dalla home e il suo l
    - [[delete-forever]]: la pianificazione e tutte le sue risposte spariscono per sempre.
 3. Per eliminare tutto, premi [[empty-trash]] in alto.
 
+![Il cestino](img:savschedules/trash "Il cestino con il menu ⋮ di una scheda: Ripristina ed Elimina per sempre, e Svuota il cestino in alto")
+
 > [!warning]
 > **Elimina per sempre** e **Svuota il cestino** non si possono annullare.
 

@@ -30,6 +30,8 @@ Nel calendario un orario con più posti mostra, per esempio, **10 posti**.
 
 Il pannello [[icon:ticket|Posti]] mostra in alto il totale, per esempio **12 orari · 12 posti**. Accanto a ogni orario vedi i posti presi sul totale (**1/1**, **3/10**): il numero cambia colore quando l’orario è pieno.
 
+![I posti di una prenotazione](img:savschedules/slots-panel "Gli orari da 20 minuti nella settimana e il pannello Posti, con i posti presi di ogni orario")
+
 Dal menu [[more]] di un giorno puoi [[icon:copy-plus|Copia nel giorno dopo]], [[icon:copy-plus|Copia nella settimana dopo]] o [[icon:trash|Rimuovi il giorno]].
 
 ## Quanti posti può prendere ognuno

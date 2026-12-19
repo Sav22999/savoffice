@@ -18,6 +18,8 @@ Scegli uno di questi modi:
 
 La scheda nella home mostra [[icon:lock|Chiusa]].
 
+![Chiudere le risposte dalla home](img:savschedules/card-menu-stop "Il menu ⋮ di una scheda con Chiudi le risposte, e una pianificazione già chiusa")
+
 ## Chiudere con una scadenza
 
 1. Nell’editor apri [[icon:list-checks|Regole]].

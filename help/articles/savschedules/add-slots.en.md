@@ -30,6 +30,8 @@ In the calendar a time with more places shows, for example, **10 places**.
 
 The [[icon:ticket|Slots]] panel shows the total at the top, for example **12 slots · 12 places**. Next to each time you see the places taken out of all of them (**1/1**, **3/10**): the number changes colour when the time is full.
 
+![The slots of a booking](img:savschedules/slots-panel "The 20-minute slots in the week and the Slots panel, with the places taken in each")
+
 From the [[more]] menu of a day you can [[icon:copy-plus|Copy to the next day]], [[icon:copy-plus|Copy to the next week]] or [[icon:trash|Remove the day]].
 
 ## How many places each person can take
