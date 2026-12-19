@@ -141,7 +141,7 @@ const T = {
   new_notebook: ['New notebook', 'Nuovo quaderno'], my_notebooks: ['My notebooks', 'I miei quaderni'], search_notebooks: ['Search notebooks', 'Cerca quaderni'], trash: ['Trash', 'Cestino'],
   starred: ['Starred', 'Preferiti'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a notebook to find it here.', 'Premi la stella di un quaderno per ritrovarlo qui.'],
   new_l: ['New', 'Nuovo'], all_templates: ['All templates', 'Tutti i modelli'], recent: ['Recent', 'Recenti'],
-  empty_recent: ['Nothing opened yet', 'Ancora nulla di aperto'], empty_recent_t: ['The notebooks you open are found here, the latest first.', 'I quaderni che apri si ritrovano qui, dal più recente.'],
+  empty_recent: ['Nothing opened yet', 'Ancora niente aperto'], empty_recent_t: ['The notebooks you open are found here, the latest first.', 'I quaderni che apri si ritrovano qui, dal più recente.'],
   start_with: ['Start a notebook', 'Inizia un quaderno'], open_file: ['Open a file', 'Apri un file'], opened_file: ['Notebook opened from the file', 'Quaderno aperto dal file'], more_choices: ['More choices', 'Altre scelte'],
   none_yet: ['No notebooks yet', 'Ancora nessun quaderno'], none_yet_t: ['Pick a paper above and start writing.', 'Scegli una carta qui sopra e inizia a scrivere.'],
   nothing_found: ['Nothing found', 'Nessun risultato'], results_for: ['Results for “{q}”', 'Risultati per «{q}»'],
