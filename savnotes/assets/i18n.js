@@ -139,7 +139,7 @@ const T = {
 
   // home
   new_notebook: ['New notebook', 'Nuovo quaderno'], my_notebooks: ['My notebooks', 'I miei quaderni'], search_notebooks: ['Search notebooks', 'Cerca quaderni'], trash: ['Trash', 'Cestino'],
-  starred: ['Starred', 'Preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a notebook to find it here.', 'Premi la stella di un quaderno per ritrovarlo qui.'],
+  starred: ['Starred', 'Preferiti'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a notebook to find it here.', 'Premi la stella di un quaderno per ritrovarlo qui.'],
   new_l: ['New', 'Nuovo'], all_templates: ['All templates', 'Tutti i modelli'], recent: ['Recent', 'Recenti'],
   empty_recent: ['Nothing opened yet', 'Ancora nulla di aperto'], empty_recent_t: ['The notebooks you open are found here, the latest first.', 'I quaderni che apri si ritrovano qui, dal più recente.'],
   start_with: ['Start a notebook', 'Inizia un quaderno'], open_file: ['Open a file', 'Apri un file'], opened_file: ['Notebook opened from the file', 'Quaderno aperto dal file'], more_choices: ['More choices', 'Altre scelte'],
@@ -173,7 +173,7 @@ const T = {
   scan_intro: ['Take a photo of a sheet, a receipt or a whiteboard: its edges are found, it is straightened and made clean. Nothing leaves your device.', 'Fotografa un foglio, uno scontrino o una lavagna: i bordi vengono trovati, l’immagine raddrizzata e ripulita. Niente lascia il tuo dispositivo.'],
   scan_title: ['Scan', 'Scansione'], scan_title_n: ['Scan · page {n}', 'Scansione · pagina {n}'], scan_bad: ['This photo cannot be read.', 'Questa foto non si può leggere.'],
   scan_corners: ['Move the four corners onto the corners of the sheet.', 'Sposta i quattro angoli sugli angoli del foglio.'], scan_look_t: ['Choose how the page looks.', 'Scegli come appare la pagina.'],
-  scan_look: ['Look of the page', 'Aspetto della pagina'], scan_doc: ['Document', 'Documento'], scan_bw: ['Black and white', 'Bianco e nero'], scan_bright: ['Brightness', 'Luminosità'], scan_contrast: ['Contrast', 'Contrasto'], scan_gray: ['Grays', 'Grigi'], scan_color: ['Colour', 'Colore'], scan_none: ['Original', 'Originale'],
+  scan_look: ['Look of the page', 'Aspetto della pagina'], scan_doc: ['Document', 'Documento'], scan_bw: ['Black and white', 'Bianco e nero'], scan_bright: ['Brightness', 'Luminosità'], scan_contrast: ['Contrast', 'Contrasto'], scan_gray: ['Greys', 'Grigi'], scan_color: ['Colour', 'Colore'], scan_none: ['Original', 'Originale'],
   scan_rotate: ['Rotate', 'Ruota'], scan_auto: ['Find the edges', 'Trova i bordi'], scan_whole: ['Whole photo', 'Tutta la foto'], scan_back: ['Corners', 'Angoli'], scan_next: ['Next', 'Avanti'],
   scan_more: ['Insert and scan another', 'Inserisci e scansiona un’altra'], scan_insert: ['Insert', 'Inserisci'],
   tools: ['Tools', 'Strumenti'], tool_select: ['Select', 'Seleziona'], tool_hand: ['Move the sheets', 'Sposta i fogli'], tool_pen: ['Pen', 'Penna'], tool_pencil: ['Pencil', 'Matita'], tool_marker: ['Highlighter', 'Evidenziatore'], tool_eraser: ['Eraser', 'Gomma'], tool_shape: ['Shapes', 'Forme'], tool_image: ['Picture', 'Immagine'],

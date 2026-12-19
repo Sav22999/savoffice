@@ -109,9 +109,15 @@ export function homeScreen(root, view = '', tag = '') {
   // the favourite button of SavComponents, as in SavDocuments and SavPresentations: the star fills when it is on
   const star = (b) => {
     const x = h('sav-favourite-button.starb', { icon: 'star', appearance: 'ghost', size: 'sm', label: t('starred'), pressed: !!b.starred, class: b.starred ? 'on' : '', onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() });
-    x.addEventListener('change', async (e) => { const on = !!e.detail?.pressed; b.starred = on; x.classList.toggle('on', on); try { await api('nb.star', { id: b.id, on }); did(t(on ? 'h_star' : 'h_unstar', { name: b.title }), async () => { await api('nb.star', { id: b.id, on: !on }); const x = byId(b.id); if (x) x.starred = !on; repaint(); }, { icon: 'star' }); } catch (err) { b.starred = !on; fail(err); } setTimeout(draw, 300); });
+    x.addEventListener('change', (e) => { const on = !!e.detail?.pressed; x.classList.toggle('on', on); setStar(b, on, 300); });
     return x;
   };
+  // the same for the star of the card and the entry of its menu
+  async function setStar(b, on, wait = 0) {
+    b.starred = on;
+    try { await api('nb.star', { id: b.id, on }); did(t(on ? 'h_star' : 'h_unstar', { name: b.title }), async () => { await api('nb.star', { id: b.id, on: !on }); const x = byId(b.id); if (x) x.starred = !on; repaint(); }, { icon: 'star' }); } catch (err) { b.starred = !on; fail(err); }
+    setTimeout(draw, wait);
+  }
 
   // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
   const LS = window.SavOffice?.lists?.('savnotes', () => { if (list.isConnected) draw(); });
@@ -126,6 +132,8 @@ export function homeScreen(root, view = '', tag = '') {
         did(t('h_renamed', { from: was, name: v }), async () => { const x = byId(b.id) || b; const r2 = await api('nb.save', { id: b.id, base: x.version, title: was, lang: getLang() }); x.version = r2.version; x.title = was; repaint(); }, { icon: 'pencil' }); }],
       ['tag', t('tags'), () => { const was = [...(b.tags || [])]; tagsDialog([b], (tags) => { draw(); if (String(tags) !== String(was)) did(t('h_tags', { name: b.title }), async () => { const r = await api('nb.tags', { ids: [b.id], tags: was }); const x = byId(b.id); if (x) x.tags = r.tags; repaint(); }, { icon: 'tag' }); }); }],
       ['copy-plus', t('duplicate'), async () => { const r = await api('nb.duplicate', { id: b.id, lang: getLang() }); S.notebooks.unshift(r.notebook); did(t('h_copied', { name: r.notebook.title }), () => toTrash(r.notebook.id), { icon: 'copy-plus' }); draw(); }],
+      // the star of the card, also from the menu (as in SavDocuments)
+      ['star' + (b.starred ? '-off' : ''), t(b.starred ? 'unstar' : 'star'), () => setStar(b, !b.starred)],
       ['download', t('save_savnot'), async () => { const r = await api('nb.get', undefined, { id: b.id, quiet: 1 }); await saveSavnot({ title: r.notebook.title, settings: r.notebook.settings, sheets: r.notebook.list, tags: r.notebook.tags }); }],
       '-', ['trash', t('to_trash'), async () => { await toTrash(b.id, false); did(t('h_trashed', { name: b.title }), async () => { await api('nb.restore', { ids: [b.id] }); const x = byId(b.id); if (x) x.trashed = null; repaint(); }, { variant: 'neutral', icon: 'trash' }); draw(); }, { danger: true }],
     ]), { placement: 'bottom-end', label: b.title });

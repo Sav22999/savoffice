@@ -1,7 +1,12 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.20';
+export const VERSION = '1.3.21';
 
 export const CHANGES = [
+  {
+    v: '1.3.21', date: '2026-12-19', items: [
+      ['Star / Unstar in the ⋮ menu of a notebook (and with a right click), as in the other apps; the buttons of the tools have the size they were meant to have', 'Aggiungi ai preferiti / Togli dai preferiti nel menu ⋮ di un quaderno (e con il clic destro), come nelle altre app; i pulsanti degli strumenti hanno la dimensione prevista'],
+    ],
+  },
   {
     v: '1.3.20', date: '2026-12-19', items: [
       ['In «Insert media», a SavScores tab: the first page of a score goes in as a picture and stays linked, drawn again when the score changes there', 'In «Inserisci media», una scheda SavScores: la prima pagina di uno spartito entra come immagine e resta collegata, ridisegnata quando lo spartito cambia lì'],

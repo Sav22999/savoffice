@@ -229,7 +229,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .thumb.on { border-color: var(--sav-color-primary); background: color-mix(in oklab, var(--sav-color-primary) 8%, transparent); }
 .thumb.dragging { opacity: .4; } .thumb.over { box-shadow: 0 -3px 0 var(--sav-color-primary); }
 .tpic { width: 100%; border-radius: 3px; overflow: hidden; box-shadow: 0 1px 3px rgb(40 25 10 / .2); background: #fff; pointer-events: none; } .tpic svg { display: block; width: 100%; height: 100%; }
-.tfoot { display: flex; align-items: center; justify-content: space-between; font-size: .74rem; color: var(--sav-color-text-muted); padding-left: .2rem; font-variant-numeric: tabular-nums; } .tmenu { --sav-button-height: 1.6rem; }
+.tfoot { display: flex; align-items: center; justify-content: space-between; font-size: .74rem; color: var(--sav-color-text-muted); padding-left: .2rem; font-variant-numeric: tabular-nums; } .tmenu { --_h: 1.6rem; }
 .addsheet { width: 100%; }
 .sidescrim { display: none; }
 
@@ -247,7 +247,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .dock { position: absolute; left: 50%; bottom: max(.8rem, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column; align-items: center; gap: .5rem; max-width: calc(100vw - 1.2rem); pointer-events: none; }
 .dock > * { pointer-events: auto; position: static; }
 .tools { padding: .3rem; gap: .1rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; } .tools::-webkit-scrollbar { display: none; }
-.tools sav-button { --sav-button-height: 2.5rem; }
+.tools sav-button { --_h: 2.5rem; }
 .props { padding: .3rem .45rem; flex-wrap: nowrap; justify-content: safe center; max-width: min(100%, 56rem); overflow-x: auto; scrollbar-width: none; } .props::-webkit-scrollbar { display: none; }
 .props sav-radio-group, .look sav-radio-group { display: inline-block; flex: none; } .props > *, .pgroup > * { flex: none; }
 .pgroup { display: flex; align-items: center; gap: .3rem; flex-wrap: nowrap; } .look .pgroup { flex-wrap: wrap; }
@@ -267,7 +267,7 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
 .modesel { flex: none; background: var(--bar); border: 1px solid var(--bar-line); box-shadow: var(--shadow); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 14px; padding: .3rem; --sav-radio-button-padding: .35rem .65rem; }
 .modesel sav-radio sav-icon { font-size: 1.05rem; } .mlbl { margin-left: .35rem; font-size: .84rem; font-weight: 600; }
 .dockrow .tools { position: static; min-width: 0; }
-.docbar sav-button { --sav-button-height: 2.5rem; } .bsel { width: 9rem; flex: none; }
+.docbar sav-button { --_h: 2.5rem; } .bsel { width: 9rem; flex: none; }
 .zoom { gap: .1rem; top: calc(var(--top) + .2rem); bottom: auto; }
 .nb.sideopen .dock { left: calc(50% + var(--sidew) / 2 + .3rem); max-width: calc(100vw - var(--sidew) - 2rem); } .pgl { padding: 0 .5rem; font-size: .8rem; font-variant-numeric: tabular-nums; color: var(--sav-color-text-muted); white-space: nowrap; } .zbtns { display: inline-flex; align-items: center; }
 .pats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; } .patb { --sav-radius-lg: 10px; } .patb::part(body) { display: grid; justify-items: center; gap: .2rem; padding: .35rem .2rem .3rem; }
@@ -286,7 +286,7 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
   .zoom { top: calc(var(--top) + .2rem); bottom: auto; right: max(.5rem, env(safe-area-inset-right)); padding: .1rem; } .zoom .zbtns, .zoom .tsep { display: none; }
   .dock { width: calc(100vw - 1rem); } .dockrow { width: 100%; } .dockrow .tools { flex: 1; } .modesel { padding: .25rem; } .bsel { width: 7rem; }
   .col { padding: .6rem .5rem 10rem; }
-  .tools { justify-content: flex-start; } .tools sav-button { --sav-button-height: 2.35rem; } .tsep { margin: 0 .1rem; }
+  .tools { justify-content: flex-start; } .tools sav-button { --_h: 2.35rem; } .tsep { margin: 0 .1rem; }
   .props { border-radius: 12px; } .kbs { grid-template-columns: minmax(0, 1fr); }
 }
 /* on phones the papers to start from stay one row that scrolls sideways, so the notebooks are close at hand */
