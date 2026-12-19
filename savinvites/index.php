@@ -30,8 +30,12 @@ function invite_preview(string $eid): ?array
         $lang = event_lang($e);
         $th = theme_of($e);
         $it = $lang === 'it';
-        $kinds = $it ? ['party' => 'Festa', 'birthday' => 'Compleanno', 'kids' => 'Festa per bambini', 'wedding' => 'Matrimonio', 'graduation' => 'Laurea', 'baptism' => 'Battesimo', 'communion' => 'Comunione', 'babyshower' => 'Baby shower', 'aperitivo' => 'Aperitivo', 'dinner' => 'Cena', 'bachelor' => 'Addio al celibato o nubilato', 'meeting' => 'Incontro']
-            : ['party' => 'Party', 'birthday' => 'Birthday', 'kids' => 'Kids’ party', 'wedding' => 'Wedding', 'graduation' => 'Graduation', 'baptism' => 'Baptism', 'communion' => 'First communion', 'babyshower' => 'Baby shower', 'aperitivo' => 'Aperitif', 'dinner' => 'Dinner', 'bachelor' => 'Stag or hen party', 'meeting' => 'Meeting'];
+        $kinds = $it ? ['party' => 'Festa', 'birthday' => 'Compleanno', 'kids' => 'Festa per bambini', 'wedding' => 'Matrimonio', 'graduation' => 'Laurea', 'baptism' => 'Battesimo', 'communion' => 'Comunione', 'babyshower' => 'Baby shower', 'aperitivo' => 'Aperitivo', 'dinner' => 'Cena', 'bachelor' => 'Addio al celibato o nubilato', 'meeting' => 'Incontro',
+            'anniversary' => 'Anniversario', 'engagement' => 'Fidanzamento', 'confirmation' => 'Cresima', 'retirement' => 'Pensione', 'housewarming' => 'Casa nuova', 'bbq' => 'Grigliata', 'farewell' => 'Festa d’addio', 'reunion' => 'Rimpatriata',
+            'gamenight' => 'Serata giochi', 'movienight' => 'Serata film', 'watchparty' => 'Partita insieme', 'concert' => 'Concerto', 'christmas' => 'Natale', 'newyear' => 'Capodanno', 'easter' => 'Pasqua', 'halloween' => 'Halloween', 'workshop' => 'Workshop', 'opening' => 'Inaugurazione']
+            : ['party' => 'Party', 'birthday' => 'Birthday', 'kids' => 'Kids’ party', 'wedding' => 'Wedding', 'graduation' => 'Graduation', 'baptism' => 'Baptism', 'communion' => 'First communion', 'babyshower' => 'Baby shower', 'aperitivo' => 'Aperitif', 'dinner' => 'Dinner', 'bachelor' => 'Stag or hen party', 'meeting' => 'Meeting',
+            'anniversary' => 'Anniversary', 'engagement' => 'Engagement', 'confirmation' => 'Confirmation', 'retirement' => 'Retirement', 'housewarming' => 'Housewarming', 'bbq' => 'Barbecue', 'farewell' => 'Farewell', 'reunion' => 'Reunion',
+            'gamenight' => 'Game night', 'movienight' => 'Movie night', 'watchparty' => 'Watch party', 'concert' => 'Concert', 'christmas' => 'Christmas', 'newyear' => 'New Year’s Eve', 'easter' => 'Easter', 'halloween' => 'Halloween', 'workshop' => 'Workshop', 'opening' => 'Opening'];
         $who = $e['hosts'] !== '' ? ($it ? $e['hosts'] . ' ti invitano' : $e['hosts'] . ' invite you') : ($kinds[$th['kind']] ?? '');
         $bits = array_filter([$who, when_text($e['starts_at'], $e['tz'], $lang), $e['place']]);
         if ($e['status'] === 'cancelled') array_unshift($bits, $it ? 'Annullato' : 'Cancelled');

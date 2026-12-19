@@ -1,7 +1,14 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 export const CHANGES = [
+  {
+    v: '0.3.0', date: '2026-12-19', items: [
+      ['Eighteen more occasions, thirty in all: anniversary, engagement, confirmation, retirement, housewarming, barbecue, farewell, reunion, game night, movie night, watch party, concert, Christmas, New Year’s Eve, Easter, Halloween, course or workshop, opening', 'Diciotto occasioni in più, trenta in tutto: anniversario, fidanzamento, cresima, pensione, casa nuova, grigliata, festa d’addio, rimpatriata, serata giochi, serata film, partita insieme, concerto, Natale, Capodanno, Pasqua e Pasquetta, Halloween, corso o workshop, inaugurazione'],
+      ['Each one starts with its look, its text and what fits it: the things to bring to a barbecue or a game night, the costume for Halloween, the ceremony and lunch of a confirmation, an email required for a workshop', 'Ognuna parte con il suo aspetto, il suo testo e quello che le serve: le cose da portare a una grigliata o a una serata giochi, il costume per Halloween, cerimonia e pranzo della cresima, l’email obbligatoria per un workshop'],
+      ['The occasions are in four groups (family and big days, parties and friends, holidays of the year, work and groups), in the New window and in the look of the invitation', 'Le occasioni sono in quattro gruppi (famiglia e grandi giorni, feste e amici, feste dell’anno, lavoro e gruppi), nella finestra Nuovo e nell’aspetto dell’invito'],
+    ],
+  },
   {
     v: '0.2.0', date: '2026-12-19', items: [
       ['Sixteen ready styles (Elegant, Starry night, Gala, Romantic, Garden, Picnic, Vintage, Neon and more): a whole look in one press, then everything can still be changed', 'Sedici stili pronti (Elegante, Notte stellata, Gran gala, Romantico, Giardino, Picnic, Vintage, Neon e altri): un aspetto completo con un tocco, poi si può ancora cambiare tutto'],

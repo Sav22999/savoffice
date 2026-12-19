@@ -7,7 +7,7 @@ import { btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail,
 import { t, when } from './i18n.js';
 import { S, api, drop, inviteHash, keep, shareLink } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
-import { KINDS, kindIcon, lookOf, model, onColor, patternCss } from './themes.js';
+import { GROUPS, KINDS, kindIcon, lookOf, model, onColor, patternCss } from './themes.js';
 import { LOCAL_TZ, ZONES, fromLocalInput } from './time.js';
 import { clock, longDay } from './invite.js';
 
@@ -70,7 +70,9 @@ export function newEvent(want) {
   const findDate = from?.starts ? null : h('small.muted.ndate', t('no_date_yet'), ' ', h('a', { href: S.schedulesUrl + '#/new/poll', target: '_blank', rel: 'noopener' }, t('find_date')));
   const cards = {};
   const mark = () => Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === pick));
-  const grid = h('div.mpick', KINDS.map(([k, ic, look]) => (cards[k] = tile(t('k_' + k), () => { pick = k; mark(); }, { class: 'qt mtile', style: `--c:${look.color};--b:${look.bg}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('k_' + k)), h('small.muted', t('k_' + k + '_t')))))));
+  const kindTile = ([k, ic, look]) => (cards[k] = tile(t('k_' + k), () => { pick = k; mark(); }, { class: 'qt mtile', style: `--c:${look.color};--b:${look.bg}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('k_' + k)), h('small.muted', t('k_' + k + '_t')))));
+  // the occasions in their groups, each with its title
+  const grid = h('div.mpick', GROUPS.map(([g, ks]) => [h('h4.mgroup', t('kg_' + g)), ...ks.map((k) => kindTile(KINDS.find((x) => x[0] === k)))]).flat());
   mark();
   const d = dialog({ title: t('new_invite'), width: '50rem', body: h('div.form', note, name, h('div', h('span.flabel', t('occasion')), grid), findDate), actions: [{ label: t('cancel') }, { label: t('create'), icon: 'plus', primary: true, run: () => createEvent(pick, { ...(from || {}), title: name.value.trim() }) }] });
   grid.addEventListener('dblclick', () => d.primary?.click());

@@ -307,8 +307,10 @@ body.inviting { background: var(--sav-color-bg); }
 .eprevpage { position: relative; flex: 1; min-height: auto; } .eprevpage .iwrap { padding-top: 1.2rem; }
 .epart, .eitem { display: flex; gap: .5rem; align-items: flex-start; padding: .8rem; border-radius: 14px; border: 1px solid var(--sav-color-border); background: var(--sav-color-surface-2); }
 .qcard { --sav-card-padding: .8rem; } .qopts { display: grid; gap: .35rem; padding-left: .3rem; } .qopts > .prow > sav-icon { color: var(--sav-color-text-muted); }
+.kgroups { display: grid; gap: .9rem; } .kgroup { display: grid; gap: .35rem; }
+.mpick .mgroup { grid-column: 1 / -1; margin: .5rem 0 -.1rem; font-size: .8rem; font-weight: 700; color: var(--sav-color-text-muted); text-transform: uppercase; letter-spacing: .06em; } .mpick .mgroup:first-child { margin-top: 0; }
 .kwrap { display: block; } .kpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr)); gap: .45rem; }
-.kbtn { display: flex; align-items: center; gap: .45rem; padding: .5rem .6rem; border-radius: 12px; border: 1.5px solid var(--sav-color-border); background: var(--b); color: color-mix(in oklab, var(--c) 40%, #1a1014); font: 500 .82rem var(--sav-font); cursor: pointer; text-align: left; }
+.kbtn { display: flex; align-items: center; gap: .45rem; padding: .5rem .6rem; border-radius: 12px; border: 1.5px solid var(--sav-color-border); background: var(--b); color: color-mix(in oklab, var(--c) 40%, var(--k, #1a1014)); font: 500 .82rem var(--sav-font); cursor: pointer; text-align: left; }
 .kbtn sav-icon { color: var(--c); flex: none; } .kbtn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kbtn.on { border-color: var(--c); box-shadow: 0 0 0 2px var(--c); }
 .kh { display: block; padding: 0 1rem .8rem; }
 .ecover { padding: .8rem 1rem 0; } .ecover img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }

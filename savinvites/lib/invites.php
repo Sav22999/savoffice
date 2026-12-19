@@ -18,7 +18,9 @@
 
 declare(strict_types=1);
 
-const KINDS = ['party', 'birthday', 'kids', 'graduation', 'wedding', 'baptism', 'communion', 'babyshower', 'aperitivo', 'dinner', 'bachelor', 'meeting'];
+const KINDS = ['party', 'birthday', 'kids', 'graduation', 'wedding', 'baptism', 'communion', 'babyshower', 'aperitivo', 'dinner', 'bachelor', 'meeting',
+    'anniversary', 'engagement', 'confirmation', 'retirement', 'housewarming', 'bbq', 'farewell', 'reunion', 'gamenight', 'movienight', 'watchparty', 'concert',
+    'christmas', 'newyear', 'easter', 'halloween', 'workshop', 'opening'];
 const FONTS = ['sans', 'serif', 'script', 'rounded', 'classic', 'hand', 'display', 'type'];
 const PATTERNS = ['none', 'confetti', 'dots', 'waves', 'hearts', 'stars', 'leaves', 'grid', 'sparkles', 'flowers', 'balloons', 'snow', 'music', 'stripes', 'checks', 'zigzag'];
 const ANIMS = ['none', 'confetti', 'streamers', 'hearts', 'bubbles', 'stars', 'petals', 'snow', 'balloons', 'sparkles', 'fireworks'];

@@ -37,7 +37,9 @@ SavOffice. **In testing.**
 - **Event**: title, who invites, start and end (kept in UTC, chosen on the clock of the zone of the invitation), place
   and address (found on OpenStreetMap by the server, so that guests get directions and the weather), a message, the
   moments of the day (ceremony, lunch, party: each with its time and place).
-- **Look**: twelve occasions, each with its colours, font, pattern and celebration; a picture on top (made smaller in the
+- **Look**: thirty occasions in four groups (family and big days, parties and friends, holidays of the year, work and
+  groups), each with its colours, font, pattern, celebration and frame, and with what a new invitation starts with; sixteen
+  ready styles; a picture on top (made smaller in the
   browser, checked on the server, also the picture of the preview in chats).
 - **Answers**: yes, maybe (can be turned off) or no; adults and children who come along (how many at most); questions
   (short, long, one or more choices; asked to who comes or to everyone; required ones only to who says yes); a note;

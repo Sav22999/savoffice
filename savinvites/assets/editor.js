@@ -9,7 +9,7 @@ import { mediaDialog } from '../../assets/savoffice/media.js';
 import { t } from './i18n.js';
 import { S, api, drop as dropEvent, inviteHash, keep, shareLink } from './store.js';
 import { commands, go, userMenu } from './account.js';
-import { ANIMS, FONTS, FONT_STACK, FRAMES, KINDS, PALETTES, PATTERNS, STYLES, applyLook, kindIcon, lookOf, patternCss, styleOf } from './themes.js';
+import { ANIMS, FONTS, FONT_STACK, FRAMES, GROUPS, KINDS, PALETTES, PATTERNS, STYLES, applyLook, kindIcon, lookOf, patternCss, styleOf } from './themes.js';
 import { celebrate } from './anim.js';
 import { renderInvite, shareInvite } from './invite.js';
 import { stateBadge } from './home.js';
@@ -203,7 +203,8 @@ export async function editorScreen(root, id, tab = 'edit') {
     const box = h('div.stack');
     const th = E.theme;
     const draw = () => {
-      const kinds = h('div.kpick', KINDS.map(([k, ic, look]) => h('button.kbtn' + (th.kind === k ? '.on' : ''), { type: 'button', style: `--c:${look.color};--b:${look.bg}`, title: t('k_' + k), onclick: () => { Object.assign(th, lookOf(k)); saveTheme(); draw(); } }, icon(ic), h('span', t('k_' + k)))));
+      const kindBtn = ([k, ic, look]) => h('button.kbtn' + (th.kind === k ? '.on' : ''), { type: 'button', style: `--c:${look.color};--b:${look.bg};--k:${look.ink}`, title: t('k_' + k), onclick: () => { Object.assign(th, lookOf(k)); saveTheme(); draw(); } }, icon(ic), h('span', t('k_' + k)));
+      const kinds = h('div.kgroups', GROUPS.map(([g, ks]) => h('div.kgroup', h('span.flabel', t('kg_' + g)), h('div.kpick', ks.map((k) => kindBtn(KINDS.find((x) => x[0] === k)))))));
       const cover = th.cover ? h('div.ecover', h('img', { src: th.cover, alt: '', style: `object-position:50% ${th.coverY}%` })) : null;
       const coverY = th.cover ? h('sav-range', { label: t('cover_pos'), value: th.coverY, min: 0, max: 100, step: 1, oninput: (e) => { th.coverY = +e.currentTarget.value; cover.firstChild.style.objectPosition = `50% ${th.coverY}%`; saveTheme(); } }) : null;
       const pal = h('div.pals', PALETTES.map(([c, b, ink]) => h('button.pal' + (th.color === c && th.bg === b ? '.on' : ''), { type: 'button', title: t('palette'), style: `--c:${c};--b:${b};--k:${ink}`, onclick: () => { Object.assign(th, { color: c, bg: b, ink }); saveTheme(); draw(); } }, h('i'))));

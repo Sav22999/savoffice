@@ -5,7 +5,7 @@
  */
 import { t } from './i18n.js';
 
-/** [kind, icon, look] — the order of the "new invitation" tiles. */
+/** [kind, icon, look] — the order of the "new invitation" tiles (within their groups, GROUPS). */
 export const KINDS = [
   ['birthday', 'cake', { color: '#e0532f', bg: '#fff4ea', ink: '#3d1a0c', font: 'rounded', pattern: 'confetti', anim: 'confetti' }],
   ['kids', 'party-popper', { color: '#1f8fd1', bg: '#eef8ff', ink: '#0f2a3d', font: 'rounded', pattern: 'dots', anim: 'bubbles' }],
@@ -19,9 +19,37 @@ export const KINDS = [
   ['bachelor', 'crown', { color: '#6a2cf0', bg: '#f4f0ff', ink: '#1e1240', font: 'rounded', pattern: 'stars', anim: 'streamers' }],
   ['party', 'party-popper', { color: '#c2307a', bg: '#fff0f6', ink: '#3b0f26', font: 'rounded', pattern: 'confetti', anim: 'streamers' }],
   ['meeting', 'users', { color: '#4a5875', bg: '#f3f5f8', ink: '#1d2433', font: 'sans', pattern: 'none', anim: 'none' }],
+  ['anniversary', 'heart', { color: '#b8325a', bg: '#fff2f5', ink: '#3d1020', font: 'script', pattern: 'hearts', anim: 'petals', frame: 'corners' }],
+  ['engagement', 'heart-handshake', { color: '#c06c84', bg: '#fdf2f5', ink: '#3e1c27', font: 'script', pattern: 'sparkles', anim: 'sparkles', frame: 'line' }],
+  ['confirmation', 'flame', { color: '#c2452d', bg: '#fdf5ef', ink: '#3a1a10', font: 'serif', pattern: 'stars', anim: 'petals', frame: 'line' }],
+  ['retirement', 'armchair', { color: '#2f7d6d', bg: '#f1f8f5', ink: '#123029', font: 'classic', pattern: 'leaves', anim: 'confetti' }],
+  ['housewarming', 'house', { color: '#3f8f5f', bg: '#f2f8f1', ink: '#173322', font: 'rounded', pattern: 'leaves', anim: 'confetti', frame: 'line' }],
+  ['bbq', 'drumstick', { color: '#d9480f', bg: '#fff4eb', ink: '#3b1a08', font: 'display', pattern: 'checks', anim: 'confetti' }],
+  ['farewell', 'plane', { color: '#2563eb', bg: '#eff4ff', ink: '#0f1f45', font: 'sans', pattern: 'waves', anim: 'streamers' }],
+  ['reunion', 'users-round', { color: '#7c5cbf', bg: '#f5f1fd', ink: '#24183d', font: 'rounded', pattern: 'dots', anim: 'confetti' }],
+  ['gamenight', 'dices', { color: '#16a34a', bg: '#effbf2', ink: '#0e2b18', font: 'display', pattern: 'grid', anim: 'stars', frame: 'dashed' }],
+  ['movienight', 'popcorn', { color: '#e0453a', bg: '#1a1414', ink: '#f7ecec', font: 'display', pattern: 'stars', anim: 'sparkles' }],
+  ['watchparty', 'tv', { color: '#15803d', bg: '#f0f9f2', ink: '#0f2a18', font: 'display', pattern: 'stripes', anim: 'confetti' }],
+  ['concert', 'music', { color: '#8a5cf6', bg: '#17112b', ink: '#efe9ff', font: 'display', pattern: 'music', anim: 'sparkles' }],
+  ['christmas', 'tree-pine', { color: '#c0392b', bg: '#f6f3ee', ink: '#1f3b2c', font: 'classic', pattern: 'snow', anim: 'snow', frame: 'double' }],
+  ['newyear', 'sparkles', { color: '#d4af37', bg: '#121212', ink: '#f5f1e6', font: 'classic', pattern: 'sparkles', anim: 'fireworks', frame: 'double' }],
+  ['easter', 'egg', { color: '#7fae3a', bg: '#fbfaf0', ink: '#2c3a14', font: 'rounded', pattern: 'flowers', anim: 'petals', frame: 'line' }],
+  ['halloween', 'ghost', { color: '#f97316', bg: '#1b1220', ink: '#fbeee0', font: 'hand', pattern: 'stars', anim: 'sparkles' }],
+  ['workshop', 'presentation', { color: '#0e7490', bg: '#eff8fa', ink: '#0b2a33', font: 'sans', pattern: 'grid', anim: 'none' }],
+  ['opening', 'store', { color: '#c2307a', bg: '#fff0f6', ink: '#3b0f26', font: 'display', pattern: 'confetti', anim: 'streamers', frame: 'thick' }],
 ];
-export const kindIcon = (k) => (KINDS.find((x) => x[0] === k) || KINDS[KINDS.length - 2])[1];
-export const lookOf = (k) => ({ kind: k, frame: 'none', ...(KINDS.find((x) => x[0] === k) || KINDS[KINDS.length - 2])[2] });
+/** The occasions in groups, for the pickers: [group, kinds]. The first six are the quick tiles of the home. */
+export const GROUPS = [
+  ['family', ['birthday', 'kids', 'wedding', 'graduation', 'baptism', 'communion', 'confirmation', 'babyshower', 'anniversary', 'engagement', 'retirement']],
+  ['friends', ['party', 'aperitivo', 'dinner', 'bbq', 'housewarming', 'bachelor', 'farewell', 'reunion', 'gamenight', 'movienight', 'watchparty', 'concert']],
+  ['year', ['christmas', 'newyear', 'easter', 'halloween']],
+  ['work', ['meeting', 'workshop', 'opening']],
+];
+// the kinds in the order of their groups
+KINDS.sort((a, b) => GROUPS.flatMap((g) => g[1]).indexOf(a[0]) - GROUPS.flatMap((g) => g[1]).indexOf(b[0]));
+const kindRow = (k) => KINDS.find((x) => x[0] === k) || KINDS.find((x) => x[0] === 'party');
+export const kindIcon = (k) => kindRow(k)[1];
+export const lookOf = (k) => ({ kind: k, frame: 'none', ...kindRow(k)[2] });
 
 /** Ready colours for the editor: [accent, background, ink]. */
 export const PALETTES = [
@@ -89,6 +117,24 @@ export function model(kind) {
     case 'bachelor': s.adults = 0; s.guestList = 'all'; s.maybe = true; s.questions = [q('single', t('q_ride'), [t('q_ride_no'), t('q_ride_need'), t('q_ride_offer')])]; break;
     case 'party': s.adults = 2; s.guestList = 'all'; s.bring = true; s.bringTitle = t('bring_title'); m.items = [[t('it_drinks'), 4], [t('it_snacks'), 4], [t('it_music'), 1]].map(([label, qty]) => ({ label, qty })); break;
     case 'meeting': s.adults = 0; s.guestList = 'all'; s.questions = [q('short', t('q_topics'), null, { who: 'all' })]; break;
+    case 'anniversary': s.adults = 1; s.kids = 1; s.questions = [q('short', t('q_allergies'))]; break;
+    case 'engagement': s.adults = 1; s.kids = 1; s.guestList = 'all'; break;
+    case 'confirmation': s.adults = 2; s.kids = 3; s.questions = [q('short', t('q_allergies'))]; m.parts = [{ title: t('p_ceremony') }, { title: t('p_lunch') }]; s.bring = true; s.bringTitle = t('bring_gifts'); s.bringHide = true; break;
+    case 'retirement': s.adults = 1; s.guestList = 'all'; break;
+    case 'housewarming': s.adults = 2; s.kids = 2; s.guestList = 'all'; s.bring = true; s.bringTitle = t('bring_title'); m.items = [[t('it_drinks'), 3], [t('it_snacks'), 3], [t('it_dessert'), 1]].map(([label, qty]) => ({ label, qty })); break;
+    case 'bbq': s.adults = 2; s.kids = 2; s.guestList = 'all'; s.questions = [q('short', t('q_allergies'))]; s.bring = true; s.bringTitle = t('bring_title'); m.items = [[t('it_meat'), 3], [t('it_veggies'), 2], [t('it_bread'), 1], [t('it_drinks'), 3], [t('it_charcoal'), 1]].map(([label, qty]) => ({ label, qty })); break;
+    case 'farewell': s.adults = 1; s.guestList = 'all'; s.maybe = true; break;
+    case 'reunion': s.adults = 1; s.guestList = 'all'; s.maybe = true; break;
+    case 'gamenight': s.adults = 0; s.guestList = 'all'; s.bring = true; s.bringTitle = t('bring_title'); m.items = [[t('it_games'), 2], [t('it_snacks'), 2], [t('it_drinks'), 2]].map(([label, qty]) => ({ label, qty })); break;
+    case 'movienight': s.adults = 0; s.guestList = 'all'; s.questions = [q('short', t('q_movie'), null, { who: 'all' })]; s.bring = true; s.bringTitle = t('bring_title'); m.items = [[t('it_popcorn'), 1], [t('it_drinks'), 2]].map(([label, qty]) => ({ label, qty })); break;
+    case 'watchparty': s.adults = 0; s.guestList = 'all'; s.bring = true; s.bringTitle = t('bring_title'); m.items = [[t('it_snacks'), 3], [t('it_drinks'), 3]].map(([label, qty]) => ({ label, qty })); break;
+    case 'concert': s.adults = 1; s.guestList = 'all'; s.maybe = true; break;
+    case 'christmas': s.adults = 2; s.kids = 3; s.questions = [q('short', t('q_allergies'))]; s.bring = true; s.bringTitle = t('bring_title'); m.items = [[t('it_dessert'), 2], [t('it_wine'), 2]].map(([label, qty]) => ({ label, qty })); break;
+    case 'newyear': s.adults = 1; s.guestList = 'all'; s.maybe = true; s.bring = true; s.bringTitle = t('bring_title'); m.items = [[t('it_bubbly'), 3], [t('it_snacks'), 3], [t('it_lentils'), 1]].map(([label, qty]) => ({ label, qty })); break;
+    case 'easter': s.adults = 2; s.kids = 3; s.guestList = 'all'; s.bring = true; s.bringTitle = t('bring_title'); m.items = [[t('it_snacks'), 3], [t('it_drinks'), 3], [t('it_dessert'), 1]].map(([label, qty]) => ({ label, qty })); break;
+    case 'halloween': s.adults = 2; s.kids = 3; s.guestList = 'all'; s.questions = [q('short', t('q_costume'))]; break;
+    case 'workshop': s.adults = 0; s.askEmail = 'required'; s.guestList = 'none'; s.questions = [q('short', t('q_expect'), null, { who: 'yes' })]; break;
+    case 'opening': s.adults = 1; s.kids = 1; s.guestList = 'none'; break;
   }
   return m;
 }
