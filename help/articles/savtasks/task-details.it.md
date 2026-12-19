@@ -1,9 +1,9 @@
 ---
 title: Modificare un’attività
-summary: I dettagli di un’attività: titolo, lista e colonna, priorità, stella, etichette, sottoattività e note, duplicare ed eliminare.
+summary: I dettagli di un’attività: titolo, lista e colonna, priorità, stella, etichette, sottoattività e note, duplicare e spostare nel cestino.
 category: create
 order: 40
-keywords: dettagli, modificare, priorità, stella, etichette, sottoattività, checklist, note, spostare, duplicare, eliminare
+keywords: dettagli, modificare, priorità, stella, etichette, sottoattività, checklist, note, spostare, duplicare, eliminare, cestino
 ---
 
 Premi un’attività (in qualsiasi vista, lista, bacheca, tabella o Gantt) per aprirne i dettagli in una finestra al centro. Ogni modifica si salva da sola, appena la fai.
@@ -50,14 +50,15 @@ Nelle liste l’attività mostra quante sottoattività sono fatte, per esempio `
 - **Con SavOffice**: [[icon:calendar-plus|Aggiungi a SavCalendar]] e [[icon:vote|Trova una data con altri]] ([SavCalendar e SavSchedules](help:savtasks/calendar-and-schedules)).
 - Quando è stata creata e modificata.
 
-## Duplicare ed eliminare
+## Duplicare e spostare nel cestino
 
 In fondo alla finestra:
 
-[[bar:delete,duplicate,|,done]]
+[[bar:to-trash,duplicate,|,done]]
 
 - [[duplicate]] crea una copia (con le sottoattività da fare) e la apre.
-- [[delete]] la elimina **per sempre**, dopo una conferma: SavTasks non ha un cestino.
+- [[to-trash]] la sposta nel **Cestino** con le sue sottoattività, senza chiedere conferma: **Annulla** nel messaggio la
+  riporta subito indietro. Lì resta 30 giorni, non manda promemoria e non si ripete ([Le viste](help:savtasks/smart-views)).
 - [[done]] chiude la finestra.
 
 Le stesse cose, senza aprire l’attività, sono nel suo clic destro (tieni premuto sul telefono).

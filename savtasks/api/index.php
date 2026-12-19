@@ -5,9 +5,10 @@
  * Accounts:     the ones of SavSchedules (same users, same session): auth.config, auth.me, auth.register, auth.login
  *               (and the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password, auth.forgot,
  *               auth.reset, auth.profile, auth.export, auth.delete
- * Tasks:        tasks.init, tasks.prefs, tasks.all, tasks.list.save, tasks.list.delete, tasks.list.order, tasks.list.export,
- *               tasks.import, tasks.task.save, tasks.task.done, tasks.task.delete, tasks.task.move, tasks.task.order,
- *               tasks.done.clear, tasks.habit.mark, tasks.calendars
+ * Tasks:        tasks.init, tasks.prefs, tasks.all, tasks.list.save, tasks.list.trash, tasks.list.restore, tasks.list.delete,
+ *               tasks.list.order, tasks.list.export, tasks.import, tasks.task.save, tasks.task.done, tasks.task.trash,
+ *               tasks.task.restore, tasks.task.delete, tasks.task.move, tasks.task.order, tasks.done.clear, tasks.empty_trash,
+ *               tasks.habit.mark, tasks.calendars
  * Time tracked: tasks.time.list, tasks.time.start, tasks.time.stop, tasks.time.save, tasks.time.delete (lib/track.php)
  * Other apps:   tasks.cal.create (a task becomes an event of SavCalendar), tasks.sch.create (a task becomes a poll of
  *               SavSchedules), tasks.schedules (what SavSchedules asks of the account)
@@ -320,7 +321,7 @@ switch ($r) {
         $lists = [];
         foreach (lists_of($u['id']) as $l) {
             $x = out_list($l);
-            $x['tasks'] = array_map(fn($i) => out_task($i, $l), q('SELECT * FROM ' . t('task_items') . ' WHERE list_id = ? ORDER BY done_at IS NOT NULL, position, id', [$l['id']])->fetchAll());
+            $x['tasks'] = array_map(fn($i) => out_task($i, $l), q('SELECT * FROM ' . t('task_items') . ' WHERE list_id = ? AND deleted_at IS NULL ORDER BY done_at IS NOT NULL, position, id', [$l['id']])->fetchAll());
             $lists[] = $x;
         }
         $time = array_map('out_time', q(time_select() . ' WHERE e.user_id = ? ORDER BY e.day, e.start_at, e.id', [$u['id']])->fetchAll());
@@ -357,14 +358,16 @@ switch ($r) {
         send_json(['ok' => true]);
 
     case 'tasks.all':
-        // The lists and their tasks (open, and done in the last 60 days), with what the other apps say about them
+        // The lists and their tasks (open, and done in the last 60 days), with what the other apps say about them; and the
+        // Trash apart (trash_of): what is in it is in no list, count or view, and gets no reminder
         $u = reader();
         profile($u);
+        task_purge((int)$u['id']); // the trash keeps a list or a task TRASH_DAYS, then it goes for good
         $lists = lists_of($u['id']);
         $tasks = tasks_of($lists);
         $prefs = profile_prefs(profile($u));
         $run = running_time($u);
-        send_json(['ok' => true, 'lists' => array_map('out_list', $lists), 'tasks' => $tasks, 'timer' => $run ? out_time($run) : null, 'timeTotals' => (object)time_totals($u),
+        send_json(['ok' => true, 'lists' => array_map('out_list', $lists), 'tasks' => $tasks, 'trash' => trash_of($u), 'timer' => $run ? out_time($run) : null, 'timeTotals' => (object)time_totals($u),
             'schedules' => ($prefs['schedules'] ?? true) !== false ? schedule_todos($u) : [],
             'classes' => ($prefs['classes'] ?? true) !== false ? class_todos($u) : null,
             'linked' => ['events' => (object)linked_events($u, array_column($tasks, 'calEvent')), 'schedules' => (object)linked_schedules(array_column($tasks, 'schedule'))]]);
@@ -406,14 +409,32 @@ switch ($r) {
         }
         send_json(['ok' => true, 'list' => out_list($l)]);
 
-    case 'tasks.list.delete':
-        // A list and its tasks (the inbox stays)
+    case 'tasks.list.trash':
+    case 'tasks.list.restore':
+        // A list to the trash with all its tasks (out of every view, count, reminder and SavCalendar; never ticked or
+        // repeated there) and back with them (the inbox stays). After TRASH_DAYS in the trash it goes for good (task_purge)
         $u = writer();
-        $l = list_of($u, body()['id'] ?? '');
+        $l = list_of($u, body()['id'] ?? '', true);
         if (!$l) fail('not_found', 404);
         if ($l['inbox']) fail('inbox_stays', 422);
-        q('DELETE FROM ' . t('task_lists') . ' WHERE id = ?', [$l['id']]);
+        q('UPDATE ' . t('task_lists') . ' SET deleted_at = ? WHERE id = ?', [$r === 'tasks.list.trash' ? now_utc() : null, $l['id']]);
+        send_json(['ok' => true, 'list' => out_list(list_row((int)$l['id']))]);
+
+    case 'tasks.list.delete':
+        // A list and its tasks, for good (from the trash, or right away; the inbox stays)
+        $u = writer();
+        $l = list_of($u, body()['id'] ?? '', true);
+        if (!$l) fail('not_found', 404);
+        if ($l['inbox']) fail('inbox_stays', 422);
+        delete_lists([$l['id']]);
         send_json(['ok' => true]);
+
+    case 'tasks.empty_trash':
+        // Everything in the trash of the account, for good: its lists with their tasks, and its tasks
+        $u = writer();
+        $lists = delete_lists(q('SELECT id FROM ' . t('task_lists') . ' WHERE user_id = ? AND deleted_at IS NOT NULL', [$u['id']])->fetchAll(PDO::FETCH_COLUMN));
+        $tasks = delete_tasks(q('SELECT i.id FROM ' . t('task_items') . ' i JOIN ' . t('task_lists') . ' l ON l.id = i.list_id WHERE l.user_id = ? AND i.deleted_at IS NOT NULL', [$u['id']])->fetchAll(PDO::FETCH_COLUMN));
+        send_json(['ok' => true, 'lists' => $lists, 'tasks' => $tasks]);
 
     case 'tasks.list.order':
         $u = writer();
@@ -425,7 +446,7 @@ switch ($r) {
         $u = reader();
         $l = list_of($u, $_GET['id'] ?? '');
         if (!$l) fail('not_found', 404);
-        send_json(['ok' => true, 'list' => out_list($l), 'tasks' => array_map(fn($i) => out_task($i, $l), q('SELECT * FROM ' . t('task_items') . ' WHERE list_id = ? ORDER BY done_at IS NOT NULL, position, id', [$l['id']])->fetchAll())]);
+        send_json(['ok' => true, 'list' => out_list($l), 'tasks' => array_map(fn($i) => out_task($i, $l), q('SELECT * FROM ' . t('task_items') . ' WHERE list_id = ? AND deleted_at IS NULL ORDER BY done_at IS NOT NULL, position, id', [$l['id']])->fetchAll())]);
 
     case 'tasks.import':
         // A .savtas (a list of SavTasks, read by the app) becomes a new list; lines of text (a checklist, a Markdown list)
@@ -509,11 +530,26 @@ switch ($r) {
         $next = $nextTid ? q('SELECT * FROM ' . t('task_items') . ' WHERE tid = ?', [$nextTid])->fetch() : null;
         send_json(['ok' => true, 'task' => out_task($row, $l), 'next' => $next ? out_task($next, $l) : null]);
 
-    case 'tasks.task.delete':
+    case 'tasks.task.trash':
+    case 'tasks.task.restore':
+        // Tasks to the trash, with their subtasks (out of every view, count, reminder and SavCalendar; never ticked or
+        // repeated there), and back (id, or ids: a list). After TRASH_DAYS in the trash they go for good (task_purge)
         $u = writer();
-        $x = task_of($u, body()['id'] ?? '');
+        $b = body();
+        $n = 0;
+        foreach (array_slice(is_array($b['ids'] ?? null) ? $b['ids'] : [$b['id'] ?? ''], 0, MAX_TASKS) as $tid) {
+            $x = task_of($u, $tid, false, true);
+            if ($x) $n += q('UPDATE ' . t('task_items') . ' SET deleted_at = ? WHERE id = ?', [$r === 'tasks.task.trash' ? now_utc() : null, $x['id']])->rowCount();
+        }
+        if (!$n && empty($b['ids'])) fail('not_found', 404);
+        send_json(['ok' => true, 'changed' => $n]);
+
+    case 'tasks.task.delete':
+        // A task, for good (from the trash, or right away: the next repetition taken back with Undo)
+        $u = writer();
+        $x = task_of($u, body()['id'] ?? '', false, true);
         if (!$x) fail('not_found', 404);
-        q('DELETE FROM ' . t('task_items') . ' WHERE id = ?', [$x['id']]);
+        delete_tasks([$x['id']]);
         send_json(['ok' => true]);
 
     case 'tasks.task.move':
@@ -574,12 +610,13 @@ switch ($r) {
         send_json(['ok' => true]);
 
     case 'tasks.done.clear':
-        // The done tasks of a list go for good
+        // The done tasks of a list go to the trash (ids: which, for Undo)
         $u = writer();
         $l = list_of($u, body()['list'] ?? '');
         if (!$l) fail('not_found', 404);
-        $n = q('DELETE FROM ' . t('task_items') . ' WHERE list_id = ? AND done_at IS NOT NULL', [$l['id']])->rowCount();
-        send_json(['ok' => true, 'removed' => $n]);
+        $ids = q('SELECT tid FROM ' . t('task_items') . ' WHERE list_id = ? AND done_at IS NOT NULL AND deleted_at IS NULL', [$l['id']])->fetchAll(PDO::FETCH_COLUMN);
+        $n = q('UPDATE ' . t('task_items') . ' SET deleted_at = ? WHERE list_id = ? AND done_at IS NOT NULL AND deleted_at IS NULL', [now_utc(), $l['id']])->rowCount();
+        send_json(['ok' => true, 'removed' => $n, 'ids' => $ids]);
 
     // ================================================================ time tracked (lib/track.php)
 

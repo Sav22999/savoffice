@@ -5,9 +5,10 @@ import { offlineQueue, tmp } from '../../assets/savoffice/offline-queue.js';
 /**
  * user: the account (the same of SavSchedules and SavCalendar) · prefs: settings of SavTasks · lists · tasks ·
  * schedules: what SavSchedules asks of the account (read-only) · linked: the events and polls made from tasks ·
- * timer: the timer that runs (one per account, kept on the server) · timeTotals: the seconds tracked on each task
+ * timer: the timer that runs (one per account, kept on the server) · timeTotals: the seconds tracked on each task ·
+ * trash: the lists and the tasks in the trash ({lists, tasks}: in no other list, view, count or reminder)
  */
-export const S = { user: null, csrf: '', config: {}, prefs: {}, lists: [], tasks: [], schedules: [], timer: null, timeTotals: {}, linked: { events: {}, schedules: {} }, schedulesUrl: '../savschedules/', calendarUrl: '../savcalendar/', ready: false };
+export const S = { user: null, csrf: '', config: {}, prefs: {}, lists: [], tasks: [], trash: { lists: [], tasks: [] }, schedules: [], timer: null, timeTotals: {}, linked: { events: {}, schedules: {} }, schedulesUrl: '../savschedules/', calendarUrl: '../savcalendar/', ready: false };
 
 /** The API as it is (the network): changes made offline go through the queue below first. */
 async function send(r, body, query = {}) {
@@ -42,13 +43,16 @@ function local(r, b) {
       return { ok: true, task: y, _tmp: x ? null : y.id };
     }
     case 'tasks.task.done': { if (!x) return null; const y = { ...x, done: b.done === false ? null : now(), updated: now() }; keep(y); return { ok: true, task: y, next: null }; }
-    case 'tasks.task.delete': drop(b.id); return { ok: true };
+    case 'tasks.task.delete': drop(b.id); S.trash.tasks = S.trash.tasks.filter((y) => y.id !== b.id); return { ok: true };
+    // the trash: the tasks leave the lists (and their reminders) at once, and come back
+    case 'tasks.task.trash': return { ok: true, changed: toTrash(b.ids || [b.id]).length };
+    case 'tasks.task.restore': return { ok: true, changed: fromTrash(b.ids || [b.id]).length };
     case 'tasks.task.move': { if (!x) return null; const y = { ...x, list: b.list || x.list, col: b.col ?? x.col, updated: now() }; keep(y); return { ok: true, task: y, next: null }; }
     case 'tasks.task.order': { (b.ids || []).forEach((id, i) => { const y = taskById(id); if (y) y.position = (i + 1) * 10; }); return { ok: true }; }
     case 'tasks.list.save': {
       const l = b.id ? listById(b.id) : null;
       if (b.id && !l) return null;
-      const m = l ? { ...l } : { id: tmp(), name: '', color: '#0b7a87', icon: 'list', view: 'list', columns: [], inbox: false, archived: false };
+      const m = l ? { ...l } : { id: tmp(), name: '', color: '#6f4321', icon: 'list', view: 'list', columns: [], inbox: false, archived: false };
       for (const k of ['name', 'color', 'icon', 'view', 'columns', 'archived']) if (k in b) m[k] = b[k];
       if (l) Object.assign(l, m); else S.lists.push(m);
       return { ok: true, list: m, _tmp: l ? null : m.id };
@@ -60,7 +64,7 @@ function local(r, b) {
 }
 const Q = offlineQueue('savtasks', {
   send, local,
-  routes: ['tasks.task.save', 'tasks.task.done', 'tasks.task.delete', 'tasks.task.move', 'tasks.task.order', 'tasks.list.save', 'tasks.list.order', 'tasks.prefs'],
+  routes: ['tasks.task.save', 'tasks.task.done', 'tasks.task.trash', 'tasks.task.restore', 'tasks.task.delete', 'tasks.task.move', 'tasks.task.order', 'tasks.list.save', 'tasks.list.order', 'tasks.prefs'],
   // what waited has left: the server has the last word (repetitions, positions, real ids)
   done: () => dispatchEvent(new CustomEvent('savoffice-synced')),
 });
@@ -78,6 +82,7 @@ export async function loadAll() {
   const r = await api('tasks.all');
   S.lists = r.lists;
   S.tasks = r.tasks;
+  S.trash = { lists: r.trash?.lists || [], tasks: r.trash?.tasks || [] };
   S.schedules = r.schedules || [];
   S.classes = r.classes || null; // what SavClasses asks (null: the account is in no class)
   S.timer = r.timer || null;
@@ -94,3 +99,19 @@ export function keep(task) {
   if (i >= 0) S.tasks[i] = task; else S.tasks.push(task);
 }
 export const drop = (id) => { S.tasks = S.tasks.filter((x) => x.id !== id); };
+
+/** Tasks into the Trash here (out of every list, view, count and reminder): the same whether the server or the queue did it. */
+export function toTrash(ids) {
+  const out = S.tasks.filter((x) => ids.includes(x.id));
+  S.tasks = S.tasks.filter((x) => !ids.includes(x.id));
+  const at = new Date().toISOString();
+  for (const x of out) if (!S.trash.tasks.some((y) => y.id === x.id)) S.trash.tasks.unshift({ ...x, deleted: at });
+  return out;
+}
+/** Tasks back from the Trash here. */
+export function fromTrash(ids) {
+  const back = S.trash.tasks.filter((x) => ids.includes(x.id));
+  S.trash.tasks = S.trash.tasks.filter((x) => !ids.includes(x.id));
+  for (const x of back) { const y = { ...x }; delete y.deleted; keep(y); }
+  return back;
+}

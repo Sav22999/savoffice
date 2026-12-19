@@ -40,7 +40,7 @@ Le abitudini che chiedono il giorno di oggi compaiono anche in **Oggi**, in **Ab
 
 ## I dettagli di un’abitudine
 
-Premi il nome di un’abitudine per aprirla. Al posto della scadenza trovi **Quali giorni** e tre numeri: **Serie**, **Serie migliore** e **Ultimi 30 giorni**. Il suo clic destro offre **Apri**, [[star]], [[duplicate]] ed [[delete]].
+Premi il nome di un’abitudine per aprirla. Al posto della scadenza trovi **Quali giorni** e tre numeri: **Serie**, **Serie migliore** e **Ultimi 30 giorni**. Il suo clic destro offre **Apri**, [[star]], [[duplicate]] e [[to-trash]]: un’abitudine nel cestino non compare in **Oggi**.
 
 > [!note]
 > Per spuntare i giorni delle abitudini serve la connessione. SavTasks conserva i giorni fatti degli ultimi 400 giorni.

@@ -1,9 +1,9 @@
 ---
 title: Organizzare le liste
-summary: Nome, colore e icona di una lista, l’ordine delle liste e delle attività, archiviare ed eliminare una lista.
+summary: Nome, colore e icona di una lista, l’ordine delle liste e delle attività, archiviare una lista e spostarla nel cestino.
 category: organise
 order: 10
-keywords: liste, ordinare, ordine, rinominare, colore, icona, archiviare, eliminare lista, trascinare
+keywords: liste, ordinare, ordine, rinominare, colore, icona, archiviare, eliminare lista, cestino, ripristinare, trascinare
 ---
 
 ![Il menu di una lista](img:savtasks/list-menu "Il menu ⋮ di una lista")
@@ -45,12 +45,17 @@ Una lista che non usi per un po’ si archivia: sparisce da **Le mie liste** e d
 2. La ritrovi in **Archiviate (n)**, nel menu laterale.
 3. Per riaverla: aprila e premi [[more]] › **Ripristina**.
 
-## Eliminare una lista
+## Spostare una lista nel cestino
 
-1. [[more]] della lista › **Elimina la lista**.
-2. Conferma: la lista e tutte le sue attività vengono eliminate **per sempre**.
+[[more]] della lista (o il suo clic destro nel menu laterale) › [[to-trash]]. La lista va subito, con tutte le sue
+attività, senza chiedere conferma: **Annulla** nel messaggio la riporta subito indietro.
 
-> [!warning]
-> SavTasks non ha un cestino. Prima di eliminare una lista puoi scaricarla con **Scarica (.savtas)** e riaprirla quando vuoi ([Importare ed esportare liste](help:savtasks/import-export)).
+Nel **Cestino** la lista resta 30 giorni con le sue attività, poi viene eliminata con loro. Nel frattempo le sue attività
+non sono in nessuna vista, non mandano promemoria, non si ripetono e non compaiono in SavCalendar; ripristinando la lista
+tornano tutte. Vedi [Le viste](help:savtasks/smart-views).
 
-La lista **In arrivo** non si può archiviare né eliminare.
+> [!tip]
+> **Elimina per sempre**, nel cestino, non si può annullare. Prima puoi scaricare la lista con **Scarica (.savtas)** e riaprirla quando vuoi ([Importare ed esportare liste](help:savtasks/import-export)).
+
+La lista **In arrivo** non si può archiviare né spostare nel cestino. Una nuova lista In arrivo ha il marrone di SavTasks;
+puoi cambiarne il colore come per ogni lista.

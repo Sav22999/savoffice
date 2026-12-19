@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.28';
+export const VERSION = '1.4.29';
 
 export const CHANGES = [
+  {
+    v: '1.4.29', date: '2026-12-19', items: [
+      ['Trash: tasks and lists go to the trash for 30 days (a list with its tasks), with Undo, Restore and Delete forever; no reminders or repeats there; the inbox is now in the SavTasks brown', 'Cestino: attività e liste restano nel cestino 30 giorni (una lista con le sue attività), con Annulla, Ripristina ed Elimina per sempre; lì niente promemoria né ripetizioni; la lista In arrivo ora è nel marrone di SavTasks'],
+    ],
+  },
   {
     v: '1.4.28', date: '2026-12-19', items: [
       ['The side menu no longer slides under the list when a list has a long name; Due and Time side by side in New; labels, buttons and habit chips as in the rest of SavOffice; 1 task instead of 1 tasks; no more Back to the home buttons: the logo takes you there', 'Il menu laterale non scivola più sotto la lista quando una lista ha un nome lungo; Scadenza e Ora affiancate in Nuovo; etichette, pulsanti e abitudini come nel resto di SavOffice; 1 elemento invece di 1 elementi; niente più pulsanti Torna alla home: ci porta il logo'],

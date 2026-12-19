@@ -40,7 +40,7 @@ The habits that ask for today show in **Today** too, under **Habits of today**: 
 
 ## The details of a habit
 
-Press the name of a habit to open it. Instead of the due day you find **Which days** and three numbers: **Streak**, **Best streak** and **Last 30 days**. Its right click offers **Open**, [[star]], [[duplicate]] and [[delete]].
+Press the name of a habit to open it. Instead of the due day you find **Which days** and three numbers: **Streak**, **Best streak** and **Last 30 days**. Its right click offers **Open**, [[star]], [[duplicate]] and [[to-trash]]: a habit in the trash is not shown in **Today**.
 
 > [!note]
 > Ticking the days of habits needs a connection. SavTasks keeps the days done of the last 400 days.

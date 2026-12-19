@@ -7,12 +7,12 @@
  * Its time tracked too (track.js): the timer, the total and the spans. Also the dialog of a list (name, colour, icon,
  * list or board, and the hourly rate when the list is a project or a client).
  */
-import { btn, colorPop, confirm, dialog, empty, fail, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
+import { btn, colorPop, dialog, empty, fail, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
-import { S, api, drop as forget, inbox, keep, listById, taskById } from './store.js';
+import { S, api, inbox, keep, listById, taskById } from './store.js';
 import { go, prefs } from './account.js';
 import { addDays, dayLabel, longDay, relDay, todayKey, weekday } from './time.js';
-import { PRIO, PRIO_COLOR, defaultRemind, toggleDone, whenText, zonedMs } from './tasks.js';
+import { PRIO, PRIO_COLOR, defaultRemind, toggleDone, trashTasks, whenText, zonedMs } from './tasks.js';
 import { streaks } from './habits.js';
 import { currency, taskTime } from './track.js';
 
@@ -20,7 +20,8 @@ const tz = () => prefs().tz || Intl.DateTimeFormat().resolvedOptions().timeZone 
 const today = () => todayKey(tz());
 const pad = (n) => String(n).padStart(2, '0');
 const stop = (n) => { n.addEventListener('keydown', (e) => e.stopPropagation()); return n; };
-export const LIST_COLORS = ['#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#e0532f', '#c27a06', '#0f8a63', '#4a5875', '#7a5c3e'];
+// the first is the colour of a new inbox: the brown of SavTasks (app.css --sav-color-primary), as lib/tasks.php LIST_COLORS
+export const LIST_COLORS = ['#6f4321', '#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#e0532f', '#c27a06', '#0f8a63', '#4a5875'];
 export const LIST_ICONS = ['', 'list-checks', 'square-kanban', 'chart-gantt', 'grid-2x2', 'calendar-days', 'repeat', 'flame', 'table', 'briefcase', 'house', 'shopping-cart', 'book-open', 'heart', 'plane', 'graduation-cap', 'dumbbell', 'lightbulb', 'users', 'star', 'flag', 'inbox'];
 
 // ------------------------------------------------------------------ repetitions
@@ -230,7 +231,8 @@ export function openTask(id, ctx, init = {}) {
     toast(t('added_to', { l: listById(r.task.list)?.name || '' }), 'success');
   } });
   const foot = isNew ? [btn(t('cancel'), { slot: 'footer', onclick: () => drawer.hide() }), addBtn] : [
-    btn(t('delete'), { slot: 'footer', icon: 'trash', variant: 'danger', appearance: 'ghost', onclick: async () => { if (!(await confirm(t('delete_task'), t('delete_task_t', { t: x.title }), t('delete')))) return; await api('tasks.task.delete', { id: x.id }); forget(x.id); drawer.hide(); ctx.redraw(); toast(t('deleted'), 'success'); } }),
+    // to the trash, as from its ⋮: no question, Undo in the message, Delete forever from Trash
+    btn(t('to_trash'), { slot: 'footer', icon: 'trash', variant: 'danger', appearance: 'ghost', onclick: () => { drawer.hide(); trashTasks([x], ctx).catch(fail); } }),
     btn(t('duplicate'), { slot: 'footer', icon: 'copy-plus', appearance: 'ghost', onclick: async () => { const r = await api('tasks.task.save', { title: x.title, notes: x.notes, list: x.list, start: x.start, due: x.due, time: x.time, rrule: x.rrule, priority: x.priority, starred: x.starred, tags: x.tags, checklist: x.checklist.map((c) => ({ t: c.t, d: false })), tz: tz() }); keep(r.task); ctx.redraw(); openTask(r.task.id, ctx); } }),
     primary(t('done'), { slot: 'footer', onclick: () => drawer.hide() })];
 

@@ -37,13 +37,13 @@ At the top there is the name of the view or the list, with how many things it ha
 
 - [[sort]], only in lists of the **List** type: the order of the tasks ([Organise your lists](help:savtasks/manage-lists)).
 - [[add]]: adds an item to this list. Kanban boards and matrices do not have it: each column has its own **Add a card**.
-- [[more]]: the menu of the list (name, colour and icon, columns, files, archive, delete).
+- [[more]]: the menu of the list (name, colour and icon, columns, files, archive, move to the trash).
 
 Press a task to open its details in a window in the middle: see [Edit a task](help:savtasks/task-details).
 
 ## The right click
 
-A right click on a task (in a list, a board, a table, a Gantt chart or among the habits) opens a menu with the most common things: **Open**, **Mark as done**, [[star]], **Due today**, **Due tomorrow**, **Due in a week**, [[duplicate]] and [[delete]]. On the cards of a board the same menu is also in their [[more]], with **Move to** and the other columns.
+A right click on a task (in a list, a board, a table, a Gantt chart or among the habits) opens a menu with the most common things: **Open**, **Mark as done**, [[star]], **Due today**, **Due tomorrow**, **Due in a week**, [[duplicate]] and [[to-trash]]. On the cards of a board the same menu is also in their [[more]], with **Move to** and the other columns.
 
 A right click on a list in the side menu opens the same menu as its [[more]]; one on the head of a column, the menu of the column.
 

@@ -1,9 +1,9 @@
 ---
 title: Organise your lists
-summary: Name, colour and icon of a list, the order of lists and tasks, archiving and deleting a list.
+summary: Name, colour and icon of a list, the order of lists and tasks, archiving a list and moving it to the trash.
 category: organise
 order: 10
-keywords: lists, sort, order, rename, colour, icon, archive, delete list, drag
+keywords: lists, sort, order, rename, colour, icon, archive, delete list, trash, restore, drag
 ---
 
 ![The menu of a list](img:savtasks/list-menu "The ⋮ menu of a list")
@@ -45,12 +45,17 @@ A list you do not use for a while can be archived: it leaves **My lists** and th
 2. You find it under **Archived (n)**, in the side menu.
 3. To have it back: open it and press [[more]] › **Bring back**.
 
-## Delete a list
+## Move a list to the trash
 
-1. [[more]] of the list › **Delete the list**.
-2. Confirm: the list and all its tasks are deleted **for good**.
+[[more]] of the list (or its right click in the side menu) › [[to-trash]]. The list goes at once, with all its tasks,
+without asking: **Undo** in the message brings it straight back.
 
-> [!warning]
-> SavTasks has no trash. Before deleting a list you can download it with **Download (.savtas)** and open it again whenever you like ([Import and export lists](help:savtasks/import-export)).
+In the **Trash** the list stays for 30 days with its tasks, then it is deleted with them. Meanwhile its tasks are in no
+view, send no reminders, do not repeat and are not in SavCalendar; restoring the list brings them all back. See
+[The views](help:savtasks/smart-views).
 
-The **Inbox** list cannot be archived or deleted.
+> [!tip]
+> **Delete forever**, in the trash, cannot be undone. Before it you can download the list with **Download (.savtas)** and open it again whenever you like ([Import and export lists](help:savtasks/import-export)).
+
+The **Inbox** list cannot be archived or moved to the trash. A new inbox has the brown of SavTasks; you can change its
+colour like that of any list.

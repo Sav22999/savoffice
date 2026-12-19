@@ -21,7 +21,8 @@
 
 declare(strict_types=1);
 
-const LIST_COLORS = ['#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#e0532f', '#c27a06', '#0f8a63', '#4a5875', '#7a5c3e'];
+// the first is the colour of a new inbox: the brown of SavTasks (assets/app.css --sav-color-primary)
+const LIST_COLORS = ['#6f4321', '#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#e0532f', '#c27a06', '#0f8a63', '#4a5875'];
 const LIST_ICONS = ['', 'list-checks', 'square-kanban', 'chart-gantt', 'grid-2x2', 'calendar-days', 'repeat', 'flame', 'table', 'briefcase', 'house', 'shopping-cart', 'book-open', 'heart', 'plane', 'graduation-cap', 'dumbbell', 'lightbulb', 'users', 'star', 'flag', 'inbox'];
 const SCH_COLORS = ['blue' => '#1f56d1', 'violet' => '#6a2cf0', 'green' => '#0f8a63', 'coral' => '#e0532f', 'amber' => '#c27a06', 'pink' => '#c2307a', 'teal' => '#0b8494', 'slate' => '#4a5875'];
 const MAX_CHECKLIST = 100;
@@ -142,16 +143,18 @@ function done_col(array $l): string
     return '';
 }
 
+/** The lists of an account, the ones in the trash left out. */
 function lists_of(int $uid): array
 {
-    return q('SELECT * FROM ' . t('task_lists') . ' WHERE user_id = ? ORDER BY inbox DESC, archived, position, id', [$uid])->fetchAll();
+    return q('SELECT * FROM ' . t('task_lists') . ' WHERE user_id = ? AND deleted_at IS NULL ORDER BY inbox DESC, archived, position, id', [$uid])->fetchAll();
 }
 
-function list_of(array $u, $lid): ?array
+/** A list of the account, or null; one in the trash only with $trash (to restore it or delete it for good). */
+function list_of(array $u, $lid, bool $trash = false): ?array
 {
     $lid = valid_code($lid);
     if ($lid === '') return null;
-    $l = q('SELECT * FROM ' . t('task_lists') . ' WHERE lid = ? AND user_id = ?', [$lid, $u['id']])->fetch();
+    $l = q('SELECT * FROM ' . t('task_lists') . ' WHERE lid = ? AND user_id = ?' . ($trash ? '' : ' AND deleted_at IS NULL'), [$lid, $u['id']])->fetch();
     return $l ?: null;
 }
 
@@ -305,12 +308,16 @@ function update_task(int $id, array $x): void
         [$x['title'], $x['notes'], $x['checklist'] ?? '[]', $x['tags'], $x['priority'], $x['starred'], $x['col'], $x['start_date'] ?? null, $x['due_date'], $x['due_time'], $x['due_at'], $x['tz'], $x['remind_at'], $x['reminded_at'] ?? null, $x['rrule'], now_utc(), $id]);
 }
 
-/** A task of the account with its list (FOR UPDATE inside a transaction), or null. */
-function task_of(array $u, $tid, bool $lock = false): ?array
+/**
+ * A task of the account with its list (FOR UPDATE inside a transaction), or null. A task in the trash, or in a list in the
+ * trash, only with $trash (to restore it or delete it for good): so it is never ticked, repeated, moved or changed there.
+ */
+function task_of(array $u, $tid, bool $lock = false, bool $trash = false): ?array
 {
     $tid = valid_code($tid);
     if ($tid === '') return null;
-    $x = q('SELECT i.*, l.lid, l.user_id FROM ' . t('task_items') . ' i JOIN ' . t('task_lists') . ' l ON l.id = i.list_id WHERE i.tid = ? AND l.user_id = ?' . ($lock ? ' FOR UPDATE' : ''), [$tid, $u['id']])->fetch();
+    $x = q('SELECT i.*, l.lid, l.user_id FROM ' . t('task_items') . ' i JOIN ' . t('task_lists') . ' l ON l.id = i.list_id WHERE i.tid = ? AND l.user_id = ?'
+        . ($trash ? '' : ' AND i.deleted_at IS NULL AND l.deleted_at IS NULL') . ($lock ? ' FOR UPDATE' : ''), [$tid, $u['id']])->fetch();
     return $x ?: null;
 }
 
@@ -354,9 +361,57 @@ function tasks_of(array $lists): array
     if (!$lists) return [];
     $byId = [];
     foreach ($lists as $l) $byId[(int)$l['id']] = $l;
-    $rows = q('SELECT * FROM ' . t('task_items') . ' WHERE list_id IN (' . implode(',', array_keys($byId)) . ') AND (done_at IS NULL OR done_at > ?) ORDER BY position, id LIMIT 20000',
+    $rows = q('SELECT * FROM ' . t('task_items') . ' WHERE list_id IN (' . implode(',', array_keys($byId)) . ') AND deleted_at IS NULL AND (done_at IS NULL OR done_at > ?) ORDER BY position, id LIMIT 20000',
         [gmdate('Y-m-d H:i:s', time() - 60 * 86400)])->fetchAll();
     return array_map(fn($x) => out_task($x, $byId[(int)$x['list_id']]), $rows);
+}
+
+// ------------------------------------------------------------------ the trash
+
+/**
+ * What the Trash of the account shows: its lists in the trash (each with how many tasks went with it) and its tasks in the
+ * trash whose list is not (a task trashed inside a list that went to the trash afterwards waits with that list).
+ */
+function trash_of(array $u): array
+{
+    $lists = q('SELECT l.*, (SELECT COUNT(*) FROM ' . t('task_items') . ' i WHERE i.list_id = l.id AND i.deleted_at IS NULL) n FROM ' . t('task_lists') . ' l
+        WHERE l.user_id = ? AND l.deleted_at IS NOT NULL ORDER BY l.deleted_at DESC LIMIT ' . MAX_LISTS, [$u['id']])->fetchAll();
+    $tasks = q('SELECT i.* FROM ' . t('task_items') . ' i JOIN ' . t('task_lists') . ' l ON l.id = i.list_id
+        WHERE l.user_id = ? AND l.deleted_at IS NULL AND i.deleted_at IS NOT NULL ORDER BY i.deleted_at DESC LIMIT 5000', [$u['id']])->fetchAll();
+    $byId = [];
+    foreach (lists_of((int)$u['id']) as $l) $byId[(int)$l['id']] = $l;
+    return [
+        'lists' => array_map(fn($l) => out_list($l) + ['deleted' => iso($l['deleted_at']), 'n' => (int)$l['n']], $lists),
+        'tasks' => array_values(array_map(fn($x) => out_task($x, $byId[(int)$x['list_id']]) + ['deleted' => iso($x['deleted_at'])], array_filter($tasks, fn($x) => isset($byId[(int)$x['list_id']])))),
+    ];
+}
+
+/** Lists for good, with their tasks (by the foreign key; the time tracked on them stays, without them). Never the inbox. */
+function delete_lists(array $ids): int
+{
+    $ids = array_values(array_map('intval', $ids));
+    return $ids ? q('DELETE FROM ' . t('task_lists') . ' WHERE inbox = 0 AND id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids)->rowCount() : 0;
+}
+
+/** Tasks for good, with their subtasks (the checklist is part of the task). */
+function delete_tasks(array $ids): int
+{
+    $ids = array_values(array_map('intval', $ids));
+    return $ids ? q('DELETE FROM ' . t('task_items') . ' WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids)->rowCount() : 0;
+}
+
+/**
+ * The trash: what has been there more than TRASH_DAYS goes for good, by the same way as a delete (lists first, with their
+ * tasks; then the tasks on their own). $owner: one account (when its tasks are read); null: every account.
+ */
+function task_purge(?int $owner = null): array
+{
+    $old = gmdate('Y-m-d H:i:s', time() - TRASH_DAYS * 86400);
+    $w = $owner === null ? '' : ' AND l.user_id = ?';
+    $args = $owner === null ? [$old] : [$old, $owner];
+    $lists = delete_lists(q('SELECT l.id FROM ' . t('task_lists') . ' l WHERE l.deleted_at IS NOT NULL AND l.deleted_at < ?' . $w, $args)->fetchAll(PDO::FETCH_COLUMN));
+    $tasks = delete_tasks(q('SELECT i.id FROM ' . t('task_items') . ' i JOIN ' . t('task_lists') . ' l ON l.id = i.list_id WHERE i.deleted_at IS NOT NULL AND i.deleted_at < ?' . $w, $args)->fetchAll(PDO::FETCH_COLUMN));
+    return ['lists' => $lists, 'tasks' => $tasks];
 }
 
 // ------------------------------------------------------------------ habits

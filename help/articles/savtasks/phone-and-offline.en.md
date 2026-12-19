@@ -27,7 +27,7 @@ You can install SavTasks from the browser, on a phone and on a computer: it open
 
 ## Without a connection
 
-If the connection drops you can keep working on tasks and lists: add, change, tick, move and delete tasks, make and change lists, change their order. The changes wait in the browser and leave by themselves when you are back online; then SavTasks reads everything again from the server.
+If the connection drops you can keep working on tasks and lists: add, change, tick, move tasks and move them to the trash, make and change lists, change their order. The changes wait in the browser and leave by themselves when you are back online; then SavTasks reads everything again from the server.
 
 Without a connection these do not work: the timer and the time tracked, ticking habits, opening files, SavCalendar and SavSchedules. In those cases it says **No connection.**
 

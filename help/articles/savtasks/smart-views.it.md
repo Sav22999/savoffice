@@ -1,9 +1,9 @@
 ---
-title: "Le viste: Oggi, Prossimi, Preferiti, Fatte"
+title: "Le viste: Oggi, Prossimi, Preferiti, Fatte, Cestino"
 summary: Cosa mostra ogni vista del menu laterale, come cercare le attività e come usare le etichette.
 category: interface
 order: 20
-keywords: oggi, prossimi, in arrivo, preferiti, speciali, fatte, ricerca, etichette, tag, viste
+keywords: oggi, prossimi, in arrivo, preferiti, speciali, fatte, cestino, ripristina, svuota il cestino, ricerca, etichette, tag, viste
 ---
 
 Le viste raccolgono le attività di tutte le tue liste secondo un criterio: la scadenza, la stella, l’etichetta. Le liste archiviate non entrano nelle viste.
@@ -27,7 +27,7 @@ Quando non c’è niente compare **Tutto fatto per oggi**.
 
 ## In arrivo
 
-[[icon:inbox|In arrivo]] è la lista che SavTasks crea per te: ci finiscono le attività aggiunte senza scegliere una lista. Non si può eliminare né archiviare. In [[settings]] puoi scegliere un’altra lista per le nuove attività (vedi [Le impostazioni di SavTasks](help:savtasks/settings)).
+[[icon:inbox|In arrivo]] è la lista che SavTasks crea per te: ci finiscono le attività aggiunte senza scegliere una lista. Non si può archiviare né spostare nel cestino. Parte con il marrone di SavTasks. In [[settings]] puoi scegliere un’altra lista per le nuove attività (vedi [Le impostazioni di SavTasks](help:savtasks/settings)).
 
 ## Preferiti
 
@@ -41,6 +41,17 @@ Quando non c’è niente compare **Tutto fatto per oggi**.
 
 - [[icon:vote|Da SavSchedules]]: i sondaggi che aspettano la tua decisione e i posti che hai prenotato in SavSchedules. Vedi [SavCalendar e SavSchedules](help:savtasks/calendar-and-schedules).
 - [[icon:timer|Tempo]]: il tempo tracciato, con i resoconti. Vedi [Resoconti del tempo e tariffe](help:savtasks/time-reports).
+
+## Cestino
+
+[[icon:trash|Cestino]], l’ultima vista, con il suo numero, tiene le liste e le attività spostate nel cestino, per 30
+giorni; poi vengono eliminate da sole. Nel frattempo non sono in nessun’altra vista o conteggio, non mandano promemoria,
+non si ripetono e non compaiono in SavCalendar. Una lista tiene le sue attività (e le sottoattività di ognuna) e le
+riporta con sé quando la ripristini.
+
+- Un clic su una lista o un’attività nel cestino chiede se ripristinarla, per aprirla.
+- [[more]] su di essa: [[restore]] la riporta dov’era; [[delete-forever]] la cancella subito, dopo una conferma.
+- [[empty-trash]], in alto, elimina per sempre tutto quello che è nel cestino, dopo una conferma.
 
 ## Cercare
 

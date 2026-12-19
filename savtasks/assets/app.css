@@ -470,3 +470,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 }
 @media (hover: none) { .tplay:not(.on) { display: none; } }
 .tvbody .tvn { text-align: right; font-variant-numeric: tabular-nums; }
+/* the trash: Undo in a message, what the trash keeps and for how long, its rows (a click offers to restore) */
+.tact { margin-left: .3rem; }
+.tnote { margin: .2rem .5rem .6rem; font-size: .86rem; }
+.srow.away { cursor: pointer; } .srow.away .sic { opacity: .7; }

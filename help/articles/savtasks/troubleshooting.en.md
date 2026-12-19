@@ -52,9 +52,10 @@ See [Due days, times and reminders](help:savtasks/due-dates-reminders).
 
 ## I deleted something by mistake
 
-SavTasks has no trash: a deleted task or list is gone for good. A task ticked by mistake, instead, comes back with
-**Undo** in the message, or by unticking it. For the future, archive lists instead of deleting them, and download them
-now and then as `.savtas` ([Your data in SavTasks](help:savtasks/your-data)).
+A task or a list moved to the trash is in **Trash** for 30 days: a click on it offers [[restore]] (a list comes back with
+its tasks). A task ticked by mistake comes back with **Undo** in the message, or by unticking it. What is deleted from
+the trash is gone for good: for the future, download your lists now and then as `.savtas`
+([Your data in SavTasks](help:savtasks/your-data)).
 
 ## A file does not open
 
@@ -79,7 +80,7 @@ habits, SavCalendar and SavSchedules need the network instead and say **No conne
 | **This list is full (5000 tasks).** | delete the done tasks, or move some to another list |
 | **12 columns at most.** | a board can have up to 12 columns |
 | **You reached the most time entries (50,000).** | delete old entries, after exporting them |
-| **The inbox cannot be deleted.** | it is the basic list: it cannot be archived or deleted |
+| **The inbox cannot be deleted.** | it is the basic list: it cannot be archived or moved to the trash |
 
 ## Other messages
 

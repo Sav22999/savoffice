@@ -37,13 +37,13 @@ In alto c’è il nome della vista o della lista, con quante cose ha da fare. Ne
 
 - [[sort]], solo nelle liste di tipo **Lista**: l’ordine delle attività ([Organizzare le liste](help:savtasks/manage-lists)).
 - [[add]]: aggiunge un elemento a questa lista. Le bacheche kanban e le matrici non ce l’hanno: ogni colonna ha il suo **Aggiungi una scheda**.
-- [[more]]: il menu della lista (nome, colore e icona, colonne, file, archiviare, eliminare).
+- [[more]]: il menu della lista (nome, colore e icona, colonne, file, archiviare, spostare nel cestino).
 
 Premi un’attività per aprirne i dettagli in una finestra al centro: vedi [Modificare un’attività](help:savtasks/task-details).
 
 ## Il clic destro
 
-Il clic destro su un’attività (in una lista, una bacheca, una tabella, un Gantt o tra le abitudini) apre un menu con le cose più comuni: **Apri**, **Segna come fatta**, [[star]], **Scade oggi**, **Scade domani**, **Scade tra una settimana**, [[duplicate]] ed [[delete]]. Sulle schede delle bacheche lo stesso menu è anche nel loro [[more]], con **Sposta in** e le altre colonne.
+Il clic destro su un’attività (in una lista, una bacheca, una tabella, un Gantt o tra le abitudini) apre un menu con le cose più comuni: **Apri**, **Segna come fatta**, [[star]], **Scade oggi**, **Scade domani**, **Scade tra una settimana**, [[duplicate]] e [[to-trash]]. Sulle schede delle bacheche lo stesso menu è anche nel loro [[more]], con **Sposta in** e le altre colonne.
 
 Il clic destro su una lista del menu laterale apre lo stesso menu del suo [[more]]; quello sull’intestazione di una colonna, il menu della colonna.
 

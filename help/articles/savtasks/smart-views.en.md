@@ -1,9 +1,9 @@
 ---
-title: "The views: Today, Upcoming, Starred, Done"
+title: "The views: Today, Upcoming, Starred, Done, Trash"
 summary: What each view of the side menu shows, how to search your tasks and how to use labels.
 category: interface
 order: 20
-keywords: today, upcoming, inbox, starred, done, search, labels, tags, views
+keywords: today, upcoming, inbox, starred, done, trash, restore, empty the trash, search, labels, tags, views
 ---
 
 The views gather the tasks of all your lists by one thing: the due day, the star, the label. Archived lists do not show in the views.
@@ -27,7 +27,7 @@ When there is nothing, it says **All clear for today**.
 
 ## Inbox
 
-[[icon:inbox|Inbox]] is the list SavTasks makes for you: tasks added without choosing a list go there. It cannot be deleted or archived. In [[settings]] you can choose another list for new tasks (see [SavTasks settings](help:savtasks/settings)).
+[[icon:inbox|Inbox]] is the list SavTasks makes for you: tasks added without choosing a list go there. It cannot be archived or moved to the trash. It starts in the brown of SavTasks. In [[settings]] you can choose another list for new tasks (see [SavTasks settings](help:savtasks/settings)).
 
 ## Starred
 
@@ -41,6 +41,16 @@ When there is nothing, it says **All clear for today**.
 
 - [[icon:vote|From SavSchedules]]: the polls waiting for your decision and the places you booked in SavSchedules. See [SavCalendar and SavSchedules](help:savtasks/calendar-and-schedules).
 - [[icon:timer|Time]]: the time tracked, with the reports. See [Time reports and rates](help:savtasks/time-reports).
+
+## Trash
+
+[[icon:trash|Trash]], the last view, with its number, holds the lists and the tasks moved to the trash, for 30 days; then
+they are deleted by themselves. Meanwhile they are in no other view or count, send no reminders, do not repeat and are
+not in SavCalendar. A list keeps its tasks (and the subtasks of each one) and brings them back when it is restored.
+
+- A click on a list or a task in the trash asks whether to restore it, to open it.
+- [[more]] on it: [[restore]] brings it back where it was; [[delete-forever]] removes it at once, after a confirmation.
+- [[empty-trash]], on top, deletes everything in the trash for good, after a confirmation.
 
 ## Search
 

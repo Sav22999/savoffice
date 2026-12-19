@@ -75,7 +75,7 @@ export function settingsScreen(root, want = '') {
   // ---------------------------------------------------------------- data
   const del = () => {
     const f = u.hasPassword ? h('sav-input', { label: t('password'), type: 'password', 'password-toggle': true, autocomplete: 'current-password' }) : null;
-    dialog({ title: t('delete_account'), width: '28rem', body: h('div.form', h('p', t('delete_account_text')), f), actions: [{ label: t('cancel') }, { label: t('delete_forever'), danger: true, run: async () => { await api('auth.delete', { password: f?.value || '' }); S.user = null; S.lists = []; S.tasks = []; S.ready = false; go('#/welcome'); } }] });
+    dialog({ title: t('delete_account'), width: '28rem', body: h('div.form', h('p', t('delete_account_text')), f), actions: [{ label: t('cancel') }, { label: t('delete_forever'), danger: true, run: async () => { await api('auth.delete', { password: f?.value || '' }); S.user = null; S.lists = []; S.tasks = []; S.trash = { lists: [], tasks: [] }; S.ready = false; go('#/welcome'); } }] });
   };
   const data = () => section(t('your_data'), t('your_data_t'),
     row(t('export_data'), t('export_data_t'), small(t('export_data'), { icon: 'download', onclick: async () => { try { const r = await fetch('api/?r=auth.export', { cache: 'no-store' }); if (!r.ok) throw Object.assign(new Error(), { code: 'server' }); download(await r.blob(), 'savtasks-data.json'); } catch (e) { fail(Object.assign(e, { code: e.code || 'network' })); } } })),

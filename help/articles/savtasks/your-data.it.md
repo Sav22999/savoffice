@@ -40,8 +40,8 @@ Il file JSON serve a tenere i tuoi dati; per una copia che SavTasks sa **riaprir
 [Importare ed esportare liste](help:savtasks/import-export).
 
 > [!warning]
-> SavTasks non ha un cestino: una lista eliminata se ne va per sempre, con tutte le sue attività. Se pensi che ti
-> servirà ancora, **archiviala** invece di eliminarla, o scaricala prima ([Organizzare le liste](help:savtasks/manage-lists)).
+> Una lista spostata nel cestino resta lì 30 giorni con le sue attività, poi se ne va per sempre; lì **Elimina per sempre**
+> la cancella subito. Se pensi che ti servirà ancora, **archiviala** invece, o scaricala prima ([Organizzare le liste](help:savtasks/manage-lists)).
 
 ## Sul dispositivo
 

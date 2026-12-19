@@ -27,7 +27,7 @@ Puoi installare SavTasks dal browser, sul telefono e sul computer: si apre in un
 
 ## Senza connessione
 
-Se la connessione cade puoi continuare a lavorare su attività e liste: aggiungere, cambiare, spuntare, spostare ed eliminare attività, creare e cambiare liste, cambiarne l’ordine. Le modifiche restano nel browser e partono da sole quando torni online; a quel punto SavTasks rilegge tutto dal server.
+Se la connessione cade puoi continuare a lavorare su attività e liste: aggiungere, cambiare, spuntare, spostare attività e spostarle nel cestino, creare e cambiare liste, cambiarne l’ordine. Le modifiche restano nel browser e partono da sole quando torni online; a quel punto SavTasks rilegge tutto dal server.
 
 Senza connessione invece non funzionano: il timer e il tempo tracciato, la spunta delle abitudini, l’apertura dei file, SavCalendar e SavSchedules. In quei casi compare **Nessuna connessione.**
 

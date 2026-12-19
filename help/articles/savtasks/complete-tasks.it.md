@@ -1,6 +1,6 @@
 ---
 title: Segnare le attività come fatte
-summary: Spuntare un’attività, annullare la spunta, vedere quelle fatte, nasconderle ed eliminarle.
+summary: Spuntare un’attività, annullare la spunta, vedere quelle fatte, nasconderle e spostarle nel cestino.
 category: create
 order: 70
 keywords: fatto, completare, spuntare, spunta, annullare, attività fatte, completate, eliminare fatte
@@ -35,13 +35,14 @@ Per rimetterne una tra quelle da fare, premi di nuovo il suo cerchio (o **Segna 
 
 In una lista premi [[sort]] e togli la spunta a **Mostra le attività fatte**. Vale per tutte le liste, le bacheche, le tabelle e i Gantt; si cambia anche in [[menu:Impostazioni > Attività]].
 
-## Eliminare le attività fatte
+## Spostare nel cestino le attività fatte
 
 1. Apri la lista.
 2. In fondo apri **Fatte (n)**.
-3. Premi **Elimina quelle fatte** e conferma.
+3. Premi **Sposta nel cestino quelle fatte**.
 
-Le attività fatte di quella lista vengono eliminate **per sempre**.
+Le attività fatte di quella lista vanno subito nel **Cestino**, con **Annulla** nel messaggio. Restano lì 30 giorni
+([Le viste](help:savtasks/smart-views)).
 
 > [!note]
-> Le attività fatte da più di 60 giorni non si vedono più nell’app, ma restano salvate: le ritrovi nei file della lista che scarichi (.savtas, .csv, .md) finché non premi **Elimina quelle fatte**.
+> Le attività fatte da più di 60 giorni non si vedono più nell’app, ma restano salvate: le ritrovi nei file della lista che scarichi (.savtas, .csv, .md) finché non premi **Sposta nel cestino quelle fatte**.

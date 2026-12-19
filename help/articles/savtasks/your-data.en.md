@@ -39,8 +39,8 @@ The JSON file is for keeping your data; for a copy SavTasks can **open again**, 
 [Import and export lists](help:savtasks/import-export).
 
 > [!warning]
-> SavTasks has no trash: a deleted list is gone for good, with all its tasks. If you think you will need it again,
-> **archive** it instead of deleting it, or download it first ([Organise your lists](help:savtasks/manage-lists)).
+> A list moved to the trash stays there 30 days with its tasks, then it is gone for good; **Delete forever** there removes
+> it at once. If you think you will need it again, **archive** it instead, or download it first ([Organise your lists](help:savtasks/manage-lists)).
 
 ## On the device
 

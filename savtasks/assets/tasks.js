@@ -4,12 +4,13 @@
  * (task.js). The screen stays while the address changes view: only the side and the card are drawn again.
  *
  * Smart views: today (late and due today), upcoming (by day), inbox, starred, done (the last 60 days), labels, search,
- * and "From SavSchedules": what SavSchedules asks of the account (polls to decide, places booked), read-only; and "Time"
- * (track.js): the time tracked, whose timer is always in the bar while it runs.
+ * and "From SavSchedules": what SavSchedules asks of the account (polls to decide, places booked), read-only; "Time"
+ * (track.js): the time tracked, whose timer is always in the bar while it runs; and "Trash": the lists and the tasks
+ * moved to the trash, for 30 days (as the Trash of the other apps of SavOffice).
  */
 import { btn, confirm, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, mobile, put, segmented, toast, K } from './ui.js';
 import { getLang, has, t, when } from './i18n.js';
-import { S, api, drop as forget, inbox, keep, listById, loadAll, taskById } from './store.js';
+import { S, api, fromTrash, inbox, keep, listById, loadAll, taskById, toTrash } from './store.js';
 import { brand, commands, go, homeDefs, prefs, setPrefs, userMenu } from './account.js';
 import { addDays, clock, dayLabel, daysBetween, longDay, relDay, todayKey } from './time.js';
 import { parseQuick } from './parse.js';
@@ -69,6 +70,7 @@ function viewData(view, arg) {
   if (view === 'schedules') return { title: t('v_schedules'), icon: 'vote', color: '#1f56d1', schedulesView: true, count: S.schedules.length };
   if (view === 'classes') return { title: t('v_classes'), icon: 'graduation-cap', color: '#2f7a4c', schedulesView: true, classesView: true, count: (S.classes || []).length };
   if (view === 'time') return { title: t('v_time'), icon: 'timer', color: '#6a2cf0', timeView: true };
+  if (view === 'trash') return { title: t('trash'), icon: 'trash', color: '#4a5875', trashView: true, count: S.trash.lists.length + S.trash.tasks.length };
   if (view === 'tag') { const list = openOnes().filter((x) => x.tags.includes(arg)).sort(SORTS.due); return { title: '#' + arg, icon: 'tag', color: '#4a5875', groups: [[null, list]], count: list.length, tag: arg }; }
   if (view === 'search') {
     const q = arg.toLowerCase();
@@ -100,7 +102,7 @@ export async function tasksScreen(root, view, arg) {
   } else screen.draw();
   // the search of actions (⌘J / Ctrl+J): new, the views of the side, the lists to open
   commands([t('new_l'), [['plus', t('new_l'), () => newTaskDialog(screen)], ['list-plus', t('new_list_dots'), () => newDialog(screen.ctx, { kind: 'list' })], ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
-    [t('views'), [['sun', t('v_today'), '#/today'], ['calendar-days', t('v_upcoming'), '#/upcoming'], ['inbox', inbox()?.name || t('inbox'), '#/inbox'], ['star', t('v_starred'), '#/starred'], ['circle-check', t('v_done'), '#/done'], prefs().schedules !== false ? ['vote', t('v_schedules'), '#/schedules'] : null, S.classes && prefs().classes !== false ? ['graduation-cap', t('v_classes'), '#/classes'] : null, ['timer', t('v_time'), '#/time'], S.timer ? ['square', t('tt_stop'), () => stopTimer().then(() => screen.draw()).catch(fail)] : null]],
+    [t('views'), [['sun', t('v_today'), '#/today'], ['calendar-days', t('v_upcoming'), '#/upcoming'], ['inbox', inbox()?.name || t('inbox'), '#/inbox'], ['star', t('v_starred'), '#/starred'], ['circle-check', t('v_done'), '#/done'], prefs().schedules !== false ? ['vote', t('v_schedules'), '#/schedules'] : null, S.classes && prefs().classes !== false ? ['graduation-cap', t('v_classes'), '#/classes'] : null, ['timer', t('v_time'), '#/time'], ['trash', t('trash'), '#/trash'], S.timer ? ['square', t('tt_stop'), () => stopTimer().then(() => screen.draw()).catch(fail)] : null]],
     [t('my_lists'), S.lists.filter((l) => !l.inbox && !l.archived).map((l) => [l.icon || 'list', l.name, '#/l/' + l.id])]);
   if (S.pendingFile) import('./files.js').then((m) => m.openPending());
   addEventListener('keydown', screen.onKey);
@@ -163,7 +165,7 @@ function sidebar(sc) {
   // in which order is chosen in Settings › Look (SavOffice.home)
   const HOME = window.SavOffice?.home, defs = homeDefs();
   const { pinned, other } = HOME ? HOME.split('savtasks', defs) : { pinned: defs, other: [] };
-  const cnt = { today: n.today, upcoming: n.upcoming, inbox: n.inbox, starred: n.starred, schedules: S.schedules.length, classes: (S.classes || []).length };
+  const cnt = { today: n.today, upcoming: n.upcoming, inbox: n.inbox, starred: n.starred, schedules: S.schedules.length, classes: (S.classes || []).length, trash: S.trash.lists.length + S.trash.tasks.length };
   const viewRow = (d) => { const x = link(d.id, d.icon, d.label, cnt[d.id] || 0, { color: d.color, late: d.id === 'today' && n.late > 0, running: d.id === 'time' && !!S.timer }); x.soHome = { app: 'savtasks', defs, id: d.id }; return x; };
   const lists = S.lists.filter((l) => !l.inbox && !l.archived), archived = S.lists.filter((l) => l.archived);
   const counts = new Map();
@@ -230,6 +232,7 @@ function drawMain(main, sc) {
   const l = d.list;
   driveList(l);
   if (d.timeView) return timeView(main, ctx);
+  if (d.trashView) return trashView(main, d, sc);
   const head = h('div.vhead', { style: `--c:${d.color || 'var(--sav-color-primary)'}` },
     h('span.vicon', icon(d.icon || 'list-checks')),
     h('div.vtitle', h('h1', d.title), h('small.muted', d.sub || (l ? count(l.view === 'habits' ? 'n_habits' : 'n_open', liveTasks().filter((x) => x.list === l.id && !x.done).length) : d.count !== undefined ? count(d.schedulesView ? 'n_items' : 'n_tasks', d.count) : ''))),
@@ -301,14 +304,99 @@ function listView(l, ctx) {
   const showDone = prefs().showDone !== false;
   return [open.length ? box : empty(l.inbox ? 'inbox' : 'list-checks', t(l.inbox ? 'empty_inbox' : 'empty_list'), t('empty_list_t2')),
     done.length && showDone ? h('sav-details.donebox', { summary: t('done_n', { n: done.length }), appearance: 'plain', open: done.length <= 3 || null },
-      h('div.tlist', done.map((x) => taskRow(x, ctx))), btn(t('clear_done'), { size: 'sm', appearance: 'ghost', icon: 'trash', onclick: () => clearDone(l, ctx) })) : null];
+      h('div.tlist', done.map((x) => taskRow(x, ctx))), btn(t('clear_done'), { size: 'sm', appearance: 'ghost', icon: 'trash', onclick: () => clearDone(l, ctx).catch(fail) })) : null];
 }
 
+/** The done tasks of a list to the trash, at once, with Undo (as every «Move to the trash» of SavOffice). */
 async function clearDone(l, ctx) {
-  if (!(await confirm(t('clear_done'), t('clear_done_t'), t('delete')))) return;
-  await api('tasks.done.clear', { list: l.id });
-  S.tasks = S.tasks.filter((x) => !(x.list === l.id && x.done));
+  const r = await api('tasks.done.clear', { list: l.id });
+  const ids = r.ids || S.tasks.filter((x) => x.list === l.id && x.done).map((x) => x.id);
+  toTrash(ids);
   ctx.redraw();
+  const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: () => restoreTasks(ids, ctx, true).catch(fail) });
+  toast(count('tasks_trashed', ids.length), 'neutral', { action: undo });
+}
+
+// ------------------------------------------------------------------ the trash
+
+/** Tasks to the trash (their subtasks with them), with no question and Undo in the message. */
+export async function trashTasks(xs, ctx) {
+  const ids = xs.map((x) => x.id);
+  await api('tasks.task.trash', { ids });
+  toTrash(ids);
+  ctx.redraw();
+  const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: () => restoreTasks(ids, ctx, true).catch(fail) });
+  toast(xs.length === 1 ? t('task_trashed', { n: xs[0].title || t('no_title') }) : count('tasks_trashed', xs.length), 'neutral', { action: undo });
+}
+/** Tasks back from the trash (quiet: from Undo, which needs no message of its own). */
+async function restoreTasks(ids, ctx, quiet) {
+  await api('tasks.task.restore', { ids });
+  fromTrash(ids);
+  if (!quiet) toast(t('trash_restored'), 'success');
+  ctx.redraw();
+}
+/** A list to the trash with all its tasks: they leave every view at once and come back with it. */
+async function trashList(l, sc) {
+  await api('tasks.list.trash', { id: l.id });
+  const n = S.tasks.filter((x) => x.list === l.id).length;
+  S.lists = S.lists.filter((x) => x.id !== l.id);
+  S.tasks = S.tasks.filter((x) => x.list !== l.id);
+  S.trash.tasks = S.trash.tasks.filter((x) => x.list !== l.id);
+  S.trash.lists.unshift({ ...l, deleted: new Date().toISOString(), n });
+  if (sc.view === 'l' && sc.arg === l.id) go('#/today'); else sc.draw();
+  const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: () => restoreList(l, sc, true).catch(fail) });
+  toast(t('list_trashed', { n: l.name }), 'neutral', { action: undo });
+}
+/** A list back from the trash: everything is read again, so its tasks come back with it. */
+async function restoreList(l, sc, quiet) {
+  await api('tasks.list.restore', { id: l.id });
+  await loadAll();
+  if (!quiet) toast(t('trash_restored'), 'success');
+  sc.draw();
+}
+
+/** The Trash: the lists (with their tasks) and the tasks moved there; a click offers to restore, ⋮ restores or deletes for good. */
+function trashView(main, d, sc) {
+  const ctx = sc.ctx, n = d.count;
+  const emptyAll = async () => {
+    if (!(await confirm(t('empty_trash'), count('empty_trash_t', n), t('delete_forever')))) return;
+    await api('tasks.empty_trash', {});
+    S.trash = { lists: [], tasks: [] };
+    toast(t('trash_emptied'), 'success');
+    sc.draw();
+  };
+  const ask = async (run) => { if (await confirm(t('in_trash'), t('in_trash_t'), t('restore_t'), false)) await run().catch(fail); };
+  const more = (items) => { const b = dropBtn('ellipsis-vertical', t('more'), items, { caret: false, placement: 'bottom-end' }); b.addEventListener('click', (e) => e.stopPropagation()); return b; };
+  const row = (o) => { const r = h('div.srow.away', { role: 'button', tabindex: 0, style: `--c:${o.color}`, onclick: () => ask(o.restore), onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) ask(o.restore); } },
+    h('span.sic', icon(o.icon)), h('div', h('b', o.title), h('small.muted', o.meta)), more(o.menu));
+  r.soMenu = () => o.menu; return r; };
+  const listRow = (l) => {
+    const restore = () => restoreList(l, sc);
+    const gone = async () => {
+      if (!(await confirm(t('delete_forever'), t('delete_list_t', { name: l.name, n: l.n || 0 }), t('delete_forever')))) return;
+      await api('tasks.list.delete', { id: l.id }); S.trash.lists = S.trash.lists.filter((x) => x.id !== l.id); toast(t('deleted'), 'success'); sc.draw();
+    };
+    return row({ icon: l.icon || 'list-checks', color: l.color, title: l.name, meta: [count('n_tasks', l.n || 0), t('trashed_on', { d: when(l.deleted) })].join(' · '), restore,
+      menu: [['rotate-ccw', t('restore_t'), () => restore().catch(fail)], '-', ['trash-2', t('delete_forever'), () => gone().catch(fail), { danger: true }]] });
+  };
+  const taskRow2 = (x) => {
+    const restore = () => restoreTasks([x.id], ctx);
+    const gone = async () => {
+      if (!(await confirm(t('delete_forever'), t('delete_task_t', { t: x.title || t('no_title') }), t('delete_forever')))) return;
+      await api('tasks.task.delete', { id: x.id }); S.trash.tasks = S.trash.tasks.filter((y) => y.id !== x.id); toast(t('deleted'), 'success'); sc.draw();
+    };
+    const l = listById(x.list);
+    return row({ icon: x.done ? 'circle-check' : 'circle', color: l?.color || 'var(--sav-color-primary)', title: x.title || t('no_title'), meta: [l?.name, t('trashed_on', { d: when(x.deleted) })].filter(Boolean).join(' · '), restore,
+      menu: [['rotate-ccw', t('restore_t'), () => restore().catch(fail)], '-', ['trash-2', t('delete_forever'), () => gone().catch(fail), { danger: true }]] });
+  };
+  const head = h('div.vhead', { style: `--c:${d.color}` }, h('span.vicon', icon('trash')), h('div.vtitle', h('h1', d.title), h('small.muted', count('n_items', n))), h('div.spacer'),
+    n ? btn(t('empty_trash'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: () => emptyAll().catch(fail) }) : null);
+  const body = h('div.vbody');
+  put(main, head, body);
+  if (!n) return put(body, empty('trash', t('trash_empty'), t('trash_empty_t')));
+  put(body, h('p.muted.tnote', t('trash_t')),
+    S.trash.lists.length ? h('section.tgroup', h('h2.ghead', t('lists'), h('small', String(S.trash.lists.length))), h('div.slist', S.trash.lists.map(listRow))) : null,
+    S.trash.tasks.length ? h('section.tgroup', h('h2.ghead', t('tasks_h'), h('small', String(S.trash.tasks.length))), h('div.slist', S.trash.tasks.map(taskRow2))) : null);
 }
 
 // ------------------------------------------------------------------ one task
@@ -371,7 +459,8 @@ export function taskMenu(x, ctx, row, o = {}) {
     dated ? ['calendar-check', t('due_today_l'), () => save({ due: day(0), tz: tz() })] : null, dated ? ['calendar-arrow-up', t('due_tomorrow_l'), () => save({ due: day(1), tz: tz() })] : null, dated ? ['calendar-range', t('due_week_l'), () => save({ due: day(7), tz: tz() })] : null, dated ? '-' : null,
     ['copy-plus', t('duplicate'), async () => { try { keep((await api('tasks.task.save', { title: x.title, notes: x.notes, list: x.list, start: x.start, due: x.due, time: x.time, rrule: x.rrule, priority: x.priority, starred: x.starred, tags: x.tags, tz: tz() })).task); ctx.redraw(); } catch (err) { fail(err); } }],
     '-',
-    ['trash', t('delete'), async () => { if (!(await confirm(t('delete_task'), t('delete_task_t', { t: x.title }), t('delete')))) return; try { await api('tasks.task.delete', { id: x.id }); forget(x.id); ctx.redraw(); } catch (err) { fail(err); } }, { danger: true }],
+    // to the trash, as in the other apps: no question, Undo in the message, Delete forever from Trash
+    ['trash', t('to_trash'), () => trashTasks([x], ctx).catch(fail), { danger: true }],
   ].filter(Boolean);
 }
 
@@ -517,18 +606,9 @@ function listItems(l, sc) {
     ['clipboard-paste', t('paste_lines'), () => import('./files.js').then((m) => m.pasteDialog(l, ctx))],
     '-',
     !l.inbox ? ['archive', t(l.archived ? 'unarchive' : 'archive'), async () => { Object.assign(l, (await api('tasks.list.save', { id: l.id, archived: !l.archived })).list); toast(t(l.archived ? 'archived' : 'unarchived'), 'success'); go(l.archived ? '#/today' : '#/l/' + l.id); sc.draw(); }] : null,
-    !l.inbox ? ['trash', t('delete_list'), () => deleteList(l, ctx), { danger: true }] : null,
+    // the list to the trash with its tasks (the inbox stays): Undo in the message, Delete forever from Trash
+    !l.inbox ? ['trash', t('to_trash'), () => trashList(l, sc).catch(fail), { danger: true }] : null,
   ];
-}
-
-async function deleteList(l, ctx) {
-  const n = S.tasks.filter((x) => x.list === l.id).length;
-  if (!(await confirm(t('delete_list'), t('delete_list_t', { name: l.name, n }), t('delete')))) return;
-  await api('tasks.list.delete', { id: l.id }).catch((e) => { fail(e); throw e; });
-  S.lists = S.lists.filter((x) => x.id !== l.id);
-  S.tasks = S.tasks.filter((x) => x.list !== l.id);
-  go('#/today');
-  ctx.redraw();
 }
 
 // ------------------------------------------------------------------ SavSchedules

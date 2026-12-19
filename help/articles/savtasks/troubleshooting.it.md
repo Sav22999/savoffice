@@ -53,9 +53,10 @@ Vedi [Scadenze, orari e promemoria](help:savtasks/due-dates-reminders).
 
 ## Ho eliminato qualcosa per sbaglio
 
-SavTasks non ha un cestino: un’attività o una lista eliminata se ne va per sempre. Un’attività spuntata per sbaglio
-invece torna indietro con **Annulla** nel messaggio, o togliendo la spunta. Per il futuro, archivia le liste invece di
-eliminarle e scaricale ogni tanto come `.savtas` ([I tuoi dati in SavTasks](help:savtasks/your-data)).
+Un’attività o una lista spostata nel cestino è nel **Cestino** per 30 giorni: un clic su di essa offre [[restore]] (una
+lista torna con le sue attività). Un’attività spuntata per sbaglio torna indietro con **Annulla** nel messaggio, o
+togliendo la spunta. Quello che elimini dal cestino se ne va per sempre: per il futuro, scarica ogni tanto le liste come
+`.savtas` ([I tuoi dati in SavTasks](help:savtasks/your-data)).
 
 ## Un file non si apre
 

@@ -1,9 +1,9 @@
 ---
 title: Edit a task
-summary: The details of a task: title, list and column, priority, star, labels, subtasks and notes, duplicating and deleting.
+summary: The details of a task: title, list and column, priority, star, labels, subtasks and notes, duplicating and moving to the trash.
 category: create
 order: 40
-keywords: details, edit, priority, star, labels, subtasks, checklist, notes, move, duplicate, delete
+keywords: details, edit, priority, star, labels, subtasks, checklist, notes, move, duplicate, delete, trash
 ---
 
 Press a task (in any view, list, board, table or Gantt chart) to open its details in a window in the middle. Every change is saved by itself, as soon as you make it.
@@ -50,14 +50,15 @@ In the lists the task shows how many subtasks are done, for example `1/3`.
 - **With SavOffice**: [[icon:calendar-plus|Add to SavCalendar]] and [[icon:vote|Find a date with others]] ([SavCalendar and SavSchedules](help:savtasks/calendar-and-schedules)).
 - When it was created and changed.
 
-## Duplicate and delete
+## Duplicate and move to the trash
 
 At the foot of the window:
 
-[[bar:delete,duplicate,|,done]]
+[[bar:to-trash,duplicate,|,done]]
 
 - [[duplicate]] makes a copy (with its subtasks to do) and opens it.
-- [[delete]] deletes it **for good**, after you confirm: SavTasks has no trash.
+- [[to-trash]] moves it to the **Trash** with its subtasks, without asking: **Undo** in the message brings it straight
+  back. There it stays for 30 days, sends no reminders and does not repeat ([The views](help:savtasks/smart-views)).
 - [[done]] closes the window.
 
 The same things, without opening the task, are in its right click (a long press on a phone).

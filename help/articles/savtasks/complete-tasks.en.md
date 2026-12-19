@@ -1,6 +1,6 @@
 ---
 title: Mark tasks as done
-summary: Tick a task, undo the tick, see the done ones, hide them and delete them.
+summary: Tick a task, undo the tick, see the done ones, hide them and move them to the trash.
 category: create
 order: 70
 keywords: done, complete, tick, check off, undo, done tasks, completed, delete done
@@ -35,13 +35,14 @@ To put one back among the tasks to do, press its circle again (or **Mark as not 
 
 In a list press [[sort]] and untick **Show done tasks**. It applies to every list, board, table and Gantt chart; you can also change it in [[menu:Settings > Tasks]].
 
-## Delete the done tasks
+## Move the done tasks to the trash
 
 1. Open the list.
 2. At the end open **Done (n)**.
-3. Press **Delete the done ones** and confirm.
+3. Press **Move the done ones to the trash**.
 
-The done tasks of that list are deleted **for good**.
+The done tasks of that list go to the **Trash** at once, with **Undo** in the message. They stay there for 30 days
+([The views](help:savtasks/smart-views)).
 
 > [!note]
-> Tasks done more than 60 days ago no longer show in the app, but they are still kept: you find them in the files of the list you download (.savtas, .csv, .md) until you press **Delete the done ones**.
+> Tasks done more than 60 days ago no longer show in the app, but they are still kept: you find them in the files of the list you download (.savtas, .csv, .md) until you press **Move the done ones to the trash**.
