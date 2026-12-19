@@ -81,9 +81,17 @@ export function homeScreen(root, view = '') {
   // the favourite button of SavComponents, as in SavDocuments and SavPresentations: the star fills when it is on
   const star = (b) => {
     const x = h('sav-favourite-button.starb', { icon: 'star', appearance: 'ghost', size: 'sm', label: t('starred'), pressed: !!b.starred, class: b.starred ? 'on' : '', onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() });
-    x.addEventListener('change', async (e) => { const on = !!e.detail?.pressed; b.starred = on; x.classList.toggle('on', on); try { await api('wb.star', { id: b.id, on }); did(t(on ? 'h_star' : 'h_unstar', { name: b.title }), async () => { await api('wb.star', { id: b.id, on: !on }); const x = byId(b.id); if (x) x.starred = !on; repaint(); }, { icon: 'star' }); } catch (err) { b.starred = !on; fail(err); } setTimeout(draw, 300); });
+    x.addEventListener('change', (e) => { const on = !!e.detail?.pressed; x.classList.toggle('on', on); setStar(b, on, 300); });
     return x;
   };
+  // the same for the star of the card and the entry of its menu
+  async function setStar(b, on, wait = 0) {
+    b.starred = on;
+    try { await api('wb.star', { id: b.id, on }); did(t(on ? 'h_star' : 'h_unstar', { name: b.title }), async () => { await api('wb.star', { id: b.id, on: !on }); const x = byId(b.id); if (x) x.starred = !on; repaint(); }, { icon: 'star' }); } catch (err) { b.starred = !on; fail(err); }
+    setTimeout(draw, wait);
+  }
+  // the star of the card, also from the menu (as in SavDocuments)
+  const starItem = (b) => ['star' + (b.starred ? '-off' : ''), t(b.starred ? 'unstar' : 'star'), () => setStar(b, !b.starred)];
 
   // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
   const LS = window.SavOffice?.lists?.('savwhiteboard', () => { if (list.isConnected) draw(); });
@@ -97,6 +105,7 @@ export function homeScreen(root, view = '') {
       ['pencil', t('rename'), async () => { const v = await ask(t('rename'), t('title_l'), b.title); if (!v || v === b.title) return; const was = b.title; await api('wb.save', { id: b.id, base: b.version, title: v, lang: getLang() }).then((r) => { b.version = r.version; b.title = v; draw(); });
         did(t('h_renamed', { from: was, name: v }), async () => { const x = byId(b.id) || b; const r = await api('wb.save', { id: b.id, base: x.version, title: was, lang: getLang() }); x.version = r.version; x.title = was; repaint(); }, { icon: 'pencil' }); }],
       ['copy-plus', t('duplicate'), async () => { const r = await api('wb.duplicate', { id: b.id, lang: getLang() }); S.boards.unshift(r.board); did(t('h_copied', { name: r.board.title }), () => toTrash(r.board.id), { icon: 'copy-plus' }); draw(); }],
+      starItem(b),
       ['download', t('save_savwhi'), async () => { const r = await api('wb.get', undefined, { id: b.id, quiet: 1 }); await saveSavwhi({ title: r.board.title, settings: r.board.settings, items: r.board.list }); }],
       '-', ['trash', t('to_trash'), async () => { await toTrash(b.id, false); did(t('h_trashed', { name: b.title }), async () => { await api('wb.restore', { ids: [b.id] }); const x = byId(b.id); if (x) x.trashed = null; repaint(); }, { variant: 'neutral', icon: 'trash' }); draw(); }, { danger: true }],
     ]), { placement: 'bottom-end', label: b.title });
@@ -151,6 +160,7 @@ export function homeScreen(root, view = '') {
     const menu = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), into(b, [
       ['folder-open', t('open'), () => go('#/b/' + b.id)],
       ['copy-plus', t('duplicate'), async () => { const r = await api('wb.duplicate', { id: b.id, lang: getLang() }); S.boards.unshift(r.board); did(t('h_copied', { name: r.board.title }), () => toTrash(r.board.id), { icon: 'copy-plus' }); draw(); }],
+      starItem(b),
     ]), { placement: 'bottom-end', label: b.title });
     const pic = b.thumb ? h('div.thumbw', { style: `background:${b.bg}` }, h('img', { src: b.thumb, alt: '', loading: 'lazy' })) : paper({ bg: b.bg, pat: b.pat, gap: 24 }, isDark(b.bg) ? '.dk' : '');
     return h('sav-card.card', { interactive: true, onclick: (e) => { if (!e.composedPath().some((x) => x.localName === 'sav-dropdown')) go('#/b/' + b.id); } },
