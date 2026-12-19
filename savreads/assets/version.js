@@ -1,7 +1,12 @@
 /** The version of SavReads (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.21';
+export const VERSION = '1.1.22';
 
 export const CHANGES = [
+  {
+    v: '1.1.22', date: '2026-12-19', items: [
+      ['The icon of «Other colour» among the highlights shows again; the app also starts without a connection the first time after an update', 'L’icona di «Altro colore» tra le evidenziazioni si vede di nuovo; l’app parte anche senza connessione la prima volta dopo un aggiornamento'],
+    ],
+  },
   {
     v: '1.1.21', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavReads (Settings › SavReads: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavReads (Impostazioni › SavReads: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
