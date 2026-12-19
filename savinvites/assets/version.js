@@ -1,7 +1,12 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.7.0';
+export const VERSION = '0.7.1';
 
 export const CHANGES = [
+  {
+    v: '0.7.1', date: '2026-12-19', items: [
+      ['The label of the presentation page says In prova in Italian too', 'L’etichetta della pagina di presentazione dice In prova anche in italiano'],
+    ],
+  },
   {
     v: '0.7.0', date: '2026-12-19', items: [
       ['Each section of the home has its own address, as in the other apps of SavOffice: Back goes to the section you were in, and a section can be kept as a bookmark', 'Ogni sezione della home ha il suo indirizzo, come nelle altre app di SavOffice: Indietro torna alla sezione in cui eri, e una sezione si può salvare tra i preferiti del browser'],
