@@ -25,11 +25,11 @@ function dayLabel(iso) {
   const d = new Date(iso), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
   if (dayOf(iso) === dayOf(now.toISOString())) return t('today');
   if (dayOf(iso) === dayOf(y.toISOString())) return t('yesterday');
-  return d.toLocaleDateString(getLang(), { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
 }
 /** How many results «Recent» shows. */
 const RECENT = 30;
-const timeOf = (iso) => new Date(iso).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit' });
+const timeOf = (iso) => new Date(iso).toLocaleTimeString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { hour: '2-digit', minute: '2-digit' });
 
 /** The menu of a compression of the history (its right click): where its result is, the app that opens it, out of the list. */
 function jobActions(j, remove) {
@@ -89,9 +89,9 @@ export async function historyScreen(root, kind = 'all') {
     sums.hidden = !x?.files;
     if (!x?.files) return;
     const stat = (label, n, icon, more) => { const [v, unit] = sizeParts(n); return h('sav-stat', { label, value: v, unit, icon, ...more }); };
-    const since = x.since ? new Date(x.since).toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const since = x.since ? new Date(x.since).toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     put(sums,
-      stat(t('tot_in'), x.in, 'files', { caption: t(x.files === 1 ? 'tot_files_1' : 'tot_files', { n: x.files.toLocaleString(getLang()) }) }),
+      stat(t('tot_in'), x.in, 'files', { caption: t(x.files === 1 ? 'tot_files_1' : 'tot_files', { n: x.files.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }) }),
       stat(t('tot_out'), x.out, 'shrink', { caption: since ? t('tot_since', { d: since }) : '' }),
       stat(t('tot_saved'), x.in - x.out, 'trending-down', { change: '−' + pct(x.in, x.out) + '%', trend: 'down', invert: true }));
   };

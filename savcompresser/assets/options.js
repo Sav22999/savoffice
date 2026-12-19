@@ -39,7 +39,7 @@ export function settingsScreen(root, want = '') {
   // ---------------------------------------------------------------- compression: the level of new files, where results go
   // the running total of the account (shown at the top of the history): what it says now, and a way back to zero
   const totals = () => {
-    const x = S.totals, said = h('small', x?.files ? t('tot_now', { a: bytes(x.in), b: bytes(x.out), n: x.files.toLocaleString(getLang()) }) : t('tot_none'));
+    const x = S.totals, said = h('small', x?.files ? t('tot_now', { a: bytes(x.in), b: bytes(x.out), n: x.files.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }) : t('tot_none'));
     const b = small(t('tot_reset'), { icon: 'rotate-ccw', disabled: !x?.files || null, onclick: async () => {
       if (!(await confirm(t('tot_reset_q'), t('tot_reset_t'), t('tot_reset'), false))) return;
       try { S.totals = (await api('cp.totals.reset', {})).totals; toast(t('tot_reset_done'), 'success'); go('#/settings/compression'); } catch (e) { fail(e); } // drawn again: closing the sheet can have drawn the page anew
