@@ -5,7 +5,7 @@
  *   SavSplits    a group for the expenses of a trip, linked from the trip
  *   SavTasks     the shopping list becomes a list of tasks
  *   SavDrive     a backup or a table kept as a file; photos chosen from SavDrive or SavPhotos («Insert media»)
- *   SavInvites   an invitation made from an item with a date (a dinner of a recipe, a party at the end of a trip), in testing
+ *   SavInvites   an invitation made from an item with a date (a dinner of a recipe, a party at the end of a trip)
  *   SavDocuments an item as a document (headings, lists, tables of the days), to lay out, print or send
  */
 import { h, toast } from './ui.js';

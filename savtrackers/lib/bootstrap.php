@@ -5,8 +5,6 @@
  * prefix "sch_") and the same session, whose cookie is set on the paths of all the apps (sign in once, use all). The
  * trackers keep their own tables next to them: sch_tracker_* (lib/schema.php), and their photos are kept on disk, in
  * the storage folder of SavDrive (<storage>/apps/savtrackers, ../identity/storage.php).
- *
- * While it is in testing it is not among SUITE_APPS but in SUITE_COOKIE_ALSO (../identity/suite.php).
  */
 
 declare(strict_types=1);

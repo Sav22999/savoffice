@@ -1,7 +1,13 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.18';
+export const VERSION = '1.0.0';
 
 export const CHANGES = [
+  {
+    v: '1.0.0', date: '2026-12-19', items: [
+      ['SavTrackers is stable: no longer in testing', 'SavTrackers è stabile: non è più in prova'],
+      ['Years are written with no thousands separator (2024, not 2,024)', 'Gli anni sono scritti senza separatore delle migliaia (2024, non 2.024)'],
+    ],
+  },
   {
     v: '0.1.18', date: '2026-12-19', items: [
       ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

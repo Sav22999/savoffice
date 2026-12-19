@@ -28,7 +28,7 @@ the people written in **Who with** (“Anna, Bruno and Carla”). The link to th
 ## SavInvites
 
 **Make an invitation** opens SavInvites with an invitation already filled in: the title, the first day, the first place
-and the link to the item. A recipe becomes a dinner, a trip a party. SavInvites is in testing too.
+and the link to the item. A recipe becomes a dinner, a trip a party.
 
 ## SavDocuments
 

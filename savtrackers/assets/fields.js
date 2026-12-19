@@ -20,7 +20,9 @@ export const SPECIAL_TYPES = ['place', 'gpx', 'ingredients', 'steps', 'episodes'
 // ------------------------------------------------------------------ small helpers
 
 const locale = () => (getLang() === 'it' ? 'it-IT' : 'en-GB');
-export const fmtNum = (v, dec = 2) => (v === null || v === undefined || v === '' ? '' : Number(v).toLocaleString(locale(), { maximumFractionDigits: dec }));
+export const fmtNum = (v, dec = 2, group = true) => (v === null || v === undefined || v === '' ? '' : Number(v).toLocaleString(locale(), { maximumFractionDigits: dec, useGrouping: group }));
+/** A year (the field "year" of the templates, or opts.plain) is written with no thousands separator: 2024, not 2,024. */
+const numOf = (f, v) => fmtNum(v, f.opts?.dec ?? 2, !(f.k === 'year' || f.opts?.plain));
 export const dayText = (d, o = {}) => (d ? new Date(d + 'T12:00:00').toLocaleDateString(locale(), { day: 'numeric', month: o.short ? 'short' : 'long', year: o.noYear ? undefined : 'numeric', weekday: o.weekday ? 'short' : undefined }) : '');
 export function durText(min) {
   if (min === null || min === undefined || min === '') return '';
@@ -71,7 +73,7 @@ export function isEmpty(f, v) {
 export function textOf(f, v, deep = true) {
   if (isEmpty(f, v)) return '';
   switch (f.type) {
-    case 'number': return fmtNum(v, f.opts?.dec ?? 2) + (f.opts?.unit ? ' ' + f.opts.unit : '');
+    case 'number': return numOf(f, v) + (f.opts?.unit ? ' ' + f.opts.unit : '');
     case 'rating': return `${v}/${f.opts?.max || 5}`;
     case 'date': return v;
     case 'period': return [v.s, v.e].filter(Boolean).join(' – ');
@@ -429,7 +431,7 @@ export function view(f, v, ctx) {
   switch (f.type) {
     case 'text': return h('p.val', linkify(v));
     case 'longtext': return h('div.val.long', String(v).split(/\n{2,}/).map((p) => h('p', linkify(p))));
-    case 'number': return h('p.val.big', fmtNum(v, f.opts?.dec ?? 2), f.opts?.unit ? h('small', ' ' + f.opts.unit) : null);
+    case 'number': return h('p.val.big', numOf(f, v), f.opts?.unit ? h('small', ' ' + f.opts.unit) : null);
     case 'rating': return ratingView(v, f.opts?.max || 5, f.opts?.icon || 'star');
     case 'date': return h('p.val', dayText(v, { weekday: true }));
     case 'period': return h('p.val', periodText(v), v.s && v.e ? h('small.muted', ' · ' + t('n_days', { n: days(v.s, v.e) })) : null);

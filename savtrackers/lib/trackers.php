@@ -679,10 +679,6 @@ function trk_bytes(int $uid): int
 }
 
 /**
- * Once a day: the files of the photos whose rows are gone (an account deleted from another app of SavOffice takes its
- * trackers with it, but not the files on disk), older than a day.
- */
-/**
  * The trash: what has been there more than TRASH_DAYS goes for good, by the same way as a delete (the files of its photos
  * first, then its rows: the items and photos of a tracker by the foreign keys). $owner: one account (when its home opens);
  * null: every account (once a day, trk_sweep). $tracker: only the items of that tracker (when its page opens).
@@ -705,6 +701,10 @@ function trk_purge(?int $owner = null, ?int $tracker = null): void
     }
 }
 
+/**
+ * Once a day: the trash of every account (trk_purge), then the files of the photos whose rows are gone (an account deleted
+ * from another app of SavOffice takes its trackers with it, but not the files on disk), older than a day.
+ */
 function trk_sweep(): void
 {
     try {

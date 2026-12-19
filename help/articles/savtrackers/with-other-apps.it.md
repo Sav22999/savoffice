@@ -28,7 +28,7 @@ le persone scritte in **Con chi** («Anna, Bruno e Carla»). Il link al gruppo v
 ## SavInvites
 
 **Crea un invito** apre SavInvites con un invito già compilato: il titolo, il primo giorno, il primo luogo e il link
-all’elemento. Una ricetta diventa una cena, un viaggio una festa. SavInvites è anche lui in prova.
+all’elemento. Una ricetta diventa una cena, un viaggio una festa.
 
 ## SavDocuments
 

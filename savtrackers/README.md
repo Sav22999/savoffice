@@ -1,10 +1,9 @@
 # SavTrackers
 
-Trackers of your own, part of SavOffice: each tracker has a name, an icon, a colour and the fields it needs, and its items
-are written with them. Ready templates for **Trips**, **Recipes**, **Films**, **TV series**, **Workouts**, **Books**,
-**Games**, **Wines and drinks**, **Restaurants and places**, **Plants** and **Concerts and shows**, or a tracker built from scratch.
-
-In testing (version 0.x): reachable at `/savtrackers/`, level 2 in `data/projects.php`, not listed and not indexed.
+Free, open trackers of your own: each tracker has a name, an icon, a colour and the fields it needs, and its items are
+written with them. Part of [SavOffice](../), at `/savtrackers/`. Italian and English. Ready templates for **Trips**,
+**Recipes**, **Films**, **TV series**, **Workouts**, **Books**, **Games**, **Wines and drinks**, **Restaurants and
+places**, **Plants** and **Concerts and shows**, or a tracker built from scratch.
 
 ## Fields
 
@@ -21,6 +20,11 @@ In testing (version 0.x): reachable at `/savtrackers/`, level 2 in `data/project
 Covers, list, timeline (on the date of the tracker), map (every place and track; the countries visited coloured),
 statistics (by year, ratings, totals of numbers and durations, km and metres of the days, choices, tags, countries) and
 progress (series). Search, filters (favourites, choices, tags, minimum rating), order, favourites.
+
+## Trash
+
+A tracker or an item moved to the trash can be restored for 30 days (Undo right away); then it is deleted with its
+photos, its links stop working and its events leave SavCalendar.
 
 ## Sharing, backups
 
@@ -53,4 +57,4 @@ the page is fetched the same way (`trk.photo.fetch`) and kept as a photo of the 
 
 Online geocoding of any address (only towns of `cities.json` and coordinates now), a catalogue of films and series to
 fill them in, writing while offline (the last answers are kept, changes are not queued), a meal plan and nutrition
-values, a trash for deleted items, editing a tracker with other people.
+values, editing a tracker with other people.
