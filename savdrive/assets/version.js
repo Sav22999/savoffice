@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.51';
+export const VERSION = '1.2.53';
 
 export const CHANGES = [
+  {
+    v: '1.2.53', date: '2026-12-19', items: [
+      ['.savcha files (a chat or the whole archive of SavChats, in testing, encrypted with the Vault) open in SavChats, where they are brought back', 'I file .savcha (una chat o tutto l’archivio di SavChats, in prova, cifrati con il Vault) si aprono in SavChats, dove vengono riportati'],
+    ],
+  },
   {
     v: '1.2.51', date: '2026-12-19', items: [
       ['.savtra files (backups of SavTrackers, with their photos) open in SavTrackers, where they become a new tracker', 'I file .savtra (backup di SavTrackers, con le foto) si aprono in SavTrackers, dove diventano un nuovo tracker'],

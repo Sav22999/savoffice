@@ -27,6 +27,7 @@ const SAVOFFICE = [
     'savnew' => ['savnewsletters', 'application/vnd.savnewsletters.newsletter+json'],
     'savspl' => ['savsplits', 'application/vnd.savsplits.group+json'],
     'savinv' => ['savinvites', 'application/vnd.savinvites.invite+json'],
+    'savcha' => ['savchats', 'application/vnd.savchats.archive+json'],
     'savcla' => ['savclasses', 'application/vnd.savclasses.class+zip'],
     'savtra' => ['savtrackers', 'application/vnd.savtrackers.tracker+json'],
     'savcon' => ['savcontacts', 'application/vnd.savcontacts.contacts+json'],
