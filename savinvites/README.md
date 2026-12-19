@@ -64,6 +64,15 @@ drafts, nor the ones taken out of the calendar) and the ones one answered yes, m
 signed in, in the colour of the invitation, as a layer of its own ("SavInvites") shown only to who has invitations.
 Read-only there, with a link to the guests or to the invitation.
 
+## With the other apps
+
+- **Into SavInvites**: `#/new?kind=…&title=…&start=…&end=…&day=…&tz=…&place=…&address=…&descr=…&from=…` opens the
+  New invitation window already filled in (`start`/`end` in UTC, or `day` alone: noon on the clock of `tz`; `kind` one of
+  the occasions). Used by SavSchedules (the chosen date of a poll), SavCalendar (an event of one's own calendars, a
+  birthday), SavContacts (the birthday of a contact) and SavClasses (a class, for its teachers).
+- **Out of SavInvites**: SavSplits (`#/new?kind=event&name=…&people=…`, the event and who comes), SavMail
+  (`#/compose?to=…`, one guest), SavCalendar (`#/day/…`), SavSchedules (a new poll, to find the date first).
+
 ## Files
 
 - `.savinv`, the format of SavInvites: JSON (`application/vnd.savinvites.invite+json`), `{app: "SavInvites", version: 1,
