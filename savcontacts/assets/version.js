@@ -1,7 +1,12 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.18';
+export const VERSION = '1.3.19';
 
 export const CHANGES = [
+  {
+    v: '1.3.19', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Starred», «Nothing starred yet», «Star»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Ancora nessun preferito»…)'],
+    ],
+  },
   {
     v: '1.3.18', date: '2026-12-19', items: [
       ['On touch screens (tablets too) the buttons next to a field of a contact always show, since there is no mouse to bring them up', 'Sugli schermi touch (anche sui tablet) i pulsanti accanto a un campo del contatto si vedono sempre, perché non c’è il mouse per farli comparire'],
