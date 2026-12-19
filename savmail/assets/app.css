@@ -172,7 +172,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .mrow.unread .rfrom { font-weight: 700; } .mrow.unread .rsubj { color: var(--sav-color-text); font-weight: 600; }
 .rdate { flex: none; font-size: .76rem; color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; } .mrow.unread .rdate { color: var(--unread); font-weight: 650; }
 .ratt, .rans { flex: none; font-size: .85rem; color: var(--sav-color-text-muted); } .rdraft { flex: none; font-size: .7rem; font-weight: 700; color: var(--sav-color-danger, #b3261e); text-transform: uppercase; letter-spacing: .04em; }
-sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --sav-button-height: 1.9rem; } /* a clear yellow on the dark theme too */
+sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /* a clear yellow on the dark theme too */
 /* the star takes room only where the message is starred: elsewhere it comes with the pointer, over the end of the row */
 .rstar:not(.on) { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); padding-left: .8rem; opacity: 0; pointer-events: none; background: inherit; -webkit-mask-image: linear-gradient(90deg, transparent, #000 .7rem); mask-image: linear-gradient(90deg, transparent, #000 .7rem); }
 .rstar:not(.on):focus-within { opacity: 1; pointer-events: auto; } .mrow:has(.rstar:not(.on):focus-within) .rdate { visibility: hidden; }
@@ -222,7 +222,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --sav-button-heigh
   /* the button to write floats above the bar at the bottom */
   body:has(.so-bnav) .mfab { bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
   .mdrawer .newbtn { margin-bottom: .8rem; }
-  .mfab { display: inline-flex; position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 30; --sav-button-height: 3.4rem; box-shadow: 0 8px 24px rgb(0 0 0 / .2); border-radius: 18px; }
+  .mfab { display: inline-flex; position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 30; --_h: 3.4rem; box-shadow: 0 8px 24px rgb(0 0 0 / .2); border-radius: 18px; }
   .mail[data-pane="read"] .mfab { display: none; }
 }
 @media (max-width: 1020px) and (min-width: 761px) { .mail { grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr); } }

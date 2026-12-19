@@ -1,7 +1,12 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.10';
+export const VERSION = '1.0.11';
 
 export const CHANGES = [
+  {
+    v: '1.0.11', date: '2026-12-19', items: [
+      ['The icon of the passkeys button in the settings of the Vault shows again; the button to write and the stars have the size they were meant to have', 'L’icona del pulsante delle passkey nelle impostazioni del Vault si vede di nuovo; il pulsante per scrivere e le stelle hanno la dimensione prevista'],
+    ],
+  },
   {
     v: '1.0.10', date: '2026-12-19', items: [
       ['The link to write a new message also takes its text (body), so SavSplits can open it with who pays whom', 'Il link per scrivere un nuovo messaggio accetta anche il testo (body), così SavSplits può aprirlo con chi paga chi'],
