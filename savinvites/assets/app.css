@@ -394,3 +394,4 @@ body.inviting { background: var(--sav-color-bg); }
 .olink { display: inline-flex; align-items: center; gap: .3rem; width: max-content; margin-top: .2rem; font-size: .84rem; font-weight: 600; color: var(--sav-color-primary); text-decoration: none; } .olink:hover { text-decoration: underline; }
 .qfoot .qwho { flex: 1 1 100%; min-width: 0; } .qfoot { row-gap: .5rem; }
 .epanel .orow-c:has(> sav-switch) { max-width: none; flex: none; } .epanel .orow-t { min-width: 0; }
+.tact { margin-left: .3rem; } /* Undo in a message */

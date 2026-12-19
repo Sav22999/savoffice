@@ -55,6 +55,9 @@ SavOffice. **In testing.**
 - A guest has a secret link to change the answer (only its SHA-256 is kept), remembered in the browser; signed in, the
   answer is kept with the account too and the event shows in their SavCalendar.
 - An email to the hosts at every answer (50 a day per invitation at most), switched on per invitation.
+- **Trash**: «Move to the trash» (with Undo) instead of deleting; in the trash (`deleted_at`) an invitation keeps its
+  guests and answers, its link stops working and it leaves SavCalendar; it can be restored or deleted forever, and after
+  30 days it goes for good (when its owner's list is read).
 - Protection: a hidden field for machines, answers and messages limited for one address, answers checked against the
   questions, CSV cells that start like a formula are made text. Maps open only when pressed; weather and places are
   asked by the server, never by the guests' browsers.
@@ -62,7 +65,7 @@ SavOffice. **In testing.**
 ## With SavCalendar
 
 `savcalendar/lib/cal.php` (`invite_items()`) reads `sch_inv_events` and `sch_inv_guests`: the events one sends (not the
-drafts, nor the ones taken out of the calendar) and the ones one answered yes, maybe or from the waiting list while
+drafts, nor the ones taken out of the calendar, nor the ones in the trash) and the ones one answered yes, maybe or from the waiting list while
 signed in, in the colour of the invitation, as a layer of its own ("SavInvites") shown only to who has invitations.
 Read-only there, with a link to the guests or to the invitation.
 

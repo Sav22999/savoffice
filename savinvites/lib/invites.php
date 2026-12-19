@@ -244,15 +244,16 @@ function event_by_eid($eid): ?array
 {
     $eid = valid_code($eid);
     if ($eid === '') return null;
-    return q('SELECT * FROM ' . t('inv_events') . ' WHERE eid = ?', [$eid])->fetch() ?: null;
+    // one in the trash is gone for the guests (its page, its answers, the preview in chats)
+    return q('SELECT * FROM ' . t('inv_events') . ' WHERE eid = ? AND deleted_at IS NULL', [$eid])->fetch() ?: null;
 }
 
-/** An invitation of one's own, or null. */
-function event_of(array $u, $eid, bool $lock = false): ?array
+/** An invitation of one's own, or null; one in the trash only with $trash (to restore it or delete it for good). */
+function event_of(array $u, $eid, bool $lock = false, bool $trash = false): ?array
 {
     $eid = valid_code($eid);
     if ($eid === '') return null;
-    return q('SELECT * FROM ' . t('inv_events') . ' WHERE eid = ? AND user_id = ?' . ($lock ? ' FOR UPDATE' : ''), [$eid, $u['id']])->fetch() ?: null;
+    return q('SELECT * FROM ' . t('inv_events') . ' WHERE eid = ? AND user_id = ?' . ($trash ? '' : ' AND deleted_at IS NULL') . ($lock ? ' FOR UPDATE' : ''), [$eid, $u['id']])->fetch() ?: null;
 }
 
 /**
@@ -286,7 +287,7 @@ function out_brief(array $e, int $new = 0): array
         'id' => $e['eid'], 'title' => $e['title'], 'hosts' => $e['hosts'], 'starts' => iso($e['starts_at']), 'ends' => iso($e['ends_at']), 'tz' => $e['tz'],
         'place' => $e['place'], 'status' => $e['status'], 'state' => event_state($e), 'kind' => $th['kind'], 'color' => $th['color'], 'bg' => $th['bg'], 'pattern' => $th['pattern'],
         'hasCover' => $th['cover'] !== '', 'counts' => counts_of($e), 'new' => $new, 'inCalendar' => (bool)$e['in_calendar'],
-        'starred' => (bool)$e['starred'], 'archived' => (bool)$e['archived'], 'lastAnswer' => iso($e['last_answer_at']), 'created' => iso($e['created_at']), 'updated' => iso($e['updated_at']),
+        'starred' => (bool)$e['starred'], 'archived' => (bool)$e['archived'], 'deleted' => iso($e['deleted_at'] ?? null), 'lastAnswer' => iso($e['last_answer_at']), 'created' => iso($e['created_at']), 'updated' => iso($e['updated_at']),
     ];
 }
 

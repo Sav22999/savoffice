@@ -1,7 +1,14 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.7.3';
+export const VERSION = '0.8.0';
 
 export const CHANGES = [
+  {
+    v: '0.8.0', date: '2026-12-19', items: [
+      ['A Trash, as in the other apps of SavOffice: Delete becomes «Move to the trash», with Undo in the message', 'Un Cestino, come nelle altre app di SavOffice: Elimina diventa «Sposta nel cestino», con Annulla nel messaggio'],
+      ['In the trash an invitation keeps its guests and answers for 30 days, then it goes for good; meanwhile its link no longer works and it leaves SavCalendar', 'Nel cestino un invito tiene ospiti e risposte per 30 giorni, poi viene eliminato; intanto il suo link non funziona più ed esce da SavCalendar'],
+      ['From the Trash: restore an invitation, delete it forever, or empty the trash', 'Dal Cestino: ripristina un invito, eliminalo per sempre o svuota il cestino'],
+    ],
+  },
   {
     v: '0.7.3', date: '2026-12-19', items: [
       ['In the Answers panel the switches of «For you» stay inside their card: the link to SavCalendar is under the text', 'Nel pannello Risposte gli interruttori di «Per te» restano dentro la loro scheda: il link a SavCalendar è sotto il testo'],

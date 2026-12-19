@@ -5,7 +5,7 @@
  * Accounts:     the ones of SavSchedules (same users, same session): auth.config, auth.me, auth.register, auth.login
  *               (and the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password, auth.forgot,
  *               auth.reset, auth.profile, auth.export, auth.delete
- * Invitations:  inv.init, inv.prefs, inv.list, inv.get, inv.create, inv.save, inv.duplicate, inv.delete, inv.export,
+ * Invitations:  inv.init, inv.prefs, inv.list, inv.get, inv.create, inv.save, inv.duplicate, inv.trash, inv.restore, inv.delete, inv.empty_trash, inv.export,
  *               inv.import, inv.geocode (places on the map)
  * Guests:       inv.guests (answers, things to bring, board), inv.guest.save (an answer written by the hosts),
  *               inv.guest.delete, inv.items (the things to bring), inv.post (news of the hosts, also by email),
@@ -395,6 +395,8 @@ switch ($r) {
         // The invitations of the account, the newest changed first, with how many answers came since the owner last looked
         $u = reader();
         profile($u);
+        // the trash keeps an invitation 30 days, then it goes for good
+        q('DELETE FROM ' . t('inv_events') . ' WHERE user_id = ? AND deleted_at IS NOT NULL AND deleted_at < ?', [$u['id'], gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
         $rows = q('SELECT e.*, (SELECT COUNT(*) FROM ' . t('inv_guests') . ' g WHERE g.event_id = e.id AND g.updated_at > COALESCE(e.seen_at, \'1970-01-01\') AND g.by_host = 0) AS fresh
             FROM ' . t('inv_events') . ' e WHERE e.user_id = ? ORDER BY e.updated_at DESC LIMIT ' . MAX_EVENTS, [$u['id']])->fetchAll();
         send_json(['ok' => true, 'events' => array_map(fn($e) => out_brief($e, (int)$e['fresh']), $rows)]);
@@ -498,13 +500,27 @@ switch ($r) {
         db()->commit();
         send_json(['ok' => true, 'event' => out_event($n)]);
 
-    case 'inv.delete':
-        // An invitation with its guests and its board, for good
+    case 'inv.trash':
+    case 'inv.restore':
+        // To the trash (its link stops working, it leaves SavCalendar; its guests and answers are kept) and back
         $u = writer();
-        $e = event_of($u, body()['id'] ?? '');
+        $e = event_of($u, body()['id'] ?? '', false, true);
+        if (!$e) fail('not_found', 404);
+        q('UPDATE ' . t('inv_events') . ' SET deleted_at = ? WHERE id = ?', [$r === 'inv.trash' ? now_utc() : null, $e['id']]);
+        send_json(['ok' => true, 'event' => out_brief(event_of($u, $e['eid'], false, true), 0)]);
+
+    case 'inv.delete':
+        // An invitation with its guests and its board, for good (from the trash, or right away)
+        $u = writer();
+        $e = event_of($u, body()['id'] ?? '', false, true);
         if (!$e) fail('not_found', 404);
         q('DELETE FROM ' . t('inv_events') . ' WHERE id = ?', [$e['id']]);
         send_json(['ok' => true]);
+
+    case 'inv.empty_trash':
+        $u = writer();
+        $n = q('DELETE FROM ' . t('inv_events') . ' WHERE user_id = ? AND deleted_at IS NOT NULL', [$u['id']])->rowCount();
+        send_json(['ok' => true, 'deleted' => $n]);
 
     case 'inv.export':
         // A whole invitation for its .savinv file (built by the app), with its guests when asked

@@ -29,7 +29,8 @@ export const icon = (name, attrs = {}) => h('sav-icon', { name, ...attrs });
 export const draw = (name, size = 18) => h('span.i', { html: svg(name, size), 'aria-hidden': 'true' });
 
 export const errText = (e) => { const k = 'err_' + (e?.code || e?.message || ''); return has(k) ? t(k) : t('err_server'); };
-export const toast = (msg, variant = 'primary', opt = {}) => window.Sav.toast(msg, { variant, placement: 'bottom-start', duration: 4000, ...opt });
+/** A short message; opt.action: a button put in it (Undo), and then it stays a little longer. */
+export const toast = (msg, variant = 'primary', opt = {}) => { const { action, ...o } = opt; const n = window.Sav.toast(msg, { variant, placement: 'bottom-start', duration: action ? 7000 : 4000, ...o }); if (action && n) { action.classList.add('tact'); n.append(' ', action); } return n; };
 export const fail = (e) => { if (e?.silent) return; toast(errText(e), 'danger'); if (!has('err_' + (e?.code || e?.message))) console.error(e); };
 
 /** A press on the controls around the text never takes the caret away from it. */

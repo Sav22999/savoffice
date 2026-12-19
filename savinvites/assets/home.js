@@ -5,7 +5,7 @@
  */
 import { btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, iconBtn, item, mobile, primary, put, tile, toast } from './ui.js';
 import { t, when } from './i18n.js';
-import { S, api, drop, inviteHash, keep, shareLink } from './store.js';
+import { S, api, drop, inviteHash, keep, shareLink, toTrash } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
 import { GROUPS, KINDS, kindIcon, lookOf, model, onColor, patternCss } from './themes.js';
 import { LOCAL_TZ, ZONES, fromLocalInput } from './time.js';
@@ -43,9 +43,19 @@ export function eventMenu(e, after = () => {}) {
     ['download', t('download_savinv'), () => import('./files.js').then((m) => m.saveSavinv(e.id, false))],
     [e.archived ? 'inbox' : 'archive', t(e.archived ? 'unarchive' : 'archive'), async () => { const r = await api('inv.save', { id: e.id, archived: !e.archived }); keep(r.event); after(); }],
     '-',
-    ['trash', t('delete'), async () => {
+    // to the trash, as in the other apps: Undo in the message, and 30 days to restore it from Trash
+    ['trash', t('to_trash'), () => toTrash(e, after), { danger: true }],
+  ];
+}
+
+/** The ⋮ of an invitation in the trash: back, or for good. */
+export function trashMenu(e, after = () => {}) {
+  return () => [
+    ['rotate-ccw', t('restore'), async () => { keep((await api('inv.restore', { id: e.id })).event); toast(t('restored'), 'success'); after(); }],
+    '-',
+    ['trash-2', t('delete_forever'), async () => {
       const n = e.counts.yes + e.counts.maybe + e.counts.no + e.counts.wait;
-      if (!(await confirm(t('delete_invite'), n ? t('delete_invite_guests', { n }) : t('delete_invite_text'), t('delete')))) return;
+      if (!(await confirm(t('delete_invite'), n ? t('delete_invite_guests', { n }) : t('delete_invite_text'), t('delete_forever')))) return;
       await api('inv.delete', { id: e.id }); drop(e.id); toast(t('deleted'), 'success'); after();
     }, { danger: true }],
   ];
@@ -81,7 +91,7 @@ export function newEvent(want) {
 /** The sections of the home, in their own order (v: the address, #/<v>), as in SavDocuments and SavSchedules; Recent is
  *  not pinned at first (SavOffice.home). Occasions is the page of every occasion to start from (the templates of the others). */
 export const sections = () => [['all', '', 'your_invites', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['upcoming', 'upcoming', 'f_upcoming', 'calendar-heart'], ['drafts', 'drafts', 'f_drafts', 'pencil'], ['past', 'past', 'f_past', 'history'],
-  ['starred', 'starred', 'f_starred', 'star'], ['occasions', 'occasions', 'occasions', 'party-popper'], ['archived', 'archived', 'f_archived', 'archive']]
+  ['starred', 'starred', 'f_starred', 'star'], ['occasions', 'occasions', 'occasions', 'party-popper'], ['archived', 'archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash', 'trash']]
   .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
 /** The section of an address (#/<v>): '' or an unknown one is "Your invitations". */
 export const sectionOf = (v) => sections().find((s) => s.v === v)?.id || 'all';
@@ -95,7 +105,7 @@ export function thumb(e) {
 }
 
 /** What a section with nothing in it says: [icon, key] (key_t its line). */
-const EMPTY = { recent: ['clock', 'e_recent'], upcoming: ['calendar-heart', 'e_upcoming'], drafts: ['pencil', 'e_drafts'], past: ['history', 'e_past'], starred: ['star', 'e_starred'], archived: ['archive', 'e_archived'] };
+const EMPTY = { trash: ['trash', 'e_trash'], recent: ['clock', 'e_recent'], upcoming: ['calendar-heart', 'e_upcoming'], drafts: ['pencil', 'e_drafts'], past: ['history', 'e_past'], starred: ['star', 'e_starred'], archived: ['archive', 'e_archived'] };
 
 export function homeScreen(root, wantNew = false, view = '') {
   let filter = sectionOf(view), query = '';
@@ -118,6 +128,10 @@ export function homeScreen(root, wantNew = false, view = '') {
   const LS = window.SavOffice?.lists?.('savinvites', () => { if (main.isConnected) draw(); });
 
   const card = (e) => {
+    // in the trash: no link (its page is gone for the guests too), only Restore and Delete forever
+    if (e.deleted) return h('sav-card.card.invc.away', { style: `--c:${e.color}`, 'data-id': e.id }, h('div.cthumb', thumb(e)),
+      h('div.cinfo', h('div', h('b', e.title || t('untitled')), h('small', dayLine(e)), h('small.ccount', t('trashed_on', { d: when(e.deleted) }))),
+        dropBtn('ellipsis-vertical', t('more'), trashMenu(e, draw), { caret: false, placement: 'bottom-end' })));
     const star = h('sav-favourite-button.starb' + (e.starred ? '.on' : ''), { icon: 'star', pressed: e.starred || null, label: t(e.starred ? 'unstar' : 'star'), appearance: 'ghost', size: 'sm' });
     star.addEventListener('click', (x) => x.stopPropagation());
     star.addEventListener('change', async (x) => { const on = !!x.detail?.pressed; star.classList.toggle('on', on); try { keep((await api('inv.save', { id: e.id, starred: on })).event); } catch (err) { star.toggleAttribute('pressed', !on); star.classList.toggle('on', !on); fail(err); } setTimeout(draw, 300); });
@@ -141,20 +155,31 @@ export function homeScreen(root, wantNew = false, view = '') {
   };
 
   function drawSide() {
-    const count = { drafts: S.events.filter((e) => e.status === 'draft' && !e.archived).length, starred: S.events.filter((e) => e.starred && !e.archived).length, archived: S.events.filter((e) => e.archived).length };
+    const live = S.events.filter((e) => !e.deleted);
+    const count = { trash: S.events.length - live.length, drafts: live.filter((e) => e.status === 'draft' && !e.archived).length, starred: live.filter((e) => e.starred && !e.archived).length, archived: live.filter((e) => e.archived).length };
     const it = (v) => { const x = item(v, V[v][1], V[v][0]); x.toggleAttribute('current', filter === v); if (count[v]) x.append(h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: 'neutral', pill: true }, String(count[v]))); return x; };
     const menu = h('sav-menu', { label: t('your_invites'), selectable: true }, HOME ? HOME.menu('savinvites', defs, (d) => it(d.id), filter) : defs.map((d) => it(d.id)));
     menu.addEventListener('sav-select', (x) => { if (V[x.detail.value]) goSec(x.detail.value); });
     bnav?.setCurrent(filter);
-    const coming = S.events.filter(upcoming).reduce((a, e) => a + e.counts.heads, 0), fresh = S.events.reduce((a, e) => a + (e.new || 0), 0);
+    const coming = live.filter(upcoming).reduce((a, e) => a + e.counts.heads, 0), fresh = live.reduce((a, e) => a + (e.new || 0), 0);
     put(side, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newEvent() }), menu,
       h('div.sidebox', h('div', h('strong', String(coming)), h('small.muted', t('people_upcoming'))), h('div', h('strong', String(fresh)), h('small.muted', t('new_answers')))));
+  }
+
+  async function emptyTrash() {
+    const n = S.events.filter((e) => e.deleted).length;
+    if (!(await confirm(t('empty_trash'), t('empty_trash_t', { n }), t('delete_forever')))) return;
+    await api('inv.empty_trash', {});
+    S.events.filter((e) => e.deleted).forEach((e) => drop(e.id));
+    toast(t('trash_emptied'), 'success');
+    draw();
   }
 
   function draw() {
     drawSide();
     const p = prefs(), sort = sorts[p.sort] ? p.sort : 'date';
-    let list = S.events.filter((e) => (filter === 'archived' ? e.archived : !e.archived));
+    const live = S.events.filter((e) => !e.deleted), trash = filter === 'trash';
+    let list = trash ? S.events.filter((e) => e.deleted) : live.filter((e) => (filter === 'archived' ? e.archived : !e.archived));
     if (filter === 'upcoming') list = list.filter(upcoming);
     if (filter === 'drafts') list = list.filter((e) => e.status === 'draft');
     if (filter === 'past') list = list.filter((e) => e.state === 'past' || e.state === 'cancelled');
@@ -164,20 +189,21 @@ export function homeScreen(root, wantNew = false, view = '') {
     // Recent keeps its own order (the latest changed first), as in the other apps: no sort menu
     list.sort(recent ? sorts.updated : sorts[sort]);
     if (recent) list = list.slice(0, 50);
-    if (LS) list = LS.pick(list, !['starred', 'archived'].includes(filter));
+    if (LS) list = LS.pick(list, !['starred', 'archived', 'trash'].includes(filter));
     const sorter = dropDown(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), Object.keys(sorts).map((k) => ['', t('sort_' + k), () => setPrefs({ sort: k }).then(draw).catch(fail), { check: sort === k }]), { placement: 'bottom-end' });
     const viewBtn = iconBtn(mode() === 'grid' ? 'list' : 'layout-grid', t(mode() === 'grid' ? 'as_list' : 'as_grid'), () => setPrefs({ view: mode() === 'grid' ? 'list' : 'grid' }).then(draw).catch(fail));
     const occ = filter === 'occasions';
     const head = h('div.hhead', h('h1', LS?.title() && !occ ? LS.title() : query ? t('results_for', { q: query }) : V[filter][0]), h('div.spacer'), occ ? null : [LS?.button(), recent ? null : sorter, viewBtn],
-      occ ? btn(t('new_l'), { size: 'sm', icon: 'plus', appearance: 'outline', variant: 'neutral', onclick: () => newEvent() }) : btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
-    const none = query ? empty('search', t('nothing_found'), '') : !S.events.length ? empty('party-popper', t('no_invites'), t('no_invites_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newEvent() }))
+      trash ? (list.length ? btn(t('empty_trash'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: emptyTrash }) : null)
+      : occ ? btn(t('new_l'), { size: 'sm', icon: 'plus', appearance: 'outline', variant: 'neutral', onclick: () => newEvent() }) : btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
+    const none = query ? empty('search', t('nothing_found'), '') : !live.length && !trash ? empty('party-popper', t('no_invites'), t('no_invites_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newEvent() }))
       : EMPTY[filter] ? empty(EMPTY[filter][0], t(EMPTY[filter][1]), t(EMPTY[filter][1] + '_t')) : empty('search', t('nothing_found'), '');
     put(listBox, occ ? occasions() : list.length ? h('div.' + (mode() === 'grid' ? 'grid' : 'rows'), list.map(card)) : none);
     commands([t('new_l'), [['plus', t('new_invite'), () => newEvent()], ...KINDS.map(([k, ic]) => [ic, t('k_' + k), () => createEvent(k).catch(fail), null, t('k_' + k + '_t')]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
       [t('home'), defs.map((d) => [d.icon, d.label, '#/' + d.v])],
-      [t('recent'), (LS ? LS.out(S.events) : S.events).filter((e) => !e.archived).slice(0, 80).map((e) => [kindIcon(e.kind), e.title || t('untitled'), (e.status === 'draft' ? '#/e/' : '#/g/') + e.id, null, dayLine(e)])]);
+      [t('recent'), (LS ? LS.out(live) : live).filter((e) => !e.archived).slice(0, 80).map((e) => [kindIcon(e.kind), e.title || t('untitled'), (e.status === 'draft' ? '#/e/' : '#/g/') + e.id, null, dayLine(e)])]);
     const home = filter === 'all' && !query && !LS?.only();
-    put(main, head, home ? quick() : null, home && list.length ? h('h2', t('recent')) : null, listBox);
+    put(main, head, home ? quick() : null, home && list.length ? h('h2', t('recent')) : null, trash && list.length ? h('p.muted.tnote', t('trash_t')) : null, listBox);
     document.title = (query ? t('results_for', { q: query }) : V[filter][0]) + ' – SavInvites';
   }
 

@@ -1,5 +1,5 @@
 /** The API, and the state of the app. */
-import { getLang } from './i18n.js';
+import { getLang, t } from './i18n.js';
 
 /**
  * user: the account (the same of SavSchedules, SavCalendar and SavForms) · prefs: settings of SavInvites · events: the
@@ -37,6 +37,14 @@ export function keep(e) {
   if (i >= 0) S.events[i] = { ...S.events[i], ...brief }; else S.events.unshift(brief);
 }
 export const drop = (id) => { S.events = S.events.filter((x) => x.id !== id); };
+/** To the trash, with Undo in the message (back where it was); after(): draw again. */
+export async function toTrash(e, after = () => {}) {
+  keep((await api('inv.trash', { id: e.id })).event);
+  after();
+  const { toast, btn } = await import('./ui.js'); // ui.js is loaded by then; imported here so store.js stays free of it
+  const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: async () => { keep((await api('inv.restore', { id: e.id })).event); after(); } });
+  toast(t('trashed'), 'neutral', { action: undo });
+}
 const base = () => S.appUrl || new URL('./', location.href.split('#')[0].split('?')[0]).href;
 /** The link to share: the server writes the preview of the invitation for chats and social networks. */
 export const shareLink = (id) => base() + '?i=' + id;

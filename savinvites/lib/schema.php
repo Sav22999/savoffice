@@ -11,7 +11,8 @@
  *               places, questions, board, things to bring…), whether it is a draft, published or cancelled (status),
  *               whether it shows in SavCalendar (in_calendar), the counts of the answers (kept with every answer), the
  *               weather of the day (JSON, read from Open-Meteo by the server and kept a few hours) and when the owner last
- *               looked at the answers (seen_at: the answers after it are "new")
+ *               looked at the answers (seen_at: the answers after it are "new"); deleted_at: when it went to the trash (null: not
+ *               in it). In the trash it is seen only by its owner, in the Trash section; after 30 days it goes for good
  * inv_guests    one answer: yes, maybe, no, or wait (the event was full and it waits for a place), who (name, email, the
  *               account when signed in), the adults and children with them, a note, the answers to the questions (JSON),
  *               a secret to change it later (edit_hash: SHA-256 of the token given to the guest) and the SHA-256 of the
@@ -62,6 +63,7 @@ function inv_schema_statements(string $p): array
             `seen_at` DATETIME NULL,
             `starred` TINYINT(1) NOT NULL DEFAULT 0,
             `archived` TINYINT(1) NOT NULL DEFAULT 0,
+            `deleted_at` DATETIME NULL,
             `created_at` DATETIME NOT NULL,
             `updated_at` DATETIME NOT NULL,
             UNIQUE KEY `uq_eid` (`eid`),
@@ -137,5 +139,7 @@ function inv_schema_statements(string $p): array
 function install_inv_schema(PDO $pdo, string $prefix): void
 {
     foreach (inv_schema_statements($prefix) as $sql) $pdo->exec($sql);
+    // version 2: the trash; a table made by version 1 gets the column (CREATE TABLE IF NOT EXISTS leaves it as it was)
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}inv_events` LIKE 'deleted_at'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}inv_events` ADD `deleted_at` DATETIME NULL AFTER `archived`");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('inv_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)INV_SCHEMA_VERSION]);
 }

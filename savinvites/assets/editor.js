@@ -7,7 +7,7 @@
 import { btn, colorPop, confirm, copyText, dialog, dropBtn, fail, field, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { t } from './i18n.js';
-import { S, api, drop as dropEvent, inviteHash, keep, shareLink } from './store.js';
+import { S, api, inviteHash, keep, shareLink, toTrash } from './store.js';
 import { commands, go, userMenu } from './account.js';
 import { ANIMS, ANIM_AMOUNT, ANIM_LEN, ANIM_WHEN, FONTS, FONT_STACK, FRAMES, GROUPS, KINDS, PALETTES, PATTERNS, STYLES, applyLook, kindIcon, lookOf, patternCss, styleOf } from './themes.js';
 import { animOpts, celebrate } from './anim.js';
@@ -124,11 +124,7 @@ export async function editorScreen(root, id, tab = 'edit') {
     ['copy-plus', t('duplicate'), async () => { await flush(); const x = await api('inv.duplicate', { id: E.id }); keep(x.event); go('#/e/' + x.event.id); }],
     ['download', t('download_savinv'), downloadInv],
     ['printer', t('print_invite'), openPreview],
-    '-', ['trash', t('delete_invite'), async () => {
-      const n = E.counts.yes + E.counts.maybe + E.counts.no + E.counts.wait;
-      if (!(await confirm(t('delete_invite'), n ? t('delete_invite_guests', { n }) : t('delete_invite_text'), t('delete')))) return;
-      pending = {}; await api('inv.delete', { id: E.id }); dropEvent(E.id); go('#/');
-    }, { danger: true }],
+    '-', ['trash', t('to_trash'), async () => { await flush(); pending = {}; await toTrash(E); go('#/'); }, { danger: true }],
   ];
   const top = h('header.etop', h('a.ehome', { href: '#/', title: t('back_invites'), 'aria-label': t('back_invites'), onclick: async (e) => { e.preventDefault(); await flush(); go('#/'); } }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })),
     h('div.etitle', title, h('div.emeta', badge, status)), h('span.spacer'),
