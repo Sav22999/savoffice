@@ -6,7 +6,7 @@
  *   pages, scripts and styles: network first, the kept copy when offline · icons: kept copy first
  */
 importScripts('../assets/savoffice/offline-sw.js');
-const CACHE = 'savauthenticator-15';
+const CACHE = 'savauthenticator-16';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/decode.js', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
   '../savdrive/assets/vaultcore.js', '../savdrive/assets/vaultui.js', '../savdrive/assets/vaultkeys.js', 'vendor/jsQR.js', 'vendor/qrcode.js',
   ...['account.js', 'add.js', 'app.css', 'app.js', 'backup.js', 'changelog.js', 'codes.js', 'i18n.js', 'icons.js', 'options.js', 'otp.js', 'pdfread.js', 'qr.js', 'shell.js', 'store.js', 'ui.js', 'vault.js', 'version.js'].map((f) => 'assets/' + f)];

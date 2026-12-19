@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, order, hide the codes, next code, used most, security, auto-lock, lock by itself, clock, backup, theme, language, download my data
 ---
 
-Open the settings from the menu of your picture › [[settings]]. The sections are on the left (at the top on a phone). They apply to your account on every device; **Back to the codes** takes you back to the codes.
+Open the settings from the menu of your picture › [[settings]]. The sections are on the left (at the top on a phone). They apply to your account on every device; the logo, at the top left, takes you back to the codes.
 
 ![The settings](img:savauthenticator/settings-security "Settings › Security, with the auto-lock, the state of the Vault, the clock and the codes that cannot be opened")
 

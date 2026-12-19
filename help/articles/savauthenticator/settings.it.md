@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, ordine, nascondi i codici, codice successivo, più usati, sicurezza, blocco automatico, orologio, backup, tema, lingua, scarica i miei dati
 ---
 
-Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni sono a sinistra (in alto sul telefono). Valgono per il tuo account su ogni dispositivo; **Torna ai codici** ti riporta ai codici.
+Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni sono a sinistra (in alto sul telefono). Valgono per il tuo account su ogni dispositivo; il logo, in alto a sinistra, ti riporta ai codici.
 
 ![Le impostazioni](img:savauthenticator/settings-security "Impostazioni › Sicurezza, con il blocco automatico, lo stato del Vault, l’orologio e i codici che non si aprono")
 

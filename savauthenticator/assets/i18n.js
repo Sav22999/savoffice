@@ -100,7 +100,6 @@ const T = {
   your_name: ['Your name', 'Il tuo nome'],
 
   // SavAuthenticator
-  back_list: ['Back to the codes', 'Torna ai codici'],
   search_ph: ['Search the codes', 'Cerca tra i codici'],
   export_data_t: ['The settings and your codes as the server keeps them: encrypted, so only SavAuthenticator can open them. To move them to another app, use Backup.', 'Le impostazioni e i tuoi codici come li conserva il server: cifrati, quindi solo SavAuthenticator può aprirli. Per spostarli in un’altra app usa Backup.'],
   your_data_t: ['Download or delete what SavAuthenticator keeps: your codes (encrypted) and the settings.', 'Scarica o elimina ciò che SavAuthenticator conserva: i tuoi codici (cifrati) e le impostazioni.'],
