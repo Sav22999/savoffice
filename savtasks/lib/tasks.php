@@ -417,6 +417,53 @@ function schedule_todos(array $u): array
     return $out;
 }
 
+/**
+ * What SavClasses asks of the account, as read-only to-dos (`why`), read from the tables of SavClasses (the same
+ * database, as SavCalendar does):
+ *   hand   an assignment of a class where the account is a student, open and not handed in yet (due: its deadline)
+ *   grade  an assignment of a class the account teaches with work handed in and not returned yet (`n` of them)
+ * Every item opens SavClasses (`link`). null when the account is in no class (or SavClasses never ran here).
+ */
+function class_todos(array $u): ?array
+{
+    $cls = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savclasses/';
+    $color = fn($c) => preg_match('/^#[0-9a-f]{6}$/i', (string)$c) ? $c : '#7d5536';
+    try {
+        if (!q('SELECT 1 FROM ' . t('cls_members') . ' m JOIN ' . t('cls_classes') . ' c ON c.id = m.class_id WHERE m.user_id = ? AND c.archived_at IS NULL LIMIT 1', [$u['id']])->fetchColumn()) return null;
+        // open for the student (savclasses/lib/classes.php post_state): forced open, or not forced, already opened and not closed
+        $open = "(p.force_state = 'open' OR (p.force_state IS NULL AND (p.opens_at IS NULL OR p.opens_at <= UTC_TIMESTAMP()) AND (p.closes_at IS NULL OR p.closes_at > UTC_TIMESTAMP())))";
+        $hand = null;
+        foreach ([[$open, ', p.wtype'], ['1 = 1', '']] as [$cond, $more]) {
+            try {
+                $hand = q('SELECT p.pid, p.title, p.due_at' . $more . ', c.name class_name, c.color FROM ' . t('cls_posts') . ' p JOIN ' . t('cls_classes') . ' c ON c.id = p.class_id
+                    JOIN ' . t('cls_members') . ' m ON m.class_id = c.id AND m.user_id = ? AND m.role = \'student\' LEFT JOIN ' . t('cls_submissions') . " s ON s.post_id = p.id AND s.student_id = m.user_id
+                    WHERE p.kind = 'work' AND c.archived_at IS NULL AND (s.state IS NULL OR s.state = 'draft') AND $cond ORDER BY p.due_at IS NULL, p.due_at LIMIT 200", [$u['id']])->fetchAll();
+                break;
+            } catch (PDOException $e) {
+                if ($e->getCode() !== '42S22') throw $e; // before the columns of its schema 3: every assignment
+            }
+        }
+        $grade = q('SELECT p.pid, p.title, c.name class_name, c.color, COUNT(s.id) n FROM ' . t('cls_posts') . ' p JOIN ' . t('cls_classes') . ' c ON c.id = p.class_id
+            JOIN ' . t('cls_members') . ' m ON m.class_id = c.id AND m.user_id = ? AND m.role = \'teacher\' JOIN ' . t('cls_submissions') . " s ON s.post_id = p.id AND s.state = 'handed_in'
+            WHERE p.kind = 'work' AND c.archived_at IS NULL GROUP BY p.id ORDER BY MAX(s.handed_at) DESC LIMIT 100", [$u['id']])->fetchAll();
+    } catch (PDOException $e) {
+        return null; // SavClasses never ran on this database
+    }
+    $types = ($u['ui_lang'] ?? '') === 'it' ? ['test' => 'Verifica scritta', 'exercise' => 'Esercitazione', 'oral' => 'Interrogazione', 'project' => 'Progetto']
+        : ['test' => 'Written test', 'exercise' => 'Exercise', 'oral' => 'Oral test', 'project' => 'Project'];
+    $out = [];
+    foreach ($hand ?: [] as $r) {
+        $title = (isset($r['wtype'], $types[$r['wtype']]) ? $types[$r['wtype']] . ': ' : '') . ($r['title'] !== '' ? $r['title'] : '…');
+        $out[] = ['id' => 'cls-h-' . $r['pid'], 'why' => 'hand', 'pid' => $r['pid'], 'title' => $title, 'owner' => $r['class_name'], 'due' => null,
+            'start' => $r['due_at'] ? iso($r['due_at']) : null, 'end' => null, 'color' => $color($r['color']), 'link' => $cls . '#/w/' . $r['pid']];
+    }
+    foreach ($grade as $r) {
+        $out[] = ['id' => 'cls-g-' . $r['pid'], 'why' => 'grade', 'pid' => $r['pid'], 'title' => $r['title'] !== '' ? $r['title'] : '…', 'owner' => $r['class_name'], 'n' => (int)$r['n'],
+            'due' => null, 'start' => null, 'end' => null, 'color' => $color($r['color']), 'link' => $cls . '#/w/' . $r['pid']];
+    }
+    return $out;
+}
+
 /** The polls made from tasks: their state (open, closed) and the date chosen, by pid. */
 function linked_schedules(array $pids): array
 {

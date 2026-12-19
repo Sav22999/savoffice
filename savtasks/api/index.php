@@ -366,6 +366,7 @@ switch ($r) {
         $run = running_time($u);
         send_json(['ok' => true, 'lists' => array_map('out_list', $lists), 'tasks' => $tasks, 'timer' => $run ? out_time($run) : null, 'timeTotals' => (object)time_totals($u),
             'schedules' => ($prefs['schedules'] ?? true) !== false ? schedule_todos($u) : [],
+            'classes' => ($prefs['classes'] ?? true) !== false ? class_todos($u) : null,
             'linked' => ['events' => (object)linked_events($u, array_column($tasks, 'calEvent')), 'schedules' => (object)linked_schedules(array_column($tasks, 'schedule'))]]);
 
     case 'tasks.list.save':
@@ -696,7 +697,7 @@ switch ($r) {
 
     case 'tasks.schedules':
         $u = reader();
-        send_json(['ok' => true, 'schedules' => schedule_todos($u)]);
+        send_json(['ok' => true, 'schedules' => schedule_todos($u), 'classes' => (profile_prefs(profile($u))['classes'] ?? true) !== false ? class_todos($u) : null]);
 
     // ================================================================ the other apps of SavOffice
 

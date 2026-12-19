@@ -157,6 +157,11 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
   from_sch: ['From SavSchedules', 'Da SavSchedules'], sch_decide: ['{n} answers: choose the date', '{n} risposte: scegli la data'], sch_booked: ['Place booked · {owner}', 'Posto prenotato · {owner}'], sch_gfinal: ['Date chosen · {owner}', 'Data scelta · {owner}'], sch_closed: ['answers closed', 'risposte chiuse'],
   sch_none: ['Nothing from SavSchedules', 'Niente da SavSchedules'], sch_none_t: ['Polls waiting for your decision and places you booked show up here.', 'Qui compaiono i sondaggi che aspettano la tua decisione e i posti che hai prenotato.'],
   sch_note: ['These come from SavSchedules and are changed there: press one to open it.', 'Questi arrivano da SavSchedules e si cambiano lì: premine uno per aprirlo.'],
+  v_classes: ['From SavClasses', 'Da SavClasses'], from_cls: ['From SavClasses', 'Da SavClasses'], cls_hand: ['To hand in', 'Da consegnare'], cls_grade: ['{n} to correct', '{n} da correggere'],
+  cls_g_hand: ['To hand in', 'Da consegnare'], cls_g_grade: ['To correct', 'Da correggere'], cls_none: ['Nothing from your classes', 'Niente dalle tue classi'],
+  cls_none_t: ['The assignments to hand in, and the work to correct in the classes you teach, show here.', 'Qui compaiono i compiti da consegnare e i lavori da correggere nelle classi che insegni.'],
+  cls_note: ['These come from SavClasses and are done there: press one to open it.', 'Questi arrivano da SavClasses e si fanno lì: premine uno per aprirlo.'],
+  open_classes: ['Open SavClasses', 'Apri SavClasses'], cls_in_tasks_t: ['The assignments to hand in and the work to correct, in Today, Upcoming and their own section.', 'I compiti da consegnare e i lavori da correggere, in Oggi, Prossimi e in una sezione loro.'],
   sch_g_decide: ['Polls to decide', 'Sondaggi da decidere'], sch_g_booked: ['Places booked', 'Posti prenotati'], sch_g_gfinal: ['Dates chosen', 'Date scelte'],
 
   // settings

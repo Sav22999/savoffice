@@ -79,6 +79,7 @@ export async function loadAll() {
   S.lists = r.lists;
   S.tasks = r.tasks;
   S.schedules = r.schedules || [];
+  S.classes = r.classes || null; // what SavClasses asks (null: the account is in no class)
   S.timer = r.timer || null;
   S.timeTotals = r.timeTotals && !Array.isArray(r.timeTotals) ? r.timeTotals : {};
   S.linked = { events: r.linked?.events || {}, schedules: r.linked?.schedules || {} };

@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.21';
+export const VERSION = '1.4.22';
 
 export const CHANGES = [
+  {
+    v: '1.4.22', date: '2026-12-19', items: [
+      ['«From SavClasses»: the assignments to hand in and the work to correct in your classes, in Today, Upcoming and their own section (it can be switched off in Settings)', '«Da SavClasses»: i compiti da consegnare e i lavori da correggere delle tue classi, in Oggi, Prossimi e in una sezione loro (si può spegnere nelle Impostazioni)'],
+    ],
+  },
   {
     v: '1.4.21', date: '2026-12-19', items: [
       ['After a CSV is downloaded, «Open in SavSpreadsheets» opens it there, to sort it, filter it or chart it (a list and the time tracked)', 'Dopo aver scaricato un CSV, «Apri in SavSpreadsheets» lo apre lì, per ordinarlo, filtrarlo o farne un grafico (una lista e il tempo registrato)'],

@@ -59,6 +59,7 @@ export function settingsScreen(root, want = '') {
 
   const office = () => section(t('with_office'), t('with_office_t'),
     sw('schedules', 'SavSchedules', t('sch_in_tasks_t')),
+    sw('classes', 'SavClasses', t('cls_in_tasks_t')),
     row('SavCalendar', t('cal_layer_t'), small(t('open_calendar'), { icon: 'external-link', href: S.calendarUrl + '#/settings/office' })),
     row(t('open_schedules'), null, small(t('open'), { icon: 'external-link', href: S.schedulesUrl })));
 

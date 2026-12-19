@@ -45,7 +45,7 @@ function viewData(view, arg) {
   if (view === 'today') {
     const all = openOnes().filter((x) => x.due && x.due <= k);
     const late = all.filter((x) => x.due < k).sort(SORTS.due), now = all.filter((x) => x.due === k).sort(SORTS.due);
-    const sch = S.schedules.filter((i) => schDay(i) && schDay(i) <= k);
+    const sch = [...S.schedules, ...(S.classes || [])].filter((i) => schDay(i) && schDay(i) <= k);
     return { title: t('v_today'), sub: longDay(k), icon: 'sun', color: '#c27a06', groups: [[t('overdue'), late, 'late'], [t('today'), now, 'today']], sch, count: all.length };
   }
   if (view === 'upcoming') {
@@ -57,7 +57,7 @@ function viewData(view, arg) {
     // a day without tasks still shows, for the next 7 days: something can be dropped there
     for (let i = 1; i <= 7; i++) { const d = addDays(k, i); if (!m.has(d)) groups.push([relDay(d, t, tz()) + (i > 1 ? ' · ' + dayLabel(d, { day: 'numeric', month: 'short' }) : ''), [], 'day', d]); }
     groups.sort((a, b) => String(a[3] || 'z').localeCompare(String(b[3] || 'z')));
-    return { title: t('v_upcoming'), icon: 'calendar-days', color: '#1f56d1', groups, sch: S.schedules.filter((i) => schDay(i) && schDay(i) > k), count: later.length };
+    return { title: t('v_upcoming'), icon: 'calendar-days', color: '#1f56d1', groups, sch: [...S.schedules, ...(S.classes || [])].filter((i) => schDay(i) && schDay(i) > k), count: later.length };
   }
   if (view === 'starred') { const list = openOnes().filter((x) => x.starred).sort(SORTS.due); return { title: t('v_starred'), icon: 'star', color: '#c27a06', groups: [[null, list]], count: list.length }; }
   if (view === 'done') {
@@ -67,6 +67,7 @@ function viewData(view, arg) {
     return { title: t('v_done'), icon: 'circle-check', color: '#0f8a63', groups: [...m.entries()].map(([g, l]) => [relDay(g, t, tz()), l]), count: list.length, doneView: true };
   }
   if (view === 'schedules') return { title: t('v_schedules'), icon: 'vote', color: '#1f56d1', schedulesView: true, count: S.schedules.length };
+  if (view === 'classes') return { title: t('v_classes'), icon: 'graduation-cap', color: '#7d5536', schedulesView: true, classesView: true, count: (S.classes || []).length };
   if (view === 'time') return { title: t('v_time'), icon: 'timer', color: '#6a2cf0', timeView: true };
   if (view === 'tag') { const list = openOnes().filter((x) => x.tags.includes(arg)).sort(SORTS.due); return { title: '#' + arg, icon: 'tag', color: '#4a5875', groups: [[null, list]], count: list.length, tag: arg }; }
   if (view === 'search') {
@@ -97,7 +98,7 @@ export async function tasksScreen(root, view, arg) {
   } else screen.draw();
   // the search of actions (⌘J / Ctrl+J): new, the views of the side, the lists to open
   commands([t('new_l'), [['plus', t('new_l'), () => newTaskDialog(screen)], ['list-plus', t('new_list_dots'), () => newDialog(screen.ctx, { kind: 'list' })], ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
-    [t('views'), [['sun', t('v_today'), '#/today'], ['calendar-days', t('v_upcoming'), '#/upcoming'], ['inbox', inbox()?.name || t('inbox'), '#/inbox'], ['star', t('v_starred'), '#/starred'], ['circle-check', t('v_done'), '#/done'], prefs().schedules !== false ? ['vote', t('v_schedules'), '#/schedules'] : null, ['timer', t('v_time'), '#/time'], S.timer ? ['square', t('tt_stop'), () => stopTimer().then(() => screen.draw()).catch(fail)] : null]],
+    [t('views'), [['sun', t('v_today'), '#/today'], ['calendar-days', t('v_upcoming'), '#/upcoming'], ['inbox', inbox()?.name || t('inbox'), '#/inbox'], ['star', t('v_starred'), '#/starred'], ['circle-check', t('v_done'), '#/done'], prefs().schedules !== false ? ['vote', t('v_schedules'), '#/schedules'] : null, S.classes && prefs().classes !== false ? ['graduation-cap', t('v_classes'), '#/classes'] : null, ['timer', t('v_time'), '#/time'], S.timer ? ['square', t('tt_stop'), () => stopTimer().then(() => screen.draw()).catch(fail)] : null]],
     [t('my_lists'), S.lists.filter((l) => !l.inbox && !l.archived).map((l) => [l.icon || 'list', l.name, '#/l/' + l.id])]);
   if (S.pendingFile) import('./files.js').then((m) => m.openPending());
   addEventListener('keydown', screen.onKey);
@@ -160,7 +161,7 @@ function sidebar(sc) {
   // in which order is chosen in Settings › Look (SavOffice.home)
   const HOME = window.SavOffice?.home, defs = homeDefs();
   const { pinned, other } = HOME ? HOME.split('savtasks', defs) : { pinned: defs, other: [] };
-  const cnt = { today: n.today, upcoming: n.upcoming, inbox: n.inbox, starred: n.starred, schedules: S.schedules.length };
+  const cnt = { today: n.today, upcoming: n.upcoming, inbox: n.inbox, starred: n.starred, schedules: S.schedules.length, classes: (S.classes || []).length };
   const viewRow = (d) => { const x = link(d.id, d.icon, d.label, cnt[d.id] || 0, { color: d.color, late: d.id === 'today' && n.late > 0, running: d.id === 'time' && !!S.timer }); x.soHome = { app: 'savtasks', defs, id: d.id }; return x; };
   const lists = S.lists.filter((l) => !l.inbox && !l.archived), archived = S.lists.filter((l) => l.archived);
   const counts = new Map();
@@ -239,6 +240,7 @@ function drawMain(main, sc) {
   // the quick add only in the smart views: a list has its own "Add" (the button above, the line at its end, the cards)
   const qa = !l && !d.doneView && !d.schedulesView ? quickAdd(sc, d) : null;
   put(main, head, qa, body);
+  if (d.classesView) return put(body, classesView());
   if (d.schedulesView) return put(body, schedulesView());
   if (l && asTable(l)) return put(body, tableView(l, liveTasks().filter((x) => x.list === l.id), ctx));
   if (l && l.view === 'board') return put(body, boardView(l, liveTasks().filter((x) => x.list === l.id), ctx));
@@ -246,7 +248,9 @@ function drawMain(main, sc) {
   if (l && l.view === 'habits') return put(body, habitsView(l, liveTasks().filter((x) => x.list === l.id), ctx));
   if (l) return put(body, listView(l, ctx));
   const groups = (d.groups || []).filter(([, list, kind]) => list.length || kind === 'day' || (kind === 'today' && sc.view === 'today'));
-  const schItems = (d.sch || []).length ? h('section.tgroup', h('h2.ghead', icon('vote'), ' ', t('from_sch')), h('div.slist', d.sch.map(schRow))) : null;
+  // what SavSchedules and SavClasses ask, each under its own heading
+  const fromApp = (list, ic, title) => (list.length ? h('section.tgroup', h('h2.ghead', icon(ic), ' ', title), h('div.slist', list.map(schRow))) : null);
+  const schItems = (d.sch || []).length ? [fromApp(d.sch.filter((i) => !isClass(i)), 'vote', t('from_sch')), fromApp(d.sch.filter(isClass), 'graduation-cap', t('from_cls'))] : null;
   const habits = sc.view === 'today' ? habitsToday(ctx) : null;
   const hasAny = groups.some(([, list]) => list.length) || (d.sch || []).length || habits;
   if (!hasAny && sc.view !== 'upcoming') return put(body, emptyView(sc.view, d));
@@ -527,9 +531,11 @@ async function deleteList(l, ctx) {
 
 // ------------------------------------------------------------------ SavSchedules
 
-/** What SavSchedules asks of the account: read-only here, it opens there. */
+const isClass = (i) => i.why === 'hand' || i.why === 'grade';
+/** What SavSchedules (or SavClasses) asks of the account: read-only here, it opens there. */
 function schRow(i) {
   const k = schDay(i);
+  if (isClass(i)) return clsRow(i, k);
   const what = i.why === 'decide' ? t('sch_decide', { n: i.answers }) : i.why === 'booked' ? t('sch_booked', { owner: i.owner || '' }) : t('sch_gfinal', { owner: i.owner || '' });
   const time = i.start ? clock(Date.parse(i.start), tz()) + (i.end ? '–' + clock(Date.parse(i.end), tz()) : '') : '';
   return h('a.srow', { href: i.link, style: `--c:${i.color}` },
@@ -537,6 +543,22 @@ function schRow(i) {
     h('div', h('b', i.title), h('small.muted', what)),
     h('div.swhen', k ? h('span' + (k < today() ? '.late' : ''), relDay(k, t, tz())) : null, time ? h('small.muted', time) : null, i.why === 'decide' && i.closed ? h('small.muted', t('sch_closed')) : null),
     icon('external-link', { class: 'lk' }));
+}
+/** An assignment of SavClasses: to hand in (as a student) or to correct (as a teacher). */
+function clsRow(i, k) {
+  const time = i.start ? clock(Date.parse(i.start), tz()) : '';
+  return h('a.srow', { href: i.link, style: `--c:${i.color}` },
+    h('span.sic', icon(i.why === 'hand' ? 'clipboard-list' : 'graduation-cap')),
+    h('div', h('b', i.title), h('small.muted', (i.why === 'hand' ? t('cls_hand') : t('cls_grade', { n: i.n })) + ' · ' + (i.owner || ''))),
+    h('div.swhen', k ? h('span' + (k < today() ? '.late' : ''), relDay(k, t, tz())) : null, time ? h('small.muted', time) : null),
+    icon('external-link', { class: 'lk' }));
+}
+function classesView() {
+  const all = S.classes || [];
+  const url = new URL('../savclasses/', location.href).href;
+  if (!all.length) return empty('graduation-cap', t('cls_none'), t('cls_none_t'), btn(t('open_classes'), { icon: 'external-link', href: url }));
+  const g = (why, title) => { const list = all.filter((i) => i.why === why); return list.length ? h('section.tgroup', h('h2.ghead', title, h('small', String(list.length))), h('div.slist', list.map(schRow))) : null; };
+  return [h('sav-alert.schnote', { variant: 'neutral', appearance: 'soft' }, icon('lock', { slot: 'icon' }), t('cls_note')), g('hand', t('cls_g_hand')), g('grade', t('cls_g_grade'))];
 }
 function schedulesView() {
   if (!S.schedules.length) return empty('vote', t('sch_none'), t('sch_none_t'), btn(t('open_schedules'), { icon: 'external-link', href: S.schedulesUrl }));
