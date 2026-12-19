@@ -6,11 +6,11 @@ order: 30
 keywords: bold, italic, underline, strikethrough, link, list, paste, formatting, bar
 ---
 
-In the **Text**, **Card** and **Image + text** blocks you type right on the page and format the words with the **Formatting** bar, in the block's settings panel.
+In the **Text**, **Card** and **Image + text** blocks you type right on the page and format the words with the **Formatting** bar, in the [[icon:sliders-horizontal|Format]] panel.
 
 ## Format
 
-1. Click in the text of the block: its settings appear on the right.
+1. Click in the text of the block: the **Format** panel opens on the right.
 2. Select the words.
 3. Press a button of the **Formatting** bar:
 

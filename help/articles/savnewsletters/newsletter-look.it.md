@@ -10,8 +10,8 @@ L'aspetto si regola su due livelli: per tutta la newsletter e, se serve, per il 
 
 ## L'aspetto di tutta la newsletter
 
-1. Nell'editor, se un blocco è selezionato, premi **Newsletter** in cima al pannello di destra.
-2. Nella parte **Aspetto** regola:
+1. Nell'editor premi [[icon:palette|Aspetto]] nella barra a destra.
+2. Nel pannello **Aspetto dell’email** regola:
    - **Colore principale**: pulsanti e link;
    - **Testo**: il colore del testo;
    - **Sfondo**: il colore intorno alla newsletter;
@@ -20,14 +20,14 @@ L'aspetto si regola su due livelli: per tutta la newsletter e, se serve, per il 
    - **Angoli**: da 0 a 28 px, per angoli più o meno arrotondati;
    - **Larghezza**: da 480 a 720 px.
 
-![Le impostazioni della newsletter](img:savnewsletters/newsletter-look "Testo di anteprima, chi la riceve e l'aspetto della newsletter")
+![Il pannello Aspetto](img:savnewsletters/newsletter-look "Colori, carattere, angoli e larghezza dell'email")
 
 Le modifiche si vedono subito sulla pagina e si salvano da sole.
 
 ## Spaziatura e stile di un blocco
 
-1. Seleziona il blocco.
-2. Nel suo pannello apri **Spaziatura e stile**.
+1. Scegli il blocco sulla pagina: si apre il pannello [[icon:sliders-horizontal|Formato]].
+2. Apri **Spaziatura e stile**.
 3. Regola:
    - **Spaziatura**: **Spazio sopra**, **Spazio sotto** e **Margini laterali**;
    - **Testo** (nei blocchi con del testo): **Carattere** (lascia **Come la newsletter** per usare quello generale), **Dimensione**, **Interlinea**, **Spessore** (**Normale**, **Grassetto**, **Extra grassetto**) e il colore del **Testo**;

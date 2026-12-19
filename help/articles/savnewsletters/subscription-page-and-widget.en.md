@@ -10,24 +10,26 @@ Every group has a ready subscription page and a widget, that is the same page in
 
 ## Share the subscription page
 
-1. Open the group and the [[icon:code|Links and widget]] tab.
-2. In the **Subscription page** box press [[copy]] to copy the link, or **Open the page** to see it.
+1. Open the group and press [[share]] in the bar above its name.
+2. Under **Subscription page** press [[copy-link]], or [[icon:external-link|Open]] to see it.
 3. Share it anywhere: email, social networks, QR codes.
 
 If the group has several languages, add `&lang=` and the language code to the link (for example `&lang=en`) to open it in that language.
 
-![The Links and widget tab](img:savnewsletters/links-widget "The link of the subscription page, the unsubscription one and the code of the widget")
+![The Share window](img:savnewsletters/links-widget "The people of the group, the link of the subscription page and the unsubscription one")
 
 ## Put the widget on your website
 
-1. In the **Widget for your website** box copy the code: a `div` and a `script`.
+Administrators find the widget in [[menu:Settings > Widget for your website]], under the subscription page.
+
+1. Copy the code with [[copy]]: a `div` and a `script`.
 2. Paste it in the page of your website where the form should appear. It adapts its height to the content.
 3. If you like, add to the `div`:
    - `data-lang="it"` for the language;
    - `data-max-width="480"` for the maximum width in pixels;
    - `data-style="compact"` (`card`, `minimal`, `outline`, `bold`, `compact`) for a look other than the one in the settings.
 
-Next to the code there is the **Preview of the widget**. The form lives in a separate frame: your website never sees the addresses typed in it.
+The widget looks like the **Live preview** of the subscription page just above it. The form lives in a separate frame: your website never sees the addresses typed in it.
 
 ## Customise the page and the widget
 

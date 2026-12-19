@@ -6,29 +6,29 @@ order: 20
 keywords: blocks, title, text, image, button, columns, card, quote, divider, space, social, drag and drop
 ---
 
-A newsletter is a stack of blocks. You find them in the **Blocks** panel, on the left of the editor (on phones, press **Blocks** at the bottom).
+A newsletter is a stack of blocks. You find them in the [[icon:shapes|Elements]] panel, from the rail on the right of the editor (on phones, press **Elements** at the bottom).
 
 ## Add a block
 
 - **Drag it** onto the page: a line shows where it will go.
-- Or **tap it**: it is added under the selected block (or at the end, if none is selected).
+- Or **press it**: it is added under the block chosen (or at the end, if none is selected).
 
-The new block stays selected and its settings appear on the right.
+The new block stays chosen and **Elements** stays open, to add the next one. Choosing a block on the page opens its settings in the [[icon:sliders-horizontal|Format]] panel.
 
 ## Move, duplicate and delete
 
 Moving over a block shows its small bar:
 
-[[bar:icon:grip-vertical,move-up,move-down,icon:copy-plus,delete]]
+[[bar:icon:grip-vertical,icon:copy-plus,delete,more]]
 
 - [[icon:grip-vertical|Drag to move]]: hold the grip and drag the block to another place, into a column too.
-- [[move-up]] and [[move-down]].
 - [[icon:copy-plus|Duplicate]] makes a copy right below.
-- [[delete]] takes it away ([[undo]] brings it back).
+- [[delete]] takes it away ([[undo]] brings it back); so does [[key:Delete]] once the block is chosen.
+- [[more]]: [[move-up]] and [[move-down]].
 
-The same actions are in the right click on the block (on phones, press and hold) and at the bottom of the block's settings panel.
+The same actions are in the right click on the block (on phones, press and hold) and at the bottom of the **Format** panel.
 
-![A selected block](img:savnewsletters/block-tools "A selected picture: its bar above the block and its settings on the right")
+![A selected block](img:savnewsletters/block-tools "A picture chosen: its bar above the block and the Format panel on the right")
 
 ## The blocks one by one
 
@@ -62,7 +62,7 @@ Every block except **Space** also has **Spacing and style**: see [The look of th
 ## Columns
 
 1. Add the **Columns** block and choose **2** or **3** columns and the **Widths**.
-2. Drag blocks into each column. Or tap a column, then a block on the left: it is added there.
+2. Drag blocks into each column. Or press a column, then a block in **Elements**: it is added there.
 3. Keep **One under the other on phones** on, so that the columns stack on phones.
 
 A column cannot hold other **Columns** nor **Image + text**. If you lower the number of columns, the blocks of the removed column move into the last one left.

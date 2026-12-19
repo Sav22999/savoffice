@@ -10,24 +10,26 @@ Ogni gruppo ha una pagina di iscrizione pronta e un widget, cioè la stessa pagi
 
 ## Condividere la pagina di iscrizione
 
-1. Apri il gruppo e la scheda [[icon:code|Link e widget]].
-2. Nel riquadro **Pagina di iscrizione** premi [[copy]] per copiare il link, oppure **Apri la pagina** per vederla.
+1. Apri il gruppo e premi [[share]] nella barra sopra il nome.
+2. Sotto **Pagina di iscrizione** premi [[copy-link]], oppure [[icon:external-link|Apri]] per vederla.
 3. Condividilo ovunque: email, social, codici QR.
 
 Se il gruppo ha più lingue, aggiungi al link `&lang=` e il codice della lingua (per esempio `&lang=en`) per aprirla in quella lingua.
 
-![La scheda Link e widget](img:savnewsletters/links-widget "Il link della pagina di iscrizione, quello di disiscrizione e il codice del widget")
+![La finestra Condividi](img:savnewsletters/links-widget "Le persone del gruppo, il link della pagina di iscrizione e quello di disiscrizione")
 
 ## Mettere il widget sul tuo sito
 
-1. Nel riquadro **Widget per il tuo sito** copia il codice: un `div` e uno `script`.
+Gli amministratori trovano il widget in [[menu:Impostazioni > Widget per il tuo sito]], sotto la pagina di iscrizione.
+
+1. Copia il codice con [[copy]]: un `div` e uno `script`.
 2. Incollalo nella pagina del tuo sito dove deve comparire il modulo. Si adatta da solo all'altezza del contenuto.
 3. Se vuoi, aggiungi al `div`:
    - `data-lang="it"` per la lingua;
    - `data-max-width="480"` per la larghezza massima in pixel;
    - `data-style="compact"` (`card`, `minimal`, `outline`, `bold`, `compact`) per un aspetto diverso da quello delle impostazioni.
 
-Accanto al codice c'è l'**Anteprima del widget**. Il modulo vive in un riquadro separato: il tuo sito non vede gli indirizzi che vengono scritti.
+Il widget ha l'aspetto dell'**Anteprima dal vivo** della pagina di iscrizione appena sopra. Il modulo vive in un riquadro separato: il tuo sito non vede gli indirizzi che vengono scritti.
 
 ## Personalizzare la pagina e il widget
 

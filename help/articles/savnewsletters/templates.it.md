@@ -14,22 +14,21 @@ I modelli sono punti di partenza per tutto il gruppo: impaginazione, colori e co
 
 SavNewsletters ne ha 15, pronti da usare: **Vuoto**, **Annuncio**, **Raccolta**, **Evento**, **Lettera**, **Benvenuto**, **Offerta speciale**, **Aggiornamento mensile**, **Raccolta di link**, **Sondaggio**, **Auguri**, **Lancio di un prodotto**, **Grazie**, **Cerchiamo persone** e **Ricetta del mese**.
 
-Sotto ognuno:
+Premendo una scheda si crea subito una nuova newsletter da quel modello e si apre nell'editor. Accanto al nome:
 
-- [[icon:plus|Usa]] crea subito una nuova newsletter da quel modello e la apre nell'editor;
-- [[icon:palette|Personalizza]] ne fa una copia tra i modelli del gruppo e la apre nell'editor dei modelli;
-- la stella [[icon:star|Aggiungi ai preferiti]] lo mette tra i tuoi preferiti: compaiono per primi, qui e nella finestra **Nuova newsletter**. I preferiti sono tuoi, non del gruppo.
+- la stella [[icon:star|Aggiungi ai preferiti]] lo mette tra i tuoi preferiti: compaiono per primi, qui e nella finestra **Nuova newsletter**. I preferiti sono tuoi, non del gruppo;
+- [[more]]: [[icon:plus|Usa]] (come premere la scheda), [[icon:palette|Personalizza]] (una copia tra i modelli del gruppo, aperta nell'editor dei modelli) e la stella.
 
 ## Creare un modello del gruppo
 
-1. Nella scheda **Modelli** premi **Nuovo modello**.
+1. Nella scheda **Modelli** premi [[icon:plus|Nuovo modello]].
 2. Scrivi il **Nome del modello**.
 3. In **Parti da** scegli un modello predefinito o del gruppo.
 4. Premi [[create]]: si apre l'editor dei modelli.
 
 ## Modificare un modello
 
-1. Sotto il modello del gruppo premi [[edit]].
+1. Premi [[more]] sul modello del gruppo, poi [[edit]].
 2. Cambialo come una newsletter (vedi [I blocchi](help:savnewsletters/blocks)): nel campo in alto c'è il nome del modello invece dell'oggetto.
 3. Si salva da solo. Premi [[done]] per tornare ai modelli.
 
@@ -46,7 +45,7 @@ Vengono salvati impaginazione e contenuti: chiunque nel gruppo potrà partire da
 
 ## Eliminare un modello
 
-Premi [[delete]] sotto il modello e conferma. Può eliminarlo chi l'ha creato, oppure un publisher o un ruolo superiore. Le newsletter create da quel modello non cambiano.
+Premi [[more]] sul modello, poi [[delete-forever]], e conferma: i modelli non hanno cestino. Può eliminarlo chi l'ha creato, oppure un publisher o un ruolo superiore. Le newsletter create da quel modello non cambiano.
 
 > [!note]
 > Un gruppo può avere al massimo 100 modelli.

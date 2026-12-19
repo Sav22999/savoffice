@@ -18,26 +18,26 @@ Un gruppo si gestisce in più persone, ognuna con un ruolo. Ogni ruolo può fare
 | **Amministratore** | configura l'indirizzo di uscita, le pagine di iscrizione, le condizioni e i membri |
 | **Proprietario** | ha creato il gruppo: nomina anche gli amministratori, cede il gruppo o lo elimina |
 
-La stessa tabella è in fondo alla scheda [[icon:user|Membri]], con il tuo ruolo evidenziato.
+La stessa tabella è sotto **Chi può fare cosa** nella finestra [[share]] del gruppo, con il tuo ruolo evidenziato.
 
 ## Aggiungere qualcuno
 
 Serve il ruolo di **Amministratore** o di **Proprietario**.
 
-1. Apri la scheda **Membri**.
-2. In **Aggiungi qualcuno via email** scrivi l'indirizzo.
+1. Apri il gruppo e premi [[share]] nella barra sopra il nome.
+2. Sotto **Persone** scrivi l'**Indirizzo email**.
 3. Scegli il **Ruolo**. Gli amministratori assegnano fino a **Publisher**; il proprietario anche **Amministratore**.
-4. Premi [[add]] (o [[key:Enter]]).
+4. Premi [[share]] accanto (o [[key:Enter]]).
 
-![La scheda Membri](img:savnewsletters/members-tab "Aggiungere qualcuno via email, l'elenco dei membri e gli inviti")
+![La finestra Condividi](img:savnewsletters/members-tab "Persone: l'email e il ruolo, i membri e gli inviti")
 
 - Se la persona ha già un account confermato, entra subito: **Aggiunto al gruppo**.
-- Altrimenti riceve un invito ed entra appena crea un account con quell'indirizzo. Fino ad allora è sotto **Inviti**; [[icon:x|Annulla invito]] lo ritira.
+- Altrimenti riceve un invito ed entra appena crea un account con quell'indirizzo. Fino ad allora è nell'elenco con **Invito inviato**; [[icon:x|Annulla invito]] lo ritira.
 
 ## Cambiare ruolo o togliere qualcuno
 
 1. Nella riga della persona scegli il nuovo ruolo dall'elenco: si salva subito.
-2. Per toglierla premi [[icon:trash|Rimuovi]] e conferma: non vedrà più il gruppo.
+2. Per toglierla premi [[icon:user-x|Rimuovi]] e conferma: non vedrà più il gruppo.
 
 Non puoi cambiare il tuo ruolo. Gli amministratori non possono cambiare il ruolo di altri amministratori né del proprietario.
 
@@ -52,7 +52,7 @@ Solo il proprietario può farlo.
 
 ## Lasciare il gruppo
 
-1. In fondo alla scheda **Membri** premi **Lascia il gruppo**.
+1. Nella barra del gruppo premi [[more]], poi [[icon:log-out|Lascia il gruppo]].
 2. Conferma: non vedrai più il gruppo. Un amministratore potrà aggiungerti di nuovo.
 
 Il proprietario non può uscire: prima deve cedere il gruppo.

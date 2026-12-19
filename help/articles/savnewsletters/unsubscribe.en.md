@@ -24,7 +24,7 @@ Newsletters also carry the headers that apps such as Gmail or Mail use for their
 
 ## Without a newsletter at hand
 
-People who no longer have an email of the group use the **Unsubscription page**: its link is in the [[icon:code|Links and widget]] tab, to put on your website for example.
+People who no longer have an email of the group use the **Unsubscription page**: its link is in the [[share]] window of the group, with [[copy-link]], to put on your website for example.
 
 1. The person writes their address (and, if they like, a reason) and presses **Unsubscribe**.
 2. If the address is subscribed, it gets a link to confirm. So nobody can unsubscribe someone else.

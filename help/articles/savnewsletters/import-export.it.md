@@ -71,7 +71,7 @@ aprirla in un altro gruppo. Non contiene niente del gruppo, dei suoi iscritti n�
 
 Un `.savnew` diventa una **nuova bozza**, con le sue immagini caricate nel gruppo.
 
-1. Nella home premi [[open-file]], oppure, nella scheda **Newsletter** di un gruppo, **Apri .savnew**. Puoi anche trascinare il file dal dispositivo e rilasciarlo in qualsiasi punto della home.
+1. Nella home premi [[open-file]], oppure, in un gruppo, [[more]] nella barra sopra il nome, poi [[open-file]]. Puoi anche trascinare il file dal dispositivo e rilasciarlo in qualsiasi punto della home.
 2. Scegli il file.
 3. Se l’hai aperto dalla home e puoi scrivere in più gruppi, scegli in quale.
 4. Si apre l’editor: *File aperto: ecco la nuova bozza.*

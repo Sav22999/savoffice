@@ -14,22 +14,21 @@ Templates are starting points for everyone in the group: layout, colours and con
 
 SavNewsletters has 15, ready to use: **Blank**, **Announcement**, **Digest**, **Event**, **Letter**, **Welcome**, **Special offer**, **Monthly update**, **Link roundup**, **Feedback**, **Greetings**, **Product launch**, **Thank you**, **We are hiring** and **Recipe of the month**.
 
-Under each one:
+A press on a card creates a new newsletter from that template at once and opens it in the editor. Next to its name:
 
-- [[icon:plus|Use]] creates a new newsletter from that template at once and opens it in the editor;
-- [[icon:palette|Customise]] makes a copy of it among the group's templates and opens it in the template editor;
-- the star [[icon:star|Star]] adds it to your starred templates: they come first, here and in the **New newsletter** window. The stars are yours, not the group's.
+- the star [[icon:star|Star]] adds it to your starred templates: they come first, here and in the **New newsletter** window. The stars are yours, not the group's;
+- [[more]]: [[icon:plus|Use]] (the same as the press on the card), [[icon:palette|Customise]] (a copy among the group's templates, opened in the template editor) and the star.
 
 ## Create a group template
 
-1. In the **Templates** tab press **New template**.
+1. In the **Templates** tab press [[icon:plus|New template]].
 2. Write the **Name of the template**.
 3. In **Start from** choose a built-in or a group template.
 4. Press [[create]]: the template editor opens.
 
 ## Edit a template
 
-1. Under the group template press [[edit]].
+1. Press [[more]] on the group template, then [[edit]].
 2. Change it like a newsletter (see [The blocks](help:savnewsletters/blocks)): the field on top holds the name of the template instead of the subject.
 3. It saves by itself. Press [[done]] to go back to the templates.
 
@@ -46,7 +45,7 @@ The layout and the content are saved: everyone in the group can start from it.
 
 ## Delete a template
 
-Press [[delete]] under the template and confirm. Whoever created it can delete it, and so can a publisher or a role above. Newsletters made from that template do not change.
+Press [[more]] on the template, then [[delete-forever]], and confirm: templates have no trash. Whoever created it can delete it, and so can a publisher or a role above. Newsletters made from that template do not change.
 
 > [!note]
 > A group can have at most 100 templates.

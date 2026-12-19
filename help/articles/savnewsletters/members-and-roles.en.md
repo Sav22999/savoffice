@@ -18,26 +18,26 @@ A group is run by several people, each with a role. Every role can also do every
 | **Administrator** | sets up the outgoing address, the subscription pages, the terms and the members |
 | **Owner** | created the group: also names the administrators, hands the group over or deletes it |
 
-The same table is at the bottom of the [[icon:user|Members]] tab, with your role highlighted.
+The same table is under **Who can do what** in the [[share]] window of the group, with your role highlighted.
 
 ## Add someone
 
 You need the **Administrator** or **Owner** role.
 
-1. Open the **Members** tab.
-2. In **Add someone by email** write the address.
+1. Open the group and press [[share]] in the bar above its name.
+2. Under **People** write the **Email address**.
 3. Choose the **Role**. Administrators can give up to **Publisher**; the owner also **Administrator**.
-4. Press [[add]] (or [[key:Enter]]).
+4. Press [[share]] next to it (or [[key:Enter]]).
 
-![The Members tab](img:savnewsletters/members-tab "Add someone by email, the list of members and the invitations")
+![The Share window](img:savnewsletters/members-tab "People: the email and the role, the members and the invitations")
 
 - If the person already has a confirmed account, they join at once: **Added to the group**.
-- Otherwise they get an invitation and join as soon as they create an account with that address. Until then they are under **Invitations**; [[icon:x|Cancel invitation]] takes it back.
+- Otherwise they get an invitation and join as soon as they create an account with that address. Until then they are in the list with **Invitation sent**; [[icon:x|Cancel invitation]] takes it back.
 
 ## Change a role or remove someone
 
 1. In the person's row choose the new role from the list: it is saved at once.
-2. To remove them press [[icon:trash|Remove]] and confirm: they will no longer see the group.
+2. To remove them press [[icon:user-x|Remove]] and confirm: they will no longer see the group.
 
 You cannot change your own role. Administrators cannot change the role of other administrators or of the owner.
 
@@ -52,7 +52,7 @@ Only the owner can do it.
 
 ## Leave the group
 
-1. At the bottom of the **Members** tab press **Leave the group**.
+1. In the bar of the group press [[more]], then [[icon:log-out|Leave the group]].
 2. Confirm: you will no longer see the group. An administrator can add you again.
 
 The owner cannot leave: they must hand the group over first.

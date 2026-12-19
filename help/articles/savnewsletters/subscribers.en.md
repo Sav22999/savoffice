@@ -17,7 +17,7 @@ keywords: subscribers, list, contacts, addresses, search, filter, GDPR, erase, l
 
 ## The numbers
 
-On top: **Subscribers** (active), **Awaiting confirmation** and **Unsubscribed**. If the group has several languages, a chart shows how many subscribers each language has.
+Above the tabs of the group: **Subscribers** (active) and **Awaiting confirmation**; the list of statuses shows how many there are in each, **Unsubscribed** too. If the group has several languages, a chart at the top of the tab shows how many subscribers each language has.
 
 ## Search and filter
 

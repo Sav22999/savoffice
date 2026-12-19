@@ -10,8 +10,8 @@ The look is set on two levels: for the whole newsletter and, when needed, for a 
 
 ## The look of the whole newsletter
 
-1. In the editor, if a block is selected, press **Newsletter** at the top of the right panel.
-2. In the **Look** part, adjust:
+1. In the editor press [[icon:palette|Look]] in the rail on the right.
+2. In the **Look of the email** panel adjust:
    - **Main colour**: buttons and links;
    - **Text**: the colour of the text;
    - **Background**: the colour around the newsletter;
@@ -20,14 +20,14 @@ The look is set on two levels: for the whole newsletter and, when needed, for a 
    - **Corners**: from 0 to 28 px, for more or less rounded corners;
    - **Width**: from 480 to 720 px.
 
-![The settings of the newsletter](img:savnewsletters/newsletter-look "Preview text, who receives it and the look of the newsletter")
+![The Look panel](img:savnewsletters/newsletter-look "Colours, typeface, corners and width of the email")
 
 Changes show at once on the page and are saved by themselves.
 
 ## Spacing and style of a block
 
-1. Select the block.
-2. In its panel open **Spacing and style**.
+1. Choose the block on the page: the [[icon:sliders-horizontal|Format]] panel opens.
+2. Open **Spacing and style**.
 3. Adjust:
    - **Spacing**: **Space above**, **Space below** and **Side margins**;
    - **Text** (in blocks with text): **Font** (keep **Like the newsletter** to use the general one), **Size**, **Line height**, **Weight** (**Normal**, **Bold**, **Extra bold**) and the **Text** colour;

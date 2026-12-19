@@ -45,10 +45,11 @@ The [[settings]] tab of a group is seen by **administrators** and the **owner**.
 | Box | What is in it | Where it is explained |
 |---|---|---|
 | **Outgoing address** | the sender, the SMTP server, emails per hour, the test | [Set up the outgoing address](help:savnewsletters/outgoing-address) |
-| **General** | name, address of the pages, short description, languages of the subscribers, timezone | [Create and manage a group](help:savnewsletters/create-group) |
-| **Subscription page and widget** | texts, look, logo, typeface and preview of the page and the widget | [Subscription page and widget](help:savnewsletters/subscription-page-and-widget) |
+| **Subscription page and widget** | texts, look, logo, typeface and preview of the page | [Subscription page and widget](help:savnewsletters/subscription-page-and-widget) |
+| **Widget for your website** | the code to paste on your website | [Subscription page and widget](help:savnewsletters/subscription-page-and-widget) |
 | **Terms of the group** | the terms shown on the subscription page, with their own checkbox | [Subscription page and widget](help:savnewsletters/subscription-page-and-widget) |
-| **Danger zone** | **Delete the group**, only for the owner | [Create and manage a group](help:savnewsletters/create-group) |
+
+The name, the address of the pages, the description, the languages and the timezone are in [[edit]], in the bar above the name of the group; leaving and deleting the group are in [[more]] (see [Create and manage a group](help:savnewsletters/create-group)).
 
 > [!warning]
 > Changing the **Address of the pages** breaks the links and widgets already published.

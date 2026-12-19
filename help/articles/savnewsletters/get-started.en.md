@@ -20,7 +20,7 @@ SavNewsletters is for writing, approving and sending newsletters as a team. The 
 ## From the first visit to the first sending
 
 1. Sign in with your SavOffice account: it is the same for every app (see [Sign in](help:savoffice/sign-in)). If you create a new account, open the confirmation link you receive by email: it works for 48 hours.
-2. Press [[new]] in the side menu and create your first group: [Create a group](help:savnewsletters/create-group).
+2. Press [[icon:plus|New group]] in the side menu and create your first group: [Create a group](help:savnewsletters/create-group).
 3. Set up the group's **Outgoing address**: until it is there, nothing leaves and the subscription page stays closed. See [Set up the outgoing address](help:savnewsletters/outgoing-address).
 4. Press **New newsletter**, write the subject, choose a template and press **Start writing**: [Write a newsletter](help:savnewsletters/write-newsletter).
 5. When it is ready, press **Propose for approval** (or **Schedule**, if you are a publisher) and choose a date and time: [Propose, approve and schedule](help:savnewsletters/approval-and-scheduling).

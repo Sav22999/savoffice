@@ -22,6 +22,7 @@ import {
     check as checkbox,
     clone,
     confirmDialog,
+    drop,
     ico,
     icon,
     failToast,
@@ -308,7 +309,7 @@ export function previewDialog(html, title) {
  * The editor. With nl it edits a newsletter; with tpl ({id, name, doc}; id 0 = new) it edits a template of the group:
  * the title field is the template's name, it saves to tpl.save and has no sending actions.
  */
-export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
+export function editorView(root, {group, nl, tpl, role, onBack, onChange, frame = () => []}) {
     const isTpl = !!tpl;
     const narrow = () => matchMedia('(max-width: 900px)').matches; // a phone: no customising of the bars, as in the other apps
     if (isTpl) nl = {id: 0, rev: 0, subject: tpl.name, preheader: '', lang: '', doc: tpl.doc};
@@ -555,6 +556,8 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
         if (E.selected === id) return;
         E.selected = id;
         R.mail.querySelectorAll('.ed-block').forEach((el) => el.classList.toggle('sel', el.dataset.id === id));
+        // a block chosen on the page shows its settings (Format); one just added from Elements keeps Elements open (insert())
+        if (id && !narrow()) E.panel = 'format';
         drawInspector();
     }
 
@@ -589,8 +592,8 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
     R.undoBtn = iconBtn('undo', t('undo'), undo, '.hist');
     R.redoBtn = iconBtn('redo-2', t('redo'), redo, '.hist');
     const canSchedule = atLeast(role, 'publisher');
-    const discard = isTpl ? null : iconBtn('trash', t('delete_draft'), async () => {
-        if (!(await confirmDialog(t('delete_nl_title'), t('delete_nl_text_named', {subject: E.subject || t('untitled')}), t('delete'), true))) return;
+    const discard = isTpl ? null : iconBtn('trash-2', t('delete_draft'), async () => {
+        if (!(await confirmDialog(t('delete_nl_title'), t('delete_nl_text_named', {subject: E.subject || t('untitled')}), t('delete_forever'), true))) return;
         clearTimeout(E.timer);
         E.stopped = true;
         try {
@@ -611,7 +614,7 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
         h('sav-menu-item', {value: 'file'}, icon('download', {slot: 'prefix'}), t('download_savnew')),
         narrow() || !window.SavOffice?.bars ? null : h('sav-menu-item', {value: 'bar'}, icon('settings-2', {slot: 'prefix'}), window.SavOffice.bars.menuLabel()),
         h('sav-divider'),
-        h('sav-menu-item', {value: 'delete', variant: 'danger'}, icon('trash', {slot: 'prefix'}), t('delete_draft')));
+        h('sav-menu-item', {value: 'delete', variant: 'danger'}, icon('trash-2', {slot: 'prefix'}), t('delete_draft')));
     if (moreMenu) moreMenu.addEventListener('sav-select', (ev) => {
         const v = ev.detail.value;
         setTimeout(() => (v === 'test' ? sendTest() : v === 'tpl' ? saveTemplate() : v === 'file' ? downloadFile() : v === 'bar' ? toolsDialog() : discard.click()), 20);
@@ -620,16 +623,19 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
         h('sav-button', {slot: 'trigger', icon: 'ellipsis-vertical', label: t('more'), title: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true}),
         h('sav-menu-item', {value: 'bar'}, icon('settings-2', {slot: 'prefix'}), window.SavOffice.bars.menuLabel())) : null;
     if (tplMore) tplMore.addEventListener('sav-select', () => setTimeout(toolsDialog, 20));
-    const actions = isTpl ? h('div.ed-actions', R.undoBtn, R.redoBtn, previewBtn, tplMore,
-        primary(t('done'), {
-            icon: 'check', size: 'sm', onclick: async () => {
+    // the actions, then ⋮, the apps of SavOffice (with ⌘) and the account, as on the right of every editor of the suite
+    const frameEls = () => frame().map((x) => { x.classList.add('eframe'); return x; });
+    const actions = isTpl ? h('div.ed-actions', R.undoBtn, R.redoBtn, previewBtn,
+        primary(h('span.lbl', t('done')), {
+            icon: 'check', size: 'sm', label: t('done'), onclick: async () => {
                 if (await save() !== false || !E.dirty) onBack();
             }
-        })) : h('div.ed-actions',
-        R.undoBtn, R.redoBtn, previewBtn, moreMenu,
-        primary(h('span', t(canSchedule ? 'schedule' : 'propose')), {icon: canSchedule ? 'calendar' : 'send', size: 'sm', onclick: submit}));
+        }), tplMore, ...frameEls()) : h('div.ed-actions',
+        R.undoBtn, R.redoBtn, previewBtn,
+        primary(h('span.lbl', t(canSchedule ? 'schedule' : 'propose')), {icon: canSchedule ? 'calendar' : 'send', size: 'sm', label: t(canSchedule ? 'schedule' : 'propose'), onclick: submit}), moreMenu, ...frameEls());
 
-    R.palette = h('aside.ed-palette', h('h3', t('blocks')), h('p.muted.small.hide-sm', t('blocks_hint')), h('div.palette-grid', BLOCKS.map((type) => {
+    // Elements: the blocks to drag onto the page or to press (after the one chosen), as the tiles of Elements of SavDocuments
+    R.palette = h('div.ed-palette', h('p.muted.small.hide-sm', t('blocks_hint')), h('div.palette-grid', BLOCKS.map((type) => {
         const item = h('button.palette-item', {
             type: 'button',
             draggable: 'true',
@@ -654,20 +660,44 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
     R.canvas = h('div.ed-canvas', R.mail);
     R.drop = h('div.drop-line');
     R.stage = h('div.ed-stage', R.canvas);
-    R.inspector = h('aside.ed-inspector');
-    R.tabs = h('sav-radio-group.ed-mobile-tabs.show-sm', {appearance: 'buttons', size: 'sm', value: 'page', 'aria-label': t('page')},
-        h('sav-radio', {value: 'page'}, icon('eye'), ' ', t('page')),
-        h('sav-radio', {value: 'blocks'}, icon('plus'), ' ', t('blocks')),
-        h('sav-radio', {value: 'settings'}, icon('settings'), ' ', t('settings')));
-    R.tabs.addEventListener('change', () => mobileTab(R.tabs.value));
+    // a press on the page outside the blocks lets the chosen one go
+    R.stage.addEventListener('click', (ev) => {
+        if (!ev.target.closest('.ed-block, .ed-footer')) selectBlock(null);
+    });
+    /*
+     * The panels, as in SavDocuments and SavForms: a rail on the right with one short word each (the panel keeps the full
+     * title and a close button). Details: the line after the subject and who receives it; Elements: the blocks; Format: the
+     * settings of the block chosen; Look: colours, typeface, corners, width. A template has no Details. On phones and
+     * tablets (up to 900px) the same panels are the bar at the bottom, each one in place of the page.
+     */
+    const PANELS = [isTpl ? null : ['details', 'info', 'p_details', 'p_details_t'], ['elements', 'shapes', 'p_elements', 'blocks'],
+        ['format', 'sliders-horizontal', 'p_format', 'p_format_t'], ['look', 'palette', 'p_look', 'p_look_t']].filter(Boolean);
+    E.panel = narrow() ? '' : 'elements';
+    R.inspector = h('aside.epanel');
+    R.rail = h('sav-bottom-nav.rail', {label: t('panels')});
+    R.rail.addEventListener('sav-select', (ev) => {
+        ev.stopPropagation();
+        const v = ev.detail.value;
+        if (narrow()) return mobileTab(v);
+        E.panel = E.panel === v ? '' : v;
+        drawInspector();
+    });
+    R.tabs = h('sav-bottom-nav.ed-mobile-tabs.show-sm', {label: t('panels')});
+    R.tabs.addEventListener('sav-select', (ev) => {
+        ev.stopPropagation();
+        mobileTab(ev.detail.value);
+    });
+    R.main = h('div.ed-main', R.stage, R.inspector, R.rail);
     const shell = h('div.editor', {'data-mobile': 'page'},
         h('header.ed-bar', back, h('div.ed-title', R.subject, R.state), actions),
-        h('div.ed-main', R.palette, R.stage, R.inspector), R.tabs);
+        R.main, R.tabs);
     put(root, shell);
 
+    /** Phones and tablets: the page or one panel, from the bar at the bottom. */
     function mobileTab(tab) {
         shell.dataset.mobile = tab;
-        if (R.tabs.value !== tab) R.tabs.value = tab;
+        E.panel = tab === 'page' ? '' : tab;
+        drawInspector();
     }
 
     // ---- drag and drop: new blocks from the palette, existing ones by their grip; onto the page or into a column.
@@ -737,6 +767,14 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
         if (mod && ev.key.toLowerCase() === 's') {
             ev.preventDefault();
             save();
+        }
+        // the block chosen: Delete (or Backspace) removes it, Escape lets it go; never while writing, never over a window
+        const writing = ev.target.closest && ev.target.closest('[contenteditable], input, textarea, sav-input, sav-textarea, sav-select, sav-color-picker, sav-range');
+        if (!mod && !writing && E.selected && !document.querySelector('sav-dialog[open]')) {
+            if (ev.key === 'Delete' || ev.key === 'Backspace') {
+                ev.preventDefault();
+                remove(E.selected);
+            } else if (ev.key === 'Escape') selectBlock(null);
         }
     });
 
@@ -811,16 +849,6 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
         const tools = h('div.blk-tools',
             h('span.blk-grip', {title: t('drag'), 'aria-label': t('drag')}, icon('grip')),
             h('span.blk-name', t('block_' + b.type)),
-            iconBtn('up', t('move_up'), (ev) => {
-                ev.stopPropagation();
-                const r = locate(b.id);
-                if (r.i > 0) move(b.id, r.i - 1);
-            }),
-            iconBtn('down', t('move_down'), (ev) => {
-                ev.stopPropagation();
-                const r = locate(b.id);
-                if (r.i < r.list.length - 1) move(b.id, r.i + 2);
-            }),
             iconBtn('dup', t('duplicate'), (ev) => {
                 ev.stopPropagation();
                 duplicate(b.id);
@@ -828,7 +856,11 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
             iconBtn('trash', t('delete'), (ev) => {
                 ev.stopPropagation();
                 remove(b.id);
-            }));
+            }),
+            // as the question cards of SavForms: Duplicate and Delete, then ⋮ with moving it
+            drop(h('sav-button', {icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true}), [
+                ['up', t('move_up'), () => { const r = locate(b.id); if (r && r.i > 0) move(b.id, r.i - 1); }],
+                ['down', t('move_down'), () => { const r = locate(b.id); if (r && r.i < r.list.length - 1) move(b.id, r.i + 2); }]]));
         const el = h('div.ed-block.blk-' + cssType(b.type) + (E.selected === b.id ? '.sel' : ''), {
             'data-id': b.id,
             onclick: (ev) => {
@@ -1019,9 +1051,28 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
         if (p) put(p, h('strong', group.fromName || group.name), h('span', E.subject || t('subject_ph')), h('span.muted', E.preheader || t('preheader_ph')));
     }
 
+    /** The panel open (and the rail, and on phones the bar at the bottom), drawn again after any change of what it shows. */
     function drawInspector() {
+        const mobile = narrow(), page = shell.dataset.mobile === 'page';
+        const show = mobile ? (page ? '' : E.panel) : E.panel;
+        R.main.classList.toggle('has-panel', !!show);
+        const items = (cur) => PANELS.map(([k, ic, l]) => h('sav-bottom-nav-item', {label: t(l), icon: ic, value: k, current: cur === k || null}));
+        put(R.rail, items(E.panel));
+        put(R.tabs, h('sav-bottom-nav-item', {label: t('page'), icon: 'file-text', value: 'page', current: page || null}), items(page ? '' : E.panel));
+        if (!show) return put(R.inspector);
+        const [, , , title] = PANELS.find((x) => x[0] === show);
+        const body = show === 'details' ? docDetails() : show === 'elements' ? R.palette : show === 'look' ? lookPanel() : blockFormat();
+        put(R.inspector, h('div.phead', h('h2', t(title)), mobile ? null : iconBtn('x', t('close'), () => {
+            E.panel = '';
+            drawInspector();
+        })), h('div.pbody', body));
+        if (show === 'details') drawInspectorHead();
+    }
+
+    /** Format: the settings of the block chosen (or how to choose one). */
+    function blockFormat() {
         const b = find(E.selected);
-        if (!b) return put(R.inspector, docSettings());
+        if (!b) return h('sav-empty-state', {icon: 'mouse-pointer-click', heading: t('format_none'), text: t('format_none_t'), size: 'sm'});
         const prop = (label, node) => field(label, node);
         const set = (key, val, redraw = true) => {
             b[key] = val;
@@ -1283,12 +1334,10 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
                 break;
             }
         }
-        put(R.inspector,
-            h('div.insp-head', btn(t(isTpl ? 'template_settings' : 'newsletter_settings'), {icon: 'back', size: 'sm', appearance: 'ghost', onclick: () => selectBlock(null)}),
-                h('h3', icon(b.type), t('block_' + b.type))),
+        return [h('div.fmt-name', icon(b.type), h('b', t('block_' + b.type))),
             h('div.insp-body', items, styleSection(b)),
             h('div.insp-foot', btn(t('duplicate'), {icon: 'dup', size: 'sm', onclick: () => duplicate(b.id)}),
-                btn(t('delete'), {icon: 'trash', size: 'sm', variant: 'danger', appearance: 'outline', onclick: () => remove(b.id)})));
+                btn(t('delete'), {icon: 'trash', size: 'sm', variant: 'danger', appearance: 'outline', onclick: () => remove(b.id)}))];
     }
 
     /** A slider whose label shows its value. */
@@ -1342,7 +1391,31 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
         return box;
     }
 
-    function docSettings() {
+    /** Details: how the email shows in an inbox, the line after the subject, who receives it. */
+    function docDetails() {
+        const langs = group.langs;
+        return h('div.insp-body',
+            h('div.inbox-preview'),
+            field(t('preheader'), input({
+                value: E.preheader,
+                maxlength: 200,
+                placeholder: t('preheader_ph'),
+                oninput: (ev) => {
+                    E.preheader = ev.target.value;
+                    changed();
+                    drawInspectorHead();
+                }
+            }), t('preheader_hint')),
+            langs.length > 1 ? field(t('audience'), select([['', t('all_langs')], ...langs.map((l) => [l, LANG_NAMES[l] || l])], E.lang, {
+                onchange: (ev) => {
+                    E.lang = ev.target.value;
+                    changed();
+                }
+            }), t('audience_hint')) : null);
+    }
+
+    /** Look: the colours, the typeface, the corners and the width of the whole email (the panel already says «Look»). */
+    function lookPanel() {
         const th = E.doc.theme;
         const setTheme = (k, v) => {
             th[k] = v;
@@ -1355,36 +1428,16 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange}) {
                 foot.style.color = th.text;
             }
         };
-        const langs = group.langs;
-        return [
-            h('div.insp-head', h('h3', icon('settings'), t(isTpl ? 'template_settings' : 'newsletter_settings'))),
-            h('div.insp-body',
-                isTpl ? h('p.muted.small', t('template_mode_hint')) : h('div.inbox-preview'),
-                isTpl ? null : field(t('preheader'), input({
-                    value: E.preheader,
-                    maxlength: 200,
-                    placeholder: t('preheader_ph'),
-                    oninput: (ev) => {
-                        E.preheader = ev.target.value;
-                        changed();
-                        drawInspectorHead();
-                    }
-                }), t('preheader_hint')),
-                !isTpl && langs.length > 1 ? field(t('audience'), select([['', t('all_langs')], ...langs.map((l) => [l, LANG_NAMES[l] || l])], E.lang, {
-                    onchange: (ev) => {
-                        E.lang = ev.target.value;
-                        changed();
-                    }
-                }), t('audience_hint')) : null,
-                h('sav-label', {appearance: 'plain', case: 'normal', variant: 'neutral'}, icon('palette'), ' ', t('look')),
-                field(t('accent'), colorPick(th.accent, (v) => setTheme('accent', v), false, null, 'accent', PRESET_COLORS)),
-                h('div.grid2', field(t('text_color'), colorPick(th.text, (v) => setTheme('text', v))), field(t('background'), colorPick(th.bg, (v) => setTheme('bg', v)))),
-                field(t('page_color'), colorPick(th.card, (v) => setTheme('card', v))),
-                field(t('font'), select(Object.entries(FONT_NAMES), th.font, {onchange: (ev) => setTheme('font', ev.target.value)}), t('font_hint')),
-                labelled(t('corners'), 'px', 0, 28, 2, th.radius, (v) => setTheme('radius', v)),
-                labelled(t('page_width'), 'px', 480, 720, 20, th.width, (v) => setTheme('width', v)),
-                h('p.muted.small', t('footer_note'))),
-        ];
+        return h('div.insp-body',
+            isTpl ? h('p.muted.small', t('template_mode_hint')) : null,
+            field(t('accent'), colorPick(th.accent, (v) => setTheme('accent', v), false, null, 'accent', PRESET_COLORS)),
+            field(t('text_color'), colorPick(th.text, (v) => setTheme('text', v))),
+            field(t('background'), colorPick(th.bg, (v) => setTheme('bg', v))),
+            field(t('page_color'), colorPick(th.card, (v) => setTheme('card', v))),
+            field(t('font'), select(Object.entries(FONT_NAMES), th.font, {onchange: (ev) => setTheme('font', ev.target.value)}), t('font_hint')),
+            labelled(t('corners'), 'px', 0, 28, 2, th.radius, (v) => setTheme('radius', v)),
+            labelled(t('page_width'), 'px', 480, 720, 20, th.width, (v) => setTheme('width', v)),
+            h('p.muted.small', t('footer_note')));
     }
 
     /** A choice among a few (sav-radio-group as buttons): [[value, icon, label]]; the values keep their type. */

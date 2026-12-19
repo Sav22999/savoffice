@@ -6,29 +6,29 @@ order: 20
 keywords: blocchi, titolo, testo, immagine, pulsante, colonne, scheda, citazione, separatore, spazio, social, drag and drop
 ---
 
-Una newsletter è una pila di blocchi. Li trovi nel pannello **Blocchi**, a sinistra nell'editor (sul telefono, premi **Blocchi** in basso).
+Una newsletter è una pila di blocchi. Li trovi nel pannello [[icon:shapes|Elementi]], dalla barra a destra nell'editor (sul telefono, premi **Elementi** in basso).
 
 ## Aggiungere un blocco
 
 - **Trascinalo** sulla pagina: una linea mostra dove andrà.
-- Oppure **toccalo**: viene aggiunto sotto il blocco selezionato (o in fondo, se non ne hai selezionato nessuno).
+- Oppure **premilo**: viene aggiunto sotto il blocco scelto (o in fondo, se non ne hai selezionato nessuno).
 
-Il blocco nuovo resta selezionato e a destra compaiono le sue impostazioni.
+Il blocco nuovo resta scelto ed **Elementi** resta aperto, per aggiungere il successivo. Scegliendo un blocco sulla pagina, le sue impostazioni si aprono nel pannello [[icon:sliders-horizontal|Formato]].
 
 ## Spostare, duplicare ed eliminare
 
 Passando su un blocco compare la sua piccola barra:
 
-[[bar:icon:grip-vertical,move-up,move-down,icon:copy-plus,delete]]
+[[bar:icon:grip-vertical,icon:copy-plus,delete,more]]
 
 - [[icon:grip-vertical|Trascina per spostare]]: tieni premuta la maniglia e trascina il blocco in un altro punto, anche dentro una colonna.
-- [[move-up]] e [[move-down]].
 - [[icon:copy-plus|Duplica]] crea una copia subito sotto.
-- [[delete]] lo toglie (con [[undo]] torna indietro).
+- [[delete]] lo toglie (con [[undo]] torna indietro); lo stesso fa [[key:Delete]] quando il blocco è scelto.
+- [[more]]: [[move-up]] e [[move-down]].
 
-Le stesse azioni sono nel clic destro sul blocco (sul telefono, tieni premuto) e in fondo al pannello delle impostazioni del blocco.
+Le stesse azioni sono nel clic destro sul blocco (sul telefono, tieni premuto) e in fondo al pannello **Formato**.
 
-![Un blocco selezionato](img:savnewsletters/block-tools "Un’immagine selezionata: la sua barra sopra il blocco e le sue impostazioni a destra")
+![Un blocco selezionato](img:savnewsletters/block-tools "Un’immagine scelta: la sua barra sopra il blocco e il pannello Formato a destra")
 
 ## I blocchi uno per uno
 
@@ -62,7 +62,7 @@ Ogni blocco, tranne **Spazio**, ha anche **Spaziatura e stile**: vedi [L'aspetto
 ## Le colonne
 
 1. Aggiungi il blocco **Colonne** e scegli **2** o **3** colonne e le **Larghezze**.
-2. Trascina i blocchi dentro ogni colonna. Oppure tocca una colonna e poi un blocco a sinistra: viene aggiunto lì.
+2. Trascina i blocchi dentro ogni colonna. Oppure premi una colonna e poi un blocco in **Elementi**: viene aggiunto lì.
 3. Lascia attivo **Una sotto l'altra sui telefoni** perché sui telefoni le colonne si impilino.
 
 Dentro una colonna non possono stare altre **Colonne** né **Immagine + testo**. Se riduci il numero di colonne, i blocchi della colonna tolta passano nell'ultima rimasta.

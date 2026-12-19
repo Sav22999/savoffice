@@ -22,6 +22,8 @@ Funzionano mentre modifichi una newsletter o un modello.
 | [[key:Mod+Shift+Z]] | **Ripeti** ciò che hai annullato |
 | [[key:Mod+B]] · [[key:Mod+I]] | in un blocco di testo: **grassetto** e *corsivo* sulle parole selezionate |
 | [[key:Enter]] | in un blocco di testo: un nuovo paragrafo; in un titolo o in un pulsante non fa nulla, perché restano su una riga |
+| [[key:Delete]] | elimina il blocco scelto (fuori dal suo testo); [[key:Mod+Z]] lo riporta |
+| [[key:Esc]] | lascia il blocco scelto |
 
 > [!tip]
 > Quando il cursore è dentro un testo, [[key:Mod+Z]] annulla ciò che hai scritto lì, come in qualsiasi casella di
@@ -29,6 +31,15 @@ Funzionano mentre modifichi una newsletter o un modello.
 > un blocco aggiunto, spostato o eliminato.
 
 Vedi [Scrivere una newsletter](help:savnewsletters/write-newsletter) e [Formattare il testo](help:savnewsletters/format-text).
+
+## In un gruppo
+
+Funzionano nella pagina di un gruppo, quando non stai scrivendo in un campo.
+
+| Tasti | Cosa fa |
+|---|---|
+| [[key:Alt+Shift+N]] | **Nuova newsletter** (dai moderatori in su) |
+| [[key:1]] · [[key:2]] · [[key:3]] · [[key:4]] | le schede del gruppo, nel loro ordine |
 
 ## Ovunque nell’app
 

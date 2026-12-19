@@ -24,7 +24,7 @@ Le newsletter contengono anche le intestazioni che app come Gmail o Mail usano p
 
 ## Senza una newsletter a portata di mano
 
-Chi non ha più un'email del gruppo usa la **Pagina di disiscrizione**: il link è nella scheda [[icon:code|Link e widget]], da mettere per esempio sul tuo sito.
+Chi non ha più un'email del gruppo usa la **Pagina di disiscrizione**: il link è nella finestra [[share]] del gruppo, con [[copy-link]], da mettere per esempio sul tuo sito.
 
 1. La persona scrive il suo indirizzo (e, se vuole, un motivo) e preme **Disiscriviti**.
 2. Se l'indirizzo è iscritto, riceve un link per confermare. Così nessuno può disiscrivere qualcun altro.

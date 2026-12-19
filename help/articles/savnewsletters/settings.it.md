@@ -45,10 +45,11 @@ La scheda [[settings]] di un gruppo la vedono gli **amministratori** e il **prop
 | Riquadro | Cosa c’è | Dove è spiegato |
 |---|---|---|
 | **Indirizzo di uscita** | il mittente, il server SMTP, email all’ora, la prova | [Configurare l'indirizzo di uscita](help:savnewsletters/outgoing-address) |
-| **Generale** | nome, indirizzo delle pagine, breve descrizione, lingue degli iscritti, fuso orario | [Creare e gestire un gruppo](help:savnewsletters/create-group) |
-| **Pagina di iscrizione e widget** | testi, aspetto, logo, carattere e anteprima della pagina e del widget | [Pagina di iscrizione e widget](help:savnewsletters/subscription-page-and-widget) |
+| **Pagina di iscrizione e widget** | testi, aspetto, logo, carattere e anteprima della pagina | [Pagina di iscrizione e widget](help:savnewsletters/subscription-page-and-widget) |
+| **Widget per il tuo sito** | il codice da incollare sul tuo sito | [Pagina di iscrizione e widget](help:savnewsletters/subscription-page-and-widget) |
 | **Condizioni del gruppo** | le condizioni mostrate nella pagina di iscrizione, con una propria casella | [Pagina di iscrizione e widget](help:savnewsletters/subscription-page-and-widget) |
-| **Zona pericolosa** | **Elimina il gruppo**, solo per il proprietario | [Creare e gestire un gruppo](help:savnewsletters/create-group) |
+
+Nome, indirizzo delle pagine, descrizione, lingue e fuso orario sono in [[edit]], nella barra sopra il nome del gruppo; lasciare ed eliminare il gruppo sono in [[more]] (vedi [Creare e gestire un gruppo](help:savnewsletters/create-group)).
 
 > [!warning]
 > Cambiare l’**Indirizzo delle pagine** fa smettere di funzionare i link e i widget già pubblicati.

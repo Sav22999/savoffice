@@ -17,7 +17,7 @@ La scheda [[icon:users|Iscritti]] la vedono i **Publisher** e i ruoli superiori.
 
 ## I numeri
 
-In cima: **Iscritti** (attivi), **Da confermare** e **Disiscritti**. Se il gruppo ha più lingue, un grafico mostra quanti iscritti ha ogni lingua.
+Sopra le schede del gruppo: **Iscritti** (attivi) e **Da confermare**; l'elenco degli stati mostra quanti ce ne sono in ciascuno, anche **Disiscritti**. Se il gruppo ha più lingue, un grafico in cima alla scheda mostra quanti iscritti ha ogni lingua.
 
 ## Cercare e filtrare
 

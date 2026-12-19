@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.25';
+export const VERSION = '1.2.26';
 
 export const CHANGES = [
+  {
+    v: '1.2.26', date: '2026-12-19', items: [
+      ['Groups as in SavSplits: Edit, Share (people and subscription links, as in SavDocuments), New newsletter and ⋮ above the title, numbers on top, four tabs; the editor has a rail of panels (Details, Elements, Format, Look) as in SavForms; star and ⋮ on template cards; Delete forever for what has no trash', 'Gruppi come in SavSplits: Modifica, Condividi (persone e link di iscrizione, come in SavDocuments), Nuova newsletter e ⋮ sopra il titolo, numeri in alto, quattro schede; l\'editor ha la barra dei pannelli (Dettagli, Elementi, Formato, Aspetto) come in SavForms; stella e ⋮ sulle schede dei modelli; Elimina per sempre per ciò che non ha cestino'],
+    ],
+  },
   {
     v: '1.2.25', date: '2026-12-19', items: [
       ['No more Back button in What\'s new: the logo takes you home', 'Niente più pulsante Indietro in Novità: alla home ci porta il logo'],

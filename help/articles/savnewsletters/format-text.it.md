@@ -6,11 +6,11 @@ order: 30
 keywords: grassetto, corsivo, sottolineato, barrato, link, elenco, incollare, formattazione, barra
 ---
 
-Nei blocchi **Testo**, **Scheda** e **Immagine + testo** scrivi direttamente sulla pagina e formatti le parole con la barra **Formattazione**, nel pannello delle impostazioni del blocco.
+Nei blocchi **Testo**, **Scheda** e **Immagine + testo** scrivi direttamente sulla pagina e formatti le parole con la barra **Formattazione**, nel pannello [[icon:sliders-horizontal|Formato]].
 
 ## Formattare
 
-1. Fai clic nel testo del blocco: a destra compaiono le sue impostazioni.
+1. Fai clic nel testo del blocco: a destra si apre il pannello **Formato**.
 2. Seleziona le parole.
 3. Premi un pulsante della barra **Formattazione**:
 

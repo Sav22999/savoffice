@@ -71,7 +71,7 @@ another group. Nothing about the group, its subscribers or the sending travels i
 
 A `.savnew` becomes a **new draft**, with its pictures uploaded to the group.
 
-1. On the home press [[open-file]], or, in the **Newsletters** tab of a group, **Open .savnew**. You can also drag the file from your device and drop it anywhere on the home.
+1. On the home press [[open-file]], or, in a group, [[more]] in the bar above its name, then [[open-file]]. You can also drag the file from your device and drop it anywhere on the home.
 2. Choose the file.
 3. If you opened it from the home and you can write in several groups, choose which one.
 4. The editor opens: *File opened: here is the new draft.*
