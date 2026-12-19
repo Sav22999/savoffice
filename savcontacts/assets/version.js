@@ -1,7 +1,12 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.13';
+export const VERSION = '1.3.14';
 
 export const CHANGES = [
+  {
+    v: '1.3.14', date: '2026-12-19', items: [
+      ['Next to the birthday of a contact, “Plan a party” opens SavInvites with a birthday party on that day', 'Accanto al compleanno di un contatto, «Organizza una festa» apre SavInvites con una festa di compleanno per quel giorno'],
+    ],
+  },
   {
     v: '1.3.13', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavContacts (Settings › SavContacts: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavContacts (Impostazioni › SavContacts: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],

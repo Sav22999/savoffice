@@ -335,7 +335,9 @@ function build(root, view, key) {
       sec(t('phones'), c.phones.map((x) => field(x.label === 'mobile' ? 'smartphone' : 'phone', labelText(x.label), x.value, 'tel:' + x.value.replace(/[^\d+]/g, '')))),
       sec(t('addresses'), c.addresses.map((a) => { const text = [a.street, [a.code, a.city, a.region].filter(Boolean).join(' '), a.country].filter(Boolean).join('\n'); return field('map-pin', labelText(a.label), text, null, [iconBtn('external-link', t('open_map'), () => window.open('https://www.openstreetmap.org/search?query=' + enc(text.replace(/\n/g, ', ')), '_blank', 'noopener'))]); })),
       sec(t('urls'), c.urls.map((x) => field('globe', labelText(x.label), x.value, /^https?:\/\//i.test(x.value) ? x.value : null))),
-      c.birthday ? sec(t('birthday'), [field('cake', [nb?.age ? t('turns', { n: nb.age }) : '', daysText(nb?.days ?? 99)].filter(Boolean).join(' · '), birthdayText(c), null)]) : null,
+      c.birthday ? sec(t('birthday'), [field('cake', [nb?.age ? t('turns', { n: nb.age }) : '', daysText(nb?.days ?? 99)].filter(Boolean).join(' · '), birthdayText(c), null,
+        // the next birthday as a party of SavInvites, ready to create
+        inTrash || !nb ? [] : [iconBtn('party-popper', t('plan_party'), () => window.open('../savinvites/#/new?' + new URLSearchParams({ kind: 'birthday', title: t('party_for', { n: c.nickname || c.first || fullName(c) }), day: `${nb.date.getFullYear()}-${String(nb.date.getMonth() + 1).padStart(2, '0')}-${String(nb.date.getDate()).padStart(2, '0')}`, from: 'savcontacts' }), '_blank', 'noopener'))])]) : null,
       c.notes ? h('section.csec', h('h3', t('notes')), h('div.cnotes', c.notes)) : null,
       inTrash ? null : photosBox(c),
       c.extra ? h('section.csec', h('h3', t('extra_fields')), h('p.muted.small', t('extra_fields_t')), otherBox(c)) : null,

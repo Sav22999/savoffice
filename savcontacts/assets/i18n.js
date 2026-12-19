@@ -1,5 +1,6 @@
 /** Texts of the app, in English and Italian: the ones shared with the other apps of SavOffice (accounts, settings), then the address book. */
 const T = {
+  plan_party: ['Plan a party in SavInvites', 'Organizza una festa in SavInvites'], party_for: ['{n}’s party', 'Festa di {n}'],
   // general
   write_email: ['Write an email', 'Scrivi un’email'],
   cancel: ['Cancel', 'Annulla'], close: ['Close', 'Chiudi'], save: ['Save', 'Salva'], delete: ['Delete', 'Elimina'], create: ['Create', 'Crea'], add: ['Add', 'Aggiungi'], ok: ['OK', 'OK'],
