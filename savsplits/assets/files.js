@@ -22,7 +22,13 @@ export function savsplOf(G) {
     expenses: G.expenses.slice().reverse().map((e) => ({ kind: e.kind, title: e.title, category: e.category, day: e.day, amount: e.amount, currency: e.currency, rate: e.rate, payers: e.payers, split: e.split, notes: e.notes, repeat: e.repeat, repeatNext: e.repeatNext, by: e.by })),
   };
 }
-export const saveSavspl = (G) => download(new Blob([JSON.stringify(savsplOf(G), null, 1)], { type: MIME }), safe(G.group.name) + '.savspl');
+/** The .savspl of a group as a file: {blob, name}, for its download and for SavDrive (SavOffice.exporter). */
+export const savsplFile = (G) => ({ blob: new Blob([JSON.stringify(savsplOf(G), null, 1)], { type: MIME }), name: safe(G.group.name) + '.savspl' });
+export const saveSavspl = (G) => { const f = savsplFile(G); download(f.blob, f.name); };
+/** The .savspl of a group by its id: the group open as it is now, any other one as the server has it. */
+export async function makeFile(id) {
+  return savsplFile(S.G?.group.id === id ? S.G : await api('splits.group', undefined, { id }));
+}
 
 /** One row per expense, then what each person paid and owes in it (in the currency of the group). */
 export function saveCsv(G) {
@@ -47,8 +53,9 @@ export async function openFile(file) {
   if (data?.format !== 'savspl') throw Object.assign(new Error(), { code: 'file_invalid' });
   const r = await api('splits.import', { data });
   toast(t('opened_group', { n: r.group.name, x: r.expenses.length }), 'success');
+  // the group this file became: a file of SavDrive is linked to it when the group opens (group.js: SavOffice.exporter)
+  S.fromFile = { id: r.group.id, file };
   go('#/g/' + r.group.id + '/people');
-  window.SavOffice?.driveOpened?.(r.group.id, '#/g/' + r.group.id + '/people'); // a file of SavDrive opened again: this group, not another
 }
 
 export function openFileDialog() {

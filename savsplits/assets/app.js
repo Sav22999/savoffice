@@ -63,6 +63,8 @@ async function route() {
   leave?.();
   leave = null;
   commands(); // the search of actions (⌘J / Ctrl+J): the screen adds its own
+  // SavDrive: only a group of the account open is a document to save there (group.js: driveGroup)
+  if (S.driveGroup && !(a === 'g' && b === S.driveGroup)) { S.driveGroup = null; window.SavOffice?.exporter?.(null); }
   document.querySelectorAll('sav-dialog, sav-drawer').forEach((d) => d.hide?.());
   document.title = 'SavSplits';
   try {

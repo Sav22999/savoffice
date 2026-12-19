@@ -1,7 +1,13 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.20';
+export const VERSION = '1.4.21';
 
 export const CHANGES = [
+  {
+    v: '1.4.21', date: '2026-12-19', items: [
+      ['«Save a copy in SavDrive» in the ⋮ menu of a group and in ⌘J: the group goes into SavDrive as a .savspl file', '«Salva una copia in SavDrive» nel menu ⋮ di un gruppo e in ⌘J: il gruppo va in SavDrive come file .savspl'],
+      ['A group opened from a file of SavDrive saves its changes back into that file on its own (the cloud next to the grid of the apps saves now), and the file opened again opens the same group', 'Un gruppo aperto da un file di SavDrive salva da solo le modifiche in quel file (la nuvola accanto alla griglia delle app salva subito), e il file riaperto apre lo stesso gruppo'],
+    ],
+  },
   {
     v: '1.4.20', date: '2026-12-19', items: [
       ['Star / Unstar in the ⋮ menu of a group (and with a right click)', 'Aggiungi ai preferiti / Togli dai preferiti nel menu ⋮ di un gruppo (e con il clic destro)'],

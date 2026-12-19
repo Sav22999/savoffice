@@ -4,7 +4,7 @@
  * a guest of the link says who they are (kept in this browser) and may join with an account at any time.
  * A personal group (kind "personal") has only its owner: no balances, no people, no link; its expenses count in My spending.
  */
-import { btn, colorPop, confirm, copyText, dialog, drop, empty, face, fail, h, icon, iconBtn, primary, put, select, toast, K } from './ui.js';
+import { btn, colorPop, confirm, copyText, dialog, drop, empty, face, fail, h, icon, iconBtn, mobile, primary, put, select, toast, K } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, canWrite, groupCall, guestAs, loadGroup, meId, member, memberName, setGuestAs } from './store.js';
 import { brand, commands, credit, go, langButton, userMenu } from './account.js';
@@ -36,6 +36,7 @@ export async function groupScreen(root, where, tab) {
     sc = { key: JSON.stringify(where), el: null, tab: 'expenses', filter: { q: '', who: '', cat: '' } };
   }
   sc.tab = tabsOf().some((x) => x[0] === tab) ? tab : tabsOf().some((x) => x[0] === sc.tab) ? sc.tab : 'expenses';
+  driveGroup();
   draw(root);
   if (first && G().src.code && !G().me && !guestAs(G().src.code) && G().members.length) setTimeout(() => whoAreYou(), 250);
   commands([G().group.name, [canWrite() ? ['plus', t('add_expense'), () => openExpense(), 'Alt+Shift+N'] : null, canWrite() ? ['hand-coins', t('add_transfer'), () => openExpense(null, { kind: 'transfer' })] : null,
@@ -62,6 +63,20 @@ export async function groupScreen(root, where, tab) {
   return () => { removeEventListener('keydown', onKey); removeEventListener('savsplits-budget', onBudget); document.removeEventListener('visibilitychange', onVis); };
 }
 const importBank = () => import('./bankcsv.js').then((m) => m.importDialog(G().group.id)).catch(fail);
+
+/**
+ * SavDrive: a group of the account open is the document of SavOffice.exporter: «Save a copy in SavDrive» in ⋮ and in ⌘J,
+ * and a group made from a file of SavDrive goes back into it on its own (the cloud next to the grid of the apps). A group
+ * seen only through its link has none. Told again only when another group opens (app.js drops it on any other screen).
+ */
+function driveGroup() {
+  const id = S.user?.verified && G().via === 'account' ? G().group.id : null;
+  if (id === S.driveGroup || !window.SavOffice?.exporter) return;
+  S.driveGroup = id;
+  if (!id) return window.SavOffice.exporter(null);
+  // back: a group taken in from a file before (it did not go back into it then) goes back into it from now on
+  window.SavOffice.exporter({ key: id, back: true, file: S.fromFile?.id === id ? S.fromFile.file : null, make: () => import('./files.js').then((m) => m.makeFile(id)) });
+}
 
 /** Again from the server (another person may have added something), only when something changed. */
 async function refresh(force) {
@@ -423,6 +438,8 @@ function groupMenu() {
     '-',
     ['download', t('save_savspl'), () => import('./files.js').then((m) => m.saveSavspl(G()))],
     ['download', t('save_csv'), () => import('./files.js').then((m) => m.saveCsv(G()))],
+    // «Save a copy in SavDrive» (SavOffice.driveItem): only for a group of the account (driveGroup)
+    ...((() => { const x = account && S.user?.verified ? window.SavOffice?.driveItem?.(mobile()) : null; return x ? [['cloud-upload', x.label, x.run]] : []; })()),
     ['printer', t('print'), () => print()],
     d.me ? '-' : null,
     d.me ? (d.archived ? ['archive', t('unarchive'), () => archive(false)] : ['archive', t('archive'), () => archive(true)]) : null,
