@@ -1,7 +1,12 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.21';
+export const VERSION = '1.3.22';
 
 export const CHANGES = [
+  {
+    v: '1.3.22', date: '2026-12-19', items: [
+      ['The file icon of the first page shows again (it was blank)', 'Torna a vedersi l\'icona dei file nella prima pagina (era vuota)'],
+    ],
+  },
   {
     v: '1.3.21', date: '2026-12-19', items: [
       ['Star / Unstar in the ⋮ menu of a notebook (and with a right click), as in the other apps; the buttons of the tools have the size they were meant to have', 'Aggiungi ai preferiti / Togli dai preferiti nel menu ⋮ di un quaderno (e con il clic destro), come nelle altre app; i pulsanti degli strumenti hanno la dimensione prevista'],
