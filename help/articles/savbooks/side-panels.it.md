@@ -29,6 +29,8 @@ In un libro nuovo, sul computer, si apre da solo finché non scrivi l’autore.
 
 [[icon:shapes|Elementi]] raccoglie tutto quello che puoi aggiungere al testo, a gruppi: **Immagini**, **Tabelle e colonne**, **Grafici**, **Schemi**, **Separatori**, **Indici e riferimenti**, **Riquadri e speciali**, **Linee**, **Forme** e **Icone**. Premi un elemento per inserirlo dove si trova il cursore, oppure trascinalo sulla pagina. Vedi [Tabelle ed elementi](help:savbooks/tables-and-elements).
 
+![Il pannello Elementi](img:savbooks/elements-panel "Il pannello Elementi, con Immagini, Tabelle e colonne, Grafici e Schemi")
+
 ## Formato
 
 [[icon:sliders-horizontal|Formato]] cambia con quello che hai selezionato: per il testo mostra **Paragrafo**, **Testo** e **Strumenti**; per un’immagine, una tabella, un grafico o una forma mostra le loro opzioni. Quando selezioni un oggetto si apre da solo. Vedi [Scrivere e formattare](help:savbooks/write-and-format).

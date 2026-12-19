@@ -43,6 +43,8 @@ You do not need to set it: the book opens on the same words, also on another dev
 2. Choose a colour (the rainbow circle for any other), or press [[icon:sticky-note|Write a note]]. With the keyboard: [[key:H]] highlights with the last colour, [[key:N]] writes a note.
 3. Press a highlight to read its note, edit it, change its colour or remove it.
 
+![The reader](img:savbooks/reader "The reader with two facing pages, a highlight and the bar above the selected words")
+
 [[icon:highlighter|Highlights and notes]], at the top, lists them in the order of the book: press one to go there, show only one colour or only the ones with a note, and with [[icon:download|Export]] copy them or download them as text.
 
 **Only you** see them, also in a shared book, and you find them on every device. If the text of a SavBooks book changes, they stay on their words; if those words were removed, the list says so. In your own books you find them in the editor too, in [[icon:sticky-note|My notes]].

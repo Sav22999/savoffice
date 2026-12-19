@@ -29,6 +29,8 @@ In a new book, on a computer, it opens by itself until you write the author.
 
 [[icon:shapes|Elements]] gathers everything you can add to the text, in groups: **Pictures**, **Tables and columns**, **Charts**, **Diagrams**, **Separators**, **Index and references**, **Boxes and special**, **Lines**, **Shapes** and **Icons**. Press an element to insert it where the cursor is, or drag it onto the page. See [Tables and elements](help:savbooks/tables-and-elements).
 
+![The Elements panel](img:savbooks/elements-panel "The Elements panel, with Pictures, Tables and columns, Charts and Diagrams")
+
 ## Format
 
 [[icon:sliders-horizontal|Format]] changes with what you selected: for text it shows **Paragraph**, **Text** and **Tools**; for a picture, a table, a chart or a shape it shows their options. When you select an object it opens by itself. See [Write and format](help:savbooks/write-and-format).

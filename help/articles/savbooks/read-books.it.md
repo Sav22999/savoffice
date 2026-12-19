@@ -43,6 +43,8 @@ Non serve metterlo: il libro si riapre sulle stesse parole, anche su un altro di
 2. Scegli un colore (il cerchio arcobaleno per qualsiasi altro), oppure premi [[icon:sticky-note|Scrivi una nota]]. Con la tastiera: [[key:H]] evidenzia con l’ultimo colore, [[key:N]] scrive una nota.
 3. Premi un’evidenziazione per leggere la nota, cambiarla, cambiare colore o toglierla.
 
+![Il lettore](img:savbooks/reader "Il lettore con due pagine affiancate, un’evidenziazione e la barra sopra le parole selezionate")
+
 [[icon:highlighter|Evidenziazioni e note]], in alto, le elenca nell’ordine del libro: premine una per andarci, mostra solo un colore o solo quelle con una nota, e con [[icon:download|Esporta]] copiale o scaricale come testo.
 
 Le vedi **solo tu**, anche in un libro condiviso, e le ritrovi su ogni dispositivo. Se il testo di un libro di SavBooks cambia, restano sulle loro parole; se quelle parole sono state tolte, l’elenco lo dice. Nei tuoi libri le trovi anche nell’editor, in [[icon:sticky-note|Le mie note]].
