@@ -43,8 +43,9 @@ export function playOrder(measures) {
  */
 export function schedule(score, opt = {}) {
   const { settings } = score, measures = score.items.filter((x) => x.t === 'm'), info = walk(score.items, settings);
-  const parts = settings.parts, partOf = {};
-  for (const p of parts) p.staves.forEach((_, i) => { partOf[p.id + '.' + i] = p; });
+  const parts = settings.parts, partOf = {}, staffNo = {};
+  let staves = 0;
+  for (const p of parts) p.staves.forEach((_, i) => { partOf[p.id + '.' + i] = p; staffNo[p.id + '.' + i] = staves++; });
   // ottava lines: the events between their two ends sound an octave away
   const shift = new Map(), lines = score.items.filter((x) => x.t === 'sp' && (x.k === '8va' || x.k === '8vb'));
   if (lines.length) {
@@ -75,7 +76,8 @@ export function schedule(score, opt = {}) {
         let at = 0;
         voice.forEach((e) => {
           const len = e.d ? ticksOf(e) : w.len, et = t + at * spt;
-          if (v === 0 || !e.hid) marks.push({ t: et, id: e.id, mi, sk });
+          // rest and o (staff from the top, then voice): which of the events starting together the cursor shows
+          if (v === 0 || !e.hid) marks.push({ t: et, id: e.id, mi, sk, rest: !!e.r, o: staffNo[sk] * 8 + v });
           if (e.dyn) { if (ACCENTS.has(e.dyn)) { /* that note only */ } else dyn[sk] = DYN[e.dyn]; }
           if (!e.r) {
             let vel = ACCENTS.has(e.dyn) ? DYN[e.dyn] : dyn[sk] ?? DYN.mf;
@@ -108,7 +110,8 @@ export function schedule(score, opt = {}) {
   }
   for (const x of ties.values()) x.dur *= .92;
   for (const x of notes) delete x.end;
-  marks.sort((a, b) => a.t - b.t);
+  // at the same time a note before a rest (a rest of a whole measure stands in its middle), the top staff first
+  marks.sort((a, b) => Math.abs(a.t - b.t) > 1e-6 ? a.t - b.t : a.rest - b.rest || a.o - b.o);
   return { notes: notes.sort((a, b) => a.t - b.t), marks, beats, bars, total: t };
 }
 
@@ -315,8 +318,13 @@ export function createPlayer() {
     const [k, now] = where();
     // a new lap: the cursor goes back to the beginning of the stretch, the only time it goes back but at a repeat
     if (k !== mLap) { mLap = k; mk = first(sched.marks, t0); }
+    // of the events that start together the cursor goes on the first one (sorted in schedule: a note, the top staff), not
+    // on the last, often the rest of a whole measure in its middle, which made it start there and then go back
     let last = null;
-    while (mk < sched.marks.length && sched.marks[mk].t <= now + .02 && sched.marks[mk].t < t1 - 1e-6) last = sched.marks[mk++];
+    while (mk < sched.marks.length && sched.marks[mk].t <= now + .02 && sched.marks[mk].t < t1 - 1e-6) {
+      const x = sched.marks[mk++];
+      if (!last || x.t - last.t > 1e-6) last = x;
+    }
     if (last) onPos?.(last, now);
     if (!loop && now > t1 + .3) { stop(); onEnd?.(); return; }
     raf = requestAnimationFrame(frame);

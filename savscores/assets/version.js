@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.14';
+export const VERSION = '1.0.15';
 
 export const CHANGES = [
+  {
+    v: '1.0.15', date: '2026-12-19', items: [
+      ['While playing, the marker stays on the note being played: it no longer starts in the middle of the measure (on the rest of another staff) and then goes back', 'Durante la riproduzione l\'indicatore resta sulla nota che suona: non parte più da metà battuta (sulla pausa di un altro rigo) per poi tornare indietro'],
+    ],
+  },
   {
     v: '1.0.14', date: '2026-12-19', items: [
       ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
