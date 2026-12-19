@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.24';
+export const VERSION = '1.4.25';
 
 export const CHANGES = [
+  {
+    v: '1.4.25', date: '2026-12-19', items: [
+      ['The ⋮ of a group has the same neutral border as Edit next to it', 'Il ⋮ di un gruppo ha lo stesso bordo neutro di Modifica accanto'],
+    ],
+  },
   {
     v: '1.4.24', date: '2026-12-19', items: [
       ['The numbers of a group and of My spending are SavComponents stat cards (green and red kept), and the photos of an expense are added through the SavComponents drop zone, with the attached photos below it', 'I numeri di un gruppo e di Le mie spese sono schede statistiche di SavComponents (verde e rosso restano), e le foto di una spesa si aggiungono dalla zona di trascinamento di SavComponents, con le foto allegate sotto'],

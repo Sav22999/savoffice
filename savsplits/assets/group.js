@@ -433,7 +433,7 @@ function actText(x) {
 function groupMenu() {
   const d = G();
   const account = d.via === 'account';
-  return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', size: 'sm', square: true }), () => [
+  return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', size: 'sm', square: true }), () => [
     // «Edit» (the settings of the group) and «Share» are buttons of the bar: not here again
     d.me && canWrite() && account ? ['file-up', t('import_bank'), () => importBank()] : null,
     d.me && canWrite() && account ? '-' : null,
