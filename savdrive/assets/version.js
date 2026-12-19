@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.53';
+export const VERSION = '1.2.54';
 
 export const CHANGES = [
+  {
+    v: '1.2.54', date: '2026-12-19', items: [
+      ['«Send in SavChats» on files (one or up to 30 chosen together, up to 100 MB each): they open in SavChats, in testing, where you choose the chat; they are encrypted on the device before they leave', '«Invia in SavChats» sui file (uno o fino a 30 scelti insieme, fino a 100 MB l’uno): si aprono in SavChats, in prova, dove scegli la chat; vengono cifrati sul dispositivo prima di partire'],
+    ],
+  },
   {
     v: '1.2.53', date: '2026-12-19', items: [
       ['.savcha files (a chat or the whole archive of SavChats, in testing, encrypted with the Vault) open in SavChats, where they are brought back', 'I file .savcha (una chat o tutto l’archivio di SavChats, in prova, cifrati con il Vault) si aprono in SavChats, dove vengono riportati'],

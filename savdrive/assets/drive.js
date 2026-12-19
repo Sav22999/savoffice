@@ -754,6 +754,7 @@ export async function home(root, a, b, c) {
         all('owner') && !chosen.some((x) => x.special) ? ['send', t('temp_link'), () => tempLinkOf(chosen)] : null, all('read') ? ['download', t('download'), () => downloadAll(chosen)] : null,
         chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && convertible(x)) ? ['arrow-right-left', t('cv_with'), () => convertWith(chosen)] : null,
         chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && compressible(x)) ? ['shrink', t('cp_with'), () => compressWith(chosen)] : null,
+        chatsItem(chosen),
         all('delete') ? '-' : null, all('delete') ? ['trash', t('to_trash'), () => trash(ids), { danger: true }] : null]),
     '-', ['x', t('clear_sel'), () => { sel.clear(); draw(); }]];
   };
@@ -904,6 +905,7 @@ export async function home(root, a, b, c) {
           : [chosen.every((x) => can(x, 'read')) ? iconBtn('download', chosen.length > 1 ? t('download_n', { n: chosen.length }) : t('download'), () => downloadAll(chosen)) : null,
             chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && convertible(x)) ? iconBtn('arrow-right-left', t('cv_with'), () => convertWith(chosen)) : null,
             chosen.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && compressible(x)) ? iconBtn('shrink', t('cp_with'), () => compressWith(chosen)) : null,
+            chatsOk(chosen) ? iconBtn(window.SavOffice.chatsIcon(), window.SavOffice.chatsLabel(), () => chatsWith(chosen)) : null,
             one && can(one, 'owner') ? iconBtn('user-plus', t(one.people || one.peopleUp ? 'people_manage' : 'people'), () => peopleDialog(one)) : null,
             one && can(one, 'owner') && !one.special ? iconBtn('link', t(one.shared ? 'link_manage' : 'share_link'), () => shareDialog(one)) : null,
             chosen.every((x) => can(x, 'move')) ? iconBtn('folder-input', t('move'), () => moveDialog([...sel])) : null,
@@ -1233,6 +1235,7 @@ export async function home(root, a, b, c) {
       x.kind === 'file' && !app && ext(x.name) === 'pdf' ? ['external-link', t('pdf_open'), () => openPdf(x)] : null, // read and edited there
       x.kind === 'file' && can(x, 'read') && !x.special && convertible(x) ? ['arrow-right-left', t('cv_with'), () => convertWith([x])] : null, // another format, in SavConverter
       x.kind === 'file' && can(x, 'read') && !x.special && compressible(x) ? ['shrink', t('cp_with'), () => compressWith([x])] : null, // smaller, in SavCompresser
+      chatsItem([x]), // in a chat of SavChats
       x.kind === 'file' && app ? ['eye', t('preview'), () => preview(x)] : null,
       x.parent && (data.q || (VIEWS[where] && where !== 'withme')) ? ['folder', t('show_in_folder'), () => go(x.parent.id ? '#/f/' + x.parent.id : '#/')] : null,
       '-',
@@ -1281,6 +1284,10 @@ export async function home(root, a, b, c) {
   // «Compress with SavCompresser»: what it makes smaller (SavOffice.compressible), opened there in a new tab (at most 100 files)
   const compressible = (x) => !!window.SavOffice?.compressible?.(x.name);
   const compressWith = (xs) => { xs.forEach(opened); window.SavOffice?.compressDrive?.(xs.map((x) => x.id)); };
+  // «Send in SavChats»: files up to 100 MB (what a chat takes), at most 30 together, opened there to choose the chat
+  const chatsOk = (xs) => !!window.SavOffice?.chatsDrive && xs.length > 0 && xs.length <= 30 && xs.every((x) => x.kind === 'file' && can(x, 'read') && !x.special && (x.size || 0) <= 100 * 1048576);
+  const chatsWith = (xs) => { window.SavOffice.chatsDrive(xs.map((x) => x.id)); };
+  const chatsItem = (xs) => (chatsOk(xs) ? [window.SavOffice.chatsIcon(), window.SavOffice.chatsLabel(), () => chatsWith(xs)] : null);
   function open(x) {
     // what an app keeps: its folders open here, its items in the app (a new tab, as the files of SavOffice)
     if (x.office) {
@@ -1792,7 +1799,7 @@ export async function home(root, a, b, c) {
         can(f, 'delete') && live ? btn(t('to_trash'), { size: 'sm', icon: 'trash', variant: 'danger', appearance: 'outline', onclick: () => { d.hide(); trash([f.id]); } }) : null,
         live ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', square: true, size: 'sm' }), () => menuOf(f), { placement: 'top-end', label: f.name }) : null],
       menu: (f, d) => [appFor(f) && live ? ['external-link', t('open_in', { app: NAMES[appFor(f)] }), () => openApp(f)] : null, pdf(f) ? ['external-link', t('pdf_open'), () => openPdf(f)] : null,
-        live && can(f, 'read') && convertible(f) ? ['arrow-right-left', t('cv_with'), () => convertWith([f])] : null, live && can(f, 'read') && compressible(f) ? ['shrink', t('cp_with'), () => compressWith([f])] : null, ...(live && isZip(f) && can(f, 'read') ? [['file-archive', t('unzip', { name: zipBase(f) }), () => { d.hide(); unzipFiles([f]); }], ['folder-output', t('unzip_to'), () => { d.hide(); unzipDialog([f]); }]] : []), ['download', t('download'), () => download(f)], 'nav',
+        live && can(f, 'read') && convertible(f) ? ['arrow-right-left', t('cv_with'), () => convertWith([f])] : null, live && can(f, 'read') && compressible(f) ? ['shrink', t('cp_with'), () => compressWith([f])] : null, live ? chatsItem([f]) : null, ...(live && isZip(f) && can(f, 'read') ? [['file-archive', t('unzip', { name: zipBase(f) }), () => { d.hide(); unzipFiles([f]); }], ['folder-output', t('unzip_to'), () => { d.hide(); unzipDialog([f]); }]] : []), ['download', t('download'), () => download(f)], 'nav',
         can(f, 'write') && !f.special ? ['file-clock', t('versions'), () => { d.hide(); versions(f); }] : null,
         ...(can(f, 'delete') && live ? ['-', ['trash', t('to_trash'), () => { d.hide(); trash([f.id]); }, { danger: true }]] : []), '-', ['x', t('close'), () => d.hide()]],
     });
