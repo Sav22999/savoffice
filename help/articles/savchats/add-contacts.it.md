@@ -53,7 +53,7 @@ Nel menu laterale, **Contatti** elenca tutte le persone che hai aggiunto, con i 
 - **Impronta della chiave**: deve essere uguale a quella che vede come sua;
 - **SavContacts**: **Salva in SavContacts** mette il nome e l’ID nella tua rubrica, oppure **Apri in SavContacts** se c’è già. La rubrica non è nel Vault: lì nome e ID non sono cifrati;
 - **Blocca**: i suoi messaggi non ti arrivano più, finché non premi **Sblocca**;
-- **Elimina il contatto**: le chat con questa persona restano; se ti scrive di nuovo, appare come non verificata.
+- **Sposta nel cestino**: il contatto va nel **Cestino**, con **Annulla**; ripristinato, torna com’era. Eliminato per sempre (dopo 30 giorni, o con **Elimina per sempre**), le chat con questa persona restano, e se ti scrive di nuovo appare come non verificata.
 
 ## Qualcuno che non conosci
 

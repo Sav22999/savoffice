@@ -1,6 +1,6 @@
 /**
  * SavChats — the app: start and addresses.
- *   #/ the chats · #/c/<uid> a chat · #/archived[/<uid>] the chats put aside · #/contacts[/<ID>] · #/add/<ID>[?k=…] the link
+ *   #/ the chats · #/c/<uid> a chat · #/archived[/<uid>] the chats put aside · #/trash the chats and contacts in the trash · #/contacts[/<ID>] · #/add/<ID>[?k=…] the link
  *   (or the QR code) of somebody · #/settings[/<section>] · #/changelog · #/welcome, #/signin, #/signup, #/verify/<token>,
  *   #/reset/<token>
  *
@@ -36,7 +36,7 @@ async function shareFiles() {
   const files = S.pending;
   if (!files?.length || !isOpen()) return;
   S.pending = null;
-  const list = [...S.convs.values()].filter((c) => (c.rev || S.last.get(c.uid)) && !c.left).sort((a, b) => (S.last.get(b.uid)?.at || 0) - (S.last.get(a.uid)?.at || 0));
+  const list = [...S.convs.values()].filter((c) => (c.rev || S.last.get(c.uid)) && !c.left && !c.trashed).sort((a, b) => (S.last.get(b.uid)?.at || 0) - (S.last.get(a.uid)?.at || 0));
   let d;
   const pickOne = (c) => {
     d.hide();
@@ -102,6 +102,7 @@ async function boot() {
 async function route() {
   const [path, query = ''] = location.hash.split('?');
   const parts = path.split('/'), [, a = '', b = ''] = parts, n = ++turn;
+  S.from = S.here || ''; S.here = path; // where the person came from, for the way back of a chat on phones
   const was = leave;
   leave = null;
   try { await was?.(); } catch { /* a page that left badly */ }
@@ -126,7 +127,7 @@ async function route() {
     if (a === 'add') { const { addFromLink } = await import('./contacts.js'); return addFromLink(b, new URLSearchParams(query).get('k') || ''); }
     let x;
     if (a === 'contacts') { const { contactsScreen } = await import('./contacts.js'); x = await contactsScreen(root, b ? decodeURIComponent(b) : null); }
-    else { const { chatsScreen } = await import('./chats.js'); x = await chatsScreen(root, a === 'archived' ? 'archived' : 'chats', a === 'c' || a === 'archived' ? b || null : null); }
+    else { const { chatsScreen } = await import('./chats.js'); x = await chatsScreen(root, a === 'archived' || a === 'trash' ? a : 'chats', a === 'c' || a === 'archived' ? b || null : null); }
     if (n === turn) leave = x; else await x?.();
   } catch (e) {
     if (n !== turn) return;

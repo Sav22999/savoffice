@@ -8,7 +8,7 @@ keywords: chat, messages, messaging, encrypted, end to end, Threema, WhatsApp, S
 
 SavChats is for **exchanging messages encrypted end to end**: messages, photos, videos and files that only you and the people in the chat can read, not even SavOffice. You need no phone number and no address book: every account has a **SavChats ID** of eight characters, and you give it only to whom you want.
 
-![A chat open](img:savchats/chat-open "A chat open: the chats on the left, the messages in the middle, the Info panel on the right")
+![A chat open](img:savchats/chat-open "A chat open: the chats on the left, the messages in the middle, the Details panel on the right")
 
 ## What you need
 
@@ -38,6 +38,7 @@ Under each of your messages the ticks tell how it is going: one when the server 
 - **Chats**: all your chats, the pinned ones on top and then the newest, with the last message and how many you have not read.
 - **Archived**: the chats you put aside ([Organise your chats](help:savchats/organise-chats)).
 - **Contacts**: the people you added, with how sure you are that they are who they say ([Verify contacts](help:savchats/verify-contacts)).
+- **Trash**: the chats and contacts you moved there, kept for 30 days ([Organise your chats](help:savchats/organise-chats)).
 - **At the bottom left**, the state of the Vault: **Vault open** with [[lock-vault]], or **Vault locked**.
 
 A chat open has its own screen, with the chats on the left and the panels on the right: see [The screens of SavChats](help:savchats/interface).

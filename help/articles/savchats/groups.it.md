@@ -31,7 +31,7 @@ Gli amministratori possono:
 - **Aggiungi persone**: scegli altri contatti, fino a 64 persone in tutto;
 - **Rinomina** il gruppo;
 - dal menu [[more]] accanto a una persona, **Rendi amministratore** o **Non più amministratore**, e **Togli dal gruppo**: non riceverà più i messaggi del gruppo;
-- cambiare i **Messaggi a scomparsa** del gruppo, nel pannello **Info**.
+- cambiare i **Messaggi a scomparsa** del gruppo, nel pannello **Dettagli**.
 
 Ogni cambiamento compare come una riga nella chat (**Hai aggiunto …**, **… ha tolto …**, **… ha chiamato il gruppo «…»**).
 
@@ -53,6 +53,6 @@ Chi non è tra i tuoi contatti compare con il suo soprannome, o con il suo ID.
 
 ## Uscire da un gruppo
 
-Nel pannello **Info** premi **Esci dal gruppo**: non riceverai più i suoi messaggi, e la chat resta con ciò che è stato scritto, in sola lettura (**Non fai più parte di questo gruppo**).
+Nel pannello **Dettagli** premi **Esci dal gruppo**: non riceverai più i suoi messaggi, e la chat resta con ciò che è stato scritto, in sola lettura (**Non fai più parte di questo gruppo**).
 
-**Elimina la chat**, nello stesso pannello o nel menu della chat, ti fa uscire dal gruppo e toglie la chat e i suoi messaggi dai tuoi dispositivi. Gli altri conservano i loro.
+**Sposta nel cestino**, nello stesso pannello o nel menu della chat, mette la chat nel **Cestino**: resti nel gruppo finché non viene eliminata per sempre (dopo 30 giorni, o con **Elimina per sempre**), e un nuovo messaggio la riporta indietro, a meno che il gruppo non sia silenziato. Eliminata per sempre, esci dal gruppo e la chat e i suoi messaggi spariscono dai tuoi dispositivi. Gli altri conservano i loro.

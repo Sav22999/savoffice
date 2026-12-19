@@ -4,10 +4,14 @@
  * meanwhile on another device comes back as a conflict, is opened again and merged (merge of the kind).
  *
  *   contact  {id, pub, nick, alias, level (1 known from a message, 2 added by its ID, 3 verified in person), blocked, was (the
- *            key before it changed), added}
+ *            key before it changed), added, trashed (when it went to the trash)}
  *   chat     {type: d (two people) | g (group), peer (d: the ID of the other one), gid, name, members, admins, keys (g: the
  *            public keys of the members who are not contacts), creator, left, muted, pinned, archived, timer (seconds:
- *            messages that go by themselves), color, wall, draft, created}
+ *            messages that go by themselves), color, wall, draft, created, trashed (when it went to the trash)}
+ *
+ * The trash: a chat or a contact moved there keeps everything (its messages, its keys, the group it is in) and only gets
+ * «trashed», sealed with it, so the server never knows; it leaves the lists, the counts and the notifications. After
+ * TRASH_DAYS it is deleted for good the first time the archive is opened (purgeTrash), the way «Delete forever» does it.
  *   message  {mid, me (sent from this account) | from (the ID of who sent it), at, t (text | file | sys), text, reply, file,
  *            st (sending | sent | failed), to (who it was for), dl and rd (who got it, who read it: ID -> time), edited, del,
  *            re (reactions: ID -> emoji), exp (when it goes by itself), k, by, who, val (sys: what happened)}
@@ -33,6 +37,7 @@ export async function openArchive() {
   for (const x of S.lastRaw || []) { const m = await openMsg(x); if (m) S.last.set(x.conv, m); }
   S.bad = bad;
   keepLook();
+  purgeTrash().catch((e) => console.warn('SavChats trash', e));
 }
 
 /** Everything the server keeps of the account, read again (encrypted), and opened when the Vault is. */
@@ -155,6 +160,9 @@ export function putContact(c) {
   tell('contacts');
   return save('k', x.uid, () => contact(c.id), { merge: (theirs, mine) => ({ ...theirs, ...mine, level: Math.max(theirs.level || 1, mine.level || 1) }) });
 }
+/** A contact moved to the trash, and back (everything of it stays: its key, its level, its name). */
+export const trashContact = (id) => putContact({ id, trashed: Date.now() });
+export const restoreContact = (id) => putContact({ id, trashed: 0 });
 export async function dropContact(id) {
   const x = contact(id);
   if (!x) return;
@@ -178,6 +186,41 @@ export function putConv(c, o = {}) {
   if (!S.convs.has(c.uid)) S.convs.set(c.uid, c);
   tell('convs');
   return save('c', c.uid, () => S.convs.get(c.uid), { ...o, merge: (theirs, mine) => ({ ...theirs, ...mine, members: mine.members || theirs.members }) });
+}
+/** A chat moved to the trash (its messages and keys stay: Restore brings everything back), and back. */
+export function trashConv(c) { c.trashed = Date.now(); return putConv(c); } // its unread stay, counted again once restored
+export function restoreConv(c) { c.trashed = 0; return putConv(c); }
+/**
+ * A chat deleted for good (Delete forever, Empty the trash, after TRASH_DAYS): only now a group is left (the others are
+ * told), the chat and its messages go from the server and its files lose this account's reference.
+ */
+export async function deleteConvForever(c) {
+  if (c.type === 'g' && !c.left) await (await import('./sync.js')).leaveGroup(c).catch(() => {});
+  await flush().catch(() => {}); // what leaving wrote goes first: the drop then takes it away with the chat
+  const box = await loadMsgs(c.uid).catch(() => null);
+  const files = (box?.list || []).flatMap((m) => filesOf(m).map((f) => f.fuid)).filter(Boolean);
+  await dropConv(c);
+  if (files.length) await api('ch.file.unref', { uids: files }).catch(() => {});
+}
+/** What is in the trash: the chats and the contacts, newest first. */
+export const trashed = () => ({
+  convs: [...S.convs.values()].filter((c) => c.trashed).sort((a, b) => b.trashed - a.trashed),
+  contacts: [...S.contacts.values()].filter((k) => k.trashed).sort((a, b) => b.trashed - a.trashed),
+});
+export const TRASH_DAYS = 30;
+let purging = false;
+/** What has been in the trash for more than TRASH_DAYS, deleted for good (o.now: a moment other than now, for a test). */
+export async function purgeTrash(o = {}) {
+  if (purging || !isOpen()) return 0;
+  purging = true;
+  try {
+    const limit = (o.now || Date.now()) - TRASH_DAYS * 86400000, { convs, contacts } = trashed();
+    let n = 0;
+    for (const c of convs) if (c.trashed < limit) { await deleteConvForever(c); n++; }
+    for (const k of contacts) if (k.trashed < limit) { await dropContact(k.id); n++; }
+    if (n) tell('all');
+    return n;
+  } finally { purging = false; }
 }
 export async function dropConv(c) {
   S.convs.delete(c.uid); S.last.delete(c.uid); S.unread.delete(c.uid); S.msgs.delete(c.uid);

@@ -275,6 +275,9 @@ async function onMsg(c, e, o, ctx) {
   if (o.ttl) m.exp = m.rx + Math.min(31536000, +o.ttl) * 1000;
   if (!c.rev) await putConv(c, { now: true });
   if (c.archived && !c.muted) { c.archived = false; putConv(c); }
+  // a message brings a chat back out of the trash, as a reply brings a conversation back in mail apps (not a muted one,
+  // as with Archived: muted, it stays in the trash and its message is kept with it)
+  if (c.trashed && !c.muted) { c.trashed = 0; putConv(c); }
   putMsg(c.uid, m);
   if (S.open !== c.uid || document.hidden) S.unread.set(c.uid, (S.unread.get(c.uid) || 0) + 1);
   const key = [c, e.from];

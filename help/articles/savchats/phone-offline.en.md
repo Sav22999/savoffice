@@ -11,8 +11,8 @@ keywords: phone, smartphone, tablet, iPhone, Android, install, app, offline, no 
 ![A chat on a phone](img:savchats/phone-chat "A chat on a phone, with the box to write at the bottom")
 
 - **Chats**, **Archived** and **Contacts** are in the bar at the bottom; [[new]] opens its menu from the bottom.
-- You see one thing at a time: the list, then the chat. [[icon:arrow-left|Back]] at the top left goes back to the list.
-- [[icon:info|Chat info]], at the top, opens the information of the chat; **Members**, **Photos and files**, **Search** and **Look** are in the [[more]] menu.
+- You see one thing at a time: the list, then the chat. The arrow [[icon:arrow-left|Chats]] at the top left goes back to the list.
+- [[icon:info|Chat details]], at the top, opens the details of the chat; **Members**, **Photos and files**, **Find** and **Look** are in the [[more]] menu. A panel open has its own arrow back to the chat.
 - A **long press** on a message opens its menu (reactions, reply, edit, delete…), in place of the right click.
 - **Scan a QR code** uses the back camera: the first time the browser asks for permission. If you refused it, you read **The camera was not allowed**: allow it in the settings of the browser for this site.
 

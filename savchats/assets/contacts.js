@@ -13,7 +13,7 @@
 import { btn, confirm, dialog, empty, fail, h, icon, iconBtn, put, toast, face, hue, copyText, ask, mobile } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api } from './store.js';
-import { contact, directWith, dropContact, fmtId, nameOf, nick, putContact, putConv, setPrefs } from './data.js';
+import { contact, directWith, fmtId, nameOf, nick, putContact, putConv, restoreContact, setPrefs, trashContact } from './data.js';
 import { fingerprint, keyHash } from './crypto.js';
 import { newGroup } from './sync.js';
 import { frame, head, titleCount } from './shell.js';
@@ -150,7 +150,8 @@ export async function addById(id, k = '', o = {}) {
   const verified = k && (await keyHash(pub)) === k;
   if (k && !verified) throw Object.assign(new Error('ch_key_mismatch'), { code: 'ch_key_mismatch' });
   const changed = old && old.pub && old.pub !== pub;
-  await putContact({ id, pub, level: verified ? 3 : Math.max(old && !changed ? old.level || 1 : 1, 2), was: changed ? old.pub : old?.was || null, alias: o.alias ?? old?.alias ?? '' });
+  // added again while in the trash: it comes back out
+  await putContact({ id, pub, level: verified ? 3 : Math.max(old && !changed ? old.level || 1 : 1, 2), was: changed ? old.pub : old?.was || null, alias: o.alias ?? old?.alias ?? '', trashed: 0 });
   return contact(id);
 }
 
@@ -210,7 +211,7 @@ export function pickContacts(title, except = [], o = {}) {
     const picked = new Set();
     const q = h('sav-input', { type: 'search', placeholder: t('search_contacts'), clearable: true, size: 'sm' });
     const list = h('div.plist');
-    const all = [...S.contacts.values()].filter((c) => !c.blocked && !except.includes(c.id) && c.pub).sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id)));
+    const all = [...S.contacts.values()].filter((c) => !c.blocked && !c.trashed && !except.includes(c.id) && c.pub).sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id)));
     const draw = () => {
       const s = String(q.value || '').toLowerCase();
       const shown = all.filter((c) => !s || nameOf(c.id).toLowerCase().includes(s) || c.id.toLowerCase().includes(s.replace(/\s/g, '')));
@@ -226,7 +227,7 @@ export function pickContacts(title, except = [], o = {}) {
 
 export async function newChatDialog() {
   if (!(await ensureOpen())) return;
-  const list = [...S.contacts.values()].filter((c) => !c.blocked && c.pub).sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id)));
+  const list = [...S.contacts.values()].filter((c) => !c.blocked && !c.trashed && c.pub).sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id)));
   const q = h('sav-input', { type: 'search', placeholder: t('search_contacts'), clearable: true, size: 'sm', autofocus: true });
   const box = h('div.plist');
   let d;
@@ -263,6 +264,7 @@ export async function contactsScreen(root, openId) {
   let dlg = null;
   const openOne = async () => {
     const k = openId && isOpen() ? contact(openId) : null;
+    if (k?.trashed) { go('#/trash'); return; } // in the trash: restored from there
     if (!k) { dlg?.hide(); return; }
     const body = await contactView(k);
     // closed by the person: back to the list (closed because the page changed: dlg is already null, nothing to do)
@@ -283,7 +285,7 @@ function listPage() {
     btn(t('add_contact'), { size: 'sm', icon: 'user-plus', appearance: 'outline', variant: 'neutral', onclick: () => addContactDialog() }));
   if (!isOpen()) return [top, lockedPane()];
   const q = (S.homeQ || '').trim().toLowerCase();
-  const all = [...S.contacts.values()].sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id), getLang()));
+  const all = [...S.contacts.values()].filter((c) => !c.trashed).sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id), getLang()));
   const shown = all.filter((c) => !q || nameOf(c.id).toLowerCase().includes(q) || c.id.toLowerCase().includes(q.replace(/\s/g, '')));
   if (!shown.length) return [top, h('div.hempty', q ? empty('search', t('no_results'), '') : empty('contact', t('no_contacts'), t('no_contacts_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', variant: 'primary', appearance: 'solid', onclick: () => addContactDialog() }), btn(t('invite_contact'), { icon: 'mail', appearance: 'outline', variant: 'neutral', onclick: () => inviteDialog() }))))];
   return [top, h('div.clist.hlist', { role: 'list', 'aria-label': t('nav_contacts') }, shown.map((c) => {
@@ -301,7 +303,14 @@ function contactMenu(k) {
   return [['folder-open', t('open'), () => go(to)], ['app-window', t('new_tab'), () => window.open(location.pathname + to, '_blank', 'noopener')], '-',
     ['message-circle', t('message'), () => go('#/c/' + directWith(k.id).uid)], ['scan-line', t('verify'), () => verifyDialog(k.id)], ['pencil', t('rename'), () => renameContact(k.id)], '-',
     ['ban', t(k.blocked ? 'unblock' : 'block'), () => putContact({ id: k.id, blocked: !k.blocked })],
-    ['trash', t('contact_delete'), async () => { if (!(await confirm(t('contact_delete_q'), t('contact_delete_t'), t('contact_delete')))) return; await dropContact(k.id); if (location.hash.startsWith('#/contacts/')) go('#/contacts'); }, { danger: true }]];
+    ['trash', t('to_trash'), () => trashOne(k), { danger: true }]];
+}
+/** Move to the trash: no question, Undo in the message (everything of the contact stays until it is deleted for good). */
+async function trashOne(k) {
+  await trashContact(k.id);
+  const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: () => restoreContact(k.id) });
+  toast(t('contact_trashed'), 'neutral', { action: undo });
+  if (location.hash.startsWith('#/contacts/')) go('#/contacts');
 }
 
 /**
@@ -354,7 +363,7 @@ async function contactView(k) {
       row(t('added_on'), null, h('span', k.added ? new Date(k.added).toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—')))),
     h('div.isec.idanger',
       btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: () => putContact({ id: k.id, blocked: !k.blocked }) }),
-      btn(t('contact_delete'), { icon: 'trash', appearance: 'soft', variant: 'danger', onclick: async () => { if (!(await confirm(t('contact_delete_q'), t('contact_delete_t'), t('contact_delete')))) return; await dropContact(k.id); go('#/contacts'); } })));
+      btn(t('to_trash'), { icon: 'trash', appearance: 'soft', variant: 'danger', onclick: async () => { await trashOne(k); } })));
 }
 
 // ------------------------------------------------------------------ an archive nobody can open

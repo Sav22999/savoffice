@@ -11,8 +11,8 @@ keywords: telefono, smartphone, tablet, iPhone, Android, installare, app, offlin
 ![Una chat sul telefono](img:savchats/phone-chat "Una chat su un telefono, con il riquadro per scrivere in basso")
 
 - **Chat**, **Archiviate** e **Contatti** sono nella barra in basso; [[new]] apre il suo menu dal basso.
-- Si vede una cosa alla volta: l’elenco, poi la chat. [[icon:arrow-left|Indietro]] in alto a sinistra torna all’elenco.
-- [[icon:info|Info chat]], in alto, apre le informazioni della chat; **Membri**, **Foto e file**, **Cerca** e **Aspetto** sono nel menu [[more]].
+- Si vede una cosa alla volta: l’elenco, poi la chat. La freccia [[icon:arrow-left|Chat]] in alto a sinistra torna all’elenco.
+- [[icon:info|Dettagli della chat]], in alto, apre i dettagli della chat; **Membri**, **Foto e file**, **Trova** e **Aspetto** sono nel menu [[more]]. Un pannello aperto ha la sua freccia per tornare alla chat.
 - La **pressione lunga** su un messaggio apre il suo menu (reazioni, rispondi, modifica, elimina…), al posto del clic destro.
 - **Inquadra un codice QR** usa la fotocamera posteriore: la prima volta il browser chiede il permesso. Se l’hai negato, leggi **La fotocamera non è stata consentita**: consentila nelle impostazioni del browser per questo sito.
 

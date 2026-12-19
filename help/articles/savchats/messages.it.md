@@ -56,11 +56,11 @@ Passa sopra un messaggio: compaiono **Reagisci**, [[reply]] e [[icon:ellipsis|Al
 
 Una chat lunga mostra prima gli ultimi messaggi: in cima, **Messaggi precedenti** carica quelli di prima. Quando apri una chat con messaggi nuovi, la riga **Messaggi non letti** segna dove cominciano.
 
-Per trovare una parola, apri il pannello [[icon:search|Cerca]] a destra (sul telefono nel menu [[more]]): premi un risultato per andare a quel messaggio. Cerca tra i messaggi aperti su questo dispositivo: **Messaggi precedenti** riporta quelli di prima.
+Per trovare una parola, apri il pannello [[icon:search|Trova]] a destra (sul telefono nel menu [[more]]): premi un risultato per andare a quel messaggio. Cerca tra i messaggi aperti su questo dispositivo: **Messaggi precedenti** riporta quelli di prima.
 
 ## I messaggi a scomparsa
 
-Nel pannello **Info** della chat, **Messaggi a scomparsa** fa sparire i nuovi messaggi, per tutti, dopo il tempo che scegli: **30 secondi**, **Dopo 5 minuti**, **1 ora**, **8 ore**, **1 giorno**, **1 settimana** o **30 giorni**; **No** li spegne.
+Nel pannello **Dettagli** della chat, **Messaggi a scomparsa** fa sparire i nuovi messaggi, per tutti, dopo il tempo che scegli: **30 secondi**, **Dopo 5 minuti**, **1 ora**, **8 ore**, **1 giorno**, **1 settimana** o **30 giorni**; **No** li spegne.
 
 ![Il pannello Info](img:savchats/info-panel "Il pannello Info di una chat: Silenzia, Fissa in alto, Messaggi a scomparsa e le altre azioni")
 

@@ -31,7 +31,7 @@ The admins can:
 - **Add people**: choose other contacts, up to 64 people in all;
 - **Rename** the group;
 - from the [[more]] menu next to a person, **Make admin** or **No longer admin**, and **Remove from the group**: they will no longer get the messages of the group;
-- change the **Disappearing messages** of the group, in the **Info** panel.
+- change the **Disappearing messages** of the group, in the **Details** panel.
 
 Every change shows as a line in the chat (**You added …**, **… removed …**, **… named the group “…”**).
 
@@ -53,6 +53,6 @@ Somebody who is not among your contacts shows with their nickname, or with their
 
 ## Leave a group
 
-In the **Info** panel press **Leave the group**: you will no longer get its messages, and the chat stays with what was written, read only (**You are no longer in this group**).
+In the **Details** panel press **Leave the group**: you will no longer get its messages, and the chat stays with what was written, read only (**You are no longer in this group**).
 
-**Delete the chat**, in the same panel or in the menu of the chat, makes you leave the group and takes the chat and its messages from your devices. The others keep theirs.
+**Move to the trash**, in the same panel or in the menu of the chat, puts the chat in the **Trash**: you are still in the group until it is deleted for good (after 30 days, or with **Delete forever**), and a new message brings it back unless the group is muted. Deleted for good, you leave the group and the chat and its messages go from your devices. The others keep theirs.

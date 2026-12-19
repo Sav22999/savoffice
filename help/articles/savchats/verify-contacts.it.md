@@ -24,7 +24,7 @@ I contatti verificati di persona hanno anche [[icon:badge-check|Verificato di pe
 
 Fatelo quando siete insieme, o al telefono per l’impronta.
 
-1. Apri il contatto (o la chat, pannello **Info**) e premi **Verifica**.
+1. Apri il contatto (o la chat, pannello **Dettagli**) e premi **Verifica**.
 2. Scegli un modo:
    - premi **Inquadra il suo codice QR** e inquadra il codice della sua finestra **Il mio ID**: se la chiave corrisponde, il contatto passa subito a **Verificato di persona**. Con **Mostra il mio** apri il tuo codice, così può verificare anche te;
    - oppure leggete ad alta voce le due impronte: quella con il suo nome (**Impronta di** …) deve essere uguale a quella che vede come sua, e **La tua impronta** a quella che vede per te. Se sono uguali, premi **Sono uguali**.

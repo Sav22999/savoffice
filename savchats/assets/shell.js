@@ -9,12 +9,14 @@ import { S, unreadTotal } from './store.js';
 import { brand, commands, credit, go, userMenu } from './account.js';
 import { isOpen, lock, unlock } from './vault.js';
 
-const PLACES = [['chats', 'message-circle', 'nav_chats', '#/'], ['archived', 'archive', 'nav_archived', '#/archived'], ['contacts', 'contact', 'nav_contacts', '#/contacts']];
+// the Trash last, as in the other apps of SavOffice (its count: what is in it)
+const PLACES = [['chats', 'message-circle', 'nav_chats', '#/'], ['archived', 'archive', 'nav_archived', '#/archived'], ['contacts', 'contact', 'nav_contacts', '#/contacts'], ['trash', 'trash', 'trash', '#/trash']];
 /** The places of the side, in their own order: which are pinned and in which order is chosen in Settings (SavOffice.home). */
 export const sections = () => PLACES.map(([id, ic, k, to]) => ({ id, icon: ic, label: t(k), to, keep: id === 'chats' || null }));
 let offHome = null;
 const n99 = (n) => (n > 999 ? '999+' : String(n));
-const countOf = (k) => (k === 'chats' ? unreadTotal() : k === 'contacts' ? 0 : [...S.convs.values()].filter((c) => c.archived && S.unread.get(c.uid)).length);
+const countOf = (k) => (k === 'chats' ? unreadTotal() : k === 'contacts' ? 0 : k === 'trash' ? [...S.convs.values()].filter((c) => c.trashed).length + [...S.contacts.values()].filter((x) => x.trashed).length
+  : [...S.convs.values()].filter((c) => c.archived && !c.trashed && S.unread.get(c.uid)).length);
 
 /** The search of the bar: it filters the list while typing (event ch-search). ⌘F / Ctrl+F comes here through the search of
  *  the screen of SavOffice (SavOffice.find in ../assets/savoffice/savoffice.js), as in every app of the suite. */
@@ -66,7 +68,7 @@ function vaultBox() {
  * A chat opened has the screen of an editor instead (chats.js: the chats on the left, the panels on the right).
  */
 export function frame(root, active) {
-  const badge = (k) => { const n = countOf(k); return n ? h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: 'primary', pill: true }, n99(n)) : null; };
+  const badge = (k) => { const n = countOf(k); return n ? h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: k === 'trash' ? 'neutral' : 'primary', pill: true }, n99(n)) : null; };
   const HOME = window.SavOffice?.home, defs = sections();
   const make = (d) => { const x = item(d.id, d.icon, d.label); x.toggleAttribute('current', d.id === active); const b = badge(d.id); if (b) x.append(b); return x; };
   const navItems = () => (HOME ? HOME.menu('savchats', defs, make, active) : defs.map(make));
@@ -77,7 +79,7 @@ export function frame(root, active) {
   const main = h('main.hmain');
   const bottom = () => {
     const b = HOME ? HOME.bar('savchats', defs) : { defs, max: 5 };
-    return window.SavOffice?.bottomNav?.({ label: 'SavChats', current: active, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: d.to, badge: countOf(d.id) ? n99(countOf(d.id)) : null })) }) || null;
+    return window.SavOffice?.bottomNav?.({ label: 'SavChats', current: active, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: d.to, badge: d.id !== 'trash' && countOf(d.id) ? n99(countOf(d.id)) : null })) }) || null;
   };
   let bar = bottom();
   const sbox = searchBox();
@@ -94,7 +96,7 @@ export function frame(root, active) {
     const nb = bottom(); if (bar && nb) { bar.replaceWith(nb); bar = nb; }
     titleCount();
   };
-  const onChange = (e) => { if (['unread', 'msgs', 'convs', 'vault', 'all'].includes(e.detail)) again(e.detail === 'vault' || e.detail === 'all'); };
+  const onChange = (e) => { if (['unread', 'msgs', 'convs', 'contacts', 'vault', 'all'].includes(e.detail)) again(e.detail === 'vault' || e.detail === 'all'); };
   addEventListener('ch-change', onChange);
   addEventListener('ch-lock', again);
   if (offHome) offHome();

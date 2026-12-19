@@ -24,7 +24,7 @@ Contacts verified in person also have [[icon:badge-check|Verified in person]] ne
 
 Do it when you are together, or on the phone for the fingerprint.
 
-1. Open the contact (or the chat, **Info** panel) and press **Verify**.
+1. Open the contact (or the chat, **Details** panel) and press **Verify**.
 2. Choose a way:
    - press **Scan their QR code** and frame the code of their **My ID** window: if the key matches, the contact goes at once to **Verified in person**. With **Show mine** you open your own code, so they can verify you too;
    - or read the two fingerprints aloud: the one with their name (**Fingerprint of** …) must be the same as what they see as their own, and **Your fingerprint** the same as what they see for you. If they are the same, press **They are the same**.

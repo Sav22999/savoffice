@@ -11,7 +11,7 @@
 import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuAt, mobile, put, select, sharedLongPress, toast, face, hue, copyText } from './ui.js';
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
-import { contact, convName, dropConv, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact } from './data.js';
+import { contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
 import { deleteForAll, deliver, editMsg, isAdmin, leaveGroup, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
@@ -119,16 +119,19 @@ const onlyEmoji = (s) => { const x = s.trim(); return x && x.length <= 16 && /^(
 let current = null; // the chat open now (uid)
 
 export async function chatsScreen(root, place, openUid) {
-  const archived = place === 'archived';
+  const archived = place === 'archived', bin = place === 'trash';
   const c = openUid ? S.convs.get(openUid) : null;
   if (openUid && !c && isOpen()) { go(archived ? '#/archived' : '#/'); return null; }
+  // a chat in the trash does not open: the trash does, and offers to restore it
+  if (c?.trashed && isOpen()) { S.askRestore = c.uid; go('#/trash'); return null; }
   if (c && isOpen()) return chatScreen(root, c, archived);
   S.open = null;
   current = null;
-  const { main } = frame(root, archived ? 'archived' : 'chats');
-  const draw = () => put(main, homeList(archived));
+  const { main } = frame(root, bin ? 'trash' : archived ? 'archived' : 'chats');
+  const draw = () => put(main, bin ? trashList() : homeList(archived));
   draw();
-  document.title = t(archived ? 'nav_archived' : 'nav_chats') + ' – SavChats';
+  document.title = t(bin ? 'trash' : archived ? 'nav_archived' : 'nav_chats') + ' – SavChats';
+  if (bin && S.askRestore) { const w = S.convs.get(S.askRestore); S.askRestore = null; if (w?.trashed) setTimeout(() => askRestore(w), 60); }
   titleCount();
   let raf = 0;
   const onChange = (e) => {
@@ -154,13 +157,60 @@ function homeList(archived) {
   return [top, h('div.clist.hlist', { role: 'list', 'aria-label': t(archived ? 'nav_archived' : 'nav_chats') }, list.map((c) => chatRow(c)))];
 }
 
+// ------------------------------------------------------------------ the trash
+
+/** The page of the Trash, as in SavSchedules: the chats and the contacts moved there, Empty the trash on the right of the title. */
+function trashList() {
+  const { convs, contacts } = trashed(), n = convs.length + contacts.length;
+  const top = head(t('trash'), isOpen() && n ? btn(t('empty_trash'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: () => emptyTrash() }) : null);
+  if (!isOpen()) return [top, lockedPane()];
+  const q = (S.homeQ || '').trim().toLowerCase();
+  const cs = convs.filter((c) => !q || convName(c).toLowerCase().includes(q)), ks = contacts.filter((k) => !q || nameOf(k.id).toLowerCase().includes(q) || k.id.toLowerCase().includes(q.replace(/\s/g, '')));
+  if (!cs.length && !ks.length) return [top, h('div.hempty', q && n ? empty('search', t('no_results'), '') : empty('trash', t('trash_empty'), t('trash_t')))];
+  const left = (x) => { const d = Math.max(1, Math.ceil((x.trashed + TRASH_DAYS * 86400000 - Date.now()) / 86400000)); return d === 1 ? t('trash_left_1') : t('trash_left', { n: d }); };
+  const row = (pic, name, sub, x, ask, menu) => { const r = h('a.crow.binrow', { href: '#/trash', role: 'listitem', onclick: (e) => { e.preventDefault(); ask(); } }, pic, h('div.cmid', h('div.ctop', h('b.cname', name), h('span.spacer'), h('time', left(x))), h('div.cbot', h('span.prev', sub)))); r.soMenu = menu; return r; };
+  const chatRows = cs.map((c) => row(avatar(c, 46), convName(c), c.type === 'g' ? t('group_n', { n: (c.members || []).length }) : fmtId(c.peer), c, () => askRestore(c), () => binMenu(c)));
+  const contactRows = ks.map((k) => row(face(nameOf(k.id), hue(k.id), 46), nameOf(k.id), fmtId(k.id), k, () => askRestoreContact(k), () => binContactMenu(k)));
+  const group = (title, rows) => (rows.length ? [cs.length && ks.length ? h('h2.binsub', title) : null, h('div.clist.hlist', { role: 'list', 'aria-label': title }, rows)] : null);
+  return [top, h('p.muted.tnote', t('trash_t'), ' ', t('trash_back_note')), group(t('nav_chats'), chatRows), group(t('nav_contacts'), contactRows)];
+}
+/** A chat in the trash: Restore, Delete forever (its right click, the menu of its row). */
+const binMenu = (c) => [['rotate-ccw', t('restore'), () => restoreChat(c)], '-', ['trash-2', t('delete_forever'), () => deleteForever(c), { danger: true }]];
+const binContactMenu = (k) => [['rotate-ccw', t('restore'), () => { restoreContact(k.id); toast(t('restored'), 'success'); }], '-', ['trash-2', t('delete_forever'), () => deleteContactForever(k), { danger: true }]];
+async function restoreChat(c, open = false) {
+  await restoreConv(c);
+  toast(t('restored'), 'success');
+  if (open) go('#/' + (c.archived ? 'archived/' : 'c/') + c.uid);
+}
+/** A press on a chat in the trash: restore it (and open it)? */
+async function askRestore(c) { if (await confirm(t('restore_chat_q'), t('restore_chat_t'), t('restore'), false)) await restoreChat(c, true); }
+async function askRestoreContact(k) { if (await confirm(t('restore_contact_q'), t('restore_contact_t'), t('restore'), false)) { await restoreContact(k.id); toast(t('restored'), 'success'); } }
+async function deleteForever(c) {
+  if (!(await confirm(t('delete_forever'), t(c.type === 'g' && !c.left ? 'forever_group_t' : 'forever_chat_t'), t('delete_forever')))) return;
+  await deleteConvForever(c);
+  toast(t('deleted_forever'), 'neutral');
+}
+async function deleteContactForever(k) {
+  if (!(await confirm(t('delete_forever'), t('forever_contact_t'), t('delete_forever')))) return;
+  await dropContact(k.id);
+  toast(t('deleted_forever'), 'neutral');
+}
+async function emptyTrash() {
+  const { convs, contacts } = trashed(), n = convs.length + contacts.length;
+  if (!n || !(await confirm(t('empty_trash'), t('empty_trash_t', { n }), t('empty_trash')))) return;
+  for (const c of convs) await deleteConvForever(c).catch(fail);
+  for (const k of contacts) await dropContact(k.id).catch(fail);
+  tell('all');
+  toast(t('trash_emptied'), 'neutral');
+}
+
 /** Open a file: a .savcha (a chat or the whole archive exported) is brought back, as in Settings › Your data. */
 export const openFile = async () => { if (!isOpen() && !(await unlock())) return; (await import('./backup.js')).importDialog().catch(fail); };
 
 /** The chats of a place, pinned first then the newest, filtered by the search. */
 function chatsOf(archived, term = S.homeQ) {
   const q = (term || '').trim().toLowerCase();
-  const all = [...S.convs.values()].filter((c) => (c.rev || S.last.get(c.uid)) && !!c.archived === archived);
+  const all = [...S.convs.values()].filter((c) => (c.rev || S.last.get(c.uid)) && !c.trashed && !!c.archived === archived);
   const match = (c) => !q || convName(c).toLowerCase().includes(q) || (c.type === 'd' && c.peer.toLowerCase().includes(q.replace(/\s/g, ''))) || preview(S.last.get(c.uid)).toLowerCase().includes(q);
   return { q, list: all.filter(match).sort((a, b) => (!!b.pinned - !!a.pinned) || ((S.last.get(b.uid)?.at || b.created || 0) - (S.last.get(a.uid)?.at || a.created || 0))) };
 }
@@ -180,7 +230,9 @@ async function chatScreen(root, c, archived) {
   const left = h('aside.eleft'), center = h('section.ecenter.cview'), panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
   const who = h('div.vtop');
   const leftBtn = iconBtn('panel-left', t('chat_list'), () => toggleLeft(), { class: 'lefttog' });
-  const homeA = mobile() ? iconBtn('arrow-left', t('back'), () => go(home)) : h('a.ehome', { href: home, title: t(archived ? 'nav_archived' : 'nav_chats'), 'aria-label': t(archived ? 'nav_archived' : 'nav_chats') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
+  // phones: the arrow of SavMail's message on a phone (its icon only, no «Back to…» words): back to the list it came from,
+  // through the history when it came from there (the list as it was), else to it
+  const homeA = mobile() ? iconBtn('arrow-left', t(archived ? 'nav_archived' : 'nav_chats'), () => { if (S.from === home || (!archived && S.from === '#')) history.back(); else go(home); }) : h('a.ehome', { href: home, title: t(archived ? 'nav_archived' : 'nav_chats'), 'aria-label': t(archived ? 'nav_archived' : 'nav_chats') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
   const top = h('header.etop', homeA, mobile() ? null : leftBtn, who, userMenu());
   const screen = h('div.writer.chwriter', top, h('div.emain', left, center, panel, rail));
   put(root, screen);
@@ -207,7 +259,8 @@ async function chatScreen(root, c, archived) {
   let tab = !mobile() && tabsOf(c).some(([k]) => k === lastTab) ? lastTab : '';
   const ctx = {};
   function drawRail() {
-    put(rail, tabsOf(c).map(([k, ic]) => h('sav-bottom-nav-item', { label: t('tab_' + k), icon: ic, value: k, current: tab === k || null })));
+    // the rail as in the other apps (Details, Members, Media, Find, Look): short words; the panel keeps its full title
+    put(rail, tabsOf(c).map(([k, ic]) => h('sav-bottom-nav-item', { label: t(k === 'media' ? 'rail_media' : 'tab_' + k), icon: ic, value: k, current: tab === k || null })));
   }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(e.detail.value); });
   function setTab(name, force) {
@@ -330,6 +383,7 @@ function rowMenu(c) {
 }
 /** What can be done with a chat (right click on the list, the menu of the chat). */
 export function chatMenu(c) {
+  if (c.trashed) return binMenu(c);
   return [
     [c.pinned ? 'pin-off' : 'pin', t(c.pinned ? 'unpin' : 'pin'), () => { c.pinned = !c.pinned; putConv(c); }],
     [c.muted ? 'bell' : 'bell-off', t(c.muted ? 'unmute' : 'mute'), () => { c.muted = !c.muted; putConv(c); tell('unread'); }],
@@ -338,7 +392,7 @@ export function chatMenu(c) {
     c.rev ? ['file-down', t('export_chat'), () => import('./backup.js').then((b) => b.exportDialog(c))] : null,
     '-',
     ['eraser', t('clear_chat'), () => clearChat(c)],
-    ['trash', t('delete_chat'), () => deleteChat(c), { danger: true }],
+    ['trash', t('to_trash'), () => trashChat(c), { danger: true }],
   ];
 }
 async function clearChat(c) {
@@ -351,15 +405,13 @@ async function clearChat(c) {
   S.last.delete(c.uid); S.unread.delete(c.uid);
   tell('msgs');
 }
-async function deleteChat(c) {
-  const g = c.type === 'g' && !c.left;
-  if (!(await confirm(t('delete_chat_q'), t(g ? 'delete_group_t' : 'delete_chat_t'), t('delete_chat')))) return;
-  if (g) await leaveGroup(c).catch(() => {});
-  const box = await loadMsgs(c.uid).catch(() => null);
-  const files = (box?.list || []).map((m) => m.file?.fuid).filter(Boolean);
-  await dropConv(c);
-  if (files.length) (await import('./store.js')).api('ch.file.unref', { uids: files }).catch(() => {});
-  if (S.open === c.uid) go(c.archived ? '#/archived' : '#/');
+/** Move to the trash: no question, Undo in the message (a group is left only when it is deleted for good). */
+async function trashChat(c) {
+  const was = S.open === c.uid;
+  await trashConv(c);
+  const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: () => restoreChat(c, was) });
+  toast(t('chat_trashed'), 'neutral', { action: undo });
+  if (was) go(c.archived ? '#/archived' : '#/');
 }
 
 // ------------------------------------------------------------------ a chat open
@@ -970,7 +1022,7 @@ function panelBody(c, tab, ctx, redraw) {
         c.type === 'd' && k ? btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', size: 'sm', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: async () => { await putContact({ id: k.id, blocked: !k.blocked }); redraw(); } }) : null,
         c.type === 'g' && !c.left ? btn(t('group_leave'), { icon: 'log-out', size: 'sm', appearance: 'soft', variant: 'danger', onclick: async () => { if (!(await confirm(t('group_leave_q'), t('group_leave_t'), t('group_leave')))) return; await leaveGroup(c); redraw(); } }) : null,
         btn(t('clear_chat'), { icon: 'eraser', size: 'sm', appearance: 'soft', variant: 'danger', onclick: () => clearChat(c) }),
-        btn(t('delete_chat'), { icon: 'trash', size: 'sm', appearance: 'soft', variant: 'danger', onclick: () => deleteChat(c) }))),
+        btn(t('to_trash'), { icon: 'trash', size: 'sm', appearance: 'soft', variant: 'danger', onclick: () => trashChat(c) }))),
     ];
   }
   if (tab === 'members') {

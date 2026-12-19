@@ -10,7 +10,7 @@ Un file **.savcha** contiene una chat, oppure tutto: i tuoi contatti, ogni chat 
 
 ## Esportare
 
-- **Una chat**: dal suo menu (clic destro nell’elenco, o [[more]] nella chat) o dal pannello **Info**, premi **Esporta la chat (.savcha)**.
+- **Una chat**: dal suo menu (clic destro nell’elenco, o [[more]] nella chat) o dal pannello **Dettagli**, premi **Esporta la chat (.savcha)**.
 - **Tutto**: in [[menu:Impostazioni > I tuoi dati]] premi **Esporta tutte le chat (.savcha)**.
 
 Nella finestra scegli [[download]] per averlo sul dispositivo, o **Salva in SavDrive** per tenerlo nel tuo drive. Mentre lo prepara, SavChats dice quanti messaggi ha letto.

@@ -67,7 +67,7 @@ export function setSkew(serverMs, t0, t1) {
 }
 
 /** Every chat with unread messages, for the side, the title and the bar at the bottom. */
-export const unreadTotal = () => { let n = 0; for (const [k, v] of S.unread) if (S.convs.get(k) && !S.convs.get(k).muted) n += v; return n; };
+export const unreadTotal = () => { let n = 0; for (const [k, v] of S.unread) { const c = S.convs.get(k); if (c && !c.muted && !c.trashed) n += v; } return n; }; // a chat in the trash counts for nothing
 export const tell = (what = 'all') => dispatchEvent(new CustomEvent('ch-change', { detail: what }));
 
 /** A file made here, downloaded. */

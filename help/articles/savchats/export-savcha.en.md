@@ -10,7 +10,7 @@ A **.savcha** file holds one chat, or everything: your contacts, every chat with
 
 ## Export
 
-- **One chat**: from its menu (right click in the list, or [[more]] in the chat) or from the **Info** panel, press **Export the chat (.savcha)**.
+- **One chat**: from its menu (right click in the list, or [[more]] in the chat) or from the **Details** panel, press **Export the chat (.savcha)**.
 - **Everything**: in [[menu:Settings > Your data]] press **Export all the chats (.savcha)**.
 
 In the window choose [[download]] to have it on the device, or **Save in SavDrive** to keep it in your drive. While it gets ready, SavChats says how many messages it has read.

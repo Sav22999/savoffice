@@ -56,13 +56,13 @@ Move over a message: **React**, [[reply]] and [[icon:ellipsis|More]] appear. A r
 
 A long chat shows the last messages first: at the top, **Older messages** loads the ones before. When you open a chat with new messages, the **Unread messages** line marks where they begin.
 
-To find a word, open the [[icon:search|Search]] panel on the right (on a phone in the [[more]] menu): press a result to go to that message. It looks among the messages opened on this device: **Older messages** brings back the ones before.
+To find a word, open the [[icon:search|Find]] panel on the right (on a phone in the [[more]] menu): press a result to go to that message. It looks among the messages opened on this device: **Older messages** brings back the ones before.
 
 ## Disappearing messages
 
-In the **Info** panel of the chat, **Disappearing messages** makes new messages disappear, for everyone, after the time you choose: **30 seconds**, **After 5 minutes**, **1 hour**, **8 hours**, **1 day**, **1 week** or **30 days**; **Off** turns them off.
+In the **Details** panel of the chat, **Disappearing messages** makes new messages disappear, for everyone, after the time you choose: **30 seconds**, **After 5 minutes**, **1 hour**, **8 hours**, **1 day**, **1 week** or **30 days**; **Off** turns them off.
 
-![The Info panel](img:savchats/info-panel "The Info panel of a chat: Mute, Pin, Disappearing messages and the other actions")
+![The Details panel](img:savchats/info-panel "The Details panel of a chat: Mute, Pin, Disappearing messages and the other actions")
 
 - It applies to the messages sent from then on, not to those already there.
 - The chat shows **You turned on disappearing messages: 1 day** (or who did it), and the [[icon:timer]] icon goes with the chat and its messages.

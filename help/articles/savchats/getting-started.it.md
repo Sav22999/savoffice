@@ -8,7 +8,7 @@ keywords: chat, messaggi, messaggistica, cifrato, end to end, Threema, WhatsApp,
 
 SavChats serve a **scambiare messaggi cifrati end to end**: messaggi, foto, video e file che solo tu e le persone della chat potete leggere, nemmeno SavOffice. Non serve un numero di telefono né la rubrica: ogni account ha un **ID SavChats** di otto caratteri, e lo dai solo a chi vuoi tu.
 
-![Una chat aperta](img:savchats/chat-open "Una chat aperta: le chat a sinistra, i messaggi al centro, il pannello Info a destra")
+![Una chat aperta](img:savchats/chat-open "Una chat aperta: le chat a sinistra, i messaggi al centro, il pannello Dettagli a destra")
 
 ## Cosa ti serve
 
@@ -38,6 +38,7 @@ Sotto ogni tuo messaggio le spunte dicono come va: una quando il server l’ha r
 - **Chat**: tutte le tue chat, quelle fissate in alto e poi le più recenti, con l’ultimo messaggio e quanti non hai letto.
 - **Archiviate**: le chat che hai messo da parte ([Organizzare le chat](help:savchats/organise-chats)).
 - **Contatti**: le persone che hai aggiunto, con quanto sei sicuro che siano chi dicono ([Verificare i contatti](help:savchats/verify-contacts)).
+- **Cestino**: le chat e i contatti che hai spostato lì, tenuti 30 giorni ([Organizzare le chat](help:savchats/organise-chats)).
 - **In basso a sinistra**, lo stato del Vault: **Vault aperto** con [[lock-vault]], oppure **Vault bloccato**.
 
 Una chat aperta ha la sua schermata, con le chat a sinistra e i pannelli a destra: vedi [Le schermate di SavChats](help:savchats/interface).

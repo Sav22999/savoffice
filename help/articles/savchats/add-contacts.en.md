@@ -53,7 +53,7 @@ In the side menu, **Contacts** lists everyone you added, with the three dots of 
 - **Fingerprint of the key**: it must be the same as what they see as their own;
 - **SavContacts**: **Save in SavContacts** puts the name and the ID in your address book, or **Open in SavContacts** if it is already there. The address book is not in the Vault: there the name and the ID are not encrypted;
 - **Block**: their messages no longer reach you, until you press **Unblock**;
-- **Delete the contact**: the chats with them stay; if they write again, they show as not verified.
+- **Move to the trash**: the contact goes to the **Trash**, with **Undo**; restored, it comes back as it was. Deleted for good (after 30 days, or with **Delete forever**), the chats with them stay, and if they write again they show as not verified.
 
 ## Somebody you do not know
 
