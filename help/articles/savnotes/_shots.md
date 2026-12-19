@@ -17,3 +17,5 @@
 - trash: The trash: The trash, with the menu of a notebook and the button Empty the trash (asked by trash)
 - text-bar: The bar of the text: The Typed way with the bar of the text at the bottom (asked by type-text)
 - eraser-options: The options of the eraser: The options of the eraser: the two ways and the sizes (asked by write-by-hand)
+- view-zoom: The zoom and the sheets side by side: A notebook of handwritten notes at 54%, sheets side by side, the panel of the sheets open (asked by view-and-zoom)
+- save-status: The status and Undo: The title bar of a notebook after a stroke: Saved, Undo on, Redo off (asked by saving-and-undo)

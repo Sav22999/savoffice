@@ -16,6 +16,8 @@ In alto a destra c’è il riquadro dello zoom:
 - la **percentuale**: premila per la **Dimensione reale (100%)**;
 - [[fit]]: il foglio occupa tutta la larghezza della finestra.
 
+![Lo zoom e i fogli affiancati](img:savnotes/view-zoom "Il riquadro dello zoom in alto a destra, e i fogli affiancati come in un libro")
+
 Puoi anche:
 
 - usare la rotellina del mouse con [[key:Mod]], o pizzicare con due dita sullo schermo tattile o sul trackpad;

@@ -19,6 +19,8 @@ Non c’è un pulsante per salvare: circa un secondo dopo l’ultima modifica, S
 
 [[key:Mod+S]] manda subito le modifiche, senza aspettare.
 
+![Lo stato e Annulla](img:savnotes/save-status "La barra del titolo: Salvato accanto al titolo, Annulla e Ripeti a destra")
+
 ## Senza rete
 
 Se la rete manca mentre scrivi, le modifiche restano **in questo browser**, anche se chiudi la pagina. Quando riapri il quaderno con la rete, compare **Le modifiche fatte senza rete vengono salvate ora** e partono da sole. Vedi anche [Usare SavOffice offline](help:savoffice/offline).

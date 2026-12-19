@@ -19,6 +19,8 @@ There is no button to save: about a second after your last change, SavNotebooks 
 
 [[key:Mod+S]] sends the changes now, without waiting.
 
+![The status and Undo](img:savnotes/save-status "The title bar: Saved next to the title, Undo and Redo on the right")
+
 ## Without a network
 
 If the network goes while you write, the changes stay **in this browser**, even if you close the page. When you open the notebook again with a network, you see **The changes made without a network are being saved now** and they go by themselves. See also [Use SavOffice offline](help:savoffice/offline).

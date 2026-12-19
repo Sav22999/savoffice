@@ -16,6 +16,8 @@ At the top right there is the box of the zoom:
 - the **percentage**: press it for the **Actual size (100%)**;
 - [[fit]]: the sheet takes the whole width of the window.
 
+![The zoom and the sheets side by side](img:savnotes/view-zoom "The zoom box at the top right, and the sheets side by side like a book")
+
 You can also:
 
 - use the mouse wheel with [[key:Mod]], or pinch with two fingers on a touch screen or a trackpad;
