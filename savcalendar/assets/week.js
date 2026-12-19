@@ -9,7 +9,7 @@
  *   - the day and agenda views always show every day; the small month always shows the whole week.
  * Kept in the settings of the calendar: firstDay (0 = Monday … 6 = Sunday) and days (sorted list, all 7 = every day).
  */
-import { h } from './ui.js';
+import { h, segmented } from './ui.js';
 import { t, getLang } from './i18n.js';
 import { prefs, setPrefs } from './account.js';
 
@@ -29,14 +29,15 @@ export function weekPanel(onchange, opts = {}) {
   const box = h('div.weekp');
   const save = async (x) => { await setPrefs(x); draw(); onchange?.(x); };
   const draw = () => {
-    const on = shownDays(), f = firstDay();
-    const first = h('div.wk-first', { role: 'radiogroup', 'aria-label': t('week_start') }, ALL.map((d) => h('button.wkf' + (d === f ? '.on' : ''), { type: 'button', role: 'radio', 'aria-checked': String(d === f), title: dayName(d), onclick: () => d !== f && save({ firstDay: d }) }, dayName(d, 'short'))));
-    const days = h('div.wk-days', { role: 'group', 'aria-label': t('show_days') }, weekOrder().map((d) => {
-      const lit = on.includes(d), last = lit && on.length === 1;
-      return h('button.wkd' + (lit ? '.on' : ''), { type: 'button', 'aria-pressed': String(lit), disabled: last || null, title: last ? t('days_one_left') : dayName(d), onclick: () => save({ days: lit ? on.filter((x) => x !== d) : [...on, d].sort() }) },
-        h('b', dayName(d, 'narrow')), h('small', dayName(d, 'short')));
-    }));
-    const presets = h('div.wk-pre', PRESETS.map(([k, list]) => h('button.wkp' + (same(on, list) ? '.on' : ''), { type: 'button', 'aria-pressed': String(same(on, list)), onclick: () => save({ days: list }) }, t(k))));
+    const on = shownDays(), f = firstDay(), cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    // SavComponents: the first day is one choice among seven (buttons), the days shown and the shortcuts are chips
+    const first = segmented(t('week_start'), f, ALL.map((d) => [d, '=' + cap(dayName(d, 'short')), dayName(d)]), (v) => +v !== f && save({ firstDay: +v }), { class: 'wk-first' });
+    // required: the last day shown stays on (at least one day is shown)
+    const days = h('sav-chip-group.wk-days', { multiple: true, required: true, 'aria-label': t('show_days') }, weekOrder().map((d) => h('sav-chip', { value: String(d), size: 'sm', selected: on.includes(d) || null, title: on.includes(d) && on.length === 1 ? t('days_one_left') : dayName(d) }, cap(dayName(d, 'short')))));
+    days.addEventListener('change', (e) => { if (e.target === days) save({ days: days.value.map(Number).sort() }); });
+    const lit = PRESETS.find(([, list]) => same(on, list))?.[0] || null;
+    const presets = h('sav-chip-group.wk-pre', { 'aria-label': t('show_days') }, PRESETS.map(([k]) => h('sav-chip', { value: k, size: 'sm', selected: k === lit || null }, t(k))));
+    presets.addEventListener('change', (e) => { if (e.target !== presets) return; const p = PRESETS.find(([k]) => k === presets.value); if (p) save({ days: p[1] }); else draw(); });
     box.replaceChildren(
       opts.compact ? null : h('div.wk-h', t('week_start')), first,
       opts.compact ? null : h('div.wk-h', t('show_days')), days, presets,

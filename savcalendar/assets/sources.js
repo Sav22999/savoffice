@@ -55,7 +55,7 @@ export function sidebar(screen) {
     const items = c.kind === 'shared'
       ? [['palette', t('shared_color'), () => calendarDialog(c, screen)], ['eye', t('only_this'), () => onlyThis(c, screen)], '-', ...downloads, '-', ['log-out', t('share_leave'), () => deleteCalendar(c, screen), { danger: true }]]
       : c.kind === 'local'
-      ? [['pencil', t('edit_calendar'), () => calendarDialog(c, screen)], ['user-plus', t(c.shares ? 'share_manage' : 'share_people'), () => shareDialog(c, (n) => { c.shares = n; screen.redraw(); })], ['rss', t('show_elsewhere'), () => feedDialog(c)], ['file-up', t('import_here'), () => importDialog(screen, c)], ['eye', t('only_this'), () => onlyThis(c, screen)], '-',
+      ? [['pencil', t('edit_calendar'), () => calendarDialog(c, screen)], ['user-plus', t('share'), () => shareDialog(c, (n) => { c.shares = n; screen.redraw(); })], ['rss', t('show_elsewhere'), () => feedDialog(c)], ['file-up', t('import_here'), () => importDialog(screen, c)], ['eye', t('only_this'), () => onlyThis(c, screen)], '-',
         { head: t('download') }, ['download', t('save_savcal'), () => saveSavcal(c.id)], ['download', t('save_ics'), () => saveIcs(c.id, c.name)], ['download', t('save_csv'), () => saveCsv(c.id, prefs().tz || LOCAL_TZ)], '-',
         ['trash', t('delete_calendar'), () => deleteCalendar(c, screen), { danger: true, disabled: own.length < 2 }]]
       : [['refresh-cw', t('refresh_now'), async () => { try { setCal((await api('cal.refresh', { id: c.id })).calendar); toast(t('refreshed'), 'success'); } catch (e) { if (e.data?.calendar) setCal(e.data.calendar); fail(e); } screen.reload(); }], ['pencil', t('edit_calendar'), () => calendarDialog(c, screen)], ['eye', t('only_this'), () => onlyThis(c, screen)], ['link', t('copy_source'), () => copyText(c.url)], '-',
@@ -70,7 +70,7 @@ export function sidebar(screen) {
   const layer = (key, label, ic, color, sub, link) => {
     const sw = h('sav-checkbox.ccheck', { checked: prefs()[key] !== false || null, style: `--c:${color}`, 'aria-label': label });
     sw.addEventListener('change', async () => { await setPrefs({ [key]: sw.checked }).catch(fail); screen.reload(); });
-    return h('div.crow', { soMenu: link ? () => [['external-link', t('open') + ' ' + label, () => { location.href = link; }]] : null }, sw, h('div.cname', h('span', label), sub ? h('small.muted', sub) : null), h('sav-icon.lk', { name: 'lock', label: t('read_only') }), link ? iconBtn('external-link', t('open'), () => { location.href = link; }) : null);
+    return h('div.crow', { soMenu: link ? () => [['external-link', t('open') + ' ' + label, () => { location.href = link; }]] : null }, sw, h('div.cname', h('span', label), sub ? h('small.muted', sub) : null), h('sav-icon.lk', { name: 'lock', label: t('read_only') }), link ? iconBtn('external-link', t('open'), () => { location.href = link; }) : h('span.nolink', { 'aria-hidden': 'true' }));
   };
   const add = drop(h('sav-button', { icon: 'plus', label: t('add_calendar'), appearance: 'ghost', size: 'sm', square: true }), [
     ['calendar-plus', t('new_calendar'), () => calendarDialog(null, screen)], ['rss', t('subscribe'), () => subscribeDialog(screen)], ['file-up', t('open_file'), () => importDialog(screen)]], { placement: 'bottom-end' });
@@ -173,16 +173,15 @@ export function importDialog(screen, into = null, given = null) {
   const target = select(t('import_into'), [['', t('new_calendar_file')], ...own.map((c) => [c.id, c.name])], into?.id || '', null);
   const ACCEPT = '.savcal,.ics,.ical,text/calendar,' + 'application/vnd.savcalendar.calendar+zip';
   const zone = h('sav-dropzone', { accept: ACCEPT, label: t('drop_ics'), 'max-files': 1 });
-  const fileIn = h('input', { type: 'file', accept: ACCEPT, hidden: true });
   const chosen = h('p.muted.small');
-  const take = (f) => { if (!f) return; if (f.size > 6e6) return fail({ code: 'file_big' }); file = f; chosen.textContent = `${f.name} · ${Math.max(1, Math.round(f.size / 1024))} KB`; };
-  zone.addEventListener('sav-change', (e) => take(e.detail?.files?.[0] || zone.files?.[0]));
-  zone.addEventListener('change', () => take(zone.files?.[0]));
-  fileIn.addEventListener('change', () => take(fileIn.files[0]));
+  // the drop zone lists the file chosen in it; a file given from outside (opened from the device or SavDrive) is named below it
+  const take = (f, inZone) => { if (!f) return; if (f.size > 6e6) return fail({ code: 'file_big' }); file = f; chosen.textContent = inZone ? '' : `${f.name} · ${Math.max(1, Math.round(f.size / 1024))} KB`; };
+  zone.addEventListener('sav-change', (e) => take(e.detail?.files?.[0] || zone.files?.[0], true));
+  zone.addEventListener('change', () => take(zone.files?.[0], true));
   const tabs = h('sav-tabs.howtabs', {}, h('sav-tab', { name: 'g', label: 'Google' }, howTo('how_google_file')), h('sav-tab', { name: 'o', label: 'Outlook' }, howTo('how_outlook_file')), h('sav-tab', { name: 'a', label: 'Apple' }, howTo('how_apple_file')));
   if (given) take(given);
   dialog({ title: t('import_file'), width: '32rem',
-    body: h('div.form', h('p.muted', t('import_t')), zone, h('div', btn(t('choose_file'), { size: 'sm', icon: 'file-up', onclick: () => fileIn.click() }), fileIn), chosen, target, h('sav-details.pfold', { summary: t('where_file'), appearance: 'plain' }, tabs)),
+    body: h('div.form', h('p.muted', t('import_t')), zone, chosen, target, h('sav-details.pfold', { summary: t('where_file'), appearance: 'plain' }, tabs)),
     actions: [{ label: t('cancel') }, { label: t('import_btn'), primary: true, icon: 'file-up', run: async () => {
       if (!file) throw Object.assign(new Error(), { code: 'no_file' });
       const f = await readCalendarFile(file);
@@ -206,7 +205,7 @@ function feedBox(c, onchange) {
     const off = !url;
     box.replaceChildren(
       off ? h('div.prow.wrap', h('p.muted.grow', t(c ? 'feed_off' : 'feed_all_off')), primary(t('feed_on'), { size: 'sm', icon: 'rss', onclick: () => act('on') }))
-        : h('div.stack', h('div.linkrow', h('code', url), btn(t('copy'), { size: 'sm', icon: 'copy', onclick: () => copyText(url, t('link_copied')) })),
+        : h('div.stack', h('div.linkrow', h('code', url), btn(t('copy_link'), { size: 'sm', icon: 'link', onclick: () => copyText(url, t('link_copied')) })),
           h('div.prow.wrap', btn(t('open_webcal'), { size: 'sm', icon: 'calendar-plus', href: webcal(url) }), btn(t('feed_google'), { size: 'sm', icon: 'external-link', href: 'https://calendar.google.com/calendar/r?cid=' + encodeURIComponent(webcal(url)), target: '_blank', rel: 'noopener' }),
             btn(t('feed_outlook'), { size: 'sm', icon: 'external-link', href: 'https://outlook.live.com/calendar/0/addfromweb?url=' + encodeURIComponent(url) + '&name=' + encodeURIComponent(c?.name || 'SavCalendar'), target: '_blank', rel: 'noopener' })),
           h('sav-alert', { variant: 'warning', appearance: 'soft' }, icon('lock', { slot: 'icon' }), t('feed_private')),

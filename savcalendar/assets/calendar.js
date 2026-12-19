@@ -174,7 +174,10 @@ export async function calendarScreen(root, view = '', k = '') {
     const [a, b] = range();
     const list = occurrences(a, b);
     const [k0, k1] = rangeOf(view, k);
-    title.textContent = view === 'month' ? monthLabel(k) : view === 'day' ? longDay(k) : view === 'agenda' ? `${dayLabel(k0, { day: 'numeric', month: 'short' })} – ${dayLabel(addDays(k1, -1), { day: 'numeric', month: 'short', year: 'numeric' })}` : weekTitle(k0, k1);
+    // the day view: the short weekday in a desktop bar («Wed 16 December 2026»), which also holds the search; on phones the title has a row of its own
+    const period = view === 'month' ? monthLabel(k) : view === 'day' ? (mobile() ? longDay(k) : dayLabel(k, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })) : view === 'agenda' ? `${dayLabel(k0, { day: 'numeric', month: 'short' })} – ${dayLabel(addDays(k1, -1), { day: 'numeric', month: 'short', year: 'numeric' })}` : weekTitle(k0, k1);
+    // the capital letter in the text itself (not ::first-letter, which the width of the title did not count: «Dicembre 20…»)
+    title.textContent = period.charAt(0).toUpperCase() + period.slice(1);
     document.title = title.textContent + ' – SavCalendar';
     if (view === 'month') put(main, monthView(k, list, ctx, pick));
     else if (view === 'agenda') put(main, agendaView(k0, k1, list, ctx));

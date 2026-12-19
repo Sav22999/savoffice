@@ -237,9 +237,12 @@ export function editEvent(o, init, ctx) {
   const allSw = h('sav-switch', { checked: allDay || null, size: 'sm' }, t('all_day'));
   const d1 = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('start'), value: allDay ? sKey : `${ps.y}-${pad(ps.m)}-${pad(ps.d)}`, size: 'sm' });
   // the times say in which zone they are (CET, GMT-5…): the zone of the event, chosen below (the person's own by default)
-  const t1 = h('sav-time-picker', { 'sheet-on-mobile': true, label: t('time'), value: `${pad(ps.h)}:${pad(ps.mi)}`, step: 5, size: 'sm', 'time-zone': tz });
+  // two digits in 24 hours («09:00»), as the calendar writes times everywhere: sav-time-picker shows «9:00» with the it/en-GB
+  // locales; en-US with the 24-hour cycle gives «09:00» (as SavClasses does; the words of the picker still follow the page)
+  const HM = { locale: 'en-US', 'hour-cycle': '24' };
+  const t1 = h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('time'), value: `${pad(ps.h)}:${pad(ps.mi)}`, step: 5, size: 'sm', 'time-zone': tz });
   const d2 = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('end'), value: allDay ? eKey : `${pe.y}-${pad(pe.m)}-${pad(pe.d)}`, size: 'sm' });
-  const t2 = h('sav-time-picker', { 'sheet-on-mobile': true, label: t('time'), value: `${pad(pe.h)}:${pad(pe.mi)}`, step: 5, size: 'sm', 'time-zone': tz });
+  const t2 = h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('time'), value: `${pad(pe.h)}:${pad(pe.mi)}`, step: 5, size: 'sm', 'time-zone': tz });
   const zone = select(t('timezone'), ZONES.map((z) => [z, z.replace(/_/g, ' ')]), tz, (v) => { tz = v; t1.timeZone = t2.timeZone = v; }, { searchable: true });
   const times = () => { t1.hidden = t2.hidden = zoneBox.hidden = allSw.checked; };
   allSw.addEventListener('change', times);
@@ -281,7 +284,10 @@ export function editEvent(o, init, ctx) {
     const every = h('sav-number-input', { label: t('every'), value: custom.interval, min: 1, max: 99, size: 'sm' });
     every.addEventListener('change', () => { custom.interval = Math.max(1, parseInt(every.value, 10) || 1); });
     const unit = select(t('unit'), [['DAILY', t('u_days')], ['WEEKLY', t('u_weeks')], ['MONTHLY', t('u_months')], ['YEARLY', t('u_years')]], custom.freq, (v) => { custom.freq = v; drawCustom(); });
-    const wds = custom.freq === 'WEEKLY' ? h('div.wdpick', Array.from({ length: 7 }, (_, i) => { const on = custom.byday.some((b) => b.wd === i); return h('button.wd' + (on ? '.on' : ''), { type: 'button', 'aria-pressed': String(on), title: new Intl.DateTimeFormat(getLang(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i))), onclick: () => { custom.byday = on ? custom.byday.filter((b) => b.wd !== i) : [...custom.byday, { n: 0, wd: i }]; if (!custom.byday.length) custom.byday = [{ n: 0, wd: wdOf() }]; drawCustom(); } }, new Intl.DateTimeFormat(getLang(), { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)))); })) : null;
+    // the days of a weekly repetition: chips of SavComponents (at least one stays on: the day of the start by default)
+    const wdName = (i, f) => new Intl.DateTimeFormat(getLang(), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
+    const wds = custom.freq === 'WEEKLY' ? h('sav-chip-group.wdpick', { multiple: true, required: true, 'aria-label': t('repeat') }, Array.from({ length: 7 }, (_, i) => { const n = wdName(i, 'short'); return h('sav-chip', { value: String(i), size: 'sm', selected: custom.byday.some((b) => b.wd === i) || null, title: wdName(i, 'long') }, n.charAt(0).toUpperCase() + n.slice(1)); })) : null;
+    wds?.addEventListener('change', (e) => { if (e.target !== wds) return; const v = wds.value.map(Number); custom.byday = (v.length ? v : [wdOf()]).sort().map((wd) => ({ n: 0, wd })); });
     const endKind = custom.count ? 'count' : custom.until ? 'until' : 'never';
     const ends = select(t('ends'), [['never', t('ends_never')], ['until', t('ends_until')], ['count', t('ends_count')]], endKind, (v) => { if (v === 'never') { delete custom.count; delete custom.until; } if (v === 'count') { delete custom.until; custom.count = custom.count || 10; } if (v === 'until') { delete custom.count; custom.until = (addDays(d1.value || sKey, 90)).replace(/-/g, ''); } drawCustom(); });
     const untilPick = endKind === 'until' ? h('sav-date-picker', { 'sheet-on-mobile': true, label: t('ends_until'), value: `${custom.until.slice(0, 4)}-${custom.until.slice(4, 6)}-${custom.until.slice(6, 8)}`, size: 'sm' }) : null;

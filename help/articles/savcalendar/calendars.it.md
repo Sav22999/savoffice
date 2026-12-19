@@ -34,7 +34,7 @@ Premi [[more]] accanto al calendario, oppure clic destro sul calendario (pressio
 | Voce | Cosa fa |
 |---|---|
 | [[icon:pencil]] **Nome e colore** | nome, colore, descrizione e fuso orario |
-| [[share]] (**Condividi con persone**, o **Gestisci persone**) | [Condividere un calendario](help:savcalendar/share-calendar) |
+| [[share]] | [Condividere un calendario](help:savcalendar/share-calendar) |
 | [[icon:rss]] **Mostra in altri calendari** | il suo link privato per Google, Outlook, Apple: [Mostrare SavCalendar in altri calendari](help:savcalendar/show-elsewhere) |
 | [[icon:file-up]] **Importa qui un file (.savcal, .ics)** | [Importare e scaricare calendari](help:savcalendar/import-export) |
 | [[icon:eye]] **Mostra solo questo** | nasconde gli altri calendari |

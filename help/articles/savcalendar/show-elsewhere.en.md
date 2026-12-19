@@ -30,7 +30,7 @@ are read-only: you change your events in SavCalendar.
 
 Below the link:
 
-- [[copy]] copies it;
+- [[copy-link]] copies it;
 - [[icon:calendar-plus|Add to this device]] opens it in the calendar app of this device (on an iPhone, an iPad or a Mac:
   Apple Calendar);
 - [[icon:external-link|Google Calendar]] and [[icon:external-link|Outlook]] open those calendars ready to add it.

@@ -159,10 +159,11 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 /* ------------------------------------------------------------------ the calendar: bar, side, main */
 .capp { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--sav-color-bg); }
 .ctop { display: flex; align-items: center; gap: .7rem; padding: .55rem clamp(.6rem, 1.6vw, 1.2rem); padding-top: max(.55rem, env(safe-area-inset-top)); min-width: 0; }
-.ctop .brand { flex: none; } .chead { min-width: 0; flex: 0 1 auto; } .csearch { flex: 0 1 15rem; min-width: 8rem; }
-.cnav { display: flex; align-items: center; gap: .25rem; min-width: 0; } .ctop > .csep { width: 1px; align-self: stretch; margin: .3rem .1rem; background: var(--sav-color-border); flex: none; } .ctop > i.bgap { width: .8rem; flex: none; } .ctitle { font-size: 1.2rem; font-weight: 650; letter-spacing: -.02em; margin-left: .4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ctitle::first-letter { text-transform: uppercase; }
-.umenu { display: flex; align-items: center; gap: .35rem; }
+.ctop .brand { flex: none; } .chead { min-width: 0; flex: 0 .0001 auto; } .csearch { flex: 0 1 15rem; min-width: 8rem; } .ctop > .vsel { flex: none; }
+/* the period shown gives way last: the search narrows first, so «December 2026» or «14 Dec – 12 Jan 2027» is not cut */
+.cnav { display: flex; align-items: center; gap: .25rem; min-width: 0; } .ctop > .csep { width: 1px; align-self: stretch; margin: .3rem .1rem; background: var(--sav-color-border); flex: none; } .ctop > i.bgap { width: .8rem; flex: none; } .ctitle { font-size: 1.2rem; font-weight: 650; letter-spacing: -.02em; margin-left: .4rem; padding-right: .15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* .ctitle: the capital letter is written by calendar.js (::first-letter cut the last letters off) */
+.umenu { display: inline-flex; align-items: center; gap: .35rem; flex: none; }
 .cbody { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); min-height: 0; }
 .cside { min-height: 0; overflow: auto; padding: .4rem .6rem 1.2rem clamp(.6rem, 1.6vw, 1.2rem); scrollbar-width: thin; }
 .cwrap { position: relative; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); padding: 0 clamp(.6rem, 1.6vw, 1.2rem) clamp(.6rem, 1.6vw, 1.2rem) 0; }
@@ -177,8 +178,9 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .mini-g { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; } .mini-g small { font-size: .66rem; color: var(--sav-color-text-muted); padding: .2rem 0; text-transform: uppercase; }
 .mini-g button { border: 0; background: none; color: inherit; font: inherit; font-size: .74rem; aspect-ratio: 1; border-radius: 50%; cursor: pointer; padding: 0; font-variant-numeric: tabular-nums; }
 .mini-g button:hover { background: var(--sav-color-surface-2); } .mini-g button.out { color: var(--sav-color-text-muted); opacity: .6; } .mini-g button.today { color: var(--sav-color-primary); font-weight: 700; } .mini-g button.on { background: var(--sav-color-primary); color: var(--sav-color-on-primary); }
-.shead { display: flex; align-items: center; justify-content: space-between; padding: .8rem .2rem .2rem .3rem; font-size: .78rem; font-weight: 650; color: var(--sav-color-text-muted); text-transform: uppercase; letter-spacing: .04em; min-height: 2.4rem; }
+.shead { display: flex; align-items: center; justify-content: space-between; padding: .8rem .2rem .2rem .3rem; min-height: 2.4rem; } .shead > span { font-size: .78rem; font-weight: 650; color: var(--sav-color-text-muted); text-transform: uppercase; letter-spacing: .04em; }
 .crow { display: flex; align-items: center; gap: .35rem; padding: .1rem .1rem .1rem .3rem; border-radius: 10px; min-height: 2.2rem; } .crow:hover { background: var(--sav-color-surface-2); }
+.crow > .nolink { width: 2rem; flex: none; } /* the lock of a layer without a link lines up with the others */
 .crow > sav-dropdown { opacity: 0; } .crow:hover > sav-dropdown, .crow:focus-within > sav-dropdown { opacity: 1; }
 .ccheck { --sav-color-primary: var(--c); --sav-color-on-primary: #fff; } .ccheck::part(control) { border-color: var(--c); }
 .cname { flex: 1; min-width: 0; display: grid; line-height: 1.25; } .cname span { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cname small { font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cname small.err { color: var(--sav-color-danger); }
@@ -266,7 +268,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .qmore { display: flex; flex-wrap: wrap; gap: .2rem; margin: -.3rem 0 0 -.5rem; }
 .eform .etitle::part(input) { font-size: 1.05rem; font-weight: 600; } .erow { display: flex; gap: 1rem; align-items: center; }
 .custom { display: grid; gap: .7rem; padding: .8rem; border-radius: 12px; background: var(--sav-color-surface-2); }
-.wdpick { display: flex; gap: .3rem; flex-wrap: wrap; } .wd { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--sav-color-border); background: var(--sav-color-surface); color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-transform: uppercase; } .wd.on { background: var(--sav-color-primary); border-color: var(--sav-color-primary); color: var(--sav-color-on-primary); }
+.wdpick { --gap: .3rem; }
 .cf { display: grid; } .cbtn { --c: transparent; } .cbtn::part(base) { background: var(--c); min-width: 2.4rem; } .cbtn.none::part(base) { background: repeating-linear-gradient(-45deg, var(--sav-color-surface) 0 4px, var(--sav-color-surface-2) 4px 8px); }
 .cpop { display: grid; gap: .6rem; }
 .picklist { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; max-height: 14rem; overflow: auto; } .picklist li { display: flex; gap: .5rem; align-items: center; font-size: .9rem; } .picklist li span::first-letter { text-transform: uppercase; } .picklist li span { display: inline-block; } .picklist sav-icon { color: var(--sav-color-text-muted); }
@@ -284,7 +286,7 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
 @media (max-width: 1100px) { .cbody { grid-template-columns: 14.5rem minmax(0, 1fr); } .csearch { display: none; } }
 @media (max-width: 900px) {
   .cbody { grid-template-columns: minmax(0, 1fr); } .cside { display: none; } .only-mobile { display: inline-flex; } .cwrap { padding: 0 .4rem .4rem; }
-  .ctop { flex-wrap: wrap; gap: .4rem; } .ctop .brand span { display: none; } .chead { order: 5; flex: 1 0 100%; } .vsel { order: 3; } .ctop > sav-dropdown { order: 4; } .ctop > .spacer { display: none; } .umenu { margin-left: auto; }
+  .ctop { flex-wrap: wrap; gap: .4rem; } .ctop .brand span { display: none; } .chead { order: 5; flex: 1 0 100%; } .vsel { order: 3; } .ctop > sav-dropdown { order: 4; margin-left: auto; } .ctop > .spacer { display: none; } .umenu { order: 4; }
   .ctitle { font-size: 1.05rem; } .cmain { border-radius: 14px; } .cdrawer { --size: min(20rem, 88vw); } .cdrawer .side { padding: .2rem; }
   .aday { grid-template-columns: minmax(0, 1fr); gap: .2rem; } .arow { grid-template-columns: 5.5rem .6rem minmax(0, 1fr) auto auto; gap: .45rem; }
   .choice2 { grid-template-columns: 1fr; }
@@ -298,15 +300,8 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
 .daysp { --width: min(24rem, calc(100vw - 1.5rem)); }
 .weekp { display: grid; gap: .55rem; }
 .wk-h { font-size: .74rem; font-weight: 650; color: var(--sav-color-text-muted); text-transform: uppercase; letter-spacing: .04em; margin-top: .3rem; }
-.wk-first, .wk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; }
-.wkf, .wkd, .wkp { border: 1px solid var(--sav-color-border); background: var(--sav-color-surface); color: inherit; font: inherit; cursor: pointer; border-radius: 10px; }
-.wkf { padding: .35rem 0; font-size: .78rem; text-transform: capitalize; } .wkf:hover, .wkd:hover:not(:disabled), .wkp:hover { border-color: var(--sav-color-primary); }
-.wkf.on { background: var(--sav-color-primary); border-color: var(--sav-color-primary); color: var(--sav-color-on-primary); font-weight: 650; }
-.wkd { display: grid; justify-items: center; gap: 0; padding: .4rem 0 .35rem; } .wkd b { font-size: .95rem; text-transform: uppercase; } .wkd small { font-size: .66rem; color: var(--sav-color-text-muted); text-transform: capitalize; }
-.wkd.on { background: color-mix(in oklab, var(--sav-color-primary) 14%, var(--sav-color-surface)); border-color: var(--sav-color-primary); } .wkd.on b { color: var(--sav-color-primary); }
-.wkd:not(.on) b { color: var(--sav-color-text-muted); text-decoration: line-through; opacity: .7; }
-.wkd:disabled { cursor: not-allowed; }
-.wk-pre { display: flex; flex-wrap: wrap; gap: .3rem; } .wkp { padding: .25rem .65rem; font-size: .78rem; border-radius: 99px; } .wkp.on { border-color: var(--sav-color-primary); color: var(--sav-color-primary); font-weight: 600; }
+.wk-first { display: block; } .wk-first::part(base) { display: flex; width: 100%; box-sizing: border-box; } /* the seven days share the width */
+.wk-first sav-radio { flex: 1 1 0; min-width: 0; } .wk-first sav-radio::part(base) { width: 100%; box-sizing: border-box; padding: 0 .15rem; }
 .wk-note { margin: 0; font-size: .78rem; color: var(--sav-color-text-muted); }
 .orow.owide { flex-direction: column; align-items: stretch; gap: .7rem; } .owide .weekp { max-width: 30rem; }
 /* the version in the footer and the page of the changes (the same in every Sav app) */

@@ -18,7 +18,7 @@ attivano per sbaglio mentre scrivi.
 
 | Tasti | Cosa fa |
 |---|---|
-| [[key:Alt+Shift+C]] o [[key:Alt+Shift+N]] | **Nuovo evento**, alle 9:00 del giorno mostrato |
+| [[key:Alt+Shift+C]] o [[key:Alt+Shift+N]] | **Nuovo evento**, alle 09:00 del giorno mostrato |
 | [[key:/]] | va nel campo **Cerca eventi** |
 | [[key:Alt+Shift+T]] | **Oggi** |
 | [[key:Left]] o [[key:Alt+Shift+K]] | **Precedente**: un giorno, una settimana o un mese indietro |

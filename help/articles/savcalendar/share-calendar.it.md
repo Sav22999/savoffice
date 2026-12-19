@@ -12,7 +12,7 @@ Puoi condividere un tuo calendario con altre persone per email, così lo vedono 
 
 ## Condividere un tuo calendario
 
-1. Nel pannello laterale premi [[more]] accanto al calendario, poi [[share]] (**Condividi con persone**).
+1. Nel pannello laterale premi [[more]] accanto al calendario, poi [[share]].
 2. Scrivi l’**Indirizzo email**.
 3. Lì accanto scegli **Sola lettura** o **Scrittura**.
 4. Premi [[share]]: se lasci scelto **Invia un’email alla persona** riceve un’email; senza, l’invito la aspetta nel suo SavCalendar.
@@ -26,7 +26,7 @@ account può comunque iscriversi da Google, Outlook o Apple con il link dell’e
 
 ## Gestire le persone
 
-Apri di nuovo la stessa finestra (ora si chiama **Gestisci persone**):
+Apri di nuovo la stessa finestra ([[more]] → [[share]]):
 
 - ogni persona dice *Invitato, non ha ancora accettato* o *Ha accettato*;
 - cambia cosa può fare dall’elenco accanto alla persona;

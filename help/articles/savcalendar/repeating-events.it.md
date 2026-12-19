@@ -27,7 +27,7 @@ Le scelte seguono la data d’inizio: cambia prima la data, poi la ripetizione.
 Con **Personalizza…** scegli:
 
 1. **Ogni** e l’**Unità**: per esempio ogni 2 *settimane*, ogni 3 *mesi*.
-2. Per le settimane, i giorni: premi le lettere dei giorni per accenderle (per esempio lunedì e giovedì).
+2. Per le settimane, i giorni: premi i giorni per selezionarli (per esempio Lun e Gio); almeno uno resta selezionato.
 3. **Termina**: **Mai**, **In una data** (scegli l’ultimo giorno) o **Dopo alcune volte** (scrivi quante **Volte**).
 
 ![Una ripetizione personalizzata](img:savcalendar/repeat-custom "Personalizza…: ogni 2 settimane di lunedì e giovedì, fino a una data")

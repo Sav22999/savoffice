@@ -39,7 +39,7 @@ Come il calendario mostra orari e giorni.
 ### La tua settimana
 
 1. In **La settimana inizia di** premi il giorno da cui parte la settimana (lunedì, domenica, sabato…).
-2. In **Giorni mostrati** accendi o spegni i giorni, oppure usa un gruppo pronto: **Tutti i giorni**,
+2. In **Giorni mostrati** premi i giorni per mostrarli o nasconderli, oppure premi un gruppo pronto: **Tutti i giorni**,
    **Lunedì–venerdì**, **Senza domenica**, **Senza sabato**.
 
 Almeno un giorno resta visibile. I giorni nascosti spariscono solo dalle viste settimana e mese: le viste giorno e agenda

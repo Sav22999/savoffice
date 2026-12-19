@@ -27,7 +27,7 @@ The choices follow the start date: change the date first, then the repetition.
 With **Custom…** you choose:
 
 1. **Every** and the **Unit**: for example every 2 *weeks*, every 3 *months*.
-2. For weeks, the days: press the letters of the days to light them up (for example Monday and Thursday).
+2. For weeks, the days: press the days to select them (for example Mon and Thu); at least one stays selected.
 3. **Ends**: **Never**, **On a date** (choose the last day) or **After some times** (write how many **Times**).
 
 ![A custom repetition](img:savcalendar/repeat-custom "Custom…: every 2 weeks on Monday and Thursday, until a date")

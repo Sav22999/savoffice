@@ -18,7 +18,7 @@ fire by mistake while you type.
 
 | Keys | What it does |
 |---|---|
-| [[key:Alt+Shift+C]] or [[key:Alt+Shift+N]] | **New event**, at 9:00 on the day shown |
+| [[key:Alt+Shift+C]] or [[key:Alt+Shift+N]] | **New event**, at 09:00 on the day shown |
 | [[key:/]] | goes to the **Search events** box |
 | [[key:Alt+Shift+T]] | **Today** |
 | [[key:Left]] or [[key:Alt+Shift+K]] | **Previous**: one day, week or month back |

@@ -30,7 +30,7 @@ eventi si cambiano in SavCalendar.
 
 Sotto il link:
 
-- [[copy]] lo copia;
+- [[copy-link]] lo copia;
 - [[icon:calendar-plus|Aggiungi a questo dispositivo]] lo apre nell’app calendario di questo dispositivo (su iPhone, iPad
   o Mac: Calendario di Apple);
 - [[icon:external-link|Google Calendar]] e [[icon:external-link|Outlook]] aprono quei calendari pronti ad aggiungerlo.

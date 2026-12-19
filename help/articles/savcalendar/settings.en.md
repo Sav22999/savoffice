@@ -39,7 +39,7 @@ How the calendar shows times and days.
 ### Your week
 
 1. Under **The week starts on** press the day the week begins with (Monday, Sunday, Saturday…).
-2. Under **Days shown** switch days on or off, or use a ready group: **Every day**, **Monday–Friday**,
+2. Under **Days shown** press the days to show or hide them, or press a ready group: **Every day**, **Monday–Friday**,
    **Without Sunday**, **Without Saturday**.
 
 At least one day stays shown. Hidden days disappear only from the week and month views: the day and agenda views always

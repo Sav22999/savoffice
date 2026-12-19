@@ -22,7 +22,7 @@ changing, subscribe instead: [Subscribe to another calendar](help:savcalendar/su
 1. Press [[icon:plus|Add a calendar]] next to **My calendars**, then [[icon:file-up|Open a file (.savcal, .ics)]].
    To import into a calendar you already have, use [[icon:file-up|Import a file here (.savcal, .ics)]] in its [[more]]
    menu.
-2. Drop the file on **Drop a .savcal or .ics file here**, or press **Choose a file**. You can also drop it straight onto the calendar: this window opens with the file already chosen.
+2. Drop the file on **Drop a .savcal or .ics file here or click to choose**, or click that area to choose it. You can also drop it straight onto the calendar: this window opens with the file already chosen.
 3. **Into**: **A new calendar** (named after the file) or one of your calendars.
 4. Press [[import]]. SavCalendar says what it did: *Imported: 35 new, 2 updated*.
 

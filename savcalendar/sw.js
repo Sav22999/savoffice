@@ -4,7 +4,7 @@
  *   pages, scripts and styles: network first, the kept copy when offline · icons: kept copy first
  */
 importScripts('../assets/savoffice/offline-sw.js'); // the last answers of the API, for when there is no connection (SavOfficeData)
-const CACHE = 'savcalendar-70';
+const CACHE = 'savcalendar-71';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/offline-keep.js', '../assets/savoffice/offline-queue.js', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
   '../assets/savoffice/levels.js', ...['account.js', 'app.css', 'app.js', 'calendar.js', 'changelog.js', 'event.js', 'files.js', 'hero.js', 'i18n.js', 'icons.js', 'office.js', 'options.js', 'people.js', 'rrule.js', 'sources.js', 'store.js', 'time.js', 'ui.js', 'version.js', 'week.js', 'zip.js'].map((f) => 'assets/' + f)];
 

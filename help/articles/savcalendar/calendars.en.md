@@ -33,7 +33,7 @@ Press [[more]] next to the calendar, or right click on it (a long press on a pho
 | Item | What it does |
 |---|---|
 | [[icon:pencil]] **Name and colour** | name, colour, description and time zone |
-| [[share]] (**Share with people**, or **Manage people**) | [Share a calendar](help:savcalendar/share-calendar) |
+| [[share]] | [Share a calendar](help:savcalendar/share-calendar) |
 | [[icon:rss]] **Show in other calendars** | its private link for Google, Outlook, Apple: [Show SavCalendar in other calendars](help:savcalendar/show-elsewhere) |
 | [[icon:file-up]] **Import a file here (.savcal, .ics)** | [Import and download calendars](help:savcalendar/import-export) |
 | [[icon:eye]] **Show only this** | hides the other calendars |

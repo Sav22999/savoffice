@@ -22,7 +22,7 @@ continua a cambiare, iscriviti invece: [Iscriversi a un altro calendario](help:s
 1. Premi [[icon:plus|Aggiungi un calendario]] accanto a **I miei calendari**, poi [[icon:file-up|Apri un file (.savcal, .ics)]].
    Per importare in un calendario che hai già, usa [[icon:file-up|Importa qui un file (.savcal, .ics)]] nel suo menu
    [[more]].
-2. Trascina il file su **Trascina qui un file .savcal o .ics**, oppure premi **Scegli un file**. Puoi anche rilasciarlo direttamente sul calendario: questa finestra si apre con il file già scelto.
+2. Trascina il file su **Trascina qui un file .savcal o .ics o fai clic per sceglierlo**, oppure fai clic su quell’area per sceglierlo. Puoi anche rilasciarlo direttamente sul calendario: questa finestra si apre con il file già scelto.
 3. **In**: **Un nuovo calendario** (col nome del file) o uno dei tuoi calendari.
 4. Premi [[import]]. SavCalendar dice cosa ha fatto: *Importati: 35 nuovi, 2 aggiornati*.
 
