@@ -12,9 +12,9 @@ Premi il titolo di un articolo per aprirlo nel **lettore**, a tutta pagina: senz
 
 ## La barra in alto
 
-[[bar:icon:arrow-left,|,icon:star,icon:archive,icon:highlighter,icon:type,more]]
+[[bar:icon:star,icon:archive,icon:highlighter,icon:type,more]]
 
-- [[icon:arrow-left|Indietro]] (o [[key:Esc]]): torna all’elenco.
+- Il logo (o [[key:Esc]]): torna all’elenco. Sui telefoni molto stretti, dove il logo non c’è, al suo posto c’è [[icon:arrow-left|Indietro]].
 - [[icon:star|Preferito]]: aggiunge o toglie l’articolo dai **Preferiti**.
 - [[archive]]: manda l’articolo in **Archivio** e torna all’elenco; se è già archiviato, [[icon:inbox|Rimetti da leggere]].
 - [[icon:highlighter|Evidenziazioni e note]]: il pannello con le evidenziazioni (il numero dice quante sono). Vedi [Evidenziazioni e note](help:savreads/highlights).

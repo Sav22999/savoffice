@@ -6,7 +6,7 @@ order: 30
 keywords: bar, buttons, customise, reader, toolbar, order, spaces
 ---
 
-The bar at the top of the reader always has, on the left, [[icon:arrow-left|Back]], the logo and the title and, on the right, [[more]], the SavOffice apps and your account. The buttons in between are yours to choose.
+The bar at the top of the reader always has, on the left, the logo (it takes you back to the list) and the title and, on the right, [[more]], the SavOffice apps and your account. The buttons in between are yours to choose.
 
 ## Open the window
 

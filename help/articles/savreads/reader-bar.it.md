@@ -6,7 +6,7 @@ order: 30
 keywords: barra, pulsanti, personalizzare, lettore, toolbar, ordine, spazi
 ---
 
-La barra in alto del lettore ha sempre, a sinistra, [[icon:arrow-left|Indietro]], il logo e il titolo e, a destra, [[more]], le app di SavOffice e il tuo account. I pulsanti in mezzo li scegli tu.
+La barra in alto del lettore ha sempre, a sinistra, il logo (ti riporta all’elenco) e il titolo e, a destra, [[more]], le app di SavOffice e il tuo account. I pulsanti in mezzo li scegli tu.
 
 ## Aprire la finestra
 

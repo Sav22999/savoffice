@@ -12,9 +12,9 @@ Press the title of an article to open it in the **reader**, full page: without t
 
 ## The bar at the top
 
-[[bar:icon:arrow-left,|,icon:star,icon:archive,icon:highlighter,icon:type,more]]
+[[bar:icon:star,icon:archive,icon:highlighter,icon:type,more]]
 
-- [[icon:arrow-left|Back]] (or [[key:Esc]]): back to the list.
+- The logo (or [[key:Esc]]): back to the list. On very narrow phones, where the logo is hidden, [[icon:arrow-left|Back]] takes its place.
 - [[icon:star|Favourite]]: adds the article to **Starred** or takes it away.
 - [[archive]]: sends the article to the **Archive** and goes back to the list; when it is archived already, [[icon:inbox|Back to read]].
 - [[icon:highlighter|Highlights and notes]]: the panel with the highlights (the number says how many). See [Highlights and notes](help:savreads/highlights).

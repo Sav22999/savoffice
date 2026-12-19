@@ -168,7 +168,7 @@ export async function readerScreen(root, kind, id) {
   const barPick = () => (BARS ? BARS.pick(prefs().bars?.[barKey], TITLE_DEF, TITLE_ITEMS) : TITLE_DEF);
   const accountEl = S.user ? userMenu() : null;
   function barsDialog() {
-    BARS.dialog({ bars: [{ id: 'title', items: TITLE_ITEMS, def: TITLE_DEF, before: [['arrow-left', t('back')], [null, a.title]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }], value: { title: barPick() },
+    BARS.dialog({ bars: [{ id: 'title', items: TITLE_ITEMS, def: TITLE_DEF, before: [[null, a.title]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }], value: { title: barPick() },
       save: async (v) => { await setPrefs({ bars: { ...(prefs().bars || {}), [barKey]: v.title } }); paintTop(); } });
   }
   function paintTop() {
@@ -187,7 +187,9 @@ export async function readerScreen(root, kind, id) {
     const custom = !matchMedia('(max-width: 900px)').matches && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null;
     const more = isItem ? (custom ? dropBtn('ellipsis-vertical', t('more'), () => [custom], { caret: false, placement: 'bottom-end' }) : null)
       : dropBtn('ellipsis-vertical', t('more'), () => [...articleMenu(a, { onChange: paintTop, onDelete: () => go('#/'), highlights: () => hls })(), ...(custom ? ['-', custom] : [])], { caret: false, placement: 'bottom-end' });
-    put(top, iconBtn('arrow-left', t('back'), back, { kbd: 'Esc' }), h('a.rbrand', { href: isItem ? '#/feeds' : '#/', title: 'SavReads' }, h('img', { src: 'icons/favicon.svg', alt: 'SavReads', width: 28, height: 28 })),
+    // the logo leads back (Esc too); the arrow only where the logo is hidden (very narrow phones: app.css .mback)
+    const backB = iconBtn('arrow-left', t('back'), back, { kbd: 'Esc' }); backB.classList.add('mback');
+    put(top, backB, h('a.rbrand', { href: isItem ? '#/feeds' : '#/', title: 'SavReads' }, h('img', { src: 'icons/favicon.svg', alt: 'SavReads', width: 28, height: 28 })),
       (BARS ? BARS.layout(barPick()) : TITLE_DEF).map((k) => (k === '|' ? h('span.rsep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('span.spacer') : T2[k])), more, accountEl);
   }
 

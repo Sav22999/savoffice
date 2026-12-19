@@ -1,7 +1,12 @@
 /** The version of SavReads (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.24';
+export const VERSION = '1.1.25';
 
 export const CHANGES = [
+  {
+    v: '1.1.25', date: '2026-12-19', items: [
+      ['The arrow before the logo is gone: the logo takes you home (it stays on very narrow phones, where the logo is hidden); stars in the words', 'Niente più freccia prima del logo: ci porta il logo (resta sui telefoni molto stretti, dove il logo non c\'è)'],
+    ],
+  },
   {
     v: '1.1.24', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Starred», «Nothing starred yet», «Unstar»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice'],

@@ -242,7 +242,7 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
   .rmain { padding: .8rem 1.1rem 4rem; } .rtitle { font-size: 1.6em; }
   .hlist { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 380px) { .rtop .rbrand { display: none; } }
+@media (max-width: 380px) { .rtop .rbrand { display: none; } } @media (min-width: 381px) { .rtop .mback { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rprog i, .arow, .irow, .hlc { transition: none; } .rtext mark.hl.flash { animation: none; } }
 /* a separator or a fixed space chosen in the bar of the reader (⋮ → Customise the bars) */
 .rtop > .rsep { width: 1px; align-self: stretch; margin: .4rem .2rem; background: var(--sav-color-border); flex: none; } .rtop > i.bgap { width: .8rem; flex: none; }
