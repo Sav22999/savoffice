@@ -1,7 +1,12 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.13';
+export const VERSION = '1.0.14';
 
 export const CHANGES = [
+  {
+    v: '1.0.14', date: '2026-12-19', items: [
+      ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.0.13', date: '2026-12-19', items: [
       ['Lock in the menu of your picture as in SavChats (no second padlock in the page), the Vault box as in SavChats, Move to the trash and the trash icon of the suite, dates in British English, whole names and accounts on the cards', 'Blocca nel menu della tua immagine come in SavChats (senza un secondo lucchetto nella pagina), il riquadro del Vault come in SavChats, Sposta nel cestino e l\'icona del cestino della suite, nomi e account interi sulle schede'],
