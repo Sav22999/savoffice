@@ -115,8 +115,10 @@ const setVerse = (lyr, k, v) => { const l = [...(lyr || [])]; while (l.length <=
 function measureProps(ed, mi) {
   const it = ed.it, m = ed.measures()[mi], w = ed.info[mi];
   const sec = h('div.stack.mprops', h('h3.ph', `${t('measure')} ${w.num || t('upbeat')}`));
-  const tsN = num(t('beats'), w.ts[0], () => {}, { min: 1, max: 32 }), tsD = select(t('beat_unit'), [1, 2, 4, 8, 16].map((x) => [String(x), String(x)]), String(w.ts[1]));
-  sec.append(h('div.prow.end', tsN, tsD, btn(t('apply'), { size: 'sm', onclick: () => ed.setTime([Math.max(1, Math.min(32, Math.round(+tsN.value || 4))), +tsD.value]) })));
+  // the time signature goes on the measure as soon as one of its two numbers changes
+  const applyTs = () => { const ts = [Math.max(1, Math.min(32, Math.round(+tsN.value || 4))), +tsD.value || 4]; if (ts[0] !== w.ts[0] || ts[1] !== w.ts[1]) ed.setTime(ts); };
+  const tsN = num(t('beats'), w.ts[0], () => applyTs(), { min: 1, max: 32 }), tsD = select(t('beat_unit'), [1, 2, 4, 8, 16].map((x) => [String(x), String(x)]), String(w.ts[1]), () => applyTs());
+  sec.append(h('div.grid2', tsN, tsD));
   sec.append(select(t('key'), [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7].map((f) => [String(f), keyName(f, it)]), String(w.key), (v) => ed.setKey(+v)));
   const sk = ed.selStaff();
   sec.append(select(t('clef') + (ed.keys().length > 1 ? ' · ' + (ed.partOf(sk)?.name || '') : ''), CLEFS.map((c) => [c, t('clef_' + c)]), w.clefs[sk], (v) => ed.setClef(v)));

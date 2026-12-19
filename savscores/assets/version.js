@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.5';
+export const VERSION = '1.0.6';
 
 export const CHANGES = [
+  {
+    v: '1.0.6', date: '2026-12-19', items: [
+      ['In Properties the time signature of a measure changes as soon as you change the beats or the beat unit, with no Apply button', 'In Proprietà il tempo di una battuta cambia appena modifichi i battiti o l’unità, senza il pulsante Applica'],
+    ],
+  },
   {
     v: '1.0.5', date: '2026-12-19', items: [
       ['With the pages on the left hidden, the score takes all the room again: it was squeezed against the left edge, with an empty band next to the panel', 'Con le pagine a sinistra nascoste lo spartito torna a prendere tutto lo spazio: restava schiacciato contro il bordo sinistro, con una fascia vuota accanto al pannello'],
