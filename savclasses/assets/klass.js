@@ -8,7 +8,7 @@
  *             email) and manage; the owner also changes the other teachers and can hand the class on
  *   Grades    the register (teachers only): every student against every assignment, and a CSV
  */
-import { btn, confirm, copyText, dialog, dropBtn, empty, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
 import { locale, moment, t, when } from './i18n.js';
 import { S, api, download, loadHome, size } from './store.js';
 import { commands, go } from './account.js';
@@ -36,7 +36,7 @@ export async function classScreen(root, cid, tab) {
   const c = r.class, teacher = c.role === 'teacher', ro = !!c.archived;
   const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
   // the space of the class: its bar, the classwork on the left, the rail of the sections (a section chosen is shown here)
-  const { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups } = classSpace(root, r, { view: ['stream', 'work', 'people', 'grades'].includes(tab) ? tab : 'stream',
+  const { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn } = classSpace(root, r, { view: ['stream', 'work', 'people', 'grades'].includes(tab) ? tab : 'stream',
     onView: (k) => { history.replaceState(null, '', `#/c/${cid}` + (k === 'stream' ? '' : '/' + k)); show(k); } });
 
   // ---------------------------------------------------------------- stream
@@ -133,7 +133,7 @@ export async function classScreen(root, cid, tab) {
   const loadGrades = async () => { if (gradesLoaded) return; gradesLoaded = true; try { put(gradesBox, gradesTable(await api('cls.grades', null, { cid }), c)); } catch (e) { gradesLoaded = false; put(gradesBox, empty('cloud-off', t('err_server'))); fail(e); } };
 
   // ---------------------------------------------------------------- the space: one section at a time in the middle
-  const VIEWS = { stream: [t('nav_stream'), () => stream, null], work: [t('nav_work'), () => classwork, null], people: [t('nav_people'), () => people, peopleTools], grades: [t('nav_grades'), () => (loadGrades(), gradesBox), null] };
+  const VIEWS = { stream: [t('nav_stream'), () => stream, null], work: [t('nav_work'), () => classwork, createBtn()], people: [t('nav_people'), () => people, peopleTools], grades: [t('nav_grades'), () => (loadGrades(), gradesBox), null] };
   const show = (k) => {
     if (!VIEWS[k] || (k === 'grades' && !teacher)) k = 'stream';
     const [title, body, tools] = VIEWS[k];
@@ -149,8 +149,8 @@ export async function classScreen(root, cid, tab) {
 
 /**
  * The space of a class (space.js) with its bar, the same on every page of the class: Invite (its panel: the codes, the
- * links, by email), Create (an assignment of any type, an announcement, a material), the .savcla file, the menu of the
- * class. o: view, current, onView (as space()). Returns { sp, write, inviteDialog, joinUrl, teachers, students }.
+ * links, by email), the .savcla file, the menu of the class; Create (an assignment of any type, an announcement, a
+ * material) at the bottom of the classwork on the left, and createBtn() for the page. o: view, current, onView (as space()). Returns { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn }.
  */
 export function classSpace(root, r, o = {}) {
   const c = r.class, cid = c.cid, teacher = c.role === 'teacher', ro = !!c.archived;
@@ -174,7 +174,12 @@ export function classSpace(root, r, o = {}) {
     c.mine ? ['trash-2', t('delete_class'), () => deleteClass(c), { danger: true }] : null,
   ].filter((x, k, a) => !(x === '-' && (!a[k - 1] || a[k - 1] === '-')));
   const classMenu = dropBtn('more-vertical', t('class_settings'), menuItems, { placement: 'bottom-end', appearance: 'ghost', caret: false });
-  const create = teacher && !ro ? dropBtn('plus', t('create'), [...WORK_TYPES.map((w) => [WTYPE_ICON[w], t('wt_' + w), () => write('work', null, w)]), '-', ['megaphone', t('new_ann'), () => write('post')], ['book-open', t('material'), () => write('material')]], { text: true, appearance: 'solid', variant: 'primary', size: 'md', class: 'tcreate' }) : null;
+  // Create: no longer in the bar (as in the editors, the bar keeps Invite only); on top of the classwork and, as «+ New»,
+  // at the bottom of the classwork panel on the left. Each place gets its own element.
+  const createItems = () => [...WORK_TYPES.map((w) => [WTYPE_ICON[w], t('wt_' + w), () => write('work', null, w)]), '-', ['megaphone', t('new_ann'), () => write('post')], ['book-open', t('material'), () => write('material')]];
+  const createBtn = (panel = false) => (teacher && !ro ? (panel
+    ? drop(h('sav-button.newb', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', block: true }, t('new')), createItems, { label: t('new'), placement: 'top-start' }) // as «+ New» in the side panel of the homes
+    : dropBtn('plus', t('create'), createItems, { text: true, appearance: 'solid', variant: 'primary', placement: 'bottom-end' })) : null); // as «Add a question» in SavForms
   // Invite: as Share in the editors, a tinted button that opens its panel (the codes, the links, by email)
   const inviteBtn = teacher && !ro ? h('sav-button.tshare', { icon: 'user-plus', label: t('invite_short'), title: t('invite_short'), appearance: 'soft', variant: 'primary', onclick: () => sp.openPanel('invite') }, h('span.lbl', t('invite_short'))) : null;
   const saveBtn = teacher ? iconBtn('download', t('cla_save'), () => import('./files.js').then((m) => m.saveSavcla(cid)), { class: 'tsave' }) : null;
@@ -202,9 +207,9 @@ export function classSpace(root, r, o = {}) {
       h('div.stack', btn(t('copy_link'), { icon: 'link', block: true, onclick: () => copyText(joinUrl(c.tcode), t('link_copied')) }),
         primary(t('invite_by_email'), { icon: 'mail', block: true, onclick: () => inviteDialog('teacher') }),
         h('div.prow.wrap.iminor', btn(t('new_tcode'), { icon: 'refresh-cw', size: 'sm', appearance: 'ghost', onclick: async () => { if (!(await confirm(t('new_tcode_q'), t('new_tcode_t'), t('new_tcode'), false))) return; await api('cls.code', { cid, op: 'tnew' }); reload(); } })))));
-  const sp = space(root, r, { ...o, actions: [inviteBtn, create, saveBtn, classMenu],
+  const sp = space(root, r, { ...o, actions: [inviteBtn, saveBtn, classMenu],
     panels: teacher && !ro ? { invite: [t('invite_short'), 'user-plus', invitePanel] } : null,
-    create: teacher && !ro ? () => write('work') : null });
+    create: teacher && !ro ? () => createBtn(true) : null });
 
   /**
    * What the class can do, for the search of actions (⌘J) on every page of the class: create (teachers), its sections
@@ -226,7 +231,7 @@ export function classSpace(root, r, o = {}) {
       ((l) => (l.length ? [t('class_settings'), l] : null))(plainItems(menuItems())),
     ];
   };
-  return { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups };
+  return { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn };
 }
 
 /** The items of a menu ([icon, label, run, options] | '-') as commands of ⌘J: no separators nor options, errors shown. */

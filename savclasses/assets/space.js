@@ -22,7 +22,7 @@ const leftPref = () => { try { const v = localStorage.getItem(LEFT_KEY); return 
  *   actions  what goes in the bar on the right, before the account
  *   panels   { name: [label, icon, () => content] }: panels opened next to the rail (by the bar, not by the rail)
  *   onView   (k) => …: a section chosen in the rail (by default its address)
- *   create   () => …: «+ New assignment» at the bottom of the panel on the left (teachers)
+ *   create   () => Element: Create (its menu) at the bottom of the panel on the left (teachers)
  * Returns { center, openPanel(name), closePanel() }.
  */
 export function space(root, r, o = {}) {
@@ -53,7 +53,7 @@ export function space(root, r, o = {}) {
       h('div.outl',
         due.length ? h('section.osec2', h('h3', t('upcoming')), due.map((p) => line(p, moment(p.due)))) : null,
         items.length ? keys.map((k) => h('section.osec2', h('h3', k || t('no_topic')), byTopic.get(k).map((p) => line(p)))) : h('p.muted.small.oempty', t(teacher ? 'work_empty_t' : 'work_empty_s'))),
-      o.create ? h('div.ofoot', h('sav-button', { icon: 'plus', block: true, appearance: 'outline', variant: 'neutral', onclick: o.create }, t('new_work'))) : null);
+      o.create ? h('div.ofoot', o.create()) : null);
   };
   function toggleLeft(on = !leftOn) {
     leftOn = on;

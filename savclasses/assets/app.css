@@ -249,7 +249,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .ctitle { display: flex; align-items: center; gap: .45rem; font-size: 1.02rem; font-weight: 650; min-width: 0; } .ctitle .cdot { width: .65rem; height: .65rem; }
 .csub2 { font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 1.1rem; }
 .etop > .spacer { flex: 1; } .etop .umenu { margin-left: .3rem; padding-left: .5rem; border-left: 1px solid var(--sav-color-border); }
-.tshare { margin-right: .1rem; } .tcreate { margin: 0 .1rem; }
+.tshare { margin-right: .1rem; } .ofoot sav-dropdown { display: block; }
 .emain { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; min-height: 0; }
 .eleft { width: 0; overflow: hidden; background: var(--sav-color-surface); border-right: 0 solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; } .left-open .eleft { width: 16rem; border-right-width: 1px; }
 .xhead { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .6rem .4rem .4rem 1rem; } .xhead h2 { font-size: 1rem; white-space: nowrap; }
@@ -269,7 +269,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .epanel .invite { --sav-card-padding: .9rem; } .epanel .invite .prow.wrap { align-items: flex-start; }
 .rail { width: 84px; background: var(--sav-color-surface); border-left: 1px solid var(--sav-color-border); overflow: auto; scrollbar-width: none; } .rail::part(base) { flex-direction: column; border: 0; border-radius: 0; box-shadow: none; padding: .4rem .2rem; background: none; backdrop-filter: none; } .rail sav-bottom-nav-item { flex: none; }
 @media (max-width: 1100px) { .has-panel .epanel { width: 300px; } .rail { width: 72px; } .left-open .eleft { width: 14.5rem; } .outl, .ofoot { min-width: 14.5rem; } }
-@media (max-width: 1000px) { .etop .lbl { display: none; } .tcreate::part(label) { display: none; } }
+@media (max-width: 1000px) { .etop .lbl { display: none; } }
 @media (max-width: 900px) {
   .emain { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .ecenter { grid-row: 1; grid-column: 1; }
   .rail { grid-row: 2; width: auto; border-left: 0; border-top: 1px solid var(--sav-color-border); padding-bottom: env(safe-area-inset-bottom); } .rail::part(base) { flex-direction: row; overflow: hidden; justify-content: stretch; padding: .1rem .3rem; } .rail sav-bottom-nav-item { flex: 1 1 0; min-width: 0; }
@@ -277,7 +277,7 @@ sav-empty-state .prow { margin-top: .6rem; }
   .has-panel .epanel { width: auto; align-self: end; height: min(70%, 34rem); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / .22); }
   .cpage { padding: .8rem .8rem 2rem; } body:has(.space) sav-toast-stack[placement="bottom-start"] { inset: auto auto calc(4.6rem + env(safe-area-inset-bottom)) .75rem; }
 }
-@media (max-width: 640px) { .tshare, .tcreate, .etop .umenu sav-avatar { --_h: 2.2rem; --_px: .5rem; } .ehome img { width: 30px; height: 30px; } .etitle { padding: 0 .2rem; } .etop { gap: .2rem; padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); } .csub2, .tsave, .etop savoffice-apps { display: none; } .etitle { flex: 1; } .etop > .spacer { display: none; } .etop .umenu { border: 0; padding-left: 0; margin-left: 0; } }
+@media (max-width: 640px) { .tshare, .etop .umenu sav-avatar { --_h: 2.2rem; --_px: .5rem; } .ehome img { width: 30px; height: 30px; } .etitle { padding: 0 .2rem; } .etop { gap: .2rem; padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); } .csub2, .tsave, .etop savoffice-apps { display: none; } .etitle { flex: 1; } .etop > .spacer { display: none; } .etop .umenu { border: 0; padding-left: 0; margin-left: 0; } }
 .psec3 { display: grid; gap: .6rem; padding: .4rem 0 1.2rem; border-bottom: 1px solid var(--sav-color-border); margin-bottom: .9rem; } .psec3:last-child { border: 0; margin: 0; }
 .psec3 h3 { display: flex; align-items: center; gap: .35rem; font-size: .95rem; } .psec3 h3 sav-icon { color: var(--sav-color-primary); }
 .icode { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .5rem .55rem .9rem; border-radius: 12px; background: var(--sav-color-surface-2); } .icode b { font-size: 1.45rem; }
