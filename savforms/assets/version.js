@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.21';
+export const VERSION = '1.1.22';
 
 export const CHANGES = [
+  {
+    v: '1.1.22', date: '2026-12-19', items: [
+      ['After a CSV is downloaded, «Open in SavSpreadsheets» opens it there, to sort it, filter it or chart it (the answers of a form)', 'Dopo aver scaricato un CSV, «Apri in SavSpreadsheets» lo apre lì, per ordinarlo, filtrarlo o farne un grafico (le risposte di un modulo)'],
+    ],
+  },
   {
     v: '1.1.21', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavForms (Settings › SavForms: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavForms (Impostazioni › SavForms: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],

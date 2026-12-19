@@ -147,7 +147,18 @@ export async function ownerResults(box, F, ctx = {}) {
       h('div.stats', stat(t('answers_title'), sum.total, 'inbox', form.lastResponse ? t('last_w', { w: when(form.lastResponse) }) : ''), stat(t('median_time'), duration(sum.medianSeconds), 'timer'),
         sum.scores ? stat(t('avg_score'), fmtNum(sum.scores.avg), 'trophy') : null, stat(t('status'), t({ open: 'st_open', closed: form.why === 'deadline' ? 'st_ended' : 'st_closed', soon: 'st_soon', full: 'st_full' }[form.state]), form.state === 'open' ? 'door-open' : 'door-closed', form.closes ? t('deadline_on', { w: moment(form.closes, form.tz) }) : '')),
       h('div.rtools', segmented(t('view'), view, [['summary', 'chart-column', t('summary')], ['one', 'layout-list', t('one_by_one')]], (v) => { view = v; draw(); }), h('div.spacer'), accept,
-        btn(t('csv'), { icon: 'download', size: 'sm', href: 'api/?r=forms.csv&id=' + F.id, download: '' }),
+        // the CSV fetched, downloaded and offered to SavSpreadsheets («Open in SavSpreadsheets»)
+        btn(t('csv'), { icon: 'download', size: 'sm', onclick: async () => {
+          try {
+            const r = await fetch('api/?r=forms.csv&id=' + encodeURIComponent(F.id), { credentials: 'same-origin', cache: 'no-store' });
+            if (!r.ok) throw Object.assign(new Error('server'), { code: 'server' });
+            const blob = await r.blob(), name = decodeURIComponent((/filename\*=UTF-8''([^;]+)/.exec(r.headers.get('Content-Disposition') || '') || [])[1] || 'savforms.csv');
+            const a = h('a', { href: URL.createObjectURL(blob), download: name });
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+            window.SavOffice?.csvMade?.(blob, name);
+          } catch (e) { fail(e); }
+        } }),
         btn('.savfor', { icon: 'download', size: 'sm', onclick: () => import('./files.js').then((m) => m.saveSavfor(F.id, true)) }),
         iconBtn('refresh-cw', t('refresh'), () => ownerResults(box, F, ctx)),
         sum.total ? iconBtn('trash-2', t('delete_all_answers'), async () => { if (!(await confirm(t('delete_all_answers'), t('delete_all_answers_t', { n: sum.total }), t('delete')))) return; await api('forms.answers.delete', { id: F.id, all: true }); toast(t('deleted'), 'success'); ownerResults(box, F, ctx); }) : null)),
