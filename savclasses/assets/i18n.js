@@ -225,6 +225,8 @@ const T = {
   blank_diagram_name: ['Diagram', 'Diagramma'],
   blank_notebook: ['Notebook', 'Quaderno'],
   blank_notebook_name: ['Notebook', 'Quaderno'],
+  blank_score: ['Score', 'Spartito'],
+  blank_score_name: ['Score', 'Spartito'],
   add_form: ['Form of SavForms', 'Modulo di SavForms'],
   add_form_t: ['The students answer it from its link; the answers stay in SavForms. If the form asks to sign in, the score of each student shows in their work, ready to become the grade.', 'Gli studenti lo compilano dal suo link; le risposte restano in SavForms. Se il modulo chiede l’accesso, il punteggio di ogni studente compare nel suo lavoro, pronto a diventare il voto.'],
   form_quiz: ['quiz', 'quiz'],

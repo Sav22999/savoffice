@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.4.1';
+export const VERSION = '0.4.2';
 
 export const CHANGES = [
+  {
+    v: '0.4.2', date: '2026-12-19', items: [
+      ['A new score of SavScores among the empty documents you add to a post or an assignment; a score attached opens in SavScores', 'Un nuovo spartito di SavScores tra i documenti vuoti da aggiungere a un post o a un compito; uno spartito allegato si apre in SavScores'],
+    ],
+  },
   {
     v: '0.4.1', date: '2026-12-19', items: [
       ['The score of a quiz of SavForms attached to an assignment shows in the work of each student, with «Use as the grade»', 'Il punteggio di un quiz di SavForms allegato a un compito compare nel lavoro di ogni studente, con «Usa come voto»'],

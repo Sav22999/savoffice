@@ -17,7 +17,7 @@ import { who } from './shell.js';
 const FILE_ICON = (type, name) => (/^image\//.test(type) ? 'image' : type === 'application/pdf' || /\.pdf$/i.test(name) ? 'file-text' : /^video\//.test(type) ? 'video' : /^audio\//.test(type) ? 'audio-lines' : /sheet|excel|csv|savspr/i.test(type + name) ? 'table' : /presentation|powerpoint|savpre/i.test(type + name) ? 'presentation' : /zip|compressed/.test(type) ? 'archive' : 'file');
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
 /** The icon of a document of an app of SavOffice. */
-const APP_ICON = { savdocuments: 'file-text', savspreadsheets: 'table', savpresentations: 'presentation', savwhiteboard: 'square', savdiagrams: 'workflow', savnotes: 'notebook-pen', savbooks: 'book-open', savforms: 'clipboard-list' };
+const APP_ICON = { savdocuments: 'file-text', savspreadsheets: 'table', savpresentations: 'presentation', savwhiteboard: 'square', savdiagrams: 'workflow', savscores: 'music', savnotes: 'notebook-pen', savbooks: 'book-open', savforms: 'clipboard-list' };
 /** A form of SavForms (to answer: ../savforms/#/f/<id>). */
 const isForm = (u) => /\/savforms\/(index\.html)?#\/f\/[A-Za-z0-9_-]+/.test(u || '');
 const formUrl = (id) => new URL(`../savforms/#/f/${encodeURIComponent(id)}`, location.href).href;
@@ -62,7 +62,7 @@ export function attChip(a, o = {}) {
 export const attList = (files = [], links = [], o = {}) => (files.length || links.length ? h('div.atts', files.map((f) => attChip(f, o)), links.map((l) => attChip(l))) : null);
 
 /** The empty documents of SavOffice that can be made in an assignment or a piece of work: [ext, icon, label key]. */
-const BLANKS = [['savdoc', 'file-text', 'blank_doc'], ['savspr', 'table', 'blank_sheet'], ['savpre', 'presentation', 'blank_deck'], ['savwhi', 'square', 'blank_board'], ['savdia', 'workflow', 'blank_diagram'], ['savnot', 'notebook-pen', 'blank_notebook']];
+const BLANKS = [['savdoc', 'file-text', 'blank_doc'], ['savspr', 'table', 'blank_sheet'], ['savpre', 'presentation', 'blank_deck'], ['savwhi', 'square', 'blank_board'], ['savdia', 'workflow', 'blank_diagram'], ['savnot', 'notebook-pen', 'blank_notebook'], ['savsco', 'music', 'blank_score']];
 
 /** The forms of the account in SavForms (same site, same account), to attach one: null when SavForms does not answer. */
 async function myForms() {
