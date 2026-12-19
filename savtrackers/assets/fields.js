@@ -144,7 +144,7 @@ function photosEditor(value, onchange, ctx, max = 200) {
   // the drop zone of SavComponents (a click chooses from the device), as the pictures of SavDocuments; next to it the
   // window of the suite with SavDrive and SavPhotos
   const zone = h('sav-dropzone', { label: t('photos_drop'), accept: 'image/*,.heic,.heif', multiple: true, class: 'phzone' });
-  zone.addEventListener('change', () => { const fl = [...(zone.files || [])]; zone.clear?.(); add(fl.filter((f) => /^image\//.test(f.type) || /\.hei[cf]$/i.test(f.name))); });
+  zone.addEventListener('change', () => { const fl = [...(zone.files || [])]; zone.formResetCallback?.(); add(fl.filter((f) => /^image\//.test(f.type) || /\.hei[cf]$/i.test(f.name))); });
   const more = btn(t('photos_more'), { icon: 'image-plus', size: 'sm', appearance: 'outline', variant: 'neutral', onclick: () => pickMedia((files) => add(files), max - list.length > 1).catch(async () => add(await pickFiles('image/*,.heic,.heif'))) });
   const foot = h('div.phfoot', zone, h('div.prow', more));
   draw();

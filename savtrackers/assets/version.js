@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.16';
+export const VERSION = '0.1.17';
 
 export const CHANGES = [
+  {
+    v: '0.1.17', date: '2026-12-19', items: [
+      ['After adding photos the drop zone no longer keeps the list of the chosen files', 'Dopo aver aggiunto le foto la zona di trascinamento non tiene più l\'elenco dei file scelti'],
+    ],
+  },
   {
     v: '0.1.16', date: '2026-12-19', items: [
       ['Every star has the same yellow, in the bar, on the cards and in the lists', 'Tutte le stelle hanno lo stesso giallo, nella barra, sulle schede e negli elenchi'],
