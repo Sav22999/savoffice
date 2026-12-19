@@ -54,7 +54,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; } .l-stage { max-width: 30rem; width: 100%; justify-self: center; } }
 @media (max-width: 600px) {
   .ltop { gap: .3rem; padding-left: 1rem; padding-right: 1rem; } .langb .lbl { display: none; }
-  .hero { gap: 1.4rem; padding-top: 1.2rem; padding-bottom: 2rem; } .hero-t > p { margin: .9rem 0 1.2rem; font-size: 1.02rem; } .hero-t .prow sav-button { flex: 1 1 auto; }
+  .hero { gap: 1.4rem; padding-top: 1.2rem; padding-bottom: 2rem; } .hero-t > p { margin: .9rem 0 1.2rem; font-size: 1.02rem; } .hero-t .prow { flex-wrap: wrap; } .hero-t .prow sav-button { flex: 1 1 auto; } /* the longer «Get your SavChats ID» leaves Sign in no room: it goes under */
   .feats { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; padding: 1.4rem 0 2rem; }
   .feat { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); column-gap: .7rem; align-items: start; } .feat sav-icon { grid-row: span 2; font-size: 1.35rem; margin-top: .1rem; } .feat h3 { margin: 0 0 .1rem; font-size: 1rem; } .feat p { font-size: .92rem; }
   .landing > .credit, .authp > .credit { padding-left: 1rem; padding-right: 1rem; }
@@ -89,7 +89,16 @@ sav-empty-state .prow { margin-top: .6rem; }
 
 
 /* ------------------------------------------------------------------ first page: a short chat that writes itself */
-.l-stage { position: relative; display: grid; gap: .8rem; padding: 1rem; border-radius: 22px; background: var(--chat-bg); border: 1px solid var(--sav-color-border); box-shadow: var(--shadow); min-height: 22rem; align-content: start; }
+/* the opening picture: a small window of SavChats over a glow and a tilted card, as SavOffice.scene draws it for the other apps */
+.l-stage { position: relative; display: grid; place-items: center; gap: 0; padding: 1.5rem 0; border: 0; border-radius: 0; background: none; box-shadow: none; min-height: 27rem; }
+.l-stage::before { content: ""; position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--sav-color-primary) 16%, transparent), transparent 68%); }
+.l-stage::after { content: ""; position: absolute; width: min(86%, 27rem); height: 62%; border-radius: 22px; background: color-mix(in oklab, var(--sav-color-primary) 12%, var(--sav-color-surface)); rotate: 4deg; translate: 4% 3%; }
+.l-win { position: relative; z-index: 1; rotate: -1.2deg; width: min(100%, 31rem); height: 23rem; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: var(--chat-bg); box-shadow: 0 34px 70px -34px rgb(0 0 0 / .42), 0 0 0 1px var(--sav-color-border); }
+.l-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; background: var(--sav-color-surface); border-bottom: 1px solid var(--sav-color-border); font-weight: 650; font-size: .9rem; }
+.l-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--sav-color-border); } .l-bar span { margin-left: 6px; }
+.l-win .l-head { padding: .7rem 1rem; background: var(--sav-color-surface); }
+.l-win .l-msgs { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: .9rem 1rem; }
+.l-win .l-msg { flex: none; align-self: flex-start; } .l-win .l-msg.me { align-self: flex-end; }
 .l-head { display: flex; align-items: center; gap: .7rem; padding: .2rem .3rem .7rem; border-bottom: 1px solid var(--sav-color-border); } .l-head b { display: block; } .l-head small { color: var(--sav-color-text-muted); font-size: .8rem; display: inline-flex; align-items: center; gap: .2rem; } .l-head small sav-icon { color: #1f9d55; }
 .l-av { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--sun); color: var(--sun-ink); }
 .l-msgs { display: grid; gap: .45rem; align-content: start; }
@@ -103,7 +112,9 @@ sav-empty-state .prow { margin-top: .6rem; }
 /* ------------------------------------------------------------------ signed in: the home (as SavDocuments: side menu, the list as the page) */
 .hmain { min-width: 0; }
 .hhead { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; } .hhead h1 { font-size: 1.5rem; letter-spacing: -.025em; } .hhead .spacer { flex: 1; }
-.hlist { display: grid; gap: .1rem; margin: 0; padding: 0; max-width: 62rem; font-size: inherit; }
+/* the list of the home in a white card with its border, as the list of SavContacts and SavMail; its rows edge to edge */
+.hlist { display: grid; gap: 0; margin: 0; padding: .3rem 0; font-size: inherit; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 16px; overflow: hidden; }
+.hlist .crow { border-radius: 0; padding: .6rem 1rem; }
 .hempty, .hmain > .clocked { display: grid; place-items: center; padding: 3rem 1rem; }
 .crow { display: flex; align-items: center; gap: .75rem; padding: .6rem .7rem; border-radius: 12px; color: inherit; text-decoration: none; }
 .crow:hover { background: var(--sav-color-surface-2); } .crow.on { background: color-mix(in oklab, var(--sav-color-primary) 12%, transparent); }
@@ -275,7 +286,8 @@ sav-empty-state .prow { margin-top: .6rem; }
 .cview.preview .msg { max-width: 82%; }
 .osec .swatches .sw small { font-weight: 700; }
 /* the state of the Vault, at the bottom of the side */
-.vstate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; margin-top: 1rem; padding: .75rem .8rem; border-radius: 14px; background: var(--sav-color-surface-2); font-size: .85rem; }
+/* the box under the side menu, as the side box of SavSplits and SavSchedules (.sidebox): a white card with its border */
+.vstate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; margin-top: 1.2rem; padding: .9rem; border-radius: 14px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); font-size: .85rem; }
 .vstate > sav-icon { font-size: 1.1rem; color: var(--sav-color-text-muted); } .vstate.on > sav-icon { color: var(--sav-color-primary); }
 .vstate b { display: block; font-size: .86rem; } .vstate small { color: var(--sav-color-text-muted); font-size: .76rem; line-height: 1.3; display: block; }
 
@@ -290,7 +302,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .smain { width: 100%; max-width: 1080px; margin: 0 auto; padding: 1rem clamp(.8rem, 3vw, 2rem) 2rem; } .shd { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; flex-wrap: wrap; } .shd h1 { font-size: 1.5rem; letter-spacing: -.025em; }
 .otabs { margin-top: 1rem; --sav-tab-vertical-rail: transparent; } .otabs[placement="start"] { min-height: 60vh; }
 .osec { display: grid; gap: .5rem; max-width: 46rem; } .osec h2 { font-size: 1.25rem; letter-spacing: -.015em; margin: 0; } .osec > .muted { margin: 0 0 .4rem; }
-.ocard { --sav-card-padding: 0; margin: 0; } .orows { display: grid; } .shared { margin: 1rem 1.2rem 0; }
+.ocard { --sav-card-padding: 0; margin: 0; } .orows { display: grid; } 
 .orow { display: flex; align-items: center; gap: 1rem 1.6rem; padding: .95rem 1.2rem; border-bottom: 1px solid var(--sav-color-border); } .orow:last-child { border-bottom: 0; }
 .orow-t { flex: 1; min-width: 0; display: grid; gap: .15rem; } .orow-t small { color: var(--sav-color-text-muted); font-size: .84rem; } .orow-c { flex: none; max-width: 55%; display: flex; justify-content: flex-end; } .orow-c > sav-select, .orow-c > sav-input { width: 15rem; max-width: 100%; }
 @media (max-width: 700px) { .orow { flex-wrap: wrap; } .orow-c { max-width: 100%; width: 100%; justify-content: flex-start; } .orow-c > sav-select, .orow-c > sav-input { width: 100%; } }
@@ -318,7 +330,7 @@ sav-empty-state .prow { margin-top: .6rem; }
   body:has(.so-bnav) sav-toast-stack[placement="bottom-start"] { inset: auto auto calc(5.4rem + env(safe-area-inset-bottom)) .75rem; }
   .pvwrap { top: 0; }
 }
-@media (max-width: 640px) { .hhead h1 { font-size: 1.25rem; } .chhome .hhead > sav-button { display: none; } /* the same as in «New», on top */ .etop > .umenu { display: none; } /* a chat on a phone: the account and the apps are on the list */ .meid span { font-size: 1.6rem; } .fpc { text-align: left; max-width: none; } }
+@media (max-width: 640px) { .hhead h1 { font-size: 1.25rem; } .chhome .hhead > sav-button:not([icon="file-up"]) { display: none; } /* the same as in «New», on top (Open a file stays, as in the other apps) */ .etop > .umenu { display: none; } /* a chat on a phone: the account and the apps are on the list */ .meid span { font-size: 1.6rem; } .fpc { text-align: left; max-width: none; } }
 /* what opens the Vault (the PIN, 30 minutes, the other ways): the same spaces in SavDrive, SavPhotos, SavMail and SavAuthenticator */
 .vask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; }
 .vask.vask > * { margin: 0; } .vask > sav-alert, .vask > sav-input, .vask > sav-button { justify-self: stretch; } .vask [hidden] { display: none; }
@@ -393,10 +405,7 @@ video.vimg { width: 100%; background: #000; }
 .pwho[disabled] { cursor: default; font-weight: 400; opacity: .65; }
 .pnlabel { margin: .8rem 0 .35rem; font-size: .82rem; font-weight: 600; }
 .pnew { display: grid; gap: .4rem; } .pnrow { display: flex; align-items: center; gap: .3rem; } .pnrow sav-input { flex: 1; }
-.pnrm { all: unset; cursor: pointer; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 6px; color: var(--sav-color-text-muted); }
-.pnrm:hover { background: var(--sav-color-surface-2); }
-.pnadd { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; justify-self: start; padding: .35rem .5rem; border-radius: 6px; color: var(--sav-color-primary); font-size: .88rem; font-weight: 600; }
-.pnadd:hover { background: var(--sav-color-surface-2); } .pnrm:focus-visible, .pnadd:focus-visible { outline: 2px solid var(--sav-color-primary); }
+.pnadd { justify-self: start; }
 .polldlg sav-switch { margin-top: .9rem; }
 .pvoters { display: grid; gap: .8rem; } .pvhead { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
 .pvsec ul { margin: .3rem 0 0; padding-left: 1.1rem; } .pvsec p { margin: .3rem 0 0; font-size: .88rem; }

@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.12';
+export const VERSION = '0.1.13';
 
 export const CHANGES = [
+  {
+    v: '0.1.13', date: '2026-12-19', items: [
+      ['The home, menus and first page match the rest of SavOffice: Open and Open in a new tab on chats and contacts, Open a file, Lock in the account menu, the trash icon for Delete, and the chat of the first page now plays', 'La home, i menu e la prima pagina sono come nel resto di SavOffice: Apri e Apri in una nuova scheda su chat e contatti, Apri un file, Blocca nel menu dell\'account, l\'icona del cestino per Elimina, e la chat della prima pagina ora si anima'],
+    ],
+  },
   {
     v: '0.1.12', date: '2026-12-19', items: [
       ['The button of the list of chats is lit while the list is open, as in the other apps', 'Il pulsante dell’elenco delle chat è acceso mentre l’elenco è aperto, come nelle altre app'],

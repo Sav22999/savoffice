@@ -4,7 +4,7 @@
  * device counts them, so everybody sees how many chose each answer and who (nothing is secret from the group). Who made
  * the poll may close it ({k: 'pollend'}): from then on nobody votes, the results stay.
  */
-import { dialog, fail, h, icon, put, toggle } from './ui.js';
+import { btn, dialog, fail, h, icon, iconBtn, put, toggle } from './ui.js';
 import { t } from './i18n.js';
 import { S, now, tell } from './store.js';
 import { nameOf, putMsg, POLL_OPTS } from './data.js';
@@ -68,7 +68,7 @@ function voters(m) {
 /** The window of a new poll: the question, the answers (two at least; more can be added), more than one answer or not. */
 export function pollDialog(c) {
   let multi = false;
-  const q = h('sav-input', { label: t('poll_q'), size: 'sm', maxlength: 300, required: true });
+  const q = h('sav-input', { label: t('poll_q'), size: 'sm', maxlength: 300 });
   const list = h('div.pnew');
   const answers = [];
   const addRow = (focus) => {
@@ -83,8 +83,9 @@ export function pollDialog(c) {
     put(list, answers.map((inp, i) => {
       inp.setAttribute('placeholder', t('poll_opt_n', { n: i + 1 }));
       inp.setAttribute('aria-label', t('poll_opt_n', { n: i + 1 }));
-      return h('div.pnrow', inp, answers.length > 2 ? h('button.pnrm', { type: 'button', 'aria-label': t('poll_opt_rm', { n: i + 1 }), title: t('poll_opt_rm', { n: i + 1 }), onclick: () => { answers.splice(i, 1); draw(); } }, icon('x')) : null);
-    }), answers.length < POLL_OPTS ? h('button.pnadd', { type: 'button', onclick: () => addRow(true) }, icon('list-plus'), t('poll_opt_add')) : null);
+      // SavComponents buttons, as everywhere in the suite: an icon button to take an answer away, a ghost one to add one
+      return h('div.pnrow', inp, answers.length > 2 ? iconBtn('x', t('poll_opt_rm', { n: i + 1 }), () => { answers.splice(i, 1); draw(); }, { class: 'pnrm' }) : null);
+    }), answers.length < POLL_OPTS ? btn(t('poll_opt_add'), { icon: 'list-plus', appearance: 'ghost', size: 'sm', class: 'pnadd', onclick: () => addRow(true) }) : null);
   };
   addRow(); addRow();
   dialog({ title: t('poll_new_t'), width: '28rem', cls: 'polldlg', body: [q, h('div.pnlabel', t('poll_opts')), list, toggle(t('poll_multi_on'), false, (v) => { multi = v; })], actions: [

@@ -3,7 +3,7 @@ import { btn, dialog, drop, errText, h, icon, primary, put, segmented, toast, fa
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { VERSION } from './version.js';
-import { lock } from './vault.js';
+import { isOpen, lock } from './vault.js';
 import { look } from './data.js';
 
 export const go = (x) => { if (location.hash === x) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = x; };
@@ -33,7 +33,7 @@ export function userMenu() {
   // the picture of SavAccount, once it has really loaded (a service disconnected there keeps the initials)
   if (u.picture) { const im = new Image(); im.onload = () => av.setAttribute('image', u.picture); im.src = u.picture; }
   av.setAttribute('button', '');
-  return h('div.umenu', appsButton(), drop(av, [{ head: u.email }, ['qr-code', t('my_id'), () => import('./contacts.js').then((m) => m.myProfile())], ['settings', t('settings'), () => go('#/settings')], ['keyboard', t('shortcuts'), () => showShortcuts()], '-', ['log-out', t('sign_out'), signOut]], { placement: 'bottom-end', label: u.name }));
+  return h('div.umenu', appsButton(), drop(av, () => [{ head: u.email }, ['qr-code', t('my_id'), () => import('./contacts.js').then((m) => m.myProfile())], ['settings', t('settings'), () => go('#/settings')], ['keyboard', t('shortcuts'), () => showShortcuts()], isOpen() ? ['lock', t('lock'), () => lock()] : null, '-', ['log-out', t('sign_out'), signOut]], { placement: 'bottom-end', label: u.name }));
 }
 /** The keys of the app, as in the other apps: in the menu of the account and with ⌘? / Ctrl+?. */
 export function showShortcuts() {
@@ -115,10 +115,12 @@ function forgot() {
 /** The first page: a short conversation that writes itself, as it looks in the app (made up: nobody behind it). */
 function stage() {
   const lines = t('l_demo').split('|');
-  const box = h('div.l-stage', { 'aria-hidden': 'true' });
+  // a small window of SavChats, as the opening picture of the other apps (SavOffice.scene): its bar, then the chat
+  const box = h('div.l-stage', { 'aria-hidden': 'true' }), win = h('div.l-win');
   const head = h('div.l-head', h('span.l-av', 'A'), h('div', h('b', 'Anna'), h('small', h('sav-icon', { name: 'shield-check' }), ' ', t('l_verified'))));
   const list = h('div.l-msgs');
-  box.append(head, list);
+  win.append(h('div.l-bar', h('i'), h('i'), h('i'), h('span', 'SavChats')), head, list);
+  box.append(win);
   let i = 0, timer = 0;
   const add = () => {
     clearTimeout(timer);
@@ -134,8 +136,9 @@ function stage() {
     if (i < lines.length && i % 2 === 0) timer = setTimeout(() => { if (!box.isConnected) return; list.append(h('div.l-msg.l-dots', h('span.tdots', h('i'), h('i'), h('i')))); timer = setTimeout(add, 1300); }, 500);
     else timer = setTimeout(add, i >= lines.length ? 4200 : 1700);
   };
-  add();
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { clearTimeout(timer); for (let k = 1; k < lines.length; k++) add(); clearTimeout(timer); }
+  // started once the window is on the page (add() stops when it is not: the page changed), all at once for less motion
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => { if (!box.isConnected) return; add(); if (still) { clearTimeout(timer); for (let k = 1; k < lines.length; k++) add(); clearTimeout(timer); } });
   return box;
 }
 /**
@@ -154,7 +157,7 @@ export function land(root, mode, note) {
   const feat = (ic, k) => h('div.feat', icon(ic), h('h3', t(k)), h('p', t(k + '_t')));
   const step = (n, k) => h('li', h('span.num', String(n)), h('div', h('strong', t(k)), h('span.muted', t(k + '_t'))));
   put(root, h('div.landing', top(btn(t('sign_in'), { appearance: 'outline', href: '#/signin' })),
-    h('main.lmain', h('section.hero', h('div.hero-t', h('a.kicker', { href: '#/signup' }, icon('flask-conical'), ' ', t('land_kicker')), h('h1', t('land_title')), h('p', t('land_text')), h('div.prow', primary(t('l_cta'), { size: 'lg', href: '#/signup' }), btn(t('sign_in'), { size: 'lg', appearance: 'ghost', href: '#/signin' })), h('small', t('l_small'))), stage()),
+    h('main.lmain', h('section.hero', h('div.hero-t', h('span.kicker', icon('grip'), ' ', t('land_kicker')), h('h1', t('land_title')), h('p', t('land_text')), h('div.prow', primary(t('l_cta'), { size: 'lg', href: '#/signup' }), btn(t('sign_in'), { size: 'lg', appearance: 'ghost', href: '#/signin' })), h('small', t('l_small'))), stage()),
       h('section.feats', feat('lock-keyhole', 'ft_e2e'), feat('fingerprint-pattern', 'ft_id'), feat('badge-check', 'ft_verify'), feat('sliders-horizontal', 'ft_custom'), feat('users', 'ft_groups'), feat('heart-handshake', 'ft_free')),
       h('section.how', h('h2', t('how_title')), h('ol.steps', step(1, 'how_1'), step(2, 'how_2'), step(3, 'how_3')))), credit()));
   return () => {};

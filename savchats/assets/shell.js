@@ -32,7 +32,7 @@ function searchBox() {
  */
 const withContacts = (fn) => () => import('./contacts.js').then((m) => m[fn]());
 export const newCommands = () => [t('new'), [['message-circle-plus', t('new_chat'), withContacts('newChatDialog'), 'Alt+N'], ['users', t('new_group'), withContacts('newGroupDialog')],
-  ['user-plus', t('add_contact'), withContacts('addContactDialog')], ['mail', t('invite_contact'), withContacts('inviteDialog')]]];
+  ['user-plus', t('add_contact'), withContacts('addContactDialog')], ['mail', t('invite_contact'), withContacts('inviteDialog')], ['file-up', t('open_file'), () => import('./chats.js').then((m) => m.openFile())]]];
 export const vaultCommand = () => [isOpen() ? 'lock' : 'lock-open', t('k_lock'), async () => { if (isOpen()) lock(); else if (await unlock()) go(location.hash); }, 'Alt+L'];
 
 /** The big button on top of the side. */

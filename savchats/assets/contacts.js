@@ -285,10 +285,23 @@ function listPage() {
   const q = (S.homeQ || '').trim().toLowerCase();
   const all = [...S.contacts.values()].sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id), getLang()));
   const shown = all.filter((c) => !q || nameOf(c.id).toLowerCase().includes(q) || c.id.toLowerCase().includes(q.replace(/\s/g, '')));
-  if (!shown.length) return [top, h('div.hempty', q ? empty('search', t('no_results'), '') : empty('contact', t('no_contacts'), t('no_contacts_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', onclick: () => addContactDialog() }), btn(t('invite_contact'), { icon: 'mail', appearance: 'outline', variant: 'neutral', onclick: () => inviteDialog() }))))];
-  return [top, h('div.clist.hlist', { role: 'list', 'aria-label': t('nav_contacts') }, shown.map((c) => h('a.crow', { href: '#/contacts/' + c.id, role: 'listitem' }, face(nameOf(c.id), hue(c.id), 42),
-    h('div.cmid', h('div.ctop', h('b.cname', nameOf(c.id)), c.level === 3 ? icon('badge-check', { class: 'vok' }) : null, h('span.spacer'), c.blocked ? icon('ban', { class: 'muted', title: t('blocked') }) : null),
-      h('div.cbot', h('span.prev', levelDots(c.level), ' ', fmtId(c.id), c.nick && c.alias ? ' · ' + c.nick : '')))))) ];
+  if (!shown.length) return [top, h('div.hempty', q ? empty('search', t('no_results'), '') : empty('contact', t('no_contacts'), t('no_contacts_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', variant: 'primary', appearance: 'solid', onclick: () => addContactDialog() }), btn(t('invite_contact'), { icon: 'mail', appearance: 'outline', variant: 'neutral', onclick: () => inviteDialog() }))))];
+  return [top, h('div.clist.hlist', { role: 'list', 'aria-label': t('nav_contacts') }, shown.map((c) => {
+    const r = h('a.crow', { href: '#/contacts/' + c.id, role: 'listitem' }, face(nameOf(c.id), hue(c.id), 42),
+      h('div.cmid', h('div.ctop', h('b.cname', nameOf(c.id)), c.level === 3 ? icon('badge-check', { class: 'vok' }) : null, h('span.spacer'), c.blocked ? icon('ban', { class: 'muted', title: t('blocked') }) : null),
+        h('div.cbot', h('span.prev', levelDots(c.level), ' ', fmtId(c.id), c.nick && c.alias ? ' · ' + c.nick : ''))));
+    r.soMenu = () => contactMenu(c); // its right click (a long press on phones) and «For the selection» of ⌘J (SavOffice.context)
+    return r;
+  })) ];
+}
+
+/** What can be done with a contact of the list, as on the rows of SavContacts. */
+function contactMenu(k) {
+  const to = '#/contacts/' + k.id;
+  return [['folder-open', t('open'), () => go(to)], ['app-window', t('new_tab'), () => window.open(location.pathname + to, '_blank', 'noopener')], '-',
+    ['message-circle', t('message'), () => go('#/c/' + directWith(k.id).uid)], ['scan-line', t('verify'), () => verifyDialog(k.id)], ['pencil', t('rename'), () => renameContact(k.id)], '-',
+    ['ban', t(k.blocked ? 'unblock' : 'block'), () => putContact({ id: k.id, blocked: !k.blocked })],
+    ['trash', t('contact_delete'), async () => { if (!(await confirm(t('contact_delete_q'), t('contact_delete_t'), t('contact_delete')))) return; await dropContact(k.id); if (location.hash.startsWith('#/contacts/')) go('#/contacts'); }, { danger: true }]];
 }
 
 /**
@@ -341,7 +354,7 @@ async function contactView(k) {
       row(t('added_on'), null, h('span', k.added ? new Date(k.added).toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—')))),
     h('div.isec.idanger',
       btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: () => putContact({ id: k.id, blocked: !k.blocked }) }),
-      btn(t('contact_delete'), { icon: 'trash-2', appearance: 'soft', variant: 'danger', onclick: async () => { if (!(await confirm(t('contact_delete_q'), t('contact_delete_t'), t('contact_delete')))) return; await dropContact(k.id); go('#/contacts'); } })));
+      btn(t('contact_delete'), { icon: 'trash', appearance: 'soft', variant: 'danger', onclick: async () => { if (!(await confirm(t('contact_delete_q'), t('contact_delete_t'), t('contact_delete')))) return; await dropContact(k.id); go('#/contacts'); } })));
 }
 
 // ------------------------------------------------------------------ an archive nobody can open
