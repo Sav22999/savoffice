@@ -187,6 +187,7 @@ function exportCsv(rows, cur) {
   a.download = (t('my_spending') + ' ' + todayKey()).replace(/[\\/:*?"<>|]+/g, ' ') + '.csv';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  window.SavOffice?.csvMade?.(blob, a.download); // «Open in SavSpreadsheets»
 }
 
 const redrawHome = () => dispatchEvent(new CustomEvent('savsplits-budget'));

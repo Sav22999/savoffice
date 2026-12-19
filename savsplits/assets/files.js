@@ -34,7 +34,9 @@ export function saveCsv(G) {
     Object.entries(e.payers).map(([id, v]) => (people.find((m) => m.id === id)?.name || '?') + (Object.keys(e.payers).length > 1 ? ' ' + num(v, e.currency) : '')).join(' + '),
     ...people.map((m) => (e.paid[m.id] !== undefined || e.alloc[m.id] !== undefined ? num((+e.paid[m.id] || 0) - (+e.alloc[m.id] || 0)) : ''))]);
   rows.push([], [t('balances'), '', '', '', '', '', '', '', '', ...people.map((m) => num(G.balance[m.id]))]);
-  download(new Blob(['﻿' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), safe(G.group.name) + '.csv');
+  const blob = new Blob(['﻿' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  download(blob, safe(G.group.name) + '.csv');
+  window.SavOffice?.csvMade?.(blob, safe(G.group.name) + '.csv'); // «Open in SavSpreadsheets»
 }
 
 /** A .savspl file becomes a new group of the account. */

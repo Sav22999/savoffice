@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.17';
+export const VERSION = '1.4.18';
 
 export const CHANGES = [
+  {
+    v: '1.4.18', date: '2026-12-19', items: [
+      ['After a CSV is downloaded, «Open in SavSpreadsheets» opens it there, to sort it, filter it or chart it (the expenses of a group and your spending)', 'Dopo aver scaricato un CSV, «Apri in SavSpreadsheets» lo apre lì, per ordinarlo, filtrarlo o farne un grafico (le spese di un gruppo e le tue spese)'],
+    ],
+  },
   {
     v: '1.4.17', date: '2026-12-19', items: [
       ['From the guests of an invitation of SavInvites, “Split the costs” opens a new group of the event with its name and who comes, ready to create', 'Dagli ospiti di un invito di SavInvites, «Dividi le spese» apre un nuovo gruppo dell’evento con il suo nome e chi viene, pronto da creare'],
