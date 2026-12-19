@@ -17,6 +17,8 @@ This is the quickest way.
    - **onto another shape**: it connects them. If you let go near the middle of a side, the connector attaches to that side; elsewhere it attaches to the nearest side, and changes side by itself when you move the shapes;
    - **onto empty space**: a copy of the shape appears there, already connected, ready for its text.
 
+![The four dots of a shape](img:savdiagrams/connector-dots "The pointer on a shape: one dot on each side, to drag to connect it")
+
 > [!tip]
 > This way you build a flowchart in a few gestures: shape, drag the bottom dot, type, again.
 

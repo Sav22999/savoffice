@@ -28,16 +28,18 @@ I file di SavDrive contano nello spazio di SavOffice, unico per tutte le app. Ve
 
 1. In [SavDocuments](app:savdocuments) apri il menu **Inserisci** (o il pannello degli elementi) e scegli **Diagramma (SavDiagrams)**.
 2. Scegli il diagramma tra quelli del tuo account.
-3. Il diagramma entra nel documento come immagine.
+3. Il diagramma entra nel documento come immagine collegata all’originale.
 
 ## In una slide di SavPresentations
 
 1. In [SavPresentations](app:savpresentations) apri la scelta delle immagini.
 2. Vai sulla scheda **SavDiagrams** e scegli il diagramma.
-3. Il diagramma entra nella slide come immagine.
+3. Il diagramma entra nella slide come immagine collegata all’originale.
+
+![La scheda SavDiagrams di Inserisci media](img:savdiagrams/insert-in-slide "In SavPresentations, i tuoi diagrammi nella finestra Inserisci media")
 
 > [!note]
-> Nel documento o nella slide il diagramma è un’immagine: se poi lo cambi in SavDiagrams, inseriscilo di nuovo per avere la versione nuova.
+> Nel documento o nella slide il diagramma resta collegato: quando lo cambi in SavDiagrams si ridisegna da solo all’apertura, e **Aggiorna oggetto** lo ridisegna subito. **Apri in SavDiagrams** (o un doppio clic) apre l’originale; **Scollega dall’originale** lo lascia com’è. Vedi [Immagini e disegni](help:savdocuments/pictures) e [Oggetti collegati ad altre app](help:savpresentations/linked-objects).
 
 ## Da SavWhiteboard
 

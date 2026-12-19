@@ -27,6 +27,8 @@ Se una forma fa parte di un gruppo, il clic seleziona tutto il gruppo (vedi [All
 2. Mentre trascini, la forma si ferma sui puntini della griglia e compaiono **guide di allineamento**: linee sottili quando i bordi o il centro della forma sono allineati a quelli di un’altra forma.
 3. Tieni premuto [[key:Alt]] per spostarla liberamente, senza griglia né guide.
 
+![Una guida di allineamento](img:savdiagrams/alignment-guides "Mentre trascini una forma, una linea sottile mostra che il suo centro è allineato a quello di un’altra")
+
 I connettori attaccati seguono la forma. Un contenitore (corsia, pool, zona…) si porta dietro ciò che ha dentro.
 
 Con la tastiera: le frecce spostano la selezione di 1 punto, [[key:Shift]] + frecce di un passo della griglia.

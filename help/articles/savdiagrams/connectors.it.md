@@ -17,6 +17,8 @@ I connettori sono le linee e le frecce tra le forme. Restano attaccati: quando s
    - **su un’altra forma**: le collega. Se lasci vicino al centro di un lato, il connettore si attacca a quel lato; altrove si attacca al lato più vicino, e lo cambia da solo quando sposti le forme;
    - **su uno spazio vuoto**: nasce una copia della forma lì, già collegata, pronta per scriverci.
 
+![I quattro puntini di una forma](img:savdiagrams/connector-dots "Il puntatore su una forma: un puntino per lato, da trascinare per collegarla")
+
 > [!tip]
 > Così costruisci un diagramma di flusso in pochi gesti: forma, trascina il puntino in basso, scrivi, di nuovo.
 

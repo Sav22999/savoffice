@@ -36,6 +36,8 @@ In basso a destra, sopra lo zoom, c’è la **Mappa del diagramma**: una version
 1. Premi un punto della mappa per andarci.
 2. Oppure trascina sulla mappa per scorrere il diagramma.
 
+![La mappa del diagramma](img:savdiagrams/map-zoom "Un diagramma ingrandito: in basso a destra la mappa, con il riquadro della parte sullo schermo, e lo zoom")
+
 Per toglierla o rimetterla: [[menu:Altro > Nascondi la mappa]] / **Mostra la mappa**. La scelta resta salvata. Sui telefoni la mappa non c’è.
 
 ## Schermo intero

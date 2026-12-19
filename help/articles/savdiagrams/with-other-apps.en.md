@@ -28,16 +28,18 @@ The files of SavDrive count in your SavOffice space, one for every app. See [Sta
 
 1. In [SavDocuments](app:savdocuments) open the **Insert** menu (or the elements panel) and choose **Diagram (SavDiagrams)**.
 2. Pick the diagram among those of your account.
-3. The diagram goes into the document as a picture.
+3. The diagram goes into the document as a picture linked to the original.
 
 ## In a SavPresentations slide
 
 1. In [SavPresentations](app:savpresentations) open the picture picker.
 2. Go to the **SavDiagrams** tab and pick the diagram.
-3. The diagram goes into the slide as a picture.
+3. The diagram goes into the slide as a picture linked to the original.
+
+![The SavDiagrams tab of Insert media](img:savdiagrams/insert-in-slide "In SavPresentations, your diagrams in the Insert media window")
 
 > [!note]
-> In the document or the slide the diagram is a picture: if you change it later in SavDiagrams, insert it again to get the new version.
+> In the document or the slide the diagram stays linked: when you change it in SavDiagrams it is drawn again on its own when the file opens, and **Refresh object** draws it again at once. **Open in SavDiagrams** (or a double click) opens the original; **Detach from the original** leaves it as it is. See [Pictures and drawings](help:savdocuments/pictures) and [Objects linked to other apps](help:savpresentations/linked-objects).
 
 ## From SavWhiteboard
 

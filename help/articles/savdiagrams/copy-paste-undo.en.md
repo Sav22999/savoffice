@@ -25,6 +25,8 @@ The connectors between the copied shapes come along; those leading to shapes tha
 
 If the clipboard holds plain text (for example a list written in a document), [[paste]] makes **one shape for each line**, one below the other and connected in a row. It is the quickest way to start a list of steps. Up to 60 lines are pasted; empty lines are skipped.
 
+![A pasted list](img:savdiagrams/pasted-list "Five lines of text pasted: one shape for each line, connected in a row")
+
 ## Duplicate
 
 [[duplicate]] ([[key:Mod+D]], in the panel or the right-click menu) makes a copy of the selection at once, a little lower and to the right, without going through the clipboard.

@@ -22,6 +22,8 @@ The first item of the panel is the **Shape** menu: choose another kind and the s
 2. Choose one of the colours offered, or any colour with the picker.
 3. **No fill** makes the shape transparent: the sheet shows through.
 
+![The fill colours](img:savdiagrams/fill-colours "Fill: the colour chosen, the ones offered, the picker and No fill")
+
 ## The border
 
 1. Press [[icon:square-dashed|Border]].

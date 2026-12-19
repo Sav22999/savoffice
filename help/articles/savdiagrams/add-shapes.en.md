@@ -17,6 +17,8 @@ Shapes are the boxes of the diagram. The four most used ones are already in the 
 3. Or drag: the shape takes the size of the rectangle you draw.
 4. After the shape the tool goes back to [[icon:mouse-pointer-2|Select]] and the shape stays selected: start typing to give it a text.
 
+![The Rectangle tool chosen](img:savdiagrams/place-shape "The Rectangle chosen in the bar at the bottom and, above it, the hint to place it")
+
 > [!tip]
 > Want to place many shapes in a row? Switch on [[menu:Settings > Diagrams > Keep the tool]]: the tool stays chosen until you press [[key:Esc]].
 

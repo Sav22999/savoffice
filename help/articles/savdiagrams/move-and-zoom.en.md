@@ -36,6 +36,8 @@ At the bottom right, above the zoom, is the **Map of the diagram**: a small vers
 1. Press a spot on the map to go there.
 2. Or drag on the map to scroll the diagram.
 
+![The map of the diagram](img:savdiagrams/map-zoom "A diagram zoomed in: at the bottom right the map, with the box of the part on screen, and the zoom")
+
 To remove it or bring it back: [[menu:More > Hide the map]] / **Show the map**. The choice is kept. Phones don’t have the map.
 
 ## Full screen

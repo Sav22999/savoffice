@@ -14,6 +14,8 @@ Hai abbozzato un’idea a mano su una lavagna di [SavWhiteboard](app:savwhiteboa
 2. Nella finestra scegli la lavagna.
 3. Si apre un nuovo diagramma con il titolo della lavagna: compare *Lo schizzo ora è un diagramma*.
 
+![La finestra Da uno schizzo di SavWhiteboard](img:savdiagrams/board-picker "Le lavagne del tuo account, una da scegliere")
+
 ## Da SavWhiteboard
 
 Nella lavagna, apri il menu [[more]] e scegli **Trasforma in diagramma (SavDiagrams)**: SavDiagrams si apre con il nuovo diagramma.

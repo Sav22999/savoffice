@@ -25,6 +25,8 @@ I connettori tra le forme copiate vengono con loro; quelli che portano a forme n
 
 Se negli appunti c’è del testo normale (per esempio un elenco scritto in un documento), [[paste]] crea **una forma per ogni riga**, una sotto l’altra e collegate in fila. È il modo più veloce per iniziare un elenco di passi. Si incollano fino a 60 righe; le righe vuote si saltano.
 
+![Un elenco incollato](img:savdiagrams/pasted-list "Cinque righe di testo incollate: una forma per riga, collegate in fila")
+
 ## Duplicare
 
 [[duplicate]] ([[key:Mod+D]], nel pannello o nel menu del tasto destro) crea subito una copia della selezione, poco più in basso a destra, senza passare dagli appunti.

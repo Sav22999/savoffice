@@ -14,6 +14,8 @@ Have you sketched an idea by hand on a [SavWhiteboard](app:savwhiteboard) board?
 2. In the window pick the board.
 3. A new diagram opens with the title of the board: *The sketch is now a diagram* appears.
 
+![The From a SavWhiteboard sketch window](img:savdiagrams/board-picker "The boards of your account, one to pick")
+
 ## From SavWhiteboard
 
 On the board, open the [[more]] menu and choose **Turn into a diagram (SavDiagrams)**: SavDiagrams opens with the new diagram.

@@ -22,6 +22,8 @@ Il primo elemento del pannello è il menu **Forma**: scegli un altro tipo e la f
 2. Scegli un colore tra quelli proposti, oppure uno qualsiasi con il selettore.
 3. **Nessun riempimento** rende la forma trasparente: si vede il foglio sotto.
 
+![I colori del riempimento](img:savdiagrams/fill-colours "Riempimento: il colore scelto, quelli proposti, il selettore e Nessun riempimento")
+
 ## Il bordo
 
 1. Premi [[icon:square-dashed|Bordo]].

@@ -28,6 +28,8 @@ Premi [[icon:head-arrow|Punte]] (l’icona mostra la punta finale del connettore
 2. **All’inizio** e **Alla fine**: la punta di ogni estremità: **Nessuna**, **Freccia**, **Freccia aperta**, **Rombo**, **Punto**, **Barra**, **Triangolo vuoto (ereditarietà)**, **Rombo vuoto (aggregazione)**, **Cerchio vuoto**, e le cardinalità ER **Esattamente uno**, **Zero o uno**, **Uno o molti**, **Zero o molti**.
 3. [[icon:arrow-left-right|Inverti la direzione]]: scambia le due estremità con le loro punte.
 
+![La finestra Punte](img:savdiagrams/heads-panel "Tipo di connettore, le punte all’inizio e alla fine e Inverti la direzione")
+
 > [!tip]
 > Puoi anche scegliere il tipo prima di disegnare: premilo nella libreria [[shapes]] e trascina da una forma all’altra (vedi [La libreria delle forme](help:savdiagrams/shape-library)).
 

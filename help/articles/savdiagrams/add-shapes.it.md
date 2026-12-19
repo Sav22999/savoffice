@@ -17,6 +17,8 @@ Le forme sono i riquadri del diagramma. Le quattro più usate sono già nella ba
 3. Oppure trascina: la forma prende la misura del rettangolo che disegni.
 4. Dopo la forma lo strumento torna a [[icon:mouse-pointer-2|Seleziona]] e la forma resta selezionata: inizia a scrivere per darle un testo.
 
+![Lo strumento Rettangolo scelto](img:savdiagrams/place-shape "Il Rettangolo scelto nella barra in basso e, sopra, l’aiuto per posarlo")
+
 > [!tip]
 > Vuoi posare tante forme di fila? Attiva [[menu:Impostazioni > Diagrammi > Tieni lo strumento]]: lo strumento resta scelto finché non premi [[key:Esc]].
 

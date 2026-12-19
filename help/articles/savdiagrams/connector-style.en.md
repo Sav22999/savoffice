@@ -28,6 +28,8 @@ Press [[icon:head-arrow|Arrow heads]] (the icon shows the end head of the connec
 2. **At the start** and **At the end**: the head of each end: **None**, **Arrow**, **Open arrow**, **Diamond**, **Dot**, **Bar**, **Hollow triangle (inheritance)**, **Hollow diamond (aggregation)**, **Hollow circle**, and the ER cardinalities **Exactly one**, **Zero or one**, **One or many**, **Zero or many**.
 3. [[icon:arrow-left-right|Swap the direction]]: swaps the two ends with their heads.
 
+![The Arrow heads window](img:savdiagrams/heads-panel "Kind of connector, the heads at the start and at the end, and Swap the direction")
+
 > [!tip]
 > You can also choose the kind before drawing: press it in the [[shapes]] library and drag from one shape to the other (see [The shape library](help:savdiagrams/shape-library)).
 

@@ -27,6 +27,8 @@ If a shape belongs to a group, the click selects the whole group (see [Align, or
 2. While you drag, the shape stops on the dots of the grid and **alignment guides** appear: thin lines when the edges or the middle of the shape line up with those of another shape.
 3. Hold [[key:Alt]] to move it freely, with no grid or guides.
 
+![An alignment guide](img:savdiagrams/alignment-guides "While you drag a shape, a thin line shows that its middle lines up with another one’s")
+
 The connectors attached follow the shape. A container (lane, pool, zone…) takes along what it holds.
 
 With the keyboard: the arrows move the selection by 1 point, [[key:Shift]] + arrows by one step of the grid.
