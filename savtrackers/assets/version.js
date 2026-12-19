@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.15';
+export const VERSION = '0.1.16';
 
 export const CHANGES = [
+  {
+    v: '0.1.16', date: '2026-12-19', items: [
+      ['Every star has the same yellow, in the bar, on the cards and in the lists', 'Tutte le stelle hanno lo stesso giallo, nella barra, sulle schede e negli elenchi'],
+    ],
+  },
   {
     v: '0.1.15', date: '2026-12-19', items: [
       ['The side panels no longer have a New button (New is at the top right, and in ⋮ on an item). The panels on the right are Details, Fields, Look and Shopping; Share opens in a window, Download is in the title bar with all the formats, the opening view is in Look; an item has only Details (its button in the status bar) with With SavOffice at the bottom', 'I pannelli laterali non hanno più il pulsante Nuovo (Nuovo è in alto a destra, e nel menu ⋮ di un elemento). I pannelli a destra sono Dettagli, Campi, Aspetto e Spesa; Condividi si apre in una finestra, Scarica è nella barra del titolo con tutti i formati, la vista di apertura è in Aspetto; un elemento ha solo Dettagli (il suo pulsante nella barra di stato) con Con SavOffice in fondo'],

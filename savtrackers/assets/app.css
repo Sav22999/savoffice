@@ -446,3 +446,5 @@ body.cooking { overflow: hidden; }
 .fmt .esort { width: 11rem; }
 /* a phone: two rows, the views, the filters and New first, then the search and the order */
 @media (max-width: 640px) { .fmt { flex-wrap: wrap; padding: .25rem .4rem .45rem; row-gap: .35rem; } .fmt > i.sep { display: none; } .fmt > .evsel { order: 1; } .fmt > .spacer { order: 2; } .fmt > .efilt { order: 3; } .fmt > .enew { order: 4; } .fmt > .eq { order: 5; flex: 1 1 10rem; } .fmt .esort { order: 6; width: 8.5rem; } }
+/* every star has one colour, the yellow of the stars in the lists: the star buttons too (in the bar and on the cards), as in SavMail */
+sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; }
