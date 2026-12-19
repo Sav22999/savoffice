@@ -66,7 +66,7 @@ La colonna di pulsanti all’estrema destra apre un pannello alla volta; premilo
 | [[icon:palette]] **Tema** | colori e caratteri di tutta la presentazione |
 | [[icon:images]] **Media** | immagini e video liberi, e quelli che hai caricato |
 | [[comments]] | i commenti di tutti |
-| [[icon:sticky-note]] **Le mie note** | le tue note personali |
+| [[icon:sticky-note]] **Note** | le tue note personali |
 | [[history]] | le versioni |
 
 ## La barra sotto la slide

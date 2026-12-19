@@ -221,7 +221,6 @@ hh|H|H
 hide_slide|Hide this page|Nascondi questa pagina
 highlight|Highlight|Evidenzia
 home|Home|Home
-back_list|Back to the presentations|Torna alle presentazioni
 image|Image|Immagine
 images|Images|Immagini
 in_trash|In the trash|Nel cestino
@@ -363,6 +362,7 @@ not_template|Remove from my templates|Togli dai miei modelli
 note|Note|Nota
 note_ph|Write a note for yourself…|Scrivi una nota per te…
 notes|My notes|Le mie note
+rail_notes|Notes|Note
 notes_private|Only you see these notes.|Queste note le vedi solo tu.
 numbering|Numbers|Elenco numerato
 offline_saved|Offline: saved on this device|Senza rete: salvato sul dispositivo

@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, opzioni, formato predefinito, tema predefinito, agganci, guide, griglia, ortografia, email, lingua, tema scuro
 ---
 
-Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sul telefono). Valgono per il tuo account su ogni dispositivo; ogni presentazione ha anche le sue opzioni, nel suo menu (vedi [Opzioni della presentazione](help:savpresentations/presentation-options)). [[icon:arrow-left|Torna alle presentazioni]] ti riporta alla home.
+Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sul telefono). Valgono per il tuo account su ogni dispositivo; ogni presentazione ha anche le sue opzioni, nel suo menu (vedi [Opzioni della presentazione](help:savpresentations/presentation-options)). Il logo, in alto a sinistra, ti riporta alla home.
 
 ![Le impostazioni](img:savpresentations/settings "Le impostazioni, con le sezioni a sinistra")
 

@@ -739,7 +739,7 @@ export async function localHome(app) {
                 h('div.cinfo', h('div', h('b', d.title), h('small', t(d.slides.length === 1 ? 'one_slide' : 'n_slides', {n: d.slides.length}), ' · ', ago(d.updated))), m));
         };
         main.replaceChildren(
-            h('div.hhead', state.user && h('sav-button', {icon: 'arrow-left', appearance: 'ghost', variant: 'neutral', onclick: () => go('./')}, t('home')), h('h1', t('local_title')), h('div.spacer'),
+            h('div.hhead', h('h1', t('local_title')), h('div.spacer'),
                 btn(t('open_file'), async () => { const [f] = await pickFile(DECK_FILES); if (f) openFile(f, 0, state.user ? true : 'guest'); }, {icon: 'file-up', appearance: 'outline', variant: 'neutral', size: 'sm'})),
             // a guest: what is started or opened here lives only while the page is open (SavOffice.guest); the presentations
             // kept in this browser before (by the old mode without an account) are still listed

@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, options, default format, default theme, snapping, guides, grid, spelling, email, language, dark theme
 ---
 
-Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top on phones). They apply to your account on every device; each presentation also has its own options, in its menu (see [Presentation options](help:savpresentations/presentation-options)). [[icon:arrow-left|Back to the presentations]] takes you back to the home.
+Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top on phones). They apply to your account on every device; each presentation also has its own options, in its menu (see [Presentation options](help:savpresentations/presentation-options)). The logo, at the top left, takes you back to the home.
 
 ![The settings](img:savpresentations/settings "The settings, with the sections on the left")
 

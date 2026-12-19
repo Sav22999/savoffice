@@ -10,7 +10,7 @@ keywords: comments, comment, notes, private notes, resolve, reply, review, feedb
 |---|---|---|
 | Who sees them | everyone who opens the presentation | only you |
 | Who writes them | who has **Comment** or **Write** | anyone who can open it, **Read only** too |
-| Where | [[comments]] on the right | [[icon:sticky-note]] **My notes** on the right |
+| Where | [[comments]] on the right | [[icon:sticky-note]] **Notes** on the right |
 
 Both need an account (a free one).
 
@@ -35,7 +35,7 @@ At the top of the list choose **This slide** or **All slides**; **Resolved** als
 
 Notes are your private jottings on someone else's presentation (or your own): **Only you see these notes**.
 
-1. Open [[icon:sticky-note|My notes]] (or right click on an element > **Personal note**).
+1. Open [[icon:sticky-note|Notes]] (or right click on an element > **Personal note**).
 2. Write in **Write a note for yourself…**, point at a spot if you like, and press **Send**.
 
 A note is changed by writing over it; [[delete]] deletes it for good.

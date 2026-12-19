@@ -10,7 +10,7 @@ keywords: commenti, commentare, note, appunti privati, risolvi, rispondi, revisi
 |---|---|---|
 | Chi li vede | tutti quelli che aprono la presentazione | solo tu |
 | Chi li scrive | chi ha **Commento** o **Scrittura** | chiunque possa aprirla, anche in **Sola lettura** |
-| Dove | [[comments]] a destra | [[icon:sticky-note]] **Le mie note** a destra |
+| Dove | [[comments]] a destra | [[icon:sticky-note]] **Note** a destra |
 
 Per entrambi serve un account (gratuito).
 
@@ -35,7 +35,7 @@ In cima all’elenco scegli **Questa slide** o **Tutte le slide**; **Risolti** m
 
 Le note sono i tuoi appunti privati sulla presentazione di qualcun altro (o sulla tua): **Queste note le vedi solo tu**.
 
-1. Apri [[icon:sticky-note|Le mie note]] (o clic destro su un elemento > **Nota personale**).
+1. Apri [[icon:sticky-note|Note]] (o clic destro su un elemento > **Nota personale**).
 2. Scrivi in **Scrivi una nota per te…**, indica un punto se vuoi, e premi **Invia**.
 
 Una nota si modifica scrivendoci sopra; [[delete]] la elimina per sempre.

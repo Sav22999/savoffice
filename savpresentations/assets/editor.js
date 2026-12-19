@@ -534,10 +534,11 @@ export async function deckScreen(app, deckId, q) {
   if (mobile() && ed.editor) { const b = iconBtn('ellipsis-vertical', t('slide'), (e) => { const r = e.currentTarget.getBoundingClientRect(); slideMenu(r.left, r.top - 260); }, { size: 'sm', place: 'top' }); $('.ebottom', center).prepend(b, iconBtn('plus', t('new_slide'), () => ed.addSlide(), { size: 'sm', place: 'top' })); }
 
   // ------------------------------------------------------------------ side panel
-  const ALLTABS = [...(ed.editor ? [['elements', 'shapes', 'elements'], ['props', 'sliders-horizontal', 'format_tab'], ['page', 'panel-top', 'page'], ['grid', 'grid-3x3', 'grids'], ['layouts', 'layout-template', 'layouts'], ...(deck.canEdit ? [['theme', 'palette', 'theme']] : []), ...(deck.local ? [] : [['media', 'images', 'media']])] : []), ...(deck.local ? [] : [['comments', 'message-square-text', 'comments'], ['notes', 'sticky-note', 'notes']]), ...(deck.canEdit && !deck.limited && !deck.local ? [['history', 'history', 'versions']] : [])];
+  // [key, icon, title of the panel, short word in the rail when the title is too long for it]
+  const ALLTABS = [...(ed.editor ? [['elements', 'shapes', 'elements'], ['props', 'sliders-horizontal', 'format_tab'], ['page', 'panel-top', 'page'], ['grid', 'grid-3x3', 'grids'], ['layouts', 'layout-template', 'layouts'], ...(deck.canEdit ? [['theme', 'palette', 'theme']] : []), ...(deck.local ? [] : [['media', 'images', 'media']])] : []), ...(deck.local ? [] : [['comments', 'message-square-text', 'comments'], ['notes', 'sticky-note', 'notes', 'rail_notes']]), ...(deck.canEdit && !deck.limited && !deck.local ? [['history', 'history', 'versions']] : [])];
   const tabs = () => ALLTABS.filter(([k]) => k !== (ed.simple ? 'layouts' : 'grid'));
   function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); // at the bottom (phones, tablets): from the fifth panel on, "More"
-    rail.replaceChildren(...tabs().map(([k, ic, l]) => { const n = k === 'comments' || k === 'notes' ? marks.count(k) : 0; return h('sav-bottom-nav-item', { label: t(l), icon: ic, value: k, badge: n || null, current: ed.tab === k }); })); }
+    rail.replaceChildren(...tabs().map(([k, ic, l, r]) => { const n = k === 'comments' || k === 'notes' ? marks.count(k) : 0; return h('sav-bottom-nav-item', { label: t(r || l), icon: ic, value: k, badge: n || null, current: ed.tab === k }); })); }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(ed.tab === e.detail.value ? '' : e.detail.value); });
   function setTab(k) {
     if (k !== 'props') ed.backTab = '';

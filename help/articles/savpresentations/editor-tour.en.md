@@ -66,7 +66,7 @@ The column of buttons on the far right opens one panel at a time; press it again
 | [[icon:palette]] **Theme** | colours and typefaces of the whole presentation |
 | [[icon:images]] **Media** | free pictures and videos, and the ones you uploaded |
 | [[comments]] | comments of everybody |
-| [[icon:sticky-note]] **My notes** | your personal notes |
+| [[icon:sticky-note]] **Notes** | your personal notes |
 | [[history]] | the versions |
 
 ## The bar under the slide

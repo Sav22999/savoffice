@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.34';
+export const VERSION = '1.2.35';
 
 export const CHANGES = [
+  {
+    v: '1.2.35', date: '2026-12-19', items: [
+      ['The rail says Notes, the panel keeps My notes; no more Back to the home buttons: the logo takes you there', 'Nella barra Note, il pannello resta Le mie note; niente più pulsanti Torna alla home: ci porta il logo'],
+    ],
+  },
   {
     v: '1.2.34', date: '2026-12-19', items: [
       ['The button of the slides on the left is lit while they are shown, as in the other apps', 'Il pulsante delle slide a sinistra è acceso mentre sono visibili, come nelle altre app'],
