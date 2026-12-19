@@ -9,7 +9,7 @@ keywords: phone, tablet, smartphone, iPhone, Android, install, app, offline, no 
 SavTrackers works in the browser of the phone and the tablet, with the same account as on the computer. On the phone it is
 handy to write while you are out: a place with **Where I am**, a photo just taken, the stage of the day.
 
-![An item on the phone](img:savtrackers/phone "A trip on the phone, with the panels in the bar at the bottom")
+![An item on the phone](img:savtrackers/phone "A trip on the phone, with Details in the status bar at the bottom")
 
 ## What changes
 

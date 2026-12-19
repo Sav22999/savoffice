@@ -8,14 +8,14 @@ keywords: backup, copia di sicurezza, savtra, esporta, importa, apri backup, CSV
 
 Le scelte sono in [[icon:download|Scarica]] in alto nel tracker (anche nel menu [[more]]): una finestra con una scheda per ogni formato.
 
-![La finestra Scarica](img:savtrackers/backup-panel "Scarica: backup con le foto, in SavDrive, CSV e JSON")
+![La finestra Scarica](img:savtrackers/backup-panel "Scarica: .savtra con le foto, una copia in SavDrive, CSV e JSON")
 
 ## Il backup con le foto
 
 | Scelta | Cosa fa |
 |---|---|
-| **Backup con le foto (.savtra)** | Scarica un file .savtra con i campi, le impostazioni, tutti gli elementi e le loro foto |
-| **Backup in SavDrive** | Lo stesso file, salvato nel tuo SavDrive (**«…» salvato in SavDrive**, con **Apri**) |
+| **Scarica (.savtra)** | Scarica un file .savtra con i campi, le impostazioni, tutti gli elementi e le loro foto |
+| **Salva una copia in SavDrive** | Lo stesso file, salvato nel tuo SavDrive (**«…» salvato in SavDrive**, con **Apri**) |
 
 Mentre prepara il backup l’app mostra le foto che sta mettendo dentro («Foto 12 di 80»). Con molte foto il file è grande:
 lascia la pagina aperta finché non finisce. Il backup con le foto si fa anche dal menu della scheda nella home.

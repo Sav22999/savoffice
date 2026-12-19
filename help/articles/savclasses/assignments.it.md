@@ -12,7 +12,7 @@ Oltre al **Compito** ci sono **Verifica scritta**, **Esercitazione**, **Interrog
 
 ## Creare un compito
 
-1. Premi [[new]] in cima ai lavori del corso a sinistra, oppure [[create]] in alto a destra nella sezione **Lavori del corso**, e scegli il tipo.
+1. Premi [[create]] in alto a destra nella sezione **Lavori del corso** e scegli il tipo.
 2. Scrivi il **Titolo**; il **Tipo** si può ancora cambiare.
 3. In **Istruzioni** spiega cosa fare, come e cosa consegnare.
 4. Scegli la **Scadenza** e l’**Ora**. Senza ora, il compito scade alle 23:59; senza data, non ha scadenza.

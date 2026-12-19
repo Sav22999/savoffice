@@ -6,7 +6,7 @@ order: 10
 keywords: settings, email, notifications, reminders, private comments, turn off emails, theme, language, sections of the home, name, download data, delete account, time zone
 ---
 
-Open [[settings]] from the menu of your picture at the top right. **Back to the classes** takes you back. The settings apply to your account on every device.
+Open [[settings]] from the menu of your picture at the top right. The SavClasses icon at the top left takes you back to the classes. The settings apply to your account on every device.
 
 ## The emails of SavClasses
 

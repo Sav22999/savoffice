@@ -62,7 +62,7 @@ Per trovare una parola, apri il pannello [[icon:search|Trova]] a destra (sul tel
 
 Nel pannello **Dettagli** della chat, **Messaggi a scomparsa** fa sparire i nuovi messaggi, per tutti, dopo il tempo che scegli: **30 secondi**, **Dopo 5 minuti**, **1 ora**, **8 ore**, **1 giorno**, **1 settimana** o **30 giorni**; **No** li spegne.
 
-![Il pannello Info](img:savchats/info-panel "Il pannello Info di una chat: Silenzia, Fissa in alto, Messaggi a scomparsa e le altre azioni")
+![Il pannello Dettagli](img:savchats/info-panel "Il pannello Dettagli di una chat: Silenzia, Fissa in alto, Messaggi a scomparsa e le altre azioni")
 
 - Vale per i messaggi inviati da quel momento, non per quelli che c’erano già.
 - Nella chat compare **Hai attivato i messaggi a scomparsa: 1 giorno** (o chi l’ha fatto), e l’icona [[icon:timer]] accompagna la chat e i suoi messaggi.

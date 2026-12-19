@@ -11,7 +11,7 @@ books, wines, plants… Each **tracker** has a name, an icon, a colour and the *
 a recipe, a film) is written with those fields. Then you look back at it on the map, in the timeline and in the
 statistics, or share it with a link.
 
-![The home of SavTrackers](img:savtrackers/home "The home: New tracker, the sections, Start a new tracker and your trackers")
+![The home of SavTrackers](img:savtrackers/home "The home: New tracker, the sections, Start a tracker and your trackers")
 
 ## What you need
 
@@ -37,7 +37,7 @@ There is nothing to save: every change saves itself a moment later (next to the 
 
 - **On the left**: [[icon:plus|New tracker]], the sections (**All the trackers**, **Starred**, **Trash**, and **Recent** among the other sections) and how many trackers and items you have.
 - **At the top**: **Search the trackers**, the order (**Last changed**, **Most items**, **Name**), **As a list** or **As a grid** and **Open a file**.
-- **Start a new tracker**: the first templates; **All the templates** opens the New tracker window.
+- **Start a tracker**: the first templates; **All templates** opens the New tracker window.
 - **The cards**: the icon and colour of the tracker, how many items it has, the template and when you changed it. The star puts it in **Starred**; [[more]] has **Open**, **Fields and settings**, **Copy the link** (if it has one), **Star**, **Download (.savtra)** and **Move to the trash**. From the same menu you can take it out of the lists without deleting it ([Hide from the lists](help:savoffice/hidden-items)).
 
 > [!note]

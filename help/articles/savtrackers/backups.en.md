@@ -8,14 +8,14 @@ keywords: backup, savtra, export, import, open backup, CSV, Excel, spreadsheet, 
 
 The choices are in [[icon:download|Download]] at the top of the tracker (also in the [[more]] menu): a window with one card for each format.
 
-![The Download window](img:savtrackers/backup-panel "Download: backup with photos, into SavDrive, CSV and JSON")
+![The Download window](img:savtrackers/backup-panel "Download: .savtra with photos, a copy in SavDrive, CSV and JSON")
 
 ## The backup with photos
 
 | Choice | What it does |
 |---|---|
-| **Backup with photos (.savtra)** | Downloads a .savtra file with the fields, the settings, every item and their photos |
-| **Backup into SavDrive** | The same file, kept in your SavDrive (**“…” kept in SavDrive**, with **Open**) |
+| **Download (.savtra)** | Downloads a .savtra file with the fields, the settings, every item and their photos |
+| **Save a copy in SavDrive** | The same file, kept in your SavDrive (**“…” kept in SavDrive**, with **Open**) |
 
 While it prepares the backup, the app shows the photos it is putting in (“Photos 12 of 80”). With many photos the file is
 big: keep the page open until it is done. The backup with photos can also be made from the menu of the card in the home.

@@ -10,7 +10,7 @@ Il pannello [[icon:palette|Aspetto]] cambia tutto il documento in una volta, sen
 
 ![Il pannello Aspetto](img:savdocuments/style-panel "Gli aspetti, i caratteri, i colori e le opzioni del testo")
 
-## Aspetti
+## Aspetti pronti
 
 Premi un aspetto: **Pulito**, **Moderno**, **Libro**, **Tesi**, **Ufficio**, **Macchina da scrivere**, **Tramonto**, **Oceano**, **Bosco**, **Mirtillo**, **Crema**, **Mono**. Ognuno imposta caratteri, dimensioni, colori e spaziature che stanno bene insieme; poi puoi cambiarne qualsiasi sotto.
 

@@ -12,7 +12,7 @@ The **Stream** is the first section of a class: the announcements of the teacher
 
 Only teachers write announcements.
 
-1. On the **Stream** press the box **Announce something to your class**, or [[new]] › **New announcement** at the top of the classwork on the left.
+1. On the **Stream** press the box **Announce something to your class**, or [[create]] › **New announcement** at the top right of the **Classwork** section.
 2. Write the text in the **Announcement** field.
 3. If you like, add attachments: **Upload** a file from the device, **From SavDrive**, **New** for an empty SavOffice document, **Form of SavForms** or **Link**. You can also drag files onto the attachments box.
 4. Leave **Tell the students by email** on so they also get the announcement by email.

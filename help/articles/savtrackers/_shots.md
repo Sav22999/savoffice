@@ -1,4 +1,4 @@
-- home: The home of SavTrackers: The home (All the trackers) with New tracker, the sections and the two numbers on the left, Start a new tracker with six templates and a few made-up trackers as cards (Trips, Recipes, Films), one starred (asked by getting-started)
+- home: The home of SavTrackers: The home (All the trackers) with New tracker, the sections and the two numbers on the left, Start a tracker with the templates and a few made-up trackers as cards (Trips, Recipes, Films), one starred (asked by getting-started)
 - new-tracker-dialog: The New tracker window: New tracker on the home: the Name of the tracker and the templates, Trips chosen, Open a backup below (asked by templates)
 - tracker-page: The page of a tracker: A made-up Trips tracker open (#/t/…) in Covers: the bar of the views, My trackers on the left, a few trips with their photos, the status bar and the Details panel on the right (asked by tracker-page)
 - map-view: The Map view: The same Trips tracker in the Map view: places and GPS tracks of several trips, the countries visited coloured and the line of the countries under it (asked by views)
@@ -13,5 +13,5 @@
 - shopping-list: The shopping list: The Shopping panel of a recipes tracker: lines grouped by recipe, some ticked, To SavTasks, Copy (asked by recipes)
 - share-panel: The Share window: The Share the tracker window with a link made: the link with Copy, New link, Switch the link off and the note on private lists (asked by share)
 - other-apps-panel: With SavOffice: With SavOffice at the bottom of the Details panel of a trip: SavCalendar, SavSplits, SavInvites, SavDocuments and Download as .ics (asked by with-other-apps)
-- backup-panel: The Download window: Download at the top of a tracker: Backup with photos (.savtra), Backup into SavDrive, Table (CSV), Data (JSON) (asked by backups)
+- backup-panel: The Download window: Download at the top of a tracker: Download (.savtra), Save a copy in SavDrive, Table (CSV), Data (JSON) (asked by backups)
 - phone: An item on the phone: A trip open on a phone, in Read, with Details in the status bar (asked by phone-offline)

@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, email, notifiche, promemoria, commenti privati, spegnere email, tema, lingua, sezioni della home, nome, scaricare dati, eliminare account, fuso orario
 ---
 
-Apri [[settings]] dal menu della tua foto in alto a destra. **Torna alle classi** ti riporta indietro. Le impostazioni valgono per il tuo account su ogni dispositivo.
+Apri [[settings]] dal menu della tua foto in alto a destra. L’icona di SavClasses in alto a sinistra ti riporta alle classi. Le impostazioni valgono per il tuo account su ogni dispositivo.
 
 ## Le email di SavClasses
 

@@ -12,7 +12,7 @@ Besides the **Assignment** there are **Written test**, **Exercise**, **Oral test
 
 ## Create an assignment
 
-1. Press [[new]] at the top of the classwork on the left, or [[create]] at the top right of the **Classwork** section, and choose the kind.
+1. Press [[create]] at the top right of the **Classwork** section and choose the kind.
 2. Write the **Title**; the **Kind** can still be changed.
 3. In **Instructions** explain what to do, how and what to hand in.
 4. Choose the **Due date** and the **Time**. Without a time, it is due at 23:59; without a date, it has no due date.

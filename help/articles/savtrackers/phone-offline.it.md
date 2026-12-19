@@ -9,7 +9,7 @@ keywords: telefono, tablet, smartphone, iPhone, Android, installa, app, offline,
 SavTrackers funziona nel browser del telefono e del tablet, con lo stesso account del computer. Sul telefono è comodo
 scrivere mentre sei in giro: un luogo con **Dove sono**, una foto appena scattata, la tappa del giorno.
 
-![Un elemento sul telefono](img:savtrackers/phone "Un viaggio sul telefono, con i pannelli nella barra in basso")
+![Un elemento sul telefono](img:savtrackers/phone "Un viaggio sul telefono, con Dettagli nella barra di stato in basso")
 
 ## Cosa cambia
 

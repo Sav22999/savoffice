@@ -10,7 +10,7 @@ The [[icon:palette|Look]] panel changes the whole document at once, without touc
 
 ![The Look panel](img:savdocuments/style-panel "The looks, the typefaces, the colours and the text options")
 
-## Looks
+## Ready-made looks
 
 Press a look: **Clean**, **Modern**, **Book**, **Thesis**, **Office**, **Typewriter**, **Sunset**, **Ocean**, **Forest**, **Berry**, **Cream**, **Mono**. Each one sets typefaces, sizes, colours and spacing that go well together; then you can change any of them below.
 

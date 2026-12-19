@@ -11,7 +11,7 @@ serie, allenamenti, libri, vini, piante… Ogni **tracker** ha un nome, un’ico
 ogni **elemento** (un viaggio, una ricetta, un film) si scrive con quei campi. Poi lo rivedi sulla mappa, nella linea del
 tempo e nelle statistiche, o lo condividi con un link.
 
-![La home di SavTrackers](img:savtrackers/home "La home: Nuovo tracker, le sezioni, Inizia un nuovo tracker e i tuoi tracker")
+![La home di SavTrackers](img:savtrackers/home "La home: Nuovo tracker, le sezioni, Inizia un tracker e i tuoi tracker")
 
 ## Cosa ti serve
 
@@ -37,7 +37,7 @@ Non c’è niente da salvare: ogni modifica si salva da sola un attimo dopo (acc
 
 - **A sinistra**: [[icon:plus|Nuovo tracker]], le sezioni (**Tutti i tracker**, **Preferiti**, **Cestino**, e **Recenti** tra le altre sezioni) e quanti tracker ed elementi hai.
 - **In alto**: **Cerca nei tracker**, l’ordine (**Ultime modifiche**, **Più elementi**, **Nome**), **Come elenco** o **Come griglia** e **Apri un file**.
-- **Inizia un nuovo tracker**: i primi modelli; **Tutti i modelli** apre la finestra Nuovo tracker.
+- **Inizia un tracker**: i primi modelli; **Tutti i modelli** apre la finestra Nuovo tracker.
 - **Le schede**: l’icona e il colore del tracker, quanti elementi ha, il modello e quando l’hai cambiato. La stella lo mette nei **Preferiti**; [[more]] ha **Apri**, **Campi e impostazioni**, **Copia il link** (se ne ha uno), **Aggiungi ai preferiti**, **Scarica (.savtra)** e **Sposta nel cestino**. Dallo stesso menu puoi toglierlo dagli elenchi senza eliminarlo ([Nascondere dagli elenchi](help:savoffice/hidden-items)).
 
 > [!note]
