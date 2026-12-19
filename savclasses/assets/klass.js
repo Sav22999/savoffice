@@ -51,6 +51,8 @@ export async function classScreen(root, cid, tab) {
     teacher && !ro ? ['pencil', t('edit_class'), () => classDialog(c)] : null,
     // an invitation of SavInvites for the class (a meeting, a trip, a party), prefilled with its name
     teacher ? ['download', t('cla_save'), () => import('./files.js').then((m) => m.saveSavcla(cid))] : null,
+    // the parent-teacher interviews: a sheet of slots of SavSchedules (its model), with the name of the class
+    teacher && !ro ? ['calendar-clock', t('class_interviews'), () => window.open(new URL('../savschedules/#/new/interviews?' + new URLSearchParams({ title: t('interviews_title', { c: [c.name, c.section].filter(Boolean).join(' – ') }), descr: t('interviews_descr') }), location.href).href, '_blank', 'noopener')] : null,
     teacher && !ro ? ['party-popper', t('class_invite'), () => window.open(new URL('../savinvites/#/new?' + new URLSearchParams({ kind: 'meeting', title: c.name, from: 'savclasses' }), location.href).href, '_blank', 'noopener')] : null,
     c.mine ? [c.archived ? 'archive-restore' : 'archive', t(c.archived ? 'unarchive' : 'archive'), async () => { if (!c.archived && !(await confirm(t('archive_q'), t('archive_t'), t('archive'), false))) return; await api('cls.archive', { cid, on: !c.archived }); await loadHome(); reload(); }] : null,
     !c.mine || teachers.length > 1 ? ['log-out', t('leave_class'), async () => { if (!(await confirm(t('leave_q'), t(c.mine ? 'leave_owner_t' : 'leave_t'), t('leave_class')))) return; await api('cls.leave', { cid }); await loadHome(); go('#/'); }, { danger: true }] : null,

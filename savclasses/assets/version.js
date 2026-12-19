@@ -1,7 +1,13 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.4.2';
+export const VERSION = '0.4.3';
 
 export const CHANGES = [
+  {
+    v: '0.4.3', date: '2026-12-19', items: [
+      ['Parent-teacher interviews: from the menu of a class, a sheet of slots of SavSchedules already named after the class', 'Colloqui con i genitori: dal menu di una classe, un foglio di orari di SavSchedules già intitolato con la classe'],
+      ['What you have to hand in and to correct shows in SavTasks too («Also in SavTasks» in To do)', 'Quello che hai da consegnare e da correggere compare anche in SavTasks («Anche in SavTasks» in Da fare)'],
+    ],
+  },
   {
     v: '0.4.2', date: '2026-12-19', items: [
       ['A new score of SavScores among the empty documents you add to a post or an assignment; a score attached opens in SavScores', 'Un nuovo spartito di SavScores tra i documenti vuoti da aggiungere a un post o a un compito; uno spartito allegato si apre in SavScores'],

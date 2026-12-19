@@ -3,7 +3,7 @@
  * (the due moment passed) and what is done (handed in or returned); for a teacher the assignments with work waiting to be
  * reviewed. Archived classes are left out.
  */
-import { empty, h, put, segmented } from './ui.js';
+import { btn, empty, h, put, segmented } from './ui.js';
 import { moment, t } from './i18n.js';
 import { api } from './store.js';
 
@@ -31,7 +31,9 @@ export async function todoScreen(root) {
       sets[tab].length ? groups(sets[tab]) : empty(tab === 'done' ? 'inbox' : 'party-popper', t('none_' + tab), '')] : null;
     const waiting = teach.filter((x) => x.handed > 0);
     const teacherPart = teach.length ? h('section.tgroup', h('h2', t('to_review'), h('small.muted', ' · ' + waiting.length)), waiting.length ? waiting.map((x) => row(x, h('sav-badge', { variant: 'warning', appearance: 'soft', pill: true }, t(x.handed === 1 ? 'to_review_1' : 'to_review_n', { n: x.handed })))) : h('p.muted', t('all_reviewed'))) : null;
-    put(main, head(t('nav_todo')), teacherPart, studentPart, !learn.length && !teach.length ? empty('list-checks', t('todo_empty'), t('todo_empty_t')) : null);
+    // the same list in SavTasks (its section «From SavClasses»), next to one's own tasks
+    const inTasks = learn.length || teach.length ? btn(t('todo_in_tasks'), { icon: 'list-checks', size: 'sm', appearance: 'outline', href: new URL('../savtasks/#/classes', location.href).href }) : null;
+    put(main, head(t('nav_todo'), inTasks), teacherPart, studentPart, !learn.length && !teach.length ? empty('list-checks', t('todo_empty'), t('todo_empty_t')) : null);
   };
   paint();
   document.title = t('nav_todo') + ' – SavClasses';

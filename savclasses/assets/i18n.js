@@ -306,6 +306,8 @@ const T = {
   err_file_big: ['The file is too big.', 'Il file è troppo grande.'],
   // opening and closing, copies, the other apps of SavOffice
   write_class: ['Write to the class', 'Scrivi alla classe'],
+  todo_in_tasks: ['Also in SavTasks', 'Anche in SavTasks'], class_interviews: ['Parent-teacher interviews in SavSchedules', 'Colloqui con i genitori in SavSchedules'], interviews_title: ['Interviews – {c}', 'Colloqui – {c}'],
+  interviews_descr: ['Choose a free slot for the interview with the teacher.', 'Scegli un orario libero per il colloquio con l’insegnante.'],
   write_savmail: ['Write with SavMail', 'Scrivi con SavMail'],
   to_contacts: ['Add to SavContacts', 'Aggiungi a SavContacts'],
   contacts_none: ['Nobody else in the class has an email to add.', 'Nessun altro nella classe ha un’email da aggiungere.'],
