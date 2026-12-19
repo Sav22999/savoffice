@@ -188,6 +188,7 @@ const mentions = (x, chs) => { const re = mentionRe(termsOf(x)); return chs.map(
 const avatar = (c, size = 28) => h('sav-avatar.plav', { label: c?.name || '?', title: c?.name || '', style: `--size:${size}px;--sav-avatar-size:${size}px;background:${c?.color || '#5f6660'};color:#fff;border-radius:50%` });
 const dot = (state) => h('span.plst', { 'data-st': state || 'idea', title: t('pl_st_' + (state || 'idea')) });
 const roleName = (r) => (r ? t('pl_role_' + r) : '');
+const nScenes = (n) => t(n === 1 ? 'pl_n_scene' : 'pl_n_scenes', { n });
 /** A text of several lines, saved while it is written (and when it is left). */
 function area(label, value, onsave, o = {}) {
   const a = h('sav-textarea', { label, value: value || '', rows: o.rows || 3, maxlength: o.max || 2000, size: 'sm', readonly: o.ro || null, placeholder: o.ph || null, help: o.help || null, resize: 'auto' });
@@ -262,7 +263,7 @@ export function storyPanel(W) {
 function charsTab(W, p, chs, st, ro, redraw) {
   const used = (id) => p.scenes.filter((s) => s.pov === id || (s.chars || []).includes(id)).length;
   const menu = (c) => () => [['pencil', t('pl_open'), () => charDialog(W, c.id)], '-', ['trash', t('delete'), () => askRemove(W, 'chars', c.id, c.name), { danger: true }]];
-  const rows = p.chars.map((c) => rowItem(c.id, !ro, avatar(c), c.name, [roleName(c.role), used(c.id) ? t('pl_n_scenes', { n: used(c.id) }) : ''].filter(Boolean).join(' · '), () => charDialog(W, c.id), ro ? null : menu(c), [c.name, c.alias, roleName(c.role)].join(' ')));
+  const rows = p.chars.map((c) => rowItem(c.id, !ro, avatar(c), c.name, [roleName(c.role), used(c.id) ? nScenes(used(c.id)) : ''].filter(Boolean).join(' · '), () => charDialog(W, c.id), ro ? null : menu(c), [c.name, c.alias, roleName(c.role)].join(' ')));
   const add = ro ? null : btn(t('pl_char_add'), { icon: 'user-plus', size: 'sm', block: true, onclick: async () => { const name = await ask(t('pl_char_add'), t('name')); if (!name) return; const id = addItem(W, 'chars', { name: name.slice(0, 80), alias: '', role: p.chars.length ? 'sup' : 'pro', color: COLORS[p.chars.length % COLORS.length], rel: [] }); if (id) charDialog(W, id); } });
   return [p.chars.length > 7 ? searchBox(st, 'qc') : null,
     p.chars.length ? [!ro ? sortList(rows, (ids) => save(W, { chars: reorderSome(P(W).chars, ids) }), t('pl_chars')) : h('div.chlist', rows), noneFound()] : empty('users', t('pl_chars_none'), t('pl_chars_none_t')),
@@ -272,7 +273,7 @@ function charsTab(W, p, chs, st, ro, redraw) {
 function placesTab(W, p, chs, st, ro, redraw) {
   const used = (id) => p.scenes.filter((s) => s.place === id).length;
   const menu = (x) => () => [['pencil', t('pl_open'), () => placeDialog(W, x.id)], '-', ['trash', t('delete'), () => askRemove(W, 'places', x.id, x.name), { danger: true }]];
-  const rows = p.places.map((x) => rowItem(x.id, !ro, h('span.chno', icon('map-pin')), x.name, [x.kind, used(x.id) ? t('pl_n_scenes', { n: used(x.id) }) : ''].filter(Boolean).join(' · '), () => placeDialog(W, x.id), ro ? null : menu(x), [x.name, x.alias, x.kind].join(' ')));
+  const rows = p.places.map((x) => rowItem(x.id, !ro, h('span.chno', icon('map-pin')), x.name, [x.kind, used(x.id) ? nScenes(used(x.id)) : ''].filter(Boolean).join(' · '), () => placeDialog(W, x.id), ro ? null : menu(x), [x.name, x.alias, x.kind].join(' ')));
   const add = ro ? null : btn(t('pl_place_add'), { icon: 'plus', size: 'sm', block: true, onclick: async () => { const name = await ask(t('pl_place_add'), t('name')); if (!name) return; const id = addItem(W, 'places', { name: name.slice(0, 80), alias: '', kind: '' }); if (id) placeDialog(W, id); } });
   return [p.places.length > 7 ? searchBox(st, 'qp') : null,
     p.places.length ? [!ro ? sortList(rows, (ids) => save(W, { places: reorderSome(P(W).places, ids) }), t('pl_places')) : h('div.chlist', rows), noneFound()] : empty('map-pin', t('pl_places_none'), t('pl_places_none_t')),
@@ -298,7 +299,7 @@ function scenesTab(W, p, chs, st, ro, redraw) {
     body = l.length ? [!ro ? sortList(l.map((s) => row(s, true)), (ids) => save(W, { scenes: reorderSome(P(W).scenes, ids) }), t('pl_scenes')) : h('div.chlist', l.map((s) => row(s, false))), noneFound()] : null;
   }
   const add = ro ? null : btn(t('pl_scene_add'), { icon: 'plus', size: 'sm', block: true, onclick: async () => { const title = await ask(t('pl_scene_add'), t('pl_title')); if (!title) return; const ch = st.ch !== '*' ? st.ch : chapterAtCaret(W); const id = addItem(W, 'scenes', { title: title.slice(0, 120), ch, st: 'idea', pov: '', chars: [], place: '', thread: '', when: '', sum: '' }); if (id) sceneDialog(W, id); } });
-  return [p.scenes.length ? h('div.plprog', h('div.prow', h('small.muted.grow', t('pl_progress', { n: p.scenes.length, d: done })), h('small.muted', Math.round((done / p.scenes.length) * 100) + '%')), h('sav-progress-bar', { value: Math.round((done / p.scenes.length) * 100), size: 'sm', 'aria-label': t('pl_progress', { n: p.scenes.length, d: done }) })) : null,
+  return [p.scenes.length ? h('div.plprog', h('div.prow', h('small.muted.grow', t(p.scenes.length === 1 ? 'pl_progress1' : 'pl_progress', { n: p.scenes.length, d: done })), h('small.muted', Math.round((done / p.scenes.length) * 100) + '%')), h('sav-progress-bar', { value: Math.round((done / p.scenes.length) * 100), size: 'sm', 'aria-label': t(p.scenes.length === 1 ? 'pl_progress1' : 'pl_progress', { n: p.scenes.length, d: done }) })) : null,
     filter, p.scenes.length > 7 ? searchBox(st, 'qs') : null,
     body || (p.scenes.length ? h('p.muted.hint', t('pl_scenes_here_none')) : empty('clapperboard', t('pl_scenes_none'), t('pl_scenes_none_t'))),
     add];
@@ -323,7 +324,7 @@ function plotTab(W, p, chs, st, ro, redraw) {
   // the plot lines (main plot, subplots): the scenes say which one they move
   const n = (id) => p.scenes.filter((s) => s.thread === id).length;
   const menu = (x) => () => [['pencil', t('pl_open'), () => threadDialog(W, x.id)], '-', ['trash', t('delete'), () => askRemove(W, 'threads', x.id, x.name), { danger: true }]];
-  const rows = p.threads.map((x) => rowItem(x.id, !ro, h('span.chno.plth', { style: `--th:${x.color || '#5f6660'}` }), x.name, n(x.id) ? t('pl_n_scenes', { n: n(x.id) }) : t('pl_no_scenes'), () => threadDialog(W, x.id), ro ? null : menu(x)));
+  const rows = p.threads.map((x) => rowItem(x.id, !ro, h('span.chno.plth', { style: `--th:${x.color || '#5f6660'}` }), x.name, n(x.id) ? nScenes(n(x.id)) : t('pl_no_scenes'), () => threadDialog(W, x.id), ro ? null : menu(x)));
   const lines = sec(t('pl_threads'), h('p.muted.hint', t('pl_threads_h')), rows.length ? (ro ? h('div.chlist', rows) : sortList(rows, (ids) => save(W, { threads: reorderSome(P(W).threads, ids) }), t('pl_threads'))) : null,
     ro ? null : btn(t('pl_thread_add'), { icon: 'plus', size: 'sm', block: true, onclick: async () => { const name = await ask(t('pl_thread_add'), t('name'), p.threads.length ? '' : t('pl_thread_main')); if (!name) return; const id = addItem(W, 'threads', { name: name.slice(0, 80), color: COLORS[(p.threads.length + 1) % COLORS.length], desc: '' }); if (id) threadDialog(W, id); } }));
   return [idea, struct, lines];
@@ -500,7 +501,7 @@ function sceneBoard(W, p, chs, ro, redraw, reopen) {
       oncontextmenu: ro ? null : (e) => { e.preventDefault(); menuAt(e.clientX, e.clientY, [{ head: t('pl_move_to') }, ...cols.map((x) => [x.id === chOf(s) ? 'check' : null, x.title, () => move(s.id, x.id, null)])]); } },
     h('div.prow', dot(s.st), h('strong.grow', s.title || t('pl_untitled_scene')), pov ? avatar(pov, 22) : null),
     s.sum ? h('p.plsum', s.sum) : null,
-    place || s.when || th ? h('small.muted.plmeta', [place ? [icon('map-pin'), place.name] : null, s.when ? [icon('clock'), s.when] : null, th ? [h('span.plthd'), th.name] : null]) : null);
+    place || s.when || th ? h('small.muted.plmeta', place ? h('span', icon('map-pin'), place.name) : null, s.when ? h('span', icon('clock'), s.when) : null, th ? h('span', h('span.plthd'), th.name) : null) : null);
     c.addEventListener('dragstart', (e) => { dragged = s.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', s.id); c.classList.add('drag'); });
     c.addEventListener('dragend', () => { dragged = null; c.classList.remove('drag'); });
     return c;
@@ -539,7 +540,7 @@ function charGrid(W, p, chs, reopen) {
   return [h('p.muted.small', t('pl_grid_chars_h')), h('div.plgridw', h('table.plgrid.plheat', h('thead', h('tr', h('th.plcorner', t('pl_chars')), chs.map((c) => h('th', { title: chapName(c) }, h('span', String(c.n)), h('small.muted', c.title))))),
     h('tbody', rows.map(({ c, m }) => h('tr', h('th', { scope: 'row' }, h('button.plname', { type: 'button', onclick: () => reopen(() => charDialog(W, c.id)) }, avatar(c, 22), c.name)), chs.map((ch, i) => {
       const sc = inScene(c, ch.id), pov = sc.some((s) => s.pov === c.id);
-      return h('td', h('button.plheatc', { type: 'button', disabled: !m[i] && !sc.length || null, style: `--k:${m[i] ? 0.12 + (m[i] / max) * 0.7 : 0};--c:${c.color || '#5f6660'}`, title: [t('pl_grid_named', { n: m[i] }), sc.length ? t('pl_n_scenes', { n: sc.length }) : '', pov ? t('pl_pov') : ''].filter(Boolean).join(' · '),
+      return h('td', h('button.plheatc', { type: 'button', disabled: !m[i] && !sc.length || null, style: `--k:${m[i] ? 0.12 + (m[i] / max) * 0.7 : 0};--c:${c.color || '#5f6660'}`, title: [t('pl_grid_named', { n: m[i] }), sc.length ? nScenes(sc.length) : '', pov ? t('pl_pov') : ''].filter(Boolean).join(' · '),
         onclick: () => { if (m[i]) reopen(() => goChapter(W, ch.id, termsOf(c))); else if (sc[0]) reopen(() => sceneDialog(W, sc[0].id)); } }, m[i] ? String(m[i]) : '', sc.length ? h('span.plin', { 'data-pov': pov ? '' : null }) : null));
     }))))))];
 }

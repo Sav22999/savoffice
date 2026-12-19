@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.34';
+export const VERSION = '1.1.35';
 
 export const CHANGES = [
+  {
+    v: '1.1.35', date: '2026-12-19', items: [
+      ['Story board: the place, the time and the plot line of a scene stay next to their icons; “1 scene” instead of “1 scenes”', 'Mappa della storia: luogo, momento e linea narrativa di una scena restano accanto alle loro icone; «1 scena» invece di «1 scene»'],
+    ],
+  },
   {
     v: '1.1.34', date: '2026-12-19', items: [
       ['The Story panel, to build the story behind the book: characters (profile, what they want, need and fear, their arc, their relationships), places, the plot (logline, theme, synopsis, plot lines) and the scenes of each chapter, with their state, point of view, characters, place and time. Nothing of it goes into the text or the e-book', 'Il pannello Storia, per costruire la storia dietro il libro: personaggi (profilo, cosa vogliono, di cosa hanno bisogno e cosa temono, il loro arco, le loro relazioni), luoghi, la trama (logline, tema, sinossi, linee narrative) e le scene di ogni capitolo, con stato, punto di vista, personaggi, luogo e tempo. Niente di tutto questo finisce nel testo o nell’e-book'],

@@ -621,7 +621,7 @@ const T = {
     pl_export: ['Download (Markdown)', 'Scarica (Markdown)'], pl_open: ['Open', 'Apri'], pl_full: ['There is no room for more', 'Non c’è spazio per altri'], pl_found_none: ['Nothing found', 'Nessun risultato'],
     pl_title: ['Title', 'Titolo'], pl_color: ['Colour', 'Colore'], pl_notes: ['Notes', 'Note'], pl_desc: ['Description', 'Descrizione'], pl_kind: ['Kind', 'Tipo'],
     pl_alias: ['Also called', 'Chiamato anche'], pl_alias_h: ['Other names the text uses (the first name, a nickname), separated by commas: they count where the character appears.', 'Altri nomi usati nel testo (il nome di battesimo, un soprannome), separati da virgole: servono a contare dove compare il personaggio.'], pl_alias_ph: ['Other names the text uses, separated by commas', 'Altri nomi usati nel testo, separati da virgole'],
-    pl_n_scenes: ['{n} scenes', '{n} scene'], pl_no_scenes: ['In no scene yet', 'Ancora in nessuna scena'], pl_no_chap: ['Not in a chapter', 'Fuori dai capitoli'],
+    pl_n_scenes: ['{n} scenes', '{n} scene'], pl_n_scene: ['1 scene', '1 scena'], pl_no_scenes: ['In no scene yet', 'Ancora in nessuna scena'], pl_no_chap: ['Not in a chapter', 'Fuori dai capitoli'],
     pl_del_chars: ['Delete the character', 'Elimina il personaggio'], pl_del_places: ['Delete the place', 'Elimina il luogo'], pl_del_threads: ['Delete the plot line', 'Elimina la linea narrativa'], pl_del_scenes: ['Delete the scene', 'Elimina la scena'],
     pl_del_t: ['“{name}” goes away from the story, and from the scenes that had it. The text of the book does not change.', '«{name}» sparisce dalla storia e dalle scene che lo avevano. Il testo del libro non cambia.'],
     // characters
@@ -647,7 +647,7 @@ const T = {
     pl_thread_add: ['New plot line', 'Nuova linea narrativa'], pl_thread_main: ['Main plot', 'Trama principale'], pl_thread_ph: ['What this line is about and how it ends', 'Di cosa parla questa linea e come finisce'], pl_thread_none: ['No scene moves this line yet.', 'Nessuna scena fa ancora avanzare questa linea.'],
     // scenes
     pl_scene_add: ['New scene', 'Nuova scena'], pl_scenes_none: ['No scenes yet', 'Ancora nessuna scena'], pl_scenes_none_t: ['Plan the scenes of each chapter: who is there, where, what happens.', 'Progetta le scene di ogni capitolo: chi c’è, dove, cosa succede.'], pl_scenes_here_none: ['No scenes here.', 'Nessuna scena qui.'],
-    pl_untitled_scene: ['Scene without a title', 'Scena senza titolo'], pl_show: ['Show', 'Mostra'], pl_all_chaps: ['Every chapter', 'Tutti i capitoli'], pl_progress: ['{n} scenes, {d} done', '{n} scene, {d} finite'],
+    pl_untitled_scene: ['Scene without a title', 'Scena senza titolo'], pl_show: ['Show', 'Mostra'], pl_all_chaps: ['Every chapter', 'Tutti i capitoli'], pl_progress: ['{n} scenes, {d} done', '{n} scene, {d} finite'], pl_progress1: ['1 scene, {d} done', '1 scena, {d} finita'],
     pl_state: ['State', 'Stato'], pl_st_idea: ['Idea', 'Idea'], pl_st_draft: ['Draft', 'Bozza'], pl_st_rev: ['Revised', 'Rivista'], pl_st_done: ['Done', 'Finita'],
     pl_chap: ['Chapter', 'Capitolo'], pl_when: ['When', 'Quando'], pl_when_ph: ['Day 3, evening', 'Giorno 3, sera'], pl_pov: ['Point of view', 'Punto di vista'], pl_pov_none: ['No one', 'Nessuno'],
     pl_place: ['Place', 'Luogo'], pl_place_none: ['No place', 'Nessun luogo'], pl_who: ['Characters in the scene', 'Personaggi nella scena'], pl_who_ph: ['Who is there', 'Chi c’è'], pl_thread: ['Plot line', 'Linea narrativa'], pl_thread_no: ['No plot line', 'Nessuna linea narrativa'],
