@@ -83,6 +83,7 @@ async function boot() {
     if (rest.length) { S.pending = rest; if (isOpen()) shareFiles(); }
   };
   window.SavOffice?.fromDrive?.(async (x) => { const files = await Promise.all((x?.files || []).map((f) => f.getFile())); if (files.length) take(files); });
+  if (S.user?.verified && new URL(location.href).searchParams.has('drive')) import('./files.js').then((m) => m.fromDriveIds()).then((files) => { if (files.length) take(files); }).catch(fail);
   window.SavOffice?.dropOpen?.({ multiple: true, add: true, fail, when: () => S.user?.verified && isOpen() && !/^#\/(c|archived\/)/.test(location.hash) && !/^#\/(settings|changelog|verify|reset|signin|signup)\b/.test(location.hash), open: take });
   addEventListener('hashchange', route);
   addEventListener('keydown', (e) => {

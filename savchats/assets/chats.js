@@ -71,14 +71,16 @@ const preview = (m) => {
 };
 export function sysText(m) {
   const by = m.by ? nameOf(m.by) : '', who = m.who ? nameOf(m.who) : '';
+  // what this account did itself has its own words («Hai creato…», not «Tu ha creato…»)
+  const mine = !!m.by && m.by === S.me?.id, k = (key) => (mine && has(key + '_me') ? key + '_me' : key);
   switch (m.k) {
     case 'key': return t('sys_key', { who });
-    case 'created': return t('sys_created', { by, name: m.val });
-    case 'added': return m.who === S.me?.id ? t('sys_added_you', { by }) : t('sys_added', { by, who });
-    case 'removed': return m.who === S.me?.id ? t('sys_removed_you', { by }) : t('sys_removed', { by, who });
-    case 'left': return t('sys_left', { who });
-    case 'name': return t('sys_name', { by, name: m.val });
-    case 'timer': return m.val ? t('sys_timer_on', { by, time: TIMER_LABEL(m.val) }) : t('sys_timer_off', { by });
+    case 'created': return t(k('sys_created'), { by, name: m.val });
+    case 'added': return m.who === S.me?.id ? t('sys_added_you', { by }) : t(k('sys_added'), { by, who });
+    case 'removed': return m.who === S.me?.id ? t('sys_removed_you', { by }) : t(k('sys_removed'), { by, who });
+    case 'left': return t(m.who === S.me?.id ? 'sys_left_me' : 'sys_left', { who });
+    case 'name': return t(k('sys_name'), { by, name: m.val });
+    case 'timer': return m.val ? t(k('sys_timer_on'), { by, time: TIMER_LABEL(m.val) }) : t(k('sys_timer_off'), { by });
     default: return '';
   }
 }

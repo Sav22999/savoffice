@@ -168,6 +168,36 @@ export async function saveBlobToDrive(blob, name) {
   toast(t('saved_drive'), 'success', { action: Object.assign(document.createElement('a'), { href: '../savdrive/', textContent: t('open'), target: '_blank' }) });
 }
 
+/**
+ * Several files of SavDrive sent here together («Send in SavChats» in SavDrive and SavPhotos: SavOffice.chatsDrive opens
+ * ?drive=<id>,<id>…; one file comes as ?savdrive=<id>, through SavOffice.fromDrive). Each is read from SavDrive (same
+ * site: its cookie goes with it), then sent in the chat the person chooses.
+ */
+export async function fromDriveIds() {
+  const u = new URL(location.href);
+  if (!u.searchParams.has('drive')) return [];
+  const ids = [...new Set((u.searchParams.get('drive') || '').split(',').filter((x) => /^[A-Za-z0-9]{16}$/.test(x)))].slice(0, 30);
+  u.searchParams.delete('drive');
+  history.replaceState(history.state, '', u.pathname + u.search + u.hash); // a reload does not take them twice
+  const panel = ids.length ? window.SavOffice?.loadPanel?.() : null;
+  const files = [];
+  let bad = 0;
+  for (const [index, id] of ids.entries()) {
+    try {
+      panel?.set({ index, count: ids.length, name: '', got: 0, total: 0 });
+      const r = await fetch('../savdrive/api/?r=file.get&open=1&id=' + id, { credentials: 'same-origin', cache: 'no-store' });
+      if (!r.ok) throw new Error('drive');
+      const name = decodeURIComponent((/filename\*=UTF-8''([^;]+)/.exec(r.headers.get('Content-Disposition') || '') || [])[1] || 'file');
+      panel?.set({ name });
+      const blob = window.SavOffice?.readBody ? await window.SavOffice.readBody(r, (got, total) => panel?.set({ got, total })) : await r.blob();
+      files.push(new File([blob], name, { type: r.headers.get('Content-Type') || blob.type || '' }));
+    } catch { bad++; }
+  }
+  panel?.close();
+  if (bad) toast(t('drive_missing', { n: bad }), files.length ? 'warning' : 'danger');
+  return files;
+}
+
 /** Files chosen in SavDrive, to send in a chat ([] when the window is closed). */
 export async function fromDrive() {
   if (!window.SavOffice?.pickDrive) return [];

@@ -90,7 +90,7 @@ export async function myProfile() {
     title: t('my_id'), width: '30rem', cls: 'medlg',
     body: h('div.me', h('p.muted', t('my_id_t')), h('div.meid', h('span', fmtId(S.me.id)), iconBtn('copy', t('copy'), () => copyText(S.me.id))), qr, h('p.muted.small.center', t('qr_t')),
       h('div.prow.center.wrap', btn(t('share_link'), { icon: 'share-2', size: 'sm', onclick: () => share() }), btn(t('invite_contact'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog() })),
-      h('div.fpbox', h('small', t('fingerprint-pattern')), h('code', fp), h('small.muted', t('fingerprint_t'))), nickIn),
+      h('div.fpbox', h('small', t('fingerprint')), h('code', fp), h('small.muted', t('fingerprint_t'))), nickIn),
     actions: [{ label: t('close'), primary: true }],
   });
 }
@@ -105,6 +105,11 @@ export async function inviteDialog() {
   const q = h('sav-input', { type: 'search', label: t('invite_search'), placeholder: t('invite_ph'), clearable: true, autofocus: true });
   const list = h('div.plist');
   let timer = 0;
+  // somebody of SavContacts who already has a SavChats ID (written in the contact): added at once, no invitation
+  const add = (id) => btn(t('add_contact_btn'), { size: 'sm', icon: 'user-plus', variant: 'primary', appearance: 'soft', onclick: async () => {
+    if (!(await ensureOpen())) return;
+    try { const c = await addById(id); toast(t('contact_added', { who: nameOf(c.id) }), 'success'); document.querySelector('sav-dialog.invdlg')?.hide?.(); go('#/c/' + directWith(c.id).uid); } catch (e) { fail(e); }
+  } });
   const mail = (to) => {
     const url = myLink(), body = t('invite_text', { id: fmtId(S.me.id), url });
     return [
@@ -115,16 +120,19 @@ export async function inviteDialog() {
   const find = async () => {
     const s = String(q.value || '').trim();
     if (!s) { put(list, h('p.muted.small', t('invite_help'))); return; }
-    const r = await fetch('../savcontacts/api/?r=con.search&need=email&limit=8&q=' + encodeURIComponent(s), { cache: 'no-store', credentials: 'same-origin' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
-    const people = (r?.contacts || []).flatMap((c) => (c.emails || (c.email ? [c.email] : [])).map((e) => ({ name: c.name || c.display || e, email: typeof e === 'string' ? e : e.value || e.email })).filter((x) => x.email));
+    const r = await fetch('../savcontacts/api/?r=con.search&limit=8&q=' + encodeURIComponent(s), { cache: 'no-store', credentials: 'same-origin' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    // with a SavChats ID: added at once (one row); otherwise each email of theirs, to invite them
+    const people = (r?.contacts || []).flatMap((c) => (ID_RE.test(c.chats || '') && c.chats !== S.me.id ? [{ name: c.name || fmtId(c.chats), chats: c.chats }]
+      : (c.emails || (c.email ? [c.email] : [])).map((e) => ({ name: c.name || c.display || e, email: typeof e === 'string' ? e : e.value || e.email })).filter((x) => x.email)));
     const typed = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) && !people.some((x) => x.email === s) ? [{ name: s, email: s }] : [];
     const all = [...people, ...typed];
-    put(list, all.length ? all.map((p) => h('div.prow2', face(p.name, hue(p.email), 34), h('div.grow', h('b', p.name), h('small.muted', p.email)), h('div.prow', mail(p.email))))
+    put(list, all.length ? all.map((p) => h('div.prow2', face(p.name, hue(p.email || p.chats), 34), h('div.grow', h('b', p.name), h('small.muted', p.chats ? (contact(p.chats) ? t('in_chats_already') : 'SavChats · ' + fmtId(p.chats)) : p.email)),
+      h('div.prow', p.chats ? (contact(p.chats) ? btn(t('message'), { size: 'sm', icon: 'message-circle', onclick: () => { document.querySelector('sav-dialog.invdlg')?.hide?.(); go('#/c/' + directWith(p.chats).uid); } }) : add(p.chats)) : mail(p.email))))
       : h('p.muted.small', r ? t('invite_none') : t('invite_no_contacts')));
   };
   q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(find, 250); });
   find();
-  dialog({ title: t('invite_contact'), width: '34rem', body: h('div.stack', h('p.muted', t('invite_t')), q, list), actions: [{ label: t('close') }] });
+  dialog({ title: t('invite_contact'), width: '34rem', cls: 'invdlg', body: h('div.stack', h('p.muted', t('invite_t')), q, list), actions: [{ label: t('close') }] });
 }
 
 const ensureOpen = async () => isOpen() || (await unlock());
@@ -278,6 +286,38 @@ function listPane(openId) {
       h('div.cbot', h('span.prev', levelDots(c.level), ' ', fmtId(c.id), c.nick && c.alias ? ' · ' + c.nick : '')))))) ];
 }
 
+/**
+ * The contact kept in SavContacts too (the address book of the same account, ../savcontacts/api/): its name and its SavChats
+ * ID, as a link of SavChats among its websites. Only when the person asks: SavContacts is not in the Vault.
+ */
+const SC = '../savcontacts/api/?r=';
+async function inContacts(id) {
+  const r = await fetch(SC + 'con.search&need=chats&limit=5&q=' + id, { cache: 'no-store', credentials: 'same-origin' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+  return r ? (r.contacts || []).find((c) => c.chats === id) || false : null; // null: SavContacts cannot be reached
+}
+async function toContacts(k) {
+  const me = await fetch(SC + 'auth.me', { cache: 'no-store', credentials: 'same-origin' }).then((x) => x.json()).catch(() => null);
+  if (!me?.csrf) throw Object.assign(new Error('contacts_off'), { code: 'contacts_off' });
+  const res = await fetch(SC + 'con.contact.save', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': me.csrf },
+    body: JSON.stringify({ first: (k.alias || k.nick || 'SavChats ' + fmtId(k.id)).slice(0, 100), urls: [{ label: 'SavChats', value: new URL('../savchats/#/add/' + k.id, location.href.split('#')[0]).href }] }) });
+  const j = await res.json().catch(() => null);
+  if (!res.ok || !j?.contact?.id) throw Object.assign(new Error('contacts_failed'), { code: 'contacts_failed' });
+  return j.contact;
+}
+function contactsRow(k, row) {
+  const box = h('span.muted', '…');
+  const show = (c) => {
+    if (c === null) return put(box, h('span.muted', '—'));
+    if (c) return put(box, btn(t('open_contacts'), { size: 'sm', icon: 'external-link', href: '../savcontacts/#/c/' + c.id, target: '_blank' }));
+    put(box, btn(t('save_contacts'), { size: 'sm', icon: 'user-plus', onclick: async (e) => {
+      const b = e.currentTarget; b.loading = true;
+      try { show(await toContacts(k)); toast(t('saved_contacts'), 'success'); } catch (er) { fail(er); } finally { b.loading = false; }
+    } }));
+  };
+  inContacts(k.id).then(show);
+  return row('SavContacts', t('save_contacts_t'), box);
+}
+
 async function contactView(k) {
   const fp = await fingerprint(k.pub);
   const row = (label, help, control) => h('div.orow', h('div.orow-t', h('b', label), help ? h('small', help) : null), h('div.orow-c', control));
@@ -292,7 +332,8 @@ async function contactView(k) {
       row(t('their_id'), null, h('div.prow', h('code.idc', fmtId(k.id)), iconBtn('copy', t('copy'), () => copyText(k.id)))),
       row(t('alias'), t('alias_t'), alias),
       row(t('nick_theirs'), t('nick_theirs_t'), h('span', k.nick || '—')),
-      row(t('fingerprint-pattern'), t('fingerprint_c'), h('code.fpc', fp)),
+      row(t('fingerprint'), t('fingerprint_c'), h('code.fpc', fp)),
+      contactsRow(k, row),
       row(t('added_on'), null, h('span', k.added ? new Date(k.added).toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }) : '—')))),
     h('div.isec.idanger',
       btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: () => putContact({ id: k.id, blocked: !k.blocked }) }),

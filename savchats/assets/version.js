@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 export const CHANGES = [
+  {
+    v: '0.1.1', date: '2026-12-19', items: [
+      ['«Send in SavChats» in the other apps: files of SavDrive and SavPhotos (up to 30 together), the PDF open in SavPdfs and the document open in any editor (⌘J) open here, where you choose the chat', '«Invia in SavChats» nelle altre app: i file di SavDrive e SavPhotos (fino a 30 insieme), il PDF aperto in SavPdfs e il documento aperto in qualsiasi editor (⌘J) si aprono qui, dove scegli la chat'],
+      ['With SavContacts: a contact with their SavChats ID written in SavContacts is added at once from «Invite a contact», and a contact of SavChats can be saved in SavContacts (name and ID: SavContacts is not in the Vault)', 'Con SavContacts: un contatto con il suo ID SavChats scritto in SavContacts si aggiunge subito da «Invita un contatto», e un contatto di SavChats si può salvare in SavContacts (nome e ID: SavContacts non è nel Vault)'],
+      ['Fixed: the name of the fingerprint of the key in the profile and in each contact; what you did yourself in a group is said with its own words («You created the group…»)', 'Corretto: il nome dell’impronta della chiave nel profilo e in ogni contatto; ciò che hai fatto tu in un gruppo si dice con parole sue («Hai creato il gruppo…», non «Tu ha creato…»)'],
+    ],
+  },
   {
     v: '0.1.0', date: '2026-12-19', items: [
       ['SavChats, in testing: messages encrypted end to end without a phone number. Every account has a SavChats ID of eight characters; contacts are added by ID, link or QR code, and verified in person (three levels)', 'SavChats, in prova: messaggi cifrati end to end senza numero di telefono. Ogni account ha un ID SavChats di otto caratteri; i contatti si aggiungono da ID, link o codice QR, e si verificano di persona (tre livelli)'],
