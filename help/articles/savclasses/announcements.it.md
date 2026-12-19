@@ -12,7 +12,7 @@ La **Bacheca** è la prima sezione di una classe: gli annunci degli insegnanti, 
 
 Solo gli insegnanti scrivono annunci.
 
-1. Nella **Bacheca** premi il riquadro **Annuncia qualcosa alla tua classe**, oppure [[create]] › **Nuovo annuncio**.
+1. Nella **Bacheca** premi il riquadro **Annuncia qualcosa alla tua classe**, oppure [[new]] › **Nuovo annuncio** in cima ai lavori del corso a sinistra.
 2. Scrivi il testo nel campo **Annuncio**.
 3. Se vuoi, aggiungi allegati: **Carica** un file dal dispositivo, **Da SavDrive**, **Nuovo** per un documento vuoto di SavOffice, **Modulo di SavForms** o **Link**. Puoi anche trascinare i file sul riquadro degli allegati.
 4. Lascia acceso **Avvisa gli studenti via email** perché ricevano l’annuncio anche per email.

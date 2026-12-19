@@ -6,7 +6,7 @@ order: 20
 keywords: da fare, compiti, scadenze, mancanti, fatti, consegnati, da correggere, questa settimana, SavTasks, elenco, tutte le classi
 ---
 
-**Da fare**, nel menu laterale (o [[key:Alt+T]]), raccoglie i compiti di tutte le tue classi, tranne quelle archiviate. Premi un compito per aprirlo.
+**Da fare**, tra le sezioni del menu laterale (o [[key:Alt+T]]), raccoglie i compiti di tutte le tue classi, tranne quelle archiviate. Premi un compito per aprirlo.
 
 ![Da fare](img:savclasses/todo "La pagina Da fare: le schede Da fare, Mancanti e Fatti, con i compiti raggruppati per settimana")
 

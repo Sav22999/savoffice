@@ -8,7 +8,7 @@ keywords: people, students, teachers, owner, make teacher, remove from class, wr
 
 ## The People section
 
-[[people]], in the column on the right of the class, shows the **Teachers** (the owner first) and the **Students**, with how many there are.
+[[people]], in the column on the right of the class, shows the **Teachers** (the owner first) and the **Students**, each in a box with how many there are. Next to the names, **you** marks you and **owner** the owner of the class.
 
 ![The People section](img:savclasses/people "The People section, with the teachers, the students and the menu of a student open")
 
@@ -37,9 +37,9 @@ At the top of the section, teachers have:
 
 ## Archive, leave, delete
 
-From the [[more]] menu of the class, in its bar:
+From the [[more]] menu of the class, in its bar, or from the menu of its card on the page of the classes:
 
-- **Archive**, only the owner: the class stays readable for everybody, but nobody can post, hand in or grade. It moves to **Archived classes**, at the bottom of the page of the classes. **Restore** opens it again.
+- **Archive**, only the owner: the class stays readable for everybody, but nobody can post, hand in or grade. It moves to the **Archived** section of the page of the classes. **Restore** opens it again.
 - **Leave the class**: you will not see it any more; to come back you will need its code again. If you are the owner and there are other teachers, the class goes to the teacher who joined first. If you are its only teacher, first add another teacher, or archive or delete it.
 - **Delete the class**, only the owner: type the name of the class to confirm and press [[delete-forever]]. Everything in it is deleted for good, for everybody: announcements, assignments, the work handed in, the grades and the files.
 

@@ -8,7 +8,7 @@ keywords: persone, studenti, insegnanti, proprietario, rendere insegnante, togli
 
 ## La sezione Persone
 
-[[people]], nella colonna di destra della classe, mostra gli **Insegnanti** (il proprietario per primo) e gli **Studenti**, con quanti sono.
+[[people]], nella colonna di destra della classe, mostra gli **Insegnanti** (il proprietario per primo) e gli **Studenti**, ognuno in un riquadro con quanti sono. Accanto ai nomi, **tu** indica te e **proprietario** il proprietario della classe.
 
 ![La sezione Persone](img:savclasses/people "La sezione Persone, con gli insegnanti, gli studenti e il menu di uno studente aperto")
 
@@ -37,9 +37,9 @@ In cima alla sezione, gli insegnanti hanno:
 
 ## Archiviare, uscire, eliminare
 
-Dal menu [[more]] della classe, nella sua barra:
+Dal menu [[more]] della classe, nella sua barra, o dal menu della sua scheda nella pagina delle classi:
 
-- **Archivia**, solo il proprietario: la classe resta leggibile per tutti, ma nessuno può pubblicare, consegnare o dare voti. Passa in **Classi archiviate**, in fondo alla pagina delle classi. **Ripristina** la riapre.
+- **Archivia**, solo il proprietario: la classe resta leggibile per tutti, ma nessuno può pubblicare, consegnare o dare voti. Passa nella sezione **Archiviate** della pagina delle classi. **Ripristina** la riapre.
 - **Esci dalla classe**: non la vedrai più; per tornare servirà di nuovo il suo codice. Se sei il proprietario e ci sono altri insegnanti, la classe passa all’insegnante entrato per primo. Se sei il suo unico insegnante, prima aggiungi un altro insegnante, oppure archiviala o eliminala.
 - **Elimina la classe**, solo il proprietario: scrivi il nome della classe per confermare e premi [[delete-forever]]. Tutto ciò che contiene viene eliminato per sempre, per tutti: annunci, compiti, lavori consegnati, voti e file.
 

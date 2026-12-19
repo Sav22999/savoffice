@@ -12,7 +12,7 @@ Non contiene **mai** le persone, i loro lavori, i voti o i commenti.
 
 ## Salvare una classe
 
-Gli insegnanti della classe premono [[icon:download|Salva come file .savcla]] nella barra della classe, oppure il menu [[more]] della classe › **Salva come file .savcla**. Mentre lo prepara leggi **Preparo il file .savcla…**, poi il file si scarica.
+Gli insegnanti della classe premono [[icon:download|Salva come file .savcla]] nella barra della classe, oppure il menu [[more]] della classe › **Salva come file .savcla** (c’è anche nel menu della sua scheda nella pagina delle classi). Mentre lo prepara leggi **Preparo il file .savcla…**, poi il file si scarica.
 
 Se alcuni file sono troppo grandi o non sono più in SavDrive, restano fuori, e SavClasses dice quanti.
 
@@ -20,7 +20,7 @@ Se alcuni file sono troppo grandi o non sono più in SavDrive, restano fuori, e 
 
 Serve poter creare classi (mentre SavClasses è in prova, gli amministratori di SavOffice).
 
-1. Premi [[new]] › **Apri un file .savcla**, oppure trascina il file sulla pagina delle classi, oppure aprilo da SavDrive.
+1. Premi [[open-file]] in alto a destra nella pagina delle classi, oppure [[new]] › **Apri un file**, oppure trascina il file sulla pagina delle classi, oppure aprilo da SavDrive.
 2. SavClasses dice cosa diventerà: una tua nuova classe, con quanti post e quanti file.
 3. Premi **Crea la classe**.
 

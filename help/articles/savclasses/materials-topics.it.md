@@ -10,7 +10,7 @@ keywords: materiale, materiali, dispense, slide, appunti, argomento, argomenti, 
 
 Un **materiale** è qualcosa da leggere o usare, senza consegna né voto: una dispensa, delle slide, un video, un link.
 
-1. Nella barra della classe premi [[create]] › **Materiale**.
+1. Premi [[new]] › **Materiale** in cima ai lavori del corso a sinistra, oppure [[create]] › **Materiale** nella sezione **Lavori del corso**.
 2. Scrivi il **Titolo** e, in **Istruzioni**, cos’è e come usarlo.
 3. Scegli l’**Argomento** e aggiungi gli allegati: **Carica**, **Da SavDrive**, **Nuovo**, **Modulo di SavForms** o **Link**.
 4. Premi **Pubblica**.
@@ -23,7 +23,7 @@ Ogni compito e materiale può avere un **Argomento** (*Unità 1, Frazioni…*). 
 
 ## La sezione Lavori del corso
 
-Nella colonna di destra, [[icon:clipboard-list|Lavori]] mostra compiti e materiali raggruppati per argomento, in ordine alfabetico, con **Senza argomento** in fondo; dentro ogni argomento, i più recenti per primi.
+Nella colonna di destra, [[icon:clipboard-list|Lavori]] mostra compiti e materiali raggruppati per argomento: ogni argomento è un riquadro con quanti lavori contiene, in ordine alfabetico, con **Senza argomento** in fondo; dentro ogni argomento, i più recenti per primi. Gli insegnanti hanno [[create]] in alto a destra.
 
 ![Lavori del corso](img:savclasses/classwork "La sezione Lavori del corso, con compiti e materiali divisi per argomento")
 

@@ -6,7 +6,7 @@ order: 20
 keywords: to do, assignments, due dates, missing, done, handed in, to review, this week, SavTasks, list, all classes
 ---
 
-**To do**, in the side menu (or [[key:Alt+T]]), gathers the assignments of all your classes, except the archived ones. Press an assignment to open it.
+**To do**, among the sections of the side menu (or [[key:Alt+T]]), gathers the assignments of all your classes, except the archived ones. Press an assignment to open it.
 
 ![To do](img:savclasses/todo "The To do page: the To do, Missing and Done tabs, with the assignments grouped by week")
 

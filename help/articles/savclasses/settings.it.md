@@ -1,12 +1,12 @@
 ---
 title: Impostazioni ed email
-summary: Le email che manda SavClasses e come spegnerle, il tema, la lingua, il tuo nome, i tuoi dati e l’eliminazione dell’account.
+summary: Le email che manda SavClasses e come spegnerle, il tema, la lingua, le sezioni della home, il tuo nome, i tuoi dati e l’eliminazione dell’account.
 category: customise
 order: 10
-keywords: impostazioni, email, notifiche, promemoria, commenti privati, spegnere email, tema, lingua, nome, scaricare dati, eliminare account, fuso orario
+keywords: impostazioni, email, notifiche, promemoria, commenti privati, spegnere email, tema, lingua, sezioni della home, nome, scaricare dati, eliminare account, fuso orario
 ---
 
-Apri [[settings]] dalla barra in basso sul telefono, o dal menu dell’account in alto a destra. Le impostazioni valgono per il tuo account su ogni dispositivo.
+Apri [[settings]] dal menu della tua foto in alto a destra. **Torna alle classi** ti riporta indietro. Le impostazioni valgono per il tuo account su ogni dispositivo.
 
 ## Le email di SavClasses
 
@@ -33,7 +33,7 @@ Gli ultimi due si possono spegnere da soli, lasciando accese le altre email.
 
 ## Aspetto
 
-In [[menu:Impostazioni > Aspetto]] scegli il [[theme]] e la [[language]] dell’app ([Tema e lingua](help:savoffice/theme-language)).
+In [[menu:Impostazioni > Aspetto]] scegli il [[theme]] e la [[language]] dell’app ([Tema e lingua](help:savoffice/theme-language)). In **Sezioni della home**, **Personalizza** sceglie quali sezioni restano nel menu laterale (e nella barra in basso sui telefoni) e in che ordine ([Le sezioni della home](help:savoffice/home-sections)).
 
 ## Account
 

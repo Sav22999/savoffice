@@ -12,7 +12,7 @@ It **never** holds the people, their work, the grades or the comments.
 
 ## Save a class
 
-The teachers of the class press [[icon:download|Save as a .savcla file]] in the bar of the class, or the [[more]] menu of the class › **Save as a .savcla file**. While it gets ready you read **Making the .savcla file…**, then the file downloads.
+The teachers of the class press [[icon:download|Save as a .savcla file]] in the bar of the class, or the [[more]] menu of the class › **Save as a .savcla file** (also in the menu of its card on the page of the classes). While it gets ready you read **Making the .savcla file…**, then the file downloads.
 
 If some files are too big or are no longer in SavDrive, they stay out, and SavClasses says how many.
 
@@ -20,7 +20,7 @@ If some files are too big or are no longer in SavDrive, they stay out, and SavCl
 
 You need to be able to create classes (while SavClasses is in testing, the administrators of SavOffice).
 
-1. Press [[new]] › **Open a .savcla file**, or drag the file onto the page of the classes, or open it from SavDrive.
+1. Press [[open-file]] at the top right of the page of the classes, or [[new]] › **Open a file**, or drag the file onto the page of the classes, or open it from SavDrive.
 2. SavClasses says what it will become: a new class of yours, with how many posts and files.
 3. Press **Make the class**.
 

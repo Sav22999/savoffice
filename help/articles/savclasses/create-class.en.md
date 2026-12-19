@@ -1,9 +1,9 @@
 ---
 title: Create a class and invite people
-summary: Create a class with name, section, subject, room and colour, then invite students and teachers with the code, the link or an email.
+summary: Create a class from a template, with name, section, subject, room and colour, then invite students and teachers with the code, the link or an email.
 category: start
 order: 20
-keywords: create class, new class, class code, invite link, invite students, invite teachers, co-teacher, code for teachers, stop the code, new code, edit class, colour
+keywords: create class, new class, template, share, class code, invite link, invite students, invite teachers, co-teacher, code for teachers, stop the code, new code, edit class, colour
 ---
 
 > [!note]
@@ -11,22 +11,23 @@ keywords: create class, new class, class code, invite link, invite students, inv
 
 ## Create a class
 
-1. Press [[new]] › **Create a class**.
-2. Write the **Name of the class** (for example *Maths*). If you like, add **Section** (*3B, morning group…*), **Subject**, **Room** and a **Description**.
-3. Choose the **Colour**: the class uses it on its card, in its bar and in calendars.
-4. Press [[create]].
+1. Press [[new]] › **Create a class** (or [[key:Alt+Shift+N]]), or a template under **Start a class** on the page of the classes.
+2. If you like, choose a **Template**: **Blank**, **Maths**, **Science**, **Languages**, **History**, **Art**, **Music**, **Physical education** or **Course or training**. It sets the **Colour** and, for a school subject, the **Subject**: you can still change both.
+3. Write the **Name of the class** (for example *Maths*). If you like, add **Section** (*3B, morning group…*), **Subject**, **Room** and a **Description**.
+4. Choose the **Colour**: the class uses it on its card, in its bar and in calendars.
+5. Press [[create]].
 
-![Create a class](img:savclasses/create-dialog "The Create a class window: name, section, subject, room, colour and description")
+![Create a class](img:savclasses/create-dialog "The Create a class window: the templates, then name, section, subject, room, colour and description")
 
 You are its teacher and its **owner**. The class opens on the **People** section: you read **Class created: share the code with your students**.
 
-To change name, section, subject, room, colour or description, in the [[more]] menu of the class press **Edit the class**.
+To change name, section, subject, room, colour or description, in the [[more]] menu of the class, or in the menu of its card, press **Edit the class**.
 
 ## Invite students
 
-In the bar of the class press **Invite**: its panel opens.
+In the bar of the class press [[share]]: the **Share** panel opens.
 
-![The Invite panel](img:savclasses/invite-panel "The Invite panel: the code and the link for students, the link for teachers, Add by email")
+![The Share panel](img:savclasses/invite-panel "The Share panel: the code and the link for students, the link for teachers, Add by email")
 
 - **The code**: 7 letters and numbers. [[copy]] next to it copies it: write it on the board or read it out, and the students type it in [[new]] › **Join a class**.
 - **Copy the invite link**: whoever opens it joins in one click.

@@ -1,12 +1,12 @@
 ---
 title: Settings and emails
-summary: The emails SavClasses sends and how to turn them off, the theme, the language, your name, your data and deleting the account.
+summary: The emails SavClasses sends and how to turn them off, the theme, the language, the sections of the home, your name, your data and deleting the account.
 category: customise
 order: 10
-keywords: settings, email, notifications, reminders, private comments, turn off emails, theme, language, name, download data, delete account, time zone
+keywords: settings, email, notifications, reminders, private comments, turn off emails, theme, language, sections of the home, name, download data, delete account, time zone
 ---
 
-Open [[settings]] from the bar at the bottom on a phone, or from the account menu at the top right. The settings apply to your account on every device.
+Open [[settings]] from the menu of your picture at the top right. **Back to the classes** takes you back. The settings apply to your account on every device.
 
 ## The emails of SavClasses
 
@@ -33,7 +33,7 @@ The last two can be turned off on their own, leaving the other emails on.
 
 ## Look
 
-In [[menu:Settings > Look]] choose the [[theme]] and the [[language]] of the app ([Theme and language](help:savoffice/theme-language)).
+In [[menu:Settings > Look]] choose the [[theme]] and the [[language]] of the app ([Theme and language](help:savoffice/theme-language)). In **Sections of the home**, **Customise** chooses which sections stay in the side menu (and in the bar at the bottom on phones) and in which order ([The sections of the home](help:savoffice/home-sections)).
 
 ## Account
 

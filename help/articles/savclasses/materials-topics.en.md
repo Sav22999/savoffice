@@ -10,7 +10,7 @@ keywords: material, materials, handouts, slides, notes, topic, topics, unit, cla
 
 A **material** is something to read or use, with nothing to hand in and no grade: a handout, slides, a video, a link.
 
-1. In the bar of the class press [[create]] › **Material**.
+1. Press [[new]] › **Material** at the top of the classwork on the left, or [[create]] › **Material** in the **Classwork** section.
 2. Write the **Title** and, in **Instructions**, what it is and how to use it.
 3. Choose the **Topic** and add the attachments: **Upload**, **From SavDrive**, **New**, **Form of SavForms** or **Link**.
 4. Press **Post**.
@@ -23,7 +23,7 @@ Every assignment and material can have a **Topic** (*Unit 1, Fractions…*). Wri
 
 ## The Classwork section
 
-In the column on the right, [[icon:clipboard-list|Classwork]] shows assignments and materials grouped by topic, in alphabetical order, with **No topic** at the end; inside each topic, the newest first.
+In the column on the right, [[icon:clipboard-list|Classwork]] shows assignments and materials grouped by topic: each topic is a box with how many pieces of work it holds, in alphabetical order, with **No topic** at the end; inside each topic, the newest first. Teachers have [[create]] at the top right.
 
 ![Classwork](img:savclasses/classwork "The Classwork section, with assignments and materials split by topic")
 
