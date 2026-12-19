@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.4';
+export const VERSION = '1.2.5';
 
 export const CHANGES = [
+  {
+    v: '1.2.5', date: '2026-12-19', items: [
+      ['The icon of the passkeys button in the settings of the Vault shows again', 'L’icona del pulsante delle passkey nelle impostazioni del Vault si vede di nuovo'],
+    ],
+  },
   {
     v: '1.2.4', date: '2026-12-18', items: [
       ['A part of the body already chosen keeps its colour under the pointer', 'Una parte del corpo già scelta tiene il suo colore sotto il puntatore'],
