@@ -72,7 +72,8 @@ export function composeDialog(o) {
     if (mine) a = S.accounts.find((x) => x.email.toLowerCase() === mine.email.toLowerCase()) || a;
   } else if (mode === 'forward') subject = prefix('fwd', m.subject);
   else if (mode === 'draft') { to = m.to || []; cc = m.cc || []; subject = m.subject || ''; }
-  // a link of another app (#/compose?to=…&cc=…&bcc=…&subject=…): SavClasses writes to a class with its students in bcc
+  // a link of another app (#/compose?to=…&cc=…&bcc=…&subject=…&body=…): SavClasses writes to a class with its students
+  // in bcc, SavSplits sends who pays whom, SavCalendar writes to the guests of an event
   const list = (v) => String(v).split(/[,;]/).map(parseAddr).filter((p) => p.email);
   if (o.to) to = list(o.to);
   if (o.cc) cc = list(o.cc);
@@ -86,6 +87,7 @@ export function composeDialog(o) {
   if (mode === 'reply' || mode === 'all') body = `<p><br></p>${sig(a)}<div class="ml-quote"><p>${quoteHead(m)}</p><blockquote type="cite">${m.html || esc(m.text)}</blockquote></div>`;
   else if (mode === 'forward') body = `<p><br></p>${sig(a)}<div class="ml-quote"><p>---------- ${esc(t('fwd_head'))} ----------<br>${esc(t('from'))}: ${esc(fmtAddr(m.from))}<br>${esc(t('date'))}: ${esc(m.date ? new Date(m.date).toLocaleString(getLang()) : '')}<br>${esc(t('subject'))}: ${esc(m.subject)}<br>${esc(t('to'))}: ${esc((m.to || []).map(fmtAddr).join(', '))}</p>${m.html || esc(m.text)}</div>`;
   else if (mode === 'draft') body = m.html || esc(m.text);
+  else if (o.body) body = String(o.body).slice(0, 20000).split(/\r?\n/).map((l) => `<p>${l.trim() ? esc(l) : '<br>'}</p>`).join('') + `<p><br></p>${sig(a)}`; // the text of a link of another app
   else body = `<p><br></p>${sig(a)}`;
 
   // ---------------------------------------------------------------- the fields

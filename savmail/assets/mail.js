@@ -166,7 +166,7 @@ export async function mailScreen(root, path, compose) {
   if (p2 && view.kind === 'box') openMessage({ a: view.a, f: view.f, uid: +p2 }, true);
   else if (!p2 && M.open && same) { /* keep it */ } else if (!p2) { M.open = null; showReader(); }
   els.root.dataset.pane = p2 ? 'read' : 'list';
-  if (compose) { const { composeDialog } = await import('./compose.js'); composeDialog({ mode: 'new', to: compose.get('to') || '', cc: compose.get('cc') || '', bcc: compose.get('bcc') || '', subject: compose.get('subject') || '' }); history.replaceState(null, '', '#/'); }
+  if (compose) { const { composeDialog } = await import('./compose.js'); composeDialog({ mode: 'new', to: compose.get('to') || '', cc: compose.get('cc') || '', bcc: compose.get('bcc') || '', subject: compose.get('subject') || '', body: compose.get('body') || '' }); history.replaceState(null, '', '#/'); }
   clearInterval(timer);
   if (every()) timer = setInterval(poll, every() * 1000);
   addEventListener('keydown', keys);

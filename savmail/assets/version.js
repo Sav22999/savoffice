@@ -1,7 +1,12 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.9';
+export const VERSION = '1.0.10';
 
 export const CHANGES = [
+  {
+    v: '1.0.10', date: '2026-12-19', items: [
+      ['The link to write a new message also takes its text (body), so SavSplits can open it with who pays whom', 'Il link per scrivere un nuovo messaggio accetta anche il testo (body), così SavSplits può aprirlo con chi paga chi'],
+    ],
+  },
   {
     v: '1.0.9', date: '2026-12-19', items: [
       ['Other apps can open a new message with its recipients in cc and bcc and its subject already filled (SavClasses writes to a class with its students in bcc)', 'Le altre app possono aprire un nuovo messaggio con destinatari in cc e ccn e oggetto già compilati (SavClasses scrive a una classe con gli studenti in ccn)'],
