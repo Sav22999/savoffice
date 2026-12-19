@@ -9,7 +9,7 @@ import { K, btn, colorPop, confirm, dialog, drop, empty, fail, favBtn, h, icon, 
 import { getLang, t, when } from './i18n.js';
 import { S, api, contact, group, loadChanges, putContact, setGroups, relinkPhotos } from './store.js';
 import { brand, commands, credit, go, homeDefs, prefs, setPrefs, userMenu } from './account.js';
-import { LABELS, avatar, bdayShown, birthdayText, daysText, fold, fullName, haystack, labelText, letterOf, nameNode, nextBirthday, relText, sortContacts, subline } from './people.js';
+import { CHATS_RE, LABELS, avatar, bdayShown, chatsOf, chatsShown, birthdayText, daysText, fold, fullName, haystack, labelText, letterOf, nameNode, nextBirthday, relText, sortContacts, subline } from './people.js';
 
 const enc = encodeURIComponent;
 let cur = null; // the screen on show: {key, show(cid), page}
@@ -320,6 +320,8 @@ function build(root, view, key) {
         : [star, groupMenu([c.id], c), iconBtn('pencil', t('edit_contact'), () => edit(c), { kbd: 'Alt+Shift+E' }), moreMenu]);
     const email = c.emails[0]?.value, phone = c.phones.find((p) => p.label === 'mobile')?.value || c.phones[0]?.value;
     const groups = c.groups.map(group).filter(Boolean);
+    // the SavChats ID (a link of SavChats among the websites): the chat with them, opened in SavChats
+    const chatsId = chatsOf(c), chatsHref = chatsId ? '../savchats/#/add/' + chatsId : null, chatsIc = window.SavOffice?.chatsIcon?.() || 'globe';
     const sub = [c.title, c.department, c.company].filter(Boolean).join(' · ');
     const d = cardDialog(c);
     d.querySelector(':scope > .ctool')?.remove();
@@ -329,12 +331,13 @@ function build(root, view, key) {
         c.me || c.relation ? h('div.crelh', h('sav-icon', { name: c.me ? 'circle-user' : 'heart-handshake' }), c.me ? t('this_is_me') : relText(c.relation)) : null, sub ? h('div.muted', sub) : null,
         groups.length ? h('div.cchips', groups.map((g) => h('a.gchip', { href: placeHash({ kind: 'group', id: g.id }), style: `--g:${g.color}` }, h('span.gdot'), g.name))) : null,
         !c.nickname && !c.me && !c.relation && !sub && !groups.length ? h('div.muted', fullName(c)) : null)),
-      !inTrash && (email || phone) ? h('div.cact', email ? btn(t('send_email'), { icon: 'mail', size: 'sm', href: 'mailto:' + email }) : null, email ? btn(t('write_savmail'), { icon: 'square-pen', size: 'sm', href: '../savmail/#/compose?to=' + enc(`${fullName(c)} <${email}>`), target: '_blank' }) : null,
+      !inTrash && (email || phone || chatsId) ? h('div.cact', chatsId ? btn(t('write_savchats'), { icon: chatsIc, size: 'sm', href: chatsHref, target: '_blank' }) : null, email ? btn(t('send_email'), { icon: 'mail', size: 'sm', href: 'mailto:' + email }) : null, email ? btn(t('write_savmail'), { icon: 'square-pen', size: 'sm', href: '../savmail/#/compose?to=' + enc(`${fullName(c)} <${email}>`), target: '_blank' }) : null,
         phone ? btn(t('call'), { icon: 'phone', size: 'sm', href: 'tel:' + phone.replace(/[^\d+]/g, '') }) : null) : null,
       sec(t('emails'), c.emails.map((x) => field('mail', labelText(x.label), x.value, 'mailto:' + x.value))),
       sec(t('phones'), c.phones.map((x) => field(x.label === 'mobile' ? 'smartphone' : 'phone', labelText(x.label), x.value, 'tel:' + x.value.replace(/[^\d+]/g, '')))),
       sec(t('addresses'), c.addresses.map((a) => { const text = [a.street, [a.code, a.city, a.region].filter(Boolean).join(' '), a.country].filter(Boolean).join('\n'); return field('map-pin', labelText(a.label), text, null, [iconBtn('external-link', t('open_map'), () => window.open('https://www.openstreetmap.org/search?query=' + enc(text.replace(/\n/g, ', ')), '_blank', 'noopener'))]); })),
-      sec(t('urls'), c.urls.map((x) => field('globe', labelText(x.label), x.value, /^https?:\/\//i.test(x.value) ? x.value : null))),
+      chatsId ? sec('SavChats', [field(chatsIc, t('chats_id'), chatsShown(chatsId), null, [iconBtn('external-link', t('write_savchats'), () => window.open(chatsHref, '_blank'))])]) : null,
+      sec(t('urls'), c.urls.filter((x) => !CHATS_RE.test(x.value || '')).map((x) => field('globe', labelText(x.label), x.value, /^https?:\/\//i.test(x.value) ? x.value : null))),
       c.birthday ? sec(t('birthday'), [field('cake', [nb?.age ? t('turns', { n: nb.age }) : '', daysText(nb?.days ?? 99)].filter(Boolean).join(' · '), birthdayText(c), null,
         // the next birthday as a party of SavInvites, ready to create
         inTrash || !nb ? [] : [iconBtn('party-popper', t('plan_party'), () => window.open('../savinvites/#/new?' + new URLSearchParams({ kind: 'birthday', title: t('party_for', { n: c.nickname || c.first || fullName(c) }), day: `${nb.date.getFullYear()}-${String(nb.date.getMonth() + 1).padStart(2, '0')}-${String(nb.date.getDate()).padStart(2, '0')}`, from: 'savcontacts' }), '_blank', 'noopener'))])]) : null,

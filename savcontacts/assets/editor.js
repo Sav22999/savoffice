@@ -5,7 +5,7 @@
 import { ask, btn, dialog, h, iconBtn, menuAt, select, toggle } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api } from './store.js';
-import { LABELS, RELATIONS, avatar, fullName, labelText, relText } from './people.js';
+import { CHATS_ID, CHATS_RE, LABELS, RELATIONS, avatar, chatsLink, chatsOf, chatsShown, fullName, labelText, relText } from './people.js';
 
 const blank = { prefix: '', first: '', middle: '', last: '', suffix: '', nickname: '', company: '', department: '', title: '', relation: '', me: false, birthday: '', notes: '', emails: [], phones: [], addresses: [], urls: [], groups: [], favorite: false, photo: null };
 
@@ -65,6 +65,9 @@ function pickFace(faces, name) {
 export function openEditor(c0, o = {}) {
   return new Promise((done) => {
     const c = structuredClone(c0 || { ...blank, groups: o.groups || [], favorite: !!o.favorite });
+    // the SavChats ID has its own field: its link among the websites is put back when saving
+    let chatsId = chatsOf(c);
+    c.urls = c.urls.filter((x) => !CHATS_RE.test(x.value || ''));
     let photo; // undefined: as it is · '': taken away · data: URL: the new one
     let saved = null;
     const inp = (k, label, o2 = {}) => { const i = h('sav-input', { label, value: c[k] || '', size: 'sm', maxlength: o2.max || 100, autocomplete: 'off', ...o2.attrs }); i.addEventListener('input', () => { c[k] = i.value; if (/first|last|company/.test(k)) paintPic(); }); return i; };
@@ -167,21 +170,25 @@ export function openEditor(c0, o = {}) {
     const me = toggle(t('this_is_me'), !!c.me, (v) => { c.me = v; drawRel(); });
     const meBox = h('div.edme', me, h('small.muted', t('this_is_me_t')));
 
+    const chatsIn = h('sav-input', { 'aria-label': t('chats_id'), value: chatsId ? chatsShown(chatsId) : '', size: 'sm', placeholder: 'XXXX XXXX', maxlength: 12, autocapitalize: 'characters', spellcheck: 'false', help: t('chats_id_t') });
+    chatsIn.addEventListener('input', () => { chatsId = String(chatsIn.value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+    const chatsSec = h('div.edsec', h('span.flabel', h('sav-icon', { name: window.SavOffice?.chatsIcon?.() || 'globe' }), 'SavChats'), chatsIn);
     const body = h('div.ed', top, extra,
       h('div.grid3', inp('company', t('company'), { max: 160 }), inp('title', t('job'), { max: 160 }), inp('department', t('department'), { max: 160 })),
-      listSec('emails', 'mail'), listSec('phones', 'phone'), listSec('addresses', 'map-pin'), listSec('urls', 'globe'), bday, groups, notes, fav, meBox);
+      listSec('emails', 'mail'), listSec('phones', 'phone'), listSec('addresses', 'map-pin'), listSec('urls', 'globe'), chatsSec, bday, groups, notes, fav, meBox);
     body.addEventListener('keydown', (e) => e.stopPropagation());
     paintPic();
 
     let dlg;
     const err = (e) => { const a = dlg?.querySelector('.dlg-err'); if (a) { a.textContent = t('err_' + (e.code || 'server')); a.hidden = false; } };
     dlg = dialog({ title: c0 ? t('edit_contact') : t('new_contact'), width: '42rem', cls: 'edlg', body, onclose: () => done(saved), actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => {
+      if (chatsId && !CHATS_ID.test(chatsId)) throw Object.assign(new Error('bad_chats_id'), { code: 'bad_chats_id' });
       let birthday = '';
       if (bd.d && bd.m) birthday = bd.y && bd.y.length === 4 ? `${bd.y}-${bd.m.padStart(2, '0')}-${bd.d.padStart(2, '0')}` : `--${bd.m.padStart(2, '0')}-${bd.d.padStart(2, '0')}`;
       const payload = { id: c0?.id, ...Object.fromEntries(['prefix', 'first', 'middle', 'last', 'suffix', 'nickname', 'company', 'department', 'title', 'notes'].map((k) => [k, (c[k] || '').trim()])),
         relation: c.me ? '' : c.relation || '', me: !!c.me,
         birthday, favorite: c.favorite, groups: c.groups,
-        emails: c.emails.filter((x) => x.value.trim()), phones: c.phones.filter((x) => x.value.trim()), urls: c.urls.filter((x) => x.value.trim()),
+        emails: c.emails.filter((x) => x.value.trim()), phones: c.phones.filter((x) => x.value.trim()), urls: [...c.urls.filter((x) => x.value.trim()), ...(chatsId ? [{ label: 'SavChats', value: chatsLink(chatsId) }] : [])],
         addresses: c.addresses.filter((a) => [a.street, a.city, a.region, a.code, a.country].some((v) => (v || '').trim())) };
       if (photo !== undefined) payload.photo = photo;
       const r = await api('con.contact.save', payload);

@@ -612,7 +612,7 @@ switch ($r) {
     case 'con.search':
         // ?q=words [&limit=10] [&group=gid] [&need=email|phone]: the contacts that match, best first (see README.md)
         $u = reader();
-        $need = in_array($_GET['need'] ?? '', ['email', 'phone'], true) ? $_GET['need'] : '';
+        $need = in_array($_GET['need'] ?? '', ['email', 'phone', 'chats'], true) ? $_GET['need'] : '';
         send_json(['ok' => true, 'contacts' => search_contacts((int)$u['id'], mb_substr((string)($_GET['q'] ?? ''), 0, 100), (int)($_GET['limit'] ?? 10), valid_code($_GET['group'] ?? ''), $need),
             'groups' => array_map(fn($g) => ['id' => $g['gid'], 'name' => $g['name'], 'color' => $g['color']], groups_of((int)$u['id']))]);
 

@@ -75,12 +75,21 @@ function phone_key(string $s): string
     return strlen($d) >= 6 ? substr($d, -10) : '';
 }
 
+/** The SavChats IDs of a contact: its links of SavChats among the websites (…/savchats/#/add/<ID>). */
+function chats_ids(array $c): array
+{
+    $out = [];
+    foreach ($c['urls'] ?? [] as $u) if (preg_match('~/savchats/#/add/([A-HJ-NP-Z2-9]{8})(?![A-Z0-9])~', (string)($u['value'] ?? ''), $m)) $out[] = $m[1];
+    return array_values(array_unique($out));
+}
+
 function search_text(array $c): string
 {
     $w = [contact_display($c), $c['first'], $c['last'], $c['nickname'], $c['company'], $c['department'], $c['title'], $c['relation'] ?? '', ...(RELATION_WORDS[$c['relation'] ?? ''] ?? [])];
     foreach ($c['emails'] as $e) $w[] = $e['value'];
     foreach ($c['phones'] as $p) { $w[] = $p['value']; $w[] = preg_replace('/\D+/', '', $p['value']); }
     foreach ($c['addresses'] as $a) $w[] = $a['city'];
+    foreach (chats_ids($c) as $id) { $w[] = $id; $w[] = 'savchats'; } // a search for the SavChats ID finds the contact
     return mb_substr(fold_text(implode(' ', array_filter($w, 'strlen'))), 0, 4000);
 }
 
@@ -495,7 +504,7 @@ function set_me(int $uid, string $cid, bool $on): void
 
 /**
  * The contacts that match the words of $text (name, company, email, phone, city), best first: the ones whose name starts
- * with them, the favourites, then the others. $need: 'email' or 'phone' keeps only the ones that have one.
+ * with them, the favourites, then the others. $need: 'email', 'phone' or 'chats' (a SavChats ID) keeps only the ones that have one.
  */
 function search_contacts(int $uid, string $text, int $limit = 10, string $group = '', string $need = ''): array
 {
@@ -508,6 +517,7 @@ function search_contacts(int $uid, string $text, int $limit = 10, string $group 
     $sql .= ' ORDER BY favorite DESC, updated_at DESC LIMIT 500';
     $rows = q($sql, $args)->fetchAll();
     if ($group !== '') $rows = array_values(array_filter($rows, fn($r) => in_array($group, jdec($r['groups']), true)));
+    if ($need === 'chats') $rows = array_values(array_filter($rows, fn($r) => chats_ids(row_contact($r)) !== []));
     $first = $words[0] ?? '';
     $score = function ($r) use ($first) {
         $name = fold_text(contact_display(row_contact($r)));
@@ -525,7 +535,7 @@ function contact_brief(array $r): array
 {
     $c = row_contact($r);
     return ['id' => $r['cid'], 'name' => contact_display($c), 'first' => $c['first'], 'last' => $c['last'], 'nickname' => $c['nickname'], 'relation' => $c['relation'], 'me' => !empty($r['me']), 'company' => $c['company'], 'title' => $c['title'],
-        'emails' => $c['emails'], 'phones' => $c['phones'], 'groups' => $c['groups'], 'favorite' => $c['favorite'], 'birthday' => $c['birthday'],
+        'emails' => $c['emails'], 'phones' => $c['phones'], 'groups' => $c['groups'], 'favorite' => $c['favorite'], 'birthday' => $c['birthday'], 'chats' => chats_ids($c)[0] ?? '',
         'photo' => (int)$r['photo_rev'] ? '../savcontacts/api/?r=con.photo&id=' . $r['cid'] . '&v=' . (int)$r['photo_rev'] : null,
         'url' => '../savcontacts/#/c/' . $r['cid']];
 }

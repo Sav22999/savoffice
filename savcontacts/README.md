@@ -48,8 +48,8 @@ The apps share the session, so a page of another app can ask `../savcontacts/api
 goes with it; GET needs no CSRF token). A session opened before SavContacts existed has no cookie on `/savcontacts/`
 yet: asking `../savschedules/api/?r=auth.me` once hands it over (as the apps do at start), then ask again.
 
-- `GET api/?r=con.search&q=<words>[&limit=10][&group=<id>][&need=email|phone]` →
-  `{contacts: [{id, name, first, last, company, title, emails: [{label, value}], phones, groups, favorite, birthday, photo, url}], groups: [{id, name, color}]}`.
+- `GET api/?r=con.search&q=<words>[&limit=10][&group=<id>][&need=email|phone|chats]` →
+  `{contacts: [{id, name, first, last, company, title, emails: [{label, value}], phones, groups, favorite, birthday, chats (the SavChats ID, or ''), photo, url}], groups: [{id, name, color}]}`.
   Words match name, company, role, email, phone (digits only too) and city, without accents; best first (the name
   starting with the words, then the favourites). An empty `q` lists the contacts (with `group`: the people of a group).
   `photo` and `url` are addresses relative to any app of the suite (`../savcontacts/…`).

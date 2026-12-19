@@ -6,6 +6,13 @@ import { prefs } from './account.js';
 
 export const LABELS = { emails: ['home', 'work', 'other'], phones: ['mobile', 'home', 'work', 'main', 'fax', 'pager', 'other'], addresses: ['home', 'work', 'other'], urls: ['home', 'work', 'other'] };
 export const labelText = (l) => (has('l_' + l) ? t('l_' + l) : l);
+
+/** The SavChats ID of a contact, kept as a link of SavChats among its websites (…/savchats/#/add/<ID>): vCard and CardDAV carry it. */
+export const CHATS_RE = /\/savchats\/#\/add\/([A-HJ-NP-Z2-9]{8})(?![A-Z0-9])/;
+export const CHATS_ID = /^[A-HJ-NP-Z2-9]{8}$/;
+export const chatsOf = (c) => (c?.urls || []).map((u) => CHATS_RE.exec(u.value || '')?.[1]).find(Boolean) || '';
+export const chatsLink = (id) => new URL('../savchats/#/add/' + id, location.href.split('#')[0]).href;
+export const chatsShown = (id) => id.slice(0, 4) + ' ' + id.slice(4);
 /** Who a contact is to the owner of the account: the words of the app (in its language), or the one written by the person. */
 export const RELATIONS = ['partner', 'spouse', 'mother', 'father', 'sister', 'brother', 'daughter', 'son', 'grandparent', 'grandchild', 'uncle', 'cousin', 'nephew', 'inlaw', 'relative', 'friend', 'colleague', 'manager', 'classmate', 'neighbour', 'doctor'];
 export const relText = (r) => (!r ? '' : has('rel_' + r) ? t('rel_' + r) : r);
