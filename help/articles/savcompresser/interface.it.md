@@ -31,7 +31,7 @@ In alto, come in SavPdfs, ci sono gli **Strumenti**: premine uno per scegliere i
 - **PDF**, **Immagini**, **Video**, **Audio** e **Documenti**: si possono scegliere solo i file di quel tipo.
 - **Qualità intatta**, **Per l’email** e **Il più leggero possibile**: qualsiasi file, che entra nell’elenco già con qualità originale, media o bassa.
 
-Su un telefono gli strumenti stanno su una riga che scorre di lato. **Tutti gli strumenti**, in alto a destra, apre la pagina con tutti, ognuno con cosa fa: lì ci sono anche **Una cartella intera** e **Da SavDrive**.
+Su un telefono gli strumenti stanno su una riga che scorre di lato. **Tutti gli strumenti**, in alto a destra, apre una finestra con tutti, ognuno con cosa fa: lì ci sono anche **Una cartella intera** e **Da SavDrive**.
 
 Sotto gli strumenti, quando l’elenco è vuoto, la pagina mostra:
 
@@ -40,7 +40,7 @@ Sotto gli strumenti, quando l’elenco è vuoto, la pagina mostra:
 - i quattro livelli, da **Qualità originale** a **Bassa qualità**, ognuno con una riga che dice cosa fa ([I livelli di qualità](help:savcompresser/levels));
 - una nota sul motore di video, audio e GIF (finché non è sul dispositivo) e una sulla privacy.
 
-In alto ci sono sempre **Aggiungi file** e **Da SavDrive**; con dei file nell’elenco compare anche **Svuota l’elenco**, e sotto gli strumenti, al posto dei recenti, ci sono l’elenco e la barra con **Qualità per tutti**, **Risultati** e [[compress]]. Come si usa è spiegato in [Comprimere più file insieme](help:savcompresser/compress-files).
+In alto a destra c’è sempre **Apri un file** (SavDrive e una cartella intera sono in [[new]]); con dei file nell’elenco compare anche **Svuota l’elenco**, e sotto gli strumenti, al posto dei recenti, ci sono l’elenco e la barra con **Qualità per tutti**, **Dove vanno i risultati** e [[compress]]. Come si usa è spiegato in [Comprimere più file insieme](help:savcompresser/compress-files).
 
 > [!tip]
 > Puoi trascinare file e cartelle in qualsiasi pagina dell’app: compare **Rilascia i file per ridurli** e i file entrano nell’elenco di Comprimi.
@@ -53,7 +53,7 @@ Le sezioni passano nella barra in basso; quelle non fissate sono sotto **Altro**
 
 | Tasti | Cosa fa |
 |---|---|
-| [[key:Mod+O]] | Aggiungi file |
+| [[key:Mod+O]] | Apri un file |
 | [[key:Mod+Enter]] | Comprimi l’elenco |
 | [[key:Esc]] | Chiudi una finestra |
 | [[key:Mod+?]] | Scorciatoie da tastiera |

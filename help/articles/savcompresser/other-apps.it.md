@@ -33,7 +33,7 @@ Una copia più leggera di un video del telefono, da mandare in chat, o delle fot
 
 ## Verso le altre app
 
-Accanto a ogni risultato che un’altra app di SavOffice sa leggere c’è **Apri in…**: un PDF si apre in SavPdfs, un DOCX in SavDocuments, un PPTX in SavPresentations… Se il risultato è in SavDrive, l’app apre proprio quel file. L’elenco completo è in [Scaricare i risultati o salvarli in SavDrive](help:savcompresser/results).
+Nel [[more]] di ogni risultato che un’altra app di SavOffice sa leggere c’è **Apri in…**: un PDF si apre in SavPdfs, un DOCX in SavDocuments, un PPTX in SavPresentations… Se il risultato è in SavDrive, l’app apre proprio quel file. L’elenco completo è in [Scaricare i risultati o salvarli in SavDrive](help:savcompresser/results).
 
 I risultati che salvi in SavDrive vanno nella cartella **SavCompresser**: da lì li apri anche da SavDrive e da ogni altra app.
 

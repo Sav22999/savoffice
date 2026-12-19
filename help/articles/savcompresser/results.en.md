@@ -6,17 +6,17 @@ order: 10
 keywords: download, save, savdrive, savcompresser folder, result, preview, open in, file name, compressed, original kept, replace, before and after
 ---
 
-When a file is compressed, the result goes where you chose. You can always download it again, save it in SavDrive or open it in its app from the buttons of its row.
+When a file is compressed, the result goes where you chose. You can always download it again, save it in SavDrive or open it in its app from its row: [[download]] and its [[more]].
 
 ## Where the results go
 
-Above the list, **Results** has three choices:
+Above the list, **Where the results go** has three choices:
 
 - **Download**: the result is downloaded to the device, in the downloads folder of the browser;
 - **SavDrive**: it goes into the **SavCompresser** folder of your SavDrive, and you find it on every device;
 - **Both**: the two together.
 
-The choice stays with your account; you also find it in [[menu:Settings > Compression > Results]]. Without an account the results are only downloaded ([Use SavCompresser without an account](help:savcompresser/without-account)).
+The choice stays with your account; you also find it in [[menu:Settings > Compression > Where the results go]]. Without an account the results are only downloaded ([Use SavCompresser without an account](help:savcompresser/without-account)).
 
 > [!tip]
 > With many files to download the browser may ask whether to allow multiple downloads: allow them for SavCompresser.
@@ -25,10 +25,9 @@ The choice stays with your account; you also find it in [[menu:Settings > Compre
 
 ![A compressed file](img:savcompresser/result-row "A compressed PDF with the two sizes, 87% smaller and the buttons, and under it a photo with Original kept")
 
-The row of a file done shows the size before and after, for example **24.6 MB → 3.1 MB**, how much smaller it is (**87% smaller**) and how long it took. Then:
+The row of a file done shows the size before and after, for example **24.6 MB → 3.1 MB**, how much smaller it is (**87% smaller**) and how long it took. Then [[download]] downloads it again, and [[more]] has the rest:
 
 - [[preview]]: for pictures, the original and the result side by side; for videos and audio, the result to play. [[download]] is in the same window;
-- [[download]]: download it again;
 - [[icon:hard-drive|Save in SavDrive]]: puts it in the SavCompresser folder; once there it becomes [[icon:folder-open|Show in SavDrive]], which opens SavDrive on that folder;
 - [[icon:external-link|Open in SavPdfs]] (or another app): opens it in the SavOffice app that reads it.
 

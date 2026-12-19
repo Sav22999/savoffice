@@ -59,8 +59,8 @@ export function settingsScreen(root, want = '') {
   const check = async () => { const m = await import('./engines/media.js'), ok = await m.engineReady(); state.textContent = ok ? t('engine_ready') : t('engine_not_ready'); getBtn.hidden = ok; delBtn.hidden = !ok; };
   const engine = () => { check(); return section(t('g_engine'), t('g_engine_t'), row(t('engine_video'), state, h('div.prow', getBtn, delBtn)), row(t('engine_licence'), t('engine_licence_t'), small(t('engine_licence_open'), { icon: 'external-link', href: ENGINE_LICENCE, target: '_blank' }))); };
 
-  // ---------------------------------------------------------------- the results in SavDrive
-  const files = () => section(t('g_files'), t('g_files_t'),
+  // ---------------------------------------------------------------- with SavOffice: the results in SavDrive (as «With SavOffice» in SavForms and SavTasks)
+  const office = () => section(t('with_office'), t('with_office_t'),
     row(t('drive_folder'), t('drive_folder_t'), small(t('open_in_drive'), { icon: 'hard-drive', onclick: () => window.open('../savdrive/', '_blank', 'noopener') })));
 
   // ---------------------------------------------------------------- look and language
@@ -81,8 +81,8 @@ export function settingsScreen(root, want = '') {
     row(t('export_data'), t('export_data_t'), small(t('export_data'), { icon: 'download', onclick: async () => { try { const r = await fetch('api/?r=auth.export', { cache: 'no-store' }); if (!r.ok) throw Object.assign(new Error(), { code: 'server' }); download(await r.blob(), 'savcompresser-data.json'); } catch (e) { fail(Object.assign(e, { code: e.code || 'network' })); } } })),
     row(t('delete_account'), t('delete_account_short'), btn(t('delete_account'), { icon: 'trash-2', variant: 'danger', appearance: 'soft', size: 'sm', onclick: del })));
 
-  const SECTIONS = [['account', 'user', t('g_account'), account], ['compression', 'shrink', t('g_comp'), compression], ['engine', 'cpu', t('g_engine'), engine], ['files', 'hard-drive', t('g_files'), files], ['look', 'palette', t('look_app'), lookApp], ['data', 'database', t('your_data'), data]];
-  const tabs = h('sav-tabs.otabs', { placement: mobile() ? null : 'start', active: SECTIONS.some((s) => s[0] === want) ? want : 'account' }, SECTIONS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body())));
+  const SECTIONS = [['account', 'user', t('g_account'), account], ['compression', 'shrink', t('g_comp'), compression], ['engine', 'cpu', t('g_engine'), engine], ['office', 'grip', t('with_office'), office], ['look', 'palette', t('look_app'), lookApp], ['data', 'database', t('your_data'), data]];
+  const tabs = h('sav-tabs.otabs', { placement: mobile() ? null : 'start', active: want === 'files' ? 'office' : SECTIONS.some((s) => s[0] === want) ? want : 'account' }, SECTIONS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body())));
   tabs.addEventListener('sav-tab-show', (e) => history.replaceState(null, '', '#/settings/' + e.detail.name));
 
   put(root, h('div.home.setp', h('header.htop', brand(), h('div.spacer'), userMenu()),

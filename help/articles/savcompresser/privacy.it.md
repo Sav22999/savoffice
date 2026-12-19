@@ -31,7 +31,7 @@ Niente pubblicità, niente profilazione, niente statistiche di terze parti. Senz
 ## I tuoi dati
 
 - [[download-data]] in [[menu:Impostazioni > I tuoi dati]]: la cronologia, il totale e le impostazioni in un solo file.
-- [[icon:trash|Togli dalla cronologia]] toglie una compressione; [[icon:trash-2|Svuota la cronologia]] le toglie tutte.
+- [[icon:trash|Rimuovi dalla cronologia]] toglie una compressione; [[icon:trash-2|Svuota la cronologia]] le toglie tutte.
 - [[delete-account]] elimina l’account in tutte le app di SavOffice ([Eliminare l’account](help:savoffice/delete-account)).
 
 Tutti i dettagli sono nell’[informativa sulla privacy di SavCompresser](https://www.savoffice.eu/savcompresser/privacy.html).

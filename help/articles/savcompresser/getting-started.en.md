@@ -42,7 +42,7 @@ What each level does to a PDF, a photo or a video is in [The quality levels](hel
 
 ## Where the results go
 
-Above the list, **Results** says what happens when a file is ready: **Download** to the device, **SavDrive** (in the folder **SavCompresser**) or **Both**. Next to each result you also find [[download]], **Save in SavDrive** and **Open in…** the SavOffice app that reads it.
+Above the list, **Where the results go** says what happens when a file is ready: **Download** to the device, **SavDrive** (in the folder **SavCompresser**) or **Both**. Next to each result you also find [[download]], and in its [[more]] **Save in SavDrive** and **Open in…** the SavOffice app that reads it.
 
 ## The parts of the app
 

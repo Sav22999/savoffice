@@ -6,17 +6,17 @@ order: 10
 keywords: scaricare, download, salvare, savdrive, cartella savcompresser, risultato, anteprima, apri in, nome del file, compresso, originale mantenuto, sostituire, prima e dopo
 ---
 
-Quando un file è compresso, il risultato va dove hai scelto. Puoi sempre scaricarlo di nuovo, salvarlo in SavDrive o aprirlo nella sua app dai pulsanti della sua riga.
+Quando un file è compresso, il risultato va dove hai scelto. Puoi sempre scaricarlo di nuovo, salvarlo in SavDrive o aprirlo nella sua app dalla sua riga: [[download]] e il suo [[more]].
 
 ## Dove vanno i risultati
 
-Sopra l’elenco, **Risultati** ha tre scelte:
+Sopra l’elenco, **Dove vanno i risultati** ha tre scelte:
 
 - **Scarica**: il risultato si scarica sul dispositivo, nella cartella dei download del browser;
 - **SavDrive**: va nella cartella **SavCompresser** del tuo SavDrive, e lo ritrovi su ogni dispositivo;
 - **Entrambi**: tutte e due le cose.
 
-La scelta resta con il tuo account; la trovi anche in [[menu:Impostazioni > Compressione > Risultati]]. Senza account i risultati si scaricano soltanto ([Usare SavCompresser senza account](help:savcompresser/without-account)).
+La scelta resta con il tuo account; la trovi anche in [[menu:Impostazioni > Compressione > Dove vanno i risultati]]. Senza account i risultati si scaricano soltanto ([Usare SavCompresser senza account](help:savcompresser/without-account)).
 
 > [!tip]
 > Con molti file da scaricare il browser può chiedere se consentire i download multipli: consentili per SavCompresser.
@@ -25,10 +25,9 @@ La scelta resta con il tuo account; la trovi anche in [[menu:Impostazioni > Comp
 
 ![Un file compresso](img:savcompresser/result-row "Un PDF compresso con le due dimensioni, 87% in meno e i pulsanti, e sotto una foto con Originale mantenuto")
 
-La riga di un file finito mostra la dimensione prima e dopo, per esempio **24,6 MB → 3,1 MB**, di quanto si è ridotto (**87% in meno**) e quanto ci ha messo. Poi:
+La riga di un file finito mostra la dimensione prima e dopo, per esempio **24,6 MB → 3,1 MB**, di quanto si è ridotto (**87% in meno**) e quanto ci ha messo. Poi [[download]] lo scarica di nuovo, e [[more]] ha il resto:
 
 - [[preview]]: per le immagini, l’originale e il risultato affiancati; per video e audio, il risultato da riprodurre. [[download]] è nella stessa finestra;
-- [[download]]: lo scarichi di nuovo;
 - [[icon:hard-drive|Salva in SavDrive]]: lo mette nella cartella SavCompresser; una volta lì diventa [[icon:folder-open|Mostra in SavDrive]], che apre SavDrive su quella cartella;
 - [[icon:external-link|Apri in SavPdfs]] (o in un’altra app): lo apre nell’app di SavOffice che lo legge.
 

@@ -6,7 +6,7 @@
  * At the top of the whole history, the running total of the account (only for the account to see: three numbers, kept
  * when the history is emptied): how much it has compressed, into how much, how much it saved.
  */
-import { btn, confirm, empty, h, icon, iconBtn, primary, put, toast, fail } from './ui.js';
+import { btn, confirm, drop, empty, h, icon, primary, put, toast, fail } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api, bytes, setCounts, sizeParts, took } from './store.js';
 import { commands, go } from './account.js';
@@ -48,15 +48,15 @@ function jobActions(j, remove) {
  * much smaller, when (day: with its day, on the home), where it went, and its buttons. remove: how it leaves the list (none on the home).
  */
 export function jobRow(j, remove, { day = false } = {}) {
-  const app = APP_OF[j.out.fmt], where = j.dest === 'both' ? ['download', 'hard-drive'] : j.dest === 'drive' ? ['hard-drive'] : ['download'];
+  const where = j.dest === 'both' ? ['download', 'hard-drive'] : j.dest === 'drive' ? ['hard-drive'] : ['download'];
   const el = h('div.hrow', { tabindex: 0 },
     h('span.jic', { 'data-kind': j.kind }, icon(KIND_ICON[j.kind] || 'file'), h('span.jtag', tagOf(j.out.fmt || '?'))),
     h('div.hname', h('b', { title: j.out.name }, j.out.name), h('small.muted', { title: j.src.name }, j.kept ? `${bytes(j.src.size)} · ${t('kept_original')}` : `${bytes(j.src.size)} → ${bytes(j.out.size)}`)),
     h('span.htags', h('span.tag', t('lv_' + (j.level || 'medium') + '_s')), j.kept ? h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, '0%') : h('sav-badge', { variant: 'success', appearance: 'soft', pill: true }, '−' + pct(j.src.size, j.out.size) + '%')),
     h('small.muted.hwhen', day ? dayLabel(j.created) + ' · ' : '', timeOf(j.created), j.ms ? ' · ' + took(j.ms) : ''),
     h('span.hwhere', { title: t('where_' + (j.dest === 'both' ? 'both' : j.dest === 'drive' ? 'drive' : 'download')) }, where.map((w) => icon(w))),
-    h('div.hacts', j.driveId ? iconBtn('folder-open', t('show_drive'), () => showInDrive(j.driveId)) : null, j.driveId && app ? iconBtn('external-link', t('open_in', { app: APP_NAME[app] }), () => window.open(`../${app}/?savdrive=${encodeURIComponent(j.driveId)}`, '_blank', 'noopener')) : null,
-      remove ? iconBtn('trash', t('remove_history'), () => remove(j)) : null));
+    // its ⋮: the same menu as its right click, as a row of SavDrive
+    h('div.hacts', drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), title: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => jobActions(j, remove), { placement: 'bottom-end', label: j.out.name })));
   // its right click, a long press, Shift F10 and «For the selection» of ⌘J: the menu of SavOffice at the pointer, with
   // what any page can do after these items (as on a card of SavDocuments)
   el.soMenu = () => jobActions(j, remove);

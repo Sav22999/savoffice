@@ -10,12 +10,12 @@
  * Above the list: one level for all of them (with what it means), where the results go (download, SavDrive, both) and
  * «Compress». The compressions run in runner.js and go on while the person moves around the app.
  */
-import { btn, dialog, empty, h, icon, iconBtn, primary, put, toast, errText, mobile } from './ui.js';
+import { btn, dialog, drop, empty, h, icon, iconBtn, primary, put, toast, errText, mobile } from './ui.js';
 import { t, has } from './i18n.js';
 import { S, api, bytes, took } from './store.js';
 import { commands, prefs, setPrefs } from './account.js';
 import { jobRow } from './history.js';
-import { toolsRow } from './tools.js';
+import { TOOLS, toolsRow, useTool } from './tools.js';
 import { frame, head } from './shell.js';
 import { FORMATS, LEVELS, labelOf, outOf, tagOf } from './formats.js';
 import { changed, enqueue, pickDevice, pickDrive } from './files.js';
@@ -95,10 +95,10 @@ export async function compressScreen(root) {
   const bar = h('div.cbar', h('div.cbar-l', h('div.lvbox', h('span.flabel', t('level_all')), allLevel, allHelp)), h('div.cbar-r', h('span.flabel.destl', t('dest')), destSel, goBtn));
   const list = h('div.jlist');
   const clearBtn = btn(h('span.lbl', t('clear_list')), { icon: 'list-x', appearance: 'ghost', size: 'sm', label: t('clear_list'), onclick: () => { S.queue = S.queue.filter((j) => j.state === 'running' || j.state === 'waiting'); changed(); } });
-  const addBtn = btn(h('span.lbl', t('add_files')), { icon: 'file-up', size: 'sm', label: t('add_files'), onclick: () => pickDevice() });
-  const driveBtn = btn(h('span.lbl', t('from_drive')), { icon: 'hard-drive', size: 'sm', label: t('from_drive'), onclick: () => pickDrive() });
+  // «Open a file» at the top right, as in SavDocuments and SavPdfs (SavDrive and a folder are in «New» and in ⌘J)
+  const openBtn = btn(h('span.lbl', t('open_file')), { icon: 'file-up', size: 'sm', appearance: 'outline', variant: 'neutral', label: t('open_file'), onclick: () => pickDevice() });
   const listBox = h('div.cfull', bar, totals, list);
-  put(main, head(t('nav_compress'), addBtn, driveBtn, clearBtn), tools, emptyBox, listBox);
+  put(main, head(t('nav_compress'), clearBtn, openBtn), tools, emptyBox, listBox);
 
   const compressAll = () => {
     const todo = S.queue.filter((j) => ['ready', 'error', 'cancelled'].includes(j.state));
@@ -134,6 +134,16 @@ export async function compressScreen(root) {
     dialog({ title: j.result.name, width: '60rem', body: h('div.pvbox', body), actions: [{ label: t('close') }, { label: t('download'), icon: 'download', primary: true, run: () => keep(j, 'download') }], onclose: () => urls.forEach((u) => URL.revokeObjectURL(u)) });
   };
 
+  /** The ⋮ of a result: what else it can do (preview, SavDrive, the app of SavOffice that opens it). */
+  const resultMore = (j, app) => {
+    const d = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), title: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => [
+      canPreview(j) ? ['eye', t('preview'), () => preview(j)] : null,
+      j.saved?.drive ? ['folder-open', t('show_drive'), () => import('./drive.js').then((m) => m.showInDrive(j.driveId))] : ['hard-drive', t('save_drive'), () => keep(j, 'drive')],
+      app ? ['external-link', t('open_in', { app: APP_NAME[app] }), () => openApp(j)] : null,
+    ], { placement: 'bottom-end', label: j.result.name });
+    return d;
+  };
+
   function rowOf(j) {
     const r = { el: h('sav-card.jrow', { appearance: 'outlined', 'data-id': j.id }) };
     r.draw = () => {
@@ -154,9 +164,7 @@ export async function compressScreen(root) {
       } else if (done) {
         const app = APP_OF[j.result.ext], p = pct(j.size, j.result.blob.size);
         state = h('div.jstate.ok', h('div.jsave', h('span.jsizes', bytes(j.size), ' ', icon('arrow-right'), ' ', h('b', bytes(j.result.blob.size))), h('sav-badge', { variant: 'success', appearance: 'soft', pill: true }, icon('trending-down'), ' ', t('saved_pc', { pc: p })), h('small.muted', took(j.ms || 0), j.saved?.drive ? [' · ', icon('hard-drive'), ' SavDrive'] : null)),
-          h('div.jacts', canPreview(j) ? iconBtn('eye', t('preview'), () => preview(j)) : null, iconBtn('download', t('download'), () => keep(j, 'download')),
-            j.saved?.drive ? iconBtn('folder-open', t('show_drive'), () => import('./drive.js').then((m) => m.showInDrive(j.driveId))) : iconBtn('hard-drive', t('save_drive'), () => keep(j, 'drive')),
-            app ? iconBtn('external-link', t('open_in', { app: APP_NAME[app] }), () => openApp(j)) : null));
+          h('div.jacts', btn(t('download'), { icon: 'download', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => keep(j, 'download') }), resultMore(j, app)));
       } else if (bad) state = h('div.jstate', h('small.jbad', icon('circle-alert'), ' ', errOf(j.error)), btn(t('retry'), { size: 'sm', appearance: 'ghost', onclick: () => start([j]) }));
       else if (off) state = h('div.jstate', h('small.muted', t('cancelled')), btn(t('retry'), { size: 'sm', appearance: 'ghost', onclick: () => start([j]) }));
       put(r.el, h('div.jmain', from, h('div.jpick', pick, becomes), state, h('div.jx', remove)));
@@ -206,7 +214,7 @@ export async function compressScreen(root) {
   addEventListener('cp-search', drawList);
   addEventListener('keydown', keys);
   drawList();
-  commands([t('nav_compress'), [['file-up', t('open_device'), () => pickDevice(), 'Mod+O'], ['hard-drive', t('open_drive'), () => pickDrive()], ['shrink', t('compress'), () => compressAll(), 'Mod+Enter']]]);
+  commands([t('nav_compress'), [['file-up', t('open_file'), () => pickDevice(), 'Mod+O'], ['hard-drive', t('open_drive'), () => pickDrive()], ['shrink', t('compress'), () => compressAll(), 'Mod+Enter']]], [t('tl_title'), TOOLS.map((x) => [x[1], t(x[2]), () => useTool(x)])]);
   return () => off();
 }
 

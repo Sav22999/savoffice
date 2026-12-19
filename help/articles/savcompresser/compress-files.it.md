@@ -15,7 +15,7 @@ Nella pagina [[compress]] ogni file è una riga: il file con la sua dimensione, 
 - **Trascinali** in qualsiasi punto della pagina: compare **Rilascia i file per ridurli**. Vale anche per le cartelle: entrano i file che contengono.
 - Premi [[new]] › **Scegli dal dispositivo**, **Scegli una cartella** o **Scegli da SavDrive**, oppure [[key:Mod+O]].
 - Premi uno degli **Strumenti** in alto: **PDF**, **Immagini**, **Video**, **Audio** o **Documenti** fanno scegliere solo i file di quel tipo; **Qualità intatta**, **Per l’email** e **Il più leggero possibile** qualsiasi file, già con il suo livello.
-- Con l’elenco già pieno, usa **Aggiungi file** e **Da SavDrive** in alto.
+- Con l’elenco già pieno, usa **Apri un file** in alto a destra, oppure di nuovo [[new]].
 - Da SavDrive e SavPhotos, con [[compress-savcompresser]] ([SavCompresser e le altre app](help:savcompresser/other-apps)).
 
 I file di sistema come `.DS_Store` o `Thumbs.db` restano fuori da soli. Da una cartella entra solo ciò che SavCompresser sa ridurre, e un messaggio dice quanti file sono stati esclusi.
@@ -56,7 +56,7 @@ Quando cambi il livello, il risultato di prima lascia la riga: scaricalo o salva
 
 ## Fermare, riprovare, togliere
 
-- [[icon:square|Ferma]] ferma la compressione in corso; su un file in attesa [[icon:x|Ferma]] lo toglie dalla coda. La riga dice **Annullato**.
+- [[icon:square|Interrompi]] ferma la compressione in corso; su un file in attesa [[icon:x|Interrompi]] lo toglie dalla coda. La riga dice **Annullato**.
 - Un file fermato o non riuscito ha **Riprova**; sotto c’è il motivo ([Problemi e domande](help:savcompresser/troubleshooting)).
 - [[remove]] toglie un file dall’elenco; **Svuota l’elenco** toglie tutti quelli che non sono in corso o in attesa.
 

@@ -15,7 +15,7 @@ On the [[compress]] page each file is a row: the file with its size, its quality
 - **Drag them** anywhere onto the page: **Drop the files to make them smaller** shows up. Folders work too: the files inside them go in.
 - Press [[new]] › **Choose from the device**, **Choose a folder** or **Choose from SavDrive**, or [[key:Mod+O]].
 - Press one of the **Tools** at the top: **PDF**, **Pictures**, **Videos**, **Audio** or **Documents** let you choose only files of that kind; **No quality lost**, **For email** and **As light as possible** any file, already at its level.
-- With files already in the list, use **Add files** and **From SavDrive** at the top.
+- With files already in the list, use **Open a file** at the top right, or [[new]] again.
 - From SavDrive and SavPhotos, with [[compress-savcompresser]] ([SavCompresser and the other apps](help:savcompresser/other-apps)).
 
 System files such as `.DS_Store` or `Thumbs.db` are left out by themselves. From a folder only what SavCompresser can make smaller goes in, and a message says how many files were left out.

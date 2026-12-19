@@ -1,7 +1,12 @@
 /** The version of SavCompresser (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.13';
+export const VERSION = '1.0.14';
 
 export const CHANGES = [
+  {
+    v: '1.0.14', date: '2026-12-19', items: [
+      ['All tools opens in a window; Open a file at the top right; Download and ⋮ on each result and history row; Where the results go and With SavOffice wording; edge-to-edge tool cards', 'Tutti gli strumenti si apre in una finestra; Apri un file in alto a destra; Scarica e ⋮ su ogni risultato e riga della cronologia; diciture Dove vanno i risultati e Con SavOffice; schede degli strumenti senza cornice'],
+    ],
+  },
   {
     v: '1.0.13', date: '2026-12-19', items: [
       ['No more Back to the home buttons: the logo takes you there', 'Niente più pulsanti Torna alla home: ci porta il logo'],

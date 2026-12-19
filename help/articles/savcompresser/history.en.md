@@ -38,9 +38,7 @@ Each row shows:
 - the time and how long it took;
 - where the result went: downloaded, in SavDrive or both.
 
-For a result saved in SavDrive there are [[icon:folder-open|Show in SavDrive]] and [[icon:external-link|Open in SavPdfs]] (or in the app that reads it). [[icon:trash|Remove from the history]] takes the row away: the file stays where it is.
-
-The right click on a row (a long press on phones) opens the same menu, with [[icon:shrink|Compress again]] too, which takes you back to the Compress page.
+[[more]] at the end of the row, or the right click on it (a long press on phones), opens its menu. For a result saved in SavDrive there are [[icon:folder-open|Show in SavDrive]] and [[icon:external-link|Open in SavPdfs]] (or in the app that reads it); [[icon:shrink|Compress again]] takes you back to the Compress page; [[icon:trash|Remove from the history]] takes the row away: the file stays where it is.
 
 ## Search
 

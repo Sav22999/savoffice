@@ -38,9 +38,7 @@ Ogni riga mostra:
 - l’ora e quanto è durata;
 - dove è andato il risultato: scaricato, in SavDrive o tutte e due.
 
-Per un risultato salvato in SavDrive ci sono [[icon:folder-open|Mostra in SavDrive]] e [[icon:external-link|Apri in SavPdfs]] (o nell’app che lo legge). [[icon:trash|Togli dalla cronologia]] toglie la riga: il file resta dov’è.
-
-Il clic destro su una riga (una pressione prolungata sui telefoni) apre lo stesso menu, con anche [[icon:shrink|Comprimi di nuovo]], che riporta alla pagina Comprimi.
+[[more]] in fondo alla riga, o il clic destro su di essa (una pressione prolungata sui telefoni), apre il suo menu. Per un risultato salvato in SavDrive ci sono [[icon:folder-open|Mostra in SavDrive]] e [[icon:external-link|Apri in SavPdfs]] (o nell’app che lo legge); [[icon:shrink|Comprimi di nuovo]] riporta alla pagina Comprimi; [[icon:trash|Rimuovi dalla cronologia]] toglie la riga: il file resta dov’è.
 
 ## Cercare
 

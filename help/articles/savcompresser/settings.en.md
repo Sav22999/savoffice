@@ -19,7 +19,7 @@ Your name, the password, the ways to sign in and **Sign out**. The account is th
 What a new file starts with; every file can still have its own level ([Compress many files at once](help:savcompresser/compress-files)).
 
 - **Level of new files**: **Original quality**, **High quality**, **Medium quality** or **Low quality**. The level you choose last with **Quality for all**, on the Compress page, becomes this one too ([The quality levels](help:savcompresser/levels)).
-- **Results**: **Download**, **Save in SavDrive** or **Download and save in SavDrive** ([Download the results or save them in SavDrive](help:savcompresser/results)).
+- **Where the results go**: **Download**, **Save in SavDrive** or **Download and save in SavDrive** ([Download the results or save them in SavDrive](help:savcompresser/results)).
 - **Total compressed**: what it says now, for example **Now: from 1.2 GB to 310 MB, in 128 files.**, or **Nothing counted yet.** **Set to zero** starts counting again from the next file; the history stays as it is ([The history and the total compressed](help:savcompresser/history)).
 - **Back to the defaults** › **Reset**: **Medium quality** and **Download** again. The total does not change.
 
@@ -33,9 +33,9 @@ Videos, audio and GIFs are compressed by FFmpeg, free software, running in this 
 > [!note]
 > As the engine is one for both apps, **Remove it** takes it away from SavConverter too, in this browser. See [Videos and audio](help:savcompresser/videos-audio).
 
-## Your files
+## With SavOffice
 
-**The folder SavCompresser**: the results you save in SavDrive go there. **Open SavDrive** opens it in a new tab.
+What SavCompresser shares with the other apps of the same account. **The folder SavCompresser**: the results you save in SavDrive go there. **Open SavDrive** opens it in a new tab.
 
 ## Look
 

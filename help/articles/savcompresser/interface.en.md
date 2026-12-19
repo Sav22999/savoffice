@@ -31,7 +31,7 @@ At the top, as in SavPdfs, there are the **Tools**: press one to choose the file
 - **PDF**, **Pictures**, **Videos**, **Audio** and **Documents**: only files of that kind can be chosen.
 - **No quality lost**, **For email** and **As light as possible**: any file, which goes into the list already at Original, Medium or Low quality.
 
-On a phone the tools are on one row that scrolls sideways. **All tools**, at the top right, opens the page with all of them, each with what it does: **A whole folder** and **From SavDrive** are there too.
+On a phone the tools are on one row that scrolls sideways. **All tools**, at the top right, opens a window with all of them, each with what it does: **A whole folder** and **From SavDrive** are there too.
 
 Under the tools, when the list is empty, the page shows:
 
@@ -40,7 +40,7 @@ Under the tools, when the list is empty, the page shows:
 - the four levels, from **Original quality** to **Low quality**, each with a line that says what it does ([The quality levels](help:savcompresser/levels));
 - a note about the engine for videos, audio and GIFs (until it is on the device) and one about privacy.
 
-**Add files** and **From SavDrive** are always at the top; with files in the list **Clear the list** appears too, and under the tools, in place of the recent ones, there are the list and the bar with **Quality for all**, **Results** and [[compress]]. How to use them is in [Compress many files at once](help:savcompresser/compress-files).
+**Open a file** is always at the top right (SavDrive and a whole folder are in [[new]]); with files in the list **Clear the list** appears too, and under the tools, in place of the recent ones, there are the list and the bar with **Quality for all**, **Where the results go** and [[compress]]. How to use them is in [Compress many files at once](help:savcompresser/compress-files).
 
 > [!tip]
 > You can drop files and folders onto any page of the app: **Drop the files to make them smaller** shows up and the files go into the list of Compress.
@@ -53,7 +53,7 @@ The sections move to the bar at the bottom; the ones not pinned are under **More
 
 | Keys | What it does |
 |---|---|
-| [[key:Mod+O]] | Add files |
+| [[key:Mod+O]] | Open a file |
 | [[key:Mod+Enter]] | Compress the list |
 | [[key:Esc]] | Close a window |
 | [[key:Mod+?]] | Keyboard shortcuts |

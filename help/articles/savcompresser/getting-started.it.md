@@ -42,7 +42,7 @@ Cosa fa ogni livello a un PDF, a una foto o a un video è in [I livelli di quali
 
 ## Dove vanno i risultati
 
-Sopra l’elenco, **Risultati** dice cosa succede quando un file è pronto: **Scarica** sul dispositivo, **SavDrive** (nella cartella **SavCompresser**) oppure **Entrambi**. Accanto a ogni risultato trovi anche [[download]], **Salva in SavDrive** e **Apri in…** l’app di SavOffice che lo legge.
+Sopra l’elenco, **Dove vanno i risultati** dice cosa succede quando un file è pronto: **Scarica** sul dispositivo, **SavDrive** (nella cartella **SavCompresser**) oppure **Entrambi**. Accanto a ogni risultato trovi anche [[download]], e nel suo [[more]] **Salva in SavDrive** e **Apri in…** l’app di SavOffice che lo legge.
 
 ## Le parti dell’app
 
