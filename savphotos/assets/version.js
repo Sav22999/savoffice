@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.15';
+export const VERSION = '1.3.16';
 export const CHANGES = [
+  {
+    v: '1.3.16', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Starred only», «Delete forever», «Settings saved»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Elimina per sempre», «Impostazioni salvate», «Ancora nessun preferito»…)'],
+    ],
+  },
   {
     v: '1.3.15', date: '2026-12-19', items: [
       ['Editing, adding to an album through its link, the recognition of animals and kinds, and the photo and video editors are kept for offline use', 'La modifica, l\'aggiunta a un album tramite il suo link, il riconoscimento di animali e tipi e gli editor di foto e video sono tenuti per l\'uso offline'],
