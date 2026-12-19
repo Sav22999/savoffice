@@ -384,7 +384,7 @@ export async function toggleDone(x, done, ctx, row) {
     keep(r.task); keep(r.next);
     if (done) {
       const a = toast(r.next ? t('done_next', { d: relDay(r.next.due, t, tz()) }) : t('done_one'), 'success', { duration: 5000 });
-      a?.append(h('sav-button', { size: 'sm', appearance: 'outline', variant: 'neutral', slot: 'action', style: 'margin-left:.6rem', onclick: async () => { a.remove?.(); await undoDone(x.id, r.next?.id, ctx); } }, t('undo')));
+      a?.append(h('sav-button', { size: 'sm', appearance: 'outline', variant: 'neutral', slot: 'actions', style: 'margin-left:.6rem', onclick: async () => { a.remove?.(); await undoDone(x.id, r.next?.id, ctx); } }, t('undo')));
     }
   } catch (e) { x.done = prev; fail(e); }
   setTimeout(() => ctx.redraw(), done ? 450 : 0);

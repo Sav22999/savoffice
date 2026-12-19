@@ -11,6 +11,8 @@ keywords: done, complete, tick, check off, undo, done tasks, completed, delete d
 1. Press the circle on the left of the task (or the card).
 2. The message **Done!** stays for a few seconds with **Undo**, in case you made a mistake.
 
+![A task ticked](img:savtasks/done-toast "The message Done! with Undo, and the done tasks at the end of the list")
+
 Other ways:
 
 - in the details of the task, the big circle next to the title;

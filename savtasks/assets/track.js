@@ -467,7 +467,7 @@ async function openInSheets(entries, per) {
     win?.close();
     download(blob, name);
     const a = toast(t('tt_sheet_nodrive'), 'warning', { duration: 9000 });
-    a?.append(h('sav-button', { size: 'sm', appearance: 'outline', variant: 'neutral', slot: 'action', style: 'margin-left:.6rem', href: '../savdrive/', target: '_blank' }, 'SavDrive'));
+    a?.append(h('sav-button', { size: 'sm', appearance: 'outline', variant: 'neutral', slot: 'actions', style: 'margin-left:.6rem', href: '../savdrive/', target: '_blank' }, 'SavDrive'));
     return;
   }
   const post = async (r, body, q = '') => {

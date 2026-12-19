@@ -32,6 +32,8 @@ In the box **Add a task…** write `every day`, `every week`, `every month`, `ev
 2. The message says **Done! The next one is …** with the day of the next one.
 3. The new task has the same list, labels and priority; its subtasks are to do again and the reminder, if there was one, moves with the new due day.
 
+![The next one](img:savtasks/repeat-next "A task repeating every week, just ticked: the message says when it comes back")
+
 A mistake? Press **Undo** in the message: the task is to do again and the next one goes away.
 
 > [!note]

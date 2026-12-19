@@ -16,3 +16,5 @@
 - time-entry: The window of a time entry: New time entry (asked by time-tracking)
 - settings-data: Your data in the settings: Settings › Your data: Download my data, Open a file, Delete the account (asked by your-data)
 - shortcuts: The list of keys: Keyboard shortcuts, opened from the menu of your picture or with Mod+? (asked by keyboard-shortcuts)
+- done-toast: A task ticked: A list just after ticking a task: the Done! message with Undo and the Done (4) box open (asked by complete-tasks)
+- repeat-next: The next one: A list with repeating tasks (the repeat icon by their dates) just after ticking one: Done! The next one is … (asked by repeat-tasks)

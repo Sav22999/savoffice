@@ -32,6 +32,8 @@ Nel riquadro **Aggiungi un’attività…** scrivi `ogni giorno`, `ogni settiman
 2. Il messaggio dice **Fatto! La prossima è …** con il giorno della volta successiva.
 3. La nuova attività ha la stessa lista, le stesse etichette e la stessa priorità; le sottoattività tornano da fare e il promemoria, se c’era, si sposta con la nuova scadenza.
 
+![La volta successiva](img:savtasks/repeat-next "Spuntata un’attività che si ripete ogni settimana: il messaggio dice quando torna")
+
 Hai sbagliato? Premi **Annulla** nel messaggio: l’attività torna da fare e quella successiva sparisce.
 
 > [!note]

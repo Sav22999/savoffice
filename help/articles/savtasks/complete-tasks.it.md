@@ -11,6 +11,8 @@ keywords: fatto, completare, spuntare, spunta, annullare, attività fatte, compl
 1. Premi il cerchio a sinistra dell’attività (o della scheda).
 2. Il messaggio **Fatto!** resta qualche secondo con **Annulla**, se ti sei sbagliato.
 
+![Un’attività spuntata](img:savtasks/done-toast "Il messaggio Fatto! con Annulla, e le attività fatte in fondo alla lista")
+
 Altri modi:
 
 - nei dettagli dell’attività, il cerchio grande accanto al titolo;
