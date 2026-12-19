@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.14';
+export const VERSION = '1.3.15';
 export const CHANGES = [
+  {
+    v: '1.3.15', date: '2026-12-19', items: [
+      ['Editing, adding to an album through its link, the recognition of animals and kinds, and the photo and video editors are kept for offline use', 'La modifica, l\'aggiunta a un album tramite il suo link, il riconoscimento di animali e tipi e gli editor di foto e video sono tenuti per l\'uso offline'],
+    ],
+  },
   {
     v: '1.3.14', date: '2026-12-19', items: [
       ['«Customise» in British English as in the other apps; the app also starts without a connection the first time after an update', '«Customise» in inglese britannico come nelle altre app; l’app parte anche senza connessione la prima volta dopo un aggiornamento'],
