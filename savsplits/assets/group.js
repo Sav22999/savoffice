@@ -403,7 +403,7 @@ function activityTab() {
   const box = h('div.atab', h('div.wait.small', h('sav-spinner')));
   api('splits.log', undefined, G().src.code ? { code: G().src.code } : { id: G().group.id }).then((r) => {
     if (!r.log.length) return put(box, empty('history', t('no_activity'), ''));
-    put(box, h('div.alist', r.log.map((x) => h('div.arow', h('span.aic', icon(ACT_ICONS[x.action] || 'history')), h('div.grow', h('span', actText(x))), h('small.muted', { title: new Date(x.when).toLocaleString(getLang()) }, when(x.when))))));
+    put(box, h('div.alist', r.log.map((x) => h('div.arow', h('span.aic', icon(ACT_ICONS[x.action] || 'history')), h('div.grow', h('span', actText(x))), h('small.muted', { title: new Date(x.when).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }, when(x.when))))));
   }).catch((e) => put(box, empty('circle-alert', t('err_server'), e.code || '')));
   return box;
 }

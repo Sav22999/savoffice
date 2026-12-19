@@ -50,7 +50,7 @@ const T = {
   delete_account_short: ['It goes in every app of SavOffice, with everything in it.', 'Sparisce in tutte le app di SavOffice, con tutto quello che contiene.'], delete_forever: ['Delete forever', 'Elimina per sempre'],
 
   // home
-  search_groups: ['Search your groups', 'Cerca nei tuoi gruppi'], all_groups: ['All groups', 'Tutti i gruppi'], starred: ['Starred', 'Preferiti'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a group to find it here.', 'Premi la stella di un gruppo per ritrovarlo qui.'], v_get: ['To get back', 'Da ricevere'], v_owe: ['To pay', 'Da pagare'], v_mine: ['Made by me', 'Creati da me'], archived: ['Archived', 'Archiviati'],
+  search_groups: ['Search your groups', 'Cerca nei tuoi gruppi'], all_groups: ['All groups', 'Tutti i gruppi'], all_groups_s: ['Groups', 'Gruppi'], starred: ['Starred', 'Preferiti'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a group to find it here.', 'Premi la stella di un gruppo per ritrovarlo qui.'], v_get: ['To get back', 'Da ricevere'], v_owe: ['To pay', 'Da pagare'], v_mine: ['Made by me', 'Creati da me'], archived: ['Archived', 'Archiviati'],
   copy_link: ['Copy the link', 'Copia il link'], shared_with_me: ['shared', 'condiviso'], start_new: ['Start a group', 'Inizia un gruppo'], all_templates: ['All templates', 'Tutti i modelli'], recent: ['Recent', 'Recenti'], template: ['Template', 'Modello'],
   sort_updated: ['Last change', 'Ultima modifica'], sort_balance: ['Balance', 'Saldo'], sort_name: ['Name', 'Nome'], as_list: ['As a list', 'Come elenco'], as_grid: ['As a grid', 'Come griglia'], results_for: ['Results for “{q}”', 'Risultati per «{q}»'],
   no_archived: ['No archived groups', 'Nessun gruppo archiviato'], no_archived_t: ['A group you archive stays here, out of the way.', 'Un gruppo che archivi resta qui, fuori dai piedi.'], none_here: ['Nothing here', 'Qui non c’è niente'], no_recent: ['Nothing yet', 'Ancora niente'], no_recent_t: ['The groups with something new appear here, the latest first.', 'Qui compaiono i gruppi con qualcosa di nuovo, i più recenti per primi.'],
@@ -146,7 +146,7 @@ const T = {
   personal_only: ['Only you are in a personal group: no link, no balances to settle. Its expenses enter My spending.', 'In un gruppo personale ci sei solo tu: nessun link, nessun saldo da pareggiare. Le sue spese entrano in Le mie spese.'],
   personal_badge: ['Personal', 'Personale'], personal_title: ['Personal group', 'Gruppo personale'], personal_ban_t: ['Only you, no balances. These expenses count in My spending.', 'Solo tu, nessun saldo. Queste spese contano in Le mie spese.'],
   this_month: ['This month', 'Questo mese'], month_avg: ['Monthly average', 'Media al mese'], spent_month: ['spent this month', 'spesi questo mese'],
-  my_spending: ['My spending', 'Le mie spese'], my_spending_t: ['Your share of the expenses of every group (not what you paid), with your personal ones.', 'La tua quota delle spese di tutti i gruppi (non quanto hai pagato), insieme a quelle personali.'],
+  my_spending: ['My spending', 'Le mie spese'], my_spending_s: ['Spending', 'Spese'], my_spending_t: ['Your share of the expenses of every group (not what you paid), with your personal ones.', 'La tua quota delle spese di tutti i gruppi (non quanto hai pagato), insieme a quelle personali.'],
   per_this_month: ['This month', 'Questo mese'], per_prev_month: ['Last month', 'Mese scorso'], per_3m: ['Last 3 months', 'Ultimi 3 mesi'], per_12m: ['Last 12 months', 'Ultimi 12 mesi'], per_year: ['This year', 'Quest’anno'], per_all: ['All time', 'Da sempre'],
   period: ['Period', 'Periodo'], all_groups_f: ['All groups', 'Tutti i gruppi'], personal_groups: ['Personal only', 'Solo personali'], shared_groups: ['Shared only', 'Solo condivisi'], group_f: ['Group', 'Gruppo'],
   my_share_total: ['My share', 'La mia quota'], n_rows: ['{n} expenses', '{n} spese'], personal_s: ['Personal', 'Personali'], shared_s: ['Shared (my share)', 'Condivise (mia quota)'],
@@ -224,5 +224,5 @@ export function when(iso) {
   if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
   if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
   if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString((lang === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }

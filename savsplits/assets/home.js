@@ -33,7 +33,7 @@ function thumb(g) {
 
 /** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home). */
 export const sections = () => [['all', '', 'all_groups', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['spending', 'spending', 'my_spending', 'pie-chart'], ['get', 'get', 'v_get', 'arrow-down-left'], ['owe', 'owe', 'v_owe', 'arrow-up-right'], ['mine', 'mine', 'v_mine', 'user'], ['archived', 'archived', 'archived', 'archive']]
-  .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
+  .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), short: id === 'spending' ? t('my_spending_s') : id === 'all' ? t('all_groups_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 
 export async function homeScreen(root, view = '') {
   let term = '';
@@ -66,7 +66,7 @@ export async function homeScreen(root, view = '') {
   let bnav = null;
   const bottom = () => {
     const b = HOME ? HOME.bar('savsplits', defs) : { defs, max: 5 };
-    const nb = window.SavOffice?.bottomNav?.({ label: t('my_groups'), current: view || 'all', max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: '#/' + d.v })) });
+    const nb = window.SavOffice?.bottomNav?.({ label: t('my_groups'), current: view || 'all', max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, href: '#/' + d.v })) });
     if (!nb) return;
     if (bnav) bnav.replaceWith(nb); else root.firstElementChild?.append(nb);
     bnav = nb;
