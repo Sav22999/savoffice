@@ -23,7 +23,7 @@ The choice stays with your account; you also find it in [[menu:Settings > Compre
 
 ## A compressed file
 
-![A compressed file](img:savcompresser/result-row "A compressed PDF with the two sizes, 87% smaller and the buttons, and under it a photo with Original kept")
+![A compressed file](img:savcompresser/result-row "A GIF with Original kept and, under it, a compressed PDF with the two sizes, 86% smaller, Download and its ⋮ open")
 
 The row of a file done shows the size before and after, for example **24.6 MB → 3.1 MB**, how much smaller it is (**87% smaller**) and how long it took. Then [[download]] downloads it again, and [[more]] has the rest:
 

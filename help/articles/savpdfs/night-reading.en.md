@@ -23,7 +23,7 @@ You can use the two together.
 3. With **At these hours** choose the times **From** and **To** (for example from 21:00 to 07:00). They follow your time zone, written above.
 4. With **Warmth** choose how strong the night light is.
 
-![The night settings](img:savpdfs/settings-night "Settings › Night")
+![The night settings](img:savpdfs/settings-night "Settings › Night, with Dark pages at these hours, from 21:00 to 07:00")
 
 What you choose from the [[more]] menu applies only to the open PDF, until you leave it; the settings apply every time.
 

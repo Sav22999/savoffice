@@ -18,7 +18,7 @@ When you have chosen some messages, their number takes the place of the folder�
 
 [[key:Esc]] lets the chosen ones go. The same actions are in the right click on one of the chosen messages.
 
-![Several messages chosen](img:savmail/selection "Three messages chosen and the bar of actions at the top of the list")
+![Several messages chosen](img:savmail/selection "Three messages chosen: “3 selected” and the bar of actions at the top of the list")
 
 ## Read and unread
 

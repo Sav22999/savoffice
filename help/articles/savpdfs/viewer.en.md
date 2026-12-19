@@ -47,7 +47,7 @@ See [Outline, thumbnails and bookmarks](help:savpdfs/outline-and-bookmarks).
 
 ## The ⋮ menu
 
-![The ⋮ menu of the viewer](img:savpdfs/viewer-more "The ⋮ menu of the viewer")
+![The ⋮ menu of the viewer](img:savpdfs/viewer-more "The ⋮ menu of the viewer, scrolled to the end: Download, Share, Print, Properties, Settings and Move to the trash")
 
 From top to bottom:
 

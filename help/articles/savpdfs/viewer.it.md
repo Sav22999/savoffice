@@ -47,7 +47,7 @@ Vedi [Indice, miniature e segnalibri](help:savpdfs/outline-and-bookmarks).
 
 ## Il menu ⋮
 
-![Il menu ⋮ del visualizzatore](img:savpdfs/viewer-more "Il menu ⋮ del visualizzatore")
+![Il menu ⋮ del visualizzatore](img:savpdfs/viewer-more "Il menu ⋮ del visualizzatore, in fondo: Scarica, Condividi, Stampa, Proprietà, Impostazioni e Sposta nel cestino")
 
 Dall’alto in basso:
 

@@ -19,7 +19,7 @@ Non c’è un pulsante per salvare: circa un secondo dopo l’ultima modifica, S
 
 [[key:Mod+S]] manda subito le modifiche, senza aspettare.
 
-![Lo stato e Annulla](img:savnotes/save-status "La barra del titolo: Salvato accanto al titolo, Annulla e Ripeti a destra")
+![Lo stato e Annulla](img:savnotes/save-status "La barra del titolo: Salvato, Annulla e Ripeti accanto al titolo")
 
 ## Senza rete
 

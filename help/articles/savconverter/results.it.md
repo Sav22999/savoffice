@@ -23,7 +23,7 @@ La scelta resta con il tuo account; la trovi anche in [[menu:Impostazioni > Conv
 
 ## I pulsanti di un file convertito
 
-![Un file convertito](img:savconverter/result-row "Un file convertito con dimensione, tempo e i pulsanti Anteprima, Scarica, Salva in SavDrive e Apri in SavDocuments")
+![Un file convertito](img:savconverter/result-row "Un file convertito con dimensione e tempo, Scarica e il suo ⋮ aperto con Salva in SavDrive e Apri in SavDocuments")
 
 Accanto al risultato leggi la sua dimensione e quanto è durata la conversione. Poi [[download]] lo scarica di nuovo, e [[more]] ha il resto:
 

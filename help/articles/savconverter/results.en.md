@@ -23,7 +23,7 @@ The choice stays with your account; you also find it in [[menu:Settings > Conver
 
 ## The buttons of a converted file
 
-![A converted file](img:savconverter/result-row "A converted file with its size, time and the buttons Preview, Download, Save in SavDrive and Open in SavDocuments")
+![A converted file](img:savconverter/result-row "A converted file with its size and time, Download and its ⋮ open with Save in SavDrive and Open in SavDocuments")
 
 Next to the result you read its size and how long the conversion took. Then [[download]] downloads it again, and [[more]] has the rest:
 

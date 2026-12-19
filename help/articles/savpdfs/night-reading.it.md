@@ -23,7 +23,7 @@ Le due funzioni si possono usare insieme.
 3. Con **A quest’ora** scegli le ore **Dalle** e **Alle** (per esempio dalle 21:00 alle 07:00). Valgono nel tuo fuso orario, scritto sopra.
 4. Con **Calore** scegli quanto è intensa la luce notturna.
 
-![Le impostazioni della notte](img:savpdfs/settings-night "Impostazioni › Notte")
+![Le impostazioni della notte](img:savpdfs/settings-night "Impostazioni › Notte, con le Pagine scure dalle 21:00 alle 07:00")
 
 Quello che scegli dal menu [[more]] vale solo per il PDF aperto, finché lo lasci; le impostazioni valgono ogni volta.
 

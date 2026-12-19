@@ -23,7 +23,7 @@ La scelta resta con il tuo account; la trovi anche in [[menu:Impostazioni > Comp
 
 ## Un file compresso
 
-![Un file compresso](img:savcompresser/result-row "Un PDF compresso con le due dimensioni, 87% in meno e i pulsanti, e sotto una foto con Originale mantenuto")
+![Un file compresso](img:savcompresser/result-row "Una GIF con Originale mantenuto e, sotto, un PDF compresso con le due dimensioni, 86% in meno, Scarica e il suo ⋮ aperto")
 
 La riga di un file finito mostra la dimensione prima e dopo, per esempio **24,6 MB → 3,1 MB**, di quanto si è ridotto (**87% in meno**) e quanto ci ha messo. Poi [[download]] lo scarica di nuovo, e [[more]] ha il resto:
 

@@ -12,5 +12,5 @@
 - trash: The trash: Trash in the menu on the left of the home: three boards in the trash, the 30 days note and Empty the trash (asked by trash)
 - shared-with-me: Shared with me: The home as a list: three boards of your own, then Shared with me with a board you can edit and one only to look at (asked by shared-with-me)
 - guest-window: The Without an account window: Signed out, Use it without an account on the first page: the Without an account window with Open a file and New board (asked by without-account)
-- board-menu: The ⋮ menu of a board: On a board press ⋮ in the title bar (scrolled to its end): Turn into a diagram (SavDiagrams), Show everything, Full screen, Share the board… and Save a copy in SavDrive (asked by other-apps)
+- board-menu: The ⋮ menu of a board: On a board press ⋮ in the title bar: Save a copy in SavDrive at the top, then Select all, Paste, Insert a picture, Turn into a diagram (SavDiagrams), Show everything, Full screen, Download… (asked by other-apps)
 - offline-state: A board offline: A board with the network off and a circle just drawn: next to the title “Offline: it will be saved when the connection is back”, the offline note of SavOffice at the bottom (asked by offline-saving)

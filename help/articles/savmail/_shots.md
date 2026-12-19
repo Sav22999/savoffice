@@ -8,7 +8,7 @@
 - edit-address: The window of an address: name, colour, signature, copy in Sent, new password and settings of the servers: Email addresses › Edit (asked by signatures)
 - held-pictures: An open newsletter with the box “… pictures from the internet are held back”, Show the pictures and Always from…: open a message with remote pictures (asked by pictures-and-trackers)
 - folders-tree: The menu of a Gmail address: its system folders and, below, its labels as a tree with one branch open (asked by folders-and-labels)
-- selection: Three messages chosen in the list, with the bar of actions at the top of the list (asked by manage-messages)
+- selection: Three messages chosen in the list, with “3 selected” and the bar of actions at the top of the list (asked by manage-messages)
 - settings: The settings, Mail section, with the sections on the left: menu of your picture › Settings › Mail (asked by settings)
 - addresses: The Email addresses page with two or three cards, their state and the buttons Inbox, Edit, Remove: menu › Email addresses (asked by manage-addresses)
 - unlock: The page “Open the Vault”, with the PIN of the Vault, Remember for 30 minutes in every app and Unlock: open SavMail in a new browser (asked by security-and-devices)

@@ -19,7 +19,7 @@ There is no button to save: about a second after your last change, SavNotebooks 
 
 [[key:Mod+S]] sends the changes now, without waiting.
 
-![The status and Undo](img:savnotes/save-status "The title bar: Saved next to the title, Undo and Redo on the right")
+![The status and Undo](img:savnotes/save-status "The title bar: Saved, Undo and Redo next to the title")
 
 ## Without a network
 

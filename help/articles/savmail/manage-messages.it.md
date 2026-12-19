@@ -18,7 +18,7 @@ Quando hai scelto dei messaggi, il loro numero prende il posto del nome della ca
 
 [[key:Esc]] toglie la scelta. Le stesse azioni sono nel clic destro su uno dei messaggi scelti.
 
-![Più messaggi scelti](img:savmail/selection "Tre messaggi scelti e la barra delle azioni in cima all’elenco")
+![Più messaggi scelti](img:savmail/selection "Tre messaggi scelti: «3 selezionati» e la barra delle azioni in cima all’elenco")
 
 ## Letti e non letti
 
