@@ -1,7 +1,12 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.25';
+export const VERSION = '1.3.26';
 
 export const CHANGES = [
+  {
+    v: '1.3.26', date: '2026-12-19', items: [
+      ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.3.25', date: '2026-12-19', items: [
       ['Home and notebook in line with the suite: Recent actions first, whole card titles and template names, Duplicate and Move to the trash in ⋮, undo and redo beside Saved, all cover colours in New', 'Home e quaderno come nel resto della suite: Azioni recenti per prime, titoli e nomi dei modelli interi, Duplica e Sposta nel cestino nel ⋮, annulla e ripeti accanto a Salvato, tutti i colori della copertina in Nuovo'],
