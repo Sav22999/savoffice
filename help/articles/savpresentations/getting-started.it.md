@@ -15,12 +15,12 @@ SavPresentations è l’editor di presentazioni di SavOffice: un’alternativa a
 1. Apri [SavPresentations](app:savpresentations) e accedi con il tuo account di SavOffice (vedi [Accedere](help:savoffice/sign-in)).
 2. Premi [[new]] in cima al menu laterale (sul telefono è il pulsante grande sotto la ricerca).
 3. In **Nuova presentazione** scrivi un **Nome** (o lascialo vuoto: si chiamerà **Senza titolo**).
-4. In **Modello** scegli **Vuota** o una delle presentazioni pronte (**Lancio di prodotto**, **Intervento essenziale**, **Report aziendale**, **Lezione**…).
+4. In **Modelli** scegli **Vuota** o una delle presentazioni pronte (**Lancio di prodotto**, **Intervento essenziale**, **Report aziendale**, **Lezione**…); i chip sopra (**Tutti**, **Interventi**, **Lavoro**, **Scuola**…) ne mostrano un gruppo alla volta.
 5. Scegli il **Formato**: **16:9** per gli schermi, **A4** per qualcosa da stampare, **Storia** per lo schermo di un telefono, e altri.
 6. Premi **Crea**. L’editor si apre sulla prima slide.
 
 > [!tip]
-> Nella home, il riquadro **Inizia una presentazione** ne crea una con un solo tocco su un modello. **Tutti i modelli** li mostra tutti, divisi per gruppo.
+> Nella home, il riquadro **Inizia una presentazione** ne crea una con un solo tocco su un modello. **Tutti i modelli** apre la stessa finestra **Nuova presentazione**, con tutti i modelli.
 
 ## Scrivi le prime slide
 

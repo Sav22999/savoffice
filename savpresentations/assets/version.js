@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.35';
+export const VERSION = '1.2.36';
 
 export const CHANGES = [
+  {
+    v: '1.2.36', date: '2026-12-19', items: [
+      ['The editor opens again on phones; All templates opens the New presentation window with the templates by category; On this device is a section of the home; general access in Share as in SavDocuments; the slide panels first in the rail; no more missing icon requests', 'L\'editor si apre di nuovo sul telefono; Tutti i modelli apre la finestra Nuova presentazione con i modelli per categoria; Su questo dispositivo è una sezione della home; accesso generale in Condividi come in SavDocuments; i pannelli delle slide per primi nella barra laterale; niente più richieste di icone mancanti'],
+    ],
+  },
   {
     v: '1.2.35', date: '2026-12-19', items: [
       ['The rail says Notes, the panel keeps My notes; no more Back to the home buttons: the logo takes you there', 'Nella barra Note, il pannello resta Le mie note; niente più pulsanti Torna alla home: ci porta il logo'],

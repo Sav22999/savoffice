@@ -15,12 +15,12 @@ SavPresentations is the presentation editor of SavOffice: an open alternative to
 1. Open [SavPresentations](app:savpresentations) and sign in with your SavOffice account (see [Sign in](help:savoffice/sign-in)).
 2. Press [[new]] at the top of the side menu (on a phone, it is the big button under the search).
 3. In **New presentation**, write a **Name** (or leave it: it will be called **Untitled**).
-4. Under **Template**, choose **Blank** or one of the ready presentations (**Product launch**, **Clean talk**, **Business report**, **Lesson**…).
+4. Under **Templates**, choose **Blank** or one of the ready presentations (**Product launch**, **Clean talk**, **Business report**, **Lesson**…); the chips above them (**All**, **Talks**, **Work**, **School**…) show one group at a time.
 5. Choose the **Format**: **16:9** for screens, **A4** for something to print, **Story** for a phone screen, and others.
 6. Press **Create**. The editor opens on the first slide.
 
 > [!tip]
-> On the home, the box **Start a new presentation** creates one with a single press on a template. **All templates** shows all of them, by group.
+> On the home, the box **Start a new presentation** creates one with a single press on a template. **All templates** opens the same **New presentation** window, with all of them.
 
 ## Write the first slides
 

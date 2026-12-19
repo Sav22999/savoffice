@@ -940,17 +940,14 @@ sav-menu-item.over, sav-tree-item.over, .folders sav-button.over {
 }
 
 .tplpick {
+    /* all the templates in rows, as in SavDocuments and SavBooks (the chips above choose a category) */
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 9.4rem;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
     gap: .8rem;
-    overflow-x: auto;
-    padding: 4px 4px .7rem;
-    scroll-snap-type: x proximity;
-}
-
-.tplpick .tpl {
-    scroll-snap-align: center;
+    max-height: 46vh;
+    overflow: auto;
+    padding: 4px;
+    align-items: start;
 }
 
 .ratio {
@@ -1804,8 +1801,11 @@ html.so-bars-grouped body.ed #app {
 }
 
 .flabel {
-    font-size: .76rem;
-    color: var(--sav-color-text-muted);
+    /* the label of a field, as the one of SavComponents: 13px, semibold, the colour of the text */
+    font-size: var(--sav-font-size-sm, .8125rem);
+    font-weight: var(--sav-font-weight-semibold, 600);
+    line-height: 1.3;
+    color: var(--sav-color-text);
 }
 
 .prow {
@@ -2842,7 +2842,7 @@ body.spk { overflow: hidden; } body.spk #app { height: 100dvh; }
 .srow-t { flex: 1; min-width: 0; display: grid; gap: .15rem; } .srow-t small { color: var(--sav-color-text-muted); font-size: .84rem; } .srow-c { flex: none; max-width: 55%; display: flex; justify-content: flex-end; } .srow-c > sav-select, .srow-c > sav-input { width: 15rem; max-width: 100%; }
 .srow.wide { flex-direction: column; align-items: stretch; }
 @media (max-width: 700px) { .srow { flex-wrap: wrap; } .srow-c { max-width: 100%; width: 100%; justify-content: flex-start; } .srow-c > sav-select, .srow-c > sav-input { width: 100%; } }
-.localmain { max-width: 1240px; margin: 0 auto; padding: .6rem clamp(.8rem, 2vw, 1.6rem) 2rem; display: grid; gap: 1.2rem; } .localmain h2 { font-size: 1rem; margin: 0 0 .7rem; }
+.localmain { max-width: 1240px; margin: 0 auto; padding: .6rem clamp(.8rem, 2vw, 1.6rem) 2rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } .lview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-content: start; } .lview > .hhead { margin-bottom: 0; } .lview h2 { margin: 0 0 .7rem; } .localmain h2 { font-size: 1rem; margin: 0 0 .7rem; }
 .ebottom .modesw { margin-right: .4rem; }
 
 /* ------------------------------------------------------------ fixes: cards, simple mode, pages column, mode dialog, own grids */
@@ -2934,3 +2934,11 @@ body.spk { overflow: hidden; } body.spk #app { height: 100dvh; }
         min-width: 0;
     }
 }
+/* phones: the start row in two columns and the name next to the logo left out on the home, as in SavDocuments */
+@media (max-width: 900px) { .home .brand span { display: none; } }
+@media (max-width: 640px) { .qrow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* the general access of the share window, as in SavDocuments: two choices, the permission of the link, the link and Copy the link */
+.share .lr { align-items: center; flex-wrap: nowrap; } .share .lr > span { flex: 1; min-width: 0; } .share .lr > sav-select { flex: 0 0 13rem; width: 13rem; }
+.share .linkrow { border: 0; padding: 0; gap: .6rem; font-size: inherit; } .share .linkrow code { font-size: .84rem; }
+/* the names of the layouts in the panel on two lines rather than cut («Immagine a sinistra») */
+.lay > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }

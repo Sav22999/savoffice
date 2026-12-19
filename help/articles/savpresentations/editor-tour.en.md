@@ -59,10 +59,10 @@ The column of buttons on the far right opens one panel at a time; press it again
 
 | Button | Panel |
 |---|---|
+| [[icon:layout-template]] **Layouts** | the layouts, for a new slide or for this one (in simple mode: [[icon:grid-3x3]] **Grids**) |
 | [[shapes]] **Elements** | what you can add: texts, pictures, videos, charts, tables, lines, shapes, icons |
 | [[format]] | how the selected element looks (it opens by itself when you select one) |
 | [[icon:panel-top]] **Page** | name, background and transition of this slide |
-| [[icon:layout-template]] **Layouts** | the layouts, for a new slide or for this one (in simple mode: [[icon:grid-3x3]] **Grids**) |
 | [[icon:palette]] **Theme** | colours and typefaces of the whole presentation |
 | [[icon:images]] **Media** | free pictures and videos, and the ones you uploaded |
 | [[comments]] | comments of everybody |

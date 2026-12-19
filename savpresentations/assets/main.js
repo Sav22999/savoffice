@@ -65,8 +65,9 @@ async function route() {
     }
     if (q.get('speaker')) return show(import('./speaker.js'), 'speakerScreen', q.get('speaker'));
     if (q.get('d')) return show(import('./editor.js'), 'deckScreen', q.get('d'), q);
-    // presentations kept only in this browser: no account needed (a guest starts or opens one only for this visit)
-    if (q.get('p') === 'local') return show(import('./home.js'), 'localHome');
+    // presentations kept only in this browser: no account needed (a guest starts or opens one only for this visit); with an
+    // account it is a section of the home (homeScreen, ?p=local)
+    if (q.get('p') === 'local' && !(u && u.verified)) return show(import('./home.js'), 'localHome');
     if (q.get('l') || q.get('g')) return show(import('./editor.js'), 'deckScreen', '', q);
     // the page of the changes is open to everybody
     if (q.get('p') === 'changelog') return show(import('./changelog.js'), 'changelogScreen');

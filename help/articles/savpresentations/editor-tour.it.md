@@ -59,10 +59,10 @@ La colonna di pulsanti all’estrema destra apre un pannello alla volta; premilo
 
 | Pulsante | Pannello |
 |---|---|
+| [[icon:layout-template]] **Layout** | i layout, per una nuova slide o per questa (in modalità semplice: [[icon:grid-3x3]] **Griglie**) |
 | [[shapes]] **Elementi** | quello che puoi aggiungere: testi, immagini, video, grafici, tabelle, linee, forme, icone |
 | [[format]] | l’aspetto dell’elemento selezionato (si apre da solo quando ne selezioni uno) |
 | [[icon:panel-top]] **Pagina** | nome, sfondo e transizione di questa slide |
-| [[icon:layout-template]] **Layout** | i layout, per una nuova slide o per questa (in modalità semplice: [[icon:grid-3x3]] **Griglie**) |
 | [[icon:palette]] **Tema** | colori e caratteri di tutta la presentazione |
 | [[icon:images]] **Media** | immagini e video liberi, e quelli che hai caricato |
 | [[comments]] | i commenti di tutti |

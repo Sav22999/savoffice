@@ -63,10 +63,12 @@ export async function shareDialog(uid, title, ed = null, o = {}) {
                 if (body.isConnected) await load();
             }, {variant: 'neutral', icon: 'user'});
         };
-        // who else: one choice (nobody, or anyone with the link with a permission)
-        const general = s.access === 'link' ? 'link-' + s.linkRole : 'private';
-        const access = h('sav-select', { 'sheet-on-mobile': true, value: general, class: 'grow', disabled: !owner, 'aria-label': t('general_access'), onchange: (e) => { const [a, r] = e.target.value.split('-'); run('share.access', {access: a, role: r || s.linkRole}, t('saved')); }},
-            h('option', {value: 'private'}, t('access_only_people')), ...ROLES.map((r) => h('option', {value: 'link-' + r}, t('access_link_' + r))));
+        // who else, as in SavDocuments: only the people added, or anyone with the link (then with which permission)
+        const access = h('sav-radio-group', {value: s.access === 'link' ? 'link' : 'private', class: 'access', disabled: !owner || null, 'aria-label': t('general_access')},
+            h('sav-radio', {value: 'private'}, h('span.acc', icon('lock'), h('span', h('b', t('access_only_people')), h('small', t('access_only_people_t'))))),
+            h('sav-radio', {value: 'link'}, h('span.acc', icon('globe'), h('span', h('b', t('access_link')), h('small', t('access_link_t'))))));
+        access.addEventListener('change', () => run('share.access', {access: access.value, role: s.linkRole || 'viewer'}, t('saved')));
+        const linkRole = roleSelect(ROLES.includes(s.linkRole) ? s.linkRole : 'viewer', (v) => run('share.access', {access: 'link', role: v}, t('saved')), {size: 'md', disabled: !owner || null, 'aria-label': t('anyone_can')});
         // what who only looks can do: settings of the presentation, changed from the editor
         const viewers = ed?.deck.canEdit && h('div.vsw', ...[['comments', 'opt_comments'], ['download', 'opt_download'], ['copy', 'opt_copy']].map(([k, l]) => h('sav-switch', {checked: ed.deck.meta.opts[k] !== false, onchange: (e) => ed.deck.do({k: 'deck.set', p: {opts: {[k]: e.target.checked}}})}, t(l))));
         // links that work once: as many as needed, each with a name, a permission and a duration
@@ -86,8 +88,8 @@ export async function shareDialog(uid, title, ed = null, o = {}) {
             h('div.people', person({...s.owner, owner: 1}), ...s.members.map((m) => person(m)), ...s.invites.map((m) => person(m, true)), ...(s.plans || []).map((m) => person(m, true))),
             L.help(),
             sep(),
-            h('section', h('h3', t('general_access')), h('div.row.acc2', h('span.accic', icon(s.access === 'link' ? 'globe' : 'lock')), access), h('p.muted', t(s.access === 'link' ? 'access_link_t' : 'access_only_people_t')),
-                btn(t('copy_link'), () => copyText(deckUrl(uid)), {icon: 'link', appearance: 'outline', variant: 'neutral', block: true})),
+            h('section', h('h3', t('general_access')), access, s.access === 'link' ? h('div.prow.lr', h('span', t('anyone_can')), linkRole) : null,
+                h('div.linkrow', h('code', deckUrl(uid)), btn(t('copy_link'), () => copyText(deckUrl(uid)), {icon: 'link', size: 'sm', appearance: 'outline', variant: 'neutral'}))),
             viewers && sep(), viewers && h('section', h('h3', t('viewers')), viewers),
             ed && owner && sep(), ed && owner && h('section', h('div.row', h('div.grow', h('h3', t('page_rules')), h('p.muted', t('page_rules_share_t'))), btn(t('manage'), () => import('./pages.js').then((m) => m.pageRulesDialog(ed)), {size: 'sm', icon: 'key-round', appearance: 'outline', variant: 'neutral'}))),
             owner && sep(),

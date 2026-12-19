@@ -29,9 +29,9 @@ A chi ha **Scrittura** puoi dare un limite di tempo: premi **Scrittura senza sca
 Una sola scelta per tutti gli altri:
 
 - **Solo le persone aggiunte**: nessun altro può aprirla;
-- **Chi ha il link può vedere**, **commentare** o **modificare**: per vederla non serve un account.
+- **Chiunque abbia il link**: per vederla non serve un account. Sotto, **Chi ha il link può** sceglie **Sola lettura**, **Commento** o **Scrittura**.
 
-[[copy-link]] copia l’indirizzo della presentazione. Le nuove presentazioni partono come scegli in [[menu:Impostazioni > Condivisione]].
+Sotto la scelta leggi l’indirizzo della presentazione; [[copy-link]] lo copia. Le nuove presentazioni partono come scegli in [[menu:Impostazioni > Condivisione]].
 
 ## Cosa può fare chi guarda
 

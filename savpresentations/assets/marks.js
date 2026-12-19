@@ -155,7 +155,7 @@ export function createMarks(ed) {
     const head = (title, kind) => h('div.phead2', h('sav-chip-group', {
         required: true,
         value: filter,
-        label: title,
+        'aria-label': title, // not shown: the heading of the panel already says it
         onchange: (e) => {
             filter = e.detail?.value ?? e.target.value;
             ed.refreshMarks();

@@ -29,9 +29,9 @@ Who has **Write** can be given a time limit: press **Writes with no end** under 
 One choice for everybody else:
 
 - **Only the people added**: nobody else can open it;
-- **Anyone with the link can view**, **comment** or **edit**: no account is needed to view it.
+- **Anyone with the link**: no account is needed to view it. Under it, **Anyone with the link can** chooses **Read only**, **Comment** or **Write**.
 
-[[copy-link]] copies the address of the presentation. New presentations start as you choose in [[menu:Settings > Sharing]].
+Under the choice you read the address of the presentation; [[copy-link]] copies it. New presentations start as you choose in [[menu:Settings > Sharing]].
 
 ## What viewers can do
 

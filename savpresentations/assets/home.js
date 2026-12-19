@@ -102,7 +102,7 @@ const metaCtx = (c) => context({format: c.format, theme: {colors: {}, fonts: {},
 
 export async function homeScreen(app, q) {
     document.body.classList.add('home');
-    let data, view = q.get('v') || 'recent', folder = +(q.get('f') || 0), mode = userSetting('view', 'grid'),
+    let data, view = q.get('p') === 'local' ? 'local' : q.get('v') || 'recent', folder = +(q.get('f') || 0), mode = userSetting('view', 'grid'),
         search = '', sort = 'updated';
     const main = h('main.hmain'), side = h('nav.hside', {'aria-label': t('home')});
     let bnavEl = null; // the bar at the bottom (phones and tablets), drawn again with the side
@@ -154,7 +154,7 @@ export async function homeScreen(app, q) {
     const me = {load, gone: (id) => { if (folder !== id) return; const p = data.folders.find((x) => x.id === id)?.parent || 0; set(p ? 'folder' : 'recent', p); }};
     current = me;
     undoSetup({toast: undoToast, fail: oops});
-    if (!window.__soUndoKeys) { window.__soUndoKeys = true; undoKeys(() => !!document.querySelector('.hmain:not(.localmain) > .hhead')); }
+    if (!window.__soUndoKeys) { window.__soUndoKeys = true; undoKeys(() => !!document.querySelector('.hmain:not(.localmain):not(.lview) > .hhead')); }
     const folderName = (id) => (id ? data.folders.find((x) => x.id === id)?.name || t('folder') : t('my_decks'));
     /** A presentation moved to a folder (0: out of any folder); taken back to where it was. */
     async function moveDeck(d, to) {
@@ -171,7 +171,7 @@ export async function homeScreen(app, q) {
     const set = (v, f = 0) => {
         view = v;
         folder = f;
-        history.replaceState(null, '', v === 'recent' ? './' : `?v=${v}${f ? '&f=' + f : ''}`);
+        history.replaceState(null, '', v === 'recent' ? './' : v === 'local' ? '?p=local' : `?v=${v}${f ? '&f=' + f : ''}`);
         draw();
     };
 
@@ -220,7 +220,7 @@ export async function homeScreen(app, q) {
         menu.addEventListener('sav-select', (e) => {
             const v = e.detail.value;
             if (v == null) return;
-            if (v === 'local') go('?p=local'); else set(v);
+            set(v);
         });
         const tree = h('sav-tree', {label: t('folders'), selectable: true}, ...branch(null));
         // phones and tablets: the pinned sections, then the folders, in the bar at the bottom of SavOffice; the others under
@@ -228,7 +228,7 @@ export async function homeScreen(app, q) {
         const b = HOME ? HOME.bar('savpresentations', defs) : {defs, max: 5};
         const nb = window.SavOffice?.bottomNav?.({
             label: t('home'), current: view === 'folder' ? 'f' + folder : view, max: b.max,
-            items: [...b.defs.map((d) => ({value: d.id, icon: d.icon, label: d.label, run: () => (d.v === 'local' ? go('?p=local') : set(d.v))})),
+            items: [...b.defs.map((d) => ({value: d.id, icon: d.icon, label: d.label, run: () => set(d.v)})),
                 ...data.folders.filter((f) => !f.parent).map((f) => ({value: 'f' + f.id, icon: 'folder', label: f.name, run: () => set('folder', f.id)}))],
         });
         if (nb) { if (bnavEl?.isConnected) bnavEl.replaceWith(nb); else app.append(nb); bnavEl = nb; }
@@ -300,10 +300,13 @@ export async function homeScreen(app, q) {
         const cmd = (icon, label, run, description) => ({icon, label, run, description});
         window.SavOffice?.commands([
             {label: t('new'), items: [cmd('plus', t('new_deck'), () => newDialog(folder, data)), ...TEMPLATES.map((x) => cmd('presentation', tplName(x), () => newDialog(0, data, x), t('tc_' + x.cat))), cmd('file-up', t('open_file'), async () => { const [file] = await pickFile('.savpre,.pptx,.ppt,.odp,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint,application/vnd.oasis.opendocument.presentation'); if (file) openFile(file, folder); })]},
-            {label: t('home'), items: defs.map((d) => cmd(d.icon, d.label, () => (d.v === 'local' ? go('?p=local') : set(d.v)))).concat(data.folders.map((f) => cmd('folder', f.name, () => set('folder', f.id), t('folders'))))},
+            {label: t('home'), items: defs.map((d) => cmd(d.icon, d.label, () => set(d.v))).concat(data.folders.map((f) => cmd('folder', f.name, () => set('folder', f.id), t('folders'))))},
             {label: t('recent'), items: (LS ? (l) => LS.out(l, uidOf) : (l) => l)([...data.decks.filter((d) => d.status === 'active'), ...data.shared]).slice(0, 80).map((d) => cmd('presentation', d.title, () => go('?d=' + d.uid), d.owner || ''))},
             {label: 'SavPresentations', items: [cmd('settings', t('settings'), () => go('?p=settings')), state.user?.master ? cmd('shield', t('admin'), () => go('?p=admin')) : null, cmd('sparkles', t('changelog'), () => go('?p=changelog')), cmd('log-out', t('sign_out'), () => logout())].filter(Boolean)},
         ]);
+        // «On this device»: a section of the home like the others (its side menu and bottom bar stay)
+        main.classList.toggle('lview', view === 'local');
+        if (view === 'local') { document.title = t('local_title') + ' – SavPresentations'; localView(main).catch(oops); return; }
         const f = data.folders.find((x) => x.id === folder);
         let list = view === 'latest' ? latest() : view === 'shared' ? data.shared : view === 'starred' ? [...data.decks, ...data.shared].filter((d) => d.status === 'active' && stars().has(d.uid)) : view === 'trash' ? data.decks.filter((d) => d.status === 'trashed') : view === 'templates' ? data.decks.filter((d) => d.template && d.status !== 'trashed') : data.decks.filter((d) => d.status !== 'trashed' && !d.template && (search ? true : view === 'folder' ? d.folder === folder : true));
         if (search) list = [...(view === 'trash' ? list : [...list, ...(view === 'recent' ? data.shared : [])])].filter((d) => (d.title + ' ' + d.owner).toLowerCase().includes(search));
@@ -359,9 +362,10 @@ export async function homeScreen(app, q) {
         }, {icon: 'file-up', appearance: 'outline', variant: 'neutral', size: 'sm'}));
         const body = [];
         if (state.offline) body.push(h('sav-alert.offbar', {variant: 'warning', heading: t('offline_title_s')}, t('offline_bar')));
-        if (view === 'recent' && !search && !LS?.only()) body.push(h('sav-card.quick', {appearance: 'elevated'}, h('div.qhead', h('h2', t('start_new')), btn(t('all_templates'), () => set('templates'), {
+        if (view === 'recent' && !search && !LS?.only()) body.push(h('sav-card.quick', {appearance: 'elevated'}, h('div.qhead', h('h2', t('start_new')), btn(t('all_templates'), () => newDialog(folder || 0, data), {
             size: 'sm',
             appearance: 'ghost',
+            variant: 'neutral',
             'icon-end': 'arrow-right'
         })), h('div.qrow', ...['blank', 'launch', 'talk', 'business', 'portfolio', 'lesson', 'event', 'cards'].slice(0, mobile() ? 6 : 8).map((id) => TEMPLATES.find((x) => x.id === id)).map((x) => tplCard(x, () => newDialog(0, data, x))))));
         if (view === 'templates') body.push(...TPL_CATS.flatMap((c) => [h('h2', t('tc_' + c)), h('div.grid.tpls', ...TEMPLATES.filter((x) => x.cat === c).map((x) => tplCard(x, () => newDialog(0, data, x))))]), h('h2', t('my_templates')), !list.length && h('p.muted', t('my_templates_hint')));
@@ -630,6 +634,8 @@ export async function newDialog(folder, data, tpl = TEMPLATES[0]) {
     let chosen = tpl;
     const cards = [];
     const mark = () => cards.forEach(([c, x]) => c.classList.toggle('on', x === chosen));
+    // «All templates» opens this window too: the templates by category (chips), as in SavDocuments and SavBooks
+    const cat = h('sav-chip-group', {label: t('templates'), required: true, value: 'all'}, h('sav-chip', {value: 'all', selected: true}, t('all')), mine.length ? h('sav-chip', {value: 'mine'}, t('my_templates')) : null, ...TPL_CATS.map((c) => h('sav-chip', {value: c}, t('tc_' + c))));
     const row = h('div.tplpick', ...TEMPLATES.map((x) => {
         const c = tplCard(x, () => {
             chosen = x;
@@ -639,16 +645,18 @@ export async function newDialog(folder, data, tpl = TEMPLATES[0]) {
                 formats.value = x.format;
             }
         });
+        c.dataset.c = x.id === 'blank' ? 'all' : x.cat;
         cards.push([c, x]);
         return c;
     }), ...mine.map((d) => {
         const c = tile(d.title, () => {
             chosen = d;
             mark();
-        }, {class: 'tpl'}, h('div.tthumb', fluidThumb(fixSlide(d.first), metaCtx(d))), h('span', d.title));
+        }, {class: 'tpl', 'data-c': 'mine'}, h('div.tthumb', fluidThumb(fixSlide(d.first), metaCtx(d))), h('span', d.title));
         cards.push([c, d]);
         return c;
     }));
+    cat.addEventListener('change', (e) => { const v = e.detail?.value || cat.value || 'all'; for (const c of row.children) c.hidden = v !== 'all' && c.dataset.c !== v && c.dataset.c !== 'all'; });
     mark();
     let dlg;
     const create = async () => {
@@ -680,7 +688,7 @@ export async function newDialog(folder, data, tpl = TEMPLATES[0]) {
             }
         }
     });
-    const body = h('div.newdlg', h('div.two', name, sel), h('label.lbl', t('template')), row, formats);
+    const body = h('div.newdlg', h('div.two', name, sel), cat, row, formats);
     const p = dialog(t('new_deck'), body, [[t('cancel'), null, {
         appearance: 'outline',
         variant: 'neutral'
@@ -715,10 +723,15 @@ export function formatPicker(value, onpick) {
 /** The list of the presentations kept in this browser: for whoever has no account, or no connection. */
 export async function localHome(app) {
     document.body.classList.add('home');
-    const L = await import('./local.js');
     document.title = t('local_title') + ' – SavPresentations';
     const main = h('main.hmain.localmain');
     app.append(h('header.htop', brand(), h('div.spacer'), state.user ? userMenu() : btn(t('sign_in'), () => go('?signin=login'), {appearance: 'outline', variant: 'neutral'})), main, credit());
+    await localView(main);
+}
+
+/** The presentations kept in this browser, drawn in main: on its own page without an account, a section of the home with one. */
+async function localView(main) {
+    const L = await import('./local.js');
     const create = async (x) => { const {meta, slides} = fromTemplate(x, {theme: userSetting('theme') || undefined, format: userSetting('format') || undefined}), id = L.newId(); if (!state.user) return guestNew(meta, slides, x.id === 'blank' ? t('untitled') : tplName(x)); /* a guest: only for this visit */ await L.local.save({id, title: x.id === 'blank' ? t('untitled') : tplName(x), meta, slides, created: new Date().toISOString()}); go('?l=' + id); };
     async function draw() {
         const list = await L.local.list();
@@ -744,7 +757,7 @@ export async function localHome(app) {
             // a guest: what is started or opened here lives only while the page is open (SavOffice.guest); the presentations
             // kept in this browser before (by the old mode without an account) are still listed
             state.user ? h('sav-alert', {variant: 'neutral', icon: 'hard-drive'}, t('local_intro')) : h('sav-alert', {variant: 'neutral', icon: 'cloud-off'}, t('guest_text2')),
-            h('sav-card.quick', {appearance: 'elevated'}, h('div.qhead', h('h2', t('start_new'))), h('div.qrow', ...['blank', 'launch', 'talk', 'business', 'portfolio', 'lesson', 'event', 'cards'].map((id) => TEMPLATES.find((x) => x.id === id)).filter(Boolean).map((x) => tplCard(x, () => create(x).catch(oops))))),
+            h('sav-card.quick', {appearance: 'elevated'}, h('div.qhead', h('h2', t('start_new'))), h('div.qrow', ...['blank', 'launch', 'talk', 'business', 'portfolio', 'lesson', 'event', 'cards'].slice(0, mobile() ? 6 : 8).map((id) => TEMPLATES.find((x) => x.id === id)).filter(Boolean).map((x) => tplCard(x, () => create(x).catch(oops))))),
             list.length ? h('div', h('h2', state.user ? t('recent') : t('local_title')), h('div.grid', ...list.map(card))) : state.user ? h('sav-empty-state', {heading: t('local_none'), text: t('local_none_t'), icon: 'hard-drive'}) : '');
     }
     await draw();
@@ -763,7 +776,7 @@ export function guestStart() {
         guestNew(meta, slides, x.id === 'blank' ? t('untitled') : tplName(x)).catch(oops);
     };
     const row = h('div.tplpick', ...['blank', 'launch', 'talk', 'business', 'portfolio', 'lesson', 'event', 'cards'].map((id) => TEMPLATES.find((x) => x.id === id)).filter(Boolean).map((x) => tplCard(x, () => pick(x))));
-    return dialog(t('guest_title'), h('div.gstart', h('p.dlg-text', t('guest_text')), h('label.lbl', t('guest_new')), row, h('p.muted.gnote', t('guest_text2'))),
+    return dialog(t('guest_title'), h('div.gstart', h('p.dlg-text', t('guest_text')), h('label.flabel', t('guest_new')), row, h('p.muted.gnote', t('guest_text2'))),
         [[t('cancel'), null, {appearance: 'outline', variant: 'neutral'}], [t('guest_open'), () => { guestOpen(); }, {icon: 'file-up'}]], {width: '44rem', ref: (d) => (dlg = d)});
 }
 /** A guest opens a presentation of the device (PowerPoint, OpenDocument, .savpre). */
