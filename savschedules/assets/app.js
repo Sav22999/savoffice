@@ -63,7 +63,7 @@ async function route() {
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     // the administration of SavSchedules is in SavOffice Admin (../admin/settings/): the menu item and old links go there
     if (a === 'admin' && S.user.master) { location.replace(`../admin/settings/${getLang() === 'it' ? '?lang=it' : ''}#/savschedules`); return; }
-    if (a === 'new' || a === 'e') { const { editor } = await import('./editor.js'); const x = await editor(root, a === 'new' ? null : b, a === 'new' ? b : null); if (n === turn) leave = x; return; }
+    if (a === 'new' || a === 'e') { const { editor } = await import('./editor.js'); const x = await editor(root, a === 'new' ? null : b, a === 'new' ? b : null); if (n === turn) leave = x; else x?.(); return; }
     if (a === 'r' && b) { const { results } = await import('./results.js'); const x = await results(root, b); if (n === turn) leave = x; return; }
     const { home } = await import('./home.js');
     const x = await home(root, a);

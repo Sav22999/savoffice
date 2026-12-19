@@ -115,12 +115,16 @@ export async function home(root, view = '') {
   // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
   const LS = window.SavOffice?.lists?.('savschedules', () => { if (main.isConnected) draw(); });
   const into = (s, items) => (LS && !s.deleted ? LS.into(items, s.id, s.title) : items);
+  // the star of a schedule, the same for the button of its card and the entry of its menu
+  async function setStar(s, on, wait = 0) { s.starred = on; try { await api('sch.star', { id: s.id, on }); } catch (x) { s.starred = !on; fail(x); } setTimeout(reload, wait); }
   function menuOf(s) {
     const url = publicUrl(s.id);
     if (s.deleted) return [['rotate-ccw', t('restore'), async () => { await api('sch.restore', { id: s.id }); reload(); }], '-', ['trash-2', t('delete_forever'), async () => { if (await confirm(t('delete_forever'), t('delete_forever_t'), t('delete'))) { await api('sch.delete', { id: s.id }); reload(); } }, { danger: true }]];
     return [['chart-column', t('see_answers'), () => go('#/r/' + s.id)], ['pencil', t('edit'), () => go('#/e/' + s.id)], ['external-link', t('open_as_guest'), () => window.open(url, '_blank', 'noopener')], ['link', t('copy_link'), () => copyText(url, t('link_copied'))], '-',
       [s.status === 'open' ? 'lock' : 'lock-open', t(s.status === 'open' ? 'close_sch' : 'reopen'), async () => { await api('sch.status', { id: s.id, open: s.status !== 'open' }); reload(); }, { disabled: s.status === 'suspended' }],
       ['copy-plus', t('duplicate'), async () => { const n = await ask(t('duplicate'), t('title_l'), t('copy_of', { t: s.title }), t('create')); if (n) { const r = await api('sch.duplicate', { id: s.id, title: n }); go('#/e/' + r.id); } }],
+      // the star of the card, also from the menu (as in SavDocuments)
+      ['star' + (s.starred ? '-off' : ''), t(s.starred ? 'unstar' : 'star'), () => setStar(s, !s.starred)],
       ['download', t('download_savsch'), async () => { const x = (await api('sch.get', undefined, { id: s.id })).schedule; download(await toSavsch(x), fileName(x.title, 'savsch')); }], '-',
       ['trash', t('to_trash'), async () => { await api('sch.trash', { id: s.id }); toast(t('trashed'), 'neutral'); reload(); }, { danger: true }]];
   }
@@ -139,7 +143,7 @@ export async function home(root, view = '') {
     more?.addEventListener('click', (e) => e.stopPropagation());
     // the favourite button of SavComponents, as in SavDocuments and SavPresentations: the star fills when it is on
     const star = own && !s.deleted ? h('sav-favourite-button.starb', { icon: 'star', appearance: 'ghost', size: 'sm', label: t('starred'), pressed: !!s.starred, class: s.starred ? 'on' : '', onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() }) : null;
-    star?.addEventListener('change', async (e) => { const on = !!e.detail?.pressed; star.classList.toggle('on', on); try { await api('sch.star', { id: s.id, on }); } catch (x) { fail(x); } setTimeout(reload, 300); });
+    star?.addEventListener('change', (e) => { const on = !!e.detail?.pressed; star.classList.toggle('on', on); setStar(s, on, 300); });
     const open = () => go(own ? (s.deleted ? '#/trash' : '#/r/' + s.id) : '#/s/' + s.id);
     const c = tile(s.title, open, { class: 'card' + (s.deleted ? ' away' : '') }, own ? thumb(s) : h('div.cthumb.guest', { style: tintStyle(s.color) }, icon(KINDS[s.kind].icon), h('span', t('you_answered'))), badges(s), h('div.cinfo', h('div', h('b', s.title), h('small', meta)), star, more));
     // one answered by this account has no ⋮: its right click (a long press) opens it or copies its link (SavOffice.context)

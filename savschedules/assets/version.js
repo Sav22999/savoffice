@@ -1,7 +1,14 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.20';
+export const VERSION = '1.5.21';
 
 export const CHANGES = [
+  {
+    v: '1.5.21', date: '2026-12-19', items: [
+      ['⌘S / Ctrl+S saves the schedule at once, a new one too (also in ⌘J and among the shortcuts), instead of opening «Save page» of the browser', '⌘S / Ctrl+S salva subito la pianificazione, anche una nuova (anche in ⌘J e tra le scorciatoie), invece di aprire «Salva pagina» del browser'],
+      ['Star / Unstar in the ⋮ menu of a schedule (and with a right click)', 'Aggiungi ai preferiti / Togli dai preferiti nel menu ⋮ di una pianificazione (e con il clic destro)'],
+      ['The app also starts without a connection the first time after an update', 'L’app parte anche senza connessione la prima volta dopo un aggiornamento'],
+    ],
+  },
   {
     v: '1.5.20', date: '2026-12-19', items: [
       ['A link of another app can open a new schedule with its title and description written (SavClasses: the parent-teacher interviews of a class)', 'Un link di un’altra app può aprire una nuova pianificazione con titolo e descrizione già scritti (SavClasses: i colloqui con i genitori di una classe)'],

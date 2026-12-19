@@ -74,6 +74,10 @@ export async function editor(root, pid, start) {
     if (edits && !gone) { clearTimeout(timer); timer = setTimeout(save, 900); }
   }
   const flush = async () => { clearTimeout(timer); if (edits || !s.id) await save(); };
+  // ⌘S / Ctrl+S: the schedule saves as one works, so the keys save at once instead of opening the browser's «Save page»
+  // (as SavDocuments and SavScores), also while writing in a field; with nothing left to save they just say «Saved»
+  const saveNow = () => { if (edits || !s.id) flush(); else if (!saving && status.dataset.s !== 'error') setStatus('saved'); };
+  const onSaveKey = (e) => { if (gone || !(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 's') return; e.preventDefault(); saveNow(); };
 
   // ------------------------------------------------------------------ frame
   const title = h('sav-input.dtitle', { value: s.title, placeholder: t(untitled), maxlength: 160, size: 'sm', 'aria-label': t('title_l'), spellcheck: 'false' });
@@ -386,7 +390,7 @@ export async function editor(root, pid, start) {
   if (named) changed();
   // the search of actions (⌘J / Ctrl+J): the panels, then what the bar and its menu do (again once a new schedule is saved)
   setCmds = () => commands([t('panels'), TABS.map(([k, ic, label]) => [ic, label(), () => { tab = k; drawSide(); }])],
-    [t('more'), [['user-plus', t('share'), async () => { await flush(); if (!s.options.length) toast(t('add_first'), 'warning'); shareDialog({ ...s, settings: set }); }], ['eye', t('preview'), async () => { await flush(); if (s.id) window.open('#/s/' + s.id, '_blank', 'noopener'); }],
+    [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ['user-plus', t('share'), async () => { await flush(); if (!s.options.length) toast(t('add_first'), 'warning'); shareDialog({ ...s, settings: set }); }], ['eye', t('preview'), async () => { await flush(); if (s.id) window.open('#/s/' + s.id, '_blank', 'noopener'); }],
       ['wand-sparkles', t('series'), () => seriesDialog()], ['calendar-range', t('week'), () => { view = 'week'; drawCal(); }], ['calendar-days', t('month'), () => { view = 'month'; drawCal(); }], ...moreItems().filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn])]]);
   setCmds();
   document.title = (s.title || t('k_' + s.kind)) + ' – SavSchedules';
@@ -395,5 +399,6 @@ export async function editor(root, pid, start) {
   addEventListener('resize', onResize);
   const beforeUnload = (e) => { if (edits || saving) { e.preventDefault(); e.returnValue = ''; } };
   addEventListener('beforeunload', beforeUnload);
-  return () => { gone = true; removeEventListener('resize', onResize); removeEventListener('beforeunload', beforeUnload); if (edits) { clearTimeout(timer); save(); } };
+  addEventListener('keydown', onSaveKey);
+  return () => { gone = true; removeEventListener('resize', onResize); removeEventListener('beforeunload', beforeUnload); removeEventListener('keydown', onSaveKey); if (edits) { clearTimeout(timer); save(); } };
 }
