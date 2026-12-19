@@ -12,6 +12,8 @@ keywords: vault, safe, encrypted, encryption, PIN, private, hidden, private phot
 
 If you do not have a Vault yet, open [[icon:lock|Vault]] and press **Create the Vault**: choose a PIN of 6 or 8 digits and keep the recovery password, shown only once. It is the Vault of all of SavOffice: the same PIN opens the Vault of [SavDrive](help:savdrive/vault), the codes of [SavAuthenticator](help:savauthenticator/vault-pin) and the mailboxes of [SavMail](help:savmail/security-and-devices).
 
+![The Create the Vault window](img:savphotos/vault-create "The window to create the SavOffice Vault: the length and the PIN")
+
 ## Unlock and lock
 
 1. Open [[icon:lock|Vault]] in the side menu (on a phone, under **More**).

@@ -22,3 +22,4 @@
 - kinds-page: The Kinds page: The side menu › Kinds, a card for each kind (asked by animals-kinds)
 - memories-page: The Memories page: The side menu › Memories, the memories by kind (asked by memories)
 - settings: The settings: Account menu › Settings › Photos, with the tabs on the left (asked by settings)
+- vault-create: The Create the Vault window: Vault › Create the Vault (without a Vault yet): the window with the length of the PIN, the PIN twice and Remember for 30 minutes (asked by vault)

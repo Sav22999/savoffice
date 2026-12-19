@@ -12,6 +12,8 @@ Gli **album nel Vault** stanno nella sezione **Vault** e sono cifrati nel tuo br
 
 Se non hai ancora un Vault, apri [[icon:lock|Vault]] e premi **Crea il Vault**: scegli un PIN di 6 o 8 cifre e conserva la password di ripristino, mostrata una sola volta. È il Vault di tutto SavOffice: lo stesso PIN apre il Vault di [SavDrive](help:savdrive/vault), i codici di [SavAuthenticator](help:savauthenticator/vault-pin) e le caselle di [SavMail](help:savmail/security-and-devices).
 
+![La finestra Crea il Vault](img:savphotos/vault-create "La finestra per creare il Vault di SavOffice: la lunghezza e il PIN")
+
 ## Sbloccare e bloccare
 
 1. Apri [[icon:lock|Vault]] nel menu laterale (sul telefono, sotto **Altro**).
