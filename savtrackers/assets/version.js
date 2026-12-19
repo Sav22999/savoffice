@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.8';
+export const VERSION = '0.1.9';
 
 export const CHANGES = [
+  {
+    v: '0.1.9', date: '2026-12-19', items: [
+      ['The label of the presentation page says In prova in Italian too', 'L’etichetta della pagina di presentazione dice In prova anche in italiano'],
+    ],
+  },
   {
     v: '0.1.8', date: '2026-12-19', items: [
       ['Duplicate has the same icon as in the other apps', 'Duplica ha la stessa icona delle altre app'],

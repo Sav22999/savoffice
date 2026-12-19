@@ -86,7 +86,7 @@ const T = {
   icon: ["Icon","Icona"],
   nothing_found: ["Nothing found","Nessun risultato"],
   print: ["Print","Stampa"],
-  land_kicker: ["SavOffice · In testing","SavOffice · In testing"],
+  land_kicker: ["SavOffice · In testing","SavOffice · In prova"],
   land_title: ["Track what matters to you, your way.","Tieni traccia di ciò che conta, a modo tuo."],
   land_text: ["Trips day by day with places, effort and GPS tracks, recipes with steps and timers, films and series: start from a template or build your own tracker, with the fields it needs.","Viaggi giorno per giorno con luoghi, fatica e tracce GPS, ricette con passaggi e timer, film e serie: parti da un modello o costruisci il tuo tracker, con i campi che servono."],
   l_cta: ["Start for free","Inizia gratis"],
