@@ -11,7 +11,7 @@ The details panel shows everything about what you choose.
 ## Open it
 
 - Press [[details]] in the head of the folder: the panel opens on the right and stays open (also the next time) until you close it.
-- Or choose [[icon:info|Information]] in the [[more]] menu of a file or folder.
+- Or choose [[details]] in the [[more]] menu of a file or folder.
 - On phones the details open as a window.
 
 ![The details panel](img:savdrive/details-panel "The details of a photo")

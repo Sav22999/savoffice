@@ -147,7 +147,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
   // ---------------------------------------------------------------- first time: a PIN (and the recovery password, shown once)
 
   function setupView() {
-    commands([t('places'), [['hard-drive', t('my_drive'), '#/'], ['trash-2', t('trash'), '#/trash']]]);
+    commands([t('places'), [['hard-drive', t('my_drive'), '#/'], ['trash', t('trash'), '#/trash']]]);
     put(head, h('h1', t('vault')), h('span.grow'));
     let digits = 6;
     const pin = pinField(t('vault_pin'), digits), again = pinField(t('vault_pin_again'), digits);
@@ -194,7 +194,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
     redraw();
   }
   function unlockView() {
-    commands([t('places'), [['hard-drive', t('my_drive'), '#/'], ['trash-2', t('trash'), '#/trash']]]);
+    commands([t('places'), [['hard-drive', t('my_drive'), '#/'], ['trash', t('trash'), '#/trash']]]);
     put(head, h('h1', t('vault')), h('span.grow'), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, icon('lock'), t('vault_locked')));
     // a wrong PIN: a new empty field takes the place of the old one
     const fresh = () => { const f = pinField(t('vault_pin'), digitsOf()); f.addEventListener('sav-complete', () => go2.click()); return f; }; // the last digit opens it, as a code does
@@ -411,7 +411,8 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
 
   function title() {
     const crumbs = [{ id: null, name: t('vault') }, ...pathOf(folder).map((x) => ({ id: x.id, name: x.name }))];
-    const bc = h('sav-breadcrumb.crumbs', { label: t('path') }, crumbs.map((c, i) => { const x = h('sav-breadcrumb-item', { href: i === crumbs.length - 1 ? null : c.id ? '#/vault/' + c.id : '#/vault' }, c.name); if (i < crumbs.length - 1) dropTarget(x, () => c.id); return x; }));
+    // the Vault itself: its name as the title, as My drive; inside a folder, the path
+    const bc = crumbs.length === 1 ? h('h1', t('vault')) : h('sav-breadcrumb.crumbs', { label: t('path') }, crumbs.map((c, i) => { const x = h('sav-breadcrumb-item', { href: i === crumbs.length - 1 ? null : c.id ? '#/vault/' + c.id : '#/vault' }, c.name); if (i < crumbs.length - 1) dropTarget(x, () => c.id); return x; }));
     return h('div.crumbwrap', bc, h('sav-badge.lvl.venc', { variant: 'success', appearance: 'soft', pill: true, title: t('vault_enc_t') }, icon('lock'), t('vault_enc_badge')));
   }
   function draw() {
@@ -420,7 +421,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
     setCommands(list);
     if (sel.size) {
       const chosen = [...sel].map((id) => nodes.get(id)).filter(Boolean);
-      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); draw(); }), h('b', t('n_selected', { n: sel.size })), h('span.grow'),
+      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); draw(); }), h('b', t(sel.size === 1 ? 'n_selected_1' : 'n_selected', { n: sel.size })), h('span.grow'),
         iconBtn('download', t('download'), () => (chosen.length === 1 && chosen[0].kind === 'file' ? download(chosen[0]) : downloadZip(chosen, (pathOf(folder).pop()?.name || t('vault')) + '.zip'))),
         iconBtn('folder-input', t('move'), () => moveDialog([...sel])), iconBtn('trash-2', t('delete_forever'), () => destroy([...sel]))));
     } else {
@@ -442,7 +443,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
     () => ['name', 'updated', 'size'].map((k) => ['', t('sort_' + k), () => { setPrefs({ sort: k }).catch(() => {}); draw(); }, { check: (prefs().sort || 'name') === k }]), { placement: 'bottom-end', label: t('sort') });
   function setCommands(list) {
     commands([t('vault'), [['folder-plus', t('new_folder'), () => newFolder()], ['upload', t('upload_files'), upFiles], ['folder-up', t('upload_folder'), upDir], ['lock', t('vault_lock'), () => lockNow()]]],
-      [t('places'), [['hard-drive', t('my_drive'), '#/'], ['clock', t('recent'), '#/recent'], ['trash-2', t('trash'), '#/trash']]],
+      [t('places'), [['hard-drive', t('my_drive'), '#/'], ['clock', t('recent'), '#/recent'], ['trash', t('trash'), '#/trash']]],
       list.length ? [t('in_here'), list.slice(0, 60).map((x) => [x.kind === 'folder' ? 'folder' : kindOf(x).ic, x.name, () => openItem(x), null, x.kind === 'folder' ? t('folder_l') : bytes(x.size)])] : null);
   }
 
@@ -673,9 +674,9 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
     // more than one chosen (and the pointer on one of them, or on the empty space): what the bar of the selection does
     if (sel.size > 1 && (!x || sel.has(x.id))) {
       const chosen = [...sel].map((id) => nodes.get(id)).filter(Boolean);
-      return ctxAt(e.clientX, e.clientY, [{ head: t('n_selected', { n: sel.size }) }, ['folder-input', t('move'), () => moveDialog([...sel])],
+      return ctxAt(e.clientX, e.clientY, [{ head: t(sel.size === 1 ? 'n_selected_1' : 'n_selected', { n: sel.size }) }, ['folder-input', t('move'), () => moveDialog([...sel])],
         ['download', t('download'), () => downloadZip(chosen, (pathOf(folder).pop()?.name || t('vault')) + '.zip')], '-', ['trash-2', t('delete_forever'), () => destroy([...sel]), { danger: true }],
-        '-', ['x', t('clear_sel'), () => { sel.clear(); draw(); }]], { label: t('n_selected', { n: sel.size }) });
+        '-', ['x', t('clear_sel'), () => { sel.clear(); draw(); }]], { label: t(sel.size === 1 ? 'n_selected_1' : 'n_selected', { n: sel.size }) });
     }
     if (x) return ctxAt(e.clientX, e.clientY, menuOf(x), { label: x.name });
     const pref = (o) => { setPrefs(o).catch(() => {}); draw(); };

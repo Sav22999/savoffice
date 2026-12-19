@@ -12,23 +12,22 @@ Every file and folder has a [[more]] button on its card or row. The right click 
 
 ## The menu of a file or folder
 
-In this order:
+In groups, as in the other apps of SavOffice:
 
-- **Open** a folder; [[preview]] a file; [[icon:external-link|Open in SavDocuments]] (or another app) for the files of SavOffice; [[icon:external-link|View or edit in SavPdfs]] for a PDF.
-- **Show in its folder**, in Recent, Starred and the search results.
-- [[rename]], [[icon:sliders-horizontal|Edit the picture]] or **Edit the video** (see [Edit pictures and videos](help:savdrive/edit-media)), [[icon:palette|Colour]] (folders), [[star]] or **Unstar**.
-- [[move]], [[copy]], [[cut]], **Paste here** (on a folder, after a copy or a cut), [[icon:copy-plus|Duplicate]] (files), [[icon:file-archive|Extract here]] and [[icon:folder-output|Extract to…]] (ZIP, see [Extract a ZIP](help:savdrive/extract-zip)).
-- [[icon:user-plus|Share with people]] (or **Manage people and levels**), [[icon:link|Share with a link]] (or **Manage the link**), [[icon:send|Temporary link]], [[comments]].
-- [[download]] (a folder: **Download (ZIP)**), [[icon:info|Information]].
+- **Open**: **Open** a folder; [[preview]] a file; [[icon:external-link|Open in SavDocuments]] (or another app) for the files of SavOffice; [[icon:external-link|View or edit in SavPdfs]] for a PDF; **Show in its folder**, in Recent, Starred and the search results.
+- **Share**: [[icon:user-plus|Share with people]] (or **Manage people and levels**), [[icon:link|Share with a link]] (or **Manage the link**), [[icon:send|Temporary link]], [[comments]].
+- **Change and organise**: [[rename]], [[icon:sliders-horizontal|Edit the picture]] or **Edit the video** (see [Edit pictures and videos](help:savdrive/edit-media)), [[icon:palette|Colour]] (folders), [[icon:copy-plus|Duplicate]] (files), [[move]], [[copy]], [[cut]], **Paste here** (on a folder, after a copy or a cut), [[star]] or **Unstar**.
+- **With other apps**: [[icon:file-archive|Extract here]] and [[icon:folder-output|Extract to…]] (ZIP, see [Extract a ZIP](help:savdrive/extract-zip)), [[convert-savconverter]], [[compress-savcompresser]], **Send in SavChats**.
+- [[download]] (a folder: **Download (ZIP)**), [[icon:file-clock|Versions]], [[details]].
 - [[to-trash]], last.
 
-For the files SavConverter can read (documents, PDFs, pictures, videos, audio…) the menu also has [[convert-savconverter]]: SavConverter opens in a new tab with that file, to turn it into another format ([SavConverter and the other apps](help:savconverter/other-apps)). For the files SavCompresser can make smaller (PDFs, pictures, videos, audio, Office documents…) it also has [[compress-savcompresser]]: SavCompresser opens in a new tab with that file, to make it lighter ([SavCompresser and the other apps](help:savcompresser/other-apps)).
+For the files SavConverter can read (documents, PDFs, pictures, videos, audio…) the menu has [[convert-savconverter]]: SavConverter opens in a new tab with that file, to turn it into another format ([SavConverter and the other apps](help:savconverter/other-apps)). For the files SavCompresser can make smaller (PDFs, pictures, videos, audio, Office documents…) it also has [[compress-savcompresser]]: SavCompresser opens in a new tab with that file, to make it lighter ([SavCompresser and the other apps](help:savcompresser/other-apps)).
 
 In the trash the menu has only [[restore]] and [[delete-forever]].
 
 ## Many chosen things
 
-When more than one thing is chosen, the right click on one of them works on all of them: [[copy]], [[cut]], [[icon:copy-plus|Duplicate]], [[move]], [[star]], [[icon:send|Temporary link]], [[download]], [[to-trash]] and [[clear-selection]]; for the files SavConverter can read, [[convert-savconverter]] too, which takes them all to SavConverter, and for the files SavCompresser can make smaller, [[compress-savcompresser]], which takes them all to SavCompresser. See [Choose many files at once](help:savdrive/select).
+When more than one thing is chosen, the right click on one of them works on all of them: [[icon:send|Temporary link]], [[icon:copy-plus|Duplicate]], [[move]], [[copy]], [[cut]], [[star]], [[download]], [[to-trash]] and [[clear-selection]]; for the files SavConverter can read, [[convert-savconverter]] too, which takes them all to SavConverter, and for the files SavCompresser can make smaller, [[compress-savcompresser]], which takes them all to SavCompresser. See [Choose many files at once](help:savdrive/select).
 
 ## The empty part of a folder
 

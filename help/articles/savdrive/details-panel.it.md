@@ -11,7 +11,7 @@ Il pannello dei dettagli mostra tutto su ciò che scegli.
 ## Aprirlo
 
 - Tocca [[details]] nella testata della cartella: il pannello si apre a destra e resta aperto (anche la volta dopo) finché non lo chiudi.
-- Oppure scegli [[icon:info|Informazioni]] nel menu [[more]] di un file o di una cartella.
+- Oppure scegli [[details]] nel menu [[more]] di un file o di una cartella.
 - Sui telefoni i dettagli si aprono come una finestra.
 
 ![Il pannello dei dettagli](img:savdrive/details-panel "I dettagli di una foto")

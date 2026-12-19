@@ -36,7 +36,7 @@ Sugli archivi: quelli protetti da password mostrano i nomi quando possono; l’e
 - [[icon:sliders-horizontal|Modifica]] per le immagini e i video che puoi cambiare (vedi [Modificare immagini e video](help:savdrive/edit-media));
 - [[download]];
 - [[to-trash]] (quando il tuo livello lo consente);
-- [[more]]: lo stesso menu della scheda.
+- [[more]]: il resto del menu della scheda (ciò che la barra non mostra già).
 
 Il clic destro sull’anteprima offre le stesse cose, più [[previous]], [[next]] e [[close]].
 

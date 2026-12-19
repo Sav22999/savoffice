@@ -3,7 +3,7 @@ title: I posti del menu laterale
 summary: Il mio drive, Recenti, Preferiti, Condivisi con me, Condivisi con link, Temporanei, Vault e Cestino, e come scegliere quali sono fissati.
 category: interface
 order: 20
-keywords: menu laterale, sezioni, il mio drive, recenti, speciali, preferiti, condivisi, temporanei, vault, cestino, fissa, altre sezioni
+keywords: menu laterale, sezioni, il mio drive, recenti, preferiti, condivisi, temporanei, vault, cestino, fissa, altre sezioni
 ---
 
 Il menu laterale (la barra in basso sui telefoni) porta ai posti di SavDrive.

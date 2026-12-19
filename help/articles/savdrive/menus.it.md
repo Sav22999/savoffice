@@ -12,23 +12,22 @@ Ogni file e cartella ha un pulsante [[more]] sulla sua scheda o riga. Il clic de
 
 ## Il menu di un file o di una cartella
 
-In quest’ordine:
+A gruppi, come nelle altre app di SavOffice:
 
-- **Apri** una cartella; [[preview]] di un file; [[icon:external-link|Apri in SavDocuments]] (o in un’altra app) per i file di SavOffice; [[icon:external-link|Visualizza o modifica in SavPdfs]] per un PDF.
-- **Mostra nella sua cartella**, in Recenti, Preferiti e nei risultati della ricerca.
-- [[rename]], [[icon:sliders-horizontal|Modifica l’immagine]] o **Modifica il video** (vedi [Modificare immagini e video](help:savdrive/edit-media)), [[icon:palette|Colore]] (cartelle), [[star]] o **Togli dai preferiti**.
-- [[icon:folder-input|Sposta]], [[copy]], [[cut]], **Incolla qui** (su una cartella, dopo una copia o un taglio), [[icon:copy-plus|Duplica]] (file), [[icon:file-archive|Estrai qui]] ed [[icon:folder-output|Estrai…]] (ZIP, vedi [Estrarre uno ZIP](help:savdrive/extract-zip)).
-- [[icon:user-plus|Condividi con persone]] (o **Gestisci persone e livelli**), [[icon:link|Condividi con un link]] (o **Gestisci il link**), [[icon:send|Link temporaneo]], [[comments]].
-- [[download]] (una cartella: **Scarica (ZIP)**), [[icon:info|Informazioni]].
+- **Aprire**: **Apri** una cartella; [[preview]] di un file; [[icon:external-link|Apri in SavDocuments]] (o in un’altra app) per i file di SavOffice; [[icon:external-link|Visualizza o modifica in SavPdfs]] per un PDF; **Mostra nella sua cartella**, in Recenti, Preferiti e nei risultati della ricerca.
+- **Condividere**: [[icon:user-plus|Condividi con persone]] (o **Gestisci persone e livelli**), [[icon:link|Condividi con un link]] (o **Gestisci il link**), [[icon:send|Link temporaneo]], [[comments]].
+- **Cambiare e organizzare**: [[rename]], [[icon:sliders-horizontal|Modifica l’immagine]] o **Modifica il video** (vedi [Modificare immagini e video](help:savdrive/edit-media)), [[icon:palette|Colore]] (cartelle), [[icon:copy-plus|Duplica]] (file), [[icon:folder-input|Sposta]], [[copy]], [[cut]], **Incolla qui** (su una cartella, dopo una copia o un taglio), [[star]] o **Togli dai preferiti**.
+- **Con le altre app**: [[icon:file-archive|Estrai qui]] ed [[icon:folder-output|Estrai…]] (ZIP, vedi [Estrarre uno ZIP](help:savdrive/extract-zip)), [[convert-savconverter]], [[compress-savcompresser]], **Invia in SavChats**.
+- [[download]] (una cartella: **Scarica (ZIP)**), [[icon:file-clock|Versioni]], [[details]].
 - [[to-trash]], per ultimo.
 
-Per i file che SavConverter sa leggere (documenti, PDF, immagini, video, audio…) il menu ha anche [[convert-savconverter]]: SavConverter si apre in una nuova scheda con quel file, da trasformare in un altro formato ([SavConverter e le altre app](help:savconverter/other-apps)). Per i file che SavCompresser sa ridurre (PDF, immagini, video, audio, documenti Office…) ha anche [[compress-savcompresser]]: SavCompresser si apre in una nuova scheda con quel file, da rendere più leggero ([SavCompresser e le altre app](help:savcompresser/other-apps)).
+Per i file che SavConverter sa leggere (documenti, PDF, immagini, video, audio…) il menu ha [[convert-savconverter]]: SavConverter si apre in una nuova scheda con quel file, da trasformare in un altro formato ([SavConverter e le altre app](help:savconverter/other-apps)). Per i file che SavCompresser sa ridurre (PDF, immagini, video, audio, documenti Office…) ha anche [[compress-savcompresser]]: SavCompresser si apre in una nuova scheda con quel file, da rendere più leggero ([SavCompresser e le altre app](help:savcompresser/other-apps)).
 
 Nel cestino il menu ha solo [[restore]] ed [[delete-forever]].
 
 ## Più elementi scelti
 
-Quando sono scelti più elementi, il clic destro su uno di loro vale per tutti: [[copy]], [[cut]], [[icon:copy-plus|Duplica]], [[icon:folder-input|Sposta]], [[star]], [[icon:send|Link temporaneo]], [[download]], [[to-trash]] e [[clear-selection]]; per i file che SavConverter sa leggere, anche [[convert-savconverter]], che li porta tutti in SavConverter, e per i file che SavCompresser sa ridurre, [[compress-savcompresser]], che li porta tutti in SavCompresser. Vedi [Scegliere più file insieme](help:savdrive/select).
+Quando sono scelti più elementi, il clic destro su uno di loro vale per tutti: [[icon:send|Link temporaneo]], [[icon:copy-plus|Duplica]], [[icon:folder-input|Sposta]], [[copy]], [[cut]], [[star]], [[download]], [[to-trash]] e [[clear-selection]]; per i file che SavConverter sa leggere, anche [[convert-savconverter]], che li porta tutti in SavConverter, e per i file che SavCompresser sa ridurre, [[compress-savcompresser]], che li porta tutti in SavCompresser. Vedi [Scegliere più file insieme](help:savdrive/select).
 
 ## La parte vuota di una cartella
 

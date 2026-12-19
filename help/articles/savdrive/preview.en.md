@@ -36,7 +36,7 @@ About archives: archives with a password show the names when they can; the list 
 - [[icon:sliders-horizontal|Edit]] for the pictures and videos you can change (see [Edit pictures and videos](help:savdrive/edit-media));
 - [[download]];
 - [[to-trash]] (when your level allows it);
-- [[more]]: the same menu as on the card.
+- [[more]]: the rest of the menu of the card (what the bar does not show already).
 
 The right click on the preview offers the same, plus [[previous]], [[next]] and [[close]].
 

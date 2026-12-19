@@ -185,7 +185,8 @@ function extendDialog(link, onDone) {
  * gives it the space used (the files of the links count until they end).
  */
 export async function tempView({ head, body, reload, space }) {
-  const newBtn = primary(t('temp_new'), { icon: 'plus', size: 'sm', onclick: () => tempDialog({ onDone: (r) => { space?.(r); reload(); } }) });
+  // soft, as the other buttons at the top of a page (the solid one is New in the side menu); hidden while the empty state offers it
+  const newBtn = btn(t('temp_new'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => tempDialog({ onDone: (r) => { space?.(r); reload(); } }) });
   put(head, h('h1', t('temp')), h('span.grow'), newBtn);
   put(body, h('div.dwait', h('sav-spinner', { style: 'font-size:2rem' })));
   let r;
@@ -193,7 +194,8 @@ export async function tempView({ head, body, reload, space }) {
   space?.(r);
   const note = h('sav-alert.tnote', { variant: 'neutral' }, t('temp_note'));
   if (!r.links.length) {
-    put(body, note, h('div.dempty', empty('clock', t('temp_empty'), t('temp_empty_t'), h('div.prow.wrap.cen', primary(t('temp_new'), { icon: 'upload', onclick: () => newBtn.click() })))));
+    newBtn.hidden = true;
+    put(body, note, h('div.dempty', empty('timer', t('temp_empty'), t('temp_empty_t'), h('div.prow.wrap.cen', primary(t('temp_new'), { icon: 'upload', onclick: () => newBtn.click() })))));
     return;
   }
   const revoke = async (l) => {

@@ -19,7 +19,7 @@ Mentre qualcosa è scelto, un semplice tocco su un altro file aggiunge anche que
 
 La testata della cartella diventa una barra che dice quanti elementi sono scelti, con i pulsanti per ciò che si può fare con tutti:
 
-[[bar:clear-selection,|,details,download,icon:user-plus|Condividi con persone,icon:link|Condividi con un link,move,star,icon:send|Link temporaneo,to-trash]]
+[[bar:clear-selection,|,details,download,icon:user-plus|Condividi con persone,icon:link|Condividi con un link,move,star,to-trash,more]]
 
 ![La barra dei file scelti](img:savdrive/selection-bar "Tre file scelti, e la barra in alto")
 
@@ -30,12 +30,12 @@ La testata della cartella diventa una barra che dice quanti elementi sono scelti
 | [[icon:link]] **Condividi con un link** | Solo quando è scelto un elemento. |
 | [[move]] | Apre la finestra per scegliere dove. |
 | [[star]] | Li aggiunge tutti ai Preferiti, o li toglie. |
-| [[icon:send]] **Link temporaneo** | Un solo link temporaneo per tutti. |
 | [[to-trash]] | Li sposta nel cestino. |
+| [[more]] | Il resto: [[icon:send|Link temporaneo]] (un solo link per tutti), [[icon:copy-plus|Duplica]], [[copy]], [[cut]], [[convert-savconverter]], [[compress-savcompresser]], **Invia in SavChats**. |
 
 I pulsanti compaiono solo quando il tuo livello li consente su tutti gli elementi scelti. Nel cestino la barra ha [[restore]] ed [[delete-forever]].
 
-Il clic destro su uno degli elementi scelti apre un menu per tutti, anche con [[copy]], [[cut]] e [[icon:copy-plus|Duplica]] e, per i file che SavConverter sa leggere, [[convert-savconverter]]: fino a 100 file arrivano insieme in SavConverter ([SavConverter e le altre app](help:savconverter/other-apps)). Allo stesso modo, per i file che SavCompresser sa ridurre, [[compress-savcompresser]] porta fino a 100 file insieme in SavCompresser ([SavCompresser e le altre app](help:savcompresser/other-apps)). Queste due voci sono anche nella barra in alto.
+Il clic destro su uno degli elementi scelti apre un menu per tutti, anche con [[copy]], [[cut]] e [[icon:copy-plus|Duplica]] e, per i file che SavConverter sa leggere, [[convert-savconverter]]: fino a 100 file arrivano insieme in SavConverter ([SavConverter e le altre app](help:savconverter/other-apps)). Allo stesso modo, per i file che SavCompresser sa ridurre, [[compress-savcompresser]] porta fino a 100 file insieme in SavCompresser ([SavCompresser e le altre app](help:savcompresser/other-apps)). Queste due voci sono anche nel [[more]] della barra in alto.
 
 ## Togliere la scelta
 
