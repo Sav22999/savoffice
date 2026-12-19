@@ -113,6 +113,7 @@
     ['savpresentations', 'SavPresentations', 'Presentazioni', 'Presentations'],
     ['savreads', 'SavReads', 'Da leggere e feed', 'Read later and feeds'],
     ['savschedules', 'SavSchedules', 'Sondaggi e posti', 'Polls and slots'],
+    ['savscores', 'SavScores', 'Spartiti', 'Scores'],
     ['savsplits', 'SavSplits', 'Spese condivise', 'Shared expenses'],
     ['savspreadsheets', 'SavSpreadsheets', 'Fogli di calcolo', 'Spreadsheets'],
     ['savtasks', 'SavTasks', 'Attività', 'Tasks'],
@@ -775,7 +776,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       .then((r) => (r.ok ? r.json() : null)).then((d) => (d?.ok ? d.link : undefined)).catch(() => undefined));
   const linkKey = () => (exp ? appId + ':' + exp.key : '');
   /** The extension of the files each app writes as its own. */
-  const OWN_EXT = { savdocuments: 'savdoc', savspreadsheets: 'savspr', savpresentations: 'savpre', savbooks: 'savboo', savwhiteboard: 'savwhi', savnotes: 'savnot', savdiagrams: 'savdia', savpdfs: 'pdf', savtasks: 'savtas', savcalendar: 'savcal' };
+  const OWN_EXT = { savdocuments: 'savdoc', savspreadsheets: 'savspr', savpresentations: 'savpre', savbooks: 'savboo', savwhiteboard: 'savwhi', savnotes: 'savnot', savdiagrams: 'savdia', savscores: 'savsco', savpdfs: 'pdf', savtasks: 'savtas', savcalendar: 'savcal' };
   const extOf = (n) => (/\.([a-z0-9]+)$/i.exec(n || '')?.[1] || '').toLowerCase();
   const appName = () => APPS.find((a) => a[0] === appId)?.[1] || 'SavOffice';
   /**
@@ -1274,7 +1275,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const ALIVE = {
     savdocuments: (k) => `doc.get&doc=${k}&quiet=1`, savspreadsheets: (k) => `doc.get&doc=${k}&quiet=1`, savbooks: (k) => `doc.get&doc=${k}&quiet=1`,
     savpresentations: (k) => (/^l[a-z0-9]{12}$/.test(k) ? null : `deck.get&d=${k}`),
-    savwhiteboard: (k) => `wb.get&id=${k}&quiet=1`, savnotes: (k) => `nb.get&id=${k}&quiet=1`, savdiagrams: (k) => `dg.get&id=${k}&quiet=1`,
+    savwhiteboard: (k) => `wb.get&id=${k}&quiet=1`, savnotes: (k) => `nb.get&id=${k}&quiet=1`, savdiagrams: (k) => `dg.get&id=${k}&quiet=1`, savscores: (k) => `sc.get&id=${k}&quiet=1`,
     savforms: (k) => `forms.get&id=${k}`, savschedules: (k) => `sch.get&id=${k}`,
     savcalendar: (k) => ['cal.init', (d) => (d.calendars || []).some((c) => c.id === k)], // [what to ask, whether the answer has it]
   };
@@ -1302,6 +1303,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     savwhiteboard: (k, gone) => ['wb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
     savnotes: (k, gone) => ['nb.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
     savdiagrams: (k, gone) => ['dg.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
+    savscores: (k, gone) => ['sc.' + (gone ? 'trash' : 'restore'), { ids: [k] }],
     savpdfs: (k, gone, drives) => ['pdf.trash', drives ? { drives, on: !!gone } : { key: k, on: !!gone }], // a PDF: out of «I miei PDF» into the trash of SavPdfs (back with it)
   };
   /** A document of an app to its trash or back, through the API of that app (csrf: the tokens already asked, by app). True when done. */
@@ -1700,7 +1702,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const APPS = [['savauthenticator', 'SavAuthenticator', 'Codici di verifica', 'Verification codes'], ['savbooks', 'SavBooks', 'Libri ed e-book', 'Books and e-books'], ['savcalendar', 'SavCalendar', 'Calendario', 'Calendar'], ['savcompresser', 'SavCompresser', 'Comprimi i file', 'Compress files'], ['savcontacts', 'SavContacts', 'Contatti', 'Contacts'], ['savconverter', 'SavConverter', 'Converti i file', 'Convert files'], ['savdiagrams', 'SavDiagrams', 'Diagrammi', 'Diagrams'], ['savdiary', 'SavDiary', 'Diario', 'Diary'], ['savdocuments', 'SavDocuments', 'Documenti', 'Documents'], ['savdrive', 'SavDrive', 'File e cartelle', 'Files and folders'],
     ['savforms', 'SavForms', 'Moduli e sondaggi', 'Forms and surveys'], ['savmail', 'SavMail', 'Posta', 'Email'], ['savnewsletters', 'SavNewsletters', 'Newsletter', 'Newsletters'], ['savnotes', 'SavNotebooks', 'Quaderni', 'Notebooks'],
     ['savpdfs', 'SavPdfs', 'PDF', 'PDFs'], ['savphotos', 'SavPhotos', 'Foto e video', 'Photos and videos'], ['savpodcasts', 'SavPodcasts', 'Podcast', 'Podcasts'], ['savpresentations', 'SavPresentations', 'Presentazioni', 'Presentations'],
-    ['savreads', 'SavReads', 'Da leggere e feed', 'Read later and feeds'], ['savschedules', 'SavSchedules', 'Sondaggi e posti', 'Polls and slots'], ['savsplits', 'SavSplits', 'Spese condivise', 'Shared expenses'], ['savspreadsheets', 'SavSpreadsheets', 'Fogli di calcolo', 'Spreadsheets'], ['savtasks', 'SavTasks', 'Attività', 'Tasks'], ['savtrackers', 'SavTrackers', 'Viaggi, ricette e altro', 'Trips, recipes and more'], ['savwhiteboard', 'SavWhiteboard', 'Lavagna', 'Whiteboard']];
+    ['savreads', 'SavReads', 'Da leggere e feed', 'Read later and feeds'], ['savschedules', 'SavSchedules', 'Sondaggi e posti', 'Polls and slots'], ['savscores', 'SavScores', 'Spartiti', 'Scores'], ['savsplits', 'SavSplits', 'Spese condivise', 'Shared expenses'], ['savspreadsheets', 'SavSpreadsheets', 'Fogli di calcolo', 'Spreadsheets'], ['savtasks', 'SavTasks', 'Attività', 'Tasks'], ['savtrackers', 'SavTrackers', 'Viaggi, ricette e altro', 'Trips, recipes and more'], ['savwhiteboard', 'SavWhiteboard', 'Lavagna', 'Whiteboard']];
   const GRIP = '<circle cx="12" cy="5" r="1"/><circle cx="19" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="19" cy="19" r="1"/><circle cx="5" cy="19" r="1"/>';
   let groups = [], pal = null;
   const fns = new Map();
@@ -2531,7 +2533,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   };
   const w = (k, v = {}) => W[k][it() ? 1 : 0].replace(/\{(\w)\}/g, (_, x) => v[x] ?? '');
   const KEY = 'savoffice-hidden';
-  const OPENS = { savpdfs: /^#\/v\/(\w+)/, savdocuments: /^#\/d\/([\w-]+)/, savspreadsheets: /^#\/d\/([\w-]+)/, savbooks: /^#\/[dr]\/([\w-]+)/, savnotes: /^#\/n\/([\w-]+)/, savwhiteboard: /^#\/b\/([\w-]+)/, savdiagrams: /^#\/d\/([\w-]+)/, savforms: /^#\/[er]\/([\w-]+)/, savschedules: /^#\/[er]\/([\w-]+)/, savsplits: /^#\/g\/([\w-]+)/, savpresentations: /^\?(?:.*&)?d=([\w-]+)/ };
+  const OPENS = { savpdfs: /^#\/v\/(\w+)/, savdocuments: /^#\/d\/([\w-]+)/, savspreadsheets: /^#\/d\/([\w-]+)/, savbooks: /^#\/[dr]\/([\w-]+)/, savnotes: /^#\/n\/([\w-]+)/, savwhiteboard: /^#\/b\/([\w-]+)/, savdiagrams: /^#\/d\/([\w-]+)/, savscores: /^#\/s\/([\w-]+)/, savforms: /^#\/[er]\/([\w-]+)/, savschedules: /^#\/[er]\/([\w-]+)/, savsplits: /^#\/g\/([\w-]+)/, savpresentations: /^\?(?:.*&)?d=([\w-]+)/ };
   // who: the account it belongs to; v: {app: {id: 0 removed | 1 always}}; p: the changes not sent yet {app: {id: 0 | 1 | null}}
   const read = (s) => { try { const x = JSON.parse(s || 'null'); return { who: x?.who ?? null, v: x?.v || {}, p: x?.p || {} }; } catch { return { who: null, v: {}, p: {} }; } };
   let st = read((() => { try { return localStorage.getItem(KEY); } catch { return null; } })());
@@ -3224,7 +3226,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
  */
 (() => {
   // what SavConverter reads (savconverter/assets/formats.js, the extensions of every format it reads)
-  const EXT = new Set('pdf docx doc odt rtf savdoc md markdown html htm txt epub fb2 savboo pptx ppt odp savpre xlsx xlsm xls ods csv tsv savspr json jsonl savwhi savdia drawio savnot savtas vcf vcard savcon ics ical ifb savcal srt vtt ass ssa sbv png jpg jpeg jfif webp avif gif bmp ico tiff tif svg heic heif zip cbz mp4 m4v webm mov qt mkv avi wmv asf flv 3gp 3g2 mpeg mpg vob ts mts m2ts ogv mp3 wav m4a aac ogg oga opus flac aiff aif aifc wma amr weba caf'.split(' '));
+  const EXT = new Set('pdf docx doc odt rtf savdoc md markdown html htm txt epub fb2 savboo pptx ppt odp savpre xlsx xlsm xls ods csv tsv savspr json jsonl savwhi savdia drawio savnot savtas savsco musicxml mxl vcf vcard savcon ics ical ifb savcal srt vtt ass ssa sbv png jpg jpeg jfif webp avif gif bmp ico tiff tif svg heic heif zip cbz mp4 m4v webm mov qt mkv avi wmv asf flv 3gp 3g2 mpeg mpg vob ts mts m2ts ogv mp3 wav m4a aac ogg oga opus flac aiff aif aifc wma amr weba caf'.split(' '));
   const convertible = (name) => EXT.has((/\.([a-z0-9]+)$/i.exec(String(name || '')) || [])[1]?.toLowerCase());
   const page = (q) => new URL(`../savconverter/${q}`, location.href.split('#')[0]).href;
   function convertDrive(ids) {

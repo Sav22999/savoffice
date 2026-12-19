@@ -22,6 +22,7 @@ return [
     'savwhiteboard' => ['app' => ['sch_', 'Lavagne e immagini', 'Boards and pictures', ['savschedules', 'wb_schema_version', 'WB_SCHEMA_VERSION']]],
     'savdiagrams' => ['app' => ['sch_', 'Diagrammi', 'Diagrams', ['savschedules', 'dg_schema_version', 'DG_SCHEMA_VERSION']]],
     'savnotes' => ['app' => ['sch_', 'Quaderni', 'Notebooks', ['savschedules', 'nb_schema_version', 'NB_SCHEMA_VERSION']]],
+    'savscores' => ['app' => ['sch_', 'Spartiti', 'Scores', ['savschedules', 'sc_schema_version', 'SC_SCHEMA_VERSION']]],
     'savmail' => ['app' => ['sch_', 'Indirizzi e posta', 'Addresses and mail', ['savschedules', 'ml_schema_version', 'ML_SCHEMA_VERSION']]],
     'savpodcasts' => ['app' => ['sch_', 'Podcast seguiti', 'Podcasts followed', ['savschedules', 'pod_schema_version', 'POD_SCHEMA_VERSION']]],
     'savsplits' => ['app' => ['sch_', 'Gruppi e spese', 'Groups and expenses', ['savschedules', 'split_schema_version', 'SPLIT_SCHEMA_VERSION']]],

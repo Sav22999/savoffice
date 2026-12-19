@@ -3,17 +3,17 @@
  * app of the suite looks and works the same everywhere. Its tabs, always in this order (the ones an app cannot take are
  * left out), with the one of the command that opened it in front:
  *
- *   Picture · Video · SavDrive · SavPhotos · SavDiagrams · SavWhiteboard · SavSpreadsheets
+ *   Picture · Video · SavDrive · SavPhotos · SavDiagrams · SavWhiteboard · SavScores · SavSpreadsheets
  *
  * «Picture» and «Video» hold the area where files are dropped and what the app has of its own (its search of free
  * pictures, the pictures it already keeps, a video by its address…); «From this device» is at the bottom. What comes
- * from another app arrives as a file (a picture or a video of SavDrive or SavPhotos, HEIC and TIFF as JPEG; a diagram of SavDiagrams and a chart of
- * SavSpreadsheets as PNG), so an app that can take a file can take them all; an app that draws tables and charts itself
+ * from another app arrives as a file (a picture or a video of SavDrive or SavPhotos, HEIC and TIFF as JPEG; a diagram of SavDiagrams, the first page of a score of
+ * SavScores and a chart of SavSpreadsheets as PNG), so an app that can take a file can take them all; an app that draws tables and charts itself
  * (onSheet) gets the cells or the chart as data.
  *
  *   import { mediaDialog } from '../../assets/savoffice/media.js';
  *   const w = mediaDialog({
- *     open: 'image' | 'video' | 'drive' | 'photos' | 'diagrams' | 'sheets',  the tab in front
+ *     open: 'image' | 'video' | 'drive' | 'photos' | 'diagrams' | 'boards' | 'scores' | 'sheets',  the tab in front
  *     multiple,                                                      several pictures at once
  *     image: { tabs: [{label, icon, node: () => node}], onFiles: async (files, from) => …, help },
  *     video: { tabs: […], onFiles: async (files, from) => …, help },   only the apps that take videos
@@ -22,7 +22,7 @@
  *   });
  *   w.close() · await w.closed · w.busy(fn)
  * tabs: what the app has of its own for that kind, made when first seen; icon: 'search' | 'mine' | 'link' (these three have
- * the same name in every app, whatever label is given) or an icon of the app. from: {from: 'device' | 'savdrive' | 'savphotos' | 'savdiagrams' | 'savspreadsheets', title, width, height}. onFiles and
+ * the same name in every app, whatever label is given) or an icon of the app. from: {from: 'device' | 'savdrive' | 'savphotos' | 'savdiagrams' | 'savwhiteboard' | 'savscores' | 'savspreadsheets', title, width, height}. onFiles and
  * onSheet that return false keep the window open; a throw is shown in it.
  */
 const IT = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
@@ -47,6 +47,7 @@ const ICONS = {
   'so-m-drive': '<line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>',
   'so-m-board': '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
   'so-m-flow': '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+  'so-m-music': '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   'so-m-table': '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>',
   'so-m-photos': '<path d="M18 22H4a2 2 0 0 1-2-2V6"/><path d="m22 13-1.296-1.296a2.41 2.41 0 0 0-3.408 0L11 18"/><circle cx="12" cy="8" r="2"/><rect width="16" height="16" x="6" y="2" rx="2"/>',
   'so-m-upload': '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
@@ -62,7 +63,7 @@ const CSS = `.so-media .so-media-stack{display:grid;gap:.8rem;grid-template-colu
 .so-ph-msg{grid-column:1/-1;align-self:center;text-align:center;color:var(--sav-color-text-muted,#667);padding:2rem 1rem;line-height:1.5}.so-ph-msg a{color:var(--sav-color-primary,#36c)}.so-ph-grid>sav-button{grid-column:1/-1;justify-self:center;margin:.4rem 0}
 .so-media .so-media-note{color:var(--sav-color-text-muted,#667);font-size:.82rem;margin:.7rem 0 0}.so-media.so-busy sav-tabs{opacity:.55;pointer-events:none}.so-media .so-media-extra{margin-top:.7rem}`;
 const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v === true ? '' : v); } n.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false)); return n; };
-const DIAGRAMS = new URL('../../savdiagrams/assets/embed.js', import.meta.url).href, SHEETS = new URL('../../savspreadsheets/assets/embed.js', import.meta.url).href, BOARDS = new URL('../../savwhiteboard/assets/embed.js', import.meta.url).href;
+const DIAGRAMS = new URL('../../savdiagrams/assets/embed.js', import.meta.url).href, SHEETS = new URL('../../savspreadsheets/assets/embed.js', import.meta.url).href, BOARDS = new URL('../../savwhiteboard/assets/embed.js', import.meta.url).href, SCORES = new URL('../../savscores/assets/embed.js', import.meta.url).href;
 const png = (blob, title, fallback) => new File([blob], (String(title || fallback).replace(/[\\/:*?"<>|]+/g, ' ').trim() || fallback).slice(0, 80) + '.png', { type: 'image/png' });
 
 const PHOTOS = new URL('../../savdrive/api/', import.meta.url).href; // SavPhotos answers from the API of SavDrive (same account)
@@ -229,7 +230,7 @@ export function mediaDialog(o = {}) {
     new IntersectionObserver((es, io) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect(); Promise.resolve().then(make).then((n) => box.replaceChildren(...[n].flat().filter(Boolean))).catch((e) => { console.warn(e); box.replaceChildren(el('p', { class: 'so-media-note' }, tx('off'))); }); }).observe(box);
     return box;
   };
-  const want = ['image', 'video', 'drive', 'photos', 'diagrams', 'boards', 'sheets'].includes(o.open) ? o.open : 'image';
+  const want = ['image', 'video', 'drive', 'photos', 'diagrams', 'boards', 'scores', 'sheets'].includes(o.open) ? o.open : 'image';
   const tab = (id, label, icon, node) => el('sav-tab', { label, icon, name: id, active: id === want || null }, node);
   /** «Picture» / «Video»: where files are dropped, then what the app has of its own for that kind. */
   const own = (kind) => {
@@ -244,9 +245,10 @@ export function mediaDialog(o = {}) {
     kinds.video ? tab('video', tx('video'), 'so-m-film', own('video')) : null,
     SO?.drivePanel ? tab('drive', 'SavDrive', 'so-m-drive', lazy(() => SO.drivePanel({ kind: kinds.video ? (kinds.image ? 'media' : 'video') : 'image', multiple: !!o.multiple }, (files) => give(files, { from: 'savdrive' })), 'SavDrive')) : null,
     kinds.image || kinds.video ? tab('photos', 'SavPhotos', 'so-m-photos', lazy(() => photosPanel({ kind: kinds.video ? (kinds.image ? 'media' : 'video') : 'image', multiple: !!o.multiple }, (files, x) => give(files, { from: 'savphotos', ...x }), tx), 'SavPhotos')) : null,
-    // what comes from SavDiagrams, SavWhiteboard and SavSpreadsheets keeps where it comes from (id, version): the app keeps it linked (links.js)
+    // what comes from SavDiagrams, SavWhiteboard, SavScores and SavSpreadsheets keeps where it comes from (id, version): the app keeps it linked (links.js)
     kinds.image ? tab('diagrams', 'SavDiagrams', 'so-m-flow', lazy(async () => (await import(DIAGRAMS)).diagramsPanel((g) => give([png(g.blob, g.title, 'diagram')], { from: 'savdiagrams', id: g.id, v: g.v, title: g.title, width: g.width, height: g.height }), lang))) : null,
     kinds.image ? tab('boards', 'SavWhiteboard', 'so-m-board', lazy(async () => (await import(BOARDS)).boardsPanel((g) => give([png(g.blob, g.title, 'board')], { from: 'savwhiteboard', id: g.id, v: g.v, title: g.title, width: g.width, height: g.height }), lang))) : null,
+    kinds.image ? tab('scores', 'SavScores', 'so-m-music', lazy(async () => (await import(SCORES)).scoresPanel((g) => give([png(g.blob, g.title, 'score')], { from: 'savscores', id: g.id, v: g.v, title: g.title, width: g.width, height: g.height }), lang))) : null,
     kinds.image || o.onSheet ? tab('sheets', 'SavSpreadsheets', 'so-m-table', lazy(async () => {
       const m = await import(SHEETS);
       // an app that draws tables and charts itself takes them as they are; the others take the chart as a picture

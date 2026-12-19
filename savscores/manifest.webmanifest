@@ -1,0 +1,23 @@
+{
+  "name": "SavScores",
+  "short_name": "SavScores",
+  "description": "Free, open music notation: write, play and print scores. Part of SavOffice.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f5f6",
+  "theme_color": "#7a1f3d",
+  "lang": "en",
+  "categories": ["music", "education", "productivity"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "file_handlers": [
+    {"action": "./", "accept": {"application/vnd.savscores.score+zip": [".savsco"], "application/vnd.recordare.musicxml+xml": [".musicxml"], "application/vnd.recordare.musicxml": [".mxl"]}}
+  ],
+  "launch_handler": {"client_mode": "navigate-existing"}
+}

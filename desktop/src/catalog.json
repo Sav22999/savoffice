@@ -340,6 +340,23 @@
         }
     },
     {
+        "slug": "savscores",
+        "name": "SavScores",
+        "color": "#7a1f3d",
+        "offline": "queue",
+        "invite": false,
+        "it": {
+            "short": "Spartiti",
+            "tag": "La musica sulla carta, nota dopo nota.",
+            "more": "Scrivi le note con la tastiera e le senti subito; il testo della canzone va sotto la melodia, sillaba per sillaba, e i nomi delle note possono stare sotto ogni nota, in Do Re Mi o C D E. Apre e salva MusicXML, il formato di MuseScore, Finale e Sibelius."
+        },
+        "en": {
+            "short": "Scores",
+            "tag": "Music on paper, note by note.",
+            "more": "Type the notes on the keyboard and hear them at once; the words of the song go under the melody, syllable by syllable, and the names of the notes can sit under each note, as C D E or Do Re Mi. Opens and saves MusicXML, the format of MuseScore, Finale and Sibelius."
+        }
+    },
+    {
         "slug": "savsplits",
         "name": "SavSplits",
         "color": "#377d00",

@@ -272,6 +272,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "Un libro .savboo diventa ePub, Word o PDF in SavConverter, e un ePub diventa un libro"
                     ]
+                ],
+                [
+                    "savscores",
+                    "Un esempio musicale nel libro: la prima pagina di uno spartito, sempre aggiornata.",
+                    []
                 ]
             ],
             "all": [
@@ -396,6 +401,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "A .savboo book becomes ePub, Word or PDF in SavConverter, and an ePub becomes a book"
                     ]
+                ],
+                [
+                    "savscores",
+                    "A musical example in the book: the first page of a score, always up to date.",
+                    []
                 ]
             ],
             "all": [
@@ -1304,6 +1314,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "Lo stesso motore per video e audio, scaricato una volta per tutte e due le app"
                     ]
+                ],
+                [
+                    "savscores",
+                    "Uno spartito .savsco o MusicXML diventa PDF, MIDI o un’immagine per pagina.",
+                    []
                 ]
             ],
             "all": [
@@ -1484,6 +1499,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "The same engine for videos and audio, downloaded once for both apps"
                     ]
+                ],
+                [
+                    "savscores",
+                    "A .savsco or MusicXML score becomes PDF, MIDI or a picture of each page.",
+                    []
                 ]
             ],
             "all": [
@@ -2127,6 +2147,14 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "I documenti .savdoc, Word e OpenDocument diventano PDF, ePub o Markdown in SavConverter, con gli stessi convertitori di qui"
                     ]
+                ],
+                [
+                    "savscores",
+                    "La prima pagina di uno spartito entra nel testo dalla finestra «Inserisci media», e si ridisegna se lo cambi.",
+                    [
+                        "«Inserisci media» › SavScores mette nel testo la prima pagina di uno spartito",
+                        "Resta collegata: si ridisegna se cambi lo spartito"
+                    ]
                 ]
             ],
             "all": [
@@ -2267,6 +2295,14 @@ window.SAVOFFICE_DETAILS = {
                     [
                         ".savdoc, Word and OpenDocument documents become PDF, ePub or Markdown in SavConverter, with the same converters as here"
                     ]
+                ],
+                [
+                    "savscores",
+                    "The first page of a score goes into the text from the Insert media window, and redraws if you change it.",
+                    [
+                        "«Insert media» › SavScores puts the first page of a score into the text",
+                        "It stays linked: it redraws if you change the score"
+                    ]
                 ]
             ],
             "all": [
@@ -2327,6 +2363,7 @@ window.SAVOFFICE_DETAILS = {
             ".savwhi",
             ".savnot",
             ".savdia",
+            ".savsco",
             ".savrea"
         ],
         "it": {
@@ -2447,6 +2484,14 @@ window.SAVOFFICE_DETAILS = {
                     "Dal menu di un file, o di più file insieme, «Comprimi con SavCompresser»: PDF, foto, video e documenti più leggeri, che occupano meno spazio.",
                     [
                         "«Comprimi con SavCompresser» nel menu di un file, o di più file selezionati"
+                    ]
+                ],
+                [
+                    "savscores",
+                    "Nuovi spartiti creati nel drive si aprono in SavScores, e i file MusicXML anche.",
+                    [
+                        "Nuovi spartiti creati nel drive, aperti in SavScores; anche i file MusicXML",
+                        "I file .savsco con la prima pagina come anteprima"
                     ]
                 ]
             ],
@@ -2659,6 +2704,14 @@ window.SAVOFFICE_DETAILS = {
                     "From the menu of a file, or of several at once, «Compress with SavCompresser»: lighter PDFs, photos, videos and documents, which take less space.",
                     [
                         "«Compress with SavCompresser» in the menu of a file, or of several selected files"
+                    ]
+                ],
+                [
+                    "savscores",
+                    "New scores created in the drive open in SavScores, and MusicXML files too.",
+                    [
+                        "New scores created in the drive, opened in SavScores; MusicXML files too",
+                        ".savsco files with their first page as the preview"
                     ]
                 ]
             ],
@@ -3444,6 +3497,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "Un quaderno .savnot diventa PDF o immagini in SavConverter, e un PDF diventa un quaderno"
                     ]
+                ],
+                [
+                    "savscores",
+                    "Uno spartito su un foglio del quaderno, da annotare a mano.",
+                    []
                 ]
             ],
             "all": [
@@ -3553,6 +3611,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "A .savnot notebook becomes PDF or pictures in SavConverter, and a PDF becomes a notebook"
                     ]
+                ],
+                [
+                    "savscores",
+                    "A score on a sheet of the notebook, to mark up by hand.",
+                    []
                 ]
             ],
             "all": [
@@ -4409,6 +4472,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "Le presentazioni .savpre e PowerPoint diventano PDF, OpenDocument o immagini delle slide in SavConverter"
                     ]
+                ],
+                [
+                    "savscores",
+                    "Uno spartito in una slide, dalla finestra «Inserisci media»: resta collegato e si aggiorna.",
+                    []
                 ]
             ],
             "all": [
@@ -4532,6 +4600,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         ".savpre and PowerPoint presentations become PDF, OpenDocument or pictures of the slides in SavConverter"
                     ]
+                ],
+                [
+                    "savscores",
+                    "A score on a slide, from the Insert media window: it stays linked and updates.",
+                    []
                 ]
             ],
             "all": [
@@ -4933,6 +5006,216 @@ window.SAVOFFICE_DETAILS = {
             "level_t": "It does what it promises and changes little.",
             "account": "Needed to use it",
             "offline": "No",
+            "langs": "English, Italian"
+        }
+    },
+    "savscores": {
+        "page": "https://www.savoffice.eu/apps/savscores/",
+        "url": "https://www.savoffice.eu/savscores/",
+        "privacy": "https://www.savoffice.eu/savscores/privacy.html",
+        "status": "https://www.savoffice.eu/status/?lang=%s#savscores",
+        "source": "https://github.com/Sav22999/savoffice/tree/main/savscores",
+        "level": 3,
+        "files": [
+            ".savsco",
+            "MusicXML",
+            "PDF",
+            "MIDI",
+            "PNG",
+            "SVG"
+        ],
+        "it": {
+            "lead": "Spartiti liberi e aperti per pianoforte, voce, coro, quartetto d’archi, banda o orchestra: un’alternativa a MuseScore, Flat e Noteflight che si apre nel browser. Note e pause, chiavi, tonalità e tempi, ritornelli e volte, testo della canzone sillaba per sillaba, sigle degli accordi, dinamiche e articolazioni; lo spartito suona con gli strumenti di ogni parte, e i nomi delle note sono in italiano (Do Re Mi), inglese (C D E) o in altre lingue. La prima pagina entra in SavDocuments, SavPresentations, SavBooks e SavNotebooks. Ha lo stesso account di tutte le app di SavOffice e ne fa parte.",
+            "feat": [
+                [
+                    "Note dalla tastiera",
+                    "Scegli la durata con un numero, scrivi la nota con la sua lettera: va all’ottava più vicina."
+                ],
+                [
+                    "La senti mentre la scrivi",
+                    "Ogni nota suona; lo spartito si riproduce con ritornelli, dinamiche e metronomo."
+                ],
+                [
+                    "Testo e accordi",
+                    "Le parole sotto la melodia, sillaba per sillaba e strofa per strofa; le sigle degli accordi sopra."
+                ],
+                [
+                    "Do Re Mi o C D E",
+                    "I nomi delle note in italiano, inglese, tedesco, francese o spagnolo, anche scritti sotto ogni nota."
+                ],
+                [
+                    "MusicXML, PDF e MIDI",
+                    "Apre e salva il formato di MuseScore, Finale e Sibelius; stampa, PDF, MIDI, PNG e SVG."
+                ]
+            ],
+            "extra": "Scrivi le note con la tastiera e le senti subito; il testo della canzone va sotto la melodia, sillaba per sillaba, e i nomi delle note possono stare sotto ogni nota, in Do Re Mi o C D E. Apre e salva MusicXML, il formato di MuseScore, Finale e Sibelius.",
+            "works": [
+                [
+                    "savdocuments",
+                    "La prima pagina di uno spartito entra in un documento e resta collegata: cambi lo spartito qui, il documento si aggiorna.",
+                    [
+                        "La prima pagina dello spartito entra nel documento come immagine collegata",
+                        "Cambi lo spartito qui, il documento si aggiorna"
+                    ]
+                ],
+                [
+                    "savpresentations",
+                    "Lo stesso spartito in una slide, per la lezione o il concerto.",
+                    [
+                        "Lo spartito in una slide, dalla finestra «Inserisci media»"
+                    ]
+                ],
+                [
+                    "savdrive",
+                    "Gli spartiti come file nel drive, accanto alle registrazioni e ai PDF.",
+                    [
+                        "Nuovi spartiti creati nel drive; i file MusicXML del drive si aprono qui"
+                    ]
+                ],
+                [
+                    "savconverter",
+                    "Uno spartito diventa PDF, MIDI o immagini anche in SavConverter, insieme ad altri file.",
+                    [
+                        ".savsco e MusicXML diventano PDF, MIDI o immagini, anche insieme ad altri file"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "Scrivere",
+                    [
+                        "Note e pause dalla tastiera, con il mouse, con un dito o dalla tastiera del pianoforte sullo schermo",
+                        "Punti, legature, terzine, accordi e due voci per pentagramma",
+                        "Chiavi, armature, tempi, dinamiche, articolazioni, abbellimenti, ritornelli, volte e salti",
+                        "Le battute si riempiono di pause e le note lunghe si legano nella battuta dopo"
+                    ]
+                ],
+                [
+                    "Testo e nomi",
+                    [
+                        "Testo della canzone sotto la melodia, con più strofe",
+                        "Sigle degli accordi, che possono anche suonare",
+                        "Nomi delle note in cinque lingue, anche sotto ogni nota"
+                    ]
+                ],
+                [
+                    "Strumenti e ascolto",
+                    [
+                        "Una quarantina di strumenti e dodici modelli: pianoforte, coro, quartetto, gruppo jazz, orchestra…",
+                        "Riproduzione con velocità, metronomo e volume per strumento",
+                        "Trasporto, anche solo di una parte"
+                    ]
+                ],
+                [
+                    "File",
+                    [
+                        "Apre e salva MusicXML (.musicxml, .mxl) e .savsco",
+                        "PDF, MIDI, PNG e SVG; stampa su A4 o Letter",
+                        "Si usa anche senza account"
+                    ]
+                ]
+            ],
+            "level": "Stabile",
+            "level_t": "Fa quello che promette e cambia poco.",
+            "account": "Serve per usarla",
+            "offline": "Sì, dopo la prima visita",
+            "langs": "Inglese, italiano"
+        },
+        "en": {
+            "lead": "Free, open music notation for piano, voice, choir, string quartet, band or orchestra: an alternative to MuseScore, Flat and Noteflight that opens in the browser. Notes and rests, clefs, keys and time signatures, repeats and endings, song lyrics syllable by syllable, chord symbols, dynamics and articulations; the score plays with the instrument of each part, and the notes are named in English (C D E), Italian (Do Re Mi) or other languages. Its first page goes into SavDocuments, SavPresentations, SavBooks and SavNotebooks. It shares the account with every app of SavOffice and is part of it.",
+            "feat": [
+                [
+                    "Notes from the keyboard",
+                    "Choose the duration with a number, type the note with its letter: it goes to the nearest octave."
+                ],
+                [
+                    "You hear it as you write it",
+                    "Each note sounds; the score plays with repeats, dynamics and metronome."
+                ],
+                [
+                    "Lyrics and chords",
+                    "The words under the melody, syllable by syllable and verse by verse; the chord symbols above."
+                ],
+                [
+                    "C D E or Do Re Mi",
+                    "The names of the notes in English, Italian, German, French or Spanish, even written under each note."
+                ],
+                [
+                    "MusicXML, PDF and MIDI",
+                    "Opens and saves the format of MuseScore, Finale and Sibelius; print, PDF, MIDI, PNG and SVG."
+                ]
+            ],
+            "extra": "Type the notes on the keyboard and hear them at once; the words of the song go under the melody, syllable by syllable, and the names of the notes can sit under each note, as C D E or Do Re Mi. Opens and saves MusicXML, the format of MuseScore, Finale and Sibelius.",
+            "works": [
+                [
+                    "savdocuments",
+                    "The first page of a score goes into a document and stays linked: change the score here and the document updates.",
+                    [
+                        "The first page of the score goes into the document as a linked picture",
+                        "Change the score here and the document updates"
+                    ]
+                ],
+                [
+                    "savpresentations",
+                    "The same score on a slide, for the lesson or the concert.",
+                    [
+                        "The score on a slide, from the Insert media window"
+                    ]
+                ],
+                [
+                    "savdrive",
+                    "Scores as files in the drive, next to the recordings and the PDFs.",
+                    [
+                        "New scores created in the drive; MusicXML files of the drive open here"
+                    ]
+                ],
+                [
+                    "savconverter",
+                    "A score becomes PDF, MIDI or pictures in SavConverter too, with other files.",
+                    [
+                        ".savsco and MusicXML become PDF, MIDI or pictures, also together with other files"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "Writing",
+                    [
+                        "Notes and rests from the keyboard, with the mouse, with a finger or from the piano keyboard on screen",
+                        "Dots, ties, triplets, chords and two voices per staff",
+                        "Clefs, key and time signatures, dynamics, articulations, ornaments, repeats, endings and jumps",
+                        "Measures fill with rests and long notes tie into the next measure"
+                    ]
+                ],
+                [
+                    "Words and names",
+                    [
+                        "Lyrics under the melody, with several verses",
+                        "Chord symbols, which can sound too",
+                        "Note names in five languages, even under each note"
+                    ]
+                ],
+                [
+                    "Instruments and listening",
+                    [
+                        "About forty instruments and twelve templates: piano, choir, quartet, jazz band, orchestra…",
+                        "Playback with speed, metronome and volume per instrument",
+                        "Transposing, also of a part only"
+                    ]
+                ],
+                [
+                    "Files",
+                    [
+                        "Opens and saves MusicXML (.musicxml, .mxl) and .savsco",
+                        "PDF, MIDI, PNG and SVG; prints on A4 or Letter",
+                        "It can be used without an account too"
+                    ]
+                ]
+            ],
+            "level": "Stable",
+            "level_t": "It does what it promises and changes little.",
+            "account": "Needed to use it",
+            "offline": "Yes, after the first visit",
             "langs": "English, Italian"
         }
     },

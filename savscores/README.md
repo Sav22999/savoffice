@@ -1,0 +1,80 @@
+# SavScores
+
+Free, open sheet music in the browser: notes and rests, clefs, key and time signatures, dynamics, repeats, lyrics and
+chord symbols, played back and printed. Part of [SavOffice](../), at `/savscores/`. Italian and English.
+
+- **Writing** — note input from the keyboard (duration with a number, the note with its letter, at the nearest octave),
+  with the mouse or a finger on the staff, or from a piano keyboard on screen. Dots, ties, triplets and other tuplets,
+  chords, two voices per staff, rests. A measure is always full: what is missing becomes rests, and what goes past the
+  barline continues tied in the next measure. Copy, cut, paste, repeat, transpose (the whole score or a selection),
+  undo/redo.
+- **Symbols** — the palettes of the side panel: clefs (treble, bass, alto, tenor, octave clefs, percussion), key
+  signatures, time signatures (common and cut too), accidentals, articulations and ornaments, dynamics, lines (slur,
+  hairpins, 8va/8vb, pedal, trill), barlines, repeats and endings, jumps (segno, coda, Fine, D.C., D.S.), tempo marks,
+  staff text, rehearsal marks, noteheads, beams and stems, line and page breaks. The Properties tab edits what is
+  selected.
+- **Lyrics and chords** — lyrics in several verses (Space to the next note, `-` between syllables, `_` to hold the last
+  one), chord symbols over the staff, which can sound too.
+- **Note names** — English, Italian, German, French and Spanish/Portuguese, in the app (Settings) and, per score,
+  written under every note (Page setup).
+- **Instruments** — about forty instruments in six families, transposing ones written at their pitch, up to four
+  staves each; twelve templates (piano, melody, voice and piano, choir SATB, choir and piano, string quartet, lead
+  sheet, guitar, jazz band, wind quintet, orchestra, drums) and a few examples.
+- **Playback** — a small synthesizer made with Web Audio: repeats, endings and jumps, dynamics, ties, staccato, ottava
+  lines; speed from 25% to 200%, metronome, volume and mute per instrument, the sound of each note while writing.
+- **Pages** — engraved with the Emmentaler font (`fonts/`, `assets/glyphs.js`) on A4 or Letter, upright or landscape,
+  with the size of the staff to choose.
+- **Files** — `.savsco` (a ZIP with `mimetype` and `score.json`) and MusicXML 4.0 (`.musicxml`, `.xml`, compressed
+  `.mxl`) open and save; PDF (vector), MIDI, PNG and SVG are written; printing uses the same pages.
+- **Without an account** — a guest writes a score in the page and downloads it; it is not saved.
+
+## With the other apps
+
+- **Insert media** (`../assets/savoffice/media.js`) — a SavScores tab in SavDocuments, SavPresentations, SavBooks,
+  SavNotebooks, SavWhiteboard and SavSpreadsheets. It imports `assets/embed.js`, which lists the scores of the account
+  and draws the first page of the chosen one as a PNG (cut under its last staff) with the same engraver. The picture
+  stays linked (`../assets/savoffice/links.js`, `{a: 'savscores', id, v}`) and is drawn again when the score changes.
+- **SavDrive** — `.savsco` files are created in the drive ("New: Score") and open here (`?savdrive=<id>`); MusicXML
+  files open here too, and a `.musicxml` goes back into its file (`SavOffice.exporter`). The scores are listed in My
+  drive (folder of the app) with their small picture.
+- **SavConverter** (`../savconverter/assets/engines/apps.js`, `scoreOut`) — `.savsco` and MusicXML become PDF, MIDI,
+  PNG/JPG/WebP/SVG (one a page) or each other, with the modules of this app.
+- **Previews** (`../assets/savoffice/foreign.js`) — the first page of a `.savsco` or MusicXML file in SavDrive and in the
+  other apps that show files.
+- **SavClasses** — a new empty score among the documents added to a post or an assignment.
+
+## How it is made
+
+Same structure as SavDiagrams, whose account, session, saving and offline model it follows.
+
+| | |
+|---|---|
+| `index.php` | the page (CSP, SavComponents, the SavOffice button, SavAccount) |
+| `api/index.php` | JSON API: the accounts of SavSchedules (`auth.*`) and `sc.init`, `sc.prefs`, `sc.get`, `sc.create`, `sc.save`, `sc.duplicate`, `sc.star`, `sc.trash`, `sc.restore`, `sc.delete`, `sc.empty_trash`; `master.overview` for SavOffice Admin |
+| `lib/bootstrap.php` | database, session (cookie shared with SavSchedules, SavCalendar, SavWhiteboard…), helpers |
+| `lib/scores.php` | what a score may contain (the same rules as `assets/model.js`), saving by changes |
+| `lib/schema.php` | tables `sch_sc_profiles`, `sch_sc_scores`, `sch_sc_stars`, created by the API the first time |
+| `assets/editor.js`, `assets/edit.js`, `assets/panels.js` | the editor, the changes to the music, the palettes and windows |
+| `assets/model.js` | measures, events, instruments, templates, cleaning |
+| `assets/engrave.js`, `assets/render.js`, `assets/glyphs.js` | layout in staff spaces, SVG, the Emmentaler glyphs |
+| `assets/play.js`, `assets/midi.js`, `assets/musicxml.js`, `assets/pdf.js` | playback, MIDI, MusicXML, vector PDF |
+| `assets/files.js` | `.savsco`, pictures, PDF, printing, thumbnails |
+| `assets/embed.js` | what the other apps import (Insert media, linked objects) |
+
+A score is `{title, settings, items}`. `settings`: `sub`, `composer`, `lyricist`, `copy`, `parts` (`id`, `ins`, `name`,
+`abbr`, `staves` with their clefs, `tr`, `vol`, `mute`), `page` (`size`, `sp`, `land`), `nl` and `nshow` (note names).
+`items` are measures (`t: 'm'`: `ts`, `key`, `clef`, `tempo`, barline, repeats, volta, jumps, breaks, pickup and `s`:
+for every staff `<part>.<n>` up to two voices of events) and lines (slurs, hairpins, ottavas, pedal, trills). An event
+is `{id, d, dt, r, n: [{s, a, ti, ac, h}], tp, st, bm, art, dyn, lyr, ch, tx}`: `s` is the step (C4 = 28), a quarter is
+480 ticks. Saving sends only what changed (`put`, `del`, `order`).
+
+No database of its own: it uses the one of SavSchedules (`../savschedules/credentials.php`, or the path in
+`SAVOFFICE_CREDENTIALS`). An optional `credentials.php` (see `credentials-sample.php`) can give it its own SavAccount
+service. The trash is emptied after 30 days by `../cron/cleanup.php`. The icons come from `icons/favicon.svg`
+(`tools/make_icons.sh`); `tools/glyphs.py` extracts the glyphs from the font.
+
+## Next steps
+
+- An Android app, as the other apps have (`../mobile/android/`): not made yet.
+- MIDI import; grace notes, more than two voices per staff, figured bass and tablature (also from MusicXML).
+- Parts extracted from the full score, and sharing a score with other accounts.

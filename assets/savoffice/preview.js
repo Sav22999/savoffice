@@ -114,10 +114,10 @@ export const OFFICE_PREVIEW = ['savdoc', 'savboo', 'savspr', 'savpre'];
  */
 export const READS = Object.fromEntries(Object.entries({
   document: 'docx doc odt rtf', book: 'epub fb2', sheet: 'xlsx xlsm xls ods csv tsv', slides: 'pptx ppt odp',
-  rows: 'ics ical vcf vcard savcal savcon', drawing: 'savwhi savdia drawio savnot savtas',
+  rows: 'ics ical vcf vcard savcal savcon', drawing: 'savwhi savdia drawio savnot savtas', score: 'savsco musicxml mxl',
 }).flatMap(([kind, list]) => list.split(' ').map((e) => [e, kind])));
 /** The app that draws each kind of file not its own, for the line under the preview. */
-const DRAWN_BY = { document: 'savdocuments', book: 'savbooks', sheet: 'savspreadsheets', slides: 'savpresentations', drawing: 'savdiagrams' }; // (a drawing not of SavOffice: draw.io)
+const DRAWN_BY = { document: 'savdocuments', book: 'savbooks', sheet: 'savspreadsheets', slides: 'savpresentations', drawing: 'savdiagrams', score: 'savscores' }; // (a drawing not of SavOffice: draw.io)
 /** Read whole in the browser: above this, only the download. */
 const MAX_FOREIGN = 40e6;
 /** Archives whose contents can be listed (7z only says why it cannot). */
@@ -510,7 +510,7 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
     return box;
   }
 
-  /** A board or a diagram, as a picture; a notebook, as a PDF (its card keeps the icon). */
+  /** A board, a diagram or the first page of a score, as a picture; a notebook, as a PDF (its card keeps the icon). */
   function drawnView(x, { blob, _as }, big, keep) {
     if (_as === 'pdf') return big ? pdfView(blob, { title: x.name }) : null;
     const src = URL.createObjectURL(blob);

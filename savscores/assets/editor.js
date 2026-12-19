@@ -1,0 +1,1167 @@
+/**
+ * The editor of a score: its pages as they will be printed, one under the other, with the bar of the notes above them and
+ * the palettes and the properties on the side (panels.js).
+ *
+ * Writing notes works as in the programs of engraving: N (or the pencil) starts the input; a duration (1…7, or the bar),
+ * then the letters A…G write the notes at the cursor, each in the octave nearest to the one before; 0 writes a rest,
+ * . adds a dot, + ties, ↑ ↓ move the last note by a semitone (⌘/Ctrl: an octave), ⇧ + a letter adds a note to the chord.
+ * A click on the staff writes the note where it is pressed (the pitch from the height). Out of the input, a click selects a
+ * note, a rest or a measure; the palettes put on the selection what they hold. Every change goes into the history
+ * (undo/redo) and into the next save, which sends only the measures that changed.
+ */
+import { btn, confirm, ctxAt, dialog, drop, fail, h, icon, iconBtn, K, mobile, put, toast } from './ui.js';
+import { getLang, t } from './i18n.js';
+import { S, api, guests, isGuest } from './store.js';
+import { commands, go, ownShortcuts, prefs, setPrefs, userMenu } from './account.js';
+import { CLEF_MID, DURS, INSTRUMENT, STEPS, cleanItems, cleanSettings, clone, drumAt, emptyMeasure, fixAll, keyAlters, midiOf, nameOf, plainTicks, restEvent, staffKeys, ticksOf, uid, walk } from './model.js';
+import { layout, writtenKey } from './engrave.js';
+import { pageSVG } from './render.js';
+import * as E from './edit.js';
+import { createPlayer } from './play.js';
+import { registerMusicIcons } from './musicons.js';
+import { buildPalette, buildProps, instrumentsDialog, mixerPop, pageDialog, scoreDialog, transposeDialog } from './panels.js';
+import { keep as keepOff, take as takeOff, drop as dropOff } from '../../assets/savoffice/offline-keep.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const svgEl = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+const r2 = (v) => Math.round(v * 100) / 100;
+const MM = 96 / 25.4;
+let player = null;
+
+export async function editorScreen(root, id) {
+  registerMusicIcons();
+  // guest-…: a score of a visit without an account (SavOffice.guest): only in memory while the page is open
+  const guest = isGuest(id);
+  if (guest && S.user) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
+  if (guest && !guests.has(id)) { const e = new Error('guest_gone'); e.code = 'guest_gone'; throw e; }
+  const D = guest ? { ...guests.get(id), version: 0 } : (await api('sc.get', undefined, { id })).score;
+  let guestDirty = false;
+  if (D.trashed) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
+  if (!guest) { const c = S.scores?.find((x) => x.id === D.id); if (c) c.opened = new Date().toISOString(); }
+  if (window.SavOffice) window.SavOffice.offlineEdit = true;
+  // changes made without a network and kept in this browser (offline-keep.js), as in SavDiagrams
+  const kept = guest ? null : await takeOff('savscores', D.id), newer = !!kept && Array.isArray(kept.dirty) && kept.version !== D.version, server = kept && !newer ? { list: D.list } : null;
+  if (kept && !newer) Object.assign(D, { list: kept.list, title: kept.title, settings: kept.settings });
+  if (newer) {
+    const mine = new Map(kept.list.map((i) => [i.id, i])), ids = new Set(kept.dirty), there = new Set(D.list.map((i) => i.id));
+    D.list = [...D.list.filter((i) => !ids.has(i.id) || mine.has(i.id)).map((i) => (ids.has(i.id) ? mine.get(i.id) : i)), ...kept.dirty.filter((x) => mine.has(x) && !there.has(x)).map((x) => mine.get(x))];
+    if (kept.titleDirty) D.title = kept.title;
+    if (kept.lookDirty) D.settings = kept.settings;
+  }
+  const it = getLang() === 'it';
+  let P = prefs();
+
+  // ---------------------------------------------------------------- state
+  let settings = cleanSettings(D.settings);
+  const items = new Map();
+  let order = [];
+  for (const x of fixAll(cleanItems(D.list), settings)) { items.set(x.id, x); order.push(x.id); }
+  if (!order.some((k) => items.get(k).t === 'm')) { const m = emptyMeasure(settings, { ts: [4, 4], key: 0 }); items.set(m.id, m); order.push(m.id); }
+  let title = D.title, version = D.version;
+  const all = () => order.map((k) => items.get(k)).filter(Boolean);
+  const measures = () => all().filter((x) => x.t === 'm');
+  const doc = () => ({ title, settings, items: all() });
+  const keys = () => staffKeys(settings);
+  const partOf = (sk) => settings.parts.find((p) => sk.startsWith(p.id + '.'));
+  let info = walk(all(), settings);
+
+  /** sel: null | {k: 'ev', id, ni (-1: the whole event)} | {k: 'range', m0, m1, s0, s1}. input: the bar of the notes. */
+  let sel = null, caret = null, ghost = null, playAt = null, gone = false, textEd = null;
+  const input = { on: false, d: 4, dt: 0, v: 0 };
+  let zoom = P.zoom || (mobile() ? .8 : 1), lastStep = null;
+  /** The language of the names of the notes: chosen in the settings, else the one of the score, else of the app. */
+  const noteLang = () => P.noteLang || settings.nl || (it ? 'it' : 'en');
+  const hist = [], fut = [], dirty = new Set();
+  let orderDirty = false, titleDirty = false, lookDirty = false, viewDirty = false;
+
+  /** Where an event is: {mi, sk, v, ei, e}. */
+  function locate(eid) {
+    const ms = measures();
+    for (let mi = 0; mi < ms.length; mi++) for (const [sk, vs] of Object.entries(ms[mi].s || {})) for (let v = 0; v < vs.length; v++) { const ei = vs[v].findIndex((e) => e.id === eid); if (ei >= 0) return { mi, sk, v, ei, e: vs[v][ei] }; }
+    return null;
+  }
+  const selEv = () => (sel?.k === 'ev' ? locate(sel.id) : null);
+  /** The events of a voice, measure after measure: [{mi, ei, e, at}]. */
+  function seq(sk, v) {
+    const out = [];
+    measures().forEach((m, mi) => { let at = 0; (m.s?.[sk]?.[v] || []).forEach((e, ei) => { out.push({ mi, ei, e, at }); at += e.d ? ticksOf(e) : info[mi].len; }); });
+    return out;
+  }
+  /** The events of the selection: one, or every one of a range. */
+  function selEvents() {
+    if (sel?.k === 'ev') { const x = selEv(); return x ? [x] : []; }
+    if (sel?.k === 'range') {
+      const out = [], ks = keys(), ms = measures();
+      for (let mi = sel.m0; mi <= sel.m1; mi++) for (let s = sel.s0; s <= sel.s1; s++) { const sk = ks[s]; (ms[mi]?.s?.[sk] || []).forEach((voice, v) => voice.forEach((e, ei) => out.push({ mi, sk, v, ei, e }))); }
+      return out;
+    }
+    return [];
+  }
+  const selMeasure = () => (sel?.k === 'range' ? sel.m0 : selEv()?.mi ?? (caret ? caret.mi : null));
+  const selStaff = () => (sel?.k === 'range' ? keys()[sel.s0] : selEv()?.sk ?? caret?.sk ?? keys()[0]);
+
+  // ---------------------------------------------------------------- history and saving
+  /** list: [[id, before | null, after | null]]; newOrder; settings before/after. */
+  function change(list, newOrder = null, record = true, sets = null) {
+    list = list.filter(([, b, a]) => b !== a);
+    // lines whose notes are gone go with them
+    const after = new Map(items);
+    for (const [k, , a] of list) { if (a) after.set(k, a); else after.delete(k); }
+    const ids = new Set();
+    for (const x of after.values()) if (x.t === 'm') for (const vs of Object.values(x.s || {})) for (const v of vs) for (const e of v) ids.add(e.id);
+    for (const x of after.values()) if (x.t === 'sp' && (!ids.has(x.a) || !ids.has(x.b)) && !list.some(([k, , a]) => k === x.id && !a)) list.push([x.id, x, null]);
+    if (!list.length && !newOrder && !sets) return;
+    const ob = order.slice();
+    for (const [k, , a] of list) { if (a) { if (!items.has(k)) order.push(k); items.set(k, a); } else items.delete(k); dirty.add(k); }
+    order = order.filter((x) => items.has(x));
+    if (newOrder) { const seen = new Set(newOrder); order = [...newOrder.filter((x) => items.has(x)), ...order.filter((x) => !seen.has(x))]; orderDirty = true; }
+    if (sets) { settings = sets[1]; lookDirty = true; }
+    if (record) { hist.push({ list, ob, oa: order.slice(), sets }); if (hist.length > 300) hist.shift(); fut.length = 0; }
+    afterChange();
+  }
+  function travel(from, to, back) {
+    const e = from.pop();
+    if (!e) return;
+    for (const [k, b, a] of e.list) { const v = back ? b : a; if (v) items.set(k, v); else items.delete(k); dirty.add(k); }
+    order = (back ? e.ob : e.oa).filter((x) => items.has(x));
+    for (const x of items.keys()) if (!order.includes(x)) order.push(x);
+    orderDirty = true;
+    if (e.sets) { settings = back ? e.sets[0] : e.sets[1]; lookDirty = true; }
+    to.push(e);
+    if (sel?.k === 'ev' && !locate(sel.id)) sel = null;
+    afterChange();
+  }
+  const undo = () => { closeText(); travel(hist, fut, true); };
+  const redo = () => { closeText(); travel(fut, hist, false); };
+  /** A new list of measures (from edit.js) as changes: what is new, changed, gone, and the order. */
+  function applyMeasures(list, extra = [], sets = null) {
+    const old = measures(), oldIds = old.map((m) => m.id), newIds = list.map((m) => m.id), ch = [...extra];
+    for (const m of list) { const prev = items.get(m.id); if (prev !== m) ch.push([m.id, prev || null, m]); }
+    const keep = new Set(newIds);
+    for (const m of old) if (!keep.has(m.id)) ch.push([m.id, m, null]);
+    const same = oldIds.length === newIds.length && oldIds.every((x, i) => x === newIds[i]);
+    change(ch, same ? null : [...newIds, ...all().filter((x) => x.t === 'sp').map((x) => x.id)], true, sets);
+  }
+  /** A change of one measure: patch of its properties (undefined removes one). */
+  function patchMeasure(mi, patch) {
+    const m = measures()[mi];
+    if (!m) return;
+    const n = { ...m, ...patch };
+    for (const k of Object.keys(n)) if (n[k] === undefined || n[k] === null) delete n[k];
+    change([[m.id, m, n]]);
+  }
+  /** The settings changed (parts, page, words of the title): the measures made right for new staves. */
+  function setSettings(patch) {
+    const before = settings, after = cleanSettings({ ...settings, ...patch });
+    after.parts.forEach((p, i) => { const q = (patch.parts || settings.parts)[i]; if (q?.id) p.id = q.id; });
+    const fixed = fixAll(measures(), after);
+    settings = after;
+    applyMeasures(fixed, [], [before, after]);
+  }
+  function afterChange() {
+    info = walk(all(), settings);
+    render();
+    undoB.button.disabled = !hist.length; redoB.button.disabled = !fut.length;
+    refreshProps();
+    queueSave();
+  }
+
+  let saving = false, again = false, timer = 0, fails = 0, lastThumb = 0, thumbDirty = false;
+  const STATUS = { saved: ['cloud-check', 'saved'], saving: ['cloud-upload', 'saving'], wait: ['cloud-upload', 'saving'], error: ['cloud-off', 'not_saved'], offline: ['cloud-off', 'offline_wait'] };
+  const status = h('span.wstatus', { role: 'status' });
+  const setStatus = (k) => {
+    if (guest) { status.dataset.k = 'guest'; status.replaceChildren(icon('cloud-off'), h('span.lbl', t('guest_note'))); status.title = t('guest_note_t'); return; }
+    status.dataset.k = k; status.replaceChildren(icon(STATUS[k][0]), h('span.lbl', t(STATUS[k][1]))); status.title = t(STATUS[k][1]);
+  };
+  const busy = () => dirty.size || orderDirty || titleDirty || lookDirty;
+  function queueSave(delay = 900) {
+    if (busy()) { thumbDirty = true; setStatus('wait'); }
+    clearTimeout(timer);
+    timer = setTimeout(() => flush(), delay);
+  }
+  async function flush(leaving = false) {
+    clearTimeout(timer);
+    if (saving) { again = true; return; }
+    if (!busy() && !viewDirty && !(leaving && thumbDirty)) { if (status.dataset.k !== 'error' && status.dataset.k !== 'offline') setStatus('saved'); return; }
+    if (guest) {
+      if (busy()) { guestDirty = true; guests.set(D.id, { id: D.id, title, settings: clone(settings), list: all() }); }
+      dirty.clear(); orderDirty = titleDirty = lookDirty = viewDirty = thumbDirty = false;
+      setStatus('guest');
+      return;
+    }
+    const put = [], del = [];
+    for (const x of dirty) { const i = items.get(x); if (i) put.push(i); else del.push(x); }
+    const body = { id: D.id, base: version, lang: getLang() };
+    if (put.length) body.put = put;
+    if (del.length) body.del = del;
+    if (orderDirty) body.order = order.slice();
+    if (titleDirty) body.title = title;
+    if (lookDirty || viewDirty) body.settings = { ...settings, view: { z: r2(zoom) } };
+    const sent = { dirty: new Set(dirty), orderDirty, titleDirty, lookDirty, viewDirty };
+    dirty.clear(); orderDirty = titleDirty = lookDirty = viewDirty = false;
+    saving = true;
+    if (put.length || del.length || sent.orderDirty || sent.titleDirty || sent.lookDirty) setStatus('saving');
+    try {
+      if (thumbDirty && (leaving || Date.now() - lastThumb > 12000)) { const { thumbnail } = await import('./files.js'); body.thumb = await thumbnail(doc()).catch(() => undefined); lastThumb = Date.now(); thumbDirty = false; }
+      const res = await api('sc.save', body);
+      version = res.version;
+      fails = 0;
+      if (!busy()) dropOff('savscores', D.id);
+      setStatus(dirty.size ? 'wait' : 'saved');
+      const card = S.scores.find((b) => b.id === D.id);
+      if (card) Object.assign(card, { title, version, measures: measures().length, updated: res.updated || card.updated }, body.thumb !== undefined ? { thumb: body.thumb } : {});
+      if (res.stale && !dirty.size) await refresh();
+    } catch (e) {
+      for (const x of sent.dirty) dirty.add(x);
+      orderDirty ||= sent.orderDirty; titleDirty ||= sent.titleDirty; lookDirty ||= sent.lookDirty; viewDirty ||= sent.viewDirty;
+      if (body.thumb !== undefined) thumbDirty = true;
+      fails++;
+      setStatus(e.code === 'network' ? 'offline' : 'error');
+      if (e.code === 'network') keepHere();
+      if (e.code === 'score_big' || e.code === 'not_found' || e.code === 'unauthenticated') { fail(e); if (e.code !== 'score_big') return; }
+      if (!gone) timer = setTimeout(() => flush(), Math.min(30000, 1500 * 2 ** fails));
+    } finally {
+      saving = false;
+      if (again) { again = false; flush(leaving); }
+    }
+  }
+  const keepHere = () => (guest ? undefined : keepOff('savscores', D.id, { title, settings: clone(settings), list: all(), version, dirty: [...dirty], titleDirty, lookDirty }));
+  /** Another window saved this score: its measures come here (nothing waits to leave from this one). */
+  async function refresh() {
+    const x = (await api('sc.get', undefined, { id: D.id, quiet: 1 })).score;
+    version = x.version;
+    if (JSON.stringify(x.list) === JSON.stringify(all()) && JSON.stringify(x.settings.parts) === JSON.stringify(settings.parts)) return;
+    settings = cleanSettings(x.settings);
+    items.clear(); order = [];
+    for (const i of fixAll(cleanItems(x.list), settings)) { items.set(i.id, i); order.push(i.id); }
+    title = x.title; titleIn.value = title;
+    if (sel?.k === 'ev' && !locate(sel.id)) sel = null;
+    info = walk(all(), settings);
+    render(); refreshProps();
+    toast(t('stale'), 'neutral');
+  }
+
+  // ---------------------------------------------------------------- the pages
+  const sheets = h('div.sheets'), scroller = h('div.sscroll', { tabindex: -1 }, sheets);
+  let L = null, pageEls = [];
+  const px = () => zoom * settings.page.sp * MM; // pixels of a staff space
+  function render() {
+    L = layout(doc(), { it });
+    const k = px();
+    L.pages.forEach((p, i) => {
+      let el = pageEls[i];
+      if (!el) {
+        el = { box: h('div.sheet', { 'data-p': i }), svg: h('div.svgw'), over: svgEl('svg', { class: 'over' }) };
+        el.box.append(el.svg, el.over);
+        sheets.append(el.box);
+        pageEls[i] = el;
+      }
+      const html = pageSVG(p, { groups: true });
+      if (el.html !== html) { el.svg.innerHTML = html; el.html = html; }
+      el.box.style.width = Math.round(p.w * k) + 'px'; el.box.style.height = Math.round(p.h * k) + 'px';
+      el.over.setAttribute('viewBox', `0 0 ${p.w} ${p.h}`);
+      el.page = p;
+    });
+    while (pageEls.length > L.pages.length) pageEls.pop().box.remove();
+    paint();
+    pagesLabel.textContent = L.pages.length === 1 ? t('pages_1') : t('pages_n', { n: L.pages.length });
+  }
+  function resize() { const k = px(); pageEls.forEach((el) => { el.box.style.width = Math.round(el.page.w * k) + 'px'; el.box.style.height = Math.round(el.page.h * k) + 'px'; }); zoomLabel.textContent = Math.round(zoom * 100) + '%'; }
+  /** The selection, the cursor, the ghost note and the playback, drawn over the pages. */
+  function paint() {
+    sheets.querySelectorAll('.sel').forEach((n) => n.classList.remove('sel'));
+    for (const el of pageEls) el.over.replaceChildren();
+    const ks = keys();
+    if (sel?.k === 'ev') {
+      const x = selEv();
+      if (x) {
+        const ref = `${x.mi}:${x.sk}:${x.v}:${x.ei}`;
+        const q = sel.ni >= 0 ? sheets.querySelectorAll(`[data-n="${ref}:${sel.ni}"]`) : sheets.querySelectorAll(`g[data-r="${ref}"]`);
+        q.forEach((n) => n.classList.add('sel'));
+      }
+    }
+    if (sel?.k === 'range') for (const b of L.boxes) {
+      const s = ks.indexOf(b.sk);
+      if (b.mi < sel.m0 || b.mi > sel.m1 || s < sel.s0 || s > sel.s1) continue;
+      pageEls[b.page]?.over.append(svgEl('rect', { class: 'rng', x: b.x0, y: b.top - 1, width: b.x1 - b.x0, height: 6 }));
+    }
+    if (input.on && caret) {
+      const b = L.boxes.find((q) => q.mi === caret.mi && q.sk === caret.sk);
+      if (b) {
+        const x = xAt(b, caret.at);
+        pageEls[b.page]?.over.append(svgEl('rect', { class: 'caret' + (input.v ? ' v2' : ''), x: x - .25, y: b.top - 1.5, width: .5, height: 7, rx: .2 }));
+      }
+    }
+    if (ghost && input.on) {
+      const b = ghost.box, y = b.top + 2 - ghost.pos * .5, o = pageEls[b.page]?.over;
+      if (o) {
+        for (let p = 6; p <= ghost.pos; p += 2) o.append(svgEl('line', { class: 'gl', x1: ghost.x - .35, x2: ghost.x + 1.65, y1: b.top + 2 - p * .5, y2: b.top + 2 - p * .5 }));
+        for (let p = -6; p >= ghost.pos; p -= 2) o.append(svgEl('line', { class: 'gl', x1: ghost.x - .35, x2: ghost.x + 1.65, y1: b.top + 2 - p * .5, y2: b.top + 2 - p * .5 }));
+        o.append(svgEl('ellipse', { class: 'ghost' + (input.v ? ' v2' : ''), cx: ghost.x + .65, cy: y, rx: .66, ry: .52 }));
+      }
+    }
+    if (playAt) {
+      const a = L.at.get(playAt);
+      if (a) pageEls[a.page]?.over.append(svgEl('rect', { class: 'play', x: a.x - .5, y: a.y0, width: 2.3, height: a.y1 - a.y0, rx: .4 }));
+    }
+  }
+  /** The x of a tick in a measure of a staff (between two columns when it is not one of them). */
+  function xAt(b, at) {
+    const c = b.cols.find((q) => q.at === at);
+    if (c) return c.x;
+    const before = [...b.cols].reverse().find((q) => q.at < at), after = b.cols.find((q) => q.at > at);
+    const x0 = before ? before.x : b.cols[0]?.x ?? b.x0 + 1, a0 = before ? before.at : 0;
+    const x1 = after ? after.x : b.x1 - 1, a1 = after ? after.at : b.len;
+    return x0 + ((x1 - x0) * (at - a0)) / Math.max(1, a1 - a0);
+  }
+  function scrollToCaret() {
+    const target = caret ? L.boxes.find((q) => q.mi === caret.mi && q.sk === caret.sk) : null;
+    const x = selEv(), at = x ? L.at.get(x.e.id) : null;
+    const p = target ? { page: target.page, x: xAt(target, caret.at), y: target.top } : at ? { page: at.page, x: at.x, y: (at.y0 + at.y1) / 2 } : null;
+    if (!p || !pageEls[p.page]) return;
+    const el = pageEls[p.page].box, k = px(), sr = scroller.getBoundingClientRect(), er = el.getBoundingClientRect();
+    const cx = er.left + p.x * k - sr.left, cy = er.top + p.y * k - sr.top;
+    if (cy < 60 || cy > sr.height - 80) scroller.scrollBy({ top: cy - sr.height / 2, behavior: 'smooth' });
+    if (cx < 40 || cx > sr.width - 40) scroller.scrollBy({ left: cx - sr.width / 2, behavior: 'smooth' });
+  }
+
+  // ---------------------------------------------------------------- writing
+  const keyOf = (mi, sk) => { const p = partOf(sk); return p?.ins === 'drums' ? 0 : writtenKey(info[mi]?.key ?? 0, p?.tr || 0); };
+  const midOf = (mi, sk) => CLEF_MID[info[mi]?.clefs[sk]] ?? 34;
+  const previewNotes = (notes, sk) => { if (!notes?.length || P.sound === false) return; const p = partOf(sk); notes.forEach((n) => { const drum = p?.ins === 'drums'; ensurePlayer().preview(drum ? (drumAt(n.s)?.[1] ?? 38) : midiOf(n) + (p?.tr || 0), p?.ins || 'piano'); }); };
+  const ensurePlayer = () => (player = player || createPlayer());
+  /** A note of a letter (0…6) where the input is: the octave nearest the note before, the alteration of the key. */
+  function noteFor(letter, mi, sk) {
+    const prev = lastStep ?? midOf(mi, sk);
+    const s = E.nearest(letter, prev), a = keyAlters(keyOf(mi, sk))[letter];
+    return a ? { s, a } : { s };
+  }
+  /** Writes at the cursor (notes, or null for a rest) and moves the cursor after it. */
+  function enter(notes) {
+    if (!caret) startCaret();
+    if (!caret) return;
+    const c = caret, len = plainTicks(input.d, input.dt);
+    const drums = partOf(c.sk)?.ins === 'drums';
+    if (drums && notes) notes = notes.map((n) => ({ ...n, a: undefined, h: drumAt(n.s)?.[2] || undefined }));
+    const r = E.write(measures(), settings, c.mi, c.sk, c.v, c.at, len, { notes: notes ? notes.map((n) => { const x = { s: n.s }; if (n.a) x.a = n.a; if (n.h) x.h = n.h; return x; }) : null });
+    let list = r.measures;
+    if (r.next.mi >= list.length) list = E.insertMeasures(list, settings, list.length, 1);
+    applyMeasures(list);
+    sel = r.id ? { k: 'ev', id: r.id, ni: -1 } : sel;
+    caret = { ...c, mi: r.next.mi, at: r.next.at };
+    if (notes?.length) lastStep = notes[notes.length - 1].s;
+    previewNotes(notes, c.sk);
+    paint(); refreshProps(); scrollToCaret();
+  }
+  /** The cursor where the selection is (or at the start). */
+  function startCaret() {
+    const x = selEv();
+    if (x) { caret = { mi: x.mi, sk: x.sk, v: x.v, at: E.startOf(measures()[x.mi].s[x.sk][x.v], info[x.mi].len, x.ei) }; input.v = x.v; return; }
+    if (sel?.k === 'range') { caret = { mi: sel.m0, sk: keys()[sel.s0], v: input.v, at: 0 }; return; }
+    // the first measure with room, else the start
+    caret = { mi: 0, sk: keys()[0], v: input.v, at: 0 };
+  }
+  function setInput(on) {
+    input.on = on;
+    if (on) { startCaret(); const x = selEv(); if (x && !x.e.r) lastStep = x.e.n[sel.ni >= 0 ? sel.ni : x.e.n.length - 1].s; }
+    else { caret = null; ghost = null; }
+    wrap.classList.toggle('inputting', on);
+    syncBar(); paint();
+  }
+  /** The changes made on the notes of the selection: fn(note, event, where) → note | null (gone). */
+  function mapNotes(fn, onlySelectedNote = true) {
+    const evs = selEvents().filter((x) => !x.e.r);
+    if (!evs.length) return false;
+    let list = measures().slice();
+    for (const x of evs) {
+      const m = list[x.mi], vs = m.s[x.sk].slice(), voice = vs[x.v].slice(), e = voice[x.ei];
+      const n = e.n.map((q, i) => (sel?.k === 'ev' && onlySelectedNote && sel.ni >= 0 && i !== sel.ni ? q : fn(q, e, x))).filter(Boolean);
+      voice[x.ei] = n.length ? { ...e, n: dedupe(n) } : { id: e.id, d: e.d, ...(e.dt ? { dt: e.dt } : {}), r: 1, ...(e.tp ? { tp: e.tp } : {}) };
+      vs[x.v] = voice;
+      list[x.mi] = { ...m, s: { ...m.s, [x.sk]: vs } };
+    }
+    applyMeasures(list);
+    return true;
+  }
+  const dedupe = (ns) => { const seen = new Set(); return ns.filter((n) => (seen.has(n.s) ? false : seen.add(n.s))).sort((a, b) => a.s - b.s); };
+  /** The changes made on the events of the selection: fn(event, where) → event. */
+  function mapEvents(fn, all = false) {
+    const evs = selEvents().filter((x) => all || !x.e.r || x.e.d);
+    if (!evs.length) return false;
+    let list = measures().slice();
+    for (const x of evs) {
+      const m = list[x.mi], vs = m.s[x.sk].slice(), voice = vs[x.v].slice();
+      const n = fn(voice[x.ei], x);
+      if (!n) continue;
+      for (const k of Object.keys(n)) if (n[k] === undefined) delete n[k];
+      voice[x.ei] = n;
+      vs[x.v] = voice;
+      list[x.mi] = { ...m, s: { ...m.s, [x.sk]: vs } };
+    }
+    applyMeasures(list);
+    return true;
+  }
+  function transposeSel(kind, up) {
+    const done = mapNotes((n, e, x) => (kind === 'semi' ? E.semitone(n, up, keyOf(x.mi, x.sk)) : kind === 'oct' ? E.octave(n, up) : E.diatonic(n, up, keyOf(x.mi, x.sk))));
+    if (done) { const x = selEv(); if (x && !x.e.r) { lastStep = x.e.n[Math.max(0, sel.ni)]?.s ?? lastStep; previewNotes(sel.ni >= 0 ? [x.e.n[sel.ni]].filter(Boolean) : x.e.n, x.sk); } }
+  }
+  /** A duration for the selected events (or the next notes written). */
+  function setDuration(d, dt = input.dt) {
+    input.d = d; input.dt = dt;
+    syncBar();
+    if (input.on) return;
+    const x = selEv();
+    if (!x) return;
+    const at = E.startOf(measures()[x.mi].s[x.sk][x.v], info[x.mi].len, x.ei), e = x.e;
+    const extra = { ...e };
+    delete extra.d; delete extra.dt; delete extra.n; delete extra.r; delete extra.tp;
+    const r = E.write(measures(), settings, x.mi, x.sk, x.v, at, plainTicks(d, dt), { notes: e.r ? null : e.n.map((n) => ({ ...n, ti: undefined })), extra });
+    applyMeasures(r.measures);
+    sel = { k: 'ev', id: r.id || e.id, ni: sel.ni };
+    paint(); refreshProps();
+  }
+  function toggleDot(n = 1) {
+    const dt = input.dt === n ? 0 : n;
+    if (input.on || !selEv()) { input.dt = dt; syncBar(); return; }
+    const x = selEv();
+    setDuration(x.e.d || 4, x.e.dt === n ? 0 : n);
+  }
+  function toggleTie() {
+    const x = selEv();
+    if (!x || x.e.r) return;
+    if (input.on) {
+      // a tied note of the same pitch at the cursor
+      const notes = x.e.n;
+      mapNotes((n) => ({ ...n, ti: 1 }), false);
+      enter(notes.map((n) => ({ s: n.s, a: n.a })));
+      return;
+    }
+    const on = !x.e.n.every((n) => n.ti);
+    mapNotes((n) => { const q = { ...n }; if (on) q.ti = 1; else delete q.ti; return q; });
+  }
+  function setAcc(a) {
+    mapNotes((n) => { const q = { ...n }; if (a) q.a = a; else delete q.a; if (a === 0 && n.a === 0) q.ac = 1; return q; });
+  }
+  function toRest() {
+    if (sel?.k === 'range') return clearRange();
+    const x = selEv();
+    if (!x) return;
+    if (sel.ni >= 0 && x.e.n?.length > 1) { mapNotes((n, e) => (e.n.indexOf(n) === sel.ni ? null : n)); sel = { ...sel, ni: -1 }; return; }
+    applyMeasures(E.toRest(measures(), settings, x.mi, x.sk, x.v, [x.ei]));
+    if (!locate(sel.id)) sel = null;
+  }
+  function clearRange() {
+    const ks = keys(), list = measures().slice();
+    for (let mi = sel.m0; mi <= sel.m1; mi++) { const m = list[mi], s = { ...m.s }; for (let si = sel.s0; si <= sel.s1; si++) s[ks[si]] = [[restEvent(0)]]; list[mi] = { ...m, s }; }
+    applyMeasures(list);
+  }
+  function addToChord(letter) {
+    const x = selEv();
+    if (!x || x.e.r) return;
+    const top = x.e.n[x.e.n.length - 1].s, s = E.nearest(letter, top + 3) <= top ? E.nearest(letter, top + 3) + 7 : E.nearest(letter, top + 3);
+    const a = keyAlters(keyOf(x.mi, x.sk))[letter];
+    mapNotes((n) => n, false);
+    addNote({ s, ...(a ? { a } : {}) });
+  }
+  function addNote(n) {
+    const x = selEv();
+    if (!x || x.e.r) return;
+    const list = measures().slice(), m = list[x.mi], vs = m.s[x.sk].slice(), voice = vs[x.v].slice();
+    voice[x.ei] = { ...x.e, n: dedupe([...x.e.n, n]) };
+    vs[x.v] = voice; list[x.mi] = { ...m, s: { ...m.s, [x.sk]: vs } };
+    applyMeasures(list);
+    sel = { k: 'ev', id: x.e.id, ni: voice[x.ei].n.findIndex((q) => q.s === n.s) };
+    lastStep = n.s;
+    previewNotes([n], x.sk);
+    paint(); refreshProps();
+  }
+  function addInterval(k) {
+    const x = selEv();
+    if (!x || x.e.r) return;
+    const base = x.e.n[sel.ni >= 0 ? sel.ni : x.e.n.length - 1].s, s = base + (k - 1), a = keyAlters(keyOf(x.mi, x.sk))[((s % 7) + 7) % 7];
+    addNote({ s, ...(a ? { a } : {}) });
+  }
+  /** Moving the selection: to the event before / after in the voice (across measures). */
+  function step(dir) {
+    if (input.on && caret) {
+      const list = seq(caret.sk, caret.v), i = list.findIndex((q) => q.mi === caret.mi && q.at === caret.at);
+      const j = i < 0 ? list.findIndex((q) => q.mi > caret.mi || (q.mi === caret.mi && q.at > caret.at)) - (dir < 0 ? 1 : 0) : i + dir;
+      const q = list[Math.max(0, Math.min(list.length - 1, j))];
+      if (q) { caret = { ...caret, mi: q.mi, at: q.at }; sel = { k: 'ev', id: q.e.id, ni: -1 }; }
+      paint(); refreshProps(); scrollToCaret(); return;
+    }
+    const x = selEv();
+    if (!x) { if (sel?.k === 'range') { const sk = keys()[sel.s0], list = seq(sk, 0); const q = dir > 0 ? list.find((a) => a.mi === sel.m0) : list.filter((a) => a.mi === sel.m0).pop(); if (q) select({ k: 'ev', id: q.e.id, ni: -1 }); } return; }
+    const list = seq(x.sk, x.v), i = list.findIndex((q) => q.e.id === x.e.id), q = list[i + dir];
+    if (q) select({ k: 'ev', id: q.e.id, ni: -1 });
+  }
+  function stepMeasure(dir) {
+    const mi = selMeasure() ?? 0, n = Math.max(0, Math.min(measures().length - 1, mi + dir)), si = Math.max(0, keys().indexOf(selStaff()));
+    if (input.on) { caret = { ...(caret || { sk: keys()[si], v: input.v }), mi: n, at: 0 }; paint(); scrollToCaret(); return; }
+    select({ k: 'range', m0: n, m1: n, s0: si, s1: si });
+  }
+  function stepStaff(dir) {
+    const ks = keys();
+    if (input.on && caret) { const i = Math.max(0, Math.min(ks.length - 1, ks.indexOf(caret.sk) + dir)); caret = { ...caret, sk: ks[i], v: 0 }; paint(); return; }
+    if (sel?.k === 'range') { const s0 = Math.max(0, Math.min(ks.length - 1, sel.s0 + dir)); select({ ...sel, s0, s1: Math.max(s0, Math.min(ks.length - 1, sel.s1 + dir)) }); return; }
+    const x = selEv();
+    if (!x) return;
+    const i = Math.max(0, Math.min(ks.length - 1, ks.indexOf(x.sk) + dir)), list = seq(ks[i], 0), q = list.find((a) => a.mi === x.mi) ;
+    if (q) select({ k: 'ev', id: q.e.id, ni: -1 });
+  }
+  function chordNote(dir) {
+    const x = selEv();
+    if (!x || x.e.r) return;
+    const i = sel.ni < 0 ? (dir > 0 ? 0 : x.e.n.length - 1) : Math.max(0, Math.min(x.e.n.length - 1, sel.ni + dir));
+    select({ k: 'ev', id: x.e.id, ni: i });
+  }
+  function select(s, quiet) {
+    sel = s;
+    if (input.on && s?.k === 'ev') { const x = selEv(); if (x) caret = { mi: x.mi, sk: x.sk, v: x.v, at: E.startOf(measures()[x.mi].s[x.sk][x.v], info[x.mi].len, x.ei) }; }
+    paint(); refreshProps();
+    if (!quiet) scrollToCaret();
+    const x = selEv();
+    if (x && !x.e.r && !quiet && P.sound !== false && !playing()) previewNotes(sel.ni >= 0 ? [x.e.n[sel.ni]].filter(Boolean) : x.e.n, x.sk);
+    if (x && !x.e.r) lastStep = x.e.n[Math.max(0, sel.ni)]?.s ?? lastStep;
+    updateStatusLine();
+  }
+  function tuplet(n) {
+    const x = selEv();
+    if (!x) return;
+    const r = E.tuplet(measures(), settings, x.mi, x.sk, x.v, x.ei, n);
+    if (!r) return toast(t('tuplet_no'), 'neutral');
+    applyMeasures(r.measures);
+    sel = { k: 'ev', id: r.id, ni: -1 };
+    if (input.on) { caret = { mi: x.mi, sk: x.sk, v: x.v, at: E.startOf(measures()[x.mi].s[x.sk][x.v], info[x.mi].len, x.ei) }; input.d = measures()[x.mi].s[x.sk][x.v][x.ei].d; syncBar(); }
+    paint();
+  }
+  function flipStem() { mapEvents((e, x) => { if (e.r) return null; const up = e.st ? e.st === 'u' : !(Math.max(...e.n.map((n) => n.s)) + Math.min(...e.n.map((n) => n.s)) - 2 * midOf(x.mi, x.sk) >= 0); return { ...e, st: up ? 'd' : 'u' }; }); }
+  function toggleArt(a) {
+    const evs = selEvents();
+    if (!evs.length) return;
+    const on = !evs.every((x) => x.e.art?.includes(a));
+    mapEvents((e) => { const s = new Set(e.art || []); if (on) s.add(a); else s.delete(a); return { ...e, art: s.size ? [...s] : undefined }; }, true);
+  }
+  function setDyn(d) {
+    const x = selEvents()[0];
+    if (!x) return;
+    const on = x.e.dyn !== d;
+    mapEvents((e, w) => (w === x || sel?.k === 'ev' ? { ...e, dyn: on ? d : undefined } : null), true);
+  }
+  function setHead(hd) { mapNotes((n) => { const q = { ...n }; if (hd) q.h = hd; else delete q.h; return q; }, false); }
+  function setBeam(b) { mapEvents((e) => ({ ...e, bm: b || undefined }), true); }
+  function setStem(s) { mapEvents((e) => (e.r ? null : { ...e, st: s || undefined })); }
+  /** A line from the selection to the next note (or across the range selected). */
+  function addLine(k) {
+    let a = null, b = null;
+    if (sel?.k === 'range') {
+      const sk = keys()[sel.s0], list = seq(sk, 0).filter((q) => q.mi >= sel.m0 && q.mi <= sel.m1 && (k !== 'slur' || !q.e.r));
+      a = list[0]?.e.id; b = list[list.length - 1]?.e.id;
+    } else {
+      const x = selEv();
+      if (!x) return toast(t('select_first'), 'neutral');
+      const list = seq(x.sk, x.v), i = list.findIndex((q) => q.e.id === x.e.id);
+      a = x.e.id;
+      const next = list.slice(i + 1).find((q) => k !== 'slur' || !q.e.r) || list[i + 1];
+      b = (k === 'slur' ? next : list[i + 1] ? list.slice(i + 1, i + 4).pop() : null)?.e.id || x.e.id;
+      if (k === 'ped' || k === 'cresc' || k === 'dim' || k === '8va' || k === '8vb' || k === 'trill') b = (list[i + 1] || list[i]).e.id;
+    }
+    if (!a || !b || a === b && k === 'slur') return toast(t('select_two'), 'neutral');
+    const l = { id: uid(), t: 'sp', k, a, b };
+    change([[l.id, null, l]], [...order, l.id]);
+  }
+  function removeLinesOf() {
+    const ids = new Set(selEvents().map((x) => x.e.id)), list = all().filter((x) => x.t === 'sp' && (ids.has(x.a) || ids.has(x.b)));
+    if (list.length) change(list.map((x) => [x.id, x, null]));
+  }
+  // measures
+  function measureProps(patch, mi = selMeasure()) {
+    if (mi === null || mi === undefined) return toast(t('select_first'), 'neutral');
+    const targets = sel?.k === 'range' && Object.keys(patch).some((k) => ['bl', 'brk', 'volta'].includes(k)) ? Array.from({ length: sel.m1 - sel.m0 + 1 }, (_, i) => sel.m0 + i) : [mi];
+    const ms = measures(), list = [];
+    for (const i of targets) { const m = ms[i], n = { ...m, ...patch }; for (const k of Object.keys(n)) if (n[k] === undefined || n[k] === null) delete n[k]; list.push([m.id, m, n]); }
+    change(list);
+  }
+  function setTime(ts, tsym) {
+    const mi = selMeasure() ?? 0;
+    applyMeasures(E.rebar(measures(), settings, mi, ts, tsym));
+  }
+  function setKey(f) {
+    const mi = selMeasure() ?? 0, prev = mi > 0 ? info[mi - 1].key : null;
+    measureProps({ key: mi > 0 && prev === f ? undefined : f }, mi);
+  }
+  function setClef(c) {
+    const mi = selMeasure() ?? 0, sk = selStaff();
+    if (mi === 0) {
+      const parts = clone(settings.parts), p = parts.find((q) => sk.startsWith(q.id + '.'));
+      p.staves[+sk.split('.').pop()].clef = c;
+      const m = measures()[0];
+      if (m.clef?.[sk]) { const n = { ...m, clef: { ...m.clef } }; delete n.clef[sk]; if (!Object.keys(n.clef).length) delete n.clef; change([[m.id, m, n]]); }
+      return setSettings({ parts });
+    }
+    const m = measures()[mi], prevClef = info[mi - 1].clefs[sk], cl = { ...(m.clef || {}) };
+    if (prevClef === c) delete cl[sk]; else cl[sk] = c;
+    patchMeasure(mi, { clef: Object.keys(cl).length ? cl : undefined });
+  }
+  function insertMeasures(n = 1, at = selMeasure() ?? measures().length) { applyMeasures(E.insertMeasures(measures(), settings, at, n)); }
+  function appendMeasures(n = 1) {
+    const ms = measures(), last = ms[ms.length - 1];
+    let list = E.insertMeasures(ms, settings, ms.length, n);
+    // the final barline moves to the new end
+    if (last.bl === 'final') { const l2 = { ...last }; delete l2.bl; list[ms.length - 1] = l2; list[list.length - 1] = { ...list[list.length - 1], bl: 'final' }; }
+    applyMeasures(list);
+  }
+  async function deleteMeasures() {
+    const m0 = sel?.k === 'range' ? sel.m0 : selMeasure(), m1 = sel?.k === 'range' ? sel.m1 : m0;
+    if (m0 === null || m0 === undefined) return;
+    const list = E.removeMeasures(measures(), settings, m0, m1);
+    if (!list) return toast(t('last_measure'), 'neutral');
+    sel = null;
+    applyMeasures(list);
+  }
+  function nextMark() {
+    const used = measures().map((m) => m.mark).filter(Boolean), last = used[used.length - 1];
+    if (!last) return 'A';
+    if (/^[A-Y]$/.test(last)) return String.fromCharCode(last.charCodeAt(0) + 1);
+    if (/^\d+$/.test(last)) return String(+last + 1);
+    return last + "'";
+  }
+
+  // ---------------------------------------------------------------- words on the notes: lyrics, chord symbols, staff text
+  function closeText(commit = true) { if (textEd) { const x = textEd; textEd = null; if (commit) x.commit(); x.el.remove(); } }
+  function startText(kind, verse = 0) {
+    closeText();
+    let x = selEv();
+    if (!x) { const list = seq(selStaff(), 0); const q = list.find((a) => a.mi === (selMeasure() ?? 0)); if (q) { sel = { k: 'ev', id: q.e.id, ni: -1 }; x = selEv(); } }
+    if (!x) return toast(t('select_first'), 'neutral');
+    const a = L.at.get(x.e.id), b = L.boxes.find((q) => q.mi === x.mi && q.sk === x.sk);
+    if (!a || !b) return;
+    const el = pageEls[a.page].box, k = px();
+    const cur = kind === 'lyr' ? (x.e.lyr?.[verse] || '').replace(/[-_]$/, '') : kind === 'ch' ? x.e.ch || '' : x.e.tx || '';
+    const box = h('input.tin.' + kind, { value: cur, spellcheck: 'false', autocomplete: 'off', 'aria-label': t(kind === 'lyr' ? 'lyrics' : kind === 'ch' ? 'chord' : 'staff_text') });
+    const y = kind === 'lyr' ? b.top + 6.2 + verse * 2.6 : b.top - 4;
+    Object.assign(box.style, { left: Math.round((a.x - 1) * k) + 'px', top: Math.round(y * k) + 'px', fontSize: Math.round(2 * k) + 'px' });
+    el.append(box);
+    const id0 = x.e.id;
+    const commit = (suffix = '') => {
+      const v = box.value.trim();
+      const loc = locate(id0);
+      if (!loc) return;
+      mapEventsAt(loc, (e) => {
+        if (kind === 'lyr') { const l = [...(e.lyr || [])]; while (l.length <= verse) l.push(''); l[verse] = v ? v + suffix : ''; while (l.length && !l[l.length - 1]) l.pop(); return { ...e, lyr: l.length ? l : undefined }; }
+        if (kind === 'ch') return { ...e, ch: v || undefined };
+        return { ...e, tx: v || undefined };
+      });
+    };
+    textEd = { el: box, commit: () => commit(/-$/.test(box.value) ? '' : '') };
+    const go2 = (dir, suffix = '') => {
+      commit(suffix);
+      textEd.el.remove(); textEd = null;
+      const loc = locate(id0);
+      if (!loc) return;
+      const list = seq(loc.sk, loc.v), i = list.findIndex((q) => q.e.id === id0);
+      let j = i + dir;
+      if (kind === 'lyr') while (list[j] && (list[j].e.r || isTiedInto(list, j))) j += dir;
+      const q = list[j];
+      if (!q) return;
+      sel = { k: 'ev', id: q.e.id, ni: -1 };
+      paint();
+      startText(kind, verse);
+    };
+    box.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); closeText(); return; } // Escape keeps what was typed, as Enter
+      if (e.key === 'Enter') { e.preventDefault(); closeText(); return; }
+      if (e.key === 'Tab') { e.preventDefault(); go2(e.shiftKey ? -1 : 1); return; }
+      if (kind === 'lyr' && e.key === ' ' && !e.shiftKey) { e.preventDefault(); go2(1); return; }
+      if (kind === 'lyr' && e.key === '-' && box.selectionStart === box.value.length) { e.preventDefault(); go2(1, '-'); return; }
+      if (kind === 'lyr' && e.key === '_' && box.selectionStart === box.value.length) { e.preventDefault(); go2(1, '_'); return; }
+      if (kind === 'lyr' && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); commit(); textEd.el.remove(); textEd = null; startText(kind, Math.max(0, Math.min(5, verse + (e.key === 'ArrowDown' ? 1 : -1)))); return; }
+      if (kind === 'ch' && e.key === ' ') { e.preventDefault(); go2(1); }
+    });
+    box.addEventListener('blur', () => setTimeout(() => { if (textEd?.el === box) closeText(); }, 120));
+    // focused at once: the keys typed fast after a Space or a - go to the next syllable, never to the score
+    box.focus({ preventScroll: true }); box.select();
+  }
+  const isTiedInto = (list, j) => { const p = list[j - 1]?.e; return p && !p.r && !list[j].e.r && p.n.some((n) => n.ti && list[j].e.n.some((q) => q.s === n.s)); };
+  function mapEventsAt(loc, fn) {
+    const list = measures().slice(), m = list[loc.mi], vs = m.s[loc.sk].slice(), voice = vs[loc.v].slice();
+    const n = fn(voice[loc.ei]);
+    for (const k of Object.keys(n)) if (n[k] === undefined) delete n[k];
+    voice[loc.ei] = n; vs[loc.v] = voice; list[loc.mi] = { ...m, s: { ...m.s, [loc.sk]: vs } };
+    applyMeasures(list);
+  }
+
+  // ---------------------------------------------------------------- clipboard
+  const CLIP = 'savscores:';
+  function copySel(cut) {
+    let data = null;
+    if (sel?.k === 'range') { const ks = keys().slice(sel.s0, sel.s1 + 1); data = E.copyRange(measures(), sel.m0, sel.m1, ks); if (cut) clearRange(); }
+    else { const x = selEv(); if (x) { data = { kind: 'savscores-event', e: clone(x.e) }; if (cut) toRest(); } }
+    return data ? CLIP + JSON.stringify(data) : null;
+  }
+  function pasteData(s) {
+    if (!s.startsWith(CLIP)) return false;
+    let data;
+    try { data = JSON.parse(s.slice(CLIP.length)); } catch { return false; }
+    if (data.kind === 'savscores-range') {
+      const mi = selMeasure(), si = Math.max(0, keys().indexOf(selStaff()));
+      if (mi === null || mi === undefined) return toast(t('select_first'), 'neutral');
+      const ks = keys().slice(si, si + data.staves);
+      applyMeasures(E.pasteRange(measures(), settings, mi, ks, data));
+      select({ k: 'range', m0: mi, m1: Math.min(measures().length - 1, mi + data.measures.length - 1), s0: si, s1: si + ks.length - 1 }, true);
+      return true;
+    }
+    if (data.kind === 'savscores-event') {
+      const x = selEv();
+      if (!x) return toast(t('select_first'), 'neutral');
+      const e = data.e, at = E.startOf(measures()[x.mi].s[x.sk][x.v], info[x.mi].len, x.ei), extra = { ...e };
+      delete extra.id; delete extra.d; delete extra.dt; delete extra.n; delete extra.r; delete extra.tp;
+      const r = E.write(measures(), settings, x.mi, x.sk, x.v, at, e.d ? plainTicks(e.d, e.dt || 0) : info[x.mi].len, { notes: e.r ? null : e.n, extra });
+      applyMeasures(r.measures);
+      const nx = seq(x.sk, x.v).find((q) => q.mi === r.next.mi && q.at === r.next.at);
+      select(nx ? { k: 'ev', id: nx.e.id, ni: -1 } : { k: 'ev', id: r.id, ni: -1 }, true);
+      return true;
+    }
+    return false;
+  }
+  function repeatSel() {
+    if (sel?.k === 'range') { const n = sel.m1 - sel.m0 + 1, data = E.copyRange(measures(), sel.m0, sel.m1, keys().slice(sel.s0, sel.s1 + 1)); let list = measures(); if (sel.m1 + n >= list.length) list = E.insertMeasures(list, settings, list.length, sel.m1 + n - list.length + 1); applyMeasures(E.pasteRange(list, settings, sel.m1 + 1, keys().slice(sel.s0, sel.s1 + 1), data)); select({ ...sel, m0: sel.m1 + 1, m1: sel.m1 + n }, true); return; }
+    const x = selEv();
+    if (!x) return;
+    const list = seq(x.sk, x.v), i = list.findIndex((q) => q.e.id === x.e.id), nx = list[i + 1];
+    if (!nx) return;
+    sel = { k: 'ev', id: nx.e.id, ni: -1 };
+    pasteData(CLIP + JSON.stringify({ kind: 'savscores-event', e: x.e }));
+  }
+
+  // ---------------------------------------------------------------- playback
+  const playing = () => !!player?.playing;
+  function play() {
+    const pl = ensurePlayer();
+    if (pl.playing) { pl.stop(); playAt = null; syncPlay(); paint(); return; }
+    const x = selEv(), mi = sel?.k === 'range' ? sel.m0 : null;
+    const mutes = new Set(settings.parts.filter((p) => p.mute).map((p) => p.id)), volumes = Object.fromEntries(settings.parts.map((p) => [p.id, p.vol ?? .8]));
+    pl.onPos = (mk) => { playAt = mk.id; paint(); followPlay(mk.id); };
+    pl.onEnd = () => { playAt = null; syncPlay(); paint(); };
+    pl.play(doc(), { startId: x?.e.id, from: mi, scale: (P.tempoScale || 100) / 100, metronome: !!P.metronome, chords: !!P.playChords, mutes, volumes });
+    syncPlay();
+  }
+  function stopPlay() { if (player?.playing) player.stop(); playAt = null; syncPlay(); paint(); }
+  function followPlay(eid) {
+    const a = L.at.get(eid);
+    if (!a || !pageEls[a.page]) return;
+    const el = pageEls[a.page].box, k = px(), sr = scroller.getBoundingClientRect(), er = el.getBoundingClientRect();
+    const y0 = er.top + a.y0 * k - sr.top, y1 = er.top + a.y1 * k - sr.top;
+    if (y0 < 0 || y1 > sr.height) scroller.scrollBy({ top: y0 - 40, behavior: 'smooth' });
+  }
+
+  // ---------------------------------------------------------------- the bars
+  const undoB = iconBtn('undo-2', t('undo'), () => undo(), { kbd: 'Mod+Z' }), redoB = iconBtn('redo-2', t('redo'), () => redo(), { kbd: 'Mod+Shift+Z' });
+  const playB = iconBtn('play', t('play'), () => play(), { kbd: 'Space' }), stopB = iconBtn('square', t('stop'), () => stopPlay());
+  const syncPlay = () => { const on = playing(); playB.button.setAttribute('icon', on ? 'pause' : 'play'); playB.button.label = t(on ? 'pause' : 'play'); playB.on(on); };
+  const ed = {
+    get settings() { return settings; }, get sel() { return sel; }, get input() { return input; }, get info() { return info; }, it, measures, keys, selEvents, selEv, selMeasure, selStaff, partOf,
+    setSettings, patchMeasure, measureProps, setTime, setKey, setClef, setAcc, toggleArt, setDyn, setHead, setBeam, setStem, addLine, removeLinesOf, toRest, toggleTie, toggleDot, setDuration, tuplet, flipStem,
+    insertMeasures, appendMeasures, deleteMeasures, startText, nextMark, select, setInput, mapEvents, mapNotes, applyMeasures, transposeSel, change, all, order: () => order, keyOf,
+    get prefs() { return P; }, noteLang, buildKeys: () => { if (keysBox.firstChild) buildKeys(); }, setPref: (x) => { P = { ...P, ...x }; setPrefs(x).catch(() => {}); }, play, stopPlay, playing, render: () => { info = walk(all(), settings); render(); },
+  };
+  // the bar of the notes
+  const durB = {};
+  const DUR_KEYS = { 1: '7', 2: '6', 4: '5', 8: '4', 16: '3', 32: '2', 64: '1' };
+  for (const d of [1, 2, 4, 8, 16, 32]) durB[d] = iconBtn('m-n' + d, t('dur_' + d), () => setDuration(d, 0), { kbd: DUR_KEYS[d] });
+  const inputB = iconBtn('m-pencil', t('input_mode'), () => setInput(!input.on), { kbd: 'N' });
+  const dotB = iconBtn('m-dot', t('dot'), () => toggleDot(1), { kbd: '.' }), ddotB = iconBtn('m-ddot', t('ddot'), () => toggleDot(2));
+  const restB = iconBtn('m-rest', t('rest'), () => (input.on ? enter(null) : toRest()), { kbd: '0' }), tieB = iconBtn('m-tie', t('tie'), () => toggleTie(), { kbd: '+' });
+  const flatB = iconBtn('m-flat', t('flat'), () => setAcc(-1), { kbd: '-' }), natB = iconBtn('m-natural', t('natural'), () => setAcc(0), { kbd: '=' }), sharpB = iconBtn('m-sharp', t('sharp'), () => setAcc(1), { kbd: '↑' });
+  const tupB = iconBtn('m-tuplet', t('triplet'), () => tuplet(3), { kbd: 'Mod+3' }), flipB = iconBtn('flip-vertical-2', t('flip'), () => flipStem(), { kbd: 'X' });
+  const v1B = h('sav-button.vb', { size: 'sm', appearance: 'ghost', variant: 'neutral', title: t('voice') + ' 1 (' + K('Mod+Alt+1') + ')' }, '1'), v2B = h('sav-button.vb', { size: 'sm', appearance: 'ghost', variant: 'neutral', title: t('voice') + ' 2 (' + K('Mod+Alt+2') + ')' }, '2');
+  const setVoice = (v) => { input.v = v; if (caret) caret = { ...caret, v }; syncBar(); paint(); };
+  v1B.addEventListener('click', () => setVoice(0)); v2B.addEventListener('click', () => setVoice(1));
+  const kbdB = iconBtn('piano', t('keyboard'), () => toggleKeys());
+  const panelB = iconBtn('panel-left', t('panels'), () => togglePanel());
+  function syncBar() {
+    inputB.on(input.on);
+    for (const [d, b] of Object.entries(durB)) b.on(+d === input.d);
+    dotB.on(input.dt === 1); ddotB.on(input.dt === 2);
+    for (const [b, v] of [[v1B, 0], [v2B, 1]]) { b.variant = input.v === v ? 'primary' : 'neutral'; b.appearance = input.v === v ? 'soft' : 'ghost'; }
+    updateStatusLine();
+  }
+  const sep = () => h('span.tsep');
+  const notebar = h('div.nbar', inputB, sep(), Object.values(durB).reverse(), dotB, ddotB, sep(), restB, tieB, sep(), flatB, natB, sharpB, sep(), h('span.vbs', v1B, v2B), sep(), tupB, flipB, h('span.spacer'), kbdB, panelB);
+
+  // the title bar
+  const titleIn = h('sav-input.dtitle', { value: title, maxlength: 160, size: 'sm', 'aria-label': t('rename'), spellcheck: 'false' });
+  titleIn.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') titleIn.blur(); });
+  titleIn.addEventListener('change', () => { const v = titleIn.value.trim(); if (!v) { titleIn.value = title; return; } if (v === title) return; title = v; titleDirty = true; document.title = title + ' – SavScores'; render(); queueSave(300); });
+  const exp = async (name) => { closeText(); const f = await import('./files.js'); try { await f[name](doc()); if (guest && name === 'saveSavsco' && !busy()) guestDirty = false; } catch (e) { fail(e); } };
+  const dlList = [['download', t('save_savsco'), () => exp('saveSavsco')], '-', ['file-text', t('save_pdf'), () => exp('savePdf')], ['file-music', t('save_musicxml'), () => exp('saveMusicXML')], ['audio-lines', t('save_midi'), () => exp('saveMidi')], ['image', t('save_png'), () => exp('savePng')], ['file-image', t('save_svg'), () => exp('saveSvg')], '-', ['printer', t('print'), () => exp('printScore'), { kbd: 'Mod+P' }]];
+  const downloadB = drop(h('sav-button', { icon: 'download', label: t('download_as'), title: t('download_as'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), dlList, { placement: 'bottom-end', label: t('download_as') });
+  const mixB = mixerPop(ed, h('sav-button', { icon: 'sliders-horizontal', label: t('mixer'), title: t('mixer'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }));
+  const importFile = () => { const f = h('input', { type: 'file', accept: '.savsco,.musicxml,.mxl,.xml' }); f.addEventListener('change', async () => { if (!f.files[0]) return; try { const { readScoreFile } = await import('./files.js'); const d = await readScoreFile(f.files[0]); appendScore(d); } catch (e) { fail(e); } }); f.click(); };
+  const moreList = () => [
+    ['file-pen-line', t('score_info'), () => scoreDialog(ed, title, (v) => { if (v && v !== title) { title = v; titleIn.value = v; titleDirty = true; render(); queueSave(300); } })],
+    ['users', t('instruments'), () => instrumentsDialog(ed), { kbd: 'I' }],
+    ['file', t('page_setup'), () => pageDialog(ed)],
+    ['arrow-up-down', t('transpose'), () => transposeDialog(ed)],
+    '-',
+    ['plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }], ['between-vertical-start', t('insert_measure'), () => insertMeasures(1), { kbd: 'Ins' }], ['trash-2', t('delete_measures'), () => deleteMeasures(), { kbd: 'Mod+Del' }],
+    ['file-up', t('add_from_file'), () => importFile()],
+    '-', ['square-check', t('select_all'), () => select({ k: 'range', m0: 0, m1: measures().length - 1, s0: 0, s1: keys().length - 1 }, true), { kbd: 'Mod+A' }],
+    ['zoom-in', t('zoom_in'), () => setZoom(zoom * 1.15), { kbd: 'Mod+=' }], ['zoom-out', t('zoom_out'), () => setZoom(zoom / 1.15), { kbd: 'Mod+-' }], ['scan', t('zoom_width'), () => fitWidth()],
+    document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {})] : null,
+    ['keyboard', t('shortcuts'), () => shortcuts()],
+    ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? ['-', ['cloud-upload', d.label, d.run]] : []; })()),
+  ];
+  const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
+  const backB = iconBtn('arrow-left', t('back_home'), () => go(guest ? '#/welcome' : '#/')), brandA = h('a.wbrand', { href: '#/', title: 'SavScores' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' }));
+  const top = h('header.stop', backB, brandA, h('div.wtitle', titleIn), status, h('span.spacer'), undoB, redoB, h('span.tsep'), playB, stopB, mixB, h('span.tsep.mhide'), downloadB, moreB, h('span.tsep.mhide'), h('span.mhide', userMenu()));
+
+  // the side panel: palettes and properties
+  const propsBox = h('div.propsw');
+  const refreshProps = () => { if (gone) return; put(propsBox, buildProps(ed)); updateStatusLine(); };
+  const tabs = h('sav-tabs.ptabs', { active: P.tab || 'palette' }, h('sav-tab', { name: 'palette', label: t('palettes'), icon: 'layout-grid' }, buildPalette(ed)), h('sav-tab', { name: 'props', label: t('properties'), icon: 'sliders-horizontal' }, propsBox));
+  tabs.addEventListener('sav-tab-show', (e) => { if (e.target === tabs) ed.setPref({ tab: e.detail.name }); });
+  const side = h('aside.sside', tabs);
+  const togglePanel = () => { const open = !wrap.classList.contains('nopanel'); wrap.classList.toggle('nopanel', open); wrap.classList.toggle('panelopen', !open); if (!mobile()) ed.setPref({ panel: !open }); };
+
+  // the status line and the zoom
+  const statusLine = h('span.sline');
+  const pagesLabel = h('span.muted.small');
+  const zoomLabel = h('sav-button.zl', { size: 'sm', appearance: 'ghost', variant: 'neutral', title: t('zoom_100') }, '100%');
+  zoomLabel.addEventListener('click', () => setZoom(1));
+  const setZoom = (z) => { zoom = Math.max(.3, Math.min(3, z)); resize(); paint(); ed.setPref({ zoom }); };
+  const fitWidth = () => { const w = scroller.clientWidth - 40, p = L.pages[0]; if (p) setZoom(w / (p.w * settings.page.sp * MM)); };
+  const foot = h('footer.sfoot', statusLine, h('span.spacer'), pagesLabel, iconBtn('zoom-out', t('zoom_out'), () => setZoom(zoom / 1.15), { place: 'top' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => setZoom(zoom * 1.15), { place: 'top' }));
+  function updateStatusLine() {
+    const x = selEv();
+    let s = '';
+    if (input.on) s = t('st_input', { d: t('dur_' + input.d) + (input.dt ? (input.dt === 2 ? ' ' + t('ddot').toLowerCase() : ' ' + t('dot').toLowerCase()) : ''), v: input.v + 1 });
+    else if (x) {
+      const p = partOf(x.sk), beat = 1 + Math.floor(E.startOf(measures()[x.mi].s[x.sk][x.v], info[x.mi].len, x.ei) / (1920 / info[x.mi].ts[1]));
+      const what = x.e.r ? t('rest') + (x.e.d ? ' · ' + t('dur_' + x.e.d) : '') : (sel.ni >= 0 ? nameOf(x.e.n[sel.ni], noteLang()) : x.e.n.map((n) => nameOf(n, noteLang())).join(' ')) + ' · ' + t('dur_' + x.e.d);
+      s = `${t('measure')} ${info[x.mi].num || 1}, ${t('beat')} ${beat} · ${p?.name || ''}${p?.staves.length > 1 ? ' (' + (+x.sk.split('.').pop() + 1) + ')' : ''} · ${t('voice')} ${x.v + 1} · ${what}`;
+    } else if (sel?.k === 'range') s = sel.m0 === sel.m1 ? `${t('measure')} ${info[sel.m0]?.num}` : t('measures_sel', { a: info[sel.m0]?.num, b: info[sel.m1]?.num });
+    else s = t('st_hint');
+    statusLine.textContent = s;
+  }
+
+  // the piano keyboard
+  const keysBox = h('div.pkeys', { hidden: P.keys !== true });
+  function buildKeys() {
+    const row = h('div.pkrow');
+    for (let m = 36; m <= 96; m++) {
+      const black = [1, 3, 6, 8, 10].includes(m % 12);
+      const k = h('button.pk' + (black ? '.blk' : ''), { 'data-m': m, title: nameOf({ s: Math.floor(m / 12 - 1) * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][m % 12], a: black ? 1 : 0 }, noteLang()), tabindex: -1 }, m % 12 === 0 ? h('small', nameOf({ s: (m / 12 - 1) * 7 }, noteLang())) : null);
+      k.addEventListener('pointerdown', (e) => { e.preventDefault(); keyPressed(m, e.shiftKey); });
+      row.append(k);
+    }
+    put(keysBox, row);
+    requestAnimationFrame(() => { const c = keysBox.querySelector('[data-m="60"]'); if (c) keysBox.scrollLeft = c.offsetLeft - keysBox.clientWidth / 2 + 40; });
+  }
+  function keyPressed(m, chord) {
+    const sk = caret?.sk || selStaff(), mi = caret?.mi ?? selMeasure() ?? 0;
+    const sp = m % 12, black = [1, 3, 6, 8, 10].includes(sp), oct = Math.floor(m / 12) - 1;
+    const key = keyOf(mi, sk), flats = key < 0;
+    const steps = flats ? [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6] : [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+    const st = steps[sp], a = black ? (flats ? -1 : 1) : 0;
+    const n = { s: oct * 7 + st, ...(a ? { a } : {}) };
+    const p = partOf(sk);
+    if (!input.on && !chord) { ensurePlayer().preview(m + (p?.tr || 0) * 0, p?.ins || 'piano'); const x = selEv(); if (x && !x.e.r) mapNotes(() => n); return; }
+    if (chord || (input.on && false)) return addNote(n);
+    enter([n]);
+  }
+  const toggleKeys = () => { keysBox.hidden = !keysBox.hidden; if (!keysBox.hidden && !keysBox.firstChild) buildKeys(); kbdB.on(!keysBox.hidden); ed.setPref({ keys: !keysBox.hidden }); };
+
+  const wrap = h('div.sc' + (P.panel === false || mobile() ? '.nopanel' : ''), top, h('div.sbody', side, h('div.sedit', notebar, scroller, keysBox, foot)));
+  put(root, wrap);
+  if (!keysBox.hidden) buildKeys();
+  kbdB.on(!keysBox.hidden);
+
+  // ---------------------------------------------------------------- pointer on the pages
+  /** The page and the point (in staff spaces) under a pointer event. */
+  function pointOf(e) {
+    const box = e.target.closest?.('.sheet');
+    if (!box) return null;
+    const p = +box.dataset.p, r = box.getBoundingClientRect(), k = px();
+    return { page: p, x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
+  }
+  function hitAt(pt) {
+    let best = null, bd = 1e9;
+    for (const hh of L.hits) {
+      if (hh.page !== pt.page) continue;
+      const dx = Math.max(hh.x - pt.x, 0, pt.x - (hh.x + hh.w)), dy = Math.max(hh.y - pt.y, 0, pt.y - (hh.y + hh.h)), d = Math.hypot(dx, dy);
+      if (d < .45 && d < bd) { bd = d; best = hh; }
+    }
+    return best;
+  }
+  const boxAt = (pt) => L.boxes.find((b) => b.page === pt.page && pt.x >= b.x0 && pt.x <= b.x1 && pt.y >= b.top - 3.5 && pt.y <= b.top + 7.5);
+  /** In the input: the column nearest the pointer (where the note goes) and the pitch from the height. */
+  function spotAt(pt) {
+    const b = boxAt(pt);
+    if (!b) return null;
+    let col = b.cols[0] || { at: 0, x: b.x0 + 2 };
+    for (const c of b.cols) if (c.x - .8 <= pt.x) col = c;
+    const pos = Math.round((b.top + 2 - pt.y) / .5);
+    return { box: b, at: col.at, x: col.x, pos: Math.max(-14, Math.min(14, pos)) };
+  }
+  let drag = null;
+  scroller.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) return;
+    const pt = pointOf(e);
+    if (!pt) { if (!input.on && e.target === scroller) select(null, true); return; }
+    closeText();
+    if (input.on) {
+      const s = spotAt(pt);
+      if (!s) return;
+      caret = { mi: s.box.mi, sk: s.box.sk, v: input.v, at: s.at };
+      lastStep = s.box.mid + s.pos;
+      const letter = ((s.box.mid + s.pos) % 7 + 7) % 7;
+      const n = { s: s.box.mid + s.pos };
+      const a = keyAlters(keyOf(s.box.mi, s.box.sk))[letter];
+      if (a) n.a = a;
+      if (e.shiftKey) { const x = selEv(); if (x && !x.e.r) { addNote(n); return; } }
+      enter([n]);
+      return;
+    }
+    const hh = hitAt(pt);
+    if (hh) {
+      const [mi, sk, v, ei] = hh.r.split(':'), m = measures()[+mi], ev = m?.s?.[sk]?.[+v]?.[+ei];
+      if (!ev) return;
+      if (e.shiftKey && sel) { const ks = keys(), a = sel.k === 'range' ? sel : { m0: selEv()?.mi ?? +mi, s0: ks.indexOf(selEv()?.sk ?? sk) }; const s0 = Math.min(a.s0, ks.indexOf(sk)), s1 = Math.max(a.s0, ks.indexOf(sk)); select({ k: 'range', m0: Math.min(a.m0, +mi), m1: Math.max(a.m0, +mi), s0, s1 }, true); return; }
+      select({ k: 'ev', id: ev.id, ni: hh.n }, true);
+      if (hh.n >= 0) { drag = { y: e.clientY, id: ev.id, ni: hh.n, steps: 0, start: clone(ev.n[hh.n]), mi: +mi, sk }; scroller.setPointerCapture(e.pointerId); }
+      return;
+    }
+    const b = boxAt(pt);
+    if (b) {
+      const ks = keys(), si = ks.indexOf(b.sk);
+      if (e.shiftKey && sel) { const a = sel.k === 'range' ? sel : { m0: selEv()?.mi ?? b.mi, s0: ks.indexOf(selEv()?.sk ?? b.sk) }; select({ k: 'range', m0: Math.min(a.m0, b.mi), m1: Math.max(a.m0, b.mi), s0: Math.min(a.s0, si), s1: Math.max(a.s0, si) }, true); }
+      else select({ k: 'range', m0: b.mi, m1: b.mi, s0: si, s1: si }, true);
+      return;
+    }
+    select(null, true);
+  });
+  scroller.addEventListener('pointermove', (e) => {
+    if (drag) {
+      const k = px(), steps = Math.round((drag.y - e.clientY) / (k * .5));
+      if (steps !== drag.steps) {
+        drag.steps = steps;
+        const loc = locate(drag.id);
+        if (!loc) return;
+        const key = keyOf(loc.mi, loc.sk), s = drag.start.s + steps, a = keyAlters(key)[((s % 7) + 7) % 7];
+        // (one step of the history for the whole drag: the first change records it, the next ones replace it)
+        const list = measures().slice(), m = list[loc.mi], vs = m.s[loc.sk].slice(), voice = vs[loc.v].slice(), ev = voice[loc.ei];
+        const ns = ev.n.map((q, i) => (i === drag.ni ? { ...q, s, a: a || undefined } : q));
+        for (const q of ns) if (q.a === undefined) delete q.a;
+        voice[loc.ei] = { ...ev, n: ns }; vs[loc.v] = voice; list[loc.mi] = { ...m, s: { ...m.s, [loc.sk]: vs } };
+        if (drag.recorded) { hist.pop(); }
+        applyMeasures(list);
+        drag.recorded = true;
+        previewNotes([ns[drag.ni]], loc.sk);
+      }
+      return;
+    }
+    if (!input.on) return;
+    const pt = pointOf(e);
+    const s = pt ? spotAt(pt) : null;
+    const was = ghost;
+    ghost = s;
+    if (s || was) paint();
+  });
+  const endDrag = () => { if (drag) { const d = drag; drag = null; if (d.recorded) { const loc = locate(d.id); if (loc) { const ns = loc.e.n; const n = ns.findIndex((q) => q.s === d.start.s + d.steps); sel = { k: 'ev', id: d.id, ni: n }; paint(); refreshProps(); } } } };
+  scroller.addEventListener('pointerup', endDrag);
+  scroller.addEventListener('pointercancel', endDrag);
+  scroller.addEventListener('pointerleave', () => { if (ghost) { ghost = null; paint(); } });
+  scroller.addEventListener('dblclick', (e) => {
+    const pt = pointOf(e);
+    if (!pt || input.on) return;
+    const hh = hitAt(pt);
+    if (hh) { setInput(true); return; }
+    const s = spotAt(pt);
+    if (s) { setInput(true); caret = { mi: s.box.mi, sk: s.box.sk, v: input.v, at: s.at }; paint(); }
+  });
+  scroller.addEventListener('contextmenu', (e) => {
+    const pt = pointOf(e);
+    if (!pt) return;
+    e.preventDefault();
+    const hh = hitAt(pt);
+    if (hh && (sel?.k !== 'ev' || !hh.r.endsWith(':' + selEv()?.ei))) { const [mi, sk, v, ei] = hh.r.split(':'); const ev = measures()[+mi]?.s?.[sk]?.[+v]?.[+ei]; if (ev) select({ k: 'ev', id: ev.id, ni: hh.n }, true); }
+    else if (!hh) { const b = boxAt(pt); if (b && !(sel?.k === 'range' && b.mi >= sel.m0 && b.mi <= sel.m1)) select({ k: 'range', m0: b.mi, m1: b.mi, s0: keys().indexOf(b.sk), s1: keys().indexOf(b.sk) }, true); }
+    const x = selEv();
+    ctxAt(e.clientX, e.clientY, [
+      ['copy', t('copy'), () => navigator.clipboard?.writeText(copySel(false) || '').catch(() => {}), { kbd: 'Mod+C' }],
+      ['scissors', t('cut'), () => navigator.clipboard?.writeText(copySel(true) || '').catch(() => {}), { kbd: 'Mod+X' }],
+      ['clipboard-paste', t('paste'), async () => { try { const s = await navigator.clipboard.readText(); if (!pasteData(s)) toast(t('paste_none'), 'neutral'); } catch { toast(t('paste_keys'), 'neutral'); } }, { kbd: 'Mod+V' }],
+      '-',
+      x ? ['eraser', t('to_rest'), () => toRest(), { kbd: 'Del' }] : ['eraser', t('clear'), () => toRest(), { kbd: 'Del' }],
+      x && !x.e.r ? ['mic-vocal', t('lyrics'), () => startText('lyr'), { kbd: 'Mod+L' }] : null,
+      x ? ['hash', t('chord'), () => startText('ch'), { kbd: 'Mod+K' }] : null,
+      x ? ['type', t('staff_text'), () => startText('tx'), { kbd: 'Mod+T' }] : null,
+      x && !x.e.r ? ['spline', t('slur'), () => addLine('slur'), { kbd: 'S' }] : null,
+      '-',
+      ['plus', t('insert_measure'), () => insertMeasures(1)], ['trash-2', t('delete_measures'), () => deleteMeasures(), { danger: true }],
+    ]);
+  });
+
+  // ---------------------------------------------------------------- keyboard
+  const typing = (e) => { const p = e.composedPath?.() || []; return p.some((x) => /^(input|textarea|select|sav-input|sav-select|sav-textarea|sav-number-input)$/.test(x.localName || '') || x.isContentEditable) || !!document.querySelector('sav-dialog[open]'); };
+  function onKey(e) {
+    if (gone || typing(e)) return;
+    const mod = e.metaKey || e.ctrlKey, k = e.key, low = k.toLowerCase();
+    if (mod && low === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+    if (mod && low === 'y') { e.preventDefault(); redo(); return; }
+    if (mod && low === 's') { e.preventDefault(); if (guest) window.SavOffice?.guest?.need?.(t('guest_saving')); else flush(); return; }
+    if (mod && low === 'p') { e.preventDefault(); exp('printScore'); return; }
+    if (mod && low === 'a') { e.preventDefault(); select({ k: 'range', m0: 0, m1: measures().length - 1, s0: 0, s1: keys().length - 1 }, true); return; }
+    if (mod && low === 'b') { e.preventDefault(); appendMeasures(e.shiftKey ? 4 : 1); return; }
+    if (mod && low === 'l') { e.preventDefault(); startText('lyr'); return; }
+    if (mod && low === 'k') { e.preventDefault(); startText('ch'); return; }
+    if (mod && low === 't') { e.preventDefault(); startText('tx'); return; }
+    if (mod && low === 'm') { e.preventDefault(); measureProps({ mark: nextMark() }); return; }
+    if (mod && e.altKey && (e.code === 'Digit1' || e.code === 'Digit2')) { e.preventDefault(); setVoice(e.code === 'Digit1' ? 0 : 1); return; }
+    if (mod && /^Digit[2-9]$/.test(e.code)) { e.preventDefault(); tuplet(+e.code.slice(5)); return; }
+    if (mod && (k === '=' || k === '+')) { e.preventDefault(); setZoom(zoom * 1.15); return; }
+    if (mod && k === '-') { e.preventDefault(); setZoom(zoom / 1.15); return; }
+    if (mod && k === '0') { e.preventDefault(); setZoom(1); return; }
+    if (mod && (k === 'Delete' || k === 'Backspace')) { e.preventDefault(); deleteMeasures(); return; }
+    if (mod && k === 'ArrowUp' && !e.altKey) { e.preventDefault(); transposeSel('oct', true); return; }
+    if (mod && k === 'ArrowDown' && !e.altKey) { e.preventDefault(); transposeSel('oct', false); return; }
+    if (mod && e.altKey && (k === 'ArrowUp' || k === 'ArrowDown')) { e.preventDefault(); stepStaff(k === 'ArrowUp' ? -1 : 1); return; }
+    if (mod && (k === 'ArrowLeft' || k === 'ArrowRight')) { e.preventDefault(); stepMeasure(k === 'ArrowLeft' ? -1 : 1); return; }
+    if (mod) return;
+    if (k === ' ') { e.preventDefault(); play(); return; }
+    if (k === 'Escape') { if (input.on) setInput(false); else if (sel) select(null, true); return; }
+    if (low === 'n' && !e.shiftKey) { e.preventDefault(); setInput(!input.on); return; }
+    if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); toRest(); return; }
+    if (k === 'Insert') { e.preventDefault(); insertMeasures(1); return; }
+    if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (e.altKey && e.shiftKey) transposeSel('dia', k === 'ArrowUp'); else if (e.altKey) chordNote(k === 'ArrowUp' ? 1 : -1); else transposeSel('semi', k === 'ArrowUp'); return; }
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); if (e.shiftKey && sel) { const mi = selMeasure(), ks = keys(), si = ks.indexOf(selStaff()); const a = sel.k === 'range' ? sel : { m0: mi, m1: mi, s0: si, s1: si }; const m1 = Math.max(a.m0, Math.min(measures().length - 1, a.m1 + (k === 'ArrowRight' ? 1 : -1))); select({ k: 'range', m0: a.m0, m1, s0: a.s0, s1: a.s1 }, true); return; } step(k === 'ArrowLeft' ? -1 : 1); return; }
+    if (/^Digit[1-7]$/.test(e.code) && !e.altKey && !e.shiftKey) { e.preventDefault(); setDuration([64, 32, 16, 8, 4, 2, 1][+e.code.slice(5) - 1], 0); return; }
+    if (e.altKey && /^Digit[2-9]$/.test(e.code)) { e.preventDefault(); addInterval(+e.code.slice(5)); return; }
+    if (k === '0' || e.code === 'Digit0') { e.preventDefault(); if (input.on) enter(null); else toRest(); return; }
+    if (k === '.') { e.preventDefault(); toggleDot(1); return; }
+    if (k === '+') { e.preventDefault(); toggleTie(); return; }
+    if (k === '-' && !e.altKey) { e.preventDefault(); setAcc(-1); return; }
+    if (k === '=') { e.preventDefault(); setAcc(0); return; }
+    if (k === '#') { e.preventDefault(); setAcc(1); return; }
+    if (low === 's' && !e.shiftKey) { e.preventDefault(); addLine('slur'); return; }
+    if (k === '<') { e.preventDefault(); addLine('cresc'); return; }
+    if (k === '>') { e.preventDefault(); addLine('dim'); return; }
+    if (low === 'x' && !e.shiftKey) { e.preventDefault(); flipStem(); return; }
+    if (low === 'r' && !e.shiftKey) { e.preventDefault(); repeatSel(); return; }
+    if (low === 'i' && !e.shiftKey) { e.preventDefault(); instrumentsDialog(ed); return; }
+    if (low === 'p' && e.shiftKey) { e.preventDefault(); toggleKeys(); return; }
+    const L2 = 'cdefgab'.indexOf(low);
+    if (L2 >= 0 && !e.altKey && low.length === 1) {
+      e.preventDefault();
+      if (e.shiftKey) { addToChord(L2); return; }
+      if (input.on) { const c = caret || (startCaret(), caret); if (c) enter([noteFor(L2, c.mi, c.sk)]); return; }
+      const x = selEv();
+      if (x && !x.e.r) { mapNotes((n) => { const s = E.nearest(L2, n.s), a = keyAlters(keyOf(x.mi, x.sk))[L2]; return { ...n, s, a: a || undefined }; }); const y = selEv(); if (y) previewNotes(y.e.n, y.sk); }
+      else if (x) { setInput(true); enter([noteFor(L2, x.mi, x.sk)]); }
+      return;
+    }
+  }
+  const onCopy = (e) => { if (gone || typing(e) || !sel) return; const d = copySel(e.type === 'cut'); if (d) { e.clipboardData.setData('text/plain', d); e.preventDefault(); } };
+  const onPaste = (e) => { if (gone || typing(e)) return; const s = e.clipboardData?.getData('text/plain') || ''; if (s.startsWith(CLIP)) { e.preventDefault(); pasteData(s); } };
+  /** A score of a file added at the end of this one (its parts in the order of these; the others left out). */
+  function appendScore(d) {
+    const ks = keys(), theirs = staffKeys(d.settings), list = measures().slice();
+    let added = 0;
+    for (const m of d.items.filter((x) => x.t === 'm')) {
+      const s = {};
+      ks.forEach((k, i) => { if (theirs[i]) s[k] = (m.s?.[theirs[i]] || [[restEvent(0)]]).map((v) => v.map((e) => ({ ...clone(e), id: uid() }))); });
+      list.push({ ...clone(m), id: uid(), s, clef: undefined });
+      added++;
+    }
+    applyMeasures(fixAll(list, settings).map((m, i) => (i < measures().length ? measures()[i] : m)));
+    toast(t('added_n', { n: added }), 'success');
+  }
+  const onDrop = async (e) => {
+    e.preventDefault();
+    for (const f of e.dataTransfer?.files || []) if (/\.(savsco|musicxml|mxl|xml)$/i.test(f.name)) { try { const { readScoreFile } = await import('./files.js'); appendScore(await readScoreFile(f)); } catch (x) { fail(x); } }
+  };
+  wrap.addEventListener('dragover', (e) => e.preventDefault());
+  wrap.addEventListener('drop', onDrop);
+  const onHide = () => { if (guest) return; if (document.visibilityState === 'hidden') { if (busy()) keepHere(); flush(true); } };
+  const onUnload = (e) => { if (!guest && busy()) { keepHere(); flush(true); e.preventDefault(); e.returnValue = ''; } };
+  const onResize = () => { if (mobile() && !wrap.classList.contains('nopanel') && !wrap.classList.contains('panelopen')) wrap.classList.add('nopanel'); };
+
+  function shortcuts() {
+    const row = (k, l) => h('div.kb', h('span', l), h('kbd', K(k)));
+    dialog({ title: t('shortcuts'), width: '40rem', body: h('div.kbs', row('N', t('input_mode')), row('1 … 7', t('k_durations')), row('A … G', t('k_letters')), row('Shift+A … G', t('k_chord')), row('Alt+2 … 9', t('k_interval')), row('0', t('rest')), row('.', t('dot')), row('+', t('tie')),
+      row('↑ ↓', t('k_semitone')), row('Mod+↑ ↓', t('k_octave')), row('Alt+Shift+↑ ↓', t('k_step')), row('- = #', t('k_accidentals')), row('← →', t('k_move')), row('Mod+← →', t('k_measure')), row('Mod+Alt+↑ ↓', t('k_staff')), row('Shift+← →', t('k_extend')),
+      row('Mod+Alt+1 / 2', t('voice')), row('Mod+3', t('triplet')), row('X', t('flip')), row('S', t('slur')), row('< >', t('k_hairpins')), row('Mod+L', t('lyrics')), row('Mod+K', t('chord')), row('Mod+T', t('staff_text')), row('Mod+M', t('rehearsal')),
+      row('R', t('k_repeat')), row('Mod+C / X / V', t('k_clipboard')), row('Del', t('to_rest')), row('Mod+B', t('append_measures')), row('Ins', t('insert_measure')), row('Mod+Del', t('delete_measures')), row('Space', t('play')), row('I', t('instruments')), row('Shift+P', t('keyboard')), row('Mod+Z', t('undo')), row('Mod+Shift+Z', t('redo')), row('Mod+P', t('print')),
+      h('p.muted.small', t('k_hint'))) });
+  }
+
+  // a .musicxml opened from SavDrive goes back into that file in its format (SavOffice.exporter); an .mxl becomes a score of the account
+  const MXL = { name: 'MusicXML', lost: { layout: ['Breaks, sizes and positions chosen by the other program', 'Interruzioni, dimensioni e posizioni scelte dall’altro programma'], more: ['Voices beyond the second of a staff, grace notes, figured bass and tablature', 'Voci oltre la seconda di un pentagramma, abbellimenti, basso continuo e intavolature'] } };
+  window.SavOffice?.exporter?.({ key: id, formats: { musicxml: MXL, xml: MXL }, make: async (ext) => {
+    closeText();
+    const f = await import('./files.js');
+    if (ext === 'musicxml' || ext === 'xml') return { blob: await f.makeMusicXML(doc()), name: f.fileName(title, ext) };
+    return { blob: await f.makeSavsco(doc()), name: f.fileName(title, 'savsco') };
+  } });
+  if (guest) window.SavOffice?.guest?.start?.({ app: 'SavScores', exportNow: async () => { closeText(); const f = await import('./files.js'); return { blob: await f.makeSavsco(doc()), name: f.fileName(title, 'savsco') }; }, signIn: () => { location.hash = '#/signin'; }, signUp: () => { location.hash = '#/signup'; }, dirty: () => guestDirty || !!busy() });
+
+  if (newer) {
+    for (const x of kept.dirty) dirty.add(x);
+    titleDirty = !!kept.titleDirty; lookDirty = !!kept.lookDirty;
+    toast(t('offline_saving'), 'neutral');
+    queueSave(400);
+  }
+  if (server) {
+    for (const x of items.keys()) dirty.add(x);
+    for (const i of server.list) if (!items.has(i.id)) dirty.add(i.id);
+    orderDirty = titleDirty = lookDirty = true;
+    toast(t('offline_saving'), 'neutral');
+    queueSave(400);
+  }
+  addEventListener('keydown', onKey);
+  ownShortcuts(shortcuts);
+  document.addEventListener('copy', onCopy);
+  document.addEventListener('cut', onCopy);
+  document.addEventListener('paste', onPaste);
+  document.addEventListener('visibilitychange', onHide);
+  addEventListener('beforeunload', onUnload);
+  addEventListener('resize', onResize);
+
+  commands([t('notes'), [['pencil', t('input_mode'), () => setInput(!input.on), 'N'], ...[1, 2, 4, 8, 16, 32].map((d) => ['music', t('dur_' + d), () => setDuration(d, 0), DUR_KEYS[d]]), ['play', t('play'), () => play(), 'Space']]],
+    [t('more_tools'), moreList().filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null])], [t('download_as'), dlList.filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn])]);
+  document.title = title + ' – SavScores';
+  setStatus('saved');
+  render();
+  resize();
+  // no zoom chosen yet: the page as wide as the space there is (never bigger than its real size)
+  if (!P.zoom) requestAnimationFrame(() => { const p = L.pages[0], w = scroller.clientWidth - 40; if (p && !gone && w > 200 && p.w * settings.page.sp * MM > w) { zoom = w / (p.w * settings.page.sp * MM); resize(); paint(); } });
+  syncBar();
+  refreshProps();
+  undoB.button.disabled = true; redoB.button.disabled = true;
+  // a score made from a template or a file has no small picture yet for the home: it gets one now
+  if (!guest && !D.thumb) { thumbDirty = true; viewDirty = true; queueSave(1500); }
+  document.fonts?.ready.then(() => { if (!gone) render(); });
+
+  window.__savsco = { ed, get L() { return L; }, enter, setInput, select, locate, measures, undo, redo, get sel() { return sel; }, get caret() { return caret; }, startText, addLine };
+
+  return () => {
+    if (guest) window.SavOffice?.guest?.stop?.();
+    window.SavOffice?.exporter?.(null);
+    closeText();
+    stopPlay();
+    gone = true;
+    flush(true);
+    delete window.__savsco;
+    removeEventListener('keydown', onKey);
+    ownShortcuts(null);
+    document.removeEventListener('copy', onCopy);
+    document.removeEventListener('cut', onCopy);
+    document.removeEventListener('paste', onPaste);
+    document.removeEventListener('visibilitychange', onHide);
+    removeEventListener('beforeunload', onUnload);
+    removeEventListener('resize', onResize);
+    document.querySelector('.ctxm')?.remove();
+  };
+}

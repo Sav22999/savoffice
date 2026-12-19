@@ -17,6 +17,7 @@ Union. No adverts, no third-party tracking. In Italian and English.
 | [SavNotebooks](savnotes/) | [SavSplits](savsplits/) | [SavCompresser](savcompresser/) | [SavPodcasts](savpodcasts/) |
 | [SavWhiteboard](savwhiteboard/) | [SavAuthenticator](savauthenticator/) | | |
 | [SavDiagrams](savdiagrams/) | [SavDiary](savdiary/) | | |
+| [SavScores](savscores/) | | | |
 
 They run in the browser, as installed web apps (most of them offline too), as a [desktop app](desktop/) and as
 [Android apps](mobile/android/).

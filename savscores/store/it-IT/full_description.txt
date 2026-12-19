@@ -1,0 +1,14 @@
+Spartiti liberi e aperti per pianoforte, voce, coro, quartetto d’archi, banda o orchestra: un’alternativa a MuseScore, Flat e Noteflight che si apre nel browser. Note e pause, chiavi, tonalità e tempi, ritornelli e volte, testo della canzone sillaba per sillaba, sigle degli accordi, dinamiche e articolazioni; lo spartito suona con gli strumenti di ogni parte, e i nomi delle note sono in italiano (Do Re Mi), inglese (C D E) o in altre lingue. La prima pagina entra in SavDocuments, SavPresentations, SavBooks e SavNotebooks. Ha lo stesso account di tutte le app di SavOffice e ne fa parte.
+
+• Note dalla tastiera: scegli la durata con un numero, scrivi la nota con la sua lettera: va all’ottava più vicina
+• La senti mentre la scrivi: ogni nota suona; lo spartito si riproduce con ritornelli, dinamiche e metronomo
+• Testo e accordi: le parole sotto la melodia, sillaba per sillaba e strofa per strofa; le sigle degli accordi sopra
+• Do Re Mi o C D E: i nomi delle note in italiano, inglese, tedesco, francese o spagnolo, anche scritti sotto ogni nota
+• MusicXML, PDF e MIDI: apre e salva il formato di MuseScore, Finale e Sibelius; stampa, PDF, MIDI, PNG e SVG
+• Apre e salva: .savsco, MusicXML, PDF, MIDI, PNG, SVG
+• Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
+• Fa parte di SavOffice, 25 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

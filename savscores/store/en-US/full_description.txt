@@ -1,0 +1,14 @@
+Free, open music notation for piano, voice, choir, string quartet, band or orchestra: an alternative to MuseScore, Flat and Noteflight that opens in the browser. Notes and rests, clefs, keys and time signatures, repeats and endings, song lyrics syllable by syllable, chord symbols, dynamics and articulations; the score plays with the instrument of each part, and the notes are named in English (C D E), Italian (Do Re Mi) or other languages. Its first page goes into SavDocuments, SavPresentations, SavBooks and SavNotebooks. It shares the account with every app of SavOffice and is part of it.
+
+• Notes from the keyboard: choose the duration with a number, type the note with its letter: it goes to the nearest octave
+• You hear it as you write it: each note sounds; the score plays with repeats, dynamics and metronome
+• Lyrics and chords: the words under the melody, syllable by syllable and verse by verse; the chord symbols above
+• C D E or Do Re Mi: the names of the notes in English, Italian, German, French or Spanish, even written under each note
+• MusicXML, PDF and MIDI: opens and saves the format of MuseScore, Finale and Sibelius; print, PDF, MIDI, PNG and SVG
+• Opens and saves: .savsco, MusicXML, PDF, MIDI, PNG, SVG
+• Works offline: what you open stays on your device, and the changes are saved when the connection is back
+• Part of SavOffice, 25 free apps with one account: the installed apps open each other and you sign in only once
+• Made for phones and tablets, in light and dark
+
+Free, open source, no ads, no trackers.
+Developed by Saverio Morelli.

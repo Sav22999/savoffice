@@ -201,7 +201,7 @@ const errText = (e) => (S['e_' + e.code] ? t('e_' + e.code) : t('error', { e: e.
 /** The names of the apps of the suite, for the space of each. */
 const APPS = { savauthenticator: 'SavAuthenticator', savbooks: 'SavBooks', savcalendar: 'SavCalendar', savcompresser: 'SavCompresser', savcontacts: 'SavContacts', savconverter: 'SavConverter', savdiagrams: 'SavDiagrams', savdiary: 'SavDiary',
   savdocuments: 'SavDocuments', savdrive: 'SavDrive', savforms: 'SavForms', savmail: 'SavMail', savnewsletters: 'SavNewsletters', savnotes: 'SavNotebooks', savpdfs: 'SavPdfs', savphotos: 'SavPhotos',
-  savpodcasts: 'SavPodcasts', savpresentations: 'SavPresentations', savreads: 'SavReads', savschedules: 'SavSchedules', savsplits: 'SavSplits', savspreadsheets: 'SavSpreadsheets', savtasks: 'SavTasks', savwhiteboard: 'SavWhiteboard' };
+  savpodcasts: 'SavPodcasts', savpresentations: 'SavPresentations', savreads: 'SavReads', savschedules: 'SavSchedules', savscores: 'SavScores', savsplits: 'SavSplits', savspreadsheets: 'SavSpreadsheets', savtasks: 'SavTasks', savwhiteboard: 'SavWhiteboard' };
 
 // ---------------------------------------------------------------- icons (Lucide, ISC licence), not in SavComponents
 

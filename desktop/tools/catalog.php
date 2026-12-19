@@ -15,7 +15,7 @@ $projects = require $root . '/data/projects.php';
 $_SERVER['SCRIPT_FILENAME'] = __FILE__;
 require $root . '/site/data.php';
 $offline = ['savdocuments' => 'edit', 'savspreadsheets' => 'edit', 'savpresentations' => 'edit', 'savbooks' => 'edit', 'savconverter' => 'edit', 'savcompresser' => 'edit', // they work on the device, their engines kept once downloaded
-    'savcalendar' => 'queue', 'savtasks' => 'queue', 'savnotes' => 'queue', 'savwhiteboard' => 'queue', 'savdiagrams' => 'queue', 'savsplits' => 'queue',
+    'savcalendar' => 'queue', 'savtasks' => 'queue', 'savnotes' => 'queue', 'savwhiteboard' => 'queue', 'savdiagrams' => 'queue', 'savscores' => 'queue', 'savsplits' => 'queue',
     'savmail' => 'online',
     'savauthenticator' => 'read', // the codes are made on the device from its encrypted copy; changes need the connection
     'savdiary' => 'read']; // the pages open from the encrypted copy on the device; writing needs the connection

@@ -10,7 +10,8 @@
  *     {title, settings, sheets}   a workbook, as in a .savspr; also the events   _as: 'savspr'
  *                                 of a calendar and the contacts of an address book, one a row
  *     {title, meta, slides}       a presentation, as in a .savpre                _as: 'savpre'
- *     {blob}                      a drawing as a picture, a notebook as a PDF    _as: 'picture' | 'pdf'
+ *     {blob}                      a drawing or the first page of a score as a     _as: 'picture' | 'pdf'
+ *                                 picture, a notebook as a PDF
  *     {text}                      a list of tasks                                _as: 'text'
  *   The pictures of the first two and of the presentations come with _names and _part, as in officeParts.
  *   An error with the code 'empty' (nothing in it) or 'bad_file': damaged, protected by a password, or not what its name says.
@@ -97,7 +98,15 @@ async function readDrawing(file, e) {
   return made((await (e === 'savwhi' ? A.boardOut : A.diagramOut)(file, 'png', { maxSide: 2400 })).blob, 'picture');
 }
 
-const KINDS = { document: (f) => readDocument(f, 'savdocuments'), book: (f) => readDocument(f, 'savbooks'), sheet: readWorkbook, rows: readRows, slides: readSlides, drawing: readDrawing };
+/** A score of SavScores or a MusicXML file: its first page, engraved by SavScores. */
+async function readScore(file) {
+  const f = await import('../../savscores/assets/files.js');
+  const d = await f.readScoreFile(file).catch((e) => { throw Object.assign(new Error('bad_file'), { code: e?.code === 'file_big' ? 'file_big' : 'bad_file' }); });
+  const g = await f.pngOf(d, { base: '../savscores/', width: 1800, trim: true });
+  return Object.defineProperty({ blob: g.blob }, '_as', { value: 'picture' });
+}
+
+const KINDS = { document: (f) => readDocument(f, 'savdocuments'), book: (f) => readDocument(f, 'savbooks'), sheet: readWorkbook, rows: readRows, slides: readSlides, drawing: readDrawing, score: readScore };
 
 /** file: its bytes (a Blob); e: its extension; kind: how it is read (READS of ./preview.js). */
 export async function readForeign(file, e, kind) {

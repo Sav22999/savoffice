@@ -1,0 +1,16 @@
+/** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
+export const VERSION = '1.0.0';
+
+export const CHANGES = [
+  {
+    v: '1.0.0', date: '2026-12-19', items: [
+      ['SavScores is here: write scores for piano, voice, choir, string quartet, band or orchestra, from a template or a blank page, with the key, the time signature, the tempo and an upbeat chosen at the start', 'Arriva SavScores: scrivi spartiti per pianoforte, voce, coro, quartetto d’archi, banda o orchestra, da un modello o da una pagina bianca, con tonalità, tempo, andamento e anacrusi scelti all’inizio'],
+      ['Notes and rests from the whole to the 64th, dots, ties, triplets and other tuplets, chords, two voices on a staff, accidentals; clefs, key and time signatures, barlines, repeats, 1st and 2nd endings, D.C., D.S., Coda and Fine, tempo marks, rehearsal marks', 'Note e pause dalla semibreve alla semibiscroma, punti, legature, terzine e altri gruppi irregolari, accordi, due voci su un pentagramma, alterazioni; chiavi, armature, tempi, stanghette, ritornelli, prima e seconda volta, D.C., D.S., Coda e Fine, indicazioni di andamento, lettere di prova'],
+      ['Written with the keyboard (N, a duration from 1 to 7, a letter) or with the mouse on the staff, or with a piano keyboard on the screen; the measures fill and split by themselves', 'Si scrive con la tastiera (N, una durata da 1 a 7, una lettera), con il mouse sul pentagramma o con una tastiera di pianoforte sullo schermo; le battute si riempiono e si dividono da sole'],
+      ['Lyrics syllable by syllable in more verses, chord symbols, dynamics and hairpins, slurs, articulations and ornaments, octave lines, pedal', 'Testo sillaba per sillaba in più strofe, sigle degli accordi, dinamiche e forcelle, legature di portamento, articolazioni e abbellimenti, linee d’ottava, pedale'],
+      ['The names of the notes in English (C D E), Italian (Do Re Mi), German, French or Spanish: in the app and, if you like, written under the notes', 'I nomi delle note in inglese (C D E), italiano (Do Re Mi), tedesco, francese o spagnolo: nell’app e, se vuoi, scritti sotto le note'],
+      ['Listen to the score with the sound of each instrument, its tempo, dynamics and repeats, a metronome and the chords; every note sounds as you write it', 'Ascolta lo spartito con il suono di ogni strumento, il suo andamento, le dinamiche e i ritornelli, un metronomo e gli accordi; ogni nota suona mentre la scrivi'],
+      ['PDF, printing, MusicXML (to and from MuseScore, Finale, Sibelius, Dorico), MIDI, PNG and SVG; transposing, transposing instruments, page setup', 'PDF, stampa, MusicXML (da e verso MuseScore, Finale, Sibelius, Dorico), MIDI, PNG e SVG; trasposizione, strumenti traspositori, impostazione della pagina'],
+    ],
+  },
+];

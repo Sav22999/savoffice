@@ -1,5 +1,6 @@
 /**
- * Objects of another app of SavOffice that stay linked to it: a diagram of SavDiagrams, a board of SavWhiteboard, a chart
+ * Objects of another app of SavOffice that stay linked to it: a diagram of SavDiagrams, a board of SavWhiteboard, the first
+ * page of a score of SavScores, a chart
  * of SavSpreadsheets put in a document, a slide, a page of notes… Each one keeps two things:
  *   - the link: {a: the app, id: what it is there, v: the version it was drawn from}
  *   - a picture of it as it was then (or, for the cells and charts that a document draws itself, their values).
@@ -20,6 +21,7 @@
 const APPS = {
   savdiagrams: { mod: '../../savdiagrams/assets/embed.js', list: 'diagramVersions', draw: (m, id) => m.diagramPng(id) },
   savwhiteboard: { mod: '../../savwhiteboard/assets/embed.js', list: 'boardVersions', draw: (m, id) => m.boardPng(id) },
+  savscores: { mod: '../../savscores/assets/embed.js', list: 'scoreVersions', draw: (m, id) => m.scorePng(id) },
   savspreadsheets: {
     mod: '../../savspreadsheets/assets/embed.js', list: 'sheetVersions', key: (id) => id.split('!')[0],
     // a chart of a workbook, as a picture (the cells and the charts that a document draws itself are refreshed by it)
@@ -36,7 +38,7 @@ export function cleanLink(x) {
 }
 
 /** The name of the app of a link, and where its object opens there (in a new tab: the person changes it there). */
-const NAMES = { savdiagrams: ['SavDiagrams', 'workflow', '#/d/'], savwhiteboard: ['SavWhiteboard', 'pen-line', '#/b/'], savspreadsheets: ['SavSpreadsheets', 'table', '#/d/'] };
+const NAMES = { savdiagrams: ['SavDiagrams', 'workflow', '#/d/'], savwhiteboard: ['SavWhiteboard', 'pen-line', '#/b/'], savscores: ['SavScores', 'file-music', '#/s/'], savspreadsheets: ['SavSpreadsheets', 'table', '#/d/'] };
 export const appName = (link) => NAMES[cleanLink(link)?.a]?.[0] || 'SavOffice';
 export const appIcon = (link) => NAMES[cleanLink(link)?.a]?.[1] || 'link';
 export function openUrl(link) {
@@ -49,7 +51,7 @@ export function openSource(link) { const u = openUrl(link); if (u) window.open(u
 
 export function linkOf(from) {
   if (!from) return null;
-  return cleanLink(from.from === 'savdiagrams' || from.from === 'savwhiteboard' ? { a: from.from, id: from.id, v: from.v } : from.from === 'savspreadsheets' && from.src ? { a: 'savspreadsheets', id: from.src, v: from.v } : null);
+  return cleanLink(from.from === 'savdiagrams' || from.from === 'savwhiteboard' || from.from === 'savscores' ? { a: from.from, id: from.id, v: from.v } : from.from === 'savspreadsheets' && from.src ? { a: 'savspreadsheets', id: from.src, v: from.v } : null);
 }
 
 const mods = new Map(), lists = new Map();
