@@ -102,7 +102,7 @@ sav-empty-state .prow { margin-top: .6rem; }
   .hside { position: static; max-height: none; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: .4rem; }
   .hside .newb { width: auto; flex: none; }
   .hside > sav-menu { display: none; } /* the places are in the bar at the bottom (SavOffice.bottomNav) */
-  .hside .sidelink { margin: 0; } .hside > sav-dropdown { margin: 0; flex: none; } /* «New» stays on top of the page, as in SavSplits; the sections are in the bar at the bottom */
+  .hside .sidelink { margin: 0; align-self: flex-start; } .hside > sav-dropdown { margin: 0; flex: none; } /* «New» stays on top of the page, as in SavSplits; the sections are in the bar at the bottom */
   body:has(.so-bnav) sav-toast-stack[placement="bottom-start"] { inset: auto auto calc(5.4rem + env(safe-area-inset-bottom)) .75rem; } /* the messages above the bar */
 }
 @media (max-width: 640px) {
@@ -144,7 +144,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .ccard::part(body) { flex: 1; display: flex; flex-direction: column; } /* the foot at the bottom of every card of a row */
 /* the home as in SavSplits and SavSchedules: the title with the order, grid or list and «Open a file»; the box of the templates */
 .hhead { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; } .hhead h1 { font-size: 1.5rem; letter-spacing: -.025em; min-width: 0; overflow-wrap: anywhere; } .hhead .spacer { flex: 1; }
-.sidelink { margin-top: .6rem; align-self: center; }
+.sidelink { margin-top: .8rem; } /* Join a class: a whole outline button under the sections */
 .quick { --sav-card-padding: 1rem 1.2rem 1.2rem; display: block; margin-bottom: 1.2rem; } .quick .qhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: .7rem; } .quick .qhead h2 { margin: 0; font-size: 1.05rem; }
 .qrow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(12.5rem, 1fr); gap: .9rem; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: -4px; } .qrow::-webkit-scrollbar { display: none; }
 .qt { --sav-radius-lg: 14px; } .qt::part(body) { display: flex; gap: .7rem; align-items: center; padding: .8rem .9rem; } .qt > div:last-child { display: grid; min-width: 0; } .qt strong { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .qt small { font-size: .76rem; }

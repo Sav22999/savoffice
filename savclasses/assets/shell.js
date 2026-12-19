@@ -45,7 +45,7 @@ export function frame(root, at, ...content) {
   const menu = h('sav-menu', { label: t('my_classes'), selectable: true }, navItems());
   menu.addEventListener('sav-select', (e) => { if (e.detail.value != null) go('#/' + e.detail.value); });
   // the link of a class someone shared, or its code: as «Open a link» under the side of SavSplits
-  const side = h('nav.hside', { 'aria-label': t('my_classes') }, newButton(), menu, btn(t('join_class'), { icon: 'log-in', appearance: 'ghost', size: 'sm', class: 'sidelink', onclick: () => import('./home.js').then((m) => m.joinDialog()) }));
+  const side = h('nav.hside', { 'aria-label': t('my_classes') }, newButton(), menu, btn(t('join_class'), { icon: 'log-in', block: true, size: matchMedia('(max-width: 900px)').matches ? 'lg' : 'md', class: 'sidelink', onclick: () => import('./home.js').then((m) => m.joinDialog()) }));
   const main = h('main.hmain', content);
   // phones and tablets: the pinned sections in the bar at the bottom of SavOffice, the others under «More» (the side is left out)
   const bottom = () => {
