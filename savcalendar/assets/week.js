@@ -14,7 +14,7 @@ import { t, getLang } from './i18n.js';
 import { prefs, setPrefs } from './account.js';
 
 const ALL = [0, 1, 2, 3, 4, 5, 6];
-export const dayName = (i, f = 'long') => new Intl.DateTimeFormat(getLang(), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
+export const dayName = (i, f = 'long') => new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
 /** 0 = Monday … 6 = Sunday. "weekStart: 0" of the first version meant Sunday. */
 export const firstDay = () => { const f = prefs().firstDay; return Number.isInteger(f) && f >= 0 && f < 7 ? f : prefs().weekStart === 0 ? 6 : 0; };
 export const shownDays = () => { const d = Array.isArray(prefs().days) ? [...new Set(prefs().days.filter((x) => Number.isInteger(x) && x >= 0 && x < 7))].sort() : []; return d.length ? d : ALL; };

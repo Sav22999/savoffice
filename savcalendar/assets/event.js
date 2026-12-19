@@ -237,9 +237,8 @@ export function editEvent(o, init, ctx) {
   const allSw = h('sav-switch', { checked: allDay || null, size: 'sm' }, t('all_day'));
   const d1 = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('start'), value: allDay ? sKey : `${ps.y}-${pad(ps.m)}-${pad(ps.d)}`, size: 'sm' });
   // the times say in which zone they are (CET, GMT-5…): the zone of the event, chosen below (the person's own by default)
-  // two digits in 24 hours («09:00»), as the calendar writes times everywhere: sav-time-picker shows «9:00» with the it/en-GB
-  // locales; en-US with the 24-hour cycle gives «09:00» (as SavClasses does; the words of the picker still follow the page)
-  const HM = { locale: 'en-US', 'hour-cycle': '24' };
+  // two digits in 24 hours («09:00»), as the calendar writes times everywhere, whatever the page's language
+  const HM = { 'hour-cycle': '24' };
   const t1 = h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('time'), value: `${pad(ps.h)}:${pad(ps.mi)}`, step: 5, size: 'sm', 'time-zone': tz });
   const d2 = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('end'), value: allDay ? eKey : `${pe.y}-${pad(pe.m)}-${pad(pe.d)}`, size: 'sm' });
   const t2 = h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('time'), value: `${pad(pe.h)}:${pad(pe.mi)}`, step: 5, size: 'sm', 'time-zone': tz });
@@ -270,7 +269,7 @@ export function editEvent(o, init, ctx) {
     return 'CUSTOM';
   };
   const repLabel = (k) => {
-    const wd = new Intl.DateTimeFormat(getLang(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + wdOf())));
+    const wd = new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + wdOf())));
     return { '': t('rep_none'), DAILY: t('rep_daily'), WEEKLY: t('rep_weekly', { d: wd }), WEEKDAYS: t('rep_weekdays'), MONTHLY: t('rep_monthly', { n: dayOf() }), MONTHLY_N: t('rep_monthly_n', { n: t(nthOf() === -1 ? 'ord_last' : 'ord_' + nthOf()), d: wd }), YEARLY: t('rep_yearly', { d: dayLabel(d1.value || sKey, { day: 'numeric', month: 'long' }) }), CUSTOM: t('rep_custom') }[k];
   };
   let custom = r0 ? { ...r0 } : { freq: 'WEEKLY', interval: 1, byday: [{ n: 0, wd: wdOf() }], bymonthday: [], bymonth: [], wkst: 0 };
@@ -285,7 +284,7 @@ export function editEvent(o, init, ctx) {
     every.addEventListener('change', () => { custom.interval = Math.max(1, parseInt(every.value, 10) || 1); });
     const unit = select(t('unit'), [['DAILY', t('u_days')], ['WEEKLY', t('u_weeks')], ['MONTHLY', t('u_months')], ['YEARLY', t('u_years')]], custom.freq, (v) => { custom.freq = v; drawCustom(); });
     // the days of a weekly repetition: chips of SavComponents (at least one stays on: the day of the start by default)
-    const wdName = (i, f) => new Intl.DateTimeFormat(getLang(), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
+    const wdName = (i, f) => new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
     const wds = custom.freq === 'WEEKLY' ? h('sav-chip-group.wdpick', { multiple: true, required: true, 'aria-label': t('repeat') }, Array.from({ length: 7 }, (_, i) => { const n = wdName(i, 'short'); return h('sav-chip', { value: String(i), size: 'sm', selected: custom.byday.some((b) => b.wd === i) || null, title: wdName(i, 'long') }, n.charAt(0).toUpperCase() + n.slice(1)); })) : null;
     wds?.addEventListener('change', (e) => { if (e.target !== wds) return; const v = wds.value.map(Number); custom.byday = (v.length ? v : [wdOf()]).sort().map((wd) => ({ n: 0, wd })); });
     const endKind = custom.count ? 'count' : custom.until ? 'until' : 'never';

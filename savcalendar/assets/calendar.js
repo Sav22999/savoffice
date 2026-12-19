@@ -449,7 +449,7 @@ function dragBar(c, o, days, ctx, tz) {
 }
 
 const diffDays = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
-const tzShort = (tz) => { try { return new Intl.DateTimeFormat(getLang(), { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find((x) => x.type === 'timeZoneName')?.value || ''; } catch { return ''; } };
+const tzShort = (tz) => { try { return new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(new Date()).find((x) => x.type === 'timeZoneName')?.value || ''; } catch { return ''; } };
 
 /** A timed event in its column: it opens, and (when it is ours and not repeated in a strange way) moves and stretches. */
 function block(it, ctx, tz) {

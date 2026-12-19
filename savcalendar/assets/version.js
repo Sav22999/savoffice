@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.34';
+export const VERSION = '1.5.35';
 
 export const CHANGES = [
+  {
+    v: '1.5.35', date: '2026-12-19', items: [
+      ['Two-digit 24-hour times with CET in the pickers; Done/Close outline in Share, Feed and Sync; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Orari a due cifre e CET nei selettori; Fatto/Chiudi a contorno in Condividi, Feed e Sincronizza; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.5.34', date: '2026-12-19', items: [
       ['Forms and tasks in the SavForms and SavTasks trash are left out of the calendar', 'I moduli e le attività nel cestino di SavForms e SavTasks non compaiono più nel calendario'],

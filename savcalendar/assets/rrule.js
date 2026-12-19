@@ -162,7 +162,7 @@ export function expand(ev, a, b, limit = 1500) {
 export function describe(rule, t, lang, startKey) {
   const r = typeof rule === 'string' ? parseRule(rule) : rule;
   if (!r) return '';
-  const wdName = (wd, form = 'long') => new Intl.DateTimeFormat(lang, { weekday: form, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + wd)));
+  const wdName = (wd, form = 'long') => new Intl.DateTimeFormat((lang === 'it' ? 'it-IT' : 'en-GB'), { weekday: form, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + wd)));
   const list = (xs) => (xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' ' + t('and') + ' ' + xs[xs.length - 1]);
   const ord = (n) => t(n === -1 ? 'ord_last' : 'ord_' + n);
   const unit = { DAILY: 'day', WEEKLY: 'week', MONTHLY: 'month', YEARLY: 'year' }[r.freq];
@@ -174,10 +174,10 @@ export function describe(rule, t, lang, startKey) {
   if (r.freq === 'MONTHLY' || r.freq === 'YEARLY') {
     if (r.byday.length && r.byday[0].n) s += ' ' + t('on_nth', { n: ord(r.byday[0].n), d: wdName(r.byday[0].wd) });
     else if (r.bymonthday.length) s += ' ' + t('on_day_n', { n: r.bymonthday.map((d) => (d === -1 ? t('ord_last_day') : d)).join(', ') });
-    if (r.freq === 'YEARLY' && r.bymonth.length) s += ' ' + new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, r.bymonth[0] - 1, 5)));
+    if (r.freq === 'YEARLY' && r.bymonth.length) s += ' ' + new Intl.DateTimeFormat((lang === 'it' ? 'it-IT' : 'en-GB'), { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, r.bymonth[0] - 1, 5)));
   }
   if (r.count) s += ', ' + t(r.count === 1 ? 'once' : 'n_times', { n: r.count });
-  else if (r.until) { const u = r.until.slice(0, 8); s += ', ' + t('until_d', { d: new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(+u.slice(0, 4), +u.slice(4, 6) - 1, +u.slice(6, 8), 12))) }); }
+  else if (r.until) { const u = r.until.slice(0, 8); s += ', ' + t('until_d', { d: new Intl.DateTimeFormat((lang === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(+u.slice(0, 4), +u.slice(4, 6) - 1, +u.slice(6, 8), 12))) }); }
   return s;
 }
 

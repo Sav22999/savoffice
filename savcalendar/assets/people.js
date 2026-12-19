@@ -67,7 +67,8 @@ export function guestsField(initial = []) {
 
 export async function shareDialog(c, onchange) {
   const body = h('div.share', h('div.wait', h('sav-spinner')));
-  const dlg = dialog({ title: L.title(c.name), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done'), primary: true }] });
+  // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
+  const dlg = dialog({ title: L.title(c.name), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done') }] });
   const call = (r, b) => api(r, b).then((d) => { draw(d.shares); onchange?.(d.shares.length); return d; }).catch(fail);
   const me = S.user || {};
   function draw(shares) {

@@ -224,7 +224,7 @@ function feedBox(c, onchange) {
 const howOut = () => h('sav-tabs.howtabs', {}, h('sav-tab', { name: 'g', label: 'Google' }, howTo('how_google_out')), h('sav-tab', { name: 'o', label: 'Outlook' }, howTo('how_outlook_out')), h('sav-tab', { name: 'a', label: 'Apple' }, howTo('how_apple_out')), h('sav-tab', { name: 'x', label: t('other') }, howTo('how_other_out')));
 
 function feedDialog(c) {
-  dialog({ title: t('show_elsewhere') + ' · ' + c.name, width: '34rem', body: h('div.form', h('p.muted', t('feed_t')), feedBox(c), h('sav-details.pfold', { summary: t('how_add'), appearance: 'plain' }, howOut()), h('p.muted.small', t('feed_delay'))), actions: [{ label: t('close'), primary: true }] });
+  dialog({ title: t('show_elsewhere') + ' · ' + c.name, width: '34rem', body: h('div.form', h('p.muted', t('feed_t')), feedBox(c), h('sav-details.pfold', { summary: t('how_add'), appearance: 'plain' }, howOut()), h('p.muted.small', t('feed_delay'))), actions: [{ label: t('close') }] }); // «Close» outline: «Turn on» may be solid inside
 }
 
 /** Everything about the other calendars in one place: show SavCalendar there, bring them here. */
@@ -240,7 +240,7 @@ export function syncDialog(screen) {
   // both ways with a phone or a computer: CalDAV, set up in the settings (the passwords of the devices are there)
   const two = h('div.form', h('p.muted', t('sync_two_t')), h('div.prow.wrap', primary(t('sync_two_btn'), { size: 'sm', icon: 'monitor-smartphone', onclick: () => { d.hide(); location.hash = '#/settings/devices'; } })));
   const tabs = h('sav-tabs', {}, h('sav-tab', { name: 'out', label: t('sync_out'), icon: 'rss' }, out), h('sav-tab', { name: 'in', label: t('sync_in'), icon: 'import' }, inn), h('sav-tab', { name: 'two', label: t('sync_two'), icon: 'smartphone' }, two));
-  const d = dialog({ title: t('sync'), width: '46rem', body: tabs, actions: [{ label: t('close'), primary: true }] });
+  const d = dialog({ title: t('sync'), width: '46rem', body: tabs, actions: [{ label: t('close') }] }); // «Close» outline: the tabs have their own solid button
 }
 
 void empty; void getLang;
