@@ -1,7 +1,13 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.21';
+export const VERSION = '1.5.22';
 
 export const CHANGES = [
+  {
+    v: '1.5.22', date: '2026-12-19', items: [
+      ['«Save a copy in SavDrive» in the ⋮ menu of a schedule and in ⌘J: the schedule goes into SavDrive as a .savsch file', '«Salva una copia in SavDrive» nel menu ⋮ di una pianificazione e in ⌘J: la pianificazione va in SavDrive come file .savsch'],
+      ['A schedule opened from a file of SavDrive saves its changes back into that file on its own (the cloud next to the grid of the apps saves now), and the file opened again opens the same schedule', 'Una pianificazione aperta da un file di SavDrive salva da sola le modifiche in quel file (la nuvola accanto alla griglia delle app salva subito), e il file riaperto apre la stessa pianificazione'],
+    ],
+  },
   {
     v: '1.5.21', date: '2026-12-19', items: [
       ['⌘S / Ctrl+S saves the schedule at once, a new one too (also in ⌘J and among the shortcuts), instead of opening «Save page» of the browser', '⌘S / Ctrl+S salva subito la pianificazione, anche una nuova (anche in ⌘J e tra le scorciatoie), invece di aprire «Salva pagina» del browser'],

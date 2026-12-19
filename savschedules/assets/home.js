@@ -14,8 +14,9 @@ export async function importFile(file) {
     const d = await readSavsch(file);
     const r = await api('sch.create', d);
     toast(t('imported'), 'success');
+    // the schedule this file became: a file of SavDrive is linked to it when the editor opens (editor.js: SavOffice.exporter)
+    S.fromFile = { id: r.schedule.id, file };
     go('#/e/' + r.schedule.id);
-    window.SavOffice?.driveOpened?.(r.schedule.id, '#/e/' + r.schedule.id); // a file of SavDrive opened again: this schedule, not another
   } catch (e) { fail(e); }
 }
 export function pickFile() {

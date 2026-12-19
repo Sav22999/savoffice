@@ -65,7 +65,7 @@ export async function editor(root, pid, start) {
         for (const o of s.options) if (!o.id) { const i = free.findIndex((x) => sameTime(x.start, o.start) && sameTime(x.end, o.end) && (x.day || null) === (o.day || null) && (x.label || '') === (o.label || '')); if (i >= 0) { o.id = free[i].id; free.splice(i, 1); } }
         for (const o of s.options) { const x = r.schedule.options.find((y) => y.id === o.id); if (x) { o.yes = x.yes; o.maybe = x.maybe; } }
         Object.assign(s, { status: r.schedule.status, closed: r.schedule.closed, responses: r.schedule.responses });
-        if (fresh && !gone) { history.replaceState(null, '', '#/e/' + s.id); drawTop(); setCmds(); }
+        if (fresh && !gone) { history.replaceState(null, '', '#/e/' + s.id); driveDoc(); drawTop(); setCmds(); }
         setStatus(edits ? 'saving' : 'saved');
       } catch (e) { edits += mark; setStatus('error'); fail(e); }
     })();
@@ -86,7 +86,20 @@ export async function editor(root, pid, start) {
   const top = h('header.etop'), cal = h('div.cal'), panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') }), toolbar = h('div.ctools');
   const frame = h('div.edit', { style: tintStyle(set.color) }, top, h('div.ebody', h('section.emain', toolbar, cal), panel, rail));
   put(root, frame);
-  const download_ = async () => { await flush(); const x = (await api('sch.get', undefined, { id: s.id })).schedule; download(await toSavsch(x), fileName(x.title, 'savsch')); };
+  // the .savsch of the schedule as the server has it, once what was just changed is saved: its download, and SavDrive
+  const makeFile = async () => { await flush(); if (saving) await saving; const x = (await api('sch.get', undefined, { id: s.id })).schedule; return { blob: await toSavsch(x), name: fileName(x.title, 'savsch') }; };
+  const download_ = async () => { const f = await makeFile(); download(f.blob, f.name); };
+  /**
+   * SavDrive: the schedule open (once saved: a new one has no id yet) is the document of SavOffice.exporter: «Save a copy in
+   * SavDrive» in ⋮ and in ⌘J, and a schedule made from a file of SavDrive goes back into it on its own (the cloud next to the
+   * grid of the apps). back: a schedule taken in from a file before (it did not go back into it then) goes back from now on.
+   */
+  function driveDoc() {
+    if (!s.id || gone || !window.SavOffice?.exporter) return;
+    const id = s.id;
+    S.driveSch = id;
+    window.SavOffice.exporter({ key: id, back: true, file: S.fromFile?.id === id ? S.fromFile.file : null, make: makeFile });
+  }
   function moreItems() {
     if (!s.id) return [['download', t('download_savsch'), () => download_(), { disabled: true }]];
     const url = publicUrl(s.id);
@@ -100,7 +113,11 @@ export async function editor(root, pid, start) {
     const preview = iconBtn('eye', t('preview'), async () => { await flush(); window.open('#/s/' + s.id, '_blank', 'noopener'); }, { disabled: !s.id || null, size: 'md' });
     const shareB = btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', onclick: async () => { await flush(); if (!s.options.length) toast(t('add_first'), 'warning'); shareDialog({ ...s, settings: set }); } });
     const downB = iconBtn('download', t('download_savsch'), () => download_(), { disabled: !s.id || null, size: 'md' });
-    const menuB = drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => moreItems(), { placement: 'bottom-end' });
+    // «Save a copy in SavDrive» (SavOffice.driveItem) after the download, in ⋮ only: ⌘J has it from SavOffice (driveCommands)
+    const menuB = drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => {
+      const l = moreItems(), d = s.id ? window.SavOffice?.driveItem?.(mobile()) : null, at = l.findIndex((x) => Array.isArray(x) && x[1] === t('download_savsch')) + 1;
+      return d && at ? [...l.slice(0, at), ['cloud-upload', d.label, d.run], ...l.slice(at)] : l;
+    }, { placement: 'bottom-end' });
     put(top, h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home'), onclick: async (e) => { e.preventDefault(); await flush(); go('#/'); } }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })),
       h('div.etitle', title, status), h('sav-badge.kchip', { appearance: 'soft', variant: 'neutral', pill: true }, icon(KINDS[s.kind].icon), ' ', t('k_' + s.kind)), h('span.spacer'),
       preview, answers, shareB, mobile() ? null : downB, menuB, userMenu());
@@ -393,6 +410,7 @@ export async function editor(root, pid, start) {
     [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ['user-plus', t('share'), async () => { await flush(); if (!s.options.length) toast(t('add_first'), 'warning'); shareDialog({ ...s, settings: set }); }], ['eye', t('preview'), async () => { await flush(); if (s.id) window.open('#/s/' + s.id, '_blank', 'noopener'); }],
       ['wand-sparkles', t('series'), () => seriesDialog()], ['calendar-range', t('week'), () => { view = 'week'; drawCal(); }], ['calendar-days', t('month'), () => { view = 'month'; drawCal(); }], ...moreItems().filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn])]]);
   setCmds();
+  driveDoc();
   document.title = (s.title || t('k_' + s.kind)) + ' – SavSchedules';
   let lastMobile = mobile();
   const onResize = () => { if (mobile() !== lastMobile) { lastMobile = mobile(); drawCal(); } };
@@ -400,5 +418,6 @@ export async function editor(root, pid, start) {
   const beforeUnload = (e) => { if (edits || saving) { e.preventDefault(); e.returnValue = ''; } };
   addEventListener('beforeunload', beforeUnload);
   addEventListener('keydown', onSaveKey);
-  return () => { gone = true; removeEventListener('resize', onResize); removeEventListener('beforeunload', beforeUnload); removeEventListener('keydown', onSaveKey); if (edits) { clearTimeout(timer); save(); } };
+  // closed: no document for SavDrive (its last change goes into its file first), unless another editor already said its own
+  return () => { gone = true; removeEventListener('resize', onResize); removeEventListener('beforeunload', beforeUnload); removeEventListener('keydown', onSaveKey); if (edits) { clearTimeout(timer); save(); } if (s.id && S.driveSch === s.id) { S.driveSch = null; window.SavOffice?.exporter?.(null); } };
 }
