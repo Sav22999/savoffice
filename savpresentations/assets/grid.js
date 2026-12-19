@@ -185,11 +185,32 @@ export function readGrid(slide, ctx) {
   list.forEach((u, i) => { const r = cellRect(grid, i, ctx); for (const id of u.ids) { const e = els[id]; ops.push({ k: 'el.set', s: slide.sid, e: id, p: { cell: i, cr: [(e.x - r.x) / r.w, (e.y - r.y) / r.h, e.w / r.w, e.h / r.h].map((v) => Math.max(-2, Math.min(3, Math.round(v * 1e5) / 1e5))) } }); } });
   return ops;
 }
-/** Every page that can be changed gets its grid (entering the simple mode); one step of undo. */
-export function readAll(ed, only = null) {
-  const ops = ed.deck.order().filter((s) => (!only || s.sid === only) && ed.deck.canEditPage(s.sid)).flatMap((s) => readGrid(s, ed.ctx));
-  if (ops.length) ed.deck.do(ops);
-  return ops.filter((o) => o.k === 'slide.set').length;
+/**
+ * One freely drawn page becomes the grid it already has (nothing moves). Only on a person's explicit request (a button, a
+ * drag to a cell, a layout chosen): opening, looking and changing mode never rewrite a page. One step of undo; merge joins
+ * it to the action that asked for it. Returns whether the page changed.
+ */
+export function readOne(ed, sid = ed.sid, merge = '') {
+    const s = ed.deck.slide(sid);
+    if (!s || !ed.deck.canEditPage(sid)) return false;
+    const ops = readGrid(s, ed.ctx);
+    if (ops.length) ed.deck.do(ops, merge);
+    return ops.length > 0;
+}
+/** Whether the current page has no grid yet but could have one read from it (simple mode shows it as it is, with a note). */
+export const canRead = (ed) => { const s = ed.deck.slide(ed.sid); return !!s && !s.d.grid && ed.deck.canEditPage(ed.sid) && readGrid(s, ed.ctx).length > 0; };
+/**
+ * The grid of a freely drawn page, in memory only: nothing is changed or saved. {g, els, ops}: the grid, the elements with
+ * their cells, and the changes that would make it real (applied only when the person actually moves something). Or null.
+ */
+export function virtualGrid(ed) {
+    const s = ed.deck.slide(ed.sid);
+    if (!s || s.d.grid || !ed.deck.canEditPage(ed.sid)) return null;
+    const ops = readGrid(s, ed.ctx);
+    if (!ops.length) return null;
+    const els = structuredClone(s.d.els);
+    for (const o of ops) if (o.k === 'el.set' && els[o.e]) Object.assign(els[o.e], o.p);
+    return {g: ops[0].p.grid, els, ops};
 }
 /** Room for something new on a page whose grid was read: the biggest empty place becomes a cell. Returns the grid, or null. */
 export function growGrid(grid) {
@@ -286,7 +307,9 @@ function ownGrid(ed) {
 export function gridPanel(ed) {
     const cur = gridOf(ed);
     const box = ownGrid(ed);
-    return h('div', !cur && h('sav-alert', {variant: 'primary'}, t('grid_pick')),
+    // a page drawn freely stays as it is: it becomes a grid only when asked, this page alone
+    const free = !cur && canRead(ed) && h('sav-alert', {variant: 'primary'}, h('div.stack', h('span', t('grid_free')), h('div', btn(t('grid_free_btn'), () => { if (readOne(ed)) { toast(t('grid_done')); ed.refreshPanel(); } }, {size: 'sm', icon: 'layout-grid'}))));
+    return h('div', free || (!cur && h('sav-alert', {variant: 'primary'}, t('grid_pick'))),
         h('div.grids', ...GRIDS.map((g) => tile(t('grid'), () => applyGrid(ed, g), {class: 'lay' + (same(cur, g) ? ' on' : '')}, preview(g)))),
         h('sav-details.psec2', {summary: t('grid_own'), appearance: 'plain', open: true}, box),
         cur && h('section.psec', cur.m === 0 ? h('p.muted.hint', t('grid_read_t')) : h('sav-range', {
@@ -327,10 +350,8 @@ export function gridPanel(ed) {
 const THINGS = [['text:heading', 'heading-1', 'r_heading'], ['text:body', 'type', 'r_body'], ['text:list', 'list', 'r_list'], ['image', 'image', 'image'], ['chart:bar', 'chart-column', 'chart'], ['table', 'table', 'table'], ['video', 'film', 'video'], ['text:quote', 'quote', 'r_quote'], ['text:big', 'hash', 'r_big']];
 
 /** Draws the cells over the page; the empty ones have a button to fill them. */
-export function drawCells(ed, overlay, k) {
-    const g = gridOf(ed);
-    if (!g) return;
-    const els = ed.deck.slide(ed.sid).d.els;
+export function drawCells(ed, overlay, k, g = gridOf(ed), els = ed.deck.slide(ed.sid)?.d.els) {
+    if (!g || !els) return;
     g.c.forEach((_, i) => {
         const r = cellRect(g, i, ed.ctx), list = inCell(els, i), box = h('div.gcell', {
             class: (list.length ? 'full' : 'free') + (ed.overCell === i ? ' over' : ''),

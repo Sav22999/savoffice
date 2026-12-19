@@ -6,7 +6,7 @@ order: 90
 keywords: simple mode, advanced mode, grid, cells, automatic layout, boxes, beginners
 ---
 
-SavPresentations has two ways of working. They are your choice: it applies to every presentation, the others keep theirs, and nothing on the pages moves when you switch.
+SavPresentations has two ways of working. They are your choice: it applies to every presentation, the others keep theirs, and switching changes nothing in the presentations.
 
 | | Simple | Advanced |
 |---|---|---|
@@ -23,7 +23,17 @@ SavPresentations has two ways of working. They are your choice: it applies to ev
 
 ![The Change mode window](img:savpresentations/mode-dialog "The two modes side by side, with what each one does")
 
-The mode can also be chosen in [[menu:Settings > Editor > Mode]]. When you switch to simple, what was drawn freely becomes a grid that follows the page, without moving: a message says so, and you can undo.
+The mode can also be chosen in [[menu:Settings > Editor > Mode]]. The mode only changes how you look at the slides and edit them: switching, or opening a presentation in simple mode, never changes or saves a slide.
+
+## Slides drawn freely
+
+A slide made in advanced mode, from a layout or from an opened file has no grid. In simple mode it shows as it is, and [[icon:grid-3x3|Grids]] says so:
+
+- **Turn into a grid** turns that slide alone into a grid that follows what is on it: nothing moves, and you can undo.
+- Dragging a block onto another one, or onto an empty place, does the same for that slide together with the move: one [[undo]] undoes both.
+- Pressing a grid tidies the slide up into it (see below).
+
+The other slides stay as they are.
 
 ## Choose a grid
 

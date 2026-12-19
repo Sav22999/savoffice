@@ -6,7 +6,7 @@ import { context, slideContext, styleOf } from './themes.js';
 import { openText } from './textedit.js';
 import { uploadFiles } from './media.js';
 import { okLink } from './richtext.js';
-import { drawCells, cellAt, inCell, gridOf, cellRect, arrange, makeRoom } from './grid.js';
+import { drawCells, cellAt, inCell, gridOf, cellRect, arrange, makeRoom, virtualGrid } from './grid.js';
 
 const DIRS = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 const rad = (d) => d * Math.PI / 180;
@@ -169,7 +169,7 @@ export function createStage(ed) {
     if (deck.people.length && e.pointerType === 'mouse') { const p = pos(e); if (p.x > -50 && p.y > -50 && p.x < ed.ctx.W + 50 && p.y < ed.ctx.H + 50) { clearTimeout(st.curT); st.curT = setTimeout(() => deck.setState({ x: Math.round(p.x), y: Math.round(p.y) }), 120); } }
   });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) scroller.addEventListener(ev, (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; });
-  scroller.addEventListener('dblclick', (e) => { if (!ed.edit || ed.picking) return; const id = hit(e); if (id) ed.enter(id); else if (e.target.closest('.sl, .overlay')) { const p = pos(e); if (ed.simple) { const g = gridOf(ed), c = g ? cellAt(g, p, ed.ctx) : -1; if (c >= 0 && !inCell(deck.slide(ed.sid).d.els, c).length) ed.insert('text:body', null, c); } else ed.insertText('body', p.x, p.y, true); } });
+  scroller.addEventListener('dblclick', (e) => { if (!ed.edit || ed.picking) return; const id = hit(e); if (id) ed.enter(id); else if (e.target.closest('.sl, .overlay')) { const p = pos(e); if (ed.simple && gridOf(ed)) { const g = gridOf(ed), c = cellAt(g, p, ed.ctx); if (c >= 0 && !inCell(deck.slide(ed.sid).d.els, c).length) ed.insert('text:body', null, c); } else ed.insertText('body', p.x, p.y, true); /* a page without a grid is edited as it is */ } });
   scroller.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); st.setZoom(k * Math.exp(-e.deltaY * .004)); }, { passive: false });
   scroller.addEventListener('contextmenu', (e) => { if (!ed.edit || ed.editing) return; const id = hit(e); if (id && !ed.sel.has(id)) ed.select([id]); else if (!id && ed.sel.size) ed.select([]); e.preventDefault(); ed.contextMenu(e.clientX, e.clientY); }); // on an empty spot: the slide's menu, not the one of what was chosen
   scroller.addEventListener('click', (e) => {
@@ -231,12 +231,15 @@ export function createStage(ed) {
   /**
    * Simple mode: a block (what is in a cell) goes to another cell; with something already there, they change places. Alt: only
    * this element, together with what is there. On a page whose grid was read, dropped on an empty place it takes its cell there.
+   * A page drawn freely has its grid read in memory only (v): it is written, this page alone and in the same step of undo as
+   * the move, only when a block is really dropped somewhere else.
    */
   function celler(e, id, was) {
-    const g = gridOf(ed), el = { ...deck.el(ed.sid, id) }, own = el.cell != null && g ? cellRect(g, el.cell, ed.ctx) : el;
+    const v = gridOf(ed) ? null : virtualGrid(ed), g = gridOf(ed) || v?.g || null, base = v ? v.els : deck.slide(ed.sid).d.els, el = { ...base[id] }, own = el.cell != null && g ? cellRect(g, el.cell, ed.ctx) : el;
     let ghost, to = -1, by = [0, 0];
+    const commit = (ops) => { if (!ops.length) return; const key = v ? 'grid-read-' + uid() : ''; if (v) deck.do(v.ops, key); deck.do(ops, key); };
     return {
-      start() { if (!g) return; ghost = h('div.gghost', { style: `width:${own.w * k}px;height:${own.h * k}px` }); overlay.append(ghost); },
+      start() { if (!g) return; if (v) drawCells(ed, overlay, k, v.g, v.els); ghost = h('div.gghost', { style: `width:${own.w * k}px;height:${own.h * k}px` }); overlay.append(ghost); },
       move(dx, dy, ev) {
         if (!g) return;
         to = cellAt(g, pos(ev), ed.ctx); by = [dx, dy];
@@ -247,12 +250,12 @@ export function createStage(ed) {
         ghost?.remove();
         if (!moved) { if (was && e.pointerType === 'touch') ed.enter(id); return; }
         if (!g) return toast(t('grid_first'));
-        const els = structuredClone(deck.slide(ed.sid).d.els);
+        const els = structuredClone(base);
         if (to < 0 && g.m === 0 && el.cell != null) {
           const c = g.c.map((x) => [...x]), m = c[el.cell], snap = (v, max) => Math.max(0, Math.min(max, Math.round(v * 4) / 4));
           m[0] = snap(m[0] + by[0] / ed.ctx.W * 12, 12 - m[2]); m[1] = snap(m[1] + by[1] / ed.ctx.H * 12, 12 - m[3]);
           const ng = { ...g, c };
-          return deck.do([{ k: 'slide.set', s: ed.sid, p: { grid: ng } }, ...arrange(ed.sid, ng, els, ed.ctx, deck.slide(ed.sid).d.els)]);
+          return commit([{ k: 'slide.set', s: ed.sid, p: { grid: ng } }, ...arrange(ed.sid, ng, els, ed.ctx, base)]);
         }
         if (to < 0 || to === el.cell) return;
         if (ev.altKey || el.cell == null) { els[id].cell = to; delete els[id].cr; makeRoom(els, to, id); } else {
@@ -260,7 +263,7 @@ export function createStage(ed) {
           for (const [x] of mine) els[x].cell = to;
           for (const [x] of there) els[x].cell = el.cell;
         }
-        deck.do(arrange(ed.sid, g, els, ed.ctx, deck.slide(ed.sid).d.els));
+        commit(arrange(ed.sid, g, els, ed.ctx, base));
       },
     };
   }

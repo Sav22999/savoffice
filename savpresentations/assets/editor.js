@@ -18,7 +18,7 @@ import { downloadMenu } from './files.js';
 import { addFeatures } from './features.js';
 import { SHAPES } from './shapes.js';
 import { sampleChart, sampleTable, CHARTS, CHART_ICONS } from './parts.js';
-import { gridPanel, GRIDS, gridOf, firstFree, cellRect, arrange, inCell, readAll, growGrid, nextGrid, assign, makeRoom } from './grid.js';
+import { gridPanel, GRIDS, gridOf, firstFree, cellRect, arrange, inCell, readOne, growGrid, nextGrid, assign, makeRoom } from './grid.js';
 import { pageRulesDialog, pageName } from './pages.js';
 import { plain, textToHtml, fragment, serialize, okLink } from './richtext.js';
 
@@ -142,8 +142,7 @@ export async function deckScreen(app, deckId, q) {
     if (ed.simple === simple) return;
     ed.closeText(); ed.simple = simple; fillMenu(); modeSw.value = simple ? 'simple' : 'adv';
     app.classList.toggle('simple', simple);
-    // what was drawn freely becomes cells, without moving
-    if (simple) { const n = readAll(ed); if (n) toast(t('grid_done', { n })); }
+    // only a way of looking and editing: no page is rewritten here (a page drawn freely becomes a grid only when asked)
     ed.select([]); stage.draw(); drawRail();
     setTab(simple ? 'grid' : ed.tab === 'grid' ? 'elements' : ed.tab);
     if (state.user && !state.offline) api('auth.settings', { settings: { simple } }).then((r) => { state.user = r.user; }).catch(() => {});
@@ -299,7 +298,6 @@ export async function deckScreen(app, deckId, q) {
     if (!deck.slide(sid)) return;
     if (sid === ed.sid) { markStrip(); return; }
     ed.closeText(); ed.sid = sid; ed.sel.clear();
-    if (ed.simple) readAll(ed, sid);
     history.replaceState(null, '', `?d=${deck.uid}&slide=${sid}`);
     const was = panel.dataset.lock !== String(ed.edit); panel.dataset.lock = ed.edit;
     stage.draw(); markStrip(); if (was) drawPanel(true); else ed.refreshPanel();
@@ -481,7 +479,7 @@ export async function deckScreen(app, deckId, q) {
     deck.do({ k: 'slide.add', s: sid, pos: deck.posAt(i + 1), d });
     ed.goto(sid);
   };
-  ed.setLayout = (id) => { const s = deck.slide(ed.sid); if (!s) return ed.addSlide(id); const d = relayout(s.d, id, ed.ctx), ops = [{ k: 'slide.set', s: s.sid, p: { layout: id, variant: d.variant, grid: null } }]; for (const el of Object.values(d.els)) { delete el.cell; delete el.cr; } for (const e of Object.keys(s.d.els)) if (!d.els[e]) ops.push({ k: 'el.del', s: s.sid, e }); for (const [e, el] of Object.entries(d.els)) ops.push({ k: 'el.add', s: s.sid, e, el }); ed.sel.clear(); deck.do(ops); ed.select([]); if (ed.simple) readAll(ed, s.sid); };
+  ed.setLayout = (id) => { const s = deck.slide(ed.sid); if (!s) return ed.addSlide(id); const d = relayout(s.d, id, ed.ctx), ops = [{ k: 'slide.set', s: s.sid, p: { layout: id, variant: d.variant, grid: null } }]; for (const el of Object.values(d.els)) { delete el.cell; delete el.cr; } for (const e of Object.keys(s.d.els)) if (!d.els[e]) ops.push({ k: 'el.del', s: s.sid, e }); for (const [e, el] of Object.entries(d.els)) ops.push({ k: 'el.add', s: s.sid, e, el }); ed.sel.clear(); const key = 'layout-' + uid(); deck.do(ops, key); if (ed.simple) readOne(ed, s.sid, key); ed.select([]); }; // a layout chosen in simple mode: its grid too, one step of undo
   ed.duplicateSlide = () => { const s = deck.slide(ed.sid); if (!s) return; if (!deck.canAddAfter(ed.sid)) return toast(t('page_locked')); const d = structuredClone(s.d), els = {}; for (const el of Object.values(d.els)) els[uid()] = el; d.els = els; const sid = uid(); deck.do({ k: 'slide.add', s: sid, pos: deck.posAt(deck.index(ed.sid) + 1), d, from: s.sid }); if (deck.ruled.has(s.sid)) deck.ruled.add(sid); ed.goto(sid); drawStrip(); };
   ed.deleteSlide = () => { const l = deck.order(), i = deck.index(ed.sid); if (!ed.edit) return toast(t('page_locked')); if (l.length < 2) return toast(t('last_slide')); const next = l[i + 1] || l[i - 1], sid = ed.sid; ed.goto(next.sid); deck.do({ k: 'slide.del', s: sid }); };
   ed.setFormat = (id, w, hh, scale) => {
@@ -772,7 +770,7 @@ export async function deckScreen(app, deckId, q) {
   const dropFeatures = addFeatures(ed);
 
   // ------------------------------------------------------------------ go
-  if (ed.simple && ed.editor) readAll(ed);
+  // simple mode opens the pages as they are: nothing is changed or saved by looking
   drawStrip(); stage.draw(); drawRail(); buttons(); setStatus(); drawBanner();
   app.classList.toggle('viewer', !ed.edit); app.classList.toggle('simple', ed.simple && ed.editor);
   if (q.get('comments')) setTab('comments'); else if (q.get('notes')) setTab('notes'); else if (ed.editor && !mobile()) setTab(ed.simple ? 'grid' : deck.slides.size ? 'elements' : 'layouts');

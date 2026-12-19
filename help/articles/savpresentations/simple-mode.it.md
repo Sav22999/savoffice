@@ -6,7 +6,7 @@ order: 90
 keywords: modalità semplice, modalità avanzata, griglia, celle, impaginazione automatica, riquadri, principianti
 ---
 
-SavPresentations ha due modi di lavorare. Sono una scelta tua: vale per tutte le presentazioni, gli altri tengono la loro, e cambiando modalità niente si sposta nelle pagine.
+SavPresentations ha due modi di lavorare. Sono una scelta tua: vale per tutte le presentazioni, gli altri tengono la loro, e cambiando modalità le presentazioni non cambiano.
 
 | | Semplice | Avanzata |
 |---|---|---|
@@ -23,7 +23,17 @@ SavPresentations ha due modi di lavorare. Sono una scelta tua: vale per tutte le
 
 ![La finestra Cambia modalità](img:savpresentations/mode-dialog "Le due modalità affiancate, con quello che fa ognuna")
 
-La modalità si sceglie anche in [[menu:Impostazioni > Editor > Modalità]]. Passando alla semplice, quello che era disegnato liberamente diventa una griglia che segue la pagina, senza spostarsi: lo dice un messaggio, e puoi annullare.
+La modalità si sceglie anche in [[menu:Impostazioni > Editor > Modalità]]. La modalità cambia solo il modo in cui guardi e modifichi le slide: cambiarla, o aprire una presentazione in modalità semplice, non modifica né salva mai una slide.
+
+## Slide disegnate liberamente
+
+Una slide fatta in modalità avanzata, da un layout o da un file aperto non ha una griglia. In modalità semplice si vede così com’è, e [[icon:grid-3x3|Griglie]] lo dice:
+
+- **Trasforma in griglia** trasforma solo quella slide in una griglia che segue quello che c’è: niente si sposta, e puoi annullare.
+- Trascinare un blocco su un altro, o in un punto vuoto, fa lo stesso per quella slide insieme allo spostamento: un solo [[undo]] annulla entrambi.
+- Premere una griglia riordina la slide in quella griglia (vedi sotto).
+
+Le altre slide restano come sono.
 
 ## Scegliere una griglia
 

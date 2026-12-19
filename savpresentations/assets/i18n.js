@@ -838,7 +838,9 @@ cite_search_t|Pictures that require it always have it.|Chi la richiede ce l’ha
 on_point|on a point|su un punto
 err_video_big|This video is too big: 150 MB at most|Questo video è troppo grande: al massimo 150 MB
 err_video_type|This file cannot be played in the browser: use MP4 (H.264), WebM or MOV|Questo file non si può riprodurre nel browser: usa MP4 (H.264), WebM o MOV
-grid_done|{n} pages turned into grids: nothing moved, and you can undo|{n} pagine trasformate in griglia: niente si è spostato, e puoi annullare
+grid_done|Page turned into a grid: nothing moved, and you can undo|Pagina trasformata in griglia: niente si è spostato, e puoi annullare
+grid_free|This page is laid out freely and stays as it is. Turn it into a grid as it is (nothing moves, and you can undo), or choose a grid below to tidy it up.|Questa pagina è impaginata liberamente e resta com’è. Trasformala in griglia così com’è (niente si sposta, e puoi annullare), o scegli una griglia qui sotto per riordinarla.
+grid_free_btn|Turn into a grid|Trasforma in griglia
 grid_read_t|This grid follows what was on the page. Drag a block onto another to swap them, or onto an empty place. A grid above tidies everything up.|Questa griglia segue ciò che c’era nella pagina. Trascina un blocco su un altro per scambiarli, o in un punto vuoto. Una griglia qui sopra riordina tutto.
 format_tab|Format|Formato
 nothing_selected|Nothing selected|Niente di selezionato

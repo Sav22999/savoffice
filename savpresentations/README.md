@@ -61,7 +61,9 @@ Themes that already look good, live editing together, precise sharing, PDF, PPTX
   page).
   Hidden pages are sent only to who can edit them. A change of rules is an op (`page.rules`) that makes the others read
   again.
-- **Simple mode** (`grid.js`): entering it, `readGrid()` finds the blocks of every page and makes them cells without moving anything
+- **Simple mode** (`grid.js`): only a way of viewing and editing, it never rewrites a page by itself. A page without a grid shows as it is;
+  on an explicit action for that page alone (Grids → «Turn into a grid», a block dragged to a cell, a layout chosen) `readGrid()` finds its blocks and makes them cells without moving anything
+  (one step of undo; `virtualGrid()` reads it in memory only while a drag is under way)
   (grid with `m: 0`; inside a cell `cr` = place of an element in fractions of it). a page has a grid of cells, elements have a `cell`; their real position is kept too, so
   the
   advanced mode, the show and the files need to know nothing. It is a choice of each person, not of the presentation.
