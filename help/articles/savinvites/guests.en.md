@@ -29,7 +29,17 @@ the email and the note.
 - [[edit]]: change the answer. If the guest answered with their own link, they will see what you change too.
 - **Write in SavMail**: an email to them, if they left their address.
 - **Mark as “I’ll be there”**, **“Maybe”** or **“Can’t come”**.
-- [[delete]]: delete the answer, with what they bring.
+- [[to-trash]]: moves the answer to the trash; **Undo** in the message brings it straight back.
+
+## The trash of the guests
+
+An answer in the trash no longer counts: its places and what it was bringing are free again. It stays there for 30
+days, then it is deleted by itself. **Trash (n)**, on top of the guests card, opens it:
+
+- [[restore]] brings the answer back as it was;
+- [[delete-forever]] removes it at once;
+- [[empty-trash]] deletes every answer in the trash for good, after a confirmation;
+- **Back to the guests** closes the trash.
 
 ## Add a guest by hand
 

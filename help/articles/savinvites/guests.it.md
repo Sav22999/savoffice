@@ -28,7 +28,17 @@ nella nota.
 - [[edit]]: cambia la risposta. Se l’ospite ha risposto con il suo link, vedrà anche lui quello che cambi.
 - **Scrivi in SavMail**: un’email per lui o lei, se ha lasciato l’indirizzo.
 - **Segna come «Ci sarò»**, **«Forse»** o **«Non ci sarò»**.
-- [[delete]]: elimina la risposta, con quello che porta.
+- [[to-trash]]: sposta la risposta nel cestino; **Annulla** nel messaggio la riporta subito indietro.
+
+## Il cestino degli ospiti
+
+Una risposta nel cestino non conta più: i suoi posti e quello che portava tornano liberi. Resta lì 30 giorni, poi viene
+eliminata da sola. **Cestino (n)**, in alto nel riquadro degli ospiti, lo apre:
+
+- [[restore]] riporta la risposta com’era;
+- [[delete-forever]] la cancella subito;
+- [[empty-trash]] cancella per sempre tutte le risposte del cestino, dopo una conferma;
+- **Torna agli ospiti** chiude il cestino.
 
 ## Aggiungere un ospite a mano
 
