@@ -365,7 +365,7 @@ function task_items(array $u, string $from, string $to, array $prefs): array
     try {
         // i.*: start_date exists from version 2 of SavTasks on (a database not migrated yet still answers)
         $rows = q('SELECT i.*, l.name list_name, l.color FROM ' . t('task_items') . ' i
-            JOIN ' . t('task_lists') . ' l ON l.id = i.list_id WHERE l.user_id = ? AND l.archived = 0 AND i.due_date IS NOT NULL AND i.due_date >= ? AND i.due_date <= ? ORDER BY i.due_date, i.due_time LIMIT 3000',
+            JOIN ' . t('task_lists') . ' l ON l.id = i.list_id WHERE l.user_id = ? AND l.archived = 0' . task_alive() . ' AND i.due_date IS NOT NULL AND i.due_date >= ? AND i.due_date <= ? ORDER BY i.due_date, i.due_time LIMIT 3000',
             [$u['id'], gmdate('Y-m-d', strtotime($from . ' UTC') - 86400), gmdate('Y-m-d', strtotime($to . ' UTC') + 400 * 86400)])->fetchAll();
     } catch (PDOException $e) {
         return [];
@@ -387,7 +387,27 @@ function task_items(array $u, string $from, string $to, array $prefs): array
     return $out;
 }
 
+/** " AND i.deleted_at IS NULL AND l.deleted_at IS NULL" once SavTasks has its trash (schema 5: tasks and lists in the trash are left out), else ''. */
+function task_alive(): string
+{
+    static $has = null;
+    if ($has === null) {
+        try { $has = (bool)q('SHOW COLUMNS FROM ' . t('task_items') . " LIKE 'deleted_at'")->fetch(); } catch (PDOException $e) { $has = false; }
+    }
+    return $has ? ' AND i.deleted_at IS NULL AND l.deleted_at IS NULL' : '';
+}
+
 // ------------------------------------------------------------------ SavForms
+
+/** " AND deleted_at IS NULL" once SavForms has its trash (schema 2: forms in the trash are left out), else ''. */
+function form_alive(): string
+{
+    static $has = null;
+    if ($has === null) {
+        try { $has = (bool)q('SHOW COLUMNS FROM ' . t('form_forms') . " LIKE 'deleted_at'")->fetch(); } catch (PDOException $e) { $has = false; }
+    }
+    return $has ? ' AND deleted_at IS NULL' : '';
+}
 
 /**
  * The deadlines of the forms of the account in SavForms (the same database: its table sch_form_forms) in [from, to): 30
@@ -400,7 +420,7 @@ function form_items(array $u, string $from, string $to, array $prefs): array
     $forms = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savforms/';
     try {
         $rows = q('SELECT fid, title, descr, closes_at, tz, theme, accepting, responses FROM ' . t('form_forms') . '
-            WHERE user_id = ? AND in_calendar = 1 AND archived = 0 AND closes_at IS NOT NULL AND closes_at >= ? AND closes_at < ? ORDER BY closes_at LIMIT 1000', [$u['id'], $from, $to])->fetchAll();
+            WHERE user_id = ? AND in_calendar = 1 AND archived = 0' . form_alive() . ' AND closes_at IS NOT NULL AND closes_at >= ? AND closes_at < ? ORDER BY closes_at LIMIT 1000', [$u['id'], $from, $to])->fetchAll();
     } catch (PDOException $e) {
         return [];
     }

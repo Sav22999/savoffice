@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.33';
+export const VERSION = '1.5.34';
 
 export const CHANGES = [
+  {
+    v: '1.5.34', date: '2026-12-19', items: [
+      ['Forms and tasks in the SavForms and SavTasks trash are left out of the calendar', 'I moduli e le attività nel cestino di SavForms e SavTasks non compaiono più nel calendario'],
+    ],
+  },
   {
     v: '1.5.33', date: '2026-12-19', items: [
       ['Toolbar title no longer cut off, times always shown as 09:00, Your week and the repeat days use standard chips, the menu of a new calendar no longer shows in capitals, Share and Copy the link named as in the rest of SavOffice', 'Titolo della barra non più tagliato, orari sempre come 09:00, La tua settimana e i giorni di ripetizione usano i chip standard, il menu per un nuovo calendario non è più in maiuscolo, Condividi e Copia il link chiamati come nel resto di SavOffice'],
