@@ -34,4 +34,4 @@ Premi la stella in una pagina, o [[favourite]] nel menu [[more]] della sua sched
 
 ## Il cestino
 
-[[delete]] sposta una pagina nel **Cestino**, con le sue foto, per 30 giorni; subito dopo puoi premere **Annulla**. Nel cestino, dal menu [[more]] di una pagina: [[restore]] o [[delete-forever]]. [[empty-trash]] elimina per sempre tutto ciò che contiene. Dopo 30 giorni le pagine se ne vanno da sole.
+[[to-trash]] (nel menu [[more]] della sua scheda, o con il tasto destro su di essa) sposta una pagina nel **Cestino**, con le sue foto, per 30 giorni; subito dopo puoi premere **Annulla**. Nel cestino, dal menu [[more]] di una pagina: [[restore]] o [[delete-forever]]. [[empty-trash]] elimina per sempre tutto ciò che contiene. Dopo 30 giorni le pagine se ne vanno da sole.

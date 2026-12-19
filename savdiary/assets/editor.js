@@ -209,7 +209,7 @@ export async function editorScreen(root, uid, newDay) {
           h('div.geotxt', h('b', geoText(p.geo)), p.geo.acc ? h('small.muted', t('geo_acc', { m: p.geo.acc })) : null),
           h('a.geomap', { href: geoMap(p.geo), target: '_blank', rel: 'noopener noreferrer', title: t('geo_map_t') }, icon('external-link'), t('geo_map')),
           iconBtn('locate-fixed', t('geo_again'), take), iconBtn('x', t('geo_remove'), () => { p.geo = null; paint(); touched(); }));
-      } else box.replaceChildren(btn(busy ? t('geo_busy') : t('geo_add'), { icon: 'locate-fixed', size: 'sm', disabled: busy, onclick: take }), h('small.muted', t('geo_t')));
+      } else box.replaceChildren(btn(busy ? t('geo_busy') : t('geo_add'), { icon: 'locate-fixed', size: 'sm', variant: 'primary', appearance: 'soft', disabled: busy, onclick: take }), h('small.muted', t('geo_t')));
     };
     paint();
     return box;
@@ -223,7 +223,7 @@ export async function editorScreen(root, uid, newDay) {
   }
   function photosField() {
     const grid = h('div.pgrid');
-    const add = btn(t('photo_add'), { icon: 'image-plus', size: 'sm', onclick: async () => more(await chooseFiles()) });
+    const add = btn(t('photo_add'), { icon: 'image-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: async () => more(await chooseFiles()) });
     const note = h('p.muted.small.pnote');
     const paint = () => {
       grid.replaceChildren(...p.photos.map((ph) => h('div.pitem', thumb(ph, { size: 120, button: true }), iconBtn('x', t('photo_remove'), () => removePhoto(ph), { class: 'prm' }))));
@@ -257,7 +257,7 @@ export async function editorScreen(root, uid, newDay) {
     if (closed) { put(box, closed); return; }
     if (!p) { load(); }
     if (!p) { put(box, empty('file-x', t('page_gone'), t('page_gone_t'), h('div.prow.center', btn(t('back_list'), { icon: 'arrow-left', onclick: () => go('#/') })))); return; }
-    commands([t('page'), [['save', t('save'), () => save(), 'Mod+S'], ['arrow-left', t('back_list'), () => back()], x ? ['trash', t('delete'), () => toTrash()] : null]]);
+    commands([t('page'), [['save', t('save'), () => save(), 'Mod+S'], ['arrow-left', t('back_list'), () => back()], x ? ['trash', t('to_trash'), () => toTrash()] : null]]);
     document.title = (p.title || longDay(p.date)) + ' – SavDiary';
     status = h('span.status', { role: 'status', 'aria-live': 'polite' });
     show(x && !dirty ? 'saved' : 'dirty');
@@ -271,7 +271,7 @@ export async function editorScreen(root, uid, newDay) {
     const menu = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => [
       ['calendar-days', t('see_day'), () => go('#/calendar/' + p.date.slice(0, 7))],
       ['copy', t('copy_text'), async () => { try { await navigator.clipboard.writeText([p.title, p.text].filter(Boolean).join('\n\n')); toast(t('copied'), 'success'); } catch (e) { fail(e); } }],
-      x ? '-' : null, x ? ['trash', t('delete'), () => toTrash(), { danger: true }] : null], { placement: 'bottom-end' });
+      x ? '-' : null, x ? ['trash', t('to_trash'), () => toTrash(), { danger: true }] : null], { placement: 'bottom-end' });
     const title = h('input.etitlei', { type: 'text', value: p.title, placeholder: t('title_ph'), maxlength: 200, 'aria-label': t('title') });
     title.addEventListener('input', () => { p.title = title.value; touched(); });
     const text = h('sav-textarea.wtext', { value: p.text, placeholder: t('text_ph'), rows: 10, resize: 'auto', 'aria-label': t('text'), spellcheck: 'true' });
@@ -292,14 +292,18 @@ export async function editorScreen(root, uid, newDay) {
     if (photoCard) fields.push(photoCard);
     const hidden = FIELDS.filter((k) => !shown(k));
     put(box,
-      // back to the calendar, the statistics… it was opened from; from the diary itself none: the logo leads there (Esc too)
-      h('div.ebar', S.from && S.from !== '#/' ? iconBtn('arrow-left', t('back_list'), () => back(), { kbd: 'Esc' }) : null, h('div.edates', date, time), h('span.spacer'), status, fav, menu),
+      // back to the calendar, the statistics… it was opened from: a small «← Calendar» above the page; from the diary itself
+      // none: the logo leads there (Esc too)
+      fromName() ? h('div.backl', btn(fromName(), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', title: t('back_list') + ' (Esc)', onclick: () => back() })) : null,
+      h('div.ebar', h('div.edates', date, time), h('span.spacer'), status, fav, menu),
       h('sav-card.writer', { appearance: 'outlined' }, h('div.wtop', dayName, sameDay), title, h('div.moodrow', h('span.flabel', t('mood_q')), mood), text),
       h('div.fields', fields),
       hidden.length ? h('p.muted.small.center.hiddenf', t('fields_hidden', { n: hidden.length }), ' ', h('a', { href: '#/settings/diary' }, t('fields_choose'))) : null);
     if (!uid && !p.text) setTimeout(() => text.focus?.(), 60);
   }
 
+  /** The name of the view the page was opened from, when it is not the diary itself. */
+  const fromName = () => { const k = { calendar: 'nav_calendar', stats: 'nav_stats', favourites: 'nav_favs', trash: 'nav_trash' }[(S.from || '').split('/')[1]]; return k ? t(k) : ''; };
   /** Back to the list the page was opened from (the diary, the calendar, the statistics…). */
   const back = async () => { await save(); go(S.from || '#/'); };
   async function toTrash() {

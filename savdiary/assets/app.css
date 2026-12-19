@@ -23,7 +23,7 @@ kbd { font: 500 .74rem/1 var(--sav-font); color: var(--sav-color-text-muted); }
 .prow { display: flex; align-items: center; gap: .5rem; min-width: 0; } .prow.wrap { flex-wrap: wrap; }
 .wait { min-height: 40dvh; display: grid; place-items: center; padding: 1rem; } .wait.small { min-height: 8rem; }
 sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
-.flabel { font-size: .76rem; color: var(--sav-color-text-muted); display: block; margin-bottom: .2rem; }
+.flabel { font-size: 13px; font-weight: 600; color: var(--sav-color-text); display: block; margin-bottom: .3rem; } /* the label of SavComponents fields */
 .clist { margin: .6rem 0 0; padding-left: 1.1rem; display: grid; gap: .2rem; font-size: .9rem; } .clist li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 
@@ -66,7 +66,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .home { min-height: 100dvh; display: flex; flex-direction: column; }
 .htop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: .7rem clamp(.8rem, 2vw, 1.6rem); padding-top: max(.7rem, env(safe-area-inset-top)); background: color-mix(in oklab, var(--sav-color-bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .hsearch { flex: 0 1 30rem; min-width: 0; } .htop .hsearch + .spacer { flex: 1; }
-.umenu { display: flex; align-items: center; gap: .3rem; }
+.umenu { display: inline-flex; align-items: center; gap: .3rem; }
 .hbody { flex: 1; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.6rem; width: 100%; max-width: 1680px; margin: 0 auto; padding: .6rem clamp(.8rem, 2vw, 1.6rem) 2rem; align-content: start; }
 .hside { display: flex; flex-direction: column; gap: .15rem; align-self: start; position: sticky; top: 4.6rem; max-height: calc(100dvh - 5.4rem); min-height: 0; }
 .newd { display: block; width: 100%; margin-bottom: .8rem; } .newb { width: 100%; }
@@ -179,8 +179,8 @@ sav-chip.cchip { --_c: var(--c); --_c-soft: color-mix(in oklab, var(--c) 24%, va
 .fdates sav-date-picker { flex: 1 1 9rem; }
 /* «How are you today?» */
 .todayc { display: block; margin-bottom: 1.4rem; --sav-card-padding: 1.1rem 1.3rem; background: linear-gradient(135deg, color-mix(in oklab, var(--sav-color-primary) 9%, var(--sav-color-surface)), var(--sav-color-surface) 60%); }
-.todayin { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t go" "m m"; gap: .9rem 1rem; align-items: center; }
-.todayin > div:first-child { grid-area: t; } .todayin > .moods { grid-area: m; } .todaygo { grid-area: go; }
+.todayin { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "t" "m"; gap: .9rem 1rem; align-items: center; }
+.todayin > div:first-child { grid-area: t; } .todayin > .moods { grid-area: m; }
 .todayin h2 { font-size: 1.2rem; letter-spacing: -.015em; } .todayin p { font-size: .88rem; }
 /* the five faces */
 .moods { display: flex; gap: .4rem; flex-wrap: wrap; }
@@ -265,7 +265,7 @@ button.thumb { cursor: zoom-in; } button.thumb:focus-visible { outline: 2px soli
 
 /* ------------------------------------------------------------------ the calendar */
 .calp { max-width: 56rem; }
-.calnav { display: flex; align-items: center; gap: .4rem; margin-bottom: .8rem; } .calnav h2 { font-size: 1.25rem; min-width: 11rem; text-align: center; letter-spacing: -.015em; }
+.calnav { display: flex; align-items: center; gap: .4rem; margin-bottom: .8rem; } .calnav h2 { font-size: 1.25rem; margin: 0 0 0 .3rem; letter-spacing: -.015em; } /* Today, the arrows, the month: as in SavCalendar */
 .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
 .cwd { text-align: center; font-size: .76rem; color: var(--sav-color-text-muted); text-transform: capitalize; padding-bottom: .2rem; }
 .cal > sav-dropdown { display: block; } .cal > sav-dropdown > button { width: 100%; }
@@ -335,9 +335,8 @@ button.thumb { cursor: zoom-in; } button.thumb:focus-visible { outline: 2px soli
   .bdbody { grid-template-columns: 5.5rem minmax(0, 1fr); gap: .7rem; }
   .bodyrow.detailed { grid-template-areas: "fig chips" "detail detail"; } /* the detail under the figure, as wide as the card */
   .moods { gap: .15rem; justify-content: space-between; } .moodb { min-width: 0; flex: 1; padding: .4rem .1rem .3rem; } .moodb small { font-size: .64rem; }
-  .todayin { grid-template-areas: "t" "m" "go"; grid-template-columns: minmax(0, 1fr); } .todaygo sav-button { width: 100%; }
   .cday { border-radius: 10px; } .cnum { top: .15rem; left: .3rem; font-size: .7rem; } .cday .face { --s: 18px !important; } .cday .face svg { width: 18px; height: 18px; }
-  .calnav h2 { min-width: 0; flex: 1; font-size: 1.1rem; }
+  .calnav h2 { min-width: 0; font-size: 1.1rem; }
   .bar { grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr) 1.8rem auto; gap: .4rem; }
   .edates .edatep { width: 9.25rem; } .edates .etimep { width: 8.25rem; }
   .writer { --sav-card-padding: 1rem .9rem 1.1rem; }
@@ -351,3 +350,12 @@ button.thumb { cursor: zoom-in; } button.thumb:focus-visible { outline: 2px soli
 .geotxt { display: grid; line-height: 1.25; } .geotxt b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .geomap { display: inline-flex; align-items: center; gap: .3rem; margin-inline-start: auto; font-size: .85rem; font-weight: 600; color: var(--sav-color-primary); text-decoration: none; }
 .geomap:hover { text-decoration: underline; }
+
+/* the star of a page: yellow like the stars of the list (as in SavMail) */
+sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; }
+/* Lock next to the title only where the side (with its Vault box and Lock) is hidden */
+@media (min-width: 901px) { .dlock { display: none; } }
+/* «← Calendar» above a page opened from another view (as in SavClasses) */
+.backl { display: flex; margin: -.3rem 0 .3rem -.55rem; }
+/* the box that makes the Vault: as in SavChats */
+.vbox { width: min(28rem, 100%); margin: 0 auto; padding: 1rem 0; } .vbox > h2 { margin: 0 0 1rem; }

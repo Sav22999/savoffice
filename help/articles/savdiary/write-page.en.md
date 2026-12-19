@@ -18,6 +18,8 @@ Every page has a **day**, a **text** and, if you want, a **mood**. Everything el
 
 At the top of the page you find the **day** and the **time**: change them to write about a past day. The time is optional; when a day has several pages, the time puts them in order. The **title** is optional: without one, the diary shows the first line of the text.
 
+A page opened from the calendar, the statistics or **Starred** has a small **← Calendar** (or **← Statistics**, **← Starred**) above it, to go back there; from the diary, the logo at the top left takes you back, or [[key:Esc]].
+
 ![A page of the diary](img:savdiary/page-editor "A page open: the day, the time, Saved, the star and the ⋮ menu, the title, the mood and the text")
 
 ## The mood
@@ -36,7 +38,7 @@ When you leave the page, whatever is missing is saved. If the same page was chan
 
 ## The ⋮ menu
 
-Next to the state you find the star ([[favourite]]) and the [[more]] menu with **See in the calendar**, **Copy the text** and [[delete]].
+Next to the state you find the star ([[favourite]]) and the [[more]] menu with **See in the calendar**, **Copy the text** and [[to-trash]].
 
 ## Several pages on the same day
 

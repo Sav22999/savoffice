@@ -25,7 +25,7 @@ export function calendarScreen(root, ym) {
   function draw() {
     if (gone) return;
     document.title = monthName(y, m) + ' – SavDiary';
-    commands([t('nav_calendar'), [['chevron-left', t('prev_month'), () => move(-1)], ['chevron-right', t('next_month'), () => move(1)], ['calendar-check', t('this_month'), () => { y = +now.slice(0, 4); m = +now.slice(5, 7); move(0); }]]]);
+    commands([t('nav_calendar'), [['chevron-left', t('prev_month'), () => move(-1)], ['chevron-right', t('next_month'), () => move(1)], ['calendar-check', t('today'), () => { y = +now.slice(0, 4); m = +now.slice(5, 7); move(0); }]]]);
     const right = [
       lockBtn(),
     ];
@@ -65,7 +65,8 @@ export function calendarScreen(root, ym) {
       ms.length ? h('div', h('small.muted', t('mood_avg')), h('b.prow', face(Math.round(ms.reduce((a, b) => a + b, 0) / ms.length), 22), (ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(1).replace('.', getLang() === 'it' ? ',' : '.'))) : null,
       top3.length ? h('div.mtop', h('small.muted', t('emotions_top')), h('div.emos', top3.map(([e, c]) => h('span.emo', { style: `--c:${emotionColor(e)}` }, emotionName(e), h('small', ' ' + c))))) : null)) : h('p.muted.center.small', t('month_empty'));
     put(box, top,
-      h('div.calnav', iconBtn('chevron-left', t('prev_month'), () => move(-1)), h('h2', monthName(y, m)), iconBtn('chevron-right', t('next_month'), () => move(1)), key() !== now.slice(0, 7) ? btn(t('this_month'), { size: 'sm', appearance: 'ghost', onclick: () => { y = +now.slice(0, 4); m = +now.slice(5, 7); move(0); } }) : null),
+      // Today, the arrows, then the month: the order of SavCalendar
+      h('div.calnav', btn(t('today'), { size: 'sm', onclick: () => { y = +now.slice(0, 4); m = +now.slice(5, 7); move(0); } }), iconBtn('chevron-left', t('prev_month'), () => move(-1), { kbd: 'Alt+←' }), iconBtn('chevron-right', t('next_month'), () => move(1), { kbd: 'Alt+→' }), h('h2', monthName(y, m))),
       h('div.cal', { role: 'grid', 'aria-label': monthName(y, m) }, names.map((x) => h('div.cwd', x)), cells),
       h('p.muted.small.calnote', t('cal_note')),
       sum);

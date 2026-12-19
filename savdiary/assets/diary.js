@@ -4,7 +4,7 @@
  * page. Filters (by mood, emotion, colour, part of the body, tag, person, place, period, photos) and the search of the bar
  * narrow it; what is chosen stays while the app is open (S.filter).
  */
-import { btn, confirm, drop, empty, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
+import { btn, confirm, drop, empty, fail, h, icon, iconBtn, put, soItems, toast } from './ui.js';
 import { getLang, locale, t } from './i18n.js';
 import { S, counts, loadRaw, pages } from './store.js';
 import { commands, go } from './account.js';
@@ -101,10 +101,11 @@ export async function diaryScreen(root, place = 'diary') {
     try { await deletePages(xs.map((x) => x.uid)); } catch (e) { fail(e); }
   }
   async function star(x) { try { await putPage({ ...x.page, fav: !x.page.fav }, x); } catch (e) { fail(e); } }
-  const menuOf = (x) => drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm', class: 'emore' }),
-    () => (x.trashed ? [['rotate-ccw', t('restore'), () => restore([x])], '-', ['trash-2', t('delete_forever'), () => forever([x]), { danger: true }]]
-      : [['pencil', t('open'), () => go('#/page/' + x.uid)], [x.page.fav ? 'star-off' : 'star', t(x.page.fav ? 'unstar' : 'star_add'), () => star(x)], ['calendar-days', t('see_day'), () => go('#/calendar/' + x.page.date.slice(0, 7))], '-', ['trash', t('delete'), () => toTrash([x])]]),
-    { placement: 'bottom-end' });
+  // the same items in the ⋮ of a card and in its right click (SavOffice.context reads el.soMenu)
+  const itemsOf = (x) => (x.trashed ? [['rotate-ccw', t('restore'), () => restore([x])], '-', ['trash-2', t('delete_forever'), () => forever([x]), { danger: true }]]
+    : [['folder-open', t('open'), () => go('#/page/' + x.uid)], [x.page.fav ? 'star-off' : 'star', t(x.page.fav ? 'unstar' : 'star_add'), () => star(x)], ['calendar-days', t('see_day'), () => go('#/calendar/' + x.page.date.slice(0, 7))], '-', ['trash', t('to_trash'), () => toTrash([x]), { danger: true }]]);
+  const menuOf = (x) => drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm', class: 'emore' }), () => itemsOf(x), { placement: 'bottom-end' });
+  const cardOf = (x) => { const c = card(x, { menu: menuOf(x) }); if (c) c.soMenu = () => soItems(itemsOf(x)); return c; };
 
   // ---------------------------------------------------------------- the filters
   function filterPanel() {
@@ -165,8 +166,8 @@ export async function diaryScreen(root, place = 'diary') {
       if (!v) return;
       try { const x = await putPage({ ...blank(), mood: v }); go('#/page/' + x.uid); } catch (e) { fail(e); }
     }, { size: 38 });
-    return h('sav-card.todayc', { appearance: 'outlined' }, h('div.todayin', h('div', h('h2', t('today_q')), h('p.muted', parseDay(today()).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }))), pick,
-      h('div.todaygo', primary(t('write_today'), { icon: 'pen-line', onclick: () => go('#/new/' + today()) }))));
+    // no button of its own: «Write» on the side (the round button on phones) already starts today's page
+    return h('sav-card.todayc', { appearance: 'outlined' }, h('div.todayin', h('div', h('h2', t('today_q')), h('p.muted', parseDay(today()).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }))), pick));
   }
 
   // ---------------------------------------------------------------- the page
@@ -175,7 +176,7 @@ export async function diaryScreen(root, place = 'diary') {
     commands([t(TITLES[place]), [['pen-line', t('write_today'), '#/new/' + today(), 'Alt+N'], isOpen() ? ['lock', t('lock'), () => lock(), 'Alt+L'] : null]]);
     const right = [];
     if (isOpen() && place !== 'trash') right.push(filterButton());
-    if (isOpen() && place === 'trash' && counts().trash) right.push(btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: async () => { if (!(await confirm(t('empty_trash_q'), t('empty_trash_t'), t('empty_trash')))) return; try { await emptyTrash(); } catch (e) { fail(e); } } }));
+    if (isOpen() && place === 'trash' && counts().trash) right.push(btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'outline', onclick: async () => { if (!(await confirm(t('empty_trash_q'), t('empty_trash_t'), t('empty_trash')))) return; try { await emptyTrash(); } catch (e) { fail(e); } } }));
     right.push(lockBtn());
     const top = head(t(TITLES[place]), right);
     const notes = S.offline ? h('sav-alert.cnote', { variant: 'neutral', appearance: 'soft' }, h('sav-icon', { name: 'wifi-off', slot: 'icon' }), t('offline_note')) : null;
@@ -186,7 +187,7 @@ export async function diaryScreen(root, place = 'diary') {
     const chipsRow = place !== 'trash' ? activeChips() : null;
     if (!all.length) {
       const none = q || active(S.filter) ? empty('search-x', t('no_match'), t('no_match_t'))
-        : place === 'trash' ? empty('trash-2', t('trash_empty'), t('trash_empty_t', { n: S.trashDays }))
+        : place === 'trash' ? empty('trash', t('trash_empty'), t('trash_empty_t', { n: S.trashDays }))
           : place === 'favs' ? empty('star', t('favs_empty'), t('favs_empty_t'))
             : h('div.first', empty('book-heart', t('first_title'), t('first_t')), h('p.muted.small.center', t('first_safe')));
       put(box, top, notes, chipsRow, todayCard(), none);
@@ -202,7 +203,7 @@ export async function diaryScreen(root, place = 'diary') {
     }
     const found = q || active(S.filter) ? h('p.muted.small.found', t(all.length === 1 ? 'found_1' : 'found_n', { n: all.length })) : null;
     put(box, top, notes, chipsRow, todayCard(), found, place === 'trash' ? h('p.muted.small.tnote', t('trash_note', { n: S.trashDays })) : null,
-      groups.map((g) => h('section.month', g.key !== 'trash' ? h('h2.mhead', monthName(+g.key.slice(0, 4), +g.key.slice(5))) : null, h('div.entries', g.list.map((x) => card(x, { menu: menuOf(x) }))))),
+      groups.map((g) => h('section.month', g.key !== 'trash' ? h('h2.mhead', monthName(+g.key.slice(0, 4), +g.key.slice(5))) : null, h('div.entries', g.list.map(cardOf)))),
       all.length > shown ? h('div.more', btn(t('show_more', { n: Math.min(STEP, all.length - shown) }), { onclick: () => { shown += STEP; draw(); } })) : null);
   }
 

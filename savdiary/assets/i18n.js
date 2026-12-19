@@ -118,6 +118,7 @@ const T = {
   no_match: ['Nothing matches', 'Nessun risultato'],
   more: ['More', 'Altro'],
   delete: ['Delete', 'Elimina'],
+  to_trash: ['Move to the trash', 'Sposta nel cestino'],
   restore: ['Restore', 'Ripristina'],
   undo: ['Undo', 'Annulla'],
   // first page
@@ -424,6 +425,7 @@ const T = {
   prev_month: ['Previous month', 'Mese precedente'],
   next_month: ['Next month', 'Mese successivo'],
   this_month: ['This month', 'Questo mese'],
+  today: ['Today', 'Oggi'],
   cal_note: ['Every day takes the colour you chose for its pages; with more pages, their colours side by side.', 'Ogni giorno prende il colore che hai scelto per le sue pagine; con più pagine, i loro colori uno accanto all’altro.'],
   new_same_day: ['Another page for this day', 'Un’altra pagina per questo giorno'],
   month_empty: ['No page this month yet.', 'Ancora nessuna pagina questo mese.'],

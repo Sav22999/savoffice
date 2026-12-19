@@ -12,7 +12,7 @@ import { brand, credit, go, userMenu } from './account.js';
 import { isOpen, lock, unlock, vaultError, vaultForm, foreign } from './vault.js';
 import { today } from './model.js';
 
-const PLACES = [['diary', 'book-open', 'nav_diary', '#/'], ['calendar', 'calendar-days', 'nav_calendar', '#/calendar'], ['stats', 'chart-line', 'nav_stats', '#/stats'], ['favs', 'star', 'nav_favs', '#/favourites'], ['trash', 'trash-2', 'nav_trash', '#/trash']];
+const PLACES = [['diary', 'book-open', 'nav_diary', '#/'], ['calendar', 'calendar-days', 'nav_calendar', '#/calendar'], ['stats', 'chart-line', 'nav_stats', '#/stats'], ['favs', 'star', 'nav_favs', '#/favourites'], ['trash', 'trash', 'nav_trash', '#/trash']];
 /** The places of the side, in their own order: which are pinned and in which order is chosen in Settings (SavOffice.home). */
 export const sections = () => PLACES.map(([id, ic, k, to]) => ({ id, icon: ic, label: t(k), to, keep: id === 'diary' || null }));
 let offHome = null; // the listener of the frame on screen (savoffice-home): one at a time
@@ -109,7 +109,7 @@ export function gate(redraw) {
   const tryUnlock = async () => { asked = true; await unlock({ ask: false }); redraw(); };
   const why = vaultError;
   if (!asked && !why) setTimeout(tryUnlock, 0);
-  if (why === 'vault_none') return (vaultMaker ||= h('div', { style: 'max-width:30rem;margin:0 auto;padding:1rem 0' }, h('h2', { style: 'margin:0 0 1rem;text-align:center' }, t('need_vault')), vaultForm(() => { vaultMaker = null; asked = false; redraw(); })));
+  if (why === 'vault_none') return (vaultMaker ||= h('div.vbox', h('h2', t('need_vault')), vaultForm(() => { vaultMaker = null; asked = false; redraw(); })));
   if (why === 'not_activated') return empty('hard-drive', t('need_drive'), t('need_drive_t', { email: S.user.email }), btn(t('retry'), { icon: 'refresh-cw', onclick: () => { asked = false; redraw(); } }));
   if (why === 'no_crypto') return empty('shield-alert', t('no_crypto'), t('no_crypto_t'));
   if (why && why !== 'cancelled') return empty(why === 'network' ? 'wifi-off' : 'cloud-off', t(why === 'network' ? 'vault_offline' : 'vault_err'), why === 'network' ? t('vault_offline_t') : errText({ code: why }), btn(t('retry'), { icon: 'refresh-cw', onclick: tryUnlock }));

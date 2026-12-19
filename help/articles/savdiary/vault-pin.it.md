@@ -35,7 +35,7 @@ Quando apri l’app, la finestra **Apri il Vault** chiede il PIN: l’ultima cif
 
 Bloccato, il Vault toglie dalla pagina le pagine del diario e le foto: restano solo blocchi cifrati. Si blocca:
 
-- quando premi [[lock-vault]]: nel menu laterale accanto a **Vault aperto**, accanto al titolo di ogni pagina, o con [[key:Alt+L]];
+- quando premi [[lock-vault]]: nel menu laterale accanto a **Vault aperto** (su telefoni e tablet accanto al titolo di ogni pagina), o con [[key:Alt+L]];
 - da solo, quando non fai nulla nella pagina per qualche minuto: scegli quanti in [[menu:Impostazioni > Sicurezza > Blocco automatico]] (5, 10, 15, 30 o 60; all’inizio 15);
 - quando ricarichi o chiudi la pagina, e quando esci dall’account.
 

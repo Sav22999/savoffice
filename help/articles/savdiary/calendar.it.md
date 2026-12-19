@@ -14,7 +14,7 @@ Se un giorno ha più pagine con un colore, il giorno si divide: a metà con due 
 
 ## Muoversi
 
-Le frecce accanto al nome del mese, o [[key:Alt+Left]] e [[key:Alt+Right]], passano al mese prima o dopo; **Questo mese** ti riporta a oggi.
+Le frecce prima del nome del mese, o [[key:Alt+Left]] e [[key:Alt+Right]], passano al mese prima o dopo; **Oggi** ti riporta al mese corrente.
 
 ## Aprire e aggiungere
 

@@ -35,7 +35,7 @@ When you open the app, the **Open the Vault** window asks for the PIN: the last 
 
 Locked, the Vault takes the pages and photos off the page: only encrypted blocks stay. It locks:
 
-- when you press [[lock-vault]]: in the side menu next to **Vault open**, next to the title of each page, or with [[key:Alt+L]];
+- when you press [[lock-vault]]: in the side menu next to **Vault open** (on phones and tablets next to the title of each page), or with [[key:Alt+L]];
 - by itself, when you do nothing in the page for a few minutes: choose how many in [[menu:Settings > Security > Lock by itself]] (5, 10, 15, 30 or 60; 15 at the start);
 - when you reload or close the page, and when you sign out.
 

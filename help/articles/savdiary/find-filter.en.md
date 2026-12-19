@@ -34,4 +34,4 @@ Press the star in a page, or [[favourite]] in the [[more]] menu of its card: you
 
 ## The trash
 
-[[delete]] moves a page to the **Trash**, with its photos, for 30 days; right after, you can press **Undo**. In the trash, from the [[more]] menu of a page: [[restore]] or [[delete-forever]]. [[empty-trash]] deletes for ever everything in it. After 30 days the pages go by themselves.
+[[to-trash]] (in the [[more]] menu of its card, or with a right click on it) moves a page to the **Trash**, with its photos, for 30 days; right after, you can press **Undo**. In the trash, from the [[more]] menu of a page: [[restore]] or [[delete-forever]]. [[empty-trash]] deletes for ever everything in it. After 30 days the pages go by themselves.

@@ -97,6 +97,11 @@ export function drop(trigger, items, o = {}) {
   d.addEventListener('sav-select', (e) => { e.stopPropagation(); const i = list[+e.detail.value]; if (i?.[2]) setTimeout(() => { const r = i[2](); if (r?.catch) r.catch(fail); }, 20); });
   return d;
 }
+/**
+ * The items of a right click (el.soMenu, read by SavOffice.context): the same as a menu's; an action that fails says so,
+ * as in drop() (the shared menu only runs it).
+ */
+export const soItems = (items) => (items ? items.filter(Boolean).map((i) => (Array.isArray(i) && i[2] ? [i[0], i[1], () => { try { const r = i[2](); if (r?.catch) r.catch(fail); } catch (e) { fail(e); } }, i[3]] : i)) : null);
 export const dropBtn = (ic, label, items, o = {}) => drop(h('sav-button', { icon: ic, label: o.text ? null : label, title: label, caret: o.caret !== false, appearance: o.appearance || 'ghost', variant: o.variant || 'neutral', size: o.size || 'sm' }, o.text ? h('span.lbl', label) : null), items, { label, ...o });
 /** A menu at a point (right click). */
 export function menuAt(x, y, items, o = {}) {

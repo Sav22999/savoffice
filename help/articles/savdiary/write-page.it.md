@@ -18,6 +18,8 @@ Ogni pagina ha un **giorno**, un **testo** e, se vuoi, un **umore**. Tutto il re
 
 In cima alla pagina trovi il **giorno** e l’**ora**: cambiali per scrivere di un giorno passato. L’ora è facoltativa; se ci sono più pagine nello stesso giorno, l’ora le mette in ordine. Il **titolo** è facoltativo: senza titolo, nel diario si vede la prima riga del testo.
 
+Una pagina aperta dal calendario, dalle statistiche o da **Preferiti** ha sopra un piccolo **← Calendario** (o **← Statistiche**, **← Preferiti**) per tornare lì; dal diario ti riporta indietro il logo in alto a sinistra, o [[key:Esc]].
+
 ![Una pagina del diario](img:savdiary/page-editor "Una pagina aperta: il giorno, l’ora, Salvata, la stella e il menu ⋮, il titolo, l’umore e il testo")
 
 ## L’umore
@@ -36,7 +38,7 @@ Uscendo dalla pagina, ciò che manca viene salvato. Se la stessa pagina è stata
 
 ## Il menu ⋮
 
-Accanto allo stato trovi la stella ([[favourite]]) e il menu [[more]] con **Vedi nel calendario**, **Copia il testo** e [[delete]].
+Accanto allo stato trovi la stella ([[favourite]]) e il menu [[more]] con **Vedi nel calendario**, **Copia il testo** e [[to-trash]].
 
 ## Più pagine nello stesso giorno
 

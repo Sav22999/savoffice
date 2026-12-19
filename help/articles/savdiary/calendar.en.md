@@ -14,7 +14,7 @@ When a day has several pages with a colour, the day is split: in halves with two
 
 ## Moving around
 
-The arrows next to the name of the month, or [[key:Alt+Left]] and [[key:Alt+Right]], go to the month before or after; **This month** brings you back to today.
+The arrows before the name of the month, or [[key:Alt+Left]] and [[key:Alt+Right]], go to the month before or after; **Today** brings you back to this month.
 
 ## Open and add
 
