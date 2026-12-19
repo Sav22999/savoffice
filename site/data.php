@@ -230,6 +230,13 @@ $signature = [
         ['Evidenzia e ritrova', 'Evidenziazioni con note, tag, archivio, ricerca nel testo e lettura offline.', 'Highlight and find', 'Highlights with notes, tags, archive, text search and offline reading.'],
         ['I feed accanto', 'RSS, Atom e JSON in cartelle, OPML, import da Pocket e Instapaper.', 'Your feeds alongside', 'RSS, Atom and JSON feeds in folders, OPML, import from Pocket and Instapaper.'],
     ],
+    'savpdfs' => [
+        ['Modifichi il testo dentro la pagina', 'Premi «Modifica» e cambi le parole del PDF dove sono, aggiungi testo, immagini, disegni e rettangoli, giri, copi, sposti e togli pagine.', 'Edit the text right in the page', 'Press Edit and change the words of the PDF where they are, add text, pictures, drawings and rectangles, turn, copy, move and remove pages.'],
+        ['Moduli da compilare e da creare', 'Compili i campi di un modulo e lo firmi; oppure aggiungi tu caselle di testo, spunte, scelte ed elenchi, con nome, valore e obbligo.', 'Forms to fill in and to make', 'Fill in the fields of a form and sign it; or add text boxes, ticks, choices and lists yourself, with a name, a value and whether they are required.'],
+        ['Evidenzi, commenti, prendi note', 'Evidenziazioni, commenti e note restano nel PDF e si ritrovano tutti nel pannello laterale, con la loro pagina.', 'Highlight, comment, take notes', 'Highlights, comments and notes stay in the PDF and are all found again in the side panel, with their page.'],
+        ['Tutti gli strumenti PDF', 'Unisci, dividi, comprimi, giri, togli ed estrai pagine, converti in immagini e viceversa: dalla home o con il PDF aperto.', 'Every PDF tool', 'Merge, split, compress, turn, remove and extract pages, convert to pictures and back: from the home or with the PDF open.'],
+        ['Ogni PDF si salva in SavDrive', 'Un PDF aperto dal dispositivo va da solo nella cartella SavPdfs del drive, e riapre alla pagina dove eri, su ogni dispositivo.', 'Every PDF saves itself in SavDrive', 'A PDF opened from the device goes by itself into the SavPdfs folder of the drive, and opens again at the page you got to, on every device.'],
+    ],
     'savconverter' => [
         ['Nel tuo browser', 'I file non vengono caricati per essere convertiti: tutto succede sul dispositivo, anche i video e il riconoscimento del testo.', 'In your browser', 'The files are not uploaded to be converted: everything happens on the device, videos and text recognition too.'],
         ['Le scansioni diventano testo', 'Un PDF scansionato o una foto diventano un documento Word da modificare, o un PDF in cui cercare e copiare.', 'Scans become text', 'A scanned PDF or a photo becomes a Word document to edit, or a PDF you can search and copy.'],
@@ -698,6 +705,37 @@ $everything = [
             ['Feed RSS, Atom e JSON in cartelle, OPML', 'RSS, Atom and JSON feeds in folders, OPML'],
             ['Import da Pocket e Instapaper, con i tag', 'Import from Pocket and Instapaper, with their tags'],
             ['File .savrea', '.savrea files'],
+        ]],
+    ],
+    'savpdfs' => [
+        ['Leggere', 'Reading', [
+            ['Ricerca nel testo, zoom, la direzione delle pagine o una pagina alla volta, schermo intero', 'Search in the text, zoom, the direction of the pages or one page at a time, full screen'],
+            ['Pagine scure e luce notturna, anche da sole all’ora che scegli', 'Dark pages and night light, by themselves too at the time you choose'],
+            ['Indice, segnalibri e miniature delle pagine nel pannello laterale', 'Outline, bookmarks and page thumbnails in the side panel'],
+            ['Riapre alla pagina dove eri, su ogni dispositivo', 'It opens again at the page you got to, on every device'],
+        ]],
+        ['Annotare', 'Annotating', [
+            ['Evidenziazioni, commenti e note, elencati con la loro pagina', 'Highlights, comments and notes, listed with their page'],
+            ['Immagini, disegni a mano, rettangoli ed evidenziazioni di un’area', 'Pictures, freehand drawings, rectangles and highlights of an area'],
+            ['La firma disegnata a mano, e l’ultima usata pronta su questo dispositivo', 'A signature drawn by hand, and the last one used ready on this device'],
+        ]],
+        ['Modificare', 'Editing', [
+            ['Il testo cambiato dentro la pagina, e testo nuovo dove vuoi', 'Text changed right in the page, and new text wherever you want'],
+            ['Pagine girate, duplicate, spostate, tolte, estratte; pagine bianche o da un altro PDF', 'Pages turned, duplicated, moved, removed, extracted; blank pages or pages from another PDF'],
+            ['Annulla e ripeti, finché il PDF è aperto', 'Undo and redo, while the PDF is open'],
+        ]],
+        ['Moduli', 'Forms', [
+            ['Compilare e firmare, poi scaricare con i campi compilabili o appiattiti', 'Fill in and sign, then download with the fields still fillable or flattened'],
+            ['Creare campi: testo, spunte, pulsanti di scelta, menu ed elenchi, con nome, opzioni, valore, obbligo e sola lettura', 'Make fields: text, ticks, radio buttons, menus and lists, with a name, options, value, required and read-only'],
+        ]],
+        ['Strumenti', 'Tools', [
+            ['Unire, dividere, comprimere, girare, togliere ed estrarre pagine', 'Merge, split, compress, rotate, remove and extract pages'],
+            ['Proteggere con password e permessi; da PDF a immagini e testo, da immagini a PDF; altri formati con SavConverter', 'Protect with a password and permissions; PDF to pictures and text, pictures to PDF; other formats with SavConverter'],
+        ]],
+        ['Salvare e condividere', 'Saving and sharing', [
+            ['Salvataggio automatico in SavDrive, preferiti e cestino', 'Saved by itself in SavDrive, favourites and trash'],
+            ['Download, stampa, file .savpdf con le annotazioni, condivisione dal menu del dispositivo', 'Download, print, .savpdf file with the annotations, sharing from the menu of the device'],
+            ['Anche senza account, come ospite; offline per i PDF già aperti', 'Without an account too, as a guest; offline for the PDFs already opened'],
         ]],
     ],
     'savconverter' => [
