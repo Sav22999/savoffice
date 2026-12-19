@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.35';
+export const VERSION = '1.1.36';
 
 export const CHANGES = [
+  {
+    v: '1.1.36', date: '2026-12-19', items: [
+      ['In «Insert media», a SavScores tab: the first page of a score goes in as a picture and stays linked, drawn again when the score changes there', 'In «Inserisci media», una scheda SavScores: la prima pagina di uno spartito entra come immagine e resta collegata, ridisegnata quando lo spartito cambia lì'],
+    ],
+  },
   {
     v: '1.1.35', date: '2026-12-19', items: [
       ['Story board: the place, the time and the plot line of a scene stay next to their icons; “1 scene” instead of “1 scenes”', 'Mappa della storia: luogo, momento e linea narrativa di una scena restano accanto alle loro icone; «1 scena» invece di «1 scene»'],

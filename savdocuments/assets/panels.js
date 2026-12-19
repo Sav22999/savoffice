@@ -231,12 +231,12 @@ function myPictures(W, onpick) {
  * same window, each on its tab.
  */
 /** The part of the Format panel of an object linked to another app of SavOffice: where it comes from, «Refresh object», «Detach». */
-const APPN = { savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savspreadsheets: 'SavSpreadsheets' };
+const APPN = { savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savscores: 'SavScores', savspreadsheets: 'SavSpreadsheets' };
 export function linkFields(W, n) {
   if (!W.linked?.(n)) return null;
   let a = n.dataset.ss || /"src":/.test(n.dataset.o || '') ? 'savspreadsheets' : '';
   if (!a) try { a = JSON.parse(n.dataset.l).a; } catch { /* a link it cannot read */ }
-  const kind = n.matches('table') ? 'obj_k_cells' : a === 'savdiagrams' ? 'obj_k_diagram' : a === 'savwhiteboard' ? 'obj_k_board' : 'obj_k_chart';
+  const kind = n.matches('table') ? 'obj_k_cells' : a === 'savdiagrams' ? 'obj_k_diagram' : a === 'savwhiteboard' ? 'obj_k_board' : a === 'savscores' ? 'obj_k_score' : 'obj_k_chart';
   return sec(t(kind, { app: APPN[a] || 'SavOffice' }), h('p.muted.hint', t('obj_linked', { app: APPN[a] || 'SavOffice' })), h('div.linkbtns',
     btn(t('obj_open', { app: APPN[a] || 'SavOffice' }), { size: 'sm', icon: 'external-link', appearance: 'outline', onclick: () => W.openSource(n) }),
     W.canRefresh?.(n) ? btn(t('obj_refresh'), { size: 'sm', icon: 'refresh-cw', appearance: 'outline', onclick: () => W.refreshObject(n) }) : null,

@@ -13,11 +13,11 @@ import { formatPicker } from './home.js';
 const TOKENS = ['@fg', '@muted', '@accent', '@accent2', '@surface', '@bg', '@onaccent'];
 const PALETTE = ['#000000', '#374151', '#9ca3af', '#e5e7eb', '#ffffff', '#dc2626', '#ea580c', '#f59e0b', '#84cc16', '#16a34a', '#0d9488', '#0891b2', '#2563eb', '#4f46e5', '#9333ea', '#db2777'];
 
-const APPN = { savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savspreadsheets: 'SavSpreadsheets' };
+const APPN = { savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savscores: 'SavScores', savspreadsheets: 'SavSpreadsheets' };
 /** An element linked to the object of another app of SavOffice: where it comes from, «Refresh object», «Detach». */
 const linkSec = (ed, f, id) => {
   const a = f.lk ? f.lk.a : 'savspreadsheets', app = APPN[a] || 'SavOffice';
-  const kind = f.t === 'table' ? 'obj_k_cells' : a === 'savdiagrams' ? 'obj_k_diagram' : a === 'savwhiteboard' ? 'obj_k_board' : 'obj_k_chart';
+  const kind = f.t === 'table' ? 'obj_k_cells' : a === 'savdiagrams' ? 'obj_k_diagram' : a === 'savwhiteboard' ? 'obj_k_board' : a === 'savscores' ? 'obj_k_score' : 'obj_k_chart';
   return sec(t(kind, { app }), h('p.muted.hint', t('obj_linked', { app })), h('div', { style: 'display:grid;gap:.45rem;grid-template-columns:minmax(0,1fr)' },
     btn(t('obj_open', { app }), () => ed.openSource(id), { icon: 'external-link', size: 'sm', appearance: 'outline', block: true }),
     ed.canRefresh?.(f) ? btn(t('obj_refresh'), () => ed.refreshObject(id), { icon: 'refresh-cw', size: 'sm', appearance: 'outline', block: true }) : null,

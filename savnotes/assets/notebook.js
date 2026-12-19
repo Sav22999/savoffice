@@ -1180,7 +1180,7 @@ export async function notebookScreen(root, id) {
     if (cur) change(sh, [[id, cur, { ...cur, src: im.src, h: r2(cur.w * (im.h / im.w)), lk: { ...l, v: p.v } }]], null, !force ? false : undefined);
   }
   const openSource = async (lk) => { const L = await import('../../assets/savoffice/links.js'); if (!L.openSource(lk)) toast(t('obj_gone'), 'danger'); };
-  const appOf = (lk) => ({ savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savspreadsheets: 'SavSpreadsheets' })[lk?.a] || 'SavOffice';
+  const appOf = (lk) => ({ savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savscores: 'SavScores', savspreadsheets: 'SavSpreadsheets' })[lk?.a] || 'SavOffice';
   /** «Detach»: the picture is not linked any more to the object it was drawn from (a step of «Undo»). */
   function detach(sh, id) {
     const i = sh.items.get(id);

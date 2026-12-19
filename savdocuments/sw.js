@@ -5,7 +5,7 @@
  *   pages, scripts and styles: network first, the kept copy when offline · fonts and icons: kept copy first
  */
 importScripts('../assets/savoffice/offline-sw.js'); // the last answers of the API, for when there is no connection (SavOfficeData)
-const CACHE = 'savdocuments-66';
+const CACHE = 'savdocuments-67';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/links.js', '../assets/savoffice/media.js', '../assets/savoffice/fonts.js', '../assets/savoffice/worldmap.js', '../assets/savoffice/undo.js', '../assets/savoffice/levels.js', '../assets/sav/maps/1.0.0/world.json', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
     ...['account.js', 'actions.js', 'app.css', 'app.js', 'changelog.js', 'cfb.js', 'clean.js', 'doc.css', 'docx.js', 'editor.js', 'files.js', 'fonts.css', 'fonts.js', 'hero.js', 'home.js', 'i18n.js', 'icons-lib.js', 'icons.js', 'inserts.js', 'math.js', 'objects.js', 'odf.js', 'options.js', 'page.js', 'panels.js', 'pdf.js', 'qr.js', 'ruler.js', 'settings.js', 'shapes.js', 'share.js', 'store.js', 'sync.js', 'templates.js', 'thumbs.js', 'ui.js', 'version.js', 'write.js', 'zip.js'].map((f) => 'assets/' + f)];
 

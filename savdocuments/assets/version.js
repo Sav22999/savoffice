@@ -1,7 +1,12 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.30';
+export const VERSION = '1.2.31';
 
 export const CHANGES = [
+  {
+    v: '1.2.31', date: '2026-12-19', items: [
+      ['In «Insert media», a SavScores tab: the first page of a score goes in as a picture and stays linked, drawn again when the score changes there', 'In «Inserisci media», una scheda SavScores: la prima pagina di uno spartito entra come immagine e resta collegata, ridisegnata quando lo spartito cambia lì'],
+    ],
+  },
   {
     v: '1.2.30', date: '2026-12-18', items: [
       ['A .docx or .odt opened from SavDrive is saved back in its own format, only once something changed, and what it had stays among its versions; the button of the format next to the cloud says what it does not keep (objects become pictures, asked before one is inserted) and converts the document to SavDocuments. A file with comments, charts or embedded objects, a .doc or an .rtf is never written over', 'Un .docx o .odt aperto da SavDrive si risalva nel suo formato, solo quando qualcosa è cambiato, e quello che aveva resta tra le sue versioni; il pulsante del formato accanto alla nuvola dice cosa non conserva (gli oggetti diventano immagini, chiesto prima di inserirne uno) e converte il documento in SavDocuments. Un file con commenti, grafici o oggetti incorporati, un .doc o un .rtf non viene mai sovrascritto'],

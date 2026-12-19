@@ -722,6 +722,7 @@ obj_object|Linked object|Oggetto collegato
 obj_open|Open in {app}|Apri in {app}
 obj_k_diagram|Diagram of {app}|Diagramma di {app}
 obj_k_board|Board of {app}|Lavagna di {app}
+obj_k_score|Score of {app}|Spartito di {app}
 obj_k_chart|Chart of {app}|Grafico di {app}
 obj_k_cells|Cells of {app}|Celle di {app}
 obj_linked|Linked to {app}: change it there, or detach it to change it here|Collegato a {app}: modificalo lì, oppure scollegalo per modificarlo qui

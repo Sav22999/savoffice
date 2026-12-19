@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.30';
+export const VERSION = '1.2.31';
 
 export const CHANGES = [
+  {
+    v: '1.2.31', date: '2026-12-19', items: [
+      ['In «Insert media», a SavScores tab: the first page of a score goes in as a picture and stays linked, drawn again when the score changes there', 'In «Inserisci media», una scheda SavScores: la prima pagina di uno spartito entra come immagine e resta collegata, ridisegnata quando lo spartito cambia lì'],
+    ],
+  },
   {
     v: '1.2.30', date: '2026-12-18', items: [
       ['A .pptx or .odp opened from SavDrive is saved back in its own format, only once something changed, and what it had stays among its versions; the button of the format next to the cloud says what it does not keep (charts, tables and icons are asked before they are put on a slide; animations) and converts the presentation to SavPresentations. A file with tables, charts, SmartArt, animations or transitions, or a .ppt, is never written over', 'Un .pptx o .odp aperto da SavDrive si risalva nel suo formato, solo quando qualcosa è cambiato, e quello che aveva resta tra le sue versioni; il pulsante del formato accanto alla nuvola dice cosa non conserva (grafici, tabelle e icone vengono chiesti prima di metterli su una diapositiva; animazioni) e converte la presentazione in SavPresentations. Un file con tabelle, grafici, SmartArt, animazioni o transizioni, o un .ppt, non viene mai sovrascritto'],

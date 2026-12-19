@@ -889,7 +889,7 @@ export async function boardScreen(root, id) {
     buildProps();
   }
   const openSource = async (lk) => { const L = await import('../../assets/savoffice/links.js'); if (!L.openSource(lk)) toast(t('obj_gone'), 'danger'); };
-  const appOf = (lk) => ({ savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savspreadsheets: 'SavSpreadsheets' })[lk?.a] || 'SavOffice';
+  const appOf = (lk) => ({ savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savscores: 'SavScores', savspreadsheets: 'SavSpreadsheets' })[lk?.a] || 'SavOffice';
   /** «Detach»: the picture is not linked any more to the object it was drawn from (a step of «Undo»). */
   function detach(id) {
     const i = items.get(id);

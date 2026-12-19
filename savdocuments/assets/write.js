@@ -345,7 +345,7 @@ export async function openWriter(root, pid, opt = {}) {
   /** Whether a figure or a table is linked to the object of another app it came from: then it is not changed here. */
   const linked = (n) => !!n && (!!n.dataset.l || !!n.dataset.ss || /"src":/.test(n.dataset.o || ''));
   W.linked = linked;
-  const appOf = (n) => { const l = linkOfNode(n); let a = l?.a; if (!a) try { a = JSON.parse(l).a; } catch { /* none */ } return { savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savspreadsheets: 'SavSpreadsheets' }[a] || 'SavOffice'; };
+  const appOf = (n) => { const l = linkOfNode(n); let a = l?.a; if (!a) try { a = JSON.parse(l).a; } catch { /* none */ } return { savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savscores: 'SavScores', savspreadsheets: 'SavSpreadsheets' }[a] || 'SavOffice'; };
   /** The link of a linked object, as links.js reads it ({a, id}). */
   const linkOfNode = (n) => { if (n.dataset.ss) return { a: 'savspreadsheets', id: n.dataset.ss }; if (n.dataset.l) return n.dataset.l; try { const o = JSON.parse(n.dataset.o || '{}'); return o.src ? { a: 'savspreadsheets', id: o.src } : null; } catch { return null; } };
   W.openSource = async (n) => { const L = await import('../../assets/savoffice/links.js'); if (!L.openSource(linkOfNode(n))) toast(t('obj_gone'), 'danger'); };

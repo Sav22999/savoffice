@@ -231,7 +231,7 @@ function clean_fields($src, array $fields): array
                 $v = clean_cells($v);
                 break;
             case 'lk':
-                $v = is_array($v) && in_array($v['a'] ?? '', ['savdiagrams', 'savwhiteboard', 'savspreadsheets'], true) && is_string($v['id'] ?? null)
+                $v = is_array($v) && in_array($v['a'] ?? '', ['savdiagrams', 'savwhiteboard', 'savscores', 'savspreadsheets'], true) && is_string($v['id'] ?? null)
                     && preg_match('/^[A-Za-z0-9_-]{4,40}(![a-z0-9]{1,12}!(#[a-z0-9]{4,12}|[A-Z]{1,2}[1-9]\d{0,5}(:[A-Z]{1,2}[1-9]\d{0,5})?))?$/D', $v['id'])
                     ? ['a' => $v['a'], 'id' => $v['id'], 'v' => is_int($v['v'] ?? null) && $v['v'] >= 0 && $v['v'] < 1000000000 ? $v['v'] : 0] : null;
                 break;

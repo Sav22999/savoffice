@@ -419,7 +419,7 @@ export class Editor {
             // an object linked to another app (a diagram, a board, a chart of a spreadsheet): a chip with its app on it, so it
             // is not taken for a picture (only while editing; not in the file, the print or the PDF)
             let chip = f.querySelector(':scope > [data-ui=lnk]'), app = '';
-            if (f.dataset.l) try { app = {savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savspreadsheets: 'SavSpreadsheets'}[JSON.parse(f.dataset.l).a] || ''; } catch { /* a link it cannot read */ }
+            if (f.dataset.l) try { app = {savdiagrams: 'SavDiagrams', savwhiteboard: 'SavWhiteboard', savscores: 'SavScores', savspreadsheets: 'SavSpreadsheets'}[JSON.parse(f.dataset.l).a] || ''; } catch { /* a link it cannot read */ }
             else if (/"src":/.test(f.dataset.o || '')) app = 'SavSpreadsheets';
             if (edit && app) {
                 if (!chip) { chip = el('<span data-ui="lnk" contenteditable="false"></span>'); f.prepend(chip); }

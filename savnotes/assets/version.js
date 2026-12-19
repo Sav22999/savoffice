@@ -1,7 +1,12 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.19';
+export const VERSION = '1.3.20';
 
 export const CHANGES = [
+  {
+    v: '1.3.20', date: '2026-12-19', items: [
+      ['In «Insert media», a SavScores tab: the first page of a score goes in as a picture and stays linked, drawn again when the score changes there', 'In «Inserisci media», una scheda SavScores: la prima pagina di uno spartito entra come immagine e resta collegata, ridisegnata quando lo spartito cambia lì'],
+    ],
+  },
   {
     v: '1.3.19', date: '2026-12-19', items: [
       ['SavNotes is now called SavNotebooks, a name that says what it is: notebooks with their covers and sheets. Notebooks, accounts, the address, the .savnot files and the Android app stay the same', 'SavNotes ora si chiama SavNotebooks, un nome che dice cos’è: quaderni con le loro copertine e i loro fogli. Quaderni, account, indirizzo, file .savnot e app Android restano gli stessi'],

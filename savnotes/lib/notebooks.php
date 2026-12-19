@@ -41,7 +41,7 @@ if (!function_exists('q')) {
 /** The link of a picture to the object of another app it was drawn from: {a, id, v} (assets/savoffice/links.js: the same check). */
 function so_link($x): ?array
 {
-    if (!is_array($x) || !in_array($x['a'] ?? '', ['savdiagrams', 'savwhiteboard', 'savspreadsheets'], true)) return null;
+    if (!is_array($x) || !in_array($x['a'] ?? '', ['savdiagrams', 'savwhiteboard', 'savscores', 'savspreadsheets'], true)) return null;
     $id = $x['id'] ?? '';
     if (!is_string($id) || !preg_match('/^[A-Za-z0-9_-]{4,40}(![a-z0-9]{1,12}!(#[a-z0-9]{4,12}|[A-Z]{1,2}[1-9]\d{0,5}(:[A-Z]{1,2}[1-9]\d{0,5})?))?$/D', $id)) return null;
     $v = $x['v'] ?? 0;
