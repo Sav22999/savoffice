@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.4';
+export const VERSION = '0.1.5';
 
 export const CHANGES = [
+  {
+    v: '0.1.5', date: '2026-12-19', items: [
+      ['The help of «Say when you read» says what it does: when it is off, the others no longer see when you have read; the camera messages point to typing the ID', 'L’aiuto di «Fai sapere quando leggi» dice cosa fa: se è disattivato, gli altri non vedono più quando hai letto; i messaggi della fotocamera rimandano a scrivere l’ID'],
+    ],
+  },
   {
     v: '0.1.4', date: '2026-12-19', items: [
       ['Right click (or long press) on a chat or a message opens the menu of SavOffice where you click, with the same entries; the menu of a message opens once with a long press', 'Clic destro (o pressione lunga) su una chat o un messaggio apre il menu di SavOffice dove fai clic, con le stesse voci; con la pressione lunga il menu di un messaggio si apre una volta sola'],
