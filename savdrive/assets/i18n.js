@@ -88,7 +88,6 @@ const T = {
   settings: ['Settings', 'Impostazioni'],
   settings_saved: ['Settings saved', 'Impostazioni salvate'],
   admin: ['Admin area', 'Area di amministrazione'],
-  back_drive: ['Back to the drive', 'Torna al drive'],
 
   // the drive
   my_drive: ['My drive', 'Il mio drive'],

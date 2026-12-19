@@ -8,7 +8,7 @@ keywords: settings, preferences, options, view, cards, list, sort, previews, thu
 
 Open the settings from the menu of your picture, at the top right: [[settings]]. On phones they are also under **More**,
 in the bar at the bottom. The sections are on the left (at the top on phones); they apply to your account on every
-device. [[icon:arrow-left|Back to the drive]] takes you back to your files.
+device. The logo, at the top left, takes you back to your files.
 
 ![Settings of SavDrive](img:savdrive/settings "The settings, with the sections on the left")
 

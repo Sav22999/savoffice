@@ -8,7 +8,7 @@ keywords: impostazioni, preferenze, opzioni, vista, schede, elenco, ordine, ante
 
 Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Sui telefoni sono anche in **Altro**,
 nella barra in basso. Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo.
-[[icon:arrow-left|Torna al drive]] ti riporta ai file.
+Il logo, in alto a sinistra, ti riporta ai file.
 
 ![Le impostazioni di SavDrive](img:savdrive/settings "Le impostazioni, con le sezioni a sinistra")
 
