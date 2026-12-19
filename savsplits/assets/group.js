@@ -216,10 +216,11 @@ function settleCard() {
   const pay = d.settle.map((p) => {
     const to = member(p.to);
     return h('div.prow2', h('div.pp', face(memberName(p.from), null, 28), h('b', memberName(p.from)), icon('arrow-right', { class: 'parr' }), face(memberName(p.to), null, 28), h('b', memberName(p.to)), h('span.spacer'), h('strong.pamt', fmt(p.amount))),
-      to?.pay || canWrite() ? h('div.pact', to?.pay ? btn(t('how_to_pay'), { size: 'sm', icon: 'wallet', appearance: 'ghost', onclick: () => payInfo(to, p.amount) }) : null,
+      to?.pay || canWrite() || canRemind(p) ? h('div.pact', to?.pay ? btn(t('how_to_pay'), { size: 'sm', icon: 'wallet', appearance: 'ghost', onclick: () => payInfo(to, p.amount) }) : null,
+        canRemind(p) ? btn(t('remind_mail'), { size: 'sm', icon: 'bell', appearance: 'ghost', onclick: () => remindMail(p) }) : null,
         canWrite() ? btn(t('mark_paid'), { size: 'sm', variant: 'primary', appearance: 'soft', icon: 'check', onclick: () => markPaid(p) }) : null) : null);
   });
-  return h('sav-card.scard2', h('div.bhead', h('h2', t('to_settle')), h('span.spacer'), d.settle.length ? iconBtn('copy', t('copy_summary'), () => copyText(summaryText())) : null),
+  return h('sav-card.scard2', h('div.bhead', h('h2', t('to_settle')), h('span.spacer'), d.settle.length ? [iconBtn('mail', t('send_savmail'), () => sendSavmail()), iconBtn('copy', t('copy_summary'), () => copyText(summaryText()))] : null),
     d.settle.length ? [h('small.muted.bnote', t(d.settle.length === 1 ? 'settle_one' : 'settle_n', { n: d.settle.length })), h('div.plist', pay)] : h('div.alleven', icon('circle-check'), h('div', h('b', t('all_even')), h('small.muted', t('all_even_t')))));
 }
 
@@ -243,6 +244,24 @@ function payInfo(m, amount) {
   const text = m.pay;
   dialog({ title: t('pay_to', { n: m.name }), width: '28rem', body: h('div.form', h('p', t('pay_amount', { a: fmt(amount) })), h('div.linkrow', h('code', text), btn(t('copy'), { size: 'sm', icon: 'copy', onclick: () => copyText(text) })),
     /^https?:\/\//.test(text) ? btn(t('pay_open'), { icon: 'external-link', href: text, target: '_blank', rel: 'noopener' }) : null, h('small.muted', t('pay_note'))), actions: [{ label: t('close') }] });
+}
+
+/**
+ * «Remind by email»: SavSplits writes to whoever has to pay (a person of the group with an account, never oneself) what
+ * they owe and to whom; the server works the amounts out and keeps the address to itself. Only from an account.
+ */
+function canRemind(p) {
+  const m = member(p.from);
+  return !!(m?.linked && p.from !== S.G.me && S.G.via === 'account' && S.config?.mailReady && S.user);
+}
+async function remindMail(p) {
+  if (!(await confirm(t('remind_q', { n: memberName(p.from) }), t('remind_t', { n: memberName(p.from), a: fmt(p.amount) }), t('remind_send'), false))) return;
+  try { await groupCall('splits.remind', { member: p.from }); toast(t('remind_done', { n: memberName(p.from) }), 'success'); } catch (e) { fail(e); }
+}
+/** «Send with SavMail»: a new message with who pays whom (and the link of the group), the addresses chosen there. */
+function sendSavmail() {
+  const q = new URLSearchParams({ subject: t('settle_subject', { g: G().group.name }), body: summaryText() });
+  window.open(new URL('../savmail/#/compose?' + q, location.href).href, '_blank', 'noopener');
 }
 
 /** Who pays whom, as text for a chat. */
@@ -371,7 +390,7 @@ function activityTab() {
   }).catch((e) => put(box, empty('circle-alert', t('err_server'), e.code || '')));
   return box;
 }
-const ACT_ICONS = { 'expense.import': 'file-up', 'expense.add': 'plus', 'expense.edit': 'pencil', 'expense.delete': 'trash', 'expense.restore': 'rotate-ccw', 'member.add': 'user-plus', 'member.edit': 'user', 'member.remove': 'user-x', 'member.join': 'user-check', 'member.leave': 'log-out', 'group.create': 'sparkles', 'group.import': 'file-up', 'group.edit': 'settings', 'group.link': 'link' };
+const ACT_ICONS = { 'member.remind': 'bell', 'expense.import': 'file-up', 'expense.add': 'plus', 'expense.edit': 'pencil', 'expense.delete': 'trash', 'expense.restore': 'rotate-ccw', 'member.add': 'user-plus', 'member.edit': 'user', 'member.remove': 'user-x', 'member.join': 'user-check', 'member.leave': 'log-out', 'group.create': 'sparkles', 'group.import': 'file-up', 'group.edit': 'settings', 'group.link': 'link' };
 function actText(x) {
   const i = x.info || {}, who = x.who || t('someone');
   const what = i.kind === 'transfer' ? t('a_payback') : `«${i.title || t('k_' + (i.kind || 'expense'))}»`;
@@ -384,6 +403,7 @@ function actText(x) {
   if (x.action === 'member.remove') return t('act_member_remove', { who, n: i.name });
   if (x.action === 'member.join') return t('act_member_join', { who, n: i.name });
   if (x.action === 'member.leave') return t('act_member_leave', { who, n: i.name });
+  if (x.action === 'member.remind') return t('act_member_remind', { who, n: i.name });
   if (x.action === 'group.create') return t('act_create', { who });
   if (x.action === 'group.import') return t('act_import', { who });
   if (x.action === 'group.edit') return t('act_group_edit', { who });

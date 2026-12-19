@@ -584,6 +584,47 @@ switch ($r) {
 
     // ================================================================ expenses
 
+    case 'splits.remind':
+        // An email to a person of the group who has to pay (one with an account): what they owe and to whom, worked out
+        // here from the balances (never an amount sent by the browser). Only from a person of the group with an account;
+        // at most once every 12 hours for the same person, 20 an hour for whoever sends them. The address is never shown.
+        $b = poster();
+        $a = access($b, true);
+        if ($a['via'] !== 'account' || !$a['user']) fail('forbidden', 403);
+        if (!mail_settings()) fail('mail_off', 503);
+        $g = $a['group'];
+        $members = members_of((int)$g['id']);
+        $byMid = [];
+        foreach ($members as $m) $byMid[$m['mid']] = $m;
+        $mid = valid_code($b['member'] ?? '');
+        $m = $byMid[$mid] ?? null;
+        if (!$m || $m['user_id'] === null || (int)$m['user_id'] === (int)$a['user']['id']) fail('not_found', 404);
+        $expenses = q('SELECT * FROM ' . t('split_expenses') . ' WHERE group_id = ? AND deleted_at IS NULL', [$g['id']])->fetchAll();
+        $pays = array_values(array_filter(settle(balances($members, $expenses)['balance']), fn($p) => $p['from'] === $mid));
+        if (!$pays) fail('nothing_owed', 409);
+        $to = q('SELECT name, email, ui_lang, status, email_verified_at FROM ' . t('users') . ' WHERE id = ?', [$m['user_id']])->fetch();
+        if (!$to || $to['status'] !== 'active' || empty($to['email_verified_at'])) fail('not_found', 404);
+        if (too_many_attempts('split_remind', 20, 60)) fail('rate_limited', 429);
+        // the attempts table keeps, for this kind, the person reminded in place of an address
+        $rk = q('SELECT COUNT(*) FROM ' . t('attempts') . ' WHERE kind = ? AND ip = ? AND created_at > ?', ['split_remind_m', $mid, gmdate('Y-m-d H:i:s', time() - 12 * 3600)])->fetchColumn();
+        if ((int)$rk > 0) fail('reminded_recently', 429);
+        $it = ($to['ui_lang'] ?? '') === 'it';
+        $d = CURRENCIES[$g['currency']] ?? 2;
+        $money = fn(int $v) => number_format($v / (10 ** $d), $d, $it ? ',' : '.', $it ? '.' : ',') . ' ' . $g['currency'];
+        $from = (string)$a['user']['name'];
+        $lines = array_map(fn($p) => '• ' . ($byMid[$p['to']]['name'] ?? '?') . ': ' . $money((int)$p['amount']), $pays);
+        $total = $money(array_sum(array_map(fn($p) => (int)$p['amount'], $pays)));
+        send_notice($to['email'], (string)$to['name'], $it ? 'it' : 'en',
+            $it ? "Promemoria da $from: {$g['name']}" : "A reminder from $from: {$g['name']}",
+            $it ? 'Hai una spesa da pareggiare' : 'You have something to settle',
+            [$it ? "$from ti ricorda che nel gruppo «{$g['name']}» di SavSplits hai da dare $total:" : "$from reminds you that in the group “{$g['name']}” of SavSplits you have $total to give:",
+                implode("\n", $lines), $it ? 'Quando hai pagato, segnalo come pagato nel gruppo.' : 'Once you have paid, mark it as paid in the group.'],
+            app_url() . '#/g/' . $g['gid'], $it ? 'Apri il gruppo' : 'Open the group');
+        record_attempt('split_remind');
+        db()->prepare('INSERT INTO ' . t('attempts') . ' (kind, ip, created_at) VALUES (?,?,?)')->execute(['split_remind_m', $mid, now_utc()]);
+        log_event($a, $b, 'member.remind', $mid, ['name' => $m['name']]);
+        send_json(['ok' => true]);
+
     case 'splits.expense.save':
         // A new expense, or one changed (with eid): checked, and what each one paid and owes worked out (lib/splits.php)
         $b = poster();

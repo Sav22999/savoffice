@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.18';
+export const VERSION = '1.4.19';
 
 export const CHANGES = [
+  {
+    v: '1.4.19', date: '2026-12-19', items: [
+      ['«Remind by email» on a payment to make: SavSplits writes to whoever has to pay (a person with an account) what they owe and to whom, their address kept hidden; «Send who pays whom with SavMail»', '«Ricorda via email» su un pagamento da fare: SavSplits scrive a chi deve pagare (una persona con un account) quanto deve e a chi, senza mostrarne l’indirizzo; «Manda chi paga chi con SavMail»'],
+    ],
+  },
   {
     v: '1.4.18', date: '2026-12-19', items: [
       ['After a CSV is downloaded, «Open in SavSpreadsheets» opens it there, to sort it, filter it or chart it (the expenses of a group and your spending)', 'Dopo aver scaricato un CSV, «Apri in SavSpreadsheets» lo apre lì, per ordinarlo, filtrarlo o farne un grafico (le spese di un gruppo e le tue spese)'],
