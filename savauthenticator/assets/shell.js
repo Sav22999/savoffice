@@ -11,7 +11,7 @@ import { brand, credit, go, userMenu } from './account.js';
 import { ADD } from './add.js';
 import { isOpen, lock } from './vault.js';
 
-const PLACES = [['codes', 'shield-check', 'nav_codes', '#/'], ['favs', 'star', 'nav_favs', '#/favourites'], ['trash', 'trash-2', 'nav_trash', '#/trash']];
+const PLACES = [['codes', 'shield-check', 'nav_codes', '#/'], ['favs', 'star', 'nav_favs', '#/favourites'], ['trash', 'trash', 'nav_trash', '#/trash']];
 /** The places of the side, in their own order: which are pinned and in which order is chosen in Settings (SavOffice.home). */
 export const sections = () => PLACES.map(([id, ic, k, to]) => ({ id, icon: ic, label: t(k), to, keep: id === 'codes' || null }));
 let offHome = null; // the listener of the frame on screen (savoffice-home): one at a time

@@ -36,7 +36,7 @@ Anche per aggiungere un codice o fare un backup serve il Vault aperto: se è blo
 
 Bloccato, il Vault toglie dalla pagina i codici e le loro chiavi: restano solo blocchi cifrati. Si blocca:
 
-- quando premi [[lock-vault]]: in fondo al menu laterale, accanto a **Vault aperto**, e in alto a destra nella pagina; sul telefono è accanto a [[new]];
+- quando premi [[lock-vault]]: in fondo al menu laterale, accanto a **Vault aperto**, e nel menu della tua immagine in alto a destra (sul telefono, solo lì);
 - con [[key:Alt+L]], che lo riapre anche;
 - da solo, quando per qualche minuto non fai nulla nella pagina: leggi **Il Vault si è bloccato da solo: per un po’ non è stato fatto nulla.** I minuti li scegli in [[menu:Impostazioni > Sicurezza > Blocco automatico]]: 1, 5 (all’inizio), 10, 30 o 60;
 - quando ricarichi o chiudi la pagina, e quando esci dall’account.

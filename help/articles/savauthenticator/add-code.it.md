@@ -58,7 +58,7 @@ La maggior parte dei siti usa le scelte di partenza: **Tempo (TOTP), il più com
 | **Ogni** | 30, 60 o 15 secondi |
 | **Contatore** | solo per HOTP: il numero da cui parte |
 
-Più in basso ci sono la **Nota**, solo per te e cifrata con il codice (per esempio dove tieni i codici di riserva), e **Preferito**.
+Più in basso ci sono la **Nota**, solo per te e cifrata con il codice (per esempio dove tieni i codici di riserva), e **Preferiti**.
 
 > [!note]
 > I codici di Steam Guard arrivano di solito da un’altra app che li conosce già (Aegis, 2FAS…): importandoli il tipo è già giusto ([Importare da un’altra app](help:savauthenticator/import)).

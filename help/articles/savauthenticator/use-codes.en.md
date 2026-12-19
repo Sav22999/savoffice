@@ -44,4 +44,4 @@ If a site refuses the codes, see [Troubleshooting and questions](help:savauthent
 
 ## The menu of a card
 
-The [[more]] menu (or the right click on the card; on a phone it opens from the bottom) has [[copy-code]], [[edit]], [[favourite]], [[show-qr]] and [[delete]]. See [Edit, move and delete a code](help:savauthenticator/edit-delete).
+The [[more]] menu (or the right click on the card; on a phone it opens from the bottom) has [[copy-code]], [[edit]], [[favourite]], [[show-qr]] and [[to-trash]]. See [Edit, move and delete a code](help:savauthenticator/edit-delete).

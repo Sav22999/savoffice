@@ -33,7 +33,7 @@ The order by hand goes with your account: you find it on every device. Codes add
 
 The codes you use most often, always at hand:
 
-- in the [[more]] menu of a card choose [[favourite]] (or turn on **Favourite** when you add or edit a code);
+- in the [[more]] menu of a card choose [[favourite]] (or turn on **Starred** when you add or edit a code);
 - a star shows next to the name on the card, and the code is also in **Starred**;
 - to remove it choose [[unfavourite]].
 

@@ -36,7 +36,7 @@ Adding a code or making a backup needs the Vault open too: if it is locked, SavA
 
 Locked, the Vault takes the codes and their keys off the page: only encrypted blocks stay. It locks:
 
-- when you press [[lock-vault]]: at the bottom of the side menu, next to **Vault open**, and at the top right of the page; on a phone it is next to [[new]];
+- when you press [[lock-vault]]: at the bottom of the side menu, next to **Vault open**, and in the menu of your picture at the top right (on a phone, only there);
 - with [[key:Alt+L]], which also opens it again;
 - by itself, when you do nothing in the page for a few minutes: you read **The Vault locked itself: nothing was done for a while.** You choose the minutes in [[menu:Settings > Security > Lock by itself]]: 1, 5 (at the start), 10, 30 or 60;
 - when you reload or close the page, and when you sign out.

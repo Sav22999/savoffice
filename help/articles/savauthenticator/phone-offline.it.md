@@ -13,7 +13,7 @@ SavAuthenticator funziona nel browser di un telefono o di un tablet, con lo stes
 ## Sul telefono o sul tablet
 
 - Le sezioni **Codici**, **Preferiti** e **Cestino** sono nella barra in basso.
-- In cima alla pagina c’è [[new]]; accanto, il lucchetto del Vault con [[lock-vault]].
+- In cima alla pagina c’è [[new]]; [[lock-vault]] è nel menu della tua immagine, in alto a destra.
 - Il menu di [[new]] e quello [[more]] di un codice si aprono dal basso; anche una pressione prolungata sulla scheda apre il suo menu, dove il telefono lo permette.
 - Un tocco sulla scheda copia il codice: poi tieni premuto nel campo del sito e scegli Incolla.
 - [[scan-qr-code]] usa la fotocamera posteriore. Se il codice QR è sullo schermo del telefono stesso, fai uno screenshot e usa [[from-picture]].

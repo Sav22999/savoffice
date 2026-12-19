@@ -20,8 +20,8 @@ Se nulla funziona, entra nel sito con un codice di riserva, disattiva e riattiva
 
 | Messaggio | Cosa fare |
 |---|---|
-| **La fotocamera non è stata consentita: consentila nelle impostazioni del browser, oppure usa «Da un’immagine».** | consenti la fotocamera a SavAuthenticator nelle impostazioni del sito (il lucchetto accanto all’indirizzo) o del telefono, poi riprova; oppure fai uno screenshot e usa [[from-picture]] |
-| **Nessuna fotocamera qui: usa «Da un’immagine» o «Inserisci la chiave».** | il dispositivo non ha una fotocamera, o un’altra app la sta usando |
+| **La fotocamera non è stata consentita: consentila nelle impostazioni del browser, oppure usa «Da un’immagine o PDF».** | consenti la fotocamera a SavAuthenticator nelle impostazioni del sito (il lucchetto accanto all’indirizzo) o del telefono, poi riprova; oppure fai uno screenshot e usa [[from-picture]] |
+| **Nessuna fotocamera qui: usa «Da un’immagine o PDF» o «Inserisci la chiave».** | il dispositivo non ha una fotocamera, o un’altra app la sta usando |
 | **Il lettore di codici QR non si è potuto caricare.** | controlla la connessione e ricarica la pagina |
 
 Se la fotocamera parte ma il codice QR non viene letto, avvicinati, tieni fermo il telefono e riduci i riflessi; con un codice QR molto piccolo, ingrandisci la pagina del sito.

@@ -1,7 +1,12 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.12';
+export const VERSION = '1.0.13';
 
 export const CHANGES = [
+  {
+    v: '1.0.13', date: '2026-12-19', items: [
+      ['Lock in the menu of your picture as in SavChats (no second padlock in the page), the Vault box as in SavChats, Move to the trash and the trash icon of the suite, dates in British English, whole names and accounts on the cards', 'Blocca nel menu della tua immagine come in SavChats (senza un secondo lucchetto nella pagina), il riquadro del Vault come in SavChats, Sposta nel cestino e l\'icona del cestino della suite, nomi e account interi sulle schede'],
+    ],
+  },
   {
     v: '1.0.12', date: '2026-12-19', items: [
       ['No more Back to the home buttons: the logo takes you there', 'Niente più pulsanti Torna alla home: ci porta il logo'],

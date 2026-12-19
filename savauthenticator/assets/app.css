@@ -98,12 +98,12 @@ sav-empty-state .prow { margin-top: .6rem; }
 /* the card being dragged is solid: the one under it never shows through */
 .codes.manual > .code[data-sav-dragging] { opacity: 1; background: var(--sav-color-surface, #fff); border-color: color-mix(in oklab, var(--sav-color-primary) 45%, var(--sav-color-border)); }
 .code { --sav-card-padding: .8rem .6rem .8rem .9rem; display: block; cursor: pointer; transition: border-color .15s, box-shadow .15s; min-width: 0; }
-.cin { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto auto; grid-template-areas: "av meta ring more" "av num ring more"; column-gap: .75rem; row-gap: .05rem; align-items: center; min-width: 0; }
+.cin { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto auto; grid-template-areas: "av meta meta more" "av num ring more"; /* the name and the account take the room above the ring */ column-gap: .75rem; row-gap: .05rem; align-items: center; min-width: 0; }
 .cin > .cav { grid-area: av; align-self: start; margin-top: .15rem; } .cin > .cmeta { grid-area: meta; } .cin > .cnum { grid-area: num; } .cin > .cring, .cin > .chotp, .cin > .ctrash { grid-area: ring; } .cin > sav-dropdown { grid-area: more; }
 .code.bad { cursor: default; } .code.bad .cin { grid-template-columns: 2.6rem minmax(0, 1fr) auto; grid-template-areas: "av meta more"; }
 .cav { width: 2.6rem; height: 2.6rem; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: 1.1rem; color: #fff; background: hsl(var(--h, 190) 52% 42%); flex: none; }
 .code.bad .cav { background: var(--sav-color-surface-2); color: var(--sav-color-text-muted); }
-.cmeta { display: grid; min-width: 0; line-height: 1.3; } .cmeta b { font-size: .95rem; display: flex; align-items: center; gap: .3rem; min-width: 0; } .cname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .cmeta small { color: var(--sav-color-text-muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmeta { display: grid; min-width: 0; line-height: 1.3; } .cmeta b { font-size: .95rem; display: flex; align-items: center; gap: .3rem; min-width: 0; } .cname { min-width: 0; overflow-wrap: anywhere; } .cmeta small { color: var(--sav-color-text-muted); font-size: .8rem; overflow-wrap: anywhere; } /* whole names and accounts, never cut */
 .cfav { color: var(--sun); font-size: .85rem; flex: none; }
 .cnum { display: flex; align-items: baseline; gap: .6rem; min-width: 0; flex-wrap: wrap; }
 /* 7 or 8 digits: the code shrinks with its cell instead of running under the ring */
@@ -133,7 +133,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .addb { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
 .locked { padding-top: 1rem; }
 /* the state of the Vault, at the bottom of the side */
-.vstate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; margin-top: 1rem; padding: .75rem .8rem; border-radius: 14px; background: var(--sav-color-surface-2); font-size: .85rem; }
+.vstate { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; align-items: center; margin-top: 1.2rem; padding: .9rem; border-radius: 14px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); font-size: .85rem; } /* as in SavChats */
 .vstate > sav-icon { font-size: 1.1rem; color: var(--sav-color-text-muted); } .vstate.on > sav-icon { color: var(--sav-color-primary); }
 .vstate b { display: block; font-size: .86rem; } .vstate small { color: var(--sav-color-text-muted); font-size: .76rem; line-height: 1.3; display: block; }
 
@@ -177,7 +177,7 @@ sav-empty-state .prow { margin-top: .6rem; }
   .hside { position: static; max-height: none; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: .4rem; }
   .hside .newd { margin: 0; flex: none; width: auto; } .hside .newb { width: auto; }
   .hside > sav-menu { display: none; } /* the places are in the bar at the bottom (SavOffice.bottomNav) */
-  .vstate { margin: 0 0 0 auto; padding: .35rem .5rem .35rem .7rem; grid-template-columns: auto auto; } .vstate > div { display: none; } .dhead .dlock { display: none; } /* Lock is in the row of «New» */
+  .hside > .vstate { display: none; } /* as in SavChats: Lock is in the menu of the account */
   body:has(.so-bnav) sav-toast-stack[placement="bottom-start"] { inset: auto auto calc(5.4rem + env(safe-area-inset-bottom)) .75rem; } /* the messages above the bar */
 }
 @media (max-width: 640px) {

@@ -8,7 +8,7 @@
  */
 import { normalise, toUri } from './otp.js';
 import { confirm, dialog, h, toast } from './ui.js';
-import { t } from './i18n.js';
+import { locale, t } from './i18n.js';
 import { S, download } from './store.js';
 
 const te = new TextEncoder(), td = new TextDecoder();
@@ -68,7 +68,7 @@ export function readBackup(j) {
   return new Promise((res) => {
     let out = null;
     const pw = h('sav-input', { label: t('bk_pw'), type: 'password', 'password-toggle': true, autocomplete: 'off' });
-    const made = j.made ? new Date(j.made).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const made = j.made ? new Date(j.made).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     dialog({ title: t('bk_open'), width: '27rem', body: h('div.form', h('p.muted', t('bk_open_t', { n: j.count ?? '?', date: made })), pw), onclose: () => res(out),
       actions: [{ label: t('cancel') }, { label: t('bk_open_go'), primary: true, run: async () => {
         const v = String(pw.value || '');

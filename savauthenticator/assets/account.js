@@ -3,7 +3,7 @@ import { btn, dialog, drop, errText, h, icon, primary, put, segmented, toast, fa
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { VERSION } from './version.js';
-import { lock } from './vault.js';
+import { isOpen, lock } from './vault.js';
 
 export const go = (x) => { if (location.hash === x) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = x; };
 
@@ -49,7 +49,8 @@ export function userMenu() {
   // the picture of SavAccount, once it has really loaded (a service disconnected there keeps the initials)
   if (u.picture) { const im = new Image(); im.onload = () => av.setAttribute('image', u.picture); im.src = u.picture; }
   av.setAttribute('button', '');
-  return h('div.umenu', appsButton(), drop(av, [{ head: u.email }, ['settings', t('settings'), () => go('#/settings')], ['keyboard', t('shortcuts'), () => showShortcuts()], '-', ['log-out', t('sign_out'), signOut]], { placement: 'bottom-end', label: u.name }));
+  // Lock while the Vault is open, as in SavChats (the state of the Vault is read each time the menu opens)
+  return h('div.umenu', appsButton(), drop(av, () => [{ head: u.email }, ['settings', t('settings'), () => go('#/settings')], ['keyboard', t('shortcuts'), () => showShortcuts()], isOpen() ? ['lock', t('lock'), () => lock(), { kbd: 'Alt+L' }] : null, '-', ['log-out', t('sign_out'), signOut]], { placement: 'bottom-end', label: u.name }));
 }
 /** The keys of the app, as in the other apps: in the menu of the account and with ⌘? / Ctrl+?. */
 export function showShortcuts() {

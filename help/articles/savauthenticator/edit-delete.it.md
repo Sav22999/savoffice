@@ -8,12 +8,12 @@ keywords: modificare, rinominare, nome, nota, chiave, codice qr, mostrare, spost
 
 Ogni scheda ha il suo menu [[more]] (anche con il clic destro; sul telefono si apre dal basso).
 
-![Il menu di un codice](img:savauthenticator/card-menu "Il menu di una scheda, con Copia il codice, Modifica, Aggiungi ai preferiti, Mostra il codice QR ed Elimina")
+![Il menu di un codice](img:savauthenticator/card-menu "Il menu di una scheda, con Copia il codice, Modifica, Aggiungi ai preferiti, Mostra il codice QR e Sposta nel cestino")
 
 ## Modificare un codice
 
 1. Nel menu [[more]] scegli [[edit]]: si apre la finestra **Il codice**.
-2. Cambia **Sito o servizio**, **Account**, la **Nota** o **Preferito**. In **Avanzate** ci sono tipo, algoritmo, cifre, periodo e contatore ([Aggiungere un codice](help:savauthenticator/add-code#avanzate)).
+2. Cambia **Sito o servizio**, **Account**, la **Nota** o **Preferiti**. In **Avanzate** ci sono tipo, algoritmo, cifre, periodo e contatore ([Aggiungere un codice](help:savauthenticator/add-code#avanzate)).
 3. Premi [[save]]: leggi **«Northwind Mail» salvato**.
 
 La **Chiave** resta nascosta da puntini: per rinominare un codice non serve. Se vuoi vederla, premi l’occhio nel campo. Cambiala solo se il sito te ne ha data una nuova.
@@ -33,7 +33,7 @@ La **Nota** è solo per te, cifrata insieme al codice: per esempio dove tieni i 
 > [!warning]
 > Prima di eliminare un codice, disattiva la verifica in due passaggi su quel sito, o assicurati di avere un altro modo per entrare: senza il codice potresti restare chiuso fuori.
 
-1. Nel menu [[more]] scegli [[delete]].
+1. Nel menu [[more]] scegli [[to-trash]].
 2. Il codice va nel cestino: **Spostato nel cestino: resta lì 30 giorni.** Premi [[undo]] nel messaggio per riportarlo subito indietro.
 
 ## Il cestino
@@ -48,4 +48,4 @@ Un account tiene fino a 1000 codici, cestino compreso.
 
 ## Un codice che non si può leggere
 
-Una scheda **Un codice che non si può leggere** («È stato creato con un’altra chiave del Vault») non si apre con il tuo Vault di adesso. Nel suo menu c’è solo [[icon:trash-2|Elimina]]. Se lo sono tutti, vedi [Telefono perso, PIN dimenticato, Vault reimpostato](help:savauthenticator/lost-access#il-vault-e-stato-reimpostato).
+Una scheda **Un codice che non si può leggere** («È stato creato con un’altra chiave del Vault») non si apre con il tuo Vault di adesso. Nel suo menu c’è solo [[to-trash]]. Se lo sono tutti, vedi [Telefono perso, PIN dimenticato, Vault reimpostato](help:savauthenticator/lost-access#il-vault-e-stato-reimpostato).

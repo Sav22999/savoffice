@@ -14,7 +14,7 @@ SavAuthenticator has the same shape as the other SavOffice apps: the bar at the 
 
 - The search **Search the codes**: while you type it filters the cards by the name of the site, the account and the note ([Order, starred codes and search](help:savauthenticator/order-favourites)).
 - [[apps]] opens the other SavOffice apps ([The apps grid](help:savoffice/apps-grid)).
-- Your picture opens [[settings]], [[shortcuts]] and [[sign-out]].
+- Your picture opens [[settings]], [[shortcuts]], [[lock-vault]] (while the Vault is open) and [[sign-out]].
 
 ## The side menu
 
@@ -26,7 +26,7 @@ Which sections stay pinned and in which order is chosen in [[menu:Settings > Loo
 
 ## The page of the codes
 
-At the top there is the title of the section and, on the right, the order button (for example **Name, A–Z**) and [[lock-vault]]. In the trash, instead of the order, there is [[empty-trash]].
+At the top there is the title of the section and, on the right, the order button (for example **Name, A–Z**). In the trash, instead of the order, there is [[empty-trash]].
 
 Above the cards two notes may show:
 
@@ -37,7 +37,7 @@ Each code is a card: press it to copy the code. See [Use and copy the codes](hel
 
 ## On a phone or tablet
 
-The sections move to the bar at the bottom: **Codes**, **Starred** and **Trash**. At the top of the page there is [[new]], with the padlock of the Vault and [[lock-vault]] next to it. The [[new]] menu and the [[more]] menu of a code open from the bottom. See [SavAuthenticator on a phone, installed and offline](help:savauthenticator/phone-offline).
+The sections move to the bar at the bottom: **Codes**, **Starred** and **Trash**. At the top of the page there is [[new]]; [[lock-vault]] is in the menu of your picture. The [[new]] menu and the [[more]] menu of a code open from the bottom. See [SavAuthenticator on a phone, installed and offline](help:savauthenticator/phone-offline).
 
 ## Keyboard shortcuts
 

@@ -191,7 +191,7 @@ export async function editor(x, seed) {
   const period = select(t('f_period'), [['30', t('sec_n', { n: 30 })], ['60', t('sec_n', { n: 60 })], ['15', t('sec_n', { n: 15 })], ...(![15, 30, 60].includes(c.period) ? [[String(c.period), t('sec_n', { n: c.period })]] : [])], String(c.period));
   const counter = h('sav-number-input', { label: t('f_counter'), value: c.counter || 0, min: 0, step: 1, size: 'sm', limits: 'never' });
   const note = h('sav-textarea', { label: t('f_note'), value: c.note || '', maxlength: 1000, rows: 2, help: t('f_note_t') });
-  const fav = h('sav-switch', { checked: c.fav || null }, t('star'));
+  const fav = h('sav-switch', { checked: c.fav || null }, t('nav_favs'));
   const showAll = () => { const ty = type.value; algo.hidden = digits.hidden = ty === 'steam'; period.hidden = ty === 'hotp'; counter.hidden = ty !== 'hotp'; };
   type.addEventListener('change', showAll);
   showAll();

@@ -20,8 +20,8 @@ If nothing works, sign in to the site with a backup code, turn two-step verifica
 
 | Message | What to do |
 |---|---|
-| **The camera was not allowed: allow it in the settings of the browser, or use «From a picture».** | allow the camera for SavAuthenticator in the site settings (the padlock next to the address) or in the phone settings, then try again; or take a screenshot and use [[from-picture]] |
-| **No camera here: use «From a picture» or «Type the key».** | the device has no camera, or another app is using it |
+| **The camera was not allowed: allow it in the settings of the browser, or use «From a picture or PDF».** | allow the camera for SavAuthenticator in the site settings (the padlock next to the address) or in the phone settings, then try again; or take a screenshot and use [[from-picture]] |
+| **No camera here: use «From a picture or PDF» or «Type the key».** | the device has no camera, or another app is using it |
 | **The reader of QR codes could not be loaded.** | check the connection and reload the page |
 
 If the camera starts but the QR code is not read, move closer, hold the phone still and cut the glare; with a very small QR code, zoom into the page of the site.

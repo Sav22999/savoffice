@@ -7,7 +7,7 @@
  */
 import { codeAt, fold, left, pretty, step } from './otp.js';
 import { btn, confirm, dialog, drop, empty, errText, fail, h, hue, iconBtn, primary, put, toast } from './ui.js';
-import { getLang, t } from './i18n.js';
+import { getLang, locale, t } from './i18n.js';
 import { S, counts, loadRaw, markUsed, now, used } from './store.js';
 import { commands, go, prefs, setPrefs } from './account.js';
 import { frame, head } from './shell.js';
@@ -97,7 +97,7 @@ export async function codesScreen(root, place = 'codes') {
   function card(x) {
     if (x.bad) {
       return { x, el: h('sav-card.code.bad', { appearance: 'outlined' }, h('div.cin', h('span.cav', '!'), h('div.cmeta', h('b', t('bad_code')), h('small', t('bad_code_t'))),
-        drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), [['trash', t('delete'), () => toTrash([x])]], { placement: 'bottom-end' }))), tick() {}, reveal() {} };
+        drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), [['trash', t('to_trash'), () => toTrash([x])]], { placement: 'bottom-end' }))), tick() {}, reveal() {} };
     }
     const c = x.code, hidden = () => !!p().hide && place !== 'trash';
     const val = h('span.cval', { class: c.type !== 'steam' && c.digits > 6 ? 'cval long' : 'cval' }), next = h('small.cnext', { hidden: true }), ring = h('sav-progress-ring.cring', { value: 100, label: t('ring_left') }, h('span.csec'));
@@ -106,14 +106,14 @@ export async function codesScreen(root, place = 'codes') {
     const hotpNext = async () => { try { await putCode({ ...c, counter: c.counter + 1 }, x); toast(t('hotp_done'), 'success'); } catch (e) { fail(e); } };
     const menu = () => (x.trashed
       ? [['rotate-ccw', t('restore'), () => restore([x])], '-', ['trash-2', t('delete_forever'), () => forever([x]), { danger: true }]]
-      : [['copy', t('copy_code'), () => copy(self)], c.type === 'hotp' ? ['refresh-cw', t('hotp_next'), hotpNext] : null, ['pencil', t('edit'), () => editor(x)], [c.fav ? 'star-off' : 'star', t(c.fav ? 'unstar' : 'star_add'), () => star(x)], ['qr-code', t('show_qr'), () => qrDialog(x)], '-', ['trash', t('delete'), () => toTrash([x])]]);
+      : [['copy', t('copy_code'), () => copy(self)], c.type === 'hotp' ? ['refresh-cw', t('hotp_next'), hotpNext] : null, ['pencil', t('edit'), () => editor(x)], [c.fav ? 'star-off' : 'star', t(c.fav ? 'unstar' : 'star_add'), () => star(x)], ['qr-code', t('show_qr'), () => qrDialog(x)], '-', ['trash', t('to_trash'), () => toTrash([x])]]);
     const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm', class: 'cmore' }), menu, { placement: 'bottom-end', label: nameOf(c) });
     more.addEventListener('click', (e) => e.stopPropagation());
     const hotpBtn = c.type === 'hotp' && !x.trashed ? iconBtn('refresh-cw', t('hotp_next'), hotpNext, { class: 'chotp' }) : null;
     if (hotpBtn) { hotpBtn.classList.add('chotp'); hotpBtn.addEventListener('click', (e) => e.stopPropagation()); }
     const el = h('sav-card.code', { appearance: 'outlined', interactive: !x.trashed || null, role: x.trashed ? null : 'button', tabindex: x.trashed ? null : 0, 'aria-label': x.trashed ? null : t('copy_of', { name: nameOf(c) }), 'data-uid': x.uid },
       h('div.cin', badge(c), h('div.cmeta', h('b', h('span.cname', nameOf(c)), c.fav ? h('sav-icon.cfav', { name: 'star', 'aria-label': t('star') }) : null), subOf(c) ? h('small', subOf(c)) : null),
-        x.trashed ? null : h('div.cnum', val, next), x.trashed ? h('small.ctrash', t('in_trash_since', { date: new Date(x.trashed).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' }) })) : c.type === 'hotp' ? hotpBtn : ring, more));
+        x.trashed ? null : h('div.cnum', val, next), x.trashed ? h('small.ctrash', t('in_trash_since', { date: new Date(x.trashed).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) })) : c.type === 'hotp' ? hotpBtn : ring, more));
     if (!x.trashed) {
       el.addEventListener('click', () => copy(self));
       el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); copy(self); } });
@@ -207,7 +207,6 @@ export async function codesScreen(root, place = 'codes') {
       ], { placement: 'bottom-end', label: t('sort') }));
     }
     if (isOpen() && place === 'trash' && counts().trash) right.push(btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: async () => { if (!(await confirm(t('empty_trash_q'), t('empty_trash_t'), t('empty_trash')))) return; try { await emptyTrash(); draw(); } catch (e) { fail(e); } } }));
-    if (isOpen()) { const lb = iconBtn('lock', t('lock'), () => lock(), { kbd: 'Alt+L' }); lb.classList.add('dlock'); right.push(lb); }
     const top = head(t(TITLES[place]), right);
     const notes = [];
     if (S.offline) notes.push(h('sav-alert.cnote', { variant: 'neutral', appearance: 'soft' }, h('sav-icon', { name: 'wifi-off', slot: 'icon' }), t('offline_note')));
@@ -224,7 +223,7 @@ export async function codesScreen(root, place = 'codes') {
     const list = visible();
     if (!list.length) {
       const q = (S.homeQ || '').trim();
-      put(box, top, notes, q ? empty('search-x', t('no_match'), '') : place === 'trash' ? empty('trash-2', t('trash_empty'), t('trash_empty_t', { n: S.trashDays })) : place === 'favs' ? empty('star', t('favs_empty'), t('favs_empty_t'))
+      put(box, top, notes, q ? empty('search-x', t('no_match'), '') : place === 'trash' ? empty('trash', t('trash_empty'), t('trash_empty_t', { n: S.trashDays })) : place === 'favs' ? empty('star', t('favs_empty'), t('favs_empty_t'))
         : h('div.first', empty('shield-check', t('first_title'), t('first_t')), addButtons(), h('p.muted.small.center', t('first_safe'))));
       return;
     }

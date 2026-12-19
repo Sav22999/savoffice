@@ -44,4 +44,4 @@ Se un sito rifiuta i codici, vedi [Problemi e domande](help:savauthenticator/tro
 
 ## Il menu di una scheda
 
-Il menu [[more]] (o il clic destro sulla scheda; sul telefono si apre dal basso) ha [[copy-code]], [[edit]], [[favourite]], [[show-qr]] e [[delete]]. Vedi [Modificare, spostare ed eliminare un codice](help:savauthenticator/edit-delete).
+Il menu [[more]] (o il clic destro sulla scheda; sul telefono si apre dal basso) ha [[copy-code]], [[edit]], [[favourite]], [[show-qr]] e [[to-trash]]. Vedi [Modificare, spostare ed eliminare un codice](help:savauthenticator/edit-delete).

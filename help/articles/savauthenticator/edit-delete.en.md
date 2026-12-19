@@ -8,12 +8,12 @@ keywords: edit, rename, name, note, key, qr code, show, move, delete, remove, tr
 
 Each card has its own [[more]] menu (with the right click too; on a phone it opens from the bottom).
 
-![The menu of a code](img:savauthenticator/card-menu "The menu of a card, with Copy the code, Edit, Star, Show the QR code and Delete")
+![The menu of a code](img:savauthenticator/card-menu "The menu of a card, with Copy the code, Edit, Star, Show the QR code and Move to the trash")
 
 ## Edit a code
 
 1. In the [[more]] menu choose [[edit]]: the **The code** window opens.
-2. Change **Site or service**, **Account**, the **Note** or **Favourite**. In **Advanced** there are the kind, algorithm, digits, period and counter ([Add a code](help:savauthenticator/add-code#advanced)).
+2. Change **Site or service**, **Account**, the **Note** or **Starred**. In **Advanced** there are the kind, algorithm, digits, period and counter ([Add a code](help:savauthenticator/add-code#advanced)).
 3. Press [[save]]: you read **«Northwind Mail» saved**.
 
 The **Key** stays hidden behind dots: renaming a code does not need it. If you want to see it, press the eye in the field. Change it only if the site gave you a new one.
@@ -33,7 +33,7 @@ The **Note** is for you only, encrypted together with the code: for example wher
 > [!warning]
 > Before deleting a code, turn off two-step verification on that site, or make sure you have another way in: without the code you could be shut out.
 
-1. In the [[more]] menu choose [[delete]].
+1. In the [[more]] menu choose [[to-trash]].
 2. The code goes to the trash: **Moved to the trash: it stays there 30 days.** Press [[undo]] in the message to bring it back at once.
 
 ## The trash
@@ -48,4 +48,4 @@ An account keeps up to 1000 codes, the trash included.
 
 ## A code that cannot be read
 
-A card **A code that cannot be read** (“It was made with another key of the Vault”) does not open with your Vault of today. Its menu has only [[icon:trash-2|Delete]]. If they all are like that, see [Lost phone, forgotten PIN, Vault reset](help:savauthenticator/lost-access#the-vault-was-reset).
+A card **A code that cannot be read** (“It was made with another key of the Vault”) does not open with your Vault of today. Its menu has only [[to-trash]]. If they all are like that, see [Lost phone, forgotten PIN, Vault reset](help:savauthenticator/lost-access#the-vault-was-reset).

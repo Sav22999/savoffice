@@ -13,7 +13,7 @@ SavAuthenticator works in the browser of a phone or tablet, with the same accoun
 ## On a phone or tablet
 
 - The sections **Codes**, **Starred** and **Trash** are in the bar at the bottom.
-- At the top of the page there is [[new]]; next to it, the padlock of the Vault with [[lock-vault]].
+- At the top of the page there is [[new]]; [[lock-vault]] is in the menu of your picture, at the top right.
 - The [[new]] menu and the [[more]] menu of a code open from the bottom; a long press on the card opens its menu too, where the phone allows it.
 - A tap on the card copies the code: then press and hold in the field of the site and choose Paste.
 - [[scan-qr-code]] uses the back camera. If the QR code is on the screen of the phone itself, take a screenshot and use [[from-picture]].

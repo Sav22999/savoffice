@@ -133,7 +133,7 @@ const T = {
   more: ['More', 'Altro'],
   add: ['Add', 'Aggiungi'],
   edit: ['Edit', 'Modifica'],
-  delete: ['Delete', 'Elimina'],
+  delete: ['Delete', 'Elimina'], to_trash: ['Move to the trash', 'Sposta nel cestino'],
   restore: ['Restore', 'Ripristina'],
   undo: ['Undo', 'Annulla'],
   saved: ['«{name}» saved', '«{name}» salvato'],
@@ -275,8 +275,8 @@ const T = {
   cam_aim: ['Aim at the QR code: it is read by itself.', 'Inquadra il codice QR: viene letto da solo.'],
   cam_parts: ['{a} of {b} read: show the next QR code.', '{a} di {b} letti: mostra il prossimo codice QR.'],
   cam_not_code: ['This QR code holds no code of two-step verification.', 'Questo codice QR non contiene un codice di verifica in due passaggi.'],
-  cam_denied: ['The camera was not allowed: allow it in the settings of the browser, or use «From a picture».', 'La fotocamera non è stata consentita: consentila nelle impostazioni del browser, oppure usa «Da un’immagine».'],
-  cam_none: ['No camera here: use «From a picture» or «Type the key».', 'Nessuna fotocamera qui: usa «Da un’immagine» o «Inserisci la chiave».'],
+  cam_denied: ['The camera was not allowed: allow it in the settings of the browser, or use «From a picture or PDF».', 'La fotocamera non è stata consentita: consentila nelle impostazioni del browser, oppure usa «Da un’immagine o PDF».'],
+  cam_none: ['No camera here: use «From a picture or PDF» or «Type the key».', 'Nessuna fotocamera qui: usa «Da un’immagine o PDF» o «Inserisci la chiave».'],
   qr_none: ['No QR code found in the picture.', 'Nessun codice QR trovato nell’immagine.'],
   qr_of: ['QR code of {name}', 'Codice QR di {name}'],
   qr_warn: ['Whoever sees this QR code or the key can make your codes: show it only to the app you are moving the code to.', 'Chi vede questo codice QR o la chiave può generare i tuoi codici: mostralo solo all’app in cui stai spostando il codice.'],
@@ -363,6 +363,8 @@ const T = {
 };
 let lang = (() => { try { return localStorage.getItem('savauthenticator-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
+/** The locale of dates: British English, or Italian */
+export const locale = () => (lang === 'it' ? 'it-IT' : 'en-GB');
 export function setLang(l) {
   lang = l === 'it' ? 'it' : 'en';
   try { localStorage.setItem('savauthenticator-lang', lang); } catch { /* private mode */ }
@@ -378,7 +380,7 @@ export function when(iso) {
   if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
   if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
   if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }
-export const day = (iso) => (iso ? new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+export const day = (iso) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 

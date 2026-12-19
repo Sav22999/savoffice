@@ -58,7 +58,7 @@ Most sites use the starting choices: **Time (TOTP), the most common**, 6 digits,
 | **Every** | 30, 60 or 15 seconds |
 | **Counter** | HOTP only: the number it starts from |
 
-Further down there are the **Note**, for you only and encrypted with the code (for example where you keep the backup codes), and **Favourite**.
+Further down there are the **Note**, for you only and encrypted with the code (for example where you keep the backup codes), and **Starred**.
 
 > [!note]
 > Steam Guard codes usually come from another app that already knows them (Aegis, 2FAS…): imported, they already have the right kind ([Import from another app](help:savauthenticator/import)).

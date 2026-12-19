@@ -33,7 +33,7 @@ L’ordine a mano segue il tuo account: lo ritrovi su ogni dispositivo. I codici
 
 I codici che usi più spesso, sempre a portata di mano:
 
-- nel menu [[more]] di una scheda scegli [[favourite]] (oppure accendi **Preferito** quando aggiungi o modifichi un codice);
+- nel menu [[more]] di una scheda scegli [[favourite]] (oppure accendi **Preferiti** quando aggiungi o modifichi un codice);
 - sulla scheda compare una stella accanto al nome, e il codice si trova anche in **Preferiti**;
 - per toglierlo scegli [[unfavourite]].
 

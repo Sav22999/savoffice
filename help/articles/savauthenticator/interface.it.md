@@ -14,7 +14,7 @@ SavAuthenticator ha la stessa forma delle altre app di SavOffice: la barra in al
 
 - La ricerca **Cerca tra i codici**: mentre scrivi filtra le schede per nome del sito, account e nota ([Ordine, preferiti e ricerca](help:savauthenticator/order-favourites)).
 - [[apps]] apre le altre app di SavOffice ([La griglia delle app](help:savoffice/apps-grid)).
-- La tua immagine apre [[settings]], [[shortcuts]] e [[sign-out]].
+- La tua immagine apre [[settings]], [[shortcuts]], [[lock-vault]] (quando il Vault è aperto) e [[sign-out]].
 
 ## Il menu laterale
 
@@ -26,7 +26,7 @@ Quali sezioni restano fisse e in che ordine lo scegli in [[menu:Impostazioni > A
 
 ## La pagina dei codici
 
-In cima c’è il titolo della sezione e, a destra, il pulsante dell’ordine (per esempio **Nome, A–Z**) e [[lock-vault]]. Nel cestino, al posto dell’ordine, c’è [[empty-trash]].
+In cima c’è il titolo della sezione e, a destra, il pulsante dell’ordine (per esempio **Nome, A–Z**). Nel cestino, al posto dell’ordine, c’è [[empty-trash]].
 
 Sopra le schede possono comparire due avvisi:
 
@@ -37,7 +37,7 @@ Ogni codice è una scheda: premila per copiare il codice. Vedi [Usare e copiare 
 
 ## Sul telefono e sul tablet
 
-Le sezioni passano nella barra in basso: **Codici**, **Preferiti** e **Cestino**. In cima alla pagina c’è [[new]], con accanto il lucchetto del Vault e [[lock-vault]]. Il menu di [[new]] e quello [[more]] di un codice si aprono dal basso. Vedi [SavAuthenticator sul telefono, installata e offline](help:savauthenticator/phone-offline).
+Le sezioni passano nella barra in basso: **Codici**, **Preferiti** e **Cestino**. In cima alla pagina c’è [[new]]; [[lock-vault]] è nel menu della tua immagine. Il menu di [[new]] e quello [[more]] di un codice si aprono dal basso. Vedi [SavAuthenticator sul telefono, installata e offline](help:savauthenticator/phone-offline).
 
 ## Le scorciatoie da tastiera
 
