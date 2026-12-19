@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.15';
+export const VERSION = '0.5.16';
 
 export const CHANGES = [
+  {
+    v: '0.5.16', date: '2026-12-19', items: [
+      ['CET in the time pickers; Classes in short on phones; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'CET nei selettori dell\'ora; Classi in breve sul telefono; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '0.5.15', date: '2026-12-19', items: [
       ['Stars are yellow as in the rest of SavOffice', 'Le stelle sono gialle come nel resto di SavOffice'],

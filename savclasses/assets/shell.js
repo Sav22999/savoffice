@@ -13,7 +13,7 @@ import { brand, credit, go, prefs, userMenu } from './account.js';
 /** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home). */
 export const sections = () => [['all', '', 'all_classes', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['todo', 'todo', 'nav_todo', 'list-checks'],
   ['teaching', 'teaching', 'v_teaching', 'graduation-cap'], ['enrolled', 'enrolled', 'v_enrolled', 'backpack'], ['archived', 'archived', 'v_archived', 'archive']]
-  .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
+  .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), short: id === 'all' ? t('all_classes_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 
 /** The classes starred by the account (kept with its settings, prefs().starred: their cids). */
 export const isStarred = (c) => (prefs().starred || []).includes(c.cid);
@@ -50,7 +50,7 @@ export function frame(root, at, ...content) {
   // phones and tablets: the pinned sections in the bar at the bottom of SavOffice, the others under «More» (the side is left out)
   const bottom = () => {
     const defs = sections(), b = HOME ? HOME.bar('savclasses', defs) : { defs, max: 5 };
-    return window.SavOffice?.bottomNav?.({ label: t('my_classes'), current: active, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: '#/' + d.v })) }) || null;
+    return window.SavOffice?.bottomNav?.({ label: t('my_classes'), current: active, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, href: '#/' + d.v })) }) || null;
   };
   let bar = bottom();
   const page = h('div.home', h('header.htop', brand(), search ? h('div.hsearch', search) : null, h('div.spacer'), userMenu()), h('div.hbody', side, main), credit(), bar);

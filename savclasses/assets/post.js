@@ -204,9 +204,8 @@ export function postDialog(cls, kind, post = null, topics = [], done = () => {},
   // the topics already used in the class, one press away
   const topicList = ann || !topics.length ? null : h('div.prow.wrap.tchips', topics.slice(0, 12).map((x) => h('sav-chip', { size: 'sm', onclick: () => { topic.value = x; } }, x)));
   const [d0, t0] = parts(post?.due);
-  // the times in 24 hours with two digits (08:00), as the app writes them everywhere: sav-time-picker shows «9:00» with
-  // the it/en-GB locales; the en-US locale with the 24-hour cycle gives «09:00» (its words still follow the page's lang)
-  const HM = { locale: 'en-US', 'hour-cycle': '24' };
+  // the times in 24 hours with two digits (08:00), as the app writes them everywhere, whatever the page's language
+  const HM = { 'hour-cycle': '24' };
   const due = work ? stop(h('sav-date-picker', { 'sheet-on-mobile': true, label: t('due'), value: d0, clearable: true })) : null;
   const time = work ? stop(h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('due_time'), value: t0 || '', step: 5, clearable: true, placeholder: '23:59' })) : null;
   const pts = post?.points ?? (post ? null : 10);

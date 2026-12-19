@@ -358,7 +358,7 @@ const T = {
   how_2: ['Students join', 'Gli studenti entrano'], how_2_t: ['With the code or the link, and their SavOffice account.', 'Con il codice o il link, e il loro account SavOffice.'],
   how_3: ['Assign, hand in, grade', 'Assegna, consegna, valuta'], how_3_t: ['Everything in the same place, on every device.', 'Tutto nello stesso posto, su ogni dispositivo.'],
   // the home, as in SavSplits and SavSchedules: its sections, the order, the templates
-  all_classes: ['All classes', 'Tutte le classi'],
+  all_classes: ['All classes', 'Tutte le classi'], all_classes_s: ['Classes', 'Classi'],
   my_classes: ['My classes', 'Le mie classi'],
   recent: ['Recent', 'Recenti'],
   starred: ['Starred', 'Preferiti'],
