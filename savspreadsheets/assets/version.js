@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.39';
+export const VERSION = '1.1.40';
 
 export const CHANGES = [
+  {
+    v: '1.1.40', date: '2026-12-19', items: [
+      ['A CSV opened in Italian makes the sheet Foglio1 (it was Sheet1); in Number format the rounded percentage is “Percentage, rounded”, apart from the other one', 'Un CSV aperto in italiano crea il foglio Foglio1 (era Sheet1); in Formato numero la percentuale arrotondata si chiama «Percentuale, arrotondata», distinta dall’altra'],
+    ],
+  },
   {
     v: '1.1.39', date: '2026-12-19', items: [
       ['In «Insert media», a SavScores tab: the first page of a score goes in as a picture and stays linked, drawn again when the score changes there', 'In «Inserisci media», una scheda SavScores: la prima pagina di uno spartito entra come immagine e resta collegata, ridisegnata quando lo spartito cambia lì'],

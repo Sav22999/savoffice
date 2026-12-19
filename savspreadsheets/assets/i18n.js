@@ -589,7 +589,7 @@ const T = {
   nf_monthyear: ["Month and year", "Mese e anno"],
   nf_number: ["Number", "Numero"],
   nf_percent: ["Percentage", "Percentuale"],
-  nf_percent0: ["Percentage", "Percentuale"],
+  nf_percent0: ["Percentage, rounded", "Percentuale, arrotondata"],
   nf_preview: ["Example:", "Esempio:"],
   nf_scientific: ["Scientific", "Scientifico"],
   nf_text: ["Plain text", "Testo semplice"],

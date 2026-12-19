@@ -89,7 +89,7 @@ function readCsv(buf, ext) {
   const rows = parseDelimited(s, d), cells = {};
   if (rows.length > 100000) throw Object.assign(new Error('file_big'), { code: 'file_big' });
   rows.forEach((r, i) => r.slice(0, 702).forEach((v, j) => { if (v === '') return; const c = cellFrom(v[0] === '=' ? "'" + v : v, langs, 'EUR'); if (c) cells[key(i + 1, j + 1)] = c; }));
-  return { settings: { lang: 'en' }, sheets: [{ name: 'Sheet1', cells }] };
+  return { settings: { lang: 'en' }, sheets: [{ name: t('sheet_n', { n: 1 }), cells }] }; // Foglio1 in Italian
 }
 
 // ------------------------------------------------------------------ writing
