@@ -96,6 +96,8 @@ export async function homeScreen(root, view = '') {
   function menuOf(g) {
     return [['folder-open', t('open'), () => go('#/g/' + g.id)],
       g.kind === 'personal' ? null : ['link', t('copy_link'), async () => { const d = await api('splits.group', undefined, { id: g.id }); if (d.group.link) copyText(linkUrl(d.group.link), t('link_copied')); else toast(t('share_ask_owner'), 'neutral'); }],
+      // the star of the card, also from the menu (as in SavDocuments)
+      ['star' + (g.starred ? '-off' : ''), t(g.starred ? 'unstar' : 'star'), () => setStar(g, !g.starred)],
       ['download', t('save_savspl'), async () => { const d = await api('splits.group', undefined, { id: g.id }); (await import('./files.js')).saveSavspl(d); }], '-',
       g.me ? ['archive', t(g.archived ? 'unarchive' : 'archive'), async () => { await api('splits.group.archive', { id: g.id, archived: !g.archived }); toast(t(g.archived ? 'unarchived_done' : 'archived_done'), 'success'); reload(); }] : null,
       g.owner ? ['trash', t('delete_group'), async () => { if (await confirm(t('delete_group'), t('delete_group_t', { n: g.name, x: g.expenses }), t('delete_forever'))) { await api('splits.group.delete', { id: g.id }); toast(t('group_deleted'), 'success'); reload(); } }, { danger: true }] : null];
@@ -104,9 +106,11 @@ export async function homeScreen(root, view = '') {
   // the favourite button of SavComponents, as in SavDocuments and SavPresentations: the star fills when it is on
   function star(g) {
     const x = h('sav-favourite-button.starb', { icon: 'star', appearance: 'ghost', size: 'sm', label: t('starred'), pressed: !!g.starred, class: g.starred ? 'on' : '', onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() });
-    x.addEventListener('change', async (e) => { const on = !!e.detail?.pressed; g.starred = on; x.classList.toggle('on', on); try { await api('splits.group.star', { id: g.id, on }); } catch (err) { g.starred = !on; fail(err); } setTimeout(draw, 300); });
+    x.addEventListener('change', (e) => { const on = !!e.detail?.pressed; x.classList.toggle('on', on); setStar(g, on, 300); });
     return x;
   }
+  // the same for the star of the card and the entry of its menu
+  async function setStar(g, on, wait = 0) { g.starred = on; try { await api('splits.group.star', { id: g.id, on }); } catch (err) { g.starred = !on; fail(err); } setTimeout(draw, wait); }
 
   function card(g) {
     const meta = [g.kind === 'personal' ? t('personal_title') : t('n_people', { n: g.people }), g.expenses ? t('spent_total', { a: money(g.total, g.currency) }) : t('no_expenses_yet'), when(g.updated)].join(' · ');

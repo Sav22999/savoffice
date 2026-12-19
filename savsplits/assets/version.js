@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.19';
+export const VERSION = '1.4.20';
 
 export const CHANGES = [
+  {
+    v: '1.4.20', date: '2026-12-19', items: [
+      ['Star / Unstar in the ⋮ menu of a group (and with a right click)', 'Aggiungi ai preferiti / Togli dai preferiti nel menu ⋮ di un gruppo (e con il clic destro)'],
+    ],
+  },
   {
     v: '1.4.19', date: '2026-12-19', items: [
       ['«Remind by email» on a payment to make: SavSplits writes to whoever has to pay (a person with an account) what they owe and to whom, their address kept hidden; «Send who pays whom with SavMail»', '«Ricorda via email» su un pagamento da fare: SavSplits scrive a chi deve pagare (una persona con un account) quanto deve e a chi, senza mostrarne l’indirizzo; «Manda chi paga chi con SavMail»'],
