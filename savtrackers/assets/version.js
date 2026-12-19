@@ -1,7 +1,13 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.3';
+export const VERSION = '0.1.4';
 
 export const CHANGES = [
+  {
+    v: '0.1.4', date: '2026-12-19', items: [
+      ['Settings as in the other apps of SavOffice: a Trackers section (the template New starts from, the maps), With SavOffice (SavCalendar, what an item sends to the other apps, SavDrive), the sections of the home in Look', 'Impostazioni come nelle altre app di SavOffice: una sezione Tracker (il modello da cui parte Nuovo, le mappe), Con SavOffice (SavCalendar, cosa manda un elemento alle altre app, SavDrive), le sezioni della home in Aspetto'],
+      ['Fields and settings of a tracker as the settings: Fields, Look and Opening as sections on the side', 'Campi e impostazioni di un tracker come le impostazioni: Campi, Aspetto e Apertura come sezioni di lato'],
+    ],
+  },
   {
     v: '0.1.3', date: '2026-12-19', items: [
       ['The home as in the other apps of SavOffice: New and the sections on the side (All, Recent, Favourites) with two numbers, the box to start from a template, the cards with the favourite star, grid or list, sort, hidden trackers, the bar at the bottom on phones', 'La home come nelle altre app di SavOffice: Nuovo e le sezioni di lato (Tutti, Recenti, Preferiti) con due numeri, il riquadro per partire da un modello, le schede con la stella dei preferiti, griglia o elenco, ordine, tracker nascosti, la barra in basso sul telefono'],

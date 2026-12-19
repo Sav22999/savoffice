@@ -13,7 +13,8 @@ const tplName = (k) => TEMPLATE_LIST().find((x) => x[0] === k)?.[3] || t('tpl_ow
 const openBackup = () => import('./backup.js').then((m) => m.restoreDialog());
 
 /** New: a template (as in New group of SavSplits) and the name; "Create". A tracker of one's own opens on its fields. */
-export function newTrackerDialog(pre = 'trips') {
+export function newTrackerDialog(pre = '') {
+  pre = pre || prefs().tpl || 'trips';
   let pick = TEMPLATES[pre] ? pre : 'trips';
   const name = h('sav-input', { label: t('tracker_name'), maxlength: 120, autofocus: true });
   name.addEventListener('keydown', (e) => e.stopPropagation());

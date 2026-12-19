@@ -3,6 +3,8 @@ import { btn, dialog, fail, h, mobile, put, select, toast, toggle } from './ui.j
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { brand, credit, go, prefs, setPrefs, setUser, signOut, userMenu } from './account.js';
+import { sections } from './home.js';
+import { TEMPLATE_LIST } from './templates.js';
 
 const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
 
@@ -30,12 +32,25 @@ export function settingsScreen(root, want = '') {
     window.Identity ? row(window.Identity.text('two_step'), window.Identity.text('two_step_t'), small(window.Identity.text('two_step_go'), { icon: 'shield', onclick: () => window.Identity.twoStep() })) : null,
     row(t('sign_out'), t('sign_out_t'), small(t('sign_out'), { icon: 'log-out', onclick: () => signOut() })));
 
-  // ---------------------------------------------------------------- look, language, maps
+  // ---------------------------------------------------------------- trackers: the template New starts from, the maps
+  const trackers = () => section(t('g_trackers'), t('g_trackers_t'),
+    row(t('default_tpl'), t('default_tpl_t'), select(null, TEMPLATE_LIST().map(([k, , , label]) => [k, label]), p.tpl || 'trips', (v) => save({ tpl: v }), { ...md, 'aria-label': t('default_tpl') })),
+    row(t('osm'), t('osm_t'), toggle('', p.osm === true, (v) => save({ osm: v }))));
+
+  // ---------------------------------------------------------------- with the other apps of SavOffice (as in SavTasks)
+  const apps = new URL('../', location.href).href;
+  const office = () => section(t('with_office'), t('with_office_t'),
+    row('SavCalendar', t('cal_layer_t'), small(t('open_calendar'), { icon: 'external-link', href: apps + 'savcalendar/#/settings/office' })),
+    row(t('from_item'), t('from_item_t'), null),
+    row('SavDrive', t('drive_t'), small(t('open_drive'), { icon: 'external-link', href: apps + 'savdrive/' })));
+
+  // ---------------------------------------------------------------- look and language
   const look = () => {
     const theme = h('sav-theme-choice', { value: p.theme || 'auto', appearance: 'buttons', size: 'sm', 'aria-label': t('theme') });
     theme.addEventListener('change', (e) => save({ theme: e.detail?.value ?? theme.value }, true));
+    const HOME = window.SavOffice?.home; // the sections of the home: which are pinned, in which order (the others under «More sections»)
     return section(t('look_app'), null, row(t('theme'), null, theme), row(t('language'), null, select(null, [['it', 'Italiano'], ['en', 'English']], getLang(), async (v) => { setLang(v); u.lang = v; await api('auth.profile', { lang: v }).catch(fail); go('#/settings/look'); }, { ...md, 'aria-label': t('language') })),
-      row(t('osm'), t('osm_t'), toggle('', p.osm === true, (v) => save({ osm: v }))));
+      HOME ? row(HOME.text('label'), HOME.text('help'), small(HOME.text('customise'), { icon: HOME.icon(), onclick: () => HOME.dialog('savtrackers', sections()) })) : null);
   };
 
   // ---------------------------------------------------------------- data
@@ -48,7 +63,7 @@ export function settingsScreen(root, want = '') {
     row(t('open_backup'), t('open_backup_t'), small(t('open_backup'), { icon: 'archive-restore', onclick: () => import('./backup.js').then((m) => m.restoreDialog()) })),
     row(t('delete_account'), t('delete_account_short'), btn(t('delete_account'), { icon: 'trash-2', variant: 'danger', appearance: 'soft', size: 'sm', onclick: del })));
 
-  const SECTIONS = [['account', 'user', t('g_account'), account], ['look', 'palette', t('look_app'), look], ['data', 'database', t('your_data'), data]];
+  const SECTIONS = [['account', 'user', t('g_account'), account], ['trackers', 'layout-grid', t('g_trackers'), trackers], ['office', 'grip', t('with_office'), office], ['look', 'palette', t('look_app'), look], ['data', 'database', t('your_data'), data]];
   const tabs = h('sav-tabs.otabs', { placement: mobile() ? null : 'start', active: SECTIONS.some((s) => s[0] === want) ? want : 'account' }, SECTIONS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body())));
   tabs.addEventListener('sav-tab-show', (e) => history.replaceState(null, '', '#/settings/' + e.detail.name));
 

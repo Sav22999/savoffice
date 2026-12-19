@@ -3,7 +3,7 @@
  * fields (add, change, move, remove; a section with fields of its own). Saved by itself a moment after each change.
  * The type of a field never changes once made (its values would mean something else): a new field takes its place.
  */
-import { btn, colorPop, confirm, dialog, fail, h, icon, iconBtn, put, select, tile, toast, toggle } from './ui.js';
+import { btn, colorPop, confirm, dialog, fail, h, icon, iconBtn, mobile, put, select, tile, toast, toggle } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, loadTracker, setTracker } from './store.js';
 import { brand, commands, credit, go, userMenu } from './account.js';
@@ -106,10 +106,16 @@ export async function fieldsScreen(root, id) {
   drawSettings();
 
   const top = h('header.htop', brand(), h('div.spacer'), userMenu());
-  put(root, h('div.home.fieldsp', { style: `--tc:${tr.color}` }, top, h('main.smain',
+  // as the settings of the app (and of the other apps of SavOffice): one section at a time, chosen on the side
+  const sec = (title, text, ...kids) => h('div.osec', h('h2', title), text ? h('p.muted', text) : null, h('sav-card.ocard.pad', { appearance: 'outlined' }, ...kids));
+  const add = btn(t('field_add'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'solid', onclick: () => addFieldDialog(false, (nf) => { if (nf) tr.fields.push(nf); later(); drawList(); drawSettings(); }) });
+  const SECTIONS = [['fields', 'list', t('fields'), () => h('div.osec', h('div.prow', h('h2.grow', t('fields')), add), h('p.muted', t('fields_t')), h('sav-card.ocard.pad', { appearance: 'outlined' }, list))],
+    ['look', 'palette', t('tracker_look'), () => sec(t('tracker_look'), t('tracker_look_t'), look)], ['open', 'door-open', t('tracker_settings'), () => sec(t('tracker_settings'), t('tracker_settings_t'), settingsBox)]];
+  const want = new URLSearchParams(location.hash.split('?')[1] || '').get('s');
+  const tabs = h('sav-tabs.otabs', { placement: mobile() ? null : 'start', active: SECTIONS.some((x) => x[0] === want) ? want : 'fields' }, SECTIONS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body())));
+  put(root, h('div.home.setp.fieldsp', { style: `--tc:${tr.color}` }, top, h('main.smain',
     h('div.shd', btn(tr.name || t('back'), { icon: 'arrow-left', appearance: 'ghost', onclick: async () => { await (saving || (timer && save())); go(`#/t/${tr.id}`); } }), h('h1', t('edit_fields')), h('span.grow'), status),
-    h('div.fcols', h('div.stack', h('sav-card.ocard.pad', { appearance: 'outlined' }, h('h2', t('tracker_look')), look), h('sav-card.ocard.pad', { appearance: 'outlined' }, h('h2', t('tracker_settings')), settingsBox)),
-      h('sav-card.ocard.pad', { appearance: 'outlined' }, h('div.prow', h('h2.grow', t('fields')), btn(t('field_add'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'solid', onclick: () => addFieldDialog(false, (nf) => { if (nf) tr.fields.push(nf); later(); drawList(); drawSettings(); }) })), h('p.muted.small', t('fields_t')), list))), credit()));
+    h('p.muted', t('tracker_fields_t')), tabs), credit()));
   document.title = `${t('edit_fields')} – ${tr.name}`;
   commands([tr.name, [['plus', t('field_add'), () => addFieldDialog(false, (nf) => { if (nf) tr.fields.push(nf); later(); drawList(); drawSettings(); })], ['arrow-left', tr.name, `#/t/${tr.id}`]]]);
   return () => { if (timer) save(); };
