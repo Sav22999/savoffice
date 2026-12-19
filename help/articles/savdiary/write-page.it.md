@@ -18,6 +18,8 @@ Ogni pagina ha un **giorno**, un **testo** e, se vuoi, un **umore**. Tutto il re
 
 In cima alla pagina trovi il **giorno** e l’**ora**: cambiali per scrivere di un giorno passato. L’ora è facoltativa; se ci sono più pagine nello stesso giorno, l’ora le mette in ordine. Il **titolo** è facoltativo: senza titolo, nel diario si vede la prima riga del testo.
 
+![Una pagina del diario](img:savdiary/page-editor "Una pagina aperta: il giorno, l’ora, Salvata, la stella e il menu ⋮, il titolo, l’umore e il testo")
+
 ## L’umore
 
 Sotto il titolo, **Com’è stata?** offre cinque facce: Molto male, Male, Così così, Bene, Benissimo. Tocca di nuovo la faccia scelta per toglierla. Con la tastiera, frecce e Invio.

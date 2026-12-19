@@ -23,6 +23,8 @@ Scrivi un luogo, una persona o un tag e premi Invio. Mentre scrivi, SavDiary pro
 
 Nel diario puoi poi [filtrare](help:savdiary/find-filter) le pagine per luogo, persona o tag, e nelle statistiche **Persone, luoghi e altro** mostra quante volte tornano e con che umore.
 
+![Gli altri campi di una pagina](img:savdiary/more-fields "Energia, Sonno, Meteo, Luoghi con la posizione, Persone, Tag e tre foto in una pagina")
+
 ## Posizione
 
 Sotto i luoghi, **Aggiungi la mia posizione** prende le coordinate dal GPS del dispositivo. Succede solo quando premi: la prima volta il browser (o, nell’app per Android, il telefono) ti chiede il permesso. Se lo hai negato, consentilo a SavDiary nelle impostazioni del browser o del dispositivo.

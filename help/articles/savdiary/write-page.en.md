@@ -18,6 +18,8 @@ Every page has a **day**, a **text** and, if you want, a **mood**. Everything el
 
 At the top of the page you find the **day** and the **time**: change them to write about a past day. The time is optional; when a day has several pages, the time puts them in order. The **title** is optional: without one, the diary shows the first line of the text.
 
+![A page of the diary](img:savdiary/page-editor "A page open: the day, the time, Saved, the star and the ⋮ menu, the title, the mood and the text")
+
 ## The mood
 
 Under the title, **How was it?** offers five faces: Very bad, Bad, So-so, Good, Great. Press the chosen face again to take it away. With the keyboard, arrows and Enter.

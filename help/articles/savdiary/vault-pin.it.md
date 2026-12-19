@@ -16,11 +16,15 @@ Se non hai ancora un Vault, il diario dice **Prima, il tuo Vault di SavOffice** 
 2. Spunta la conferma e premi **Crea il Vault**.
 3. Conserva la **password di ripristino**: la vedi una sola volta. Copiala o salvala come file, poi premi **Fatto**.
 
+![Crea il Vault](img:savdiary/vault-create "La pagina Prima, il tuo Vault di SavOffice: la lunghezza del PIN, il PIN ripetuto, la conferma e Crea il Vault")
+
 Se la pagina dice **SavDrive non è ancora attivo**, un amministratore non ha ancora attivato il tuo account in SavDrive, dove il Vault è custodito: SavDiary si apre appena lo fa.
 
 ## Aprire il Vault
 
 Quando apri l’app, la finestra **Apri il Vault** chiede il PIN: l’ultima cifra lo apre, oppure premi [[unlock]].
+
+![Apri il Vault](img:savdiary/vault-unlock "La finestra Apri il Vault, con il PIN, Ricorda per 30 minuti, Apri senza digitare il PIN… e Ho dimenticato il PIN")
 
 - Attiva **Ricorda per 30 minuti in tutte le app** per non doverlo ridigitare nel frattempo, qui e nelle altre app che usano il Vault, anche dopo aver ricaricato la pagina. Il PIN non viene mai salvato ([come funziona](help:savdrive/vault)).
 - Per aprirlo senza digitare il PIN, con l’impronta, il volto o una passkey, premi **Configura** in [[menu:Impostazioni > Sicurezza > Impronta, volto e passkey]].

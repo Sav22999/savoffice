@@ -8,6 +8,8 @@ keywords: statistiche, grafici, umore nel tempo, media, emozioni, corpo, sonno, 
 
 Le **Statistiche** raccontano il tuo diario con numeri e grafici, calcolati nel tuo browser sulle pagine decifrate: il server non vede niente. In alto scegli il periodo: **30 giorni**, **3 mesi**, **Anno** o **Tutto**.
 
+![Le statistiche](img:savdiary/statistics "Le statistiche di 3 mesi: i numeri, Umore nel tempo ed Emozioni che sono tornate")
+
 ## I numeri
 
 - **Pagine** e **Parole** scritte nel periodo.

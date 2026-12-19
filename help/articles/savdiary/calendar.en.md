@@ -10,6 +10,8 @@ The **Calendar** shows one month at a time. Every day with a page has the face o
 
 When a day has several pages with a colour, the day is split: in halves with two colours, in thirds with three, and so on, in the order of the pages. The same holds for the year of the [statistics](help:savdiary/statistics).
 
+![The calendar](img:savdiary/calendar "The calendar of December: every day in the colour chosen for its pages, with the face of the mood; the 14th, with two pages, has two colours")
+
 ## Moving around
 
 The arrows next to the name of the month, or [[key:Alt+Left]] and [[key:Alt+Right]], go to the month before or after; **This month** brings you back to today.

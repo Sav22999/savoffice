@@ -10,6 +10,8 @@ Il **Calendario** mostra un mese alla volta. Ogni giorno con una pagina ha la fa
 
 Se un giorno ha più pagine con un colore, il giorno si divide: a metà con due colori, in terzi con tre, e così via, nell’ordine delle pagine. Lo stesso vale per l’anno delle [statistiche](help:savdiary/statistics).
 
+![Il calendario](img:savdiary/calendar "Il calendario di dicembre: ogni giorno nel colore scelto per le sue pagine, con la faccia dell’umore; il 14, con due pagine, ha due colori")
+
 ## Muoversi
 
 Le frecce accanto al nome del mese, o [[key:Alt+Left]] e [[key:Alt+Right]], passano al mese prima o dopo; **Questo mese** ti riporta a oggi.

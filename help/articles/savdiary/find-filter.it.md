@@ -26,6 +26,8 @@ Premi [[filter]] accanto al titolo **Diario** e scegli:
 
 I filtri attivi compaiono sopra le pagine: la × ne toglie uno, **Togli i filtri** li toglie tutti. Restano mentre passi al calendario e torni.
 
+![I filtri del diario](img:savdiary/filters "La finestra Filtri aperta, con Benissimo e Gratitudine scelti; sopra le pagine i filtri attivi e Togli i filtri")
+
 ## Preferiti
 
 Premi la stella in una pagina, o [[favourite]] nel menu [[more]] della sua scheda: la ritrovi in **Preferiti**.

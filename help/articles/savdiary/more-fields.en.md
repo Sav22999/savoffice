@@ -23,6 +23,8 @@ Write a place, a person or a tag and press Enter. While you type, SavDiary sugge
 
 In the diary you can then [filter](help:savdiary/find-filter) the pages by place, person or tag, and in the statistics **People, places and more** shows how often they come back and with what mood.
 
+![The other fields of a page](img:savdiary/more-fields "Energy, Sleep, Weather, Places with the location, People, Tags and three photos in a page")
+
 ## Location
 
 Under the places, **Add my location** takes the coordinates from the GPS of the device. It happens only when you press: the first time the browser (or, in the app for Android, the phone) asks for your permission. If you denied it, allow it for SavDiary in the settings of the browser or of the device.

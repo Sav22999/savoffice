@@ -8,6 +8,8 @@ keywords: backup, copia di sicurezza, ripristinare, ripristino, esportare, markd
 
 Il diario è già nel tuo account, su ogni dispositivo. Un file serve per il giorno in cui il Vault va perso, o per leggerlo altrove. Tutto è in [[menu:Impostazioni > Backup]].
 
+![Il backup](img:savdiary/settings-backup "Impostazioni › Backup, con Backup cifrato, Markdown, JSON e Ripristina un backup")
+
 ## Backup cifrato
 
 1. Premi **Crea il backup** accanto a **Backup cifrato**.

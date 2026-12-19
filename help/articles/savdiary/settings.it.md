@@ -14,6 +14,8 @@ Apri le impostazioni dal tuo avatar in alto a destra, o con [[settings]]. Valgon
 - **Settimana e calendario**: il giorno con cui inizia la settimana nel calendario (lunedì o domenica).
 - **Spazio per le foto**: quanto spazio usano le foto, su 1 GB.
 
+![Impostazioni › Diario](img:savdiary/settings-diary "Impostazioni › Diario: Campi di una pagina con i loro interruttori, Settimana e calendario, Spazio per le foto")
+
 ## Sicurezza
 
 Il [Vault](help:savdiary/vault-pin): dopo quanto si blocca da solo, il pulsante per bloccarlo ora, il PIN e la password di ripristino, impronta, volto e passkey. **Elimina le pagine che non si aprono** serve solo se il Vault è stato creato di nuovo o reimpostato: vedi [Problemi e domande](help:savdiary/troubleshooting).

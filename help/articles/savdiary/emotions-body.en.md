@@ -14,11 +14,15 @@ If you cannot find the right word, write it in **Other emotions** and press Ente
 
 In the diary the emotions show under the text of the page, and in the [statistics](help:savdiary/statistics) **Emotions that came back** says how often they came back and with what mood.
 
+![Emotions and colour of the day](img:savdiary/emotions-colour "The Emotions section, with the six families and three emotions chosen, and Colour of the day, with orange chosen")
+
 ## The body
 
 Emotions are felt in the body too: a knot in the stomach, tense shoulders, a light head. In the **Body** section press the parts of the figure where you felt something today, or choose them from the list next to it: head, throat, chest, stomach, belly, back and skin, and shoulders, arms, hands, legs and feet one by one, right or left. Choose as many as you like; the parts chosen are coloured. The figure faces you: its right side is on your left.
 
 A hand, a foot or the head, once chosen, opens its **detail** beside the figure, joined to it by a dashed line: there you can leave **Whole hand** (or **Whole foot**, **Whole head**) or choose its parts, as many as you like: thumb, index, middle, ring and little finger, palm and wrist; big toe, other toes, ball of the foot, arch, heel, ankle and top of the foot; forehead, eyes, ears, nose, mouth, chin and the back of the head. As soon as you choose a part, “Whole…” turns off; remove them all and it comes back by itself. The × closes the detail without changing anything; pressing the hand, the foot or the head in the figure again opens it, and one more press removes it. In the diary and in the filters a part counts for its hand, its foot or the head.
+
+![The body and the detail of the head](img:savdiary/body-detail "The Body section: the figure with head and throat marked, and beside it the detail of the head with forehead and eyes chosen")
 
 In the statistics the figure becomes a map: the more a part is coloured, the more often you marked it, with the average mood of those days.
 

@@ -14,6 +14,8 @@ Open the settings from your avatar at the top right, or with [[settings]]. They 
 - **Week and calendar**: the day the week starts on in the calendar (Monday or Sunday).
 - **Space for photos**: how much room the photos use, out of 1 GB.
 
+![Settings › Diary](img:savdiary/settings-diary "Settings › Diary: Fields of a page with their switches, Week and calendar, Space for photos")
+
 ## Security
 
 The [Vault](help:savdiary/vault-pin): after how long it locks by itself, the button to lock it now, the PIN and the recovery password, fingerprint, face and passkeys. **Delete the pages that cannot be opened** is only for when the Vault was made again or reset: see [Problems and questions](help:savdiary/troubleshooting).

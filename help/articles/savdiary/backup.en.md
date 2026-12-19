@@ -8,6 +8,8 @@ keywords: backup, copy, restore, bring back, export, markdown, json, download, p
 
 The diary is already in your account, on every device. A file is for the day the Vault is lost, or to read it elsewhere. Everything is in [[menu:Settings > Backup]].
 
+![The backup](img:savdiary/settings-backup "Settings › Backup, with Encrypted backup, Markdown, JSON and Bring back a backup")
+
 ## Encrypted backup
 
 1. Press **Make the backup** next to **Encrypted backup**.

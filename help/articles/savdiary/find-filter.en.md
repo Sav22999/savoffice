@@ -26,6 +26,8 @@ Press [[filter]] next to the **Diary** title and choose:
 
 The filters in use show above the pages: the × takes one away, **Clear the filters** takes them all. They stay while you go to the calendar and back.
 
+![The filters of the diary](img:savdiary/filters "The Filters window open, with Great and Gratitude chosen; above the pages the filters in use and Clear the filters")
+
 ## Favourites
 
 Press the star in a page, or [[favourite]] in the [[more]] menu of its card: you find it again in **Favourites**.

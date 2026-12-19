@@ -8,6 +8,8 @@ keywords: statistics, charts, mood over time, average, emotions, body, sleep, en
 
 The **Statistics** tell your diary with numbers and charts, worked out in your browser on the decrypted pages: the server sees nothing. At the top choose the period: **30 days**, **3 months**, **Year** or **All**.
 
+![The statistics](img:savdiary/statistics "The statistics of 3 months: the numbers, Mood over time and Emotions that came back")
+
 ## The numbers
 
 - **Pages** and **Words** written in the period.
