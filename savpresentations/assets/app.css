@@ -1822,8 +1822,14 @@ html.so-bars-grouped body.ed #app {
 
 .grid3 {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: .5rem;
+}
+
+/* a field never wider than its column (it stuck out of the panel, with no gap) */
+.grid3 > *,
+.grid2 > * {
+    min-width: 0;
 }
 
 .prow > sav-number-input {

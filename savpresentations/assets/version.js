@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.31';
+export const VERSION = '1.2.32';
 
 export const CHANGES = [
+  {
+    v: '1.2.32', date: '2026-12-19', items: [
+      ['Format › Text style: Lines, Letters and Margin fit the panel side by side (Letters stuck out of it, with no gap); the same for Position', 'Formato › Stile del testo: Righe, Lettere e Margine stanno affiancati nel pannello (Lettere ne usciva, senza spazio in mezzo); lo stesso per Posizione'],
+    ],
+  },
   {
     v: '1.2.31', date: '2026-12-19', items: [
       ['In «Insert media», a SavScores tab: the first page of a score goes in as a picture and stays linked, drawn again when the score changes there', 'In «Inserisci media», una scheda SavScores: la prima pagina di uno spartito entra come immagine e resta collegata, ridisegnata quando lo spartito cambia lì'],
