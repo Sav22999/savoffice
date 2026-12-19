@@ -1,9 +1,9 @@
 ---
 title: Group chats
-summary: Create a group of up to 64 people, add and remove people, choose the admins, rename it or leave.
+summary: Create a group of up to 64 people, add and remove people, choose the admins, run polls, rename it or leave.
 category: share
 order: 10
-keywords: group, group chat, new group, members, admin, administrator, add people, remove, rename, leave the group, 64 people
+keywords: group, group chat, poll, polls, vote, voting, new group, members, admin, administrator, add people, remove, rename, leave the group, 64 people
 ---
 
 A group is a chat with several people, up to **64** including you. In groups too every message is encrypted end to end: it is encrypted once for each member, with their key.
@@ -34,6 +34,16 @@ The admins can:
 - change the **Disappearing messages** of the group, in the **Info** panel.
 
 Every change shows as a line in the chat (**You added …**, **… removed …**, **… named the group “…”**).
+
+## Polls
+
+In a group, press [[icon:plus|Attach]] next to the box, then [[icon:vote|Poll]]. Write the **Question** and at least two **Answers** (up to 12: [[icon:list-plus|Add an answer]], or [[key:Enter]] from the last one); turn on **More than one answer may be chosen** if needed, then **Send**.
+
+- To vote, press an answer in the bubble; press it again to take the vote back. When more answers may be chosen, mark as many as you like.
+- Each answer shows how many chose it, with a bar. **See who** opens the list of who voted what: in the group votes are not secret.
+- Who made the poll may close it from the menu of the message, with [[icon:lock|Close the poll]]: from then on nobody votes and the results stay.
+
+The poll and the votes are encrypted end to end as messages: the server cannot read them.
 
 ## Names and pictures
 

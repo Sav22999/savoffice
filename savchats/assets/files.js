@@ -34,7 +34,7 @@ export const fileLabel = (f) => (!f ? '' : isVoice(f) ? t('voice_msg') + (f.dur 
 /** The words for several photos and videos sent together. */
 export const albumText = (list) => t(list.every(isImage) ? 'album_photos' : list.every(isVideo) ? 'album_videos' : 'album_media', { n: list.length });
 /** The words for the file(s) of a message, in a quote or a preview. */
-export const labelOf = (m) => (m?.album?.length > 1 ? albumText(m.album) : fileLabel(m?.file));
+export const labelOf = (m) => (m?.t === 'poll' ? '📊 ' + (m.poll?.q || '') : m?.album?.length > 1 ? albumText(m.album) : fileLabel(m?.file));
 /** An album: at most 20 photos and videos in one message (the files the server links to one message). */
 export const ALBUM = 20;
 /** How many characters the preview of photo i of an album of n may take: they travel in one message (at most ~200 000

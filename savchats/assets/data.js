@@ -243,6 +243,15 @@ export async function msgsByMid(conv, mids) {
   }
   return out;
 }
+/** A poll as it came in a message: its question, 2–12 answers {id, text}, one or more to choose (nothing if not a poll). */
+export const POLL_OPTS = 12;
+export function cleanPoll(p) {
+  if (!p || typeof p !== 'object') return null;
+  const q = String(p.q || '').trim().slice(0, 300);
+  const seen = new Set();
+  const opts = (Array.isArray(p.opts) ? p.opts : []).slice(0, POLL_OPTS).map((o) => ({ id: String(o?.id || '').slice(0, 8), text: String(o?.text || '').trim().slice(0, 100) })).filter((o) => o.id && o.text && !seen.has(o.id) && seen.add(o.id));
+  return q && opts.length >= 2 ? { q, opts, multi: !!p.multi } : null;
+}
 /** The files of a message: the ones of an album (several photos and videos sent together), or its one file. */
 export const filesOf = (m) => (m?.album?.length ? m.album : m?.file ? [m.file] : []);
 /** Messages deleted for good (for this account), with the files only they kept. */

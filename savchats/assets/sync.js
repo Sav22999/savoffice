@@ -17,7 +17,7 @@
 import { S, api, now, tell } from './store.js';
 import { isOpen, awake, uidOf } from './vault.js';
 import { openFrom, sealFor, newId, fingerprint } from './crypto.js';
-import { addMsg, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead } from './data.js';
+import { addMsg, cleanPoll, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead } from './data.js';
 import { newUid, seal } from './vault.js';
 import { t } from './i18n.js';
 
@@ -50,7 +50,7 @@ const ttlOf = (c) => (c.timer ? c.timer * 1000 : 0);
 export async function sendMsg(c, body) {
   awake();
   const at = now(), mid = newId();
-  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
+  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, poll: body.poll || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
   if (c.timer) m.exp = at + ttlOf(c);
   m.uid = await uidOf(mid);
   m.rev = 0;
@@ -62,7 +62,7 @@ export async function sendMsg(c, body) {
 }
 /** Sends (again) a message of this account. */
 export async function deliver(c, m) {
-  const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || undefined, reply: m.reply || undefined, file: m.file || undefined, album: m.album?.length ? m.album : undefined, ttl: c.timer || undefined, nick: nick() };
+  const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || (m.poll ? '📊 ' + m.poll.q : undefined), reply: m.reply || undefined, file: m.file || undefined, album: m.album?.length ? m.album : undefined, poll: m.poll ? { q: m.poll.q, opts: m.poll.opts, multi: m.poll.multi } : undefined, ttl: c.timer || undefined, nick: nick() };
   try {
     const { env, missing } = await envelopes(c, payload, { to: m.to?.length ? m.to : others(c) });
     m.st = 'sent';
@@ -253,7 +253,7 @@ async function handle(e, ctx) {
   switch (o.k) {
     case 'msg': return onMsg(c, e, o, ctx);
     case 'rcpt': return onReceipt(c, e.from, o);
-    case 'edit': case 'del': case 'react': return onChange(c, e.from, o);
+    case 'edit': case 'del': case 'react': case 'vote': case 'pollend': return onChange(c, e.from, o);
     case 'leave': return onLeave(c, e.from);
     case 'timer':
       if (c.type === 'g' && !isAdmin(c, e.from)) return;
@@ -270,6 +270,7 @@ async function onMsg(c, e, o, ctx) {
   if (findMsg(c.uid, uid)) return; // already kept (fetched twice)
   const at = Math.min(+o.at || now(), now() + 60000);
   const m = { mid: o.mid, from: e.from, at, rx: now(), t: ['text', 'file'].includes(o.t) ? o.t : 'text', text: String(o.text || '').slice(0, 20000), reply: o.reply || null, file: o.file || null, album: Array.isArray(o.album) && o.album.length > 1 ? o.album.slice(0, 20).filter((x) => x && typeof x === 'object' && x.fuid) : undefined, re: {}, uid, rev: 0 };
+  if (o.t === 'poll') { const p = cleanPoll(o.poll); if (p) { m.t = 'poll'; m.poll = p; m.votes = {}; m.text = ''; } } // a poll (its text is for an older SavChats: the question)
   if (o.ttl) m.exp = m.rx + Math.min(31536000, +o.ttl) * 1000;
   if (!c.rev) await putConv(c, { now: true });
   if (c.archived && !c.muted) { c.archived = false; putConv(c); }
@@ -299,9 +300,18 @@ async function onChange(c, from, o) {
   const m = found.get(o.mid);
   if (!m) return;
   if (o.k === 'react') { m.re = { ...(m.re || {}) }; if (o.e && [...String(o.e)].length <= 4) m.re[from] = String(o.e); else delete m.re[from]; }
-  else {
+  else if (o.k === 'vote') {
+    // a vote in a poll (still open): only answers it has, one unless more may be chosen; none takes the vote back
+    if (m.t !== 'poll' || !m.poll || m.poll.closed || m.del) return;
+    const ok = new Set(m.poll.opts.map((x) => x.id));
+    let ids = [...new Set((Array.isArray(o.ids) ? o.ids : []).map(String))].filter((x) => ok.has(x));
+    if (!m.poll.multi) ids = ids.slice(0, 1);
+    m.votes = { ...(m.votes || {}) };
+    if (ids.length) m.votes[from] = ids; else delete m.votes[from];
+  } else {
     if (m.from !== from) return; // only who wrote it may change or delete it
-    if (o.k === 'edit' && !m.del) { m.text = String(o.text || '').slice(0, 20000); m.edited = now(); }
+    if (o.k === 'pollend' && m.poll && !m.poll.closed) m.poll = { ...m.poll, closed: now() };
+    if (o.k === 'edit' && !m.del && m.t !== 'poll') { m.text = String(o.text || '').slice(0, 20000); m.edited = now(); }
     if (o.k === 'del') { const fs = filesOf(m).map((x) => x.fuid).filter(Boolean); if (fs.length) api('ch.file.unref', { uids: fs }).catch(() => {}); Object.assign(m, { del: true, text: '', file: null, album: undefined, reply: null, re: {} }); }
   }
   putMsg(c.uid, m);
@@ -413,7 +423,7 @@ function notify(notes) {
   const last = shown[shown.length - 1];
   const name = convName(last.c);
   const who = last.c.type === 'g' ? nameOf(last.m.from) + ': ' : '';
-  const body = pref('notifyText') ? who + (last.m.t === 'file' ? (last.m.album?.length > 1 ? '📷 ' + t(last.m.album.every((f) => /^image\//.test(f.mime || '')) ? 'album_photos' : 'album_media', { n: last.m.album.length }) : last.m.file?.voice ? '🎤 ' + t('voice_msg') : '📎 ' + (last.m.file?.name || t('file'))) : last.m.text) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
+  const body = pref('notifyText') ? who + (last.m.t === 'poll' ? '📊 ' + (last.m.poll?.q || '') : last.m.t === 'file' ? (last.m.album?.length > 1 ? '📷 ' + t(last.m.album.every((f) => /^image\//.test(f.mime || '')) ? 'album_photos' : 'album_media', { n: last.m.album.length }) : last.m.file?.voice ? '🎤 ' + t('voice_msg') : '📎 ' + (last.m.file?.name || t('file'))) : last.m.text) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
   try {
     const n = new Notification(pref('notifyText') ? name : 'SavChats', { body: body.slice(0, 180), tag: 'savchats-' + last.c.uid, icon: 'icons/icon-192.png', silent: true });
     n.onclick = () => { focus(); location.hash = '#/c/' + last.c.uid; n.close(); };

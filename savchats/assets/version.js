@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.10';
+export const VERSION = '0.1.11';
 
 export const CHANGES = [
+  {
+    v: '0.1.11', date: '2026-12-19', items: [
+      ['Polls in groups: «Poll» in the menu of +, a question with 2 to 12 answers, one or more to choose; encrypted as every message', 'Sondaggi nei gruppi: «Sondaggio» nel menu di +, una domanda con da 2 a 12 risposte, una o più da scegliere; cifrati come ogni messaggio'],
+      ['A vote is pressed in the bubble (pressed again, taken back): each answer shows how many chose it with a bar, and «See who» tells who voted what', 'Si vota premendo nella bolla (premendo di nuovo si ritira il voto): ogni risposta mostra quanti l’hanno scelta con una barra, e «Vedi chi» dice chi ha votato cosa'],
+      ['Who made a poll may close it from the menu of the message: nobody votes any more, the results stay', 'Chi ha fatto un sondaggio può chiuderlo dal menu del messaggio: nessuno vota più, i risultati restano'],
+    ],
+  },
   {
     v: '0.1.10', date: '2026-12-19', items: [
       ['Several photos and videos together: chosen, pasted or dropped at once, they go in one message (up to 20; more in more messages), after a window where you take some away, add others and write a caption', 'Più foto e video insieme: scelti, incollati o trascinati in una volta, partono in un solo messaggio (fino a 20; di più in più messaggi), dopo una finestra dove ne togli qualcuno, ne aggiungi altri e scrivi una didascalia'],

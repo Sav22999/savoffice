@@ -371,3 +371,32 @@ sav-empty-state .prow { margin-top: .6rem; }
 .vnav.prev { left: .6rem; } .vnav.next { right: .6rem; } .vnav:hover { background: rgb(0 0 0 / .7); } .vnav:focus-visible { outline: 2px solid #fff; }
 .vcount { position: absolute; top: .6rem; left: 50%; translate: -50% 0; padding: .15rem .6rem; border-radius: 999px; background: rgb(0 0 0 / .55); color: #fff; font-size: .8rem; font-variant-numeric: tabular-nums; }
 video.vimg { width: 100%; background: #000; }
+
+/* polls (groups): the bubble with the answers and their bars, the window of a new poll, who voted */
+.bpoll { display: grid; gap: .45rem; width: min(19rem, 68vw); padding: .1rem 0 .2rem; }
+.pq { display: flex; align-items: flex-start; gap: .45rem; } .pq sav-icon { flex: none; margin-top: .1rem; opacity: .8; } .pq b { font-weight: 700; overflow-wrap: anywhere; }
+.pkind { opacity: .72; font-size: .76rem; margin-top: -.25rem; }
+.popts { display: grid; gap: .3rem; }
+.popt { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: flex-start; gap: .55rem; padding: .35rem .2rem; border-radius: 8px; }
+.popt:hover:not([disabled]) { background: rgb(0 0 0 / .05); } .msg.me .popt:hover:not([disabled]) { background: rgb(255 255 255 / .1); }
+.popt[disabled] { cursor: default; }
+.popt:focus-visible, .pwho:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: 1px; }
+.pmark { flex: none; display: grid; place-items: center; width: 1.2rem; height: 1.2rem; margin-top: .05rem; border-radius: 50%; border: 2px solid currentColor; opacity: .55; font-size: .8rem; box-sizing: border-box; }
+.popt.multi .pmark { border-radius: 5px; }
+.popt.on .pmark { opacity: 1; background: currentColor; } .popt.on .pmark sav-icon { color: var(--theirs, var(--sav-color-surface)); }
+.msg.me .popt.on .pmark sav-icon { color: var(--mine, var(--sav-color-primary)); }
+.plbody { flex: 1; min-width: 0; display: grid; gap: .3rem; }
+.plrow { display: flex; gap: .5rem; align-items: baseline; } .ptxt { flex: 1; min-width: 0; overflow-wrap: anywhere; } .pn { flex: none; font-size: .8rem; opacity: .8; font-variant-numeric: tabular-nums; }
+.pbar { display: block; height: 5px; border-radius: 3px; background: rgb(0 0 0 / .1); overflow: hidden; } .msg.me .pbar { background: rgb(255 255 255 / .2); }
+.pbar i { display: block; height: 100%; width: calc(var(--p) * 100%); border-radius: 3px; background: currentColor; opacity: .75; transition: width .25s; }
+.pwho { all: unset; cursor: pointer; justify-self: center; font-size: .8rem; font-weight: 600; opacity: .85; padding: .15rem .5rem; border-radius: 6px; }
+.pwho[disabled] { cursor: default; font-weight: 400; opacity: .65; }
+.pnlabel { margin: .8rem 0 .35rem; font-size: .82rem; font-weight: 600; }
+.pnew { display: grid; gap: .4rem; } .pnrow { display: flex; align-items: center; gap: .3rem; } .pnrow sav-input { flex: 1; }
+.pnrm { all: unset; cursor: pointer; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 6px; color: var(--sav-color-text-muted); }
+.pnrm:hover { background: var(--sav-color-surface-2); }
+.pnadd { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; justify-self: start; padding: .35rem .5rem; border-radius: 6px; color: var(--sav-color-primary); font-size: .88rem; font-weight: 600; }
+.pnadd:hover { background: var(--sav-color-surface-2); } .pnrm:focus-visible, .pnadd:focus-visible { outline: 2px solid var(--sav-color-primary); }
+.polldlg sav-switch { margin-top: .9rem; }
+.pvoters { display: grid; gap: .8rem; } .pvhead { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
+.pvsec ul { margin: .3rem 0 0; padding-left: 1.1rem; } .pvsec p { margin: .3rem 0 0; font-size: .88rem; }

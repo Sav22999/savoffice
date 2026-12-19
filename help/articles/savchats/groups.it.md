@@ -1,9 +1,9 @@
 ---
 title: Le chat di gruppo
-summary: Crea un gruppo fino a 64 persone, aggiungi e togli persone, scegli gli amministratori, rinominalo o esci.
+summary: Crea un gruppo fino a 64 persone, aggiungi e togli persone, scegli gli amministratori, fai sondaggi, rinominalo o esci.
 category: share
 order: 10
-keywords: gruppo, chat di gruppo, nuovo gruppo, membri, amministratore, aggiungere persone, togliere, rinominare, uscire dal gruppo, 64 persone
+keywords: gruppo, chat di gruppo, sondaggio, sondaggi, votare, voto, nuovo gruppo, membri, amministratore, aggiungere persone, togliere, rinominare, uscire dal gruppo, 64 persone
 ---
 
 Un gruppo è una chat con più persone, fino a **64** compreso te. Anche nei gruppi ogni messaggio è cifrato end to end: viene cifrato una volta per ciascun membro, con la sua chiave.
@@ -34,6 +34,16 @@ Gli amministratori possono:
 - cambiare i **Messaggi a scomparsa** del gruppo, nel pannello **Info**.
 
 Ogni cambiamento compare come una riga nella chat (**Hai aggiunto …**, **… ha tolto …**, **… ha chiamato il gruppo «…»**).
+
+## I sondaggi
+
+In un gruppo, premi [[icon:plus|Allega]] accanto al riquadro, poi [[icon:vote|Sondaggio]]. Scrivi la **Domanda** e almeno due **Risposte** (fino a 12: [[icon:list-plus|Aggiungi una risposta]], oppure [[key:Enter]] dall’ultima); attiva **Si può scegliere più di una risposta** se serve, poi **Invia**.
+
+- Per votare premi una risposta nella bolla; premendola di nuovo ritiri il voto. Con più risposte possibili, ne segni quante vuoi.
+- Ogni risposta mostra quanti l’hanno scelta, con una barra. **Vedi chi** apre l’elenco di chi ha votato cosa: nel gruppo i voti non sono segreti.
+- Chi ha fatto il sondaggio può chiuderlo dal menu del messaggio, con [[icon:lock|Chiudi il sondaggio]]: da lì nessuno vota più e i risultati restano.
+
+Il sondaggio e i voti sono cifrati end to end come i messaggi: il server non li legge.
 
 ## Nomi e immagini
 
