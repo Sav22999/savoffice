@@ -201,24 +201,26 @@ export function engrave(score, opt = {}) {
     let lyrMax = {};
     for (const s of staves) for (const voice of st[s.key].voices) for (const x of voice) {
       if (x.e.d === 0) continue;
-      const c = cols.get(x.at) || { at: x.at, left: 0, right: 0, lyr: [], ch: [] };
+      const c = cols.get(x.at) || { at: x.at, left: 0, right: 0, lyr: [], ch: [], tx: [], dy: [] };
       const [l, r] = extent(x);
       c.left = Math.max(c.left, l);
       c.right = Math.max(c.right, r);
       if (x.e.lyr) x.e.lyr.forEach((t, k) => { if (t) c.lyr.push({ sk: s.key, k, w: textW(t.replace(/[-_]$/, ''), 2) + (/-$/.test(t) ? 1.2 : 0) }); });
       if (x.e.ch) c.ch.push({ sk: s.key, w: textW(prettyChord(x.e.ch), 2.1) + .8 });
+      if (x.e.tx) c.tx.push({ sk: s.key, w: textW(x.e.tx, 1.8, { i: 1 }) + .8 });
+      if (x.e.dyn) c.dy.push({ sk: s.key, w: x.e.dyn.length * 1.15 + .4 });
       cols.set(x.at, c);
       void lyrMax;
     }
     const list = [...cols.values()].sort((a, b) => a.at - b.at);
-    if (!list.length) list.push({ at: 0, left: 0, right: 0, lyr: [], ch: [], whole: true });
+    if (!list.length) list.push({ at: 0, left: 0, right: 0, lyr: [], ch: [], tx: [], dy: [], whole: true });
     const ideal = [], min = [];
     for (let i = 0; i < list.length; i++) {
       const next = list[i + 1], dt = (next ? next.at : w.len) - list[i].at;
       ideal.push(list[i].whole ? Math.max(4, spaceFor(w.len) * 1.2) : spaceFor(dt));
       min.push(next ? list[i].right + next.left + .35 : list[i].right + .8);
     }
-    // lyrics and chord symbols: one after the other on the same line need their room
+    // lyrics, chord symbols, staff texts and dynamics: one after the other on the same line need their room
     const room = (key, pad) => {
       const last = {};
       list.forEach((c, i) => {
@@ -237,6 +239,8 @@ export function engrave(score, opt = {}) {
     };
     room('lyr', 1.2);
     room('ch', .4);
+    room('tx', .4);
+    room('dy', .3);
     const lyrLead = Math.max(0, ...list[0].lyr.map((x) => x.w / 2 - 1.2));
     const lyrTail = Math.max(0, ...list.flatMap((c, i) => (i === list.length - 1 ? c.lyr.map((x) => x.w / 2) : [])));
     if (lyrTail) min[list.length - 1] = Math.max(min[list.length - 1], lyrTail + .6);
@@ -300,7 +304,7 @@ export function engrave(score, opt = {}) {
   for (const sys of systems) {
     sys.above = {}; sys.below = {}; sys.lyrics = {}; sys.chords = {};
     for (const s of staves) {
-      let hi = 4, lo = -4, verses = 0, chords = false, dyn = false, hair = false, words = false;
+      let hi = 4, lo = -4, verses = 0, chords = false, dyn = false, hair = false, words = false, ped = false;
       for (const mi2 of sys.list) {
         const pst = prepared[mi2].st[s.key];
         for (const voice of pst.voices) for (const x of voice) {
@@ -311,23 +315,31 @@ export function engrave(score, opt = {}) {
           if (x.e.lyr) verses = Math.max(verses, x.e.lyr.length);
           if (x.e.ch) chords = true;
           if (x.e.dyn) dyn = true;
+          if (x.e.tp) { if (x.up) hi = Math.max(hi, top + 12); else lo = Math.min(lo, bot - 12); } // the number of the tuplet, past the stems
           if (x.e.art?.some((a) => ['ferm', 'trill', 'mord', 'prall', 'turn', 'up', 'down', 'open', 'stop', 'marc'].includes(a))) hi = Math.max(hi, top + 9);
         }
       }
-      for (const l of lines) { const a = evAt.get(l.a); if (a && a.sk === s.key && sys.list.includes(a.mi)) { if (l.k === 'cresc' || l.k === 'dim') hair = true; if (l.k === 'ped') lo = Math.min(lo, -12); if (l.k === '8va' || l.k === 'trill') hi = Math.max(hi, 11); } }
+      for (const l of lines) { const a = evAt.get(l.a); if (a && a.sk === s.key && sys.list.includes(a.mi)) { if (l.k === 'cresc' || l.k === 'dim') hair = true; if (l.k === 'ped') ped = true; if (l.k === '8vb') lo = Math.min(lo, -13); if (l.k === '8va' || l.k === 'trill') hi = Math.max(hi, 11); } }
       // over the notes: the chord symbols, then the staff texts in a row of their own (the tempo, the rehearsal mark and the words of the measure go above all of them)
       const aboveSS = Math.max(0, (hi - 4) * .5) + (chords ? 3.2 : 0) + (words ? 3.2 : 0);
       const names = settings.nshow && s.part.ins !== 'drums' ? 2.2 : 0;
-      const belowSS = Math.max(0, (-lo - 4) * .5) + (dyn || hair ? 3 : 0) + names + verses * 2.6 + (verses ? .6 : 0);
-      const namesAt = Math.max(4 + 1.2, 4 + Math.max(0, (-lo - 4) * .5) + 1) + (dyn || hair ? 3 : 0) + 1.4;
-      sys.above[s.key] = aboveSS; sys.below[s.key] = belowSS; sys.lyrics[s.key] = { verses, at: namesAt - 1.4 + names + 2, names: namesAt }; sys.chords[s.key] = chords;
+      // under the notes: the dynamics and hairpins, then the pedal, then the names of the notes and the lyrics
+      const pedRow = ped ? 2.8 : 0;
+      const belowSS = Math.max(0, (-lo - 4) * .5) + (dyn || hair ? 3 : 0) + pedRow + names + verses * 2.6 + (verses ? .6 : 0);
+      const namesAt = Math.max(4 + 1.2, 4 + Math.max(0, (-lo - 4) * .5) + 1) + (dyn || hair ? 3 : 0) + pedRow + 1.4;
+      sys.above[s.key] = aboveSS; sys.below[s.key] = belowSS; sys.lyrics[s.key] = { verses, at: namesAt - 1.4 + names + 2, names: namesAt }; sys.chords[s.key] = chords; sys.dynRow = { ...(sys.dynRow || {}), [s.key]: dyn || hair };
       sys.lowY = { ...(sys.lowY || {}), [s.key]: 4 + Math.max(0, (-lo - 4) * .5) };
       sys.highY = { ...(sys.highY || {}), [s.key]: -Math.max(0, (hi - 4) * .5) };
     }
     // the tops of the staves inside the system
     let y = 0;
     sys.tops = {};
-    sys.extraTop = Math.max(sys.above[staves[0].key], 2) + (sys.list.some((m) => info[m].m.tempo && !info[m].m.tempo.hide || info[m].m.mark || info[m].m.text || info[m].m.volta || info[m].m.nav) ? 3.2 : 0);
+    sys.row = sys.list.some((m) => info[m].m.tempo && !info[m].m.tempo.hide || info[m].m.mark || info[m].m.text || info[m].m.nav);
+    sys.volta = sys.list.some((m) => info[m].m.volta);
+    // words or a D.C. followed by a rehearsal mark or a tempo (in the next measure, or a D.C. after words in the same one) may need a second row
+    const anchored = (m) => m && ((m.tempo && !m.tempo.hide) || m.mark), loose = (m) => m && (m.text || (m.nav && !['segno', 'coda'].includes(m.nav)));
+    sys.rows = sys.row ? (sys.list.some((mi, k) => (loose(info[mi].m) && anchored(info[sys.list[k + 1]]?.m)) || (info[mi].m.text && loose({ nav: info[mi].m.nav }))) ? 2 : 1) : 0;
+    sys.extraTop = Math.max(sys.above[staves[0].key], 2) + (sys.row || sys.volta ? 3.2 : 0) + (sys.rows === 2 ? 3.2 : 0) + (sys.row && sys.volta ? 3.4 : 0);
     staves.forEach((s, i) => {
       if (i) { const p = staves[i - 1], samePart = p.part === s.part; y += 4 + Math.max(samePart ? 3.5 : 4.5, sys.below[p.key] + sys.above[s.key] + 1); }
       sys.tops[s.key] = y;
@@ -435,6 +447,10 @@ export function engrave(score, opt = {}) {
     if (!first && w0.num > 1) text(String(w0.num), x0, top(staves[0].key) - 1.6, 1.5, { i: 1 });
 
     let mx = hx;
+    // the row of marks over the system (rehearsal marks, tempos, words, D.C.…): each starts after the one before, also across measures
+    const rowEnd = [!first && w0.num > 1 ? x0 + textW(String(w0.num), 1.5, { i: 1 }) + .6 : -Infinity, -Infinity];
+    /** The row (0 the lowest) where a block from x, w wide, fits; if none, x is moved after the lowest row. */
+    const fit = (x, w) => { for (let r = 0; r < Math.max(1, sys.rows); r++) if (x >= rowEnd[r] + .8) { rowEnd[r] = x + w; return [r, x]; } const nx = rowEnd[0] + .8; rowEnd[0] = nx + w; return [0, nx]; };
     sys.list.forEach((mi2, k) => {
       const P = prepared[mi2], w = P.w, m = w.m, start = mx;
       let cx = mx;
@@ -467,14 +483,36 @@ export function engrave(score, opt = {}) {
       for (const s of staves) drawStaff(P.st[s.key], s, mi2, xs, cx - P.lead - .8, end, top(s.key), sys);
       // above the system: tempo, rehearsal mark, words, signs, volta
       const tt = top(staves[0].key) - Math.max(2.4, sys.above[staves[0].key] + 1.4);
-      let ax = (P.cols[0] ? xs.get(P.cols[0].at) : cx);
-      if (m.mark) { const wd = textW(m.mark, 2.2, { b: 1 }) + 1; rect(start - .1, tt - 2.6, wd, .12); rect(start - .1, tt + .5, wd, .12); rect(start - .1, tt - 2.6, .12, 3.2); rect(start - .1 + wd, tt - 2.6, .12, 3.22); text(m.mark, start - .1 + wd / 2, tt - .1, 2.2, { a: 'middle', b: 1 }); ax = Math.max(ax, start + wd + .8); }
-      if (m.tempo && !m.tempo.hide && !(mi2 === 0 && false)) ax += drawTempo(m.tempo, ax, tt) + 1;
-      if (m.nav === 'segno' || m.nav === 'coda') { glyph('scripts.' + m.nav, ax, tt - 1); ax += 3; }
-      if (m.text) text(m.text, ax, tt, 1.9, { i: 1 });
-      if (m.nav && !['segno', 'coda'].includes(m.nav)) { const NAV = { fine: 'Fine', dc: 'D.C.', dcfine: 'D.C. al Fine', ds: 'D.S.', dsfine: 'D.S. al Fine', dscoda: 'D.S. al Coda', tocoda: it ? 'Al Coda' : 'To Coda' }; text(NAV[m.nav], end - .4, top(staves[0].key) - 1.4, 1.9, { a: 'end', i: 1 }); }
+      // the mark, the tempo, a segno or coda and the words of the measure make one block, from the start of the measure
+      const markW = m.mark ? textW(m.mark, 2.2, { b: 1 }) + 1 : 0, showTempo = m.tempo && !m.tempo.hide, sign = m.nav === 'segno' || m.nav === 'coda';
+      const firstX = P.cols[0] ? xs.get(P.cols[0].at) : cx;
+      const parts = [];
+      if (m.mark) parts.push(['mark', markW]);
+      if (showTempo) parts.push(['tempo', tempoW(m.tempo)]);
+      if (sign) parts.push(['sign', 2.4]);
+      if (m.text) parts.push(['text', textW(m.text, 1.9, { i: 1 })]);
+      if (parts.length) {
+        const bx0 = m.mark ? start - .1 : firstX, bw = parts.reduce((a, [, w], q) => a + w + (q ? (parts[q - 1][0] === 'mark' ? Math.max(.9, firstX - (start - .1) - markW) : 1) : 0), 0);
+        const [r, bx] = fit(bx0, bw), y = tt - r * 3.2;
+        let ax = bx;
+        parts.forEach(([kind, w], q) => {
+          if (q) ax += parts[q - 1][0] === 'mark' ? Math.max(.9, firstX - (start - .1) - markW) : 1;
+          if (kind === 'mark') { rect(ax, y - 2.6, w, .12); rect(ax, y + .5, w, .12); rect(ax, y - 2.6, .12, 3.2); rect(ax + w, y - 2.6, .12, 3.22); text(m.mark, ax + w / 2, y - .1, 2.2, { a: 'middle', b: 1 }); }
+          else if (kind === 'tempo') drawTempo(m.tempo, ax, y);
+          else if (kind === 'sign') glyph('scripts.' + m.nav, ax, y - 1);
+          else text(m.text, ax, y, 1.9, { i: 1 });
+          ax += w;
+        });
+      }
+      if (m.nav && !sign) {
+        // D.C., D.S., Fine…: at the end of the measure, in the row of marks
+        const NAV = { fine: 'Fine', dc: 'D.C.', dcfine: 'D.C. al Fine', ds: 'D.S.', dsfine: 'D.S. al Fine', dscoda: 'D.S. al Coda', tocoda: it ? 'Al Coda' : 'To Coda' }, nw = textW(NAV[m.nav], 1.9, { i: 1 });
+        const [r, nx] = fit(end - .4 - nw, nw);
+        text(NAV[m.nav], nx, tt - r * 3.2, 1.9, { i: 1 });
+      }
       if (m.volta) {
-        const vy = top(staves[0].key) - Math.max(3.2, sys.above[staves[0].key] + 2.2) - (m.tempo || m.mark ? 2.6 : 0);
+        // over the row of marks when the system has one, so the bracket never crosses a mark, a tempo or words
+        const vy = sys.row ? tt - 6 - (sys.rows === 2 ? 3.2 : 0) : top(staves[0].key) - Math.max(3.2, sys.above[staves[0].key] + 2.2);
         const prevSame = k > 0 && info[mi2 - 1]?.m.volta === m.volta, nextSame = sys.list[k + 1] !== undefined && info[mi2 + 1]?.m.volta === m.volta;
         line(start + .2, vy, end - .3, vy, .14);
         if (!prevSame) { line(start + .2, vy, start + .2, vy + 2, .14); text(m.volta, start + .6, vy + 1.9, 1.7); }
@@ -512,7 +550,11 @@ export function engrave(score, opt = {}) {
         for (const [, z] of placed) if (z.sys === p.sys && z.sk === p.sk && z.x > x1 && z.x < x2) { const lim = above ? z.topY - .8 : z.botY + .8, base = ya + ((yb - ya) * (z.x - x1)) / Math.max(1, x2 - x1); if (above && lim < base - h) h = Math.min(4, base - lim); if (!above && lim > base + h) h = Math.min(4, lim - base); }
         curve(x1, ya, x2, yb, above ? -h : h, .2);
       } else if (l.k === 'cresc' || l.k === 'dim') {
-        const yy = Math.max(T + 4 + 2.4, (sysq.lowY?.[p.sk] ?? 4) + T + 1.6) + 0.4, x1 = s0 ? p.x : p.x, x2 = s1 ? q.x + q.headW : q.x, o = .55;
+        // next to a dynamic at either end, not over it
+        const dw = (d) => (d ? d.length * 1.15 : 0);
+        const yy = Math.max(T + 4 + 2.4, (sysq.lowY?.[p.sk] ?? 4) + T + 1.6) + 0.4, o = .55;
+        let x1 = s0 && p.dyn ? p.x + p.headW / 2 + dw(p.dyn) / 2 + .5 : p.x, x2 = s1 ? (q.dyn && q !== p ? q.x + q.headW / 2 - dw(q.dyn) / 2 - .5 : q.x + q.headW) : q.x;
+        if (x2 - x1 < 2) x2 = x1 + 2;
         const open = l.k === 'cresc' ? [s0 ? 0 : o * .5, s1 ? o : o * .5] : [s0 ? o : o * .5, s1 ? 0 : o * .5];
         line(x1, yy - open[0], x2, yy - open[1], .13); line(x1, yy + open[0], x2, yy + open[1], .13);
       } else if (l.k === '8va' || l.k === '8vb') {
@@ -522,7 +564,8 @@ export function engrave(score, opt = {}) {
         line(xs2, yy - .9 + (up ? 0 : 0), x2, yy - .9, .12, '.5 .4');
         if (s1) line(x2, yy - .9, x2, yy + (up ? .4 : -2.2), .12);
       } else if (l.k === 'ped') {
-        const yy = Math.max(T + 4 + 3.6, (sysq.lowY?.[p.sk] ?? 4) + T + 3), x2 = s1 ? q.x + q.headW : q.x;
+        // a row of its own, under the dynamics and the hairpins
+        const yy = Math.max(T + 4 + 2.6, (sysq.lowY?.[p.sk] ?? 4) + T + 1.8) + .5 + (sysq.dynRow?.[p.sk] ? 2.8 : 0), x2 = s1 ? q.x + q.headW : q.x;
         if (s0) glyph('pedal.Ped', p.x - .6, yy);
         if (s1) glyph('pedal.*', x2, yy);
       } else if (l.k === 'trill') {
@@ -561,6 +604,10 @@ export function engrave(score, opt = {}) {
     if (sym === 'c' || sym === 'cut') { glyph(sym === 'c' ? 'timesig.C44' : 'timesig.C22', x, t + 2); return; }
     const w = tsWidth(ts, '');
     for (const [txt, yy] of [[String(ts[0]), t + 2], [String(ts[1]), t + 4]]) { const ww = glyphTextW(txt); glyphText(txt, x + (w - ww) / 2, yy); }
+  }
+  function tempoW(tp) {
+    const s = .7, head = tp.bu === 1 ? 'noteheads.s0' : tp.bu === 2 ? 'noteheads.s1' : 'noteheads.s2';
+    return (tp.text ? textW(tp.text, 2, { b: 1 }) + .8 : 0) + gw(head) * s + (tp.bu >= 8 ? .7 : .2) + (tp.dot ? .5 : 0) + .3 + textW('= ' + tp.bpm, 2);
   }
   function drawTempo(tp, x, y2) {
     let cx = x;
@@ -617,7 +664,7 @@ export function engrave(score, opt = {}) {
             if (e.hid) ops[ops.length - 1].ghost = 1;
           }
           at.set(e.id, { page: pageIndex, x: ex, y0: sys.y - 1, y1: sys.y + sys.height + 1 });
-          placed.set(e.id, { x: ex, y: T, up: true, stemEnd: T, headW: 1.3, sys: systems.indexOf(sys), sk, topY: T, botY: T + 4, mi: mi2 });
+          placed.set(e.id, { x: ex, y: T, up: true, stemEnd: T, headW: 1.3, sys: systems.indexOf(sys), sk, topY: T, botY: T + 4, mi: mi2, dyn: e.dyn });
           drawMarks(x, ex, T, sk, sys, ref, 1.3, T, T + 4, true);
           ops.push({ k: 'c' });
           continue;
@@ -659,7 +706,7 @@ export function engrave(score, opt = {}) {
         }
         const ys = x.pos.map(yOf), topY = Math.min(...ys, stemEnd ?? Infinity) , botY = Math.max(...ys, stemEnd ?? -Infinity);
         at.set(e.id, { page: pageIndex, x: ex, y0: sys.y - 1, y1: sys.y + sys.height + 1 });
-        placed.set(e.id, { x: ex, y: T, up: x.up, stemEnd: stemEnd ?? (x.up ? Math.min(...ys) : Math.max(...ys)), headW: hw, sys: systems.indexOf(sys), sk, topY: Math.min(...ys), botY: Math.max(...ys), mi: mi2, ys, pos: x.pos, n: e.n });
+        placed.set(e.id, { x: ex, y: T, up: x.up, stemEnd: stemEnd ?? (x.up ? Math.min(...ys) : Math.max(...ys)), headW: hw, sys: systems.indexOf(sys), sk, topY: Math.min(...ys), botY: Math.max(...ys), mi: mi2, ys, pos: x.pos, n: e.n, dyn: e.dyn });
         drawMarks(x, ex, T, sk, sys, ref, hw, topY, botY, false, stemEnd, stemX);
         ops.push({ k: 'c' });
       }

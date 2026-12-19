@@ -1,7 +1,14 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.7';
+export const VERSION = '1.0.8';
 
 export const CHANGES = [
+  {
+    v: '1.0.8', date: '2026-12-19', items: [
+      ['Nothing overlaps over the staff: rehearsal marks and tempos stay at their measure, words and D.C., D.S., Fine go after them or one row higher, voltas go above all of them, and the measure number at the start of a line is left free', 'Sopra il pentagramma niente si sovrappone più: lettere di chiamata e andamenti restano alla loro battuta, testi e D.C., D.S., Fine vanno dopo o una riga più su, le volte stanno sopra tutto, e il numero di battuta a inizio riga resta libero'],
+      ['Nothing overlaps under the staff: the pedal has a row of its own under the dynamics, a hairpin starts and ends next to a dynamic, the 8vb line stays above the dynamics and the lyrics', 'Sotto il pentagramma niente si sovrappone più: il pedale ha una riga sua sotto le dinamiche, una forcella inizia e finisce accanto a una dinamica, la linea 8vb resta sopra dinamiche e testo'],
+      ['Staff texts and dynamics on notes close together get the room they need, like lyrics and chord symbols; the number of a triplet no longer touches the chord symbols', 'Testi sul pentagramma e dinamiche su note vicine hanno lo spazio che serve, come il testo e le sigle degli accordi; il numero di una terzina non tocca più le sigle'],
+    ],
+  },
   {
     v: '1.0.7', date: '2026-12-19', items: [
       ['The staff text has a row of its own, above the notes and the chord symbols: it no longer covers the tempo, the rehearsal mark or the words of the measure, which move up above it', 'Il testo sul pentagramma ha una riga sua, sopra le note e le sigle degli accordi: non copre più l’andamento, la lettera di chiamata o il testo sopra la battuta, che salgono sopra di lui'],
