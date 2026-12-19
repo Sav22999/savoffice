@@ -25,18 +25,22 @@ export const KINDS = {
     blank: (title) => ({ format: 'savnot', version: 1, app: 'SavNotebooks', exported: new Date().toISOString(), title, settings: {}, sheets: [{ id: id(), items: [] }] }) },
   savdia: { app: 'savdiagrams', name: 'SavDiagrams', k: 'k_dia', mime: 'application/vnd.savdiagrams.diagram+zip', file: 'diagram.json',
     blank: (title) => ({ format: 'savdia', version: 1, app: 'SavDiagrams', exported: new Date().toISOString(), title, settings: {}, items: [] }) },
+  savsco: { app: 'savscores', name: 'SavScores', k: 'k_sco', mime: 'application/vnd.savscores.score+zip', file: 'score.json',
+    // a piano score of eight empty measures in 4/4, C major, 100 to the quarter (SavScores cleans and completes it)
+    blank: (title) => ({ format: 'savsco', version: 1, app: 'SavScores', exported: new Date().toISOString(), title, settings: { parts: [{ id: 'p1', ins: 'piano', staves: [{ clef: 'G' }, { clef: 'F' }] }] },
+      items: Array.from({ length: 8 }, (_, i) => ({ id: 'm' + id(), t: 'm', ...(i ? {} : { ts: [4, 4], key: 0, tempo: { bpm: 100, bu: 4 } }), ...(i === 7 ? { bl: 'final' } : {}), s: { 'p1.0': [[{ id: 'e' + id(), d: 0, r: 1 }]], 'p1.1': [[{ id: 'e' + id(), d: 0, r: 1 }]] } })) }) },
 };
 
 /** The app of a file name (any kind of SavOffice, also the ones SavDrive cannot create), or null. */
-export const APPS = { savdoc: 'savdocuments', savspr: 'savspreadsheets', savpre: 'savpresentations', savboo: 'savbooks', savwhi: 'savwhiteboard', savnot: 'savnotes', savdia: 'savdiagrams', savfor: 'savforms', savtas: 'savtasks', savcal: 'savcalendar', savsch: 'savschedules', savnew: 'savnewsletters', savspl: 'savsplits', savinv: 'savinvites', savcha: 'savchats', savcla: 'savclasses', savtra: 'savtrackers', savcon: 'savcontacts', savrea: 'savreads', savpdf: 'savpdfs' };
-export const NAMES = { savdocuments: 'SavDocuments', savspreadsheets: 'SavSpreadsheets', savpresentations: 'SavPresentations', savbooks: 'SavBooks', savwhiteboard: 'SavWhiteboard', savnotes: 'SavNotebooks', savdiagrams: 'SavDiagrams', savforms: 'SavForms', savtasks: 'SavTasks', savcalendar: 'SavCalendar', savschedules: 'SavSchedules', savnewsletters: 'SavNewsletters', savsplits: 'SavSplits', savinvites: 'SavInvites', savchats: 'SavChats', savclasses: 'SavClasses', savtrackers: 'SavTrackers', savcontacts: 'SavContacts', savreads: 'SavReads', savpdfs: 'SavPdfs' };
+export const APPS = { savdoc: 'savdocuments', savspr: 'savspreadsheets', savpre: 'savpresentations', savboo: 'savbooks', savwhi: 'savwhiteboard', savnot: 'savnotes', savdia: 'savdiagrams', savsco: 'savscores', savfor: 'savforms', savtas: 'savtasks', savcal: 'savcalendar', savsch: 'savschedules', savnew: 'savnewsletters', savspl: 'savsplits', savinv: 'savinvites', savcha: 'savchats', savcla: 'savclasses', savtra: 'savtrackers', savcon: 'savcontacts', savrea: 'savreads', savpdf: 'savpdfs' };
+export const NAMES = { savdocuments: 'SavDocuments', savspreadsheets: 'SavSpreadsheets', savpresentations: 'SavPresentations', savbooks: 'SavBooks', savwhiteboard: 'SavWhiteboard', savnotes: 'SavNotebooks', savdiagrams: 'SavDiagrams', savscores: 'SavScores', savforms: 'SavForms', savtasks: 'SavTasks', savcalendar: 'SavCalendar', savschedules: 'SavSchedules', savnewsletters: 'SavNewsletters', savsplits: 'SavSplits', savinvites: 'SavInvites', savchats: 'SavChats', savclasses: 'SavClasses', savtrackers: 'SavTrackers', savcontacts: 'SavContacts', savreads: 'SavReads', savpdfs: 'SavPdfs' };
 export const appOf = (name) => APPS[(/\.([a-z]+)$/i.exec(name || '')?.[1] || '').toLowerCase()] || null;
 /**
  * The files of other formats an app of SavOffice opens and edits (an .xlsx in SavSpreadsheets): «Open in …» opens them
  * there too, and the app saves them back in their own format when it can write it (assets/savoffice/savoffice.js).
  */
 export const EDITS = { xlsx: 'savspreadsheets', xlsm: 'savspreadsheets', xls: 'savspreadsheets', ods: 'savspreadsheets', csv: 'savspreadsheets', tsv: 'savspreadsheets',
-  docx: 'savdocuments', doc: 'savdocuments', odt: 'savdocuments', rtf: 'savdocuments', epub: 'savbooks', fb2: 'savbooks', pptx: 'savpresentations', ppt: 'savpresentations', odp: 'savpresentations', drawio: 'savdiagrams',
+  docx: 'savdocuments', doc: 'savdocuments', odt: 'savdocuments', rtf: 'savdocuments', epub: 'savbooks', fb2: 'savbooks', pptx: 'savpresentations', ppt: 'savpresentations', odp: 'savpresentations', drawio: 'savdiagrams', musicxml: 'savscores', mxl: 'savscores',
   ics: 'savcalendar', ical: 'savcalendar' };
 /** Files an app can also open and save back, offered only in the menu (a text file is not a list of SavTasks by itself). */
 export const ALSO = { md: 'savtasks', markdown: 'savtasks', txt: 'savtasks' };

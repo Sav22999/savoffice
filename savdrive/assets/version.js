@@ -8,6 +8,11 @@ export const CHANGES = [
     ],
   },
   {
+    v: '1.2.52', date: '2026-12-19', items: [
+      ['New: a score of SavScores (.savsco), made here and opened there, with its first page as the picture of its card; MusicXML files (.musicxml, .mxl) open in SavScores too, and the scores have their folder in My drive', 'Novità: uno spartito di SavScores (.savsco), creato qui e aperto lì, con la prima pagina come immagine della scheda; anche i file MusicXML (.musicxml, .mxl) si aprono in SavScores, e gli spartiti hanno la loro cartella in Il mio drive'],
+    ],
+  },
+  {
     v: '1.2.51', date: '2026-12-19', items: [
       ['.savtra files (backups of SavTrackers, with their photos) open in SavTrackers, where they become a new tracker', 'I file .savtra (backup di SavTrackers, con le foto) si aprono in SavTrackers, dove diventano un nuovo tracker'],
     ],

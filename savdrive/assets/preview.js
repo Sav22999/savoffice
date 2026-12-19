@@ -186,10 +186,15 @@ async function appView(x) {
     if (!b?.thumb || !/^data:image\//.test(b.thumb)) return null;
     return h('div.oview.oboard', { style: `background:${/^#[0-9a-f]{3,8}$/i.test(b.bg || '') ? b.bg : '#fff'}` }, h('img', { src: b.thumb, alt: '', loading: 'lazy' }));
   }
+  if (app === 'savscores') {
+    const home = await appHome(app, 'sc.init'), b = (home?.scores || []).find((y) => y.id === id);
+    if (!b?.thumb || !/^data:image\//.test(b.thumb)) return null;
+    return h('div.oview.oboard', { style: 'background:#fff' }, h('img', { src: b.thumb, alt: '', loading: 'lazy', style: 'object-position:top' }));
+  }
   return null;
 }
 /** The small picture of an item of an app, when it comes into view. */
-export const APP_PREVIEW = ['savdocuments', 'savbooks', 'savspreadsheets', 'savpresentations', 'savwhiteboard', 'savdiagrams'];
+export const APP_PREVIEW = ['savdocuments', 'savbooks', 'savspreadsheets', 'savpresentations', 'savwhiteboard', 'savdiagrams', 'savscores'];
 export function lazyApp(holder, x) {
   holder.__fill = async () => { try { const v = await appView(x); if (v) { holder.replaceChildren(v); holder.classList.add('filled'); } } catch (e) { console.warn('SavDrive: no picture from', x.office.app, e); } };
   if (io) io.observe(holder); else holder.__fill();

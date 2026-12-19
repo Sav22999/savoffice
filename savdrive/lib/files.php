@@ -20,6 +20,7 @@ const SAVOFFICE = [
     'savwhi' => ['savwhiteboard', 'application/vnd.savwhiteboard.board+zip'],
     'savnot' => ['savnotes', 'application/vnd.savnotes.notebook+zip'],
     'savdia' => ['savdiagrams', 'application/vnd.savdiagrams.diagram+zip'],
+    'savsco' => ['savscores', 'application/vnd.savscores.score+zip'],
     'savfor' => ['savforms', 'application/vnd.savforms.form+json'],
     'savtas' => ['savtasks', 'application/vnd.savtasks.list+json'],
     'savcal' => ['savcalendar', 'application/vnd.savcalendar.calendar+json'],
@@ -382,7 +383,7 @@ function out_node(array $n, array $extra = []): array
 function office_uids(int $uid, string $ids, bool $alive): array
 {
     // and the PDFs: SavPdfs finds its own by their file of SavDrive (pdf.trash with drives)
-    $ext = implode(' OR ', array_map(fn($x) => "name LIKE '%.$x'", ['savdoc', 'savspr', 'savpre', 'savboo', 'savwhi', 'savnot', 'savdia', 'pdf']));
+    $ext = implode(' OR ', array_map(fn($x) => "name LIKE '%.$x'", ['savdoc', 'savspr', 'savpre', 'savboo', 'savwhi', 'savnot', 'savdia', 'savsco', 'pdf']));
     $st = db()->prepare('SELECT uid FROM ' . t('nodes') . " WHERE user_id = ? AND id IN ($ids) AND kind = 'file' AND trashed_at IS " . ($alive ? 'NULL' : 'NOT NULL') . " AND ($ext) LIMIT 2000");
     $st->execute([$uid]);
     return $st->fetchAll(PDO::FETCH_COLUMN);
