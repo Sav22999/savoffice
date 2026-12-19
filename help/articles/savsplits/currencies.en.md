@@ -15,6 +15,8 @@ Every group has its own **currency**: all balances and totals are in that curren
 3. If you like, type the rate yourself (for example your card’s). **ECB rate** puts the ECB one back.
 4. Press [[add]].
 
+![An expense in another currency](img:savsplits/other-currency "An expense in Norwegian kroner, with the ECB rate and the amount in euro")
+
 The expense remembers its rate: in the list it shows the original amount and, below, the one in the currency of the group.
 
 If there is no rate for that currency, **No rate available: write it.** shows.

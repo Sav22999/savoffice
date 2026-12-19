@@ -16,6 +16,8 @@ Nella scheda **Persone** ogni persona ha il suo nome e alcuni segni:
 - **Scrittura** o **Sola lettura**, se è collegata a un account;
 - la sua quota, se non è 1, i millesimi delle tabelle e **come pagarla**, se l’ha scritto.
 
+![La scheda Persone](img:savsplits/people-tab "Le persone del gruppo con i loro segni: tu, Scrittura, la quota e come pagarle")
+
 ## Aggiungere una persona
 
 1. Premi [[icon:user-plus|Aggiungi persona]].

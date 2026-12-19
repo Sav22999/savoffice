@@ -24,6 +24,8 @@ In the window of an expense, under **For whom**, **How to split** chooses how th
 - **All** ticks everyone, **None** unticks them all.
 - Next to each name their part shows, as it will be saved.
 
+![An expense split by shares](img:savsplits/split-shares "By shares: whoever has 2 pays twice as much, and each name shows its part")
+
 When you change the way, the people chosen stay the same.
 
 ## When the numbers do not add up

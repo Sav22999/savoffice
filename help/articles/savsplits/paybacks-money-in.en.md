@@ -17,6 +17,8 @@ A payback is money one person gives to another: for example Mark gives €20 bac
 3. Type the **Amount** and the **Day**.
 4. Press [[add]].
 
+![A payback](img:savsplits/payback "Payback: who gives the money, who gets it, the amount and the day")
+
 In the list the payback shows as “Mark → Anna”.
 
 The simplest way, when you settle up, is **Mark as paid** in **To settle up**: it makes the payback by itself. See [Balances and settling up](help:savsplits/balances-settle-up).

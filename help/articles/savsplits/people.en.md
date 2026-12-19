@@ -16,6 +16,8 @@ In the **People** tab each person has their name and a few marks:
 - **Write** or **Read only**, if they are linked to an account;
 - their share, if it is not 1, the thousandths of the tables and **how to pay them**, if they wrote it.
 
+![The People tab](img:savsplits/people-tab "The people of the group with their marks: you, Write, the share and how to pay them")
+
 ## Add a person
 
 1. Press [[icon:user-plus|Add a person]].

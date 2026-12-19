@@ -16,6 +16,8 @@ An expense that always comes back the same (the rent, a bill, a condominium inst
 
 Below the field **Next copy:** shows with the date. In the list the expense shows [[repeat]] and how often it repeats; its copies show just [[repeat]].
 
+![An expense that repeats](img:savsplits/repeat-field "The rent repeating every month, with the date of the next copy")
+
 ## How the copies arrive
 
 A copy adds itself on each date, when someone opens the group: if nobody opens it for two months, all the missing copies arrive at the next opening, each with its own day.

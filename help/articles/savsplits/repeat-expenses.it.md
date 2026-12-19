@@ -16,6 +16,8 @@ Una spesa che torna sempre uguale (l’affitto, una bolletta, una rata del condo
 
 Sotto il campo compare **Prossima copia:** con la data. Nell’elenco la spesa mostra [[repeat]] e quanto spesso si ripete; le sue copie hanno solo [[repeat]].
 
+![Una spesa che si ripete](img:savsplits/repeat-field "L’affitto che si ripete ogni mese, con la data della prossima copia")
+
 ## Come arrivano le copie
 
 Una copia si aggiunge da sola a ogni scadenza, quando qualcuno apre il gruppo: se nessuno lo apre per due mesi, alla prossima apertura arrivano tutte le copie mancanti, ognuna con il suo giorno.

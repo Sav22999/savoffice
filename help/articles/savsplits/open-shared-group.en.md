@@ -14,6 +14,8 @@ Someone sent you the link of a SavSplits group? Open it: you see the expenses an
 2. **Who are you?** shows: choose your name among the people, or **Just looking**. If the link lets you write and you are not there, type your name in **Not in the list? Add yourself**.
 3. Press **OK**.
 
+![The Who are you? window](img:savsplits/who-are-you "Whoever opens the link picks their name, or Just looking")
+
 This way the expenses and balances speak about you (**you lent**, **you owe**). The choice stays in this browser; change it with **Change** in the box at the top.
 
 The box also says what you can do: **You can look at expenses and balances.** or **You can add expenses too.**

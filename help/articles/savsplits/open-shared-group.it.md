@@ -14,6 +14,8 @@ Qualcuno ti ha mandato il link di un gruppo di SavSplits? Aprilo: vedi spese e s
 2. Compare **Chi sei?**: scegli il tuo nome tra le persone, oppure **Sto solo guardando**. Se il link permette di scrivere e non ci sei, scrivi il tuo nome in **Non sei nella lista? Aggiungiti**.
 3. Premi **OK**.
 
+![La finestra Chi sei?](img:savsplits/who-are-you "Chi apre il link sceglie il suo nome, oppure Sto solo guardando")
+
 Così spese e saldi parlano di te (**hai prestato**, **devi**). La scelta resta in questo browser; la cambi con **Cambia** nel riquadro in alto.
 
 Il riquadro dice anche cosa puoi fare: **Puoi vedere spese e saldi.** oppure **Puoi anche aggiungere spese.**

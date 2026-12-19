@@ -17,6 +17,8 @@ Un rimborso è denaro che una persona dà a un’altra: per esempio Marco restit
 3. Scrivi l’**Importo** e il **Giorno**.
 4. Premi [[add]].
 
+![Un rimborso](img:savsplits/payback "Rimborso: chi dà i soldi, chi li riceve, l’importo e il giorno")
+
 Nell’elenco il rimborso compare come «Marco → Anna».
 
 Il modo più semplice, quando pareggiate, è **Segna come pagato** in **Per pareggiare**: crea il rimborso da solo. Vedi [Saldi e pareggiare](help:savsplits/balances-settle-up).

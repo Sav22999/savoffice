@@ -15,6 +15,8 @@ Ogni gruppo ha la sua **valuta**: tutti i saldi e i totali sono in quella valuta
 3. Se vuoi, scrivi tu il cambio (per esempio quello della tua carta). **Cambio BCE** rimette quello della BCE.
 4. Premi [[add]].
 
+![Una spesa in un’altra valuta](img:savsplits/other-currency "Una spesa in corone norvegesi, con il cambio della BCE e l’importo in euro")
+
 La spesa ricorda il suo cambio: nell’elenco mostra l’importo originale e, sotto, quello nella valuta del gruppo.
 
 Se per quella valuta non c’è un cambio, compare **Nessun cambio disponibile: scrivilo tu.**

@@ -24,6 +24,8 @@ Nella finestra di una spesa, sotto **Per chi**, **Come dividere** sceglie come s
 - **Tutti** le spunta tutte, **Nessuno** le toglie.
 - Accanto a ogni nome compare la sua parte, come verrà salvata.
 
+![Una spesa divisa per quote](img:savsplits/split-shares "Per quote: chi ha 2 paga il doppio, e accanto a ogni nome la sua parte")
+
 Quando cambi modo, le persone scelte restano le stesse.
 
 ## Quando i conti non tornano
