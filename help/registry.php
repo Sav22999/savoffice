@@ -107,7 +107,7 @@ return [
     'formula' => ['sigma', 'Formula', 'Formula'],
     'function' => ['square-function', 'Function', 'Funzione'],
     'toc' => ['list-tree', 'Table of contents', 'Sommario'],
-    'outline' => ['list-tree', 'Outline', 'Struttura'],
+    'outline' => ['panel-left', 'Outline', 'Struttura'],
     'footnote' => ['footprints', 'Footnote', 'Nota'],
     'page-break' => ['page-break', 'Page break', 'Interruzione di pagina'],
     'columns' => ['columns-2', 'Columns', 'Colonne'],

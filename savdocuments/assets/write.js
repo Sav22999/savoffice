@@ -83,7 +83,7 @@ export async function openWriter(root, pid, opt = {}) {
   const T2 = { undo: editable ? undoB : null, redo: editable ? redoB : null, people, share: shareB, download: mobile() || lim.noDownload ? null : downB, palette: mobile() ? null : ((b) => { b.dataset.soPalette = ''; return b; })(iconBtn('command', t('palette_l'), () => W.palette.show(), { kbd: 'Mod+J', size: 'md' })) /* data-so-palette: the ⌘ next to the apps of SavOffice stays hidden */ };
   const top = h('header.etop');
   const note = editable ? null : h('sav-alert.robar', { variant: data.doc.review ? 'warning' : 'neutral', noicon: true }, data.doc.review ? t('a_review_bar') : data.doc.role === 'commenter' ? t('can_comment') : t('read_only'));
-  const SB = { side: iconBtn('list-tree', t('outline'), () => toggleLeft(), { place: 'top' }), pages: pageB, words: wordB, ovr: editable ? ovrB : null, focus: editable ? iconBtn('maximize', t('focus'), () => focusMode(), { place: 'top' }) : null, fit: iconBtn('fullscreen', t('fit'), () => setZoom('fit'), { place: 'top' }), zoom: zoomEl };
+  const SB = { side: iconBtn('panel-left', t('outline'), () => toggleLeft(), { place: 'top' }), pages: pageB, words: wordB, ovr: editable ? ovrB : null, focus: editable ? iconBtn('maximize', t('focus'), () => focusMode(), { place: 'top' }) : null, fit: iconBtn('fullscreen', t('fit'), () => setZoom('fit'), { place: 'top' }), zoom: zoomEl };
   const bottom = h('div.ebottom');
   /** A bar as each person chose it (⋮ → Customise the bars, kept with the account): its list, in order, with '|' a separator,
    *  '_' a fixed space and '~' an adaptive one (SavOffice.bars); what it has at first when nothing was chosen. */
@@ -96,7 +96,7 @@ export async function openWriter(root, pid, opt = {}) {
   const TITLE_DEF = ['undo', 'redo', 'insbar', '~', 'people', 'share', 'download', 'palette'];
   /** The title bar: the logo and the title first, ⋮ and the account last (always); between them the list, in its order. */
   function layoutTitle() { put(top, homeA, etitle, barList('title', TITLE_DEF, TITLE_ITEMS()).map((k) => barEl(k, T2)), menuB, accountEl); }
-  const STATUS_ITEMS = () => [['side', 'list-tree', t('outline')], ['pages', 'file', t('bar_pages')], ['words', 'whole-word', t('bar_words')], ['ovr', 'text-cursor-input', t('bar_ovr')], ['focus', 'maximize', t('focus')], ['fit', 'fullscreen', t('fit')], ['zoom', 'zoom-in', t('bar_zoom')]].filter(([k]) => SB[k]);
+  const STATUS_ITEMS = () => [['side', 'panel-left', t('outline')], ['pages', 'file', t('bar_pages')], ['words', 'whole-word', t('bar_words')], ['ovr', 'text-cursor-input', t('bar_ovr')], ['focus', 'maximize', t('focus')], ['fit', 'fullscreen', t('fit')], ['zoom', 'zoom-in', t('bar_zoom')]].filter(([k]) => SB[k]);
   const STATUS_DEF = ['side', 'pages', 'words', 'ovr', '~', 'focus', 'fit', 'zoom'];
   function layoutStatus() { put(bottom, barList('status', STATUS_DEF, STATUS_ITEMS()).map((k) => barEl(k, SB))); }
   layoutTitle();
@@ -680,6 +680,7 @@ export async function openWriter(root, pid, opt = {}) {
   function toggleLeft() { leftOn = !leftOn; frame.classList.toggle('left-open', leftOn); if (!mobile()) setPrefs({ outline: leftOn }).catch(() => {}); drawLeft(); setTimeout(() => (W.fit ? setZoom('fit', true) : ed.later()), 60); }
   function drawLeft() {
     frame.classList.toggle('left-open', leftOn);
+    SB.side?.on?.(leftOn); // lit while the panel is open, as in the other apps
     if (!leftOn) return;
     const list = ed.headings(), key = JSON.stringify(list);
     if (key === left._k) return;
@@ -939,7 +940,7 @@ export async function openWriter(root, pid, opt = {}) {
     group(t('styles'), [...TYPES.map((k) => [TYPE_ICONS[k], t('s_' + k), () => act(() => ed.block(k))]), ['list', t('s_ul'), () => act(() => ed.list('ul'))], ['list-ordered', t('s_ol'), () => act(() => ed.list('ol'))], ['list-checks', t('s_check'), () => act(() => ed.list('check'))]]);
     group(t('panels'), TABS.map(([k, ic]) => [ic, t('tab_' + k), () => setTab(k, true)]));
   }
-  group(t('tools'), [...moreItems().filter((x) => Array.isArray(x)), ['list-tree', t('outline'), () => toggleLeft()]]);
+  group(t('tools'), [...moreItems().filter((x) => Array.isArray(x)), ['panel-left', t('outline'), () => toggleLeft()]]);
   pal.addEventListener('sav-select', (e) => { const fn = cmds[e.detail.value]; if (fn) setTimeout(() => { const r = fn(); if (r?.catch) r.catch(fail); }, 80); });
   document.body.append(pal);
 
@@ -973,7 +974,7 @@ export async function openWriter(root, pid, opt = {}) {
       ...((() => { const d = window.SavOffice?.driveItem?.(true); return d ? [['cloud-upload', d.label, d.run]] : []; })()), '-', !isLocal ? ['history', t('history'), () => setTab('history', true)] : null, !isLocal ? ['link', t('copy_link'), () => copyText(location.href)] : null] },
     { id: 'edit', items: () => [['undo-2', t('undo'), () => ed.undo()], ['redo-2', t('redo'), () => ed.undo(true)], '-', ['scissors', t('cut'), () => rbClip(true)], ['copy', t('copy'), () => rbClip(false)], ['clipboard-paste', t('paste'), () => pasteFromMenu(false, rbBack)], ['clipboard-type', t('paste_plain'), () => pasteFromMenu(true, rbBack)], '-', ['replace', t('find'), () => setTab('find', true)]] },
     { id: 'insert', node: ins }, { id: 'format', node: fmt },
-    { id: 'view', items: () => [['list-tree', t('outline'), () => toggleLeft()], ['maximize', t('focus'), () => focusMode()], '-', ...TABS.map(([k, ic]) => [ic, t('tab_' + k), () => setTab(k, true)])] },
+    { id: 'view', items: () => [['panel-left', t('outline'), () => toggleLeft()], ['maximize', t('focus'), () => focusMode()], '-', ...TABS.map(([k, ic]) => [ic, t('tab_' + k), () => setTab(k, true)])] },
     { id: 'more', items: () => [['volume-2', speaking() ? t('stop_reading') : t('read_aloud'), () => speak()], ['tally-5', t('counts'), () => countsDialog()], ['keyboard', t('shortcuts'), () => shortcuts()], '-', ['settings-2', window.SavOffice.bars.menuLabel(), () => toolsDialog()], ((m) => [m.icon, m.label, m.run])(window.SavOffice.bars.modeItem())] },
   ] }) : null);
   rb?.el.addEventListener('pointerdown', () => { rbRange = ed.range()?.cloneRange() || rbRange; }, true);
