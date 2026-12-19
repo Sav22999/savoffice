@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.14';
+export const VERSION = '0.5.15';
 
 export const CHANGES = [
+  {
+    v: '0.5.15', date: '2026-12-19', items: [
+      ['Stars are yellow as in the rest of SavOffice', 'Le stelle sono gialle come nel resto di SavOffice'],
+    ],
+  },
   {
     v: '0.5.14', date: '2026-12-19', items: [
       ['The scores of a form in the SavForms trash are no longer shown', 'I punteggi di un modulo nel cestino di SavForms non vengono più mostrati'],

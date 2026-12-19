@@ -154,7 +154,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .sav-theme-dark .qpic, .sav-theme-dark .pret sav-icon { color: color-mix(in oklab, var(--c) 55%, #fff); }
 /* the star of a card: shown on hover, always once it is on (as in SavSplits) */
 .ccard .starb { opacity: 0; transition: opacity .15s; } .ccard:hover .starb, .ccard:focus-within .starb, .ccard .starb.on { opacity: 1; }
-.ccard .starb.on sav-favourite-button { --sav-tint: 80%; }
+sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the yellow of the suite's stars, not the theme's darker indicator (SavMail rule) */
 /* the classes as a list: the band of the class on the left, what is due or to review, the foot on the right */
 .crows { display: grid; gap: .5rem; }
 .crows .ccard { min-height: 0; } .crows .ccard::part(body) { flex-direction: row; align-items: stretch; }
