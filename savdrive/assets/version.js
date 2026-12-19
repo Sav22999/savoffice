@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.55';
+export const VERSION = '1.2.56';
 
 export const CHANGES = [
+  {
+    v: '1.2.56', date: '2026-12-19', items: [
+      ['On touch screens (tablets too) the circle to choose a file in the grid always shows, since there is no mouse to bring it up', 'Sugli schermi touch (anche sui tablet) il cerchio per scegliere un file nella griglia si vede sempre, perché non c’è il mouse per farlo comparire'],
+    ],
+  },
   {
     v: '1.2.55', date: '2026-12-19', items: [
       ['The files of SavForms, SavTasks, SavCalendar, SavSchedules and SavNewsletters are served with their true type (ZIP)', 'I file di SavForms, SavTasks, SavCalendar, SavSchedules e SavNewsletters sono serviti con il loro vero tipo (ZIP)'],

@@ -85,6 +85,7 @@ sav-menu-item.over, sav-breadcrumb-item.over { outline: 2px dashed var(--sav-col
 .dcard .pick { position: absolute; left: .55rem; top: .55rem; z-index: 2; opacity: 0; transition: opacity .15s; }
 .dcard.isf .pick { position: static; opacity: 1; display: none; }
 .dcard:hover .pick, .dcard.on .pick, .drive:has(.dcard.on) .dcard .pick { opacity: 1; } .drive:has(.dcard.on) .dcard.isf .pick, .dcard.isf:hover .pick { display: block; } .dcard.isf:hover .fic, .dcard.isf.on .fic, .drive:has(.dcard.on) .dcard.isf .fic { display: none; }
+@media (hover: none) { .dcard .pick { opacity: 1; } } /* touch screens have no hover: the circle to choose a file always shows */
 .fic { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 10px; color: var(--fc); background: color-mix(in oklab, var(--fc) 14%, transparent); font-size: 1.3rem; flex: none; }
 /* the tile of a folder (rows, details); on the cards a pile of sheets of its colour, leaning, that opens up on hover (Tilt, as the albums of SavPhotos) */
 .fstack { position: relative; background: none; isolation: isolate; }
