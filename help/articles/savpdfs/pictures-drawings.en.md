@@ -25,6 +25,8 @@ To swap it for another, choose it and press **Another picture** in the strip und
 
 Each line becomes an object: it can then be moved, resized or deleted.
 
+![Drawing on the page](img:savpdfs/draw "In the edit mode, a highlighted area, a rectangle and a freehand line, with Draw chosen and the strip with Colour and Thickness")
+
 ## Highlight an area
 
 1. Press [[highlight]].

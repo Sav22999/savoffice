@@ -13,3 +13,8 @@
 - edit-text: Edit text on a line: A line opened with Edit text (asked by text-and-edit-text)
 - viewer-more: The ⋮ menu of the viewer (asked by viewer)
 - settings: Settings of SavPdfs: Settings › Reading: scroll, zoom, one page at a time, full screen, bar (asked by settings)
+- zoom-menu: The zoom menu: A PDF open in the viewer at 75%, the zoom button in the middle of the bar pressed and its menu open (asked by read-and-zoom)
+- draw: Drawing on the page: Edit mode of a PDF: a highlighted line of text, a red rectangle on the photo and a hand-drawn loop around two words, Draw chosen with the Colour and Thickness strip (asked by pictures-drawings)
+- pdf-to-pictures: The PDF to pictures window: The PDF to pictures window of the open PDF, with Format (PNG) and Quality (Good, 150 dpi); ⋮ › Tools… › PDF to pictures (asked by convert)
+- properties: The properties of a PDF: The Properties window of a PDF: file, pages, size, title, author, subject, made with, PDF made by, dates and PDF version; ⋮ › Properties (asked by save-and-print)
+- card-menu: The menu of a PDF: The home with five PDFs and the ⋮ menu of one card open (Open, Show in SavDrive, Rename, Add to favourites, Download, Remove from the list, Always hide this item, Move to trash) (asked by manage-pdfs)

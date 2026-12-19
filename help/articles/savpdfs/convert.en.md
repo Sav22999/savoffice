@@ -14,6 +14,8 @@ These tools are with the other [PDF tools](help:savpdfs/pdf-tools): in the home 
 2. Choose the **Format** (PNG or JPEG) and the **Quality**: **For the screen (96 dpi)**, **Good (150 dpi)** or **For printing (300 dpi)**.
 3. Press **Make**.
 
+![The PDF to pictures window](img:savpdfs/pdf-to-pictures "The PDF to pictures window, with the Format and the Quality")
+
 A single page is downloaded as a picture; several pages come in a ZIP file.
 
 ## Extract the text

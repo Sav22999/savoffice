@@ -29,6 +29,8 @@ SavPdfs remembers for every PDF the page you got to and how you read it (zoom, d
 - With [[key:Mod]] and the wheel, or with two fingers on the trackpad, you zoom where the pointer is.
 - On a phone, spread or pinch with two fingers. The zoom is in [[more]] too.
 
+![The zoom menu](img:savpdfs/zoom-menu "The zoom menu open, with Automatic, Fit the width, Fit the page and the percentages")
+
 ## The direction of the pages
 
 In [[more]] → **View** choose how the pages scroll:

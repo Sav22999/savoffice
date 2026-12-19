@@ -45,3 +45,5 @@ For a document with more than 300 pages it asks first **Print a long document?**
 ## The properties
 
 [[more]] → **Properties** shows: **File**, **Pages**, **Size**, **Title**, **Author**, **Subject**, **Made with**, **PDF made by**, **Created**, **Changed**, **PDF version** and, when it is protected, its **Protection** (encryption and limits). To change the title, author and keywords use the tool **Properties**.
+
+![The properties of a PDF](img:savpdfs/properties "The Properties window of a PDF")

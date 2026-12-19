@@ -29,6 +29,8 @@ SavPdfs ricorda per ogni PDF la pagina a cui sei arrivato e come lo leggi (zoom,
 - Con [[key:Mod]] e la rotellina, o con due dita sul trackpad, ingrandisci dove si trova il puntatore.
 - Sul telefono allarga o stringi con due dita. Lo zoom è anche in [[more]].
 
+![Il menu dello zoom](img:savpdfs/zoom-menu "Il menu dello zoom aperto, con Automatico, Adatta alla larghezza, Adatta alla pagina e le percentuali")
+
 ## La direzione delle pagine
 
 In [[more]] → **Visualizzazione** scegli come scorrono le pagine:

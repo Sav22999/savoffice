@@ -13,6 +13,8 @@ I tuoi PDF vivono in SavDrive: SavPdfs ne tiene l’elenco, la pagina a cui eri,
 - Dalla home: [[more]] sulla scheda → [[rename]], scrivi il nome e conferma.
 - Dal visualizzatore: premi il nome in alto, scrivi e premi [[key:Enter]] ([[key:Esc]] annulla).
 
+![Il menu di un PDF](img:savpdfs/card-menu "Il menu ⋮ di un PDF nella home, con Rinomina, Aggiungi ai preferiti, Rimuovi dalla lista e Sposta nel cestino")
+
 Se SavDrive non si raggiunge compare **Rinominato qui; non è stato possibile raggiungere SavDrive per rinominare il file.**
 
 ## I preferiti

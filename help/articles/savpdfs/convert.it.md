@@ -14,6 +14,8 @@ Questi strumenti sono con gli altri [strumenti PDF](help:savpdfs/pdf-tools): nel
 2. Scegli il **Formato** (PNG o JPEG) e la **Qualità**: **Per lo schermo (96 dpi)**, **Buona (150 dpi)** o **Per la stampa (300 dpi)**.
 3. Premi **Crea**.
 
+![La finestra PDF in immagini](img:savpdfs/pdf-to-pictures "La finestra PDF in immagini, con il Formato e la Qualità")
+
 Una pagina sola viene scaricata come immagine; più pagine arrivano in un file ZIP.
 
 ## Estrarre il testo

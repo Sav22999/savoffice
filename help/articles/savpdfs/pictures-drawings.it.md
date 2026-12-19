@@ -25,6 +25,8 @@ Per cambiarla con un’altra, sceglila e premi **Un’altra immagine** nella str
 
 Ogni tratto diventa un oggetto: si può poi spostare, ridimensionare o eliminare.
 
+![Disegnare sulla pagina](img:savpdfs/draw "Nella modifica, un’area evidenziata, un rettangolo e un tratto a mano libera, con Disegna scelto e la striscia di Colore e Spessore")
+
 ## Evidenziare un’area
 
 1. Premi [[highlight]].
