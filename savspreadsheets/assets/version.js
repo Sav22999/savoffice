@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.40';
+export const VERSION = '1.1.41';
 
 export const CHANGES = [
+  {
+    v: '1.1.41', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Copy the link», «Duplicate», «Empty the trash»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («e l’», «Controlla la tua email», «Cancella formattazione»…)'],
+    ],
+  },
   {
     v: '1.1.40', date: '2026-12-19', items: [
       ['A CSV opened in Italian makes the sheet Foglio1 (it was Sheet1); in Number format the rounded percentage is “Percentage, rounded”, apart from the other one', 'Un CSV aperto in italiano crea il foglio Foglio1 (era Sheet1); in Formato numero la percentuale arrotondata si chiama «Percentuale, arrotondata», distinta dall’altra'],
