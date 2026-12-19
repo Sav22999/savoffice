@@ -88,7 +88,7 @@ const T = {
   saving: ["Saving\u2026", "Salvataggio\u2026"],
   saved: ["Saved", "Salvato"],
   trash: ["Trash", "Cestino"],
-  shared: ["Shared with me", "Condivisi con me"],
+  shared: ["Shared with me", "Condivisi con me"], shared_s: ["Shared", "Condivisi"],
   a_access: ["Access", "Accesso"],
   a_review_bar: ["Review of a reported spreadsheet", "Revisione di un foglio di calcolo segnalato"],
   abs_ref: ["Fixed reference ($A$1)", "Riferimento fisso ($A$1)"],
@@ -298,7 +298,7 @@ const T = {
   email: ["Email", "Email"],
   email_fixed: ["It cannot be changed later", "Non si potrà cambiare"],
   empty_docs: ["No spreadsheets yet", "Ancora nessun foglio di calcolo"],
-  empty_search: ["No spreadsheets found", "Nessun foglio di calcolo trovato"], empty_shared: ["Nothing shared with you yet", "Ancora niente condiviso con te"], trash_is_empty: ["The trash is empty", "Il cestino è vuoto"],
+  empty_search: ["No spreadsheets found", "Nessun foglio di calcolo trovato"], empty_shared: ["Nothing shared with you", "Niente di condiviso con te"], empty_shared_t: ["The spreadsheets other people share with you appear here.", "Qui compaiono i fogli di calcolo che altri condividono con te."], empty_starred: ["Nothing starred yet", "Ancora nessun preferito"], empty_starred_t: ["Press the star of a spreadsheet to find it here.", "Premi la stella di un foglio di calcolo per ritrovarlo qui."], trash_is_empty: ["The trash is empty", "Il cestino è vuoto"],
   empty_docs_text: ["Start from a blank sheet or a template.", "Parti da un foglio vuoto o da un modello."],
   empty_opened: ["Nothing opened yet", "Ancora niente aperto"],
   empty_opened_t: ["The spreadsheets you open, yours and those shared with you, appear here, the latest first.", "Qui compaiono i fogli di calcolo che apri, tuoi e condivisi con te, dal più recente."],
@@ -559,7 +559,7 @@ const T = {
   move_to: ["Move to…", "Sposta in…"],
   moved: ["Moved", "Spostato"],
   moved_trash: ["Moved to trash", "Spostato nel cestino"],
-  my_docs: ["My spreadsheets", "I miei fogli di calcolo"],
+  my_docs: ["My spreadsheets", "I miei fogli di calcolo"], my_docs_s: ["Sheets", "Fogli"],
   my_templates: ["My templates", "I miei modelli"],
   my_templates_hint: ["Turn one of your spreadsheets into a template from its menu (⋮).", "Trasforma un tuo foglio di calcolo in modello dal suo menu (⋮)."],
   n_add: ["Add a personal note", "Aggiungi una nota personale"],
@@ -869,7 +869,7 @@ export function when(iso) {
     if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
     if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
     if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-    return d.toLocaleDateString(lang, {
+    return d.toLocaleDateString((lang === 'it' ? 'it-IT' : 'en-GB'), {
         day: 'numeric',
         month: 'short',
         year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'

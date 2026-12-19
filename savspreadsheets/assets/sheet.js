@@ -118,9 +118,8 @@ export async function openSheet(root, pid, opt = {}) {
   const accountEl = S.user ? userMenu() : h('span.umenu', h('savoffice-apps', { current: 'savspreadsheets' }), mobile() ? null : btn(t('sign_in'), { appearance: 'outline', variant: 'neutral', href: '#/signin' }));
   const TB2 = { undo: editable ? undoB : null, redo: editable ? redoB : null, people, share: shareB, download: mobile() || lim.noDownload ? null : downB,
     find: iconBtn('search', t('find'), () => setTab('find', true), { kbd: 'Mod+F', size: 'md' }), print: lim.noDownload ? null : iconBtn('printer', t('print'), () => printSheet(), { kbd: 'Mod+P', size: 'md' }),
-    guide: editable ? iconBtn('square-function', t('g_title'), () => guide(), { size: 'md' }) : null,
-    // the search of the commands of SavOffice (⌘J), as in SavDocuments; data-so-palette: the ⌘ next to the apps stays hidden
-    palette: mobile() ? null : ((b) => { b.dataset.soPalette = ''; return b; })(iconBtn('command', t('palette_l'), () => window.SavOffice?.palette?.(), { kbd: 'Mod+J', size: 'md' })) };
+    guide: editable ? iconBtn('square-function', t('g_title'), () => guide(), { size: 'md' }) : null };
+  // the search of the commands (⌘J) is the ⌘ of SavOffice after ⋮ (savoffice-apps), as in every app of the suite
   const top = h('header.etop');
   /** A bar as each person chose it (⋮ → Customise the bars, kept with the account): its list, in order, with '|' a separator,
    *  '_' a fixed space and '~' an adaptive one (SavOffice.bars); what it has at first when nothing was chosen. */
@@ -128,8 +127,8 @@ export async function openSheet(root, pid, opt = {}) {
   const barPick = (id, def, items, old) => { const v = prefs().bars?.[id] ?? old; return BARS ? (BARS.choose ? BARS.choose(prefs().bars, id, def, items, old) : BARS.pick(v, def, items)) : def; }; // the list of the view on screen (classic or grouped)
   const barList = (id, def, items, old) => { const l = barPick(id, def, items, old); return BARS ? BARS.layout(l) : l; };
   const barEl = (k, map) => (k === '|' ? h('i.sep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('div.spacer') : map[k]);
-  const TITLE_ITEMS = () => [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['people', 'users', t('bar_people')], ['share', 'user-plus', t('share')], ['download', 'download', t('download')], ['find', 'search', t('find')], ['print', 'printer', t('print')], ['guide', 'square-function', t('g_title')], ['palette', 'command', t('palette_l')]].filter(([k]) => TB2[k]);
-  const TITLE_DEF = ['undo', 'redo', '~', 'people', 'share', 'download', 'palette'];
+  const TITLE_ITEMS = () => [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['people', 'users', t('bar_people')], ['share', 'user-plus', t('share')], ['download', 'download', t('download')], ['find', 'search', t('find')], ['print', 'printer', t('print')], ['guide', 'square-function', t('g_title')]].filter(([k]) => TB2[k]);
+  const TITLE_DEF = ['undo', 'redo', '~', 'people', 'share', 'download'];
   /** The title bar: the logo and the title first, ⋮ and the account last (always); between them the list, in its order. */
   function layoutTitle() { put(top, homeA, etitle, barList('title', TITLE_DEF, TITLE_ITEMS()).map((k) => barEl(k, TB2)), menuB, accountEl); }
   SB.tabs = tabsEl; SB.ro = roBadge;
@@ -1527,7 +1526,7 @@ export async function openSheet(root, pid, opt = {}) {
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice, a tab for each bar. */
   function toolbarDialog() {
     if (!window.SavOffice?.bars) return;
-    const bars = [{ id: 'title', items: TITLE_ITEMS(), def: TITLE_DEF, before: [[null, W.title || data.doc.title]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }, editable ? { id: 'tools', items: TB_ITEMS(), def: TB_DEFAULT.filter((k) => k === '|' || B[k]) } : null, { id: 'status', items: STATUS_ITEMS(), def: STATUS_DEF }].filter(Boolean);
+    const bars = [{ id: 'title', items: TITLE_ITEMS(), def: TITLE_DEF, before: [[null, W.title || data.doc.title]], after: [['ellipsis-vertical', t('more')], ['command', t('palette_l')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }, editable ? { id: 'tools', items: TB_ITEMS(), def: TB_DEFAULT.filter((k) => k === '|' || B[k]) } : null, { id: 'status', items: STATUS_ITEMS(), def: STATUS_DEF }].filter(Boolean);
     const value = { title: barPick('title', TITLE_DEF, TITLE_ITEMS()), tools: editable ? tbChosen() : [], status: barPick('status', STATUS_DEF, STATUS_ITEMS()) };
     window.SavOffice.bars.dialog({ bars, value, save: async (v) => { await setPrefs({ bars: { ...(prefs().bars || {}), ...v } }); layoutTitle(); if (editable) layoutToolbar(); layoutStatus(); } });
   }

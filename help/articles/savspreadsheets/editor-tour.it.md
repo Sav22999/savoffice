@@ -12,7 +12,7 @@ Quando apri un foglio di calcolo vedi il suo editor. Ecco cosa fa ogni parte.
 
 ## La barra del titolo
 
-[[bar:undo,redo,|,share,download,commands,more]]
+[[bar:undo,redo,|,share,download,more,commands]]
 
 Da sinistra a destra:
 
@@ -22,8 +22,8 @@ Da sinistra a destra:
 - Le persone che hanno aperto il foglio ora, come immagini rotonde.
 - [[share]] (o **Gestisci la condivisione**): vedi [Condividere](help:savspreadsheets/share).
 - [[download]]: vedi [Scaricare](help:savspreadsheets/download).
-- [[commands]]: tutti i comandi dell’app, per nome ([[key:Mod+J]]). Vedi [Cercare un comando](help:savoffice/command-search).
 - [[more]]: il menu del foglio di calcolo (sotto).
+- [[commands]]: tutti i comandi dell’app, per nome ([[key:Mod+J]]). Vedi [Cercare un comando](help:savoffice/command-search).
 - [[apps]] e la tua immagine.
 
 Puoi aggiungere [[find]], [[print]] e **Formula guidata**, e togliere o spostare gli altri: vedi [Personalizzare le barre](help:savspreadsheets/customise-toolbar).

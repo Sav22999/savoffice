@@ -19,7 +19,7 @@ One tab for each bar: drag the buttons into the order you want, take away those 
 
 ## Title bar
 
-Between the title and the [[more]] menu: [[undo]], [[redo]], **People in the workbook**, [[share]], [[download]], [[commands]] and, to add, [[find]], [[print]] and **Guided formula**.
+Between the title and the [[more]] menu: [[undo]], [[redo]], **People in the workbook**, [[share]], [[download]] and, to add, [[find]], [[print]] and **Guided formula**.
 
 ## Toolbar
 

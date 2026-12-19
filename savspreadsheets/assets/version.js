@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.43';
+export const VERSION = '1.1.44';
 
 export const CHANGES = [
+  {
+    v: '1.1.44', date: '2026-12-19', items: [
+      ['Phone bar with short names (Sheets, Shared); ⌘ after ⋮ as in the whole suite; Done in the Share window is outline; Starred and Shared with me say what fills them; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Barra del telefono con nomi brevi (Fogli, Condivisi); ⌘ dopo ⋮ come in tutta la suite; Fatto nella finestra Condividi è a contorno; Preferiti e Condivisi con me dicono cosa li riempie; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.1.43', date: '2026-12-19', items: [
       ['All templates opens the New spreadsheet window; the share window names its three switches; the home shows the space of SavOffice and folders have a right-click menu; Add note and Find and replace as in SavDocuments; standard field labels; the formula bar lines up; the Insert from a spreadsheet window has pill tabs for the sheets and dates in your language', 'Tutti i modelli apre la finestra Nuovo foglio di calcolo; la finestra Condividi dà un nome ai suoi tre interruttori; la home mostra lo spazio di SavOffice e le cartelle hanno il menu del clic destro; Aggiungi nota e Trova e sostituisci come in SavDocuments; etichette dei campi standard; la barra della formula è allineata; la finestra Inserisci da un foglio di calcolo ha le schede a pillola per i fogli e le date nella tua lingua'],

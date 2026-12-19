@@ -12,7 +12,7 @@ When you open a spreadsheet you see its editor. This is what each part does.
 
 ## The title bar
 
-[[bar:undo,redo,|,share,download,commands,more]]
+[[bar:undo,redo,|,share,download,more,commands]]
 
 From left to right:
 
@@ -22,8 +22,8 @@ From left to right:
 - The people who have the spreadsheet open now, as round pictures.
 - [[share]] (or **Manage sharing**): see [Share](help:savspreadsheets/share).
 - [[download]]: see [Download](help:savspreadsheets/download).
-- [[commands]]: every command of the app, by name ([[key:Mod+J]]). See [Search a command](help:savoffice/command-search).
 - [[more]]: the menu of the spreadsheet (below).
+- [[commands]]: every command of the app, by name ([[key:Mod+J]]). See [Search a command](help:savoffice/command-search).
 - [[apps]] and your picture.
 
 You can add [[find]], [[print]] and **Guided formula**, and take away or move the others: see [Customise the bars](help:savspreadsheets/customise-toolbar).

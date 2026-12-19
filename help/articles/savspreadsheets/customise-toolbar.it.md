@@ -19,7 +19,7 @@ Una scheda per ogni barra: trascina i pulsanti nell’ordine che vuoi, togli que
 
 ## Barra del titolo
 
-Tra il titolo e il menu [[more]]: [[undo]], [[redo]], **Persone nella cartella**, [[share]], [[download]], [[commands]] e, da aggiungere, [[find]], [[print]] e **Formula guidata**.
+Tra il titolo e il menu [[more]]: [[undo]], [[redo]], **Persone nella cartella**, [[share]], [[download]] e, da aggiungere, [[find]], [[print]] e **Formula guidata**.
 
 ## Barra degli strumenti
 

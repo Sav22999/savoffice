@@ -61,7 +61,7 @@ export function newDialog(folders, folder, start = 'blank', mine = []) {
 
 /** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home). */
 export const sections = () => [['mine', '', 'my_docs', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['shared', 'shared', 'shared', 'users'], ['templates', 'templates', 'templates', 'layout-template'], ['trash', 'trash', 'trash', 'trash']]
-  .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), keep: id === 'mine' || null, off: id === 'recent' || null }));
+  .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), short: id === 'mine' || id === 'shared' ? t(k + '_s') : null, keep: id === 'mine' || null, off: id === 'recent' || null }));
 
 export async function home(root, view = '', arg = '') {
   const docs = [], folders = [], previews = new Map(), space = { used: 0, quota: 0 };
@@ -119,7 +119,7 @@ export async function home(root, view = '', arg = '') {
   const bottom = () => {
     const b = HOME ? HOME.bar('savspreadsheets', secs) : { defs: secs, max: 5 };
     const nb = window.SavOffice?.bottomNav?.({ label: t('home'), current: view === 'f' ? 'f' + arg : view || 'mine', max: b.max,
-      items: [...b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: '#/' + d.v })), ...folders.map((f) => ({ value: 'f' + f.id, icon: 'folder', label: f.name, href: '#/f/' + f.id }))] });
+      items: [...b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, href: '#/' + d.v })), ...folders.map((f) => ({ value: 'f' + f.id, icon: 'folder', label: f.name, href: '#/f/' + f.id }))] });
     if (!nb) return;
     if (bnav) bnav.replaceWith(nb); else root.firstElementChild?.append(nb);
     bnav = nb;
@@ -217,6 +217,8 @@ export async function home(root, view = '', arg = '') {
       if (view === 'trash' && !term) body.push(h('p.muted.small.tnote', t('trash_note')));
       if (list.length) body.push(h(mode === 'grid' ? 'div.grid' : 'div.rows', list.map(card)));
       else if (view === 'recent' && !term && !folder) body.push(empty('clock', t('empty_opened'), t('empty_opened_t')));
+      // Starred and Shared with me, empty: what fills them, as in SavPresentations (no New: a new document is never starred or shared with you)
+      else if (!term && (view === 'starred' || view === 'shared')) body.push(empty(view === 'starred' ? 'star' : 'users', t('empty_' + view), t('empty_' + view + '_t')));
       else body.push(empty(view === 'trash' && !term ? 'trash' : view === 'shared' ? 'users' : 'sheet', t(term ? 'empty_search' : view === 'trash' ? 'trash_is_empty' : view === 'shared' ? 'empty_shared' : 'empty_docs'), term || view === 'trash' || view === 'shared' ? '' : t('empty_docs_text'), view === 'trash' || view === 'shared' || term ? null : primary(t('new_l'), { icon: 'plus', onclick: () => newDialog(folders, folder?.id, 'blank', mineTpl()) })));
     }
     put(main, head, body);
@@ -248,7 +250,7 @@ export async function home(root, view = '', arg = '') {
     };
     return [['pencil', t('rename'), rename], '-', ['trash', t('delete'), remove, { danger: true }]];
   }
-  const info = (d) => [d.mine === false ? d.owner : null, d.local ? null : when(d.updated), d.words !== null && d.words !== undefined ? t(d.words === 1 ? 'cells_1' : 'cells_n', { n: d.words.toLocaleString(getLang()) }) : null, d.suspended ? t('suspended') : null, d.away ? t('not_offline') : null].filter(Boolean).join(' · ');
+  const info = (d) => [d.mine === false ? d.owner : null, d.local ? null : when(d.updated), d.words !== null && d.words !== undefined ? t(d.words === 1 ? 'cells_1' : 'cells_n', { n: d.words.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }) : null, d.suspended ? t('suspended') : null, d.away ? t('not_offline') : null].filter(Boolean).join(' · ');
   const stop = (n) => { n.addEventListener('click', (e) => e.stopPropagation()); n.addEventListener('keydown', (e) => e.stopPropagation()); return n; };
   // the favourite button of SavComponents, the same in SavPresentations and SavSchedules: the star fills when it is on
   const star = (d) => {
