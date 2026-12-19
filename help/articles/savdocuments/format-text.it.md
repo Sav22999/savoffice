@@ -33,6 +33,8 @@ Per cambiare il carattere di tutto il documento in una volta usa invece il panne
 - **Informazione**, **Consiglio**, **Attenzione**: il paragrafo diventa un riquadro (vedi [Paragrafi e stili](help:savdocuments/paragraph-styles));
 - **Spaziatura del paragrafo**: apre il pannello [[format]].
 
+![Il menu Altra formattazione](img:savdocuments/text-style-menu "Apice, pedice, maiuscolo e minuscolo, i riquadri di nota e la spaziatura del paragrafo")
+
 Nel pannello [[format]], la sezione **Testo** ha anche **Spazio tra le lettere** (da **Stretto** a **Molto ampio**) e gli stessi pulsanti. Funzionano sul testo selezionato: altrimenti compare **Prima seleziona del testo.**
 
 ## Copiare un formato

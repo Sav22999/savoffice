@@ -26,6 +26,8 @@ keywords: folders, organise, star, favourites, search, sort, rename, move, copy,
 
 In the [[more]] menu of a card: [[rename]], [[duplicate]] (**Copy of …**), [[download]] (Word, .savdoc, EPUB, web page, Markdown, text: see [Download and print](help:savdocuments/download-print)), [[copy-link]].
 
+![The menu of a document](img:savdocuments/card-menu "The ⋮ menu of a card of the home: rename, copy, move, star, hide, trash")
+
 ## Take a document out of the list without deleting it
 
 From [[more]] (or with the right click):

@@ -18,6 +18,8 @@ Put the cursor in a paragraph (or select several) and press:
 
 Press the same button again to turn the list back into paragraphs. [[key:Enter]] on an empty item ends the list.
 
+![Lists in a document](img:savdocuments/lists "A bulleted list with a sub-list, a numbered one and a checklist with two items ticked")
+
 ## Levels
 
 - [[key:Tab]] at the start of an item moves it one level in (a sub-list); [[key:Shift+Tab]] brings it back.

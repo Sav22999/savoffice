@@ -14,6 +14,8 @@ keywords: table, rows, columns, cells, merge, split, header row, striped, sort, 
 4. Choose the **Table style**: **Grid**, **Lines only**, **Striped** or **No lines (columns)**. The preview shows it.
 5. Press **Insert**.
 
+![The Table window](img:savdocuments/table-dialog "Rows, columns, header and footer, the style and the preview")
+
 ## Move and write in it
 
 - [[key:Tab]] goes to the next cell, [[key:Shift+Tab]] to the one before; in the last cell, [[key:Tab]] adds a row.
@@ -34,6 +36,8 @@ The [[format]] panel has all of it, under **Table**:
 - **Delete table**.
 
 The right click on a cell has the same commands.
+
+![The Format panel of a table](img:savdocuments/table-format "Style, rows, columns, cells, colour and alignment of the table where the cursor is")
 
 > [!tip]
 > **Sum of the column** writes the total of the numbers above in the cell where the cursor is.

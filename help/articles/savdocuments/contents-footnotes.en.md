@@ -15,6 +15,8 @@ It lists the headings with the number of their page, and changes by itself when 
 
 Press it and open [[format]]: **Kind** (**Headings** or **List of figures**) and **Levels** (1, 2 or 3: how deep it goes).
 
+![The table of contents and the Format panel](img:savdocuments/toc-format "The table of contents selected, with Kind and Levels in the Format panel")
+
 > [!tip]
 > A [[page-break]] after the table of contents starts the text on a new page, as in the **Report** template.
 

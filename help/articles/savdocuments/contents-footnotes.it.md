@@ -15,6 +15,8 @@ Elenca i titoli con il numero della loro pagina, e cambia da solo quando aggiung
 
 Premilo e apri [[format]]: **Tipo** (**Titoli** o **Elenco delle figure**) e **Livelli** (1, 2 o 3: fin dove arriva).
 
+![Il sommario e il pannello Formato](img:savdocuments/toc-format "Il sommario selezionato, con Tipo e Livelli nel pannello Formato")
+
 > [!tip]
 > Un’[[page-break]] dopo il sommario fa iniziare il testo su una nuova pagina, come nel modello **Relazione**.
 

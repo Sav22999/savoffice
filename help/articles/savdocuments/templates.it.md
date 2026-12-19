@@ -24,6 +24,8 @@ I modelli sono documenti veri, già in ordine, con testi d’esempio da sostitui
 - Nella home, **Inizia un documento** crea un documento da uno dei modelli più usati con un solo tocco.
 - [[templates]] nel menu laterale (o **Tutti i modelli**) li mostra tutti, per gruppo: premine uno per aprire la finestra **Nuovo documento** con quello già scelto. Vedi [Creare o aprire un documento](help:savdocuments/new-document).
 
+![I modelli](img:savdocuments/templates-view "Tutti i modelli, per gruppo, pronti da usare")
+
 ## I tuoi modelli
 
 Ogni tuo documento può diventare un modello:

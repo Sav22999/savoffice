@@ -33,6 +33,8 @@ To change the typeface of the whole document at once, use the [[icon:palette|Sty
 - **Information**, **Tip**, **Warning**: the paragraph becomes a note box (see [Paragraphs and styles](help:savdocuments/paragraph-styles));
 - **Paragraph spacing**: opens the [[format]] panel.
 
+![The More formatting menu](img:savdocuments/text-style-menu "Superscript, subscript, upper and lower case, the note boxes and the paragraph spacing")
+
 In the [[format]] panel, the section **Text** also has **Letter spacing** (**Tight** to **Very wide**) and the same buttons. They work on selected text: otherwise it says **Select some text first.**
 
 ## Copy a format

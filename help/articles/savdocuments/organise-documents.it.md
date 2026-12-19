@@ -26,6 +26,8 @@ keywords: cartelle, organizzare, stella, preferiti, cerca, ordina, rinomina, spo
 
 Nel menu [[more]] di una scheda: [[rename]], [[duplicate]] (**Copia di …**), [[download]] (Word, .savdoc, EPUB, pagina web, Markdown, testo: vedi [Scaricare e stampare](help:savdocuments/download-print)), [[copy-link]].
 
+![Il menu di un documento](img:savdocuments/card-menu "Il menu ⋮ di una scheda della home: rinomina, copia, sposta, preferiti, nascondi, cestino")
+
 ## Togliere un documento dall’elenco senza eliminarlo
 
 Da [[more]] (o con il clic destro):

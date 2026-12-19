@@ -14,6 +14,8 @@ keywords: tabella, righe, colonne, celle, unire, dividere, intestazione, righe a
 4. Scegli lo **Stile della tabella**: **Griglia**, **Solo righe**, **Righe alternate** o **Senza linee (colonne)**. L’anteprima lo mostra.
 5. Premi **Inserisci**.
 
+![La finestra Tabella](img:savdocuments/table-dialog "Righe, colonne, intestazione e piè, lo stile e l’anteprima")
+
 ## Muoversi e scrivere
 
 - [[key:Tab]] passa alla cella successiva, [[key:Shift+Tab]] a quella prima; nell’ultima cella [[key:Tab]] aggiunge una riga.
@@ -34,6 +36,8 @@ Il pannello [[format]] ha tutto, sotto **Tabella**:
 - **Elimina tabella**.
 
 Il clic destro su una cella ha gli stessi comandi.
+
+![Il pannello Formato di una tabella](img:savdocuments/table-format "Stile, righe, colonne, celle, colore e allineamento della tabella in cui è il cursore")
 
 > [!tip]
 > **Somma della colonna** scrive il totale dei numeri sopra nella cella dove si trova il cursore.

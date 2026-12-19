@@ -18,6 +18,8 @@ Metti il cursore in un paragrafo (o selezionane più di uno) e premi:
 
 Premi di nuovo lo stesso pulsante per riportare l’elenco a paragrafi. [[key:Enter]] su una voce vuota chiude l’elenco.
 
+![Elenchi in un documento](img:savdocuments/lists "Un elenco puntato con un sottoelenco, uno numerato e una lista di controllo con due voci spuntate")
+
 ## I livelli
 
 - [[key:Tab]] all’inizio di una voce la sposta di un livello più in dentro (un sottoelenco); [[key:Shift+Tab]] la riporta indietro.
