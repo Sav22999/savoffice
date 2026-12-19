@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.28';
+export const VERSION = '1.5.29';
 
 export const CHANGES = [
+  {
+    v: '1.5.29', date: '2026-12-19', items: [
+      ['The shared levels file is kept for offline use, so a first start without connection opens', 'Il file condiviso dei livelli è tenuto per l\'uso offline, così un primo avvio senza connessione si apre'],
+    ],
+  },
   {
     v: '1.5.28', date: '2026-12-19', items: [
       ['A class of SavClasses without a colour of its own shows in green, the colour of SavClasses', 'Una classe di SavClasses senza un colore suo si vede in verde, il colore di SavClasses'],
