@@ -12,3 +12,6 @@
 - settings: Settings › Conversions, with Where the results go, the qualities and Back to the defaults; menu of the picture › Settings › Conversions (asked by settings)
 - not-in-browser: The menu of the formats of a PNG in a browser that cannot write AVIF, with AVIF · not in this browser greyed (for example Safari) (asked by browsers)
 - phone: SavConverter on a phone with two files in the list and the bar at the bottom with Convert and History (asked by phone-offline)
+- docx-menu: The formats of a document: The menu of the formats of a DOCX open, group Documents: PDF, ODT, DOC, SAVDOC, EPUB, SAVBOO, Markdown, HTML; add a DOCX and open the menu next to it (asked by documents-pdf)
+- other-list: Subtitles, contacts and a calendar: Three files converted: subtitles SRT → VTT, contacts VCF → CSV, a calendar ICS → CSV, the last two with Open in… (asked by other-formats)
+- ocr-options: The options of the OCR: Options: PDF → DOCX of a scanned PDF, with Scanned pages (OCR) on When there is no text and Language of the text on Italian and English; add a scanned PDF, choose DOCX, press the sliders button (asked by scans-ocr)

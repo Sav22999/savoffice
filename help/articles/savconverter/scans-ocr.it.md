@@ -23,6 +23,8 @@ Mentre legge, la riga del file dice **Lettura del testo…** con la percentuale.
    - **Mai**: prende solo il testo che il PDF ha già.
 3. Premi [[convert]].
 
+![Le opzioni dell’OCR](img:savconverter/ocr-options "La finestra Opzioni di un PDF in DOCX, con Pagine scansionate (OCR) e Lingua del testo")
+
 Il documento ha il testo e i paragrafi, non l’impaginazione esatta della pagina. Con **Mai** e un PDF fatto solo di immagini leggi **In questo PDF non c’è testo: potrebbe essere fatto solo di immagini scansionate (scegli l’OCR nelle opzioni).**
 
 ## Un PDF in cui cercare il testo

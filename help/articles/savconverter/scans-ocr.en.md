@@ -23,6 +23,8 @@ While it reads, the row of the file says **Reading the text…** with the percen
    - **Never**: only the text the PDF already has.
 3. Press [[convert]].
 
+![The options of the OCR](img:savconverter/ocr-options "The Options window of a PDF into DOCX, with Scanned pages (OCR) and Language of the text")
+
 The document has the text and the paragraphs, not the exact layout of the page. With **Never** and a PDF made only of pictures you read **There is no text in this PDF: it may be made only of scanned pictures (choose the OCR in the options).**
 
 ## A PDF where you can search the text

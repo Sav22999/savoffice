@@ -8,6 +8,8 @@ keywords: sottotitoli, srt, vtt, webvtt, ass, ssa, sbv, youtube, vcard, vcf, con
 
 Oltre a documenti, immagini e video, SavConverter converte i file più piccoli che passano da un’app all’altra.
 
+![Sottotitoli, contatti e un calendario](img:savconverter/other-list "Un SRT diventato WebVTT, una vCard e un iCalendar diventati CSV, ognuno con i suoi pulsanti")
+
 ## Sottotitoli
 
 SRT (SubRip), WebVTT, ASS/SSA (Advanced SubStation) e SBV (YouTube) diventano l’uno l’altro, con i loro tempi. In TXT restano **Solo le parole, riga dopo riga**, per esempio per leggere i dialoghi.

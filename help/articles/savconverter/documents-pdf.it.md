@@ -16,6 +16,8 @@ DOCX, DOC, ODT, RTF, Markdown, HTML, TXT, EPUB, FB2, `.savdoc` e `.savboo` diven
 - **EPUB** e `.savboo` passano per SavBooks: un documento diventa un libro, un libro diventa EPUB, Word o PDF.
 - Un TXT o un Markdown può diventare anche una lista di SavTasks ([Sottotitoli, contatti, calendari, disegni e attività](help:savconverter/other-formats)).
 
+![I formati di un documento](img:savconverter/docx-menu "Il menu dei formati di un DOCX, con il gruppo Documenti")
+
 Un documento non diventa una presentazione: l’impaginazione andrebbe persa.
 
 > [!note]
