@@ -1,7 +1,14 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.4';
+export const VERSION = '0.1.5';
 
 export const CHANGES = [
+  {
+    v: '0.1.5', date: '2026-12-19', items: [
+      ['An item as a document of SavDocuments or a presentation of SavPresentations: the title in the bar (it can be changed while reading), saved or not, Read and Edit, Share, ⋮', 'Un elemento come un documento di SavDocuments o una presentazione di SavPresentations: il titolo nella barra (si cambia anche mentre leggi), salvato o no, Leggi e Modifica, Condividi, ⋮'],
+      ['On the left the items of the tracker, with search and New; under the item the status bar with the previous and the next one ([ and ]) and the fields filled in', 'A sinistra gli elementi del tracker, con ricerca e Nuovo; sotto l’elemento la barra di stato con il precedente e il successivo ([ e ]) e i campi compilati'],
+      ['On the right the panels with their bar: Details (dates, totals), Share (the link of the item), Other apps (SavCalendar, SavSplits, SavInvites, SavDocuments, cooking mode, .ics); on phones at the bottom', 'A destra i pannelli con la loro barra: Dettagli (date, totali), Condividi (il link dell’elemento), Altre app (SavCalendar, SavSplits, SavInvites, SavDocuments, modalità cucina, .ics); sul telefono in basso'],
+    ],
+  },
   {
     v: '0.1.4', date: '2026-12-19', items: [
       ['Settings as in the other apps of SavOffice: a Trackers section (the template New starts from, the maps), With SavOffice (SavCalendar, what an item sends to the other apps, SavDrive), the sections of the home in Look', 'Impostazioni come nelle altre app di SavOffice: una sezione Tracker (il modello da cui parte Nuovo, le mappe), Con SavOffice (SavCalendar, cosa manda un elemento alle altre app, SavDrive), le sezioni della home in Aspetto'],

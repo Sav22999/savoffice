@@ -230,8 +230,6 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .tags { display: flex; flex-wrap: wrap; gap: .35rem; }
 
 /* ------------------------------------------------------------------ an item */
-.iwrap { width: 100%; max-width: 920px; margin: 0 auto; padding: .4rem clamp(.8rem, 3vw, 2rem) 2.5rem; display: grid; gap: .8rem; align-content: start; flex: 1; }
-.iwrap .rhead { margin-left: -.5rem; } .savestate { font-size: .8rem; }
 .imain { display: grid; gap: 1rem; min-width: 0; }
 .ihero { display: grid; gap: 1rem; } .ihero.withcover { grid-template-columns: minmax(0, 1fr); }
 .icover { aspect-ratio: 16 / 8; border-radius: 20px; background: var(--sav-color-surface-2) center / cover no-repeat; box-shadow: 0 10px 30px rgb(60 12 28 / .14); }
@@ -365,3 +363,52 @@ body.cooking { overflow: hidden; }
 .qt small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* a phone: Fields and Share as icons, so the bar of a tracker stays on one line */
 @media (max-width: 480px) { .rhead .rlb::part(label) { display: none; } }
+
+/* ------------------------------------------------------------------ an item: the frame of the editors of SavOffice (SavDocuments, SavPresentations) */
+.writer { --desk: color-mix(in oklab, var(--tc) 7%, var(--sav-color-bg)); height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--desk); }
+.etop { display: flex; align-items: center; gap: .4rem; padding: .45rem .7rem; padding-top: max(.45rem, env(safe-area-inset-top)); background: var(--sav-color-surface); border-bottom: 1px solid var(--sav-color-border); min-width: 0; }
+.ehome { display: grid; flex: none; } .ehome img { border-radius: 8px; } .etitle { display: grid; flex: 0 1 19rem; min-width: 7rem; }
+.dtitle { width: 100%; min-width: 0; --sav-color-input-bg: transparent; } .dtitle::part(base) { border-color: transparent; background: none; box-shadow: none; } .dtitle::part(input) { font-weight: 600; font-size: 1rem; text-overflow: ellipsis; }
+.dtitle:not([readonly]):hover::part(base), .dtitle:focus-within::part(base) { border-color: var(--sav-color-border); }
+.esub { display: flex; align-items: center; gap: .5rem; padding-left: .65rem; min-width: 0; font-size: .74rem; }
+.etk { display: inline-flex; align-items: center; gap: .25rem; color: color-mix(in oklab, var(--c) 75%, var(--sav-color-text)); font-weight: 600; text-decoration: none; min-width: 0; } .etk span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } a.etk:hover span { text-decoration: underline; }
+.status { color: var(--sav-color-text-muted); white-space: nowrap; } .status::before { content: '·'; margin-right: .5rem; } .status:empty { display: none; }
+.emode { margin-left: .4rem; flex: none; } .emode sav-radio sav-icon + .lbl { margin-left: .3rem; } .etop .umenu { display: flex; align-items: center; gap: .3rem; }
+.emain { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; min-height: 0; }
+.eleft { width: 0; overflow: hidden; background: var(--sav-color-surface); border-right: 0 solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; } .left-open .eleft { width: 17rem; border-right-width: 1px; }
+.lsearch { padding: 0 .7rem .5rem; } .lfoot { padding: .6rem .7rem max(.7rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--sav-color-border); }
+.ilist { flex: 1; overflow: auto; padding: 0 .45rem .6rem; display: grid; align-content: start; gap: .15rem; scrollbar-width: thin; }
+.irow { display: flex; align-items: center; gap: .6rem; padding: .4rem .45rem; border-radius: 11px; color: inherit; text-decoration: none; min-width: 0; }
+.irow:hover { background: var(--sav-color-surface-2); } .irow.on { background: color-mix(in oklab, var(--tc) 14%, var(--sav-color-surface)); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--tc) 55%, transparent); }
+.irow:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: -2px; }
+.ith { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 9px; background: var(--sav-color-surface-2) center / cover no-repeat; } .ith.ic { display: grid; place-items: center; background: color-mix(in oklab, var(--c) var(--tint), var(--sav-color-surface)); color: var(--c); font-size: 1.05rem; }
+.irt { display: grid; min-width: 0; flex: 1; line-height: 1.25; } .irt b { font-size: .86rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .irt small { font-size: .74rem; color: var(--sav-color-text-muted); }
+.ist { flex: none; color: #e0a526; font-size: .85rem; }
+.ecenter { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+.desk { overflow: auto; padding: 1.2rem 1rem 30vh; overscroll-behavior: contain; }
+.ipaper { width: 100%; max-width: 880px; margin: 0 auto; }
+.ebottom { display: flex; align-items: center; gap: .15rem; padding: .2rem .6rem; background: var(--sav-color-surface); border-top: 1px solid var(--sav-color-border); font-variant-numeric: tabular-nums; font-size: .82rem; }
+.epos { padding: 0 .3rem; } .efill { color: var(--sav-color-text-muted); margin-left: .6rem; }
+.epanel { width: 0; overflow: hidden; background: var(--sav-color-surface); border-left: 0 solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; } .has-panel .epanel { width: 320px; border-left-width: 1px; }
+.phead { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .6rem .4rem .4rem 1rem; } .phead h2 { font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pbody { flex: 1; overflow: auto; padding: 0 1rem 1.6rem; scrollbar-width: thin; }
+.rail { width: 84px; background: var(--sav-color-surface); border-left: 1px solid var(--sav-color-border); overflow: auto; scrollbar-width: none; } .rail::part(base) { flex-direction: column; border: 0; border-radius: 0; box-shadow: none; padding: .4rem .2rem; background: none; backdrop-filter: none; } .rail sav-bottom-nav-item { flex: none; }
+.psec { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; padding: .7rem 0 .9rem; border-bottom: 1px solid var(--sav-color-border); } .psec:last-child { border: 0; } .psec h3 { font-size: .85rem; }
+.kv { display: flex; justify-content: space-between; gap: 1rem; font-size: .88rem; } .kv span { text-align: end; font-weight: 550; overflow-wrap: anywhere; }
+.hint { font-size: .85rem; margin-bottom: .6rem; } .apts { display: grid; gap: .5rem; }
+.apt { --sav-card-padding: .7rem .8rem; } .apt::part(body) { display: flex; align-items: center; gap: .7rem; } .apt sav-icon { font-size: 1.2rem; color: var(--sav-color-primary); flex: none; } .apt div { display: grid; line-height: 1.3; } .apt small { font-size: .78rem; }
+@media (max-width: 1100px) { .has-panel .epanel { width: 290px; } .rail { width: 70px; } }
+@media (max-width: 1280px) { .etop .lbl { display: none; } }
+@media (max-width: 900px) {
+  .emain { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .ecenter { grid-row: 1; grid-column: 1; }
+  .rail { grid-row: 2; width: auto; border-left: 0; border-top: 1px solid var(--sav-color-border); padding-bottom: env(safe-area-inset-bottom); } .rail::part(base) { flex-direction: row; overflow: hidden; justify-content: stretch; padding: .1rem .3rem; } .rail sav-bottom-nav-item { flex: 1 1 0; min-width: 0; }
+  .eleft, .epanel { grid-row: 1; grid-column: 1; z-index: 20; } .left-open .eleft { width: min(20rem, 86%); box-shadow: var(--sav-shadow-lg); justify-self: start; }
+  .has-panel .epanel { width: auto; align-self: end; height: min(62%, 30rem); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / .22); }
+  .desk { padding: .8rem .6rem 30vh; }
+}
+@media (max-width: 640px) {
+  .etop { gap: .2rem; padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); } .etop > .spacer { display: none; } .etitle { flex: 1; min-width: 0; } .esub .status, .etop savoffice-apps { display: none; }
+  .efill { display: none; }
+}
+@media print { .etop, .eleft, .epanel, .rail, .ebottom { display: none !important; } .writer { height: auto; display: block; background: #fff; } .desk { overflow: visible; padding: 0; } }
+/* a phone: the title first; favourite and Share stay in ⋮ and in the panels at the bottom */
+@media (max-width: 640px) { .etop > sav-favourite-button, .etop > sav-button[icon=link] { display: none; } .emode { margin-left: 0; } }
