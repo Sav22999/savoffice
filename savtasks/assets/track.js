@@ -371,7 +371,9 @@ function saveCsv(entries, per) {
   rows.push([]);
   for (const x of T.lists) rows.push([t('tt_total') + ': ' + projectName(x.list), '', '', hoursOf(x.sec).toFixed(2), x.list ? projectName(x.list) : '', '', '', hoursOf(x.bill).toFixed(2), '', x.amount.toFixed(2)]);
   rows.push([t('tt_total'), '', '', hoursOf(T.all.sec).toFixed(2), '', '', '', hoursOf(T.all.bill).toFixed(2), '', T.all.amount.toFixed(2)]);
-  download(new Blob(['﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), fileName(fileTitle(per), 'csv'));
+  const blob = new Blob(['﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  download(blob, fileName(fileTitle(per), 'csv'));
+  window.SavOffice?.csvMade?.(blob, fileName(fileTitle(per), 'csv')); // «Open in SavSpreadsheets»
 }
 
 /**

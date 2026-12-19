@@ -58,7 +58,9 @@ export async function saveCsv(id) {
     const col = (k) => l.columns.find((c) => c.id === k)?.name || '';
     const rows = [['Title', 'Notes', 'Start date', 'Due date', 'Due time', 'Priority', 'Starred', 'Labels', 'Checklist', 'Repeat', 'Column', 'Completed', 'List']];
     for (const x of tasks) rows.push([x.title, x.notes, x.start || '', x.due || '', x.time || '', ['', 'low', 'medium', 'high'][x.priority], x.starred ? 'yes' : '', x.tags.join(', '), x.checklist.map((c) => (c.d ? '[x] ' : '[ ] ') + c.t).join(' | '), x.rrule, l.view === 'board' ? col(x.col) : '', x.done ? x.done.slice(0, 10) : '', l.name]);
-    download(new Blob(['﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), fileName(l.name, 'csv'));
+    const blob = new Blob(['﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+    download(blob, fileName(l.name, 'csv'));
+    window.SavOffice?.csvMade?.(blob, fileName(l.name, 'csv')); // «Open in SavSpreadsheets»
   } catch (e) { fail(e); }
 }
 

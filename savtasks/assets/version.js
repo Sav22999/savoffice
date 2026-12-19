@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.20';
+export const VERSION = '1.4.21';
 
 export const CHANGES = [
+  {
+    v: '1.4.21', date: '2026-12-19', items: [
+      ['After a CSV is downloaded, «Open in SavSpreadsheets» opens it there, to sort it, filter it or chart it (a list and the time tracked)', 'Dopo aver scaricato un CSV, «Apri in SavSpreadsheets» lo apre lì, per ordinarlo, filtrarlo o farne un grafico (una lista e il tempo registrato)'],
+    ],
+  },
   {
     v: '1.4.20', date: '2026-12-18', items: [
       ['A list opened from a .md or .txt of SavDrive goes back into that file, in the same format (each task with its days, labels and checklist; a .savtas too), and the days and labels written on a line are read back; what the file does not keep (notes, priority, reminders) is said in the panel of the task and by the .MD button. A file with headings SavTasks does not read is not written over. The tasks of a file just opened are there at once', 'Una lista aperta da un .md o un .txt di SavDrive torna in quel file, nello stesso formato (ogni compito con i suoi giorni, le etichette e la checklist; anche un .savtas), e i giorni e le etichette scritti sulla riga vengono riletti; ciò che il file non conserva (note, priorità, promemoria) lo dicono il pannello del compito e il pulsante .MD. Un file con titoli che SavTasks non legge non viene sovrascritto. I compiti di un file appena aperto ci sono subito'],
