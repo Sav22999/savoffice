@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.10';
+export const VERSION = '1.2.11';
 
 export const CHANGES = [
+  {
+    v: '1.2.11', date: '2026-12-19', items: [
+      ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.2.10', date: '2026-12-19', items: [
       ['Move to the trash in the page menus and with a right click on a page; the star in yellow; ← Calendar above a page opened from another view; Today and the arrows of the calendar as in SavCalendar; Lock only once; labels like the other fields', 'Sposta nel cestino nei menu delle pagine e con il tasto destro su una pagina; la stella in giallo; ← Calendario sopra una pagina aperta da un\'altra vista; Oggi e le frecce del calendario come in SavCalendar; Blocca una sola volta; etichette come gli altri campi'],
