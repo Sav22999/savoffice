@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.17';
+export const VERSION = '0.1.18';
 
 export const CHANGES = [
+  {
+    v: '0.1.18', date: '2026-12-19', items: [
+      ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '0.1.17', date: '2026-12-19', items: [
       ['After adding photos the drop zone no longer keeps the list of the chosen files', 'Dopo aver aggiunto le foto la zona di trascinamento non tiene più l\'elenco dei file scelti'],
