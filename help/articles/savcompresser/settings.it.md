@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, livello predefinito, livello dei nuovi file, risultati, totale compresso, azzerare, motore, ffmpeg, rimuovere, tema, lingua, scarica i miei dati
 ---
 
-Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni sono a sinistra (in alto sul telefono). Le impostazioni valgono per il tuo account su ogni dispositivo; **Torna alla compressione** riporta all’elenco.
+Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni sono a sinistra (in alto sul telefono). Le impostazioni valgono per il tuo account su ogni dispositivo; il logo, in alto a sinistra, riporta all’elenco.
 
 ![Le impostazioni](img:savcompresser/settings "Impostazioni › Compressione, con il livello dei nuovi file, i risultati e il totale compresso")
 

@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, default level, level of new files, results, total compressed, set to zero, engine, ffmpeg, remove, theme, language, download my data
 ---
 
-Open the settings from the menu of your picture › [[settings]]. The sections are on the left (at the top on a phone). The settings apply to your account on every device; **Back to compressing** takes you back to the list.
+Open the settings from the menu of your picture › [[settings]]. The sections are on the left (at the top on a phone). The settings apply to your account on every device; the logo, at the top left, takes you back to the list.
 
 ![The settings](img:savcompresser/settings "Settings › Compression, with the level of new files, the results and the total compressed")
 
