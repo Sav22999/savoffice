@@ -58,6 +58,9 @@ SavOffice. **In testing.**
 - **Trash**: «Move to the trash» (with Undo) instead of deleting; in the trash (`deleted_at`) an invitation keeps its
   guests and answers, its link stops working and it leaves SavCalendar; it can be restored or deleted forever, and after
   30 days it goes for good (when its owner's list is read).
+- **Trash of the guests**: an answer moved to the trash keeps its answer aside (`was_answer`; `answer` becomes `trash`,
+  so every count, the waiting list, the emails and SavCalendar leave it out); what it took is free again and its link
+  shows no answer; restored as it was (places not checked) or deleted forever; after 30 days it goes by itself.
 - Protection: a hidden field for machines, answers and messages limited for one address, answers checked against the
   questions, CSV cells that start like a formula are made text. Maps open only when pressed; weather and places are
   asked by the server, never by the guests' browsers.

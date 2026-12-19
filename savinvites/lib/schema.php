@@ -16,7 +16,9 @@
  * inv_guests    one answer: yes, maybe, no, or wait (the event was full and it waits for a place), who (name, email, the
  *               account when signed in), the adults and children with them, a note, the answers to the questions (JSON),
  *               a secret to change it later (edit_hash: SHA-256 of the token given to the guest) and the SHA-256 of the
- *               address that sent it with a daily salt (only to slow down floods, never shown)
+ *               address that sent it with a daily salt (only to slow down floods, never shown). In the trash of the guests:
+ *               answer = 'trash', the answer it had in was_answer and since when in deleted_at, so that every count, the
+ *               waiting list, the emails and SavCalendar (which all go by the answer) leave it out; after 30 days it goes
  * inv_items     things to bring (or gifts): a label, how many are needed, a link, their place in the list
  * inv_claims    who brings what: a guest takes some of a thing
  * inv_posts     the board: news of the hosts (host = 1, also sent by email when asked) and messages of the guests
@@ -84,6 +86,8 @@ function inv_schema_statements(string $p): array
             `note` TEXT NULL,
             `answers` TEXT NULL,
             `by_host` TINYINT(1) NOT NULL DEFAULT 0,
+            `was_answer` VARCHAR(5) CHARACTER SET ascii NULL,
+            `deleted_at` DATETIME NULL,
             `edit_hash` CHAR(64) CHARACTER SET ascii NULL,
             `ip_hash` CHAR(64) CHARACTER SET ascii NOT NULL DEFAULT '',
             `created_at` DATETIME NOT NULL,
@@ -141,5 +145,7 @@ function install_inv_schema(PDO $pdo, string $prefix): void
     foreach (inv_schema_statements($prefix) as $sql) $pdo->exec($sql);
     // version 2: the trash; a table made by version 1 gets the column (CREATE TABLE IF NOT EXISTS leaves it as it was)
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}inv_events` LIKE 'deleted_at'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}inv_events` ADD `deleted_at` DATETIME NULL AFTER `archived`");
+    // version 3: the trash of the guests
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}inv_guests` LIKE 'deleted_at'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}inv_guests` ADD `was_answer` VARCHAR(5) CHARACTER SET ascii NULL AFTER `by_host`, ADD `deleted_at` DATETIME NULL AFTER `was_answer`");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('inv_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)INV_SCHEMA_VERSION]);
 }

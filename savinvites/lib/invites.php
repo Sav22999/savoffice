@@ -360,7 +360,8 @@ function clean_answers(array $questions, $in, string $answer, bool $soft = false
 
 function out_guest(array $g, bool $full = true): array
 {
-    $x = ['id' => $g['gid'], 'name' => $g['name'], 'answer' => $g['answer'], 'adults' => (int)$g['adults'], 'kids' => (int)$g['kids'], 'created' => iso($g['created_at']), 'updated' => iso($g['updated_at'])];
+    // one in the trash shows the answer it had, and since when it is there
+    $x = ['id' => $g['gid'], 'name' => $g['name'], 'answer' => ($g['deleted_at'] ?? null) !== null ? (string)$g['was_answer'] : $g['answer'], 'deleted' => iso($g['deleted_at'] ?? null), 'adults' => (int)$g['adults'], 'kids' => (int)$g['kids'], 'created' => iso($g['created_at']), 'updated' => iso($g['updated_at'])];
     if ($full) $x += ['email' => $g['email'], 'note' => (string)$g['note'], 'answers' => (object)(json_decode((string)$g['answers'], true) ?: []), 'account' => $g['user_id'] !== null, 'byHost' => (bool)$g['by_host']];
     return $x;
 }
@@ -413,7 +414,7 @@ function promote_waiting(array $e): array
 function items_of(int $eventId, bool $names = true, ?int $guestId = null): array
 {
     $items = q('SELECT * FROM ' . t('inv_items') . ' WHERE event_id = ? ORDER BY pos, id', [$eventId])->fetchAll();
-    $claims = q('SELECT c.item_id, c.qty, c.guest_id, g.name, g.gid FROM ' . t('inv_claims') . ' c JOIN ' . t('inv_guests') . ' g ON g.id = c.guest_id JOIN ' . t('inv_items') . ' i ON i.id = c.item_id WHERE i.event_id = ? ORDER BY c.created_at', [$eventId])->fetchAll();
+    $claims = q('SELECT c.item_id, c.qty, c.guest_id, g.name, g.gid FROM ' . t('inv_claims') . ' c JOIN ' . t('inv_guests') . ' g ON g.id = c.guest_id AND g.deleted_at IS NULL JOIN ' . t('inv_items') . ' i ON i.id = c.item_id WHERE i.event_id = ? ORDER BY c.created_at', [$eventId])->fetchAll();
     $by = [];
     foreach ($claims as $c) $by[(int)$c['item_id']][] = $c;
     return array_map(function ($i) use ($by, $names, $guestId) {

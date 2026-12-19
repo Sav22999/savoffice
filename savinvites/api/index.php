@@ -8,7 +8,7 @@
  * Invitations:  inv.init, inv.prefs, inv.list, inv.get, inv.create, inv.save, inv.duplicate, inv.trash, inv.restore, inv.delete, inv.empty_trash, inv.export,
  *               inv.import, inv.geocode (places on the map)
  * Guests:       inv.guests (answers, things to bring, board), inv.guest.save (an answer written by the hosts),
- *               inv.guest.delete, inv.items (the things to bring), inv.post (news of the hosts, also by email),
+ *               inv.guest.trash, inv.guest.restore, inv.guest.delete, inv.guest.empty_trash, inv.items (the things to bring), inv.post (news of the hosts, also by email),
  *               inv.post.delete, inv.remind (to who said "maybe"), inv.csv
  * Guests' side: pub.event, pub.rsvp, pub.claim, pub.post, pub.post.delete, pub.ics (no account needed), pub.cover (the
  *               picture of an invitation, for the previews of chats)
@@ -145,14 +145,15 @@ function someone(): ?array
 function guest_by_token(array $e, $token, bool $lock = false): ?array
 {
     if (!is_string($token) || !preg_match('/^[a-f0-9]{48}$/', $token)) return null;
-    return q('SELECT * FROM ' . t('inv_guests') . ' WHERE event_id = ? AND edit_hash = ?' . ($lock ? ' FOR UPDATE' : ''), [$e['id'], hash('sha256', $token)])->fetch() ?: null;
+    // one the hosts put in the trash has no answer any more: a new one starts afresh
+    return q('SELECT * FROM ' . t('inv_guests') . ' WHERE event_id = ? AND edit_hash = ? AND deleted_at IS NULL' . ($lock ? ' FOR UPDATE' : ''), [$e['id'], hash('sha256', $token)])->fetch() ?: null;
 }
 
 /** The answer of the signed-in person to an invitation, or null. */
 function guest_of_user(array $e, ?array $u, bool $lock = false): ?array
 {
     if (!$u) return null;
-    return q('SELECT * FROM ' . t('inv_guests') . ' WHERE event_id = ? AND user_id = ? ORDER BY id DESC LIMIT 1' . ($lock ? ' FOR UPDATE' : ''), [$e['id'], $u['id']])->fetch() ?: null;
+    return q('SELECT * FROM ' . t('inv_guests') . ' WHERE event_id = ? AND user_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 1' . ($lock ? ' FOR UPDATE' : ''), [$e['id'], $u['id']])->fetch() ?: null;
 }
 
 /** What a guest sees of their own answer. */
@@ -172,6 +173,8 @@ function event_for_page($eid, ?array $u): array
 /** Everything the hosts see of the guests of an invitation. */
 function guests_out(array $e): array
 {
+    // the trash of the guests keeps an answer 30 days, then it goes for good
+    q('DELETE FROM ' . t('inv_guests') . ' WHERE event_id = ? AND deleted_at IS NOT NULL AND deleted_at < ?', [$e['id'], gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
     $rows = q('SELECT * FROM ' . t('inv_guests') . ' WHERE event_id = ? ORDER BY created_at DESC, id DESC LIMIT ' . MAX_GUESTS, [$e['id']])->fetchAll();
     return ['guests' => array_map('out_guest', $rows), 'items' => items_of((int)$e['id']), 'posts' => posts_of((int)$e['id']), 'event' => out_event($e)];
 }
@@ -397,7 +400,7 @@ switch ($r) {
         profile($u);
         // the trash keeps an invitation 30 days, then it goes for good
         q('DELETE FROM ' . t('inv_events') . ' WHERE user_id = ? AND deleted_at IS NOT NULL AND deleted_at < ?', [$u['id'], gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
-        $rows = q('SELECT e.*, (SELECT COUNT(*) FROM ' . t('inv_guests') . ' g WHERE g.event_id = e.id AND g.updated_at > COALESCE(e.seen_at, \'1970-01-01\') AND g.by_host = 0) AS fresh
+        $rows = q('SELECT e.*, (SELECT COUNT(*) FROM ' . t('inv_guests') . ' g WHERE g.event_id = e.id AND g.updated_at > COALESCE(e.seen_at, \'1970-01-01\') AND g.by_host = 0 AND g.deleted_at IS NULL) AS fresh
             FROM ' . t('inv_events') . ' e WHERE e.user_id = ? ORDER BY e.updated_at DESC LIMIT ' . MAX_EVENTS, [$u['id']])->fetchAll();
         send_json(['ok' => true, 'events' => array_map(fn($e) => out_brief($e, (int)$e['fresh']), $rows)]);
 
@@ -530,7 +533,8 @@ switch ($r) {
         $x = out_event($e);
         unset($x['weather']);
         $x['items'] = array_map(fn($i) => ['label' => $i['label'], 'qty' => $i['qty'], 'link' => $i['link']], items_of((int)$e['id'], false));
-        if (!empty($_GET['guests'])) $x['guests'] = array_map(function ($g) { unset($g['id'], $g['account']); return $g; }, guests_out($e)['guests']);
+        // the guests in the trash stay out of the file
+        if (!empty($_GET['guests'])) $x['guests'] = array_values(array_map(function ($g) { unset($g['id'], $g['account'], $g['deleted']); return $g; }, array_filter(guests_out($e)['guests'], fn($g) => $g['deleted'] === null)));
         send_json(['ok' => true, 'event' => $x]);
 
     case 'inv.import':
@@ -598,7 +602,7 @@ switch ($r) {
         [$answer, $name, $email, $adults, $kids, $note, $answers] = host_guest_fields($b, $set);
         $gid = valid_code($b['guest'] ?? '');
         if ($gid !== '') {
-            $g = q('SELECT * FROM ' . t('inv_guests') . ' WHERE event_id = ? AND gid = ?', [$e['id'], $gid])->fetch();
+            $g = q('SELECT * FROM ' . t('inv_guests') . ' WHERE event_id = ? AND gid = ? AND deleted_at IS NULL', [$e['id'], $gid])->fetch();
             if (!$g) fail('not_found', 404);
             q('UPDATE ' . t('inv_guests') . ' SET name = ?, email = ?, answer = ?, adults = ?, kids = ?, note = ?, answers = ?, updated_at = ? WHERE id = ?', [$name, $email, $answer, $adults, $kids, $note, json_out((object)$answers), now_utc(), $g['id']]);
         } else {
@@ -606,6 +610,28 @@ switch ($r) {
             q('INSERT INTO ' . t('inv_guests') . ' (gid, event_id, name, email, answer, adults, kids, note, answers, by_host, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,1,?,?)',
                 [new_code('inv_guests', 'gid'), $e['id'], $name, $email, $answer, $adults, $kids, $note, json_out((object)$answers), now_utc(), now_utc()]);
         }
+        recount((int)$e['id']);
+        $promoted = promote_waiting(event_of($u, $e['eid']));
+        db()->commit();
+        $e = event_of($u, $e['eid']);
+        if ($promoted) send_to_guests($e, $promoted, fn($T, $g) => [fill($T['promo_subject'], ['title' => title_or($e, $T)]), $T['promo_title'], [fill($T['promo_body'], ['title' => title_or($e, $T)])], '']);
+        send_json(['ok' => true] + guests_out($e));
+
+    case 'inv.guest.trash':
+    case 'inv.guest.restore':
+    case 'inv.guest.empty_trash':
+        // The trash of the guests: an answer goes there (it stops counting, what it took is free again, who waits may come
+        // in), comes back with the answer it had (the places are not checked: the hosts decide), or goes for good
+        $u = writer();
+        $b = body();
+        db()->beginTransaction();
+        $e = event_of($u, $b['id'] ?? '', true);
+        if (!$e) fail('not_found', 404);
+        $ids = array_values(array_filter(array_map('valid_code', array_slice((array)($b['guests'] ?? []), 0, 1000))));
+        $in = $ids ? ' AND gid IN (' . implode(',', array_fill(0, count($ids), '?')) . ')' : '';
+        if ($r === 'inv.guest.empty_trash') q('DELETE FROM ' . t('inv_guests') . ' WHERE event_id = ? AND deleted_at IS NOT NULL', [$e['id']]);
+        elseif ($ids && $r === 'inv.guest.trash') q('UPDATE ' . t('inv_guests') . " SET was_answer = answer, answer = 'trash', deleted_at = ? WHERE event_id = ? AND deleted_at IS NULL" . $in, array_merge([now_utc(), $e['id']], $ids));
+        elseif ($ids) q('UPDATE ' . t('inv_guests') . " SET answer = COALESCE(was_answer, 'no'), was_answer = NULL, deleted_at = NULL WHERE event_id = ? AND deleted_at IS NOT NULL" . $in, array_merge([$e['id']], $ids));
         recount((int)$e['id']);
         $promoted = promote_waiting(event_of($u, $e['eid']));
         db()->commit();
@@ -710,7 +736,7 @@ switch ($r) {
         $head = $it ? ['Nome', 'Email', 'Risposta', 'Adulti con lui o lei', 'Bambini', 'Persone', 'Nota', 'Porta', 'Data della risposta'] : ['Name', 'Email', 'Answer', 'Adults with them', 'Children', 'People', 'Note', 'Brings', 'Answered'];
         foreach ($set['questions'] as $qq) $head[] = $qq['title'] !== '' ? $qq['title'] : '#' . $qq['id'];
         fwrite($out, implode(',', array_map('csv_cell', $head)) . "\r\n");
-        foreach (q('SELECT * FROM ' . t('inv_guests') . ' WHERE event_id = ? ORDER BY created_at, id', [$e['id']])->fetchAll() as $g) {
+        foreach (q('SELECT * FROM ' . t('inv_guests') . ' WHERE event_id = ? AND deleted_at IS NULL ORDER BY created_at, id', [$e['id']])->fetchAll() as $g) {
             $a = json_decode((string)$g['answers'], true) ?: [];
             $d = new DateTime($g['updated_at'], new DateTimeZone('UTC'));
             $d->setTimezone(new DateTimeZone($tz));
@@ -828,7 +854,8 @@ switch ($r) {
         $item = q('SELECT * FROM ' . t('inv_items') . ' WHERE event_id = ? AND iid = ? FOR UPDATE', [$e['id'], valid_code($b['item'] ?? '')])->fetch();
         if (!$item) fail('not_found', 404);
         $qty = max(0, min(999, (int)($b['qty'] ?? 1)));
-        $others = (int)q('SELECT COALESCE(SUM(qty), 0) FROM ' . t('inv_claims') . ' WHERE item_id = ? AND guest_id <> ?', [$item['id'], $g['id']])->fetchColumn();
+        // what guests in the trash had taken is free again
+        $others = (int)q('SELECT COALESCE(SUM(c.qty), 0) FROM ' . t('inv_claims') . ' c JOIN ' . t('inv_guests') . ' g ON g.id = c.guest_id AND g.deleted_at IS NULL WHERE c.item_id = ? AND c.guest_id <> ?', [$item['id'], $g['id']])->fetchColumn();
         if ($others + $qty > (int)$item['qty']) fail('item_taken', 409);
         if ($qty) q('INSERT INTO ' . t('inv_claims') . ' (item_id, guest_id, qty, created_at) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE qty = VALUES(qty)', [$item['id'], $g['id'], $qty, now_utc()]);
         else q('DELETE FROM ' . t('inv_claims') . ' WHERE item_id = ? AND guest_id = ?', [$item['id'], $g['id']]);

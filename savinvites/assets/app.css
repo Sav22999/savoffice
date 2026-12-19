@@ -174,7 +174,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .edesk .eprevpage { position: relative; flex: 1; min-height: 100%; } .eprevpage .iwrap { padding-top: 1.2rem; }
 .edesk.phone { padding: 1.2rem 1rem 2rem; background: var(--sav-color-surface-2); } .edesk.phone .eprevpage { flex: 0 0 24rem; max-width: 100%; min-height: 0; height: max-content; border-radius: 30px; border: 8px solid #1d1d1f; box-shadow: var(--sav-shadow-lg); overflow: hidden; }
 .ebottom { display: flex; align-items: center; gap: .4rem; padding: .25rem .5rem; border-top: 1px solid var(--sav-color-border); background: var(--sav-color-surface); min-width: 0; } .ebnote { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.eguests { overflow: auto; min-height: 0; grid-row: 1 / -1; } .guests-on .eleft { width: 0; border-right-width: 0; } /* the guests take the whole middle */
+.eguests { overflow: auto; min-height: 0; grid-row: 1 / -1; } .editor.guests-on .eleft { width: 0; border-right-width: 0; box-shadow: none; } /* the guests take the whole middle */
 .epanel { width: 0; overflow: hidden; background: var(--sav-color-surface); border-left: 0 solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; } .has-panel .epanel { width: 380px; border-left-width: 1px; }
 .pbody { flex: 1; overflow: auto; scrollbar-width: thin; padding: .2rem 1rem 2.5rem; } .pbody > .stack { gap: 1rem; }
 .rail { width: 84px; background: var(--sav-color-surface); border-left: 1px solid var(--sav-color-border); overflow: auto; scrollbar-width: none; } .rail::part(base) { flex-direction: column; border: 0; border-radius: 0; box-shadow: none; padding: .4rem .2rem; background: none; backdrop-filter: none; } .rail sav-bottom-nav-item { flex: none; }
@@ -395,3 +395,6 @@ body.inviting { background: var(--sav-color-bg); }
 .qfoot .qwho { flex: 1 1 100%; min-width: 0; } .qfoot { row-gap: .5rem; }
 .epanel .orow-c:has(> sav-switch) { max-width: none; flex: none; } .epanel .orow-t { min-width: 0; }
 .tact { margin-left: .3rem; } /* Undo in a message */
+
+/* the trash of the guests */
+.ghead { flex-wrap: wrap; row-gap: .4rem; }

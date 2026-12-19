@@ -10,7 +10,7 @@ import { S, api, keep } from './store.js';
 import { richText } from './invite.js';
 
 const ANS = { yes: ['success', 'circle-check-big'], maybe: ['warning', 'circle-help'], no: ['neutral', 'circle-x'], wait: ['primary', 'hourglass'] };
-export const answerBadge = (a) => h('sav-badge', { variant: ANS[a][0], appearance: 'soft', pill: true }, icon(ANS[a][1], { style: 'margin-right:.25rem' }), t('a_' + a));
+export const answerBadge = (a) => { if (!ANS[a]) a = 'no'; return h('sav-badge', { variant: ANS[a][0], appearance: 'soft', pill: true }, icon(ANS[a][1], { style: 'margin-right:.25rem' }), t('a_' + a)); };
 
 export async function guestsView(box, E, o = {}) {
   put(box, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
@@ -38,31 +38,43 @@ export async function guestsView(box, E, o = {}) {
   }
 
   /** SavSplits with a group of the event ready to create: its name and who comes (#/new?kind=event&name=…&people=…). */
-  const splitsLink = () => S.splitsUrl + '#/new?' + new URLSearchParams({ kind: 'event', name: (R.event.title || '').slice(0, 80), people: R.guests.filter((g) => g.answer === 'yes').map((g) => g.name.replace(/,/g, ' ')).slice(0, 59).join(',') });
+  // the answers in the trash of the guests are apart: they count for nothing until they are restored
+  const live = () => R.guests.filter((g) => !g.deleted), binned = () => R.guests.filter((g) => g.deleted);
+  /** To the trash, with Undo in the message. */
+  async function trashGuests(ids, name) {
+    apply(await api('inv.guest.trash', { id: E.id, guests: ids }));
+    const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: async () => apply(await api('inv.guest.restore', { id: E.id, guests: ids })) });
+    toast(t('guest_trashed', { n: name }), 'neutral', { action: undo });
+  }
+  const splitsLink = () => S.splitsUrl + '#/new?' + new URLSearchParams({ kind: 'event', name: (R.event.title || '').slice(0, 80), people: live().filter((g) => g.answer === 'yes').map((g) => g.name.replace(/,/g, ' ')).slice(0, 59).join(',') });
 
   function guestRow(g) {
     const extra = qs().map((q) => [q.title, answerText(q, g.answers[q.id])]).filter(([, v]) => v);
     const brings = R.items.flatMap((i) => (i.by || []).filter((b) => b.guest === g.id).map((b) => (b.qty > 1 ? b.qty + ' × ' : '') + i.label));
     return h('li.grow', h('div.gmain', h('div.gname', h('b', g.name), g.answer !== 'no' && g.adults + g.kids ? h('span.gplus', '+' + (g.adults + g.kids)) : null, g.byHost ? h('small.muted', { title: t('by_host_t') }, icon('pencil')) : null),
-      h('div.gmeta', answerBadge(g.answer), g.email ? h('small.muted', g.email) : null, h('small.muted', when(g.updated))),
+      h('div.gmeta', answerBadge(g.answer), g.email ? h('small.muted', g.email) : null, h('small.muted', g.deleted ? t('trashed_on', { d: when(g.deleted) }) : when(g.updated))),
       g.answer !== 'no' && (g.adults || g.kids) ? h('small', [g.adults ? t(g.adults === 1 ? 'one_adult' : 'n_adults', { n: g.adults }) : '', g.kids ? t(g.kids === 1 ? 'one_kid' : 'n_kids', { n: g.kids }) : ''].filter(Boolean).join(' · ')) : null,
       extra.length ? h('dl.gans', extra.map(([k, v]) => [h('dt', k), h('dd', v)])) : null,
       brings.length ? h('small.gbring', icon('gift'), ' ', brings.join(', ')) : null,
       g.note ? h('blockquote.gnote', g.note) : null),
-    dropBtn('ellipsis-vertical', t('more'), [['pencil', t('edit'), () => editGuest(g)],
+    dropBtn('ellipsis-vertical', t('more'), g.deleted ? [
+      ['rotate-ccw', t('restore'), async () => { apply(await api('inv.guest.restore', { id: E.id, guests: [g.id] })); toast(t('restored'), 'success'); }],
+      '-', ['trash-2', t('delete_forever'), async () => { if (await confirm(t('delete_guest'), t('delete_guest_t', { n: g.name }), t('delete_forever'))) apply(await api('inv.guest.delete', { id: E.id, guests: [g.id] })); }, { danger: true }],
+    ] : [['pencil', t('edit'), () => editGuest(g)],
       g.email ? ['square-pen', t('write_savmail'), () => window.open(S.mailUrl + '#/compose?to=' + encodeURIComponent(`${g.name} <${g.email}>`), '_blank', 'noopener')] : null,
       ...['yes', 'maybe', 'no'].filter((k) => k !== g.answer).map((k) => [ANS[k][1], t('mark_as', { a: t('a_' + k) }), async () => apply(await api('inv.guest.save', { ...g, id: E.id, guest: g.id, answer: k }))]),
-      '-', ['trash', t('delete'), async () => { if (await confirm(t('delete_guest'), t('delete_guest_t', { n: g.name }), t('delete'))) apply(await api('inv.guest.delete', { id: E.id, guests: [g.id] })); }, { danger: true }]], { caret: false, placement: 'bottom-end' }));
+      '-', ['trash', t('to_trash'), () => trashGuests([g.id], g.name), { danger: true }]], { caret: false, placement: 'bottom-end' }));
   }
 
   function draw() {
     const c = R.event.counts, st = R.event.settings;
     const stat = (k, n, label, ic) => h('button.gstat.a-' + k + (filter === k ? '.on' : ''), { type: 'button', onclick: () => { filter = filter === k ? 'all' : k; draw(); } }, icon(ic), h('strong', String(n)), h('small', label));
-    let list = R.guests.filter((g) => filter === 'all' || g.answer === filter);
+    const trash = filter === 'trash';
+    let list = trash ? binned() : live().filter((g) => filter === 'all' || g.answer === filter);
     if (query) { const qq = query.toLowerCase(); list = list.filter((g) => (g.name + ' ' + g.email + ' ' + g.note).toLowerCase().includes(qq)); }
     const search = h('sav-input', { type: 'search', placeholder: t('search_guests'), clearable: true, pill: true, size: 'sm', value: query, 'aria-label': t('search_guests') }, icon('search', { slot: 'prefix' }));
     search.addEventListener('input', () => { query = search.value.trim(); clearTimeout(search._t); search._t = setTimeout(() => { draw(); box.querySelector('.gsearch sav-input')?.focus(); }, 250); });
-    const kidsN = R.guests.filter((g) => g.answer === 'yes').reduce((a, g) => a + g.kids, 0);
+    const kidsN = live().filter((g) => g.answer === 'yes').reduce((a, g) => a + g.kids, 0);
     const people = h('section.gcard.gpeople',
       h('div.gstats', stat('yes', c.heads, t(c.heads === 1 ? 'person_coming' : 'people_coming'), 'circle-check-big'), stat('maybe', c.maybe, t('maybe_n'), 'circle-help'), stat('no', c.no, t('no_n'), 'circle-x'), c.wait || st.capacity ? stat('wait', c.wait, t('waiting_n'), 'hourglass') : null),
       h('p.muted.small', [t('answers_n_line', { n: c.yes }), kidsN ? t('kids_line', { n: kidsN }) : '', st.capacity ? t('cap_line', { a: c.heads, b: st.capacity }) : ''].filter(Boolean).join(' · ')),
@@ -71,11 +83,19 @@ export async function guestsView(box, E, o = {}) {
           if (!(await confirm(t('remind_maybe'), t('remind_maybe_t'), t('send'), false))) return;
           const res = await api('inv.remind', { id: E.id }); toast(res.sent ? t('reminded', { n: res.sent }) : t('reminded_none'), res.sent ? 'success' : 'neutral');
         } }) : null,
-        R.guests.length ? btn(t('download_csv'), { icon: 'file-spreadsheet', size: 'sm', appearance: 'outline', href: `api/?r=inv.csv&id=${E.id}` }) : null,
+        live().length ? btn(t('download_csv'), { icon: 'file-spreadsheet', size: 'sm', appearance: 'outline', href: `api/?r=inv.csv&id=${E.id}` }) : null,
         E.status !== 'draft' ? btn(t('share'), { icon: 'share-2', size: 'sm', appearance: 'outline', onclick: () => o.shareDialog?.() }) : null,
         btn(t('split_costs'), { icon: 'receipt', size: 'sm', appearance: 'ghost', title: t('split_costs_t'), href: splitsLink(), target: '_blank', rel: 'noopener' })));
-    const guests = h('section.gcard', h('div.ghead', h('h2', filter === 'all' ? t('guests') : t('a_' + filter)), h('div.spacer'), h('div.gsearch', search)),
-      list.length ? h('ul.glist', list.map(guestRow)) : R.guests.length ? empty('search', t('nothing_found'), '') : empty('users', t('no_guests'), t(E.status === 'draft' ? 'no_guests_draft' : 'no_guests_t'), E.status !== 'draft' ? btn(t('share'), { icon: 'share-2', onclick: () => o.shareDialog?.() }) : null));
+    // the trash of the guests: a button in the head of the list when it has something (or is open)
+    const nBin = binned().length;
+    const binBtn = nBin || trash ? btn(trash ? t('back_guests') : t('trash_n', { n: nBin }), { size: 'sm', appearance: 'ghost', variant: trash ? 'neutral' : 'neutral', icon: trash ? 'arrow-left' : 'trash', onclick: () => { filter = trash ? 'all' : 'trash'; draw(); } }) : null;
+    const emptyBin = trash && nBin ? btn(t('empty_trash'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: async () => {
+      if (!(await confirm(t('empty_trash'), t('empty_guests_t', { n: nBin }), t('delete_forever')))) return;
+      apply(await api('inv.guest.empty_trash', { id: E.id })); toast(t('trash_emptied'), 'success');
+    } }) : null;
+    const guests = h('section.gcard', h('div.ghead', h('h2', trash ? t('trash') : filter === 'all' ? t('guests') : t('a_' + filter)), h('div.spacer'), binBtn, emptyBin, trash ? null : h('div.gsearch', search)),
+      trash ? h('p.muted.small', t('guests_trash_t')) : null,
+      list.length ? h('ul.glist', list.map(guestRow)) : trash ? empty('trash', t('e_trash'), t('guests_trash_e')) : live().length ? empty('search', t('nothing_found'), '') : empty('users', t('no_guests'), t(E.status === 'draft' ? 'no_guests_draft' : 'no_guests_t'), E.status !== 'draft' ? btn(t('share'), { icon: 'share-2', onclick: () => o.shareDialog?.() }) : null));
     put(box, h('div.gwrap', h('div.gcol', people, guests), h('div.gcol', bringCard(), boardCard())));
   }
 

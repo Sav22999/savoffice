@@ -1,7 +1,14 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.8.0';
+export const VERSION = '0.8.1';
 
 export const CHANGES = [
+  {
+    v: '0.8.1', date: '2026-12-19', items: [
+      ['A Trash for the guests too: «Move to the trash» in the menu of an answer, with Undo; in the trash it no longer counts, its places and what it was bringing are free again (who waits may come in), and its link no longer shows the answer', 'Un Cestino anche per gli ospiti: «Sposta nel cestino» nel menu di una risposta, con Annulla; nel cestino non conta più, i suoi posti e quello che portava tornano liberi (chi aspetta può entrare) e il suo link non mostra più la risposta'],
+      ['From «Trash (n)» in the list of the guests: restore an answer as it was, delete it forever or empty the trash; after 30 days it goes by itself', 'Da «Cestino (n)» nella lista degli ospiti: ripristina una risposta com’era, eliminala per sempre o svuota il cestino; dopo 30 giorni se ne va da sola'],
+      ['The panel of the parts of the invitation stays closed on the page of the guests at every width', 'Il pannello delle parti dell’invito resta chiuso nella pagina degli ospiti a ogni larghezza'],
+    ],
+  },
   {
     v: '0.8.0', date: '2026-12-19', items: [
       ['A Trash, as in the other apps of SavOffice: Delete becomes «Move to the trash», with Undo in the message', 'Un Cestino, come nelle altre app di SavOffice: Elimina diventa «Sposta nel cestino», con Annulla nel messaggio'],
