@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, speed, autoplay, theme, language, home, account
 ---
 
-Open the settings from the menu of your account (your picture at the top right) with [[settings]]. They apply to your account on every device. The sections are on the left (on a phone, at the top); **Back to the podcasts** returns to the app.
+Open the settings from the menu of your account (your picture at the top right) with [[settings]]. They apply to your account on every device. The sections are on the left (on a phone, at the top); the logo, at the top left, returns to the app.
 
 ![The settings](img:savpodcasts/settings "The settings, with the sections on the left")
 

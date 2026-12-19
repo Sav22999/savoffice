@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, velocità, coda automatica, tema, lingua, home, account
 ---
 
-Apri le impostazioni dal menu del tuo account (la tua immagine in alto a destra) con [[settings]]. Valgono per il tuo account su ogni dispositivo. Le sezioni sono a sinistra (sul telefono, in alto); **Torna ai podcast** riporta all’app.
+Apri le impostazioni dal menu del tuo account (la tua immagine in alto a destra) con [[settings]]. Valgono per il tuo account su ogni dispositivo. Le sezioni sono a sinistra (sul telefono, in alto); il logo, in alto a sinistra, riporta all’app.
 
 ![Le impostazioni](img:savpodcasts/settings "Le impostazioni, con le sezioni a sinistra")
 
