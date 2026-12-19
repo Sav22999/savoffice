@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.37';
+export const VERSION = '1.1.38';
 
 export const CHANGES = [
+  {
+    v: '1.1.38', date: '2026-12-19', items: [
+      ['In justified text the lines after a line break no longer start with a space; the title and the subtitle are no longer justified', 'Nel testo giustificato le righe dopo un a capo non cominciano più con uno spazio; titolo e sottotitolo non sono più giustificati'],
+    ],
+  },
   {
     v: '1.1.37', date: '2026-12-19', items: [
       ['A text written twice removed from the translations (nothing changes on screen)', 'Un testo scritto due volte tolto dalle traduzioni (sullo schermo non cambia nulla)'],
