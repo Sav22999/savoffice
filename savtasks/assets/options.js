@@ -33,7 +33,7 @@ export function settingsScreen(root, want = '') {
     row(t('sign_out'), t('sign_out_t'), small(t('sign_out'), { icon: 'log-out', onclick: () => signOut() })));
 
   // ---------------------------------------------------------------- tasks
-  const DAYN = (i, f = 'long') => new Intl.DateTimeFormat(getLang(), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
+  const DAYN = (i, f = 'long') => new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
   const lists = S.lists.filter((l) => !l.archived);
   const tasks = () => section(t('g_tasks'), t('g_tasks_t'),
     row(t('timezone'), t('timezone_tasks_t'), select(null, ZONES.map((z) => [z, z.replace(/_/g, ' ')]), p.tz || LOCAL_TZ, (v) => save({ tz: v }), { ...md, searchable: true, 'aria-label': t('timezone') })),

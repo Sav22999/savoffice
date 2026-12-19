@@ -24,6 +24,8 @@ The message says **Timer started on “…”**. While it runs, the timer is in 
 
 Press [[icon:square|Stop timer]] in the bar at the top, on the row of the task or in its details. The message says **Timer stopped:** with the length. The time becomes an entry of the task.
 
+Moving the task (or its list) to the [[trash]] stops its timer too.
+
 Press the name in the timer of the bar to open the task it is running on.
 
 ## The time of a task

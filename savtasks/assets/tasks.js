@@ -312,6 +312,7 @@ async function clearDone(l, ctx) {
   const r = await api('tasks.done.clear', { list: l.id });
   const ids = r.ids || S.tasks.filter((x) => x.list === l.id && x.done).map((x) => x.id);
   toTrash(ids);
+  await stopTimerOn((x) => ids.includes(x.task));
   ctx.redraw();
   const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: () => restoreTasks(ids, ctx, true).catch(fail) });
   toast(count('tasks_trashed', ids.length), 'neutral', { action: undo });
@@ -324,9 +325,14 @@ export async function trashTasks(xs, ctx) {
   const ids = xs.map((x) => x.id);
   await api('tasks.task.trash', { ids });
   toTrash(ids);
+  await stopTimerOn((x) => ids.includes(x.task));
   ctx.redraw();
   const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: () => restoreTasks(ids, ctx, true).catch(fail) });
   toast(xs.length === 1 ? t('task_trashed', { n: xs[0].title || t('no_title') }) : count('tasks_trashed', xs.length), 'neutral', { action: undo });
+}
+/** The timer stops when what it runs on goes to the trash (it would go on counting on something out of sight). */
+async function stopTimerOn(test) {
+  if (S.timer && test(S.timer)) await stopTimer().catch(fail);
 }
 /** Tasks back from the trash (quiet: from Undo, which needs no message of its own). */
 async function restoreTasks(ids, ctx, quiet) {
@@ -338,6 +344,7 @@ async function restoreTasks(ids, ctx, quiet) {
 /** A list to the trash with all its tasks: they leave every view at once and come back with it. */
 async function trashList(l, sc) {
   await api('tasks.list.trash', { id: l.id });
+  await stopTimerOn((x) => x.list === l.id); // on the list itself or on one of its tasks
   const n = S.tasks.filter((x) => x.list === l.id).length;
   S.lists = S.lists.filter((x) => x.id !== l.id);
   S.tasks = S.tasks.filter((x) => x.list !== l.id);

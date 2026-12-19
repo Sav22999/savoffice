@@ -79,7 +79,7 @@ function row(x, l, ctx, shown) {
       const n = x.checklist.filter((c) => c.d).length;
       return h('span.tprog', h('sav-progress-bar', { value: Math.round((n / x.checklist.length) * 100), size: 'sm', 'aria-label': `${n}/${x.checklist.length}` }), h('small', `${n}/${x.checklist.length}`));
     },
-    created: () => h('span.muted', new Date(x.created).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' })),
+    created: () => h('span.muted', new Date(x.created).toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short' })),
   };
   const tr = h('tr' + (x.done ? '.done' : ''), { 'data-id': x.id },
     h('td.tc-title', h('div.ttl', cb, h('button.tname', { type: 'button', onclick: () => openTask(x.id, ctx), title: x.title }, x.title || t('no_title')), x.starred ? icon('star', { class: 'tstarred' }) : null, x.rrule ? icon('repeat', { class: 'lk' }) : null)),

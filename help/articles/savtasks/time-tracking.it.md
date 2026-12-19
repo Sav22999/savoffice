@@ -24,6 +24,8 @@ Il messaggio dice **Timer avviato su «…»**. Mentre corre, il timer è nella 
 
 Premi [[icon:square|Ferma timer]] nella barra in alto, sulla riga dell’attività o nei suoi dettagli. Il messaggio dice **Timer fermato:** con la durata. Il tempo diventa una voce dell’attività.
 
+Spostare l’attività (o la sua lista) nel [[trash]] ferma anche il suo timer.
+
 Premi il nome nel timer della barra per aprire l’attività su cui sta correndo.
 
 ## Il tempo di un’attività

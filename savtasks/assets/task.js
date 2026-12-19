@@ -27,7 +27,7 @@ export const LIST_ICONS = ['', 'list-checks', 'square-kanban', 'chart-gantt', 'g
 // ------------------------------------------------------------------ repetitions
 
 const DAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
-const wdName = (i, f = 'short') => new Intl.DateTimeFormat(getLang(), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
+const wdName = (i, f = 'short') => new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
 /** "Every day", "Every 2 weeks on Mon, Thu", "Every month"… */
 export function describeRule(r) {
   if (!r) return '';

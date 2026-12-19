@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.29';
+export const VERSION = '1.4.30';
 
 export const CHANGES = [
+  {
+    v: '1.4.30', date: '2026-12-19', items: [
+      ['Moving a task or list to the trash stops its timer; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Spostare un\'attività o una lista nel cestino ferma il suo timer; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.4.29', date: '2026-12-19', items: [
       ['Trash: tasks and lists go to the trash for 30 days (a list with its tasks), with Undo, Restore and Delete forever; no reminders or repeats there; the inbox is now in the SavTasks brown', 'Cestino: attività e liste restano nel cestino 30 giorni (una lista con le sue attività), con Annulla, Ripristina ed Elimina per sempre; lì niente promemoria né ripetizioni; la lista In arrivo ora è nel marrone di SavTasks'],

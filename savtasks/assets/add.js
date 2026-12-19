@@ -18,7 +18,7 @@ import { defaultRemind } from './tasks.js';
 
 const tz = () => prefs().tz || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const DAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
-const wdName = (i, f) => new Intl.DateTimeFormat(getLang(), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
+const wdName = (i, f) => new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: f, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
 const QCOL = { q1: '#c93a2f', q2: '#0b7a87', q3: '#c27a06', q4: '#8a8f9d' };
 
 /** What kind of section a list is, for its "Add". */
