@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 export const CHANGES = [
+  {
+    v: '1.0.1', date: '2026-12-19', items: [
+      ['Among the members of a group your picture shows your initials, no longer the Y of “You”', 'Tra i membri di un gruppo la tua immagine mostra le tue iniziali, non più la T di «Tu»'],
+    ],
+  },
   {
     v: '1.0.0', date: '2026-12-19', items: [
       ['SavChats is stable: no longer in testing', 'SavChats è stabile: non è più in prova'],

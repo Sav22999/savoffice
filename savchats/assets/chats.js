@@ -59,11 +59,12 @@ export function ticks(m) {
   if (s === 'sending') return h('span.tk.sending', { title: t('st_sending') }, icon('clock'));
   return h('span.tk.' + s, { title: t('st_' + s), html: `<svg viewBox="0 0 20 15" width="17" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s === 'sent' ? ONE : TWO}</svg>` });
 }
+/** The picture of one person: yours shows the initials and colour of your account, as the avatar at the top (nameOf says "You"). */
+export const personFace = (id, sz) => (id === S.me?.id && S.user?.name ? face(S.user.name, null, sz) : face(nameOf(id), hue(id), sz));
 /** The picture of a person or of a group. */
 export function avatar(c, sz = 40) {
   if (c.type === 'g') return h('span.gav', { style: `--h:${hue(c.gid)};width:${sz}px;height:${sz}px` }, icon('users'));
-  const id = c.peer || c.id;
-  return face(nameOf(id), hue(id), sz);
+  return personFace(c.peer || c.id, sz);
 }
 /** The verification of a contact as three dots (1 known from a message, 2 added by its ID, 3 verified in person). */
 export function levelDots(level = 1) {
@@ -1027,7 +1028,7 @@ function panelBody(c, tab, ctx, redraw) {
   }
   if (tab === 'members') {
     const admin = isAdmin(c) && !c.left;
-    const people = (c.members || []).map((id) => h('div.mrow', face(nameOf(id), hue(id), 34), h('div.grow', h('b', nameOf(id)), h('small.muted', fmtId(id), isAdmin(c, id) ? ' · ' + t('admin') : '')),
+    const people = (c.members || []).map((id) => h('div.mrow', personFace(id, 34), h('div.grow', h('b', nameOf(id)), h('small.muted', fmtId(id), isAdmin(c, id) ? ' · ' + t('admin') : '')),
       admin && id !== S.me.id ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), [
         [isAdmin(c, id) ? 'shield-off' : 'shield', t(isAdmin(c, id) ? 'admin_remove' : 'admin_make'), async () => { c.admins = isAdmin(c, id) ? c.admins.filter((x) => x !== id) : [...(c.admins || []), id]; await putConv(c); await sendGroup(c); redraw(); }],
         ['user-minus', t('member_remove'), async () => { if (!(await confirm(t('member_remove_q'), t('member_remove_t', { who: nameOf(id) }), t('member_remove')))) return; c.members = c.members.filter((x) => x !== id); c.admins = (c.admins || []).filter((x) => x !== id); await putConv(c); await sysMsg(c, { k: 'removed', by: S.me.id, who: id }); await sendGroup(c, [id]); redraw(); }, { danger: true }],
