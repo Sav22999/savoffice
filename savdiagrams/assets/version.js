@@ -1,7 +1,12 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.20';
+export const VERSION = '1.2.21';
 
 export const CHANGES = [
+  {
+    v: '1.2.21', date: '2026-12-19', items: [
+      ['The file icon of the first page shows again (it was blank)', 'Torna a vedersi l\'icona dei file nella prima pagina (era vuota)'],
+    ],
+  },
   {
     v: '1.2.20', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Ancora niente aperto»…)'],
