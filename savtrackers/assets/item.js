@@ -226,12 +226,13 @@ export async function itemScreen(root, src, iid, editing) {
   const hasLeft = list.length > 0;
   if (hasLeft) { put(left, h('div.phead', h('h2', tracker.name), iconBtn('panel-left-close', t('close'), () => toggleLeft())), h('div.lsearch', lq), rows, newB ? h('div.lfoot', newB) : null); drawRows(); }
   const LK = 'savtrackers-left';
-  const toggleLeft = (on) => { const v = on ?? !frame.classList.contains('left-open'); frame.classList.toggle('left-open', v && hasLeft); if (!mobile()) localStorage.setItem(LK, v ? '1' : '0'); };
+  const toggleLeft = (on) => { const v = on ?? !frame.classList.contains('left-open'); frame.classList.toggle('left-open', v && hasLeft); leftB?.on(v && hasLeft); if (!mobile()) localStorage.setItem(LK, v ? '1' : '0'); };
 
   // ---------------------------------------------------------------- under the item: the status bar
   const nav = (d) => { const x = ordered[at + d]; if (x) leave(open(x)); };
   const filled = fields.filter((f) => f.type !== 'section' || draft.data[f.k]?.length).filter((f) => !isEmpty(f, draft.data[f.k])).length;
-  const bottom = h('div.ebottom', hasLeft ? iconBtn('panel-left', t('items_panel'), () => toggleLeft(), { place: 'top' }) : null,
+  const leftB = hasLeft ? iconBtn('panel-left', t('items_panel'), () => toggleLeft(), { place: 'top' }) : null; // lit while the panel is open, as in the other apps
+  const bottom = h('div.ebottom', leftB,
     at >= 0 ? [iconBtn('chevron-left', t('prev_item'), () => nav(-1), { place: 'top', disabled: at <= 0 }), h('span.epos', t('n_of', { n: at + 1, of: ordered.length })), iconBtn('chevron-right', t('next_item'), () => nav(1), { place: 'top', disabled: at >= ordered.length - 1 })] : null,
     h('span.efill', t('fields_filled', { n: filled, of: fields.length })), h('div.spacer'), iconBtn('printer', t('print'), () => print(), { place: 'top' }));
 
@@ -269,6 +270,7 @@ export async function itemScreen(root, src, iid, editing) {
 
   const frame = h('div.writer.itemw', { style: `--tc:${tracker.color}` }, top, h('div.emain', left, h('section.ecenter', desk, bottom), panel, rail));
   if (hasLeft && (mobile() ? false : localStorage.getItem(LK) !== '0')) frame.classList.add('left-open');
+  leftB?.on(frame.classList.contains('left-open'));
   if (tab) frame.classList.add('has-panel');
   put(root, frame);
   drawRail(); drawPanel(); draw();

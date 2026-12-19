@@ -199,10 +199,11 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
   if (hasLeft) { put(left, h('div.phead', h('h2', t('my_trackers')), iconBtn('panel-left-close', t('close'), () => toggleLeft())), h('div.lsearch', lq), rows,
     h('div.lfoot', btn(t('new_tracker'), { icon: 'plus', block: true, onclick: () => import('./home.js').then((m) => m.newTrackerDialog()) }))); drawRows(); }
   const LK = 'savtrackers-left';
-  const toggleLeft = (on) => { const v = on ?? !frame.classList.contains('left-open'); frame.classList.toggle('left-open', v && hasLeft); if (!mobile()) localStorage.setItem(LK, v ? '1' : '0'); };
+  const toggleLeft = (on) => { const v = on ?? !frame.classList.contains('left-open'); frame.classList.toggle('left-open', v && hasLeft); leftB?.on(v && hasLeft); if (!mobile()) localStorage.setItem(LK, v ? '1' : '0'); };
 
   // ---------------------------------------------------------------- under the items: the status bar
-  const bottom = h('div.ebottom', hasLeft ? iconBtn('panel-left', t('my_trackers'), () => toggleLeft(), { place: 'top' }) : null, h('span.epos', count), filtersOn, h('div.spacer'), iconBtn('printer', t('print'), () => print(), { place: 'top' }));
+  const leftB = hasLeft ? iconBtn('panel-left', t('my_trackers'), () => toggleLeft(), { place: 'top' }) : null; // lit while the panel is open, as in the other apps
+  const bottom = h('div.ebottom', leftB, h('span.epos', count), filtersOn, h('div.spacer'), iconBtn('printer', t('print'), () => print(), { place: 'top' }));
 
   // ---------------------------------------------------------------- on the right: the panels and their rail (as in SavDocuments)
   const forms = own ? trackerForms(tracker, later, { fields: () => { views = viewsOf(tracker); words.clear(); drawViews(); draw(); }, look: () => { frame.style.setProperty('--tc', tracker.color); kind.style.setProperty('--c', tracker.color); put(kind, icon(tracker.icon || 'list-checks'), h('span', tpl ? tpl[3] : t('tpl_own'))); drawRows(); } }) : null;
@@ -244,6 +245,7 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
 
   const frame = h('div.writer.trackw', { style: `--tc:${tracker.color}` }, top, tools, h('div.emain', left, h('section.ecenter', h('div.desk', h('div.tpaper', body)), bottom), panel, rail));
   if (hasLeft && !mobile() && localStorage.getItem(LK) !== '0') frame.classList.add('left-open');
+  leftB?.on(frame.classList.contains('left-open'));
   if (tab) frame.classList.add('has-panel');
   put(root, frame);
   drawViews(); drawRail(); drawPanel(); draw();

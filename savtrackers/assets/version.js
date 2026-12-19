@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.12';
+export const VERSION = '0.1.13';
 
 export const CHANGES = [
+  {
+    v: '0.1.13', date: '2026-12-19', items: [
+      ['The button of the left panel is lit while the panel is open, as in the other apps', 'Il pulsante del pannello a sinistra è acceso mentre il pannello è aperto, come nelle altre app'],
+    ],
+  },
   {
     v: '0.1.12', date: '2026-12-19', items: [
       ['The shared media file is kept for offline use', 'Il file condiviso dei media è tenuto per l\'uso offline'],
