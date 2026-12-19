@@ -311,3 +311,12 @@ body.filling { background: var(--sav-color-bg); }
 .mpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .7rem; max-height: 52vh; overflow: auto; padding: 4px; } /* the templates in the New window */
 /* a separator or a fixed space chosen in the title bar (⋮ → Customise the bars) */
 .etop > .esep { width: 1px; align-self: stretch; margin: .45rem .25rem; background: var(--sav-color-border); flex: none; } .etop > i.bgap { width: .9rem; flex: none; }
+
+/* the editor's own controls keep the plum of SavForms inside a themed form; the account block lines up with the bar's buttons, as in SavDocuments */
+.addrow { --sav-color-primary: #86329e; --sav-color-on-primary: #fff; }
+.sav-theme-dark .addrow { --sav-color-primary: #d99cf0; --sav-color-on-primary: #2a0d35; }
+@media (prefers-color-scheme: dark) { .sav-theme-auto .addrow { --sav-color-primary: #d99cf0; --sav-color-on-primary: #2a0d35; } }
+.umenu { display: inline-flex; align-items: center; gap: .35rem; flex: none; }
+/* the logo leads to the forms; the arrow only on phones, where the logo is hidden */
+.elogo { display: inline-flex; } .elogo img { display: block; border-radius: 8px; }
+@media (min-width: 761px) { .etop .mback { display: none; } }

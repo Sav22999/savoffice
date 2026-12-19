@@ -110,7 +110,7 @@ export async function editorScreen(root, id, tab = 'questions') {
   const TITLE_DEF = ['~', 'preview', 'share'];
   const BARS = window.SavOffice?.bars;
   const barPick = () => (BARS ? BARS.pick(prefs().bars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF);
-  const fixedL = [iconBtn('arrow-left', t('back_forms'), () => go('#/')), h('img.elogo', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }), h('div.etitlebox', title, h('div.emeta', badge, status))];
+  const fixedL = [Object.assign(iconBtn('arrow-left', t('back_forms'), () => go('#/')), { className: 'mback' }), h('a.elogo', { href: '#/', title: t('back_forms'), 'aria-label': t('back_forms') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), h('div.etitlebox', title, h('div.emeta', badge, status))];
   // «Save a copy in SavDrive» (SavOffice.driveItem) in ⋮ only: ⌘J has it from SavOffice (driveCommands), so not in moreList
   const driveItem = () => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run]] : []; };
   const fixedR = [dropBtn('ellipsis-vertical', t('more'), () => { const l = moreList(); return [...l.slice(0, 2), ...driveItem(), ...l.slice(2), ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : [])]; }, { caret: false, placement: 'bottom-end' }), userMenu()]; // userMenu() carries the apps of SavOffice (and the cloud of SavDrive)
@@ -118,7 +118,7 @@ export async function editorScreen(root, id, tab = 'questions') {
   const layoutTitle = () => put(bar, fixedL, (BARS ? BARS.layout(barPick()) : TITLE_DEF).map((k) => (k === '|' ? h('span.esep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('div.spacer') : T2[k])), fixedR);
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice. */
   function barsDialog() {
-    BARS.dialog({ bars: [{ id: 'title', items: TITLE_ITEMS, def: TITLE_DEF, before: [['arrow-left', t('back_forms')], [null, F.title || t('untitled')]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }], value: { title: barPick() },
+    BARS.dialog({ bars: [{ id: 'title', items: TITLE_ITEMS, def: TITLE_DEF, before: [[null, F.title || t('untitled')]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }], value: { title: barPick() },
       save: async (v) => { await setPrefs({ bars: { ...(prefs().bars || {}), ...v } }); layoutTitle(); } });
   }
   layoutTitle();
@@ -175,7 +175,7 @@ export async function editorScreen(root, id, tab = 'questions') {
     const list = h('div.qlist');
     F.items.forEach((q, i) => list.append(itemCard(q, i)));
     put(canvas, h('div.fwrap', head, list, F.items.length ? null : h('section.fcard.qempty', empty('clipboard-list', t('no_questions'), t('no_questions_t'))),
-      h('div.addrow', addMenu(t('add_question'), { appearance: 'solid', variant: 'primary', after: null }), narrow() ? btn(t('look'), { icon: 'palette', size: 'sm', onclick: () => dialog({ title: t('look'), body: lookPanel(), width: '24rem' }) }) : null)));
+      h('div.addrow', addMenu(t('add_question'), { appearance: 'soft', variant: 'primary', after: null }), narrow() ? btn(t('look'), { icon: 'palette', size: 'sm', onclick: () => dialog({ title: t('look'), body: lookPanel(), width: '24rem' }) }) : null)));
   }
   const markSel = () => canvas?.querySelectorAll('.qcard, .ehead').forEach((c) => c.classList.toggle('on', (c.dataset.id || 'head') === sel));
   const redraw = (q) => { const old = canvas.querySelector(`[data-id="${q.id}"]`); if (old) old.replaceWith(itemCard(q, pos(q.id))); };
