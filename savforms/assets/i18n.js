@@ -271,7 +271,7 @@ const T = {
   saved: ['Saved', 'Salvato'],
   changed: ['Changes…', 'Modifiche…'],
   not_saved: ['Not saved', 'Non salvato'],
-  share: ['Send', 'Invia'],
+  share: ['Share', 'Condividi'],
   print_form: ['Print', 'Stampa'],
   add_question: ['Add a question', 'Aggiungi una domanda'],
   look: ['Look', 'Aspetto'],

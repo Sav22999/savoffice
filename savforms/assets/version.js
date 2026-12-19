@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.26';
+export const VERSION = '1.1.27';
 
 export const CHANGES = [
+  {
+    v: '1.1.27', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Share»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Condividi»…)'],
+    ],
+  },
   {
     v: '1.1.26', date: '2026-12-19', items: [
       ['Opening a file with one answer says “1 answer”', 'Aprendo un file con una risposta si legge «1 risposta»'],
