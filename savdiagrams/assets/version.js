@@ -1,7 +1,12 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.23';
+export const VERSION = '1.2.24';
 
 export const CHANGES = [
+  {
+    v: '1.2.24', date: '2026-12-19', items: [
+      ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.2.23', date: '2026-12-19', items: [
       ['Recent actions and Undo on the home; the ⋮ menu as in SavDocuments (Save a copy in SavDrive first, Download, Duplicate, Copy the link, Move to the trash); undo and redo by the title; zoom as fit − % +; labels, templates and cards like the rest of the suite', 'Azioni recenti e Annulla nella home; il menu ⋮ come in SavDocuments (Salva una copia in SavDrive per prima, Scarica, Duplica, Copia il link, Sposta nel cestino); annulla e ripeti accanto al titolo; zoom come adatta − % +; etichette, modelli e schede come nel resto della suite'],
