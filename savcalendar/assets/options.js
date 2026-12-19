@@ -49,6 +49,7 @@ export function settingsScreen(root, want = '') {
     sw('tasks', 'SavTasks', t('task_layer_long')), sw('tasksDone', t('show_tasks_done'), t('show_tasks_done_t')),
     sw('forms', 'SavForms', t('form_layer_long')),
     S.classesUrl ? sw('classes', 'SavClasses', t('class_layer_long')) : null,
+    S.invitesUrl ? sw('invites', 'SavInvites', t('invite_layer_long')) : null,
     sw('birthdays', 'SavContacts', t('bday_layer_long')),
     row(t('open_schedules'), null, small(t('open'), { icon: 'external-link', href: S.schedulesUrl })));
 

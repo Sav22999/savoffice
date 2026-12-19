@@ -460,6 +460,56 @@ function class_items(array $u, string $from, string $to, array $prefs): array
     return $out;
 }
 
+// ------------------------------------------------------------------ SavInvites
+
+/** Whether the account has invitations of SavInvites (its own, or answered with the account): the layer is shown only then. */
+function in_invites(int $uid): bool
+{
+    try {
+        return (bool)q('SELECT 1 FROM ' . t('inv_events') . " WHERE user_id = ? AND status <> 'draft' LIMIT 1", [$uid])->fetchColumn()
+            || (bool)q('SELECT 1 FROM ' . t('inv_guests') . " WHERE user_id = ? AND answer IN ('yes','maybe','wait') LIMIT 1", [$uid])->fetchColumn();
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+/**
+ * The events of SavInvites in [from, to) (the same database: its tables sch_inv_*): the ones the account sends (not the
+ * drafts, and only those it keeps in SavCalendar), and the ones it answered yes, maybe or from the waiting list while
+ * signed in. From the start to the end (three hours when it has none), in the colour of the invitation. Read-only here,
+ * never in the feed. [] when SavInvites never ran on this database.
+ */
+function invite_items(array $u, string $from, string $to, array $prefs): array
+{
+    if (($prefs['invites'] ?? true) === false) return [];
+    $app = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savinvites/';
+    try {
+        $rows = q('SELECT e.eid, e.title, e.descr, e.place, e.address, e.starts_at, e.ends_at, e.theme, e.status, e.yes_n, e.heads, e.user_id, g.answer FROM ' . t('inv_events') . ' e
+            LEFT JOIN ' . t('inv_guests') . " g ON g.event_id = e.id AND g.user_id = ? AND e.user_id <> ?
+            WHERE e.status <> 'draft' AND e.starts_at IS NOT NULL AND e.starts_at < ? AND COALESCE(e.ends_at, e.starts_at + INTERVAL 3 HOUR) > ?
+              AND ((e.user_id = ? AND e.in_calendar = 1) OR g.answer IN ('yes','maybe','wait'))
+            ORDER BY e.starts_at LIMIT 500", [$u['id'], $u['id'], $to, $from, $u['id']])->fetchAll();
+    } catch (PDOException $e) {
+        return [];
+    }
+    $out = [];
+    foreach ($rows as $r) {
+        $th = json_decode((string)$r['theme'], true) ?: [];
+        $color = preg_match('/^#[0-9a-f]{6}$/i', (string)($th['color'] ?? '')) ? $th['color'] : '#b4566a';
+        $host = (int)$r['user_id'] === (int)$u['id'];
+        $end = $r['ends_at'] ?: gmdate('Y-m-d H:i:s', strtotime($r['starts_at'] . ' UTC') + 3 * 3600);
+        $out[] = [
+            'id' => 'invite-' . $r['eid'], 'source' => 'invites', 'eid' => $r['eid'], 'title' => ($r['status'] === 'cancelled' ? '✕ ' : '') . ($r['title'] !== '' ? $r['title'] : '…'),
+            'descr' => mb_substr((string)$r['descr'], 0, 500), 'place' => trim($r['place'] . ($r['place'] !== '' && $r['address'] !== '' ? ', ' : '') . $r['address']),
+            'allDay' => false, 'start' => iso($r['starts_at']), 'end' => iso($end), 'color' => $color, 'readOnly' => true, 'why' => 'invite',
+            'host' => $host, 'answer' => $host ? null : $r['answer'], 'coming' => $host ? (int)$r['heads'] : null, 'cancelled' => $r['status'] === 'cancelled',
+            'status' => $r['status'] === 'cancelled' ? 'cancelled' : ($host || $r['answer'] === 'yes' ? 'confirmed' : 'tentative'), 'busy' => $host || $r['answer'] === 'yes',
+            'link' => $app . ($host ? '#/g/' : '#/i/') . $r['eid'],
+        ];
+    }
+    return $out;
+}
+
 // ------------------------------------------------------------------ SavContacts
 
 /**

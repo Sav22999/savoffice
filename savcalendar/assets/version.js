@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.20';
+export const VERSION = '1.5.21';
 
 export const CHANGES = [
+  {
+    v: '1.5.21', date: '2026-12-19', items: [
+      ['The events of SavInvites (in testing): the ones you invite to and the ones you said you would come to while signed in, in the colour of the invitation, with who is coming; the layer can be hidden like the others', 'Gli eventi di SavInvites (in prova): quelli a cui inviti e quelli a cui hai detto che verrai con l’account, nel colore dell’invito, con chi viene; il livello si nasconde come gli altri'],
+    ],
+  },
   {
     v: '1.5.20', date: '2026-12-19', items: [
       ['Who is in a class of SavClasses (an experiment) sees when its assignments are due, in the colour of the class, with a tick once handed in; the layer can be hidden like the others', 'Chi è in una classe di SavClasses (un esperimento) vede quando scadono i suoi compiti, nel colore della classe, con la spunta una volta consegnati; il livello si nasconde come gli altri'],

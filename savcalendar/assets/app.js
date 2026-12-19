@@ -21,6 +21,7 @@ async function start() {
   S.tasksUrl = r.tasks || '../savtasks/';
   S.formsUrl = r.forms || '../savforms/';
   S.classesUrl = r.classes || null; // only for who is in a class of SavClasses
+  S.invitesUrl = r.savinvites || null; // only for who has invitations of SavInvites ('invites' are the shared calendars waiting)
   applyTheme();
 }
 

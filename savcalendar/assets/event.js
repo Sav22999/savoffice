@@ -44,6 +44,7 @@ export function readOnlyWhy(o) {
   if (o.source === 'tasks') return { text: t('ro_task', { list: e.list || '' }), link: e.link, label: t('open_in_tasks'), icon: 'list-checks' };
   if (o.source === 'forms') return { text: t('ro_form'), link: e.link, label: t('open_in_forms'), icon: 'chart-column' };
   if (o.source === 'classes') return { text: t('ro_class', { cls: e.class || '' }), link: e.link, label: t('open_in_classes'), icon: 'graduation-cap' };
+  if (o.source === 'invites') return { text: t(e.host ? 'ro_invite_host' : 'ro_invite'), link: e.link, label: t(e.host ? 'open_invite_guests' : 'open_invite'), icon: 'party-popper' };
   if (o.source === 'birthdays') return { text: t('ro_bday'), link: e.link, label: t('open_in_contacts'), icon: 'cake' };
   return { text: t('read_only'), icon: 'lock' };
 }
@@ -54,7 +55,7 @@ const linkify = (s) => h('p.edescr', String(s).split(/(https?:\/\/[^\s<>"]+)/g).
 export function openItem(o, ctx) {
   const tz = ctx.tz(), e = o.e, why = readOnlyWhy(o);
   const rule = e.rrule ? describe(e.rrule, t, getLang()) : e.recurId ? t('changed_occurrence') : '';
-  const srcName = o.source === 'schedules' ? 'SavSchedules' : o.source === 'newsletters' ? 'SavNewsletters' : o.source === 'tasks' ? 'SavTasks · ' + (e.list || '') : o.source === 'forms' ? 'SavForms' : o.source === 'classes' ? 'SavClasses · ' + (e.class || '') : o.source === 'birthdays' ? 'SavContacts' : (o.cal?.name || '') + (o.cal?.kind === 'shared' ? ' · ' + o.cal.owner : '');
+  const srcName = o.source === 'schedules' ? 'SavSchedules' : o.source === 'newsletters' ? 'SavNewsletters' : o.source === 'tasks' ? 'SavTasks · ' + (e.list || '') : o.source === 'forms' ? 'SavForms' : o.source === 'classes' ? 'SavClasses · ' + (e.class || '') : o.source === 'invites' ? 'SavInvites' : o.source === 'birthdays' ? 'SavContacts' : (o.cal?.name || '') + (o.cal?.kind === 'shared' ? ' · ' + o.cal.owner : '');
   const otherTz = !o.allDay && e.tz && e.tz !== tz ? `${clock(o.s, e.tz)} – ${clock(o.en, e.tz)} ${t('in_zone', { z: e.tz.replace(/_/g, ' ') })}` : '';
   const line = (ic, ...kids) => h('div.eline', icon(ic), h('div', ...kids));
   const extra = [];
@@ -63,6 +64,7 @@ export function openItem(o, ctx) {
   if (o.source === 'schedules' && e.mine) extra.push(line('user-check', t(e.mine === 2 ? 'you_said_yes' : 'you_said_maybe')));
   if (o.source === 'tasks') extra.push(line(e.done ? 'circle-check' : 'hourglass', t(e.done ? 'task_is_done' : 'task_to_do'), e.repeats ? h('small.muted', ' · ' + t('task_repeats')) : null));
   if (o.source === 'forms') extra.push(line('chart-column', t('form_answers_n', { n: e.answers ?? 0 }), e.accepting === false ? h('small.muted', ' · ' + t('form_stopped')) : null));
+  if (o.source === 'invites') extra.push(line(e.cancelled ? 'ban' : 'users', e.cancelled ? t('invite_cancelled') : e.host ? t('invite_coming', { n: e.coming ?? 0 }) : t('invite_' + (e.answer || 'yes'))));
   if (o.source === 'classes' && !e.teacher) extra.push(line(e.handed ? 'circle-check' : 'hourglass', t(e.handed ? 'class_handed' : 'class_to_hand')));
   const body = h('div.edetail', { style: `--c:${o.color}` },
     h('div.ehead', h('span.esw'), h('div', h('h2', o.title), h('div.muted', whenText(o, tz)), otherTz ? h('small.muted', otherTz) : null)),
@@ -76,7 +78,7 @@ export function openItem(o, ctx) {
     tentativeText(o) ? line('circle-alert', tentativeText(o)) : null,
     e.guests?.length ? line('users', h('b', guestsSummary(e.guests)), guestsList(e.guests)) : null,
     e.descr ? line('text', linkify(e.descr)) : null,
-    line(o.source === 'cal' ? (o.cal?.kind === 'sub' ? 'rss' : o.cal?.kind === 'shared' ? 'users' : 'calendar') : o.source === 'schedules' ? 'vote' : o.source === 'tasks' ? 'list-checks' : o.source === 'forms' ? 'hourglass' : o.source === 'classes' ? 'graduation-cap' : o.source === 'birthdays' ? 'cake' : 'mail', srcName, o.source === 'cal' && e.busy === false ? h('small.muted', ' · ' + t('shown_free')) : null));
+    line(o.source === 'cal' ? (o.cal?.kind === 'sub' ? 'rss' : o.cal?.kind === 'shared' ? 'users' : 'calendar') : o.source === 'schedules' ? 'vote' : o.source === 'tasks' ? 'list-checks' : o.source === 'forms' ? 'hourglass' : o.source === 'classes' ? 'graduation-cap' : o.source === 'invites' ? 'party-popper' : o.source === 'birthdays' ? 'cake' : 'mail', srcName, o.source === 'cal' && e.busy === false ? h('small.muted', ' · ' + t('shown_free')) : null));
   const actions = [];
   if (!o.readOnly) {
     actions.push({ label: t('delete'), icon: 'trash', run: async () => { if (await deleteItem(o, ctx)) return; return false; } });
@@ -87,7 +89,7 @@ export function openItem(o, ctx) {
     actions.push({ label: t('close') });
     actions.push({ label: t(e.done ? 'task_reopen' : 'task_done'), icon: 'circle-check', primary: true, run: async () => { const r = await taskDone(e.tid, !e.done); toast(t(e.done ? 'task_reopened' : r.next ? 'task_done_next' : 'task_done_ok'), 'success'); ctx.changed(); } });
   } else actions.push({ label: t('close'), primary: true });
-  const d = dialog({ title: t(o.source === 'tasks' ? 'task' : o.source === 'forms' ? 'form_deadline' : o.source === 'classes' ? 'class_deadline' : o.source === 'birthdays' ? 'birthday' : 'event'), width: '30rem', body, actions, cls: 'edlg' });
+  const d = dialog({ title: t(o.source === 'tasks' ? 'task' : o.source === 'forms' ? 'form_deadline' : o.source === 'classes' ? 'class_deadline' : o.source === 'invites' ? 'invite_event' : o.source === 'birthdays' ? 'birthday' : 'event'), width: '30rem', body, actions, cls: 'edlg' });
 }
 function tentativeText(o) {
   if (o.source === 'cal' && o.e.status === 'tentative') return t('tentative');
