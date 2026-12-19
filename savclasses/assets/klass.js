@@ -9,7 +9,7 @@
  *   Grades    the register (teachers only): every student against every assignment, and a CSV
  */
 import { btn, confirm, copyText, dialog, dropBtn, empty, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
-import { getLang, moment, t, when } from './i18n.js';
+import { locale, moment, t, when } from './i18n.js';
 import { S, api, download, loadHome, size } from './store.js';
 import { commands, go } from './account.js';
 import { WORK_TYPES, WTYPE_ICON, head, kindIcon, who } from './shell.js';
@@ -29,7 +29,7 @@ export function stateBadge(m, points) {
   const [k, v] = STATE[m.state] || STATE.draft;
   return h('sav-badge', { variant: v, appearance: 'soft', pill: true }, t(k) + (m.late && m.state !== 'draft' ? ' · ' + t('late') : ''));
 }
-export const fmtNum = (n) => (n === null || n === undefined ? '' : Number(n).toLocaleString(getLang(), { maximumFractionDigits: 2 }));
+export const fmtNum = (n) => (n === null || n === undefined ? '' : Number(n).toLocaleString(locale(), { maximumFractionDigits: 2 }));
 
 export async function classScreen(root, cid, tab) {
   const r = await api('cls.get', null, { cid });

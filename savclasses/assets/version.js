@@ -1,7 +1,15 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.4';
+export const VERSION = '0.5.5';
 
 export const CHANGES = [
+  {
+    v: '0.5.5', date: '2026-12-19', items: [
+      ['Dates and times in British English («Mon 21 Dec, 18:00»), also in the date and time pickers', 'Date e ore in inglese britannico («Mon 21 Dec, 18:00»), anche nella scelta di data e ora'],
+      ['The room is shown as typed when it is a name («Aula 12», «Lab 2»); only a bare number or code gets the word «aula»', 'L\'aula si vede come scritta quando è un nome («Aula 12», «Lab 2»); solo un numero o un codice riceve la parola «aula»'],
+      ['Join a class: only the code is in monospace, not the label and its help', 'Entra in una classe: solo il codice è a spaziatura fissa, non l\'etichetta e il suo aiuto'],
+      ['A student\'s assignment: some space between the attachments and «Your answer»', 'Il compito di uno studente: un po\' di spazio tra gli allegati e «La tua risposta»'],
+    ],
+  },
   {
     v: '0.5.4', date: '2026-12-19', items: [
       ['The green of SavClasses is the first colour offered for a class (the brown stays among the others)', 'Il verde di SavClasses è il primo colore proposto per una classe (il marrone resta tra gli altri)'],

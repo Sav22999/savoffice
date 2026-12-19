@@ -53,7 +53,7 @@ function mine(r, ro, reload) {
   const p = r.post, m = r.mine, c = r.class;
   const closed = p.state !== 'open';
   const locked = m.state === 'handed_in' || ro || closed;
-  const text = h('sav-textarea', { label: t('your_text'), value: m.text || '', rows: 3, resize: 'auto', maxlength: 60000, placeholder: t('your_text_ph'), readonly: locked || null });
+  const text = h('sav-textarea.wtext', { label: t('your_text'), value: m.text || '', rows: 3, resize: 'auto', maxlength: 60000, placeholder: t('your_text_ph'), readonly: locked || null });
   const att = locked ? null : attachBox(c.cid, m.files, m.links, c);
   const send = (op) => async () => {
     if (att?.busy()) throw Object.assign(new Error(), { code: 'uploading' });

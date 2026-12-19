@@ -27,7 +27,7 @@ const leftPref = () => { try { const v = localStorage.getItem(LEFT_KEY); return 
  */
 export function space(root, r, o = {}) {
   const c = r.class, teacher = c.role === 'teacher';
-  const sub = [c.section, c.subject, c.room ? t('room_n', { room: c.room }) : ''].filter(Boolean).join(' · ');
+  const sub = [c.section, c.subject, c.room ? (/\p{L}{3,}/u.test(c.room) ? c.room : t('room_n', { room: c.room })) : ''].filter(Boolean).join(' · ');
   let leftOn = !mobile() && leftPref(), panel = null;
 
   // ---------------------------------------------------------------- the bar on top

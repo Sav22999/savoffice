@@ -360,28 +360,30 @@ const T = {
 };
 let lang = (() => { try { return localStorage.getItem('savclasses-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
+/** The locale of dates, times and numbers: British English, as the rest of the suite. */
+export const locale = () => (lang === 'it' ? 'it-IT' : 'en-GB');
 export function setLang(l) {
   lang = l === 'it' ? 'it' : 'en';
   try { localStorage.setItem('savclasses-lang', lang); } catch { /* private mode */ }
-  document.documentElement.lang = lang;
+  document.documentElement.lang = locale(); // en-GB also for the date and time pickers of SavComponents
 }
 const DEV = /^(localhost|127\.)/.test(location.hostname);
 export const t = (k, v = {}) => { if (!T[k] && DEV) console.warn('i18n missing:', k); return (T[k] ? T[k][lang === 'it' ? 1 : 0] : k).replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m); };
 export const has = (k) => !!T[k];
 export function when(iso) {
   if (!iso) return '';
-  const d = new Date(iso), s = (Date.now() - d) / 1000, rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
+  const d = new Date(iso), s = (Date.now() - d) / 1000, rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' });
   if (s < 60) return rtf.format(0, 'minute');
   if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
   if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
   if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }
 /** A moment as people read it: «Fri 10 Jan, 18:00» (the year when it is not this one). */
 export function moment(iso) {
   if (!iso) return '';
   const d = new Date(iso);
-  return d.toLocaleString(lang, { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' });
 }
-export const day = (iso) => (iso ? new Date(iso).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+export const day = (iso) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 
