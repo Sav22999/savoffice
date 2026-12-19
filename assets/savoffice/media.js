@@ -31,7 +31,7 @@ const T = {
   drop_i: ['Drop pictures here, or press to choose them', 'Trascina qui le immagini, o premi per sceglierle'], drop_v: ['Drop a video here, or press to choose it', 'Trascina qui un video, o premi per sceglierlo'],
   off: ['This does not answer now: try again in a moment.', 'Ora non risponde: riprova tra poco.'], wrong: ['It did not work: try again.', 'Non ha funzionato: riprova.'],
   no_video: ['Videos cannot be put here: choose a picture.', 'Qui non si possono mettere video: scegli un’immagine.'],
-  ph_q: ['Search by file name…', 'Cerca per nome del file…'], ph_all: ['Photos', 'Foto'], ph_fav: ['Favourites', 'Preferiti'], ph_albums: ['Albums', 'Album'],
+  ph_q: ['Search by file name…', 'Cerca per nome del file…'], ph_all: ['Photos', 'Foto'], ph_fav: ['Starred', 'Preferiti'], ph_albums: ['Albums', 'Album'],
   ph_more: ['Show more', 'Mostra altre'], ph_insert: ['Insert', 'Inserisci'], ph_in: ['To choose your photos sign in to ', 'Per scegliere le tue foto accedi a '],
   ph_offacct: ['SavPhotos is not on for this account.', 'SavPhotos non è attivo per questo account.'], ph_none: ['There are no photos here.', 'Qui non ci sono foto.'],
   ph_nofind: ['No photo with this name.', 'Nessuna foto con questo nome.'], ph_noalb: ['No albums yet: make them in SavPhotos.', 'Ancora nessun album: si creano in SavPhotos.'],

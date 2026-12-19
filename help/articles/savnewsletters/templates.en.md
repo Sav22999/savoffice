@@ -18,7 +18,7 @@ Under each one:
 
 - [[icon:plus|Use]] creates a new newsletter from that template at once and opens it in the editor;
 - [[icon:palette|Customise]] makes a copy of it among the group's templates and opens it in the template editor;
-- the star [[icon:star|Add to favourites]] adds it to your favourites: they come first, here and in the **New newsletter** window. Favourites are yours, not the group's.
+- the star [[icon:star|Star]] adds it to your starred templates: they come first, here and in the **New newsletter** window. The stars are yours, not the group's.
 
 ## Create a group template
 
