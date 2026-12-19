@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.33';
+export const VERSION = '1.2.34';
 
 export const CHANGES = [
+  {
+    v: '1.2.34', date: '2026-12-19', items: [
+      ['The button of the slides on the left is lit while they are shown, as in the other apps', 'Il pulsante delle slide a sinistra è acceso mentre sono visibili, come nelle altre app'],
+    ],
+  },
   {
     v: '1.2.33', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Copy the link», «Delete forever», «Duplicate»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Cancella formattazione», «Copia il link», «Duplica»…)'],

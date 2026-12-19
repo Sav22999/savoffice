@@ -126,7 +126,7 @@ export async function deckScreen(app, deckId, q) {
   });
   /** Simple mode: pages are grids, elements go into the cells. Advanced: everything moves freely. It is a choice of each person. */
   /** The column of the pages can be hidden, for more room; it is remembered in this browser. */
-  const toggleStrip = () => { const off = !app.classList.contains('nostrip'); app.classList.toggle('nostrip', off); localStorage.setItem('sp-strip', off ? 'off' : ''); };
+  const toggleStrip = () => { const off = !app.classList.contains('nostrip'); app.classList.toggle('nostrip', off); stripLit(!off); localStorage.setItem('sp-strip', off ? 'off' : ''); };
   if (localStorage.getItem('sp-strip') === 'off' && !mobile()) app.classList.add('nostrip');
   /** Choosing the mode: what each one is, side by side. */
   function modeDialog() {
@@ -227,6 +227,9 @@ export async function deckScreen(app, deckId, q) {
   }
   ed.saveNotes = saveNotes;
   const SB = { pages: !mobile() && iconBtn('panel-left', t('toggle_pages'), () => toggleStrip(), { size: 'sm', place: 'top' }), notes: ed.editor && notesB, fit: iconBtn('fullscreen', t('fit'), () => stage.setZoom(0), { size: 'sm', place: 'top' }), zoom: zoomEl };
+  // lit while the strip of the slides is open, as in the other apps (and as Notes)
+  function stripLit(v) { const b = SB.pages?.querySelector('sav-button'); if (!b) return; b.variant = v ? 'primary' : 'neutral'; b.appearance = v ? 'soft' : 'ghost'; b.setAttribute('aria-pressed', String(v)); }
+  stripLit(!app.classList.contains('nostrip'));
   const bottom = h('div.ebottom'), slideNo = h('span.sn');
   SB.sn = slideNo;
   const STATUS_ITEMS = () => [['pages', 'panel-left', t('toggle_pages')], ['sn', 'hash', t('bar_slide'), { lock: true }], ['notes', 'notebook-pen', t('speaker_notes')], ['fit', 'fullscreen', t('fit')], ['zoom', 'zoom-in', t('bar_zoom')]].filter(([k]) => SB[k]);
