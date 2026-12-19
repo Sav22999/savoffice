@@ -1,7 +1,12 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.11';
+export const VERSION = '1.0.12';
 
 export const CHANGES = [
+  {
+    v: '1.0.12', date: '2026-12-19', items: [
+      ['A right click (or a long press) on a file of the history opens the menu of SavOffice where you click', 'Un clic destro (o una pressione lunga) su un file della cronologia apre il menu di SavOffice dove fai clic'],
+    ],
+  },
   {
     v: '1.0.11', date: '2026-12-19', items: [
       ['Scores of SavScores (.savsco) and MusicXML files (.musicxml, .mxl) become PDF, MIDI, a picture of each page (PNG, JPG, WebP, SVG) or each other', 'Gli spartiti di SavScores (.savsco) e i file MusicXML (.musicxml, .mxl) diventano PDF, MIDI, un’immagine per pagina (PNG, JPG, WebP, SVG) o l’uno l’altro'],

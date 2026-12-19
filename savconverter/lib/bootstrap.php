@@ -7,9 +7,8 @@
  * them: sch_cv_*. The files themselves never reach this server: they are converted in the browser, then downloaded or
  * saved in SavDrive.
  *
- * EXPERIMENTAL: for now SavConverter opens only for the master admins of the platform (is_master(): the emails listed in
- * credentials.php). It is not in SUITE_APPS: only in SUITE_COOKIE_ALSO (../identity/suite.php), so the session of the
- * suite reaches its folder without the app appearing in the lists, the grid, the backups or the desktop and Android apps.
+ * One of SUITE_APPS (../identity/suite.php): in the lists, the grid, the backups and the desktop and Android apps like the
+ * others. EXPERIMENT_MASTERS_ONLY (below) can still close it to everyone but the master admins (is_master()).
  * Compatible with PHP 7.4+ and MySQL 5.7+ / MariaDB 10.3+.
  *
  * Errors are sent as codes: the app translates them (see err_* in assets/i18n.js).
@@ -23,8 +22,8 @@ require_once dirname(__DIR__, 2) . '/identity/suite.php'; // one account for all
 
 const APP_NAME = 'SavConverter';
 const AUTH_COOKIE = SUITE_COOKIE; // the session of the whole suite (../identity/suite.php)
-// every app of SavOffice shares the session (../identity/suite.php); SavConverter is not one of SUITE_APPS (experimental,
-// unlisted) but is in SUITE_COOKIE_ALSO, so every app of the suite sets the cookie on its folder too
+// every app of SavOffice shares the session (../identity/suite.php): SavConverter is one of SUITE_APPS, so every app of
+// the suite sets the cookie on its folder too
 const SHARED_APPS = SUITE_APPS;
 const SCHEMA_VERSION = 1;              // of the tables of SavSchedules (created here only if SavSchedules never ran)
 const CV_SCHEMA_VERSION = 1;           // of the tables of SavConverter
