@@ -152,7 +152,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .now { position: absolute; left: calc(3.6rem + (100% - 3.6rem) / var(--n) * var(--i)); width: calc((100% - 3.6rem) / var(--n)); height: 2px; background: #e5484d; pointer-events: none; z-index: 3; } .now::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; }
 .blk { position: absolute; left: 3px; right: 3px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 0; overflow: hidden; padding: .15rem .4rem; border: 0; border-left: 3px solid var(--c); border-radius: 7px; background: color-mix(in oklab, var(--c) 16%, var(--sav-color-surface)); color: var(--sav-color-text); font: inherit; font-size: .72rem; line-height: 1.25; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgb(20 30 60 / .08); }
 .blk:hover { background: color-mix(in oklab, var(--c) 26%, var(--sav-color-surface)); } .blk:focus-visible { outline: 2px solid var(--sav-color-focus); }
-.blk b { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; } .blk span, .blk small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--sav-color-text-muted); } .blk em { position: absolute; right: .3rem; top: .15rem; font-style: normal; display: inline-flex; gap: .15rem; align-items: center; color: var(--ok); font-weight: 600; }
+.blk b { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; } .blk span, .blk small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--sav-color-text-muted); } .blk em { position: absolute; right: .3rem; top: .15rem; font-style: normal; display: inline-flex; gap: .15rem; align-items: center; color: var(--ok); font-weight: 600; } .blk.has b { max-width: calc(100% - 2.4rem); overflow: hidden; text-overflow: ellipsis; } /* the time never runs under the count of the people */
 .blk.allday { position: static; padding: .2rem .45rem; }
 .ghost { position: absolute; left: 3px; right: 3px; z-index: 4; border-radius: 7px; background: color-mix(in oklab, var(--c) 30%, transparent); border: 2px dashed var(--c); pointer-events: none; padding: .1rem .4rem; font-size: .72rem; } .ghost b { font-variant-numeric: tabular-nums; }
 .month { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: .6rem; gap: .3rem; min-height: 0; }
@@ -269,7 +269,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 
 /* dates written by the browser start with a capital letter, the rest stays as the language writes it */
 .fin strong::first-letter, .mlist b::first-letter, .rtext b::first-letter, .finpick strong::first-letter, .stat strong::first-letter { text-transform: uppercase; }
-@media (max-width: 640px) { .blk em { display: none; } .blk.has { box-shadow: inset 0 -3px 0 var(--ok); } }
+@media (max-width: 640px) { .blk em { display: none; } .blk.has b { max-width: none; } .blk.has { box-shadow: inset 0 -3px 0 var(--ok); } }
 
 /* settings: sections on the side, rows "what it is | control" (as in SavPresentations) */
 .otabs { margin-top: 1rem; --sav-tab-vertical-rail: transparent; } .otabs[placement="start"] { min-height: 60vh; }

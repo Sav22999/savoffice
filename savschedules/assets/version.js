@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.22';
+export const VERSION = '1.5.23';
 
 export const CHANGES = [
+  {
+    v: '1.5.23', date: '2026-12-19', items: [
+      ['Week view: in short slots the time no longer runs under the count of the people who booked', 'Vista settimana: nei posti brevi l’orario non finisce più sotto il numero di chi ha prenotato'],
+    ],
+  },
   {
     v: '1.5.22', date: '2026-12-19', items: [
       ['«Save a copy in SavDrive» in the ⋮ menu of a schedule and in ⌘J: the schedule goes into SavDrive as a .savsch file', '«Salva una copia in SavDrive» nel menu ⋮ di una pianificazione e in ⌘J: la pianificazione va in SavDrive come file .savsch'],
