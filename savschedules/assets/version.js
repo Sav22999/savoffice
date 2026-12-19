@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.18';
+export const VERSION = '1.5.19';
 
 export const CHANGES = [
+  {
+    v: '1.5.19', date: '2026-12-19', items: [
+      ['After a CSV is downloaded, «Open in SavSpreadsheets» opens it there, to sort it, filter it or chart it (the answers of a poll)', 'Dopo aver scaricato un CSV, «Apri in SavSpreadsheets» lo apre lì, per ordinarlo, filtrarlo o farne un grafico (le risposte di un sondaggio)'],
+    ],
+  },
   {
     v: '1.5.18', date: '2026-12-19', items: [
       ['Once the date of a poll is chosen, “Make an invitation” opens SavInvites with an invitation for that date, its title, place and text', 'Scelta la data di un sondaggio, «Crea un invito» apre SavInvites con un invito per quella data, con titolo, luogo e testo'],

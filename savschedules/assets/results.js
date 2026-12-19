@@ -36,7 +36,9 @@ export async function results(root, pid) {
     const head = [t('name'), t('email'), t('note_l'), t('answered_at'), ...(assign() ? [t('assigned_col')] : []), ...opts.map((o) => (o.day || byDay([o], tz())[0][0]) + ' ' + span(o, tz(), t('all_day')) + (o.label ? ' ' + o.label : ''))];
     const yes = assign() ? t('av_yes') : t('yes'), maybe = assign() ? t('av_maybe') : t('maybe');
     const rows = s.responses.map((r) => [r.name, r.email || '', r.note, r.at ? new Date(r.at).toLocaleString(getLang()) : '', ...(assign() ? [(given.get(r.id) || []).map(optText).join(' | ')] : []), ...opts.map((o) => (r.choices[o.id] === 2 ? (slots() ? 'X' : yes) : r.choices[o.id] === 1 ? maybe : assign() ? t('av_no') : ''))]);
-    download(toCsv([head, ...rows]), fileName(s.title, 'csv'));
+    const blob = toCsv([head, ...rows]);
+    download(blob, fileName(s.title, 'csv'));
+    window.SavOffice?.csvMade?.(blob, fileName(s.title, 'csv')); // «Open in SavSpreadsheets»
   }
   async function setFinal(o) {
     if (!o) { s = (await api('sch.final', { id: s.id, option: null })).schedule; draw(); return; }
