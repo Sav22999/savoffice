@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.25';
+export const VERSION = '1.0.26';
 
 export const CHANGES = [
+  {
+    v: '1.0.26', date: '2026-12-19', items: [
+      ['«Send in SavChats» in the File menu of a PDF: the PDF as it is now opens in SavChats, in testing, where you choose the chat', '«Invia in SavChats» nel menu File di un PDF: il PDF com’è adesso si apre in SavChats, in prova, dove scegli la chat'],
+    ],
+  },
   {
     v: '1.0.25', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavPdfs (Settings › SavPdfs: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavPdfs (Impostazioni › SavPdfs: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],

@@ -171,7 +171,7 @@ export async function viewerScreen(root, id) {
   // While not editing, Tools holds the button that starts it (this line is hidden in the classic view).
   const idleEdit = () => { put(edbar, h('div.vedidle', btn(t('edit'), { size: 'sm', icon: 'pencil', appearance: 'outline', variant: 'neutral', onclick: () => startEdit() }), h('small.muted', t('edit_hint_menus')))); edbar.classList.add('idle'); edbar.hidden = false; };
   const RB = window.SavOffice?.bars;
-  const rbFile = () => { const drive = window.SavOffice?.driveItem?.(prefs().autoDrive === false); return [['download', t('download'), () => saveOut()], ['package', t('save_savpdf'), () => saveSavpdf()], ['share-2', t('share'), () => share()], ['printer', t('print'), () => printDoc()], drive ? ['cloud-upload', drive.label, drive.run] : null, V.formInfo?.has ? ['stamp', t('save_flat'), () => downloadFlat()] : null, '-', ['info', t('properties'), () => info()], ['arrow-left', t('back'), () => go('#/')]]; };
+  const rbFile = () => { const drive = window.SavOffice?.driveItem?.(prefs().autoDrive === false); return [['download', t('download'), () => saveOut()], ['package', t('save_savpdf'), () => saveSavpdf()], ['share-2', t('share'), () => share()], window.SavOffice?.chatsMake ? [window.SavOffice.chatsIcon(), window.SavOffice.chatsLabel(), () => sendChats()] : null, ['printer', t('print'), () => printDoc()], drive ? ['cloud-upload', drive.label, drive.run] : null, V.formInfo?.has ? ['stamp', t('save_flat'), () => downloadFlat()] : null, '-', ['info', t('properties'), () => info()], ['arrow-left', t('back'), () => go('#/')]]; };
   const rbEdit = () => [V.editing ? null : ['pencil', t('edit'), () => startEdit()], ['search', t('find'), () => openFind()], V.file ? ['star', t(V.file.starred ? 'unstar' : 'star_add'), () => starBtn.button.toggle()] : null, ['bookmark', t(isMarked() ? 'bookmark_remove' : 'bookmark_add'), () => bmBtn.button.toggle()], ['file-text', t('page_text'), () => pageTextDialog()]];
   const rbView = () => { const n = nightNow(), dark = nightOver.dark ?? n.dark, wm = nightOver.warm ?? n.warm; return [['panel-left', t('side'), () => toggleSide()], '-', ...[['ttb', 'arrow-down', 'dir_ttb'], ['btt', 'arrow-up', 'dir_btt'], ['ltr', 'arrow-right', 'dir_ltr'], ['rtl', 'arrow-left', 'dir_rtl']].map(([d, ic, l]) => [V.dir === d ? 'check' : ic, t(l), () => { setDir(d); rb?.refresh(); }]), [V.single ? 'check' : 'file', t('single_page'), () => { setSingle(!V.single); rb?.refresh(); }], '-', ['move-horizontal', t('z_width'), () => zoomTo('width')], ['scan', t('z_page'), () => zoomTo('page')], '-', [dark ? 'check' : 'moon', t('dark_pages'), () => { nightOver.dark = !dark; applyNight(); rb?.refresh(); }], [wm ? 'check' : 'sun-moon', t('night_light'), () => { nightOver.warm = !wm; applyNight(); rb?.refresh(); }], canFull ? ['maximize', t('full_screen'), () => toggleFull()] : null]; };
   // the tools of the home on this PDF (tools.js): what they make is a new PDF; organise, edit and sign open the edit mode
@@ -814,6 +814,8 @@ export async function viewerScreen(root, id) {
     download(new Blob([bytes], { type: 'application/pdf' }), fileName());
     toast(t('share_dl'), 'neutral');
   }
+  // «Send in SavChats»: the PDF as it is now, in a chat chosen there (SavChats opens at once, the file follows)
+  const sendChats = () => window.SavOffice.chatsMake(async () => ({ blob: new Blob([await outBytes()], { type: 'application/pdf' }), name: fileName() })).catch(fail);
   async function printDoc() {
     if (V.n > 300 && !(await confirm(t('print_big_q'), t('print_big_t', { n: V.n }), t('print'), false))) return;
     const out = h('div.vprint');
@@ -887,6 +889,7 @@ export async function viewerScreen(root, id) {
       ['download', t('download'), () => saveOut()],
       ['package', t('save_savpdf'), () => saveSavpdf()],
       ['share-2', t('share'), () => share()],
+      window.SavOffice?.chatsMake ? [window.SavOffice.chatsIcon(), window.SavOffice.chatsLabel(), () => sendChats()] : null,
       ['printer', t('print'), () => printDoc(), { kbd: 'Mod+P' }],
       V.formInfo?.has ? ['stamp', t('save_flat'), () => downloadFlat()] : null,
       ['info', t('properties'), () => info()],
@@ -1031,7 +1034,7 @@ export async function viewerScreen(root, id) {
     const at = e ? pageAt(e.clientX, e.clientY) : null;
     return [['search', t('find'), () => openFind(), { kbd: 'Mod+F' }], V.file ? ['bookmark', t(isMarked() ? 'bookmark_remove' : 'bookmark_add'), () => bmBtn.button.toggle(), { kbd: 'Mod+D' }] : null,
       ['file-text', t('page_text'), () => pageTextDialog(at?.n || V.page)], locked ? null : '-', locked ? null : ['pencil', t('edit'), () => startEdit()], '-',
-      ['share-2', t('share'), () => share()], ['download', t('download'), () => saveOut()], ['printer', t('print'), () => printDoc(), { kbd: 'Mod+P' }], '-', ['info', t('properties'), () => info()]];
+      ['share-2', t('share'), () => share()], window.SavOffice?.chatsMake ? [window.SavOffice.chatsIcon(), window.SavOffice.chatsLabel(), () => sendChats()] : null, ['download', t('download'), () => saveOut()], ['printer', t('print'), () => printDoc(), { kbd: 'Mod+P' }], '-', ['info', t('properties'), () => info()]];
   };
   if (!locked) { NT = setupNotes(ctx); notesPane.append(NT.list); } else put(notesPane, empty('lock', t('notes_locked'), ''));
 
