@@ -461,7 +461,7 @@ function class_items(array $u, string $from, string $to, array $prefs): array
         : ['test' => 'Written test', 'exercise' => 'Exercise', 'oral' => 'Oral test', 'project' => 'Project'];
     $out = [];
     foreach ($rows as $r) {
-        $color = preg_match('/^#[0-9a-f]{6}$/i', (string)$r['color']) ? $r['color'] : '#7d5536';
+        $color = preg_match('/^#[0-9a-f]{6}$/i', (string)$r['color']) ? $r['color'] : '#2f7a4c';
         if (isset($r['wtype'], $types[$r['wtype']])) $r['title'] = $types[$r['wtype']] . ': ' . $r['title'];
         $out[] = [
             'id' => 'class-' . $r['pid'], 'source' => 'classes', 'pid' => $r['pid'], 'title' => $r['title'] !== '' ? $r['title'] : '…', 'descr' => mb_substr((string)$r['body'], 0, 500), 'place' => '',
