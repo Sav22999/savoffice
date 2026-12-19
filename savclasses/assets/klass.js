@@ -1,6 +1,7 @@
 /**
- * A class (#/c/<cid>[/work|/people|/grades]): the banner in its colour (name, section, the code for the teachers) and
- * four tabs, as in the classrooms people know:
+ * A class (#/c/<cid>[/work|/people|/grades]), in the space of a class (space.js: laid out as the editors of SavOffice):
+ * the bar with its name and actions (Create, Invite, the .savcla file, its menu), the classwork on the left, and four
+ * sections in the rail on the right, as in the classrooms people know:
  *   Stream    the announcements (and a line for every assignment or material) with their comments; the teachers write
  *   Classwork the assignments and materials by topic; for a student the state of each assignment
  *   People    the teachers (as many as needed) and the students; the teachers invite (a code and a link for each, or an
@@ -11,7 +12,8 @@ import { btn, confirm, copyText, dialog, dropBtn, empty, fail, h, icon, iconBtn,
 import { getLang, moment, t, when } from './i18n.js';
 import { S, api, download, loadHome, size } from './store.js';
 import { commands, go } from './account.js';
-import { WORK_TYPES, WTYPE_ICON, frame, kindIcon, who } from './shell.js';
+import { WORK_TYPES, WTYPE_ICON, head, kindIcon, who } from './shell.js';
+import { space } from './space.js';
 import { attList, comments, meta, postDialog, stateItems, workState } from './post.js';
 import { classDialog } from './home.js';
 
@@ -33,38 +35,12 @@ export async function classScreen(root, cid, tab) {
   const r = await api('cls.get', null, { cid });
   const c = r.class, teacher = c.role === 'teacher', ro = !!c.archived;
   const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
-  const write = (kind, post = null, wtype) => postDialog(c, kind, post, r.topics, () => reload(), wtype);
-
-  // ---------------------------------------------------------------- the banner
-  const sub = [c.section, c.subject, c.room ? t('room_n', { room: c.room }) : ''].filter(Boolean).join(' · ');
-  const joinUrl = (code = c.code) => new URL('#/join/' + code, location.href.split('#')[0]).href;
-  const teachers = r.people.filter((p) => p.role === 'teacher').sort((a, b) => (b.id === c.ownerId) - (a.id === c.ownerId)), // the owner first
-     students = r.people.filter((p) => p.role === 'student');
-  const codeBox = teacher && !ro ? h('div.ccode', h('small', t('class_code')), h('div.prow', h('b.mono', c.joining ? c.code : '—'),
-    dropBtn('more-vertical', t('code_menu'), () => [
-      c.joining ? ['copy', t('copy_code'), () => copyText(c.code)] : null,
-      c.joining ? ['link', t('copy_link'), () => copyText(joinUrl(), t('link_copied'))] : null,
-      ['refresh-cw', t('new_code'), async () => { if (!(await confirm(t('new_code_q'), t('new_code_t'), t('new_code'), false))) return; await api('cls.code', { cid, op: 'new' }); reload(); }],
-      [c.joining ? 'lock' : 'lock-open', t(c.joining ? 'code_off' : 'code_on'), async () => { await api('cls.code', { cid, op: c.joining ? 'off' : 'on' }); reload(); }],
-    ], { placement: 'bottom-end', caret: false }))) : null;
-  const classMenu = dropBtn('settings', t('class_settings'), () => [
-    teacher && !ro ? ['pencil', t('edit_class'), () => classDialog(c)] : null,
-    // an invitation of SavInvites for the class (a meeting, a trip, a party), prefilled with its name
-    teacher ? ['download', t('cla_save'), () => import('./files.js').then((m) => m.saveSavcla(cid))] : null,
-    // the parent-teacher interviews: a sheet of slots of SavSchedules (its model), with the name of the class
-    teacher && !ro ? ['calendar-clock', t('class_interviews'), () => window.open(new URL('../savschedules/#/new/interviews?' + new URLSearchParams({ title: t('interviews_title', { c: [c.name, c.section].filter(Boolean).join(' – ') }), descr: t('interviews_descr') }), location.href).href, '_blank', 'noopener')] : null,
-    teacher && !ro ? ['party-popper', t('class_invite'), () => window.open(new URL('../savinvites/#/new?' + new URLSearchParams({ kind: 'meeting', title: c.name, from: 'savclasses' }), location.href).href, '_blank', 'noopener')] : null,
-    c.mine ? [c.archived ? 'archive-restore' : 'archive', t(c.archived ? 'unarchive' : 'archive'), async () => { if (!c.archived && !(await confirm(t('archive_q'), t('archive_t'), t('archive'), false))) return; await api('cls.archive', { cid, on: !c.archived }); await loadHome(); reload(); }] : null,
-    !c.mine || teachers.length > 1 ? ['log-out', t('leave_class'), async () => { if (!(await confirm(t('leave_q'), t(c.mine ? 'leave_owner_t' : 'leave_t'), t('leave_class')))) return; await api('cls.leave', { cid }); await loadHome(); go('#/'); }, { danger: true }] : null,
-    c.mine ? '-' : null,
-    c.mine ? ['trash-2', t('delete_class'), () => deleteClass(c), { danger: true }] : null,
-  ], { placement: 'bottom-end', appearance: 'ghost', caret: false });
-  const banner = h('div.cbanner', { style: `--c:${c.color}` }, h('div.cbt', h('h1', c.name), sub ? h('p', sub) : null, c.archived ? h('sav-badge', { variant: 'neutral', appearance: 'solid', pill: true }, t('archived')) : null), h('span.spacer'), codeBox, h('div.cbm', classMenu));
+  // the space of the class: its bar, the classwork on the left, the rail of the sections (a section chosen is shown here)
+  const { sp, write, inviteDialog, joinUrl, teachers, students } = classSpace(root, r, { view: ['stream', 'work', 'people', 'grades'].includes(tab) ? tab : 'stream',
+    onView: (k) => { history.replaceState(null, '', `#/c/${cid}` + (k === 'stream' ? '' : '/' + k)); show(k); } });
 
   // ---------------------------------------------------------------- stream
   const works = r.posts.filter((p) => p.kind === 'work');
-  const upcoming = works.filter((p) => p.due && Date.parse(p.due) > Date.now() - 86400000 && (teacher || p.mine?.state === 'draft')).sort((a, b) => Date.parse(a.due) - Date.parse(b.due)).slice(0, 5);
-  const upBox = h('sav-card.upc', { appearance: 'outlined' }, h('b', t('upcoming')), upcoming.length ? h('ul', upcoming.map((p) => h('li', h('small.muted', moment(p.due)), h('a', { href: '#/w/' + p.pid }, p.title)))) : h('p.muted.small', t('no_upcoming')), h('a.small', { href: `#/c/${cid}/work` }, t('see_all')));
   const postCard = (p) => {
     const actions = teacher && !ro ? dropBtn('more-vertical', t('more'), [
       p.kind === 'post' ? [p.pinned ? 'pin-off' : 'pin', t(p.pinned ? 'unpin' : 'pin'), async () => { await api('cls.pin', { pid: p.pid, on: !p.pinned }); reload(); }] : null,
@@ -84,7 +60,7 @@ export async function classScreen(root, cid, tab) {
   };
   const composer = teacher && !ro ? h('sav-card.compose', { appearance: 'outlined', interactive: true, role: 'button', tabindex: 0, onclick: () => write('post'), onkeydown: (e) => { if (e.key === 'Enter') write('post'); } }, who(S.user, 36), h('span.muted', t('ann_prompt'))) : null;
   const streamPosts = r.posts.slice().sort((a, b) => (b.pinned - a.pinned) || Date.parse(shownAt(b)) - Date.parse(shownAt(a)));
-  const stream = h('div.stream', h('aside.sside', upBox), h('div.sfeed', composer, streamPosts.length ? streamPosts.map(postCard) : empty('megaphone', t(teacher ? 'stream_empty_t' : 'stream_empty_s'), t(teacher ? 'stream_empty_tt' : 'stream_empty_st'))));
+  const stream = h('div.stream', h('div.sfeed', composer, streamPosts.length ? streamPosts.map(postCard) : empty('megaphone', t(teacher ? 'stream_empty_t' : 'stream_empty_s'), t(teacher ? 'stream_empty_tt' : 'stream_empty_st'))));
 
   // ---------------------------------------------------------------- classwork
   const items = r.posts.filter((p) => p.kind !== 'post');
@@ -104,8 +80,7 @@ export async function classScreen(root, cid, tab) {
     document.body.append(d);
     customElements.whenDefined('sav-dialog').then(() => d.show());
   };
-  const create = teacher && !ro ? dropBtn('plus', t('create'), [...WORK_TYPES.map((w) => [WTYPE_ICON[w], t('wt_' + w), () => write('work', null, w)]), '-', ['book-open', t('material'), () => write('material')]], { text: true, appearance: 'solid', variant: 'primary', size: 'md' }) : null;
-  const classwork = h('div.cwork', create ? h('div.prow.cwtop', create) : null,
+  const classwork = h('div.cwork',
     items.length ? topicKeys.map((k) => h('section.topic', h('h2', k || t('no_topic')), byTopic.get(k).map(workRow))) : empty('clipboard-list', t(teacher ? 'work_empty_t' : 'work_empty_s'), t(teacher ? 'work_empty_tt' : 'work_empty_st')));
 
   // ---------------------------------------------------------------- people
@@ -145,6 +120,63 @@ export async function classScreen(root, cid, tab) {
     return h('div.prs', who(p, 36), h('div.ptx', h('b', p.name, p.id === S.user.id ? h('small.muted', ' · ' + t('you')) : null, c.ownerId === p.id ? h('small.muted', ' · ' + t('owner')) : null), p.email ? h('small.muted', p.email) : null), h('span.spacer'),
       items ? dropBtn('more-vertical', t('more'), items, { placement: 'bottom-end', caret: false }) : null);
   };
+  const invite = () => (teacher && !ro ? h('sav-card.invite', { appearance: 'outlined' }, h('div.prow.wrap', icon('user-plus'), h('div.ptx', h('b', t('invite_title')), h('small.muted', c.joining ? t('invite_t') : t('invite_off'))), h('span.spacer'),
+    c.joining ? [h('b.mono.bigcode', c.code), btn(t('copy_code'), { icon: 'copy', size: 'sm', onclick: () => copyText(c.code) }), btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(joinUrl(), t('link_copied')) })] : btn(t('code_on'), { icon: 'lock-open', size: 'sm', onclick: async () => { await api('cls.code', { cid, op: 'on' }); reload(); } }),
+    primary(t('invite_by_email'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog('student') }))) : null);
+  const people = h('div.people',
+    h('section.psec2', h('h2', t('teachers'), h('small.muted', ' · ' + teachers.length)), teachers.map(personRow)),
+    h('section.psec2', h('h2', t('students'), h('small.muted', ' · ' + students.length)), students.length ? students.map(personRow) : h('p.muted', t(teacher ? 'no_students_t' : 'no_students')), !students.length ? invite() : null));
+
+  // ---------------------------------------------------------------- grades (loaded when the tab opens)
+  const gradesBox = h('div.grades', h('div.wait.small', h('sav-spinner')));
+  let gradesLoaded = false;
+  const loadGrades = async () => { if (gradesLoaded) return; gradesLoaded = true; try { put(gradesBox, gradesTable(await api('cls.grades', null, { cid }), c)); } catch (e) { gradesLoaded = false; put(gradesBox, empty('cloud-off', t('err_server'))); fail(e); } };
+
+  // ---------------------------------------------------------------- the space: one section at a time in the middle
+  const VIEWS = { stream: [t('nav_stream'), () => stream, null], work: [t('nav_work'), () => classwork, null], people: [t('nav_people'), () => people, peopleTools], grades: [t('nav_grades'), () => (loadGrades(), gradesBox), null] };
+  const show = (k) => {
+    if (!VIEWS[k] || (k === 'grades' && !teacher)) k = 'stream';
+    const [title, body, tools] = VIEWS[k];
+    put(sp.center, head(title, tools), body());
+    sp.frame.querySelectorAll('.rail sav-bottom-nav-item').forEach((x) => x.toggleAttribute('current', x.getAttribute('value') === k));
+    sp.frame.querySelector('.desk').scrollTop = 0;
+  };
+  show(tab);
+  document.title = c.name + ' – SavClasses';
+  commands(teacher && !ro ? [c.name, [['megaphone', t('new_ann'), () => write('post')], ['clipboard-list', t('new_work'), () => write('work')], ['file-pen-line', t('new_wt_test'), () => write('work', null, 'test')], ['notebook-pen', t('new_wt_exercise'), () => write('work', null, 'exercise')], ['book-open', t('new_mat'), () => write('material')], ['table', t('nav_grades'), `#/c/${cid}/grades`]]] : null);
+  return null;
+}
+
+/**
+ * The space of a class (space.js) with its bar, the same on every page of the class: Invite (its panel: the codes, the
+ * links, by email), Create (an assignment of any type, an announcement, a material), the .savcla file, the menu of the
+ * class. o: view, current, onView (as space()). Returns { sp, write, inviteDialog, joinUrl, teachers, students }.
+ */
+export function classSpace(root, r, o = {}) {
+  const c = r.class, cid = c.cid, teacher = c.role === 'teacher', ro = !!c.archived;
+  const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
+  const write = (kind, post = null, wtype) => postDialog(c, kind, post, r.topics, () => reload(), wtype);
+  const joinUrl = (code = c.code) => new URL('#/join/' + code, location.href.split('#')[0]).href;
+  const teachers = r.people.filter((p) => p.role === 'teacher').sort((a, b) => (b.id === c.ownerId) - (a.id === c.ownerId)), // the owner first
+     students = r.people.filter((p) => p.role === 'student');
+  const classMenu = dropBtn('more-vertical', t('class_settings'), () => [
+    teacher && !ro ? ['pencil', t('edit_class'), () => classDialog(c)] : null,
+    // the parent-teacher interviews: a sheet of slots of SavSchedules (its model), with the name of the class
+    teacher && !ro ? ['calendar-clock', t('class_interviews'), () => window.open(new URL('../savschedules/#/new/interviews?' + new URLSearchParams({ title: t('interviews_title', { c: [c.name, c.section].filter(Boolean).join(' – ') }), descr: t('interviews_descr') }), location.href).href, '_blank', 'noopener')] : null,
+    // an invitation of SavInvites for the class (a meeting, a trip, a party), prefilled with its name
+    teacher && !ro ? ['party-popper', t('class_invite'), () => window.open(new URL('../savinvites/#/new?' + new URLSearchParams({ kind: 'meeting', title: c.name, from: 'savclasses' }), location.href).href, '_blank', 'noopener')] : null,
+    teacher ? ['download', t('cla_save'), () => import('./files.js').then((m) => m.saveSavcla(cid))] : null,
+    teacher ? '-' : null,
+    c.mine ? [c.archived ? 'archive-restore' : 'archive', t(c.archived ? 'unarchive' : 'archive'), async () => { if (!c.archived && !(await confirm(t('archive_q'), t('archive_t'), t('archive'), false))) return; await api('cls.archive', { cid, on: !c.archived }); await loadHome(); reload(); }] : null,
+    !c.mine || teachers.length > 1 ? ['log-out', t('leave_class'), async () => { if (!(await confirm(t('leave_q'), t(c.mine ? 'leave_owner_t' : 'leave_t'), t('leave_class')))) return; await api('cls.leave', { cid }); await loadHome(); go('#/'); }, { danger: true }] : null,
+    c.mine ? '-' : null,
+    c.mine ? ['trash-2', t('delete_class'), () => deleteClass(c), { danger: true }] : null,
+  ].filter((x, k, a) => !(x === '-' && (!a[k - 1] || a[k - 1] === '-'))), { placement: 'bottom-end', appearance: 'ghost', caret: false });
+  const create = teacher && !ro ? dropBtn('plus', t('create'), [...WORK_TYPES.map((w) => [WTYPE_ICON[w], t('wt_' + w), () => write('work', null, w)]), '-', ['megaphone', t('new_ann'), () => write('post')], ['book-open', t('material'), () => write('material')]], { text: true, appearance: 'solid', variant: 'primary', size: 'md', class: 'tcreate' }) : null;
+  // Invite: as Share in the editors, a tinted button that opens its panel (the codes, the links, by email)
+  const inviteBtn = teacher && !ro ? h('sav-button.tshare', { icon: 'user-plus', label: t('invite_short'), title: t('invite_short'), appearance: 'soft', variant: 'primary', onclick: () => sp.openPanel('invite') }, h('span.lbl', t('invite_short'))) : null;
+  const saveBtn = teacher ? iconBtn('download', t('cla_save'), () => import('./files.js').then((m) => m.saveSavcla(cid)), { class: 'tsave' }) : null;
+
   /** An account of SavOffice put in the class by its email, as a teacher or a student (cls.invite: they get an email). */
   const inviteDialog = (role) => {
     const mail = h('sav-input', { type: 'email', label: t('invite_email_l'), autocomplete: 'off', autofocus: true });
@@ -156,32 +188,22 @@ export async function classScreen(root, cid, tab) {
         reload();
       } }] });
   };
-  const invite = teacher && !ro ? h('sav-card.invite', { appearance: 'outlined' }, h('div.prow.wrap', icon('user-plus'), h('div.ptx', h('b', t('invite_title')), h('small.muted', c.joining ? t('invite_t') : t('invite_off'))), h('span.spacer'),
-    c.joining ? [h('b.mono.bigcode', c.code), btn(t('copy_code'), { icon: 'copy', size: 'sm', onclick: () => copyText(c.code) }), btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(joinUrl(), t('link_copied')) })] : btn(t('code_on'), { icon: 'lock-open', size: 'sm', onclick: async () => { await api('cls.code', { cid, op: 'on' }); reload(); } }),
-    primary(t('invite_by_email'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog('student') }))) : null;
-  // the teachers join with a code of their own (never the one of the students), or are added by email
-  const inviteT = teacher && !ro ? h('sav-card.invite', { appearance: 'outlined' }, h('div.prow.wrap', icon('graduation-cap'), h('div.ptx', h('b', t('invite_teachers')), h('small.muted', t('invite_teachers_t'))), h('span.spacer'),
-    btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(joinUrl(c.tcode), t('link_copied')) }),
-    primary(t('invite_by_email'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog('teacher') }),
-    dropBtn('more-vertical', t('code_menu'), [['copy', t('copy_tcode'), () => copyText(c.tcode)], ['refresh-cw', t('new_tcode'), async () => { if (!(await confirm(t('new_tcode_q'), t('new_tcode_t'), t('new_tcode'), false))) return; await api('cls.code', { cid, op: 'tnew' }); reload(); }]], { placement: 'bottom-end', caret: false }))) : null;
-  const people = h('div.people', peopleTools,
-    h('section.psec2', h('h2', t('teachers'), h('small.muted', ' · ' + teachers.length)), inviteT, teachers.map(personRow)),
-    h('section.psec2', h('h2', t('students'), h('small.muted', ' · ' + students.length)), invite, students.length ? students.map(personRow) : h('p.muted', t(teacher ? 'no_students_t' : 'no_students'))));
-
-  // ---------------------------------------------------------------- grades (loaded when the tab opens)
-  const gradesBox = h('div.grades', h('div.wait.small', h('sav-spinner')));
-  let gradesLoaded = false;
-  const loadGrades = async () => { if (gradesLoaded) return; gradesLoaded = true; try { put(gradesBox, gradesTable(await api('cls.grades', null, { cid }), c)); } catch (e) { gradesLoaded = false; put(gradesBox, empty('cloud-off', t('err_server'))); fail(e); } };
-
-  const TABS = [['stream', 'megaphone', t('nav_stream'), stream], ['work', 'clipboard-list', t('nav_work'), classwork], ['people', 'users', t('nav_people'), people], teacher ? ['grades', 'table', t('nav_grades'), gradesBox] : null].filter(Boolean);
-  const active = TABS.some((x) => x[0] === tab) ? tab : 'stream';
-  const tabs = h('sav-tabs.ctabs', { active }, TABS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body)));
-  tabs.addEventListener('sav-tab-show', (e) => { const k = e.detail.name; history.replaceState(null, '', `#/c/${cid}` + (k === 'stream' ? '' : '/' + k)); if (k === 'grades') loadGrades(); });
-  if (active === 'grades') loadGrades();
-  frame(root, 'c:' + cid, banner, tabs);
-  document.title = c.name + ' – SavClasses';
-  commands(teacher && !ro ? [c.name, [['megaphone', t('new_ann'), () => write('post')], ['clipboard-list', t('new_work'), () => write('work')], ['file-pen-line', t('new_wt_test'), () => write('work', null, 'test')], ['notebook-pen', t('new_wt_exercise'), () => write('work', null, 'exercise')], ['book-open', t('new_mat'), () => write('material')], ['table', t('nav_grades'), `#/c/${cid}/grades`]]] : null);
-  return null;
+  /** The panel Invite (from the bar, as Share in the editors): the code and the link of the students, the link of the teachers, by email. */
+  const invitePanel = () => h('div.ipanel',
+    h('section.psec3', h('h3', icon('user'), ' ', t('students')), h('p.muted.small', c.joining ? t('invite_t') : t('invite_off')),
+      c.joining ? h('div.icode', h('b.mono', c.code), iconBtn('copy', t('copy_code'), () => copyText(c.code))) : null,
+      h('div.stack', c.joining ? btn(t('copy_link'), { icon: 'link', block: true, onclick: () => copyText(joinUrl(), t('link_copied')) }) : null,
+        primary(t('invite_by_email'), { icon: 'mail', block: true, onclick: () => inviteDialog('student') }),
+        h('div.prow.wrap.iminor', btn(t(c.joining ? 'code_off' : 'code_on'), { icon: c.joining ? 'lock' : 'lock-open', size: 'sm', appearance: 'ghost', onclick: async () => { await api('cls.code', { cid, op: c.joining ? 'off' : 'on' }); reload(); } }),
+          btn(t('new_code'), { icon: 'refresh-cw', size: 'sm', appearance: 'ghost', onclick: async () => { if (!(await confirm(t('new_code_q'), t('new_code_t'), t('new_code'), false))) return; await api('cls.code', { cid, op: 'new' }); reload(); } })))),
+    h('section.psec3', h('h3', icon('graduation-cap'), ' ', t('teachers')), h('p.muted.small', t('invite_teachers_t')),
+      h('div.stack', btn(t('copy_link'), { icon: 'link', block: true, onclick: () => copyText(joinUrl(c.tcode), t('link_copied')) }),
+        primary(t('invite_by_email'), { icon: 'mail', block: true, onclick: () => inviteDialog('teacher') }),
+        h('div.prow.wrap.iminor', btn(t('new_tcode'), { icon: 'refresh-cw', size: 'sm', appearance: 'ghost', onclick: async () => { if (!(await confirm(t('new_tcode_q'), t('new_tcode_t'), t('new_tcode'), false))) return; await api('cls.code', { cid, op: 'tnew' }); reload(); } })))));
+  const sp = space(root, r, { ...o, actions: [inviteBtn, create, saveBtn, classMenu],
+    panels: teacher && !ro ? { invite: [t('invite_short'), 'user-plus', invitePanel] } : null,
+    create: teacher && !ro ? () => write('work') : null });
+  return { sp, write, inviteDialog, joinUrl, teachers, students };
 }
 
 async function deletePost(p, after) {

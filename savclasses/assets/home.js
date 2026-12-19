@@ -18,7 +18,7 @@ function card(c) {
   const info = c.role === 'student'
     ? (c.next?.length ? h('ul.cnext', c.next.map((x) => h('li', h('a', { href: '#/w/' + x.pid, onclick: (e) => e.stopPropagation() }, x.title), x.due ? h('small', moment(x.due)) : null))) : h('p.muted.small', t('nothing_due')))
     : h('p.small', c.toReview ? h('sav-badge', { variant: 'warning', appearance: 'soft', pill: true }, t(c.toReview === 1 ? 'to_review_1' : 'to_review_n', { n: c.toReview })) : h('span.muted', t('all_reviewed')));
-  return tile(c.name, open, { class: 'ccard' + (c.archived ? ' arch' : ''), style: `--c:${c.color}` },
+  return tile(c.name, open, { class: 'ccard' + (c.archived ? ' arch' : ''), style: `--c:${c.color}`, 'data-cid': c.cid },
     h('div.cban', h('b.cn', c.name), sub ? h('small', sub) : null, h('small.cown', c.role === 'teacher' ? t(c.mine ? 'you_teach' : 'co_teacher') : c.owner)),
     h('div.cbody', info),
     h('div.cfoot', h('span.muted.small', icon('users'), ' ', t(c.students === 1 ? 'students_1' : 'students_n', { n: c.students })), h('span.spacer'),
@@ -33,6 +33,14 @@ export async function homeScreen(root) {
     ? h('div.first', empty('school', t(S.canCreate ? 'first_teacher' : 'first_student'), t(S.canCreate ? 'first_teacher_t' : 'first_student_t'), actions), S.canCreate ? null : h('p.muted.small.center', t('exp_create_t')))
     : [h('div.cgrid', live.map(card)), old.length ? h('sav-details.pfold.archf', { summary: t('archived_n', { n: old.length }), appearance: 'plain' }, h('div.cgrid', old.map(card))) : null];
   frame(root, 'classes', head(t('nav_classes'), S.classes.length ? actions : null), body);
+  // the search in the bar, as in SavDocuments and SavTasks: the classes by name, section, subject and teacher
+  if (S.classes.length) {
+    const q = h('sav-input', { type: 'search', placeholder: t('search_classes'), 'aria-label': t('search_classes'), clearable: true, pill: true }, icon('search', { slot: 'prefix' }));
+    const filter = () => { const v = String(q.value || '').trim().toLowerCase(); for (const el of root.querySelectorAll('.ccard')) { const c = S.classes.find((x) => x.cid === el.dataset.cid); el.hidden = !!v && !(c && [c.name, c.section, c.subject, c.owner].join(' ').toLowerCase().includes(v)); } };
+    q.addEventListener('input', filter);
+    q.addEventListener('sav-clear', () => { q.value = ''; filter(); });
+    root.querySelector('.htop .brand')?.after(h('div.hsearch', q));
+  }
   document.title = t('nav_classes') + ' – SavClasses';
 }
 

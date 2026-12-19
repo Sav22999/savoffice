@@ -104,6 +104,7 @@ const T = {
   experiment: ['In testing', 'In testing'],
   nav_classes: ['Classes', 'Classi'], nav_todo: ['To do', 'Da fare'], nav_stream: ['Stream', 'Bacheca'], nav_work: ['Classwork', 'Lavori del corso'], nav_people: ['People', 'Persone'], nav_grades: ['Grades', 'Voti'],
   teaching: ['Teaching', 'Insegni'], enrolled: ['Enrolled', 'Iscritto'],
+  enrolled_in: ['You are a student here', 'Sei iscritto come studente'], outline_open: ['Show the classwork', 'Mostra i lavori del corso'], invite_short: ['Invite', 'Invita'], search_classes: ['Search your classes', 'Cerca nelle tue classi'], rail_work: ['Classwork', 'Lavori'],
   new: ['New', 'Nuovo'], create: ['Create', 'Crea'], add: ['Add', 'Aggiungi'], edit: ['Edit', 'Modifica'], delete: ['Delete', 'Elimina'], remove: ['Remove', 'Togli'], more: ['More', 'Altro'], send: ['Send', 'Invia'], saved: ['Saved', 'Salvato'], deleted: ['Deleted', 'Eliminato'], edited: ['edited', 'modificato'], you: ['you', 'tu'], owner: ['owner', 'proprietario'],
   teacher: ['Teacher', 'Insegnante'], teachers: ['Teachers', 'Insegnanti'], student: ['Student', 'Studente'], students: ['Students', 'Studenti'],
   students_1: ['1 student', '1 studente'], students_n: ['{n} students', '{n} studenti'],

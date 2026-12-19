@@ -1,5 +1,5 @@
 /**
- * An assignment (#/w/<pid>[/<student id>]).
+ * An assignment (#/w/<pid>[/<student id>]), in the space of its class (space.js): marked in the classwork on the left.
  *   A student: the instructions on the left; on the right "Your work": files, links and a text, handed in with one
  *   button (and taken back while it is not graded), then the grade and the comment once the teacher returns it; under it
  *   the private comments with the teachers.
@@ -13,16 +13,16 @@ import { btn, confirm, dropBtn, empty, fail, h, icon, primary, put, toast } from
 import { moment, t, when } from './i18n.js';
 import { S, api } from './store.js';
 import { commands, go } from './account.js';
-import { frame, kindIcon, who } from './shell.js';
+import { kindIcon, who } from './shell.js';
 import { attList, attachBox, comments, meta, postDialog, stateItems } from './post.js';
 
-import { fmtNum, stateBadge } from './klass.js';
+import { classSpace, fmtNum, stateBadge } from './klass.js';
 
 export async function workScreen(root, pid, sid) {
   const r = await api('cls.work', null, { pid });
   const c = r.class, p = r.post, teacher = c.role === 'teacher', ro = !!c.archived;
+  const k = await api('cls.get', null, { cid: c.cid }); // the class around it: the classwork on the left, the bar
   const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
-  const back = h('a.crumb', { href: '#/c/' + c.cid + '/work', style: `--c:${c.color}` }, icon('arrow-left'), ' ', c.name);
   const info = h('div.winfo',
     h('div.whead', h('span.pic.work', kindIcon('work', p.wtype)), h('div.ptx', h('h1', p.title), meta(p)), h('span.spacer'),
       teacher && !ro ? dropBtn('more-vertical', t('more'), [['pencil', t('edit'), () => postDialog(c, 'work', p, [], reload)], ...stateItems(p, reload), '-', ['trash-2', t('delete'), async () => { if (!(await confirm(t('del_post_q'), t('del_work_t'), t('delete')))) return; await api('cls.post.delete', { pid }); go('#/c/' + c.cid + '/work'); }, { danger: true }]], { placement: 'bottom-end', caret: false }) : null),
@@ -35,10 +35,12 @@ export async function workScreen(root, pid, sid) {
   let side;
   if (!teacher) side = mine(r, ro, reload);
   else side = review(r, sid, ro);
-  frame(root, 'c:' + c.cid, back, h('div.wgrid', { class: teacher ? 'teach' : '' }, info, side));
+  const { sp } = classSpace(root, k, { view: null, current: pid });
+  put(sp.center, h('div.wgrid', { class: teacher ? 'teach' : '' }, info, side));
   document.title = p.title + ' – SavClasses';
   // a student chosen: their work in view (on narrow screens it is below the list)
   if (sid) requestAnimationFrame(() => document.querySelector('.grader')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  else if (!teacher) requestAnimationFrame(() => { const d = sp.frame.querySelector('.desk'); if (d) d.scrollTop = 0; });
   commands();
   return null;
 }

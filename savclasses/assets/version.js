@@ -1,7 +1,15 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.4.3';
+export const VERSION = '0.5.0';
 
 export const CHANGES = [
+  {
+    v: '0.5.0', date: '2026-12-19', items: [
+      ['A class opens as the editors of SavOffice: the bar on top with its name, Invite, Create, the .savcla file and its menu; the classwork on the left (what is due soon, then by topic), which closes and opens; the sections Stream, Classwork, People and Grades in the rail on the right (at the bottom on phones)', 'Una classe si apre come gli editor di SavOffice: la barra in alto con il nome, Invita, Crea, il file .savcla e il menu; i lavori del corso a sinistra (le scadenze, poi per argomento), che si chiudono e si aprono; le sezioni Bacheca, Lavori, Persone e Voti nella colonna a destra (in basso sui telefoni)'],
+      ['Invite opens its panel next to the rail: the code and the link of the students, the link of the teachers, by email', 'Invita apre il suo pannello accanto alla colonna: il codice e il link per gli studenti, il link per gli insegnanti, per email'],
+      ['An assignment opens in the same space, marked in the classwork on the left', 'Un compito si apre nello stesso spazio, evidenziato nei lavori del corso a sinistra'],
+      ['A search in the bar of the classes, as in the other apps', 'Una ricerca nella barra delle classi, come nelle altre app'],
+    ],
+  },
   {
     v: '0.4.3', date: '2026-12-19', items: [
       ['Parent-teacher interviews: from the menu of a class, a sheet of slots of SavSchedules already named after the class', 'Colloqui con i genitori: dal menu di una classe, un foglio di orari di SavSchedules già intitolato con la classe'],

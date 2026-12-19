@@ -143,16 +143,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .archf { margin-top: 1.6rem; }
 
 /* ------------------------------------------------------------------ a class */
-.cbanner { --pad: 1.25rem; display: flex; align-items: flex-end; gap: .8rem 1rem; flex-wrap: wrap; min-height: 9rem; padding: var(--pad); border-radius: 18px; color: #fff; margin-bottom: .6rem;
-  background: radial-gradient(circle at 92% 0%, color-mix(in oklab, var(--c) 55%, #fff) 0, transparent 45%), linear-gradient(135deg, color-mix(in oklab, var(--c) 80%, #fff), var(--c) 60%); }
-.cbanner h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -.03em; line-height: 1.1; overflow-wrap: anywhere; } .cbanner p { opacity: .92; margin-top: .25rem; } .cbt { display: grid; gap: .2rem; min-width: 0; } .cbt sav-badge { justify-self: start; margin-top: .3rem; }
-.ccode { display: grid; gap: .15rem; padding: .6rem .6rem .6rem .85rem; border-radius: 12px; background: rgb(255 255 255 / .16); } .ccode small { opacity: .85; font-size: .74rem; line-height: 1.2; } .ccode b { font-size: 1.25rem; line-height: 1.2; } .ccode .prow { gap: .5rem; }
-.cbanner sav-button::part(base) { color: #fff; background: rgb(255 255 255 / .16); } .cbanner sav-button::part(base):hover { background: rgb(255 255 255 / .28); }
-/* the menu of the class in the top right corner, on the same edges as the code under it (the padding of the banner) */
-.cbanner { position: relative; } .ccode { margin-top: 2.6rem; } .cbm { position: absolute; top: var(--pad); right: var(--pad); line-height: 0; } .cbt { max-width: calc(100% - 3rem); }
-.ctabs { --sav-tab-rail: transparent; } .ctabs sav-tab { padding-top: 1rem; }
-.stream { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-.sside { position: sticky; top: 5rem; } .upc { --sav-card-padding: 1rem; display: block; } .upc ul { list-style: none; margin: .6rem 0; padding: 0; display: grid; gap: .5rem; } .upc li { display: grid; font-size: .88rem; } .upc li a { color: inherit; font-weight: 550; } .upc p { margin: .5rem 0; }
+.stream { display: grid; max-width: 46rem; margin: 0 auto; }
 .sfeed { display: grid; gap: .8rem; min-width: 0; }
 .compose { --sav-card-padding: .8rem 1rem; display: block; cursor: pointer; } .compose::part(body) { display: flex; align-items: center; gap: .8rem; }
 .compose { display: block; }
@@ -196,10 +187,9 @@ sav-empty-state .prow { margin-top: .6rem; }
 .sav-theme-dark .gc.h a { color: #6ee7a0; } .sav-theme-dark .gc.m a { color: #fca5a5; }
 
 /* ------------------------------------------------------------------ an assignment */
-.crumb { display: inline-flex; align-items: center; gap: .3rem; color: inherit; text-decoration: none; font-weight: 600; margin-bottom: .8rem; padding: .25rem .7rem .25rem .5rem; border-radius: 999px; background: color-mix(in oklab, var(--c) 14%, transparent); }
 .wgrid { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.6rem; align-items: start; } .wgrid.teach { grid-template-columns: minmax(0, 1fr) 26rem; }
 .winfo { display: grid; gap: .9rem; min-width: 0; } .whead { display: flex; gap: .8rem; align-items: flex-start; } .whead h1 { font-size: 1.6rem; letter-spacing: -.025em; line-height: 1.15; }
-.wside { display: grid; gap: 1rem; position: sticky; top: 5rem; }
+.wside { display: grid; gap: 1rem; position: sticky; top: 1rem; }
 .wcard { --sav-card-padding: 1.1rem; display: grid; gap: .75rem; } .wcard h2 { font-size: 1.1rem; } .wcard h3 { font-size: .95rem; display: flex; align-items: center; gap: .4rem; }
 .wgrade { display: flex; gap: 1rem; align-items: center; padding: .7rem .9rem; border-radius: 12px; background: color-mix(in oklab, var(--sun) 22%, transparent); }
 .gbig { display: flex; align-items: baseline; gap: .1rem; } .gbig b { font-size: 2rem; letter-spacing: -.03em; } .gbig span { color: var(--sav-color-text-muted); }
@@ -224,8 +214,8 @@ sav-empty-state .prow { margin-top: .6rem; }
 @media (prefers-reduced-motion: reduce) { .l-row { animation: none; } }
 
 /* ------------------------------------------------------------------ tablets and phones */
-@media (max-width: 1100px) { .wgrid, .wgrid.teach { grid-template-columns: minmax(0, 1fr); } .wside { position: static; } }
-@media (max-width: 800px) { .stream { grid-template-columns: minmax(0, 1fr); } .sside { position: static; order: 2; } .cbanner { min-height: 7rem; --pad: 1rem; } .wcounts { gap: .6rem; } .wrow { flex-wrap: wrap; } }
+@container desk (max-width: 860px) { .wgrid, .wgrid.teach { grid-template-columns: minmax(0, 1fr); } .wside { position: static; } }
+@media (max-width: 800px) { .wcounts { gap: .6rem; } .wrow { flex-wrap: wrap; } }
 
 /* where the uploaded files go (SavDrive) */
 .drivenote { display: flex; align-items: center; gap: .35rem; margin-top: .45rem; font-size: .78rem; }
@@ -248,3 +238,47 @@ sav-empty-state .prow { margin-top: .6rem; }
 .wquiz { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border: 1px solid var(--sav-color-border); border-radius: 12px; background: var(--sav-color-surface); }
 .wquiz > sav-icon { color: var(--sav-color-primary); font-size: 1.1rem; flex: none; } .wquiz .ptx { flex: 1; min-width: 0; display: grid; }
 .ptools { justify-content: flex-end; gap: .5rem; margin-bottom: .6rem; }
+
+/* ------------------------------------------------------------------ the space of a class: as the editors of SavOffice
+   (SavDocuments, SavPresentations, SavSpreadsheets): the bar on top, the classwork on the left, the page in the middle,
+   the rail of the sections on the right and its panel; on phones and tablets the rail at the bottom */
+.space { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--sav-color-bg); }
+.etop { display: flex; align-items: center; gap: .4rem; padding: .45rem .7rem; padding-top: max(.45rem, env(safe-area-inset-top)); background: var(--sav-color-surface); border-bottom: 1px solid var(--sav-color-border); min-width: 0; }
+.ehome { display: grid; flex: none; margin-right: .2rem; } .ehome img { border-radius: 8px; }
+.etitle { display: grid; min-width: 0; flex: 0 1 auto; padding: 0 .4rem; line-height: 1.25; }
+.ctitle { display: flex; align-items: center; gap: .45rem; font-size: 1.02rem; font-weight: 650; min-width: 0; } .ctitle .cdot { width: .65rem; height: .65rem; }
+.csub2 { font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 1.1rem; }
+.etop > .spacer { flex: 1; } .etop .umenu { margin-left: .3rem; padding-left: .5rem; border-left: 1px solid var(--sav-color-border); }
+.tshare { margin-right: .1rem; } .tcreate { margin: 0 .1rem; }
+.emain { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; min-height: 0; }
+.eleft { width: 0; overflow: hidden; background: var(--sav-color-surface); border-right: 0 solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; } .left-open .eleft { width: 16rem; border-right-width: 1px; }
+.xhead { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .6rem .4rem .4rem 1rem; } .xhead h2 { font-size: 1rem; white-space: nowrap; }
+.xbody { flex: 1; overflow: auto; padding: 0 1rem 1.6rem; scrollbar-width: thin; }
+.outl { flex: 1; overflow: auto; padding: 0 .5rem 1rem; scrollbar-width: thin; min-width: 16rem; }
+.osec2 { display: grid; gap: .05rem; margin-bottom: .8rem; } .osec2 h3 { font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; color: var(--sav-color-text-muted); padding: .45rem .55rem .25rem; }
+.oitem { display: flex; align-items: center; gap: .55rem; padding: .38rem .55rem; border-radius: 10px; color: inherit; text-decoration: none; min-width: 0; font-size: .9rem; }
+.oitem:hover { background: var(--sav-color-surface-2); } .oitem.on { background: color-mix(in oklab, var(--sav-color-primary) 13%, transparent); font-weight: 600; }
+.oic { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-size: .9rem; background: color-mix(in oklab, var(--sav-color-primary) 12%, transparent); color: var(--sav-color-primary); }
+.oic.material { background: color-mix(in oklab, #0e7490 12%, transparent); color: #0e7490; } .sav-theme-dark .oic.material { color: #67c6dc; }
+.otx { flex: 1; display: grid; min-width: 0; line-height: 1.25; } .otx span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .otx small { color: var(--sav-color-text-muted); font-size: .74rem; font-weight: 400; }
+.odone { color: var(--sav-color-success, #2e7d4f); flex: none; } .oempty { padding: .4rem .6rem; }
+.ofoot { padding: .6rem .8rem .8rem; border-top: 1px solid var(--sav-color-border); min-width: 16rem; }
+.ecenter { min-width: 0; min-height: 0; display: grid; } .desk { overflow: auto; container: desk / inline-size; overscroll-behavior: contain; }
+.cpage { width: 100%; max-width: 1180px; margin: 0 auto; padding: 1.1rem clamp(.9rem, 2.4vw, 2rem) 3rem; }
+.epanel { width: 0; overflow: hidden; background: var(--sav-color-surface); border-left: 0 solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; } .has-panel .epanel { width: 340px; border-left-width: 1px; }
+.epanel .invite { --sav-card-padding: .9rem; } .epanel .invite .prow.wrap { align-items: flex-start; }
+.rail { width: 84px; background: var(--sav-color-surface); border-left: 1px solid var(--sav-color-border); overflow: auto; scrollbar-width: none; } .rail::part(base) { flex-direction: column; border: 0; border-radius: 0; box-shadow: none; padding: .4rem .2rem; background: none; backdrop-filter: none; } .rail sav-bottom-nav-item { flex: none; }
+@media (max-width: 1100px) { .has-panel .epanel { width: 300px; } .rail { width: 72px; } .left-open .eleft { width: 14.5rem; } .outl, .ofoot { min-width: 14.5rem; } }
+@media (max-width: 1000px) { .etop .lbl { display: none; } .tcreate::part(label) { display: none; } }
+@media (max-width: 900px) {
+  .emain { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .ecenter { grid-row: 1; grid-column: 1; }
+  .rail { grid-row: 2; width: auto; border-left: 0; border-top: 1px solid var(--sav-color-border); padding-bottom: env(safe-area-inset-bottom); } .rail::part(base) { flex-direction: row; overflow: hidden; justify-content: stretch; padding: .1rem .3rem; } .rail sav-bottom-nav-item { flex: 1 1 0; min-width: 0; }
+  .eleft, .epanel { grid-row: 1; grid-column: 1; z-index: 20; } .left-open .eleft { width: min(20rem, 86%); box-shadow: var(--sav-shadow-lg, var(--shadow)); justify-self: start; }
+  .has-panel .epanel { width: auto; align-self: end; height: min(70%, 34rem); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / .22); }
+  .cpage { padding: .8rem .8rem 2rem; } body:has(.space) sav-toast-stack[placement="bottom-start"] { inset: auto auto calc(4.6rem + env(safe-area-inset-bottom)) .75rem; }
+}
+@media (max-width: 640px) { .tshare, .tcreate, .etop .umenu sav-avatar { --_h: 2.2rem; --_px: .5rem; } .ehome img { width: 30px; height: 30px; } .etitle { padding: 0 .2rem; } .etop { gap: .2rem; padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); } .csub2, .tsave, .etop savoffice-apps { display: none; } .etitle { flex: 1; } .etop > .spacer { display: none; } .etop .umenu { border: 0; padding-left: 0; margin-left: 0; } }
+.psec3 { display: grid; gap: .6rem; padding: .4rem 0 1.2rem; border-bottom: 1px solid var(--sav-color-border); margin-bottom: .9rem; } .psec3:last-child { border: 0; margin: 0; }
+.psec3 h3 { display: flex; align-items: center; gap: .35rem; font-size: .95rem; } .psec3 h3 sav-icon { color: var(--sav-color-primary); }
+.icode { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .5rem .55rem .9rem; border-radius: 12px; background: var(--sav-color-surface-2); } .icode b { font-size: 1.45rem; }
+.iminor { gap: .2rem; margin-left: -.5rem; }

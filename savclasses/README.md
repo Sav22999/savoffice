@@ -34,7 +34,8 @@ first owns it.
 | `lib/schema.php` | The tables `sch_cls_profiles`, `sch_cls_classes`, `sch_cls_members`, `sch_cls_posts`, `sch_cls_comments`, `sch_cls_submissions`, `sch_cls_files`, `sch_cls_folders` |
 | `lib/mail.php` | Emails of the account, of new assignments and announcements, of work returned |
 | `assets/home.js` | The classes as cards; creating and joining a class |
-| `assets/klass.js` | A class: stream, classwork, people, grades |
+| `assets/space.js` | The space of a class, laid out as the editors of SavOffice: the bar, the classwork on the left, the rail of the sections and its panel |
+| `assets/klass.js` | A class (in its space, with its bar: Invite, Create, .savcla, menu): stream, classwork, people, grades |
 | `assets/work.js` | An assignment: handing in (a student), grading and returning (a teacher) |
 | `assets/post.js` | Attachments, comments, the window that writes a post |
 | `assets/todo.js` | What is to do (or to review) across every class |
