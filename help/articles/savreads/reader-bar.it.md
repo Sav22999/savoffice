@@ -23,7 +23,7 @@ Nella **Barra del titolo** puoi mettere:
 
 | Per un articolo salvato | Per un articolo di un feed |
 |---|---|
-| [[icon:star|Preferito]] | [[icon:bookmark-plus|Salva da leggere dopo]] |
+| [[icon:star|Aggiungi ai preferiti]] | [[icon:bookmark-plus|Salva da leggere dopo]] |
 | [[archive]] | [[icon:circle-dot|Segna come non letto]] |
 | [[icon:highlighter|Evidenziazioni e note]] | [[icon:external-link|Apri l’originale]] |
 | [[icon:external-link|Apri l’originale]] | [[icon:type|Aspetto]] |
@@ -37,6 +37,6 @@ Nella **Barra del titolo** puoi mettere:
 La barra di un articolo salvato e quella di un articolo di un feed si scelgono separatamente. La scelta resta nel tuo account, su ogni computer.
 
 > [!note]
-> Di base la barra ha Preferito, Archivia, Evidenziazioni e note e Aspetto (per un feed: Salva da leggere dopo, Segna come non letto, Apri l’originale e Aspetto). Per un articolo salvato, Preferito, Archivia e Apri l’originale sono anche nel menu [[more]]. Sul telefono la barra non si personalizza.
+> Di base la barra ha Aggiungi ai preferiti, Archivia, Evidenziazioni e note e Aspetto (per un feed: Salva da leggere dopo, Segna come non letto, Apri l’originale e Aspetto). Per un articolo salvato, Aggiungi ai preferiti, Archivia e Apri l’originale sono anche nel menu [[more]]. Sul telefono la barra non si personalizza.
 
 La stessa finestra c’è in tutte le app di SavOffice: vedi [Personalizzare le barre](help:savoffice/customise-toolbar). Per carattere e colori della pagina vedi [L’aspetto del lettore](help:savreads/reading-look).

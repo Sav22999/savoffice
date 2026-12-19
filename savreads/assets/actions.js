@@ -98,7 +98,7 @@ export async function importDropped(file) {
 }
 
 export function importDialog() {
-  const kind = select(t('import_title'), [['pocket', t('imp_pocket')], ['instapaper', t('imp_instapaper')], ['opml', t('import_opml')], ['savrea', t('imp_savrea')]], 'pocket', (v) => { help.textContent = t({ pocket: 'imp_pocket_t', instapaper: 'imp_instapaper_t', opml: 'import_opml_t', savrea: 'imp_savrea_t' }[v]); }, { size: 'md' });
+  const kind = select(t('imp_source'), [['pocket', t('imp_pocket')], ['instapaper', t('imp_instapaper')], ['opml', t('imp_opml')], ['savrea', t('imp_savrea_o')]], 'pocket', (v) => { help.textContent = t({ pocket: 'imp_pocket_t', instapaper: 'imp_instapaper_t', opml: 'import_opml_t', savrea: 'imp_savrea_t' }[v]); }, { size: 'md' });
   const help = h('p.muted.small', t('imp_pocket_t'));
   dialog({ title: t('import_title'), width: '30rem', body: h('div.form', kind, help), actions: [{ label: t('cancel') }, { label: t('choose_file'), primary: true, icon: 'file-up', run: async () => {
     const k = kind.value;

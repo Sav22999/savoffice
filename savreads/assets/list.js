@@ -37,7 +37,7 @@ export function articleMenu(a, { onChange, onDelete, highlights, open } = {}) {
     ['link', t('copy_link'), () => navigator.clipboard.writeText(a.url).then(() => toast(t('copied'), 'success'))],
     navigator.share ? ['share-2', t('share'), () => navigator.share({ title: a.title, url: a.url }).catch(() => {})] : null,
     '-',
-    ['star', t(a.starred ? 'unstar' : 'star'), () => set({ starred: !a.starred })],
+    [a.starred ? 'star-off' : 'star', t(a.starred ? 'unstar' : 'star'), () => set({ starred: !a.starred })],
     [a.archived ? 'inbox' : 'archive', t(a.archived ? 'unarchive' : 'archive'), () => set({ archived: !a.archived }, a.archived ? 'unarchived' : 'archived')],
     ['tag', t('edit_tags'), () => tagsDialog([a], (list) => { Object.assign(a, list[0]); onChange?.(a); })],
     ['pencil', t('edit_title'), () => { const i = h('sav-input', { label: t('title'), value: a.title, maxlength: 400, autofocus: true }); dialog({ title: t('edit_title'), body: i, actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: () => set({ title: i.value.trim() }) }] }); }],
@@ -46,7 +46,7 @@ export function articleMenu(a, { onChange, onDelete, highlights, open } = {}) {
     [null, t('to_tasks'), () => toTasks(a), { img: '../savtasks/icons/favicon.svg' }],
     [null, t('to_notes'), () => toNotes(a, highlights?.() || []), { img: '../savnotes/icons/favicon.svg' }],
     '-',
-    ['trash', t('delete_article'), async () => { if (!(await confirm(t('delete_one_q'), t('delete_t'), t('delete')))) return; const r = await api('rd.delete', { ids: [a.id] }); setCounts(r); toast(t('deleted'), 'success'); onDelete?.(a); }, { danger: true }],
+    ['trash-2', t('delete_forever'), async () => { if (!(await confirm(t('delete_one_q'), t('delete_t'), t('delete_forever')))) return; const r = await api('rd.delete', { ids: [a.id] }); setCounts(r); toast(t('deleted'), 'success'); onDelete?.(a); }, { danger: true }],
   ];
 }
 
@@ -119,7 +119,7 @@ export async function listScreen(root, view, arg = '') {
           view === 'archive' ? iconBtn('inbox', t('unarchive'), () => bulk({ archived: false }, 'unarchived')) : iconBtn('archive', t('archive'), () => bulk({ archived: true }, 'archived')),
           iconBtn('star', t('star'), () => bulk({ starred: view !== 'starred' }, 'settings_saved')),
           iconBtn('tag', t('edit_tags'), () => tagsDialog(items.filter((a) => sel.has(a.id)), () => { stopSel(); load(true); })),
-          iconBtn('trash', t('delete'), async () => { if (!(await confirm(t('delete_q', { n: sel.size }), t('delete_t'), t('delete')))) return; const r = await api('rd.delete', { ids: [...sel] }); setCounts(r); toast(t('deleted'), 'success'); stopSel(); load(true); }, { variant: 'danger' }),
+          iconBtn('trash-2', t('delete_forever'), async () => { if (!(await confirm(t('delete_q', { n: sel.size }), t('delete_t'), t('delete_forever')))) return; const r = await api('rd.delete', { ids: [...sel] }); setCounts(r); toast(t('deleted'), 'success'); stopSel(); load(true); }, { variant: 'danger' }),
         ] : null));
       return;
     }

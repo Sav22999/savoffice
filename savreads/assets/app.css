@@ -22,7 +22,7 @@ kbd { font: 500 .74rem/1 var(--sav-font); color: var(--sav-color-text-muted); }
 .prow { display: flex; align-items: center; gap: .5rem; min-width: 0; } .prow.wrap { flex-wrap: wrap; }
 .wait { min-height: 40dvh; display: grid; place-items: center; padding: 1rem; } .wait.small { min-height: 8rem; }
 sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
-.flabel { font-size: .76rem; color: var(--sav-color-text-muted); display: block; margin-bottom: .2rem; }
+.flabel { font-size: 13px; font-weight: 600; color: var(--sav-color-text); display: block; margin-bottom: .25rem; } /* the label of SavComponents */
 
 /* ------------------------------------------------------------------ first page, as in the other apps */
 .landing, .authp { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -67,7 +67,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .home { min-height: 100dvh; display: flex; flex-direction: column; }
 .htop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: .7rem clamp(.8rem, 2vw, 1.6rem); padding-top: max(.7rem, env(safe-area-inset-top)); background: color-mix(in oklab, var(--sav-color-bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .hsearch { flex: 0 1 34rem; min-width: 0; } .htop .hsearch + .spacer { flex: 1; }
-.umenu { display: flex; align-items: center; gap: .3rem; }
+.umenu { display: inline-flex; align-items: center; gap: .3rem; flex: none; }
 .hbody { flex: 1; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.6rem; width: 100%; max-width: 1680px; margin: 0 auto; padding: .6rem clamp(.8rem, 2vw, 1.6rem) 2rem; align-content: start; }
 .hside { display: flex; flex-direction: column; gap: .15rem; align-self: start; position: sticky; top: 4.6rem; max-height: calc(100dvh - 5.4rem); min-height: 0; }
 .newd { display: block; width: 100%; margin-bottom: .8rem; } .newb { width: 100%; }
@@ -214,7 +214,7 @@ sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colo
 .look { gap: .9rem; } .fonts sav-radio:nth-child(1) { font-family: "Iowan Old Style", Palatino, Georgia, serif; } .fonts sav-radio:nth-child(3) { font-family: ui-monospace, Menlo, monospace; }
 .pages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
 .pg { display: grid; justify-items: center; gap: .1rem; padding: .5rem .2rem .4rem; border-radius: 12px; border: 2px solid transparent; cursor: pointer; font: 600 1rem/1.1 "Iowan Old Style", Palatino, Georgia, serif; } .pg small { font: 500 .68rem/1.2 var(--sav-font); }
-.pg small { white-space: nowrap; font-size: .64rem; } .pg-auto { background: linear-gradient(135deg, #fff 50%, #13171f 50%); color: #1c1d23; } .pg-auto span, .pg-auto small { background: rgb(255 255 255 / .9); padding: 0 .3rem; border-radius: 6px; } .pg-light { background: #fff; color: #1c1d23; border-color: #e2e4ec; } .pg-sepia { background: #f6efe0; color: #4a3a28; } .pg-dark { background: #13171f; color: #d9dee8; }
+.pg small { white-space: normal; text-align: center; font-size: .64rem; line-height: 1.15; } /* «Come l’app» whole, on two lines if needed */ .pg-auto { background: linear-gradient(135deg, #fff 50%, #13171f 50%); color: #1c1d23; } .pg-auto span, .pg-auto small { background: rgb(255 255 255 / .9); padding: 0 .3rem; border-radius: 6px; } .pg-light { background: #fff; color: #1c1d23; border-color: #e2e4ec; } .pg-sepia { background: #f6efe0; color: #4a3a28; } .pg-dark { background: #13171f; color: #d9dee8; }
 .pg.on { border-color: var(--sav-color-primary); box-shadow: 0 0 0 2px color-mix(in oklab, var(--sav-color-primary) 25%, transparent); }
 
 /* ------------------------------------------------------------------ tablets and phones (the row of SavDrive, the bar at the bottom of SavTasks) */

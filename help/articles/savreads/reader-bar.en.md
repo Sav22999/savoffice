@@ -23,7 +23,7 @@ In the **Title bar** you can put:
 
 | For a saved article | For an article of a feed |
 |---|---|
-| [[icon:star|Favourite]] | [[icon:bookmark-plus|Save to read later]] |
+| [[icon:star|Star]] | [[icon:bookmark-plus|Save to read later]] |
 | [[archive]] | [[icon:circle-dot|Mark as unread]] |
 | [[icon:highlighter|Highlights and notes]] | [[icon:external-link|Open the original]] |
 | [[icon:external-link|Open the original]] | [[icon:type|Appearance]] |
@@ -37,6 +37,6 @@ In the **Title bar** you can put:
 The bar of a saved article and the bar of an article of a feed are chosen separately. The choice is kept with your account, on every computer.
 
 > [!note]
-> By default the bar has Favourite, Archive, Highlights and notes and Appearance (for a feed: Save to read later, Mark as unread, Open the original and Appearance). For a saved article, Favourite, Archive and Open the original are in the [[more]] menu too. On a phone the bar cannot be customised.
+> By default the bar has Star, Archive, Highlights and notes and Appearance (for a feed: Save to read later, Mark as unread, Open the original and Appearance). For a saved article, Star, Archive and Open the original are in the [[more]] menu too. On a phone the bar cannot be customised.
 
 The same window is in every SavOffice app: see [Customise the bars](help:savoffice/customise-toolbar). For the font and colours of the page see [The look of the reader](help:savreads/reading-look).

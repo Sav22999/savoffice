@@ -26,7 +26,7 @@ Quali sezioni restano fissate, e in che ordine, lo scegli tu; le altre vanno in 
 
 ## Il centro
 
-Al centro c’è l’elenco aperto. In alto ci sono **Seleziona** e **Ordine** ([Gli elenchi di articoli](help:savreads/lists)). Ogni riga mostra il sito, quando l’hai salvato, il titolo, l’inizio del testo, il tempo di lettura, quanto hai letto, le evidenziazioni e i tag; a destra [[icon:star|Preferito]], [[archive]] e [[more]].
+Al centro c’è l’elenco aperto. In alto ci sono **Seleziona** e **Ordine** ([Gli elenchi di articoli](help:savreads/lists)). Ogni riga mostra il sito, quando l’hai salvato, il titolo, l’inizio del testo, il tempo di lettura, quanto hai letto, le evidenziazioni e i tag; a destra [[icon:star|Aggiungi ai preferiti]], [[archive]] e [[more]].
 
 Un articolo si apre nel **lettore**, a tutta pagina: vedi [Leggere un articolo](help:savreads/reader).
 

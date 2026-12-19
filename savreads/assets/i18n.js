@@ -160,7 +160,7 @@ const T = {
   n_hl: ['{n} highlights', '{n} evidenziazioni'], one_hl: ['1 highlight', '1 evidenziazione'],
   sort: ['Order', 'Ordine'], sort_new: ['Newest first', 'Più recenti'], sort_old: ['Oldest first', 'Meno recenti'], sort_short: ['Shortest first', 'Più brevi'], sort_long: ['Longest first', 'Più lunghi'],
   load_more: ['Show more', 'Mostra altri'], select: ['Select', 'Seleziona'], selected: ['{n} selected', '{n} selezionati'], select_all: ['Select all', 'Seleziona tutti'],
-  archive: ['Archive', 'Archivia'], unarchive: ['Back to read', 'Rimetti da leggere'], star: ['Favourite', 'Preferito'], unstar: ['Unstar', 'Togli dai preferiti'],
+  archive: ['Archive', 'Archivia'], unarchive: ['Back to read', 'Rimetti da leggere'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'],
   delete_q: ['Delete {n} articles?', 'Eliminare {n} articoli?'], delete_one_q: ['Delete this article?', 'Eliminare questo articolo?'], delete_t: ['Their highlights and notes go too. It cannot be undone.', 'Se ne vanno anche evidenziazioni e note. Non si può annullare.'],
   archived: ['Archived', 'Archiviato'], unarchived: ['Back in “To read”', 'Di nuovo in «Da leggere»'], deleted: ['Deleted', 'Eliminato'], undo: ['Undo', 'Annulla'],
   importing_left: ['{n} articles are still being read from their sites…', '{n} articoli sono ancora in lettura dai loro siti…'],
@@ -182,7 +182,7 @@ const T = {
   to_tasks: ['Read it as a task in SavTasks', 'Leggilo come attività in SavTasks'], to_tasks_title: ['Read: {t}', 'Leggere: {t}'], task_made: ['Task added to SavTasks', 'Attività aggiunta a SavTasks'], open_tasks: ['Open SavTasks', 'Apri SavTasks'],
   to_notes: ['Notes in SavNotebooks', 'Appunti in SavNotebooks'], notes_made: ['A notebook with the highlights is ready in SavNotebooks', 'In SavNotebooks c’è un quaderno con le evidenziazioni'], open_notes: ['Open SavNotebooks', 'Apri SavNotebooks'],
   other_app_off: ['Sign in to {app} once, then try again.', 'Accedi una volta a {app}, poi riprova.'],
-  delete_article: ['Delete', 'Elimina'], edit_title: ['Rename', 'Rinomina'], title: ['Title', 'Titolo'],
+  edit_title: ['Rename', 'Rinomina'], title: ['Title', 'Titolo'],
 
   // feeds
   feed_url: ['Address of the feed or of the site', 'Indirizzo del feed o del sito'], feed_url_help: ['The address of a site is enough: its feed is found.', 'Basta l’indirizzo di un sito: il feed si trova da solo.'],
@@ -218,7 +218,7 @@ const T = {
   share_target: ['From your phone', 'Dal telefono'], share_target_t: ['Install SavReads as an app (the browser menu, “Install” or “Add to home screen”): it appears in the share menu of the phone.', 'Installa SavReads come app (menu del browser, «Installa» o «Aggiungi a schermata Home»): compare nel menu Condividi del telefono.'],
   install: ['Install the app', 'Installa l’app'], installed_ok: ['SavReads is installed', 'SavReads è installata'],
   by_link: ['From a link', 'Da un link'], by_link_t: ['Any address that starts like this saves the page after it:', 'Qualsiasi indirizzo che inizia così salva la pagina che lo segue:'],
-  imp_pocket: ['From Pocket', 'Da Pocket'], imp_pocket_t: ['Pocket closed in 2025. Its export (the CSV file, or the HTML file of the older export) comes in with tags, stars and archive.', 'Pocket ha chiuso nel 2025. Il suo export (il file CSV, o il file HTML dell’export più vecchio) entra con tag, preferiti e archivio.'],
+  imp_source: ['Source', 'Origine'], imp_savrea_o: ['From a .savrea file (SavReads)', 'Da un file .savrea (SavReads)'], imp_opml: ['From an OPML file (feeds)', 'Da un file OPML (feed)'], imp_pocket: ['From Pocket', 'Da Pocket'], imp_pocket_t: ['Pocket closed in 2025. Its export (the CSV file, or the HTML file of the older export) comes in with tags, stars and archive.', 'Pocket ha chiuso nel 2025. Il suo export (il file CSV, o il file HTML dell’export più vecchio) entra con tag, preferiti e archivio.'],
   imp_instapaper: ['From Instapaper', 'Da Instapaper'], imp_instapaper_t: ['Its CSV export (Settings › Export): folders become tags.', 'Il suo export CSV (Impostazioni › Esporta): le cartelle diventano tag.'],
   imp_savrea: ['A .savrea file', 'Un file .savrea'], imp_savrea_t: ['The library of SavReads, with text, highlights, notes and feeds.', 'La libreria di SavReads, con testo, evidenziazioni, note e feed.'],
   exp_savrea: ['Export .savrea', 'Esporta .savrea'], exp_savrea_t: ['Everything in one file: articles with their text, highlights, notes, tags, feeds. It opens from SavDrive too.', 'Tutto in un file: articoli con il loro testo, evidenziazioni, note, tag, feed. Si apre anche da SavDrive.'],

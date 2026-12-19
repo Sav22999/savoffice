@@ -24,7 +24,7 @@ Ogni riga mostra il sito, quando l’hai salvato, il titolo, l’inizio del test
 
 A destra:
 
-- [[icon:star|Preferito]]: la stella;
+- [[icon:star|Aggiungi ai preferiti]]: la stella;
 - [[archive]]: l’articolo passa in Archivio (o, in Archivio, [[icon:inbox|Rimetti da leggere]]), con [[undo]] nel messaggio;
 - [[more]]: il menu dell’articolo.
 
@@ -37,11 +37,11 @@ Premi [[icon:arrow-up-down|Ordine]] in alto: **Più recenti**, **Meno recenti**,
 Dal [[more]] della riga, dal clic destro (sul telefono, pressione lunga) o dal [[more]] del lettore:
 
 - [[open]], [[icon:external-link|Apri l’originale]], [[icon:link|Copia il link]] e, dove il dispositivo lo permette, [[share-link]];
-- [[icon:star|Preferito]] / **Togli dai preferiti**, [[archive]] / **Rimetti da leggere**;
+- [[icon:star|Aggiungi ai preferiti]] / **Togli dai preferiti**, [[archive]] / **Rimetti da leggere**;
 - [[icon:tag|Tag]]: vedi [I tag](help:savreads/tags);
 - [[rename]]: cambia il titolo dell’articolo;
 - **Leggilo come attività in SavTasks** e **Appunti in SavNotebooks** (vedi [Mandare alle altre app](help:savreads/send-to-apps));
-- [[icon:trash-2|Elimina]].
+- [[icon:trash-2|Elimina per sempre]].
 
 > [!warning]
 > Eliminare un articolo non si può annullare: se ne vanno anche evidenziazioni e note. Se vuoi solo toglierlo da Da leggere, archivialo.
@@ -50,7 +50,7 @@ Dal [[more]] della riga, dal clic destro (sul telefono, pressione lunga) o dal [
 
 1. Premi [[icon:square-check|Seleziona]] in alto.
 2. Spunta gli articoli, oppure premi **Seleziona tutti**.
-3. Nella barra scegli [[archive]] (in Archivio, [[icon:inbox|Rimetti da leggere]]), [[icon:star|Preferito]], [[icon:tag|Tag]] o [[icon:trash-2|Elimina]].
+3. Nella barra scegli [[archive]] (in Archivio, [[icon:inbox|Rimetti da leggere]]), [[icon:star|Aggiungi ai preferiti]], [[icon:tag|Tag]] o [[icon:trash-2|Elimina per sempre]].
 
 Per uscire premi [[cancel]].
 

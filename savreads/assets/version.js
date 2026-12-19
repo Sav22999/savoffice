@@ -1,7 +1,12 @@
 /** The version of SavReads (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.25';
+export const VERSION = '1.1.26';
 
 export const CHANGES = [
+  {
+    v: '1.1.26', date: '2026-12-19', items: [
+      ['Delete forever (with its icon) for articles, Star wording and Unstar icon, Customise before the delete in ⋮, Source in Import, Open the original as a button, standard labels in Appearance', 'Elimina per sempre (con la sua icona) per gli articoli, dicitura Aggiungi ai preferiti e icona Togli dai preferiti, Personalizza prima di Elimina in ⋮, Origine in Importa, Apri l\'originale come pulsante, etichette standard in Aspetto'],
+    ],
+  },
   {
     v: '1.1.25', date: '2026-12-19', items: [
       ['The arrow before the logo is gone: the logo takes you home (it stays on very narrow phones, where the logo is hidden); stars in the words', 'Niente più freccia prima del logo: ci porta il logo (resta sui telefoni molto stretti, dove il logo non c\'è)'],

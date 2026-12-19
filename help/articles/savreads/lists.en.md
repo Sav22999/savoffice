@@ -24,7 +24,7 @@ Each row shows the site, when you saved it, the title, the start of the text and
 
 On the right:
 
-- [[icon:star|Favourite]]: the star;
+- [[icon:star|Star]]: the star;
 - [[archive]]: the article goes to the Archive (or, in the Archive, [[icon:inbox|Back to read]]), with [[undo]] in the message;
 - [[more]]: the menu of the article.
 
@@ -37,11 +37,11 @@ Press [[icon:arrow-up-down|Order]] at the top: **Newest first**, **Oldest first*
 From the [[more]] of the row, the right click (on a phone, a long press) or the [[more]] of the reader:
 
 - [[open]], [[icon:external-link|Open the original]], [[icon:link|Copy the link]] and, where the device allows it, [[share-link]];
-- [[icon:star|Favourite]] / **Unstar**, [[archive]] / **Back to read**;
+- [[icon:star|Star]] / **Unstar**, [[archive]] / **Back to read**;
 - [[icon:tag|Tags]]: see [Tags](help:savreads/tags);
 - [[rename]]: changes the title of the article;
 - **Read it as a task in SavTasks** and **Notes in SavNotebooks** (see [Send to other apps](help:savreads/send-to-apps));
-- [[icon:trash-2|Delete]].
+- [[icon:trash-2|Delete forever]].
 
 > [!warning]
 > Deleting an article cannot be undone: its highlights and notes go too. If you only want it out of To read, archive it.
@@ -50,7 +50,7 @@ From the [[more]] of the row, the right click (on a phone, a long press) or the 
 
 1. Press [[icon:square-check|Select]] at the top.
 2. Tick the articles, or press **Select all**.
-3. In the bar choose [[archive]] (in the Archive, [[icon:inbox|Back to read]]), [[icon:star|Favourite]], [[icon:tag|Tags]] or [[icon:trash-2|Delete]].
+3. In the bar choose [[archive]] (in the Archive, [[icon:inbox|Back to read]]), [[icon:star|Star]], [[icon:tag|Tags]] or [[icon:trash-2|Delete forever]].
 
 To leave, press [[cancel]].
 

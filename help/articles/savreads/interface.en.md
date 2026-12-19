@@ -26,7 +26,7 @@ Which places stay pinned, and in which order, is up to you; the others go under 
 
 ## The middle
 
-The middle shows the open list. At the top are **Select** and **Order** ([The lists of articles](help:savreads/lists)). Each row shows the site, when you saved it, the title, the start of the text, the reading time, how much you read, the highlights and the tags; on the right [[icon:star|Favourite]], [[archive]] and [[more]].
+The middle shows the open list. At the top are **Select** and **Order** ([The lists of articles](help:savreads/lists)). Each row shows the site, when you saved it, the title, the start of the text, the reading time, how much you read, the highlights and the tags; on the right [[icon:star|Star]], [[archive]] and [[more]].
 
 An article opens in the **reader**, full page: see [Read an article](help:savreads/reader).
 

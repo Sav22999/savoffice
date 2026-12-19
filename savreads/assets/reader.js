@@ -145,8 +145,8 @@ export async function readerScreen(root, kind, id) {
   note?.addEventListener('keydown', (e) => e.stopPropagation());
   const endBox = h('footer.rend', tagsRow, note,
     isItem ? null : h('div.prow.wrap', a.archived ? null : btn(t('end_archive'), { icon: 'archive', variant: 'primary', appearance: 'soft', onclick: async () => { await setA({ archived: true }); toast(t('archived'), 'success'); back(); } }),
-      btn(t('open_original'), { icon: 'external-link', appearance: 'ghost', href: a.url, target: '_blank', rel: 'noopener noreferrer' })),
-    isItem && a.link ? h('div.prow.wrap', saveBtn(), btn(t('open_original'), { icon: 'external-link', appearance: 'ghost', href: a.link, target: '_blank', rel: 'noopener noreferrer' })) : null);
+      btn(t('open_original'), { icon: 'external-link', href: a.url, target: '_blank', rel: 'noopener noreferrer' })),
+    isItem && a.link ? h('div.prow.wrap', saveBtn(), btn(t('open_original'), { icon: 'external-link', href: a.link, target: '_blank', rel: 'noopener noreferrer' })) : null);
 
   // ------------------------------------------------------------- the bar on top
   // back where the reader came from inside the app; opened from outside (a link, the share menu), to the list
@@ -186,7 +186,7 @@ export async function readerScreen(root, kind, id) {
     };
     const custom = !matchMedia('(max-width: 900px)').matches && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null;
     const more = isItem ? (custom ? dropBtn('ellipsis-vertical', t('more'), () => [custom], { caret: false, placement: 'bottom-end' }) : null)
-      : dropBtn('ellipsis-vertical', t('more'), () => [...articleMenu(a, { onChange: paintTop, onDelete: () => go('#/'), highlights: () => hls })(), ...(custom ? ['-', custom] : [])], { caret: false, placement: 'bottom-end' });
+      : dropBtn('ellipsis-vertical', t('more'), () => { const m = articleMenu(a, { onChange: paintTop, onDelete: () => go('#/'), highlights: () => hls })(); if (custom) m.splice(m.lastIndexOf('-'), 0, '-', custom); return m; }, { caret: false, placement: 'bottom-end' }); // Customise before the delete, which stays last (SavDocuments)
     // the logo leads back (Esc too); the arrow only where the logo is hidden (very narrow phones: app.css .mback)
     const backB = iconBtn('arrow-left', t('back'), back, { kbd: 'Esc' }); backB.classList.add('mback');
     put(top, backB, h('a.rbrand', { href: isItem ? '#/feeds' : '#/', title: 'SavReads' }, h('img', { src: 'icons/favicon.svg', alt: 'SavReads', width: 28, height: 28 })),
