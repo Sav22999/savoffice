@@ -8,7 +8,7 @@
  * trees. Moving: two fingers (pinch to zoom), the middle button, the space bar, the hand, or the wheel. Every change goes
  * into the history (undo/redo) and into the next save, which sends only what changed.
  */
-import { btn, colorPop, confirm, ctxAt, dialog, drop, fail, h, icon, iconBtn, K, menuAt, mobile, put, toast } from './ui.js';
+import { btn, colorPop, confirm, copyText, ctxAt, dialog, drop, fail, h, icon, iconBtn, K, menuAt, mobile, put, toast } from './ui.js';
 import { both, getLang, t } from './i18n.js';
 import { S, api, guests, isGuest } from './store.js';
 import { commands, go, prefs, ownShortcuts, setPrefs, userMenu } from './account.js';
@@ -299,11 +299,12 @@ export async function editorScreen(root, id) {
     }
     const one = list.length === 1 ? list[0] : null;
     if (one && one.t === 'node' && !one.lk && !editing) {
-      const [x, y] = sc(one.x, one.y), w = one.w * V.z, hh = one.h * V.z, r = matchMedia('(pointer: coarse)').matches ? 7 : 4.5;
+      // 11 px squares, as the handles of SavPresentations (bigger for a finger)
+      const [x, y] = sc(one.x, one.y), w = one.w * V.z, hh = one.h * V.z, r = matchMedia('(pointer: coarse)').matches ? 7 : 5.5;
       for (const [k, hx, hy] of [['nw', x, y], ['n', x + w / 2, y], ['ne', x + w, y], ['e', x + w, y + hh / 2], ['se', x + w, y + hh], ['s', x + w / 2, y + hh], ['sw', x, y + hh], ['w', x, y + hh / 2]]) {
         if ((k === 'n' || k === 's') && w < 40) continue;
         if ((k === 'e' || k === 'w') && hh < 40) continue;
-        parts.push(`<rect class="hd" data-h="${k}" x="${r2(hx - r)}" y="${r2(hy - r)}" width="${r * 2}" height="${r * 2}" rx="2"/>`);
+        parts.push(`<rect class="hd" data-h="${k}" x="${r2(hx - r)}" y="${r2(hy - r)}" width="${r * 2}" height="${r * 2}" rx="3"/>`);
       }
     }
     if (one && one.t === 'edge' && !one.lk) {
@@ -1022,7 +1023,8 @@ export async function editorScreen(root, id) {
     const set = (patch) => { Object.assign(settings, patch); lookDirty = true; applyLook(); queueSave(); fill(); };
     const fill = () => put(box,
       h('span.flabel', t('background')),
-      (() => { const g = h('sav-radio-group.sws', { appearance: 'buttons', size: 'sm', value: settings.bg, 'aria-label': t('background') }, BACKS.map((c) => h('sav-radio', { value: c, title: c, 'aria-label': c }, h('span.sw', { style: `--c:${c}` })))); g.addEventListener('change', () => set({ bg: g.value })); return h('div.pgroup', g, colorPop(t('background'), settings.bg, (v) => v && set({ bg: v }), { list: BACKS, trigger: h('sav-button', { size: 'sm', appearance: 'ghost', variant: 'neutral', square: true, icon: 'palette', label: t('more') }) })); })(),
+      // light papers in one row, dark ones in the other with any other colour (as in SavWhiteboard)
+      ...[BACKS.filter((c) => !isDark(c)), BACKS.filter((c) => isDark(c))].map((list, k) => { const g = h('sav-radio-group.sws', { appearance: 'buttons', size: 'sm', value: list.includes(settings.bg) ? settings.bg : '', 'aria-label': t('background') }, list.map((c) => h('sav-radio', { value: c, title: c, 'aria-label': c }, h('span.sw', { style: `--c:${c}` })))); g.addEventListener('change', () => set({ bg: g.value })); return h('div.pgroup', g, k ? colorPop(t('background'), settings.bg, (v) => v && set({ bg: v }), { list: BACKS, trigger: h('sav-button', { size: 'sm', appearance: 'ghost', variant: 'neutral', square: true, icon: 'palette', label: t('more') }) }) : null); }),
       h('div.prow', h('sav-switch', { checked: settings.grid || null, size: 'sm', onchange: (e) => set({ grid: e.currentTarget.checked }) }, t('grid'))),
       h('div.prow', h('sav-switch', { checked: settings.snap || null, size: 'sm', onchange: (e) => set({ snap: e.currentTarget.checked }) }, t('snap'))),
       h('sav-range', { label: t('grid_size'), min: 5, max: 60, step: 5, value: settings.gs, 'show-value': true, onchange: (e) => set({ gs: +e.currentTarget.value }) }),
@@ -1091,7 +1093,15 @@ export async function editorScreen(root, id) {
   const layoutB = drop(h('sav-button', { icon: 'network', label: t('layout'), title: t('layout'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), layoutList, { placement: 'bottom-end', label: t('layout') });
   const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
   const insertFile = () => { const f = h('input', { type: 'file', accept: '.savdia,.drawio,.xml,.savwhi' }); f.addEventListener('change', async () => { if (!f.files[0]) return; try { const { readDiagramFile } = await import('./files.js'); pasteItems((await readDiagramFile(f.files[0])).items); } catch (e) { fail(e); } }); f.click(); };
+  // Download from the menu: the formats where the menu is (the button of the bar may have been taken away)
+  const downloadMenu = () => { const r = moreB.getBoundingClientRect(); ctxAt(Math.max(8, r.right - 240), r.bottom + 4, dlList, { label: t('download_as') }); };
+  const duplicateDiagram = async () => { await flush(); const r = await api('dg.duplicate', { id: D.id, lang: getLang() }); S.diagrams?.unshift(r.diagram); go('#/d/' + r.diagram.id); };
+  const trashDiagram = async () => { await flush(); await api('dg.trash', { ids: [D.id] }); const c = S.diagrams?.find((x) => x.id === D.id); if (c) c.trashed = new Date().toISOString(); toast(t('trashed'), 'neutral'); go('#/'); };
+  // as in SavDocuments and SavPresentations: the copy in SavDrive first; Download, Duplicate, Copy the link; the bars and the
+  // keys; Move to the trash last
   const moreList = () => [
+    // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
+    ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
     mobile() ? ['palette', t('diagram_look'), () => lookB.button.click()] : null,
     mobile() ? ['network', t('layout'), () => layoutB.querySelector('sav-button')?.click()] : null,
     ['square-check', t('select_all'), () => { setTool('select'); select(order); }, { kbd: 'Mod+A' }],
@@ -1099,11 +1109,12 @@ export async function editorScreen(root, id) {
     ['whiteboard', t('from_board'), async () => { const { pickBoard } = await import('./home.js'); const d = await pickBoard(); if (d) pasteItems(d.items); }], // (a guest: the window that says an account is needed)
     ['file-up', t('insert_file'), () => insertFile()],
     '-', ['map', t(showMap ? 'hide_map' : 'show_map'), () => toggleMap()], ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
+    '-', ['download', t('download'), () => downloadMenu()], guest ? null : ['copy-plus', t('duplicate'), () => duplicateDiagram()], guest ? null : ['link', t('copy_link'), () => copyText(location.href, t('link_copied'))],
     '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
-    // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
-    ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? ['-', ['cloud-upload', d.label, d.run]] : []; })()),
+    ...(guest ? [] : ['-', ['trash', t('to_trash'), () => trashDiagram(), { danger: true }]]),
   ];
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
+  moreB.style.setProperty('--max-height', '40rem'); // every item in sight when the window is tall enough (as in SavWhiteboard)
 
   const titleIn = h('sav-input.dtitle', { value: title, maxlength: 160, size: 'sm', 'aria-label': t('rename'), spellcheck: 'false' });
   titleIn.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') titleIn.blur(); });
@@ -1119,7 +1130,7 @@ export async function editorScreen(root, id) {
   const backB = iconBtn('arrow-left', t('back_home'), () => go('#/')), brandA = h('a.wbrand', { href: '#/', title: 'SavDiagrams' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), accountEl = h('span.mhide', userMenu());
   const T2 = { undo: undoB, redo: redoB, look: h('span.lookw', lookPop), layout: h('span.lookw', layoutB), download: downloadB };
   const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('diagram_look')], ['layout', 'network', t('layout')], ['download', 'download', t('download_as')]];
-  const TITLE_DEF = ['~', 'undo', 'redo', '|', 'look', 'layout', 'download'];
+  const TITLE_DEF = ['undo', 'redo', '~', 'look', 'layout', 'download']; // undo and redo by the title, as in SavDocuments and SavPresentations
   const top = h('header.wtop');
   backB.classList.add('mback');
   const layoutTitle = () => put(top, backB, brandA, titleBox, status, barList('title', TITLE_DEF, TITLE_ITEMS).map((k) => barEl(k, T2)), moreB, h('span.tsep.mhide'), accountEl);
@@ -1133,7 +1144,8 @@ export async function editorScreen(root, id) {
   }
   // a right click (a long press) on a bar or on one of its buttons: «Customise…», the window of the bars on that bar
   BARS?.attach?.({ title: top, tools }, barsDialog);
-  const zoom = h('div.zoom', iconBtn('zoom-out', t('zoom_out'), () => zoomTo(V.z / 1.25), { place: 'top', kbd: '-' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => zoomTo(V.z * 1.25), { place: 'top', kbd: '+' }), iconBtn('scan', t('zoom_fit'), () => fit(), { place: 'top', kbd: 'Shift+1' }));
+  // fit, −, the zoom, + (in this order, as in the status bar of SavDocuments and SavPresentations)
+  const zoom = h('div.zoom', iconBtn('scan', t('zoom_fit'), () => fit(), { place: 'top', kbd: 'Shift+1' }), iconBtn('zoom-out', t('zoom_out'), () => zoomTo(V.z / 1.25), { place: 'top', kbd: '-' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => zoomTo(V.z * 1.25), { place: 'top', kbd: '+' }));
   wrap.append(top, h('div.dock', props, tools), zoom, map);
   put(root, wrap);
   const asCmd = (list) => list.filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]);

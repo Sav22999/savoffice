@@ -17,7 +17,7 @@ Da sinistra:
 - Il logo: torna alla home. Sui telefoni, dove il logo non c’è, al suo posto c’è [[back]] **Tutti i diagrammi**.
 - Il **titolo**: fai clic e scrivi per rinominare il diagramma, poi premi [[key:Enter]].
 - Lo **stato del salvataggio**: [[synced]] quando tutto è salvato, **Salvataggio…** mentre salva, **Non salvato: riprovo** se qualcosa va storto, **Senza connessione: verrà salvato quando torna** se manca la rete.
-- [[undo]] e [[redo]].
+- [[undo]] e [[redo]], accanto al titolo. Gli altri pulsanti sono a destra:
 - [[icon:palette|Aspetto del diagramma]]: sfondo, griglia e aggancio (vedi [L’aspetto del diagramma](help:savdiagrams/diagram-look)).
 - [[icon:network|Disposizione automatica]]: dispone gli alberi (vedi [Organigrammi e mappe mentali](help:savdiagrams/trees-and-mind-maps)).
 - [[download]]: .savdia, PNG, SVG o PDF (vedi [Scaricare un diagramma](help:savdiagrams/download-export)).
@@ -47,17 +47,19 @@ Quando selezioni qualcosa, sopra la barra degli strumenti compare il pannello di
 
 ## Zoom e mappa
 
-In basso a destra: [[zoom-out]], la percentuale (premila per tornare a **Dimensione reale (100%)**), [[zoom-in]] e [[icon:scan|Mostra tutto]]. Sopra c’è la **Mappa del diagramma**: il riquadro colorato è la parte che vedi; premi o trascina sulla mappa per spostarti. Vedi [Muoversi nel diagramma](help:savdiagrams/move-and-zoom).
+In basso a destra: [[icon:scan|Mostra tutto]], [[zoom-out]], la percentuale (premila per tornare a **Dimensione reale (100%)**) e [[zoom-in]]. Sopra c’è la **Mappa del diagramma**: il riquadro colorato è la parte che vedi; premi o trascina sulla mappa per spostarti. Vedi [Muoversi nel diagramma](help:savdiagrams/move-and-zoom).
 
 ## Il menu ⋮
 
 [[menu:Altro]] contiene:
 
+- **Salva una copia in SavDrive** (vedi [SavDiagrams con le altre app](help:savdiagrams/with-other-apps));
 - [[select-all]] e [[paste]];
 - [[icon:whiteboard|Da uno schizzo di SavWhiteboard]] e [[icon:file-up|Inserisci da un file]] (vedi [Aprire e inserire file](help:savdiagrams/open-files));
 - [[icon:map|Mostra la mappa]] / **Nascondi la mappa**, [[icon:scan|Mostra tutto]], [[fullscreen]];
+- [[download]] (i formati, come il pulsante della barra del titolo), [[duplicate]] (**Duplica**: si apre la copia) e [[icon:link|Copia il link]];
 - [[customise-bar]] (**Personalizza le barre**) e [[shortcuts]];
-- **Salva una copia in SavDrive** (vedi [SavDiagrams con le altre app](help:savdiagrams/with-other-apps)).
+- [[to-trash]]: il diagramma va nel [[trash]] e torni alla home.
 
 ## Il menu del tasto destro
 

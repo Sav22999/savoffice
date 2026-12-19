@@ -31,11 +31,12 @@ You choose which sections are pinned in the menu, and in which order: the others
 
 Above the diagrams, on the right:
 
+- [[icon:history|Recent actions]]: what you did in this visit on the home, each can be undone on its own (see [Undo and recent actions](help:savoffice/undo-recent));
 - the sort menu: **Last changed**, **Last opened** or **By title**;
 - [[view-list]] / [[view-grid]] (**Show as a list** / **Show as a grid**);
 - [[open-file]]: opens a .savdia file, diagrams.net (.drawio) or a SavWhiteboard board (.savwhi) as a new diagram.
 
-Each card shows a small picture of the diagram, its title, how many items it has and when it was changed. Press the card to open it. The star [[star]] adds it to your starred ones; [[more]] opens the menu of the diagram:
+Each card shows a small picture of the diagram, its title, how many items it has and when it was last changed. Press the card to open it. The star [[star]] adds it to your starred ones; [[more]] opens the menu of the diagram:
 
 | Item | What it does |
 |---|---|
@@ -51,4 +52,4 @@ For everything you can do with your diagrams see [Manage your diagrams](help:sav
 
 ![The home on a phone](shot:savdiagrams/1.jpg "On a phone: the bar at the bottom instead of the side menu")
 
-Instead of the side menu there is a bar at the bottom: **Diagrams**, **Starred**, **Templates**, **Trash** and [[settings]]. The sections that don’t fit are under **More**. The templates box scrolls sideways.
+Instead of the side menu there is a bar at the bottom: **Diagrams**, **Starred**, **Templates**, **Trash** and [[settings]]. The sections that don’t fit are under **More**. The templates box shows a few templates in two columns; **All templates** has all of them.

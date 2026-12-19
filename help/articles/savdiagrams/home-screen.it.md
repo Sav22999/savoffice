@@ -31,6 +31,7 @@ Quali sezioni sono fissate nel menu, e in che ordine, lo scegli tu: le altre son
 
 Sopra i diagrammi, a destra:
 
+- [[icon:history|Azioni recenti]]: quello che hai fatto nella home in questa visita, e ognuna si annulla da sola (vedi [Annullare e le azioni recenti](help:savoffice/undo-recent));
 - il menu dell’ordine: **Ultima modifica**, **Ultima apertura** o **Per titolo**;
 - [[view-list]] / [[view-grid]] (**Mostra come elenco** / **Mostra come griglia**);
 - [[open-file]]: apre un file .savdia, diagrams.net (.drawio) o una lavagna di SavWhiteboard (.savwhi) come nuovo diagramma.
@@ -51,4 +52,4 @@ Per tutto ciò che puoi fare con i diagrammi vedi [Gestire i diagrammi](help:sav
 
 ![La home sul telefono](shot:savdiagrams/1.jpg "Sul telefono: la barra in basso al posto del menu laterale")
 
-Al posto del menu laterale c’è una barra in basso: **Diagrammi**, **Preferiti**, **Modelli**, **Cestino** e [[settings]]. Le sezioni che non ci stanno sono sotto **Altro**. Il riquadro dei modelli scorre di lato.
+Al posto del menu laterale c’è una barra in basso: **Diagrammi**, **Preferiti**, **Modelli**, **Cestino** e [[settings]]. Le sezioni che non ci stanno sono sotto **Altro**. Il riquadro dei modelli mostra alcuni modelli su due colonne; **Tutti i modelli** li ha tutti.

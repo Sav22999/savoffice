@@ -17,7 +17,7 @@ From the left:
 - The logo: back to the home. On phones, where the logo is hidden, [[back]] **All diagrams** takes its place.
 - The **title**: click it and type to rename the diagram, then press [[key:Enter]].
 - The **saving status**: [[synced]] when everything is saved, **Saving…** while it saves, **Not saved: trying again** if something goes wrong, **Offline: it will be saved when the connection is back** without a network.
-- [[undo]] and [[redo]].
+- [[undo]] and [[redo]], next to the title. The other buttons are on the right:
 - [[icon:palette|Look of the diagram]]: background, grid and snapping (see [The look of the diagram](help:savdiagrams/diagram-look)).
 - [[icon:network|Automatic layout]]: lays out trees (see [Org charts and mind maps](help:savdiagrams/trees-and-mind-maps)).
 - [[download]]: .savdia, PNG, SVG or PDF (see [Download a diagram](help:savdiagrams/download-export)).
@@ -47,17 +47,19 @@ When you select something, the panel of what you chose appears above the toolbar
 
 ## Zoom and map
 
-At the bottom right: [[zoom-out]], the percentage (press it to go back to **Actual size (100%)**), [[zoom-in]] and [[icon:scan|Show everything]]. Above it is the **Map of the diagram**: the coloured box is the part you see; press or drag on the map to move there. See [Move around the diagram](help:savdiagrams/move-and-zoom).
+At the bottom right: [[icon:scan|Show everything]], [[zoom-out]], the percentage (press it to go back to **Actual size (100%)**) and [[zoom-in]]. Above it is the **Map of the diagram**: the coloured box is the part you see; press or drag on the map to move there. See [Move around the diagram](help:savdiagrams/move-and-zoom).
 
 ## The ⋮ menu
 
 [[menu:More]] holds:
 
+- **Save a copy in SavDrive** (see [SavDiagrams with the other apps](help:savdiagrams/with-other-apps));
 - [[select-all]] and [[paste]];
 - [[icon:whiteboard|From a SavWhiteboard sketch]] and [[icon:file-up|Insert from a file]] (see [Open and insert files](help:savdiagrams/open-files));
 - [[icon:map|Show the map]] / **Hide the map**, [[icon:scan|Show everything]], [[fullscreen]];
+- [[download]] (the formats, as the button of the title bar), [[duplicate]] (**Duplicate**: the copy opens) and [[icon:link|Copy the link]];
 - [[customise-bar]] (**Customise the bars**) and [[shortcuts]];
-- **Save a copy in SavDrive** (see [SavDiagrams with the other apps](help:savdiagrams/with-other-apps)).
+- [[to-trash]]: the diagram goes to the [[trash]] and you are back on the home.
 
 ## The right-click menu
 

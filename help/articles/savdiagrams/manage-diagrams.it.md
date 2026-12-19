@@ -54,6 +54,10 @@ I diagrammi restano nel cestino **30 giorni**, poi vengono eliminati da soli. [[
 
 Vedi anche [Il cestino](help:savoffice/trash).
 
+## Annullare
+
+Dopo ogni azione un messaggio offre [[undo]]. [[icon:history|Azioni recenti]], accanto all’ordine, elenca ciò che hai fatto in questa visita, e ognuna si annulla da sola. Con la lista dei diagrammi sullo schermo, [[key:Mod+Z]] annulla l’ultima. Vedi [Annullare e le azioni recenti](help:savoffice/undo-recent).
+
 ## Quanti diagrammi
 
 Puoi avere fino a 2000 diagrammi, contando quelli nel cestino. I diagrammi occupano lo spazio di SavOffice, lo stesso di SavDrive.

@@ -54,6 +54,10 @@ Diagrams stay in the trash for **30 days**, then they are deleted by themselves.
 
 See also [The trash](help:savoffice/trash).
 
+## Undo
+
+After each action a message offers [[undo]]. [[icon:history|Recent actions]], next to the order, lists what you did in this visit, and each can be undone on its own. With the list of diagrams on screen, [[key:Mod+Z]] undoes the last one. See [Undo and recent actions](help:savoffice/undo-recent).
+
 ## How many diagrams
 
 You can have up to 2000 diagrams, counting those in the trash. Diagrams use your SavOffice space, the same as SavDrive.

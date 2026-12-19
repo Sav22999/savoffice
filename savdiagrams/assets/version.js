@@ -1,7 +1,12 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.22';
+export const VERSION = '1.2.23';
 
 export const CHANGES = [
+  {
+    v: '1.2.23', date: '2026-12-19', items: [
+      ['Recent actions and Undo on the home; the ⋮ menu as in SavDocuments (Save a copy in SavDrive first, Download, Duplicate, Copy the link, Move to the trash); undo and redo by the title; zoom as fit − % +; labels, templates and cards like the rest of the suite', 'Azioni recenti e Annulla nella home; il menu ⋮ come in SavDocuments (Salva una copia in SavDrive per prima, Scarica, Duplica, Copia il link, Sposta nel cestino); annulla e ripeti accanto al titolo; zoom come adatta − % +; etichette, modelli e schede come nel resto della suite'],
+    ],
+  },
   {
     v: '1.2.22', date: '2026-12-19', items: [
       ['The arrow before the logo is gone: the logo takes you home (on phones the arrow stays, where the logo is hidden)', 'Niente più freccia prima del logo: ci porta il logo (sui telefoni la freccia resta, dove il logo non c\'è)'],
