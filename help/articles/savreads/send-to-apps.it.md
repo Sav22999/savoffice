@@ -13,6 +13,8 @@ Dal menu [[more]] di un articolo (nell’elenco o nel lettore), sotto **SavOffic
 1. Apri il menu [[more]] dell’articolo.
 2. Scegli **Leggilo come attività in SavTasks**.
 
+![Il menu di un articolo](img:savreads/article-menu "Il menu ⋮ di un articolo, con la parte SavOffice")
+
 Nella casella di SavTasks arriva l’attività «Leggere: …», con l’indirizzo dell’articolo e il tempo che serve per leggerlo. Il messaggio ha **Apri SavTasks**.
 
 ## Appunti in SavNotebooks

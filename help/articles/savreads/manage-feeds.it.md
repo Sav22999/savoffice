@@ -20,6 +20,8 @@ Apri il feed e premi [[more]] in alto, oppure fai clic destro (una pressione pro
 | [[icon:link\|Copia l’indirizzo del feed]] | Per usarlo in un altro lettore |
 | [[icon:x\|Non seguire più]] | Dopo una conferma: i suoi articoli lasciano i feed; quello che hai salvato resta |
 
+![Il menu di un feed](img:savreads/feed-menu "Il menu ⋮ di un feed, con le cartelle nel menu laterale")
+
 ## Le cartelle
 
 Una cartella nasce quando ci sposti il primo feed (o quando aggiungi un feed con **Nuova cartella…**). Premi il nome di una cartella per vedere gli articoli di tutti i suoi feed, con il numero dei non letti.

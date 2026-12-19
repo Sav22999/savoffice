@@ -13,6 +13,8 @@ From the [[more]] menu of an article (in the list or in the reader), under **Sav
 1. Open the [[more]] menu of the article.
 2. Choose **Read it as a task in SavTasks**.
 
+![The menu of an article](img:savreads/article-menu "The ⋮ menu of an article, with the SavOffice part")
+
 The task “Read: …” arrives in the inbox of SavTasks, with the address of the article and the time it takes to read. The message has **Open SavTasks**.
 
 ## Notes in SavNotebooks

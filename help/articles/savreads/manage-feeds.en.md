@@ -20,6 +20,8 @@ Open the feed and press [[more]] at the top, or right-click (a long press) its n
 | [[icon:link\|Copy the address of the feed]] | To use it in another reader |
 | [[icon:x\|Unfollow]] | After a confirmation: its articles leave the feeds; what you saved stays |
 
+![The menu of a feed](img:savreads/feed-menu "The ⋮ menu of a feed, with the folders in the side menu")
+
 ## Folders
 
 A folder is born when you move the first feed into it (or when you add a feed with **New folder…**). Press the name of a folder to see the articles of all its feeds, with the number of unread.
