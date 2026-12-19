@@ -13,14 +13,14 @@ export const KINDS = [
   ['graduation', 'graduation-cap', { color: '#9b1c2e', bg: '#fbf3ea', ink: '#3a1414', font: 'serif', pattern: 'leaves', anim: 'cannons', frame: 'line' }],
   ['baptism', 'baby', { color: '#5b8fc9', bg: '#f2f7fd', ink: '#1d2e44', font: 'serif', pattern: 'stars', anim: 'bubbles', frame: 'line' }],
   ['communion', 'church', { color: '#8a7bd1', bg: '#f6f4fd', ink: '#2a2547', font: 'serif', pattern: 'stars', anim: 'petals', frame: 'corners' }],
-  ['babyshower', 'baby', { color: '#d9739b', bg: '#fff3f7', ink: '#4a1f30', font: 'rounded', pattern: 'hearts', anim: 'hearts' }],
-  ['aperitivo', 'martini', { color: '#e0702f', bg: '#fff5ec', ink: '#3d1d0c', font: 'sans', pattern: 'waves', anim: 'bubbles' }],
+  ['babyshower', 'baby', { color: '#d9739b', bg: '#fff3f7', ink: '#4a1f30', font: 'rounded', pattern: 'clouds', anim: 'hearts' }],
+  ['aperitivo', 'martini', { color: '#e0702f', bg: '#fff5ec', ink: '#3d1d0c', font: 'sans', pattern: 'glasses', anim: 'bubbles' }],
   ['dinner', 'utensils', { color: '#0f6e56', bg: '#f2f8f5', ink: '#12302a', font: 'serif', pattern: 'grid', anim: 'stars' }],
   ['bachelor', 'crown', { color: '#6a2cf0', bg: '#f4f0ff', ink: '#1e1240', font: 'rounded', pattern: 'stars', anim: 'streamers' }],
   ['party', 'party-popper', { color: '#c2307a', bg: '#fff0f6', ink: '#3b0f26', font: 'rounded', pattern: 'confetti', anim: 'streamers' }],
   ['meeting', 'users', { color: '#4a5875', bg: '#f3f5f8', ink: '#1d2433', font: 'sans', pattern: 'none', anim: 'none' }],
   ['anniversary', 'heart', { color: '#b8325a', bg: '#fff2f5', ink: '#3d1020', font: 'script', pattern: 'hearts', anim: 'petals', frame: 'corners' }],
-  ['engagement', 'heart-handshake', { color: '#c06c84', bg: '#fdf2f5', ink: '#3e1c27', font: 'script', pattern: 'sparkles', anim: 'sparkles', frame: 'line' }],
+  ['engagement', 'heart-handshake', { color: '#c06c84', bg: '#fdf2f5', ink: '#3e1c27', font: 'script', pattern: 'rings', anim: 'sparkles', frame: 'line' }],
   ['confirmation', 'flame', { color: '#c2452d', bg: '#fdf5ef', ink: '#3a1a10', font: 'serif', pattern: 'stars', anim: 'petals', frame: 'line' }],
   ['retirement', 'armchair', { color: '#2f7d6d', bg: '#f1f8f5', ink: '#123029', font: 'classic', pattern: 'leaves', anim: 'lanterns' }],
   ['housewarming', 'house', { color: '#3f8f5f', bg: '#f2f8f1', ink: '#173322', font: 'rounded', pattern: 'leaves', anim: 'confetti', frame: 'line' }],
@@ -28,13 +28,13 @@ export const KINDS = [
   ['farewell', 'plane', { color: '#2563eb', bg: '#eff4ff', ink: '#0f1f45', font: 'sans', pattern: 'waves', anim: 'streamers' }],
   ['reunion', 'users-round', { color: '#7c5cbf', bg: '#f5f1fd', ink: '#24183d', font: 'rounded', pattern: 'dots', anim: 'confetti' }],
   ['gamenight', 'dices', { color: '#16a34a', bg: '#effbf2', ink: '#0e2b18', font: 'display', pattern: 'grid', anim: 'stars', frame: 'dashed' }],
-  ['movienight', 'popcorn', { color: '#e0453a', bg: '#1a1414', ink: '#f7ecec', font: 'display', pattern: 'stars', anim: 'shooting' }],
+  ['movienight', 'popcorn', { color: '#e0453a', bg: '#1a1414', ink: '#f7ecec', font: 'display', pattern: 'film', anim: 'shooting' }],
   ['watchparty', 'tv', { color: '#15803d', bg: '#f0f9f2', ink: '#0f2a18', font: 'display', pattern: 'stripes', anim: 'confetti' }],
   ['concert', 'music', { color: '#8a5cf6', bg: '#17112b', ink: '#efe9ff', font: 'display', pattern: 'music', anim: 'notes' }],
-  ['christmas', 'tree-pine', { color: '#c0392b', bg: '#f6f3ee', ink: '#1f3b2c', font: 'classic', pattern: 'snow', anim: 'snow', frame: 'double' }],
+  ['christmas', 'tree-pine', { color: '#c0392b', bg: '#f6f3ee', ink: '#1f3b2c', font: 'classic', pattern: 'trees', anim: 'snow', frame: 'double' }],
   ['newyear', 'sparkles', { color: '#d4af37', bg: '#121212', ink: '#f5f1e6', font: 'classic', pattern: 'sparkles', anim: 'fireworks', frame: 'double' }],
-  ['easter', 'egg', { color: '#7fae3a', bg: '#fbfaf0', ink: '#2c3a14', font: 'rounded', pattern: 'flowers', anim: 'butterflies', frame: 'line' }],
-  ['halloween', 'ghost', { color: '#f97316', bg: '#1b1220', ink: '#fbeee0', font: 'hand', pattern: 'stars', anim: 'bats' }],
+  ['easter', 'egg', { color: '#7fae3a', bg: '#fbfaf0', ink: '#2c3a14', font: 'rounded', pattern: 'eggs', anim: 'butterflies', frame: 'line' }],
+  ['halloween', 'ghost', { color: '#f97316', bg: '#1b1220', ink: '#fbeee0', font: 'hand', pattern: 'bats', anim: 'bats' }],
   ['workshop', 'presentation', { color: '#0e7490', bg: '#eff8fa', ink: '#0b2a33', font: 'sans', pattern: 'grid', anim: 'none' }],
   ['opening', 'store', { color: '#c2307a', bg: '#fff0f6', ink: '#3b0f26', font: 'display', pattern: 'confetti', anim: 'cannons', frame: 'thick' }],
 ];
@@ -60,7 +60,8 @@ export const PALETTES = [
   ['#5f8a4e', '#f4f7ee', '#24331d'], ['#c0592b', '#f3e7d3', '#3b2a1e'], ['#c0392b', '#f6f3ee', '#1f3b2c'], ['#222222', '#ffffff', '#1a1a1a'],
 ];
 export const FONTS = ['serif', 'classic', 'script', 'hand', 'rounded', 'sans', 'display', 'type'];
-export const PATTERNS = ['none', 'confetti', 'dots', 'waves', 'hearts', 'stars', 'sparkles', 'leaves', 'flowers', 'balloons', 'snow', 'music', 'stripes', 'checks', 'zigzag', 'grid'];
+export const PATTERNS = ['none', 'confetti', 'dots', 'polka', 'stars', 'sparkles', 'moons', 'hearts', 'rings', 'flowers', 'leaves', 'balloons', 'gifts', 'clouds', 'music', 'film',
+  'glasses', 'lemons', 'cherries', 'palms', 'shells', 'waves', 'snow', 'trees', 'eggs', 'bats', 'stripes', 'checks', 'zigzag', 'argyle', 'scales', 'terrazzo', 'grid'];
 export const ANIMS = ['none', 'confetti', 'cannons', 'streamers', 'balloons', 'bubbles', 'fireworks', 'sparkles', 'golddust', 'stars', 'shooting', 'hearts', 'petals', 'flowers', 'rice',
   'butterflies', 'leaves', 'snow', 'lanterns', 'notes', 'bats'];
 /** When the celebration plays, how long it lasts, how many pieces (theme.animWhen, animLen, animAmount). */
@@ -84,7 +85,7 @@ export const STYLES = [
   ['pastel', { color: '#e79ac0', bg: '#fdf3f8', ink: '#4a2a3a', font: 'rounded', pattern: 'dots', anim: 'bubbles', frame: 'line' }],
   ['balloons', { color: '#ff8a1f', bg: '#fff8ef', ink: '#3a230c', font: 'rounded', pattern: 'balloons', anim: 'balloons', frame: 'none' }],
   ['sea', { color: '#1f7fb8', bg: '#eef7fb', ink: '#0e2a3d', font: 'rounded', pattern: 'waves', anim: 'bubbles', frame: 'line' }],
-  ['tropical', { color: '#ff6b4a', bg: '#fff6e8', ink: '#1f3b36', font: 'display', pattern: 'leaves', anim: 'confetti', frame: 'thick' }],
+  ['tropical', { color: '#ff6b4a', bg: '#fff6e8', ink: '#1f3b36', font: 'display', pattern: 'palms', anim: 'confetti', frame: 'thick' }],
   ['picnic', { color: '#d64545', bg: '#fffaf3', ink: '#3a1f1f', font: 'hand', pattern: 'checks', anim: 'confetti', frame: 'dashed' }],
   ['vintage', { color: '#c0592b', bg: '#f3e7d3', ink: '#3b2a1e', font: 'type', pattern: 'stripes', anim: 'none', frame: 'dashed' }],
   ['boho', { color: '#a0623a', bg: '#efe4d2', ink: '#3d2b1f', font: 'hand', pattern: 'zigzag', anim: 'leaves', frame: 'corners' }],
@@ -168,6 +169,23 @@ export function patternCss(pattern, color) {
     case 'stripes': return tile(24, 24, `<path d="M-6 6l12-12M0 24L24 0M18 30l12-12" stroke="${c}" stroke-width="5" ${so}/>`);
     case 'checks': return tile(40, 40, `<g fill="${c}" fill-opacity="0.1"><rect width="20" height="40"/><rect width="40" height="20"/></g>`);
     case 'zigzag': return tile(48, 24, `<path d="M0 16l12-8 12 8 12-8 12 8" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" ${so}/>`);
+    case 'polka': return tile(60, 60, `<g fill="${c}" ${o}><circle cx="15" cy="15" r="7"/><circle cx="45" cy="45" r="7"/></g>`);
+    case 'moons': return tile(96, 96, `<g fill="${c}" ${o}><path d="M30 12a14 14 0 1 0 12 22 11 11 0 1 1-12-22z"/><path d="M70 58a8 8 0 1 0 7 12.5 6.4 6.4 0 1 1-7-12.5z"/><circle cx="72" cy="22" r="1.8"/><circle cx="20" cy="74" r="1.6"/><circle cx="50" cy="46" r="1.2"/></g>`);
+    case 'rings': return tile(80, 80, `<g fill="none" stroke="${c}" stroke-width="2.2" ${so}><circle cx="20" cy="24" r="9"/><circle cx="32" cy="24" r="9"/><circle cx="56" cy="60" r="6"/><circle cx="64" cy="60" r="6"/></g><path d="M32 13l2-3 2 3-2 2z" fill="${c}" ${o}/>`);
+    case 'gifts': return tile(96, 96, `<g fill="${c}" ${o}><rect x="12" y="24" width="24" height="18" rx="2"/><rect x="10" y="18" width="28" height="7" rx="2"/><rect x="60" y="62" width="18" height="14" rx="2"/><rect x="58" y="57" width="22" height="6" rx="2"/></g><g fill="none" stroke="${c}" stroke-width="2" ${so}><path d="M24 18v24M69 57v19M24 18c-6-8-12-2-6 0M24 18c6-8 12-2 6 0M69 57c-4-6-9-1-4 0M69 57c4-6 9-1 4 0"/></g>`);
+    case 'clouds': return tile(120, 90, `<g fill="${c}" ${o}><path d="M20 38a8 8 0 0 1 4-15 11 11 0 0 1 21-2 8 8 0 0 1 7 13 6 6 0 0 1-4 4z"/><path d="M78 72a5.5 5.5 0 0 1 3-10 7.5 7.5 0 0 1 14-1.5 5.5 5.5 0 0 1 5 9 4 4 0 0 1-3 2.5z"/></g>`);
+    case 'film': return tile(60, 44, `<path fill="${c}" fill-opacity="0.14" fill-rule="evenodd" d="M0 8h60v28H0z M5 11h6v5H5z M20 11h6v5h-6z M35 11h6v5h-6z M50 11h6v5h-6z M5 28h6v5H5z M20 28h6v5h-6z M35 28h6v5h-6z M50 28h6v5h-6z"/>`);
+    case 'glasses': return tile(96, 96, `<g fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${so}><path d="M12 16h22L23 30zM23 30v14M16 44h14"/><path d="M66 50h10l-1 14a4 4 0 0 1-8 0zM71 68v12M66 80h10"/></g><circle cx="27" cy="20" r="2.2" fill="${c}" ${o}/>`);
+    case 'lemons': return tile(100, 100, `<g fill="${c}" ${o}><path d="M11 32c5-8 11-11 18-11s13 3 18 11c-5 8-11 11-18 11s-13-3-18-11z"/><path d="M8 32l4-2.4v4.8zM50 32l-4-2.4v4.8z"/><path d="M60 74c3.5-5.5 8-8 13-8s9.5 2.5 13 8c-3.5 5.5-8 8-13 8s-9.5-2.5-13-8z"/><path d="M58 74l3-1.8v3.6zM88 74l-3-1.8v3.6z"/></g><g fill="none" stroke="${c}" stroke-width="1.6" ${so}><path d="M40 22c3-6 9-7 13-5-3 5-8 7-13 5zM40 22l6-3"/><path d="M80 67c2-4 6-5 9-3.5-2 3.5-6 5-9 3.5z"/></g>`);
+    case 'cherries': return tile(90, 90, `<g fill="${c}" ${o}><circle cx="18" cy="40" r="6"/><circle cx="34" cy="44" r="6"/><circle cx="64" cy="76" r="4.5"/><circle cx="75" cy="78" r="4.5"/></g><g fill="none" stroke="${c}" stroke-width="1.8" ${so}><path d="M18 34c2-10 6-16 12-20M34 38c-2-10-2-18-4-24M30 14c4-4 10-4 12 0-4 3-9 3-12 0z"/><path d="M64 71.5c1-6 4-10 7-12M75 73.5c-1-6-2-10-4-14"/></g>`);
+    case 'palms': return tile(120, 120, `<g fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" ${so}><path d="M30 86c3-15 3-30-2-44"/><path d="M28 42c-8-7-18-7-24-1M28 42c8-8 18-8 25-2M28 42c-4-10-12-14-21-13M28 42c4-10 12-13 21-11"/><path d="M90 108c2-9 2-18-1-26M89 82c-5-4-11-4-15 0M89 82c5-5 11-5 15-1M89 82c-2-6-7-8-12-8"/></g>`);
+    case 'shells': return tile(84, 84, `<g fill="${c}" ${o}><path d="M24 36L10 22a19 19 0 0 1 28 0z"/><path d="M60 72l-9-9a12.5 12.5 0 0 1 18 0z"/></g><g fill="none" stroke="${c}" stroke-width="1.2" ${so}><path d="M24 36L16 16M24 36L24 13M24 36L32 16"/><path d="M60 72l-5-13M60 72v-15M60 72l5-13"/></g>`);
+    case 'trees': return tile(90, 100, `<g fill="${c}" ${o}><path d="M24 10l11 15h-5l8 11h-6l8 12H10l8-12h-6l8-11h-5z"/><rect x="21.5" y="48" width="5" height="6"/><path d="M68 56l7 10h-3l5 7h-4l5 8H58l5-8h-4l5-7h-3z"/><rect x="66.5" y="81" width="3" height="4"/></g><circle cx="70" cy="22" r="1.8" fill="${c}" ${o}/>`);
+    case 'eggs': return tile(90, 100, `<g fill="${c}" ${o}><path d="M24 14c-7 0-12 10-12 17a12 12 0 0 0 24 0c0-7-5-17-12-17z"/><path d="M66 56c-5 0-8.5 7-8.5 12a8.5 8.5 0 0 0 17 0c0-5-3.5-12-8.5-12z"/></g><g fill="none" stroke="${c}" stroke-width="1.6" ${so}><path d="M12.5 30l4-3 4 3 4-3 4 3 4-3 3 2.5"/><path d="M58 66l3-2 3 2 3-2 3 2 3-2"/></g>`);
+    case 'bats': return tile(110, 90, `<g fill="${c}" ${o}><path d="M8 28q6-10 16-4l2-4 2 4 2-4 2 4q10-6 16 4-5-2-8 2-3-3-6 0-3-2-6 1-3-3-6-1-3-3-6 0-3-4-8-2z"/><path d="M62 66q4-7 11-3l1.5-3 1.5 3 1.5-3 1.5 3q7-4 11 3-3.5-1.5-5.5 1.5-2-2-4 0-2-1.5-4 .5-2-2-4-.5-2-2-4 0-2-3-5.5-1.5z"/></g>`);
+    case 'argyle': return tile(40, 60, `<path d="M20 0l20 30-20 30L0 30z" fill="${c}" fill-opacity="0.09"/><path d="M0 0l40 60M40 0L0 60" stroke="${c}" stroke-width="1" stroke-dasharray="3 4" ${so}/>`);
+    case 'scales': return tile(40, 20, `<path d="M0 20a20 20 0 0 1 40 0M-20 10a20 20 0 0 1 40 0M20 10a20 20 0 0 1 40 0" fill="none" stroke="${c}" stroke-width="1.4" ${so}/>`);
+    case 'terrazzo': return tile(110, 110, `<g fill="${c}"><path d="M14 18l9-3 4 7-6 6-8-2z" fill-opacity="0.16"/><path d="M62 12l6 2-1 6-7 1z" fill-opacity="0.1"/><path d="M84 40l10 2 2 8-8 4-6-6z" fill-opacity="0.13"/><path d="M30 62l6-4 6 5-3 7-8 0z" fill-opacity="0.1"/><path d="M70 82l8-2 3 6-6 5-6-3z" fill-opacity="0.16"/><path d="M12 92l5 1 0 5-6 1z" fill-opacity="0.12"/><circle cx="50" cy="38" r="2.4" fill-opacity="0.14"/><circle cx="96" cy="92" r="2" fill-opacity="0.1"/><circle cx="40" cy="100" r="1.6" fill-opacity="0.16"/></g>`);
     default: return 'none';
   }
 }

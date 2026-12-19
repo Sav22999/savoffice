@@ -1,7 +1,13 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 
 export const CHANGES = [
+  {
+    v: '0.5.0', date: '2026-12-19', items: [
+      ['Seventeen more patterns, thirty-three in all: big dots, moons, rings, gifts, clouds, film, glasses, lemons, cherries, palms, shells, fir trees, eggs, bats, diamonds, scales and terrazzo', 'Diciassette motivi in più, trentatré in tutto: pois grandi, lune, fedi, regali, nuvole, pellicola, calici, limoni, ciliegie, palme, conchiglie, abeti, uova, pipistrelli, rombi, squame e graniglia'],
+      ['Some occasions start with a new pattern: clouds for a baby shower, glasses for an aperitif, rings for an engagement, film for a movie night, fir trees for Christmas, eggs for Easter, bats for Halloween; palms for the Tropical style', 'Alcune occasioni partono con un motivo nuovo: nuvole per il baby shower, calici per l’aperitivo, fedi per il fidanzamento, pellicola per la serata film, abeti per Natale, uova per Pasqua, pipistrelli per Halloween; palme per lo stile Tropicale'],
+    ],
+  },
   {
     v: '0.4.0', date: '2026-12-19', items: [
       ['Ten more celebrations, twenty in all: confetti cannons, gold dust, shooting stars, flowers, thrown rice, butterflies, autumn leaves, lanterns, music notes and bats', 'Dieci feste in più, venti in tutto: cannoni di coriandoli, polvere d’oro, stelle cadenti, fiori, lancio del riso, farfalle, foglie d’autunno, lanterne, note musicali e pipistrelli'],

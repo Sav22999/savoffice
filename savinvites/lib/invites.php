@@ -22,7 +22,8 @@ const KINDS = ['party', 'birthday', 'kids', 'graduation', 'wedding', 'baptism', 
     'anniversary', 'engagement', 'confirmation', 'retirement', 'housewarming', 'bbq', 'farewell', 'reunion', 'gamenight', 'movienight', 'watchparty', 'concert',
     'christmas', 'newyear', 'easter', 'halloween', 'workshop', 'opening'];
 const FONTS = ['sans', 'serif', 'script', 'rounded', 'classic', 'hand', 'display', 'type'];
-const PATTERNS = ['none', 'confetti', 'dots', 'waves', 'hearts', 'stars', 'leaves', 'grid', 'sparkles', 'flowers', 'balloons', 'snow', 'music', 'stripes', 'checks', 'zigzag'];
+const PATTERNS = ['none', 'confetti', 'dots', 'waves', 'hearts', 'stars', 'leaves', 'grid', 'sparkles', 'flowers', 'balloons', 'snow', 'music', 'stripes', 'checks', 'zigzag',
+    'polka', 'moons', 'rings', 'gifts', 'clouds', 'film', 'glasses', 'lemons', 'cherries', 'palms', 'shells', 'trees', 'eggs', 'bats', 'argyle', 'scales', 'terrazzo'];
 const ANIMS = ['none', 'confetti', 'streamers', 'hearts', 'bubbles', 'stars', 'petals', 'snow', 'balloons', 'sparkles', 'fireworks',
     'leaves', 'butterflies', 'lanterns', 'notes', 'flowers', 'bats', 'rice', 'cannons', 'shooting', 'golddust'];
 const FRAMES = ['none', 'line', 'double', 'corners', 'dashed', 'thick'];
