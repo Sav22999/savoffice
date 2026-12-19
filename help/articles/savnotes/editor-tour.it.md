@@ -14,9 +14,9 @@ Quando apri un quaderno, i suoi fogli scorrono uno sotto l’altro al centro del
 
 Da sinistra a destra:
 
-[[bar:back,icon:panel-left,|,undo,redo,|,icon:notebook,download,more,apps]]
+[[bar:icon:panel-left,|,undo,redo,|,icon:notebook,download,more,apps]]
 
-- [[back]] **Tutti i quaderni**: torna alla home.
+- Il **logo**: torna alla home. Sui telefoni, dove il logo non c’è, al suo posto c’è [[back]] **Tutti i quaderni**.
 - [[icon:panel-left|Mostra o nascondi i fogli]]: il pannello dei fogli a sinistra.
 - Il **titolo**: toccalo per cambiarlo, poi premi [[key:Enter]].
 - Lo **stato del salvataggio**: [[synced]], **Salvataggio…** o **Senza connessione** (vedi [Salvataggio e annullare](help:savnotes/saving-and-undo)).

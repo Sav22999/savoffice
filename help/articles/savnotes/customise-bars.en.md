@@ -22,7 +22,7 @@ SavNotebooks has three bars you can customise:
 
 ![Customise the bars](img:savnotes/customise-bars "The window Customise the bars, tab Toolbar")
 
-The choice stays saved in your account and applies to every notebook. The button [[back]], the title, [[more]] and the account always stay in the title bar.
+The choice stays saved in your account and applies to every notebook. The logo, the title, [[more]] and the account always stay in the title bar.
 
 For how it works in every app, see [Customise the toolbar](help:savoffice/customise-toolbar).
 

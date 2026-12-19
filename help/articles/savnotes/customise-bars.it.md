@@ -22,7 +22,7 @@ SavNotebooks ha tre barre che puoi personalizzare:
 
 ![Personalizza le barre](img:savnotes/customise-bars "La finestra Personalizza le barre, scheda Barra degli strumenti")
 
-La scelta resta salvata nel tuo account e vale per tutti i quaderni. Il pulsante [[back]], il titolo, [[more]] e l’account restano sempre nella barra del titolo.
+La scelta resta salvata nel tuo account e vale per tutti i quaderni. Il logo, il titolo, [[more]] e l’account restano sempre nella barra del titolo.
 
 Per come funziona in tutte le app vedi [Personalizzare la barra](help:savoffice/customise-toolbar).
 

@@ -236,7 +236,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 /* the floating bars */
 .wtop, .tools, .props, .zoom { position: absolute; z-index: 5; display: flex; align-items: center; gap: .15rem; background: var(--bar); border: 1px solid var(--bar-line); box-shadow: var(--shadow); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 14px; color: var(--sav-color-text); }
 .wtop { top: max(.6rem, env(safe-area-inset-top)); left: var(--pad); right: max(.6rem, env(safe-area-inset-right)); padding: .3rem .4rem; }
-.wtop .spacer { flex: 1; } .wbrand { display: inline-flex; margin: 0 .2rem 0 .1rem; } .wbrand img { border-radius: 7px; }
+.wtop .spacer { flex: 1; } .wbrand { display: inline-flex; margin: 0 .2rem 0 .1rem; } .wbrand img { border-radius: 7px; } @media (min-width: 901px) { .wtop .mback { display: none; } }
 .wtitle { flex: 0 1 22rem; min-width: 4rem; }
 .dtitle { width: 100%; min-width: 0; --sav-color-input-bg: transparent; } .dtitle::part(base) { border-color: transparent; background: none; box-shadow: none; } .dtitle::part(input) { font-weight: 600; font-size: .98rem; text-overflow: ellipsis; }
 .dtitle:hover::part(base), .dtitle:focus-within::part(base) { border-color: var(--sav-color-border); }

@@ -34,7 +34,7 @@ Tutto si salva da solo nel tuo account di SavOffice: ritrovi i quaderni su ogni 
 ![Un quaderno aperto](shot:savnotes/d1.jpg "Un quaderno aperto: a sinistra i fogli, in basso il modo di scrittura e gli strumenti")
 
 > [!tip]
-> Non serve salvare: in alto, accanto al titolo, leggi **Salvato** quando tutto è al sicuro. Per tornare ai quaderni premi [[back]] in alto a sinistra.
+> Non serve salvare: in alto, accanto al titolo, leggi **Salvato** quando tutto è al sicuro. Per tornare ai quaderni premi il logo in alto a sinistra ([[back]] sui telefoni).
 
 ## E poi
 

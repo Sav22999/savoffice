@@ -34,7 +34,7 @@ Everything saves by itself in your SavOffice account: you find your notebooks on
 ![An open notebook](shot:savnotes/d1.jpg "An open notebook: the sheets on the left, the way of writing and the tools at the bottom")
 
 > [!tip]
-> There is no need to save: at the top, next to the title, you read **Saved** when everything is safe. To go back to your notebooks, press [[back]] at the top left.
+> There is no need to save: at the top, next to the title, you read **Saved** when everything is safe. To go back to your notebooks, press the logo at the top left ([[back]] on phones).
 
 ## Next
 

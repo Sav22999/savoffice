@@ -14,9 +14,9 @@ When you open a notebook, its sheets scroll one under the other in the middle of
 
 From left to right:
 
-[[bar:back,icon:panel-left,|,undo,redo,|,icon:notebook,download,more,apps]]
+[[bar:icon:panel-left,|,undo,redo,|,icon:notebook,download,more,apps]]
 
-- [[back]] **All notebooks**: back to the home.
+- The **logo**: back to the home. On phones, where the logo is hidden, [[back]] **All notebooks** takes its place.
 - [[icon:panel-left|Show or hide the sheets]]: the panel of the sheets on the left.
 - The **title**: tap it to change it, then press [[key:Enter]].
 - The **saving status**: [[synced]], **Saving…** or **Offline** (see [Saving and undo](help:savnotes/saving-and-undo)).
