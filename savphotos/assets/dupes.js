@@ -56,7 +56,7 @@ export async function dupesPage(root) {
         data = { ...fresh, groups: inPlace(data?.groups, fresh.groups) };
         if (!(fresh.left > 0)) break;
         p.add(Math.max(0, from - fresh.left));
-        busy(t(fresh.left === 1 ? 'dupes_scanning_1' : 'dupes_scanning', { n: fresh.left.toLocaleString(getLang()) }) + (leftText(p, fresh.left) ? ' ' + leftText(p, fresh.left) : ''));
+        busy(t(fresh.left === 1 ? 'dupes_scanning_1' : 'dupes_scanning', { n: fresh.left.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }) + (leftText(p, fresh.left) ? ' ' + leftText(p, fresh.left) : ''));
         draw();
         await api('photos.dupes.scan', {});
         if (!still()) return;

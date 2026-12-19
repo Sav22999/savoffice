@@ -26,18 +26,18 @@ export function dayLabel(key) {
   if (key === todayKey()) return t('today');
   if (key === todayKey(-1)) return t('yesterday');
   const d = asDate(key);
-  const s = d.toLocaleDateString(getLang(), { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  const s = d.toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 /** "24 November 2026, 18:03" */
 export function takenLabel(taken) {
   if (!taken) return '';
   const [d, tm = ''] = String(taken).split(' ');
-  const s = asDate(d).toLocaleDateString(getLang(), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+  const s = asDate(d).toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
   return tm ? `${s}, ${tm.slice(0, 5)}` : s;
 }
 /** "November 2026" */
-export const monthLabel = (ym) => { const s = asDate(ym + '-01').toLocaleDateString(getLang(), { month: 'long', year: 'numeric' }); return s.charAt(0).toUpperCase() + s.slice(1); };
+export const monthLabel = (ym) => { const s = asDate(ym + '-01').toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { month: 'long', year: 'numeric' }); return s.charAt(0).toUpperCase() + s.slice(1); };
 
 /**
  * makeGrid({thumb, onOpen, sel, onSelect, pick, badge, menu}): thumb(x) is a promise of the address of the small picture; onOpen(i)

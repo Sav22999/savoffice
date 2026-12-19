@@ -21,7 +21,7 @@ export async function placesPage(root, at = '') {
   try { [places, points] = await Promise.all([api('photos.places'), api('photos.map')]); } catch (e) { put(box, h('div.dempty', empty('cloud-off', errText(e)))); return () => {}; }
   if (gone) return () => {};
   const n = places.located;
-  put(head, h('h1', t('locations')), n ? h('small.dcount', t(n === 1 ? 'n_located_1' : 'n_located', { n: n.toLocaleString(getLang()) })) : null);
+  put(head, h('h1', t('locations')), n ? h('small.dcount', t(n === 1 ? 'n_located_1' : 'n_located', { n: n.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })) : null);
   if (!n) { put(box, h('div.dempty', empty('map-pin', t('no_places'), t('no_places_t')))); return () => {}; }
   const m = /^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(at);
   map = worldMap({ points: points.points, thumb: (x) => thumbFor(x), onArea: (bb) => go('#/area/' + bb.join(',')), focus: m ? merc(+m[1], +m[2]) : null });
@@ -30,9 +30,9 @@ export async function placesPage(root, at = '') {
   const linkMenu = (el) => { el.soMenu = () => [['folder-open', t('open_place'), () => go(el.getAttribute('href'))], ['app-window', t('new_tab'), () => window.open(el.href, '_blank', 'noopener')]]; return el; };
   const card = (cc, p) => linkMenu(h('a.plcard', { href: '#/place/' + cc + '/' + encodeURIComponent(p.place) },
     (() => { const im = h('span.plimg'); thumbFor({ id: p.cover.id, v: p.cover.v }).then((u) => { im.style.backgroundImage = `url("${u}")`; }, () => im.append(icon('image'))); return im; })(),
-    h('span.pltext', h('b', p.place), h('small', [p.region, t('n_items_short', { n: p.count.toLocaleString(getLang()) })].filter(Boolean).join(' · ')))));
+    h('span.pltext', h('b', p.place), h('small', [p.region, t('n_items_short', { n: p.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })].filter(Boolean).join(' · ')))));
   put(box, map, h('div.plcountries', places.countries.map((c) => h('section.plc',
-    linkMenu(h('a.plch', { href: '#/place/' + c.cc }, h('h2', c.name ? c.name[lang] : c.cc), h('small.muted', t('n_items_short', { n: c.count.toLocaleString(getLang()) })), icon('chevron-right'))),
+    linkMenu(h('a.plch', { href: '#/place/' + c.cc }, h('h2', c.name ? c.name[lang] : c.cc), h('small.muted', t('n_items_short', { n: c.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })), icon('chevron-right'))),
     h('div.plgrid', c.places.map((p) => card(c.cc, p)))))));
   return () => { gone = true; map?.destroy?.(); };
 }

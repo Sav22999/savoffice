@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.18';
+export const VERSION = '1.3.19';
 export const CHANGES = [
+  {
+    v: '1.3.19', date: '2026-12-19', items: [
+      ['The viewer opens without a focus ring on the close button; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Il visore si apre senza riquadro di focus sulla X; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.3.18', date: '2026-12-19', items: [
       ['Details before Recent actions and the selection bar in SavDrive\'s order; Share on albums as a soft button; Star and 1 selected in the words; yellow star and round arrows in the viewer; one New album, in New; Settings open on Account', 'Dettagli prima di Azioni recenti e barra della selezione nell\'ordine di SavDrive; Condividi negli album come pulsante tenue; Aggiungi ai preferiti e 1 selezionata; stella gialla e frecce tonde nel visualizzatore; un solo Nuovo album, in Nuovo; le Impostazioni si aprono su Account'],

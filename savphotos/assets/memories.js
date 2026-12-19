@@ -14,8 +14,8 @@ import { monthLabel } from './grid.js';
 const pad = (n) => String(n).padStart(2, '0');
 /** The day of the device (not of the server): the memories of «this day» are the ones of the person's day. */
 export const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-const longDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' });
-const photos = (n) => t(n === 1 ? 'n_items_1' : 'n_items', { n: n.toLocaleString(getLang()) });
+const longDate = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
+const photos = (n) => t(n === 1 ? 'n_items_1' : 'n_items', { n: n.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) });
 
 /** Where a memory opens. */
 export function memHref(m) {
@@ -36,7 +36,7 @@ export function memText(m) {
     const name = m.person.me && !m.person.name ? t('mem_you') : m.person.name || t('add_name');
     const days = Math.round((new Date(m.day + 'T12:00:00') - new Date(localDay() + 'T12:00:00')) / 864e5);
     const when = days <= 0 ? t('mem_bday_today') : days === 1 ? t('mem_bday_tomorrow') : t('mem_bday_in', { n: days });
-    return [t(m.age ? 'mem_bday_age' : 'mem_bday', { name, n: m.age }), `${when} · ${new Date(m.day + 'T12:00:00').toLocaleDateString(getLang(), { day: 'numeric', month: 'long' })} · ` + photos(m.count)];
+    return [t(m.age ? 'mem_bday_age' : 'mem_bday', { name, n: m.age }), `${when} · ${new Date(m.day + 'T12:00:00').toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'long' })} · ` + photos(m.count)];
   }
   if (m.kind === 'group') return [togetherName(m.people), (m.span[0] === m.span[1] ? `${m.span[0]}` : `${m.span[0]} – ${m.span[1]}`) + ' · ' + photos(m.count)];
   if (m.kind === 'day') return [t(m.years === 1 ? 'mem_year_ago' : 'mem_years_ago', { n: m.years }), longDate(m.from) + ' · ' + photos(m.count)];
@@ -65,7 +65,7 @@ export async function memoryMovie(m) {
 
 /** The words a video of those days begins with: "10 – 13 August 2023", and the place under it. */
 export function daysTitle(from, to) {
-  const f = new Intl.DateTimeFormat(getLang(), { day: 'numeric', month: 'long', year: 'numeric' });
+  const f = new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
   return from === to || !f.formatRange ? longDate(from) : f.formatRange(new Date(from + 'T12:00:00'), new Date(to + 'T12:00:00'));
 }
 

@@ -171,7 +171,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
         iconBtn('trash', t('delete'), () => trash(list))));
       return;
     }
-    const count = summary?.count ? t(summary.count === 1 ? 'n_items_1' : 'n_items', { n: summary.count.toLocaleString(getLang()) }) + (summary.videos && mode !== 'video' ? ' · ' + t('n_videos', { n: summary.videos }) : '') + ' · ' + bytes(summary.bytes) : '';
+    const count = summary?.count ? t(summary.count === 1 ? 'n_items_1' : 'n_items', { n: summary.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }) + (summary.videos && mode !== 'video' ? ' · ' + t('n_videos', { n: summary.videos }) : '') + ' · ' + bytes(summary.bytes) : '';
     const months = summary?.months || [];
     const jump = months.length > 1 && sort === 'new' ? drop(h('sav-button', { icon: 'calendar-search', label: before ? null : t('jump'), title: t('jump'), caret: true, appearance: before ? 'soft' : 'ghost', variant: before ? 'primary' : 'neutral', size: 'sm' }, before ? h('span.lbl', monthLabel(before)) : null), () => {
       const out = [before ? ['arrow-up', t('back_today'), () => { before = ''; reload(); }] : null, before ? '-' : null];
@@ -179,7 +179,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
       for (const m of months.slice(0, 240)) {
         const y = m.ym.slice(0, 4);
         if (y !== year) { out.push({ head: y }); year = y; }
-        out.push(['calendar', `${monthLabel(m.ym)} · ${m.n.toLocaleString(getLang())}`, () => { before = m.ym; reload(); }]);
+        out.push(['calendar', `${monthLabel(m.ym)} · ${m.n.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'))}`, () => { before = m.ym; reload(); }]);
       }
       return out;
     }, { placement: 'bottom-end', label: t('jump') }) : null;
@@ -357,7 +357,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
     if (!list.length) {
       const row = (label, v) => (v ? h('div.drow', h('dt', label), h('dd', v)) : null);
       return [h('div.ihead', h('span.iic', icon(person ? 'smile' : where || mode === 'area' ? 'map-pin' : album ? 'album' : 'images')), h('h3', title()), close),
-        h('dl.irows', row(t('info_items'), summary ? summary.count.toLocaleString(getLang()) : ''), row(t('videos'), summary?.videos ? String(summary.videos) : ''), row(t('size'), summary ? bytes(summary.bytes) : ''),
+        h('dl.irows', row(t('info_items'), summary ? summary.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) : ''), row(t('videos'), summary?.videos ? String(summary.videos) : ''), row(t('size'), summary ? bytes(summary.bytes) : ''),
           row(t('info_when'), summary?.months?.length ? `${monthLabel(summary.months[summary.months.length - 1].ym)} – ${monthLabel(summary.months[0].ym)}` : '')),
         h('p.muted.small.ihint', t('info_hint'))];
     }

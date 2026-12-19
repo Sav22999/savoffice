@@ -271,7 +271,7 @@ export async function vaultPage(rootEl) {
       return;
     }
     const list = vaultAlbums();
-    const until = V.rememberUntil ? new Date(V.rememberUntil).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit' }) : '';
+    const until = V.rememberUntil ? new Date(V.rememberUntil).toLocaleTimeString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { hour: '2-digit', minute: '2-digit' }) : '';
     commands([t('vault'), [['plus', t('va_new'), add], ['lock', t('va_lock'), lockIt]]]);
     put(head, h('h1', t('vault')), until ? h('sav-badge.vauntil', { variant: 'neutral', appearance: 'soft', pill: true }, icon('clock'), t('va_until', { time: until })) : null, h('span.grow'),
       iconBtn('lock', t('va_lock'), lockIt),

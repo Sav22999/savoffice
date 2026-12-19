@@ -141,10 +141,10 @@ export async function animalsPage(root) {
   }
   function drawNote() {
     if (!data?.on || !data.left) { put(note); return; }
-    put(note, scanNote('animals', data.left, t(data.left === 1 ? 'animals_left_1' : 'animals_left', { n: data.left.toLocaleString(getLang()) }), t('animals_local')));
+    put(note, scanNote('animals', data.left, t(data.left === 1 ? 'animals_left_1' : 'animals_left', { n: data.left.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }), t('animals_local')));
   }
   function draw() {
-    put(head, h('h1', t('animals')), data.total ? h('small.dcount', t(data.total === 1 ? 'n_photos_1' : 'n_photos', { n: data.total.toLocaleString(getLang()) })) : null);
+    put(head, h('h1', t('animals')), data.total ? h('small.dcount', t(data.total === 1 ? 'n_photos_1' : 'n_photos', { n: data.total.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })) : null);
     drawNote();
     if (!data.on) { put(box, h('div.dempty', empty('paw-print', t('animals_off'), t('animals_off_t'), btn(t('open_settings'), { icon: 'settings', onclick: () => go('#/settings/photos') })))); return; }
     if (!data.kinds.length) { put(box, h('div.dempty', empty('paw-print', t('no_animals'), data.left ? t('no_animals_wait') : t('no_animals_t')))); return; }
@@ -152,7 +152,7 @@ export async function animalsPage(root) {
     const card = (k) => {
       const a = h('a.plcard', { href: '#/animal/' + k.kind },
         (() => { const im = h('span.plimg'); thumbFor(k.cover).then((u) => { im.style.backgroundImage = `url("${u}")`; }, () => im.append(icon('image'))); return im; })(),
-        h('span.pltext', h('b', icon(ANIMAL_ICONS[k.kind] || 'paw-print'), ' ', animalName(k.kind)), h('small', t(k.count === 1 ? 'n_photos_1' : 'n_photos', { n: k.count.toLocaleString(getLang()) }))));
+        h('span.pltext', h('b', icon(ANIMAL_ICONS[k.kind] || 'paw-print'), ' ', animalName(k.kind)), h('small', t(k.count === 1 ? 'n_photos_1' : 'n_photos', { n: k.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }))));
       a.soMenu = () => [['folder-open', t('open_place'), () => go('#/animal/' + k.kind)], ['app-window', t('new_tab'), () => window.open(a.href, '_blank', 'noopener')]];
       return a;
     };

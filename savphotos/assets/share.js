@@ -121,7 +121,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) for (
 
 export function scanNote(what, left, text, help) {
   if (!left) return null;
-  const n = left.toLocaleString(getLang()), state = scanState(what);
+  const n = left.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')), state = scanState(what);
   const one = left === 1 ? '_1' : '';
   const toggle = (on) => btn(t(on ? 'scan_pause' : 'scan_resume'), { size: 'sm', appearance: on ? 'ghost' : 'outline', icon: on ? 'pause' : 'play', onclick: () => setPaused(what, on) });
   if (state) paces[what].reset(); // paused or waiting: the time it stands still is not its pace

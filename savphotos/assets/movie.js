@@ -15,7 +15,7 @@ const SHAPES = { v: [9, 16], h: [16, 9], s: [1, 1] };
 const LENGTHS = [15, 30, 60], MOST = 80; // seconds; photos and videos in one film
 const FREE_MUSIC = 'https://mixkit.co/free-stock-music/';
 const sizeOf = (shape, sharp) => { const [a, b] = SHAPES[shape], short = sharp ? 1080 : 720; return a === b ? [short, short] : a > b ? [(short * 16) / 9, short] : [short, (short * 16) / 9]; };
-const longDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' });
+const longDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** The photos of a memory, oldest first. With very many (someone over the years), some from months spread over the time. */
 async function photosOf(query) {

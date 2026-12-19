@@ -149,7 +149,7 @@ export async function catsPage(root) {
   }
   function drawNote() {
     if (!data?.on || !data.left) { put(note); return; }
-    put(note, scanNote('cats', data.left, t(data.left === 1 ? 'cats_left_1' : 'cats_left', { n: data.left.toLocaleString(getLang()) }), t('cats_local')));
+    put(note, scanNote('cats', data.left, t(data.left === 1 ? 'cats_left_1' : 'cats_left', { n: data.left.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }), t('cats_local')));
   }
   function draw() {
     drawNote();
@@ -158,7 +158,7 @@ export async function catsPage(root) {
     const card = (k) => {
       const a = h('a.plcard', { href: '#/cat/' + k.kind },
         (() => { const im = h('span.plimg'); thumbFor(k.cover).then((u) => { im.style.backgroundImage = `url("${u}")`; }, () => im.append(icon('image'))); return im; })(),
-        h('span.pltext', h('b', icon(CAT_ICONS[k.kind] || 'shapes'), ' ', catName(k.kind)), h('small', t(k.count === 1 ? 'n_photos_1' : 'n_photos', { n: k.count.toLocaleString(getLang()) }))));
+        h('span.pltext', h('b', icon(CAT_ICONS[k.kind] || 'shapes'), ' ', catName(k.kind)), h('small', t(k.count === 1 ? 'n_photos_1' : 'n_photos', { n: k.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }))));
       a.soMenu = () => [['folder-open', t('open_place'), () => go('#/cat/' + k.kind)], ['app-window', t('new_tab'), () => window.open(a.href, '_blank', 'noopener')]];
       return a;
     };

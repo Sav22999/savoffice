@@ -310,7 +310,7 @@ async function unmergeDialog(person, done) {
   const r = await api('photos.person.merges', undefined, { id: person.id });
   const list = h('div.umlist');
   const draw = (items) => put(list, items.length ? items.map((m) => h('div.umrow', m.face ? h('img', { src: faceUrl(m.face), alt: '' }) : h('span.umnoface', icon('user')),
-    h('span.umtext', h('b', m.name || (m.me ? t('me') : t('no_name_yet'))), h('small', [t(m.faces === 1 ? 'um_faces_1' : 'um_faces', { n: m.faces }), new Date(m.at).toLocaleDateString(getLang(), { day: 'numeric', month: 'short', year: 'numeric' })].join(' · '))),
+    h('span.umtext', h('b', m.name || (m.me ? t('me') : t('no_name_yet'))), h('small', [t(m.faces === 1 ? 'um_faces_1' : 'um_faces', { n: m.faces }), new Date(m.at).toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', year: 'numeric' })].join(' · '))),
     btn(t('um_separate'), { size: 'sm', icon: 'split', onclick: async (e) => {
       const b = e.currentTarget; b.loading = true;
       try {
@@ -482,7 +482,7 @@ export function reviewDialog(p, done) {
       h('img', { src: faceUrl(f.face), alt: t('face_in', { name: f.name }), loading: 'lazy', draggable: 'false' }),
       h('span.rvx', { 'aria-hidden': 'true' }, icon('x')),
       f.manual ? h('span.rvhand', { title: t('rv_hand') }, icon('check')) : null,
-      h('small', f.t ? new Date(f.t.replace(' ', 'T')).toLocaleDateString(getLang(), { day: 'numeric', month: 'numeric', year: '2-digit' }) : f.name));
+      h('small', f.t ? new Date(f.t.replace(' ', 'T')).toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'numeric', year: '2-digit' }) : f.name));
     const look = iconBtn('folder-open', t('open_photo'), async () => {
       const { openViewer } = await import('./viewer.js');
       const { fmtOf } = await import('./grid.js');
@@ -496,7 +496,7 @@ export function reviewDialog(p, done) {
       const r = await api('photos.person.faces', undefined, { id: p.id, ...(next ? { before: next } : {}) });
       next = r.next;
       grid.append(...r.faces.map(card));
-      count.textContent = t(grid.children.length === 1 && !next ? 'rv_count_1' : 'rv_count', { n: grid.children.length.toLocaleString(getLang()) + (next ? '+' : '') });
+      count.textContent = t(grid.children.length === 1 && !next ? 'rv_count_1' : 'rv_count', { n: grid.children.length.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) + (next ? '+' : '') });
       put(moreBox, next ? btn(t('show_more'), { size: 'sm', onclick: page }) : grid.children.length ? null : h('p.muted', t('rv_none')));
     } catch (e) { put(moreBox, h('p.muted', errText(e))); }
   }
@@ -515,7 +515,7 @@ export function reviewDialog(p, done) {
       if (r.person) p = { ...p, ...r.person };
       for (const id of r.faces) grid.querySelector(`.rvwrap[data-face="${id}"]`)?.remove();
       sel.clear(); sync();
-      count.textContent = t(grid.children.length === 1 && !next ? 'rv_count_1' : 'rv_count', { n: grid.children.length.toLocaleString(getLang()) + (next ? '+' : '') });
+      count.textContent = t(grid.children.length === 1 && !next ? 'rv_count_1' : 'rv_count', { n: grid.children.length.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) + (next ? '+' : '') });
       did(T(r.faces.length === 1 ? 'rv_done_1' : 'rv_done', { n: r.faces.length }), async () => { await assignFaces({ ids: r.faces, person: p.id }); done(p); }, { icon: 'user-x' });
     } catch (e) { toast(errText(e), 'danger'); } finally { okBtn.loading = false; }
   });
@@ -732,7 +732,7 @@ export async function peoplePage(root) {
   }
   function drawNote() {
     if (!data?.on || !data.left) { put(note); return; }
-    put(note, scanNote('faces', data.left, t('faces_left', { n: data.left.toLocaleString(getLang()) }), t(onDevice() ? 'faces_local' : 'faces_mixed')));
+    put(note, scanNote('faces', data.left, t('faces_left', { n: data.left.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }), t(onDevice() ? 'faces_local' : 'faces_mixed')));
   }
   let refresh = 0;
   const progress = (e) => {

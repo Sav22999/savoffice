@@ -69,7 +69,7 @@ export function settingsScreen(root, want = '') {
       if (!(await confirm(t('rescan_q'), t('rescan_qt'), t('s_rescan_btn'), false))) return;
       const r = await api('photos.faces.rescan', {}).catch(fail);
       if (!r) return;
-      toast(t('rescan_started', { n: (r.photos || 0).toLocaleString(getLang()) }), 'success', { duration: 7000 });
+      toast(t('rescan_started', { n: (r.photos || 0).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }), 'success', { duration: 7000 });
       import('./faces.js').then((m) => m.kickFaces(true)).catch(() => {});
     } }));
     rescan.classList.add('osub');
@@ -97,8 +97,8 @@ export function settingsScreen(root, want = '') {
       try {
         // decided in this browser (match.js), a part at a time
         const { moved, asked } = await (await import('./match.js')).relevel();
-        const n = moved.toLocaleString(getLang());
-        toast(moved ? t(moved === 1 ? 'relevel_done_1' : 'relevel_done', { n }) + (asked ? ' ' + t(asked === 1 ? 'relevel_asked_1' : 'relevel_asked', { n: asked.toLocaleString(getLang()) }) : '') : t('relevel_done_0'), 'success', { duration: 8000 });
+        const n = moved.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'));
+        toast(moved ? t(moved === 1 ? 'relevel_done_1' : 'relevel_done', { n }) + (asked ? ' ' + t(asked === 1 ? 'relevel_asked_1' : 'relevel_asked', { n: asked.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }) : '') : t('relevel_done_0'), 'success', { duration: 8000 });
       } catch (err) { fail(err); }
     } }));
     relevel.classList.add('osub');
@@ -150,7 +150,7 @@ export function settingsScreen(root, want = '') {
       if (!(await confirm(t('arescan_q'), t('arescan_qt'), t('s_rescan_btn'), false))) return;
       const r = await api('photos.animals.rescan', {}).catch(fail);
       if (!r) return;
-      toast(t('arescan_started', { n: (r.photos || 0).toLocaleString(getLang()) }), 'success', { duration: 7000 });
+      toast(t('arescan_started', { n: (r.photos || 0).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }), 'success', { duration: 7000 });
       import('./animals.js').then((m) => m.kickAnimals(true)).catch(() => {});
     } }));
     arescan.classList.add('osub');
@@ -169,7 +169,7 @@ export function settingsScreen(root, want = '') {
       if (!(await confirm(t('crescan_q'), t('crescan_qt'), t('s_rescan_btn'), false))) return;
       const r = await api('photos.cats.rescan', {}).catch(fail);
       if (!r) return;
-      toast(t('crescan_started', { n: (r.photos || 0).toLocaleString(getLang()) }), 'success', { duration: 7000 });
+      toast(t('crescan_started', { n: (r.photos || 0).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }), 'success', { duration: 7000 });
       import('./cats.js').then((m) => m.kickCats(true)).catch(() => {});
     } }));
     crescan.classList.add('osub');
@@ -261,7 +261,7 @@ async function hiddenMemories() {
 /** A memory hidden on its own, in words: its day, its trip, the person or people of it */
 function memKeyText(k) {
   const [kind, rest] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
-  if (kind === 'day') return new Date(rest + 'T12:00:00').toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' });
+  if (kind === 'day') return new Date(rest + 'T12:00:00').toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
   if (kind === 'trip') { const [, place, ym] = rest.split('|'); return `${place} · ${ym}`; }
   return t(kind === 'group' ? 'mem_together' : 'mem_people');
 }

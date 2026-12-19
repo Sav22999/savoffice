@@ -52,7 +52,7 @@ const prints = (a) => {
   // drawn from the back: the third (left), the second (right), the cover (front)
   return list.map((x, i) => h('span.prt.p' + i, pic(x))).reverse();
 };
-const countText = (a) => (a.count ? t(a.count === 1 ? 'n_items_1' : 'n_items', { n: a.count.toLocaleString(getLang()) }) : t('album_none'));
+const countText = (a) => (a.count ? t(a.count === 1 ? 'n_items_1' : 'n_items', { n: a.count.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }) : t('album_none'));
 
 /** A new album, then the photos to put in it. */
 export async function newAlbum() {
