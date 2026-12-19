@@ -422,6 +422,43 @@ function may_read_file(array $f, array $u): bool
     return (int)$f['owner_id'] === $u['id']; // loose: only who uploaded it
 }
 
+// ---------------------------------------------------------------- forms of SavForms
+
+/**
+ * The answers of the students to the forms of SavForms attached to a post as links (../savforms/#/f/<id>), read from the
+ * tables of SavForms (the same database: form_forms, form_responses): only the forms of a teacher of the class, only the
+ * answers of its students, matched by their account (a form that asks to sign in, one answer each, or the email of the
+ * account) or by the email they wrote. student id => [{title, score, max, at}], the last answer of each. [] without SavForms.
+ */
+function form_scores(array $p, array $students, array $teacherIds): array
+{
+    $ids = [];
+    foreach (links_out($p['links']) as $l) if (preg_match('#/savforms/(?:index\.html)?\#/f/([A-Za-z0-9_-]{4,32})#', (string)($l['url'] ?? ''), $m)) $ids[] = $m[1];
+    $ids = array_values(array_unique($ids));
+    if (!$ids || !$students || !$teacherIds) return [];
+    $byMail = [];
+    foreach ($students as $s) $byMail[mb_strtolower((string)$s['email'])] = (int)$s['id'];
+    $sids = array_map(fn($s) => (int)$s['id'], $students);
+    $out = [];
+    try {
+        $forms = q('SELECT id, title FROM ' . t('form_forms') . ' WHERE fid IN (' . implode(',', array_fill(0, count($ids), '?')) . ') AND user_id IN (' . implode(',', array_fill(0, count($teacherIds), '?')) . ')',
+            array_merge($ids, $teacherIds))->fetchAll();
+        foreach ($forms as $f) {
+            $rows = q('SELECT user_id, email, score, max_score, updated_at FROM ' . t('form_responses') . ' WHERE form_id = ? AND (user_id IN (' . implode(',', array_fill(0, count($sids), '?')) . ')
+                OR LOWER(email) IN (' . implode(',', array_fill(0, count($byMail), '?')) . ')) ORDER BY id', array_merge([$f['id']], $sids, array_keys($byMail)))->fetchAll();
+            $last = [];
+            foreach ($rows as $r) {
+                $sid = in_array((int)$r['user_id'], $sids, true) ? (int)$r['user_id'] : ($byMail[mb_strtolower((string)$r['email'])] ?? 0);
+                if ($sid) $last[$sid] = ['title' => $f['title'], 'score' => $r['score'] === null ? null : (float)$r['score'], 'max' => $r['max_score'] === null ? null : (float)$r['max_score'], 'at' => iso($r['updated_at'])];
+            }
+            foreach ($last as $sid => $x) $out[$sid][] = $x;
+        }
+    } catch (PDOException $e) {
+        return []; // SavForms never ran on this database
+    }
+    return $out;
+}
+
 // ---------------------------------------------------------------- a copy for each student
 
 /**

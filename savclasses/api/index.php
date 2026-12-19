@@ -238,10 +238,13 @@ function work_page(array $u, array $p, array $c, string $role): array
         foreach (q('SELECT * FROM ' . t('cls_submissions') . ' WHERE post_id = ?', [$p['id']])->fetchAll() as $s) $subs[(int)$s['student_id']] = $s;
         $sfiles = files_by('sub_id', array_map(fn($s) => (int)$s['id'], array_values($subs)));
         $rows = [];
-        foreach (people_of((int)$c['id'], 'student') as $st) {
+        $studs = people_of((int)$c['id'], 'student');
+        // the answers to the forms of SavForms attached to it (a quiz: its score), by student
+        $quiz = form_scores($p, $studs, array_map(fn($x) => (int)$x['id'], people_of((int)$c['id'], 'teacher')));
+        foreach ($studs as $st) {
             $s = $subs[(int)$st['id']] ?? null;
             $talk = array_values(array_filter($private, fn($k) => $k['for'] === (int)$st['id']));
-            $rows[] = ['student' => out_person($st, true)] + out_sub($s, $p, $s ? ($sfiles[(int)$s['id']] ?? []) : []) + ['talk' => $talk];
+            $rows[] = ['student' => out_person($st, true)] + out_sub($s, $p, $s ? ($sfiles[(int)$s['id']] ?? []) : []) + ['talk' => $talk, 'quiz' => $quiz[(int)$st['id']] ?? []];
         }
         $out['work'] = $rows;
         $out['counts'] = work_counts((int)$p['id'], (int)$c['id']);

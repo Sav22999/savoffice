@@ -69,6 +69,15 @@ the emails (`mail`), the reminders (`remind`) or the private comments (`talk`) i
   file SavDrive makes, `../savdrive/assets/office.js`). A form of SavForms (a quiz too) is attached as the link to answer
   it, chosen from the forms of the account (`../savforms/api/?r=forms.list`).
 
+## With the other apps
+
+- SavForms: the score of a quiz attached as a link shows in the work of each student (`form_scores` in lib/classes.php reads
+  `form_forms` and `form_responses`: only the forms of a teacher of the class, the answers matched by account or email).
+- SavMail: Write to the class (`../savmail/#/compose?cc=<teachers>&bcc=<students>&subject=<class>`) or to one person.
+- SavContacts: the people of the class handed over as a vCard (`SavOffice.handTo`), their group named as the class.
+- SavSpreadsheets: the CSV of the register is offered there (`SavOffice.csvMade`).
+- SavDrive, SavCalendar, SavInvites and the editors of SavOffice: see above.
+
 ## .savcla files
 
 A class saved whole (class menu › Save as a .savcla file; api `cls.export`): a ZIP with `mimetype`

@@ -243,3 +243,8 @@ sav-empty-state .prow { margin-top: .6rem; }
 .wclosed { display: flex; align-items: center; gap: .3rem; color: var(--sav-color-text-muted); margin: .2rem 0 .6rem; }
 .pwhen { gap: .4rem; align-items: center; }
 .sfeed > sav-card { width: 100%; box-sizing: border-box; }
+/* the answers to the forms of SavForms of an assignment, in the work of a student; the tools of the people of a class */
+.wquizzes { display: grid; gap: .4rem; margin: .2rem 0 .6rem; }
+.wquiz { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem; border: 1px solid var(--sav-color-border); border-radius: 12px; background: var(--sav-color-surface); }
+.wquiz > sav-icon { color: var(--sav-color-primary); font-size: 1.1rem; flex: none; } .wquiz .ptx { flex: 1; min-width: 0; display: grid; }
+.ptools { justify-content: flex-end; gap: .5rem; margin-bottom: .6rem; }

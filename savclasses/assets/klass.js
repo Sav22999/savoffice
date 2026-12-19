@@ -118,8 +118,28 @@ export async function classScreen(root, cid, tab) {
     act(t('make_student'), 'user', () => member(p, 'student')),
     act(t('remove_person'), 'user-x', async () => { if (await confirm(t('remove_q', { name: p.name }), t('remove_teacher_t'), t('remove_person'))) await member(p, 'remove'); }, { danger: true }),
   ] : null);
+  // with SavMail: one person, or the whole class (the students in bcc, so nobody sees the address of the others; the
+  // other teachers in cc); with SavContacts: the people of the class as a group named as it is (a vCard handed over)
+  const mailTo = (o) => window.open(new URL('../savmail/#/compose?' + new URLSearchParams(Object.entries(o).filter(([, v]) => v)), location.href).href, '_blank', 'noopener');
+  const addr = (p) => `${String(p.name || '').replace(/[,;<>"]+/g, ' ').trim()} <${p.email}>`;
+  const writeClass = () => mailTo({ to: '', cc: teachers.filter((p) => p.email && p.id !== S.user.id).map(addr).join(', '), bcc: students.filter((p) => p.email).map(addr).join(', '), subject: [c.name, c.section].filter(Boolean).join(' – ') });
+  const toContacts = () => {
+    const esc = (v) => String(v || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+    const group = [c.name, c.section].filter(Boolean).join(' – ');
+    // family name and given names (the last word, the ones before), as a card wants them
+    const nameParts = (n) => { const w = String(n || '').trim().split(/\s+/); return w.length > 1 ? [w.pop(), w.join(' ')] : ['', w[0] || '']; };
+    const cards = r.people.filter((p) => p.email && p.id !== S.user.id).map((p) => ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + esc(p.name), 'N:' + nameParts(p.name).map(esc).join(';') + ';;;', 'EMAIL;TYPE=INTERNET:' + p.email,
+      'CATEGORIES:' + esc(group), 'NOTE:' + esc(t(p.role === 'teacher' ? 'teacher' : 'student') + ' · ' + group), 'END:VCARD'].join('\r\n'));
+    if (!cards.length) return toast(t('contacts_none'), 'neutral');
+    window.SavOffice?.handTo?.('savcontacts', new Blob([cards.join('\r\n') + '\r\n'], { type: 'text/vcard' }), group.replace(/[\\/:*?"<>|]+/g, ' ') + '.vcf');
+  };
+  const peopleTools = teacher && r.people.some((p) => p.email && p.id !== S.user.id) ? h('div.prow.wrap.ptools',
+    btn(t('write_class'), { icon: 'mail', size: 'sm', onclick: writeClass, disabled: !students.some((p) => p.email) }),
+    window.SavOffice?.handTo ? btn(t('to_contacts'), { icon: 'contact', size: 'sm', onclick: toContacts }) : null) : null;
   const personRow = (p) => {
-    const items = teacher && !ro && p.id !== c.ownerId && p.id !== S.user.id ? menuOf(p) : null;
+    const write = teacher && p.email && p.id !== S.user.id ? [act(t('write_savmail'), 'mail', () => mailTo({ to: addr(p) }))] : [];
+    const own = teacher && !ro && p.id !== c.ownerId && p.id !== S.user.id ? menuOf(p) : null;
+    const items = write.length || own ? [...write, ...(write.length && own ? ['-'] : []), ...(own || [])] : null;
     return h('div.prs', who(p, 36), h('div.ptx', h('b', p.name, p.id === S.user.id ? h('small.muted', ' · ' + t('you')) : null, c.ownerId === p.id ? h('small.muted', ' · ' + t('owner')) : null), p.email ? h('small.muted', p.email) : null), h('span.spacer'),
       items ? dropBtn('more-vertical', t('more'), items, { placement: 'bottom-end', caret: false }) : null);
   };
@@ -142,7 +162,7 @@ export async function classScreen(root, cid, tab) {
     btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(joinUrl(c.tcode), t('link_copied')) }),
     primary(t('invite_by_email'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog('teacher') }),
     dropBtn('more-vertical', t('code_menu'), [['copy', t('copy_tcode'), () => copyText(c.tcode)], ['refresh-cw', t('new_tcode'), async () => { if (!(await confirm(t('new_tcode_q'), t('new_tcode_t'), t('new_tcode'), false))) return; await api('cls.code', { cid, op: 'tnew' }); reload(); }]], { placement: 'bottom-end', caret: false }))) : null;
-  const people = h('div.people',
+  const people = h('div.people', peopleTools,
     h('section.psec2', h('h2', t('teachers'), h('small.muted', ' · ' + teachers.length)), inviteT, teachers.map(personRow)),
     h('section.psec2', h('h2', t('students'), h('small.muted', ' · ' + students.length)), invite, students.length ? students.map(personRow) : h('p.muted', t(teacher ? 'no_students_t' : 'no_students'))));
 
@@ -190,7 +210,9 @@ function gradesTable(g, c) {
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = [[t('student'), t('email'), ...g.works.map((w) => w.title + (w.points ? ` (/${w.points})` : '')), t('average')].map(q).join(',')];
     for (const s of g.students) rows.push([s.student.name, s.student.email, ...g.works.map((w) => s.cells[w.pid].grade ?? ''), avg(s) ?? ''].map(q).join(','));
-    download(new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv' }), `${c.name.replace(/[\\/:*?"<>|]+/g, '-')} - ${t('nav_grades')}.csv`);
+    const blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv' }), name = `${c.name.replace(/[\\/:*?"<>|]+/g, '-')} - ${t('nav_grades')}.csv`;
+    download(blob, name);
+    window.SavOffice?.csvMade?.(blob, name); // «Open in SavSpreadsheets»
   };
   return h('div', h('div.prow.gtop', h('p.muted.small', t('grades_t')), h('span.spacer'), btn(t('export_csv'), { icon: 'download', size: 'sm', onclick: csv })),
     h('div.gwrap', h('table.gtable', h('thead', h('tr', h('th.gs', t('student')), g.works.map((w) => h('th', h('a', { href: '#/w/' + w.pid, title: w.wtype && w.wtype !== 'assignment' ? t('wt_' + w.wtype) + ': ' + w.title : w.title }, w.wtype && w.wtype !== 'assignment' ? [kindIcon('work', w.wtype), ' '] : null, w.title), h('small', w.due ? moment(w.due) : t('no_due')), h('small', w.points ? t('points_n', { n: w.points }) : t('no_grade')))), h('th', t('average')))),

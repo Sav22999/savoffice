@@ -1,7 +1,14 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.4.0';
+export const VERSION = '0.4.1';
 
 export const CHANGES = [
+  {
+    v: '0.4.1', date: '2026-12-19', items: [
+      ['The score of a quiz of SavForms attached to an assignment shows in the work of each student, with «Use as the grade»', 'Il punteggio di un quiz di SavForms allegato a un compito compare nel lavoro di ogni studente, con «Usa come voto»'],
+      ['Write to the class with SavMail (the students in bcc) or to one person; the people of the class go into SavContacts as a group', 'Scrivi alla classe con SavMail (gli studenti in ccn) o a una persona; le persone della classe vanno in SavContacts come gruppo'],
+      ['The CSV of the register opens in SavSpreadsheets', 'Il CSV del registro si apre in SavSpreadsheets'],
+    ],
+  },
   {
     v: '0.4.0', date: '2026-12-19', items: [
       ['.savcla files: a class saved whole (its announcements, assignments and materials with texts, links, files, due dates, points, kinds and times; never its people, their work or grades) and opened again as a new class, from the device, dropped on the classes or from SavDrive', 'File .savcla: una classe salvata per intero (annunci, compiti e materiali con testi, link, file, scadenze, punti, tipi e orari; mai le persone, i loro lavori o i voti) e riaperta come una nuova classe, dal dispositivo, trascinandola sulle classi o da SavDrive'],

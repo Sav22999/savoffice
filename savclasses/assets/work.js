@@ -90,6 +90,21 @@ function review(r, sid, ro) {
   return h('aside.wside', h('sav-card.wcard', { appearance: 'outlined' }, h('h2', t('student_work')), counts, remind, list), sel ? grader(p, sel, ro) : h('p.muted.small.center', t('pick_student')));
 }
 
+/**
+ * The answers of the student to the forms of SavForms attached (a quiz: its score), and «Use as the grade», which puts the
+ * score in the grade (on the points of the assignment when it has them).
+ */
+function quizBox(p, x, grade, ro) {
+  if (!x.quiz?.length) return null;
+  const row = (q) => {
+    const has = q.score !== null && q.max;
+    const v = has ? (p.points ? Math.round((q.score / q.max) * p.points * 2) / 2 : q.score) : null;
+    return h('div.wquiz', icon('clipboard-list'), h('span.ptx', h('b', q.title || t('form')), h('small.muted', (has ? t('quiz_score', { s: fmtNum(q.score), m: fmtNum(q.max) }) : t('quiz_answered')) + (q.at ? ' · ' + when(q.at) : ''))),
+      has && !ro ? btn(t('quiz_use'), { size: 'sm', onclick: () => { grade.value = v; grade.focus?.(); toast(t('quiz_used', { v: fmtNum(v) }), 'neutral'); } }) : null);
+  };
+  return h('div.wquizzes', x.quiz.map(row));
+}
+
 function grader(p, x, ro) {
   const grade = h('sav-number-input', { label: p.points ? t('grade_of', { n: p.points }) : t('grade'), value: x.grade ?? '', min: 0, max: p.points || 100000, step: 0.5, size: 'md', limits: 'never' });
   grade.addEventListener('keydown', (e) => e.stopPropagation());
@@ -103,7 +118,7 @@ function grader(p, x, ro) {
   return h('sav-card.wcard.grader', { appearance: 'outlined' },
     h('div.prow', who(x.student, 36), h('div.ptx', h('b', x.student.name), h('small.muted', x.student.email)), h('span.spacer'), stateBadge(x, p.points)),
     h('p.muted.small', x.handed ? t('handed_on', { when: when(x.handed) }) + (x.late ? ' · ' + t('late') : '') : x.late ? t('state_missing') : t('not_handed')),
-    attList(x.files, x.links, { teacher: true }), x.text ? h('div.pbody.stext', x.text) : null, !x.files.length && !x.links.length && !x.text ? h('p.muted.small', t('nothing_attached')) : null,
+    attList(x.files, x.links, { teacher: true }), x.text ? h('div.pbody.stext', x.text) : null, quizBox(p, x, grade, ro), !x.files.length && !x.links.length && !x.text ? h('p.muted.small', t('nothing_attached')) : null,
     ro ? null : h('div.form.gform', grade, feedback, h('div.prow.wrap', primary(t(x.state === 'returned' ? 'return_again' : 'return'), { icon: 'send', onclick: save(true) }), btn(t('save_grade'), { onclick: save(false) }))),
     x.state !== 'returned' && !ro ? h('p.muted.small', t('return_t')) : null,
     h('h3.csub', icon('lock'), ' ', t('private_with', { name: x.student.name })), comments(p.pid, x.talk, { private: true, student: x.student.id, readOnly: ro }));
