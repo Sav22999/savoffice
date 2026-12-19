@@ -95,7 +95,9 @@ export async function saveCsv(id, tz) {
     const end = e.allDay ? new Date(Date.parse(e.end + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10) : e.end;
     rows.push([e.title, d(e.start, e.allDay), e.allDay ? '' : h(e.start), d(end, e.allDay), e.allDay ? '' : h(e.end), e.allDay ? 'True' : 'False', e.descr, e.place, e.rrule, c.name]);
   }
-  download(new Blob(['﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }), fileName(c.name, 'csv'));
+  const blob = new Blob(['﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  download(blob, fileName(c.name, 'csv'));
+  window.SavOffice?.csvMade?.(blob, fileName(c.name, 'csv')); // «Open in SavSpreadsheets»
 }
 
 /** What cal.import needs from a file: {savcal} for a .savcal (or its JSON), {ics} for a standard calendar. */

@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.22';
+export const VERSION = '1.5.24';
 
 export const CHANGES = [
+  {
+    v: '1.5.24', date: '2026-12-19', items: [
+      ['The items of SavTrackers (in testing) on their date: a trip over its days, a workout, a concert…, in the colour of the tracker; a layer of its own, shown only to who has trackers with a date and hidden like the others', 'Gli elementi di SavTrackers (in prova) nella loro data: un viaggio su tutti i suoi giorni, un allenamento, un concerto…, nel colore del tracker; un livello a sé, mostrato solo a chi ha tracker con una data e nascondibile come gli altri'],
+    ],
+  },
   {
     v: '1.5.22', date: '2026-12-19', items: [
       ['An event of your calendars becomes an invitation of SavInvites with its date, place and text (“Make an invitation”), and a birthday a party to plan', 'Un evento dei tuoi calendari diventa un invito di SavInvites con data, luogo e testo («Crea un invito»), e un compleanno una festa da organizzare'],
