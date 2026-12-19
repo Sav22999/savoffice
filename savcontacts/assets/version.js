@@ -1,7 +1,12 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.19';
+export const VERSION = '1.3.20';
 
 export const CHANGES = [
+  {
+    v: '1.3.20', date: '2026-12-19', items: [
+      ['No more Back to the home buttons: the logo takes you there', 'Niente più pulsanti Torna alla home: ci porta il logo'],
+    ],
+  },
   {
     v: '1.3.19', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Starred», «Nothing starred yet», «Star»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Ancora nessun preferito»…)'],

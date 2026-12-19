@@ -7,8 +7,7 @@ keywords: settings, preferences, options, sort by first name, last name, first l
 ---
 
 Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top
-on phones); they apply to your account on every device. [[icon:arrow-left|Back to the contacts]] takes you back to the
-address book.
+on phones); they apply to your account on every device. The logo, at the top left, takes you back to the address book.
 
 ![SavContacts settings](img:savcontacts/settings "The settings, with the Contacts section open")
 

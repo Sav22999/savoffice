@@ -50,7 +50,7 @@ const T = {
   p_contacts: ['Contacts', 'Contatti'], p_birthdays: ['Birthdays', 'Compleanni'], p_dups: ['Duplicates', 'Duplicati'], p_merge: ['Merge the two', 'Unisci i due'],
 
   // settings
-  back_contacts: ['Back to the contacts', 'Torna ai contatti'], settings_saved: ['Settings saved', 'Impostazioni salvate'], settings_t: ['They apply to this account on every device.', 'Valgono per questo account su ogni dispositivo.'], name_t: ['Shown on your account, in every app of SavOffice that uses it.', 'Compare sul tuo account, in ogni app di SavOffice che lo usa.'],
+  settings_saved: ['Settings saved', 'Impostazioni salvate'], settings_t: ['They apply to this account on every device.', 'Valgono per questo account su ogni dispositivo.'], name_t: ['Shown on your account, in every app of SavOffice that uses it.', 'Compare sul tuo account, in ogni app di SavOffice che lo usa.'],
   g_contacts: ['Contacts', 'Contatti'], g_contacts_t: ['How the address book shows them.', 'Come la rubrica li mostra.'],
   sort_by: ['Sort by', 'Ordina per'], sort_by_t: ['The order of the list and the letters on its side.', 'L’ordine dell’elenco e le lettere a lato.'], by_first: ['First name', 'Nome'], by_last: ['Last name', 'Cognome'],
   show_as: ['Names shown as', 'Nomi mostrati come'], show_as_t: ['“Mario Rossi” or “Rossi Mario”.', '«Mario Rossi» oppure «Rossi Mario».'], first_last: ['First Last', 'Nome Cognome'], last_first: ['Last First', 'Cognome Nome'],

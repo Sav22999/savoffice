@@ -7,7 +7,7 @@ keywords: impostazioni, preferenze, opzioni, ordina per nome, cognome, nome cogn
 ---
 
 Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sui
-telefoni); valgono per il tuo account su ogni dispositivo. [[icon:arrow-left|Torna ai contatti]] ti riporta alla rubrica.
+telefoni); valgono per il tuo account su ogni dispositivo. Il logo, in alto a sinistra, ti riporta alla rubrica.
 
 ![Le impostazioni di SavContacts](img:savcontacts/settings "Le impostazioni, con la sezione Contatti aperta")
 
