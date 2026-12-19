@@ -4,7 +4,8 @@
  *
  * The link to share is ?i=<invitation>: for it this page writes the preview that chats and social networks show (the
  * title, who invites, when and where, the picture of the invitation), then the app opens the invitation. A draft has
- * no preview: it is seen only by its hosts. In testing: not in the lists of the site yet, not indexed.
+ * no preview: it is seen only by its hosts. The page of an invitation is not indexed (only who has its link sees it);
+ * the app itself is.
  */
 
 declare(strict_types=1);
@@ -63,7 +64,9 @@ $pv = invite_preview((string)($_GET['i'] ?? ''));
     <meta name="twitter:card" content="<?= $pv[4] ? 'summary_large_image' : 'summary' ?>">
     <meta name="description" content="<?= $esc($pv[1]) ?>">
 <?php else: require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savinvites'); ?>
+<?php if (isset($_GET['i'])): // a link to a draft or to no invitation: not a page of its own for search engines ?>
     <meta name="robots" content="noindex">
+<?php endif; ?>
     <meta name="description" content="Free, open invitations: a beautiful invitation with a link to share, answers without an account, who comes along, what to bring. Part of SavOffice.">
 <?php endif; ?>
     <meta name="theme-color" content="#b4566a">

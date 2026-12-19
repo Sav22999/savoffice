@@ -4,7 +4,7 @@ Free, open invitations, part of **SavOffice** — an alternative to Apple Invite
 weddings, graduations, baptisms, aperitifs and any other party: a beautiful invitation with a link to share, answers
 without an account (yes, maybe or no, who comes along, the questions of the hosts), places with a waiting list, things
 to bring or a gift list, a board with news. The events show in **SavCalendar**. The same account as the other apps of
-SavOffice. **In testing.**
+[SavOffice](../), at `/savinvites/`. Italian and English.
 <https://www.savoffice.eu/savinvites/>
 
 ## Stack

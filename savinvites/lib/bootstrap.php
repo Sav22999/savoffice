@@ -258,7 +258,7 @@ function e(string $s): string
 function shared_paths(): array
 {
     $parent = rtrim(dirname(rtrim(app_base_path(), '/')), '/');
-    return array_map(fn($a) => $parent . '/' . $a . '/', array_merge(SHARED_APPS, SUITE_COOKIE_ALSO)); // and the guide (../identity/suite.php)
+    return array_map(fn($a) => $parent . '/' . $a . '/', array_values(array_unique(array_merge(SHARED_APPS, SUITE_COOKIE_ALSO, ['savinvites'])))); // and the guide (../identity/suite.php); its own folder always
 }
 
 /** The session cookie on the path of each app that shares it: signing in or out here does it in all of them. */

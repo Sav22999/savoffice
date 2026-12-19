@@ -94,7 +94,7 @@ export async function guestsView(box, E, o = {}) {
     const head = h('div.rhead', back, h('span.spacer'), trash ? (binned().length ? btn(t('empty_trash'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: emptyBin }) : null)
       : [btn(t('add_guest'), { icon: 'plus', size: 'sm', onclick: () => editGuest(null) }), more]);
     const kidsN = live().filter((g) => g.answer === 'yes').reduce((a, g) => a + g.kids, 0);
-    const title = h('div.rtitle', h('h1', trash ? t('trash') : t('guests')), h('p.muted', trash ? t('guests_trash_t') : [t('answers_n_line', { n: c.yes }), kidsN ? t('kids_line', { n: kidsN }) : ''].filter(Boolean).join(' · ')));
+    const title = h('div.rtitle', h('h1', trash ? t('trash') : t('guests')), h('p.muted', trash ? t('guests_trash_t') : [t('answers_n_line', { n: c.yes }), kidsN === 1 ? t('one_kid') : kidsN ? t('kids_line', { n: kidsN }) : ''].filter(Boolean).join(' · ')));
     const stat = (label, value, ic, caption) => h('sav-stat', { label, value: String(value), icon: ic, caption: caption || null });
     const stats = trash ? null : h('div.gstats', stat(t('stat_yes'), c.heads, 'circle-check-big', st.capacity ? t('cap_line', { a: c.heads, b: st.capacity }) : null), stat(t('stat_maybe'), c.maybe, 'circle-help'), stat(t('stat_no'), c.no, 'circle-x'),
       c.wait || st.capacity ? stat(t('stat_wait'), c.wait, 'hourglass') : null);

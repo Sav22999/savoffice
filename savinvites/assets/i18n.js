@@ -156,7 +156,7 @@ const T = {
   set_pw: ["Set a password", "Imposta una password"],
   time: ["Time", "Ora"],
   // ---------------------------------------------------------------- SavInvites (what differs from SavForms, and its own)
-  land_kicker: ['SavOffice · In testing', 'SavOffice · In prova'],
+  land_kicker: ['Part of SavOffice · free and open', 'Parte di SavOffice · libero e aperto'],
   land_title: ['Invitations people love to answer.', 'Inviti a cui è bello rispondere.'],
   land_text: ['Birthdays, weddings, graduations, aperitifs: a beautiful invitation with a link to share. Guests answer without an account, say who comes along and what they bring.', 'Compleanni, matrimoni, lauree, aperitivi: un invito bello da vedere, con un link da condividere. Gli ospiti rispondono senza account, dicono chi viene con loro e cosa portano.'],
   how_1: ['Choose the occasion', 'Scegli l’occasione'], how_1_t: ['A look ready for every party: then change colours, picture and words.', 'Un aspetto pronto per ogni festa: poi cambi colori, foto e parole.'],

@@ -1,7 +1,14 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.8.4';
+export const VERSION = '1.0.0';
 
 export const CHANGES = [
+  {
+    v: '1.0.0', date: '2026-12-19', items: [
+      ['SavInvites is stable: no longer in testing', 'SavInvites è stabile: non è più in prova'],
+      ['Its presentation page can be found by search engines; the page of an invitation still cannot', 'La sua pagina di presentazione si trova con i motori di ricerca; la pagina di un invito resta esclusa'],
+      ['The Guests page says “1 child”, no longer “1 children”', 'La pagina Ospiti dice «1 bambino», non più «1 bambini»'],
+    ],
+  },
   {
     v: '0.8.4', date: '2026-12-19', items: [
       ['Invitations in short on phones; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Inviti in breve sul telefono; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
