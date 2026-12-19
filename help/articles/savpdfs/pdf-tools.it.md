@@ -8,11 +8,11 @@ keywords: strumenti, unire pdf, dividere pdf, comprimere pdf, ridurre dimensione
 
 Gli strumenti lavorano su un tuo PDF o su uno del dispositivo, tutto in questo browser. Quello che creano è un **nuovo PDF**, che si apre in SavPdfs e va in SavDrive: l’originale resta com’è.
 
-![La pagina degli strumenti](img:savpdfs/tools "La pagina Strumenti, con tutti gli strumenti")
+![Tutti gli strumenti](img:savpdfs/tools "La finestra Tutti gli strumenti, con ogni strumento")
 
 ## Dove sono
 
-- Nella home, in **I miei PDF**: il riquadro **Strumenti** con i più usati, e **Tutti gli strumenti** per la pagina completa.
+- Nella home, in **I miei PDF**: il riquadro **Strumenti** con i più usati, e **Tutti gli strumenti**, che apre ogni strumento, con quello che fa, in una finestra sopra la home: premine uno per avviarlo.
 - Con un PDF aperto: [[more]] → **Strumenti…**. Ogni strumento lavora sul PDF aperto.
 - Con [[key:Mod+J]], cercando il nome dello strumento.
 

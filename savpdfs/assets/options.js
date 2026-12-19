@@ -53,8 +53,10 @@ export function settingsScreen(root, want = '') {
 
   // ---------------------------------------------------------------- the night: dark filter and night light, with their hours
   const hours = (k, label) => {
-    const from = h('sav-time-picker', { 'sheet-on-mobile': true, label: t('from'), value: p[k + 'From'], step: 15, size: 'sm', 'time-zone': tz() });
-    const to = h('sav-time-picker', { 'sheet-on-mobile': true, label: t('to'), value: p[k + 'To'], step: 15, size: 'sm', 'time-zone': tz() });
+    // the times in 24 hours with two digits (08:00): the en-US locale with the 24-hour cycle (its words still follow the page's lang)
+    const HM = { locale: 'en-US', 'hour-cycle': '24' };
+    const from = h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('from'), value: p[k + 'From'], step: 15, size: 'sm', 'time-zone': tz() });
+    const to = h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('to'), value: p[k + 'To'], step: 15, size: 'sm', 'time-zone': tz() });
     from.addEventListener('change', () => { if (from.value) save({ [k + 'From']: from.value }); });
     to.addEventListener('change', () => { if (to.value) save({ [k + 'To']: to.value }); });
     const box = h('div.prow.wrap.ohours', { hidden: p[k] !== 'auto' || null }, from, to);

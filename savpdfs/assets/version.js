@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.29';
+export const VERSION = '1.0.30';
 
 export const CHANGES = [
+  {
+    v: '1.0.30', date: '2026-12-19', items: [
+      ['All tools in a window over the home; tools on one of your PDFs work again; Move to the trash in ⋮; soft Edit; the logo on tablets (the arrow only on phones); 24-hour times; Star wording', 'Tutti gli strumenti in una finestra sopra la home; gli strumenti su un tuo PDF funzionano di nuovo; Sposta nel cestino in ⋮; Modifica tenue; il logo sui tablet (la freccia solo sui telefoni); orari a 24 ore; dicitura Aggiungi ai preferiti'],
+    ],
+  },
   {
     v: '1.0.29', date: '2026-12-19', items: [
       ['The arrow before the logo is gone: the logo takes you home (on narrow screens the arrow stays, where the logo is hidden)', 'Niente più freccia prima del logo: ci porta il logo (sugli schermi stretti la freccia resta, dove il logo non c\'è)'],

@@ -8,11 +8,11 @@ keywords: tools, merge pdf, combine pdf, split pdf, compress pdf, reduce size, w
 
 The tools work on a PDF of yours or one of the device, all in this browser. What they make is a **new PDF**, which opens in SavPdfs and goes into SavDrive: the original stays as it is.
 
-![The tools page](img:savpdfs/tools "The Tools page, with every tool")
+![All tools](img:savpdfs/tools "The All tools window, with every tool")
 
 ## Where they are
 
-- In the home, in **My PDFs**: the **Tools** box with the most used ones, and **All tools** for the full page.
+- In the home, in **My PDFs**: the **Tools** box with the most used ones, and **All tools**, which opens every tool, with what each does, in a window over the home: press one to start it.
 - With a PDF open: [[more]] → **Tools…**. Each tool works on the open PDF.
 - With [[key:Mod+J]], searching the name of the tool.
 

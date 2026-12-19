@@ -133,7 +133,7 @@ const T = {
   delete_account_text: ['The account is the same in every app of SavOffice: deleting it deletes it in all of them, for good, with everything it has there (documents, files, calendars, polls…), also for the people you shared them with.', 'L’account è lo stesso in tutte le app di SavOffice: eliminarlo lo elimina in tutte, per sempre, con tutto quello che contiene (documenti, file, calendari, sondaggi…), anche per le persone con cui li hai condivisi.'],
   shared_account: ['This is your SavOffice account: name, password and ways to sign in are the same in every SavOffice app.', 'Questo è il tuo account di SavOffice: nome, password e modi per entrare sono gli stessi in tutte le app di SavOffice.'],
   changelog_t: ['The versions of SavPdfs and what changed in each. This is version {v}.', 'Le versioni di SavPdfs e cosa è cambiato in ognuna. Questa è la versione {v}.'],
-  star: ['Favourite', 'Preferito'], unstar: ['Unstar', 'Togli dai preferiti'], new: ['New', 'Nuovo'], font: ['Font', 'Carattere'],
+  star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], new: ['New', 'Nuovo'], font: ['Font', 'Carattere'],
   back: ['Back', 'Indietro'], ok: ['OK', 'OK'], go: ['Go', 'Vai'], clear: ['Clear', 'Cancella'], reset: ['Reset', 'Ripristina'], text: ['Text', 'Testo'], colour: ['Colour', 'Colore'], other_color: ['Another colour', 'Un altro colore'], thickness: ['Thickness', 'Spessore'], from: ['From', 'Dalle'], to: ['To', 'Alle'], on: ['On', 'Attiva'], off: ['Off', 'Spenta'], view: ['View', 'Visualizzazione'], untitled: ['Untitled', 'Senza titolo'],
   rename: ['Rename', 'Rinomina'], share: ['Share', 'Condividi'], print: ['Print', 'Stampa'], copy_all: ['Copy all', 'Copia tutto'], open_it: ['Open it', 'Aprilo'],
 
@@ -305,7 +305,7 @@ const T = {
   no_notes: ['No notes yet', 'Ancora nessuna nota'], no_notes_t: ['Select some text to highlight it, comment it or add a note: they are saved in the PDF.', 'Seleziona del testo per evidenziarlo, commentarlo o aggiungere una nota: vengono salvati nel PDF.'],
   nsize: ['Size of the window', 'Dimensione della finestra'], nsize_s: ['Small', 'Piccola'], nsize_m: ['Medium', 'Media'], nsize_l: ['Large', 'Grande'],
   notes_locked: ['This protected PDF can only be read here: no notes.', 'Questo PDF protetto qui si può solo leggere: niente note.'],
-  open_file: ['Open a file', 'Apri un file'], to_trash: ['Move to the trash', 'Sposta nel cestino'], moved_trash: ['Moved to trash', 'Spostato nel cestino'], restored: ['Restored', 'Ripristinato'],
+  open_file: ['Open a file', 'Apri un file'], to_trash: ['Move to the trash', 'Sposta nel cestino'], moved_trash: ['Moved to the trash', 'Spostato nel cestino'], restored: ['Restored', 'Ripristinato'],
   empty_trash: ['Empty the trash', 'Svuota il cestino'], empty_trash_t: ['The {n} PDFs in the trash leave SavPdfs for good, with their bookmarks. Their files stay in the trash of SavDrive until it deletes them.', 'I {n} PDF nel cestino escono da SavPdfs per sempre, con i loro segnalibri. I loro file restano nel cestino di SavDrive finché non li elimina.'],
   delete_forever_t: ['“{name}” leaves SavPdfs for good, with its bookmarks. Its file stays in the trash of SavDrive until it deletes it.', '«{name}» esce da SavPdfs per sempre, con i suoi segnalibri. Il suo file resta nel cestino di SavDrive finché non lo elimina.'],
   in_trash: ['In the trash', 'Nel cestino'], in_trash_t: ['This PDF is in the trash. Restore it to open it.', 'Questo PDF è nel cestino. Ripristinalo per aprirlo.'],

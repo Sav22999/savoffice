@@ -8,7 +8,7 @@
 - settings-night: The night settings: Settings › Night (asked by night-reading)
 - new-menu: The New menu: The New menu open (asked by open-and-new)
 - pages-panel: The pages in the edit mode: The pages panel, with some pages ticked (asked by organise-pages)
-- tools: The tools page: The Tools page, with every tool (asked by pdf-tools)
+- tools: All tools: The All tools window over the home, with every tool (asked by pdf-tools)
 - signature: The signature window: The Signature window, with the space to draw (asked by sign)
 - edit-text: Edit text on a line: A line opened with Edit text (asked by text-and-edit-text)
 - viewer-more: The ⋮ menu of the viewer (asked by viewer)

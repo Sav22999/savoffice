@@ -1,6 +1,6 @@
 /**
  * SavPdfs — the app: start and addresses.
- *   #/ my PDFs · #/recent · #/starred · #/bookmarks · #/trash · #/tools all the tools · #/v/<id>[?p=<page>] a PDF (#/v/local: one not remembered,
+ *   #/ my PDFs · #/recent · #/starred · #/bookmarks · #/trash · #/tools (the home, with «All tools» open) · #/v/<id>[?p=<page>] a PDF (#/v/local: one not remembered,
  *   opened without a connection) · #/settings[/<section>] · #/changelog
  *   #/welcome, #/signin, #/signup, #/verify/<token>, #/reset/<token>
  *   ?savdrive=<id>: a PDF opened from SavDrive (../assets/savoffice/savoffice.js hands it over; index.php gives its id in
@@ -134,8 +134,8 @@ async function route() {
       if (a === 'v' && b === 'local' && S.open?.id === 'local') { const { viewerScreen } = await import('./viewer.js'); const x = await viewerScreen(root, 'local'); if (n === turn) leave = x; else await x?.(); return; }
       // … after a reload it is gone: it was never saved
       if (a === 'v' && b === 'local') return void put(root, h('div.wait', empty('cloud-off', t('guest_gone'), t('guest_gone_t'), h('div.prow', primary(t('guest_open'), { icon: 'file-up', onclick: () => { openDevice().catch(() => {}); } }), btn(t('l_cta'), { href: '#/signup' }), btn(t('home'), { appearance: 'ghost', href: '#/' })))));
-      // the tools work on the PDFs of the device too
-      if (a === 'tools') { const [{ toolsScreen }, { fail }] = await Promise.all([import('./tools.js'), import('./ui.js')]); return toolsScreen(root, fail); }
+      // the tools work on the PDFs of the device too: «All tools» over the first page (an old link to #/tools opens it there)
+      if (a === 'tools') { history.replaceState(null, '', '#/'); here = location.hash; leave = land(root, ''); const [{ allTools }, { fail }] = await Promise.all([import('./tools.js'), import('./ui.js')]); if (n === turn) allTools(fail); return; }
       leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return;
     }
     if (!S.user.verified) return unverified(root);
@@ -144,8 +144,9 @@ async function route() {
     if (pending) openPending();
     if (a === 'v' && b) { const { viewerScreen } = await import('./viewer.js'); const x = await viewerScreen(root, b); if (n === turn) leave = x; else await x?.(); return; }
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
-    if (a === 'tools') { const [{ toolsScreen }, { fail }] = await Promise.all([import('./tools.js'), import('./ui.js')]); return toolsScreen(root, fail); }
     const { filesScreen, bookmarksScreen } = await import('./home.js');
+    // «All tools» is a window over the home (an old link to #/tools opens it there)
+    if (a === 'tools') { history.replaceState(null, '', '#/'); here = location.hash; const [x, { allTools }, { fail }] = await Promise.all([filesScreen(root, 'mine'), import('./tools.js'), import('./ui.js')]); if (n === turn) { leave = x; allTools(fail); } else x?.(); return; }
     const x = a === 'bookmarks' ? await bookmarksScreen(root) : await filesScreen(root, ['recent', 'starred', 'trash'].includes(a) ? a : 'mine');
     if (n === turn) leave = x; else x?.();
   } catch (e) {

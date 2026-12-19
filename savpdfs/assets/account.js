@@ -170,10 +170,10 @@ export function land(root, mode, note) {
       h('section.how', h('h2', t('how_title')), h('ol.steps', step(1, 'how_1'), step(2, 'how_2'), step(3, 'how_3')))), credit()));
   return heroDeck(stage, cards);
 }
-/** «Use it without an account»: a PDF of the device, or the page of the tools; only for this visit (nothing is saved). */
+/** «Use it without an account»: a PDF of the device, or «All tools»; only for this visit (nothing is saved). */
 export function guestStart() {
   dialog({ title: t('guest_title'), width: '30rem', body: [h('p', t('guest_text')), h('p.muted.small', t('guest_text2'))],
-    actions: [{ label: t('cancel') }, { label: t('tl_title'), icon: 'wrench', run: () => { go('#/tools'); } }, { label: t('guest_open'), icon: 'file-up', primary: true, run: () => { openDevice().catch(() => {}); } }] });
+    actions: [{ label: t('cancel') }, { label: t('tl_title'), icon: 'wrench', run: () => { import('./tools.js').then(({ allTools }) => setTimeout(() => allTools(fail), 250)).catch(() => {}); } }, { label: t('guest_open'), icon: 'file-up', primary: true, run: () => { openDevice().catch(() => {}); } }] });
 }
 const centered = (root, ...kids) => put(root, h('div.wait', h('sav-card.auth', h('div.stack', kids))));
 export const verify = (root, token) => centered(root, empty('mail', t('verify_title'), t('verify_text'), primary(t('verify_btn'), { onclick: async () => { signedIn(await api('auth.verify', { token })); } })));

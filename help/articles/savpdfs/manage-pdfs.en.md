@@ -20,7 +20,7 @@ If SavDrive cannot be reached you see **Renamed here; SavDrive could not be reac
 ## Starred
 
 - Press the star on the card, or [[more]] → [[star]].
-- In the viewer press [[icon:star|Favourite]] in the bar.
+- In the viewer press [[icon:star|Star]] in the bar.
 
 The starred PDFs are in the section [[starred]]. To take one out press the star again or **Unstar**.
 
@@ -39,8 +39,8 @@ Nothing is deleted. What you took out is under **Hidden**, next to the title of 
 
 ## Move to the trash
 
-1. Press [[more]] on the card → [[to-trash]].
-2. You see **Moved to trash**, with [[undo]] to go back at once.
+1. Press [[more]] on the card → [[to-trash]] (with the PDF open: [[more]] → [[to-trash]]).
+2. You see **Moved to the trash**, with [[undo]] to go back at once.
 
 The PDF also goes to the trash of SavDrive, which deletes it after 30 days.
 

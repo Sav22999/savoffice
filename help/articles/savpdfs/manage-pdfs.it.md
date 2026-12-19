@@ -20,7 +20,7 @@ Se SavDrive non si raggiunge compare **Rinominato qui; non è stato possibile ra
 ## I preferiti
 
 - Premi la stella sulla scheda, oppure [[more]] → [[star]].
-- Nel visualizzatore premi [[icon:star|Preferito]] nella barra.
+- Nel visualizzatore premi [[icon:star|Aggiungi ai preferiti]] nella barra.
 
 I preferiti sono nella sezione [[icon:star|Preferiti]]. Per toglierne uno premi di nuovo la stella o **Togli dai preferiti**.
 
@@ -39,7 +39,7 @@ Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al ti
 
 ## Spostare nel cestino
 
-1. Premi [[more]] sulla scheda → [[to-trash]].
+1. Premi [[more]] sulla scheda → [[to-trash]] (con il PDF aperto: [[more]] → [[to-trash]]).
 2. Compare **Spostato nel cestino**, con [[undo]] per tornare indietro subito.
 
 Il PDF va anche nel cestino di SavDrive, che lo elimina dopo 30 giorni.

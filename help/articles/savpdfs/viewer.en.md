@@ -14,7 +14,7 @@ When you open a PDF, SavPdfs shows it on a page of its own, without the menu of 
 
 On the left:
 
-- The logo: back to the home. On narrow screens, where the logo is hidden, [[back]] takes its place.
+- The logo: back to the home. On phones, where the logo is hidden, [[back]] takes its place.
 - The name of the PDF: press it to write another, then [[key:Enter]]. The new name goes to the file in SavDrive too.
 - Under the name, the state: [[synced]], **Saving…**, **Changes not saved**, or **Guest: not saved** without an account.
 
@@ -26,7 +26,7 @@ In the middle and on the right, at first:
 - [[icon:chevron-up|Previous page]] and [[icon:chevron-down|Next page]], with the page number between them: type a number and press [[key:Enter]] to go there.
 - [[zoom-out]], the zoom (with its menu) and [[zoom-in]]. See [Read: pages, zoom and scrolling](help:savpdfs/read-and-zoom).
 - [[icon:search|Find]]: searches the text. See [Find and copy the text](help:savpdfs/find-and-copy).
-- [[icon:star|Favourite]]: adds the PDF to **Starred**.
+- [[icon:star|Star]]: adds the PDF to **Starred**.
 - [[icon:bookmark|Bookmark this page]]: puts a bookmark on the page.
 - [[edit]]: opens the edit mode. See [Edit a PDF](help:savpdfs/edit-mode).
 - [[more]]: the menu with everything else.
@@ -57,6 +57,7 @@ From top to bottom:
 - **First page**, **Last page**, **Go to page**, **Text of the page**.
 - [[download]], **Save as .savpdf (with bookmarks)**, [[share-link]], [[print]], **Download with the fields flattened** (forms only), **Properties**.
 - [[customise-bar]], the choice between the classic and the grouped view of the bars, [[shortcuts]], [[settings]].
+- [[to-trash]], last: the PDF and its file in SavDrive go to the trash, and the home opens.
 
 ## The right click on the pages
 

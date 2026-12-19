@@ -6,12 +6,12 @@
  *   pictures to PDF, PDF to pictures, convert to SavDocuments, text · page numbers, watermark, crop, page size, pages per
  *   sheet, properties · protect with a password, remove the password
  * «Convert to SavDocuments» hands an HTML file to SavDocuments (SavOffice.handTo), which opens it as a new document.
+ * «All tools» opens all of them in a window over the home (allTools; #/tools opens it too), as «All templates» in SavDocuments.
  * With a PDF open (the viewer: the Tools tab of the grouped view, ⋮ → Tools, ⌘J) a tool works on that PDF: runTool(id, cur)
  * with cur = () => ({ name, bytes, id, edit(tool) }); what it makes is a new PDF, the open one stays as it is.
  */
-import { btn, dialog, h, icon, mobile, put, select, tile, toast, unToast } from './ui.js';
-import { frame } from './shell.js';
-import { commands, go } from './account.js';
+import { btn, dialog, h, icon, mobile, select, tile, toast, unToast } from './ui.js';
+import { go } from './account.js';
 import { getLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { openDoc, pdfLib } from './engine.js';
@@ -98,7 +98,10 @@ function choosePdfs({ title, multiple = false, min = 1 }) {
         c._mark = mark; c._f = f;
         return c;
       });
-      box.replaceChildren(multiple ? h('div.tllist', rows) : h('sav-radio-group', { label: t('nav_mine'), class: 'tllist' }, rows));
+      // one PDF: the group says which radio is on (a sav-radio fires no change of its own)
+      const group = multiple ? null : h('sav-radio-group', { label: t('nav_mine'), class: 'tllist' }, rows);
+      group?.addEventListener('change', () => { const f = list.find((x) => String(x.id) === String(group.value)); order.splice(0, order.length, ...(f ? [f] : [])); });
+      box.replaceChildren(multiple ? h('div.tllist', rows) : group);
     }).catch(() => box.replaceChildren(h('p.muted.small', t('tl_none_mine'))));
     void d;
   });
@@ -668,15 +671,15 @@ export async function runTool(id, cur) {
  */
 /** The picture of a tool: its icon, or the logo of the app a conversion goes to. */
 export const toolArt = (ic, app) => (app ? h('img.tlapp', { src: `../${app}/icons/favicon.svg`, alt: '', width: 40, height: 40 }) : icon(ic));
-function toolCard([id, ic, name, what, app], fail, long = false) {
-  const run = async (e) => { const c = e.currentTarget; if (c.dataset.busy) return; c.dataset.busy = '1'; try { await runTool(id); } catch (x) { fail(x); } finally { delete c.dataset.busy; } };
+function toolCard([id, ic, name, what, app], fail, long = false, before = null) {
+  const run = async (e) => { const c = e.currentTarget; if (c.dataset.busy) return; c.dataset.busy = '1'; before?.(); try { await runTool(id); } catch (x) { fail(x); } finally { delete c.dataset.busy; } };
   return tile(t(name), run, { class: 'tpl tlcard' + (long ? ' long' : ''), title: t(what), 'data-tool': id }, h('div.tthumb', h('div.tlpage', toolArt(ic, app))), h('span', t(name)), long ? h('small', t(what)) : null);
 }
 
 /** The block of the home, as «Start a document» in SavDocuments: «Tools», a row of them and «All tools». */
 export function toolsRow(fail) {
   return h('sav-card.quick', { appearance: 'elevated' },
-    h('div.qhead', h('h2', t('tl_title')), btn(t('tl_all'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', href: '#/tools' })),
+    h('div.qhead', h('h2', t('tl_title')), btn(t('tl_all'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => allTools(fail) })),
     h('div.qrow', TOOLS.slice(0, mobile() ? 6 : 8).map((x) => toolCard(x, fail))));
 }
 
@@ -688,10 +691,12 @@ export function toolsDialog(cur, fail) {
   return d;
 }
 
-/** The page of all the tools (#/tools), as the page of the templates of SavDocuments. */
-export function toolsScreen(root, fail) {
-  document.title = t('tl_title') + ' – SavPdfs';
-  const main = frame(root, 'mine');
-  put(main, h('div.hhead', h('h1', t('tl_title'))), h('p.muted.tlintro', t(S.user ? 'tl_intro' : 'guest_tools')), h('div.grid.tpls', TOOLS.map((x) => toolCard(x, fail, true))));
-  commands([t('tl_title'), TOOLS.map(([id, ic, name]) => [ic, t(name), () => runTool(id)?.catch?.(fail)])]);
+/**
+ * All the tools with what each does, in a window over the home, as «All templates» in SavDocuments (the button of the row,
+ * #/tools, the guest's «Tools»): a press closes it and starts the tool.
+ */
+export function allTools(fail) {
+  let d = null;
+  d = dialog({ title: t('tl_all'), width: '56rem', cls: 'tldlg', body: [h('p.muted.small.tlintro', t(S.user ? 'tl_intro' : 'guest_tools')), h('div.grid.tpls', TOOLS.map((x) => toolCard(x, fail, true, () => d?.hide())))], actions: [{ label: t('close') }] });
+  return d;
 }

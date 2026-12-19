@@ -109,7 +109,7 @@ export async function filesScreen(root, view = 'mine') {
     if (f.trashed) return [['rotate-ccw', t('restore'), () => restore(f)], '-', ['trash-2', t('delete_forever'), () => forever(f), { danger: true }]];
     // the usual order: open, change, download, the trash last
     return [['folder-open', t('open'), () => open(f)], f.driveId ? ['hard-drive', t('show_drive'), () => showInDrive(f.driveId)] : null, '-',
-      ['pencil', t('rename'), () => rename(f)], ['star', t(f.starred ? 'unstar' : 'star_add'), () => star(f, !f.starred)], '-',
+      ['pencil', t('rename'), () => rename(f)], [f.starred ? 'star-off' : 'star', t(f.starred ? 'unstar' : 'star_add'), () => star(f, !f.starred)], '-',
       ['download', t('download'), () => save(f)], '-', ['trash', t('to_trash'), () => trash(f), { danger: true }]];
   }
 

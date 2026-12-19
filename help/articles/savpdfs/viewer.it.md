@@ -14,7 +14,7 @@ Quando apri un PDF, SavPdfs lo mostra a tutto schermo, senza il menu della home:
 
 A sinistra:
 
-- Il logo: torna alla home. Sugli schermi stretti, dove il logo non c’è, al suo posto c’è [[back]].
+- Il logo: torna alla home. Sui telefoni, dove il logo non c’è, al suo posto c’è [[back]].
 - Il nome del PDF: premilo per scriverne un altro, poi [[key:Enter]]. Il nuovo nome vale anche per il file in SavDrive.
 - Sotto il nome, lo stato: [[synced]], **Salvataggio…**, **Modifiche non salvate**, oppure **Ospite: non salvato** senza account.
 
@@ -26,7 +26,7 @@ Al centro e a destra, all’inizio:
 - [[icon:chevron-up|Pagina precedente]] e [[icon:chevron-down|Pagina successiva]], con il numero della pagina in mezzo: scrivi un numero e premi [[key:Enter]] per andarci.
 - [[zoom-out]], lo zoom (con il suo menu) e [[zoom-in]]. Vedi [Leggere: pagine, zoom e scorrimento](help:savpdfs/read-and-zoom).
 - [[icon:search|Trova]]: cerca nel testo. Vedi [Trovare e copiare il testo](help:savpdfs/find-and-copy).
-- [[icon:star|Preferito]]: aggiunge il PDF ai preferiti.
+- [[icon:star|Aggiungi ai preferiti]]: aggiunge il PDF ai preferiti.
 - [[icon:bookmark|Segna questa pagina]]: mette un segnalibro alla pagina.
 - [[edit]]: apre la modifica. Vedi [Modificare un PDF](help:savpdfs/edit-mode).
 - [[more]]: il menu con tutto il resto.
@@ -57,6 +57,7 @@ Dall’alto in basso:
 - **Prima pagina**, **Ultima pagina**, **Vai alla pagina**, **Testo della pagina**.
 - [[download]], **Salva come .savpdf (con i segnalibri)**, [[share-link]], [[print]], **Scarica con i campi appiattiti** (solo nei moduli), **Proprietà**.
 - [[customise-bar]], la scelta tra la vista classica e quella raggruppata delle barre, [[shortcuts]], [[settings]].
+- [[to-trash]], in fondo: il PDF e il suo file in SavDrive vanno nel cestino, e si apre la home.
 
 ## Il clic destro sulle pagine
 

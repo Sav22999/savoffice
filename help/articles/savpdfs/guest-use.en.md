@@ -14,7 +14,7 @@ You can use SavPdfs without an account too: open a PDF of your device to read it
 
 1. Open [SavPdfs](app:savpdfs) without signing in.
 2. On the first page press **Use it without an account**: the window **Without an account** opens.
-3. Press **Open a PDF** and choose a file of your device (or **Tools** for the PDF tools).
+3. Press **Open a PDF** and choose a file of your device (or **Tools**, which opens all the PDF tools in a window).
 4. The PDF opens in the viewer. Under its name you see **Guest: not saved**.
 
 Reading, searching, the night mode, printing, editing, signing and forms all work. The [PDF tools](help:savpdfs/pdf-tools) work on the PDFs of your device.
