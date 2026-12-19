@@ -27,12 +27,14 @@ declare(strict_types=1);
 if (defined('SUITE_COOKIE')) return;
 
 const SUITE_COOKIE = 'savoffice_auth';
-const SUITE_APPS = ['savauthenticator', 'savbooks', 'savcalendar', 'savcompresser', 'savcontacts', 'savconverter', 'savdiagrams', 'savdiary', 'savdocuments', 'savdrive', 'savforms', 'savmail', 'savnewsletters',
-    'savnotes', 'savpdfs', 'savphotos', 'savpodcasts', 'savpresentations', 'savreads', 'savschedules', 'savscores', 'savsplits', 'savspreadsheets', 'savtasks', 'savwhiteboard'];
+const SUITE_APPS = ['savauthenticator', 'savbooks', 'savcalendar', 'savchats', 'savclasses', 'savcompresser', 'savcontacts', 'savconverter',
+    'savdiagrams', 'savdiary', 'savdocuments', 'savdrive', 'savforms', 'savinvites', 'savmail', 'savnewsletters', 'savnotes', 'savpdfs', 'savphotos',
+    'savpodcasts', 'savpresentations', 'savreads', 'savschedules', 'savscores', 'savsplits', 'savspreadsheets', 'savtasks', 'savtrackers',
+    'savwhiteboard'];
 const SUITE_TABLES = ['users', 'auth_tokens', 'email_tokens'];
 /** Other places of the site that need to know who is signed in: the guide of SavOffice (its ratings and admin area), and the
  * apps still in experiment, which share the session before they join SUITE_APPS. */
-const SUITE_COOKIE_ALSO = ['help', 'savchats', 'savclasses', 'savinvites', 'savtrackers'];
+const SUITE_COOKIE_ALSO = ['help'];
 
 /** Where the accounts are: the database and the prefix of SavSchedules. Null when SavSchedules has no credentials.php. */
 function suite_accounts(): ?array

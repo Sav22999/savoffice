@@ -195,6 +195,16 @@ function cleanApp($project, $defaultPrefix)
         if ($db->query("SHOW TABLES LIKE " . $db->quote(addcslashes($prefix, '_%') . 'dg_diagrams'))->fetchColumn()) $result['diagrams_trash'] = $db->exec("DELETE FROM `{$prefix}dg_diagrams` WHERE trashed_at < UTC_TIMESTAMP() - INTERVAL " . TRASH_DAYS . " DAY");
         // SavScores too: its scores in the trash after 30 days
         if ($db->query("SHOW TABLES LIKE " . $db->quote(addcslashes($prefix, '_%') . 'sc_scores'))->fetchColumn()) $result['scores_trash'] = $db->exec("DELETE FROM `{$prefix}sc_scores` WHERE trashed_at < UTC_TIMESTAMP() - INTERVAL " . TRASH_DAYS . " DAY");
+        // SavTrackers too: its trackers and items in the trash after 30 days (their photo files go with trk_sweep of the app)
+        if ($db->query("SHOW TABLES LIKE " . $db->quote(addcslashes($prefix, '_%') . 'tracker_trackers'))->fetchColumn()) {
+            $result['trackers_trash'] = $db->exec("DELETE FROM `{$prefix}tracker_trackers` WHERE deleted_at < UTC_TIMESTAMP() - INTERVAL " . TRASH_DAYS . " DAY");
+            $result['tracker_items_trash'] = $db->exec("DELETE FROM `{$prefix}tracker_items` WHERE deleted_at < UTC_TIMESTAMP() - INTERVAL " . TRASH_DAYS . " DAY");
+        }
+        // SavInvites too: invitations and guests' answers in the trash after 30 days (guests, things to bring and board go with the invitation)
+        if ($db->query("SHOW TABLES LIKE " . $db->quote(addcslashes($prefix, '_%') . 'inv_events'))->fetchColumn()) {
+            $result['invitations_trash'] = $db->exec("DELETE FROM `{$prefix}inv_events` WHERE deleted_at < UTC_TIMESTAMP() - INTERVAL " . TRASH_DAYS . " DAY");
+            $result['guests_trash'] = $db->exec("DELETE FROM `{$prefix}inv_guests` WHERE deleted_at < UTC_TIMESTAMP() - INTERVAL " . TRASH_DAYS . " DAY");
+        }
         $result['unconfirmed'] = $db->exec("DELETE FROM `{$prefix}users` WHERE email_verified_at IS NULL AND status = 'active' AND created_at < UTC_TIMESTAMP() - INTERVAL 7 DAY");
         $result['links'] = $db->exec("DELETE FROM `{$prefix}email_tokens` WHERE expires_at < UTC_TIMESTAMP()");
         if ($db->query("SHOW TABLES LIKE " . $db->quote(addcslashes($prefix, '_%') . 'identity'))->fetchColumn()) $result['sign_in_requests'] = $db->exec("DELETE FROM `{$prefix}identity` WHERE expires_at < UTC_TIMESTAMP()"); // made at the first SavAccount or Google sign-in

@@ -18,6 +18,8 @@ $f = fn(string $p): string => 'file://' . ROOT . '/' . $p;
 
 $suite = $projects;
 ksort($suite);
+// the grid of the icons: more apps, more columns and smaller tiles, always within five rows (columns, tile, gap, radius, icon)
+$G = count($suite) > 25 ? [6, 70, 13, 18, 50] : (count($suite) > 16 ? [5, 82, 16, 21, 58] : [4, 104, 22, 26, 72]);
 // php tools/og.php <lang> <app>: the picture of one app (assets/site/og/<app>-<lang>.png), with its colour (site/data.php),
 // its words and a screenshot of a computer
 $one = $argv[2] ?? '';
@@ -102,9 +104,9 @@ if ($one !== ''):
     .pills { position: absolute; left: 76px; bottom: 62px; display: flex; flex-wrap: wrap; gap: 10px; width: 640px; }
     .pills li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 99px; background: #fff; border: 1px solid #e4e2de; font-size: 17px; font-weight: 600; }
     .pills li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: #ffd166; }
-    .grid { position: absolute; right: 60px; top: 70px; display: grid; grid-template-columns: repeat(<?= count($suite) > 16 ? 5 : 4 ?>, <?= count($suite) > 16 ? 82 : 104 ?>px); gap: <?= count($suite) > 16 ? 16 : 22 ?>px; rotate: -4deg; }
-    .grid li { width: <?= count($suite) > 16 ? 82 : 104 ?>px; height: <?= count($suite) > 16 ? 82 : 104 ?>px; display: grid; place-items: center; border-radius: <?= count($suite) > 16 ? 21 : 26 ?>px; background: #fff; box-shadow: 0 12px 28px rgb(30 20 40 / .10), 0 0 0 1px rgb(30 20 40 / .05); }
-    .grid img { width: <?= count($suite) > 16 ? 58 : 72 ?>px; height: <?= count($suite) > 16 ? 58 : 72 ?>px; }
+    .grid { position: absolute; right: 60px; top: 70px; display: grid; grid-template-columns: repeat(<?= $G[0] ?>, <?= $G[1] ?>px); gap: <?= $G[2] ?>px; rotate: -4deg; }
+    .grid li { width: <?= $G[1] ?>px; height: <?= $G[1] ?>px; display: grid; place-items: center; border-radius: <?= $G[3] ?>px; background: #fff; box-shadow: 0 12px 28px rgb(30 20 40 / .10), 0 0 0 1px rgb(30 20 40 / .05); }
+    .grid img { width: <?= $G[4] ?>px; height: <?= $G[4] ?>px; }
     .url { position: absolute; right: 70px; bottom: 50px; font-size: 21px; font-weight: 650; display: flex; align-items: center; gap: 10px; }
     .url i { width: 12px; height: 12px; border-radius: 4px; background: #646af9; }
 </style>

@@ -96,6 +96,8 @@
     ['savauthenticator', 'SavAuthenticator', 'Codici di verifica', 'Verification codes'],
     ['savbooks', 'SavBooks', 'Libri ed e-book', 'Books and e-books'],
     ['savcalendar', 'SavCalendar', 'Calendario', 'Calendar'],
+    ['savchats', 'SavChats', 'Messaggi', 'Messages'],
+    ['savclasses', 'SavClasses', 'Classi', 'Classes'],
     ['savcompresser', 'SavCompresser', 'Comprimi i file', 'Compress files'],
     ['savcontacts', 'SavContacts', 'Contatti', 'Contacts'],
     ['savconverter', 'SavConverter', 'Converti i file', 'Convert files'],
@@ -104,6 +106,7 @@
     ['savdocuments', 'SavDocuments', 'Documenti', 'Documents'],
     ['savdrive', 'SavDrive', 'File e cartelle', 'Files and folders'],
     ['savforms', 'SavForms', 'Moduli e sondaggi', 'Forms and surveys'],
+    ['savinvites', 'SavInvites', 'Inviti', 'Invitations'],
     ['savmail', 'SavMail', 'Posta', 'Email'],
     ['savnewsletters', 'SavNewsletters', 'Newsletter', 'Newsletters'],
     ['savnotes', 'SavNotebooks', 'Quaderni', 'Notebooks'],
@@ -1710,10 +1713,15 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const installedNow = () => (DESK ? (typeof DESK.installedNow === 'function' ? DESK.installedNow() : DESK.installed) || [] : []);
   const reachable = (id) => (DESK ? installedNow().includes(id) : !STANDALONE);
   const it = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
-  const APPS = [['savauthenticator', 'SavAuthenticator', 'Codici di verifica', 'Verification codes'], ['savbooks', 'SavBooks', 'Libri ed e-book', 'Books and e-books'], ['savcalendar', 'SavCalendar', 'Calendario', 'Calendar'], ['savcompresser', 'SavCompresser', 'Comprimi i file', 'Compress files'], ['savcontacts', 'SavContacts', 'Contatti', 'Contacts'], ['savconverter', 'SavConverter', 'Converti i file', 'Convert files'], ['savdiagrams', 'SavDiagrams', 'Diagrammi', 'Diagrams'], ['savdiary', 'SavDiary', 'Diario', 'Diary'], ['savdocuments', 'SavDocuments', 'Documenti', 'Documents'], ['savdrive', 'SavDrive', 'File e cartelle', 'Files and folders'],
-    ['savforms', 'SavForms', 'Moduli e sondaggi', 'Forms and surveys'], ['savmail', 'SavMail', 'Posta', 'Email'], ['savnewsletters', 'SavNewsletters', 'Newsletter', 'Newsletters'], ['savnotes', 'SavNotebooks', 'Quaderni', 'Notebooks'],
-    ['savpdfs', 'SavPdfs', 'PDF', 'PDFs'], ['savphotos', 'SavPhotos', 'Foto e video', 'Photos and videos'], ['savpodcasts', 'SavPodcasts', 'Podcast', 'Podcasts'], ['savpresentations', 'SavPresentations', 'Presentazioni', 'Presentations'],
-    ['savreads', 'SavReads', 'Da leggere e feed', 'Read later and feeds'], ['savschedules', 'SavSchedules', 'Sondaggi e posti', 'Polls and slots'], ['savscores', 'SavScores', 'Spartiti', 'Scores'], ['savsplits', 'SavSplits', 'Spese condivise', 'Shared expenses'], ['savspreadsheets', 'SavSpreadsheets', 'Fogli di calcolo', 'Spreadsheets'], ['savtasks', 'SavTasks', 'Attività', 'Tasks'], ['savtrackers', 'SavTrackers', 'Viaggi, ricette e altro', 'Trips, recipes and more'], ['savwhiteboard', 'SavWhiteboard', 'Lavagna', 'Whiteboard']];
+  const APPS = [['savauthenticator', 'SavAuthenticator', 'Codici di verifica', 'Verification codes'], ['savbooks', 'SavBooks', 'Libri ed e-book', 'Books and e-books'], ['savcalendar', 'SavCalendar', 'Calendario', 'Calendar'],
+    ['savchats', 'SavChats', 'Messaggi', 'Messages'], ['savclasses', 'SavClasses', 'Classi', 'Classes'], ['savcompresser', 'SavCompresser', 'Comprimi i file', 'Compress files'], ['savcontacts', 'SavContacts', 'Contatti', 'Contacts'],
+    ['savconverter', 'SavConverter', 'Converti i file', 'Convert files'], ['savdiagrams', 'SavDiagrams', 'Diagrammi', 'Diagrams'], ['savdiary', 'SavDiary', 'Diario', 'Diary'], ['savdocuments', 'SavDocuments', 'Documenti', 'Documents'],
+    ['savdrive', 'SavDrive', 'File e cartelle', 'Files and folders'], ['savforms', 'SavForms', 'Moduli e sondaggi', 'Forms and surveys'], ['savinvites', 'SavInvites', 'Inviti', 'Invitations'], ['savmail', 'SavMail', 'Posta', 'Email'],
+    ['savnewsletters', 'SavNewsletters', 'Newsletter', 'Newsletters'], ['savnotes', 'SavNotebooks', 'Quaderni', 'Notebooks'], ['savpdfs', 'SavPdfs', 'PDF', 'PDFs'], ['savphotos', 'SavPhotos', 'Foto e video', 'Photos and videos'],
+    ['savpodcasts', 'SavPodcasts', 'Podcast', 'Podcasts'], ['savpresentations', 'SavPresentations', 'Presentazioni', 'Presentations'], ['savreads', 'SavReads', 'Da leggere e feed', 'Read later and feeds'],
+    ['savschedules', 'SavSchedules', 'Sondaggi e posti', 'Polls and slots'], ['savscores', 'SavScores', 'Spartiti', 'Scores'], ['savsplits', 'SavSplits', 'Spese condivise', 'Shared expenses'],
+    ['savspreadsheets', 'SavSpreadsheets', 'Fogli di calcolo', 'Spreadsheets'], ['savtasks', 'SavTasks', 'Attività', 'Tasks'], ['savtrackers', 'SavTrackers', 'Viaggi, ricette e altro', 'Trips, recipes and more'],
+    ['savwhiteboard', 'SavWhiteboard', 'Lavagna', 'Whiteboard']];
   const GRIP = '<circle cx="12" cy="5" r="1"/><circle cx="19" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="19" cy="19" r="1"/><circle cx="5" cy="19" r="1"/>';
   let groups = [], pal = null;
   const fns = new Map();
@@ -3295,7 +3303,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
 
 /*
  * SavOffice.chats — «Send in SavChats», the same in every app that has files or documents (SavDrive, SavPhotos, SavPdfs,
- * every editor in ⌘J): the file opens in SavChats (in testing), where the person chooses the chat it goes to; it is
+ * every editor in ⌘J): the file opens in SavChats, where the person chooses the chat it goes to; it is
  * encrypted there, on the device, before it leaves.
  *   SavOffice.chatsDrive(ids)          files of SavDrive: ../savchats/?savdrive=<id> (one, through SavOffice.fromDrive)
  *                                      or ?drive=<id>,<id>… (several, at most 30)

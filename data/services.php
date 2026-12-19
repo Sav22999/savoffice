@@ -32,6 +32,10 @@ return [
     'savconverter' => ['app' => ['sch_', 'Cronologia delle conversioni', 'History of the conversions', ['savschedules', 'cv_schema_version', 'CV_SCHEMA_VERSION']]],
     'savauthenticator' => ['app' => ['sch_', 'Codici di verifica, cifrati', 'Verification codes, encrypted', ['savschedules', 'au_schema_version', 'AU_SCHEMA_VERSION']]],
     'savdiary' => ['app' => ['sch_', 'Diario, cifrato', 'Diary, encrypted', ['savschedules', 'dy_schema_version', 'DY_SCHEMA_VERSION']]],
+    'savtrackers' => ['app' => ['sch_', 'Tracker ed elementi', 'Trackers and items', ['savschedules', 'trk_schema_version', 'TRK_SCHEMA_VERSION']]],
+    'savinvites' => ['app' => ['sch_', 'Inviti e ospiti', 'Invitations and guests', ['savschedules', 'inv_schema_version', 'INV_SCHEMA_VERSION']]],
+    'savclasses' => ['app' => ['sch_', 'Classi e consegne', 'Classes and work handed in', ['savschedules', 'cls_schema_version', 'CLS_SCHEMA_VERSION']]],
+    'savchats' => ['app' => ['sch_', 'Chat, cifrate', 'Chats, encrypted', ['savschedules', 'ch_schema_version', 'CH_SCHEMA_VERSION']]],
     'savcompresser' => ['app' => ['sch_', 'Cronologia delle compressioni', 'History of the compressions', ['savschedules', 'cp_schema_version', 'CP_SCHEMA_VERSION']]],
     // SavPhotos keeps its tables in the database of SavDrive (savdrive/lib/photos.php)
     'savphotos' => ['app' => ['dr_', 'Foto e album', 'Photos and albums', ['savdrive', 'photos_schema', 'PHOTOS_SCHEMA']]],

@@ -199,9 +199,10 @@ const t = (k, v = {}) => String(S[k]?.[IT ? 1 : 0] ?? k).replace(/\{(\w+)\}/g, (
 const errText = (e) => (S['e_' + e.code] ? t('e_' + e.code) : t('error', { e: e.message }));
 
 /** The names of the apps of the suite, for the space of each. */
-const APPS = { savauthenticator: 'SavAuthenticator', savbooks: 'SavBooks', savcalendar: 'SavCalendar', savcompresser: 'SavCompresser', savcontacts: 'SavContacts', savconverter: 'SavConverter', savdiagrams: 'SavDiagrams', savdiary: 'SavDiary',
-  savdocuments: 'SavDocuments', savdrive: 'SavDrive', savforms: 'SavForms', savmail: 'SavMail', savnewsletters: 'SavNewsletters', savnotes: 'SavNotebooks', savpdfs: 'SavPdfs', savphotos: 'SavPhotos',
-  savpodcasts: 'SavPodcasts', savpresentations: 'SavPresentations', savreads: 'SavReads', savschedules: 'SavSchedules', savscores: 'SavScores', savsplits: 'SavSplits', savspreadsheets: 'SavSpreadsheets', savtasks: 'SavTasks', savwhiteboard: 'SavWhiteboard' };
+const APPS = { savauthenticator: 'SavAuthenticator', savbooks: 'SavBooks', savcalendar: 'SavCalendar', savchats: 'SavChats', savclasses: 'SavClasses', savcompresser: 'SavCompresser', savcontacts: 'SavContacts',
+  savconverter: 'SavConverter', savdiagrams: 'SavDiagrams', savdiary: 'SavDiary', savdocuments: 'SavDocuments', savdrive: 'SavDrive', savforms: 'SavForms', savinvites: 'SavInvites', savmail: 'SavMail',
+  savnewsletters: 'SavNewsletters', savnotes: 'SavNotebooks', savpdfs: 'SavPdfs', savphotos: 'SavPhotos', savpodcasts: 'SavPodcasts', savpresentations: 'SavPresentations', savreads: 'SavReads',
+  savschedules: 'SavSchedules', savscores: 'SavScores', savsplits: 'SavSplits', savspreadsheets: 'SavSpreadsheets', savtasks: 'SavTasks', savtrackers: 'SavTrackers', savwhiteboard: 'SavWhiteboard' };
 
 // ---------------------------------------------------------------- icons (Lucide, ISC licence), not in SavComponents
 
