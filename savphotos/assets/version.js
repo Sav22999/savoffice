@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.13';
+export const VERSION = '1.3.14';
 export const CHANGES = [
+  {
+    v: '1.3.14', date: '2026-12-19', items: [
+      ['«Customise» in British English as in the other apps; the app also starts without a connection the first time after an update', '«Customise» in inglese britannico come nelle altre app; l’app parte anche senza connessione la prima volta dopo un aggiornamento'],
+    ],
+  },
   {
     v: '1.3.13', date: '2026-12-19', items: [
       ['«Send in SavChats» on photos and videos (one or up to 30 chosen together, up to 100 MB each): they open in SavChats, in testing, where you choose the chat', '«Invia in SavChats» su foto e video (uno o fino a 30 scelti insieme, fino a 100 MB l’uno): si aprono in SavChats, in prova, dove scegli la chat'],
