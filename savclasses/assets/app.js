@@ -1,0 +1,89 @@
+/**
+ * SavClasses — the app: start and addresses.
+ *   #/ the classes · #/todo the work to do (a student) or to review (a teacher) · #/join/<code> join a class
+ *   #/c/<cid>[/work|/people|/grades] a class: its stream, its classwork, its people, its register
+ *   #/w/<pid>[/<student id>] an assignment: the instructions and the work (one's own, or every student's for a teacher)
+ *   #/settings[/<section>] · #/changelog · #/welcome, #/signin, #/signup, #/verify/<token>, #/reset/<token>
+ *
+ * Classes for a school, a course or a group: the teachers write announcements, give assignments with a due moment and
+ * points and share materials; the students hand in their work (files, links, a text), the teachers grade it and return
+ * it. Only an account can use it, never a guest. While it is in testing only the master admins make classes
+ * (CREATE_MASTERS_ONLY in lib/bootstrap.php); everybody joins with a code. A class has as many teachers as it needs.
+ */
+import { btn, empty, errText, h, primary, put, toast } from './ui.js';
+import { registerIcons } from './icons.js';
+import { getLang, setLang, t } from './i18n.js';
+import { S, api, loadHome } from './store.js';
+import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
+
+const root = document.getElementById('app');
+let leave = null, turn = 0;
+
+async function boot() {
+  registerIcons();
+  setLang(getLang());
+  applyTheme();
+  try {
+    S.config = await api('auth.config');
+    if (S.config.installed) {
+      let me = await api('auth.me');
+      // signed in to SavSchedules before this folder got the cookie of the suite: SavSchedules hands its session over
+      if (!me.user) { const r = await fetch('../savschedules/api/?r=auth.me', { cache: 'no-store' }).then((x) => x.json()).catch(() => null); if (r?.user) me = await api('auth.me'); }
+      if (me.user) setUser(me.user, me.csrf);
+    }
+  } catch (e) {
+    S.config = { installed: false, down: true };
+    if (e.code !== 'network') console.error(e);
+  }
+  window.Identity?.setup({ name: 'SavClasses', lang: getLang, accent: '#7d5536', accept: 'acceptTerms', acceptUrl: () => 'terms.html', body: () => ({ lang: getLang() }) });
+  const next = sessionStorage.getItem('savclasses-next');
+  if (S.user?.verified && next) { sessionStorage.removeItem('savclasses-next'); if (/^(#\/?(signin|signup|welcome)?)?$/.test(location.hash)) history.replaceState(null, '', next); }
+  addEventListener('hashchange', route);
+  // Alt+J: join a class · Alt+T: the work to do, from anywhere once signed in
+  addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || !e.altKey || e.metaKey || e.ctrlKey || !S.user?.verified || document.querySelector('sav-dialog[open]')) return;
+    if (e.code === 'KeyJ') { e.preventDefault(); import('./home.js').then((m) => m.joinDialog()); }
+    if (e.code === 'KeyT') { e.preventDefault(); go('#/todo'); }
+  });
+  await route();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__savclassesInstall = e; });
+}
+
+async function route() {
+  const parts = location.hash.split('?')[0].split('/'), [, a = '', b = '', c = ''] = parts, n = ++turn;
+  const was = leave;
+  leave = null;
+  try { await was?.(); } catch { /* a page that left badly */ }
+  if (n !== turn) return;
+  commands(); // the search of actions (⌘J / Ctrl+J): the screen adds its own
+  document.querySelectorAll('sav-dialog:not(.keep)').forEach((d) => d.hide?.());
+  document.title = 'SavClasses';
+  scrollTo(0, 0);
+  try {
+    if (a === 'verify') return verify(root, b);
+    if (a === 'reset') return reset(root, b);
+    if (a === 'changelog') { const { changelogScreen } = await import('./changelog.js'); return changelogScreen(root, 'SavClasses'); }
+    if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
+    if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
+    if (!S.user.verified) return unverified(root);
+    if (!S.loaded) await loadHome();
+    if (n !== turn) return;
+    if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
+    let x;
+    if (a === 'join') { const { joinScreen } = await import('./home.js'); x = await joinScreen(root, decodeURIComponent(b)); }
+    else if (a === 'c') { const { classScreen } = await import('./klass.js'); x = await classScreen(root, b, c || 'stream'); }
+    else if (a === 'w') { const { workScreen } = await import('./work.js'); x = await workScreen(root, b, c ? +c : null); }
+    else if (a === 'todo') { const { todoScreen } = await import('./todo.js'); x = await todoScreen(root); }
+    else { const { homeScreen } = await import('./home.js'); x = await homeScreen(root); }
+    if (n === turn) leave = x; else await x?.();
+  } catch (e) {
+    if (n !== turn) return;
+    if (!e.code) console.error(e);
+    const off = e.code === 'network';
+    put(root, h('div.wait', empty(off ? 'wifi-off' : e.code === 'not_found' ? 'search-x' : 'cloud-off', off ? t('err_offline_page') : errText(e), '', h('div.prow', primary(t('home'), { href: '#/' }), btn(t('retry'), { onclick: () => route() })))));
+  }
+}
+
+boot();
+export { toast };

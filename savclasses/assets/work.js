@@ -1,0 +1,93 @@
+/**
+ * An assignment (#/w/<pid>[/<student id>]).
+ *   A student: the instructions on the left; on the right "Your work": files, links and a text, handed in with one
+ *   button (and taken back while it is not graded), then the grade and the comment once the teacher returns it; under it
+ *   the private comments with the teachers.
+ *   A teacher: the instructions, and the work of every student (to do, handed in, returned, missing): one chosen opens
+ *   on the right with what they handed in, the grade, a comment, Save and Return, and the private comments with them.
+ */
+import { btn, confirm, dropBtn, empty, fail, h, icon, primary, put, toast } from './ui.js';
+import { moment, t, when } from './i18n.js';
+import { S, api } from './store.js';
+import { commands, go } from './account.js';
+import { frame, who } from './shell.js';
+import { attList, attachBox, comments, meta, postDialog } from './post.js';
+import { fmtNum, stateBadge } from './klass.js';
+
+export async function workScreen(root, pid, sid) {
+  const r = await api('cls.work', null, { pid });
+  const c = r.class, p = r.post, teacher = c.role === 'teacher', ro = !!c.archived;
+  const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
+  const back = h('a.crumb', { href: '#/c/' + c.cid + '/work', style: `--c:${c.color}` }, icon('arrow-left'), ' ', c.name);
+  const info = h('div.winfo',
+    h('div.whead', h('span.pic.work', icon('clipboard-list')), h('div.ptx', h('h1', p.title), meta(p)), h('span.spacer'),
+      teacher && !ro ? dropBtn('more-vertical', t('more'), [['pencil', t('edit'), () => postDialog(c, 'work', p, [], reload)], ['trash-2', t('delete'), async () => { if (!(await confirm(t('del_post_q'), t('del_work_t'), t('delete')))) return; await api('cls.post.delete', { pid }); go('#/c/' + c.cid + '/work'); }, { danger: true }]], { placement: 'bottom-end', caret: false }) : null),
+    p.body ? h('div.pbody', p.body) : null, attList(p.files, p.links),
+    h('h3.csub', icon('users'), ' ', t('class_comments')), comments(pid, p.comments, { readOnly: ro }));
+
+  let side;
+  if (!teacher) side = mine(r, ro, reload);
+  else side = review(r, sid, ro);
+  frame(root, 'c:' + c.cid, back, h('div.wgrid', { class: teacher ? 'teach' : '' }, info, side));
+  document.title = p.title + ' – SavClasses';
+  // a student chosen: their work in view (on narrow screens it is below the list)
+  if (sid) requestAnimationFrame(() => document.querySelector('.grader')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  commands();
+  return null;
+}
+
+/** "Your work", for a student. */
+function mine(r, ro, reload) {
+  const p = r.post, m = r.mine, c = r.class;
+  const locked = m.state === 'handed_in' || ro;
+  const text = h('sav-textarea', { label: t('your_text'), value: m.text || '', rows: 3, resize: 'auto', maxlength: 60000, placeholder: t('your_text_ph'), readonly: locked || null });
+  const att = locked ? null : attachBox(c.cid, m.files, m.links, c);
+  const send = (op) => async () => {
+    if (att?.busy()) throw Object.assign(new Error(), { code: 'uploading' });
+    if (op === 'hand' && !String(text.value || '').trim() && !att.files().length && !att.links().length && !(await confirm(t('hand_empty_q'), t('hand_empty_t'), t('hand_in'), false))) return;
+    await api('cls.submit', { pid: p.pid, op, text: text.value, links: att ? att.links() : m.links, files: att ? att.files() : m.files.map((f) => f.fid) });
+    toast(t(op === 'hand' ? 'handed_toast' : op === 'unhand' ? 'unhanded_toast' : 'saved'), 'success');
+    reload();
+  };
+  const status = m.state === 'returned' ? t('returned_on', { when: when(m.returned) }) : m.state === 'handed_in' ? t('handed_on', { when: when(m.handed) }) + (m.late ? ' · ' + t('late') : '') : m.late ? t('state_missing') : p.due ? t('due_on', { when: moment(p.due) }) : t('no_due');
+  const grade = m.state === 'returned' && (m.grade !== null || m.feedback) ? h('div.wgrade', m.grade !== null ? h('div.gbig', h('b', fmtNum(m.grade)), p.points ? h('span', '/' + p.points) : null) : null, m.feedback ? h('div', h('small.muted', t('feedback')), h('p.pbody', m.feedback)) : null) : null;
+  const buttons = ro ? null : m.state === 'handed_in'
+    ? btn(t('unhand'), { block: true, onclick: send('unhand') })
+    : h('div.stack', primary(m.state === 'returned' ? t('hand_again') : t('hand_in'), { block: true, icon: 'send', onclick: send('hand') }), btn(t('save_draft'), { block: true, appearance: 'ghost', onclick: send('save') }));
+  return h('aside.wside',
+    h('sav-card.wcard', { appearance: 'outlined' }, h('div.prow', h('h2', t('your_work')), h('span.spacer'), stateBadge(m, p.points)), h('p.muted.small', status), grade,
+      locked ? attList(m.files, m.links) || (m.text ? null : h('p.muted.small', t('nothing_attached'))) : att.el, locked && !m.text ? null : text, buttons),
+    h('sav-card.wcard', { appearance: 'outlined' }, h('h3', icon('lock'), ' ', t('private_comments')), h('p.muted.small', t('private_t')), comments(p.pid, m.talk, { private: true, readOnly: ro })));
+}
+
+/** The work of every student, for a teacher; one chosen opens to be graded. */
+function review(r, sid, ro) {
+  const p = r.post, rows = r.work;
+  const count = (k) => h('div.wc', h('b', String(k[1])), h('small', t(k[0])));
+  const counts = h('div.wcounts.big', count(['handed_short', r.counts.handed + r.counts.returned]), count(['assigned_short', Math.max(0, r.counts.students - r.counts.handed - r.counts.returned)]), count(['returned_short', r.counts.returned]));
+  if (!rows.length) return h('aside.wside', h('sav-card.wcard', { appearance: 'outlined' }, empty('users', t('no_students'), t('no_students_t'))));
+  const order = { handed_in: 0, draft: 1, returned: 2 };
+  const sorted = rows.slice().sort((a, b) => (order[a.state] - order[b.state]) || a.student.name.localeCompare(b.student.name));
+  const sel = sorted.find((x) => x.student.id === sid) || null;
+  const list = h('div.slist', sorted.map((x) => h('a.srow', { href: `#/w/${p.pid}/${x.student.id}`, class: x === sel ? 'on' : '' }, who(x.student, 30), h('span.ptx', h('b', x.student.name), h('small.muted', x.handed ? when(x.handed) : '')), stateBadge(x, p.points), x.grade !== null && x.state !== 'returned' ? h('small.muted', fmtNum(x.grade) + '*') : null)));
+  return h('aside.wside', h('sav-card.wcard', { appearance: 'outlined' }, h('h2', t('student_work')), counts, list), sel ? grader(p, sel, ro) : h('p.muted.small.center', t('pick_student')));
+}
+
+function grader(p, x, ro) {
+  const grade = h('sav-number-input', { label: p.points ? t('grade_of', { n: p.points }) : t('grade'), value: x.grade ?? '', min: 0, max: p.points || 100000, step: 0.5, size: 'md', limits: 'never' });
+  grade.addEventListener('keydown', (e) => e.stopPropagation());
+  const feedback = h('sav-textarea', { label: t('feedback'), value: x.feedback || '', rows: 3, resize: 'auto', maxlength: 8000, placeholder: t('feedback_ph') });
+  const save = (ret) => async () => {
+    const g = String(grade.value ?? '').trim();
+    await api('cls.grade', { pid: p.pid, student: x.student.id, grade: g === '' ? null : +g.replace(',', '.'), feedback: feedback.value, ret });
+    toast(t(ret ? 'returned_toast' : 'grade_saved'), 'success');
+    dispatchEvent(new HashChangeEvent('hashchange'));
+  };
+  return h('sav-card.wcard.grader', { appearance: 'outlined' },
+    h('div.prow', who(x.student, 36), h('div.ptx', h('b', x.student.name), h('small.muted', x.student.email)), h('span.spacer'), stateBadge(x, p.points)),
+    h('p.muted.small', x.handed ? t('handed_on', { when: when(x.handed) }) + (x.late ? ' · ' + t('late') : '') : x.late ? t('state_missing') : t('not_handed')),
+    attList(x.files, x.links), x.text ? h('div.pbody.stext', x.text) : null, !x.files.length && !x.links.length && !x.text ? h('p.muted.small', t('nothing_attached')) : null,
+    ro ? null : h('div.form.gform', grade, feedback, h('div.prow.wrap', primary(t(x.state === 'returned' ? 'return_again' : 'return'), { icon: 'send', onclick: save(true) }), btn(t('save_grade'), { onclick: save(false) }))),
+    x.state !== 'returned' && !ro ? h('p.muted.small', t('return_t')) : null,
+    h('h3.csub', icon('lock'), ' ', t('private_with', { name: x.student.name })), comments(p.pid, x.talk, { private: true, student: x.student.id, readOnly: ro }));
+}

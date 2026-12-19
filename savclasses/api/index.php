@@ -1,0 +1,854 @@
+<?php
+/**
+ * SavClasses — JSON API.  api/index.php?r=<action>
+ *
+ * Accounts:     the ones of SavSchedules (same users, same session): auth.config, auth.me, auth.register, auth.login (and
+ *               the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password,
+ *               auth.forgot, auth.reset, auth.profile, auth.export, auth.delete
+ * Classes:      cls.home, cls.todo, cls.prefs, cls.create, cls.update, cls.archive, cls.delete, cls.code, cls.join,
+ *               cls.leave, cls.member, cls.invite, cls.owner, cls.get, cls.grades
+ * Posts:        cls.post, cls.post.delete, cls.pin, cls.comment, cls.comment.delete
+ * Work:         cls.work, cls.submit, cls.grade
+ * Files:        cls.file.put (POST, the bytes as the body: into the SavDrive of who sends it, lib/drive.php), cls.file (GET)
+ *
+ * Who may do what: lib/classes.php. Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
+ * While CREATE_MASTERS_ONLY is on (lib/bootstrap.php) only the master admins make classes (cls_create_closed otherwise).
+ *
+ * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
+ * for the masters (master_emails) only; Settings of /admin/ asks it.
+ */
+
+declare(strict_types=1);
+require_once dirname(__DIR__, 2) . '/include/maintenance-gate.php'; // SavOffice in maintenance: its page, before anything else
+
+require __DIR__ . '/../lib/bootstrap.php';
+require __DIR__ . '/../lib/classes.php';
+require __DIR__ . '/../lib/drive.php';
+
+header('X-Robots-Tag: noindex');
+set_exception_handler(function (Throwable $e) {
+    if ($e->getMessage() === 'not_installed') fail('not_installed', 503);
+    if (db_in_transaction()) db()->rollBack();
+    error_log('SavClasses API: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    send_json(['ok' => false, 'error' => 'server', 'detail' => config_value('debug', false) ? $e->getMessage() : null], 500);
+});
+
+$r = (string)($_GET['r'] ?? '');
+
+if ($r === 'auth.config' && !credentials()) send_json(['ok' => true, 'installed' => false]);
+if (!credentials()) fail('not_installed', 503);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $r !== 'cls.file.put' && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) fail('bad_request', 415);
+remember_app_url();
+
+function only(string $method): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== $method) fail('bad_request', 405);
+}
+
+function writer(bool $unverifiedOk = false): array
+{
+    only('POST');
+    $u = require_user($unverifiedOk);
+    require_csrf($u);
+    return $u;
+}
+
+function reader(): array
+{
+    only('GET');
+    return require_user();
+}
+
+function validate_password(string $pw): void
+{
+    if (mb_strlen($pw) < 8) fail('password_short', 422);
+    if (mb_strlen($pw) > 200) fail('password_long', 422);
+}
+
+function ui_lang(array $b): string
+{
+    $l = (string)($b['lang'] ?? '');
+    return in_array($l, LANGS, true) ? $l : 'en';
+}
+
+function valid_email(string $email): void
+{
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) fail('email_invalid', 422);
+}
+
+function user_row(int $id): array
+{
+    $st = db()->prepare('SELECT * FROM ' . t('users') . ' WHERE id = ?');
+    $st->execute([$id]);
+    return $st->fetch() ?: [];
+}
+
+function new_user(string $name, string $email, string $hash, ?string $googleSub, string $lang): int
+{
+    db()->prepare('INSERT INTO ' . t('users') . ' (name, email, password_hash, google_sub, ui_lang, created_at, last_login_at) VALUES (?,?,?,?,?,?,?)')
+        ->execute([$name, $email, $hash, $googleSub, $lang, now_utc(), now_utc()]);
+    return (int)db()->lastInsertId();
+}
+
+function signed_in(int $uid): void
+{
+    two_step_ask($uid); // the second step, when the account has one: it answers and ends here (../../identity/twostep.php)
+    db()->prepare('UPDATE ' . t('users') . ' SET last_login_at = ? WHERE id = ?')->execute([now_utc(), $uid]);
+    $csrf = create_auth_session($uid);
+    send_json(['ok' => true, 'user' => public_user(user_row($uid)), 'csrf' => $csrf]);
+}
+
+
+// ---------- SavAccount: signing in and joining an account that already exists ----------
+
+require dirname(__DIR__, 2) . '/identity/identity.php';
+
+/** The language of the messages of the sign-in: the app sends it with every request. */
+function identity_lang(): string
+{
+    $h = strtolower((string)($_SERVER['HTTP_X_LANG'] ?? ($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')));
+    return strpos($h, 'it') === 0 ? 'it' : 'en';
+}
+
+identity_setup([
+    'name' => 'SavClasses', 'cookie' => 'savclasses', 'lang' => fn() => identity_lang(),
+    'fail' => function (string $code, int $http): void {
+        fail($code, $http);
+    },
+    'accepted' => fn(array $b) => !empty($b['acceptTerms']),
+    'create' => fn(array $who, array $b) => new_user($who['name'] ?: explode('@', $who['email'])[0], $who['email'], '', null, ui_lang($b)),
+    'writer' => fn() => writer(),
+]);
+identity_route($r);
+
+// ---------- classes: what the routes share ----------
+
+/** Everything SavClasses keeps of an account (the export of its data): its classes, what it wrote, its work. */
+function export_of(array $u): array
+{
+    $classes = q('SELECT c.*, m.role FROM ' . t('cls_members') . ' m JOIN ' . t('cls_classes') . ' c ON c.id = m.class_id WHERE m.user_id = ? ORDER BY c.created_at', [$u['id']])->fetchAll();
+    $posts = q('SELECT p.*, c.name AS class_name FROM ' . t('cls_posts') . ' p JOIN ' . t('cls_classes') . ' c ON c.id = p.class_id WHERE p.author_id = ? ORDER BY p.created_at', [$u['id']])->fetchAll();
+    $subs = q('SELECT s.*, p.title, c.name AS class_name FROM ' . t('cls_submissions') . ' s JOIN ' . t('cls_posts') . ' p ON p.id = s.post_id JOIN ' . t('cls_classes') . ' c ON c.id = p.class_id WHERE s.student_id = ? ORDER BY s.id', [$u['id']])->fetchAll();
+    $comments = q('SELECT k.body, k.created_at, k.private_for, p.title, c.name AS class_name FROM ' . t('cls_comments') . ' k JOIN ' . t('cls_posts') . ' p ON p.id = k.post_id JOIN ' . t('cls_classes') . ' c ON c.id = p.class_id WHERE k.author_id = ? ORDER BY k.id', [$u['id']])->fetchAll();
+    return [
+        'classes' => array_map(fn($c) => ['name' => $c['name'], 'section' => $c['section'], 'subject' => $c['subject'], 'role' => $c['role'], 'owner' => is_owner($c, $u['id']), 'created' => iso($c['created_at'])], $classes),
+        'posts' => array_map(fn($p) => ['class' => $p['class_name'], 'kind' => $p['kind'], 'title' => $p['title'], 'body' => (string)$p['body'], 'links' => links_out($p['links']), 'due' => iso($p['due_at']), 'points' => $p['points'], 'created' => iso($p['created_at'])], $posts),
+        'work' => array_map(fn($s) => ['class' => $s['class_name'], 'assignment' => $s['title'], 'state' => $s['state'], 'text' => (string)$s['text'], 'links' => links_out($s['links']), 'handed' => iso($s['handed_at']), 'grade' => $s['returned_at'] ? grade_out($s['grade']) : null, 'feedback' => $s['returned_at'] ? (string)$s['feedback'] : ''], $subs),
+        'comments' => array_map(fn($k) => ['class' => $k['class_name'], 'post' => $k['title'], 'body' => $k['body'], 'private' => $k['private_for'] !== null, 'at' => iso($k['created_at'])], $comments),
+    ];
+}
+
+/** The classes of an account, for its home: with the number of students and, for a student, the work still to hand in. */
+function home_of(array $u): array
+{
+    $rows = q('SELECT c.*, m.role FROM ' . t('cls_members') . ' m JOIN ' . t('cls_classes') . ' c ON c.id = m.class_id WHERE m.user_id = ? ORDER BY c.archived_at IS NOT NULL, c.name', [$u['id']])->fetchAll();
+    $out = [];
+    foreach ($rows as $c) {
+        $students = (int)q('SELECT COUNT(*) FROM ' . t('cls_members') . " WHERE class_id = ? AND role = 'student'", [$c['id']])->fetchColumn();
+        $extra = ['students' => $students, 'mine' => is_owner($c, $u['id'])];
+        if ($c['role'] === 'student') {
+            // the next assignments not handed in yet (with or without a due date), at most 3
+            $next = q('SELECT p.pid, p.title, p.due_at FROM ' . t('cls_posts') . ' p LEFT JOIN ' . t('cls_submissions') . " s ON s.post_id = p.id AND s.student_id = ?
+                WHERE p.class_id = ? AND p.kind = 'work' AND (s.id IS NULL OR s.state = 'draft') AND (p.due_at IS NULL OR p.due_at > ?) ORDER BY p.due_at IS NULL, p.due_at LIMIT 3", [$u['id'], $c['id'], gmdate('Y-m-d H:i:s', time() - 86400)])->fetchAll();
+            $extra['next'] = array_map(fn($p) => ['pid' => $p['pid'], 'title' => $p['title'], 'due' => iso($p['due_at'])], $next);
+        } else {
+            $extra['toReview'] = (int)q('SELECT COUNT(*) FROM ' . t('cls_submissions') . ' s JOIN ' . t('cls_posts') . " p ON p.id = s.post_id WHERE p.class_id = ? AND s.state = 'handed_in'", [$c['id']])->fetchColumn();
+        }
+        $out[] = out_class($c, $c['role'], $extra);
+    }
+    return $out;
+}
+
+/** A post of kind work as one line of the list of things to do (or to review), with its class. */
+function todo_of(array $u): array
+{
+    $rows = q('SELECT p.*, c.cid, c.name AS class_name, c.color, m.role, s.state, s.grade, s.handed_at, s.returned_at FROM ' . t('cls_posts') . ' p
+        JOIN ' . t('cls_classes') . ' c ON c.id = p.class_id JOIN ' . t('cls_members') . ' m ON m.class_id = c.id AND m.user_id = ?
+        LEFT JOIN ' . t('cls_submissions') . " s ON s.post_id = p.id AND s.student_id = ?
+        WHERE p.kind = 'work' AND c.archived_at IS NULL ORDER BY p.due_at IS NULL, p.due_at, p.created_at DESC LIMIT 2000", [$u['id'], $u['id']])->fetchAll();
+    $out = [];
+    foreach ($rows as $p) {
+        $x = ['pid' => $p['pid'], 'cid' => $p['cid'], 'class' => $p['class_name'], 'color' => $p['color'], 'title' => $p['title'], 'due' => iso($p['due_at']),
+            'points' => $p['points'] === null ? null : (int)$p['points'], 'role' => $p['role'], 'created' => iso($p['created_at'])];
+        if ($p['role'] === 'student') {
+            $sub = $p['state'] ? ['state' => $p['state'], 'handed_at' => $p['handed_at']] : null;
+            $x += ['state' => $p['state'] ?: 'draft', 'grade' => $p['returned_at'] ? grade_out($p['grade']) : null, 'late' => late($p, $sub)];
+        } else {
+            $c = q('SELECT SUM(state = \'handed_in\') AS handed, SUM(state = \'returned\') AS back FROM ' . t('cls_submissions') . ' WHERE post_id = ?', [$p['id']])->fetch();
+            $x += ['handed' => (int)$c['handed'], 'returned' => (int)$c['back'], 'students' => (int)q('SELECT COUNT(*) FROM ' . t('cls_members') . " WHERE class_id = ? AND role = 'student'", [$p['class_id']])->fetchColumn()];
+        }
+        $out[] = $x;
+    }
+    return $out;
+}
+
+/** The counts of an assignment for its teachers: handed in, returned, students. */
+function work_counts(int $postId, int $classId): array
+{
+    $c = q('SELECT SUM(state = \'handed_in\') AS handed, SUM(state = \'returned\') AS back FROM ' . t('cls_submissions') . ' WHERE post_id = ?', [$postId])->fetch();
+    return ['handed' => (int)$c['handed'], 'returned' => (int)$c['back'], 'students' => (int)q('SELECT COUNT(*) FROM ' . t('cls_members') . " WHERE class_id = ? AND role = 'student'", [$classId])->fetchColumn()];
+}
+
+/** A class as its page needs it: the class, its people, its posts with files and comments, and for each assignment the work of who asks (a student) or the counts (a teacher). */
+function class_page(array $u, array $c, string $role): array
+{
+    $teacher = $role === 'teacher';
+    $posts = q('SELECT * FROM ' . t('cls_posts') . ' WHERE class_id = ? ORDER BY pinned DESC, created_at DESC LIMIT ' . MAX_POSTS, [$c['id']])->fetchAll();
+    $ids = array_map(fn($p) => (int)$p['id'], $posts);
+    $files = files_by('post_id', $ids);
+    $comments = comments_of($ids, $u, $role, false);
+    $mine = [];
+    if (!$teacher && $ids) {
+        foreach (q('SELECT * FROM ' . t('cls_submissions') . ' WHERE student_id = ? AND post_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', array_merge([$u['id']], $ids))->fetchAll() as $s) $mine[(int)$s['post_id']] = $s;
+    }
+    $out = [];
+    foreach ($posts as $p) {
+        $extra = [];
+        if ($p['kind'] === 'work') {
+            if ($teacher) $extra['counts'] = work_counts((int)$p['id'], (int)$c['id']);
+            else {
+                $s = for_student($mine[(int)$p['id']] ?? null);
+                $extra['mine'] = ['state' => $s ? $s['state'] : 'draft', 'grade' => $s ? grade_out($s['grade']) : null, 'late' => late($p, $s)];
+            }
+        }
+        $out[] = out_post($p, $files[(int)$p['id']] ?? [], $comments[(int)$p['id']] ?? [], $extra);
+    }
+    $people = array_map(fn($p) => out_person($p, $teacher), people_of((int)$c['id']));
+    $topics = array_values(array_unique(array_filter(array_map(fn($p) => $p['topic'], $posts))));
+    sort($topics, SORT_NATURAL | SORT_FLAG_CASE);
+    return ['class' => out_class($c, $role, ['mine' => is_owner($c, $u['id'])]), 'people' => $people, 'posts' => $out, 'topics' => $topics,
+        'space' => $teacher ? ['used' => class_bytes((int)$c['id']), 'total' => CLASS_SPACE] : null];
+}
+
+/** An assignment as its page needs it: for a teacher the work of every student, for a student their own. */
+function work_page(array $u, array $p, array $c, string $role): array
+{
+    $files = files_by('post_id', [(int)$p['id']]);
+    $post = out_post($p, $files[(int)$p['id']] ?? [], comments_of([(int)$p['id']], $u, $role, false)[(int)$p['id']] ?? []);
+    $private = comments_of([(int)$p['id']], $u, $role, true)[(int)$p['id']] ?? [];
+    $out = ['class' => out_class($c, $role, ['mine' => is_owner($c, $u['id'])]), 'post' => $post];
+    if ($role === 'teacher') {
+        $subs = [];
+        foreach (q('SELECT * FROM ' . t('cls_submissions') . ' WHERE post_id = ?', [$p['id']])->fetchAll() as $s) $subs[(int)$s['student_id']] = $s;
+        $sfiles = files_by('sub_id', array_map(fn($s) => (int)$s['id'], array_values($subs)));
+        $rows = [];
+        foreach (people_of((int)$c['id'], 'student') as $st) {
+            $s = $subs[(int)$st['id']] ?? null;
+            $talk = array_values(array_filter($private, fn($k) => $k['for'] === (int)$st['id']));
+            $rows[] = ['student' => out_person($st, true)] + out_sub($s, $p, $s ? ($sfiles[(int)$s['id']] ?? []) : []) + ['talk' => $talk];
+        }
+        $out['work'] = $rows;
+        $out['counts'] = work_counts((int)$p['id'], (int)$c['id']);
+    } else {
+        $s = for_student(sub_row((int)$p['id'], $u['id']));
+        $out['mine'] = out_sub($s, $p, $s ? (files_by('sub_id', [(int)$s['id']])[(int)$s['id']] ?? []) : []) + ['talk' => $private];
+    }
+    return $out;
+}
+
+/** The register of a class: its students, its graded assignments (oldest first) and every grade and state. */
+function grades_page(array $c): array
+{
+    $works = q('SELECT * FROM ' . t('cls_posts') . " WHERE class_id = ? AND kind = 'work' ORDER BY COALESCE(due_at, created_at), id", [$c['id']])->fetchAll();
+    $students = people_of((int)$c['id'], 'student');
+    $cells = [];
+    if ($works) {
+        $ids = array_map(fn($w) => (int)$w['id'], $works);
+        foreach (q('SELECT * FROM ' . t('cls_submissions') . ' WHERE post_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids)->fetchAll() as $s) $cells[(int)$s['student_id']][(int)$s['post_id']] = $s;
+    }
+    $wmap = [];
+    foreach ($works as $w) $wmap[(int)$w['id']] = $w;
+    return [
+        'works' => array_map(fn($w) => ['pid' => $w['pid'], 'title' => $w['title'], 'due' => iso($w['due_at']), 'points' => $w['points'] === null ? null : (int)$w['points'], 'topic' => $w['topic']], $works),
+        'students' => array_map(function ($st) use ($works, $cells) {
+            $row = [];
+            foreach ($works as $w) {
+                $s = $cells[(int)$st['id']][(int)$w['id']] ?? null;
+                $row[$w['pid']] = ['state' => $s ? $s['state'] : 'draft', 'grade' => $s ? grade_out($s['grade']) : null, 'late' => late($w, $s), 'returned' => (bool)($s['returned_at'] ?? null)];
+            }
+            return ['student' => out_person($st, true), 'cells' => $row];
+        }, $students),
+    ];
+}
+
+/** The teachers of a post's class say who wrote it in the emails; the students of the class receive them. */
+function notify_post(array $c, array $p, array $by): void
+{
+    $students = people_of((int)$c['id'], 'student');
+    $url = app_url() . ($p['kind'] === 'work' ? '#/w/' . $p['pid'] : '#/c/' . $c['cid']);
+    class_mail($students, function (array $T) use ($c, $p, $by, $url) {
+        $vars = ['class' => $c['name'], 'title' => $p['title'], 'by' => $by['name']];
+        if ($p['kind'] === 'work') {
+            return [fill($T['work_subject'], $vars), $T['work_title'], [fill($T['work_body'], $vars), $p['due_at'] ? fill($T['work_due'], ['due' => substr($p['due_at'], 0, 16)]) : $T['work_nodue']], $url, $T['work_button']];
+        }
+        $text = mb_substr(trim((string)$p['body']), 0, 600);
+        return [fill($T['post_subject'], $vars), $p['title'] !== '' ? $p['title'] : $T['post_title'], [fill($T['post_body'], $vars), $text], $url, $T['post_button']];
+    });
+}
+
+/** The email to who was put in a class by one of its teachers (cls.invite). */
+function notify_added(array $c, array $p, array $by, string $as): void
+{
+    $url = app_url() . '#/c/' . $c['cid'];
+    class_mail([$p], fn(array $T) => [fill($T['added_subject'], ['class' => $c['name']]), $T['added_title'], [fill($T['added_' . $as], ['class' => $c['name'], 'by' => $by['name']])], $url, $T['added_button']]);
+}
+
+// ---------- the bytes of a file, sent ----------
+
+function send_file(array $f, bool $download): void
+{
+    $path = bytes_of($f);
+    if ($path === null) fail('cls_file_gone', 404); // put in the trash or deleted in SavDrive by its owner
+    $type = (string)$f['type'];
+    // only pictures, PDFs, audio, video and plain text open in the page; everything else is downloaded
+    $inline = !$download && preg_match('#^(image/(png|jpeg|gif|webp)|application/pdf|audio/[a-z0-9.+-]+|video/(mp4|webm|ogg)|text/plain)$#', $type);
+    header('Content-Type: ' . ($inline ? $type : 'application/octet-stream'));
+    header('Content-Length: ' . filesize($path));
+    header('X-Content-Type-Options: nosniff');
+    header("Content-Security-Policy: default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox");
+    header('Cache-Control: private, max-age=3600');
+    $name = str_replace(['"', "\r", "\n", '\\'], '', (string)$f['name']);
+    header('Content-Disposition: ' . ($inline ? 'inline' : 'attachment') . '; filename="' . preg_replace('/[^\x20-\x7e]/', '_', $name) . '"; filename*=UTF-8\'\'' . rawurlencode($name));
+    readfile($path);
+    exit;
+}
+
+switch ($r) {
+
+    // ================================================================ SavOffice Admin
+
+    case 'master.overview':
+        // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
+        if (!is_master(require_user())) fail('forbidden', 403);
+        send_json(['ok' => true] + admin_numbers(['users' => 'cls_profiles', 'classes' => 'cls_classes', 'members' => 'cls_members', 'posts' => 'cls_posts', 'work' => 'cls_submissions', 'files' => 'cls_files']));
+
+    // ================================================================ accounts
+
+    case 'auth.config':
+        send_json(['ok' => true, 'installed' => true, 'savAccount' => sav_enabled(), 'mailReady' => mail_settings() !== null, 'createMastersOnly' => CREATE_MASTERS_ONLY]);
+
+    case 'auth.me':
+        only('GET');
+        $u = current_user();
+        if (!$u || $u['status'] !== 'active') send_json(['ok' => true, 'user' => null]);
+        send_json(['ok' => true, 'user' => public_user(user_row($u['id'])), 'csrf' => $u['csrf_token']]);
+
+    case 'auth.register':
+        only('POST');
+        if (too_many_attempts('register', 5, 60)) fail('rate_limited', 429);
+        $b = body();
+        $name = s($b, 'name', 80);
+        $email = mb_strtolower(s($b, 'email', 190));
+        $pw = (string)($b['password'] ?? '');
+        if (mb_strlen($name) < 2) fail('name_required', 422);
+        valid_email($email);
+        validate_password($pw);
+        if (empty($b['acceptTerms'])) fail('terms_required', 422);
+        // The same answer whether the address is new or already registered, so nobody can find out who has an account
+        $st = db()->prepare('SELECT * FROM ' . t('users') . ' WHERE email = ?');
+        $st->execute([$email]);
+        $row = $st->fetch();
+        record_attempt('register');
+        if (!$row) send_account_link(user_row(new_user($name, $email, password_hash($pw, PASSWORD_DEFAULT), null, ui_lang($b))), ui_lang($b), 'verify');
+        elseif (empty($row['email_verified_at']) && $row['status'] === 'active' && !too_many_attempts('verify_mail', 3, 60) && suite_register_again($row, $name, $pw)) {
+            record_attempt('verify_mail');
+            send_account_link($row, ui_lang($b), 'verify');
+        }
+        send_json(['ok' => true, 'checkEmail' => true]);
+
+    case 'auth.login':
+        only('POST');
+        if (too_many_attempts('login', 10, 15)) fail('rate_limited', 429);
+        $b = body();
+        $email = mb_strtolower(s($b, 'email', 190));
+        $pw = (string)($b['password'] ?? '');
+        $st = db()->prepare('SELECT * FROM ' . t('users') . ' WHERE email = ?');
+        $st->execute([$email]);
+        $row = $st->fetch();
+        // One answer for an unknown address, a wrong password and an account without a password, in about the same time
+        $ok = $row && $row['password_hash'] !== '' ? password_verify($pw, $row['password_hash']) : password_hash($pw, PASSWORD_DEFAULT) === '';
+        if (!$ok) {
+            record_attempt('login');
+            fail('bad_credentials', 401);
+        }
+        if ($row['status'] !== 'active') fail('disabled', 403);
+        // (the failed attempts of this address stay counted until they expire: clearing them at every sign-in let
+        // anybody start again after one sign-in to an account of their own, and try passwords without end)
+        if (password_needs_rehash($row['password_hash'], PASSWORD_DEFAULT)) db()->prepare('UPDATE ' . t('users') . ' SET password_hash = ? WHERE id = ?')->execute([password_hash($pw, PASSWORD_DEFAULT), $row['id']]);
+        signed_in((int)$row['id']);
+
+    case 'auth.resend':
+        $u = writer(true);
+        if (!empty($u['email_verified_at'])) send_json(['ok' => true, 'user' => public_user(user_row((int)$u['id']))]);
+        if (too_many_attempts('verify_mail', 3, 60)) fail('rate_limited', 429);
+        record_attempt('verify_mail');
+        send_account_link(user_row((int)$u['id']), ui_lang(body()), 'verify');
+        send_json(['ok' => true]);
+
+    case 'auth.verify':
+        // The link of the email opens the app, which asks for this with a button: mail scanners that open links do nothing
+        only('POST');
+        if (too_many_attempts('verify', 20, 15)) fail('rate_limited', 429);
+        $token = (string)(body()['token'] ?? '');
+        $st = db()->prepare('SELECT user_id FROM ' . t('email_tokens') . ' WHERE token_hash = ? AND purpose = \'verify\' AND expires_at > ?');
+        $st->execute([hash('sha256', $token), now_utc()]);
+        $uid = (int)$st->fetchColumn();
+        if (!$uid) {
+            record_attempt('verify');
+            fail('token_invalid', 410);
+        }
+        suite_first_verify($uid); // sessions opened before the address was confirmed end here
+        db()->prepare('UPDATE ' . t('users') . ' SET email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?')->execute([now_utc(), $uid]);
+        db()->prepare('DELETE FROM ' . t('email_tokens') . ' WHERE user_id = ? AND purpose = \'verify\'')->execute([$uid]);
+        if (user_row($uid)['status'] !== 'active') fail('disabled', 403);
+        signed_in($uid);
+
+    case 'auth.logout':
+        only('POST');
+        $u = current_user();
+        if ($u) require_csrf($u);
+        destroy_auth_session();
+        send_json(['ok' => true]);
+
+    case 'auth.password':
+        $u = writer();
+        $b = body();
+        $row = user_row($u['id']);
+        if ($row['password_hash'] !== '' && !password_verify((string)($b['current'] ?? ''), $row['password_hash'])) fail('bad_password', 422);
+        $pw = (string)($b['password'] ?? '');
+        validate_password($pw);
+        db()->prepare('UPDATE ' . t('users') . ' SET password_hash = ? WHERE id = ?')->execute([password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
+        send_json(['ok' => true, 'user' => public_user(user_row($u['id']))]);
+
+    case 'auth.forgot':
+        // The same answer whether the address has an account or not
+        only('POST');
+        if (too_many_attempts('forgot', 5, 60)) fail('rate_limited', 429);
+        record_attempt('forgot');
+        $b = body();
+        $st = db()->prepare('SELECT * FROM ' . t('users') . " WHERE email = ? AND status = 'active'");
+        $st->execute([mb_strtolower(s($b, 'email', 190))]);
+        $row = $st->fetch();
+        if ($row) send_account_link($row, ui_lang($b), 'reset');
+        send_json(['ok' => true]);
+
+    case 'auth.reset':
+        // The link proves the address too. Every other session of the account ends.
+        only('POST');
+        if (too_many_attempts('verify', 20, 15)) fail('rate_limited', 429);
+        $b = body();
+        $pw = (string)($b['password'] ?? '');
+        validate_password($pw);
+        $st = db()->prepare('SELECT user_id FROM ' . t('email_tokens') . " WHERE token_hash = ? AND purpose = 'reset' AND expires_at > ?");
+        $st->execute([hash('sha256', (string)($b['token'] ?? '')), now_utc()]);
+        $uid = (int)$st->fetchColumn();
+        if (!$uid) {
+            record_attempt('verify');
+            fail('token_invalid', 410);
+        }
+        if (user_row($uid)['status'] !== 'active') fail('disabled', 403);
+        db()->prepare('UPDATE ' . t('users') . ' SET password_hash = ?, email_verified_at = COALESCE(email_verified_at, ?) WHERE id = ?')->execute([password_hash($pw, PASSWORD_DEFAULT), now_utc(), $uid]);
+        db()->prepare('DELETE FROM ' . t('email_tokens') . ' WHERE user_id = ?')->execute([$uid]);
+        db()->prepare('DELETE FROM ' . t('auth_tokens') . ' WHERE user_id = ?')->execute([$uid]);
+        signed_in($uid);
+
+    case 'auth.profile':
+        // Name and language of the app (also the language of the platform's emails). The email never changes.
+        $u = writer(true);
+        $b = body();
+        $name = s($b, 'name', 80);
+        if ($name !== '' && mb_strlen($name) < 2) fail('name_required', 422);
+        db()->prepare('UPDATE ' . t('users') . ' SET name = IF(? = \'\', name, ?), ui_lang = ? WHERE id = ?')->execute([$name, $name, ui_lang($b), $u['id']]);
+        send_json(['ok' => true, 'user' => public_user(user_row($u['id']))]);
+
+    case 'auth.export':
+        // Everything SavClasses keeps of the account, as one JSON file (the files themselves are downloaded from the classes)
+        $u = reader();
+        header('Content-Disposition: attachment; filename="savclasses-data.json"');
+        send_json(['app' => 'SavClasses', 'exported' => gmdate('c'), 'account' => ['name' => $u['name'], 'email' => $u['email'], 'created' => iso($u['created_at'])],
+            'prefs' => profile_prefs(profile($u))] + export_of($u));
+
+    case 'auth.delete':
+        $u = writer(true);
+        $b = body();
+        $row = user_row($u['id']);
+        if ($row['password_hash'] !== '' && !password_verify((string)($b['password'] ?? ''), $row['password_hash'])) fail('bad_password', 422);
+        db()->prepare('DELETE FROM ' . t('users') . ' WHERE id = ?')->execute([$u['id']]);
+        set_auth_cookie('', time() - 3600);
+        send_json(['ok' => true]);
+
+    // ================================================================ classes
+
+    case 'cls.home':
+        // The classes of the account (as a teacher and as a student), its settings, and whether it may make classes
+        $u = reader();
+        sweep_files();
+        send_json(['ok' => true, 'classes' => home_of($u), 'prefs' => (object)profile_prefs(profile($u)), 'canCreate' => can_create($u)]);
+
+    case 'cls.todo':
+        // Every assignment of the classes not archived: for a student its state, for a teacher how many handed in
+        $u = reader();
+        send_json(['ok' => true, 'items' => todo_of($u)]);
+
+    case 'cls.prefs':
+        // Settings of SavClasses (emails, look): read by the app; "mail": false stops the emails of the classes
+        $u = writer();
+        profile($u);
+        $p = json_out((object)(is_array(body()['prefs'] ?? null) ? body()['prefs'] : []));
+        if (strlen($p) > 16000) fail('bad_request', 413);
+        q('UPDATE ' . t('cls_profiles') . ' SET prefs = ? WHERE user_id = ?', [$p, $u['id']]);
+        send_json(['ok' => true]);
+
+    case 'cls.create':
+        // {name, section, subject, room, descr, color}: a new class, with its code; who makes it is its first teacher
+        $u = writer();
+        if (!can_create($u)) fail('cls_create_closed', 403);
+        if ((int)q('SELECT COUNT(*) FROM ' . t('cls_classes') . ' WHERE owner_id = ?', [$u['id']])->fetchColumn() >= MAX_CLASSES) fail('cls_too_many', 409);
+        if ((int)q('SELECT COUNT(*) FROM ' . t('cls_members') . ' WHERE user_id = ?', [$u['id']])->fetchColumn() >= MAX_JOINED) fail('cls_too_many', 409);
+        $f = class_fields(body());
+        $cid = rid(12);
+        db()->beginTransaction();
+        q('INSERT INTO ' . t('cls_classes') . ' (cid, owner_id, name, section, subject, room, descr, color, code, tcode, joining, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?)',
+            [$cid, $u['id'], $f['name'], $f['section'], $f['subject'], $f['room'], $f['descr'], $f['color'], new_code(), new_code(), now_utc(), now_utc()]);
+        q('INSERT INTO ' . t('cls_members') . ' (class_id, user_id, role, joined_at) VALUES (?,?,\'teacher\',?)', [(int)db()->lastInsertId(), $u['id'], now_utc()]);
+        db()->commit();
+        profile($u);
+        send_json(['ok' => true, 'cid' => $cid]);
+
+    case 'cls.update':
+        // {cid, name, section, subject, room, descr, color}: its teachers
+        $u = writer();
+        [$c] = need_class($u, body()['cid'] ?? '', true, true);
+        $f = class_fields(body());
+        q('UPDATE ' . t('cls_classes') . ' SET name = ?, section = ?, subject = ?, room = ?, descr = ?, color = ?, updated_at = ? WHERE id = ?',
+            [$f['name'], $f['section'], $f['subject'], $f['room'], $f['descr'], $f['color'], now_utc(), $c['id']]);
+        send_json(['ok' => true]);
+
+    case 'cls.archive':
+        // {cid, on}: archived (read-only, out of the list) or back; only its owner
+        $u = writer();
+        [$c] = need_class($u, body()['cid'] ?? '', true);
+        if (!is_owner($c, $u['id'])) fail('cls_owner_only', 403);
+        q('UPDATE ' . t('cls_classes') . ' SET archived_at = ?, updated_at = ? WHERE id = ?', [!empty(body()['on']) ? now_utc() : null, now_utc(), $c['id']]);
+        send_json(['ok' => true]);
+
+    case 'cls.delete':
+        // {cid}: the class deleted for good, with everything in it (posts, work, grades); only its owner. The files in
+        // SavDrive stay with who uploaded them
+        $u = writer();
+        [$c] = need_class($u, body()['cid'] ?? '', true);
+        if (!is_owner($c, $u['id'])) fail('cls_owner_only', 403);
+        $files = q('SELECT * FROM ' . t('cls_files') . ' WHERE class_id = ?', [$c['id']])->fetchAll();
+        q('DELETE FROM ' . t('cls_classes') . ' WHERE id = ?', [$c['id']]);
+        foreach ($files as $f) if (empty($f['drive_uid'])) @unlink(file_path((string)$f['fid']));
+        send_json(['ok' => true]);
+
+    case 'cls.code':
+        // {cid, op: new|on|off|tnew}: a new code for the students (the old one stops working), that code switched on or
+        // off, or a new code for the teachers; its teachers
+        $u = writer();
+        [$c] = need_class($u, body()['cid'] ?? '', true, true);
+        $op = (string)(body()['op'] ?? '');
+        if ($op === 'new') q('UPDATE ' . t('cls_classes') . ' SET code = ?, updated_at = ? WHERE id = ?', [new_code(), now_utc(), $c['id']]);
+        elseif ($op === 'tnew') q('UPDATE ' . t('cls_classes') . ' SET tcode = ?, updated_at = ? WHERE id = ?', [new_code(), now_utc(), $c['id']]);
+        elseif ($op === 'on' || $op === 'off') q('UPDATE ' . t('cls_classes') . ' SET joining = ?, updated_at = ? WHERE id = ?', [$op === 'on' ? 1 : 0, now_utc(), $c['id']]);
+        else fail('bad_request', 422);
+        $c = class_row($c['cid']);
+        send_json(['ok' => true, 'code' => $c['code'], 'joining' => (bool)$c['joining'], 'tcode' => $c['tcode']]);
+
+    case 'cls.join':
+        // {code}: into the class, as a student with its code, as a teacher with its code for the teachers (a student of
+        // it becomes a teacher; anyone else stays as they are). Wrong codes are counted.
+        $u = writer();
+        if (too_many_attempts('cls_join', 20, 15)) fail('rate_limited', 429);
+        $code = strtolower(preg_replace('/[^a-z0-9]/i', '', s(body(), 'code', 20)) ?? '');
+        $c = $code !== '' ? q('SELECT * FROM ' . t('cls_classes') . ' WHERE code = ? OR tcode = ?', [$code, $code])->fetch() : null;
+        if (!$c) {
+            record_attempt('cls_join');
+            fail('cls_code', 404);
+        }
+        $as = hash_equals((string)$c['tcode'], $code) ? 'teacher' : 'student';
+        $now = role_in((int)$c['id'], $u['id']);
+        if ($now === 'teacher' || ($now === 'student' && $as === 'student')) send_json(['ok' => true, 'cid' => $c['cid'], 'already' => true]);
+        if ($c['archived_at']) fail('archived', 409);
+        if ($now === 'student') {
+            q('UPDATE ' . t('cls_members') . " SET role = 'teacher' WHERE class_id = ? AND user_id = ?", [$c['id'], $u['id']]);
+            send_json(['ok' => true, 'cid' => $c['cid'], 'role' => 'teacher']);
+        }
+        if ($as === 'student' && !$c['joining']) fail('cls_closed', 403);
+        if ((int)q('SELECT COUNT(*) FROM ' . t('cls_members') . ' WHERE class_id = ?', [$c['id']])->fetchColumn() >= MAX_MEMBERS) fail('cls_full', 409);
+        if ((int)q('SELECT COUNT(*) FROM ' . t('cls_members') . ' WHERE user_id = ?', [$u['id']])->fetchColumn() >= MAX_JOINED) fail('cls_too_many', 409);
+        q('INSERT IGNORE INTO ' . t('cls_members') . ' (class_id, user_id, role, joined_at) VALUES (?,?,?,?)', [$c['id'], $u['id'], $as, now_utc()]);
+        profile($u);
+        send_json(['ok' => true, 'cid' => $c['cid'], 'role' => $as]);
+
+    case 'cls.leave':
+        // {cid}: out of a class (its work stays for the teachers until the class is deleted). Its owner leaves only when
+        // another teacher is there: the class goes to the teacher who joined first
+        $u = writer();
+        [$c] = need_class($u, body()['cid'] ?? '');
+        if (is_owner($c, $u['id'])) {
+            $next = (int)q('SELECT user_id FROM ' . t('cls_members') . " WHERE class_id = ? AND role = 'teacher' AND user_id <> ? ORDER BY joined_at, user_id LIMIT 1", [$c['id'], $u['id']])->fetchColumn();
+            if (!$next) fail('cls_owner_stays', 409);
+            q('UPDATE ' . t('cls_classes') . ' SET owner_id = ?, updated_at = ? WHERE id = ?', [$next, now_utc(), $c['id']]);
+        }
+        q('DELETE FROM ' . t('cls_members') . ' WHERE class_id = ? AND user_id = ?', [$c['id'], $u['id']]);
+        send_json(['ok' => true]);
+
+    case 'cls.member':
+        // {cid, user, op: remove|teacher|student}: a person taken out of the class, or made teacher or student; its
+        // teachers do it to the students, only its owner to the other teachers; never to the owner
+        $u = writer();
+        [$c] = need_class($u, body()['cid'] ?? '', true, true);
+        $who = (int)(body()['user'] ?? 0);
+        $op = (string)(body()['op'] ?? '');
+        $role = role_in((int)$c['id'], $who);
+        if (!$role || $who === $u['id'] || is_owner($c, $who)) fail('forbidden', 403);
+        if ($role === 'teacher' && !is_owner($c, $u['id'])) fail('cls_owner_only', 403);
+        if ($op === 'remove') q('DELETE FROM ' . t('cls_members') . ' WHERE class_id = ? AND user_id = ?', [$c['id'], $who]);
+        elseif ($op === 'teacher' || $op === 'student') q('UPDATE ' . t('cls_members') . ' SET role = ? WHERE class_id = ? AND user_id = ?', [$op, $c['id'], $who]);
+        else fail('bad_request', 422);
+        send_json(['ok' => true]);
+
+    case 'cls.invite':
+        // {cid, email, role: teacher|student}: an account of SavOffice put in the class at once and told by email; any
+        // of its teachers, as with the codes (a student of it can be made teacher). Emails without an account are
+        // counted, as wrong codes
+        $u = writer();
+        [$c] = need_class($u, body()['cid'] ?? '', true, true);
+        $as = (string)(body()['role'] ?? 'student') === 'teacher' ? 'teacher' : 'student';
+        $email = mb_strtolower(s(body(), 'email', 190));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('email_invalid', 422);
+        if (too_many_attempts('cls_invite', 40, 15)) fail('rate_limited', 429);
+        $p = q('SELECT * FROM ' . t('users') . ' WHERE LOWER(email) = ?', [$email])->fetch();
+        if (!$p || $p['status'] !== 'active') {
+            record_attempt('cls_invite');
+            fail('cls_no_account', 404);
+        }
+        $now = role_in((int)$c['id'], (int)$p['id']);
+        if ($now === 'teacher' || $now === $as) send_json(['ok' => true, 'already' => true, 'name' => $p['name']]);
+        if ($now === 'student') q('UPDATE ' . t('cls_members') . " SET role = 'teacher' WHERE class_id = ? AND user_id = ?", [$c['id'], $p['id']]);
+        else {
+            if ((int)q('SELECT COUNT(*) FROM ' . t('cls_members') . ' WHERE class_id = ?', [$c['id']])->fetchColumn() >= MAX_MEMBERS) fail('cls_full', 409);
+            if ((int)q('SELECT COUNT(*) FROM ' . t('cls_members') . ' WHERE user_id = ?', [$p['id']])->fetchColumn() >= MAX_JOINED) fail('cls_too_many_other', 409);
+            q('INSERT IGNORE INTO ' . t('cls_members') . ' (class_id, user_id, role, joined_at) VALUES (?,?,?,?)', [$c['id'], $p['id'], $as, now_utc()]);
+        }
+        notify_added($c, $p, $u, $as);
+        send_json(['ok' => true, 'name' => $p['name']]);
+
+    case 'cls.owner':
+        // {cid, user}: the class handed to another of its teachers (only its owner): they can then archive or delete it
+        $u = writer();
+        [$c] = need_class($u, body()['cid'] ?? '', true, true);
+        if (!is_owner($c, $u['id'])) fail('cls_owner_only', 403);
+        $who = (int)(body()['user'] ?? 0);
+        if ($who === $u['id'] || role_in((int)$c['id'], $who) !== 'teacher') fail('forbidden', 403);
+        q('UPDATE ' . t('cls_classes') . ' SET owner_id = ?, updated_at = ? WHERE id = ?', [$who, now_utc(), $c['id']]);
+        send_json(['ok' => true]);
+
+    case 'cls.get':
+        // ?cid=: the class, its people, its posts (announcements, assignments, materials) with their files and comments
+        $u = reader();
+        [$c, $role] = need_class($u, $_GET['cid'] ?? '');
+        send_json(['ok' => true] + class_page($u, $c, $role));
+
+    case 'cls.grades':
+        // ?cid=: the register of the class (its teachers)
+        $u = reader();
+        [$c] = need_class($u, $_GET['cid'] ?? '', true);
+        send_json(['ok' => true, 'class' => out_class($c, 'teacher')] + grades_page($c));
+
+    // ================================================================ posts and comments
+
+    case 'cls.post':
+        // {cid, pid?, kind: post|work|material, title, body, topic, links, files, due, points, notify}: a new post (no pid)
+        // or a change of one (its kind stays); only the teachers. notify: an email to the students (new posts only)
+        $u = writer();
+        $b = body();
+        $pid = id_of($b['pid'] ?? '');
+        if ($pid !== '') [$p, $c] = need_post($u, $pid, true, true);
+        else [$c] = need_class($u, $b['cid'] ?? '', true, true);
+        $kind = $pid !== '' ? $p['kind'] : (string)($b['kind'] ?? 'post');
+        if (!in_array($kind, ['post', 'work', 'material'], true)) fail('bad_request', 422);
+        $title = s($b, 'title', 200);
+        $text = multiline($b, 'body', 60000);
+        if ($kind !== 'post' && $title === '') fail('cls_title', 422);
+        if ($kind === 'post' && $text === '' && empty($b['links']) && empty($b['files'])) fail('cls_empty', 422);
+        $due = $kind === 'work' ? utc_of($b['due'] ?? null) : null;
+        $points = $kind === 'work' && isset($b['points']) && $b['points'] !== '' && $b['points'] !== null ? max(1, min(1000, (int)$b['points'])) : null;
+        $links = json_out(links_of($b['links'] ?? []));
+        $topic = $kind === 'post' ? '' : s($b, 'topic', 80);
+        if ($pid === '') {
+            if ((int)q('SELECT COUNT(*) FROM ' . t('cls_posts') . ' WHERE class_id = ?', [$c['id']])->fetchColumn() >= MAX_POSTS) fail('cls_posts_full', 409);
+            $pid = rid(12);
+            q('INSERT INTO ' . t('cls_posts') . ' (pid, class_id, author_id, kind, title, body, topic, links, due_at, points, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+                [$pid, $c['id'], $u['id'], $kind, $title, $text, $topic, $links, $due, $points, now_utc(), now_utc()]);
+            $new = true;
+        } else {
+            q('UPDATE ' . t('cls_posts') . ' SET title = ?, body = ?, topic = ?, links = ?, due_at = ?, points = ?, updated_at = ? WHERE id = ?', [$title, $text, $topic, $links, $due, $points, now_utc(), $p['id']]);
+            $new = false;
+        }
+        $p = q('SELECT * FROM ' . t('cls_posts') . ' WHERE pid = ?', [$pid])->fetch();
+        if (array_key_exists('files', $b)) keep_files((int)$c['id'], $u['id'], 'post_id', (int)$p['id'], $b['files']);
+        if ($new && !empty($b['notify'])) notify_post($c, $p, $u);
+        send_json(['ok' => true, 'pid' => $pid]);
+
+    case 'cls.post.delete':
+        // {pid}: a post deleted, with its comments and the work handed in on it (its teachers); the files in SavDrive stay
+        // with who uploaded them
+        $u = writer();
+        [$p, $c] = need_post($u, body()['pid'] ?? '', true, true);
+        $files = q('SELECT f.* FROM ' . t('cls_files') . ' f LEFT JOIN ' . t('cls_submissions') . ' s ON s.id = f.sub_id WHERE f.post_id = ? OR s.post_id = ?', [$p['id'], $p['id']])->fetchAll();
+        q('DELETE FROM ' . t('cls_posts') . ' WHERE id = ?', [$p['id']]);
+        foreach ($files as $f) if (empty($f['drive_uid'])) @unlink(file_path((string)$f['fid']));
+        send_json(['ok' => true]);
+
+    case 'cls.pin':
+        // {pid, on}: on top of the stream, or not (its teachers)
+        $u = writer();
+        [$p] = need_post($u, body()['pid'] ?? '', true, true);
+        q('UPDATE ' . t('cls_posts') . ' SET pinned = ? WHERE id = ?', [!empty(body()['on']) ? 1 : 0, $p['id']]);
+        send_json(['ok' => true]);
+
+    case 'cls.comment':
+        // {pid, body, private, student}: a comment under a post. private: on an assignment, only between a student and the
+        // teachers (a student writes about their own work; a teacher names the student)
+        $u = writer();
+        $b = body();
+        [$p, $c, $role] = need_post($u, $b['pid'] ?? '', false, true);
+        $text = multiline($b, 'body', 4000);
+        if ($text === '') fail('cls_empty', 422);
+        $for = null;
+        if (!empty($b['private'])) {
+            if ($p['kind'] !== 'work') fail('bad_request', 422);
+            $for = $role === 'teacher' ? (int)($b['student'] ?? 0) : $u['id'];
+            if (role_in((int)$c['id'], $for) !== 'student') fail('bad_request', 422);
+        }
+        if ((int)q('SELECT COUNT(*) FROM ' . t('cls_comments') . ' WHERE post_id = ?', [$p['id']])->fetchColumn() >= 5000) fail('cls_posts_full', 409);
+        q('INSERT INTO ' . t('cls_comments') . ' (post_id, author_id, private_for, body, created_at) VALUES (?,?,?,?,?)', [$p['id'], $u['id'], $for, $text, now_utc()]);
+        $k = q('SELECT k.*, u.name AS author_name FROM ' . t('cls_comments') . ' k JOIN ' . t('users') . ' u ON u.id = k.author_id WHERE k.id = ?', [(int)db()->lastInsertId()])->fetch();
+        send_json(['ok' => true, 'comment' => out_comment($k, $u, $role) + ['for' => $for]]);
+
+    case 'cls.comment.delete':
+        // {id}: a comment taken away by who wrote it or by a teacher of the class
+        $u = writer();
+        $k = q('SELECT k.*, p.pid FROM ' . t('cls_comments') . ' k JOIN ' . t('cls_posts') . ' p ON p.id = k.post_id WHERE k.id = ?', [(int)(body()['id'] ?? 0)])->fetch();
+        if (!$k) fail('not_found', 404);
+        [, , $role] = need_post($u, $k['pid'], false, true);
+        if ((int)$k['author_id'] !== $u['id'] && $role !== 'teacher') fail('forbidden', 403);
+        q('DELETE FROM ' . t('cls_comments') . ' WHERE id = ?', [$k['id']]);
+        send_json(['ok' => true]);
+
+    // ================================================================ work
+
+    case 'cls.work':
+        // ?pid=: an assignment, with the work of every student (a teacher) or one's own (a student)
+        $u = reader();
+        [$p, $c, $role] = need_post($u, $_GET['pid'] ?? '');
+        if ($p['kind'] !== 'work') fail('not_found', 404);
+        send_json(['ok' => true] + work_page($u, $p, $c, $role));
+
+    case 'cls.submit':
+        // {pid, text, links, files, op: save|hand|unhand}: the work of a student, kept (save), handed in (hand: it cannot be
+        // changed until it is taken back) or taken back (unhand: possible until it is returned... and after, to hand it again)
+        $u = writer();
+        $b = body();
+        [$p, $c, $role] = need_post($u, $b['pid'] ?? '', false, true);
+        if ($role !== 'student' || $p['kind'] !== 'work') fail('forbidden', 403);
+        $op = (string)($b['op'] ?? 'save');
+        $s = sub_make((int)$p['id'], $u['id']);
+        if ($op === 'unhand') {
+            q('UPDATE ' . t('cls_submissions') . ' SET state = \'draft\', handed_at = NULL, updated_at = ? WHERE id = ?', [now_utc(), $s['id']]);
+        } else {
+            if ($s['state'] === 'handed_in') fail('cls_handed', 409);
+            q('UPDATE ' . t('cls_submissions') . ' SET text = ?, links = ?, updated_at = ? WHERE id = ?', [multiline($b, 'text', 60000), json_out(links_of($b['links'] ?? [])), now_utc(), $s['id']]);
+            if (array_key_exists('files', $b)) keep_files((int)$c['id'], $u['id'], 'sub_id', (int)$s['id'], $b['files']);
+            if ($op === 'hand') q('UPDATE ' . t('cls_submissions') . ' SET state = \'handed_in\', handed_at = ?, updated_at = ? WHERE id = ?', [now_utc(), now_utc(), $s['id']]);
+        }
+        $s = for_student(sub_row((int)$p['id'], $u['id']));
+        send_json(['ok' => true, 'mine' => out_sub($s, $p, files_by('sub_id', [(int)$s['id']])[(int)$s['id']] ?? [])]);
+
+    case 'cls.grade':
+        // {pid, student, grade, feedback, ret}: the grade (null: none) and a comment for a student; ret: returned to them now
+        // (they see the grade from then on, and receive an email). Its teachers.
+        $u = writer();
+        $b = body();
+        [$p, $c] = need_post($u, $b['pid'] ?? '', true, true);
+        if ($p['kind'] !== 'work') fail('bad_request', 422);
+        $who = (int)($b['student'] ?? 0);
+        if (role_in((int)$c['id'], $who) !== 'student') fail('not_found', 404);
+        $grade = null;
+        if (isset($b['grade']) && $b['grade'] !== '' && $b['grade'] !== null) {
+            if (!is_numeric($b['grade'])) fail('cls_grade', 422);
+            $grade = round((float)$b['grade'], 2);
+            if ($grade < 0 || ($p['points'] !== null && $grade > (int)$p['points']) || $grade > 100000) fail('cls_grade', 422);
+        }
+        $s = sub_make((int)$p['id'], $who);
+        $ret = !empty($b['ret']);
+        q('UPDATE ' . t('cls_submissions') . ' SET grade = ?, feedback = ?, state = IF(?, \'returned\', state), returned_at = IF(?, ?, returned_at), updated_at = ? WHERE id = ?',
+            [$grade, multiline($b, 'feedback', 8000), $ret ? 1 : 0, $ret ? 1 : 0, now_utc(), now_utc(), $s['id']]);
+        if ($ret) {
+            $st = user_row($who);
+            $url = app_url() . '#/w/' . $p['pid'];
+            class_mail([$st], function (array $T) use ($c, $p, $u, $grade, $url) {
+                $vars = ['class' => $c['name'], 'title' => $p['title'], 'by' => $u['name']];
+                $g = $grade === null ? '' : fill($T['back_grade'], ['grade' => rtrim(rtrim(number_format($grade, 2, '.', ''), '0'), '.') . ($p['points'] !== null ? '/' . (int)$p['points'] : '')]);
+                return [fill($T['back_subject'], $vars), $T['back_title'], [fill($T['back_body'], $vars), $g], $url, $T['back_button']];
+            });
+        }
+        $s = sub_row((int)$p['id'], $who);
+        send_json(['ok' => true, 'sub' => out_sub($s, $p, files_by('sub_id', [(int)$s['id']])[(int)$s['id']] ?? [])]);
+
+    // ================================================================ files
+
+    case 'cls.file.put':
+        // ?cid=&name=: the bytes of one file as the body of the request (at most FILE_MAX), into the SavDrive of who sends
+        // it (My drive › SavClasses › <class>, lib/drive.php; without SavDrive, the folder of the app): loose until a post
+        // or a piece of work takes it (cls.post, cls.submit with its fid). Any member of a class not archived.
+        $u = writer();
+        [$c] = need_class($u, $_GET['cid'] ?? '', false, true);
+        $len = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
+        if ($len <= 0) fail('bad_request', 422);
+        if ($len > FILE_MAX) fail('cls_file_big', 413);
+        if (class_bytes((int)$c['id']) + $len > CLASS_SPACE) fail('cls_space', 409);
+        $name = trim(preg_replace('/[\x00-\x1F\x7F\/\\\\]/u', '', (string)($_GET['name'] ?? '')) ?? '');
+        $name = mb_substr($name !== '' ? $name : 'file', 0, 200);
+        $type = strtolower((string)($_SERVER['CONTENT_TYPE'] ?? ''));
+        $type = preg_match('#^[a-z0-9.+-]+/[a-z0-9.+-]+#', $type, $m) ? substr($m[0], 0, 120) : 'application/octet-stream';
+        if (drive_ready()) drive_check($u, $len); // the space of SavOffice, before anything is written
+        $fid = bin2hex(random_bytes(16));
+        $path = file_dir($fid) . '/' . $fid . '.bin';
+        $in = fopen('php://input', 'rb');
+        $out = fopen($path, 'xb');
+        if (!$in || !$out) throw new RuntimeException('file cannot be written');
+        $n = stream_copy_to_stream($in, $out, FILE_MAX + 1);
+        fclose($in);
+        fclose($out);
+        if ($n === false || $n <= 0 || $n > FILE_MAX) {
+            @unlink($path);
+            fail($n > FILE_MAX ? 'cls_file_big' : 'bad_request', $n > FILE_MAX ? 413 : 422);
+        }
+        $drive = null;
+        if (drive_ready()) {
+            try {
+                $drive = drive_store($u, $c, $path, $name, $type, $n);
+            } catch (Throwable $e) {
+                @unlink($path);
+                throw $e;
+            }
+        }
+        q('INSERT INTO ' . t('cls_files') . ' (fid, class_id, owner_id, name, type, bytes, drive_uid, created_at) VALUES (?,?,?,?,?,?,?,?)', [$fid, $c['id'], $u['id'], $name, $type, $n, $drive, now_utc()]);
+        send_json(['ok' => true, 'file' => ['fid' => $fid, 'name' => $name, 'type' => $type, 'bytes' => $n, 'drive' => $drive !== null]]);
+
+    case 'cls.file':
+        // ?f=<fid>[&dl=1]: the bytes of a file, to who may see it (lib/classes.php may_read_file)
+        $u = reader();
+        $fid = (string)($_GET['f'] ?? '');
+        $f = preg_match('/^[a-f0-9]{32}$/', $fid) ? q('SELECT * FROM ' . t('cls_files') . ' WHERE fid = ?', [$fid])->fetch() : null;
+        if (!$f || !may_read_file($f, $u)) fail('not_found', 404);
+        send_file($f, !empty($_GET['dl']));
+
+    default:
+        fail('not_found', 404);
+}

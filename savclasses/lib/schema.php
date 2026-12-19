@@ -1,0 +1,161 @@
+<?php
+/**
+ * SavClasses — its tables, next to the ones of SavSchedules (same prefix, "sch_cls_…"): the accounts are the users of
+ * SavSchedules. Every statement is idempotent: the API creates the tables by itself the first time it answers.
+ *
+ * cls_profiles     one per account that opened SavClasses: its settings (prefs: the emails it wants, the look…)
+ * cls_classes      a class: cid (its address), owner_id (who made it, or the teacher it was handed to; NULL once that
+ *                  account is gone: then the teacher who joined first is the owner), name, section, subject, room,
+ *                  descr, color, code (for the students to join: 7 letters and digits, unique) and joining (that code
+ *                  works), tcode (for the teachers to join, always working until a new one is made), archived_at
+ *                  (archived: read-only, out of the list)
+ * cls_members      who is in a class and as what: teacher (as many as needed) or student
+ * cls_posts        what the teachers write in a class: an announcement (post), an assignment (work) or a material.
+ *                  title, body, topic, links (JSON), due_at (UTC, assignments), points (assignments: the highest grade, or
+ *                  NULL when it has no grade), pinned
+ * cls_comments     a comment under a post, by a teacher or a student; private_for: the student of a private comment on
+ *                  an assignment (seen only by that student and the teachers)
+ * cls_submissions  the work of a student on an assignment: text, links (JSON), state (draft → handed_in → returned),
+ *                  handed_at, grade, feedback, returned_at
+ * cls_files        a file attached to a post or to a piece of work: drive_uid, a file of the SavDrive of owner_id
+ *                  (lib/drive.php), or, without SavDrive, kept in the folder of the app (<storage>/<2 letters>/<fid>.bin).
+ *                  Uploaded first (post_id and sub_id NULL), then taken by the post or the work when it is saved; a file
+ *                  left loose for LOOSE_HOURS goes (to the trash of SavDrive)
+ * cls_folders      the folder of SavDrive of each person for each class (My drive › SavClasses › <class>)
+ *
+ * Deleting an account takes away its memberships, its work and its comments; the classes it made stay with their other
+ * teachers (a class left with no teacher is deleted by the daily sweep); the posts it wrote stay, under the name of the
+ * class. The files in SavDrive are the ones of their owners and stay with them.
+ */
+
+declare(strict_types=1);
+
+function cls_schema_statements(string $p): array
+{
+    $e = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    return [
+        "CREATE TABLE IF NOT EXISTS `{$p}cls_profiles` (
+            `user_id` INT UNSIGNED NOT NULL PRIMARY KEY,
+            `prefs` TEXT NULL,
+            `created_at` DATETIME NOT NULL,
+            CONSTRAINT `fk_{$p}clspr_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}cls_classes` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `cid` VARCHAR(16) CHARACTER SET ascii NOT NULL,
+            `owner_id` INT UNSIGNED NULL,
+            `name` VARCHAR(120) NOT NULL,
+            `section` VARCHAR(80) NOT NULL DEFAULT '',
+            `subject` VARCHAR(80) NOT NULL DEFAULT '',
+            `room` VARCHAR(80) NOT NULL DEFAULT '',
+            `descr` TEXT NULL,
+            `color` CHAR(7) CHARACTER SET ascii NOT NULL DEFAULT '#7d5536',
+            `code` VARCHAR(10) CHARACTER SET ascii NOT NULL,
+            `tcode` VARCHAR(10) CHARACTER SET ascii NOT NULL,
+            `joining` TINYINT(1) NOT NULL DEFAULT 1,
+            `created_at` DATETIME NOT NULL,
+            `updated_at` DATETIME NOT NULL,
+            `archived_at` DATETIME NULL,
+            UNIQUE KEY `ux_cid` (`cid`),
+            UNIQUE KEY `ux_code` (`code`),
+            UNIQUE KEY `ux_tcode` (`tcode`),
+            KEY `ix_owner` (`owner_id`),
+            CONSTRAINT `fk_{$p}clsc_owner` FOREIGN KEY (`owner_id`) REFERENCES `{$p}users` (`id`) ON DELETE SET NULL
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}cls_members` (
+            `class_id` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `role` ENUM('teacher','student') NOT NULL DEFAULT 'student',
+            `joined_at` DATETIME NOT NULL,
+            PRIMARY KEY (`class_id`, `user_id`),
+            KEY `ix_user` (`user_id`),
+            CONSTRAINT `fk_{$p}clsm_class` FOREIGN KEY (`class_id`) REFERENCES `{$p}cls_classes` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clsm_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}cls_posts` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `pid` VARCHAR(16) CHARACTER SET ascii NOT NULL,
+            `class_id` INT UNSIGNED NOT NULL,
+            `author_id` INT UNSIGNED NULL,
+            `kind` ENUM('post','work','material') NOT NULL DEFAULT 'post',
+            `title` VARCHAR(200) NOT NULL DEFAULT '',
+            `body` MEDIUMTEXT NULL,
+            `topic` VARCHAR(80) NOT NULL DEFAULT '',
+            `links` TEXT NULL,
+            `due_at` DATETIME NULL,
+            `points` SMALLINT UNSIGNED NULL,
+            `pinned` TINYINT(1) NOT NULL DEFAULT 0,
+            `created_at` DATETIME NOT NULL,
+            `updated_at` DATETIME NOT NULL,
+            UNIQUE KEY `ux_pid` (`pid`),
+            KEY `ix_class` (`class_id`, `created_at`),
+            KEY `ix_due` (`due_at`),
+            CONSTRAINT `fk_{$p}clsp_class` FOREIGN KEY (`class_id`) REFERENCES `{$p}cls_classes` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clsp_author` FOREIGN KEY (`author_id`) REFERENCES `{$p}users` (`id`) ON DELETE SET NULL
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}cls_comments` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `post_id` INT UNSIGNED NOT NULL,
+            `author_id` INT UNSIGNED NOT NULL,
+            `private_for` INT UNSIGNED NULL,
+            `body` TEXT NOT NULL,
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_post` (`post_id`, `created_at`),
+            CONSTRAINT `fk_{$p}clsk_post` FOREIGN KEY (`post_id`) REFERENCES `{$p}cls_posts` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clsk_author` FOREIGN KEY (`author_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clsk_for` FOREIGN KEY (`private_for`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}cls_submissions` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `post_id` INT UNSIGNED NOT NULL,
+            `student_id` INT UNSIGNED NOT NULL,
+            `text` MEDIUMTEXT NULL,
+            `links` TEXT NULL,
+            `state` ENUM('draft','handed_in','returned') NOT NULL DEFAULT 'draft',
+            `handed_at` DATETIME NULL,
+            `grade` DECIMAL(7,2) NULL,
+            `feedback` TEXT NULL,
+            `returned_at` DATETIME NULL,
+            `updated_at` DATETIME NOT NULL,
+            UNIQUE KEY `ux_post_student` (`post_id`, `student_id`),
+            KEY `ix_student` (`student_id`),
+            CONSTRAINT `fk_{$p}clss_post` FOREIGN KEY (`post_id`) REFERENCES `{$p}cls_posts` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clss_student` FOREIGN KEY (`student_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}cls_files` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `fid` CHAR(32) CHARACTER SET ascii NOT NULL,
+            `class_id` INT UNSIGNED NOT NULL,
+            `owner_id` INT UNSIGNED NOT NULL,
+            `post_id` INT UNSIGNED NULL,
+            `sub_id` INT UNSIGNED NULL,
+            `name` VARCHAR(200) NOT NULL,
+            `type` VARCHAR(120) CHARACTER SET ascii NOT NULL DEFAULT 'application/octet-stream',
+            `bytes` INT UNSIGNED NOT NULL,
+            `drive_uid` CHAR(16) CHARACTER SET ascii NULL,
+            `created_at` DATETIME NOT NULL,
+            UNIQUE KEY `ux_fid` (`fid`),
+            KEY `ix_class` (`class_id`),
+            KEY `ix_post` (`post_id`),
+            KEY `ix_sub` (`sub_id`),
+            CONSTRAINT `fk_{$p}clsf_class` FOREIGN KEY (`class_id`) REFERENCES `{$p}cls_classes` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clsf_owner` FOREIGN KEY (`owner_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clsf_post` FOREIGN KEY (`post_id`) REFERENCES `{$p}cls_posts` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clsf_sub` FOREIGN KEY (`sub_id`) REFERENCES `{$p}cls_submissions` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}cls_folders` (
+            `class_id` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `folder_uid` CHAR(16) CHARACTER SET ascii NOT NULL,
+            PRIMARY KEY (`class_id`, `user_id`),
+            CONSTRAINT `fk_{$p}clsfo_class` FOREIGN KEY (`class_id`) REFERENCES `{$p}cls_classes` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clsfo_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+    ];
+}
+
+function install_cls_schema(PDO $pdo, string $prefix): void
+{
+    foreach (cls_schema_statements($prefix) as $sql) $pdo->exec($sql);
+    $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('cls_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)CLS_SCHEMA_VERSION]);
+}

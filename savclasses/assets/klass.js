@@ -1,0 +1,190 @@
+/**
+ * A class (#/c/<cid>[/work|/people|/grades]): the banner in its colour (name, section, the code for the teachers) and
+ * four tabs, as in the classrooms people know:
+ *   Stream    the announcements (and a line for every assignment or material) with their comments; the teachers write
+ *   Classwork the assignments and materials by topic; for a student the state of each assignment
+ *   People    the teachers (as many as needed) and the students; the teachers invite (a code and a link for each, or an
+ *             email) and manage; the owner also changes the other teachers and can hand the class on
+ *   Grades    the register (teachers only): every student against every assignment, and a CSV
+ */
+import { btn, confirm, copyText, dialog, dropBtn, empty, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
+import { getLang, moment, t, when } from './i18n.js';
+import { S, api, download, loadHome, size } from './store.js';
+import { commands, go } from './account.js';
+import { frame, kindIcon, who } from './shell.js';
+import { attList, comments, meta, postDialog } from './post.js';
+import { classDialog } from './home.js';
+
+const STATE = { draft: ['state_todo', 'neutral'], handed_in: ['state_handed', 'success'], returned: ['state_returned', 'primary'] };
+/** The state of a student's work as a badge: to do, missing (late), handed in, returned (with the grade). */
+export function stateBadge(m, points) {
+  if (!m) return null;
+  if (m.state === 'returned' && m.grade !== null && m.grade !== undefined) return h('sav-badge', { variant: 'primary', appearance: 'soft', pill: true }, points ? `${fmtNum(m.grade)}/${points}` : fmtNum(m.grade));
+  if (m.state === 'draft' && m.late) return h('sav-badge', { variant: 'danger', appearance: 'soft', pill: true }, t('state_missing'));
+  const [k, v] = STATE[m.state] || STATE.draft;
+  return h('sav-badge', { variant: v, appearance: 'soft', pill: true }, t(k) + (m.late && m.state !== 'draft' ? ' · ' + t('late') : ''));
+}
+export const fmtNum = (n) => (n === null || n === undefined ? '' : Number(n).toLocaleString(getLang(), { maximumFractionDigits: 2 }));
+
+export async function classScreen(root, cid, tab) {
+  const r = await api('cls.get', null, { cid });
+  const c = r.class, teacher = c.role === 'teacher', ro = !!c.archived;
+  const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
+  const write = (kind, post = null) => postDialog(c, kind, post, r.topics, () => reload());
+
+  // ---------------------------------------------------------------- the banner
+  const sub = [c.section, c.subject, c.room ? t('room_n', { room: c.room }) : ''].filter(Boolean).join(' · ');
+  const joinUrl = (code = c.code) => new URL('#/join/' + code, location.href.split('#')[0]).href;
+  const teachers = r.people.filter((p) => p.role === 'teacher').sort((a, b) => (b.id === c.ownerId) - (a.id === c.ownerId)), // the owner first
+     students = r.people.filter((p) => p.role === 'student');
+  const codeBox = teacher && !ro ? h('div.ccode', h('small', t('class_code')), h('div.prow', h('b.mono', c.joining ? c.code : '—'),
+    dropBtn('more-vertical', t('code_menu'), () => [
+      c.joining ? ['copy', t('copy_code'), () => copyText(c.code)] : null,
+      c.joining ? ['link', t('copy_link'), () => copyText(joinUrl(), t('link_copied'))] : null,
+      ['refresh-cw', t('new_code'), async () => { if (!(await confirm(t('new_code_q'), t('new_code_t'), t('new_code'), false))) return; await api('cls.code', { cid, op: 'new' }); reload(); }],
+      [c.joining ? 'lock' : 'lock-open', t(c.joining ? 'code_off' : 'code_on'), async () => { await api('cls.code', { cid, op: c.joining ? 'off' : 'on' }); reload(); }],
+    ], { placement: 'bottom-end', caret: false }))) : null;
+  const classMenu = dropBtn('settings', t('class_settings'), () => [
+    teacher && !ro ? ['pencil', t('edit_class'), () => classDialog(c)] : null,
+    c.mine ? [c.archived ? 'archive-restore' : 'archive', t(c.archived ? 'unarchive' : 'archive'), async () => { if (!c.archived && !(await confirm(t('archive_q'), t('archive_t'), t('archive'), false))) return; await api('cls.archive', { cid, on: !c.archived }); await loadHome(); reload(); }] : null,
+    !c.mine || teachers.length > 1 ? ['log-out', t('leave_class'), async () => { if (!(await confirm(t('leave_q'), t(c.mine ? 'leave_owner_t' : 'leave_t'), t('leave_class')))) return; await api('cls.leave', { cid }); await loadHome(); go('#/'); }, { danger: true }] : null,
+    c.mine ? '-' : null,
+    c.mine ? ['trash-2', t('delete_class'), () => deleteClass(c), { danger: true }] : null,
+  ], { placement: 'bottom-end', appearance: 'ghost', caret: false });
+  const banner = h('div.cbanner', { style: `--c:${c.color}` }, h('div.cbt', h('h1', c.name), sub ? h('p', sub) : null, c.archived ? h('sav-badge', { variant: 'neutral', appearance: 'solid', pill: true }, t('archived')) : null), h('span.spacer'), codeBox, h('div.cbm', classMenu));
+
+  // ---------------------------------------------------------------- stream
+  const works = r.posts.filter((p) => p.kind === 'work');
+  const upcoming = works.filter((p) => p.due && Date.parse(p.due) > Date.now() - 86400000 && (teacher || p.mine?.state === 'draft')).sort((a, b) => Date.parse(a.due) - Date.parse(b.due)).slice(0, 5);
+  const upBox = h('sav-card.upc', { appearance: 'outlined' }, h('b', t('upcoming')), upcoming.length ? h('ul', upcoming.map((p) => h('li', h('small.muted', moment(p.due)), h('a', { href: '#/w/' + p.pid }, p.title)))) : h('p.muted.small', t('no_upcoming')), h('a.small', { href: `#/c/${cid}/work` }, t('see_all')));
+  const postCard = (p) => {
+    const actions = teacher && !ro ? dropBtn('more-vertical', t('more'), [
+      p.kind === 'post' ? [p.pinned ? 'pin-off' : 'pin', t(p.pinned ? 'unpin' : 'pin'), async () => { await api('cls.pin', { pid: p.pid, on: !p.pinned }); reload(); }] : null,
+      ['pencil', t('edit'), () => write(p.kind, p)],
+      ['trash-2', t('delete'), () => deletePost(p, reload), { danger: true }],
+    ], { placement: 'bottom-end', caret: false }) : null;
+    if (p.kind !== 'post') {
+      // an assignment or a material: one line in the stream, the whole of it on its own page (or in Classwork)
+      const to = p.kind === 'work' ? '#/w/' + p.pid : `#/c/${cid}/work`;
+      return h('sav-card.pline', { appearance: 'outlined' }, h('a.plink', { href: to }, h('span.pic', { class: p.kind }, kindIcon(p.kind)), h('span.ptx', h('b', t(p.kind === 'work' ? 'posted_work' : 'posted_mat', { who: p.by || t('teacher'), title: p.title })), h('small.muted', when(p.created)))), !teacher && p.kind === 'work' ? stateBadge(p.mine, p.points) : null, actions);
+    }
+    return h('sav-card.pcard', { appearance: 'outlined', class: p.pinned ? 'pinned' : '' },
+      h('div.phead', who({ name: p.by || t('teacher') }, 36), h('div.ptx', h('b', p.by || t('teacher')), h('small.muted', when(p.created), p.pinned ? [' · ', icon('pin'), ' ', t('pinned')] : null)), h('span.spacer'), actions),
+      p.body ? h('div.pbody', p.body) : null, attList(p.files, p.links), comments(p.pid, p.comments, { readOnly: ro }));
+  };
+  const composer = teacher && !ro ? h('sav-card.compose', { appearance: 'outlined', interactive: true, role: 'button', tabindex: 0, onclick: () => write('post'), onkeydown: (e) => { if (e.key === 'Enter') write('post'); } }, who(S.user, 36), h('span.muted', t('ann_prompt'))) : null;
+  const streamPosts = r.posts.slice().sort((a, b) => (b.pinned - a.pinned) || Date.parse(b.created) - Date.parse(a.created));
+  const stream = h('div.stream', h('aside.sside', upBox), h('div.sfeed', composer, streamPosts.length ? streamPosts.map(postCard) : empty('megaphone', t(teacher ? 'stream_empty_t' : 'stream_empty_s'), t(teacher ? 'stream_empty_tt' : 'stream_empty_st'))));
+
+  // ---------------------------------------------------------------- classwork
+  const items = r.posts.filter((p) => p.kind !== 'post');
+  const byTopic = new Map();
+  for (const p of items.slice().sort((a, b) => Date.parse(b.created) - Date.parse(a.created))) { const k = p.topic || ''; if (!byTopic.has(k)) byTopic.set(k, []); byTopic.get(k).push(p); }
+  const topicKeys = [...byTopic.keys()].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b));
+  const workRow = (p) => {
+    const counts = teacher && p.kind === 'work' && p.counts ? h('div.wcounts', h('span', h('b', String(p.counts.handed + p.counts.returned)), h('small', t('handed_short'))), h('span', h('b', String(Math.max(0, p.counts.students - p.counts.handed - p.counts.returned))), h('small', t('assigned_short')))) : null;
+    const open = p.kind === 'work' ? () => go('#/w/' + p.pid) : () => material(p);
+    return h('div.wrow', h('button.wmain', { type: 'button', onclick: open }, h('span.pic', { class: p.kind }, kindIcon(p.kind)), h('span.ptx', h('b', p.title), h('small.muted', p.kind === 'work' ? (p.due ? t('due_on', { when: moment(p.due) }) : t('no_due')) : t('posted_on', { when: when(p.created) })))),
+      counts, !teacher && p.kind === 'work' ? stateBadge(p.mine, p.points) : null,
+      teacher && !ro ? dropBtn('more-vertical', t('more'), [['pencil', t('edit'), () => write(p.kind, p)], ['trash-2', t('delete'), () => deletePost(p, reload), { danger: true }]], { placement: 'bottom-end', caret: false }) : null);
+  };
+  const material = (p) => {
+    const d = h('sav-dialog', { label: p.title, style: '--width:min(40rem, calc(100vw - 2rem))', 'sheet-on-mobile': true }, meta(p), p.body ? h('div.pbody', p.body) : null, attList(p.files, p.links), h('h3.csub', t('class_comments')), comments(p.pid, p.comments, { open: true, readOnly: ro }));
+    d.addEventListener('sav-after-hide', (e) => { if (e.target === d) d.remove(); });
+    document.body.append(d);
+    customElements.whenDefined('sav-dialog').then(() => d.show());
+  };
+  const create = teacher && !ro ? dropBtn('plus', t('create'), [['clipboard-list', t('assignment'), () => write('work')], ['book-open', t('material'), () => write('material')]], { text: true, appearance: 'solid', variant: 'primary', size: 'md' }) : null;
+  const classwork = h('div.cwork', create ? h('div.prow.cwtop', create) : null,
+    items.length ? topicKeys.map((k) => h('section.topic', h('h2', k || t('no_topic')), byTopic.get(k).map(workRow))) : empty('clipboard-list', t(teacher ? 'work_empty_t' : 'work_empty_s'), t(teacher ? 'work_empty_tt' : 'work_empty_st')));
+
+  // ---------------------------------------------------------------- people
+  const act = (label, ic, run, opt) => [ic, label, async () => { try { await run(); } catch (e) { fail(e); } }, opt];
+  const member = (p, op) => api('cls.member', { cid, user: p.id, op }).then(reload);
+  // a student: any teacher makes them teacher or takes them out; another teacher: only the owner (never the owner itself)
+  const menuOf = (p) => (p.role === 'student' ? [
+    act(t('make_teacher'), 'graduation-cap', async () => { if (await confirm(t('make_teacher_q'), t('make_teacher_t', { name: p.name }), t('make_teacher'), false)) await member(p, 'teacher'); }),
+    act(t('remove_person'), 'user-x', async () => { if (await confirm(t('remove_q', { name: p.name }), t('remove_t'), t('remove_person'))) await member(p, 'remove'); }, { danger: true }),
+  ] : c.mine ? [
+    act(t('make_owner'), 'crown', async () => { if (await confirm(t('make_owner_q', { name: p.name }), t('make_owner_t', { name: p.name }), t('make_owner'), false)) { await api('cls.owner', { cid, user: p.id }); reload(); } }),
+    act(t('make_student'), 'user', () => member(p, 'student')),
+    act(t('remove_person'), 'user-x', async () => { if (await confirm(t('remove_q', { name: p.name }), t('remove_teacher_t'), t('remove_person'))) await member(p, 'remove'); }, { danger: true }),
+  ] : null);
+  const personRow = (p) => {
+    const items = teacher && !ro && p.id !== c.ownerId && p.id !== S.user.id ? menuOf(p) : null;
+    return h('div.prs', who(p, 36), h('div.ptx', h('b', p.name, p.id === S.user.id ? h('small.muted', ' · ' + t('you')) : null, c.ownerId === p.id ? h('small.muted', ' · ' + t('owner')) : null), p.email ? h('small.muted', p.email) : null), h('span.spacer'),
+      items ? dropBtn('more-vertical', t('more'), items, { placement: 'bottom-end', caret: false }) : null);
+  };
+  /** An account of SavOffice put in the class by its email, as a teacher or a student (cls.invite: they get an email). */
+  const inviteDialog = (role) => {
+    const mail = h('sav-input', { type: 'email', label: t('invite_email_l'), autocomplete: 'off', autofocus: true });
+    dialog({ title: t(role === 'teacher' ? 'invite_teachers' : 'invite_title'), width: '28rem',
+      body: [h('p.muted', t(role === 'teacher' ? 'invite_email_tt' : 'invite_email_st')), mail],
+      actions: [{ label: t('cancel') }, { label: t('add'), icon: 'user-plus', primary: true, run: async () => {
+        const r2 = await api('cls.invite', { cid, email: String(mail.value || '').trim(), role });
+        toast(t(r2.already ? 'invite_already' : role === 'teacher' ? 'invite_done_t' : 'invite_done_s', { name: r2.name || '' }), 'success');
+        reload();
+      } }] });
+  };
+  const invite = teacher && !ro ? h('sav-card.invite', { appearance: 'outlined' }, h('div.prow.wrap', icon('user-plus'), h('div.ptx', h('b', t('invite_title')), h('small.muted', c.joining ? t('invite_t') : t('invite_off'))), h('span.spacer'),
+    c.joining ? [h('b.mono.bigcode', c.code), btn(t('copy_code'), { icon: 'copy', size: 'sm', onclick: () => copyText(c.code) }), btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(joinUrl(), t('link_copied')) })] : btn(t('code_on'), { icon: 'lock-open', size: 'sm', onclick: async () => { await api('cls.code', { cid, op: 'on' }); reload(); } }),
+    primary(t('invite_by_email'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog('student') }))) : null;
+  // the teachers join with a code of their own (never the one of the students), or are added by email
+  const inviteT = teacher && !ro ? h('sav-card.invite', { appearance: 'outlined' }, h('div.prow.wrap', icon('graduation-cap'), h('div.ptx', h('b', t('invite_teachers')), h('small.muted', t('invite_teachers_t'))), h('span.spacer'),
+    btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(joinUrl(c.tcode), t('link_copied')) }),
+    primary(t('invite_by_email'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog('teacher') }),
+    dropBtn('more-vertical', t('code_menu'), [['copy', t('copy_tcode'), () => copyText(c.tcode)], ['refresh-cw', t('new_tcode'), async () => { if (!(await confirm(t('new_tcode_q'), t('new_tcode_t'), t('new_tcode'), false))) return; await api('cls.code', { cid, op: 'tnew' }); reload(); }]], { placement: 'bottom-end', caret: false }))) : null;
+  const people = h('div.people',
+    h('section.psec2', h('h2', t('teachers'), h('small.muted', ' · ' + teachers.length)), inviteT, teachers.map(personRow)),
+    h('section.psec2', h('h2', t('students'), h('small.muted', ' · ' + students.length)), invite, students.length ? students.map(personRow) : h('p.muted', t(teacher ? 'no_students_t' : 'no_students'))));
+
+  // ---------------------------------------------------------------- grades (loaded when the tab opens)
+  const gradesBox = h('div.grades', h('div.wait.small', h('sav-spinner')));
+  let gradesLoaded = false;
+  const loadGrades = async () => { if (gradesLoaded) return; gradesLoaded = true; try { put(gradesBox, gradesTable(await api('cls.grades', null, { cid }), c)); } catch (e) { gradesLoaded = false; put(gradesBox, empty('cloud-off', t('err_server'))); fail(e); } };
+
+  const TABS = [['stream', 'megaphone', t('nav_stream'), stream], ['work', 'clipboard-list', t('nav_work'), classwork], ['people', 'users', t('nav_people'), people], teacher ? ['grades', 'table', t('nav_grades'), gradesBox] : null].filter(Boolean);
+  const active = TABS.some((x) => x[0] === tab) ? tab : 'stream';
+  const tabs = h('sav-tabs.ctabs', { active }, TABS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body)));
+  tabs.addEventListener('sav-tab-show', (e) => { const k = e.detail.name; history.replaceState(null, '', `#/c/${cid}` + (k === 'stream' ? '' : '/' + k)); if (k === 'grades') loadGrades(); });
+  if (active === 'grades') loadGrades();
+  frame(root, 'c:' + cid, banner, tabs);
+  document.title = c.name + ' – SavClasses';
+  commands(teacher && !ro ? [c.name, [['megaphone', t('new_ann'), () => write('post')], ['clipboard-list', t('new_work'), () => write('work')], ['book-open', t('new_mat'), () => write('material')], ['table', t('nav_grades'), `#/c/${cid}/grades`]]] : null);
+  return null;
+}
+
+async function deletePost(p, after) {
+  if (!(await confirm(t('del_post_q'), t(p.kind === 'work' ? 'del_work_t' : 'del_post_t'), t('delete')))) return;
+  await api('cls.post.delete', { pid: p.pid });
+  toast(t('deleted'), 'success');
+  after();
+}
+
+/** Deleting a class asks for its name, as it takes everything with it. */
+function deleteClass(c) {
+  const name = h('sav-input', { label: t('type_name', { name: c.name }), autocomplete: 'off' });
+  import('./ui.js').then(({ dialog }) => dialog({ title: t('delete_class'), width: '28rem', body: h('div.form', h('p', t('delete_class_t')), name),
+    actions: [{ label: t('cancel') }, { label: t('delete_forever'), danger: true, run: async () => { if (name.value.trim() !== c.name.trim()) throw Object.assign(new Error(), { code: 'name_mismatch' }); await api('cls.delete', { cid: c.cid }); await loadHome(); go('#/'); toast(t('deleted'), 'success'); } }] }));
+}
+
+/** The register: a row for each student, a column for each assignment; each cell opens that student's work. */
+function gradesTable(g, c) {
+  if (!g.works.length) return empty('table', t('grades_empty'), t('grades_empty_t'));
+  if (!g.students.length) return empty('users', t('no_students'), t('no_students_t'));
+  const avg = (s) => { const xs = g.works.filter((w) => w.points && s.cells[w.pid]?.grade !== null && s.cells[w.pid]?.grade !== undefined).map((w) => (s.cells[w.pid].grade / w.points) * 100); return xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null; };
+  const cell = (s, w) => {
+    const x = s.cells[w.pid];
+    const txt = x.grade !== null && x.grade !== undefined ? fmtNum(x.grade) : x.state === 'handed_in' ? t('state_handed') : x.late ? t('state_missing') : '';
+    return h('td', { class: 'gc ' + (x.grade !== null ? 'g' : x.state === 'handed_in' ? 'h' : x.late ? 'm' : '') }, h('a', { href: `#/w/${w.pid}/${s.student.id}`, title: `${s.student.name} · ${w.title}` }, txt || '—', x.grade !== null && !x.returned ? h('small', ' ' + t('draft_grade')) : null));
+  };
+  const csv = () => {
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [[t('student'), t('email'), ...g.works.map((w) => w.title + (w.points ? ` (/${w.points})` : '')), t('average')].map(q).join(',')];
+    for (const s of g.students) rows.push([s.student.name, s.student.email, ...g.works.map((w) => s.cells[w.pid].grade ?? ''), avg(s) ?? ''].map(q).join(','));
+    download(new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv' }), `${c.name.replace(/[\\/:*?"<>|]+/g, '-')} - ${t('nav_grades')}.csv`);
+  };
+  return h('div', h('div.prow.gtop', h('p.muted.small', t('grades_t')), h('span.spacer'), btn(t('export_csv'), { icon: 'download', size: 'sm', onclick: csv })),
+    h('div.gwrap', h('table.gtable', h('thead', h('tr', h('th.gs', t('student')), g.works.map((w) => h('th', h('a', { href: '#/w/' + w.pid, title: w.title }, w.title), h('small', w.due ? moment(w.due) : t('no_due')), h('small', w.points ? t('points_n', { n: w.points }) : t('no_grade')))), h('th', t('average')))),
+      h('tbody', g.students.map((s) => h('tr', h('th.gs', h('span.gsn', who(s.student, 26), h('span', s.student.name))), g.works.map((w) => cell(s, w)), h('td.gavg', avg(s) === null ? '—' : avg(s) + '%')))))));
+}
