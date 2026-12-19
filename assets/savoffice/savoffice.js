@@ -116,6 +116,7 @@
     ['savsplits', 'SavSplits', 'Spese condivise', 'Shared expenses'],
     ['savspreadsheets', 'SavSpreadsheets', 'Fogli di calcolo', 'Spreadsheets'],
     ['savtasks', 'SavTasks', 'Attività', 'Tasks'],
+    ['savtrackers', 'SavTrackers', 'Viaggi, ricette e altro', 'Trips, recipes and more'],
     ['savwhiteboard', 'SavWhiteboard', 'Lavagna', 'Whiteboard'],
   ];
   const GRIP = '<circle cx="12" cy="5" r="1"/><circle cx="19" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="19" cy="19" r="1"/><circle cx="5" cy="19" r="1"/>';
@@ -1697,7 +1698,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const APPS = [['savauthenticator', 'SavAuthenticator', 'Codici di verifica', 'Verification codes'], ['savbooks', 'SavBooks', 'Libri ed e-book', 'Books and e-books'], ['savcalendar', 'SavCalendar', 'Calendario', 'Calendar'], ['savcompresser', 'SavCompresser', 'Comprimi i file', 'Compress files'], ['savcontacts', 'SavContacts', 'Contatti', 'Contacts'], ['savconverter', 'SavConverter', 'Converti i file', 'Convert files'], ['savdiagrams', 'SavDiagrams', 'Diagrammi', 'Diagrams'], ['savdiary', 'SavDiary', 'Diario', 'Diary'], ['savdocuments', 'SavDocuments', 'Documenti', 'Documents'], ['savdrive', 'SavDrive', 'File e cartelle', 'Files and folders'],
     ['savforms', 'SavForms', 'Moduli e sondaggi', 'Forms and surveys'], ['savmail', 'SavMail', 'Posta', 'Email'], ['savnewsletters', 'SavNewsletters', 'Newsletter', 'Newsletters'], ['savnotes', 'SavNotebooks', 'Quaderni', 'Notebooks'],
     ['savpdfs', 'SavPdfs', 'PDF', 'PDFs'], ['savphotos', 'SavPhotos', 'Foto e video', 'Photos and videos'], ['savpodcasts', 'SavPodcasts', 'Podcast', 'Podcasts'], ['savpresentations', 'SavPresentations', 'Presentazioni', 'Presentations'],
-    ['savreads', 'SavReads', 'Da leggere e feed', 'Read later and feeds'], ['savschedules', 'SavSchedules', 'Sondaggi e posti', 'Polls and slots'], ['savsplits', 'SavSplits', 'Spese condivise', 'Shared expenses'], ['savspreadsheets', 'SavSpreadsheets', 'Fogli di calcolo', 'Spreadsheets'], ['savtasks', 'SavTasks', 'Attività', 'Tasks'], ['savwhiteboard', 'SavWhiteboard', 'Lavagna', 'Whiteboard']];
+    ['savreads', 'SavReads', 'Da leggere e feed', 'Read later and feeds'], ['savschedules', 'SavSchedules', 'Sondaggi e posti', 'Polls and slots'], ['savsplits', 'SavSplits', 'Spese condivise', 'Shared expenses'], ['savspreadsheets', 'SavSpreadsheets', 'Fogli di calcolo', 'Spreadsheets'], ['savtasks', 'SavTasks', 'Attività', 'Tasks'], ['savtrackers', 'SavTrackers', 'Viaggi, ricette e altro', 'Trips, recipes and more'], ['savwhiteboard', 'SavWhiteboard', 'Lavagna', 'Whiteboard']];
   const GRIP = '<circle cx="12" cy="5" r="1"/><circle cx="19" cy="5" r="1"/><circle cx="5" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="12" cy="19" r="1"/><circle cx="19" cy="19" r="1"/><circle cx="5" cy="19" r="1"/>';
   let groups = [], pal = null;
   const fns = new Map();
