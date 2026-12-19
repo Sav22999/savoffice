@@ -57,7 +57,8 @@ async function boot() {
 }
 
 async function route() {
-  const [, a = '', b0 = '', ...rest] = location.hash.split('/'), n = ++turn;
+  const [path, query = ''] = location.hash.split('?');
+  const [, a = '', b0 = '', ...rest] = path.split('/'), n = ++turn;
   const b = decodeURIComponent(b0), c = decodeURIComponent(rest.join('/'));
   leave?.();
   leave = null;
@@ -87,7 +88,16 @@ async function route() {
       if (n === turn) leave = x; else x?.();
       return;
     }
-    const { homeScreen } = await import('./home.js');
+    const { homeScreen, newGroupDialog } = await import('./home.js');
+    // #/new?kind=…&name=…&people=a,b — a group ready to create, from another app of SavOffice (the guests of SavInvites)
+    if (a === 'new') {
+      const q = new URLSearchParams(query);
+      history.replaceState(null, '', '#/');
+      const x = await homeScreen(root, '');
+      if (n === turn) leave = x; else x?.();
+      newGroupDialog(q.get('kind') || undefined, { name: q.get('name') || '', people: q.get('people') || '' });
+      return;
+    }
     const x = await homeScreen(root, a);
     if (n === turn) leave = x; else x?.();
   } catch (e) {

@@ -171,9 +171,9 @@ function joinDialog() {
 }
 
 /** New: a name, a template, the currency and the people (the account is one of them); "Create". As in SavSchedules. */
-export function newGroupDialog(kind = 'trip') {
-  let k = kind;
-  const name = h('sav-input', { label: t('group_name'), maxlength: 80, autofocus: true });
+export function newGroupDialog(kind = 'trip', given = {}) {
+  let k = KINDS.some(([x]) => x === kind) ? kind : 'trip';
+  const name = h('sav-input', { label: t('group_name'), maxlength: 80, autofocus: true, value: String(given.name || '').slice(0, 80) });
   const cards = {};
   const tables = h('div.condo-t', h('p.muted.small', t('condo_tables_t')),
     ...[['prop', t('tbl_prop'), true], ['stairs', t('tbl_stairs')], ['lift', t('tbl_lift')], ['heat', t('tbl_heat')]].map(([id, label, on]) => h('sav-checkbox', { value: id, checked: on || null, 'data-name': label }, label)));
@@ -182,6 +182,7 @@ export function newGroupDialog(kind = 'trip') {
   const pre = ([id, ic, c]) => (cards[id] = tile(t('k_' + id), () => { k = id; mark(); }, { class: 'pret', style: `--c:${c}` }, icon(ic), h('div', h('strong', t('k_' + id)), h('small.muted', t('k_' + id + '_t')))));
   const cur = select(t('currency'), curOptions(), prefs().currency || 'EUR', null, { searchable: true });
   const people = h('sav-chip-input', { label: t('others'), multiple: true, placeholder: t('others_ph'), help: t('others_t', { me: S.user.name }), 'max-terms': 59 });
+  if (given.people) people.value = String(given.people).split(',').map((x) => x.trim()).filter(Boolean).slice(0, 59).join(',');
   const body = h('div.form', name, h('sav-label', { appearance: 'plain', case: 'normal', variant: 'neutral' }, t('template')), h('div.presets', KINDS.map(pre)), tables, alone, h('div.grid2', cur, h('div')), people,
     h('div', btn(t('open_file'), { icon: 'file-up', size: 'sm', appearance: 'ghost', onclick: () => { d.hide(); import('./files.js').then((m) => m.openFileDialog()); } })));
   mark();
