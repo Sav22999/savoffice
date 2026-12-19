@@ -1,0 +1,48 @@
+---
+title: Group chats
+summary: Create a group of up to 64 people, add and remove people, choose the admins, rename it or leave.
+category: share
+order: 10
+keywords: group, group chat, new group, members, admin, administrator, add people, remove, rename, leave the group, 64 people
+---
+
+A group is a chat with several people, up to **64** including you. In groups too every message is encrypted end to end: it is encrypted once for each member, with their key.
+
+## Create a group
+
+1. Press [[new]] › **New group** (or **New group** at the top of the list of chats).
+2. Write the **Name of the group**. Left empty, the group takes the names of the first people.
+3. Tick the contacts to put in the group: you can search them by name or ID.
+4. Press **Create the group**.
+
+The chat shows **You created the group “…”**, and everyone gets the group. Whoever creates it is its **admin**.
+
+> [!note]
+> Only people who are already among your contacts, and whom you have not blocked, can be added. Add them first: see [Add contacts](help:savchats/add-contacts).
+
+## The Members panel
+
+In the chat of the group, the [[icon:users|Members]] panel on the right (on a phone in the [[more]] menu) shows everyone, with their ID and who is **admin**.
+
+![The Members panel](img:savchats/group-members "The Members panel of a group, with Add people, Rename and the menu of a member")
+
+The admins can:
+
+- **Add people**: choose other contacts, up to 64 people in all;
+- **Rename** the group;
+- from the [[more]] menu next to a person, **Make admin** or **No longer admin**, and **Remove from the group**: they will no longer get the messages of the group;
+- change the **Disappearing messages** of the group, in the **Info** panel.
+
+Every change shows as a line in the chat (**You added …**, **… removed …**, **… named the group “…”**).
+
+## Names and pictures
+
+In groups, above and next to the messages of the others you see the name and the picture of who writes. They are turned off in [[menu:Settings > Messages > In groups]].
+
+Somebody who is not among your contacts shows with their nickname, or with their ID.
+
+## Leave a group
+
+In the **Info** panel press **Leave the group**: you will no longer get its messages, and the chat stays with what was written, read only (**You are no longer in this group**).
+
+**Delete the chat**, in the same panel or in the menu of the chat, makes you leave the group and takes the chat and its messages from your devices. The others keep theirs.

@@ -1,0 +1,66 @@
+---
+title: Scrivere i messaggi
+summary: Inviare, rispondere, reagire, modificare ed eliminare un messaggio, le spunte, le bozze, la ricerca e i messaggi a scomparsa.
+category: create
+order: 10
+keywords: messaggio, scrivere, inviare, rispondere, risposta, reazione, emoji, modificare, eliminare, elimina per tutti, spunte, letto, consegnato, bozza, cercare, messaggi a scomparsa, timer
+---
+
+## Scrivere e inviare
+
+Scrivi nel riquadro **Scrivi un messaggio**, in fondo alla chat, e premi [[key:Enter]] o [[send]]. [[key:Shift+Enter]] va a capo. Se preferisci che [[key:Enter]] vada a capo, spegni **Invio manda il messaggio** in [[menu:Impostazioni > Chat]]: allora si invia con [[key:Mod+Enter]].
+
+Un messaggio può essere lungo fino a 20.000 caratteri. Gli indirizzi web diventano link, e un messaggio di sole emoji si mostra grande (si cambiano in [[menu:Impostazioni > Messaggi]]).
+
+> [!tip]
+> Quello che lasci scritto senza inviare resta: è la **bozza** di quella chat, e la ritrovi quando ci torni, anche su un altro dispositivo.
+
+## Le spunte
+
+Sotto ogni tuo messaggio, accanto all’ora:
+
+| Segno | Vuol dire |
+|---|---|
+| [[icon:clock|Invio in corso]] | sta partendo |
+| una spunta | **Inviato**: il server l’ha ricevuto |
+| due spunte | **Consegnato**: è arrivato a un dispositivo dell’altra persona |
+| due spunte colorate | **Letto**: l’ha letto, se lo fa sapere |
+| [[icon:circle-alert|Non inviato]] | non è partito: premi **Invia di nuovo** |
+
+In un gruppo le spunte diventano due quando il messaggio è arrivato a tutti, colorate quando l’hanno letto tutti. Quali spunte vedere si sceglie in [[menu:Impostazioni > Messaggi]]; cosa far sapere agli altri in [[menu:Impostazioni > Privacy]] ([Privacy e notifiche](help:savchats/privacy-notifications)).
+
+## Rispondere, reagire e gli altri comandi
+
+Passa sopra un messaggio: compaiono **Reagisci**, [[reply]] e [[icon:ellipsis|Altro]]. Il clic destro, o la pressione lunga sul telefono, apre lo stesso menu.
+
+![Il menu di un messaggio](img:savchats/message-menu "Il menu di un messaggio: le sei reazioni, Rispondi, Copia, Modifica, Info messaggio, Elimina per me ed Elimina per tutti")
+
+- **Reagisci**: 👍 ❤️ 😂 😮 😢 🙏. Una reazione per persona: premi di nuovo la tua per toglierla. Sotto il messaggio, ogni reazione mostra quante persone l’hanno scelta.
+- **Rispondi** (o doppio clic sul messaggio): il messaggio citato compare sopra la tua risposta. Premere la citazione porta al messaggio originale.
+- **Copia** copia il testo.
+- **Modifica**, solo per i tuoi messaggi di testo: cambia il testo e invia. Per tutti compare **modificato**. Con il riquadro vuoto, [[key:Up]] modifica il tuo ultimo messaggio; [[key:Esc]] annulla.
+- **Info messaggio**: quando è stato inviato o ricevuto, se è stato modificato, quando sparisce, e per ogni persona se è **Inviato**, **Consegnato** o **Letto**, con l’ora.
+
+## Eliminare un messaggio
+
+- **Elimina per me**: sparisce dalle tue chat su ogni dispositivo. Gli altri conservano la loro copia.
+- **Elimina per tutti**, solo per i tuoi messaggi: sui dispositivi di tutti nella chat viene sostituito da **Questo messaggio è stato eliminato**.
+
+## I messaggi precedenti e la ricerca
+
+Una chat lunga mostra prima gli ultimi messaggi: in cima, **Messaggi precedenti** carica quelli di prima. Quando apri una chat con messaggi nuovi, la riga **Messaggi non letti** segna dove cominciano.
+
+Per trovare una parola, apri il pannello [[icon:search|Cerca]] a destra (sul telefono nel menu [[more]]): premi un risultato per andare a quel messaggio. Cerca tra i messaggi aperti su questo dispositivo: **Messaggi precedenti** riporta quelli di prima.
+
+## I messaggi a scomparsa
+
+Nel pannello **Info** della chat, **Messaggi a scomparsa** fa sparire i nuovi messaggi, per tutti, dopo il tempo che scegli: **30 secondi**, **Dopo 5 minuti**, **1 ora**, **8 ore**, **1 giorno**, **1 settimana** o **30 giorni**; **No** li spegne.
+
+![Il pannello Info](img:savchats/info-panel "Il pannello Info di una chat: Silenzia, Fissa in alto, Messaggi a scomparsa e le altre azioni")
+
+- Vale per i messaggi inviati da quel momento, non per quelli che c’erano già.
+- Nella chat compare **Hai attivato i messaggi a scomparsa: 1 giorno** (o chi l’ha fatto), e l’icona [[icon:timer]] accompagna la chat e i suoi messaggi.
+- In un gruppo solo gli amministratori possono cambiarlo.
+
+> [!warning]
+> Un messaggio che sparisce se ne va dai dispositivi di chi è nella chat, ma nessuna app può impedire a qualcuno di fotografare lo schermo prima.

@@ -1,0 +1,42 @@
+---
+title: Privacy and notifications
+summary: What others learn about you (delivery, reading, is writing, nickname), blocked contacts, notifications and sound.
+category: customise
+order: 20
+keywords: privacy, read receipts, blue ticks, delivery, is writing, typing, nickname, blocked, notifications, sound, preview, mute
+---
+
+## What others learn about you
+
+In [[menu:Settings > Privacy]]:
+
+![Settings › Privacy](img:savchats/settings-privacy "Settings › Privacy: the nickname, the delivery and read receipts, is writing and the blocked contacts")
+
+- **Your nickname**: sent with your messages, so who has not saved you sees a name. Optional: if it is empty, the name of your account is used.
+- **Say when a message arrived**: the two ticks for whoever writes to you.
+- **Say when you read**: the two coloured ticks for whoever writes to you.
+- **Say when you are writing**: “is writing…” in their chat.
+- **Show who is writing**: if you turn it off, you no longer see “is writing…” of the others, neither in the list nor in the chat.
+- **Blocked contacts**: how many there are. Their messages do not reach you; unblock them from the **Contacts** page ([Add contacts](help:savchats/add-contacts)).
+
+## Notifications
+
+In [[menu:Settings > Notifications]] choose what happens when a message arrives and the page is not in front:
+
+- **Notifications**: the notifications of this browser, on this device. The first time the browser asks for permission; if you refused it, you read **The browser does not allow them: change it in its settings for this site.**
+- **Text of the message**: when it is off (as it is at the start), the notification says only “A new message”, nothing of what it says. On, it shows who writes and the text.
+- **Sound**: a short sound for every new message, also with the page in front when it comes in another chat.
+
+> [!note]
+> Notifications come while SavChats is open in a tab with the Vault open: the messages are encrypted, so only that page can read them. With the tab closed, or the Vault locked, the messages wait and you see them when you come back.
+
+A **muted** chat gives neither notifications nor sound: see [Organise your chats](help:savchats/organise-chats).
+
+## The other settings of the chats
+
+In [[menu:Settings > Chats]]:
+
+- **Enter sends**: when it is off, [[key:Enter]] makes a new line and [[key:Mod+Enter]] sends;
+- **Preview in the list**: the last message under the name of each chat; off, “New message” shows in its place, handy if others look at your screen;
+- **Photos sent**: **Lighter** or **Original**;
+- **Space for files**: how much the files you sent take.
