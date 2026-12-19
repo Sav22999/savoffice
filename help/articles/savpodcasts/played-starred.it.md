@@ -20,6 +20,8 @@ Ogni episodio ha il menu [[more]] a destra della sua riga (sul telefono puoi anc
 | [[icon:podcast\|Vai al podcast]] | Apre la pagina del podcast |
 | [[icon:download\|Scarica l’audio]], [[icon:link\|Copia il link dell’audio]] | Il file dell’episodio |
 
+![Il menu di un episodio](img:savpodcasts/episode-menu "Il menu ⋮ di un episodio ascoltato e tra i preferiti")
+
 ## Segnare come ascoltato
 
 1. Apri il menu [[more]] dell’episodio.

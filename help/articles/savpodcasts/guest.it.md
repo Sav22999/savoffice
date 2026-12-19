@@ -16,6 +16,8 @@ Puoi usare SavPodcasts anche senza account, come **ospite**: cerchi, sfogli e as
 
 In basso compare una barra discreta che ricorda che stai usando l’app come ospite, con i pulsanti per accedere o creare un account.
 
+![Un podcast da ospite](img:savpodcasts/guest-podcast "Un podcast seguito per questa visita, con la barra dell’ospite in basso")
+
 ## Cosa puoi fare come ospite
 
 - Cercare nei cataloghi aperti, guardare **I più ascoltati ora**, sfogliare le **Categorie** e i podcast di un autore.

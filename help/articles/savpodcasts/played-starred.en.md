@@ -20,6 +20,8 @@ Every episode has the [[more]] menu on the right of its row (on a phone you can 
 | [[icon:podcast\|Go to the podcast]] | Opens the page of the podcast |
 | [[icon:download\|Download the audio]], [[icon:link\|Copy the link of the audio]] | The file of the episode |
 
+![The menu of an episode](img:savpodcasts/episode-menu "The ⋮ menu of a played and starred episode")
+
 ## Mark as played
 
 1. Open the [[more]] menu of the episode.

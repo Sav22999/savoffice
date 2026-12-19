@@ -4,3 +4,7 @@
 - sleep-menu: the Sleep timer menu open over the player at the bottom (Off, 5–90 minutes, At the end of the episode); press the timer button of the player
 - library: the Library on a computer, Podcasts tab with the covers and the sort menu; side menu > Library
 - settings: the Settings page on a computer, section Listening selected; account menu > Settings > Listening
+- podcast-followed: A podcast you follow: The page of a followed podcast on a computer: Following under the title, the side menu with the followed podcasts and their counts of new episodes (asked by follow)
+- episode-menu: The menu of an episode: On the page of a podcast, the ⋮ menu of an episode marked as played and starred, with Played and the star on the rows (asked by played-starred)
+- opml-imported: After the import: Library › Import OPML with a file of five podcasts: the message “3 podcasts added…”, Import OPML and Export OPML at the top (asked by opml)
+- guest-podcast: A podcast as a guest: Without an account: Use it without an account, open a podcast and press Follow; the guest bar at the bottom (asked by guest)

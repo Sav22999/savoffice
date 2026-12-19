@@ -16,6 +16,8 @@ keywords: opml, importare, esportare, trasferire, abbonamenti, apple podcasts, p
 
 Un messaggio dice quanti podcast sono stati aggiunti («… podcast aggiunti: i loro episodi stanno arrivando»). I podcast compaiono subito sotto **Seguiti**; i loro episodi arrivano nella home in qualche momento, mentre SavPodcasts legge i feed.
 
+![Dopo l’importazione](img:savpodcasts/opml-imported "La Libreria dopo un OPML: i podcast aggiunti e il messaggio")
+
 Se segui già tutti i podcast del file, il messaggio è «Segui già tutti i podcast del file».
 
 ## Esportare

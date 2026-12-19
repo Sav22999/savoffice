@@ -16,6 +16,8 @@ You can also use SavPodcasts without an account, as a **guest**: you search, bro
 
 A discreet bar appears at the bottom to remind you that you are using the app as a guest, with the buttons to sign in or create an account.
 
+![A podcast as a guest](img:savpodcasts/guest-podcast "A podcast followed for this visit, with the guest bar at the bottom")
+
 ## What you can do as a guest
 
 - Search the open catalogues, look at **Popular now**, browse the **Categories** and the podcasts of an author.

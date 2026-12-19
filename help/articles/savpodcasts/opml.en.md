@@ -16,6 +16,8 @@ keywords: opml, import, export, move, subscriptions, apple podcasts, pocket cast
 
 A message says how many podcasts were added (“… podcasts added: their episodes are arriving”). The podcasts appear at once under **Following**; their episodes reach the home over a few moments, while SavPodcasts reads the feeds.
 
+![After the import](img:savpodcasts/opml-imported "The Library after an OPML file: the podcasts added and the message")
+
 If you already follow every podcast of the file, the message is “You already follow every podcast of the file”.
 
 ## Export

@@ -14,6 +14,8 @@ Quando segui un podcast, i suoi episodi nuovi arrivano da soli nella tua home, s
 2. Premi [[icon:plus|Segui]] sotto il titolo.
 3. Il pulsante diventa [[icon:check|Segui già]] e il podcast compare nel menu laterale, sotto **Seguiti**.
 
+![Un podcast seguito](img:savpodcasts/podcast-followed "Un podcast seguito: il pulsante «Segui già» e, nel menu laterale, i Seguiti con gli episodi nuovi")
+
 Puoi seguire un podcast anche con il clic destro (una pressione prolungata sul telefono) sulla sua copertina: [[icon:plus|Segui]]. Dalla pagina di un episodio di un podcast che non segui c’è lo stesso pulsante.
 
 ## Gli episodi nuovi

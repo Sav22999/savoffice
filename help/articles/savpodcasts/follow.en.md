@@ -14,6 +14,8 @@ When you follow a podcast, its new episodes arrive in your home by themselves, u
 2. Press [[icon:plus|Follow]] under the title.
 3. The button becomes [[icon:check|Following]] and the podcast appears in the side menu, under **Following**.
 
+![A podcast you follow](img:savpodcasts/podcast-followed "A podcast you follow: the “Following” button and, in the side menu, Following with the new episodes")
+
 You can also follow a podcast with the right click (a long press on a phone) on its cover: [[icon:plus|Follow]]. The page of an episode of a podcast you do not follow has the same button.
 
 ## New episodes
