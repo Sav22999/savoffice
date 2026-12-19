@@ -37,7 +37,7 @@ Nelle stesse impostazioni trovi anche l'[indirizzo di uscita](help:savnewsletter
 
 ## Eliminare un gruppo
 
-Solo il **Proprietario** può farlo. Si cancellano per sempre newsletter, template e iscritti.
+Solo il **Proprietario** può farlo. Si cancellano per sempre newsletter, modelli e iscritti.
 
 1. Apri [[menu:Impostazioni > Zona pericolosa]].
 2. Premi **Elimina il gruppo**.

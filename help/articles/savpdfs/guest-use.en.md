@@ -22,7 +22,7 @@ Reading, searching, the night mode, printing, editing, signing and forms all wor
 ## What you don’t get without an account
 
 - **Nothing is saved by itself**: the PDF lives only while its page is open. Before closing, press [[more]] → [[download]].
-- No favourites, bookmarks, list of PDFs or settings: they are kept in your account.
+- No stars, bookmarks, list of PDFs or settings: they are kept in your account.
 - Your signature is not remembered on this device.
 
 > [!warning]

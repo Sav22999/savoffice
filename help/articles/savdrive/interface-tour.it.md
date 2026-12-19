@@ -17,7 +17,7 @@ keywords: interfaccia, schermata, menu laterale, barra in alto, testata, schede,
 ## Il menu laterale
 
 - [[new]]: una nuova cartella, file o una cartella da caricare, un file temporaneo e i file di SavOffice. Vedi [Caricare file e cartelle](help:savdrive/upload-files).
-- I posti: **Il mio drive**, **Recenti**, **Speciali**, **Condivisi con me**, **Condivisi con link**, **Temporanei**, **Vault** e **Cestino**. Vedi [I posti del menu laterale](help:savdrive/places).
+- I posti: **Il mio drive**, **Recenti**, **Preferiti**, **Condivisi con me**, **Condivisi con link**, **Temporanei**, **Vault** e **Cestino**. Vedi [I posti del menu laterale](help:savdrive/places).
 - **Spazio**: una barra con quanto del tuo spazio è usato e, sotto, quanto ne occupa ogni app di SavOffice. Vedi [Il tuo spazio](help:savdrive/space).
 
 I file trascinati su **Il mio drive** nel menu laterale si spostano lì.
@@ -49,7 +49,7 @@ In Il mio drive vedi, dall’alto:
 2. **App di SavOffice**: una cartella per ogni app di SavOffice che conserva qualcosa di tuo (SavDocuments, SavNotebooks, SavPhotos…). Anche questa si riduce.
 3. **Cartelle** e **File**: i tuoi.
 
-Ogni scheda ha una stella (per aggiungerla agli Speciali), il pulsante [[more]] con tutto ciò che puoi farci, e un piccolo segno quando è condivisa: [[icon:users]] con persone, [[icon:link]] con un link. Tocca il segno per aprire la sua finestra.
+Ogni scheda ha una stella (per aggiungerla ai Preferiti), il pulsante [[more]] con tutto ciò che puoi farci, e un piccolo segno quando è condivisa: [[icon:users]] con persone, [[icon:link]] con un link. Tocca il segno per aprire la sua finestra.
 
 ## Sui telefoni
 

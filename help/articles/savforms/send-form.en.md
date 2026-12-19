@@ -1,5 +1,5 @@
 ---
-title: Send a form
+title: Share a form
 summary: Copy the link of a form, send it by email or with another app, and check who can answer.
 category: share
 order: 10
@@ -11,7 +11,7 @@ one: [Who can answer](help:savforms/who-can-answer)).
 
 ## The window Send the form
 
-1. Open the form and press [[send]] at the top right.
+1. Open the form and press [[icon:send|Share]] at the top right.
 2. Under **Link**, press [[copy]]: the link is copied (**Link copied**). Paste it in a message, a post, a page.
 3. Or use the buttons below the link:
    - [[open-external]]: opens the form in a new tab;

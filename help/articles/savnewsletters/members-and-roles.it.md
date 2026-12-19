@@ -13,7 +13,7 @@ Un gruppo si gestisce in più persone, ognuna con un ruolo. Ogni ruolo può fare
 | Ruolo | Cosa può fare |
 |---|---|
 | **Utilizzatore** | vede le newsletter del gruppo e i loro numeri |
-| **Moderatore** | scrive newsletter e template e propone quando devono partire |
+| **Moderatore** | scrive newsletter e modelli e propone quando devono partire |
 | **Publisher** | approva o rifiuta le proposte, le sposta o le annulla, vede gli iscritti |
 | **Amministratore** | configura l'indirizzo di uscita, le pagine di iscrizione, le condizioni e i membri |
 | **Proprietario** | ha creato il gruppo: nomina anche gli amministratori, cede il gruppo o lo elimina |

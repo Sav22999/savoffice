@@ -79,7 +79,7 @@ Il quadratino all’angolo in basso a destra della scelta continua una serie:
 ## Svuotare le celle
 
 - [[key:Delete]] o [[key:Backspace]], o **Svuota il contenuto** dal clic destro: il contenuto va via, il formato resta.
-- **Cancella la formattazione**: resta il contenuto, va via l’aspetto.
+- **Cancella formattazione**: resta il contenuto, va via l’aspetto.
 
 Hai sbagliato? [[undo]] ([[key:Mod+Z]]) torna indietro fino a 200 passi.
 

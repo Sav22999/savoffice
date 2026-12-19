@@ -36,7 +36,7 @@ Every move shows *Moved*. A click without dragging just opens the event.
 > On a phone or a tablet dragging with a finger scrolls the calendar. Open the event and press [[edit]] to change its
 > times, or use **Move to the next day** from the long-press menu.
 
-## Make a copy
+## Duplicate it
 
 Open the event and press [[duplicate]] (or right click, then [[duplicate]]): the editor opens with the same title, times
 and details. Change what you need and press **Save**.

@@ -28,12 +28,12 @@ SavPdfs uses the SavOffice account, the same as every other app. If you don’t 
 
 - A PDF opened from the device is saved by itself in the folder **SavPdfs** of your SavDrive. Under its name you see [[synced]].
 - It goes into **My PDFs**, with a preview of its first page.
-- SavPdfs remembers the page you got to, the view, favourites and bookmarks: on every device the PDF opens again there.
+- SavPdfs remembers the page you got to, the view, stars and bookmarks: on every device the PDF opens again there.
 - What you change (pages, text, highlights, form fields) goes back to the file in SavDrive by itself.
 
 ## The parts of the app
 
-- **The home**: your PDFs, favourites, bookmarks, the trash and the tools. See [The home of SavPdfs](help:savpdfs/home).
+- **The home**: your PDFs, the starred ones, bookmarks, the trash and the tools. See [The home of SavPdfs](help:savpdfs/home).
 - **The viewer**: where you read the PDF. See [The viewer](help:savpdfs/viewer).
 - **Editing**: press [[edit]] in the bar of the viewer. See [Edit a PDF](help:savpdfs/edit-mode).
 - **The PDF tools**: merge, split, compress and much more. See [The PDF tools](help:savpdfs/pdf-tools).

@@ -18,7 +18,7 @@ A file protected by a password you choose: it opens in SavAuthenticator, even wi
 2. Type the **Password of the backup** (at least 8 characters; a long sentence is best) and again in **The same password again**.
 3. Press **Make the backup**: the file `savauthenticator-2026-12-14.json` (with today’s date) downloads and you read **24 codes in the file.**
 
-The file holds the codes of **Codes**, with names, notes and favourites; the ones in the trash do not go in.
+The file holds the codes of **Codes**, with names, notes and stars; the ones in the trash do not go in.
 
 > [!warning]
 > Without the password of the backup nobody can open the file, not even you. Keep the file and the password in two different places: for example the file on a USB stick or in your SavDrive, the password in a password manager or on paper.

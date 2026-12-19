@@ -36,7 +36,7 @@ Togliere una foto da un album (**Togli dall’album**) invece non la elimina: re
 > [!warning]
 > Queste azioni non passano dal cestino e non si possono annullare:
 > - **Sposta nel Vault**: gli originali vengono eliminati definitivamente dopo la cifratura;
-> - **Elimina definitivamente** una foto o un album del [Vault](help:savphotos/vault);
+> - **Elimina per sempre** una foto o un album del [Vault](help:savphotos/vault);
 > - **Sostituisci l’originale** nell’[editor](help:savphotos/edit-photo).
 
 ## Lo spazio

@@ -1,9 +1,9 @@
 ---
 title: Scorciatoie da tastiera
-summary: I tasti per aggiungere un’attività, cercare e passare tra Oggi, Prossimi, In arrivo e Speciali senza mouse, e per spostare le barre di un diagramma di Gantt.
+summary: I tasti per aggiungere un’attività, cercare e passare tra Oggi, Prossimi, In arrivo e Preferiti senza mouse, e per spostare le barre di un diagramma di Gantt.
 category: interface
 order: 30
-keywords: scorciatoie, tasti, tastiera, alt, shift, aggiunta rapida, ricerca, oggi, prossimi, in arrivo, speciali, gantt
+keywords: scorciatoie, tasti, tastiera, alt, shift, aggiunta rapida, ricerca, oggi, prossimi, in arrivo, preferiti, speciali, gantt
 ---
 
 Sul computer puoi usare buona parte di SavTasks dalla tastiera. L’elenco dei tasti si apre con [[key:Mod+?]] oppure dal
@@ -23,7 +23,7 @@ attivano per sbaglio mentre scrivi.
 | [[key:Alt+Shift+T]] | **Oggi** |
 | [[key:Alt+Shift+U]] | **Prossimi** |
 | [[key:Alt+Shift+I]] | **In arrivo** |
-| [[key:Alt+Shift+S]] | **Speciali** |
+| [[key:Alt+Shift+S]] | **Preferiti** |
 
 Nell’aggiunta rapida puoi scrivere il giorno, l’ora e altro direttamente nel titolo: «domani», «venerdì 15:00»,
 «ogni lunedì», «!alta», «#etichetta», «@lista» e «*» per la stella. Premi [[key:Enter]] per aggiungere l’attività.

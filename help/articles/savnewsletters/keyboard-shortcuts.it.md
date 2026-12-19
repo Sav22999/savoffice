@@ -1,6 +1,6 @@
 ---
 title: Scorciatoie da tastiera
-summary: Salvare, annullare e ripetere mentre modifichi una newsletter o un template, grassetto e corsivo nel testo, e i tasti che valgono ovunque nell’app.
+summary: Salvare, annullare e ripetere mentre modifichi una newsletter o un modello, grassetto e corsivo nel testo, e i tasti che valgono ovunque nell’app.
 category: interface
 order: 20
 keywords: scorciatoie, tasti, tastiera, salva, annulla, ripeti, grassetto, corsivo, comando, cerca tra le azioni
@@ -13,7 +13,7 @@ altrove è Ctrl.
 
 ## Nell’editor
 
-Funzionano mentre modifichi una newsletter o un template.
+Funzionano mentre modifichi una newsletter o un modello.
 
 | Tasti | Cosa fa |
 |---|---|

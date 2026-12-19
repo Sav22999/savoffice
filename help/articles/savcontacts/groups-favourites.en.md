@@ -1,9 +1,9 @@
 ---
-title: Groups and favourites
-summary: Put contacts in coloured groups (family, work, the club) and keep your favourites at hand.
+title: Groups and starred contacts
+summary: Put contacts in coloured groups (family, work, the club) and star the ones you want at hand.
 category: organise
 order: 20
-keywords: groups, labels, categories, lists, favourites, star, family, work
+keywords: groups, labels, categories, lists, starred, favourites, star, unstar, family, work
 ---
 
 A contact can be in as many groups as you like. Groups appear in the side menu, each with its colour and the number of people.
@@ -42,12 +42,12 @@ Open the group and press [[more]] at the top right (or right-click the group in 
 > [!note]
 > You can have at most 200 groups, and two groups cannot have the same name. When you import a file, the categories of the contacts become groups.
 
-## Favourites
+## Starred
 
-The people you are in touch with most have the star and sit in [[icon:star|Favourites]] in the side menu (on a phone, in the bar at the bottom).
+The people you are in touch with most have the star and sit in [[icon:star|Starred]] in the side menu (on a phone, in the bar at the bottom).
 
 - In the list: press the star on the right of the row.
 - On the card: press [[star]], or [[key:Alt+Shift+S]].
 - For several people at once: select them and press [[star]].
 
-Press the star again to take a contact out of favourites.
+Press the star again to take a contact out of **Starred**.

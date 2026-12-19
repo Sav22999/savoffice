@@ -21,7 +21,7 @@ SavPhotos looks like SavDrive, on purpose: the same top bar with the search, the
 ## The side menu
 
 - [[new]]: opens a menu with [[icon:upload|Photos and videos]], [[icon:folder-up|A folder (it becomes an album)]] (computers only) and [[icon:album|New album]].
-- The sections: Photos, People, Places, Albums, Animals, Kinds, Memories, Favourites, Videos and Duplicates. You can choose which stay pinned and in which order; the others go under **More sections** (see [The sections of the home](help:savoffice/home-sections)).
+- The sections: Photos, People, Places, Albums, Animals, Kinds, Memories, Starred, Videos and Duplicates. You can choose which stay pinned and in which order; the others go under **More sections** (see [The sections of the home](help:savoffice/home-sections)).
 - **Space**: how much of your SavOffice space you use. When it is nearly full, a warning appears under it.
 
 ## The header of the page

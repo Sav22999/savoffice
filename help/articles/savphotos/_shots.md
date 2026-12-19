@@ -14,7 +14,7 @@
 - upload-panel: The backup panel: The panel at the bottom while the backup is under way (asked by upload)
 - viewer: A photo open: The viewer, with the buttons under the photo (asked by viewer)
 - selection-bar: The bar of what is chosen: A few photos chosen on the Photos page, with the bar in place of the header (asked by select-many)
-- favourites-page: The Favourites section: The side menu › Favourites, with a few starred photos (asked by favourites)
+- favourites-page: The Starred section: The side menu › Starred, with a few starred photos (asked by favourites)
 - share-dialog: The share window: An album › Share, with Link on turned on, the link and "Who has the link can add photos and videos" (asked by share-album)
 - trash-toast: The message with Undo: Choose a photo, Move to the trash and confirm: the message at the bottom with Undo (asked by trash)
 - duplicates-page: The Duplicates page: The side menu › Duplicates, with a few groups, the rule Which one to keep and Merge all (asked by duplicates)

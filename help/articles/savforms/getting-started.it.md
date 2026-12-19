@@ -22,7 +22,7 @@ SavForms fa parte di SavOffice: entri con il tuo account SavOffice, lo stesso di
    [Creare un modulo](help:savforms/create-form).
 3. Scrivi il titolo, poi aggiungi le domande con **Aggiungi una domanda**
    ([Aggiungere e modificare le domande](help:savforms/add-questions)).
-4. Premi [[send]] in alto a destra e copia il link ([Inviare un modulo](help:savforms/send-form)).
+4. Premi [[icon:send|Condividi]] in alto a destra e copia il link ([Condividere un modulo](help:savforms/send-form)).
 5. Apri la scheda **Risposte** per vedere i grafici man mano che arrivano le risposte
    ([Leggere le risposte](help:savforms/answers-summary)).
 

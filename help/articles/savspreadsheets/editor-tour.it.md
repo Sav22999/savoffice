@@ -75,7 +75,7 @@ Premi di nuovo il pulsante per chiudere il pannello.
 
 ## Il clic destro
 
-- Sulle celle: [[cut]], [[copy]], [[paste]], **Incolla solo i valori**, **Incolla solo il formato**; inserire ed eliminare righe e colonne; **Svuota il contenuto**, **Cancella la formattazione**; [[sort-az]] e [[sort-za]], [[filter]], [[chart]]; **Commenta la selezione**, **Aggiungi una nota personale**; **Menu a tendina…**, **Caselle di controllo**, **Convalida dati…**, **Formattazione condizionale…**, **Formato celle**; **Proteggi queste celle** (proprietario); **Copia il link a questa cella**.
+- Sulle celle: [[cut]], [[copy]], [[paste]], **Incolla solo i valori**, **Incolla solo il formato**; inserire ed eliminare righe e colonne; **Svuota il contenuto**, **Cancella formattazione**; [[sort-az]] e [[sort-za]], [[filter]], [[chart]]; **Commenta la selezione**, **Aggiungi una nota personale**; **Menu a tendina…**, **Caselle di controllo**, **Convalida dati…**, **Formattazione condizionale…**, **Formato celle**; **Proteggi queste celle** (proprietario); **Copia il link a questa cella**.
 - Sull’intestazione di una riga o di una colonna: anche nascondere, mostrare, altezza o larghezza, adattare, bloccare. Vedi [Righe e colonne](help:savspreadsheets/rows-columns).
 - Su una scheda: vedi [Fogli](help:savspreadsheets/sheets).
 - Su un grafico o un’immagine: vedi [Grafici e immagini](help:savspreadsheets/charts-pictures).

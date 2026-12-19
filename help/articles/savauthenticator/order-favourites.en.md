@@ -1,9 +1,9 @@
 ---
-title: Order, favourites and search
-summary: Put the codes in the order you want, by hand too by dragging them, keep the favourites at hand and find a code with the search.
+title: Order, starred codes and search
+summary: Put the codes in the order you want, by hand too by dragging them, keep the codes you use most at hand with a star and find a code with the search.
 category: organise
 order: 10
-keywords: order, sort, by hand, drag, move, rearrange, name, newest, used most, favourites, star, search, find
+keywords: order, sort, by hand, drag, move, rearrange, name, newest, used most, starred, favourites, star, unstar, search, find
 ---
 
 ## The order of the codes
@@ -19,7 +19,7 @@ The button at the top right of the page says the order of the moment, for exampl
 
 The order chosen applies to your account on every device, and it is also in [[menu:Settings > Codes > Order]]. The count of **Used most**, instead, stays only in this browser and is never sent: you clear it with [[menu:Settings > Codes > Forget what was used most]] › [[icon:rotate-ccw|Reset]].
 
-![The order menu](img:savauthenticator/sort-menu "The Order menu open with By hand chosen; on the cards the handles to drag them and the star of the favourites")
+![The order menu](img:savauthenticator/sort-menu "The Order menu open with By hand chosen; on the cards the handles to drag them and the star of the starred codes")
 
 ## The order by hand
 
@@ -29,15 +29,15 @@ The order chosen applies to your account on every device, and it is also in [[me
 
 The order by hand goes with your account: you find it on every device. Codes added later go at the end. Pressing the card still copies the code.
 
-## Favourites
+## Starred
 
 The codes you use most often, always at hand:
 
 - in the [[more]] menu of a card choose [[favourite]] (or turn on **Favourite** when you add or edit a code);
-- a star shows next to the name on the card, and the code is also in **Favourites**;
+- a star shows next to the name on the card, and the code is also in **Starred**;
 - to remove it choose [[unfavourite]].
 
-If **Favourites** is empty you read **No favourites yet**. In Favourites too you can drag the codes, when the order is **By hand**.
+If **Starred** is empty you read **Nothing starred yet**. In Starred too you can drag the codes, when the order is **By hand**.
 
 ## Search a code
 

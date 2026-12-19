@@ -18,12 +18,12 @@ Quando apri un modulo, si apre il suo editor. Su un computer appare così:
 - Il logo, il **titolo** del modulo (scrivici dentro per rinominare il modulo), l’etichetta dello stato (**Aperto**,
   **Chiuso**…) e a che punto è il salvataggio: **Modifiche…**, **Salvataggio…**, **Salvato** o **Non salvato**.
 - [[preview]]: apre il modulo come lo vede chi risponde, in una nuova scheda.
-- [[send]]: il link e i modi per condividerlo ([Inviare un modulo](help:savforms/send-form)).
+- [[icon:send|Condividi]]: il link e i modi per condividerlo ([Condividere un modulo](help:savforms/send-form)).
 - [[more]]: [[duplicate]], [[download]] (.savfor), [[print]], **Elimina il modulo** e, su un computer,
   [[customise-bar]].
 - [[apps]] e la tua immagine, come in ogni app di SavOffice.
 
-Quali pulsanti stanno tra il titolo e [[more]] lo decidi tu: all’inizio [[preview]] e [[send]]; puoi aggiungere
+Quali pulsanti stanno tra il titolo e [[more]] lo decidi tu: all’inizio [[preview]] e [[icon:send|Condividi]]; puoi aggiungere
 [[duplicate]], [[download]] e [[print]] ([Personalizzare le barre](help:savoffice/customise-toolbar)). Un clic destro
 sulla barra apre la stessa finestra.
 

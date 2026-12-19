@@ -12,7 +12,7 @@ keywords: new contact, add, edit, fields, label, photo, nickname, relationship, 
 2. Fill in the fields you need: none is required on its own, but a contact needs at least a name, a company, an email or a phone.
 3. Press [[save]] (or [[key:Enter]] in a one-line field).
 
-If you create the contact while you are in a group, it joins that group straight away; if you are in **Favourites**, it starts as a favourite.
+If you create the contact while you are in a group, it joins that group straight away; if you are in **Starred**, it starts starred.
 
 ![The New contact window](img:savcontacts/editor "The New contact window: the photo and the name at the top, then emails, phones, addresses and websites")
 
@@ -43,7 +43,7 @@ Each contact can have as many details as needed:
 - **Birthday**: **Day**, **Month** and **Year (optional)**. Without the year, SavContacts remembers the day but does not say how old they turn. See [Birthdays](help:savcontacts/birthdays).
 - **Groups**: press the groups to put the contact in (they appear once you have made at least one).
 - **Notes**: everything else, up to 5,000 characters.
-- **Favourite**: the contact goes in **Favourites** and has the star in the list.
+- **Favourite**: the contact goes in **Starred** and has the star in the list.
 - **This is me**: this is your own card; the other SavOffice apps know it is you. Only one contact can be.
 
 ## The photo

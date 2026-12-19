@@ -81,7 +81,7 @@ Choose the buttons, drag them into the order you like and add separators and spa
 
 ## Your data
 
-- [[download-data]]: the list of your PDFs with where you got to, favourites, bookmarks and settings, in one file. The
+- [[download-data]]: the list of your PDFs with where you got to, stars, bookmarks and settings, in one file. The
   PDFs themselves are in SavDrive ([Download your data](help:savoffice/download-data)).
 - [[delete-account]]: it goes in every app of SavOffice, with everything in it
   ([Delete the account](help:savoffice/delete-account)).

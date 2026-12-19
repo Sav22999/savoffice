@@ -1,9 +1,9 @@
 ---
 title: Search and filter the pages
-summary: The diary by month, searching the text, filters by mood, emotions, colour, body, people, places, tags, dates and photos; favourites and trash.
+summary: The diary by month, searching the text, filters by mood, emotions, colour, body, people, places, tags, dates and photos; starred pages and trash.
 category: organise
 order: 10
-keywords: search, find, filters, filter, mood, emotions, people, places, tags, favourites, star, trash, delete, restore
+keywords: search, find, filters, filter, mood, emotions, people, places, tags, starred, favourites, star, unstar, trash, delete, restore
 ---
 
 ## The diary
@@ -28,9 +28,9 @@ The filters in use show above the pages: the × takes one away, **Clear the filt
 
 ![The filters of the diary](img:savdiary/filters "The Filters window open, with Great and Gratitude chosen; above the pages the filters in use and Clear the filters")
 
-## Favourites
+## Starred
 
-Press the star in a page, or [[favourite]] in the [[more]] menu of its card: you find it again in **Favourites**.
+Press the star in a page, or [[favourite]] in the [[more]] menu of its card: you find it again in **Starred**.
 
 ## The trash
 

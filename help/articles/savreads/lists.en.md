@@ -1,9 +1,9 @@
 ---
 title: The lists of articles
-summary: To read, Favourites and Archive: what each row shows, the order, archiving, the menu of an article and choosing many articles.
+summary: To read, Starred and Archive: what each row shows, the order, archiving, the menu of an article and choosing many articles.
 category: organise
 order: 10
-keywords: list, to read, favourites, archive, sort, order, select, delete, rename
+keywords: list, to read, starred, favourites, star, unstar, archive, sort, order, select, delete, rename
 ---
 
 Saved articles live in three lists, in the side menu with their numbers:
@@ -11,7 +11,7 @@ Saved articles live in three lists, in the side menu with their numbers:
 | List | What it holds |
 |---|---|
 | [[icon:inbox|To read]] | The articles saved and not archived yet: it is the home page |
-| [[icon:star|Favourites]] | The articles with the star, archived or not |
+| [[icon:star|Starred]] | The articles with the star, archived or not |
 | [[icon:archive|Archive]] | What you finished reading |
 
 A [tag](help:savreads/tags) and a [search](help:savreads/search) open as a list too.
@@ -37,7 +37,7 @@ Press [[icon:arrow-up-down|Order]] at the top: **Newest first**, **Oldest first*
 From the [[more]] of the row, the right click (on a phone, a long press) or the [[more]] of the reader:
 
 - [[open]], [[icon:external-link|Open the original]], [[icon:link|Copy the link]] and, where the device allows it, [[share-link]];
-- [[icon:star|Favourite]] / **Remove from favourites**, [[archive]] / **Back to read**;
+- [[icon:star|Favourite]] / **Unstar**, [[archive]] / **Back to read**;
 - [[icon:tag|Tags]]: see [Tags](help:savreads/tags);
 - [[rename]]: changes the title of the article;
 - **Read it as a task in SavTasks** and **Notes in SavNotebooks** (see [Send to other apps](help:savreads/send-to-apps));

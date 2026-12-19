@@ -50,6 +50,6 @@ Premi il cerchio a sinistra di un’attività: diventa fatta e un messaggio ti o
 ## E poi
 
 - [Le parti della schermata](help:savtasks/interface-tour)
-- [Le viste: Oggi, Prossimi, Speciali, Fatte](help:savtasks/smart-views)
+- [Le viste: Oggi, Prossimi, Preferiti, Fatte](help:savtasks/smart-views)
 - [Scadenze, orari e promemoria](help:savtasks/due-dates-reminders)
 - [Cos’è SavOffice](help:savoffice/what-is-savoffice)

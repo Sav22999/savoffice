@@ -15,7 +15,7 @@ All the diagrams of your account are on the home, in **My diagrams**. Each card 
 - From the home: [[more]] on the card → [[rename]], type the new **Title** and confirm.
 - From the editor: click the title at the top, type and press [[key:Enter]].
 
-## Make a copy
+## Duplicate
 
 [[more]] → [[duplicate]] (**Duplicate**): the copy appears at the top of the list. Handy to start from a diagram you already have, without touching it.
 

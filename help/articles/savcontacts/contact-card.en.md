@@ -14,7 +14,7 @@ Press a contact in the list and its card opens in a window in the middle (on a p
 
 [[bar:star,icon:tag,*edit,more,close]]
 
-- [[star]]: adds the contact to **Favourites** or removes it ([[key:Alt+Shift+S]]).
+- [[star]]: adds the contact to **Starred** or removes it ([[key:Alt+Shift+S]]).
 - [[icon:tag|Add to a group]]: tick the groups to put it in, or press **New group…**.
 - [[edit]]: opens **Edit the contact** ([[key:Alt+Shift+E]]). See [Add and edit a contact](help:savcontacts/add-contact).
 - [[more]]: [[export]], [[copy]] (name, emails and phones as text), [[print]], **This is me** and [[delete]].

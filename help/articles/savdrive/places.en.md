@@ -25,7 +25,7 @@ Recent stays up to date by itself: a file opened or changed in another tab appea
 
 ## Starred
 
-To find something again quickly, press the star on its card or row, or choose [[star]] in its [[more]] menu. Press the star again (or choose **Remove from starred**) to take it away. You can star many things at once from the bar of the chosen ones. Only the owner can star a file or folder.
+To find something again quickly, press the star on its card or row, or choose [[star]] in its [[more]] menu. Press the star again (or choose **Unstar**) to take it away. You can star many things at once from the bar of the chosen ones. Only the owner can star a file or folder.
 
 ## Choose which places are pinned
 

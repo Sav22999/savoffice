@@ -18,7 +18,7 @@ keywords: interface, menu, bar, screen, list, right click, long press, phone, to
 ## The side menu
 
 - [[new]]: opens a menu with **New contact**, **New group** and **Import a file**.
-- **The places**: [[icon:contact|Contacts]] (all of them), [[icon:star|Favourites]], [[icon:cake|Birthdays]] (with the number of birthdays coming), [[icon:merge|Duplicates]] and [[trash]].
+- **The places**: [[icon:contact|Contacts]] (all of them), [[icon:star|Starred]], [[icon:cake|Birthdays]] (with the number of birthdays coming), [[icon:merge|Duplicates]] and [[trash]].
 - **Groups**: your groups, each with its colour and the number of people. The [[icon:plus|New group]] next to the title makes one.
 - At the bottom, how many contacts you have in all.
 
@@ -33,7 +33,7 @@ At the top is the title of the place with the number of contacts, then:
 - [[sort]]: **By first name** or **By last name**. The part of the name used for sorting is in bold.
 - [[more]]: [[select-all]], [[export]] and, in **Contacts**, **Import a file**; in a group also [[rename]] and **Delete the group**.
 
-Each row shows the photo or the initials, the name, the role and company, the first email, the first phone and the [favourites](help:savcontacts/groups-favourites) star. Contacts are divided by letter; your own card (**Me**) is always at the top. Press a row to open the [contact’s card](help:savcontacts/contact-card).
+Each row shows the photo or the initials, the name, the role and company, the first email, the first phone and the [star](help:savcontacts/groups-favourites). Contacts are divided by letter; your own card (**Me**) is always at the top. Press a row to open the [contact’s card](help:savcontacts/contact-card).
 
 Hover over a contact’s photo and a tick box appears: tick it to [select several contacts](help:savcontacts/select-contacts).
 
@@ -46,8 +46,8 @@ The **right click** (on a phone, a **long press**) opens a menu with what can be
 
 | Where | What you find |
 |---|---|
-| A contact in the list | Open, Open in a new tab, Edit, Write an email, Call, This is me, favourites, groups, Merge (when you chose more than one), Export, Delete |
-| The open card | Edit, This is me, favourites, groups, Export, Copy, Print, Delete |
+| A contact in the list | Open, Open in a new tab, Edit, Write an email, Call, This is me, Star, groups, Merge (when you chose more than one), Export, Delete |
+| The open card | Edit, This is me, Star, groups, Export, Copy, Print, Delete |
 | A field of the card (email, phone, address…) | Copy, and depending on the field Write an email, Write with SavMail, Call, Open the link, Open the map |
 | The empty space of the list | New contact, Select all, Import a file, Export, the order |
 | A place or a group in the side menu | Open, Open in a new tab; for a group Rename, Export, Delete the group; for the Trash Empty the trash |
@@ -56,7 +56,7 @@ The **right click** (on a phone, a **long press**) opens a menu with what can be
 
 ![SavContacts on a phone](shot:savcontacts/1.jpg "On a phone: the search under the logo, New and the bar at the bottom")
 
-On a phone the search sits under the logo and [[new]] above the list. The side menu gives way to a **bar at the bottom** with **Contacts**, **Favourites** and **Birthdays**; the last button, [[icon:ellipsis|More]], opens a sheet with the groups, the other places (**Duplicates**, **Trash**) and **New group**.
+On a phone the search sits under the logo and [[new]] above the list. The side menu gives way to a **bar at the bottom** with **Contacts**, **Starred** and **Birthdays**; the last button, [[icon:ellipsis|More]], opens a sheet with the groups, the other places (**Duplicates**, **Trash**) and **New group**.
 
 ![The More sheet on a phone](img:savcontacts/phone-more "More: the groups, the places that do not fit in the bar, and New group")
 

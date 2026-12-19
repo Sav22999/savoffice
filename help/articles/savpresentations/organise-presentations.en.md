@@ -1,9 +1,9 @@
 ---
-title: Folders, favourites, templates and trash
+title: Folders, starred presentations, templates and trash
 summary: Keep your presentations in order: folders and subfolders, the star, your own templates, the trash and undo.
 category: organise
 order: 10
-keywords: folders, organise, favourites, star, templates, trash, restore, delete, sort, search, move, hide, remove from the list, hidden
+keywords: folders, organise, starred, favourites, star, unstar, templates, trash, restore, delete, sort, search, move, hide, remove from the list, hidden
 ---
 
 ![The home on a tablet](shot:savpresentations/t2.jpg "The side menu with the sections and the folders")
@@ -16,9 +16,9 @@ keywords: folders, organise, favourites, star, templates, trash, restore, delete
 
 Only presentations you own go into folders.
 
-## Favourites
+## Starred
 
-Press the star on a card (or [[more]] > [[star]]): the presentation shows in **Favourites**. Press it again to take it away.
+Press the star on a card (or [[more]] > [[star]]): the presentation shows in **Starred**. Press it again to take it away.
 
 ## Search and sort
 

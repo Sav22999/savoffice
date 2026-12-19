@@ -30,7 +30,7 @@ Under the photo there is the name, the size of the file and, for videos, the len
 
 [[bar:star,icon:sliders-horizontal,tag,details,download,to-trash,more]]
 
-- [[star]]: the star of the [favourites](help:savphotos/favourites).
+- [[star]]: puts the photo in [Starred](help:savphotos/favourites), or takes it out.
 - [[icon:sliders-horizontal|Edit]]: opens the editor, for the [photos](help:savphotos/edit-photo) and the [videos](help:savphotos/edit-video) that can be edited.
 - [[icon:tag|Names]]: shows or hides the names on the faces (it appears when there are people in the photo; see [Fix the faces in your photos](help:savphotos/fix-faces)).
 - [[details]]: the [details](help:savphotos/details) under the photo: date, camera, place, people, albums…

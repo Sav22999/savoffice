@@ -41,7 +41,7 @@ Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al ti
 
 - [[to-trash]] nel menu di una scheda (o del documento aperto) lo sposta nel [[trash]].
 - In [[trash]] premi un documento (o il suo menu) per [[restore]] o [[delete-forever]].
-- **Svuota ora** elimina per sempre tutto quello che c’è nel cestino, con immagini, commenti e versioni.
+- [[empty-trash]] elimina per sempre tutto quello che c’è nel cestino, con immagini, commenti e versioni.
 - **I documenti nel cestino si eliminano dopo 30 giorni.**
 
 Un documento di un’altra persona non si elimina: **Togli dal mio elenco** lo toglie da **Condivisi con me**.

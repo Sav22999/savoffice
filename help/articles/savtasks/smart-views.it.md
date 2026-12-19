@@ -1,9 +1,9 @@
 ---
-title: "Le viste: Oggi, Prossimi, Speciali, Fatte"
+title: "Le viste: Oggi, Prossimi, Preferiti, Fatte"
 summary: Cosa mostra ogni vista del menu laterale, come cercare le attività e come usare le etichette.
 category: interface
 order: 20
-keywords: oggi, prossimi, in arrivo, speciali, fatte, ricerca, etichette, tag, viste
+keywords: oggi, prossimi, in arrivo, preferiti, speciali, fatte, ricerca, etichette, tag, viste
 ---
 
 Le viste raccolgono le attività di tutte le tue liste secondo un criterio: la scadenza, la stella, l’etichetta. Le liste archiviate non entrano nelle viste.
@@ -29,9 +29,9 @@ Quando non c’è niente compare **Tutto fatto per oggi**.
 
 [[icon:inbox|In arrivo]] è la lista che SavTasks crea per te: ci finiscono le attività aggiunte senza scegliere una lista. Non si può eliminare né archiviare. In [[settings]] puoi scegliere un’altra lista per le nuove attività (vedi [Le impostazioni di SavTasks](help:savtasks/settings)).
 
-## Speciali
+## Preferiti
 
-[[icon:star|Speciali]] raccoglie le attività da fare a cui hai dato la stella. Premi la stella a destra di un’attività, oppure usa [[star]] nel suo clic destro. Un’attività scritta in questa vista riceve la stella da sola.
+[[icon:star|Preferiti]] raccoglie le attività da fare a cui hai dato la stella. Premi la stella a destra di un’attività, oppure usa [[star]] nel suo clic destro. Un’attività scritta in questa vista riceve la stella da sola.
 
 ## Fatte
 

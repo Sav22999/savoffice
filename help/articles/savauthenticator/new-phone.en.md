@@ -11,7 +11,7 @@ keywords: new phone, change phone, switch phone, transfer, move, qr code, anothe
 With SavAuthenticator there is nothing to transfer: the codes are in your account.
 
 1. On the new phone open [SavAuthenticator](app:savauthenticator) in the browser and sign in with your SavOffice account.
-2. Type the PIN of the Vault: all the codes are there, with the order and the favourites.
+2. Type the PIN of the Vault: all the codes are there, with the order and the stars.
 3. If you want, install it as an app ([Install an app on your phone or computer](help:savoffice/install-app)).
 
 The old phone can stay as it is or be wiped: the codes stay in the account. If you give it away, sign out first with [[sign-out]].

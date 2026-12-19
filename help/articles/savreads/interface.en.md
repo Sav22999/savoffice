@@ -18,7 +18,7 @@ keywords: interface, menu, bar, places, tour, right click, long press
 ## The side menu
 
 - [[icon:plus|New]]: [[icon:bookmark-plus|Save an article]], [[icon:rss|Add a feed]] and [[icon:file-up|Import]].
-- The places, with their numbers: [[icon:inbox|To read]], [[icon:star|Favourites]], [[icon:archive|Archive]], [[icon:highlighter|Highlights]] and [[icon:rss|All feeds]] (with the unread).
+- The places, with their numbers: [[icon:inbox|To read]], [[icon:star|Starred]], [[icon:archive|Archive]], [[icon:highlighter|Highlights]] and [[icon:rss|All feeds]] (with the unread).
 - **Feeds**: the feeds you follow, in their folders, each with its unread. Open or close a folder with the arrow next to it.
 - **Tags**: your tags, with how many articles they have.
 
@@ -47,4 +47,4 @@ The right click (on a phone, a **long press**) opens a menu:
 
 ![The list on a phone](shot:savreads/2.jpg "On a phone: New above the list and the places in the bar at the bottom")
 
-The search sits under the logo, [[icon:plus|New]] above the list, and the places in the **bar at the bottom** (four at most, usually To read, Feeds, Favourites and Archive); [[icon:ellipsis|More]] opens the others and the tags. See [SavReads on a phone and offline](help:savreads/phone-offline).
+The search sits under the logo, [[icon:plus|New]] above the list, and the places in the **bar at the bottom** (four at most, usually To read, Feeds, Starred and Archive); [[icon:ellipsis|More]] opens the others and the tags. See [SavReads on a phone and offline](help:savreads/phone-offline).

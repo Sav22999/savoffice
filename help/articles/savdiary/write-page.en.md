@@ -36,7 +36,7 @@ When you leave the page, whatever is missing is saved. If the same page was chan
 
 ## The ⋮ menu
 
-Next to the state you find the star, to [[favourite]], and the [[more]] menu with **See in the calendar**, **Copy the text** and [[delete]].
+Next to the state you find the star ([[favourite]]) and the [[more]] menu with **See in the calendar**, **Copy the text** and [[delete]].
 
 ## Several pages on the same day
 

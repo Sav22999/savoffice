@@ -17,11 +17,11 @@ Ci sono quattro modi per aggiungere un’attività. Scegli quello più comodo pe
 5. Spunta **Apri i dettagli dopo** se vuoi aggiungere subito altro (sottoattività, note, promemoria).
 6. Premi **Crea**.
 
-La finestra propone già la lista che hai aperto, la data di oggi se sei in **Oggi**, la stella se sei in **Speciali**.
+La finestra propone già la lista che hai aperto, la data di oggi se sei in **Oggi**, la stella se sei in **Preferiti**.
 
 ## Con il riquadro delle viste
 
-In **Oggi**, **Prossimi**, **In arrivo**, **Speciali** e nelle etichette scrivi una riga in **Aggiungi un’attività…** e premi [[key:Enter]]. SavTasks capisce giorno, ora, priorità, etichette e lista: vedi [Aggiungere attività con una riga](help:savtasks/quick-add).
+In **Oggi**, **Prossimi**, **In arrivo**, **Preferiti** e nelle etichette scrivi una riga in **Aggiungi un’attività…** e premi [[key:Enter]]. SavTasks capisce giorno, ora, priorità, etichette e lista: vedi [Aggiungere attività con una riga](help:savtasks/quick-add).
 
 ## Con «Aggiungi» in una lista
 

@@ -16,7 +16,7 @@ L'editor mostra la newsletter quasi come sarà, ma l'email vera viene preparata 
 
 ![L'anteprima di una newsletter](img:savnewsletters/preview-dialog "L'anteprima alla larghezza del telefono")
 
-L'anteprima c'è anche nell'editor dei [template](help:savnewsletters/templates). Una newsletter proposta, programmata o inviata mostra l'anteprima direttamente nella sua pagina.
+L'anteprima c'è anche nell'editor dei [modelli](help:savnewsletters/templates). Una newsletter proposta, programmata o inviata mostra l'anteprima direttamente nella sua pagina.
 
 ![La pagina di una newsletter inviata](shot:savnewsletters/t1.jpg "Una newsletter già inviata: l'anteprima a sinistra, i dati a destra")
 

@@ -40,7 +40,7 @@ The password is made of four groups of letters and numbers separated by hyphens.
 ## What is synced
 
 - Names, nickname, company and role, emails, phones, addresses, websites, birthday, notes and photo, both ways.
-- Groups travel as the **categories** of the contact. If a phone does not know them and drops them, the contact in SavContacts keeps its groups; the same goes for favourites.
+- Groups travel as the **categories** of the contact. If a phone does not know them and drops them, the contact in SavContacts keeps its groups; the same goes for the stars.
 - Extra fields that a phone saves and SavContacts does not show are kept and sent back.
 - A contact deleted on the device goes to the SavContacts [Trash](help:savcontacts/trash) (30 days); one in the Trash disappears from the devices.
 - SavContacts open in the browser shows the changes from the other devices by itself, within half a minute.

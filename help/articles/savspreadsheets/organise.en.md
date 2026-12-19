@@ -13,7 +13,7 @@ Everything is done from [the home](help:savspreadsheets/home-screen), with the [
 ## Rename and copy
 
 - [[rename]]: also inside the spreadsheet, by pressing the title at the top.
-- [[duplicate]]: a copy, called “Copy of…”, with all the sheets. Inside the spreadsheet it is also in [[menu:⋮ > Make a copy]].
+- [[duplicate]]: a copy, called “Copy of…”, with all the sheets. Inside the spreadsheet it is also in [[menu:⋮ > Duplicate]].
 
 ## Starred
 
@@ -39,7 +39,7 @@ Nothing is deleted. What you took out is under **Hidden**, next to the title of 
 ## The trash
 
 1. [[to-trash]]: the spreadsheet goes into the [[trash]], and it no longer opens until you restore it.
-2. In the trash, the menu of the card has [[restore]] and [[delete-forever]]; **Empty now** deletes everything it holds.
+2. In the trash, the menu of the card has [[restore]] and [[delete-forever]]; [[empty-trash]] deletes everything it holds.
 3. After 30 days in the trash a spreadsheet is deleted by itself, with its pictures, comments and versions.
 
 A spreadsheet shared with you does not go to the trash: **Remove from my list** takes it only out of your home.

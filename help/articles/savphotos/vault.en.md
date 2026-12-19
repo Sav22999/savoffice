@@ -42,7 +42,7 @@ At the top there is the **Encrypted** mark. Previews are made in the browser whi
 
 - [[download]]: downloads the decrypted photo;
 - [[icon:image-up|Take out of the Vault]]: the photo is decrypted and goes back to SavPhotos as a new photo, in clear (and looked at again for people and the rest); then it is deleted from the Vault;
-- [[delete-forever]] (**Delete for good**): the photo leaves the Vault and cannot be recovered.
+- [[delete-forever]]: the photo leaves the Vault and cannot be recovered.
 
 You can choose many photos with the box on the tile and use the same actions from the bar or the right click.
 

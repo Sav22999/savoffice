@@ -8,7 +8,7 @@ keywords: edit, rename, name, note, key, qr code, show, move, delete, remove, tr
 
 Each card has its own [[more]] menu (with the right click too; on a phone it opens from the bottom).
 
-![The menu of a code](img:savauthenticator/card-menu "The menu of a card, with Copy the code, Edit, Add to favourites, Show the QR code and Delete")
+![The menu of a code](img:savauthenticator/card-menu "The menu of a card, with Copy the code, Edit, Star, Show the QR code and Delete")
 
 ## Edit a code
 

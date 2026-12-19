@@ -42,5 +42,5 @@ modificare.
 > [!note]
 > SavForms conserva solo un’impronta di quel link, mai il link: se si perde, non può essere mandato di nuovo.
 
-Vedi anche [Inviare un modulo](help:savforms/send-form) e, per la privacy,
+Vedi anche [Condividere un modulo](help:savforms/send-form) e, per la privacy,
 [I tuoi dati e la privacy](help:savforms/data-and-privacy).

@@ -22,7 +22,7 @@ SavNewsletters serve a scrivere, approvare e spedire newsletter in gruppo. Chi g
 1. Accedi con il tuo account di SavOffice: è lo stesso per tutte le app (vedi [Accedere](help:savoffice/sign-in)). Se crei un account nuovo, apri il link di conferma che ti arriva per email: vale 48 ore.
 2. Premi [[new]] nel menu laterale e crea il tuo primo gruppo: [Creare un gruppo](help:savnewsletters/create-group).
 3. Configura l'**Indirizzo di uscita** del gruppo: finché manca, non parte nulla e la pagina di iscrizione resta chiusa. Vedi [Configurare l'indirizzo di uscita](help:savnewsletters/outgoing-address).
-4. Premi **Nuova newsletter**, scrivi l'oggetto, scegli un template e premi **Inizia a scrivere**: [Scrivere una newsletter](help:savnewsletters/write-newsletter).
+4. Premi **Nuova newsletter**, scrivi l'oggetto, scegli un modello e premi **Inizia a scrivere**: [Scrivere una newsletter](help:savnewsletters/write-newsletter).
 5. Quando è pronta, premi **Proponi per l'approvazione** (o **Programma**, se sei publisher) e scegli data e ora: [Proporre, approvare e programmare](help:savnewsletters/approval-and-scheduling).
 6. Raccogli gli iscritti con la pagina di iscrizione o il widget per il tuo sito: [Pagina di iscrizione e widget](help:savnewsletters/subscription-page-and-widget). Se hai già una lista, [importala da un file CSV](help:savnewsletters/import-export).
 

@@ -34,11 +34,11 @@ Below are the sections:
 |---|---|
 | [[icon:layout-grid]] **My PDFs** | All your PDFs, with the tools at the top |
 | [[recent]] | The PDFs in order of last opening |
-| [[icon:star]] **Favourites** | The PDFs with the star |
+| [[icon:star]] **Starred** | The PDFs with the star |
 | [[icon:bookmark]] **Bookmarks** | Every bookmark, grouped by PDF |
 | [[icon:trash]] **Trash** | The PDFs moved to the trash |
 
-Favourites, Bookmarks and Trash show how many items they hold. At first **Recent** is not pinned: you find it at the end, under **More sections**. Which sections to pin and in which order is chosen in [[menu:Settings > Look > Sections of the home]] (see [Sections of the home](help:savoffice/home-sections)).
+Starred, Bookmarks and Trash show how many items they hold. At first **Recent** is not pinned: you find it at the end, under **More sections**. Which sections to pin and in which order is chosen in [[menu:Settings > Look > Sections of the home]] (see [Sections of the home](help:savoffice/home-sections)).
 
 At the bottom of the menu a bar shows the **Space of SavOffice (shared with SavDrive)**: how much you use and how much you have.
 
@@ -61,11 +61,11 @@ Press [[more]] on a card, or right-click the card (on a phone, press and hold):
 - [[open]]
 - [[icon:hard-drive|Show in SavDrive]]: opens SavDrive, in a new tab, in the folder of the file
 - [[rename]]
-- [[star]] or **Remove from favourites**
+- [[star]] or **Unstar**
 - [[download]]
 - [[to-trash]]
 
-The star on the card adds the PDF to the favourites, or takes it out, with one press. See [Manage your PDFs](help:savpdfs/manage-pdfs).
+The star on the card adds the PDF to **Starred**, or takes it out, with one press. See [Manage your PDFs](help:savpdfs/manage-pdfs).
 
 ## On a phone
 

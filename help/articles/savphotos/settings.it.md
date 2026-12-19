@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, opzioni, preferenze, configurare, quali foto, griglia, riconoscimento, mappe, tema, lingua
 ---
 
-Apri le impostazioni dal menu del tuo account (la tua foto in alto a destra) › [[settings]]. Sono divise in schede: **Account**, **Foto**, **Aspetto** e **I tuoi dati** (sul computer a sinistra, sul telefono in alto). Ogni modifica si salva da sola (**Salvato**) e vale anche sugli altri dispositivi.
+Apri le impostazioni dal menu del tuo account (la tua foto in alto a destra) › [[settings]]. Sono divise in schede: **Account**, **Foto**, **Aspetto** e **I tuoi dati** (sul computer a sinistra, sul telefono in alto). Ogni modifica si salva da sola (**Impostazioni salvate**) e vale anche sugli altri dispositivi.
 
 ![Le impostazioni](img:savphotos/settings "Impostazioni › Foto, con le schede a sinistra")
 

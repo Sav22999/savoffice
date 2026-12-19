@@ -42,7 +42,7 @@ In alto c’è il segno **Cifrato**. Le anteprime vengono create nel browser men
 
 - [[download]]: scarica la foto decifrata;
 - [[icon:image-up|Togli dal Vault]]: la foto viene decifrata e torna in SavPhotos come foto nuova, in chiaro (e analizzata di nuovo per persone e il resto); poi viene eliminata dal Vault;
-- [[delete-forever]] (**Elimina definitivamente**): la foto sparisce dal Vault e non si può recuperare.
+- [[delete-forever]]: la foto sparisce dal Vault e non si può recuperare.
 
 Puoi scegliere più foto con la casella sul riquadro e usare le stesse azioni dalla barra o dal clic destro.
 

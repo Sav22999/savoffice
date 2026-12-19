@@ -34,7 +34,7 @@ See [Import contacts](help:savcontacts/import-contacts). If you want your phone 
 
 ## Next
 
-- Tidy up: [groups and favourites](help:savcontacts/groups-favourites), [duplicates to merge](help:savcontacts/duplicates).
+- Tidy up: [groups and starred contacts](help:savcontacts/groups-favourites), [duplicates to merge](help:savcontacts/duplicates).
 - Find the buttons: [The SavContacts interface](help:savcontacts/interface-tour).
 - Use your contacts in the other apps: [SavContacts and the other SavOffice apps](help:savcontacts/other-apps).
 

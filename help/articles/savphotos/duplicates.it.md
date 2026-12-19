@@ -19,7 +19,7 @@ Con molte foto la prima ricerca richiede qualche minuto (**Preparazione di N fot
 
 ## Scegliere quale tenere
 
-In ogni gruppo una foto è segnata **Tenuta**, le altre **Nel cestino**. In alto, in **Quale tenere**, scegli la regola:
+In ogni gruppo una foto è segnata **Tenuta**, le altre **Sposta nel cestino**. In alto, in **Quale tenere**, scegli la regola:
 
 - **Tieni il file più grande (qualità migliore)**
 - **Tieni la risoluzione più alta**

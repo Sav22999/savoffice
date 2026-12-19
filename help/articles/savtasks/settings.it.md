@@ -24,7 +24,7 @@ Le impostazioni comuni a tutte le app sono spiegate in [Le impostazioni di SavOf
 ## Attività
 
 - **Fuso orario**: gli orari delle attività e dei promemoria seguono questo orologio.
-- **All’apertura**: la vista mostrata per prima (**Oggi**, **Prossimi**, **In arrivo** o **Speciali**).
+- **All’apertura**: la vista mostrata per prima (**Oggi**, **Prossimi**, **In arrivo** o **Preferiti**).
 - **Le nuove attività vanno in**: la lista delle attività aggiunte dalle viste che non sono una lista.
 - **La settimana inizia di**: lunedì o domenica.
 - **Mostra le attività fatte**: in fondo a ogni lista e nella colonna delle attività fatte delle bacheche.

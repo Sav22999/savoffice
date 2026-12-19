@@ -64,7 +64,7 @@ telefono (WebDAV). In SavOffice per Mac c’è anche **Mostra nel Finder**. Vedi
 - [[theme]]: chiaro, scuro o automatico ([Tema e lingua](help:savoffice/theme-language)).
 - [[language]]: italiano o inglese.
 - **Sezioni della home**: premi **Personalizza** per scegliere quali posti restano fissi nel menu laterale (e nella
-  barra in basso sui telefoni) e in che ordine: Recenti, Speciali, Condivisi… Gli altri vanno in **Altre sezioni**
+  barra in basso sui telefoni) e in che ordine: Recenti, Preferiti, Condivisi… Gli altri vanno in **Altre sezioni**
   ([Le sezioni della home](help:savoffice/home-sections)).
 
 ## I tuoi dati

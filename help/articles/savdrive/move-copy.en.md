@@ -1,6 +1,6 @@
 ---
 title: Move, copy and duplicate
-summary: Move files and folders by dragging them or with the Move window, copy or cut and paste them in another folder, and make a copy in place.
+summary: Move files and folders by dragging them or with the Move window, copy or cut and paste them in another folder, and duplicate them in place.
 category: organise
 order: 20
 keywords: move, copy, cut, paste, duplicate, drag, folder, organise

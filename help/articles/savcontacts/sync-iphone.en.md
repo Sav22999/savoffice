@@ -33,6 +33,6 @@ Open the **Contacts** app: after a little while you find the SavContacts contact
 For the contacts you create on the iPhone to end up in SavContacts, in **Settings** > **Contacts** choose the account you just added as the **Default Account**. A contact saved in iCloud or in another account does not reach SavContacts.
 
 > [!note]
-> The iPhone Contacts app does not show SavContacts groups, but it does not wipe them either: a contact changed on the iPhone stays in its groups, and in favourites if it was one.
+> The iPhone Contacts app does not show SavContacts groups, but it does not wipe them either: a contact changed on the iPhone stays in its groups, and stays starred if it was.
 
 If the iPhone says it cannot verify the account, see [Problems and questions](help:savcontacts/troubleshooting).

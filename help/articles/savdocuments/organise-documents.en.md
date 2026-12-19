@@ -41,7 +41,7 @@ Nothing is deleted. What you took out is under **Hidden**, next to the title of 
 
 - [[to-trash]] in the menu of a card (or of the open document) moves it to the [[trash]].
 - In [[trash]], press a document (or its menu) for [[restore]] or [[delete-forever]].
-- **Empty now** deletes for good everything in the trash, with pictures, comments and versions.
+- [[empty-trash]] deletes for good everything in the trash, with pictures, comments and versions.
 - **Documents in the trash are deleted after 30 days.**
 
 A document of someone else is not deleted: **Remove from my list** takes it away from **Shared with me**.

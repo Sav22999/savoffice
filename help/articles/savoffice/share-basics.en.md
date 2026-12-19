@@ -43,7 +43,7 @@ It is in the app’s **Shared with me** section (pin it in the menu if you do no
 
 - [Share with people](help:savdrive/share-people) and [Share with a link](help:savdrive/share-link) in SavDrive;
 - [Share a calendar](help:savcalendar/share-calendar) in SavCalendar;
-- [Send a form](help:savforms/send-form) in SavForms.
+- [Share a form](help:savforms/send-form) in SavForms.
 
 > [!note]
 > Sharing needs an account: as a [guest](help:savoffice/without-account) the app explains it with **This needs an account**. In some apps [[share-link]] opens the device’s sharing instead (email, messages, other apps) with the file.

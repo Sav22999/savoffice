@@ -12,7 +12,7 @@ SavAuthenticator works in the browser of a phone or tablet, with the same accoun
 
 ## On a phone or tablet
 
-- The sections **Codes**, **Favourites** and **Trash** are in the bar at the bottom.
+- The sections **Codes**, **Starred** and **Trash** are in the bar at the bottom.
 - At the top of the page there is [[new]]; next to it, the padlock of the Vault with [[lock-vault]].
 - The [[new]] menu and the [[more]] menu of a code open from the bottom; a long press on the card opens its menu too, where the phone allows it.
 - A tap on the card copies the code: then press and hold in the field of the site and choose Paste.
@@ -22,7 +22,7 @@ SavAuthenticator works in the browser of a phone or tablet, with the same accoun
 
 You can install SavAuthenticator from the browser: it opens in its own window, like an app ([Install an app on your phone or computer](help:savoffice/install-app)). On a computer there is also [SavOffice for the computer](help:savoffice/desktop-app).
 
-A long press on the icon (or a right click) goes straight to **Codes** or **Favourites**, the shortcuts of the app.
+A long press on the icon (or a right click) goes straight to **Codes** or **Starred**, the shortcuts of the app.
 
 ## Without a connection
 

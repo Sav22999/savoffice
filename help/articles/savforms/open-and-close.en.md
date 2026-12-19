@@ -12,7 +12,7 @@ is in the tab [[icon:settings|Settings]] → **Answers**.
 ## Stop or take answers by hand
 
 Switch **Takes answers** off: the form shows that it is closed. Switch it on again to reopen it. The same switch is in
-the window [[send]] and at the top of the **Answers** tab; on the home, [[more]] on a form offers **Stop the answers**
+the window [[icon:send|Share]] and at the top of the **Answers** tab; on the home, [[more]] on a form offers **Stop the answers**
 or **Take answers**.
 
 ## Opening and deadline

@@ -38,9 +38,9 @@ Scarica il **PDF** e stampalo dal tuo lettore di PDF (o da SavPdfs). Per una sta
 
 [[menu:⋮ > Salva una copia in SavDrive]] mette la presentazione nel tuo drive come file .savpre. Puoi riaprirla da lì quando vuoi (vedi [Aprire i file](help:savpresentations/open-files)).
 
-## Fare una copia
+## Duplicare
 
-[[menu:⋮ > Crea una copia]] crea **Copia di …** nel tuo account e la apre. Dalla home: [[more]] > [[duplicate]].
+[[menu:⋮ > Duplica]] crea **Copia di …** nel tuo account e la apre. Dalla home: [[more]] > [[duplicate]].
 
 > [!note]
 > Su una presentazione di qualcun altro con solo **Sola lettura**, scaricare e copiare ci sono se il proprietario lo permette (**Chi guarda può scaricarla**, **Chi guarda può farne una copia**: vedi [Condividere](help:savpresentations/share)). Per scaricare tutti i tuoi dati in una volta: [[menu:Impostazioni > I tuoi dati]].

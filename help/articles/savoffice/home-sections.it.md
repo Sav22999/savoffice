@@ -6,7 +6,7 @@ order: 10
 keywords: sezioni, home, menu laterale, barra in basso, fissa, altre sezioni, recenti, personalizza la home
 ---
 
-Il menu laterale di ogni app (la barra in basso sui telefoni) mostra le sezioni della home: **Recenti**, **Speciali**, **Condivisi**… Scegli tu quali restano fisse e in che ordine; le altre sono sempre lì, in **Altre sezioni**, in fondo al menu.
+Il menu laterale di ogni app (la barra in basso sui telefoni) mostra le sezioni della home: **Recenti**, **Preferiti**, **Condivisi**… Scegli tu quali restano fisse e in che ordine; le altre sono sempre lì, in **Altre sezioni**, in fondo al menu.
 
 ![Personalizza la home](img:savoffice/home-sections "La finestra Personalizza la home, con le sezioni fissate")
 

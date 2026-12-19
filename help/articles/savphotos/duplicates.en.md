@@ -19,7 +19,7 @@ With many photos the first search takes a few minutes (**Getting N photos readyâ
 
 ## Choose which one to keep
 
-In each group one photo is marked **Kept**, the others **To the trash**. At the top, in **Which one to keep**, choose the rule:
+In each group one photo is marked **Kept**, the others **Move to the trash**. At the top, in **Which one to keep**, choose the rule:
 
 - **Keep the largest file (best quality)**
 - **Keep the highest resolution**
@@ -33,7 +33,7 @@ To decide yourself, press the photo to keep in a group (or right-click â€º **Kee
 - One group: press [[merge]] on the group.
 - All of them: press **Merge all** at the top and confirm.
 
-The copies go to the SavDrive trash; albums and the star of the [favourites](help:savphotos/favourites) move to the photo kept. [[undo]] brings them back (see also [Delete and recover photos](help:savphotos/trash)).
+The copies go to the SavDrive trash; albums and the [star](help:savphotos/favourites) move to the photo kept. [[undo]] brings them back (see also [Delete and recover photos](help:savphotos/trash)).
 
 ## When they are not copies
 

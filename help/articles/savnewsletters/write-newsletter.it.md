@@ -1,6 +1,6 @@
 ---
 title: Scrivere una newsletter
-summary: Creare una newsletter da un template e muoversi nell'editor: barra, blocchi, pagina, pannello delle impostazioni e salvataggio.
+summary: Creare una newsletter da un modello e muoversi nell'editor: barra, blocchi, pagina, pannello delle impostazioni e salvataggio.
 category: create
 order: 10
 keywords: nuova newsletter, editor, oggetto, bozza, drag and drop, salvataggio, campagna
@@ -13,10 +13,10 @@ Possono scrivere newsletter i **Moderatori** e i ruoli superiori, in un gruppo a
 1. Apri il gruppo e premi **Nuova newsletter** (in cima al menu laterale o nella scheda **Newsletter**).
 2. Scrivi l'**Oggetto**: puoi cambiarlo anche dopo.
 3. Se il gruppo ha più lingue, scegli **Chi la riceve**: **Tutte le lingue** o una sola.
-4. Scegli da dove partire: uno dei **Template del gruppo** o dei **Template predefiniti** (quello **Vuoto** parte da una pagina vuota). I preferiti, segnati con la stella, sono i primi.
+4. Scegli da dove partire: uno dei **Modelli del gruppo** o dei **Modelli predefiniti** (quello **Vuoto** parte da una pagina vuota). I preferiti, segnati con la stella, sono i primi.
 5. Premi **Inizia a scrivere**.
 
-![La finestra Nuova newsletter](img:savnewsletters/new-newsletter-dialog "Oggetto, chi la riceve e il template da cui partire")
+![La finestra Nuova newsletter](img:savnewsletters/new-newsletter-dialog "Oggetto, chi la riceve e il modello da cui partire")
 
 ## L'editor
 
@@ -31,7 +31,7 @@ Possono scrivere newsletter i **Moderatori** e i ruoli superiori, in un gruppo a
 - Lo stato del salvataggio: **Salvato**, **Salvataggio…**, **Non ancora salvato** o **Non salvato**.
 - [[undo]] e [[redo]].
 - [[preview]]: l'email esattamente come la riceveranno gli iscritti (vedi [Anteprima e prova](help:savnewsletters/preview-and-test)).
-- [[more]]: **Inviami una prova**, **Salva come template**, **Scarica (.savnew)**, [[customise-bar]] (solo sul computer) ed **Elimina questa bozza**.
+- [[more]]: **Inviami una prova**, **Salva come modello**, **Scarica (.savnew)**, [[customise-bar]] (solo sul computer) ed **Elimina questa bozza**.
 - [[icon:send|Proponi per l'approvazione]] oppure, se sei publisher, [[icon:calendar|Programma]]: vedi [Proporre, approvare e programmare](help:savnewsletters/approval-and-scheduling).
 
 ### Le tre zone

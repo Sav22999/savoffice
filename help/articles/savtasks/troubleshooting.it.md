@@ -43,7 +43,7 @@ Vedi [Scadenze, orari e promemoria](help:savtasks/due-dates-reminders).
 
 ## Non vedo un’attività
 
-- **Oggi** e **Prossimi** mostrano solo le attività con una scadenza ([Le viste: Oggi, Prossimi, Speciali, Fatte](help:savtasks/smart-views)).
+- **Oggi** e **Prossimi** mostrano solo le attività con una scadenza ([Le viste: Oggi, Prossimi, Preferiti, Fatte](help:savtasks/smart-views)).
 - **Era fatta**: le attività spuntate si nascondono se **Mostra le attività fatte** è spento
   ([Segnare le attività come fatte](help:savtasks/complete-tasks)).
 - **La lista è archiviata**: le sue attività escono dalle viste. La trovi in **Archiviate** nel menu laterale

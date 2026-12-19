@@ -38,7 +38,7 @@ You can also:
 
 - The **categories** of the contacts become SavContacts groups (made when missing).
 - A contact with the same identifier as one you already have (for example exported from SavContacts and imported again) **updates** that one instead of making a copy.
-- In a Google CSV, starred contacts become favourites.
+- In a Google CSV, starred contacts are starred here too.
 - Fields SavContacts does not show (anniversaries, social profiles, related people…) are kept and written back when you export as vCard or .savcon.
 
 After an import it is worth a visit to [[icon:merge|Duplicates]]: see [Find and merge duplicates](help:savcontacts/duplicates).

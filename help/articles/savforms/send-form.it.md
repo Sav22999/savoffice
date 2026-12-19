@@ -1,5 +1,5 @@
 ---
-title: Inviare un modulo
+title: Condividere un modulo
 summary: Copia il link di un modulo, mandalo via email o con un’altra app, e controlla chi può rispondere.
 category: share
 order: 10
@@ -11,7 +11,7 @@ meno che tu non lo chieda: [Chi può rispondere](help:savforms/who-can-answer)).
 
 ## La finestra Invia il modulo
 
-1. Apri il modulo e premi [[send]] in alto a destra.
+1. Apri il modulo e premi [[icon:send|Condividi]] in alto a destra.
 2. Sotto **Link**, premi [[copy]]: il link viene copiato (**Link copiato**). Incollalo in un messaggio, un post, una
    pagina.
 3. Oppure usa i pulsanti sotto il link:

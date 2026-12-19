@@ -3,7 +3,7 @@ title: The SavAuthenticator interface
 summary: The bar at the top with the search, the side menu with New, the sections and the state of the Vault, the page of the codes and the keyboard shortcuts.
 category: interface
 order: 10
-keywords: interface, side menu, new, sections, codes, favourites, trash, search, bottom bar, shortcuts, keyboard, vault state, what's new
+keywords: interface, side menu, new, sections, codes, starred, favourites, trash, search, bottom bar, shortcuts, keyboard, vault state, what's new
 ---
 
 SavAuthenticator has the same shape as the other SavOffice apps: the bar at the top, the side menu on the left and the page in the middle.
@@ -12,14 +12,14 @@ SavAuthenticator has the same shape as the other SavOffice apps: the bar at the 
 
 ## The bar at the top
 
-- The search **Search the codes**: while you type it filters the cards by the name of the site, the account and the note ([Order, favourites and search](help:savauthenticator/order-favourites)).
+- The search **Search the codes**: while you type it filters the cards by the name of the site, the account and the note ([Order, starred codes and search](help:savauthenticator/order-favourites)).
 - [[apps]] opens the other SavOffice apps ([The apps grid](help:savoffice/apps-grid)).
 - Your picture opens [[settings]], [[shortcuts]] and [[sign-out]].
 
 ## The side menu
 
 - [[new]], at the top: the four ways to add a code, [[scan-qr-code]], [[from-picture]], [[type-key]] and [[import-app]] ([Add a code](help:savauthenticator/add-code)).
-- The sections: **Codes**, **Favourites** and **Trash**. Next to Codes and Favourites, how many there are.
+- The sections: **Codes**, **Starred** and **Trash**. Next to Codes and Starred, how many there are.
 - At the bottom, the state of the Vault: **Vault open** (it locks by itself after a while) with [[lock-vault]], or **Vault locked** (your codes are encrypted). See [The Vault and the PIN](help:savauthenticator/vault-pin).
 
 Which sections stay pinned and in which order is chosen in [[menu:Settings > Look > Sections of the home]] ([The sections of the home](help:savoffice/home-sections)). **Codes** always stays.
@@ -37,7 +37,7 @@ Each code is a card: press it to copy the code. See [Use and copy the codes](hel
 
 ## On a phone or tablet
 
-The sections move to the bar at the bottom: **Codes**, **Favourites** and **Trash**. At the top of the page there is [[new]], with the padlock of the Vault and [[lock-vault]] next to it. The [[new]] menu and the [[more]] menu of a code open from the bottom. See [SavAuthenticator on a phone, installed and offline](help:savauthenticator/phone-offline).
+The sections move to the bar at the bottom: **Codes**, **Starred** and **Trash**. At the top of the page there is [[new]], with the padlock of the Vault and [[lock-vault]] next to it. The [[new]] menu and the [[more]] menu of a code open from the bottom. See [SavAuthenticator on a phone, installed and offline](help:savauthenticator/phone-offline).
 
 ## Keyboard shortcuts
 

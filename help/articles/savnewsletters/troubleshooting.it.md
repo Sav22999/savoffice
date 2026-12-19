@@ -71,7 +71,7 @@ gruppo in cui puoi scrivere newsletter.
 | **Questo gruppo è sospeso.** | gli amministratori della piattaforma l’hanno sospeso: non si cambia né si manda niente ([Creare e gestire un gruppo](help:savnewsletters/create-group)) |
 | **Questo indirizzo è già usato da un altro gruppo.** | scegli un altro indirizzo delle pagine |
 | **Il proprietario non può uscire: prima cedi il gruppo.** | passa il gruppo a un altro membro, poi esci |
-| **Il gruppo ha già 100 template.** | elimina i template che non usi ([I template](help:savnewsletters/templates)) |
+| **Il gruppo ha già 100 modelli.** | elimina i modelli che non usi ([I modelli](help:savnewsletters/templates)) |
 
 ## Altri messaggi
 

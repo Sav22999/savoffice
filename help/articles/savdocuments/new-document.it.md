@@ -27,7 +27,7 @@ Un documento vuoto parte con la pagina e l’aspetto scelti in [[settings]] → 
 
 Premi [[open-file]] in alto a destra nella home (o nel menu [[more]] di un documento): un file Word, OpenDocument, RTF, pagina web, Markdown, testo o .savdoc diventa un nuovo documento. Vedi [Aprire file Word e altri file](help:savdocuments/open-files).
 
-## Fare una copia di un documento
+## Duplicare un documento
 
 [[duplicate]] nel menu [[more]] di una scheda, o del documento aperto, crea **Copia di …** e la apre. Commenti e versioni non vengono copiati.
 

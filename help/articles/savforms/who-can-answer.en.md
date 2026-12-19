@@ -40,4 +40,4 @@ it. With **One answer per person** too, opening the form again opens their answe
 > [!note]
 > SavForms keeps only a fingerprint of that link, never the link itself: if it is lost, it cannot be sent again.
 
-See also [Send a form](help:savforms/send-form) and, for privacy, [Your data and privacy](help:savforms/data-and-privacy).
+See also [Share a form](help:savforms/send-form) and, for privacy, [Your data and privacy](help:savforms/data-and-privacy).

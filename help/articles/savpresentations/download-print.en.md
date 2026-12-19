@@ -38,9 +38,9 @@ Download the **PDF** and print it from your PDF reader (or from SavPdfs). For pr
 
 [[menu:⋮ > Save a copy to SavDrive]] puts the presentation in your drive as a .savpre file. You can open it again from there whenever you like (see [Open files](help:savpresentations/open-files)).
 
-## Make a copy
+## Duplicate
 
-[[menu:⋮ > Make a copy]] creates **Copy of …** in your account and opens it. From the home: [[more]] > [[duplicate]].
+[[menu:⋮ > Duplicate]] creates **Copy of …** in your account and opens it. From the home: [[more]] > [[duplicate]].
 
 > [!note]
 > On someone else's presentation where you have only **Read only**, downloading and copying are there if the owner allows them (**Viewers can download it**, **Viewers can make a copy**: see [Share](help:savpresentations/share)). To download all your data at once: [[menu:Settings > Your data]].

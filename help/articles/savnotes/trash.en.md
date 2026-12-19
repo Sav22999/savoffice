@@ -24,7 +24,7 @@ The notebook goes back to **My notebooks**, with its tags.
 
 ![The trash](img:savnotes/trash "The trash, with the menu of a notebook and the button Empty the trash")
 
-## Delete for good
+## Delete forever
 
 - One notebook: [[more]] → [[delete-forever]], then confirm.
 - All of them: [[empty-trash]] at the top, then confirm with **Delete forever**.

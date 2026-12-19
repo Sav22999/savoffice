@@ -24,7 +24,7 @@ Next to the title you read [[icon:cloud-off|Guest: not saved]].
 
 As a guest you have the editor, the chapters, the **Book** panel with the cover, the preview and the check, and you can download the book in every format.
 
-These need an account instead: comments, **My notes**, the **Version history**, **Copy link** and sharing. [[key:Mod+S]] also reminds you that saving needs an account.
+These need an account instead: comments, **My notes**, the **Version history**, **Copy the link** and sharing. [[key:Mod+S]] also reminds you that saving needs an account.
 
 ## Do not lose your work
 

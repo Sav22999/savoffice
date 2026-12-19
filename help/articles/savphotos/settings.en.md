@@ -6,7 +6,7 @@ order: 10
 keywords: settings, options, preferences, configure, which photos, grid, recognition, maps, theme, language
 ---
 
-Open the settings from the account menu (your picture at the top right) › [[settings]]. They are split into tabs: **Account**, **Photos**, **Look** and **Your data** (on a computer on the left, on a phone at the top). Every change is saved by itself (**Saved**) and counts on your other devices too.
+Open the settings from the account menu (your picture at the top right) › [[settings]]. They are split into tabs: **Account**, **Photos**, **Look** and **Your data** (on a computer on the left, on a phone at the top). Every change is saved by itself (**Settings saved**) and counts on your other devices too.
 
 ![The settings](img:savphotos/settings "Settings › Photos, with the tabs on the left")
 

@@ -8,7 +8,7 @@ keywords: gallery, grid, days, date, month, year, sort, filter, videos, thumbnai
 
 The **Photos** page shows all your photos and videos, newest first, grouped by the day they were taken: *Today*, *Yesterday*, then the date. Scroll down and the next ones come; at the end you read **That’s all**.
 
-[Memories](help:savphotos/memories) may appear at the top of the page. Videos show their length on their tile, favourites show the star.
+[Memories](help:savphotos/memories) may appear at the top of the page. Videos show their length on their tile, starred photos show the star.
 
 ## The date taken
 
@@ -33,7 +33,7 @@ Press [[sort]] and choose **Newest first**, **Oldest first**, **Name** or **Larg
 Press [[filter]]:
 
 - **Photos and videos**, **Photos only** or **Videos only**;
-- **Favourites only**;
+- **Starred only**;
 - **Kinds of file**: JPEG, PNG, GIF, HEIC, WEBP, RAW, Videos, Others. Untick those you do not want to see (at least one stays).
 
 While something is left out, the filter button stays coloured.
@@ -47,7 +47,7 @@ The order, the filter and the size stay as you left them, on your other devices 
 ## Videos and other sections
 
 - [[icon:film|Videos]] shows only the videos.
-- [[starred]] shows the photos with the star (see [Favourites](help:savphotos/favourites)).
+- [[starred]] shows the photos with the star (see [Starred](help:savphotos/favourites)).
 - Albums, people, places, animals and kinds open like this page, with the same tools.
 
 ## The label of the kind of file

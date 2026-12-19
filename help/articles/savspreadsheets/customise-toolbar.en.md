@@ -48,7 +48,7 @@ Besides the buttons it starts with (see [A tour of the editor](help:savspreadshe
 
 | Group | It holds |
 |---|---|
-| **File** | download, print, add sheets from a file, make a copy, save to SavDrive, workbook settings, history, copy link |
+| **File** | download, print, add sheets from a file, duplicate, save to SavDrive, workbook settings, history, copy the link |
 | **Edit** | undo, redo, cut, copy, paste, paste values or format only, find |
 | **Insert** | chart, picture, sum, guided formula, comment, rows and columns, dropdown, checkboxes |
 | **Format** | the toolbar, as you customised it |

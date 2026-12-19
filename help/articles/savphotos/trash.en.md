@@ -36,7 +36,7 @@ Taking a photo out of an album (**Remove from the album**) does not delete it: i
 > [!warning]
 > These actions skip the trash and cannot be undone:
 > - **Move to the Vault**: the originals are deleted for good after encryption;
-> - **Delete for good** a photo or an album of the [Vault](help:savphotos/vault);
+> - **Delete forever** a photo or an album of the [Vault](help:savphotos/vault);
 > - **Replace the original** in the [editor](help:savphotos/edit-photo).
 
 ## Space

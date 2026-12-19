@@ -21,7 +21,7 @@ Un messaggio conferma (*3 nei preferiti*) con [[undo]] per tornare indietro.
 - Apri [[icon:star|Preferiti]] nel menu laterale (sul telefono, in [[icon:ellipsis|Altro]] nella barra in basso, se non l’hai fissata).
 - Oppure, in qualsiasi pagina, premi [[filter]] › **Solo preferiti**: vale per Foto, gli album, le persone, i luoghi…
 
-Se la pagina è vuota leggi **Nessun preferito**: premi la stella su una foto per ritrovarla qui.
+Se la pagina è vuota leggi **Ancora nessun preferito**: premi la stella su una foto per ritrovarla qui.
 
 ![La sezione Preferiti](img:savphotos/favourites-page "Le foto con la stella, nella sezione Preferiti")
 

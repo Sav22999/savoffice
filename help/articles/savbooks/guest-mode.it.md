@@ -24,7 +24,7 @@ Accanto al titolo leggi [[icon:cloud-off|Ospite: non salvato]].
 
 Come ospite hai l’editor, i capitoli, il pannello **Libro** con la copertina, l’anteprima e il controllo, e puoi scaricare il libro in tutti i formati.
 
-Servono invece un account: i commenti, **Le mie note**, la **Cronologia versioni**, **Copia link** e la condivisione. Anche [[key:Mod+S]] ti ricorda che per salvare serve un account.
+Servono invece un account: i commenti, **Le mie note**, la **Cronologia versioni**, **Copia il link** e la condivisione. Anche [[key:Mod+S]] ti ricorda che per salvare serve un account.
 
 ## Non perdere il lavoro
 

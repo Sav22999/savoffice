@@ -21,7 +21,7 @@ It goes back where it was.
 
 ![The trash](img:savoffice/trash "An app’s trash, with Restore and Delete forever")
 
-## Delete for ever
+## Delete forever
 
 - [[delete-forever]] in the menu of an item in the trash deletes it at once.
 - [[empty-trash]] deletes everything in the trash.

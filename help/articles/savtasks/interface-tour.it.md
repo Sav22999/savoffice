@@ -23,7 +23,7 @@ La schermata di SavTasks ha tre parti: la barra in alto, il menu laterale a sini
 Dall’alto in basso:
 
 1. Il pulsante [[new]], per creare un’attività o una lista ([Creare una lista](help:savtasks/create-a-list)).
-2. Le viste: [[icon:sun|Oggi]], [[icon:calendar-days|Prossimi]], [[icon:inbox|In arrivo]], [[icon:star|Speciali]], [[icon:circle-check|Fatte]], [[icon:vote|Da SavSchedules]] e [[icon:timer|Tempo]]. Il numero accanto conta le attività da fare; su **Oggi** diventa rosso se qualcosa è in ritardo. Quali viste restano fisse e in che ordine lo scegli tu: le altre finiscono in **Altre sezioni** (vedi [Le sezioni della home](help:savoffice/home-sections)).
+2. Le viste: [[icon:sun|Oggi]], [[icon:calendar-days|Prossimi]], [[icon:inbox|In arrivo]], [[icon:star|Preferiti]], [[icon:circle-check|Fatte]], [[icon:vote|Da SavSchedules]] e [[icon:timer|Tempo]]. Il numero accanto conta le attività da fare; su **Oggi** diventa rosso se qualcosa è in ritardo. Quali viste restano fisse e in che ordine lo scegli tu: le altre finiscono in **Altre sezioni** (vedi [Le sezioni della home](help:savoffice/home-sections)).
 3. **Le mie liste**: le tue liste, con un’icona che ne dice il tipo (bacheca, matrice, tabella, Gantt, abitudini) e quante cose hanno da fare. Trascinale per cambiarne l’ordine. Il [[add]] accanto al titolo offre **Nuova lista…** e [[open-file]].
 4. **Archiviate (n)**: le liste archiviate, chiuse finché non le apri.
 5. **Etichette**: le etichette usate dalle attività da fare, con quante sono.

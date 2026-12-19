@@ -48,7 +48,7 @@ Oltre ai pulsanti di partenza (vedi [Un giro nell’editor](help:savspreadsheets
 
 | Gruppo | Contiene |
 |---|---|
-| **File** | scarica, stampa, aggiungi fogli da un file, crea una copia, salva in SavDrive, impostazioni della cartella, cronologia, copia link |
+| **File** | scarica, stampa, aggiungi fogli da un file, duplica, salva in SavDrive, impostazioni della cartella, cronologia, copia il link |
 | **Modifica** | annulla, ripeti, taglia, copia, incolla, incolla solo i valori o il formato, trova |
 | **Inserisci** | grafico, immagine, somma, formula guidata, commento, righe e colonne, menu a tendina, caselle |
 | **Formato** | la barra degli strumenti, come l’hai personalizzata |

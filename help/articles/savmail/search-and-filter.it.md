@@ -1,9 +1,9 @@
 ---
 title: Cercare e filtrare
-summary: Cercare un messaggio per mittente, destinatario, oggetto o testo, e mostrare solo i messaggi da leggere, con stella, con allegati o con un’etichetta di Gmail.
+summary: Cercare un messaggio per mittente, destinatario, oggetto o testo, e mostrare solo i messaggi da leggere, preferiti, con allegati o con un’etichetta di Gmail.
 category: features
 order: 10
-keywords: cercare, ricerca, trovare, filtro, filtrare, da leggere, non letti, con stella, allegati, etichetta, Gmail
+keywords: cercare, ricerca, trovare, filtro, filtrare, da leggere, non letti, preferiti, con stella, allegati, etichetta, Gmail
 ---
 
 ## Cercare
@@ -31,7 +31,7 @@ Premi [[filter]], in cima all’elenco, e sotto **Mostra** scegli:
 | **Tutti** | Tutti i messaggi (nessun filtro) |
 | **Da leggere** | Solo quelli non letti |
 | **Letti** | Solo quelli già letti |
-| **Con stella** | Solo quelli con la stella |
+| **Preferiti** | Solo quelli con la stella |
 | **Con allegati** | Solo quelli con file allegati |
 
 La scelta attiva ha un segno di spunta. Mentre un filtro è attivo il pulsante [[filter]] resta colorato e accanto al numero dei messaggi compare il nome del filtro. Scegli **Tutti** per toglierlo.

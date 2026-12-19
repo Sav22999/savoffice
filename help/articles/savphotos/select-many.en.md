@@ -29,7 +29,7 @@ The header gives way to the bar with the count (*12 chosen*) and the buttons:
 - [[details]]: the summary of the photos chosen (size, dates, kinds of file, how many have a place). See [The details of a photo](help:savphotos/details).
 - [[icon:album|Add to an album]]: see [Albums](help:savphotos/albums).
 - [[icon:lock|Move to Vault album…]]: see [Vault albums](help:savphotos/vault).
-- [[icon:star|Favourite]] or [[icon:star-off|Not a favourite]]: see [Favourites](help:savphotos/favourites).
+- [[icon:star|Favourite]] or [[icon:star-off|Unstar]]: see [Starred](help:savphotos/favourites).
 - [[download]]: only with one photo chosen (to download many, put them in an album: see [Download photos and albums](help:savphotos/download)).
 - [[to-trash]] (or [[key:Delete]]): see [Delete and recover photos](help:savphotos/trash).
 

@@ -50,10 +50,10 @@ Nella sezione [[icon:trash|Cestino]]:
 
 - premi un PDF, o [[more]] → [[restore]], per rimetterlo tra i tuoi PDF (un PDF nel cestino non si apre: SavPdfs chiede prima di ripristinarlo);
 - [[more]] → [[delete-forever]]: il PDF esce da SavPdfs per sempre, con i suoi segnalibri;
-- **Svuota ora**: tutti i PDF del cestino escono da SavPdfs per sempre.
+- [[empty-trash]]: tutti i PDF del cestino escono da SavPdfs per sempre.
 
 > [!note]
-> Con **Elimina per sempre** e **Svuota ora** i file restano nel cestino di SavDrive finché SavDrive non li elimina. Vedi [Il cestino](help:savoffice/trash).
+> Con **Elimina per sempre** e **Svuota il cestino** i file restano nel cestino di SavDrive finché SavDrive non li elimina. Vedi [Il cestino](help:savoffice/trash).
 
 ## Trovarli in SavDrive
 

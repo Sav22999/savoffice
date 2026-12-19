@@ -43,7 +43,7 @@ Lo trovi nella sezione **Condivisi con me** dell’app (fissala nel menu se non 
 
 - [Condividere con le persone](help:savdrive/share-people) e [Condividere con un link](help:savdrive/share-link) in SavDrive;
 - [Condividere un calendario](help:savcalendar/share-calendar) in SavCalendar;
-- [Inviare un modulo](help:savforms/send-form) in SavForms.
+- [Condividere un modulo](help:savforms/send-form) in SavForms.
 
 > [!note]
 > Per condividere serve un account: come [ospite](help:savoffice/without-account) l’app lo spiega con **Per questo serve un account**. [[share-link]] in alcune app apre invece la condivisione del dispositivo (email, messaggi, altre app) con il file.

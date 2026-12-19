@@ -36,7 +36,7 @@ Uscendo dalla pagina, ciò che manca viene salvato. Se la stessa pagina è stata
 
 ## Il menu ⋮
 
-Accanto allo stato trovi la stella, per [[favourite]], e il menu [[more]] con **Vedi nel calendario**, **Copia il testo** e [[delete]].
+Accanto allo stato trovi la stella ([[favourite]]) e il menu [[more]] con **Vedi nel calendario**, **Copia il testo** e [[delete]].
 
 ## Più pagine nello stesso giorno
 

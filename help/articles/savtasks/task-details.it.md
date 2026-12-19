@@ -26,7 +26,7 @@ La scadenza, l’ora, l’inizio, la ripetizione e il promemoria sono spiegati i
 ## Priorità e stella
 
 - **Priorità**: **Nessuna**, **Bassa**, **Media** o **Alta**. Il cerchio dell’attività prende il colore della priorità (blu, arancione, rosso).
-- **Speciali**: l’interruttore mette l’attività nella vista [[icon:star|Speciali]].
+- **Preferiti**: l’interruttore mette l’attività nella vista [[icon:star|Preferiti]].
 
 ## Etichette
 

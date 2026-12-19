@@ -24,7 +24,7 @@ It goes back to the folder it was in.
 
 ![The trash](img:savdrive/trash "The trash, with the note about 30 days")
 
-## Delete for ever
+## Delete forever
 
 - [[delete-forever]] in the menu of something in the trash deletes it at once, with everything inside it.
 - [[empty-trash]] at the top of the trash (or in the right-click menu of **Trash** in the side menu) deletes everything.

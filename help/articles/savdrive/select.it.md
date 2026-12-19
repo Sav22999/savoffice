@@ -19,7 +19,7 @@ Mentre qualcosa è scelto, un semplice tocco su un altro file aggiunge anche que
 
 La testata della cartella diventa una barra che dice quanti elementi sono scelti, con i pulsanti per ciò che si può fare con tutti:
 
-[[bar:clear-selection,|,details,download,icon:user-plus|Condividi con persone,icon:link|Condividi con un link,move,icon:star|Aggiungi agli speciali,icon:send|Link temporaneo,to-trash]]
+[[bar:clear-selection,|,details,download,icon:user-plus|Condividi con persone,icon:link|Condividi con un link,move,star,icon:send|Link temporaneo,to-trash]]
 
 ![La barra dei file scelti](img:savdrive/selection-bar "Tre file scelti, e la barra in alto")
 
@@ -29,7 +29,7 @@ La testata della cartella diventa una barra che dice quanti elementi sono scelti
 | [[icon:user-plus]] **Condividi con persone** | Solo quando è scelto un elemento. |
 | [[icon:link]] **Condividi con un link** | Solo quando è scelto un elemento. |
 | [[move]] | Apre la finestra per scegliere dove. |
-| [[icon:star]] **Aggiungi agli speciali** | Li aggiunge tutti agli Speciali, o li toglie. |
+| [[star]] | Li aggiunge tutti ai Preferiti, o li toglie. |
 | [[icon:send]] **Link temporaneo** | Un solo link temporaneo per tutti. |
 | [[to-trash]] | Li sposta nel cestino. |
 

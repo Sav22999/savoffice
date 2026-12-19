@@ -1,6 +1,6 @@
 ---
 title: Gestire i messaggi
-summary: Scegliere più messaggi, segnarli come letti o non letti, aggiungere la stella, archiviarli, eliminarli e recuperarli dal cestino.
+summary: Scegliere più messaggi, segnarli come letti o non letti, aggiungerli ai preferiti, archiviarli, eliminarli e recuperarli dal cestino.
 category: organise
 order: 20
 keywords: selezionare, scegliere più messaggi, letto, non letto, stella, preferiti, archiviare, eliminare, cestino, recuperare, ripristinare
@@ -29,7 +29,7 @@ Un messaggio diventa letto quando lo apri. Per cambiare:
 
 ## La stella
 
-Premi [[icon:star]] a destra di una riga, oppure [[star]] nel messaggio aperto: la stella diventa piena. Premila di nuovo per toglierla (**Togli la stella**). Per vedere solo i messaggi con la stella usa il filtro **Con stella** ([Cercare e filtrare](help:savmail/search-and-filter)).
+Premi [[icon:star]] a destra di una riga, oppure [[star]] nel messaggio aperto: la stella diventa piena. Premila di nuovo per toglierla (**Togli dai preferiti**). Per vedere solo i messaggi preferiti usa il filtro **Preferiti** ([Cercare e filtrare](help:savmail/search-and-filter)).
 
 La stella è quella della tua casella: in Gmail corrisponde ai messaggi «Speciali», in altri provider ai messaggi contrassegnati.
 

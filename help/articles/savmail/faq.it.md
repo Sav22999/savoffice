@@ -24,7 +24,7 @@ No. Il server non può aprire le tue caselle senza il tuo dispositivo, perché l
 
 ## Posso creare regole che spostano i messaggi da sole?
 
-Non in SavMail. Crea le regole (o i filtri) nella webmail del tuo provider: i messaggi spostati da lì compaiono nelle cartelle giuste anche in SavMail. In SavMail puoi però filtrare l’elenco per messaggi da leggere, con stella, con allegati o con un’etichetta di Gmail ([Cercare e filtrare](help:savmail/search-and-filter)).
+Non in SavMail. Crea le regole (o i filtri) nella webmail del tuo provider: i messaggi spostati da lì compaiono nelle cartelle giuste anche in SavMail. In SavMail puoi però filtrare l’elenco per messaggi da leggere, preferiti, con allegati o con un’etichetta di Gmail ([Cercare e filtrare](help:savmail/search-and-filter)).
 
 ## SavMail ha una rubrica?
 

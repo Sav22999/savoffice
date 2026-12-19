@@ -17,7 +17,7 @@ Quando apri una presentazione vedi il suo editor. Ecco a cosa serve ogni parte.
 Da sinistra a destra:
 
 - Il logo: torna alla [home](help:savpresentations/home-screen).
-- Il **Titolo**: premilo per rinominare la presentazione. Sotto c’è lo stato del salvataggio: **Salvo…**, **Salvato**, **Senza rete: salvato sul dispositivo**, oppure **Sola lettura** quando puoi solo guardare.
+- Il **Titolo**: premilo per rinominare la presentazione. Sotto c’è lo stato del salvataggio: **Salvataggio…**, **Salvato**, **Senza rete: salvato sul dispositivo**, oppure **Sola lettura** quando puoi solo guardare.
 - [[undo]] e [[redo]]: vedi [Annullare e le modifiche recenti](help:savoffice/undo-recent).
 - La barra **Inserisci**: ogni pulsante aggiunge qualcosa alla slide: [[text]], [[image]], [[icon:film|Video]], [[chart]] ▾ (il suo tipo), [[table]], [[icon:grid-3x3|Foglio di calcolo]] (celle o un grafico di SavSpreadsheets), [[shapes]] ▾ e [[icon:smile|Icona]]. Quali pulsanti ha e in che ordine lo scegli tu: vedi [Personalizzare la barra](help:savoffice/customise-toolbar).
 - Le persone che hanno aperto la presentazione adesso, come immagini rotonde: premine una per andare alla sua slide.

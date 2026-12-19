@@ -37,7 +37,7 @@ Le modifiche si vedono subito sulla pagina e si salvano da sole.
 Accanto ai colori, il pulsante [[icon:undo-2|Ripristina]] riporta il colore a quello della newsletter.
 
 > [!tip]
-> Per cambiare l'aspetto di tutte le newsletter del gruppo, prepara un [template](help:savnewsletters/templates) con i tuoi colori e il tuo carattere.
+> Per cambiare l'aspetto di tutte le newsletter del gruppo, prepara un [modello](help:savnewsletters/templates) con i tuoi colori e il tuo carattere.
 
 ## Cosa non cambia
 

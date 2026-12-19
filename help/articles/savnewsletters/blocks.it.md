@@ -74,4 +74,4 @@ Dentro una colonna non possono stare altre **Colonne** né **Immagine + testo**.
 3. Con **Link personalizzato** aggiungi un link con un nome tuo (per esempio «Spotify» o «Blog»).
 4. Riordina con la maniglia o con [[move-up]] e [[move-down]]; togli un link con [[remove]].
 
-Gli indirizzi mancanti o incompleti appaiono sbiaditi sulla pagina e non vanno nell'email. In un template scegli solo quali social mostrare: gli indirizzi si scrivono in ogni newsletter.
+Gli indirizzi mancanti o incompleti appaiono sbiaditi sulla pagina e non vanno nell'email. In un modello scegli solo quali social mostrare: gli indirizzi si scrivono in ogni newsletter.

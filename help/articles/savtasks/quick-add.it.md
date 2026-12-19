@@ -6,7 +6,7 @@ order: 30
 keywords: aggiunta rapida, linguaggio naturale, scrivere, domani, priorità, etichetta, ripetizione
 ---
 
-Nelle viste **Oggi**, **Prossimi**, **In arrivo**, **Speciali** e nelle etichette, in alto c’è il riquadro **Aggiungi un’attività…**. Scrivi l’attività come la diresti: SavTasks toglie dal titolo quello che riconosce e lo mette al posto giusto.
+Nelle viste **Oggi**, **Prossimi**, **In arrivo**, **Preferiti** e nelle etichette, in alto c’è il riquadro **Aggiungi un’attività…**. Scrivi l’attività come la diresti: SavTasks toglie dal titolo quello che riconosce e lo mette al posto giusto.
 
 ![L’aggiunta rapida mentre scrivi](img:savtasks/quick-add-hints "Sotto il riquadro, «Ho capito:» mostra quello che è stato riconosciuto")
 
@@ -37,7 +37,7 @@ Funziona in italiano e in inglese.
 ## Dove finisce
 
 - Nella lista scritta con `@`; altrimenti nella lista scelta in [[settings]] per le nuove attività (all’inizio **In arrivo**).
-- In **Oggi** riceve la scadenza di oggi, in **Speciali** la stella, nella vista di un’etichetta quell’etichetta.
+- In **Oggi** riceve la scadenza di oggi, in **Preferiti** la stella, nella vista di un’etichetta quell’etichetta.
 - Se ha una scadenza riceve anche il promemoria automatico, se è attivo (vedi [Scadenze, orari e promemoria](help:savtasks/due-dates-reminders)).
 
 Se l’attività finisce in una lista che non vedi, un messaggio dice **Aggiunta a …**.

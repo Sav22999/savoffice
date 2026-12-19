@@ -38,7 +38,7 @@ keywords: problemi, aiuto, domande frequenti, FAQ, non funziona, errore, popup, 
 
 **Un video non parte ("Questo file non si può riprodurre nel browser").** Usa un file MP4 (H.264), WebM o MOV, fino a 150 MB, oppure un link di YouTube o Vimeo. Vedi [Immagini e video](help:savpresentations/pictures-videos).
 
-**Non trovo "Scarica" o "Crea una copia".** Su una presentazione di qualcun altro il proprietario può non permetterli a chi guarda (**Il proprietario non permette copie**).
+**Non trovo "Scarica" o "Duplica".** Su una presentazione di qualcun altro il proprietario può non permetterli a chi guarda (**Il proprietario non permette copie**).
 
 **Un carattere non si vede.** I caratteri di Bunny Fonts si caricano da internet: senza rete, o se **Bunny Fonts non è raggiungibile adesso**, si vede un carattere di riserva.
 

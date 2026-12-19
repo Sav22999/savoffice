@@ -43,7 +43,7 @@ In the side menu (on a phone, in the bar at the bottom) you find:
 - [[icon:lock|Vault]]: the albums encrypted with your PIN ([Vault albums](help:savphotos/vault)).
 - [[icon:paw-print|Animals]] and [[icon:shapes|Kinds]]: your photos by animal and by kind (landscapes, food, documents…).
 - [[icon:heart|Memories]]: on this day, trips, people over the years.
-- [[icon:star|Favourites]] and [[icon:film|Videos]].
+- [[icon:star|Starred]] and [[icon:film|Videos]].
 - [[icon:copy|Duplicates]]: copies of the same photo, to tidy up.
 
 People, Animals, Kinds, Memories and Duplicates only show while they are on in the [settings](help:savphotos/settings) (they are, until you turn them off).

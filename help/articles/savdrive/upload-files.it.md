@@ -76,6 +76,6 @@ stesso per gli altri file** per rispondere una volta per tutti.
 ## Dove vanno i file
 
 - Nelle tue cartelle, e in una cartella che qualcuno condivide con te con il livello **Solo aggiunta** o superiore. Ciò che aggiungi lì appartiene al suo proprietario e conta nel suo spazio.
-- Non in Recenti, Speciali, Condivisi con link o nel Cestino: lì i caricamenti non vanno da nessuna parte.
+- Non in Recenti, Preferiti, Condivisi con link o nel Cestino: lì i caricamenti non vanno da nessuna parte.
 
 Se lo spazio non basta, il file si ferma con **Spazio insufficiente: restano …**. Vedi [Il tuo spazio](help:savdrive/space).

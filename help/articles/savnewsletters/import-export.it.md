@@ -80,5 +80,5 @@ Con l’app installata puoi aprire un `.savnew` anche dai file del dispositivo, 
 in cui puoi scrivere newsletter ([Membri e ruoli](help:savnewsletters/members-and-roles)).
 
 > [!tip]
-> Per riusare spesso la stessa struttura, invece di un file salva la newsletter come template del gruppo:
-> [I template](help:savnewsletters/templates).
+> Per riusare spesso la stessa struttura, invece di un file salva la newsletter come modello del gruppo:
+> [I modelli](help:savnewsletters/templates).

@@ -29,7 +29,7 @@ A message becomes read when you open it. To change that:
 
 ## The star
 
-Press [[icon:star]] on the right of a row, or [[star]] in the open message: the star fills in. Press it again to take it away (**Remove the star**). To see only starred messages use the **Starred** filter ([Search and filter](help:savmail/search-and-filter)).
+Press [[icon:star]] on the right of a row, or [[star]] in the open message: the star fills in. Press it again to take it away (**Unstar**). To see only starred messages use the **Starred** filter ([Search and filter](help:savmail/search-and-filter)).
 
 The star is your mailbox’s own: in Gmail it matches the “Starred” messages, with other providers the flagged messages.
 

@@ -27,7 +27,7 @@ A blank document starts with the page and the look you chose in [[settings]] →
 
 Press [[open-file]] at the top right of the home (or in the [[more]] menu of a document): a Word, OpenDocument, RTF, web page, Markdown, text or .savdoc file becomes a new document. See [Open Word and other files](help:savdocuments/open-files).
 
-## Make a copy of a document
+## Duplicate a document
 
 [[duplicate]] in the [[more]] menu of a card, or of the open document, makes **Copy of …** and opens it. Comments and versions are not copied.
 

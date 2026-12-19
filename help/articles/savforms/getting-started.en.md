@@ -21,7 +21,7 @@ SavTasks (see [Your SavOffice account](help:savoffice/account)).
 2. Press [[new]] at the top of the side menu, choose a template (or **Blank**) and press [[create]]. See
    [Create a form](help:savforms/create-form).
 3. Write the title, then add the questions with **Add a question** ([Add and edit questions](help:savforms/add-questions)).
-4. Press [[send]] at the top right and copy the link ([Send a form](help:savforms/send-form)).
+4. Press [[icon:send|Share]] at the top right and copy the link ([Share a form](help:savforms/send-form)).
 5. Open the **Answers** tab to see the charts as the answers arrive ([Read the answers](help:savforms/answers-summary)).
 
 > [!tip]

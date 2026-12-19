@@ -8,7 +8,7 @@ keywords: phone, tablet, install, app, pwa, offline, no connection, sync, device
 
 ## On the phone
 
-SavDiary works in the browser of the phone: at the bottom you find Diary, Calendar, Statistics, Favourites and Trash, and the round button to write. The pages are the same on every device, as soon as they are saved.
+SavDiary works in the browser of the phone: at the bottom you find Diary, Calendar, Statistics, Starred and Trash, and the round button to write. The pages are the same on every device, as soon as they are saved.
 
 ## Install it
 

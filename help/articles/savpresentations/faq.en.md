@@ -38,13 +38,13 @@ keywords: problems, help, frequently asked questions, FAQ, not working, error, p
 
 **A video does not play ("This file cannot be played in the browser").** Use an MP4 (H.264), WebM or MOV file, up to 150 MB, or a YouTube or Vimeo link. See [Pictures and videos](help:savpresentations/pictures-videos).
 
-**I cannot find "Download" or "Make a copy".** On someone else's presentation the owner may not allow them to viewers (**The owner does not allow copies**).
+**I cannot find "Download" or "Duplicate".** On someone else's presentation the owner may not allow them to viewers (**The owner does not allow copies**).
 
 **A typeface does not show.** Bunny Fonts typefaces load from the internet: offline, or when **Bunny Fonts cannot be reached now**, a fallback typeface shows.
 
 ## Account and access
 
-**"This presentation is in the trash".** Restore it from the [[trash]] to open and edit it. See [Folders, favourites, templates and trash](help:savpresentations/organise-presentations).
+**"This presentation is in the trash".** Restore it from the [[trash]] to open and edit it. See [Folders, starred presentations, templates and trash](help:savpresentations/organise-presentations).
 
 **"You do not have access: ask its owner"** or **"It is shared only with some people".** Ask the owner to invite you, with the email of your account.
 

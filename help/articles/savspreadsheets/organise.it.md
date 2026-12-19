@@ -13,7 +13,7 @@ Tutto si fa dalla [home](help:savspreadsheets/home-screen), con il menu [[more]]
 ## Rinominare e copiare
 
 - [[rename]]: anche dentro il foglio, premendo il titolo in alto.
-- [[duplicate]]: una copia, chiamata «Copia di…», con tutti i fogli. Dentro il foglio c’è anche in [[menu:⋮ > Crea una copia]].
+- [[duplicate]]: una copia, chiamata «Copia di…», con tutti i fogli. Dentro il foglio c’è anche in [[menu:⋮ > Duplica]].
 
 ## Preferiti
 
@@ -39,7 +39,7 @@ Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al ti
 ## Il cestino
 
 1. [[to-trash]]: il foglio di calcolo va nel [[trash]], e non si apre più finché non lo ripristini.
-2. Nel cestino, il menu della scheda ha [[restore]] e [[delete-forever]]; **Svuota ora** elimina tutto quello che contiene.
+2. Nel cestino, il menu della scheda ha [[restore]] e [[delete-forever]]; [[empty-trash]] elimina tutto quello che contiene.
 3. Dopo 30 giorni nel cestino un foglio di calcolo si elimina da solo, con immagini, commenti e versioni.
 
 Un foglio condiviso con te non va nel cestino: **Togli dal mio elenco** lo toglie solo dalla tua home.

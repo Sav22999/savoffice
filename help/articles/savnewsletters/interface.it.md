@@ -34,7 +34,7 @@ In alto ci sono il nome del gruppo, il tuo ruolo e il numero di iscritti. Sotto,
 |---|---|---|
 | [[icon:mail]] **Newsletter** | tutti | i numeri del gruppo e le newsletter divise per stato |
 | [[icon:users]] **Iscritti** | publisher e oltre | l'elenco degli iscritti, l'importazione e l'esportazione |
-| [[icon:layout-template]] **Template** | moderatori e oltre | i template del gruppo e quelli predefiniti |
+| [[icon:layout-template]] **Modelli** | moderatori e oltre | i modelli del gruppo e quelli predefiniti |
 | [[icon:user]] **Membri** | tutti | chi fa parte del gruppo e con quale ruolo |
 | [[icon:code]] **Link e widget** | tutti | il link della pagina di iscrizione e il codice del widget |
 | [[icon:settings]] **Impostazioni** | amministratori | indirizzo di uscita, dati generali, pagina di iscrizione, condizioni |
@@ -44,7 +44,7 @@ In alto ci sono il nome del gruppo, il tuo ruolo e il numero di iscritti. Sotto,
 ## I menu
 
 - Accanto a ogni newsletter dell'elenco, [[more]] apre le azioni possibili nel suo stato: **Riprogramma** o **Cambia orario**, **Torna bozza**, **Duplica**, **Scarica (.savnew)**, [[delete]].
-- Il clic destro (sul telefono una pressione prolungata) su un gruppo, una newsletter, un iscritto, un membro, un template o un blocco dell'editor apre un menu con le stesse azioni dei suoi pulsanti, più **Apri** e [[new-tab]] dove servono.
+- Il clic destro (sul telefono una pressione prolungata) su un gruppo, una newsletter, un iscritto, un membro, un modello o un blocco dell'editor apre un menu con le stesse azioni dei suoi pulsanti, più **Apri** e [[new-tab]] dove servono.
 
 ## In fondo alla pagina
 
