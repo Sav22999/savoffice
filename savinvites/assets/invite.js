@@ -12,7 +12,7 @@ import { getLang, softLang, t, when } from './i18n.js';
 import { S, api, inviteHash, keepToken, myToken, shareLink } from './store.js';
 import { go, langButton } from './account.js';
 import { applyLook, kindIcon, weatherLook } from './themes.js';
-import { celebrate } from './anim.js';
+import { animOpts, celebrate } from './anim.js';
 import { moment } from './time.js';
 
 /** Text of the hosts with its line breaks, and the addresses in it as links. */
@@ -115,7 +115,9 @@ export async function inviteScreen(root, id, linkToken = '') {
   put(root, page);
   page.append(top, main, h('footer.ifoot', h('span', t('made_with'), ' ', h('a', { href: './' }, 'SavInvites')), h('a', { href: 'privacy.html' }, 'Privacy'), h('a', { href: 'terms.html' }, t('terms_c')), h('span.muted', t('never_passwords'))));
   let stopAnim = () => {};
-  const party = () => { stopAnim(); stopAnim = celebrate(E.theme?.anim, E.theme?.color || '#c46778'); };
+  // the celebration, at the moments the hosts chose (when it opens, when a guest says yes, both)
+  const when = E.theme?.animWhen || 'both';
+  const party = (at) => { if (when !== 'both' && when !== at) return; stopAnim(); stopAnim = celebrate(E.theme?.anim, E.theme?.color || '#c46778', animOpts(E.theme)); };
 
   // ---------------------------------------------------------------- the answer
   const rsvpBox = h('section.icard.irsvp', { id: 'rsvp' });
@@ -185,7 +187,7 @@ export async function inviteScreen(root, id, linkToken = '') {
       editing = false;
       drawAll();
       rsvpBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (res.answer === 'yes') party();
+      if (res.answer === 'yes') party('yes');
       toast(t(res.answer === 'wait' ? 'sent_wait' : res.changed ? 'answer_changed' : 'answer_sent'), res.answer === 'wait' ? 'warning' : 'success');
     } catch (e) {
       if (e.data?.field) { showErr(e.data.field, e.code); (errs[e.data.field]?.previousElementSibling || errs[e.data.field])?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); return; }
@@ -263,6 +265,6 @@ export async function inviteScreen(root, id, linkToken = '') {
   }
   drawAll();
   // the little celebration when it opens (once per visit of this invitation), not over a cancelled or past one
-  if (!['cancelled', 'past'].includes(E.state) && !sessionStorage.getItem('savinvites-seen-' + id)) { try { sessionStorage.setItem('savinvites-seen-' + id, '1'); } catch { /* private */ } setTimeout(party, 350); }
+  if (!['cancelled', 'past'].includes(E.state) && !sessionStorage.getItem('savinvites-seen-' + id)) { try { sessionStorage.setItem('savinvites-seen-' + id, '1'); } catch { /* private */ } setTimeout(() => party('open'), 350); }
   return () => { stopAnim(); document.body.classList.remove('inviting'); };
 }

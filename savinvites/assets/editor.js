@@ -9,8 +9,8 @@ import { mediaDialog } from '../../assets/savoffice/media.js';
 import { t } from './i18n.js';
 import { S, api, drop as dropEvent, inviteHash, keep, shareLink } from './store.js';
 import { commands, go, userMenu } from './account.js';
-import { ANIMS, FONTS, FONT_STACK, FRAMES, GROUPS, KINDS, PALETTES, PATTERNS, STYLES, applyLook, kindIcon, lookOf, patternCss, styleOf } from './themes.js';
-import { celebrate } from './anim.js';
+import { ANIMS, ANIM_AMOUNT, ANIM_LEN, ANIM_WHEN, FONTS, FONT_STACK, FRAMES, GROUPS, KINDS, PALETTES, PATTERNS, STYLES, applyLook, kindIcon, lookOf, patternCss, styleOf } from './themes.js';
+import { animOpts, celebrate } from './anim.js';
 import { renderInvite, shareInvite } from './invite.js';
 import { stateBadge } from './home.js';
 import { LOCAL_TZ, ZONES, fromLocalInput, toLocalInput } from './time.js';
@@ -130,7 +130,7 @@ export async function editorScreen(root, id, tab = 'edit') {
 
   // ---------------------------------------------------------------- the preview
   const prevPage = h('div.ipage.eprevpage');
-  const preview = h('aside.eprev', { 'aria-label': t('preview') }, h('div.eprevbar', h('small.muted', t('preview_t')), btn(t('play_anim'), { size: 'sm', appearance: 'ghost', icon: 'sparkles', onclick: () => celebrate(E.theme.anim, E.theme.color, { into: prevPage }) })), prevPage);
+  const preview = h('aside.eprev', { 'aria-label': t('preview') }, h('div.eprevbar', h('small.muted', t('preview_t')), btn(t('play_anim'), { size: 'sm', appearance: 'ghost', icon: 'sparkles', onclick: () => celebrate(E.theme.anim, E.theme.color, animOpts(E.theme, { into: prevPage })) })), prevPage);
   let pv = 0;
   function paintPreview() {
     cancelAnimationFrame(pv);
@@ -210,7 +210,7 @@ export async function editorScreen(root, id, tab = 'edit') {
       const pal = h('div.pals', PALETTES.map(([c, b, ink]) => h('button.pal' + (th.color === c && th.bg === b ? '.on' : ''), { type: 'button', title: t('palette'), style: `--c:${c};--b:${b};--k:${ink}`, onclick: () => { Object.assign(th, { color: c, bg: b, ink }); saveTheme(); draw(); } }, h('i'))));
       // a ready style: everything of the look but the occasion and the picture
       const cur = styleOf(th);
-      const styles = h('div.stys', STYLES.map(([id, l]) => h('button.sty' + (cur === id ? '.on' : ''), { type: 'button', 'aria-pressed': String(cur === id), onclick: () => { Object.assign(th, l); saveTheme(); draw(); celebrate(l.anim, l.color, { into: prevPage }); } },
+      const styles = h('div.stys', STYLES.map(([id, l]) => h('button.sty' + (cur === id ? '.on' : ''), { type: 'button', 'aria-pressed': String(cur === id), onclick: () => { Object.assign(th, l); saveTheme(); draw(); celebrate(l.anim, l.color, animOpts(th, { into: prevPage })); } },
         h('span.sty-pic.fr-' + l.frame, { style: `--b:${l.bg};--k:${l.ink};--c:${l.color};--f:${FONT_STACK[l.font]};--p:${patternCss(l.pattern, l.color)}` }, h('b', 'Aa'), h('i')), h('span', t('sty_' + id)))));
       const fonts = h('div.fonts', FONTS.map((f) => h('button.fnt.f-' + f + (th.font === f ? '.on' : ''), { type: 'button', 'aria-pressed': String(th.font === f), style: `--f:${FONT_STACK[f]}`, onclick: () => { th.font = f; saveTheme(); draw(); } },
         h('b', 'Aa'), h('small', t('font_' + f)))));
@@ -227,8 +227,12 @@ export async function editorScreen(root, id, tab = 'edit') {
           h('div.orow.lookrow', h('span.flabel', t('font')), fonts),
           h('div.orow.lookrow', h('span.flabel', t('pattern')), pats),
           row(t('frame'), null, select(null, FRAMES.map((f) => [f, t('frame_' + f)]), th.frame || 'none', (v) => { th.frame = v; saveTheme(); }, { 'aria-label': t('frame') })),
-          row(t('anim'), t('anim_t'), h('div.prow', select(null, ANIMS.map((a) => [a, t('anim_' + a)]), th.anim, (v) => { th.anim = v; saveTheme(); celebrate(v, th.color, { into: prevPage }); }, { 'aria-label': t('anim') }),
-            iconBtn('sparkles', t('play_anim'), () => celebrate(th.anim, th.color, { into: prevPage }))))));
+          row(t('anim'), t('anim_t'), h('div.prow', select(null, ANIMS.map((a) => [a, t('anim_' + a)]), th.anim, (v) => { const was = th.anim; th.anim = v; saveTheme(); if ((was === 'none') !== (v === 'none')) draw(); celebrate(v, th.color, animOpts(th, { into: prevPage })); }, { 'aria-label': t('anim') }),
+            iconBtn('sparkles', t('play_anim'), () => celebrate(th.anim, th.color, animOpts(th, { into: prevPage }))))),
+          // how the celebration plays: when, how long, how many (not shown with no celebration)
+          th.anim && th.anim !== 'none' ? row(t('anim_when'), t('anim_when_t'), select(null, ANIM_WHEN.map((v) => [v, t('aw_' + v)]), th.animWhen || 'both', (v) => { th.animWhen = v; saveTheme(); }, { 'aria-label': t('anim_when') })) : null,
+          th.anim && th.anim !== 'none' ? row(t('anim_len'), null, segmented(t('anim_len'), th.animLen || 'normal', ANIM_LEN.map((v) => [v, '=' + t('al_' + v), t('al_' + v)]), (v) => { th.animLen = v; saveTheme(); celebrate(th.anim, th.color, animOpts(th, { into: prevPage })); })) : null,
+          th.anim && th.anim !== 'none' ? row(t('anim_amount'), null, segmented(t('anim_amount'), th.animAmount || 'normal', ANIM_AMOUNT.map((v) => [v, '=' + t('aa_' + v), t('aa_' + v)]), (v) => { th.animAmount = v; saveTheme(); celebrate(th.anim, th.color, animOpts(th, { into: prevPage })); })) : null));
     };
     draw();
     return box;

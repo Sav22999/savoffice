@@ -23,7 +23,8 @@ const KINDS = ['party', 'birthday', 'kids', 'graduation', 'wedding', 'baptism', 
     'christmas', 'newyear', 'easter', 'halloween', 'workshop', 'opening'];
 const FONTS = ['sans', 'serif', 'script', 'rounded', 'classic', 'hand', 'display', 'type'];
 const PATTERNS = ['none', 'confetti', 'dots', 'waves', 'hearts', 'stars', 'leaves', 'grid', 'sparkles', 'flowers', 'balloons', 'snow', 'music', 'stripes', 'checks', 'zigzag'];
-const ANIMS = ['none', 'confetti', 'streamers', 'hearts', 'bubbles', 'stars', 'petals', 'snow', 'balloons', 'sparkles', 'fireworks'];
+const ANIMS = ['none', 'confetti', 'streamers', 'hearts', 'bubbles', 'stars', 'petals', 'snow', 'balloons', 'sparkles', 'fireworks',
+    'leaves', 'butterflies', 'lanterns', 'notes', 'flowers', 'bats', 'rice', 'cannons', 'shooting', 'golddust'];
 const FRAMES = ['none', 'line', 'double', 'corners', 'dashed', 'thick'];
 const Q_TYPES = ['short', 'long', 'single', 'multi'];
 const ANSWERS = ['yes', 'maybe', 'no', 'wait'];
@@ -123,6 +124,10 @@ function clean_theme($in): array
         'pattern' => in_array($in['pattern'] ?? '', PATTERNS, true) ? $in['pattern'] : 'confetti',
         'anim' => in_array($in['anim'] ?? '', ANIMS, true) ? $in['anim'] : 'confetti',
         'frame' => in_array($in['frame'] ?? '', FRAMES, true) ? $in['frame'] : 'none', // around the card of the invitation
+        // the celebration: when it plays (when it opens, when a guest says yes, both), how long, how many pieces
+        'animWhen' => in_array($in['animWhen'] ?? '', ['both', 'open', 'yes'], true) ? $in['animWhen'] : 'both',
+        'animLen' => in_array($in['animLen'] ?? '', ['short', 'normal', 'long'], true) ? $in['animLen'] : 'normal',
+        'animAmount' => in_array($in['animAmount'] ?? '', ['few', 'normal', 'many'], true) ? $in['animAmount'] : 'normal',
         'cover' => clean_image($in['cover'] ?? ''),
         'coverY' => max(0, min(100, (int)($in['coverY'] ?? 50))), // where the picture is cut, from the top (%)
     ];

@@ -1,7 +1,14 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 export const CHANGES = [
+  {
+    v: '0.4.0', date: '2026-12-19', items: [
+      ['Ten more celebrations, twenty in all: confetti cannons, gold dust, shooting stars, flowers, thrown rice, butterflies, autumn leaves, lanterns, music notes and bats', 'Dieci feste in più, venti in tutto: cannoni di coriandoli, polvere d’oro, stelle cadenti, fiori, lancio del riso, farfalle, foglie d’autunno, lanterne, note musicali e pipistrelli'],
+      ['Options of the celebration in the look of the invitation: when it plays (when it opens and at every yes, only when it opens, only when a guest says yes), how long (short, normal, long: a long one keeps coming) and how many pieces (a few, normal, lots)', 'Opzioni della festa nell’aspetto dell’invito: quando parte (all’apertura e a ogni sì, solo all’apertura, solo quando un ospite dice sì), quanto dura (breve, normale, lunga: quella lunga continua ad arrivare) e quanto è fitta (poca, normale, tanta)'],
+      ['Some occasions and ready styles start with a new celebration: bats for Halloween, butterflies for Easter, notes for a concert, cannons for a graduation or an opening, lanterns for a retirement, shooting stars for a movie night', 'Alcune occasioni e stili pronti partono con una festa nuova: pipistrelli per Halloween, farfalle per Pasqua, note per un concerto, cannoni per una laurea o un’inaugurazione, lanterne per la pensione, stelle cadenti per una serata film'],
+    ],
+  },
   {
     v: '0.3.0', date: '2026-12-19', items: [
       ['Eighteen more occasions, thirty in all: anniversary, engagement, confirmation, retirement, housewarming, barbecue, farewell, reunion, game night, movie night, watch party, concert, Christmas, New Year’s Eve, Easter, Halloween, course or workshop, opening', 'Diciotto occasioni in più, trenta in tutto: anniversario, fidanzamento, cresima, pensione, casa nuova, grigliata, festa d’addio, rimpatriata, serata giochi, serata film, partita insieme, concerto, Natale, Capodanno, Pasqua e Pasquetta, Halloween, corso o workshop, inaugurazione'],

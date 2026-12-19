@@ -10,7 +10,7 @@ export const KINDS = [
   ['birthday', 'cake', { color: '#e0532f', bg: '#fff4ea', ink: '#3d1a0c', font: 'rounded', pattern: 'confetti', anim: 'confetti' }],
   ['kids', 'party-popper', { color: '#1f8fd1', bg: '#eef8ff', ink: '#0f2a3d', font: 'rounded', pattern: 'dots', anim: 'bubbles' }],
   ['wedding', 'gem', { color: '#b08a3e', bg: '#fbf8f2', ink: '#3b3226', font: 'script', pattern: 'leaves', anim: 'petals', frame: 'double' }],
-  ['graduation', 'graduation-cap', { color: '#9b1c2e', bg: '#fbf3ea', ink: '#3a1414', font: 'serif', pattern: 'leaves', anim: 'confetti', frame: 'line' }],
+  ['graduation', 'graduation-cap', { color: '#9b1c2e', bg: '#fbf3ea', ink: '#3a1414', font: 'serif', pattern: 'leaves', anim: 'cannons', frame: 'line' }],
   ['baptism', 'baby', { color: '#5b8fc9', bg: '#f2f7fd', ink: '#1d2e44', font: 'serif', pattern: 'stars', anim: 'bubbles', frame: 'line' }],
   ['communion', 'church', { color: '#8a7bd1', bg: '#f6f4fd', ink: '#2a2547', font: 'serif', pattern: 'stars', anim: 'petals', frame: 'corners' }],
   ['babyshower', 'baby', { color: '#d9739b', bg: '#fff3f7', ink: '#4a1f30', font: 'rounded', pattern: 'hearts', anim: 'hearts' }],
@@ -22,21 +22,21 @@ export const KINDS = [
   ['anniversary', 'heart', { color: '#b8325a', bg: '#fff2f5', ink: '#3d1020', font: 'script', pattern: 'hearts', anim: 'petals', frame: 'corners' }],
   ['engagement', 'heart-handshake', { color: '#c06c84', bg: '#fdf2f5', ink: '#3e1c27', font: 'script', pattern: 'sparkles', anim: 'sparkles', frame: 'line' }],
   ['confirmation', 'flame', { color: '#c2452d', bg: '#fdf5ef', ink: '#3a1a10', font: 'serif', pattern: 'stars', anim: 'petals', frame: 'line' }],
-  ['retirement', 'armchair', { color: '#2f7d6d', bg: '#f1f8f5', ink: '#123029', font: 'classic', pattern: 'leaves', anim: 'confetti' }],
+  ['retirement', 'armchair', { color: '#2f7d6d', bg: '#f1f8f5', ink: '#123029', font: 'classic', pattern: 'leaves', anim: 'lanterns' }],
   ['housewarming', 'house', { color: '#3f8f5f', bg: '#f2f8f1', ink: '#173322', font: 'rounded', pattern: 'leaves', anim: 'confetti', frame: 'line' }],
   ['bbq', 'drumstick', { color: '#d9480f', bg: '#fff4eb', ink: '#3b1a08', font: 'display', pattern: 'checks', anim: 'confetti' }],
   ['farewell', 'plane', { color: '#2563eb', bg: '#eff4ff', ink: '#0f1f45', font: 'sans', pattern: 'waves', anim: 'streamers' }],
   ['reunion', 'users-round', { color: '#7c5cbf', bg: '#f5f1fd', ink: '#24183d', font: 'rounded', pattern: 'dots', anim: 'confetti' }],
   ['gamenight', 'dices', { color: '#16a34a', bg: '#effbf2', ink: '#0e2b18', font: 'display', pattern: 'grid', anim: 'stars', frame: 'dashed' }],
-  ['movienight', 'popcorn', { color: '#e0453a', bg: '#1a1414', ink: '#f7ecec', font: 'display', pattern: 'stars', anim: 'sparkles' }],
+  ['movienight', 'popcorn', { color: '#e0453a', bg: '#1a1414', ink: '#f7ecec', font: 'display', pattern: 'stars', anim: 'shooting' }],
   ['watchparty', 'tv', { color: '#15803d', bg: '#f0f9f2', ink: '#0f2a18', font: 'display', pattern: 'stripes', anim: 'confetti' }],
-  ['concert', 'music', { color: '#8a5cf6', bg: '#17112b', ink: '#efe9ff', font: 'display', pattern: 'music', anim: 'sparkles' }],
+  ['concert', 'music', { color: '#8a5cf6', bg: '#17112b', ink: '#efe9ff', font: 'display', pattern: 'music', anim: 'notes' }],
   ['christmas', 'tree-pine', { color: '#c0392b', bg: '#f6f3ee', ink: '#1f3b2c', font: 'classic', pattern: 'snow', anim: 'snow', frame: 'double' }],
   ['newyear', 'sparkles', { color: '#d4af37', bg: '#121212', ink: '#f5f1e6', font: 'classic', pattern: 'sparkles', anim: 'fireworks', frame: 'double' }],
-  ['easter', 'egg', { color: '#7fae3a', bg: '#fbfaf0', ink: '#2c3a14', font: 'rounded', pattern: 'flowers', anim: 'petals', frame: 'line' }],
-  ['halloween', 'ghost', { color: '#f97316', bg: '#1b1220', ink: '#fbeee0', font: 'hand', pattern: 'stars', anim: 'sparkles' }],
+  ['easter', 'egg', { color: '#7fae3a', bg: '#fbfaf0', ink: '#2c3a14', font: 'rounded', pattern: 'flowers', anim: 'butterflies', frame: 'line' }],
+  ['halloween', 'ghost', { color: '#f97316', bg: '#1b1220', ink: '#fbeee0', font: 'hand', pattern: 'stars', anim: 'bats' }],
   ['workshop', 'presentation', { color: '#0e7490', bg: '#eff8fa', ink: '#0b2a33', font: 'sans', pattern: 'grid', anim: 'none' }],
-  ['opening', 'store', { color: '#c2307a', bg: '#fff0f6', ink: '#3b0f26', font: 'display', pattern: 'confetti', anim: 'streamers', frame: 'thick' }],
+  ['opening', 'store', { color: '#c2307a', bg: '#fff0f6', ink: '#3b0f26', font: 'display', pattern: 'confetti', anim: 'cannons', frame: 'thick' }],
 ];
 /** The occasions in groups, for the pickers: [group, kinds]. The first six are the quick tiles of the home. */
 export const GROUPS = [
@@ -61,7 +61,12 @@ export const PALETTES = [
 ];
 export const FONTS = ['serif', 'classic', 'script', 'hand', 'rounded', 'sans', 'display', 'type'];
 export const PATTERNS = ['none', 'confetti', 'dots', 'waves', 'hearts', 'stars', 'sparkles', 'leaves', 'flowers', 'balloons', 'snow', 'music', 'stripes', 'checks', 'zigzag', 'grid'];
-export const ANIMS = ['none', 'confetti', 'streamers', 'hearts', 'bubbles', 'stars', 'petals', 'snow', 'balloons', 'sparkles', 'fireworks'];
+export const ANIMS = ['none', 'confetti', 'cannons', 'streamers', 'balloons', 'bubbles', 'fireworks', 'sparkles', 'golddust', 'stars', 'shooting', 'hearts', 'petals', 'flowers', 'rice',
+  'butterflies', 'leaves', 'snow', 'lanterns', 'notes', 'bats'];
+/** When the celebration plays, how long it lasts, how many pieces (theme.animWhen, animLen, animAmount). */
+export const ANIM_WHEN = ['both', 'open', 'yes'];
+export const ANIM_LEN = ['short', 'normal', 'long'];
+export const ANIM_AMOUNT = ['few', 'normal', 'many'];
 /** The frame around the card of the invitation. */
 export const FRAMES = ['none', 'line', 'double', 'corners', 'dashed', 'thick'];
 
@@ -72,20 +77,20 @@ export const FRAMES = ['none', 'line', 'double', 'corners', 'dashed', 'thick'];
 export const STYLES = [
   ['elegant', { color: '#b08a3e', bg: '#fbf8f2', ink: '#3b3226', font: 'classic', pattern: 'none', anim: 'petals', frame: 'double' }],
   ['minimal', { color: '#222222', bg: '#ffffff', ink: '#1a1a1a', font: 'sans', pattern: 'none', anim: 'none', frame: 'none' }],
-  ['starry', { color: '#f5c451', bg: '#141a33', ink: '#f3f0e6', font: 'classic', pattern: 'sparkles', anim: 'sparkles', frame: 'corners' }],
-  ['gala', { color: '#d4af37', bg: '#121212', ink: '#f5f1e6', font: 'classic', pattern: 'none', anim: 'fireworks', frame: 'double' }],
+  ['starry', { color: '#f5c451', bg: '#141a33', ink: '#f3f0e6', font: 'classic', pattern: 'sparkles', anim: 'shooting', frame: 'corners' }],
+  ['gala', { color: '#d4af37', bg: '#121212', ink: '#f5f1e6', font: 'classic', pattern: 'none', anim: 'golddust', frame: 'double' }],
   ['romantic', { color: '#c2185b', bg: '#fff1f4', ink: '#3d0f1f', font: 'script', pattern: 'hearts', anim: 'hearts', frame: 'corners' }],
-  ['garden', { color: '#5f8a4e', bg: '#f4f7ee', ink: '#24331d', font: 'hand', pattern: 'flowers', anim: 'petals', frame: 'line' }],
+  ['garden', { color: '#5f8a4e', bg: '#f4f7ee', ink: '#24331d', font: 'hand', pattern: 'flowers', anim: 'butterflies', frame: 'line' }],
   ['pastel', { color: '#e79ac0', bg: '#fdf3f8', ink: '#4a2a3a', font: 'rounded', pattern: 'dots', anim: 'bubbles', frame: 'line' }],
   ['balloons', { color: '#ff8a1f', bg: '#fff8ef', ink: '#3a230c', font: 'rounded', pattern: 'balloons', anim: 'balloons', frame: 'none' }],
   ['sea', { color: '#1f7fb8', bg: '#eef7fb', ink: '#0e2a3d', font: 'rounded', pattern: 'waves', anim: 'bubbles', frame: 'line' }],
   ['tropical', { color: '#ff6b4a', bg: '#fff6e8', ink: '#1f3b36', font: 'display', pattern: 'leaves', anim: 'confetti', frame: 'thick' }],
   ['picnic', { color: '#d64545', bg: '#fffaf3', ink: '#3a1f1f', font: 'hand', pattern: 'checks', anim: 'confetti', frame: 'dashed' }],
   ['vintage', { color: '#c0592b', bg: '#f3e7d3', ink: '#3b2a1e', font: 'type', pattern: 'stripes', anim: 'none', frame: 'dashed' }],
-  ['boho', { color: '#a0623a', bg: '#efe4d2', ink: '#3d2b1f', font: 'hand', pattern: 'zigzag', anim: 'petals', frame: 'corners' }],
+  ['boho', { color: '#a0623a', bg: '#efe4d2', ink: '#3d2b1f', font: 'hand', pattern: 'zigzag', anim: 'leaves', frame: 'corners' }],
   ['winter', { color: '#c0392b', bg: '#f6f3ee', ink: '#1f3b2c', font: 'classic', pattern: 'snow', anim: 'snow', frame: 'double' }],
   ['neon', { color: '#ff3ea5', bg: '#120b1f', ink: '#f4eaff', font: 'display', pattern: 'grid', anim: 'fireworks', frame: 'thick' }],
-  ['music', { color: '#8a5cf6', bg: '#17112b', ink: '#efe9ff', font: 'display', pattern: 'music', anim: 'sparkles', frame: 'none' }],
+  ['music', { color: '#8a5cf6', bg: '#17112b', ink: '#efe9ff', font: 'display', pattern: 'music', anim: 'notes', frame: 'none' }],
 ];
 const STYLE_KEYS = ['color', 'bg', 'ink', 'font', 'pattern', 'anim', 'frame'];
 /** The id of the ready style an invitation has as it is (nothing changed since), or ''. */
