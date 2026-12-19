@@ -28,7 +28,10 @@ export async function editor(root, pid, start) {
     s = { id: null, kind, title: preset ? t('p_' + start) : '', descr: '', place: '', settings: { ...BASE, tz, ...(prefs().defaults || {}), ...built.settings, tz }, options: built.options.map((o) => ({ ...o, start: o.start && isoZ(Date.parse(o.start)), end: o.end && isoZ(Date.parse(o.end)) })), status: 'open', responses: [] };
     if (kind === 'slots' && !built.settings.maxPer && built.settings.maxPer !== 0) s.settings.maxPer = 1;
     if (S.newTitle) s.title = S.newTitle;
+    if (S.newPrefill?.title) s.title = S.newPrefill.title;
+    if (S.newPrefill?.descr) s.descr = S.newPrefill.descr;
   }
+  S.newPrefill = null;
   // a name given in the New window: the schedule is made at once, as a document or a presentation
   const named = !pid && !!S.newTitle;
   S.newTitle = '';

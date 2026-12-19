@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.19';
+export const VERSION = '1.5.20';
 
 export const CHANGES = [
+  {
+    v: '1.5.20', date: '2026-12-19', items: [
+      ['A link of another app can open a new schedule with its title and description written (SavClasses: the parent-teacher interviews of a class)', 'Un link di un’altra app può aprire una nuova pianificazione con titolo e descrizione già scritti (SavClasses: i colloqui con i genitori di una classe)'],
+    ],
+  },
   {
     v: '1.5.19', date: '2026-12-19', items: [
       ['After a CSV is downloaded, «Open in SavSpreadsheets» opens it there, to sort it, filter it or chart it (the answers of a poll)', 'Dopo aver scaricato un CSV, «Apri in SavSpreadsheets» lo apre lì, per ordinarlo, filtrarlo o farne un grafico (le risposte di un sondaggio)'],

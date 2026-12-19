@@ -40,7 +40,11 @@ async function boot() {
 }
 
 async function route() {
-  const [, a = '', b = '', c = ''] = location.hash.split('/'), n = ++turn;
+  // #/new/<kind or model>?title=…&descr=… : another app opens a new schedule with its title written (SavClasses: the
+  // parent-teacher interviews of a class); it is made only when something changes, as any new one
+  const [path, query = ''] = location.hash.split('?');
+  const [, a = '', b = '', c = ''] = path.split('/'), n = ++turn;
+  if (a === 'new' && query) { const q = new URLSearchParams(query); S.newPrefill = { title: (q.get('title') || '').slice(0, 200), descr: (q.get('descr') || '').slice(0, 2000) }; }
   leave?.();
   leave = null;
   commands(); // the search of actions (⌘J / Ctrl+J): the screen adds its own
