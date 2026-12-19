@@ -17,7 +17,7 @@ Ognuno sceglie i pulsanti delle barre dell’editor; la scelta resta nel tuo acc
 
 ![La finestra Personalizza le barre](img:savdocuments/customise-bars "Le schede delle barre, i pulsanti da scegliere e l’anteprima")
 
-Il logo e il titolo (all’inizio della barra del titolo), e [[more]], [[apps]] e la tua immagine (alla fine) restano sempre.
+Il logo e il titolo (all’inizio della barra del titolo), e [[more]], [[commands]], [[apps]] e la tua immagine (alla fine) restano sempre.
 
 ## La barra Inserisci
 

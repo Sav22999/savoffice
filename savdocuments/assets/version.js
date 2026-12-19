@@ -1,7 +1,12 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.36';
+export const VERSION = '1.2.37';
 
 export const CHANGES = [
+  {
+    v: '1.2.37', date: '2026-12-19', items: [
+      ['Phone bar with short names (Documents, Shared); ⌘ after ⋮ as in the whole suite; Done in the Share window is outline; Starred and Shared with me say what fills them; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Barra del telefono con nomi brevi (Documenti, Condivisi); ⌘ dopo ⋮ come in tutta la suite; Fatto nella finestra Condividi è a contorno; Preferiti e Condivisi con me dicono cosa li riempie; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.2.36', date: '2026-12-19', items: [
       ['All templates opens the New document window; standard field labels in the side panels, with colour swatches in one row; credits of free pictures as a switch; Copy the link next to Duplicate in ⋮; the style list shows Title in full; Grid instead of Previews', 'Tutti i modelli apre la finestra Nuovo documento; etichette standard nei pannelli laterali, con i campioni di colore in fila; i crediti delle immagini libere con un interruttore; Copia il link accanto a Duplica nel ⋮; l\'elenco degli stili mostra Titolo del documento per intero; Griglia al posto di Anteprime'],

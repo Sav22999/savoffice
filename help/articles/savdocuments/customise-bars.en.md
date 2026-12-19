@@ -17,7 +17,7 @@ Each person chooses the buttons of the bars of the editor; the choice is kept wi
 
 ![The window Customise the bars](img:savdocuments/customise-bars "The tabs of the bars, the buttons to choose and the preview")
 
-The logo and the title (at the start of the title bar), and [[more]], [[apps]] and your picture (at the end) always stay.
+The logo and the title (at the start of the title bar), and [[more]], [[commands]], [[apps]] and your picture (at the end) always stay.
 
 ## The Insert bar
 

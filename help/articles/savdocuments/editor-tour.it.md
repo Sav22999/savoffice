@@ -12,7 +12,7 @@ Quando apri un documento vedi il suo editor. Ecco cosa fa ogni parte.
 
 ## La barra del titolo
 
-[[bar:undo,redo,|,image,table,chart,shapes,icon:git-commit-horizontal,formula,toc,icon:plus,|,share,download,commands,more]]
+[[bar:undo,redo,|,image,table,chart,shapes,icon:git-commit-horizontal,formula,toc,icon:plus,|,share,download,more,commands]]
 
 Da sinistra a destra:
 
@@ -23,8 +23,9 @@ Da sinistra a destra:
 - Le persone che hanno il documento aperto adesso, come immagini rotonde.
 - [[share]] (solo il proprietario): vedi [Condividere un documento](help:savdocuments/share).
 - [[download]]: vedi [Scaricare e stampare](help:savdocuments/download-print).
+- [[more]]: il menu del documento (sotto).
 - [[commands]]: ogni comando per nome ([[key:Mod+J]]). Vedi [Cercare un comando](help:savoffice/command-search).
-- [[more]]: il menu del documento (sotto), poi [[apps]] e la tua immagine.
+- [[apps]] e la tua immagine.
 
 ## La barra del testo
 

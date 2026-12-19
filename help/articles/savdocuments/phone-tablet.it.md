@@ -12,7 +12,7 @@ SavDocuments funziona su telefoni e tablet nel browser, e come app installata (v
 
 ## La home
 
-- Le sezioni (**I miei documenti**, [[starred]], **Condivisi con me**…) e le cartelle sono nella barra in basso; quello che non ci sta è in **Altro**.
+- Le sezioni (**I miei documenti**, [[starred]], **Condivisi con me**…) e le cartelle sono nella barra in basso, con un nome breve dove quello intero non ci sta (**Documenti**, **Condivisi**); quello che non ci sta è in **Altro**.
 - [[new]] è in alto, accanto alla ricerca.
 - Una pressione lunga su una scheda fa quello che fa il clic destro: il suo menu.
 

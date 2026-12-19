@@ -12,7 +12,7 @@ SavDocuments works on phones and tablets in the browser, and as an installed app
 
 ## The home
 
-- The sections (**My documents**, [[starred]], **Shared with me**…) and the folders are in the bar at the bottom; what does not fit is under **More**.
+- The sections (**My documents**, [[starred]], **Shared with me**…) and the folders are in the bar at the bottom, with a short name where the whole one does not fit (**Documents**, **Shared**); what does not fit is under **More**.
 - [[new]] is at the top, next to the search.
 - A long press on a card does what the right click does: its menu.
 
