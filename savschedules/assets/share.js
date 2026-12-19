@@ -18,8 +18,8 @@ export function shareDialog(s) {
   const who = s.settings.access === 'account' ? t('share_account') : t('share_open');
   const mail = `mailto:?subject=${encodeURIComponent(s.title)}&body=${encodeURIComponent(t(s.kind === 'slots' ? 'mail_slots' : 'mail_poll', { t: s.title }) + '\n\n' + url)}`;
   dialog({
-    title: t('share_title'), width: '34rem', body: h('div.share',
-      h('div.linkrow', h('code', url), btn(t('copy'), { icon: 'copy', size: 'sm', variant: 'primary', appearance: 'solid', onclick: () => copyText(url, t('link_copied')) })),
+    title: t('share_title', { t: s.title }), width: '34rem', body: h('div.share',
+      h('div.linkrow', h('code', url), btn(t('copy_link'), { icon: 'link', size: 'sm', appearance: 'outline', variant: 'neutral', onclick: () => copyText(url, t('link_copied')) })),
       h('sav-alert', { variant: s.closed ? 'warning' : 'neutral' }, icon(s.settings.access === 'account' ? 'lock' : 'globe', { slot: 'icon' }), s.closed ? t('share_closed') : who),
       h('div.qrbox', h('div.qr', { html: svg }), h('div.stack', h('strong', t('qr_title')), h('span.muted.small', t('qr_text')),
         h('div.prow.wrap', btn(t('qr_download'), { icon: 'download', size: 'sm', onclick: () => download(new Blob([svg], { type: 'image/svg+xml' }), fileName(s.title, 'svg')) }),

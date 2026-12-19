@@ -12,9 +12,9 @@ To see the answers, click the card of the poll on the home, or press [[icon:char
 
 ## At the top
 
-- [[back]] **Home**, [[refresh]], [[edit]], [[share]] and [[more]] (see below).
+- [[refresh]], [[edit]], [[share]] and [[more]] (see below). The logo, at the top left, takes you back to the home.
 - The kind, the title, the place, the deadline and when it was changed.
-- Four boxes: **People** (the answers), **Dates** proposed, **Best date** and **Status** (**Open**, **Closed**, **Date chosen** or **Suspended**).
+- Four boxes: **People** (the answers), **Dates** proposed, **Best date** (the day, with its time underneath) and **Status** (**Open**, **Closed**, **Date chosen** or **Suspended**).
 
 New answers show up by themselves while the page is open.
 

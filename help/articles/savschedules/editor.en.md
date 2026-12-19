@@ -32,7 +32,7 @@ The editor is where you prepare a schedule. It opens when you create a new one, 
 [[bar:previous,next,|,icon:calendar-range,icon:calendar-days,|,icon:wand-sparkles]]
 
 - [[previous]], **Today**, [[next]]: move by one week (or one month).
-- **New slots last**: the length of a time added with a click (from 5 minutes to 8 hours).
+- **New times last** (in a booking or an assignment **New slots last**): the length of a time added with a click (from 5 minutes to 8 hours). With a panel open on a narrow screen only the length stays: its name shows when you point at it.
 - **View**: [[icon:calendar-range|Week]] for times, [[icon:calendar-days|Month]] for whole days.
 - [[icon:wand-sparkles|Add a series]]: many times at once (see [Add a series](help:savschedules/series)).
 
@@ -49,12 +49,12 @@ On the right side there is a column with three panels. A click opens a panel, a 
 | Panel | What it holds |
 |---|---|
 | [[icon:calendar-check|Dates]] (in a booking [[icon:ticket|Slots]], in an assignment [[icon:shuffle|Slots]]) | The list of everything you proposed, day by day |
-| [[icon:sliders-horizontal|Details]] | Description, place and colour |
+| [[icon:info|Details]] | Description, place and colour |
 | [[icon:list-checks|Rules]] | Who answers, places, deadline, time zone, emails (see [The rules](help:savschedules/rules)) |
 
 ### Details
 
-1. Open [[icon:sliders-horizontal|Details]].
+1. Open [[icon:info|Details]].
 2. Write the **Description**: what it is about, what to bring, who to ask (up to 4000 characters).
 3. Write the **Place**: an address, a room or a video call.
 4. Choose the **Colour**: Blue, Violet, Green, Coral, Amber, Pink, Teal or Slate; the last circle, a rainbow, lets you choose any other colour. It is the colour of its page and of its card on the home.

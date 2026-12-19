@@ -12,7 +12,7 @@ With a series you create many times all together: for example, every Tuesday and
 
 ## Create a series
 
-1. In the editor, press [[icon:wand-sparkles|Add a series]] in the bar of the calendar (or in the panel of the dates while it is still empty).
+1. In the editor, press [[icon:wand-sparkles|Add a series]] in the bar of the calendar.
 2. Choose **From** and **To**: the range of dates.
 3. In **Days of the week**, switch on the days you want (at first Monday to Friday).
 4. Choose **From** and **To** for the times: the start of the first time and the end of the last one, each day.

@@ -14,7 +14,7 @@ In una prenotazione di posti la pagina delle risposte mostra, giorno per giorno,
 
 - **Persone**: quante hanno prenotato.
 - **Posti presi**: per esempio **6 / 12**.
-- **Orari pieni**: gli orari senza più posti, sul totale.
+- **Slot pieni**: gli slot senza più posti, sul totale.
 - **Stato**: **Aperta**, **Chiusa** o **Sospesa**.
 
 ## Giorno per giorno

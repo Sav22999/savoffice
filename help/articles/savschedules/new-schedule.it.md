@@ -14,7 +14,7 @@ keywords: nuova, crea, modelli, riunione, cena, ricevimento, colloqui, turni, vi
 2. Scrivi il **Nome della pianificazione** (puoi anche cambiarlo dopo, nell’editor).
 3. Scegli il tipo:
    - [[icon:vote|Sondaggio date]]: proponi alcune date e orari, ognuno dice quali gli vanno bene e tu scegli la migliore;
-   - [[icon:ticket|Prenotazione posti]]: offri orari con un certo numero di posti, ognuno ne prende uno e un posto pieno si blocca per gli altri;
+   - [[icon:ticket|Prenotazione posti]]: offri slot con un certo numero di posti, ognuno ne prende uno e uno slot pieno si blocca per gli altri;
    - [[icon:shuffle|Assegnazione slot]]: ognuno dice quando è disponibile, poi ciascuno riceve uno slot tutto suo, scelto con te.
 4. Oppure scegli uno dei **Modelli** qui sotto.
 5. Premi [[create]] (o fai doppio clic sul tipo o sul modello).

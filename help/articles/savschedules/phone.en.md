@@ -21,9 +21,9 @@ SavSchedules works in the browser of the phone and the tablet, with the same app
 
 - The week shows **three days** at a time: [[previous]] and [[next]] move by three days.
 - Tap the calendar to add a time, or drag with your finger.
-- The [[icon:calendar-check|Dates]], [[icon:sliders-horizontal|Details]] and [[icon:list-checks|Rules]] panels are in the bar at the bottom and open as a sheet that rises; tap them again to close them.
+- The [[icon:calendar-check|Dates]], [[icon:info|Details]] and [[icon:list-checks|Rules]] panels are in the bar at the bottom and open as a sheet that rises; tap them again to close them.
 - Dates and times are chosen in sheets that rise from the bottom.
-- The bar at the top keeps the title, [[icon:chart-column|See the answers]], [[share]] and [[more]].
+- The bar at the top keeps the title, [[share]] and [[more]]; [[icon:chart-column|See the answers]] is the first item of [[more]].
 
 ## Right click = long press
 

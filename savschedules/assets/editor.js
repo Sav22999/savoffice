@@ -17,6 +17,9 @@ let HOUR = 44; // pixels of one hour in the week: taller when the slots are shor
 const isoZ = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
 const sameTime = (a, b) => (a || null) === (b || null) || (!!a && !!b && Date.parse(a) === Date.parse(b));
 const LENGTHS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 480];
+// the times of the pickers in 24 hours with two digits (08:00), as the app writes them everywhere: sav-time-picker shows
+// «8:00» with the it and en-GB locales; en-US with the 24-hour cycle gives «08:00» (its words still follow the page's lang)
+const HM = { locale: 'en-US', 'hour-cycle': '24' };
 
 export async function editor(root, pid, start) {
   let s;
@@ -132,7 +135,7 @@ export async function editor(root, pid, start) {
     const move = (n) => { if (view === 'month') { const [y, m] = keyParts(anchor); anchor = `${new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 10)}`; } else anchor = addDays(anchor, n * days()); drawCal(); };
     const len = select(null, [...LENGTHS.map((m) => [String(m), m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`])], String(set.duration), (v) => { set.duration = +v; changed(); }, { 'aria-label': t('length'), class: 'lensel' });
     put(toolbar, h('div.prow0', iconBtn('chevron-left', t('previous'), () => move(-1)), btn(t('today'), { size: 'sm', appearance: 'outline', onclick: () => { anchor = todayKey(tz()); drawCal(); } }), iconBtn('chevron-right', t('next'), () => move(1))), h('strong.clabel', label),
-      h('span.spacer'), view === 'week' ? h('label.lenwrap', h('span.muted.small', t('new_length')), len) : h('span.muted.small.hint', t(slots ? 'month_hint_slots' : 'month_hint')),
+      h('span.spacer'), view === 'week' ? h('label.lenwrap', { title: t(slots || assign ? 'new_length' : 'new_length_poll') }, h('span.muted.small', t(slots || assign ? 'new_length' : 'new_length_poll')), len) : h('span.muted.small.hint', t(slots ? 'month_hint_slots' : 'month_hint')),
       segmented(t('view'), view, [['week', 'calendar-range', t('week')], ['month', 'calendar-days', t('month')]], (v) => { view = v; drawCal(); }),
       btn(t('series'), { icon: 'wand-sparkles', size: 'sm', appearance: 'soft', variant: 'primary', onclick: seriesDialog }));
   }
@@ -152,7 +155,7 @@ export async function editor(root, pid, start) {
     const hours = h('div.wk-hours', Array.from({ length: 24 }, (_, i) => h('span', { style: `top:${i * HOUR}px` }, i ? hm(i * 60) : '')));
     const cols = keys.map((k) => {
       const col = h('div.wk-col' + (k === today ? '.today' : ''), { 'data-k': k });
-      for (const { o, p } of placed) if (!p.allDay && p.key === k) { const b = block(o); b.style.top = (p.start / 60) * HOUR + 'px'; b.style.height = Math.max(18, ((p.end - p.start) / 60) * HOUR - 2) + 'px'; col.append(b); }
+      for (const { o, p } of placed) if (!p.allDay && p.key === k) { const b = block(o); b.style.top = (p.start / 60) * HOUR + 'px'; const px = Math.max(18, ((p.end - p.start) / 60) * HOUR - 2); b.style.height = px + 'px'; b.classList.toggle('tall', px >= 34); col.append(b); }
       drawOn(col, k);
       return col;
     });
@@ -234,15 +237,16 @@ export async function editor(root, pid, start) {
     const p = place(o, tz());
     const date = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('date'), value: p.key, size: 'sm' });
     const allDay = h('sav-switch', { checked: p.allDay || null, size: 'sm' }, t('all_day'));
-    const from = h('sav-time-picker', { 'time-zone': tz(), 'sheet-on-mobile': true, label: t('from'), value: p.allDay ? '09:00' : hm(p.start), step: 5, size: 'sm' }), to = h('sav-time-picker', { 'time-zone': tz(), 'sheet-on-mobile': true, label: t('to'), value: p.allDay ? '10:00' : hm(p.end % 1440), step: 5, size: 'sm' });
+    const from = h('sav-time-picker', { ...HM, 'time-zone': tz(), 'sheet-on-mobile': true, label: t('from'), value: p.allDay ? '09:00' : hm(p.start), step: 5, size: 'sm' }), to = h('sav-time-picker', { ...HM, 'time-zone': tz(), 'sheet-on-mobile': true, label: t('to'), value: p.allDay ? '10:00' : hm(p.end % 1440), step: 5, size: 'sm' });
     const times = h('div.grid2', from, to);
     times.hidden = p.allDay;
     allDay.addEventListener('change', () => { times.hidden = allDay.checked; });
     const label = h('sav-input', { label: t('option_label'), value: o.label, maxlength: 120, size: 'sm', help: t(slots ? 'label_help_slots' : 'label_help') });
     const cap = slots ? h('sav-number-input', { label: t('places'), value: o.cap, min: 1, max: 500, size: 'sm' }) : null;
     const taken = (o.yes || 0) + (o.maybe || 0);
+    // Remove outline with its icon, as Delete in the event of SavCalendar: the one solid button is Save
     dialog({ title: t('edit_option'), width: '26rem', body: h('div.form', date, allDay, times, label, cap, taken ? h('sav-alert', { variant: 'warning' }, t('option_has', { n: taken })) : null),
-      actions: [{ label: t('remove'), danger: true, run: () => { removeOption(o); } }, { label: t('cancel') }, { label: t('save'), primary: true, run: () => {
+      actions: [{ label: t('remove'), icon: 'trash', run: () => { removeOption(o); } }, { label: t('cancel') }, { label: t('save'), primary: true, run: () => {
         const [y, m, d] = keyParts(date.value || p.key);
         if (allDay.checked) Object.assign(o, { day: date.value || p.key, start: null, end: null });
         else {
@@ -261,7 +265,7 @@ export async function editor(root, pid, start) {
     const k0 = view === 'month' ? anchor : firstDay();
     const from = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('from_day'), value: k0, size: 'sm' }), to = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('to_day'), value: addDays(k0, slots ? 4 : 6), size: 'sm' });
     const wds = h('sav-chip-group', { label: t('weekdays'), multiple: true }, Array.from({ length: 7 }, (_, i) => h('sav-chip', { value: String(i), selected: i < 5 || null }, dayLabel(addDays('2024-01-01', i), { weekday: 'short' }))));
-    const a = h('sav-time-picker', { 'time-zone': tz(), 'sheet-on-mobile': true, label: t('from'), value: '09:00', step: 5, size: 'sm' }), b = h('sav-time-picker', { 'time-zone': tz(), 'sheet-on-mobile': true, label: t('to'), value: slots ? '12:00' : '10:00', step: 5, size: 'sm' });
+    const a = h('sav-time-picker', { ...HM, 'time-zone': tz(), 'sheet-on-mobile': true, label: t('from'), value: '09:00', step: 5, size: 'sm' }), b = h('sav-time-picker', { ...HM, 'time-zone': tz(), 'sheet-on-mobile': true, label: t('to'), value: slots ? '12:00' : '10:00', step: 5, size: 'sm' });
     const len = select(t('length'), LENGTHS.map((m) => [String(m), m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`]), String(set.duration), null, { size: 'sm' });
     const gap = select(t('gap'), [0, 5, 10, 15, 30, 60].map((m) => [String(m), m ? `${m} min` : t('no_gap')]), '0', null, { size: 'sm' });
     const cap = slots ? h('sav-number-input', { label: t('places'), value: set.cap, min: 1, max: 500, size: 'sm' }) : null;
@@ -288,8 +292,9 @@ export async function editor(root, pid, start) {
   // ------------------------------------------------------------------ side: options, details, rules
   // the panels open from the rail, as in SavDocuments and SavPresentations; a second press on the open one closes it
   let tab = mobile() ? '' : 'list';
-  const listName = () => t(slots ? 'tab_slots' : assign ? 'slots_l' : 'tab_dates');
-  const TABS = [['list', slots ? 'ticket' : assign ? 'shuffle' : 'calendar-check', listName], ['details', 'sliders-horizontal', () => t('tab_details')], ['rules', 'list-checks', () => t('tab_rules')]];
+  // one word for the slots in both kinds: «Slot» (in Italian «posti» are the places of a slot, «{n} slot · {p} posti»)
+  const listName = () => t(slots || assign ? 'slots_l' : 'tab_dates');
+  const TABS = [['list', slots ? 'ticket' : assign ? 'shuffle' : 'calendar-check', listName], ['details', 'info', () => t('tab_details')], ['rules', 'list-checks', () => t('tab_rules')]];
   function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); // at the bottom (phones, tablets): from the fifth panel on, "More"
     put(rail, TABS.map(([k, ic, label]) => h('sav-bottom-nav-item', { label: label(), icon: ic, value: k, badge: k === 'list' && s.options.length ? s.options.length : null, current: tab === k }))); }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(e.detail.value); });
@@ -304,7 +309,8 @@ export async function editor(root, pid, start) {
     return undefined;
   }
   function listPane() {
-    if (!s.options.length) return h('div.stack.pane', h('sav-empty-state', { icon: slots ? 'ticket' : 'calendar-plus', heading: t(slots ? 'no_slots' : 'no_dates'), text: t(slots ? 'no_slots_t' : 'no_dates_t') }), btn(t('series'), { icon: 'wand-sparkles', onclick: seriesDialog }));
+    // empty: what to do on the calendar; «Add a series» is in the bar above the calendar, not a second time here
+    if (!s.options.length) return h('div.stack.pane', h('sav-empty-state', { icon: slots ? 'ticket' : assign ? 'shuffle' : 'calendar-plus', heading: t(slots || assign ? 'no_slots' : 'no_dates'), text: t(slots || assign ? 'no_slots_t' : 'no_dates_t') }));
     const groups = byDay(s.options, tz());
     const copyDay = (k, list, n) => addMany(list.map((o) => (o.day ? { day: addDays(o.day, n), label: o.label } : { start: isoZ(Date.parse(o.start) + n * 864e5), end: o.end && isoZ(Date.parse(o.end) + n * 864e5), label: o.label, cap: o.cap })));
     const total = slots ? s.options.reduce((a, o) => a + o.cap, 0) : 0;
@@ -386,7 +392,7 @@ export async function editor(root, pid, start) {
     const dl = set.deadline ? parts(Date.parse(set.deadline), tz()) : null;
     const dlOn = h('sav-switch', { checked: !!dl || null }, t('deadline'));
     const dlDay = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('date'), value: dl ? `${dl.y}-${String(dl.m).padStart(2, '0')}-${String(dl.d).padStart(2, '0')}` : addDays(todayKey(tz()), 7), size: 'sm' });
-    const dlTime = h('sav-time-picker', { 'time-zone': tz(), 'sheet-on-mobile': true, label: t('time'), value: dl ? hm(dl.h * 60 + dl.mi) : '23:59', step: 5, size: 'sm' });
+    const dlTime = h('sav-time-picker', { ...HM, 'time-zone': tz(), 'sheet-on-mobile': true, label: t('time'), value: dl ? hm(dl.h * 60 + dl.mi) : '23:59', step: 5, size: 'sm' });
     const dlRow = h('div.grid2', dlDay, dlTime);
     dlRow.hidden = !dl;
     const setDl = () => { dlRow.hidden = !dlOn.checked; if (!dlOn.checked) set.deadline = null; else { const [y, m, d] = keyParts(dlDay.value || todayKey(tz())), [hh, mm] = (dlTime.value || '23:59').split(':').map(Number); set.deadline = isoZ(zoned(y, m, d, hh, mm, tz())); } changed(); };

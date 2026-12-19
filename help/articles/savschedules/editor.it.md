@@ -32,7 +32,7 @@ L’editor è dove prepari una pianificazione. Si apre quando ne crei una nuova,
 [[bar:previous,next,|,icon:calendar-range,icon:calendar-days,|,icon:wand-sparkles]]
 
 - [[previous]], **Oggi**, [[next]]: si spostano di una settimana (o di un mese).
-- **I nuovi posti durano**: la durata di un orario aggiunto con un clic (da 5 minuti a 8 ore).
+- **I nuovi orari durano** (in una prenotazione o in un’assegnazione **I nuovi slot durano**): la durata di un orario aggiunto con un clic (da 5 minuti a 8 ore). Con un pannello aperto, su uno schermo stretto, resta solo la durata: il nome compare passandoci sopra.
 - **Vista**: [[icon:calendar-range|Settimana]] per gli orari, [[icon:calendar-days|Mese]] per le giornate intere.
 - [[icon:wand-sparkles|Aggiungi una serie]]: molti orari in un colpo (vedi [Aggiungere una serie](help:savschedules/series)).
 
@@ -48,13 +48,13 @@ Sul lato destro c’è una colonna con tre pannelli. Un clic apre un pannello, u
 
 | Pannello | Cosa contiene |
 |---|---|
-| [[icon:calendar-check|Date]] (in una prenotazione [[icon:ticket|Posti]], in un’assegnazione [[icon:shuffle|Slot]]) | L’elenco di tutto quello che hai proposto, giorno per giorno |
-| [[icon:sliders-horizontal|Dettagli]] | Descrizione, luogo e colore |
+| [[icon:calendar-check|Date]] (in una prenotazione [[icon:ticket|Slot]], in un’assegnazione [[icon:shuffle|Slot]]) | L’elenco di tutto quello che hai proposto, giorno per giorno |
+| [[icon:info|Dettagli]] | Descrizione, luogo e colore |
 | [[icon:list-checks|Regole]] | Chi risponde, posti, scadenza, fuso orario, email (vedi [Le regole](help:savschedules/rules)) |
 
 ### Dettagli
 
-1. Apri [[icon:sliders-horizontal|Dettagli]].
+1. Apri [[icon:info|Dettagli]].
 2. Scrivi la **Descrizione**: di cosa si tratta, cosa portare, a chi chiedere (fino a 4000 caratteri).
 3. Scrivi il **Luogo**: un indirizzo, una stanza o una videochiamata.
 4. Scegli il **Colore**: Blu, Viola, Verde, Corallo, Ambra, Rosa, Ottanio o Ardesia; l’ultimo cerchio, arcobaleno, fa scegliere qualsiasi altro colore. È il colore della sua pagina e della sua scheda nella home.

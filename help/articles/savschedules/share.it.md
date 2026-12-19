@@ -12,7 +12,7 @@ Una pianificazione si condivide con un link: chi lo apre vede la pagina per risp
 
 1. Premi [[share]]: è in alto a destra nell’editor, e anche nella pagina delle risposte.
 2. Nella finestra:
-   - il link, con il pulsante [[copy]] per copiarlo e incollarlo in una chat o in un messaggio;
+   - in alto il titolo della pianificazione, poi il link, con [[copy-link]] per copiarlo e incollarlo in una chat o in un messaggio;
    - un riquadro che ricorda chi può rispondere: **Chiunque abbia il link può rispondere, senza account.** oppure **Chiunque abbia il link può vederla; per rispondere deve fare l’accesso.**;
    - il **Codice QR**, da stampare su un avviso o mostrare su uno schermo.
 3. Premi [[done]].
@@ -20,7 +20,7 @@ Una pianificazione si condivide con un link: chi lo apre vede la pagina per risp
 ![La finestra Condividi](img:savschedules/share-dialog "Il link, chi può rispondere e il codice QR")
 
 > [!note]
-> Se non hai ancora aggiunto date o posti, l’app ricorda: **Aggiungi prima almeno una data o un posto.**
+> Se non hai ancora aggiunto date o posti, l’app ricorda: **Aggiungi prima almeno una data o uno slot.**
 
 ## Il codice QR
 

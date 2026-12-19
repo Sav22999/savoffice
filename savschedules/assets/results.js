@@ -54,7 +54,9 @@ export async function results(root, pid) {
   }
 
   function stats() {
-    const st = (label, value, ic) => h('sav-card.stat', h('div.sti', icon(ic)), h('div', h('small.muted', label), h('strong', value)));
+    // the counts as sav-stat, as the results of SavForms and the work of SavClasses; a second line (the time of the best date)
+    // is its caption, so the value alone never runs out of its card. Dates written by the browser start with a capital letter.
+    const st = (label, value, ic, sub) => h('sav-stat', { label, value: value.charAt(0).toUpperCase() + value.slice(1), icon: ic, caption: sub || null });
     if (slots()) {
       const places = s.options.reduce((a, o) => a + o.cap, 0), taken = s.options.reduce((a, o) => a + Math.min(o.yes, o.cap), 0), fullN = s.options.filter((o) => o.yes >= o.cap).length;
       return h('div.stats', st(t('people'), String(s.responses.length), 'users'), st(t('places_taken_l'), `${taken} / ${places}`, 'ticket'), st(t('slots_full'), `${fullN} / ${s.options.length}`, 'lock'), st(t('status'), statusText(), s.closed ? 'lock' : 'circle-check'));
@@ -65,7 +67,7 @@ export async function results(root, pid) {
         st(t(s.assigned ? 'placed_l' : 'placed_best'), s.assigned ? `${new Set(s.assignment.map((a) => a.response)).size} / ${n}` : d ? `${d.placed} / ${n}` : '—', 'user-round-check'), st(t('status'), statusText(), s.closed ? 'lock' : 'circle-check'));
     }
     const best = [...s.options].sort((a, b) => score(b) - score(a))[0];
-    return h('div.stats', st(t('people'), String(s.responses.length), 'users'), st(t('dates'), String(s.options.length), 'calendar-days'), st(t('best_date'), best && score(best) ? (best.day ? dayLabel(best.day) : dayLabel(byDay([best], tz())[0][0]) + ' ' + span(best, tz(), '')) : '—', 'sparkles'), st(t('status'), statusText(), s.closed ? 'lock' : 'circle-check'));
+    return h('div.stats', st(t('people'), String(s.responses.length), 'users'), st(t('dates'), String(s.options.length), 'calendar-days'), st(t('best_date'), best && score(best) ? dayLabel(best.day || byDay([best], tz())[0][0]) : '—', 'sparkles', best && score(best) ? span(best, tz(), t('all_day')) : null), st(t('status'), statusText(), s.closed ? 'lock' : 'circle-check'));
   }
   const statusText = () => (s.status === 'suspended' ? t('suspended') : s.final ? t('date_set') : s.assigned ? t('asg_done') : assign() && s.settings.expected && s.responses.length >= s.settings.expected ? t('all_in_s') : s.closed ? t('closed') : t('open_l'));
 
@@ -76,7 +78,7 @@ export async function results(root, pid) {
       const fin = s.final === o.id;
       return h('li' + (fin ? '.fin' : '') + (i === 0 && score(o) ? '.top' : ''), h('div.rtext', h('b', o.day ? longDay(o.day) : dayLabel(byDay([o], tz())[0][0], { weekday: 'long', day: 'numeric', month: 'long' })), h('small', [o.day ? t('all_day') : span(o, tz(), ''), o.label].filter(Boolean).join(' · '))),
         h('div.rbar', h('span.y', { style: `width:${(o.yes / n) * 100}%` }), h('span.m', { style: `width:${(o.maybe / n) * 100}%` })), h('div.rnum', h('b', String(o.yes)), o.maybe ? h('small', `+${o.maybe}`) : null),
-        fin ? h('div.finacts', btn(t('make_invite'), { size: 'sm', appearance: 'outline', icon: 'party-popper', title: t('make_invite_t'), href: inviteLink(o), target: '_blank', rel: 'noopener' }), btn(t('undo_choice'), { size: 'sm', appearance: 'ghost', icon: 'undo-2', onclick: () => setFinal(null) })) : btn(t('choose'), { size: 'sm', appearance: score(o) === max ? 'solid' : 'outline', variant: score(o) === max ? 'primary' : 'neutral', icon: 'calendar-check', onclick: () => setFinal(o), disabled: s.status === 'suspended' || null }));
+        fin ? h('div.finacts', btn(t('make_invite'), { size: 'sm', appearance: 'outline', icon: 'party-popper', title: t('make_invite_t'), href: inviteLink(o), target: '_blank', rel: 'noopener' }), btn(t('undo_choice'), { size: 'sm', appearance: 'ghost', icon: 'undo-2', onclick: () => setFinal(null) })) : btn(t('choose'), { size: 'sm', appearance: i === 0 && score(o) ? 'solid' : 'outline', variant: i === 0 && score(o) ? 'primary' : 'neutral', icon: 'calendar-check', onclick: () => setFinal(o), disabled: s.status === 'suspended' || null }));
     })) : empty('calendar-x', t('no_options'), ''));
     return [rank, tableView()];
   }
@@ -107,7 +109,7 @@ export async function results(root, pid) {
 
   function draw() {
     const url = publicUrl(s.id);
-    const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', size: 'sm', square: true }), [
+    const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', size: 'sm', square: true }), [
       ['external-link', t('open_as_guest'), () => window.open(url, '_blank', 'noopener')], ['link', t('copy_link'), () => copyText(url, t('link_copied'))], '-',
       ['download', t('download_csv'), csv], ['download', t('download_ics'), () => {
         // assign: one event per slot given, with the name of the person
@@ -120,8 +122,10 @@ export async function results(root, pid) {
       ['trash', t('to_trash'), async () => { await api('sch.trash', { id: s.id }); toast(t('trashed'), 'neutral'); go('#/'); }, { danger: true }]], { placement: 'bottom-end' });
     tint(page, s.settings.color);
     av = assign() && s.responses.length && s.options.length ? assignView(s, { tz: tz(), onSaved: (x) => { s = x; draw(); } }) : null;
+    // the bar of the group of SavSplits: Share soft and ⋮ outline, neutral; the one solid button is the page's own action
+    // (Choose the best date, Confirm the assignment)
     put(page, h('header.htop', brand(), h('div.spacer'), userMenu()),
-      h('main.rmain', h('div.rhead', btn(t('home'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: () => go('#/') }), h('span.spacer'), iconBtn('refresh-cw', t('refresh'), reload), btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => go('#/e/' + s.id) }), primary(t('share'), { icon: 'user-plus', size: 'sm', onclick: () => shareDialog(s) }), more),
+      h('main.rmain', h('div.rhead', h('span.spacer'), iconBtn('refresh-cw', t('refresh'), reload), btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => go('#/e/' + s.id) }), btn(t('share'), { icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => shareDialog(s) }), more),
         h('div.rtitle', h('span.rk', icon(KINDS[s.kind].icon), t('k_' + s.kind)), h('h1', s.title), h('p.muted', [s.place, s.settings.deadline ? t('answers_until', { d: new Date(s.settings.deadline).toLocaleString(getLang(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : '', t('updated_w', { w: when(s.updated) })].filter(Boolean).join(' · '))),
         s.status === 'suspended' ? h('sav-alert', { variant: 'danger' }, t('sch_suspended_t')) : null,
         stats(), h('div.rbody' + (slots() ? '.slots' : assign() ? '.assign' : ''), slots() ? [slotsView(), s.responses.length ? null : h('sav-card.tablec', empty('inbox', t('no_answers'), t('no_answers_t'), primary(t('share'), { icon: 'user-plus', onclick: () => shareDialog(s) })))] : assign() ? [av ? av.panel : null, s.options.length ? tableView() : h('sav-card', empty('calendar-x', t('no_slots'), t('no_slots_t'), primary(t('edit'), { href: '#/e/' + s.id })))] : pollView())),

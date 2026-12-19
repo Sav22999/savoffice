@@ -28,7 +28,7 @@ Ogni pianificazione ha le sue regole. Le trovi nell’editor, nel pannello [[ico
 In una prenotazione:
 
 - **Posti che ognuno può prendere**: 1 = uno a testa, 0 = nessun limite;
-- **Posti in un nuovo orario**: quanti posti ha un orario quando lo aggiungi (1 = posto unico: una volta preso si blocca).
+- **Posti in un nuovo slot**: quanti posti ha uno slot quando lo aggiungi (1 = slot unico: una volta preso si blocca).
 
 Per un’assegnazione la sezione si chiama **L’assegnazione**: vedi [Preparare un’assegnazione](help:savschedules/assignment-setup).
 
@@ -37,7 +37,7 @@ Per un’assegnazione la sezione si chiama **L’assegnazione**: vedi [Preparare
 **Nascondi le risposte degli altri**:
 
 - in un sondaggio, solo tu vedi chi ha detto cosa; gli altri non vedono né nomi né numeri;
-- in una prenotazione, le persone vedono che un posto è preso, non da chi;
+- in una prenotazione, le persone vedono che uno slot è preso, non da chi;
 - in un’assegnazione, solo tu vedi chi è disponibile e quando.
 
 ## Tempo

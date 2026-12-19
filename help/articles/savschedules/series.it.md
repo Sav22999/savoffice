@@ -12,7 +12,7 @@ Con una serie crei molti orari tutti insieme: per esempio, ogni martedì e giove
 
 ## Creare una serie
 
-1. Nell’editor premi [[icon:wand-sparkles|Aggiungi una serie]] nella barra del calendario (o nel pannello delle date ancora vuoto).
+1. Nell’editor premi [[icon:wand-sparkles|Aggiungi una serie]] nella barra del calendario.
 2. Scegli **Dal** e **Al**: il periodo di date.
 3. In **Giorni della settimana** accendi i giorni che vuoi (all’inizio da lunedì a venerdì).
 4. Scegli **Dalle** e **Alle**: l’inizio del primo orario e la fine dell’ultimo, ogni giorno.
@@ -31,4 +31,4 @@ In un sondaggio o in un’assegnazione puoi accendere **Giornate intere invece d
 > Se leggi **Niente da aggiungere con queste scelte.**, controlla i giorni della settimana e che l’orario **Alle** lasci spazio per almeno un orario della durata scelta.
 
 > [!warning]
-> Una pianificazione può avere al massimo 400 date o posti: se la serie è più lunga, vengono aggiunti solo quelli che ci stanno.
+> Una pianificazione può avere al massimo 400 date o slot: se la serie è più lunga, vengono aggiunti solo quelli che ci stanno.

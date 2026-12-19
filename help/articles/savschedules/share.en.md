@@ -12,7 +12,7 @@ A schedule is shared with a link: whoever opens it sees the page to answer. Ther
 
 1. Press [[share]]: it is at the top right in the editor, and also on the page of the answers.
 2. In the window:
-   - the link, with the [[copy]] button to copy it and paste it into a chat or a message;
+   - the title of the schedule at the top, then the link, with [[copy-link]] to copy it and paste it into a chat or a message;
    - a box that reminds you who can answer: **Anyone with the link can answer, without an account.** or **Anyone with the link can see it; to answer they must sign in.**;
    - the **QR code**, to print on a notice or show on a screen.
 3. Press [[done]].

@@ -1,5 +1,5 @@
 /* SavSchedules — look of the app. Same arrangement of SavDocuments and SavPresentations (they belong together); colours
-   come from the SavComponents tokens (Soft style) with its own primary: a calendar blue, and the yellow of the suite.
+   come from the SavComponents tokens (Soft style) with its own primary: a warm orange, and the yellow of the suite.
    --c is the colour of the schedule on screen (its page, its card); --sun marks what is yours. */
 :root, .sav-theme-light { --sav-color-primary: #c25000; --sav-color-on-primary: #fff; --sav-color-bg: #f9f4f0; --sav-color-surface: #fff; --sav-color-surface-2: #f6ebe5; --sav-color-text: #26180e; --sav-color-text-muted: #715b4c; --sav-color-border: #ebded6; --sav-indicator-l: .55; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --c: #c25000; --sun: #ffd166; --sun-ink: #5b3f00; --grid: #f0e5df; --grid-2: #fcf8f6; --ok: #138a52; --ok-bg: #dcf4e7; --mid: #a66400; --mid-bg: #fff0cc; --no: #b42335; --tint: 9%; }
 .sav-theme-dark { --sav-color-primary: #e1955c; --sav-color-on-primary: #240d00; --sav-color-bg: #1b1109; --sav-color-surface: #261a10; --sav-color-surface-2: #33251a; --sav-color-text: #f2e9e3; --sav-color-text-muted: #b7a192; --sav-color-border: #3f3024; --sav-color-input-bg: #21160d; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #392a1f; --grid-2: #22170e; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; }
@@ -105,7 +105,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 /* ------------------------------------------------------------------ home */
 .sidebox { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1.2rem; padding: .9rem; border-radius: 14px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); }
 .sidebox > div { display: grid; } .sidebox strong { font-size: 1.35rem; letter-spacing: -.02em; }
-.qt { --sav-radius-lg: 14px; } .qt::part(body) { display: flex; gap: .7rem; align-items: center; padding: .8rem .9rem; } .qt > div:last-child { display: grid; min-width: 0; } .qt strong { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .qt small { font-size: .76rem; }
+.qt { --sav-radius-lg: 14px; } .qt::part(body) { display: flex; gap: .7rem; align-items: center; padding: .8rem .9rem; } .qt > div:last-child { display: grid; min-width: 0; } .qt strong { font-size: .9rem; line-height: 1.25; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } /* «Prenotazione posti» on two lines, never cut */ .qt small { font-size: .76rem; }
 .qpic { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; background: color-mix(in oklab, var(--sav-color-primary) 13%, transparent); color: var(--sav-color-primary); }
 .qrow { grid-auto-columns: minmax(12.5rem, 1fr); }
 .cthumb { position: relative; aspect-ratio: 16 / 8; display: flex; align-items: center; gap: 1rem; padding: 0 1.1rem; background: color-mix(in oklab, var(--c) var(--tint), var(--sav-color-surface)); border-radius: 15px 15px 0 0; overflow: hidden; }
@@ -153,7 +153,10 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .blk { position: absolute; left: 3px; right: 3px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 0; overflow: hidden; padding: .15rem .4rem; border: 0; border-left: 3px solid var(--c); border-radius: 7px; background: color-mix(in oklab, var(--c) 16%, var(--sav-color-surface)); color: var(--sav-color-text); font: inherit; font-size: .72rem; line-height: 1.25; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgb(20 30 60 / .08); }
 .blk:hover { background: color-mix(in oklab, var(--c) 26%, var(--sav-color-surface)); } .blk:focus-visible { outline: 2px solid var(--sav-color-focus); }
 .blk b { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; } .blk span, .blk small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; color: var(--sav-color-text-muted); } .blk em { position: absolute; right: .3rem; top: .15rem; font-style: normal; display: inline-flex; gap: .15rem; align-items: center; color: var(--ok); font-weight: 600; } .blk.has b { max-width: calc(100% - 2.4rem); overflow: hidden; text-overflow: ellipsis; } /* the time never runs under the count of the people */
-.blk.allday { position: static; padding: .2rem .45rem; }
+.blk.allday { position: relative; padding: .2rem .45rem; }
+/* an all-day block, or a block tall enough for two lines: the count of the people under the time, so the time stays whole
+   (an absolute count in a static all-day block flew to the top of the page, next to the avatar) */
+.blk.allday em, .blk.tall em { position: static; } .blk.allday.has b, .blk.tall.has b { max-width: 100%; }
 .ghost { position: absolute; left: 3px; right: 3px; z-index: 4; border-radius: 7px; background: color-mix(in oklab, var(--c) 30%, transparent); border: 2px dashed var(--c); pointer-events: none; padding: .1rem .4rem; font-size: .72rem; } .ghost b { font-variant-numeric: tabular-nums; }
 .month { display: grid; grid-template-rows: auto minmax(0, 1fr); padding: .6rem; gap: .3rem; min-height: 0; }
 .mnames { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; color: var(--sav-color-text-muted); text-transform: capitalize; }
@@ -171,6 +174,10 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .rsec { display: grid; gap: .85rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--grid); } .rsec:last-child { border: 0; } .rsec h3 { display: flex; gap: .45rem; align-items: center; font-size: .92rem; } .rsec h3 sav-icon { color: var(--sav-color-primary); }
 .rlab { display: grid; } .rlab small { color: var(--sav-color-text-muted); font-size: .8rem; }
 @media (max-width: 1280px) { .etop .lbl { display: none; } .etitle { flex-basis: 12rem; } }
+/* no toolbar in the top bar of a schedule: the title has the room SavForms gives it, and is not cut */
+@media (min-width: 641px) { .etop .etitle { flex: 0 1 24rem; } }
+/* with a panel open the words of the length leave the room to the bar, which stays on one line (the select keeps them as its tooltip) */
+@media (max-width: 1400px) { .has-panel .lenwrap .muted { display: none; } }
 @media (max-width: 1100px) { .has-panel .epanel { width: 300px; } .rail { width: 70px; } .kchip { display: none; } }
 @media (max-width: 900px) {
   .ebody { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .emain { grid-row: 1; grid-column: 1; padding: .5rem; }
@@ -178,7 +185,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
   .epanel { grid-row: 1; grid-column: 1; z-index: 20; } .has-panel .epanel { width: auto; align-self: end; height: min(62%, 30rem); border: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgb(0 0 0 / .22); }
   .lenwrap .muted { display: none; }
 }
-@media (max-width: 640px) { .etop { gap: .2rem; padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); } .etop > .spacer { display: none; } .etitle { flex: 1; min-width: 0; } .etop .status { display: none; } .etop sav-tooltip:has([icon=eye]) { display: none; } .ctools { gap: .35rem; } .clabel { order: -1; flex: 1 0 100%; margin: 0; } .mgrid { grid-auto-rows: 3rem; gap: .2rem; } .mday { padding: .3rem; border-radius: 9px; } .mcount { display: none; } }
+@media (max-width: 640px) { .etop { gap: .2rem; padding: .3rem .4rem; padding-top: max(.3rem, env(safe-area-inset-top)); } .etop > .spacer { display: none; } .etitle { flex: 1; min-width: 0; } .etop .status { display: none; } .etop sav-tooltip:has([icon=eye]), .etop sav-tooltip:has([icon=chart-column]) { display: none; } /* both in ⋮: the title has the room, as in SavDocuments */ .ctools { gap: .35rem; } .clabel { order: -1; flex: 1 0 100%; margin: 0; } .mgrid { grid-auto-rows: 3rem; gap: .2rem; } .mday { padding: .3rem; border-radius: 9px; } .mcount { display: none; } }
 
 /* ------------------------------------------------------------------ sharing */
 .share { display: grid; gap: 1rem; } .linkrow { display: flex; gap: .6rem; align-items: center; } .linkrow code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sav-color-surface-2); padding: .55rem .75rem; border-radius: 10px; font-size: .85rem; }
@@ -186,6 +193,8 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 @media (max-width: 480px) { .qrbox { grid-template-columns: 1fr; } .qr { max-width: 12rem; } }
 
 /* ------------------------------------------------------------------ the page of a schedule (people answering) */
+/* the page of the schedule wears its colour: its buttons too, as the themed forms of SavForms */
+.pub .pmain { --sav-color-primary: var(--c); --sav-color-on-primary: var(--ci, #fff); --sav-color-focus: var(--c); }
 .pub { min-height: 100dvh; display: flex; flex-direction: column; background: linear-gradient(180deg, color-mix(in oklab, var(--c) var(--tint), var(--sav-color-bg)) 0, var(--sav-color-bg) 26rem); }
 .phead { display: flex; align-items: center; gap: .5rem; width: 100%; max-width: 60rem; margin: 0 auto; padding: .9rem clamp(1rem, 3vw, 1.5rem); padding-top: max(.9rem, env(safe-area-inset-top)); }
 .pmain { width: 100%; max-width: 52rem; margin: 0 auto; padding: .5rem clamp(1rem, 3vw, 1.5rem) 3rem; display: grid; gap: 1.1rem; align-content: start; }
@@ -238,7 +247,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .grid-t tfoot td, .grid-t tfoot th { border-bottom: 0; font-weight: 700; } .grid-t tfoot small { font-weight: 400; color: var(--sav-color-text-muted); } .grid-t td.act { padding: 0 .2rem; }
 .preport { text-align: center; } .linkish { border: 0; background: none; color: var(--sav-color-text-muted); font: inherit; font-size: .8rem; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; } .linkish:hover { color: var(--sav-color-text); text-decoration: underline; }
 @media (max-width: 640px) {
-  .vrow { grid-template-columns: minmax(0, 1fr) auto; row-gap: .45rem; } .vbar { grid-column: 1 / -1; grid-row: 2; } .vb span { display: none; } .vb { padding: 0 .65rem; }
+  .vrow { grid-template-columns: minmax(0, 1fr) auto; row-gap: .45rem; } .vbar { grid-column: 1 / -1; grid-row: 2; } .vbar { margin-right: 1.5rem; } .vbar small { top: 50%; right: -1.5rem; transform: translateY(-50%); width: 1.2rem; text-align: right; } /* the count at the end of the bar, not under the ✕ */ .vb span { display: none; } .vb { padding: 0 .65rem; }
   .sgrid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .phero { border-radius: 18px; }
 }
 
@@ -247,8 +256,11 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .rmain { width: 100%; max-width: 1180px; margin: 0 auto; padding: .4rem clamp(.8rem, 3vw, 2rem) 2.5rem; display: grid; gap: 1.1rem; align-content: start; }
 .rhead { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
 .rtitle { display: grid; gap: .3rem; } .rtitle h1 { font-size: clamp(1.5rem, 3.6vw, 2.1rem); letter-spacing: -.03em; line-height: 1.15; } .rk { display: inline-flex; gap: .35rem; align-items: center; font-size: .82rem; font-weight: 600; color: color-mix(in oklab, var(--c) 80%, var(--sav-color-text)); }
-.stats { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } .stat { --sav-card-padding: .9rem 1rem; } .stat::part(body) { display: flex; gap: .8rem; align-items: center; } .stat > div:last-child { display: grid; min-width: 0; } .stat strong { font-size: 1.25rem; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sti { width: 2.5rem; height: 2.5rem; border-radius: 12px; display: grid; place-items: center; flex: none; background: color-mix(in oklab, var(--c) 13%, transparent); color: var(--c); font-size: 1.15rem; }
+.stats { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+/* sav-stat: its icon in the colour of the schedule, the value a little smaller than the default so a date fits */
+.stats sav-stat { --sav-color-primary: var(--c); --sav-stat-size: 1.6rem; } .stats sav-stat::part(value) { overflow: hidden; text-overflow: ellipsis; }
+/* phones: two stats in a row, as in SavSplits */
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .stats sav-stat { --sav-stat-size: 1.3rem; } .stats sav-stat::part(base) { padding: .8rem .85rem; } }
 .rbody { display: grid; grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr); gap: 1.1rem; align-items: start; } .rbody.slots { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
 .rank h2, .tch h2, .sday h2 { font-size: 1rem; margin-bottom: .8rem; }
 .ranklist { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
@@ -268,7 +280,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 }
 
 /* dates written by the browser start with a capital letter, the rest stays as the language writes it */
-.fin strong::first-letter, .mlist b::first-letter, .rtext b::first-letter, .finpick strong::first-letter, .stat strong::first-letter { text-transform: uppercase; }
+.fin strong::first-letter, .mlist b::first-letter, .rtext b::first-letter, .finpick strong::first-letter { text-transform: uppercase; }
 @media (max-width: 640px) { .blk em { display: none; } .blk.has b { max-width: none; } .blk.has { box-shadow: inset 0 -3px 0 var(--ok); } }
 
 /* settings: sections on the side, rows "what it is | control" (as in SavPresentations) */

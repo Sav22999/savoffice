@@ -160,7 +160,7 @@ export async function answerPage(root, pid, urlKey) {
   const g = guest.get();
   const nameI = h('sav-input', { label: t('your_name'), maxlength: 80, autocomplete: 'name', required: true });
   const emailI = h('sav-input', { label: t(s.settings.askEmail === 'required' ? 'your_email_req' : 'your_email'), type: 'email', maxlength: 190, autocomplete: 'email', help: t('email_why') });
-  const noteI = h('sav-input', { label: t('note_l'), maxlength: 500, placeholder: t('note_ph') });
+  const noteI = h('sav-input', { label: t('note_opt'), maxlength: 500, placeholder: t('note_ph') });
   const fill = () => { const m = s.mine; nameI.value = m?.name || (me ? me.name : g.name || ''); emailI.value = m?.email || g.email || ''; noteI.value = m?.note || ''; };
   fill();
   function drawForm() {

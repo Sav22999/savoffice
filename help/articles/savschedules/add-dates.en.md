@@ -12,7 +12,7 @@ In a poll you propose the dates to choose from. They can be times (from 19:00 to
 
 ## Add a time
 
-1. In the bar of the calendar, choose **New slots last**: for example 1 h.
+1. In the bar of the calendar, choose **New times last** (in a booking or an assignment **New slots last**): for example 1 h.
 2. Move to the right week with [[previous]] and [[next]].
 3. Click the calendar at the time you want: a time of the chosen length appears (times snap to quarters of an hour).
 

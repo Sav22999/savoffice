@@ -15,7 +15,7 @@ SavSchedules serve a mettere d’accordo un gruppo sul tempo. Proponi date o ora
 | Tipo | A cosa serve | Esempi |
 |---|---|---|
 | [[icon:vote|Sondaggio date]] | Ognuno dice **sì**, **se serve** o **no** per ogni data; tu scegli quella migliore. | Una riunione, una cena tra amici |
-| [[icon:ticket|Prenotazione posti]] | Offri orari con un certo numero di posti: ognuno ne prende uno e un posto pieno si blocca per gli altri. | Colloqui con i genitori, ricevimento, visite guidate |
+| [[icon:ticket|Prenotazione posti]] | Offri slot con un certo numero di posti: ognuno ne prende uno e uno slot pieno si blocca per gli altri. | Colloqui con i genitori, ricevimento, visite guidate |
 | [[icon:shuffle|Assegnazione slot]] | Ognuno dice quando è disponibile; poi dai a ciascuno uno slot tutto suo, scelto con l’aiuto dell’app. | Un giorno a testa, turni da distribuire |
 
 ## Accedere

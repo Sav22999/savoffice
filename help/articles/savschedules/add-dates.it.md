@@ -12,14 +12,14 @@ In un sondaggio proponi le date tra cui scegliere. Possono essere orari (dalle 1
 
 ## Aggiungere un orario
 
-1. Nella barra del calendario scegli **I nuovi posti durano**: per esempio 1 h.
+1. Nella barra del calendario scegli **I nuovi orari durano** (in una prenotazione o in un’assegnazione **I nuovi slot durano**): per esempio 1 h.
 2. Spostati sulla settimana giusta con [[previous]] e [[next]].
 3. Clicca sul calendario all’ora che vuoi: compare un orario della durata scelta (gli orari si agganciano ai quarti d’ora).
 
 Per un orario di durata diversa, **trascina** in verticale dall’inizio alla fine: mentre trascini vedi le ore.
 
 > [!note]
-> In una prenotazione o in un’assegnazione, un trascinamento lungo divide il periodo in più posti della durata scelta: vedi [Preparare i posti da prenotare](help:savschedules/add-slots).
+> In una prenotazione o in un’assegnazione, un trascinamento lungo divide il periodo in più slot della durata scelta: vedi [Preparare gli slot da prenotare](help:savschedules/add-slots).
 
 ## Aggiungere giornate intere
 
@@ -58,4 +58,4 @@ Il pannello elenca tutto quello che hai proposto, giorno per giorno; accanto a o
 Per molti orari uguali in più giorni usa [Aggiungere una serie](help:savschedules/series).
 
 > [!warning]
-> Una pianificazione può avere al massimo 400 date o posti.
+> Una pianificazione può avere al massimo 400 date o slot.

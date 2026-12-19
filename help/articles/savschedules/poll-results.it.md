@@ -12,9 +12,9 @@ Per vedere le risposte, clicca la scheda del sondaggio nella home, oppure premi 
 
 ## In alto
 
-- [[back]] **Home**, [[refresh]], [[edit]], [[share]] e [[more]] (vedi sotto).
+- [[refresh]], [[edit]], [[share]] e [[more]] (vedi sotto). Il logo, in alto a sinistra, ti riporta alla home.
 - Il tipo, il titolo, il luogo, la scadenza e quando è stato cambiato.
-- Quattro riquadri: **Persone** (le risposte), **Date** proposte, **Data migliore** e **Stato** (**Aperta**, **Chiusa**, **Data scelta** o **Sospesa**).
+- Quattro riquadri: **Persone** (le risposte), **Date** proposte, **Data migliore** (il giorno, con l’orario sotto) e **Stato** (**Aperta**, **Chiusa**, **Data scelta** o **Sospesa**).
 
 Le nuove risposte compaiono da sole mentre la pagina è aperta.
 

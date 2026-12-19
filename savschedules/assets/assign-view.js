@@ -103,7 +103,7 @@ export function assignView(s, { tz, onSaved }) {
         // back to the confirmed one (it used to stay on the changes, as if they were a new solution waiting to be confirmed)
         s.assigned ? btn(t('cancel'), { size: 'sm', appearance: 'ghost', onclick: () => { memo.editing = false; memo.cur = { kind: 'saved', occ: saved() }; draw(); } }) : null];
     return h('sav-card.asg' + (isSaved ? '.saved' : ''),
-      h('div.ahead', h('div.grow', h('h2', title, kind === 'best' ? h('sav-badge', { appearance: 'solid', variant: 'primary', pill: true }, icon('sparkles'), ' ', t('recommended')) : null), kind === 'best' ? h('small.muted', t(single ? 'sol_why' : 'sol_why_rules')) : isSaved ? h('small.muted', t('sol_saved_t')) : null)),
+      h('div.ahead', h('div.grow', h('h2', title), kind === 'best' ? h('small.muted', t(single ? 'sol_why' : 'sol_why_rules')) : isSaved ? h('small.muted', t('sol_saved_t')) : null)),
       chips, warn, h('div.alist2', rows, outRows.length ? [h('h3.aout', t('without_slot')), outRows] : null, perRows.length ? [h('h3.aout', t('per_person_h')), perRows] : null), h('div.aact', actions));
   }
   function status(p, o) {

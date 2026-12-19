@@ -13,7 +13,7 @@ Whoever gets the link of a schedule needs no account: writing your own name is e
 ## A date poll
 
 1. Under **When can you?**, for each date press [[icon:check|Yes]], [[icon:circle-help|If need be]] or [[icon:x|No]]. A second click removes the choice. (If the organiser switched “If need be” off, there are only yes and no.)
-2. Write **Your name** and, if asked, the **Email**. If there is one, you can add a **Note**.
+2. Write **Your name** and, if asked, the **Email**. If there is one, you can add a **Note (optional)**.
 3. Press [[send]] (**Send the answer**).
 
 You must say yes to at least one date; the organiser can ask for a minimum of dates. The bar under each date shows how many already said yes and if need be, and the table **Answers so far** shows the answers of the others, unless they are hidden.

@@ -13,7 +13,7 @@ Chi riceve il link di una pianificazione non ha bisogno di un account: basta scr
 ## Un sondaggio sulle date
 
 1. Sotto **Quando puoi?**, per ogni data premi [[icon:check|Sì]], [[icon:circle-help|Se serve]] o [[icon:x|No]]. Un secondo clic toglie la scelta. (Se chi organizza ha spento «Se serve», ci sono solo sì e no.)
-2. Scrivi **Il tuo nome** e, se richiesta, l’**Email**. Se c’è, puoi aggiungere una **Nota**.
+2. Scrivi **Il tuo nome** e, se richiesta, l’**Email**. Se c’è, puoi aggiungere una **Nota (facoltativa)**.
 3. Premi [[send]] (**Invia la risposta**).
 
 Devi dire sì ad almeno una data; chi organizza può chiedere un minimo di date. La barra sotto ogni data mostra quanti hanno già detto sì e se serve, e la tabella **Risposte finora** mostra le risposte degli altri, a meno che non siano nascoste.
@@ -22,11 +22,11 @@ Devi dire sì ad almeno una data; chi organizza può chiedere un minimo di date.
 
 ![La pagina per prenotare, su un tablet](shot:savschedules/t2.jpg "I posti liberi hanno il +, quelli presi il lucchetto")
 
-1. Sotto **Scegli il tuo posto**, premi un posto libero ([[icon:plus]]). Diventa [[icon:check|Selezionato]].
-2. In cima leggi quanti puoi prenderne: **Scegli un posto**, **Scegli fino a 3 posti** o **Scegli tutti i posti che vuoi**.
+1. Sotto **Scegli il tuo slot**, premi uno slot libero ([[icon:plus]]). Diventa [[icon:check|Selezionato]].
+2. In cima leggi quanti puoi prenderne: **Scegli uno slot**, **Scegli fino a 3 slot** o **Scegli tutti gli slot che vuoi**.
 3. Scrivi il nome (ed eventualmente email e nota) e premi [[icon:ticket|Prenota]].
 
-I posti pieni hanno il lucchetto [[icon:lock]] e il nome di chi li ha presi (oppure **Occupato**, se i nomi sono nascosti). Quelli con più posti mostrano quanti ne restano, per esempio **3 su 10 liberi**. La pagina si aggiorna da sola ogni pochi secondi.
+Gli slot pieni hanno il lucchetto [[icon:lock]] e il nome di chi li ha presi (oppure **Occupato**, se i nomi sono nascosti). Quelli con più posti mostrano quanti ne restano, per esempio **3 su 10 liberi**. La pagina si aggiorna da sola ogni pochi secondi.
 
 ## Un’assegnazione
 

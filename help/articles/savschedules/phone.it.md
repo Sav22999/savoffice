@@ -21,9 +21,9 @@ SavSchedules funziona nel browser del telefono e del tablet, con la stessa app e
 
 - La settimana mostra **tre giorni** alla volta: [[previous]] e [[next]] si spostano di tre giorni.
 - Tocca il calendario per aggiungere un orario, oppure trascina con il dito.
-- I pannelli [[icon:calendar-check|Date]], [[icon:sliders-horizontal|Dettagli]] e [[icon:list-checks|Regole]] sono nella barra in basso e si aprono come un foglio che sale; toccali di nuovo per chiuderli.
+- I pannelli [[icon:calendar-check|Date]], [[icon:info|Dettagli]] e [[icon:list-checks|Regole]] sono nella barra in basso e si aprono come un foglio che sale; toccali di nuovo per chiuderli.
 - Date e ore si scelgono in fogli che salgono dal basso.
-- Nella barra in alto restano il titolo, [[icon:chart-column|Vedi le risposte]], [[share]] e [[more]].
+- Nella barra in alto restano il titolo, [[share]] e [[more]]; [[icon:chart-column|Vedi le risposte]] è la prima voce di [[more]].
 
 ## Clic destro = pressione prolungata
 
