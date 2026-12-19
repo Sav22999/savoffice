@@ -272,7 +272,7 @@ const T = {
   l_demo: ['Shall we meet at 8?|Sure, see you there 👍|Only the two of us can read this, right?|Yes: encrypted end to end 🔒', 'Ci vediamo alle 8?|Certo, a dopo 👍|Questo lo possiamo leggere solo noi, vero?|Sì: cifrato end to end 🔒'],
   l_small: ['Free and open source, no ads, no trackers. One account for every app of SavOffice.', 'Gratis e open source, senza pubblicità né tracciamenti. Un solo account per tutte le app di SavOffice.'],
   l_verified: ['Verified', 'Verificato'],
-  land_kicker: ['SavOffice · In testing', 'SavOffice · In testing'],
+  land_kicker: ['SavOffice · In testing', 'SavOffice · In prova'],
   land_text: ['Every message, photo and file is encrypted end to end in your browser. You need no phone number and no address book: an eight-character ID is enough, and your chats are kept in your Vault on every device.', 'Ogni messaggio, foto e file è cifrato end to end nel tuo browser. Non serve un numero di telefono né la rubrica: basta un ID di otto caratteri, e le tue chat sono custodite nel tuo Vault su ogni dispositivo.'],
   land_title: ['Chats only the two of you can read.', 'Chat che potete leggere solo voi due.'],
   language: ['Language', 'Lingua'],

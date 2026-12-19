@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.5';
+export const VERSION = '0.1.6';
 
 export const CHANGES = [
+  {
+    v: '0.1.6', date: '2026-12-19', items: [
+      ['The label of the presentation page says In prova in Italian too', 'L’etichetta della pagina di presentazione dice In prova anche in italiano'],
+    ],
+  },
   {
     v: '0.1.5', date: '2026-12-19', items: [
       ['The help of «Say when you read» says what it does: when it is off, the others no longer see when you have read; the camera messages point to typing the ID', 'L’aiuto di «Fai sapere quando leggi» dice cosa fa: se è disattivato, gli altri non vedono più quando hai letto; i messaggi della fotocamera rimandano a scrivere l’ID'],
