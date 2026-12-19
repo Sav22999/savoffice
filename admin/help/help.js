@@ -290,7 +290,7 @@ function gate(signedOut) {
 }
 
 function fatal(e) {
-  app.replaceChildren(h('sav-alert', { variant: 'danger' }, t('error', { e: say(e) }), h('sav-button', { slot: 'action', size: 'sm', onclick: () => start() }, t('retry'))));
+  app.replaceChildren(h('sav-alert', { variant: 'danger' }, t('error', { e: say(e) }), h('sav-button', { slot: 'actions', size: 'sm', onclick: () => start() }, t('retry'))));
 }
 
 // ---------------------------------------------------------------- the routes
@@ -496,7 +496,7 @@ async function editor(key) {
   // where the article comes from
   let info = null;
   if (!key.isNew) {
-    if (!a) info = h('sav-alert', { variant: 'warning' }, t('info_missing'), other ? h('sav-button', { slot: 'action', size: 'sm', appearance: 'outline', onclick: () => { body.value = other.body; fTitle.value = other.title; fSummary.value = other.summary; fKeys.value = other.keywords; fCat.value = other.category; fOrder.value = String(other.order); changed(); } }, t('copy_other')) : null);
+    if (!a) info = h('sav-alert', { variant: 'warning' }, t('info_missing'), other ? h('sav-button', { slot: 'actions', size: 'sm', appearance: 'outline', onclick: () => { body.value = other.body; fTitle.value = other.title; fSummary.value = other.summary; fKeys.value = other.keywords; fCat.value = other.category; fOrder.value = String(other.order); changed(); } }, t('copy_other')) : null);
     else if (a.source !== 'db') info = h('sav-alert', { variant: 'neutral' }, t('info_file'));
     else info = h('sav-alert', { variant: a.original ? 'warning' : 'primary' }, t(a.original ? 'info_changed' : 'info_new', { d: date(a.updated) }));
   }
