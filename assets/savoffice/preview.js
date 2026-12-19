@@ -309,11 +309,11 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
     if (/^(txt|md|pdf|docx?|odt|rtf|pages|epub|log)$/.test(e)) return 'file-text';
     return 'file';
   }
-  const day = (s) => (s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString(getLang(), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+  const day = (s) => (s ? new Date(s.replace(' ', 'T') + 'Z').toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
   /** One row of the tree; a folder opens on a click, and its rows are made only then (an archive can hold thousands). */
   function arcRow(k, depth, open) {
-    const cells = [icon(entryIcon(k)), h('span.arc-n', { title: k.name }, k.name), h('small.arc-s', k.dir ? `${t('arc_items', { n: k.files.toLocaleString(getLang()) })} · ${bytes(k.size)}` : bytes(k.size)), h('small.arc-d', day(k.time))];
+    const cells = [icon(entryIcon(k)), h('span.arc-n', { title: k.name }, k.name), h('small.arc-s', k.dir ? `${t('arc_items', { n: k.files.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })} · ${bytes(k.size)}` : bytes(k.size)), h('small.arc-d', day(k.time))];
     if (!k.dir) return h('div.arc-r', { style: `--d:${depth}` }, h('span.arc-c'), cells);
     const kids = h('div.arc-k');
     const det = h('details.arc-f', h('summary.arc-r', { style: `--d:${depth}` }, h('span.arc-c', icon('chevron-right')), cells), kids);
@@ -344,9 +344,9 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
     const rows = kids.map((k) => arcRow(k, 0, kids.length === 1));
     return h('div.arcv',
       h('div.arc-h', h('span.tic', { style: '--fc:#7b5434' }, icon('file-archive')), h('div', h('b', String(a.format || '').toUpperCase()),
-        h('small.muted', [t(a.total === 1 ? 'arc_sum1' : 'arc_sum', { n: a.total.toLocaleString(getLang()), size: bytes(a.bytes) }), root.folders ? ' · ' + t('arc_folders', { n: root.folders.toLocaleString(getLang()) }) : ''].join('')))),
+        h('small.muted', [t(a.total === 1 ? 'arc_sum1' : 'arc_sum', { n: a.total.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')), size: bytes(a.bytes) }), root.folders ? ' · ' + t('arc_folders', { n: root.folders.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }) : ''].join('')))),
       a.encrypted ? note('lock', t('arc_locked'), '.warn') : null,
-      a.partial ? note('info', t('arc_partial'), '.warn') : a.truncated ? note('info', t('arc_more', { n: (a.entries || []).length.toLocaleString(getLang()) })) : null,
+      a.partial ? note('info', t('arc_partial'), '.warn') : a.truncated ? note('info', t('arc_more', { n: (a.entries || []).length.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) })) : null,
       h('div.arc-t', { role: 'tree' }, rows),
       h('p.pvnote.muted', t('arc_note')));
   }

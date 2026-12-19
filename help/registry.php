@@ -31,7 +31,7 @@ return [
     'paste' => ['clipboard-paste', 'Paste', 'Incolla'],
     'delete' => ['trash', 'Delete', 'Elimina'],
     'to-trash' => ['trash', 'Move to the trash', 'Sposta nel cestino'],
-    'trash' => ['trash-2', 'Trash', 'Cestino'],
+    'trash' => ['trash', 'Trash', 'Cestino'], // the place, as in the side menu of every app (trash-2 only for what deletes forever)
     'delete-forever' => ['trash-2', 'Delete forever', 'Elimina per sempre'],
     'empty-trash' => ['trash-2', 'Empty the trash', 'Svuota il cestino'],
     'restore' => ['rotate-ccw', 'Restore', 'Ripristina'],

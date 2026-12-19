@@ -32,4 +32,4 @@ On **More sections** the right click will **Expand** or **Collapse** it.
 
 ## On phones and tablets
 
-The bottom bar shows the first four pinned sections; the others are under [[more]], which opens a list from the bottom. Instead of the right click, press and hold a section.
+The bottom bar shows the first four pinned sections; the others are under [[more]], which opens a list from the bottom. A long name that does not fit is written short there (**Shared** for **Shared with me**); the list of [[more]] has the whole names. Instead of the right click, press and hold a section.

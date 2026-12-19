@@ -2262,10 +2262,13 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   function setMode(m) { try { localStorage.setItem(MODE, m === 'grouped' ? 'grouped' : 'classic'); } catch { /* private mode: for this page only */ } for (const r of ribbons) r.apply(m === 'grouped' ? 'grouped' : 'classic'); }
   let wasGrouped = null; // the apps lay their bars out again when the view on screen changes (choose gives the other list)
   const told = () => { const g = grouped(); if (g !== wasGrouped) { wasGrouped = g; modeChanged(); } };
-  const modeItem = () => ({ icon: 'so-rb', label: w(mode() === 'grouped' ? 'to_classic' : 'to_grouped'), run: () => setMode(mode() === 'grouped' ? 'classic' : 'grouped') });
+  // the icon of the grouped view (Lucide «layout-panel-top»-like, ISC licence): registered by whichever asks first, the item of
+  // the ⋮ menu or the ribbon, so no app asks savcomponents.com for icons/so-rb.svg
+  const rbIcon = () => window.Sav?.registerIcon?.('so-rb', '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 3v6"/><path d="M15 3v6"/>');
+  const modeItem = () => { rbIcon(); return { icon: 'so-rb', label: w(mode() === 'grouped' ? 'to_classic' : 'to_grouped'), run: () => setMode(mode() === 'grouped' ? 'classic' : 'grouped') }; };
   function ribbon({ before, tabs, start }) {
     if (!document.getElementById('so-rb-css')) document.head.append(el('style', { id: 'so-rb-css' }, RB_CSS));
-    window.Sav?.registerIcon?.('so-rb', '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 3v6"/><path d="M15 3v6"/>');
+    rbIcon();
     tabs = tabs.filter(Boolean);
     const head = el('div', { class: 'so-rb-tabs', role: 'tablist', 'aria-label': w('tabs_l') }), body = el('div', { class: 'so-rb-body', role: 'toolbar' }), keep = el('div', { hidden: true });
     const root = el('div', { class: 'so-rb', hidden: true }, head, body, keep);
@@ -2946,8 +2949,10 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
  * SavOffice.bottomNav / SavOffice.actionSheet — on phones and tablets (up to 900px) every app moves between its places with the
  * bar at the bottom (sav-bottom-nav), never with tabs or a menu at the top. With more places than fit (5), the bar shows the
  * first four and "More", which opens an action sheet with the others (sav-action-sheet of SavComponents). On larger screens the bar is not there: the apps keep their side menu.
- *   SavOffice.bottomNav({ label, items: [{ value, icon, label, href | run, badge }], current, more: [extra rows of the sheet], max })
+ *   SavOffice.bottomNav({ label, items: [{ value, icon, label, short, href | run, badge }], current, more: [extra rows of the sheet], max })
  *     -> <sav-bottom-nav>; el.setCurrent(value) marks the place shown (More when it is one of those in the sheet).
+ *     short: a shorter name of the place («Shared» for «Shared with me»), shown in the bar only when the whole name does not
+ *     fit (measured on the bar, so on any width); the sheet of More always has the whole name.
  *   SavOffice.actionSheet({ title, items: [[icon, label, run, { current, danger, disabled }] | '-'] }): sav-action-sheet of SavComponents
  */
 (() => {
@@ -2958,6 +2963,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const make = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) if (v != null && v !== false) e.setAttribute(k, v === true ? '' : v); e.append(...kids.filter((x) => x != null && x !== false)); return e; };
   const CSS = `.so-bnav{display:none}
 @media (max-width:900px){.so-bnav{display:block}body:has(.so-bnav){padding-bottom:calc(4.6rem + env(safe-area-inset-bottom))}}
+.so-bnav sav-bottom-nav-item::part(base){padding-inline:.1rem}
+@media (max-width:900px){body:has(.so-bnav) .home{min-height:calc(100dvh - 4.6rem - env(safe-area-inset-bottom))}}
 .so-rmore{display:none!important}@media (max-width:900px){.so-rmore{display:flex!important}.so-rover{display:none!important}}
 .so-sheet sav-menu-item[aria-current]{font-weight:600}.so-sheet sav-menu-item[aria-current]>sav-icon{color:var(--sav-color-primary)}`;
   // its two icons (Lucide, ISC licence), so it looks the same in every app whatever icons the app carries
@@ -2970,7 +2977,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
    *  place shown marked with a tick. Choosing a row closes it, then runs it. */
   function actionSheet({ title = '', items = [] } = {}) {
     css();
-    const s = make('sav-action-sheet', { class: 'so-sheet', label: title || null, 'no-header': title ? null : true });
+    // one way to close it: Cancel at the bottom (no X at the top too)
+    const s = make('sav-action-sheet', { class: 'so-sheet', label: title || null, 'no-header': title ? null : true, 'no-close': true });
     const runs = new Map();
     let cur = null, n = 0;
     for (const x of items.filter(Boolean)) {
@@ -3000,7 +3008,19 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     const shown = fits ? all : all.slice(0, max - 1), rest = fits ? [] : all.slice(max - 1);
     const nav = make('sav-bottom-nav', { class: 'so-bnav', label: label || null, fixed: true });
     const go = (x) => { if (x.run) x.run(); else if (x.href) location.href = x.href; };
-    for (const x of shown) nav.append(make('sav-bottom-nav-item', { icon: x.icon, label: x.label, value: x.value, href: x.run ? null : x.href || null, badge: x.badge || null }));
+    for (const x of shown) nav.append(make('sav-bottom-nav-item', { icon: x.icon, label: x.label, value: x.value, href: x.run ? null : x.href || null, badge: x.badge || null, 'data-full': x.short && x.short !== x.label ? x.label : null, 'data-short': x.short && x.short !== x.label ? x.short : null }));
+    // a name that would be cut («I miei documenti» → «I miei doc…») gives way to its short one, the whole name in the tip
+    const fit = () => {
+      for (const n of nav.querySelectorAll('sav-bottom-nav-item[data-short]')) {
+        const full = n.dataset.full;
+        if (n.getAttribute('label') !== full) n.setAttribute('label', full);
+        const l = n.shadowRoot?.querySelector('.l');
+        const cut = !!l && l.clientWidth > 0 && l.scrollWidth > l.clientWidth;
+        if (cut) n.setAttribute('label', n.dataset.short);
+        n.title = cut ? full : '';
+      }
+    };
+    if (nav.querySelector('[data-short]') && window.ResizeObserver) new ResizeObserver(fit).observe(nav);
     if (rest.length || more.length) nav.append(make('sav-bottom-nav-item', { icon: 'so-ellipsis', label: w('more'), value: 'so-more' }));
     let cur = current;
     const mark = () => {
@@ -3621,4 +3641,22 @@ body:has(>.so-guest) sav-toast-stack:not([placement^="top"]){bottom:calc(var(--s
     });
   };
   window.SavOffice = Object.assign(window.SavOffice || {}, { maintenance: { show, on: () => !!box } });
+})();
+
+/*
+ * The English of the suite is British. The apps write lang="en" on <html> (their code tests that word); <body> says en-GB, so
+ * whatever reads the language of the place where it stands (the date and time pickers of SavComponents) writes «22 Dec 1985»,
+ * «08:00» and «CET», not «Dec 22, 1985», «8:00 AM» and «GMT+1». Italian stays as it is.
+ */
+(() => {
+  if (window.SavOffice?.britishBody) return;
+  const sync = () => {
+    const b = document.body;
+    if (!b) return;
+    if (/^en$/i.test(document.documentElement.lang)) { if (b.getAttribute('lang') !== 'en-GB') b.setAttribute('lang', 'en-GB'); }
+    else if (b.getAttribute('lang') === 'en-GB') b.removeAttribute('lang');
+  };
+  new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  if (document.body) sync(); else document.addEventListener('DOMContentLoaded', sync, { once: true });
+  window.SavOffice = Object.assign(window.SavOffice || {}, { britishBody: true });
 })();

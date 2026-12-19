@@ -47,8 +47,8 @@ export function versionsDialog(x, o) {
   const { bytes, confirm, dialog, drop, empty, fail, h, icon, iconBtn, put, toast } = o.ui;
   const it = () => o.lang() === 'it';
   const w = (k, v = {}) => (TEXT[k] ? TEXT[k][it() ? 1 : 0] : k).replace(/\{(\w+)\}/g, (m, y) => v[y] ?? m);
-  const when = (iso) => (iso ? new Date(iso).toLocaleString(o.lang(), { dateStyle: 'medium', timeStyle: 'short' }) : '—');
-  const day = (iso) => new Date(iso).toLocaleDateString(o.lang(), { dateStyle: 'medium' });
+  const when = (iso) => (iso ? new Date(iso).toLocaleString((o.lang() === 'it' ? 'it-IT' : 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+  const day = (iso) => new Date(iso).toLocaleDateString((o.lang() === 'it' ? 'it-IT' : 'en-GB'), { dateStyle: 'medium' });
   const pic = (url, k) => h('img', { src: url, alt: '', loading: 'lazy', onerror: (e) => e.currentTarget.replaceWith(icon(k.ic)) });
   // a small picture given at once, or later (made in the browser): the icon of the kind meanwhile
   const art = (s, k) => {

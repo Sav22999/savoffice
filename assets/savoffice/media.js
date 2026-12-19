@@ -126,7 +126,7 @@ function photosPanel({ kind, multiple }, give, tx) {
       if (d.later?.length) await new Promise((r) => setTimeout(r, 700));
     }
   };
-  const day = (t) => { try { return t ? new Date(String(t).replace(' ', 'T')).toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : ''; } catch { return ''; } };
+  const day = (t) => { try { return t ? new Date(String(t).replace(' ', 'T')).toLocaleDateString((document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' }) : ''; } catch { return ''; } };
   const photoTile = (x) => {
     const b = el('button', { type: 'button', class: 'so-ph-t', 'data-id': x.id, title: [x.name, day(x.t)].filter(Boolean).join(' · '), 'aria-label': x.name },
       el('span', { class: 'so-ph-i' }, el('sav-spinner', { size: 'sm' })), x.video ? el('span', { class: 'so-ph-v' }, '▶') : null);

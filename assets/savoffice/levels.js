@@ -147,9 +147,9 @@ function setup() {
 }
 const pad = (n) => String(n).padStart(2, '0');
 const localInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-const fullDate = (iso) => new Date(iso).toLocaleString(IT() ? 'it' : 'en', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+const fullDate = (iso) => new Date(iso).toLocaleString(IT() ? 'it-IT' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 // «15 dic, 23:37» (with the year when it is another one): the window of an access, where two dates go on one line
-const shortDate = (iso) => { const d = new Date(iso); return d.toLocaleString(IT() ? 'it' : 'en', { day: 'numeric', month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined, hour: '2-digit', minute: '2-digit' }); };
+const shortDate = (iso) => { const d = new Date(iso); return d.toLocaleString(IT() ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined, hour: '2-digit', minute: '2-digit' }); };
 
 const word = (k, vars = {}) => T[k][IT() ? 1 : 0].replace(/\{(\w+)\}/g, (_, x) => vars[x] ?? '');
 /**

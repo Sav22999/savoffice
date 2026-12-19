@@ -32,4 +32,4 @@ Su **Altre sezioni** il clic destro la **Espandi** o la **Comprimi**.
 
 ## Sui telefoni e sui tablet
 
-La barra in basso mostra le prime quattro sezioni fissate; le altre sono in [[more]], che apre un elenco dal basso. Al posto del clic destro, tieni premuta una sezione.
+La barra in basso mostra le prime quattro sezioni fissate; le altre sono in [[more]], che apre un elenco dal basso. Un nome lungo che non ci sta è scritto in breve (**Condivisi** per **Condivisi con me**); l’elenco di [[more]] ha i nomi interi. Al posto del clic destro, tieni premuta una sezione.

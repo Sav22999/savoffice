@@ -125,7 +125,7 @@ export function undoKeys(active = () => true) {
   });
 }
 
-const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? tx('now') : m < 60 ? tx('min', { n: m }) : new Date(t).toLocaleTimeString(IT() ? 'it' : 'en', { hour: '2-digit', minute: '2-digit' }); };
+const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? tx('now') : m < 60 ? tx('min', { n: m }) : new Date(t).toLocaleTimeString(IT() ? 'it-IT' : 'en-GB', { hour: '2-digit', minute: '2-digit' }); };
 
 /** «Recent actions»: the list, newest first, each with its «Undo» while it can be taken back. */
 export function historyDialog() {
