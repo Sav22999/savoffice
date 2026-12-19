@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.27';
+export const VERSION = '1.0.28';
 
 export const CHANGES = [
+  {
+    v: '1.0.28', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Unstar», «Starred», «Nothing starred yet»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Ancora nessun preferito», «Nessun risultato», «Svuota il cestino»…)'],
+    ],
+  },
   {
     v: '1.0.27', date: '2026-12-19', items: [
       ['Properties: the size in KB or MB, with a comma in Italian; the sizes of Compress too', 'Proprietà: la dimensione in KB o MB, con la virgola in italiano; anche le dimensioni di Comprimi'],
