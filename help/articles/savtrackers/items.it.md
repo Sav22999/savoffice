@@ -1,0 +1,68 @@
+---
+title: Scrivere e leggere un elemento
+summary: Creare un elemento, Leggi e Modifica, i campi da riempire (foto, sezioni, registri, episodi), passare al precedente e al successivo, i pannelli, duplicare ed eliminare.
+category: create
+order: 30
+keywords: elemento, voce, scheda, nuovo, modifica, leggi, salva, foto, giorni, righe, registro, l’ho fatta, episodi, duplica, elimina, stampa
+---
+
+## Un nuovo elemento
+
+[[icon:plus|Nuovo]] nella barra del tracker (o [[key:Alt+Shift+N]]) crea un elemento e lo apre per scriverlo, con il cursore
+nel titolo. Un elemento lasciato senza titolo e senza niente di scritto non viene tenuto.
+
+## Le parti della pagina
+
+![Un elemento da leggere](img:savtrackers/item-read "Un viaggio in Leggi: la copertina, i totali, la mappa dei luoghi e i giorni")
+
+- **In alto**: il titolo (si cambia anche mentre leggi), sotto il tracker (un clic ci torna) e **Salvato**; **Leggi** e **Modifica**; la stella dei preferiti, **Modalità cucina** per le ricette, [[icon:link|Condividi]] e [[more]].
+- **A sinistra**: gli elementi del tracker, nell’ordine scelto nel tracker, con la ricerca e [[icon:plus|Nuovo]] in fondo.
+- **Al centro**: l’elemento.
+- **Sotto**, la barra di stato: [[icon:panel-left|Gli elementi del tracker]], [[previous]] e [[next]] con la posizione («3 di 12»), quanti campi sono compilati e [[print]].
+- **A destra**, i pannelli: [[icon:info|Dettagli]] (quando è stato creato e modificato, i campi compilati, i totali delle sue righe), [[icon:link|Condividi]] e [[icon:grip|Altre app]].
+
+## Leggi
+
+L’elemento come una pagina: la prima foto come copertina, i campi segnati **Sulle schede** come etichette sotto il
+titolo, i totali delle righe (giorni, km, metri, ore), una mappa con tutti i luoghi e le tracce, poi solo i campi che
+dicono qualcosa. Anche leggendo puoi:
+
+- spuntare una lista di spunta;
+- premere il pulsante di un registro (**L’ho fatta**, **Visto**, **Annaffiata**…): scegli la data, il voto se serve e una nota;
+- segnare un episodio con **Visto S1E4**, o con [[icon:plus|Un episodio in più]] e [[icon:minus|Un episodio in meno]];
+- aprire le foto in grande e passare dall’una all’altra con le frecce.
+
+Le righe di una sezione (i giorni di un viaggio) si aprono una per una; con tre righe o meno sono già aperte.
+
+## Modifica
+
+![Un elemento da scrivere](img:savtrackers/item-edit "Lo stesso viaggio in Modifica: i campi e un giorno aperto")
+
+Ogni campo con il suo modo di scriverlo: numeri con la loro unità, ore e minuti, date in un calendario, etichette con i
+suggerimenti, scelte come pulsanti colorati, voti da premere. Alcuni campi in più:
+
+- **Foto**: [[icon:image-plus|Aggiungi foto]] apre **Inserisci media** (dispositivo, SavDrive, SavPhotos); puoi anche trascinarle. Ogni foto si sposta a sinistra o si toglie. La prima è la copertina.
+- **Lista di spunta** e **Link**: una riga dopo l’altra; nella lista puoi incollare un elenco intero.
+- **Sezione che si ripete**: **Aggiungi: giorno** aggiunge una riga (con una data, il giorno dopo l’ultimo scritto); ogni riga si sposta o si elimina dai pulsanti in fondo.
+- **Registro**: ogni volta con data, voto e nota.
+- **Stagioni ed episodi**: **Aggiungi una stagione**, poi quanti **Episodi** e quanti **Visti**.
+
+Tutto si salva da solo un attimo dopo ogni modifica; [[key:Mod+S]] salva subito.
+
+## Tasti
+
+| Tasti | Cosa fanno |
+|---|---|
+| `E` | Passa da Leggi a Modifica e viceversa |
+| `[` e `]` | L’elemento precedente e il successivo |
+| [[key:Esc]] | Da Modifica torna a Leggi; da Leggi torna al tracker |
+| [[key:Mod+S]] | Salva subito |
+
+## Il menu Altro
+
+[[more]] in alto: **Modifica**/**Leggi**, **Preferito**, **Condividi**, [[icon:copy|Duplica]] (una copia con «(copia)» nel
+titolo), [[print]], le altre app di SavOffice ([SavTrackers e le altre app](help:savtrackers/with-other-apps)),
+**Campi e impostazioni** ed [[icon:trash-2|Elimina]].
+
+> [!warning]
+> **Elimina** cancella per sempre l’elemento e le sue foto.

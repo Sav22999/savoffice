@@ -1,0 +1,42 @@
+---
+title: Share a tracker or an item
+summary: A read-only link for a whole tracker or for a single item: make it, renew it, switch it off, and what whoever opens it sees.
+category: share
+order: 10
+keywords: share, link, read only, public, show, trip, recipe, switch off link, new link, private list
+---
+
+A tracker, or a single item, is shared with a **read-only link**: whoever has it sees it without an account and cannot
+change anything. SavTrackers has no shared editing: only you write in your trackers.
+
+## A whole tracker
+
+1. In the tracker press [[icon:link|Share]] at the top: the **Share** panel opens.
+2. Press **Make a link**: the link appears, with [[copy]].
+3. Send it however you like: in a message, an email, a post.
+
+![The Share panel](img:savtrackers/share-panel "Share: the link, Copy, New link and Switch the link off")
+
+Whoever opens the link sees the tracker with its views (covers, list, map, statistics…), the search and the filters, and
+can open each item. At the top they read **Shared by** with your name · **read only**.
+
+## A single item
+
+To send one trip or one recipe, not the whole tracker: open the item, press [[icon:link|Share]] (or open the **Share** panel
+on the right) and **Make a link**. Whoever opens it sees only that item.
+
+## Renew or switch off the link
+
+- **New link**: the old link stops working and another one is made. Useful if you sent it to someone by mistake.
+- **Switch the link off**: the link stops working. **Make a link** makes a new one whenever you like.
+
+The link of a tracker and those of its items are separate: switching one off does not switch off the others.
+
+## What does not show
+
+- Checklists marked **Private** (such as the **Packing list** of trips) never show through a link. The panel reminds you: **The lists marked private (such as the packing list) are not shown.** A list becomes private in its options ([The fields of a tracker](help:savtrackers/fields)).
+- Whoever looks sees no buttons to change things: no Edit, no star, no logs to press.
+
+> [!tip]
+> From the link, whoever has a SavOffice account can press **Sign in** at the top; after signing in they come back to the
+> same tracker.
