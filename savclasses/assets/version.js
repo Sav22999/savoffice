@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.8';
+export const VERSION = '0.5.9';
 
 export const CHANGES = [
+  {
+    v: '0.5.9', date: '2026-12-19', items: [
+      ['The home as in the other apps: sections you can pin and reorder (Recent, Starred, Teaching, Enrolled, Archived), class templates, stars, list view; inside a class, «+ New» on top of the Classwork panel (now a menu like the side menus), a customisable bar, sections in cards with their counts, the same avatars and badges as the other apps; the suite\'s words', 'La home come nelle altre app: sezioni da fissare e riordinare (Recenti, Preferiti, Insegno, Frequento, Archiviate), modelli di classe, stelle, vista elenco; dentro una classe, «+ Nuovo» in cima al pannello dei lavori (ora un menu come quelli laterali), barra personalizzabile, sezioni in riquadri con i loro numeri, gli stessi avatar ed etichette delle altre app; le parole della suite'],
+    ],
+  },
   {
     v: '0.5.8', date: '2026-12-19', items: [
       ['The Classwork button has the icon of the left panel of the other apps and stays in the bar, lit while the panel is open (it disappeared)', 'Il pulsante Lavori del corso ha l’icona del pannello a sinistra delle altre app e resta nella barra, acceso mentre il pannello è aperto (prima spariva)'],

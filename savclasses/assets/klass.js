@@ -8,14 +8,14 @@
  *             email) and manage; the owner also changes the other teachers and can hand the class on
  *   Grades    the register (teachers only): every student against every assignment, and a CSV
  */
-import { btn, confirm, copyText, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, mobile, primary, put, toast } from './ui.js';
 import { locale, moment, t, when } from './i18n.js';
 import { S, api, download, loadHome, size } from './store.js';
-import { commands, go } from './account.js';
+import { commands, go, prefs, setPrefs } from './account.js';
 import { WORK_TYPES, WTYPE_ICON, head, kindIcon, who } from './shell.js';
 import { space } from './space.js';
 import { attList, comments, meta, postDialog, stateItems, workState } from './post.js';
-import { classDialog } from './home.js';
+import { classDialog, markOpened } from './home.js';
 
 const STATE = { draft: ['state_todo', 'neutral'], handed_in: ['state_handed', 'success'], returned: ['state_returned', 'primary'] };
 /** The state of a student's work as a badge: to do, missing (late), handed in, returned (with the grade). */
@@ -34,6 +34,7 @@ export const fmtNum = (n) => (n === null || n === undefined ? '' : Number(n).toL
 export async function classScreen(root, cid, tab) {
   const r = await api('cls.get', null, { cid });
   const c = r.class, teacher = c.role === 'teacher', ro = !!c.archived;
+  markOpened(cid); // for Recent and the order «Last opened» of the home
   const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
   // the space of the class: its bar, the classwork on the left, the rail of the sections (a section chosen is shown here)
   const { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn } = classSpace(root, r, { view: ['stream', 'work', 'people', 'grades'].includes(tab) ? tab : 'stream',
@@ -52,13 +53,13 @@ export async function classScreen(root, cid, tab) {
     if (p.kind !== 'post') {
       // an assignment or a material: one line in the stream, the whole of it on its own page (or in Classwork)
       const to = p.kind === 'work' ? '#/w/' + p.pid : `#/c/${cid}/work`;
-      return h('sav-card.pline', { appearance: 'outlined' }, h('a.plink', { href: to }, h('span.pic', { class: p.kind }, kindIcon(p.kind, p.wtype)), h('span.ptx', h('b', p.kind === 'work' && p.wtype && p.wtype !== 'assignment' ? t('posted_wt', { who: p.by || t('teacher'), type: t('wt_' + p.wtype), title: p.title }) : t(p.kind === 'work' ? 'posted_work' : 'posted_mat', { who: p.by || t('teacher'), title: p.title })), h('span.prow.wrap.pwhen', h('small.muted', when(shownAt(p))), p.kind === 'work' ? workState(p) : null))), !teacher && p.kind === 'work' ? stateBadge(p.mine, p.points) : null, actions);
+      return h('sav-card.pline', h('a.plink', { href: to }, h('span.pic', { class: p.kind }, kindIcon(p.kind, p.wtype)), h('span.ptx', h('b', p.kind === 'work' && p.wtype && p.wtype !== 'assignment' ? t('posted_wt', { who: p.by || t('teacher'), type: t('wt_' + p.wtype), title: p.title }) : t(p.kind === 'work' ? 'posted_work' : 'posted_mat', { who: p.by || t('teacher'), title: p.title })), h('span.prow.wrap.pwhen', h('small.muted', when(shownAt(p))), p.kind === 'work' ? workState(p) : null))), !teacher && p.kind === 'work' ? stateBadge(p.mine, p.points) : null, actions);
     }
-    return h('sav-card.pcard', { appearance: 'outlined', class: p.pinned ? 'pinned' : '' },
+    return h('sav-card.pcard', { class: p.pinned ? 'pinned' : '' },
       h('div.phead', who({ name: p.by || t('teacher') }, 36), h('div.ptx', h('b', p.by || t('teacher')), h('small.muted', when(p.created), p.pinned ? [' · ', icon('pin'), ' ', t('pinned')] : null)), h('span.spacer'), actions),
       p.body ? h('div.pbody', p.body) : null, attList(p.files, p.links), comments(p.pid, p.comments, { readOnly: ro }));
   };
-  const composer = teacher && !ro ? h('sav-card.compose', { appearance: 'outlined', interactive: true, role: 'button', tabindex: 0, onclick: () => write('post'), onkeydown: (e) => { if (e.key === 'Enter') write('post'); } }, who(S.user, 36), h('span.muted', t('ann_prompt'))) : null;
+  const composer = teacher && !ro ? h('sav-card.compose', { interactive: true, role: 'button', tabindex: 0, onclick: () => write('post'), onkeydown: (e) => { if (e.key === 'Enter') write('post'); } }, who(S.user, 36), h('span.muted', t('ann_prompt'))) : null;
   const streamPosts = r.posts.slice().sort((a, b) => (b.pinned - a.pinned) || Date.parse(shownAt(b)) - Date.parse(shownAt(a)));
   const stream = h('div.stream', h('div.sfeed', composer, streamPosts.length ? streamPosts.map(postCard) : empty('megaphone', t(teacher ? 'stream_empty_t' : 'stream_empty_s'), t(teacher ? 'stream_empty_tt' : 'stream_empty_st'))));
 
@@ -81,7 +82,7 @@ export async function classScreen(root, cid, tab) {
     customElements.whenDefined('sav-dialog').then(() => d.show());
   };
   const classwork = h('div.cwork',
-    items.length ? topicKeys.map((k) => h('section.topic', h('h2', k || t('no_topic')), byTopic.get(k).map(workRow))) : empty('clipboard-list', t(teacher ? 'work_empty_t' : 'work_empty_s'), t(teacher ? 'work_empty_tt' : 'work_empty_st')));
+    items.length ? topicKeys.map((k) => h('sav-card.tpanel', h('div.bhead', h('h2', k || t('no_topic')), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, String(byTopic.get(k).length))), byTopic.get(k).map(workRow))) : empty('clipboard-list', t(teacher ? 'work_empty_t' : 'work_empty_s'), t(teacher ? 'work_empty_tt' : 'work_empty_st')));
 
   // ---------------------------------------------------------------- people
   const act = (label, ic, run, opt) => [ic, label, async () => { try { await run(); } catch (e) { fail(e); } }, opt];
@@ -117,15 +118,15 @@ export async function classScreen(root, cid, tab) {
     const write = teacher && p.email && p.id !== S.user.id ? [act(t('write_savmail'), 'mail', () => mailTo({ to: addr(p) }))] : [];
     const own = teacher && !ro && p.id !== c.ownerId && p.id !== S.user.id ? menuOf(p) : null;
     const items = write.length || own ? [...write, ...(write.length && own ? ['-'] : []), ...(own || [])] : null;
-    return h('div.prs', who(p, 36), h('div.ptx', h('b', p.name, p.id === S.user.id ? h('small.muted', ' · ' + t('you')) : null, c.ownerId === p.id ? h('small.muted', ' · ' + t('owner')) : null), p.email ? h('small.muted', p.email) : null), h('span.spacer'),
+    return h('div.prs', who(p, 36), h('div.ptx', h('b.pname', p.name, p.id === S.user.id ? h('sav-badge', { variant: 'primary', appearance: 'soft', pill: true }, t('you')) : null, c.ownerId === p.id ? h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, icon('crown'), ' ', t('owner')) : null), p.email ? h('small.muted', p.email) : null), h('span.spacer'),
       items ? dropBtn('more-vertical', t('more'), items, { placement: 'bottom-end', caret: false }) : null);
   };
-  const invite = () => (teacher && !ro ? h('sav-card.invite', { appearance: 'outlined' }, h('div.prow.wrap', icon('user-plus'), h('div.ptx', h('b', t('invite_title')), h('small.muted', c.joining ? t('invite_t') : t('invite_off'))), h('span.spacer'),
+  const invite = () => (teacher && !ro ? h('sav-card.invite', h('div.prow.wrap', icon('user-plus'), h('div.ptx', h('b', t('invite_title')), h('small.muted', c.joining ? t('invite_t') : t('invite_off'))), h('span.spacer'),
     c.joining ? [h('b.mono.bigcode', c.code), btn(t('copy_code'), { icon: 'copy', size: 'sm', onclick: () => copyText(c.code) }), btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(joinUrl(), t('link_copied')) })] : btn(t('code_on'), { icon: 'lock-open', size: 'sm', onclick: async () => { await api('cls.code', { cid, op: 'on' }); reload(); } }),
     primary(t('invite_by_email'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog('student') }))) : null);
   const people = h('div.people',
-    h('section.psec2', h('h2', t('teachers'), h('small.muted', ' · ' + teachers.length)), teachers.map(personRow)),
-    h('section.psec2', h('h2', t('students'), h('small.muted', ' · ' + students.length)), students.length ? students.map(personRow) : h('p.muted', t(teacher ? 'no_students_t' : 'no_students')), !students.length ? invite() : null));
+    h('sav-card.tpanel', h('div.bhead', h('h2', t('teachers')), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, String(teachers.length))), teachers.map(personRow)),
+    h('sav-card.tpanel', h('div.bhead', h('h2', t('students')), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, String(students.length))), students.length ? students.map(personRow) : h('p.muted.tpempty', t(teacher ? 'no_students_t' : 'no_students')), !students.length ? invite() : null));
 
   // ---------------------------------------------------------------- grades (loaded when the tab opens)
   const gradesBox = h('div.grades', h('div.wait.small', h('sav-spinner')));
@@ -137,7 +138,7 @@ export async function classScreen(root, cid, tab) {
   const show = (k) => {
     if (!VIEWS[k] || (k === 'grades' && !teacher)) k = 'stream';
     const [title, body, tools] = VIEWS[k];
-    put(sp.center, head(title, tools), body());
+    put(sp.center, h('div.vcol', { class: 'v-' + k }, head(title, tools), body())); // the title in line with its column, as in SavSplits
     sp.frame.querySelectorAll('.rail sav-bottom-nav-item').forEach((x) => x.toggleAttribute('current', x.getAttribute('value') === k));
     sp.frame.querySelector('.desk').scrollTop = 0;
   };
@@ -149,8 +150,9 @@ export async function classScreen(root, cid, tab) {
 
 /**
  * The space of a class (space.js) with its bar, the same on every page of the class: Invite (its panel: the codes, the
- * links, by email), the .savcla file, the menu of the class; Create (an assignment of any type, an announcement, a
- * material) at the bottom of the classwork on the left, and createBtn() for the page. o: view, current, onView (as space()). Returns { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn }.
+ * links, by email), the .savcla file, the menu of the class (the bar is customised as in the editors: ⋮ → Customise the
+ * bars); «+ New» (an assignment of any type, an announcement, a material) on top of the classwork on the left, as on top
+ * of the side of the homes, and createBtn() for the top right of the page (Classwork). o: view, current, onView (as space()). Returns { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn }.
  */
 export function classSpace(root, r, o = {}) {
   const c = r.class, cid = c.cid, teacher = c.role === 'teacher', ro = !!c.archived;
@@ -172,17 +174,36 @@ export function classSpace(root, r, o = {}) {
     !c.mine || teachers.length > 1 ? ['log-out', t('leave_class'), async () => { if (!(await confirm(t('leave_q'), t(c.mine ? 'leave_owner_t' : 'leave_t'), t('leave_class')))) return; await api('cls.leave', { cid }); await loadHome(); go('#/'); }, { danger: true }] : null,
     c.mine ? '-' : null,
     c.mine ? ['trash', t('delete_class'), () => deleteClass(c), { danger: true }] : null,
+    // the bar on top, as each person wants it (as in the editors of SavOffice)
+    BARS && !mobile() && TITLE_ITEMS.length ? '-' : null,
+    BARS && !mobile() && TITLE_ITEMS.length ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null,
   ].filter((x, k, a) => !(x === '-' && (!a[k - 1] || a[k - 1] === '-')));
   const classMenu = dropBtn('more-vertical', t('class_settings'), menuItems, { placement: 'bottom-end', appearance: 'ghost', caret: false });
-  // Create: no longer in the bar (as in the editors, the bar keeps Invite only); on top of the classwork and, as «+ New»,
-  // at the bottom of the classwork panel on the left. Each place gets its own element.
+  // Create: not in the bar (as in the editors, the bar keeps Invite, as their Share); at the top right of the classwork,
+  // as the main action of a page, and, as «+ New», on top of the classwork panel on the left, as «New» on top of the side
+  // of the homes. Each place gets its own element.
   const createItems = () => [...WORK_TYPES.map((w) => [WTYPE_ICON[w], t('wt_' + w), () => write('work', null, w)]), '-', ['megaphone', t('new_ann'), () => write('post')], ['book-open', t('material'), () => write('material')]];
   const createBtn = (panel = false) => (teacher && !ro ? (panel
-    ? drop(h('sav-button.newb', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', block: true }, t('new')), createItems, { label: t('new'), placement: 'top-start' }) // as «+ New» in the side panel of the homes
+    ? drop(h('sav-button.newb', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', block: true }, t('new')), createItems, { label: t('new'), placement: 'bottom-start' }) // as «+ New» on top of the side of the homes
     : dropBtn('plus', t('create'), createItems, { text: true, appearance: 'solid', variant: 'primary', placement: 'bottom-end' })) : null); // as «Add a question» in SavForms
   // Invite: as Share in the editors, a tinted button that opens its panel (the codes, the links, by email)
   const inviteBtn = teacher && !ro ? h('sav-button.tshare', { icon: 'user-plus', label: t('invite_short'), title: t('invite_short'), appearance: 'soft', variant: 'primary', onclick: () => sp.openPanel('invite') }, h('span.lbl', t('invite_short'))) : null;
   const saveBtn = teacher ? iconBtn('download', t('cla_save'), () => import('./files.js').then((m) => m.saveSavcla(cid)), { class: 'tsave' }) : null;
+  const editBtn = teacher && !ro ? iconBtn('pencil', t('edit_class'), () => classDialog(c), { class: 'tsave' }) : null;
+  // the buttons of the bar each person chooses, in their order (⋮ → Customise the bars, kept with the account), as in the
+  // editors of SavOffice; the name of the class on the left, ⋮, the apps and the account on the right are always there
+  const BARS = window.SavOffice?.bars;
+  const T2 = { invite: inviteBtn, download: saveBtn, edit: editBtn };
+  const TITLE_ITEMS = [['invite', 'user-plus', t('invite_short')], ['download', 'download', t('cla_save')], ['edit', 'pencil', t('edit_class')]].filter(([k]) => T2[k]);
+  const TITLE_DEF = ['~', 'invite', 'download'];
+  const acts = h('span.eacts');
+  const barPick = () => (BARS ? BARS.pick(prefs().bars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF);
+  const layoutTitle = () => put(acts, (BARS ? BARS.layout(barPick()) : TITLE_DEF).map((k) => (k === '|' ? h('span.esep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('span.spacer') : T2[k] || null)));
+  /** Customising the bar (⋮ → Customise the bars): the window shared by the apps of SavOffice. */
+  function barsDialog() {
+    BARS.dialog({ bars: [{ id: 'title', items: TITLE_ITEMS, def: TITLE_DEF, before: [[null, c.name]], after: [['more-vertical', t('class_settings')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }], value: { title: barPick() },
+      save: async (v) => { await setPrefs({ bars: { ...(prefs().bars || {}), ...v } }); layoutTitle(); } });
+  }
 
   /** An account of SavOffice put in the class by its email, as a teacher or a student (cls.invite: they get an email). */
   const inviteDialog = (role) => {
@@ -207,9 +228,12 @@ export function classSpace(root, r, o = {}) {
       h('div.stack', btn(t('copy_link'), { icon: 'link', block: true, onclick: () => copyText(joinUrl(c.tcode), t('link_copied')) }),
         primary(t('invite_by_email'), { icon: 'mail', block: true, onclick: () => inviteDialog('teacher') }),
         h('div.prow.wrap.iminor', btn(t('new_tcode'), { icon: 'refresh-cw', size: 'sm', appearance: 'ghost', onclick: async () => { if (!(await confirm(t('new_tcode_q'), t('new_tcode_t'), t('new_tcode'), false))) return; await api('cls.code', { cid, op: 'tnew' }); reload(); } })))));
-  const sp = space(root, r, { ...o, actions: [inviteBtn, saveBtn, classMenu],
+  const sp = space(root, r, { ...o, spaced: true, actions: [acts, classMenu],
     panels: teacher && !ro ? { invite: [t('invite_short'), 'user-plus', invitePanel] } : null,
     create: teacher && !ro ? () => createBtn(true) : null });
+  layoutTitle();
+  // a right click (a long press) on the bar or on one of its buttons: «Customise bar», the window of the bars
+  if (TITLE_ITEMS.length) BARS?.attach?.({ title: sp.top }, barsDialog);
 
   /**
    * What the class can do, for the search of actions (⌘J) on every page of the class: create (teachers), its sections

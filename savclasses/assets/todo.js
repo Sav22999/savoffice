@@ -21,7 +21,7 @@ export async function todoScreen(root) {
     // by when: this week, next week, later, without a due date
     const now = Date.now(), week = 7 * 86400000, out = [['soon', []], ['next', []], ['later', []], ['nodue', []], ['past', []]];
     for (const x of list) { const d = x.due ? Date.parse(x.due) : null; out[d === null ? 3 : d < now ? 4 : d < now + week ? 0 : d < now + 2 * week ? 1 : 2][1].push(x); }
-    return out.filter(([, l]) => l.length).map(([k, l]) => h('section.tgroup', h('h2', t('when_' + k), h('small.muted', ' · ' + l.length)), l.map((x) => row(x, stateBadge(x, x.points)))));
+    return out.filter(([, l]) => l.length).map(([k, l]) => h('sav-card.tpanel', h('div.bhead', h('h2', t('when_' + k)), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, String(l.length))), l.map((x) => row(x, stateBadge(x, x.points)))));
   };
   const paint = () => {
     // closed without handing it in: missing, as one past its due moment
@@ -30,7 +30,7 @@ export async function todoScreen(root) {
     const studentPart = learn.length ? [segmented(t('nav_todo'), tab, [['todo', '=' + t('tab_todo', { n: sets.todo.length }), t('tab_todo', { n: sets.todo.length })], ['missing', '=' + t('tab_missing', { n: sets.missing.length }), t('tab_missing', { n: sets.missing.length })], ['done', '=' + t('tab_done', { n: sets.done.length }), t('tab_done', { n: sets.done.length })]], (v) => { tab = v; paint(); }, { class: 'ttabs' }),
       sets[tab].length ? groups(sets[tab]) : empty(tab === 'done' ? 'inbox' : 'party-popper', t('none_' + tab), '')] : null;
     const waiting = teach.filter((x) => x.handed > 0);
-    const teacherPart = teach.length ? h('section.tgroup', h('h2', t('to_review'), h('small.muted', ' · ' + waiting.length)), waiting.length ? waiting.map((x) => row(x, h('sav-badge', { variant: 'warning', appearance: 'soft', pill: true }, t(x.handed === 1 ? 'to_review_1' : 'to_review_n', { n: x.handed })))) : h('p.muted', t('all_reviewed'))) : null;
+    const teacherPart = teach.length ? h('sav-card.tpanel', h('div.bhead', h('h2', t('to_review')), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, String(waiting.length))), waiting.length ? waiting.map((x) => row(x, h('sav-badge', { variant: 'warning', appearance: 'soft', pill: true }, t(x.handed === 1 ? 'to_review_1' : 'to_review_n', { n: x.handed })))) : h('p.muted', t('all_reviewed'))) : null;
     // the same list in SavTasks (its section «From SavClasses»), next to one's own tasks
     const inTasks = learn.length || teach.length ? btn(t('todo_in_tasks'), { icon: 'list-checks', size: 'sm', appearance: 'outline', href: new URL('../savtasks/#/classes', location.href).href }) : null;
     put(main, head(t('nav_todo'), inTasks), teacherPart, studentPart, !learn.length && !teach.length ? empty('list-checks', t('todo_empty'), t('todo_empty_t')) : null);

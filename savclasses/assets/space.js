@@ -22,8 +22,9 @@ const leftPref = () => { try { const v = localStorage.getItem(LEFT_KEY); return 
  *   actions  what goes in the bar on the right, before the account
  *   panels   { name: [label, icon, () => content] }: panels opened next to the rail (by the bar, not by the rail)
  *   onView   (k) => …: a section chosen in the rail (by default its address)
- *   create   () => Element: Create (its menu) at the bottom of the panel on the left (teachers)
- * Returns { center, openPanel(name), closePanel() }.
+ *   spaced   the actions bring their own adaptive space (a bar customised with SavOffice.bars)
+ *   create   () => Element: «+ New» (its menu) on top of the panel on the left (teachers), as «New» on top of the side of the homes
+ * Returns { center, openPanel(name), closePanel(), frame, top }.
  */
 export function space(root, r, o = {}) {
   const c = r.class, teacher = c.role === 'teacher';
@@ -36,7 +37,7 @@ export function space(root, r, o = {}) {
     h('a.ehome', { href: '#/', title: t('nav_classes') }, h('img', { src: 'icons/favicon.svg', width: 34, height: 34, alt: 'SavClasses' })),
     h('div.etitle', h('b.ctitle', h('span.cdot', { style: `--c:${c.color}` }), h('span.cname', c.name)),
       h('small.muted.csub2', [sub, c.archived ? t('archived') : ''].filter(Boolean).join(' · ') || t(teacher ? 'you_teach' : 'enrolled_in'))),
-    leftBtn, h('span.spacer'), o.actions || null, userMenu());
+    leftBtn, o.spaced ? null : h('span.spacer'), o.actions || null, userMenu());
 
   // ---------------------------------------------------------------- the panel on the left: the classwork
   const left = h('aside.eleft', { 'aria-label': t('nav_work') });
@@ -46,14 +47,22 @@ export function space(root, r, o = {}) {
     const byTopic = new Map();
     for (const p of items.slice().sort((a, b) => Date.parse(b.created) - Date.parse(a.created))) { const k = p.topic || ''; if (!byTopic.has(k)) byTopic.set(k, []); byTopic.get(k).push(p); }
     const keys = [...byTopic.keys()].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b));
-    const line = (p, when) => h('a.oitem', { href: p.kind === 'work' ? '#/w/' + p.pid : `#/c/${c.cid}/work`, class: p.pid === o.current ? 'on' : '', title: p.title },
-      h('span.oic', { class: p.kind }, kindIcon(p.kind, p.wtype)), h('span.otx', h('span', p.title), when ? h('small', when) : null),
-      !teacher && p.kind === 'work' && p.mine?.state === 'handed_in' ? icon('check', { class: 'odone', label: t('state_handed') }) : null);
+    // the items as the side menu of the homes (sav-menu, the same hover and selected look), the topics as its labels
+    const line = (p, when) => {
+      const x = h('sav-menu-item.oitem', { value: p.kind === 'work' ? '#/w/' + p.pid : `#/c/${c.cid}/work`, title: p.title },
+        h('span.oic', { slot: 'prefix', class: p.kind }, kindIcon(p.kind, p.wtype)), h('span.otx', h('span', p.title), when ? h('small', when) : null),
+        !teacher && p.kind === 'work' && p.mine?.state === 'handed_in' ? icon('check', { slot: 'suffix', class: 'odone', label: t('state_handed') }) : null);
+      x.toggleAttribute('current', p.pid === o.current);
+      return x;
+    };
+    const menu = items.length ? h('sav-menu.omenu', { label: t('nav_work'), selectable: true },
+      due.length ? [h('sav-menu-label', t('upcoming')), ...due.map((p) => line(p, moment(p.due)))] : null,
+      ...keys.map((k) => [h('sav-menu-label', k || t('no_topic')), ...byTopic.get(k).map((p) => line(p))])) : null;
+    // on phones the panel is over the page: an item chosen closes it
+    menu?.addEventListener('sav-select', (e) => { const v = String(e.detail.value || ''); if (!v) return; if (mobile()) toggleLeft(false); go(v); });
     put(left, h('div.xhead', h('h2', t('nav_work')), iconBtn('panel-left-close', t('close'), () => toggleLeft())),
-      h('div.outl',
-        due.length ? h('section.osec2', h('h3', t('upcoming')), due.map((p) => line(p, moment(p.due)))) : null,
-        items.length ? keys.map((k) => h('section.osec2', h('h3', k || t('no_topic')), byTopic.get(k).map((p) => line(p)))) : h('p.muted.small.oempty', t(teacher ? 'work_empty_t' : 'work_empty_s'))),
-      o.create ? h('div.ofoot', o.create()) : null);
+      o.create ? h('div.onew', o.create()) : null,
+      h('div.outl', menu || h('p.muted.small.oempty', t(teacher ? 'work_empty_t' : 'work_empty_s'))));
   };
   function toggleLeft(on = !leftOn) {
     leftOn = on;
@@ -61,8 +70,6 @@ export function space(root, r, o = {}) {
     leftBtn.on(leftOn);
     if (!mobile()) try { localStorage.setItem(LEFT_KEY, leftOn ? '1' : '0'); } catch { /* private mode */ }
   }
-  // on phones the panel is over the page: an item chosen closes it
-  left.addEventListener('click', (e) => { if (mobile() && e.target.closest('a.oitem')) toggleLeft(false); });
 
   // ---------------------------------------------------------------- the panels on the right, and the rail
   const side = h('aside.epanel');
@@ -85,5 +92,5 @@ export function space(root, r, o = {}) {
   toggleLeft(leftOn);
   put(root, frame);
   scrollTo(0, 0);
-  return { center, openPanel, closePanel, frame };
+  return { center, openPanel, closePanel, frame, top };
 }

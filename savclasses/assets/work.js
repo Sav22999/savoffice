@@ -68,12 +68,12 @@ function mine(r, ro, reload) {
     ? btn(t('unhand'), { block: true, onclick: send('unhand') })
     : h('div.stack', primary(m.state === 'returned' ? t('hand_again') : t('hand_in'), { block: true, icon: 'send', onclick: send('hand') }), btn(t('save_draft'), { block: true, appearance: 'ghost', onclick: send('save') }));
   return h('aside.wside',
-    h('sav-card.wcard', { appearance: 'outlined' }, h('div.prow', h('h2', t('your_work')), h('span.spacer'), stateBadge(m, p.points)), h('p.muted.small', status), grade,
+    h('sav-card.wcard', h('div.prow', h('h2', t('your_work')), h('span.spacer'), stateBadge(m, p.points)), h('p.muted.small', status), grade,
       closed ? h('p.small.wclosed', icon('lock'), ' ', t('work_closed')) : null,
       r.copyMissing ? h('sav-alert', { variant: 'warning' }, t('copy_missing', { n: r.copyMissing })) : null,
       m.files.some((f) => f.isCopy) && !locked ? h('p.muted.small', icon('copy'), ' ', t('copy_yours_t')) : null,
       locked ? attList(m.files, m.links) || (m.text ? null : h('p.muted.small', t('nothing_attached'))) : att.el, locked && !m.text ? null : text, buttons),
-    h('sav-card.wcard', { appearance: 'outlined' }, h('h3', icon('lock'), ' ', t('private_comments')), h('p.muted.small', t('private_t')), comments(p.pid, m.talk, { private: true, readOnly: ro })));
+    h('sav-card.wcard', h('h3', icon('lock'), ' ', t('private_comments')), h('p.muted.small', t('private_t')), comments(p.pid, m.talk, { private: true, readOnly: ro })));
 }
 
 /** The work of every student, for a teacher; one chosen opens to be graded. */
@@ -87,12 +87,12 @@ function review(r, sid, ro) {
     if (!(await confirm(t('remind_q'), t('remind_t', { n: missing }), t('remind_send'), false))) return;
     try { const r2 = await api('cls.remind', { pid: p.pid }); toast(t('remind_done', { n: r2.sent }), 'success'); } catch (e) { fail(e); }
   } }) : null;
-  if (!rows.length) return h('aside.wside', h('sav-card.wcard', { appearance: 'outlined' }, empty('users', t('no_students'), t('no_students_t'))));
+  if (!rows.length) return h('aside.wside', h('sav-card.wcard', empty('users', t('no_students'), t('no_students_t'))));
   const order = { handed_in: 0, draft: 1, returned: 2 };
   const sorted = rows.slice().sort((a, b) => (order[a.state] - order[b.state]) || a.student.name.localeCompare(b.student.name));
   const sel = sorted.find((x) => x.student.id === sid) || null;
   const list = h('div.slist', sorted.map((x) => h('a.srow', { href: `#/w/${p.pid}/${x.student.id}`, class: x === sel ? 'on' : '' }, who(x.student, 30), h('span.ptx', h('b', x.student.name), h('small.muted', x.handed ? when(x.handed) : '')), stateBadge(x, p.points), x.grade !== null && x.state !== 'returned' ? h('small.muted', fmtNum(x.grade) + '*') : null)));
-  return h('aside.wside', h('sav-card.wcard', { appearance: 'outlined' }, h('h2', t('student_work')), counts, remind, list), sel ? grader(p, sel, ro) : h('p.muted.small.center', t('pick_student')));
+  return h('aside.wside', h('sav-card.wcard', h('h2', t('student_work')), counts, remind, list), sel ? grader(p, sel, ro) : h('p.muted.small.center', t('pick_student')));
 }
 
 /**
@@ -120,7 +120,7 @@ function grader(p, x, ro) {
     toast(t(ret ? 'returned_toast' : 'grade_saved'), 'success');
     dispatchEvent(new HashChangeEvent('hashchange'));
   };
-  return h('sav-card.wcard.grader', { appearance: 'outlined' },
+  return h('sav-card.wcard.grader',
     h('div.prow', who(x.student, 36), h('div.ptx', h('b', x.student.name), h('small.muted', x.student.email)), h('span.spacer'), stateBadge(x, p.points)),
     h('p.muted.small', x.handed ? t('handed_on', { when: when(x.handed) }) + (x.late ? ' · ' + t('late') : '') : x.late ? t('state_missing') : t('not_handed')),
     attList(x.files, x.links, { teacher: true }), x.text ? h('div.pbody.stext', x.text) : null, quizBox(p, x, grade, ro), !x.files.length && !x.links.length && !x.text ? h('p.muted.small', t('nothing_attached')) : null,

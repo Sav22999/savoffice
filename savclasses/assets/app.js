@@ -3,6 +3,7 @@
  *   #/ the classes · #/todo the work to do (a student) or to review (a teacher) · #/join/<code> join a class
  *   #/c/<cid>[/work|/people|/grades] a class: its stream, its classwork, its people, its register
  *   #/w/<pid>[/<student id>] an assignment: the instructions and the work (one's own, or every student's for a teacher)
+ *   #/recent, #/starred, #/teaching, #/enrolled, #/archived the other sections of the home
  *   #/settings[/<section>] · #/changelog · #/welcome, #/signin, #/signup, #/verify/<token>, #/reset/<token>
  *
  * Classes for a school, a course or a group: the teachers write announcements, give assignments with a due moment and
@@ -89,7 +90,7 @@ async function route() {
     else if (a === 'c') { const { classScreen } = await import('./klass.js'); x = await classScreen(root, b, c || 'stream'); }
     else if (a === 'w') { const { workScreen } = await import('./work.js'); x = await workScreen(root, b, c ? +c : null); }
     else if (a === 'todo') { const { todoScreen } = await import('./todo.js'); x = await todoScreen(root); }
-    else { const { homeScreen } = await import('./home.js'); x = await homeScreen(root); }
+    else { const { homeScreen } = await import('./home.js'); x = await homeScreen(root, a); } // the sections of the home: #/recent, #/starred, #/teaching, #/enrolled, #/archived
     if (n === turn) leave = x; else await x?.();
   } catch (e) {
     if (n !== turn) return;
