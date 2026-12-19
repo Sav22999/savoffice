@@ -284,7 +284,8 @@ function subs_of(int $uid): array
             (SELECT COUNT(*) FROM ' . t('pod_episodes') . ' e LEFT JOIN ' . t('pod_states') . ' st ON st.episode_id = e.id AND st.user_id = s.user_id
               WHERE e.feed_id = f.id AND e.pub_at > COALESCE(s.seen_at, s.added_at) AND COALESCE(st.done, 0) = 0) AS n_new
         FROM ' . t('pod_subs') . ' s JOIN ' . t('pod_feeds') . ' f ON f.id = s.feed_id WHERE s.user_id = ? ORDER BY f.latest_at IS NULL, f.latest_at DESC', [$uid])->fetchAll();
-    return array_map(fn($f) => out_feed($f) + ['new' => (int)$f['n_new'], 'settings' => (object)sub_settings_clean(json_decode((string)$f['s_settings'], true)), 'added' => iso($f['s_added'])], $rows);
+    // url: the address of the feed, for «Copy the address of the feed» on the episodes of a podcast followed
+    return array_map(fn($f) => out_feed($f) + ['url' => $f['url'], 'new' => (int)$f['n_new'], 'settings' => (object)sub_settings_clean(json_decode((string)$f['s_settings'], true)), 'added' => iso($f['s_added'])], $rows);
 }
 
 function queue_of(int $uid): array

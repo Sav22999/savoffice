@@ -23,7 +23,7 @@ export function day(iso) {
   if (!iso) return '';
   const d = new Date(iso), days = (Date.now() - d) / 86400000;
   if (days < 7) return when(iso);
-  return d.toLocaleDateString(getLang(), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }
 const initial = (s) => (String(s || '?').trim()[0] || '?').toUpperCase();
 const hueOf = (s) => [...String(s || '')].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 360, 11);

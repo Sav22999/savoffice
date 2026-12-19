@@ -66,7 +66,7 @@ export async function podcastScreen(root, id) {
   const moreBox = h('div');
   const fill = () => {
     put(list, eps.length ? eps.map((e) => epRow(e, { podcast: false, summary: true })) : empty('podcast', t('no_eps'), ''));
-    count.textContent = total === 1 ? t('episodes_1') : t('episodes_n', { n: total.toLocaleString(getLang()) });
+    count.textContent = total === 1 ? t('episodes_1') : t('episodes_n', { n: total.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) });
     put(moreBox, eps.length < total ? btn(t('load_more'), { block: true, class: 'more', onclick: async () => { const x = await ask({ offset: eps.length, sort, only, q, quick: 1 }); eps = eps.concat(keep(x.episodes)); total = x.total; fill(); } }) : null);
   };
   const reload = async () => { const x = await ask({ sort, only, q, quick: 1 }); eps = keep(x.episodes); total = x.total; fill(); };

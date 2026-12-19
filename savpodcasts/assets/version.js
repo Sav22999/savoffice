@@ -1,7 +1,12 @@
 /** The version of SavPodcasts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.21';
+export const VERSION = '1.1.22';
 
 export const CHANGES = [
+  {
+    v: '1.1.22', date: '2026-12-19', items: [
+      ['Copy the address of the feed on the podcasts you follow; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Copia l\'indirizzo del feed sui podcast seguiti; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.1.21', date: '2026-12-19', items: [
       ['Import and export OPML in the ⋮ of the Library; a ⋮ on the covers of your podcasts; Star and Unstar like the other apps; the footer no longer hides under the player', 'Importa ed esporta OPML nel ⋮ della Libreria; un ⋮ sulle copertine dei tuoi podcast; Aggiungi ai preferiti e Togli dai preferiti come nelle altre app; il piè di pagina non finisce più sotto il lettore'],
