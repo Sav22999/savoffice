@@ -15,6 +15,8 @@ const T = {
   off: ['SavWhiteboard does not answer: sign in there and try again.', 'SavWhiteboard non risponde: accedi lì e riprova.'], open: ['Open SavWhiteboard', 'Apri SavWhiteboard'],
 };
 const tx = (k, lang) => T[k][String(lang || '').startsWith('it') ? 1 : 0];
+// its drawing here: the app that shows the boards may not carry this icon (else fetched from the icon set, which the CSP blocks)
+window.Sav?.registerIcon?.('pen-line', '<path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>');
 const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v === true ? '' : v); } n.append(...kids.filter(Boolean)); return n; };
 const get = (r, q = '') => fetch(BASE + 'api/?r=' + r + q, { credentials: 'same-origin', cache: 'no-store' }).then((x) => x.json());
 const blobOf = (c) => new Promise((r) => c.toBlob(r, 'image/png'));

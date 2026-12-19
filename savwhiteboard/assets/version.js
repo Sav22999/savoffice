@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.23';
+export const VERSION = '1.3.24';
 
 export const CHANGES = [
+  {
+    v: '1.3.24', date: '2026-12-19', items: [
+      ['The file icon of the first page shows again; boards inserted in other apps show their pen icon there too; Delete a picture uses the same bin icon as the rest of SavOffice; the shared levels file is kept for offline use', 'Torna a vedersi l\'icona dei file nella prima pagina; le lavagne inserite nelle altre app mostrano anche lì la loro icona della penna; Elimina di un\'immagine usa lo stesso cestino del resto di SavOffice; il file condiviso dei livelli è tenuto per l\'uso offline'],
+    ],
+  },
   {
     v: '1.3.23', date: '2026-12-19', items: [
       ['Star / Unstar in the ⋮ menu of a board (and with a right click), also for the boards shared with you; the buttons of the tools have the size they were meant to have', 'Aggiungi ai preferiti / Togli dai preferiti nel menu ⋮ di una lavagna (e con il clic destro), anche per quelle condivise con te; i pulsanti degli strumenti hanno la dimensione prevista'],
