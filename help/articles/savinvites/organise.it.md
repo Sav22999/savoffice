@@ -41,6 +41,7 @@ Una scheda si apre con un clic: una bozza apre l’editor, un invito pubblicato 
 - [[icon:link|Copia il link]], per un invito già pubblicato.
 - [[icon:copy-plus|Duplica]] crea una copia come bozza (**Copia creata**), con le cose da portare ma senza ospiti né bacheca.
 - [[icon:download|Scarica .savinv]] salva l’invito in un file ([SavInvites e le altre app](help:savinvites/with-other-apps)).
+- [[star]] lo mette nei **Preferiti** ([[icon:star-off|Togli dai preferiti]] lo toglie).
 - [[archive]] lo mette in **Archiviati**; dal suo menu, **Togli dall’archivio** lo riporta tra gli altri.
 - [[to-trash]] lo sposta nel cestino, senza chiedere conferma: **Annulla** nel messaggio lo riporta subito indietro.
 
@@ -53,6 +54,7 @@ Gli inviti restano nel **Cestino** 30 giorni, poi vengono eliminati da soli, con
 link non funziona (gli ospiti vedono che l’invito non c’è) e non compaiono in SavCalendar. Le risposte degli ospiti, la
 bacheca e le cose da portare restano: ripristinando l’invito torna tutto com’era.
 
+- Un clic su un invito nel cestino chiede se ripristinarlo, per aprirlo.
 - [[more]] sulla scheda di un invito nel cestino: [[restore]] lo riporta tra gli altri; [[delete-forever]] lo cancella subito, dopo una conferma.
 - [[empty-trash]], in alto, elimina per sempre tutti gli inviti del cestino, dopo una conferma.
 

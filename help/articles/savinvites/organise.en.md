@@ -41,6 +41,7 @@ A card opens with a click: a draft opens the editor, a published invitation open
 - [[icon:link|Copy the link]], for an invitation already published.
 - [[icon:copy-plus|Duplicate]] makes a copy as a draft (**Copy made**), with the things to bring but without guests or board.
 - [[icon:download|Download .savinv]] saves the invitation as a file ([SavInvites and the other apps](help:savinvites/with-other-apps)).
+- [[star]] puts it in **Starred** ([[icon:star-off|Unstar]] takes it out).
 - [[archive]] puts it in **Archived**; from its menu, **Take out of the archive** brings it back with the others.
 - [[to-trash]] moves it to the trash, without asking: **Undo** in the message brings it straight back.
 
@@ -53,6 +54,7 @@ Invitations stay in the **Trash** for 30 days, then they are deleted by themselv
 link does not work (guests see that the invitation is not there) and they are not in SavCalendar. The answers of the
 guests, the board and the things to bring are kept: restoring the invitation brings everything back.
 
+- A click on an invitation in the trash asks whether to restore it, to open it.
 - [[more]] on the card of an invitation in the trash: [[restore]] brings it back with the others; [[delete-forever]] removes it at once, after a confirmation.
 - [[empty-trash]], on top, deletes every invitation in the trash for good, after a confirmation.
 
