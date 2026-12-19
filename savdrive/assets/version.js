@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.49';
+export const VERSION = '1.2.50';
 
 export const CHANGES = [
+  {
+    v: '1.2.50', date: '2026-12-19', items: [
+      ['.savcla files (classes of SavClasses) open in SavClasses, where they become a new class', 'I file .savcla (classi di SavClasses) si aprono in SavClasses, dove diventano una nuova classe'],
+    ],
+  },
   {
     v: '1.2.49', date: '2026-12-19', items: [
       ['.savinv files (invitations of SavInvites) open in SavInvites, where they become a new draft', 'I file .savinv (inviti di SavInvites) si aprono in SavInvites, dove diventano una nuova bozza'],
