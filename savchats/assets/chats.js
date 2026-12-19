@@ -14,7 +14,7 @@ import { S, now, tell, download, size } from './store.js';
 import { contact, convName, dropConv, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact } from './data.js';
 import { deleteForAll, deliver, editMsg, isAdmin, leaveGroup, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
-import { commands, go, userMenu } from './account.js';
+import { commands, go, showShortcuts, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
 import { pollDialog, pollView, closePoll } from './polls.js';
 import { ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
@@ -142,16 +142,18 @@ export async function chatsScreen(root, place, openUid) {
 
 /** The page of the home: Chats or Archived, as «My documents» in SavDocuments. */
 function homeList(archived) {
-  const newChat = async () => (await import('./contacts.js')).newChatDialog(), newGroup = async () => (await import('./contacts.js')).newGroupDialog();
-  const top = head(t(archived ? 'nav_archived' : 'nav_chats'), archived ? null : [
-    btn(t('new_group'), { size: 'sm', icon: 'users', appearance: 'outline', variant: 'neutral', onclick: newGroup }),
-    btn(t('new_chat'), { size: 'sm', icon: 'message-circle-plus', appearance: 'outline', variant: 'neutral', onclick: newChat })]);
+  // on the right of the title, as in the homes of the other apps: «Open a file» (a .savcha: a chat or the archive brought back);
+  // a new chat or group is in the big «New» of the side, as everything new in the suite
+  const top = head(t(archived ? 'nav_archived' : 'nav_chats'), btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => openFile() }));
   if (!isOpen()) return [top, lockedPane()];
   const { list, q } = chatsOf(archived);
   if (!list.length) return [top, h('div.hempty', q ? empty('search', t('no_results'), '') : archived ? empty('archive', t('no_archived'), t('no_archived_t'))
     : empty('message-circle', t('no_chats'), t('no_chats_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', onclick: async () => (await import('./contacts.js')).addContactDialog() }), btn(t('my_id'), { icon: 'qr-code', appearance: 'outline', variant: 'neutral', onclick: async () => (await import('./contacts.js')).myProfile() }))))];
   return [top, h('div.clist.hlist', { role: 'list', 'aria-label': t(archived ? 'nav_archived' : 'nav_chats') }, list.map((c) => chatRow(c)))];
 }
+
+/** Open a file: a .savcha (a chat or the whole archive exported) is brought back, as in Settings › Your data. */
+export const openFile = async () => { if (!isOpen() && !(await unlock())) return; (await import('./backup.js')).importDialog().catch(fail); };
 
 /** The chats of a place, pinned first then the newest, filtered by the search. */
 function chatsOf(archived, term = S.homeQ) {
@@ -191,6 +193,7 @@ async function chatScreen(root, c, archived) {
   const toggleLeft = () => { leftOn = !leftOn; try { localStorage.setItem(LEFT_KEY, leftOn ? '1' : '0'); } catch {} drawLeft(); };
   function drawLeft() {
     screen.classList.toggle('left-open', leftOn);
+    leftBtn.on(leftOn); // lit while the panel is open, as in the other apps
     if (!leftOn) return;
     if (!left.firstChild) put(left, h('div.phead', h('h2', t(archived ? 'nav_archived' : 'nav_chats')), h('span.spacer'), iconBtn('message-circle-plus', t('new_chat'), async () => (await import('./contacts.js')).newChatDialog(), { kbd: 'Alt+N' }), iconBtn('panel-left-close', t('close'), () => toggleLeft())), h('div.lfind', find), lbox);
     const { list } = chatsOf(archived, term);
@@ -313,9 +316,15 @@ function chatRow(c) {
     avatar(c, 46),
     h('div.cmid', h('div.ctop', h('b.cname', convName(c)), k?.level === 3 ? icon('badge-check', { class: 'vok', title: t('level_3') }) : null, c.timer ? icon('timer', { class: 'muted', title: TIMER_LABEL(c.timer) }) : null, h('span.spacer'), m ? h('time', fmtWhen(m.at)) : null),
       h('div.cbot', line, h('span.spacer'), c.muted ? icon('bell-off', { class: 'muted' }) : null, c.pinned ? icon('pin', { class: 'muted' }) : null, n ? h('sav-badge', { variant: c.muted ? 'neutral' : 'primary', pill: true, size: 'sm' }, n > 99 ? '99+' : String(n)) : null)));
-  row.addEventListener('contextmenu', (e) => { e.preventDefault(); ctxAt(e.clientX, e.clientY, chatMenu(c)); });
-  row.soMenu = () => chatMenu(c); // «For the selection» in the search of actions (⌘J), once clicked
+  // its right click (a long press on phones) and «For the selection» in the search of actions (⌘J): SavOffice.context, as the
+  // rows of the other apps
+  row.soMenu = () => rowMenu(c);
   return row;
+}
+/** The right click on a chat of a list: Open and Open in a new tab first, as on the rows of the other apps, then its menu. */
+function rowMenu(c) {
+  const to = '#/' + (c.archived ? 'archived/' : 'c/') + c.uid;
+  return [['folder-open', t('open'), () => go(to)], ['app-window', t('new_tab'), () => window.open(location.pathname + to, '_blank', 'noopener')], '-', ...chatMenu(c)];
 }
 /** What can be done with a chat (right click on the list, the menu of the chat). */
 export function chatMenu(c) {
@@ -327,7 +336,7 @@ export function chatMenu(c) {
     c.rev ? ['file-down', t('export_chat'), () => import('./backup.js').then((b) => b.exportDialog(c))] : null,
     '-',
     ['eraser', t('clear_chat'), () => clearChat(c)],
-    ['trash-2', t('delete_chat'), () => deleteChat(c), { danger: true }],
+    ['trash', t('delete_chat'), () => deleteChat(c), { danger: true }],
   ];
 }
 async function clearChat(c) {
@@ -393,7 +402,8 @@ async function convView(pane, c, o = {}) {
       drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => [
         // on phones the rail is not there: its panels are here
         ...(mobile() && o.ctx?.setTab ? [...tabsOf(c).filter(([k]) => k !== 'info').map(([k, ic]) => [ic, t('tab_' + k), () => o.ctx.setTab(k, true)]), '-'] : []),
-        ...chatMenu(c)], { placement: 'bottom-end' }));
+        // its menu, with the keys of the app before deleting (as Keyboard shortcuts in the ⋮ menu of the editors of the suite)
+        ...((l) => { const cut = l.lastIndexOf('-'); return [...l.slice(0, cut), ['keyboard', t('shortcuts'), () => showShortcuts()], ...l.slice(cut)]; })(chatMenu(c))], { placement: 'bottom-end' }));
   };
   drawHead();
 
@@ -591,7 +601,7 @@ async function convView(pane, c, o = {}) {
       ['info', t('msg_info'), () => msgInfo(c, m)],
       '-',
       ['trash', t('delete_me'), () => deleteMine(c, [m]), { danger: true }],
-      mine && !m.del && m.st !== 'failed' ? ['trash-2', t('delete_all'), async () => { if (await confirm(t('delete_all_q'), t('delete_all_t'), t('delete_all'))) await deleteForAll(c, m); }, { danger: true }] : null,
+      mine && !m.del && m.st !== 'failed' ? ['trash', t('delete_all'), async () => { if (await confirm(t('delete_all_q'), t('delete_all_t'), t('delete_all'))) await deleteForAll(c, m); }, { danger: true }] : null,
     ];
   }
   async function deleteMine(c, list) {

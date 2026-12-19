@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.11';
+export const VERSION = '0.1.12';
 
 export const CHANGES = [
+  {
+    v: '0.1.12', date: '2026-12-19', items: [
+      ['The button of the list of chats is lit while the list is open, as in the other apps', 'Il pulsante dell’elenco delle chat è acceso mentre l’elenco è aperto, come nelle altre app'],
+    ],
+  },
   {
     v: '0.1.11', date: '2026-12-19', items: [
       ['Polls in groups: «Poll» in the menu of +, a question with 2 to 12 answers, one or more to choose; encrypted as every message', 'Sondaggi nei gruppi: «Sondaggio» nel menu di +, una domanda con da 2 a 12 risposte, una o più da scegliere; cifrati come ogni messaggio'],
