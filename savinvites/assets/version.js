@@ -1,7 +1,12 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.8.2';
+export const VERSION = '0.8.3';
 
 export const CHANGES = [
+  {
+    v: '0.8.3', date: '2026-12-19', items: [
+      ['Home cards as in the other apps (picture edge to edge, no frame); All occasions opens a window with search and groups; Guests page with Back to the invitation, figures, search and filter, and its Trash as a page; Share window and title-bar button as in SavForms; occasion chosen from a list in Look; no back buttons to the home in Settings and What\'s new', 'Schede della home come nelle altre app (immagine a filo, senza cornice); Tutte le occasioni apre una finestra con ricerca e gruppi; pagina Ospiti con Torna all\'invito, numeri, ricerca e filtro, e il suo Cestino come pagina; finestra Condividi e pulsante nella barra come in SavForms; occasione scelta da un elenco in Aspetto; niente pulsanti per tornare alla home in Impostazioni e Novità'],
+    ],
+  },
   {
     v: '0.8.2', date: '2026-12-19', items: [
       ['The editor\'s title bar can be customised (⋮ → Customise the bars), ⌘S saves and ⌘J has the actions of ⋮; Star in the menu of a card; a click on an invitation in the trash offers to restore it; same words as the rest of SavOffice', 'La barra del titolo dell\'editor si personalizza (⋮ → Personalizza le barre), ⌘S salva e ⌘J ha le azioni di ⋮; Aggiungi ai preferiti nel menu di un invito; un clic su un invito nel cestino propone di ripristinarlo; stesse parole del resto di SavOffice'],

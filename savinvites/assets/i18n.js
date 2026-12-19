@@ -312,7 +312,7 @@ const T = {
   o_cover: ['Cover', 'Copertina'], o_cover_pic: ['Your picture', 'La tua foto'], o_title: ['Title', 'Titolo'], o_when: ['When', 'Quando'], o_where: ['Where', 'Dove'], o_descr: ['Message', 'Messaggio'], o_style: ['Style', 'Stile'],
   o_none: ['Not written yet', 'Non ancora scritto'], o_n_parts: ['{n} moments', '{n} momenti'], o_n_questions: ['{n} questions', '{n} domande'], o_n_items: ['{n} things', '{n} cose'], o_off: ['Off', 'Disattivato'], o_1_parts: ['1 moment', '1 momento'], o_1_questions: ['1 question', '1 domanda'], o_1_items: ['1 thing', '1 cosa'],
   preview_t: ['As the guests will see it', 'Come la vedranno gli ospiti'], play_anim: ['Play the celebration', 'Riproduci la festa'],
-  p_event: ['Event', 'Evento'], p_look: ['Look', 'Aspetto'], p_answers: ['Answers', 'Risposte'], p_bring: ['To bring', 'Da portare'],
+  p_event: ['Event', 'Evento'], p_look: ['Look', 'Aspetto'], p_answers: ['Answers', 'Risposte'], p_bring: ['To bring', 'Da portare'], p_bring_rail: ['To bring', 'Lista'],
   f_title: ['Title', 'Titolo'], f_hosts: ['Who invites', 'Chi invita'], f_hosts_ph: ['Anna and Marco', 'Anna e Marco'], f_hosts_t: ['On the invitation: “Anna and Marco invite you”.', 'Sull’invito: «Anna e Marco ti invitano».'],
   f_starts: ['Starts', 'Inizio'], f_ends: ['Ends (optional)', 'Fine (facoltativa)'], f_place: ['Place', 'Luogo'], f_place_ph: ['Villa Rosa, our place…', 'Villa Rosa, da noi…'], f_address: ['Address', 'Indirizzo'], f_address_ph: ['Street, number, town', 'Via, numero, città'],
   find_map: ['Find on the map', 'Trova sulla mappa'], find_map_q: ['Place or address', 'Luogo o indirizzo'], find_map_t: ['Searched on OpenStreetMap. With the place on the map, guests get directions and the weather forecast.', 'Cercato su OpenStreetMap. Con il luogo sulla mappa gli ospiti hanno le indicazioni e le previsioni del meteo.'],
@@ -388,6 +388,10 @@ const T = {
   split_costs: ['Split the costs', 'Dividi le spese'], split_costs_t: ['Who paid what, in SavSplits', 'Chi ha pagato cosa, in SavSplits'],
   no_date_yet: ['No date yet?', 'Non hai ancora la data?'], find_date: ['Find one with your guests in SavSchedules', 'Trovala con i tuoi ospiti in SavSchedules'], write_savmail: ['Write in SavMail', 'Scrivi in SavMail'], see_in_calendar: ['See in SavCalendar', 'Vedi in SavCalendar'],
   changed: ['Changes…', 'Modifiche…'], saving: ['Saving…', 'Salvataggio…'], not_saved: ['Not saved', 'Non salvato'],
+  back_invite: ['Back to the invitation', 'Torna all’invito'], all_kinds: ['All', 'Tutte'], search_occasions: ['Search occasions', 'Cerca tra le occasioni'], all_answers: ['All the answers', 'Tutte le risposte'],
+  stat_yes: ['Coming', 'Vengono'], stat_maybe: ['Maybe', 'Forse'], stat_no: ['Can’t come', 'Non vengono'], stat_wait: ['Waiting list', 'In lista d’attesa'],
+  share_link: ['Link', 'Link'], by_email: ['By email', 'Via email'], share_other: ['Other apps', 'Altre app'], who_answers: ['Who can answer', 'Chi può rispondere'],
+  who_anyone: ['Anybody with the link, without an account', 'Chiunque abbia il link, senza account'], more_settings: ['More settings', 'Altre impostazioni'],
   err_bad_image: ['Choose a PNG, JPEG or WebP picture.', 'Scegli un’immagine PNG, JPEG o WebP.'], err_too_big: ['The picture is too big.', 'La foto è troppo grande.'], err_not_found: ['Not found.', 'Non trovato.'],
 };
 

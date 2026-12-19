@@ -39,23 +39,29 @@ export async function shrinkImage(file, side = 1600, limit = 420000) {
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 /** The window to share an invitation: its link, the system's sheet, and the usual chats. */
-export function shareDialog(E) {
+export function shareDialog(E, o = {}) {
   const url = shareLink(E.id), text = (E.title || t('untitled'));
-  const enc = encodeURIComponent;
-  const link = h('div.linkrow', h('code', url), btn(t('copy'), { icon: 'copy', size: 'sm', onclick: () => copyText(url, t('link_copied')) }));
-  dialog({ title: t('share_invite'), width: '32rem', body: h('div.share', h('p.muted', t('share_t')), link,
-    h('div.prow.wrap', navigator.share ? btn(t('share_more'), { icon: 'share-2', onclick: () => shareInvite(E) }) : null,
-      btn('WhatsApp', { icon: 'message-circle', href: `https://wa.me/?text=${enc(text + ' ' + url)}`, target: '_blank', rel: 'noopener' }),
-      btn('Telegram', { icon: 'send', href: `https://t.me/share/url?url=${enc(url)}&text=${enc(text)}`, target: '_blank', rel: 'noopener' }),
-      btn(t('email'), { icon: 'mail', href: `mailto:?subject=${enc(text)}&body=${enc(t('share_mail_body', { t: text }) + '\n\n' + url)}` })),
-    h('small.muted', t('share_preview_t'))), actions: [{ label: t('open_invite'), run: () => { window.open(inviteHash(E.id), '_blank', 'noopener'); return false; } }, { label: t('close'), primary: true }] });
+  const enc = encodeURIComponent, st = E.settings || {};
+  const small = (label, icon, more) => btn(label, { icon, size: 'sm', appearance: 'ghost', ...more });
+  const who = [t('who_anyone'), st.rsvpBy ? t('s_rsvp_by') + ' ' + moment(st.rsvpBy, E.tz) : null, st.capacity ? t('cap_line', { a: E.counts?.heads || 0, b: st.capacity }) : null].filter(Boolean).join(' · ');
+  const d = dialog({ title: t('share_invite'), width: '32rem', body: h('div.share',
+    h('section', h('h3', t('share_link')), h('div.linkrow', h('code', url), btn(t('copy'), { icon: 'copy', variant: 'primary', appearance: 'solid', onclick: () => copyText(url, t('link_copied')) })),
+      h('div.prow.wrap', small(t('open'), 'external-link', { href: inviteHash(E.id), target: '_blank', rel: 'noopener' }),
+        small(t('by_email'), 'mail', { href: `mailto:?subject=${enc(text)}&body=${enc(t('share_mail_body', { t: text }) + '\n\n' + url)}` }),
+        small('WhatsApp', 'message-circle', { href: `https://wa.me/?text=${enc(text + ' ' + url)}`, target: '_blank', rel: 'noopener' }),
+        small('Telegram', 'send', { href: `https://t.me/share/url?url=${enc(url)}&text=${enc(text)}`, target: '_blank', rel: 'noopener' }),
+        navigator.share ? small(t('share_other'), 'share-2', { onclick: () => shareInvite(E) }) : null),
+      h('small.muted', t('share_preview_t'))),
+    h('section', h('h3', t('who_answers')), h('small.muted', who),
+      o.settings ? h('div', small(t('more_settings'), 'settings', { onclick: () => { d.hide(); o.settings(); } })) : null)), actions: [{ label: t('close') }] });
+  return d;
 }
 
 export async function editorScreen(root, id, tab = 'edit') {
   const r = await api('inv.get', undefined, { id });
   const E = r.event;
   let items = r.items.map((i) => ({ id: i.id, label: i.label, qty: i.qty, link: i.link }));
-  let pending = {}, timer = 0, saving = null, gone = false, titleField = null;
+  let pending = {}, timer = 0, saving = null, gone = false;
   const status = h('span.savest', { 'aria-live': 'polite' });
   const setStatus = (k) => { status.textContent = k ? t(k) : ''; status.dataset.s = k; };
 
@@ -104,18 +110,19 @@ export async function editorScreen(root, id, tab = 'edit') {
   const pubBtn = h('span.epub');
   const refreshHead = (fromTitle) => {
     if (!fromTitle && title.value !== (E.title || '')) title.value = E.title || '';
-    if (fromTitle && titleField && titleField.value !== title.value) titleField.value = title.value;
     put(badge, stateBadge(E));
     put(guestsB, h('span.lbl', t('tab_guests')), E.counts.heads ? h('span.tcount', String(E.counts.heads)) : null);
     guestsB.variant = mode === 'guests' ? 'primary' : 'neutral'; guestsB.appearance = mode === 'guests' ? 'soft' : 'ghost';
-    put(pubBtn, E.status === 'draft' ? primary(h('span.lbl', t('publish')), { icon: 'send', label: t('publish'), onclick: publish }) : btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', onclick: () => shareDialog(E) }));
+    put(pubBtn, E.status === 'draft' ? primary(t('publish'), { icon: 'send', size: 'sm', onclick: publish }) : primary(t('share'), { icon: 'user-plus', size: 'sm', onclick: () => share() }));
     drawOutline();
   };
+  // the panel Answers is where who can answer is chosen: «More settings» of the window to share opens it
+  const share = () => shareDialog(E, { settings: () => { show('edit'); setTab('answers', true); } });
   async function publish() {
     if (!E.starts) { toast(t('err_date_required'), 'danger'); show('edit'); setTab('event', true); return; }
     save({ status: 'published' }, true);
     await flush();
-    if (E.status === 'published') { toast(t('published'), 'success'); shareDialog(E); }
+    if (E.status === 'published') { toast(t('published'), 'success'); share(); }
   }
   const openPreview = () => { flush(); window.open(inviteHash(E.id), '_blank', 'noopener'); };
   const downloadInv = async () => { await flush(); (await import('./files.js')).saveSavinv(E.id, false); };
@@ -197,6 +204,8 @@ export async function editorScreen(root, id, tab = 'edit') {
   let focusK = '';
   function goPart(k, tabK, sel) {
     focusK = k;
+    // the title is written in the title bar: there, with what it says selected
+    if (k === 'title') { if (mode !== 'edit') show('edit'); drawOutline(); title.focus(); title.select?.(); const p = prevPage.querySelector(sel); if (p) { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); p.classList.add('iflash'); setTimeout(() => p.classList.remove('iflash'), 1400); } if (mobile()) toggleLeft(false); return; }
     if (mode !== 'edit') show('edit');
     setTab(tabK, true);
     drawOutline();
@@ -226,7 +235,6 @@ export async function editorScreen(root, id, tab = 'edit') {
   function eventTab() {
     const box = h('div.stack');
     const draw = () => put(box,
-      (titleField = text(t('f_title'), E.title, (v) => { E.title = v; save({ title: v }); refreshHead(); }, { max: 200 }), titleField.dataset.k = 'title', titleField),
       text(t('f_hosts'), E.hosts, (v) => { E.hosts = v; save({ hosts: v }); }, { max: 200, ph: t('f_hosts_ph'), help: t('f_hosts_t') }),
       h('div.grid2', { 'data-k': 'when' }, datePick(t('f_starts'), E.starts, (v) => { E.starts = v; save({ starts: v }); }), datePick(t('f_ends'), E.ends, (v) => { E.ends = v; save({ ends: v }); }, { clear: true, redraw: draw })),
       select(t('timezone'), ZONES.map((z) => [z, z.replace(/_/g, ' ')]), E.tz || LOCAL_TZ, (v) => { E.tz = v; save({ tz: v }); draw(); }, { searchable: true }),
@@ -276,8 +284,10 @@ export async function editorScreen(root, id, tab = 'edit') {
     const box = h('div.stack');
     const th = E.theme;
     const draw = () => {
-      const kindBtn = ([k, ic, look]) => h('button.kbtn' + (th.kind === k ? '.on' : ''), { type: 'button', style: `--c:${look.color};--b:${look.bg};--k:${look.ink}`, title: t('k_' + k), onclick: () => { Object.assign(th, lookOf(k)); saveTheme(); draw(); } }, icon(ic), h('span', t('k_' + k)));
-      const kinds = h('div.kgroups', GROUPS.map(([g, ks]) => h('div.kgroup', h('span.flabel', t('kg_' + g)), h('div.kpick', ks.map((k) => kindBtn(KINDS.find((x) => x[0] === k)))))));
+      // the occasion: one choice among many, in their groups and with a search (a sav-select, as the other panels of SavOffice)
+      const kinds = h('sav-select', { 'sheet-on-mobile': true, searchable: true, size: 'sm', value: th.kind, 'aria-label': t('occasion') },
+        GROUPS.map(([g, ks]) => h('optgroup', { label: t('kg_' + g) }, ks.map((k) => h('option', { value: k, 'data-icon': KINDS.find((x) => x[0] === k)[1], 'data-description': t('k_' + k + '_t') }, t('k_' + k))))));
+      kinds.addEventListener('change', () => { const k = kinds.value; if (!k || k === th.kind || !KINDS.some((x) => x[0] === k)) return; Object.assign(th, lookOf(k)); saveTheme(); draw(); });
       const cover = th.cover ? h('div.ecover', h('img', { src: th.cover, alt: '', style: `object-position:50% ${th.coverY}%` })) : null;
       const coverY = th.cover ? h('sav-range', { label: t('cover_pos'), value: th.coverY, min: 0, max: 100, step: 1, oninput: (e) => { th.coverY = +e.currentTarget.value; cover.firstChild.style.objectPosition = `50% ${th.coverY}%`; saveTheme(); } }) : null;
       const pal = h('div.pals', PALETTES.map(([c, b, ink]) => h('button.pal' + (th.color === c && th.bg === b ? '.on' : ''), { type: 'button', title: t('palette'), style: `--c:${c};--b:${b};--k:${ink}`, onclick: () => { Object.assign(th, { color: c, bg: b, ink }); saveTheme(); draw(); } }, h('i'))));
@@ -291,7 +301,7 @@ export async function editorScreen(root, id, tab = 'edit') {
         h('span', { style: `--b:${th.bg};--p:${patternCss(pt, th.color)}` }), t('pat_' + pt))));
       const color = (k, label) => h('div.cf', h('span.flabel', label), colorPop(label, th[k], (v) => { th[k] = v; saveTheme(); }, { list: [...new Set(PALETTES.map((p) => p[k === 'color' ? 0 : k === 'bg' ? 1 : 2]))] }));
       put(box,
-        group(t('occasion'), h('div.orow.kwrap', kinds), h('small.muted.kh', t('occasion_t'))),
+        group(t('occasion'), h('div.orow.lookrow', kinds, h('small.muted', t('occasion_t')))),
         group(t('styles'), h('div.orow.lookrow', h('small.muted', t('styles_t')), styles)),
         h('div', { 'data-k': 'cover' }, group(t('cover'), cover, coverY, row(t('cover'), t('cover_t'), h('div.prow', btn(t(th.cover ? 'replace_image' : 'choose_image'), { icon: 'image-plus', size: 'sm', onclick: () => mediaDialog({ image: { onFiles: async ([f]) => { th.cover = await shrinkImage(f); saveTheme(); draw(); } } }) }),
           th.cover ? btn(t('remove'), { size: 'sm', appearance: 'ghost', onclick: () => { th.cover = ''; saveTheme(); draw(); } }) : null)))),
@@ -373,8 +383,10 @@ export async function editorScreen(root, id, tab = 'edit') {
       st.bring ? h('div.osec', h('h3', t('items')), h('div.stack', items.map((it, i) => h('div.eitem', h('div.grow.stack', h('div.prow', h('div.grow', text(null, it.label, (v) => { it.label = v; saveItems(); }, { max: 200, ph: t('item_ph'), size: 'sm' })),
           num(null, it.qty, (v) => { it.qty = Math.max(1, Math.round(v)); saveItems(); }, { min: 1, max: 999, 'aria-label': t('item_qty'), style: 'max-width:7.5rem' })),
         text(null, it.link, (v) => { it.link = v; saveItems(); }, { max: 500, ph: t('item_link_ph'), size: 'sm' })),
-        h('div.stack0', i > 0 ? iconBtn('arrow-up', t('move_up'), () => { items.splice(i - 1, 0, items.splice(i, 1)[0]); saveItems(); draw(); }) : null,
-          iconBtn('trash', t('remove'), () => { items.splice(i, 1); saveItems(); draw(); })))),
+        // what can be done to a thing of the list: one ⋮, not a row of bare icons
+        dropBtn('ellipsis-vertical', t('more'), () => [i > 0 ? ['arrow-up', t('move_up'), () => { items.splice(i - 1, 0, items.splice(i, 1)[0]); saveItems(); draw(); }] : null,
+          i < items.length - 1 ? ['arrow-down', t('move_down'), () => { items.splice(i + 1, 0, items.splice(i, 1)[0]); saveItems(); draw(); }] : null,
+          i > 0 || i < items.length - 1 ? '-' : null, ['trash', t('remove'), () => { items.splice(i, 1); saveItems(); draw(); }, { danger: true }]], { caret: false, placement: 'bottom-end' }))),
       items.length < 100 ? btn(t('add_item'), { icon: 'plus', size: 'sm', appearance: 'outline', onclick: () => { items.push({ label: '', qty: 1, link: '' }); draw(); } }) : null)) : null);
     draw();
     return box;
@@ -385,14 +397,13 @@ export async function editorScreen(root, id, tab = 'edit') {
   const TABS = [['event', 'calendar-heart', 'p_event', eventTab], ['look', 'palette', 'p_look', lookTab], ['answers', 'user-check', 'p_answers', answersTab], ['bring', 'gift', 'p_bring', bringTab]];
   function drawRail() {
     queueMicrotask(() => window.SavOffice?.railMore?.(rail));
-    put(rail, TABS.map(([k, ic, l]) => h('sav-bottom-nav-item', { label: t(l), icon: ic, value: k, badge: k === 'answers' && E.settings.questions.length ? E.settings.questions.length : null, current: mode === 'edit' && panelTab === k })));
+    put(rail, TABS.map(([k, ic, l]) => h('sav-bottom-nav-item', { label: t(k === 'bring' ? 'p_bring_rail' : l), title: t(l), icon: ic, value: k, badge: k === 'answers' && E.settings.questions.length ? E.settings.questions.length : null, current: mode === 'edit' && panelTab === k })));
   }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); if (mode !== 'edit') { show('edit'); setTab(e.detail.value, true); } else setTab(e.detail.value); });
   function setTab(name, force) { panelTab = force ? name : panelTab === name ? '' : name; drawSide(); }
   function drawSide() {
     frame.classList.toggle('has-panel', mode === 'edit' && !!panelTab);
     drawRail();
-    titleField = null;
     if (mode !== 'edit' || !panelTab) return put(panel);
     const [, , l, make] = TABS.find((x) => x[0] === panelTab);
     put(panel, h('div.phead', h('h2', t(l)), iconBtn('x', t('close'), () => setTab(panelTab))), h('div.pbody', make()));
@@ -411,7 +422,7 @@ export async function editorScreen(root, id, tab = 'edit') {
       if (gone) return;
       const gbox = h('div.eguests');
       put(center, gbox);
-      leaveGuests = await guestsView(gbox, E, { refreshHead, shareDialog: () => shareDialog(E) });
+      leaveGuests = await guestsView(gbox, E, { refreshHead, shareDialog: () => share(), back: () => show('edit'), panel: (k) => { show('edit'); setTab(k, true); } });
       document.title = t('tab_guests') + ' – ' + (E.title || t('untitled'));
       return;
     }
@@ -419,7 +430,7 @@ export async function editorScreen(root, id, tab = 'edit') {
     paintPreview();
     document.title = (E.title || t('untitled')) + ' – SavInvites';
   }
-  commands([t('tab_edit'), [[E.status === 'draft' ? 'send' : 'user-plus', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : shareDialog(E))], ['eye', t('preview'), openPreview], ['users', t('tab_guests'), () => show('guests')],
+  commands([t('tab_edit'), [[E.status === 'draft' ? 'send' : 'user-plus', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : share())], ['eye', t('preview'), openPreview], ['users', t('tab_guests'), () => show('guests')],
     ...TABS.map(([k, ic, l]) => [ic, t(l), () => { show('edit'); setTab(k, true); }]), ['panel-left', t('parts_panel'), () => toggleLeft()]]],
     // what ⋮ does, as in SavForms
     [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ...moreList().filter((x) => Array.isArray(x) && x[0] !== 'eye').map(([ic, l, fn]) => [ic, l, fn]), BARS && !mobile() ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['arrow-left', t('back_invites'), '#/']].filter(Boolean)]);

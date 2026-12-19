@@ -90,17 +90,31 @@ export function newEvent(want) {
   const cards = {};
   const mark = () => Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === pick));
   const kindTile = ([k, ic, look]) => (cards[k] = tile(t('k_' + k), () => { pick = k; mark(); }, { class: 'qt mtile', style: `--c:${look.color};--b:${look.bg}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('k_' + k)), h('small.muted', t('k_' + k + '_t')))));
-  // the occasions in their groups, each with its title
-  const grid = h('div.mpick', GROUPS.map(([g, ks]) => [h('h4.mgroup', t('kg_' + g)), ...ks.map((k) => kindTile(KINDS.find((x) => x[0] === k)))]).flat());
+  // the occasions in their groups, each with its title; a search and the groups as chips (as «All templates» of SavDocuments)
+  KINDS.forEach(kindTile);
+  const grid = h('div.mpick');
+  let cat = 'all', qq = '';
+  const fill = () => {
+    const has = (k) => !qq || (t('k_' + k) + ' ' + t('k_' + k + '_t')).toLowerCase().includes(qq);
+    const parts = GROUPS.filter(([g]) => cat === 'all' || g === cat).map(([g, ks]) => [g, ks.filter(has)]).filter(([, ks]) => ks.length);
+    put(grid, parts.length ? parts.map(([g, ks]) => [h('h4.mgroup', t('kg_' + g)), ...ks.map((k) => cards[k])]).flat() : h('p.muted.mnone', t('nothing_found')));
+  };
+  const find = h('sav-input', { type: 'search', size: 'sm', clearable: true, placeholder: t('search_occasions'), 'aria-label': t('search_occasions') }, icon('search', { slot: 'prefix' }));
+  find.addEventListener('keydown', (e) => e.stopPropagation());
+  find.addEventListener('input', () => { qq = find.value.trim().toLowerCase(); fill(); });
+  find.addEventListener('sav-clear', () => { qq = ''; fill(); });
+  const chips = h('sav-chip-group', { 'aria-label': t('occasion'), required: true, value: 'all' }, h('sav-chip', { value: 'all', selected: true }, t('all_kinds')), GROUPS.map(([g]) => h('sav-chip', { value: g }, t('kg_' + g))));
+  chips.addEventListener('change', (e) => { cat = e.detail?.value || chips.value || 'all'; fill(); });
+  fill();
   mark();
-  const d = dialog({ title: t('new_invite'), width: '50rem', body: h('div.form', note, name, h('div', h('span.flabel', t('occasion')), grid), findDate), actions: [{ label: t('cancel') }, { label: t('create'), icon: 'plus', primary: true, run: () => createEvent(pick, { ...(from || {}), title: name.value.trim() }) }] });
+  const d = dialog({ title: t('new_invite'), width: '50rem', body: h('div.form', note, name, h('div.mfind', h('span.flabel', t('occasion')), find, chips, grid), findDate), actions: [{ label: t('cancel') }, { label: t('create'), icon: 'plus', primary: true, run: () => createEvent(pick, { ...(from || {}), title: name.value.trim() }) }] });
   grid.addEventListener('dblclick', () => d.primary?.click());
 }
 
 /** The sections of the home, in their own order (v: the address, #/<v>), as in SavDocuments and SavSchedules; Recent is
  *  not pinned at first (SavOffice.home). Occasions is the page of every occasion to start from (the templates of the others). */
 export const sections = () => [['all', '', 'your_invites', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['upcoming', 'upcoming', 'f_upcoming', 'calendar-heart'], ['drafts', 'drafts', 'f_drafts', 'pencil'], ['past', 'past', 'f_past', 'history'],
-  ['starred', 'starred', 'f_starred', 'star'], ['occasions', 'occasions', 'occasions', 'party-popper'], ['archived', 'archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash', 'trash']]
+  ['starred', 'starred', 'f_starred', 'star'], ['archived', 'archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash', 'trash']]
   .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
 /** The section of an address (#/<v>): '' or an unknown one is "Your invitations". */
 export const sectionOf = (v) => sections().find((s) => s.v === v)?.id || 'all';
@@ -117,6 +131,8 @@ export function thumb(e) {
 const EMPTY = { trash: ['trash', 'e_trash'], recent: ['clock', 'e_recent'], upcoming: ['calendar-heart', 'e_upcoming'], drafts: ['pencil', 'e_drafts'], past: ['history', 'e_past'], starred: ['star', 'e_starred'], archived: ['archive', 'e_archived'] };
 
 export function homeScreen(root, wantNew = false, view = '') {
+  // «All occasions» is the window of New (as «All templates» in the other apps): its old page opens it on the home
+  if (view === 'occasions') { history.replaceState(null, '', '#/'); view = ''; wantNew = true; }
   let filter = sectionOf(view), query = '';
   const mode = () => (prefs().view === 'list' ? 'list' : 'grid');
   const goSec = (id) => go('#/' + (sections().find((s) => s.id === id)?.v ?? ''));
@@ -136,33 +152,29 @@ export function homeScreen(root, wantNew = false, view = '') {
   // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists)
   const LS = window.SavOffice?.lists?.('savinvites', () => { if (main.isConnected) draw(); });
 
+  // a card as in SavDocuments and SavSplits (tile): the picture edge to edge on top, then the title and one line under it
+  // (the day, and who comes), the star and ⋮; the whole card opens the invitation
+  const inMenu = (x) => !!x.target.closest?.('sav-dropdown, .starb');
   const card = (e) => {
     // in the trash: no link (its page is gone for the guests too), only Restore and Delete forever
-    if (e.deleted) return h('sav-card.card.invc.away', { style: `--c:${e.color}`, 'data-id': e.id }, h('a.cthumb', { href: '#/trash', 'aria-label': e.title || t('untitled'), onclick: (x) => { x.preventDefault(); askRestore(e, draw); } }, thumb(e)),
-      h('div.cinfo', h('div', h('b', e.title || t('untitled')), h('small', dayLine(e)), h('small.ccount', t('trashed_on', { d: when(e.deleted) }))),
+    if (e.deleted) return tile(e.title || t('untitled'), (x) => { if (!inMenu(x)) askRestore(e, draw); }, { class: 'card invc away', style: `--c:${e.color}`, 'data-id': e.id },
+      h('div.cthumb', thumb(e)), h('div.cinfo', h('div', h('b', e.title || t('untitled')), h('small', dayLine(e) + ' · ' + t('trashed_on', { d: when(e.deleted) }))),
         dropBtn('ellipsis-vertical', t('more'), trashMenu(e, draw), { caret: false, placement: 'bottom-end' })));
     const star = h('sav-favourite-button.starb' + (e.starred ? '.on' : ''), { icon: 'star', pressed: e.starred || null, label: t(e.starred ? 'unstar' : 'star'), appearance: 'ghost', size: 'sm' });
     star.addEventListener('click', (x) => x.stopPropagation());
     star.addEventListener('change', async (x) => { const on = !!x.detail?.pressed; star.classList.toggle('on', on); try { keep((await api('inv.save', { id: e.id, starred: on })).event); } catch (err) { star.toggleAttribute('pressed', !on); star.classList.toggle('on', !on); fail(err); } setTimeout(draw, 300); });
     const c = e.counts;
-    return h('sav-card.card.invc' + (e.archived ? '.away' : ''), { style: `--c:${e.color}`, 'data-id': e.id },
-      h('a.cthumb', { href: (e.status === 'draft' ? '#/e/' : '#/g/') + e.id, 'aria-label': e.title || t('untitled') }, thumb(e),
-        h('div.cbadges', stateBadge(e), e.new ? h('sav-badge', { variant: 'primary', appearance: 'solid', pill: true }, t('new_n', { n: e.new })) : null)),
-      h('div.cinfo', h('div', h('b', e.title || t('untitled')), h('small', dayLine(e)), h('small.ccount', e.status === 'draft' ? t('draft_hint') : t('counts_line', { y: c.heads, m: c.maybe }) + (c.wait ? ' · ' + t('wait_n', { n: c.wait }) : ''))),
+    // the day is on the picture: under the title the time and who comes (a draft: its day, or that it has none yet)
+    const line = e.status === 'draft' || !e.starts ? dayLine(e) : [clock(e.starts, e.tz), t('counts_line', { y: c.heads, m: c.maybe }) + (c.wait ? ' · ' + t('wait_n', { n: c.wait }) : '')].join(' · ');
+    return tile(e.title || t('untitled'), (x) => { if (!inMenu(x)) go((e.status === 'draft' ? '#/e/' : '#/g/') + e.id); }, { class: 'card invc' + (e.archived ? ' away' : ''), style: `--c:${e.color}`, 'data-id': e.id },
+      h('div.cthumb', thumb(e), h('div.cbadges', stateBadge(e), e.new ? h('sav-badge', { variant: 'primary', appearance: 'solid', pill: true }, t('new_n', { n: e.new })) : null)),
+      h('div.cinfo', h('div', h('b', e.title || t('untitled')), h('small', line)),
         star, dropBtn('ellipsis-vertical', t('more'), () => (LS ? LS.into(eventMenu(e, draw)(), e.id, e.title || t('untitled')) : eventMenu(e, draw)()), { caret: false, placement: 'bottom-end' })));
   };
 
   const kindTile = ([k, ic, look]) => tile(t('k_' + k), () => createEvent(k).catch(fail), { class: 'qt mtile', style: `--c:${look.color};--b:${look.bg}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('k_' + k)), h('small.muted', t('k_' + k + '_t'))));
-  const quick = () => h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_new')), btn(t('all_occasions'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => goSec('occasions') })),
+  const quick = () => h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_new')), btn(t('all_occasions'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => newEvent() })),
     h('div.qrow.mrow', KINDS.slice(0, mobile() ? 4 : 6).map(kindTile)));
-  /** Occasions: every occasion in its group, as the templates of SavDocuments; a click starts an invitation of that kind. */
-  const occasions = () => {
-    const qq = query.toLowerCase(), has = (k) => !qq || (t('k_' + k) + ' ' + t('k_' + k + '_t')).toLowerCase().includes(qq);
-    const parts = GROUPS.map(([g, ks]) => [g, ks.filter(has)]).filter(([, ks]) => ks.length)
-      .map(([g, ks]) => h('section.ogroup', h('h2', t('kg_' + g)), h('div.mpage', ks.map((k) => kindTile(KINDS.find((x) => x[0] === k))))));
-    return parts.length ? parts : empty('search', t('nothing_found'), '');
-  };
-
   function drawSide() {
     const live = S.events.filter((e) => !e.deleted);
     const count = { trash: S.events.length - live.length, drafts: live.filter((e) => e.status === 'draft' && !e.archived).length, starred: live.filter((e) => e.starred && !e.archived).length, archived: live.filter((e) => e.archived).length };
@@ -201,14 +213,13 @@ export function homeScreen(root, wantNew = false, view = '') {
     if (LS) list = LS.pick(list, !['starred', 'archived', 'trash'].includes(filter));
     const sorter = dropDown(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), Object.keys(sorts).map((k) => ['', t('sort_' + k), () => setPrefs({ sort: k }).then(draw).catch(fail), { check: sort === k }]), { placement: 'bottom-end' });
     const viewBtn = iconBtn(mode() === 'grid' ? 'list' : 'layout-grid', t(mode() === 'grid' ? 'as_list' : 'as_grid'), () => setPrefs({ view: mode() === 'grid' ? 'list' : 'grid' }).then(draw).catch(fail));
-    const occ = filter === 'occasions';
-    const head = h('div.hhead', h('h1', LS?.title() && !occ ? LS.title() : query ? t('results_for', { q: query }) : V[filter][0]), h('div.spacer'), occ ? null : [LS?.button(), recent ? null : sorter, viewBtn],
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : query ? t('results_for', { q: query }) : V[filter][0]), h('div.spacer'), [LS?.button(), recent ? null : sorter, viewBtn],
       trash ? (list.length ? btn(t('empty_trash'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: emptyTrash }) : null)
-      : occ ? btn(t('new_l'), { size: 'sm', icon: 'plus', appearance: 'outline', variant: 'neutral', onclick: () => newEvent() }) : btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
+      : btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
     const none = query ? empty('search', t('nothing_found'), '') : !live.length && !trash ? empty('party-popper', t('no_invites'), t('no_invites_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newEvent() }))
       : EMPTY[filter] ? empty(EMPTY[filter][0], t(EMPTY[filter][1]), t(EMPTY[filter][1] + '_t')) : empty('search', t('nothing_found'), '');
-    put(listBox, occ ? occasions() : list.length ? h('div.' + (mode() === 'grid' ? 'grid' : 'rows'), list.map(card)) : none);
-    commands([t('new_l'), [['plus', t('new_invite'), () => newEvent()], ...KINDS.map(([k, ic]) => [ic, t('k_' + k), () => createEvent(k).catch(fail), null, t('k_' + k + '_t')]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
+    put(listBox, list.length ? h('div.' + (mode() === 'grid' ? 'grid' : 'rows'), list.map(card)) : none);
+    commands([t('new_l'), [['plus', t('new_invite'), () => newEvent()], ['party-popper', t('all_occasions'), () => newEvent()], ...KINDS.map(([k, ic]) => [ic, t('k_' + k), () => createEvent(k).catch(fail), null, t('k_' + k + '_t')]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
       [t('home'), defs.map((d) => [d.icon, d.label, '#/' + d.v])],
       [t('recent'), (LS ? LS.out(live) : live).filter((e) => !e.archived).slice(0, 80).map((e) => [kindIcon(e.kind), e.title || t('untitled'), (e.status === 'draft' ? '#/e/' : '#/g/') + e.id, null, dayLine(e)])]);
     const home = filter === 'all' && !query && !LS?.only();
