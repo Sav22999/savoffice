@@ -12,6 +12,8 @@ keywords: open, import, Excel, xlsx, xls, xlsm, LibreOffice, ods, CSV, TSV, txt,
 2. Choose the file from the device: **.xlsx**, **.xlsm**, **.xls** (Excel), **.ods** (LibreOffice, Collabora), **.csv**, **.tsv**, **.txt**, or **.savspr** (downloaded from SavSpreadsheets).
 3. It opens as a new spreadsheet, with the name of the file. The original file does not change.
 
+![A file dragged onto the home](img:savspreadsheets/drop-file "Drop the file to open it, with the kinds of file SavSpreadsheets opens")
+
 You can also drag a file onto the grid of an open spreadsheet: it becomes a new spreadsheet. A file opened from SavDrive opens here the same way, and with the [installed app](help:savoffice/install-app) you can open spreadsheets from the files of the device.
 
 The file is read in your browser; the limit is 60 MB.

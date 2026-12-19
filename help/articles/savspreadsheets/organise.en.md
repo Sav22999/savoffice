@@ -8,6 +8,8 @@ keywords: folders, rename, copy, duplicate, starred, favourites, move, trash, re
 
 Everything is done from [the home](help:savspreadsheets/home-screen), with the [[more]] menu of a card (on a phone: long press on the card).
 
+![The menu of a spreadsheet](img:savspreadsheets/card-menu "The ⋮ menu of a card of the home: rename, copy, move, star, hide, trash")
+
 ## Rename and copy
 
 - [[rename]]: also inside the spreadsheet, by pressing the title at the top.

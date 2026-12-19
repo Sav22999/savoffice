@@ -16,3 +16,8 @@
 - new-dialog: The New spreadsheet window: New on the home (asked by templates)
 - header-menu: The menu of the right click on a column header (insert, delete, hide, width, freeze) (asked by rows-columns)
 - shortcuts: The Keyboard shortcuts window of the editor: ⋮ › Keyboard shortcuts (asked by keyboard-shortcuts)
+- The Number format menu: Select some amounts and press # ▾ in the toolbar (asked by number-formats)
+- The Workbook settings window: ⋮ › Workbook settings in a spreadsheet (asked by number-formats)
+- The menu of a spreadsheet: The ⋮ menu of a card on the home, with the folders in the side menu (asked by organise)
+- A file dragged onto the home: Drag a file from the device over the home: the veil with the kinds of file (asked by open-files)
+- A spreadsheet without an account: Signed out, Use it without an account › Open a file with a CSV (asked by offline-guest)

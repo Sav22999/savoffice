@@ -8,6 +8,8 @@ keywords: cartelle, rinomina, copia, duplica, preferiti, stella, sposta, cestino
 
 Tutto si fa dalla [home](help:savspreadsheets/home-screen), con il menu [[more]] di una scheda (su telefono: pressione lunga sulla scheda).
 
+![Il menu di un foglio di calcolo](img:savspreadsheets/card-menu "Il menu ⋮ di una scheda della home: rinomina, copia, sposta, preferiti, nascondi, cestino")
+
 ## Rinominare e copiare
 
 - [[rename]]: anche dentro il foglio, premendo il titolo in alto.

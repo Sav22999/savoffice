@@ -32,3 +32,5 @@ Puoi aprire o compilare un foglio di calcolo anche senza account:
 Niente viene salvato da solo: il foglio di calcolo vive solo finché la sua pagina è aperta. Ricaricando la pagina sparisce (**Quel foglio di calcolo da ospite non c’è più**). Commenti, note, condivisione e versioni servono un account.
 
 **Salva nel mio account**, in alto, chiede di accedere o di creare un account gratuito: il foglio di calcolo che hai aperto viene con te.
+
+![Un foglio di calcolo senza account](img:savspreadsheets/guest-sheet "Un file CSV aperto come ospite: «Ospite: non salvato», Salva nel mio account e Scarica in alto")

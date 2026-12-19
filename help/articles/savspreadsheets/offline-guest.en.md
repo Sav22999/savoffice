@@ -32,3 +32,5 @@ You can open or fill in a spreadsheet without an account too:
 Nothing is saved by itself: the spreadsheet lives only while its page is open. Reloading the page makes it disappear (**That guest spreadsheet is no longer here**). Comments, notes, sharing and versions need an account.
 
 **Save to my account**, at the top, asks you to sign in or create a free account: the spreadsheet you have open comes with you.
+
+![A spreadsheet without an account](img:savspreadsheets/guest-sheet "A CSV file opened as a guest: “Guest: not saved”, Save to my account and Download at the top")

@@ -12,6 +12,8 @@ keywords: apri, importa, Excel, xlsx, xls, xlsm, LibreOffice, ods, CSV, TSV, txt
 2. Scegli il file dal dispositivo: **.xlsx**, **.xlsm**, **.xls** (Excel), **.ods** (LibreOffice, Collabora), **.csv**, **.tsv**, **.txt**, o **.savspr** (scaricato da SavSpreadsheets).
 3. Si apre come un nuovo foglio di calcolo, con il nome del file. Il file originale non cambia.
 
+![Un file trascinato sulla home](img:savspreadsheets/drop-file "Rilascia il file per aprirlo, con i tipi di file che SavSpreadsheets apre")
+
 Puoi anche trascinare un file sulla griglia di un foglio di calcolo aperto: diventa un nuovo foglio di calcolo. Un file aperto da SavDrive si apre qui allo stesso modo, e con l’[app installata](help:savoffice/install-app) puoi aprire i fogli di calcolo dai file del dispositivo.
 
 Il file viene letto nel tuo browser; il limite è 60 MB.

@@ -17,6 +17,8 @@ Il formato decide come una cella *mostra* il suo valore: `1234,5` può apparire 
 - [[icon:decimals-arrow-left|Meno decimali]] e [[icon:decimals-arrow-right|Più decimali]].
 - [[icon:hash|Formato numero]] ▾: tutti i formati pronti, ognuno con un esempio.
 
+![Il menu Formato numero](img:savspreadsheets/number-format-menu "I formati pronti, ognuno con un esempio, e Formato personalizzato…")
+
 ## I formati pronti
 
 | Formato | Esempio |
@@ -61,6 +63,8 @@ Ogni foglio di calcolo ha le sue **Impostazioni della cartella**: [[menu:⋮ > I
 - **Numeri e date mostrati in**: italiano (1.234,5), inglese britannico o americano (1,234.5), francese, tedesco, spagnolo, portoghese, olandese. Cambia il separatore dei decimali e i nomi di mesi e giorni. Un **Esempio** mostra come appariranno.
 - **Valuta**: EUR, USD, GBP, CHF, JPY, CNY, INR, BRL, SEK, PLN.
 - **Carattere** e **Dimensione** di partenza del testo.
+
+![La finestra Impostazioni della cartella](img:savspreadsheets/workbook-settings "La lingua di numeri e date con un esempio, la valuta, carattere e dimensione")
 
 > [!note]
 > Quello che scrivi nelle celle resta sempre inglese standard: `1234.5`, `31/12/2026`, `TRUE`, `=SUM(A1:A9)`. Le impostazioni cambiano solo quello che le celle mostrano.

@@ -17,6 +17,8 @@ The format decides how a cell *shows* its value: `1234.5` can appear as `1,234.5
 - [[icon:decimals-arrow-left|Fewer decimals]] and [[icon:decimals-arrow-right|More decimals]].
 - [[icon:hash|Number format]] ▾: all the ready formats, each with an example.
 
+![The Number format menu](img:savspreadsheets/number-format-menu "The ready formats, each with an example, and Custom format…")
+
 ## The ready formats
 
 | Format | Example |
@@ -61,6 +63,8 @@ Each spreadsheet has its own **Workbook settings**: [[menu:⋮ > Workbook settin
 - **Numbers and dates shown in**: Italian (1.234,5), UK or US English (1,234.5), French, German, Spanish, Portuguese, Dutch. It changes the decimal separator and the names of months and days. An **Example:** shows how they will look.
 - **Currency**: EUR, USD, GBP, CHF, JPY, CNY, INR, BRL, SEK, PLN.
 - The starting **Typeface** and **Size** of the text.
+
+![The Workbook settings window](img:savspreadsheets/workbook-settings "The language of numbers and dates with an example, the currency, typeface and size")
 
 > [!note]
 > What you type in the cells is always standard English: `1234.5`, `31/12/2026`, `TRUE`, `=SUM(A1:A9)`. These settings change only what the cells show.
