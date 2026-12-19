@@ -3,7 +3,7 @@ title: Gestire i messaggi
 summary: Scegliere più messaggi, segnarli come letti o non letti, aggiungerli ai preferiti, archiviarli, eliminarli e recuperarli dal cestino.
 category: organise
 order: 20
-keywords: selezionare, scegliere più messaggi, letto, non letto, stella, preferiti, archiviare, eliminare, cestino, recuperare, ripristinare
+keywords: selezionare, scegliere più messaggi, letto, non letto, stella, preferiti, archiviare, eliminare, cestino, svuota il cestino, recuperare, ripristinare
 ---
 
 ## Scegliere più messaggi
@@ -41,6 +41,7 @@ La stella è quella della tua casella: in Gmail corrisponde ai messaggi «Specia
 
 - [[to-trash]] (o [[key:Delete]]) sposta il messaggio nel **Cestino**. Compare **n spostati nel cestino**.
 - Nel **Cestino** lo stesso pulsante diventa [[delete-forever]]: il messaggio sparisce dal server, senza ritorno.
+- [[empty-trash]], nella barra in cima all’elenco del **Cestino**, elimina per sempre tutti i messaggi che contiene, dopo la conferma. Con **Tutti gli indirizzi** svuota il cestino di ogni casella.
 
 Per recuperare un messaggio dal **Cestino**, aprilo (o sceglilo) e usa [[move]] per rimetterlo, per esempio, in **Posta in arrivo**.
 

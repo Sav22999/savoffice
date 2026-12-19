@@ -7,7 +7,7 @@
  *             auth.reset, auth.profile, auth.export, auth.delete
  * Vault:      ml.state, ml.unlock, ml.vault.link, ml.lock, ml.reset, ml.devices, ml.device.remove, ml.device.keep, ml.prefs
  * Mailboxes:  ml.presets, ml.discover, ml.account.test, ml.account.add, ml.account.update, ml.account.remove, ml.oauth.start, ml.oauth.callback
- * Mail:       ml.icon (the icon of a sender's domain), ml.folders, ml.list, ml.msg, ml.att, ml.flag, ml.move, ml.delete, ml.send, ml.draft
+ * Mail:       ml.icon (the icon of a sender's domain), ml.folders, ml.list, ml.msg, ml.att, ml.flag, ml.move, ml.delete, ml.empty, ml.send, ml.draft
  *
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in). Mail calls also need this browser to
  * open the vault (its device cookie): otherwise vault_locked (423) or vault_empty (409).
@@ -793,6 +793,25 @@ switch ($r) {
         else $im->move($set, $trash);
         $im->logout();
         send_json(['ok' => true, 'forever' => !$trash || $trash === $f || !empty($b['forever'])]);
+
+    case 'ml.empty':
+        // Empty the trash / Delete all spam: every message of that one folder, gone for good. Only the Trash or the Spam
+        // of the address (found by their role, never a folder named by the request), so no other folder can be emptied here
+        $u = writer();
+        $b = body();
+        $role = (string)($b['role'] ?? '');
+        if (!in_array($role, ['trash', 'junk'], true)) fail('bad_request', 422);
+        [$vk, $a] = mailbox($u, s($b, 'a', 16));
+        $im = ml_imap($u, $vk, $a);
+        $before = $a['special'] ?? [];
+        $box = $a['special'][$role] ?? null; // never created here: no trash, nothing to empty
+        if (!$box) { $a['special'] = ml_folders($im)['special']; $box = $a['special'][$role] ?? null; }
+        keep_special($u, $vk, ['special' => $before] + $a, $a['special'] ?? []);
+        if (!$box) { $im->logout(); send_json(['ok' => true, 'n' => 0]); }
+        $n = (int)$im->select($box)['exists'];
+        if ($n > 0) $im->expunge('1:*');
+        $im->logout();
+        send_json(['ok' => true, 'n' => $n]);
 
     case 'ml.send':
         $u = writer();

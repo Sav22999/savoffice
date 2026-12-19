@@ -3,7 +3,7 @@ title: Spam
 summary: Move a message to Spam, check the Spam folder, get back a message that ended up there by mistake and unsubscribe from lists.
 category: organise
 order: 30
-keywords: spam, junk mail, junk, phishing, newsletter, unsubscribe, spam filter
+keywords: spam, junk mail, junk, phishing, newsletter, unsubscribe, spam filter, delete all spam
 ---
 
 ## Mark a message as spam
@@ -20,6 +20,10 @@ Each address has its own **Spam** folder in the menu on the left (and **Spam** u
 ![The Spam folder](shot:savmail/d1.jpg "Spam in the menu, with the number of unread messages")
 
 What ends up in spam when it arrives is decided by your provider’s filter: SavMail shows what the provider put there.
+
+## Delete all spam
+
+In the bar at the top of the **Spam** list, [[icon:trash-2|Delete all spam]] deletes every message in it from the server for good, after you confirm. With **All addresses** it empties the spam of every mailbox. Check first that nothing you want is in there: there is no way back.
 
 ## A message in spam by mistake
 

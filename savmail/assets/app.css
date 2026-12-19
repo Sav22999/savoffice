@@ -153,7 +153,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .mlist { display: flex; flex-direction: column; min-height: 0; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 16px 0 0 16px; border-right: 0; overflow: hidden; }
 .mlhead { border-bottom: 1px solid var(--sav-color-border); }
 .lbar { display: flex; align-items: center; gap: .6rem; padding: .55rem .7rem .55rem .9rem; min-height: 3.3rem; }
-.lttl { display: grid; min-width: 0; } .lttl h1 { font-size: 1.05rem; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lcount { font-size: .76rem; }
+.lttl { display: grid; min-width: 0; } .lcount { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lttl h1 { font-size: 1.05rem; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lcount { font-size: .76rem; }
 .bulk { display: flex; align-items: center; gap: .05rem; } .mail.selecting .lttl { display: none; }
 .lselc { display: none; min-width: 0; font-size: .95rem; white-space: nowrap; } .mail.selecting .lselc { display: block; } /* how many are chosen, in the place of the title */
 .mrows { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; outline: none; }
@@ -288,6 +288,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /*
 .abadge { flex: none; } .ahd .aerr { flex: none; color: var(--sav-color-danger, #b3261e); }
 .atree { margin: .1rem 0 0; } .atree::part(base) { padding: 0 .25rem; }
 @media (prefers-reduced-motion: reduce) { .achev { transition: none; } }
+.lempty { flex: none; } .mail.selecting .lempty { display: none; }
 .lrefresh, .lfilter { flex: none; } .mail.selecting .lrefresh, .mail.selecting .lbar > sav-dropdown:has(.lfilter) { display: none; }
 .lrefresh sav-icon { display: block; transform-origin: 50% 50%; }
 .lrefresh.spin { pointer-events: none; } .lrefresh.spin sav-icon { animation: lspin .8s linear infinite; color: var(--sav-color-primary); }

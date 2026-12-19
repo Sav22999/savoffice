@@ -1,7 +1,12 @@
 /** The version of SavMail (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.14';
+export const VERSION = '1.0.15';
 
 export const CHANGES = [
+  {
+    v: '1.0.15', date: '2026-12-19', items: [
+      ['Empty the trash and Delete all spam, in the bar of the Trash and of Spam, after a confirm', 'Svuota il cestino ed Elimina tutto lo spam, nella barra del Cestino e dello Spam, dopo una conferma'],
+    ],
+  },
   {
     v: '1.0.14', date: '2026-12-19', items: [
       ['The logo lines up with Write, times use the 24-hour clock, Move to the trash as in the other apps (Delete forever in the Trash), the number of chosen messages in the list bar, attachment icons show again, Settings open on Account, Start for free on the first page', 'Il logo è in linea con Scrivi, orari nel formato 24 ore, Sposta nel cestino come nelle altre app (Elimina per sempre nel Cestino), il numero di messaggi scelti nella barra dell\'elenco, tornano le icone degli allegati, le Impostazioni si aprono su Account, Inizia gratis nella prima pagina'],

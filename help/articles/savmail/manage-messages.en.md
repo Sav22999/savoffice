@@ -3,7 +3,7 @@ title: Manage your messages
 summary: Choose several messages, mark them as read or unread, star them, archive them, delete them and get them back from the trash.
 category: organise
 order: 20
-keywords: select, choose several messages, read, unread, star, flag, favourites, archive, delete, trash, recover, restore
+keywords: select, choose several messages, read, unread, star, flag, favourites, archive, delete, trash, empty the trash, recover, restore
 ---
 
 ## Choose several messages
@@ -41,6 +41,7 @@ The star is your mailbox’s own: in Gmail it matches the “Starred” messages
 
 - [[to-trash]] (or [[key:Delete]]) moves the message to the **Trash**. It says **n moved to the trash**.
 - In the **Trash** the same button becomes [[delete-forever]]: the message goes from the server, with no way back.
+- [[empty-trash]], in the bar at the top of the **Trash** list, deletes every message in it for good, after you confirm. With **All addresses** it empties the trash of every mailbox.
 
 To get a message back from the **Trash**, open (or choose) it and use [[move]] to put it back, for example, in **Inbox**.
 

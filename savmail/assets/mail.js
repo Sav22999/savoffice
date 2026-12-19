@@ -159,7 +159,8 @@ export async function mailScreen(root, path, compose) {
   else if (!root.contains(els?.list)) build(root);
   drawNav();
   setTitle();
-  if (!Object.keys(S.folders).length) loadFolders().then(() => { drawNav(); setTitle(); }).catch(fail);
+  // the folders come later on a page opened from its address: then the list says the folder's own name (Spam, not Junk)
+  if (!Object.keys(S.folders).length) loadFolders().then(() => { drawNav(); setTitle(); const t1 = els?.head.querySelector('.lttl h1'); if (t1) t1.textContent = viewName(); }).catch(fail);
   if (!same) {
     put(els.list, skeleton());
     els.head.replaceChildren(listHead());
@@ -274,7 +275,14 @@ function listHead() {
       labels.length ? '-' : null, labels.length ? { head: t('f_label') } : null, ...labels.map((f) => opt('label:' + f.raw, 'folder', f.name.split(f.delim || '/').join(' › ')))];
   }, { placement: 'bottom-end', label: t('filter') });
   els.filterBtn = fbtn;
-  return h('div.lbar', all, title, selc, h('div.spacer'), fdrop, again, bulk);
+  // the Trash and the Spam empty in one go (as «Empty the trash» in the other apps): a soft danger button, after a confirm
+  const role = M.view.kind === 'all' ? M.view.role : ['trash', 'junk'].find((r) => roleBox(acc(M.view.a), r) === M.view.f);
+  // a square, as the other buttons of this bar (with words it left no room for the folder's name and count): its name in the tip
+  const eLabel = t(role === 'trash' ? 'empty_trash' : 'empty_spam');
+  els.emptyBtn = role === 'trash' || role === 'junk' ? h('sav-button', { size: 'sm', icon: 'trash-2', square: true, label: eLabel, variant: 'danger', appearance: 'soft', onclick: () => emptyFolder(role).catch(fail) }) : null;
+  const emptyTip = els.emptyBtn ? h('sav-tooltip.lempty', { content: eLabel, placement: 'bottom', delay: 350, hidden: true }, els.emptyBtn) : null;
+  els.emptyTip = emptyTip;
+  return h('div.lbar', all, title, selc, h('div.spacer'), emptyTip, fdrop, again, bulk);
 }
 
 /** The star of a message (sav-favourite-button, as in the other apps): in its row and in the bar of the message open. */
@@ -382,11 +390,24 @@ function drawList() {
   if (!M.rows.length) put(els.list, empty(M.q ? 'search' : 'inbox', M.q ? t('nothing_found') : t('folder_empty'), M.q ? t('nothing_found_t', { q: M.q }) : ''));
   else put(els.list, M.rows.map(row), M.more ? h('div.mmore', btn(t('load_more'), { size: 'sm', appearance: 'ghost', onclick: () => more() })) : null, els.sentinel);
   if (!M.open) showReader();
+  if (els.emptyTip) els.emptyTip.hidden = !M.rows.length;
   if (els.lcount) els.lcount.textContent = [M.total === null ? t('results_more', { n: M.rows.length }) : M.total ? (M.q || M.filter ? t(M.total === 1 ? 'results_1' : 'results_n', { n: M.total }) : t(M.total === 1 ? 'messages_1' : 'messages_n', { n: M.total })) : '', M.filter ? filterName() : ''].filter(Boolean).join(' · ');
   paintFilter();
   markSel();
 }
 
+/** Empty the trash / Delete all spam: every message of that folder (of every address in the merged view), for good. */
+async function emptyFolder(role) {
+  const ids = M.view.kind === 'all' ? S.accounts.filter((a) => roleBox(a, role)).map((a) => a.id) : [M.view.a];
+  if (!ids.length || !await confirm(t(role === 'trash' ? 'empty_trash_q' : 'empty_spam_q'), t(role === 'trash' ? 'empty_trash_t' : 'empty_spam_t'), t(role === 'trash' ? 'empty_trash' : 'empty_spam'))) return;
+  let n = 0;
+  for (const a of ids) n += (await api('ml.empty', { a, role })).n || 0;
+  if (win) win.d.hide();
+  M.open = null; M.sel.clear();
+  toast(t('emptied_n', { n }), 'success');
+  await reload();
+  refreshCounts();
+}
 async function more() {
   if (M.loading || !M.more) return;
   try { await loadList(true); drawList(); } catch (e) { fail(e); }

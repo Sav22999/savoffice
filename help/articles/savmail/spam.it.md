@@ -3,7 +3,7 @@ title: Lo spam
 summary: Spostare un messaggio nello Spam, controllare la cartella Spam, tirare fuori un messaggio finito lì per sbaglio e annullare l’iscrizione alle liste.
 category: organise
 order: 30
-keywords: spam, posta indesiderata, junk, phishing, newsletter, annulla iscrizione, filtro antispam
+keywords: spam, posta indesiderata, junk, phishing, newsletter, annulla iscrizione, filtro antispam, elimina tutto lo spam
 ---
 
 ## Segnare un messaggio come spam
@@ -20,6 +20,10 @@ Ogni indirizzo ha la sua cartella **Spam** nel menu a sinistra (e **Spam** sotto
 ![La cartella Spam](shot:savmail/d1.jpg "Spam nel menu, con il numero dei messaggi da leggere")
 
 A decidere cosa finisce nello spam all’arrivo è il filtro del tuo provider: SavMail mostra quello che il provider ha messo lì.
+
+## Eliminare tutto lo spam
+
+Nella barra in cima all’elenco dello **Spam**, [[icon:trash-2|Elimina tutto lo spam]] elimina per sempre dal server tutti i messaggi che contiene, dopo la conferma. Con **Tutti gli indirizzi** svuota lo spam di ogni casella. Controlla prima che non ci sia niente che ti serve: non si torna indietro.
 
 ## Un messaggio finito nello spam per sbaglio
 
