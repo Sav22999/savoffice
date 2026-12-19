@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.42';
+export const VERSION = '1.1.43';
 
 export const CHANGES = [
+  {
+    v: '1.1.43', date: '2026-12-19', items: [
+      ['Credits of free pictures as a switch; the style list shows the longest names in full, as in SavDocuments', 'I crediti delle immagini libere con un interruttore; l\'elenco degli stili mostra per intero anche i nomi più lunghi, come in SavDocuments'],
+    ],
+  },
   {
     v: '1.1.42', date: '2026-12-19', items: [
       ['All templates opens the New book window; cards show only the star and ⋮; the ⋮ of a chapter opens again; Add buttons in the panels are soft; the e-book is downloaded from Download, at the top; field labels as in the rest of the suite; on phones the reader\'s highlights and search are in ⋮, so the title is not cut', 'Tutti i modelli apre la finestra Nuovo libro; le schede hanno solo la stella e ⋮; il ⋮ di un capitolo si apre di nuovo; i pulsanti Aggiungi nei pannelli sono tenui; l\'e-book si scarica da Scarica, in alto; etichette dei campi come nel resto della suite; sul telefono evidenziazioni e ricerca del lettore sono in ⋮, così il titolo non si taglia'],

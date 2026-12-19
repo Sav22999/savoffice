@@ -188,7 +188,7 @@ export function styleForm(s, up) {
 
 /** Search of free pictures: onpick(id of the picture, now in the document, title, credit). */
 function searchPictures(W, onpick) {
-  const q = h('sav-input', { placeholder: t('img_q'), type: 'search', size: 'sm', clearable: true, autofocus: true }, icon('search', { slot: 'prefix' })), res = h('div.imgs'), credit = h('sav-checkbox', { checked: true }, t('img_credit')), more = h('div');
+  const q = h('sav-input', { placeholder: t('img_q'), type: 'search', size: 'sm', clearable: true, autofocus: true }, icon('search', { slot: 'prefix' })), res = h('div.imgs'), credit = h('sav-switch', { checked: true, size: 'sm' }, t('img_credit')), more = h('div');
   let page = 1, busy = false;
   const find = async (next) => {
     if (busy || q.value.trim().length < 2) return;
