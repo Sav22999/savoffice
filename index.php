@@ -86,8 +86,9 @@ if ($help) {
     $hArt = $hApp !== '' && preg_match('/^[a-z0-9][a-z0-9-]{0,79}$/', (string)($_GET['art'] ?? '')) ? (string)$_GET['art'] : '';
     $hQ = trim(mb_substr((string)($_GET['q'] ?? ''), 0, 120));
     if ($hArt !== '') $hArticle = help_get($hApp, $hArt, $lang);
-    // the section of the administrators (help_apps() has it only for them): never kept by a cache, never in a search engine
-    if ($hApp === HELP_ADMIN) { header('Cache-Control: private, no-store'); header('X-Robots-Tag: noindex, nofollow'); }
+    // the section of the administrators and the apps in testing (help_apps() has them only for the administrators): never
+    // kept by a cache, never in a search engine
+    if (help_private($hApp)) { header('Cache-Control: private, no-store'); header('X-Robots-Tag: noindex, nofollow'); }
     if (($hArt !== '' && !$hArticle) || (($_GET['happ'] ?? '') !== '' && $hApp === '')) {
         http_response_code(404);
         $hArt = '';

@@ -49,7 +49,26 @@ function help_apps(bool $all = false): array
         $list = [HELP_SUITE => 'SavOffice'];
         foreach (SUITE_APPS as $a) $list[$a] = $names[$a] ?? 'Sav' . ucfirst(substr($a, 3));
     }
-    return $all || help_admin_ok() ? $list + [HELP_ADMIN => 'Admin'] : $list;
+    if (!$all && !help_admin_ok()) return $list;
+    $testing = [];
+    foreach (help_testing() as $a) $testing[$a] = 'Sav' . ucfirst(substr($a, 3));
+    return $list + $testing + [HELP_ADMIN => 'Admin'];
+}
+
+/**
+ * The apps still in testing (SavClasses…): in SUITE_COOKIE_ALSO, not yet in SUITE_APPS (../identity/suite.php). Only the
+ * administrators of the guide see their sections, with or without articles; for everyone else they do not exist.
+ */
+function help_testing(): array
+{
+    require_once dirname(HELP_DIR) . '/identity/suite.php';
+    return array_values(array_filter(SUITE_COOKIE_ALSO, fn($a) => preg_match('/^sav[a-z]+$/', $a) && !in_array($a, SUITE_APPS, true) && is_dir(dirname(HELP_DIR) . '/' . $a)));
+}
+
+/** Whether this section is only for the administrators: theirs, or an app in testing. */
+function help_private(string $app): bool
+{
+    return $app === HELP_ADMIN || in_array($app, help_testing(), true);
 }
 
 /** Whether who asks is an administrator of the guide (signed in to SavOffice): the section of the administrators is theirs. */
@@ -134,7 +153,7 @@ function help_all(bool $admin = false): array
             }
             if (!$all[$app]) unset($all[$app]);
         }
-        if (!help_admin_ok()) unset($all[HELP_ADMIN]); // the section of the administrators: theirs only
+        if (!help_admin_ok()) foreach (array_keys($all) as $app) if (help_private($app)) unset($all[$app]); // the administrators' section and the apps in testing: theirs only
     }
     return $cache[$admin] = $all;
 }

@@ -12,7 +12,13 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_co
 
 $keep = $q !== '' ? '?lang=' . $lang : '';
 $hk = fn(string $a = '', string $s = ''): string => help_url($a, $s) . $keep;
-$colour = fn(string $a): string => $a === HELP_SUITE ? '#6066ef' : ($apps[$a][0] ?? '#6066ef');
+/** The colour of an app; one in testing is not among the apps of the site yet: the colour of its manifest. */
+$colour = function (string $a) use ($apps): string {
+    if ($a === HELP_SUITE) return '#6066ef';
+    if (isset($apps[$a][0])) return $apps[$a][0];
+    $m = help_private($a) ? json_decode((string)@file_get_contents(dirname(__DIR__) . "/$a/manifest.webmanifest"), true) : null;
+    return is_array($m) && preg_match('/^#[0-9a-fA-F]{6}$/', (string)($m['theme_color'] ?? '')) ? $m['theme_color'] : '#6066ef';
+};
 $appIcon = fn(string $a, int $s = 40): string => '<img src="' . ($a === HELP_SUITE || $a === HELP_ADMIN ? '' : '/' . $a) . '/icons/favicon.svg" alt="" width="' . $s . '" height="' . $s . '">';
 // the name as the logos page writes it next to an icon: "Sav" regular, the rest in bold, joined (one element, so that a
 // component that spaces its children, like sav-breadcrumb-item, does not split it)
@@ -21,7 +27,10 @@ $appName = fn(string $a): string => $a === HELP_ADMIN ? '<span class="an"><b>' .
 $catName = fn(string $c): string => $h(HELP_CATEGORIES[$c][$it ? 1 : 0] ?? $c);
 $count = fn(string $a): int => count(help_all()[$a] ?? []);
 $tagline = fn(string $a): string => $a === HELP_SUITE ? $L('Account, installazione, impostazioni e tutto ciò che le app hanno in comune', 'Account, installing, settings and everything the apps share')
-    : ($a === HELP_ADMIN ? $L('Il portale di amministrazione: utenti, backup e guida. Lo vedono solo gli amministratori.', 'The admin portal: users, backups and the guide. Only the administrators see it.') : $h($projects[$a][$lang][0] ?? ''));
+    : ($a === HELP_ADMIN ? $L('Il portale di amministrazione: utenti, backup e guida. Lo vedono solo gli amministratori.', 'The admin portal: users, backups and the guide. Only the administrators see it.')
+    : (help_private($a) ? $L('App in test: la vedono solo gli amministratori.', 'App in testing: only the administrators see it.') : $h($projects[$a][$lang][0] ?? '')));
+/** The mark of an app in testing, next to its name. */
+$testing = fn(string $a): string => $a !== HELP_ADMIN && help_private($a) ? ' <sav-badge size="sm" appearance="soft" variant="warning">' . $L('In test', 'In testing') . '</sav-badge>' : '';
 /** The search box: the whole guide, or one app. */
 $searchBox = function (string $scope = '') use ($L, $h, $hQ, $lang, $q, $it, $projects): string {
     $ph = $scope === '' ? $L('Cerca nella guida: «condividere», «tema scuro», «esportare in PDF»…', 'Search the guide: “share”, “dark theme”, “export to PDF”…')
@@ -162,7 +171,7 @@ $home = [$L('Guida', 'Help'), $hk()];
 ?>
     <section class="wrap hhead happhead" style="--c:<?= $colour($hApp) ?>">
         <?= $crumbs([$home, [$appName($hApp), '']]) ?>
-        <div class="happtitle"><?= $appIcon($hApp, 64) ?><div><h1><?= $L('Guida di', 'Guide to') ?> <?= $appName($hApp) ?></h1><p><?= $tagline($hApp) ?></p></div></div>
+        <div class="happtitle"><?= $appIcon($hApp, 64) ?><div><h1><?= $L('Guida di', 'Guide to') ?> <?= $appName($hApp) ?><?= $testing($hApp) ?></h1><p><?= $tagline($hApp) ?></p></div></div>
         <?= $searchBox($hApp) ?>
         <?php if ($cats): ?><nav class="hcats" aria-label="<?= $L('Argomenti', 'Topics') ?>"><?php foreach ($cats as $c => $list): ?><a href="#<?= $c ?>"><?= help_svg(HELP_CATEGORIES[$c][2], 15) ?><?= $catName($c) ?> <small><?= count($list) ?></small></a><?php endforeach; ?></nav><?php endif; ?>
     </section>
@@ -179,6 +188,8 @@ $home = [$L('Guida', 'Help'), $hk()];
         <?php if ($hApp !== HELP_SUITE && isset($projects[$hApp])): ?>
         <p class="hfoot"><sav-button href="<?= $h($projects[$hApp]['url']) ?>" target="_blank"><sav-icon slot="prefix" name="external-link"></sav-icon><?= $L('Apri', 'Open') ?> <?= $h($projects[$hApp]['name']) ?></sav-button>
             <sav-button href="/apps/<?= $hApp ?>/<?= $keep ?>" appearance="outline" variant="neutral"><?= $L('Tutto su', 'All about') ?> <?= $h($projects[$hApp]['name']) ?></sav-button></p>
+        <?php elseif ($hApp !== HELP_ADMIN && help_private($hApp)): ?>
+        <p class="hfoot"><sav-button href="/<?= $hApp ?>/" target="_blank"><sav-icon slot="prefix" name="external-link"></sav-icon><?= $L('Apri', 'Open') ?> <?= $h(help_app_name($hApp)) ?></sav-button></p>
         <?php endif; ?>
     </section>
 
@@ -202,8 +213,8 @@ $home = [$L('Guida', 'Help'), $hk()];
         <ul class="happs">
             <?php foreach (help_apps() as $a => $_):
                 $n = $count($a);
-                if (!$n) continue; ?>
-                <li style="--c:<?= $colour($a) ?>"><a href="<?= $h($hk($a)) ?>"><?= $appIcon($a, 44) ?><span><b><?= $appName($a) ?></b><small><?= $tagline($a) ?></small><em><?= $n ?> <?= $n === 1 ? $L('articolo', 'article') : $L('articoli', 'articles') ?></em></span></a></li>
+                if (!$n && !help_private($a)) continue; // an app in testing shows even before its articles, to the administrators ?>
+                <li style="--c:<?= $colour($a) ?>"><a href="<?= $h($hk($a)) ?>"><?= $appIcon($a, 44) ?><span><b><?= $appName($a) ?><?= $testing($a) ?></b><small><?= $tagline($a) ?></small><em><?= $n ?> <?= $n === 1 ? $L('articolo', 'article') : $L('articoli', 'articles') ?></em></span></a></li>
             <?php endforeach; ?>
         </ul>
         <div class="hask">
