@@ -45,7 +45,7 @@ export async function guestsView(box, E, o = {}) {
     const brings = R.items.flatMap((i) => (i.by || []).filter((b) => b.guest === g.id).map((b) => (b.qty > 1 ? b.qty + ' × ' : '') + i.label));
     return h('li.grow', h('div.gmain', h('div.gname', h('b', g.name), g.answer !== 'no' && g.adults + g.kids ? h('span.gplus', '+' + (g.adults + g.kids)) : null, g.byHost ? h('small.muted', { title: t('by_host_t') }, icon('pencil')) : null),
       h('div.gmeta', answerBadge(g.answer), g.email ? h('small.muted', g.email) : null, h('small.muted', when(g.updated))),
-      g.answer !== 'no' && (g.adults || g.kids) ? h('small', [g.adults ? t('n_adults', { n: g.adults }) : '', g.kids ? t('n_kids', { n: g.kids }) : ''].filter(Boolean).join(' · ')) : null,
+      g.answer !== 'no' && (g.adults || g.kids) ? h('small', [g.adults ? t(g.adults === 1 ? 'one_adult' : 'n_adults', { n: g.adults }) : '', g.kids ? t(g.kids === 1 ? 'one_kid' : 'n_kids', { n: g.kids }) : ''].filter(Boolean).join(' · ')) : null,
       extra.length ? h('dl.gans', extra.map(([k, v]) => [h('dt', k), h('dd', v)])) : null,
       brings.length ? h('small.gbring', icon('gift'), ' ', brings.join(', ')) : null,
       g.note ? h('blockquote.gnote', g.note) : null),

@@ -1,7 +1,12 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.7.1';
+export const VERSION = '0.7.2';
 
 export const CHANGES = [
+  {
+    v: '0.7.2', date: '2026-12-19', items: [
+      ['The page of an invitation opens again for the guests when its board has a message (it showed «Something went wrong»); «With 1 more person» and «1 adult» in the singular', 'La pagina di un invito si apre di nuovo per gli ospiti quando la bacheca ha un messaggio (mostrava «Qualcosa è andato storto»); «Con un’altra persona» e «1 adulto» al singolare'],
+    ],
+  },
   {
     v: '0.7.1', date: '2026-12-19', items: [
       ['The label of the presentation page says In prova in Italian too', 'L’etichetta della pagina di presentazione dice In prova anche in italiano'],

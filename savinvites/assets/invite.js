@@ -116,8 +116,8 @@ export async function inviteScreen(root, id, linkToken = '') {
   page.append(top, main, h('footer.ifoot', h('span', t('made_with'), ' ', h('a', { href: './' }, 'SavInvites')), h('a', { href: 'privacy.html' }, 'Privacy'), h('a', { href: 'terms.html' }, t('terms_c')), h('span.muted', t('never_passwords'))));
   let stopAnim = () => {};
   // the celebration, at the moments the hosts chose (when it opens, when a guest says yes, both)
-  const when = E.theme?.animWhen || 'both';
-  const party = (at) => { if (when !== 'both' && when !== at) return; stopAnim(); stopAnim = celebrate(E.theme?.anim, E.theme?.color || '#c46778', animOpts(E.theme)); };
+  const partyWhen = E.theme?.animWhen || 'both'; // not «when»: that name is the date formatter of i18n.js, used by the board
+  const party = (at) => { if (partyWhen !== 'both' && partyWhen !== at) return; stopAnim(); stopAnim = celebrate(E.theme?.anim, E.theme?.color || '#c46778', animOpts(E.theme)); };
 
   // ---------------------------------------------------------------- the answer
   const rsvpBox = h('section.icard.irsvp', { id: 'rsvp' });
@@ -132,7 +132,7 @@ export async function inviteScreen(root, id, linkToken = '') {
     const withN = mine.adults + mine.kids;
     const link = shareLink(E.id) + inviteHash(E.id, token);
     return [h('div.imine.a-' + mine.answer, h('span.imic', icon(ic)), h('div', h('small', t('your_answer')), h('b', t(k + '_you')),
-      mine.answer !== 'no' && withN ? h('span', t('with_people', { n: withN })) : null, mine.answer === 'wait' ? h('span', t('wait_t')) : null)),
+      mine.answer !== 'no' && withN ? h('span', t(withN === 1 ? 'with_person' : 'with_people', { n: withN })) : null, mine.answer === 'wait' ? h('span', t('wait_t')) : null)),
     h('div.iacts', E.state === 'open' || E.state === 'full' || E.state === 'draft' ? btn(t('change_answer'), { icon: 'pencil', onclick: () => { editing = true; drawRsvp(); } }) : null,
       token ? btn(t('my_link'), { icon: 'link', appearance: 'ghost', onclick: () => copyText(link, t('my_link_copied')) }) : null),
     token ? h('small.muted.ilinkhelp', t('my_link_t')) : null];
