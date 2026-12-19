@@ -18,6 +18,8 @@ import { daysTitle, memTitle, memoriesStrip, togetherName } from './memories.js'
 import { assignFaces } from './match.js';
 import { leftText, pace } from './share.js';
 
+/** «1 selected» or «{n} selected» */
+const nChosen = (n) => t(n === 1 ? 'n_chosen_1' : 'n_chosen', { n });
 const TITLES = { all: 'photos', fav: 'favorites', video: 'videos', area: 'area_photos' };
 const PLACE = { together: 'memories', cat: 'cats', animal: 'animals', memory: 'memories', all: 'photos', fav: 'favorites', video: 'videos', album: 'albums', pick: 'albums', search: '', person: 'people', place: 'locations', area: 'locations' };
 /** The kinds of file that can be left out of the photos (the filter; kept with the settings) */
@@ -141,7 +143,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
   function drawHead() {
     document.title = title() + ' – SavPhotos';
     if (mode === 'pick') {
-      put(head, h('div.selbar.pickbar', iconBtn('x', t('cancel'), () => go('#/album/' + album.id)), h('div.grow', h('b', t('pick_title', { name: album.name })), h('small.muted', sel.size ? t('n_chosen', { n: sel.size }) : t('pick_hint'))),
+      put(head, h('div.selbar.pickbar', iconBtn('x', t('cancel'), () => go('#/album/' + album.id)), h('div.grow', h('b', t('pick_title', { name: album.name })), h('small.muted', sel.size ? nChosen(sel.size) : t('pick_hint'))),
         primary(t('add_n', { n: sel.size }), { icon: 'plus', size: 'sm', disabled: !sel.size || null, onclick: async () => {
           const ids = [...sel], r = await api('photos.album.add', { id: album.id, ids });
           didAdd(album, ids, r.added);
@@ -151,16 +153,16 @@ export async function library(root, mode, arg, { open = '' } = {}) {
     }
     if (sel.size) {
       const list = chosen(), allFav = list.length && list.every((x) => x.star);
-      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); grid.redraw(); drawHead(); }), h('b', t('n_chosen', { n: sel.size })), h('span.grow'),
+      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); grid.redraw(); drawHead(); }), h('b', nChosen(sel.size)), h('span.grow'),
         infoBtn(),
-        iconBtn('album', t('add_to_album'), () => addToAlbum([...sel], () => { sel.clear(); grid.redraw(); drawHead(); })),
-        iconBtn('lock', t('va_move_to'), () => toVault(list)),
-        iconBtn(allFav ? 'star-off' : 'star', allFav ? t('unfav') : t('fav'), () => star(list, !allFav)),
         list.length === 1 ? iconBtn('download', t('download'), () => download(list[0])) : null,
         list.length && list.every((x) => window.SavOffice?.convertible?.(x.name)) ? iconBtn('arrow-right-left', t('cv_with'), () => window.SavOffice.convertDrive(list.map((x) => x.id))) : null,
         list.length && list.every((x) => window.SavOffice?.compressible?.(x.name)) ? iconBtn('shrink', t('cp_with'), () => window.SavOffice.compressDrive(list.map((x) => x.id))) : null,
         // in a chat of SavChats (what a chat takes: up to 100 MB each, at most 30 together)
         window.SavOffice?.chatsDrive && list.length && list.length <= 30 && list.every((x) => (x.size || 0) <= 100 * 1048576) ? iconBtn(window.SavOffice.chatsIcon(), window.SavOffice.chatsLabel(), () => window.SavOffice.chatsDrive(list.map((x) => x.id))) : null,
+        iconBtn('album', t('add_to_album'), () => addToAlbum([...sel], () => { sel.clear(); grid.redraw(); drawHead(); })),
+        iconBtn('lock', t('va_move_to'), () => toVault(list)),
+        iconBtn(allFav ? 'star-off' : 'star', allFav ? t('unfav') : t('fav'), () => star(list, !allFav)),
         mode === 'album' && list.length === 1 ? iconBtn('image', t('set_cover'), () => setCover(list[0])) : null,
         mode === 'album' ? iconBtn('minus-circle', t('remove_from_album'), () => removeFromAlbum(list)) : null,
         mode === 'animal' ? iconBtn('x-circle', t('not_animal', { kind: t('an_' + arg) }), () => notAnimal(list)) : null,
@@ -195,11 +197,12 @@ export async function library(root, mode, arg, { open = '' } = {}) {
     put(head, heading, count ? h('small.dcount', count) : null, h('span.grow'),
       (mem || together || person) && grid.items.length > 1 ? (innerWidth > 1150 || innerWidth < 600 ? btn(t('mv_make_it'), { icon: 'clapperboard', size: 'sm', class: 'mvb', onclick: () => film() }) : iconBtn('clapperboard', t('mv_make_it'), () => film(), { class: 'mvb' })) : null,
       person ? dropBtn('ellipsis-vertical', t('more'), () => personItems(), { caret: false, placement: 'bottom-end' }) : null,
-      mode === 'album' ? [btn(h('span.lbl', t('add_photos')), { icon: 'image-plus', size: 'sm', label: t('add_photos'), href: '#/pick/' + album.id }),
-        iconBtn('link', album.shared ? t('shared') : t('share'), () => shareAlbum(album, (a) => { album = a; drawHead(); }), album.shared ? { variant: 'primary', appearance: 'soft' } : {}),
+      mode === 'album' ? [// on a laptop only its icon (it is also in ⋮), so Share and the tools stay on one row
+        innerWidth <= 1440 ? iconBtn('image-plus', t('add_photos'), () => go('#/pick/' + album.id)) : btn(t('add_photos'), { icon: 'image-plus', size: 'sm', href: '#/pick/' + album.id }),
+        btn(h('span.lbl', t(album.shared ? 'shared' : 'share')), { icon: 'user-plus', size: 'sm', label: t(album.shared ? 'shared' : 'share'), variant: 'primary', appearance: 'soft', onclick: () => shareAlbum(album, (a) => { album = a; drawHead(); }) }), // Share: a soft primary with the user-plus, as in the rest of the suite
         dropBtn('ellipsis-vertical', t('more'), () => albumMenu(album, (a) => { if (a) { album = a; drawHead(); } else go('#/albums'); }), { caret: false, placement: 'bottom-end' })] : null,
       mobile() && grid.items.length ? iconBtn('square-check', t('select'), () => { grid.choose(true); toast(t('select_hint'), 'neutral'); }) : null,
-      iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog()), mode === 'pick' ? null : infoBtn(), jump, mode === 'pick' ? null : sortMenu(), mode === 'pick' ? null : filterMenu(),
+      mode === 'pick' ? null : infoBtn(), iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog()), jump, mode === 'pick' ? null : sortMenu(), mode === 'pick' ? null : filterMenu(),
       segmented(t('grid_size'), size, [['s', 'grid-3x3', t('size_s')], ['m', 'layout-grid', t('size_m')], ['l', 'grid-2x2', t('size_l')]], (v) => { size = v; grid.setSize(v); setPrefs({ size: v }).catch(() => {}); }, { class: 'sizes' }));
   }
 
@@ -350,7 +353,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
   async function infoContent(inDialog, closeDialog) {
     const close = inDialog ? null : iconBtn('x', t('close'), () => toggleInfo(false));
     const list = chosen();
-    if (list.length > 1) return [h('div.ihead', h('span.iic', icon('layers')), h('h3', t('n_chosen', { n: list.length })), close), selectionRows(list)];
+    if (list.length > 1) return [h('div.ihead', h('span.iic', icon('layers')), h('h3', nChosen(list.length)), close), selectionRows(list)];
     if (!list.length) {
       const row = (label, v) => (v ? h('div.drow', h('dt', label), h('dd', v)) : null);
       return [h('div.ihead', h('span.iic', icon(person ? 'smile' : where || mode === 'area' ? 'map-pin' : album ? 'album' : 'images')), h('h3', title()), close),
@@ -375,7 +378,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
     const many = sel.has(x.id) && sel.size > 1, list = many ? chosen() : [x], allFav = list.every((y) => y.star);
     // in the usual order: open, change, move, download, and the trash last
     return [
-      many ? { head: t('n_chosen', { n: list.length }) } : null,
+      many ? { head: nChosen(list.length) } : null,
       many ? null : ['folder-open', t(x.video ? 'open_video' : 'open_photo'), () => view(i)],
       many ? null : ['app-window', t(x.video ? 'open_video_tab' : 'open_photo_tab'), () => openTab(x.id)],
       many ? null : ['hard-drive', t('show_in_drive'), async () => { const it = await getItem(x); location.href = driveUrl(it.folder ? '#/f/' + it.folder : '#/'); }],
@@ -537,7 +540,7 @@ export async function library(root, mode, arg, { open = '' } = {}) {
     if (sel.size && mode !== 'pick') {
       const list = chosen(), allFav = list.every((y) => y.star);
       // as the menu of a photo (tileMenu), for all of them
-      return [{ head: t('n_chosen', { n: list.length }) },
+      return [{ head: nChosen(list.length) },
         [allFav ? 'star-off' : 'star', allFav ? t('unfav') : t('fav'), () => star(list, !allFav)],
         ['album', t('add_to_album'), () => addToAlbum(list.map((y) => y.id))],
         mode === 'album' && list.length === 1 ? ['image', t('set_cover'), () => setCover(list[0])] : null,

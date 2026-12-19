@@ -28,10 +28,10 @@ SavPhotos ha lo stesso aspetto di SavDrive, apposta: la stessa barra in alto con
 
 In alto nella pagina c’è il titolo, quanti elementi contiene e quanto pesano (per esempio *33 elementi · 2,0 MB*), poi gli strumenti:
 
-[[bar:icon:history,details,icon:calendar-search,sort,filter,|,icon:grid-3x3,icon:layout-grid,icon:grid-2x2]]
+[[bar:details,icon:history,icon:calendar-search,sort,filter,|,icon:grid-3x3,icon:layout-grid,icon:grid-2x2]]
 
-- [[icon:history|Azioni recenti]]: quello che hai fatto, con [[undo]] (vedi [Annullare e Azioni recenti](help:savoffice/undo-recent)).
 - [[details]]: il pannello dei dettagli a destra (vedi [I dettagli di una foto](help:savphotos/details)).
+- [[icon:history|Azioni recenti]]: quello che hai fatto, con [[undo]] (vedi [Annullare e Azioni recenti](help:savoffice/undo-recent)).
 - [[icon:calendar-search|Vai a una data]], [[sort]], [[filter]] e la **Dimensione della griglia** (Piccola, Media, Grande): vedi [Sfogliare le foto giorno per giorno](help:savphotos/browse-photos).
 
 Quando scegli una o più foto, al posto dell’intestazione compare la barra di ciò che hai scelto (vedi [Scegliere più foto insieme](help:savphotos/select-many)). Nella pagina di un album, di una persona o di un luogo il titolo diventa il percorso (per esempio *Album › Mare*), con i pulsanti di quella pagina.
@@ -46,7 +46,7 @@ Il **clic destro** (sul telefono, una **pressione prolungata**) apre un menu qua
 
 | Dove | Cosa trovi |
 |---|---|
-| Una foto | Apri la foto, Apri la foto in una nuova scheda, Mostra in SavDrive, Preferito, Aggiungi a un album, Sposta in un album del Vault…, Scarica, Dettagli, Sposta nel cestino |
+| Una foto | Apri la foto, Apri la foto in una nuova scheda, Mostra in SavDrive, Aggiungi ai preferiti, Aggiungi a un album, Sposta in un album del Vault…, Scarica, Dettagli, Sposta nel cestino |
 | Più foto scelte | Le stesse azioni per tutte |
 | Lo spazio vuoto della pagina | Carica foto e video, Seleziona tutto, Dettagli e, in un album o in una persona, il menu di quella pagina |
 | Un album, una persona, un ricordo, un luogo | Apri, Apri in una nuova scheda e il suo menu |

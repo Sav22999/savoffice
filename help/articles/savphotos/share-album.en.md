@@ -10,7 +10,7 @@ An album is shared with a **link**: whoever has it sees the photos of the album 
 
 ## Turn on the link
 
-1. Open the album and press [[share-link]] at the top (or the [[more]] menu of the album, or right-click its card › **Share**).
+1. Open the album and press [[share]] at the top (or the [[more]] menu of the album, or right-click its card › **Share**).
 2. In the **Share “…”** window turn on **Link on**.
 3. Press [[copy]] next to the link and send it as you like (email, chat…).
 4. Press [[done]].
@@ -42,7 +42,7 @@ Open the window again and turn off **Link on**. The old link stops working at on
 
 ## Many albums at once
 
-In the Albums page choose more albums and press [[share-link]] (**Share N albums**): turn the link of each one on or off, or use **All with a link** and **Remove all links**. **Copy the links** copies the name and link of every shared album, one per line.
+In the Albums page choose more albums and press [[share]] (**Share N albums**): turn the link of each one on or off, or use **All with a link** and **Remove all links**. **Copy the links** copies the name and link of every shared album, one per line.
 
 > [!note]
 > The link works as long as you can use SavDrive and SavPhotos. To share one photo with a specific person, press **Show in SavDrive** and share it from there (see [Share with people](help:savdrive/share-people)).

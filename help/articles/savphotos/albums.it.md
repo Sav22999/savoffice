@@ -12,7 +12,7 @@ Un album raccoglie le foto di un viaggio, una festa, una persona. La stessa foto
 
 ## Creare un album
 
-1. Premi [[new]] › [[icon:album|Nuovo album]], oppure apri [[icon:album|Album]] e premi [[icon:plus|Nuovo album]].
+1. Premi [[new]] › [[icon:album|Nuovo album]] (con la pagina [[icon:album|Album]] ancora vuota, [[icon:plus|Nuovo album]] è anche al centro della pagina).
 2. Scrivi il **Nome dell’album** e premi **Crea**.
 
 Puoi anche creare l’album mentre scegli le foto: nella finestra **Aggiungi a un album** scrivi il nome nella casella **Nuovo album** e premi **Crea**. Caricando una cartella dal computer nasce un album con il suo nome (vedi [Caricare foto e video](help:savphotos/upload)).
@@ -27,7 +27,7 @@ Se le foto c’erano già leggi **Già in «…»**.
 
 ## Dentro un album
 
-In alto trovi il percorso (*Album › Mare*), [[icon:image-plus|Aggiungi foto]], [[share-link]] e il menu [[more]]. Le foto hanno gli stessi strumenti della pagina Foto (ordine, filtro, dimensione). Scegliendo delle foto, la barra offre anche:
+In alto trovi il percorso (*Album › Mare*), [[icon:image-plus|Aggiungi foto]], [[share]] e il menu [[more]]. Le foto hanno gli stessi strumenti della pagina Foto (ordine, filtro, dimensione). Scegliendo delle foto, la barra offre anche:
 
 - [[icon:image|Usa come copertina]] (con una sola foto scelta): la foto davanti sulla scheda dell’album;
 - [[icon:minus-circle|Togli dall’album]]: le foto escono dall’album ma restano in SavPhotos e in SavDrive.
@@ -40,7 +40,7 @@ Lo apri con [[more]] in alto nell’album, con [[more]] sulla sua scheda o con i
 - [[icon:image-plus|Aggiungi foto]];
 - [[rename]];
 - [[icon:eye-off|Escludi da…]]: vedi sotto;
-- [[share-link]] (o **Link di condivisione**, se l’album è già condiviso): vedi [Condividere un album con un link](help:savphotos/share-album);
+- [[share]] (o **Link di condivisione**, se l’album è già condiviso): vedi [Condividere un album con un link](help:savphotos/share-album);
 - [[zip]] (**Scarica (ZIP)**): vedi [Scaricare foto e album](help:savphotos/download);
 - [[icon:trash-2|Elimina l’album]].
 
@@ -68,7 +68,7 @@ Premi [[save]]. Utile, per esempio, per un album di documenti o di foto di lavor
 
 ## Tanti album insieme
 
-Nella pagina Album scegli più schede (la casella sulla scheda, Ctrl/⌘, Shift, il rettangolo, [[key:Mod+A]] o [[select-all]]). La barra offre [[share-link]], [[zip]], **Escludi da…** e **Elimina gli album**; con un solo album anche **Aggiungi foto** e [[rename]]. [[key:Delete]] elimina gli album scelti, dopo una domanda.
+Nella pagina Album scegli più schede (la casella sulla scheda, Ctrl/⌘, Shift, il rettangolo, [[key:Mod+A]] o [[select-all]]). La barra offre [[share]], [[zip]], **Escludi da…** e **Elimina gli album**; con un solo album anche **Aggiungi foto** e [[rename]]. [[key:Delete]] elimina gli album scelti, dopo una domanda.
 
 > [!tip]
 > Creazione, nomi e foto aggiunte si annullano con [[undo]] o da [[icon:history|Azioni recenti]] nell’intestazione. Gli [album nel Vault](help:savphotos/vault), cifrati con il tuo PIN, hanno una sezione loro: [[icon:lock|Vault]].

@@ -10,7 +10,7 @@ Un album si condivide con un **link**: chi lo ha vede le foto dell’album e le 
 
 ## Accendere il link
 
-1. Apri l’album e premi [[share-link]] in alto (oppure menu [[more]] dell’album, o clic destro sulla sua scheda › **Condividi**).
+1. Apri l’album e premi [[share]] in alto (oppure menu [[more]] dell’album, o clic destro sulla sua scheda › **Condividi**).
 2. Nella finestra **Condividi «…»** accendi **Link attivo**.
 3. Premi [[copy]] accanto al link e mandalo come preferisci (email, chat…).
 4. Premi [[done]].
@@ -42,7 +42,7 @@ Riapri la finestra e spegni **Link attivo**. Il vecchio link smette subito di fu
 
 ## Più album insieme
 
-Nella pagina Album scegli più album e premi [[share-link]] (**Condividi N album**): accendi o spegni il link di ciascuno, oppure **Tutti con un link** e **Togli tutti i link**. **Copia i link** copia nome e link di tutti gli album condivisi, uno per riga.
+Nella pagina Album scegli più album e premi [[share]] (**Condividi N album**): accendi o spegni il link di ciascuno, oppure **Tutti con un link** e **Togli tutti i link**. **Copia i link** copia nome e link di tutti gli album condivisi, uno per riga.
 
 > [!note]
 > Il link funziona finché puoi usare SavDrive e SavPhotos. Per condividere una sola foto con una persona precisa, premi **Mostra in SavDrive** e condividila da lì (vedi [Condividere con le persone](help:savdrive/share-people)).

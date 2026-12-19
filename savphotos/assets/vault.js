@@ -318,7 +318,7 @@ export async function vaultAlbumPage(rootEl, id) {
     commands([t('va_title'), [['plus', t('add_photos'), () => go('#/')], ['lock', t('va_lock'), () => lockNow()]]]);
     if (sel.size) {
       const chosen = list.filter((x) => sel.has(x.id));
-      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); draw(); }), h('b', t('n_selected', { n: sel.size })), h('span.grow'),
+      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); draw(); }), h('b', t(sel.size === 1 ? 'n_chosen_1' : 'n_selected', { n: sel.size })), h('span.grow'),
         iconBtn('image-up', t('va_out'), () => moveOut(chosen, () => { sel.clear(); draw(); })),
         iconBtn('trash-2', t('delete_forever'), async () => { if (await deletePhotos(chosen)) { sel.clear(); draw(); } })));
     } else {
@@ -338,8 +338,8 @@ export async function vaultAlbumPage(rootEl, id) {
         // on one of many chosen: what the bar of the selection does, for all of them
         if (sel.has(x.id) && sel.size > 1) {
           const chosen = list.filter((y) => sel.has(y.id));
-          return ctxAt(e.clientX, e.clientY, [{ head: t('n_selected', { n: chosen.length }) }, ['image-up', t('va_out'), () => moveOut(chosen, () => { sel.clear(); draw(); })], '-',
-            ['trash-2', t('delete_forever'), async () => { if (await deletePhotos(chosen)) { sel.clear(); draw(); } }, { danger: true }], '-', ['x', t('clear_sel'), () => { sel.clear(); draw(); }]], { label: t('n_selected', { n: chosen.length }) });
+          return ctxAt(e.clientX, e.clientY, [{ head: t(chosen.length === 1 ? 'n_chosen_1' : 'n_selected', { n: chosen.length }) }, ['image-up', t('va_out'), () => moveOut(chosen, () => { sel.clear(); draw(); })], '-',
+            ['trash-2', t('delete_forever'), async () => { if (await deletePhotos(chosen)) { sel.clear(); draw(); } }, { danger: true }], '-', ['x', t('clear_sel'), () => { sel.clear(); draw(); }]], { label: t(chosen.length === 1 ? 'n_chosen_1' : 'n_selected', { n: chosen.length }) });
         }
         ctxAt(e.clientX, e.clientY, [{ head: x.name }, ['folder-open', t('open'), () => view(list, i, () => draw())], '-', ['image-up', t('va_out'), () => moveOut([x], () => draw())], ['download', t('download'), () => download(x)], '-', ['trash-2', t('delete_forever'), async () => { if (await deletePhotos([x])) draw(); }, { danger: true }]], { label: x.name });
       });

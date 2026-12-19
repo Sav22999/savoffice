@@ -98,6 +98,7 @@ sav-infinite-scroll:has(.gskel)::part(footer) { display: none; } /* the skeleton
 .tile .noimg, .noimg { display: grid; place-items: center; width: 100%; height: 100%; font-size: 1.6rem; color: var(--sav-color-text-muted); background: var(--thumb); }
 .vbadge { position: absolute; right: .4rem; bottom: .4rem; display: inline-flex; align-items: center; gap: .2rem; padding: .1rem .45rem .1rem .3rem; border-radius: 99px; background: rgb(0 0 0 / .55); color: #fff; font-size: .72rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .vbadge sav-icon { font-size: .8rem; }
+sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the same yellow as the stars on the photos, as in SavMail */
 .fav { position: absolute; right: .4rem; top: .35rem; color: #f1da35; font-size: .95rem; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
 .chk { position: absolute; left: .45rem; top: .45rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff; background: rgb(0 0 0 / .22); color: transparent; font-size: .8rem; opacity: 0; transition: opacity .12s, background .12s; box-shadow: 0 1px 4px rgb(0 0 0 / .3); }
 .tile:hover .chk, .selecting .chk { opacity: 1; }
@@ -175,7 +176,7 @@ sav-infinite-scroll:has(.gskel)::part(footer) { display: none; } /* the skeleton
 .zoomed .vimg { cursor: grab; transition: opacity .2s ease; }
 .pvvid { grid-area: 1 / 1; width: min(100%, calc(clamp(14rem, calc(100dvh - 15rem), 52rem) * var(--vw, 16) / var(--vh, 9))); max-height: clamp(14rem, calc(100dvh - 15rem), 52rem); }
 .vnote { grid-area: 1 / 1; align-self: end; margin-bottom: 1rem; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; justify-content: center; padding: .5rem .85rem; border-radius: 12px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); font-size: .88rem; }
-.pvnav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; } .pvnav.l { left: .5rem; } .pvnav.r { right: .5rem; } .pvnav sav-button { background: color-mix(in oklab, var(--sav-color-surface) 85%, transparent); border-radius: 50%; }
+.pvnav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; } .pvnav.l { left: .5rem; } .pvnav.r { right: .5rem; } sav-button.pvnav { background: color-mix(in oklab, var(--sav-color-surface) 85%, transparent); border-radius: 50%; } /* the round arrows of SavDrive's preview: the class is on the sav-button itself */
 .pvinfo { display: flex; align-items: center; gap: .5rem; padding-top: .8rem; flex-wrap: wrap; }
 .pvmeta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .pvdetails:not(:empty) { margin-top: .8rem; padding-top: .9rem; border-top: 1px solid var(--sav-color-border); }
@@ -348,7 +349,7 @@ sav-dialog sav-checkbox[hidden] { display: none; }
 .dunote { display: flex; gap: .4rem; align-items: flex-start; margin: 0 0 .6rem; color: var(--sav-color-text-muted); font-size: .84rem; } .dunote sav-icon { flex: none; margin-top: .1rem; }
 .dutext { display: grid; min-width: 0; } .dutext b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .86rem; } .dutext small { color: var(--sav-color-text-muted); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .durule { min-width: 15rem; }
-@media (max-width: 700px) { .durule { min-width: 0; flex: 1 1 100%; order: 5; } .dutiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .durule { min-width: 0; flex: 1 1 100%; order: 5; } .dutiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dutext small { white-space: normal; } }
 
 /* settings */
 .ochecks { display: grid; grid-template-columns: repeat(4, minmax(5.6rem, auto)); gap: .55rem 1rem; padding: .2rem 0; }

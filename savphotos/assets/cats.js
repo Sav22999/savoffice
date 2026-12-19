@@ -154,7 +154,7 @@ export async function catsPage(root) {
   function draw() {
     drawNote();
     if (!data.on) { put(box, h('div.dempty', empty('shapes', t('cats_off'), t('cats_off_t'), btn(t('open_settings'), { icon: 'settings', onclick: () => go('#/settings/photos') })))); return; }
-    if (!data.kinds.length) { put(box, h('div.dempty', empty('shapes', t('no_cats'), data.left ? t('no_animals_wait') : t('no_cats_t')))); return; }
+    if (!data.kinds.length) { put(box, h('div.dempty', empty('shapes', t('no_cats'), data.left ? t('no_cats_wait') : t('no_cats_t')))); return; }
     const card = (k) => {
       const a = h('a.plcard', { href: '#/cat/' + k.kind },
         (() => { const im = h('span.plimg'); thumbFor(k.cover).then((u) => { im.style.backgroundImage = `url("${u}")`; }, () => im.append(icon('image'))); return im; })(),

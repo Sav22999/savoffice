@@ -23,14 +23,14 @@ Once something is chosen, a plain click on another photo adds it instead of open
 
 The header gives way to the bar with the count (*12 chosen*) and the buttons:
 
-[[bar:clear-selection,|,details,icon:album,icon:lock,star,download,to-trash]]
+[[bar:clear-selection,|,details,download,icon:album,icon:lock,star,to-trash]]
 
 - [[clear-selection]] (or [[key:Esc]]): lets the chosen ones go.
 - [[details]]: the summary of the photos chosen (size, dates, kinds of file, how many have a place). See [The details of a photo](help:savphotos/details).
+- [[download]]: only with one photo chosen (to download many, put them in an album: see [Download photos and albums](help:savphotos/download)).
 - [[icon:album|Add to an album]]: see [Albums](help:savphotos/albums).
 - [[icon:lock|Move to Vault album…]]: see [Vault albums](help:savphotos/vault).
-- [[icon:star|Favourite]] or [[icon:star-off|Unstar]]: see [Starred](help:savphotos/favourites).
-- [[download]]: only with one photo chosen (to download many, put them in an album: see [Download photos and albums](help:savphotos/download)).
+- [[star]] or [[icon:star-off|Unstar]]: see [Starred](help:savphotos/favourites).
 - [[to-trash]] (or [[key:Delete]]): see [Delete and recover photos](help:savphotos/trash).
 
 On some pages the bar has one more button:

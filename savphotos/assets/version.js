@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.17';
+export const VERSION = '1.3.18';
 export const CHANGES = [
+  {
+    v: '1.3.18', date: '2026-12-19', items: [
+      ['Details before Recent actions and the selection bar in SavDrive\'s order; Share on albums as a soft button; Star and 1 selected in the words; yellow star and round arrows in the viewer; one New album, in New; Settings open on Account', 'Dettagli prima di Azioni recenti e barra della selezione nell\'ordine di SavDrive; Condividi negli album come pulsante tenue; Aggiungi ai preferiti e 1 selezionata; stella gialla e frecce tonde nel visualizzatore; un solo Nuovo album, in Nuovo; le Impostazioni si aprono su Account'],
+    ],
+  },
   {
     v: '1.3.17', date: '2026-12-19', items: [
       ['No more Back to the home buttons: the logo takes you there; Star and Unstar in the words', 'Niente più pulsanti Torna alla home: ci porta il logo'],

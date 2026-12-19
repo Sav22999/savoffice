@@ -11,8 +11,8 @@ A photo with the star is starred: you find it in the [[icon:star|Starred]] secti
 ## Add or take away the star
 
 - **While you look at a photo**: press [[star]] under the photo, or [[key:Alt+Shift+F]]. Press it again to take the star away.
-- **On many photos**: choose them (see [Choose many photos at once](help:savphotos/select-many)) and press [[icon:star|Favourite]] in the bar. If all of them already have the star, the button becomes [[icon:star-off|Unstar]].
-- **With the right click** on a photo: **Favourite** or **Unstar**.
+- **On many photos**: choose them (see [Choose many photos at once](help:savphotos/select-many)) and press [[star]] in the bar. If all of them already have the star, the button becomes [[icon:star-off|Unstar]].
+- **With the right click** on a photo: **Star** or **Unstar**.
 
 A message confirms it (*3 in the favourites*), with [[undo]] to go back.
 

@@ -157,7 +157,7 @@ export const albumMenu = (album, changed, open = false) => [
   ['pencil', t('rename'), async () => { const a = await renameAlbum(album); if (a) { album = a; changed?.(a); } }],
   ['eye-off', t('ns_menu'), () => noscanDialog(album, (a) => { album = a; changed?.(a); })],
   '-',
-  ['link', album.shared ? t('share_manage') : t('share'), () => shareAlbum(album, (a) => { album = a; changed?.(a); })],
+  ['user-plus', album.shared ? t('share_manage') : t('share'), () => shareAlbum(album, (a) => { album = a; changed?.(a); })],
   album.count ? ['download', t('download_zip'), () => downloadAlbum(album)] : null,
   '-',
   ['trash-2', t('delete_album'), async () => { if (await deleteAlbum(album)) changed?.(null); }, { danger: true }],
@@ -182,25 +182,25 @@ export async function albumList(root) {
   function drawHead() {
     if (sel.size) {
       const one = sel.size === 1 ? list.find((a) => sel.has(a.id)) : null;
-      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); sync(); }), h('b', t('n_albums_chosen', { n: sel.size })), h('span.grow'),
+      put(head, h('div.selbar', iconBtn('x', t('clear_sel'), () => { sel.clear(); sync(); }), h('b', t(sel.size === 1 ? 'n_albums_chosen_1' : 'n_albums_chosen', { n: sel.size })), h('span.grow'),
         one ? iconBtn('image-plus', t('add_photos'), () => go('#/pick/' + one.id)) : null,
         one ? iconBtn('pencil', t('rename'), async () => { const a = await renameAlbum(one); if (a) changed(one)(a); }) : null,
-        iconBtn('link', t('share'), () => shareChosen()),
+        iconBtn('user-plus', t('share'), () => shareChosen()),
         list.some((a) => sel.has(a.id) && a.count) ? iconBtn('download', sel.size > 1 ? t('download_albums_n', { n: sel.size }) : t('download_zip'), () => downloadAlbums(list.filter((a) => sel.has(a.id)))) : null,
         iconBtn('eye-off', t('ns_menu'), () => noscanChosen()),
         iconBtn('trash-2', t(sel.size > 1 ? 'delete_albums' : 'delete_album'), () => deleteChosen())));
       return;
     }
-    put(head, h('h1', t('albums')), h('span.grow'), list.length > 1 ? iconBtn('square-check', t('select_all'), () => { list.forEach((a) => sel.add(a.id)); sync(); }) : null, iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog()), btn(h('span.lbl', t('new_album')), { icon: 'plus', size: 'sm', label: t('new_album'), onclick: newAlbum }));
+    put(head, h('h1', t('albums')), h('span.grow'), list.length > 1 ? iconBtn('square-check', t('select_all'), () => { list.forEach((a) => sel.add(a.id)); sync(); }) : null, iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog()));
   }
   /** what can be done with the albums chosen: the bar of the header, and the right click */
   const chosenItems = () => {
     const list = [...sel].map((id) => list0().find((a) => a.id === id)).filter(Boolean), one = list.length === 1 ? list[0] : null;
-    return [{ head: t('n_albums_chosen', { n: list.length }) },
+    return [{ head: t(list.length === 1 ? 'n_albums_chosen_1' : 'n_albums_chosen', { n: list.length }) },
       one ? ['image-plus', t('add_photos'), () => go('#/pick/' + one.id)] : null,
       one ? ['pencil', t('rename'), async () => { const a = await renameAlbum(one); if (a) changed(one)(a); }] : null,
       ['eye-off', t('ns_menu'), () => noscanChosen()], '-',
-      ['link', one ? (one.shared ? t('share_manage') : t('share')) : t('share_albums_n', { n: list.length }), () => shareChosen()],
+      ['user-plus', one ? (one.shared ? t('share_manage') : t('share')) : t('share_albums_n', { n: list.length }), () => shareChosen()],
       list.some((a) => a.count) ? ['download', list.length > 1 ? t('download_albums_n', { n: list.length }) : t('download_zip'), () => downloadAlbums(list)] : null,
       ['square-check', t('select_all'), () => { list0().forEach((a) => sel.add(a.id)); sync(); }], '-',
       ['trash-2', t(one ? 'delete_album' : 'delete_albums'), () => deleteChosen(), { danger: true }], '-',
@@ -262,7 +262,7 @@ export async function albumList(root) {
       },
       onkeydown: (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) go('#/album/' + a.id); },
       // on one of many albums chosen: what can be done with all of them; otherwise the menu of this album
-      oncontextmenu: (e) => { e.preventDefault(); const many = sel.has(a.id) && sel.size > 1; ctxAt(e.clientX, e.clientY, many ? chosenItems() : albumMenu(a, changed(a), true), { label: many ? t('n_albums_chosen', { n: sel.size }) : a.name }); } },
+      oncontextmenu: (e) => { e.preventDefault(); const many = sel.has(a.id) && sel.size > 1; ctxAt(e.clientX, e.clientY, many ? chosenItems() : albumMenu(a, changed(a), true), { label: many ? t(sel.size === 1 ? 'n_albums_chosen_1' : 'n_albums_chosen', { n: sel.size }) : a.name }); } },
     // the cover: large in front, two more photos of the album peeking out from behind it (they open up on hover)
     pick, h('div.dthumb.albstage', { 'data-n': Math.min(3, (a.covers || []).length || (a.cover ? 1 : 0)) }, prints(a),
       a.count ? h('span.albchip', icon('images'), String(a.count - (a.videos || 0)), a.videos ? [icon('film'), String(a.videos)] : null) : null,

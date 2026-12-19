@@ -11,8 +11,8 @@ Una foto con la stella è un preferito: la ritrovi nella sezione [[icon:star|Pre
 ## Mettere o togliere la stella
 
 - **Mentre guardi una foto**: premi [[star]] sotto la foto, oppure [[key:Alt+Shift+F]]. Premilo di nuovo per togliere la stella.
-- **Su più foto**: sceglile (vedi [Scegliere più foto insieme](help:savphotos/select-many)) e premi [[icon:star|Preferito]] nella barra. Se tutte hanno già la stella, il pulsante diventa [[icon:star-off|Togli dai preferiti]].
-- **Con il clic destro** su una foto: **Preferito** o **Togli dai preferiti**.
+- **Su più foto**: sceglile (vedi [Scegliere più foto insieme](help:savphotos/select-many)) e premi [[star]] nella barra. Se tutte hanno già la stella, il pulsante diventa [[icon:star-off|Togli dai preferiti]].
+- **Con il clic destro** su una foto: **Aggiungi ai preferiti** o **Togli dai preferiti**.
 
 Un messaggio conferma (*3 nei preferiti*) con [[undo]] per tornare indietro.
 

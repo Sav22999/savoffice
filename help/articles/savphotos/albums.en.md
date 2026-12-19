@@ -12,7 +12,7 @@ An album gathers the photos of a trip, a party, a person. The same photo can be 
 
 ## Make an album
 
-1. Press [[new]] › [[icon:album|New album]], or open [[icon:album|Albums]] and press [[icon:plus|New album]].
+1. Press [[new]] › [[icon:album|New album]] (on an empty [[icon:album|Albums]] page, [[icon:plus|New album]] is also in the middle of the page).
 2. Type the **Name of the album** and press **Create**.
 
 You can also make the album while you choose the photos: in the **Add to an album** window type the name in the **New album** box and press **Create**. Uploading a folder from a computer makes an album with its name (see [Upload photos and videos](help:savphotos/upload)).
@@ -27,7 +27,7 @@ If the photos were already there you read **Already in “…”**.
 
 ## Inside an album
 
-At the top you find the path (*Albums › Seaside*), [[icon:image-plus|Add photos]], [[share-link]] and the [[more]] menu. The photos have the same tools as the Photos page (sort, filter, size). When you choose photos, the bar also offers:
+At the top you find the path (*Albums › Seaside*), [[icon:image-plus|Add photos]], [[share]] and the [[more]] menu. The photos have the same tools as the Photos page (sort, filter, size). When you choose photos, the bar also offers:
 
 - [[icon:image|Use as cover]] (with one photo chosen): the photo in front on the card of the album;
 - [[icon:minus-circle|Remove from the album]]: the photos leave the album but stay in SavPhotos and SavDrive.
@@ -40,7 +40,7 @@ Open it with [[more]] at the top of the album, with [[more]] on its card, or wit
 - [[icon:image-plus|Add photos]];
 - [[rename]];
 - [[icon:eye-off|Exclude from…]]: see below;
-- [[share-link]] (or **Link to share**, when the album is already shared): see [Share an album with a link](help:savphotos/share-album);
+- [[share]] (or **Link to share**, when the album is already shared): see [Share an album with a link](help:savphotos/share-album);
 - [[zip]] (**Download (ZIP)**): see [Download photos and albums](help:savphotos/download);
 - [[icon:trash-2|Delete the album]].
 
@@ -68,7 +68,7 @@ Press [[save]]. Useful, for example, for an album of documents or of work photos
 
 ## Many albums at once
 
-In the Albums page choose more cards (the box on the card, Ctrl/⌘, Shift, the rectangle, [[key:Mod+A]] or [[select-all]]). The bar offers [[share-link]], [[zip]], **Exclude from…** and **Delete the albums**; with one album also **Add photos** and [[rename]]. [[key:Delete]] deletes the albums chosen, after a question.
+In the Albums page choose more cards (the box on the card, Ctrl/⌘, Shift, the rectangle, [[key:Mod+A]] or [[select-all]]). The bar offers [[share]], [[zip]], **Exclude from…** and **Delete the albums**; with one album also **Add photos** and [[rename]]. [[key:Delete]] deletes the albums chosen, after a question.
 
 > [!tip]
 > Making, renaming and adding photos can be undone with [[undo]] or from [[icon:history|Recent actions]] in the header. The [Vault albums](help:savphotos/vault), encrypted with your PIN, have a section of their own: [[icon:lock|Vault]].

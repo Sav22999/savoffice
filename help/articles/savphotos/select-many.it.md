@@ -23,14 +23,14 @@ Quando hai già scelto qualcosa, un clic semplice su un’altra foto la aggiunge
 
 Al posto dell’intestazione compare la barra con il numero (*12 scelte*) e i pulsanti:
 
-[[bar:clear-selection,|,details,icon:album,icon:lock,star,download,to-trash]]
+[[bar:clear-selection,|,details,download,icon:album,icon:lock,star,to-trash]]
 
 - [[clear-selection]] (o [[key:Esc]]): toglie la scelta.
 - [[details]]: il riepilogo delle foto scelte (dimensione, date, tipi di file, quante hanno un luogo). Vedi [I dettagli di una foto](help:savphotos/details).
+- [[download]]: solo con una foto scelta (per scaricarne tante, mettile in un album: vedi [Scaricare foto e album](help:savphotos/download)).
 - [[icon:album|Aggiungi a un album]]: vedi [Gli album](help:savphotos/albums).
 - [[icon:lock|Sposta in un album del Vault…]]: vedi [Gli album nel Vault](help:savphotos/vault).
-- [[icon:star|Preferito]] o [[icon:star-off|Togli dai preferiti]]: vedi [I preferiti](help:savphotos/favourites).
-- [[download]]: solo con una foto scelta (per scaricarne tante, mettile in un album: vedi [Scaricare foto e album](help:savphotos/download)).
+- [[star]] o [[icon:star-off|Togli dai preferiti]]: vedi [I preferiti](help:savphotos/favourites).
 - [[to-trash]] (o [[key:Delete]]): vedi [Eliminare e recuperare le foto](help:savphotos/trash).
 
 In certe pagine la barra ha un pulsante in più:

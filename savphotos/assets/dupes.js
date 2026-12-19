@@ -248,7 +248,7 @@ export async function dupesAfterUpload() {
     for (let i = 0; left > 0 && i < 200; i++) left = (await api('photos.dupes.scan', {})).left;
     const r = await api('photos.dupes');
     if (!r.groups.length) return;
-    dialog({ title: t('dupes_found'), width: '26rem', body: h('p', t('dupes_found_t', { n: r.groups.length, size: bytes(r.bytes) })),
+    dialog({ title: t('dupes_found'), width: '26rem', body: h('p', t(r.groups.length === 1 ? 'dupes_found_t1' : 'dupes_found_t', { n: r.groups.length, size: bytes(r.bytes) })),
       actions: [{ label: t('later') }, { label: t('review'), primary: true, run: () => { go('#/duplicates'); } }] });
   } catch { /* not important */ }
 }
