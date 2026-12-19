@@ -1,7 +1,12 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.13';
+export const VERSION = '1.0.14';
 
 export const CHANGES = [
+  {
+    v: '1.0.14', date: '2026-12-19', items: [
+      ['The tools file is kept for offline use', 'Il file degli strumenti è tenuto per l\'uso offline'],
+    ],
+  },
   {
     v: '1.0.13', date: '2026-12-19', items: [
       ['Recent starts under More sections, as in the other apps (the recent files are on the first page anyway); pin it in Settings if you want it in the side menu', 'Recenti parte in «Altre sezioni», come nelle altre app (i file recenti sono comunque nella prima pagina); fissala nelle impostazioni se la vuoi nel menu laterale'],

@@ -9,12 +9,12 @@
  * The files opened from the device (installed app, manifest.webmanifest file_handlers) are a navigation like any other.
  */
 importScripts('../assets/savoffice/offline-sw.js');
-const CACHE = 'savconverter-18';
+const CACHE = 'savconverter-19';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/upask.js', '../assets/savoffice/slots.js', '../assets/savoffice/eta.js', '../assets/savoffice/downloads.js', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
   'render/doc.html', 'render/doc.js', 'render/slides.html', 'render/slides.js',
   'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js', 'vendor/ffmpeg/ffmpeg-core.js',
   'vendor/tesseract/tesseract.esm.min.js', 'vendor/tesseract/worker.min.js',
-  ...['account.js', 'app.css', 'app.js', 'changelog.js', 'convert.js', 'drive.js', 'files.js', 'formats.js', 'history.js', 'i18n.js', 'icons.js', 'options.js', 'runner.js', 'shell.js', 'store.js', 'support.js', 'ui.js', 'upload.js', 'version.js', 'engines/apps.js', 'engines/calendar.js', 'engines/contacts.js', 'engines/data.js', 'engines/image.js', 'engines/media.js', 'engines/ocr.js', 'engines/pdf.js', 'engines/run.js', 'engines/subs.js'].map((f) => 'assets/' + f)];
+  ...['account.js', 'app.css', 'app.js', 'changelog.js', 'convert.js', 'drive.js', 'files.js', 'formats.js', 'history.js', 'i18n.js', 'icons.js', 'options.js', 'runner.js', 'shell.js', 'store.js', 'support.js', 'ui.js', 'upload.js', 'version.js', 'engines/apps.js', 'engines/calendar.js', 'engines/contacts.js', 'engines/data.js', 'engines/image.js', 'engines/media.js', 'engines/ocr.js', 'engines/pdf.js', 'engines/run.js', 'engines/subs.js', 'tools.js'].map((f) => 'assets/' + f)];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(SHELL.map((u) => c.add(u)))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => /^savconverter-\d+$/.test(x) && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
