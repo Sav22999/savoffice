@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.25';
+export const VERSION = '1.4.26';
 
 export const CHANGES = [
+  {
+    v: '1.4.26', date: '2026-12-19', items: [
+      ['The Tomorrow chip of a task shows its sunrise icon again (it was blank)', 'Il pulsante Domani di un\'attività mostra di nuovo la sua icona dell\'alba (era vuota)'],
+    ],
+  },
   {
     v: '1.4.25', date: '2026-12-19', items: [
       ['A class of SavClasses without a colour of its own shows in green, the colour of SavClasses', 'Una classe di SavClasses senza un colore suo si vede in verde, il colore di SavClasses'],
