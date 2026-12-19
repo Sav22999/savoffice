@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.2';
+export const VERSION = '0.5.3';
 
 export const CHANGES = [
+  {
+    v: '0.5.3', date: '2026-12-19', items: [
+      ['The label of the presentation page says In prova in Italian too', 'L’etichetta della pagina di presentazione dice In prova anche in italiano'],
+    ],
+  },
   {
     v: '0.5.2', date: '2026-12-19', items: [
       ['Every class has its ⋮ menu on its card (also with a right click or a long press): open it or its classwork, people and grades, copy the code or the invite link, edit, save as .savcla, archive or restore, leave or delete', 'Ogni classe ha il suo menu ⋮ sulla scheda (anche con clic destro o pressione lunga): aprila o apri lavori del corso, persone e voti, copia il codice o il link d’invito, modifica, salva come .savcla, archivia o ripristina, abbandona o elimina'],

@@ -101,7 +101,7 @@ const T = {
 
   // SavClasses: places and pieces
   back_list: ['Back', 'Indietro'],
-  experiment: ['In testing', 'In testing'],
+  experiment: ['In testing', 'In prova'],
   nav_classes: ['Classes', 'Classi'], nav_todo: ['To do', 'Da fare'], nav_stream: ['Stream', 'Bacheca'], nav_work: ['Classwork', 'Lavori del corso'], nav_people: ['People', 'Persone'], nav_grades: ['Grades', 'Voti'],
   teaching: ['Teaching', 'Insegni'], enrolled: ['Enrolled', 'Iscritto'],
   enrolled_in: ['You are a student here', 'Sei iscritto come studente'], outline_open: ['Show the classwork', 'Mostra i lavori del corso'], invite_short: ['Invite', 'Invita'], search_classes: ['Search your classes', 'Cerca nelle tue classi'], rail_work: ['Classwork', 'Lavori'],
@@ -343,7 +343,7 @@ const T = {
   err_uploading: ['Wait for the files to finish uploading.', 'Aspetta che i file finiscano di caricarsi.'], err_due_day: ['Choose the day too.', 'Scegli anche il giorno.'],
   err_link_bad: ['That address does not look right.', 'Questo indirizzo non sembra corretto.'], err_name_mismatch: ['The name is not the same.', 'Il nome non coincide.'],
   // first page
-  land_kicker: ['SavOffice · In testing', 'SavOffice · In testing'],
+  land_kicker: ['SavOffice · In testing', 'SavOffice · In prova'],
   land_title: ['Your classes, all in one place.', 'Le tue classi, tutte in un posto.'],
   land_text: ['Announcements, assignments and materials for a school, a course or a group. Students hand in their work, teachers grade it and give it back. Free, without ads, with the data in the European Union.', 'Annunci, compiti e materiali per una scuola, un corso o un gruppo. Gli studenti consegnano i loro lavori, gli insegnanti li correggono e li restituiscono. Gratis, senza pubblicità, con i dati nell’Unione Europea.'],
   l_cta: ['Start, free', 'Inizia, gratis'], l_small: ['Free and open source, no ads, no trackers. One account for every app of SavOffice.', 'Gratis e open source, senza pubblicità né tracciamenti. Un solo account per tutte le app di SavOffice.'],
