@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.3';
+export const VERSION = '1.0.4';
 
 export const CHANGES = [
+  {
+    v: '1.0.4', date: '2026-12-19', items: [
+      ['The buttons of the voices (1 and 2) in the bar of the notes have the height they were meant to have', 'I pulsanti delle voci (1 e 2) nella barra delle note hanno l’altezza giusta'],
+    ],
+  },
   {
     v: '1.0.3', date: '2026-12-19', items: [
       ['The line at the bottom of the editor names the instrument of the selected note even when it has no name of its own', 'La riga in basso nell’editor dice lo strumento della nota selezionata anche quando non ha un nome suo'],
