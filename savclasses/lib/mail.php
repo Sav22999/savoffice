@@ -137,7 +137,7 @@ function fill(string $s, array $vars): string
     return $s;
 }
 
-function mail_button(string $url, string $label, string $color = '#7d5536'): string
+function mail_button(string $url, string $label, string $color = '#2f7a4c'): string
 {
     return '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:' . e($color) . '">'
         . '<a href="' . e($url) . '" style="display:inline-block;padding:12px 26px;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px">' . e($label) . '</a></td></tr></table>';
@@ -241,7 +241,7 @@ function reminder_message(array $who, string $lang, string $tz, array $items): a
     $lines = array_map(fn($x) => fill($T['remind_line'], ['title' => $x['title'], 'class' => $x['class'], 'due' => when_mail($x['due'], $lang, $tz)]), $items);
     $url = count($items) === 1 ? $items[0]['url'] : app_url() . '#/todo';
     $blocks = [p_html(fill($T['hello'], ['name' => $who['name']])), p_html($T['remind_intro'])];
-    $blocks[] = '<ul style="margin:0 0 16px;padding-left:20px">' . implode('', array_map(fn($x, $l) => '<li style="margin:0 0 6px"><a href="' . e($x['url']) . '" style="color:#7d5536;font-weight:600">' . e($l) . '</a></li>', $items, $lines)) . '</ul>';
+    $blocks[] = '<ul style="margin:0 0 16px;padding-left:20px">' . implode('', array_map(fn($x, $l) => '<li style="margin:0 0 6px"><a href="' . e($x['url']) . '" style="color:#2f7a4c;font-weight:600">' . e($l) . '</a></li>', $items, $lines)) . '</ul>';
     $blocks[] = '<div style="padding-top:6px">' . mail_button($url, $T['remind_button']) . '</div>';
     $blocks[] = p_html($T['off'], 'margin:18px 0 0;font-size:13px;color:#5E6B7E');
     $text = fill($T['hello'], ['name' => $who['name']]) . "\n\n" . $T['remind_intro'] . "\n" . implode("\n", array_map(fn($x, $l) => '- ' . $l . ': ' . $x['url'], $items, $lines)) . "\n\n" . $T['off'];

@@ -1,7 +1,13 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.0';
+export const VERSION = '0.5.1';
 
 export const CHANGES = [
+  {
+    v: '0.5.1', date: '2026-12-19', items: [
+      ['New colour: chalkboard green instead of brown, so SavClasses no longer looks like SavTasks (icon, the colours of the app in light and dark mode, the bar in dark mode, emails, privacy notice and terms)', 'Nuovo colore: verde lavagna invece del marrone, così SavClasses non si confonde più con SavTasks (icona, colori dell’app in modalità chiara e scura, barra in modalità scura, email, informativa e termini)'],
+      ['The colours chosen for each class do not change', 'I colori scelti per ogni classe non cambiano'],
+    ],
+  },
   {
     v: '0.5.0', date: '2026-12-19', items: [
       ['A class opens as the editors of SavOffice: the bar on top with its name, Invite, Create, the .savcla file and its menu; the classwork on the left (what is due soon, then by topic), which closes and opens; the sections Stream, Classwork, People and Grades in the rail on the right (at the bottom on phones)', 'Una classe si apre come gli editor di SavOffice: la barra in alto con il nome, Invita, Crea, il file .savcla e il menu; i lavori del corso a sinistra (le scadenze, poi per argomento), che si chiudono e si aprono; le sezioni Bacheca, Lavori, Persone e Voti nella colonna a destra (in basso sui telefoni)'],

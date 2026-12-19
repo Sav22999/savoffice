@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
     <defs>
         <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#b98e6a"/>
-            <stop offset="1" stop-color="#7d5536"/>
+            <stop offset="0" stop-color="#60c382"/>
+            <stop offset="1" stop-color="#2d864a"/>
         </linearGradient>
         <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#5e3f2b"/>
-            <stop offset="1" stop-color="#3a261a"/>
+            <stop offset="0" stop-color="#256436"/>
+            <stop offset="1" stop-color="#163e20"/>
         </linearGradient>
     </defs>
     <!-- an S made of two pieces, as in the other apps of SavOffice: a graduation cap with its tassel above, the class

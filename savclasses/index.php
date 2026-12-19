@@ -22,7 +22,7 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
 <?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savclasses'); ?>
     <meta name="description" content="Free, open classes: announcements, assignments, work handed in and grades, an alternative to Google Classroom. Part of SavOffice.">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#7d5536">
+    <meta name="theme-color" content="#2f7a4c">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">

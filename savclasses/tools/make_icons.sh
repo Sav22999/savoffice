@@ -8,7 +8,7 @@ shot() { # name size padding% background
   "$C" --headless=new --disable-gpu --hide-scrollbars --allow-file-access-from-files --default-background-color=00000000 --user-data-dir="$T/c" --window-size=$2,$2 --screenshot="$PWD/icons/$1" "file://$T/i.html" 2>/dev/null
 }
 shot icon-512.png 512 0 transparent
-shot icon-maskable-512.png 512 14 '#7d5536'
+shot icon-maskable-512.png 512 14 '#2f7a4c'
 for s in 192 64 32; do sips -Z $s icons/icon-512.png --out icons/$([ $s = 32 ] && echo favicon-32.png || echo icon-$s.png) >/dev/null; done
 sips -Z 180 icons/icon-maskable-512.png --out icons/apple-touch-icon.png >/dev/null
 rm -rf "$T"
