@@ -1,0 +1,23 @@
+{
+  "name": "SavTrackers",
+  "short_name": "SavTrackers",
+  "description": "Free, open trackers of your own: trips, recipes, films, series and anything you like. Part of SavOffice.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf4f6",
+  "theme_color": "#a8284f",
+  "lang": "en",
+  "categories": ["lifestyle", "productivity", "travel", "food"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "file_handlers": [
+    {"action": "./", "accept": {"application/vnd.savtrackers+json": [".savtra"]}}
+  ],
+  "launch_handler": {"client_mode": "navigate-existing"}
+}
