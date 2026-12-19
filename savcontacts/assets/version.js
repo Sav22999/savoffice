@@ -1,7 +1,12 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.16';
+export const VERSION = '1.3.17';
 
 export const CHANGES = [
+  {
+    v: '1.3.17', date: '2026-12-19', items: [
+      ['The icon of the button that tests the connection (phone and other apps) shows again', 'L’icona del pulsante che prova la connessione (telefono e altre app) si vede di nuovo'],
+    ],
+  },
   {
     v: '1.3.16', date: '2026-12-19', items: [
       ['The SavChats ID of a contact (SavChats, in testing): written in the contact, shown with «Write in SavChats», which opens the chat with them there; it is kept as a link among the websites, so it goes into vCard files and CardDAV too, and a search for the ID finds the contact', 'L’ID SavChats di un contatto (SavChats, in prova): si scrive nel contatto e si vede con «Scrivi in SavChats», che apre lì la chat con quella persona; è salvato come link tra i siti web, quindi va anche nei file vCard e in CardDAV, e cercando l’ID si trova il contatto'],

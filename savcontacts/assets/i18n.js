@@ -6,11 +6,10 @@ const T = {
   cancel: ['Cancel', 'Annulla'], close: ['Close', 'Chiudi'], save: ['Save', 'Salva'], delete: ['Delete', 'Elimina'], create: ['Create', 'Crea'], add: ['Add', 'Aggiungi'], ok: ['OK', 'OK'],
   copy: ['Copy', 'Copia'], copied: ['Copied', 'Copiato'], more: ['More', 'Altro'], retry: ['Try again', 'Riprova'], remove: ['Remove', 'Rimuovi'], name: ['Name', 'Nome'], search: ['Search', 'Cerca'],
   open: ['Open', 'Apri'], edit: ['Edit', 'Modifica'], home: ['Home', 'Home'], undo: ['Undo', 'Annulla'], change: ['Change', 'Cambia'], all: ['All', 'Tutti'], none: ['None', 'Nessuno'],
-  today: ['Today', 'Oggi'], yesterday: ['Yesterday', 'Ieri'], or: ['or', 'oppure'], day: ['Day', 'Giorno'], color: ['Colour', 'Colore'], icon: ['Icon', 'Icona'], notes: ['Notes', 'Note'],
+  today: ['Today', 'Oggi'], yesterday: ['Yesterday', 'Ieri'], or: ['or', 'oppure'], day: ['Day', 'Giorno'], color: ['Colour', 'Colore'], icon: ['Icon', 'Icona'],
   nothing_found: ['Nothing found', 'Nessun risultato'], someone: ['Someone', 'Qualcuno'], total: ['Total', 'Totale'], print: ['Print', 'Stampa'], you: ['you', 'tu'], person: ['Person', 'Persona'],
 
   // landing and accounts (shared with the other apps of SavOffice)
-  l_cta: ['Start for free', 'Inizia gratis'], l_small: ['Free, open source, no ads, no limits, no trackers.', 'Gratis, open source, senza pubblicità, senza limiti, senza tracciamenti.'],
   sign_in: ['Sign in', 'Accedi'], sign_up: ['Create account', 'Crea account'], sign_out: ['Sign out', 'Esci'], settings: ['Settings', 'Impostazioni'],
   your_name: ['Your name', 'Il tuo nome'], email: ['Email', 'Email'], password: ['Password', 'Password'], email_fixed: ['It cannot be changed later.', 'Non potrà essere cambiata in seguito.'], pw_hint: ['At least 8 characters.', 'Almeno 8 caratteri.'],
   accept: ['I accept the', 'Accetto i'], terms: ['terms', 'termini'], and_privacy: ['and the', 'e l’'], privacy: ['privacy notice', 'informativa sulla privacy'], terms_c: ['Terms', 'Termini'],
@@ -26,12 +25,11 @@ const T = {
   shortcuts: ['Keyboard shortcuts', 'Scorciatoie da tastiera'], actions_search: ['Search the actions', 'Cerca tra le azioni'],
 
   // settings
-  g_account: ['Account', 'Account'], name_t: ['Shown on your account, in every app of SavOffice that uses it.', 'Compare sul tuo account, in ogni app di SavOffice che lo usa.'], password_t: ['To sign in with your email.', 'Per entrare con la tua email.'], password_none_t: ['You sign in with SavAccount: you can add one.', 'Entri con SavAccount: puoi aggiungerne una.'],
+  g_account: ['Account', 'Account'], password_t: ['To sign in with your email.', 'Per entrare con la tua email.'], password_none_t: ['You sign in with SavAccount: you can add one.', 'Entri con SavAccount: puoi aggiungerne una.'],
   change_pw: ['Change the password', 'Cambia la password'], set_pw: ['Set a password', 'Imposta una password'], sign_in_ways: ['Ways to sign in', 'Modi per entrare'], sign_in_ways_t: ['SavAccount and password, joined to this account.', 'SavAccount e password, collegati a questo account.'], sign_out_t: ['On this device.', 'Su questo dispositivo.'],
   shared_account: ['This is your SavOffice account: name, password and ways to sign in are the same in every SavOffice app.', 'Questo è il tuo account di SavOffice: nome, password e modi per entrare sono gli stessi in tutte le app di SavOffice.'],
-  look_app: ['Look', 'Aspetto'], theme: ['Theme', 'Tema'], your_data: ['Your data', 'I tuoi dati'], your_data_t: ['Download everything SavContacts keeps, or delete the account.', 'Scarica tutto quello che SavContacts conserva, oppure elimina l’account.'],
+  look_app: ['Look', 'Aspetto'], theme: ['Theme', 'Tema'], your_data: ['Your data', 'I tuoi dati'],
   delete_account: ['Delete the account', 'Elimina l’account'], delete_account_text: ['The account is the same in every app of SavOffice: deleting it deletes it in all of them, for good, with everything it has there (documents, files, calendars, polls…), also for the people you shared them with.', 'L’account è lo stesso in tutte le app di SavOffice: eliminarlo lo elimina in tutte, per sempre, con tutto quello che contiene (documenti, file, calendari, sondaggi…), anche per le persone con cui li hai condivisi.'],
-  delete_account_short: ['It goes in every app of SavOffice, with everything in it.', 'Sparisce in tutte le app di SavOffice, con tutto quello che contiene.'], delete_forever: ['Delete forever', 'Elimina per sempre'],
 
 
   // first page
