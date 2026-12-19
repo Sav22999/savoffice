@@ -1,7 +1,12 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.17';
+export const VERSION = '1.3.18';
 
 export const CHANGES = [
+  {
+    v: '1.3.18', date: '2026-12-19', items: [
+      ['On touch screens (tablets too) the buttons next to a field of a contact always show, since there is no mouse to bring them up', 'Sugli schermi touch (anche sui tablet) i pulsanti accanto a un campo del contatto si vedono sempre, perché non c’è il mouse per farli comparire'],
+    ],
+  },
   {
     v: '1.3.17', date: '2026-12-19', items: [
       ['The icon of the button that tests the connection (phone and other apps) shows again', 'L’icona del pulsante che prova la connessione (telefono e altre app) si vede di nuovo'],

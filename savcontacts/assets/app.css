@@ -167,6 +167,7 @@ sav-avatar.cav { flex: none; color: #fff; }
 .cfield .fv small { font-size: .76rem; color: var(--sav-color-text-muted); }
 .cfield { position: relative; } .cfield .fa { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); display: flex; gap: .1rem; opacity: 0; padding-left: .6rem; background: linear-gradient(90deg, transparent, var(--row-hover) .6rem); border-radius: 0 12px 12px 0; }
 .cfield:hover .fa, .cfield:focus-within .fa { opacity: 1; }
+@media (hover: none) { .cfield .fa { opacity: 1; } } /* touch screens have no hover: the actions of a field always show */
 .cnotes { white-space: pre-wrap; overflow-wrap: anywhere; padding: .8rem 1rem; border-radius: 12px; background: var(--sav-color-surface-2); }
 .cmeta { font-size: .78rem; color: var(--sav-color-text-muted); border-top: 1px solid var(--sav-color-border); padding-top: .9rem; }
 .cother { font: .78rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: .7rem .9rem; border-radius: 10px; background: var(--sav-color-surface-2); }
