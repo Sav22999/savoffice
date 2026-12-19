@@ -55,6 +55,9 @@ export const FORMATS = {
   drawio: { kind: 'document', label: 'draw.io', ext: ['drawio'], mime: 'application/vnd.jgraph.mxfile', read: 'apps' },
   savnot: { kind: 'document', label: 'SavNotebooks', ext: ['savnot'], mime: 'application/vnd.savnotes.notebook+zip', read: 'apps', write: 'pdf', app: 'savnotes' },
   savtas: { kind: 'document', label: 'SavTasks', ext: ['savtas'], mime: 'application/vnd.savtasks.list+zip', read: 'apps', write: 'apps', app: 'savtasks' },
+  savsco: { kind: 'document', label: 'SavScores', ext: ['savsco'], mime: 'application/vnd.savscores.score+zip', read: 'apps', write: 'apps', app: 'savscores' },
+  musicxml: { kind: 'document', label: 'MusicXML', ext: ['musicxml', 'mxl'], mime: 'application/vnd.recordare.musicxml+xml', read: 'apps', write: 'apps' },
+  mid: { kind: 'document', label: 'MIDI', ext: ['mid', 'midi'], mime: 'audio/midi', write: 'apps' },
 
   // ------------------------------------------------------------ contacts and calendars
   vcf: { kind: 'document', label: 'vCard', ext: ['vcf', 'vcard'], mime: 'text/vcard', read: 'contacts', write: 'contacts' },
@@ -127,9 +130,9 @@ export const OCR_OUT = ['docx', 'odt', 'txt', 'md'];
 /** The app of SavOffice that opens a result, by its format (the button «Open in …»), and its name. */
 export const APP_OF = { pdf: 'savpdfs', savdoc: 'savdocuments', docx: 'savdocuments', odt: 'savdocuments', md: 'savdocuments', html: 'savdocuments', txt: 'savdocuments', doc: 'savdocuments', savboo: 'savbooks', epub: 'savbooks',
   savpre: 'savpresentations', pptx: 'savpresentations', odp: 'savpresentations', savspr: 'savspreadsheets', xlsx: 'savspreadsheets', ods: 'savspreadsheets', xls: 'savspreadsheets', csv: 'savspreadsheets', tsv: 'savspreadsheets',
-  savnot: 'savnotes', savwhi: 'savwhiteboard', savdia: 'savdiagrams', savtas: 'savtasks', savcon: 'savcontacts', vcf: 'savcontacts', savcal: 'savcalendar', ics: 'savcalendar' };
+  savnot: 'savnotes', savwhi: 'savwhiteboard', savdia: 'savdiagrams', savtas: 'savtasks', savcon: 'savcontacts', vcf: 'savcontacts', savcal: 'savcalendar', ics: 'savcalendar', savsco: 'savscores', musicxml: 'savscores' };
 export const APP_NAME = { savpdfs: 'SavPdfs', savdocuments: 'SavDocuments', savbooks: 'SavBooks', savpresentations: 'SavPresentations', savspreadsheets: 'SavSpreadsheets', savnotes: 'SavNotebooks', savwhiteboard: 'SavWhiteboard',
-  savdiagrams: 'SavDiagrams', savtasks: 'SavTasks', savcontacts: 'SavContacts', savcalendar: 'SavCalendar' };
+  savdiagrams: 'SavDiagrams', savtasks: 'SavTasks', savcontacts: 'SavContacts', savcalendar: 'SavCalendar', savscores: 'SavScores' };
 
 const BY_EXT = new Map();
 for (const [id, f] of Object.entries(FORMATS)) for (const e of f.ext) if (!BY_EXT.has(e)) BY_EXT.set(e, id);
@@ -197,6 +200,8 @@ export function targets(id) {
   if (f.read === 'apps') {
     if (id === 'savtas') return [{ to: 'csv', group: 'sheet' }, ...list(['md', 'txt'], 'doc', { note: 'n_tasks_text' })];
     if (id === 'savnot') return [{ to: 'pdf', group: 'doc', note: 'n_notes_pdf' }, ...list(PAGE_PICS, 'pages', { note: 'n_notes_pages' })];
+    // a score: its pages (PDF, pictures), its notes to play (MIDI), the other format of the two
+    if (id === 'savsco' || id === 'musicxml') return [id === 'savsco' ? { to: 'musicxml', group: 'app', note: 'n_score_xml' } : { to: 'savsco', group: 'app' }, { to: 'pdf', group: 'doc', note: 'n_score_pdf' }, { to: 'mid', group: 'audio', note: 'n_score_midi' }, ...list(DRAWING_PICS, 'pages', { note: 'n_score_pages' })];
     const pics = list(DRAWING_PICS, 'image', { note: 'n_drawing_pics' });
     if (id === 'savwhi') return [...pics, { to: 'pdf', group: 'doc', note: 'n_drawing_pdf' }, { to: 'savdia', group: 'app', note: 'n_board_diagram' }];
     if (id === 'drawio') return [{ to: 'savdia', group: 'app' }, ...pics, { to: 'pdf', group: 'doc', note: 'n_drawing_pdf' }];

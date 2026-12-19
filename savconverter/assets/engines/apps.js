@@ -1,12 +1,14 @@
 /**
  * SavConverter — the files of the apps of SavOffice that draw (SavWhiteboard, SavDiagrams and the draw.io files it reads,
- * SavNotebooks) and the lists of SavTasks, read and written with the modules of those apps.
+ * SavNotebooks, SavScores and the MusicXML files it reads) and the lists of SavTasks, read and written with the modules of those apps.
  *
  *   boardOut(file, to, opt)     a board of SavWhiteboard (.savwhi) → png | jpg | webp | svg | pdf | savdia
  *   diagramOut(file, to, opt)   a diagram of SavDiagrams (.savdia) or a draw.io file (.drawio) → png | jpg | webp | svg | pdf | savdia
  *   notesOut(file, to, opt)     a notebook of SavNotebooks (.savnot) → pdf (one page a sheet) | png | jpg | webp (one picture a
  *                               sheet: a ZIP when there are more)
  *   tasksOut(file, to)          a list of SavTasks (.savtas) → csv | md | txt, as SavTasks writes them
+ *   scoreOut(file, to, opt)     a score of SavScores (.savsco) or a MusicXML file (.musicxml, .mxl) → pdf | mid | musicxml |
+ *                               savsco | png | jpg | webp | svg (one picture a page: a ZIP when there are more)
  *   textToTasks(file)           lines of text or a Markdown checklist (.txt, .md) → a list of SavTasks (.savtas)
  *   Each returns {blob, ext, count?}.
  *
@@ -116,6 +118,24 @@ export async function diagramOut(file, to, opt = {}) {
     return { blob: await pagesPdf([{ c, w: (box?.w || 400) + 64, h: (box?.h || 240) + 64 }], title), ext: 'pdf' };
   }
   return { blob: await encode(c, to, +opt.quality || 0.9), ext: to };
+}
+
+// ------------------------------------------------------------------ SavScores (and MusicXML)
+
+export async function scoreOut(file, to, opt = {}) {
+  const f = await import('../../../savscores/assets/files.js');
+  const d = await f.readScoreFile(file).catch((e) => { throw theirs(e); });
+  const x = { ...d, title: d.title || titleOf(file, 'savsco') };
+  if (to === 'savsco') return { blob: await f.makeSavsco(x), ext: 'savsco' };
+  if (to === 'musicxml') return { blob: await f.makeMusicXML(x), ext: 'musicxml' };
+  if (to === 'mid') { const { toMidi } = await import('../../../savscores/assets/midi.js'); return { blob: toMidi(x), ext: 'mid' }; }
+  if (to === 'pdf') return { blob: await f.makePdf(x), ext: 'pdf' };
+  const type = to === 'svg' ? 'svg' : MIME[to] || MIME.png;
+  const list = await f.pagePictures(x, { base: '../savscores/', type, width: Math.min(6000, +opt.maxSide || 2480), quality: +opt.quality || 0.9 });
+  if (!list.length) throw err('empty_drawing');
+  if (list.length === 1) return { blob: list[0], ext: to };
+  const name = titleOf(file, 'savsco');
+  return { blob: await zip(await Promise.all(list.map(async (b, i) => [`${name}-${i + 1}.${to}`, new Uint8Array(await b.arrayBuffer())]))), ext: 'zip', count: list.length };
 }
 
 // ------------------------------------------------------------------ SavNotebooks

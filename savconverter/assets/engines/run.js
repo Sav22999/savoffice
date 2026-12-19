@@ -117,7 +117,7 @@ export async function convert(file, from, to, opt = {}, hooks = {}) {
   if (f.read === 'apps' || to === 'savtas') {
     const a = await import('./apps.js');
     onStage?.('converting');
-    const r = to === 'savtas' ? await a.textToTasks(file) : from === 'savwhi' ? await a.boardOut(file, to, opt) : from === 'savnot' ? await a.notesOut(file, to, opt, onProgress) : from === 'savtas' ? await a.tasksOut(file, to) : await a.diagramOut(file, to, opt);
+    const r = to === 'savtas' ? await a.textToTasks(file) : from === 'savwhi' ? await a.boardOut(file, to, opt) : from === 'savnot' ? await a.notesOut(file, to, opt, onProgress) : from === 'savtas' ? await a.tasksOut(file, to) : from === 'savsco' || from === 'musicxml' ? await a.scoreOut(file, to, opt) : await a.diagramOut(file, to, opt);
     onProgress?.(1);
     return { ...r, blob: own(r.blob, r.ext) };
   }

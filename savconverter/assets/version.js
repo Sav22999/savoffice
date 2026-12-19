@@ -1,7 +1,12 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.10';
+export const VERSION = '1.0.11';
 
 export const CHANGES = [
+  {
+    v: '1.0.11', date: '2026-12-19', items: [
+      ['Scores of SavScores (.savsco) and MusicXML files (.musicxml, .mxl) become PDF, MIDI, a picture of each page (PNG, JPG, WebP, SVG) or each other', 'Gli spartiti di SavScores (.savsco) e i file MusicXML (.musicxml, .mxl) diventano PDF, MIDI, un’immagine per pagina (PNG, JPG, WebP, SVG) o l’uno l’altro'],
+    ],
+  },
   {
     v: '1.0.10', date: '2026-12-18', items: [
       ['Very big videos (several GB) are converted to the end: the result is written on the disk, in the storage of the site, no longer in memory, so a 4.7 GB MOV becomes an MP4 in less than a minute when its streams can be copied', 'I video molto grandi (diversi GB) vengono convertiti fino alla fine: il risultato si scrive sul disco, nello spazio del sito, non più in memoria, così un MOV da 4,7 GB diventa un MP4 in meno di un minuto quando i suoi flussi si possono copiare'],
