@@ -1,9 +1,9 @@
 /* SavTrackers — look of the app. Same arrangement of the other apps of SavOffice (they belong together); colours come from
    the SavComponents tokens with its own primary: the raspberry of SavTrackers. --tc is the colour of the tracker on screen,
    --c the colour of a thing drawn (a tracker card, a choice, a place). */
-:root, .sav-theme-light { --sav-color-primary: #a8284f; --sav-color-on-primary: #fff; --sav-color-bg: #faf4f6; --sav-color-surface: #fff; --sav-color-surface-2: #f3e3e9; --sav-color-text: #2a0d16; --sav-color-text-muted: #7a5560; --sav-color-border: #efd9e0; --sav-indicator-l: .55; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --c: #a8284f; --tc: #a8284f; --sun: #ffd166; --sun-ink: #5b3f00; --grid: #f2e2e8; --tint: 9%; --line2: #a8284f; }
-.sav-theme-dark { --sav-color-primary: #f08aa9; --sav-color-on-primary: #3b0717; --sav-color-bg: #170d10; --sav-color-surface: #211317; --sav-color-surface-2: #2c1a20; --sav-color-text: #f7e6eb; --sav-color-text-muted: #c09aa6; --sav-color-border: #3e262e; --sav-color-input-bg: #1b1013; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #33212a; --tint: 20%; --line2: #f08aa9; }
-@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #f08aa9; --sav-color-on-primary: #3b0717; --sav-color-bg: #170d10; --sav-color-surface: #211317; --sav-color-surface-2: #2c1a20; --sav-color-text: #f7e6eb; --sav-color-text-muted: #c09aa6; --sav-color-border: #3e262e; --sav-color-input-bg: #1b1013; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #33212a; --tint: 20%; --line2: #f08aa9; } }
+:root, .sav-theme-light { --sav-color-primary: #a828a0; --sav-color-on-primary: #fff; --sav-color-bg: #faf4fa; --sav-color-surface: #fff; --sav-color-surface-2: #f3e3f3; --sav-color-text: #2a0d28; --sav-color-text-muted: #7a5577; --sav-color-border: #efd9ee; --sav-indicator-l: .55; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --c: #a828a0; --tc: #a828a0; --sun: #ffd166; --sun-ink: #5b3f00; --grid: #f2e2f2; --tint: 9%; --line2: #a828a0; }
+.sav-theme-dark { --sav-color-primary: #f08aea; --sav-color-on-primary: #3b0737; --sav-color-bg: #170d16; --sav-color-surface: #211320; --sav-color-surface-2: #2c1a2b; --sav-color-text: #f7e6f6; --sav-color-text-muted: #c09abe; --sav-color-border: #3e263d; --sav-color-input-bg: #1b101a; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #312133; --tint: 20%; --line2: #f08aea; }
+@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #f08aea; --sav-color-on-primary: #3b0737; --sav-color-bg: #170d16; --sav-color-surface: #211320; --sav-color-surface-2: #2c1a2b; --sav-color-text: #f7e6f6; --sav-color-text-muted: #c09abe; --sav-color-border: #3e263d; --sav-color-input-bg: #1b101a; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #312133; --tint: 20%; --line2: #f08aea; } }
 
 *, ::before, ::after { box-sizing: border-box; }
 html { height: 100%; -webkit-text-size-adjust: 100%; }
@@ -35,8 +35,8 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .hero-t > p { margin: 1.2rem 0 1.6rem; font-size: 1.12rem; color: var(--sav-color-text-muted); max-width: 34rem; text-wrap: pretty; } .hero-t small { display: block; margin-top: 1rem; color: var(--sav-color-text-muted); }
 /* the pages go down to the right: the upper part of each one (its title) is what shows above the next */
 .l-stage { position: relative; aspect-ratio: 1 / .94; }
-.l-card { position: absolute; width: 42%; aspect-ratio: 3 / 4; left: calc(2% + var(--i) * 9.4%); top: calc(1% + var(--i) * 5.2%); border-radius: 6px; background: #fff; box-shadow: 0 14px 40px rgb(60 12 28 / .2); will-change: transform, opacity; backface-visibility: hidden; pointer-events: none; }
-.l-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 34px 80px rgb(60 12 28 / .34); opacity: var(--lift, 0); }
+.l-card { position: absolute; width: 42%; aspect-ratio: 3 / 4; left: calc(2% + var(--i) * 9.4%); top: calc(1% + var(--i) * 5.2%); border-radius: 6px; background: #fff; box-shadow: 0 14px 40px rgb(60 12 58 / .2); will-change: transform, opacity; backface-visibility: hidden; pointer-events: none; }
+.l-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 34px 80px rgb(60 12 58 / .34); opacity: var(--lift, 0); }
 .feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem 2.5rem; padding: 2rem 0 3rem; border-top: 1px solid var(--sav-color-border); }
 .feat sav-icon { font-size: 1.5rem; color: var(--sav-color-primary); } .feat h3 { margin: .5rem 0 .2rem; font-size: 1.05rem; } .feat p { color: var(--sav-color-text-muted); }
 .amain { flex: 1; display: grid; place-items: center; padding: 1rem; } .aw { width: min(26rem, 100%); } .auth { --sav-card-padding: 1.8rem; display: block; }
@@ -121,25 +121,25 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .keys { display: grid; gap: .5rem; } .krow { display: flex; align-items: center; gap: .8rem; } .krow kbd { min-width: 3.4rem; padding: .25rem .5rem; border-radius: 7px; background: var(--sav-color-surface-2); text-align: center; font-size: .82rem; color: var(--sav-color-text); }
 
 /* ------------------------------------------------------------------ first page: the small pages of the fan (drawn, the same in both themes) */
-.lp { position: absolute; inset: 0; padding: 9% 8%; display: flex; flex-direction: column; gap: 4%; color: #2a0d16; font: 500 11px/1.2 var(--sav-font); }
+.lp { position: absolute; inset: 0; padding: 9% 8%; display: flex; flex-direction: column; gap: 4%; color: #2a0d28; font: 500 11px/1.2 var(--sav-font); }
 .lp-bar { display: flex; align-items: center; gap: 7px; margin-bottom: 3%; } .lp-bar b { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lp-dot { width: 22px; height: 22px; border-radius: 7px; flex: none; display: grid; place-items: center; color: #fff; font-size: 12px; }
 .lp-map { position: relative; height: 34%; border-radius: 10px; background: #d7e7ef; overflow: hidden; }
 .lp-map::before { content: ""; position: absolute; inset: 18% -10% -20% 8%; border-radius: 40% 55% 30% 45%; background: #f3efe2; }
 .lp-map i { position: absolute; z-index: 2; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #2f6f4f; box-shadow: 0 0 0 2px #fff; }
 .lp-line { position: absolute; inset: 0; z-index: 1; } .lp-line svg { width: 100%; height: 100%; display: block; }
-.lp-day { display: grid; grid-template-columns: 18px 1fr auto; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 3px 0; border-bottom: 1px solid #f2e2e8; }
+.lp-day { display: grid; grid-template-columns: 18px 1fr auto; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 3px 0; border-bottom: 1px solid #f2e2f2; }
 .lp-num { grid-row: span 2; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: #2f6f4f; color: #fff; font-size: 9px; font-weight: 700; }
-.lp-day small { color: #7a5560; font-size: 9px; } .lp-eff { grid-row: span 2; grid-column: 3; font-style: normal; color: #c2410c; font-size: 8px; letter-spacing: 1px; }
+.lp-day small { color: #7a5577; font-size: 9px; } .lp-eff { grid-row: span 2; grid-column: 3; font-style: normal; color: #c2410c; font-size: 8px; letter-spacing: 1px; }
 .lp-serv { display: flex; align-items: center; justify-content: space-between; padding: 6px 9px; border-radius: 99px; background: #f6ece6; } .lp-serv span { font-weight: 700; color: #a0522d; }
-.lp-ing { display: grid; grid-template-columns: 46px 1fr; gap: 6px; padding: 3px 0; border-bottom: 1px solid #f2e2e8; } .lp-ing b { color: #a0522d; }
+.lp-ing { display: grid; grid-template-columns: 46px 1fr; gap: 6px; padding: 3px 0; border-bottom: 1px solid #f2e2f2; } .lp-ing b { color: #a0522d; }
 .lp-timer { margin-top: auto; display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 10px; background: #a0522d; color: #fff; } .lp-timer b { font-size: 15px; font-variant-numeric: tabular-nums; }
-.lp-ser { display: grid; gap: 4px; padding: 4px 0; } .lp-ser > div:first-child { display: flex; justify-content: space-between; } .lp-ser small { color: #7a5560; }
-.lp-track { height: 6px; border-radius: 3px; background: #f2e2e8; overflow: hidden; } .lp-track i { display: block; height: 100%; border-radius: 3px; }
+.lp-ser { display: grid; gap: 4px; padding: 4px 0; } .lp-ser > div:first-child { display: flex; justify-content: space-between; } .lp-ser small { color: #7a5577; }
+.lp-track { height: 6px; border-radius: 3px; background: #f2e2f2; overflow: hidden; } .lp-track i { display: block; height: 100%; border-radius: 3px; }
 .lp-films { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .lp-film { display: grid; gap: 2px; } .lp-film i { display: block; aspect-ratio: 2 / 2.6; border-radius: 6px; } .lp-film b { font-size: 10px; }
 .lp-stars { color: #d97706; font-size: 9px; letter-spacing: .5px; }
-.lp-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .lp-n { display: grid; padding: 6px 8px; border-radius: 9px; background: #faf0f3; } .lp-n b { font-size: 15px; letter-spacing: -.02em; color: #a8284f; } .lp-n small { color: #7a5560; font-size: 9px; }
-.lp-bars { margin-top: auto; height: 26%; display: flex; align-items: flex-end; gap: 5px; } .lp-bars i { flex: 1; border-radius: 4px 4px 0 0; background: linear-gradient(#d24d76, #a8284f); }
+.lp-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .lp-n { display: grid; padding: 6px 8px; border-radius: 9px; background: #faf0f9; } .lp-n b { font-size: 15px; letter-spacing: -.02em; color: #a828a0; } .lp-n small { color: #7a5577; font-size: 9px; }
+.lp-bars { margin-top: auto; height: 26%; display: flex; align-items: flex-end; gap: 5px; } .lp-bars i { flex: 1; border-radius: 4px 4px 0 0; background: linear-gradient(#d24dca, #a828a0); }
 
 /* ------------------------------------------------------------------ home: the trackers, the templates */
 .tico { flex: none; width: 2.3rem; height: 2.3rem; border-radius: 12px; display: grid; place-items: center; background: color-mix(in oklab, var(--c, var(--tc)) 15%, transparent); color: var(--c, var(--tc)); font-size: 1.15rem; }
@@ -199,7 +199,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 /* covers */
 .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: 1rem; }
 .icard { position: relative; display: grid; grid-template-rows: auto 1fr; border-radius: 16px; overflow: hidden; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); color: inherit; text-decoration: none; transition: box-shadow .15s, transform .15s; }
-.icard:hover { box-shadow: 0 8px 22px rgb(60 12 28 / .12); transform: translateY(-1px); } .icard:hover .starb { opacity: 1; } .icard:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 2px; }
+.icard:hover { box-shadow: 0 8px 22px rgb(60 12 58 / .12); transform: translateY(-1px); } .icard:hover .starb { opacity: 1; } .icard:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 2px; }
 .ccover, .pcover { aspect-ratio: 4 / 3; display: grid; place-items: center; background: color-mix(in oklab, var(--c) var(--tint), var(--sav-color-surface)); color: color-mix(in oklab, var(--c) 70%, transparent); font-size: 2.4rem; overflow: hidden; }
 .ccover img, .pcover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .icard .cinfo { align-items: flex-start; } .icard .cinfo > div:first-child { gap: .35rem; } .icard .cinfo b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -232,7 +232,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 /* ------------------------------------------------------------------ an item */
 .imain { display: grid; gap: 1rem; min-width: 0; }
 .ihero { display: grid; gap: 1rem; } .ihero.withcover { grid-template-columns: minmax(0, 1fr); }
-.icover { aspect-ratio: 16 / 8; border-radius: 20px; background: var(--sav-color-surface-2) center / cover no-repeat; box-shadow: 0 10px 30px rgb(60 12 28 / .14); }
+.icover { aspect-ratio: 16 / 8; border-radius: 20px; background: var(--sav-color-surface-2) center / cover no-repeat; box-shadow: 0 10px 30px rgb(60 12 58 / .14); }
 .ihead { display: grid; gap: .5rem; } .ihead h1 { font-size: clamp(1.7rem, 4.4vw, 2.6rem); letter-spacing: -.035em; line-height: 1.08; overflow-wrap: anywhere; text-wrap: balance; }
 .itk { display: inline-flex; align-items: center; gap: .35rem; justify-self: start; padding: .15rem .6rem; border-radius: 99px; font-size: .8rem; font-weight: 600; background: color-mix(in oklab, var(--c) 14%, transparent); color: color-mix(in oklab, var(--c) 85%, var(--sav-color-text)); }
 .imeta { display: flex; flex-wrap: wrap; gap: .4rem .9rem; align-items: center; color: var(--sav-color-text-muted); font-size: .9rem; } .imeta .cmeta { font-size: .9rem; }
@@ -253,7 +253,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .4rem; } .gal.small { grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); }
 .gph { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: var(--sav-color-surface-2); cursor: zoom-in; }
 .gph img { width: 100%; height: 100%; object-fit: cover; display: block; } .gph.busy { display: grid; place-items: center; cursor: default; }
-.gal.edit .gph { cursor: default; } .gtools { position: absolute; right: .25rem; top: .25rem; display: flex; gap: .1rem; padding: .1rem; border-radius: 10px; background: rgb(255 255 255 / .88); color: #2a0d16; }
+.gal.edit .gph { cursor: default; } .gtools { position: absolute; right: .25rem; top: .25rem; display: flex; gap: .1rem; padding: .1rem; border-radius: 10px; background: rgb(255 255 255 / .88); color: #2a0d28; }
 .addph { display: grid; place-content: center; justify-items: center; gap: .3rem; border: 2px dashed var(--sav-color-border); background: none; color: var(--sav-color-text-muted); font: inherit; font-size: .82rem; cursor: pointer; } .addph:hover { border-color: var(--tc); color: var(--tc); } .addph sav-icon { font-size: 1.5rem; }
 .phed.drop .gal { outline: 2px dashed var(--tc); outline-offset: 4px; border-radius: 12px; }
 .lb { display: grid; gap: .6rem; justify-items: center; } .lbimg { max-width: 100%; max-height: 72vh; border-radius: 10px; object-fit: contain; } .lbnav { justify-content: center; }

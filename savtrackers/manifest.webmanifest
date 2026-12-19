@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#faf4f6",
-  "theme_color": "#a8284f",
+  "background_color": "#faf4fa",
+  "theme_color": "#a828a0",
   "lang": "en",
   "categories": ["lifestyle", "productivity", "travel", "food"],
   "icons": [

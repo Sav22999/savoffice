@@ -19,7 +19,7 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
 <?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savtrackers'); ?>
     <meta name="description" content="Free, open trackers of your own: trips day by day with maps and GPS tracks, recipes with steps and timers, films and series, or anything you like. Part of SavOffice.">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#a8284f">
+    <meta name="theme-color" content="#a828a0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
     <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">

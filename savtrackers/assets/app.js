@@ -31,7 +31,7 @@ async function boot() {
     S.config = { installed: false, down: true };
     if (e.code !== 'network') console.error(e);
   }
-  window.Identity?.setup({ name: 'SavTrackers', lang: getLang, accent: '#a8284f', accept: 'acceptTerms', acceptUrl: () => 'terms.html', body: () => ({ lang: getLang() }) });
+  window.Identity?.setup({ name: 'SavTrackers', lang: getLang, accent: '#a828a0', accept: 'acceptTerms', acceptUrl: () => 'terms.html', body: () => ({ lang: getLang() }) });
   const next = sessionStorage.getItem('savtrackers-next');
   if (S.user?.verified && next) { sessionStorage.removeItem('savtrackers-next'); if (/^(#\/?(signin|signup|welcome)?)?$/.test(location.hash)) history.replaceState(null, '', next); }
   // a .savtra dropped anywhere on the home opens as a new tracker (SavOffice.dropOpen)

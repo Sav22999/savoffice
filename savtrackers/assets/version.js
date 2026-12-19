@@ -1,7 +1,13 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.6';
+export const VERSION = '0.1.7';
 
 export const CHANGES = [
+  {
+    v: '0.1.7', date: '2026-12-19', items: [
+      ['New colour: plum instead of pink, so SavTrackers no longer looks like SavPresentations, SavNewsletters and SavScores (icon, the colours of the app in light and dark mode, emails, privacy notice and terms)', 'Nuovo colore: prugna invece del rosa, così SavTrackers non si confonde più con SavPresentations, SavNewsletters e SavScores (icona, colori dell’app in modalità chiara e scura, email, informativa e termini)'],
+      ['The colours chosen for each tracker do not change', 'I colori scelti per ogni tracker non cambiano'],
+    ],
+  },
   {
     v: '0.1.6', date: '2026-12-19', items: [
       ['A tracker as the editors of SavOffice: its name in the title bar, the bar of its views with search, filters, order and New, your trackers on the left, the status bar under the items', 'Un tracker come gli editor di SavOffice: il nome nella barra del titolo, la barra delle viste con ricerca, filtri, ordine e Nuovo, i tuoi tracker a sinistra, la barra di stato sotto gli elementi'],

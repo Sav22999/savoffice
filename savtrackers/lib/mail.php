@@ -84,7 +84,7 @@ function fill(string $s, array $vars): string
     return $s;
 }
 
-function mail_button(string $url, string $label, string $color = '#a8284f'): string
+function mail_button(string $url, string $label, string $color = '#a828a0'): string
 {
     return '<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:' . e($color) . '">'
         . '<a href="' . e($url) . '" style="display:inline-block;padding:12px 26px;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px">' . e($label) . '</a></td></tr></table>';
@@ -96,14 +96,14 @@ function mail_layout(string $lang, string $title, array $blocks, string $footer 
     $T = mail_t($lang);
     // the logos of SavOffice and of this app travel inside the email, never loaded from the site (../../identity/suite.php)
     return '<!DOCTYPE html><html lang="' . e($lang) . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' . e($title) . '</title></head>'
-        . '<body style="margin:0;padding:0;background:#FAF3F5;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#2a0d16">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF3F5"><tr><td align="center" style="padding:32px 16px">'
+        . '<body style="margin:0;padding:0;background:#faf3f9;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;color:#2a0d28">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf3f9"><tr><td align="center" style="padding:32px 16px">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">'
         . '<tr><td style="padding:0 4px 18px">' . suite_mail_brand(basename(dirname(__DIR__)), 'SavTrackers') . '</td></tr>'
-        . '<tr><td style="background:#ffffff;border-radius:18px;padding:28px 28px 26px;border:1px solid #EFD9E0;font-size:15px;line-height:1.55">'
+        . '<tr><td style="background:#ffffff;border-radius:18px;padding:28px 28px 26px;border:1px solid #efd9ee;font-size:15px;line-height:1.55">'
         . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;letter-spacing:-.02em">' . e($title) . '</h1>'
         . implode('', $blocks)
-        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.6;color:#7a5560">' . suite_mail_foot($lang, $footer ?: $T['footer']) . '</td></tr>'
+        . '</td></tr><tr><td style="padding:16px 4px 0;font-size:12px;line-height:1.6;color:#7a5577">' . suite_mail_foot($lang, $footer ?: $T['footer']) . '</td></tr>'
         . '</table></td></tr></table></body></html>';
 }
 

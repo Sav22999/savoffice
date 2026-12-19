@@ -137,7 +137,7 @@ function pages() {
   const films = h('div.lp', bar('Film', '#b3261e', 'clapperboard'), h('div.lp-films', film('linear-gradient(135deg,#1d4e89,#5b4cf0)', 'Arrival', 5), film('linear-gradient(135deg,#a16207,#b3261e)', 'Dune', 4), film('linear-gradient(135deg,#0f6e56,#4d7c0f)', 'Totoro', 5), film('linear-gradient(135deg,#475569,#1c1c1c)', 'Heat', 4)));
   // the numbers of a year
   const num = (v, l) => h('div.lp-n', h('b', v), h('small', l));
-  const stats = h('div.lp', bar(it ? 'Statistiche' : 'Statistics', '#a8284f', 'chart-column'), h('div.lp-nums', num('14', it ? 'paesi' : 'countries'), num('1.284', 'km'), num('62', it ? 'giorni' : 'days'), num('★ 4,6', it ? 'media' : 'average')), h('div.lp-bars', [30, 55, 42, 80, 64, 95, 50].map((v) => h('i', { style: `height:${v}%` }))));
+  const stats = h('div.lp', bar(it ? 'Statistiche' : 'Statistics', '#a828a0', 'chart-column'), h('div.lp-nums', num('14', it ? 'paesi' : 'countries'), num('1.284', 'km'), num('62', it ? 'giorni' : 'days'), num('★ 4,6', it ? 'media' : 'average')), h('div.lp-bars', [30, 55, 42, 80, 64, 95, 50].map((v) => h('i', { style: `height:${v}%` }))));
   return [stats, films, series, recipe, trip];
 }
 /**
