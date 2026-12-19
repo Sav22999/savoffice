@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.41';
+export const VERSION = '1.1.42';
 
 export const CHANGES = [
+  {
+    v: '1.1.42', date: '2026-12-19', items: [
+      ['Side panels: Versions instead of History, and My notes as the heading of your notes; the rail keeps its width on tablets; no more Back to the home buttons', 'Pannelli laterali: Versioni al posto di Cronologia, e Le mie note come titolo delle tue note; la barra mantiene la sua larghezza sui tablet; niente più pulsanti Torna alla home'],
+    ],
+  },
   {
     v: '1.1.41', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Copy the link», «Duplicate», «Empty the trash»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («e l’», «Controlla la tua email», «Cancella formattazione»…)'],

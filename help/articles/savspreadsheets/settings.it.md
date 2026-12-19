@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, opzioni, lingua, valuta, tema, accesso generale, offline, sezioni della home, email
 ---
 
-Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sui telefoni) e valgono per il tuo account su ogni dispositivo. [[icon:arrow-left|Torna ai fogli di calcolo]] ti riporta alla home.
+Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sui telefoni) e valgono per il tuo account su ogni dispositivo. Il logo, in alto a sinistra, ti riporta alla home.
 
 Le impostazioni comuni a tutte le app sono spiegate in [Le impostazioni di SavOffice](help:savoffice/settings).
 

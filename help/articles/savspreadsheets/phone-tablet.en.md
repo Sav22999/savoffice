@@ -21,7 +21,7 @@ The side menu becomes the bar at the bottom: the pinned sections and your folder
 - **Long press** instead of the right click: on cells and headers (copy, paste, insert, sort…), on a sheet tab, on a chart, a picture or a comment.
 - **The title bar** is shorter: [[undo]], [[redo]] and [[download]] are in the [[more]] menu, together with **Save a copy in SavDrive**.
 - **The toolbar** scrolls sideways; the buttons that do not fit are under **…** at its end.
-- **The panels** (**Formula**, **Comments**, **Notes**, **Find**, **History**) are in the bar at the bottom and open from below, over the grid.
+- **The panels** (**Formula**, **Comments**, **Notes**, **Find**, **Versions**) are in the bar at the bottom and open from below, over the grid.
 - On the narrowest screens the bar at the bottom does not show the sum of the selection and the zoom.
 
 ![The sales report on a phone](shot:savspreadsheets/2.jpg "The bar at the bottom with the panels")

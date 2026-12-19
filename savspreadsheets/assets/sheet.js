@@ -1873,10 +1873,11 @@ export async function openSheet(root, pid, opt = {}) {
   W.permDialog = () => permDialog(sh);
 
   // ------------------------------------------------------------------ side panels: comments, notes, history, find
+  // the rail shows one short word (Notes); the panel heading, the ⌘J commands and the View menu keep the full title (My notes)
 
   const TABS = [...(editable ? [['formula', 'square-function']] : []), ...(isLocal ? [] : [['comments', 'message-square-text'], ['notes', 'sticky-note']]), ['find', 'search'], ...(editable && !isLocal && data.doc.versions !== false ? [['history', 'history']] : [])];
   function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); // at the bottom (phones, tablets): from the fifth panel on, "More"
-    put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t('tab_' + k), icon: ic, value: k, badge: k === 'comments' ? W.comments.filter((c) => !c.parent && !c.resolved && !c.private).length || null : null, current: W.tab === k }))); }
+    put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t(k === 'notes' ? 'rail_notes' : 'tab_' + k), icon: ic, value: k, badge: k === 'comments' ? W.comments.filter((c) => !c.parent && !c.resolved && !c.private).length || null : null, current: W.tab === k }))); }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(e.detail.value); });
   function setTab(name, force) {
     W.tab = W.tab === name && !force ? '' : name;

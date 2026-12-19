@@ -10,9 +10,9 @@ While you work, SavSpreadsheets saves versions of the spreadsheet by itself. You
 
 ## Open the history
 
-![The History panel](img:savspreadsheets/history-panel "The saved versions, with Save this version at the top")
+![The Versions panel](img:savspreadsheets/history-panel "The saved versions, with Save this version at the top")
 
-Press the [[icon:history|History]] panel on the right, or [[menu:⋮ > Version history]]. It is there for the people who can edit (with rules on sheets, only for the owner: see [Protect sheets and cells](help:savspreadsheets/protect-sheets)).
+Press the [[icon:history|Versions]] panel on the right, or [[menu:⋮ > Version history]]. It is there for the people who can edit (with rules on sheets, only for the owner: see [Protect sheets and cells](help:savspreadsheets/protect-sheets)).
 
 Each version shows when it was saved (or its name), **Automatic** if the app saved it, how many cells it had and who worked on it.
 

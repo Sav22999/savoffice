@@ -65,7 +65,7 @@ A sheet goes up to 100,000 rows and 702 columns (up to ZZ).
 | [[comments]] | everybody’s comments, on cells |
 | [[icon:sticky-note|Notes]] | your private notes |
 | [[icon:search|Find]] | [Find and replace](help:savspreadsheets/find-replace) |
-| [[icon:history|History]] | the [versions](help:savspreadsheets/version-history) |
+| [[icon:history|Versions]] | the [versions](help:savspreadsheets/version-history) |
 
 Press the button again to close the panel.
 

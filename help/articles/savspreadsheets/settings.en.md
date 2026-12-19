@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, options, language, currency, theme, general access, offline, home sections, email
 ---
 
-Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top on phones) and apply to your account on every device. [[icon:arrow-left|Back to the spreadsheets]] takes you back to the home.
+Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top on phones) and apply to your account on every device. The logo, at the top left, takes you back to the home.
 
 The settings shared by every app are explained in [SavOffice settings](help:savoffice/settings).
 

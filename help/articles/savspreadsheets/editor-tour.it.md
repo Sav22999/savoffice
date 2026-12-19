@@ -65,7 +65,7 @@ Un foglio arriva a 100.000 righe e 702 colonne (fino a ZZ).
 | [[comments]] | i commenti di tutti, sulle celle |
 | [[icon:sticky-note|Note]] | le tue note private |
 | [[icon:search|Trova]] | [Trova e sostituisci](help:savspreadsheets/find-replace) |
-| [[icon:history|Cronologia]] | le [versioni](help:savspreadsheets/version-history) |
+| [[icon:history|Versioni]] | le [versioni](help:savspreadsheets/version-history) |
 
 Premi di nuovo il pulsante per chiudere il pannello.
 

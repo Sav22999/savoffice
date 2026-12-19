@@ -8,7 +8,7 @@
 - share-dialog: The Share window of a spreadsheet with one person added and Anyone with the link on: Share at the top right (asked by share)
 - protect-range: The Protect a range window: right click on cells › Protect these cells (owner of a shared spreadsheet) (asked by protect-sheets)
 - comments-panel: The Comments panel with a comment and a reply: right click on a cell › Comment on the selection (asked by comments-notes)
-- history-panel: The History panel on the right with a few versions: History in the panels on the right (asked by version-history)
+- history-panel: The Versions panel on the right with a few versions: Versions in the panels on the right (asked by version-history)
 - download-dialog: The Download window of a spreadsheet: Download at the top right (asked by download)
 - print-dialog: The Print window: ⋮ › Print (asked by print-pdf)
 - settings: The settings page: menu of the picture › Settings (asked by settings)

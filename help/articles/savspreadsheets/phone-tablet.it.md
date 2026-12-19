@@ -21,7 +21,7 @@ Il menu laterale diventa la barra in basso: le sezioni fissate e le tue cartelle
 - **Pressione lunga** al posto del clic destro: su celle e intestazioni (copia, incolla, inserisci, ordina…), su una scheda di un foglio, su un grafico, un’immagine o un commento.
 - **La barra del titolo** è più corta: [[undo]], [[redo]] e [[download]] sono nel menu [[more]], insieme a **Salva una copia in SavDrive**.
 - **La barra degli strumenti** scorre di lato; i pulsanti che non ci stanno sono sotto **…** alla fine.
-- **I pannelli** (**Formula**, **Commenti**, **Note**, **Trova**, **Cronologia**) sono nella barra in basso e si aprono dal basso, sopra la griglia.
+- **I pannelli** (**Formula**, **Commenti**, **Note**, **Trova**, **Versioni**) sono nella barra in basso e si aprono dal basso, sopra la griglia.
 - Sugli schermi più stretti la barra in basso non mostra la somma della selezione e lo zoom.
 
 ![Il rapporto vendite su un telefono](shot:savspreadsheets/2.jpg "La barra in basso con i pannelli")
