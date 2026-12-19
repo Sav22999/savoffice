@@ -92,7 +92,8 @@ export async function codesScreen(root, place = 'codes') {
     el._copied = setTimeout(() => { el.classList.remove('flash'); num?.classList.remove('copied'); setTimeout(() => { if (!num?.classList.contains('copied')) tag?.remove(); }, 250); }, 1400);
   }
 
-  /** One card: its code, its ring, its menu. */
+  /** One card: its code, its ring, its menu. Its right click and a long press show the items of its ⋮ menu where the pointer
+   *  is (SavOffice.context finds the ⋮ of the card), as on the cards of the other apps. */
   function card(x) {
     if (x.bad) {
       return { x, el: h('sav-card.code.bad', { appearance: 'outlined' }, h('div.cin', h('span.cav', '!'), h('div.cmeta', h('b', t('bad_code')), h('small', t('bad_code_t'))),
@@ -102,12 +103,13 @@ export async function codesScreen(root, place = 'codes') {
     const val = h('span.cval', { class: c.type !== 'steam' && c.digits > 6 ? 'cval long' : 'cval' }), next = h('small.cnext', { hidden: true }), ring = h('sav-progress-ring.cring', { value: 100, label: t('ring_left') }, h('span.csec'));
     const sec = ring.firstChild;
     let shownStep = -1, open = 0, nextStep = -1;
+    const hotpNext = async () => { try { await putCode({ ...c, counter: c.counter + 1 }, x); toast(t('hotp_done'), 'success'); } catch (e) { fail(e); } };
     const menu = () => (x.trashed
       ? [['rotate-ccw', t('restore'), () => restore([x])], '-', ['trash-2', t('delete_forever'), () => forever([x]), { danger: true }]]
-      : [['copy', t('copy_code'), () => copy(self)], ['pencil', t('edit'), () => editor(x)], [c.fav ? 'star-off' : 'star', t(c.fav ? 'unstar' : 'star_add'), () => star(x)], ['qr-code', t('show_qr'), () => qrDialog(x)], '-', ['trash', t('delete'), () => toTrash([x])]]);
+      : [['copy', t('copy_code'), () => copy(self)], c.type === 'hotp' ? ['refresh-cw', t('hotp_next'), hotpNext] : null, ['pencil', t('edit'), () => editor(x)], [c.fav ? 'star-off' : 'star', t(c.fav ? 'unstar' : 'star_add'), () => star(x)], ['qr-code', t('show_qr'), () => qrDialog(x)], '-', ['trash', t('delete'), () => toTrash([x])]]);
     const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm', class: 'cmore' }), menu, { placement: 'bottom-end', label: nameOf(c) });
     more.addEventListener('click', (e) => e.stopPropagation());
-    const hotpBtn = c.type === 'hotp' && !x.trashed ? iconBtn('refresh-cw', t('hotp_next'), async () => { try { await putCode({ ...c, counter: c.counter + 1 }, x); toast(t('hotp_done'), 'success'); } catch (e) { fail(e); } }, { class: 'chotp' }) : null;
+    const hotpBtn = c.type === 'hotp' && !x.trashed ? iconBtn('refresh-cw', t('hotp_next'), hotpNext, { class: 'chotp' }) : null;
     if (hotpBtn) { hotpBtn.classList.add('chotp'); hotpBtn.addEventListener('click', (e) => e.stopPropagation()); }
     const el = h('sav-card.code', { appearance: 'outlined', interactive: !x.trashed || null, role: x.trashed ? null : 'button', tabindex: x.trashed ? null : 0, 'aria-label': x.trashed ? null : t('copy_of', { name: nameOf(c) }), 'data-uid': x.uid },
       h('div.cin', badge(c), h('div.cmeta', h('b', h('span.cname', nameOf(c)), c.fav ? h('sav-icon.cfav', { name: 'star', 'aria-label': t('star') }) : null), subOf(c) ? h('small', subOf(c)) : null),
@@ -115,7 +117,6 @@ export async function codesScreen(root, place = 'codes') {
     if (!x.trashed) {
       el.addEventListener('click', () => copy(self));
       el.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); copy(self); } });
-      el.addEventListener('contextmenu', (e) => { e.preventDefault(); more.querySelector('sav-button')?.click(); });
     }
     const self = {
       x, el,

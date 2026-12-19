@@ -1,7 +1,14 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.8';
+export const VERSION = '1.0.9';
 
 export const CHANGES = [
+  {
+    v: '1.0.9', date: '2026-12-19', items: [
+      ['A right click (or a long press) on a code opens its menu where you click, as in the other apps, not next to its ⋮ button', 'Un clic destro (o una pressione lunga) su un codice apre il suo menu dove fai clic, come nelle altre app, non accanto al pulsante ⋮'],
+      ['Codes by counter (HOTP): «Next code» is also in the menu of the code', 'Codici a contatore (HOTP): «Codice successivo» anche nel menu del codice'],
+      ['The icon of the passkeys button in the settings of the Vault shows again', 'L’icona del pulsante delle passkey nelle impostazioni del Vault si vede di nuovo'],
+    ],
+  },
   {
     v: '1.0.8', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavAuthenticator (Settings › SavAuthenticator: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavAuthenticator (Impostazioni › SavAuthenticator: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
