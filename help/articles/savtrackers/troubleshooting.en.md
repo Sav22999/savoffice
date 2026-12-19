@@ -15,7 +15,7 @@ period or a log, **Progress** with **Seasons and episodes**. Add the field in th
 ## An item does not show in the timeline
 
 It has no date: you find it at the end, under **Without a date**. If the tracker has several dates, choose which one counts
-in the [[icon:door-open|Opening]] panel → **Date for the order and the timeline**.
+in the [[icon:palette|Look]] panel → **Opening** → **Date for the order and the timeline**.
 
 ## The town I am looking for is not there
 
@@ -59,4 +59,4 @@ An item left without a title and with nothing written is not kept. Write at leas
 
 ## “The file is not a backup of SavTrackers (.savtra).”
 
-**Open a backup** opens only .savtra files made by SavTrackers. A CSV table or a JSON file cannot be opened again.
+**Open a file** opens only .savtra files made by SavTrackers. A CSV table or a JSON file cannot be opened again.

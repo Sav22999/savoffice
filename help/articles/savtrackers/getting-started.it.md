@@ -35,13 +35,14 @@ Non c’è niente da salvare: ogni modifica si salva da sola un attimo dopo (acc
 
 ## La home
 
-- **A sinistra**: [[icon:plus|Nuovo tracker]], le sezioni (**Tutti i tracker**, **Preferiti**, e **Recenti** tra le altre sezioni), quanti tracker ed elementi hai e **Apri un backup**.
-- **In alto**: **Cerca nei tracker**, l’ordine (**Ultime modifiche**, **Più elementi**, **Nome**), **Come elenco** o **Come griglia** e **Apri un backup**.
+- **A sinistra**: [[icon:plus|Nuovo tracker]], le sezioni (**Tutti i tracker**, **Preferiti**, **Cestino**, e **Recenti** tra le altre sezioni) e quanti tracker ed elementi hai.
+- **In alto**: **Cerca nei tracker**, l’ordine (**Ultime modifiche**, **Più elementi**, **Nome**), **Come elenco** o **Come griglia** e **Apri un file**.
 - **Inizia un nuovo tracker**: i primi modelli; **Tutti i modelli** apre la finestra Nuovo tracker.
-- **Le schede**: l’icona e il colore del tracker, quanti elementi ha, il modello e quando l’hai cambiato. La stella lo mette nei **Preferiti**; [[more]] ha **Apri**, **Campi e impostazioni**, **Backup con le foto (.savtra)** ed **Elimina il tracker**. Dallo stesso menu puoi toglierlo dagli elenchi senza eliminarlo ([Nascondere dagli elenchi](help:savoffice/hidden-items)).
+- **Le schede**: l’icona e il colore del tracker, quanti elementi ha, il modello e quando l’hai cambiato. La stella lo mette nei **Preferiti**; [[more]] ha **Apri**, **Campi e impostazioni**, **Copia il link** (se ne ha uno), **Aggiungi ai preferiti**, **Scarica (.savtra)** e **Sposta nel cestino**. Dallo stesso menu puoi toglierlo dagli elenchi senza eliminarlo ([Nascondere dagli elenchi](help:savoffice/hidden-items)).
 
-> [!warning]
-> **Elimina il tracker** cancella per sempre il tracker con i suoi elementi e le loro foto: SavTrackers non ha un cestino.
-> Se non sei sicuro, fai prima un backup ([Backup ed esportazione](help:savtrackers/backups)).
+> [!note]
+> **Sposta nel cestino** ha **Annulla** nel messaggio. Nel **Cestino** un tracker resta 30 giorni: un clic propone
+> **Ripristina**; il suo [[more]] ha **Ripristina** ed **Elimina per sempre**, e **Svuota il cestino** è in alto. Dopo 30
+> giorni viene eliminato con i suoi elementi e le foto.
 
 Poi: [I modelli e un tracker su misura](help:savtrackers/templates) e [La pagina di un tracker](help:savtrackers/tracker-page).

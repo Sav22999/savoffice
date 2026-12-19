@@ -69,6 +69,6 @@ The fields say what each item can hold. They are changed in the [[icon:list|Fiel
 
 ## Look and opening
 
-In the [[icon:palette|Look]] panel you choose the **Colour** and the **Icon** of the tracker; in the
-[[icon:door-open|Opening]] panel the view it starts from (**Opens on**) and the **Date for the order and the timeline**, if
+In the [[icon:palette|Look]] panel you choose the **Colour** and the **Icon** of the tracker; under them, in
+**Opening**, the view it starts from (**Opens on**) and the **Date for the order and the timeline**, if
 it has several date fields.

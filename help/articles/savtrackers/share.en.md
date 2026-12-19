@@ -11,19 +11,19 @@ change anything. SavTrackers has no shared editing: only you write in your track
 
 ## A whole tracker
 
-1. In the tracker press [[icon:link|Share]] at the top: the **Share** panel opens.
+1. In the tracker press [[icon:user-plus|Share]] at the top: the **Share the tracker** window opens.
 2. Press **Make a link**: the link appears, with [[copy]].
 3. Send it however you like: in a message, an email, a post.
 
-![The Share panel](img:savtrackers/share-panel "Share: the link, Copy, New link and Switch the link off")
+![The Share window](img:savtrackers/share-panel "Share: the link, Copy, New link and Switch the link off")
 
 Whoever opens the link sees the tracker with its views (covers, list, map, statistics…), the search and the filters, and
 can open each item. At the top they read **Shared by** with your name · **read only**.
 
 ## A single item
 
-To send one trip or one recipe, not the whole tracker: open the item, press [[icon:link|Share]] (or open the **Share** panel
-on the right) and **Make a link**. Whoever opens it sees only that item.
+To send one trip or one recipe, not the whole tracker: open the item, press [[icon:user-plus|Share]] at the top (or
+**Share** in [[more]]) and **Make a link**. Whoever opens it sees only that item.
 
 ## Renew or switch off the link
 
@@ -34,7 +34,7 @@ The link of a tracker and those of its items are separate: switching one off doe
 
 ## What does not show
 
-- Checklists marked **Private** (such as the **Packing list** of trips) never show through a link. The panel reminds you: **The lists marked private (such as the packing list) are not shown.** A list becomes private in its options ([The fields of a tracker](help:savtrackers/fields)).
+- Checklists marked **Private** (such as the **Packing list** of trips) never show through a link. The window reminds you: **The lists marked private (such as the packing list) are not shown.** A list becomes private in its options ([The fields of a tracker](help:savtrackers/fields)).
 - Whoever looks sees no buttons to change things: no Edit, no star, no logs to press.
 
 > [!tip]

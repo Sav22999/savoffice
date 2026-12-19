@@ -1,6 +1,6 @@
 ---
 title: Scrivere e leggere un elemento
-summary: Creare un elemento, Leggi e Modifica, i campi da riempire (foto, sezioni, registri, episodi), passare al precedente e al successivo, i pannelli, duplicare ed eliminare.
+summary: Creare un elemento, Leggi e Modifica, i campi da riempire (foto, sezioni, registri, episodi), passare al precedente e al successivo, Dettagli, duplicare e spostare nel cestino.
 category: create
 order: 30
 keywords: elemento, voce, scheda, nuovo, modifica, leggi, salva, foto, giorni, righe, registro, l’ho fatta, episodi, duplica, elimina, stampa
@@ -15,11 +15,11 @@ nel titolo. Un elemento lasciato senza titolo e senza niente di scritto non vien
 
 ![Un elemento da leggere](img:savtrackers/item-read "Un viaggio in Leggi: la copertina, i totali, la mappa dei luoghi e i giorni")
 
-- **In alto**: il titolo (si cambia anche mentre leggi), sotto il tracker (un clic ci torna) e **Salvato**; **Leggi** e **Modifica**; la stella dei preferiti, **Modalità cucina** per le ricette, [[icon:link|Condividi]] e [[more]].
-- **A sinistra**: gli elementi del tracker, nell’ordine scelto nel tracker, con la ricerca e [[icon:plus|Nuovo]] in fondo.
+- **In alto**: il titolo (si cambia anche mentre leggi), sotto il tracker (un clic ci torna) e **Salvato**; **Leggi** e **Modifica**; la stella dei preferiti, **Modalità cucina** per le ricette, [[icon:user-plus|Condividi]] (il link si apre in una finestra) e [[more]]. Sopra la pagina, [[icon:arrow-left|il nome del tracker]] riporta al tracker.
+- **A sinistra**: gli elementi del tracker, nell’ordine scelto nel tracker, con la ricerca. Un nuovo elemento dello stesso tracker è in [[more]].
 - **Al centro**: l’elemento.
-- **Sotto**, la barra di stato: [[icon:panel-left|Gli elementi del tracker]], [[previous]] e [[next]] con la posizione («3 di 12»), quanti campi sono compilati e [[print]].
-- **A destra**, i pannelli: [[icon:info|Dettagli]] (quando è stato creato e modificato, i campi compilati, i totali delle sue righe), [[icon:link|Condividi]] e [[icon:grip|Altre app]].
+- **Sotto**, la barra di stato: [[icon:panel-left|Gli elementi del tracker]], [[previous]] e [[next]] con la posizione («3 di 12»), quanti campi sono compilati e [[icon:info|Dettagli]].
+- **A destra**, [[icon:info|Dettagli]]: quando è stato creato e modificato, i campi compilati, i totali delle sue righe e, in fondo, **Con SavOffice**: le altre app a cui si può mandare.
 
 ## Leggi
 
@@ -60,9 +60,9 @@ Tutto si salva da solo un attimo dopo ogni modifica; [[key:Mod+S]] salva subito.
 
 ## Il menu Altro
 
-[[more]] in alto: **Modifica**/**Leggi**, **Preferito**, **Condividi**, [[icon:copy|Duplica]] (una copia con «(copia)» nel
+[[more]] in alto: [[icon:plus|Nuovo]], **Modifica**/**Leggi**, **Preferito**, **Condividi**, [[icon:copy|Duplica]] (una copia con «(copia)» nel
 titolo), [[print]], le altre app di SavOffice ([SavTrackers e le altre app](help:savtrackers/with-other-apps)),
-**Campi e impostazioni** ed [[icon:trash-2|Elimina]].
+**Campi e impostazioni** e [[icon:trash|Sposta nel cestino]].
 
-> [!warning]
-> **Elimina** cancella per sempre l’elemento e le sue foto.
+> [!note]
+> **Sposta nel cestino** porta l’elemento nel cestino del suo tracker (**Cestino (n)** nella barra di stato del tracker), con **Annulla** nel messaggio. Lì non conta più nelle viste, nei totali e nelle statistiche; dopo 30 giorni viene eliminato con le sue foto.

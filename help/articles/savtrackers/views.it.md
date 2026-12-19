@@ -7,7 +7,7 @@ keywords: viste, copertine, elenco, linea del tempo, mappa, paesi visitati, stat
 ---
 
 Le viste sono nella barra sopra gli elementi. Un tracker mostra solo quelle che hanno senso per i suoi campi; quella da
-cui parte si sceglie nel pannello [[icon:door-open|Apertura]].
+cui parte si sceglie nel pannello [[icon:palette|Aspetto]], sotto **Apertura**.
 
 ## Le viste
 
@@ -58,4 +58,4 @@ tutti. Ricerca, filtri e ordine restano finché la scheda del browser è aperta.
 ## Ordine
 
 **Ultime modifiche**, **Ultimi creati**, **Data, più recenti**, **Data, più vecchi**, **Titolo** o **Voto**. La data è
-quella scelta nel pannello Apertura. Lo stesso ordine vale per l’elenco a sinistra di un elemento e per ‹ ›.
+quella scelta in **Apertura**, nel pannello Aspetto. Lo stesso ordine vale per l’elenco a sinistra di un elemento e per ‹ ›.

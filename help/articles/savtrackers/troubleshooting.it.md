@@ -15,7 +15,7 @@ una data, un periodo o un registro, **Progressi** con **Stagioni ed episodi**. A
 ## Un elemento non compare nella linea del tempo
 
 Non ha una data: lo trovi in fondo, in **Senza data**. Se il tracker ha più date, scegli quale conta nel pannello
-[[icon:door-open|Apertura]] → **Data per l’ordine e la linea del tempo**.
+[[icon:palette|Aspetto]] → **Apertura** → **Data per l’ordine e la linea del tempo**.
 
 ## La città che cerco non c’è
 
@@ -60,4 +60,4 @@ Un elemento lasciato senza titolo e senza niente di scritto non viene tenuto. Sc
 
 ## «Il file non è un backup di SavTrackers (.savtra).»
 
-**Apri un backup** apre solo i file .savtra fatti da SavTrackers. Una tabella CSV o un file JSON non si possono riaprire.
+**Apri un file** apre solo i file .savtra fatti da SavTrackers. Una tabella CSV o un file JSON non si possono riaprire.

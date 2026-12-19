@@ -35,13 +35,14 @@ There is nothing to save: every change saves itself a moment later (next to the 
 
 ## The home
 
-- **On the left**: [[icon:plus|New tracker]], the sections (**All the trackers**, **Favourites**, and **Recent** among the other sections), how many trackers and items you have and **Open a backup**.
-- **At the top**: **Search the trackers**, the order (**Last changed**, **Most items**, **Name**), **As a list** or **As a grid** and **Open a backup**.
+- **On the left**: [[icon:plus|New tracker]], the sections (**All the trackers**, **Starred**, **Trash**, and **Recent** among the other sections) and how many trackers and items you have.
+- **At the top**: **Search the trackers**, the order (**Last changed**, **Most items**, **Name**), **As a list** or **As a grid** and **Open a file**.
 - **Start a new tracker**: the first templates; **All the templates** opens the New tracker window.
-- **The cards**: the icon and colour of the tracker, how many items it has, the template and when you changed it. The star puts it in **Favourites**; [[more]] has **Open**, **Fields and settings**, **Backup with photos (.savtra)** and **Delete the tracker**. From the same menu you can take it out of the lists without deleting it ([Hide from the lists](help:savoffice/hidden-items)).
+- **The cards**: the icon and colour of the tracker, how many items it has, the template and when you changed it. The star puts it in **Starred**; [[more]] has **Open**, **Fields and settings**, **Copy the link** (if it has one), **Star**, **Download (.savtra)** and **Move to the trash**. From the same menu you can take it out of the lists without deleting it ([Hide from the lists](help:savoffice/hidden-items)).
 
-> [!warning]
-> **Delete the tracker** removes the tracker for good, with its items and their photos: SavTrackers has no trash. If you
-> are not sure, make a backup first ([Backups and export](help:savtrackers/backups)).
+> [!note]
+> **Move to the trash** has **Undo** in the message. In **Trash** a tracker stays for 30 days: a click on it offers
+> **Restore**; its [[more]] has **Restore** and **Delete forever**, and **Empty the trash** is at the top. After 30 days it
+> is deleted with its items and photos.
 
 Next: [Templates and a tracker of your own](help:savtrackers/templates) and [The page of a tracker](help:savtrackers/tracker-page).

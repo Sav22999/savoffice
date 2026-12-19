@@ -9,7 +9,7 @@ keywords: templates, new tracker, trips, recipes, films, TV series, workouts, bo
 ## The New tracker window
 
 [[icon:plus|New tracker]] in the home (or [[key:Alt+Shift+N]]) opens **New tracker**: the **Name of the tracker** and the
-**Template**. Press [[create]], or double-click the template. In the same window, **Open a backup** opens a .savtra file
+**Template**. Press [[create]], or double-click the template. In the same window, **Open a file** opens a .savtra file
 instead ([Backups and export](help:savtrackers/backups)).
 
 ![The New tracker window](img:savtrackers/new-tracker-dialog "New tracker: the name and the templates")

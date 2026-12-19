@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.14';
+export const VERSION = '0.1.15';
 
 export const CHANGES = [
+  {
+    v: '0.1.15', date: '2026-12-19', items: [
+      ['The side panels no longer have a New button (New is at the top right, and in ⋮ on an item). The panels on the right are Details, Fields, Look and Shopping; Share opens in a window, Download is in the title bar with all the formats, the opening view is in Look; an item has only Details (its button in the status bar) with With SavOffice at the bottom', 'I pannelli laterali non hanno più il pulsante Nuovo (Nuovo è in alto a destra, e nel menu ⋮ di un elemento). I pannelli a destra sono Dettagli, Campi, Aspetto e Spesa; Condividi si apre in una finestra, Scarica è nella barra del titolo con tutti i formati, la vista di apertura è in Aspetto; un elemento ha solo Dettagli (il suo pulsante nella barra di stato) con Con SavOffice in fondo'],
+    ],
+  },
   {
     v: '0.1.14', date: '2026-12-19', items: [
       ['Trash: trackers and items moved to the trash can be restored for 30 days (Undo right away), then they are deleted with their photos; their links stop working and they leave SavCalendar. The item editor, the Fields panel (drag to reorder, one ⋮ menu), the empty views and the status bar look like the other apps; the item page has a way back to its tracker; no more Back to the home buttons', 'Cestino: i tracker e gli elementi spostati nel cestino si possono ripristinare per 30 giorni (Annulla subito), poi vengono eliminati con le foto; i loro link smettono di funzionare ed escono da SavCalendar. L\'editor degli elementi, il pannello Campi (trascina per riordinare, un solo menu ⋮), le viste vuote e la barra di stato sono come nelle altre app; la pagina di un elemento ha un modo per tornare al suo tracker; niente più pulsanti per tornare alla home'],

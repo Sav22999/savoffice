@@ -1,6 +1,6 @@
 ---
 title: Write and read an item
-summary: Create an item, Read and Edit, the fields to fill in (photos, sections, logs, episodes), move to the previous and next one, the panels, duplicate and delete.
+summary: Create an item, Read and Edit, the fields to fill in (photos, sections, logs, episodes), move to the previous and next one, Details, duplicate and move to the trash.
 category: create
 order: 30
 keywords: item, entry, record, new, edit, read, save, photos, days, rows, log, I made it, episodes, duplicate, delete, print
@@ -15,11 +15,11 @@ cursor in the title. An item left without a title and with nothing written is no
 
 ![An item to read](img:savtrackers/item-read "A trip in Read: the cover, the totals, the map of the places and the days")
 
-- **At the top**: the title (it can be changed while reading too), under it the tracker (a click goes back to it) and **Saved**; **Read** and **Edit**; the favourite star, **Cooking mode** for recipes, [[icon:link|Share]] and [[more]].
-- **On the left**: the items of the tracker, in the order chosen in the tracker, with the search and [[icon:plus|New]] at the bottom.
+- **At the top**: the title (it can be changed while reading too), under it the tracker (a click goes back to it) and **Saved**; **Read** and **Edit**; the favourite star, **Cooking mode** for recipes, [[icon:user-plus|Share]] (the link opens in a window) and [[more]]. Above the page, [[icon:arrow-left|the name of the tracker]] goes back to it.
+- **On the left**: the items of the tracker, in the order chosen in the tracker, with the search. A new item of the same tracker is in [[more]].
 - **In the middle**: the item.
-- **Below**, the status bar: [[icon:panel-left|The items of the tracker]], [[previous]] and [[next]] with the position (“3 of 12”), how many fields are filled in and [[print]].
-- **On the right**, the panels: [[icon:info|Details]] (when it was created and changed, the fields filled in, the totals of its rows), [[icon:link|Share]] and [[icon:grip|Other apps]].
+- **Below**, the status bar: [[icon:panel-left|The items of the tracker]], [[previous]] and [[next]] with the position (“3 of 12”), how many fields are filled in and [[icon:info|Details]].
+- **On the right**, [[icon:info|Details]]: when it was created and changed, the fields filled in, the totals of its rows and, at the bottom, **With SavOffice**: the other apps it can be sent to.
 
 ## Read
 
@@ -60,9 +60,9 @@ Everything saves itself a moment after each change; [[key:Mod+S]] saves at once.
 
 ## The More menu
 
-[[more]] at the top: **Edit**/**Read**, **Favourite**, **Share**, [[icon:copy|Duplicate]] (a copy with “(copy)” in the
+[[more]] at the top: [[icon:plus|New]], **Edit**/**Read**, **Favourite**, **Share**, [[icon:copy|Duplicate]] (a copy with “(copy)” in the
 title), [[print]], the other apps of SavOffice ([SavTrackers and the other apps](help:savtrackers/with-other-apps)),
-**Fields and settings** and [[icon:trash-2|Delete]].
+**Fields and settings** and [[icon:trash|Move to the trash]].
 
-> [!warning]
-> **Delete** removes the item and its photos for good.
+> [!note]
+> **Move to the trash** takes the item to the trash of its tracker (**Trash (n)** in the status bar of the tracker), with **Undo** in the message. There it no longer counts in the views, totals and statistics; after 30 days it is deleted with its photos.

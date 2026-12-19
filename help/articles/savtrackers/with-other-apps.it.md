@@ -6,10 +6,10 @@ order: 30
 keywords: SavCalendar, calendario, ics, SavSplits, spese, SavInvites, invito, SavDocuments, documento, SavTasks, lista della spesa, SavDrive, SavPhotos, foto
 ---
 
-Un elemento si manda alle altre app dal pannello [[icon:grip|Altre app]] a destra, o dal menu [[more]] in alto. Resta
+Un elemento si manda alle altre app da **Con SavOffice**, in fondo al pannello [[icon:info|Dettagli]] a destra, o dal menu [[more]] in alto. Resta
 anche in SavTrackers.
 
-![Il pannello Altre app](img:savtrackers/other-apps-panel "Altre app: SavCalendar, SavSplits, SavInvites, SavDocuments, la modalità cucina e .ics")
+![Con SavOffice](img:savtrackers/other-apps-panel "Con SavOffice, in Dettagli: SavCalendar, SavSplits, SavInvites, SavDocuments, la modalità cucina e .ics")
 
 ## SavCalendar
 

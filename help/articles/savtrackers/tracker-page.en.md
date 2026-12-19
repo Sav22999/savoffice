@@ -1,6 +1,6 @@
 ---
 title: The page of a tracker
-summary: The parts of the page of a tracker (the name, the bar of the views, your trackers, the status bar) and its Details, Fields, Look, Opening, Share, Shopping list and Backup panels.
+summary: The parts of the page of a tracker (the name, the bar of the views, your trackers, the status bar) and its Details, Fields, Look and Shopping panels; Share and Download at the top.
 category: interface
 order: 10
 keywords: tracker, page, bar, panels, details, fields, look, colour, icon, opening, default view, rename, favourite, delete tracker
@@ -12,11 +12,11 @@ A tracker opens with a click on its card in the home. The page is laid out like 
 
 ## The parts of the page
 
-- **At the top**: the logo (back to the home), the **name** of the tracker (write over it to change it), under it the template and **Saved**; then the favourite star, [[icon:link|Share]] and [[more]].
+- **At the top**: the logo (back to the home), the **name** of the tracker (write over it to change it), under it the template and **Saved**; then the favourite star, [[icon:user-plus|Share]], [[icon:download|Download]] and [[more]].
 - **The bar of the views**: **Covers**, **List**, **Timeline**, **Map**, **Statistics** and **Progress** (only those that make sense for its fields), **Search in…**, [[icon:list-filter|Filters]], the order and [[icon:plus|New]]. See [Views, filters and statistics](help:savtrackers/views).
-- **On the left**, **My trackers**: the other trackers, favourites first, with the search and **New tracker** at the bottom.
+- **On the left**, **My trackers**: the other trackers, favourites first, with the search.
 - **In the middle**, the items in the chosen view.
-- **Below**, the status bar: [[icon:panel-left|My trackers]] shows or hides the left column, how many items you see (“12 of 40”), the filters on (each with its ×) and [[print]].
+- **Below**, the status bar: [[icon:panel-left|My trackers]] shows or hides the left column, how many items you see (“12 of 40”), the filters on (each with its ×) and, when there is something in it, **Trash (n)**.
 - **On the right**, the panels with their rail: press one to open it, again to close it.
 
 ## The panels
@@ -25,20 +25,19 @@ A tracker opens with a click on its card in the home. The page is laid out like 
 |---|---|
 | [[icon:info|Details]] | How many items, favourites, average rating, how many with photos, the last change; the template and how many fields; a button for the statistics |
 | [[icon:list|Fields]] | The fields of the items: add, change, move, delete them ([The fields of a tracker](help:savtrackers/fields)) |
-| [[icon:palette|Look]] | The colour and icon of the tracker, on the home and on its page |
-| [[icon:door-open|Opening]] | **Opens on**: the view shown first; **Date for the order and the timeline**: which date counts (at first **The first date**) |
-| [[icon:link|Share]] | The read-only link of the tracker ([Share a tracker or an item](help:savtrackers/share)) |
-| **Shopping list** | Recipes only: what they added, to tick off at the shop ([Recipes](help:savtrackers/recipes)) |
-| [[icon:archive|Backup and export]] | Backup with photos, backup into SavDrive, CSV table, JSON data ([Backups and export](help:savtrackers/backups)) |
+| [[icon:palette|Look]] | The colour and icon of the tracker, on the home and on its page; under them **Opening**: **Opens on**, the view shown first, and **Date for the order and the timeline**, which date counts (at first **The first date**) |
+| [[icon:shopping-basket|Shopping]] | Recipes only: the **Shopping list**, what they added, to tick off at the shop ([Recipes](help:savtrackers/recipes)) |
+
+[[icon:user-plus|Share]] at the top opens the read-only link of the tracker in a window ([Share a tracker or an item](help:savtrackers/share)); [[icon:download|Download]] opens the formats: backup with photos, backup into SavDrive, CSV table, JSON data ([Backups and export](help:savtrackers/backups)).
 
 Changes in the panels are saved at once.
 
 ## The More menu
 
-[[more]] at the top: [[icon:plus|New]], **Recipe from a link** (for recipes), the **Fields**, **Look**, **Share the tracker** and **Shopping list** panels, then **Backup and export** (with the same four choices as the panel) and **Delete the tracker**.
+[[more]] at the top: [[icon:plus|New]], **Recipe from a link** (for recipes), the **Fields**, **Look** and **Shopping list** panels, **Share the tracker**, [[icon:download|Download]], [[print]] and **Move to the trash**.
 
-> [!warning]
-> **Delete the tracker** removes the tracker, its items and their photos for good.
+> [!note]
+> **Move to the trash** takes the tracker to the **Trash** of the home, with **Undo** in the message. It stays there for 30 days (its links stop working meanwhile), then it is deleted with its items and photos.
 
 ## Keys
 

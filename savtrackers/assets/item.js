@@ -1,11 +1,11 @@
 /**
  * An item of a tracker, as a document of SavDocuments or a presentation of SavPresentations: the title bar (the title,
  * saved or not, read or write, share, ⋮), the items of the tracker on the left (as the outline and the slides), the item
- * in the middle with the status bar under it, the panels on the right with their rail (details, share, the other apps).
+ * in the middle with the status bar under it, Details on the right (its button in the status bar, as the one panel of SavDrive).
  * To read (the fields that say something, the map of its places and tracks, the totals of its rows) and to write (every
  * field; saved by itself a moment after each change, ⌘S at once). Opened from a read-only link it can only be read.
  */
-import { btn, confirm, copyText, drop, fail, h, icon, iconBtn, mobile, put, tile, toast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, mobile, put, tile, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, loadItem, loadTracker, photoUrl, plain, setTracker, uploadPhoto } from './store.js';
 import { commands, go, langButton, prefs, setPrefs, userMenu } from './account.js';
@@ -143,7 +143,8 @@ export async function itemScreen(root, src, iid, editing) {
     fill();
     return box;
   }
-  const share = () => setTab('share', true);
+  // Share in a window of its own (its button is in the title bar), not in a panel
+  const share = () => dialog({ title: t('share_item'), width: '30rem', body: shareBox() });
   const ics = () => {
     const p = fields.map((f) => [f, draft.data[f.k]]).find(([f, v]) => (f.type === 'period' && v?.s) || (f.type === 'date' && v));
     if (!p) return toast(t('ics_none'), 'warning');
@@ -207,6 +208,7 @@ export async function itemScreen(root, src, iid, editing) {
   const shareB = own ? btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', onclick: share }) : null;
   const BARS = window.SavOffice?.bars;
   const more = own ? drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => [
+    ['plus', t('new_item'), () => newItem().catch(fail)], '-',
     ['pencil', editing ? t('mode_read') : t('mode_edit'), () => goMode(!editing), { kbd: 'E' }], ['star' + (item.starred ? '-off' : ''), t(item.starred ? 'unstar' : 'star'), () => setStar(!item.starred)], ['user-plus', t('share_item'), share], ['copy-plus', t('duplicate'), duplicate], ['printer', t('print'), () => print()], '-', { head: t('other_apps') },
     dates() ? ['calendar-plus', t('to_calendar'), calendar] : null, splits && tracker.template === 'trips' ? ['wallet', t('to_splits'), splits] : null, ['party-popper', t('to_invites'), invite], ['file-text', t('to_documents'), () => toDocuments(tracker, draft, fields, textOf, ingLine).catch(fail)], ['calendar-arrow-down', t('ics'), ics], '-',
     ['sliders-horizontal', t('edit_fields'), () => leave(`#/t/${tracker.id}/fields`)],
@@ -247,9 +249,10 @@ export async function itemScreen(root, src, iid, editing) {
       thumbOf(x), h('span.irt', h('b', x.id === item.id ? draft.title || t('untitled') : x.title || t('untitled')), d ? h('small', dayText(d, { short: true })) : null), x.starred ? icon('star-on', { class: 'ist' }) : null); }));
   };
   lq.addEventListener('input', drawRows); lq.addEventListener('sav-clear', drawRows);
-  const newB = own ? btn(t('new_item'), { icon: 'plus', block: true, onclick: async () => { await save(); const r = await api('trk.item.save', { tracker: tracker.id, title: '', data: {} }); S.T?.items?.unshift(r.item); go(`${base}/i/${r.item.id}/edit`); } }) : null;
+  // a new item of the same tracker: in ⋮ and in ⌘J, not as a button in the side panel (as SavDocuments and SavNotes)
+  const newItem = async () => { await save(); const r = await api('trk.item.save', { tracker: tracker.id, title: '', data: {} }); S.T?.items?.unshift(r.item); go(`${base}/i/${r.item.id}/edit`); };
   const hasLeft = list.length > 0;
-  if (hasLeft) { put(left, h('div.phead', h('h2', tracker.name), iconBtn('panel-left-close', t('close'), () => toggleLeft())), h('div.lsearch', lq), rows, newB ? h('div.lfoot', newB) : null); drawRows(); }
+  if (hasLeft) { put(left, h('div.phead', h('h2', tracker.name), iconBtn('panel-left-close', t('close'), () => toggleLeft())), h('div.lsearch', lq), rows); drawRows(); }
   const LK = 'savtrackers-left';
   const toggleLeft = (on) => { const v = on ?? !frame.classList.contains('left-open'); frame.classList.toggle('left-open', v && hasLeft); leftB?.on(v && hasLeft); if (!mobile()) localStorage.setItem(LK, v ? '1' : '0'); };
 
@@ -257,17 +260,18 @@ export async function itemScreen(root, src, iid, editing) {
   const nav = (d) => { const x = ordered[at + d]; if (x) leave(open(x)); };
   const filled = fields.filter((f) => f.type !== 'section' || draft.data[f.k]?.length).filter((f) => !isEmpty(f, draft.data[f.k])).length;
   const leftB = hasLeft ? iconBtn('panel-left', t('items_panel'), () => toggleLeft(), { place: 'top' }) : null; // lit while the panel is open, as in the other apps
+  // the one panel, Details: its button on the right of the status bar, lit while it is open (as leftB on the left)
+  const infoB = iconBtn('info', t('tab_details'), () => setTab('details'), { place: 'top' });
   const bottom = h('div.ebottom', leftB,
     at >= 0 ? [iconBtn('chevron-left', t('prev_item'), () => nav(-1), { place: 'top', disabled: at <= 0 }), h('span.epos', t('n_of', { n: at + 1, of: ordered.length })), iconBtn('chevron-right', t('next_item'), () => nav(1), { place: 'top', disabled: at >= ordered.length - 1 })] : null,
-    h('span.efill', t('fields_filled', { n: filled, of: fields.length })), h('div.spacer'), iconBtn('printer', t('print'), () => print(), { place: 'top' }));
+    h('span.efill', t('fields_filled', { n: filled, of: fields.length })), h('div.spacer'), infoB);
 
-  // ---------------------------------------------------------------- on the right: the panels and their rail (as in SavDocuments)
-  const panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
-  const TABS = [['details', 'info'], ...(own ? [['share', 'user-plus'], ['apps', 'grip']] : [])];
+  // ---------------------------------------------------------------- on the right: Details, the one panel (no rail, as in SavDrive and SavPhotos)
+  const panel = h('aside.epanel');
+  const TABS = [['details', 'info']];
   let tab = (() => { const v = localStorage.getItem('savtrackers-panel'); return mobile() ? '' : v === null ? 'details' : v; })();
   if (!TABS.some((x) => x[0] === tab)) tab = '';
-  function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t('tab_' + k), icon: ic, value: k, current: tab === k }))); }
-  rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(e.detail.value); });
+  function drawRail() { infoB.on(!!tab); }
   function setTab(k, force) {
     tab = force || tab !== k ? k : '';
     if (!mobile()) localStorage.setItem('savtrackers-panel', tab);
@@ -284,23 +288,24 @@ export async function itemScreen(root, src, iid, editing) {
       const totals = fields.filter((f) => f.type === 'section' && draft.data[f.k]?.length).flatMap((f) => [[f.label, String(draft.data[f.k].length)], ...sectionTotals(f, draft.data[f.k]).map(([sf, n]) => [sf.label, totalText(sf, n)])]);
       body = [sec(null, kv(t('tracker'), tracker.name), kv(t('item_created'), dayText(item.created?.slice(0, 10))), kv(t('item_changed'), dayText(item.updated?.slice(0, 10))), kv(t('fields'), t('fields_filled', { n: filled, of: fields.length })), !own && S.T?.by ? kv(t('shared_by_l'), S.T.by) : null),
         totals.length ? sec(t('totals'), ...totals.map(([l, v]) => kv(l, v))) : null,
-        own ? sec(null, btn(t('edit_fields'), { icon: 'sliders-horizontal', size: 'sm', onclick: () => leave(`#/t/${tracker.id}/fields`) })) : null];
-    } else if (tab === 'share') body = [shareBox()];
-    else body = [h('p.muted.hint', t('apps_panel_t')), h('div.apts',
-      dates() ? appT('calendar-plus', 'SavCalendar', t('to_calendar'), calendar) : null, splits && tracker.template === 'trips' ? appT('wallet', 'SavSplits', t('to_splits'), splits) : null,
-      appT('party-popper', 'SavInvites', t('to_invites'), invite), appT('file-text', 'SavDocuments', t('to_documents'), () => toDocuments(tracker, draft, fields, textOf, ingLine).catch(fail)),
-      ctx.cook ? appT('chef-hat', t('cook_mode'), t('cook_mode_t'), ctx.cook) : null, appT('calendar-arrow-down', t('ics'), t('ics_t'), ics))];
+        own ? sec(null, btn(t('edit_fields'), { icon: 'sliders-horizontal', size: 'sm', onclick: () => leave(`#/t/${tracker.id}/fields`) })) : null,
+        // what was the «Other apps» panel: a section at the bottom of Details, as «With SavOffice» in SavTasks
+        own ? sec(t('with_office'), h('p.muted.hint', t('apps_panel_t')), h('div.apts',
+          dates() ? appT('calendar-plus', 'SavCalendar', t('to_calendar'), calendar) : null, splits && tracker.template === 'trips' ? appT('wallet', 'SavSplits', t('to_splits'), splits) : null,
+          appT('party-popper', 'SavInvites', t('to_invites'), invite), appT('file-text', 'SavDocuments', t('to_documents'), () => toDocuments(tracker, draft, fields, textOf, ingLine).catch(fail)),
+          ctx.cook ? appT('chef-hat', t('cook_mode'), t('cook_mode_t'), ctx.cook) : null, appT('calendar-arrow-down', t('ics'), t('ics_t'), ics))) : null];
+    }
     put(panel, h('div.phead', h('h2', t('tab_' + tab)), iconBtn('x', t('close'), () => setTab(tab))), h('div.pbody', body));
   }
 
-  const frame = h('div.writer.itemw', { style: `--tc:${tracker.color}` }, top, h('div.emain', left, h('section.ecenter', desk, bottom), panel, rail));
+  const frame = h('div.writer.itemw', { style: `--tc:${tracker.color}` }, top, h('div.emain.norail', left, h('section.ecenter', desk, bottom), panel));
   if (hasLeft && (mobile() ? false : localStorage.getItem(LK) !== '0')) frame.classList.add('left-open');
   leftB?.on(frame.classList.contains('left-open'));
   if (tab) frame.classList.add('has-panel');
   put(root, frame);
   drawRail(); drawPanel(); draw();
   document.title = `${draft.title || t('untitled')} – ${tracker.name}`;
-  commands([tracker.name, [own ? ['pencil', editing ? t('mode_read') : t('mode_edit'), () => goMode(!editing), 'E'] : null, own ? ['user-plus', t('share_item'), share] : null, ctx.cook ? ['chef-hat', t('cook_mode'), ctx.cook] : null,
+  commands([tracker.name, [own ? ['plus', t('new_item'), () => newItem().catch(fail)] : null, own ? ['pencil', editing ? t('mode_read') : t('mode_edit'), () => goMode(!editing), 'E'] : null, own ? ['user-plus', t('share_item'), share] : null, ctx.cook ? ['chef-hat', t('cook_mode'), ctx.cook] : null,
     hasLeft ? ['panel-left', t('items_panel'), () => toggleLeft()] : null, ...TABS.map(([k, ic]) => [ic, t('tab_' + k), () => setTab(k, true)]), own ? ['trash', t('to_trash'), () => del().catch(fail)] : null]]);
 
   const keys = (e) => {

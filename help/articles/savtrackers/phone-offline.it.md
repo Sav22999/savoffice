@@ -14,7 +14,7 @@ scrivere mentre sei in giro: un luogo con **Dove sono**, una foto appena scattat
 ## Cosa cambia
 
 - **La home**: le sezioni sono nella barra in basso; quelle che non ci stanno sono in **Altro** ([Le sezioni della home](help:savoffice/home-sections)).
-- **Un tracker e un elemento**: i pannelli (Dettagli, Campi, Condividi, Altre app…) sono nella barra in basso e si aprono sopra la pagina; la colonna di sinistra con i tracker o gli elementi si apre da [[icon:panel-left|I miei tracker]] nella barra di stato.
+- **Un tracker e un elemento**: i pannelli di un tracker (Dettagli, Campi, Aspetto, Spesa) sono nella barra in basso, i Dettagli di un elemento dietro [[icon:info|Dettagli]] nella barra di stato, e si aprono sopra la pagina; la colonna di sinistra con i tracker o gli elementi si apre da [[icon:panel-left|I miei tracker]] nella barra di stato.
 - Le date si scelgono in un pannello che sale dal basso.
 - Per spostarti tra gli elementi usa [[previous]] e [[next]] nella barra di stato.
 

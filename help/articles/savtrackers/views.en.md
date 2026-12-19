@@ -7,7 +7,7 @@ keywords: views, covers, list, timeline, map, countries visited, statistics, cha
 ---
 
 The views are in the bar above the items. A tracker shows only those that make sense for its fields; the one it opens on is
-chosen in the [[icon:door-open|Opening]] panel.
+chosen in the [[icon:palette|Look]] panel, under **Opening**.
 
 ## The views
 
@@ -58,4 +58,4 @@ Search, filters and order stay while the browser tab is open.
 ## Order
 
 **Last changed**, **Last made**, **Date, newest**, **Date, oldest**, **Title** or **Rating**. The date is the one chosen in
-the Opening panel. The same order applies to the list on the left of an item and to ‹ ›.
+**Opening**, in the Look panel. The same order applies to the list on the left of an item and to ‹ ›.

@@ -42,7 +42,7 @@ the order.
 
 ![The shopping list](img:savtrackers/shopping-list "The shopping list of a recipes tracker")
 
-Each recipes tracker has its own **Shopping list**, in the panel on the right (and from the message that appears after **To the shopping list**, with **Open**): the lines are grouped by recipe. Tick what you have taken; add more by writing and pressing [[key:Enter]].
+Each recipes tracker has its own **Shopping list**, in the [[icon:shopping-basket|Shopping]] panel on the right (and from the message that appears after **To the shopping list**, with **Open**): the lines are grouped by recipe. Tick what you have taken; add more by writing and pressing [[key:Enter]].
 
 - **Remove the ticked** and **Empty**.
 - **To SavTasks**: a new list of SavTasks with what you have not ticked yet.
@@ -50,7 +50,7 @@ Each recipes tracker has its own **Shopping list**, in the panel on the right (a
 
 ## A recipe from a link
 
-**Recipe from a link** (in the [[more]] menu of the tracker, in the **Backup and export** panel, or in an empty tracker):
+**Recipe from a link** (in the [[more]] menu of the tracker, or in an empty tracker):
 paste the address of a recipe page and press **Import**. Ingredients, steps, times, servings and photo are read from the
 page and the recipe opens: then you can change everything. It works with sites that describe the recipe in the standard
 way (nearly all the big recipe sites); otherwise the app says **No recipe found on that page.**

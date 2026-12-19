@@ -211,17 +211,23 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
   const star = own ? h('sav-favourite-button', { icon: 'star', appearance: 'ghost', label: t('starred'), pressed: !!tracker.starred }) : null;
   const setStar = (on) => { tracker.starred = on; if (star) star.pressed = on; setTracker({ id: tracker.id, starred: on }); api('trk.tracker.star', { id: tracker.id, on }).catch(fail); };
   star?.addEventListener('change', (e) => setStar(!!e.detail?.pressed));
-  const shareB = own ? btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', onclick: () => setTab('share', true) }) : null;
-  const download = () => import('./backup.js').then((m) => m.backup(tracker));
+  // Share in a window of its own (its button is in the title bar), not in a panel of the rail
+  const shareDlg = () => dialog({ title: t('share_tracker'), width: '30rem', body: shareBox(tracker) });
+  const shareB = own ? btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', onclick: shareDlg }) : null;
+  // Download: a window of cards, one per format, as in SavDocuments and SavPresentations (what was the Backup panel)
+  const bk = (m, ...a) => import('./backup.js').then((x) => x[m](tracker, ...a));
+  function downloadDialog() {
+    let d = null;
+    const card = (ic, label, text, run) => appT(ic, label, text, async () => { d?.hide(); await run(); });
+    d = dialog({ title: t('download'), width: '34rem', body: h('div.apts', card('download', t('backup'), t('backup_t'), () => bk('backup')), card('cloud-upload', t('backup_drive'), 'SavDrive', () => bk('backup', 'drive')),
+      card('sheet', t('export_csv'), t('export_csv_t'), () => bk('exportAs', 'csv')), card('braces', t('export_json'), t('export_json_t'), () => bk('exportAs', 'json'))) });
+  }
   const BARS = window.SavOffice?.bars;
   const more = own ? drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => [
     ['plus', t('new_item'), () => newItem().catch(fail), { kbd: 'Alt+Shift+N' }], hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null, '-',
-    ['list', t('fields'), () => setTab('fields', true)], ['palette', t('tracker_look'), () => setTab('look', true)], ['user-plus', t('share_tracker'), () => setTab('share', true)], hasRecipe ? ['shopping-basket', t('shop_list'), () => setTab('shop', true)] : null,
+    ['list', t('fields'), () => setTab('fields', true)], ['palette', t('tracker_look'), () => setTab('look', true)], ['user-plus', t('share_tracker'), shareDlg], hasRecipe ? ['shopping-basket', t('shop_list'), () => setTab('shop', true)] : null,
     ['star' + (tracker.starred ? '-off' : ''), t(tracker.starred ? 'unstar' : 'star'), () => setStar(!tracker.starred)],
-    '-', { head: t('backup_export') },
-    ['download', t('backup'), download], ['cloud-upload', t('backup_drive'), () => import('./backup.js').then((m) => m.backup(tracker, 'drive'))],
-    ['sheet', t('export_csv'), () => import('./backup.js').then((m) => m.exportAs(tracker, 'csv'))], ['braces', t('export_json'), () => import('./backup.js').then((m) => m.exportAs(tracker, 'json'))],
-    ['printer', t('print'), () => print()],
+    '-', ['download', t('download'), downloadDialog], ['printer', t('print'), () => print()],
     // ⋮ → Customise the bars: the window shared by the apps of SavOffice (as in SavForms and SavDocuments)
     ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : []),
     // to the trash, as in the other apps: Undo in the message, and 30 days to restore it from the Trash of the home
@@ -237,9 +243,9 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
   const account = S.user ? userMenu() : h('span.umenu', langButton(), appsButton(), btn(t('sign_in'), { appearance: 'outline', size: 'sm', onclick: () => { sessionStorage.setItem('savtrackers-next', location.hash); go('#/signin'); } }));
   // the title bar: the logo and the name on the left, ⋮, the apps and the account on the right (always); between them the
   // buttons each person chooses, in their order (⋮ → Customise the bars, kept with the account), as in SavForms
-  const T2 = own ? { star, share: shareB, new: iconBtn('plus', t('new_item'), () => newItem().catch(fail)), download: iconBtn('download', t('backup'), download), print: iconBtn('printer', t('print'), () => print()) } : {};
-  const TITLE_ITEMS = [['star', 'star', t('starred')], ['share', 'user-plus', t('share')], ['new', 'plus', t('new_item')], ['download', 'download', t('backup')], ['print', 'printer', t('print')]];
-  const TITLE_DEF = ['~', 'star', 'share'];
+  const T2 = own ? { star, share: shareB, new: iconBtn('plus', t('new_item'), () => newItem().catch(fail)), download: iconBtn('download', t('download'), downloadDialog), print: iconBtn('printer', t('print'), () => print()) } : {};
+  const TITLE_ITEMS = [['star', 'star', t('starred')], ['share', 'user-plus', t('share')], ['new', 'plus', t('new_item')], ['download', 'download', t('download')], ['print', 'printer', t('print')]];
+  const TITLE_DEF = ['~', 'star', 'share', 'download'];
   const barPick = () => (BARS ? BARS.pick(prefs().bars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF);
   const top = h('header.etop');
   const layoutTitle = () => put(top, homeA, etitle, own ? (BARS ? BARS.layout(barPick()) : TITLE_DEF).map((k) => (k === '|' ? h('span.esep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('div.spacer') : T2[k])) : h('div.spacer'), more, account);
@@ -277,8 +283,7 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
   };
   lq.addEventListener('input', drawRows); lq.addEventListener('sav-clear', drawRows);
   const hasLeft = mine.length > 0;
-  if (hasLeft) { put(left, h('div.phead', h('h2', t('my_trackers')), iconBtn('panel-left-close', t('close'), () => toggleLeft())), h('div.lsearch', lq), rows,
-    h('div.lfoot', btn(t('new_tracker'), { icon: 'plus', block: true, onclick: () => import('./home.js').then((m) => m.newTrackerDialog()) }))); drawRows(); }
+  if (hasLeft) { put(left, h('div.phead', h('h2', t('my_trackers')), iconBtn('panel-left-close', t('close'), () => toggleLeft())), h('div.lsearch', lq), rows); drawRows(); } // no New button in the side panel: «+ New» is at the top right (as SavDocuments and SavNotes)
   const LK = 'savtrackers-left';
   const toggleLeft = (on) => { const v = on ?? !frame.classList.contains('left-open'); frame.classList.toggle('left-open', v && hasLeft); leftB?.on(v && hasLeft); if (!mobile()) localStorage.setItem(LK, v ? '1' : '0'); };
 
@@ -289,12 +294,14 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
   // ---------------------------------------------------------------- on the right: the panels and their rail (as in SavDocuments)
   const forms = own ? trackerForms(tracker, later, { fields: () => { views = viewsOf(tracker); words.clear(); drawViews(); draw(); }, look: () => { frame.style.setProperty('--tc', tracker.color); kind.style.setProperty('--c', tracker.color); put(kind, icon(tracker.icon || 'list-checks'), h('span', tpl ? tpl[3] : t('tpl_own'))); drawRows(); } }) : null;
   const panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
-  const TABS = [['details', 'info'], ...(own ? [['fields', 'list'], ['look', 'palette'], ['open', 'door-open'], ['share', 'user-plus'], ...(hasRecipe ? [['shop', 'shopping-basket']] : []), ['backup', 'archive']] : [])];
-  const tabName = (k) => ({ fields: t('fields'), look: t('tracker_look'), open: t('tracker_settings'), shop: t('shop_list'), backup: t('backup_export') }[k] || t('tab_' + k));
+  // the rail of the standard: Details, Fields, Look, Shopping (recipes only). Share is in the title bar, Download in the title
+  // bar and in ⋮, Opening is a section of Look
+  const TABS = [['details', 'info'], ...(own ? [['fields', 'list'], ['look', 'palette'], ...(hasRecipe ? [['shop', 'shopping-basket']] : [])] : [])];
+  const tabName = (k) => (k === 'shop' ? t('shop_list') : t('tab_' + k)); // the heading of the panel: the whole title
   let tab = wantPanel || (() => { const v = localStorage.getItem('savtrackers-tpanel'); return mobile() ? '' : v === null ? 'details' : v; })();
   if (!TABS.some((x) => x[0] === tab)) tab = '';
   // in the rail one short word, as the rails of the other apps; the panel keeps its whole title
-  function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: k === 'backup' ? t('tab_backup') : tabName(k), icon: ic, value: k, current: tab === k }))); }
+  function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t('tab_' + k), icon: ic, value: k, current: tab === k }))); }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(e.detail.value); });
   function setTab(k, force) {
     tab = force || tab !== k ? k : '';
@@ -314,14 +321,9 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
         h('section.psec', kv(t('template'), tpl ? tpl[3] : t('tpl_own')), kv(t('fields'), String(tracker.fields.length)), !own && S.T.by ? kv(t('shared_by_l'), S.T.by) : null),
         views.includes('stats') ? h('section.psec', btn(t('view_stats'), { icon: VIEW_ICONS.stats, size: 'sm', onclick: () => setView('stats') })) : null];
     } else if (tab === 'fields') body = [forms.fields()];
-    else if (tab === 'look') body = [h('p.muted.hint', t('tracker_look_t')), forms.look()];
-    else if (tab === 'open') body = [h('p.muted.hint', t('tracker_settings_t')), forms.open()];
-    else if (tab === 'share') body = [shareBox(tracker)];
+    // Look, then Opening (what was its own panel: how the tracker opens), as a section of it
+    else if (tab === 'look') body = [h('p.muted.hint', t('tracker_look_t')), forms.look(), h('section.psec.popen', h('h3', t('tracker_settings')), h('p.muted.hint', t('tracker_settings_t')), forms.open())];
     else if (tab === 'shop') { body = [h('p.muted.hint', t('shop_panel_t'))]; import('./shop.js').then((m) => { if (tab === 'shop') panel.querySelector('.pbody')?.append(m.shopBox(S.T.tracker)); }); }
-    else body = [h('p.muted.hint', t('backup_panel_t')), h('div.apts',
-      appT('download', t('backup'), t('backup_t'), download), appT('cloud-upload', t('backup_drive'), 'SavDrive', () => import('./backup.js').then((m) => m.backup(tracker, 'drive'))),
-      appT('sheet', t('export_csv'), t('export_csv_t'), () => import('./backup.js').then((m) => m.exportAs(tracker, 'csv'))), appT('braces', t('export_json'), t('export_json_t'), () => import('./backup.js').then((m) => m.exportAs(tracker, 'json'))),
-      hasRecipe ? appT('download', t('import_recipe'), t('import_recipe_short'), () => importRecipe(tracker)) : null)];
     put(panel, h('div.phead', h('h2', tabName(tab)), iconBtn('x', t('close'), () => setTab(tab))), h('div.pbody', body));
   }
 
@@ -334,7 +336,7 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
   document.title = `${tracker.name} – SavTrackers`;
   commands([tracker.name, [own ? ['plus', t('new_item'), newItem, 'Alt+Shift+N'] : null, own && hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null, hasLeft ? ['panel-left', t('my_trackers'), () => toggleLeft()] : null,
     ...TABS.map(([k, ic]) => [ic, tabName(k), () => setTab(k, true)]), ...views.map((v) => [VIEW_ICONS[v], t('view_' + v), () => setView(v)]),
-    own ? ['download', t('backup'), download] : null, ['printer', t('print'), () => print()], own && BARS && !mobile() ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null]]);
+    own ? ['user-plus', t('share_tracker'), shareDlg] : null, own ? ['download', t('download'), downloadDialog] : null, ['printer', t('print'), () => print()], own && BARS && !mobile() ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null]]);
 
   const keys = (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || document.querySelector('sav-dialog[open], sav-dropdown[open]')) return;

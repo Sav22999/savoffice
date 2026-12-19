@@ -14,7 +14,7 @@ handy to write while you are out: a place with **Where I am**, a photo just take
 ## What changes
 
 - **The home**: the sections are in the bar at the bottom; those that do not fit are under **More** ([The sections of the home](help:savoffice/home-sections)).
-- **A tracker and an item**: the panels (Details, Fields, Share, Other apps…) are in the bar at the bottom and open over the page; the left column with the trackers or the items opens from [[icon:panel-left|My trackers]] in the status bar.
+- **A tracker and an item**: the panels of a tracker (Details, Fields, Look, Shopping) are in the bar at the bottom, the Details of an item behind [[icon:info|Details]] in the status bar, and open over the page; the left column with the trackers or the items opens from [[icon:panel-left|My trackers]] in the status bar.
 - Dates are chosen in a sheet that rises from the bottom.
 - To move between items use [[previous]] and [[next]] in the status bar.
 

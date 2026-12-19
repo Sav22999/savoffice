@@ -42,7 +42,7 @@ a dodici foto e un **Timer (min)**: se il testo dice «cuocere per 10 minuti», 
 
 ![La lista della spesa](img:savtrackers/shopping-list "La lista della spesa di un tracker di ricette")
 
-Ogni tracker di ricette ha la sua **Lista della spesa**, nel pannello a destra (e dal messaggio che compare dopo **Nella lista della spesa**, con **Apri**): le righe sono divise per ricetta. Spunta quello che hai preso; aggiungi altro scrivendo e premendo [[key:Enter]].
+Ogni tracker di ricette ha la sua **Lista della spesa**, nel pannello [[icon:shopping-basket|Spesa]] a destra (e dal messaggio che compare dopo **Nella lista della spesa**, con **Apri**): le righe sono divise per ricetta. Spunta quello che hai preso; aggiungi altro scrivendo e premendo [[key:Enter]].
 
 - **Togli le spuntate** e **Svuota**.
 - **In SavTasks**: una nuova lista di SavTasks con quello che non hai ancora spuntato.
@@ -50,7 +50,7 @@ Ogni tracker di ricette ha la sua **Lista della spesa**, nel pannello a destra (
 
 ## Una ricetta da un link
 
-**Ricetta da un link** (nel menu [[more]] del tracker, nel pannello **Backup ed esportazione**, o in un tracker vuoto):
+**Ricetta da un link** (nel menu [[more]] del tracker, o in un tracker vuoto):
 incolla l’indirizzo della pagina di una ricetta e premi **Importa**. Ingredienti, passaggi, tempi, porzioni e foto vengono
 letti dalla pagina e la ricetta si apre: poi puoi cambiare tutto. Funziona con i siti che descrivono la ricetta nel modo
 standard (quasi tutti i grandi siti di ricette); altrimenti l’app dice **Nessuna ricetta trovata in quella pagina.**

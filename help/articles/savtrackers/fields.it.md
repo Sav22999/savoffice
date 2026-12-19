@@ -69,6 +69,6 @@ I campi dicono cosa può contenere ogni elemento. Si cambiano nel pannello [[ico
 
 ## Aspetto e apertura
 
-Nel pannello [[icon:palette|Aspetto]] scegli il **Colore** e l’**Icona** del tracker; nel pannello
-[[icon:door-open|Apertura]] la vista da cui parte (**Si apre su**) e la **Data per l’ordine e la linea del tempo**, se ha
+Nel pannello [[icon:palette|Aspetto]] scegli il **Colore** e l’**Icona** del tracker; sotto, in
+**Apertura**, la vista da cui parte (**Si apre su**) e la **Data per l’ordine e la linea del tempo**, se ha
 più campi data.

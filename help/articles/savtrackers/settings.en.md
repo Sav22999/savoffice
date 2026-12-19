@@ -34,7 +34,7 @@ in every app ([Your account](help:savoffice/account)).
 ## Your data
 
 - [[download-data]]: every tracker and item as one JSON file (the photos are in the backup of each tracker).
-- **Open a backup**: a .savtra file becomes a new tracker, with its photos.
+- **Open a file**: a .savtra file becomes a new tracker, with its photos.
 - [[delete-account]]: the SavOffice account is deleted with everything it keeps in every app, SavTrackers included. It cannot be undone ([Delete the account](help:savoffice/delete-account)).
 
 The settings of a single tracker (fields, colour, icon, the view it opens on) are in the panels of its page: see

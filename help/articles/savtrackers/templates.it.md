@@ -9,7 +9,7 @@ keywords: modelli, nuovo tracker, viaggi, ricette, film, serie TV, allenamenti, 
 ## La finestra Nuovo tracker
 
 [[icon:plus|Nuovo tracker]] nella home (o [[key:Alt+Shift+N]]) apre **Nuovo tracker**: il **Nome del tracker** e il
-**Modello**. Premi [[create]], o fai doppio clic sul modello. Nella stessa finestra, **Apri un backup** apre invece un
+**Modello**. Premi [[create]], o fai doppio clic sul modello. Nella stessa finestra, **Apri un file** apre invece un
 file .savtra ([Backup ed esportazione](help:savtrackers/backups)).
 
 ![La finestra Nuovo tracker](img:savtrackers/new-tracker-dialog "Nuovo tracker: il nome e i modelli")

@@ -6,10 +6,10 @@ order: 30
 keywords: SavCalendar, calendar, ics, SavSplits, expenses, SavInvites, invitation, SavDocuments, document, SavTasks, shopping list, SavDrive, SavPhotos, photos
 ---
 
-An item is sent to the other apps from the [[icon:grip|Other apps]] panel on the right, or from the [[more]] menu at the
-top. It stays in SavTrackers too.
+An item is sent to the other apps from **With SavOffice**, at the bottom of the [[icon:info|Details]] panel on the right,
+or from the [[more]] menu at the top. It stays in SavTrackers too.
 
-![The Other apps panel](img:savtrackers/other-apps-panel "Other apps: SavCalendar, SavSplits, SavInvites, SavDocuments, cooking mode and .ics")
+![With SavOffice](img:savtrackers/other-apps-panel "With SavOffice, in Details: SavCalendar, SavSplits, SavInvites, SavDocuments, cooking mode and .ics")
 
 ## SavCalendar
 

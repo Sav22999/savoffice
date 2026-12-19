@@ -6,9 +6,9 @@ order: 10
 keywords: backup, copia di sicurezza, savtra, esporta, importa, apri backup, CSV, Excel, foglio di calcolo, JSON, SavDrive, ripristina, scarica i miei dati
 ---
 
-Le scelte sono nel pannello [[icon:archive|Backup ed esportazione]] del tracker, e nel menu [[more]] in alto.
+Le scelte sono in [[icon:download|Scarica]] in alto nel tracker (anche nel menu [[more]]): una finestra con una scheda per ogni formato.
 
-![Il pannello Backup ed esportazione](img:savtrackers/backup-panel "Backup ed esportazione: backup con le foto, in SavDrive, CSV e JSON")
+![La finestra Scarica](img:savtrackers/backup-panel "Scarica: backup con le foto, in SavDrive, CSV e JSON")
 
 ## Il backup con le foto
 
@@ -22,7 +22,7 @@ lascia la pagina aperta finché non finisce. Il backup con le foto si fa anche d
 
 ## Aprire un backup
 
-**Apri un backup** (nella home, nella finestra Nuovo tracker, o in [[menu:Impostazioni > I tuoi dati]]) e scegli il file
+**Apri un file** (nella home, nella finestra Nuovo tracker, o in [[menu:Impostazioni > I tuoi dati]]) e scegli il file
 .savtra; oppure trascinalo sulla home. Diventa un **nuovo tracker**, con i suoi elementi, le foto e i preferiti («Elementi
 5 di 40» mentre lavora); il tracker di prima, se c’è ancora, non cambia.
 
