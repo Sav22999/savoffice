@@ -99,6 +99,28 @@ function summaryView(F, sum, pub = false) {
       questionChart(q, byId[q.id], sum.total, pub))));
 }
 
+/**
+ * «Add to SavContacts»: who answered with an email (the one asked or the one of the account), once each, handed to
+ * SavContacts as a vCard; they land in a group named as the form.
+ */
+async function toContacts(F, title) {
+  const seen = new Map();
+  for (let at = 0, total = 1; at < total && at < 5000; at += 100) {
+    const r = await api('forms.answers', undefined, { id: F.id, offset: at, limit: 100 });
+    total = r.total;
+    for (const a of r.answers) { const e = String(a.email || '').trim().toLowerCase(); if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && !seen.has(e)) seen.set(e, String(a.name || '').trim()); }
+    if (!r.answers.length) break;
+  }
+  if (!seen.size) return toast(t('contacts_none'), 'neutral');
+  const esc = (v) => String(v || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+  const group = String(title || 'SavForms').slice(0, 80);
+  const cards = [...seen].map(([email, name]) => {
+    const w = (name || email.split('@')[0]).split(/\s+/), fam = w.length > 1 ? w.pop() : '';
+    return ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + esc(name || email), 'N:' + esc(fam) + ';' + esc(w.join(' ')) + ';;;', 'EMAIL;TYPE=INTERNET:' + email, 'CATEGORIES:' + esc(group), 'END:VCARD'].join('\r\n');
+  });
+  await window.SavOffice.handTo('savcontacts', new Blob([cards.join('\r\n') + '\r\n'], { type: 'text/vcard' }), group.replace(/[\\/:*?"<>|]+/g, ' ') + '.vcf');
+}
+
 /** The answers one by one, the newest first. */
 function oneByOne(box, F, onDelete) {
   let at = 0, total = 0, find = '', cur = null;
@@ -160,6 +182,7 @@ export async function ownerResults(box, F, ctx = {}) {
           } catch (e) { fail(e); }
         } }),
         btn('.savfor', { icon: 'download', size: 'sm', onclick: () => import('./files.js').then((m) => m.saveSavfor(F.id, true)) }),
+        sum.total && window.SavOffice?.handTo ? btn(t('to_contacts'), { icon: 'contact', size: 'sm', onclick: () => toContacts(F, form.title).catch(fail) }) : null,
         iconBtn('refresh-cw', t('refresh'), () => ownerResults(box, F, ctx)),
         sum.total ? iconBtn('trash-2', t('delete_all_answers'), async () => { if (!(await confirm(t('delete_all_answers'), t('delete_all_answers_t', { n: sum.total }), t('delete')))) return; await api('forms.answers.delete', { id: F.id, all: true }); toast(t('deleted'), 'success'); ownerResults(box, F, ctx); }) : null)),
     content);

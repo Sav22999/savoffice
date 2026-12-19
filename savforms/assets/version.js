@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.22';
+export const VERSION = '1.1.23';
 
 export const CHANGES = [
+  {
+    v: '1.1.23', date: '2026-12-19', items: [
+      ['«Add to SavContacts» in the answers: who answered with an email goes into SavContacts, in a group named as the form', '«Aggiungi a SavContacts» nelle risposte: chi ha risposto con un’email va in SavContacts, in un gruppo con il nome del modulo'],
+    ],
+  },
   {
     v: '1.1.22', date: '2026-12-19', items: [
       ['After a CSV is downloaded, «Open in SavSpreadsheets» opens it there, to sort it, filter it or chart it (the answers of a form)', 'Dopo aver scaricato un CSV, «Apri in SavSpreadsheets» lo apre lì, per ordinarlo, filtrarlo o farne un grafico (le risposte di un modulo)'],

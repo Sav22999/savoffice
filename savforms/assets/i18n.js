@@ -502,7 +502,7 @@ const T = {
   view: ['View', 'Vista'],
   summary: ['Summary', 'Riepilogo'],
   one_by_one: ['One by one', 'Una per una'],
-  csv: ['CSV', 'CSV'],
+  csv: ['CSV', 'CSV'], to_contacts: ['Add to SavContacts', 'Aggiungi a SavContacts'], contacts_none: ['No answer has an email to add.', 'Nessuna risposta ha un’email da aggiungere.'],
   refresh: ['Refresh', 'Aggiorna'],
   delete_all_answers: ['Delete all the answers', 'Elimina tutte le risposte'],
   delete_all_answers_t: ['All {n} answers will be deleted for good. The form stays.', 'Tutte le {n} risposte verranno eliminate per sempre. Il modulo resta.'],
