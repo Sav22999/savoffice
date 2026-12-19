@@ -18,12 +18,12 @@ When you open a form, its editor opens. On a computer it looks like this:
 - The logo, the **title** of the form (write in it to rename the form), the state badge (**Open**, **Closed**…) and
   where saving is: **Changes…**, **Saving…**, **Saved** or **Not saved**.
 - [[preview]]: opens the form as people see it, in a new tab.
-- [[icon:send|Share]]: the link and the ways of sharing it ([Share a form](help:savforms/send-form)).
+- [[share]]: the link and the ways of sharing it ([Share a form](help:savforms/send-form)).
 - [[more]]: [[duplicate]], [[download]] (.savfor), [[print]], **Delete the form** and, on a computer,
   [[customise-bar]].
 - [[apps]] and your picture, as in every app of SavOffice.
 
-Which buttons sit between the title and [[more]] is up to you: [[preview]] and [[icon:send|Share]] at first; [[duplicate]],
+Which buttons sit between the title and [[more]] is up to you: [[preview]] and [[share]] at first; [[duplicate]],
 [[download]] and [[print]] can be added ([Customise the bars](help:savoffice/customise-toolbar)). A right click on the
 bar opens the same window.
 

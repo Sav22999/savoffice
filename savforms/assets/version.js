@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.27';
+export const VERSION = '1.1.28';
 
 export const CHANGES = [
+  {
+    v: '1.1.28', date: '2026-12-19', items: [
+      ['Share in the editor\'s bar looks as in the other editors (the people icon, not solid)', 'Condividi nella barra dell\'editor è come negli altri editor (l\'icona delle persone, non piena)'],
+    ],
+  },
   {
     v: '1.1.27', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Share»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Condividi»…)'],

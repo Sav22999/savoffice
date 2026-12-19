@@ -49,7 +49,7 @@ What SavForms shares with the other apps of the same account:
 ## The bar of the editor
 
 The buttons in the bar of the editor are chosen with [[more]] → [[customise-bar]] in the editor, on a computer
-([Customise the bars](help:savoffice/customise-toolbar)): [[preview]], [[icon:send|Share]], [[duplicate]], [[download]] and
+([Customise the bars](help:savoffice/customise-toolbar)): [[preview]], [[share]], [[duplicate]], [[download]] and
 [[print]], in the order you like. The choice is kept with your account.
 
 For the settings every SavOffice app shares, see [Settings](help:savoffice/settings).

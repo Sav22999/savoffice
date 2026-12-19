@@ -12,7 +12,7 @@ permetti. Tutto questo è nella scheda [[icon:settings|Impostazioni]] → **Risp
 ## Chiudere o accettare risposte a mano
 
 Disattiva **Accetta risposte**: il modulo si mostra chiuso. Riattivalo per riaprirlo. Lo stesso interruttore è nella
-finestra [[icon:send|Condividi]] e in cima alla scheda **Risposte**; nella home, [[more]] su un modulo offre **Chiudi le risposte**
+finestra [[share]] e in cima alla scheda **Risposte**; nella home, [[more]] su un modulo offre **Chiudi le risposte**
 o **Accetta risposte**.
 
 ## Apertura e scadenza

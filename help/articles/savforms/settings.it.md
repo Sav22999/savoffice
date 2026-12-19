@@ -49,7 +49,7 @@ Quello che SavForms condivide con le altre app dello stesso account:
 ## La barra dell’editor
 
 I pulsanti della barra dell’editor si scelgono con [[more]] → [[customise-bar]] nell’editor, su un computer
-([Personalizzare le barre](help:savoffice/customise-toolbar)): [[preview]], [[icon:send|Condividi]], [[duplicate]], [[download]] e
+([Personalizzare le barre](help:savoffice/customise-toolbar)): [[preview]], [[share]], [[duplicate]], [[download]] e
 [[print]], nell’ordine che preferisci. La scelta resta salvata con il tuo account.
 
 Per le impostazioni comuni a tutte le app di SavOffice, vedi [Impostazioni](help:savoffice/settings).

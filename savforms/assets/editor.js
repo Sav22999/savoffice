@@ -100,13 +100,13 @@ export async function editorScreen(root, id, tab = 'questions') {
       ['printer', t('print_form'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }],
       '-', ['trash', t('delete_form'), async () => { if (!(await confirm(t('delete_form'), F.responses ? t('delete_form_answers', { n: F.responses }) : t('delete_form_text'), t('delete')))) return; pending = {}; await api('forms.delete', { id: F.id }); dropForm(F.id); go('#/'); }, { danger: true }],
   ];
-  const shareBtn = btn(t('share'), { icon: 'send', variant: 'primary', appearance: 'solid', size: 'sm', onclick: () => shareDialog() });
+  const shareBtn = btn(t('share'), { icon: 'user-plus', variant: 'primary', appearance: 'soft', size: 'sm', onclick: () => shareDialog() });
   // the title bar: back, the logo and the title on the left, ⋮, the apps and the account on the right (always); between them the
   // buttons each person chooses, in their order (⋮ → Customise the bars, kept with the account)
   const [dupL, dlL, prL] = moreList();
   const T2 = { preview: iconBtn('eye', t('preview'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }), share: shareBtn,
     duplicate: iconBtn('copy-plus', dupL[1], () => Promise.resolve(dupL[2]()).catch(fail)), download: iconBtn('download', dlL[1], () => Promise.resolve(dlL[2]()).catch(fail)), print: iconBtn('printer', prL[1], () => prL[2]()) };
-  const TITLE_ITEMS = [['preview', 'eye', t('preview')], ['share', 'send', t('share')], ['duplicate', 'copy-plus', dupL[1]], ['download', 'download', dlL[1]], ['print', 'printer', prL[1]]];
+  const TITLE_ITEMS = [['preview', 'eye', t('preview')], ['share', 'user-plus', t('share')], ['duplicate', 'copy-plus', dupL[1]], ['download', 'download', dlL[1]], ['print', 'printer', prL[1]]];
   const TITLE_DEF = ['~', 'preview', 'share'];
   const BARS = window.SavOffice?.bars;
   const barPick = () => (BARS ? BARS.pick(prefs().bars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF);
@@ -132,7 +132,7 @@ export async function editorScreen(root, id, tab = 'questions') {
   refreshHead();
   // the search of actions (⌘J / Ctrl+J): the tabs, then what the bar and its menu do
   commands([t('tabs'), [['clipboard-list', t('tab_questions'), () => { tabs.value = 'questions'; history.replaceState(null, '', '#/e/' + F.id + '/questions'); show('questions'); }], ['chart-column', t('tab_answers'), () => { tabs.value = 'answers'; history.replaceState(null, '', '#/e/' + F.id + '/answers'); show('answers'); }], ['settings', t('tab_settings'), () => { tabs.value = 'settings'; history.replaceState(null, '', '#/e/' + F.id + '/settings'); show('settings'); }]]],
-    [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ['send', t('share'), () => shareDialog()], ['eye', t('preview'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }], ...moreList().filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn]), ['arrow-left', t('back_forms'), '#/']]]);
+    [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ['user-plus', t('share'), () => shareDialog()], ['eye', t('preview'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }], ...moreList().filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn]), ['arrow-left', t('back_forms'), '#/']]]);
   syncTitle();
 
   function show(v) {
