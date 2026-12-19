@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.13';
+export const VERSION = '1.0.14';
 
 export const CHANGES = [
+  {
+    v: '1.0.14', date: '2026-12-19', items: [
+      ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.0.13', date: '2026-12-19', items: [
       ['Playback fixed (repeats without a start, open ties, notes played together when the page is busy, Pause that started again from the top) and new ways to play: from the beginning, this line, this section, the selection, in a loop; undo and Recent actions in the home, Star in the menu of a score', 'Riproduzione corretta (ritornelli senza inizio, legature aperte, note suonate insieme con la pagina occupata, Pausa che ripartiva dall\'inizio) e nuovi modi di riprodurre: dall\'inizio, questa riga, questa sezione, la selezione, a ciclo; annulla e Azioni recenti nella home, Preferiti nel menu di uno spartito'],
