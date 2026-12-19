@@ -135,7 +135,7 @@ const T = {
 
   // places
   new: ['New', 'Nuovo'], save_article: ['Save an article', 'Salva un articolo'], add_feed: ['Add a feed', 'Aggiungi un feed'], import_title: ['Import', 'Importa'],
-  nav_unread: ['To read', 'Da leggere'], nav_starred: ['Favourites', 'Preferiti'], nav_archive: ['Archive', 'Archivio'], nav_highlights: ['Highlights', 'Evidenziazioni'],
+  nav_unread: ['To read', 'Da leggere'], nav_starred: ['Starred', 'Preferiti'], nav_archive: ['Archive', 'Archivio'], nav_highlights: ['Highlights', 'Evidenziazioni'],
   nav_feeds: ['All feeds', 'Tutti i feed'], feeds: ['Feeds', 'Feed'], tags: ['Tags', 'Tag'], places: ['Places', 'Luoghi'],
   search_ph: ['Search in your articles', 'Cerca nei tuoi articoli'], search_feeds_ph: ['Search in the feeds', 'Cerca nei feed'],
   search_for: ['Results for “{q}”', 'Risultati per «{q}»'],
@@ -150,7 +150,7 @@ const T = {
 
   // lists
   empty_unread: ['Nothing to read', 'Niente da leggere'], empty_unread_t: ['Save an article from its address, with the bookmarklet or from the share menu of your phone.', 'Salva un articolo dal suo indirizzo, con il bookmarklet o dal menu Condividi del telefono.'],
-  empty_starred: ['No favourites yet', 'Ancora nessun preferito'], empty_starred_t: ['The star keeps an article here.', 'La stella tiene qui un articolo.'],
+  empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['The star keeps an article here.', 'La stella tiene qui un articolo.'],
   empty_archive: ['The archive is empty', 'L’archivio è vuoto'], empty_archive_t: ['What you finish reading comes here.', 'Quello che finisci di leggere arriva qui.'],
   empty_search: ['Nothing found', 'Nessun risultato'], empty_search_t: ['No article has these words.', 'Nessun articolo contiene queste parole.'],
   empty_tag: ['No article with this tag', 'Nessun articolo con questo tag'],
@@ -160,7 +160,7 @@ const T = {
   n_hl: ['{n} highlights', '{n} evidenziazioni'], one_hl: ['1 highlight', '1 evidenziazione'],
   sort: ['Order', 'Ordine'], sort_new: ['Newest first', 'Più recenti'], sort_old: ['Oldest first', 'Meno recenti'], sort_short: ['Shortest first', 'Più brevi'], sort_long: ['Longest first', 'Più lunghi'],
   load_more: ['Show more', 'Mostra altri'], select: ['Select', 'Seleziona'], selected: ['{n} selected', '{n} selezionati'], select_all: ['Select all', 'Seleziona tutti'],
-  archive: ['Archive', 'Archivia'], unarchive: ['Back to read', 'Rimetti da leggere'], star: ['Favourite', 'Preferito'], unstar: ['Remove from favourites', 'Togli dai preferiti'],
+  archive: ['Archive', 'Archivia'], unarchive: ['Back to read', 'Rimetti da leggere'], star: ['Favourite', 'Preferito'], unstar: ['Unstar', 'Togli dai preferiti'],
   delete_q: ['Delete {n} articles?', 'Eliminare {n} articoli?'], delete_one_q: ['Delete this article?', 'Eliminare questo articolo?'], delete_t: ['Their highlights and notes go too. It cannot be undone.', 'Se ne vanno anche evidenziazioni e note. Non si può annullare.'],
   archived: ['Archived', 'Archiviato'], unarchived: ['Back in “To read”', 'Di nuovo in «Da leggere»'], deleted: ['Deleted', 'Eliminato'], undo: ['Undo', 'Annulla'],
   importing_left: ['{n} articles are still being read from their sites…', '{n} articoli sono ancora in lettura dai loro siti…'],

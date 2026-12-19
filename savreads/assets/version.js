@@ -1,7 +1,12 @@
 /** The version of SavReads (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.23';
+export const VERSION = '1.1.24';
 
 export const CHANGES = [
+  {
+    v: '1.1.24', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Starred», «Nothing starred yet», «Unstar»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice'],
+    ],
+  },
   {
     v: '1.1.23', date: '2026-12-19', items: [
       ['Delete (an article, a tag, a highlight) uses the same bin icon as the rest of SavOffice', 'Elimina (un articolo, un\'etichetta, un\'evidenziazione) usa lo stesso cestino del resto di SavOffice'],
