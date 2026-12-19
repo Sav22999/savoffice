@@ -23,7 +23,7 @@ Premi la stella sulla scheda (o [[star]] nel menu): il foglio va in [[starred]].
 
 1. Premi [[new-folder]] accanto a **Cartelle** nel menu laterale e dai un nome.
 2. Per mettere un foglio di calcolo in una cartella, trascina la sua scheda sulla cartella, oppure usa [[move]] nel suo menu (**Nessuna cartella** lo riporta fuori).
-3. Premi una cartella per vedere cosa contiene. Il menu [[more]] accanto al suo nome ha [[rename]] e [[delete]]: eliminando una cartella, i fogli di calcolo che contiene restano, fuori dalla cartella.
+3. Premi una cartella per vedere cosa contiene. Il menu [[more]] accanto al suo nome, o il clic destro sulla cartella nel menu laterale, ha [[rename]] e [[delete]]: eliminando una cartella, i fogli di calcolo che contiene restano, fuori dalla cartella.
 
 Un nuovo foglio di calcolo creato mentre sei in una cartella va lì.
 

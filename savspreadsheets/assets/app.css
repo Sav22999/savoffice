@@ -19,7 +19,7 @@ kbd { font: 500 .74rem/1 var(--sav-font); color: var(--sav-color-text-muted); }
 .stack { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .form { display: grid; gap: .95rem; grid-template-columns: minmax(0, 1fr); }
 .prow { display: flex; align-items: center; gap: .5rem; min-width: 0; } .prow.wrap { flex-wrap: wrap; } .prow.end { align-items: flex-end; } .prow0 { display: flex; align-items: center; } .prow > sav-number-input, .prow > sav-select, .prow > .cf { flex: 1; min-width: 0; }
 .grid2 { display: grid; gap: .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { display: grid; gap: .9rem; grid-template-columns: repeat(3, minmax(0, 1fr)); } .w9 { width: 10.5rem; }
-.flabel { font-size: .76rem; color: var(--sav-color-text-muted); display: block; margin-bottom: .2rem; }
+.flabel { font-size: var(--sav-font-size-sm); font-weight: var(--sav-font-weight-semibold); line-height: 1.3; color: var(--sav-color-text); display: block; margin-bottom: .4rem; } /* the label of SavComponents' fields (13px, 600), as in SavBooks */
 .wait { min-height: 60dvh; display: grid; place-items: center; padding: 1rem; }
 sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; }
@@ -233,12 +233,12 @@ sav-tab > * { padding-top: 1rem; }
 
 /* the formula bar */
 .fbar { display: flex; align-items: flex-start; gap: .2rem; padding: .25rem .5rem; border-bottom: 1px solid var(--sav-color-border); background: var(--sav-color-surface); min-width: 0; }
-.namebox { width: 7.5rem; flex: none; height: 1.9rem; border: 1px solid var(--sav-color-border); border-radius: 7px; background: var(--sav-color-input-bg, var(--sav-color-surface)); color: inherit; font: 500 .82rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 0 .5rem; text-transform: uppercase; }
+.namebox { width: 7.5rem; flex: none; height: 2rem; border: 1px solid var(--sav-color-border); border-radius: 7px; background: var(--sav-color-input-bg, var(--sav-color-surface)); color: inherit; font: 500 .82rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: 0 .5rem; text-transform: uppercase; }
 .namebox:focus { outline: 2px solid var(--sav-color-primary); outline-offset: -1px; }
 .fbar .fxok, .fbar .fxno { display: none; } .editing .fbar .fxok, .editing .fbar .fxno { display: inline-flex; }
 .fxwrap { position: relative; flex: 1; min-width: 0; }
-.fxin, .fxhl { font: 400 .9rem/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: .2rem .5rem; margin: 0; border: 0; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: 0; tab-size: 4; }
-.fxin { display: block; width: 100%; min-height: 1.9rem; resize: none; background: transparent; color: inherit; outline: none; border-radius: 7px; position: relative; z-index: 1; }
+.fxin, .fxhl { font: 400 .9rem/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding: .35rem .5rem; margin: 0; border: 0; white-space: pre-wrap; overflow-wrap: anywhere; letter-spacing: 0; tab-size: 4; } /* one line: 2rem, as tall as the buttons beside it */
+.fxin { display: block; width: 100%; min-height: 2rem; resize: none; background: transparent; color: inherit; outline: none; border-radius: 7px; position: relative; z-index: 1; }
 .fxin:focus { box-shadow: inset 0 0 0 2px var(--sav-color-primary); }
 .fxhl { position: absolute; inset: 0; pointer-events: none; color: var(--sav-color-text); overflow: hidden; display: none; }
 /* the formula box made taller: double or triple of its normal height, the text scrolls inside */

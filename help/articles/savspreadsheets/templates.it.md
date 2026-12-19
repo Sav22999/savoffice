@@ -12,7 +12,7 @@ Un modello è un foglio di calcolo già impostato, con titoli, formule e formati
 
 ## Partire da un modello
 
-- Nella home, il riquadro **Inizia un foglio di calcolo**: un tocco su un modello crea subito il foglio.
+- Nella home, il riquadro **Inizia un foglio di calcolo**: un tocco su un modello crea subito il foglio. **Tutti i modelli**, nello stesso riquadro, apre la finestra **Nuovo foglio di calcolo**.
 - [[templates]] nel menu laterale: tutti i modelli, per gruppo. Premi un modello per aprire la finestra **Nuovo foglio di calcolo** con quel modello scelto.
 - [[new]]: nella finestra **Nuovo foglio di calcolo** filtra per gruppo, scegli il modello (un doppio clic crea subito), la lingua di **Numeri e date** e la **Valuta**.
 

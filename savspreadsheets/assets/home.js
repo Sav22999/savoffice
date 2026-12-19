@@ -64,7 +64,7 @@ export const sections = () => [['mine', '', 'my_docs', 'layout-grid'], ['recent'
   .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), keep: id === 'mine' || null, off: id === 'recent' || null }));
 
 export async function home(root, view = '', arg = '') {
-  const docs = [], folders = [], previews = new Map();
+  const docs = [], folders = [], previews = new Map(), space = { used: 0, quota: 0 };
   const main = h('main.hmain'), side = h('nav.hside', { 'aria-label': t('home') });
   let mode = prefs().view || 'grid', sort = prefs().sort || 'updated', term = '', locals = [];
   const q = h('sav-input', { type: 'search', placeholder: t('search_docs'), 'aria-label': t('search'), clearable: true, pill: true }, icon('search', { slot: 'prefix' }));
@@ -88,7 +88,7 @@ export async function home(root, view = '', arg = '') {
     }
     docs.splice(0, docs.length, ...d.docs);
     folders.splice(0, folders.length, ...d.folders);
-
+    Object.assign(space, { used: d.used || 0, quota: d.quota || 0, unlimited: !!d.unlimited }); // the space of SavOffice (SavDrive); unlimited = no limit
     if (S.offline) { const have = new Set(await offline.docs()); for (const x of docs) x.away = !have.has(x.id); }
   }
   const reload = async () => { await load(); draw(); };
@@ -151,9 +151,12 @@ export async function home(root, view = '', arg = '') {
     menu.addEventListener('sav-select', (e) => { if (e.detail.value != null) go('#/' + e.detail.value); });
     const tree = h('sav-tree', { label: t('folders'), selectable: true }, folders.map((f) => h('sav-tree-item', { label: f.name, value: f.id, icon: 'folder', 'icon-open': 'folder-open', selected: folder?.id === f.id || null, 'data-folder': f.id })));
     tree.addEventListener('sav-select', (e) => go('#/f/' + e.detail.value));
+    const pct = space.unlimited ? 0 : space.quota ? Math.min(100, (space.used / space.quota) * 100) : 0;
     put(side, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => { newDialog(folders, folder?.id, 'blank', mineTpl()); } }), menu,
-      h('div.navh', h('sav-label', { appearance: 'plain', case: 'normal', variant: 'neutral' }, t('folders')), S.offline ? null : iconBtn('folder-plus', t('new_folder'), () => newFolder())), folders.length ? tree : h('small.muted.nofold', t('folders_empty')));
-    for (const el of tree.querySelectorAll('[data-folder]')) dropOn(el, +el.dataset.folder);
+      h('div.navh', h('sav-label', { appearance: 'plain', case: 'normal', variant: 'neutral' }, t('folders')), S.offline ? null : iconBtn('folder-plus', t('new_folder'), () => newFolder())), folders.length ? tree : h('small.muted.nofold', t('folders_empty')),
+      space.quota ? h('div.quota', h('sav-progress-bar', { value: pct, style: '--height:6px', label: t('space') }), h('small', t('space_used', { a: bytes(space.used), b: space.unlimited ? '∞' : bytes(space.quota) }))) : null);
+    // a right click (a long press) on a folder of the side menu: the same actions as its ⋮ (as in SavDocuments)
+    for (const el of tree.querySelectorAll('[data-folder]')) { const f = folders.find((x) => x.id === +el.dataset.folder); if (f) el.soMenu = () => [['folder-open', t('open'), () => go('#/f/' + f.id)], ...folderItems(f)]; dropOn(el, +el.dataset.folder); }
     dropOn(menu.querySelector('sav-menu-item[value=""]'), null);
   }
   async function newFolder() {
@@ -209,7 +212,7 @@ export async function home(root, view = '', arg = '') {
     if (locals.length && !term && view === '') body.push(h('section', h('h2', t(S.offline ? 'waiting_net' : 'on_device')), S.offline ? null : h('p.muted.small.tnote', t('on_device_t')), h('div.grid', locals.map((l) => card({ id: l.id, title: l.title, local: true, mine: true, updated: new Date(l.updated).toISOString(), words: null, pv: { ...(l.content.sheets.find((q) => !q.hidden) || l.content.sheets[0]), settings: l.content.settings } })))));
     if (view === 'templates' && !term) body.push(...templates());
     else {
-      if (view === '' && !term && !folder && !LS?.only()) body.push(h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_doc')), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => go('#/templates') })), h('div.qrow', QUICK.slice(0, mobile() ? 6 : 8).map((k) => tplCard(k, (e) => { const c = e.currentTarget; if (c.dataset.busy) return; c.dataset.busy = 1; create(k).catch((x) => { delete c.dataset.busy; fail(x); }); })))));
+      if (view === '' && !term && !folder && !LS?.only()) body.push(h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_doc')), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => newDialog(folders, folder?.id, 'blank', mineTpl()) })), h('div.qrow', QUICK.slice(0, mobile() ? 6 : 8).map((k) => tplCard(k, (e) => { const c = e.currentTarget; if (c.dataset.busy) return; c.dataset.busy = 1; create(k).catch((x) => { delete c.dataset.busy; fail(x); }); })))));
       if (view === '' && !term && !folder && list.length && !LS?.only()) body.push(h('h2', t('recent')));
       if (view === 'trash' && !term) body.push(h('p.muted.small.tnote', t('trash_note')));
       if (list.length) body.push(h(mode === 'grid' ? 'div.grid' : 'div.rows', list.map(card)));
@@ -223,6 +226,10 @@ export async function home(root, view = '', arg = '') {
     return [h('p.muted', t('templates_n', { n: Object.keys(TEMPLATES).length })), ...TPL_CATS.flatMap((c) => [h('h2', catName(c)), h('div.grid.tpls', Object.keys(TEMPLATES).filter((k) => TEMPLATES[k].cat === c).map((k) => tplCard(k, () => use(k))))]), h('h2', t('my_templates')), mine.length ? h('div.grid.tpls', mine.map((d) => tile(d.title, () => use(d.id), { class: 'tpl' }, h('div.tthumb', thumb(d)), h('span', d.title)))) : h('p.muted', t('my_templates_hint'))];
   }
   function folderMenu(f) {
+    return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => folderItems(f));
+  }
+  /** What can be done with a folder: its ⋮ in the title and the right click (a long press) on it in the side menu. */
+  function folderItems(f) {
     const rename = async () => {
       const n = await ask(t('rename'), t('folder_name'), f.name);
       if (!n || n === f.name) return;
@@ -236,9 +243,10 @@ export async function home(root, view = '', arg = '') {
       const inside = docs.filter((d) => d.mine && d.folder === f.id).map((d) => d.id);
       await api('folder.delete', { id: f.id });
       did(t('u_folder_off', { name: f.name }), async () => { const r = await api('folder.create', { name: f.name }); for (const id of inside) await api('doc.move', { doc: id, folder: r.id }); go('#/f/' + r.id); }, { variant: 'neutral', icon: 'folder' });
-      go('#/');
+      // from the side menu, a folder that is not the one on screen: the list is drawn again
+      if (folder?.id === f.id) go('#/'); else reload();
     };
-    return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), [['pencil', t('rename'), rename], '-', ['trash', t('delete'), remove, { danger: true }]]);
+    return [['pencil', t('rename'), rename], '-', ['trash', t('delete'), remove, { danger: true }]];
   }
   const info = (d) => [d.mine === false ? d.owner : null, d.local ? null : when(d.updated), d.words !== null && d.words !== undefined ? t(d.words === 1 ? 'cells_1' : 'cells_n', { n: d.words.toLocaleString(getLang()) }) : null, d.suspended ? t('suspended') : null, d.away ? t('not_offline') : null].filter(Boolean).join(' · ');
   const stop = (n) => { n.addEventListener('click', (e) => e.stopPropagation()); n.addEventListener('keydown', (e) => e.stopPropagation()); return n; };
@@ -323,3 +331,5 @@ async function toAccount(id) {
   await local.remove(id);
   toast(t('saved_account'), 'success');
 }
+/** A size in bytes, short (KB, MB, GB), with the decimal comma in Italian. */
+const bytes = (n) => (n < 1e6 ? `${Math.round(n / 1e3)} KB` : n < 1e9 ? `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB` : `${(n / 1e9).toFixed(1)} GB`).replace('.', getLang() === 'it' ? ',' : '.');

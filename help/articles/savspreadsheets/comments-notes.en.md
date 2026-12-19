@@ -30,7 +30,7 @@ Comments and notes go with their cell when you insert, delete or move rows and c
 ## Personal notes
 
 1. Right-click a cell > **Add a personal note**, or open the [[icon:sticky-note|Notes]] panel.
-2. Write in **Write a note only you can see…** and press **Add a personal note**.
+2. Write in **Write a note only you can see…** and press **Add note**.
 
 Notes stay private: nobody else sees them, not even the owner.
 

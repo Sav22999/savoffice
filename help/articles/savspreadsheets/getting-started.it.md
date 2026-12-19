@@ -21,7 +21,7 @@ SavSpreadsheets è il foglio di calcolo di SavOffice: un’alternativa aperta a 
 Il foglio si apre sulla cella A1.
 
 > [!tip]
-> Nella home, il riquadro **Inizia un foglio di calcolo** crea un foglio con un solo tocco su un modello. **Tutti i modelli** li mostra tutti. Vedi [Modelli](help:savspreadsheets/templates).
+> Nella home, il riquadro **Inizia un foglio di calcolo** crea un foglio con un solo tocco su un modello. **Tutti i modelli** apre la finestra **Nuovo foglio di calcolo** con tutti i modelli. Vedi [Modelli](help:savspreadsheets/templates).
 
 ## Scrivi i primi dati
 

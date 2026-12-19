@@ -30,7 +30,7 @@ I commenti e le note seguono la loro cella quando inserisci, elimini o sposti ri
 ## Note personali
 
 1. Clic destro su una cella > **Aggiungi una nota personale**, oppure il pannello [[icon:sticky-note|Note]].
-2. Scrivi in **Scrivi una nota che vedi solo tu…** e premi **Aggiungi una nota personale**.
+2. Scrivi in **Scrivi una nota che vedi solo tu…** e premi **Aggiungi nota**.
 
 Le note restano private: nessun altro le vede, nemmeno il proprietario.
 

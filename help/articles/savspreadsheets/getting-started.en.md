@@ -21,7 +21,7 @@ SavSpreadsheets is the spreadsheet of SavOffice: an open alternative to Excel an
 The spreadsheet opens on cell A1.
 
 > [!tip]
-> On the home, the box **Start a spreadsheet** creates one with a single press on a template. **All templates** shows all of them. See [Templates](help:savspreadsheets/templates).
+> On the home, the box **Start a spreadsheet** creates one with a single press on a template. **All templates** opens the **New spreadsheet** window with all of them. See [Templates](help:savspreadsheets/templates).
 
 ## Write the first data
 

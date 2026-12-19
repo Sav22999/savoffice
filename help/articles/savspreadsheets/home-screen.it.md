@@ -27,7 +27,8 @@ La home è la prima pagina che vedi: tutti i tuoi fogli di calcolo, quelli condi
   - [[templates]]: i modelli pronti e i tuoi (vedi [Modelli](help:savspreadsheets/templates));
   - [[trash]]: quello che hai eliminato, per 30 giorni.
 - [[recent]] (i fogli aperti di recente, tuoi e condivisi, dal più recente) all’inizio non è fissata: la trovi sotto le altre sezioni e puoi fissarla. Quali sezioni sono fissate, e in che ordine, lo scegli in [[menu:Impostazioni > Aspetto]]: vedi [Le sezioni della home](help:savoffice/home-sections).
-- **Cartelle**: le tue cartelle, con [[new-folder]] accanto al titolo. Vedi [Organizzare i fogli di calcolo](help:savspreadsheets/organise).
+- **Cartelle**: le tue cartelle, con [[new-folder]] accanto al titolo; il clic destro (una pressione lunga) su una cartella la apre, la rinomina o la elimina. Vedi [Organizzare i fogli di calcolo](help:savspreadsheets/organise).
+- Sotto le cartelle, **Spazio di SavOffice (condiviso con SavDrive)**: quanto del tuo spazio è occupato, lo stesso in tutte le app di SavOffice.
 
 Accanto a **Preferiti**, **Condivisi con me** e **Cestino** un numero dice quanti fogli contengono.
 
@@ -40,7 +41,7 @@ Accanto a **Preferiti**, **Condivisi con me** e **Cestino** un numero dice quant
 - [[view-list]] / [[view-grid]]: schede con l’anteprima del primo foglio, o un elenco compatto.
 - [[open-file]]: apre un file di Excel, LibreOffice, CSV o .savspr come nuovo foglio di calcolo (vedi [Aprire file](help:savspreadsheets/open-files)).
 
-In **I miei fogli di calcolo**, il riquadro **Inizia un foglio di calcolo** mostra alcuni modelli: un tocco crea un foglio da quel modello. Sotto, **Recenti** elenca i tuoi fogli di calcolo.
+In **I miei fogli di calcolo**, il riquadro **Inizia un foglio di calcolo** mostra alcuni modelli: un tocco crea un foglio da quel modello; **Tutti i modelli** apre la finestra **Nuovo foglio di calcolo** con tutti i modelli. Sotto, **Recenti** elenca i tuoi fogli di calcolo.
 
 ## La scheda di un foglio di calcolo
 

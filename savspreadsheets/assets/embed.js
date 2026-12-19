@@ -31,12 +31,14 @@ const T = {
   off: ['SavSpreadsheets does not answer: sign in there and try again.', 'SavSpreadsheets non risponde: accedi lì e riprova.'], open: ['Open SavSpreadsheets', 'Apri SavSpreadsheets'], cancel: ['Cancel', 'Annulla'],
   back: ['All spreadsheets', 'Tutti i fogli di calcolo'], find: ['Search…', 'Cerca…'], range: ['Cells', 'Celle'], range_t: ['For example A1:D12. Empty: the whole sheet.', 'Per esempio A1:D12. Vuoto: tutto il foglio.'],
   head: ['First row as heading', 'Prima riga come intestazione'], table: ['Insert the table', 'Inserisci la tabella'], charts: ['Charts of this sheet', 'Grafici di questo foglio'], chart: ['Chart', 'Grafico'],
-  empty: ['This sheet is empty.', 'Questo foglio è vuoto.'], no_charts: ['This sheet has no charts: make one in SavSpreadsheets, then come back here.', 'Questo foglio non ha grafici: creane uno in SavSpreadsheets, poi torna qui.'], bad: ['These cells do not exist: write them like A1:D12.', 'Queste celle non esistono: scrivile come A1:D12.'], more: ['… and {n} more rows', '… e altre {n} righe'],
+  empty: ['This sheet is empty.', 'Questo foglio è vuoto.'], no_charts: ['This sheet has no charts: make one in SavSpreadsheets, then come back here.', 'Questo foglio non ha grafici: creane uno in SavSpreadsheets, poi torna qui.'], bad: ['These cells do not exist: write them like A1:D12.', 'Queste celle non esistono: scrivile come A1:D12.'], more: ['… and {n} more rows', '… e altre {n} righe'], more1: ['… and one more row', '… e un’altra riga'],
   hint: ['What you insert stays linked to the spreadsheet: when it changes there, it is updated here too (or with «Refresh from the spreadsheet»).', 'Ciò che inserisci resta collegato al foglio di calcolo: quando cambia lì, si aggiorna anche qui (o con «Aggiorna dal foglio di calcolo»).'],
   cut: ['Only the first {r} rows and {c} columns go in.', 'Entrano solo le prime {r} righe e {c} colonne.'],
 };
 const tx = (k, lang, v = {}) => T[k][String(lang || '').startsWith('it') ? 1 : 0].replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
 const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v === true ? '' : v); } n.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false)); return n; };
+/** A day as people write it (19 Dec 2026, 19 dic 2026); '' when there is none. */
+const day = (iso, lang) => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? d.toLocaleDateString(String(lang || '').startsWith('it') ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
 const get = (r, q = '') => fetch(BASE + 'api/?r=' + r + q, { credentials: 'same-origin', cache: 'no-store' }).then((x) => x.json());
 const gone = () => Object.assign(new Error('gone'), { code: 'gone' });
 
@@ -109,7 +111,7 @@ const CSS = `.ss-embed{display:flex;flex-direction:column;gap:.7rem;min-height:1
 .ss-embed .ss-cap{display:flex;flex-direction:column;gap:.05rem;padding:.4rem .6rem .5rem}.ss-embed .ss-cap b{font-size:.85rem}.ss-embed .ss-cap small{font-size:.75rem}
 .ss-embed .mini-wrap{width:100%;height:100%;overflow:hidden;border-radius:3px 3px 0 0;background:#fff;pointer-events:none;box-shadow:0 2px 10px rgb(30 40 20/.16),0 0 0 1px rgb(30 40 20/.08)}
 .ss-embed table.mini{border-collapse:collapse;table-layout:fixed;font:400 9px/1.3 Inter,system-ui,sans-serif;color:#1c1c1c;background:#fff;width:max-content;margin:0}.ss-embed table.mini td{border:1px solid #e5eadf;padding:0 3px;height:14px;white-space:nowrap;overflow:hidden;text-overflow:clip;max-width:0}.ss-embed table.mini.nogrid td{border-color:transparent}
-.ss-embed .ss-tabs{display:flex;gap:.3rem;flex-wrap:wrap}.ss-embed .ss-row{display:flex;gap:.7rem;align-items:flex-end;flex-wrap:wrap}.ss-embed .ss-row sav-input{flex:1 1 11rem;min-width:0}
+.ss-embed .ss-tabs{--sav-tab-padding:0;min-width:0}.ss-embed .ss-back{display:grid;justify-items:start;gap:.15rem}.ss-embed .ss-back b{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.05rem}.ss-embed .ss-row{display:flex;gap:.7rem;align-items:flex-end;flex-wrap:wrap}.ss-embed .ss-row>sav-switch{min-height:2rem;display:inline-flex;align-items:center}.ss-embed .ss-hint{margin-top:-.6rem}.ss-embed .ss-row sav-input{flex:1 1 11rem;min-width:0}
 .ss-embed .ss-prev{overflow:auto;max-height:15rem;border:1px solid var(--sav-color-border,rgba(128,128,128,.25));border-radius:.6rem}.ss-embed .ss-prev table{border-collapse:collapse;font-size:.8rem;min-width:100%}
 .ss-embed .ss-prev td,.ss-embed .ss-prev th{border:1px solid var(--sav-color-border,rgba(128,128,128,.22));padding:.22rem .5rem;white-space:nowrap;max-width:14rem;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .ss-embed .ss-prev th{background:var(--sav-color-surface-2,rgba(128,128,128,.12));font-weight:700}.ss-embed .ss-prev .r{text-align:right}.ss-embed .ss-prev .c{text-align:center}
@@ -157,7 +159,7 @@ export function sheetsPanel(onpick, lang = document.documentElement.lang, opt = 
         const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); wanted.set(e.target.dataset.id, e.target); } clearTimeout(pvT); pvT = setTimeout(ask, 60); }, { rootMargin: '200px' });
         const rows = docs.map((x) => {
           const th = el('div', { class: 'ss-th', 'data-id': x.id }, el('sav-icon', { name: 'table' }));
-          const b = el('button', { type: 'button', class: 'ss-doc', title: x.title }, th, el('div', { class: 'ss-cap' }, el('b', {}, x.title || '—'), el('small', {}, String(x.updated || x.updated_at || '').slice(0, 10))));
+          const b = el('button', { type: 'button', class: 'ss-doc', title: x.title }, th, el('div', { class: 'ss-cap' }, el('b', {}, x.title || '—'), el('small', {}, day(x.updated || x.updated_at, lang))));
           b.addEventListener('click', () => { seen.disconnect(); book(x.id); });
           seen.observe(th);
           return [b, String(x.title || '').toLowerCase()];
@@ -174,7 +176,8 @@ export function sheetsPanel(onpick, lang = document.documentElement.lang, opt = 
       try { w = await workbook(pid); if (w.book.sheets.some((x) => x.charts.some((ch) => ch.k === 'map'))) await loadWorld(); } catch { return empty('off'); }
       const sheets = w.book.sheets.filter((s) => !s.hidden);
       let cur = sheets[0] || w.book.sheets[0], head = null;
-      const tabs = el('div', { class: 'ss-tabs' }), range = el('sav-input', { label: tx('range', lang), size: 'sm', help: tx('range_t', lang), autocomplete: 'off', spellcheck: 'false' });
+      const tabs = el('sav-tabs', { appearance: 'pills', class: 'ss-tabs' }), range = el('sav-input', { label: tx('range', lang), size: 'sm', autocomplete: 'off', spellcheck: 'false' });
+      tabs.addEventListener('sav-tab-show', (e) => { const s = sheets.find((x) => x.id === e.detail?.name); if (s && s !== cur) sheet(s); });
       const headSw = el('sav-switch', { size: 'sm' }, tx('head', lang)), prev = el('div', { class: 'ss-prev' }), note = el('p', { class: 'ss-note' }), charts = el('div');
       const now = () => { const v = String(range.value || '').trim().toUpperCase(); return v ? parseRange(v) : used(cur); };
       const table = () => { const g = now(); if (!g) return null; const x = tableOf(w, cur, g); if (head !== null) x.head = head; return x; };
@@ -186,11 +189,12 @@ export function sheetsPanel(onpick, lang = document.documentElement.lang, opt = 
         const h1 = head === null ? x.head : head;
         headSw.checked = h1;
         prev.replaceChildren(el('table', {}, x.rows.slice(0, 9).map((r, y) => el('tr', {}, r.map((v, i) => el(y === 0 && h1 ? 'th' : 'td', { class: x.cells[y][i].a === 'r' ? 'r' : x.cells[y][i].a === 'c' ? 'c' : null }, v))))));
-        note.textContent = [x.rows.length > 9 ? tx('more', lang, { n: x.total - 9 }) : '', x.total > MAX_ROWS || x.wide ? tx('cut', lang, { r: MAX_ROWS, c: MAX_COLS }) : ''].filter(Boolean).join(' ');
+        note.textContent = [x.rows.length > 9 ? tx(x.total - 9 === 1 ? 'more1' : 'more', lang, { n: x.total - 9 }) : '', x.total > MAX_ROWS || x.wide ? tx('cut', lang, { r: MAX_ROWS, c: MAX_COLS }) : ''].filter(Boolean).join(' ');
       }
       function sheet(s) {
         cur = s; head = null; range.value = '';
-        tabs.replaceChildren(...sheets.map((x) => el('sav-button', { size: 'sm', variant: x === cur ? 'primary' : 'neutral', appearance: x === cur ? 'solid' : 'outline', onclick: () => sheet(x) }, x.name)));
+        tabs.setAttribute('active', cur.id);
+        tabs.replaceChildren(...sheets.map((x) => el('sav-tab', { name: x.id, label: x.name, active: x === cur })));
         charts.replaceChildren(...(chartsOnly && !cur.charts.length ? [el('p', { class: 'ss-note' }, tx('no_charts', lang))] : cur.charts.length ? [el('h4', {}, tx('charts', lang)), el('div', { class: 'ss-charts' }, cur.charts.map((ch) => { const x = chartOf(w, cur, ch), b = el('button', { type: 'button', class: 'ss-chart', title: ch.title || tx('chart', lang) }); b.innerHTML = x.svg; b.querySelector('svg')?.removeAttribute('width'); b.querySelector('svg')?.removeAttribute('height'); b.addEventListener('click', () => done(x)); return b; }))] : []));
         paint();
       }
@@ -198,8 +202,8 @@ export function sheetsPanel(onpick, lang = document.documentElement.lang, opt = 
       range.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); take?.(); } });
       headSw.addEventListener('change', () => { head = headSw.checked; paint(); });
       take = () => { const x = table(); if (x?.rows.length) done(x); };
-      box.replaceChildren(el('div', { class: 'ss-row' }, el('sav-button', { size: 'sm', appearance: 'ghost', variant: 'neutral', icon: 'arrow-left', onclick: list }, tx('back', lang)), el('b', { style: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, w.title)),
-        sheets.length > 1 ? tabs : null, ...(chartsOnly ? [] : [el('div', { class: 'ss-row' }, range, headSw, add), prev, note]), charts);
+      box.replaceChildren(el('div', { class: 'ss-back' }, el('sav-button', { size: 'sm', appearance: 'ghost', variant: 'neutral', icon: 'arrow-left', onclick: list }, tx('back', lang)), el('b', {}, w.title)),
+        ...(sheets.length > 1 ? [tabs] : []), ...(chartsOnly ? [] : [el('div', { class: 'ss-row' }, range, headSw, add), el('p', { class: 'ss-note ss-hint' }, tx('range_t', lang)), prev, note]), charts);
       sheet(cur);
     }
 

@@ -514,7 +514,10 @@ switch ($r) {
         $st = db()->prepare('SELECT id, name FROM ' . t('folders') . ' WHERE user_id = ? ORDER BY name');
         $st->execute([$u['id']]);
         $folders = array_map(fn($f) => ['id' => (int)$f['id'], 'name' => $f['name']], $st->fetchAll());
-        send_json(['ok' => true, 'docs' => $out, 'folders' => $folders]);
+        // the space of SavOffice, shown under the folders as in SavDocuments (without SavDrive: the pictures of the workbooks)
+        $st = db()->prepare('SELECT COALESCE(SUM(i.bytes),0) FROM ' . t('images') . ' i JOIN ' . t('documents') . ' d ON d.id = i.doc_id WHERE d.owner_id = ?');
+        $st->execute([$u['id']]);
+        send_json(['ok' => true, 'docs' => $out, 'folders' => $folders] + space_out($u, (int)$st->fetchColumn(), MAX_USER_IMAGE_BYTES));
 
     case 'doc.previews':
         // The beginning of the documents that are being looked at in the home (at most 24 at a time)

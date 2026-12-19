@@ -27,7 +27,8 @@ The home is the first page you see: all your spreadsheets, those shared with you
   - [[templates]]: the ready templates and your own (see [Templates](help:savspreadsheets/templates));
   - [[trash]]: what you deleted, for 30 days.
 - [[recent]] (the spreadsheets opened lately, yours and shared ones, the latest first) is not pinned at first: you find it under the other sections, and you can pin it. Which sections are pinned, and in which order, you choose in [[menu:Settings > Look]]: see [The sections of the home](help:savoffice/home-sections).
-- **Folders**: your folders, with [[new-folder]] next to the heading. See [Organise your spreadsheets](help:savspreadsheets/organise).
+- **Folders**: your folders, with [[new-folder]] next to the heading; a right click (a long press) on a folder opens it, renames it or deletes it. See [Organise your spreadsheets](help:savspreadsheets/organise).
+- Under the folders, **Space of SavOffice (shared with SavDrive)**: how much of your space is used, the same in every app of SavOffice.
 
 Next to **Starred**, **Shared with me** and **Trash** a number says how many spreadsheets they hold.
 
@@ -40,7 +41,7 @@ Next to **Starred**, **Shared with me** and **Trash** a number says how many spr
 - [[view-list]] / [[view-grid]]: cards with a preview of the first sheet, or a compact list.
 - [[open-file]]: opens an Excel, LibreOffice, CSV or .savspr file as a new spreadsheet (see [Open files](help:savspreadsheets/open-files)).
 
-In **My spreadsheets**, the box **Start a spreadsheet** shows a few templates: one press creates a spreadsheet from that template. Under it, **Recent** lists your spreadsheets.
+In **My spreadsheets**, the box **Start a spreadsheet** shows a few templates: one press creates a spreadsheet from that template; **All templates** opens the **New spreadsheet** window with all of them. Under it, **Recent** lists your spreadsheets.
 
 ## A spreadsheet card
 

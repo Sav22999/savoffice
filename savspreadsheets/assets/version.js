@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.42';
+export const VERSION = '1.1.43';
 
 export const CHANGES = [
+  {
+    v: '1.1.43', date: '2026-12-19', items: [
+      ['All templates opens the New spreadsheet window; the share window names its three switches; the home shows the space of SavOffice and folders have a right-click menu; Add note and Find and replace as in SavDocuments; standard field labels; the formula bar lines up; the Insert from a spreadsheet window has pill tabs for the sheets and dates in your language', 'Tutti i modelli apre la finestra Nuovo foglio di calcolo; la finestra Condividi dà un nome ai suoi tre interruttori; la home mostra lo spazio di SavOffice e le cartelle hanno il menu del clic destro; Aggiungi nota e Trova e sostituisci come in SavDocuments; etichette dei campi standard; la barra della formula è allineata; la finestra Inserisci da un foglio di calcolo ha le schede a pillola per i fogli e le date nella tua lingua'],
+    ],
+  },
   {
     v: '1.1.42', date: '2026-12-19', items: [
       ['Side panels: Versions instead of History, and My notes as the heading of your notes; the rail keeps its width on tablets; no more Back to the home buttons', 'Pannelli laterali: Versioni al posto di Cronologia, e Le mie note come titolo delle tue note; la barra mantiene la sua larghezza sui tablet; niente più pulsanti Torna alla home'],

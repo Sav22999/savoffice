@@ -23,7 +23,7 @@ Press the star on the card (or [[star]] in the menu): the spreadsheet goes into 
 
 1. Press [[new-folder]] next to **Folders** in the side menu and give it a name.
 2. To put a spreadsheet in a folder, drag its card onto the folder, or use [[move]] in its menu (**No folder** takes it back out).
-3. Press a folder to see what it holds. The [[more]] menu next to its name has [[rename]] and [[delete]]: when you delete a folder, the spreadsheets inside stay, out of any folder.
+3. Press a folder to see what it holds. The [[more]] menu next to its name, or a right click on the folder in the side menu, has [[rename]] and [[delete]]: when you delete a folder, the spreadsheets inside stay, out of any folder.
 
 A new spreadsheet made while you are in a folder goes there.
 

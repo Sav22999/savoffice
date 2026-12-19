@@ -12,7 +12,7 @@ A template is a spreadsheet already set up, with headings, formulas and formats:
 
 ## Start from a template
 
-- On the home, the **Start a spreadsheet** box: one press on a template creates the spreadsheet at once.
+- On the home, the **Start a spreadsheet** box: one press on a template creates the spreadsheet at once. **All templates**, in the same box, opens the **New spreadsheet** window.
 - [[templates]] in the side menu: all the templates, by group. Press one to open the **New spreadsheet** window with that template chosen.
 - [[new]]: in the **New spreadsheet** window, filter by group, choose the template (a double click creates at once), the language of **Numbers and dates** and the **Currency**.
 
