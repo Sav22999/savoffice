@@ -1,7 +1,12 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.31';
+export const VERSION = '1.2.32';
 
 export const CHANGES = [
+  {
+    v: '1.2.32', date: '2026-12-19', items: [
+      ['In justified text the lines after a line break no longer start with a space; the title and the subtitle are no longer justified (wide gaps on two lines); the first page says how many templates there really are', 'Nel testo giustificato le righe dopo un a capo non cominciano più con uno spazio; titolo e sottotitolo non sono più giustificati (spazi larghi su due righe); la prima pagina dice quanti modelli ci sono davvero'],
+    ],
+  },
   {
     v: '1.2.31', date: '2026-12-19', items: [
       ['In «Insert media», a SavScores tab: the first page of a score goes in as a picture and stays linked, drawn again when the score changes there', 'In «Inserisci media», una scheda SavScores: la prima pagina di uno spartito entra come immagine e resta collegata, ridisegnata quando lo spartito cambia lì'],

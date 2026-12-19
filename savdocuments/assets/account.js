@@ -128,7 +128,7 @@ function forgot() {
  * real pages (made from the templates) that open up and come forward under the pointer, six features. Signing in and
  * creating an account have a page of their own (#/signin, #/signup).
  */
-export function land(root, mode, note, pages = []) {
+export function land(root, mode, note, pages = [], tpls = 0) {
   if (/^#\/(d|invite)\//.test(location.hash)) sessionStorage.setItem('savdocuments-next', location.hash);
   // the other apps of SavOffice are a button away on the first page too, as in every app of the suite
   const top = (...right) => h('header.ltop', brand('#/welcome'), h('div.spacer'), langButton(), h('savoffice-apps', { current: 'savdocuments' }), ...right);
@@ -139,7 +139,7 @@ export function land(root, mode, note, pages = []) {
   }
   const stage = h('div.l-stage', { 'aria-hidden': 'true' }), cards = pages.map((p, i) => h('div.l-card', { style: `--i:${i}` }, h('div.l-in', p)));
   stage.append(...cards);
-  const feat = (ic, k) => h('div.feat', icon(ic), h('h3', t(k)), h('p', t(k + '_t')));
+  const feat = (ic, k) => h('div.feat', icon(ic), h('h3', t(k)), h('p', t(k + '_t', { n: tpls })));
   put(root, h('div.landing', top(btn(t('sign_in'), { appearance: 'outline', href: '#/signin' })),
     h('main.lmain', h('section.hero', h('div.hero-t', h('h1', t('land_title')), h('p', t('land_text')), h('div.prow', primary(t('l_cta'), { size: 'lg', href: '#/signup' }), btn(t('sign_in'), { size: 'lg', appearance: 'ghost', href: '#/signin' })), h('small', t('l_small')), h('div.lguest', btn(t('guest_try'), { size: 'sm', appearance: 'outline', variant: 'neutral', icon: 'user', onclick: () => import('./actions.js').then((a) => a.guestStart()) }), h('small.muted', t('guest_try_t')))), stage),
       h('section.feats', feat('ruler', 'ft_page'), feat('chart-column', 'ft_obj'), feat('layout-template', 'ft_tpl'), feat('users', 'ft_team'), feat('cloud-off', 'ft_off'), feat('file-text', 'ft_word'))), credit()));

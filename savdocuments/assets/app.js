@@ -9,7 +9,7 @@ import { undoKeys, undoSetup } from '../../assets/savoffice/undo.js';
 
 const root = document.getElementById('app');
 let writer = null, leave = null, turn = 0;
-const landing = async (mode, note) => { const { heroPages } = await import('./home.js'); leave = land(root, mode, note, heroPages()); };
+const landing = async (mode, note) => { const { heroPages, tplCount } = await import('./home.js'); leave = land(root, mode, note, heroPages(), tplCount()); };
 
 async function boot() {
   registerIcons();

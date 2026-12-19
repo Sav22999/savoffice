@@ -191,7 +191,7 @@
     hyphens: manual;
 }
 
-.justify .doc > p, .justify .doc > ul, .justify .doc > ol, .justify .doc > blockquote {
+.justify .doc > p:not(.title, .subtitle), .justify .doc > ul, .justify .doc > ol, .justify .doc > blockquote {
     text-align: justify;
     hyphens: auto;
 }
@@ -201,7 +201,8 @@
 }
 
 .doc p, .doc li, .doc h1, .doc h2, .doc h3, .doc h4 {
-    white-space: break-spaces;
+    /* the spaces typed are kept; the one at the end of a line stays there (break-spaces moved it to the start of the next line, visible in justified text) */
+    white-space: pre-wrap;
     min-height: 1em;
 }
 

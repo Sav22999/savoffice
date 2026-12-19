@@ -25,6 +25,8 @@ export async function create(tp, { folder, title, over } = {}) {
   go('#/d/' + id);
 }
 /** The pages of the fan on the first page: real templates, the title on top (it is the part that shows). */
+/** How many templates there are (the first page says it). */
+export const tplCount = () => Object.keys(TEMPLATES).length;
 export const heroPages = () => ['report', 'flyer', 'cv', 'letter', 'invoice', 'recipe', 'invite'].filter((k) => TEMPLATES[k]).map((k) => fluidMini(tplDoc(k)));
 export const tplCard = (id, onclick, o = {}) => tile(tplName(id), onclick, { class: 'tpl', 'data-t': id, ...o }, h('div.tthumb', id === 'blank' ? h('div.mini-wrap.blankt', icon('plus')) : fluidMini(tplDoc(id))), h('span', tplName(id)));
 
