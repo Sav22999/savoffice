@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.10';
+export const VERSION = '0.5.11';
 
 export const CHANGES = [
+  {
+    v: '0.5.11', date: '2026-12-19', items: [
+      ['Class pages tidied up: one Create button and one panel button, the side panel is now called Topics, back links from an assignment and from a student\'s work, the hand-in counts as small cards on one row, dates and times always written the same way; no more Back to the home buttons', 'Pagine della classe in ordine: un solo pulsante Crea e un solo pulsante del pannello, il pannello laterale ora si chiama Argomenti, link per tornare indietro da un compito e dal lavoro di uno studente, i conteggi delle consegne in piccoli riquadri su una riga, date e orari scritti sempre allo stesso modo; niente più pulsanti per tornare alla home'],
+    ],
+  },
   {
     v: '0.5.10', date: '2026-12-19', items: [
       ['The button that invites to a class says Share, as in the other apps', 'Il pulsante che invita in una classe dice Condividi, come nelle altre app'],

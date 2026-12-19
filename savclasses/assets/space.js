@@ -1,8 +1,8 @@
 /**
  * The space of a class, laid out as the editors of SavOffice (SavDocuments, SavPresentations, SavSpreadsheets): the bar on
  * top (the icon back to the classes, the name of the class as the title of a document, then its actions and the account),
- * on the left the panel of the classwork (what is due soon, then every assignment and material by topic: it closes and
- * opens, as the outline of a document), the page in the middle, and on the right the rail of the sections of the class
+ * on the left the panel of the topics (what is due soon, then every assignment and material by topic: it closes and
+ * opens by the button next to the name, as the side of SavNotes; with no classwork it starts closed), the page in the middle, and on the right the rail of the sections of the class
  * (Stream, Classwork, People, Grades) with a panel that opens next to it (Invite). On phones and tablets the rail goes to
  * the bottom and the panels open over the page, as in the editors.
  */
@@ -23,26 +23,27 @@ const leftPref = () => { try { const v = localStorage.getItem(LEFT_KEY); return 
  *   panels   { name: [label, icon, () => content] }: panels opened next to the rail (by the bar, not by the rail)
  *   onView   (k) => …: a section chosen in the rail (by default its address)
  *   spaced   the actions bring their own adaptive space (a bar customised with SavOffice.bars)
- *   create   () => Element: «+ New» (its menu) on top of the panel on the left (teachers), as «New» on top of the side of the homes
  * Returns { center, openPanel(name), closePanel(), frame, top }.
  */
 export function space(root, r, o = {}) {
   const c = r.class, teacher = c.role === 'teacher';
   const sub = [c.section, c.subject, c.room ? (/\p{L}{3,}/u.test(c.room) ? c.room : t('room_n', { room: c.room })) : ''].filter(Boolean).join(' · ');
-  let leftOn = !mobile() && leftPref(), panel = null;
+  const items = r.posts.filter((p) => p.kind !== 'post');
+  // the panel starts closed while there is nothing to list in it (it opens by its button all the same)
+  let leftOn = !mobile() && leftPref() && items.length > 0, panel = null;
 
   // ---------------------------------------------------------------- the bar on top
-  const leftBtn = iconBtn('panel-left', t('nav_work'), () => toggleLeft()); // lit while the panel is open, as in the other apps
+  // the only switch of the panel, next to the name as in SavNotes; lit while the panel is open, as in the other apps
+  const leftBtn = iconBtn('panel-left', t('outline_cls'), () => toggleLeft());
   const top = h('header.etop', { style: `--c:${c.color}` },
-    h('a.ehome', { href: '#/', title: t('nav_classes') }, h('img', { src: 'icons/favicon.svg', width: 34, height: 34, alt: 'SavClasses' })),
+    h('a.ehome', { href: '#/', title: t('nav_classes') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: 'SavClasses' })),
     h('div.etitle', h('b.ctitle', h('span.cdot', { style: `--c:${c.color}` }), h('span.cname', c.name)),
       h('small.muted.csub2', [sub, c.archived ? t('archived') : ''].filter(Boolean).join(' · ') || t(teacher ? 'you_teach' : 'enrolled_in'))),
     leftBtn, o.spaced ? null : h('span.spacer'), o.actions || null, userMenu());
 
-  // ---------------------------------------------------------------- the panel on the left: the classwork
-  const left = h('aside.eleft', { 'aria-label': t('nav_work') });
+  // ---------------------------------------------------------------- the panel on the left: the topics
+  const left = h('aside.eleft', { 'aria-label': t('outline_cls') });
   const drawLeft = () => {
-    const items = r.posts.filter((p) => p.kind !== 'post');
     const due = items.filter((p) => p.kind === 'work' && p.due && Date.parse(p.due) > Date.now() - 86400000 && (teacher || p.mine?.state === 'draft')).sort((a, b) => Date.parse(a.due) - Date.parse(b.due)).slice(0, 4);
     const byTopic = new Map();
     for (const p of items.slice().sort((a, b) => Date.parse(b.created) - Date.parse(a.created))) { const k = p.topic || ''; if (!byTopic.has(k)) byTopic.set(k, []); byTopic.get(k).push(p); }
@@ -55,20 +56,21 @@ export function space(root, r, o = {}) {
       x.toggleAttribute('current', p.pid === o.current);
       return x;
     };
-    const menu = items.length ? h('sav-menu.omenu', { label: t('nav_work'), selectable: true },
+    const menu = items.length ? h('sav-menu.omenu', { label: t('outline_cls'), selectable: true },
       due.length ? [h('sav-menu-label', t('upcoming')), ...due.map((p) => line(p, moment(p.due)))] : null,
       ...keys.map((k) => [h('sav-menu-label', k || t('no_topic')), ...byTopic.get(k).map((p) => line(p))])) : null;
     // on phones the panel is over the page: an item chosen closes it
     menu?.addEventListener('sav-select', (e) => { const v = String(e.detail.value || ''); if (!v) return; if (mobile()) toggleLeft(false); go(v); });
-    put(left, h('div.xhead', h('h2', t('nav_work')), iconBtn('panel-left-close', t('close'), () => toggleLeft())),
-      o.create ? h('div.onew', o.create()) : null,
-      h('div.outl', menu || h('p.muted.small.oempty', t(teacher ? 'work_empty_t' : 'work_empty_s'))));
+    // named by what it lists, as «Outline» in SavDocuments; closed by the button of the bar only (as the side of SavNotes);
+    // empty, a short hint as «Add headings to see them here.» in the outline of SavDocuments
+    put(left, h('div.xhead', h('h2', t('outline_cls'))),
+      h('div.outl', menu || h('p.muted.hint.oempty', t('outline_empty'))));
   };
-  function toggleLeft(on = !leftOn) {
+  function toggleLeft(on = !leftOn, store = true) {
     leftOn = on;
     frame.classList.toggle('left-open', leftOn);
     leftBtn.on(leftOn);
-    if (!mobile()) try { localStorage.setItem(LEFT_KEY, leftOn ? '1' : '0'); } catch { /* private mode */ }
+    if (store && !mobile()) try { localStorage.setItem(LEFT_KEY, leftOn ? '1' : '0'); } catch { /* private mode */ }
   }
 
   // ---------------------------------------------------------------- the panels on the right, and the rail
@@ -87,9 +89,11 @@ export function space(root, r, o = {}) {
   };
 
   const center = h('div.cpage');
-  const frame = h('div.space', top, h('div.emain', left, h('section.ecenter', h('div.desk', center)), side, rail));
+  // phones and tablets: the panel opens over the page; a tap beside it closes it, as the side of SavNotes
+  const scrim = h('div.lscrim', { onclick: () => toggleLeft(false) });
+  const frame = h('div.space', top, h('div.emain', left, scrim, h('section.ecenter', h('div.desk', center)), side, rail));
   drawLeft();
-  toggleLeft(leftOn);
+  toggleLeft(leftOn, false); // the choice is kept only when the person makes it
   put(root, frame);
   scrollTo(0, 0);
   return { center, openPanel, closePanel, frame, top };

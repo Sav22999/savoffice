@@ -18,6 +18,8 @@ import { attList, attachBox, comments, meta, postDialog, stateItems } from './po
 
 import { classSpace, fmtNum, plainItems, stateBadge } from './klass.js';
 
+let listNext = false; // the grader left by its way back: the list of the students' work in view
+
 export async function workScreen(root, pid, sid) {
   const r = await api('cls.work', null, { pid });
   const c = r.class, p = r.post, teacher = c.role === 'teacher', ro = !!c.archived;
@@ -38,10 +40,13 @@ export async function workScreen(root, pid, sid) {
   if (!teacher) side = mine(r, ro, reload);
   else side = review(r, sid, ro);
   const { sp, commandGroups } = classSpace(root, k, { view: null, current: pid });
-  put(sp.center, h('div.wgrid', { class: teacher ? 'teach' : '' }, info, side));
+  // the way back to the class's Classwork, above the page as «My groups» above a group in SavSplits (also on phones)
+  const back = h('div.backl', btn(t('nav_work'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: () => go('#/c/' + c.cid + '/work') }));
+  put(sp.center, back, h('div.wgrid', { class: teacher ? 'teach' : '' }, info, side));
   document.title = p.title + ' – SavClasses';
   // a student chosen: their work in view (on narrow screens it is below the list)
   if (sid) requestAnimationFrame(() => document.querySelector('.grader')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  else if (listNext) { listNext = false; requestAnimationFrame(() => document.querySelector('.slist')?.closest('.wcard')?.scrollIntoView({ block: 'nearest' })); }
   else if (!teacher) requestAnimationFrame(() => { const d = sp.frame.querySelector('.desk'); if (d) d.scrollTop = 0; });
   // the search of actions (⌘J): the assignment (teachers), then what the class can do
   commands(teacher && !ro ? [p.title, plainItems(workItems)] : null, ...commandGroups());
@@ -79,8 +84,9 @@ function mine(r, ro, reload) {
 /** The work of every student, for a teacher; one chosen opens to be graded. */
 function review(r, sid, ro) {
   const p = r.post, rows = r.work;
-  const count = (k) => h('div.wc', h('b', String(k[1])), h('small', t(k[0])));
-  const counts = h('div.wcounts.big', count(['handed_short', r.counts.handed + r.counts.returned]), count(['assigned_short', Math.max(0, r.counts.students - r.counts.handed - r.counts.returned)]), count(['returned_short', r.counts.returned]));
+  // the numbers of the work as sav-stat, as the results of SavForms and the stats of SavTasks
+  const count = (k, ic) => h('sav-stat', { label: t(k[0]).replace(/^./, (c) => c.toUpperCase()), value: String(k[1]), icon: ic });
+  const counts = h('div.wstats', count(['handed_short', r.counts.handed + r.counts.returned], 'file-check'), count(['assigned_short', Math.max(0, r.counts.students - r.counts.handed - r.counts.returned)], 'inbox'), count(['returned_short', r.counts.returned], 'undo-2'));
   // an email now to who has not handed in yet (at most every 6 hours; the day before the due moment it leaves by itself)
   const missing = rows.filter((x) => x.state === 'draft').length;
   const remind = !ro && missing ? btn(t('remind_late', { n: missing }), { icon: 'bell', size: 'sm', appearance: 'outline', class: 'wremind', onclick: async () => {
@@ -120,7 +126,10 @@ function grader(p, x, ro) {
     toast(t(ret ? 'returned_toast' : 'grade_saved'), 'success');
     dispatchEvent(new HashChangeEvent('hashchange'));
   };
+  // back to the list of the students' work (above it in the same column: the student chosen is let go, the list in view)
+  const toList = () => { listNext = true; history.replaceState(null, '', '#/w/' + p.pid); dispatchEvent(new HashChangeEvent('hashchange')); };
   return h('sav-card.wcard.grader',
+    h('div.backl', btn(t('student_work'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: toList })),
     h('div.prow', who(x.student, 36), h('div.ptx', h('b', x.student.name), h('small.muted', x.student.email)), h('span.spacer'), stateBadge(x, p.points)),
     h('p.muted.small', x.handed ? t('handed_on', { when: when(x.handed) }) + (x.late ? ' · ' + t('late') : '') : x.late ? t('state_missing') : t('not_handed')),
     attList(x.files, x.links, { teacher: true }), x.text ? h('div.pbody.stext', x.text) : null, quizBox(p, x, grade, ro), !x.files.length && !x.links.length && !x.text ? h('p.muted.small', t('nothing_attached')) : null,

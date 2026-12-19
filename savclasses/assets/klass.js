@@ -151,8 +151,8 @@ export async function classScreen(root, cid, tab) {
 /**
  * The space of a class (space.js) with its bar, the same on every page of the class: Invite (its panel: the codes, the
  * links, by email), the .savcla file, the menu of the class (the bar is customised as in the editors: ⋮ → Customise the
- * bars); «+ New» (an assignment of any type, an announcement, a material) on top of the classwork on the left, as on top
- * of the side of the homes, and createBtn() for the top right of the page (Classwork). o: view, current, onView (as space()). Returns { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn }.
+ * bars); createBtn() (an assignment of any type, an announcement, a material) for the top right of the page (Classwork), the
+ * one main action of the page as «Add an expense» in SavSplits. o: view, current, onView (as space()). Returns { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn }.
  */
 export function classSpace(root, r, o = {}) {
   const c = r.class, cid = c.cid, teacher = c.role === 'teacher', ro = !!c.archived;
@@ -178,18 +178,16 @@ export function classSpace(root, r, o = {}) {
     BARS && !mobile() && TITLE_ITEMS.length ? '-' : null,
     BARS && !mobile() && TITLE_ITEMS.length ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null,
   ].filter((x, k, a) => !(x === '-' && (!a[k - 1] || a[k - 1] === '-')));
-  const classMenu = dropBtn('more-vertical', t('class_settings'), menuItems, { placement: 'bottom-end', appearance: 'ghost', caret: false });
-  // Create: not in the bar (as in the editors, the bar keeps Invite, as their Share); at the top right of the classwork,
-  // as the main action of a page, and, as «+ New», on top of the classwork panel on the left, as «New» on top of the side
-  // of the homes. Each place gets its own element.
+  // ⋮ as in the bar of SavDocuments: a plain square icon button of the bar's size
+  const classMenu = drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('class_settings'), title: t('class_settings') }), menuItems, { placement: 'bottom-end', label: c.name });
+  // Create: not in the bar (as in the editors, the bar keeps Invite, as their Share); only at the top right of the
+  // classwork, as the main action of a page (no «New» in the panel: New belongs to the side of the homes)
   const createItems = () => [...WORK_TYPES.map((w) => [WTYPE_ICON[w], t('wt_' + w), () => write('work', null, w)]), '-', ['megaphone', t('new_ann'), () => write('post')], ['book-open', t('material'), () => write('material')]];
-  const createBtn = (panel = false) => (teacher && !ro ? (panel
-    ? drop(h('sav-button.newb', { variant: 'primary', appearance: 'solid', icon: 'plus', size: 'lg', block: true }, t('new')), createItems, { label: t('new'), placement: 'bottom-start' }) // as «+ New» on top of the side of the homes
-    : dropBtn('plus', t('create'), createItems, { text: true, appearance: 'solid', variant: 'primary', placement: 'bottom-end' })) : null); // as «Add a question» in SavForms
+  const createBtn = () => (teacher && !ro ? dropBtn('plus', t('create'), createItems, { text: true, appearance: 'solid', variant: 'primary', placement: 'bottom-end' }) : null); // as «Add a question» in SavForms
   // Invite: as Share in the editors, a tinted button that opens its panel (the codes, the links, by email)
   const inviteBtn = teacher && !ro ? h('sav-button.tshare', { icon: 'user-plus', label: t('invite_short'), title: t('invite_short'), appearance: 'soft', variant: 'primary', onclick: () => sp.openPanel('invite') }, h('span.lbl', t('invite_short'))) : null;
-  const saveBtn = teacher ? iconBtn('download', t('cla_save'), () => import('./files.js').then((m) => m.saveSavcla(cid)), { class: 'tsave' }) : null;
-  const editBtn = teacher && !ro ? iconBtn('pencil', t('edit_class'), () => classDialog(c), { class: 'tsave' }) : null;
+  const saveBtn = teacher ? iconBtn('download', t('cla_save'), () => import('./files.js').then((m) => m.saveSavcla(cid)), { class: 'tsave', size: 'md' }) : null; // the size of the bar of SavDocuments
+  const editBtn = teacher && !ro ? iconBtn('pencil', t('edit_class'), () => classDialog(c), { class: 'tsave', size: 'md' }) : null;
   // the buttons of the bar each person chooses, in their order (⋮ → Customise the bars, kept with the account), as in the
   // editors of SavOffice; the name of the class on the left, ⋮, the apps and the account on the right are always there
   const BARS = window.SavOffice?.bars;
@@ -229,8 +227,7 @@ export function classSpace(root, r, o = {}) {
         primary(t('invite_by_email'), { icon: 'mail', block: true, onclick: () => inviteDialog('teacher') }),
         h('div.prow.wrap.iminor', btn(t('new_tcode'), { icon: 'refresh-cw', size: 'sm', appearance: 'ghost', onclick: async () => { if (!(await confirm(t('new_tcode_q'), t('new_tcode_t'), t('new_tcode'), false))) return; await api('cls.code', { cid, op: 'tnew' }); reload(); } })))));
   const sp = space(root, r, { ...o, spaced: true, actions: [acts, classMenu],
-    panels: teacher && !ro ? { invite: [t('invite_short'), 'user-plus', invitePanel] } : null,
-    create: teacher && !ro ? () => createBtn(true) : null });
+    panels: teacher && !ro ? { invite: [t('invite_short'), 'user-plus', invitePanel] } : null });
   layoutTitle();
   // a right click (a long press) on the bar or on one of its buttons: «Customise bar», the window of the bars
   if (TITLE_ITEMS.length) BARS?.attach?.({ title: sp.top }, barsDialog);

@@ -102,7 +102,7 @@ const T = {
   // SavClasses: places and pieces
   back_list: ['Back to the classes', 'Torna alle classi'],
   experiment: ['In testing', 'In prova'],
-  nav_classes: ['Classes', 'Classi'], nav_todo: ['To do', 'Da fare'], nav_stream: ['Stream', 'Bacheca'], nav_work: ['Classwork', 'Lavori del corso'], nav_people: ['People', 'Persone'], nav_grades: ['Grades', 'Voti'],
+  nav_classes: ['Classes', 'Classi'], nav_todo: ['To do', 'Da fare'], nav_stream: ['Stream', 'Bacheca'], nav_work: ['Classwork', 'Lavori del corso'], outline_cls: ['Topics', 'Argomenti'], outline_empty: ['Nothing here yet.', 'Ancora niente qui.'], nav_people: ['People', 'Persone'], nav_grades: ['Grades', 'Voti'],
   teaching: ['Teaching', 'Insegni'], enrolled: ['Enrolled', 'Iscritto'],
   enrolled_in: ['You are a student here', 'Sei iscritto come studente'], outline_open: ['Show the classwork', 'Mostra i lavori del corso'], invite_short: ['Share', 'Condividi'], search_classes: ['Search your classes', 'Cerca nelle tue classi'], rail_work: ['Classwork', 'Lavori'],
   new: ['New', 'Nuovo'], create: ['Create', 'Crea'], add: ['Add', 'Aggiungi'], edit: ['Edit', 'Modifica'], delete: ['Delete', 'Elimina'], remove: ['Remove', 'Togli'], more: ['More', 'Altro'], send: ['Send', 'Invia'], saved: ['Saved', 'Salvato'], deleted: ['Deleted', 'Eliminato'], edited: ['edited', 'modificato'], you: ['you', 'tu'], owner: ['owner', 'proprietario'],
@@ -430,7 +430,9 @@ export function when(iso) {
 export function moment(iso) {
   if (!iso) return '';
   const d = new Date(iso);
-  return d.toLocaleString(locale(), { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' });
+  // put together from its parts, so a year does not bring a comma after the weekday (en-GB writes «Fri, 15 Jan 2027»)
+  const P = Object.fromEntries(new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return [P.weekday, P.day, P.month, P.year].filter(Boolean).join(' ') + ', ' + d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 export const day = (iso) => (iso ? new Date(iso).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '');
 

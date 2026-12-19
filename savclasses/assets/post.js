@@ -204,8 +204,11 @@ export function postDialog(cls, kind, post = null, topics = [], done = () => {},
   // the topics already used in the class, one press away
   const topicList = ann || !topics.length ? null : h('div.prow.wrap.tchips', topics.slice(0, 12).map((x) => h('sav-chip', { size: 'sm', onclick: () => { topic.value = x; } }, x)));
   const [d0, t0] = parts(post?.due);
+  // the times in 24 hours with two digits (08:00), as the app writes them everywhere: sav-time-picker shows «9:00» with
+  // the it/en-GB locales; the en-US locale with the 24-hour cycle gives «09:00» (its words still follow the page's lang)
+  const HM = { locale: 'en-US', 'hour-cycle': '24' };
   const due = work ? stop(h('sav-date-picker', { 'sheet-on-mobile': true, label: t('due'), value: d0, clearable: true })) : null;
-  const time = work ? stop(h('sav-time-picker', { 'sheet-on-mobile': true, label: t('due_time'), value: t0 || '', step: 5, clearable: true, placeholder: '23:59' })) : null;
+  const time = work ? stop(h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('due_time'), value: t0 || '', step: 5, clearable: true, placeholder: '23:59' })) : null;
   const pts = post?.points ?? (post ? null : 10);
   const POINTS = [['', t('no_grade')], ['10', '10'], ['30', '30'], ['100', '100'], ['custom', t('points_other')]];
   const pv = pts === null ? '' : ['10', '30', '100'].includes(String(pts)) ? String(pts) : 'custom';
@@ -216,9 +219,9 @@ export function postDialog(cls, kind, post = null, topics = [], done = () => {},
   // and what they see once it is closed
   const [o0, ot0] = parts(post?.opens), [c0, ct0] = parts(post?.closes);
   const opensD = work ? stop(h('sav-date-picker', { 'sheet-on-mobile': true, label: t('opens'), value: o0, clearable: true, placeholder: t('opens_now') })) : null;
-  const opensT = work ? stop(h('sav-time-picker', { 'sheet-on-mobile': true, label: t('at_time'), value: ot0 || '', step: 5, clearable: true, placeholder: '08:00' })) : null;
+  const opensT = work ? stop(h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('at_time'), value: ot0 || '', step: 5, clearable: true, placeholder: '08:00' })) : null;
   const closesD = work ? stop(h('sav-date-picker', { 'sheet-on-mobile': true, label: t('closes'), value: c0, clearable: true, placeholder: t('closes_never') })) : null;
-  const closesT = work ? stop(h('sav-time-picker', { 'sheet-on-mobile': true, label: t('at_time'), value: ct0 || '', step: 5, clearable: true, placeholder: '23:59' })) : null;
+  const closesT = work ? stop(h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('at_time'), value: ct0 || '', step: 5, clearable: true, placeholder: '23:59' })) : null;
   const afterClose = work ? select(t('after_close'), [['readonly', t('after_readonly')], ['hidden', t('after_hidden')]], post?.afterClose || 'readonly', null, { size: 'md' }) : null;
   const atDue = work ? h('sav-chip', { size: 'sm', onclick: () => { if (!due.value) return fail({ code: 'due_first' }); closesD.value = due.value; closesT.value = time.value || '23:59'; } }, icon('clock'), ' ', t('close_at_due')) : null;
   const schedule = work ? fold(t('schedule'), !!(post?.opens || post?.closes), h('div.form',
