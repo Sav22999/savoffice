@@ -390,7 +390,7 @@ const T = {
   trashed_n: ['Moved to the trash', 'Spostato nel cestino'],
   restore: ['Restore', 'Ripristina'],
   restored: ['Restored', 'Ripristinato'],
-  delete_forever: ['Delete for ever', 'Elimina per sempre'],
+  delete_forever: ['Delete forever', 'Elimina per sempre'],
   delete_forever_t: ['{n} items will be deleted for ever, with everything inside them. This cannot be undone.', '{n} elementi saranno eliminati per sempre, con tutto ciò che contengono. Non si può annullare.'],
   empty_trash: ['Empty the trash', 'Svuota il cestino'],
   empty_trash_t: ['Everything in the trash will be deleted for ever. This cannot be undone.', 'Tutto ciò che è nel cestino sarà eliminato per sempre. Non si può annullare.'],

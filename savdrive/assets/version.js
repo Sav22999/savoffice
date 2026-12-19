@@ -1,7 +1,13 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.54';
+export const VERSION = '1.2.55';
 
 export const CHANGES = [
+  {
+    v: '1.2.55', date: '2026-12-19', items: [
+      ['The files of SavForms, SavTasks, SavCalendar, SavSchedules and SavNewsletters are served with their true type (ZIP)', 'I file di SavForms, SavTasks, SavCalendar, SavSchedules e SavNewsletters sono serviti con il loro vero tipo (ZIP)'],
+      ['«Delete forever» written as in the other apps; the app also starts without a connection the first time after an update', '«Delete forever» scritto come nelle altre app; l’app parte anche senza connessione la prima volta dopo un aggiornamento'],
+    ],
+  },
   {
     v: '1.2.54', date: '2026-12-19', items: [
       ['«Send in SavChats» on files (one or up to 30 chosen together, up to 100 MB each): they open in SavChats, in testing, where you choose the chat; they are encrypted on the device before they leave', '«Invia in SavChats» sui file (uno o fino a 30 scelti insieme, fino a 100 MB l’uno): si aprono in SavChats, in prova, dove scegli la chat; vengono cifrati sul dispositivo prima di partire'],
