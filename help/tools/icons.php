@@ -10,7 +10,8 @@ declare(strict_types=1);
 $root = dirname(__DIR__, 2);
 require $root . '/identity/suite.php';
 $out = [];
-$files = array_map(fn($app) => "$root/$app/assets/icons.js", SUITE_APPS);
+// the apps in testing come after the others, so their guides (shown to the guide admins) draw their icons too
+$files = array_map(fn($app) => "$root/$app/assets/icons.js", array_merge(SUITE_APPS, SUITE_COOKIE_ALSO));
 $files[] = "$root/assets/savoffice/editicons.js";
 foreach ($files as $file) {
     if (!is_file($file)) continue;
