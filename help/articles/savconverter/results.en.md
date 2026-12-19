@@ -6,7 +6,7 @@ order: 10
 keywords: download, save, savdrive, savconverter folder, result, preview, open in, zip, file name, replace
 ---
 
-When a conversion ends, the result goes where you chose. You can always download it again, save it in SavDrive or open it in its app from the buttons of its row.
+When a conversion ends, the result goes where you chose. You can always download it again, save it in SavDrive or open it in its app from its row: [[download]] and its [[more]].
 
 ## Where the results go
 
@@ -25,11 +25,10 @@ The choice stays with your account; you also find it in [[menu:Settings > Conver
 
 ![A converted file](img:savconverter/result-row "A converted file with its size, time and the buttons Preview, Download, Save in SavDrive and Open in SavDocuments")
 
-Next to the result you read its size and how long the conversion took. Then:
+Next to the result you read its size and how long the conversion took. Then [[download]] downloads it again, and [[more]] has the rest:
 
 - [[preview]]: look at a picture, a video or an audio before keeping it, with [[download]] in the same window;
-- [[download]]: download it again;
-- [[icon:hard-drive|Save in SavDrive]]: puts it in the SavConverter folder; once there it becomes [[icon:hard-drive|Show in SavDrive]], which opens SavDrive on that folder;
+- [[icon:hard-drive|Save in SavDrive]]: puts it in the SavConverter folder; once there it becomes [[icon:folder-open|Show in SavDrive]], which opens SavDrive on that folder;
 - [[icon:external-link|Open in SavDocuments]] (or another app): opens it in the SavOffice app that reads it.
 
 ## The SavConverter folder

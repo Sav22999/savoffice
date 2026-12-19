@@ -26,9 +26,7 @@ Ogni riga mostra:
 - l’ora e quanto è durata;
 - dove è andato il risultato: scaricato, in SavDrive o tutte e due.
 
-Per un risultato salvato in SavDrive ci sono [[icon:hard-drive|Mostra in SavDrive]] e [[icon:external-link|Apri in SavDocuments]] (o nell’app che lo legge). [[icon:trash|Rimuovi dalla cronologia]] toglie la riga: il file resta dov’è.
-
-Il clic destro su una riga (una pressione prolungata sui telefoni) apre lo stesso menu, con anche [[icon:arrow-right-left|Converti un altro file]].
+[[more]] in fondo alla riga, o il clic destro su di essa (una pressione prolungata sui telefoni), apre il suo menu. Per un risultato salvato in SavDrive ci sono [[icon:folder-open|Mostra in SavDrive]] e [[icon:external-link|Apri in SavDocuments]] (o nell’app che lo legge); [[icon:arrow-right-left|Converti un altro file]] riporta alla pagina Converti; [[icon:trash|Rimuovi dalla cronologia]] toglie la riga: il file resta dov’è.
 
 ## Cercare
 

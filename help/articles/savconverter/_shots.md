@@ -6,7 +6,7 @@
 - join-pictures: Five photos into PDF with Join the pictures into one file on, above the list; add five JPGs, All to… › PDF, turn on the switch (asked by pictures)
 - options-gif: Options: MP4 → GIF, with From second, How long (seconds), Frames per second and Size; add an MP4, choose GIF animation, press the sliders button (asked by videos-audio)
 - guest: The converter used without an account, with the guest bar at the bottom (You are using SavConverter as a guest…) and Sign in at the top; first page › Use it without an account, add one file (asked by without-account)
-- result-row: A converted file with its size and time, and the buttons Preview, Download, Save in SavDrive and Open in SavDocuments; convert a PDF into DOCX with Where the results go on Download (asked by results)
+- result-row: A converted file with its size and time, with Download and its ⋮ open (Preview, Save in SavDrive, Open in SavDocuments); convert a PDF into DOCX with Where the results go on Download (asked by results)
 - history: The History page with conversions of today and yesterday, each with its formats, time and where it went; side menu › History (asked by history)
 - drive-convert: The ⋮ menu of a file in SavDrive, with Convert with SavConverter; in SavDrive, right click a PDF or a photo (asked by other-apps)
 - settings: Settings › Conversions, with Where the results go, the qualities and Back to the defaults; menu of the picture › Settings › Conversions (asked by settings)

@@ -26,7 +26,7 @@ Which sections stay pinned and in which order is chosen in [[menu:Settings > Loo
 
 ## The Convert page
 
-At the top, as in SavPdfs, there are the **Tools**, the most usual conversions: **HEIC to JPG**, **Pictures to PDF** (joined into one PDF), **Word to PDF**, **PDF to Word**, **Slides to PDF**, **Video to GIF**, **Audio of a video** and **Audio to MP3**. Press one: choose the files, which go into the list already with that format. On a phone the tools are on one row that scrolls sideways. **All tools**, at the top right, opens the page with all of them, each with what it does: **PDF to pictures**, **Text from a photo**, **Spreadsheets to PDF**, **CSV to Excel**, **Video to MP4**, **Subtitles to VTT**, **Contacts to CSV** and **Calendar to CSV** are there too.
+At the top, as in SavPdfs, there are the **Tools**, the most usual conversions: **HEIC to JPG**, **Pictures to PDF** (joined into one PDF), **Word to PDF**, **PDF to Word**, **Slides to PDF**, **Video to GIF**, **Audio of a video** and **Audio to MP3**. Press one: choose the files, which go into the list already with that format. On a phone the tools are on one row that scrolls sideways. **All tools**, at the top right, opens a window with all of them, each with what it does: **PDF to pictures**, **Text from a photo**, **Spreadsheets to PDF**, **CSV to Excel**, **Video to MP4**, **Subtitles to VTT**, **Contacts to CSV** and **Calendar to CSV** are there too.
 
 Under the tools, when the list is empty, the page shows:
 
@@ -34,7 +34,7 @@ Under the tools, when the list is empty, the page shows:
 - **Open files**, with the **Drop files here, or choose them** space;
 - a note about the engine for video and audio (until it is on the device) and one about privacy.
 
-**Add files** and **From SavDrive** are always at the top; with files in the list **Clear the list** appears too, and under the tools, in place of the recent ones, there are the list and the bar with **All to…**, **Where the results go** and [[convert]]. How to use them is in [Convert many files at once](help:savconverter/convert-files).
+**Open a file** is always at the top right (SavDrive and a whole folder are in [[new]]); with files in the list **Clear the list** appears too, and under the tools, in place of the recent ones, there are the list and the bar with **All to…**, **Where the results go** and [[convert]]. How to use them is in [Convert many files at once](help:savconverter/convert-files).
 
 > [!tip]
 > You can drop files and folders onto any page of the app: **Drop the files to convert them** shows up and the files go into the list of Convert.

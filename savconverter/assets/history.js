@@ -4,7 +4,7 @@
  * went. A result kept in SavDrive is shown there or opened in its app; a line can leave the history (the file stays where
  * it is). The files themselves were never kept here: a downloaded result is on the device that downloaded it.
  */
-import { btn, confirm, empty, h, icon, iconBtn, primary, put, toast, fail } from './ui.js';
+import { btn, confirm, drop, empty, h, icon, primary, put, toast, fail } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api, bytes, setCounts, took } from './store.js';
 import { commands, go } from './account.js';
@@ -30,7 +30,7 @@ const timeOf = (iso) => new Date(iso).toLocaleTimeString(getLang(), { hour: '2-d
 function jobActions(j, remove) {
   const app = APP_OF[j.out.fmt];
   return [
-    j.driveId ? ['hard-drive', t('show_drive'), () => showInDrive(j.driveId)] : null,
+    j.driveId ? ['folder-open', t('show_drive'), () => showInDrive(j.driveId)] : null,
     j.driveId && app ? ['external-link', t('open_in', { app: APP_NAME[app] }), () => window.open(`../${app}/?savdrive=${encodeURIComponent(j.driveId)}`, '_blank', 'noopener')] : null,
     ['arrow-right-left', t('convert_again'), () => go('#/')],
     remove ? '-' : null,
@@ -43,15 +43,15 @@ function jobActions(j, remove) {
  * when (day: with its day, on the home), where it went, and its buttons. remove: how it leaves the list (none on the home).
  */
 export function jobRow(j, remove, { day = false } = {}) {
-  const app = APP_OF[j.out.fmt], where = j.dest === 'both' ? ['download', 'hard-drive'] : j.dest === 'drive' ? ['hard-drive'] : ['download'];
+  const where = j.dest === 'both' ? ['download', 'hard-drive'] : j.dest === 'drive' ? ['hard-drive'] : ['download'];
   const el = h('div.hrow', { tabindex: 0 },
     h('span.jic', { 'data-kind': j.kind }, icon(KIND_ICON[j.kind] || 'file'), h('span.jtag', tagOf(j.out.fmt || '?'))),
     h('div.hname', h('b', { title: j.out.name }, j.out.name), h('small.muted', { title: j.src.name }, `${j.src.name} · ${bytes(j.src.size)} → ${bytes(j.out.size)}`)),
     h('span.htags', h('span.tag', j.src.fmt === 'images' ? 'IMG' : tagOf(j.src.fmt || '?')), icon('arrow-right'), h('span.tag.to', tagOf(j.out.fmt || '?'))),
     h('small.muted.hwhen', day ? dayLabel(j.created) + ' · ' : '', timeOf(j.created), j.ms ? ' · ' + took(j.ms) : ''),
     h('span.hwhere', { title: t('where_' + (j.dest === 'both' ? 'both' : j.dest === 'drive' ? 'drive' : 'download')) }, where.map((w) => icon(w))),
-    h('div.hacts', j.driveId ? iconBtn('hard-drive', t('show_drive'), () => showInDrive(j.driveId)) : null, j.driveId && app ? iconBtn('external-link', t('open_in', { app: APP_NAME[app] }), () => window.open(`../${app}/?savdrive=${encodeURIComponent(j.driveId)}`, '_blank', 'noopener')) : null,
-      remove ? iconBtn('trash', t('remove_history'), () => remove(j)) : null));
+    // its ⋮: the same menu as its right click, as a row of SavDrive
+    h('div.hacts', drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), title: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => jobActions(j, remove), { placement: 'bottom-end', label: j.out.name })));
   // its right click, a long press, Shift F10 and «For the selection» of ⌘J: the menu of SavOffice at the pointer, with
   // what any page can do after these items (as on a card of SavDocuments)
   el.soMenu = () => jobActions(j, remove);

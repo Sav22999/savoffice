@@ -28,7 +28,7 @@ On the tools page of SavPdfs, [[convert-savconverter]] takes the PDF to SavConve
 
 ## Towards the other apps
 
-Next to each result another SavOffice app can read there is **Open in…**: a PDF opens in SavPdfs, a DOCX in SavDocuments, an XLSX in SavSpreadsheets, a `.savdia` in SavDiagrams… If the result is in SavDrive, the app opens that very file. The full list is in [Download the results or save them in SavDrive](help:savconverter/results#open-the-result-in-its-app).
+In the [[more]] of each result another SavOffice app can read there is **Open in…**: a PDF opens in SavPdfs, a DOCX in SavDocuments, an XLSX in SavSpreadsheets, a `.savdia` in SavDiagrams… If the result is in SavDrive, the app opens that very file. The full list is in [Download the results or save them in SavDrive](help:savconverter/results#open-the-result-in-its-app).
 
 The results you save in SavDrive go into the **SavConverter** folder: from there you open them from SavDrive and every other app too.
 

@@ -26,9 +26,7 @@ Each row shows:
 - the time and how long it took;
 - where the result went: downloaded, in SavDrive or both.
 
-For a result saved in SavDrive there are [[icon:hard-drive|Show in SavDrive]] and [[icon:external-link|Open in SavDocuments]] (or in the app that reads it). [[icon:trash|Remove from the history]] takes the row away: the file stays where it is.
-
-The right click on a row (a long press on phones) opens the same menu, with [[icon:arrow-right-left|Convert another file]] too.
+[[more]] at the end of the row, or the right click on it (a long press on phones), opens its menu. For a result saved in SavDrive there are [[icon:folder-open|Show in SavDrive]] and [[icon:external-link|Open in SavDocuments]] (or in the app that reads it); [[icon:arrow-right-left|Convert another file]] takes you back to the Convert page; [[icon:trash|Remove from the history]] takes the row away: the file stays where it is.
 
 ## Search
 

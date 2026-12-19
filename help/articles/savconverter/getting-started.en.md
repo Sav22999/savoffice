@@ -27,7 +27,7 @@ SavConverter uses the SavOffice account, the same as every other app ([Sign in t
 
 ## Where the results go
 
-Above the list, **Where the results go** says what happens when a conversion ends: **Download** to the device, **SavDrive** (in the folder **SavConverter**) or **Both**. Next to each converted file you also find [[download]], **Save in SavDrive** and **Open in…** the SavOffice app that reads it. See [Download the results or save them in SavDrive](help:savconverter/results).
+Above the list, **Where the results go** says what happens when a conversion ends: **Download** to the device, **SavDrive** (in the folder **SavConverter**) or **Both**. Next to each converted file you also find [[download]], and in its [[more]] **Save in SavDrive** and **Open in…** the SavOffice app that reads it. See [Download the results or save them in SavDrive](help:savconverter/results).
 
 ## The parts of the app
 

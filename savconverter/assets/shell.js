@@ -81,6 +81,8 @@ export function frame(root, active, ...content) {
     if (q) q.replaceWith(nq || ''); else if (nq) side.append(nq);
     q = nq;
     for (const [k] of PLACES) { const mi = menu.querySelector(`sav-menu-item[value="${k}"]`); mi?.querySelector('sav-badge')?.remove(); const b = badge(k); if (b) mi?.append(b); }
+    // phones and tablets: the bar at the bottom carries the counts too
+    const nb = bottom(); if (bar && nb) { bar.replaceWith(nb); bar = nb; }
   };
   addEventListener('cv-counts', again);
   // the places pinned, or their order, chosen again (here, in another tab, from the account): the menus drawn again

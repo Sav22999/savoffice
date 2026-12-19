@@ -36,9 +36,9 @@ Everything is converted in this browser, and the engines stay on this device:
 - **Text recognition (OCR)**: says which languages are kept (for example **Kept on this device: Italian, English**). If none, it is downloaded the first time it is used (about 8 MB). It has **Remove it from this device** too.
 - **Licence** and **Licence of the OCR**: FFmpeg is free software under the GNU GPL; Tesseract under the Apache License 2.0. **Read the licence** opens it.
 
-## Your files
+## With SavOffice
 
-**The folder SavConverter**: the results you save in SavDrive go there. **Open SavDrive** opens it in a new tab.
+What SavConverter shares with the other apps of the same account. **The folder SavConverter**: the results you save in SavDrive go there. **Open SavDrive** opens it in a new tab.
 
 ## Look
 

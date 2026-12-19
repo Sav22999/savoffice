@@ -15,7 +15,7 @@ Nella pagina [[convert]] ogni file è una riga: il file, una freccia e il format
 - **Trascinali** in qualsiasi punto della pagina: compare **Rilascia i file per convertirli**. Vale anche per le cartelle: entrano i file che contengono.
 - Premi [[new]] › **Scegli dal dispositivo**, **Scegli una cartella** o **Scegli da SavDrive**, oppure [[key:Mod+O]].
 - Premi uno degli **Strumenti** in alto (**HEIC in JPG**, **Word in PDF**, **Video in GIF**…): si scelgono solo i file che fanno al caso suo, ed entrano nell’elenco già con quel formato.
-- Con l’elenco già pieno, usa **Aggiungi file** e **Da SavDrive** in alto.
+- Con l’elenco già pieno, usa **Apri un file** in alto a destra, oppure di nuovo [[new]].
 - Da SavDrive, SavPhotos e SavPdfs, con [[convert-savconverter]] ([SavConverter e le altre app](help:savconverter/other-apps)).
 
 I file di sistema come `.DS_Store` o `Thumbs.db` restano fuori da soli. Da una cartella entra solo ciò che SavConverter sa convertire, e un messaggio dice quanti file sono stati esclusi.

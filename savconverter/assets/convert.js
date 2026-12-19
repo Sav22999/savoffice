@@ -9,12 +9,12 @@
  * Above the list: one format for all of them, several pictures in one PDF, where the results go (download, SavDrive, both)
  * and «Convert». The conversions run in runner.js and go on while the person moves around the app.
  */
-import { btn, dialog, empty, h, icon, iconBtn, primary, put, select, toast, K, errText, mobile } from './ui.js';
+import { btn, dialog, drop, empty, h, icon, iconBtn, primary, put, select, toast, K, errText, mobile } from './ui.js';
 import { t, has } from './i18n.js';
 import { S, api, bytes, took } from './store.js';
 import { commands, prefs, setPrefs } from './account.js';
 import { jobRow } from './history.js';
-import { toolsRow } from './tools.js';
+import { TOOLS, toolsRow, useTool } from './tools.js';
 import { frame, head } from './shell.js';
 import { APP_NAME, APP_OF, FORMATS, MERGE_TO, labelOf, nameOf, readable, tagOf, targets } from './formats.js';
 import { changed, enqueue, pickDevice, pickDrive } from './files.js';
@@ -95,10 +95,10 @@ export async function convertScreen(root) {
   const bar = h('div.cbar', h('div.cbar-l', allBox, mergeSw), h('div.cbar-r', h('span.flabel.destl', t('dest')), destSel, goBtn));
   const list = h('div.jlist');
   const clearBtn = btn(h('span.lbl', t('clear_list')), { icon: 'list-x', appearance: 'ghost', size: 'sm', label: t('clear_list'), onclick: () => { dropResults(S.queue.filter((j) => j.state !== 'running' && j.state !== 'waiting')); S.queue = S.queue.filter((j) => j.state === 'running' || j.state === 'waiting'); changed(); } });
-  const addBtn = btn(h('span.lbl', t('add_files')), { icon: 'file-up', size: 'sm', label: t('add_files'), onclick: () => pickDevice() });
-  const driveBtn = btn(h('span.lbl', t('from_drive')), { icon: 'hard-drive', size: 'sm', label: t('from_drive'), onclick: () => pickDrive() });
+  // «Open a file» at the top right, as in SavDocuments and SavPdfs (SavDrive and a folder are in «New» and in ⌘J)
+  const openBtn = btn(h('span.lbl', t('open_file')), { icon: 'file-up', size: 'sm', appearance: 'outline', variant: 'neutral', label: t('open_file'), onclick: () => pickDevice() });
   const listBox = h('div.cfull', bar, list);
-  const title = head(t('nav_convert'), addBtn, driveBtn, clearBtn);
+  const title = head(t('nav_convert'), clearBtn, openBtn);
   put(main, title, tools, emptyBox, listBox);
 
   const convertAll = () => {
@@ -162,6 +162,13 @@ export async function convertScreen(root) {
   };
   const canPreview = (j) => j.result && (['png', 'jpg', 'webp', 'avif', 'gif', 'bmp', 'ico', 'svg', 'mp4', 'webm', 'mov', 'mkv'].includes(j.result.ext) || FORMATS[j.result.ext]?.kind === 'audio');
 
+  /** The ⋮ of a result: what else it can do (preview, SavDrive, the app of SavOffice that opens it), as in SavCompresser. */
+  const resultMore = (j, app) => drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), title: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => [
+    canPreview(j) ? ['eye', t('preview'), () => preview(j)] : null,
+    j.saved?.drive ? ['folder-open', t('show_drive'), () => import('./drive.js').then((m) => m.showInDrive(j.driveId))] : ['hard-drive', t('save_drive'), () => keep(j, 'drive')],
+    app ? ['external-link', t('open_in', { app: APP_NAME[app] }), () => openApp(j)] : null,
+  ], { placement: 'bottom-end', label: j.result.name });
+
   function rowOf(j) {
     const r = { el: h('sav-card.jrow', { appearance: 'outlined', 'data-id': j.id }) };
     r.draw = () => {
@@ -178,9 +185,7 @@ export async function convertScreen(root) {
       else if (done) {
         const app = APP_OF[j.result.ext];
         state = h('div.jstate.ok', h('small.jok', icon('circle-check'), ' ', j.result.count ? t('res_files', { n: j.result.count, s: bytes(j.result.blob.size) }) : bytes(j.result.blob.size), ' · ', took(j.ms || 0), j.saved?.drive ? [' · ', icon('hard-drive'), ' SavDrive'] : null),
-          h('div.jacts', canPreview(j) ? iconBtn('eye', t('preview'), () => preview(j)) : null, iconBtn('download', t('download'), () => keep(j, 'download')),
-            j.saved?.drive ? iconBtn('hard-drive', t('show_drive'), () => import('./drive.js').then((m) => m.showInDrive(j.driveId))) : iconBtn('hard-drive', t('save_drive'), () => keep(j, 'drive')),
-            app ? iconBtn('external-link', t('open_in', { app: APP_NAME[app] }), () => openApp(j)) : null));
+          h('div.jacts', btn(t('download'), { icon: 'download', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => keep(j, 'download') }), resultMore(j, app)));
       } else if (bad) state = h('div.jstate', h('small.jbad', icon('circle-alert'), ' ', errOf(j.error)), btn(t('retry'), { size: 'sm', appearance: 'ghost', onclick: () => start([j]) }));
       else if (off) state = h('div.jstate', h('small.muted', t('cancelled')), btn(t('retry'), { size: 'sm', appearance: 'ghost', onclick: () => start([j]) }));
       const note = !why && !unsup && !done && !run && noteOf(j);
@@ -225,7 +230,7 @@ export async function convertScreen(root) {
   addEventListener('cv-search', drawList);
   addEventListener('keydown', keys);
   drawList();
-  commands([t('nav_convert'), [['file-up', t('open_device'), () => pickDevice(), 'Mod+O'], ['hard-drive', t('open_drive'), () => pickDrive()], ['arrow-right-left', t('convert'), () => convertAll(), 'Mod+Enter']]]);
+  commands([t('nav_convert'), [['file-up', t('open_file'), () => pickDevice(), 'Mod+O'], ['hard-drive', t('open_drive'), () => pickDrive()], ['arrow-right-left', t('convert'), () => convertAll(), 'Mod+Enter']]], [t('tl_title'), TOOLS.map((x) => [x[1], t(x[2]), () => useTool(x)])]);
   return () => off();
 }
 

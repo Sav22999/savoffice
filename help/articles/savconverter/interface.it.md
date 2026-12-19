@@ -26,7 +26,7 @@ Quali sezioni restano fisse e in che ordine lo scegli in [[menu:Impostazioni > A
 
 ## La pagina Converti
 
-In alto, come in SavPdfs, ci sono gli **Strumenti**, le conversioni più comuni: **HEIC in JPG**, **Immagini in PDF** (unite in un solo PDF), **Word in PDF**, **PDF in Word**, **Slide in PDF**, **Video in GIF**, **Audio di un video** e **Audio in MP3**. Premine uno: scegli i file, che entrano nell’elenco già con quel formato. Su un telefono gli strumenti stanno su una riga che scorre di lato. **Tutti gli strumenti**, in alto a destra, apre la pagina con tutti, ognuno con cosa fa: lì ci sono anche **PDF in immagini**, **Testo da una foto**, **Fogli di calcolo in PDF**, **CSV in Excel**, **Video in MP4**, **Sottotitoli in VTT**, **Contatti in CSV** e **Calendario in CSV**.
+In alto, come in SavPdfs, ci sono gli **Strumenti**, le conversioni più comuni: **HEIC in JPG**, **Immagini in PDF** (unite in un solo PDF), **Word in PDF**, **PDF in Word**, **Slide in PDF**, **Video in GIF**, **Audio di un video** e **Audio in MP3**. Premine uno: scegli i file, che entrano nell’elenco già con quel formato. Su un telefono gli strumenti stanno su una riga che scorre di lato. **Tutti gli strumenti**, in alto a destra, apre una finestra con tutti, ognuno con cosa fa: lì ci sono anche **PDF in immagini**, **Testo da una foto**, **Fogli di calcolo in PDF**, **CSV in Excel**, **Video in MP4**, **Sottotitoli in VTT**, **Contatti in CSV** e **Calendario in CSV**.
 
 Sotto gli strumenti, quando l’elenco è vuoto, la pagina mostra:
 
@@ -34,7 +34,7 @@ Sotto gli strumenti, quando l’elenco è vuoto, la pagina mostra:
 - **Apri dei file**, con lo spazio **Trascina qui i file, oppure sceglili**;
 - una nota sul motore di video e audio (finché non è sul dispositivo) e una sulla privacy.
 
-In alto ci sono sempre **Aggiungi file** e **Da SavDrive**; con dei file nell’elenco compare anche **Svuota l’elenco**, e sotto gli strumenti, al posto dei recenti, ci sono l’elenco e la barra con **Tutti in…**, **Dove vanno i risultati** e [[convert]]. Come si usa è spiegato in [Convertire più file insieme](help:savconverter/convert-files).
+In alto a destra c’è sempre **Apri un file** (SavDrive e una cartella intera sono in [[new]]); con dei file nell’elenco compare anche **Svuota l’elenco**, e sotto gli strumenti, al posto dei recenti, ci sono l’elenco e la barra con **Tutti in…**, **Dove vanno i risultati** e [[convert]]. Come si usa è spiegato in [Convertire più file insieme](help:savconverter/convert-files).
 
 > [!tip]
 > Puoi trascinare file e cartelle in qualsiasi pagina dell’app: compare **Rilascia i file per convertirli** e i file entrano nell’elenco di Converti.

@@ -1,6 +1,6 @@
 /**
  * SavConverter — the app: start and addresses.
- *   #/ the converter · #/history[/document|image|video|audio] the history · #/settings[/<section>] · #/changelog
+ *   #/ the converter · #/history[/document|image|video|audio] the history · #/settings[/<section>] · #/changelog · #/tools (the home, with «All tools» open)
  *   #/welcome, #/signin, #/signup, #/verify/<token>, #/reset/<token>
  *   Files come into the converter from its buttons, dragged anywhere on the page, from the files of the system (installed
  *   app: launchQueue) and from SavDrive or another app of SavOffice (?savdrive=<id>, ?handoff=<key>: SavOffice.fromDrive).
@@ -108,7 +108,8 @@ async function route() {
     if (n !== turn) return;
     flush();
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
-    if (a === 'tools') { const { toolsScreen } = await import('./tools.js'); toolsScreen(root); return; }
+    // «All tools» is a window over the home (an old link to #/tools opens it there)
+    if (a === 'tools') { history.replaceState(null, '', '#/'); const [{ convertScreen }, { toolsDialog }] = await Promise.all([import('./convert.js'), import('./tools.js')]); const x = await convertScreen(root); if (n === turn) { leave = x; toolsDialog(); } else x?.(); return; }
     if (a === 'recent') { const { historyScreen } = await import('./history.js'); const x = await historyScreen(root, 'recent'); if (n === turn) leave = x; else x?.(); return; }
     if (a === 'history') { const { historyScreen } = await import('./history.js'); const x = await historyScreen(root, b || 'all'); if (n === turn) leave = x; else x?.(); return; }
     const { convertScreen } = await import('./convert.js');

@@ -6,7 +6,7 @@ order: 10
 keywords: scaricare, download, salvare, savdrive, cartella savconverter, risultato, anteprima, apri in, zip, nome del file, sostituire
 ---
 
-Quando una conversione finisce, il risultato va dove hai scelto. Puoi sempre scaricarlo di nuovo, salvarlo in SavDrive o aprirlo nella sua app dai pulsanti della sua riga.
+Quando una conversione finisce, il risultato va dove hai scelto. Puoi sempre scaricarlo di nuovo, salvarlo in SavDrive o aprirlo nella sua app dalla sua riga: [[download]] e il suo [[more]].
 
 ## Dove vanno i risultati
 
@@ -25,11 +25,10 @@ La scelta resta con il tuo account; la trovi anche in [[menu:Impostazioni > Conv
 
 ![Un file convertito](img:savconverter/result-row "Un file convertito con dimensione, tempo e i pulsanti Anteprima, Scarica, Salva in SavDrive e Apri in SavDocuments")
 
-Accanto al risultato leggi la sua dimensione e quanto è durata la conversione. Poi:
+Accanto al risultato leggi la sua dimensione e quanto è durata la conversione. Poi [[download]] lo scarica di nuovo, e [[more]] ha il resto:
 
 - [[preview]]: guardi un’immagine, un video o un audio prima di tenerlo, con [[download]] nella stessa finestra;
-- [[download]]: lo scarichi di nuovo;
-- [[icon:hard-drive|Salva in SavDrive]]: lo mette nella cartella SavConverter; una volta lì diventa [[icon:hard-drive|Mostra in SavDrive]], che apre SavDrive su quella cartella;
+- [[icon:hard-drive|Salva in SavDrive]]: lo mette nella cartella SavConverter; una volta lì diventa [[icon:folder-open|Mostra in SavDrive]], che apre SavDrive su quella cartella;
 - [[icon:external-link|Apri in SavDocuments]] (o in un’altra app): lo apre nell’app di SavOffice che lo legge.
 
 ## La cartella SavConverter
