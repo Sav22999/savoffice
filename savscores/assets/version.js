@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.6';
+export const VERSION = '1.0.7';
 
 export const CHANGES = [
+  {
+    v: '1.0.7', date: '2026-12-19', items: [
+      ['The staff text has a row of its own, above the notes and the chord symbols: it no longer covers the tempo, the rehearsal mark or the words of the measure, which move up above it', 'Il testo sul pentagramma ha una riga sua, sopra le note e le sigle degli accordi: non copre più l’andamento, la lettera di chiamata o il testo sopra la battuta, che salgono sopra di lui'],
+    ],
+  },
   {
     v: '1.0.6', date: '2026-12-19', items: [
       ['In Properties the time signature of a measure changes as soon as you change the beats or the beat unit, with no Apply button', 'In Proprietà il tempo di una battuta cambia appena modifichi i battiti o l’unità, senza il pulsante Applica'],

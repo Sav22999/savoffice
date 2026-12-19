@@ -300,10 +300,11 @@ export function engrave(score, opt = {}) {
   for (const sys of systems) {
     sys.above = {}; sys.below = {}; sys.lyrics = {}; sys.chords = {};
     for (const s of staves) {
-      let hi = 4, lo = -4, verses = 0, chords = false, dyn = false, hair = false;
+      let hi = 4, lo = -4, verses = 0, chords = false, dyn = false, hair = false, words = false;
       for (const mi2 of sys.list) {
         const pst = prepared[mi2].st[s.key];
         for (const voice of pst.voices) for (const x of voice) {
+          if (x.e.tx) words = true;
           if (x.e.r) continue;
           const top = Math.max(...x.pos), bot = Math.min(...x.pos);
           hi = Math.max(hi, top + (x.up ? 7 : 2)); lo = Math.min(lo, bot - (x.up ? 2 : 7));
@@ -314,7 +315,8 @@ export function engrave(score, opt = {}) {
         }
       }
       for (const l of lines) { const a = evAt.get(l.a); if (a && a.sk === s.key && sys.list.includes(a.mi)) { if (l.k === 'cresc' || l.k === 'dim') hair = true; if (l.k === 'ped') lo = Math.min(lo, -12); if (l.k === '8va' || l.k === 'trill') hi = Math.max(hi, 11); } }
-      const aboveSS = Math.max(0, (hi - 4) * .5) + (chords ? 3.2 : 0);
+      // over the notes: the chord symbols, then the staff texts in a row of their own (the tempo, the rehearsal mark and the words of the measure go above all of them)
+      const aboveSS = Math.max(0, (hi - 4) * .5) + (chords ? 3.2 : 0) + (words ? 3.2 : 0);
       const names = settings.nshow && s.part.ins !== 'drums' ? 2.2 : 0;
       const belowSS = Math.max(0, (-lo - 4) * .5) + (dyn || hair ? 3 : 0) + names + verses * 2.6 + (verses ? .6 : 0);
       const namesAt = Math.max(4 + 1.2, 4 + Math.max(0, (-lo - 4) * .5) + 1) + (dyn || hair ? 3 : 0) + 1.4;
@@ -789,7 +791,7 @@ export function engrave(score, opt = {}) {
       const yy = T - Math.max(1.6, (sys.highY?.[sk] ? -sys.highY[sk] : 0) + 1.6);
       drawChord(prettyChord(e.ch), ex, yy);
     }
-    if (e.tx) text(e.tx, ex, T - 1.8, 1.8, { i: 1 });
+    if (e.tx) text(e.tx, ex, T - Math.max(1.8, (sys.highY?.[sk] ? -sys.highY[sk] : 0) + 1.8) - (sys.chords[sk] ? 3.2 : 0), 1.8, { i: 1 });
     // the names of the notes, under the staff (the highest note first)
     if (settings.nshow && !rest && sys.lyrics[sk].names && partOfKey(sk)?.ins !== 'drums') {
       const ns = [...e.n].sort((a, b) => b.s - a.s).map((n) => nameOf(n, settings.nl || (it ? 'it' : 'en'), false));
