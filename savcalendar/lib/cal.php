@@ -479,8 +479,8 @@ function class_items(array $u, string $from, string $to, array $prefs): array
 function in_invites(int $uid): bool
 {
     try {
-        return (bool)q('SELECT 1 FROM ' . t('inv_events') . " WHERE user_id = ? AND status <> 'draft' LIMIT 1", [$uid])->fetchColumn()
-            || (bool)q('SELECT 1 FROM ' . t('inv_guests') . " WHERE user_id = ? AND answer IN ('yes','maybe','wait') LIMIT 1", [$uid])->fetchColumn();
+        return (bool)q('SELECT 1 FROM ' . t('inv_events') . " WHERE user_id = ? AND status <> 'draft' AND deleted_at IS NULL LIMIT 1", [$uid])->fetchColumn()
+            || (bool)q('SELECT 1 FROM ' . t('inv_guests') . ' g JOIN ' . t('inv_events') . " e ON e.id = g.event_id WHERE g.user_id = ? AND g.answer IN ('yes','maybe','wait') AND e.deleted_at IS NULL LIMIT 1", [$uid])->fetchColumn();
     } catch (PDOException $e) {
         return false;
     }
@@ -488,7 +488,7 @@ function in_invites(int $uid): bool
 
 /**
  * The events of SavInvites in [from, to) (the same database: its tables sch_inv_*): the ones the account sends (not the
- * drafts, and only those it keeps in SavCalendar), and the ones it answered yes, maybe or from the waiting list while
+ * drafts nor those in its trash, and only those it keeps in SavCalendar), and the ones it answered yes, maybe or from the waiting list while
  * signed in. From the start to the end (three hours when it has none), in the colour of the invitation. Read-only here,
  * never in the feed. [] when SavInvites never ran on this database.
  */
@@ -499,7 +499,7 @@ function invite_items(array $u, string $from, string $to, array $prefs): array
     try {
         $rows = q('SELECT e.eid, e.title, e.descr, e.place, e.address, e.starts_at, e.ends_at, e.theme, e.status, e.yes_n, e.heads, e.user_id, g.answer FROM ' . t('inv_events') . ' e
             LEFT JOIN ' . t('inv_guests') . " g ON g.event_id = e.id AND g.user_id = ? AND e.user_id <> ?
-            WHERE e.status <> 'draft' AND e.starts_at IS NOT NULL AND e.starts_at < ? AND COALESCE(e.ends_at, e.starts_at + INTERVAL 3 HOUR) > ?
+            WHERE e.status <> 'draft' AND e.deleted_at IS NULL AND e.starts_at IS NOT NULL AND e.starts_at < ? AND COALESCE(e.ends_at, e.starts_at + INTERVAL 3 HOUR) > ?
               AND ((e.user_id = ? AND e.in_calendar = 1) OR g.answer IN ('yes','maybe','wait'))
             ORDER BY e.starts_at LIMIT 500", [$u['id'], $u['id'], $to, $from, $u['id']])->fetchAll();
     } catch (PDOException $e) {
