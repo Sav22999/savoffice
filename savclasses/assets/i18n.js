@@ -101,7 +101,6 @@ const T = {
 
   // SavClasses: places and pieces
   back_list: ['Back to the classes', 'Torna alle classi'],
-  experiment: ['In testing', 'In prova'],
   nav_classes: ['Classes', 'Classi'], nav_todo: ['To do', 'Da fare'], nav_stream: ['Stream', 'Bacheca'], nav_work: ['Classwork', 'Lavori del corso'], outline_cls: ['Topics', 'Argomenti'], outline_empty: ['Nothing here yet.', 'Ancora niente qui.'], nav_people: ['People', 'Persone'], nav_grades: ['Grades', 'Voti'],
   teaching: ['Teaching', 'Insegni'], enrolled: ['Enrolled', 'Iscritto'],
   enrolled_in: ['You are a student here', 'Sei iscritto come studente'], outline_open: ['Show the classwork', 'Mostra i lavori del corso'], invite_short: ['Share', 'Condividi'], search_classes: ['Search your classes', 'Cerca nelle tue classi'], rail_work: ['Classwork', 'Lavori'],
@@ -114,7 +113,7 @@ const T = {
   archived: ['Archived', 'Archiviata'], archived_n: ['Archived classes ({n})', 'Classi archiviate ({n})'],
   first_teacher: ['Create your first class', 'Crea la tua prima classe'], first_teacher_t: ['Give it a name, then share its code with your students. You can also join a class as a student.', 'Dagli un nome, poi condividi il suo codice con i tuoi studenti. Puoi anche entrare in una classe come studente.'],
   first_student: ['Join your first class', 'Entra nella tua prima classe'], first_student_t: ['Ask your teacher for the code of the class, or open the link they shared.', 'Chiedi all’insegnante il codice della classe, oppure apri il link che ha condiviso.'],
-  exp_create_t: ['SavClasses is in testing: for now only the administrators of SavOffice can create classes. Anyone with an account can join one.', 'SavClasses è in testing: per ora solo gli amministratori di SavOffice possono creare classi. Chiunque abbia un account può entrare in una.'],
+  exp_create_t: ['Here only the administrators can create classes. Anyone with an account can join one.', 'Qui solo gli amministratori possono creare classi. Chiunque abbia un account può entrare in una.'],
   // making and joining
   create_class: ['Create a class', 'Crea una classe'], edit_class: ['Edit the class', 'Modifica la classe'], join_class: ['Join a class', 'Entra in una classe'], join: ['Join', 'Entra'],
   class_name: ['Name of the class', 'Nome della classe'], class_name_ph: ['Maths', 'Matematica'], section: ['Section', 'Sezione'], section_ph: ['3B, morning group…', '3ª B, gruppo del mattino…'], subject: ['Subject', 'Materia'], subject_ph: ['Algebra', 'Algebra'], room: ['Room', 'Aula'], room_ph: ['Lab 2', 'Laboratorio 2'], room_n: ['room {room}', 'aula {room}'], descr: ['Description', 'Descrizione'], color: ['Colour', 'Colore'],
@@ -326,7 +325,7 @@ const T = {
   // errors
   err_not_found: ['It is not here, or you are not in this class.', 'Non c’è, oppure non fai parte di questa classe.'],
   err_archived: ['The class is archived: it can only be read.', 'La classe è archiviata: si può solo leggere.'],
-  err_cls_create_closed: ['For now only the administrators of SavOffice can create classes.', 'Per ora solo gli amministratori di SavOffice possono creare classi.'],
+  err_cls_create_closed: ['Here only the administrators can create classes.', 'Qui solo gli amministratori possono creare classi.'],
   err_cls_code: ['No class has this code. Check it with your teacher.', 'Nessuna classe ha questo codice. Controllalo con il tuo insegnante.'],
   err_cls_closed: ['This class is not taking new people now. Ask your teacher.', 'Questa classe ora non accetta nuove persone. Chiedi al tuo insegnante.'],
   err_cls_full: ['The class is full.', 'La classe è piena.'], err_cls_too_many: ['You are in too many classes.', 'Fai parte di troppe classi.'],
@@ -343,7 +342,7 @@ const T = {
   err_uploading: ['Wait for the files to finish uploading.', 'Aspetta che i file finiscano di caricarsi.'], err_due_day: ['Choose the day too.', 'Scegli anche il giorno.'],
   err_link_bad: ['That address does not look right.', 'Questo indirizzo non sembra corretto.'], err_name_mismatch: ['The name is not the same.', 'Il nome non coincide.'],
   // first page
-  land_kicker: ['SavOffice · In testing', 'SavOffice · In prova'],
+  land_kicker: ['Part of SavOffice · free and open', 'Parte di SavOffice · libero e aperto'],
   land_title: ['Your classes, all in one place.', 'Le tue classi, tutte in un posto.'],
   land_text: ['Announcements, assignments and materials for a school, a course or a group. Students hand in their work, teachers grade it and give it back. Free, without ads, with the data in the European Union.', 'Annunci, compiti e materiali per una scuola, un corso o un gruppo. Gli studenti consegnano i loro lavori, gli insegnanti li correggono e li restituiscono. Gratis, senza pubblicità, con i dati nell’Unione Europea.'],
   l_cta: ['Start, free', 'Inizia, gratis'], l_small: ['Free and open source, no ads, no trackers. One account for every app of SavOffice.', 'Gratis e open source, senza pubblicità né tracciamenti. Un solo account per tutte le app di SavOffice.'],

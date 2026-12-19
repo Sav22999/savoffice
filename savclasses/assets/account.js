@@ -33,7 +33,7 @@ export function setUser(u, csrf) {
 
 // ------------------------------------------------------------------ pieces of every page
 
-export const brand = (to = '#/') => h('a.brand', { href: to }, h('img', { src: 'icons/favicon.svg', width: 38, height: 38, alt: '' }), h('span', 'Sav', h('b', 'Classes')), h('sav-badge.exp', { variant: 'warning', appearance: 'soft', pill: true, size: 'sm' }, t('experiment')));
+export const brand = (to = '#/') => h('a.brand', { href: to }, h('img', { src: 'icons/favicon.svg', width: 38, height: 38, alt: '' }), h('span', 'Sav', h('b', 'Classes')));
 /** Italian or English, kept in this browser and in the account. */
 export function useLang(l) { setLang(l); if (S.user) { S.user.lang = l; api('auth.profile', { lang: l }).catch(() => {}); } dispatchEvent(new HashChangeEvent('hashchange')); }
 /** The language of the footer: the SavComponents language choice, only the two languages of the app, with their own names. */

@@ -18,8 +18,6 @@ If some files are too big or are no longer in SavDrive, they stay out, and SavCl
 
 ## Open a .savcla file
 
-You need to be able to create classes (while SavClasses is in testing, the administrators of SavOffice).
-
 1. Press [[open-file]] at the top right of the page of the classes, or [[new]] › **Open a file**, or drag the file onto the page of the classes, or open it from SavDrive.
 2. SavClasses says what it will become: a new class of yours, with how many posts and files.
 3. Press **Make the class**.

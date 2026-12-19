@@ -7,7 +7,7 @@ keywords: create class, new class, template, share, class code, invite link, inv
 ---
 
 > [!note]
-> While SavClasses is in testing, only the administrators of SavOffice can create classes. Other teachers can still teach in a class: they join with the link for teachers or are added by email.
+> Anyone with a SavOffice account can create a class. Other teachers can teach in the same class: they join with the link for teachers or are added by email.
 
 ## Create a class
 

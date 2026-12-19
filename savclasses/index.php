@@ -2,7 +2,7 @@
 /**
  * SavClasses — entry point: the app, all in assets/app.js. API: api/.
  * Classes for a school, a course or a group: announcements, assignments and materials, the work handed in, grades and
- * comments. Only an account can use it, never a guest. In testing: not in the lists of the site yet, not indexed.
+ * comments. Only an account can use it, never a guest. Every account can create classes and join them.
  */
 
 declare(strict_types=1);
@@ -21,7 +21,6 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
     <title>SavClasses</title>
 <?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savclasses'); ?>
     <meta name="description" content="Free, open classes: announcements, assignments, work handed in and grades, an alternative to Google Classroom. Part of SavOffice.">
-    <meta name="robots" content="noindex">
     <meta name="theme-color" content="#2f7a4c">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">

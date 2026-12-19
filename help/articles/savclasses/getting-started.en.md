@@ -13,7 +13,7 @@ SavClasses is for running the **classes** of a school, a course or a group, like
 **A SavOffice account**, the same as in every app ([Sign in to SavOffice](help:savoffice/sign-in)). SavClasses cannot be used as a guest: teachers and classmates need to know who you are.
 
 > [!note]
-> SavClasses is still in testing: for now only the administrators of SavOffice can **create** classes. Anyone with an account can **join** a class with its code.
+> With your account you can **create** classes, as a teacher, and **join** the classes of others with their code, as a student.
 
 ## Join a class
 
@@ -34,7 +34,7 @@ When you join, the teachers see your name and your email; your classmates see on
 - **At the top**: **Search your classes**, by name, section, subject or teacher.
 - **On the left**: the [[new]] button (**Create a class**, if you can, **Join a class**, [[open-file]]), then the sections: **All classes**, [[starred]] (with how many), **To do**, **Teaching**, **Enrolled** and **Archived** (with how many). [[recent]] is under **More sections** at first. Below the menu, **Join a class**.
 - **Above the classes**: the order (**Name**, **Last opened** or **Newest first**), [[icon:list|As a list]] or [[icon:layout-grid|As a grid]], and [[open-file]] for a [.savcla file](help:savclasses/savcla-files).
-- **Start a class**, if you can create classes: the templates **Blank**, **Maths**, **Science**, **Languages**, **History**, **Art**… and **All templates** ([Create a class and invite people](help:savclasses/create-class)).
+- **Start a class**: the templates **Blank**, **Maths**, **Science**, **Languages**, **History**, **Art**… and **All templates** ([Create a class and invite people](help:savclasses/create-class)).
 - **The cards**: one per class, in its colour, with name, section and subject, and **You teach it** or the name of the teacher. For a student they show the next assignments to hand in; for a teacher how many pieces of work are **to review**. At the bottom, the number of students, the star and [[more]], whose menu also opens the classwork.
 
 You choose which sections stay in the menu and in which order: see [The sections of the home](help:savoffice/home-sections).

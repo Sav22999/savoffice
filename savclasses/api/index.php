@@ -16,7 +16,7 @@
  *               cls.open (a file to open in its app of SavOffice: its id in SavDrive, shared with who opens it)
  *
  * Who may do what: lib/classes.php. Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
- * While CREATE_MASTERS_ONLY is on (lib/bootstrap.php) only the master admins make classes (cls_create_closed otherwise).
+ * Every account makes classes; with CREATE_MASTERS_ONLY on (lib/bootstrap.php) only the master admins (cls_create_closed otherwise).
  *
  * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
  * for the masters (master_emails) only; Settings of /admin/ asks it.

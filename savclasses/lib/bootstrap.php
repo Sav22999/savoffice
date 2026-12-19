@@ -6,9 +6,8 @@
  * classes keep their own tables next to them: sch_cls_* (lib/schema.php), and the files handed in or attached are kept
  * on disk, in the storage folder of SavDrive (<storage>/apps/savclasses, ../identity/storage.php).
  *
- * While it is an experiment it is not among SUITE_APPS but in SUITE_COOKIE_ALSO (../identity/suite.php), and
- * CREATE_MASTERS_ONLY keeps the making of classes to the master admins of the platform (is_master(): the emails listed
- * in credentials.php); everybody with an account can join a class with its code.
+ * Every account makes classes and joins them with a code. CREATE_MASTERS_ONLY, if a server wants it, keeps the making of
+ * classes to the master admins of the platform (is_master(): the emails listed in credentials.php).
  */
 
 declare(strict_types=1);
@@ -34,7 +33,7 @@ const MAX_FILES = 20;                 // files of a post or of a piece of work
 const FILE_MAX = 26214400;            // bytes of one file (25 MB)
 const CLASS_SPACE = 2147483648;       // bytes of files of one class (2 GB)
 const LOOSE_HOURS = 24;               // a file uploaded and never attached goes after this
-const CREATE_MASTERS_ONLY = true;     // true: only the master admins make classes (everybody joins with a code), while it is an experiment
+const CREATE_MASTERS_ONLY = false;    // true: only the master admins make classes (everybody still joins with a code)
 
 
 // ---------- Configuration ----------

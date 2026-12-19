@@ -14,10 +14,6 @@ Check the code with your teacher: it is 7 letters and numbers. Perhaps the teach
 
 The teacher switched the code off. Ask them to turn it on again, or to add you with the email of your account.
 
-## «For now only the administrators of SavOffice can create classes»
-
-While SavClasses is in testing, classes are created by the administrators. An administrator can create the class and then make you its owner, or add you as a teacher.
-
 ## A student does not see an assignment
 
 - The assignment is **scheduled**: the students see it when it opens. Check **Opening and closing**, or press **Open now**.

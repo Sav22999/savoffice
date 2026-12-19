@@ -1,7 +1,13 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.16';
+export const VERSION = '1.0.0';
 
 export const CHANGES = [
+  {
+    v: '1.0.0', date: '2026-12-19', items: [
+      ['SavClasses is stable: no longer in testing', 'SavClasses è stabile: non è più in prova'],
+      ['Anyone with an account can create classes, not only the administrators', 'Chiunque abbia un account può creare classi, non solo gli amministratori'],
+    ],
+  },
   {
     v: '0.5.16', date: '2026-12-19', items: [
       ['CET in the time pickers; Classes in short on phones; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'CET nei selettori dell\'ora; Classi in breve sul telefono; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

@@ -7,7 +7,7 @@ keywords: creare classe, nuova classe, modello, condividere, codice della classe
 ---
 
 > [!note]
-> Mentre SavClasses è in prova, solo gli amministratori di SavOffice possono creare classi. Gli altri insegnanti possono comunque insegnare in una classe: entrano con il link per gli insegnanti o vengono aggiunti per email.
+> Chiunque abbia un account SavOffice può creare una classe. Altri insegnanti possono insegnare nella stessa classe: entrano con il link per gli insegnanti o vengono aggiunti per email.
 
 ## Creare una classe
 

@@ -63,7 +63,7 @@ function profile_prefs(array $p): array
     return is_array($x) ? $x : [];
 }
 
-/** Whether this account may make classes (while it is an experiment, only the master admins). */
+/** Whether this account may make classes: every account, or only the master admins with CREATE_MASTERS_ONLY. */
 function can_create(array $u): bool
 {
     return !CREATE_MASTERS_ONLY || is_master($u);

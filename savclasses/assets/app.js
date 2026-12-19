@@ -8,8 +8,8 @@
  *
  * Classes for a school, a course or a group: the teachers write announcements, give assignments with a due moment and
  * points and share materials; the students hand in their work (files, links, a text), the teachers grade it and return
- * it. Only an account can use it, never a guest. While it is in testing only the master admins make classes
- * (CREATE_MASTERS_ONLY in lib/bootstrap.php); everybody joins with a code. A class has as many teachers as it needs.
+ * it. Only an account can use it, never a guest. Every account makes classes (unless CREATE_MASTERS_ONLY in
+ * lib/bootstrap.php keeps that to the master admins) and joins them with a code. A class has as many teachers as it needs.
  */
 import { btn, empty, errText, fail, h, primary, put, toast } from './ui.js';
 import { registerIcons } from './icons.js';

@@ -14,10 +14,6 @@ Controlla il codice con l’insegnante: sono 7 lettere e numeri. Forse l’inseg
 
 L’insegnante ha disattivato il codice. Chiedigli di riattivarlo, o di aggiungerti con l’email del tuo account.
 
-## «Per ora solo gli amministratori di SavOffice possono creare classi»
-
-Mentre SavClasses è in prova, le classi le creano gli amministratori. Un amministratore può creare la classe e poi renderti proprietario, oppure aggiungerti come insegnante.
-
 ## Uno studente non vede un compito
 
 - Il compito è **programmato**: gli studenti lo vedono quando apre. Controlla **Apertura e chiusura**, o premi **Apri ora**.

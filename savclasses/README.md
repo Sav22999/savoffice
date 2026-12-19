@@ -7,8 +7,8 @@ work is returned. A register with every grade (CSV), a list of what is to do acr
 between a student and the teachers. The same account as every app of SavOffice.
 <https://www.savoffice.eu/savclasses/>
 
-**In testing**: not in the lists of the site, not indexed, and only the master admins of the platform make classes
-(`CREATE_MASTERS_ONLY` in `lib/bootstrap.php`); everybody with an account can join one with its code.
+Stable, one of the apps of the suite: every account can create classes and join them with a code. A server that wants
+only its master admins to create classes sets `CREATE_MASTERS_ONLY` in `lib/bootstrap.php` (everybody still joins).
 
 A class has as many teachers as it needs: they join with a code of their own (`tcode`, never the one of the students) or
 are added by email (`cls.invite`). Its owner (who made it, or the teacher it was handed to with `cls.owner`) is the only
@@ -96,7 +96,7 @@ grade once it is returned, and their private comments with the teachers.
 
 ## One account with the suite
 
-The apps use the users and sessions of SavSchedules. While it is in testing SavClasses is in `SUITE_COOKIE_ALSO`
-(`../identity/suite.php`), so the session cookie of the suite reaches its folder too. Deleting the account takes away its
+The apps use the users and sessions of SavSchedules. SavClasses is one of `SUITE_APPS` (`../identity/suite.php`), so the
+session cookie of the suite reaches its folder too. Deleting the account takes away its
 memberships, its work and its comments; its classes stay with their other teachers (one left with no teacher is deleted
 by the daily sweep of the API), and its files go with its SavDrive.
