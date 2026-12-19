@@ -1,7 +1,12 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.32';
+export const VERSION = '1.2.33';
 
 export const CHANGES = [
+  {
+    v: '1.2.33', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Duplicate», «Move to the trash», «Empty the trash»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («e l’», «informativa sulla privacy», «Invia il link»…)'],
+    ],
+  },
   {
     v: '1.2.32', date: '2026-12-19', items: [
       ['In justified text the lines after a line break no longer start with a space; the title and the subtitle are no longer justified (wide gaps on two lines); the first page says how many templates there really are', 'Nel testo giustificato le righe dopo un a capo non cominciano più con uno spazio; titolo e sottotitolo non sono più giustificati (spazi larghi su due righe); la prima pagina dice quanti modelli ci sono davvero'],
