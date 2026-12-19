@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.58';
+export const VERSION = '1.2.59';
 
 export const CHANGES = [
+  {
+    v: '1.2.59', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Settings saved», «Added to Starred ({n})», «Removed from Starred ({n})»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Impostazioni salvate», «Preferiti», «Aggiunti ai Preferiti ({n})»…)'],
+    ],
+  },
   {
     v: '1.2.58', date: '2026-12-19', items: [
       ['QR codes, covers, levels and the photo and video editors are kept for offline use', 'Codici QR, copertine, livelli e gli editor di foto e video sono tenuti per l\'uso offline'],
