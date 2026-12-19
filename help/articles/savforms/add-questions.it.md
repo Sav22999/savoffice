@@ -16,8 +16,8 @@ altre sono un’anteprima.
    **Impaginazione**.
 3. Scrivi la domanda in **Domanda** e, se vuoi, una **Descrizione (facoltativa)**.
 
-Su un computer il pannello a destra ha gli stessi tipi sotto **Aggiungi**: un tocco aggiunge quel tipo dopo la domanda
-scelta.
+Su un computer il pannello [[icon:shapes|Elementi]] a destra ha gli stessi tipi, come riquadri negli stessi gruppi: una
+pressione aggiunge quel tipo dopo la domanda scelta ([L’editor di un modulo](help:savforms/editor-tour)).
 
 ![Il menu Aggiungi una domanda](img:savforms/add-question-menu "Aggiungi una domanda: i tipi di domande nei loro gruppi")
 
@@ -28,16 +28,15 @@ Vedi [Tipi di domande](help:savforms/question-types) per cosa fa ogni tipo.
 Premi una domanda per aprirla. In alto scrivi la domanda e ne scegli il tipo in **Tipo di domanda**; sotto, le scelte o
 i limiti; in fondo, il piede della domanda:
 
-[[bar:move-up,move-down,duplicate,delete,|,more]]
+[[bar:duplicate,delete,|,more]]
 
-- [[move-up]] e [[move-down]]: un posto su o giù. Su un computer puoi anche trascinare la domanda con [[grip]] sul
-  lato.
 - [[duplicate]]: una copia subito sotto.
 - [[delete]]: toglie la domanda (**Domanda eliminata**).
 - **Obbligatoria** (un interruttore): chi risponde non può andare avanti senza rispondere. Le domande obbligatorie hanno un asterisco
   rosso.
-- [[more]]: solo per le domande a scelta (mescola, «Altro», quante, percorsi: vedi
-  [Scelte e opzioni](help:savforms/choices)).
+- [[more]]: [[move-up]] e [[move-down]] (un posto su o giù) e, per le domande a scelta, mescola, «Altro», quante e
+  percorsi ([Scelte e opzioni](help:savforms/choices)). Su un computer puoi anche trascinare la domanda con [[grip]] in
+  cima.
 
 ![Una domanda aperta per le modifiche](img:savforms/question-editing "Una domanda scelta: il tipo, le scelte e il piede")
 

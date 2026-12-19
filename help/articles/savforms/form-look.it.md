@@ -10,7 +10,8 @@ Ogni modulo ha il suo aspetto, che vede chi risponde, e così anche i suoi grafi
 
 ## Dov’è
 
-- Su un computer: il pannello [[look]] a destra della scheda **Domande**.
+- Su un computer: [[look]] nella colonna a destra della scheda **Domande** ne apre il pannello (premilo di nuovo, o
+  [[close]], per chiuderlo).
 - Sul telefono: il pulsante [[look]] accanto ad **Aggiungi una domanda**, in fondo al modulo.
 
 ![Il pannello Aspetto](shot:savforms/d2.jpg "Aspetto: colore, carattere, sfondo e immagine in cima")
@@ -22,7 +23,7 @@ Ogni modulo ha il suo aspetto, che vede chi risponde, e così anche i suoi grafi
 3. **Sfondo**: **Colorato**, **Semplice**, **Puntini** o **Luce morbida**.
 4. **Immagine in cima**: premi [[icon:upload|Scegli un’immagine]] e scegli un’immagine in **Inserisci media**
    ([Inserire immagini e media](help:savoffice/insert-media)). Prende il posto della fascia colorata in cima al
-   modulo. [[icon:upload|Sostituisci]] la cambia, **Rimuovi** la toglie.
+   modulo. [[icon:upload|Sostituisci]] la cambia, [[icon:trash|Rimuovi]] (c’è quando un’immagine è in cima) la toglie.
 
 Le modifiche si vedono subito nel modulo che stai scrivendo e si salvano da sole.
 

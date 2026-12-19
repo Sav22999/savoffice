@@ -26,8 +26,8 @@ più recente viene prima.
 
 ## Eliminare le risposte
 
-- Una risposta: [[delete]] in cima, poi conferma (**Elimina questa risposta**). Viene eliminata per sempre.
-- Tutte: [[icon:trash-2|Elimina tutte le risposte]] tra gli strumenti. Il modulo resta, senza risposte.
+- Una risposta: [[delete-forever]] in cima (sul telefono solo l’icona), poi conferma (**Elimina questa risposta**).
+- Tutte: [[more]] → [[icon:trash-2|Elimina tutte le risposte]] tra gli strumenti. Il modulo resta, senza risposte.
 
 > [!warning]
 > Le risposte eliminate non si possono recuperare. Se potrebbero servirti, scarica prima un CSV o un .savfor con le

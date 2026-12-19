@@ -20,14 +20,17 @@ numero accanto alla scheda dice quante risposte ci sono.
 
 ## Gli strumenti
 
-[[bar:*icon:chart-column,icon:layout-list,|,refresh,icon:trash-2]]
+[[bar:*icon:chart-column,icon:layout-list,|,refresh,download,more]]
 
-- **Vista**: [[icon:chart-column|Riepilogo]] (i grafici) o [[icon:layout-list|Una per una]]
+- [[icon:chart-column|Riepilogo]] (i grafici) o [[icon:layout-list|Una per una]]
   ([Leggere le risposte una per una](help:savforms/answers-one-by-one)).
-- **Accetta risposte**: chiude o riapre il modulo ([Aprire e chiudere un modulo](help:savforms/open-and-close)).
-- **CSV** e **.savfor**: scaricano le risposte ([Scaricare le risposte](help:savforms/export-answers)).
 - [[refresh]]: carica le risposte arrivate nel frattempo.
-- [[icon:trash-2|Elimina tutte le risposte]]: elimina per sempre ogni risposta; il modulo resta.
+- [[download]]: **Tabella (.csv)** o **Modulo e risposte (.savfor)** ([Scaricare le risposte](help:savforms/export-answers)).
+- [[more]]: **Aggiungi a SavContacts** ed [[icon:trash-2|Elimina tutte le risposte]], che elimina per sempre ogni
+  risposta; il modulo resta.
+
+Per chiudere o riaprire il modulo usa **Accetta risposte** nella scheda Impostazioni o in [[share]]
+([Aprire e chiudere un modulo](help:savforms/open-and-close)).
 
 ## I grafici
 

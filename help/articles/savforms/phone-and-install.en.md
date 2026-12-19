@@ -13,10 +13,11 @@ SavForms works in the browser of a computer, a tablet or a phone.
 ## On a phone
 
 - **Home**: the side menu is replaced by the bar at the bottom, with the pinned sections and **More** for the others.
-- **Editor**: **Questions**, **Answers** and **Settings** move to the bar at the bottom. The panel **Look** opens with
-  the button [[look]] next to **Add a question**.
+- **Editor**: **Questions**, **Answers** and **Settings** move to the bar at the bottom. There is no rail of panels:
+  [[look]] next to **Add a question** opens the look as a window, and the back arrow [[back]] takes the place of the logo.
 - **Right click**: a long press on a question opens its menu ([[move-up]], [[move-down]], [[duplicate]], [[delete]]…).
-  On a touch screen move the questions with the arrows rather than by dragging.
+  On a touch screen move the questions with [[move-up]] and [[move-down]] (also in [[more]] at the foot of a question)
+  rather than by dragging.
 - Menus, dates and lists open as sheets from the bottom.
 - [[customise-bar]] is only on a computer.
 

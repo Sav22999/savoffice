@@ -16,8 +16,8 @@ preview.
    and **Layout**.
 3. Write the question in **Question** and, if you like, a **Description (optional)**.
 
-On a computer the panel on the right has the same kinds under **Add**: one press adds that kind after the chosen
-question.
+On a computer the panel [[icon:shapes|Elements]] on the right has the same kinds, as tiles in the same groups: one press
+adds that kind after the chosen question ([The editor of a form](help:savforms/editor-tour)).
 
 ![The menu Add a question](img:savforms/add-question-menu "Add a question: the kinds of questions in their groups")
 
@@ -28,15 +28,14 @@ See [Kinds of questions](help:savforms/question-types) for what each kind does.
 Press a question to open it. At the top you write the question and choose its kind in **Kind of question**; below, its
 choices or its limits; at the bottom, the foot of the question:
 
-[[bar:move-up,move-down,duplicate,delete,|,more]]
+[[bar:duplicate,delete,|,more]]
 
-- [[move-up]] and [[move-down]]: one place up or down. On a computer you can also drag the question by
-  [[grip]] on its side.
 - [[duplicate]]: a copy right below.
 - [[delete]]: removes the question (**Question deleted**).
 - **Required** (a switch): who answers cannot go on without answering it. Required questions show a red asterisk.
-- [[more]]: only for choice questions (shuffle, “Other”, how many, branches: see
-  [Choices and options](help:savforms/choices)).
+- [[more]]: [[move-up]] and [[move-down]] (one place up or down) and, for choice questions, shuffle, “Other”, how many
+  and branches ([Choices and options](help:savforms/choices)). On a computer you can also drag the question by [[grip]]
+  at its top.
 
 ![A question open for changes](img:savforms/question-editing "A chosen question: the kind, the choices and the foot")
 

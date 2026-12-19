@@ -13,10 +13,11 @@ SavForms funziona nel browser di un computer, di un tablet o di un telefono.
 ## Sul telefono
 
 - **Home**: al posto del menu laterale c’è la barra in basso, con le sezioni fissate e **Altro** per le altre.
-- **Editor**: **Domande**, **Risposte** e **Impostazioni** passano nella barra in basso. Il pannello **Aspetto** si apre
-  con il pulsante [[look]] accanto ad **Aggiungi una domanda**.
+- **Editor**: **Domande**, **Risposte** e **Impostazioni** passano nella barra in basso. Non c’è la colonna dei pannelli:
+  [[look]] accanto ad **Aggiungi una domanda** apre l’aspetto come finestra, e la freccia [[back]] prende il posto del logo.
 - **Clic destro**: una pressione lunga su una domanda apre il suo menu ([[move-up]], [[move-down]], [[duplicate]],
-  [[delete]]…). Su uno schermo touch sposta le domande con le frecce invece di trascinarle.
+  [[delete]]…). Su uno schermo touch sposta le domande con
+  [[move-up]] e [[move-down]] (anche in [[more]] in fondo a una domanda) invece di trascinarle.
 - Menu, date ed elenchi si aprono come pannelli dal basso.
 - [[customise-bar]] c’è solo su un computer.
 

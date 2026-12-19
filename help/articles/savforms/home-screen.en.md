@@ -30,7 +30,8 @@ Recent is not pinned at first.
 ## The middle
 
 - The title of the section, the order of the list ([[sort]]: **Last changed**, **Newest first**, **Title**,
-  **Most answers**) and [[open-file]].
+  **Most answers**), [[view-list]] / [[view-grid]] (the forms as a list or as cards, kept with your account) and
+  [[open-file]].
 - In **My forms**, the box **Start a form** with the templates and **All templates**.
 - A card for every form: how many answers it has (with a badge such as **2 new** when new ones arrived), its state, a
   [[icon:trophy|Quiz]] badge for quizzes, the title and what happens next ("closes in 3 days", "opens tomorrow",
@@ -48,8 +49,9 @@ Recent is not pinned at first.
 
 ## The menu of a card
 
-[[more]] on a card offers: [[edit]], **See the answers**, [[preview]], [[copy-link]], **Stop the answers**,
-[[duplicate]], [[download]] (.savfor), [[archive]] and [[delete]].
+[[more]] on a card (or a right click on it) offers: [[open]], [[rename]], **See the answers**, [[preview]],
+[[copy-link]], **Stop the answers**, [[duplicate]], [[star]], [[download]] (.savfor), [[archive]] and
+[[delete-forever]].
 
 **Stop the answers** becomes **Take answers** when the form is closed; **Archive** becomes **Take out of the archive**
 for an archived form. The star on the card adds it to **Starred**. See [Organise your forms](help:savforms/organise-forms).

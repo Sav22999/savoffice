@@ -31,7 +31,8 @@ All’inizio Recenti non è fissata.
 ## Il centro
 
 - Il titolo della sezione, l’ordine dell’elenco ([[sort]]: **Ultima modifica**, **Più recenti prima**, **Titolo**,
-  **Più risposte**) e [[open-file]].
+  **Più risposte**), [[view-list]] / [[view-grid]] (i moduli come elenco o come schede, salvato con il tuo account)
+  e [[open-file]].
 - In **I miei moduli**, il riquadro **Inizia un modulo** con i modelli e **Tutti i modelli**.
 - Una scheda per ogni modulo: quante risposte ha (con un’etichetta come **2 nuove** quando ne sono arrivate di
   nuove), il suo stato, un’etichetta [[icon:trophy|Quiz]] per i quiz, il titolo e cosa succede dopo («chiude tra 3
@@ -49,8 +50,9 @@ All’inizio Recenti non è fissata.
 
 ## Il menu di una scheda
 
-[[more]] su una scheda offre: [[edit]], **Vedi le risposte**, [[preview]], [[copy-link]], **Chiudi le risposte**,
-[[duplicate]], [[download]] (.savfor), [[archive]] ed [[delete]].
+[[more]] su una scheda (o un clic destro) offre: [[open]], [[rename]], **Vedi le risposte**, [[preview]],
+[[copy-link]], **Chiudi le risposte**, [[duplicate]], [[star]], [[download]] (.savfor), [[archive]] ed
+[[delete-forever]].
 
 **Chiudi le risposte** diventa **Accetta risposte** quando il modulo è chiuso; **Archivia** diventa **Togli
 dall’archivio** per un modulo archiviato. La stella sulla scheda lo aggiunge ai **Preferiti**. Vedi

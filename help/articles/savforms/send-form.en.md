@@ -9,18 +9,18 @@ keywords: share, send, link, url, email, invite, publish, respondents
 A form is shared with its link: whoever has it can answer, from any device, without an account (unless you ask for
 one: [Who can answer](help:savforms/who-can-answer)).
 
-## The window Send the form
+## The window Share
 
 1. Open the form and press [[share]] at the top right.
-2. Under **Link**, press [[copy]]: the link is copied (**Link copied**). Paste it in a message, a post, a page.
+2. Under **Link**, press [[copy-link]]: the link is copied (**Link copied**). Paste it in a message, a post, a page.
 3. Or use the buttons below the link:
    - [[open-external]]: opens the form in a new tab;
    - [[icon:mail|By email]]: a new email with the title and the link, in your mail app;
    - [[icon:share-2|Other apps]]: the share sheet of your phone or computer (only where the device offers it).
 4. Under **Who can answer**, check **Takes answers** (it must be on) and read who can answer ("Anybody with the link"
-   or "Signed-in people only") and the deadline. **More settings** opens the Settings tab.
+   or "Signed-in people only") and the deadline. **More settings** opens the Settings tab. [[done]] closes the window.
 
-![The window Send the form](img:savforms/send-dialog "Send the form: the link, Copy, Open, By email, Other apps and Who can answer")
+![The window Share](img:savforms/send-dialog "Share “title”: the link, Copy the link, Open, By email, Other apps and Who can answer")
 
 ## Copy the link from the home
 

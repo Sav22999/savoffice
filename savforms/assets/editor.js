@@ -1,9 +1,10 @@
 /**
  * The editor of a form: its questions (the form as it will look, the chosen question opened for changes), its answers
- * (results.js) and its settings. It saves by itself while one works (forms.save, only the parts that changed). The look
- * (colour, font, background, picture on top) is in the side; on narrow screens it is a dialog.
+ * (results.js) and its settings. It saves by itself while one works (forms.save, only the parts that changed). The kinds of
+ * question to add (Elements) and the look (colour, font, background, picture on top) are panels of the rail on the right,
+ * as in SavDocuments; on narrow screens the look is a dialog.
  */
-import { btn, colorPop, confirm, copyText, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, mobile, put, segmented, select, toast } from './ui.js';
+import { btn, colorPop, confirm, copyText, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, mobile, put, sec, segmented, select, tile, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { getLang, t } from './i18n.js';
 import { S, api, drop as dropForm, formLink, keep } from './store.js';
@@ -19,6 +20,8 @@ const narrow = () => matchMedia('(max-width: 1000px)').matches;
 
 const COLORS = ['#86329e', '#6a2cf0', '#1f56d1', '#0b7a87', '#0f8a63', '#c27a06', '#e0532f', '#c93a2f', '#c2307a', '#4a5875'];
 const GRADED = ['single', 'dropdown', 'multi', 'short'];
+/** The panels of the rail of the questions, as in SavDocuments: [key, icon, word]. */
+const PANELS = [['elements', 'shapes', 'tab_elements'], ['look', 'palette', 'look']];
 
 /** A picture made smaller in the browser (at most `side` pixels, JPEG, under the limit of the server) as a data: URL. */
 export async function shrinkImage(file, side = 1400, limit = 330000) {
@@ -59,8 +62,10 @@ export async function editorScreen(root, id, tab = 'questions') {
   const r = await api('forms.get', undefined, { id });
   const F = r.form;
   let sel = null, pending = {}, timer = 0, saving = null, gone = false;
+  // as in SavDocuments: a cloud and a word under the title («Saved», «Saving…», «Not saved»)
   const status = h('span.savest', { 'aria-live': 'polite' });
-  const setStatus = (k) => { status.textContent = k ? t(k) : ''; status.dataset.s = k; };
+  const setStatus = (k) => { status.dataset.s = k; put(status, k ? [icon({ saved: 'cloud-check', not_saved: 'cloud-off' }[k] || 'refresh-cw'), ' ', t(k)] : []); };
+  setStatus('saved'); // what is open is what the server has
 
   // ---------------------------------------------------------------- saving as one works
   async function flush() {
@@ -88,7 +93,8 @@ export async function editorScreen(root, id, tab = 'questions') {
   const onSaveKey = (e) => { if (gone || !(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 's') return; e.preventDefault(); saveNow(); };
 
   // ---------------------------------------------------------------- the bar
-  const title = h('input.etitle', { value: F.title, placeholder: t('untitled'), maxlength: 200, 'aria-label': t('form_title') });
+  // the title is a field of SavComponents, as in SavDocuments
+  const title = h('sav-input.etitle', { value: F.title, placeholder: t('untitled'), maxlength: 200, size: 'sm', 'aria-label': t('form_title'), spellcheck: 'false' });
   title.addEventListener('input', () => { F.title = title.value; save({ title: F.title }); syncTitle(); });
   const badge = h('span.ebadge');
   const refreshHead = () => { put(badge, stateBadge(F)); tabs.querySelector('[value="answers"]')?.replaceChildren(...[icon('chart-column'), ' ', t('tab_answers'), F.responses ? h('span.tcount', String(F.responses)) : null].filter(Boolean)); };
@@ -98,9 +104,10 @@ export async function editorScreen(root, id, tab = 'questions') {
       ['copy-plus', t('duplicate'), async () => { await flush(); const x = await api('forms.duplicate', { id: F.id }); keep(x.form); go('#/e/' + x.form.id); }],
       ['download', t('download_savfor'), async () => { await flush(); (await import('./files.js')).saveSavfor(F.id, false); }],
       ['printer', t('print_form'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }],
-      '-', ['trash', t('delete_form'), async () => { if (!(await confirm(t('delete_form'), F.responses ? t('delete_form_answers', { n: F.responses }) : t('delete_form_text'), t('delete')))) return; pending = {}; await api('forms.delete', { id: F.id }); dropForm(F.id); go('#/'); }, { danger: true }],
+      '-', ['trash-2', t('delete_forever'), async () => { if (!(await confirm(t('delete_form'), F.responses ? t('delete_form_answers', { n: F.responses }) : t('delete_form_text'), t('delete_forever')))) return; pending = {}; await api('forms.delete', { id: F.id }); dropForm(F.id); go('#/'); }, { danger: true }],
   ];
-  const shareBtn = btn(t('share'), { icon: 'user-plus', variant: 'primary', appearance: 'soft', size: 'sm', onclick: () => shareDialog() });
+  // as in SavDocuments and SavSchedules: the word goes away on narrower screens, the icon stays (app.css: .etop .lbl)
+  const shareBtn = btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', size: 'sm', onclick: () => shareDialog() });
   // the title bar: back, the logo and the title on the left, ⋮, the apps and the account on the right (always); between them the
   // buttons each person chooses, in their order (⋮ → Customise the bars, kept with the account)
   const [dupL, dlL, prL] = moreList();
@@ -128,10 +135,21 @@ export async function editorScreen(root, id, tab = 'questions') {
   const body = h('div.ebody');
   // phones and tablets: the three tabs in the bar at the bottom of SavOffice (the tabs on top are left out); computers keep them on top
   const bnav = window.SavOffice?.bottomNav?.({ label: t('tabs'), current: tab, items: [['questions', 'clipboard-list'], ['answers', 'chart-column'], ['settings', 'settings']].map(([v, ic]) => ({ value: v, icon: ic, label: t('tab_' + v), run: () => { tabs.value = v; history.replaceState(null, '', '#/e/' + F.id + '/' + v); show(v); } })) });
-  put(root, h('div.editor', bar, h('div.etabbar', tabs), body, bnav));
+  const tabbar = h('div.etabbar', tabs), frame = h('div.editor', bar, tabbar, body, bnav);
+  put(root, frame);
+  // how tall the two bars are: the panel and the rail of the questions stay right under them (app.css: --bars)
+  // (and the bar of the tabs right under the title bar: --etop)
+  const barsSeen = new ResizeObserver(() => { frame.style.setProperty('--etop', bar.offsetHeight + 'px'); frame.style.setProperty('--bars', (bar.offsetHeight + tabbar.offsetHeight) + 'px'); });
+  barsSeen.observe(bar); barsSeen.observe(tabbar);
   refreshHead();
   // the search of actions (⌘J / Ctrl+J): the tabs, then what the bar and its menu do
-  commands([t('tabs'), [['clipboard-list', t('tab_questions'), () => { tabs.value = 'questions'; history.replaceState(null, '', '#/e/' + F.id + '/questions'); show('questions'); }], ['chart-column', t('tab_answers'), () => { tabs.value = 'answers'; history.replaceState(null, '', '#/e/' + F.id + '/answers'); show('answers'); }], ['settings', t('tab_settings'), () => { tabs.value = 'settings'; history.replaceState(null, '', '#/e/' + F.id + '/settings'); show('settings'); }]]],
+  // a panel from ⌘J: the questions are shown first (on narrow screens Look is a window, Elements the menu «Add a question»)
+  const openPanel = (k) => {
+    if (tab !== 'questions') { tabs.value = 'questions'; history.replaceState(null, '', '#/e/' + F.id + '/questions'); show('questions'); }
+    if (narrow()) { if (k === 'look') dialog({ title: t('look'), body: lookPanel(), width: '24rem', actions: [{ label: t('done'), primary: true }] }); else canvas?.querySelector('.addrow sav-button')?.click(); return; }
+    panelTab = k; drawSide?.();
+  };
+  commands([t('panels'), PANELS.map(([k, ic, l]) => [ic, t(l), () => openPanel(k)])], [t('tabs'), [['clipboard-list', t('tab_questions'), () => { tabs.value = 'questions'; history.replaceState(null, '', '#/e/' + F.id + '/questions'); show('questions'); }], ['chart-column', t('tab_answers'), () => { tabs.value = 'answers'; history.replaceState(null, '', '#/e/' + F.id + '/answers'); show('answers'); }], ['settings', t('tab_settings'), () => { tabs.value = 'settings'; history.replaceState(null, '', '#/e/' + F.id + '/settings'); show('settings'); }]]],
     [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ['user-plus', t('share'), () => shareDialog()], ['eye', t('preview'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }], ...moreList().filter(Array.isArray).map(([ic, l, fn]) => [ic, l, fn]), ['arrow-left', t('back_forms'), '#/']]]);
   syncTitle();
 
@@ -144,12 +162,31 @@ export async function editorScreen(root, id, tab = 'questions') {
   }
 
   // ---------------------------------------------------------------- questions
-  let canvas = null;
+  // as in SavDocuments and SavPresentations: the panels open from the rail on the right (Elements: the kinds of question to
+  // add; Look: colour, font, background, picture on top), with their title and ×; a second press on the open one closes it.
+  // Up to 1000px there is no rail (the tabs are in the bar at the bottom): «Add a question» and «Look» sit under the form
+  let canvas = null, panelTab = narrow() ? '' : 'elements', drawSide = null;
   function questionsTab() {
     canvas = themed(h('div.canvas'), F.theme);
-    const side = narrow() ? null : lookPanel();
-    put(body, h('div.qlayout', h('div.qcol', canvas), side ? h('aside.qside', side) : null));
+    if (narrow()) { drawSide = null; put(body, h('div.qlayout', h('div.qcol', canvas))); drawCanvas(); return; }
+    const panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
+    const box = h('div.qlayout', h('div.qcol', canvas), panel, rail);
+    drawSide = () => {
+      box.classList.toggle('has-panel', !!panelTab);
+      put(rail, PANELS.map(([k, ic, l]) => h('sav-bottom-nav-item', { label: t(l), icon: ic, value: k, current: panelTab === k || null })));
+      if (!panelTab) return put(panel);
+      const l = PANELS.find((x) => x[0] === panelTab)[2];
+      return put(panel, h('div.phead', h('h2', t(l)), iconBtn('x', t('close'), () => { panelTab = ''; drawSide(); })), h('div.pbody', panelTab === 'look' ? lookPanel() : elementsPanel()));
+    };
+    rail.addEventListener('sav-select', (e) => { e.stopPropagation(); panelTab = panelTab === e.detail.value ? '' : e.detail.value; drawSide(); });
+    put(body, box);
+    drawSide();
     drawCanvas();
+  }
+  /** The panel Elements: every kind of question by group, as the tiles of the Elements of SavDocuments; a press adds it after the chosen one. */
+  function elementsPanel() {
+    return h('div', h('p.muted.hint', t('add_hint')), ['text', 'choice', 'scale', 'time', 'layout'].map((g) => sec(t('g_' + g),
+      h('div.pmedia', KINDS.filter((k) => k[2] === g).map(([k, ic]) => tile(kindName(k), () => addItem(k), { class: 'ins-t big' }, h('span.bigt', icon(ic), h('span', kindName(k)))))))));
   }
   const pos = (qid) => F.items.findIndex((q) => q.id === qid);
   function addItem(k, after = sel) {
@@ -175,7 +212,7 @@ export async function editorScreen(root, id, tab = 'questions') {
     const list = h('div.qlist');
     F.items.forEach((q, i) => list.append(itemCard(q, i)));
     put(canvas, h('div.fwrap', head, list, F.items.length ? null : h('section.fcard.qempty', empty('clipboard-list', t('no_questions'), t('no_questions_t'))),
-      h('div.addrow', addMenu(t('add_question'), { appearance: 'soft', variant: 'primary', after: null }), narrow() ? btn(t('look'), { icon: 'palette', size: 'sm', onclick: () => dialog({ title: t('look'), body: lookPanel(), width: '24rem' }) }) : null)));
+      h('div.addrow', addMenu(t('add_question'), { appearance: 'soft', variant: 'primary', after: null }), narrow() ? btn(t('look'), { icon: 'palette', size: 'sm', onclick: () => dialog({ title: t('look'), body: lookPanel(), width: '24rem', actions: [{ label: t('done'), primary: true }] }) }) : null)));
   }
   const markSel = () => canvas?.querySelectorAll('.qcard, .ehead').forEach((c) => c.classList.toggle('on', (c.dataset.id || 'head') === sel));
   const redraw = (q) => { const old = canvas.querySelector(`[data-id="${q.id}"]`); if (old) old.replaceWith(itemCard(q, pos(q.id))); };
@@ -233,12 +270,13 @@ export async function editorScreen(root, id, tab = 'questions') {
     const foot = h('div.qfoot',
       quiz ? h('div.points', icon('trophy'), h('sav-number-input', { value: q.points ?? 1, min: 0, max: 100, size: 'sm', limits: 'never', 'aria-label': t('points'), onchange: (e) => { q.points = Math.max(0, Math.min(100, +e.currentTarget.value || 0)); changed(); } }), h('small.muted', t('points'))) : null,
       h('div.spacer'),
-      iconBtn('arrow-up', t('move_up'), () => move(q, -1), { disabled: i === 0 || null }), iconBtn('arrow-down', t('move_down'), () => move(q, 1), { disabled: i === F.items.length - 1 || null }),
+      // as Google Forms and the cards of the other apps: Duplicate and Delete, Required, then ⋮ with the rest (moving it, and the
+      // choices of a choice question); the arrows stay in ⋮ for touch screens, where the handle cannot be dragged
       iconBtn('copy-plus', t('duplicate'), dup),
       iconBtn('trash', t('delete'), del),
       STATIC.includes(q.t) ? null : h('span.qsep'),
       STATIC.includes(q.t) ? null : (() => { const s = h('sav-switch', { checked: !!q.req || null, size: 'sm' }, t('required')); s.addEventListener('change', () => { q.req = s.checked; changed(); }); return s; })(),
-      CHOICE.includes(q.t) ? dropBtn('ellipsis-vertical', t('more'), opts, { caret: false, placement: 'bottom-end' }) : null);
+      dropBtn('ellipsis-vertical', t('more'), () => [['arrow-up', t('move_up'), () => move(q, -1), { disabled: i === 0 }], ['arrow-down', t('move_down'), () => move(q, 1), { disabled: i === F.items.length - 1 }], ...(CHOICE.includes(q.t) ? ['-', ...opts()] : [])], { caret: false, placement: 'bottom-end' }));
     add(card, foot);
     return card;
   }
@@ -342,14 +380,20 @@ export async function editorScreen(root, id, tab = 'questions') {
     const th = F.theme, set = (p) => { Object.assign(th, p); save({ theme: th }); if (canvas) { canvas.className = 'canvas'; themed(canvas, th); } };
     const cp = h('sav-color-picker', { 'sheet-on-mobile': true, value: th.color, swatches: COLORS.join(' '), picker: 'custom', size: 'sm', 'aria-label': t('color') });
     cp.addEventListener('change', (e) => { const v = String(e.detail?.value ?? cp.value).toLowerCase(); if (/^#[0-9a-f]{6}$/.test(v)) set({ color: v }); });
-    const header = h('div.hdrbox', th.header ? h('img', { src: th.header, alt: '' }) : h('small.muted', t('no_header')));
-    return h('div.look', h('h3', icon('palette'), ' ', t('look')),
+    // the picture on top: its box, then Choose (Replace) and, only when there is one, Remove
+    const header = h('div.hdrbox'), hbtns = h('div.prow');
+    const drawHeader = () => {
+      put(header, th.header ? h('img', { src: th.header, alt: '' }) : h('small.muted', t('no_header')));
+      put(hbtns, btn(t(th.header ? 'replace_image' : 'choose_image'), { icon: 'upload', size: 'sm', onclick: () => mediaDialog({ image: { onFiles: async ([f]) => { set({ header: await shrinkImage(f, 1600, 300000) }); drawHeader(); drawCanvas(); } } }) }),
+        th.header ? btn(t('remove'), { icon: 'trash', size: 'sm', appearance: 'ghost', onclick: () => { set({ header: '' }); drawHeader(); drawCanvas(); } }) : null);
+    };
+    drawHeader();
+    // the panel (or, on narrow screens, the window) already says «Look»: no title of its own; every label as the labels of SavComponents
+    return h('div.look',
       h('div', h('span.flabel', t('color')), cp),
       select(t('font'), [['sans', t('font_sans')], ['serif', t('font_serif')], ['rounded', t('font_rounded')], ['mono', t('font_mono')]], th.font, (v) => set({ font: v }), { size: 'sm' }),
       select(t('background'), [['tint', t('back_tint')], ['plain', t('back_plain')], ['dots', t('back_dots')], ['waves', t('back_waves')]], th.back, (v) => set({ back: v }), { size: 'sm' }),
-      h('div', h('span.flabel', t('header_image')), header, h('div.prow', btn(t(th.header ? 'replace_image' : 'choose_image'), { icon: 'upload', size: 'sm', onclick: () => mediaDialog({ image: { onFiles: async ([f]) => { set({ header: await shrinkImage(f, 1600, 300000) }); put(header, h('img', { src: th.header, alt: '' })); drawCanvas(); } } }) }),
-        btn(t('remove'), { size: 'sm', appearance: 'ghost', onclick: () => { set({ header: '' }); put(header, h('small.muted', t('no_header'))); drawCanvas(); } }))),
-      h('sav-divider'), h('h3', icon('plus'), ' ', t('add')), h('div.addgrid', KINDS.map(([k, ic]) => h('button.addk', { type: 'button', title: kindName(k), onclick: () => addItem(k) }, icon(ic), h('span', kindName(k))))));
+      h('div', h('span.flabel', t('header_image')), header, hbtns));
   }
 
   // ---------------------------------------------------------------- settings
@@ -405,12 +449,13 @@ export async function editorScreen(root, id, tab = 'questions') {
     const mail = `mailto:?subject=${encodeURIComponent(F.title || t('untitled'))}&body=${encodeURIComponent(t('share_mail_body') + '\n\n' + link)}`;
     const accept = h('sav-switch', { checked: F.accepting || null }, t('accepting'));
     accept.addEventListener('change', () => { F.accepting = accept.checked; save({ accepting: F.accepting }, true); });
-    dialog({ title: t('share_form'), width: '32rem', body: h('div.share',
-      h('section', h('h3', t('share_link')), h('div.linkrow', h('code', link), btn(t('copy'), { icon: 'copy', variant: 'primary', appearance: 'solid', onclick: () => copyText(link, t('link_copied')) })),
+    // as the window Share of SavDocuments: «Share “title”», the link with an outline «Copy the link», «Done» the one solid button
+    dialog({ title: t('share_title_of', { title: F.title || t('untitled') }), width: '32rem', body: h('div.share',
+      h('section', h('h3', t('share_link')), h('div.linkrow', h('code', link), btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(link, t('link_copied')) })),
         h('div.prow.wrap', btn(t('open'), { icon: 'external-link', size: 'sm', appearance: 'ghost', href: link, target: '_blank' }), btn(t('by_email'), { icon: 'mail', size: 'sm', appearance: 'ghost', href: mail }),
           navigator.share ? btn(t('share_other'), { icon: 'share-2', size: 'sm', appearance: 'ghost', onclick: () => navigator.share({ title: F.title, url: link }).catch(() => {}) }) : null)),
       h('section', h('h3', t('who_answers')), accept, h('small.muted', [F.settings.requireSignin ? t('who_signin') : t('who_anyone'), F.closes ? t('deadline_on', { w: moment(F.closes, F.tz) }) : null].filter(Boolean).join(' · ')),
-        btn(t('more_settings'), { size: 'sm', appearance: 'ghost', icon: 'settings', onclick: () => { document.querySelector('sav-dialog')?.hide(); tabs.value = 'settings'; history.replaceState(null, '', '#/e/' + F.id + '/settings'); show('settings'); } }))), actions: [{ label: t('close') }] });
+        btn(t('more_settings'), { size: 'sm', appearance: 'ghost', icon: 'settings', class: 'start', onclick: () => { document.querySelector('sav-dialog')?.hide(); tabs.value = 'settings'; history.replaceState(null, '', '#/e/' + F.id + '/settings'); show('settings'); } }))), actions: [{ label: t('done'), primary: true }] });
   }
 
   show(tab);
@@ -422,5 +467,5 @@ export async function editorScreen(root, id, tab = 'questions') {
   window.SavOffice?.exporter?.({ key: F.id, back: true, file: S.fromFile?.id === F.id ? S.fromFile.file : null, make: async () => { await flush(); return (await import('./files.js')).makeFile(F.id); } });
   S.driveForm = F.id;
   // closed: no document for SavDrive, unless another editor already said its own
-  return () => { gone = true; removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); flush(); if (S.driveForm === F.id) { S.driveForm = null; window.SavOffice?.exporter?.(null); } };
+  return () => { gone = true; barsSeen.disconnect(); removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); flush(); if (S.driveForm === F.id) { S.driveForm = null; window.SavOffice?.exporter?.(null); } };
 }

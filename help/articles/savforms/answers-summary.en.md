@@ -20,14 +20,17 @@ number beside the tab is how many answers there are.
 
 ## The tools
 
-[[bar:*icon:chart-column,icon:layout-list,|,refresh,icon:trash-2]]
+[[bar:*icon:chart-column,icon:layout-list,|,refresh,download,more]]
 
-- **View**: [[icon:chart-column|Summary]] (the charts) or [[icon:layout-list|One by one]]
+- [[icon:chart-column|Summary]] (the charts) or [[icon:layout-list|One by one]]
   ([Read the answers one by one](help:savforms/answers-one-by-one)).
-- **Takes answers**: closes or reopens the form ([Open and close a form](help:savforms/open-and-close)).
-- **CSV** and **.savfor**: download the answers ([Download the answers](help:savforms/export-answers)).
 - [[refresh]]: loads the answers arrived meanwhile.
-- [[icon:trash-2|Delete all the answers]]: deletes every answer for good; the form stays.
+- [[download]]: **Table (.csv)** or **Form and answers (.savfor)** ([Download the answers](help:savforms/export-answers)).
+- [[more]]: **Add to SavContacts** and [[icon:trash-2|Delete all the answers]], which deletes every answer for good; the
+  form stays.
+
+To close or reopen the form, use **Takes answers** in the Settings tab or in [[share]]
+([Open and close a form](help:savforms/open-and-close)).
 
 ## The charts
 

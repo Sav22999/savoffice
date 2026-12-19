@@ -187,7 +187,7 @@ export async function fillScreen(root, id, editToken = '') {
       const to = nextOf(at);
       put(nav, at > 0 ? btn(t('back'), { icon: 'arrow-left', onclick: () => { at = trail.length ? trail.pop() : Math.max(0, at - 1); draw(); scrollTo({ top: 0 }); } }) : null, h('div.spacer'),
         pages.length > 1 && set.progress ? h('div.fpwrap', h('small.muted', t('page_of', { a: at + 1, b: pages.length })), bar) : null,
-        to < 0 ? primary(t(editing ? 'save_answers' : 'send'), { icon: 'send', onclick: send }) : primary(t('next'), { icon: 'arrow-right', onclick: () => { if (check(p)) { trail.push(at); at = to; draw(); scrollTo({ top: 0 }); } } }));
+        to < 0 ? primary(t(editing ? 'save_answers' : 'send'), { icon: 'send', onclick: send }) : primary(t('next'), { 'icon-end': 'arrow-right', onclick: () => { if (check(p)) { trail.push(at); at = to; draw(); scrollTo({ top: 0 }); } } }));
     };
     const intro = at === 0 ? headCard(f, h('p.reqnote', reqMark(), ' ', t('required_note'))) : null;
     put(main,

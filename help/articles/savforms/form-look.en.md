@@ -10,7 +10,8 @@ Each form has its own look, which who answers sees, and so do its charts.
 
 ## Where it is
 
-- On a computer: the panel [[look]] on the right of the **Questions** tab.
+- On a computer: [[look]] in the rail on the right of the **Questions** tab opens its panel (press it again, or
+  [[close]], to close it).
 - On a phone: the button [[look]] next to **Add a question**, at the end of the form.
 
 ![The Look panel](shot:savforms/d2.jpg "Look: colour, font, background and picture on top")
@@ -22,7 +23,7 @@ Each form has its own look, which who answers sees, and so do its charts.
 3. **Background**: **Tinted**, **Plain**, **Dots** or **Soft light**.
 4. **Picture on top**: press [[icon:upload|Choose a picture]] and pick a picture in **Insert media**
    ([Insert pictures and media](help:savoffice/insert-media)). It takes the place of the coloured band on top of the
-   form. [[icon:upload|Replace]] changes it, **Remove** takes it away.
+   form. [[icon:upload|Replace]] changes it, [[icon:trash|Remove]] (there once a picture is on top) takes it away.
 
 The changes show at once in the form you are writing, and are saved by themselves.
 

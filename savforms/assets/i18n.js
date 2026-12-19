@@ -25,7 +25,7 @@ const T = {
   or: ['or', 'oppure'],
   day: ['Day', 'Giorno'],
   time: ['Time', 'Ora'],
-  from: ['From', 'Dalle'],
+  from: ['From', 'Da'],
   color: ['Colour', 'Colore'],
   icon: ['Icon', 'Icona'],
   calendar: ['Calendar', 'Calendario'],
@@ -397,7 +397,6 @@ const T = {
   s_notify: ['Notifications', 'Notifiche'],
   notify_each: ['An email at every answer', 'Un’email a ogni risposta'],
   notify_each_t: ['To {e} (50 a day at most).', 'A {e} (al massimo 50 al giorno).'],
-  share_form: ['Send the form', 'Invia il modulo'],
   share_link: ['Link', 'Link'],
   share_mail_body: ['Can you answer this form? It takes a couple of minutes.', 'Puoi rispondere a questo modulo? Ci vogliono un paio di minuti.'],
   by_email: ['By email', 'Via email'],
@@ -534,6 +533,18 @@ const T = {
   err_signin_required: ['Sign in to answer this form.', 'Accedi per rispondere a questo modulo.'],
   err_already_answered: ['You already answered this form.', 'Hai già risposto a questo modulo.'],
   err_bad_image: ['Choose a PNG, JPEG, WebP or GIF picture.', 'Scegli un’immagine PNG, JPEG, WebP o GIF.'],
+  // the words of the other apps of SavOffice for the same things (SavDocuments, SavSchedules)
+  rename: ['Rename', 'Rinomina'],
+  done: ['Done', 'Fatto'],
+  download: ['Download', 'Scarica'],
+  csv_file: ['Table (.csv)', 'Tabella (.csv)'],
+  savfor_file: ['Form and answers (.savfor)', 'Modulo e risposte (.savfor)'],
+  share_title_of: ['Share “{title}”', 'Condividi “{title}”'],
+  panels: ['Panels', 'Pannelli'],
+  tab_elements: ['Elements', 'Elementi'],
+  add_hint: ['Press a kind of question to add it after the one chosen.', 'Premi un tipo di domanda per aggiungerla dopo quella scelta.'],
+  as_list: ['Show as a list', 'Mostra come elenco'],
+  as_grid: ['Show as a grid', 'Mostra come griglia'],
 };
 
 let lang = (() => { try { return localStorage.getItem('savforms-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');

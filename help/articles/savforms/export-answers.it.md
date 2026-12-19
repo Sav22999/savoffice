@@ -11,9 +11,9 @@ Le risposte possono uscire da SavForms quando vuoi, dalla scheda [[icon:chart-co
 ## CSV, per i fogli di calcolo
 
 1. Apri il modulo → [[icon:chart-column|Risposte]].
-2. Premi [[icon:download|CSV]] tra gli strumenti.
+2. Premi [[download]] tra gli strumenti → **Tabella (.csv)**.
 
-![Gli strumenti delle risposte](img:savforms/answers-tools "La scheda Risposte: i numeri in alto e, tra gli strumenti, CSV e .savfor")
+![Gli strumenti delle risposte](img:savforms/answers-tools "La scheda Risposte: i numeri in alto e, tra gli strumenti, Scarica")
 
 Il file ha il nome del modulo e si apre in SavSpreadsheets, Excel, LibreOffice e altri (UTF-8, quindi gli accenti
 restano):
@@ -30,7 +30,7 @@ restano):
 
 ## .savfor, con il modulo
 
-[[icon:download|.savfor]] tra gli stessi strumenti scarica tutto il modulo **con le sue risposte**: puoi riaprirlo in
+[[download]] → **Modulo e risposte (.savfor)** tra gli stessi strumenti scarica tutto il modulo **con le sue risposte**: puoi riaprirlo in
 SavForms più tardi, o in un altro account ([File .savfor](help:savforms/savfor-files)).
 
 Per tutto il tuo account in una volta, vedi [[download-data]] in

@@ -2,7 +2,7 @@
  * The forms of the account: a row of models to start a new one, then the forms as cards (answers, new ones, whether it
  * takes answers, the deadline), with a search and a few filters. As the homes of the other apps of SavOffice.
  */
-import { btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, iconBtn, item, mobile, primary, put, tile, toast } from './ui.js';
+import { ask, btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, iconBtn, item, mobile, primary, put, tile, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, drop, formLink, keep } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -42,7 +42,9 @@ async function starForm(f, on) {
 
 export function formMenu(f, after = () => {}) {
   return () => [
-    ['pencil', t('edit'), () => go('#/e/' + f.id)],
+    // as the cards of SavDocuments: Open, Rename, …, Duplicate, Star, Download, Copy the link
+    ['folder-open', t('open'), () => go('#/e/' + f.id)],
+    ['pencil', t('rename'), async () => { const n = await ask(t('rename'), t('form_name'), f.title || ''); if (n == null || n === f.title) return; try { keep((await api('forms.save', { id: f.id, title: n })).form); after(); } catch (e) { fail(e); } }],
     ['chart-column', t('see_answers'), () => go('#/r/' + f.id)],
     ['eye', t('preview'), () => window.open(formLink(f.id), '_blank', 'noopener')],
     ['link', t('copy_link'), () => copyText(formLink(f.id), t('link_copied'))],
@@ -54,8 +56,9 @@ export function formMenu(f, after = () => {}) {
     ['download', t('download_savfor'), () => import('./files.js').then((m) => m.saveSavfor(f.id, false))],
     [f.archived ? 'inbox' : 'archive', t(f.archived ? 'unarchive' : 'archive'), async () => { const r = await api('forms.save', { id: f.id, archived: !f.archived }); keep(r.form); after(); }],
     '-',
-    ['trash', t('delete'), async () => {
-      if (!(await confirm(t('delete_form'), f.responses ? t('delete_form_answers', { n: f.responses }) : t('delete_form_text'), t('delete')))) return;
+    // no trash in SavForms yet: the form goes for good, so the words and the icon of «Delete forever»
+    ['trash-2', t('delete_forever'), async () => {
+      if (!(await confirm(t('delete_form'), f.responses ? t('delete_form_answers', { n: f.responses }) : t('delete_form_text'), t('delete_forever')))) return;
       await api('forms.delete', { id: f.id }); drop(f.id); toast(t('deleted'), 'success'); after();
     }, { danger: true }],
   ];
@@ -108,7 +111,8 @@ export function homeScreen(root, wantNew = false) {
         h('div.fsheet', h('i.fband'), h('span', { style: 'width:72%' }), h('span', { style: 'width:46%' }), h('span.fopt'), h('span.fopt'), h('span', { style: 'width:58%' })),
         h('div.tstat', h('strong', String(f.responses)), h('small', t(f.responses === 1 ? 'answer_1' : 'answers_n')), f.new ? h('sav-badge', { variant: 'primary', appearance: 'solid', pill: true }, t('new_n', { n: f.new })) : null),
         h('div.cbadges', stateBadge(f), f.quiz ? h('sav-badge', { appearance: 'soft', pill: true }, icon('trophy')) : null)),
-      h('div.cinfo', h('div', h('b', f.title || t('untitled')), h('small', nextStep(f))), star, dropBtn('ellipsis-vertical', t('more'), () => (LS ? LS.into(formMenu(f, draw)(), f.id, f.title || t('untitled')) : formMenu(f, draw)()), { caret: false, placement: 'bottom-end' })));
+      // the state again next to the star: shown only in the list (app.css: .rows .rstate), where the cover is small
+      h('div.cinfo', h('div', h('b', f.title || t('untitled')), h('small', nextStep(f))), h('span.rstate', stateBadge(f)), star, dropBtn('ellipsis-vertical', t('more'), () => (LS ? LS.into(formMenu(f, draw)(), f.id, f.title || t('untitled')) : formMenu(f, draw)()), { caret: false, placement: 'bottom-end' })));
   };
 
   const quick = () => h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_new')), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => newForm() })),
@@ -138,9 +142,12 @@ export function homeScreen(root, wantNew = false) {
     if (recent) list = list.sort(sorts.updated).slice(0, 50); else list.sort(sorts[sort]);
     if (LS) list = LS.pick(list, !['starred', 'archived'].includes(filter));
     const sorter = dropDown(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), Object.keys(sorts).map((k) => ['', t('sort_' + k), () => setPrefs({ sort: k }).then(draw).catch(fail), { check: sort === k }]), { placement: 'bottom-end' });
-    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : query ? t('results_for', { q: query }) : t(V[filter][0])), h('div.spacer'), LS?.button(), recent ? null : sorter, btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
+    // as SavDocuments and SavSchedules: the cards as a grid or as a list (kept with the account)
+    const listed = p.view === 'list';
+    const viewBtn = iconBtn(listed ? 'layout-grid' : 'list', t(listed ? 'as_grid' : 'as_list'), () => setPrefs({ view: listed ? 'grid' : 'list' }).then(draw).catch(fail));
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : query ? t('results_for', { q: query }) : t(V[filter][0])), h('div.spacer'), LS?.button(), recent ? null : sorter, viewBtn, btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
     const none = recent && !list.length ? empty('clock', t('no_recent'), t('no_recent_t')) : S.forms.length ? empty('search', t('nothing_found'), '') : empty('clipboard-list', t('no_forms'), t('no_forms_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newForm() }));
-    put(listBox, list.length ? h('div.grid', list.map(card)) : none);
+    put(listBox, list.length ? h(listed ? 'div.rows' : 'div.grid', list.map(card)) : none);
     // the search of actions (⌘J / Ctrl+J): the filters are views of the same page
     commands([t('new_l'), [['plus', t('new_form'), () => newForm()], ...models().map(([k, ic, color, make]) => [ic, t('m_' + k), () => createForm(make, color).catch(fail), null, t('m_' + k + '_t')]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
       [t('home'), Object.keys(V).map((v) => [V[v][1], t(V[v][0]), () => { filter = v; draw(); }])],

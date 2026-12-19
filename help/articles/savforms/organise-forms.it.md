@@ -19,7 +19,7 @@ I tuoi moduli sono nella home ([La home di SavForms](help:savforms/home-screen))
 
 ## Rinominare un modulo
 
-Aprilo e scrivi nel titolo, nella barra in alto o nella prima scheda del modulo.
+[[more]] sulla sua scheda → [[rename]], oppure aprilo e scrivi nel titolo, nella barra in alto o nella prima scheda del modulo.
 
 ## Mettere un modulo tra i preferiti
 
@@ -47,7 +47,7 @@ Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al ti
 
 ## Eliminare un modulo
 
-1. [[more]] → [[delete]] nella home, oppure **Elimina il modulo** nel [[more]] dell’editor.
+1. [[more]] → [[delete-forever]] nella home, oppure nel [[more]] dell’editor.
 2. Conferma. Il modulo viene eliminato per sempre, con tutte le sue risposte.
 
 > [!warning]

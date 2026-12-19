@@ -19,7 +19,7 @@ Your forms are on the home ([The home of SavForms](help:savforms/home-screen)).
 
 ## Rename a form
 
-Open it and write in the title, in the bar on top or in the first card of the form.
+[[more]] on its card → [[rename]], or open it and write in the title, in the bar on top or in the first card of the form.
 
 ## Star a form
 
@@ -47,7 +47,7 @@ Nothing is deleted. What you took out is under **Hidden**, next to the title of 
 
 ## Delete a form
 
-1. [[more]] → [[delete]] on the home, or **Delete the form** in the [[more]] of the editor.
+1. [[more]] → [[delete-forever]] on the home, or in the [[more]] of the editor.
 2. Confirm. The form is deleted for good, with all its answers.
 
 > [!warning]

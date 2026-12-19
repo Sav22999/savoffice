@@ -4,7 +4,7 @@
  * cell), the texts written, the answers one by one, CSV and .savfor. For who answered (#/s/<form>, when the form shows
  * them): the same charts without the texts people wrote.
  */
-import { btn, confirm, copyText, empty, errText, fail, h, icon, iconBtn, put, segmented, toast } from './ui.js';
+import { btn, confirm, copyText, dropBtn, empty, errText, fail, h, icon, iconBtn, put, segmented, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { api, formLink, keep } from './store.js';
 import { OTHER, STATIC, kindIcon } from './models.js';
@@ -33,7 +33,9 @@ function timeline(days) {
   const first = keys[0] < addDays(keys[keys.length - 1], -13) ? keys[0] : addDays(keys[keys.length - 1], -13);
   for (let k = first; k <= keys[keys.length - 1] && all.length < 400; k = addDays(k, 1)) all.push(k);
   const last = all.slice(-120);
-  return bars(last.map((k) => dayLabel(k, { day: 'numeric', month: 'short' })), last.map((k) => days[k] || 0), { label: t('by_day'), values: false, height: 170, gap: .2 });
+  // on phones only the day under each bar: the month too would run the labels into each other
+  const narrow = matchMedia('(max-width: 640px)').matches;
+  return bars(last.map((k) => dayLabel(k, narrow ? { day: 'numeric' } : { day: 'numeric', month: 'short' })), last.map((k) => days[k] || 0), { label: t('by_day'), values: false, height: 170, gap: .2 });
 }
 
 /** The chart (or list) of one question, from its summary. `pub`: for who answered (never the texts). */
@@ -141,7 +143,7 @@ function oneByOne(box, F, onDelete) {
     const A = cur.answers;
     put(view, h('section.rcard.obhead', h('div.grow', h('b', moment(cur.created)), h('small.muted', [cur.name, cur.email].filter(Boolean).join(' · ') || t('anonymous'), cur.updated !== cur.created ? ' · ' + t('changed_w', { w: when(cur.updated) }) : '')),
       cur.score != null ? h('div.obscore', h('strong', `${fmtNum(cur.score)}/${fmtNum(cur.maxScore)}`), h('small.muted', t('score'))) : null, cur.seconds != null ? h('div.obscore', h('strong', duration(cur.seconds)), h('small.muted', t('time_taken'))) : null,
-      btn(t('delete'), { icon: 'trash', size: 'sm', appearance: 'ghost', variant: 'danger', onclick: async () => { if (!(await confirm(t('delete_answer'), t('delete_answer_t'), t('delete')))) return; await api('forms.answers.delete', { id: F.id, ids: [cur.id] }); toast(t('deleted'), 'success'); onDelete(); if (at >= total - 1) at = Math.max(0, at - 1); await load(); } })),
+      btn(h('span.lbl', t('delete_forever')), { icon: 'trash-2', label: t('delete_forever'), size: 'sm', appearance: 'ghost', variant: 'danger', onclick: async () => { if (!(await confirm(t('delete_answer'), t('delete_answer_t'), t('delete_forever')))) return; await api('forms.answers.delete', { id: F.id, ids: [cur.id] }); toast(t('deleted'), 'success'); onDelete(); if (at >= total - 1) at = Math.max(0, at - 1); await load(); } })),
       F.items.filter((q) => !STATIC.includes(q.t)).map((q) => {
         const txt = answerText(q, A), right = F.settings.quiz && q.correct?.length ? (q.t === 'multi' ? JSON.stringify([...(A[q.id] || [])].sort()) === JSON.stringify([...q.correct].sort()) : q.t === 'short' ? q.correct.some((c) => c.trim().toLowerCase() === String(A[q.id] || '').trim().toLowerCase()) : q.correct.includes(A[q.id])) : null;
         return h('section.rcard.obq', h('div.rhead', icon(kindIcon(q.t)), h('h3.grow', q.title || t('untitled_q')), right === null ? null : icon(right ? 'circle-check' : 'circle-x', { class: right ? 'ok' : 'no' })),
@@ -160,31 +162,32 @@ export async function ownerResults(box, F, ctx = {}) {
   F.responses = form.responses; keep({ ...form, new: 0 });
   let view = 'summary';
   const content = h('div.rcontent');
-  const accept = h('sav-switch', { checked: F.accepting || null }, t('accepting'));
-  accept.addEventListener('change', async () => { try { F.accepting = accept.checked; const x = await api('forms.save', { id: F.id, accepting: F.accepting }); Object.assign(F, { state: x.form.state, why: x.form.why }); keep(x.form); } catch (e) { fail(e); } });
   const stat = (label, value, ic, caption) => h('sav-stat', { label, value: String(value), icon: ic, caption: caption || null });
+  // Summary and One by one, with their words (as the tabs of the editor)
+  const viewSeg = segmented(t('view'), view, [['summary', 'chart-column', t('summary')], ['one', 'layout-list', t('one_by_one')]], (v) => { view = v; draw(); });
+  viewSeg.querySelectorAll('sav-radio').forEach((x) => x.append(' ', t(x.getAttribute('value') === 'one' ? 'one_by_one' : 'summary')));
+  // the CSV fetched, downloaded and offered to SavSpreadsheets («Open in SavSpreadsheets»)
+  const csv = async () => {
+    const r = await fetch('api/?r=forms.csv&id=' + encodeURIComponent(F.id), { credentials: 'same-origin', cache: 'no-store' });
+    if (!r.ok) throw Object.assign(new Error('server'), { code: 'server' });
+    const blob = await r.blob(), name = decodeURIComponent((/filename\*=UTF-8''([^;]+)/.exec(r.headers.get('Content-Disposition') || '') || [])[1] || 'savforms.csv');
+    const a = h('a', { href: URL.createObjectURL(blob), download: name });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    window.SavOffice?.csvMade?.(blob, name);
+  };
   const draw = () => { if (view === 'summary') put(content, sum.total ? summaryView(form, sum) : empty('inbox', t('no_answers'), t('no_answers_t'), btn(t('copy_link'), { icon: 'link', onclick: () => copyText(formLink(F.id), t('link_copied')) }))); else oneByOne(content, form, () => { sum.total = Math.max(0, sum.total - 1); }); };
-  put(box, themed(h('div.results'), form.theme),
+  // the page of the answers is the editor's, in the plum of SavForms: only the charts take the colour of the form (--fc)
+  put(box, h('div.results', { style: '--fc:' + (form.theme?.color || '#86329e') }),
     h('div.rtop',
       h('div.stats', stat(t('answers_title'), sum.total, 'inbox', form.lastResponse ? t('last_w', { w: when(form.lastResponse) }) : ''), stat(t('median_time'), duration(sum.medianSeconds), 'timer'),
         sum.scores ? stat(t('avg_score'), fmtNum(sum.scores.avg), 'trophy') : null, stat(t('status'), t({ open: 'st_open', closed: form.why === 'deadline' ? 'st_ended' : 'st_closed', soon: 'st_soon', full: 'st_full' }[form.state]), form.state === 'open' ? 'door-open' : 'door-closed', form.closes ? t('deadline_on', { w: moment(form.closes, form.tz) }) : '')),
-      h('div.rtools', segmented(t('view'), view, [['summary', 'chart-column', t('summary')], ['one', 'layout-list', t('one_by_one')]], (v) => { view = v; draw(); }), h('div.spacer'), accept,
-        // the CSV fetched, downloaded and offered to SavSpreadsheets («Open in SavSpreadsheets»)
-        btn(t('csv'), { icon: 'download', size: 'sm', onclick: async () => {
-          try {
-            const r = await fetch('api/?r=forms.csv&id=' + encodeURIComponent(F.id), { credentials: 'same-origin', cache: 'no-store' });
-            if (!r.ok) throw Object.assign(new Error('server'), { code: 'server' });
-            const blob = await r.blob(), name = decodeURIComponent((/filename\*=UTF-8''([^;]+)/.exec(r.headers.get('Content-Disposition') || '') || [])[1] || 'savforms.csv');
-            const a = h('a', { href: URL.createObjectURL(blob), download: name });
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-            window.SavOffice?.csvMade?.(blob, name);
-          } catch (e) { fail(e); }
-        } }),
-        btn('.savfor', { icon: 'download', size: 'sm', onclick: () => import('./files.js').then((m) => m.saveSavfor(F.id, true)) }),
-        sum.total && window.SavOffice?.handTo ? btn(t('to_contacts'), { icon: 'contact', size: 'sm', onclick: () => toContacts(F, form.title).catch(fail) }) : null,
+      h('div.rtools', viewSeg, h('div.spacer'),
         iconBtn('refresh-cw', t('refresh'), () => ownerResults(box, F, ctx)),
-        sum.total ? iconBtn('trash-2', t('delete_all_answers'), async () => { if (!(await confirm(t('delete_all_answers'), t('delete_all_answers_t', { n: sum.total }), t('delete')))) return; await api('forms.answers.delete', { id: F.id, all: true }); toast(t('deleted'), 'success'); ownerResults(box, F, ctx); }) : null)),
+        // the files of the answers under one Download, as in the other apps; the rest in ⋮
+        dropBtn('download', t('download'), [['file-spreadsheet', t('csv_file'), () => csv().catch(fail)], ['file-down', t('savfor_file'), () => import('./files.js').then((m) => m.saveSavfor(F.id, true))]], { text: true, appearance: 'outline', placement: 'bottom-end' }),
+        sum.total ? dropBtn('ellipsis-vertical', t('more'), () => [window.SavOffice?.handTo ? ['contact', t('to_contacts'), () => toContacts(F, form.title).catch(fail)] : null, window.SavOffice?.handTo ? '-' : null,
+          ['trash-2', t('delete_all_answers'), async () => { if (!(await confirm(t('delete_all_answers'), t('delete_all_answers_t', { n: sum.total }), t('delete_forever')))) return; await api('forms.answers.delete', { id: F.id, all: true }); toast(t('deleted'), 'success'); ownerResults(box, F, ctx); }, { danger: true }]], { caret: false, placement: 'bottom-end' }) : null)),
     content);
   box.firstChild.append(...[...box.childNodes].slice(1));
   draw();

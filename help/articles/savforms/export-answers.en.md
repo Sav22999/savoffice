@@ -11,9 +11,9 @@ The answers can leave SavForms whenever you like, from the tab [[icon:chart-colu
 ## CSV, for spreadsheets
 
 1. Open the form → [[icon:chart-column|Answers]].
-2. Press [[icon:download|CSV]] among the tools.
+2. Press [[download]] among the tools → **Table (.csv)**.
 
-![The tools of the answers](img:savforms/answers-tools "The Answers tab: the numbers at the top and, among the tools, CSV and .savfor")
+![The tools of the answers](img:savforms/answers-tools "The Answers tab: the numbers at the top and, among the tools, Download")
 
 The file is named after the form and opens in SavSpreadsheets, Excel, LibreOffice and others (UTF-8, so the accents are
 kept):
@@ -29,7 +29,7 @@ kept):
 
 ## .savfor, with the form
 
-[[icon:download|.savfor]] among the same tools downloads the whole form **with its answers**: you can open it again
+[[download]] → **Form and answers (.savfor)** among the same tools downloads the whole form **with its answers**: you can open it again
 in SavForms later, or in another account ([.savfor files](help:savforms/savfor-files)).
 
 For everything of your account at once, see [[download-data]] in

@@ -25,8 +25,8 @@ comes first.
 
 ## Delete answers
 
-- One answer: [[delete]] at its top, then confirm (**Delete this answer**). It is deleted for good.
-- All of them: [[icon:trash-2|Delete all the answers]] among the tools. The form stays, with no answers.
+- One answer: [[delete-forever]] at its top (only the icon on a phone), then confirm (**Delete this answer**).
+- All of them: [[more]] → [[icon:trash-2|Delete all the answers]] among the tools. The form stays, with no answers.
 
 > [!warning]
 > Deleted answers cannot be brought back. Download a CSV or a .savfor with the answers first if you may need them

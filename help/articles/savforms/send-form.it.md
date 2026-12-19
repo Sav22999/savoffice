@@ -9,10 +9,10 @@ keywords: condividi, invia, link, url, email, invita, pubblica, partecipanti
 Un modulo si condivide con il suo link: chiunque lo abbia può rispondere, da qualsiasi dispositivo, senza account (a
 meno che tu non lo chieda: [Chi può rispondere](help:savforms/who-can-answer)).
 
-## La finestra Invia il modulo
+## La finestra Condividi
 
 1. Apri il modulo e premi [[share]] in alto a destra.
-2. Sotto **Link**, premi [[copy]]: il link viene copiato (**Link copiato**). Incollalo in un messaggio, un post, una
+2. Sotto **Link**, premi [[copy-link]]: il link viene copiato (**Link copiato**). Incollalo in un messaggio, un post, una
    pagina.
 3. Oppure usa i pulsanti sotto il link:
    - [[open-external]]: apre il modulo in una nuova scheda;
@@ -20,9 +20,9 @@ meno che tu non lo chieda: [Chi può rispondere](help:savforms/who-can-answer)).
    - [[icon:share-2|Altre app]]: la condivisione del telefono o del computer (solo dove il dispositivo la offre).
 4. Sotto **Chi può rispondere**, controlla **Accetta risposte** (deve essere attivo) e leggi chi può rispondere
    («Chiunque abbia il link» o «Solo chi ha un account») e la scadenza. **Altre impostazioni** apre la scheda
-   Impostazioni.
+   Impostazioni. [[done]] chiude la finestra.
 
-![La finestra Invia il modulo](img:savforms/send-dialog "Invia il modulo: il link, Copia, Apri, Via email, Altre app e Chi può rispondere")
+![La finestra Condividi](img:savforms/send-dialog "Condividi “titolo”: il link, Copia il link, Apri, Via email, Altre app e Chi può rispondere")
 
 ## Copiare il link dalla home
 
