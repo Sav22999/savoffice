@@ -1,7 +1,12 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.14';
+export const VERSION = '1.3.15';
 
 export const CHANGES = [
+  {
+    v: '1.3.15', date: '2026-12-19', items: [
+      ['After a CSV is downloaded, «Open in SavSpreadsheets» opens it there, to sort it, filter it or chart it (contacts exported as CSV or Outlook CSV)', 'Dopo aver scaricato un CSV, «Apri in SavSpreadsheets» lo apre lì, per ordinarlo, filtrarlo o farne un grafico (contatti esportati in CSV o CSV di Outlook)'],
+    ],
+  },
   {
     v: '1.3.14', date: '2026-12-19', items: [
       ['Next to the birthday of a contact, “Plan a party” opens SavInvites with a birthday party on that day', 'Accanto al compleanno di un contatto, «Organizza una festa» apre SavInvites con una festa di compleanno per quel giorno'],

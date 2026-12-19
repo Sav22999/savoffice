@@ -68,6 +68,19 @@ export function exportDialog(o = {}) {
     const q = new URLSearchParams({ r: 'con.export', fmt, name: name || 'contacts' });
     if (scope === 'sel' || scope === 'one') q.set('ids', o.ids.join(','));
     if (scope === 'group') q.set('group', o.group);
+    // a table (CSV, Outlook CSV): fetched, downloaded and offered to SavSpreadsheets («Open in SavSpreadsheets»)
+    if (fmt === 'csv' || fmt === 'outlook') {
+      return fetch('api/?' + q, { credentials: 'same-origin', cache: 'no-store' }).then(async (r) => {
+        if (!r.ok) throw Object.assign(new Error('server'), { code: 'server' });
+        const blob = await r.blob(), file = decodeURIComponent((/filename\*=UTF-8''([^;]+)/.exec(r.headers.get('Content-Disposition') || '') || [])[1] || 'contacts.csv');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = file;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        window.SavOffice?.csvMade?.(blob, file);
+      });
+    }
     const a = document.createElement('a');
     a.href = 'api/?' + q;
     a.download = '';
