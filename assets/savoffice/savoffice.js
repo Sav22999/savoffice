@@ -1278,6 +1278,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     savwhiteboard: (k) => `wb.get&id=${k}&quiet=1`, savnotes: (k) => `nb.get&id=${k}&quiet=1`, savdiagrams: (k) => `dg.get&id=${k}&quiet=1`, savscores: (k) => `sc.get&id=${k}&quiet=1`,
     savforms: (k) => `forms.get&id=${k}`, savschedules: (k) => `sch.get&id=${k}`,
     savcalendar: (k) => ['cal.init', (d) => (d.calendars || []).some((c) => c.id === k)], // [what to ask, whether the answer has it]
+    savtasks: (k) => ['tasks.all', (d) => (d.lists || []).some((l) => String(l.id) === k)],
   };
   /** false: that document ("<app>:<key>") is gone or in the trash of its app; true, or null when it cannot be told. */
   async function alive(key) {
@@ -2533,7 +2534,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   };
   const w = (k, v = {}) => W[k][it() ? 1 : 0].replace(/\{(\w)\}/g, (_, x) => v[x] ?? '');
   const KEY = 'savoffice-hidden';
-  const OPENS = { savpdfs: /^#\/v\/(\w+)/, savdocuments: /^#\/d\/([\w-]+)/, savspreadsheets: /^#\/d\/([\w-]+)/, savbooks: /^#\/[dr]\/([\w-]+)/, savnotes: /^#\/n\/([\w-]+)/, savwhiteboard: /^#\/b\/([\w-]+)/, savdiagrams: /^#\/d\/([\w-]+)/, savscores: /^#\/s\/([\w-]+)/, savforms: /^#\/[er]\/([\w-]+)/, savschedules: /^#\/[er]\/([\w-]+)/, savsplits: /^#\/g\/([\w-]+)/, savpresentations: /^\?(?:.*&)?d=([\w-]+)/ };
+  const OPENS = { savpdfs: /^#\/v\/(\w+)/, savdocuments: /^#\/d\/([\w-]+)/, savspreadsheets: /^#\/d\/([\w-]+)/, savbooks: /^#\/[dr]\/([\w-]+)/, savnotes: /^#\/n\/([\w-]+)/, savwhiteboard: /^#\/b\/([\w-]+)/, savdiagrams: /^#\/d\/([\w-]+)/, savscores: /^#\/s\/([\w-]+)/, savforms: /^#\/[er]\/([\w-]+)/, savinvites: /^#\/[eg]\/([\w-]+)/, savtrackers: /^#\/t\/([\w-]+)/, savschedules: /^#\/[er]\/([\w-]+)/, savsplits: /^#\/g\/([\w-]+)/, savpresentations: /^\?(?:.*&)?d=([\w-]+)/ };
   // who: the account it belongs to; v: {app: {id: 0 removed | 1 always}}; p: the changes not sent yet {app: {id: 0 | 1 | null}}
   const read = (s) => { try { const x = JSON.parse(s || 'null'); return { who: x?.who ?? null, v: x?.v || {}, p: x?.p || {} }; } catch { return { who: null, v: {}, p: {} }; } };
   let st = read((() => { try { return localStorage.getItem(KEY); } catch { return null; } })());

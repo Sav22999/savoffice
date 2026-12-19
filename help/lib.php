@@ -45,7 +45,7 @@ function help_apps(bool $all = false): array
     static $list = null;
     if ($list === null) {
         require_once dirname(HELP_DIR) . '/identity/suite.php';
-        $names = ['savpdfs' => 'SavPDFs'];
+        $names = ['savpdfs' => 'SavPdfs', 'savnotes' => 'SavNotebooks']; // as data/projects.php writes them
         $list = [HELP_SUITE => 'SavOffice'];
         foreach (SUITE_APPS as $a) $list[$a] = $names[$a] ?? 'Sav' . ucfirst(substr($a, 3));
     }
@@ -77,7 +77,7 @@ function help_admin_ok(): bool
     return !empty(help_user()['admin']);
 }
 
-/** The name of an app as the apps write it (SavDocuments, SavPDFs…): from the projects when they are loaded. */
+/** The name of an app as the apps write it (SavDocuments, SavPdfs, SavNotebooks…): from the projects when they are loaded. */
 function help_app_name(string $app, ?array $projects = null, string $lang = 'en'): string
 {
     if ($app === HELP_SUITE) return 'SavOffice';
