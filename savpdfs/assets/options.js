@@ -53,8 +53,8 @@ export function settingsScreen(root, want = '') {
 
   // ---------------------------------------------------------------- the night: dark filter and night light, with their hours
   const hours = (k, label) => {
-    // the times in 24 hours with two digits (08:00): the en-US locale with the 24-hour cycle (its words still follow the page's lang)
-    const HM = { locale: 'en-US', 'hour-cycle': '24' };
+    // the times in 24 hours with two digits (08:00), whatever the page's language
+    const HM = { 'hour-cycle': '24' };
     const from = h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('from'), value: p[k + 'From'], step: 15, size: 'sm', 'time-zone': tz() });
     const to = h('sav-time-picker', { ...HM, 'sheet-on-mobile': true, label: t('to'), value: p[k + 'To'], step: 15, size: 'sm', 'time-zone': tz() });
     from.addEventListener('change', () => { if (from.value) save({ [k + 'From']: from.value }); });

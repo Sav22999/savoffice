@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.30';
+export const VERSION = '1.0.31';
 
 export const CHANGES = [
+  {
+    v: '1.0.31', date: '2026-12-19', items: [
+      ['Night hours as 21:00 CET; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Orari della notte come 21:00 CET; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.0.30', date: '2026-12-19', items: [
       ['All tools in a window over the home; tools on one of your PDFs work again; Move to the trash in ⋮; soft Edit; the logo on tablets (the arrow only on phones); 24-hour times; Star wording', 'Tutti gli strumenti in una finestra sopra la home; gli strumenti su un tuo PDF funzionano di nuovo; Sposta nel cestino in ⋮; Modifica tenue; il logo sui tablet (la freccia solo sui telefoni); orari a 24 ore; dicitura Aggiungi ai preferiti'],
