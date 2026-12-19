@@ -160,9 +160,11 @@ export function homeScreen(root, view = '') {
   // the favourite button of SavComponents, as in SavDocuments and SavPresentations: the star fills when it is on
   const star = (b) => {
     const x = h('sav-favourite-button.starb', { icon: 'star', appearance: 'ghost', size: 'sm', label: t('starred'), pressed: !!b.starred, class: b.starred ? 'on' : '', onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() });
-    x.addEventListener('change', async (e) => { const on = !!e.detail?.pressed; b.starred = on; x.classList.toggle('on', on); try { await api('dg.star', { id: b.id, on }); } catch (err) { b.starred = !on; fail(err); } setTimeout(draw, 300); });
+    x.addEventListener('change', (e) => { const on = !!e.detail?.pressed; x.classList.toggle('on', on); setStar(b, on, 300); });
     return x;
   };
+  // the same for the star of the card and the entry of its menu
+  async function setStar(b, on, wait = 0) { b.starred = on; try { await api('dg.star', { id: b.id, on }); } catch (err) { b.starred = !on; fail(err); } setTimeout(draw, wait); }
 
   // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
   const LS = window.SavOffice?.lists?.('savdiagrams', () => { if (list.isConnected) draw(); });
@@ -175,6 +177,8 @@ export function homeScreen(root, view = '') {
       ['folder-open', t('open'), () => go('#/d/' + b.id)],
       ['pencil', t('rename'), async () => { const v = await ask(t('rename'), t('title_l'), b.title); if (!v || v === b.title) return; await api('dg.save', { id: b.id, base: b.version, title: v, lang: getLang() }).then((r) => { b.version = r.version; b.title = v; draw(); }); }],
       ['copy-plus', t('duplicate'), async () => { const r = await api('dg.duplicate', { id: b.id, lang: getLang() }); S.diagrams.unshift(r.diagram); draw(); }],
+      // the star of the card, also from the menu (as in SavDocuments)
+      ['star' + (b.starred ? '-off' : ''), t(b.starred ? 'unstar' : 'star'), () => setStar(b, !b.starred)],
       ['download', t('save_savdia'), async () => { const r = await api('dg.get', undefined, { id: b.id, quiet: 1 }); await saveSavdia({ title: r.diagram.title, settings: r.diagram.settings, items: r.diagram.list }); }],
       '-', ['trash', t('to_trash'), async () => { await api('dg.trash', { ids: [b.id] }); b.trashed = new Date().toISOString(); toast(t('trashed'), 'neutral', { duration: 5000 }); draw(); }, { danger: true }],
     ]), { placement: 'bottom-end', label: b.title });

@@ -178,7 +178,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .dock { position: absolute; left: 50%; bottom: max(.8rem, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column; align-items: center; gap: .5rem; max-width: calc(100vw - 1.2rem); pointer-events: none; }
 .dock > * { pointer-events: auto; position: static; }
 .tools { padding: .3rem; gap: .1rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; } .tools::-webkit-scrollbar { display: none; }
-.tools sav-button { --sav-button-height: 2.5rem; }
+.tools sav-button { --_h: 2.5rem; }
 .props { padding: .3rem .45rem; flex-wrap: nowrap; justify-content: safe center; max-width: min(100%, 56rem); overflow-x: auto; scrollbar-width: none; } .props::-webkit-scrollbar { display: none; }
 .props sav-radio-group, .look sav-radio-group { display: inline-block; flex: none; } .props > *, .pgroup > * { flex: none; }
 .pgroup { display: flex; align-items: center; gap: .3rem; flex-wrap: nowrap; } .look .pgroup { flex-wrap: wrap; }
@@ -197,7 +197,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 @media (max-width: 640px) {
   .wtop { gap: 0; padding: .2rem .25rem; } .wbrand, .lookw [slot=trigger] { display: none; } .wtitle { flex: 1 1 auto; width: auto !important; max-width: none; }
   .zoom { top: calc(max(.6rem, env(safe-area-inset-top)) + 3.4rem); bottom: auto; right: max(.5rem, env(safe-area-inset-right)); } .zoom > sav-tooltip:first-child, .zoom > sav-tooltip:nth-child(3) { display: none; }
-  .tools { justify-content: flex-start; gap: 0; padding: .2rem; } .tools sav-button { --sav-button-height: 2rem; } .tools .tsep { display: none; }
+  .tools { justify-content: flex-start; gap: 0; padding: .2rem; } .tools sav-button { --_h: 2rem; } .tools .tsep { display: none; }
   .props { border-radius: 12px; flex-wrap: wrap; row-gap: .3rem; } .kbs { grid-template-columns: minmax(0, 1fr); }
   .tools sav-tooltip:nth-of-type(2) { display: none; } /* the hand: two fingers move the board */
 }
