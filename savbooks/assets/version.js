@@ -1,7 +1,12 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.36';
+export const VERSION = '1.1.37';
 
 export const CHANGES = [
+  {
+    v: '1.1.37', date: '2026-12-19', items: [
+      ['A text written twice removed from the translations (nothing changes on screen)', 'Un testo scritto due volte tolto dalle traduzioni (sullo schermo non cambia nulla)'],
+    ],
+  },
   {
     v: '1.1.36', date: '2026-12-19', items: [
       ['In «Insert media», a SavScores tab: the first page of a score goes in as a picture and stays linked, drawn again when the score changes there', 'In «Inserisci media», una scheda SavScores: la prima pagina di uno spartito entra come immagine e resta collegata, ridisegnata quando lo spartito cambia lì'],
