@@ -1072,7 +1072,7 @@ switch ($r) {
         $href = (string)($b['href'] ?? '');
         $h = (string)($b['h'] ?? '');
         if (!preg_match('/^sav[a-z]{2,28}$/', $app) || !preg_match('/^[A-Za-z0-9:_.-]{1,80}$/', $key) || strlen($href) > 300
-            || !str_starts_with($href, '/') || str_starts_with($href, '//') || str_contains($href, '\\') || !str_contains($href, '/' . $app . '/') || preg_match('/[\x00-\x1f]/', $href) || !preg_match('/^z?[a-f0-9]{0,64}$/', $h)) fail('bad_request', 422);
+            || !str_starts_with($href, '/') || str_starts_with($href, '//') || str_contains($href, '\\') || !str_contains($href, '/' . $app . '/') || preg_match('/[\x00-\x1f]/', $href) || !preg_match('/^[cz]?[a-f0-9]{0,64}$/', $h)) fail('bad_request', 422); // z: a file of SavOffice, c: an iCalendar file (savoffice.js fileHash)
         $n = node_by_uid((string)($b['id'] ?? ''));
         if (!$n || $n['kind'] !== 'file' || node_role($u, $n) === null) fail('not_found', 404);
         links_q('INSERT INTO ' . t('app_links') . ' (user_id, node_id, app, doc_key, href, h, only_in, updated_at) VALUES (?,?,?,?,?,?,?,?)
