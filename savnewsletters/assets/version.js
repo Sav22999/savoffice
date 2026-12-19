@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.23';
+export const VERSION = '1.2.24';
 
 export const CHANGES = [
+  {
+    v: '1.2.24', date: '2026-12-19', items: [
+      ['The star of a template says Star and Unstar, as in the rest of SavOffice', 'La stella di un modello dice Aggiungi ai preferiti e Togli dai preferiti, come nel resto di SavOffice'],
+    ],
+  },
   {
     v: '1.2.23', date: '2026-12-19', items: [
       ['In Italian, templates are called «modelli» as in the rest of SavOffice', 'In italiano i template si chiamano «modelli», come nel resto di SavOffice'],
