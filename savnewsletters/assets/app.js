@@ -268,7 +268,7 @@ function initials(name) {
 /** What's new: the versions and what changed in each, newest first. The version in the footer leads here; no account needed. */
 function changelogPage() {
     const it = getLang() === 'it';
-    const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString(getLang(), {day: 'numeric', month: 'long', year: 'numeric'});
+    const day = (d) => new Date(d + 'T12:00:00').toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), {day: 'numeric', month: 'long', year: 'numeric'});
     const body = h('div.chlog',
         h('div.shd', h('h1', t('changelog'))),
         h('p.muted', t('changelog_t', {v: VERSION})),

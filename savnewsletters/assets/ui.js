@@ -417,7 +417,7 @@ export function fmtDate(iso, tz, withTime = true) {
     const o = {day: 'numeric', month: 'short', year: 'numeric', timeZone: tz || undefined};
     if (withTime) Object.assign(o, {hour: '2-digit', minute: '2-digit', hour12: false});
     try {
-        return new Intl.DateTimeFormat(getLang(), o).format(new Date(iso));
+        return new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), o).format(new Date(iso));
     } catch (e) {
         return new Date(iso).toLocaleString();
     }

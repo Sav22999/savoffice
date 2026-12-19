@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.26';
+export const VERSION = '1.2.27';
 
 export const CHANGES = [
+  {
+    v: '1.2.27', date: '2026-12-19', items: [
+      ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.2.26', date: '2026-12-19', items: [
       ['Groups as in SavSplits: Edit, Share (people and subscription links, as in SavDocuments), New newsletter and ⋮ above the title, numbers on top, four tabs; the editor has a rail of panels (Details, Elements, Format, Look) as in SavForms; star and ⋮ on template cards; Delete forever for what has no trash', 'Gruppi come in SavSplits: Modifica, Condividi (persone e link di iscrizione, come in SavDocuments), Nuova newsletter e ⋮ sopra il titolo, numeri in alto, quattro schede; l\'editor ha la barra dei pannelli (Dettagli, Elementi, Formato, Aspetto) come in SavForms; stella e ⋮ sulle schede dei modelli; Elimina per sempre per ciò che non ha cestino'],
