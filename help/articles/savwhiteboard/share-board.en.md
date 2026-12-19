@@ -10,7 +10,7 @@ The people you add see the board and, if they may edit it, write and draw on it 
 
 ## Add a person
 
-1. Open the board and press [[share]] in the title bar (or [[more]] › **Share the board**).
+1. Open the board and press [[share]] in the title bar (if you took it out of the bar: [[more]] › **Share the board**).
 2. Under **People**, type the **Email address** of their SavOffice account.
 3. Next to it choose **Read only** or **Write**.
 4. Press [[share]]: **Shared with…** shows, and the person joins the list.

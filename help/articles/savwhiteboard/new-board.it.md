@@ -10,7 +10,7 @@ Ogni lavagna inizia da una **carta**: un colore di sfondo con una filigrana (pun
 
 ## Il modo più veloce
 
-Nella home, sotto **Inizia una lavagna**, premi una carta: la lavagna si crea e si apre subito, con il nome **Lavagna senza titolo**.
+Nella home, sotto **Inizia una lavagna** (o nella sezione **Modelli**, con tutte le carte), premi una carta: la lavagna si crea e si apre subito, con il nome **Lavagna senza titolo**.
 
 ## Con un nome
 

@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.26';
+export const VERSION = '1.3.27';
 
 export const CHANGES = [
+  {
+    v: '1.3.27', date: '2026-12-19', items: [
+      ['A Templates section with every paper; Share as a soft button, no longer also in ⋮; the ⋮ menu as in SavDocuments (Save a copy in SavDrive first, Download, Duplicate, Copy the link, Move to the trash); undo and redo by the title; zoom as fit − % +; the laser is red again; on phones every colour in sight and the colour buttons of Look shown', 'Una sezione Modelli con tutte le carte; Condividi come pulsante tenue, non più anche in ⋮; il menu ⋮ come in SavDocuments (Salva una copia in SavDrive per prima, Scarica, Duplica, Copia il link, Sposta nel cestino); annulla e ripeti accanto al titolo; zoom come adatta − % +; il laser torna rosso; sui telefoni tutti i colori in vista e i pulsanti dei colori di Aspetto visibili'],
+    ],
+  },
   {
     v: '1.3.26', date: '2026-12-19', items: [
       ['The arrow before the logo is gone: the logo takes you home (on phones the arrow stays, where the logo is hidden)', 'Niente più freccia prima del logo: ci porta il logo (sui telefoni la freccia resta, dove il logo non c\'è)'],

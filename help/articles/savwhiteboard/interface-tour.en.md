@@ -11,7 +11,7 @@ SavWhiteboard has two screens: the **home**, with your boards, and the open **bo
 ## The home
 
 - **At the top**: the logo, **Search boards** and, on the right, [[apps]] and your picture (with [[settings]], [[shortcuts]] and [[sign-out]]).
-- **On the left**: [[new]] **New** and the sections **My boards**, **Starred**, **Trash** and, if you pin it, **Recent**. On phones the sections are in the bar at the bottom.
+- **On the left**: [[new]] **New** and the sections **My boards**, **Starred**, **Templates** (every paper on one page), **Trash** and, if you pin it, **Recent**. On phones the sections are in the bar at the bottom.
 - **In the middle**: **Start a board** with a few papers and **All templates**, then your boards and, below, the ones **Shared with me**.
 
 See [Find and organise your boards](help:savwhiteboard/manage-boards).
@@ -22,13 +22,14 @@ See [Find and organise your boards](help:savwhiteboard/manage-boards).
 
 ### The title bar
 
-[[bar:undo,redo,|,icon:palette,download,share,more]]
+[[bar:undo,redo,|,icon:palette,share,download,more]]
 
 - The logo takes you back to the home; next to it is the **title** (press it to rename the board). On phones, where the logo is hidden, [[back]] **All boards** takes its place.
 - The state of saving: [[synced]], **Saving…**, **Not saved: trying again** or **Offline** (see [Saving and working offline](help:savwhiteboard/offline-saving)).
 - The faces of the people **on the board now**, if it is shared.
-- [[undo]] and [[redo]], [[icon:palette|Look of the board]] ([Background and watermark](help:savwhiteboard/board-look)), [[download]] **Download** and [[share]].
-- [[more]] **More**: **Select all**, [[paste]], [[insert-image]], **Turn into a diagram (SavDiagrams)**, **Show everything**, [[fullscreen]], **Share the board**, **Customise the bars**, [[shortcuts]] and **Save a copy in SavDrive**.
+- [[undo]] and [[redo]], next to the title.
+- On the right: [[icon:palette|Look of the board]] ([Background and watermark](help:savwhiteboard/board-look)), [[share]] (only for the owner) and [[download]] **Download**.
+- [[more]] **More**: **Save a copy in SavDrive**, **Select all**, [[paste]], [[insert-image]], **Turn into a diagram (SavDiagrams)**, **Show everything**, [[fullscreen]], [[download]] **Download**, [[duplicate]] **Duplicate** (the copy opens), [[icon:link|Copy the link]], **Customise the bars**, [[shortcuts]] and, for the owner, [[to-trash]]. **Share the board** is here only if you took [[share]] out of the title bar.
 
 ### The tools
 
@@ -36,7 +37,7 @@ At the bottom, in the middle, is the toolbar. Above it the **options bar** of th
 
 ### The zoom
 
-At the bottom right: [[zoom-out]], the percentage (press it to go back to 100%), [[zoom-in]] and [[icon:scan|Show everything]].
+At the bottom right: [[icon:scan|Show everything]], [[zoom-out]], the percentage (press it to go back to 100%) and [[zoom-in]].
 
 ## The right click
 

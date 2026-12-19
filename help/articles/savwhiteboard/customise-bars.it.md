@@ -17,7 +17,7 @@ Puoi decidere quali pulsanti mostrano la **Barra del titolo** e la **Barra degli
 
 ## Cambiare una barra
 
-1. Scegli la scheda della barra: **Barra del titolo** ([[undo]], [[redo]], **Aspetto della lavagna**, **Scarica**, [[share]]) o **Barra degli strumenti** (gli strumenti).
+1. Scegli la scheda della barra: **Barra del titolo** ([[undo]], [[redo]], **Aspetto della lavagna**, [[share]], **Scarica**) o **Barra degli strumenti** (gli strumenti).
 2. Togli o aggiungi pulsanti e trascinali nell’ordine che vuoi.
 3. Aggiungi un **Separatore**, uno **Spazio fisso** o uno **Spazio adattivo** (prende lo spazio libero: quello che segue va in fondo alla barra).
 4. Guarda l’**Anteprima** e premi [[save]].

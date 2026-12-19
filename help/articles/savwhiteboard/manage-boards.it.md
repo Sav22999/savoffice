@@ -23,6 +23,7 @@ L’ordine e la vista restano salvati sul tuo account.
 - **Le mie lavagne**: tutte, con sotto **Condivise con me** ([Lavagne condivise con te](help:savwhiteboard/shared-with-me)).
 - [[starred]]: premi la [[star]] di una lavagna per ritrovarla qui. La stella è solo tua.
 - [[recent]]: le lavagne aperte di recente, tue e condivise. All’inizio non è fissata: la trovi in **Altre sezioni**.
+- **Modelli**: tutte le carte in una pagina; premine una per iniziare una nuova lavagna su quella carta.
 - [[trash]]: vedi [Il cestino](help:savwhiteboard/trash).
 
 Quali sezioni restano fisse e in che ordine si sceglie in [[settings]] › **Aspetto** › **Sezioni della home** (vedi [Le sezioni della home](help:savoffice/home-sections)).
@@ -48,4 +49,4 @@ Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al ti
 
 ## Annullare
 
-Dopo ogni azione un messaggio offre [[undo]]. [[icon:history|Azioni recenti]], accanto alla vista, elenca ciò che hai fatto in questa visita, e ognuna si annulla da sola. Con la lista delle lavagne sullo schermo, [[key:Mod+Z]] annulla l’ultima. Vedi [Annullare e azioni recenti](help:savoffice/undo-recent).
+Dopo ogni azione un messaggio offre [[undo]]. [[icon:history|Azioni recenti]], accanto all’ordine, elenca ciò che hai fatto in questa visita, e ognuna si annulla da sola. Con la lista delle lavagne sullo schermo, [[key:Mod+Z]] annulla l’ultima. Vedi [Annullare e azioni recenti](help:savoffice/undo-recent).

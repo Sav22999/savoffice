@@ -23,6 +23,7 @@ The order and the view stay saved with your account.
 - **My boards**: all of them, with **Shared with me** below ([Boards shared with you](help:savwhiteboard/shared-with-me)).
 - [[starred]]: press the [[star]] of a board to find it here. The star is only yours.
 - [[recent]]: the boards opened lately, yours and shared. At first it is not pinned: you find it under **More sections**.
+- **Templates**: every paper on one page; press one to start a new board on it.
 - [[trash]]: see [The trash](help:savwhiteboard/trash).
 
 Which sections stay pinned and in which order is chosen in [[settings]] › **Look** › **Sections of the home** (see [The sections of the home](help:savoffice/home-sections)).
@@ -48,4 +49,4 @@ Nothing is deleted. What you took out is under **Hidden**, next to the title of 
 
 ## Undo
 
-After each action a message offers [[undo]]. [[icon:history|Recent actions]], next to the view, lists what you did in this visit, and each can be undone on its own. With the list of boards on screen, [[key:Mod+Z]] undoes the last one. See [Undo and recent actions](help:savoffice/undo-recent).
+After each action a message offers [[undo]]. [[icon:history|Recent actions]], next to the order, lists what you did in this visit, and each can be undone on its own. With the list of boards on screen, [[key:Mod+Z]] undoes the last one. See [Undo and recent actions](help:savoffice/undo-recent).

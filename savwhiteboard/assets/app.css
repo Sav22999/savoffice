@@ -29,7 +29,7 @@ kbd { font: 500 .74rem/1 var(--sav-font); color: var(--sav-color-text-muted); }
 .stack { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .form { display: grid; gap: .95rem; grid-template-columns: minmax(0, 1fr); }
 .prow { display: flex; align-items: center; gap: .5rem; min-width: 0; } .prow.wrap { flex-wrap: wrap; } .prow.end { align-items: flex-end; } .prow0 { display: flex; align-items: center; } .prow > sav-number-input, .prow > sav-select, .prow > .cf { flex: 1; min-width: 0; }
 .grid2 { display: grid; gap: .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { display: grid; gap: .9rem; grid-template-columns: repeat(3, minmax(0, 1fr)); } .w9 { width: 10.5rem; }
-.flabel { font-size: .76rem; color: var(--sav-color-text-muted); display: block; margin-bottom: .2rem; }
+.flabel { font-size: var(--sav-font-size-sm); font-weight: var(--sav-font-weight-semibold); line-height: 1.3; color: var(--sav-color-text); display: block; margin-bottom: .4rem; } /* the label of SavComponents, as in SavDocuments */
 .wait { min-height: 60dvh; display: grid; place-items: center; padding: 1rem; }
 sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; }
@@ -141,8 +141,8 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 
 /* ------------------------------------------------------------------ home */
 .paper { position: relative; width: 100%; height: 100%; overflow: hidden; } .paper svg { display: block; width: 100%; height: 100%; }
-.tpl { --sav-radius-lg: 14px; } .tpl::part(body) { display: grid; gap: 0; padding: 0; overflow: hidden; border-radius: inherit; }
-.tpl .paper { aspect-ratio: 16 / 10; height: auto; border-bottom: 1px solid var(--sav-color-border); } .tname { padding: .5rem .75rem .6rem; font-size: .85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tpl { --sav-radius-lg: 12px; font-size: .84rem; } .tpl::part(body) { display: grid; gap: 0; padding: 0; overflow: hidden; border-radius: inherit; }
+.tpl .paper { aspect-ratio: 16 / 10; height: auto; border-bottom: 1px solid var(--sav-color-border); } .tname { padding: .45rem .7rem .5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* as the templates of SavDocuments and SavPresentations */
 .qrow { grid-auto-columns: minmax(9rem, 1fr); }
 .cthumb { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 15px 15px 0 0; border-bottom: 1px solid var(--sav-color-border); }
 .thumbw { width: 100%; height: 100%; display: grid; place-items: center; } .thumbw img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -158,7 +158,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .stage[data-tool="select"] { cursor: default; } .stage[data-tool="hand"], .wb.space .stage { cursor: grab; } .wb.panning .stage { cursor: grabbing; }
 .stage[data-tool="text"] { cursor: text; } .stage[data-tool="eraser"] { cursor: none; } .stage[data-tool="laser"] { cursor: none; }
 .over .selbox { fill: none; stroke: var(--sav-color-primary); stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
-.over .hd { fill: #fff; stroke: var(--sav-color-primary); stroke-width: 1.8; cursor: nwse-resize; }
+.over .hd { fill: #fff; stroke: var(--sav-color-primary); stroke-width: 1.5; cursor: nwse-resize; }
 .over .hd[data-h="ne"], .over .hd[data-h="sw"] { cursor: nesw-resize; } .over .hd[data-h="a"], .over .hd[data-h="b"] { cursor: move; }
 .over .marq { fill: color-mix(in oklab, var(--sav-color-primary) 10%, transparent); stroke: var(--sav-color-primary); stroke-width: 1; pointer-events: none; }
 .over .ercur { fill: rgb(255 255 255 / .35); stroke: #555; stroke-width: 1.2; pointer-events: none; } .wb.dark .over .ercur { fill: rgb(0 0 0 / .25); stroke: #ddd; }
@@ -168,7 +168,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .over .erlink { stroke: var(--sav-color-primary); stroke-width: 1.2; stroke-dasharray: 2 3; pointer-events: none; opacity: .7; }
 .over .ercur.flash { animation: erflash 1.1s ease-out forwards; } @keyframes erflash { 70% { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .over .ercur.flash { animation: none; } }
-.over .laser { pointer-events: none; } .over .laser line { stroke: #899297; stroke-linecap: round; filter: drop-shadow(0 0 4px rgb(255 59 48 / .9)); } .over .laser circle { fill: #899297; filter: drop-shadow(0 0 6px #899297); }
+.over .laser { pointer-events: none; } .over .laser line { stroke: #ff3b30; stroke-linecap: round; filter: drop-shadow(0 0 4px rgb(255 59 48 / .9)); } .over .laser circle { fill: #ff3b30; filter: drop-shadow(0 0 6px #ff3b30); }
 
 /* the floating bars */
 .wtop, .tools, .props, .zoom { position: absolute; z-index: 5; display: flex; align-items: center; gap: .15rem; background: var(--bar); border: 1px solid var(--bar-line); box-shadow: var(--shadow); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 14px; color: var(--sav-color-text); }
@@ -180,14 +180,14 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .dtitle::part(base)::before { border-color: transparent; } .dtitle:hover::part(base) { background: color-mix(in oklab, var(--sav-color-text) 8%, transparent); }
 .dtitle:hover::part(base)::before { border-color: var(--sav-color-border); } .dtitle:focus-within::part(base) { background: var(--sav-color-surface); } .dtitle:focus-within::part(base)::before { border-color: var(--sav-color-primary); }
 .wstatus { display: inline-flex; align-items: center; gap: .3rem; padding: 0 .4rem; color: var(--sav-color-text-muted); font-size: .8rem; white-space: nowrap; }
-.wstatus[data-k="error"], .wstatus[data-k="offline"] { color: var(--sav-color-danger, #5e6568); } .wstatus[data-k="saved"] .lbl { opacity: .8; }
+.wstatus[data-k="error"], .wstatus[data-k="offline"] { color: var(--sav-color-danger, #b3261e); } .wstatus[data-k="saved"] .lbl { opacity: .8; }
 .tsep { width: 1px; height: 1.4rem; background: var(--sav-color-border); margin: 0 .25rem; flex: none; } .psep { width: 1px; height: 1.4rem; background: var(--sav-color-border); margin: 0 .2rem; flex: none; }
-.umenu { display: flex; align-items: center; gap: .3rem; } .umenu sav-avatar { --size: 30px !important; }
+.umenu { display: inline-flex; align-items: center; gap: .3rem; flex: none; } .umenu sav-avatar { --size: 30px !important; }
 .dock { position: absolute; left: 50%; bottom: max(.8rem, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column; align-items: center; gap: .5rem; max-width: calc(100vw - 1.2rem); pointer-events: none; }
 .dock > * { pointer-events: auto; position: static; }
 .tools { padding: .3rem; gap: .1rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; } .tools::-webkit-scrollbar { display: none; }
 .tools sav-button { --_h: 2.5rem; }
-.props { padding: .3rem .45rem; flex-wrap: wrap; row-gap: .3rem; justify-content: center; max-width: min(100%, 72rem); }
+.props { padding: .3rem .45rem; flex-wrap: wrap; row-gap: .3rem; justify-content: safe center; max-width: min(100%, 72rem); }
 .props sav-radio-group, .look sav-radio-group { display: inline-block; flex: none; } .props > *, .pgroup > * { flex: none; }
 .pgroup { display: flex; align-items: center; gap: .3rem; flex-wrap: nowrap; } .look .pgroup { flex-wrap: wrap; }
 .sws sav-radio, .szs sav-radio { --sav-radio-button-padding: .25rem; }
@@ -201,12 +201,12 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .ted.note { outline-offset: 0; border-radius: 3px; box-shadow: 0 3px 8px rgb(0 0 0 / .18); white-space: pre-wrap; }
 .kbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.4rem; } .kbs .muted { grid-column: 1 / -1; margin-top: .6rem; }
 .kb { display: flex; justify-content: space-between; gap: .6rem; padding: .25rem 0; border-bottom: 1px solid var(--sav-color-border); font-size: .9rem; } .kb kbd { font-size: .8rem; }
-@media (max-width: 900px) { .wstatus .lbl { display: none; } .mhide { display: none; } .qrow { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 8.6rem; overflow-x: auto; } }
+@media (max-width: 900px) { .wstatus .lbl { display: none; } .mhide { display: none; } .home .brand span { display: none; } } /* the start row in a grid and the logo alone, as in SavDocuments and SavPresentations */
 @media (max-width: 640px) {
-  .wtop { gap: 0; padding: .2rem .25rem; } .wbrand, .lookw [slot=trigger] { display: none; } .wtitle { flex: 1 1 auto; width: auto !important; max-width: none; }
-  .zoom { top: calc(max(.6rem, env(safe-area-inset-top)) + 3.4rem); bottom: auto; right: max(.5rem, env(safe-area-inset-right)); } .zoom > sav-tooltip:first-child, .zoom > sav-tooltip:nth-child(3) { display: none; }
+  .wtop { gap: 0; padding: .2rem .25rem; } .wbrand, .lookw > :is(sav-popover, sav-dropdown) > [slot=trigger] { display: none; } .wtitle { flex: 1 1 auto; width: auto !important; max-width: none; }
+  .zoom { top: calc(max(.6rem, env(safe-area-inset-top)) + 3.4rem); bottom: auto; right: max(.5rem, env(safe-area-inset-right)); } .zoom > sav-tooltip:nth-child(2), .zoom > sav-tooltip:nth-child(4) { display: none; } /* − and + (fit, 100% stay) */
   .tools { justify-content: flex-start; gap: 0; padding: .2rem; } .tools sav-button { --_h: 2rem; } .tools .tsep { display: none; }
-  .props { border-radius: 12px; flex-wrap: wrap; row-gap: .3rem; } .kbs { grid-template-columns: minmax(0, 1fr); }
+  .props { border-radius: 12px; flex-wrap: wrap; row-gap: .3rem; } .props .pgroup { flex-wrap: wrap; justify-content: center; max-width: 100%; } .props sav-radio-group { max-width: 100%; } .props .sws::part(base) { flex-wrap: wrap; overflow: visible; } /* every colour in sight, none cut at the edges */ .kbs { grid-template-columns: minmax(0, 1fr); }
   .tools sav-tooltip:nth-of-type(2) { display: none; } /* the hand: two fingers move the board */
 }
 
@@ -220,7 +220,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .mcell:hover .mlic, .mcell:focus-visible .mlic { opacity: 1; } .mcell.busy { opacity: .5; pointer-events: none; }
 .mcell.own sav-tooltip { position: absolute; right: .2rem; top: .2rem; background: var(--sav-color-surface); border-radius: 8px; opacity: 0; } .mcell.own:hover sav-tooltip, .mcell.own:focus-within sav-tooltip { opacity: 1; }
 @media (hover: none) { .mcell.own sav-tooltip, .mcell .mlic { opacity: 1; } }
-.ppick { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .7rem; max-height: 52vh; overflow: auto; padding: 4px; } .ppick .tname { padding: .35rem .6rem .45rem; font-size: .8rem; }
+.ppick { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .7rem; max-height: 52vh; overflow: auto; padding: 4px; } .ppick .tname { padding: .4rem .65rem .45rem; }
 /* a fixed space chosen in a bar (⋮ → Customise the bars); an adaptive one is a .spacer */
 .wtop > i.bgap, .tools > i.bgap { width: .8rem; flex: none; } .tools > .spacer { flex: 1; min-width: .8rem; }
 /* a board shared: the faces of who is on it now, the people in the window of sharing, only to look at */

@@ -7,7 +7,7 @@
  * With a stylus, fingers only move the board (palm rejection), switched on the first time a stylus touches it.
  * Every change goes into the history (undo/redo) and into the next save, which sends only what changed.
  */
-import { btn, colorPop, confirm, dialog, drop, face, fail, h, icon, iconBtn, K, mobile, put, toast } from './ui.js';
+import { btn, colorPop, confirm, copyText, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, mobile, put, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api, guests, isGuestId } from './store.js';
 import { commands, go, prefs, ownShortcuts, setPrefs, userMenu } from './account.js';
@@ -354,7 +354,9 @@ export async function boardScreen(root, id) {
     }
     const b = union(list), [x0, y0] = toScreen(b.x, b.y), [x1, y1] = toScreen(b.x + b.w, b.y + b.h);
     over.append(svgEl('rect', { class: 'selbox', x: x0 - 4, y: y0 - 4, width: x1 - x0 + 8, height: y1 - y0 + 8 }));
-    for (const [k, x, y] of [['nw', x0 - 4, y0 - 4], ['ne', x1 + 4, y0 - 4], ['se', x1 + 4, y1 + 4], ['sw', x0 - 4, y1 + 4]]) over.append(svgEl('rect', { class: 'hd', 'data-h': k, x: x - 6, y: y - 6, width: 12, height: 12, rx: 3 }));
+    // 11 px squares, as the handles of SavPresentations and SavDiagrams (bigger for a finger)
+    const hs = matchMedia('(pointer: coarse)').matches ? 14 : 11;
+    for (const [k, x, y] of [['nw', x0 - 4, y0 - 4], ['ne', x1 + 4, y0 - 4], ['se', x1 + 4, y1 + 4], ['sw', x0 - 4, y1 + 4]]) over.append(svgEl('rect', { class: 'hd', 'data-h': k, x: x - hs / 2, y: y - hs / 2, width: hs, height: hs, rx: 3 }));
   }
   function select(ids, add = false) { if (!add) sel.clear(); for (const x of ids) sel.add(x); drawOverlay(); buildProps(); }
 
@@ -1054,7 +1056,15 @@ export async function boardScreen(root, id) {
   ];
   const downloadB = drop(h('sav-button', { icon: 'download', label: t('download_as'), title: t('download_as'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), dlList, { placement: 'bottom-end', label: t('download_as') });
   const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
+  // Download from the menu: the formats where the menu is (the button of the bar may have been taken away)
+  const downloadMenu = () => { const r = moreB.getBoundingClientRect(); ctxAt(Math.max(8, r.right - 240), r.bottom + 4, dlList, { label: t('download_as') }); };
+  const duplicateBoard = async () => { await flush(); const r = await api('wb.duplicate', { id: B.id, lang: getLang() }); S.boards?.unshift(r.board); go('#/b/' + r.board.id); };
+  const trashBoard = async () => { await flush(); await api('wb.trash', { ids: [B.id] }); const c = S.boards?.find((x) => x.id === B.id); if (c) c.trashed = new Date().toISOString(); toast(t('trashed'), 'neutral'); go('#/'); };
+  // as in SavDocuments and SavPresentations: the copy in SavDrive first; Download, Duplicate, Copy the link; the bars and the
+  // keys; Move to the trash last
   const moreList = () => [
+    // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
+    ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
     mobile() ? ['palette', t('board_look'), () => lookB.button.click()] : null,
     // (a board only to look at: nothing that changes it)
     canEdit() ? ['square-check', t('select_all'), () => { setTool('select'); select(order); }, { kbd: 'Mod+A' }] : null,
@@ -1063,10 +1073,11 @@ export async function boardScreen(root, id) {
     // from the sketch to the diagram: SavDiagrams (same account) reads this board and makes a diagram of its shapes, texts and arrows
     ['workflow', t('to_diagram'), async () => { if (isGuest) return needAccount(t('guest_diagram')); await flush(); window.open('../savdiagrams/#/from-board/' + B.id, '_blank', 'noopener'); }],
     '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
-    role === 'owner' ? ['user-plus', t('share_board'), () => shareDialog()] : null,
+    // Share is in the title bar; here only when it was taken out of the bar
+    role === 'owner' && !barPick('title', TITLE_DEF, TITLE_ITEMS).includes('share') ? ['user-plus', t('share_board'), () => shareDialog()] : null,
+    '-', ['download', t('download'), () => downloadMenu()], isGuest ? null : ['copy-plus', t('duplicate'), () => duplicateBoard()], isGuest ? null : ['link', t('copy_link'), () => copyText(location.href, t('link_copied'))],
     '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
-    // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
-    ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? ['-', ['cloud-upload', d.label, d.run]] : []; })()),
+    ...(role === 'owner' && !isGuest ? ['-', ['trash', t('to_trash'), () => trashBoard(), { danger: true }]] : []),
   ];
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
   moreB.style.setProperty('--max-height', '40rem'); // every item in sight when the window is tall enough
@@ -1092,7 +1103,8 @@ export async function boardScreen(root, id) {
     hereEl.title = others.length ? t('here_now') + ': ' + others.map((p) => p.name).join(', ') : '';
   }
   const L = shareLevels(VIEWER_EDITOR);
-  const shareB = iconBtn('user-plus', shareLabel(people.filter((p) => p.role !== 'owner').length), () => shareDialog());
+  // Share: a soft primary button with the user-plus, as in SavDocuments and SavPresentations
+  const shareB = iconBtn('user-plus', shareLabel(people.filter((p) => p.role !== 'owner').length), () => shareDialog(), { appearance: 'soft', variant: 'primary' });
   /** «Share», or «Manage sharing» once somebody else is in (the words of SavOffice, ../../assets/savoffice/levels.js). */
   const shareTip = () => { const l = shareLabel(people.filter((p) => p.role !== 'owner').length); shareB.setAttribute('content', l); shareB.button?.setAttribute('label', l); };
   function shareDialog() {
@@ -1128,7 +1140,7 @@ export async function boardScreen(root, id) {
   }
   const T2 = { undo: undoB, redo: redoB, look: h('span.lookw', lookPop), download: downloadB, share: shareB };
   const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('board_look')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]].filter(([k]) => k !== 'share' || role === 'owner');
-  const TITLE_DEF = ['~', 'undo', 'redo', '|', 'look', 'download', 'share'];
+  const TITLE_DEF = ['undo', 'redo', '~', 'look', 'share', 'download']; // undo and redo by the title, Share before Download, as in SavDocuments and SavPresentations
   const top = h('header.wtop');
   backB.classList.add('mback');
   const layoutTitle = () => put(top, backB, brandA, titleBox, status, hereEl, barList('title', TITLE_DEF, TITLE_ITEMS).map((k) => barEl(k, T2)), moreB, h('span.tsep.mhide'), accountEl);
@@ -1142,7 +1154,8 @@ export async function boardScreen(root, id) {
   }
   // a right click (a long press) on a bar or on one of its buttons: «Customise…», the window of the bars on that bar
   BARS?.attach?.({ title: top, tools }, barsDialog);
-  const zoom = h('div.zoom', iconBtn('zoom-out', t('zoom_out'), () => zoomTo(V.z / 1.25), { place: 'top', kbd: '-' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => zoomTo(V.z * 1.25), { place: 'top', kbd: '+' }), iconBtn('scan', t('zoom_fit'), () => fit(), { place: 'top', kbd: 'Shift+1' }));
+  // fit, −, the zoom, + (in this order, as in the status bar of SavDocuments and SavPresentations)
+  const zoom = h('div.zoom', iconBtn('scan', t('zoom_fit'), () => fit(), { place: 'top', kbd: 'Shift+1' }), iconBtn('zoom-out', t('zoom_out'), () => zoomTo(V.z / 1.25), { place: 'top', kbd: '-' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => zoomTo(V.z * 1.25), { place: 'top', kbd: '+' }));
   const dock = h('div.dock', props, tools);
   wrap.append(top, dock, zoom);
   /** Only to look at (a board shared to look at): no tools, no changes, the title stays as it is. */

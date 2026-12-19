@@ -56,14 +56,21 @@ export function newBoard(start) {
   grid.addEventListener('dblclick', () => d.primary?.click());
 }
 
-/** view: '' (every board) | 'starred' | 'trash'. */
-/** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home). */
-export const sections = () => [['all', '', 'my_boards', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['trash', 'trash', 'trash', 'trash']]
+/** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home).
+ *  Templates as in SavDiagrams, SavDocuments and SavPresentations: every paper, on a page of the home. */
+export const sections = () => [['all', '', 'my_boards', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['templates', 'templates', 'nav_templates', 'layout-template'], ['trash', 'trash', 'trash', 'trash']]
   .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
 
-/** view: '' (the boards of the account) | 'recent' | 'starred' | 'trash'. Returns what to do when it is left. */
+/** Every paper, as a page of the home (as the Templates of SavDiagrams); «All templates» is the New window instead. */
+function templatesView(pickFile) {
+  return [h('div.hhead', h('h1', t('nav_templates')), h('span.spacer'), btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: pickFile })),
+    h('p.muted.tnote', t('templates_t')),
+    h('div.grid.tpls', TEMPLATES.map(([k, , s]) => tile(t('t_' + k), () => create({ ...defaultSettings(), ...s }, '').catch(fail), { class: 'tpl' }, paper(s, isDark(s.bg) ? '.dk' : ''), h('span.tname', t('t_' + k)))))];
+}
+
+/** view: '' (the boards of the account) | 'recent' | 'starred' | 'templates' | 'trash'. Returns what to do when it is left. */
 export function homeScreen(root, view = '') {
-  const p = prefs(), trash = view === 'trash', starred = view === 'starred', recent = view === 'recent';
+  const p = prefs(), trash = view === 'trash', starred = view === 'starred', recent = view === 'recent', tpls = view === 'templates';
   // undo in the home only (the board has its own): «Undo» in the message, «Recent actions», ⌘/Ctrl+Z while the list is on screen
   undoSetup({ toast, fail });
   if (!window.__soUndoKeys) { window.__soUndoKeys = true; undoKeys(() => !!document.querySelector('.home .hhead')); }
@@ -112,10 +119,15 @@ export function homeScreen(root, view = '') {
     const info = b.items === 0 ? t('items_0') : b.items === 1 ? t('items_1') : t('items_n', { n: b.items });
     const pic = b.thumb ? h('div.thumbw', { style: `background:${b.bg}` }, h('img', { src: b.thumb, alt: '', loading: 'lazy' })) : paper({ bg: b.bg, pat: b.pat, gap: 24 }, isDark(b.bg) ? '.dk' : '');
     return h('sav-card.card' + (trash ? '.away' : ''), { interactive: !trash || null, onclick: (e) => { if (!trash && !e.composedPath().some((x) => x.localName === 'sav-dropdown')) go('#/b/' + b.id); } },
-      h('div.cthumb', pic), h('div.cinfo', h('div', h('b', b.title), h('small', info + ' · ' + t('changed_w', { w: when(b.updated) }))), trash ? null : star(b), menu));
+      h('div.cthumb', pic), h('div.cinfo', h('div', h('b', b.title), h('small', info + ' · ' + when(b.updated))), trash ? null : star(b), menu));
   };
 
   function draw() {
+    if (tpls) {
+      const starIt = menu.querySelector('sav-menu-item[value="starred"]');
+      if (starIt) count(starIt, [...S.boards.filter((b) => !b.trashed), ...(S.shared || [])].filter((b) => b.starred).length);
+      return void put(list, templatesView(pickFile));
+    }
     // Starred: the account's own boards and the ones shared with it, together
     // Recent: the own and the shared, the latest opened first (or changed, when never opened), up to 50; no sort of its own
     let boards = (starred || recent ? [...S.boards.filter((b) => !b.trashed), ...(S.shared || [])].filter((b) => recent || b.starred) : S.boards.filter((b) => !!b.trashed === trash)).filter((b) => !q || b.title.toLowerCase().includes(q));
@@ -132,9 +144,8 @@ export function homeScreen(root, view = '') {
     const historyB = iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog());
     const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : starred ? t('starred') : recent ? t('recent') : t('my_boards')), h('span.spacer'),
       trash ? [historyB, boards.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t'), t('delete_forever')))) return; await api('wb.empty_trash', {}); S.boards = S.boards.filter((b) => !b.trashed); did(t('h_emptied'), null, { variant: 'neutral', icon: 'trash-2' }); draw(); } }) : null]
-        : [LS?.button(), recent ? null : drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'opened', 'title'].map((k) => ['', t('sort_' + k), () => { sort = k; setPrefs({ sort }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' }),
+        : [LS?.button(), historyB, recent ? null : drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'opened', 'title'].map((k) => ['', t('sort_' + k), () => { sort = k; setPrefs({ sort }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' }),
           iconBtn(asList ? 'layout-grid' : 'list', t(asList ? 'as_grid' : 'as_list'), () => { asList = !asList; setPrefs({ list: asList }).catch(() => {}); draw(); }),
-          historyB,
           btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: pickFile })]);
     // the search of actions (⌘J / Ctrl+J)
     commands([t('new_l'), [['plus', t('new_board'), () => newBoard()], ...TEMPLATES.map(([k, ic, st]) => [ic, t('t_' + k), () => create({ ...defaultSettings(), ...st }, '').catch(fail)]), ['file-up', t('open_file'), () => pickFile()]]],
@@ -186,7 +197,7 @@ export function homeScreen(root, view = '') {
   let bnav = bottom();
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),
     h('div.hbody', nav, h('main.hmain', list)), credit(), bnav));
-  document.title = (trash ? t('trash') + ' – ' : starred ? t('starred') + ' – ' : recent ? t('recent') + ' – ' : '') + 'SavWhiteboard';
+  document.title = (trash ? t('trash') + ' – ' : tpls ? t('nav_templates') + ' – ' : starred ? t('starred') + ' – ' : recent ? t('recent') + ' – ' : '') + 'SavWhiteboard';
   repaint = () => { if (list.isConnected) draw(); };
   // the sections pinned, or their order, chosen again (here, in another tab, from the account): the menus drawn again
   const onHome = (e) => {

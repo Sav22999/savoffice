@@ -10,7 +10,7 @@ Every board starts from a **paper**: a background colour with a watermark (dots,
 
 ## The quickest way
 
-In the home, under **Start a board**, press a paper: the board is created and opens at once, named **Untitled board**.
+In the home, under **Start a board** (or in the **Templates** section, with every paper), press a paper: the board is created and opens at once, named **Untitled board**.
 
 ## With a name
 

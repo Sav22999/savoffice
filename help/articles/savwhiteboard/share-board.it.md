@@ -10,7 +10,7 @@ Le persone che aggiungi vedono la lavagna e, se possono modificarla, scrivono e 
 
 ## Aggiungere una persona
 
-1. Apri la lavagna e premi [[share]] nella barra del titolo (oppure [[more]] › **Condividi la lavagna**).
+1. Apri la lavagna e premi [[share]] nella barra del titolo (se l’hai tolto dalla barra: [[more]] › **Condividi la lavagna**).
 2. Sotto **Persone** scrivi l’**Indirizzo email** del suo account SavOffice.
 3. Lì accanto scegli **Sola lettura** o **Scrittura**.
 4. Premi [[share]]: compare **Condiviso con…**, e la persona entra nell’elenco.
