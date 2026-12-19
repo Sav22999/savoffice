@@ -528,6 +528,21 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "iCalendar, CSV e .savcal convertiti l’uno nell’altro in SavConverter, come li legge SavCalendar"
                     ]
+                ],
+                [
+                    "savtrackers",
+                    "I viaggi, le ricette e gli altri elementi con una data di SavTrackers, in un livello da accendere o spegnere.",
+                    []
+                ],
+                [
+                    "savinvites",
+                    "Gli inviti di SavInvites in un livello tutto loro; da un evento o da un compleanno, «Crea un invito in SavInvites».",
+                    []
+                ],
+                [
+                    "savclasses",
+                    "Le scadenze dei compiti delle tue classi, nel colore della classe, nel livello SavClasses.",
+                    []
                 ]
             ],
             "all": [
@@ -640,6 +655,21 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "iCalendar, CSV and .savcal converted into each other in SavConverter, as SavCalendar reads them"
                     ]
+                ],
+                [
+                    "savtrackers",
+                    "The trips, recipes and other items with a date of SavTrackers, in a layer to turn on or off.",
+                    []
+                ],
+                [
+                    "savinvites",
+                    "SavInvites invitations in a layer of their own; from an event or a birthday, “Make an invitation in SavInvites”.",
+                    []
+                ],
+                [
+                    "savclasses",
+                    "The due dates of the assignments of your classes, in the colour of the class, in the SavClasses layer.",
+                    []
                 ]
             ],
             "all": [
@@ -675,6 +705,602 @@ window.SAVOFFICE_DETAILS = {
                         "Tasks with a due day from SavTasks",
                         "Form deadlines and planned newsletters",
                         ".savcal, .ics and CSV files; offline too"
+                    ]
+                ]
+            ],
+            "level": "Stable",
+            "level_t": "It does what it promises and changes little.",
+            "account": "Needed to use it",
+            "offline": "Yes, after the first visit",
+            "langs": "English, Italian"
+        }
+    },
+    "savchats": {
+        "page": "https://www.savoffice.eu/apps/savchats/",
+        "url": "https://www.savoffice.eu/savchats/",
+        "privacy": "https://www.savoffice.eu/savchats/privacy.html",
+        "status": "https://www.savoffice.eu/status/?lang=%s#savchats",
+        "source": "https://github.com/Sav22999/savoffice/tree/main/savchats",
+        "level": 3,
+        "files": [
+            ".savcha",
+            "JPEG",
+            "HEIC",
+            "MP4",
+            "PDF",
+            "Ogni file"
+        ],
+        "it": {
+            "lead": "Chat a due e di gruppo cifrate end-to-end: nessun numero di telefono e nessuna rubrica caricata, ognuno ha un ID SavChats che dà con un link o un QR code. Risposte, reazioni, messaggi modificati o eliminati per tutti, messaggi a tempo, foto, video, messaggi vocali, file fino a 100 MB, sondaggi e la posizione. Tutto è cifrato nel browser e conservato nel Vault di SavOffice: ritrovi le stesse chat su ogni dispositivo, e il server non legge una parola.",
+            "feat": [
+                [
+                    "Un ID, non un numero",
+                    "Ognuno ha un ID SavChats di otto caratteri, da dare con un link, un QR code o un’email: nessuno ti trova dal numero di telefono o dalla rubrica."
+                ],
+                [
+                    "Contatti verificati",
+                    "Tre livelli in tre puntini: chi ti ha scritto, chi hai aggiunto con il suo ID, chi hai verificato di persona con il QR code; se la sua chiave cambia, la chat te lo dice."
+                ],
+                [
+                    "Cifrato, e su ogni dispositivo",
+                    "Messaggi e file sono cifrati end-to-end, e contatti, chat e impostazioni stanno nel Vault di SavOffice: con lo stesso PIN ritrovi tutto su un altro dispositivo."
+                ],
+                [
+                    "Gruppi che decidono",
+                    "Fino a 64 persone, con amministratori, sondaggi a una o più risposte e la posizione da mandare su una piccola mappa."
+                ],
+                [
+                    "Come piace a te",
+                    "Spunte, orario, colore e forma dei fumetti, sfondi e dimensione del testo; ogni chat può avere i suoi colori."
+                ]
+            ],
+            "extra": "Nessun numero di telefono: ti trovano solo con il tuo ID, e un contatto verificato di persona ha i suoi tre puntini. Le chat sono cifrate nel browser e conservate nel Vault, così le ritrovi uguali su ogni dispositivo senza che il server legga nulla.",
+            "works": [
+                [
+                    "savdrive",
+                    "Un file di SavDrive si invia in una chat, e un file ricevuto si salva in SavDrive; i messaggi si aprono con lo stesso PIN del Vault.",
+                    [
+                        "Allega un file di SavDrive dal menu di +",
+                        "Salva in SavDrive un file ricevuto, o un archivio .savcha",
+                        "Le chat si aprono con il PIN del Vault di SavDrive, o con la sua password di ripristino"
+                    ]
+                ],
+                [
+                    "savcontacts",
+                    "Inviti a SavChats chi è nella rubrica, e un contatto della chat si salva in SavContacts con il suo ID.",
+                    [
+                        "Cerca nella rubrica chi invitare a SavChats",
+                        "Chi ha già un ID SavChats nella rubrica si aggiunge subito",
+                        "Salva un contatto della chat in SavContacts, con il suo ID"
+                    ]
+                ],
+                [
+                    "savmail",
+                    "L’invito con il tuo ID parte da SavMail, già scritto.",
+                    [
+                        "L’invito con il link del tuo ID si apre in SavMail, pronto da inviare"
+                    ]
+                ],
+                [
+                    "savpdfs",
+                    "Un PDF ricevuto si apre in SavPdfs, e da SavPdfs un PDF si invia in una chat.",
+                    [
+                        "Un PDF ricevuto si apre in SavPdfs",
+                        "Da SavPdfs, «Invia in SavChats»"
+                    ]
+                ],
+                [
+                    "savdocuments",
+                    "Documenti, fogli di calcolo e presentazioni ricevuti si aprono nelle loro app, e dalle loro app si inviano in una chat.",
+                    [
+                        "Documenti, fogli di calcolo e presentazioni ricevuti si aprono in SavDocuments, SavSpreadsheets e SavPresentations",
+                        "Dagli editor, ⌘J › «Invia in SavChats», nel formato del file"
+                    ]
+                ],
+                [
+                    "savphotos",
+                    "Foto e video di SavPhotos inviati in una chat con «Invia in SavChats».",
+                    [
+                        "Foto e video inviati in una chat dal visualizzatore di SavPhotos"
+                    ]
+                ],
+                [
+                    "savconverter",
+                    "Un file ricevuto si converte con SavConverter: un HEIC in JPG, un Word in PDF.",
+                    [
+                        "«Converti con SavConverter» sul file di un messaggio"
+                    ]
+                ],
+                [
+                    "savcompresser",
+                    "Un video o un PDF troppo grande si riduce con SavCompresser prima di inviarlo.",
+                    [
+                        "«Comprimi con SavCompresser» sul file di un messaggio"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "Le chat",
+                    [
+                        "Chat a due e gruppi fino a 64 persone, con amministratori",
+                        "Risposte, reazioni, messaggi modificati ed eliminati per te o per tutti",
+                        "Messaggi a tempo, da 30 secondi a 30 giorni",
+                        "Bozze, chat fissate, silenziate e archiviate, messaggi non letti, «sta scrivendo…»",
+                        "Sondaggi nei gruppi e la posizione di adesso su una piccola mappa",
+                        "Cerca nei messaggi, e il cestino tiene chat e contatti per 30 giorni"
+                    ]
+                ],
+                [
+                    "Foto, vocali e file",
+                    [
+                        "Foto alleggerite con l’anteprima, video, audio e ogni file fino a 100 MB",
+                        "Album da 2 a 20 foto e video in un messaggio",
+                        "Messaggi vocali fino a 15 minuti, ascoltati a 1×, 1,5× o 2×",
+                        "File da SavDrive, salvati in SavDrive, aperti nell’app della suite che li legge"
+                    ]
+                ],
+                [
+                    "Contatti e privacy",
+                    [
+                        "Un ID SavChats al posto del numero di telefono, con link e QR code",
+                        "Tre livelli di fiducia; verifica di persona con il QR code o le impronte",
+                        "Inviti per email a chi è in SavContacts, con SavMail o la posta del dispositivo",
+                        "Conferme di consegna e di lettura e «sta scrivendo» da spegnere una per una; blocco dei contatti",
+                        "Notifiche con o senza il testo"
+                    ]
+                ],
+                [
+                    "Sicurezza e backup",
+                    [
+                        "Cifrato end-to-end: chiavi ECDH P-256 e AES-256-GCM, tutto nel browser",
+                        "Contatti, chat e impostazioni nel Vault di SavOffice: stesso PIN di SavDrive, SavPhotos, SavAuthenticator, SavMail e SavDiary",
+                        "Ogni modifica chiede la prova del Vault aperto: una sessione rubata non basta per scrivere o cancellare",
+                        "Una chat o tutto l’archivio in un file .savcha cifrato, scaricato o in SavDrive",
+                        "Si legge anche offline, dopo la prima apertura"
+                    ]
+                ]
+            ],
+            "level": "Stabile",
+            "level_t": "Fa quello che promette e cambia poco.",
+            "account": "Serve per usarla",
+            "offline": "Sì, dopo la prima visita",
+            "langs": "Inglese, italiano"
+        },
+        "en": {
+            "lead": "One-to-one and group chats encrypted end to end: no phone number and no address book uploaded, everyone has a SavChats ID to give by link or QR code. Replies, reactions, messages edited or deleted for everyone, disappearing messages, photos, videos, voice messages, files up to 100 MB, polls and your location. Everything is encrypted in the browser and kept in the SavOffice Vault: you find the same chats on every device, and the server cannot read a word.",
+            "feat": [
+                [
+                    "An ID, not a number",
+                    "Everyone has a SavChats ID of eight characters, to give by link, QR code or email: nobody finds you from a phone number or an address book."
+                ],
+                [
+                    "Verified contacts",
+                    "Three levels in three dots: who wrote to you, who you added by their ID, who you verified in person with the QR code; if their key changes, the chat tells you."
+                ],
+                [
+                    "Encrypted, and on every device",
+                    "Messages and files are encrypted end to end, and contacts, chats and settings live in the SavOffice Vault: with the same PIN you find everything on another device."
+                ],
+                [
+                    "Groups that decide",
+                    "Up to 64 people, with admins, polls with one or more answers and your location sent on a small map."
+                ],
+                [
+                    "The way you like",
+                    "Ticks, time, colour and shape of the bubbles, backgrounds and text size; each chat can have its own colours."
+                ]
+            ],
+            "extra": "No phone number: people find you only by your ID, and a contact verified in person gets its three dots. The chats are encrypted in the browser and kept in the Vault, so you find them the same on every device without the server reading anything.",
+            "works": [
+                [
+                    "savdrive",
+                    "A SavDrive file is sent in a chat, and a file received is saved in SavDrive; the messages open with the same PIN of the Vault.",
+                    [
+                        "Attach a SavDrive file from the + menu",
+                        "Save in SavDrive a file received, or a .savcha archive",
+                        "The chats open with the PIN of the SavDrive Vault, or with its recovery password"
+                    ]
+                ],
+                [
+                    "savcontacts",
+                    "Invite to SavChats whoever is in the address book, and a chat contact is saved in SavContacts with its ID.",
+                    [
+                        "Search the address book for whom to invite to SavChats",
+                        "Whoever already has a SavChats ID in the address book is added at once",
+                        "Save a chat contact in SavContacts, with its ID"
+                    ]
+                ],
+                [
+                    "savmail",
+                    "The invitation with your ID leaves from SavMail, already written.",
+                    [
+                        "The invitation with the link of your ID opens in SavMail, ready to send"
+                    ]
+                ],
+                [
+                    "savpdfs",
+                    "A PDF received opens in SavPdfs, and from SavPdfs a PDF is sent in a chat.",
+                    [
+                        "A PDF received opens in SavPdfs",
+                        "From SavPdfs, “Send in SavChats”"
+                    ]
+                ],
+                [
+                    "savdocuments",
+                    "Documents, spreadsheets and presentations received open in their apps, and from their apps they are sent in a chat.",
+                    [
+                        "Documents, spreadsheets and presentations received open in SavDocuments, SavSpreadsheets and SavPresentations",
+                        "From the editors, ⌘J › “Send in SavChats”, in the format of the file"
+                    ]
+                ],
+                [
+                    "savphotos",
+                    "Photos and videos of SavPhotos sent in a chat with “Send in SavChats”.",
+                    [
+                        "Photos and videos sent in a chat from the viewer of SavPhotos"
+                    ]
+                ],
+                [
+                    "savconverter",
+                    "A file received is converted with SavConverter: a HEIC to JPG, a Word file to PDF.",
+                    [
+                        "“Convert with SavConverter” on the file of a message"
+                    ]
+                ],
+                [
+                    "savcompresser",
+                    "A video or a PDF that is too big is made smaller with SavCompresser before sending it.",
+                    [
+                        "“Make smaller with SavCompresser” on the file of a message"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "Chats",
+                    [
+                        "One-to-one chats and groups of up to 64 people, with admins",
+                        "Replies, reactions, messages edited and deleted for you or for everyone",
+                        "Disappearing messages, from 30 seconds to 30 days",
+                        "Drafts, pinned, muted and archived chats, unread counts, “is writing…”",
+                        "Polls in groups and your location of now on a small map",
+                        "Search the messages, and the trash keeps chats and contacts for 30 days"
+                    ]
+                ],
+                [
+                    "Photos, voice and files",
+                    [
+                        "Photos made lighter with a preview, videos, audio and any file up to 100 MB",
+                        "Albums of 2 to 20 photos and videos in one message",
+                        "Voice messages of up to 15 minutes, played at 1×, 1.5× or 2×",
+                        "Files from SavDrive, saved in SavDrive, opened in the app of the suite that reads them"
+                    ]
+                ],
+                [
+                    "Contacts and privacy",
+                    [
+                        "A SavChats ID instead of a phone number, with a link and a QR code",
+                        "Three levels of trust; verification in person with the QR code or the fingerprints",
+                        "Invitations by email to whoever is in SavContacts, with SavMail or the mail app of the device",
+                        "Delivery and read receipts and “is writing” to turn off one by one; blocking contacts",
+                        "Notifications with or without the text"
+                    ]
+                ],
+                [
+                    "Security and backups",
+                    [
+                        "End-to-end encrypted: ECDH P-256 keys and AES-256-GCM, all in the browser",
+                        "Contacts, chats and settings in the SavOffice Vault: the same PIN as SavDrive, SavPhotos, SavAuthenticator, SavMail and SavDiary",
+                        "Every change needs the proof of the open Vault: a stolen session is not enough to write or delete",
+                        "A chat or the whole archive in an encrypted .savcha file, downloaded or in SavDrive",
+                        "It can be read offline too, after the first opening"
+                    ]
+                ]
+            ],
+            "level": "Stable",
+            "level_t": "It does what it promises and changes little.",
+            "account": "Needed to use it",
+            "offline": "Yes, after the first visit",
+            "langs": "English, Italian"
+        }
+    },
+    "savclasses": {
+        "page": "https://www.savoffice.eu/apps/savclasses/",
+        "url": "https://www.savoffice.eu/savclasses/",
+        "privacy": "https://www.savoffice.eu/savclasses/privacy.html",
+        "status": "https://www.savoffice.eu/status/?lang=%s#savclasses",
+        "source": "https://github.com/Sav22999/savoffice/tree/main/savclasses",
+        "level": 3,
+        "files": [
+            ".savcla",
+            "CSV"
+        ],
+        "it": {
+            "lead": "Classi libere e aperte per una scuola, un corso o un gruppo: un’alternativa a Google Classroom. Gli insegnanti scrivono annunci, danno compiti con istruzioni, file, link, scadenza e punti e condividono i materiali per argomento; gli studenti entrano con un codice o un link, consegnano file, link e un testo, e vedono voto e commento quando il lavoro viene restituito. Le scadenze arrivano in SavCalendar e SavTasks, i file stanno in SavDrive e i quiz di SavForms danno il voto. Chiunque abbia un account può creare una classe.",
+            "feat": [
+                [
+                    "Si entra con un codice",
+                    "Gli studenti entrano con un codice di sette caratteri o un link; gli insegnanti hanno il loro, e si aggiungono anche per email."
+                ],
+                [
+                    "Compiti che si aprono da soli",
+                    "Un compito compare agli studenti quando si apre e si chiude all’ora scelta; dopo, si legge soltanto o sparisce."
+                ],
+                [
+                    "Una copia per ogni studente",
+                    "Un documento, un foglio o una presentazione allegati come copia: ogni studente ha la sua, da modificare finché non consegna."
+                ],
+                [
+                    "Il registro dei voti",
+                    "Tutti i voti della classe in una tabella, con la media di ognuno, da scaricare in CSV e aprire in SavSpreadsheets."
+                ],
+                [
+                    "File .savcla",
+                    "Una classe intera, con compiti, materiali e file, in un file: l’anno dopo la riapri e cambi solo le date."
+                ]
+            ],
+            "extra": "Un compito può aprirsi e chiudersi da solo e dare a ogni studente la sua copia di un documento; il punteggio di un quiz di SavForms diventa il voto con un tocco, e le scadenze arrivano da sole in SavCalendar e SavTasks.",
+            "works": [
+                [
+                    "savdrive",
+                    "Ogni file allegato o consegnato va nel SavDrive di chi lo carica, in una cartella per classe; «Da SavDrive» allega i file che hai già.",
+                    [
+                        "Ogni file allegato o consegnato va nel SavDrive di chi lo carica, in Il mio drive › SavClasses › classe",
+                        "«Da SavDrive» allega i file che hai già; la classe li mostra solo a chi può vederli"
+                    ]
+                ],
+                [
+                    "savcalendar",
+                    "Le scadenze dei compiti nel calendario, nel colore della classe, con una spunta quando sono consegnati.",
+                    [
+                        "Le scadenze dei compiti nel livello SavClasses, nel colore della classe",
+                        "Una spunta su quelli già consegnati; quelli non ancora aperti non compaiono"
+                    ]
+                ],
+                [
+                    "savtasks",
+                    "I compiti da consegnare e i lavori da correggere tra le cose da fare, anche in Oggi e In arrivo.",
+                    [
+                        "La sezione Da SavClasses: i compiti da consegnare e i lavori da correggere",
+                        "Anche in Oggi e In arrivo; ci arrivi da «Anche in SavTasks» in Da fare"
+                    ]
+                ],
+                [
+                    "savforms",
+                    "Un modulo o un quiz di SavForms allegato a un compito: il punteggio di ogni studente diventa il voto con un tocco.",
+                    [
+                        "«Modulo di SavForms» allega un tuo modulo o quiz, da compilare dal suo link",
+                        "Il punteggio di ogni studente compare nel suo lavoro, con «Usa come voto»"
+                    ]
+                ],
+                [
+                    "savdocuments",
+                    "Un documento, un foglio o una presentazione nuovi nascono dentro il compito, anche come copia per ogni studente.",
+                    [
+                        "«Nuovo» negli allegati crea un documento, un foglio, una presentazione, una lavagna, un diagramma o un quaderno",
+                        "Come copia, ogni studente ha la sua, da modificare finché non consegna"
+                    ]
+                ],
+                [
+                    "savmail",
+                    "«Scrivi alla classe» apre SavMail con gli studenti in copia nascosta.",
+                    [
+                        "«Scrivi alla classe»: insegnanti in copia, studenti in copia nascosta",
+                        "«Scrivi con SavMail» per una persona sola"
+                    ]
+                ],
+                [
+                    "savcontacts",
+                    "Le persone della classe in un gruppo della rubrica, con il nome della classe.",
+                    [
+                        "«Aggiungi a SavContacts» mette le persone della classe in un gruppo con il suo nome"
+                    ]
+                ],
+                [
+                    "savspreadsheets",
+                    "Il registro dei voti in CSV si apre in SavSpreadsheets appena scaricato.",
+                    [
+                        "Il registro dei voti in CSV si apre in SavSpreadsheets appena scaricato"
+                    ]
+                ],
+                [
+                    "savschedules",
+                    "I colloqui con le famiglie: un foglio di posti già intitolato con la classe, da condividere.",
+                    [
+                        "«Colloqui con i genitori in SavSchedules» apre un foglio di posti intitolato con la classe"
+                    ]
+                ],
+                [
+                    "savinvites",
+                    "Un invito per la classe, già intitolato: per una riunione, una gita, una festa.",
+                    [
+                        "«Crea un invito per la classe» apre SavInvites con un invito già intitolato"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "Classi",
+                    [
+                        "Nome, sezione, materia, aula, descrizione e colore; nove modelli",
+                        "Un codice per gli studenti e uno per gli insegnanti, link d’invito, aggiunta per email",
+                        "Più insegnanti; il proprietario può passare la classe a un altro",
+                        "Stelle, recenti, archivio; le sezioni Insegni e Iscritto"
+                    ]
+                ],
+                [
+                    "Bacheca e lavori",
+                    [
+                        "Annunci con allegati, fissati in alto, con i commenti",
+                        "Compiti, verifiche, esercizi, interrogazioni e progetti con scadenza e punti",
+                        "Materiali per argomento",
+                        "Apertura e chiusura programmate, o a mano; una copia di un file per ogni studente"
+                    ]
+                ],
+                [
+                    "Consegne e voti",
+                    [
+                        "File, link e un testo; consegna e ritiro",
+                        "Voto, commento e restituzione, con un’email allo studente",
+                        "Commenti privati tra studente e insegnanti",
+                        "Il registro con le medie, in CSV; Da fare di tutte le classi",
+                        "Promemoria a chi non ha consegnato, e il giorno prima della scadenza"
+                    ]
+                ],
+                [
+                    "File e app",
+                    [
+                        "I file in SavDrive, in una cartella per classe",
+                        "File .savcla per salvare e riusare una classe",
+                        "Le scadenze in SavCalendar e SavTasks; i quiz di SavForms"
+                    ]
+                ]
+            ],
+            "level": "Stabile",
+            "level_t": "Fa quello che promette e cambia poco.",
+            "account": "Serve per usarla",
+            "offline": "Sì, dopo la prima visita",
+            "langs": "Inglese, italiano"
+        },
+        "en": {
+            "lead": "Free, open classes for a school, a course or a group: an alternative to Google Classroom. Teachers write announcements, give assignments with instructions, files, links, a due date and points and share materials by topic; students join with a code or a link, hand in files, links and a text, and see the grade and the comment when the work is returned. Due dates arrive in SavCalendar and SavTasks, files live in SavDrive and SavForms quizzes give the grade. Anyone with an account can create a class.",
+            "feat": [
+                [
+                    "Join with a code",
+                    "Students join with a seven-character code or a link; teachers have their own, and can also be added by email."
+                ],
+                [
+                    "Assignments that open by themselves",
+                    "An assignment shows to the students when it opens and closes at the time chosen; after that, it is read only or disappears."
+                ],
+                [
+                    "A copy for each student",
+                    "A document, sheet or presentation attached as a copy: each student gets their own, to change until they hand it in."
+                ],
+                [
+                    "The register of grades",
+                    "Every grade of the class in one table, with each student’s average, to download as CSV and open in SavSpreadsheets."
+                ],
+                [
+                    ".savcla files",
+                    "A whole class, with assignments, materials and files, in one file: the next year you open it again and change only the dates."
+                ]
+            ],
+            "extra": "An assignment can open and close by itself and give each student their own copy of a document; the score of a SavForms quiz becomes the grade with one press, and due dates arrive by themselves in SavCalendar and SavTasks.",
+            "works": [
+                [
+                    "savdrive",
+                    "Every file attached or handed in goes into the SavDrive of whoever uploads it, in a folder for each class; «From SavDrive» attaches the files you already have.",
+                    [
+                        "Every file attached or handed in goes into the SavDrive of whoever uploads it, in My drive › SavClasses › class",
+                        "«From SavDrive» attaches the files you already have; the class shows them only to who may see them"
+                    ]
+                ],
+                [
+                    "savcalendar",
+                    "The due dates of the assignments in the calendar, in the colour of the class, with a tick once handed in.",
+                    [
+                        "The due dates of the assignments in the SavClasses layer, in the colour of the class",
+                        "A tick on the ones already handed in; the ones not open yet do not show"
+                    ]
+                ],
+                [
+                    "savtasks",
+                    "The assignments to hand in and the work to correct among the things to do, in Today and Upcoming too.",
+                    [
+                        "The From SavClasses section: the assignments to hand in and the work to correct",
+                        "In Today and Upcoming too; you get there from «Also in SavTasks» in To do"
+                    ]
+                ],
+                [
+                    "savforms",
+                    "A SavForms form or quiz attached to an assignment: each student’s score becomes the grade with one press.",
+                    [
+                        "«Form of SavForms» attaches one of your forms or quizzes, to answer from its link",
+                        "Each student’s score shows in their work, with «Use as the grade»"
+                    ]
+                ],
+                [
+                    "savdocuments",
+                    "A new document, sheet or presentation is born inside the assignment, also as a copy for each student.",
+                    [
+                        "«New» in the attachments makes a document, sheet, presentation, whiteboard, diagram or notebook",
+                        "As a copy, each student gets their own, to change until they hand it in"
+                    ]
+                ],
+                [
+                    "savmail",
+                    "«Write to the class» opens SavMail with the students in blind copy.",
+                    [
+                        "«Write to the class»: teachers in copy, students in blind copy",
+                        "«Write with SavMail» for one person"
+                    ]
+                ],
+                [
+                    "savcontacts",
+                    "The people of the class in a group of the address book, named as the class.",
+                    [
+                        "«Add to SavContacts» puts the people of the class in a group named after it"
+                    ]
+                ],
+                [
+                    "savspreadsheets",
+                    "The register of grades as CSV opens in SavSpreadsheets as soon as it is downloaded.",
+                    [
+                        "The register of grades as CSV opens in SavSpreadsheets as soon as it is downloaded"
+                    ]
+                ],
+                [
+                    "savschedules",
+                    "Parent-teacher interviews: a sheet of slots already titled with the class, to share.",
+                    [
+                        "«Parent-teacher interviews in SavSchedules» opens a sheet of slots titled with the class"
+                    ]
+                ],
+                [
+                    "savinvites",
+                    "An invitation for the class, already titled: for a meeting, a trip, a party.",
+                    [
+                        "«Make an invitation for the class» opens SavInvites with an invitation already titled"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "Classes",
+                    [
+                        "Name, section, subject, room, description and colour; nine templates",
+                        "A code for the students and one for the teachers, invite links, adding by email",
+                        "Several teachers; the owner can hand the class to another",
+                        "Stars, recent, archive; the Teaching and Enrolled sections"
+                    ]
+                ],
+                [
+                    "Stream and classwork",
+                    [
+                        "Announcements with attachments, pinned at the top, with comments",
+                        "Assignments, tests, exercises, oral tests and projects with a due date and points",
+                        "Materials by topic",
+                        "Scheduled opening and closing, or by hand; a copy of a file for each student"
+                    ]
+                ],
+                [
+                    "Hand-ins and grades",
+                    [
+                        "Files, links and a text; hand in and take back",
+                        "Grade, comment and return, with an email to the student",
+                        "Private comments between a student and the teachers",
+                        "The register with the averages, as CSV; To do across every class",
+                        "Reminders to who has not handed in, and the day before the due date"
+                    ]
+                ],
+                [
+                    "Files and apps",
+                    [
+                        "The files in SavDrive, in a folder for each class",
+                        ".savcla files to save and reuse a class",
+                        "Due dates in SavCalendar and SavTasks; SavForms quizzes"
                     ]
                 ]
             ],
@@ -1033,6 +1659,16 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "vCard, CSV di Google e Outlook e .savcon convertiti l’uno nell’altro in SavConverter, come li legge SavContacts"
                     ]
+                ],
+                [
+                    "savinvites",
+                    "Accanto al compleanno di un contatto, «Organizza una festa in SavInvites».",
+                    []
+                ],
+                [
+                    "savchats",
+                    "Un contatto può avere il suo ID SavChats, e da SavChats lo inviti per email.",
+                    []
                 ]
             ],
             "all": [
@@ -1127,6 +1763,16 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "vCard, Google and Outlook CSV and .savcon converted into each other in SavConverter, as SavContacts reads them"
                     ]
+                ],
+                [
+                    "savinvites",
+                    "Next to the birthday of a contact, “Plan a party in SavInvites”.",
+                    []
+                ],
+                [
+                    "savchats",
+                    "A contact can have its SavChats ID, and from SavChats you invite them by email.",
+                    []
                 ]
             ],
             "all": [
@@ -2364,7 +3010,9 @@ window.SAVOFFICE_DETAILS = {
             ".savnot",
             ".savdia",
             ".savsco",
-            ".savrea"
+            ".savrea",
+            ".savinv",
+            ".savcla"
         ],
         "it": {
             "lead": "Un posto per foto, documenti e cartelle, da ritrovare su qualsiasi dispositivo: carichi file di ogni dimensione, anche intere cartelle trascinandole, li guardi senza scaricarli e li condividi con un link. Il Vault cifra nel browser i file più privati, e il drive si apre anche come un’unità del computer, nel Finder, in Esplora file e su Linux (WebDAV). Ogni account ha 500 MB gratis.",
@@ -2493,6 +3141,26 @@ window.SAVOFFICE_DETAILS = {
                         "Nuovi spartiti creati nel drive, aperti in SavScores; anche i file MusicXML",
                         "I file .savsco con la prima pagina come anteprima"
                     ]
+                ],
+                [
+                    "savtrackers",
+                    "I backup .savtra di SavTrackers si tengono nel drive e si aprono con un clic.",
+                    []
+                ],
+                [
+                    "savinvites",
+                    "Un file .savinv si apre in SavInvites e diventa una nuova bozza.",
+                    []
+                ],
+                [
+                    "savclasses",
+                    "I file delle classi in una cartella per classe; un file .savcla si apre in SavClasses.",
+                    []
+                ],
+                [
+                    "savchats",
+                    "Dal menu di un file, «Invia in SavChats»: il file parte cifrato nella chat che scegli; un file ricevuto in chat si salva nel drive.",
+                    []
                 ]
             ],
             "all": [
@@ -2713,6 +3381,26 @@ window.SAVOFFICE_DETAILS = {
                         "New scores created in the drive, opened in SavScores; MusicXML files too",
                         ".savsco files with their first page as the preview"
                     ]
+                ],
+                [
+                    "savtrackers",
+                    "SavTrackers .savtra backups are kept in the drive and open with a click.",
+                    []
+                ],
+                [
+                    "savinvites",
+                    "A .savinv file opens in SavInvites and becomes a new draft.",
+                    []
+                ],
+                [
+                    "savclasses",
+                    "The files of the classes in a folder for each class; a .savcla file opens in SavClasses.",
+                    []
+                ],
+                [
+                    "savchats",
+                    "From the menu of a file, “Send in SavChats”: the file goes encrypted in the chat you choose; a file received in a chat is saved in the drive.",
+                    []
                 ]
             ],
             "all": [
@@ -2885,6 +3573,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "Un grafico di SavSpreadsheets come immagine, dalla finestra «Inserisci media»"
                     ]
+                ],
+                [
+                    "savclasses",
+                    "Un quiz allegato a un compito di SavClasses: il punteggio diventa il voto.",
+                    []
                 ]
             ],
             "all": [
@@ -2991,6 +3684,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "A SavSpreadsheets chart as a picture, from the Insert media window"
                     ]
+                ],
+                [
+                    "savclasses",
+                    "A quiz attached to a SavClasses assignment: the score becomes the grade.",
+                    []
                 ]
             ],
             "all": [
@@ -3021,6 +3719,284 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "Colours and fonts of your own",
                         ".savfor files; the deadline in SavCalendar"
+                    ]
+                ]
+            ],
+            "level": "Stable",
+            "level_t": "It does what it promises and changes little.",
+            "account": "Needed to use it",
+            "offline": "No",
+            "langs": "English, Italian"
+        }
+    },
+    "savinvites": {
+        "page": "https://www.savoffice.eu/apps/savinvites/",
+        "url": "https://www.savoffice.eu/savinvites/",
+        "privacy": "https://www.savoffice.eu/savinvites/privacy.html",
+        "status": "https://www.savoffice.eu/status/?lang=%s#savinvites",
+        "source": "https://github.com/Sav22999/savoffice/tree/main/savinvites",
+        "level": 3,
+        "files": [
+            ".savinv",
+            ".ics",
+            "CSV",
+            "PDF"
+        ],
+        "it": {
+            "lead": "Inviti liberi e aperti per compleanni, matrimoni, lauree, battesimi, aperitivi e ogni altra festa: un’alternativa ad Apple Invites, Evite e Paperless Post. L’invito ha un aspetto tutto suo, con la tua foto, i colori, il carattere e una piccola festa quando si apre, e si condivide con un link: gli ospiti rispondono dal telefono senza account, dicono chi viene con loro e cosa portano. Posti limitati con lista d’attesa, cose da portare o lista regali, novità per tutti anche per email; gli eventi compaiono in SavCalendar.",
+            "feat": [
+                [
+                    "Un aspetto tutto suo",
+                    "Trenta occasioni, sedici stili pronti, la tua foto e una piccola festa quando si apre."
+                ],
+                [
+                    "Un link, nessun account",
+                    "Gli ospiti rispondono da qualsiasi telefono; un link personale per cambiare idea."
+                ],
+                [
+                    "Chi viene, e con chi",
+                    "Adulti e bambini, le tue domande, un limite di posti con lista d’attesa."
+                ],
+                [
+                    "Cosa portare, o i regali",
+                    "Ognuno prende quello che manca: niente due torte, e i regali restano una sorpresa."
+                ],
+                [
+                    "Novità per tutti",
+                    "Una bacheca con le novità, anche per email, e i messaggi degli ospiti."
+                ]
+            ],
+            "extra": "Gli ospiti rispondono dal telefono senza account e prendono quello che manca da portare: niente due torte, e i regali restano una sorpresa. Quando i posti finiscono c’è la lista d’attesa, e chi aspetta entra da solo appena un posto si libera.",
+            "works": [
+                [
+                    "savcalendar",
+                    "Gli inviti che mandi e quelli a cui rispondi compaiono in SavCalendar, nel colore dell’invito; da un evento o da un compleanno del calendario nasce un invito già compilato.",
+                    [
+                        "Gli inviti che mandi e quelli a cui rispondi con il tuo account, nel livello SavInvites, nel colore dell’invito",
+                        "«Crea un invito in SavInvites» da un evento, «Organizza una festa in SavInvites» da un compleanno"
+                    ]
+                ],
+                [
+                    "savschedules",
+                    "Nessuna data ancora? Un sondaggio di SavSchedules la trova con gli ospiti, e la data scelta diventa un invito.",
+                    [
+                        "«Crea un invito» accanto alla data scelta di un sondaggio, con il suo titolo e il suo luogo",
+                        "Senza data, «Trovala con i tuoi ospiti in SavSchedules» apre un sondaggio"
+                    ]
+                ],
+                [
+                    "savcontacts",
+                    "Accanto al compleanno di un contatto, «Organizza una festa in SavInvites».",
+                    [
+                        "«Organizza una festa in SavInvites» accanto al compleanno di un contatto"
+                    ]
+                ],
+                [
+                    "savsplits",
+                    "Dagli ospiti un gruppo di SavSplits con il nome dell’evento e chi viene, per dividere le spese.",
+                    [
+                        "«Dividi le spese»: un gruppo con il nome dell’evento e chi viene"
+                    ]
+                ],
+                [
+                    "savmail",
+                    "Scrivi a un ospite in SavMail dal suo menu.",
+                    [
+                        "«Scrivi in SavMail» dal menu di un ospite con l’email"
+                    ]
+                ],
+                [
+                    "savdrive",
+                    "Un file .savinv nel drive si apre qui e diventa una nuova bozza.",
+                    [
+                        "Un file .savinv del drive si apre qui con un clic e diventa una nuova bozza"
+                    ]
+                ],
+                [
+                    "savclasses",
+                    "Dal menu di una classe, «Crea un invito per la classe», per chi insegna.",
+                    [
+                        "«Crea un invito per la classe», nel menu di una classe, per chi insegna"
+                    ]
+                ],
+                [
+                    "savtrackers",
+                    "Da un elemento nasce un invito: una cena da una ricetta, una festa da un viaggio.",
+                    [
+                        "«Crea un invito» da un elemento: una cena da una ricetta, una festa da un viaggio"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "L’invito",
+                    [
+                        "Titolo, chi invita, inizio e fine nel fuso dell’invito, luogo sulla mappa, messaggio",
+                        "I momenti della giornata: cerimonia, pranzo, festa, ognuno con ora e luogo",
+                        "Conto alla rovescia, meteo del giorno e file .ics per ogni calendario"
+                    ]
+                ],
+                [
+                    "Aspetto",
+                    [
+                        "Trenta occasioni in quattro gruppi, ognuna con quello con cui parte un invito nuovo",
+                        "Sedici stili pronti; colori, caratteri, motivi e cornici",
+                        "La tua foto in alto, anche nell’anteprima delle chat; una piccola festa quando si apre"
+                    ]
+                ],
+                [
+                    "Risposte",
+                    [
+                        "Sì, forse o no senza account, con un link personale per cambiare idea",
+                        "Adulti e bambini, le tue domande, una nota, una scadenza per rispondere",
+                        "Posti limitati con lista d’attesa: chi aspetta entra da solo e riceve un’email"
+                    ]
+                ],
+                [
+                    "Ospiti e bacheca",
+                    [
+                        "Le risposte una per una, risposte scritte a mano, un promemoria a chi ha detto forse, CSV",
+                        "Cose da portare o lista regali segreta",
+                        "Novità sulla bacheca, anche per email; i messaggi degli ospiti"
+                    ]
+                ],
+                [
+                    "File e app",
+                    [
+                        "File .savinv, con o senza gli ospiti; stampa o PDF",
+                        "Gli eventi in SavCalendar; inviti già compilati da SavSchedules, SavCalendar e SavContacts"
+                    ]
+                ]
+            ],
+            "level": "Stabile",
+            "level_t": "Fa quello che promette e cambia poco.",
+            "account": "Serve per usarla",
+            "offline": "No",
+            "langs": "Inglese, italiano"
+        },
+        "en": {
+            "lead": "Free, open invitations for birthdays, weddings, graduations, baptisms, aperitifs and any other party: an alternative to Apple Invites, Evite and Paperless Post. The invitation has a look of its own, with your picture, colours, font and a little celebration when it opens, and it is shared with a link: guests answer from their phone without an account, and say who comes along and what they bring. Limited places with a waiting list, things to bring or a gift list, news for everyone, also by email; the events show in SavCalendar.",
+            "feat": [
+                [
+                    "A look of its own",
+                    "Thirty occasions, sixteen ready styles, your picture and a little celebration when it opens."
+                ],
+                [
+                    "One link, no account",
+                    "Guests answer from any phone; a personal link to change their mind."
+                ],
+                [
+                    "Who comes, and with whom",
+                    "Adults and children, your questions, a limit of places with a waiting list."
+                ],
+                [
+                    "What to bring, or the gifts",
+                    "Everyone takes what is missing: no two cakes, and the gifts stay a surprise."
+                ],
+                [
+                    "News for everyone",
+                    "A board with the news, also by email, and the messages of the guests."
+                ]
+            ],
+            "extra": "Guests answer from their phone without an account and take what is still missing to bring: no two cakes, and the gifts stay a surprise. When the places run out there is a waiting list, and whoever waits comes in by themselves as soon as a place frees up.",
+            "works": [
+                [
+                    "savcalendar",
+                    "The invitations you send and the ones you answer show in SavCalendar, in the colour of the invitation; an event or a birthday of the calendar becomes an invitation already filled in.",
+                    [
+                        "The invitations you send and the ones you answer with your account, in the SavInvites layer, in the colour of the invitation",
+                        "“Make an invitation in SavInvites” from an event, “Plan a party in SavInvites” from a birthday"
+                    ]
+                ],
+                [
+                    "savschedules",
+                    "No date yet? A SavSchedules poll finds it with the guests, and the chosen date becomes an invitation.",
+                    [
+                        "“Make an invitation” next to the chosen date of a poll, with its title and place",
+                        "With no date, “Find one with your guests in SavSchedules” opens a poll"
+                    ]
+                ],
+                [
+                    "savcontacts",
+                    "Next to the birthday of a contact, “Plan a party in SavInvites”.",
+                    [
+                        "“Plan a party in SavInvites” next to the birthday of a contact"
+                    ]
+                ],
+                [
+                    "savsplits",
+                    "From the guests, a SavSplits group with the name of the event and who comes, to split the costs.",
+                    [
+                        "“Split the costs”: a group with the name of the event and who comes"
+                    ]
+                ],
+                [
+                    "savmail",
+                    "Write to a guest in SavMail from their menu.",
+                    [
+                        "“Write in SavMail” from the menu of a guest with an email"
+                    ]
+                ],
+                [
+                    "savdrive",
+                    "A .savinv file in the drive opens here and becomes a new draft.",
+                    [
+                        "A .savinv file of the drive opens here with one click and becomes a new draft"
+                    ]
+                ],
+                [
+                    "savclasses",
+                    "From the menu of a class, “Make an invitation for the class”, for the teachers.",
+                    [
+                        "“Make an invitation for the class”, in the menu of a class, for the teachers"
+                    ]
+                ],
+                [
+                    "savtrackers",
+                    "An item becomes an invitation: a dinner from a recipe, a party from a trip.",
+                    [
+                        "“Make an invitation” from an item: a dinner from a recipe, a party from a trip"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "The invitation",
+                    [
+                        "Title, who invites, start and end in the time zone of the invitation, place on the map, message",
+                        "The moments of the day: ceremony, lunch, party, each with its time and place",
+                        "Countdown, the weather of the day and an .ics file for any calendar"
+                    ]
+                ],
+                [
+                    "Look",
+                    [
+                        "Thirty occasions in four groups, each with what a new invitation starts with",
+                        "Sixteen ready styles; colours, fonts, patterns and frames",
+                        "Your picture on top, also in the preview of chats; a little celebration when it opens"
+                    ]
+                ],
+                [
+                    "Answers",
+                    [
+                        "Yes, maybe or no without an account, with a personal link to change one’s mind",
+                        "Adults and children, your questions, a note, a deadline to answer",
+                        "Limited places with a waiting list: whoever waits comes in by themselves and gets an email"
+                    ]
+                ],
+                [
+                    "Guests and board",
+                    [
+                        "The answers one by one, answers written by hand, a reminder to who said maybe, CSV",
+                        "Things to bring or a secret gift list",
+                        "News on the board, also by email; the messages of the guests"
+                    ]
+                ],
+                [
+                    "Files and apps",
+                    [
+                        ".savinv files, with or without the guests; print or PDF",
+                        "The events in SavCalendar; invitations already filled in from SavSchedules, SavCalendar and SavContacts"
                     ]
                 ]
             ],
@@ -3672,20 +4648,24 @@ window.SAVOFFICE_DETAILS = {
             "lead": "Un lettore di PDF che diventa un editor quando serve: cerchi nel testo, segui l’indice, evidenzi e commenti, leggi con il filtro scuro; poi correggi il testo direttamente nella pagina, compili o crei moduli, aggiungi, giri, sposti ed elimini pagine, metti immagini e firme. Ogni PDF aperto si salva da solo in SavDrive.",
             "feat": [
                 [
-                    "",
-                    "Ricerca, indice, miniature, segnalibri e preferiti; lettura notturna e a schermo intero"
+                    "Modifichi il testo dentro la pagina",
+                    "Premi «Modifica» e cambi le parole del PDF dove sono, aggiungi testo, immagini, disegni e rettangoli, giri, copi, sposti e togli pagine."
                 ],
                 [
-                    "",
-                    "Evidenziazioni, commenti e note sul testo selezionato, salvati nel PDF"
+                    "Moduli da compilare e da creare",
+                    "Compili i campi di un modulo e lo firmi; oppure aggiungi tu caselle di testo, spunte, scelte ed elenchi, con nome, valore e obbligo."
                 ],
                 [
-                    "",
-                    "Modifica: testo nella pagina, immagini, firme, disegni e rettangoli; pagine da aggiungere, ruotare, spostare, unire ad altri PDF o estrarre"
+                    "Evidenzi, commenti, prendi note",
+                    "Evidenziazioni, commenti e note restano nel PDF e si ritrovano tutti nel pannello laterale, con la loro pagina."
                 ],
                 [
-                    "",
-                    "Moduli da compilare, con campi da aggiungere e modificare; file .pdf e .savpdf, anche dall’app desktop"
+                    "Tutti gli strumenti PDF",
+                    "Unisci, dividi, comprimi, giri, togli ed estrai pagine, converti in immagini e viceversa: dalla home o con il PDF aperto."
+                ],
+                [
+                    "Ogni PDF si salva in SavDrive",
+                    "Un PDF aperto dal dispositivo va da solo nella cartella SavPdfs del drive, e riapre alla pagina dove eri, su ogni dispositivo."
                 ]
             ],
             "extra": "Cerchi nel testo, evidenzi, commenti e leggi di notte; poi modifichi il testo dentro la pagina, compili e crei moduli, aggiungi, giri e sposti pagine, metti immagini e firme. Ogni PDF si salva da solo in SavDrive.",
@@ -3762,9 +4742,62 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "Un PDF ridotto in SavCompresser si apre qui con un tocco"
                     ]
+                ],
+                [
+                    "savchats",
+                    "Un PDF si invia in una chat di SavChats, e un PDF ricevuto in chat si apre qui.",
+                    []
                 ]
             ],
-            "all": [],
+            "all": [
+                [
+                    "Leggere",
+                    [
+                        "Ricerca nel testo, zoom, la direzione delle pagine o una pagina alla volta, schermo intero",
+                        "Pagine scure e luce notturna, anche da sole all’ora che scegli",
+                        "Indice, segnalibri e miniature delle pagine nel pannello laterale",
+                        "Riapre alla pagina dove eri, su ogni dispositivo"
+                    ]
+                ],
+                [
+                    "Annotare",
+                    [
+                        "Evidenziazioni, commenti e note, elencati con la loro pagina",
+                        "Immagini, disegni a mano, rettangoli ed evidenziazioni di un’area",
+                        "La firma disegnata a mano, e l’ultima usata pronta su questo dispositivo"
+                    ]
+                ],
+                [
+                    "Modificare",
+                    [
+                        "Il testo cambiato dentro la pagina, e testo nuovo dove vuoi",
+                        "Pagine girate, duplicate, spostate, tolte, estratte; pagine bianche o da un altro PDF",
+                        "Annulla e ripeti, finché il PDF è aperto"
+                    ]
+                ],
+                [
+                    "Moduli",
+                    [
+                        "Compilare e firmare, poi scaricare con i campi compilabili o appiattiti",
+                        "Creare campi: testo, spunte, pulsanti di scelta, menu ed elenchi, con nome, opzioni, valore, obbligo e sola lettura"
+                    ]
+                ],
+                [
+                    "Strumenti",
+                    [
+                        "Unire, dividere, comprimere, girare, togliere ed estrarre pagine",
+                        "Proteggere con password e permessi; da PDF a immagini e testo, da immagini a PDF; altri formati con SavConverter"
+                    ]
+                ],
+                [
+                    "Salvare e condividere",
+                    [
+                        "Salvataggio automatico in SavDrive, preferiti e cestino",
+                        "Download, stampa, file .savpdf con le annotazioni, condivisione dal menu del dispositivo",
+                        "Anche senza account, come ospite; offline per i PDF già aperti"
+                    ]
+                ]
+            ],
             "level": "Stabile",
             "level_t": "Fa quello che promette e cambia poco.",
             "account": "Serve per usarla",
@@ -3775,20 +4808,24 @@ window.SAVOFFICE_DETAILS = {
             "lead": "A PDF reader that becomes an editor when you need it: search the text, follow the outline, highlight and comment, read with the dark filter; then fix the text right in the page, fill in or make forms, add, turn, move and delete pages, put in pictures and signatures. Every PDF you open saves itself in SavDrive.",
             "feat": [
                 [
-                    "",
-                    "Search, outline, thumbnails, bookmarks and favourites; night and full-screen reading"
+                    "Edit the text right in the page",
+                    "Press Edit and change the words of the PDF where they are, add text, pictures, drawings and rectangles, turn, copy, move and remove pages."
                 ],
                 [
-                    "",
-                    "Highlights, comments and notes on the selected text, saved in the PDF"
+                    "Forms to fill in and to make",
+                    "Fill in the fields of a form and sign it; or add text boxes, ticks, choices and lists yourself, with a name, a value and whether they are required."
                 ],
                 [
-                    "",
-                    "Editing: text in the page, pictures, signatures, drawings and rectangles; pages to add, turn, move, merge with other PDFs or extract"
+                    "Highlight, comment, take notes",
+                    "Highlights, comments and notes stay in the PDF and are all found again in the side panel, with their page."
                 ],
                 [
-                    "",
-                    "Forms to fill in, with fields to add and change; .pdf and .savpdf files, also from the desktop app"
+                    "Every PDF tool",
+                    "Merge, split, compress, turn, remove and extract pages, convert to pictures and back: from the home or with the PDF open."
+                ],
+                [
+                    "Every PDF saves itself in SavDrive",
+                    "A PDF opened from the device goes by itself into the SavPdfs folder of the drive, and opens again at the page you got to, on every device."
                 ]
             ],
             "extra": "Search the text, highlight, comment and read at night; then edit the text right in the page, fill in and make forms, add, turn and move pages, put in pictures and signatures. Every PDF saves itself in SavDrive.",
@@ -3865,9 +4902,62 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "A PDF made smaller in SavCompresser opens here with one press"
                     ]
+                ],
+                [
+                    "savchats",
+                    "A PDF is sent in a SavChats chat, and a PDF received in a chat opens here.",
+                    []
                 ]
             ],
-            "all": [],
+            "all": [
+                [
+                    "Reading",
+                    [
+                        "Search in the text, zoom, the direction of the pages or one page at a time, full screen",
+                        "Dark pages and night light, by themselves too at the time you choose",
+                        "Outline, bookmarks and page thumbnails in the side panel",
+                        "It opens again at the page you got to, on every device"
+                    ]
+                ],
+                [
+                    "Annotating",
+                    [
+                        "Highlights, comments and notes, listed with their page",
+                        "Pictures, freehand drawings, rectangles and highlights of an area",
+                        "A signature drawn by hand, and the last one used ready on this device"
+                    ]
+                ],
+                [
+                    "Editing",
+                    [
+                        "Text changed right in the page, and new text wherever you want",
+                        "Pages turned, duplicated, moved, removed, extracted; blank pages or pages from another PDF",
+                        "Undo and redo, while the PDF is open"
+                    ]
+                ],
+                [
+                    "Forms",
+                    [
+                        "Fill in and sign, then download with the fields still fillable or flattened",
+                        "Make fields: text, ticks, radio buttons, menus and lists, with a name, options, value, required and read-only"
+                    ]
+                ],
+                [
+                    "Tools",
+                    [
+                        "Merge, split, compress, rotate, remove and extract pages",
+                        "Protect with a password and permissions; PDF to pictures and text, pictures to PDF; other formats with SavConverter"
+                    ]
+                ],
+                [
+                    "Saving and sharing",
+                    [
+                        "Saved by itself in SavDrive, favourites and trash",
+                        "Download, print, .savpdf file with the annotations, sharing from the menu of the device",
+                        "Without an account too, as a guest; offline for the PDFs already opened"
+                    ]
+                ]
+            ],
             "level": "Stable",
             "level_t": "It does what it promises and changes little.",
             "account": "Needed to use it",
@@ -4017,6 +5107,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "«Comprimi con SavCompresser» nel menu del visualizzatore e nella barra delle foto scelte"
                     ]
+                ],
+                [
+                    "savchats",
+                    "Una foto o un video si invia in una chat di SavChats, cifrato.",
+                    []
                 ]
             ],
             "all": [
@@ -4185,6 +5280,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "«Compress with SavCompresser» in the menu of the viewer and in the bar of the chosen photos"
                     ]
+                ],
+                [
+                    "savchats",
+                    "A photo or a video is sent in a SavChats chat, encrypted.",
+                    []
                 ]
             ],
             "all": [
@@ -4477,6 +5577,11 @@ window.SAVOFFICE_DETAILS = {
                     "savscores",
                     "Uno spartito in una slide, dalla finestra «Inserisci media»: resta collegato e si aggiorna.",
                     []
+                ],
+                [
+                    "savchats",
+                    "Con «Invia in SavChats» il file parte nella chat che scegli, nel suo formato.",
+                    []
                 ]
             ],
             "all": [
@@ -4604,6 +5709,11 @@ window.SAVOFFICE_DETAILS = {
                 [
                     "savscores",
                     "A score on a slide, from the Insert media window: it stays linked and updates.",
+                    []
+                ],
+                [
+                    "savchats",
+                    "With “Send in SavChats” the file goes to the chat you choose, in its own format.",
                     []
                 ]
             ],
@@ -4887,6 +5997,16 @@ window.SAVOFFICE_DETAILS = {
                         "I sondaggi ancora da decidere compaiono tra le cose da fare",
                         "Stesso account, un accesso solo"
                     ]
+                ],
+                [
+                    "savinvites",
+                    "Accanto alla data scelta, «Crea un invito»: SavInvites si apre con titolo, data e luogo del sondaggio.",
+                    []
+                ],
+                [
+                    "savclasses",
+                    "I colloqui con le famiglie nascono da una classe di SavClasses, già intitolati.",
+                    []
                 ]
             ],
             "all": [
@@ -4968,6 +6088,16 @@ window.SAVOFFICE_DETAILS = {
                         "Polls still to decide show among the things to do",
                         "Same account, one sign-in"
                     ]
+                ],
+                [
+                    "savinvites",
+                    "Next to the chosen date, “Make an invitation”: SavInvites opens with the title, date and place of the poll.",
+                    []
+                ],
+                [
+                    "savclasses",
+                    "Parent-teacher interviews start from a SavClasses class, already titled.",
+                    []
                 ]
             ],
             "all": [
@@ -5262,6 +6392,16 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "Lo stesso account del calendario: il viaggio è lì, le sue spese qui"
                     ]
+                ],
+                [
+                    "savtrackers",
+                    "Un viaggio di SavTrackers apre il suo gruppo di spese, già con il nome e le persone.",
+                    []
+                ],
+                [
+                    "savinvites",
+                    "Dagli ospiti di un invito di SavInvites nasce un gruppo con chi viene.",
+                    []
                 ]
             ],
             "all": [
@@ -5333,6 +6473,16 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "The same account as the calendar: the trip is there, its expenses here"
                     ]
+                ],
+                [
+                    "savtrackers",
+                    "A SavTrackers trip opens its own group of expenses, already with the name and the people.",
+                    []
+                ],
+                [
+                    "savinvites",
+                    "The guests of a SavInvites invitation become a group with who comes.",
+                    []
                 ]
             ],
             "all": [
@@ -5756,6 +6906,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "Una lista .savtas diventa CSV, Markdown o testo in SavConverter, e un elenco puntato una lista"
                     ]
+                ],
+                [
+                    "savclasses",
+                    "La sezione Da SavClasses: i compiti da consegnare e i lavori da correggere.",
+                    []
                 ]
             ],
             "all": [
@@ -5849,6 +7004,11 @@ window.SAVOFFICE_DETAILS = {
                     [
                         "A .savtas list becomes CSV, Markdown or text in SavConverter, and a bulleted list a list"
                     ]
+                ],
+                [
+                    "savclasses",
+                    "The From SavClasses section: the assignments to hand in and the work to correct.",
+                    []
                 ]
             ],
             "all": [
@@ -5880,6 +7040,253 @@ window.SAVOFFICE_DETAILS = {
                         "A timer on every task",
                         "Hours and amounts by project or client",
                         "Reports as CSV or in SavSpreadsheets"
+                    ]
+                ]
+            ],
+            "level": "Stable",
+            "level_t": "It does what it promises and changes little.",
+            "account": "Needed to use it",
+            "offline": "Yes, after the first visit",
+            "langs": "English, Italian"
+        }
+    },
+    "savtrackers": {
+        "page": "https://www.savoffice.eu/apps/savtrackers/",
+        "url": "https://www.savoffice.eu/savtrackers/",
+        "privacy": "https://www.savoffice.eu/savtrackers/privacy.html",
+        "status": "https://www.savoffice.eu/status/?lang=%s#savtrackers",
+        "source": "https://github.com/Sav22999/savoffice/tree/main/savtrackers",
+        "level": 3,
+        "files": [
+            ".savtra",
+            "GPX",
+            "KML",
+            "GeoJSON",
+            "CSV",
+            "JSON",
+            ".ics"
+        ],
+        "it": {
+            "lead": "Tracker tutti tuoi, liberi e aperti: viaggi giorno per giorno con i luoghi sulla mappa e le tracce GPS, ricette con ingredienti che seguono le porzioni, passaggi e timer, film, serie, allenamenti, libri, vini, piante o qualsiasi cosa ti venga in mente. Parti da uno degli undici modelli o costruisci il tuo, con i campi che ti servono; poi lo riguardi in copertine, elenco, linea del tempo, mappa e statistiche, o lo condividi con un link in sola lettura.",
+            "feat": [
+                [
+                    "A modo tuo",
+                    "Undici modelli pronti, dai viaggi alle piante, o un tracker da zero: i campi li scegli tu, e si spostano e si cambiano quando vuoi."
+                ],
+                [
+                    "Viaggi sulla mappa",
+                    "I luoghi di ogni giorno su una mappa che funziona anche offline, le tracce GPS con km, dislivello e profilo, e i paesi visitati colorati."
+                ],
+                [
+                    "Una cucina che aiuta",
+                    "Le dosi seguono le porzioni, la modalità cucina tiene lo schermo acceso con più timer, e le ricette arrivano anche da un link."
+                ],
+                [
+                    "Guardarsi indietro",
+                    "Copertine, elenco, linea del tempo, mappa e statistiche: per anno, voti, km e ore, scelte e tag."
+                ],
+                [
+                    "Da mostrare con un link",
+                    "Un tracker o un solo elemento in sola lettura, per chi non ha un account; le liste private restano tue."
+                ]
+            ],
+            "extra": "Un viaggio diventa una mappa con le tappe e le tracce GPS di ogni giorno, km e dislivello sommati da soli; una ricetta ricalcola le dosi per le porzioni e in cucina tiene lo schermo acceso, un passaggio alla volta con i suoi timer. E ogni tracker è tuo: i campi li scegli tu.",
+            "works": [
+                [
+                    "savcalendar",
+                    "Gli elementi con una data compaiono da soli in SavCalendar, in un livello tutto loro; e un viaggio diventa un evento di uno dei tuoi calendari.",
+                    [
+                        "Gli elementi con una data compaiono da soli in un livello di SavCalendar, da accendere o spegnere",
+                        "«Aggiungi a SavCalendar» scrive le date di un elemento come evento di un tuo calendario; o un file .ics"
+                    ]
+                ],
+                [
+                    "savsplits",
+                    "Le spese di un viaggio in un gruppo di SavSplits, con il nome e le persone del viaggio, collegato dal viaggio.",
+                    [
+                        "«Spese in SavSplits» crea il gruppo del viaggio con il nome e le persone, e il link resta nel viaggio"
+                    ]
+                ],
+                [
+                    "savtasks",
+                    "La lista della spesa delle ricette diventa una lista di SavTasks, da spuntare al supermercato.",
+                    [
+                        "La lista della spesa delle ricette diventa una nuova lista di SavTasks"
+                    ]
+                ],
+                [
+                    "savdrive",
+                    "Backup .savtra e tabelle nel drive, e le foto scelte da SavDrive e SavPhotos con «Inserisci media».",
+                    [
+                        "Backup .savtra e tabelle salvati nel drive; un .savtra si apre da lì con un clic",
+                        "Foto da SavDrive e SavPhotos, dalla finestra «Inserisci media»",
+                        "Le foto contano nello spazio di SavOffice"
+                    ]
+                ],
+                [
+                    "savdocuments",
+                    "Un elemento diventa un documento, con titoli, elenchi e la tabella dei giorni, da impaginare o stampare.",
+                    [
+                        "Un elemento si apre come nuovo documento: titoli, testi, elenchi, ingredienti, passaggi e la tabella dei giorni"
+                    ]
+                ],
+                [
+                    "savinvites",
+                    "Da una ricetta una cena, da un viaggio una festa: l’invito parte già compilato.",
+                    [
+                        "«Crea un invito» apre SavInvites già con il titolo, il primo giorno, il primo luogo e il link all’elemento"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "Tracker e campi",
+                    [
+                        "Modelli per viaggi, ricette, film, serie TV, allenamenti, libri, giochi, vini, locali, piante e spettacoli",
+                        "Testo, testo lungo, numeri con unità e totali, voti, date, periodi, durate, tag, link, foto, liste e scelte colorate",
+                        "Sezioni che si ripetono, come i giorni di un viaggio",
+                        "Nome, icona e colore di ogni tracker; preferiti e cestino per 30 giorni"
+                    ]
+                ],
+                [
+                    "Luoghi e tracce",
+                    [
+                        "Luoghi sulla mappa offline, da coordinate, da un link di una mappa o dal nome di una città",
+                        "Tracce GPX, KML e GeoJSON lette nel browser: km, dislivello, tempo e profilo",
+                        "La mappa di tutto il tracker, con i paesi visitati colorati"
+                    ]
+                ],
+                [
+                    "In cucina",
+                    [
+                        "Ingredienti a gruppi che seguono le porzioni",
+                        "Passaggi con foto e timer; modalità cucina a schermo acceso, un passaggio alla volta",
+                        "Ricette da un link (schema.org) e lista della spesa",
+                        "«L’ho fatta»: data, voto e nota ogni volta"
+                    ]
+                ],
+                [
+                    "Viste e condivisione",
+                    [
+                        "Copertine, elenco, linea del tempo, mappa, statistiche e avanzamento delle serie",
+                        "Ricerca, filtri per preferiti, scelte, tag e voto, ordine a piacere",
+                        "Link in sola lettura di un tracker o di un elemento, da spegnere o rinnovare",
+                        "Backup .savtra con le foto; tabelle CSV e dati JSON"
+                    ]
+                ]
+            ],
+            "level": "Stabile",
+            "level_t": "Fa quello che promette e cambia poco.",
+            "account": "Serve per usarla",
+            "offline": "Sì, dopo la prima visita",
+            "langs": "Inglese, italiano"
+        },
+        "en": {
+            "lead": "Free, open trackers of your own: trips day by day with places on the map and GPS tracks, recipes with ingredients that follow the servings, steps and timers, films, series, workouts, books, wines, plants or anything you like. Start from one of eleven templates or build your own, with the fields you need; then look back at it in covers, list, timeline, map and statistics, or share it with a read-only link.",
+            "feat": [
+                [
+                    "Your way",
+                    "Eleven ready templates, from trips to plants, or a tracker from scratch: you choose the fields, and move or change them whenever you like."
+                ],
+                [
+                    "Trips on the map",
+                    "The places of each day on a map that works offline too, GPS tracks with km, elevation and profile, and the countries visited coloured in."
+                ],
+                [
+                    "A kitchen that helps",
+                    "Amounts follow the servings, cooking mode keeps the screen on with several timers, and recipes come from a link too."
+                ],
+                [
+                    "Looking back",
+                    "Covers, list, timeline, map and statistics: by year, ratings, km and hours, choices and tags."
+                ],
+                [
+                    "To show with a link",
+                    "A tracker or a single item, read-only, for people with no account; private checklists stay yours."
+                ]
+            ],
+            "extra": "A trip becomes a map with the stops and GPS tracks of each day, km and elevation added up by themselves; a recipe works out the amounts for the servings and keeps the screen on in the kitchen, one step at a time with its timers. And every tracker is yours: you choose the fields.",
+            "works": [
+                [
+                    "savcalendar",
+                    "Items with a date show up in SavCalendar by themselves, in a layer of their own; and a trip becomes an event in one of your calendars.",
+                    [
+                        "Items with a date show up by themselves in a layer of SavCalendar, to turn on or off",
+                        "“Add to SavCalendar” writes the dates of an item as an event in one of your calendars; or an .ics file"
+                    ]
+                ],
+                [
+                    "savsplits",
+                    "The expenses of a trip in a SavSplits group, with the name and the people of the trip, linked from the trip.",
+                    [
+                        "“Expenses in SavSplits” creates the group of the trip with its name and people, and the link stays in the trip"
+                    ]
+                ],
+                [
+                    "savtasks",
+                    "The shopping list of the recipes becomes a SavTasks list, to tick off at the shop.",
+                    [
+                        "The shopping list of the recipes becomes a new SavTasks list"
+                    ]
+                ],
+                [
+                    "savdrive",
+                    ".savtra backups and tables in the drive, and photos chosen from SavDrive and SavPhotos with Insert media.",
+                    [
+                        ".savtra backups and tables saved in the drive; a .savtra opens from there with a click",
+                        "Photos from SavDrive and SavPhotos, from the Insert media window",
+                        "Photos count in the SavOffice space"
+                    ]
+                ],
+                [
+                    "savdocuments",
+                    "An item becomes a document, with headings, lists and the table of the days, to lay out or print.",
+                    [
+                        "An item opens as a new document: headings, texts, lists, ingredients, steps and the table of the days"
+                    ]
+                ],
+                [
+                    "savinvites",
+                    "From a recipe a dinner, from a trip a party: the invitation starts already filled in.",
+                    [
+                        "“Make an invitation” opens SavInvites with the title, the first day, the first place and the link to the item"
+                    ]
+                ]
+            ],
+            "all": [
+                [
+                    "Trackers and fields",
+                    [
+                        "Templates for trips, recipes, films, TV series, workouts, books, games, wines, restaurants, plants and shows",
+                        "Text, long text, numbers with units and totals, ratings, dates, periods, durations, tags, links, photos, checklists and coloured choices",
+                        "Sections that repeat, like the days of a trip",
+                        "Name, icon and colour of each tracker; favourites and a trash kept 30 days"
+                    ]
+                ],
+                [
+                    "Places and tracks",
+                    [
+                        "Places on the offline map, from coordinates, a map link or the name of a town",
+                        "GPX, KML and GeoJSON tracks read in the browser: km, elevation, time and profile",
+                        "The map of the whole tracker, with the countries visited coloured in"
+                    ]
+                ],
+                [
+                    "In the kitchen",
+                    [
+                        "Ingredients in groups that follow the servings",
+                        "Steps with photos and timers; cooking mode with the screen on, one step at a time",
+                        "Recipes from a link (schema.org) and a shopping list",
+                        "“I made it”: date, rating and note every time"
+                    ]
+                ],
+                [
+                    "Views and sharing",
+                    [
+                        "Covers, list, timeline, map, statistics and progress of series",
+                        "Search, filters by favourites, choices, tags and rating, any order",
+                        "Read-only links of a tracker or an item, to switch off or renew",
+                        ".savtra backups with the photos; CSV tables and JSON data"
                     ]
                 ]
             ],

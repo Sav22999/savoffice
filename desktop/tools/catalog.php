@@ -18,7 +18,11 @@ $offline = ['savdocuments' => 'edit', 'savspreadsheets' => 'edit', 'savpresentat
     'savcalendar' => 'queue', 'savtasks' => 'queue', 'savnotes' => 'queue', 'savwhiteboard' => 'queue', 'savdiagrams' => 'queue', 'savscores' => 'queue', 'savsplits' => 'queue',
     'savmail' => 'online',
     'savauthenticator' => 'read', // the codes are made on the device from its encrypted copy; changes need the connection
-    'savdiary' => 'read']; // the pages open from the encrypted copy on the device; writing needs the connection
+    'savdiary' => 'read', // the pages open from the encrypted copy on the device; writing needs the connection
+    'savchats' => 'read', // the chats already seen open from the encrypted copy on the device once the Vault is open; sending and receiving need the connection
+    'savclasses' => 'read', // the classes, the stream and the work last seen are read offline; posting and handing in need the connection
+    'savinvites' => 'read', // the invitations as last opened; changes and answers need the connection
+    'savtrackers' => 'read']; // trackers and items open as last seen, the maps work offline; writing needs the connection
 $out = [];
 foreach ($apps as $slug => $a) {
     $p = $projects[$slug] ?? null;

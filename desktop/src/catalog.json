@@ -51,6 +51,40 @@
         }
     },
     {
+        "slug": "savchats",
+        "name": "SavChats",
+        "color": "#24345a",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Messaggi",
+            "tag": "Messaggi cifrati, senza numero di telefono.",
+            "more": "Nessun numero di telefono: ti trovano solo con il tuo ID, e un contatto verificato di persona ha i suoi tre puntini. Le chat sono cifrate nel browser e conservate nel Vault, così le ritrovi uguali su ogni dispositivo senza che il server legga nulla."
+        },
+        "en": {
+            "short": "Messages",
+            "tag": "Encrypted messages, no phone number.",
+            "more": "No phone number: people find you only by your ID, and a contact verified in person gets its three dots. The chats are encrypted in the browser and kept in the Vault, so you find them the same on every device without the server reading anything."
+        }
+    },
+    {
+        "slug": "savclasses",
+        "name": "SavClasses",
+        "color": "#2f7a4c",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Classi",
+            "tag": "Le tue classi, tutte in un posto.",
+            "more": "Un compito può aprirsi e chiudersi da solo e dare a ogni studente la sua copia di un documento; il punteggio di un quiz di SavForms diventa il voto con un tocco, e le scadenze arrivano da sole in SavCalendar e SavTasks."
+        },
+        "en": {
+            "short": "Classes",
+            "tag": "Your classes, all in one place.",
+            "more": "An assignment can open and close by itself and give each student their own copy of a document; the score of a SavForms quiz becomes the grade with one press, and due dates arrive by themselves in SavCalendar and SavTasks."
+        }
+    },
+    {
         "slug": "savcompresser",
         "name": "SavCompresser",
         "color": "#5b34c9",
@@ -184,6 +218,23 @@
             "short": "Forms",
             "tag": "Ask anything, see every answer.",
             "more": "Fourteen kinds of questions, a chart for each, and the form closes by itself at its deadline, marked in SavCalendar."
+        }
+    },
+    {
+        "slug": "savinvites",
+        "name": "SavInvites",
+        "color": "#b4566a",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Inviti",
+            "tag": "Inviti a cui è bello rispondere.",
+            "more": "Gli ospiti rispondono dal telefono senza account e prendono quello che manca da portare: niente due torte, e i regali restano una sorpresa. Quando i posti finiscono c’è la lista d’attesa, e chi aspetta entra da solo appena un posto si libera."
+        },
+        "en": {
+            "short": "Invitations",
+            "tag": "Invitations people love to answer.",
+            "more": "Guests answer from their phone without an account and take what is still missing to bring: no two cakes, and the gifts stay a surprise. When the places run out there is a waiting list, and whoever waits comes in by themselves as soon as a place frees up."
         }
     },
     {
@@ -405,6 +456,23 @@
             "short": "Tasks",
             "tag": "Everything to do, in one place.",
             "more": "Type “tomorrow 3pm !high #work” and it understands the due time, priority and label. Any list becomes a board, and the timer tracks your time and billable hours."
+        }
+    },
+    {
+        "slug": "savtrackers",
+        "name": "SavTrackers",
+        "color": "#a828a0",
+        "offline": "read",
+        "invite": false,
+        "it": {
+            "short": "Viaggi, ricette e altro",
+            "tag": "Tieni traccia di ciò che conta, a modo tuo.",
+            "more": "Un viaggio diventa una mappa con le tappe e le tracce GPS di ogni giorno, km e dislivello sommati da soli; una ricetta ricalcola le dosi per le porzioni e in cucina tiene lo schermo acceso, un passaggio alla volta con i suoi timer. E ogni tracker è tuo: i campi li scegli tu."
+        },
+        "en": {
+            "short": "Trips, recipes and more",
+            "tag": "Track what matters to you, your way.",
+            "more": "A trip becomes a map with the stops and GPS tracks of each day, km and elevation added up by themselves; a recipe works out the amounts for the servings and keeps the screen on in the kitchen, one step at a time with its timers. And every tracker is yours: you choose the fields."
         }
     },
     {
