@@ -78,7 +78,7 @@ export function openItem(o, ctx) {
     ...extra,
     inviteLine(o, tz, line),
     tentativeText(o) ? line('circle-alert', tentativeText(o)) : null,
-    e.guests?.length ? line('users', h('b', guestsSummary(e.guests)), guestsList(e.guests)) : null,
+    e.guests?.length ? line('users', h('b', guestsSummary(e.guests)), guestsList(e.guests), writeGuests(o)) : null,
     e.descr ? line('text', linkify(e.descr)) : null,
     line(o.source === 'cal' ? (o.cal?.kind === 'sub' ? 'rss' : o.cal?.kind === 'shared' ? 'users' : 'calendar') : o.source === 'schedules' ? 'vote' : o.source === 'tasks' ? 'list-checks' : o.source === 'forms' ? 'hourglass' : o.source === 'classes' ? 'graduation-cap' : o.source === 'invites' ? 'party-popper' : o.source === 'birthdays' ? 'cake' : o.source === 'trackers' ? 'layout-grid' : 'mail', srcName, o.source === 'cal' && e.busy === false ? h('small.muted', ' · ' + t('shown_free')) : null));
   const actions = [];
@@ -92,6 +92,17 @@ export function openItem(o, ctx) {
     actions.push({ label: t(e.done ? 'task_reopen' : 'task_done'), icon: 'circle-check', primary: true, run: async () => { const r = await taskDone(e.tid, !e.done); toast(t(e.done ? 'task_reopened' : r.next ? 'task_done_next' : 'task_done_ok'), 'success'); ctx.changed(); } });
   } else actions.push({ label: t('close'), primary: true });
   const d = dialog({ title: t(o.source === 'tasks' ? 'task' : o.source === 'forms' ? 'form_deadline' : o.source === 'classes' ? 'class_deadline' : o.source === 'invites' ? 'invite_event' : o.source === 'birthdays' ? 'birthday' : o.source === 'trackers' ? 'tracker_item' : 'event'), width: '30rem', body, actions, cls: 'edlg' });
+}
+/**
+ * «Write to the guests» with SavMail: a new message to the guests of an event (not the ones who said no), its title as the
+ * subject, its day and time in the text. Only for whoever organizes it (an event of one's own calendars).
+ */
+function writeGuests(o) {
+  const to = (o.e.guests || []).filter((g) => g.email && g.status !== 'declined');
+  if (!to.length || o.source !== 'cal' || o.readOnly) return null;
+  const addr = (g) => (g.name ? `${String(g.name).replace(/[,;<>"]+/g, ' ').trim()} <${g.email}>` : g.email);
+  const href = new URL('../savmail/#/compose?' + new URLSearchParams({ to: to.map(addr).join(', '), subject: o.title || '' }), location.href).href;
+  return h('div.prow.gwrite', btn(t('write_guests'), { size: 'sm', icon: 'mail', appearance: 'outline', href, target: '_blank' }));
 }
 /** "Make an invitation": an event of one's own calendars, or a birthday, becomes an invitation of SavInvites ready to create. */
 function inviteLine(o, tz, line) {

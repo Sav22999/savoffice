@@ -292,7 +292,7 @@ Object.assign(T, {
   guests: ['Guests', 'Invitati'], guests_add: ['Invite people by email', 'Invita persone per email'], guests_add_ph: ['name@example.com', 'nome@esempio.it'],
   guests_note: ['They get an invitation by email, and answer yes, maybe or no. No account needed.', 'Ricevono un invito per email e rispondono sì, forse o no. Non serve un account.'],
   guests_note_edit: ['Saving tells the guests about the change by email.', 'Salvando, gli invitati ricevono la modifica per email.'],
-  guests_1: ['1 guest', '1 invitato'], guests_n: ['{n} guests', '{n} invitati'], g_yes_n: ['{n} yes', '{n} sì'], g_maybe_n: ['{n} maybe', '{n} forse'], g_no_n: ['{n} no', '{n} no'], g_wait_n: ['{n} waiting', '{n} in attesa'],
+  write_guests: ['Write to the guests with SavMail', 'Scrivi agli invitati con SavMail'], guests_1: ['1 guest', '1 invitato'], guests_n: ['{n} guests', '{n} invitati'], g_yes_n: ['{n} yes', '{n} sì'], g_maybe_n: ['{n} maybe', '{n} forse'], g_no_n: ['{n} no', '{n} no'], g_wait_n: ['{n} waiting', '{n} in attesa'],
   gs_accepted: ['Yes', 'Sì'], gs_tentative: ['Maybe', 'Forse'], gs_declined: ['No', 'No'], 'gs_needs-action': ['No answer yet', 'In attesa'],
   guests_cancel_note: ['The guests get a cancellation by email.', 'Gli invitati ricevono l’annullamento per email.'],
   r_view: ['Read only', 'Sola lettura'], r_edit: ['Write', 'Scrittura'], r_owner: ['Owner', 'Proprietario'],

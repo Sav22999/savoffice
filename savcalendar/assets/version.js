@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.24';
+export const VERSION = '1.5.25';
 
 export const CHANGES = [
+  {
+    v: '1.5.25', date: '2026-12-19', items: [
+      ['«Write to the guests with SavMail» in an event you organize: a new message to the guests (not the ones who said no), its title as the subject', '«Scrivi agli invitati con SavMail» in un evento che organizzi: un nuovo messaggio agli invitati (non a chi ha detto no), con il titolo come oggetto'],
+    ],
+  },
   {
     v: '1.5.24', date: '2026-12-19', items: [
       ['The items of SavTrackers (in testing) on their date: a trip over its days, a workout, a concert…, in the colour of the tracker; a layer of its own, shown only to who has trackers with a date and hidden like the others', 'Gli elementi di SavTrackers (in prova) nella loro data: un viaggio su tutti i suoi giorni, un allenamento, un concerto…, nel colore del tracker; un livello a sé, mostrato solo a chi ha tracker con una data e nascondibile come gli altri'],

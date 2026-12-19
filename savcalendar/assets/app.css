@@ -335,3 +335,4 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
 .glist { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .35rem; } .ginv { display: flex; align-items: center; gap: .6rem; } .ginv .pinfo small.gnote { white-space: normal; font-style: italic; }
 .gst { flex: none; display: inline-flex; align-items: center; gap: .25rem; font-size: .8rem; font-weight: 600; color: var(--sav-color-text-muted); }
 .gst.accepted, .gs.accepted { color: #0f8a63; } .gst.tentative, .gs.tentative { color: #b26d05; } .gst.declined, .gs.declined { color: #8a4a52; }
+.gwrite { margin-top: .55rem; }
