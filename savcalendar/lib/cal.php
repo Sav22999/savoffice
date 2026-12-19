@@ -439,17 +439,30 @@ function class_items(array $u, string $from, string $to, array $prefs): array
 {
     if (($prefs['classes'] ?? true) === false) return [];
     $classes = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savclasses/';
-    try {
-        $rows = q('SELECT p.pid, p.title, p.body, p.due_at, p.points, c.name AS class_name, c.color, m.role, s.state FROM ' . t('cls_posts') . ' p
-            JOIN ' . t('cls_classes') . ' c ON c.id = p.class_id JOIN ' . t('cls_members') . ' m ON m.class_id = c.id AND m.user_id = ?
-            LEFT JOIN ' . t('cls_submissions') . " s ON s.post_id = p.id AND s.student_id = m.user_id
-            WHERE p.kind = 'work' AND c.archived_at IS NULL AND p.due_at >= ? AND p.due_at < ? ORDER BY p.due_at LIMIT 1000", [$u['id'], $from, $to])->fetchAll();
-    } catch (PDOException $e) {
-        return [];
+    // a student does not see an assignment that is not open yet, nor one closed and hidden (savclasses/lib/classes.php
+    // post_hidden); before SavClasses has these columns (its schema 3), every assignment shows
+    $shown = "(m.role = 'teacher' OR p.force_state = 'open' OR (p.force_state = 'closed' AND p.after_close = 'readonly')
+        OR (p.force_state IS NULL AND (p.opens_at IS NULL OR p.opens_at <= UTC_TIMESTAMP()) AND (p.after_close = 'readonly' OR p.closes_at IS NULL OR p.closes_at > UTC_TIMESTAMP())))";
+    $rows = null;
+    foreach ([[$shown, ', p.wtype'], ['1 = 1', '']] as [$cond, $more]) {
+        try {
+            $rows = q('SELECT p.pid, p.title, p.body, p.due_at, p.points' . $more . ', c.name AS class_name, c.color, m.role, s.state FROM ' . t('cls_posts') . ' p
+                JOIN ' . t('cls_classes') . ' c ON c.id = p.class_id JOIN ' . t('cls_members') . ' m ON m.class_id = c.id AND m.user_id = ?
+                LEFT JOIN ' . t('cls_submissions') . " s ON s.post_id = p.id AND s.student_id = m.user_id
+                WHERE p.kind = 'work' AND c.archived_at IS NULL AND p.due_at >= ? AND p.due_at < ? AND $cond ORDER BY p.due_at LIMIT 1000", [$u['id'], $from, $to])->fetchAll();
+            break;
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S22') return []; // not an unknown column: SavClasses never ran here
+        }
     }
+    if ($rows === null) return [];
+    // a written test, an exercise, an oral test, a project: its name before the title
+    $types = ($u['ui_lang'] ?? '') === 'it' ? ['test' => 'Verifica scritta', 'exercise' => 'Esercitazione', 'oral' => 'Interrogazione', 'project' => 'Progetto']
+        : ['test' => 'Written test', 'exercise' => 'Exercise', 'oral' => 'Oral test', 'project' => 'Project'];
     $out = [];
     foreach ($rows as $r) {
         $color = preg_match('/^#[0-9a-f]{6}$/i', (string)$r['color']) ? $r['color'] : '#7d5536';
+        if (isset($r['wtype'], $types[$r['wtype']])) $r['title'] = $types[$r['wtype']] . ': ' . $r['title'];
         $out[] = [
             'id' => 'class-' . $r['pid'], 'source' => 'classes', 'pid' => $r['pid'], 'title' => $r['title'] !== '' ? $r['title'] : '…', 'descr' => mb_substr((string)$r['body'], 0, 500), 'place' => '',
             'class' => $r['class_name'], 'allDay' => false, 'start' => iso(gmdate('Y-m-d H:i:s', strtotime($r['due_at'] . ' UTC') - 1800)), 'end' => iso($r['due_at']), 'color' => $color,

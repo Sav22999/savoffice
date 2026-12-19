@@ -1,7 +1,14 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.21';
+export const VERSION = '1.5.22';
 
 export const CHANGES = [
+  {
+    v: '1.5.22', date: '2026-12-19', items: [
+      ['An event of your calendars becomes an invitation of SavInvites with its date, place and text (“Make an invitation”), and a birthday a party to plan', 'Un evento dei tuoi calendari diventa un invito di SavInvites con data, luogo e testo («Crea un invito»), e un compleanno una festa da organizzare'],
+      ['A student no longer sees in the calendar an assignment of SavClasses that is not open yet, nor one closed and hidden by the teachers', 'Uno studente non vede più nel calendario un compito di SavClasses non ancora aperto, né uno chiuso e nascosto dagli insegnanti'],
+      ['The written tests, exercises, oral tests and projects of SavClasses show with their name before the title', 'Le verifiche scritte, le esercitazioni, le interrogazioni e i progetti di SavClasses compaiono con il loro nome davanti al titolo'],
+    ],
+  },
   {
     v: '1.5.21', date: '2026-12-19', items: [
       ['The events of SavInvites (in testing): the ones you invite to and the ones you said you would come to while signed in, in the colour of the invitation, with who is coming; the layer can be hidden like the others', 'Gli eventi di SavInvites (in prova): quelli a cui inviti e quelli a cui hai detto che verrai con l’account, nel colore dell’invito, con chi viene; il livello si nasconde come gli altri'],
