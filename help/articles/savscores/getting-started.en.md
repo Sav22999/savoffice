@@ -31,6 +31,6 @@ There is nothing to save: every change is kept in your account while you work.
 - **The bar of the notes**: **Note input**, the durations, rest, dot, tie, the accidentals and the voice.
 - **On the left**: the pages, small; press one to go to it. [[icon:panel-left|Show or hide the pages]] at the bottom hides them.
 - **The page**: the score as it will be printed. Click a note or a measure to select it.
-- **The panels on the right**: [[icon:layout-grid|Palettes]] (clefs, key and time signatures, dynamics, articulations, lines, repeats, tempo, text…), [[icon:sliders-horizontal|Properties]] of what is selected, [[icon:users|Instruments]], [[icon:file|Page]] and [[icon:audio-lines|Sound]]. Press one to open it, again to close it.
+- **The panels on the right**: [[icon:shapes|Palettes]] (clefs, key and time signatures, dynamics, articulations, lines, repeats, tempo, text…), [[icon:sliders-horizontal|Format]] (what is selected), [[icon:users|Instruments]], [[icon:panel-top|Page]] and [[icon:audio-lines|Sound]]. Press one to open it, again to close it.
 
 Next: [Write the notes](help:savscores/write-notes).

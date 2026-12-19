@@ -6,7 +6,7 @@ order: 20
 keywords: chiave, armatura, tempo, dinamiche, crescendo, staccato, accento, corona, legatura, ritornello, volta, coda, segno, andamento, tavolozza
 ---
 
-Ogni simbolo che non è una nota è nel pannello [[icon:layout-grid|Tavolozze]] a destra. Seleziona una nota, una battuta o un tratto, poi premi il simbolo: va su ciò che è selezionato.
+Ogni simbolo che non è una nota è nel pannello [[icon:shapes|Tavolozze]] a destra. Seleziona una nota, una battuta o un tratto, poi premi il simbolo: va su ciò che è selezionato.
 
 | Tavolozza | Cosa contiene |
 |---|---|
@@ -26,4 +26,4 @@ Una chiave, un’armatura o un tempo messi su una battuta a metà brano valgono 
 
 ## Le proprietà
 
-Il pannello [[icon:sliders-horizontal|Proprietà]] mostra ciò che è selezionato e ti fa cambiarlo: durata, altezza e alterazione di una nota, il gambo, la testa, la travatura; per una battuta la stanghetta, il ritornello, la volta e l’andamento. [[key:X]] capovolge il gambo o la legatura.
+Il pannello [[icon:sliders-horizontal|Formato]] mostra ciò che è selezionato e ti fa cambiarlo: durata, altezza e alterazione di una nota, il gambo, la testa, la travatura; per una battuta la stanghetta, il ritornello, la volta e l’andamento. [[key:X]] capovolge il gambo o la legatura.

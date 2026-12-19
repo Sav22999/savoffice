@@ -31,6 +31,6 @@ Non c’è niente da salvare: ogni modifica resta nel tuo account mentre lavori.
 - **La barra delle note**: **Inserimento note**, le durate, pausa, punto, legatura di valore, le alterazioni e la voce.
 - **A sinistra**: le pagine, in piccolo; premine una per andarci. [[icon:panel-left|Mostra o nascondi le pagine]] in basso le nasconde.
 - **La pagina**: lo spartito come verrà stampato. Fai clic su una nota o su una battuta per selezionarla.
-- **I pannelli a destra**: [[icon:layout-grid|Tavolozze]] (chiavi, armature, tempi, dinamiche, articolazioni, linee, ritornelli, andamento, testo…), [[icon:sliders-horizontal|Proprietà]] di ciò che è selezionato, [[icon:users|Strumenti]], [[icon:file|Pagina]] e [[icon:audio-lines|Suono]]. Premine uno per aprirlo, di nuovo per chiuderlo.
+- **I pannelli a destra**: [[icon:shapes|Tavolozze]] (chiavi, armature, tempi, dinamiche, articolazioni, linee, ritornelli, andamento, testo…), [[icon:sliders-horizontal|Formato]] (ciò che è selezionato), [[icon:users|Strumenti]], [[icon:panel-top|Pagina]] e [[icon:audio-lines|Suono]]. Premine uno per aprirlo, di nuovo per chiuderlo.
 
 Poi: [Scrivere le note](help:savscores/write-notes).

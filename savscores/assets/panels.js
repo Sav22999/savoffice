@@ -107,7 +107,7 @@ export function buildProps(ed) {
   const mi = ed.selMeasure();
   if (mi !== null && mi !== undefined && ed.measures()[mi]) out.push(measureProps(ed, mi));
   if (!out.length) out.push(h('sav-empty-state', { icon: 'mouse-pointer-click', heading: t('nothing_sel'), text: t('nothing_sel_t') }));
-  out.push(h('div.pscore', h('h3.ph', t('score')), h('div.prow.wrap', btn(t('instruments'), { size: 'sm', icon: 'users', onclick: () => ed.openPanel('instruments') }), btn(t('page_tab'), { size: 'sm', icon: 'file', onclick: () => ed.openPanel('page') }), btn(t('transpose'), { size: 'sm', icon: 'arrow-up-down', onclick: () => transposeDialog(ed) }))));
+  out.push(h('div.pscore', h('h3.ph', t('score')), h('div.prow.wrap', btn(t('instruments'), { size: 'sm', icon: 'users', onclick: () => ed.openPanel('instruments') }), btn(t('page_tab'), { size: 'sm', icon: 'panel-top', onclick: () => ed.openPanel('page') }), btn(t('transpose'), { size: 'sm', icon: 'arrow-up-down', onclick: () => transposeDialog(ed) }))));
   return out;
 }
 const setVerse = (lyr, k, v) => { const l = [...(lyr || [])]; while (l.length <= k) l.push(''); l[k] = v.trim(); while (l.length && !l[l.length - 1]) l.pop(); return l.length ? l : undefined; };

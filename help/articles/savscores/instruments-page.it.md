@@ -17,7 +17,7 @@ Uno strumento traspositore (clarinetto in Si♭, corno in Fa, sassofono contralt
 
 ## Pagina
 
-Apri il pannello [[icon:file|Pagina]] a destra: la **Carta** (A4 o Letter, verticale o **Orizzontale**), la **Grandezza del pentagramma** e i nomi sotto le note ([I nomi delle note nella tua lingua](help:savscores/note-names)). La carta dei nuovi spartiti è in [[menu:Impostazioni > Spartiti > Carta dei nuovi spartiti]].
+Apri il pannello [[icon:panel-top|Pagina]] a destra: la **Carta** (A4 o Letter, verticale o **Orizzontale**), la **Grandezza del pentagramma** e i nomi sotto le note ([I nomi delle note nella tua lingua](help:savscores/note-names)). La carta dei nuovi spartiti è in [[menu:Impostazioni > Spartiti > Carta dei nuovi spartiti]].
 
 Titolo, sottotitolo, compositore, paroliere e riga del copyright si scrivono sulla prima pagina: li cambi nello stesso pannello, sotto **Titolo e crediti**.
 

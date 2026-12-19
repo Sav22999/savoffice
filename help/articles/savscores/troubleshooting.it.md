@@ -26,4 +26,4 @@ Uno spartito scritto senza account vive solo in quella pagina: chiudendola si pe
 
 ## I nomi sotto le note sono nella lingua sbagliata
 
-Ogni spartito tiene la sua: cambiala nel pannello [[icon:file|Pagina]]. Vedi [I nomi delle note nella tua lingua](help:savscores/note-names).
+Ogni spartito tiene la sua: cambiala nel pannello [[icon:panel-top|Pagina]]. Vedi [I nomi delle note nella tua lingua](help:savscores/note-names).

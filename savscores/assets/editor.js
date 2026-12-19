@@ -805,7 +805,7 @@ export async function editorScreen(root, id) {
   const moreList = () => [
     ['file-pen-line', t('score_info'), () => setTab('page')],
     ['users', t('instruments'), () => setTab('instruments'), { kbd: 'I' }],
-    ['file', t('page_setup'), () => setTab('page')],
+    ['panel-top', t('page_setup'), () => setTab('page')],
     ['audio-lines', t('mixer'), () => setTab('sound')],
     ['arrow-up-down', t('transpose'), () => transposeDialog(ed)],
     '-',
@@ -828,7 +828,7 @@ export async function editorScreen(root, id) {
 
   // the panels, from the rail on the right (as in SavDocuments and SavPresentations): one open at a time, with its title
   // and its close button; on phones the rail is at the bottom and a panel opens as a sheet over the score
-  const TABS = [['palette', 'layout-grid', 'palettes'], ['props', 'sliders-horizontal', 'properties'], ['instruments', 'users', 'instruments'], ['page', 'file', 'page_tab'], ['sound', 'audio-lines', 'sound_tab']];
+  const TABS = [['palette', 'shapes', 'palettes'], ['props', 'sliders-horizontal', 'format_tab'], ['instruments', 'users', 'instruments'], ['page', 'panel-top', 'page_tab'], ['sound', 'audio-lines', 'sound_tab']];
   let tab = mobile() ? '' : (P.tab === undefined ? 'palette' : P.tab || '');
   if (!TABS.some((x) => x[0] === tab)) tab = mobile() ? '' : 'palette';
   const rail = h('sav-bottom-nav.rail', { label: t('panels') }), panel = h('aside.epanel');

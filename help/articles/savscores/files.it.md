@@ -30,7 +30,7 @@ Premi [[icon:download|Scarica]] in alto e scegli il formato. Uno spartito di pi�
 
 ## Stampare
 
-Premi [[icon:download|Scarica]] › **Stampa**, o [[key:Mod+P]]: le pagine vanno alla stampante alla grandezza della carta scelta nel pannello [[icon:file|Pagina]].
+Premi [[icon:download|Scarica]] › **Stampa**, o [[key:Mod+P]]: le pagine vanno alla stampante alla grandezza della carta scelta nel pannello [[icon:panel-top|Pagina]].
 
 ## Con SavDrive
 

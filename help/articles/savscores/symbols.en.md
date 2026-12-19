@@ -6,7 +6,7 @@ order: 20
 keywords: clef, key signature, time signature, dynamics, crescendo, staccato, accent, fermata, slur, repeat, volta, coda, segno, tempo, palette
 ---
 
-Every symbol that is not a note is in the [[icon:layout-grid|Palettes]] panel on the right. Select a note, a measure or a range, then press the symbol: it goes on what is selected.
+Every symbol that is not a note is in the [[icon:shapes|Palettes]] panel on the right. Select a note, a measure or a range, then press the symbol: it goes on what is selected.
 
 | Palette | What it holds |
 |---|---|
@@ -26,4 +26,4 @@ A clef, key or time signature put on a measure in the middle of the piece holds 
 
 ## The properties
 
-The [[icon:sliders-horizontal|Properties]] panel shows what is selected and lets you change it: the duration, the pitch and the accidental of a note, its stem, its head, the beam; for a measure, its barline, the repeat, the ending and the tempo. [[key:X]] flips the stem or the slur.
+The [[icon:sliders-horizontal|Format]] panel shows what is selected and lets you change it: the duration, the pitch and the accidental of a note, its stem, its head, the beam; for a measure, its barline, the repeat, the ending and the tempo. [[key:X]] flips the stem or the slur.

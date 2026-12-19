@@ -24,7 +24,7 @@ SavScores names the notes in five ways:
 
 For a pupil, or to learn to read music, a score can write the name under every note:
 
-1. Open the score and the [[icon:file|Page]] panel on the right.
+1. Open the score and the [[icon:panel-top|Page]] panel on the right.
 2. Turn on **Write the names under the notes** and choose the language.
 
 The names are printed and go into the PDF as well. Each score keeps its own choice.

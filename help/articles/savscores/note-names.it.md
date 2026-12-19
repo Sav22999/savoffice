@@ -24,7 +24,7 @@ SavScores chiama le note in cinque modi:
 
 Per un allievo, o per imparare a leggere la musica, uno spartito può scrivere il nome sotto ogni nota:
 
-1. Apri lo spartito e il pannello [[icon:file|Pagina]] a destra.
+1. Apri lo spartito e il pannello [[icon:panel-top|Pagina]] a destra.
 2. Attiva **Scrivi i nomi sotto le note** e scegli la lingua.
 
 I nomi si stampano e vanno anche nel PDF. Ogni spartito tiene la sua scelta.

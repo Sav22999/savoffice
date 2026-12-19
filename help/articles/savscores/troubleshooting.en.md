@@ -26,4 +26,4 @@ A score written without an account lives only in that page: closing it loses it.
 
 ## The names under the notes are in the wrong language
 
-Each score keeps its own: change it in the [[icon:file|Page]] panel. See [The names of the notes in your language](help:savscores/note-names).
+Each score keeps its own: change it in the [[icon:panel-top|Page]] panel. See [The names of the notes in your language](help:savscores/note-names).

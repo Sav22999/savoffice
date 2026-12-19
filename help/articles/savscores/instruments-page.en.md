@@ -17,7 +17,7 @@ A transposing instrument (clarinet in B♭, horn in F, alto saxophone…) is wri
 
 ## Page
 
-Open the [[icon:file|Page]] panel on the right: the **Paper** (A4 or Letter, upright or **Landscape**), the **Size of the staff**, and the names under the notes ([The names of the notes in your language](help:savscores/note-names)). The paper of new scores is in [[menu:Settings > Scores > Paper of new scores]].
+Open the [[icon:panel-top|Page]] panel on the right: the **Paper** (A4 or Letter, upright or **Landscape**), the **Size of the staff**, and the names under the notes ([The names of the notes in your language](help:savscores/note-names)). The paper of new scores is in [[menu:Settings > Scores > Paper of new scores]].
 
 The title, subtitle, composer, lyricist and copyright line are written on the first page: change them in the same panel, under **Title and credits**.
 
