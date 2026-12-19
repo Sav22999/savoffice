@@ -103,7 +103,8 @@ function paint(main, term) {
   const months = new Set(rows.map((r) => monthKey(r.day)));
   const nMonths = rg[0] ? Math.max(1, monthsBetween(rg[0], rg[1])) : Math.max(1, months.size);
   const thisMonth = all.filter((r) => gOk(r) && r.day.slice(0, 7) === todayKey().slice(0, 7)).reduce((a, r) => a + r.v, 0);
-  const stat = (label, value, ic) => h('sav-card.stat', h('div.sti', icon(ic)), h('div', h('small.muted', label), h('strong', value)));
+  // sav-stat, as the numbers on the page of a group
+  const stat = (label, value, ic) => h('sav-stat', { label, value, icon: ic });
   const stats = h('div.stats', stat(t('my_share_total'), fmt(total), 'pie-chart'), stat(t('month_avg'), fmt(Math.round(total / nMonths)), 'bar-chart'),
     stat(t('this_month'), fmt(thisMonth), 'calendar'), stat(t('n_expenses_l'), String(rows.length), 'list'));
 

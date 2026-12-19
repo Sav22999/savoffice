@@ -106,7 +106,8 @@ function draw(root) {
     iconBtn('refresh-cw', t('refresh'), () => refresh(true)), canWrite() && d.via === 'account' ? btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => settingsDialog() }) : null,
     personal() ? null : btn(t('share'), { icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => shareDialog() }), canWrite() ? primary(t('add_expense'), { icon: 'plus', size: 'sm', class: 'addb', onclick: () => openExpense() }) : null, groupMenu());
   const title = h('div.rtitle', h('span.rk', icon(groupIcon(g)), t('k_' + g.kind)), h('h1', g.name), h('p.muted', [people.map((m) => m.name).join(', '), t('updated_w', { w: when(g.updated) })].filter(Boolean).join(' · ')), g.notes ? h('p.gnotes', g.notes) : null);
-  const st = (label, value, ic, cls) => h('sav-card.stat', h('div.sti', icon(ic)), h('div', h('small.muted', label), h('strong' + (cls ? '.' + cls : ''), value)));
+  // the four numbers as sav-stat, as the results of SavForms and the work of SavClasses; what you get back or owe keeps its green or red
+  const st = (label, value, ic, cls) => h('sav-stat', { label, value, icon: ic, class: cls || null });
   const ex = d.expenses.filter((e) => e.kind === 'expense'), mine = me ? +d.balance[me] || 0 : null;
   const month = todayKey().slice(0, 7), months = new Set(ex.map((e) => monthKey(e.day)));
   const stats = personal() ? h('div.stats', st(t('total_spent'), fmt(g.total), 'receipt'), st(t('this_month'), fmt(ex.filter((e) => e.day.slice(0, 7) === month).reduce((a, e) => a + e.base, 0)), 'calendar'),

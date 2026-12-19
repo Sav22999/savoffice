@@ -137,7 +137,7 @@ const T = {
   cat_none: ['No category', 'Nessuna categoria'], cat_food: ['Restaurants', 'Ristoranti'], cat_groceries: ['Groceries', 'Spesa'], cat_drinks: ['Drinks and coffee', 'Bar e caffè'], cat_transport: ['Transport', 'Trasporti'], cat_fuel: ['Fuel and tolls', 'Carburante e pedaggi'],
   cat_stay: ['Accommodation', 'Alloggio'], cat_rent: ['Rent', 'Affitto'], cat_bills: ['Bills', 'Bollette'], cat_shopping: ['Shopping', 'Acquisti'], cat_fun: ['Fun', 'Svago'], cat_tickets: ['Tickets', 'Biglietti'], cat_health: ['Health', 'Salute'],
   cat_gifts: ['Gifts', 'Regali'], cat_home: ['Home', 'Casa'], cat_maintenance: ['Maintenance', 'Manutenzione'], cat_cleaning: ['Cleaning', 'Pulizie'], cat_insurance: ['Insurance', 'Assicurazione'], cat_fees: ['Fees and taxes', 'Spese e tasse'], cat_other: ['Other', 'Altro'],
-  photos: ['Photos', 'Foto'], photos_t: ['receipts, bills: up to 6, 5 MB each', 'scontrini, ricevute: fino a 6, da 5 MB'], add_photo: ['Attach', 'Allega'], remove_photo: ['Remove the photo', 'Togli la foto'],
+  photos: ['Photos', 'Foto'], photos_t: ['receipts, bills: up to 6, 5 MB each', 'scontrini, ricevute: fino a 6, da 5 MB'], photos_drop: ['Drop the photos here or choose them', 'Trascina qui le foto o sceglile'], remove_photo: ['Remove the photo', 'Togli la foto'],
   photo_n: ['Photo {n}', 'Foto {n}'], n_photos: ['{n} photos', '{n} foto'], photo_too_big: ['“{n}” is over 5 MB', '«{n}» supera i 5 MB'],
   opened_group: ['“{n}” opened: {x} expenses', '«{n}» aperto: {x} spese'],
 

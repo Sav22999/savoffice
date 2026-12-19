@@ -17,7 +17,7 @@ SavSplits funziona sul telefono come sul computer: è il posto giusto per scrive
 - **Saldi** e **Per pareggiare** stanno sopra le schede.
 - Una **pressione prolungata** fa le veci del clic destro: su una spesa offre [[open]] e [[delete]], su una persona [[edit]].
 - Menu e finestre si aprono come fogli dal basso: trascina la maniglia in giù per chiuderli.
-- Nelle foto di una spesa, **Allega** può usare la fotocamera ([Foto degli scontrini](help:savsplits/photos-receipts)).
+- Nelle foto di una spesa, la zona **Trascina qui le foto o sceglile** può usare la fotocamera ([Foto degli scontrini](help:savsplits/photos-receipts)).
 
 ## Senza connessione
 

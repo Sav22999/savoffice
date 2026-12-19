@@ -183,7 +183,6 @@ export function expenseDialog(e, preset = {}) {
 
   // ---------------------------------------------------------------- photos (a receipt, a bill): up to 6, 5 MB each
   const photos = h('div.ephotos');
-  const pick = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
   let busy = 0;
   async function addFiles(files) {
     for (const f of [...files].filter((x) => /^image\//.test(x.type) || /\.(jpe?g|png|webp|gif|heic)$/i.test(x.name))) {
@@ -193,19 +192,21 @@ export function expenseDialog(e, preset = {}) {
       try { st.photos.push(await uploadPhoto(f)); } catch (x) { fail(x); } finally { busy--; paintPhotos(); }
     }
   }
-  pick.addEventListener('change', () => { addFiles(pick.files); pick.value = ''; });
+  // the drop zone of SavComponents (a click chooses from the device, a photo can be dropped on it), as the item editor of
+  // SavTrackers; the photos attached below it
+  const zone = h('sav-dropzone', { label: t('photos_drop'), accept: 'image/*,.heic', multiple: true, class: 'phzone' });
+  // the zone forgets the files once they are taken (its form reset), so its own list does not stay under it
+  zone.addEventListener('change', () => { const fl = [...(zone.files || [])]; if (!fl.length) return; zone.formResetCallback?.(); addFiles(fl); });
+  const thumbs = h('div.phgrid');
   function paintPhotos() {
     const tiles = st.photos.map((p, i) => h('div.ph', h('sav-image', { src: photoUrl(p.id), ratio: '1', fit: 'cover', zoom: true, alt: t('photo_n', { n: i + 1 }) }),
       h('sav-button.phx', { icon: 'x', label: t('remove_photo'), size: 'sm', square: true, appearance: 'solid', variant: 'neutral', onclick: () => { st.photos.splice(i, 1); paintPhotos(); } })));
     for (let i = 0; i < busy; i++) tiles.push(h('div.ph.wait', h('sav-spinner')));
-    const add = st.photos.length + busy < 6 ? h('button.phadd', { type: 'button', onclick: () => pick.click() }, icon('camera'), h('span', t('add_photo'))) : null;
-    put(photos, h('div.mhead', h('span.flabel', t('photos')), h('small.muted', t('photos_t'))), h('div.phgrid', tiles, add), pick);
+    zone.hidden = st.photos.length + busy >= 6;
+    put(thumbs, tiles);
   }
+  put(photos, h('div.mhead', h('span.flabel', t('photos')), h('small.muted', t('photos_t'))), zone, thumbs);
   paintPhotos();
-  // a photo dropped on the dialog or pasted (a screenshot of a receipt) is attached too
-  photos.addEventListener('dragover', (ev) => { ev.preventDefault(); photos.classList.add('over'); });
-  photos.addEventListener('dragleave', () => photos.classList.remove('over'));
-  photos.addEventListener('drop', (ev) => { ev.preventDefault(); photos.classList.remove('over'); addFiles(ev.dataTransfer.files); });
 
   const save = async () => {
     if (busy) throw Object.assign(new Error(), { code: 'photo_wait' });

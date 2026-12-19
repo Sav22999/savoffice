@@ -10,13 +10,13 @@ A ogni spesa puoi allegare le foto di scontrini, ricevute e biglietti: **fino a 
 
 ## Allegare una foto
 
-1. Nella finestra della spesa, sotto **Foto**, premi **Allega**.
+1. Nella finestra della spesa, sotto **Foto**, premi la zona **Trascina qui le foto o sceglile**.
 2. Scegli le foto dal dispositivo; sul telefono puoi anche scattarle con la fotocamera.
-3. Aspetta che finiscano di caricarsi, poi premi [[add]] o [[save]].
+3. Compaiono sotto la zona; aspetta che finiscano di caricarsi, poi premi [[add]] o [[save]].
 
-Puoi anche **trascinare** le foto sulla zona **Foto** o **incollare** uno screenshot con [[key:Mod+V]] mentre la finestra è aperta.
+Puoi anche **trascinare** le foto su quella zona o **incollare** uno screenshot con [[key:Mod+V]] mentre la finestra è aperta.
 
-![Le foto di una spesa](img:savsplits/expense-photos "La zona Foto, con due scontrini allegati")
+![Le foto di una spesa](img:savsplits/expense-photos "La zona delle foto, con due scontrini allegati sotto")
 
 ## Guardare e togliere
 

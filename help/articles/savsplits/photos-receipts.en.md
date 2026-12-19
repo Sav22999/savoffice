@@ -10,13 +10,13 @@ You can attach photos of receipts, bills and tickets to every expense: **up to 6
 
 ## Attach a photo
 
-1. In the window of the expense, under **Photos**, press **Attach**.
+1. In the window of the expense, under **Photos**, press the zone **Drop the photos here or choose them**.
 2. Choose the photos from the device; on a phone you can also take them with the camera.
-3. Wait for them to finish uploading, then press [[add]] or [[save]].
+3. They show below the zone; wait for them to finish uploading, then press [[add]] or [[save]].
 
-You can also **drop** photos on the **Photos** area or **paste** a screenshot with [[key:Mod+V]] while the window is open.
+You can also **drop** photos on that zone or **paste** a screenshot with [[key:Mod+V]] while the window is open.
 
-![The photos of an expense](img:savsplits/expense-photos "The Photos area, with two receipts attached")
+![The photos of an expense](img:savsplits/expense-photos "The drop zone of the photos, with two receipts attached below it")
 
 ## Look and remove
 

@@ -17,7 +17,7 @@ SavSplits works on a phone as on a computer: it is the right place to write an e
 - **Balances** and **To settle up** sit above the tabs.
 - A **long press** stands in for the right click: on an expense it offers [[open]] and [[delete]], on a person [[edit]].
 - Menus and windows open as sheets from the bottom: drag the handle down to close them.
-- In the photos of an expense, **Attach** can use the camera ([Photos of receipts](help:savsplits/photos-receipts)).
+- In the photos of an expense, the zone **Drop the photos here or choose them** can use the camera ([Photos of receipts](help:savsplits/photos-receipts)).
 
 ## Without a connection
 

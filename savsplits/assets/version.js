@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.23';
+export const VERSION = '1.4.24';
 
 export const CHANGES = [
+  {
+    v: '1.4.24', date: '2026-12-19', items: [
+      ['The numbers of a group and of My spending are SavComponents stat cards (green and red kept), and the photos of an expense are added through the SavComponents drop zone, with the attached photos below it', 'I numeri di un gruppo e di Le mie spese sono schede statistiche di SavComponents (verde e rosso restano), e le foto di una spesa si aggiungono dalla zona di trascinamento di SavComponents, con le foto allegate sotto'],
+    ],
+  },
   {
     v: '1.4.23', date: '2026-12-19', items: [
       ['Open a link is a full button under the side menu, card subtitles and To settle up names are no longer cut off, Share is a soft button and isn\'t repeated in ⋮, Copy the link and Done in the share window, same-style field labels, the What\'s new page shows its version cards again; no more My groups and Back buttons: the logo takes you home', 'Apri un link è un pulsante intero sotto il menu laterale, i sottotitoli delle schede e i nomi in Per pareggiare non sono più tagliati, Condividi è un pulsante tenue e non si ripete nel menu ⋮, Copia il link e Fatto nella finestra di condivisione, etichette dei campi tutte uguali, la pagina Novità mostra di nuovo le schede delle versioni; niente più I miei gruppi e pulsanti Indietro: alla home ci porta il logo'],

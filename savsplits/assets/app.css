@@ -169,15 +169,15 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .rmain { width: 100%; max-width: 1180px; margin: 0 auto; padding: .4rem clamp(.8rem, 3vw, 2rem) 2.5rem; display: grid; gap: 1.1rem; align-content: start; }
 .rhead { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
 .rtitle { display: grid; gap: .3rem; } .rtitle h1 { font-size: clamp(1.5rem, 3.6vw, 2.1rem); letter-spacing: -.03em; line-height: 1.15; } .rk { display: inline-flex; gap: .35rem; align-items: center; font-size: .82rem; font-weight: 600; color: color-mix(in oklab, var(--c) 80%, var(--sav-color-text)); }
-.stats { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } .stat { --sav-card-padding: .9rem 1rem; } .stat::part(body) { display: flex; gap: .8rem; align-items: center; } .stat > div:last-child { display: grid; min-width: 0; } .stat strong { font-size: 1.25rem; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sti { width: 2.5rem; height: 2.5rem; border-radius: 12px; display: grid; place-items: center; flex: none; background: color-mix(in oklab, var(--c) 13%, transparent); color: var(--c); font-size: 1.15rem; }
+/* the numbers of a group and of My spending: sav-stat, the icon in the colour of the group */
+.stats { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } .stats sav-stat { --sav-color-primary: var(--c); --sav-stat-size: 1.5rem; } .stats sav-stat::part(value) { overflow: hidden; text-overflow: ellipsis; }
 .rbody { display: grid; grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr); gap: 1.1rem; align-items: start; } .rbody.slots { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
 .rbody { grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr); }
 .rside { display: grid; gap: 1.1rem; min-width: 0; }
 .bcard h2, .scard2 h2 { font-size: 1rem; } .bcard, .scard2 { --sav-card-padding: 1rem 1.1rem; } .bcard::part(body), .scard2::part(body) { display: grid; gap: .5rem; }
 .tcard { --sav-card-padding: .4rem 1.1rem 1.1rem; min-width: 0; }
 .gnotes { white-space: pre-wrap; max-width: 52rem; font-size: .92rem; color: var(--sav-color-text-muted); }
-.stat strong.pos { color: var(--pos); } .stat strong.neg { color: var(--neg); }
+sav-stat.pos::part(value) { color: var(--pos); } sav-stat.neg::part(value) { color: var(--neg); }
 .gban { --sav-alert-padding: .8rem 1rem; } .gban::part(message) { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; } .gban-t { display: grid; flex: 1 1 16rem; } .gban-t small { color: var(--sav-color-text-muted); }
 .gtabs { --sav-tab-vertical-rail: transparent; } .tabbody { padding-top: .9rem; min-height: 16rem; }
 .fab { display: none; position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 30; }
@@ -250,13 +250,11 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .emeta { display: block; } .drow { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; border-bottom: 1px solid var(--sav-color-border); } .enotes { white-space: pre-wrap; padding: .6rem .8rem; border-radius: 12px; background: var(--sav-color-surface-2); }
 
 /* the photos of an expense */
-.ephotos { display: grid; gap: .1rem; padding: .7rem .8rem; border-radius: 14px; border: 1px dashed var(--sav-color-border); transition: background .15s, border-color .15s; } .ephotos.over { border-color: var(--sav-color-primary); background: color-mix(in oklab, var(--sav-color-primary) 7%, transparent); }
-.ephotos .mhead { gap: .6rem; } .ephotos .mhead small { font-size: .76rem; }
+.ephotos { display: grid; gap: .5rem; } .ephotos .mhead { margin: 0; } /* the drop zone of SavComponents, the photos attached below it */
+.ephotos .mhead { gap: .6rem; } .ephotos .mhead small { font-size: .76rem; } .phzone { display: block; } .phgrid:empty { display: none; }
 .phgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .5rem; }
 .ph { position: relative; --sav-radius-lg: 12px; } .ph.wait { aspect-ratio: 1; display: grid; place-items: center; border-radius: 12px; background: var(--sav-color-surface-2); }
 .phx { position: absolute; top: .25rem; right: .25rem; z-index: 2; opacity: .9; }
-.phadd { aspect-ratio: 1; display: grid; place-items: center; align-content: center; gap: .25rem; border-radius: 12px; border: 1.5px dashed var(--sav-color-border); background: transparent; color: var(--sav-color-text-muted); font: 600 .8rem var(--sav-font); cursor: pointer; }
-.phadd sav-icon { font-size: 1.3rem; } .phadd:hover { border-color: var(--sav-color-primary); color: var(--sav-color-primary); } .phadd:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: 2px; }
 
 /* a personal group: the expenses alone, without the cards of the balances */
 .rbody.solo { grid-template-columns: minmax(0, 1fr); }
@@ -289,7 +287,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 @media (max-width: 900px) { .hside > sav-menu { display: none; } .gtabs::part(nav) { display: none; } .fab { bottom: calc(5.2rem + env(safe-area-inset-bottom)); } }
 @media (max-width: 900px) { .rbody { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
-  .rhead .addb { display: none; } .fab { display: block; } .gtabs::part(nav) { overflow-x: auto; scrollbar-width: none; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .stat strong { font-size: 1.05rem; }
+  .rhead .addb { display: none; } .fab { display: block; } .gtabs::part(nav) { overflow-x: auto; scrollbar-width: none; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .stats sav-stat { --sav-stat-size: 1.15rem; } .stats sav-stat::part(base) { padding: .75rem .85rem; } .stats sav-stat::part(label) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .erow { gap: .65rem; padding: .55rem .2rem; } .eic { width: 2.2rem; height: 2.2rem; border-radius: 11px; font-size: 1rem; } .efilter { flex: 1 1 8rem; } .tcard { --sav-card-padding: .2rem .8rem .9rem; }
   .amtrow { grid-template-columns: minmax(0, 1fr) 7.5rem; } .ekind .lbl, .emode .lbl { display: none; } .pin { width: 6.5rem; }
   .sr { gap: .45rem; padding: .3rem .2rem; } .sr > sav-avatar { display: none; } .sr .pin { width: 5.6rem; } .sr .part { min-width: 4.4rem; font-size: .88rem; } .esplit { padding: .6rem; }
