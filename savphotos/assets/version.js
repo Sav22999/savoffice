@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.12';
+export const VERSION = '1.3.13';
 export const CHANGES = [
+  {
+    v: '1.3.13', date: '2026-12-19', items: [
+      ['«Send in SavChats» on photos and videos (one or up to 30 chosen together, up to 100 MB each): they open in SavChats, in testing, where you choose the chat', '«Invia in SavChats» su foto e video (uno o fino a 30 scelti insieme, fino a 100 MB l’uno): si aprono in SavChats, in prova, dove scegli la chat'],
+    ],
+  },
   {
     v: '1.3.12', date: '2026-12-18', items: [
       ['An album too big for one ZIP (more than 4 GB or 65,000 files) can be downloaded: in Chrome, Edge and SavOffice for the computer it is saved as a folder, photo by photo, where you choose; in the other browsers it comes as several ZIPs, «Name (1 of 3).zip» and so on', 'Un album troppo grande per un solo ZIP (più di 4 GB o 65.000 file) ora si scarica: in Chrome, Edge e SavOffice per il computer si salva come cartella, foto per foto, dove scegli tu; negli altri browser arriva in più ZIP, «Nome (1 di 3).zip» e così via'],

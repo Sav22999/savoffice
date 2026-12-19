@@ -127,6 +127,7 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
       ['file-clock', t('versions'), () => versions(x)],
       window.SavOffice?.convertible?.(x.name) ? ['arrow-right-left', t('cv_with'), () => window.SavOffice.convertDrive([x.id])] : null,
       window.SavOffice?.compressible?.(x.name) ? ['shrink', t('cp_with'), () => window.SavOffice.compressDrive([x.id])] : null,
+      window.SavOffice?.chatsDrive && (x.size || 0) <= 100 * 1048576 ? [window.SavOffice.chatsIcon(), window.SavOffice.chatsLabel(), () => window.SavOffice.chatsDrive([x.id])] : null,
     ], { placement: 'top-end', label: x.name }) : null;
     put(bar, h('small.muted.pvmeta', [x.name, bytes(x.size), x.d ? clock(x.d) : ''].filter(Boolean).join(' · ')), h('span.grow'),
       fav,
@@ -155,6 +156,8 @@ export function openViewer({ items, index, more, actions = {}, pub = null, perso
       !pub && window.SavOffice?.convertible?.(x.name) ? ['arrow-right-left', t('cv_with'), () => window.SavOffice.convertDrive([x.id])] : null,
       // lighter, at the quality chosen there: SavCompresser, in a new tab, reads it from SavDrive
       !pub && window.SavOffice?.compressible?.(x.name) ? ['shrink', t('cp_with'), () => window.SavOffice.compressDrive([x.id])] : null,
+      // in a chat of SavChats, encrypted there before it leaves: SavChats, in a new tab, reads it from SavDrive
+      !pub && window.SavOffice?.chatsDrive && (x.size || 0) <= 100 * 1048576 ? [window.SavOffice.chatsIcon(), window.SavOffice.chatsLabel(), () => window.SavOffice.chatsDrive([x.id])] : null,
       '-',
       !pub && canEdit(x) ? ['sliders-horizontal', t('ed_btn'), () => openEditor(x)] : null,
       !pub && a.star ? [x.star ? 'star-off' : 'star', t(x.star ? 'unfav' : 'fav'), async () => { const on = !x.star; await a.star(x, on); drawBar(x); }] : null,

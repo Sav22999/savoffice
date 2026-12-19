@@ -159,6 +159,8 @@ export async function library(root, mode, arg, { open = '' } = {}) {
         list.length === 1 ? iconBtn('download', t('download'), () => download(list[0])) : null,
         list.length && list.every((x) => window.SavOffice?.convertible?.(x.name)) ? iconBtn('arrow-right-left', t('cv_with'), () => window.SavOffice.convertDrive(list.map((x) => x.id))) : null,
         list.length && list.every((x) => window.SavOffice?.compressible?.(x.name)) ? iconBtn('shrink', t('cp_with'), () => window.SavOffice.compressDrive(list.map((x) => x.id))) : null,
+        // in a chat of SavChats (what a chat takes: up to 100 MB each, at most 30 together)
+        window.SavOffice?.chatsDrive && list.length && list.length <= 30 && list.every((x) => (x.size || 0) <= 100 * 1048576) ? iconBtn(window.SavOffice.chatsIcon(), window.SavOffice.chatsLabel(), () => window.SavOffice.chatsDrive(list.map((x) => x.id))) : null,
         mode === 'album' && list.length === 1 ? iconBtn('image', t('set_cover'), () => setCover(list[0])) : null,
         mode === 'album' ? iconBtn('minus-circle', t('remove_from_album'), () => removeFromAlbum(list)) : null,
         mode === 'animal' ? iconBtn('x-circle', t('not_animal', { kind: t('an_' + arg) }), () => notAnimal(list)) : null,
