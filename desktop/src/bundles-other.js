@@ -24,7 +24,10 @@ const BID = env.testing ? 'eu.illerom.savoffice.test.app.' : 'eu.illerom.savoffi
 const PREFIX = env.testing ? 'savoffice-test-' : 'savoffice-';
 const nameOf = (slug) => catalog.find((a) => a.slug === slug)?.name || slug;
 const wordsOf = (slug) => catalog.find((a) => a.slug === slug)?.en || {};
-const ownExt = (slug) => 'sav' + slug.slice(3, 6); // savdocuments → savdoc
+// savdocuments → savdoc; the apps with no format of their own are left out: SavConverter would take .savcon (SavContacts)
+// and SavDiary .savdia (SavDiagrams)
+const NO_OWN = ['savconverter', 'savdiary', 'savcompresser', 'savauthenticator'];
+const ownExt = (slug) => (NO_OWN.includes(slug) ? null : 'sav' + slug.slice(3, 6));
 
 let typesOf = async () => [];
 const setTypesProvider = (fn) => { typesOf = fn; };

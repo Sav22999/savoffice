@@ -52,7 +52,10 @@ const SYSTEM_UTI = {
   csv: 'public.comma-separated-values-text', ics: 'com.apple.ical.ics', vcf: 'public.vcard', vcard: 'public.vcard', epub: 'org.idpf.epub-container',
   md: 'net.daringfireball.markdown', pdf: 'com.adobe.pdf', html: 'public.html', txt: 'public.plain-text', json: 'public.json',
 };
-const ownExt = (slug) => 'sav' + slug.slice(3, 6); // savdocuments → savdoc
+// savdocuments → savdoc; the apps with no format of their own are left out: SavConverter would take .savcon (SavContacts)
+// and SavDiary .savdia (SavDiagrams)
+const NO_OWN = ['savconverter', 'savdiary', 'savcompresser', 'savauthenticator'];
+const ownExt = (slug) => (NO_OWN.includes(slug) ? null : 'sav' + slug.slice(3, 6));
 /** [{ext, mime}] → the keys of the Info.plist (CFBundleDocumentTypes and the types it declares). */
 function documentTypes(slug, types) {
   const docs = [], exported = [], imported = [];
