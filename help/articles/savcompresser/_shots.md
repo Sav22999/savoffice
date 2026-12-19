@@ -10,3 +10,5 @@
 - guest: The compressor used without an account, with two files in the list, the guest bar at the bottom (You are using SavCompresser as a guest…) and Sign in at the top; first page › Use it without an account, add two files (asked by without-account)
 - drive-compress: The ⋮ menu of a file in SavDrive, with Compress with SavCompresser… under Convert with SavConverter…; in SavDrive, right click a video or a PDF (asked by other-apps)
 - phone: SavCompresser on a phone with two files in the list, the bar with Quality for all and Compress, and the bar at the bottom with Compress and History (asked by phone-offline)
+- documents-done: Compressed documents: A DOCX, a PPTX and an ODT full of photos compressed at Medium quality (about 88% smaller each), with Download, Save in SavDrive and Open in…; add the three files and press Compress (asked by documents)
+- pdf-done: Compressed PDFs: A scanned PDF (91% smaller), a PDF guide with photos (94% smaller) and a text-only PDF (4% smaller) compressed at Medium quality (asked by pdf)

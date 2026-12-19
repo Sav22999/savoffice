@@ -27,6 +27,8 @@ The result keeps the format and the extension of the file.
 
 Each picture keeps its name and its format, so the document finds it in the same place, at the same size on the page.
 
+![Compressed documents](img:savcompresser/documents-done "A DOCX, a PPTX and an ODT compressed at Medium quality, each with its two sizes and its buttons")
+
 > [!tip]
 > A presentation full of photos, to send by email: **Medium quality**. The photos stay sharp on a screen, and the file often becomes a fraction of what it was.
 

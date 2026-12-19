@@ -27,6 +27,8 @@ Il risultato mantiene il formato e l’estensione del file.
 
 Ogni immagine mantiene il suo nome e il suo formato, così il documento la trova allo stesso posto, con la stessa dimensione sulla pagina.
 
+![Documenti compressi](img:savcompresser/documents-done "Un DOCX, un PPTX e un ODT compressi a Media qualità, ognuno con le due dimensioni e i suoi pulsanti")
+
 > [!tip]
 > Una presentazione piena di foto, da mandare per email: **Media qualità**. Le foto restano nitide sullo schermo, e il file diventa spesso una piccola parte di quello che era.
 

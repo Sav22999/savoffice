@@ -30,6 +30,8 @@ Con **Alta qualità**, **Media qualità** e **Bassa qualità** ogni foto e immag
 
 Un’immagine cambia solo se la nuova è chiaramente più piccola. Anche le pagine di una scansione sono immagini: un PDF scansionato è quello che si riduce di più.
 
+![PDF compressi](img:savcompresser/pdf-done "Tre PDF a Media qualità: una scansione e una guida piena di foto diventano molto più leggere, un PDF di solo testo poco")
+
 > [!tip]
 > Per un PDF da mandare per email, **Media qualità** basta quasi sempre. Per un PDF da stampare, scegli **Alta qualità**.
 

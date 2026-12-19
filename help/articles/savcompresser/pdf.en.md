@@ -30,6 +30,8 @@ At **High quality**, **Medium quality** and **Low quality** every photo and pict
 
 A picture changes only when the new one is clearly smaller. The pages of a scan are pictures too: a scanned PDF is the one that gets smaller the most.
 
+![Compressed PDFs](img:savcompresser/pdf-done "Three PDFs at Medium quality: a scan and a guide full of photos become much lighter, a PDF of text only a little")
+
 > [!tip]
 > For a PDF to send by email, **Medium quality** is nearly always enough. For a PDF to print, choose **High quality**.
 
