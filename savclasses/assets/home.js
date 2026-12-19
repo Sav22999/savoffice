@@ -45,7 +45,6 @@ function card(c, redraw) {
     h('div.cban', h('b.cn', c.name), sub ? h('small', sub) : null, h('small.cown', c.role === 'teacher' ? t(c.mine ? 'you_teach' : 'co_teacher') : c.owner)),
     h('div.cbody', info),
     h('div.cfoot', h('span.muted.small', icon('users'), ' ', t(c.students === 1 ? 'students_1' : 'students_n', { n: c.students })), h('span.spacer'),
-      h('sav-tooltip', { content: t('nav_work'), delay: 350 }, h('sav-button', { icon: 'clipboard-list', label: t('nav_work'), appearance: 'ghost', size: 'sm', square: true, onclick: (e) => { e.stopPropagation(); go('#/c/' + c.cid + '/work'); } })),
       star, more(c, redraw)));
 }
 

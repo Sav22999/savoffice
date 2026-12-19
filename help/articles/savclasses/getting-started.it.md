@@ -35,7 +35,7 @@ Entrando, gli insegnanti vedono il tuo nome e la tua email; i compagni vedono so
 - **A sinistra**: il pulsante [[new]] (**Crea una classe**, se puoi, **Entra in una classe**, [[open-file]]), poi le sezioni: **Tutte le classi**, [[starred]] (con quante sono), **Da fare**, **Insegno**, **Frequento** e **Archiviate** (con quante sono). [[recent]] all’inizio è in **Altre sezioni**. Sotto il menu, **Entra in una classe**.
 - **Sopra le classi**: l’ordine (**Nome**, **Ultima apertura** o **Più recenti prima**), [[icon:list|Come elenco]] o [[icon:layout-grid|Come griglia]], e [[open-file]] per un [file .savcla](help:savclasses/savcla-files).
 - **Inizia una classe**, se puoi creare classi: i modelli **Vuota**, **Matematica**, **Scienze**, **Lingue**, **Storia**, **Arte**… e **Tutti i modelli** ([Creare una classe e invitare](help:savclasses/create-class)).
-- **Le schede**: una per classe, nel suo colore, con nome, sezione e materia, e **La insegni tu** o il nome dell’insegnante. Per uno studente mostrano i prossimi compiti da consegnare; per un insegnante quanti lavori sono **da correggere**. In basso, il numero di studenti, [[icon:clipboard-list|Lavori del corso]], che apre subito i compiti della classe, la stella e [[more]].
+- **Le schede**: una per classe, nel suo colore, con nome, sezione e materia, e **La insegni tu** o il nome dell’insegnante. Per uno studente mostrano i prossimi compiti da consegnare; per un insegnante quanti lavori sono **da correggere**. In basso, il numero di studenti, la stella e [[more]], il cui menu apre anche i lavori del corso.
 
 Quali sezioni restano nel menu, e in che ordine, lo scegli tu: vedi [Le sezioni della home](help:savoffice/home-sections).
 
