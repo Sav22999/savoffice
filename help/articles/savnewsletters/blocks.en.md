@@ -28,6 +28,8 @@ Moving over a block shows its small bar:
 
 The same actions are in the right click on the block (on phones, press and hold) and at the bottom of the block's settings panel.
 
+![A selected block](img:savnewsletters/block-tools "A selected picture: its bar above the block and its settings on the right")
+
 ## The blocks one by one
 
 | Block | What it is | What you can adjust |

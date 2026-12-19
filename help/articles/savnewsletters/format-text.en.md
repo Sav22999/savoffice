@@ -21,6 +21,8 @@ In the **Text**, **Card** and **Image + text** blocks you type right on the page
 - [[bullet-list]] and [[numbered-list]];
 - [[icon:remove-formatting|Remove formatting]] turns the words back into plain text.
 
+![The Formatting bar](img:savnewsletters/format-bar "A Text block with some words selected and the Formatting bar on the right")
+
 The bar can also have [[strike]], [[undo]] and [[redo]]: add them by customising it (see below).
 
 Next to the bar, **Alignment** moves the text to the left, centre or right.

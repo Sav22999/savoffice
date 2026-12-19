@@ -28,6 +28,8 @@ Passando su un blocco compare la sua piccola barra:
 
 Le stesse azioni sono nel clic destro sul blocco (sul telefono, tieni premuto) e in fondo al pannello delle impostazioni del blocco.
 
+![Un blocco selezionato](img:savnewsletters/block-tools "Un’immagine selezionata: la sua barra sopra il blocco e le sue impostazioni a destra")
+
 ## I blocchi uno per uno
 
 | Blocco | Cosa è | Cosa puoi regolare |

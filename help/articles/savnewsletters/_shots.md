@@ -14,3 +14,5 @@
 - import-dialog: The Import subscribers window: Subscribers tab › Import CSV: the file dropped, the addresses found, the language and the consent box (asked by import-export)
 - account-page: The Account page: Account in the side menu: profile, password and Delete the account (asked by settings)
 - shortcuts: The list of keys: Keyboard shortcuts, opened from the menu of your picture or with Mod+? (asked by keyboard-shortcuts)
+- block-tools: A selected block: The editor with an Image block selected, its small bar (drag, up, down, duplicate, delete) and its settings; click a block in the editor (asked by blocks)
+- format-bar: The Formatting bar: The editor with words selected in a Text block, and the Formatting and Alignment of its settings; click in a Text block and select words (asked by format-text)

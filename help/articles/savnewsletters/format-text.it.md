@@ -21,6 +21,8 @@ Nei blocchi **Testo**, **Scheda** e **Immagine + testo** scrivi direttamente sul
 - [[bullet-list]] e [[numbered-list]];
 - [[icon:remove-formatting|Rimuovi formattazione]] riporta le parole al testo semplice.
 
+![La barra Formattazione](img:savnewsletters/format-bar "Un blocco Testo con delle parole selezionate e la barra Formattazione a destra")
+
 La barra può avere anche [[strike]], [[undo]] e [[redo]]: aggiungili personalizzandola (vedi sotto).
 
 Accanto alla barra, **Allineamento** sposta il testo a sinistra, al centro o a destra.
