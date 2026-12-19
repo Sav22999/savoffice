@@ -19,10 +19,10 @@ RedirectMatch 404 ^/savchats/(lib|tools)(/|$)
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
-  # The camera reads the QR codes of contacts (the main site disables it)
+  # The camera reads the QR codes of contacts, the microphone records voice messages (the main site disables both)
   Header unset Permissions-Policy
   Header always unset Permissions-Policy
-  Header set Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+  Header set Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
   <FilesMatch "\.(js|mjs|css)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>

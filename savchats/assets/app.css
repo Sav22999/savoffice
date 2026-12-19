@@ -209,7 +209,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .bub.dots { min-width: 0; padding: .55rem .8rem; }
 .tdots { display: inline-flex; align-items: center; gap: 4px; height: 1.1em; }
 .tdots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .45; animation: tdot 1.2s ease-in-out infinite; }
-.tdots i:nth-child(2) { animation-delay: .15s; } .tdots i:nth-child(3) { animation-delay: .3s; }
+.tdots i:nth-of-type(2) { animation-delay: .15s; } .tdots i:nth-of-type(3) { animation-delay: .3s; } .tdots .tmic { font-size: .95em; margin-right: 2px; color: var(--sav-color-danger, #d33); }
 @keyframes tdot { 0%, 60%, 100% { transform: translateY(0); opacity: .35; } 30% { transform: translateY(-4px); opacity: .9; } }
 @media (prefers-reduced-motion: reduce) { .tdots i { animation: tdotfade 1.4s ease-in-out infinite; } @keyframes tdotfade { 50% { opacity: .9; } } }
 .vtyping .typingb { animation: pop .25s ease both; }
@@ -323,3 +323,29 @@ sav-empty-state .prow { margin-top: .6rem; }
 .vask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; }
 .vask.vask > * { margin: 0; } .vask > sav-alert, .vask > sav-input, .vask > sav-button { justify-self: stretch; } .vask [hidden] { display: none; }
 .vways { display: grid; justify-items: start; gap: .35rem; } .vways sav-button[appearance="ghost"] { margin-inline-start: -.8rem; } /* their words in line with the rest */
+
+/* voice messages: the player in the bubbles, the bar while recording, the recording heard before sending */
+.vrow > [hidden] { display: none !important; }
+.bvoice { display: flex; align-items: center; gap: .6rem; min-width: min(15rem, 62vw); max-width: 19rem; padding: .15rem 0 .1rem; }
+.vplay { all: unset; cursor: pointer; flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--sav-color-primary); color: var(--sav-color-on-primary, #fff); font-size: 1.05rem; box-sizing: border-box; }
+.msg.me .vplay { background: var(--mine-ink, #fff); color: var(--mine, var(--sav-color-primary)); }
+.vplay:focus-visible, .vspeed:focus-visible, .vwave:focus-visible { outline: 2px solid var(--sav-color-focus, var(--sav-color-primary)); outline-offset: 2px; }
+.vplay.busy sav-icon { animation: vspin 1s linear infinite; opacity: .6; } @keyframes vspin { to { transform: rotate(360deg); } }
+.vmid { flex: 1; min-width: 0; display: grid; gap: .2rem; }
+.vwave { display: flex; align-items: center; gap: 2px; height: 1.9rem; cursor: pointer; border-radius: 4px; }
+.vwave i { flex: 1; min-width: 2px; max-width: 4px; height: calc(var(--v) / 15 * 100%); min-height: 3px; border-radius: 2px; background: currentColor; opacity: .32; transition: opacity .12s; }
+.vwave i.on { opacity: .95; }
+.vfoot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.vtime { font-size: .76rem; opacity: .8; font-variant-numeric: tabular-nums; }
+.vspeed { all: unset; cursor: pointer; font-size: .72rem; font-weight: 700; padding: .05rem .4rem; border-radius: 999px; background: rgb(0 0 0 / .08); font-variant-numeric: tabular-nums; }
+.msg.me .vspeed { background: rgb(255 255 255 / .2); }
+.vrec { align-items: center; }
+.rbox { flex: 1; min-width: 0; display: flex; align-items: center; gap: .6rem; min-height: 2.5rem; padding: 0 .9rem; border-radius: 20px; background: var(--sav-color-surface-2, var(--sav-color-surface)); border: 1px solid var(--sav-color-border, transparent); box-sizing: border-box; }
+.rdot { flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--sav-color-danger, #d33); animation: rdot 1.1s ease-in-out infinite; }
+@keyframes rdot { 50% { opacity: .25; } }
+.rtime { flex: none; font-variant-numeric: tabular-nums; font-size: .9rem; min-width: 2.6rem; }
+.rlive { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 2px; height: 1.6rem; overflow: hidden; color: var(--sav-color-primary); }
+.rlive i { flex: none; width: 3px; height: calc(var(--l) * 100%); min-height: 3px; border-radius: 2px; background: currentColor; opacity: .8; }
+.rheard { padding: .2rem .6rem; } .rheard .bvoice { max-width: none; width: 100%; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .rdot { animation: none; } .vplay.busy sav-icon { animation: none; } }

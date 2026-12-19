@@ -18,7 +18,10 @@ indexed; the suite cookie reaches it (`SUITE_COOKIE_ALSO` in `identity/suite.php
 - **Chats** — one to one and groups of up to 64 people (admins add, remove and rename; anybody can leave); replies,
   reactions (👍 ❤️ 😂 😮 😢 🙏), editing, deleting for oneself or for everyone, disappearing messages (30 seconds to 30
   days), drafts, pinned, muted and archived chats, unread counts, “is writing…”; photos (made lighter, with a preview
-  inside the message), videos, audio and any file up to 100 MB, pasted or dropped on the chat.
+  inside the message), videos, audio and any file up to 100 MB, pasted or dropped on the chat; voice messages recorded
+  in the chat (MediaRecorder: Opus, or AAC on Safari; at most 15 minutes), sent as an encrypted file whose message also
+  carries its length and the shape of its sound (48 levels), heard with their bars, a point to go to and 1×/1.5×/2×;
+  “is recording a voice message…” travels with “is writing…”. The microphone is allowed by `.htaccess` (Permissions-Policy).
 - **As one likes** — Settings › Messages, with a preview: the ticks of sent, delivered to the device and read each on
   or off; the time (24 or 12 hours, seconds); days between messages; the colour of one's bubbles and of the others',
   their shape (round, with a tail, square), the size of the text, the space, the background (six, drawn in CSS); names

@@ -23,6 +23,71 @@ export const isImage = (f) => IMG.test(f?.mime || f?.type || '');
 export const isVideo = (f) => /^video\/(mp4|webm|quicktime|ogg)$/.test(f?.mime || f?.type || '');
 export const isAudio = (f) => /^audio\//.test(f?.mime || f?.type || '');
 
+// ------------------------------------------------------------------ voice messages
+
+/** A voice message: recorded in the chat, with its length (seconds) and the shape of its sound (48 levels 0–15, in hex). */
+export const isVoice = (f) => !!f?.voice && isAudio(f);
+export const fmtDur = (s) => { s = Math.max(0, Math.round(Number(s) || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+export const waveOf = (f) => { const w = [...String(f?.wave || '').slice(0, 96)].map((ch) => parseInt(ch, 16) || 0); return w.length ? w : Array(48).fill(3); };
+/** The words for a file in a quote, a preview, a notification: a voice message has no name of its own. */
+export const fileLabel = (f) => (!f ? '' : isVoice(f) ? t('voice_msg') + (f.dur ? ' · ' + fmtDur(f.dur) : '') : f.name || t('file'));
+/** What this browser records: Opus in WebM or Ogg; AAC in MP4 on Safari. */
+const VOICE_MIME = typeof MediaRecorder === 'undefined' ? '' : ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
+export const canRecord = () => !!(VOICE_MIME && window.isSecureContext && navigator.mediaDevices?.getUserMedia);
+export const MAX_VOICE = 15 * 60;
+
+/** The levels heard while recording, made into 48 bars (the loudest is the tallest). */
+function shape(levels, n = 48) {
+  if (!levels.length) return '';
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const a = Math.floor((i * levels.length) / n), b = Math.max(a + 1, Math.floor(((i + 1) * levels.length) / n));
+    out.push(Math.max(...levels.slice(a, b)));
+  }
+  const top = Math.max(...out) || 1;
+  return out.map((v) => Math.max(1, Math.round((v / top) * 15)).toString(16)).join('');
+}
+
+/**
+ * A voice message being recorded: the microphone heard (its level every 0.1 s goes to onLevel, for the bars moving),
+ * stop() gives the file with its length and its shape, cancel() throws it away. Nothing leaves the browser meanwhile.
+ */
+export async function recordVoice(onLevel = () => {}) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  let rec;
+  try { rec = new MediaRecorder(stream, { mimeType: VOICE_MIME, audioBitsPerSecond: 32000 }); } catch (e) { stream.getTracks().forEach((x) => x.stop()); throw e; }
+  const parts = [];
+  rec.ondataavailable = (e) => { if (e.data?.size) parts.push(e.data); };
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = AC ? new AC() : null, an = ac?.createAnalyser();
+  if (an) { an.fftSize = 1024; ac.createMediaStreamSource(stream).connect(an); }
+  const buf = new Float32Array(1024), levels = [], t0 = performance.now();
+  const secs = () => (performance.now() - t0) / 1000;
+  const iv = setInterval(() => {
+    let l = 0.15;
+    if (an) { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; l = Math.min(1, Math.sqrt(s / buf.length) * 5); }
+    levels.push(l);
+    onLevel(l, secs());
+  }, 100);
+  rec.start(250);
+  const end = () => { clearInterval(iv); stream.getTracks().forEach((x) => x.stop()); ac?.close().catch(() => {}); };
+  return {
+    secs,
+    cancel: () => { rec.onstop = null; try { rec.stop(); } catch { /* stopped */ } end(); },
+    stop: () => new Promise((res) => {
+      const dur = Math.round(secs() * 10) / 10;
+      rec.onstop = () => {
+        end();
+        const mime = VOICE_MIME.split(';')[0], ext = mime === 'audio/mp4' ? 'm4a' : mime === 'audio/ogg' ? 'ogg' : 'webm';
+        const d = new Date(), p = (n) => String(n).padStart(2, '0');
+        const name = `${t('voice_file')}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
+        res({ file: new File(parts, name, { type: mime }), dur, wave: shape(levels) });
+      };
+      try { rec.stop(); } catch { rec.onstop(); }
+    }),
+  };
+}
+
 /** A picture made smaller (the longer side at most `side` pixels), as JPEG or WebP; null when the browser cannot read it. */
 async function shrink(file, side, quality = 0.85, type = 'image/jpeg') {
   let bmp;

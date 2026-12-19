@@ -82,16 +82,18 @@ export async function deliver(c, m) {
   return m;
 }
 
-/** "Writing…" told to the people of a chat (at most every 4 seconds while writing, and once when it stops). */
-let typedAt = 0, typedConv = null;
-export function typing(c, on) {
+/** "Writing…" (or, with kind 'rec', "recording a voice message…") told to the people of a chat (at most every 4 seconds
+ *  while it lasts, and once when it stops). */
+let typedAt = 0, typedConv = null, typedKind = '';
+export function typing(c, on, kind = '') {
   if (!pref('sendTyping') || !isOpen()) return;
   const n = Date.now();
-  if (on && typedConv === c.uid && n - typedAt < 4000) return;
+  if (on && typedConv === c.uid && typedKind === kind && n - typedAt < 4000) return;
   if (!on && typedConv !== c.uid) return;
   typedAt = on ? n : 0;
   typedConv = on ? c.uid : null;
-  sendTo(c, { k: 'typ', g: c.type === 'g' ? c.gid : undefined, on: !!on }, { eph: true }).catch(() => {});
+  typedKind = on ? kind : '';
+  sendTo(c, { k: 'typ', g: c.type === 'g' ? c.gid : undefined, on: !!on, rec: on && kind === 'rec' ? true : undefined }, { eph: true }).catch(() => {});
 }
 
 /** A reaction to a message ('' takes it away). */
@@ -349,10 +351,16 @@ function onTyping(from, o) {
   const box = S.typing.get(c.uid) || {};
   if (o.on) box[from] = Date.now() + 7000; else delete box[from];
   S.typing.set(c.uid, box);
+  const rb = recs.get(c.uid) || new Set();
+  if (o.on && o.rec) rb.add(from); else rb.delete(from);
+  recs.set(c.uid, rb);
   tell('typing');
 }
 /** Who is writing in a chat now. */
 export const typers = (c) => { const box = S.typing.get(c.uid) || {}, n = Date.now(); return Object.keys(box).filter((id) => box[id] > n); };
+const recs = new Map(); // chat -> who is recording a voice message (among the ones writing)
+/** Who, of the ones writing in a chat, is recording a voice message. */
+export const recorders = (c) => typers(c).filter((id) => recs.get(c.uid)?.has(id));
 setInterval(() => { if (S.typing.size) tell('typing'); }, 3000);
 
 // ------------------------------------------------------------------ read
@@ -405,7 +413,7 @@ function notify(notes) {
   const last = shown[shown.length - 1];
   const name = convName(last.c);
   const who = last.c.type === 'g' ? nameOf(last.m.from) + ': ' : '';
-  const body = pref('notifyText') ? who + (last.m.t === 'file' ? '📎 ' + (last.m.file?.name || t('file')) : last.m.text) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
+  const body = pref('notifyText') ? who + (last.m.t === 'file' ? (last.m.file?.voice ? '🎤 ' + t('voice_msg') : '📎 ' + (last.m.file?.name || t('file'))) : last.m.text) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
   try {
     const n = new Notification(pref('notifyText') ? name : 'SavChats', { body: body.slice(0, 180), tag: 'savchats-' + last.c.uid, icon: 'icons/icon-192.png', silent: true });
     n.onclick = () => { focus(); location.hash = '#/c/' + last.c.uid; n.close(); };

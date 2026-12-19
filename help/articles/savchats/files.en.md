@@ -1,9 +1,9 @@
 ---
 title: Photos, videos and files
-summary: Send photos, videos, audio and files up to 100 MB, also from SavDrive and the other apps, and open the ones you get in the right app.
+summary: Send photos, videos, audio, voice messages and files up to 100 MB, also from SavDrive and the other apps, and open the ones you get in the right app.
 category: files
 order: 10
-keywords: photos, pictures, images, video, audio, file, attachment, attach, send file, SavDrive, SavPhotos, Send in SavChats, 100 MB, space, SavConverter, SavCompresser, open in
+keywords: photos, pictures, images, video, audio, voice messages, voice, microphone, record, file, attachment, attach, send file, SavDrive, SavPhotos, Send in SavChats, 100 MB, space, SavConverter, SavCompresser, open in
 ---
 
 Photos and files are encrypted end to end too: each with a key of its own, which travels only inside the message. The server keeps pieces it cannot read.
@@ -20,6 +20,16 @@ If you wrote something in the box and send a single file, the text goes with the
 
 > [!note]
 > A file can be at most 100 MB, and the files you send can take 2 GB in all: see how much in [[menu:Settings > Chats > Space for files]]. A file stays as long as a chat holds it: clearing or deleting chats frees space.
+
+## Voice messages
+
+While the box is empty, [[icon:mic|Record a voice message]] takes the place of [[icon:send-horizontal|Send]]: press it and speak. While you record you see the time and bars following your voice, and the people in the chat see **is recording a voice message…** (if in [[menu:Settings > Privacy]] you say when you are writing).
+
+- [[icon:trash-2|Delete the recording]] (or [[key:Esc]]) throws it away: nothing is sent;
+- [[icon:square|Stop and listen first]] stops it, to hear it and then send it or delete it;
+- [[icon:send-horizontal|Send]] sends it at once.
+
+A voice message lasts at most 15 minutes and is encrypted as every file. In the chat you hear it with [[icon:play|Play]]: the bars fill as it goes, a click on the bars goes to that point (the arrows too) and the button beside the time changes the speed between 1×, 1.5× and 2×. The first time the browser asks to use the microphone.
 
 ## Photos
 
@@ -39,7 +49,7 @@ Photos show at once in the message, with a small preview; press one to see it la
 
 ## The Photos and files panel
 
-The [[icon:images|Photos and files]] panel on the right (on a phone in the [[more]] menu) gathers what was sent in the chat: **Photos and videos** as thumbnails, then **Files** with their size and date. Press a photo to open it, a file to go to its message. **Older messages** loads the earlier ones.
+The [[icon:images|Photos and files]] panel on the right (on a phone in the [[more]] menu) gathers what was sent in the chat: **Photos and videos** as thumbnails, then the **Voice messages** with who sent them and how long they are, then **Files** with their size and date. Press a photo to open it, a file to go to its message. **Older messages** loads the earlier ones.
 
 ![The Photos and files panel](img:savchats/photos-files "The Photos and files panel, with the thumbnails of the photos and the list of files")
 

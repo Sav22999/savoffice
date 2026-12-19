@@ -1,9 +1,9 @@
 ---
 title: Foto, video e file
-summary: Invia foto, video, audio e file fino a 100 MB, anche da SavDrive e dalle altre app, e apri quelli ricevuti nell’app giusta.
+summary: Invia foto, video, audio, messaggi vocali e file fino a 100 MB, anche da SavDrive e dalle altre app, e apri quelli ricevuti nell’app giusta.
 category: files
 order: 10
-keywords: foto, immagini, video, audio, file, allegato, allegare, inviare file, SavDrive, SavPhotos, Invia in SavChats, 100 MB, spazio, SavConverter, SavCompresser, apri in
+keywords: foto, immagini, video, audio, messaggi vocali, vocale, microfono, registrare, file, allegato, allegare, inviare file, SavDrive, SavPhotos, Invia in SavChats, 100 MB, spazio, SavConverter, SavCompresser, apri in
 ---
 
 Anche le foto e i file sono cifrati end to end: ognuno con una sua chiave, che viaggia solo dentro il messaggio. Il server conserva pezzi che non può leggere.
@@ -20,6 +20,16 @@ Se hai scritto qualcosa nel riquadro e invii un solo file, il testo parte con il
 
 > [!note]
 > Un file può essere al massimo di 100 MB, e i file che invii possono occupare in tutto 2 GB: vedi quanto in [[menu:Impostazioni > Chat > Spazio per i file]]. Un file resta finché una chat lo contiene: svuotare o eliminare le chat libera spazio.
+
+## I messaggi vocali
+
+Quando il riquadro è vuoto, al posto di [[icon:send-horizontal|Invia]] c’è [[icon:mic|Registra un messaggio vocale]]: premilo e parla. Mentre registri vedi il tempo e le barre che seguono la voce, e chi è nella chat vede **sta registrando un vocale…** (se in [[menu:Impostazioni > Privacy]] fai sapere quando stai scrivendo).
+
+- [[icon:trash-2|Elimina la registrazione]] (o [[key:Esc]]) la butta via: non parte niente;
+- [[icon:square|Ferma e ascolta prima]] la ferma, per riascoltarla e poi inviarla o eliminarla;
+- [[icon:send-horizontal|Invia]] la invia subito.
+
+Un vocale dura al massimo 15 minuti ed è cifrato come ogni file. Nella chat si ascolta con [[icon:play|Riproduci]]: le barre si riempiono man mano, un clic sulle barre va a quel punto (anche con le frecce) e il pulsante accanto al tempo cambia la velocità tra 1×, 1,5× e 2×. La prima volta il browser chiede il permesso di usare il microfono.
 
 ## Le foto
 
@@ -39,7 +49,7 @@ Le foto compaiono subito nel messaggio, con un’anteprima piccola; premine una 
 
 ## Il pannello Foto e file
 
-Il pannello [[icon:images|Foto e file]] a destra (sul telefono nel menu [[more]]) raccoglie ciò che è stato inviato nella chat: **Foto e video** come miniature, poi **File** con dimensione e data. Premi una foto per aprirla, un file per andare al suo messaggio. **Messaggi precedenti** carica quelli più vecchi.
+Il pannello [[icon:images|Foto e file]] a destra (sul telefono nel menu [[more]]) raccoglie ciò che è stato inviato nella chat: **Foto e video** come miniature, poi i **Messaggi vocali** con chi li ha inviati e la durata, poi **File** con dimensione e data. Premi una foto per aprirla, un file per andare al suo messaggio. **Messaggi precedenti** carica quelli più vecchi.
 
 ![Il pannello Foto e file](img:savchats/photos-files "Il pannello Foto e file, con le miniature delle foto e l’elenco dei file")
 

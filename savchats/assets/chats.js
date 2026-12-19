@@ -12,11 +12,11 @@ import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuA
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
 import { contact, convName, dropConv, dropMsgs, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact } from './data.js';
-import { deleteForAll, deliver, editMsg, isAdmin, leaveGroup, react, readNow, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
+import { deleteForAll, deliver, editMsg, isAdmin, leaveGroup, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
-import { fetchFile, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, suiteActions, upload } from './files.js';
+import { canRecord, fetchFile, fileLabel, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 export const TIMERS = [0, 30, 300, 3600, 28800, 86400, 604800, 2592000];
@@ -71,6 +71,7 @@ const preview = (m) => {
   if (!m) return '';
   if (m.del) return t('msg_deleted');
   if (m.t === 'sys') return sysText(m);
+  if (m.t === 'file' && isVoice(m.file)) return '🎤 ' + fileLabel(m.file);
   if (m.t === 'file') return (isImage(m.file) ? '📷 ' : isVideo(m.file) ? '🎬 ' : isAudio(m.file) ? '🎵 ' : '📎 ') + (m.text || m.file?.name || t('file'));
   return m.text || '';
 };
@@ -292,11 +293,17 @@ export function lockedPane() {
 
 // ------------------------------------------------------------------ the list
 
+/** "is writing…", or "is recording a voice message…" when all the ones writing are recording. */
+function typingText(c, who, names) {
+  const rec = recorders(c), all = who.length && who.every((id) => rec.includes(id));
+  return c.type === 'g' ? t(all ? 'rec_who' : 'typing_who', { who: names }) : t(all ? 'recording' : 'typing');
+}
+
 function chatRow(c) {
   const m = S.last.get(c.uid), n = S.unread.get(c.uid) || 0, who = typers(c);
   const k = c.type === 'd' ? contact(c.peer) : null;
   let line;
-  if (who.length && pref('showTyping')) line = h('span.typing', c.type === 'g' ? t('typing_who', { who: nameOf(who[0]) }) : t('typing'));
+  if (who.length && pref('showTyping')) line = h('span.typing', typingText(c, who, nameOf(who[0])));
   else if (m) line = h('span.prev', m.me && m.t !== 'sys' && !m.del ? ticks(m) : null, c.type === 'g' && m.from && m.t !== 'sys' ? h('b', nameOf(m.from) + ': ') : m.me && c.type === 'g' && m.t !== 'sys' ? h('b', t('you') + ': ') : null, pref('preview') ? preview(m) : (m.t === 'sys' ? preview(m) : t('msg_hidden')));
   else line = h('span.prev.muted', c.type === 'g' ? t('group_n', { n: (c.members || []).length }) : fmtId(c.peer));
   const row = h('a.crow', { href: '#/' + (c.archived ? 'archived/' : 'c/') + c.uid, role: 'listitem', class: (c.uid === current ? 'on ' : '') + (n ? 'unread' : ''), 'data-uid': c.uid },
@@ -372,7 +379,7 @@ async function convView(pane, c, o = {}) {
   // ---------------------------------------------------------------- header
   const drawHead = () => {
     const who = typers(c), k = c.type === 'd' ? contact(c.peer) : null;
-    const sub = who.length && pref('showTyping') ? h('small.typing', c.type === 'g' ? t('typing_who', { who: who.map(nameOf).join(', ') }) : t('typing'))
+    const sub = who.length && pref('showTyping') ? h('small.typing', typingText(c, who, who.map(nameOf).join(', ')))
       : c.type === 'g' ? h('small', c.left ? t('group_left') : (c.members || []).map(nameOf).join(', '))
         : h('small', levelDots(k?.level || 1), ' ', fmtId(c.peer), c.timer ? [' · ', icon('timer'), ' ', TIMER_LABEL(c.timer)] : null);
     put(header,
@@ -410,12 +417,13 @@ async function convView(pane, c, o = {}) {
     const stick = nearBottom();
     typeBox.hidden = !who.length;
     if (!who.length) { typeBox.replaceChildren(); return; }
-    const id = who[0], group = c.type === 'g';
-    put(typeBox, h('div.msg.them.first.last.typingb', { title: group ? t('typing_who', { who: who.map(nameOf).join(', ') }) : t('typing') },
+    const id = who[0], group = c.type === 'g', said = typingText(c, who, who.map(nameOf).join(', '));
+    const rec = who.every((x) => recorders(c).includes(x)); // a voice message being recorded: a microphone before the dots
+    put(typeBox, h('div.msg.them.first.last.typingb', { title: said },
       group && pref('avatars') ? face(nameOf(id), hue(id), 30) : null,
-      h('div.bcol', h('div.bub.dots', { role: 'img', 'aria-label': group ? t('typing_who', { who: who.map(nameOf).join(', ') }) : t('typing') },
+      h('div.bcol', h('div.bub.dots', { role: 'img', 'aria-label': said },
         group && pref('names') ? h('div.bname', { style: `--h:${hue(id)}` }, who.length > 1 ? who.map(nameOf).join(', ') : nameOf(id)) : null,
-        h('span.tdots', h('i'), h('i'), h('i'))))));
+        h('span.tdots', rec ? icon('mic', { class: 'tmic' }) : null, h('i'), h('i'), h('i'))))));
     if (!was && stick) scroller.scrollTop = scroller.scrollHeight;
   };
   const drawMsgs = (stick) => {
@@ -490,6 +498,7 @@ async function convView(pane, c, o = {}) {
       if (isFetched(f)) fetchFile(f).then((b) => { img.src = URL.createObjectURL(b); });
       return wrap;
     }
+    if (isVoice(f)) return voicePlayer({ dur: f.dur, wave: waveOf(f), load: () => fetchFile(f) });
     if ((isVideo(f) || isAudio(f))) {
       const holder = h('div.bmedia');
       const show = async () => { const b = await fetchFile(f, (p) => { bar.value = Math.round(p * 100); }); put(holder, h(isVideo(f) ? 'video' : 'audio', { src: URL.createObjectURL(b), poster: isVideo(f) ? f.thumb || null : null, controls: true, preload: 'metadata', playsinline: true })); };
@@ -562,13 +571,20 @@ async function convView(pane, c, o = {}) {
     ['file', t('attach_file'), () => pickFiles()],
     ['hard-drive', driveLabel(), async () => { const files = await fromDrive(); if (files?.length) await sendFiles(files); }],
   ], { placement: 'top-start' });
-  put(composer, replyBar, h('div.vrow', attachBtn, ta, sendBtn));
-  if (c.draft) { customElements.whenDefined('sav-textarea').then(() => { ta.value = c.draft; }); }
+  // a voice message: the microphone takes the place of Send while nothing is written (where the browser can record)
+  const micBtn = canRecord() ? h('sav-button.sendb.micb', { icon: 'mic', label: t('voice_rec'), title: t('voice_rec'), variant: 'primary', appearance: 'solid', square: true, disabled: c.left ? true : null, onclick: () => startRec() }) : null;
+  const vrow = h('div.vrow', attachBtn, ta, sendBtn, micBtn);
+  const recRow = h('div.vrow.vrec', { hidden: true, role: 'group', 'aria-label': t('voice_msg') });
+  put(composer, replyBar, vrow, recRow);
+  const swap = () => { if (!micBtn) return; const words = !!String(ta.value || '').trim() || !!editing; sendBtn.hidden = !words; micBtn.hidden = words; };
+  swap();
+  if (c.draft) { customElements.whenDefined('sav-textarea').then(() => { ta.value = c.draft; swap(); }); }
   const showReply = () => {
     const x = editing || replyTo;
+    swap();
     replyBar.hidden = !x;
     if (!x) return;
-    put(replyBar, icon(editing ? 'pencil' : 'reply'), h('div.rq', h('b', editing ? t('editing') : x.me ? t('you') : nameOf(x.from)), h('span', x.text || x.file?.name || '')), iconBtn('x', t('cancel'), () => { if (editing) ta.value = ''; replyTo = null; editing = null; showReply(); }));
+    put(replyBar, icon(editing ? 'pencil' : 'reply'), h('div.rq', h('b', editing ? t('editing') : x.me ? t('you') : nameOf(x.from)), h('span', x.text || fileLabel(x.file))), iconBtn('x', t('cancel'), () => { if (editing) ta.value = ''; replyTo = null; editing = null; showReply(); }));
   };
   const startReply = (m) => { editing = null; replyTo = m; showReply(); ta.focus(); };
   const startEdit = (m) => { replyTo = null; editing = m; ta.value = m.text; showReply(); ta.focus(); };
@@ -578,9 +594,10 @@ async function convView(pane, c, o = {}) {
     awake();
     typing(c, false);
     if (editing) { const m = editing; editing = null; ta.value = ''; showReply(); if (text !== m.text) await editMsg(c, m, text).catch(fail); drawMsgs(); return; }
-    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (replyTo.text || replyTo.file?.name || '').slice(0, 160) } : null;
+    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (replyTo.text || fileLabel(replyTo.file)).slice(0, 160) } : null;
     replyTo = null; showReply();
     ta.value = '';
+    swap();
     if (c.draft) { c.draft = ''; putConv(c); }
     try { await sendMsg(c, { text, reply }); } catch (e) { fail(e); }
   };
@@ -596,6 +613,7 @@ async function convView(pane, c, o = {}) {
   });
   let draftT = 0;
   ta.addEventListener('input', () => {
+    swap();
     typing(c, !!ta.value);
     clearTimeout(draftT);
     draftT = setTimeout(() => { if (!editing && (c.draft || '') !== ta.value && c.rev) { c.draft = ta.value.slice(0, 4000); putConv(c); } }, 1500);
@@ -615,7 +633,7 @@ async function convView(pane, c, o = {}) {
   async function sendFiles(files) {
     if (c.left) return;
     const caption = String(ta.value || '').trim();
-    if (caption && files.length === 1) ta.value = '';
+    if (caption && files.length === 1) { ta.value = ''; swap(); }
     for (const file of files) {
       const card = h('div.upl', icon('upload'), h('span', file.name), h('sav-progress-bar', { value: 0 }));
       inner.append(card);
@@ -628,6 +646,68 @@ async function convView(pane, c, o = {}) {
     }
   }
   window.__savchatsSend = sendFiles; // a file handed over by another app goes here (app.js)
+
+  // ---------------------------------------------------------------- voice messages
+  // the microphone pressed: recording (the bars move with the voice, the time runs); the bin throws it away, the square stops
+  // it to listen before sending, Send sends it at once. At most 15 minutes: then it stops, to be heard and sent.
+  let recording = null, heard = null;
+  const recSend = () => h('sav-button.sendb', { icon: 'send-horizontal', label: t('send'), title: t('send'), variant: 'primary', appearance: 'solid', square: true });
+  async function startRec() {
+    if (c.left || recording || contact(c.peer)?.blocked) return;
+    const time = h('span.rtime', { role: 'timer' }, '0:00'), live = h('div.rlive', { 'aria-hidden': 'true' });
+    try {
+      recording = await recordVoice((l, s) => {
+        time.textContent = fmtDur(s);
+        live.append(h('i', { style: `--l:${Math.max(0.08, l).toFixed(2)}` }));
+        while (live.childElementCount > 64) live.firstChild.remove();
+        typing(c, true, 'rec');
+        if (s >= MAX_VOICE) stopRec(false);
+      });
+    } catch (e) { recording = null; toast(t(e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? 'mic_denied' : 'mic_none'), 'danger'); return; }
+    awake();
+    const send = recSend();
+    send.addEventListener('click', () => stopRec(true));
+    const stop = iconBtn('square', t('voice_stop'), () => stopRec(false));
+    put(recRow, iconBtn('trash-2', t('voice_cancel'), cancelRec), h('div.rbox', h('span.rdot', { 'aria-hidden': 'true' }), h('span.sr', t('voice_recording')), time, live), stop, send);
+    vrow.hidden = true; recRow.hidden = false;
+    setTimeout(() => (stop.button || stop).focus?.(), 30);
+  }
+  async function stopRec(now) {
+    const r = recording;
+    if (!r || r.stopping) return;
+    r.stopping = true;
+    const v = await r.stop();
+    recording = null;
+    typing(c, false);
+    if (v.dur < 1 || !v.file.size) { closeRec(); toast(t('voice_short')); return; }
+    if (now) { closeRec(); await sendVoice(v); return; }
+    // heard before sending: the same player of the bubbles, with the bin and Send
+    const send = recSend();
+    send.addEventListener('click', () => { closeRec(); sendVoice(v); });
+    heard = voicePlayer({ dur: v.dur, wave: [...v.wave].map((ch) => parseInt(ch, 16)), load: async () => v.file });
+    put(recRow, iconBtn('trash-2', t('voice_cancel'), closeRec), h('div.rbox.rheard', heard), send);
+  }
+  function cancelRec() { recording?.cancel(); recording = null; typing(c, false); closeRec(); }
+  function closeRec() {
+    heard?.stop?.(); heard = null;
+    recRow.hidden = true; recRow.replaceChildren(); vrow.hidden = false;
+    if (!mobile()) setTimeout(() => ta.focus(), 30);
+  }
+  async function sendVoice(v) {
+    if (c.left) return;
+    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (replyTo.text || fileLabel(replyTo.file)).slice(0, 160) } : null;
+    replyTo = null; showReply();
+    const card = h('div.upl', icon('mic'), h('span', t('voice_msg') + ' · ' + fmtDur(v.dur)), h('sav-progress-bar', { value: 0 }));
+    inner.append(card);
+    scroller.scrollTop = scroller.scrollHeight;
+    try {
+      const f = await upload(v.file, (p) => { card.querySelector('sav-progress-bar').value = Math.round(p * 100); });
+      Object.assign(f, { voice: 1, dur: v.dur, wave: v.wave });
+      card.remove();
+      await sendMsg(c, { t: 'file', file: f, reply });
+    } catch (e) { card.remove(); fail(e); }
+  }
+  composer.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !recRow.hidden) { e.preventDefault(); e.stopPropagation(); if (recording) cancelRec(); else closeRec(); } }, true); // before the tooltip of the button in focus takes Escape
 
   // ---------------------------------------------------------------- following what happens
   const onChange = (e) => {
@@ -652,10 +732,82 @@ async function convView(pane, c, o = {}) {
     removeEventListener('focus', onVis);
     clearInterval(tick);
     clearTimeout(draftT);
+    if (recording) { recording.cancel(); recording = null; }
+    heard?.stop?.();
+    stopVoices();
     typing(c, false);
     if (window.__savchatsSend === sendFiles) window.__savchatsSend = null;
     if (!editing && c.rev && (c.draft || '') !== String(ta.value || '')) { c.draft = String(ta.value || '').slice(0, 4000); putConv(c); }
   };
+}
+
+// ------------------------------------------------------------------ the player of voice messages
+
+let playing = null; // the voice message playing now: one at a time
+const SPEEDS = [1, 1.5, 2];
+const speed = () => { const v = Number(localStorage.getItem('savchats-vspeed')); return SPEEDS.includes(v) ? v : 1; };
+const speedText = (v) => v.toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') + '×';
+function stopVoices() { playing?.pause(); playing = null; }
+addEventListener('ch-lock', stopVoices);
+
+/**
+ * A voice message to hear: play/pause, its bars (filled as it plays; a click or the arrows go to a point), the time, the
+ * speed (1×, 1.5×, 2×, kept in this browser). load() gives the sound, fetched and opened only at the first play.
+ */
+function voicePlayer({ dur, wave, load }) {
+  dur = Number(dur) || 0;
+  const bars = (wave?.length ? wave : Array(48).fill(3)).map((v) => h('i', { style: `--v:${Math.max(1, Math.min(15, v))}` }));
+  const line = h('div.vwave', { role: 'slider', tabindex: 0, 'aria-label': t('voice_pos'), 'aria-valuemin': 0, 'aria-valuemax': Math.round(dur), 'aria-valuenow': 0, 'aria-valuetext': fmtDur(0) }, bars);
+  const time = h('small.vtime', fmtDur(dur));
+  const play = h('button.vplay', { type: 'button', 'aria-label': t('voice_play'), title: t('voice_play') }, icon('play'));
+  const rate = h('button.vspeed', { type: 'button', title: t('voice_speed'), 'aria-label': t('voice_speed') }, speedText(speed()));
+  let audio = null, wait = null;
+  const total = () => (audio && Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : dur || 1);
+  const paint = () => {
+    const at = audio ? audio.currentTime : 0, k = Math.round((at / total()) * bars.length);
+    bars.forEach((b, i) => b.classList.toggle('on', i < k));
+    time.textContent = fmtDur(audio && (at > 0 || !audio.paused) ? at : dur);
+    line.setAttribute('aria-valuenow', String(Math.round(at)));
+    line.setAttribute('aria-valuetext', fmtDur(at));
+  };
+  const shown = (on) => {
+    put(play, icon(on ? 'pause' : 'play'));
+    play.setAttribute('aria-label', t(on ? 'voice_pause' : 'voice_play')); play.title = t(on ? 'voice_pause' : 'voice_play');
+    box.classList.toggle('on', on);
+  };
+  const ready = () => wait || (wait = (async () => {
+    play.classList.add('busy');
+    try {
+      const b = await load();
+      audio = new Audio(URL.createObjectURL(b));
+      audio.preload = 'auto';
+      audio.playbackRate = speed();
+      audio.addEventListener('timeupdate', paint);
+      audio.addEventListener('play', () => { if (playing && playing !== audio) playing.pause(); playing = audio; shown(true); });
+      audio.addEventListener('pause', () => { if (playing === audio) playing = null; shown(false); });
+      audio.addEventListener('ended', () => { audio.currentTime = 0; shown(false); paint(); });
+      return audio;
+    } catch (e) { wait = null; throw e; } finally { play.classList.remove('busy'); }
+  })());
+  const toggle = async () => { try { const a = await ready(); if (a.paused) await a.play(); else a.pause(); } catch (e) { fail(e); } };
+  const seek = async (p) => { try { const a = await ready(); a.currentTime = Math.max(0, Math.min(0.999, p)) * total(); paint(); } catch (e) { fail(e); } };
+  play.addEventListener('click', toggle);
+  line.addEventListener('click', (e) => { const r = line.getBoundingClientRect(); seek((e.clientX - r.left) / r.width); });
+  line.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key];
+    if (step) { e.preventDefault(); seek(((audio?.currentTime || 0) + step) / total()); }
+    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); seek(e.key === 'Home' ? 0 : 0.999); }
+    else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
+  });
+  rate.addEventListener('click', () => {
+    const v = SPEEDS[(SPEEDS.indexOf(speed()) + 1) % SPEEDS.length];
+    localStorage.setItem('savchats-vspeed', String(v));
+    rate.textContent = speedText(v);
+    if (audio) audio.playbackRate = v;
+  });
+  const box = h('div.bvoice', play, h('div.vmid', line, h('div.vfoot', time, rate)));
+  box.stop = () => audio?.pause();
+  return box;
 }
 
 /** Black or white, whichever reads better on a colour. */
@@ -726,7 +878,7 @@ function panelBody(c, tab, ctx, redraw) {
   }
   if (tab === 'media') {
     const files = (ctx.msgs?.() || []).filter((m) => m.file && !m.del).reverse();
-    const pics = files.filter((m) => isImage(m.file) || isVideo(m.file)), rest = files.filter((m) => !pics.includes(m));
+    const pics = files.filter((m) => isImage(m.file) || isVideo(m.file)), voices = files.filter((m) => isVoice(m.file)), rest = files.filter((m) => !pics.includes(m) && !voices.includes(m));
     const goTo = (m) => { ctx.jump?.(m.mid); if (mobile()) ctx.setTab?.('media'); };
     const more = ctx.hasMore?.() ? btn(t('older'), { size: 'sm', appearance: 'outline', variant: 'neutral', onclick: async () => { if (await ctx.more()) redraw(); } }) : null;
     if (!files.length) return [h('div.pempty', empty('images', t('media_none'), t('media_none_t'))), more];
@@ -734,6 +886,8 @@ function panelBody(c, tab, ctx, redraw) {
       pics.length ? sec(t('media_pics'), h('div.mgrid', pics.map((m) => h('button.mpic', { type: 'button', title: m.file.name, onclick: () => (isImage(m.file) ? ctx.viewer?.(m) : goTo(m)) },
         // a preview (with ▶ on a video); a video sent before previews existed: its icon and its name
         m.file.thumb ? [h('img', { src: m.file.thumb, alt: m.file.name, loading: 'lazy' }), isVideo(m.file) ? icon('play', { class: 'mplay' }) : null] : h('span.mnone', icon(isVideo(m.file) ? 'film' : 'image'), h('small', m.file.name)))))) : null,
+      voices.length ? sec(t('media_voice'), h('div.mfiles', voices.map((m) => h('button.mfile', { type: 'button', onclick: () => goTo(m) }, icon('mic'),
+        h('span.grow', h('b', m.me ? t('you') : nameOf(m.from)), h('small.muted', fmtDur(m.file.dur) + ' · ' + fmtDay(m.at))))))) : null,
       rest.length ? sec(t('media_files'), h('div.mfiles', rest.map((m) => h('button.mfile', { type: 'button', onclick: () => goTo(m) }, icon(isAudio(m.file) ? 'audio-lines' : 'file'),
         h('span.grow', h('b', m.file.name), h('small.muted', size(m.file.size || 0) + ' · ' + fmtDay(m.at))))))) : null,
       more,

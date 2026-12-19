@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.8';
+export const VERSION = '0.1.9';
 
 export const CHANGES = [
+  {
+    v: '0.1.9', date: '2026-12-19', items: [
+      ['Voice messages: the microphone beside the box (while nothing is written) records; delete it, listen to it first or send it at once. Encrypted end to end as every file, at most 15 minutes', 'Messaggi vocali: il microfono accanto al riquadro (quando non hai scritto niente) registra; eliminalo, ascoltalo prima o invialo subito. Cifrati end to end come ogni file, fino a 15 minuti'],
+      ['A voice message plays in the chat with its bars filling as it goes: a click on the bars goes to that point, and the speed is 1×, 1.5× or 2×', 'Un messaggio vocale si ascolta nella chat con le sue barre che si riempiono: un clic sulle barre va a quel punto, e la velocità è 1×, 1,5× o 2×'],
+      ['«is recording a voice message…» shown as «is writing…» (with the same setting), and the voice messages in a section of their own in «Photos and files»', '«sta registrando un vocale…» si vede come «sta scrivendo…» (con la stessa impostazione), e i messaggi vocali hanno una sezione loro in «Foto e file»'],
+    ],
+  },
   {
     v: '0.1.8', date: '2026-12-19', items: [
       ['A video sent has its preview (a frame near its start, encrypted in the message as the preview of a photo): in «Photos and files» and in the player before it starts', 'Un video inviato ha la sua anteprima (un fotogramma vicino all’inizio, cifrato nel messaggio come l’anteprima di una foto): in «Foto e file» e nel lettore prima che parta'],
