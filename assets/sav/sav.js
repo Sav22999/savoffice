@@ -5086,7 +5086,7 @@
   class SavDropdown extends SavElement {
     static styles = [FLOAT, `
       :host { display: inline-block; position: relative; }
-      .menu { min-width: var(--min-width, 12rem); max-height: min(var(--max-height, 22rem), calc(100vh - 2rem)); flex-direction: column; padding: 0; border: var(--sav-border-width) solid var(--sav-color-border);
+      .menu { min-width: var(--min-width, 12rem); max-height: min(var(--max-height, 36rem), calc(100vh - 2rem)); flex-direction: column; padding: 0; border: var(--sav-border-width) solid var(--sav-color-border);
               border-radius: var(--sav-radius); background: var(--sav-color-surface); color: var(--sav-color-text); box-shadow: var(--sav-shadow-lg); font-family: var(--sav-font);
               -webkit-backdrop-filter: var(--sav-backdrop, none); backdrop-filter: var(--sav-backdrop, none); }
       .menu:popover-open, .menu.open { display: flex; animation: sav-menu calc(.16s * var(--sav-motion, 1)) var(--sav-easing); }
@@ -8322,6 +8322,7 @@
       const low = Math.min(0, ...stack.flat()), lo = this.getAttribute('min') !== null ? Number(this.getAttribute('min')) : low < 0 ? -niceMax(-low) : 0;
       const W = this.W, H = this.H, pad = { l: 40, r: 10, t: 12, b: 28 }, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
       const X = (i) => pad.l + (iw * i) / (n - 1), Y = (v) => pad.t + ih - (ih * (v - lo)) / (max - lo);
+      const floor = Math.min(Math.max(0, lo), max); // where an area starts: 0, or the bottom of the scale when min is above 0 (it went under the axis)
       const line = (pts) => { if (!smooth) return pts.map((p, i) => `${i ? 'L' : 'M'}${p[0]} ${p[1]}`).join(''); let d = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; const mx = (x0 + x1) / 2; d += `C${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`; } return d; };
       let g = '<g class="grid axis">';
       for (let k = 0; k <= 4; k++) { const y = pad.t + ih - (ih * k) / 4; g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}"/><text x="${pad.l - 6}" y="${y + 4}" text-anchor="end">${nfmt(lo + ((max - lo) / 4) * k)}</text>`; }
@@ -8332,8 +8333,8 @@
       const order = stacked ? [...ss.keys()].reverse() : [...ss.keys()];
       order.forEach((j) => {
         const s = ss[j], c = s.color || col(j), pts = stack[j].map((v, i) => [X(i), Y(v)]);
-        const base = stacked && j > 0 ? stack[j - 1].map((v, i) => [X(i), Y(v)]).reverse() : [[X(n - 1), Y(0)], [X(0), Y(0)]];
-        if (area) g += `<path d="${line(pts)}${stacked && j > 0 ? 'L' + base.map((p) => p.join(' ')).join('L') : `L${X(n - 1)} ${Y(0)}L${X(0)} ${Y(0)}`}Z" style="fill:color-mix(in oklab, ${c} ${stacked ? 55 : 20}%, transparent)"/>`;
+        const base = stacked && j > 0 ? stack[j - 1].map((v, i) => [X(i), Y(v)]).reverse() : [[X(n - 1), Y(floor)], [X(0), Y(floor)]];
+        if (area) g += `<path d="${line(pts)}${stacked && j > 0 ? 'L' + base.map((p) => p.join(' ')).join('L') : `L${X(n - 1)} ${Y(floor)}L${X(0)} ${Y(floor)}`}Z" style="fill:color-mix(in oklab, ${c} ${stacked ? 55 : 20}%, transparent)"/>`;
         // a dashed line cannot use the drawing entrance (it uses the dashes itself)
         const dash = this.dashOf(j);
         g += `<path ${dash ? '' : 'class="draw" pathLength="1"'} d="${line(pts)}" style="fill:none;stroke:${c};stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round${dash ? `;stroke-dasharray:${dash}` : ''}"/>`;

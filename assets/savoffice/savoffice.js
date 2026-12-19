@@ -3347,7 +3347,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const CSS = `.so-guest{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;display:flex;align-items:center;gap:.6rem;max-width:min(52rem,calc(100vw - 1.5rem));padding:.3rem .35rem .3rem .9rem;font-size:.8rem;border:1px solid var(--sav-color-border,rgba(128,128,128,.3));border-radius:999px;background:color-mix(in srgb,var(--sav-color-surface,#fff) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 28px rgb(0 0 0 / .18);font-size:.84rem}
 .so-guest>span{flex:1;min-width:0;color:var(--sav-color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.so-guest>span b{color:var(--sav-color-text);font-weight:600}.so-guest .so-g-short{display:none}
 @media (max-width:700px){.so-guest{bottom:calc(76px + env(safe-area-inset-bottom));border-radius:14px}.so-guest .so-g-long{display:none}.so-guest .so-g-short{display:inline}}
-@media (max-width:640px){.so-guest{flex-wrap:wrap;row-gap:.4rem;column-gap:.5rem;box-sizing:border-box;width:min(52rem,calc(100vw - 1.5rem));padding:.45rem .4rem .4rem .85rem}.so-guest>span{flex:1 1 calc(100% - 3rem);white-space:normal;line-height:1.35}.so-guest>.so-g-x{order:1;align-self:flex-start}.so-guest>sav-button:not(.so-g-x){order:2;flex:1 1 auto}}`;
+@media (max-width:640px){.so-guest{flex-wrap:wrap;row-gap:.4rem;column-gap:.5rem;box-sizing:border-box;width:min(52rem,calc(100vw - 1.5rem));padding:.45rem .4rem .4rem .85rem}.so-guest>span{flex:1 1 calc(100% - 3rem);white-space:normal;line-height:1.35}.so-guest>.so-g-x{order:1;align-self:flex-start}.so-guest>sav-button:not(.so-g-x){order:2;flex:1 1 auto}}
+body:has(>.so-guest) sav-toast-stack:not([placement^="top"]){bottom:calc(var(--so-guest-room,4rem) + .6rem)!important}`;
   const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); } e.append(...kids.flat().filter((x) => x != null && x !== false)); return e; };
   let cur = null, bar = null;
   const hidden = () => { try { return sessionStorage.getItem(HIDE) === (cur?.app || ''); } catch { return false; } };
@@ -3374,6 +3375,10 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     bar = el('div', { class: 'so-guest', role: 'status', title: w('bar_t') }, el('span', {}, el('span', { class: 'so-g-long' }, w('bar', { app: cur.app })), el('b', { class: 'so-g-short' }, w('bar_short'))),
       b(w('make'), { variant: 'primary', appearance: 'solid' }, () => go('up')), b(w('signin'), { appearance: 'outline', variant: 'neutral' }, () => go('in')), close);
     document.body.append(bar);
+    // the toasts at the bottom go above the bar (they covered its start): the room it takes, kept up to date
+    const room = () => { if (bar) document.documentElement.style.setProperty('--so-guest-room', Math.max(0, innerHeight - bar.getBoundingClientRect().top) + 'px'); };
+    room();
+    new ResizeObserver(room).observe(bar);
   }
   // leaving with changes: as a guest nothing is saved
   const beforeUnload = (e) => { if (cur && cur.dirty?.()) { e.preventDefault(); e.returnValue = w('leave'); } };
