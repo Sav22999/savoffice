@@ -31,6 +31,8 @@ dimensione e quando scade. Per ognuna puoi:
 - dal menu [[more]] della versione: **Scarica** (con il numero nel nome, per esempio «Relazione (v2).docx»),
   [[icon:pin|Tieni per sempre]] ed **Elimina questa versione**.
 
+![Le versioni di un file](img:savdrive/versions "Le versioni di un file: l’attuale in cima, poi le precedenti con Ripristina e il menu ⋮, una tenuta per sempre")
+
 ## Sostituire senza tenere la versione
 
 Quando sei tu a scegliere di sostituire (**Sostituisci** in un caricamento, un file già presente durante il caricamento,

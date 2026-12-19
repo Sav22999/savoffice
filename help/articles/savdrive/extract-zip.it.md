@@ -27,6 +27,8 @@ In **Estrai…**, sotto **Cosa**, scegli **Solo i file e le cartelle che scelgo*
 Ogni elemento arriva così com’è, senza le cartelle che lo contengono nello ZIP: spuntando «Foto/2024/mare.jpg» arriva solo
 «mare.jpg». Funziona con uno ZIP alla volta.
 
+![La finestra Estrai](img:savdrive/extract-to "Estrai…, con Solo i file e le cartelle che scelgo, alcuni elementi spuntati, Dove e Come")
+
 Con più ZIP scelti insieme, la barra offre **Estrai qui, ognuno nella sua cartella** ed **Estrai…**: si estraggono uno
 dopo l’altro. Lo ZIP resta sempre dov’è.
 

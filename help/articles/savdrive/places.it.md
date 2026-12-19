@@ -34,6 +34,8 @@ Il mio drive c’è sempre; gli altri posti si possono fissare nel menu laterale
 1. Fai clic destro su un posto del menu laterale (una pressione prolungata sui telefoni).
 2. Scegli **Fissa nel menu** o **Sposta in «Altre sezioni»**, oppure **Personalizza la home…** per sceglierli tutti e il loro ordine.
 
+![Il menu di un posto](img:savdrive/place-menu "Il clic destro su Temporanei, con Nuovo file temporaneo, Sposta in «Altre sezioni» e Personalizza la home…")
+
 La stessa finestra è in [[menu:Impostazioni > Aspetto > Sezioni della home]]. Di più in [Le sezioni della home](help:savoffice/home-sections).
 
 > [!tip]

@@ -27,6 +27,8 @@ Si apre **Modifica l’immagine**, con quattro schede:
 
 Ogni scheda è spiegata in [Modificare una foto](help:savphotos/edit-photo).
 
+![Modifica l’immagine](img:savdrive/edit-picture "La finestra Modifica l’immagine, nella scheda Regola")
+
 ## Un video
 
 Si apre **Modifica il video**, con tre schede:

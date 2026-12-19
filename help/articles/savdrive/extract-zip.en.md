@@ -27,6 +27,8 @@ up (folders open with their arrow). Tick what you need: a folder ticked takes ev
 is, without the folders it is in inside the ZIP: ticking “Photos/2024/sea.jpg” gives only “sea.jpg”. It works with one
 ZIP at a time.
 
+![The Extract window](img:savdrive/extract-to "Extract to…, with Only the files and folders I choose, some items ticked, Where and How")
+
 With more ZIP files chosen together, the bar offers **Extract here, each into a folder of its own** and **Extract to…**:
 they are extracted one after the other. The ZIP always stays where it is.
 

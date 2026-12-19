@@ -23,6 +23,8 @@ Tocca [[sort]] nella testata della cartella (mostra l’ordine in uso) e scegli:
 - **Ultima modifica**: dai più recenti;
 - **Dimensione**: dai più grandi.
 
+![Il menu Ordina per](img:savdrive/sort-menu "Una cartella nella vista a elenco, con il menu Ordina per aperto")
+
 Le cartelle vengono sempre prima dei file. Recenti tiene il suo ordine, dagli ultimi.
 
 Anche il clic destro su un punto vuoto ha **Vista** e **Ordina per**, e puoi impostarli entrambi in [[menu:Impostazioni > Drive]].

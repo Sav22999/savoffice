@@ -30,6 +30,8 @@ and when it goes. For each you can:
 - from the menu [[more]] of the version: **Download** (with its number in the name, for example “Report (v2).docx”),
   [[icon:pin|Keep for ever]] and **Delete this version**.
 
+![The versions of a file](img:savdrive/versions "The versions of a file: the current one at the top, then the earlier ones with Restore and the ⋮ menu, one kept for ever")
+
 ## Replacing without keeping a version
 
 When you choose to replace (**Replace** in an upload, a file found already there while uploading, **Replace the

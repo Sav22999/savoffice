@@ -23,6 +23,8 @@ Press [[sort]] in the head of the folder (it shows the order in use) and choose:
 - **Last modified**: the newest first;
 - **Size**: the largest first.
 
+![The Sort by menu](img:savdrive/sort-menu "A folder in the list view, with the Sort by menu open")
+
 Folders always come before files. Recent keeps its own order, the latest first.
 
 The right click on an empty spot also has **View** and **Sort by**, and you can set both in [[menu:Settings > Drive]].

@@ -20,3 +20,8 @@
 - settings: Settings of SavDrive: The settings, with the sections on the left (Drive section open) (asked by settings)
 - settings-finder: Finder and other apps in the settings: Settings › Finder and other apps: the server, the user name and the passwords of the devices (asked by webdav)
 - webdav-finder: SavDrive in Finder: Finder › Go › Connect to Server, with the address of SavDrive filled in (asked by webdav)
+- place-menu: The menu of a place: My drive with the right-click menu of Temporary in the side menu open (asked by places)
+- sort-menu: The Sort by menu: A folder in the list view (name, last modified, size) with the Sort by menu open: Name, Last modified, Size (asked by view-sort)
+- versions: The versions of a file: The Versions window of a DOCX: v4 Current, v3, v2 Kept for ever and v1, each with date, who, size and when it goes; ⋮ › Versions (asked by versions)
+- extract-to: The Extract window: The Extract to… window of a ZIP with Only the files and folders I choose, a folder and two photos ticked, Where (My drive) and How; right click a ZIP › Extract to… (asked by extract-zip)
+- edit-picture: Edit the picture: The Edit the picture window of a photo, Adjust tab with brightness, saturation and warmth moved; right click a JPG › Edit the picture (asked by edit-media)

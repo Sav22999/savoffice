@@ -34,6 +34,8 @@ My drive is always there; the other places can be pinned in the side menu (and i
 1. Right-click a place in the side menu (a long press on phones).
 2. Choose **Pin to the menu** or **Move to «More sections»**, or **Customise the home…** to choose them all and their order.
 
+![The menu of a place](img:savdrive/place-menu "The right click on Temporary, with New temporary file, Move to «More sections» and Customise the home…")
+
 The same window is in [[menu:Settings > Look > Sections of the home]]. More in [The sections of the home](help:savoffice/home-sections).
 
 > [!tip]

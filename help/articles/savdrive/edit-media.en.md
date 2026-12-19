@@ -27,6 +27,8 @@ The pictures and videos you keep in SavDrive can be touched up without downloadi
 
 Each tab is explained in [Edit a photo](help:savphotos/edit-photo).
 
+![Edit the picture](img:savdrive/edit-picture "The Edit the picture window, on the Adjust tab")
+
 ## A video
 
 **Edit the video** opens, with three tabs:
