@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.11';
+export const VERSION = '1.0.12';
 
 export const CHANGES = [
+  {
+    v: '1.0.12', date: '2026-12-19', items: [
+      ['The scores on the first page are shown whole and larger, no longer cut at the sides', 'Gli spartiti nella prima pagina si vedono interi e più grandi, non più tagliati ai lati'],
+    ],
+  },
   {
     v: '1.0.11', date: '2026-12-19', items: [
       ['Side panels: Format instead of Properties, new icons for Palettes and Page', 'Pannelli laterali: Formato al posto di Proprietà, nuove icone per Tavolozze e Pagina'],

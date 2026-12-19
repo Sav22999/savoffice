@@ -134,7 +134,8 @@ function forgot() {
 /** Small pages for the fan of the first page: real examples and templates of the app, engraved by the app itself. */
 function pages() {
   const it = getLang() === 'it';
-  const pic = (d, bg = '#ffffff') => h('div.lp-svg', { style: `background:${bg}`, html: scorePreview(d, .78) });
+  // the top of the page in the card's own 3:4, so nothing is cut at the sides, with the largest staff size so the staves fill it
+  const pic = (d, bg = '#ffffff') => h('div.lp-svg', { style: `background:${bg}`, html: scorePreview({ ...d, settings: { ...d.settings, page: { ...d.settings?.page, sp: 3 } } }, 4 / 3) });
   return [pic(exampleScore('twinkle', it), '#fdfbf6'), pic(fromTemplate('choir', { title: t('t_choir'), measures: 6 })), pic(exampleScore('ode', it)), pic(exampleScore('greensleeves', it), '#fbf8f1'), pic(exampleScore('jacques', it))];
 }
 /**
