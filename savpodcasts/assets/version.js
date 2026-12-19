@@ -1,7 +1,12 @@
 /** The version of SavPodcasts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.18';
+export const VERSION = '1.1.19';
 
 export const CHANGES = [
+  {
+    v: '1.1.19', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Unstar»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice'],
+    ],
+  },
   {
     v: '1.1.18', date: '2026-12-19', items: [
       ['Tablets have their own layout between 900 and 1100 pixels; on phones with a notch the last episode is no longer under the bar at the bottom', 'I tablet hanno la loro disposizione tra 900 e 1100 pixel; sui telefoni con il notch l’ultimo episodio non finisce più sotto la barra in basso'],

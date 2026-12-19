@@ -182,7 +182,7 @@ const T = {
   // episodes
   play: ['Play', 'Riproduci'], pause: ['Pause', 'Pausa'], resume: ['Resume', 'Riprendi'], play_from: ['Play from {t}', 'Riproduci da {t}'],
   play_next: ['Play next', 'Riproduci dopo'], add_queue: ['Add to the queue', 'Aggiungi alla coda'], remove_queue: ['Remove from the queue', 'Togli dalla coda'], added_next: ['It plays next', 'Partirà subito dopo'], added_queue: ['Added to the queue', 'Aggiunto alla coda'],
-  mark_played: ['Mark as played', 'Segna come ascoltato'], mark_unplayed: ['Mark as not played', 'Segna come non ascoltato'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Remove the star', 'Togli dai preferiti'],
+  mark_played: ['Mark as played', 'Segna come ascoltato'], mark_unplayed: ['Mark as not played', 'Segna come non ascoltato'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'],
   go_podcast: ['Go to the podcast', 'Vai al podcast'], ep_page: ['Episode details', 'Dettagli dell’episodio'], download_audio: ['Download the audio', 'Scarica l’audio'], copy_link: ['Copy the link of the audio', 'Copia il link dell’audio'], ep_web: ['Page of the episode', 'Pagina dell’episodio'],
   left_t: ['{t} left', 'mancano {t}'], played: ['Played', 'Ascoltato'], notes: ['Notes of the episode', 'Note dell’episodio'], no_notes: ['This episode has no notes.', 'Questo episodio non ha note.'],
   h_m: ['{h} h {m} min', '{h} h {m} min'], m_only: ['{m} min', '{m} min'], s_only: ['{s} s', '{s} s'],
