@@ -31,6 +31,30 @@ export const fmtDur = (s) => { s = Math.max(0, Math.round(Number(s) || 0)); retu
 export const waveOf = (f) => { const w = [...String(f?.wave || '').slice(0, 96)].map((ch) => parseInt(ch, 16) || 0); return w.length ? w : Array(48).fill(3); };
 /** The words for a file in a quote, a preview, a notification: a voice message has no name of its own. */
 export const fileLabel = (f) => (!f ? '' : isVoice(f) ? t('voice_msg') + (f.dur ? ' · ' + fmtDur(f.dur) : '') : f.name || t('file'));
+/** The words for several photos and videos sent together. */
+export const albumText = (list) => t(list.every(isImage) ? 'album_photos' : list.every(isVideo) ? 'album_videos' : 'album_media', { n: list.length });
+/** The words for the file(s) of a message, in a quote or a preview. */
+export const labelOf = (m) => (m?.album?.length > 1 ? albumText(m.album) : fileLabel(m?.file));
+/** An album: at most 20 photos and videos in one message (the files the server links to one message). */
+export const ALBUM = 20;
+/** How many characters the preview of photo i of an album of n may take: they travel in one message (at most ~200 000
+ *  characters encrypted), so ~100 000 for them all, more for the first four (the ones the bubble shows). */
+export const albumBudget = (n, i) => Math.min(40000, Math.floor(n <= 4 ? 100000 / n : i < 4 ? 15000 : 40000 / (n - 4)));
+/** A preview made smaller until it takes at most `max` characters (nothing if it cannot). */
+export async function fitThumb(url, max) {
+  if (!url || url.length <= max) return url;
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }).catch(() => null);
+  if (!img) return undefined;
+  for (const [side, q] of [[300, 0.62], [240, 0.6], [180, 0.58], [140, 0.55], [110, 0.5], [80, 0.45]]) {
+    const k = Math.min(1, side / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    const out = cv.toDataURL('image/jpeg', q);
+    if (out.length <= max) return out;
+  }
+  return undefined;
+}
 /** What this browser records: Opus in WebM or Ogg; AAC in MP4 on Safari. */
 const VOICE_MIME = typeof MediaRecorder === 'undefined' ? '' : ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
 export const canRecord = () => !!(VOICE_MIME && window.isSecureContext && navigator.mediaDevices?.getUserMedia);

@@ -3,7 +3,7 @@ title: Foto, video e file
 summary: Invia foto, video, audio, messaggi vocali e file fino a 100 MB, anche da SavDrive e dalle altre app, e apri quelli ricevuti nell’app giusta.
 category: files
 order: 10
-keywords: foto, immagini, video, audio, messaggi vocali, vocale, microfono, registrare, file, allegato, allegare, inviare file, SavDrive, SavPhotos, Invia in SavChats, 100 MB, spazio, SavConverter, SavCompresser, apri in
+keywords: foto, immagini, più foto, album, foto insieme, video, audio, messaggi vocali, vocale, microfono, registrare, file, allegato, allegare, inviare file, SavDrive, SavPhotos, Invia in SavChats, 100 MB, spazio, SavConverter, SavCompresser, apri in
 ---
 
 Anche le foto e i file sono cifrati end to end: ognuno con una sua chiave, che viaggia solo dentro il messaggio. Il server conserva pezzi che non può leggere.
@@ -16,7 +16,9 @@ In una chat:
 - **incolla** un’immagine nel riquadro ([[key:Mod+V]]);
 - **trascina** uno o più file sulla chat.
 
-Se hai scritto qualcosa nel riquadro e invii un solo file, il testo parte con il file come didascalia. Mentre un file si carica, vedi la sua barra di avanzamento.
+Se hai scritto qualcosa nel riquadro e invii un solo file, il testo parte con il file come didascalia.
+
+**Più foto e video insieme**: scegline due o più in una volta (oppure incollali o trascinali). Si apre **Invia foto e video**: con [[icon:x|Togli]] ne levi uno, con [[icon:plus|Aggiungi]] ne metti altri, e scrivi una **Didascalia** (se avevi già scritto nel riquadro, il testo è lì). Partono in un solo messaggio, fino a 20; se sono di più, in più messaggi. Nella chat l’album è una griglia: la quarta foto dice quante altre ce ne sono. Premine una per aprirla; nel visore passi alle altre con le frecce, con [[key:Left]] [[key:Right]] o scorrendo sul telefono. Dal menu del messaggio, **Scarica tutti** e **Salva tutti in SavDrive**. Mentre un file si carica, vedi la sua barra di avanzamento.
 
 > [!note]
 > Un file può essere al massimo di 100 MB, e i file che invii possono occupare in tutto 2 GB: vedi quanto in [[menu:Impostazioni > Chat > Spazio per i file]]. Un file resta finché una chat lo contiene: svuotare o eliminare le chat libera spazio.

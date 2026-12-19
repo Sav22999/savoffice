@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.9';
+export const VERSION = '0.1.10';
 
 export const CHANGES = [
+  {
+    v: '0.1.10', date: '2026-12-19', items: [
+      ['Several photos and videos together: chosen, pasted or dropped at once, they go in one message (up to 20; more in more messages), after a window where you take some away, add others and write a caption', 'Più foto e video insieme: scelti, incollati o trascinati in una volta, partono in un solo messaggio (fino a 20; di più in più messaggi), dopo una finestra dove ne togli qualcuno, ne aggiungi altri e scrivi una didascalia'],
+      ['An album shows as a grid in the chat (the fourth photo says how many more); the viewer goes from one to the next with the arrows, ← → or a swipe, and plays the videos too', 'Un album si vede come una griglia nella chat (la quarta foto dice quante altre ce ne sono); il visore passa dall’una all’altra con le frecce, ← → o scorrendo, e riproduce anche i video'],
+      ['«Download all» and «Save all in SavDrive» in the menu of an album; every photo of an album in «Photos and files»', '«Scarica tutti» e «Salva tutti in SavDrive» nel menu di un album; ogni foto di un album in «Foto e file»'],
+    ],
+  },
   {
     v: '0.1.9', date: '2026-12-19', items: [
       ['Voice messages: the microphone beside the box (while nothing is written) records; delete it, listen to it first or send it at once. Encrypted end to end as every file, at most 15 minutes', 'Messaggi vocali: il microfono accanto al riquadro (quando non hai scritto niente) registra; eliminalo, ascoltalo prima o invialo subito. Cifrati end to end come ogni file, fino a 15 minuti'],

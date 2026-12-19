@@ -243,13 +243,15 @@ export async function msgsByMid(conv, mids) {
   }
   return out;
 }
+/** The files of a message: the ones of an album (several photos and videos sent together), or its one file. */
+export const filesOf = (m) => (m?.album?.length ? m.album : m?.file ? [m.file] : []);
 /** Messages deleted for good (for this account), with the files only they kept. */
 export async function dropMsgs(conv, list) {
   if (!list.length) return;
   const box = S.msgs.get(conv);
   if (box) box.list = box.list.filter((m) => !list.includes(m));
   if (list.includes(S.last.get(conv))) { const rest = box?.list || []; if (rest.length) S.last.set(conv, rest[rest.length - 1]); else S.last.delete(conv); }
-  const files = list.map((m) => m.file?.fuid).filter(Boolean);
+  const files = list.flatMap((m) => filesOf(m).map((f) => f.fuid)).filter(Boolean);
   const uids = list.filter((m) => m.rev).map((m) => m.uid);
   if (uids.length) await api('ch.drop', { uids });
   if (files.length) await api('ch.file.unref', { uids: files }).catch(() => {});

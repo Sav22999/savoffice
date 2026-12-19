@@ -349,3 +349,25 @@ sav-empty-state .prow { margin-top: .6rem; }
 .rheard { padding: .2rem .6rem; } .rheard .bvoice { max-width: none; width: 100%; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .rdot { animation: none; } .vplay.busy sav-icon { animation: none; } }
+
+/* albums: several photos and videos in one message (the grid of the bubble, the window before sending, the viewer) */
+.balbum { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: min(20rem, 70vw); margin: -.15rem -.45rem .3rem; border-radius: calc(var(--r) - 4px); overflow: hidden; }
+.balbum.n3 .atile:first-child { grid-column: 1 / -1; aspect-ratio: 2 / 1; }
+.atile { all: unset; cursor: zoom-in; position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; background: rgb(0 0 0 / .1); }
+.atile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.atile:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: -2px; }
+.atile .mplay, .aitem .mplay { position: absolute; font-size: 1.5rem; color: #fff; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .6)); }
+.amore { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .5); color: #fff; font-size: 1.6rem; font-weight: 700; }
+.agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .45rem; max-height: 52vh; overflow-y: auto; padding: .1rem; }
+.aitem { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--sav-color-surface-2); }
+.aitem img, .aitem video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.arm { all: unset; cursor: pointer; position: absolute; top: .3rem; right: .3rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: rgb(0 0 0 / .6); color: #fff; font-size: .9rem; }
+.arm:focus-visible, .aadd:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: 2px; }
+.aadd { all: unset; cursor: pointer; box-sizing: border-box; aspect-ratio: 1; border-radius: 10px; border: 2px dashed var(--sav-color-border); display: grid; place-content: center; justify-items: center; gap: .25rem; color: var(--sav-color-text-muted); font-size: 1.3rem; }
+.aadd small { font-size: .8rem; }
+.anote { margin: .7rem 0 .6rem; color: var(--sav-color-text-muted); font-size: .86rem; }
+.vwrap { position: relative; }
+.vnav { all: unset; cursor: pointer; position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: rgb(0 0 0 / .5); color: #fff; font-size: 1.3rem; }
+.vnav.prev { left: .6rem; } .vnav.next { right: .6rem; } .vnav:hover { background: rgb(0 0 0 / .7); } .vnav:focus-visible { outline: 2px solid #fff; }
+.vcount { position: absolute; top: .6rem; left: 50%; translate: -50% 0; padding: .15rem .6rem; border-radius: 999px; background: rgb(0 0 0 / .55); color: #fff; font-size: .8rem; font-variant-numeric: tabular-nums; }
+video.vimg { width: 100%; background: #000; }

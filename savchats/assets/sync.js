@@ -17,7 +17,7 @@
 import { S, api, now, tell } from './store.js';
 import { isOpen, awake, uidOf } from './vault.js';
 import { openFrom, sealFor, newId, fingerprint } from './crypto.js';
-import { addMsg, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead } from './data.js';
+import { addMsg, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead } from './data.js';
 import { newUid, seal } from './vault.js';
 import { t } from './i18n.js';
 
@@ -50,7 +50,7 @@ const ttlOf = (c) => (c.timer ? c.timer * 1000 : 0);
 export async function sendMsg(c, body) {
   awake();
   const at = now(), mid = newId();
-  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
+  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
   if (c.timer) m.exp = at + ttlOf(c);
   m.uid = await uidOf(mid);
   m.rev = 0;
@@ -62,13 +62,13 @@ export async function sendMsg(c, body) {
 }
 /** Sends (again) a message of this account. */
 export async function deliver(c, m) {
-  const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || undefined, reply: m.reply || undefined, file: m.file || undefined, ttl: c.timer || undefined, nick: nick() };
+  const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || undefined, reply: m.reply || undefined, file: m.file || undefined, album: m.album?.length ? m.album : undefined, ttl: c.timer || undefined, nick: nick() };
   try {
     const { env, missing } = await envelopes(c, payload, { to: m.to?.length ? m.to : others(c) });
     m.st = 'sent';
     const { uid: _u, rev, id: _i, conv: _c, ...clean } = m;
     const item = { uid: m.uid, kind: 'm', conv: c.uid, data: await seal(m.uid, 'm', clean), rev: rev || undefined };
-    const r = await api('ch.send', { env, items: [item], files: m.file?.fuid ? [m.file.fuid] : undefined });
+    const r = await api('ch.send', { env, items: [item], files: filesOf(m).some((f) => f.fuid) ? filesOf(m).map((f) => f.fuid).filter(Boolean) : undefined });
     afterPut(r);
     for (const x of r.items || []) if (x.uid === m.uid) { m.id = x.id; m.rev = x.rev; }
     if (missing.length || r.missing?.length) m.missing = [...new Set([...missing, ...(r.missing || [])])];
@@ -114,12 +114,12 @@ export async function editMsg(c, m, text) {
 }
 /** A message of this account deleted for everybody: its words and its file go, a trace stays. */
 export async function deleteForAll(c, m) {
-  const f = m.file?.fuid;
-  Object.assign(m, { del: true, text: '', file: null, reply: null, re: {} });
+  const f = filesOf(m).map((x) => x.fuid).filter(Boolean);
+  Object.assign(m, { del: true, text: '', file: null, album: undefined, reply: null, re: {} });
   putMsg(c.uid, m);
   tell('msgs');
   await sendTo(c, { k: 'del', g: c.type === 'g' ? c.gid : undefined, mid: m.mid });
-  if (f) api('ch.file.unref', { uids: [f] }).catch(() => {});
+  if (f.length) api('ch.file.unref', { uids: f }).catch(() => {});
 }
 /** The messages of a chat that live only for a while, on or off (for both people; in a group, only an admin). */
 export async function setTimer(c, ttl) {
@@ -269,7 +269,7 @@ async function onMsg(c, e, o, ctx) {
   const uid = await uidOf(o.mid);
   if (findMsg(c.uid, uid)) return; // already kept (fetched twice)
   const at = Math.min(+o.at || now(), now() + 60000);
-  const m = { mid: o.mid, from: e.from, at, rx: now(), t: ['text', 'file'].includes(o.t) ? o.t : 'text', text: String(o.text || '').slice(0, 20000), reply: o.reply || null, file: o.file || null, re: {}, uid, rev: 0 };
+  const m = { mid: o.mid, from: e.from, at, rx: now(), t: ['text', 'file'].includes(o.t) ? o.t : 'text', text: String(o.text || '').slice(0, 20000), reply: o.reply || null, file: o.file || null, album: Array.isArray(o.album) && o.album.length > 1 ? o.album.slice(0, 20).filter((x) => x && typeof x === 'object' && x.fuid) : undefined, re: {}, uid, rev: 0 };
   if (o.ttl) m.exp = m.rx + Math.min(31536000, +o.ttl) * 1000;
   if (!c.rev) await putConv(c, { now: true });
   if (c.archived && !c.muted) { c.archived = false; putConv(c); }
@@ -302,7 +302,7 @@ async function onChange(c, from, o) {
   else {
     if (m.from !== from) return; // only who wrote it may change or delete it
     if (o.k === 'edit' && !m.del) { m.text = String(o.text || '').slice(0, 20000); m.edited = now(); }
-    if (o.k === 'del') { if (m.file?.fuid) api('ch.file.unref', { uids: [m.file.fuid] }).catch(() => {}); Object.assign(m, { del: true, text: '', file: null, reply: null, re: {} }); }
+    if (o.k === 'del') { const fs = filesOf(m).map((x) => x.fuid).filter(Boolean); if (fs.length) api('ch.file.unref', { uids: fs }).catch(() => {}); Object.assign(m, { del: true, text: '', file: null, album: undefined, reply: null, re: {} }); }
   }
   putMsg(c.uid, m);
 }
@@ -413,7 +413,7 @@ function notify(notes) {
   const last = shown[shown.length - 1];
   const name = convName(last.c);
   const who = last.c.type === 'g' ? nameOf(last.m.from) + ': ' : '';
-  const body = pref('notifyText') ? who + (last.m.t === 'file' ? (last.m.file?.voice ? '🎤 ' + t('voice_msg') : '📎 ' + (last.m.file?.name || t('file'))) : last.m.text) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
+  const body = pref('notifyText') ? who + (last.m.t === 'file' ? (last.m.album?.length > 1 ? '📷 ' + t(last.m.album.every((f) => /^image\//.test(f.mime || '')) ? 'album_photos' : 'album_media', { n: last.m.album.length }) : last.m.file?.voice ? '🎤 ' + t('voice_msg') : '📎 ' + (last.m.file?.name || t('file'))) : last.m.text) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
   try {
     const n = new Notification(pref('notifyText') ? name : 'SavChats', { body: body.slice(0, 180), tag: 'savchats-' + last.c.uid, icon: 'icons/icon-192.png', silent: true });
     n.onclick = () => { focus(); location.hash = '#/c/' + last.c.uid; n.close(); };

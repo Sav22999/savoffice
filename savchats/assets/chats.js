@@ -11,12 +11,12 @@
 import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuAt, mobile, put, select, sharedLongPress, toast, face, hue, copyText } from './ui.js';
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
-import { contact, convName, dropConv, dropMsgs, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact } from './data.js';
+import { contact, convName, dropConv, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact } from './data.js';
 import { deleteForAll, deliver, editMsg, isAdmin, leaveGroup, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
-import { canRecord, fetchFile, fileLabel, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
+import { ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 export const TIMERS = [0, 30, 300, 3600, 28800, 86400, 604800, 2592000];
@@ -72,6 +72,7 @@ const preview = (m) => {
   if (m.del) return t('msg_deleted');
   if (m.t === 'sys') return sysText(m);
   if (m.t === 'file' && isVoice(m.file)) return '🎤 ' + fileLabel(m.file);
+  if (m.t === 'file' && m.album?.length > 1) return '📷 ' + (m.text || albumText(m.album));
   if (m.t === 'file') return (isImage(m.file) ? '📷 ' : isVideo(m.file) ? '🎬 ' : isAudio(m.file) ? '🎵 ' : '📎 ') + (m.text || m.file?.name || t('file'));
   return m.text || '';
 };
@@ -492,6 +493,15 @@ async function convView(pane, c, o = {}) {
 
   function fileView(m) {
     const f = m.file;
+    const all = filesOf(m);
+    if (all.length > 1) {
+      // an album: up to four tiles (the fourth says how many more), each opening the viewer at its photo
+      const shown = all.slice(0, 4), more = all.length - shown.length;
+      return h('div.balbum', { class: 'n' + shown.length, role: 'group', 'aria-label': albumText(all) }, shown.map((x, i) => h('button.atile', { type: 'button', title: x.name, 'aria-label': i === 3 && more > 0 ? `${x.name} (+${more})` : x.name, onclick: () => viewer(m, i) },
+        x.thumb ? h('img', { src: x.thumb, alt: '', loading: 'lazy' }) : h('span.mnone', icon(isVideo(x) ? 'film' : 'image')),
+        isVideo(x) ? icon('play', { class: 'mplay' }) : null,
+        i === 3 && more > 0 ? h('span.amore', '+' + more) : null)));
+    }
     if (isImage(f)) {
       const img = h('img', { src: f.thumb || '', alt: f.name, loading: 'lazy', style: f.w && f.h ? `aspect-ratio:${f.w}/${f.h}` : null });
       const wrap = h('button.bimg', { type: 'button', title: f.name, onclick: () => viewer(m) }, img);
@@ -510,12 +520,45 @@ async function convView(pane, c, o = {}) {
     return h('div', h('button.bfile', { type: 'button', title: t('download'), onclick: async () => { bar.hidden = false; try { download(await fetchFile(f, (p) => { bar.value = Math.round(p * 100); }), f.name); } catch (e) { fail(e); } finally { bar.hidden = true; } } }, icon(/pdf$/i.test(f.name) ? 'file-text' : 'file'), h('span', h('b', f.name), h('small', size(f.size || 0))), icon('download')), bar);
   }
 
-  async function viewer(m) {
-    const f = m.file;
-    const img = h('img.vimg', { src: f.thumb || '', alt: f.name });
-    const ring = h('sav-progress-ring', { value: 0, class: 'vring' });
-    const d = dialog({ title: f.name, width: '64rem', cls: 'imgdlg', body: h('div.vimgbox', img, ring), actions: [...suiteActions(f).map(([ic, l, run]) => ({ label: l, icon: ic, run: async () => { await run(); return false; } })), { label: t('download'), icon: 'download', run: async () => { download(await fetchFile(f), f.name); return false; } }, { label: t('close'), primary: true }] });
-    try { const b = await fetchFile(f, (p) => { ring.value = Math.round(p * 100); }); img.src = URL.createObjectURL(b); } catch (e) { fail(e); } finally { ring.remove(); }
+  async function viewer(m, start = 0) {
+    // the photos and videos of the message (an album: the arrows, ← → and a swipe go from one to the next)
+    const list = filesOf(m).filter((x) => isImage(x) || isVideo(x));
+    if (!list.length) return null;
+    let i = Math.max(0, Math.min(start, list.length - 1)), seq = 0;
+    const many = list.length > 1, cur = () => list[i];
+    const stage = h('div.vimgbox');
+    const count = many ? h('span.vcount', { 'aria-live': 'polite' }) : null;
+    const go = (k) => { i = (i + k + list.length) % list.length; show(); };
+    const nav = (k, ic, label) => (many ? h('button.vnav', { type: 'button', class: k < 0 ? 'prev' : 'next', 'aria-label': label, title: label, onclick: () => go(k) }, icon(ic)) : null);
+    const body = h('div.vwrap', stage, nav(-1, 'chevron-left', t('prev')), nav(1, 'chevron-right', t('next')), count);
+    let px = 0, py = 0;
+    const others = { label: t('more'), icon: 'ellipsis', run: () => { menuAt(px, py, suiteActions(cur()), { placement: 'top' }); return false; } };
+    const d = dialog({ title: cur().name, width: '64rem', cls: 'imgdlg', body, actions: [
+      ...(many ? [others] : suiteActions(cur()).map(([ic, l, run]) => ({ label: l, icon: ic, run: async () => { await run(); return false; } }))),
+      { label: t('download'), icon: 'download', run: async () => { const f = cur(); download(await fetchFile(f), f.name); return false; } },
+      { label: t('close'), primary: true }] });
+    d.addEventListener('pointerdown', (e) => { px = e.clientX; py = e.clientY; }, true);
+    d.addEventListener('keydown', (e) => { if (!many || e.target.closest?.('video')) return; if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } });
+    let sx = null;
+    stage.addEventListener('touchstart', (e) => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    stage.addEventListener('touchend', (e) => { if (sx === null || !many) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); sx = null; }, { passive: true });
+    async function show() {
+      const f = cur(), my = ++seq;
+      d.setAttribute('label', f.name);
+      if (count) count.textContent = `${i + 1} / ${list.length}`;
+      const ring = h('sav-progress-ring', { value: 0, class: 'vring' });
+      const img = f.thumb ? h('img.vimg', { src: f.thumb, alt: f.name }) : null;
+      put(stage, img, ring);
+      try {
+        const b = await fetchFile(f, (p) => { ring.value = Math.round(p * 100); });
+        if (my !== seq) return;
+        if (isImage(f)) { if (img) img.src = URL.createObjectURL(b); else put(stage, h('img.vimg', { src: URL.createObjectURL(b), alt: f.name })); }
+        else put(stage, h('video.vimg', { src: URL.createObjectURL(b), poster: f.thumb || null, controls: true, autoplay: true, playsinline: true }));
+      } catch (e) { if (my === seq) fail(e); } finally { ring.remove(); }
+      // the next one fetched meanwhile, so going on is quick
+      if (many && my === seq) { const nx = list[(i + 1) % list.length]; if (!isFetched(nx) && nx.size < 15e6) fetchFile(nx).catch(() => {}); }
+    }
+    show();
     return d;
   }
 
@@ -537,8 +580,10 @@ async function convView(pane, c, o = {}) {
       ['reply', t('reply'), () => startReply(m)],
       txt ? ['copy', t('copy'), () => copyText(txt)] : null,
       mine && m.t === 'text' && !m.del ? ['pencil', t('edit'), () => startEdit(m)] : null,
-      m.file ? ['download', t('download'), async () => download(await fetchFile(m.file), m.file.name)] : null,
-      ...(m.file ? suiteActions(m.file) : []),
+      m.album?.length > 1 ? ['download', t('download_all'), async () => { for (const f of m.album) download(await fetchFile(f), f.name); }] : null,
+      m.album?.length > 1 ? ['hard-drive', t('save_drive_all'), async () => { for (const f of m.album) await saveToDrive(f); }] : null,
+      m.file && !(m.album?.length > 1) ? ['download', t('download'), async () => download(await fetchFile(m.file), m.file.name)] : null,
+      ...(m.file && !(m.album?.length > 1) ? suiteActions(m.file) : []),
       ['info', t('msg_info'), () => msgInfo(c, m)],
       '-',
       ['trash', t('delete_me'), () => deleteMine(c, [m]), { danger: true }],
@@ -558,7 +603,7 @@ async function convView(pane, c, o = {}) {
       !m.me ? row(t('sent_at'), new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
       m.edited ? row(t('edited'), new Date(m.edited).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
       m.exp ? row(t('goes_at'), new Date(m.exp).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
-      m.file ? row(t('file'), `${m.file.name} · ${size(m.file.size || 0)}`) : null,
+      m.album?.length > 1 ? row(t('file'), `${albumText(m.album)} · ${size(m.album.reduce((a, f) => a + (f.size || 0), 0))}`) : m.file ? row(t('file'), `${m.file.name} · ${size(m.file.size || 0)}`) : null,
       people, row(t('encryption'), h('span.muted', t('e2e_short'))))), actions: [{ label: t('close'), primary: true }] });
   }
 
@@ -584,7 +629,7 @@ async function convView(pane, c, o = {}) {
     swap();
     replyBar.hidden = !x;
     if (!x) return;
-    put(replyBar, icon(editing ? 'pencil' : 'reply'), h('div.rq', h('b', editing ? t('editing') : x.me ? t('you') : nameOf(x.from)), h('span', x.text || fileLabel(x.file))), iconBtn('x', t('cancel'), () => { if (editing) ta.value = ''; replyTo = null; editing = null; showReply(); }));
+    put(replyBar, icon(editing ? 'pencil' : 'reply'), h('div.rq', h('b', editing ? t('editing') : x.me ? t('you') : nameOf(x.from)), h('span', x.text || labelOf(x))), iconBtn('x', t('cancel'), () => { if (editing) ta.value = ''; replyTo = null; editing = null; showReply(); }));
   };
   const startReply = (m) => { editing = null; replyTo = m; showReply(); ta.focus(); };
   const startEdit = (m) => { replyTo = null; editing = m; ta.value = m.text; showReply(); ta.focus(); };
@@ -594,7 +639,7 @@ async function convView(pane, c, o = {}) {
     awake();
     typing(c, false);
     if (editing) { const m = editing; editing = null; ta.value = ''; showReply(); if (text !== m.text) await editMsg(c, m, text).catch(fail); drawMsgs(); return; }
-    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (replyTo.text || fileLabel(replyTo.file)).slice(0, 160) } : null;
+    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (replyTo.text || labelOf(replyTo)).slice(0, 160) } : null;
     replyTo = null; showReply();
     ta.value = '';
     swap();
@@ -632,7 +677,19 @@ async function convView(pane, c, o = {}) {
   }
   async function sendFiles(files) {
     if (c.left) return;
-    const caption = String(ta.value || '').trim();
+    // two or more photos and videos: chosen together, they go in one message (an album), after a look at them
+    const big = S.limits.file || 104857600;
+    const media = files.filter((f) => (isImage(f) || isVideo(f)) && f.size <= big);
+    if (media.length > 1) {
+      albumDialog(media);
+      const rest = files.filter((f) => !media.includes(f));
+      if (rest.length) await sendEach(rest, false);
+      return;
+    }
+    await sendEach(files, true);
+  }
+  async function sendEach(files, withCaption) {
+    const caption = withCaption ? String(ta.value || '').trim() : '';
     if (caption && files.length === 1) { ta.value = ''; swap(); }
     for (const file of files) {
       const card = h('div.upl', icon('upload'), h('span', file.name), h('sav-progress-bar', { value: 0 }));
@@ -646,6 +703,58 @@ async function convView(pane, c, o = {}) {
     }
   }
   window.__savchatsSend = sendFiles; // a file handed over by another app goes here (app.js)
+
+  // the window of an album: the photos and videos chosen (one can be taken away, others added), a caption, Send
+  function albumDialog(first) {
+    let items = first.slice();
+    const urls = new Map();
+    const urlOf = (f) => { if (!urls.has(f)) urls.set(f, URL.createObjectURL(f)); return urls.get(f); };
+    const grid = h('div.agrid'), note = h('p.anote');
+    const words = String(ta.value || '').trim();
+    const cap = h('sav-input', { label: t('caption'), value: words, size: 'sm', maxlength: 2000 });
+    let d = null;
+    const add = () => {
+      const inp = h('input', { type: 'file', multiple: true, accept: 'image/*,video/*', hidden: true });
+      inp.addEventListener('change', () => { const more = [...inp.files].filter((f) => (isImage(f) || isVideo(f)) && f.size <= (S.limits.file || 104857600)); inp.remove(); if (more.length) { items = items.concat(more); draw(); } });
+      document.body.append(inp);
+      inp.click();
+    };
+    const draw = () => {
+      put(grid, items.map((f) => h('div.aitem',
+        isVideo(f) ? [h('video', { src: urlOf(f), muted: true, preload: 'metadata', playsinline: true }), icon('play', { class: 'mplay' })] : h('img', { src: urlOf(f), alt: f.name }),
+        h('button.arm', { type: 'button', 'aria-label': t('album_remove') + ': ' + f.name, title: t('album_remove'), onclick: () => { items = items.filter((x) => x !== f); if (items.length) draw(); else d?.hide(); } }, icon('x')))),
+        h('button.aadd', { type: 'button', onclick: add }, icon('plus'), h('small', t('album_add'))));
+      note.textContent = items.length > ALBUM ? t('album_split', { n: items.length, k: Math.ceil(items.length / ALBUM) }) : t('album_n_sel', { n: items.length });
+    };
+    draw();
+    d = dialog({ title: t('album_title'), width: '40rem', cls: 'albdlg', body: [grid, note, cap], onclose: () => urls.forEach((u) => URL.revokeObjectURL(u)), actions: [
+      { label: t('cancel') },
+      { label: t('send'), icon: 'send-horizontal', primary: true, run: () => {
+        if (words) { ta.value = ''; swap(); if (c.draft) { c.draft = ''; putConv(c); } }
+        sendAlbum(items.slice(), String(cap.value || '').trim());
+      } }] });
+  }
+  async function sendAlbum(items, text) {
+    for (let k = 0; k < items.length; k += ALBUM) {
+      const part = items.slice(k, k + ALBUM);
+      const bar = h('sav-progress-bar', { value: 0 }), label = h('span', t('album_up', { i: 1, n: part.length }));
+      const card = h('div.upl', icon('images'), label, bar);
+      inner.append(card);
+      scroller.scrollTop = scroller.scrollHeight;
+      try {
+        const out = [];
+        for (let i = 0; i < part.length; i++) {
+          label.textContent = t('album_up', { i: i + 1, n: part.length });
+          const f = await upload(part[i], (p) => { bar.value = Math.round(((i + p) / part.length) * 100); });
+          f.thumb = await fitThumb(f.thumb, albumBudget(part.length, i)); // the previews travel together, in one message
+          out.push(f);
+        }
+        card.remove();
+        if (out.length === 1) await sendMsg(c, { t: 'file', file: out[0], text: k === 0 ? text : '' });
+        else await sendMsg(c, { t: 'file', file: { ...out[0], thumb: undefined }, album: out, text: k === 0 ? text : '' });
+      } catch (e) { card.remove(); fail(e); }
+    }
+  }
 
   // ---------------------------------------------------------------- voice messages
   // the microphone pressed: recording (the bars move with the voice, the time runs); the bin throws it away, the square stops
@@ -695,7 +804,7 @@ async function convView(pane, c, o = {}) {
   }
   async function sendVoice(v) {
     if (c.left) return;
-    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (replyTo.text || fileLabel(replyTo.file)).slice(0, 160) } : null;
+    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (replyTo.text || labelOf(replyTo)).slice(0, 160) } : null;
     replyTo = null; showReply();
     const card = h('div.upl', icon('mic'), h('span', t('voice_msg') + ' · ' + fmtDur(v.dur)), h('sav-progress-bar', { value: 0 }));
     inner.append(card);
@@ -878,14 +987,15 @@ function panelBody(c, tab, ctx, redraw) {
   }
   if (tab === 'media') {
     const files = (ctx.msgs?.() || []).filter((m) => m.file && !m.del).reverse();
-    const pics = files.filter((m) => isImage(m.file) || isVideo(m.file)), voices = files.filter((m) => isVoice(m.file)), rest = files.filter((m) => !pics.includes(m) && !voices.includes(m));
+    const pics = files.flatMap((m) => filesOf(m).map((f, i) => ({ m, f, i }))).filter((x) => isImage(x.f) || isVideo(x.f));
+    const voices = files.filter((m) => isVoice(m.file)), rest = files.filter((m) => !pics.some((x) => x.m === m) && !voices.includes(m));
     const goTo = (m) => { ctx.jump?.(m.mid); if (mobile()) ctx.setTab?.('media'); };
     const more = ctx.hasMore?.() ? btn(t('older'), { size: 'sm', appearance: 'outline', variant: 'neutral', onclick: async () => { if (await ctx.more()) redraw(); } }) : null;
     if (!files.length) return [h('div.pempty', empty('images', t('media_none'), t('media_none_t'))), more];
     return [
-      pics.length ? sec(t('media_pics'), h('div.mgrid', pics.map((m) => h('button.mpic', { type: 'button', title: m.file.name, onclick: () => (isImage(m.file) ? ctx.viewer?.(m) : goTo(m)) },
+      pics.length ? sec(t('media_pics'), h('div.mgrid', pics.map(({ m, f, i }) => h('button.mpic', { type: 'button', title: f.name, onclick: () => ctx.viewer?.(m, i) },
         // a preview (with ▶ on a video); a video sent before previews existed: its icon and its name
-        m.file.thumb ? [h('img', { src: m.file.thumb, alt: m.file.name, loading: 'lazy' }), isVideo(m.file) ? icon('play', { class: 'mplay' }) : null] : h('span.mnone', icon(isVideo(m.file) ? 'film' : 'image'), h('small', m.file.name)))))) : null,
+        f.thumb ? [h('img', { src: f.thumb, alt: f.name, loading: 'lazy' }), isVideo(f) ? icon('play', { class: 'mplay' }) : null] : h('span.mnone', icon(isVideo(f) ? 'film' : 'image'), h('small', f.name)))))) : null,
       voices.length ? sec(t('media_voice'), h('div.mfiles', voices.map((m) => h('button.mfile', { type: 'button', onclick: () => goTo(m) }, icon('mic'),
         h('span.grow', h('b', m.me ? t('you') : nameOf(m.from)), h('small.muted', fmtDur(m.file.dur) + ' · ' + fmtDay(m.at))))))) : null,
       rest.length ? sec(t('media_files'), h('div.mfiles', rest.map((m) => h('button.mfile', { type: 'button', onclick: () => goTo(m) }, icon(isAudio(m.file) ? 'audio-lines' : 'file'),

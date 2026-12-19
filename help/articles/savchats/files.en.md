@@ -3,7 +3,7 @@ title: Photos, videos and files
 summary: Send photos, videos, audio, voice messages and files up to 100 MB, also from SavDrive and the other apps, and open the ones you get in the right app.
 category: files
 order: 10
-keywords: photos, pictures, images, video, audio, voice messages, voice, microphone, record, file, attachment, attach, send file, SavDrive, SavPhotos, Send in SavChats, 100 MB, space, SavConverter, SavCompresser, open in
+keywords: photos, pictures, images, several photos, album, photos together, video, audio, voice messages, voice, microphone, record, file, attachment, attach, send file, SavDrive, SavPhotos, Send in SavChats, 100 MB, space, SavConverter, SavCompresser, open in
 ---
 
 Photos and files are encrypted end to end too: each with a key of its own, which travels only inside the message. The server keeps pieces it cannot read.
@@ -16,7 +16,9 @@ In a chat:
 - **paste** a picture in the box ([[key:Mod+V]]);
 - **drag** one or more files onto the chat.
 
-If you wrote something in the box and send a single file, the text goes with the file as its caption. While a file uploads, you see its progress bar.
+If you wrote something in the box and send a single file, the text goes with the file as its caption.
+
+**Several photos and videos together**: choose two or more at once (or paste or drag them). **Send photos and videos** opens: [[icon:x|Take away]] removes one, [[icon:plus|Add]] puts in others, and you write a **Caption** (what you had written in the box is already there). They go in one message, up to 20; more go in more messages. In the chat the album is a grid: the fourth photo says how many more there are. Press one to open it; in the viewer you go to the others with the arrows, [[key:Left]] [[key:Right]] or a swipe on the phone. From the menu of the message, **Download all** and **Save all in SavDrive**. While a file uploads, you see its progress bar.
 
 > [!note]
 > A file can be at most 100 MB, and the files you send can take 2 GB in all: see how much in [[menu:Settings > Chats > Space for files]]. A file stays as long as a chat holds it: clearing or deleting chats frees space.
