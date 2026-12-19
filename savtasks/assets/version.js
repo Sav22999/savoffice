@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.23';
+export const VERSION = '1.4.24';
 
 export const CHANGES = [
+  {
+    v: '1.4.24', date: '2026-12-19', items: [
+      ['The Classes view (from SavClasses) has the new green of the app', 'La vista Classi (da SavClasses) ha il nuovo verde dell’app'],
+    ],
+  },
   {
     v: '1.4.23', date: '2026-12-19', items: [
       ['«Undo» shows again in the «Done!» message after a task is marked as done (and in «Done! The next one is…» of a repeating task), and «SavDrive» in the message about the files of the time tracked: they were never shown', '«Annulla» si vede di nuovo nel messaggio «Fatto!» dopo aver segnato un’attività come fatta (e in «Fatto! La prossima è…» di un’attività che si ripete), e «SavDrive» nel messaggio sui file del tempo tracciato: non comparivano mai'],

@@ -15,7 +15,7 @@ export const go = (x) => { if (location.hash === x) dispatchEvent(new HashChange
  *  Settings › Look (SavOffice.home, ../../assets/savoffice/savoffice.js); the others are under «More sections». Today is
  *  always pinned; Schedules only while it is on, Classes only while it is on and the account is in a class. The lists are not sections: they have their own list. */
 export const homeDefs = () => [['today', 'sun', 'v_today', '#c27a06'], ['upcoming', 'calendar-days', 'v_upcoming', '#1f56d1'], ['inbox', 'inbox', null, null], ['starred', 'star', 'v_starred', '#c27a06'],
-  ['done', 'circle-check', 'v_done', '#0f8a63'], prefs().schedules !== false ? ['schedules', 'vote', 'v_schedules', '#1f56d1'] : null, S.classes && prefs().classes !== false ? ['classes', 'graduation-cap', 'v_classes', '#7d5536'] : null, ['time', 'timer', 'v_time', '#6a2cf0']].filter(Boolean)
+  ['done', 'circle-check', 'v_done', '#0f8a63'], prefs().schedules !== false ? ['schedules', 'vote', 'v_schedules', '#1f56d1'] : null, S.classes && prefs().classes !== false ? ['classes', 'graduation-cap', 'v_classes', '#2f7a4c'] : null, ['time', 'timer', 'v_time', '#6a2cf0']].filter(Boolean)
   .map(([id, ic, k, color]) => ({ id, icon: ic, label: k ? t(k) : inbox()?.name || t('inbox'), color: id === 'inbox' ? inbox()?.color : color, keep: id === 'today' || null }));
 export const prefs = () => { if (S.user && S.prefs) return S.prefs; try { return JSON.parse(localStorage.getItem('savtasks-prefs') || '{}'); } catch { return {}; } };
 export async function setPrefs(p) {

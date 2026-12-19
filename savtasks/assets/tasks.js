@@ -67,7 +67,7 @@ function viewData(view, arg) {
     return { title: t('v_done'), icon: 'circle-check', color: '#0f8a63', groups: [...m.entries()].map(([g, l]) => [relDay(g, t, tz()), l]), count: list.length, doneView: true };
   }
   if (view === 'schedules') return { title: t('v_schedules'), icon: 'vote', color: '#1f56d1', schedulesView: true, count: S.schedules.length };
-  if (view === 'classes') return { title: t('v_classes'), icon: 'graduation-cap', color: '#7d5536', schedulesView: true, classesView: true, count: (S.classes || []).length };
+  if (view === 'classes') return { title: t('v_classes'), icon: 'graduation-cap', color: '#2f7a4c', schedulesView: true, classesView: true, count: (S.classes || []).length };
   if (view === 'time') return { title: t('v_time'), icon: 'timer', color: '#6a2cf0', timeView: true };
   if (view === 'tag') { const list = openOnes().filter((x) => x.tags.includes(arg)).sort(SORTS.due); return { title: '#' + arg, icon: 'tag', color: '#4a5875', groups: [[null, list]], count: list.length, tag: arg }; }
   if (view === 'search') {
