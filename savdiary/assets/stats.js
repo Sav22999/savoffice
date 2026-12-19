@@ -7,7 +7,7 @@
  *   and a year in little squares, one per day, in the colours chosen for its pages.
  */
 import { btn, empty, h, put, segmented, select } from './ui.js';
-import { getLang, t } from './i18n.js';
+import { getLang, locale, t } from './i18n.js';
 import { pages } from './store.js';
 import { commands, go } from './account.js';
 import { frame, gate, head, lockBtn } from './shell.js';
@@ -69,7 +69,7 @@ export function statsScreen(root, want) {
       h('sav-stat', { label: t('days_written'), value: String(dayset.length), icon: 'calendar-check', caption: days ? t('of_days', { n: days }) : null }),
       h('sav-stat', { label: t('streak'), value: String(st.cur), unit: ' ' + t(st.cur === 1 ? 'day_1' : 'day_n'), icon: 'flame', caption: t('streak_best', { n: st.best }) }),
       h('sav-stat', { label: t('mood_avg'), value: moods.length ? num(avg(moods)) : '—', unit: moods.length ? ' / 5' : '', icon: 'smile' }),
-      h('sav-stat', { label: t('words'), value: w.toLocaleString(getLang()), icon: 'whole-word' }));
+      h('sav-stat', { label: t('words'), value: w.toLocaleString(locale()), icon: 'whole-word' }));
     if (!list.length) { put(box, top, tiles, empty('calendar-x', t('period_empty'), t('period_empty_t'))); return; }
 
     // ---------------------------------------------------------------- the mood over time: by day, by week over a year, by month over everything
@@ -79,7 +79,7 @@ export function statsScreen(root, want) {
     const groups = new Map();
     for (const x of list) if (x.page.mood) { const b = bucket(x.page.date); (groups.get(b) || groups.set(b, []).get(b)).push(x.page.mood); }
     const keys = [...groups.keys()].sort();
-    const lab = (k) => (unit === 'month' ? parseDay(k + '-01').toLocaleDateString(getLang(), { month: 'short', year: '2-digit' }) : parseDay(k).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' }));
+    const lab = (k) => (unit === 'month' ? parseDay(k + '-01').toLocaleDateString(locale(), { month: 'short', year: '2-digit' }) : parseDay(k).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }));
     const line = keys.length > 1 ? h('sav-chart-line.mline', { label: t('mood_time'), height: 220, smooth: true, points: keys.length <= 31 || null, min: 1, max: 5 }) : null;
     if (line) line.data = { labels: keys.map(lab), series: [{ name: t('mood'), values: keys.map((k) => Math.round(avg(groups.get(k)) * 10) / 10) }] };
     const moodCard = card(t('mood_time'), t('mood_time_' + unit), line || h('p.muted.small', t('mood_few')),
@@ -123,13 +123,13 @@ export function statsScreen(root, want) {
     const ofDay = new Map();
     for (const x of all) if (x.page.date.startsWith(year + '-')) { const o = ofDay.get(x.page.date) || { m: [], c: [] }; if (x.page.mood) o.m.push(x.page.mood); if (x.page.color) o.c.push(x.page.color); ofDay.set(x.page.date, o); }
     const grid = h('div.pixels', { role: 'img', 'aria-label': t('year_px_label', { y: year }) },
-      h('span'), Array.from({ length: 12 }, (_, i) => h('span.pxm', new Date(year, i, 1, 12).toLocaleDateString(getLang(), { month: 'narrow' }))),
+      h('span'), Array.from({ length: 12 }, (_, i) => h('span.pxm', new Date(year, i, 1, 12).toLocaleDateString(locale(), { month: 'narrow' }))),
       Array.from({ length: 31 }, (_, d) => [h('span.pxd', d % 5 === 0 || d === 30 ? String(d + 1) : ''), Array.from({ length: 12 }, (_, mo) => {
         const dt = new Date(year, mo, d + 1, 12);
         if (dt.getMonth() !== mo) return h('span.px.no');
         const k = `${year}-${String(mo + 1).padStart(2, '0')}-${String(d + 1).padStart(2, '0')}`, o = ofDay.get(k);
         const c = o ? dayColors(o.c) : '';
-        return h('a.px', { href: o ? '#/calendar/' + k.slice(0, 7) : null, class: o ? (c ? 'on' : 'some') : '', style: c ? `--bg:${c}` : null, title: dt.toLocaleDateString(getLang(), { day: 'numeric', month: 'long' }) + (o?.m.length ? ' · ' + t(moodOf(Math.round(avg(o.m))).k) : '') });
+        return h('a.px', { href: o ? '#/calendar/' + k.slice(0, 7) : null, class: o ? (c ? 'on' : 'some') : '', style: c ? `--bg:${c}` : null, title: dt.toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) + (o?.m.length ? ' · ' + t(moodOf(Math.round(avg(o.m))).k) : '') });
       })]).flat());
     const yearSel = years.length > 1 ? select(null, years.map((v) => [String(v), String(v)]), String(year), (v) => { year = +v; draw(); }, { 'aria-label': t('year') }) : h('b', String(year));
     const pxCard = card(t('year_px'), t('year_px_color'), h('div.prow.wrap.pxbar', yearSel), h('div.pxwrap', grid));

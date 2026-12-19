@@ -5,7 +5,7 @@
  * narrow it; what is chosen stays while the app is open (S.filter).
  */
 import { btn, confirm, drop, empty, fail, h, icon, iconBtn, primary, put, toast } from './ui.js';
-import { getLang, t } from './i18n.js';
+import { getLang, locale, t } from './i18n.js';
 import { S, counts, loadRaw, pages } from './store.js';
 import { commands, go } from './account.js';
 import { frame, gate, head, lockBtn } from './shell.js';
@@ -112,7 +112,7 @@ export async function diaryScreen(root, place = 'diary') {
     const set = (k, v) => { S.filter = { ...S.filter, [k]: v }; shown = STEP; draw(); };
     const chips = (k, options, label) => {
       if (!options.length) return null;
-      const g = h('sav-chip-group', { multiple: true, 'aria-label': label, size: 'sm' }, options.map(([v, l, c, ic]) => h('sav-chip', { value: String(v), selected: (f[k] || []).map(String).includes(String(v)) || null, size: 'sm', style: c ? `--c:${c}` : null, class: c ? 'cchip' : null }, ic || null, l)));
+      const g = h('sav-chip-group', { multiple: true, 'aria-label': label, size: 'sm' }, options.map(([v, l, c, ic]) => h('sav-chip', { value: String(v), selected: (f[k] || []).map(String).includes(String(v)) || null, size: 'sm', style: c ? `--c:${c}` : null, class: c ? 'cchip' : null }, ic ? Object.assign(ic, { slot: 'prefix' }) : null, l))); // the face in the place of the chip's icon, next to its label
       g.addEventListener('change', () => { const vals = [...g.querySelectorAll('sav-chip[selected]')].map((c) => c.getAttribute('value')); set(k, k === 'moods' ? vals.map(Number) : vals); });
       return h('div.fsec', h('span.flabel', label), g);
     };
@@ -152,8 +152,8 @@ export async function diaryScreen(root, place = 'diary') {
     for (const v of f.tags || []) out.push(chip('tags', v, '#' + v));
     for (const v of f.people || []) out.push(chip('people', v, v));
     for (const v of f.places || []) out.push(chip('places', v, v));
-    if (f.from) out.push(chip('from', f.from, t('from') + ' ' + parseDay(f.from).toLocaleDateString(getLang())));
-    if (f.to) out.push(chip('to', f.to, t('to') + ' ' + parseDay(f.to).toLocaleDateString(getLang())));
+    if (f.from) out.push(chip('from', f.from, t('from') + ' ' + parseDay(f.from).toLocaleDateString(locale())));
+    if (f.to) out.push(chip('to', f.to, t('to') + ' ' + parseDay(f.to).toLocaleDateString(locale())));
     if (f.photos) out.push(chip('photos', true, t('f_photos')));
     return out.length ? h('div.fchips', out, btn(t('f_clear'), { size: 'sm', appearance: 'ghost', onclick: () => { S.filter = {}; draw(); } })) : null;
   }
@@ -165,7 +165,7 @@ export async function diaryScreen(root, place = 'diary') {
       if (!v) return;
       try { const x = await putPage({ ...blank(), mood: v }); go('#/page/' + x.uid); } catch (e) { fail(e); }
     }, { size: 38 });
-    return h('sav-card.todayc', { appearance: 'outlined' }, h('div.todayin', h('div', h('h2', t('today_q')), h('p.muted', parseDay(today()).toLocaleDateString(getLang(), { weekday: 'long', day: 'numeric', month: 'long' }))), pick,
+    return h('sav-card.todayc', { appearance: 'outlined' }, h('div.todayin', h('div', h('h2', t('today_q')), h('p.muted', parseDay(today()).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }))), pick,
       h('div.todaygo', primary(t('write_today'), { icon: 'pen-line', onclick: () => go('#/new/' + today()) }))));
   }
 

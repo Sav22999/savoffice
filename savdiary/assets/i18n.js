@@ -517,6 +517,8 @@ const T = {
 };
 let lang = (() => { try { return localStorage.getItem('savdiary-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
+/** The locale of dates and numbers: British English like the rest of the suite (plain 'en' gave US dates). */
+export const locale = () => (lang === 'it' ? 'it-IT' : 'en-GB');
 export function setLang(l) {
   lang = l === 'it' ? 'it' : 'en';
   try { localStorage.setItem('savdiary-lang', lang); } catch { /* private mode */ }

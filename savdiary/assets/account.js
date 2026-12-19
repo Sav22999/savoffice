@@ -1,6 +1,6 @@
 /** Accounts (the same of SavSchedules, SavDrive and every app of SavOffice: one account, one session for all): preferences, signing in, the first page, and the page for who is not an admin while the app is an experiment. SavDiary has no guests: the diary lives in the account. */
 import { btn, dialog, drop, errText, h, icon, primary, put, segmented, toast, face, empty, K } from './ui.js';
-import { getLang, setLang, t } from './i18n.js';
+import { getLang, locale, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { VERSION } from './version.js';
 import { lock } from './vault.js';
@@ -143,7 +143,7 @@ function stage() {
   const rows = SAMPLES.map((x, i) => {
     const d = new Date(); d.setDate(d.getDate() - x.d);
     return h('div.l-page', { style: `--i:${i};--day:${x.color}` },
-      h('div.edate', h('b', String(d.getDate())), h('small', d.toLocaleDateString(getLang(), { weekday: 'short' }))),
+      h('div.edate', h('b', String(d.getDate())), h('small', d.toLocaleDateString(locale(), { weekday: 'short' }))),
       h('div.ebody', h('div.ehead', moodFace(x.mood, 22, { label: false }), h('strong.etitle', x[it ? 'it' : 'en'][0])), h('p.etext', x[it ? 'it' : 'en'][1]),
         h('div.emos', x.emo.map((e) => h('span.emo', { style: `--c:${emotionColor(e)}` }, emotionName(e))))));
   });

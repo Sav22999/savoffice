@@ -7,7 +7,7 @@
  *   color: '#rrggbb' | '', body: [part], energy: 0–5, sleep: hours | null, sleepQ: 0–5, weather: '' | id,
  *   places: [], geo: {lat, lon, acc} | null (where the device was, only when asked), people: [], tags: [], photos: [{uid, w, h}], fav }
  */
-import { getLang, t } from './i18n.js';
+import { locale, t } from './i18n.js';
 
 /** The five moods, from the worst to the best: their colour (the same on every screen), and the face drawn for each. */
 export const MOODS = [
@@ -80,10 +80,10 @@ export const today = () => dayKey();
 export const parseDay = (k) => { const [y, m, d] = String(k).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1, 12); };
 export const addDays = (k, n) => { const d = parseDay(k); d.setDate(d.getDate() + n); return dayKey(d); };
 export const isDay = (k) => /^\d{4}-\d{2}-\d{2}$/.test(k || '') && dayKey(parseDay(k)) === k;
-export const longDay = (k) => parseDay(k).toLocaleDateString(getLang(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-export const shortDay = (k) => parseDay(k).toLocaleDateString(getLang(), { day: 'numeric', month: 'short', year: parseDay(k).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
-export const monthName = (y, m) => new Date(y, m - 1, 1, 12).toLocaleDateString(getLang(), { month: 'long', year: 'numeric' });
-export const weekdayShort = (k) => parseDay(k).toLocaleDateString(getLang(), { weekday: 'short' });
+export const longDay = (k) => parseDay(k).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+export const shortDay = (k) => parseDay(k).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: parseDay(k).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+export const monthName = (y, m) => new Date(y, m - 1, 1, 12).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+export const weekdayShort = (k) => parseDay(k).toLocaleDateString(locale(), { weekday: 'short' });
 
 // ------------------------------------------------------------------ a page, checked
 

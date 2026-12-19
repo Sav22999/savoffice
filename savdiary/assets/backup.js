@@ -7,7 +7,7 @@
  *   - JSON: every page as data, for other programs (no photos). In clear: after a warning.
  */
 import { confirm, dialog, errText, h, toast } from './ui.js';
-import { getLang, t } from './i18n.js';
+import { locale, t } from './i18n.js';
 import { S, download, pages } from './store.js';
 import { addPages, newUid, photoPlain, sendPhoto } from './vault.js';
 import { bodyName, emotionName, geoText, longDay, moodOf, normalise } from './model.js';
@@ -97,7 +97,7 @@ function readBackup(j) {
   return new Promise((res) => {
     let out = null;
     const pw = h('sav-input', { label: t('bk_pw'), type: 'password', 'password-toggle': true, autocomplete: 'off' });
-    const made = j.made ? new Date(j.made).toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    const made = j.made ? new Date(j.made).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     dialog({ title: t('bk_open'), width: '27rem', body: h('div.form', h('p.muted', t('bk_open_t', { n: j.count ?? '?', date: made })), pw), onclose: () => res(out),
       actions: [{ label: t('cancel') }, { label: t('bk_open_go'), primary: true, run: async () => {
         const v = String(pw.value || '');

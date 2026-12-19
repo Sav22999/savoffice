@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.5';
+export const VERSION = '1.2.6';
 
 export const CHANGES = [
+  {
+    v: '1.2.6', date: '2026-12-19', items: [
+      ['In English, dates and times in British format like the rest of SavOffice (19 December 2026, 09:40); the faces of the moods in the filters sit next to their names; the chart of the mood over time no longer goes under 1', 'In inglese date e ore nel formato britannico come nel resto di SavOffice (19 December 2026, 09:40); i volti degli umori nei filtri stanno accanto ai nomi; il grafico dell’umore nel tempo non scende più sotto l’1'],
+    ],
+  },
   {
     v: '1.2.5', date: '2026-12-19', items: [
       ['The icon of the passkeys button in the settings of the Vault shows again', 'L’icona del pulsante delle passkey nelle impostazioni del Vault si vede di nuovo'],

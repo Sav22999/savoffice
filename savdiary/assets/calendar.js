@@ -4,7 +4,7 @@
  * a page starts one. Under it, the month in short: pages, average mood, the emotions that came back most.
  */
 import { btn, drop, h, icon, iconBtn, put } from './ui.js';
-import { getLang, t } from './i18n.js';
+import { getLang, locale, t } from './i18n.js';
 import { pages } from './store.js';
 import { commands, go, prefs } from './account.js';
 import { frame, gate, head, lockBtn } from './shell.js';
@@ -37,7 +37,7 @@ export function calendarScreen(root, ym) {
     for (const x of pages()) if (x.page.date.startsWith(key() + '-')) { const d = days.get(x.page.date) || []; d.push(x); days.set(x.page.date, d); }
     const first = (prefs().weekStart ?? 1) === 0 ? 0 : 1;
     const start = new Date(y, m - 1, 1, 12), lead = (start.getDay() - first + 7) % 7, n = new Date(y, m, 0).getDate();
-    const names = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 7 + first + i, 12).toLocaleDateString(getLang(), { weekday: 'short' }));
+    const names = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 7 + first + i, 12).toLocaleDateString(locale(), { weekday: 'short' }));
     const cells = [];
     for (let i = 0; i < lead; i++) cells.push(h('div.cday.out'));
     for (let d = 1; d <= n; d++) {
@@ -45,13 +45,13 @@ export function calendarScreen(root, ym) {
       const moods = list.map((x) => x.page.mood).filter(Boolean), avg = moods.length ? moods.reduce((a, b) => a + b, 0) / moods.length : 0;
       // the colour of the day is the one chosen for its pages, never the mood: several pages, several colours side by side
       const colors = list.map((x) => x.page.color).filter(Boolean), bg = dayColors(colors, 34, 'var(--sav-color-surface)');
-      const label = parseDay(k).toLocaleDateString(getLang(), { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? ' · ' + t(list.length === 1 ? 'pages_1' : 'pages_n', { n: list.length }) : '') + (avg ? ' · ' + t(moodOf(Math.round(avg)).k) : '');
+      const label = parseDay(k).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }) + (list.length ? ' · ' + t(list.length === 1 ? 'pages_1' : 'pages_n', { n: list.length }) : '') + (avg ? ' · ' + t(moodOf(Math.round(avg)).k) : '');
       const inner = [h('span.cnum', String(d)), avg ? face(Math.round(avg), 22, { label: false }) : list.length ? icon('notebook-pen', { class: 'cnoface' }) : null, list.length > 1 ? h('span.ccount', String(list.length)) : null];
       const cls = ['cday', list.length ? 'has' : '', k === now ? 'today' : '', k > now ? 'future' : '', bg ? 'tinted' : ''].filter(Boolean).join(' ');
       const attrs = { class: cls, style: bg ? `--c:${colors[0]};--bg:${bg}` : null, 'aria-label': label, title: label };
       if (list.length > 1) {
         const trig = h('button', { type: 'button', ...attrs }, inner);
-        cells.push(drop(trig, () => [{ head: parseDay(k).toLocaleDateString(getLang(), { day: 'numeric', month: 'long' }) }, ...list.map((x) => [x.page.mood ? 'smile' : 'file-text', [x.page.time, x.page.title || x.page.text.slice(0, 40) || t('page')].filter(Boolean).join(' · '), () => go('#/page/' + x.uid)]), '-', ['plus', t('new_same_day'), () => go('#/new/' + k)]], { placement: 'bottom' }));
+        cells.push(drop(trig, () => [{ head: parseDay(k).toLocaleDateString(locale(), { day: 'numeric', month: 'long' }) }, ...list.map((x) => [x.page.mood ? 'smile' : 'file-text', [x.page.time, x.page.title || x.page.text.slice(0, 40) || t('page')].filter(Boolean).join(' · '), () => go('#/page/' + x.uid)]), '-', ['plus', t('new_same_day'), () => go('#/new/' + k)]], { placement: 'bottom' }));
       } else cells.push(h('button', { type: 'button', ...attrs, onclick: () => go(list.length ? '#/page/' + list[0].uid : '#/new/' + k) }, inner));
     }
     // the month in short
