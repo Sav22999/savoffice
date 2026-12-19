@@ -1,7 +1,12 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.21';
+export const VERSION = '1.2.22';
 
 export const CHANGES = [
+  {
+    v: '1.2.22', date: '2026-12-19', items: [
+      ['The arrow before the logo is gone: the logo takes you home (on phones the arrow stays, where the logo is hidden)', 'Niente più freccia prima del logo: ci porta il logo (sui telefoni la freccia resta, dove il logo non c\'è)'],
+    ],
+  },
   {
     v: '1.2.21', date: '2026-12-19', items: [
       ['The file icon of the first page shows again (it was blank)', 'Torna a vedersi l\'icona dei file nella prima pagina (era vuota)'],

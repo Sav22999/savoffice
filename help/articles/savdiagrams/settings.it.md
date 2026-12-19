@@ -8,7 +8,7 @@ keywords: impostazioni, preferenze, opzioni, sfondo predefinito, griglia, agganc
 
 Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Sui telefoni ci arrivi anche da **Altro**, nella
 barra in basso. Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo.
-[[icon:arrow-left|Torna ai diagrammi]] ti riporta alla home.
+Il logo, in alto a sinistra, ti riporta alla home.
 
 ![Le impostazioni di SavDiagrams](img:savdiagrams/settings "Le impostazioni, con la sezione Diagrammi aperta")
 

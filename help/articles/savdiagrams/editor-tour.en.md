@@ -14,7 +14,7 @@ When you open a diagram, the page becomes a sheet without edges: the bars float 
 
 From the left:
 
-- [[back]] **All diagrams**: back to the home. The logo takes you there too.
+- The logo: back to the home. On phones, where the logo is hidden, [[back]] **All diagrams** takes its place.
 - The **title**: click it and type to rename the diagram, then press [[key:Enter]].
 - The **saving status**: [[synced]] when everything is saved, **Saving…** while it saves, **Not saved: trying again** if something goes wrong, **Offline: it will be saved when the connection is back** without a network.
 - [[undo]] and [[redo]].

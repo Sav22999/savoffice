@@ -14,7 +14,7 @@ Quando apri un diagramma, la pagina diventa un foglio senza bordi: le barre gall
 
 Da sinistra:
 
-- [[back]] **Tutti i diagrammi**: torna alla home. Anche il logo ci porta.
+- Il logo: torna alla home. Sui telefoni, dove il logo non c’è, al suo posto c’è [[back]] **Tutti i diagrammi**.
 - Il **titolo**: fai clic e scrivi per rinominare il diagramma, poi premi [[key:Enter]].
 - Lo **stato del salvataggio**: [[synced]] quando tutto è salvato, **Salvataggio…** mentre salva, **Non salvato: riprovo** se qualcosa va storto, **Senza connessione: verrà salvato quando torna** se manca la rete.
 - [[undo]] e [[redo]].

@@ -8,7 +8,7 @@ keywords: settings, preferences, options, default background, grid, snap, keep t
 
 Open the settings from the menu of your picture, at the top right: [[settings]]. On phones you also reach them from the
 bar at the bottom, under **More**. The sections are on the left (at the top on phones); they apply to your account on every device.
-[[icon:arrow-left|Back to the diagrams]] takes you back to the home.
+The logo, at the top left, takes you back to the home.
 
 ![The settings of SavDiagrams](img:savdiagrams/settings "The settings, with the Diagrams section open")
 

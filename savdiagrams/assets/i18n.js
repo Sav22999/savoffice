@@ -66,7 +66,7 @@ const T = {
   password_none_t: ["You sign in with SavAccount: you can add one.", "Entri con SavAccount: puoi aggiungerne una."],
   sign_in_ways: ["Ways to sign in","Modi per entrare"],
   sign_in_ways_t: ["SavAccount and password, joined to this account.", "SavAccount e password, collegati a questo account."],
-  back_list: ["Back to the diagrams", "Torna ai diagrammi"], sign_out_t: ["On this device.", "Su questo dispositivo."],
+  sign_out_t: ["On this device.", "Su questo dispositivo."],
   settings_saved: ["Settings saved","Impostazioni salvate"],
   your_data: ["Your data","I tuoi dati"],
   export_data: ["Download my data","Scarica i miei dati"],
