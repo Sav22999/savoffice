@@ -1,7 +1,12 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.10';
+export const VERSION = '1.0.11';
 
 export const CHANGES = [
+  {
+    v: '1.0.11', date: '2026-12-19', items: [
+      ['Delete forever? and Star, as in the rest of SavOffice', 'Eliminare per sempre? e Aggiungi ai preferiti, come nel resto di SavOffice'],
+    ],
+  },
   {
     v: '1.0.10', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Star», «Unstar», «Starred»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice'],
