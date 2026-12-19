@@ -530,12 +530,19 @@ function help_lookup(string $b, bool $it): array
     return ['circle', $b];
 }
 
-/** The text of an article without marks, for the search. */
-function help_plain(string $md): string
+/** The text of an article without marks, for the search: the buttons by their names in its language, no table lines. */
+function help_plain(string $md, string $lang = 'en'): string
 {
-    $ctx = ['lang' => 'en'];
-    $s = (string)preg_replace('/\[\[(?:icon:[a-z0-9-]+\|)?([^\]|:]+)\]\]/', '$1', $md);
-    $s = (string)preg_replace('/\[\[[a-z]+:([^\]]+)\]\]/', '$1', $s);
+    $it = $lang === 'it';
+    $s = (string)preg_replace_callback('/\[\[([^\]]+)\]\]/', static function ($m) use ($it) {
+        $code = trim($m[1]);
+        if (preg_match('/^key:(.+)$/', $code, $k)) return str_ireplace('mod+', 'Ctrl/⌘+', trim($k[1]));
+        if (preg_match('/^menu:(.+)$/', $code, $k)) return implode(' › ', array_map(fn($p) => help_lookup(trim($p), $it)[1], preg_split('/\s*>\s*/', $k[1])));
+        if (preg_match('/^bar:(.+)$/', $code, $k)) return implode(', ', array_map(fn($b) => help_lookup(substr(trim($b), 1), $it)[1], array_filter(explode(',', $k[1]), fn($b) => str_starts_with(trim($b), '*'))));
+        if (preg_match('/^icon:[a-z0-9-]+(?:\|(.+))?$/', $code, $k)) return $k[1] ?? '';
+        return help_lookup($code, $it)[1];
+    }, $md);
+    $s = (string)preg_replace('/^\s*\|?\s*:?-{3,}[\s|:-]*$/m', ' ', $s); // the line under the head of a table
     $s = (string)preg_replace('/!\[([^\]]*)\]\([^)]*\)/', '$1', $s);
     $s = (string)preg_replace('/\[([^\]]+)\]\([^)]*\)/', '$1', $s);
     $s = (string)preg_replace('/[#>*_`|]+|\[!(tip|note|warning)\]/i', ' ', $s);
@@ -569,7 +576,7 @@ function help_search(string $q, string $lang, string $app = '', int $max = 40, b
                 'keys' => help_fold($art['keywords']),
                 'heads' => help_fold(implode(' ', preg_match_all('/^#{2,4}\s+(.+)$/m', $art['body'], $hm) ? $hm[1] : [])),
                 'summary' => help_fold($art['summary']),
-                'body' => help_fold(help_plain($art['body'])),
+                'body' => help_fold(help_plain($art['body'], $lang)),
             ];
             $score = 0;
             foreach ($words as $w) {
@@ -581,7 +588,7 @@ function help_search(string $q, string $lang, string $app = '', int $max = 40, b
                 if ($s === 0) continue 2; // every word must be there
                 $score += $s;
             }
-            $res[] = [$art, $score, help_snippet(help_plain($art['body']), $words)];
+            $res[] = [$art, $score, help_snippet(help_plain($art['body'], $lang), $words)];
         }
     }
     usort($res, fn($x, $y) => $y[1] <=> $x[1]);
@@ -599,7 +606,8 @@ function help_snippet(string $text, array $words): string
     $cut = mb_substr($text, $start, 220);
     $html = help_e(($start > 0 ? '…' : '') . $cut . (mb_strlen($text) > $start + 220 ? '…' : ''));
     // mark the words (case and accents ignored: on the folded copy, by position)
-    foreach ($words as $w) $html = (string)preg_replace('/(' . preg_quote($w, '/') . ')/iu', '<mark>$1</mark>', $html);
+    // only where a word starts ("tema" marked in "tema scuro", not inside "sistema")
+    foreach ($words as $w) $html = (string)preg_replace('/(?<![\p{L}\p{N}])(' . preg_quote($w, '/') . ')/iu', '<mark>$1</mark>', $html);
     return $html;
 }
 
