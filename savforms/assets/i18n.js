@@ -407,6 +407,7 @@ const T = {
   who_anyone: ['Anybody with the link', 'Chiunque abbia il link'],
   more_settings: ['More settings', 'Altre impostazioni'],
   file_has_answers: ['The file has {n} answers too. Bring them in?', 'Il file contiene anche {n} risposte. Le importo?'],
+  file_has_answer1: ['The file has 1 answer too. Bring it in?', 'Il file contiene anche 1 risposta. La importo?'],
   with_answers: ['With the answers', 'Con le risposte'],
   opened_with_answers: ['Form opened, with {n} answers. It is closed: open it when ready.', 'Modulo aperto, con {n} risposte. È chiuso: aprilo quando sei pronto.'],
   file_opened: ['Form opened. It is closed: open it when ready.', 'Modulo aperto. È chiuso: aprilo quando sei pronto.'],

@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.25';
+export const VERSION = '1.1.26';
 
 export const CHANGES = [
+  {
+    v: '1.1.26', date: '2026-12-19', items: [
+      ['Opening a file with one answer says “1 answer”', 'Aprendo un file con una risposta si legge «1 risposta»'],
+    ],
+  },
   {
     v: '1.1.25', date: '2026-12-19', items: [
       ['«Save a copy in SavDrive» in the ⋮ menu of a form and in ⌘J: the form goes into SavDrive as a .savfor file', '«Salva una copia in SavDrive» nel menu ⋮ di un modulo e in ⌘J: il modulo va in SavDrive come file .savfor'],

@@ -63,7 +63,7 @@ export async function openFile(file) {
   try {
     const json = await readSavfor(file);
     let withAnswers = false;
-    if (json.answers?.length) withAnswers = await confirm(t('open_file'), t('file_has_answers', { n: json.answers.length }), t('with_answers'), false);
+    if (json.answers?.length) withAnswers = await confirm(t('open_file'), t(json.answers.length === 1 ? 'file_has_answer1' : 'file_has_answers', { n: json.answers.length }), t('with_answers'), false);
     const r = await api('forms.import', { form: json, withAnswers, tz: LOCAL_TZ });
     keep(r.form);
     if (withAnswers) keepAnswers(r.form.id);
