@@ -8,7 +8,7 @@ keywords: settings, preferences, options, scroll, zoom, one page at a time, full
 
 Open the settings from the menu of your picture, at the top right: [[settings]]. You also find them in the [[more]] menu
 of the viewer. The sections are on the left (at the top on phones); they apply to your account on every device.
-[[icon:arrow-left|Back to the PDFs]] takes you back to the home.
+The logo, at the top left, takes you back to the home.
 
 ![Settings of SavPdfs](img:savpdfs/settings "The settings, with the Reading section open")
 

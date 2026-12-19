@@ -14,7 +14,7 @@ When you open a PDF, SavPdfs shows it on a page of its own, without the menu of 
 
 On the left:
 
-- [[back]]: back to the home.
+- The logo: back to the home. On narrow screens, where the logo is hidden, [[back]] takes its place.
 - The name of the PDF: press it to write another, then [[key:Enter]]. The new name goes to the file in SavDrive too.
 - Under the name, the state: [[synced]], **Saving…**, **Changes not saved**, or **Guest: not saved** without an account.
 

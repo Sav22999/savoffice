@@ -296,7 +296,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 sav-button[icon="rainbow"]::part(base) { font-size: 1.35rem; } /* any other colour, as big as the dots next to it */
 
 /* ------------------------------------------------------------------ the viewer on tablets and phones */
-@media (max-width: 1100px) { .vbrand { display: none; } }
+@media (max-width: 1100px) { .vbrand { display: none; } } @media (min-width: 1101px) { .vgrp .mback { display: none; } }
 @media (max-width: 900px) {
   .vside { position: absolute; left: 0; top: 0; bottom: 0; width: min(19rem, 86vw); box-shadow: var(--shadow); z-index: 35; padding-top: max(.8rem, env(safe-area-inset-top)); }
   .viewer[data-bar="bottom"] .vside { padding-bottom: 1rem; }

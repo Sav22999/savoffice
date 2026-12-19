@@ -144,7 +144,9 @@ export async function viewerScreen(root, id) {
   // the fields of a form filled: saved from here (in the edit mode its bar has its own Save)
   const formSave = drop(h('sav-button', { icon: 'save', size: 'sm', variant: 'primary', appearance: 'solid', caret: true, class: 'vfsave', hidden: true }, h('span.lbl', t('save'))), () => formSaveItems(), { placement: 'bottom-end', label: t('save') });
   const bar = h('header.vbar');
-  const barLeft = h('div.vgrp', iconBtn('arrow-left', t('back'), () => go('#/')), h('a.vbrand', { href: '#/', title: 'SavPdfs' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: 'SavPdfs' })), title);
+  // the logo leads home; the arrow only where the logo is hidden (narrow screens: app.css .mback)
+  const backB = iconBtn('arrow-left', t('back_list'), () => go('#/')); backB.classList.add('mback');
+  const barLeft = h('div.vgrp', backB, h('a.vbrand', { href: '#/', title: 'SavPdfs' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: 'SavPdfs' })), title);
   const barAcct = h('div.vacct', S.user ? userMenu() : appsButton());
   // what the bar can hold (⋮ → Customise the bars): the back arrow, the logo, the name, ⋮ and the account always stay
   const VB = { side: sideBtn, prev: iconBtn('chevron-up', t('prev_page'), () => step(-1), { class: 'vprev' }), page: [h('div.vpage', pageIn, pageOf), pageBtn], next: iconBtn('chevron-down', t('next_page'), () => step(1), { class: 'vnext' }),

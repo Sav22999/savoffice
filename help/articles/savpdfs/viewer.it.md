@@ -14,7 +14,7 @@ Quando apri un PDF, SavPdfs lo mostra a tutto schermo, senza il menu della home:
 
 A sinistra:
 
-- [[back]]: torna alla home.
+- Il logo: torna alla home. Sugli schermi stretti, dove il logo non c’è, al suo posto c’è [[back]].
 - Il nome del PDF: premilo per scriverne un altro, poi [[key:Enter]]. Il nuovo nome vale anche per il file in SavDrive.
 - Sotto il nome, lo stato: [[synced]], **Salvataggio…**, **Modifiche non salvate**, oppure **Ospite: non salvato** senza account.
 

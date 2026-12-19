@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.28';
+export const VERSION = '1.0.29';
 
 export const CHANGES = [
+  {
+    v: '1.0.29', date: '2026-12-19', items: [
+      ['The arrow before the logo is gone: the logo takes you home (on narrow screens the arrow stays, where the logo is hidden)', 'Niente più freccia prima del logo: ci porta il logo (sugli schermi stretti la freccia resta, dove il logo non c\'è)'],
+    ],
+  },
   {
     v: '1.0.28', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Unstar», «Starred», «Nothing starred yet»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Ancora nessun preferito», «Nessun risultato», «Svuota il cestino»…)'],

@@ -37,7 +37,7 @@ export function toolsDialog(after) {
   if (!bars) return;
   bars.dialog({
     bars: [
-      { id: 'title', items: VIEW_ITEMS(), def: VIEW_DEF, before: [['arrow-left', t('back')], [null, t('file_name')]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', t('account')]] },
+      { id: 'title', items: VIEW_ITEMS(), def: VIEW_DEF, before: [[null, t('file_name')]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', t('account')]] },
       { id: 'tools', items: EDIT_ITEMS(), def: EDIT_DEF },
     ],
     value: { title: barPick('title', VIEW_DEF, VIEW_ITEMS()), tools: barPick('tools', EDIT_DEF, EDIT_ITEMS()) },

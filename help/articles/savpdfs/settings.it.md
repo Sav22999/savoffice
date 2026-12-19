@@ -8,7 +8,7 @@ keywords: impostazioni, preferenze, opzioni, scorrimento, zoom, una pagina alla 
 
 Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le trovi anche nel menu [[more]] del
 visualizzatore. Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo.
-[[icon:arrow-left|Torna ai PDF]] ti riporta alla home.
+Il logo, in alto a sinistra, ti riporta alla home.
 
 ![Le impostazioni di SavPdfs](img:savpdfs/settings "Le impostazioni, con la sezione Lettura aperta")
 
