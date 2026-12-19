@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.21';
+export const VERSION = '1.2.22';
 
 export const CHANGES = [
+  {
+    v: '1.2.22', date: '2026-12-19', items: [
+      ['The editor on a tablet held upright works as on a phone: one pane at a time (Page, Blocks, Settings) with the tabs at the bottom, and the blocks in compact tiles; on phones the tabs no longer end up under the bar of the browser', 'L’editor su un tablet in verticale funziona come sul telefono: un pannello alla volta (Pagina, Blocchi, Impostazioni) con le schede in basso, e i blocchi in caselle compatte; sui telefoni le schede non finiscono più sotto la barra del browser'],
+    ],
+  },
   {
     v: '1.2.21', date: '2026-12-18', items: [
       ['What the administrators do in SavNewsletters (look at, suspend, restore, decide a report) is written in the log of SavOffice Admin (Settings › SavNewsletters › Log), kept 7 days', 'Cosa fanno gli amministratori in SavNewsletters (guardare, sospendere, riattivare, decidere una segnalazione) finisce nel registro di SavOffice Admin (Impostazioni › SavNewsletters › Registro), tenuto 7 giorni'],

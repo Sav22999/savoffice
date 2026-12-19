@@ -377,6 +377,7 @@ p {
    The editor */
 .editor {
     height: 100vh;
+    height: 100dvh; /* on phones 100vh is taller than the screen with the bar of the browser: the tabs at the bottom were under it */
     display: flex;
     flex-direction: column;
     background: var(--bg);
@@ -1557,3 +1558,17 @@ sav-input.bad::part(base) { border-color: var(--sav-color-danger); }
 .orow { display: flex; align-items: center; gap: 1rem 1.6rem; padding: .95rem 1.2rem; border-bottom: 1px solid var(--sav-color-border); } .orow:last-child { border-bottom: 0; }
 .orow-t { flex: 1; min-width: 0; display: grid; gap: .15rem; } .orow-t small { color: var(--sav-color-text-muted); font-size: .84rem; } .orow-c { flex: none; max-width: 55%; display: flex; justify-content: flex-end; } .orow-c > sav-select, .orow-c > sav-input { width: 15rem; max-width: 100%; }
 @media (max-width: 700px) { .orow { flex-wrap: wrap; } .orow-c { max-width: 100%; width: 100%; justify-content: flex-start; } }
+
+/* the editor on a tablet held upright as on a phone (up to 900px, the narrow() of editor.js): one pane at a time, chosen
+   with the tabs at the bottom, instead of three columns that leave the page a strip of 300px */
+@media (max-width: 900px) {
+    .ed-main { grid-template-columns: minmax(0, 1fr); position: relative; }
+    .ed-palette, .ed-inspector, .ed-stage { grid-area: 1 / 1; }
+    .editor[data-mobile=page] .ed-palette, .editor[data-mobile=page] .ed-inspector { display: none; }
+    .editor[data-mobile=blocks] .ed-stage, .editor[data-mobile=blocks] .ed-inspector { display: none; }
+    .editor[data-mobile=settings] .ed-stage, .editor[data-mobile=settings] .ed-palette { display: none; }
+    .ed-palette, .ed-inspector { border: 0; }
+    .palette-grid { grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr)); } .palette-item { aspect-ratio: auto; min-height: 5.5rem; }
+    .ed-mobile-tabs.show-sm, .ed-mobile-tabs.show-sm::part(base) { width: 100%; }
+    .ed-mobile-tabs.show-sm { display: block; padding: 8px 10px; padding-bottom: max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--sav-color-border); background: var(--sav-color-surface); }
+}
