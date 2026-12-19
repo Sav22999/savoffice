@@ -38,7 +38,7 @@ The **Chapters** panel lists the chapters with the words of each: press a chapte
 
 ## The panels, on the right
 
-The column on the right opens the panels: [[icon:book-open|Book]], [[icon:shapes|Elements]], [[icon:sliders-horizontal|Format]], [[icon:panel-top|Page]], [[icon:palette|Style]], [[icon:images|Images]], [[comments]], [[icon:sticky-note|My notes]] and [[icon:history|Versions]]. See [The panels](help:savbooks/side-panels).
+The column on the right opens the panels: [[icon:book-open|Book]], [[icon:shapes|Elements]], [[icon:sliders-horizontal|Format]], [[icon:panel-top|Page]], [[icon:palette|Look]], [[icon:images|Images]], [[comments]], [[icon:sticky-note|Notes]] and [[icon:history|Versions]]. See [The panels](help:savbooks/side-panels).
 
 ## The status bar
 

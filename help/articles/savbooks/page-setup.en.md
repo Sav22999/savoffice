@@ -43,4 +43,4 @@ Each has three fields: left, centre, right.
 > [!tip]
 > A typical book: the page number in the centre of the footer, the title of the book on the left of the header, nothing on the first page.
 
-What a new blank book starts with you choose in [[menu:Settings > New books > All options]]. See also [Download, print and PDF](help:savbooks/download-print) and [The style of the book](help:savbooks/book-style).
+What a new blank book starts with you choose in [[menu:Settings > New books > All options]]. See also [Download, print and PDF](help:savbooks/download-print) and [The look of the book](help:savbooks/book-style).

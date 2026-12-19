@@ -1,16 +1,16 @@
 ---
-title: The style of the book
+title: The look of the book
 summary: The look of the whole book: ready-made looks, typefaces, size and spacing, colours, numbered headings and the language of the text.
 category: customise
 order: 20
 keywords: style, look, theme, typeface, font, colours, accent, line spacing, justify, numbered headings, language
 ---
 
-The **Style** panel changes the whole book at once: every heading, every paragraph, every chart. It is the quickest way to give the book a character, and it goes into the e-book too.
+The **Look** panel changes the whole book at once: every heading, every paragraph, every chart. It is the quickest way to give the book a character, and it goes into the e-book too.
 
-Open [[icon:palette|Style]] in the column of panels on the right.
+Open [[icon:palette|Look]] in the column of panels on the right.
 
-![The Style panel](img:savbooks/style-panel "The Style panel, with the looks at the top and the typefaces below")
+![The Look panel](img:savbooks/style-panel "The Look panel, with the looks at the top and the typefaces below")
 
 ## A ready-made look
 

@@ -13,7 +13,7 @@ SavBooks ha una trentina di caratteri pronti da usare (Lora, Playfair Display, E
 Scegli **Altri caratteri…** in fondo a un elenco di caratteri:
 
 - il menu **Carattere** della barra di formattazione;
-- **Carattere del testo** o **Carattere dei titoli** nel pannello **Stile**;
+- **Carattere del testo** o **Carattere dei titoli** nel pannello **Aspetto**;
 - il **Carattere** di [[menu:Impostazioni > Nuovi libri]].
 
 ![La finestra Caratteri](img:savbooks/typefaces "La finestra Caratteri, con la ricerca tra i caratteri di Bunny Fonts")
@@ -46,4 +46,4 @@ Il carattere resta nel tuo account (fino a 30), e chi apre i tuoi libri lo vede.
 - Se leggi **Bunny Fonts non è raggiungibile adesso.**, i caratteri inclusi funzionano comunque; riprova più tardi.
 - La copertina ha il suo **Carattere della copertina**: vedi [La copertina](help:savbooks/cover).
 
-Vedi anche [Lo stile del libro](help:savbooks/book-style).
+Vedi anche [L’aspetto del libro](help:savbooks/book-style).

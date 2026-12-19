@@ -14,7 +14,7 @@
 - comments: The Comments panel with a comment, a reply and the quoted passage: select text, press Comment, then open Comments (asked by comments-notes)
 - download-window: The Download window with the formats and their descriptions: press Download in the title bar of an open book (asked by download-print)
 - settings: The settings of SavBooks with the sections on the left: menu of your picture > Settings (asked by settings)
-- style-panel: The Style panel with the looks at the top and the typefaces below: open a book, press Style in the column of panels (asked by book-style)
+- style-panel: The Look panel with the looks at the top and the typefaces below: open a book, press Look in the column of panels (asked by book-style)
 - page-panel: The Page panel with size, orientation, margins, background, header and footer: open a book, press Page in the column of panels (asked by page-setup)
 - typefaces: The Typefaces window with the search among the typefaces of Bunny Fonts: Typeface menu of the toolbar > More typefaces… (asked by typefaces)
 - new-book: The New book window with the templates in groups, Size and Look: press New at the top left of the home (asked by templates)

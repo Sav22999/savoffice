@@ -43,4 +43,4 @@ Ognuno ha tre campi: sinistra, centro, destra.
 > [!tip]
 > Un libro tipico: il numero di pagina al centro del piè di pagina, il titolo del libro a sinistra nell’intestazione, niente sulla prima pagina.
 
-Con cosa parte un nuovo libro vuoto lo scegli in [[menu:Impostazioni > Nuovi libri > Tutte le opzioni]]. Vedi anche [Scaricare, stampare e PDF](help:savbooks/download-print) e [Lo stile del libro](help:savbooks/book-style).
+Con cosa parte un nuovo libro vuoto lo scegli in [[menu:Impostazioni > Nuovi libri > Tutte le opzioni]]. Vedi anche [Scaricare, stampare e PDF](help:savbooks/download-print) e [L’aspetto del libro](help:savbooks/book-style).

@@ -47,4 +47,4 @@ Sotto trovi **Dal lettore**: le parole che hai evidenziato leggendo il libro, co
 
 Il proprietario può spegnere i **Commenti** per chi legge soltanto (vedi [Condividere un libro](help:savbooks/share-book)). Commenti e note richiedono un account: senza leggi **Accedi per commentare e prendere note.**
 
-Sul telefono, [[comments]] e **Le mie note** sono in **Altro** nella barra in basso; usa una pressione lunga su un commento per il suo menu.
+Sul telefono, [[comments]] e **Note** sono in **Altro** nella barra in basso; usa una pressione lunga su un commento per il suo menu.

@@ -1,16 +1,16 @@
 ---
-title: Lo stile del libro
+title: L’aspetto del libro
 summary: L’aspetto di tutto il libro: aspetti pronti, caratteri, dimensione e spaziature, colori, titoli numerati e lingua del testo.
 category: customise
 order: 20
 keywords: stile, aspetto, tema, carattere, font, colori, accento, interlinea, giustificare, titoli numerati, lingua
 ---
 
-Il pannello **Stile** cambia tutto il libro in una volta: ogni titolo, ogni paragrafo, ogni grafico. È il modo più veloce per dare un carattere al libro, e passa anche nell’e-book.
+Il pannello **Aspetto** cambia tutto il libro in una volta: ogni titolo, ogni paragrafo, ogni grafico. È il modo più veloce per dare un carattere al libro, e passa anche nell’e-book.
 
-Apri [[icon:palette|Stile]] nella colonna dei pannelli a destra.
+Apri [[icon:palette|Aspetto]] nella colonna dei pannelli a destra.
 
-![Il pannello Stile](img:savbooks/style-panel "Il pannello Stile, con gli aspetti in alto e i caratteri sotto")
+![Il pannello Aspetto](img:savbooks/style-panel "Il pannello Aspetto, con gli aspetti in alto e i caratteri sotto")
 
 ## Un aspetto pronto
 

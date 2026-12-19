@@ -38,7 +38,7 @@ Il pannello **Capitoli** elenca i capitoli con le parole di ognuno: premi un cap
 
 ## I pannelli, a destra
 
-La colonna a destra apre i pannelli: [[icon:book-open|Libro]], [[icon:shapes|Elementi]], [[icon:sliders-horizontal|Formato]], [[icon:panel-top|Pagina]], [[icon:palette|Stile]], [[icon:images|Immagini]], [[comments]], [[icon:sticky-note|Le mie note]] e [[icon:history|Versioni]]. Vedi [I pannelli](help:savbooks/side-panels).
+La colonna a destra apre i pannelli: [[icon:book-open|Libro]], [[icon:shapes|Elementi]], [[icon:sliders-horizontal|Formato]], [[icon:panel-top|Pagina]], [[icon:palette|Aspetto]], [[icon:images|Immagini]], [[comments]], [[icon:sticky-note|Note]] e [[icon:history|Versioni]]. Vedi [I pannelli](help:savbooks/side-panels).
 
 ## La barra di stato
 

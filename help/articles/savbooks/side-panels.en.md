@@ -1,6 +1,6 @@
 ---
 title: The panels on the right
-summary: What the Book, Story, Elements, Format, Page, Style, Images, Comments, My notes and Versions panels are for.
+summary: What the Book, Story, Elements, Format, Page, Look, Images, Comments, My notes and Versions panels are for.
 category: interface
 order: 30
 keywords: panel, panels, sidebar, elements, format, page, style, images
@@ -39,9 +39,9 @@ In a new book, on a computer, it opens by itself until you write the author.
 
 [[icon:panel-top|Page]]: page size, orientation, margins, background, border, watermark, header and footer. It is for the PDF and for printing: the e-book fits the screen of whoever reads it. See [Page, header and footer](help:savbooks/page-setup).
 
-## Style
+## Look
 
-[[icon:palette|Style]]: the look of the whole book (typefaces, colours, numbered headings, language of the text). See [The style of the book](help:savbooks/book-style).
+[[icon:palette|Look]]: the look of the whole book (typefaces, colours, numbered headings, language of the text). See [The look of the book](help:savbooks/book-style).
 
 ## Images
 

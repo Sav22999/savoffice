@@ -13,7 +13,7 @@ SavBooks has about thirty typefaces ready to use (Lora, Playfair Display, EB Gar
 Choose **More typefaces…** at the end of a list of typefaces:
 
 - the **Typeface** menu of the formatting toolbar;
-- **Text typeface** or **Headings typeface** in the **Style** panel;
+- **Text typeface** or **Headings typeface** in the **Look** panel;
 - the **Typeface** of [[menu:Settings > New books]].
 
 ![The Typefaces window](img:savbooks/typefaces "The Typefaces window, with the search among the typefaces of Bunny Fonts")
@@ -46,4 +46,4 @@ The typeface is kept in your account (up to 30), and whoever opens your books se
 - If you read **Bunny Fonts cannot be reached now.**, the included typefaces still work; try again later.
 - The cover has its own **Typeface of the cover**: see [The cover](help:savbooks/cover).
 
-See also [The style of the book](help:savbooks/book-style).
+See also [The look of the book](help:savbooks/book-style).

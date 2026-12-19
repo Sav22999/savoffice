@@ -18,7 +18,7 @@ SavBooks works in the browser of a phone or a tablet as on a computer, and your 
 
 - the book opens as **Continuous text**, which fits the narrow screen (switch to **Pages** from the status bar);
 - the panels are in the bar at the bottom: **Book**, **Elements**, **Format**, **Page** and, under **More**, the others. A panel opens over the text; close it to go back to writing;
-- the chapters open from [[icon:library|Chapters]] in the status bar; pressing a chapter takes you there and closes the list;
+- the chapters open from [[icon:panel-left|Chapters]] in the status bar; pressing a chapter takes you there and closes the list;
 - [[undo]], [[redo]] and [[download]] are in the [[more]] menu;
 - the formatting toolbar slides sideways; the bar over the selection does not appear on touch screens;
 - a **long press** does what the right click does on a computer: the menu of a book, of a chapter, of a comment, of a picture;

@@ -163,7 +163,8 @@ sav-tab > * { padding-top: 1rem; }
 @media (max-width: 1640px) { .ins .inst, .ins .insl { display: none; } .etop .ins sav-button { --_px: .5rem; } }
 @media (max-width: 1280px) { .etop .lbl { display: none; } .etitle { flex-basis: 12rem; } }
 @media (max-width: 1120px) { .etop .ins { display: none; } }
-@media (max-width: 1100px) { .has-panel .epanel { width: 290px; } .rail { width: 70px; } }
+/* the rail keeps its width on tablets, as in SavPresentations and SavScores: «Commenti», «Comments» fit whole */
+@media (max-width: 1100px) { .has-panel .epanel { width: 290px; } }
 @media (max-width: 900px) {
  
   .home .brand span { display: none; }

@@ -18,7 +18,7 @@ SavBooks funziona nel browser di un telefono o di un tablet come sul computer, e
 
 - il libro si apre come **Testo continuo**, che si adatta allo schermo stretto (passa a **Pagine** dalla barra di stato);
 - i pannelli sono nella barra in basso: **Libro**, **Elementi**, **Formato**, **Pagina** e, in **Altro**, gli altri. Un pannello si apre sopra il testo; chiudilo per tornare a scrivere;
-- i capitoli si aprono da [[icon:library|Capitoli]] nella barra di stato; premere un capitolo ti porta lì e chiude l’elenco;
+- i capitoli si aprono da [[icon:panel-left|Capitoli]] nella barra di stato; premere un capitolo ti porta lì e chiude l’elenco;
 - [[undo]], [[redo]] e [[download]] sono nel menu [[more]];
 - la barra di formattazione scorre di lato; la barra sopra la selezione non compare sugli schermi touch;
 - una **pressione lunga** fa quello che sul computer fa il clic destro: il menu di un libro, di un capitolo, di un commento, di un’immagine;

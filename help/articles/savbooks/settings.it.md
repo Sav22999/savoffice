@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, opzioni, nuovi libri, ortografia, Markdown, righelli, offline, tema, lingua
 ---
 
-Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo. **Torna ai libri** ti riporta alla home.
+Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo. Il logo, in alto a sinistra, ti riporta alla home.
 
 ![Le impostazioni di SavBooks](img:savbooks/settings "Le impostazioni, con le sezioni a sinistra")
 
@@ -29,7 +29,7 @@ Come inizia un nuovo libro **vuoto** (i modelli tengono il loro aspetto):
 - **Aspetto**: caratteri, colori e spaziature che stanno bene insieme;
 - **Carattere**;
 - **Lingua del testo**: per l’ortografia, la sillabazione e le virgolette;
-- **Tutte le opzioni**: margini, intestazione, piè di pagina e le opzioni di **Pagina** e **Stile**, con **Ripristina** per tornare all’inizio.
+- **Tutte le opzioni**: margini, intestazione, piè di pagina e le opzioni di **Pagina** e **Aspetto**, con **Ripristina** per tornare all’inizio.
 
 ## Editor
 

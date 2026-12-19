@@ -47,4 +47,4 @@ Below them you find **From the reader**: the words you highlighted while reading
 
 The owner can switch off **Comments** for who only reads (see [Share a book](help:savbooks/share-book)). Comments and notes need an account: without one you read **Sign in to comment and take notes.**
 
-On a phone, [[comments]] and **My notes** are under **More** in the bar at the bottom; use a long press on a comment for its menu.
+On a phone, [[comments]] and **Notes** are under **More** in the bar at the bottom; use a long press on a comment for its menu.

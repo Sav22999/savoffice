@@ -1,6 +1,6 @@
 ---
 title: I pannelli di destra
-summary: A cosa servono i pannelli Libro, Storia, Elementi, Formato, Pagina, Stile, Immagini, Commenti, Le mie note e Versioni.
+summary: A cosa servono i pannelli Libro, Storia, Elementi, Formato, Pagina, Aspetto, Immagini, Commenti, Le mie note e Versioni.
 category: interface
 order: 30
 keywords: pannello, pannelli, barra laterale, elementi, formato, pagina, stile, immagini
@@ -39,9 +39,9 @@ In un libro nuovo, sul computer, si apre da solo finché non scrivi l’autore.
 
 [[icon:panel-top|Pagina]]: formato della pagina, orientamento, margini, sfondo, bordo, filigrana, intestazione e piè di pagina. Serve per il PDF e la stampa: l’e-book si adatta allo schermo di chi legge. Vedi [Pagina, intestazione e piè di pagina](help:savbooks/page-setup).
 
-## Stile
+## Aspetto
 
-[[icon:palette|Stile]]: l’aspetto di tutto il libro (caratteri, colori, titoli numerati, lingua del testo). Vedi [Lo stile del libro](help:savbooks/book-style).
+[[icon:palette|Aspetto]]: l’aspetto di tutto il libro (caratteri, colori, titoli numerati, lingua del testo). Vedi [L’aspetto del libro](help:savbooks/book-style).
 
 ## Immagini
 

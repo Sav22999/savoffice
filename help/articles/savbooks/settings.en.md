@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, options, new books, spelling, Markdown, rulers, offline, theme, language
 ---
 
-Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top on phones); they apply to your account on every device. **Back to the books** takes you back to the home.
+Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top on phones); they apply to your account on every device. The logo, at the top left, takes you back to the home.
 
 ![The settings of SavBooks](img:savbooks/settings "The settings, with the sections on the left")
 
@@ -29,7 +29,7 @@ How a new **blank** book starts (the templates keep their own look):
 - **Look**: typefaces, colours and spacing that go well together;
 - **Typeface**;
 - **Language of the text**: for spelling, hyphens and quotes;
-- **All options**: margins, header, footer and the **Page** and **Style** options, with **Reset** to go back to the start.
+- **All options**: margins, header, footer and the **Page** and **Look** options, with **Reset** to go back to the start.
 
 ## Editor
 
