@@ -23,14 +23,14 @@ On a phone press [[more]] at the top right of the list and choose [[select-all]]
 
 When you have chosen some contacts, **N selected** appears in place of the title, with these buttons:
 
-[[bar:clear-selection,|,merge,star,icon:tag,export,delete]]
+[[bar:clear-selection,|,merge,star,icon:tag,export,to-trash]]
 
 - [[clear-selection]]: ends the selection (also [[key:Esc]]).
 - [[merge]]: when you chose at least two, merges them into one contact (see [Find and merge duplicates](help:savcontacts/duplicates)).
 - [[star]]: stars them all.
 - [[icon:tag|Add to a group]]: puts them in a group, or in a new one with **New group…**. Inside a group there is also [[icon:tag|Remove from this group]].
 - [[export]]: downloads only the chosen ones (see [Export and print contacts](help:savcontacts/export-print)).
-- [[delete]]: moves them to the [trash](help:savcontacts/trash) (also [[key:Delete]]).
+- [[to-trash]]: moves them to the [trash](help:savcontacts/trash) (also [[key:Delete]]).
 
 The same actions are in the right click (or the long press) on one of the chosen contacts or on the empty space of the list.
 

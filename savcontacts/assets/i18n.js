@@ -91,7 +91,7 @@ const T = {
   write_savchats: ['Write in SavChats', 'Scrivi in SavChats'], chats_id: ['SavChats ID', 'ID SavChats'], chats_id_t: ['The 8 letters and digits SavChats gives each person (in SavChats › Your profile).', 'Le 8 lettere e cifre che SavChats dà a ogni persona (in SavChats › Il tuo profilo).'],
   err_bad_chats_id: ['A SavChats ID has 8 letters and digits, like 7XCJ WJQA.', 'Un ID SavChats ha 8 lettere e cifre, come 7XCJ WJQA.'],
   send_email: ['Email', 'Email'], call: ['Call', 'Chiama'], write_savmail: ['Write with SavMail', 'Scrivi con SavMail'], open_map: ['Open the map', 'Apri la mappa'], copy_v: ['Copy', 'Copia'],
-  delete_contact: ['Delete', 'Elimina'], deleted_n: ['{n} moved to the trash', '{n} spostati nel cestino'], deleted_one: ['Moved to the trash', 'Spostato nel cestino'], restore: ['Restore', 'Ripristina'], restored: ['Restored', 'Ripristinato'],
+  delete_contact: ['Move to the trash', 'Sposta nel cestino'], deleted_n: ['{n} moved to the trash', '{n} spostati nel cestino'], deleted_one: ['Moved to the trash', 'Spostato nel cestino'], restore: ['Restore', 'Ripristina'], restored: ['Restored', 'Ripristinato'],
   delete_forever_q: ['Delete for good?', 'Eliminare per sempre?'], delete_forever_t: ['They cannot come back.', 'Non potranno tornare.'], empty_trash: ['Empty the trash', 'Svuota il cestino'], empty_trash_t: ['Every contact in the trash goes for good.', 'Ogni contatto nel cestino sparisce per sempre.'],
   emails: ['Email', 'Email'], phones: ['Phone', 'Telefono'], addresses: ['Address', 'Indirizzo'], urls: ['Website', 'Sito web'], birthday: ['Birthday', 'Compleanno'], notes: ['Notes', 'Note'], company: ['Company', 'Azienda'], department: ['Department', 'Reparto'], job: ['Role', 'Ruolo'],
   first: ['First name', 'Nome'], last: ['Last name', 'Cognome'], middle: ['Middle name', 'Secondo nome'], prefix: ['Title', 'Titolo'], suffix: ['Suffix', 'Suffisso'], nickname: ['Nickname', 'Soprannome'],
@@ -139,6 +139,8 @@ const T = {
 
 let lang = (() => { try { return localStorage.getItem('savcontacts-lang'); } catch { return null; } })() || (navigator.language.startsWith('it') ? 'it' : 'en');
 export const getLang = () => lang;
+/** The locale of dates: British English, or Italian */
+export const locale = () => (lang === 'it' ? 'it-IT' : 'en-GB');
 export function setLang(l) {
   lang = l === 'it' ? 'it' : 'en';
   try { localStorage.setItem('savcontacts-lang', lang); } catch { /* private mode */ }
@@ -154,5 +156,5 @@ export function when(iso) {
   if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
   if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
   if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }

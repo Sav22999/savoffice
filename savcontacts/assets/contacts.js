@@ -6,7 +6,7 @@
  * The screen stays while only the open contact changes, so the list keeps its scroll and its selection.
  */
 import { K, btn, colorPop, confirm, dialog, drop, empty, fail, favBtn, h, icon, iconBtn, item, primary, put, toast, copyText, mobile } from './ui.js';
-import { getLang, t, when } from './i18n.js';
+import { getLang, locale, t, when } from './i18n.js';
 import { S, api, contact, group, loadChanges, putContact, setGroups, relinkPhotos } from './store.js';
 import { brand, commands, credit, go, homeDefs, prefs, setPrefs, userMenu } from './account.js';
 import { CHATS_RE, LABELS, avatar, bdayShown, chatsOf, chatsShown, birthdayText, daysText, fold, fullName, haystack, labelText, letterOf, nameNode, nextBirthday, relText, sortContacts, subline } from './people.js';
@@ -73,8 +73,7 @@ function build(root, view, key) {
         ...(g ? ['-', ['pencil', t('rename'), () => groupDialog(g)], ['download', t('export'), () => import('./files.js').then((m) => m.exportDialog({ group: g.id }))], '-', ['trash', t('delete_group'), () => deleteGroup(g).catch(fail), { danger: true }]] : [])];
     }
     put(side, newMenu(), places,
-      mobile() ? null : [h('div.navh', h('span', t('groups')), iconBtn('plus', t('new_group'), () => groupDialog(), { place: 'right' })), groups],
-      h('div.sidecount', h('b', String(S.contacts.length)), h('span', S.contacts.length === 1 ? t('one_contact').replace(/^1 /, '') : t('n_contacts', { n: '' }).trim())));
+      mobile() ? null : [h('div.navh', h('span', t('groups')), iconBtn('plus', t('new_group'), () => groupDialog(), { place: 'right' })), groups]);
   };
   const nav = (v) => { const [k, id] = v.split(':'); go(placeHash({ kind: k, id })); };
 
@@ -195,7 +194,7 @@ function build(root, view, key) {
     const al = h('sav-alert.bdnote' + (todays.length ? '.bdtoday' : ''), { variant: todays.length ? 'success' : 'primary', appearance: todays.length ? 'filled-outlined' : 'soft', closable: true }, h('sav-icon', { name: todays.length ? 'party-popper' : 'cake', slot: 'icon' }),
       todays.map(([c, n]) => h('div.bdnow', h('a.bdnowl', { href: hashOf(view, c.id) }, avatar(c, 40), h('span', h('b', t('bday_today', { name: c.nickname || fullName(c) })), n.age ? h('small', t('turns', { n: n.age })) : null)), h('div.bdwish', wish(c)))),
       later.length ? h('b.bdlater', t(todays.length ? (later.length === 1 ? 'bday_also_1' : 'bday_also') : (later.length === 1 ? 'bday_soon_1' : 'bday_soon'), { n: later.length })) : null,
-      later.length ? h('div.bdlist', later.slice(0, 8).map(([c, n]) => h('a.bditem', { href: hashOf(view, c.id) }, avatar(c, 24), h('span', fullName(c)), h('small', [daysText(n.days) || n.date.toLocaleDateString(getLang(), { day: 'numeric', month: 'short' }), n.age ? t('turns', { n: n.age }) : ''].filter(Boolean).join(' · '))))) : null,
+      later.length ? h('div.bdlist', later.slice(0, 8).map(([c, n]) => h('a.bditem', { href: hashOf(view, c.id) }, avatar(c, 24), h('span', fullName(c)), h('small', [daysText(n.days) || n.date.toLocaleDateString(locale(), { day: 'numeric', month: 'short' }), n.age ? t('turns', { n: n.age }) : ''].filter(Boolean).join(' · '))))) : null,
       later.length > 8 ? h('a.bdmore', { href: placeHash({ kind: 'birthdays' }) }, t('see_all_bdays')) : null);
     al.addEventListener('sav-after-hide', () => { localStorage.setItem('savcontacts-bday-closed', today); al.remove(); });
     al.addEventListener('sav-hide', () => { localStorage.setItem('savcontacts-bday-closed', today); });
@@ -230,7 +229,7 @@ function build(root, view, key) {
       h('div.cpick', avatar(c, 38), box),
       h('div.cbody', h('div.cname', nameNode(c), nextBirthday(c)?.days === 0 && view.kind !== 'trash' ? h('sav-icon.cbtoday', { name: 'cake', title: t('today_b') }) : null, c.nickname ? h('span.cnk', '“' + c.nickname + '”') : null, c.me ? h('sav-badge.cme', { size: 'sm', variant: 'primary', appearance: 'soft' }, t('me')) : c.relation ? h('sav-badge.crel', { size: 'sm', variant: 'neutral', appearance: 'soft' }, relText(c.relation)) : null), h('div.csub' + (!nb && view.kind !== 'trash' && !c.title && !c.company ? '.plain' : ''), nb ? birthdayText(c) + (nb.age ? ' · ' + t('turns', { n: nb.age }) : '') : view.kind === 'trash' ? t('changed', { w: when(c.deleted) }) : subline(c))),
       view.kind !== 'birthdays' && view.kind !== 'trash' ? h('div.cmore', h('span', c.emails[0]?.value || ''), h('span', c.phones[0]?.value || '')) : null,
-      h('div.cside', nb ? h('span.cdays' + (nb.days === 0 ? '.today' : bdayShown(nb) ? '.soon' : ''), daysText(nb.days) || nb.date.toLocaleDateString(getLang(), { day: 'numeric', month: 'short' })) : null, view.kind !== 'trash' ? favBtn(c.favorite, (on) => setStar(c, on), { place: 'left' }) : null));
+      h('div.cside', nb ? h('span.cdays' + (nb.days === 0 ? '.today' : bdayShown(nb) ? '.soon' : ''), daysText(nb.days) || nb.date.toLocaleDateString(locale(), { day: 'numeric', month: 'short' })) : null, view.kind !== 'trash' ? favBtn(c.favorite, (on) => setStar(c, on), { place: 'left' }) : null));
     r.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || panes.classList.contains('selecting')) { box.checked = !box.checked; box.dispatchEvent(new Event('change')); return; }
       go(hashOf(view, c.id));
@@ -309,15 +308,19 @@ function build(root, view, key) {
     const sec = (title, kids) => (kids.length ? h('section.csec', h('h3', title), kids) : null);
     const nb = nextBirthday(c);
     const star = favBtn(c.favorite, (on) => setStar(c, on), { kbd: 'Alt+Shift+S' });
+    // the star and Edit in sight, everything else (the groups too) under ⋮
+    const party = partyUrl(c);
     const moreMenu = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), () => [
+      ...groupItems([c.id]), '-',
+      party ? ['party-popper', t('plan_party'), () => window.open(party, '_blank', 'noopener')] : null,
+      [c.me ? 'x' : 'circle-user', t(c.me ? 'not_me' : 'this_is_me'), () => setMe(c, !c.me).catch(fail)], '-',
       ['download', t('export'), () => import('./files.js').then((m) => m.exportDialog({ ids: [c.id], one: fullName(c) }))],
       ['copy', t('copy_v'), () => copyText([fullName(c), ...c.emails.map((x) => x.value), ...c.phones.map((x) => x.value)].join('\n'))],
-      ['printer', t('print'), () => print()],
-      [c.me ? 'x' : 'circle-user', t(c.me ? 'not_me' : 'this_is_me'), () => setMe(c, !c.me).catch(fail)], '-',
-      ['trash', t('delete_contact'), () => remove([c.id]), { danger: true, kbd: 'Delete' }]], { placement: 'bottom-end', label: t('more') });
+      ['printer', t('print'), () => print()], '-',
+      ['trash', t('delete_contact'), () => remove([c.id]), { danger: true, kbd: 'Delete' }]].filter(Boolean), { placement: 'bottom-end', label: t('more') });
     const tool = h('div.ctool', { slot: 'header-actions' },
-      inTrash ? [btn(t('restore'), { size: 'sm', icon: 'rotate-ccw', onclick: () => restore([c.id]) }), btn(t('delete_forever'), { size: 'sm', variant: 'danger', appearance: 'soft', onclick: () => purge([c.id]) })]
-        : [star, groupMenu([c.id], c), iconBtn('pencil', t('edit_contact'), () => edit(c), { kbd: 'Alt+Shift+E' }), moreMenu]);
+      inTrash ? [btn(t('restore'), { size: 'sm', icon: 'rotate-ccw', onclick: () => restore([c.id]) }), btn(t('delete_forever'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'soft', onclick: () => purge([c.id]) })]
+        : [star, iconBtn('pencil', t('edit_contact'), () => edit(c), { kbd: 'Alt+Shift+E' }), moreMenu]);
     const email = c.emails[0]?.value, phone = c.phones.find((p) => p.label === 'mobile')?.value || c.phones[0]?.value;
     const groups = c.groups.map(group).filter(Boolean);
     // the SavChats ID (a link of SavChats among the websites): the chat with them, opened in SavChats
@@ -326,7 +329,8 @@ function build(root, view, key) {
     const d = cardDialog(c);
     d.querySelector(':scope > .ctool')?.remove();
     d.append(tool);
-    const art = h('article.card', h('div.cscroll',
+    // the card itself takes the focus when the dialog opens (not the star, whose tooltip would cover the card)
+    const art = h('article.card', { tabindex: -1, autofocus: true }, h('div.cscroll',
       h('div.chero', avatar(c, 88), h('div', c.nickname ? h('div.cnick', '“' + c.nickname + '”') : null,
         c.me || c.relation ? h('div.crelh', h('sav-icon', { name: c.me ? 'circle-user' : 'heart-handshake' }), c.me ? t('this_is_me') : relText(c.relation)) : null, sub ? h('div.muted', sub) : null,
         groups.length ? h('div.cchips', groups.map((g) => h('a.gchip', { href: placeHash({ kind: 'group', id: g.id }), style: `--g:${g.color}` }, h('span.gdot'), g.name))) : null,
@@ -338,9 +342,9 @@ function build(root, view, key) {
       sec(t('addresses'), c.addresses.map((a) => { const text = [a.street, [a.code, a.city, a.region].filter(Boolean).join(' '), a.country].filter(Boolean).join('\n'); return field('map-pin', labelText(a.label), text, null, [iconBtn('external-link', t('open_map'), () => window.open('https://www.openstreetmap.org/search?query=' + enc(text.replace(/\n/g, ', ')), '_blank', 'noopener'))]); })),
       chatsId ? sec('SavChats', [field(chatsIc, t('chats_id'), chatsShown(chatsId), null, [iconBtn('external-link', t('write_savchats'), () => window.open(chatsHref, '_blank'))])]) : null,
       sec(t('urls'), c.urls.filter((x) => !CHATS_RE.test(x.value || '')).map((x) => field('globe', labelText(x.label), x.value, /^https?:\/\//i.test(x.value) ? x.value : null))),
-      c.birthday ? sec(t('birthday'), [field('cake', [nb?.age ? t('turns', { n: nb.age }) : '', daysText(nb?.days ?? 99)].filter(Boolean).join(' · '), birthdayText(c), null,
-        // the next birthday as a party of SavInvites, ready to create
-        inTrash || !nb ? [] : [iconBtn('party-popper', t('plan_party'), () => window.open('../savinvites/#/new?' + new URLSearchParams({ kind: 'birthday', title: t('party_for', { n: c.nickname || c.first || fullName(c) }), day: `${nb.date.getFullYear()}-${String(nb.date.getMonth() + 1).padStart(2, '0')}-${String(nb.date.getDate()).padStart(2, '0')}`, from: 'savcontacts' }), '_blank', 'noopener'))])]) : null,
+      // the next birthday as a party of SavInvites, ready to create: a button in sight, as «See in SavPhotos»
+      c.birthday ? sec(t('birthday'), [field('cake', [nb?.age ? t('turns', { n: nb.age }) : '', daysText(nb?.days ?? 99)].filter(Boolean).join(' · '), birthdayText(c), null),
+        party ? btn(t('plan_party'), { size: 'sm', appearance: 'outline', icon: 'party-popper', href: party, target: '_blank', class: 'cparty' }) : null].filter(Boolean)) : null,
       c.notes ? h('section.csec', h('h3', t('notes')), h('div.cnotes', c.notes)) : null,
       inTrash ? null : photosBox(c),
       c.extra ? h('section.csec', h('h3', t('extra_fields')), h('p.muted.small', t('extra_fields_t')), otherBox(c)) : null,
@@ -349,6 +353,12 @@ function build(root, view, key) {
     // the bar of the card (its name, star, groups, edit, ⋮) is outside the article: its right click is the card's too
     d.soMenu = () => cardItems(c);
     put(cread, art);
+  }
+  /** The next birthday of a contact as a party of SavInvites, ready to create (none in the trash or without a birthday) */
+  function partyUrl(c) {
+    const nb = c.deleted ? null : nextBirthday(c);
+    if (!nb) return null;
+    return '../savinvites/#/new?' + new URLSearchParams({ kind: 'birthday', title: t('party_for', { n: c.nickname || c.first || fullName(c) }), day: `${nb.date.getFullYear()}-${String(nb.date.getMonth() + 1).padStart(2, '0')}-${String(nb.date.getDate()).padStart(2, '0')}`, from: 'savcontacts' });
   }
   /** The photos of SavPhotos where this person is (the person linked to this contact there): a few, then all of them in SavPhotos */
   function photosBox(c) {
@@ -379,7 +389,9 @@ function build(root, view, key) {
     put(list, h('div.wait', h('sav-spinner', { style: 'font-size:1.6rem' })));
     if (!sets) { try { sets = (await api('con.duplicates')).sets; } catch (e) { fail(e); sets = []; } }
     const live = sets.map((s) => s.map(contact).filter(Boolean)).filter((s) => s.length > 1);
-    put(head, h('div.ttl', h('h1', t('duplicates')), h('small', live.length ? t('merge_t') : '')), live.length > 1 ? btn(t('merge_all', { n: live.length }), { size: 'sm', icon: 'merge', onclick: async () => {
+    // one solid button on the screen: «Merge all» when there are several sets, otherwise the Merge of the only one
+    const many = live.length > 1;
+    put(head, h('div.ttl', h('h1', t('duplicates')), h('small', live.length ? t('merge_t') : '')), many ? primary(t('merge_all', { n: live.length }), { size: 'sm', icon: 'merge', onclick: async () => {
       if (!(await confirm(t('merge_all_q'), t('merge_all_t'), t('merge'), false))) return;
       for (const s of live) { const ids = s.slice().sort((a, b) => score(b) - score(a)).map((c) => c.id); await mergeIds(ids, true); }
       toast(t('merged'), 'success'); sets = null; drawDups(); drawSide();
@@ -393,7 +405,7 @@ function build(root, view, key) {
         await mergeIds([keep, ...s.map((c) => c.id).filter((x) => x !== keep)]);
         sets = sets.filter((x) => !x.includes(keep)); drawDups(); drawSide();
       };
-      const card = h('sav-card.dset', { appearance: 'outlined' }, radios, h('div.prow', btn(t('open'), { size: 'sm', appearance: 'ghost', href: '#/c/' + keep }), primary(t('merge'), { size: 'sm', icon: 'merge', onclick: doMerge })));
+      const card = h('sav-card.dset', { appearance: 'outlined' }, radios, h('div.prow', btn(t('open'), { size: 'sm', icon: 'folder-open', href: '#/c/' + keep }), many ? btn(t('merge'), { size: 'sm', icon: 'merge', variant: 'primary', appearance: 'soft', onclick: doMerge }) : primary(t('merge'), { size: 'sm', icon: 'merge', onclick: doMerge })));
       // its right click: merge into the one chosen, or open one of them
       card.soMenu = () => [['merge', t('merge'), () => doMerge().catch(fail)], '-', ...s.map((c) => ['folder-open', t('open') + ' · ' + fullName(c), () => go('#/c/' + c.id)])];
       return card;
@@ -470,7 +482,9 @@ function build(root, view, key) {
   function cardItems(c) {
     const run = (p) => Promise.resolve(p).catch(fail);
     if (c.deleted) return [['rotate-ccw', t('restore'), () => run(restore([c.id]))], ['trash-2', t('delete_forever'), () => run(purge([c.id])), { danger: true }]];
-    return [['pencil', t('edit'), () => run(edit(c)), { kbd: 'Alt+Shift+E' }], [c.me ? 'x' : 'circle-user', t(c.me ? 'not_me' : 'this_is_me'), () => run(setMe(c, !c.me))], '-', ...starItems([c.id]), ...groupItems([c.id]), '-',
+    const party = partyUrl(c);
+    return [['pencil', t('edit'), () => run(edit(c)), { kbd: 'Alt+Shift+E' }], [c.me ? 'x' : 'circle-user', t(c.me ? 'not_me' : 'this_is_me'), () => run(setMe(c, !c.me))],
+      party ? ['party-popper', t('plan_party'), () => window.open(party, '_blank', 'noopener')] : null, '-', ...starItems([c.id]), ...groupItems([c.id]), '-',
       ['download', t('export'), () => run(import('./files.js').then((m) => m.exportDialog({ ids: [c.id], one: fullName(c) })))],
       ['copy', t('copy_v'), () => copyText([fullName(c), ...c.emails.map((x) => x.value), ...c.phones.map((x) => x.value)].join('\n'))],
       ['printer', t('print'), () => print()], '-', ['trash', t('delete_contact'), () => run(remove([c.id])), { danger: true, kbd: 'Delete' }]];

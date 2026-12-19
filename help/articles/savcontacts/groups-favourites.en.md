@@ -22,7 +22,7 @@ A contact can be in as many groups as you like. Groups appear in the side menu, 
 
 In any of these ways:
 
-- from the contact’s card: press [[icon:tag|Add to a group]] and tick the group;
+- from the contact’s card: press [[more]], then tick the group under **Add to a group**;
 - while editing the contact: press the group in the **Groups** section;
 - for several people at once: [select them](help:savcontacts/select-contacts), press [[icon:tag|Add to a group]] and choose the group;
 - with the right click on a contact: under **Add to a group**, press the group.

@@ -8,8 +8,8 @@ keywords: eliminare, cancellare, cestino, ripristinare, recuperare, annullare, s
 
 ## Eliminare un contatto
 
-- Apri la scheda, premi [[more]] e scegli [[delete]] (oppure il tasto [[key:Delete]]).
-- Per più contatti insieme: [selezionali](help:savcontacts/select-contacts) e premi [[delete]].
+- Apri la scheda, premi [[more]] e scegli [[to-trash]] (oppure il tasto [[key:Delete]]).
+- Per più contatti insieme: [selezionali](help:savcontacts/select-contacts) e premi [[to-trash]].
 
 In basso compare **Spostato nel cestino** con il pulsante [[undo]]: premilo subito se hai sbagliato.
 

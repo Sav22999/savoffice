@@ -22,7 +22,7 @@ Un contatto può stare in quanti gruppi vuoi. I gruppi compaiono nel menu latera
 
 In uno di questi modi:
 
-- dalla scheda del contatto: premi [[icon:tag|Aggiungi a un gruppo]] e spunta il gruppo;
+- dalla scheda del contatto: premi [[more]] e spunta il gruppo sotto **Aggiungi a un gruppo**;
 - mentre modifichi il contatto: premi il gruppo nella sezione **Gruppi**;
 - per più persone insieme: [selezionale](help:savcontacts/select-contacts), premi [[icon:tag|Aggiungi a un gruppo]] e scegli il gruppo;
 - col clic destro su un contatto: sotto **Aggiungi a un gruppo**, premi il gruppo.

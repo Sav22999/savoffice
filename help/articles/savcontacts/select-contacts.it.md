@@ -23,14 +23,14 @@ Sul telefono premi [[more]] in alto a destra dell’elenco e scegli [[select-all
 
 Quando hai scelto dei contatti, al posto del titolo compare **N selezionati** con questi pulsanti:
 
-[[bar:clear-selection,|,merge,star,icon:tag,export,delete]]
+[[bar:clear-selection,|,merge,star,icon:tag,export,to-trash]]
 
 - [[clear-selection]]: chiude la selezione (anche [[key:Esc]]).
 - [[merge]]: se ne hai scelti almeno due, li unisce in un solo contatto (vedi [Trovare e unire i doppioni](help:savcontacts/duplicates)).
 - [[star]]: li aggiunge tutti ai preferiti.
 - [[icon:tag|Aggiungi a un gruppo]]: li mette in un gruppo, o in uno nuovo con **Nuovo gruppo…**. Dentro un gruppo c’è anche [[icon:tag|Togli da questo gruppo]].
 - [[export]]: scarica solo quelli scelti (vedi [Esportare e stampare i contatti](help:savcontacts/export-print)).
-- [[delete]]: li sposta nel [cestino](help:savcontacts/trash) (anche [[key:Delete]]).
+- [[to-trash]]: li sposta nel [cestino](help:savcontacts/trash) (anche [[key:Delete]]).
 
 Le stesse azioni sono nel clic destro (o nella pressione prolungata) su uno dei contatti scelti o sullo spazio vuoto dell’elenco.
 

@@ -20,7 +20,6 @@ keywords: interfaccia, menu, barra, schermata, elenco, clic destro, pressione pr
 - [[new]]: apre un menu con **Nuovo contatto**, **Nuovo gruppo** e **Importa un file**.
 - **I luoghi**: [[icon:contact|Contatti]] (tutti), [[icon:star|Preferiti]], [[icon:cake|Compleanni]] (con il numero dei compleanni in arrivo), [[icon:merge|Duplicati]] e [[trash]].
 - **Gruppi**: i tuoi gruppi, ognuno con il suo colore e il numero di persone. Il [[icon:plus|Nuovo gruppo]] accanto al titolo ne crea uno.
-- In fondo, quanti contatti hai in tutto.
 
 Puoi scegliere quali luoghi restano fissati nel menu e in che ordine; gli altri vanno in **Altre sezioni**, in fondo. **Contatti** resta sempre fissato. Vedi [Le sezioni della home](help:savoffice/home-sections).
 
@@ -46,8 +45,8 @@ Il **clic destro** (sul telefono, una **pressione prolungata**) apre un menu con
 
 | Dove | Cosa trovi |
 |---|---|
-| Un contatto dell’elenco | Apri, Apri in una nuova scheda, Modifica, Scrivi un’email, Chiama, Sono io, i preferiti, i gruppi, Unisci (se ne hai scelti più di uno), Esporta, Elimina |
-| La scheda aperta | Modifica, Sono io, i preferiti, i gruppi, Esporta, Copia, Stampa, Elimina |
+| Un contatto dell’elenco | Apri, Apri in una nuova scheda, Modifica, Scrivi un’email, Chiama, Sono io, i preferiti, i gruppi, Unisci (se ne hai scelti più di uno), Esporta, Sposta nel cestino |
+| La scheda aperta | Modifica, Sono io, Organizza una festa in SavInvites (con un compleanno), i preferiti, i gruppi, Esporta, Copia, Stampa, Sposta nel cestino |
 | Un campo della scheda (email, telefono, indirizzo…) | Copia, e secondo il campo Scrivi un’email, Scrivi con SavMail, Chiama, Apri il collegamento, Apri la mappa |
 | Lo spazio vuoto dell’elenco | Nuovo contatto, Seleziona tutti, Importa un file, Esporta, l’ordine |
 | Un luogo o un gruppo del menu laterale | Apri, Apri in una nuova scheda; per un gruppo Rinomina, Esporta, Elimina il gruppo; per il Cestino Svuota il cestino |

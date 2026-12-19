@@ -20,7 +20,6 @@ keywords: interface, menu, bar, screen, list, right click, long press, phone, to
 - [[new]]: opens a menu with **New contact**, **New group** and **Import a file**.
 - **The places**: [[icon:contact|Contacts]] (all of them), [[icon:star|Starred]], [[icon:cake|Birthdays]] (with the number of birthdays coming), [[icon:merge|Duplicates]] and [[trash]].
 - **Groups**: your groups, each with its colour and the number of people. The [[icon:plus|New group]] next to the title makes one.
-- At the bottom, how many contacts you have in all.
 
 You can choose which places stay pinned in the menu and in which order; the others go under **More sections**, at the end. **Contacts** is always pinned. See [Sections of the home](help:savoffice/home-sections).
 
@@ -46,8 +45,8 @@ The **right click** (on a phone, a **long press**) opens a menu with what can be
 
 | Where | What you find |
 |---|---|
-| A contact in the list | Open, Open in a new tab, Edit, Write an email, Call, This is me, Star, groups, Merge (when you chose more than one), Export, Delete |
-| The open card | Edit, This is me, Star, groups, Export, Copy, Print, Delete |
+| A contact in the list | Open, Open in a new tab, Edit, Write an email, Call, This is me, Star, groups, Merge (when you chose more than one), Export, Move to the trash |
+| The open card | Edit, This is me, Plan a party in SavInvites (with a birthday), Star, groups, Export, Copy, Print, Move to the trash |
 | A field of the card (email, phone, address…) | Copy, and depending on the field Write an email, Write with SavMail, Call, Open the link, Open the map |
 | The empty space of the list | New contact, Select all, Import a file, Export, the order |
 | A place or a group in the side menu | Open, Open in a new tab; for a group Rename, Export, Delete the group; for the Trash Empty the trash |

@@ -1,7 +1,12 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.20';
+export const VERSION = '1.3.21';
 
 export const CHANGES = [
+  {
+    v: '1.3.21', date: '2026-12-19', items: [
+      ['Move to the trash as in the rest of SavOffice, dates in British English, Plan a party in SavInvites always in sight under the birthday (and in ⋮), groups in the card\'s ⋮, What\'s new in cards, standard field labels, one solid button on Duplicates', 'Sposta nel cestino come nel resto di SavOffice, Organizza una festa in SavInvites sempre visibile sotto il compleanno (e nel ⋮), gruppi nel ⋮ della scheda, Novità in schede, etichette dei campi standard, un solo pulsante pieno nei Duplicati'],
+    ],
+  },
   {
     v: '1.3.20', date: '2026-12-19', items: [
       ['No more Back to the home buttons: the logo takes you there', 'Niente più pulsanti Torna alla home: ci porta il logo'],

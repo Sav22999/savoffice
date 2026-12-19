@@ -8,16 +8,15 @@ keywords: scheda, contatto, dettagli, chiamare, email, mappa, copiare, stampare
 
 Premi un contatto nell’elenco e la sua scheda si apre in una finestra al centro (sul telefono, un foglio dal basso).
 
-![La scheda di un contatto](shot:savcontacts/d2.jpg "In alto la stella, i gruppi, Modifica e Altro; sotto, i pulsanti per scrivere e chiamare")
+![La scheda di un contatto](shot:savcontacts/d2.jpg "In alto la stella, Modifica e Altro; sotto, i pulsanti per scrivere e chiamare")
 
 ## La barra della scheda
 
-[[bar:star,icon:tag,*edit,more,close]]
+[[bar:star,*edit,more,close]]
 
 - [[star]]: mette o toglie il contatto dai **Preferiti** ([[key:Alt+Shift+S]]).
-- [[icon:tag|Aggiungi a un gruppo]]: spunta i gruppi in cui metterlo, o premi **Nuovo gruppo…**.
 - [[edit]]: apre **Modifica il contatto** ([[key:Alt+Shift+E]]). Vedi [Aggiungere e modificare un contatto](help:savcontacts/add-contact).
-- [[more]]: [[export]], [[copy]] (nome, email e telefoni come testo), [[print]], **Sono io** e [[delete]].
+- [[more]]: **Aggiungi a un gruppo** (spunta i gruppi in cui metterlo, o premi **Nuovo gruppo…**), [[icon:party-popper|Organizza una festa in SavInvites]] se ha un compleanno, **Sono io**, [[export]], [[copy]] (nome, email e telefoni come testo), [[print]] e [[to-trash]].
 - [[close]]: torna all’elenco (anche [[key:Esc]]).
 
 Con [[key:Up]] e [[key:Down]] passi al contatto precedente o successivo senza chiudere la scheda.

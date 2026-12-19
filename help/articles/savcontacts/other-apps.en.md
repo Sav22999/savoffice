@@ -3,7 +3,7 @@ title: SavContacts and the other SavOffice apps
 summary: SavMail suggests your contacts, SavCalendar shows their birthdays, SavPhotos recognises them in your photos.
 category: features
 order: 20
-keywords: savmail, savcalendar, savphotos, savdrive, recipients, suggestions, birthdays in the calendar, this is me
+keywords: savmail, savinvites, party, savcalendar, savphotos, savdrive, recipients, suggestions, birthdays in the calendar, this is me
 ---
 
 There is one address book for the whole of SavOffice: with the same account, the other apps find your contacts without you having to copy them.
@@ -15,6 +15,10 @@ There is one address book for the whole of SavOffice: with the same account, the
 - On someone’s birthday, **Send your wishes** opens SavMail with the subject already written (see [Birthdays](help:savcontacts/birthdays)).
 
 ![The card of a contact](img:savcontacts/contact-card "The card of a contact, with Write with SavMail next to Email and Call")
+
+## SavInvites
+
+Under a contact’s birthday, [[icon:party-popper|Plan a party in SavInvites]] opens SavInvites with a birthday party on that day, ready to fill in (see [Birthdays](help:savcontacts/birthdays)).
 
 ## SavCalendar
 

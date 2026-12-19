@@ -31,6 +31,10 @@ Chiudi il riquadro con la [[icon:x|×]]: per oggi non torna.
 
 ![L’avviso dei compleanni](img:savcontacts/birthday-notice "Il riquadro dei compleanni in cima ai contatti, con Fai gli auguri")
 
+## Organizzare una festa
+
+Sotto il compleanno, nella scheda del contatto, [[icon:party-popper|Organizza una festa in SavInvites]] apre SavInvites in una nuova scheda con una festa di compleanno per il prossimo compleanno, con il nome già scritto: controllala e manda gli inviti. Lo stesso c’è nel menu [[more]] della scheda e nel suo clic destro.
+
 ## Quando avvisarti
 
 In [[menu:Impostazioni > Contatti]]:

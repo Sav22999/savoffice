@@ -8,8 +8,8 @@ keywords: delete, remove, trash, bin, restore, recover, undo, empty
 
 ## Delete a contact
 
-- Open the card, press [[more]] and choose [[delete]] (or the [[key:Delete]] key).
-- For several contacts at once: [select them](help:savcontacts/select-contacts) and press [[delete]].
+- Open the card, press [[more]] and choose [[to-trash]] (or the [[key:Delete]] key).
+- For several contacts at once: [select them](help:savcontacts/select-contacts) and press [[to-trash]].
 
 **Moved to the trash** appears at the bottom with an [[undo]] button: press it straight away if it was a mistake.
 

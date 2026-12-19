@@ -31,6 +31,10 @@ Close the box with the [[icon:x|×]]: it does not come back today.
 
 ![The birthday notice](img:savcontacts/birthday-notice "The birthday box at the top of the contacts, with Send your wishes")
 
+## Plan a party
+
+Under the birthday on a contact’s card, [[icon:party-popper|Plan a party in SavInvites]] opens SavInvites in a new tab with a birthday party on the next birthday, its name already written: check it and send the invitations. The same is in the card’s [[more]] menu and in its right click.
+
 ## When to tell you
 
 In [[menu:Settings > Contacts]]:

@@ -1,6 +1,6 @@
 /** A contact as people read it: its name in the chosen order, the key of its letter, its avatar, its labels, its next birthday. */
 import { h, hue } from './ui.js';
-import { getLang, has, t } from './i18n.js';
+import { has, locale, t } from './i18n.js';
 import { S, photoUrl } from './store.js';
 import { prefs } from './account.js';
 
@@ -84,7 +84,7 @@ export const birthdayText = (c) => {
   if (!b) return '';
   const m = +b.slice(-5, -3), d = +b.slice(-2);
   const date = new Date(b[0] === '-' ? 2000 : +b.slice(0, 4), m - 1, d);
-  return date.toLocaleDateString(getLang(), b[0] === '-' ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
+  return date.toLocaleDateString(locale(), b[0] === '-' ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
 };
 /** How many days before a birthday the home tells about it (the settings; 7 unless changed), or -1 when it never does */
 export const soonDays = () => { const v = prefs().bdays; return Number.isInteger(v) && v >= 1 && v <= 60 ? v : v === -1 || v === 0 ? -1 : 7; };

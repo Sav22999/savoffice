@@ -3,7 +3,7 @@ title: SavContacts e le altre app di SavOffice
 summary: SavMail suggerisce i tuoi contatti, SavCalendar mostra i loro compleanni, SavPhotos li riconosce nelle foto.
 category: features
 order: 20
-keywords: savmail, savcalendar, savphotos, savdrive, destinatari, suggerimenti, compleanni nel calendario, sono io
+keywords: savmail, savinvites, festa, savcalendar, savphotos, savdrive, destinatari, suggerimenti, compleanni nel calendario, sono io
 ---
 
 La rubrica è una sola per tutto SavOffice: con lo stesso account, le altre app trovano i tuoi contatti senza che tu debba copiarli.
@@ -15,6 +15,10 @@ La rubrica è una sola per tutto SavOffice: con lo stesso account, le altre app 
 - Il giorno di un compleanno, **Fai gli auguri** apre SavMail con l’oggetto già scritto (vedi [Compleanni](help:savcontacts/birthdays)).
 
 ![La scheda di un contatto](img:savcontacts/contact-card "La scheda di un contatto, con Scrivi con SavMail accanto a Email e Chiama")
+
+## SavInvites
+
+Sotto il compleanno di un contatto, [[icon:party-popper|Organizza una festa in SavInvites]] apre SavInvites con una festa di compleanno in quel giorno, pronta da completare (vedi [Compleanni](help:savcontacts/birthdays)).
 
 ## SavCalendar
 
