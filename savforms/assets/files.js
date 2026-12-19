@@ -26,14 +26,26 @@ export function download(blob, name) {
 }
 const bad = (code) => Object.assign(new Error(code), { code });
 
-export async function saveSavfor(id, withAnswers) {
-  try {
-    const { form: f } = await api('forms.export', undefined, { id, answers: withAnswers ? 1 : '' });
-    const json = { format: 'savfor', version: 1, app: 'SavForms', exported: new Date().toISOString(), title: f.title, descr: f.descr, tz: f.tz, theme: f.theme, settings: f.settings, items: f.items, opens: f.opens, closes: f.closes };
-    if (withAnswers) json.answers = f.answers || [];
-    download(await zip([['mimetype', SAVFOR, { store: true }], ['form.json', JSON.stringify(json)]], SAVFOR), fileName(f.title, 'savfor'));
-  } catch (e) { fail(e); }
+/** The .savfor of a form as a file: {blob, name}, with its answers when asked. */
+export async function makeSavfor(id, withAnswers) {
+  const { form: f } = await api('forms.export', undefined, { id, answers: withAnswers ? 1 : '' });
+  const json = { format: 'savfor', version: 1, app: 'SavForms', exported: new Date().toISOString(), title: f.title, descr: f.descr, tz: f.tz, theme: f.theme, settings: f.settings, items: f.items, opens: f.opens, closes: f.closes };
+  if (withAnswers) json.answers = f.answers || [];
+  return { blob: await zip([['mimetype', SAVFOR, { store: true }], ['form.json', JSON.stringify(json)]], SAVFOR), name: fileName(f.title, 'savfor') };
 }
+export async function saveSavfor(id, withAnswers) {
+  try { const x = await makeSavfor(id, withAnswers); download(x.blob, x.name); } catch (e) { fail(e); }
+}
+
+/**
+ * The forms opened from a file that carried answers, taken in with them (in this browser): their file in SavDrive keeps
+ * the answers, so a save back into it never leaves them out. Any other form goes into SavDrive as its «Download .savfor».
+ */
+const WITH = 'savforms-file-answers';
+const withAnswers = () => { try { return JSON.parse(localStorage.getItem(WITH) || '[]') || []; } catch { return []; } };
+const keepAnswers = (id) => { try { localStorage.setItem(WITH, JSON.stringify([id, ...withAnswers().filter((x) => x !== id)].slice(0, 200))); } catch { /* private mode */ } };
+/** The file of a form for SavDrive (SavOffice.exporter). */
+export const makeFile = (id) => makeSavfor(id, withAnswers().includes(id));
 
 /** A .savfor read from a file: its form.json, checked a little (the server cleans everything again). */
 async function readSavfor(file) {
@@ -54,9 +66,11 @@ export async function openFile(file) {
     if (json.answers?.length) withAnswers = await confirm(t('open_file'), t('file_has_answers', { n: json.answers.length }), t('with_answers'), false);
     const r = await api('forms.import', { form: json, withAnswers, tz: LOCAL_TZ });
     keep(r.form);
+    if (withAnswers) keepAnswers(r.form.id);
     toast(r.answers ? t('opened_with_answers', { n: r.answers }) : t('file_opened'), 'success');
+    // the form this file became: a file of SavDrive is linked to it when the editor opens (editor.js: SavOffice.exporter)
+    S.fromFile = { id: r.form.id, file };
     go('#/e/' + r.form.id);
-    window.SavOffice?.driveOpened?.(r.form.id, '#/e/' + r.form.id); // a file of SavDrive opened again: this form, not another
   } catch (e) { fail(e); }
 }
 

@@ -7,7 +7,6 @@ import { btn, colorPop, confirm, copyText, dialog, drop, dropBtn, empty, fail, h
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { getLang, t } from './i18n.js';
 import { S, api, drop as dropForm, formLink, keep } from './store.js';
-import { appsButton } from './office.js';
 import { commands, go, prefs, setPrefs, userMenu } from './account.js';
 import { CHOICE, KINDS, OTHER, STATIC, kindIcon, kindName, newItem, uid } from './models.js';
 import { control, reqMark } from './inputs.js';
@@ -112,7 +111,9 @@ export async function editorScreen(root, id, tab = 'questions') {
   const BARS = window.SavOffice?.bars;
   const barPick = () => (BARS ? BARS.pick(prefs().bars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF);
   const fixedL = [iconBtn('arrow-left', t('back_forms'), () => go('#/')), h('img.elogo', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }), h('div.etitlebox', title, h('div.emeta', badge, status))];
-  const fixedR = [dropBtn('ellipsis-vertical', t('more'), () => [...moreList(), ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : [])], { caret: false, placement: 'bottom-end' }), appsButton(), userMenu()];
+  // «Save a copy in SavDrive» (SavOffice.driveItem) in ⋮ only: ⌘J has it from SavOffice (driveCommands), so not in moreList
+  const driveItem = () => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run]] : []; };
+  const fixedR = [dropBtn('ellipsis-vertical', t('more'), () => { const l = moreList(); return [...l.slice(0, 2), ...driveItem(), ...l.slice(2), ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : [])]; }, { caret: false, placement: 'bottom-end' }), userMenu()]; // userMenu() carries the apps of SavOffice (and the cloud of SavDrive)
   const bar = h('header.etop');
   const layoutTitle = () => put(bar, fixedL, (BARS ? BARS.layout(barPick()) : TITLE_DEF).map((k) => (k === '|' ? h('span.esep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('div.spacer') : T2[k])), fixedR);
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice. */
@@ -414,5 +415,12 @@ export async function editorScreen(root, id, tab = 'questions') {
 
   show(tab);
   addEventListener('keydown', onSaveKey);
-  return () => { gone = true; removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); flush(); };
+  // SavDrive: the form open is the document of SavOffice.exporter: «Save a copy in SavDrive» (⋮ and ⌘J), and a form made
+  // from a file of SavDrive goes back into it on its own (the cloud next to the grid of the apps). make: its «Download
+  // .savfor», once what was just changed is saved (files.js: makeFile)
+  // back: a form taken in from a file before (it did not go back into it then) goes back into it from now on
+  window.SavOffice?.exporter?.({ key: F.id, back: true, file: S.fromFile?.id === F.id ? S.fromFile.file : null, make: async () => { await flush(); return (await import('./files.js')).makeFile(F.id); } });
+  S.driveForm = F.id;
+  // closed: no document for SavDrive, unless another editor already said its own
+  return () => { gone = true; removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); flush(); if (S.driveForm === F.id) { S.driveForm = null; window.SavOffice?.exporter?.(null); } };
 }
