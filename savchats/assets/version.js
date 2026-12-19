@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.2';
+export const VERSION = '0.1.3';
 
 export const CHANGES = [
+  {
+    v: '0.1.3', date: '2026-12-19', items: [
+      ['The icon has a lighter upper half, so the two pieces of the S stand apart as in the other apps; the links of the privacy notice and the terms in dark mode are blue as the app, not pink', 'L’icona ha la metà alta più chiara, così i due pezzi della S si distinguono come nelle altre app; i link dell’informativa e dei termini in modalità scura sono blu come l’app, non rosa'],
+    ],
+  },
   {
     v: '0.1.2', date: '2026-12-19', items: [
       ['The screens follow the other apps of SavOffice: the home with the side menu and the list as the page, a contact in a window as in SavContacts, and a chat open as a document in SavDocuments, with the chats in a panel on the left that can be closed and the panels on the right: Info, Members, Photos and files, Search, Look', 'Le schermate seguono le altre app di SavOffice: la home con il menu laterale e l’elenco come pagina, un contatto in una finestra come in SavContacts, e una chat aperta come un documento in SavDocuments, con le chat in un pannello a sinistra che si può chiudere e i pannelli a destra: Info, Membri, Foto e file, Cerca, Aspetto'],
