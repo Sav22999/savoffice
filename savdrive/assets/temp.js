@@ -25,7 +25,7 @@ export function timeLeft(iso) {
   if (s < 48 * 3600) return t('temp_h', { n: Math.round(s / 3600) });
   return t('temp_days', { n: Math.round(s / 86400) });
 }
-const fullDate = (iso) => new Date(iso).toLocaleString(getLang(), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const fullDate = (iso) => new Date(iso).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 const pad = (n) => String(n).padStart(2, '0');
 const localInput = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 

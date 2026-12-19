@@ -70,7 +70,7 @@ export function settingsScreen(root, want = '') {
     const box = h('div.osec', h('h2', t('dav_title')), h('p.muted', t('dav_text')), h('sav-skeleton', { style: 'width:100%;height:9rem' }));
     const desk = window.SavOfficeDesktop?.finder;
     let info = null;
-    const when = (iso) => (iso ? new Date(iso).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' }) : t('dav_never'));
+    const when = (iso) => (iso ? new Date(iso).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' }) : t('dav_never'));
     const device = () => (/Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'Windows' : /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone / iPad' : /Android/.test(navigator.userAgent) ? 'Android' : 'Linux');
     const newKey = async (name) => { const r = await api('dav.create', { name }); info.keys.push(r.item); return r.key; };
     const showKey = (key) => dialog({ title: t('dav_key_title'), width: '30rem', body: h('div.form', h('p', t('dav_key_text')),

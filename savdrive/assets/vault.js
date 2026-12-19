@@ -180,7 +180,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
 
   // ---------------------------------------------------------------- locked: the PIN, every time the Vault is opened
 
-  const longDate = (iso) => new Date(iso).toLocaleString(getLang(), { dateStyle: 'long', timeStyle: 'short' });
+  const longDate = (iso) => new Date(iso).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { dateStyle: 'long', timeStyle: 'short' });
   /** A reset under way (PIN and recovery password lost): when it deletes everything, and the way to stop it. */
   function resetAlert() {
     if (!st.reset) return null;
@@ -425,7 +425,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
         iconBtn('download', t('download'), () => (chosen.length === 1 && chosen[0].kind === 'file' ? download(chosen[0]) : downloadZip(chosen, (pathOf(folder).pop()?.name || t('vault')) + '.zip'))),
         iconBtn('folder-input', t('move'), () => moveDialog([...sel])), iconBtn('trash-2', t('delete_forever'), () => destroy([...sel]))));
     } else {
-      const until = V.rememberUntil ? new Date(V.rememberUntil).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit' }) : '';
+      const until = V.rememberUntil ? new Date(V.rememberUntil).toLocaleTimeString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { hour: '2-digit', minute: '2-digit' }) : '';
       put(head, title(), h('span.grow'), until ? h('sav-badge.vuntil', { variant: 'neutral', appearance: 'soft', pill: true, title: t('vault_until_t') }, icon('clock'), t('vault_until', { time: until })) : null, dropSort(), segmented(t('view'), view(), [['grid', 'grid', t('v_grid')], ['list', 'list', t('v_list')]], (v) => { setPrefs({ view: v }).catch(() => {}); draw(); }),
         iconBtn('lock', t('vault_lock'), () => { lockNow(); toast(t('vault_locked_now'), 'neutral'); }), dropBtn('settings', t('vault_settings'), settingsItems, { caret: false, placement: 'bottom-end' }));
     }

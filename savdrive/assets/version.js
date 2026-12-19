@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.61';
+export const VERSION = '1.2.62';
 
 export const CHANGES = [
+  {
+    v: '1.2.62', date: '2026-12-19', items: [
+      ['Search results no longer mark My drive, and emptying the search goes back to the place; Shared / By link in short on phones; Done outline in Share; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'I risultati della ricerca non segnano più Il mio drive e svuotare la ricerca torna al posto; Condivisi / Con link in breve sul telefono; Fatto a contorno in Condividi; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.2.61', date: '2026-12-19', items: [
       ['The menu of a file grouped as in the other apps (open, share, change, other apps, download, trash); the selection bar with a ⋮; covers to the edge of the cards; Starred everywhere; no duplicate buttons in the preview or on Temporary', 'Il menu di un file raggruppato come nelle altre app (apri, condividi, modifica, altre app, scarica, cestino); la barra della selezione con un ⋮; copertine fino al bordo delle schede; Preferiti ovunque; niente pulsanti doppi nell\'anteprima e in Temporanei'],

@@ -547,7 +547,8 @@ export async function home(root, a, b, c) {
   // --- header
   const search = h('sav-input.hsearch', { type: 'search', placeholder: t('search_drive'), value: q, clearable: true, pill: true, 'aria-label': t('search_drive') }, icon('search', { slot: 'prefix' }));
   let to;
-  search.addEventListener('input', () => { clearTimeout(to); to = setTimeout(() => { const v = search.value.trim(); if (where === 'vault') { if (v) go('#/search/' + encodeURIComponent(v)); return; } if (v) history.replaceState(null, '', '#/search/' + encodeURIComponent(v)); else if (where === 'search') history.replaceState(null, '', '#/'); load(v); }, 300); });
+  const pageHash = where === 'search' ? '#/' : location.hash || '#/'; // the address of the place, back once the search is emptied
+  search.addEventListener('input', () => { clearTimeout(to); to = setTimeout(() => { const v = search.value.trim(); if (where === 'vault') { if (v) go('#/search/' + encodeURIComponent(v)); return; } if (v) history.replaceState(null, '', '#/search/' + encodeURIComponent(v)); else if (location.hash.startsWith('#/search/')) history.replaceState(null, '', pageHash); load(v); }, 300); });
   search.addEventListener('keydown', (e) => { if (e.key === 'Escape') { search.value = ''; go('#/'); } });
 
   // --- side menu
@@ -585,7 +586,7 @@ export async function home(root, a, b, c) {
     if (!window.SavOffice?.bottomNav) return null;
     const b = HOME ? HOME.bar('savdrive', PLACES()) : { defs: PLACES(), max: 5 };
     return window.SavOffice.bottomNav({ label: t('places'), current: placeOf(), max: b.max,
-      items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: placeHref(d.id) })),
+      items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, href: placeHref(d.id) })),
       more: [['settings', t('settings'), () => go('#/settings')]] });
   };
   let bnav = bottom();
@@ -862,8 +863,10 @@ export async function home(root, a, b, c) {
       if (!alive) return;
       viewer?.fresh(data.items); // renamed, starred, shared… from the preview: it shows the same things as the page
       if (typeof data.office !== 'string') setSpace(data.used, data.quota, data.parts, data.sub);
-      // inside somebody else's folder the place is "Shared with me"
-      if (!VIEWS[where] && where !== 'search') { nav.querySelectorAll('sav-menu-item').forEach((m) => m.toggleAttribute('current', m.getAttribute('value') === (data.sharedRoot ? 'withme' : 'root'))); bcurrent(data.sharedRoot ? 'withme' : 'root'); }
+      // the place marked in the side menu and the bar: none for the results of a search (typed here too: the page stays, the
+      // address changes), which are of the whole drive; inside somebody else's folder the place is "Shared with me"
+      const mark = qq || where === 'search' ? null : VIEWS[where] || where === 'vault' ? where : data.sharedRoot ? 'withme' : 'root';
+      nav.querySelectorAll('sav-menu-item').forEach((m) => m.toggleAttribute('current', !!mark && m.getAttribute('value') === mark)); bcurrent(mark);
       for (const id of [...sel]) if (!data.items.some((x) => x.id === id)) sel.delete(id);
       draw();
     } catch (e) {
@@ -999,7 +1002,7 @@ export async function home(root, a, b, c) {
     const n = ++infoTurn;
     try { const c = await infoContent(); if (n === infoTurn) put(ipanel, c); } catch (e) { if (n === infoTurn) put(ipanel, h('p.muted', errText(e))); }
   }
-  const dt = (iso) => (iso ? new Date(iso).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+  const dt = (iso) => (iso ? new Date(iso).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' }) : '—');
   /** What the panel shows: the chosen item, the chosen items together, the folder that is open, or the place. */
   async function infoContent() {
     const row = (label, ...v) => (v.filter((x) => x !== null && x !== undefined && x !== '').length ? h('div.irow', h('dt', label), h('dd', v)) : null);
@@ -1021,7 +1024,7 @@ export async function home(root, a, b, c) {
     const k = kindOf(x), app = x.app || appOf(x.name), e = ext(x.name);
     const place = [h('a', { href: x.mine ? '#/' : '#/withme' }, x.mine ? t('my_drive') : t('withme')), ...(x.path || []).flatMap((p) => [' › ', h('a', { href: '#/f/' + p.id }, p.name)])];
     // the place: its name (found on the server, without other sites) and the map of SavPhotos (drawn by SavOffice itself)
-    const num = (v, d) => Number(v).toLocaleString(getLang(), { maximumFractionDigits: d });
+    const num = (v, d) => Number(v).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { maximumFractionDigits: d });
     const placeName = [img.place, img.region, img.countryName ? img.countryName[getLang() === 'it' ? 1 : 0] : img.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', ');
     const map = img.lat !== undefined ? h('span.iplace', placeName ? h('span', placeName) : null, h('small', `${num(img.lat, 5)}, ${num(img.lon, 5)}` + (img.alt !== undefined ? ` · ${num(img.alt, 0)} m` : '')), h('a', { href: `../savphotos/#/places/${img.lat},${img.lon}` }, t('info_map'))) : null;
     const expo = [img.f ? `ƒ/${num(img.f, 1)}` : '', img.exposure ? `${img.exposure} s` : '', img.iso ? `ISO ${img.iso}` : '', img.focal ? `${num(img.focal, 1)} mm` : ''].filter(Boolean).join(' · ');
@@ -1045,7 +1048,7 @@ export async function home(root, a, b, c) {
         x.mine && x.peopleUp ? row(t('info_shared_up'), x.peopleUp === 1 ? t('shared_1') : t('shared_n', { n: x.peopleUp })) : null, // reached from a folder above
         x.shared ? row(t('info_link'), t(x.linkEnded ? 'info_link_ended' : 'info_link_on')) : null,
         img.width ? row(t('info_dims'), `${img.width} × ${img.height} px`) : null,
-        img.taken ? row(t('info_taken'), new Date(img.taken.replace(' ', 'T')).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' })) : null,
+        img.taken ? row(t('info_taken'), new Date(img.taken.replace(' ', 'T')).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' })) : null,
         img.camera ? row(t('info_camera'), img.camera) : null,
         img.lens ? row(t('info_lens'), img.lens) : null,
         expo ? row(t('info_exposure'), expo + (img.flash ? ' · ' + t('info_flash') : '')) : null,
@@ -1654,7 +1657,7 @@ export async function home(root, a, b, c) {
       put(box, h('p.muted.small', t(x.kind === 'folder' ? 'people_folder_t' : 'people_file_t')), form.el,
         rows.length ? h('div.plist2', rows) : h('p.muted', t('people_none')), L.help());
     };
-    dialog({ title: L.title(x.name, x.people || x.peopleUp ? 1 : 0), width: '38rem', body: box, actions: [{ label: t('done'), primary: true }] });
+    dialog({ title: L.title(x.name, x.people || x.peopleUp ? 1 : 0), width: '38rem', body: box, actions: [{ label: t('done') }] }); // «Done» outline: «Share» is the one solid
     put(box, h('sav-spinner'));
     api('people.get', undefined, { id: x.id }).then((r) => drawPeople(r.people)).catch(fail);
   }
@@ -1757,7 +1760,7 @@ export async function home(root, a, b, c) {
       desc.addEventListener('change', () => save(true));
       if (locked) for (const el of [seg, at, desc, show.name, show.desc, show.size, show.type, show.time, untilOn, untilAt]) el.setAttribute('disabled', '');
       // a moment that can be ahead (when() only says how long ago): the day and the time, written out
-      const at2 = (iso) => new Date(iso).toLocaleString(document.documentElement.lang || undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const at2 = (iso) => new Date(iso).toLocaleString((document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       // the buttons and the state under the settings, drawn again after each save
       const footBox = h('div.shfoot');
       const foot = (justSaved) => {

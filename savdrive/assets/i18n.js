@@ -212,7 +212,7 @@ const T = {
   lv_none: ['No access', 'Nessun accesso'],
   no_withme_t: ['Files and folders other people share with you appear here.', 'Qui compaiono i file e le cartelle che altre persone condividono con te.'],
   no_withme: ['Nothing shared with you yet', 'Ancora niente condiviso con te'],
-  withme: ['Shared with me', 'Condivisi con me'],
+  withme: ['Shared with me', 'Condivisi con me'], withme_s: ['Shared', 'Condivisi'], shared_s: ['By link', 'Con link'],
   space_apps: ['Space used by each app', 'Spazio usato da ogni app'],
   space_in_drive: ['The files of {app} in SavDrive (its folder in My drive): already counted in SavDrive', 'I file di {app} in SavDrive (la sua cartella in Il mio drive): già contati in SavDrive'],
   select_all: ['Select all', 'Seleziona tutto'],
@@ -835,5 +835,5 @@ export function when(iso) {
   if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
   if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
   if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString((lang === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }

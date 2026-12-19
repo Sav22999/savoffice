@@ -270,7 +270,7 @@ export function vaultUi(ui, { lang, email }) {
     const err = errBox(), body = h('div');
     const doing = (run) => async () => { err.say(''); try { await run(); } catch (e) { if (e.code !== 'key_cancelled') err.say(keyErr(e)); } await draw(); };
     const row = (p) => h('div', { style: 'display:flex;align-items:center;gap:.8rem;padding:.7rem 0;border-bottom:1px solid var(--sav-color-border)' }, h('sav-icon', { name: 'fingerprint' }),
-      h('div', { style: 'flex:1;min-width:0' }, h('b', { style: 'display:block;overflow-wrap:anywhere' }, p.name), small(t('k_made', { date: new Date(p.created).toLocaleDateString(lang(), { day: 'numeric', month: 'long', year: 'numeric' }) }))),
+      h('div', { style: 'flex:1;min-width:0' }, h('b', { style: 'display:block;overflow-wrap:anywhere' }, p.name), small(t('k_made', { date: new Date(p.created).toLocaleDateString((lang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' }) }))),
       btn(t('k_remove'), { size: 'sm', appearance: 'ghost', variant: 'danger', onclick: doing(async () => { list = await proven(mk, () => removePasskey(p)); toast(t('k_removed'), 'success'); }) }));
     async function draw() {
       if (android) {

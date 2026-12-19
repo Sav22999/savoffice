@@ -196,5 +196,5 @@ export function waiting(root) {
 /** The places of the side menu, in their own order: which are pinned and in which order is chosen in Settings → Home
  *  (SavOffice.home, ../../assets/savoffice/savoffice.js); the others are under «More sections». */
 export const PLACES = () => [['root', 'hard-drive', t('my_drive')], ['recent', 'clock', t('recent')], ['starred', 'star', t('starred')], ['withme', 'users', t('withme')], ['shared', 'link', t('shared')], ['temp', 'timer', t('temp')], ['vault', 'lock', t('vault')], ['trash', 'trash', t('trash')]]
-  .map(([id, icon, label]) => ({ id, icon, label, keep: id === 'root' || null }));
+  .map(([id, icon, label]) => ({ id, icon, label, short: id === 'withme' || id === 'shared' ? t(id + '_s') : null, keep: id === 'root' || null }));
 export const placeHref = (id) => (id === 'root' ? '#/' : '#/' + id);

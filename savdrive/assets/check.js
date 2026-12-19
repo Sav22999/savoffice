@@ -20,7 +20,7 @@ const MAX_SHOWN = 1000;
 export function lastCheckText() {
   const c = prefs().lastCheck;
   if (!c?.at) return t('chk_never');
-  const when = new Date(c.at).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' }) + (c.deep ? ' (' + t('chk_deep').toLowerCase() + ')' : '');
+  const when = new Date(c.at).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { dateStyle: 'medium', timeStyle: 'short' }) + (c.deep ? ' (' + t('chk_deep').toLowerCase() + ')' : '');
   return t(c.bad ? (c.bad === 1 ? 'chk_last_bad_1' : 'chk_last_bad') : 'chk_last_ok', { when, n: c.bad });
 }
 
@@ -30,7 +30,7 @@ export function checkDialog(onDone) {
   const d = dialog({ title: t('chk_title'), width: '40rem', cls: 'chkdlg', body: [head, list, foot], actions: [{ label: t('close') }], onclose: () => { run++; onDone?.(); } });
 
   const pace = eta({ windowMs: 60000, minMs: 5000 });
-  const fmt = (n) => n.toLocaleString(getLang());
+  const fmt = (n) => n.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'));
   function drawHead() {
     if (!state) {
       put(head, h('p', t('chk_text')),

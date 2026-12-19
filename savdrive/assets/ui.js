@@ -12,7 +12,7 @@ export function bytes(n) {
   const u = ['B', 'KB', 'MB', 'GB', 'TB'];
   let i = 0, v = +n || 0;
   while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
-  return `${v.toLocaleString(getLang(), { maximumFractionDigits: v < 10 && i ? 1 : 0 })} ${u[i]}`;
+  return `${v.toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { maximumFractionDigits: v < 10 && i ? 1 : 0 })} ${u[i]}`;
 }
 
 /** h('div.row', {onclick}, children…) */
