@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.3';
+export const VERSION = '0.1.4';
 
 export const CHANGES = [
+  {
+    v: '0.1.4', date: '2026-12-19', items: [
+      ['Right click (or long press) on a chat or a message opens the menu of SavOffice where you click, with the same entries; the menu of a message opens once with a long press', 'Clic destro (o pressione lunga) su una chat o un messaggio apre il menu di SavOffice dove fai clic, con le stesse voci; con la pressione lunga il menu di un messaggio si apre una volta sola'],
+      ['⌘J / Ctrl+J: New chat, New group, Add a contact, Invite by email, Search the chats, Lock or unlock the Vault; in a chat open, its actions (Info, Members, Photos and files, Search in this chat, Look, Attach, Pin, Mute, Archive, Export, Clear, Delete)', '⌘J / Ctrl+J: Nuova chat, Nuovo gruppo, Aggiungi un contatto, Invita per email, Cerca nelle chat, Blocca o sblocca il Vault; in una chat aperta, le sue azioni (Info, Membri, Foto e file, Cerca in questa chat, Aspetto, Allega, Fissa, Silenzia, Archivia, Esporta, Svuota, Elimina)'],
+      ['⌘F / Ctrl+F: in a chat open it searches its messages; elsewhere it goes to the search of the chats', '⌘F / Ctrl+F: in una chat aperta cerca nei suoi messaggi; altrove porta alla ricerca delle chat'],
+    ],
+  },
   {
     v: '0.1.3', date: '2026-12-19', items: [
       ['The icon has a lighter upper half, so the two pieces of the S stand apart as in the other apps; the links of the privacy notice and the terms in dark mode are blue as the app, not pink', 'L’icona ha la metà alta più chiara, così i due pezzi della S si distinguono come nelle altre app; i link dell’informativa e dei termini in modalità scura sono blu come l’app, non rosa'],

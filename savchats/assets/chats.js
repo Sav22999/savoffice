@@ -8,13 +8,13 @@
  * closed (as the outline), the messages in the middle, the panels on the right chosen on the rail (Info, Members, Photos and
  * files, Search, Look). On phones one thing at a time: the list, the chat, a panel.
  */
-import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, menuAt, mobile, put, select, toast, face, hue, copyText } from './ui.js';
+import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuAt, mobile, put, select, sharedLongPress, toast, face, hue, copyText } from './ui.js';
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
 import { contact, convName, dropConv, dropMsgs, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact } from './data.js';
 import { deleteForAll, deliver, editMsg, isAdmin, leaveGroup, react, readNow, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
-import { frame, head, titleCount } from './shell.js';
-import { go, userMenu } from './account.js';
+import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
+import { commands, go, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
 import { fetchFile, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, suiteActions, upload } from './files.js';
 
@@ -220,10 +220,47 @@ async function chatScreen(root, c, archived) {
   screen.classList.toggle('has-panel', !!tab);
 
   const conv = await convView(center, c, { head: who, ctx });
+
+  // ---- the search of the chat (⌘F / Ctrl+F): its panel Search, as the find of an editor; the field already there keeps it
+  const findField = () => panel.querySelector('sav-input[type="search"]');
+  const findInChat = () => {
+    if (tab === 'find' && findField()) { findField().focus(); findField().select?.(); return; }
+    setTab('find', true);
+    setTimeout(() => findField()?.focus?.(), 80);
+  };
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  // before the search of the screen of SavOffice (SavOffice.find, the last listener of the window), which would take the
+  // field of the chats on the left; with ⇧ or ⌥, or with a window open, the keys are not these
+  const onKey = (e) => {
+    if (e.defaultPrevented || e.altKey || e.shiftKey || !(MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey) || e.key.toLowerCase() !== 'f') return;
+    if (!screen.isConnected || document.querySelector('sav-dialog[open], sav-drawer[open]')) return;
+    // already in it: the browser's own find (and not the search of the screen of SavOffice, which would move to the chats)
+    if (tab === 'find' && findField()?.contains(document.activeElement)) { e.stopImmediatePropagation(); return; }
+    e.preventDefault();
+    findInChat();
+  };
+  addEventListener('keydown', onKey);
+
+  // ---- the search of actions (⌘J / Ctrl+J): what this chat can do (its panels and its menu), the chats, making a new one
+  const findChats = () => { if (!leftOn) toggleLeft(); setTimeout(() => { find.focus(); find.select?.(); }, 30); };
+  let told = '';
+  const reg = () => {
+    if (!screen.isConnected) return;
+    // only when something they show has changed: the search of actions, open, would be filled again under the fingers
+    const shown = [c.pinned, c.muted, c.archived, c.left, c.rev, !!S.unread.get(c.uid), convName(c)].map(String).join('|');
+    if (shown === told) return;
+    told = shown;
+    const panels = tabsOf(c).map(([k, ic]) => (k === 'find' ? [ic, t('find_chat'), findInChat, 'Mod+F', t('find_chat_t')] : [ic, t(k === 'info' ? 'chat_info' : 'tab_' + k), () => setTab(k, true)]));
+    commands([convName(c), [...panels, ctx.attach && !c.left ? ['paperclip', t('attach'), ctx.attach] : null, ...chatMenu(c).filter(Array.isArray).map(([ic, label, run]) => [ic, label, run])]],
+      [t(archived ? 'nav_archived' : 'nav_chats'), [mobile() ? null : ['search', t('search_ph'), findChats], mobile() ? null : ['panel-left', t('chat_list'), toggleLeft], vaultCommand()]],
+      newCommands());
+  };
+  reg();
   let raf = 0;
   const onChange = (e) => {
     if (!screen.isConnected) return;
     const d = e.detail;
+    if (['convs', 'unread', 'all'].includes(d)) reg();
     if (['msgs', 'convs', 'unread', 'typing', 'contacts', 'prefs', 'all'].includes(d)) { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (leftOn) drawLeft(); titleCount(); }); }
     if (['convs', 'contacts', 'all'].includes(d) && tab && tab !== 'find') drawPanel();
     if (d === 'msgs' && tab === 'media') drawPanel();
@@ -234,7 +271,7 @@ async function chatScreen(root, c, archived) {
   addEventListener('ch-lock', onLock);
   titleCount();
   return async () => {
-    removeEventListener('ch-change', onChange); removeEventListener('ch-lock', onLock);
+    removeEventListener('ch-change', onChange); removeEventListener('ch-lock', onLock); removeEventListener('keydown', onKey);
     await conv?.();
     S.open = null;
     current = null;
@@ -266,7 +303,8 @@ function chatRow(c) {
     avatar(c, 46),
     h('div.cmid', h('div.ctop', h('b.cname', convName(c)), k?.level === 3 ? icon('badge-check', { class: 'vok', title: t('level_3') }) : null, c.timer ? icon('timer', { class: 'muted', title: TIMER_LABEL(c.timer) }) : null, h('span.spacer'), m ? h('time', fmtWhen(m.at)) : null),
       h('div.cbot', line, h('span.spacer'), c.muted ? icon('bell-off', { class: 'muted' }) : null, c.pinned ? icon('pin', { class: 'muted' }) : null, n ? h('sav-badge', { variant: c.muted ? 'neutral' : 'primary', pill: true, size: 'sm' }, n > 99 ? '99+' : String(n)) : null)));
-  row.addEventListener('contextmenu', (e) => { e.preventDefault(); menuAt(e.clientX, e.clientY, chatMenu(c)); });
+  row.addEventListener('contextmenu', (e) => { e.preventDefault(); ctxAt(e.clientX, e.clientY, chatMenu(c)); });
+  row.soMenu = () => chatMenu(c); // «For the selection» in the search of actions (⌘J), once clicked
   return row;
 }
 /** What can be done with a chat (right click on the list, the menu of the chat). */
@@ -433,11 +471,13 @@ async function convView(pane, c, o = {}) {
     const reBox = re.length ? h('div.breact', Object.entries(re.reduce((a, [id, e]) => { (a[e] = a[e] || []).push(id); return a; }, {})).map(([e, ids]) => h('button.rchip', { type: 'button', class: ids.includes(S.me.id) ? 'on' : '', title: ids.map(nameOf).join(', '), onclick: () => react(c, m, ids.includes(S.me.id) ? '' : e).catch(fail) }, e, ids.length > 1 ? h('small', String(ids.length)) : null))) : null;
     const tools = m.del ? null : h('div.btools', iconBtn('heart-plus', t('react'), (bt) => reactPop(bt.button || bt, c, m), { place: 'top' }), iconBtn('reply', t('reply'), () => startReply(m), { place: 'top' }), iconBtn('ellipsis', t('more'), (bt, e) => { const r = (bt.button || bt).getBoundingClientRect(); menuAt(r.left, r.bottom, msgMenu(c, m)); }, { place: 'top' }));
     el.append(...[av, h('div.bcol', b, reBox), tools].filter(Boolean)); // (append writes a null as the text "null")
-    el.addEventListener('contextmenu', (e) => { if (e.target.closest('a')) return; e.preventDefault(); if (!m.del) menuAt(e.clientX, e.clientY, msgMenu(c, m)); });
+    el.addEventListener('contextmenu', (e) => { if (e.target.closest('a')) return; e.preventDefault(); if (!m.del) ctxAt(e.clientX, e.clientY, msgMenu(c, m)); });
+    el.soMenu = () => (m.del ? [] : msgMenu(c, m)); // «For the selection» in the search of actions (⌘J), once clicked
     el.addEventListener('dblclick', (e) => { if (!m.del && !e.target.closest('a,button,img,video,audio')) startReply(m); });
-    // a long press on phones: the menu of the message
+    // a long press on phones: the menu of the message. The shared menu (SavOffice.context) hears the long press by itself and
+    // sends it here as a right click; this timer is only for when it is not there
     let press = 0;
-    el.addEventListener('touchstart', (e) => { press = setTimeout(() => { const p = e.touches[0]; if (!m.del) menuAt(p.clientX, p.clientY, msgMenu(c, m)); }, 520); }, { passive: true });
+    el.addEventListener('touchstart', (e) => { if (sharedLongPress()) return; press = setTimeout(() => { const p = e.touches[0]; if (!m.del) ctxAt(p.clientX, p.clientY, msgMenu(c, m)); }, 520); }, { passive: true });
     for (const ev of ['touchend', 'touchmove', 'touchcancel']) el.addEventListener(ev, () => clearTimeout(press), { passive: true });
     return el;
   }
@@ -484,7 +524,7 @@ async function convView(pane, c, o = {}) {
   function msgMenu(c, m) {
     const mine = !!m.me, txt = m.text;
     return [
-      { head: h('div.rrow', REACTIONS.map((e) => h('button.remo', { type: 'button', class: m.re?.[S.me.id] === e ? 'on' : '', onclick: () => { document.querySelector('.ctxm')?.hide?.(); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); } }, e))) },
+      { head: h('div.rrow', REACTIONS.map((e) => h('button.remo', { type: 'button', class: m.re?.[S.me.id] === e ? 'on' : '', onclick: () => { document.querySelectorAll('.ctxm, .so-ctx').forEach((x) => x.hide?.()); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); } }, e))) },
       ['reply', t('reply'), () => startReply(m)],
       txt ? ['copy', t('copy'), () => copyText(txt)] : null,
       mine && m.t === 'text' && !m.del ? ['pencil', t('edit'), () => startEdit(m)] : null,
@@ -605,7 +645,7 @@ async function convView(pane, c, o = {}) {
   const tick = setInterval(() => { if (box.list.some((m) => m.exp && m.exp < now())) sweep(c).then(() => drawMsgs()).catch(() => {}); }, 15000);
   if (!mobile()) setTimeout(() => ta.focus(), 60);
   // what the panels of the screen need: the messages loaded, going to one, the viewer of a picture
-  if (o.ctx) Object.assign(o.ctx, { msgs: () => box.list.filter((m) => !m.exp || m.exp > now()), jump, viewer, hasMore: () => !!box.more, more: async () => { if (!box.more) return false; box = await loadMsgs(c.uid, true); drawMsgs(false); return true; } });
+  if (o.ctx) Object.assign(o.ctx, { attach: () => { if (!c.left) pickFiles(); }, msgs: () => box.list.filter((m) => !m.exp || m.exp > now()), jump, viewer, hasMore: () => !!box.more, more: async () => { if (!box.more) return false; box = await loadMsgs(c.uid, true); drawMsgs(false); return true; } });
   return async () => {
     removeEventListener('ch-change', onChange);
     document.removeEventListener('visibilitychange', onVis);

@@ -6,8 +6,8 @@
 import { h, icon, item, put } from './ui.js';
 import { t } from './i18n.js';
 import { S, unreadTotal } from './store.js';
-import { brand, credit, go, userMenu } from './account.js';
-import { isOpen, lock } from './vault.js';
+import { brand, commands, credit, go, userMenu } from './account.js';
+import { isOpen, lock, unlock } from './vault.js';
 
 const PLACES = [['chats', 'message-circle', 'nav_chats', '#/'], ['archived', 'archive', 'nav_archived', '#/archived'], ['contacts', 'contact', 'nav_contacts', '#/contacts']];
 /** The places of the side, in their own order: which are pinned and in which order is chosen in Settings (SavOffice.home). */
@@ -16,15 +16,24 @@ let offHome = null;
 const n99 = (n) => (n > 999 ? '999+' : String(n));
 const countOf = (k) => (k === 'chats' ? unreadTotal() : k === 'contacts' ? 0 : [...S.convs.values()].filter((c) => c.archived && S.unread.get(c.uid)).length);
 
-/** The search of the bar: it filters the list while typing (event ch-search). */
+/** The search of the bar: it filters the list while typing (event ch-search). ⌘F / Ctrl+F comes here through the search of
+ *  the screen of SavOffice (SavOffice.find in ../assets/savoffice/savoffice.js), as in every app of the suite. */
 function searchBox() {
   const s = h('sav-input', { type: 'search', placeholder: t('search_ph'), value: S.homeQ || '', clearable: true, pill: true, 'aria-label': t('search') }, icon('search', { slot: 'prefix' }));
   const set = () => { S.homeQ = String(s.value || ''); dispatchEvent(new CustomEvent('ch-search')); };
   s.addEventListener('input', set);
   s.addEventListener('sav-clear', () => { s.value = ''; set(); });
-  addEventListener('keydown', function f(e) { if (!s.isConnected) { removeEventListener('keydown', f); return; } if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f' && !document.querySelector('sav-dialog[open]')) { e.preventDefault(); s.focus(); } });
   return h('div.hsearch', s);
 }
+
+/**
+ * For the search of actions (⌘J / Ctrl+J): what the big «New» makes (the home) and the Vault (locked or opened with Alt+L),
+ * as groups of commands() of account.js. A chat open (chats.js) adds its own.
+ */
+const withContacts = (fn) => () => import('./contacts.js').then((m) => m[fn]());
+export const newCommands = () => [t('new'), [['message-circle-plus', t('new_chat'), withContacts('newChatDialog'), 'Alt+N'], ['users', t('new_group'), withContacts('newGroupDialog')],
+  ['user-plus', t('add_contact'), withContacts('addContactDialog')], ['mail', t('invite_contact'), withContacts('inviteDialog')]]];
+export const vaultCommand = () => [isOpen() ? 'lock' : 'lock-open', t('k_lock'), async () => { if (isOpen()) lock(); else if (await unlock()) go(location.hash); }, 'Alt+L'];
 
 /** The big button on top of the side. */
 export function newMenu() {
@@ -71,15 +80,21 @@ export function frame(root, active) {
     return window.SavOffice?.bottomNav?.({ label: 'SavChats', current: active, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: d.to, badge: countOf(d.id) ? n99(countOf(d.id)) : null })) }) || null;
   };
   let bar = bottom();
-  put(root, h('div.home.chhome', h('header.htop', brand(), searchBox(), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit(), bar));
-  const again = () => {
+  const sbox = searchBox();
+  put(root, h('div.home.chhome', h('header.htop', brand(), sbox, h('div.spacer'), userMenu()), h('div.hbody', side, main), credit(), bar));
+  // the search of actions (⌘J): what the home makes, the search of the bar, the Vault (asked again when it locks or opens)
+  const findHome = () => { const f = sbox.querySelector('sav-input'); f?.focus(); f?.select?.(); };
+  const reg = () => commands(newCommands(), [t('search'), [['search', t('search_ph'), findHome, 'Mod+F'], vaultCommand()]]);
+  reg();
+  const again = (vault) => {
     if (!side.isConnected) { removeEventListener('ch-change', onChange); removeEventListener('ch-lock', again); return; }
+    if (vault) reg(); // (not at every message: the search of actions, open, would be filled again under the fingers)
     for (const [k] of PLACES) { const mi = menu.querySelector(`sav-menu-item[value="${k}"]`); mi?.querySelector('sav-badge')?.remove(); const b = badge(k); if (b) mi?.append(b); }
     const nv = vaultBox(); vb.replaceWith(nv); vb = nv;
     const nb = bottom(); if (bar && nb) { bar.replaceWith(nb); bar = nb; }
     titleCount();
   };
-  const onChange = (e) => { if (['unread', 'msgs', 'convs', 'vault', 'all'].includes(e.detail)) again(); };
+  const onChange = (e) => { if (['unread', 'msgs', 'convs', 'vault', 'all'].includes(e.detail)) again(e.detail === 'vault' || e.detail === 'all'); };
   addEventListener('ch-change', onChange);
   addEventListener('ch-lock', again);
   if (offHome) offHome();

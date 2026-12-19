@@ -38,7 +38,7 @@ export function userMenu() {
 /** The keys of the app, as in the other apps: in the menu of the account and with ⌘? / Ctrl+?. */
 export function showShortcuts() {
   const row = ([keys, label]) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', { style: 'gap:.3rem' }, keys.map((k) => h('sav-kbd', K(k)))));
-  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Alt+N'], t('k_new')], [['Alt+K'], t('k_contacts')], [['Alt+L'], t('k_lock')], [['Enter'], t('k_send')], [['Shift+Enter'], t('k_line')], [['↑'], t('k_edit_last')], [['Esc'], t('k_back')], [['Mod+F'], t('search')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row)))], actions: [{ label: t('close') }] });
+  dialog({ title: t('shortcuts'), width: '28rem', body: [h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', [[['Alt+N'], t('k_new')], [['Alt+K'], t('k_contacts')], [['Alt+L'], t('k_lock')], [['Enter'], t('k_send')], [['Shift+Enter'], t('k_line')], [['↑'], t('k_edit_last')], [['Esc'], t('k_back')], [['Mod+F'], t('k_find')], [['Mod+?'], t('shortcuts')], [['Mod+J'], t('actions_search')]].map(row)))], actions: [{ label: t('close') }] });
 }
 // ⌘? / Ctrl+? opens them on every page of the app, also while writing (as ⌘J), never over a dialog
 addEventListener('keydown', (e) => {
@@ -63,7 +63,7 @@ export async function signOut() {
  */
 export function commands(...groups) {
   const item = ([ic, label, to, shortcut, description]) => ({ icon: ic, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
-  const pages = S.user ? [['message-circle', t('nav_chats'), '#/'], ['archive', t('nav_archived'), '#/archived'], ['contact', t('nav_contacts'), '#/contacts'], ['qr-code', t('my_id'), () => import('./contacts.js').then((m) => m.myProfile())], ['settings', t('settings'), '#/settings'], ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
+  const pages = S.user ? [['message-circle', t('nav_chats'), '#/'], ['archive', t('nav_archived'), '#/archived'], ['contact', t('nav_contacts'), '#/contacts', 'Alt+K'], ['qr-code', t('my_id'), () => import('./contacts.js').then((m) => m.myProfile())], ['settings', t('settings'), '#/settings'], ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
     : [['', t('sign_in'), '#/signin'], ['', t('sign_up'), '#/signup'], ['sparkles', t('changelog'), '#/changelog']];
   window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavChats', items: pages.map(item) }]);
 }
