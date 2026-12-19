@@ -1,7 +1,12 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.17';
+export const VERSION = '1.0.18';
 
 export const CHANGES = [
+  {
+    v: '1.0.18', date: '2026-12-19', items: [
+      ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.0.17', date: '2026-12-19', items: [
       ['All tools opens in a window; Open a file at the top right; Download and ⋮ on each result and history row; With SavOffice in Settings; edge-to-edge tool cards', 'Tutti gli strumenti si apre in una finestra; Apri un file in alto a destra; Scarica e ⋮ su ogni risultato e riga della cronologia; Con SavOffice nelle impostazioni; schede degli strumenti senza cornice'],

@@ -20,11 +20,11 @@ function dayLabel(iso) {
   const d = new Date(iso), now = new Date(), y = new Date(now); y.setDate(now.getDate() - 1);
   if (dayOf(iso) === dayOf(now.toISOString())) return t('today');
   if (dayOf(iso) === dayOf(y.toISOString())) return t('yesterday');
-  return d.toLocaleDateString(getLang(), { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
 }
 /** How many results «Recent» shows. */
 const RECENT = 30;
-const timeOf = (iso) => new Date(iso).toLocaleTimeString(getLang(), { hour: '2-digit', minute: '2-digit' });
+const timeOf = (iso) => new Date(iso).toLocaleTimeString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { hour: '2-digit', minute: '2-digit' });
 
 /** The menu of a conversion of the history (its right click): where its result is, the app that opens it, out of the list. */
 function jobActions(j, remove) {
