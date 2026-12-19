@@ -1,7 +1,13 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.10';
+export const VERSION = '0.1.11';
 
 export const CHANGES = [
+  {
+    v: '0.1.11', date: '2026-12-19', items: [
+      ['Countries and towns in Italian in the Italian app: on the map, in the statistics and when you look for a place (Milano, Roma, Monaco di Baviera…)', 'Paesi e città in italiano nell’app in italiano: sulla mappa, nelle statistiche e quando cerchi un luogo (Milano, Roma, Monaco di Baviera…)'],
+      ['The icons of the templates in New all the same size; the rows of a section in the Fields panel no longer cut at the edge; the names of the views in their bar while there is room', 'Le icone dei modelli in Nuovo tutte della stessa misura; le righe di una sezione nel pannello Campi non più tagliate sul bordo; i nomi delle viste nella loro barra finché c’è spazio'],
+    ],
+  },
   {
     v: '0.1.10', date: '2026-12-19', items: [
       ['The icon of «Long text» shows again among the field types; «1 country» in the singular in the map and the statistics', 'L’icona di «Testo lungo» si vede di nuovo tra i tipi di campo; «1 paese» al singolare nella mappa e nelle statistiche'],

@@ -10,7 +10,7 @@
  * pictures of the map of OpenStreetMap (tile.openstreetmap.org, ODbL): then the browser asks its servers for them.
  */
 import { h, icon, iconBtn } from './ui.js';
-import { t } from './i18n.js';
+import { getLang, t } from './i18n.js';
 import { prefs } from './account.js';
 
 const BASE = '../assets/savoffice/geo/';
@@ -41,6 +41,37 @@ const svg = (tag, attrs = {}) => { const n = document.createElementNS(SVGNS, tag
 
 // ------------------------------------------------------------------ towns and countries, offline
 
+// the names of the map are English (Natural Earth) and of GeoNames (English or the local one): in Italian the countries
+// take the names of the browser, the towns the Italian name where it differs
+const NE = { 'United States of America': 'US', Vatican: 'VA', 'Marshall Is.': 'MH', 'N. Mariana Is.': 'MP', 'U.S. Virgin Is.': 'VI', 'S. Geo. and the Is.': 'GS', 'Br. Indian Ocean Ter.': 'IO', 'Saint Helena': 'SH',
+  'Pitcairn Is.': 'PN', 'Falkland Is.': 'FK', 'Cayman Is.': 'KY', 'British Virgin Is.': 'VG', 'Turks and Caicos Is.': 'TC', Turkey: 'TR', 'Trinidad and Tobago': 'TT', eSwatini: 'SZ', 'S. Sudan': 'SS', 'Solomon Is.': 'SB',
+  'São Tomé and Principe': 'ST', 'St. Vin. and Gren.': 'VC', 'Saint Lucia': 'LC', 'St. Kitts and Nevis': 'KN', 'Cook Is.': 'CK', 'W. Sahara': 'EH', Macedonia: 'MK', Palestine: 'PS', 'St. Pierre and Miquelon': 'PM',
+  'Wallis and Futuna Is.': 'WF', 'St-Martin': 'MF', 'St-Barthélemy': 'BL', 'Fr. Polynesia': 'PF', 'Fr. S. Antarctic Lands': 'TF', Åland: 'AX', 'Eq. Guinea': 'GQ', 'Dominican Rep.': 'DO', 'Faeroe Is.': 'FO',
+  "Côte d'Ivoire": 'CI', 'Dem. Rep. Congo': 'CD', Congo: 'CG', Macao: 'MO', 'Hong Kong': 'HK', 'Central African Rep.': 'CF', 'Cabo Verde': 'CV', Myanmar: 'MM', 'Bosnia and Herz.': 'BA', 'Heard I. and McDonald Is.': 'HM', 'Antigua and Barb.': 'AG' };
+let EN = null;
+const codeOf = (name) => {
+  if (NE[name]) return NE[name];
+  if (!EN) { EN = new Map(); try { const dn = new Intl.DisplayNames(['en'], { type: 'region' }); for (let a = 65; a < 91; a++) for (let b = 65; b < 91; b++) { const c = String.fromCharCode(a, b); try { const n = dn.of(c); if (n && n !== c) EN.set(n, c); } catch { /* not a region */ } } } catch { /* an old browser */ } }
+  return EN.get(name) || '';
+};
+/** The name of a country of the map in the language of the app. */
+export function countryName(name) {
+  if (getLang() === 'en') return name.replace(/ Is\.$/, ' Islands').replace(/ Rep\./, ' Republic');
+  const c = codeOf(name);
+  try { const n = c ? new Intl.DisplayNames([getLang()], { type: 'region' }).of(c) : ''; if (n && n !== c) return n; } catch { /* below */ }
+  return name;
+}
+const IT_TOWNS = { Rome: 'Roma', Milan: 'Milano', Naples: 'Napoli', Turin: 'Torino', Florence: 'Firenze', Genoa: 'Genova', Padua: 'Padova', Syracuse: 'Siracusa', London: 'Londra', Paris: 'Parigi', Munich: 'Monaco di Baviera',
+  Lisbon: 'Lisbona', Athens: 'Atene', Moscow: 'Mosca', Warsaw: 'Varsavia', Prague: 'Praga', Berlin: 'Berlino', Hamburg: 'Amburgo', 'Frankfurt am Main': 'Francoforte', Barcelona: 'Barcellona', Zaragoza: 'Saragozza',
+  Marseille: 'Marsiglia', Lyon: 'Lione', Nice: 'Nizza', Geneva: 'Ginevra', Basel: 'Basilea', Antwerp: 'Anversa', 'The Hague': 'L’Aia', Copenhagen: 'Copenaghen', Stockholm: 'Stoccolma', Edinburgh: 'Edimburgo', Dublin: 'Dublino',
+  Kraków: 'Cracovia', Bucharest: 'Bucarest', Belgrade: 'Belgrado', Cairo: 'Il Cairo', Jerusalem: 'Gerusalemme', Beijing: 'Pechino', 'New Delhi': 'Nuova Delhi', 'Mexico City': 'Città del Messico', 'Saint Petersburg': 'San Pietroburgo',
+  Strasbourg: 'Strasburgo', Toulouse: 'Tolosa', Dresden: 'Dresda', Nuremberg: 'Norimberga', Stuttgart: 'Stoccarda', Leipzig: 'Lipsia', Aachen: 'Aquisgrana', Kyiv: 'Kiev', Algiers: 'Algeri', Tunis: 'Tunisi', Damascus: 'Damasco',
+  Tehran: 'Teheran', 'Cape Town': 'Città del Capo', 'São Paulo': 'San Paolo', Philadelphia: 'Filadelfia', Havana: 'L’Avana', Bern: 'Berna', Lausanne: 'Losanna', Ljubljana: 'Lubiana', Zagreb: 'Zagabria', Split: 'Spalato',
+  Rijeka: 'Fiume', Seoul: 'Seul', Porto: 'Oporto', Lille: 'Lilla', Mainz: 'Magonza', Trier: 'Treviri', Salzburg: 'Salisburgo', Tangier: 'Tangeri', Antalya: 'Adalia', Odesa: 'Odessa', Lviv: 'Leopoli', Gdańsk: 'Danzica',
+  Wrocław: 'Breslavia', Bogotá: 'Bogotà', Köln: 'Colonia', Sevilla: 'Siviglia', Zürich: 'Zurigo', Thessaloníki: 'Salonicco', İzmir: 'Smirne', Gent: 'Gand', Makkah: 'La Mecca' };
+/** The name of a town of the map in the language of the app. */
+export const townName = (n) => (getLang() === 'it' && IT_TOWNS[n]) || n;
+
 /** The large towns (≥ 100 000 people) whose name starts with the text, the most populous first: [{n, lat, lon}]. */
 export async function findTowns(text, n = 8) {
   const q = text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -48,7 +79,7 @@ export async function findTowns(text, n = 8) {
   const { cities = [] } = await loadTowns();
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const out = [];
-  for (const c of cities) if (norm(c[0]).startsWith(q)) { const [lat, lon] = unmerc(c[1], c[2]); out.push({ n: c[0], lat: Math.round(lat * 1e4) / 1e4, lon: Math.round(lon * 1e4) / 1e4 }); if (out.length >= n) break; }
+  for (const c of cities) if (norm(c[0]).startsWith(q) || norm(townName(c[0])).startsWith(q)) { const [lat, lon] = unmerc(c[1], c[2]); out.push({ n: townName(c[0]), lat: Math.round(lat * 1e4) / 1e4, lon: Math.round(lon * 1e4) / 1e4 }); if (out.length >= n) break; }
   return out;
 }
 
@@ -172,7 +203,8 @@ export function geoMap({ points = [], lines = [], countries = [], onPoint, onPic
     if (!townList.length || osm || s > 1000 / 256 / 6) return; // OpenStreetMap writes its own names; far away they only crowd
     const [x0, y0] = toMap(-100, -40), [x1, y1] = toMap(W + 100, H + 40), taken = [];
     let n = 0;
-    for (const [name, x, y] of townList) {
+    for (const [en, x, y] of townList) {
+      const name = townName(en);
       if (x < x0 || x > x1 || y < y0 || y > y1) continue;
       const [px, py] = toScreen(x, y), wpx = name.length * 6.5 + 14;
       if (taken.some((r) => px < r[0] + r[2] && px + wpx > r[0] && Math.abs(py - r[1]) < 18)) continue;
@@ -250,7 +282,7 @@ export function geoMap({ points = [], lines = [], countries = [], onPoint, onPic
   if (osm) { stage.append(tracks); requestAnimationFrame(sized); return el; }
   Promise.all([loadWorld(), loadTowns()]).then(([wd, tw]) => {
     const g = svg('g', { class: 'mland' });
-    for (const [name, d] of wd.countries) { const p = svg('path', { d, class: visited.has(name) ? 'on' : '' }); p.append(svg('title')); p.firstChild.textContent = name; g.append(p); }
+    for (const [name, d] of wd.countries) { const p = svg('path', { d, class: visited.has(name) ? 'on' : '' }); p.append(svg('title')); p.firstChild.textContent = countryName(name); g.append(p); }
     stage.append(g, tracks, labels);
     townList = tw.cities || [];
     sized();
