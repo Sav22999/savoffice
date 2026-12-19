@@ -19,9 +19,10 @@
 declare(strict_types=1);
 
 const KINDS = ['party', 'birthday', 'kids', 'graduation', 'wedding', 'baptism', 'communion', 'babyshower', 'aperitivo', 'dinner', 'bachelor', 'meeting'];
-const FONTS = ['sans', 'serif', 'script', 'rounded'];
-const PATTERNS = ['none', 'confetti', 'dots', 'waves', 'hearts', 'stars', 'leaves', 'grid'];
-const ANIMS = ['none', 'confetti', 'streamers', 'hearts', 'bubbles', 'stars', 'petals'];
+const FONTS = ['sans', 'serif', 'script', 'rounded', 'classic', 'hand', 'display', 'type'];
+const PATTERNS = ['none', 'confetti', 'dots', 'waves', 'hearts', 'stars', 'leaves', 'grid', 'sparkles', 'flowers', 'balloons', 'snow', 'music', 'stripes', 'checks', 'zigzag'];
+const ANIMS = ['none', 'confetti', 'streamers', 'hearts', 'bubbles', 'stars', 'petals', 'snow', 'balloons', 'sparkles', 'fireworks'];
+const FRAMES = ['none', 'line', 'double', 'corners', 'dashed', 'thick'];
 const Q_TYPES = ['short', 'long', 'single', 'multi'];
 const ANSWERS = ['yes', 'maybe', 'no', 'wait'];
 const INV_COLORS = ['#c46778', '#86329e', '#1f56d1', '#0b7a87', '#0f8a63', '#c27a06', '#e0532f', '#c93a2f', '#4a5875', '#b08a3e'];
@@ -119,6 +120,7 @@ function clean_theme($in): array
         'font' => in_array($in['font'] ?? '', FONTS, true) ? $in['font'] : 'serif',
         'pattern' => in_array($in['pattern'] ?? '', PATTERNS, true) ? $in['pattern'] : 'confetti',
         'anim' => in_array($in['anim'] ?? '', ANIMS, true) ? $in['anim'] : 'confetti',
+        'frame' => in_array($in['frame'] ?? '', FRAMES, true) ? $in['frame'] : 'none', // around the card of the invitation
         'cover' => clean_image($in['cover'] ?? ''),
         'coverY' => max(0, min(100, (int)($in['coverY'] ?? 50))), // where the picture is cut, from the top (%)
     ];
@@ -274,7 +276,7 @@ function out_brief(array $e, int $new = 0): array
     $th = theme_of($e);
     return [
         'id' => $e['eid'], 'title' => $e['title'], 'hosts' => $e['hosts'], 'starts' => iso($e['starts_at']), 'ends' => iso($e['ends_at']), 'tz' => $e['tz'],
-        'place' => $e['place'], 'status' => $e['status'], 'state' => event_state($e), 'kind' => $th['kind'], 'color' => $th['color'], 'bg' => $th['bg'],
+        'place' => $e['place'], 'status' => $e['status'], 'state' => event_state($e), 'kind' => $th['kind'], 'color' => $th['color'], 'bg' => $th['bg'], 'pattern' => $th['pattern'],
         'hasCover' => $th['cover'] !== '', 'counts' => counts_of($e), 'new' => $new, 'inCalendar' => (bool)$e['in_calendar'],
         'starred' => (bool)$e['starred'], 'archived' => (bool)$e['archived'], 'lastAnswer' => iso($e['last_answer_at']), 'created' => iso($e['created_at']), 'updated' => iso($e['updated_at']),
     ];

@@ -32,6 +32,7 @@ export function keep(e) {
   if (!e) return;
   const brief = { ...e };
   for (const k of ['descr', 'parts', 'theme', 'settings', 'weather', 'address', 'lat', 'lng']) delete brief[k];
+  if (e.theme) Object.assign(brief, { kind: e.theme.kind, color: e.theme.color, bg: e.theme.bg, pattern: e.theme.pattern }); // the look of its card in the list
   const i = S.events.findIndex((x) => x.id === e.id);
   if (i >= 0) S.events[i] = { ...S.events[i], ...brief }; else S.events.unshift(brief);
 }

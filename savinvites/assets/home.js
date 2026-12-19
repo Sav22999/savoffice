@@ -7,7 +7,7 @@ import { btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail,
 import { t, when } from './i18n.js';
 import { S, api, drop, inviteHash, keep, shareLink } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
-import { KINDS, kindIcon, lookOf, model, patternCss } from './themes.js';
+import { KINDS, kindIcon, lookOf, model, onColor, patternCss } from './themes.js';
 import { LOCAL_TZ, ZONES, fromLocalInput } from './time.js';
 import { clock, longDay } from './invite.js';
 
@@ -84,7 +84,7 @@ export const sections = () => [['all', 'your_invites', 'layout-grid'], ['upcomin
 export function thumb(e) {
   const d = e.starts ? new Date(e.starts) : null;
   const part = (o) => new Intl.DateTimeFormat(document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB', { timeZone: e.tz, ...o }).format(d);
-  return h('div.ithumb', { style: `--ic:${e.color};--ibg:${e.bg};--ipat:${patternCss(lookOf(e.kind).pattern, e.color)}` },
+  return h('div.ithumb', { style: `--ic:${e.color};--ion:${onColor(e.color)};--ibg:${e.bg};--ipat:${patternCss(e.pattern || lookOf(e.kind).pattern, e.color)}` },
     h('span.ibadge', icon(kindIcon(e.kind))), d ? h('div.idate', h('small', part({ month: 'short' })), h('strong', part({ day: 'numeric' }))) : null);
 }
 

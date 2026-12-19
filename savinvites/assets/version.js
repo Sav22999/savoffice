@@ -1,7 +1,16 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.1';
+export const VERSION = '0.2.0';
 
 export const CHANGES = [
+  {
+    v: '0.2.0', date: '2026-12-19', items: [
+      ['Sixteen ready styles (Elegant, Starry night, Gala, Romantic, Garden, Picnic, Vintage, Neon and more): a whole look in one press, then everything can still be changed', 'Sedici stili pronti (Elegante, Notte stellata, Gran gala, Romantico, Giardino, Picnic, Vintage, Neon e altri): un aspetto completo con un tocco, poi si può ancora cambiare tutto'],
+      ['Four more fonts (classic, by hand, bold, typewriter), eight more patterns (sparkles, flowers, balloons, snow, music, stripes, gingham, zigzag) and four more celebrations (snow, balloons, sparkles, fireworks), chosen from small previews', 'Quattro caratteri in più (classico, a mano, deciso, macchina da scrivere), otto motivi in più (scintille, fiori, palloncini, neve, note, righe, quadri, zigzag) e quattro feste in più (neve, palloncini, scintille, fuochi d’artificio), scelti da piccole anteprime'],
+      ['A frame around the invitation: thin line, double line, corners, stitched or full border', 'Una cornice intorno all’invito: linea sottile, doppia linea, angoli, tratteggiata o bordo pieno'],
+      ['Six more ready colours, also dark ones; on a light accent (a yellow, a gold) the icon of the invitation is dark, to be read', 'Sei colori pronti in più, anche scuri; su un accento chiaro (un giallo, un oro) l’icona dell’invito è scura, per leggerla'],
+      ['The cards of the home show the pattern chosen for the invitation; on the phone the two parts of the editor no longer cover its title', 'Le schede della home mostrano il motivo scelto per l’invito; sul telefono le due parti dell’editor non coprono più il titolo'],
+    ],
+  },
   {
     v: '0.1.1', date: '2026-12-19', items: [
       ['Linked with the other apps: an invitation already filled in from the chosen date of a SavSchedules poll, an event of SavCalendar, a birthday of SavContacts or a class of SavClasses; from the guests, a group of SavSplits with the name of the event and who comes, an email in SavMail; the day in SavCalendar; no date yet, a poll of SavSchedules', 'Collegata alle altre app: un invito già compilato dalla data scelta di un sondaggio di SavSchedules, da un evento di SavCalendar, da un compleanno di SavContacts o da una classe di SavClasses; dagli ospiti, un gruppo di SavSplits con il nome dell’evento e chi viene, un’email in SavMail; il giorno in SavCalendar; senza data, un sondaggio di SavSchedules'],

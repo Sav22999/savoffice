@@ -9,7 +9,7 @@ import { mediaDialog } from '../../assets/savoffice/media.js';
 import { t } from './i18n.js';
 import { S, api, drop as dropEvent, inviteHash, keep, shareLink } from './store.js';
 import { commands, go, userMenu } from './account.js';
-import { ANIMS, FONTS, KINDS, PALETTES, PATTERNS, applyLook, kindIcon, lookOf } from './themes.js';
+import { ANIMS, FONTS, FONT_STACK, FRAMES, KINDS, PALETTES, PATTERNS, STYLES, applyLook, kindIcon, lookOf, patternCss, styleOf } from './themes.js';
 import { celebrate } from './anim.js';
 import { renderInvite, shareInvite } from './invite.js';
 import { stateBadge } from './home.js';
@@ -207,15 +207,25 @@ export async function editorScreen(root, id, tab = 'edit') {
       const cover = th.cover ? h('div.ecover', h('img', { src: th.cover, alt: '', style: `object-position:50% ${th.coverY}%` })) : null;
       const coverY = th.cover ? h('sav-range', { label: t('cover_pos'), value: th.coverY, min: 0, max: 100, step: 1, oninput: (e) => { th.coverY = +e.currentTarget.value; cover.firstChild.style.objectPosition = `50% ${th.coverY}%`; saveTheme(); } }) : null;
       const pal = h('div.pals', PALETTES.map(([c, b, ink]) => h('button.pal' + (th.color === c && th.bg === b ? '.on' : ''), { type: 'button', title: t('palette'), style: `--c:${c};--b:${b};--k:${ink}`, onclick: () => { Object.assign(th, { color: c, bg: b, ink }); saveTheme(); draw(); } }, h('i'))));
+      // a ready style: everything of the look but the occasion and the picture
+      const cur = styleOf(th);
+      const styles = h('div.stys', STYLES.map(([id, l]) => h('button.sty' + (cur === id ? '.on' : ''), { type: 'button', 'aria-pressed': String(cur === id), onclick: () => { Object.assign(th, l); saveTheme(); draw(); celebrate(l.anim, l.color, { into: prevPage }); } },
+        h('span.sty-pic.fr-' + l.frame, { style: `--b:${l.bg};--k:${l.ink};--c:${l.color};--f:${FONT_STACK[l.font]};--p:${patternCss(l.pattern, l.color)}` }, h('b', 'Aa'), h('i')), h('span', t('sty_' + id)))));
+      const fonts = h('div.fonts', FONTS.map((f) => h('button.fnt.f-' + f + (th.font === f ? '.on' : ''), { type: 'button', 'aria-pressed': String(th.font === f), style: `--f:${FONT_STACK[f]}`, onclick: () => { th.font = f; saveTheme(); draw(); } },
+        h('b', 'Aa'), h('small', t('font_' + f)))));
+      const pats = h('div.pats', PATTERNS.map((pt) => h('button.pat' + (th.pattern === pt ? '.on' : ''), { type: 'button', 'aria-pressed': String(th.pattern === pt), onclick: () => { th.pattern = pt; saveTheme(); draw(); } },
+        h('span', { style: `--b:${th.bg};--p:${patternCss(pt, th.color)}` }), t('pat_' + pt))));
       const color = (k, label) => h('div.cf', h('span.flabel', label), colorPop(label, th[k], (v) => { th[k] = v; saveTheme(); }, { list: [...new Set(PALETTES.map((p) => p[k === 'color' ? 0 : k === 'bg' ? 1 : 2]))] }));
       put(box,
         group(t('occasion'), h('div.orow.kwrap', kinds), h('small.muted.kh', t('occasion_t'))),
+        group(t('styles'), h('div.orow.lookrow', h('small.muted', t('styles_t')), styles)),
         group(t('cover'), cover, coverY, row(t('cover'), t('cover_t'), h('div.prow', btn(t(th.cover ? 'replace_image' : 'choose_image'), { icon: 'image-plus', size: 'sm', onclick: () => mediaDialog({ image: { onFiles: async ([f]) => { th.cover = await shrinkImage(f); saveTheme(); draw(); } } }) }),
           th.cover ? btn(t('remove'), { size: 'sm', appearance: 'ghost', onclick: () => { th.cover = ''; saveTheme(); draw(); } }) : null))),
         group(t('colours'), h('div.orow', pal), h('div.orow.grid3', color('color', t('c_accent')), color('bg', t('c_back')), color('ink', t('c_ink')))),
         group(t('style'),
-          row(t('font'), null, segmented(t('font'), th.font, FONTS.map((f) => [f, '=' + t('font_' + f), t('font_' + f)]), (v) => { th.font = v; saveTheme(); })),
-          row(t('pattern'), null, select(null, PATTERNS.map((p) => [p, t('pat_' + p)]), th.pattern, (v) => { th.pattern = v; saveTheme(); }, { 'aria-label': t('pattern') })),
+          h('div.orow.lookrow', h('span.flabel', t('font')), fonts),
+          h('div.orow.lookrow', h('span.flabel', t('pattern')), pats),
+          row(t('frame'), null, select(null, FRAMES.map((f) => [f, t('frame_' + f)]), th.frame || 'none', (v) => { th.frame = v; saveTheme(); }, { 'aria-label': t('frame') })),
           row(t('anim'), t('anim_t'), h('div.prow', select(null, ANIMS.map((a) => [a, t('anim_' + a)]), th.anim, (v) => { th.anim = v; saveTheme(); celebrate(v, th.color, { into: prevPage }); }, { 'aria-label': t('anim') }),
             iconBtn('sparkles', t('play_anim'), () => celebrate(th.anim, th.color, { into: prevPage }))))));
     };
