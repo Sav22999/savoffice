@@ -167,7 +167,9 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .hist { display: flex; flex: none; }
 .ins { display: flex; flex: none; gap: .1rem; margin-left: .3rem; padding-left: .5rem; border-left: 1px solid var(--sav-color-border); }
 .pgroup { flex: none; }
-.sbody { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; min-height: 0; }
+/* named areas: hiding the pages (display: none) must not move the score, the panel and the rail into other columns */
+.sbody { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "left edit panel rail"; min-height: 0; }
+.eleft { grid-area: left; } .sedit { grid-area: edit; } .epanel { grid-area: panel; } .rail { grid-area: rail; }
 .eleft { width: 172px; display: flex; flex-direction: column; gap: .6rem; padding: .7rem .5rem .7rem .7rem; background: var(--sav-color-surface); border-right: 1px solid var(--sav-color-border); min-height: 0; }
 .sc.nostrip .eleft { display: none; }
 .strip { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .7rem; padding: 3px 3px 3px 0; scrollbar-width: thin; overscroll-behavior: contain; }
@@ -178,7 +180,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .pthumb.on .pimg { box-shadow: 0 0 0 2.5px var(--sav-color-primary); } .pthumb.on .pn { color: var(--sav-color-primary); font-weight: 700; }
 .pthumb:focus-visible { outline: none; } .pthumb:focus-visible .pimg { box-shadow: 0 0 0 2.5px var(--sav-color-focus, var(--sav-color-primary)); }
 .epanel { width: 0; overflow: hidden; background: var(--sav-color-surface); border-left: 1px solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; }
-.has-panel .epanel { width: 310px; }
+.sc:not(.has-panel) .epanel { border: 0; } .has-panel .epanel { width: 310px; }
 .phead { display: flex; align-items: center; justify-content: space-between; padding: .6rem .4rem .4rem 1rem; } .phead h2 { font-size: 1rem; margin: 0; }
 .pbody { flex: 1; min-height: 0; overflow: auto; padding: 0 1rem 1.4rem; scrollbar-width: thin; overscroll-behavior: contain; }
 .rail { width: 84px; background: var(--sav-color-surface); border-left: 1px solid var(--sav-color-border); overflow: auto; scrollbar-width: none; }
@@ -242,9 +244,9 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .cthumb .thumbw img { object-fit: cover; object-position: top; }
 @media (max-width: 900px) {
   .wstatus .lbl { display: none; } .mhide { display: none; } .qrow { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 8.6rem; overflow-x: auto; }
-  .sbody { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .eleft { display: none; } .sedit { grid-row: 1; }
-  .rail { grid-row: 2; width: auto; border: 0; border-top: 1px solid var(--sav-color-border); position: relative; z-index: 41; }
+  .sbody { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "edit" "rail"; }
+  .eleft { display: none; } .epanel { grid-area: edit; justify-self: start; }
+  .rail { width: auto; border: 0; border-top: 1px solid var(--sav-color-border); position: relative; z-index: 41; }
   .rail::part(base) { flex-direction: row; padding: .1rem .2rem env(safe-area-inset-bottom); }
   .rail sav-bottom-nav-item { flex: 1 0 4rem; }
   .has-panel .epanel { position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: calc(56dvh + 4.1rem); border: 0; border-radius: 20px 20px 0 0; z-index: 40; box-shadow: 0 -10px 50px rgb(0 0 0 / .25); padding-bottom: calc(4.1rem + env(safe-area-inset-bottom)); }

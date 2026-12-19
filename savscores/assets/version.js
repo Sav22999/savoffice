@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.4';
+export const VERSION = '1.0.5';
 
 export const CHANGES = [
+  {
+    v: '1.0.5', date: '2026-12-19', items: [
+      ['With the pages on the left hidden, the score takes all the room again: it was squeezed against the left edge, with an empty band next to the panel', 'Con le pagine a sinistra nascoste lo spartito torna a prendere tutto lo spazio: restava schiacciato contro il bordo sinistro, con una fascia vuota accanto al pannello'],
+    ],
+  },
   {
     v: '1.0.4', date: '2026-12-19', items: [
       ['The buttons of the voices (1 and 2) in the bar of the notes have the height they were meant to have', 'I pulsanti delle voci (1 e 2) nella barra delle note hanno l’altezza giusta'],
