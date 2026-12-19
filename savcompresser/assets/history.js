@@ -6,7 +6,7 @@
  * At the top of the whole history, the running total of the account (only for the account to see: three numbers, kept
  * when the history is emptied): how much it has compressed, into how much, how much it saved.
  */
-import { btn, confirm, empty, h, icon, iconBtn, primary, put, toast, fail, menuAt } from './ui.js';
+import { btn, confirm, empty, h, icon, iconBtn, primary, put, toast, fail } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api, bytes, setCounts, sizeParts, took } from './store.js';
 import { commands, go } from './account.js';
@@ -57,7 +57,9 @@ export function jobRow(j, remove, { day = false } = {}) {
     h('span.hwhere', { title: t('where_' + (j.dest === 'both' ? 'both' : j.dest === 'drive' ? 'drive' : 'download')) }, where.map((w) => icon(w))),
     h('div.hacts', j.driveId ? iconBtn('folder-open', t('show_drive'), () => showInDrive(j.driveId)) : null, j.driveId && app ? iconBtn('external-link', t('open_in', { app: APP_NAME[app] }), () => window.open(`../${app}/?savdrive=${encodeURIComponent(j.driveId)}`, '_blank', 'noopener')) : null,
       remove ? iconBtn('trash', t('remove_history'), () => remove(j)) : null));
-  el.addEventListener('contextmenu', (e) => { e.preventDefault(); menuAt(e.clientX, e.clientY, jobActions(j, remove), { label: j.out.name }); });
+  // its right click, a long press, Shift F10 and «For the selection» of ⌘J: the menu of SavOffice at the pointer, with
+  // what any page can do after these items (as on a card of SavDocuments)
+  el.soMenu = () => jobActions(j, remove);
   return el;
 }
 
