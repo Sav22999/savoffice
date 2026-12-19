@@ -33,6 +33,8 @@ While you write, a small bar appears over the text. It changes the words you hav
 - [[bullet-list]] and [[numbered-list]];
 - [[clear-format]].
 
+![The bar over the text](img:savpresentations/text-bar "Some words chosen, the bar over the text and, on the right, the Text style")
+
 ## The style of the whole box
 
 Select the text box (one press, without writing) and open [[format]] on the right. Under **Text style**:

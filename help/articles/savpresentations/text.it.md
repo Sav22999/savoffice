@@ -33,6 +33,8 @@ Mentre scrivi, sopra il testo compare una piccola barra. Cambia le parole che ha
 - [[bullet-list]] e [[numbered-list]];
 - [[clear-format]].
 
+![La barra sopra il testo](img:savpresentations/text-bar "Alcune parole scelte, la barra sopra il testo e, a destra, lo Stile del testo")
+
 ## Lo stile di tutto il riquadro
 
 Seleziona il riquadro di testo (un tocco, senza scrivere) e apri [[format]] a destra. In **Stile del testo**:

@@ -19,3 +19,7 @@
 - presentation-options: The Presentation options window, General tab with the formats (⋮ > Presentation options) (asked by presentation-options)
 - customise-bars: The Customise the bars window on the Insert bar tab, with the preview (⋮ > Customise the bars) (asked by toolbar)
 - local-page: The On this device page with the templates under Start a new presentation and a couple of presentations kept in the browser (asked by offline-device)
+- slide-menu: The menu of a slide: The right click on a slide in the column (New slide, Duplicate, Rename the page, Hide this page, Page permissions, Move up/down, Delete), a hidden slide greyed out (asked by slides)
+- text-bar: The bar over the text: Writing in a list, a few words chosen: the bar over the text, and Format with the Text style (asked by text)
+- elements-panel: Lines, shapes and icons in Elements: The Elements panel scrolled to Lines, Shapes and Icons, next to a slide with three cards (asked by shapes-icons)
+- picture-format: The Format panel of a picture: A picture selected on a slide: the Image part of the Format panel (asked by pictures-videos)

@@ -8,6 +8,8 @@ keywords: slide, diapositiva, pagina, nuova slide, duplica slide, elimina slide,
 
 Le slide sono nella colonna a sinistra dell’editor (sul telefono, nella striscia sotto la slide). Tutto quello che puoi fare a una slide è nel suo clic destro, o nel ⋮ sotto la slide sul telefono.
 
+![Il menu di una slide](img:savpresentations/slide-menu "Il clic destro su una slide nella colonna; la slide 7 è nascosta")
+
 ## Aggiungere una slide
 
 1. Seleziona la slide dopo la quale va la nuova.

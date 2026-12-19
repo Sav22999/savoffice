@@ -38,6 +38,8 @@ Select it and open [[format]]. Under **Image**:
 - **Use as background**: the picture becomes the background of the slide.
 - **Description**: read aloud to who cannot see the picture.
 
+![The Format panel of a picture](img:savpresentations/picture-format "Replace, Fill or Whole, zoom and focus, the shape, Mirror, background and description")
+
 A double-click on a picture also opens **Insert media**, to replace it.
 
 ## The source and the credits slide

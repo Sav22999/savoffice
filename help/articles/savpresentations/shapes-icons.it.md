@@ -13,6 +13,8 @@ keywords: forma, rettangolo, cerchio, freccia, linea, connettore, icona, riempim
 
 Il pannello le ha tutte: anche **Triangolo rettangolo**, **Pentagono**, **Ottagono**, **Parallelogramma**, **Trapezio**, **Scintilla**, **Esplosione**, **Freccia doppia**, **Gallone**, **Etichetta**, **Anello**, **Semicerchio**, **Quarto di cerchio**, **Arco**, **Goccia**, **Macchia**, **Macchia 2**, **Onda**, **Luna** e **Cornice**.
 
+![Linee, forme e icone in Elementi](img:savpresentations/elements-panel "Il pannello Elementi: le linee, tutte le forme e la ricerca delle icone")
+
 Una forma può contenere un testo: fai doppio clic e scrivi.
 
 ## Aggiungere una linea

@@ -8,6 +8,8 @@ keywords: slide, page, new slide, duplicate slide, delete slide, reorder, hide s
 
 The slides are in the column on the left of the editor (on a phone, in the strip under the slide). Everything you do to a slide is in its right click, or in the ⋮ under the slide on a phone.
 
+![The menu of a slide](img:savpresentations/slide-menu "The right click on a slide in the column; slide 7 is hidden")
+
 ## Add a slide
 
 1. Select the slide after which the new one goes.

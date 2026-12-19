@@ -38,6 +38,8 @@ Selezionala e apri [[format]]. In **Immagine**:
 - **Usa come sfondo**: l’immagine diventa lo sfondo della slide.
 - **Descrizione**: letta a chi non può vedere l’immagine.
 
+![Il pannello Formato di un’immagine](img:savpresentations/picture-format "Sostituisci, Riempi o Intera, zoom e centro, la forma, Specchia, lo sfondo e la descrizione")
+
 Anche un doppio clic su un’immagine apre **Inserisci media**, per sostituirla.
 
 ## La fonte e la slide dei crediti

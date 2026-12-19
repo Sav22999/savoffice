@@ -13,6 +13,8 @@ keywords: shape, rectangle, circle, arrow, line, connector, icon, fill, gradient
 
 The panel has all of them: also **Right triangle**, **Pentagon**, **Octagon**, **Parallelogram**, **Trapezoid**, **Sparkle**, **Burst**, **Double arrow**, **Chevron**, **Tag**, **Ring**, **Half circle**, **Quarter circle**, **Arch**, **Drop**, **Blob**, **Blob 2**, **Wave**, **Moon** and **Frame**.
 
+![Lines, shapes and icons in Elements](img:savpresentations/elements-panel "The Elements panel: the lines, all the shapes and the search of the icons")
+
 A shape can hold text: double-click it and write.
 
 ## Add a line
