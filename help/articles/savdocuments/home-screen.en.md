@@ -30,9 +30,9 @@ The home is the first screen after you sign in: all your documents, and the ones
 
 ## The main area
 
-At the top: the name of what you are looking at, [[icon:history|Recent actions]] (see [Undo and the recent changes](help:savoffice/undo-recent)), the order (**Last change**, **Last opened**, **Name**, **Length**), [[view-list]] or [[icon:layout-grid|Previews]] for the view, and [[open-file]].
+At the top: the name of what you are looking at, [[icon:history|Recent actions]] (see [Undo and the recent changes](help:savoffice/undo-recent)), the order (**Last change**, **Last opened**, **Name**, **Length**), [[view-list]] or [[icon:layout-grid|Grid]] for the view, and [[open-file]].
 
-In **My documents**, the box **Start a document** creates a new document from a template with one press; **All templates** shows all of them. Under it, your documents.
+In **My documents**, the box **Start a document** creates a new document from a template with one press; **All templates** opens the window **New document** with every template, by group. Under it, your documents.
 
 ## The cards
 

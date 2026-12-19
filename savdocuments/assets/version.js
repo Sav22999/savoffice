@@ -1,7 +1,12 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.35';
+export const VERSION = '1.2.36';
 
 export const CHANGES = [
+  {
+    v: '1.2.36', date: '2026-12-19', items: [
+      ['All templates opens the New document window; standard field labels in the side panels, with colour swatches in one row; credits of free pictures as a switch; Copy the link next to Duplicate in ⋮; the style list shows Title in full; Grid instead of Previews', 'Tutti i modelli apre la finestra Nuovo documento; etichette standard nei pannelli laterali, con i campioni di colore in fila; i crediti delle immagini libere con un interruttore; Copia il link accanto a Duplica nel ⋮; l\'elenco degli stili mostra Titolo del documento per intero; Griglia al posto di Anteprime'],
+    ],
+  },
   {
     v: '1.2.35', date: '2026-12-19', items: [
       ['The Style panel is now Look; the rail says Notes, the panel keeps My notes; the rail keeps its width on tablets; no more Back to the home buttons: the logo takes you there', 'Il pannello Stile ora si chiama Aspetto; nella barra Note, il pannello resta Le mie note; la barra mantiene la sua larghezza sui tablet; niente più pulsanti Torna alla home: ci porta il logo'],

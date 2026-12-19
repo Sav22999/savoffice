@@ -22,7 +22,7 @@ I modelli sono documenti veri, già in ordine, con testi d’esempio da sostitui
 ## Usare un modello
 
 - Nella home, **Inizia un documento** crea un documento da uno dei modelli più usati con un solo tocco.
-- [[templates]] nel menu laterale (o **Tutti i modelli**) li mostra tutti, per gruppo: premine uno per aprire la finestra **Nuovo documento** con quello già scelto. Vedi [Creare o aprire un documento](help:savdocuments/new-document).
+- **Tutti i modelli** apre la finestra **Nuovo documento** con tutti i modelli: i chip in alto scelgono un gruppo. [[templates]] nel menu laterale li mostra tutti nella pagina, per gruppo: premine uno per aprire la stessa finestra con quello già scelto. Vedi [Creare o aprire un documento](help:savdocuments/new-document).
 
 ![I modelli](img:savdocuments/templates-view "Tutti i modelli, per gruppo, pronti da usare")
 

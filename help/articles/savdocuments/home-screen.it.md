@@ -30,9 +30,9 @@ La home è la prima schermata dopo l’accesso: tutti i tuoi documenti, e quelli
 
 ## La parte centrale
 
-In alto: il nome di quello che stai guardando, [[icon:history|Azioni recenti]] (vedi [Annullare e le modifiche recenti](help:savoffice/undo-recent)), l’ordine (**Ultima modifica**, **Ultima apertura**, **Nome**, **Lunghezza**), [[view-list]] o [[icon:layout-grid|Anteprime]] per la vista, e [[open-file]].
+In alto: il nome di quello che stai guardando, [[icon:history|Azioni recenti]] (vedi [Annullare e le modifiche recenti](help:savoffice/undo-recent)), l’ordine (**Ultima modifica**, **Ultima apertura**, **Nome**, **Lunghezza**), [[view-list]] o [[icon:layout-grid|Griglia]] per la vista, e [[open-file]].
 
-In **I miei documenti**, il riquadro **Inizia un documento** crea un nuovo documento da un modello con un solo tocco; **Tutti i modelli** li mostra tutti. Sotto, i tuoi documenti.
+In **I miei documenti**, il riquadro **Inizia un documento** crea un nuovo documento da un modello con un solo tocco; **Tutti i modelli** apre la finestra **Nuovo documento** con tutti i modelli, per gruppo. Sotto, i tuoi documenti.
 
 ## Le schede
 

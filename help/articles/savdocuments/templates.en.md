@@ -22,7 +22,7 @@ The templates are real documents, already in good shape, with example texts to r
 ## Use a template
 
 - In the home, **Start a document** creates a document from one of the most used templates with one press.
-- [[templates]] in the side menu (or **All templates**) shows all of them, by group: press one to open the window **New document** with it chosen. See [Create or open a document](help:savdocuments/new-document).
+- **All templates** opens the window **New document** with every template: the chips above choose a group. [[templates]] in the side menu shows them all on the page, by group: press one to open the same window with it chosen. See [Create or open a document](help:savdocuments/new-document).
 
 ![The templates](img:savdocuments/templates-view "All the templates, by group, ready to use")
 

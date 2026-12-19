@@ -20,7 +20,7 @@ keywords: cartelle, organizzare, stella, preferiti, cerca, ordina, rinomina, spo
 
 - **Cerca nei tuoi documenti** in alto trova i documenti per nome, e per il nome del proprietario.
 - L’ordine: **Ultima modifica**, **Ultima apertura**, **Nome** o **Lunghezza** (il numero di parole).
-- [[view-list]] / [[icon:layout-grid|Anteprime]]: schede con l’immagine della prima pagina, o un elenco compatto.
+- [[view-list]] / [[icon:layout-grid|Griglia]]: schede con l’immagine della prima pagina, o un elenco compatto.
 
 ## Rinominare, copiare, scaricare
 

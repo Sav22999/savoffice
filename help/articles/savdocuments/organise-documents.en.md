@@ -20,7 +20,7 @@ keywords: folders, organise, star, favourites, search, sort, rename, move, copy,
 
 - **Search your documents** at the top finds documents by name, and by the name of their owner.
 - The order: **Last change**, **Last opened**, **Name** or **Length** (the number of words).
-- [[view-list]] / [[icon:layout-grid|Previews]]: cards with a picture of the first page, or a compact list.
+- [[view-list]] / [[icon:layout-grid|Grid]]: cards with a picture of the first page, or a compact list.
 
 ## Rename, copy, download
 
