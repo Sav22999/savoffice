@@ -68,7 +68,7 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
   open_calendar: ['Open SavCalendar', 'Apri SavCalendar'], open_schedules: ['Open SavSchedules', 'Apri SavSchedules'], shortcuts: ['Keyboard shortcuts', 'Scorciatoie da tastiera'],
 
   // views and side
-  v_today: ['Today', 'Oggi'], v_upcoming: ['Upcoming', 'Prossimi'], v_starred: ['Starred', 'Speciali'], v_done: ['Done', 'Fatte'], v_schedules: ['From SavSchedules', 'Da SavSchedules'], inbox: ['Inbox', 'In arrivo'],
+  v_today: ['Today', 'Oggi'], v_upcoming: ['Upcoming', 'Prossimi'], v_starred: ['Starred', 'Preferiti'], v_done: ['Done', 'Fatte'], v_schedules: ['From SavSchedules', 'Da SavSchedules'], inbox: ['Inbox', 'In arrivo'],
   views: ['Views', 'Viste'], lists: ['Lists', 'Liste'], my_lists: ['My lists', 'Le mie liste'], no_lists: ['No lists yet: + makes one.', 'Ancora nessuna lista: + ne crea una.'], archived_n: ['Archived ({n})', 'Archiviate ({n})'], labels: ['Labels', 'Etichette'],
   new_task: ['New task', 'Nuova attività'], new_list: ['New list', 'Nuova lista'], new_board: ['New board', 'Nuova bacheca'], open_file: ['Open a file', 'Apri un file'], board: ['Board', 'Bacheca'], search_tasks: ['Search tasks', 'Cerca attività'],
   n_open: ['{n} to do', '{n} da fare'], n_tasks: ['{n} tasks', '{n} attività'], n_items: ['{n} things', '{n} elementi'], overdue: ['Overdue', 'In ritardo'], move_today: ['Move to today', 'Sposta a oggi'], moved_today: ['{n} moved to today', '{n} spostate a oggi'],
@@ -88,7 +88,7 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
   imported_n: ['{n} tasks added', '{n} attività aggiunte'], opened_list: ['“{l}” opened: {n} tasks', '«{l}» aperta: {n} attività'],
   qa_ph: ['Add a task… e.g. “Call Anna tomorrow 15:00 !high #work”', 'Aggiungi un’attività… es. «Chiamare Anna domani 15:00 !alta #lavoro»'], qa_ph_short: ['Add a task…', 'Aggiungi un’attività…'],
   qa_understood: ['Understood:', 'Ho capito:'], qa_hint: ['Enter adds it. Days, times, !priority, #labels and @lists are understood.', 'Invio la aggiunge. Giorni, orari, !priorità, #etichette e @liste vengono capiti.'], added_to: ['Added to {l}', 'Aggiunta a {l}'],
-  mark_done: ['Mark as done', 'Segna come fatta'], mark_open: ['Mark as not done', 'Segna come da fare'], star: ['Star', 'Aggiungi agli speciali'], unstar: ['Remove the star', 'Togli dagli speciali'], no_title: ['(no title)', '(senza titolo)'],
+  mark_done: ['Mark as done', 'Segna come fatta'], mark_open: ['Mark as not done', 'Segna come da fare'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], no_title: ['(no title)', '(senza titolo)'],
   done_one: ['Done!', 'Fatto!'], done_next: ['Done! The next one is {d}', 'Fatto! La prossima è {d}'],
   k_new: ['New task (quick add)', 'Nuova attività (aggiunta rapida)'], k_search: ['Search', 'Cerca'], k_board: ['List or board', 'Lista o bacheca'], k_quick: ['In the quick add: “tomorrow”, “friday 3pm”, “every monday”, “!high”, “#label”, “@list”, “*” for the star.', 'Nell’aggiunta rapida: «domani», «venerdì 15:00», «ogni lunedì», «!alta», «#etichetta», «@lista», «*» per la stella.'],
 
