@@ -1436,7 +1436,9 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       const l = it(), link = links()[linkKey()];
       const fmt = fmtNow(), app = appName();
       return [{ label: 'SavDrive', items: [{ icon: 'so-cloud-up', label: link ? (l ? 'Salva in SavDrive' : 'Save in SavDrive') : (l ? 'Salva una copia in SavDrive' : 'Save a copy in SavDrive'), description: link?.name || '', keywords: 'drive cloud save salva', run: saveToDrive },
-        ...(fmt ? [{ icon: 'so-cloud-up', label: l ? `Converti in ${app}` : `Convert to ${app}`, description: link.name, keywords: 'convert converti format formato ' + fmt.ext, run: convertInDrive }, { icon: 'so-cloud-up', label: (l ? 'Formato del file: .' : 'File format: .') + fmt.ext, description: link.name, keywords: 'format formato ' + fmt.ext, run: formatDialog }] : [])] }];
+        ...(fmt ? [{ icon: 'so-cloud-up', label: l ? `Converti in ${app}` : `Convert to ${app}`, description: link.name, keywords: 'convert converti format formato ' + fmt.ext, run: convertInDrive }, { icon: 'so-cloud-up', label: (l ? 'Formato del file: .' : 'File format: .') + fmt.ext, description: link.name, keywords: 'format formato ' + fmt.ext, run: formatDialog }] : [])] },
+        // the document sent in a chat of SavChats, in the format it is saved in (a .docx stays a .docx)
+        ...(window.SavOffice?.chatsCommands?.(() => { const cur = exp, f = fmtNow(); return cur ? cur.make(f?.ok ? f.ext : undefined) : null; }) || [])];
     },
   });
   paintAll();
@@ -3168,13 +3170,15 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   const open = () => new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('files', mode), s = t.objectStore('files'); const out = fn(s); t.oncomplete = () => { db.close(); res(out?.result); }; t.onerror = () => { db.close(); rej(t.error); }; }); };
   /** A file handed to another app of the suite (../<app>/?handoff=<key>), which takes it as a file of the device. */
-  async function handTo(app, blob, name = 'file') {
+  // win: a window the app opened itself during the click (SavOffice.chatsMake), before the file was ready
+  async function handTo(app, blob, name = 'file', win = null) {
     if (!/^sav[a-z]+$/.test(app || '')) return false;
     const key = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
     const href = new URL(`../${app}/?handoff=${key}`, location.href.split('#')[0]).href;
     // the window first (a browser lets a page open one only during the click), then the file it will take
-    const w = window.open(href, '_blank');
+    const w = win || window.open(href, '_blank');
     await tx('readwrite', (s) => { s.put({ blob, name: String(name || 'file').slice(0, 200), at: Date.now() }, key); });
+    if (win) win.location.replace(href);
     // files left by a window that never came: away after a while
     tx('readwrite', (s) => { const r = s.openCursor(); r.onsuccess = () => { const c = r.result; if (!c) return; if (Date.now() - (c.value?.at || 0) > KEEP) c.delete(); c.continue(); }; }).catch(() => {});
     if (!w) location.href = href; // no new window allowed: here
@@ -3254,6 +3258,44 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   }
   const compressFile = (blob, name) => window.SavOffice?.handTo?.('savcompresser', blob, name);
   window.SavOffice = Object.assign(window.SavOffice || {}, { compressible, compressDrive, compressFile });
+})();
+
+/*
+ * SavOffice.chats — «Send in SavChats», the same in every app that has files or documents (SavDrive, SavPhotos, SavPdfs,
+ * every editor in ⌘J): the file opens in SavChats (in testing), where the person chooses the chat it goes to; it is
+ * encrypted there, on the device, before it leaves.
+ *   SavOffice.chatsDrive(ids)          files of SavDrive: ../savchats/?savdrive=<id> (one, through SavOffice.fromDrive)
+ *                                      or ?drive=<id>,<id>… (several, at most 30)
+ *   SavOffice.chatsFile(blob, name)    a file the app holds (SavOffice.handTo)
+ *   SavOffice.chatsMake(make)          a file still to be made (make: async () => ({blob, name})): the window opens at
+ *                                      once, during the click, as a browser wants, and gets the file when it is ready
+ *   SavOffice.chatsLabel()             its words, «Invia in SavChats»; SavOffice.chatsIcon() the name of its icon
+ *                                      (so-chats, registered here: no app needs it in its own icons)
+ */
+(() => {
+  const it = () => (document.documentElement.lang || navigator.language || 'en').startsWith('it');
+  const ICON = '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="m10 9.5 4 2.5-4 2.5z"/>';
+  const chatsIcon = () => { if (!chatsIcon.done && window.Sav?.registerIcon) { window.Sav.registerIcon('so-chats', ICON); chatsIcon.done = true; } return 'so-chats'; };
+  const chatsLabel = () => (it() ? 'Invia in SavChats' : 'Send in SavChats');
+  const page = (q) => new URL(`../savchats/${q}`, location.href.split('#')[0]).href;
+  function chatsDrive(ids) {
+    const list = [...new Set((ids || []).filter((x) => /^[A-Za-z0-9]{16}$/.test(x)))].slice(0, 30);
+    if (!list.length) return false;
+    window.open(page(list.length === 1 ? `?savdrive=${list[0]}` : `?drive=${list.join(',')}`), '_blank', 'noopener');
+    return true;
+  }
+  const chatsFile = (blob, name) => window.SavOffice?.handTo?.('savchats', blob, name);
+  async function chatsMake(make) {
+    const w = window.open('', '_blank'); // now, while the click lasts: later the browser would refuse it
+    try {
+      const x = await make();
+      if (!x?.blob) { w?.close(); return false; }
+      return window.SavOffice.handTo('savchats', x.blob, x.name || 'file', w && !w.closed ? w : null);
+    } catch (e) { w?.close(); throw e; }
+  }
+  /** For ⌘J: the open document of an editor (make, as its «Download») sent in a chat. */
+  const chatsCommands = (make) => (typeof make === 'function' ? [{ label: 'SavChats', items: [{ icon: chatsIcon(), label: chatsLabel(), keywords: 'chat chats message messaggio send invia condividi share savchats', run: () => chatsMake(make).catch(() => window.Sav?.toast?.(it() ? 'Il file non si è potuto preparare.' : 'The file could not be made.', { variant: 'danger' })) }] }] : []);
+  window.SavOffice = Object.assign(window.SavOffice || {}, { chatsDrive, chatsFile, chatsMake, chatsLabel, chatsIcon, chatsCommands });
 })();
 
 /*
