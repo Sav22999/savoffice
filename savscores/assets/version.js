@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.9';
+export const VERSION = '1.0.10';
 
 export const CHANGES = [
+  {
+    v: '1.0.10', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Ancora niente aperto»…)'],
+    ],
+  },
   {
     v: '1.0.9', date: '2026-12-19', items: [
       ['Started for the first time without a connection, the app also has the pieces it shares with the other apps (the links to their files, the window to insert media)', 'Aperta la prima volta senza connessione, l’app ha anche i pezzi che condivide con le altre app (i collegamenti ai loro file, la finestra per inserire media)'],

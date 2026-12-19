@@ -133,7 +133,7 @@ const T = {
   starred: ["Starred", "Preferiti"],
   empty_starred: ["Nothing starred yet", "Ancora nessun preferito"],
   empty_starred_t: ["Press the star of a score to find it here.", "Premi la stella di uno spartito per ritrovarlo qui."],
-  empty_recent: ["Nothing opened yet", "Ancora nulla di aperto"],
+  empty_recent: ["Nothing opened yet", "Ancora niente aperto"],
   empty_recent_t: ["The scores you open are found here, the latest first.", "Gli spartiti che apri si ritrovano qui, dal più recente."],
   new_l: ["New", "Nuovo"],
   all_templates: ["All templates", "Tutti i modelli"],
