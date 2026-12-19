@@ -8,6 +8,11 @@ export const CHANGES = [
     ],
   },
   {
+    v: '1.5.23', date: '2026-12-19', items: [
+      ['After a CSV is downloaded, «Open in SavSpreadsheets» opens it there, to sort it, filter it or chart it (the CSV of a calendar)', 'Dopo aver scaricato un CSV, «Apri in SavSpreadsheets» lo apre lì, per ordinarlo, filtrarlo o farne un grafico (il CSV di un calendario)'],
+    ],
+  },
+  {
     v: '1.5.22', date: '2026-12-19', items: [
       ['An event of your calendars becomes an invitation of SavInvites with its date, place and text (“Make an invitation”), and a birthday a party to plan', 'Un evento dei tuoi calendari diventa un invito di SavInvites con data, luogo e testo («Crea un invito»), e un compleanno una festa da organizzare'],
       ['A student no longer sees in the calendar an assignment of SavClasses that is not open yet, nor one closed and hidden by the teachers', 'Uno studente non vede più nel calendario un compito di SavClasses non ancora aperto, né uno chiuso e nascosto dagli insegnanti'],
