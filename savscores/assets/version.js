@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.1';
+export const VERSION = '1.0.2';
 
 export const CHANGES = [
+  {
+    v: '1.0.2', date: '2026-12-19', items: [
+      ['The panels on the right look right: the number fields no longer overlap or go past the edge, the fields in a row line up, the crescendo and diminuendo signs are visible, the jump marks (D.C. al Fine…) fit on one line', 'I pannelli a destra si vedono bene: i campi numerici non si sovrappongono più e non escono dal bordo, i campi sulla stessa riga sono allineati, i segni di crescendo e diminuendo si vedono, i salti (D.C. al Fine…) stanno su una riga'],
+      ['On phones the bar of the panels stays visible while a panel is open, so you go from one to another directly', 'Sul telefono la barra dei pannelli resta visibile mentre un pannello è aperto, così passi dall’uno all’altro direttamente'],
+    ],
+  },
   {
     v: '1.0.1', date: '2026-12-19', items: [
       ['The editor looks like the other editors of SavOffice: the pages on the left, the panels on the right (Palettes, Properties, Instruments, Page, Sound), Play as the main button at the top; on phones the panels are in the bar at the bottom', 'L’editor è come gli altri editor di SavOffice: le pagine a sinistra, i pannelli a destra (Tavolozze, Proprietà, Strumenti, Pagina, Suono), Riproduci come pulsante principale in alto; sul telefono i pannelli sono nella barra in basso'],
