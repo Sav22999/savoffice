@@ -55,5 +55,5 @@ conta come le altre: se era una prova, eliminala dagli ospiti.
 
 - **Torna bozza**: il link smette di funzionare finché non lo pubblichi di nuovo; le risposte restano.
 - **Annulla l’evento**: l’invito dirà che è annullato e nessuno potrà rispondere. Gli ospiti che hanno lasciato l’email ricevono un avviso. **Si fa di nuovo** lo riapre.
-- [[icon:copy-plus|Duplica]], [[icon:download|Scarica .savinv]] e [[icon:trash|Elimina l’invito]].
+- [[icon:copy-plus|Duplica]], [[icon:download|Scarica .savinv]] e [[to-trash]].
 - **Stampa o salva come PDF**: apre l’invito in una nuova scheda; da lì usa la stampa del browser.

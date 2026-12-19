@@ -55,5 +55,5 @@ counts like the others: if it was a test, delete it from the guests.
 
 - **Back to draft**: the link stops working until you publish it again; the answers stay.
 - **Cancel the event**: the invitation says it is cancelled and nobody can answer. The guests who left an email are told. **It is on again** opens it again.
-- [[icon:copy-plus|Duplicate]], [[icon:download|Download .savinv]] and [[icon:trash|Delete the invitation]].
+- [[icon:copy-plus|Duplicate]], [[icon:download|Download .savinv]] and [[to-trash]].
 - **Print or save as PDF**: opens the invitation in a new tab; from there use the print of the browser.

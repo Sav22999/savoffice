@@ -15,7 +15,7 @@ prima con un sondaggio di SavSchedules ([SavInvites e le altre app](help:savinvi
 
 - L’invito è ancora una **Bozza**, o è tornato bozza: per gli ospiti una bozza non esiste. Premi [[icon:send|Pubblica]]: il link è lo stesso di prima. Tu, con il tuo account, la vedi lo stesso.
 - Il link è sbagliato (manca un pezzo?).
-- L’invito è stato eliminato: il link non tornerà a funzionare.
+- L’invito è nel cestino: il link torna a funzionare quando lo ripristini. Se è stato eliminato per sempre, non tornerà a funzionare.
 
 ## Non vedo il meteo
 
@@ -54,4 +54,4 @@ L’ospite voleva aggiungere accompagnatori a un invito ormai pieno: resta con l
 
 ## «Hai raggiunto il massimo di inviti (300).»
 
-Elimina gli inviti che non ti servono più (prima scarica il loro .savinv, se vuoi tenerli).
+Sposta nel cestino gli inviti che non ti servono più e svuota il cestino (prima scarica il loro .savinv, se vuoi tenerli).

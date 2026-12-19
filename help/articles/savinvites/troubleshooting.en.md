@@ -15,7 +15,7 @@ find it first with a poll of SavSchedules ([SavInvites and the other apps](help:
 
 - The invitation is still a **Draft**, or went back to draft: for guests a draft does not exist. Press [[icon:send|Publish]]: the link is the same as before. You, with your account, see it all the same.
 - The link is wrong (a piece missing?).
-- The invitation was deleted: the link will not work again.
+- The invitation is in the trash: the link works again when you restore it. If it was deleted for good, it will not work again.
 
 ## I do not see the weather
 
@@ -53,4 +53,4 @@ The guest wanted to add people to an invitation that is now full: they stay with
 
 ## “You reached the most invitations (300).”
 
-Delete the invitations you no longer need (download their .savinv first, if you want to keep them).
+Move the invitations you no longer need to the trash and empty the trash (download their .savinv first, if you want to keep them).

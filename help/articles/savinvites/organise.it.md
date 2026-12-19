@@ -1,9 +1,9 @@
 ---
 title: Organizzare gli inviti
-summary: Le sezioni della home, la ricerca, l’ordine, i preferiti, l’archivio, duplicare ed eliminare un invito.
+summary: Le sezioni della home, la ricerca, l’ordine, i preferiti, l’archivio, duplicare un invito e il cestino.
 category: organise
 order: 10
-keywords: home, sezioni, in arrivo, bozze, passati, preferiti, archiviati, archivio, ordina, cerca, duplica, elimina, nascondi
+keywords: home, sezioni, in arrivo, bozze, passati, preferiti, archiviati, archivio, ordina, cerca, duplica, elimina, cestino, ripristina, nascondi
 ---
 
 ## Le sezioni
@@ -21,6 +21,7 @@ preferiti del browser.
 | **Preferiti** | Gli inviti con la stella |
 | **Occasioni** | Le trenta occasioni nei loro gruppi: un clic inizia un invito di quel tipo |
 | **Archiviati** | Gli inviti messi da parte senza eliminarli |
+| **Cestino** | Gli inviti spostati nel cestino, per 30 giorni (è l’ultima sezione, con il loro numero) |
 
 Quali sezioni restano fisse nel menu, e in che ordine, lo scegli tu: vedi [Le sezioni della home](help:savoffice/home-sections).
 
@@ -41,11 +42,19 @@ Una scheda si apre con un clic: una bozza apre l’editor, un invito pubblicato 
 - [[icon:copy-plus|Duplica]] crea una copia come bozza (**Copia creata**), con le cose da portare ma senza ospiti né bacheca.
 - [[icon:download|Scarica .savinv]] salva l’invito in un file ([SavInvites e le altre app](help:savinvites/with-other-apps)).
 - [[archive]] lo mette in **Archiviati**; dal suo menu, **Togli dall’archivio** lo riporta tra gli altri.
-- [[delete]] lo elimina.
+- [[to-trash]] lo sposta nel cestino, senza chiedere conferma: **Annulla** nel messaggio lo riporta subito indietro.
 
 La stella sulla scheda ([[star]]) lo mette nei **Preferiti**. Dal menu puoi anche toglierlo dagli elenchi senza
 eliminarlo: vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
-> [!warning]
-> SavInvites non ha un cestino: **Elimina** cancella l’invito per sempre, con le risposte degli ospiti e la bacheca, e il
-> suo link smette di funzionare. Se vuoi solo toglierlo di mezzo, archivialo.
+## Il cestino
+
+Gli inviti restano nel **Cestino** 30 giorni, poi vengono eliminati da soli, con i loro ospiti. Nel frattempo il loro
+link non funziona (gli ospiti vedono che l’invito non c’è) e non compaiono in SavCalendar. Le risposte degli ospiti, la
+bacheca e le cose da portare restano: ripristinando l’invito torna tutto com’era.
+
+- [[more]] sulla scheda di un invito nel cestino: [[restore]] lo riporta tra gli altri; [[delete-forever]] lo cancella subito, dopo una conferma.
+- [[empty-trash]], in alto, elimina per sempre tutti gli inviti del cestino, dopo una conferma.
+
+> [!tip]
+> Se vuoi solo togliere un invito di mezzo senza che il link smetta di funzionare, archivialo invece di spostarlo nel cestino.

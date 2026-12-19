@@ -1,9 +1,9 @@
 ---
 title: Organise your invitations
-summary: The sections of the home, search, order, starred, the archive, duplicating and deleting an invitation.
+summary: The sections of the home, search, order, starred, the archive, duplicating an invitation and the trash.
 category: organise
 order: 10
-keywords: home, sections, coming up, drafts, past, starred, archived, archive, sort, search, duplicate, delete, hide
+keywords: home, sections, coming up, drafts, past, starred, archived, archive, sort, search, duplicate, delete, trash, restore, hide
 ---
 
 ## The sections
@@ -21,6 +21,7 @@ section as a bookmark.
 | **Starred** | Invitations with the star |
 | **Occasions** | The thirty occasions in their groups: a click starts an invitation of that kind |
 | **Archived** | Invitations put away without deleting them |
+| **Trash** | Invitations moved to the trash, for 30 days (it is the last section, with their number) |
 
 You choose which sections stay pinned in the menu, and in which order: see [The sections of the home](help:savoffice/home-sections).
 
@@ -41,11 +42,19 @@ A card opens with a click: a draft opens the editor, a published invitation open
 - [[icon:copy-plus|Duplicate]] makes a copy as a draft (**Copy made**), with the things to bring but without guests or board.
 - [[icon:download|Download .savinv]] saves the invitation as a file ([SavInvites and the other apps](help:savinvites/with-other-apps)).
 - [[archive]] puts it in **Archived**; from its menu, **Take out of the archive** brings it back with the others.
-- [[delete]] deletes it.
+- [[to-trash]] moves it to the trash, without asking: **Undo** in the message brings it straight back.
 
 The star on the card ([[star]]) puts it in **Starred**. From the menu you can also take it out of the lists without
 deleting it: see [Hide from the lists](help:savoffice/hidden-items).
 
-> [!warning]
-> SavInvites has no trash: **Delete** removes the invitation for good, with the answers of the guests and the board, and
-> its link stops working. If you only want it out of the way, archive it.
+## The trash
+
+Invitations stay in the **Trash** for 30 days, then they are deleted by themselves, with their guests. Meanwhile their
+link does not work (guests see that the invitation is not there) and they are not in SavCalendar. The answers of the
+guests, the board and the things to bring are kept: restoring the invitation brings everything back.
+
+- [[more]] on the card of an invitation in the trash: [[restore]] brings it back with the others; [[delete-forever]] removes it at once, after a confirmation.
+- [[empty-trash]], on top, deletes every invitation in the trash for good, after a confirmation.
+
+> [!tip]
+> If you only want an invitation out of the way while its link keeps working, archive it instead of moving it to the trash.
