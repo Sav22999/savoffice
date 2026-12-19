@@ -115,7 +115,7 @@ export function newEvent(want) {
  *  not pinned at first (SavOffice.home). Occasions is the page of every occasion to start from (the templates of the others). */
 export const sections = () => [['all', '', 'your_invites', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['upcoming', 'upcoming', 'f_upcoming', 'calendar-heart'], ['drafts', 'drafts', 'f_drafts', 'pencil'], ['past', 'past', 'f_past', 'history'],
   ['starred', 'starred', 'f_starred', 'star'], ['archived', 'archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash', 'trash']]
-  .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
+  .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), short: id === 'all' ? t('your_invites_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 /** The section of an address (#/<v>): '' or an unknown one is "Your invitations". */
 export const sectionOf = (v) => sections().find((s) => s.v === v)?.id || 'all';
 
@@ -146,7 +146,7 @@ export function homeScreen(root, wantNew = false, view = '') {
   const defs = sections();
   const bottom = () => {
     const b = HOME ? HOME.bar('savinvites', defs) : { defs, max: 5 };
-    return window.SavOffice?.bottomNav?.({ label: t('your_invites'), current: filter, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: '#/' + d.v })) });
+    return window.SavOffice?.bottomNav?.({ label: t('your_invites'), current: filter, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, href: '#/' + d.v })) });
   };
   let bnav = bottom();
   // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists)

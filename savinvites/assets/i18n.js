@@ -298,7 +298,7 @@ const T = {
   guest_trashed: ['{n} moved to the trash', '{n} spostato nel cestino'], back_guests: ['Back to the guests', 'Torna agli ospiti'], trash_n: ['Trash ({n})', 'Cestino ({n})'],
   guests_trash_t: ['These answers no longer count: their places and what they were bringing are free again. They stay here for 30 days, then they are deleted.', 'Queste risposte non contano più: i loro posti e quello che portavano sono di nuovo liberi. Restano qui 30 giorni, poi vengono eliminate.'],
   guests_trash_e: ['Guests moved to the trash stay here for 30 days.', 'Gli ospiti spostati nel cestino restano qui per 30 giorni.'], empty_guests_t: ['{n} answers will be gone for good.', '{n} risposte spariranno per sempre.'],
-  your_invites: ['Your invitations', 'I tuoi inviti'], your_invites_list: ['Invitations', 'Inviti'], f_upcoming: ['Coming up', 'In arrivo'], f_drafts: ['Drafts', 'Bozze'], f_past: ['Past', 'Passati'], f_starred: ['Starred', 'Preferiti'], f_archived: ['Archived', 'Archiviati'],
+  your_invites: ['Your invitations', 'I tuoi inviti'], your_invites_s: ['Invitations', 'Inviti'], your_invites_list: ['Invitations', 'Inviti'], f_upcoming: ['Coming up', 'In arrivo'], f_drafts: ['Drafts', 'Bozze'], f_past: ['Past', 'Passati'], f_starred: ['Starred', 'Preferiti'], f_archived: ['Archived', 'Archiviati'],
   people_upcoming: ['people coming to your next events', 'persone ai tuoi prossimi eventi'], draft_hint: ['Draft: publish it to share it', 'Bozza: pubblicala per condividerla'], counts_line: ['{y} coming · {m} maybe', '{y} vengono · {m} forse'], wait_n: ['{n} waiting', '{n} in attesa'],
   search_invites: ['Search invitations', 'Cerca negli inviti'], no_invites: ['Your first invitation', 'Il tuo primo invito'], no_invites_t: ['Choose an occasion and share the link: guests answer without an account.', 'Scegli un’occasione e condividi il link: gli ospiti rispondono senza account.'],
   new_invite: ['New invitation', 'Nuovo invito'], inv_name: ['Name of the invitation', 'Nome dell’invito'], occasion: ['Occasion', 'Occasione'], all_occasions: ['All occasions', 'Tutte le occasioni'],
@@ -420,5 +420,5 @@ export function when(iso) {
   if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
   if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
   if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString((lang === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }

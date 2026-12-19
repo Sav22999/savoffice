@@ -1,7 +1,12 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.8.3';
+export const VERSION = '0.8.4';
 
 export const CHANGES = [
+  {
+    v: '0.8.4', date: '2026-12-19', items: [
+      ['Invitations in short on phones; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Inviti in breve sul telefono; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '0.8.3', date: '2026-12-19', items: [
       ['Home cards as in the other apps (picture edge to edge, no frame); All occasions opens a window with search and groups; Guests page with Back to the invitation, figures, search and filter, and its Trash as a page; Share window and title-bar button as in SavForms; occasion chosen from a list in Look; no back buttons to the home in Settings and What\'s new', 'Schede della home come nelle altre app (immagine a filo, senza cornice); Tutte le occasioni apre una finestra con ricerca e gruppi; pagina Ospiti con Torna all\'invito, numeri, ricerca e filtro, e il suo Cestino come pagina; finestra Condividi e pulsante nella barra come in SavForms; occasione scelta da un elenco in Aspetto; niente pulsanti per tornare alla home in Impostazioni e Novità'],
