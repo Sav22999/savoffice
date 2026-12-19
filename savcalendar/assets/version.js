@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.29';
+export const VERSION = '1.5.30';
 
 export const CHANGES = [
+  {
+    v: '1.5.30', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice («Unstar»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Preferiti», «Aggiungi ai preferiti», «Togli dai preferiti»…)'],
+    ],
+  },
   {
     v: '1.5.29', date: '2026-12-19', items: [
       ['The shared levels file is kept for offline use, so a first start without connection opens', 'Il file condiviso dei livelli è tenuto per l\'uso offline, così un primo avvio senza connessione si apre'],
