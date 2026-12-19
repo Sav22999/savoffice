@@ -5,7 +5,7 @@ import { getLang } from './i18n.js';
  * user: the account (the same of SavSchedules, SavCalendar and SavForms) · prefs: settings of SavInvites · events: the
  * invitations of the account (without their picture and settings) · the addresses of the other apps
  */
-export const S = { user: null, csrf: '', config: {}, prefs: {}, events: [], calendarUrl: '../savcalendar/', schedulesUrl: '../savschedules/', splitsUrl: '../savsplits/', appUrl: '', ready: false };
+export const S = { user: null, csrf: '', config: {}, prefs: {}, events: [], calendarUrl: '../savcalendar/', schedulesUrl: '../savschedules/', splitsUrl: '../savsplits/', mailUrl: '../savmail/', appUrl: '', ready: false };
 
 export async function api(r, body, query = {}) {
   const q = Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('');

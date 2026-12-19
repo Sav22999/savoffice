@@ -310,6 +310,7 @@ const T = {
   err_date_required: ['Choose the date of the event first.', 'Prima scegli la data dell’evento.'], err_dates_order: ['The event must end after it starts.', 'L’evento deve finire dopo l’inizio.'], err_bad_file: ['The file is not an invitation of SavInvites.', 'Il file non è un invito di SavInvites.'],
   guest_email: ['Email (optional)', 'Email (facoltativa)'], host_adults: ['Adults with them', 'Adulti con lui o lei'],
   split_costs: ['Split the costs', 'Dividi le spese'], split_costs_t: ['Who paid what, in SavSplits', 'Chi ha pagato cosa, in SavSplits'],
+  no_date_yet: ['No date yet?', 'Non hai ancora la data?'], find_date: ['Find one with your guests in SavSchedules', 'Trovala con i tuoi ospiti in SavSchedules'], write_savmail: ['Write in SavMail', 'Scrivi in SavMail'], see_in_calendar: ['See in SavCalendar', 'Vedi in SavCalendar'],
   changed: ['Changes…', 'Modifiche…'], saving: ['Saving…', 'Salvataggio…'], not_saved: ['Not saved', 'Non salvato'],
   err_bad_image: ['Choose a PNG, JPEG or WebP picture.', 'Scegli un’immagine PNG, JPEG o WebP.'], err_too_big: ['The picture is too big.', 'La foto è troppo grande.'], err_not_found: ['Not found.', 'Non trovato.'],
 };

@@ -24,6 +24,7 @@ async function start() {
   S.calendarUrl = r.calendar || '../savcalendar/';
   S.schedulesUrl = r.schedules || '../savschedules/';
   S.splitsUrl = r.splits || '../savsplits/';
+  S.mailUrl = r.mail || '../savmail/';
   S.appUrl = r.app || '';
   applyTheme();
   await loadEvents();
@@ -65,7 +66,8 @@ async function boot() {
 }
 
 async function route() {
-  const [, a = '', ...rest] = location.hash.split('/'), n = ++turn;
+  const [path, query = ''] = location.hash.split('?');
+  const [, a = '', ...rest] = path.split('/'), n = ++turn;
   leave?.();
   leave = null;
   commands(); // the search of actions (⌘J / Ctrl+J): the screen adds its own
@@ -90,7 +92,12 @@ async function route() {
       return;
     }
     const { homeScreen } = await import('./home.js');
-    const x = homeScreen(root, a === 'new' ? rest[0] || true : false);
+    // #/new?kind=…&title=…&start=…&end=…&day=…&tz=…&place=…&address=…&descr=… — an invitation already filled in by
+    // another app of SavOffice (the chosen date of SavSchedules, an event of SavCalendar, a birthday of SavContacts, a class)
+    const q = new URLSearchParams(query);
+    const want = a !== 'new' ? false : query ? Object.fromEntries(['kind', 'title', 'start', 'end', 'day', 'tz', 'place', 'address', 'descr', 'from'].map((k) => [k, q.get(k) || ''])) : rest[0] || true;
+    if (query) history.replaceState(null, '', '#/new');
+    const x = homeScreen(root, want);
     if (n === turn) leave = x; else x?.();
   } catch (e) {
     if (n !== turn) return;

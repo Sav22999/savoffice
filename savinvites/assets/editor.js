@@ -247,7 +247,7 @@ export async function editorScreen(root, id, tab = 'edit') {
           setSw('weather', t('s_weather'), t('s_weather_t'))),
         group(t('g_notify'),
           setSw('notify', t('s_notify'), S.config.mailReady === false ? t('mail_off') : t('s_notify_t', { e: S.user.email })),
-          row(t('in_calendar'), t('in_calendar_t'), inCal)),
+          row(t('in_calendar'), t('in_calendar_t'), h('div.prow', E.starts ? btn(t('see_in_calendar'), { size: 'sm', appearance: 'ghost', icon: 'external-link', href: S.calendarUrl + '#/day/' + toLocalInput(E.starts, E.tz).slice(0, 10), target: '_blank', rel: 'noopener' }) : null, inCal))),
         h('div.osec', h('h3', t('questions')), h('p.muted.small', t('questions_t')), questionsBox()));
     };
     draw();

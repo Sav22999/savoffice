@@ -37,6 +37,9 @@ export async function guestsView(box, E, o = {}) {
       actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => { apply(await api('inv.guest.save', { id: E.id, guest: g?.id, name: name.value, email: email.value, answer: G.answer, adults: G.adults, kids: G.kids, note: note.value, answers: G.answers })); toast(t('saved'), 'success'); } }] });
   }
 
+  /** SavSplits with a group of the event ready to create: its name and who comes (#/new?kind=event&name=…&people=…). */
+  const splitsLink = () => S.splitsUrl + '#/new?' + new URLSearchParams({ kind: 'event', name: (R.event.title || '').slice(0, 80), people: R.guests.filter((g) => g.answer === 'yes').map((g) => g.name.replace(/,/g, ' ')).slice(0, 59).join(',') });
+
   function guestRow(g) {
     const extra = qs().map((q) => [q.title, answerText(q, g.answers[q.id])]).filter(([, v]) => v);
     const brings = R.items.flatMap((i) => (i.by || []).filter((b) => b.guest === g.id).map((b) => (b.qty > 1 ? b.qty + ' × ' : '') + i.label));
@@ -47,6 +50,7 @@ export async function guestsView(box, E, o = {}) {
       brings.length ? h('small.gbring', icon('gift'), ' ', brings.join(', ')) : null,
       g.note ? h('blockquote.gnote', g.note) : null),
     dropBtn('ellipsis-vertical', t('more'), [['pencil', t('edit'), () => editGuest(g)],
+      g.email ? ['square-pen', t('write_savmail'), () => window.open(S.mailUrl + '#/compose?to=' + encodeURIComponent(`${g.name} <${g.email}>`), '_blank', 'noopener')] : null,
       ...['yes', 'maybe', 'no'].filter((k) => k !== g.answer).map((k) => [ANS[k][1], t('mark_as', { a: t('a_' + k) }), async () => apply(await api('inv.guest.save', { ...g, id: E.id, guest: g.id, answer: k }))]),
       '-', ['trash', t('delete'), async () => { if (await confirm(t('delete_guest'), t('delete_guest_t', { n: g.name }), t('delete'))) apply(await api('inv.guest.delete', { id: E.id, guests: [g.id] })); }, { danger: true }]], { caret: false, placement: 'bottom-end' }));
   }
@@ -69,7 +73,7 @@ export async function guestsView(box, E, o = {}) {
         } }) : null,
         R.guests.length ? btn(t('download_csv'), { icon: 'file-spreadsheet', size: 'sm', appearance: 'outline', href: `api/?r=inv.csv&id=${E.id}` }) : null,
         E.status !== 'draft' ? btn(t('share'), { icon: 'share-2', size: 'sm', appearance: 'outline', onclick: () => o.shareDialog?.() }) : null,
-        btn(t('split_costs'), { icon: 'receipt', size: 'sm', appearance: 'ghost', title: t('split_costs_t'), href: S.splitsUrl, target: '_blank', rel: 'noopener' })));
+        btn(t('split_costs'), { icon: 'receipt', size: 'sm', appearance: 'ghost', title: t('split_costs_t'), href: splitsLink(), target: '_blank', rel: 'noopener' })));
     const guests = h('section.gcard', h('div.ghead', h('h2', filter === 'all' ? t('guests') : t('a_' + filter)), h('div.spacer'), h('div.gsearch', search)),
       list.length ? h('ul.glist', list.map(guestRow)) : R.guests.length ? empty('search', t('nothing_found'), '') : empty('users', t('no_guests'), t(E.status === 'draft' ? 'no_guests_draft' : 'no_guests_t'), E.status !== 'draft' ? btn(t('share'), { icon: 'share-2', onclick: () => o.shareDialog?.() }) : null));
     put(box, h('div.gwrap', h('div.gcol', people, guests), h('div.gcol', bringCard(), boardCard())));

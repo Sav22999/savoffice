@@ -8,8 +8,8 @@ import { t, when } from './i18n.js';
 import { S, api, drop, inviteHash, keep, shareLink } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
 import { KINDS, kindIcon, lookOf, model, patternCss } from './themes.js';
-import { LOCAL_TZ } from './time.js';
-import { clock } from './invite.js';
+import { LOCAL_TZ, ZONES, fromLocalInput } from './time.js';
+import { clock, longDay } from './invite.js';
 
 /** A new invitation of a kind (its look and what it starts with), then its editor. extra: {title, starts} */
 export async function createEvent(kind, extra = {}) {
@@ -17,7 +17,8 @@ export async function createEvent(kind, extra = {}) {
   const settings = { ...m.settings };
   if (p.notifyNew) settings.notify = true;
   if (p.weatherNew === false) settings.weather = false;
-  const r = await api('inv.create', { title: extra.title || m.title, descr: m.descr, tz: p.tz || LOCAL_TZ, theme: lookOf(kind), settings, items: m.items, parts: m.parts, starts: extra.starts || undefined });
+  const r = await api('inv.create', { title: extra.title || m.title, descr: extra.descr || m.descr, tz: extra.tz || p.tz || LOCAL_TZ, theme: lookOf(kind), settings, items: m.items, parts: m.parts,
+    starts: extra.starts || undefined, ends: extra.ends || undefined, place: extra.place || undefined, address: extra.address || undefined });
   if (p.calNew === false) await api('inv.save', { id: r.event.id, inCalendar: false }).catch(() => {});
   keep(r.event);
   go('#/e/' + r.event.id);
@@ -51,14 +52,27 @@ export function eventMenu(e, after = () => {}) {
 }
 
 /** New: a name and an occasion, then Create. As in SavForms; it is also "All occasions". */
+/** What another app gave (#/new?…): when it starts and ends, as the moments the server keeps. A day alone starts at noon, on the clock of its zone. */
+function given(w) {
+  const tz = ZONES.includes(w.tz) ? w.tz : prefs().tz || LOCAL_TZ;
+  const iso = (x) => (x && !Number.isNaN(Date.parse(x)) ? new Date(x).toISOString() : undefined);
+  const starts = iso(w.start) || (/^\d{4}-\d{2}-\d{2}$/.test(w.day) ? fromLocalInput(w.day + 'T12:00', tz) : undefined);
+  return { title: w.title.slice(0, 200), descr: w.descr.slice(0, 5000), place: w.place.slice(0, 200), address: w.address.slice(0, 400), tz, starts, ends: starts ? iso(w.end) : undefined };
+}
+
 export function newEvent(want) {
+  const from = want && typeof want === 'object' ? given(want) : null;
+  if (from) want = want.kind;
   let pick = KINDS.some((k) => k[0] === want) ? want : KINDS[0][0];
-  const name = h('sav-input', { label: t('inv_name'), placeholder: t('untitled'), maxlength: 160, autofocus: true });
+  const name = h('sav-input', { label: t('inv_name'), placeholder: t('untitled'), maxlength: 160, autofocus: true, value: from?.title || '' });
+  // what came from the other app, said in the window: the date (and the place) the invitation will start with
+  const note = from && (from.starts || from.place) ? h('sav-alert', { variant: 'primary', appearance: 'soft' }, icon('calendar-heart', { slot: 'icon' }), [from.starts ? longDay(from.starts, from.tz) + ' · ' + clock(from.starts, from.tz) : '', from.place].filter(Boolean).join(' · ')) : null;
+  const findDate = from?.starts ? null : h('small.muted.ndate', t('no_date_yet'), ' ', h('a', { href: S.schedulesUrl + '#/new/poll', target: '_blank', rel: 'noopener' }, t('find_date')));
   const cards = {};
   const mark = () => Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === pick));
   const grid = h('div.mpick', KINDS.map(([k, ic, look]) => (cards[k] = tile(t('k_' + k), () => { pick = k; mark(); }, { class: 'qt mtile', style: `--c:${look.color};--b:${look.bg}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('k_' + k)), h('small.muted', t('k_' + k + '_t')))))));
   mark();
-  const d = dialog({ title: t('new_invite'), width: '50rem', body: h('div.form', name, h('div', h('span.flabel', t('occasion')), grid)), actions: [{ label: t('cancel') }, { label: t('create'), icon: 'plus', primary: true, run: () => createEvent(pick, { title: name.value.trim() }) }] });
+  const d = dialog({ title: t('new_invite'), width: '50rem', body: h('div.form', note, name, h('div', h('span.flabel', t('occasion')), grid), findDate), actions: [{ label: t('cancel') }, { label: t('create'), icon: 'plus', primary: true, run: () => createEvent(pick, { ...(from || {}), title: name.value.trim() }) }] });
   grid.addEventListener('dblclick', () => d.primary?.click());
 }
 
@@ -146,7 +160,7 @@ export function homeScreen(root, wantNew = false) {
 
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit(), bnav));
   draw();
-  if (wantNew) setTimeout(() => newEvent(typeof wantNew === 'string' ? wantNew : undefined), 50);
+  if (wantNew) setTimeout(() => newEvent(wantNew === true ? undefined : wantNew), 50);
   if (S.pendingFile) import('./files.js').then((m) => m.openPending());
   document.title = 'SavInvites';
   const onHome = (x) => {

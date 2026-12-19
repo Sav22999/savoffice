@@ -381,7 +381,7 @@ switch ($r) {
         $u = reader();
         $p = profile($u, (string)($_GET['tz'] ?? 'UTC'));
         $base = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/';
-        send_json(['ok' => true, 'prefs' => (object)profile_prefs($p), 'calendar' => $base . 'savcalendar/', 'schedules' => $base . 'savschedules/', 'splits' => $base . 'savsplits/', 'app' => app_url()]);
+        send_json(['ok' => true, 'prefs' => (object)profile_prefs($p), 'calendar' => $base . 'savcalendar/', 'schedules' => $base . 'savschedules/', 'splits' => $base . 'savsplits/', 'mail' => $base . 'savmail/', 'app' => app_url()]);
 
     case 'inv.prefs':
         $u = writer();

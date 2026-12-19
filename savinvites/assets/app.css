@@ -321,3 +321,4 @@ body.inviting { background: var(--sav-color-bg); }
 .umenu { display: flex; align-items: center; gap: .25rem; }
 .orow-c sav-number-input { width: 9.5rem; }
 .iph .spacer { flex: 1; }
+.ndate { display: block; } .ndate a { color: var(--sav-color-primary); }
