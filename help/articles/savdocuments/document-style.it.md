@@ -6,9 +6,9 @@ order: 130
 keywords: stile, tema, aspetto, carattere, font, Google Fonts, Bunny Fonts, font personalizzato, colori, accento, giustifica, lingua, sillabazione, spaziatura
 ---
 
-Il pannello [[icon:palette|Stile]] cambia tutto il documento in una volta, senza toccare il testo: quello che hai impostato a mano su singole parole resta.
+Il pannello [[icon:palette|Aspetto]] cambia tutto il documento in una volta, senza toccare il testo: quello che hai impostato a mano su singole parole resta.
 
-![Il pannello Stile](img:savdocuments/style-panel "Gli aspetti, i caratteri, i colori e le opzioni del testo")
+![Il pannello Aspetto](img:savdocuments/style-panel "Gli aspetti, i caratteri, i colori e le opzioni del testo")
 
 ## Aspetti
 

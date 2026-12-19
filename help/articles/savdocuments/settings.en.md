@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, options, defaults, spelling, Markdown, rulers, outline, theme, language, offline, export data
 ---
 
-Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top on phones); they apply to your account on every device. [[icon:arrow-left|Back to the documents]] takes you back to the home.
+Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top on phones); they apply to your account on every device. The logo, at the top left, takes you back to the home.
 
 ![SavDocuments settings](img:savdocuments/settings "The settings, with the sections on the left")
 
@@ -18,7 +18,7 @@ Your SavOffice account, the same in every app: **Your name**, **Password** (**Ch
 
 ## New documents
 
-How a new blank document starts: **Size**, **Orientation**, **Look**, **Typeface** and **Language of the text** (for spelling, hyphens and quotes). **All options** opens every setting of the [[icon:panel-top|Page]] and [[icon:palette|Style]] panels for new documents: margins, header, footer, headings, paragraphs; **Reset** goes back to the start. Templates keep their own look.
+How a new blank document starts: **Size**, **Orientation**, **Look**, **Typeface** and **Language of the text** (for spelling, hyphens and quotes). **All options** opens every setting of the [[icon:panel-top|Page]] and [[icon:palette|Look]] panels for new documents: margins, header, footer, headings, paragraphs; **Reset** goes back to the start. Templates keep their own look.
 
 ## Editor
 

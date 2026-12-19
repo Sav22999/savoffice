@@ -35,7 +35,7 @@ Chi ha il permesso **Commento** o **Scrittura**, con un account. Chi legge solta
 
 Le note sono come i commenti, ma **le vedi solo tu**, anche sui documenti degli altri (anche quelli che puoi solo leggere).
 
-1. Seleziona le parole, poi **Le mie note** nella barra sopra la selezione (per chi legge), oppure apri il pannello [[icon:sticky-note|Le mie note]].
+1. Seleziona le parole, poi **Le mie note** nella barra sopra la selezione (per chi legge), oppure apri il pannello [[icon:sticky-note|Note]].
 2. Scrivi la nota e premi **Aggiungi nota**.
 
 Sono evidenziate con un altro colore e restano private.

@@ -38,7 +38,7 @@ Write a number in **Goal of words**: the status bar shows **1,200 / 2,000 words*
 
 ## Spelling
 
-The browser underlines the words it does not know, in the **Language of the text** of the document ([[icon:palette|Style]] panel). Right click on a word with nothing selected for its suggestions. Turn it off in [[settings]] → **Editor** → **Check spelling**.
+The browser underlines the words it does not know, in the **Language of the text** of the document ([[icon:palette|Look]] panel). Right click on a word with nothing selected for its suggestions. Turn it off in [[settings]] → **Editor** → **Check spelling**.
 
 ## Search a command
 

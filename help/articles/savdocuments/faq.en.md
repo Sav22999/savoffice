@@ -34,7 +34,7 @@ On narrow screens the text is shown continuous, without pages. Print, PDF and Wo
 
 ## Spelling is not checked
 
-Check [[settings]] → **Editor** → **Check spelling**, and the **Language of the text** in the [[icon:palette|Style]] panel. The suggestions come from the browser: right click on a word with nothing selected.
+Check [[settings]] → **Editor** → **Check spelling**, and the **Language of the text** in the [[icon:palette|Look]] panel. The suggestions come from the browser: right click on a word with nothing selected.
 
 ## Messages you may see
 

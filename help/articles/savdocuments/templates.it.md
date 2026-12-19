@@ -36,4 +36,4 @@ Ogni tuo documento può diventare un modello:
 Compare in **I miei modelli**, in [[templates]] e nella finestra **Nuovo documento**. Un nuovo documento creato da lì è una copia: l’originale non cambia. Per toglierlo, **Togli dai miei modelli** nello stesso menu. Puoi averne fino a 30.
 
 > [!tip]
-> Un modello con la tua intestazione, i tuoi caratteri e i tuoi colori fa risparmiare tempo: impostali una volta nei pannelli [[icon:panel-top|Pagina]] e [[icon:palette|Stile]], poi usa il documento come modello.
+> Un modello con la tua intestazione, i tuoi caratteri e i tuoi colori fa risparmiare tempo: impostali una volta nei pannelli [[icon:panel-top|Pagina]] e [[icon:palette|Aspetto]], poi usa il documento come modello.

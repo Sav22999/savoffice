@@ -21,7 +21,7 @@ Put the cursor in a paragraph and choose in **Style**, the first list of the tex
 | **Quote** | a quotation, set apart |
 | **Code block** | code, in a fixed-width typeface |
 
-The headings make the [[outline]] on the left and the [table of contents](help:savdocuments/contents-footnotes); they can be numbered by themselves (**Number the headings** in the [[icon:palette|Style]] panel). Their typeface and colour come from the [look of the document](help:savdocuments/document-style).
+The headings make the [[outline]] on the left and the [table of contents](help:savdocuments/contents-footnotes); they can be numbered by themselves (**Number the headings** in the [[icon:palette|Look]] panel). Their typeface and colour come from the [look of the document](help:savdocuments/document-style).
 
 > [!tip]
 > At the start of a paragraph, `#` and a space makes Heading 1, `##` Heading 2, `>` a quote: see [Keyboard shortcuts](help:savdocuments/keyboard-shortcuts).

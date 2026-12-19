@@ -38,7 +38,7 @@ Scrivi un numero in **Obiettivo di parole**: la barra di stato mostra **1.200 / 
 
 ## Ortografia
 
-Il browser sottolinea le parole che non conosce, nella **Lingua del testo** del documento (pannello [[icon:palette|Stile]]). Fai clic destro su una parola senza selezione per i suggerimenti. Lo spegni in [[settings]] → **Editor** → **Controllo ortografico**.
+Il browser sottolinea le parole che non conosce, nella **Lingua del testo** del documento (pannello [[icon:palette|Aspetto]]). Fai clic destro su una parola senza selezione per i suggerimenti. Lo spegni in [[settings]] → **Editor** → **Controllo ortografico**.
 
 ## Cercare un comando
 

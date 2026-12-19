@@ -694,8 +694,9 @@ export async function openWriter(root, pid, opt = {}) {
   // ------------------------------------------------------------------ side panel
 
   const TABS = [...(editable ? [['elements', 'shapes'], ['format', 'sliders-horizontal'], ['page', 'panel-top'], ['style', 'palette'], ['images', 'images']] : []), ...(isLocal ? [] : [['comments', 'message-square-text'], ['notes', 'sticky-note']]), ...(editable && !isLocal ? [['history', 'history']] : [])];
+  // the rail shows one short word (Notes); the panel heading, the ⌘J commands and the View menu keep the full title (My notes)
   function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); // at the bottom (phones, tablets): from the fifth panel on, "More"
-    put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t('tab_' + k), icon: ic, value: k, badge: k === 'comments' ? W.comments.filter((c) => !c.parent && !c.resolved && !c.private).length || null : null, current: W.tab === k }))); rail.hidden = !TABS.length; }
+    put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t(k === 'notes' ? 'rail_notes' : 'tab_' + k), icon: ic, value: k, badge: k === 'comments' ? W.comments.filter((c) => !c.parent && !c.resolved && !c.private).length || null : null, current: W.tab === k }))); rail.hidden = !TABS.length; }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); W.backTab = undefined; setTab(e.detail.value); });
   keepCaret(rail);
   function setTab(name, force) {

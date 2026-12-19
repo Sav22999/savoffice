@@ -28,7 +28,7 @@ There is no button to save: every change is saved while you write, and under the
 
 - Select some words and use the text bar: [[bold]], [[italic]], [[text-colour]], the typeface and the size. See [Format the text](help:savdocuments/format-text).
 - Choose **Heading 1**, **Heading 2**… in **Style** for the titles of the sections: they appear in the **Outline** on the left and in the [table of contents](help:savdocuments/contents-footnotes).
-- Open the [[icon:palette|Style]] panel on the right and press a look (**Modern**, **Book**, **Ocean**…): typefaces and colours of the whole document change together. See [The look of the document](help:savdocuments/document-style).
+- Open the [[icon:palette|Look]] panel on the right and press a look (**Modern**, **Book**, **Ocean**…): typefaces and colours of the whole document change together. See [The look of the document](help:savdocuments/document-style).
 
 ## Share it, download it
 

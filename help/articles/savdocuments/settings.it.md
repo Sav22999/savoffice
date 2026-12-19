@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, opzioni, predefiniti, ortografia, Markdown, righelli, struttura, tema, lingua, offline, esportare dati
 ---
 
-Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo. [[icon:arrow-left|Torna ai documenti]] ti riporta alla home.
+Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo. Il logo, in alto a sinistra, ti riporta alla home.
 
 ![Le impostazioni di SavDocuments](img:savdocuments/settings "Le impostazioni, con le sezioni a sinistra")
 
@@ -18,7 +18,7 @@ Il tuo account di SavOffice, lo stesso in tutte le app: **Il tuo nome**, **Passw
 
 ## Nuovi documenti
 
-Come inizia un nuovo documento vuoto: **Formato**, **Orientamento**, **Aspetto**, **Carattere** e **Lingua del testo** (per l’ortografia, la sillabazione e le virgolette). **Tutte le opzioni** apre tutte le impostazioni dei pannelli [[icon:panel-top|Pagina]] e [[icon:palette|Stile]] per i nuovi documenti: margini, intestazione, piè di pagina, titoli, paragrafi; **Ripristina** torna all’inizio. I modelli tengono il loro aspetto.
+Come inizia un nuovo documento vuoto: **Formato**, **Orientamento**, **Aspetto**, **Carattere** e **Lingua del testo** (per l’ortografia, la sillabazione e le virgolette). **Tutte le opzioni** apre tutte le impostazioni dei pannelli [[icon:panel-top|Pagina]] e [[icon:palette|Aspetto]] per i nuovi documenti: margini, intestazione, piè di pagina, titoli, paragrafi; **Ripristina** torna all’inizio. I modelli tengono il loro aspetto.
 
 ## Editor
 

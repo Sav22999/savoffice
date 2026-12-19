@@ -22,11 +22,11 @@ Premilo e apri [[format]]: **Tipo** (**Titoli** o **Elenco delle figure**) e **L
 
 ## Titoli numerati
 
-**Numera i titoli** nel pannello [[icon:palette|Stile]] numera da soli i titoli da 1 a 3: 1., 1.1, 1.1.1, 2.… I numeri compaiono anche nel sommario.
+**Numera i titoli** nel pannello [[icon:palette|Aspetto]] numera da soli i titoli da 1 a 3: 1., 1.1, 1.1.1, 2.… I numeri compaiono anche nel sommario.
 
 ## Didascalie ed elenco delle figure
 
-Ogni immagine, grafico e schema ha sotto una riga per la didascalia. **Numera le didascalie** nel pannello [[icon:palette|Stile]] mette «Figura 1.», «Figura 2.»… davanti a quelle che hanno un testo (nella lingua del documento).
+Ogni immagine, grafico e schema ha sotto una riga per la didascalia. **Numera le didascalie** nel pannello [[icon:palette|Aspetto]] mette «Figura 1.», «Figura 2.»… davanti a quelle che hanno un testo (nella lingua del documento).
 
 **Elenco delle figure** ([[icon:shapes|Elementi]] → **Indici e riferimenti**) raccoglie le didascalie, con la loro pagina, come il sommario fa con i titoli.
 

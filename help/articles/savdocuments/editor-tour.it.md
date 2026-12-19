@@ -49,10 +49,10 @@ La colonna di pulsanti all’estrema destra apre un pannello alla volta; premilo
 | [[icon:shapes]] **Elementi** | tutto quello che puoi inserire: immagini, tabelle, grafici, schemi, separatori, riferimenti, riquadri, linee, forme, icone |
 | [[format]] | il paragrafo, il testo, o la tabella, l’immagine o il grafico selezionato (si apre da solo quando ne selezioni uno) |
 | [[icon:panel-top]] **Pagina** | formato, margini, sfondo, filigrana, intestazione e piè di pagina |
-| [[icon:palette]] **Stile** | l’aspetto di tutto il documento: caratteri, colori, spaziature |
+| [[icon:palette]] **Aspetto** | l’aspetto di tutto il documento: caratteri, colori, spaziature |
 | [[icon:images]] **Immagini** | immagini del dispositivo, immagini libere, le tue immagini |
 | [[comments]] | i commenti di tutti |
-| [[icon:sticky-note]] **Le mie note** | le tue note personali |
+| [[icon:sticky-note]] **Note** | le tue note personali |
 | [[history]] **Versioni** | le versioni salvate |
 
 ## La barra di stato

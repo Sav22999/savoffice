@@ -34,7 +34,7 @@ Sugli schermi stretti il testo è mostrato continuo, senza pagine. Stampa, PDF e
 
 ## L’ortografia non viene controllata
 
-Controlla [[settings]] → **Editor** → **Controllo ortografico**, e la **Lingua del testo** nel pannello [[icon:palette|Stile]]. I suggerimenti vengono dal browser: clic destro su una parola senza selezione.
+Controlla [[settings]] → **Editor** → **Controllo ortografico**, e la **Lingua del testo** nel pannello [[icon:palette|Aspetto]]. I suggerimenti vengono dal browser: clic destro su una parola senza selezione.
 
 ## Messaggi che puoi vedere
 

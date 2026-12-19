@@ -49,10 +49,10 @@ The column of buttons on the far right opens one panel at a time; press it again
 | [[icon:shapes]] **Elements** | everything you can insert: pictures, tables, charts, schemas, separators, references, boxes, lines, shapes, icons |
 | [[format]] | the paragraph, the text, or the selected table, picture or chart (it opens by itself when you select one) |
 | [[icon:panel-top]] **Page** | size, margins, background, watermark, header and footer |
-| [[icon:palette]] **Style** | the look of the whole document: typefaces, colours, spacing |
+| [[icon:palette]] **Look** | the look of the whole document: typefaces, colours, spacing |
 | [[icon:images]] **Images** | pictures of the device, free images, your pictures |
 | [[comments]] | the comments of everybody |
-| [[icon:sticky-note]] **My notes** | your personal notes |
+| [[icon:sticky-note]] **Notes** | your personal notes |
 | [[history]] **Versions** | the versions saved |
 
 ## The status bar

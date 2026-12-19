@@ -35,7 +35,7 @@ Whoever has **Comment** or **Write** permission, with an account. Who reads only
 
 Notes are like comments, but **only you see them**, even on documents of others (also those you can only read).
 
-1. Select the words, then **My notes** in the bar over the selection (for who reads), or open the [[icon:sticky-note|My notes]] panel.
+1. Select the words, then **My notes** in the bar over the selection (for who reads), or open the [[icon:sticky-note|Notes]] panel.
 2. Write the note and press **Add note**.
 
 They are highlighted in another colour and stay private.

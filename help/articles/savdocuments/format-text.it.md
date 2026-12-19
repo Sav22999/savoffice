@@ -22,7 +22,7 @@ Seleziona le parole da cambiare, poi usa la barra del testo sotto il titolo (o l
 - L’elenco dei caratteri mostra quelli inclusi in SavDocuments (puoi cercarci dentro), poi quelli di questo documento. **Altri caratteri…** apre circa 2000 caratteri liberi, e i tuoi: vedi [L’aspetto del documento](help:savdocuments/document-style).
 - La dimensione va da 8 a 72 punti.
 
-Per cambiare il carattere di tutto il documento in una volta usa invece il pannello [[icon:palette|Stile]].
+Per cambiare il carattere di tutto il documento in una volta usa invece il pannello [[icon:palette|Aspetto]].
 
 ## Altra formattazione
 

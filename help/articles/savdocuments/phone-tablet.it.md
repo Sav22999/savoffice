@@ -20,7 +20,7 @@ SavDocuments funziona su telefoni e tablet nel browser, e come app installata (v
 
 - **Testo**: su uno schermo stretto il testo è continuo, senza pagine e righelli; la barra di stato dice **Continuo**. Le pagine ci sono nel PDF e sulla carta.
 - **Barre**: la barra del testo resta in alto (scorrila di lato; quello che non ci sta è in **…**). La barra Inserisci non c’è: inserisci dal pannello [[icon:shapes|Elementi]] (**Tocca un elemento per inserirlo.**), oppure digita `/`.
-- **Pannelli**: **Elementi**, **Formato**, **Pagina**, **Stile** nella barra in basso, gli altri in **Altro**. Un pannello si apre come un foglio dal basso; premi di nuovo il suo pulsante, o [[close]], per chiuderlo.
+- **Pannelli**: **Elementi**, **Formato**, **Pagina**, **Aspetto** nella barra in basso, gli altri in **Altro**. Un pannello si apre come un foglio dal basso; premi di nuovo il suo pulsante, o [[close]], per chiuderlo.
 - **Il menu ⋮** ha anche [[undo]], [[redo]], [[download]] e **Salva in SavDrive**, che sul computer sono nella barra del titolo.
 - **Pressione lunga** al posto del clic destro: sul testo selezionato, un’immagine, una cella, un commento o una versione.
 - La piccola barra sopra le parole selezionate non compare mentre scrivi: usa la barra del testo.

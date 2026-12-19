@@ -6,9 +6,9 @@ order: 130
 keywords: style, theme, look, typeface, font, Google Fonts, Bunny Fonts, custom font, colours, accent, justify, language, hyphenation, spacing
 ---
 
-The [[icon:palette|Style]] panel changes the whole document at once, without touching the text: what you set by hand on single words stays.
+The [[icon:palette|Look]] panel changes the whole document at once, without touching the text: what you set by hand on single words stays.
 
-![The Style panel](img:savdocuments/style-panel "The looks, the typefaces, the colours and the text options")
+![The Look panel](img:savdocuments/style-panel "The looks, the typefaces, the colours and the text options")
 
 ## Looks
 

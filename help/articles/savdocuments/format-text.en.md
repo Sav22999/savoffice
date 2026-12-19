@@ -22,7 +22,7 @@ Select the words to change, then use the text bar under the title (or the small 
 - The typeface list shows the typefaces included in SavDocuments (you can search in it), then those of this document. **More typefaces…** opens about 2000 free typefaces, and your own: see [The look of the document](help:savdocuments/document-style).
 - The size goes from 8 to 72 points.
 
-To change the typeface of the whole document at once, use the [[icon:palette|Style]] panel instead.
+To change the typeface of the whole document at once, use the [[icon:palette|Look]] panel instead.
 
 ## More formatting
 

@@ -1,7 +1,12 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.34';
+export const VERSION = '1.2.35';
 
 export const CHANGES = [
+  {
+    v: '1.2.35', date: '2026-12-19', items: [
+      ['The Style panel is now Look; the rail says Notes, the panel keeps My notes; the rail keeps its width on tablets; no more Back to the home buttons: the logo takes you there', 'Il pannello Stile ora si chiama Aspetto; nella barra Note, il pannello resta Le mie note; la barra mantiene la sua larghezza sui tablet; niente più pulsanti Torna alla home: ci porta il logo'],
+    ],
+  },
   {
     v: '1.2.34', date: '2026-12-19', items: [
       ['The Outline button has the icon of the left panel and is lit while the panel is open, as in the other apps', 'Il pulsante Struttura ha l’icona del pannello a sinistra ed è acceso mentre il pannello è aperto, come nelle altre app'],

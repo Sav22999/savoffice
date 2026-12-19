@@ -22,11 +22,11 @@ Press it and open [[format]]: **Kind** (**Headings** or **List of figures**) and
 
 ## Numbered headings
 
-**Number the headings** in the [[icon:palette|Style]] panel numbers the headings from 1 to 3 by themselves: 1., 1.1, 1.1.1, 2.… The numbers are in the table of contents too.
+**Number the headings** in the [[icon:palette|Look]] panel numbers the headings from 1 to 3 by themselves: 1., 1.1, 1.1.1, 2.… The numbers are in the table of contents too.
 
 ## Captions and the list of figures
 
-Every picture, chart and schema has a caption line under it. **Number the captions** in the [[icon:palette|Style]] panel puts “Figure 1.”, “Figure 2.”… in front of those that have a text (in the language of the document).
+Every picture, chart and schema has a caption line under it. **Number the captions** in the [[icon:palette|Look]] panel puts “Figure 1.”, “Figure 2.”… in front of those that have a text (in the language of the document).
 
 **List of figures** ([[icon:shapes|Elements]] → **Index and references**) collects the captions, with their page, as the table of contents does with the headings.
 

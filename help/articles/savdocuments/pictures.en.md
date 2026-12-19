@@ -37,7 +37,7 @@ The [[format]] panel also has **Description for who cannot see it** (read by scr
 
 ## Caption
 
-Under every picture there is a line for its caption: click it and write. **Number the captions** in the [[icon:palette|Style]] panel numbers them (Figure 1, 2…), and the **List of figures** collects them: see [Table of contents and footnotes](help:savdocuments/contents-footnotes).
+Under every picture there is a line for its caption: click it and write. **Number the captions** in the [[icon:palette|Look]] panel numbers them (Figure 1, 2…), and the **List of figures** collects them: see [Table of contents and footnotes](help:savdocuments/contents-footnotes).
 
 ## A drawing by hand
 

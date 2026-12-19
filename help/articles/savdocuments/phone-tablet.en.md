@@ -20,7 +20,7 @@ SavDocuments works on phones and tablets in the browser, and as an installed app
 
 - **Text**: on a narrow screen the text is continuous, without pages and rulers; the status bar says **Continuous**. The pages are there in the PDF and on paper.
 - **Bars**: the text bar stays at the top (scroll it sideways; what does not fit is under **…**). The Insert bar is not shown: insert from the [[icon:shapes|Elements]] panel (**Tap an element to insert it.**), or type `/`.
-- **Panels**: **Elements**, **Format**, **Page**, **Style** in the bar at the bottom, the others under **More**. A panel opens as a sheet from the bottom; press its button again, or [[close]], to close it.
+- **Panels**: **Elements**, **Format**, **Page**, **Look** in the bar at the bottom, the others under **More**. A panel opens as a sheet from the bottom; press its button again, or [[close]], to close it.
 - **The ⋮ menu** also has [[undo]], [[redo]], [[download]] and **Save in SavDrive**, which on a computer are in the title bar.
 - **Long press** instead of the right click: on selected text, a picture, a table cell, a comment or a version.
 - The small bar over the selected words does not appear while you write: use the text bar.

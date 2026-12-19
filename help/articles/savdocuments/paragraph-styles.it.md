@@ -21,7 +21,7 @@ Metti il cursore in un paragrafo e scegli in **Stile**, il primo elenco della ba
 | **Citazione** | una citazione, messa in evidenza |
 | **Blocco di codice** | codice, con un carattere a larghezza fissa |
 
-I titoli formano la [[outline]] a sinistra e il [sommario](help:savdocuments/contents-footnotes); possono essere numerati da soli (**Numera i titoli** nel pannello [[icon:palette|Stile]]). Il loro carattere e colore vengono dall’[aspetto del documento](help:savdocuments/document-style).
+I titoli formano la [[outline]] a sinistra e il [sommario](help:savdocuments/contents-footnotes); possono essere numerati da soli (**Numera i titoli** nel pannello [[icon:palette|Aspetto]]). Il loro carattere e colore vengono dall’[aspetto del documento](help:savdocuments/document-style).
 
 > [!tip]
 > All’inizio di un paragrafo, `#` e uno spazio crea un Titolo 1, `##` un Titolo 2, `>` una citazione: vedi [Le scorciatoie da tastiera](help:savdocuments/keyboard-shortcuts).

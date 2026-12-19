@@ -28,7 +28,7 @@ Non c’è un pulsante per salvare: ogni modifica si salva mentre scrivi, e sott
 
 - Seleziona delle parole e usa la barra del testo: [[bold]], [[italic]], [[text-colour]], il carattere e la dimensione. Vedi [Formattare il testo](help:savdocuments/format-text).
 - Per i titoli delle sezioni scegli **Titolo 1**, **Titolo 2**… in **Stile**: compaiono nella **Struttura** a sinistra e nel [sommario](help:savdocuments/contents-footnotes).
-- Apri il pannello [[icon:palette|Stile]] a destra e premi un aspetto (**Moderno**, **Libro**, **Oceano**…): caratteri e colori di tutto il documento cambiano insieme. Vedi [L’aspetto del documento](help:savdocuments/document-style).
+- Apri il pannello [[icon:palette|Aspetto]] a destra e premi un aspetto (**Moderno**, **Libro**, **Oceano**…): caratteri e colori di tutto il documento cambiano insieme. Vedi [L’aspetto del documento](help:savdocuments/document-style).
 
 ## Condividilo, scaricalo
 

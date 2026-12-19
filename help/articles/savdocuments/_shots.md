@@ -10,7 +10,7 @@
 - math-dialog: The window of a formula, with the LaTeX, the preview and Ready to use. Press Formula in the Insert bar (asked by formulas-symbols)
 - page-panel: The Page panel: size, orientation, margins, background. Press Page on the right of the editor (asked by page-setup)
 - header-footer: A page with a header and a page number in the footer, and the Page panel open on Header and footer. Double-click the bottom margin of a page (asked by header-footer)
-- style-panel: The Style panel with the looks, typefaces and colours. Press Style on the right of the editor (asked by document-style)
+- style-panel: The Look panel with the looks, typefaces and colours. Press Look on the right of the editor (asked by document-style)
 - fonts-dialog: The window Typefaces with Included, In this document, the search of Bunny Fonts and From file. Typeface list → More typefaces… (asked by document-style)
 - find-panel: The panel Find and replace with a word found (“2 of 7”) and Replace with. Ctrl+F in a document (asked by find-replace)
 - counts-dialog: The window Count and readability with words, pages, readability and Goal of words. Press the number of words in the status bar (asked by writing-tools)

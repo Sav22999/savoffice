@@ -36,4 +36,4 @@ Any document of yours can be a template:
 It appears under **My templates**, in [[templates]] and in the window **New document**. A new document made from it is a copy: the original does not change. To take it away, **Remove from my templates** in the same menu. You can have up to 30.
 
 > [!tip]
-> A template with your header, typefaces and colours saves time: set them once in the [[icon:panel-top|Page]] and [[icon:palette|Style]] panels, then use the document as a template.
+> A template with your header, typefaces and colours saves time: set them once in the [[icon:panel-top|Page]] and [[icon:palette|Look]] panels, then use the document as a template.

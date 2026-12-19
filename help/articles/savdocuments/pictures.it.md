@@ -37,7 +37,7 @@ Il pannello [[format]] ha anche **Descrizione per chi non la vede** (letta dai l
 
 ## Didascalia
 
-Sotto ogni immagine c’è una riga per la didascalia: fai clic e scrivi. **Numera le didascalie** nel pannello [[icon:palette|Stile]] le numera (Figura 1, 2…), e l’**Elenco delle figure** le raccoglie: vedi [Sommario e note](help:savdocuments/contents-footnotes).
+Sotto ogni immagine c’è una riga per la didascalia: fai clic e scrivi. **Numera le didascalie** nel pannello [[icon:palette|Aspetto]] le numera (Figura 1, 2…), e l’**Elenco delle figure** le raccoglie: vedi [Sommario e note](help:savdocuments/contents-footnotes).
 
 ## Un disegno a mano
 
