@@ -22,9 +22,9 @@ See [Find and organise your boards](help:savwhiteboard/manage-boards).
 
 ### The title bar
 
-[[bar:back,|,undo,redo,|,icon:palette,download,share,more]]
+[[bar:undo,redo,|,icon:palette,download,share,more]]
 
-- [[back]] **All boards** takes you back to the home; next to it are the logo and the **title** (press it to rename the board).
+- The logo takes you back to the home; next to it is the **title** (press it to rename the board). On phones, where the logo is hidden, [[back]] **All boards** takes its place.
 - The state of saving: [[synced]], **Saving…**, **Not saved: trying again** or **Offline** (see [Saving and working offline](help:savwhiteboard/offline-saving)).
 - The faces of the people **on the board now**, if it is shared.
 - [[undo]] and [[redo]], [[icon:palette|Look of the board]] ([Background and watermark](help:savwhiteboard/board-look)), [[download]] **Download** and [[share]].

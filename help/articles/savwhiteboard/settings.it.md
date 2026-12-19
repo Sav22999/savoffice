@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, opzioni, pennino, pressione, arrotondamento, rotellina, tema, lingua
 ---
 
-Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Valgono per il tuo account su ogni dispositivo. [[back]] **Torna alle lavagne** ti riporta alla home.
+Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Valgono per il tuo account su ogni dispositivo. Il logo, in alto a sinistra, ti riporta alla home.
 
 ![Le impostazioni di SavWhiteboard](img:savwhiteboard/settings "Le impostazioni, sezione Lavagne")
 

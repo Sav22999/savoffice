@@ -1082,6 +1082,7 @@ export async function boardScreen(root, id) {
   titleIn.addEventListener('change', () => { const v = titleIn.value.trim(); if (!v) { titleIn.value = title; fitTitle(); return; } if (v === title) return; title = v; titleDirty = true; document.title = title + ' – SavWhiteboard'; svg.setAttribute('aria-label', title); queueSave(300); });
 
   // the title bar: back, the logo and the title on the left, ⋮ and the account on the right (always); between them the list
+  // the logo leads home; the arrow only where the logo is hidden (phones: app.css .mback)
   const backB = iconBtn('arrow-left', t('back_home'), () => go('#/'), { kbd: '' }), brandA = h('a.wbrand', { href: '#/', title: 'SavWhiteboard' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), accountEl = h('span.mhide', isGuest ? h('div.umenu', appsButton()) : userMenu()); // a guest: no account (the bar of SavOffice.guest signs in)
   // the people on the board now (their faces), and sharing it (its owner)
   const hereEl = h('span.here', { 'aria-label': t('here_now') });
@@ -1129,12 +1130,13 @@ export async function boardScreen(root, id) {
   const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('board_look')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]].filter(([k]) => k !== 'share' || role === 'owner');
   const TITLE_DEF = ['~', 'undo', 'redo', '|', 'look', 'download', 'share'];
   const top = h('header.wtop');
+  backB.classList.add('mback');
   const layoutTitle = () => put(top, backB, brandA, titleBox, status, hereEl, barList('title', TITLE_DEF, TITLE_ITEMS).map((k) => barEl(k, T2)), moreB, h('span.tsep.mhide'), accountEl);
   layoutTitle();
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice, a tab for each bar. */
   function barsDialog() {
     if (!BARS) return;
-    BARS.dialog({ bars: [{ id: 'title', items: TITLE_ITEMS, def: TITLE_DEF, before: [['arrow-left', t('back_home')], [null, title]], after: [['ellipsis-vertical', t('more_tools')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }, { id: 'tools', items: TL_ITEMS, def: TL_DEF }],
+    BARS.dialog({ bars: [{ id: 'title', items: TITLE_ITEMS, def: TITLE_DEF, before: [[null, title]], after: [['ellipsis-vertical', t('more_tools')], ['layout-grid', 'SavOffice'], ['user', t('account')]] }, { id: 'tools', items: TL_ITEMS, def: TL_DEF }],
       value: { title: barPick('title', TITLE_DEF, TITLE_ITEMS), tools: barPick('tools', TL_DEF, TL_ITEMS) },
       save: async (v) => { await setPrefs({ bars: { ...(prefs().bars || {}), ...v } }); layoutTitle(); layoutTools(); } });
   }

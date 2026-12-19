@@ -22,9 +22,9 @@ Vedi [Trovare e organizzare le lavagne](help:savwhiteboard/manage-boards).
 
 ### La barra del titolo
 
-[[bar:back,|,undo,redo,|,icon:palette,download,share,more]]
+[[bar:undo,redo,|,icon:palette,download,share,more]]
 
-- [[back]] **Tutte le lavagne** riporta alla home; accanto ci sono il logo e il **titolo** (premilo per rinominare la lavagna).
+- Il logo riporta alla home; accanto c’è il **titolo** (premilo per rinominare la lavagna). Sui telefoni, dove il logo non c’è, al suo posto c’è [[back]] **Tutte le lavagne**.
 - Lo stato del salvataggio: [[synced]], **Salvataggio…**, **Non salvato: riprovo** o **Senza connessione** (vedi [Salvataggio e lavoro offline](help:savwhiteboard/offline-saving)).
 - I volti delle persone che sono **sulla lavagna ora**, se è condivisa.
 - [[undo]] e [[redo]], [[icon:palette|Aspetto della lavagna]] ([Sfondo e filigrana](help:savwhiteboard/board-look)), [[download]] **Scarica** e [[share]].
