@@ -65,7 +65,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .home { min-height: 100dvh; display: flex; flex-direction: column; }
 .htop { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; padding: .7rem clamp(.8rem, 2vw, 1.6rem); padding-top: max(.7rem, env(safe-area-inset-top)); background: color-mix(in oklab, var(--sav-color-bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .hsearch { flex: 0 1 32rem; min-width: 0; } .hsearch sav-input { width: 100%; } .htop .hsearch + .spacer { flex: 1; }
-.umenu { display: flex; align-items: center; gap: .3rem; }
+.umenu { display: inline-flex; align-items: center; gap: .3rem; }
 .hbody { flex: 1; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.6rem; width: 100%; max-width: 1680px; margin: 0 auto; padding: .6rem clamp(.8rem, 2vw, 1.6rem) 2rem; align-content: start; }
 .newbtn { margin-bottom: .8rem; }
 .hside { display: flex; flex-direction: column; gap: .15rem; align-self: start; position: sticky; top: 4.6rem; max-height: calc(100dvh - 5.5rem - var(--dock-h, 0px)); min-height: 0; }
@@ -99,6 +99,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .pcard:focus-visible { outline: none; } .pcard:focus-visible .pc-cv { outline: 2px solid var(--sav-color-focus); outline-offset: 2px; }
 .pc-new { position: absolute; top: .4rem; right: .4rem; }
 .pc-busy { position: absolute; inset: 0; display: none; place-items: center; border-radius: 12px; background: rgb(0 0 0 / .45); font-size: 1.6rem; color: #fff; } .pcard.busy .pc-busy { display: grid; }
+.pc-foot { display: flex; align-items: flex-start; gap: .2rem; min-width: 0; } .pc-txt { display: grid; gap: .1rem; flex: 1; min-width: 0; } .pc-more { flex: none; margin: -.2rem -.35rem 0 0; }
 .pc-t { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pc-a, .pc-d { font-size: .82rem; color: var(--sav-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pc-d { font-size: .76rem; }
 
@@ -198,7 +199,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .vcard ul { margin: .75rem 0 0; padding-left: 1.2rem; display: grid; gap: .4rem; } .vcard li { line-height: 1.45; }
 
 /* ------------------------------------------------------------------ the player at the bottom */
-body.has-dock { --dock-h: 5.2rem; }
+body.has-dock { --dock-h: 7.4rem; } /* the player (about 6.3rem) and its gap: the footer is never under it */
 /* the bar of a guest (SavOffice.guest) sits above the player and above the bar of the places at the bottom */
 body.has-dock .so-guest { bottom: calc(6.3rem + env(safe-area-inset-bottom)); }
 @media (max-width: 900px) { body .so-guest { bottom: calc(5.3rem + env(safe-area-inset-bottom)); } body.has-dock .so-guest { bottom: calc(10.6rem + env(safe-area-inset-bottom)); } }
@@ -246,7 +247,7 @@ body.has-dock.dock-mini .home { padding-bottom: 4.6rem; }
   /* phones and tablets, as every app of SavOffice: the places move to the bar at the bottom; the search under the brand */
   .hbody { grid-template-columns: minmax(0, 1fr); padding-top: .2rem; } .hside { display: none; }
   .htop { flex-wrap: wrap; row-gap: .5rem; } .hsearch { order: 3; flex: 1 0 100%; }
-  .home { padding-bottom: calc(4.8rem + env(safe-area-inset-bottom)); } body.has-dock .home { padding-bottom: calc(4.8rem + 6.4rem + env(safe-area-inset-bottom)); }
+  .home { padding-bottom: calc(4.8rem + env(safe-area-inset-bottom)); } body.has-dock .home { padding-bottom: calc(4.8rem + 7rem + env(safe-area-inset-bottom)); }
   .home > .credit { padding-bottom: 1.4rem; }
   .dock { bottom: calc(5.1rem + env(safe-area-inset-bottom)); width: calc(100vw - 1rem); gap: .35rem; }
   .dk-q, .dk-sleep { display: none; }
@@ -263,3 +264,6 @@ body.has-dock.dock-mini .home { padding-bottom: 4.6rem; }
   .ph-t, .eh-t { text-align: center; justify-items: center; } .ph-a { justify-self: center; } .ph-tags, .ph-act, .eh-act, .eh-info { justify-content: center; } .ph-d { text-align: left; justify-self: stretch; }
 }
 @media (prefers-reduced-motion: reduce) { .pc-cv, .cc-pp { transition: none; } }
+
+/* a menu opened from a centred head (phones): its items start on the left */
+.ph-act sav-dropdown, .eh-act sav-dropdown { text-align: start; }

@@ -32,7 +32,7 @@ Trascina un episodio per la maniglia [[grip]] a sinistra e lascialo dove vuoi. F
 ## Togliere episodi
 
 - Un episodio: nel suo menu [[more]] scegli [[icon:list-x|Togli dalla coda]].
-- Tutti: premi [[icon:trash|Svuota la coda]] in alto e conferma.
+- Tutti: premi [[icon:list-x|Svuota la coda]] in alto e conferma.
 
 > [!note]
 > La coda contiene fino a 500 episodi. Ascoltare senza account non permette di usare la coda.

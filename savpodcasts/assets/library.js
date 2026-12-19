@@ -2,7 +2,7 @@
  * Library: the podcasts followed (covers, with how many new episodes), what is half listened, the starred episodes and
  * the history. Also OPML, the file every podcast app reads and writes: in (import) and out (export).
  */
-import { btn, empty, fail, h, put, select, toast } from './ui.js';
+import { btn, dropBtn, empty, fail, h, put, select, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, keep } from './store.js';
 import { commands, go, prefs, setPrefs } from './account.js';
@@ -48,7 +48,7 @@ export function libraryScreen(root, tab = 'podcasts') {
   const panes = {};
   const tabs = h('sav-tabs.ltabs', { active: tab }, TABS.map(([k, ic, label]) => h('sav-tab', { name: k, label: t(label), icon: ic }, (panes[k] = h('div.lpane')))));
   tabs.addEventListener('sav-tab-show', (e) => { history.replaceState(null, '', '#/library/' + e.detail.name); draw(e.detail.name); });
-  frame(root, 'library', head(t('nav_library'), btn(t('import_opml'), { size: 'sm', icon: 'file-up', onclick: () => importOpml().then((n) => n && draw('podcasts')) }), S.subs.length ? btn(t('export_opml'), { size: 'sm', icon: 'download', onclick: exportOpml }) : null), tabs);
+  frame(root, 'library', head(t('nav_library'), dropBtn('ellipsis-vertical', t('more'), () => [['file-up', t('import_opml'), () => importOpml().then((n) => n && draw('podcasts'))], S.subs.length ? ['download', t('export_opml'), exportOpml] : null], { caret: false, placement: 'bottom-end' })), tabs);
   document.title = t('nav_library') + ' – SavPodcasts';
   commands([t('nav_library'), [['file-up', t('import_opml'), () => importOpml()], ['download', t('export_opml'), exportOpml], ...TABS.map(([k, ic, label]) => [ic, t(label), () => go('#/library/' + k)])]]);
 

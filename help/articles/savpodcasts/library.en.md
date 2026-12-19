@@ -12,14 +12,14 @@ The [[icon:library|Library]] gathers everything that is yours. Open it from the 
 
 ## The tabs
 
-- [[icon:podcast|Podcasts]]: the covers of the podcasts you follow, with the number of new episodes. You can sort them by **Latest episode**, **By title** or **Followed lately**; the choice is kept.
+- [[icon:podcast|Podcasts]]: the covers of the podcasts you follow, with the number of new episodes; the [[more]] next to the name of each has the same items as its right click. You can sort them by **Latest episode**, **By title** or **Followed lately**; the choice is kept.
 - [[icon:circle-play|In progress]]: the episodes you started and did not finish.
 - [[starred]]: the episodes you starred.
 - [[icon:history|History]]: the episodes you listened to.
 
 In the tabs of episodes, press **Load more** at the bottom to see more.
 
-## The buttons at the top
+## The [[more]] menu at the top
 
 - [[icon:file-up|Import OPML]]: follow every podcast of a file exported by another app.
 - [[icon:download|Export OPML]]: download the list of the podcasts you follow.

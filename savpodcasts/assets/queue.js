@@ -12,7 +12,7 @@ import { current } from './player.js';
 
 export function queueScreen(root) {
   const box = h('div.qbody');
-  const clear = btn(t('clear_queue'), { size: 'sm', icon: 'trash', variant: 'danger', appearance: 'soft', onclick: async () => {
+  const clear = btn(t('clear_queue'), { size: 'sm', icon: 'list-x', variant: 'danger', appearance: 'outline', onclick: async () => {
     if (!(await confirm(t('clear_queue'), t('clear_queue_t'), t('clear_queue')))) return;
     const r = await api('pod.queue_set', { ids: [] });
     S.queue = keep(r.queue);

@@ -11,7 +11,7 @@ keywords: opml, importare, esportare, trasferire, abbonamenti, apple podcasts, p
 ## Importare da un’altra app
 
 1. Nella tua vecchia app di podcast, esporta gli abbonamenti come file OPML (spesso si chiama «Esporta OPML» o «Esporta abbonamenti»).
-2. In SavPodcasts premi [[icon:file-up|Importa OPML]]: lo trovi in **Scopri**, nella **Libreria** e in [[menu:Impostazioni > I tuoi dati]].
+2. In SavPodcasts premi [[icon:file-up|Importa OPML]]: lo trovi nel menu [[more]] della **Libreria** e in [[menu:Impostazioni > I tuoi dati]].
 3. Scegli il file (`.opml` o `.xml`). Puoi anche trascinare il file dal dispositivo e rilasciarlo in qualsiasi punto della pagina.
 
 Un messaggio dice quanti podcast sono stati aggiunti («… podcast aggiunti: i loro episodi stanno arrivando»). I podcast compaiono subito sotto **Seguiti**; i loro episodi arrivano nella home in qualche momento, mentre SavPodcasts legge i feed.
@@ -22,7 +22,7 @@ Se segui già tutti i podcast del file, il messaggio è «Segui già tutti i pod
 
 ## Esportare
 
-1. Premi [[icon:download|Esporta OPML]] nella **Libreria** o in [[menu:Impostazioni > I tuoi dati]].
+1. Premi [[icon:download|Esporta OPML]] nel menu [[more]] della **Libreria** o in [[menu:Impostazioni > I tuoi dati]].
 2. Si scarica il file `savpodcasts.opml`, con tutti i podcast che segui.
 
 Aprilo in qualsiasi altra app di podcast per seguire gli stessi podcast.

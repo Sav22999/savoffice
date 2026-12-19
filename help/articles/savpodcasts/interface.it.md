@@ -45,7 +45,7 @@ Il **clic destro** (sul telefono, una **pressione prolungata**) apre un menu anc
 | Dove | Cosa trovi |
 |---|---|
 | Un episodio (una riga, una scheda della home, la sua pagina) | Riproduci o Riprendi, poi quello che fa il suo ⋮ |
-| Un podcast (una copertina, i Seguiti nel menu laterale) | Apri, Segui, Impostazioni di questo podcast, Copia l’indirizzo del feed, Non seguire più |
+| Un podcast (una copertina e il suo [[more]] nella Libreria, i Seguiti nel menu laterale) | Apri, Segui, Impostazioni di questo podcast, Copia l’indirizzo del feed, Non seguire più |
 | Il lettore | Riproduci o Pausa, Successivo nella coda, Apri il lettore, Coda, Dettagli dell’episodio, Vai al podcast, Chiudi il lettore |
 | Una sezione del menu laterale | Aprirla, fissarla o spostarla in **Altre sezioni**, personalizzare la home |
 

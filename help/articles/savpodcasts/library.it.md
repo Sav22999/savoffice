@@ -12,14 +12,14 @@ La [[icon:library|Libreria]] raccoglie tutto quello che è tuo. La apri dal menu
 
 ## Le schede
 
-- [[icon:podcast|Podcast]]: le copertine dei podcast che segui, con il numero di episodi nuovi. Puoi ordinarle per **Ultimo episodio**, **Per titolo** o **Seguiti di recente**; la scelta resta salvata.
+- [[icon:podcast|Podcast]]: le copertine dei podcast che segui, con il numero di episodi nuovi; il [[more]] accanto al nome di ognuno ha le stesse voci del suo clic destro. Puoi ordinarle per **Ultimo episodio**, **Per titolo** o **Seguiti di recente**; la scelta resta salvata.
 - [[icon:circle-play|In corso]]: gli episodi iniziati e non finiti.
 - [[starred]]: gli episodi che hai aggiunto ai preferiti.
 - [[icon:history|Cronologia]]: gli episodi che hai ascoltato.
 
 Nelle schede degli episodi, premi **Carica altri** in fondo per vederne di più.
 
-## I pulsanti in alto
+## Il menu [[more]] in alto
 
 - [[icon:file-up|Importa OPML]]: segui tutti i podcast di un file esportato da un’altra app.
 - [[icon:download|Esporta OPML]]: scarica l’elenco dei podcast che segui.

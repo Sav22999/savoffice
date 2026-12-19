@@ -38,7 +38,7 @@ export function frame(root, active, ...content) {
   // a guest has no home of their own (it is Discover); Library and Queue open the window that says an account is needed
   const PLACES = S.user ? ALL_PLACES : ALL_PLACES.slice(1);
   const HOME = window.SavOffice?.home, defs = () => homeDefs(PLACES);
-  const make = (d) => { const x = item(d.id, d.icon, d.label); x.toggleAttribute('current', d.id === active); if (d.id === 'queue' && S.queue.length) x.append(h('sav-badge', { slot: 'suffix', pill: true, size: 'sm', variant: 'neutral' }, String(S.queue.length))); return x; };
+  const make = (d) => { const x = item(d.id, d.icon, d.label); x.toggleAttribute('current', d.id === active); if (d.id === 'queue' && S.queue.length) x.append(h('sav-badge', { slot: 'suffix', pill: true, size: 'sm', variant: 'neutral', appearance: 'soft' }, String(S.queue.length))); return x; };
   // the pinned places, then «More sections» with the others (folded unless the place shown is one of them)
   const menuItems = () => (HOME ? HOME.menu('savpodcasts', defs(), make, active) : defs().map(make));
   const menu = h('sav-menu', { label: 'SavPodcasts', selectable: true }, menuItems());
@@ -68,7 +68,7 @@ export function frame(root, active, ...content) {
   const q = location.hash.startsWith('#/discover/') ? decodeURIComponent(location.hash.split('/')[2] || '') : '';
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', searchBox(q)), h('div.spacer'), S.user ? userMenu() : guestMenu()), h('div.hbody', side, main), credit(), bottom));
   // the side follows the podcasts followed and the queue while the page stays
-  const again = () => { if (!side.isConnected) { removeEventListener('pod-subs', again); removeEventListener('pod-queue', again); return; } const f = following(active); side.querySelector('.side-subs')?.remove(); if (f) side.append(f); const qi = menu.querySelector('sav-menu-item[value="queue"]'); qi?.querySelector('sav-badge')?.remove(); if (S.queue.length) qi?.append(h('sav-badge', { slot: 'suffix', pill: true, size: 'sm', variant: 'neutral' }, String(S.queue.length))); const bq = bottom.querySelector('sav-bottom-nav-item[value="queue"]'); if (bq && S.queue.length) bq.setAttribute('badge', String(S.queue.length)); else bq?.removeAttribute('badge'); };
+  const again = () => { if (!side.isConnected) { removeEventListener('pod-subs', again); removeEventListener('pod-queue', again); return; } const f = following(active); side.querySelector('.side-subs')?.remove(); if (f) side.append(f); const qi = menu.querySelector('sav-menu-item[value="queue"]'); qi?.querySelector('sav-badge')?.remove(); if (S.queue.length) qi?.append(h('sav-badge', { slot: 'suffix', pill: true, size: 'sm', variant: 'neutral', appearance: 'soft' }, String(S.queue.length))); const bq = bottom.querySelector('sav-bottom-nav-item[value="queue"]'); if (bq && S.queue.length) bq.setAttribute('badge', String(S.queue.length)); else bq?.removeAttribute('badge'); };
   addEventListener('pod-subs', again);
   addEventListener('pod-queue', again);
   // the places pinned, or their order, chosen again (here, in another tab, from the account): the side and the bar drawn again

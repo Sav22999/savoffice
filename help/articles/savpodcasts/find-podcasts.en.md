@@ -44,4 +44,4 @@ If the address is not right, a message says so: see [Problems and questions](hel
 
 ## Bring your podcasts from another app
 
-**Discover** also has [[icon:file-up|Import OPML]]: see [Import and export your podcasts (OPML)](help:savpodcasts/opml).
+To bring all your podcasts from another app, use [[icon:file-up|Import OPML]] in the [[more]] menu of the **Library**: see [Import and export your podcasts (OPML)](help:savpodcasts/opml).

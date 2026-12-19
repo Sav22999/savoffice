@@ -1,7 +1,12 @@
 /** The version of SavPodcasts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.20';
+export const VERSION = '1.1.21';
 
 export const CHANGES = [
+  {
+    v: '1.1.21', date: '2026-12-19', items: [
+      ['Import and export OPML in the ⋮ of the Library; a ⋮ on the covers of your podcasts; Star and Unstar like the other apps; the footer no longer hides under the player', 'Importa ed esporta OPML nel ⋮ della Libreria; un ⋮ sulle copertine dei tuoi podcast; Aggiungi ai preferiti e Togli dai preferiti come nelle altre app; il piè di pagina non finisce più sotto il lettore'],
+    ],
+  },
   {
     v: '1.1.20', date: '2026-12-19', items: [
       ['No more Back to the home buttons: the logo takes you there', 'Niente più pulsanti Torna alla home: ci porta il logo'],

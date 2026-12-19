@@ -32,7 +32,7 @@ Drag an episode by the handle [[grip]] on its left and drop it where you like. I
 ## Remove episodes
 
 - One episode: in its [[more]] menu choose [[icon:list-x|Remove from the queue]].
-- All of them: press [[icon:trash|Empty the queue]] at the top and confirm.
+- All of them: press [[icon:list-x|Empty the queue]] at the top and confirm.
 
 > [!note]
 > The queue holds up to 500 episodes. Listening without an account does not allow using the queue.

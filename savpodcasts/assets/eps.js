@@ -139,7 +139,7 @@ export const epMenu = (ep, o = {}) => () => [
   '-',
   ep.done ? ['circle', t('mark_unplayed'), () => mark(ep, false)] : ['circle-check', t('mark_played'), () => mark(ep, true)],
   S.user && !ep.done && (ep.pos > 0 || current()?.id === ep.id) ? ['x', t('forget_ep'), () => forget(ep)] : null,
-  ['star', t(ep.starred ? 'unstar' : 'star'), () => star(ep, !ep.starred), { check: ep.starred }],
+  [ep.starred ? 'star-off' : 'star', t(ep.starred ? 'unstar' : 'star'), () => star(ep, !ep.starred)],
   '-',
   o.page !== false ? ['info', t('ep_page'), () => go('#/e/' + ep.id)] : null,
   o.podcast !== false ? ['podcast', t('go_podcast'), () => go('#/p/' + ep.feed)] : null,
@@ -222,8 +222,10 @@ export function podCard(p, o = {}) {
   const href = p.id ? '#/p/' + p.id : null;
   const card = h(href ? 'a.pcard' : 'button.pcard', href ? { href } : { type: 'button', onclick: () => openFeed(p.url, card).catch(fail) },
     h('span.pc-cv', cover(p.image || p.thumb, p.title), p.new ? h('sav-badge.pc-new', { variant: 'primary', pill: true, size: 'sm' }, String(p.new > 99 ? '99+' : p.new)) : null, h('span.pc-busy', h('sav-spinner'))),
-    h('span.pc-t', p.title), p.author ? h('span.pc-a', p.author) : null,
-    o.details ? h('span.pc-d', [p.episodes ? (p.episodes === 1 ? t('episodes_1') : t('episodes_n', { n: p.episodes })) : null, p.latest ? t('updated_w', { w: day(p.latest) }) : null].filter(Boolean).join(' · ')) : null);
+    h('span.pc-foot', h('span.pc-txt', h('span.pc-t', p.title), p.author ? h('span.pc-a', p.author) : null,
+      o.details ? h('span.pc-d', [p.episodes ? (p.episodes === 1 ? t('episodes_1') : t('episodes_n', { n: p.episodes })) : null, p.latest ? t('updated_w', { w: day(p.latest) }) : null].filter(Boolean).join(' · ')) : null),
+      // the ⋮ of the card (the same items as its right click), as on the cards of SavDocuments; not inside a <button> card
+      href ? h('span.pc-more', { onclick: (e) => e.preventDefault() }, drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), () => podMenu(p, card)(), { placement: 'bottom-end', label: p.title })) : null));
   card.soMenu = podMenu(p, card);
   return card;
 }

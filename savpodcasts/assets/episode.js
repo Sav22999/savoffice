@@ -46,7 +46,7 @@ export async function episodeScreen(root, id) {
     h('div.eh-cv', cover(ep.image, p.title, 'lg')),
     h('div.eh-t', h('a.eh-pod', { href: '#/p/' + p.id }, p.title), h('h1', ep.title), info,
       h('div.prow.wrap.eh-act', playB,
-        drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', variant: 'neutral', size: 'lg', square: true }), epMenu(ep, { page: false }), { placement: 'bottom-end', label: ep.title }),
+        drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'lg', square: true }), epMenu(ep, { page: false }), { placement: 'bottom-end', label: ep.title }),
         !p.sub ? btn(t('follow'), { icon: 'plus', appearance: 'ghost', onclick: async (e, b) => { await follow(p, true); p.sub = true; b.remove(); } }) : null,
         ep.link ? btn(t('ep_web'), { icon: 'external-link', appearance: 'ghost', onclick: () => window.open(ep.link, '_blank', 'noopener') }) : null)));
   // the right click (a long press) on the head: play it, then what its ⋮ does

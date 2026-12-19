@@ -24,7 +24,7 @@ export function discoverScreen(root, words = '') {
   words = decodeURIComponent(words || '');
   const results = h('div.dres'), pop = h('div.dpop'), cred = h('div', credit());
   const cats = h('div.catrow', MAIN_CATS.map((c) => h('a.catchip', { href: '#/category/' + encodeURIComponent(c) }, catName(c))));
-  frame(root, 'discover', head(t('nav_discover'), btn(t('add_feed'), { size: 'sm', icon: 'rss', onclick: () => addFeed() }), btn(t('import_opml'), { size: 'sm', icon: 'file-up', onclick: () => importOpml() })),
+  frame(root, 'discover', head(t('nav_discover'), btn(t('add_feed'), { size: 'sm', icon: 'rss', onclick: () => addFeed() })),
     results, section(t('categories')), cats, pop, cred);
   document.title = t('nav_discover') + ' – SavPodcasts';
   commands([t('nav_discover'), [['rss', t('add_feed'), () => addFeed()], ['file-up', t('import_opml'), () => importOpml()]]]);

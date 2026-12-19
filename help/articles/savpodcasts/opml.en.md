@@ -11,7 +11,7 @@ keywords: opml, import, export, move, subscriptions, apple podcasts, pocket cast
 ## Import from another app
 
 1. In your old podcast app, export your subscriptions as an OPML file (often called “Export OPML” or “Export subscriptions”).
-2. In SavPodcasts press [[icon:file-up|Import OPML]]: you find it in **Discover**, in the **Library** and in [[menu:Settings > Your data]].
+2. In SavPodcasts press [[icon:file-up|Import OPML]]: you find it in the [[more]] menu of the **Library** and in [[menu:Settings > Your data]].
 3. Choose the file (`.opml` or `.xml`). You can also drag the file from your device and drop it anywhere on the page.
 
 A message says how many podcasts were added (“… podcasts added: their episodes are arriving”). The podcasts appear at once under **Following**; their episodes reach the home over a few moments, while SavPodcasts reads the feeds.
@@ -22,7 +22,7 @@ If you already follow every podcast of the file, the message is “You already f
 
 ## Export
 
-1. Press [[icon:download|Export OPML]] in the **Library** or in [[menu:Settings > Your data]].
+1. Press [[icon:download|Export OPML]] in the [[more]] menu of the **Library** or in [[menu:Settings > Your data]].
 2. The file `savpodcasts.opml` downloads, with every podcast you follow.
 
 Open it in any other podcast app to follow the same podcasts.

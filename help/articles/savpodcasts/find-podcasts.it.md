@@ -44,4 +44,4 @@ Se l’indirizzo non va bene, compare un messaggio: vedi [Problemi e domande](he
 
 ## Portare i podcast da un’altra app
 
-In **Scopri** c’è anche [[icon:file-up|Importa OPML]]: vedi [Importare ed esportare i podcast (OPML)](help:savpodcasts/opml).
+Per portare tutti i tuoi podcast da un’altra app, usa [[icon:file-up|Importa OPML]] nel menu [[more]] della **Libreria**: vedi [Importare ed esportare i podcast (OPML)](help:savpodcasts/opml).

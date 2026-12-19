@@ -45,7 +45,7 @@ The **right click** (on a phone, a **long press**) opens a menu also where there
 | Where | What you find |
 |---|---|
 | An episode (a row, a card of the home, its page) | Play or Resume, then what its ⋮ does |
-| A podcast (a cover, Following in the side menu) | Open, Follow, Settings of this podcast, Copy the address of the feed, Unfollow |
+| A podcast (a cover and its [[more]] in the Library, Following in the side menu) | Open, Follow, Settings of this podcast, Copy the address of the feed, Unfollow |
 | The player | Play or Pause, Next in the queue, Open the player, Queue, Episode details, Go to the podcast, Close the player |
 | A place of the side menu | Open it, pin it or move it to **More sections**, customise the home |
 
