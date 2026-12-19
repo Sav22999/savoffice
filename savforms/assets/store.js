@@ -3,9 +3,9 @@ import { getLang } from './i18n.js';
 
 /**
  * user: the account (the same of SavSchedules, SavCalendar and SavTasks) · prefs: settings of SavForms · forms: the forms
- * of the account (without their questions) · the addresses of the other apps
+ * of the account (without their questions) · bin: its forms in the trash (the Trash of the home) · the addresses of the other apps
  */
-export const S = { user: null, csrf: '', config: {}, prefs: {}, forms: [], calendarUrl: '../savcalendar/', schedulesUrl: '../savschedules/', appUrl: '', ready: false };
+export const S = { user: null, csrf: '', config: {}, prefs: {}, forms: [], bin: [], calendarUrl: '../savcalendar/', schedulesUrl: '../savschedules/', appUrl: '', ready: false };
 
 export async function api(r, body, query = {}) {
   const q = Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('');
@@ -24,7 +24,9 @@ export async function api(r, body, query = {}) {
 /** The forms of the account again from the server. */
 export async function loadForms() {
   const r = await api('forms.list');
-  S.forms = r.forms;
+  // the forms in the trash apart: every list, count and command of the app reads S.forms, the Trash reads S.bin
+  S.forms = r.forms.filter((f) => !f.deleted);
+  S.bin = r.forms.filter((f) => f.deleted);
   S.ready = true;
 }
 /** A form changed on the server: the copy in the list follows (a new one goes first). */
@@ -35,6 +37,6 @@ export function keep(f) {
   const i = S.forms.findIndex((x) => x.id === f.id);
   if (i >= 0) S.forms[i] = { ...S.forms[i], ...brief }; else S.forms.unshift(brief);
 }
-export const drop = (id) => { S.forms = S.forms.filter((x) => x.id !== id); };
+export const drop = (id) => { S.forms = S.forms.filter((x) => x.id !== id); S.bin = S.bin.filter((x) => x.id !== id); };
 /** The public address of a form (the link to share). */
 export const formLink = (id) => (S.appUrl || new URL('./', location.href.split('#')[0]).href) + '#/f/' + id;

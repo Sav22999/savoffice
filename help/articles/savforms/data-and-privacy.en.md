@@ -58,9 +58,10 @@ want ([.savfor files](help:savforms/savfor-files)).
 
 - **One answer**: [[delete]] at the top of the answer. **All of them**: [[icon:trash-2|Delete all the answers]] among the
   tools of the answers; the form stays ([Read the answers one by one](help:savforms/answers-one-by-one)).
-- **A form**: [[more]] › [[delete]]. It goes with all its answers ([Organise your forms](help:savforms/organise-forms)).
+- **A form**: [[more]] › [[to-trash]]. It stays in the **Trash** for 30 days, then it goes with all its answers;
+  [[delete-forever]] there removes it at once ([Organise your forms](help:savforms/organise-forms)).
 
-SavForms has no trash: deleted answers and forms do not come back. Download what you need first.
+Deleted answers, and forms deleted from the trash, do not come back. Download what you need first.
 
 ## Delete the account
 

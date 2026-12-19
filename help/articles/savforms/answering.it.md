@@ -40,7 +40,7 @@ Compare **Risposte inviate**, con il messaggio dell’autore. Secondo il modulo,
 
 | Messaggio | Perché |
 |---|---|
-| **Questo modulo non esiste** | Il link è sbagliato, o il modulo è stato eliminato |
+| **Questo modulo non esiste** | Il link è sbagliato, o il modulo è stato spostato nel cestino o eliminato |
 | **Non ancora aperto** | Apre più tardi: la data è indicata |
 | **Questo modulo è chiuso** | L’autore lo ha chiuso, o la scadenza è passata |
 | **Questo modulo è completo** | Ha ricevuto tutte le risposte possibili |

@@ -21,7 +21,7 @@ Quando apri un modulo, si apre il suo editor. Su un computer appare così:
 - [[preview]]: apre il modulo come lo vede chi risponde, in una nuova scheda.
 - [[share]]: il link e i modi per condividerlo ([Condividere un modulo](help:savforms/send-form)). Sugli schermi più
   stretti si vede solo la sua icona.
-- [[more]]: [[duplicate]], [[download]] (.savfor), [[print]], [[delete-forever]] e, su un computer,
+- [[more]]: [[duplicate]], [[download]] (.savfor), [[print]], [[to-trash]] e, su un computer,
   [[customise-bar]].
 - [[apps]] e la tua immagine, come in ogni app di SavOffice.
 

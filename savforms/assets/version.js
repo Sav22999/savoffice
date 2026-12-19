@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.31';
+export const VERSION = '1.1.32';
 
 export const CHANGES = [
+  {
+    v: '1.1.32', date: '2026-12-19', items: [
+      ['Trash: forms go to the trash for 30 days, with Undo, Restore and Delete forever; a trashed form\'s link takes no answers until it is restored', 'Cestino: i moduli restano nel cestino 30 giorni, con Annulla, Ripristina ed Elimina per sempre; il link di un modulo nel cestino non accetta risposte finché non lo ripristini'],
+    ],
+  },
   {
     v: '1.1.31', date: '2026-12-19', items: [
       ['Editor with a rail of panels (Elements, Look) as in SavDocuments, one ⋮ on each question, answers with one Download menu and the app colours, Share window, Open and Rename on cards, list view, Delete forever where a form is deleted for good', 'Editor con la colonna dei pannelli (Elementi, Aspetto) come in SavDocuments, un solo ⋮ su ogni domanda, risposte con un unico menu Scarica e i colori dell\'app, finestra Condividi, Apri e Rinomina sulle schede, vista a elenco, Elimina per sempre dove un modulo si elimina definitivamente'],

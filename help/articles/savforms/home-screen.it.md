@@ -3,7 +3,7 @@ title: La home di SavForms
 summary: L’elenco dei tuoi moduli: ricerca, sezioni, modelli, le schede dei moduli e il loro menu.
 category: interface
 order: 10
-keywords: home, i miei moduli, elenco, menu laterale, schede, sezioni, aperti, chiusi, preferiti, archiviati
+keywords: home, i miei moduli, elenco, menu laterale, schede, sezioni, aperti, chiusi, preferiti, archiviati, cestino
 ---
 
 La home elenca i tuoi moduli. Su un computer ha una barra in alto, un menu sul lato e i moduli al centro.
@@ -21,7 +21,9 @@ La home elenca i tuoi moduli. Su un computer ha una barra in alto, un menu sul l
 
 - [[new]]: un nuovo modulo ([Creare un modulo](help:savforms/create-form)).
 - Le sezioni: **I miei moduli** (tutti i moduli non archiviati), **Recenti** (gli ultimi modificati), **Aperti**,
-  **Chiusi**, **Preferiti**, **Archiviati**. Preferiti e Archiviati mostrano quanti moduli contengono.
+  **Chiusi**, **Preferiti**, **Archiviati** e, per ultimo, **Cestino** (i moduli spostati nel cestino, per 30 giorni:
+  vedi [Organizzare i moduli](help:savforms/organise-forms)). Preferiti, Archiviati e Cestino mostrano quanti moduli
+  contengono.
 - Sotto, quante **risposte** hanno in tutto i tuoi moduli e quante **nuove risposte** sono arrivate dall’ultima volta
   che hai guardato.
 
@@ -51,8 +53,8 @@ All’inizio Recenti non è fissata.
 ## Il menu di una scheda
 
 [[more]] su una scheda (o un clic destro) offre: [[open]], [[rename]], **Vedi le risposte**, [[preview]],
-[[copy-link]], **Chiudi le risposte**, [[duplicate]], [[star]], [[download]] (.savfor), [[archive]] ed
-[[delete-forever]].
+[[copy-link]], **Chiudi le risposte**, [[duplicate]], [[star]], [[download]] (.savfor), [[archive]] e
+[[to-trash]] (con **Annulla** nel messaggio). Nel **Cestino** il menu ha [[restore]] ed [[delete-forever]].
 
 **Chiudi le risposte** diventa **Accetta risposte** quando il modulo è chiuso; **Archivia** diventa **Togli
 dall’archivio** per un modulo archiviato. La stella sulla scheda lo aggiunge ai **Preferiti**. Vedi

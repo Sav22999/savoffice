@@ -5,8 +5,8 @@
  * Accounts:     the ones of SavSchedules (same users, same session): auth.config, auth.me, auth.register, auth.login
  *               (and the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password, auth.forgot,
  *               auth.reset, auth.profile, auth.export, auth.delete
- * Forms:        forms.init, forms.prefs, forms.list, forms.get, forms.create, forms.save, forms.duplicate, forms.delete,
- *               forms.export, forms.import
+ * Forms:        forms.init, forms.prefs, forms.list, forms.get, forms.create, forms.save, forms.duplicate, forms.trash,
+ *               forms.restore, forms.delete, forms.empty_trash, forms.export, forms.import
  * Answers:      forms.summary (the charts), forms.answers (one by one), forms.answers.delete, forms.csv
  * Answering:    pub.form, pub.submit, pub.summary (no account needed, unless the form asks for one)
  *
@@ -67,7 +67,7 @@ function office_catalog(array $u): array
     $all = function (string $sql, array $args = []) use ($u): array { $st = db()->prepare($sql); $st->execute($args ?: [$u['id']]); return $st->fetchAll(); };
     return ['folders' => [], 'items' => array_map(fn($f) => [$f['fid'], $f['title'], null, (int)$f['bytes'], $f['updated_at'], '#/e/' . $f['fid']],
         $all('SELECT f.fid, f.title, f.updated_at, COALESCE(LENGTH(f.descr),0) + COALESCE(LENGTH(f.content),0) + COALESCE(LENGTH(f.theme),0) + COALESCE(LENGTH(f.settings),0)
-            + (SELECT COALESCE(SUM(LENGTH(r.answers)),0) FROM ' . t('form_responses') . ' r WHERE r.form_id = f.id) bytes FROM ' . t('form_forms') . ' f WHERE f.user_id = ? ORDER BY f.updated_at DESC LIMIT 3000'))];
+            + (SELECT COALESCE(SUM(LENGTH(r.answers)),0) FROM ' . t('form_responses') . ' r WHERE r.form_id = f.id) bytes FROM ' . t('form_forms') . ' f WHERE f.user_id = ? AND f.deleted_at IS NULL ORDER BY f.updated_at DESC LIMIT 3000'))];
 }
 
 /** Whether the account $uid (the owner of what grows, also when someone else is writing) can keep $more bytes more. */
@@ -325,7 +325,7 @@ switch ($r) {
         $u = reader();
         $p = profile($u);
         $forms = [];
-        foreach (q('SELECT * FROM ' . t('form_forms') . ' WHERE user_id = ? ORDER BY id', [$u['id']])->fetchAll() as $f) {
+        foreach (q('SELECT * FROM ' . t('form_forms') . ' WHERE user_id = ? AND deleted_at IS NULL ORDER BY id', [$u['id']])->fetchAll() as $f) {
             $x = out_form($f);
             $x['answers'] = [];
             each_response((int)$f['id'], function ($r) use (&$x) {
@@ -366,9 +366,11 @@ switch ($r) {
         send_json(['ok' => true]);
 
     case 'forms.list':
-        // The forms of the account, the newest changed first, with how many answers came since the owner last looked
+        // The forms of the account, the newest changed first, with how many answers came since the owner last looked; the
+        // ones in the trash too (deleted: when they went there), which the app keeps apart for its Trash
         $u = reader();
         profile($u);
+        form_purge((int)$u['id']); // the trash keeps a form TRASH_DAYS, then it goes for good with its answers
         $rows = q('SELECT f.*, (SELECT COUNT(*) FROM ' . t('form_responses') . ' r WHERE r.form_id = f.id AND r.created_at > COALESCE(f.seen_at, \'1970-01-01\')) AS fresh
             FROM ' . t('form_forms') . ' f WHERE f.user_id = ? ORDER BY f.updated_at DESC LIMIT ' . MAX_FORMS, [$u['id']])->fetchAll();
         send_json(['ok' => true, 'forms' => array_map(fn($f) => out_brief($f, (int)$f['fresh']), $rows)]);
@@ -444,13 +446,29 @@ switch ($r) {
             [$fid, $u['id'], mb_substr($f['title'] . $copy, 0, 200), $f['descr'], $f['content'], $f['theme'], $f['settings'], 1, $f['tz'], $f['in_calendar'], now_utc(), now_utc(), now_utc()]);
         send_json(['ok' => true, 'form' => out_form(form_by_fid($fid))]);
 
-    case 'forms.delete':
-        // A form and all its answers, for good
+    case 'forms.trash':
+    case 'forms.restore':
+        // To the trash (its link to answer says not found, it leaves the lists, the counts, SavCalendar and SavDrive; its
+        // answers are kept) and back. After TRASH_DAYS in the trash it goes for good (form_purge)
         $u = writer();
-        $f = form_of($u, body()['id'] ?? '');
+        $f = form_of($u, body()['id'] ?? '', false, true);
         if (!$f) fail('not_found', 404);
-        q('DELETE FROM ' . t('form_forms') . ' WHERE id = ?', [$f['id']]);
+        q('UPDATE ' . t('form_forms') . ' SET deleted_at = ? WHERE id = ?', [$r === 'forms.trash' ? now_utc() : null, $f['id']]);
+        send_json(['ok' => true, 'form' => out_brief(form_of($u, $f['fid'], false, true))]);
+
+    case 'forms.delete':
+        // A form and all its answers, for good (from the trash, or right away)
+        $u = writer();
+        $f = form_of($u, body()['id'] ?? '', false, true);
+        if (!$f) fail('not_found', 404);
+        delete_forms([$f['id']]);
         send_json(['ok' => true]);
+
+    case 'forms.empty_trash':
+        // Every form in the trash of the account, for good, with their answers
+        $u = writer();
+        $n = delete_forms(q('SELECT id FROM ' . t('form_forms') . ' WHERE user_id = ? AND deleted_at IS NOT NULL', [$u['id']])->fetchAll(PDO::FETCH_COLUMN));
+        send_json(['ok' => true, 'deleted' => $n]);
 
     case 'forms.export':
         // A whole form for its .savfor file (built by the app), with its answers when asked

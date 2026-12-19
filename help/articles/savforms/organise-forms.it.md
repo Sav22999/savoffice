@@ -1,9 +1,9 @@
 ---
 title: Organizzare i moduli
-summary: Trova, ordina, metti tra i preferiti, archivia, copia ed elimina i tuoi moduli.
+summary: Trova, ordina, metti tra i preferiti, archivia, copia, sposta nel cestino, ripristina ed elimina i tuoi moduli.
 category: organise
 order: 10
-keywords: organizzare, cerca, ordina, preferiti, stella, archivia, duplica, copia, elimina, rinomina, nascondere, rimuovi dalla lista, nascosti
+keywords: organizzare, cerca, ordina, preferiti, stella, archivia, duplica, copia, elimina, cestino, ripristina, svuota il cestino, rinomina, nascondere, rimuovi dalla lista, nascosti
 ---
 
 I tuoi moduli sono nella home ([La home di SavForms](help:savforms/home-screen)).
@@ -45,14 +45,29 @@ Da [[more]] (o con il clic destro):
 
 Non si elimina niente. Quello che hai tolto è sotto **Nascosti**, accanto al titolo dell’elenco: lì [[more]] → **Mostra di nuovo nella lista** lo rimette al suo posto. Vedi [Nascondere dagli elenchi](help:savoffice/hidden-items).
 
-## Eliminare un modulo
+## Spostare un modulo nel cestino
 
-1. [[more]] → [[delete-forever]] nella home, oppure nel [[more]] dell’editor.
-2. Conferma. Il modulo viene eliminato per sempre, con tutte le sue risposte.
+[[more]] → [[to-trash]] nella home, oppure nel [[more]] dell’editor. Va subito, senza chiedere conferma: **Annulla** nel
+messaggio lo riporta subito indietro.
+
+## Il cestino
+
+I moduli restano nel **Cestino** (l’ultima sezione della home, con il loro numero) 30 giorni, poi vengono eliminati da
+soli, con le loro risposte. Nel frattempo il loro link non accetta risposte (chi lo apre legge **Questo modulo non
+esiste**) e la loro scadenza non compare in SavCalendar. Le risposte restano: ripristinando il modulo torna tutto
+com’era, e il link funziona di nuovo.
+
+- Un clic su un modulo nel cestino chiede se ripristinarlo, per aprirlo.
+- [[more]] sulla scheda di un modulo nel cestino: [[restore]] lo riporta tra gli altri; [[delete-forever]] lo cancella
+  subito, con tutte le sue risposte, dopo una conferma.
+- [[empty-trash]], in alto, elimina per sempre tutti i moduli del cestino, dopo una conferma.
 
 > [!warning]
-> Un modulo eliminato non va nel cestino: non si può recuperare. Se potrebbe servirti, scaricalo prima come .savfor con
-> le risposte ([File .savfor](help:savforms/savfor-files)).
+> **Elimina per sempre** e **Svuota il cestino** non si possono annullare. Se potrebbe servirti, scarica prima il modulo
+> come .savfor con le risposte ([File .savfor](help:savforms/savfor-files)).
+
+> [!tip]
+> Se vuoi solo togliere un modulo di mezzo senza che il link smetta di funzionare, archivialo invece di spostarlo nel cestino.
 
 Un account può tenere fino a 300 moduli: **Hai raggiunto il massimo di moduli (300).** vuol dire che devi eliminarne
 qualcuno.

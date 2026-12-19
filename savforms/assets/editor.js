@@ -4,15 +4,15 @@
  * question to add (Elements) and the look (colour, font, background, picture on top) are panels of the rail on the right,
  * as in SavDocuments; on narrow screens the look is a dialog.
  */
-import { btn, colorPop, confirm, copyText, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, mobile, put, sec, segmented, select, tile, toast } from './ui.js';
+import { btn, colorPop, copyText, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, mobile, put, sec, segmented, select, tile, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { getLang, t } from './i18n.js';
-import { S, api, drop as dropForm, formLink, keep } from './store.js';
+import { S, api, formLink, keep } from './store.js';
 import { commands, go, prefs, setPrefs, userMenu } from './account.js';
 import { CHOICE, KINDS, OTHER, STATIC, kindIcon, kindName, newItem, uid } from './models.js';
 import { control, reqMark } from './inputs.js';
 import { headCard, richText, themed } from './fill.js';
-import { stateBadge } from './home.js';
+import { stateBadge, trashForm } from './home.js';
 import { LOCAL_TZ, ZONES, fromLocalInput, moment, toLocalInput } from './time.js';
 
 // the side panel of the look shows above 1000px (app.css hides .qside below); under it the Look button opens it in a window
@@ -104,7 +104,8 @@ export async function editorScreen(root, id, tab = 'questions') {
       ['copy-plus', t('duplicate'), async () => { await flush(); const x = await api('forms.duplicate', { id: F.id }); keep(x.form); go('#/e/' + x.form.id); }],
       ['download', t('download_savfor'), async () => { await flush(); (await import('./files.js')).saveSavfor(F.id, false); }],
       ['printer', t('print_form'), () => { flush(); window.open(formLink(F.id), '_blank', 'noopener'); }],
-      '-', ['trash-2', t('delete_forever'), async () => { if (!(await confirm(t('delete_form'), F.responses ? t('delete_form_answers', { n: F.responses }) : t('delete_form_text'), t('delete_forever')))) return; pending = {}; await api('forms.delete', { id: F.id }); dropForm(F.id); go('#/'); }, { danger: true }],
+      // to the trash, as from its card: Undo in the message, Delete forever from Trash
+      '-', ['trash', t('to_trash'), async () => { await flush(); await trashForm(F); go('#/'); }, { danger: true }],
   ];
   // as in SavDocuments and SavSchedules: the word goes away on narrower screens, the icon stays (app.css: .etop .lbl)
   const shareBtn = btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', size: 'sm', onclick: () => shareDialog() });

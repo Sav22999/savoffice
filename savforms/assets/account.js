@@ -60,7 +60,7 @@ addEventListener('keydown', (e) => {
 });
 export async function signOut() {
   await api('auth.logout', {}).catch(() => {});
-  S.user = null; S.csrf = ''; S.forms = []; S.prefs = {}; S.ready = false;
+  S.user = null; S.csrf = ''; S.forms = []; S.bin = []; S.prefs = {}; S.ready = false;
   go('#/welcome');
 }
 

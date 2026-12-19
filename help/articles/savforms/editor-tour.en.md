@@ -21,7 +21,7 @@ When you open a form, its editor opens. On a computer it looks like this:
 - [[preview]]: opens the form as people see it, in a new tab.
 - [[share]]: the link and the ways of sharing it ([Share a form](help:savforms/send-form)). On narrower screens only
   its icon shows.
-- [[more]]: [[duplicate]], [[download]] (.savfor), [[print]], [[delete-forever]] and, on a computer,
+- [[more]]: [[duplicate]], [[download]] (.savfor), [[print]], [[to-trash]] and, on a computer,
   [[customise-bar]].
 - [[apps]] and your picture, as in every app of SavOffice.
 

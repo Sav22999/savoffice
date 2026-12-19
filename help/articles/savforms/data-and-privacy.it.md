@@ -58,9 +58,10 @@ risposte se vuoi ([File .savfor](help:savforms/savfor-files)).
 
 - **Una risposta**: [[delete]] in cima alla risposta. **Tutte**: [[icon:trash-2|Elimina tutte le risposte]] tra gli
   strumenti delle risposte; il modulo resta ([Leggere le risposte una per una](help:savforms/answers-one-by-one)).
-- **Un modulo**: [[more]] › [[delete]]. Se ne va con tutte le sue risposte ([Organizzare i moduli](help:savforms/organise-forms)).
+- **Un modulo**: [[more]] › [[to-trash]]. Resta nel **Cestino** 30 giorni, poi se ne va con tutte le sue risposte;
+  lì [[delete-forever]] lo cancella subito ([Organizzare i moduli](help:savforms/organise-forms)).
 
-SavForms non ha un cestino: risposte e moduli eliminati non tornano. Prima scarica quello che ti serve.
+Le risposte eliminate, e i moduli eliminati dal cestino, non tornano. Prima scarica quello che ti serve.
 
 ## Eliminare l’account
 

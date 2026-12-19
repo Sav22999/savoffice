@@ -67,8 +67,10 @@ Under the title, **Not saved** means there is no connection: the changes are sen
 
 ## I deleted answers or a form by mistake
 
-SavForms has no trash: deleted answers and forms do not come back. For the future, download the `.savfor` with the
-answers now and then ([Your data and privacy](help:savforms/data-and-privacy)).
+A form moved to the trash is in **Trash**, the last section of the home, for 30 days: a click on it offers
+[[restore]] ([Organise your forms](help:savforms/organise-forms)). Deleted answers, and forms deleted from the trash, do
+not come back: for the future, download the `.savfor` with the answers now and then
+([Your data and privacy](help:savforms/data-and-privacy)).
 
 ## Other messages
 

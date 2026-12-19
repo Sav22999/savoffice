@@ -3,7 +3,7 @@ title: The home of SavForms
 summary: The list of your forms: search, sections, templates, the cards of the forms and their menu.
 category: interface
 order: 10
-keywords: home, my forms, list, side menu, cards, sections, open, closed, starred, archived
+keywords: home, my forms, list, side menu, cards, sections, open, closed, starred, archived, trash
 ---
 
 The home lists your forms. On a computer it has a bar on top, a menu on the side and the forms in the middle.
@@ -21,7 +21,8 @@ The home lists your forms. On a computer it has a bar on top, a menu on the side
 
 - [[new]]: a new form ([Create a form](help:savforms/create-form)).
 - The sections: **My forms** (all the forms not archived), **Recent** (the last changed), **Open**, **Closed**,
-  **Starred**, **Archived**. Starred and Archived show how many forms they hold.
+  **Starred**, **Archived** and, last, **Trash** (the forms moved to the trash, for 30 days: see
+  [Organise your forms](help:savforms/organise-forms)). Starred, Archived and Trash show how many forms they hold.
 - Below, how many **answers** your forms have in all and how many **new answers** arrived since you last looked.
 
 Which sections are pinned and in which order is up to you: see [Sections of the home](help:savoffice/home-sections).
@@ -51,7 +52,7 @@ Recent is not pinned at first.
 
 [[more]] on a card (or a right click on it) offers: [[open]], [[rename]], **See the answers**, [[preview]],
 [[copy-link]], **Stop the answers**, [[duplicate]], [[star]], [[download]] (.savfor), [[archive]] and
-[[delete-forever]].
+[[to-trash]] (with **Undo** in the message). In **Trash** the menu has [[restore]] and [[delete-forever]].
 
 **Stop the answers** becomes **Take answers** when the form is closed; **Archive** becomes **Take out of the archive**
 for an archived form. The star on the card adds it to **Starred**. See [Organise your forms](help:savforms/organise-forms).

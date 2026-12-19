@@ -35,6 +35,43 @@ export function nextStep(f) {
   return t('changed_w', { w: when(f.updated) });
 }
 
+/** The lists of the app drawn again (a form went to the trash or came back, from the home or from its editor). */
+const changed = () => dispatchEvent(new CustomEvent('savforms-forms'));
+
+/** A form back from the trash (quiet: from Undo, which needs no message of its own). */
+async function restoreForm(f, quiet) {
+  const r = await api('forms.restore', { id: f.id });
+  S.bin = S.bin.filter((x) => x.id !== f.id); keep({ ...r.form, deleted: null });
+  if (!quiet) toast(t('trash_restored'), 'success');
+  changed();
+}
+
+/** A form to the trash, as in the other apps: no question, Undo in the message, and 30 days to restore it from Trash. */
+export async function trashForm(f) {
+  const r = await api('forms.trash', { id: f.id });
+  S.forms = S.forms.filter((x) => x.id !== f.id); S.bin.unshift(r.form);
+  changed();
+  const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: () => restoreForm(f, true).catch(fail) });
+  toast(t('form_trashed', { n: f.title || t('untitled') }), 'neutral', { action: undo });
+}
+
+/** The ⋮ of a form in the trash: back, or for good. */
+function binMenu(f) {
+  return [['rotate-ccw', t('restore_t'), () => restoreForm(f).catch(fail)], '-',
+    ['trash-2', t('delete_forever'), async () => {
+      if (!(await confirm(t('delete_forever'), f.responses ? t('delete_form_answers', { n: f.responses }) : t('delete_form_text'), t('delete_forever')))) return;
+      await api('forms.delete', { id: f.id }); drop(f.id); toast(t('deleted'), 'success'); changed();
+    }, { danger: true }]];
+}
+
+/** A click on a form in the trash, as in SavInvites and SavTrackers: it opens only once it is restored. */
+async function askRestore(f) { if (await confirm(t('in_trash'), t('in_trash_t'), t('restore_t'), false)) await restoreForm(f).catch(fail); }
+
+async function emptyTrash() {
+  if (!(await confirm(t('empty_trash'), t('empty_trash_forms', { n: S.bin.length }), t('delete_forever')))) return;
+  await api('forms.empty_trash', {}); S.bin = []; toast(t('trash_emptied'), 'success'); changed();
+}
+
 /** The star of a form, the same for the button of its card and the entry of its menu; false when it failed. */
 async function starForm(f, on) {
   try { keep((await api('forms.save', { id: f.id, starred: on })).form); return true; } catch (err) { fail(err); return false; }
@@ -56,11 +93,8 @@ export function formMenu(f, after = () => {}) {
     ['download', t('download_savfor'), () => import('./files.js').then((m) => m.saveSavfor(f.id, false))],
     [f.archived ? 'inbox' : 'archive', t(f.archived ? 'unarchive' : 'archive'), async () => { const r = await api('forms.save', { id: f.id, archived: !f.archived }); keep(r.form); after(); }],
     '-',
-    // no trash in SavForms yet: the form goes for good, so the words and the icon of «Delete forever»
-    ['trash-2', t('delete_forever'), async () => {
-      if (!(await confirm(t('delete_form'), f.responses ? t('delete_form_answers', { n: f.responses }) : t('delete_form_text'), t('delete_forever')))) return;
-      await api('forms.delete', { id: f.id }); drop(f.id); toast(t('deleted'), 'success'); after();
-    }, { danger: true }],
+    // to the trash, as in the other apps: Undo in the message, Delete forever from Trash
+    ['trash', t('to_trash'), () => trashForm(f).catch(fail), { danger: true }],
   ];
 }
 
@@ -79,7 +113,7 @@ export function newForm() {
 }
 
 /** The sections of the home (filters of the same page), in their own order; Recent is not pinned at first (SavOffice.home). */
-export const sections = () => [['all', 'your_forms', 'layout-grid'], ['recent', 'recent', 'clock'], ['open', 'f_open', 'door-open'], ['closed', 'f_closed', 'door-closed'], ['starred', 'f_starred', 'star'], ['archived', 'f_archived', 'archive']]
+export const sections = () => [['all', 'your_forms', 'layout-grid'], ['recent', 'recent', 'clock'], ['open', 'f_open', 'door-open'], ['closed', 'f_closed', 'door-closed'], ['starred', 'f_starred', 'star'], ['archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash']]
   .map(([id, k, icon]) => ({ id, icon, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
 
 export function homeScreen(root, wantNew = false) {
@@ -87,7 +121,7 @@ export function homeScreen(root, wantNew = false) {
   const listBox = h('div'), main = h('main.hmain'), side = h('nav.hside', { 'aria-label': t('your_forms') });
   const sorts = { updated: (a, b) => (b.updated > a.updated ? 1 : -1), created: (a, b) => (b.created > a.created ? 1 : -1), title: (a, b) => a.title.localeCompare(b.title), answers: (a, b) => b.responses - a.responses };
   // the filters are the menu on the side, as the views of SavDocuments and SavSchedules
-  const V = { all: ['your_forms', 'layout-grid'], recent: ['recent', 'clock'], open: ['f_open', 'door-open'], closed: ['f_closed', 'door-closed'], starred: ['f_starred', 'star'], archived: ['f_archived', 'archive'] };
+  const V = { all: ['your_forms', 'layout-grid'], recent: ['recent', 'clock'], open: ['f_open', 'door-open'], closed: ['f_closed', 'door-closed'], starred: ['f_starred', 'star'], archived: ['f_archived', 'archive'], trash: ['trash', 'trash'] };
   // the sections of the home: which are pinned and in which order is chosen in Settings (SavOffice.home,
   // ../../assets/savoffice/savoffice.js); the others are under «More sections». Recent is not pinned at first.
   const HOME = window.SavOffice?.home;
@@ -102,6 +136,14 @@ export function homeScreen(root, wantNew = false) {
   // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
   const LS = window.SavOffice?.lists?.('savforms', () => { if (main.isConnected) draw(); });
   const card = (f) => {
+    // in the trash: the same card, faded, without the star; a click offers to restore it, its ⋮ restores or deletes for good
+    if (f.deleted) {
+      return tile(f.title || t('untitled'), () => askRestore(f), { class: 'card formc away', style: `--c:${f.color}` },
+        h('div.cthumb', h('div.fsheet', h('i.fband'), h('span', { style: 'width:72%' }), h('span', { style: 'width:46%' }), h('span.fopt'), h('span.fopt'), h('span', { style: 'width:58%' })),
+          h('div.tstat', h('strong', String(f.responses)), h('small', t(f.responses === 1 ? 'answer_1' : 'answers_n')))),
+        h('div.cinfo', h('div', h('b', f.title || t('untitled')), h('small', t('trashed_on', { d: when(f.deleted) }))),
+          h('span', { onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() }, dropBtn('ellipsis-vertical', t('more'), () => binMenu(f), { caret: false, placement: 'bottom-end' }))));
+    }
     // the favourite button of SavComponents, as in the other apps of SavOffice: the star fills at once when it is pressed
     const star = h('sav-favourite-button.starb' + (f.starred ? '.on' : ''), { icon: 'star', pressed: f.starred || null, label: t(f.starred ? 'unstar' : 'star'), appearance: 'ghost', size: 'sm' });
     star.addEventListener('click', (e) => e.stopPropagation());
@@ -119,7 +161,7 @@ export function homeScreen(root, wantNew = false) {
     h('div.qrow.mrow', models().slice(0, mobile() ? 4 : 6).map(([k, ic, color, make]) => tile(t('m_' + k), () => createForm(make, color).catch(fail), { class: 'qt mtile', style: `--c:${color}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('m_' + k)), h('small.muted', t('m_' + k + '_t')))))));
 
   function drawSide() {
-    const count = { starred: S.forms.filter((f) => f.starred && !f.archived).length, archived: S.forms.filter((f) => f.archived).length };
+    const count = { starred: S.forms.filter((f) => f.starred && !f.archived).length, archived: S.forms.filter((f) => f.archived).length, trash: S.bin.length };
     const it = (v) => { const x = item(v, V[v][1], t(V[v][0])); x.toggleAttribute('current', filter === v); if (count[v]) x.append(h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: 'neutral', pill: true }, String(count[v]))); return x; };
     const menu = h('sav-menu', { label: t('your_forms'), selectable: true }, HOME ? HOME.menu('savforms', defs, (d) => it(d.id), filter) : defs.map((d) => it(d.id)));
     menu.addEventListener('sav-select', (e) => { if (!V[e.detail.value]) return; filter = e.detail.value; draw(); });
@@ -132,22 +174,25 @@ export function homeScreen(root, wantNew = false) {
   function draw() {
     drawSide();
     const p = prefs(), sort = sorts[p.sort] ? p.sort : 'updated';
-    let list = S.forms.filter((f) => (filter === 'archived' ? f.archived : !f.archived));
+    const bin = filter === 'trash';
+    let list = bin ? [...S.bin] : S.forms.filter((f) => (filter === 'archived' ? f.archived : !f.archived));
     if (filter === 'open') list = list.filter((f) => f.state === 'open');
     if (filter === 'closed') list = list.filter((f) => f.state !== 'open');
     if (filter === 'starred') list = list.filter((f) => f.starred);
     if (query) list = list.filter((f) => f.title.toLowerCase().includes(query.toLowerCase()));
     // Recent: the forms changed lately, latest first (its own order: no sort menu)
     const recent = filter === 'recent' && !query;
-    if (recent) list = list.sort(sorts.updated).slice(0, 50); else list.sort(sorts[sort]);
-    if (LS) list = LS.pick(list, !['starred', 'archived'].includes(filter));
+    if (recent) list = list.sort(sorts.updated).slice(0, 50); else if (bin) list.sort((a, b) => (b.deleted > a.deleted ? 1 : -1)); else list.sort(sorts[sort]);
+    if (LS) list = LS.pick(list, !['starred', 'archived', 'trash'].includes(filter));
     const sorter = dropDown(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), Object.keys(sorts).map((k) => ['', t('sort_' + k), () => setPrefs({ sort: k }).then(draw).catch(fail), { check: sort === k }]), { placement: 'bottom-end' });
     // as SavDocuments and SavSchedules: the cards as a grid or as a list (kept with the account)
     const listed = p.view === 'list';
     const viewBtn = iconBtn(listed ? 'layout-grid' : 'list', t(listed ? 'as_grid' : 'as_list'), () => setPrefs({ view: listed ? 'grid' : 'list' }).then(draw).catch(fail));
-    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : query ? t('results_for', { q: query }) : t(V[filter][0])), h('div.spacer'), LS?.button(), recent ? null : sorter, viewBtn, btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
-    const none = recent && !list.length ? empty('clock', t('no_recent'), t('no_recent_t')) : S.forms.length ? empty('search', t('nothing_found'), '') : empty('clipboard-list', t('no_forms'), t('no_forms_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newForm() }));
-    put(listBox, list.length ? h(listed ? 'div.rows' : 'div.grid', list.map(card)) : none);
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : query ? t('results_for', { q: query }) : t(V[filter][0])), h('div.spacer'), LS?.button(),
+      bin && list.length ? btn(t('empty_trash'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: () => emptyTrash().catch(fail) }) : null,
+      recent || bin ? null : sorter, viewBtn, bin ? null : btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
+    const none = bin && !query ? empty('trash', t('trash_empty'), t('trash_empty_t')) : recent && !list.length ? empty('clock', t('no_recent'), t('no_recent_t')) : S.forms.length ? empty('search', t('nothing_found'), '') : empty('clipboard-list', t('no_forms'), t('no_forms_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newForm() }));
+    put(listBox, bin && list.length ? h('p.muted.tnote', t('trash_t')) : null, list.length ? h(listed ? 'div.rows' : 'div.grid', list.map(card)) : none);
     // the search of actions (⌘J / Ctrl+J): the filters are views of the same page
     commands([t('new_l'), [['plus', t('new_form'), () => newForm()], ...models().map(([k, ic, color, make]) => [ic, t('m_' + k), () => createForm(make, color).catch(fail), null, t('m_' + k + '_t')]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
       [t('home'), Object.keys(V).map((v) => [V[v][1], t(V[v][0]), () => { filter = v; draw(); }])],
@@ -173,5 +218,8 @@ export function homeScreen(root, wantNew = false) {
     draw();
   };
   addEventListener('savoffice-home', onHome);
-  return () => { LS?.stop(); removeEventListener('savoffice-home', onHome); };
+  // a form to the trash or back (Undo of the message, also once the editor has given its place to the home)
+  const onForms = () => { if (main.isConnected) draw(); };
+  addEventListener('savforms-forms', onForms);
+  return () => { LS?.stop(); removeEventListener('savoffice-home', onHome); removeEventListener('savforms-forms', onForms); };
 }

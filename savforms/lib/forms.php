@@ -331,19 +331,39 @@ function profile_prefs(array $p): array
     return is_array($x) ? $x : [];
 }
 
+/** A form by its address (the link to answer it), or null; a form in the trash is not found. */
 function form_by_fid($fid): ?array
 {
     $fid = valid_code($fid);
     if ($fid === '') return null;
-    return q('SELECT * FROM ' . t('form_forms') . ' WHERE fid = ?', [$fid])->fetch() ?: null;
+    return q('SELECT * FROM ' . t('form_forms') . ' WHERE fid = ? AND deleted_at IS NULL', [$fid])->fetch() ?: null;
 }
 
-/** A form of one's own, or null. */
-function form_of(array $u, $fid, bool $lock = false): ?array
+/** A form of one's own, or null; one in the trash only with $trash (to restore it or delete it for good). */
+function form_of(array $u, $fid, bool $lock = false, bool $trash = false): ?array
 {
     $fid = valid_code($fid);
     if ($fid === '') return null;
-    return q('SELECT * FROM ' . t('form_forms') . ' WHERE fid = ? AND user_id = ?' . ($lock ? ' FOR UPDATE' : ''), [$fid, $u['id']])->fetch() ?: null;
+    return q('SELECT * FROM ' . t('form_forms') . ' WHERE fid = ? AND user_id = ?' . ($trash ? '' : ' AND deleted_at IS NULL') . ($lock ? ' FOR UPDATE' : ''), [$fid, $u['id']])->fetch() ?: null;
+}
+
+/** Forms for good, with their answers (by the foreign key): the delete, the empty trash and the purge of the trash. */
+function delete_forms(array $ids): int
+{
+    $ids = array_values(array_map('intval', $ids));
+    if (!$ids) return 0;
+    return q('DELETE FROM ' . t('form_forms') . ' WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $ids)->rowCount();
+}
+
+/**
+ * The trash: the forms that have been there more than TRASH_DAYS go for good, by the same way as a delete. $owner: one
+ * account (when its list opens); null: every account.
+ */
+function form_purge(?int $owner = null): int
+{
+    $old = gmdate('Y-m-d H:i:s', time() - TRASH_DAYS * 86400);
+    $ids = q('SELECT id FROM ' . t('form_forms') . ' WHERE deleted_at IS NOT NULL AND deleted_at < ?' . ($owner === null ? '' : ' AND user_id = ?'), $owner === null ? [$old] : [$old, $owner])->fetchAll(PDO::FETCH_COLUMN);
+    return delete_forms($ids);
 }
 
 /**
@@ -374,7 +394,7 @@ function out_brief(array $f, int $new = 0): array
         'id' => $f['fid'], 'title' => $f['title'], 'color' => $th['color'], 'state' => $st['state'], 'why' => $st['why'],
         'responses' => (int)$f['responses'], 'new' => $new, 'questions' => count(array_filter($qs, fn($x) => !in_array($x['t'] ?? '', STATIC_TYPES, true))),
         'opens' => iso($f['opens_at']), 'closes' => iso($f['closes_at']), 'tz' => $f['tz'], 'inCalendar' => (bool)$f['in_calendar'],
-        'starred' => (bool)$f['starred'], 'archived' => (bool)$f['archived'], 'quiz' => settings_of($f)['quiz'],
+        'starred' => (bool)$f['starred'], 'archived' => (bool)$f['archived'], 'deleted' => iso($f['deleted_at'] ?? null), 'quiz' => settings_of($f)['quiz'],
         'lastResponse' => iso($f['last_response_at']), 'created' => iso($f['created_at']), 'updated' => iso($f['updated_at']),
     ];
 }

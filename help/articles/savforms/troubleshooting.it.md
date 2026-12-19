@@ -67,8 +67,10 @@ Sotto il titolo, **Non salvato** vuol dire che manca la connessione: le modifich
 
 ## Ho eliminato risposte o un modulo per sbaglio
 
-SavForms non ha un cestino: risposte e moduli eliminati non tornano. Per il futuro scarica ogni tanto il `.savfor` con le
-risposte ([I tuoi dati e la privacy](help:savforms/data-and-privacy)).
+Un modulo spostato nel cestino è nel **Cestino**, l’ultima sezione della home, per 30 giorni: un clic su di esso offre
+[[restore]] ([Organizzare i moduli](help:savforms/organise-forms)). Le risposte eliminate, e i moduli eliminati dal
+cestino, non tornano: per il futuro scarica ogni tanto il `.savfor` con le risposte
+([I tuoi dati e la privacy](help:savforms/data-and-privacy)).
 
 ## Altri messaggi
 

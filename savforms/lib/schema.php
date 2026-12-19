@@ -9,7 +9,9 @@
  *                 look (theme, JSON), its settings (JSON), whether it takes answers (accepting), when it opens and closes
  *                 (opens_at, closes_at: UTC; tz: the zone they were chosen in), whether the deadline shows in SavCalendar
  *                 (in_calendar), how many answers it has (responses, kept with every answer) and when the owner last
- *                 looked at them (seen_at: the answers after it are "new")
+ *                 looked at them (seen_at: the answers after it are "new"), deleted_at (when it went to the trash, NULL
+ *                 when not in it: then only its owner sees it, in the Trash section; its link to answer says not found;
+ *                 after TRASH_DAYS it goes for good with its answers)
  * form_responses  one set of answers: answers (JSON, by question id), the account that answered (only when the form asks
  *                 for it), the address given, the score of a quiz, a secret to change it later (edit_hash: SHA-256 of
  *                 the token given to who answered, when the form allows it) and the SHA-256 of the address that sent it
@@ -47,6 +49,7 @@ function form_schema_statements(string $p): array
             `seen_at` DATETIME NULL,
             `starred` TINYINT(1) NOT NULL DEFAULT 0,
             `archived` TINYINT(1) NOT NULL DEFAULT 0,
+            `deleted_at` DATETIME NULL,
             `created_at` DATETIME NOT NULL,
             `updated_at` DATETIME NOT NULL,
             UNIQUE KEY `uq_fid` (`fid`),
@@ -82,5 +85,8 @@ function form_schema_statements(string $p): array
 function install_form_schema(PDO $pdo, string $prefix): void
 {
     foreach (form_schema_statements($prefix) as $sql) $pdo->exec($sql);
+    // version 2: the trash; a table made by version 1 gets the column (CREATE TABLE IF NOT EXISTS leaves it as it was),
+    // every form out of the trash (NULL), so what was there stays as it was
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}form_forms` LIKE 'deleted_at'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}form_forms` ADD `deleted_at` DATETIME NULL AFTER `archived`");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('form_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)FORM_SCHEMA_VERSION]);
 }

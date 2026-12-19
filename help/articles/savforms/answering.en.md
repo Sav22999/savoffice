@@ -40,7 +40,7 @@ The button [[icon:languages]] on top (it reads **Italiano** or **English**) swit
 
 | Message | Why |
 |---|---|
-| **This form does not exist** | The link is wrong, or the form was deleted |
+| **This form does not exist** | The link is wrong, or the form was moved to the trash or deleted |
 | **Not open yet** | It opens later: the date is shown |
 | **This form is closed** | The author closed it, or the deadline passed |
 | **This form is full** | It took all the answers it could |

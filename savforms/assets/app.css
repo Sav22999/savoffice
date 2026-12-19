@@ -347,3 +347,6 @@ body.filling { background: var(--sav-color-bg); }
 .rstate { display: none; } .rows .rstate { display: inline-flex; margin-right: .4rem; }
 .rows .formc::part(body) { grid-template-columns: 9.5rem minmax(0, 1fr); } .rows .formc .cthumb { aspect-ratio: auto; height: 4.4rem; padding: .45rem .8rem 0; gap: .8rem; align-items: stretch; }
 .rows .formc .fsheet { width: 3.2rem; height: auto; gap: .22rem; } .rows .formc .tstat { align-self: center; padding-bottom: .45rem; } .rows .formc .cbadges, .rows .formc .tstat sav-badge, .rows .formc .cthumb::after { display: none; }
+/* the trash: Undo in a message, what the trash keeps and for how long */
+.tact { margin-left: .3rem; }
+.tnote { margin: -.4rem 0 1rem; }

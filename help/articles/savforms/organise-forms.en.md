@@ -1,9 +1,9 @@
 ---
 title: Organise your forms
-summary: Find, sort, star, archive, copy and delete your forms.
+summary: Find, sort, star, archive, copy, move to the trash, restore and delete your forms.
 category: organise
 order: 10
-keywords: organise, search, sort, star, favourite, archive, duplicate, copy, delete, rename, hide, remove from the list, hidden
+keywords: organise, search, sort, star, favourite, archive, duplicate, copy, delete, trash, restore, empty the trash, rename, hide, remove from the list, hidden
 ---
 
 Your forms are on the home ([The home of SavForms](help:savforms/home-screen)).
@@ -45,13 +45,28 @@ From [[more]] (or with the right click):
 
 Nothing is deleted. What you took out is under **Hidden**, next to the title of the list: there, [[more]] → **Show in the list again** puts it back. See [Hide from the lists](help:savoffice/hidden-items).
 
-## Delete a form
+## Move a form to the trash
 
-1. [[more]] → [[delete-forever]] on the home, or in the [[more]] of the editor.
-2. Confirm. The form is deleted for good, with all its answers.
+[[more]] → [[to-trash]] on the home, or in the [[more]] of the editor. It goes at once, without asking: **Undo** in the
+message brings it straight back.
+
+## The trash
+
+Forms stay in the **Trash** (the last section of the home, with their number) for 30 days, then they are deleted by
+themselves, with their answers. Meanwhile their link takes no answers (whoever opens it reads **This form does not
+exist**) and their deadline is not in SavCalendar. The answers are kept: restoring the form brings everything back, and
+the link works again.
+
+- A click on a form in the trash asks whether to restore it, to open it.
+- [[more]] on the card of a form in the trash: [[restore]] brings it back with the others; [[delete-forever]] removes it
+  at once, with all its answers, after a confirmation.
+- [[empty-trash]], on top, deletes every form in the trash for good, after a confirmation.
 
 > [!warning]
-> A deleted form does not go to a trash: it cannot be brought back. Download it first as a .savfor with its answers if
+> **Delete forever** and **Empty the trash** cannot be undone. Download the form first as a .savfor with its answers if
 > you may need it ([.savfor files](help:savforms/savfor-files)).
+
+> [!tip]
+> If you only want a form out of the way while its link keeps working, archive it instead of moving it to the trash.
 
 An account can keep up to 300 forms: **You reached the most forms (300).** means you need to delete some.
