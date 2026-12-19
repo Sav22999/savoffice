@@ -1,6 +1,6 @@
 ---
 title: I pannelli di destra
-summary: A cosa servono i pannelli Libro, Elementi, Formato, Pagina, Stile, Immagini, Commenti, Le mie note e Versioni.
+summary: A cosa servono i pannelli Libro, Storia, Elementi, Formato, Pagina, Stile, Immagini, Commenti, Le mie note e Versioni.
 category: interface
 order: 30
 keywords: pannello, pannelli, barra laterale, elementi, formato, pagina, stile, immagini
@@ -8,7 +8,7 @@ keywords: pannello, pannelli, barra laterale, elementi, formato, pagina, stile, 
 
 La colonna a destra di un libro aperto apre i pannelli. Premi un’icona per aprirne uno, premila di nuovo (o [[close]] in alto nel pannello) per chiuderlo.
 
-[[bar:icon:book-open,icon:shapes,icon:sliders-horizontal,icon:panel-top,icon:palette,icon:images,|,comments,icon:sticky-note,icon:history]]
+[[bar:icon:book-open,icon:notebook-pen,icon:shapes,icon:sliders-horizontal,icon:panel-top,icon:palette,icon:images,|,comments,icon:sticky-note,icon:history]]
 
 ## Libro
 
@@ -20,6 +20,10 @@ La colonna a destra di un libro aperto apre i pannelli. Premi un’icona per apr
 - **Pagine del libro**: frontespizio, pagina del copyright, indice, dedica e cosa scrivere sopra ogni capitolo (vedi [Le pagine del libro](help:savbooks/book-pages)).
 
 In un libro nuovo, sul computer, si apre da solo finché non scrivi l’autore.
+
+## Storia
+
+[[icon:notebook-pen|Storia]] è il quaderno dello scrittore: **Personaggi**, **Trama** (con una struttura e le linee narrative), **Scene** legate ai capitoli e **Luoghi**, più la **Mappa della storia**. Niente di tutto questo finisce nel testo o nell’e-book. Vedi [Personaggi, trama e scene](help:savbooks/story).
 
 ## Elementi
 
@@ -56,7 +60,7 @@ Anche **Trova e sostituisci** si apre come pannello (vedi [Trovare e sostituire]
 
 ## Sul telefono e sul tablet
 
-Sul telefono i pannelli sono nella barra in basso: **Libro**, **Elementi**, **Formato**, **Pagina** e, sotto **Altro**, gli altri. Il pannello si apre sopra il testo; chiudilo per tornare a scrivere.
+Sul telefono i pannelli sono nella barra in basso: **Libro**, **Storia**, **Elementi**, **Formato** e, sotto **Altro**, gli altri. Il pannello si apre sopra il testo; chiudilo per tornare a scrivere.
 
 > [!note]
-> Se puoi solo leggere o commentare il libro vedi solo **Libro**, **Commenti** e **Le mie note**.
+> Se puoi solo leggere o commentare il libro vedi solo **Libro**, **Storia** (senza poterla cambiare), **Commenti** e **Le mie note**.

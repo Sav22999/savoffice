@@ -230,6 +230,67 @@ function clean_book($b): array
     ];
 }
 
+const PLAN_TEMPLATES = ['three', 'hero', 'cat', 'seven', 'freytag', 'kisho'];
+
+/**
+ * The story behind a book (settings.plan): characters, places, plot lines, scenes, the structure and its beats.
+ * The same fields and limits as PLAN in assets/plan.js. An empty plan is null: the settings then have none.
+ */
+function clean_plan($p): ?array
+{
+    if (!is_array($p)) return null;
+    $text = fn($v, int $max) => is_string($v) ? mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $v) ?? ''), 0, $max) : '';
+    $line = fn($v, int $max) => is_string($v) ? mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $v) ?? ''), 0, $max) : '';
+    $id = fn($v) => is_string($v) && preg_match('/^[a-z0-9]{4,12}$/', $v) ? $v : '';
+    $color = fn($v) => is_string($v) && preg_match('/^#[0-9a-f]{6}$/i', $v) ? strtolower($v) : '#5f6660';
+    // a list of objects, each with a unique id, cut to its length
+    $list = function ($v, int $max, callable $one) use ($id): array {
+        $out = [];
+        $seen = [];
+        foreach (array_slice(is_array($v) ? array_values($v) : [], 0, $max) as $x) {
+            if (!is_array($x) || ($k = $id($x['id'] ?? null)) === '' || isset($seen[$k])) continue;
+            $seen[$k] = true;
+            $out[] = ['id' => $k] + $one($x);
+        }
+        return $out;
+    };
+    $chars = $list($p['chars'] ?? null, 300, fn($x) => [
+        'name' => $line($x['name'] ?? '', 80), 'alias' => $line($x['alias'] ?? '', 200),
+        'role' => in_array($x['role'] ?? '', ['pro', 'ant', 'sup', 'min'], true) ? $x['role'] : '', 'color' => $color($x['color'] ?? ''), 'age' => $line($x['age'] ?? '', 40),
+        'look' => $text($x['look'] ?? '', 2000), 'traits' => $text($x['traits'] ?? '', 2000), 'past' => $text($x['past'] ?? '', 4000),
+        'goal' => $text($x['goal'] ?? '', 1000), 'need' => $text($x['need'] ?? '', 1000), 'fear' => $text($x['fear'] ?? '', 1000),
+        'arc' => $text($x['arc'] ?? '', 2000), 'notes' => $text($x['notes'] ?? '', 4000),
+        'rel' => array_values(array_filter(array_map(fn($r) => is_array($r) && $id($r['to'] ?? null) !== '' ? ['to' => $id($r['to']), 'kind' => $line($r['kind'] ?? '', 80)] : null,
+            array_slice(is_array($x['rel'] ?? null) ? array_values($x['rel']) : [], 0, 30)))),
+    ]);
+    $places = $list($p['places'] ?? null, 300, fn($x) => [
+        'name' => $line($x['name'] ?? '', 80), 'alias' => $line($x['alias'] ?? '', 200), 'kind' => $line($x['kind'] ?? '', 80),
+        'desc' => $text($x['desc'] ?? '', 4000), 'notes' => $text($x['notes'] ?? '', 4000),
+    ]);
+    $threads = $list($p['threads'] ?? null, 40, fn($x) => ['name' => $line($x['name'] ?? '', 80), 'color' => $color($x['color'] ?? ''), 'desc' => $text($x['desc'] ?? '', 2000)]);
+    $scenes = $list($p['scenes'] ?? null, 1000, fn($x) => [
+        'title' => $line($x['title'] ?? '', 120), 'ch' => valid_block_id($x['ch'] ?? null) ? $x['ch'] : '',
+        'st' => in_array($x['st'] ?? '', ['idea', 'draft', 'rev', 'done'], true) ? $x['st'] : 'idea',
+        'pov' => $id($x['pov'] ?? null), 'chars' => array_values(array_unique(array_filter(array_map($id, array_slice(is_array($x['chars'] ?? null) ? array_values($x['chars']) : [], 0, 40))))),
+        'place' => $id($x['place'] ?? null), 'thread' => $id($x['thread'] ?? null), 'when' => $line($x['when'] ?? '', 80),
+        'sum' => $text($x['sum'] ?? '', 2000), 'notes' => $text($x['notes'] ?? '', 4000),
+    ]);
+    // the beats: "<structure>.<beat>" => {n: what happens, ch: the chapter}
+    $beats = [];
+    foreach (is_array($p['beats'] ?? null) ? $p['beats'] : [] as $k => $b) {
+        if (count($beats) >= 120) break;
+        if (!is_string($k) || !preg_match('/^([a-z]{2,10})\.([a-z0-9]{2,14})$/', $k, $m) || !in_array($m[1], PLAN_TEMPLATES, true) || !is_array($b)) continue;
+        $one = ['n' => $text($b['n'] ?? '', 2000), 'ch' => valid_block_id($b['ch'] ?? null) ? $b['ch'] : ''];
+        if ($one['n'] !== '' || $one['ch'] !== '') $beats[$k] = $one;
+    }
+    $out = [
+        'log' => $line($p['log'] ?? '', 300), 'theme' => $line($p['theme'] ?? '', 300), 'syn' => $text($p['syn'] ?? '', 8000),
+        'tpl' => in_array($p['tpl'] ?? '', PLAN_TEMPLATES, true) ? $p['tpl'] : '',
+        'beats' => (object)$beats, 'threads' => $threads, 'chars' => $chars, 'places' => $places, 'scenes' => $scenes,
+    ];
+    return $out['log'] === '' && $out['theme'] === '' && $out['syn'] === '' && $out['tpl'] === '' && !$beats && !$threads && !$chars && !$places && !$scenes ? null : $out;
+}
+
 function clean_settings($s): array
 {
     $s = is_array($s) ? $s : [];
@@ -271,7 +332,7 @@ function clean_settings($s): array
         'noComments' => !empty($s['noComments']), 'noDownload' => !empty($s['noDownload']), 'noCopy' => !empty($s['noCopy']),
         'lang' => is_string($s['lang'] ?? null) && preg_match('/^[a-z]{2}(-[A-Z]{2})?$/', $s['lang']) ? $s['lang'] : 'en',
         'book' => clean_book($s['book'] ?? null),
-    ];
+    ] + (($plan = clean_plan($s['plan'] ?? null)) ? ['plan' => $plan] : []);
 }
 
 function valid_block_id($id): bool

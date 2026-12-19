@@ -1,6 +1,6 @@
 ---
 title: The panels on the right
-summary: What the Book, Elements, Format, Page, Style, Images, Comments, My notes and Versions panels are for.
+summary: What the Book, Story, Elements, Format, Page, Style, Images, Comments, My notes and Versions panels are for.
 category: interface
 order: 30
 keywords: panel, panels, sidebar, elements, format, page, style, images
@@ -8,7 +8,7 @@ keywords: panel, panels, sidebar, elements, format, page, style, images
 
 The column on the right of an open book opens the panels. Press an icon to open one, press it again (or [[close]] at the top of the panel) to close it.
 
-[[bar:icon:book-open,icon:shapes,icon:sliders-horizontal,icon:panel-top,icon:palette,icon:images,|,comments,icon:sticky-note,icon:history]]
+[[bar:icon:book-open,icon:notebook-pen,icon:shapes,icon:sliders-horizontal,icon:panel-top,icon:palette,icon:images,|,comments,icon:sticky-note,icon:history]]
 
 ## Book
 
@@ -20,6 +20,10 @@ The column on the right of an open book opens the panels. Press an icon to open 
 - **Pages of the book**: title page, copyright page, contents, dedication and what to write over each chapter (see [The pages of the book](help:savbooks/book-pages)).
 
 In a new book, on a computer, it opens by itself until you write the author.
+
+## Story
+
+[[icon:notebook-pen|Story]] is the writer’s notebook: **Characters**, **Plot** (with a structure and the plot lines), **Scenes** tied to the chapters and **Places**, plus the **Story board**. None of it goes into the text or the e-book. See [Characters, plot and scenes](help:savbooks/story).
 
 ## Elements
 
@@ -56,7 +60,7 @@ See [Pictures](help:savbooks/pictures).
 
 ## On a phone and a tablet
 
-On a phone the panels are in the bar at the bottom: **Book**, **Elements**, **Format**, **Page** and, under **More**, the others. The panel opens over the text; close it to go back to writing.
+On a phone the panels are in the bar at the bottom: **Book**, **Story**, **Elements**, **Format** and, under **More**, the others. The panel opens over the text; close it to go back to writing.
 
 > [!note]
-> If you can only read or comment on the book you see only **Book**, **Comments** and **My notes**.
+> If you can only read or comment on the book you see only **Book**, **Story** (without changing it), **Comments** and **My notes**.

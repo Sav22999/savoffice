@@ -9,6 +9,7 @@ import { BUILTIN, FONTS, fontStack } from './settings.js';
 import { fontDialog, fontOptions, useFonts, withFont } from './fonts.js';
 import { download, fileName, imageIds, toHtml, toMarkdown, toSavboo, toText } from './files.js';
 import { addChapter, book, bookPanel, chapterPanel, dressChapters, readerDialog, toBookEpub } from './book.js';
+import { paintMentions, planSig, storyAt, storyItems, storyPanel } from './plan.js';
 import { CHARTS, CHART_ICONS, FLOWS, FLOW_ICONS, newObject, objectWidth, RULES } from './objects.js';
 import { elementsPanel, formatPanel, imageDialog, imagesPanel, pageForm, styleForm } from './panels.js';
 import { charsDialog, drawDialog, linkDialog, mathDialog, noteDialog, tableDialog, refreshSheet, sheetDialog } from './inserts.js';
@@ -112,8 +113,8 @@ export async function openWriter(root, pid, opt = {}) {
     else if (isLocal) { setState('saving'); clearTimeout(saveT); saveT = setTimeout(saveLocal, 500); }
     W.countsDirty = true;
     clearTimeout(W.outT);
-    W.outT = setTimeout(drawLeft, 400);
-    if (ops.some((o) => o.t === 'settings')) { W.form?.refresh?.(ed.settings); rulers?.draw(); dressBook(); }
+    W.outT = setTimeout(() => { drawLeft(); W.paintMentions(); }, 400);
+    if (ops.some((o) => o.t === 'settings')) { W.form?.refresh?.(ed.settings); rulers?.draw(); dressBook(); W.planRefresh?.(); }
     if (ops.some((o) => o.t === 'title')) W.paintCover?.();
   }
   /** The words over the chapters and the indented paragraphs, on screen. */
@@ -529,7 +530,9 @@ export async function openWriter(root, pid, opt = {}) {
   }
   if (editable) ed.ed.addEventListener('contextmenu', (e) => {
     const lt = e.target.closest('table[data-ss]'), cell = lt ? null : e.target.closest('td,th'), fig = e.target.closest('figure'), mark = lt ? '' : document.getSelection().toString();
-    if (!cell && !fig && !mark && !lt && !e.target.closest('hr,.toc,.pb')) return; // the menu of the browser has the spelling
+    // on a name of the story (a character, a place) the menu opens its sheet, also without a selection
+    const here = !cell && !fig && !mark && !lt ? document.caretRangeFromPoint?.(e.clientX, e.clientY) || null : null, named = here && storyAt(W, here);
+    if (!cell && !fig && !mark && !lt && !named && !e.target.closest('hr,.toc,.pb')) return; // the menu of the browser has the spelling
     if (mark && !cell && !fig && e.shiftKey) return;
     e.preventDefault();
     const v = e.target.closest('figure,hr,.toc,.pb,table[data-ss]');
@@ -548,7 +551,7 @@ export async function openWriter(root, pid, opt = {}) {
     ctxAt(e.clientX, e.clientY, tidy(v ? [v.matches('figure,hr,.toc,table') ? ['sliders-horizontal', t('format_tab'), () => setTab('format', true)] : null, fig && !fig.dataset.o && !fig.dataset.l && fig.querySelector('img') ? ['crop', t('crop'), () => W.cropImage(fig)] : null, canRefresh(fig || lt) ? ['refresh-cw', t('obj_refresh'), () => W.refreshObject(fig || lt)] : null, linked(fig || lt) ? ['external-link', t('obj_open', { app: appOf(fig || lt) }), () => W.openSource(fig || lt)] : null, linked(fig || lt) ? ['unlink', t('obj_detach'), () => W.detach(fig || lt)] : null, '-',
       // the object as a whole: to the clipboard (its own copy handler: the block, then removed for a cut), or a copy of it next to it
       ['scissors', t('cut'), () => { ed.ed.focus({ preventScroll: true }); clip(true); }, { kbd: 'Mod+X' }], ['copy', t('copy'), () => { ed.ed.focus({ preventScroll: true }); clip(false); }, { kbd: 'Mod+C' }], fig ? ['copy-plus', t('duplicate_l'), () => ed.do(() => { const c = ed.topOf(v).cloneNode(true); c.removeAttribute('id'); c.classList.remove('sel'); ed.topOf(v).after(c); ed.quiet(() => ed.decorate()); })] : null, '-', ['trash', t('delete'), () => ed.removeSelected(), { danger: true }]]
-      : [mark ? ['scissors', t('cut'), () => clip(true), { kbd: 'Mod+X' }] : null, mark ? ['copy', t('copy'), () => clip(false), { kbd: 'Mod+C' }] : null, mark ? ['letter-text', t('copy_plain'), () => copyText(mark)] : null, ['clipboard-paste', t('paste'), () => pasteFromMenu(false, back), { kbd: 'Mod+V' }], ['clipboard-type', t('paste_plain'), () => pasteFromMenu(true, back), { kbd: 'Mod+Shift+V' }], '-', mark ? ['link', t('link'), () => linkDialog(W)] : null, mark && W.canComment ? ['message-square-text', t('c_add'), () => startComment()] : null, mark ? ['volume-2', t('read_aloud'), () => speak(mark)] : null, '-',
+      : [mark ? ['scissors', t('cut'), () => clip(true), { kbd: 'Mod+X' }] : null, mark ? ['copy', t('copy'), () => clip(false), { kbd: 'Mod+C' }] : null, mark ? ['letter-text', t('copy_plain'), () => copyText(mark)] : null, ['clipboard-paste', t('paste'), () => pasteFromMenu(false, back), { kbd: 'Mod+V' }], ['clipboard-type', t('paste_plain'), () => pasteFromMenu(true, back), { kbd: 'Mod+Shift+V' }], '-', mark ? ['link', t('link'), () => linkDialog(W)] : null, mark && W.canComment ? ['message-square-text', t('c_add'), () => startComment()] : null, mark ? ['volume-2', t('read_aloud'), () => speak(mark)] : null, '-', ...storyItems(W, mark, here || kept), '-',
         ...(cell ? [['sliders-horizontal', t('format_tab'), () => setTab('format', true)], '-', T('rowAbove', 'arrow-up'), T('rowBelow', 'arrow-down'), T('colLeft', 'arrow-left'), T('colRight', 'arrow-right'), '-', T('header', 'panel-top', { check: !!tb?.rows[0] && [...tb.rows[0].cells].every((c) => c.tagName === 'TH') }), T('even', 'ruler'), ed.cells().length > 1 ? T('merge', 'merge') : null, T('split', 'split', { disabled: !merged }), ['arrow-down-a-z', t('sort_az'), () => act(() => ed.sort(1))], ['sigma', t('t_sum'), () => act(() => ed.sumColumn())], '-', T('delRow', 'trash', { danger: true }), T('delCol', 'trash', { danger: true }), T('drop', 'trash', { danger: true })] : [])]));
   });
   // a click on the margins or under the text puts the caret where a person expects it
@@ -679,7 +682,7 @@ export async function openWriter(root, pid, opt = {}) {
 
   // ------------------------------------------------------------------ side panel
 
-  const TABS = [['book', 'book-open'], ...(editable ? [['elements', 'shapes'], ['format', 'sliders-horizontal'], ['page', 'panel-top'], ['style', 'palette'], ['images', 'images']] : []), ...(isLocal ? [] : [['comments', 'message-square-text'], ['notes', 'sticky-note']]), ...(editable && !isLocal ? [['history', 'history']] : [])];
+  const TABS = [['book', 'book-open'], ['story', 'notebook-pen'], ...(editable ? [['elements', 'shapes'], ['format', 'sliders-horizontal'], ['page', 'panel-top'], ['style', 'palette'], ['images', 'images']] : []), ...(isLocal ? [] : [['comments', 'message-square-text'], ['notes', 'sticky-note']]), ...(editable && !isLocal ? [['history', 'history']] : [])];
   function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); // at the bottom (phones, tablets): from the fifth panel on, "More"
     put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t('tab_' + k), icon: ic, value: k, badge: k === 'comments' ? W.comments.filter((c) => !c.parent && !c.resolved && !c.private).length || null : null, current: W.tab === k }))); rail.hidden = !TABS.length; }
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); W.backTab = undefined; setTab(e.detail.value); });
@@ -691,10 +694,23 @@ export async function openWriter(root, pid, opt = {}) {
     if (W.tab !== 'find') clearFind();
     drawRail();
     drawPanel();
+    W.paintMentions();
     floatBars();
     setTimeout(() => (W.fit ? setZoom('fit', true) : ed.later()), 30);
   }
   W.setTab = setTab;
+  W.paintMentions = () => paintMentions(W);
+  /** The story behind the book changed: its panel (and the board, when open) shows it. mine: written by the panel itself. */
+  W.planRefresh = (mine) => {
+    if (!mine && planSig(ed.settings) !== W.planSeen) W.boardDraw?.();
+    if (W.tab !== 'story' || !W.planDraw || !W.pbody) return;
+    if (!mine && planSig(ed.settings) === W.planSeen) return;
+    if (panel.contains(document.activeElement) && /^(sav-input|sav-textarea|sav-select)$/.test(document.activeElement.localName)) return;
+    const top = W.pbody.scrollTop;
+    W.planDraw();
+    W.planSeen = planSig(ed.settings);
+    W.pbody.scrollTop = top;
+  };
   function drawPanel() {
     W.form = null;
     if (!W.tab) return put(panel);
@@ -702,6 +718,7 @@ export async function openWriter(root, pid, opt = {}) {
     W.pbody = body;
     put(panel, h('div.phead', h('h2', t('tab_' + name)), iconBtn('x', t('close'), () => setTab(name))), body);
     if (name === 'book') put(body, bookPanel(W));
+    else if (name === 'story') put(body, storyPanel(W));
     else if (name === 'elements') put(body, elementsPanel(W));
     else if (name === 'format') { put(body, formatPanel(W)); } else if (name === 'page' || name === 'style') { const s = structuredClone(ed.settings), up = (p) => { Object.assign(s, p); W.setSettings(p); }; W.form = (name === 'page' ? pageForm : styleForm)(s, up); const refresh = W.form.refresh; W.form.refresh = (n) => { Object.assign(s, n); refresh?.(n); }; put(body, W.form); } else if (name === 'images') put(body, imagesPanel(W));
     else if (name === 'find') drawFind();
@@ -964,6 +981,7 @@ export async function openWriter(root, pid, opt = {}) {
   if (!isLocal && !data.doc.review && !data.doc.deleted) {
     W.sync = new Sync({ pid, rev: data.doc.rev, role: data.doc.role, editor: ed, stamp: data.stamp, on: {
       state: (s) => setState(s), people: (p) => setPeople(p), title: (x) => { title.value = x; document.title = x + ' – SavBooks'; }, comments: () => refreshComments(),
+      applied: (ops) => { if (ops.some((o) => o.t === 'settings')) { W.paintCover?.(); W.planRefresh(); } W.paintMentions(); },
       role: () => { toast(t('role_changed'), 'warning'); reload(); }, reload: () => { toast(t('reloaded')); reload(); }, error: (e) => { toast(errText(e), 'danger', { duration: 0 }); setState('offline'); },
     } });
     if (editable && W.sync.recover()) toast(t('recovered'), 'success');

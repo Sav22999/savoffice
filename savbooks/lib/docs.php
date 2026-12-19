@@ -227,8 +227,10 @@ function doc_preview(array $doc): string
         $len += $n;
         if (strpos($b['h'], 'class="pb"') !== false) break;
     }
-    $json = json_out(['settings' => $doc['settings'], 'blocks' => $out]);
-    return strlen($json) < 60000 ? $json : json_out(['settings' => $doc['settings'], 'blocks' => []]);
+    $settings = $doc['settings'];
+    unset($settings['plan']); // the story behind the book (characters, scenes…) is not needed to show it in the home
+    $json = json_out(['settings' => $settings, 'blocks' => $out]);
+    return strlen($json) < 60000 ? $json : json_out(['settings' => $settings, 'blocks' => []]);
 }
 
 function create_doc(int $uid, string $title, array $doc, ?int $folder): array

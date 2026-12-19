@@ -18,3 +18,5 @@
 - page-panel: The Page panel with size, orientation, margins, background, header and footer: open a book, press Page in the column of panels (asked by page-setup)
 - typefaces: The Typefaces window with the search among the typefaces of Bunny Fonts: Typeface menu of the toolbar > More typefaces… (asked by typefaces)
 - new-book: The New book window with the templates in groups, Size and Look: press New at the top left of the home (asked by templates)
+- story-panel: The Story panel with the Characters, Plot, Scenes and Places tabs and a few characters: open a book, press Story in the column of panels (asked by story)
+- story-board: The story board with the scenes as cards in the columns of the chapters: Story panel, Story board at the top (asked by story)

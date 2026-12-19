@@ -64,7 +64,7 @@ export function chapters(ed) {
   for (let i = 1; i < list.length; i++) { const prev = list[i - 1].nodes; while (prev.length && prev.at(-1).matches('.pb')) list[i].nodes.unshift(prev.pop()); }
   return list.filter((c) => !c.open || c.nodes.some(hasText));
 }
-const words = (nodes) => nodes.reduce((n, b) => n + (b.matches('.toc,.pb') ? 0 : (b.innerText.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}’'-]*/gu) || []).length), 0);
+export const words = (nodes) => nodes.reduce((n, b) => n + (b.matches('.toc,.pb') ? 0 : (b.innerText.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}’'-]*/gu) || []).length), 0);
 
 /** The words over every chapter heading, on screen (they are not part of the text). */
 export function dressChapters(ed, paper) {

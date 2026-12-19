@@ -20,6 +20,7 @@ SavBooks is SavDocuments with a book on top: the same editor, accounts, sharing,
 | Path                                   | What                                                                               |
 |----------------------------------------|------------------------------------------------------------------------------------|
 | `assets/book.js`                       | **The book**: chapters (left panel), the Book panel (details, cover, pages made from the details), the e-reader preview, the check before publishing, EPUB 3, a document → a book (`toBook`), SavDocuments next door |
+| `assets/plan.js`                       | **The story behind the book** (`settings.plan`): the Story panel (characters, plot, scenes, places), their sheets, the story board and its grids, the Markdown export |
 | `assets/reader.js`                     | **The reader** (`#/r/<id>`, `#/e/<id>`): pages, look, contents, search, bookmark |
 | `assets/marks.js`                      | **Highlights and notes of the reader**: kept, sent, found again, drawn, listed |
 | `assets/shelf.js`, `epub.js`           | **The shelf “To read”**: EPUBs of other people, kept as they are; an EPUB → pages safe to show |
@@ -65,6 +66,17 @@ SavBooks is SavDocuments with a book on top: the same editor, accounts, sharing,
   when there is room). A place is a block and a character in it (`data-b`), never a page number, so it is the same words on
   every screen; the percentage comes from the length of the parts. Who has only the role viewer is sent here from `#/d/<id>`
   (`#/d/<id>/pages` is the read-only writing screen, with the personal notes).
+- **The story** (`plan.js`, `settings.plan`, `clean_plan()` in `lib/clean.php`: keep them in step): characters, places,
+  plot lines and scenes are lists of objects with a short id; a scene points at its chapter by the id of its heading
+  (`ch`), at a character (`pov`, `chars`), a place and a plot line by theirs. The structure (`tpl`) is one of `TEMPLATES`;
+  its beats are kept under `"<structure>.<beat>"`, so changing structure loses nothing. Where a character or a place is
+  named is counted in the text (its name and the other names of `alias`, whole words, case kept), never stored.
+  Saved as the details of the book (a `settings` operation, undone as one step); an empty plan is not stored; the
+  preview of the home leaves it out. The Story panel is drawn again when the plan changes elsewhere (undo, someone
+  else: `on.applied` of `sync.js`), never under a field being written.
+  **Linking the text**: a word selected and linked (right click › Link to the story) becomes one of the names (`alias`)
+  of that character or place, and of no other; nothing is written in the text. While the Story panel is open the names
+  are underlined (`sb-story`, CSS highlights) and the right click on one opens its sheet (`storyAt`, `storyItems`).
 - **Bookmark**: `places` in `store.js` (localStorage, at every page) and `doc.read` (`sb_visits.read_*`, schema 9). The
   browser sends how many seconds ago the page was turned, so the newest place wins whatever the clock of the device says.
 - **Highlights and notes** (`marks.js`, `mark.list` and `mark.save`, table `sb_marks`, schema 11): a mark is tied to a block

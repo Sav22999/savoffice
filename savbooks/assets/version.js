@@ -1,7 +1,15 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.33';
+export const VERSION = '1.1.34';
 
 export const CHANGES = [
+  {
+    v: '1.1.34', date: '2026-12-19', items: [
+      ['The Story panel, to build the story behind the book: characters (profile, what they want, need and fear, their arc, their relationships), places, the plot (logline, theme, synopsis, plot lines) and the scenes of each chapter, with their state, point of view, characters, place and time. Nothing of it goes into the text or the e-book', 'Il pannello Storia, per costruire la storia dietro il libro: personaggi (profilo, cosa vogliono, di cosa hanno bisogno e cosa temono, il loro arco, le loro relazioni), luoghi, la trama (logline, tema, sinossi, linee narrative) e le scene di ogni capitolo, con stato, punto di vista, personaggi, luogo e tempo. Niente di tutto questo finisce nel testo o nell’e-book'],
+      ['A structure for the plot (three acts, the hero’s journey, Save the Cat, seven points, Freytag’s pyramid, kishōtenketsu): for each step what happens and in which chapter, and whether it falls where it usually does in a book', 'Una struttura per la trama (tre atti, viaggio dell’eroe, Save the Cat, sette punti, piramide di Freytag, kishōtenketsu): per ogni passaggio cosa succede e in quale capitolo, e se cade dove di solito cade in un libro'],
+      ['The story board: the scenes chapter by chapter, dragged from one to another; the plot lines chapter by chapter; how many times the text names each character in each chapter. Characters and places count where the text names them, and take you there. All of it downloads as Markdown', 'La mappa della storia: le scene capitolo per capitolo, da trascinare dall’uno all’altro; le linee narrative capitolo per capitolo; quante volte il testo nomina ogni personaggio in ogni capitolo. Personaggi e luoghi contano dove il testo li nomina, e ti ci portano. Tutto si scarica in Markdown'],
+      ['A word of the text is linked to a character or a place: select it, right click, Link to the story (or make a new character with that name). While the Story panel is open the names are underlined, and the right click on one opens its sheet', 'Una parola del testo si collega a un personaggio o a un luogo: selezionala, clic destro, Collega alla storia (o crea un nuovo personaggio con quel nome). Mentre il pannello Storia è aperto i nomi sono sottolineati, e il clic destro su uno apre la sua scheda'],
+    ],
+  },
   {
     v: '1.1.33', date: '2026-12-18', items: [
       ['An .epub opened from SavDrive and made into a book to edit is saved back as an EPUB written by SavBooks, only once something changed, and what it had stays among its versions; the button of the format next to the cloud says what it does not keep and converts the book to SavBooks. An .fb2 is never written over', 'Un .epub aperto da SavDrive e trasformato in un libro da modificare si risalva come EPUB scritto da SavBooks, solo quando qualcosa è cambiato, e quello che aveva resta tra le sue versioni; il pulsante del formato accanto alla nuvola dice cosa non conserva e converte il libro in SavBooks. Un .fb2 non viene mai sovrascritto'],

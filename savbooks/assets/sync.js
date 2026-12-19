@@ -199,7 +199,10 @@ export class Sync {
                 this.on.title(o.title);
             } else now.push(o);
         }
-        if (now.length) ed.apply(now);
+        if (now.length) {
+            ed.apply(now);
+            this.on.applied?.(now);
+        }
     }
 
     /** The server has another version of a block that changed here too. */
