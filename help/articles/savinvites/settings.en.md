@@ -7,7 +7,7 @@ keywords: settings, preferences, time zone, notifications, email, weather, calen
 ---
 
 Open [[settings]] from the menu of your picture, at the top right. The settings apply to this account on every device;
-each section has its own address (**#/settings/invites**…).
+each section has its own address (**#/settings/invites**…). The logo at the top left goes back to your invitations.
 
 ## Account
 

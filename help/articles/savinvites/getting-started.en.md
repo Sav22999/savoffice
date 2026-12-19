@@ -34,9 +34,9 @@ it, the invitation is a **Draft** and only you can see it.
 
 ## The home
 
-- **On the left**: [[new]], then the sections (**Your invitations**, **Coming up**, **Drafts**, **Past**, **Starred**, **Occasions**, **Archived**, **Trash**, and **Recent** among the other sections) and two numbers: the **people coming to your next events** and the **new answers**.
+- **On the left**: [[new]], then the sections (**Your invitations**, **Coming up**, **Drafts**, **Past**, **Starred**, **Archived**, **Trash**, and **Recent** among the other sections) and two numbers: the **people coming to your next events** and the **new answers**.
 - **At the top**: the search (**Search invitations**), the order, grid or list and [[open-file]].
-- **Start an invitation**: the first occasions; **All occasions** shows all thirty.
-- **The cards of the invitations**: the colours and pattern of the invitation, the day, its state, how many are coming and how many maybe, the new answers.
+- **Start an invitation**: the first occasions; **All occasions** opens the **New invitation** window with all thirty, a search and their groups.
+- **The cards of the invitations**: on top the colours and pattern of the invitation with its day and its state (and the new answers); under it the title, then the time with how many are coming and how many maybe (for a draft, its day), the star and [[more]].
 
 For the rest: [Organise your invitations](help:savinvites/organise) and [Create an invitation](help:savinvites/create-invitation).

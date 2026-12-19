@@ -13,10 +13,10 @@ segreto attivo diventa una lista regali.
 
 ## Preparare l’elenco
 
-1. Nell’editor apri il pannello **Da portare** e attiva **Cose da portare**.
+1. Nell’editor apri il pannello **Da portare** (**Lista** nella colonna a destra) e attiva **Cose da portare**.
 2. Se vuoi, cambia **Il suo titolo** (per esempio «Lista regali» o «Lista nozze»); vuoto, l’invito dice **Cosa portare**.
 3. Premi **Aggiungi** per ogni cosa: il nome (torta, bibite, un regalo…), **Quanti** ne servono e, se vuoi, un link (il regalo in un negozio).
-4. [[icon:arrow-up|Sposta su]] cambia l’ordine, [[icon:trash|Rimuovi]] toglie una cosa. L’elenco tiene fino a cento cose.
+4. [[more]] accanto a una cosa: [[icon:arrow-up|Sposta su]] e [[icon:arrow-down|Sposta giù]] cambiano l’ordine, [[icon:trash|Rimuovi]] la toglie. L’elenco tiene fino a cento cose.
 
 Alcune occasioni partono con il loro elenco: bibite, carne e carbonella per una grigliata, un gioco da tavolo per una
 serata giochi, pannolini e body per un baby shower.

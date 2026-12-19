@@ -34,9 +34,9 @@ lo pubblichi, l’invito è una **Bozza** e lo vedi solo tu.
 
 ## La home
 
-- **A sinistra**: [[new]], poi le sezioni (**I tuoi inviti**, **In arrivo**, **Bozze**, **Passati**, **Preferiti**, **Occasioni**, **Archiviati**, **Cestino**, e **Recenti** tra le altre sezioni) e due numeri: le **persone ai tuoi prossimi eventi** e le **nuove risposte**.
+- **A sinistra**: [[new]], poi le sezioni (**I tuoi inviti**, **In arrivo**, **Bozze**, **Passati**, **Preferiti**, **Archiviati**, **Cestino**, e **Recenti** tra le altre sezioni) e due numeri: le **persone ai tuoi prossimi eventi** e le **nuove risposte**.
 - **In alto**: la ricerca (**Cerca negli inviti**), l’ordine, griglia o elenco e [[open-file]].
-- **Inizia un invito**: le prime occasioni; **Tutte le occasioni** le mostra tutte e trenta.
-- **Le schede degli inviti**: colori e motivo dell’invito, il giorno, lo stato, quante persone vengono e quante forse, le nuove risposte.
+- **Inizia un invito**: le prime occasioni; **Tutte le occasioni** apre la finestra **Nuovo invito** con tutte e trenta, una ricerca e i loro gruppi.
+- **Le schede degli inviti**: sopra colori e motivo dell’invito con il giorno e lo stato (e le nuove risposte); sotto il titolo, poi l’ora con quante persone vengono e quante forse (per una bozza, il suo giorno), la stella e [[more]].
 
 Per il resto: [Organizzare gli inviti](help:savinvites/organise) e [Creare un invito](help:savinvites/create-invitation).

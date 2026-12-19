@@ -7,7 +7,7 @@ keywords: impostazioni, preferenze, fuso orario, notifiche, email, meteo, calend
 ---
 
 Apri [[settings]] dal menu della tua foto, in alto a destra. Le impostazioni valgono per questo account su ogni
-dispositivo; ogni sezione ha il suo indirizzo (**#/settings/invites**…).
+dispositivo; ogni sezione ha il suo indirizzo (**#/settings/invites**…). Il logo in alto a sinistra torna ai tuoi inviti.
 
 ## Account
 

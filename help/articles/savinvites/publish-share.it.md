@@ -17,12 +17,14 @@ Da quel momento il pulsante in alto diventa [[share]] e riapre la stessa finestr
 
 ## La finestra Condividi l’invito
 
-![La finestra Condividi l’invito](img:savinvites/share-dialog "Condividi l’invito: il link, Copia, WhatsApp, Telegram ed Email")
+![La finestra Condividi l’invito](img:savinvites/share-dialog "Condividi l’invito: il link con Copia, gli altri modi e chi può rispondere")
 
-- Il link, con [[copy]] (**Link copiato**).
-- **Altro…**: la condivisione del telefono o del computer, dove il dispositivo la offre.
-- **WhatsApp**, **Telegram** ed **Email**: un messaggio già pronto con il titolo e il link.
-- **Apri l’invito**: l’invito in una nuova scheda.
+- **Link**: il link, con [[copy]] (**Link copiato**). Sotto: **Apri** (l’invito in una nuova scheda), **Via email**,
+  **WhatsApp** e **Telegram** (un messaggio già pronto con il titolo e il link) e **Altre app** (la condivisione del
+  telefono o del computer, dove il dispositivo la offre).
+- **Chi può rispondere**: chiunque abbia il link, senza account, con la scadenza delle risposte e i posti se li hai
+  impostati. **Altre impostazioni** apre il pannello Risposte.
+- [[close]] chiude la finestra.
 
 Nelle chat il link mostra titolo, data e foto dell’invito. Il link si copia anche dalla home: [[more]] sulla scheda →
 [[icon:link|Copia il link]].

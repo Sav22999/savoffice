@@ -12,7 +12,7 @@ L’aspetto si cambia nel pannello [[icon:palette|Aspetto]] dell’editor. Ogni 
 
 ## Occasione
 
-Le trenta occasioni, nei loro quattro gruppi. Sceglierne un’altra cambia colori, carattere, motivo, festa e cornice; la
+L’elenco **Occasione** ha le trenta occasioni nei loro quattro gruppi; scrivi per cercare. Sceglierne un’altra cambia colori, carattere, motivo, festa e cornice; la
 tua foto resta, e restano anche testo, domande e cose da portare.
 
 ## Stili pronti

@@ -13,7 +13,7 @@ middle.
 
 ## Occasion
 
-The thirty occasions, in their four groups. Choosing another one changes colours, font, pattern, celebration and frame;
+The **Occasion** list holds the thirty occasions in their four groups; type in it to search. Choosing another one changes colours, font, pattern, celebration and frame;
 your picture stays, and so do the text, the questions and the things to bring.
 
 ## Ready styles

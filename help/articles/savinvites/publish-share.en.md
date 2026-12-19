@@ -17,12 +17,14 @@ From then on the button at the top becomes [[share]] and opens the same window a
 
 ## The Share the invitation window
 
-![The Share the invitation window](img:savinvites/share-dialog "Share the invitation: the link, Copy, WhatsApp, Telegram and Email")
+![The Share the invitation window](img:savinvites/share-dialog "Share the invitation: the link with Copy, the other ways and who can answer")
 
-- The link, with [[copy]] (**Link copied**).
-- **More…**: the sharing of your phone or computer, where the device offers it.
-- **WhatsApp**, **Telegram** and **Email**: a message ready with the title and the link.
-- **Open the invitation**: the invitation in a new tab.
+- **Link**: the link, with [[copy]] (**Link copied**). Under it: **Open** (the invitation in a new tab), **By email**,
+  **WhatsApp** and **Telegram** (a message ready with the title and the link) and **Other apps** (the sharing of your
+  phone or computer, where the device offers it).
+- **Who can answer**: anybody with the link, without an account, with the answers deadline and the places if you set
+  them. **More settings** opens the Answers panel.
+- [[close]] closes the window.
 
 In chats the link shows the title, the date and the picture of the invitation. You can also copy the link from the home:
 [[more]] on the card → [[icon:link|Copy the link]].

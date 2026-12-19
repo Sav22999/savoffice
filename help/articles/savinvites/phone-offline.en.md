@@ -14,7 +14,7 @@ always open the invitation on their phone: the invitation page is made first of 
 ## The home
 
 - The sections are in the bar at the bottom; those that do not fit are under **More**. Choose which ones to keep in [[menu:Settings > Look > Sections of the home]].
-- The **Start an invitation** box shows the first four occasions; **All occasions** shows them all.
+- The **Start an invitation** box shows the first four occasions; **All occasions** opens the **New invitation** window with all of them; the occasions are one under the other.
 
 ## The editor
 

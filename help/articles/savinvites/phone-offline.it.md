@@ -14,11 +14,11 @@ aprono l’invito dal telefono: la pagina dell’invito è fatta prima di tutto 
 ## La home
 
 - Le sezioni sono nella barra in basso; quelle che non ci stanno sono in **Altro**. Scegli quali tenere in [[menu:Impostazioni > Aspetto > Sezioni della home]].
-- Il riquadro **Inizia un invito** mostra le prime quattro occasioni; **Tutte le occasioni** le mostra tutte.
+- Il riquadro **Inizia un invito** mostra le prime quattro occasioni; **Tutte le occasioni** apre la finestra **Nuovo invito** con tutte; le occasioni sono una sotto l’altra.
 
 ## L’editor
 
-- I pannelli **Evento**, **Aspetto**, **Risposte** e **Da portare** sono nella barra in basso e si aprono sopra l’invito; si chiudono con [[icon:x|Chiudi]] o premendoli di nuovo.
+- I pannelli **Evento**, **Aspetto**, **Risposte** e **Lista** (Da portare) sono nella barra in basso e si aprono sopra l’invito; si chiudono con [[icon:x|Chiudi]] o premendoli di nuovo.
 - Le **Parti dell’invito** si aprono con [[icon:panel-left|Parti dell’invito]] nella barra sotto l’invito, e si chiudono da sole quando ne scegli una.
 - L’invito si vede già come su un telefono, quindi non c’è la scelta Computer/Telefono.
 - [[icon:download|Scarica .savinv]] è nel menu [[more]].

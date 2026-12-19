@@ -7,21 +7,25 @@ keywords: ospiti, risposte, RSVP, chi viene, forse, lista d’attesa, aggiungi o
 ---
 
 Gli ospiti di un invito si aprono con [[icon:users|Ospiti]] nella barra dell’editor (accanto c’è quante persone vengono),
-o con un clic sulla scheda di un invito pubblicato nella home. [[icon:users|Ospiti]] di nuovo torna all’invito.
+o con un clic sulla scheda di un invito pubblicato nella home. **Torna all’invito**, sopra il titolo della pagina, riporta
+all’editor (come [[icon:users|Ospiti]] di nuovo).
 
 ![La pagina degli ospiti](img:savinvites/guests-page "Gli ospiti: i numeri, le risposte, cosa portare e la bacheca")
 
-## I numeri
+## In cima alla pagina
 
-In alto: quante **persone vengono** (contando chi accompagna), quanti **forse**, quanti **non vengono** e, con i posti,
-quanti sono **in attesa**. Sotto, le risposte sì, i bambini e i posti presi («12 di 40 posti»). Premi un numero per
-vedere solo quelle risposte; premilo di nuovo per vederle tutte.
+- **Torna all’invito** a sinistra; a destra [[icon:plus|Aggiungi un ospite]] e [[more]] con **Ricorda a chi ha detto
+  forse**, **Scarica CSV** e **Dividi le spese** (vedi sotto).
+- Il titolo **Ospiti**, con sotto le risposte sì e i bambini.
+- Quattro numeri: quanti **Vengono** (contando chi accompagna, con i posti presi: «12 di 40 posti»), **Forse**, **Non
+  vengono** e, con i posti, **In lista d’attesa**.
 
 ## Le risposte
 
 Ogni ospite ha la sua riga: il nome con quanti porta (+2), la risposta, l’email se l’ha lasciata, quando ha risposto,
 adulti e bambini, le risposte alle domande, cosa porta e la sua nota. **Cerca negli ospiti** cerca nel nome, nell’email e
-nella nota.
+nella nota; l’elenco accanto mostra **Tutte le risposte** o solo una (**Ci sarò**, **Forse**, **Non ci sarò**, **In lista
+d’attesa**).
 
 [[more]] sulla riga di un ospite:
 
@@ -33,26 +37,33 @@ nella nota.
 ## Il cestino degli ospiti
 
 Una risposta nel cestino non conta più: i suoi posti e quello che portava tornano liberi. Resta lì 30 giorni, poi viene
-eliminata da sola. **Cestino (n)**, in alto nel riquadro degli ospiti, lo apre:
+eliminata da sola. **Cestino (n)**, accanto alla ricerca degli ospiti, lo apre in una pagina sua:
 
 - [[restore]] riporta la risposta com’era;
 - [[delete-forever]] la cancella subito;
-- [[empty-trash]] cancella per sempre tutte le risposte del cestino, dopo una conferma;
-- **Torna agli ospiti** chiude il cestino.
+- [[empty-trash]], in alto a destra, cancella per sempre tutte le risposte del cestino, dopo una conferma;
+- **Torna agli ospiti**, in alto a sinistra, chiude il cestino.
 
 ## Aggiungere un ospite a mano
 
-Per chi ti ha risposto a voce o per telefono: [[icon:user-plus|Aggiungi un ospite]], poi **Nome**, **Email (facoltativa)**, la **Risposta** (anche **In lista d’attesa**), **Adulti con lui o lei**, **Bambini**, le domande e la
+Per chi ti ha risposto a voce o per telefono: [[icon:plus|Aggiungi un ospite]], poi **Nome**, **Email (facoltativa)**, la **Risposta** (anche **In lista d’attesa**), **Adulti con lui o lei**, **Bambini**, le domande e la
 nota. Le risposte scritte da te hanno una matita accanto al nome (**Scritta da te**).
 
-## Gli altri pulsanti
+## Il menu della pagina
+
+[[more]] in alto a destra della pagina:
 
 - [[icon:bell|Ricorda a chi ha detto forse]]: un’email agli ospiti che hanno detto forse e hanno lasciato l’indirizzo, con un nuovo link personale per rispondere. Una volta al giorno.
 - [[icon:file-spreadsheet|Scarica CSV]]: una riga per risposta e una colonna per domanda, da aprire in SavSpreadsheets o in un altro foglio di calcolo.
-- [[icon:share-2|Condividi]]: la finestra **Condividi l’invito**.
 - [[icon:receipt|Dividi le spese]]: un gruppo di SavSplits con il nome dell’evento e chi viene, pronto da creare.
 
-## La bacheca
+Per mandare di nuovo il link usa [[share]] nella barra in alto.
+
+## Cosa portare e la bacheca
+
+A destra, **Cosa portare** mostra ogni cosa con una barra di quanto è preso e chi la prende (vedi
+[Cose da portare e lista regali](help:savinvites/things-to-bring)); con l’elenco spento, **Attivalo** apre il pannello Da
+portare.
 
 Il riquadro **Bacheca** è per le novità di tutti: scrivi nella casella (per esempio «La festa si sposta al chiuso per la
 pioggia…») e premi [[icon:megaphone|Pubblica la novità]]. Con **Anche per email** acceso parte anche un’email agli ospiti

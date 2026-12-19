@@ -19,7 +19,6 @@ section as a bookmark.
 | **Drafts** | Invitations not published yet |
 | **Past** | Events that are over or cancelled |
 | **Starred** | Invitations with the star |
-| **Occasions** | The thirty occasions in their groups: a click starts an invitation of that kind |
 | **Archived** | Invitations put away without deleting them |
 | **Trash** | Invitations moved to the trash, for 30 days (it is the last section, with their number) |
 
@@ -31,7 +30,7 @@ You choose which sections stay pinned in the menu, and in which order: see [The 
 - The order button next to the title of the section: **Date of the event** (the next ones first), **Last changed**, **Title** or **Most answers**. **Recent** always keeps its own order.
 - [[icon:list|Show as a list]] and [[icon:layout-grid|Show as a grid]] change how the cards are shown.
 
-A card opens with a click: a draft opens the editor, a published invitation opens its guests.
+A card opens with a click: a draft opens the editor, a published invitation opens its guests. To start from any of the thirty occasions, use **All occasions** in the **Start an invitation** box: it opens the **New invitation** window.
 
 ## The menu of an invitation
 

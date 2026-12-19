@@ -19,7 +19,6 @@ preferiti del browser.
 | **Bozze** | Gli inviti non ancora pubblicati |
 | **Passati** | Gli eventi finiti o annullati |
 | **Preferiti** | Gli inviti con la stella |
-| **Occasioni** | Le trenta occasioni nei loro gruppi: un clic inizia un invito di quel tipo |
 | **Archiviati** | Gli inviti messi da parte senza eliminarli |
 | **Cestino** | Gli inviti spostati nel cestino, per 30 giorni (è l’ultima sezione, con il loro numero) |
 
@@ -31,7 +30,7 @@ Quali sezioni restano fisse nel menu, e in che ordine, lo scegli tu: vedi [Le se
 - Il pulsante dell’ordine accanto al titolo della sezione: **Data dell’evento** (i prossimi per primi), **Ultima modifica**, **Titolo** o **Più risposte**. **Recenti** ha sempre il suo ordine.
 - [[icon:list|Mostra come elenco]] e [[icon:layout-grid|Mostra come griglia]] cambiano il modo di vedere le schede.
 
-Una scheda si apre con un clic: una bozza apre l’editor, un invito pubblicato apre i suoi ospiti.
+Una scheda si apre con un clic: una bozza apre l’editor, un invito pubblicato apre i suoi ospiti. Per partire da una qualsiasi delle trenta occasioni usa **Tutte le occasioni** nel riquadro **Inizia un invito**: apre la finestra **Nuovo invito**.
 
 ## Il menu di un invito
 

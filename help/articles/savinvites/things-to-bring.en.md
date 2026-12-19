@@ -16,7 +16,7 @@ secret on, it becomes a gift list.
 1. In the editor open the **To bring** panel and turn on **Things to bring**.
 2. If you like, change **Its title** (for example “Gift list” or “Wedding list”); empty, the invitation says **What to bring**.
 3. Press **Add** for each thing: the name (cake, drinks, a gift…), **How many** are needed and, if you like, a link (the gift in a shop).
-4. [[icon:arrow-up|Move up]] changes the order, [[icon:trash|Remove]] takes a thing away. The list holds up to a hundred things.
+4. [[more]] next to a thing: [[icon:arrow-up|Move up]] and [[icon:arrow-down|Move down]] change the order, [[icon:trash|Remove]] takes it away. The list holds up to a hundred things.
 
 Some occasions start with their own list: drinks, meat and charcoal for a barbecue, a board game for a game night,
 diapers and bodysuits for a baby shower.
