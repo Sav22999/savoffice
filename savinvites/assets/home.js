@@ -3,7 +3,7 @@
  * day, who is coming, the new answers), with a search and a few sections on the side. As the homes of the other apps of
  * SavOffice.
  */
-import { btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, item, mobile, primary, put, tile, toast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, iconBtn, item, mobile, primary, put, tile, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, drop, inviteHash, keep, shareLink } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
@@ -78,9 +78,13 @@ export function newEvent(want) {
   grid.addEventListener('dblclick', () => d.primary?.click());
 }
 
-/** The sections of the home (filters of the same page), in their own order (SavOffice.home). */
-export const sections = () => [['all', 'your_invites', 'layout-grid'], ['upcoming', 'f_upcoming', 'calendar-heart'], ['drafts', 'f_drafts', 'pencil'], ['past', 'f_past', 'history'], ['starred', 'f_starred', 'star'], ['archived', 'f_archived', 'archive']]
-  .map(([id, k, ic]) => ({ id, icon: ic, label: t(k), keep: id === 'all' || null }));
+/** The sections of the home, in their own order (v: the address, #/<v>), as in SavDocuments and SavSchedules; Recent is
+ *  not pinned at first (SavOffice.home). Occasions is the page of every occasion to start from (the templates of the others). */
+export const sections = () => [['all', '', 'your_invites', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['upcoming', 'upcoming', 'f_upcoming', 'calendar-heart'], ['drafts', 'drafts', 'f_drafts', 'pencil'], ['past', 'past', 'f_past', 'history'],
+  ['starred', 'starred', 'f_starred', 'star'], ['occasions', 'occasions', 'occasions', 'party-popper'], ['archived', 'archived', 'f_archived', 'archive']]
+  .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
+/** The section of an address (#/<v>): '' or an unknown one is "Your invitations". */
+export const sectionOf = (v) => sections().find((s) => s.v === v)?.id || 'all';
 
 /** The small picture of an invitation in its card: its colours, its pattern, its sign and the day. */
 export function thumb(e) {
@@ -90,8 +94,13 @@ export function thumb(e) {
     h('span.ibadge', icon(kindIcon(e.kind))), d ? h('div.idate', h('small', part({ month: 'short' })), h('strong', part({ day: 'numeric' }))) : null);
 }
 
-export function homeScreen(root, wantNew = false) {
-  let filter = 'all', query = '';
+/** What a section with nothing in it says: [icon, key] (key_t its line). */
+const EMPTY = { recent: ['clock', 'e_recent'], upcoming: ['calendar-heart', 'e_upcoming'], drafts: ['pencil', 'e_drafts'], past: ['history', 'e_past'], starred: ['star', 'e_starred'], archived: ['archive', 'e_archived'] };
+
+export function homeScreen(root, wantNew = false, view = '') {
+  let filter = sectionOf(view), query = '';
+  const mode = () => (prefs().view === 'list' ? 'list' : 'grid');
+  const goSec = (id) => go('#/' + (sections().find((s) => s.id === id)?.v ?? ''));
   const listBox = h('div'), main = h('main.hmain'), side = h('nav.hside', { 'aria-label': t('your_invites') });
   const now = new Date().toISOString();
   const upcoming = (e) => e.state !== 'past' && e.state !== 'cancelled' && e.status !== 'draft';
@@ -102,7 +111,7 @@ export function homeScreen(root, wantNew = false) {
   const defs = sections();
   const bottom = () => {
     const b = HOME ? HOME.bar('savinvites', defs) : { defs, max: 5 };
-    return window.SavOffice?.bottomNav?.({ label: t('your_invites'), current: filter, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, run: () => { filter = d.id; draw(); } })) });
+    return window.SavOffice?.bottomNav?.({ label: t('your_invites'), current: filter, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: '#/' + d.v })) });
   };
   let bnav = bottom();
   // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists)
@@ -113,21 +122,29 @@ export function homeScreen(root, wantNew = false) {
     star.addEventListener('click', (x) => x.stopPropagation());
     star.addEventListener('change', async (x) => { const on = !!x.detail?.pressed; star.classList.toggle('on', on); try { keep((await api('inv.save', { id: e.id, starred: on })).event); } catch (err) { star.toggleAttribute('pressed', !on); star.classList.toggle('on', !on); fail(err); } setTimeout(draw, 300); });
     const c = e.counts;
-    return h('sav-card.card.invc' + (e.archived ? '.away' : ''), { style: `--c:${e.color}` },
+    return h('sav-card.card.invc' + (e.archived ? '.away' : ''), { style: `--c:${e.color}`, 'data-id': e.id },
       h('a.cthumb', { href: (e.status === 'draft' ? '#/e/' : '#/g/') + e.id, 'aria-label': e.title || t('untitled') }, thumb(e),
         h('div.cbadges', stateBadge(e), e.new ? h('sav-badge', { variant: 'primary', appearance: 'solid', pill: true }, t('new_n', { n: e.new })) : null)),
       h('div.cinfo', h('div', h('b', e.title || t('untitled')), h('small', dayLine(e)), h('small.ccount', e.status === 'draft' ? t('draft_hint') : t('counts_line', { y: c.heads, m: c.maybe }) + (c.wait ? ' · ' + t('wait_n', { n: c.wait }) : ''))),
         star, dropBtn('ellipsis-vertical', t('more'), () => (LS ? LS.into(eventMenu(e, draw)(), e.id, e.title || t('untitled')) : eventMenu(e, draw)()), { caret: false, placement: 'bottom-end' })));
   };
 
-  const quick = () => h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_new')), btn(t('all_occasions'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => newEvent() })),
-    h('div.qrow.mrow', KINDS.slice(0, mobile() ? 4 : 6).map(([k, ic, look]) => tile(t('k_' + k), () => createEvent(k).catch(fail), { class: 'qt mtile', style: `--c:${look.color};--b:${look.bg}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('k_' + k)), h('small.muted', t('k_' + k + '_t')))))));
+  const kindTile = ([k, ic, look]) => tile(t('k_' + k), () => createEvent(k).catch(fail), { class: 'qt mtile', style: `--c:${look.color};--b:${look.bg}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('k_' + k)), h('small.muted', t('k_' + k + '_t'))));
+  const quick = () => h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_new')), btn(t('all_occasions'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => goSec('occasions') })),
+    h('div.qrow.mrow', KINDS.slice(0, mobile() ? 4 : 6).map(kindTile)));
+  /** Occasions: every occasion in its group, as the templates of SavDocuments; a click starts an invitation of that kind. */
+  const occasions = () => {
+    const qq = query.toLowerCase(), has = (k) => !qq || (t('k_' + k) + ' ' + t('k_' + k + '_t')).toLowerCase().includes(qq);
+    const parts = GROUPS.map(([g, ks]) => [g, ks.filter(has)]).filter(([, ks]) => ks.length)
+      .map(([g, ks]) => h('section.ogroup', h('h2', t('kg_' + g)), h('div.mpage', ks.map((k) => kindTile(KINDS.find((x) => x[0] === k))))));
+    return parts.length ? parts : empty('search', t('nothing_found'), '');
+  };
 
   function drawSide() {
     const count = { drafts: S.events.filter((e) => e.status === 'draft' && !e.archived).length, starred: S.events.filter((e) => e.starred && !e.archived).length, archived: S.events.filter((e) => e.archived).length };
     const it = (v) => { const x = item(v, V[v][1], V[v][0]); x.toggleAttribute('current', filter === v); if (count[v]) x.append(h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: 'neutral', pill: true }, String(count[v]))); return x; };
     const menu = h('sav-menu', { label: t('your_invites'), selectable: true }, HOME ? HOME.menu('savinvites', defs, (d) => it(d.id), filter) : defs.map((d) => it(d.id)));
-    menu.addEventListener('sav-select', (x) => { if (!V[x.detail.value]) return; filter = x.detail.value; draw(); });
+    menu.addEventListener('sav-select', (x) => { if (V[x.detail.value]) goSec(x.detail.value); });
     bnav?.setCurrent(filter);
     const coming = S.events.filter(upcoming).reduce((a, e) => a + e.counts.heads, 0), fresh = S.events.reduce((a, e) => a + (e.new || 0), 0);
     put(side, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newEvent() }), menu,
@@ -142,18 +159,26 @@ export function homeScreen(root, wantNew = false) {
     if (filter === 'drafts') list = list.filter((e) => e.status === 'draft');
     if (filter === 'past') list = list.filter((e) => e.state === 'past' || e.state === 'cancelled');
     if (filter === 'starred') list = list.filter((e) => e.starred);
+    const recent = filter === 'recent' && !query;
     if (query) { const qq = query.toLowerCase(); list = list.filter((e) => (e.title + ' ' + e.place + ' ' + e.hosts).toLowerCase().includes(qq)); }
-    list.sort(sorts[sort]);
+    // Recent keeps its own order (the latest changed first), as in the other apps: no sort menu
+    list.sort(recent ? sorts.updated : sorts[sort]);
+    if (recent) list = list.slice(0, 50);
     if (LS) list = LS.pick(list, !['starred', 'archived'].includes(filter));
     const sorter = dropDown(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), Object.keys(sorts).map((k) => ['', t('sort_' + k), () => setPrefs({ sort: k }).then(draw).catch(fail), { check: sort === k }]), { placement: 'bottom-end' });
-    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : query ? t('results_for', { q: query }) : V[filter][0]), h('div.spacer'), LS?.button(), sorter, btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
-    const none = S.events.length ? empty('search', t('nothing_found'), '') : empty('party-popper', t('no_invites'), t('no_invites_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newEvent() }));
-    put(listBox, list.length ? h('div.grid', list.map(card)) : none);
+    const viewBtn = iconBtn(mode() === 'grid' ? 'list' : 'layout-grid', t(mode() === 'grid' ? 'as_list' : 'as_grid'), () => setPrefs({ view: mode() === 'grid' ? 'list' : 'grid' }).then(draw).catch(fail));
+    const occ = filter === 'occasions';
+    const head = h('div.hhead', h('h1', LS?.title() && !occ ? LS.title() : query ? t('results_for', { q: query }) : V[filter][0]), h('div.spacer'), occ ? null : [LS?.button(), recent ? null : sorter, viewBtn],
+      occ ? btn(t('new_l'), { size: 'sm', icon: 'plus', appearance: 'outline', variant: 'neutral', onclick: () => newEvent() }) : btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
+    const none = query ? empty('search', t('nothing_found'), '') : !S.events.length ? empty('party-popper', t('no_invites'), t('no_invites_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newEvent() }))
+      : EMPTY[filter] ? empty(EMPTY[filter][0], t(EMPTY[filter][1]), t(EMPTY[filter][1] + '_t')) : empty('search', t('nothing_found'), '');
+    put(listBox, occ ? occasions() : list.length ? h('div.' + (mode() === 'grid' ? 'grid' : 'rows'), list.map(card)) : none);
     commands([t('new_l'), [['plus', t('new_invite'), () => newEvent()], ...KINDS.map(([k, ic]) => [ic, t('k_' + k), () => createEvent(k).catch(fail), null, t('k_' + k + '_t')]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
-      [t('home'), Object.keys(V).map((v) => [V[v][1], V[v][0], () => { filter = v; draw(); }])],
+      [t('home'), defs.map((d) => [d.icon, d.label, '#/' + d.v])],
       [t('recent'), (LS ? LS.out(S.events) : S.events).filter((e) => !e.archived).slice(0, 80).map((e) => [kindIcon(e.kind), e.title || t('untitled'), (e.status === 'draft' ? '#/e/' : '#/g/') + e.id, null, dayLine(e)])]);
     const home = filter === 'all' && !query && !LS?.only();
-    put(main, head, home ? quick() : null, home && list.length ? h('h2', t('your_invites_list')) : null, listBox);
+    put(main, head, home ? quick() : null, home && list.length ? h('h2', t('recent')) : null, listBox);
+    document.title = (query ? t('results_for', { q: query }) : V[filter][0]) + ' – SavInvites';
   }
 
   const search = h('sav-input', { type: 'search', placeholder: t('search_invites'), clearable: true, pill: true, 'aria-label': t('search_invites') }, icon('search', { slot: 'prefix' }));
@@ -162,9 +187,9 @@ export function homeScreen(root, wantNew = false) {
 
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit(), bnav));
   draw();
+  if (filter === 'all' && !query) document.title = 'SavInvites';
   if (wantNew) setTimeout(() => newEvent(wantNew === true ? undefined : wantNew), 50);
   if (S.pendingFile) import('./files.js').then((m) => m.openPending());
-  document.title = 'SavInvites';
   const onHome = (x) => {
     if (x.detail?.app !== 'savinvites' || !main.isConnected) return;
     const nb = bottom(); if (bnav && nb) { bnav.replaceWith(nb); bnav = nb; }

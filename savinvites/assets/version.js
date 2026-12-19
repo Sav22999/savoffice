@@ -1,7 +1,16 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 
 export const CHANGES = [
+  {
+    v: '0.7.0', date: '2026-12-19', items: [
+      ['Each section of the home has its own address, as in the other apps of SavOffice: Back goes to the section you were in, and a section can be kept as a bookmark', 'Ogni sezione della home ha il suo indirizzo, come nelle altre app di SavOffice: Indietro torna alla sezione in cui eri, e una sezione si può salvare tra i preferiti del browser'],
+      ['Occasions, a new section with all thirty occasions in their groups, as the templates of SavDocuments: a click starts an invitation of that kind', 'Occasioni, una nuova sezione con tutte le trenta occasioni nei loro gruppi, come i modelli di SavDocuments: un clic inizia un invito di quel tipo'],
+      ['Recent, among the other sections: the invitations changed last', 'Recenti, tra le altre sezioni: gli inviti modificati per ultimi'],
+      ['The invitations as a grid or as a list, with the button next to the order', 'Gli inviti come griglia o come elenco, con il pulsante accanto all’ordine'],
+      ['An empty section says what goes in it', 'Una sezione vuota dice cosa ci va'],
+    ],
+  },
   {
     v: '0.6.0', date: '2026-12-19', items: [
       ['The editor looks like the other SavOffice editors: the title in the bar on top, the invitation in the middle, its panels (Event, Look, Answers, Things to bring) on the right with their rail, at the bottom on phones', 'L’editor è come quello delle altre app di SavOffice: il titolo nella barra in alto, l’invito al centro, i suoi pannelli (Evento, Aspetto, Risposte, Da portare) a destra con la loro colonna, in basso sul telefono'],

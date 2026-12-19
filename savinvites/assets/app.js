@@ -97,7 +97,7 @@ async function route() {
     const q = new URLSearchParams(query);
     const want = a !== 'new' ? false : query ? Object.fromEntries(['kind', 'title', 'start', 'end', 'day', 'tz', 'place', 'address', 'descr', 'from'].map((k) => [k, q.get(k) || ''])) : rest[0] || true;
     if (query) history.replaceState(null, '', '#/new');
-    const x = homeScreen(root, want);
+    const x = homeScreen(root, want, a === 'new' ? '' : a);
     if (n === turn) leave = x; else x?.();
   } catch (e) {
     if (n !== turn) return;

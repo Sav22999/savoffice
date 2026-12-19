@@ -382,3 +382,11 @@ body.inviting { background: var(--sav-color-bg); }
 .pat span::before { content: ""; position: absolute; left: 0; top: 0; width: 200%; height: 200%; background-image: var(--p); transform: scale(.5); transform-origin: 0 0; } /* the pattern at half its size: more of it in the small tile */
 .pat.on span { border-color: var(--sav-color-primary); box-shadow: 0 0 0 2px var(--sav-color-primary); } .pat.on { color: var(--sav-color-text); font-weight: 700; }
 .lookrow { display: grid; gap: .5rem; padding: .75rem 1rem; } .lookrow > .flabel { margin: 0; font-size: .85rem; color: var(--sav-color-text); font-weight: 600; }
+
+/* ------------------------------------------------------------------ home: the list view and the page of the occasions (as SavDocuments and SavSchedules) */
+.rows .invc .cthumb { aspect-ratio: auto; height: 4.6rem; border-radius: 15px 0 0 15px; }
+.rows .ithumb { place-items: center start; padding-left: .9rem; } .rows .ithumb .ibadge { width: 2.5rem; height: 2.5rem; font-size: 1.1rem; } .rows .idate { display: none; }
+.rows .invc .cbadges { position: absolute; padding: 0; left: auto; right: .45rem; top: auto; bottom: .45rem; } .rows .cbadges sav-badge { --sav-badge-font-size: .66rem; }
+.ogroup { display: grid; gap: .7rem; margin-bottom: 1.6rem; } .ogroup h2 { font-size: 1.05rem; margin: 0; }
+.mpage { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .7rem; }
+@media (max-width: 640px) { .mpage { grid-template-columns: minmax(0, 1fr); } .rows .invc .cthumb { height: 4rem; } .rows .invc::part(body) { grid-template-columns: 4.4rem minmax(0, 1fr); } .rows .ithumb { place-items: center; padding: 0; } .rows .cbadges { display: none; } }
