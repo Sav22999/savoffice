@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.25';
+export const VERSION = '1.5.26';
 
 export const CHANGES = [
+  {
+    v: '1.5.26', date: '2026-12-19', items: [
+      ['The layers of SavClasses and SavTrackers have the new colours of the two apps (green and plum)', 'I livelli di SavClasses e SavTrackers hanno i nuovi colori delle due app (verde e prugna)'],
+    ],
+  },
   {
     v: '1.5.25', date: '2026-12-19', items: [
       ['«Write to the guests with SavMail» in an event you organize: a new message to the guests (not the ones who said no), its title as the subject', '«Scrivi agli invitati con SavMail» in un evento che organizzi: un nuovo messaggio agli invitati (non a chi ha detto no), con il titolo come oggetto'],
