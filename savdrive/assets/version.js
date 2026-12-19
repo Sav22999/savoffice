@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.50';
+export const VERSION = '1.2.51';
 
 export const CHANGES = [
+  {
+    v: '1.2.51', date: '2026-12-19', items: [
+      ['.savtra files (backups of SavTrackers, with their photos) open in SavTrackers, where they become a new tracker', 'I file .savtra (backup di SavTrackers, con le foto) si aprono in SavTrackers, dove diventano un nuovo tracker'],
+    ],
+  },
   {
     v: '1.2.50', date: '2026-12-19', items: [
       ['.savcla files (classes of SavClasses) open in SavClasses, where they become a new class', 'I file .savcla (classi di SavClasses) si aprono in SavClasses, dove diventano una nuova classe'],

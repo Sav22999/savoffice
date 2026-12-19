@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 export const CHANGES = [
+  {
+    v: '0.1.1', date: '2026-12-19', items: [
+      ['A .savtra backup kept in SavDrive opens in SavTrackers with a press, and becomes a new tracker with its photos', 'Un backup .savtra salvato in SavDrive si apre in SavTrackers con un tocco e diventa un nuovo tracker con le sue foto'],
+    ],
+  },
   {
     v: '0.1.0', date: '2026-12-19', items: [
       ['SavTrackers, in testing: trackers of your own, each with the fields it needs (text, numbers, ratings, dates, periods, durations, tags, links, photos, checklists, choices) and smart ones: places on a map without services on the internet, GPS tracks with km and elevation, ingredients that scale with the servings, steps with timers, seasons and episodes, an “I made it” log, and sections that repeat (the days of a trip)', 'SavTrackers, in prova: tracker tutti tuoi, ognuno con i campi che servono (testo, numeri, voti, date, periodi, durate, etichette, link, foto, liste di spunta, scelte) e campi intelligenti: luoghi su una mappa senza servizi su internet, tracce GPS con km e dislivello, ingredienti che si ricalcolano con le porzioni, passaggi con timer, stagioni ed episodi, il registro «L’ho fatta» e sezioni che si ripetono (i giorni di un viaggio)'],

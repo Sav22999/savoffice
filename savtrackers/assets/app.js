@@ -35,6 +35,12 @@ async function boot() {
   const next = sessionStorage.getItem('savtrackers-next');
   if (S.user?.verified && next) { sessionStorage.removeItem('savtrackers-next'); if (/^(#\/?(signin|signup|welcome)?)?$/.test(location.hash)) history.replaceState(null, '', next); }
   addEventListener('hashchange', route);
+  // a .savtra opened from the files of the device (installed app) or from SavDrive (?savdrive=<id>): it becomes a new
+  // tracker, at once when signed in, else once the home opens after signing in (home.js takes S.pendingFile)
+  { const take = async (p) => { const f = p.files?.[0]; if (!f) return; const file = await f.getFile(); if (S.user?.verified) import('./backup.js').then((m) => m.restore(file)); else S.pendingFile = file; };
+    window.launchQueue?.setConsumer(take);
+    window.SavOffice?.fromDrive?.(take);
+  }
   route();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

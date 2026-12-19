@@ -38,7 +38,7 @@ export async function backup(tracker, where = 'file') {
       if (r.ok) photos[pid] = await b64(await r.blob());
     }
     const tr = d.tracker, out = { app: 'SavTrackers', kind: 'tracker', v: 1, saved: new Date().toISOString(), tracker: { name: tr.name, icon: tr.icon, color: tr.color, template: tr.template, fields: tr.fields, settings: tr.settings }, items: d.items.map((i) => ({ title: i.title, data: i.data, starred: i.starred, created: i.created })), photos };
-    await deliver(new Blob([JSON.stringify(out)], { type: 'application/vnd.savtrackers+json' }), safe(tr.name) + '.savtra', where);
+    await deliver(new Blob([JSON.stringify(out)], { type: 'application/vnd.savtrackers.tracker+json' }), safe(tr.name) + '.savtra', where);
   } catch (e) { fail(e); } finally { p.close(); }
 }
 

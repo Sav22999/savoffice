@@ -6,7 +6,7 @@ import { getLang } from './i18n.js';
  * trackers of the account, for the home · T: the tracker open now ({tracker, items}, as the server sends it, with `src`:
  * how it is reached: {id} for the account, {s} for its read-only link)
  */
-export const S = { user: null, csrf: '', config: {}, prefs: {}, trackers: [], T: null, ready: false };
+export const S = { user: null, csrf: '', config: {}, prefs: {}, trackers: [], T: null, ready: false, pendingFile: null };
 
 /** The API (the network). Without one the service worker answers the reads with the last copy it kept. */
 export async function api(r, body, query = {}) {

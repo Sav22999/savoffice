@@ -54,5 +54,7 @@ export async function homeScreen(root) {
   addEventListener('keydown', keys);
   // a .savtra dropped anywhere on the home opens as a new tracker
   window.SavOffice?.dropOpen?.({ accept: '.savtra', fail, when: () => location.hash === '' || location.hash === '#/', open: ([f]) => import('./backup.js').then((m) => m.restore(f)) });
+  // a backup opened from SavDrive or the device before signing in
+  if (S.pendingFile) { const f = S.pendingFile; S.pendingFile = null; import('./backup.js').then((m) => m.restore(f)); }
   return () => removeEventListener('keydown', keys);
 }
