@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, options, time zone, start view, theme, language, sections
 ---
 
-Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top on phones); they apply to your account on every device. [[icon:arrow-left|Back to the tasks]] takes you back to the app.
+Open the settings from the menu of your picture, at the top right: [[settings]]. The sections are on the left (at the top on phones); they apply to your account on every device. The logo, at the top left, takes you back to the app.
 
 ![SavTasks settings](img:savtasks/settings "The settings, with the sections on the left")
 

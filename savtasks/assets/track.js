@@ -10,7 +10,7 @@
  *   amounts; saved as CSV, or opened in SavSpreadsheets: a .savspr is put into SavDrive and opened from there, the way
  *   SavDrive opens its files in the apps (../savspreadsheets/?savdrive=<id>).
  */
-import { btn, confirm, dialog, dropBtn, empty, fail, h, icon, iconBtn, num, primary, put, segmented, select, toast } from './ui.js';
+import { btn, confirm, dialog, dropBtn, empty, fail, h, icon, iconBtn, num, put, segmented, select, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api, listById } from './store.js';
 import { prefs, setPrefs } from './account.js';
@@ -207,8 +207,9 @@ export function taskTime(x, ctx) {
     const on = S.timer?.task === x.id;
     const go = on
       ? btn([t('tt_stop'), ' ', h('b.ttclock', ticking(elapsed(S.timer)))], { icon: 'square', variant: 'danger', appearance: 'soft', size: 'sm', onclick: async () => { await stopTimer(); after(); } })
-      : primary(t('tt_start'), { icon: 'play', size: 'sm', onclick: async () => { await startTimer({ task: x.id }); ctx.redraw(); paint(); } });
-    const add = btn(t('tt_add'), { icon: 'plus', size: 'sm', appearance: 'ghost', onclick: () => entryDialog(null, { task: x.id, list: x.list }, after) });
+      // outline: the one solid button of the window is its Done; «Add time» soft, as every «Add …» inside a panel
+      : btn(t('tt_start'), { icon: 'play', size: 'sm', appearance: 'outline', onclick: async () => { await startTimer({ task: x.id }); ctx.redraw(); paint(); } });
+    const add = btn(t('tt_add'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => entryDialog(null, { task: x.id, list: x.list }, after) });
     const rows = (entries || []).map((e) => entryRow(e, after, { inTask: true }));
     put(box, h('sav-label', { appearance: 'plain', case: 'normal', variant: 'neutral' }, t('tt_time')),
       h('div.dtt', go, h('span.dttot', h('small.muted', t('tt_total')), h('b', dur(taskTotal(x.id)))), add),
@@ -275,7 +276,8 @@ function totals(entries) {
 export function timeView(main, ctx) {
   const per = period(), key = per.join('/');
   const redraw = () => { keepView(); timeView(main, ctx); };
-  const add = primary(t('tt_add'), { icon: 'plus', size: 'sm', onclick: () => entryDialog(null, { list: tv.list && tv.list !== '-' ? tv.list : '', day: per[1] < today() ? per[1] : today() }, () => { cache.key = ''; redraw(); }) });
+  // soft, as the «Add» of a list: the one solid button of the screen is «New» of the side
+  const add = btn(t('tt_add'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => entryDialog(null, { list: tv.list && tv.list !== '-' ? tv.list : '', day: per[1] < today() ? per[1] : today() }, () => { cache.key = ''; redraw(); }) });
   const exp = dropBtn('download', t('tt_export'), () => [
     ['download', t('tt_csv'), () => saveCsv(filtered(cache.entries || []), per)],
     ['external-link', t('tt_sheets'), () => openInSheets(filtered(cache.entries || []), per)],

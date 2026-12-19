@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, opzioni, fuso orario, vista iniziale, tema, lingua, sezioni
 ---
 
-Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo. [[icon:arrow-left|Torna alle attività]] ti riporta all’app.
+Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Le sezioni sono a sinistra (in alto sui telefoni); valgono per il tuo account su ogni dispositivo. Il logo, in alto a sinistra, ti riporta all’app.
 
 ![Le impostazioni di SavTasks](img:savtasks/settings "Le impostazioni, con le sezioni a sinistra")
 

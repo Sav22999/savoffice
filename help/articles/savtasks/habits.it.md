@@ -36,7 +36,7 @@ A destra c’è la **Serie** con [[icon:flame]] e la percentuale degli ultimi 30
 
 ## Nella vista Oggi
 
-Le abitudini che chiedono il giorno di oggi compaiono anche in **Oggi**, in **Abitudini di oggi**: premine una per spuntarla da lì.
+Le abitudini che chiedono il giorno di oggi compaiono anche in **Oggi**, in **Abitudini di oggi**: premine una per spuntarla da lì (diventa verde, con la spunta); premila di nuovo per togliere la spunta.
 
 ## I dettagli di un’abitudine
 

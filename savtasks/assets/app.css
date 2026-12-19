@@ -19,7 +19,8 @@ kbd { font: 500 .74rem/1 var(--sav-font); color: var(--sav-color-text-muted); }
 .stack { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .form { display: grid; gap: .95rem; grid-template-columns: minmax(0, 1fr); }
 .prow { display: flex; align-items: center; gap: .5rem; min-width: 0; } .prow.wrap { flex-wrap: wrap; } .prow.end { align-items: flex-end; } .prow0 { display: flex; align-items: center; } .prow > sav-number-input, .prow > sav-select, .prow > .cf { flex: 1; min-width: 0; }
 .grid2 { display: grid; gap: .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { display: grid; gap: .9rem; grid-template-columns: repeat(3, minmax(0, 1fr)); } .w9 { width: 10.5rem; }
-.flabel { font-size: .76rem; color: var(--sav-color-text-muted); display: block; margin-bottom: .2rem; }
+/* the label of a field that is not a SavComponent (colour, icon, quadrant…): the same look as the label of a sav-input, as in SavForms and SavSplits */
+.flabel { font-size: var(--sav-font-size-sm); font-weight: var(--sav-font-weight-semibold); line-height: 1.3; color: var(--sav-color-text); display: block; margin-bottom: .4rem; }
 .wait { min-height: 60dvh; display: grid; place-items: center; padding: 1rem; }
 sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; }
@@ -155,7 +156,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .tapp { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: var(--sav-color-bg); }
 .ttop { display: flex; align-items: center; gap: .7rem; padding: .55rem clamp(.6rem, 1.6vw, 1.2rem); padding-top: max(.55rem, env(safe-area-inset-top)); min-width: 0; }
 .ttop .brand { flex: none; } .tsearch { flex: 0 1 20rem; min-width: 8rem; }
-.umenu { display: flex; align-items: center; gap: .35rem; }
+.umenu { display: inline-flex; align-items: center; gap: .35rem; flex: none; }
 .tbody { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); min-height: 0; }
 .tside { min-height: 0; overflow: auto; padding: .4rem .6rem 1.2rem clamp(.6rem, 1.6vw, 1.2rem); scrollbar-width: thin; }
 .twrap { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); padding: 0 clamp(.6rem, 1.6vw, 1.2rem) clamp(.6rem, 1.6vw, 1.2rem) 0; }
@@ -164,7 +165,8 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .lk { font-size: .78em; opacity: .7; flex: none; }
 
 /* side */
-.side { display: grid; gap: .1rem; align-content: start; }
+/* one column that never grows past the side: a long list name is cut with … instead of widening the side under the main card */
+.side { display: grid; gap: .1rem; align-content: start; grid-template-columns: minmax(0, 1fr); } .lsort, .stack0 { grid-template-columns: minmax(0, 1fr); }
 .sbtns { display: grid; gap: .45rem; margin-bottom: .7rem; } .newbtn { width: 100%; }
 .vrow, .lrow { display: flex; align-items: center; gap: .6rem; padding: .42rem .55rem; border-radius: 10px; color: inherit; text-decoration: none; font-size: .92rem; cursor: pointer; min-height: 2.3rem; }
 .vrow sav-icon { color: var(--c, var(--sav-color-text-muted)); font-size: 1.05rem; flex: none; } .vrow span, .lrow span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -173,7 +175,8 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .ldot { width: .7rem; height: .7rem; border-radius: 4px; background: var(--c); flex: none; margin: 0 .2rem; } .licon { color: var(--c); font-size: 1.05rem; flex: none; }
 .lrow small { font-variant-numeric: tabular-nums; font-size: .78rem; }
 .lsort { display: grid; } .lsort > .lrow[data-sav-dragging] { background: var(--sav-color-surface); }
-.shead { display: flex; align-items: center; justify-content: space-between; padding: .9rem .2rem .2rem .55rem; font-size: .76rem; font-weight: 650; color: var(--sav-color-text-muted); text-transform: uppercase; letter-spacing: .04em; min-height: 2.4rem; }
+/* the head of a group of the side: only its words in capitals (the menu of its + would take them too) */
+.shead { display: flex; align-items: center; justify-content: space-between; padding: .9rem .2rem .2rem .55rem; min-height: 2.4rem; } .shead > span { font-size: .76rem; font-weight: 650; color: var(--sav-color-text-muted); text-transform: uppercase; letter-spacing: .04em; }
 .snone { padding: .2rem .55rem; } .sarch { margin-top: .3rem; font-size: .88rem; } .stack0 { display: grid; }
 .tags { display: flex; flex-wrap: wrap; gap: .3rem; padding: .2rem .4rem; } .tagl { display: inline-flex; gap: .3rem; align-items: baseline; padding: .15rem .55rem; border-radius: 99px; background: var(--sav-color-surface-2); color: inherit; text-decoration: none; font-size: .8rem; } .tagl small { color: var(--sav-color-text-muted); font-size: .7rem; } .tagl.on, .tagl:hover { background: color-mix(in oklab, var(--sav-color-primary) 16%, var(--sav-color-surface)); }
 .sfoot { display: grid; gap: .1rem; margin-top: 1.2rem; padding-top: .8rem; border-top: 1px solid var(--sav-color-border); }
@@ -257,8 +260,9 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .gbody { position: relative; width: calc(var(--gname) + var(--w)); min-width: 100%; padding-bottom: 2rem; }
 .gcols { position: absolute; top: 0; bottom: 0; left: var(--gname); pointer-events: none; } .gwe { position: absolute; top: 0; bottom: 0; background: var(--grid-2); }
 .gnow { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #e5484d; opacity: .75; z-index: 1; }
-.grow, .gsep { position: relative; display: flex; height: var(--row); border-bottom: 1px solid color-mix(in oklab, var(--grid) 70%, transparent); }
-.grow:hover { background: color-mix(in oklab, var(--c) 5%, transparent); }
+/* .gantt: the rows of the chart, not the .grow that fills a line (the footer, the head of a version) */
+.gantt .grow, .gsep { position: relative; display: flex; height: var(--row); border-bottom: 1px solid color-mix(in oklab, var(--grid) 70%, transparent); }
+.gantt .grow:hover { background: color-mix(in oklab, var(--c) 5%, transparent); }
 .gname { position: sticky; left: 0; z-index: 3; flex: none; width: var(--gname); display: flex; align-items: center; gap: .5rem; padding: 0 .6rem 0 .8rem; background: var(--sav-color-surface); border-right: 1px solid var(--grid); cursor: pointer; font-size: .88rem; min-width: 0; }
 .gname span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gname:hover span { color: var(--sav-color-primary); } .gname:focus-visible { outline: 2px solid var(--sav-color-focus); outline-offset: -2px; }
 .grow.done .gname span { text-decoration: line-through; color: var(--sav-color-text-muted); } .gname .tcheck { margin: 0; }
@@ -301,6 +305,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .ndia { position: absolute; top: 0; width: 9px; height: 9px; transform: rotate(45deg); background: var(--sun); border-radius: 2px; }
 .ntable { justify-content: center; gap: 0; padding-top: 10%; } .ntr { display: flex; gap: 6%; padding: 6% 4%; border-bottom: 1px solid color-mix(in oklab, var(--sav-color-text-muted) 18%, transparent); } .ntr.head .nl { background: var(--sav-color-primary); opacity: .7; }
 .nmatrix { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; } .nq { display: flex; flex-direction: column; gap: 12%; padding: 10%; border-radius: 5px; background: color-mix(in oklab, var(--q) 18%, var(--sav-color-surface)); border-top: 3px solid var(--q); }
+/* due day and time of a new task: each in its own column, next to the list (a list of habits: its days across both) */
+.ntaskrow > .nwhen { display: contents; } .ntaskrow > .nwhen.hab { display: block; grid-column: span 2; }
 .nform { min-height: 12rem; } .nname { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .9rem; align-items: end; }
 .ntpls { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .25rem; } .ntplinfo { margin-top: .5rem; }
 @media (max-width: 760px) { .nkinds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -353,9 +359,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .hstreak { display: grid; justify-items: end; line-height: 1.2; } .hstreak small { font-size: .7rem; color: var(--sav-color-text-muted); } .hhead .hstreak small { font-weight: 600; }
 .hfire { display: inline-flex; align-items: center; gap: .2rem; font-weight: 700; color: #c2630a; } .hfire sav-icon { font-size: 1rem; }
 .hchips { display: flex; flex-wrap: wrap; gap: .45rem; padding: .2rem .5rem .4rem; }
-.hchip { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .8rem .4rem .6rem; border-radius: 99px; border: 1px solid var(--sav-color-border); background: var(--sav-color-surface); color: inherit; font: inherit; font-size: .88rem; cursor: pointer; }
-.hchip:hover { border-color: var(--sav-color-primary); } .hchip.on { background: var(--ok-bg); border-color: transparent; color: var(--ok); } .hchip.on span { text-decoration: line-through; }
-.hchip small { display: inline-flex; align-items: center; gap: .1rem; color: #c2630a; font-weight: 700; }
+.hchip span { text-align: start; } .hchip[selected] span { text-decoration: line-through; } .hchip small { display: inline-flex; align-items: center; gap: .1rem; margin-left: .3rem; color: #c2630a; font-weight: 700; }
 .hdays { display: flex; gap: .3rem; flex-wrap: wrap; } .hdaybtn { width: 2.3rem; height: 2.3rem; border-radius: 50%; border: 1px solid var(--sav-color-border); background: var(--sav-color-surface); color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-transform: uppercase; }
 .hdaybtn.on { background: var(--sav-color-primary); border-color: var(--sav-color-primary); color: var(--sav-color-on-primary); }
 .hstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; } .hstats > div { display: grid; padding: .6rem .7rem; border-radius: 12px; background: var(--sav-color-surface-2); } .hstats b { font-size: 1.3rem; letter-spacing: -.02em; } .hstats small { font-size: .74rem; color: var(--sav-color-text-muted); }
@@ -373,6 +377,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 
 /* ------------------------------------------------------------------ one task (drawer) */
 .tdet .dbody { padding-bottom: .4rem; }
+/* the heads of the sections of a task (When, Subtasks, Time tracked, With SavOffice) as big as the labels of its fields */
+.tdet sav-label { --sav-label-size: var(--sav-font-size-sm); }
 @media (min-width: 760px) { .tdet .dbody { grid-template-columns: minmax(0, 1fr); } }
 .dbody { display: grid; gap: 1rem; }
 .dhead { display: flex; align-items: flex-start; gap: .4rem; } .dtitle { flex: 1; } .dtitle::part(textarea), .dtitle::part(input) { font-size: 1.12rem; font-weight: 600; }
@@ -380,8 +386,8 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .prio { display: block; }
 .cl { display: grid; gap: .1rem; } .cl sav-progress-bar { margin-bottom: .35rem; }
 .clrow { display: flex; align-items: center; gap: .45rem; padding: .1rem 0; } .clrow.done .clt { text-decoration: line-through; color: var(--sav-color-text-muted); }
-.clt, .cladd { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid transparent; background: none; color: inherit; font: inherit; font-size: .92rem; padding: .3rem .1rem; outline: none; }
-.clt:focus, .cladd:focus { border-bottom-color: var(--sav-color-primary); } .cladd { border-bottom-color: var(--sav-color-border); margin-top: .2rem; } .cladd::placeholder { color: var(--sav-color-text-muted); }
+.clt { flex: 1; min-width: 0; border: 0; border-bottom: 1px solid transparent; background: none; color: inherit; font: inherit; font-size: .92rem; padding: .3rem .1rem; outline: none; }
+.clt:focus { border-bottom-color: var(--sav-color-primary); } .cladd { margin-top: .2rem; }
 .dlinks { display: grid; gap: .55rem; } .dlinks:empty { display: none; }
 .app-card { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: .3rem .7rem; align-items: center; padding: .7rem .8rem; border-radius: 14px; border: 1px solid var(--sav-color-border); background: var(--grid-2); }
 .app-card > div:nth-child(2) { display: grid; min-width: 0; } .app-card img { border-radius: 7px; } .app-card .prow { grid-column: 2; margin-top: .2rem; }
@@ -392,7 +398,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .icb.on { border-color: var(--sav-color-primary); box-shadow: 0 0 0 2px var(--sav-color-primary); color: var(--sav-color-primary); }
 .cf { display: grid; justify-items: start; } .cbtn { --c: transparent; } .cbtn::part(base) { background: var(--c); min-width: 2.4rem; } .cpop { display: grid; gap: .6rem; }
 .keys { display: grid; gap: .4rem; } .krow { display: flex; justify-content: space-between; align-items: center; padding: .25rem 0; border-bottom: 1px solid var(--sav-color-border); } .krow kbd { font-size: .82rem; padding: .1rem .45rem; border: 1px solid var(--sav-color-border); border-radius: 6px; }
-.shared { margin: .9rem 1.2rem 0; }
+/* the note of the shared account: across the top of its card, as in SavSplits and SavContacts */
 
 /* what's new and the version */
 .credit .vlink { font-variant-numeric: tabular-nums; text-decoration: none; padding: .05rem .5rem; border-radius: 99px; border: 1px solid var(--sav-color-border); } .credit .vlink:hover { border-color: currentColor; }

@@ -155,7 +155,8 @@ export function newDialog(ctx, init = {}) {
 
   // a list: name, colour, a ready-made start
   const name = h('sav-input', { label: t('name'), maxlength: 120, placeholder: t('list_ph') });
-  const col = colorPop(t('color'), color, (v) => { if (v) color = v; }, { list: LIST_COLORS });
+  // as tall as the field of the name next to it, so «Colour» sits level with «Name»
+  const col = colorPop(t('color'), color, (v) => { if (v) color = v; }, { list: LIST_COLORS, trigger: h('sav-button.cbtn', { size: 'md', appearance: 'outline', variant: 'neutral', label: t('color') }) });
   const tplBox = h('div.ntpls');
   const listForm = h('div.form', h('div.nname', name, h('div.cf', h('span.flabel', t('color')), col)), h('div', h('span.flabel', t('start_with')), tplBox));
 

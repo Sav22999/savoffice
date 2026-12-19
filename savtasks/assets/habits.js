@@ -95,6 +95,7 @@ export function habitsToday(ctx) {
   const list = S.tasks.filter((x) => lists.has(x.list) && !x.done && asks(x, k));
   if (!list.length) return null;
   return h('section.tgroup', h('h2.ghead', icon('flame'), ' ', t('h_today'), h('small', `${list.filter((x) => isDone(x, k)).length}/${list.length}`)),
-    h('div.hchips', list.map((x) => { const on = isDone(x, k), s = streaks(x); return h('button.hchip' + (on ? '.on' : ''), { type: 'button', 'aria-pressed': String(on), onclick: () => mark(x, k, ctx) }, icon(on ? 'circle-check' : 'circle'), h('span', x.title), s.cur ? h('small', icon('flame'), String(s.cur)) : null); })));
+    // a chip of SavComponents for each habit: chosen (its tick, in green) once done today
+    h('div.hchips', list.map((x) => { const on = isDone(x, k), s = streaks(x); return h('sav-chip.hchip', { size: 'md', selected: on || null, variant: on ? 'success' : null, 'aria-pressed': String(on), onclick: () => mark(x, k, ctx) }, icon('circle', { slot: 'prefix' }), h('span', x.title), s.cur ? h('small', icon('flame'), String(s.cur)) : null); })));
 }
 export { btn, getLang, put };

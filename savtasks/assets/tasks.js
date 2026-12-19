@@ -8,7 +8,7 @@
  * (track.js): the time tracked, whose timer is always in the bar while it runs.
  */
 import { btn, confirm, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, mobile, put, segmented, toast, K } from './ui.js';
-import { getLang, t, when } from './i18n.js';
+import { getLang, has, t, when } from './i18n.js';
 import { S, api, drop as forget, inbox, keep, listById, loadAll, taskById } from './store.js';
 import { brand, commands, go, homeDefs, prefs, setPrefs, userMenu } from './account.js';
 import { addDays, clock, dayLabel, daysBetween, longDay, relDay, todayKey } from './time.js';
@@ -77,6 +77,8 @@ function viewData(view, arg) {
   }
   return viewData('today');
 }
+/** «1 task», «3 tasks»: the key with 1 at its end is the one for a single thing. */
+const count = (k, n) => t(n === 1 && has(k + '1') ? k + '1' : k, { n });
 const schDay = (i) => i.due || (i.start ? new Intl.DateTimeFormat('en-CA', { timeZone: tz() }).format(new Date(i.start)) : null);
 
 // ------------------------------------------------------------------ the screen
@@ -228,9 +230,9 @@ function drawMain(main, sc) {
   const l = d.list;
   driveList(l);
   if (d.timeView) return timeView(main, ctx);
-  const head = h('div.vhead', { style: `--c:${d.color || '#0b7a87'}` },
+  const head = h('div.vhead', { style: `--c:${d.color || 'var(--sav-color-primary)'}` },
     h('span.vicon', icon(d.icon || 'list-checks')),
-    h('div.vtitle', h('h1', d.title), h('small.muted', d.sub || (l ? t(l.view === 'habits' ? 'n_habits' : 'n_open', { n: liveTasks().filter((x) => x.list === l.id && !x.done).length }) : d.count !== undefined ? t(d.schedulesView ? 'n_items' : 'n_tasks', { n: d.count }) : ''))),
+    h('div.vtitle', h('h1', d.title), h('small.muted', d.sub || (l ? count(l.view === 'habits' ? 'n_habits' : 'n_open', liveTasks().filter((x) => x.list === l.id && !x.done).length) : d.count !== undefined ? count(d.schedulesView ? 'n_items' : 'n_tasks', d.count) : ''))),
     h('div.spacer'),
     // the type of a list (list, table, kanban, Gantt, matrix, habits) is chosen once in "New" and never changes: no switch
     l && l.view === 'list' && !asTable(l) ? sortMenu(l, sc) : null,

@@ -69,7 +69,8 @@ function addCard(l, c, ctx) {
       try { const r = await api('tasks.task.save', { title: v, list: l.id, col: c.id, end: true, tz: tz() }); keep(r.task); ctx.redraw(); requestAnimationFrame(() => document.querySelector(`.bcol[data-col="${c.id}"] .badd sav-button`)?.click()); } catch (e) { fail(e); i.disabled = false; }
     };
     i.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } if (e.key === 'Escape') closed(); });
-    put(box, i, h('div.prow', btn(t('add'), { size: 'sm', variant: 'primary', appearance: 'solid', onclick: go }), btn(t('cancel'), { size: 'sm', appearance: 'ghost', onclick: closed })));
+    // soft: the one solid button of the screen is «New» of the side
+    put(box, i, h('div.prow', btn(t('add'), { size: 'sm', variant: 'primary', appearance: 'soft', onclick: go }), btn(t('cancel'), { size: 'sm', appearance: 'ghost', onclick: closed })));
     requestAnimationFrame(() => i.focus());
   };
   closed();

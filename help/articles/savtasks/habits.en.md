@@ -36,7 +36,7 @@ On the right there is the **Streak** with [[icon:flame]] and the percentage of t
 
 ## In the Today view
 
-The habits that ask for today show in **Today** too, under **Habits of today**: press one to tick it from there.
+The habits that ask for today show in **Today** too, under **Habits of today**: press one to tick it from there (it turns green with a tick); press it again to take the tick away.
 
 ## The details of a habit
 

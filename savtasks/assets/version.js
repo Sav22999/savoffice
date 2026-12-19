@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.27';
+export const VERSION = '1.4.28';
 
 export const CHANGES = [
+  {
+    v: '1.4.28', date: '2026-12-19', items: [
+      ['The side menu no longer slides under the list when a list has a long name; Due and Time side by side in New; labels, buttons and habit chips as in the rest of SavOffice; 1 task instead of 1 tasks; no more Back to the home buttons: the logo takes you there', 'Il menu laterale non scivola più sotto la lista quando una lista ha un nome lungo; Scadenza e Ora affiancate in Nuovo; etichette, pulsanti e abitudini come nel resto di SavOffice; 1 elemento invece di 1 elementi; niente più pulsanti Torna alla home: ci porta il logo'],
+    ],
+  },
   {
     v: '1.4.27', date: '2026-12-19', items: [
       ['Buttons and messages use the same words as the rest of SavOffice («Unstar»…)', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Preferiti», «Aggiungi ai preferiti», «Togli dai preferiti»…)'],

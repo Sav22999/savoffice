@@ -194,7 +194,8 @@ export function openTask(id, ctx, init = {}) {
     const n = x.checklist.filter((c) => c.d).length;
     put(clBox, x.checklist.length ? h('sav-progress-bar', { value: Math.round((n / x.checklist.length) * 100), size: 'sm', 'aria-label': `${n}/${x.checklist.length}` }) : null, rows);
   };
-  const addCl = stop(h('input.cladd', { placeholder: t('add_subtask'), maxlength: 200, 'aria-label': t('add_subtask') }));
+  // the field of SavComponents, as the quick add of the screen (each subtask written stays a line of text, edited in place)
+  const addCl = stop(h('sav-input.cladd', { placeholder: t('add_subtask'), maxlength: 200, 'aria-label': t('add_subtask'), size: 'sm' }, icon('plus', { slot: 'prefix' })));
   addCl.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const v = addCl.value.trim(); if (!v) return; x.checklist.push({ t: v, d: false }); addCl.value = ''; save({ checklist: x.checklist }); paintCl(); addCl.focus(); });
 
   // notes
