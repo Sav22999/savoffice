@@ -16,16 +16,18 @@ import { commands, go } from './account.js';
 import { kindIcon, who } from './shell.js';
 import { attList, attachBox, comments, meta, postDialog, stateItems } from './post.js';
 
-import { classSpace, fmtNum, stateBadge } from './klass.js';
+import { classSpace, fmtNum, plainItems, stateBadge } from './klass.js';
 
 export async function workScreen(root, pid, sid) {
   const r = await api('cls.work', null, { pid });
   const c = r.class, p = r.post, teacher = c.role === 'teacher', ro = !!c.archived;
   const k = await api('cls.get', null, { cid: c.cid }); // the class around it: the classwork on the left, the bar
   const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
+  // the menu of the assignment (teachers), also in the search of actions (⌘J)
+  const workItems = [['pencil', t('edit'), () => postDialog(c, 'work', p, k.topics || [], reload)], ...stateItems(p, reload), '-', ['trash-2', t('delete'), async () => { if (!(await confirm(t('del_post_q'), t('del_work_t'), t('delete')))) return; await api('cls.post.delete', { pid }); go('#/c/' + c.cid + '/work'); }, { danger: true }]];
   const info = h('div.winfo',
     h('div.whead', h('span.pic.work', kindIcon('work', p.wtype)), h('div.ptx', h('h1', p.title), meta(p)), h('span.spacer'),
-      teacher && !ro ? dropBtn('more-vertical', t('more'), [['pencil', t('edit'), () => postDialog(c, 'work', p, [], reload)], ...stateItems(p, reload), '-', ['trash-2', t('delete'), async () => { if (!(await confirm(t('del_post_q'), t('del_work_t'), t('delete')))) return; await api('cls.post.delete', { pid }); go('#/c/' + c.cid + '/work'); }, { danger: true }]], { placement: 'bottom-end', caret: false }) : null),
+      teacher && !ro ? dropBtn('more-vertical', t('more'), workItems, { placement: 'bottom-end', caret: false }) : null),
     // for a teacher: the assignment not shown to the students yet, or closed
     teacher && p.state === 'scheduled' ? h('sav-alert.wnote', { variant: 'warning' }, t('scheduled_note', { when: p.opens ? moment(p.opens) : '—' })) : null,
     p.state === 'closed' ? h('sav-alert.wnote', { variant: 'neutral' }, t(teacher ? (p.afterClose === 'hidden' ? 'closed_note_hidden' : 'closed_note_t') : 'closed_note_s')) : null,
@@ -35,13 +37,14 @@ export async function workScreen(root, pid, sid) {
   let side;
   if (!teacher) side = mine(r, ro, reload);
   else side = review(r, sid, ro);
-  const { sp } = classSpace(root, k, { view: null, current: pid });
+  const { sp, commandGroups } = classSpace(root, k, { view: null, current: pid });
   put(sp.center, h('div.wgrid', { class: teacher ? 'teach' : '' }, info, side));
   document.title = p.title + ' – SavClasses';
   // a student chosen: their work in view (on narrow screens it is below the list)
   if (sid) requestAnimationFrame(() => document.querySelector('.grader')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   else if (!teacher) requestAnimationFrame(() => { const d = sp.frame.querySelector('.desk'); if (d) d.scrollTop = 0; });
-  commands();
+  // the search of actions (⌘J): the assignment (teachers), then what the class can do
+  commands(teacher && !ro ? [p.title, plainItems(workItems)] : null, ...commandGroups());
   return null;
 }
 

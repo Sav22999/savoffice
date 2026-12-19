@@ -1,7 +1,13 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.1';
+export const VERSION = '0.5.2';
 
 export const CHANGES = [
+  {
+    v: '0.5.2', date: '2026-12-19', items: [
+      ['Every class has its ⋮ menu on its card (also with a right click or a long press): open it or its classwork, people and grades, copy the code or the invite link, edit, save as .savcla, archive or restore, leave or delete', 'Ogni classe ha il suo menu ⋮ sulla scheda (anche con clic destro o pressione lunga): aprila o apri lavori del corso, persone e voti, copia il codice o il link d’invito, modifica, salva come .savcla, archivia o ripristina, abbandona o elimina'],
+      ['⌘J / Ctrl+J: create or join a class, open a .savcla file, search the classes; in a class, what can be created, its sections, the invitations and its settings; in an assignment, its actions', '⌘J / Ctrl+J: crea o entra in una classe, apri un file .savcla, cerca nelle classi; in una classe, ciò che si può creare, le sue sezioni, gli inviti e le sue impostazioni; in un compito, le sue azioni'],
+    ],
+  },
   {
     v: '0.5.1', date: '2026-12-19', items: [
       ['New colour: chalkboard green instead of brown, so SavClasses no longer looks like SavTasks (icon, the colours of the app in light and dark mode, the bar in dark mode, emails, privacy notice and terms)', 'Nuovo colore: verde lavagna invece del marrone, così SavClasses non si confonde più con SavTasks (icona, colori dell’app in modalità chiara e scura, barra in modalità scura, email, informativa e termini)'],

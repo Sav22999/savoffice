@@ -75,7 +75,7 @@ export async function signOut() {
  */
 export function commands(...groups) {
   const item = ([ic, label, to, shortcut, description]) => ({ icon: ic, label, shortcut, description, run: typeof to === 'function' ? to : () => { location.hash = to; } });
-  const pages = S.user ? [['school', t('nav_classes'), '#/'], ['list-checks', t('nav_todo'), '#/todo'], ...S.classes.filter((c) => !c.archived).map((c) => ['users', c.name, '#/c/' + c.cid, null, c.section]), ['settings', t('settings'), '#/settings'], ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
+  const pages = S.user ? [['school', t('nav_classes'), '#/'], ['list-checks', t('nav_todo'), '#/todo', K('Alt+T')], ...S.classes.filter((c) => !c.archived).map((c) => ['users', c.name, '#/c/' + c.cid, null, c.section]), ['settings', t('settings'), '#/settings'], ['sparkles', t('changelog'), '#/changelog'], ['log-out', t('sign_out'), () => signOut()]]
     : [['', t('sign_in'), '#/signin'], ['', t('sign_up'), '#/signup'], ['sparkles', t('changelog'), '#/changelog']];
   window.SavOffice?.commands([...groups.filter(Boolean).map(([label, list]) => ({ label, items: list.filter(Boolean).map(item) })), { label: 'SavClasses', items: pages.map(item) }]);
 }

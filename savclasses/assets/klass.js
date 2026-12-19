@@ -36,7 +36,7 @@ export async function classScreen(root, cid, tab) {
   const c = r.class, teacher = c.role === 'teacher', ro = !!c.archived;
   const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
   // the space of the class: its bar, the classwork on the left, the rail of the sections (a section chosen is shown here)
-  const { sp, write, inviteDialog, joinUrl, teachers, students } = classSpace(root, r, { view: ['stream', 'work', 'people', 'grades'].includes(tab) ? tab : 'stream',
+  const { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups } = classSpace(root, r, { view: ['stream', 'work', 'people', 'grades'].includes(tab) ? tab : 'stream',
     onView: (k) => { history.replaceState(null, '', `#/c/${cid}` + (k === 'stream' ? '' : '/' + k)); show(k); } });
 
   // ---------------------------------------------------------------- stream
@@ -143,7 +143,7 @@ export async function classScreen(root, cid, tab) {
   };
   show(tab);
   document.title = c.name + ' – SavClasses';
-  commands(teacher && !ro ? [c.name, [['megaphone', t('new_ann'), () => write('post')], ['clipboard-list', t('new_work'), () => write('work')], ['file-pen-line', t('new_wt_test'), () => write('work', null, 'test')], ['notebook-pen', t('new_wt_exercise'), () => write('work', null, 'exercise')], ['book-open', t('new_mat'), () => write('material')], ['table', t('nav_grades'), `#/c/${cid}/grades`]]] : null);
+  commands(...commandGroups()); // the search of actions (⌘J): create, the sections, invite, the menu of the class
   return null;
 }
 
@@ -159,7 +159,8 @@ export function classSpace(root, r, o = {}) {
   const joinUrl = (code = c.code) => new URL('#/join/' + code, location.href.split('#')[0]).href;
   const teachers = r.people.filter((p) => p.role === 'teacher').sort((a, b) => (b.id === c.ownerId) - (a.id === c.ownerId)), // the owner first
      students = r.people.filter((p) => p.role === 'student');
-  const classMenu = dropBtn('more-vertical', t('class_settings'), () => [
+  // the menu of the class (also in the search of actions, ⌘J)
+  const menuItems = () => [
     teacher && !ro ? ['pencil', t('edit_class'), () => classDialog(c)] : null,
     // the parent-teacher interviews: a sheet of slots of SavSchedules (its model), with the name of the class
     teacher && !ro ? ['calendar-clock', t('class_interviews'), () => window.open(new URL('../savschedules/#/new/interviews?' + new URLSearchParams({ title: t('interviews_title', { c: [c.name, c.section].filter(Boolean).join(' – ') }), descr: t('interviews_descr') }), location.href).href, '_blank', 'noopener')] : null,
@@ -171,7 +172,8 @@ export function classSpace(root, r, o = {}) {
     !c.mine || teachers.length > 1 ? ['log-out', t('leave_class'), async () => { if (!(await confirm(t('leave_q'), t(c.mine ? 'leave_owner_t' : 'leave_t'), t('leave_class')))) return; await api('cls.leave', { cid }); await loadHome(); go('#/'); }, { danger: true }] : null,
     c.mine ? '-' : null,
     c.mine ? ['trash-2', t('delete_class'), () => deleteClass(c), { danger: true }] : null,
-  ].filter((x, k, a) => !(x === '-' && (!a[k - 1] || a[k - 1] === '-'))), { placement: 'bottom-end', appearance: 'ghost', caret: false });
+  ].filter((x, k, a) => !(x === '-' && (!a[k - 1] || a[k - 1] === '-')));
+  const classMenu = dropBtn('more-vertical', t('class_settings'), menuItems, { placement: 'bottom-end', appearance: 'ghost', caret: false });
   const create = teacher && !ro ? dropBtn('plus', t('create'), [...WORK_TYPES.map((w) => [WTYPE_ICON[w], t('wt_' + w), () => write('work', null, w)]), '-', ['megaphone', t('new_ann'), () => write('post')], ['book-open', t('material'), () => write('material')]], { text: true, appearance: 'solid', variant: 'primary', size: 'md', class: 'tcreate' }) : null;
   // Invite: as Share in the editors, a tinted button that opens its panel (the codes, the links, by email)
   const inviteBtn = teacher && !ro ? h('sav-button.tshare', { icon: 'user-plus', label: t('invite_short'), title: t('invite_short'), appearance: 'soft', variant: 'primary', onclick: () => sp.openPanel('invite') }, h('span.lbl', t('invite_short'))) : null;
@@ -203,8 +205,32 @@ export function classSpace(root, r, o = {}) {
   const sp = space(root, r, { ...o, actions: [inviteBtn, create, saveBtn, classMenu],
     panels: teacher && !ro ? { invite: [t('invite_short'), 'user-plus', invitePanel] } : null,
     create: teacher && !ro ? () => write('work') : null });
-  return { sp, write, inviteDialog, joinUrl, teachers, students };
+
+  /**
+   * What the class can do, for the search of actions (⌘J) on every page of the class: create (teachers), its sections
+   * (in place through o.onView, else by their address), invite (teachers), then its menu. Groups for commands().
+   */
+  const commandGroups = () => {
+    const pick = (k) => () => (o.onView ? o.onView(k) : go(`#/c/${cid}` + (k === 'stream' ? '' : '/' + k)));
+    return [
+      teacher && !ro ? [t('create'), [...WORK_TYPES.map((w) => [WTYPE_ICON[w], t(w === 'assignment' ? 'new_work' : 'new_wt_' + w), () => write('work', null, w)]), ['megaphone', t('new_ann'), () => write('post')], ['book-open', t('new_mat'), () => write('material')]]] : null,
+      [c.name, [['megaphone', t('nav_stream'), pick('stream')], ['clipboard-list', t('nav_work'), pick('work')], ['users', t('nav_people'), pick('people')], teacher ? ['table', t('nav_grades'), pick('grades')] : null]],
+      teacher && !ro ? [t('invite_short'), [
+        ['user-plus', t('invite_short'), () => { if (!sp.frame.querySelector('.ipanel')) sp.openPanel('invite'); }],
+        c.joining ? ['copy', t('copy_code'), () => copyText(c.code)] : null,
+        c.joining ? ['link', t('copy_link'), () => copyText(joinUrl(), t('link_copied'))] : null,
+        ['link', t('copy_tlink'), () => copyText(joinUrl(c.tcode), t('link_copied'))],
+        ['mail', t('invite_by_email'), () => inviteDialog('student')],
+        ['graduation-cap', t('invite_teachers'), () => inviteDialog('teacher')],
+      ]] : null,
+      ((l) => (l.length ? [t('class_settings'), l] : null))(plainItems(menuItems())),
+    ];
+  };
+  return { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups };
 }
+
+/** The items of a menu ([icon, label, run, options] | '-') as commands of ⌘J: no separators nor options, errors shown. */
+export const plainItems = (list) => list.filter(Array.isArray).map(([ic, label, run]) => [ic, label, () => { const x = run(); if (x?.catch) x.catch(fail); }]);
 
 async function deletePost(p, after) {
   if (!(await confirm(t('del_post_q'), t(p.kind === 'work' ? 'del_work_t' : 'del_post_t'), t('delete')))) return;
@@ -213,8 +239,8 @@ async function deletePost(p, after) {
   after();
 }
 
-/** Deleting a class asks for its name, as it takes everything with it. */
-function deleteClass(c) {
+/** Deleting a class asks for its name, as it takes everything with it (also from the menu of its card, home.js). */
+export function deleteClass(c) {
   const name = h('sav-input', { label: t('type_name', { name: c.name }), autocomplete: 'off' });
   import('./ui.js').then(({ dialog }) => dialog({ title: t('delete_class'), width: '28rem', body: h('div.form', h('p', t('delete_class_t')), name),
     actions: [{ label: t('cancel') }, { label: t('delete_forever'), danger: true, run: async () => { if (name.value.trim() !== c.name.trim()) throw Object.assign(new Error(), { code: 'name_mismatch' }); await api('cls.delete', { cid: c.cid }); await loadHome(); go('#/'); toast(t('deleted'), 'success'); } }] }));

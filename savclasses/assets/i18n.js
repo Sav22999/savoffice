@@ -321,6 +321,8 @@ const T = {
   your_data_t: ['Download or delete what SavClasses keeps about you.', 'Scarica o elimina ciò che SavClasses conserva di te.'],
   delete_classes_warn: ['The classes you own go to their other teachers; one with no other teacher is deleted, also for its students. Your files stay in your SavDrive until you delete it.', 'Le classi di cui sei proprietario passano agli altri insegnanti; una senza altri insegnanti viene eliminata, anche per i suoi studenti. I tuoi file restano nel tuo SavDrive finché non lo elimini.'],
   not_ready: ['Not ready yet', 'Non ancora pronto'],
+  // the menu of a class card, and the search of actions (⌘J)
+  open: ['Open', 'Apri'], copy_tlink: ['Copy the invite link for teachers', 'Copia il link d’invito per gli insegnanti'],
   // errors
   err_not_found: ['It is not here, or you are not in this class.', 'Non c’è, oppure non fai parte di questa classe.'],
   err_archived: ['The class is archived: it can only be read.', 'La classe è archiviata: si può solo leggere.'],
