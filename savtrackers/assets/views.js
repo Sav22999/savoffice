@@ -30,6 +30,8 @@ function coverBox(tracker, it, ctx, cls = 'ccover') {
   return h('div.' + cls, { style: `--c:${tracker.color}` }, it.cover ? h('img', { src: ctx.photo(it.cover, true), alt: '', loading: 'lazy', decoding: 'async' }) : icon(tracker.icon || 'list'));
 }
 const cardFields = (tracker) => tracker.fields.filter((f) => f.card);
+/** An item of a view with its right click (a long press): the menu the tracker gives for it (SavOffice.context, el.soMenu). */
+const withMenu = (el, it, ctx) => { if (ctx.menu) el.soMenu = () => ctx.menu(it); return el; };
 /** The favourite button of SavComponents, as on the cards of the home: the star fills when it is on. */
 function starBtn(it, ctx) {
   if (!ctx.own) return null;
@@ -42,7 +44,7 @@ export function gridView(tracker, items, ctx) {
   if (!items.length) return null;
   return h('div.cgrid', items.map((it) => {
     const s = starBtn(it, ctx);
-    return h('a.icard', { href: ctx.href(it), 'data-id': it.id }, coverBox(tracker, it, ctx), h('div.cinfo', h('div', h('b', it.title || t('untitled')), h('div.cchips', cardFields(tracker).map((f) => chipOf(f, it.data?.[f.k])).filter(Boolean))), s));
+    return withMenu(h('a.icard', { href: ctx.href(it), 'data-id': it.id }, coverBox(tracker, it, ctx), h('div.cinfo', h('div', h('b', it.title || t('untitled')), h('div.cchips', cardFields(tracker).map((f) => chipOf(f, it.data?.[f.k])).filter(Boolean))), s)), it, ctx);
   }));
 }
 
@@ -50,8 +52,8 @@ export function listView(tracker, items, ctx) {
   if (!items.length) return null;
   const cols = cardFields(tracker).slice(0, 5);
   return h('div.ltable', { role: 'table' }, h('div.lrow.lhead', { role: 'row' }, h('span', t('title')), cols.map((f) => h('span', f.label))),
-    items.map((it) => h('a.lrow', { href: ctx.href(it), role: 'row' }, h('span.ltitle', it.cover ? h('img', { src: ctx.photo(it.cover, true), alt: '' }) : h('i.ldot', { style: `--c:${tracker.color}` }, icon(tracker.icon || 'list')), h('b', it.title || t('untitled')), it.starred ? icon('star', { class: 'lstar' }) : null),
-      cols.map((f) => h('span', chipOf(f, it.data?.[f.k]) || h('span.muted', '—'))))));
+    items.map((it) => withMenu(h('a.lrow', { href: ctx.href(it), role: 'row' }, h('span.ltitle', it.cover ? h('img', { src: ctx.photo(it.cover, true), alt: '' }) : h('i.ldot', { style: `--c:${tracker.color}` }, icon(tracker.icon || 'list')), h('b', it.title || t('untitled')), it.starred ? icon('star', { class: 'lstar' }) : null),
+      cols.map((f) => h('span', chipOf(f, it.data?.[f.k]) || h('span.muted', '—')))), it, ctx)));
 }
 
 export function timelineView(tracker, items, ctx) {
@@ -61,12 +63,12 @@ export function timelineView(tracker, items, ctx) {
   for (const [d, it] of dated) { const y = d.slice(0, 4), m = d.slice(0, 7); if (!years.has(y)) years.set(y, new Map()); const ym = years.get(y); if (!ym.has(m)) ym.set(m, []); ym.get(m).push([d, it]); }
   const monthName = (m) => new Date(m + '-15T12:00:00').toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB', { month: 'long' });
   const periodF = tracker.fields.find((f) => f.type === 'period');
-  const row = (d, it) => h('a.trow', { href: ctx.href(it) }, h('span.tday', h('b', String(+d.slice(8, 10))), h('small', dayText(d, { short: true, noYear: true }).replace(/^\d+\s*/, ''))),
+  const row = (d, it) => withMenu(h('a.trow', { href: ctx.href(it) }, h('span.tday', h('b', String(+d.slice(8, 10))), h('small', dayText(d, { short: true, noYear: true }).replace(/^\d+\s*/, ''))),
     it.cover ? h('img.tthumb', { src: ctx.photo(it.cover, true), alt: '' }) : h('i.tthumb', { style: `--c:${tracker.color}` }, icon(tracker.icon || 'list')),
-    h('div.grow', h('b', it.title || t('untitled')), h('div.cchips', periodF && it.data?.[periodF.k]?.e ? h('span.cmeta', periodText(it.data[periodF.k], true)) : null, cardFields(tracker).filter((f) => f.type !== 'period' && f.type !== 'date').map((f) => chipOf(f, it.data?.[f.k])).filter(Boolean))));
+    h('div.grow', h('b', it.title || t('untitled')), h('div.cchips', periodF && it.data?.[periodF.k]?.e ? h('span.cmeta', periodText(it.data[periodF.k], true)) : null, cardFields(tracker).filter((f) => f.type !== 'period' && f.type !== 'date').map((f) => chipOf(f, it.data?.[f.k])).filter(Boolean)))), it, ctx);
   return h('div.tline', [...years.entries()].map(([y, months]) => h('section.tyear', h('h2', y, h('small.muted', ' · ' + [...months.values()].reduce((a, l) => a + l.length, 0))),
     [...months.entries()].map(([m, list]) => h('div.tmonth', h('h3', monthName(m)), list.map(([d, it]) => row(d, it)))))),
-  none.length ? h('section.tyear', h('h2', t('no_date')), h('div.tmonth', none.map((it) => h('a.trow', { href: ctx.href(it) }, h('span.tday', '—'), h('div.grow', h('b', it.title || t('untitled'))))))) : null);
+  none.length ? h('section.tyear', h('h2', t('no_date')), h('div.tmonth', none.map((it) => withMenu(h('a.trow', { href: ctx.href(it) }, h('span.tday', '—'), h('div.grow', h('b', it.title || t('untitled')))), it, ctx)))) : null);
 }
 
 export function mapView(tracker, items, ctx) {

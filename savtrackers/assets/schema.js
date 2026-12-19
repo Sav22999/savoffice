@@ -3,7 +3,7 @@
  * ordered by, and its fields (add, change, move, remove; a section with fields of its own).
  * The type of a field never changes once made (its values would mean something else): a new field takes its place.
  */
-import { btn, colorPop, confirm, dialog, h, icon, iconBtn, put, select, tile, toast, toggle } from './ui.js';
+import { btn, colorPop, confirm, dialog, drop, h, icon, iconBtn, put, select, tile, toast, toggle } from './ui.js';
 import { t } from './i18n.js';
 import { BASE_TYPES, SPECIAL_TYPES, TYPE_ICON, newKey } from './fields.js';
 import { viewsOf } from './views.js';
@@ -85,21 +85,36 @@ export function trackerForms(tr, later, o = {}) {
       dates.length ? select(t('date_field'), [['', t('date_auto')], ...dates.map((f) => [f.k, f.label])], tr.settings.date || '', (v) => { tr.settings.date = v; later(); }) : null);
   };
   const list = h('div.flist');
-  const fieldRow = (f, arr, i) => {
-    const row = h('div.frow', h('span.fico', icon(TYPE_ICON[f.type])), h('div.grow', h('b', f.label), h('small.muted', typeName(f.type) + (f.card ? ' · ' + t('on_cards') : '') + (f.type === 'choice' ? ` · ${f.opts.options?.length || 0} ${t('options').toLowerCase()}` : ''))),
-      iconBtn('pencil', t('edit'), () => editFieldDialog(f, () => { changed(); drawList(); })),
-      i ? iconBtn('arrow-up', t('move_up'), () => { [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]]; changed(); drawList(); }) : null,
-      i < arr.length - 1 ? iconBtn('arrow-down', t('move_down'), () => { [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]]; changed(); drawList(); }) : null,
-      iconBtn('trash-2', t('remove'), async () => { if (!(await confirm(t('field_delete'), t('field_delete_t', { n: f.label }), t('delete')))) return; arr.splice(i, 1); changed(); drawList(); drawSettings(); }));
-    if (f.type !== 'section') return row;
-    return h('div.fsec', row, h('div.fsub', (f.fields || []).map((sf, j) => fieldRow(sf, f.fields, j)), btn(t('field_add_in', { n: f.label }), { size: 'sm', appearance: 'ghost', icon: 'plus', onclick: () => addFieldDialog(true, (nf) => { if (nf) f.fields.push(nf); changed(); drawList(); drawSettings(); }) })));
+  // the list of the fields, as the reorderable lists of the other apps (SavForms, SavTasks): a grip to drag each row, a click
+  // on it to edit it, and one ⋮ with Edit, Move up, Move down and Delete (also its right click); the fields of a section
+  // under it, indented, in a list of their own
+  const editF = (f) => editFieldDialog(f, () => { changed(); drawList(); });
+  const moveF = (arr, i, d) => { [arr[i + d], arr[i]] = [arr[i], arr[i + d]]; changed(); drawList(); };
+  const delF = async (arr, i, f) => { if (!(await confirm(t('field_delete'), t('field_delete_t', { n: f.label }), t('delete')))) return; arr.splice(i, 1); changed(); drawList(); drawSettings(); };
+  const sortable = (arr, rows) => {
+    const s = h('sav-sortable.fsort', { grip: true, handle: 'grip', style: '--gap:0' }, rows);
+    s.addEventListener('sav-sort', (e) => { e.stopPropagation(); const { from, to } = e.detail; if (from === to) return; const [x] = arr.splice(from, 1); arr.splice(to, 0, x); changed(); drawList(); });
+    s.addEventListener('pointerdown', (e) => e.stopPropagation()); // a row of a section moves in its section only
+    return s;
   };
-  const drawList = () => put(list, tr.fields.length ? tr.fields.map((f, i) => fieldRow(f, tr.fields, i)) : h('p.muted', t('no_fields_t')));
+  const fieldRow = (f, arr, i) => {
+    const items = () => [['pencil', t('edit'), () => editF(f)], ['arrow-up', t('move_up'), () => moveF(arr, i, -1), { disabled: i === 0 }], ['arrow-down', t('move_down'), () => moveF(arr, i, 1), { disabled: i === arr.length - 1 }],
+      '-', ['trash', t('remove'), () => delF(arr, i, f).catch(() => {}), { danger: true }]];
+    const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), items, { placement: 'bottom-end' });
+    more.addEventListener('click', (e) => e.stopPropagation());
+    const row = h('div.frow', { role: 'button', tabindex: 0, 'aria-label': `${t('edit')}: ${f.label}`, onclick: (e) => { if (!e.target.closest('sav-dropdown')) editF(f); }, onkeydown: (e) => { if (e.key === 'Enter' && e.target === row) editF(f); } },
+      h('span.fico', icon(TYPE_ICON[f.type])), h('div.grow', h('b', f.label), h('small.muted', typeName(f.type) + (f.card ? ' · ' + t('on_cards') : '') + (f.type === 'choice' ? ` · ${f.opts.options?.length || 0} ${t('options').toLowerCase()}` : ''))), more);
+    row.soMenu = items;
+    if (f.type !== 'section') return h('div.fitem', row);
+    return h('div.fitem.fsec', row, h('div.fsub', sortable(f.fields || (f.fields = []), (f.fields || []).map((sf, j) => fieldRow(sf, f.fields, j))),
+      btn(t('field_add_in', { n: f.label }), { size: 'sm', appearance: 'ghost', icon: 'plus', onclick: () => addFieldDialog(true, (nf) => { if (nf) f.fields.push(nf); changed(); drawList(); drawSettings(); }) })));
+  };
+  const drawList = () => put(list, tr.fields.length ? sortable(tr.fields, tr.fields.map((f, i) => fieldRow(f, tr.fields, i))) : h('p.muted', t('no_fields_t')));
   const addField = () => addFieldDialog(false, (nf) => { if (nf) tr.fields.push(nf); changed(); drawList(); drawSettings(); });
   drawList();
   drawSettings();
   return {
-    fields: () => h('div.fpanel', h('p.muted.hint', t('fields_t')), btn(t('field_add'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'solid', onclick: addField }), list),
+    fields: () => h('div.fpanel', h('p.muted.hint', t('fields_t')), btn(t('field_add'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: addField }), list),
     look: () => look, open: () => settingsBox, addField,
   };
 }

@@ -3,10 +3,20 @@ import { getLang } from './i18n.js';
 
 /**
  * user: the account (the same of SavSchedules, SavCalendar, SavTasks…) · prefs: settings of SavTrackers · trackers: the
- * trackers of the account, for the home · T: the tracker open now ({tracker, items}, as the server sends it, with `src`:
+ * trackers of the account, for the home · bin: its trackers in the trash (the Trash of the home) · T: the tracker open now ({tracker, items}, as the server sends it, with `src`:
  * how it is reached: {id} for the account, {s} for its read-only link)
  */
-export const S = { user: null, csrf: '', config: {}, prefs: {}, trackers: [], T: null, ready: false, pendingFile: null };
+export const S = { user: null, csrf: '', config: {}, prefs: {}, trackers: [], bin: [], T: null, ready: false, pendingFile: null };
+
+/** An object of values: what PHP sends as [] (json_encode of an empty array) becomes {} (an Array has .with, .at, .map…). */
+export const plain = (d) => (d && typeof d === 'object' && !Array.isArray(d) ? d : {});
+/** The values of an item as plain objects: its data, and the rows of its sections (a row with nothing in it comes as []). */
+export function fixItem(it) {
+  if (!it || typeof it !== 'object') return it;
+  it.data = plain(it.data);
+  for (const [k, v] of Object.entries(it.data)) if (Array.isArray(v) && v.some((r) => Array.isArray(r) && !r.length)) it.data[k] = v.map((r) => (Array.isArray(r) && !r.length ? {} : r));
+  return it;
+}
 
 /** The API (the network). Without one the service worker answers the reads with the last copy it kept. */
 export async function api(r, body, query = {}) {
@@ -20,12 +30,17 @@ export async function api(r, body, query = {}) {
   if (d.error === 'second_step' && window.Identity?.second) d = await window.Identity.second(d);
   if (!res.ok || (d.ok === false && d.error !== 'needs_signup')) throw Object.assign(new Error(d.error), { code: d.error || 'server', status: res.status, data: d });
   if (d.csrf) S.csrf = d.csrf;
+  // every item that comes in, whatever asked for it (a tracker, an item, a save, a read-only link)
+  if (d.item) fixItem(d.item);
+  if (Array.isArray(d.items)) d.items.forEach(fixItem);
   return d;
 }
 
 export async function loadHome() {
   const r = await api('trk.home');
-  S.trackers = r.trackers;
+  // the trackers in the trash apart: every list, count and command of the app reads S.trackers, the Trash reads S.bin
+  S.trackers = r.trackers.filter((x) => !x.deleted);
+  S.bin = r.trackers.filter((x) => x.deleted);
   S.prefs = r.prefs && !Array.isArray(r.prefs) ? r.prefs : {};
   S.ready = true;
   return S.trackers;

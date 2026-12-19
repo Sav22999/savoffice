@@ -7,8 +7,8 @@
  */
 import { btn, confirm, copyText, drop, fail, h, icon, iconBtn, mobile, put, tile, toast } from './ui.js';
 import { t } from './i18n.js';
-import { S, api, loadItem, loadTracker, photoUrl, setTracker, uploadPhoto } from './store.js';
-import { commands, go, langButton, userMenu } from './account.js';
+import { S, api, loadItem, loadTracker, photoUrl, plain, setTracker, uploadPhoto } from './store.js';
+import { commands, go, langButton, prefs, setPrefs, userMenu } from './account.js';
 import { appsButton } from './office.js';
 import { block, chipOf, dayText, durText, fieldEditor, fmtNum, isEmpty, periodText, textOf } from './fields.js';
 import { geoMap } from './map.js';
@@ -69,7 +69,7 @@ export async function itemScreen(root, src, iid, editing) {
   }
   const fields = tracker.fields;
   const base = own ? `#/t/${tracker.id}` : src.s ? `#/s/${src.s}` : '';
-  let draft = { title: item.title, data: JSON.parse(JSON.stringify(item.data || {})) }, timer = 0, saving = null, dirty = false, gone = false;
+  let draft = { title: item.title, data: JSON.parse(JSON.stringify(plain(item.data))) }, timer = 0, saving = null, dirty = false, gone = false;
   const status = h('span.status', { role: 'status' }, own ? t('saved') : '');
 
   // ---------------------------------------------------------------- saving
@@ -102,7 +102,9 @@ export async function itemScreen(root, src, iid, editing) {
   };
 
   // ---------------------------------------------------------------- the page
-  const main = h('div.imain'), desk = h('div.desk', h('article.ipaper', main));
+  // the way back to the tracker, above the page (as «← My groups» on the group page of SavSplits)
+  const backRow = base ? h('div.pback', btn(tracker.name || t('untitled'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', 'aria-label': t('back_to', { n: tracker.name || t('untitled') }), onclick: () => save().then(() => go(base)) })) : null;
+  const main = h('div.imain'), desk = h('div.desk', backRow, h('article.ipaper', main));
   const cover = () => { const p = fields.find((f) => f.type === 'photos' && f.role === 'cover' && draft.data[f.k]?.length) || fields.find((f) => f.type === 'photos' && draft.data[f.k]?.length); return p ? draft.data[p.k][0] : null; };
   function readView() {
     const c = cover(), g = geoOf(fields, draft.data, draft.title), hasMap = g.points.length || g.lines.length;
@@ -115,7 +117,7 @@ export async function itemScreen(root, src, iid, editing) {
     const blocks = fields.filter((f) => !skip.has(f.k)).map((f) => block(f, draft.data[f.k], ctx)).filter(Boolean);
     return [
       h('header.ihero', { class: c ? 'withcover' : '' }, c ? h('div.icover', { style: `background-image:url("${ctx.photo(c)}")` }) : null,
-        h('div.ihead', h('span.itk', { style: `--c:${tracker.color}` }, icon(tracker.icon || 'list'), tracker.name), h('h1', draft.title || t('untitled')), meta.length ? h('div.imeta', meta) : null, totals)),
+        h('div.ihead', backRow ? null : h('span.itk', { style: `--c:${tracker.color}` }, icon(tracker.icon || 'list'), tracker.name), h('h1', draft.title || t('untitled')), meta.length ? h('div.imeta', meta) : null, totals)),
       hasMap ? h('section.fblock.imap', geoMap({ points: g.points.map((p, i) => ({ ...p, n: g.points.length > 1 && g.points.length < 40 ? i + 1 : null })), lines: g.lines })) : null,
       blocks.length ? h('div.blocks', blocks) : h('p.muted.center.pad', own ? t('item_empty') : t('item_empty_shared')),
       h('p.muted.small.istamp', t('item_dates', { c: dayText(item.created?.slice(0, 10), { short: true }), u: dayText(item.updated?.slice(0, 10), { short: true }) })),
@@ -166,12 +168,15 @@ export async function itemScreen(root, src, iid, editing) {
     const d = dates(), pl = geoOf(fields, draft.data).points[0], firstPlace = (() => { for (const f of fields) if (f.type === 'place' && draft.data[f.k]?.[0]?.n) return draft.data[f.k][0].n; return pl?.label || ''; })();
     toInvites({ kind: fields.some((f) => f.type === 'ingredients') ? 'dinner' : 'party', title: draft.title || tracker.name, day: d ? d[0] : '', place: firstPlace, descr: `${tracker.name}: ${location.origin}${location.pathname}#/t/${tracker.id}/i/${item.id}` });
   };
+  // to the trash of the tracker, as in the other apps: Undo in the message, and 30 days to restore it from its Trash
   const del = async () => {
-    if (!(await confirm(t('item_delete'), t('item_delete_t', { n: draft.title || t('untitled') }), t('delete')))) return;
-    clearTimeout(timer); dirty = false; gone = true;
-    await api('trk.item.delete', { tracker: tracker.id, id: item.id });
-    if (S.T?.items) S.T.items = S.T.items.filter((x) => x.id !== item.id);
+    await save();
+    gone = true;
+    await api('trk.item.trash', { tracker: tracker.id, id: item.id });
+    if (S.T?.items) { S.T.items = S.T.items.filter((x) => x.id !== item.id); S.T.trash = [{ ...item, title: draft.title, deleted: new Date().toISOString() }, ...(S.T.trash || [])]; }
     go(base);
+    const undo = btn(t('undo'), { size: 'sm', appearance: 'ghost', onclick: async () => { await api('trk.item.restore', { tracker: tracker.id, id: item.id }); if (S.T?.src?.id === tracker.id) S.T = null; go(`${base}/i/${item.id}`); } });
+    toast(t('item_trashed', { n: draft.title || t('untitled') }), 'neutral', { action: undo });
   };
   const duplicate = async () => {
     await save();
@@ -196,15 +201,35 @@ export async function itemScreen(root, src, iid, editing) {
     [['read', 'book-open', t('mode_read')], ['edit', 'pencil', t('mode_edit')]].map(([v, ic, l]) => h('sav-radio', { value: v, title: l }, icon(ic), h('span.lbl', l)))) : null;
   // the favourite button of SavComponents, as on the cards of the home: the star fills when it is on
   const star = own ? h('sav-favourite-button', { icon: 'star', appearance: 'ghost', label: t('favourite'), pressed: !!item.starred }) : null;
-  star?.addEventListener('change', (e) => { item.starred = !!e.detail?.pressed; api('trk.item.star', { tracker: tracker.id, id: item.id, on: item.starred }).catch(fail); });
+  const setStar = (on) => { item.starred = on; if (star) star.pressed = on; api('trk.item.star', { tracker: tracker.id, id: item.id, on }).catch(fail); };
+  star?.addEventListener('change', (e) => setStar(!!e.detail?.pressed));
   const cookB = ctx.cook ? btn(h('span.lbl', t('cook_mode')), { icon: 'chef-hat', label: t('cook_mode'), size: 'sm', appearance: 'outline', onclick: ctx.cook }) : null;
-  const shareB = own ? btn(h('span.lbl', t('share')), { icon: 'link', label: t('share'), variant: 'primary', appearance: 'soft', onclick: share }) : null;
+  const shareB = own ? btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', onclick: share }) : null;
+  const BARS = window.SavOffice?.bars;
   const more = own ? drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => [
-    ['pencil', editing ? t('mode_read') : t('mode_edit'), () => goMode(!editing), { kbd: 'E' }], ['star', t('favourite'), () => { item.starred = !item.starred; star.pressed = item.starred; api('trk.item.star', { tracker: tracker.id, id: item.id, on: item.starred }).catch(fail); }, { check: !!item.starred }], ['link', t('share_item'), share], ['copy-plus', t('duplicate'), duplicate], ['printer', t('print'), () => print()], '-', { head: t('other_apps') },
+    ['pencil', editing ? t('mode_read') : t('mode_edit'), () => goMode(!editing), { kbd: 'E' }], ['star' + (item.starred ? '-off' : ''), t(item.starred ? 'unstar' : 'star'), () => setStar(!item.starred)], ['user-plus', t('share_item'), share], ['copy-plus', t('duplicate'), duplicate], ['printer', t('print'), () => print()], '-', { head: t('other_apps') },
     dates() ? ['calendar-plus', t('to_calendar'), calendar] : null, splits && tracker.template === 'trips' ? ['wallet', t('to_splits'), splits] : null, ['party-popper', t('to_invites'), invite], ['file-text', t('to_documents'), () => toDocuments(tracker, draft, fields, textOf, ingLine).catch(fail)], ['calendar-arrow-down', t('ics'), ics], '-',
-    ['sliders-horizontal', t('edit_fields'), () => leave(`#/t/${tracker.id}/fields`)], ['trash-2', t('item_delete'), del, { danger: true }]], { placement: 'bottom-end', label: draft.title || t('untitled') }) : null;
+    ['sliders-horizontal', t('edit_fields'), () => leave(`#/t/${tracker.id}/fields`)],
+    // ⋮ → Customise the bars: the window shared by the apps of SavOffice (as in SavForms and SavDocuments)
+    ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : []),
+    '-', ['trash', t('to_trash'), () => del().catch(fail), { danger: true }]], { placement: 'bottom-end', label: draft.title || t('untitled') }) : null;
   const account = S.user ? userMenu() : h('span.umenu', langButton(), appsButton(), btn(t('sign_in'), { appearance: 'outline', size: 'sm', onclick: () => { sessionStorage.setItem('savtrackers-next', location.hash); go('#/signin'); } }));
-  const top = h('header.etop', homeA, etitle, modeSel, h('div.spacer'), star, cookB, shareB, more, account);
+  // the title bar: the logo, the title and Read / Edit on the left, ⋮, the apps and the account on the right (always); between
+  // them the buttons each person chooses, in their order (⋮ → Customise the bars, kept with the account), as in SavForms.
+  // Kept apart from the bar of the tracker (prefs().itemBars): the two bars have different buttons
+  const T2 = own ? { star, cook: cookB, share: shareB, duplicate: iconBtn('copy-plus', t('duplicate'), () => Promise.resolve(duplicate()).catch(fail)), print: iconBtn('printer', t('print'), () => print()) } : {};
+  const TITLE_ITEMS = [['star', 'star', t('favourite')], ...(cookB ? [['cook', 'chef-hat', t('cook_mode')]] : []), ['share', 'user-plus', t('share')], ['duplicate', 'copy-plus', t('duplicate')], ['print', 'printer', t('print')]];
+  const TITLE_DEF = ['~', 'star', 'cook', 'share'];
+  const barPick = () => (BARS ? BARS.pick(prefs().itemBars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF);
+  const top = h('header.etop');
+  const layoutTitle = () => put(top, homeA, etitle, modeSel, own ? (BARS ? BARS.layout(barPick()) : TITLE_DEF).map((k) => (k === '|' ? h('span.esep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('div.spacer') : T2[k])) : h('div.spacer'), more, account);
+  function barsDialog() {
+    BARS.dialog({ bars: [{ id: 'title', items: TITLE_ITEMS, def: TITLE_DEF, before: [[null, draft.title || t('untitled')], ['pencil', t('mode')]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', 'Account']] }], value: { title: barPick() },
+      save: async (v) => { await setPrefs({ itemBars: { ...(prefs().itemBars || {}), ...v } }); layoutTitle(); } });
+  }
+  layoutTitle();
+  // a right click (a long press) on the bar or on one of its buttons: «Customise bar», the window on that bar
+  if (own) BARS?.attach?.({ title: top }, barsDialog);
 
   // ---------------------------------------------------------------- on the left: the items of the tracker (as the slides of SavPresentations)
   const left = h('aside.eleft'), list = S.T?.items || [];
@@ -238,7 +263,7 @@ export async function itemScreen(root, src, iid, editing) {
 
   // ---------------------------------------------------------------- on the right: the panels and their rail (as in SavDocuments)
   const panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
-  const TABS = [['details', 'info'], ...(own ? [['share', 'link'], ['apps', 'grip']] : [])];
+  const TABS = [['details', 'info'], ...(own ? [['share', 'user-plus'], ['apps', 'grip']] : [])];
   let tab = (() => { const v = localStorage.getItem('savtrackers-panel'); return mobile() ? '' : v === null ? 'details' : v; })();
   if (!TABS.some((x) => x[0] === tab)) tab = '';
   function drawRail() { queueMicrotask(() => window.SavOffice?.railMore?.(rail)); put(rail, TABS.map(([k, ic]) => h('sav-bottom-nav-item', { label: t('tab_' + k), icon: ic, value: k, current: tab === k }))); }
@@ -275,8 +300,8 @@ export async function itemScreen(root, src, iid, editing) {
   put(root, frame);
   drawRail(); drawPanel(); draw();
   document.title = `${draft.title || t('untitled')} – ${tracker.name}`;
-  commands([tracker.name, [own ? ['pencil', editing ? t('mode_read') : t('mode_edit'), () => goMode(!editing), 'E'] : null, own ? ['link', t('share_item'), share] : null, ctx.cook ? ['chef-hat', t('cook_mode'), ctx.cook] : null,
-    hasLeft ? ['panel-left', t('items_panel'), () => toggleLeft()] : null, ...TABS.map(([k, ic]) => [ic, t('tab_' + k), () => setTab(k, true)]), own ? ['trash-2', t('item_delete'), del] : null]]);
+  commands([tracker.name, [own ? ['pencil', editing ? t('mode_read') : t('mode_edit'), () => goMode(!editing), 'E'] : null, own ? ['user-plus', t('share_item'), share] : null, ctx.cook ? ['chef-hat', t('cook_mode'), ctx.cook] : null,
+    hasLeft ? ['panel-left', t('items_panel'), () => toggleLeft()] : null, ...TABS.map(([k, ic]) => [ic, t('tab_' + k), () => setTab(k, true)]), own ? ['trash', t('to_trash'), () => del().catch(fail)] : null]]);
 
   const keys = (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); return; }

@@ -47,12 +47,13 @@ const linkify = (text) => { const out = []; let last = 0; for (const m of String
 export function ratingView(n, max = 5, ic = 'star', small = false) {
   return h('span.rate' + (small ? '.sm' : ''), { class: 'r-' + ic, title: `${n}/${max}`, 'aria-label': `${n}/${max}` }, Array.from({ length: max }, (_, i) => icon(i < n ? ic + '-on' : ic, { class: i < n ? 'on' : '' })));
 }
-function ratingInput(value, max, ic, onpick, label) {
-  let v = value || 0;
-  const box = h('div.rate.input', { class: 'r-' + ic, role: 'radiogroup', 'aria-label': label });
-  const draw = () => box.replaceChildren(...Array.from({ length: max }, (_, i) => { const b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(i + 1 === v), 'aria-label': `${i + 1}/${max}`, class: i < v ? 'on' : '' }, icon(i < v ? ic + '-on' : ic)); b.addEventListener('click', () => { v = v === i + 1 ? 0 : i + 1; draw(); onpick(v || null); }); return b; }));
-  draw();
-  return box;
+/** A rating to give: the rating of SavComponents (sav-rating), its icon and colour by the kind of rating (stars, flames,
+ * hearts, dots). show: its name as the label of the control, as the other fields of the editor; else only for screen readers. */
+const RATE_C = { flame: '#ea580c', heart: '#e11d48', circle: 'var(--tc)' };
+function ratingInput(value, max, ic, onpick, label, show = false) {
+  const r = h('sav-rating', { value: value || 0, max, icon: ic, [show ? 'label' : 'aria-label']: label, class: 'rinput', style: RATE_C[ic] ? `--color:${RATE_C[ic]}` : null });
+  r.addEventListener('change', (e) => onpick((e.detail?.value ?? r.value) || null));
+  return r;
 }
 
 // ------------------------------------------------------------------ what a value says
@@ -138,13 +139,16 @@ function photosEditor(value, onchange, ctx, max = 200) {
     try { for (const f of files.slice(0, max - list.length)) { const p = await ctx.upload(f); list.push(p); set(); grid.append(wait); } } catch (e) { fail(e); } finally { wait.remove(); }
   };
   const grid = h('div.gal.edit');
-  const draw = () => grid.replaceChildren(...list.map((p, i) => h('div.gph', h('img', { src: ctx.photo(p, true), alt: '' }), h('div.gtools', i ? iconBtn('arrow-left', t('move_left'), () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; set(); }) : null, iconBtn('x', t('remove'), () => { list.splice(i, 1); set(); })))),
-    list.length < max ? h('button.gph.addph', { type: 'button', onclick: () => pickMedia((files) => add(files), max - list.length > 1).catch(async () => add(await pickFiles('image/*,.heic,.heif'))) }, icon('image-plus'), h('span', t('add_photos'))) : null);
-  box.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.items || [])].some((x) => x.kind === 'file')) { e.preventDefault(); box.classList.add('drop'); } });
-  box.addEventListener('dragleave', () => box.classList.remove('drop'));
-  box.addEventListener('drop', (e) => { e.preventDefault(); box.classList.remove('drop'); add([...e.dataTransfer.files].filter((f) => /^image\//.test(f.type) || /\.hei[cf]$/i.test(f.name))); });
+  const draw = () => { foot.hidden = list.length >= max; grid.replaceChildren(...list.map((p, i) => h('div.gph', h('img', { src: ctx.photo(p, true), alt: '' }), h('div.gtools', i ? iconBtn('arrow-left', t('move_left'), () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; set(); }) : null, iconBtn('x', t('remove'), () => { list.splice(i, 1); set(); })))),
+  ); };
+  // the drop zone of SavComponents (a click chooses from the device), as the pictures of SavDocuments; next to it the
+  // window of the suite with SavDrive and SavPhotos
+  const zone = h('sav-dropzone', { label: t('photos_drop'), accept: 'image/*,.heic,.heif', multiple: true, class: 'phzone' });
+  zone.addEventListener('change', () => { const fl = [...(zone.files || [])]; zone.clear?.(); add(fl.filter((f) => /^image\//.test(f.type) || /\.hei[cf]$/i.test(f.name))); });
+  const more = btn(t('photos_more'), { icon: 'image-plus', size: 'sm', appearance: 'outline', variant: 'neutral', onclick: () => pickMedia((files) => add(files), max - list.length > 1).catch(async () => add(await pickFiles('image/*,.heic,.heif'))) });
+  const foot = h('div.phfoot', zone, h('div.prow', more));
   draw();
-  box.append(grid);
+  box.append(grid, foot);
   return box;
 }
 
@@ -205,7 +209,7 @@ function gpxEditor(value, onchange, ctx) {
     if (!f) return;
     try { const v = await readTrack(f); onchange(v); ctx.auto?.(v); draw(v); toast(t('gpx_read', { km: fmtNum(v.km, 1) }), 'success'); } catch (e) { fail(e.code ? e : { code: 'gpx_bad' }); }
   };
-  const draw = (v) => box.replaceChildren(...(v ? [gpxView(v, ctx), h('div.prow', btn(t('gpx_replace'), { size: 'sm', icon: 'upload', onclick: read }), btn(t('remove'), { size: 'sm', appearance: 'ghost', variant: 'danger', icon: 'trash-2', onclick: () => { onchange(null); draw(null); } }))]
+  const draw = (v) => box.replaceChildren(...(v ? [gpxView(v, ctx), h('div.prow', btn(t('gpx_replace'), { size: 'sm', icon: 'upload', onclick: read }), btn(t('remove'), { size: 'sm', appearance: 'ghost', variant: 'danger', icon: 'trash', onclick: () => { onchange(null); draw(null); } }))]
     : [h('div.gpxempty', icon('route'), h('span.muted', t('gpx_none')), btn(t('gpx_import'), { size: 'sm', icon: 'upload', onclick: read }))]));
   draw(value);
   return box;
@@ -245,7 +249,7 @@ function ingredientsEditor(value, onchange, ctx) {
     const adder = noKeys(h('sav-input', { placeholder: t('ing_add_ph'), size: 'sm', class: 'ingadd' }, icon('plus', { slot: 'prefix' })));
     adder.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || !adder.value.trim()) return; e.preventDefault(); g.i.push(parseLine(adder.value)); adder.value = ''; set(); draw(); groups.querySelectorAll('.ingadd')[gi]?.focus(); });
     adder.addEventListener('paste', (e) => { const s = e.clipboardData?.getData('text') || ''; if (!s.includes('\n')) return; e.preventDefault(); for (const l of s.split(/\n+/)) if (l.trim()) g.i.push(parseLine(l)); set(); draw(); });
-    return h('div.ingg.ed', h('div.prow', noKeys(h('sav-input', { value: g.n, placeholder: v.g.length > 1 ? t('ing_group_ph') : t('ing_group_opt'), size: 'sm', class: 'grow', oninput: (e) => { g.n = e.currentTarget.value; set(); } })), v.g.length > 1 ? iconBtn('trash-2', t('ing_group_del'), () => { v.g.splice(gi, 1); set(); draw(); }) : null),
+    return h('div.ingg.ed', h('div.prow', noKeys(h('sav-input', { value: g.n, placeholder: v.g.length > 1 ? t('ing_group_ph') : t('ing_group_opt'), size: 'sm', class: 'grow', oninput: (e) => { g.n = e.currentTarget.value; set(); } })), v.g.length > 1 ? iconBtn('trash', t('ing_group_del'), () => { v.g.splice(gi, 1); set(); draw(); }) : null),
       g.i.map((x, xi) => row(g, x, gi, xi)), adder);
   }));
   draw();
@@ -272,7 +276,7 @@ function stepsEditor(value, onchange, ctx) {
     const ta = noKeys(h('sav-textarea', { value: s.t, rows: 3, resize: 'auto', 'aria-label': t('step_n', { n: i + 1 }), placeholder: t('step_ph') }));
     ta.addEventListener('input', () => { s.t = ta.value; set(); });
     ta.addEventListener('change', () => { if (!s.m) { const m = stepMinutes(s.t); if (m) { s.m = m; mins.value = m; set(); } } });
-    return h('div.steped', h('div.prow', h('span.snum', String(i + 1)), h('span.grow'), i ? iconBtn('arrow-up', t('move_up'), () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; set(); draw(); }) : null, i < list.length - 1 ? iconBtn('arrow-down', t('move_down'), () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; set(); draw(); }) : null, iconBtn('trash-2', t('remove'), () => { list.splice(i, 1); set(); draw(); })),
+    return h('div.steped', h('div.prow', h('span.snum', String(i + 1)), h('span.grow'), i ? iconBtn('arrow-up', t('move_up'), () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; set(); draw(); }) : null, i < list.length - 1 ? iconBtn('arrow-down', t('move_down'), () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; set(); draw(); }) : null, iconBtn('x', t('remove'), () => { list.splice(i, 1); set(); draw(); })),
       ta, h('div.prow.wrap.end', mins, h('div.grow', photosEditor(s.p, (p) => { s.p = p || []; set(); }, ctx, 12))));
   }));
   draw();
@@ -297,7 +301,7 @@ function episodesEditor(value, onchange) {
   const draw = () => rows.replaceChildren(...v.s.map((s, i) => h('div.prow.wrap.end', h('b.sname', t('season_n', { n: i + 1 })),
     noKeys(h('sav-number-input', { label: t('episodes'), value: s.n, min: 0, max: 999, step: 1, size: 'sm', style: 'width:8rem', onchange: (e) => { s.n = Math.max(0, parseInt(e.currentTarget.value, 10) || 0); s.w = Math.min(s.w, s.n); set(); draw(); } })),
     noKeys(h('sav-number-input', { label: t('ep_seen'), value: s.w, min: 0, max: s.n, step: 1, size: 'sm', style: 'width:8rem', onchange: (e) => { s.w = Math.max(0, Math.min(s.n, parseInt(e.currentTarget.value, 10) || 0)); set(); } })),
-    iconBtn('trash-2', t('remove'), () => { v.s.splice(i, 1); set(); draw(); }))));
+    iconBtn('x', t('remove'), () => { v.s.splice(i, 1); set(); draw(); }))));
   draw();
   box.append(rows, btn(t('season_add'), { size: 'sm', icon: 'plus', onclick: () => { v.s.push({ n: v.s[v.s.length - 1]?.n || 10, w: 0 }); set(); draw(); } }));
   return box;
@@ -324,7 +328,7 @@ function logEditor(f, value, onchange) {
     (() => { const d = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('date'), value: x.d, size: 'sm', style: 'width:11rem' }); d.addEventListener('change', () => { if (d.value) { x.d = d.value; set(); } }); return d; })(),
     f.opts?.rated ? ratingInput(x.r, 5, 'star', (r) => { x.r = r || 0; set(); }, t('rating')) : null,
     noKeys(h('sav-input', { label: t('note'), value: x.t, size: 'sm', class: 'grow', oninput: (e) => { x.t = e.currentTarget.value; set(); } })),
-    iconBtn('trash-2', t('remove'), () => { list.splice(i, 1); set(); draw(); }))));
+    iconBtn('x', t('remove'), () => { list.splice(i, 1); set(); draw(); }))));
   draw();
   box.append(rows, btn(f.opts?.action || t('log_add'), { size: 'sm', icon: 'plus', onclick: () => { list.unshift({ d: today(), r: 0, t: '' }); set(); draw(); } }));
   return box;
@@ -399,7 +403,7 @@ function sectionEditor(f, value, onchange, ctx) {
       ...ctx, auto: (stats) => { let n = 0; for (const x of f.fields || []) { const a = x.opts?.auto; if (a && stats[a] !== null && stats[a] !== undefined && isEmpty(x, row[x.k])) { row[x.k] = a === 'km' ? Math.round(stats.km * 10) / 10 : stats[a]; n++; } } if (n) { set(); fill(); } },
     })), h('div.prow.wrap.rowtools', i ? btn(t('move_up'), { size: 'sm', appearance: 'ghost', icon: 'arrow-up', onclick: () => { [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]]; set(); draw(i - 1); } }) : null,
       i < rows.length - 1 ? btn(t('move_down'), { size: 'sm', appearance: 'ghost', icon: 'arrow-down', onclick: () => { [rows[i + 1], rows[i]] = [rows[i], rows[i + 1]]; set(); draw(i + 1); } }) : null, h('span.grow'),
-      btn(t('row_delete'), { size: 'sm', appearance: 'ghost', variant: 'danger', icon: 'trash-2', onclick: async () => { if (await confirm(t('row_delete'), t('row_delete_t'), t('delete'))) { rows.splice(i, 1); set(); draw(); } } })));
+      btn(t('row_delete'), { size: 'sm', appearance: 'ghost', variant: 'danger', icon: 'trash', onclick: async () => { if (await confirm(t('row_delete'), t('row_delete_t'), t('delete'))) { rows.splice(i, 1); set(); draw(); } } })));
     let built = false;
     d.addEventListener('sav-show', () => { if (!built) { built = true; fill(); } });
     d.open_ = () => { d.setAttribute('open', ''); if (!built) { built = true; fill(); } };
@@ -455,7 +459,8 @@ export function block(f, v, ctx) {
 
 /** How a value is written: onchange(value or null). */
 export function fieldEditor(f, v, onchange, ctx) {
-  const lab = (n) => h('div.fed', { 'data-type': f.type }, h('span.flabel', icon(TYPE_ICON[f.type]), f.label), n);
+  // the name of a field drawn by the app: the same look as the label of sav-input, sav-select, sav-textarea (no icon)
+  const lab = (n) => h('div.fed', { 'data-type': f.type }, h('span.flabel', f.label), n);
   switch (f.type) {
     case 'text': return noKeys(h('sav-input', { label: f.label, value: v || '', size: 'sm', maxlength: 500, oninput: (e) => onchange(e.currentTarget.value.trim() || null) }));
     case 'longtext': return noKeys(h('sav-textarea', { label: f.label, value: v || '', rows: 4, resize: 'auto', oninput: (e) => onchange(e.currentTarget.value.trim() ? e.currentTarget.value : null) }));
@@ -464,7 +469,7 @@ export function fieldEditor(f, v, onchange, ctx) {
       n.addEventListener('change', () => { const s = String(n.value).replace(',', '.').trim(); onchange(s === '' || !Number.isFinite(+s) ? null : +s); });
       return n;
     }
-    case 'rating': return lab(ratingInput(v, f.opts?.max || 5, f.opts?.icon || 'star', onchange, f.label));
+    case 'rating': return h('div.fed', { 'data-type': f.type }, ratingInput(v, f.opts?.max || 5, f.opts?.icon || 'star', onchange, f.label, true));
     case 'date': { const d = h('sav-date-picker', { 'sheet-on-mobile': true, label: f.label, value: v || '', clearable: true, size: 'sm', style: 'max-width:14rem' }); d.addEventListener('change', () => onchange(d.value || null)); return d; }
     case 'period': {
       const cur = { s: v?.s || '', e: v?.e || '' }, send = () => onchange(cur.s || cur.e ? { ...cur } : null);
@@ -491,9 +496,9 @@ export function fieldEditor(f, v, onchange, ctx) {
     case 'choice': {
       const opts = f.opts?.options || [];
       if (!opts.length) return lab(h('small.muted', t('choice_none')));
-      const g = h('sav-chip-group', { multiple: f.opts?.multi ? true : null, 'aria-label': f.label, size: 'sm' }, opts.map((o) => h('sav-chip', { value: o.v, size: 'sm', selected: (v || []).includes(o.v) || null, style: o.c ? `--c:${o.c}` : null, class: 'cchip' }, o.i ? icon(o.i, { slot: 'prefix' }) : null, o.l)));
+      const g = h('sav-chip-group', { multiple: f.opts?.multi ? true : null, label: f.label, size: 'sm' }, opts.map((o) => h('sav-chip', { value: o.v, size: 'sm', selected: (v || []).includes(o.v) || null, style: o.c ? `--c:${o.c}` : null, class: 'cchip' }, o.i ? icon(o.i, { slot: 'prefix' }) : null, o.l)));
       g.addEventListener('change', () => { const on = [...g.querySelectorAll('sav-chip[selected]')].map((c) => c.getAttribute('value')); onchange(on.length ? (f.opts?.multi ? on : on.slice(-1)) : null); });
-      return lab(g);
+      return h('div.fed', { 'data-type': f.type }, g);
     }
     case 'place': return lab(placesEditor(v, onchange, ctx));
     case 'gpx': return lab(gpxEditor(v, onchange, ctx));
@@ -501,7 +506,7 @@ export function fieldEditor(f, v, onchange, ctx) {
     case 'steps': return lab(stepsEditor(v, onchange, ctx));
     case 'episodes': return lab(episodesEditor(v, onchange));
     case 'log': return lab(logEditor(f, v, onchange));
-    case 'section': return h('div.fed.sec', h('h3.flab', icon(TYPE_ICON.section), f.label), sectionEditor(f, v, onchange, ctx));
+    case 'section': return h('div.fed.sec', h('h3.flabel', f.label), sectionEditor(f, v, onchange, ctx));
   }
-  return lab(empty('circle-help', f.type));
+  return lab(empty('help-circle', f.type));
 }

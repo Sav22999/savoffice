@@ -6,8 +6,9 @@
  *            the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password,
  *            auth.forgot, auth.reset, auth.profile, auth.export, auth.delete
  * Trackers:  trk.home, trk.prefs, trk.tracker (GET), trk.tracker.save, trk.tracker.star, trk.tracker.share,
- *            trk.tracker.delete, trk.tracker.order
- * Items:     trk.item (GET), trk.item.save, trk.item.star, trk.item.share, trk.item.delete
+ *            trk.tracker.trash, trk.tracker.restore, trk.tracker.delete, trk.tracker.empty_trash, trk.tracker.order
+ * Items:     trk.item (GET), trk.item.save, trk.item.star, trk.item.share, trk.item.trash, trk.item.restore, trk.item.delete,
+ *            trk.item.empty_trash
  * Photos:    trk.photo.put (POST, the image as the body), trk.photo.fetch (a picture of the Internet), trk.photo (GET:
  *            the image, to the owner or with a read-only link)
  * Import:    trk.import (a recipe from the address of a page)
@@ -348,6 +349,7 @@ switch ($r) {
         // The trackers of the account, each with how many items it has and the covers of the newest
         $u = reader();
         trk_sweep();
+        trk_purge((int)$u['id']); // the trash keeps a tracker or an item TRASH_DAYS, then it goes for good
         send_json(['ok' => true, 'trackers' => home_of($u), 'prefs' => (object)profile_prefs(profile($u))]);
 
     case 'trk.prefs':
@@ -362,7 +364,9 @@ switch ($r) {
     case 'trk.tracker':
         // A tracker of the account with all its items (the tracks thinned: the whole of an item comes with trk.item; full=1 all of it, for a backup)
         $u = reader();
-        send_json(['ok' => true] + tracker_page(need_tracker($u, $_GET['t'] ?? ''), true, !empty($_GET['full'])));
+        $t = need_tracker($u, $_GET['t'] ?? '');
+        trk_purge(null, (int)$t['id']); // its items in the trash for more than TRASH_DAYS go for good
+        send_json(['ok' => true] + tracker_page($t, true, !empty($_GET['full'])));
 
     case 'trk.tracker.save':
         // A new tracker (no id) or what is sent of one of the account: name, icon, color, fields, settings
@@ -413,13 +417,32 @@ switch ($r) {
         q('UPDATE ' . t('tracker_trackers') . ' SET share_code = ? WHERE id = ?', [$code, $t['id']]);
         send_json(['ok' => true, 'share' => $code]);
 
-    case 'trk.tracker.delete':
-        // A tracker, for good: its items, its photos and their files
+    case 'trk.tracker.trash':
+    case 'trk.tracker.restore':
+        // To the trash (its read-only links stop working, it leaves the lists, SavCalendar and the counts; its items and
+        // photos are kept) and back. After TRASH_DAYS in the trash it goes for good (trk_purge)
         $u = writer();
-        $t = need_tracker($u, body()['id'] ?? '');
+        $t = need_tracker($u, body()['id'] ?? '', true);
+        q('UPDATE ' . t('tracker_trackers') . ' SET deleted_at = ? WHERE id = ?', [$r === 'trk.tracker.trash' ? now_utc() : null, $t['id']]);
+        send_json(['ok' => true]);
+
+    case 'trk.tracker.delete':
+        // A tracker, for good (from the trash, or right away): its items, its photos and their files
+        $u = writer();
+        $t = need_tracker($u, body()['id'] ?? '', true);
         delete_files_where('tracker_id', [(int)$t['id']]);
         q('DELETE FROM ' . t('tracker_trackers') . ' WHERE id = ?', [$t['id']]);
         send_json(['ok' => true]);
+
+    case 'trk.tracker.empty_trash':
+        // Every tracker in the trash of the account, for good
+        $u = writer();
+        $ids = q('SELECT id FROM ' . t('tracker_trackers') . ' WHERE owner_id = ? AND deleted_at IS NOT NULL', [$u['id']])->fetchAll(PDO::FETCH_COLUMN);
+        if ($ids) {
+            delete_files_where('tracker_id', $ids);
+            q('DELETE FROM ' . t('tracker_trackers') . ' WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', array_map('intval', $ids));
+        }
+        send_json(['ok' => true, 'deleted' => count($ids)]);
 
     // ================================================================ items
 
@@ -471,8 +494,33 @@ switch ($r) {
         q('UPDATE ' . t('tracker_items') . ' SET share_code = ? WHERE id = ?', [$code, $i['id']]);
         send_json(['ok' => true, 'share' => $code]);
 
+    case 'trk.item.trash':
+    case 'trk.item.restore':
+        // Items to the trash of their tracker (out of every list, count, map and statistic; their own links stop working)
+        // and back (ids: a list). After TRASH_DAYS there they go for good (trk_purge)
+        $u = writer();
+        $b = body();
+        $t = need_tracker($u, $b['tracker'] ?? '');
+        $iids = array_values(array_filter(array_map(fn($x) => id_of($x, 16), is_array($b['ids'] ?? null) ? $b['ids'] : [$b['id'] ?? ''])));
+        if (!$iids) fail('not_found', 404);
+        $n = q('UPDATE ' . t('tracker_items') . ' SET deleted_at = ? WHERE tracker_id = ? AND iid IN (' . implode(',', array_fill(0, count($iids), '?')) . ')',
+            array_merge([$r === 'trk.item.trash' ? now_utc() : null, $t['id']], $iids))->rowCount();
+        q('UPDATE ' . t('tracker_trackers') . ' SET updated_at = ? WHERE id = ?', [now_utc(), $t['id']]);
+        send_json(['ok' => true, 'changed' => $n]);
+
+    case 'trk.item.empty_trash':
+        // Every item in the trash of a tracker, for good, with their photos
+        $u = writer();
+        $t = need_tracker($u, body()['tracker'] ?? '');
+        $ids = q('SELECT id FROM ' . t('tracker_items') . ' WHERE tracker_id = ? AND deleted_at IS NOT NULL', [$t['id']])->fetchAll(PDO::FETCH_COLUMN);
+        if ($ids) {
+            delete_files_where('item_id', $ids);
+            q('DELETE FROM ' . t('tracker_items') . ' WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', array_map('intval', $ids));
+        }
+        send_json(['ok' => true, 'deleted' => count($ids)]);
+
     case 'trk.item.delete':
-        // Items, for good, with their photos (ids: a list)
+        // Items, for good (from the trash, or right away), with their photos (ids: a list)
         $u = writer();
         $b = body();
         $t = need_tracker($u, $b['tracker'] ?? '');

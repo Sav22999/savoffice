@@ -54,6 +54,7 @@ async function show(n, run) {
   if (n === turn) leave = typeof x === 'function' ? x : null; else if (typeof x === 'function') x();
 }
 
+// «return await show()»: a bare «return show()» in the try would let its errors (a tracker not found) past the catch
 async function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').map((x) => decodeURIComponent(x));
   const [a = '', b = '', c = '', d = '', e = ''] = parts, n = ++turn;
@@ -69,22 +70,22 @@ async function route() {
     if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
     // the read-only links open for everybody, with or without an account
     if (a === 's' && b) {
-      if (c === 'i' && d) { const { itemScreen } = await import('./item.js'); return show(n, () => itemScreen(root, { s: b }, d, false)); }
+      if (c === 'i' && d) { const { itemScreen } = await import('./item.js'); return await show(n, () => itemScreen(root, { s: b }, d, false)); }
       const { trackerScreen } = await import('./tracker.js');
-      return show(n, () => trackerScreen(root, { s: b }, c));
+      return await show(n, () => trackerScreen(root, { s: b }, c));
     }
-    if (a === 'si' && b) { const { itemScreen } = await import('./item.js'); return show(n, () => itemScreen(root, { si: b }, '', false)); }
+    if (a === 'si' && b) { const { itemScreen } = await import('./item.js'); return await show(n, () => itemScreen(root, { si: b }, '', false)); }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
     if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await loadHome(); applyTheme(); if (n !== turn) return; }
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 't' && b) {
-      if (c === 'i' && d) { const { itemScreen } = await import('./item.js'); return show(n, () => itemScreen(root, { id: b }, d, e === 'edit')); }
+      if (c === 'i' && d) { const { itemScreen } = await import('./item.js'); return await show(n, () => itemScreen(root, { id: b }, d, e === 'edit')); }
       const { trackerScreen } = await import('./tracker.js');
-      return show(n, () => trackerScreen(root, { id: b }, c === 'fields' ? '' : c, c === 'fields' ? 'fields' : ''));
+      return await show(n, () => trackerScreen(root, { id: b }, c === 'fields' ? '' : c, c === 'fields' ? 'fields' : ''));
     }
     const { homeScreen } = await import('./home.js');
-    return show(n, () => homeScreen(root, ['recent', 'starred'].includes(a) ? a : ''));
+    return await show(n, () => homeScreen(root, ['recent', 'starred', 'trash'].includes(a) ? a : ''));
   } catch (x) {
     if (n !== turn) return;
     if (!x.code) console.error(x);

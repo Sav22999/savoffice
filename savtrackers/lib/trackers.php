@@ -124,39 +124,40 @@ function profile_prefs(array $p): array
 
 // ---------------------------------------------------------------- who may open what
 
-/** A tracker of the account, or a 404. */
-function need_tracker(array $u, $tkid): array
+/** A tracker of the account, or a 404; one in the trash only with $trash (to restore it or delete it for good). */
+function need_tracker(array $u, $tkid, bool $trash = false): array
 {
     $tkid = id_of($tkid, 16);
-    $t = $tkid ? q('SELECT * FROM ' . t('tracker_trackers') . ' WHERE tkid = ? AND owner_id = ?', [$tkid, $u['id']])->fetch() : null;
+    $t = $tkid ? q('SELECT * FROM ' . t('tracker_trackers') . ' WHERE tkid = ? AND owner_id = ?' . ($trash ? '' : ' AND deleted_at IS NULL'), [$tkid, $u['id']])->fetch() : null;
     if (!$t) fail('not_found', 404);
     return $t;
 }
 
-/** A tracker by its read-only link, or a 404. */
+/** A tracker by its read-only link, or a 404 (also when it is in the trash). */
 function shared_tracker($code): array
 {
     $code = id_of($code, 24);
-    $t = $code ? q('SELECT * FROM ' . t('tracker_trackers') . ' WHERE share_code = ?', [$code])->fetch() : null;
+    $t = $code ? q('SELECT * FROM ' . t('tracker_trackers') . ' WHERE share_code = ? AND deleted_at IS NULL', [$code])->fetch() : null;
     if (!$t) fail('not_found', 404);
     return $t;
 }
 
-function need_item(array $tracker, $iid): array
+/** An item of a tracker, or a 404; one in the trash only with $trash. */
+function need_item(array $tracker, $iid, bool $trash = false): array
 {
     $iid = id_of($iid, 16);
-    $i = $iid ? q('SELECT * FROM ' . t('tracker_items') . ' WHERE iid = ? AND tracker_id = ?', [$iid, $tracker['id']])->fetch() : null;
+    $i = $iid ? q('SELECT * FROM ' . t('tracker_items') . ' WHERE iid = ? AND tracker_id = ?' . ($trash ? '' : ' AND deleted_at IS NULL'), [$iid, $tracker['id']])->fetch() : null;
     if (!$i) fail('not_found', 404);
     return $i;
 }
 
-/** An item by its own read-only link (with its tracker), or a 404. */
+/** An item by its own read-only link (with its tracker), or a 404 (also when it or its tracker is in the trash). */
 function shared_item($code): array
 {
     $code = id_of($code, 24);
-    $i = $code ? q('SELECT * FROM ' . t('tracker_items') . ' WHERE share_code = ?', [$code])->fetch() : null;
+    $i = $code ? q('SELECT * FROM ' . t('tracker_items') . ' WHERE share_code = ? AND deleted_at IS NULL', [$code])->fetch() : null;
     if (!$i) fail('not_found', 404);
-    $t = q('SELECT * FROM ' . t('tracker_trackers') . ' WHERE id = ?', [$i['tracker_id']])->fetch();
+    $t = q('SELECT * FROM ' . t('tracker_trackers') . ' WHERE id = ? AND deleted_at IS NULL', [$i['tracker_id']])->fetch();
     if (!$t) fail('not_found', 404);
     return [$t, $i];
 }
@@ -475,7 +476,7 @@ function out_tracker(array $t, bool $own = true): array
 {
     $o = ['id' => $t['tkid'], 'name' => $t['name'], 'icon' => $t['icon'], 'color' => $t['color'], 'template' => $t['template'], 'fields' => jdec($t['fields']), 'settings' => clean_settings(jdec($t['settings'])),
         'created' => iso($t['created_at']), 'updated' => iso($t['updated_at'])];
-    if ($own) $o += ['share' => $t['share_code'], 'starred' => (bool)$t['starred']];
+    if ($own) $o += ['share' => $t['share_code'], 'starred' => (bool)$t['starred'], 'deleted' => iso($t['deleted_at'] ?? null)];
     else unset($o['settings']['shop']);
     return $o;
 }
@@ -484,9 +485,11 @@ function out_item(array $i, array $fields, bool $light, bool $own = true): array
 {
     $data = jdec($i['data']);
     if (!$own) $data = public_data($fields, $data);
-    $o = ['id' => $i['iid'], 'title' => $i['title'], 'data' => $light ? light_data($fields, $data) : $data, 'cover' => cover_of($fields, $data), 'starred' => (bool)$i['starred'],
+    // (object): an item with no values yet goes out as {} and not as [] (json_encode of an empty array), so the browser
+    // never reads an Array (whose .with, .at, .map… would look like values) in place of its fields
+    $o = ['id' => $i['iid'], 'title' => $i['title'], 'data' => (object)($light ? light_data($fields, $data) : $data), 'cover' => cover_of($fields, $data), 'starred' => (bool)$i['starred'],
         'created' => iso($i['created_at']), 'updated' => iso($i['updated_at'])];
-    if ($own) $o['share'] = $i['share_code'];
+    if ($own) $o += ['share' => $i['share_code'], 'deleted' => iso($i['deleted_at'] ?? null)];
     return $o;
 }
 
@@ -494,8 +497,12 @@ function out_item(array $i, array $fields, bool $light, bool $own = true): array
 function tracker_page(array $t, bool $own, bool $full = false): array
 {
     $fields = jdec($t['fields']);
-    $items = q('SELECT * FROM ' . t('tracker_items') . ' WHERE tracker_id = ? ORDER BY updated_at DESC LIMIT ' . MAX_ITEMS, [$t['id']])->fetchAll();
-    return ['tracker' => out_tracker($t, $own), 'items' => array_map(fn($i) => out_item($i, $fields, !$full, $own), $items)];
+    // the items in the trash stay out of the page (and so of its counts, map, timeline, statistics and exports): the
+    // owner gets them apart, light, for the Trash of the tracker
+    $items = q('SELECT * FROM ' . t('tracker_items') . ' WHERE tracker_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT ' . MAX_ITEMS, [$t['id']])->fetchAll();
+    $out = ['tracker' => out_tracker($t, $own), 'items' => array_map(fn($i) => out_item($i, $fields, !$full, $own), $items)];
+    if ($own && !$full) $out['trash'] = array_map(fn($i) => out_item($i, $fields, true, true), q('SELECT * FROM ' . t('tracker_items') . ' WHERE tracker_id = ? AND deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT ' . MAX_ITEMS, [$t['id']])->fetchAll());
+    return $out;
 }
 
 /** The trackers of an account, for the home: each with how many items and the covers of the newest. */
@@ -506,9 +513,9 @@ function home_of(array $u): array
     $ids = array_map(fn($t) => (int)$t['id'], $list);
     $in = implode(',', array_fill(0, count($ids), '?'));
     $n = [];
-    foreach (q("SELECT tracker_id, COUNT(*) AS n, MAX(updated_at) AS last FROM " . t('tracker_items') . " WHERE tracker_id IN ($in) GROUP BY tracker_id", $ids)->fetchAll() as $r) $n[(int)$r['tracker_id']] = $r;
+    foreach (q("SELECT tracker_id, COUNT(*) AS n, MAX(updated_at) AS last FROM " . t('tracker_items') . " WHERE tracker_id IN ($in) AND deleted_at IS NULL GROUP BY tracker_id", $ids)->fetchAll() as $r) $n[(int)$r['tracker_id']] = $r;
     $covers = [];
-    foreach (q("SELECT tracker_id, pid FROM " . t('tracker_photos') . " WHERE tracker_id IN ($in) ORDER BY created_at DESC", $ids)->fetchAll() as $r) {
+    foreach (q("SELECT p.tracker_id, p.pid FROM " . t('tracker_photos') . ' p JOIN ' . t('tracker_items') . " i ON i.id = p.item_id AND i.deleted_at IS NULL WHERE p.tracker_id IN ($in) ORDER BY p.created_at DESC", $ids)->fetchAll() as $r) {
         $k = (int)$r['tracker_id'];
         if (count($covers[$k] ?? []) < 3) $covers[$k][] = $r['pid'];
     }
@@ -526,9 +533,9 @@ function home_of(array $u): array
 function export_of(array $u): array
 {
     $out = [];
-    foreach (q('SELECT * FROM ' . t('tracker_trackers') . ' WHERE owner_id = ? ORDER BY position, created_at', [$u['id']])->fetchAll() as $t) {
+    foreach (q('SELECT * FROM ' . t('tracker_trackers') . ' WHERE owner_id = ? AND deleted_at IS NULL ORDER BY position, created_at', [$u['id']])->fetchAll() as $t) {
         $fields = jdec($t['fields']);
-        $items = q('SELECT * FROM ' . t('tracker_items') . ' WHERE tracker_id = ? ORDER BY created_at', [$t['id']])->fetchAll();
+        $items = q('SELECT * FROM ' . t('tracker_items') . ' WHERE tracker_id = ? AND deleted_at IS NULL ORDER BY created_at', [$t['id']])->fetchAll();
         $out[] = out_tracker($t) + ['items' => array_map(fn($i) => out_item($i, $fields, false), $items)];
     }
     return ['trackers' => $out];
@@ -675,12 +682,36 @@ function trk_bytes(int $uid): int
  * Once a day: the files of the photos whose rows are gone (an account deleted from another app of SavOffice takes its
  * trackers with it, but not the files on disk), older than a day.
  */
+/**
+ * The trash: what has been there more than TRASH_DAYS goes for good, by the same way as a delete (the files of its photos
+ * first, then its rows: the items and photos of a tracker by the foreign keys). $owner: one account (when its home opens);
+ * null: every account (once a day, trk_sweep). $tracker: only the items of that tracker (when its page opens).
+ */
+function trk_purge(?int $owner = null, ?int $tracker = null): void
+{
+    $old = gmdate('Y-m-d H:i:s', time() - TRASH_DAYS * 86400);
+    if ($tracker === null) {
+        $ids = q('SELECT id FROM ' . t('tracker_trackers') . ' WHERE deleted_at IS NOT NULL AND deleted_at < ?' . ($owner === null ? '' : ' AND owner_id = ?'), $owner === null ? [$old] : [$old, $owner])->fetchAll(PDO::FETCH_COLUMN);
+        if ($ids) {
+            delete_files_where('tracker_id', $ids);
+            q('DELETE FROM ' . t('tracker_trackers') . ' WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', array_map('intval', $ids));
+        }
+    }
+    $w = $tracker !== null ? ' AND i.tracker_id = ?' : ($owner !== null ? ' AND t.owner_id = ?' : '');
+    $ids = q('SELECT i.id FROM ' . t('tracker_items') . ' i JOIN ' . t('tracker_trackers') . ' t ON t.id = i.tracker_id WHERE i.deleted_at IS NOT NULL AND i.deleted_at < ?' . $w, $w ? [$old, $tracker ?? $owner] : [$old])->fetchAll(PDO::FETCH_COLUMN);
+    if ($ids) {
+        delete_files_where('item_id', $ids);
+        q('DELETE FROM ' . t('tracker_items') . ' WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', array_map('intval', $ids));
+    }
+}
+
 function trk_sweep(): void
 {
     try {
         $last = (int)db()->query('SELECT v FROM ' . t('meta') . " WHERE k = 'trk_sweep_at'")->fetchColumn();
         if ($last > time() - 86400) return;
         db()->prepare('INSERT INTO ' . t('meta') . " (k, v) VALUES ('trk_sweep_at', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)time()]);
+        trk_purge(); // the trash of every account, once a day
     } catch (Throwable $e) {
         return;
     }

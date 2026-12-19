@@ -56,11 +56,11 @@ export function settingsScreen(root, want = '') {
   // ---------------------------------------------------------------- data
   const del = () => {
     const f = u.hasPassword ? h('sav-input', { label: t('password'), type: 'password', 'password-toggle': true, autocomplete: 'current-password' }) : null;
-    dialog({ title: t('delete_account'), width: '28rem', body: h('div.form', h('p', t('delete_account_text')), f), actions: [{ label: t('cancel') }, { label: t('delete_forever'), danger: true, run: async () => { await api('auth.delete', { password: f?.value || '' }); S.user = null; S.trackers = []; S.T = null; S.ready = false; go('#/welcome'); } }] });
+    dialog({ title: t('delete_account'), width: '28rem', body: h('div.form', h('p', t('delete_account_text')), f), actions: [{ label: t('cancel') }, { label: t('delete_forever'), danger: true, run: async () => { await api('auth.delete', { password: f?.value || '' }); S.user = null; S.trackers = []; S.bin = []; S.T = null; S.ready = false; go('#/welcome'); } }] });
   };
   const data = () => section(t('your_data'), t('your_data_t'),
     row(t('export_data'), t('export_data_t'), small(t('export_data'), { icon: 'download', onclick: async () => { try { const r = await fetch('api/?r=auth.export', { cache: 'no-store' }); if (!r.ok) throw Object.assign(new Error(), { code: 'server' }); download(await r.blob(), 'savtrackers-data.json'); } catch (e) { fail(Object.assign(e, { code: e.code || 'network' })); } } })),
-    row(t('open_backup'), t('open_backup_t'), small(t('open_backup'), { icon: 'archive-restore', onclick: () => import('./backup.js').then((m) => m.restoreDialog()) })),
+    row(t('open_backup'), t('open_backup_t'), small(t('open_backup'), { icon: 'file-up', onclick: () => import('./backup.js').then((m) => m.restoreDialog()) })),
     row(t('delete_account'), t('delete_account_short'), btn(t('delete_account'), { icon: 'trash-2', variant: 'danger', appearance: 'soft', size: 'sm', onclick: del })));
 
   const SECTIONS = [['account', 'user', t('g_account'), account], ['trackers', 'layout-grid', t('g_trackers'), trackers], ['office', 'grip', t('with_office'), office], ['look', 'palette', t('look_app'), look], ['data', 'database', t('your_data'), data]];
@@ -68,6 +68,6 @@ export function settingsScreen(root, want = '') {
   tabs.addEventListener('sav-tab-show', (e) => history.replaceState(null, '', '#/settings/' + e.detail.name));
 
   put(root, h('div.home.setp', h('header.htop', brand(), h('div.spacer'), userMenu()),
-    h('main.smain', h('div.shd', btn(t('my_trackers'), { icon: 'arrow-left', appearance: 'ghost', onclick: () => go('#/') }), h('h1', t('settings'))), h('p.muted', t('settings_t')), tabs), credit()));
+    h('main.smain', h('div.shd', h('h1', t('settings'))) /* no way back to the home here: the logo does that */, h('p.muted', t('settings_t')), tabs), credit()));
   document.title = t('settings') + ' – SavTrackers';
 }

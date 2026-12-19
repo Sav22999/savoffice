@@ -7,9 +7,11 @@
  * tracker_trackers  a tracker: tkid (its address), owner_id, name, icon, color, template (the one it started from, or
  *                   ''), fields (JSON: its schema, lib/trackers.php clean_fields), settings (JSON: the view it opens on,
  *                   the order, the shopping list…), share_code (the read-only link of the whole tracker, NULL when not
- *                   shared), starred, position
+ *                   shared), starred, position, deleted_at (when it went to the trash, NULL when not in it: then only its
+ *                   owner sees it, in the Trash section; its read-only link answers not found; after TRASH_DAYS it goes for good)
  * tracker_items     an item of a tracker: iid (its address), title, data (JSON: the value of every field, by its key;
- *                   a section is a list of rows), starred, share_code (the read-only link of this item alone)
+ *                   a section is a list of rows), starred, share_code (the read-only link of this item alone), deleted_at
+ *                   (in the trash of its tracker since then: out of every list, count, map and statistic; for good after TRASH_DAYS)
  * tracker_photos    a photo of an item: re-encoded as JPEG without its metadata (lib/trackers.php), kept as a file in
  *                   the storage folder, <storage>/<2 letters>/<pid>.jpg. The data of the item names it where it is shown.
  *
@@ -42,6 +44,7 @@ function trk_schema_statements(string $p): array
             `share_code` VARCHAR(24) CHARACTER SET ascii NULL,
             `starred` TINYINT(1) NOT NULL DEFAULT 0,
             `position` INT NOT NULL DEFAULT 0,
+            `deleted_at` DATETIME NULL,
             `created_at` DATETIME NOT NULL,
             `updated_at` DATETIME NOT NULL,
             UNIQUE KEY `ux_tkid` (`tkid`),
@@ -57,6 +60,7 @@ function trk_schema_statements(string $p): array
             `data` MEDIUMTEXT NULL,
             `starred` TINYINT(1) NOT NULL DEFAULT 0,
             `share_code` VARCHAR(24) CHARACTER SET ascii NULL,
+            `deleted_at` DATETIME NULL,
             `created_at` DATETIME NOT NULL,
             `updated_at` DATETIME NOT NULL,
             UNIQUE KEY `ux_iid` (`iid`),
@@ -82,5 +86,9 @@ function trk_schema_statements(string $p): array
 function install_trk_schema(PDO $pdo, string $p): void
 {
     foreach (trk_schema_statements($p) as $sql) $pdo->exec($sql);
+    // version 2: the trash; tables made by version 1 get the column (CREATE TABLE IF NOT EXISTS leaves them as they were),
+    // every row out of the trash (NULL), so what was there stays as it was
+    if (!$pdo->query("SHOW COLUMNS FROM `{$p}tracker_trackers` LIKE 'deleted_at'")->fetch()) $pdo->exec("ALTER TABLE `{$p}tracker_trackers` ADD `deleted_at` DATETIME NULL AFTER `position`");
+    if (!$pdo->query("SHOW COLUMNS FROM `{$p}tracker_items` LIKE 'deleted_at'")->fetch()) $pdo->exec("ALTER TABLE `{$p}tracker_items` ADD `deleted_at` DATETIME NULL AFTER `share_code`");
     $pdo->prepare("INSERT INTO `{$p}meta` (k, v) VALUES ('trk_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)TRK_SCHEMA_VERSION]);
 }
