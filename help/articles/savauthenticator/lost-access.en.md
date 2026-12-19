@@ -21,6 +21,8 @@ Whoever finds the phone does not see the codes without the PIN of the Vault, whi
 2. Type the **Recovery password**, the 32 letters and digits shown when you made the Vault, and press [[unlock]].
 3. Then choose a new PIN: [[menu:Settings > Security > PIN and recovery password]] › **Change the PIN** › **I forgot the PIN**.
 
+![The recovery password](img:savauthenticator/recovery-password "The Open the Vault window after I forgot the PIN: the Recovery password field in place of the PIN")
+
 ## You lost both the PIN and the recovery password
 
 Without either of them the Vault does not open, and neither do the codes: nobody can recover them, not even the administrators. All that is left is the **reset of the Vault**, in SavDrive, which after 30 days deletes everything the Vault holds ([Forgot the PIN of the Vault](help:savdrive/vault-recovery#without-pin-and-recovery-password-reset-the-vault)).

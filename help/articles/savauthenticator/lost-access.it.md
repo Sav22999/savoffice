@@ -21,6 +21,8 @@ Chi trova il telefono non vede i codici senza il PIN del Vault, che si blocca da
 2. Scrivi la **Password di ripristino**, le 32 lettere e cifre mostrate quando hai creato il Vault, e premi [[unlock]].
 3. Poi scegli un nuovo PIN: [[menu:Impostazioni > Sicurezza > PIN e password di ripristino]] › **Cambia il PIN** › **Ho dimenticato il PIN**.
 
+![La password di ripristino](img:savauthenticator/recovery-password "La finestra Apri il Vault dopo Ho dimenticato il PIN: il campo Password di ripristino al posto del PIN")
+
 ## Hai perso PIN e password di ripristino
 
 Senza nessuno dei due il Vault non si apre, e nemmeno i codici: nessuno può recuperarli, nemmeno gli amministratori. Rimane solo da reimpostare il Vault: in SavDrive si chiama **ripristino del Vault** e, dopo 30 giorni, elimina tutto ciò che il Vault contiene ([PIN del Vault dimenticato](help:savdrive/vault-recovery#senza-pin-ne-password-di-ripristino-ripristinare-il-vault)).

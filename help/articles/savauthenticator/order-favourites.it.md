@@ -19,6 +19,8 @@ Il pulsante in alto a destra nella pagina dice l’ordine di adesso, per esempio
 
 L’ordine scelto vale per il tuo account su ogni dispositivo, ed è anche in [[menu:Impostazioni > Codici > Ordine]]. Il conto di **Più usati** invece resta solo in questo browser e non viene mai inviato: lo azzeri con [[menu:Impostazioni > Codici > Dimentica i più usati]] › [[icon:rotate-ccw|Ripristina]].
 
+![Il menu dell’ordine](img:savauthenticator/sort-menu "Il menu Ordine aperto con A mano scelto; sulle schede le maniglie per trascinarle e la stella dei preferiti")
+
 ## L’ordine a mano
 
 1. Scegli **A mano**: la prima volta i codici restano nell’ordine che hanno sullo schermo.

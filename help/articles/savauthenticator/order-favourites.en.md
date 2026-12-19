@@ -19,6 +19,8 @@ The button at the top right of the page says the order of the moment, for exampl
 
 The order chosen applies to your account on every device, and it is also in [[menu:Settings > Codes > Order]]. The count of **Used most**, instead, stays only in this browser and is never sent: you clear it with [[menu:Settings > Codes > Forget what was used most]] › [[icon:rotate-ccw|Reset]].
 
+![The order menu](img:savauthenticator/sort-menu "The Order menu open with By hand chosen; on the cards the handles to drag them and the star of the favourites")
+
 ## The order by hand
 
 1. Choose **By hand**: the first time the codes keep the order they have on screen.
