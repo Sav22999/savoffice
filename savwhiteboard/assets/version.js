@@ -8,6 +8,11 @@ export const CHANGES = [
     ],
   },
   {
+    v: '1.3.21', date: '2026-12-19', items: [
+      ['In «Insert media», a SavScores tab: the first page of a score goes in as a picture and stays linked, drawn again when the score changes there', 'In «Inserisci media», una scheda SavScores: la prima pagina di uno spartito entra come immagine e resta collegata, ridisegnata quando lo spartito cambia lì'],
+    ],
+  },
+  {
     v: '1.3.20', date: '2026-12-18', items: [
       ['SavOffice Admin shows the numbers of SavWhiteboard (Settings › SavWhiteboard: how many accounts used it and how much it keeps, never what) and the log of what the administrators did in it, kept 7 days', 'SavOffice Admin mostra i numeri di SavWhiteboard (Impostazioni › SavWhiteboard: quanti account l’hanno usata e quanto contiene, mai cosa) e il registro di cosa hanno fatto gli amministratori, tenuto 7 giorni'],
     ],
