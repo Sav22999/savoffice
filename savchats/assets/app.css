@@ -322,7 +322,6 @@ sav-empty-state .prow { margin-top: .6rem; }
   .hbody { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
   .hside { position: static; max-height: none; } .hside > sav-menu, .hside > .vstate { display: none; } /* the places are in the bar at the bottom (SavOffice.bottomNav) */
   .newd { margin-bottom: 0; }
-  body:has(.so-bnav) .chhome { padding-bottom: calc(4.6rem + env(safe-area-inset-bottom)); }
   /* a chat on a phone: the chat, and a panel over it when one is open (its arrow goes back) */
   .emain { grid-template-columns: minmax(0, 1fr); } .ecenter { grid-row: 1; grid-column: 1; }
   .rail, .eleft { display: none; }
