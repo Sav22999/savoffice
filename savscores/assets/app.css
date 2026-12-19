@@ -157,17 +157,37 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .kbs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1.4rem; } .kbs .muted { grid-column: 1 / -1; margin-top: .6rem; }
 .kb { display: flex; justify-content: space-between; gap: .6rem; padding: .25rem 0; border-bottom: 1px solid var(--sav-color-border); font-size: .9rem; } .kb kbd { font-size: .8rem; }
 .ppick { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .7rem; max-height: 52vh; overflow: auto; padding: 4px; } .ppick .tname { padding: .35rem .6rem .45rem; font-size: .8rem; }
-.sc { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--sav-color-bg); --pad: max(.6rem, env(safe-area-inset-left)); --desk: color-mix(in oklab, var(--sav-color-text) 7%, var(--sav-color-bg)); }
-.stop { display: flex; align-items: center; gap: .15rem; padding: max(.35rem, env(safe-area-inset-top)) max(.6rem, env(safe-area-inset-right)) .35rem var(--pad); background: var(--sav-color-surface); border-bottom: 1px solid var(--sav-color-border); min-width: 0; }
+.sc { position: fixed; inset: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--sav-color-bg); --pad: max(.7rem, env(safe-area-inset-left)); --desk: color-mix(in oklab, var(--sav-color-primary) 7%, var(--sav-color-bg)); }
+/* the frame of the editor, as in SavDocuments, SavPresentations and SavSpreadsheets: the title bar, the bar of the notes,
+   then the pages on the left, the score, the open panel and the rail of the panels on the right */
+.stop { display: flex; align-items: center; gap: .4rem; padding: max(.45rem, env(safe-area-inset-top)) max(.7rem, env(safe-area-inset-right)) .45rem var(--pad); background: var(--sav-color-surface); border-bottom: 1px solid var(--sav-color-border); min-width: 0; }
 .stop .spacer { flex: 1; }
-.sbody { display: grid; grid-template-columns: 19rem minmax(0, 1fr); min-height: 0; }
-.sc.nopanel .sbody { grid-template-columns: 0 minmax(0, 1fr); } .sc.nopanel .sside { visibility: hidden; }
-.sside { min-height: 0; overflow: hidden; background: var(--sav-color-surface); border-right: 1px solid var(--sav-color-border); display: grid; }
-/* sav-tabs has no part around its tabs and panels: the whole element scrolls, its row of tabs stays at the top */
-.ptabs { display: block; min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; } .ptabs::part(nav) { position: sticky; top: 0; z-index: 2; background: var(--sav-color-surface); }
-.ptabs > sav-tab { padding: .5rem .7rem 1.2rem; }
-.sedit { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; min-height: 0; min-width: 0; }
-.nbar { display: flex; align-items: center; gap: .1rem; padding: .25rem .5rem; background: var(--sav-color-surface); border-bottom: 1px solid var(--sav-color-border); overflow-x: auto; scrollbar-width: none; } .nbar::-webkit-scrollbar { display: none; }
+.ehome { display: grid; flex: none; } .ehome img { display: block; border-radius: 8px; }
+.etitle { display: grid; flex: 0 1 15rem; min-width: 8rem; } .etitle .wstatus { padding: 0 .45rem; font-size: .74rem; }
+.hist { display: flex; flex: none; }
+.ins { display: flex; flex: none; gap: .1rem; margin-left: .3rem; padding-left: .5rem; border-left: 1px solid var(--sav-color-border); }
+.pgroup { flex: none; }
+.sbody { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; min-height: 0; }
+.eleft { width: 172px; display: flex; flex-direction: column; gap: .6rem; padding: .7rem .5rem .7rem .7rem; background: var(--sav-color-surface); border-right: 1px solid var(--sav-color-border); min-height: 0; }
+.sc.nostrip .eleft { display: none; }
+.strip { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: .7rem; padding: 3px 3px 3px 0; scrollbar-width: thin; overscroll-behavior: contain; }
+.pthumb { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr); gap: .3rem; align-items: start; padding: 0; border: 0; background: none; color: var(--sav-color-text-muted); font: 500 .75rem/1.4 var(--sav-font); text-align: right; cursor: pointer; }
+.pthumb .pimg { display: block; background: #fff; border-radius: 4px; box-shadow: 0 0 0 1px var(--sav-color-border); overflow: hidden; }
+.pthumb .pimg svg { display: block; width: 100%; height: 100%; }
+.pthumb:hover .pimg { box-shadow: 0 0 0 1px var(--sav-color-border-strong, var(--sav-color-text-muted)); }
+.pthumb.on .pimg { box-shadow: 0 0 0 2.5px var(--sav-color-primary); } .pthumb.on .pn { color: var(--sav-color-primary); font-weight: 700; }
+.pthumb:focus-visible { outline: none; } .pthumb:focus-visible .pimg { box-shadow: 0 0 0 2.5px var(--sav-color-focus, var(--sav-color-primary)); }
+.epanel { width: 0; overflow: hidden; background: var(--sav-color-surface); border-left: 1px solid var(--sav-color-border); min-height: 0; display: flex; flex-direction: column; }
+.has-panel .epanel { width: 310px; }
+.phead { display: flex; align-items: center; justify-content: space-between; padding: .6rem .4rem .4rem 1rem; } .phead h2 { font-size: 1rem; margin: 0; }
+.pbody { flex: 1; min-height: 0; overflow: auto; padding: 0 1rem 1.4rem; scrollbar-width: thin; overscroll-behavior: contain; }
+.rail { width: 84px; background: var(--sav-color-surface); border-left: 1px solid var(--sav-color-border); overflow: auto; scrollbar-width: none; }
+.rail::part(base) { flex-direction: column; border: 0; border-radius: 0; box-shadow: none; padding: .4rem .2rem; background: none; backdrop-filter: none; }
+.rail sav-bottom-nav-item { flex: none; }
+.pstack { display: grid; } .psec { display: grid; gap: .65rem; padding: .7rem 0 .9rem; border-bottom: 1px solid var(--sav-color-border); } .psec:first-child { padding-top: .2rem; } .psec:last-child { border: 0; }
+.psh { margin: 0; font-size: .8rem; font-weight: 650; color: var(--sav-color-text-muted); }
+.sedit { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; min-height: 0; min-width: 0; }
+.nbar { display: flex; align-items: center; gap: .1rem; padding: .3rem var(--pad); background: var(--sav-color-surface); border-bottom: 1px solid var(--sav-color-border); overflow-x: auto; scrollbar-width: none; } .nbar::-webkit-scrollbar { display: none; }
 .nbar > * { flex: none; } .nbar .spacer { flex: 1; min-width: .5rem; }
 .vbs { display: inline-flex; gap: .1rem; } .vb { --sav-button-height: 1.9rem; min-width: 1.9rem; font-variant-numeric: tabular-nums; }
 .sscroll { overflow: auto; background: var(--desk); outline: none; overscroll-behavior: contain; }
@@ -213,7 +233,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .accsel { width: 4.2rem; } .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
 .pscore { display: grid; gap: .4rem; padding-top: .6rem; border-top: 1px solid var(--sav-color-border); } .prow.wrap { flex-wrap: wrap; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
-.ilist { display: grid; gap: .5rem; max-height: 56vh; overflow: auto; padding: 2px; } .icard { --sav-card-padding: .6rem .7rem; } .icard::part(body) { display: grid; gap: .5rem; }
+.ilist { display: grid; gap: .5rem; max-height: 56vh; overflow: auto; padding: 2px; } .ilist.inpanel { max-height: none; overflow: visible; } .icard { --sav-card-padding: .6rem .7rem; } .icard::part(body) { display: grid; gap: .5rem; }
 .ihead { display: flex; align-items: center; gap: .3rem; } .ihead .spacer { flex: 1; }
 .mix { width: min(20rem, 80vw); padding: .3rem; } .mixrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .6rem; }
 .ngrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .6rem; } .ngrid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
@@ -222,15 +242,18 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 .cthumb .thumbw img { object-fit: cover; object-position: top; }
 @media (max-width: 900px) {
   .wstatus .lbl { display: none; } .mhide { display: none; } .qrow { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 8.6rem; overflow-x: auto; }
-  .sbody { grid-template-columns: minmax(0, 1fr); position: relative; }
-  .sside { position: absolute; z-index: 6; left: 0; top: 0; bottom: 0; width: min(21rem, 88vw); box-shadow: var(--shadow); transform: translateX(0); transition: transform .2s ease; }
-  .sc.nopanel .sbody { grid-template-columns: minmax(0, 1fr); } .sc.nopanel .sside { transform: translateX(-105%); visibility: hidden; }
+  .sbody { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .eleft { display: none; } .sedit { grid-row: 1; }
+  .rail { grid-row: 2; width: auto; border: 0; border-top: 1px solid var(--sav-color-border); }
+  .rail::part(base) { flex-direction: row; padding: .1rem .2rem env(safe-area-inset-bottom); }
+  .rail sav-bottom-nav-item { flex: 1 0 4rem; }
+  .has-panel .epanel { position: fixed; left: 0; right: 0; bottom: 0; width: auto; height: 56dvh; border: 0; border-radius: 20px 20px 0 0; z-index: 40; box-shadow: 0 -10px 50px rgb(0 0 0 / .25); padding-bottom: env(safe-area-inset-bottom); }
+  .sfoot { padding-bottom: .2rem; }
 }
 @media (max-width: 640px) {
-  .stop { gap: 0; padding-left: .3rem; padding-right: .3rem; } .wbrand { display: none; } .wtitle { flex: 1 1 auto; width: auto !important; max-width: none; }
+  .stop { gap: .15rem; padding-left: .4rem; padding-right: .4rem; } .etitle { flex: 1 1 auto; min-width: 5rem; } .ptx { display: none; } .etitle .wstatus { display: none; }
   .kbs, .ngrid2 { grid-template-columns: minmax(0, 1fr); } .sheets { padding: .8rem .5rem 2rem; gap: .8rem; } .sline { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .sside { transition: none; } }
 
 /* the bar at the bottom of phones and tablets (as in SavTasks): only on the home and the settings, never in the editor */
 .hbottom { display: none; }

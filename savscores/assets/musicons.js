@@ -51,6 +51,7 @@ export const MUSIC_ICONS = {
   'm-tuplet': icon([['three', 1.4, 0, .8], { l: [0, -1, 0, -1.9, .14] }, { l: [0, -1.9, 1.2, -1.9, .14] }, { l: [2.8, -1.9, 4, -1.9, .14] }, { l: [4, -1.9, 4, -1, .14] }], [-.2, -2.2, 4.4, 2.4]),
   'm-hx': glyph('noteheads.s2cross', 1, .4), 'm-hd': glyph('noteheads.s2diamond', 1, .4), 'm-hs': glyph('noteheads.s2slash', 1, .4), 'm-ht': glyph('noteheads.u2triangle', 1, .4), 'm-hn': glyph('noteheads.s2', 1, .4),
   'm-c44': glyph('timesig.C44', 1, .3), 'm-c22': glyph('timesig.C22', 1, .3),
+  'm-mark': '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m8.5 16.5 3.5-9 3.5 9M9.8 13.2h4.4"/>',
   'm-pencil': '<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/><path d="M5 11a2 2 0 1 0 0-.01" fill="currentColor" stroke="none"/>',
 };
 for (const d of ['ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'sf', 'sfz', 'fp', 'fz', 'rf', 'rfz']) MUSIC_ICONS['m-d-' + d] = word(d);

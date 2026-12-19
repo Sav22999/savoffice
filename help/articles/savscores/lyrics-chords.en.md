@@ -19,7 +19,7 @@ Rests are skipped: the next syllable goes on the next note.
 
 Select a note and press [[key:Mod+K]], or **Chord symbol** in the **Text** palette. Type the chord as it is usually written: `C`, `Am7`, `F#m7b5`, `Bb/D`, `Gsus4`… **Space** goes to the next note.
 
-To hear the chords while the score plays, turn on **Play the chord symbols** in **Sound and tempo**.
+To hear the chords while the score plays, turn on **Play the chord symbols** in the [[icon:audio-lines|Sound]] panel.
 
 > [!tip]
 > The **Lead sheet (melody and chords)** template is a single staff ready for a melody, its words and its chords.

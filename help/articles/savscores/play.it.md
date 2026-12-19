@@ -12,9 +12,9 @@ Premi [[icon:play|Riproduci]] in alto, o [[key:Space]]. Lo spartito suona dalla 
 
 Ritornelli, volte, D.C., D.S. e code suonano come sono scritti; le legature di valore tengono la nota, le dinamiche cambiano il volume.
 
-## Suono e velocità
+## Suono
 
-Premi [[icon:sliders-horizontal|Suono e velocità]] in alto:
+Apri il pannello [[icon:audio-lines|Suono]] a destra:
 
 - **Velocità**: dal 25% al 200% dell’andamento scritto, per esercitarti più piano senza cambiare lo spartito.
 - **Metronomo**: un colpo a ogni battito.

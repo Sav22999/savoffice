@@ -1,6 +1,8 @@
 /**
- * The side of the editor: the palettes (what can be put on the selection), the properties of what is selected, and the
- * windows of the score: its words, its instruments, the page, the mixer, transposing.
+ * The side of the editor: the panels of the rail on the right (as in SavDocuments and SavPresentations): the palettes
+ * (what can be put on the selection), the properties of what is selected, the instruments, the page (paper, note names,
+ * title and credits) and the sound; each panel applies a change as soon as it is made. And the windows: transposing,
+ * a time signature or a tempo of one's own.
  */
 import { btn, dialog, field, h, icon, num, put, select, toast } from './ui.js';
 import { t } from './i18n.js';
@@ -104,7 +106,7 @@ export function buildProps(ed) {
   const mi = ed.selMeasure();
   if (mi !== null && mi !== undefined && ed.measures()[mi]) out.push(measureProps(ed, mi));
   if (!out.length) out.push(h('sav-empty-state', { icon: 'mouse-pointer-click', heading: t('nothing_sel'), text: t('nothing_sel_t') }));
-  out.push(h('div.pscore', h('h3.ph', t('score')), h('div.prow.wrap', btn(t('instruments'), { size: 'sm', icon: 'users', onclick: () => instrumentsDialog(ed) }), btn(t('page_setup'), { size: 'sm', icon: 'file', onclick: () => pageDialog(ed) }), btn(t('transpose'), { size: 'sm', icon: 'arrow-up-down', onclick: () => transposeDialog(ed) }))));
+  out.push(h('div.pscore', h('h3.ph', t('score')), h('div.prow.wrap', btn(t('instruments'), { size: 'sm', icon: 'users', onclick: () => ed.openPanel('instruments') }), btn(t('page_tab'), { size: 'sm', icon: 'file', onclick: () => ed.openPanel('page') }), btn(t('transpose'), { size: 'sm', icon: 'arrow-up-down', onclick: () => transposeDialog(ed) }))));
   return out;
 }
 const setVerse = (lyr, k, v) => { const l = [...(lyr || [])]; while (l.length <= k) l.push(''); l[k] = v.trim(); while (l.length && !l[l.length - 1]) l.pop(); return l.length ? l : undefined; };
@@ -137,72 +139,73 @@ const fixLater = (ed, list) => fixAll(list, ed.settings);
 
 // ------------------------------------------------------------------ windows of the score
 
-export function scoreDialog(ed, title, setTitle) {
+// ------------------------------------------------------------------ panels of the rail
+
+const sec = (title, ...kids) => h('section.psec', title ? h('h3.psh', title) : null, kids);
+/** An input of a panel: its keys stay in it (not the shortcuts of the editor); onchange when it is left. */
+const panelInput = (label, value, max, onchange) => {
+  const i = h('sav-input', { label, value: value || '', maxlength: max, size: 'sm' });
+  i.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') i.blur(); });
+  i.addEventListener('change', () => onchange(i.value.trim()));
+  return i;
+};
+
+/** Page: paper, size of the staff, the names of the notes, title and credits. */
+export function pagePanel(ed, title, setTitle) {
   const s = ed.settings;
-  const ti = h('sav-input', { label: t('title_l'), value: title, maxlength: 160 }), sub = h('sav-input', { label: t('subtitle'), value: s.sub, maxlength: 160 });
-  const comp = h('sav-input', { label: t('composer'), value: s.composer, maxlength: 120 }), lyr = h('sav-input', { label: t('lyricist'), value: s.lyricist, maxlength: 120 }), copy = h('sav-input', { label: t('copyright'), value: s.copy, maxlength: 200 });
-  dialog({ title: t('score_info'), width: '30rem', body: h('div.form', ti, sub, h('div.grid2', comp, lyr), copy), actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: () => { setTitle(ti.value.trim()); ed.setSettings({ sub: sub.value.trim(), composer: comp.value.trim(), lyricist: lyr.value.trim(), copy: copy.value.trim() }); } }] });
+  const page = (x) => { const pg = { ...ed.settings.page, ...x }; if (!pg.land) delete pg.land; ed.setSettings({ page: pg }); };
+  const size = select(t('paper'), [['a4', 'A4 (210 × 297 mm)'], ['letter', 'Letter (8.5 × 11 in)']], s.page.size, (v) => page({ size: v }));
+  const sp = select(t('staff_size'), [1.4, 1.5, 1.6, 1.75, 1.9, 2, 2.2, 2.5].map((x) => [String(x), t('staff_size_v', { mm: (x * 4).toFixed(1) })]), String(s.page.sp), (v) => page({ sp: +v }));
+  const land = h('sav-switch', { checked: !!s.page.land || null }, t('landscape'));
+  land.addEventListener('change', () => page({ land: land.checked ? 1 : 0 }));
+  const show = h('sav-switch', { checked: !!s.nshow || null }, t('note_names_show'));
+  show.addEventListener('change', () => ed.setSettings({ nshow: show.checked ? 1 : undefined, nl: ed.settings.nl || (ed.it ? 'it' : 'en') }));
+  const nl = select(t('note_names'), NOTE_LANGS.map(([k, l]) => [k, l]), s.nl || (ed.it ? 'it' : 'en'), (v) => ed.setSettings({ nl: v }));
+  return h('div.pstack',
+    sec(t('paper'), size, sp, land),
+    sec(t('note_names'), show, nl, h('p.muted.small', t('note_names_page_t'))),
+    sec(t('score_info'), panelInput(t('title_l'), title, 160, (v) => v && setTitle(v)), panelInput(t('subtitle'), s.sub, 160, (v) => ed.setSettings({ sub: v })),
+      panelInput(t('composer'), s.composer, 120, (v) => ed.setSettings({ composer: v })), panelInput(t('lyricist'), s.lyricist, 120, (v) => ed.setSettings({ lyricist: v })),
+      panelInput(t('copyright'), s.copy, 200, (v) => ed.setSettings({ copy: v }))));
 }
 
-export function pageDialog(ed) {
-  const s = ed.settings;
-  const size = select(t('paper'), [['a4', 'A4 (210 × 297 mm)'], ['letter', 'Letter (8.5 × 11 in)']], s.page.size), land = h('sav-switch', { checked: !!s.page.land || null }, t('landscape'));
-  const sp = select(t('staff_size'), [1.4, 1.5, 1.6, 1.75, 1.9, 2, 2.2, 2.5].map((x) => [String(x), t('staff_size_v', { mm: (x * 4).toFixed(1) })]), String(s.page.sp));
-  const nl = select(t('note_names'), NOTE_LANGS.map(([k, l]) => [k, l]), s.nl || (ed.it ? 'it' : 'en')), show = h('sav-switch', { checked: !!s.nshow || null }, t('note_names_show'));
-  dialog({ title: t('page_setup'), width: '28rem', body: h('div.form', h('div.grid2', size, sp), land, h('sav-divider'), nl, show, h('p.muted.small', t('note_names_page_t'))),
-    actions: [{ label: t('cancel') }, { label: t('apply'), primary: true, run: () => ed.setSettings({ page: { size: size.value, sp: +sp.value, ...(land.checked ? { land: 1 } : {}) }, nl: nl.value, nshow: show.checked ? 1 : undefined }) }] });
-}
-
-export function instrumentsDialog(ed) {
-  const it = ed.it;
-  let parts = clone(ed.settings.parts);
-  const list = h('div.ilist');
-  const insOptions = FAMILIES.flatMap((f) => [[`~${f}`, '— ' + t('fam_' + f) + ' —', 'font-weight:600'], ...INSTRUMENTS.filter((x) => x[9] === f).map((x) => [x[0], x[it ? 2 : 1]])]);
-  const draw = () => put(list, parts.length ? parts.map((p, i) => {
-    const name = h('sav-input', { label: t('name'), value: p.name, maxlength: 60, size: 'sm' }), abbr = h('sav-input', { label: t('abbr'), value: p.abbr, maxlength: 20, size: 'sm' });
-    name.addEventListener('change', () => { p.name = name.value; }); abbr.addEventListener('change', () => { p.abbr = abbr.value; });
-    for (const x of [name, abbr]) x.addEventListener('keydown', (e) => e.stopPropagation());
-    const ins = select(t('instrument'), insOptions.filter((o) => !o[0].startsWith('~')), p.ins, (v) => { const x = INSTRUMENT[v]; if (p.name === INSTRUMENT[p.ins]?.[it ? 2 : 1] || !p.name) p.name = x[it ? 2 : 1]; if (p.abbr === INSTRUMENT[p.ins]?.[it ? 4 : 3] || !p.abbr) p.abbr = x[it ? 4 : 3]; p.ins = v; p.tr = x[7]; if (p.staves.length !== x[5].length || p.ins === 'drums') p.staves = x[5].map((c) => ({ clef: c })); draw(); });
-    const staves = num(t('staves'), p.staves.length, (v) => { const n = Math.max(1, Math.min(4, Math.round(v))); while (p.staves.length < n) p.staves.push({ clef: p.staves.length ? 'F' : 'G' }); p.staves.length = n; draw(); }, { min: 1, max: 4 });
-    const clefs = p.staves.map((s, k) => select(p.staves.length > 1 ? t('clef') + ' ' + (k + 1) : t('clef'), CLEFS.map((c) => [c, t('clef_' + c)]), s.clef, (v) => { s.clef = v; }));
-    const tr = num(t('transposition'), p.tr, (v) => { p.tr = Math.round(v); }, { min: -36, max: 36 });
-    const move = (d) => { const j = i + d; if (j < 0 || j >= parts.length) return; [parts[i], parts[j]] = [parts[j], parts[i]]; draw(); };
+/** Instruments: the parts of the score, top to bottom; each change goes into the score at once. */
+export function instrumentsPanel(ed, redraw) {
+  const it = ed.it, parts = clone(ed.settings.parts);
+  const commit = (again) => { if (!parts.length) return; ed.setSettings({ parts: clone(parts) }); if (again) redraw(); };
+  const insOptions = INSTRUMENTS.map((x) => [x[0], x[it ? 2 : 1]]);
+  const famOptions = FAMILIES.flatMap((f) => [[`~${f}`, '— ' + t('fam_' + f) + ' —', 'font-weight:600'], ...INSTRUMENTS.filter((x) => x[9] === f).map((x) => [x[0], x[it ? 2 : 1]])]).filter((o) => !o[0].startsWith('~'));
+  const cards = parts.map((p, i) => {
+    const name = panelInput(t('name'), p.name, 60, (v) => { p.name = v; commit(true); }), abbr = panelInput(t('abbr'), p.abbr, 20, (v) => { p.abbr = v; commit(); });
+    const ins = select(t('instrument'), insOptions, p.ins, (v) => { const x = INSTRUMENT[v]; if (p.name === INSTRUMENT[p.ins]?.[it ? 2 : 1] || !p.name) p.name = x[it ? 2 : 1]; if (p.abbr === INSTRUMENT[p.ins]?.[it ? 4 : 3] || !p.abbr) p.abbr = x[it ? 4 : 3]; p.ins = v; p.tr = x[7]; if (p.staves.length !== x[5].length || v === 'drums') p.staves = x[5].map((c) => ({ clef: c })); commit(true); });
+    const staves = num(t('staves'), p.staves.length, (v) => { const n = Math.max(1, Math.min(4, Math.round(v))); while (p.staves.length < n) p.staves.push({ clef: p.staves.length ? 'F' : 'G' }); p.staves.length = n; commit(true); }, { min: 1, max: 4 });
+    const clefs = p.staves.map((st, k) => select(p.staves.length > 1 ? t('clef') + ' ' + (k + 1) : t('clef'), CLEFS.map((c) => [c, t('clef_' + c)]), st.clef, (v) => { st.clef = v; commit(); }));
+    const tr = num(t('transposition'), p.tr, (v) => { p.tr = Math.round(v); commit(); }, { min: -36, max: 36 });
+    const move = (d) => { const j = i + d; if (j < 0 || j >= parts.length) return; [parts[i], parts[j]] = [parts[j], parts[i]]; commit(true); };
     return h('sav-card.icard', { appearance: 'outlined' }, h('div.ihead', h('b', `${i + 1}. ${p.name || INSTRUMENT[p.ins]?.[it ? 2 : 1]}`), h('span.spacer'),
       btn('', { icon: 'arrow-up', size: 'sm', appearance: 'ghost', title: t('move_up'), disabled: i === 0 || null, onclick: () => move(-1) }), btn('', { icon: 'arrow-down', size: 'sm', appearance: 'ghost', title: t('move_down'), disabled: i === parts.length - 1 || null, onclick: () => move(1) }),
-      btn('', { icon: 'trash-2', size: 'sm', appearance: 'ghost', variant: 'danger', title: t('remove'), disabled: parts.length < 2 || null, onclick: () => { parts.splice(i, 1); draw(); } })),
-    h('div.grid2', name, abbr), h('div.grid2', ins, staves), h('div.grid2', ...clefs, tr), h('p.muted.small', t('transposition_t')));
-  }) : h('p.muted', t('no_parts')));
-  const addSel = select(t('add_instrument'), insOptions.filter((o) => !o[0].startsWith('~')), 'violin');
-  const add = btn(t('add'), { icon: 'plus', size: 'sm', onclick: () => { parts.push(makePart(addSel.value, it, parts.length)); draw(); requestAnimationFrame(() => list.lastElementChild?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); } });
-  draw();
-  dialog({ title: t('instruments'), width: '40rem', body: h('div.form', h('div.prow.end', addSel, add), list),
-    actions: [{ label: t('cancel') }, { label: t('apply'), primary: true, run: () => { if (!parts.length) return false; ed.setSettings({ parts }); } }] });
+      btn('', { icon: 'trash-2', size: 'sm', appearance: 'ghost', variant: 'danger', title: t('remove'), disabled: parts.length < 2 || null, onclick: () => { parts.splice(i, 1); commit(true); } })),
+    name, abbr, ins, h('div.grid2', staves, tr), ...clefs, h('p.muted.small', t('transposition_t')));
+  });
+  const addSel = select(t('add_instrument'), famOptions, 'violin');
+  const add = btn(t('add'), { icon: 'plus', size: 'sm', onclick: () => { parts.push(makePart(addSel.value, it, parts.length)); commit(true); } });
+  return h('div.pstack', sec('', h('div.prow.end', addSel, add)), h('div.ilist.inpanel', cards));
 }
 
-export function mixerPop(ed, trigger) {
-  trigger.slot = 'trigger';
-  const pop = h('sav-popover', { placement: 'bottom-end', 'sheet-on-mobile': true, heading: t('mixer'), style: '--width:20rem' }, trigger);
-  pop.addEventListener('sav-show', () => {
-    const P = ed.prefs, s = ed.settings;
-    for (const x of [...pop.children]) if (x !== trigger) x.remove();
-    const tempo = h('sav-range', { label: t('tempo_scale'), value: P.tempoScale || 100, min: 25, max: 200, step: 5, unit: '%', 'show-value': true });
-    tempo.addEventListener('change', () => { ed.setPref({ tempoScale: +tempo.value }); if (ed.playing()) { ed.stopPlay(); ed.play(); } });
-    const met = h('sav-switch', { size: 'sm', checked: !!P.metronome || null }, t('metronome'));
-    met.addEventListener('change', () => ed.setPref({ metronome: met.checked }));
-    const ch = h('sav-switch', { size: 'sm', checked: !!P.playChords || null }, t('play_chords'));
-    ch.addEventListener('change', () => ed.setPref({ playChords: ch.checked }));
-    const snd = h('sav-switch', { size: 'sm', checked: P.sound !== false || null }, t('sound_input'));
-    snd.addEventListener('change', () => ed.setPref({ sound: snd.checked }));
-    const rows = s.parts.map((p, i) => {
-      const r = h('sav-range', { label: p.name || INSTRUMENT[p.ins]?.[ed.it ? 2 : 1], value: Math.round((p.vol ?? .8) * 100), min: 0, max: 100, step: 5, 'show-value': true, unit: '%' });
-      const mute = h('sav-switch', { size: 'sm', checked: !p.mute || null, 'aria-label': t('audible') });
-      const save = () => { const parts = clone(ed.settings.parts); parts[i] = { ...parts[i], vol: +r.value / 100, mute: mute.checked ? undefined : 1 }; if (!parts[i].mute) delete parts[i].mute; ed.setSettings({ parts }); };
-      r.addEventListener('change', save); mute.addEventListener('change', save);
-      return h('div.mixrow', r, mute);
-    });
-    pop.append(h('div.stack.mix', tempo, met, ch, snd, h('sav-divider'), rows));
+/** Sound: speed, metronome, chords, the sound while writing, and the volume of each instrument. */
+export function soundPanel(ed) {
+  const P = ed.prefs, s = ed.settings;
+  const tempo = h('sav-range', { label: t('tempo_scale'), value: P.tempoScale || 100, min: 25, max: 200, step: 5, unit: '%', 'show-value': true });
+  tempo.addEventListener('change', () => { ed.setPref({ tempoScale: +tempo.value }); if (ed.playing()) { ed.stopPlay(); ed.play(); } });
+  const sw = (key, label, on) => { const x = h('sav-switch', { size: 'sm', checked: on || null }, label); x.addEventListener('change', () => ed.setPref({ [key]: x.checked })); return x; };
+  const rows = s.parts.map((p, i) => {
+    const r = h('sav-range', { label: p.name || INSTRUMENT[p.ins]?.[ed.it ? 2 : 1], value: Math.round((p.vol ?? .8) * 100), min: 0, max: 100, step: 5, 'show-value': true, unit: '%' });
+    const mute = h('sav-switch', { size: 'sm', checked: !p.mute || null, 'aria-label': t('audible') });
+    const save = () => { const parts = clone(ed.settings.parts); parts[i] = { ...parts[i], vol: +r.value / 100, mute: mute.checked ? undefined : 1 }; if (!parts[i].mute) delete parts[i].mute; ed.setSettings({ parts }); };
+    r.addEventListener('change', save); mute.addEventListener('change', save);
+    return h('div.mixrow', r, mute);
   });
-  return pop;
+  return h('div.pstack', sec(t('play'), tempo, sw('metronome', t('metronome'), !!P.metronome), sw('playChords', t('play_chords'), !!P.playChords), sw('sound', t('sound_input'), P.sound !== false)), sec(t('instruments'), rows));
 }
 
 const INTERVALS = [[0, 0, 'iv_p1'], [1, 1, 'iv_m2'], [2, 1, 'iv_M2'], [3, 2, 'iv_m3'], [4, 2, 'iv_M3'], [5, 3, 'iv_p4'], [6, 3, 'iv_a4'], [7, 4, 'iv_p5'], [8, 5, 'iv_m6'], [9, 5, 'iv_M6'], [10, 6, 'iv_m7'], [11, 6, 'iv_M7'], [12, 7, 'iv_p8']];

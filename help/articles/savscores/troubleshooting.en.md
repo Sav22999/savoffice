@@ -8,7 +8,7 @@ keywords: problems, help, no sound, silent, MusicXML different, file too big, gu
 
 ## I hear nothing
 
-- Check the volume of the device, and that the instrument is not silenced in **Sound and tempo**.
+- Check the volume of the device, and that the instrument is not silenced in the [[icon:audio-lines|Sound]] panel.
 - On an iPhone or iPad, turn off the silent switch.
 - The browser starts the sound only after you press something on the page: press [[icon:play|Play]] again.
 
@@ -26,4 +26,4 @@ A score written without an account lives only in that page: closing it loses it.
 
 ## The names under the notes are in the wrong language
 
-Each score keeps its own: change it in **Page setup**. See [The names of the notes in your language](help:savscores/note-names).
+Each score keeps its own: change it in the [[icon:file|Page]] panel. See [The names of the notes in your language](help:savscores/note-names).

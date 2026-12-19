@@ -27,9 +27,10 @@ Non c’è niente da salvare: ogni modifica resta nel tuo account mentre lavori.
 
 ## Le parti dell’editor
 
-- **In alto**: il titolo, annulla e ripeti, [[icon:play|Riproduci]], **Suono e velocità**, **Strumenti**, **Impostazione pagina**, scarica e stampa.
+- **In alto**: il titolo (con il salvataggio sotto), annulla e ripeti, testo, accordi, testo libero, lettere di chiamata e nuove battute, [[icon:play|Riproduci]], scarica e stampa, [[icon:ellipsis-vertical|Altro]].
 - **La barra delle note**: **Inserimento note**, le durate, pausa, punto, legatura di valore, le alterazioni e la voce.
+- **A sinistra**: le pagine, in piccolo; premine una per andarci. [[icon:panel-left|Mostra o nascondi le pagine]] in basso le nasconde.
 - **La pagina**: lo spartito come verrà stampato. Fai clic su una nota o su una battuta per selezionarla.
-- **Il pannello laterale**: **Tavolozze** (chiavi, armature, tempi, dinamiche, articolazioni, linee, ritornelli, andamento, testo…) e **Proprietà** di ciò che è selezionato.
+- **I pannelli a destra**: [[icon:layout-grid|Tavolozze]] (chiavi, armature, tempi, dinamiche, articolazioni, linee, ritornelli, andamento, testo…), [[icon:sliders-horizontal|Proprietà]] di ciò che è selezionato, [[icon:users|Strumenti]], [[icon:file|Pagina]] e [[icon:audio-lines|Suono]]. Premine uno per aprirlo, di nuovo per chiuderlo.
 
 Poi: [Scrivere le note](help:savscores/write-notes).

@@ -1,12 +1,12 @@
 ---
 title: Clefs, keys, dynamics and the other symbols
-summary: The palettes of the side panel: clefs, key and time signatures, dynamics, articulations, lines, repeats, tempo and text.
+summary: The palettes on the right: clefs, key and time signatures, dynamics, articulations, lines, repeats, tempo and text.
 category: create
 order: 20
 keywords: clef, key signature, time signature, dynamics, crescendo, staccato, accent, fermata, slur, repeat, volta, coda, segno, tempo, palette
 ---
 
-Every symbol that is not a note is in the **Palettes** tab of the side panel. Select a note, a measure or a range, then press the symbol: it goes on what is selected.
+Every symbol that is not a note is in the [[icon:layout-grid|Palettes]] panel on the right. Select a note, a measure or a range, then press the symbol: it goes on what is selected.
 
 | Palette | What it holds |
 |---|---|
@@ -26,4 +26,4 @@ A clef, key or time signature put on a measure in the middle of the piece holds 
 
 ## The properties
 
-The **Properties** tab shows what is selected and lets you change it: the duration, the pitch and the accidental of a note, its stem, its head, the beam; for a measure, its barline, the repeat, the ending and the tempo. [[key:X]] flips the stem or the slur.
+The [[icon:sliders-horizontal|Properties]] panel shows what is selected and lets you change it: the duration, the pitch and the accidental of a note, its stem, its head, the beam; for a measure, its barline, the repeat, the ending and the tempo. [[key:X]] flips the stem or the slur.

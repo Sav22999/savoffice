@@ -30,7 +30,7 @@ Press [[icon:download|Download]] at the top and choose the format. A score of se
 
 ## Print
 
-Press [[icon:download|Download]] › **Print**, or [[key:Mod+P]]: the pages go to the printer at the size of the paper chosen in **Page setup**.
+Press [[icon:download|Download]] › **Print**, or [[key:Mod+P]]: the pages go to the printer at the size of the paper chosen in the [[icon:file|Page]] panel.
 
 ## With SavDrive
 

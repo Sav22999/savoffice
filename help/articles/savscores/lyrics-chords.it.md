@@ -19,7 +19,7 @@ Le pause si saltano: la sillaba dopo va sulla nota successiva.
 
 Seleziona una nota e premi [[key:Mod+K]], o **Sigla dell’accordo** nella tavolozza **Testo**. Scrivi l’accordo come si scrive di solito: `C`, `Am7`, `F#m7b5`, `Bb/D`, `Gsus4`… **Spazio** va alla nota successiva.
 
-Per sentire gli accordi mentre lo spartito suona, attiva **Suona le sigle degli accordi** in **Suono e velocità**.
+Per sentire gli accordi mentre lo spartito suona, attiva **Suona le sigle degli accordi** nel pannello [[icon:audio-lines|Suono]].
 
 > [!tip]
 > Il modello **Melodia e accordi** è un solo pentagramma pronto per una melodia, le sue parole e i suoi accordi.

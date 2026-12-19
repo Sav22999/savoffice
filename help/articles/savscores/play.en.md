@@ -12,9 +12,9 @@ Press [[icon:play|Play]] at the top, or [[key:Space]]. The score plays from the 
 
 Repeats, endings, D.C., D.S. and codas are played as written; ties hold the note, dynamics change the loudness.
 
-## Sound and tempo
+## Sound
 
-Press [[icon:sliders-horizontal|Sound and tempo]] at the top:
+Open the [[icon:audio-lines|Sound]] panel on the right:
 
 - **Speed**: from 25% to 200% of the tempo written in the score, to practise slower without changing the score.
 - **Metronome**: a click on every beat.

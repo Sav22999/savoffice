@@ -8,7 +8,7 @@ keywords: problemi, aiuto, niente suono, muto, MusicXML diverso, file troppo gra
 
 ## Non sento niente
 
-- Controlla il volume del dispositivo, e che lo strumento non sia zittito in **Suono e velocità**.
+- Controlla il volume del dispositivo, e che lo strumento non sia zittito nel pannello [[icon:audio-lines|Suono]].
 - Su iPhone o iPad disattiva l’interruttore silenzioso.
 - Il browser fa partire il suono solo dopo che hai premuto qualcosa nella pagina: premi di nuovo [[icon:play|Riproduci]].
 
@@ -26,4 +26,4 @@ Uno spartito scritto senza account vive solo in quella pagina: chiudendola si pe
 
 ## I nomi sotto le note sono nella lingua sbagliata
 
-Ogni spartito tiene la sua: cambiala in **Impostazione pagina**. Vedi [I nomi delle note nella tua lingua](help:savscores/note-names).
+Ogni spartito tiene la sua: cambiala nel pannello [[icon:file|Pagina]]. Vedi [I nomi delle note nella tua lingua](help:savscores/note-names).

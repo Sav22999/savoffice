@@ -8,7 +8,7 @@ keywords: telefono, tablet, tocco, iPhone, Android, iPad, installa, app, offline
 
 ## Con un dito
 
-Sul telefono il pannello laterale con tavolozze e proprietà si apre dal suo pulsante e si chiude quando hai finito, così la pagina ha tutto lo schermo. Per scrivere le note attiva **Inserimento note** e tocca il pentagramma all’altezza della nota, o apri la **Tastiera del pianoforte** e premi i suoi tasti. Lo zoom è in fondo alla pagina.
+Sul telefono i pannelli (tavolozze, proprietà, strumenti, pagina, suono) sono nella barra in basso: ognuno si apre sopra la pagina e si chiude con la sua [[icon:x|Chiudi]], così la pagina ha tutto lo schermo. Per scrivere le note attiva **Inserimento note** e tocca il pentagramma all’altezza della nota, o apri la **Tastiera del pianoforte** e premi i suoi tasti. Lo zoom è in fondo alla pagina.
 
 ## Installala
 

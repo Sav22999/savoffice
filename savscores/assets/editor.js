@@ -19,7 +19,7 @@ import { pageSVG } from './render.js';
 import * as E from './edit.js';
 import { createPlayer } from './play.js';
 import { registerMusicIcons } from './musicons.js';
-import { buildPalette, buildProps, instrumentsDialog, mixerPop, pageDialog, scoreDialog, transposeDialog } from './panels.js';
+import { buildPalette, buildProps, instrumentsPanel, pagePanel, soundPanel, transposeDialog } from './panels.js';
 import { keep as keepOff, take as takeOff, drop as dropOff } from '../../assets/savoffice/offline-keep.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -265,6 +265,7 @@ export async function editorScreen(root, id) {
     while (pageEls.length > L.pages.length) pageEls.pop().box.remove();
     paint();
     pagesLabel.textContent = L.pages.length === 1 ? t('pages_1') : t('pages_n', { n: L.pages.length });
+    drawStrip();
   }
   function resize() { const k = px(); pageEls.forEach((el) => { el.box.style.width = Math.round(el.page.w * k) + 'px'; el.box.style.height = Math.round(el.page.h * k) + 'px'; }); zoomLabel.textContent = Math.round(zoom * 100) + '%'; }
   /** The selection, the cursor, the ghost note and the playback, drawn over the pages. */
@@ -758,13 +759,17 @@ export async function editorScreen(root, id) {
 
   // ---------------------------------------------------------------- the bars
   const undoB = iconBtn('undo-2', t('undo'), () => undo(), { kbd: 'Mod+Z' }), redoB = iconBtn('redo-2', t('redo'), () => redo(), { kbd: 'Mod+Shift+Z' });
-  const playB = iconBtn('play', t('play'), () => play(), { kbd: 'Space' }), stopB = iconBtn('square', t('stop'), () => stopPlay());
-  const syncPlay = () => { const on = playing(); playB.button.setAttribute('icon', on ? 'pause' : 'play'); playB.button.label = t(on ? 'pause' : 'play'); playB.on(on); };
+  // Play: the main button of the score, as «Present» in SavPresentations; Stop next to it
+  const playIc = h('sav-icon', { slot: 'prefix', name: 'play' }), playTx = h('span.ptx', t('play'));
+  const playB = h('sav-button', { variant: 'primary', size: 'sm', title: t('play') + ' (' + K('Space') + ')' }, playIc, playTx), stopB = h('sav-button', { variant: 'primary', size: 'sm', square: true, icon: 'square', label: t('stop'), title: t('stop') });
+  playB.addEventListener('click', () => play()); stopB.addEventListener('click', () => stopPlay());
+  const playG = h('sav-button-group.pgroup', playB, stopB);
+  const syncPlay = () => { const on = playing(); playIc.setAttribute('name', on ? 'pause' : 'play'); playTx.textContent = t(on ? 'pause' : 'play'); };
   const ed = {
     get settings() { return settings; }, get sel() { return sel; }, get input() { return input; }, get info() { return info; }, it, measures, keys, selEvents, selEv, selMeasure, selStaff, partOf,
     setSettings, patchMeasure, measureProps, setTime, setKey, setClef, setAcc, toggleArt, setDyn, setHead, setBeam, setStem, addLine, removeLinesOf, toRest, toggleTie, toggleDot, setDuration, tuplet, flipStem,
     insertMeasures, appendMeasures, deleteMeasures, startText, nextMark, select, setInput, mapEvents, mapNotes, applyMeasures, transposeSel, change, all, order: () => order, keyOf,
-    get prefs() { return P; }, noteLang, buildKeys: () => { if (keysBox.firstChild) buildKeys(); }, setPref: (x) => { P = { ...P, ...x }; setPrefs(x).catch(() => {}); }, play, stopPlay, playing, render: () => { info = walk(all(), settings); render(); },
+    get prefs() { return P; }, noteLang, buildKeys: () => { if (keysBox.firstChild) buildKeys(); }, setPref: (x) => { P = { ...P, ...x }; setPrefs(x).catch(() => {}); }, play, stopPlay, playing, openPanel: (k) => setTab(k), render: () => { info = walk(all(), settings); render(); },
   };
   // the bar of the notes
   const durB = {};
@@ -779,7 +784,6 @@ export async function editorScreen(root, id) {
   const setVoice = (v) => { input.v = v; if (caret) caret = { ...caret, v }; syncBar(); paint(); };
   v1B.addEventListener('click', () => setVoice(0)); v2B.addEventListener('click', () => setVoice(1));
   const kbdB = iconBtn('piano', t('keyboard'), () => toggleKeys());
-  const panelB = iconBtn('panel-left', t('panels'), () => togglePanel());
   function syncBar() {
     inputB.on(input.on);
     for (const [d, b] of Object.entries(durB)) b.on(+d === input.d);
@@ -788,7 +792,7 @@ export async function editorScreen(root, id) {
     updateStatusLine();
   }
   const sep = () => h('span.tsep');
-  const notebar = h('div.nbar', inputB, sep(), Object.values(durB).reverse(), dotB, ddotB, sep(), restB, tieB, sep(), flatB, natB, sharpB, sep(), h('span.vbs', v1B, v2B), sep(), tupB, flipB, h('span.spacer'), kbdB, panelB);
+  const notebar = h('div.nbar', inputB, sep(), Object.values(durB).reverse(), dotB, ddotB, sep(), restB, tieB, sep(), flatB, natB, sharpB, sep(), h('span.vbs', v1B, v2B), sep(), tupB, flipB, h('span.spacer'), kbdB);
 
   // the title bar
   const titleIn = h('sav-input.dtitle', { value: title, maxlength: 160, size: 'sm', 'aria-label': t('rename'), spellcheck: 'false' });
@@ -797,12 +801,12 @@ export async function editorScreen(root, id) {
   const exp = async (name) => { closeText(); const f = await import('./files.js'); try { await f[name](doc()); if (guest && name === 'saveSavsco' && !busy()) guestDirty = false; } catch (e) { fail(e); } };
   const dlList = [['download', t('save_savsco'), () => exp('saveSavsco')], '-', ['file-text', t('save_pdf'), () => exp('savePdf')], ['file-music', t('save_musicxml'), () => exp('saveMusicXML')], ['audio-lines', t('save_midi'), () => exp('saveMidi')], ['image', t('save_png'), () => exp('savePng')], ['file-image', t('save_svg'), () => exp('saveSvg')], '-', ['printer', t('print'), () => exp('printScore'), { kbd: 'Mod+P' }]];
   const downloadB = drop(h('sav-button', { icon: 'download', label: t('download_as'), title: t('download_as'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), dlList, { placement: 'bottom-end', label: t('download_as') });
-  const mixB = mixerPop(ed, h('sav-button', { icon: 'sliders-horizontal', label: t('mixer'), title: t('mixer'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }));
   const importFile = () => { const f = h('input', { type: 'file', accept: '.savsco,.musicxml,.mxl,.xml' }); f.addEventListener('change', async () => { if (!f.files[0]) return; try { const { readScoreFile } = await import('./files.js'); const d = await readScoreFile(f.files[0]); appendScore(d); } catch (e) { fail(e); } }); f.click(); };
   const moreList = () => [
-    ['file-pen-line', t('score_info'), () => scoreDialog(ed, title, (v) => { if (v && v !== title) { title = v; titleIn.value = v; titleDirty = true; render(); queueSave(300); } })],
-    ['users', t('instruments'), () => instrumentsDialog(ed), { kbd: 'I' }],
-    ['file', t('page_setup'), () => pageDialog(ed)],
+    ['file-pen-line', t('score_info'), () => setTab('page')],
+    ['users', t('instruments'), () => setTab('instruments'), { kbd: 'I' }],
+    ['file', t('page_setup'), () => setTab('page')],
+    ['audio-lines', t('mixer'), () => setTab('sound')],
     ['arrow-up-down', t('transpose'), () => transposeDialog(ed)],
     '-',
     ['plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }], ['between-vertical-start', t('insert_measure'), () => insertMeasures(1), { kbd: 'Ins' }], ['trash-2', t('delete_measures'), () => deleteMeasures(), { kbd: 'Mod+Del' }],
@@ -814,16 +818,59 @@ export async function editorScreen(root, id) {
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? ['-', ['cloud-upload', d.label, d.run]] : []; })()),
   ];
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
-  const backB = iconBtn('arrow-left', t('back_home'), () => go(guest ? '#/welcome' : '#/')), brandA = h('a.wbrand', { href: '#/', title: 'SavScores' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' }));
-  const top = h('header.stop', backB, brandA, h('div.wtitle', titleIn), status, h('span.spacer'), undoB, redoB, h('span.tsep'), playB, stopB, mixB, h('span.tsep.mhide'), downloadB, moreB, h('span.tsep.mhide'), h('span.mhide', userMenu()));
+  const setTitle = (v) => { if (!v || v === title) return; title = v; titleIn.value = v; titleDirty = true; document.title = title + ' – SavScores'; render(); queueSave(300); };
+  // the title bar, as in the other editors of SavOffice: the icon (home), the title with what happened to the saving under
+  // it, undo and redo, what goes on the score; on the right Play, download, ⋮ and the account
+  const homeA = h('a.ehome', { href: guest ? '#/welcome' : '#/', title: t('back_home'), 'aria-label': t('back_home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
+  const insB = h('span.ins.mhide', iconBtn('mic-vocal', t('lyrics'), () => startText('lyr'), { kbd: 'Mod+L' }), iconBtn('hash', t('chord'), () => startText('ch'), { kbd: 'Mod+K' }), iconBtn('type', t('staff_text'), () => startText('tx'), { kbd: 'Mod+T' }),
+    iconBtn('m-mark', t('rehearsal'), () => measureProps({ mark: nextMark() }), { kbd: 'Mod+M' }), iconBtn('plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }));
+  const top = h('header.stop', homeA, h('div.etitle', titleIn, status), h('span.hist', undoB, redoB), insB, h('span.spacer'), playG, h('span.tsep.mhide'), downloadB, moreB, h('span.mhide', userMenu()));
 
-  // the side panel: palettes and properties
-  const propsBox = h('div.propsw');
-  const refreshProps = () => { if (gone) return; put(propsBox, buildProps(ed)); updateStatusLine(); };
-  const tabs = h('sav-tabs.ptabs', { active: P.tab || 'palette' }, h('sav-tab', { name: 'palette', label: t('palettes'), icon: 'layout-grid' }, buildPalette(ed)), h('sav-tab', { name: 'props', label: t('properties'), icon: 'sliders-horizontal' }, propsBox));
-  tabs.addEventListener('sav-tab-show', (e) => { if (e.target === tabs) ed.setPref({ tab: e.detail.name }); });
-  const side = h('aside.sside', tabs);
-  const togglePanel = () => { const open = !wrap.classList.contains('nopanel'); wrap.classList.toggle('nopanel', open); wrap.classList.toggle('panelopen', !open); if (!mobile()) ed.setPref({ panel: !open }); };
+  // the panels, from the rail on the right (as in SavDocuments and SavPresentations): one open at a time, with its title
+  // and its close button; on phones the rail is at the bottom and a panel opens as a sheet over the score
+  const TABS = [['palette', 'layout-grid', 'palettes'], ['props', 'sliders-horizontal', 'properties'], ['instruments', 'users', 'instruments'], ['page', 'file', 'page_tab'], ['sound', 'audio-lines', 'sound_tab']];
+  let tab = mobile() ? '' : (P.tab === undefined ? 'palette' : P.tab || '');
+  if (!TABS.some((x) => x[0] === tab)) tab = mobile() ? '' : 'palette';
+  const rail = h('sav-bottom-nav.rail', { label: t('panels') }), panel = h('aside.epanel');
+  let paletteEl = null;
+  const drawRail = () => { rail.replaceChildren(...TABS.map(([k, ic, l]) => h('sav-bottom-nav-item', { label: t(l), icon: ic, value: k, current: tab === k || null }))); queueMicrotask(() => window.SavOffice?.railMore?.(rail)); };
+  rail.addEventListener('sav-select', (e) => { e.stopPropagation(); setTab(tab === e.detail.value ? '' : e.detail.value); });
+  const panelBody = () => tab === 'palette' ? (paletteEl ||= buildPalette(ed)) : tab === 'props' ? buildProps(ed) : tab === 'instruments' ? instrumentsPanel(ed, () => drawPanel()) : tab === 'page' ? pagePanel(ed, title, setTitle) : soundPanel(ed);
+  function drawPanel(fresh) {
+    if (!tab) { panel.replaceChildren(); return; }
+    const y = fresh ? 0 : panel.querySelector('.pbody')?.scrollTop || 0;
+    panel.replaceChildren(h('div.phead', h('h2', t(TABS.find((x) => x[0] === tab)[2])), iconBtn('x', t('close'), () => setTab(''))), h('div.pbody', panelBody()));
+    panel.querySelector('.pbody').scrollTop = y;
+  }
+  function setTab(k) { tab = k; wrap?.classList.toggle('has-panel', !!k); if (!mobile()) ed.setPref({ tab: k }); drawRail(); drawPanel(true); }
+  const deepActive = () => { let a = document.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a; };
+  const typingInPanel = () => { const a = deepActive(); return a && panel.contains(a.getRootNode().host || a) && /^(INPUT|TEXTAREA)$/.test(a.tagName); };
+  /** After a change: the properties follow the selection; the other panels show the score as it is now (not while typing). */
+  const refreshProps = () => { if (gone) return; updateStatusLine(); if (!tab || tab === 'palette' || typingInPanel() || panel.querySelector('sav-select[open], sav-popover[open]')) return; drawPanel(); };
+  drawRail();
+
+  // on the left the pages, small (as the slides in SavPresentations): one press goes to that page
+  const strip = h('div.strip', { role: 'list', 'aria-label': t('pages_tab') });
+  const addMB = h('sav-button', { icon: 'plus', appearance: 'outline', variant: 'neutral', size: 'sm', block: true, title: t('append_measures') + ' (' + K('Mod+B') + ')' }, t('add_measures'));
+  addMB.addEventListener('click', () => appendMeasures(1));
+  const left = h('aside.eleft', strip, addMB);
+  let stripT = 0, curPage = 0;
+  const drawStrip = () => { clearTimeout(stripT); stripT = setTimeout(() => {
+    if (gone || !L) return;
+    while (strip.children.length > L.pages.length) strip.lastChild.remove();
+    pageEls.forEach((el, i) => {
+      let b = strip.children[i];
+      if (!b) { b = h('button.pthumb', { type: 'button', role: 'listitem', 'aria-label': t('page_n', { n: i + 1 }) }, h('span.pn', String(i + 1)), h('span.pimg')); b.addEventListener('click', () => toPage(i)); strip.append(b); }
+      const img = b.lastChild;
+      if (img.dataset.h !== el.html) { img.innerHTML = el.html; img.dataset.h = el.html; img.style.aspectRatio = `${el.page.w} / ${el.page.h}`; }
+      b.classList.toggle('on', i === curPage);
+    });
+  }, 250); };
+  const toPage = (i) => { const el = pageEls[i]; if (el) scroller.scrollTo({ top: el.box.offsetTop - 16, behavior: 'smooth' }); };
+  scroller.addEventListener('scroll', () => { const y = scroller.scrollTop + scroller.clientHeight / 3; let i = 0; pageEls.forEach((el, k) => { if (el.box.offsetTop <= y) i = k; }); if (i !== curPage) { curPage = i; [...strip.children].forEach((b, k) => b.classList.toggle('on', k === i)); } }, { passive: true });
+  let stripOn = !mobile() && P.strip !== false;
+  const toggleStrip = () => { stripOn = !stripOn; wrap.classList.toggle('nostrip', !stripOn); stripB.on(stripOn); ed.setPref({ strip: stripOn }); requestAnimationFrame(() => resize()); };
+  const stripB = iconBtn('panel-left', t('toggle_pages'), () => toggleStrip(), { place: 'top' });
 
   // the status line and the zoom
   const statusLine = h('span.sline');
@@ -832,7 +879,7 @@ export async function editorScreen(root, id) {
   zoomLabel.addEventListener('click', () => setZoom(1));
   const setZoom = (z) => { zoom = Math.max(.3, Math.min(3, z)); resize(); paint(); ed.setPref({ zoom }); };
   const fitWidth = () => { const w = scroller.clientWidth - 40, p = L.pages[0]; if (p) setZoom(w / (p.w * settings.page.sp * MM)); };
-  const foot = h('footer.sfoot', statusLine, h('span.spacer'), pagesLabel, iconBtn('zoom-out', t('zoom_out'), () => setZoom(zoom / 1.15), { place: 'top' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => setZoom(zoom * 1.15), { place: 'top' }));
+  const foot = h('footer.sfoot', h('span.mhide', stripB), statusLine, h('span.spacer'), pagesLabel, iconBtn('zoom-out', t('zoom_out'), () => setZoom(zoom / 1.15), { place: 'top' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => setZoom(zoom * 1.15), { place: 'top' }));
   function updateStatusLine() {
     const x = selEv();
     let s = '';
@@ -843,7 +890,7 @@ export async function editorScreen(root, id) {
       s = `${t('measure')} ${info[x.mi].num || 1}, ${t('beat')} ${beat} · ${p?.name || ''}${p?.staves.length > 1 ? ' (' + (+x.sk.split('.').pop() + 1) + ')' : ''} · ${t('voice')} ${x.v + 1} · ${what}`;
     } else if (sel?.k === 'range') s = sel.m0 === sel.m1 ? `${t('measure')} ${info[sel.m0]?.num}` : t('measures_sel', { a: info[sel.m0]?.num, b: info[sel.m1]?.num });
     else s = t('st_hint');
-    statusLine.textContent = s;
+    statusLine.textContent = s; statusLine.title = s;
   }
 
   // the piano keyboard
@@ -873,7 +920,9 @@ export async function editorScreen(root, id) {
   }
   const toggleKeys = () => { keysBox.hidden = !keysBox.hidden; if (!keysBox.hidden && !keysBox.firstChild) buildKeys(); kbdB.on(!keysBox.hidden); ed.setPref({ keys: !keysBox.hidden }); };
 
-  const wrap = h('div.sc' + (P.panel === false || mobile() ? '.nopanel' : ''), top, h('div.sbody', side, h('div.sedit', notebar, scroller, keysBox, foot)));
+  const wrap = h('div.sc' + (tab ? '.has-panel' : '') + (stripOn ? '' : '.nostrip'), top, notebar, h('div.sbody', left, h('div.sedit', scroller, keysBox, foot), panel, rail));
+  stripB.on(stripOn);
+  drawPanel(true);
   put(root, wrap);
   if (!keysBox.hidden) buildKeys();
   kbdB.on(!keysBox.hidden);
@@ -1050,7 +1099,7 @@ export async function editorScreen(root, id) {
     if (k === '>') { e.preventDefault(); addLine('dim'); return; }
     if (low === 'x' && !e.shiftKey) { e.preventDefault(); flipStem(); return; }
     if (low === 'r' && !e.shiftKey) { e.preventDefault(); repeatSel(); return; }
-    if (low === 'i' && !e.shiftKey) { e.preventDefault(); instrumentsDialog(ed); return; }
+    if (low === 'i' && !e.shiftKey) { e.preventDefault(); setTab(tab === 'instruments' ? '' : 'instruments'); return; }
     if (low === 'p' && e.shiftKey) { e.preventDefault(); toggleKeys(); return; }
     const L2 = 'cdefgab'.indexOf(low);
     if (L2 >= 0 && !e.altKey && low.length === 1) {
@@ -1086,7 +1135,7 @@ export async function editorScreen(root, id) {
   wrap.addEventListener('drop', onDrop);
   const onHide = () => { if (guest) return; if (document.visibilityState === 'hidden') { if (busy()) keepHere(); flush(true); } };
   const onUnload = (e) => { if (!guest && busy()) { keepHere(); flush(true); e.preventDefault(); e.returnValue = ''; } };
-  const onResize = () => { if (mobile() && !wrap.classList.contains('nopanel') && !wrap.classList.contains('panelopen')) wrap.classList.add('nopanel'); };
+  const onResize = () => { if (mobile() && stripOn) { stripOn = false; wrap.classList.add('nostrip'); } };
 
   function shortcuts() {
     const row = (k, l) => h('div.kb', h('span', l), h('kbd', K(k)));

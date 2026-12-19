@@ -1,7 +1,14 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 export const CHANGES = [
+  {
+    v: '1.0.1', date: '2026-12-19', items: [
+      ['The editor looks like the other editors of SavOffice: the pages on the left, the panels on the right (Palettes, Properties, Instruments, Page, Sound), Play as the main button at the top; on phones the panels are in the bar at the bottom', 'L’editor è come gli altri editor di SavOffice: le pagine a sinistra, i pannelli a destra (Tavolozze, Proprietà, Strumenti, Pagina, Suono), Riproduci come pulsante principale in alto; sul telefono i pannelli sono nella barra in basso'],
+      ['Instruments, page, title and credits and sound are changed in their panel, and every change goes into the score at once', 'Strumenti, pagina, titolo e crediti e suono si cambiano nel loro pannello, e ogni modifica entra subito nello spartito'],
+      ['In English the cello and the double bass are called Cello and Double bass', 'In inglese violoncello e contrabbasso si chiamano Cello e Double bass'],
+    ],
+  },
   {
     v: '1.0.0', date: '2026-12-19', items: [
       ['SavScores is here: write scores for piano, voice, choir, string quartet, band or orchestra, from a template or a blank page, with the key, the time signature, the tempo and an upbeat chosen at the start', 'Arriva SavScores: scrivi spartiti per pianoforte, voce, coro, quartetto d’archi, banda o orchestra, da un modello o da una pagina bianca, con tonalità, tempo, andamento e anacrusi scelti all’inizio'],
