@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.24';
+export const VERSION = '1.5.25';
 
 export const CHANGES = [
+  {
+    v: '1.5.25', date: '2026-12-19', items: [
+      ['CET in the time pickers; short names on phones (Mine, Assign); dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'CET nei selettori dell\'ora; nomi brevi sul telefono (Le mie, Assegna); date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],
+    ],
+  },
   {
     v: '1.5.24', date: '2026-12-19', items: [
       ['Layout pass: the Slots panel has one name and Details the info icon; the page of a schedule wears its colour on its buttons; one solid button per screen (Share soft, Copy the link, Remove outline); the counts of the answers are stat cards; 24-hour 08:00 pickers; titles, times and template names no longer cut; the all-day count no longer floats by the avatar; no more Back to the home button on the results', 'Revisione del layout: il pannello Slot ha un solo nome e Dettagli l\'icona info; la pagina di una pianificazione usa il suo colore anche nei pulsanti; un solo pulsante pieno per schermata (Condividi tenue, Copia il link, Rimuovi bordato); i numeri delle risposte sono schede statistiche; orari a 24 ore 08:00; titoli, orari e nomi dei modelli non più tagliati; il numero di una giornata intera non vola più accanto all\'avatar; slot ovunque in italiano; niente più pulsante per tornare alla home nei risultati'],

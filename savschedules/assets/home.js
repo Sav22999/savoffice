@@ -44,10 +44,10 @@ export function newDialog(start = 'poll') {
   body.addEventListener('dblclick', (e) => { if (e.target.closest('.kindt, .pret')) d.primary?.click(); });
 }
 
-const shortDate = (iso) => new Date(iso).toLocaleDateString(getLang(), { day: 'numeric', month: 'short' });
+const shortDate = (iso) => new Date(iso).toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short' });
 function thumb(s) {
   const c = colorOf(s.color), first = s.first ? new Date(s.first) : null;
-  const tear = h('div.tear', h('b', first ? first.toLocaleDateString(getLang(), { month: 'short' }) : '—'), h('span', first ? String(first.getDate()) : '?'));
+  const tear = h('div.tear', h('b', first ? first.toLocaleDateString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { month: 'short' }) : '—'), h('span', first ? String(first.getDate()) : '?'));
   let stat;
   if (s.kind === 'slots' && s.places) stat = h('div.tstat', h('strong', `${s.taken}/${s.places}`), h('small', t('places_taken')), h('sav-progress-bar', { value: Math.round((s.taken / s.places) * 100), style: `--height:6px;--sav-color-primary:${c}`, 'aria-label': t('places_taken') }));
   else if (s.kind === 'assign' && s.expected) stat = h('div.tstat', h('strong', `${s.answers}/${s.expected}`), h('small', t('answers_n')), h('sav-progress-bar', { value: Math.min(100, Math.round((s.answers / s.expected) * 100)), style: `--height:6px;--sav-color-primary:${c}`, 'aria-label': t('answers_n') }));
@@ -57,7 +57,7 @@ function thumb(s) {
 
 /** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home). */
 export const sections = () => [['all', '', 'all_sch', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['polls', 'polls', 'polls', 'vote'], ['slots', 'slots', 'slot_sheets', 'ticket'], ['assign', 'assign', 'assign_sheets', 'shuffle'], ['starred', 'starred', 'starred', 'star'], ['answered', 'answered', 'answered', 'user-check'], ['trash', 'trash', 'trash', 'trash']]
-  .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
+  .map(([id, v, k, icon]) => ({ id, v, icon, label: t(k), short: id === 'all' ? t('all_sch_s') : id === 'assign' ? t('assign_sheets_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 
 export async function home(root, view = '') {
   let list = [], answered = [], term = '';
@@ -93,7 +93,7 @@ export async function home(root, view = '') {
   const bottom = () => {
     const b = HOME ? HOME.bar('savschedules', defs) : { defs, max: 5 };
     const nb = window.SavOffice?.bottomNav?.({ label: t('home'), current: view || 'all', max: b.max,
-      items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: '#/' + d.v })) });
+      items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, short: d.short, href: '#/' + d.v })) });
     if (!nb) return;
     if (bnav) bnav.replaceWith(nb); else root.firstElementChild?.append(nb);
     bnav = nb;

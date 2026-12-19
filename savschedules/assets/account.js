@@ -117,7 +117,7 @@ function forgot() {
 
 // ------------------------------------------------------------------ first page
 
-const wd = (i, o = 'short') => new Intl.DateTimeFormat(getLang(), { weekday: o, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
+const wd = (i, o = 'short') => new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: o, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
 /** Small pages of schedules for the fan of the first page: drawn, not real, the same in both themes. */
 function pages() {
   const bar = (title) => h('div.lp-bar', h('i.lp-dot'), h('b', title));

@@ -44,7 +44,7 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
   k_slots_t: ['Offer times with a number of places: each person takes one, and a full slot is locked for the others.', 'Offri slot con un certo numero di posti: ognuno ne prende uno e uno slot pieno si blocca per gli altri.'],
   k_poll_s: ['Find a date together', 'Trovate una data insieme'], k_slots_s: ['People book a place', 'Le persone prenotano un posto'],
   p_meeting: ['Team meeting', 'Riunione di gruppo'], p_dinner: ['Dinner with friends', 'Cena tra amici'], p_office: ['Office hours', 'Ricevimento'], p_interviews: ['Parent-teacher interviews', 'Colloqui con i genitori'], p_shifts: ['Volunteer shifts', 'Turni dei volontari'], p_visits: ['Guided visits', 'Visite guidate'],
-  all_sch: ['My schedules', 'Le mie pianificazioni'], polls: ['Polls', 'Sondaggi'], slot_sheets: ['Bookings', 'Prenotazioni'], starred: ['Starred', 'Preferiti'], answered: ['Answered by me', 'Le mie risposte'], trash: ['Trash', 'Cestino'],
+  all_sch: ['My schedules', 'Le mie pianificazioni'], all_sch_s: ['Mine', 'Le mie'], polls: ['Polls', 'Sondaggi'], slot_sheets: ['Bookings', 'Prenotazioni'], starred: ['Starred', 'Preferiti'], answered: ['Answered by me', 'Le mie risposte'], trash: ['Trash', 'Cestino'],
   open_now: ['open now', 'aperte ora'], new_answers: ['new answers', 'nuove risposte'], places_taken: ['places taken', 'posti presi'], answer_1: ['answer', 'risposta'], answers_n: ['answers', 'risposte'],
   see_answers: ['See the answers', 'Vedi le risposte'], open_as_guest: ['Open as a guest', 'Apri come ospite'], copy_link: ['Copy the link', 'Copia il link'], link_copied: ['Link copied', 'Link copiato'],
   star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], duplicate: ['Duplicate', 'Duplica'], copy_of: ['Copy of {t}', 'Copia di {t}'], title_l: ['Title', 'Titolo'],
@@ -170,7 +170,7 @@ not_ready: ['Not ready yet', 'Non ancora pronto'],
   // assignment (one slot each)
   k_assign: ['Slot assignment', 'Assegnazione slot'], k_assign_s: ['One slot each', 'Uno slot a testa'],
   k_assign_t: ['Everyone says when they are available; then each person gets a slot of their own, chosen with you.', 'Ognuno dice quando è disponibile; poi ciascuno riceve uno slot tutto suo, scelto con te.'],
-  p_rota: ['One day each', 'Un giorno a testa'], assign_sheets: ['Assignments', 'Assegnazioni'], untitled_assign: ['Untitled assignment', 'Assegnazione senza titolo'],
+  p_rota: ['One day each', 'Un giorno a testa'], assign_sheets: ['Assignments', 'Assegnazioni'], assign_sheets_s: ['Assign', 'Assegna'], untitled_assign: ['Untitled assignment', 'Assegnazione senza titolo'],
   r_assign: ['The assignment', 'L’assegnazione'], assign_rule_t: ['For every slot each person answers available, I can free myself or not available; then you give out the slots, with the rules below.', 'Per ogni slot ognuno risponde disponibile, posso liberarmi o non disponibile; poi assegni gli slot, con le regole qui sotto.'],
   expected: ['People expected', 'Persone attese'], expected_t: ['When this many have answered you get an email, and the solutions are ready.', 'Quando avranno risposto tutte ricevi un’email, e le soluzioni sono pronte.'],
   hide_answers_assign: ['Only you see who is available when.', 'Solo tu vedi chi è disponibile e quando.'],
@@ -259,5 +259,5 @@ export function when(iso) {
   if (s < 3600) return rtf.format(-Math.floor(s / 60), 'minute');
   if (s < 86400) return rtf.format(-Math.floor(s / 3600), 'hour');
   if (s < 7 * 86400) return rtf.format(-Math.floor(s / 86400), 'day');
-  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return d.toLocaleDateString((lang === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }

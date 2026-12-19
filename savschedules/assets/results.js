@@ -35,7 +35,7 @@ export async function results(root, pid) {
     for (const a of s.assignment || []) { const o = s.options.find((x) => x.id === a.option); if (o) given.set(a.response, [...(given.get(a.response) || []), o]); }
     const head = [t('name'), t('email'), t('note_l'), t('answered_at'), ...(assign() ? [t('assigned_col')] : []), ...opts.map((o) => (o.day || byDay([o], tz())[0][0]) + ' ' + span(o, tz(), t('all_day')) + (o.label ? ' ' + o.label : ''))];
     const yes = assign() ? t('av_yes') : t('yes'), maybe = assign() ? t('av_maybe') : t('maybe');
-    const rows = s.responses.map((r) => [r.name, r.email || '', r.note, r.at ? new Date(r.at).toLocaleString(getLang()) : '', ...(assign() ? [(given.get(r.id) || []).map(optText).join(' | ')] : []), ...opts.map((o) => (r.choices[o.id] === 2 ? (slots() ? 'X' : yes) : r.choices[o.id] === 1 ? maybe : assign() ? t('av_no') : ''))]);
+    const rows = s.responses.map((r) => [r.name, r.email || '', r.note, r.at ? new Date(r.at).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) : '', ...(assign() ? [(given.get(r.id) || []).map(optText).join(' | ')] : []), ...opts.map((o) => (r.choices[o.id] === 2 ? (slots() ? 'X' : yes) : r.choices[o.id] === 1 ? maybe : assign() ? t('av_no') : ''))]);
     const blob = toCsv([head, ...rows]);
     download(blob, fileName(s.title, 'csv'));
     window.SavOffice?.csvMade?.(blob, fileName(s.title, 'csv')); // «Open in SavSpreadsheets»
@@ -126,7 +126,7 @@ export async function results(root, pid) {
     // (Choose the best date, Confirm the assignment)
     put(page, h('header.htop', brand(), h('div.spacer'), userMenu()),
       h('main.rmain', h('div.rhead', h('span.spacer'), iconBtn('refresh-cw', t('refresh'), reload), btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => go('#/e/' + s.id) }), btn(t('share'), { icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => shareDialog(s) }), more),
-        h('div.rtitle', h('span.rk', icon(KINDS[s.kind].icon), t('k_' + s.kind)), h('h1', s.title), h('p.muted', [s.place, s.settings.deadline ? t('answers_until', { d: new Date(s.settings.deadline).toLocaleString(getLang(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : '', t('updated_w', { w: when(s.updated) })].filter(Boolean).join(' · '))),
+        h('div.rtitle', h('span.rk', icon(KINDS[s.kind].icon), t('k_' + s.kind)), h('h1', s.title), h('p.muted', [s.place, s.settings.deadline ? t('answers_until', { d: new Date(s.settings.deadline).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : '', t('updated_w', { w: when(s.updated) })].filter(Boolean).join(' · '))),
         s.status === 'suspended' ? h('sav-alert', { variant: 'danger' }, t('sch_suspended_t')) : null,
         stats(), h('div.rbody' + (slots() ? '.slots' : assign() ? '.assign' : ''), slots() ? [slotsView(), s.responses.length ? null : h('sav-card.tablec', empty('inbox', t('no_answers'), t('no_answers_t'), primary(t('share'), { icon: 'user-plus', onclick: () => shareDialog(s) })))] : assign() ? [av ? av.panel : null, s.options.length ? tableView() : h('sav-card', empty('calendar-x', t('no_slots'), t('no_slots_t'), primary(t('edit'), { href: '#/e/' + s.id })))] : pollView())),
       credit());

@@ -17,9 +17,8 @@ let HOUR = 44; // pixels of one hour in the week: taller when the slots are shor
 const isoZ = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
 const sameTime = (a, b) => (a || null) === (b || null) || (!!a && !!b && Date.parse(a) === Date.parse(b));
 const LENGTHS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 480];
-// the times of the pickers in 24 hours with two digits (08:00), as the app writes them everywhere: sav-time-picker shows
-// «8:00» with the it and en-GB locales; en-US with the 24-hour cycle gives «08:00» (its words still follow the page's lang)
-const HM = { locale: 'en-US', 'hour-cycle': '24' };
+// the times of the pickers in 24 hours with two digits (08:00), as the app writes them everywhere, whatever the page's language
+const HM = { 'hour-cycle': '24' };
 
 export async function editor(root, pid, start) {
   let s;

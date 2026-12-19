@@ -42,7 +42,7 @@ export async function answerPage(root, pid, urlKey) {
   function hero() {
     const st = s.settings, chips = [];
     if (s.place) chips.push(h('span.pchip', icon('map-pin'), s.place));
-    if (st.deadline && !s.closed) chips.push(h('span.pchip', icon('hourglass'), t('answers_until', { d: new Date(st.deadline).toLocaleString(getLang(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })));
+    if (st.deadline && !s.closed) chips.push(h('span.pchip', icon('hourglass'), t('answers_until', { d: new Date(st.deadline).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })));
     if (slots()) chips.push(h('span.pchip', icon('ticket'), st.maxPer === 1 ? t('pick_one') : st.maxPer ? t('pick_up_to', { n: st.maxPer }) : t('pick_any')));
     else if (assign()) chips.push(h('span.pchip', icon('shuffle'), st.perPerson === 0 ? t('assign_hint_share') : st.perPerson > 1 ? t('assign_hint_n', { n: st.perPerson }) : t('assign_hint')));
     else chips.push(h('span.pchip', icon('vote'), st.maybe ? t('vote_hint_maybe') : t('vote_hint')));
