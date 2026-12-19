@@ -1,0 +1,320 @@
+/**
+ * Contacts and identity: the SavChats ID of this account (with its QR code and the fingerprint of its key), the contacts
+ * (found by ID, by link or by QR code, never by phone number or by an address book sent to the server), their verification,
+ * and the windows that start a chat or a group.
+ *
+ * Levels of a contact (the three dots): 1 known only from a message it sent · 2 added by its ID or its link (the key comes
+ * from the server) · 3 verified in person (its QR code scanned, or the fingerprints compared and confirmed): the key is
+ * surely the one of that person. A key that changes brings the contact back to 1 and the chat says so.
+ *
+ * With SavContacts (the same account, ../savcontacts/api/): somebody of the address book invited to SavChats by email (with
+ * SavMail or the mail app of the device): the invitation carries only the link with the ID of this account.
+ */
+import { btn, confirm, dialog, empty, fail, h, icon, iconBtn, put, toast, face, hue, copyText, ask, mobile } from './ui.js';
+import { getLang, t } from './i18n.js';
+import { S, api } from './store.js';
+import { contact, directWith, dropContact, fmtId, nameOf, nick, putContact, putConv, setPrefs } from './data.js';
+import { fingerprint, keyHash } from './crypto.js';
+import { newGroup } from './sync.js';
+import { frame } from './shell.js';
+import { go } from './account.js';
+import { isOpen, unlock } from './vault.js';
+import { avatar, levelDots, lockedPane } from './chats.js';
+
+const ID_RE = /^[A-HJ-NP-Z2-9]{8}$/;
+export const cleanId = (s) => String(s || '').toUpperCase().replace(/[\s-]/g, '').replace(/.*#\/ADD\//, '').slice(0, 8);
+/** The link that adds this account (k: the hash of its key, only in the QR code: who scans it verifies it at once). */
+export const myLink = (withKey) => new URL(`#/add/${S.me.id}${withKey ? '?k=' + withKey : ''}`, location.href.split('#')[0]).href;
+
+// ------------------------------------------------------------------ QR codes (the libraries of SavAuthenticator)
+
+const script = (src, name) => new Promise((res, rej) => {
+  if (window[name]) return res(window[name]);
+  const s = document.createElement('script');
+  s.src = src; s.onload = () => (window[name] ? res(window[name]) : rej(new Error('qr'))); s.onerror = () => rej(Object.assign(new Error('qr_engine'), { code: 'qr_engine' }));
+  document.head.append(s);
+});
+async function qrSvg(text) {
+  const gen = await script('../savauthenticator/vendor/qrcode.js', 'qrcode');
+  const q = gen(0, 'M'); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+}
+/** The camera, until a QR code is read: its text (null: closed). */
+function scanQr(title) {
+  return new Promise(async (res) => {
+    if (!navigator.mediaDevices?.getUserMedia) { toast(t('cam_none'), 'danger'); res(null); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); } catch (e) { toast(t(e?.name === 'NotAllowedError' ? 'cam_denied' : 'cam_none'), 'danger'); res(null); return; }
+    let det = null, done = false, out = null;
+    try { if ('BarcodeDetector' in window && (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code')) det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch { /* jsQR */ }
+    if (!det) await script('../savauthenticator/vendor/jsQR.js', 'jsQR').catch(() => {});
+    const video = h('video.qrcam', { autoplay: true, playsinline: true, muted: true });
+    video.srcObject = stream;
+    const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+    const d = dialog({ title, width: '30rem', body: h('div.qrbox', video, h('div.qrframe'), h('p.muted.small.center', t('scan_hint'))), actions: [{ label: t('cancel') }], onclose: () => { done = true; stream.getTracks().forEach((x) => x.stop()); res(out); } });
+    const look = async () => {
+      if (done) return;
+      if (video.readyState >= 2 && video.videoWidth) {
+        c.width = Math.min(800, video.videoWidth); c.height = Math.round(c.width * video.videoHeight / video.videoWidth);
+        g.drawImage(video, 0, 0, c.width, c.height);
+        try {
+          if (det) { const r = await det.detect(c); if (r[0]?.rawValue) out = r[0].rawValue; }
+          else if (window.jsQR) { const img = g.getImageData(0, 0, c.width, c.height); const r = window.jsQR(img.data, c.width, c.height); if (r?.data) out = r.data; }
+        } catch { /* next frame */ }
+        if (out) { d.hide(); return; }
+      }
+      setTimeout(look, 180);
+    };
+    look();
+  });
+}
+/** What a QR code of SavChats says: {id, k} (or null). */
+export function readLink(text) {
+  const s = String(text || '').trim();
+  const m = /#\/add\/([A-Za-z0-9]{8})(?:\?k=([\w-]{20,64}))?/.exec(s);
+  if (m) return { id: m[1].toUpperCase(), k: m[2] || '' };
+  const id = cleanId(s);
+  return ID_RE.test(id) ? { id, k: '' } : null;
+}
+
+// ------------------------------------------------------------------ this account
+
+export async function myProfile() {
+  if (!(await ensureOpen())) return;
+  const hash = await keyHash(S.me.pub);
+  const qr = h('div.qr', { html: await qrSvg(myLink(hash)) });
+  const fp = await fingerprint(S.me.pub);
+  const nickIn = h('sav-input', { label: t('nick'), value: nick(), maxlength: 40, help: t('nick_t'), size: 'sm' });
+  nickIn.addEventListener('change', () => setPrefs({ nick: String(nickIn.value || '').trim().slice(0, 40) }));
+  dialog({
+    title: t('my_id'), width: '30rem', cls: 'medlg',
+    body: h('div.me', h('p.muted', t('my_id_t')), h('div.meid', h('span', fmtId(S.me.id)), iconBtn('copy', t('copy'), () => copyText(S.me.id))), qr, h('p.muted.small.center', t('qr_t')),
+      h('div.prow.center.wrap', btn(t('share_link'), { icon: 'share-2', size: 'sm', onclick: () => share() }), btn(t('invite_contact'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog() })),
+      h('div.fpbox', h('small', t('fingerprint-pattern')), h('code', fp), h('small.muted', t('fingerprint_t'))), nickIn),
+    actions: [{ label: t('close'), primary: true }],
+  });
+}
+async function share() {
+  const url = myLink(), text = t('invite_text', { id: fmtId(S.me.id), url });
+  if (navigator.share) { try { await navigator.share({ title: 'SavChats', text, url }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+  copyText(url, t('link_copied'));
+}
+
+/** Somebody of SavContacts invited by email: the link with the ID of this account, nothing else. */
+export async function inviteDialog() {
+  const q = h('sav-input', { type: 'search', label: t('invite_search'), placeholder: t('invite_ph'), clearable: true, autofocus: true });
+  const list = h('div.plist');
+  let timer = 0;
+  const mail = (to) => {
+    const url = myLink(), body = t('invite_text', { id: fmtId(S.me.id), url });
+    return [
+      btn(t('invite_savmail'), { size: 'sm', icon: 'mail', onclick: () => { copyText(body, t('invite_copied')); window.open('../savmail/#/compose?to=' + encodeURIComponent(to), '_blank', 'noopener'); } }),
+      btn(t('invite_device'), { size: 'sm', appearance: 'ghost', icon: 'external-link', href: `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(t('invite_subject'))}&body=${encodeURIComponent(body)}` }),
+    ];
+  };
+  const find = async () => {
+    const s = String(q.value || '').trim();
+    if (!s) { put(list, h('p.muted.small', t('invite_help'))); return; }
+    const r = await fetch('../savcontacts/api/?r=con.search&need=email&limit=8&q=' + encodeURIComponent(s), { cache: 'no-store', credentials: 'same-origin' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    const people = (r?.contacts || []).flatMap((c) => (c.emails || (c.email ? [c.email] : [])).map((e) => ({ name: c.name || c.display || e, email: typeof e === 'string' ? e : e.value || e.email })).filter((x) => x.email));
+    const typed = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s) && !people.some((x) => x.email === s) ? [{ name: s, email: s }] : [];
+    const all = [...people, ...typed];
+    put(list, all.length ? all.map((p) => h('div.prow2', face(p.name, hue(p.email), 34), h('div.grow', h('b', p.name), h('small.muted', p.email)), h('div.prow', mail(p.email))))
+      : h('p.muted.small', r ? t('invite_none') : t('invite_no_contacts')));
+  };
+  q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(find, 250); });
+  find();
+  dialog({ title: t('invite_contact'), width: '34rem', body: h('div.stack', h('p.muted', t('invite_t')), q, list), actions: [{ label: t('close') }] });
+}
+
+const ensureOpen = async () => isOpen() || (await unlock());
+
+// ------------------------------------------------------------------ adding somebody
+
+/** A SavChats ID looked up and kept as a contact (level 2; 3 when the key matches the QR code). */
+export async function addById(id, k = '', o = {}) {
+  id = cleanId(id);
+  if (!ID_RE.test(id)) throw Object.assign(new Error('ch_bad_id'), { code: 'ch_bad_id' });
+  if (id === S.me.id) throw Object.assign(new Error('ch_self'), { code: 'ch_self' });
+  const r = await api('ch.lookup', null, { id });
+  const pub = r.found[0].pub;
+  const old = contact(id);
+  const verified = k && (await keyHash(pub)) === k;
+  if (k && !verified) throw Object.assign(new Error('ch_key_mismatch'), { code: 'ch_key_mismatch' });
+  const changed = old && old.pub && old.pub !== pub;
+  await putContact({ id, pub, level: verified ? 3 : Math.max(old && !changed ? old.level || 1 : 1, 2), was: changed ? old.pub : old?.was || null, alias: o.alias ?? old?.alias ?? '' });
+  return contact(id);
+}
+
+export function addContactDialog(prefill = '') {
+  if (!isOpen()) { unlock().then((ok) => ok && addContactDialog(prefill)); return; }
+  const idIn = h('sav-input', { label: t('their_id'), placeholder: 'ABCD 2345', value: prefill, maxlength: 60, autofocus: true, help: t('their_id_t'), class: 'idin' });
+  const alias = h('sav-input', { label: t('alias'), maxlength: 60, help: t('alias_t') });
+  let res = null;
+  const d = dialog({
+    title: t('add_contact'), width: '28rem',
+    body: h('div.form', idIn, alias, h('div.prow.wrap', btn(t('scan_qr'), { icon: 'scan-line', size: 'sm', onclick: async () => { const txt = await scanQr(t('scan_qr')); const x = readLink(txt); if (!x) { if (txt) toast(t('err_ch_bad_qr'), 'danger'); return; } try { const c = await addById(x.id, x.k, { alias: alias.value }); d.hide(); done(c); } catch (e) { fail(e); } } }),
+      btn(t('invite_contact'), { icon: 'mail', size: 'sm', appearance: 'ghost', onclick: () => { d.hide(); inviteDialog(); } }))),
+    actions: [{ label: t('cancel') }, { label: t('add'), primary: true, icon: 'user-plus', run: async () => { const x = readLink(idIn.value); if (!x) throw Object.assign(new Error('ch_bad_id'), { code: 'ch_bad_id' }); res = await addById(x.id, x.k, { alias: String(alias.value || '').trim() }); } }],
+    onclose: () => { if (res) done(res); },
+  });
+  const done = (c) => { toast(t('contact_added', { who: nameOf(c.id) }), 'success'); const conv = directWith(c.id); go('#/c/' + conv.uid); };
+}
+
+/** #/add/<ID>?k=…: the link of somebody (or their QR code read by the camera of the device). */
+export async function addFromLink(id, k) {
+  if (!(await ensureOpen())) { go('#/'); return; }
+  try {
+    const c = await addById(id, k);
+    toast(t(c.level === 3 ? 'contact_verified' : 'contact_added', { who: nameOf(c.id) }), 'success');
+    go('#/c/' + directWith(c.id).uid);
+  } catch (e) { fail(e); go('#/contacts'); }
+}
+
+// ------------------------------------------------------------------ verifying
+
+export async function verifyDialog(id) {
+  const k = contact(id);
+  if (!k) return;
+  const [theirs, mine] = await Promise.all([fingerprint(k.pub), fingerprint(S.me.pub)]);
+  let changed = false;
+  const d = dialog({
+    title: t('verify_title_c', { who: nameOf(id) }), width: '30rem',
+    body: h('div.stack', h('p.muted', t('verify_how')), h('div.fpbox', h('small', t('fp_theirs', { who: nameOf(id) })), h('code', theirs)), h('div.fpbox', h('small', t('fp_mine')), h('code', mine)),
+      k.level === 3 ? h('sav-alert', { variant: 'success', appearance: 'soft' }, h('sav-icon', { name: 'badge-check', slot: 'icon' }), t('already_verified')) : null,
+      h('div.prow.wrap', btn(t('scan_their_qr'), { icon: 'scan-line', onclick: async () => {
+        const x = readLink(await scanQr(t('scan_their_qr')));
+        if (!x) return;
+        if (x.id !== id) { toast(t('err_ch_other_qr'), 'danger'); return; }
+        if (x.k !== (await keyHash(k.pub))) { toast(t('err_ch_key_mismatch'), 'danger'); return; }
+        await putContact({ id, level: 3, was: null }); changed = true; d.hide();
+      } }), btn(t('show_my_qr'), { icon: 'qr-code', appearance: 'ghost', onclick: () => myProfile() }))),
+    actions: [{ label: t('close') }, k.level < 3 ? { label: t('fp_same'), primary: true, icon: 'badge-check', run: async () => { await putContact({ id, level: 3, was: null }); changed = true; } } : null].filter(Boolean),
+    onclose: () => { if (changed) toast(t('contact_verified', { who: nameOf(id) }), 'success'); },
+  });
+}
+
+// ------------------------------------------------------------------ choosing people
+
+/** A list of contacts to tick (except some): the IDs chosen ([] when closed). */
+export function pickContacts(title, except = [], o = {}) {
+  return new Promise((res) => {
+    const picked = new Set();
+    const q = h('sav-input', { type: 'search', placeholder: t('search_contacts'), clearable: true, size: 'sm' });
+    const list = h('div.plist');
+    const all = [...S.contacts.values()].filter((c) => !c.blocked && !except.includes(c.id) && c.pub).sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id)));
+    const draw = () => {
+      const s = String(q.value || '').toLowerCase();
+      const shown = all.filter((c) => !s || nameOf(c.id).toLowerCase().includes(s) || c.id.toLowerCase().includes(s.replace(/\s/g, '')));
+      put(list, shown.length ? shown.map((c) => { const b = h('sav-checkbox', { checked: picked.has(c.id) || null }, h('span.pname', face(nameOf(c.id), hue(c.id), 28), h('span', h('b', nameOf(c.id)), ' ', h('small.muted', fmtId(c.id))), levelDots(c.level))); b.addEventListener('change', () => { if (b.checked) picked.add(c.id); else picked.delete(c.id); }); return b; })
+        : empty('contact', t(all.length ? 'no_results' : 'no_contacts'), all.length ? '' : t('no_contacts_t')));
+    };
+    q.addEventListener('input', draw);
+    draw();
+    let ok = false;
+    dialog({ title, width: '28rem', body: h('div.stack', o.top || null, q, list), actions: [{ label: t('cancel') }, { label: o.ok || t('done'), primary: true, run: () => { if (o.need && !picked.size) return false; ok = true; return undefined; } }], onclose: () => res(ok ? [...picked] : []) });
+  });
+}
+
+export async function newChatDialog() {
+  if (!(await ensureOpen())) return;
+  const list = [...S.contacts.values()].filter((c) => !c.blocked && c.pub).sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id)));
+  const q = h('sav-input', { type: 'search', placeholder: t('search_contacts'), clearable: true, size: 'sm', autofocus: true });
+  const box = h('div.plist');
+  let d;
+  const draw = () => {
+    const s = String(q.value || '').toLowerCase();
+    const shown = list.filter((c) => !s || nameOf(c.id).toLowerCase().includes(s) || c.id.toLowerCase().includes(s.replace(/\s/g, '')));
+    put(box, shown.length ? shown.map((c) => h('button.prow2', { type: 'button', onclick: () => { d.hide(); go('#/c/' + directWith(c.id).uid); } }, face(nameOf(c.id), hue(c.id), 34), h('div.grow', h('b', nameOf(c.id)), h('small.muted', fmtId(c.id))), levelDots(c.level)))
+      : empty('contact', t(list.length ? 'no_results' : 'no_contacts'), list.length ? '' : t('no_contacts_t')));
+  };
+  q.addEventListener('input', draw);
+  draw();
+  d = dialog({ title: t('new_chat'), width: '28rem', body: h('div.stack', h('div.prow.wrap', btn(t('add_contact'), { icon: 'user-plus', size: 'sm', onclick: () => { d.hide(); addContactDialog(); } }), btn(t('new_group'), { icon: 'users', size: 'sm', appearance: 'ghost', onclick: () => { d.hide(); newGroupDialog(); } })), q, box), actions: [{ label: t('close') }] });
+}
+
+export async function newGroupDialog() {
+  if (!(await ensureOpen())) return;
+  const name = h('sav-input', { label: t('group_name'), maxlength: 80, autofocus: true });
+  const ids = await pickContacts(t('new_group'), [], { top: name, ok: t('group_create'), need: true });
+  const n = String(name.value || '').trim();
+  if (!ids.length) return;
+  const c = await newGroup(n || ids.map(nameOf).slice(0, 3).join(', '), ids.slice(0, (S.limits.group || 64) - 1));
+  go('#/c/' + c.uid);
+}
+
+// ------------------------------------------------------------------ the page of the contacts
+
+export async function contactsScreen(root, openId) {
+  const panes = frame(root, 'contacts', null, null, { open: !!openId });
+  const drawList = () => put(panes.list, listPane(openId));
+  const drawView = async () => {
+    if (!isOpen()) return put(panes.view, lockedPane());
+    const k = openId ? contact(openId) : null;
+    if (!k) return put(panes.view, h('div.cwelcome', empty('contact', t('pick_contact'), t('pick_contact_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', onclick: () => addContactDialog() }), btn(t('my_id'), { icon: 'qr-code', appearance: 'ghost', onclick: () => myProfile() })))));
+    put(panes.view, await contactView(k));
+  };
+  drawList();
+  await drawView();
+  document.title = t('nav_contacts') + ' – SavChats';
+  const onChange = (e) => { if (!panes.list.isConnected) return; if (['contacts', 'all', 'vault'].includes(e.detail)) { drawList(); drawView(); } };
+  const onSearch = () => drawList();
+  const onLock = () => { drawList(); drawView(); };
+  addEventListener('ch-change', onChange);
+  addEventListener('ch-search', onSearch);
+  addEventListener('ch-lock', onLock);
+  return () => { removeEventListener('ch-change', onChange); removeEventListener('ch-search', onSearch); removeEventListener('ch-lock', onLock); };
+}
+
+function listPane(openId) {
+  const head = h('div.lhead', h('h1', t('nav_contacts')), h('span.spacer'), iconBtn('user-plus', t('add_contact'), () => addContactDialog(), { kbd: 'Alt+K' }), iconBtn('qr-code', t('my_id'), () => myProfile()));
+  if (!isOpen()) return [head, h('div.lempty', empty('lock', t('locked_title'), t('locked_list')))];
+  const q = (S.homeQ || '').trim().toLowerCase();
+  const all = [...S.contacts.values()].sort((a, b) => nameOf(a.id).localeCompare(nameOf(b.id), getLang()));
+  const shown = all.filter((c) => !q || nameOf(c.id).toLowerCase().includes(q) || c.id.toLowerCase().includes(q.replace(/\s/g, '')));
+  if (!shown.length) return [head, h('div.lempty', q ? empty('search', t('no_results'), '') : empty('contact', t('no_contacts'), t('no_contacts_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', onclick: () => addContactDialog() }))))];
+  return [head, h('div.clist', shown.map((c) => h('a.crow', { href: '#/contacts/' + c.id, class: c.id === openId ? 'on' : '' }, face(nameOf(c.id), hue(c.id), 42),
+    h('div.cmid', h('div.ctop', h('b.cname', nameOf(c.id)), c.level === 3 ? icon('badge-check', { class: 'vok' }) : null, h('span.spacer'), c.blocked ? icon('ban', { class: 'muted', title: t('blocked') }) : null),
+      h('div.cbot', h('span.prev', levelDots(c.level), ' ', fmtId(c.id), c.nick && c.alias ? ' · ' + c.nick : '')))))) ];
+}
+
+async function contactView(k) {
+  const fp = await fingerprint(k.pub);
+  const row = (label, help, control) => h('div.orow', h('div.orow-t', h('b', label), help ? h('small', help) : null), h('div.orow-c', control));
+  const alias = h('sav-input', { value: k.alias || '', placeholder: k.nick || fmtId(k.id), maxlength: 60, size: 'sm', 'aria-label': t('alias') });
+  alias.addEventListener('change', () => putContact({ id: k.id, alias: String(alias.value || '').trim() }));
+  return h('div.kview',
+    mobile() ? h('div.prow', iconBtn('arrow-left', t('back'), () => go('#/contacts'))) : null,
+    h('div.ihead', face(nameOf(k.id), hue(k.id), 84), h('h2', nameOf(k.id)), h('div.prow.center', levelDots(k.level), h('span.muted', t('level_' + k.level))),
+      h('div.prow.center.wrap', btn(t('message'), { icon: 'message-circle', variant: 'primary', appearance: 'solid', size: 'sm', onclick: () => go('#/c/' + directWith(k.id).uid) }), btn(t('verify'), { icon: 'scan-line', size: 'sm', onclick: () => verifyDialog(k.id) }))),
+    k.was ? h('sav-alert', { variant: 'warning', appearance: 'soft' }, h('sav-icon', { name: 'key-round', slot: 'icon' }), t('key_changed_t', { who: nameOf(k.id) })) : null,
+    h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
+      row(t('their_id'), null, h('div.prow', h('code.idc', fmtId(k.id)), iconBtn('copy', t('copy'), () => copyText(k.id)))),
+      row(t('alias'), t('alias_t'), alias),
+      row(t('nick_theirs'), t('nick_theirs_t'), h('span', k.nick || '—')),
+      row(t('fingerprint-pattern'), t('fingerprint_c'), h('code.fpc', fp)),
+      row(t('added_on'), null, h('span', k.added ? new Date(k.added).toLocaleDateString(getLang(), { day: 'numeric', month: 'long', year: 'numeric' }) : '—')))),
+    h('div.isec.idanger',
+      btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: () => putContact({ id: k.id, blocked: !k.blocked }) }),
+      btn(t('contact_delete'), { icon: 'trash-2', appearance: 'soft', variant: 'danger', onclick: async () => { if (!(await confirm(t('contact_delete_q'), t('contact_delete_t'), t('contact_delete')))) return; await dropContact(k.id); go('#/contacts'); } })));
+}
+
+// ------------------------------------------------------------------ an archive nobody can open
+
+/** Every contact, chat and message deleted, and the keys made again: for an archive made with a Vault that is gone. */
+export function forgetDialog() {
+  return new Promise((res) => {
+    let ok = false;
+    const pw = S.user.hasPassword ? h('sav-input', { label: t('password'), type: 'password', 'password-toggle': true, autocomplete: 'current-password' }) : null;
+    dialog({ title: t('forget'), width: '28rem', body: h('div.form', h('p', t('forget_t')), h('sav-alert', { variant: 'warning', appearance: 'soft' }, t('forget_warn')), pw),
+      actions: [{ label: t('cancel') }, { label: t('forget_go'), danger: true, run: async () => { await api('ch.forget', { password: pw?.value || '' }); ok = true; const { loadAll } = await import('./data.js'); const v = await import('./vault.js'); v.lock(); await loadAll(); } }],
+      onclose: () => res(ok) });
+  });
+}
+
+/** A change of the name of a contact from outside (the list): asked in a small window. */
+export async function renameContact(id) {
+  const v = await ask(t('alias'), t('alias'), contact(id)?.alias || '');
+  if (v !== null) putContact({ id, alias: v });
+}
+export { putConv };

@@ -1,0 +1,176 @@
+/**
+ * Files in a chat: a photo, a video, a document… encrypted in this browser with a key of their own (crypto.js) and sent in
+ * pieces of 2 MB; the message carries the key, the name, the kind, the size and, for a picture, a small preview (so it shows
+ * at once, before the file is fetched). Fetched and opened only when the person looks at it; kept in memory meanwhile.
+ *
+ * With the other apps of SavOffice (the same account, the same site):
+ *   - a file of SavDrive sent in a chat (SavOffice.pickDrive), and a file of a chat kept in SavDrive (its upload API);
+ *   - a file of a chat opened in the app that reads it (SavOffice.handTo: SavPdfs, SavDocuments, SavSpreadsheets…, also the
+ *     apps still in testing that take files), converted with SavConverter or made smaller with SavCompresser;
+ *   - a file handed to SavChats by another app (?handoff=…) or opened from SavDrive (?savdrive=…): SavOffice.fromDrive gives
+ *     it here, and the person chooses the chat.
+ */
+import { S, api, putPart, getPart, size } from './store.js';
+import { PIECE, fileKey, keyOf, openPiece, sealPiece, newId } from './crypto.js';
+import { awake } from './vault.js';
+import { V } from '../../savdrive/assets/vaultcore.js';
+import { pref } from './data.js';
+import { getLang, t } from './i18n.js';
+import { toast } from './ui.js';
+
+const IMG = /^image\/(png|jpeg|gif|webp|avif|bmp)$/;
+export const isImage = (f) => IMG.test(f?.mime || f?.type || '');
+export const isVideo = (f) => /^video\/(mp4|webm|quicktime|ogg)$/.test(f?.mime || f?.type || '');
+export const isAudio = (f) => /^audio\//.test(f?.mime || f?.type || '');
+
+/** A picture made smaller (the longer side at most `side` pixels), as JPEG or WebP; null when the browser cannot read it. */
+async function shrink(file, side, quality = 0.85, type = 'image/jpeg') {
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch { return null; }
+  const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+  const g = c.getContext('2d');
+  if (type === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  const w = bmp.width, hh = bmp.height;
+  bmp.close?.();
+  const blob = await new Promise((res) => c.toBlob(res, type, quality));
+  return blob ? { blob, w, h: hh, cw: c.width, ch: c.height } : null;
+}
+const dataUrl = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(''); r.readAsDataURL(blob); });
+
+/**
+ * A file sent: encrypted and uploaded in pieces. onProgress(0…1). Returns what the message carries:
+ * {fuid, name, mime, size, key, parts, w, h, thumb}.
+ */
+export async function upload(file, onProgress = () => {}, signal) {
+  let blob = file, name = file.name || 'file', mime = file.type || 'application/octet-stream', w, hh, thumb;
+  if (IMG.test(mime) && mime !== 'image/gif') {
+    // pictures: a small preview always; the picture itself made lighter unless Settings › Chats keep the original
+    const tb = await shrink(file, 360, 0.7);
+    if (tb) { thumb = await dataUrl(tb.blob); w = tb.w; hh = tb.h; }
+    if (pref('photo') !== 'original' && file.size > 400000) {
+      const big = await shrink(file, 2560, 0.86);
+      if (big && big.blob.size < file.size) { blob = big.blob; mime = 'image/jpeg'; name = name.replace(/\.(png|webp|avif|bmp|heic|heif)$/i, '') .replace(/(\.jpe?g)?$/i, '.jpg'); }
+    }
+  }
+  if (blob.size > (S.limits.file || 104857600)) throw Object.assign(new Error('ch_file_big'), { code: 'ch_file_big' });
+  const { key, b64: k64 } = await fileKey();
+  const parts = Math.max(1, Math.ceil(blob.size / PIECE));
+  const fuid = newId();
+  await api('ch.file.new', { uid: fuid, parts });
+  V.busy++;
+  try {
+    for (let n = 0; n < parts; n++) {
+      if (signal?.aborted) throw Object.assign(new Error('cancelled'), { code: 'cancelled', silent: true });
+      const piece = new Uint8Array(await blob.slice(n * PIECE, (n + 1) * PIECE).arrayBuffer());
+      await putPart(fuid, n, await sealPiece(key, n, piece));
+      awake();
+      onProgress((n + 1) / parts);
+    }
+  } finally { V.busy--; }
+  return { fuid, name: name.slice(0, 200), mime, size: blob.size, key: k64, parts, w, h: hh, thumb };
+}
+
+const opened = new Map(); // fuid -> Blob (only while the page stays)
+addEventListener('ch-lock', () => opened.clear());
+/** The file of a message, fetched and opened (kept in memory for the next time). */
+export async function fetchFile(f, onProgress = () => {}) {
+  if (opened.has(f.fuid)) return opened.get(f.fuid);
+  const key = await keyOf(f.key);
+  const out = [];
+  let parts = f.parts || 1;
+  V.busy++;
+  try {
+    for (let n = 0; n < parts; n++) {
+      const r = await getPart(f.fuid, n);
+      parts = r.parts || parts;
+      out.push(await openPiece(key, n, r.bytes));
+      onProgress((n + 1) / parts);
+    }
+  } finally { V.busy--; }
+  const blob = new Blob(out, { type: f.mime || 'application/octet-stream' });
+  opened.set(f.fuid, blob);
+  return blob;
+}
+export const isFetched = (f) => opened.has(f?.fuid);
+export const label = (f) => `${f.name} · ${size(f.size || 0)}`;
+
+// ------------------------------------------------------------------ the other apps of SavOffice
+
+/** The app of the suite that reads a file of this kind (it takes it through SavOffice.handTo / fromDrive). */
+const OPEN_WITH = [
+  [/\.pdf$/i, 'savpdfs', 'SavPdfs'],
+  [/\.(docx?|odt|rtf|md|markdown|html?|txt|savdoc)$/i, 'savdocuments', 'SavDocuments'],
+  [/\.(xlsx|xlsm|xls|ods|csv|tsv|savspr)$/i, 'savspreadsheets', 'SavSpreadsheets'],
+  [/\.(pptx?|odp|savpre)$/i, 'savpresentations', 'SavPresentations'],
+  [/\.(vcf|vcard|savcon)$/i, 'savcontacts', 'SavContacts'],
+  [/\.(ics|ical|savcal)$/i, 'savcalendar', 'SavCalendar'],
+  [/\.(epub|fb2|savboo)$/i, 'savbooks', 'SavBooks'],
+  [/\.(savdia|drawio)$/i, 'savdiagrams', 'SavDiagrams'],
+  [/\.savwhi$/i, 'savwhiteboard', 'SavWhiteboard'],
+  [/\.savnot$/i, 'savnotes', 'SavNotebooks'],
+  [/\.savtas$/i, 'savtasks', 'SavTasks'],
+  [/\.savfor$/i, 'savforms', 'SavForms'],
+  [/\.savsch$/i, 'savschedules', 'SavSchedules'],
+  [/\.savspl$/i, 'savsplits', 'SavSplits'],
+  [/\.savrea$/i, 'savreads', 'SavReads'],
+  [/\.savnew$/i, 'savnewsletters', 'SavNewsletters'],
+  [/\.savinv$/i, 'savinvites', 'SavInvites'],
+  [/\.(musicxml|mxl|mid|midi|savsco)$/i, 'savscores', 'SavScores'],
+];
+export const openerOf = (name) => { const x = OPEN_WITH.find(([re]) => re.test(name || '')); return x ? { app: x[1], name: x[2] } : null; };
+
+/** The actions of the suite for the file of a message: [[icon, label, run]]. */
+export function suiteActions(f) {
+  const SO = window.SavOffice, out = [];
+  const get = () => fetchFile(f);
+  if (/\.savcha$/i.test(f.name || '')) out.push(['archive-arrow-up', t('import_title'), async () => (await import('./backup.js')).importDialog(new File([await get()], f.name))]);
+  const op = openerOf(f.name);
+  if (op && SO?.handTo) out.push(['external-link', t('open_in', { app: op.name }), async () => SO.handTo(op.app, await get(), f.name)]);
+  out.push(['hard-drive', t('save_drive'), () => saveToDrive(f)]);
+  if (SO?.convertible?.(f.name)) out.push(['arrow-right-left', t('convert_with'), async () => SO.convertFile(await get(), f.name)]);
+  if (SO?.compressible?.(f.name)) out.push(['shrink', t('compress_with'), async () => SO.compressFile(await get(), f.name)]);
+  return out;
+}
+
+/** The account in SavDrive (its cookie on this site): its csrf, when it can use the drive. */
+async function driveMe() {
+  const d = await fetch('../savdrive/api/?r=auth.me', { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json()).catch(() => null);
+  return d?.user?.activated ? d : null;
+}
+/** A file of a chat kept in SavDrive (at the top of the drive, with the name it has; a name already there gets a number). */
+export async function saveToDrive(f) {
+  return saveBlobToDrive(await fetchFile(f), f.name);
+}
+/** Any file kept in SavDrive (a .savcha too). */
+export async function saveBlobToDrive(blob, name) {
+  const d = await driveMe();
+  if (!d) { toast(t('drive_off'), 'neutral', { action: Object.assign(document.createElement('a'), { href: '../savdrive/', textContent: 'SavDrive', target: '_blank' }) }); return; }
+  const f = { name };
+  const post = async (r, body, query = '') => {
+    const raw = body instanceof Blob;
+    const res = await fetch('../savdrive/api/?r=' + r + query, { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': raw ? 'application/octet-stream' : 'application/json', 'X-CSRF-Token': d.csrf, 'X-Lang': getLang() }, body: raw ? body : JSON.stringify(body) });
+    const j = await res.json().catch(() => ({ ok: false, error: 'server' }));
+    if (!res.ok && j.error !== 'offset') throw Object.assign(new Error(j.error || 'server'), { code: j.error === 'quota' ? 'drive_full' : 'drive_failed' });
+    return j;
+  };
+  const st = await post('upload.start', { name: f.name, size: blob.size, mime: blob.type, folder: null, conflict: 'rename' });
+  if (!st.done) {
+    let off = 0;
+    for (;;) {
+      const r = await post('upload.chunk', blob.slice(off, off + (st.chunk || 4194304)), `&id=${st.upload}&offset=${off}`);
+      if (r.done) break;
+      off = r.received;
+    }
+  }
+  toast(t('saved_drive'), 'success', { action: Object.assign(document.createElement('a'), { href: '../savdrive/', textContent: t('open'), target: '_blank' }) });
+}
+
+/** Files chosen in SavDrive, to send in a chat ([] when the window is closed). */
+export async function fromDrive() {
+  if (!window.SavOffice?.pickDrive) return [];
+  return window.SavOffice.pickDrive({ multiple: true, title: t('from_drive') });
+}
+export const driveLabel = () => window.SavOffice?.driveLabel?.() || t('from_drive');

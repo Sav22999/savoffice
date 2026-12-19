@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Privacy · SavChats</title>
+    <meta content="#24345a" name="theme-color">
+    <link rel="icon" href="icons/favicon.ico" sizes="32x32">
+    <link href="icons/favicon.svg" rel="icon" type="image/svg+xml">
+    <style>
+        :root { color-scheme: light dark; }
+        body { margin: 0; background: light-dark(#f3f5f9, #0c0f17); color: light-dark(#151b29, #e6e9f2); font: 1rem/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+        h1 { font-size: 1.9rem; letter-spacing: -.02em; line-height: 1.2; }
+        h2 { font-size: 1.1rem; margin: 1.8rem 0 .4rem; }
+        a { color: light-dark(#24345a, #e7a1cf); }
+        .note { padding: .8rem 1rem; border-left: 6px solid #ffd166; background: light-dark(#fff, #141925); }
+        .en { margin-top: 3.5rem; border-top: 1px solid light-dark(#dbe0ea, #262d3e); }
+        li { margin: .3rem 0; }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="./">← SavChats</a></p>
+    <h1>Informativa sulla privacy</h1>
+    <p>SavChats è un’app web di Saverio Morelli per scambiare messaggi cifrati end to end, senza numero di telefono, parte di SavOffice ed è per ora in prova. Questa è l’informativa sul trattamento dei dati personali ai sensi del Regolamento (UE) 2016/679 (GDPR). Ultimo aggiornamento: 19 dicembre 2026.</p>
+    <p class="note"><strong>Valore legale: solo il testo in italiano.</strong> La <a href="#en">versione in inglese</a> è una copia di cortesia, senza valore legale: in caso di differenze o dubbi prevale sempre l’italiano.</p>
+    <h2>Titolare del trattamento</h2>
+    <p>Saverio Morelli — <a href="https://www.saveriomorelli.com">www.saveriomorelli.com</a>. Per qualsiasi richiesta: <a href="https://www.saveriomorelli.com/contact-me/email/">modulo di contatto</a>.</p>
+    <h2>Un account con le altre app di SavOffice</h2>
+    <p>SavChats, <a href="../savschedules/">SavSchedules</a>, <a href="../savdrive/">SavDrive</a> e le altre app di SavOffice usano lo stesso account e la stessa sessione: entrare (o uscire) in una vale anche per le altre. Per l’account vale anche l’<a href="../savschedules/privacy.html">informativa di SavSchedules</a>.</p>
+    <h2>Messaggi cifrati end to end: il server non può leggerli</h2>
+    <p>Ogni account riceve un <strong>ID SavChats</strong> casuale di otto caratteri e una coppia di chiavi creata nel tuo browser. La chiave pubblica e l’ID stanno sul server, perché chi conosce il tuo ID possa scriverti; la chiave privata è conservata sul server solo cifrata con una chiave che deriva dal tuo Vault di SavOffice, custodito in SavDrive (con la sua informativa) e che si apre solo con il PIN o con la password di ripristino del Vault. Non chiediamo né usiamo il tuo numero di telefono o la tua rubrica.</p>
+    <p>Ogni messaggio, foto o file viene cifrato nel tuo browser, prima di partire, con chiavi che solo tu e le persone della chat avete. Il server riceve un blocco cifrato per ogni destinatario, lo tiene finché un suo dispositivo lo ritira (al massimo 30 giorni, poi viene eliminato) e sa solo da quale account a quale account va, quando e quanto è grande. Contatti, chat, messaggi, impostazioni e soprannomi restano nel tuo account solo cifrati con il tuo Vault, così li ritrovi su ogni dispositivo; il server non può leggerli. I file sono cifrati con una chiave propria di ogni file, che viaggia solo dentro il messaggio cifrato, e vengono eliminati quando nessuna chat li contiene più. Se scegli «Ricorda per 30 minuti», la chiave principale del Vault viene conservata per 30 minuti al massimo, cifrata con un’altra chiave che resta solo nel tuo browser. Il PIN non arriva mai al server e non viene mai conservato.</p>
+    <p>Chi riceve un tuo messaggio ne ha una copia: può conservarla, inoltrarla o fotografarla. Le conferme di consegna e di lettura e l’indicazione «sta scrivendo…» viaggiano cifrate come i messaggi e si possono disattivare nelle impostazioni. Le notifiche del browser sono mostrate dalla pagina aperta, che ha già decifrato il messaggio: non passa nulla da servizi di notifica esterni.</p>
+    <p>Se inviti qualcuno per email da SavChats, l’email parte da SavMail o dall’app di posta del tuo dispositivo, scritta da te: SavChats cerca il nome tra i tuoi contatti di SavContacts solo nel tuo browser e non conserva l’indirizzo.</p>
+    <h2>Quali dati trattiamo</h2>
+    <ul>
+        <li><strong>Account</strong>: nome, email (non modificabile), password conservata solo come hash oppure l’identificativo del tuo SavAccount, lingua. Se attivi la verifica in due passaggi: il segreto dell’app per i codici, il nome e la chiave pubblica delle passkey e i codici di recupero (solo come hash); durante l’accesso un cookie tecnico che dura pochi minuti.</li>
+        <li><strong>Identità in SavChats</strong>: l’ID SavChats, la chiave pubblica, la chiave privata solo in forma cifrata, quando è stata creata.</li>
+        <li><strong>Messaggi in transito</strong>: blocchi cifrati con mittente, destinatario, data e dimensione, eliminati appena ritirati o dopo 30 giorni; i messaggi «sta scrivendo…» dopo 30 secondi.</li>
+        <li><strong>Archivio</strong>: contatti, chat, messaggi, file e impostazioni, solo in forma cifrata (vedi sopra), con quando sono stati creati o modificati, quanto spazio occupano e, per ogni chat, fino a quale messaggio hai letto (un numero, per contare i non letti).</li>
+        <li><strong>Prova della chiave</strong>: l’impronta (SHA-256) di un valore che solo la chiave del tuo archivio sa produrre, per rifiutare le modifiche di chi non ha aperto il Vault. Non permette di risalire alla chiave.</li>
+        <li><strong>Ricerca degli ID</strong>: quante volte cerchi un ID, per limitare i tentativi (al massimo 120 l’ora).</li>
+        <li><strong>Sicurezza</strong>: un cookie tecnico di sessione e, contro i tentativi ripetuti, l’indirizzo IP, cancellato entro 48 ore.</li>
+        <li>Niente pubblicità, niente profilazione, niente statistiche di terze parti.</li>
+    </ul>
+    <h2>Email e accesso con SavAccount</h2>
+    <p>Mandiamo email solo per l’account (conferma, nuova password). Se scegli SavAccount riceviamo nome, email confermata e un identificativo; il suo pulsante si carica da <a href="https://www.savaccount.eu">savaccount.eu</a>, anch’esso di Saverio Morelli, che riceve il tuo indirizzo IP. Le bandiere della scelta della lingua si caricano da savcomponents.com, anch’esso di Saverio Morelli.</p>
+    <h2>Basi giuridiche e conservazione</h2>
+    <p>Fornire il servizio richiesto (art. 6.1.b) e proteggerlo da abusi (art. 6.1.f). I dati restano finché esiste l’account o finché non elimini chat, messaggi o contatti; i messaggi in transito non ritirati vengono eliminati dopo 30 giorni. Gli account mai confermati vengono eliminati dopo 7 giorni. Il sito è ospitato nell’Unione europea.</p>
+    <h2>I tuoi diritti</h2>
+    <p>Accesso, rettifica, cancellazione, limitazione, opposizione e portabilità: puoi scaricare i tuoi dati ed eliminare l’account dalle Impostazioni (l’account è lo stesso delle altre app: si elimina in tutte), o scriverci. Puoi presentare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+    <h2 data-gdpr="common">Altre informazioni (artt. 13 e 14 GDPR)</h2>
+    <ul>
+        <li><strong>Fornitori</strong>: il fornitore dell’hosting, Aruba S.p.A. (Italia), agisce come responsabile del trattamento (art. 28 GDPR); gli altri soggetti eventualmente coinvolti sono indicati sopra. I dati non vengono venduti né usati per pubblicità.</li>
+        <li><strong>Trasferimenti fuori dall’UE</strong>: i dati restano nell’Unione europea.</li>
+        <li><strong>Obbligo di fornire i dati</strong>: i dati dell’account sono necessari per usare il servizio; senza, l’account non si può creare. Gli altri dati sono facoltativi.</li>
+        <li><strong>Decisioni automatizzate</strong>: nessuna decisione basata unicamente su un trattamento automatizzato, profilazione compresa (art. 22 GDPR).</li>
+        <li><strong>Consenso</strong>: dove un trattamento si basa sul tuo consenso (per esempio le notifiche), puoi revocarlo in qualsiasi momento, senza effetti su quanto fatto prima.</li>
+        <li><strong>Età</strong>: per creare un account servono almeno 14 anni; sotto, serve il consenso di chi esercita la responsabilità genitoriale (art. 8 GDPR e art. 2-quinquies del Codice privacy, D.Lgs. 196/2003).</li>
+        <li><strong>Cookie e memoria locale</strong>: solo quelli tecnici, strettamente necessari al funzionamento, che non richiedono consenso (art. 122 del Codice privacy; Linee guida del Garante sui cookie del 10 giugno 2021); nessun cookie di profilazione, pubblicitario o statistico di terze parti, salvo quanto indicato sopra per i servizi esterni.</li>
+        <li><strong>Diritti e reclamo</strong>: accesso, rettifica, cancellazione, limitazione, portabilità e opposizione (artt. 15–22 GDPR), dal <a href="https://www.saveriomorelli.com/contact-me/">modulo di contatto</a>; puoi presentare reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a> o rivolgerti all’autorità giudiziaria.</li>
+        <li><strong>Termini e segnalazioni</strong>: valgono i <a href="https://www.savoffice.eu/terms/?lang=it">termini d’uso di SavOffice</a>, con le regole per segnalare contenuti illeciti e contestare le decisioni (Digital Services Act, Regolamento UE 2022/2065).</li>
+    </ul>
+    <section class="en" id="en" lang="en">
+        <h1>Privacy notice (courtesy copy)</h1>
+        <p class="note"><strong>Courtesy copy.</strong> Only the Italian text above is legally binding; this English version has no legal value and, if the two differ, the Italian text always prevails.</p>
+        <p>SavChats is a web app by Saverio Morelli to exchange messages encrypted end to end, without a phone number, part of SavOffice and for now in testing. Last updated: 19 December 2026.</p>
+        <h2>Controller</h2>
+        <p>Saverio Morelli — <a href="https://www.saveriomorelli.com">www.saveriomorelli.com</a>, <a href="https://www.saveriomorelli.com/contact-me/email/">contact form</a>.</p>
+        <h2>One account with the other apps of SavOffice</h2>
+        <p>SavChats, SavSchedules, SavDrive and the other apps of SavOffice use the same account and session; the privacy notice of SavSchedules applies to the account too.</p>
+        <h2>Messages encrypted end to end: the server cannot read them</h2>
+        <p>Every account gets a random <strong>SavChats ID</strong> of eight characters and a key pair made in your browser. The public key and the ID are on the server, so that whoever knows your ID can write to you; the private key is kept on the server only encrypted with a key that comes from your SavOffice Vault, kept in SavDrive (with its own privacy notice), which opens only with the PIN or the recovery password of the Vault. We never ask for or use your phone number or your address book.</p>
+        <p>Every message, photo or file is encrypted in your browser, before it leaves, with keys only you and the people of the chat have. The server receives one encrypted block for each recipient, keeps it until one of their devices collects it (30 days at most, then it is deleted) and knows only from which account to which account it goes, when and how big it is. Contacts, chats, messages, settings and nicknames stay in your account only encrypted with your Vault, so you find them on every device; the server cannot read them. Files are encrypted with a key of their own, which travels only inside the encrypted message, and are deleted when no chat holds them any more. If you choose “Remember for 30 minutes”, the master key of the Vault is kept for 30 minutes at most, encrypted with another key that stays only in your browser. The PIN never reaches the server and is never kept.</p>
+        <p>Whoever receives a message of yours has a copy of it: they can keep it, forward it or take a picture of it. Delivery and read receipts and “is writing…” travel encrypted like the messages and can be turned off in the settings. Browser notifications are shown by the open page, which has already decrypted the message: nothing goes through outside notification services.</p>
+        <p>If you invite somebody by email from SavChats, the email leaves from SavMail or the mail app of your device, written by you: SavChats looks the name up among your contacts of SavContacts only in your browser and does not keep the address.</p>
+        <h2>What we process</h2>
+        <p>Account (name, email that cannot be changed, password stored only as a hash, or the identifier of your SavAccount, language; if you turn on two-step verification, the secret of the authenticator app, the name and public key of the passkeys and the recovery codes, only as hashes). Your SavChats ID, public key and private key, the last only encrypted. Messages in transit: encrypted blocks with sender, recipient, date and size, deleted as soon as they are collected or after 30 days (“is writing…” after 30 seconds). Your archive (contacts, chats, messages, files, settings), only encrypted, with when it was made or changed, how much room it takes and, for each chat, up to which message you read (a number, to count the unread). The fingerprint (SHA-256) of a value only the key of your archive can make, to refuse changes by whoever has not opened the Vault. How many IDs you look up, to limit the attempts (120 an hour at most). A technical session cookie and, against repeated attempts, the IP address, deleted within 48 hours. No ads, no profiling, no third-party analytics.</p>
+        <h2>Emails and signing in with SavAccount</h2>
+        <p>We send emails only for the account (confirmation, new password). With SavAccount we receive your name, confirmed email and an identifier; its button loads from savaccount.eu, also by Saverio Morelli, which receives your IP address. The flags of the language choice load from savcomponents.com, also by Saverio Morelli.</p>
+        <h2>Legal bases and retention</h2>
+        <p>Providing the service you ask for (art. 6.1.b) and protecting it from abuse (art. 6.1.f). Data stays as long as the account exists or until you delete chats, messages or contacts; messages in transit that were never collected are deleted after 30 days. Accounts never confirmed are deleted after 7 days. The site is hosted in the European Union.</p>
+        <h2>Your rights</h2>
+        <p>Access, rectification, erasure, restriction, objection and portability: download your data and delete the account in the Settings (it is the same account as the other apps: it goes in all of them), or write to us. You can complain to the Italian <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+        <h2 data-gdpr="common">More information (arts. 13 and 14 GDPR)</h2>
+        <ul>
+            <li><strong>Providers</strong>: the hosting provider, Aruba S.p.A. (Italy), acts as processor (art. 28 GDPR); any other party involved is listed above. The data is never sold or used for advertising.</li>
+            <li><strong>Transfers outside the EU</strong>: the data stays in the European Union.</li>
+            <li><strong>Whether you must give the data</strong>: the account data is needed to use the service; without it the account cannot be created. Any other data is optional.</li>
+            <li><strong>Automated decisions</strong>: no decision based solely on automated processing, profiling included (art. 22 GDPR).</li>
+            <li><strong>Consent</strong>: where processing relies on your consent (notifications, for example), you can withdraw it at any time, without affecting what was done before.</li>
+            <li><strong>Age</strong>: you must be at least 14 to create an account; below that age, the consent of whoever holds parental responsibility is needed (art. 8 GDPR and art. 2-quinquies of the Italian Privacy Code, Legislative Decree 196/2003).</li>
+            <li><strong>Cookies and local storage</strong>: only technical ones, strictly necessary for the service, which need no consent (art. 122 of the Italian Privacy Code; the Garante’s cookie guidelines of 10 June 2021); no profiling, advertising or third-party analytics cookies, apart from what is said above about external services.</li>
+            <li><strong>Rights and complaints</strong>: access, rectification, erasure, restriction, portability and objection (arts. 15–22 GDPR), with the <a href="https://www.saveriomorelli.com/contact-me/">contact form</a>; you can complain to the Italian data protection authority, the <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>, or go to court.</li>
+            <li><strong>Terms and reports</strong>: the <a href="https://www.savoffice.eu/terms/?lang=en">terms of use of SavOffice</a> apply, with the rules to report illegal content and challenge decisions (Digital Services Act, Regulation (EU) 2022/2065).</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,56 @@
+{
+  "name": "SavChats",
+  "short_name": "SavChats",
+  "description": "Messages encrypted end to end, without a phone number, kept in your Vault on every device. Part of SavOffice (in testing).",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f5f9",
+  "theme_color": "#24345a",
+  "lang": "en",
+  "categories": [
+    "social",
+    "productivity",
+    "security"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Chats",
+      "short_name": "Chats",
+      "url": "./#/"
+    },
+    {
+      "name": "Contacts",
+      "short_name": "Contacts",
+      "url": "./#/contacts"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "application/vnd.savchats.archive+json": [".savcha"]
+      }
+    }
+  ]
+}

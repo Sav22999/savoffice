@@ -1,0 +1,88 @@
+# SavChats
+
+Free, open messages encrypted end to end, without a phone number, kept in the SavOffice Vault on every device. Part
+of [SavOffice](../), at `/savchats/`. Italian and English. **In testing**: not in the lists of the site yet, not
+indexed; the suite cookie reaches it (`SUITE_COOKIE_ALSO` in `identity/suite.php`).
+
+- **An ID, not a number** — every account gets a random SavChats ID of eight characters (`ABCD 2345`, without 0, O, 1,
+  I). It is given by link (`#/add/<ID>`), QR code or by email to somebody of SavContacts (with SavMail or the mail app
+  of the device); nobody is found by phone number or address book.
+- **Verified contacts** — three levels shown as dots: known only from a message they sent, added by their ID (the key
+  comes from the server), verified in person (their QR code scanned, which carries a hash of the key, or the
+  fingerprints compared). A key that changes is said in the chat and brings the contact back to the first level.
+- **Chats** — one to one and groups of up to 64 people (admins add, remove and rename; anybody can leave); replies,
+  reactions (👍 ❤️ 😂 😮 😢 🙏), editing, deleting for oneself or for everyone, disappearing messages (30 seconds to 30
+  days), drafts, pinned, muted and archived chats, unread counts, “is writing…”; photos (made lighter, with a preview
+  inside the message), videos, audio and any file up to 100 MB, pasted or dropped on the chat.
+- **As one likes** — Settings › Messages, with a preview: the ticks of sent, delivered to the device and read each on
+  or off; the time (24 or 12 hours, seconds); days between messages; the colour of one's bubbles and of the others',
+  their shape (round, with a tail, square), the size of the text, the space, the background (six, drawn in CSS); names
+  and pictures in groups; large emoji; links. Each chat can have its own colour and background.
+- **Privacy** — delivery receipts, read receipts and “is writing…” can each be turned off (who hides the read receipts
+  does not see the others' either); notifications with or without the text; blocking.
+- **With the other apps** — files of SavDrive sent in a chat (`SavOffice.pickDrive`), files of a chat kept in SavDrive
+  (its upload API), opened in the app of the suite that reads them (`SavOffice.handTo`: SavPdfs, SavDocuments,
+  SavSpreadsheets, SavPresentations, SavContacts, SavCalendar, SavBooks, SavDiagrams…, also the apps still in testing
+  such as SavInvites and SavScores, when the account can use them), converted with SavConverter, made smaller with
+  SavCompresser. Files handed over by another app (`?handoff=`) or opened from SavDrive (`?savdrive=`) are sent in a
+  chat the person chooses.
+- **`.savcha` files** — a chat or the whole archive (contacts, chats, messages, settings) exported in one file encrypted
+  with the Vault (`application/vnd.savchats.archive+json`), downloaded or kept in SavDrive, and brought back on any
+  device by merging. SavDrive knows it as a file of SavChats (`savdrive/lib/files.php`, `assets/office.js`).
+
+## The encryption
+
+All Web Crypto, nothing else.
+
+- **Identity** — an ECDH P-256 key pair made in the browser the first time. The public key (SPKI) is in
+  `ch_profiles.pub`; the private key (PKCS#8) only encrypted with a key of the Vault (`keybox`), so every device of the
+  account has the same identity.
+- **Archive** — from the master key of the Vault (`../savdrive/assets/vaultcore.js`, `vaultui.js`) through HKDF-SHA-256:
+  `savchats-archive-v1` (AES-256-GCM, settings, contacts, chats, messages, each item with its own nonce, its JSON padded,
+  `savchats-item-v1|kind|uid` as additional data), `savchats-keybox-v1` (the private key), `savchats-names-v1` (HMAC:
+  the uid of a message is an HMAC of its id, the same on every device, so a message fetched by two devices is kept once),
+  `savchats-export-v1` (the `.savcha` files) and `savchats-proof-v1` (the proof: every change carries `X-Auth-Proof`,
+  whose SHA-256 the server keeps in `ch_profiles.proof`).
+- **Between two people** — ECDH of the two keys, then HKDF (`savchats-pair-v1|` and the two IDs in order) to an
+  AES-256-GCM key; each envelope has `savchats-env-v1|from>to` as additional data and is padded (256 bytes for
+  messages). A group message is one envelope per member. The server checks nothing but the size, and gives each
+  envelope with the ID and the public key of who sent it, which the browser checks against the one it knows.
+- **Files** — a random AES-256-GCM key per file, pieces of 2 MB each with `savchats-file-v1|n`; the key travels only
+  inside the message. A file stays while a chat holds it (`ch_file_refs`).
+
+Envelope kinds: `msg`, `rcpt` (delivered or read, by message id), `typ` (gone after 30 s), `edit`, `del`, `react`, `grp`
+(the state of a group, from an admin), `leave`, `timer`. They wait in `ch_inbox` until a device takes them (`ch.ack`),
+at most 30 days. The browser asks every 2.5 s while the page is in front, 6 s when visible, 20 s in the background.
+
+While the Vault is closed nothing can be read and nothing arrives: the envelopes wait on the server. If the Vault is
+made again or reset, the archive cannot be opened any more: the app says so and offers to start again (`ch.forget`),
+with the same ID and a new key.
+
+## How it is made
+
+Same structure as SavAuthenticator and SavDiary, whose account, Vault and offline model it follows.
+
+| | |
+|---|---|
+| `index.php` | the page (CSP, noindex, SavComponents, the SavOffice button, SavAccount) |
+| `api/index.php` | JSON API: the accounts of SavSchedules (`auth.*`) and `ch.init`, `ch.setup`, `ch.put`, `ch.msgs`, `ch.get`, `ch.drop`, `ch.clear`, `ch.read`, `ch.forget`, `ch.lookup`, `ch.send`, `ch.poll`, `ch.ack`, `ch.file.new`, `ch.file.part`, `ch.file`, `ch.file.unref` |
+| `lib/bootstrap.php` | database, session (cookie shared with the other apps), limits |
+| `lib/schema.php` | tables `sch_ch_profiles`, `sch_ch_items`, `sch_ch_inbox`, `sch_ch_files`, `sch_ch_file_parts`, `sch_ch_file_refs`, created by the API the first time |
+| `assets/vault.js` | the keys of the Vault, sealing and opening the archive, the identity |
+| `assets/crypto.js` | the keys between two people, envelopes, files, fingerprints |
+| `assets/data.js` | the archive in memory: settings, contacts, chats, messages, writing in batches |
+| `assets/sync.js` | sending, receiving (poll), receipts, typing, groups, disappearing messages, notifications |
+| `assets/chats.js`, `contacts.js`, `options.js` | the pages of the app |
+| `assets/files.js` | files: encrypted in pieces, previews, SavDrive and the other apps |
+| `assets/backup.js` | the `.savcha` files |
+
+Limits: 200 000 items an account, 600 envelopes a minute, 64 people a group, files of 100 MB, 2 GB of files an
+account, 120 IDs looked up an hour. No database of its own: it uses the one of SavSchedules
+(`../savschedules/credentials.php`, or the path in `SAVOFFICE_CREDENTIALS`). The icons come from `icons/favicon.svg`
+(`tools/make_icons.sh`). QR codes use the libraries of SavAuthenticator (`../savauthenticator/vendor/`).
+
+## Next steps
+
+- Out of testing: the page on the site, the menu of the apps, help, screenshots.
+- Push notifications while the page is closed (Web Push carries only a wake-up, the message stays encrypted).
+- Voice messages and calls.
