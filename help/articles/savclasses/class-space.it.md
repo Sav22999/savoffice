@@ -13,7 +13,7 @@ Una classe si apre come un documento negli editor di SavOffice: una barra in alt
 ## La barra in alto
 
 - L’icona di SavClasses torna alle classi; accanto, il nome della classe con sezione, materia e aula.
-- [[icon:panel-left-open|Mostra i lavori del corso]] riapre il pannello di sinistra, se l’hai chiuso.
+- [[icon:panel-left|Lavori del corso]] mostra o nasconde il pannello di sinistra; è acceso quando il pannello è aperto.
 - Per gli insegnanti: **Invita** (il codice, i link e l’email: [Creare una classe e invitare](help:savclasses/create-class)), [[create]] (un compito di qualsiasi tipo, un annuncio, un materiale) e [[icon:download|Salva come file .savcla]].
 - [[more]], **Impostazioni della classe**: **Modifica la classe**, i colloqui con i genitori, l’invito per la classe, il file .savcla, **Archivia**, **Esci dalla classe**, **Elimina la classe**. Uno studente vi trova solo **Esci dalla classe**.
 

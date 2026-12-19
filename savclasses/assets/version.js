@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.5.7';
+export const VERSION = '0.5.8';
 
 export const CHANGES = [
+  {
+    v: '0.5.8', date: '2026-12-19', items: [
+      ['The Classwork button has the icon of the left panel of the other apps and stays in the bar, lit while the panel is open (it disappeared)', 'Il pulsante Lavori del corso ha l’icona del pannello a sinistra delle altre app e resta nella barra, acceso mentre il pannello è aperto (prima spariva)'],
+    ],
+  },
   {
     v: '0.5.7', date: '2026-12-19', items: [
       ['Delete has the same bin icon as in the other apps', 'Elimina ha la stessa icona del cestino delle altre app'],

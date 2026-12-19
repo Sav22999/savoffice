@@ -13,7 +13,7 @@ A class opens like a document in the editors of SavOffice: a bar at the top, the
 ## The bar at the top
 
 - The SavClasses icon goes back to the classes; next to it, the name of the class with section, subject and room.
-- [[icon:panel-left-open|Show the classwork]] opens the left panel again, if you closed it.
+- [[icon:panel-left|Classwork]] shows or hides the left panel; it is lit while the panel is open.
 - For teachers: **Invite** (the code, the links and the email: [Create a class and invite people](help:savclasses/create-class)), [[create]] (an assignment of any kind, an announcement, a material) and [[icon:download|Save as a .savcla file]].
 - [[more]], **Class settings**: **Edit the class**, the parent-teacher interviews, the invitation for the class, the .savcla file, **Archive**, **Leave the class**, **Delete the class**. A student finds only **Leave the class** there.
 

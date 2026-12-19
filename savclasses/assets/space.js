@@ -31,7 +31,7 @@ export function space(root, r, o = {}) {
   let leftOn = !mobile() && leftPref(), panel = null;
 
   // ---------------------------------------------------------------- the bar on top
-  const leftBtn = iconBtn('panel-left-open', t('outline_open'), () => toggleLeft());
+  const leftBtn = iconBtn('panel-left', t('nav_work'), () => toggleLeft()); // lit while the panel is open, as in the other apps
   const top = h('header.etop', { style: `--c:${c.color}` },
     h('a.ehome', { href: '#/', title: t('nav_classes') }, h('img', { src: 'icons/favicon.svg', width: 34, height: 34, alt: 'SavClasses' })),
     h('div.etitle', h('b.ctitle', h('span.cdot', { style: `--c:${c.color}` }), h('span.cname', c.name)),
@@ -58,7 +58,7 @@ export function space(root, r, o = {}) {
   function toggleLeft(on = !leftOn) {
     leftOn = on;
     frame.classList.toggle('left-open', leftOn);
-    leftBtn.hidden = leftOn;
+    leftBtn.on(leftOn);
     if (!mobile()) try { localStorage.setItem(LEFT_KEY, leftOn ? '1' : '0'); } catch { /* private mode */ }
   }
   // on phones the panel is over the page: an item chosen closes it
