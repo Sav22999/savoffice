@@ -28,6 +28,8 @@ They apply to every app, for every account without a choice of its own:
 
 Below are the space given in all, what is kept now and what is free on the disk. Press [[save]] to apply them.
 
+![The shared settings](img:admin/settings-shared "Settings › Shared: default space, Vault, files at the same time and new accounts")
+
 Further down, **Elsewhere in the admin portal** leads to [Users](help:admin/users) (the space or the Vault of one person, activation, block, delete), to [Backups](help:admin/backups) (the nightly backups and the restores) and to [Help](help:admin/guide).
 
 ## Maintenance
@@ -44,6 +46,8 @@ While it is on, the page checks as a visitor that the notice is really shown: if
 ## The apps
 
 Each app has at the top its name, the [[icon:external-link|Open the app]] button and its tabs. **Overview** shows its numbers. The accounts are not managed here: blocking, unblocking, deleting them or changing their space is done in [Users](help:admin/users), and it holds for every app. Next to the owner of a report, **Owner in Users** opens their account at once.
+
+![An app in the settings](img:admin/settings-app "The Overview of SavDrive, with its tabs and its numbers")
 
 The administrators see who owns something and how big it is, never what is inside: a reported item can be looked at while its report is open.
 

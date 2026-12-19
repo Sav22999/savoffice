@@ -23,6 +23,8 @@ Sotto ci sono la ricerca e l’elenco:
 
 Ogni riga mostra il nome, l’indirizzo, le etichette (**Tu**, **Amministratore**, **Non confermato**, **Bloccato**, **In attesa di SavDrive**), lo spazio usato con la sua barra e l’ultima attività. Un clic sulla riga apre l’account; [[icon:ellipsis|Azioni]] in fondo alla riga ha le azioni più veloci.
 
+![L’elenco degli utenti](img:admin/users-list "La sezione Utenti, ordinata per spazio usato, con le etichette e le barre dello spazio")
+
 Con **Mostra** su **In attesa di SavDrive**, se gli account in attesa sono più di uno, sopra l’elenco compare **Attiva tutti**: li attiva tutti insieme e ognuno riceve un’email.
 
 In fondo alla pagina c’è la **Cronologia**: chi ha fatto cosa agli account, e quando, in tutte le app. Tiene gli ultimi 7 giorni, poi si cancella da sola. Le impostazioni che valgono per tutti gli account (spazio predefinito, Vault, nuovi account) sono in [Impostazioni](help:admin/settings).
@@ -44,6 +46,8 @@ Per dare più spazio:
 1. Apri l’account.
 2. Premi un pulsante come **+5 GB**: aggiunge allo spazio nel campo e sceglie da solo **Uno suo**. Puoi premerne più di uno.
 3. Premi [[save]].
+
+![La finestra di un account](img:admin/user-dialog "La finestra di un account: i suoi dati e lo spazio, con i pulsanti come «+5 GB»")
 
 ### Vault
 

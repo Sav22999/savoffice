@@ -1,0 +1,5 @@
+- users-list: The list of users: Admin › Users, Order: Space used: the four numbers, the filters and the accounts with their labels and space bars (asked by users)
+- user-dialog: The window of an account: Admin › Users › a click on an account: its details and the Space part (own space, +1 GB…+100 GB) (asked by users)
+- settings-shared: The shared settings: Admin › Settings › Shared, with the list of sections and apps on the left (asked by settings)
+- settings-app: An app in the settings: Admin › Settings › SavDrive › Overview: the numbers, the notice of the accounts waiting, the link to Users (asked by settings)
+- guide-editor: The editor of an article: Admin › Help › an article: the fields, the Markdown toolbar and text with the preview open, Ratings and History on the right (asked by guide)

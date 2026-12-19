@@ -30,6 +30,8 @@ The articles are grouped by app. Next to each are its rating and two labels, **I
 
 The bar above the text inserts headings, bold, lists, steps, links to other articles, boxes (**Tip**, **Note**, **Warning**), keys, menu paths, the icon of a function, pictures and tables. Under the preview, warnings say whether there are unknown icons or pictures still to add.
 
+![The editor of an article](img:admin/guide-editor "The editor: the fields, the Markdown text with the preview beside it, the readers’ ratings")
+
 - **History** keeps the earlier versions: **Put it in the editor** takes one back, then you save.
 - **Restore the original** drops the change and goes back to the file of the site (the change stays in the history).
 - [[delete]] is there only for an article written here, without a file.

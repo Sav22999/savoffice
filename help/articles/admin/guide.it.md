@@ -30,6 +30,8 @@ Gli articoli sono raggruppati per app. Accanto a ognuno ci sono il voto e due et
 
 La barra sopra il testo inserisce titoli, grassetto, elenchi, passi, collegamenti ad altri articoli, riquadri (**Consiglio**, **Nota**, **Attenzione**), tasti, percorsi nei menu, l’icona di una funzione, immagini e tabelle. Sotto l’anteprima, gli avvisi dicono se ci sono icone sconosciute o immagini ancora da aggiungere.
 
+![L’editor di un articolo](img:admin/guide-editor "L’editor: i campi, il testo in Markdown con l’anteprima accanto, i voti dei lettori")
+
 - **Cronologia** conserva le versioni precedenti: **Mettila nell’editor** ne riprende una, poi salvi.
 - **Ripristina l’originale** toglie la modifica e torna al file del sito (la modifica resta nella cronologia).
 - [[delete]] c’è solo per un articolo scritto qui, senza file.

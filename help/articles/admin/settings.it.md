@@ -28,6 +28,8 @@ Valgono per tutte le app, per ogni account senza una scelta sua:
 
 Sotto ci sono lo spazio assegnato in tutto, quanto è occupato ora e quanto resta libero sul disco. Premi [[save]] per applicarle.
 
+![Le impostazioni condivise](img:admin/settings-shared "Impostazioni › Condivise: spazio predefinito, Vault, file contemporanei e nuovi account")
+
 Più in basso, **Altrove nell’amministrazione** porta a [Utenti](help:admin/users) (lo spazio o il Vault di una persona, l’attivazione, il blocco, l’eliminazione), a [Backup](help:admin/backups) (i backup di ogni notte e i ripristini) e alla [Guida](help:admin/guide).
 
 ## Manutenzione
@@ -44,6 +46,8 @@ Quando è attiva, la pagina controlla come un visitatore che l’avviso si veda 
 ## Le app
 
 Ogni app ha in alto il suo nome, il pulsante [[icon:external-link|Apri l’app]] e le sue schede. La **Panoramica** mostra i suoi numeri. Gli account non si gestiscono qui: bloccarli, sbloccarli, eliminarli o cambiarne lo spazio si fa in [Utenti](help:admin/users), e vale per tutte le app. Accanto al proprietario di una segnalazione, **Proprietario in Utenti** apre subito il suo account.
+
+![Un’app nelle impostazioni](img:admin/settings-app "La Panoramica di SavDrive, con le sue schede e i suoi numeri")
 
 Gli amministratori vedono di chi è un contenuto e quanto è grande, mai cosa contiene: un contenuto segnalato si può guardare finché la segnalazione è aperta.
 

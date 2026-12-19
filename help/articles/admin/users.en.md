@@ -23,6 +23,8 @@ Below are the search and the list:
 
 Each row shows the name, the address, the labels (**You**, **Administrator**, **Not confirmed**, **Blocked**, **Waiting for SavDrive**), the space used with its bar and the last activity. A click on the row opens the account; [[icon:ellipsis|Actions]] at the end of the row has the quickest actions.
 
+![The list of users](img:admin/users-list "The Users section, sorted by space used, with the labels and the bars of the space")
+
 With **Show** on **Waiting for SavDrive**, when more than one account waits, **Activate all** shows above the list: it activates them all at once and each one gets an email.
 
 At the bottom of the page is the **History**: who did what to the accounts, and when, in every app. It keeps the last 7 days, then it is deleted by itself. The settings for every account (default space, Vault, new accounts) are in [Settings](help:admin/settings).
@@ -44,6 +46,8 @@ To give more space:
 1. Open the account.
 2. Press a button such as **+5 GB**: it adds to the space in the field and chooses **Its own** by itself. You can press more than one.
 3. Press [[save]].
+
+![The window of an account](img:admin/user-dialog "The window of an account: its details and its space, with buttons like “+5 GB”")
 
 ### Vault
 
