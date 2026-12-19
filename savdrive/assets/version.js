@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.48';
+export const VERSION = '1.2.49';
 
 export const CHANGES = [
+  {
+    v: '1.2.49', date: '2026-12-19', items: [
+      ['.savinv files (invitations of SavInvites) open in SavInvites, where they become a new draft', 'I file .savinv (inviti di SavInvites) si aprono in SavInvites, dove diventano una nuova bozza'],
+    ],
+  },
   {
     v: '1.2.48', date: '2026-12-19', items: [
       ['The files attached and handed in in SavClasses (in testing) are files of the drive, in My drive › SavClasses › <class>: the folder is the one of the app, and its files count in the space as SavClasses', 'I file allegati e consegnati in SavClasses (in testing) sono file del drive, in Il mio drive › SavClasses › <classe>: la cartella è quella dell’app, e i suoi file contano nello spazio come SavClasses'],
