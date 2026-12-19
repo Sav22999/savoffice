@@ -88,7 +88,8 @@ export async function homeScreen(root, view = '') {
     const sum = (f) => S.groups.filter((g) => !g.archived && g.currency === cur && g.balance && f(g.balance)).reduce((a, g) => a + Math.abs(g.balance), 0);
     put(side, primary(t('new_group'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newGroupDialog() }), menu,
       h('div.sidebox', h('div', h('strong.pos', money(sum((v) => v > 0), cur)), h('small.muted', t('to_get'))), h('div', h('strong.neg', money(sum((v) => v < 0), cur)), h('small.muted', t('to_give')))),
-      btn(t('open_link'), { icon: 'link', appearance: 'ghost', size: 'sm', class: 'sidelink', onclick: () => joinDialog() }));
+      // a whole outline button, as Join a class in SavClasses: lined up with «New group» on phones
+      btn(t('open_link'), { icon: 'link', block: true, size: matchMedia('(max-width: 900px)').matches ? 'lg' : 'md', class: 'sidelink', onclick: () => joinDialog() }));
   }
 
   // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
@@ -100,7 +101,7 @@ export async function homeScreen(root, view = '') {
       ['star' + (g.starred ? '-off' : ''), t(g.starred ? 'unstar' : 'star'), () => setStar(g, !g.starred)],
       ['download', t('save_savspl'), async () => { const d = await api('splits.group', undefined, { id: g.id }); (await import('./files.js')).saveSavspl(d); }], '-',
       g.me ? ['archive', t(g.archived ? 'unarchive' : 'archive'), async () => { await api('splits.group.archive', { id: g.id, archived: !g.archived }); toast(t(g.archived ? 'unarchived_done' : 'archived_done'), 'success'); reload(); }] : null,
-      g.owner ? ['trash', t('delete_group'), async () => { if (await confirm(t('delete_group'), t('delete_group_t', { n: g.name, x: g.expenses }), t('delete_forever'))) { await api('splits.group.delete', { id: g.id }); toast(t('group_deleted'), 'success'); reload(); } }, { danger: true }] : null];
+      g.owner ? ['trash-2', t('delete_group'), async () => { if (await confirm(t('delete_group'), t('delete_group_t', { n: g.name, x: g.expenses }), t('delete_forever'))) { await api('splits.group.delete', { id: g.id }); toast(t('group_deleted'), 'success'); reload(); } }, { danger: true }] : null];
   }
 
   // the favourite button of SavComponents, as in SavDocuments and SavPresentations: the star fills when it is on
@@ -113,7 +114,8 @@ export async function homeScreen(root, view = '') {
   async function setStar(g, on, wait = 0) { g.starred = on; try { await api('splits.group.star', { id: g.id, on }); } catch (err) { g.starred = !on; fail(err); } setTimeout(draw, wait); }
 
   function card(g) {
-    const meta = [g.kind === 'personal' ? t('personal_title') : t('n_people', { n: g.people }), g.expenses ? t('spent_total', { a: money(g.total, g.currency) }) : t('no_expenses_yet'), when(g.updated)].join(' · ');
+    // two pieces, as the cards of SavSchedules and SavDocuments, so the line is not cut: the total is on the page of the group
+    const meta = [g.kind === 'personal' ? t('personal_title') : t('n_people', { n: g.people }), g.expenses ? when(g.updated) : t('no_expenses_yet')].join(' · ');
     const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), (LS ? LS.into(menuOf(g), g.id, g.name) : menuOf(g)).filter(Boolean), { placement: 'bottom-end' });
     more.addEventListener('click', (e) => e.stopPropagation());
     const badge = g.kind === 'personal' ? h('div.cbadges', h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, icon('user'), ' ', t('personal_badge')))

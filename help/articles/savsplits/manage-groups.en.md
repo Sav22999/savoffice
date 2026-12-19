@@ -6,7 +6,7 @@ order: 10
 keywords: home, groups, search, sort, starred, favourites, archive, delete group, leave, to get back, to pay, hide, remove from the list, hidden
 ---
 
-The home shows your groups: the ones you made and the ones where you are among the people. Each group shows how many people it has, how much was spent, when it changed and your balance.
+The home shows your groups: the ones you made and the ones where you are among the people. Each group shows how many people it has, when it changed and your balance.
 
 ![The home of SavSplits](img:savsplits/home "The sections on the left, the templates and the groups")
 

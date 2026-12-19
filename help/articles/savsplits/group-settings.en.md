@@ -10,7 +10,7 @@ Every group has its own settings. Whoever can change the group with their accoun
 
 ## Open them
 
-In the group press [[edit]] at the top, or [[more]] › **Group settings**.
+In the group press [[edit]] at the top.
 
 ![Group settings](img:savsplits/group-settings "Name, kind, colour, icon, currency and notes")
 

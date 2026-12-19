@@ -10,9 +10,9 @@ Whoever has the link opens the group **without an account**. With an account the
 
 ## Switch on and send the link
 
-1. In the group press [[share]] (or [[more]] › [[share]]).
+1. In the group press [[share]].
 2. Switch on **Link of the group**.
-3. Press [[copy]] next to the address: **Link copied** shows. Or, where it is there, **Send…** opens the sharing of the device (messages, chats, email).
+3. Press [[icon:link|Copy the link]] next to the address: **Link copied** shows. Or, where it is there, **Send…** opens the sharing of the device (messages, chats, email).
 
 ![The Share window](img:savsplits/share-dialog "The link of the group, with who has it and Make a new link")
 

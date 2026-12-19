@@ -39,7 +39,7 @@ In the **Caps of …** card (the month) a bar for each category shows how much o
 
 ## Download the view
 
-[[download]] **Export CSV** downloads the expenses shown, one row per expense, with your share in the currency of the group and of the view.
+[[more]] › [[download]] **Download for spreadsheets (.csv)** downloads the expenses shown, one row per expense, with your share in the currency of the group and of the view.
 
 > [!note]
 > My spending connects no bank accounts and gives no advice: it only looks at what you wrote (or [imported from the bank](help:savsplits/bank-import)). SavSplits sends no emails about caps: the warnings are only in the app.

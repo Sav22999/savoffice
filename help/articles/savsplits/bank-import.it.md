@@ -43,7 +43,7 @@ Sopra le righe vedi quante se ne importano e il totale, e quante restano fuori:
 
 Ogni riga riceve la categoria della **parola chiave** che la sua descrizione contiene. Quando cambi a mano una categoria, SavSplits ricorda la parola chiave per la prossima volta.
 
-Per vederle e cambiarle: [[icon:tag|Parole chiave]] in **Le mie spese**. Aggiungi, cambia la categoria, togli, poi [[save]].
+Per vederle e cambiarle: [[more]] › [[icon:tag|Parole chiave]] in **Le mie spese**. Aggiungi, cambia la categoria, togli, poi [[save]].
 
 > [!note]
 > Il file non viene mai inviato: al server arrivano solo le righe che importi, come spese pagate da te. Al massimo 1000 righe alla volta.

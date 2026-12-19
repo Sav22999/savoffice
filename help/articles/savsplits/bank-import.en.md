@@ -43,7 +43,7 @@ Above the rows you see how many will be imported and their total, and how many s
 
 Each row gets the category of the **keyword** its description contains. When you change a category by hand, SavSplits remembers the keyword for next time.
 
-To see and change them: [[icon:tag|Keywords]] in **My spending**. Add, change the category, remove, then [[save]].
+To see and change them: [[more]] › [[icon:tag|Keywords]] in **My spending**. Add, change the category, remove, then [[save]].
 
 > [!note]
 > The file is never sent: only the rows you import reach the server, as expenses paid by you. At most 1000 rows at a time.

@@ -20,13 +20,13 @@ Le sezioni sono **Tutti i gruppi**, [[recent]], [[starred]], **Le mie spese**, *
 
 ![La pagina di un gruppo](shot:savsplits/d2.jpg "I quattro numeri, i saldi e la scheda Grafici")
 
-- **La barra in alto**: [[back]] **I miei gruppi**, [[refresh]], [[edit]] (le [impostazioni del gruppo](help:savsplits/group-settings)), [[share]], [[add]] **Aggiungi spesa** e [[more]].
+- **La barra in alto**: [[refresh]], [[edit]] (le [impostazioni del gruppo](help:savsplits/group-settings)), [[share]], [[add]] **Aggiungi spesa** e [[more]].
 - **Il titolo**: il tipo di gruppo, il nome, le persone e quando è cambiato; sotto, le note del gruppo.
 - **Quattro numeri**: **Totale spese**, il tuo saldo (**Ti devono**, **Devi** o **In pari**), **Spese** e **A persona**.
 - **A sinistra**: **Saldi** e **Per pareggiare** ([Saldi e pareggiare](help:savsplits/balances-settle-up)).
 - **Le schede**: **Spese**, **Grafici** ([I grafici](help:savsplits/charts)), **Persone** ([Le persone](help:savsplits/people)) e **Cronologia** ([La cronologia](help:savsplits/history)).
 
-Il menu [[more]] ha **Impostazioni del gruppo**, [[share]], **Importa dalla banca (CSV)**, i due download, [[print]], [[archive]], **Esci dal gruppo** e **Elimina il gruppo**.
+Il menu [[more]] ha **Importa dalla banca (CSV)**, i due download, [[print]], [[archive]], **Esci dal gruppo** e **Elimina il gruppo**.
 
 ## La scheda Spese
 

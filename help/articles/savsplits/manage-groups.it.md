@@ -6,7 +6,7 @@ order: 10
 keywords: home, gruppi, cercare, ordinare, preferiti, archiviare, archivio, eliminare gruppo, uscire, da ricevere, da pagare, nascondere, rimuovi dalla lista, nascosti
 ---
 
-La home mostra i tuoi gruppi: quelli che hai creato e quelli in cui sei tra le persone. Ogni gruppo dice quante persone ha, quanto è stato speso, quando è cambiato e il tuo saldo.
+La home mostra i tuoi gruppi: quelli che hai creato e quelli in cui sei tra le persone. Ogni gruppo dice quante persone ha, quando è cambiato e il tuo saldo.
 
 ![La home di SavSplits](img:savsplits/home "Le sezioni a sinistra, i modelli e i gruppi")
 

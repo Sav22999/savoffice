@@ -39,7 +39,7 @@ const T = {
   shortcuts: ['Keyboard shortcuts', 'Scorciatoie da tastiera'], tabs_keys: ['The tabs of the group', 'Le schede del gruppo'], actions_search: ['Search the actions', 'Cerca tra le azioni'],
 
   // settings
-  back_groups: ['Back to the groups', 'Torna ai gruppi'], settings_saved: ['Settings saved', 'Impostazioni salvate'], settings_t: ['They apply to this account on every device.', 'Valgono per questo account su ogni dispositivo.'],
+  settings_saved: ['Settings saved', 'Impostazioni salvate'], settings_t: ['They apply to this account on every device.', 'Valgono per questo account su ogni dispositivo.'],
   g_account: ['Account', 'Account'], name_t: ['Shown on your account, in every app of SavOffice that uses it.', 'Compare sul tuo account, in ogni app di SavOffice che lo usa.'], password_t: ['To sign in with your email.', 'Per entrare con la tua email.'], password_none_t: ['You sign in with SavAccount: you can add one.', 'Entri con SavAccount: puoi aggiungerne una.'],
   change_pw: ['Change the password', 'Cambia la password'], set_pw: ['Set a password', 'Imposta una password'], sign_in_ways: ['Ways to sign in', 'Modi per entrare'], sign_in_ways_t: ['SavAccount and password, joined to this account.', 'SavAccount e password, collegati a questo account.'], sign_out_t: ['On this device.', 'Su questo dispositivo.'],
   shared_account: ['This is your SavOffice account: name, password and ways to sign in are the same in every SavOffice app.', 'Questo è il tuo account di SavOffice: nome, password e modi per entrare sono gli stessi in tutte le app di SavOffice.'],
@@ -57,7 +57,7 @@ const T = {
   refresh: ['Refresh', 'Aggiorna'], pay_open: ['Open the payment link', 'Apri il link di pagamento'], your_balance: ['Your balance', 'Il tuo saldo'], updated_w: ['changed {w}', 'modificato {w}'],
   my_groups: ['My groups', 'I miei gruppi'], my_groups_t: ['Each group keeps its expenses and its balances.', 'Ogni gruppo tiene le sue spese e i suoi saldi.'], new_group: ['New group', 'Nuovo gruppo'],
   no_groups: ['No groups yet', 'Ancora nessun gruppo'], no_groups_t: ['Make one for a trip, a flat, a couple or a condominium, then share its link.', 'Creane uno per un viaggio, una casa, una coppia o un condominio, poi condividi il link.'],
-  n_people: ['{n} people', '{n} persone'], spent_total: ['{a} spent', '{a} di spese'], no_expenses_yet: ['no expenses yet', 'ancora nessuna spesa'],
+  n_people: ['{n} people', '{n} persone'], no_expenses_yet: ['no expenses yet', 'ancora nessuna spesa'],
   you_get: ['You get back {a}', 'Ti devono {a}'], you_owe: ['You owe {a}', 'Devi {a}'], settled: ['Settled up', 'In pari'], not_member: ['Not one of the people', 'Non sei tra le persone'],
   to_get: ['You get back', 'Ti devono'], to_give: ['You owe', 'Devi'], archived_n: ['Archived ({n})', 'Archiviati ({n})'],
   join_link: ['Have a link?', 'Hai un link?'], join_link_t: ['Paste the link of a group someone shared with you.', 'Incolla il link di un gruppo che qualcuno ti ha condiviso.'], join_ph: ['https://…/savsplits/#/j/…', 'https://…/savsplits/#/j/…'],
@@ -110,7 +110,7 @@ const T = {
   archive: ['Archive', 'Archivia'], unarchive: ['Bring back', 'Ripristina'], archived_group: ['You archived this group', 'Hai archiviato questo gruppo'], archived_done: ['Group archived', 'Gruppo archiviato'], unarchived_done: ['Group back among yours', 'Gruppo di nuovo tra i tuoi'],
   delete_group: ['Delete the group', 'Elimina il gruppo'], delete_group_t: ['“{n}” and its {x} expenses will be deleted for good, for everybody.', '«{n}» e le sue {x} spese verranno eliminati per sempre, per tutti.'], group_deleted: ['Group deleted', 'Gruppo eliminato'],
   currency_t: ['Every balance is in this currency.', 'Ogni saldo è in questa valuta.'], currency_locked_t: ['It cannot change once there are expenses.', 'Non si può cambiare quando ci sono già spese.'], currency_owner: ['Only who made the group can change it.', 'Può cambiarla solo chi ha creato il gruppo.'], group_notes_ph: ['Rules of the group, dates, addresses…', 'Regole del gruppo, date, indirizzi…'],
-  share_title: ['Share “{n}”', 'Condividi «{n}»'], share_t: ['Whoever has the link opens the group without an account. With an account they can also keep it among theirs.', 'Chi ha il link apre il gruppo senza account. Con un account può anche tenerlo tra i suoi.'],
+  done: ['Done', 'Fatto'], share_title: ['Share “{n}”', 'Condividi «{n}»'], share_t: ['Whoever has the link opens the group without an account. With an account they can also keep it among theirs.', 'Chi ha il link apre il gruppo senza account. Con un account può anche tenerlo tra i suoi.'],
   link_on: ['Link of the group', 'Link del gruppo'], link_on_t: ['Off, nobody can open it with the old link.', 'Disattivato, nessuno può aprirlo con il vecchio link.'], link_copied: ['Link copied', 'Link copiato'], send_link_app: ['Send…', 'Invia…'],
   share_text: ['Our expenses of “{n}” on SavSplits', 'Le nostre spese di «{n}» su SavSplits'], link_can: ['Whoever has the link', 'Chi ha il link'], link_edit: ['Write', 'Scrittura'], link_view: ['Read only', 'Sola lettura'],
   link_edit_t: ['Adds, changes and deletes expenses, adds people.', 'Aggiunge, modifica ed elimina spese, aggiunge persone.'], link_view_t: ['Sees expenses and balances, changes nothing.', 'Vede spese e saldi, non cambia niente.'],
@@ -181,7 +181,7 @@ const T = {
   dup: ['Already there', 'Già presente'], bad_row: ['Unreadable', 'Non leggibile'], money_in: ['Money in', 'Entrata'], select_all: ['All', 'Tutte'], select_none: ['None', 'Nessuna'],
   import_n: ['Import {n}', 'Importa {n}'], imported_n: ['{n} expenses imported', '{n} spese importate'], import_nothing: ['Choose at least one row.', 'Scegli almeno una riga.'], csv_empty: ['No rows in this file.', 'Nessuna riga in questo file.'],
   learnt_n: ['{n} keywords remembered', '{n} parole chiave ricordate'], learnt_1: ['one keyword remembered', 'una parola chiave ricordata'], no_groups_import: ['First make a group, or your personal group.', 'Prima crea un gruppo, o il tuo gruppo personale.'],
-  export_csv: ['Export CSV', 'Esporta CSV'], group_col: ['Group', 'Gruppo'], my_share_col: ['My share', 'La mia quota'],
+  group_col: ['Group', 'Gruppo'], my_share_col: ['My share', 'La mia quota'],
   act_import_rows: ['{who} imported {n} expenses from the bank', '{who} ha importato {n} spese dalla banca'],
 
   // errors (codes of the server)

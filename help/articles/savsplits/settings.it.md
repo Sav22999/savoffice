@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, valuta predefinita, tema, lingua, sezioni, dati, eliminare account
 ---
 
-Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Valgono per il tuo account su ogni dispositivo. [[back]] **Torna ai gruppi** ti riporta alla home.
+Apri le impostazioni dal menu della tua immagine, in alto a destra: [[settings]]. Valgono per il tuo account su ogni dispositivo. Il logo, in alto a sinistra, ti riporta alla home.
 
 ![Le impostazioni di SavSplits](img:savsplits/settings "Le impostazioni, con le sezioni a sinistra")
 

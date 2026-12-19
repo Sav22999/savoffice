@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, default currency, theme, language, sections, data, delete account
 ---
 
-Open the settings from the menu of your picture, at the top right: [[settings]]. They apply to your account on every device. [[back]] **Back to the groups** takes you back to the home.
+Open the settings from the menu of your picture, at the top right: [[settings]]. They apply to your account on every device. The logo, at the top left, takes you back to the home.
 
 ![SavSplits settings](img:savsplits/settings "The settings, with the sections on the left")
 

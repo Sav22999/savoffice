@@ -5,7 +5,7 @@
  * period and a group. Monthly caps for some categories show how much of each is used; the view goes out as CSV.
  * Shown inside the home (#/spending), beside the same side menu.
  */
-import { btn, dialog, empty, fail, h, icon, iconBtn, primary, put, select, toast } from './ui.js';
+import { btn, dialog, dropBtn, empty, fail, h, icon, iconBtn, primary, put, select, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, hasPersonal, loadGroups, loadMine } from './store.js';
 import { go, prefs } from './account.js';
@@ -80,8 +80,8 @@ function paint(main, term) {
   const head = h('div.hhead', h('h1', t('my_spending')), h('span.spacer'),
     btn(t('import_bank_s'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./bankcsv.js').then((m) => m.importDialog()) }),
     btn(t('set_caps'), { size: 'sm', icon: 'target', appearance: 'outline', variant: 'neutral', onclick: () => capsDialog() }),
-    iconBtn('download', t('export_csv'), () => exportCsv(rows, cur)),
-    iconBtn('tag', t('keywords'), () => keywordsDialog()));
+    // the rest in ⋮, as on the page of a group: no row of bare icons
+    dropBtn('ellipsis-vertical', t('more'), [['download', t('save_csv'), () => exportCsv(rows, cur)], ['tag', t('keywords'), () => keywordsDialog()]], { caret: false, placement: 'bottom-end' }));
   const groupOpts = [['', t('all_groups_f')], [':personal', t('personal_groups')], [':shared', t('shared_groups')], ...d.groups.filter((g) => !g.archived || st.group === g.id).map((g) => [g.id, g.name])];
   const filters = h('div.etools.bfilters',
     select(null, PERIODS.map((p) => [p, t('per_' + p)]), st.period, (v) => { st.period = v; st.shown = 60; paint(main, term); }, { 'aria-label': t('period'), class: 'efilter' }),

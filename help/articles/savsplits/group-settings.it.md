@@ -10,7 +10,7 @@ Ogni gruppo ha le sue impostazioni. Le apre chi può modificare il gruppo con il
 
 ## Aprirle
 
-Nel gruppo premi [[edit]] in alto, oppure [[more]] › **Impostazioni del gruppo**.
+Nel gruppo premi [[edit]] in alto.
 
 ![Le impostazioni del gruppo](img:savsplits/group-settings "Nome, tipo, colore, icona, valuta e note")
 

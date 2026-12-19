@@ -102,9 +102,9 @@ function draw(root) {
   const top = h('header.htop', brand(S.user ? '#/' : '#/welcome'), h('div.spacer'),
     isGuest() ? [langButton(), appsButton(), btn(t('sign_in'), { appearance: 'outline', size: 'sm', onclick: () => { sessionStorage.setItem('savsplits-next', location.hash); go('#/signin'); } })] : userMenu());
   const people = d.members.filter((m) => m.active);
-  const head = h('div.rhead', S.user ? btn(t('my_groups'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: () => go('#/') }) : null, h('span.spacer'),
+  const head = h('div.rhead', h('span.spacer'),
     iconBtn('refresh-cw', t('refresh'), () => refresh(true)), canWrite() && d.via === 'account' ? btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => settingsDialog() }) : null,
-    personal() ? null : btn(t('share'), { icon: 'user-plus', size: 'sm', onclick: () => shareDialog() }), canWrite() ? primary(t('add_expense'), { icon: 'plus', size: 'sm', class: 'addb', onclick: () => openExpense() }) : null, groupMenu());
+    personal() ? null : btn(t('share'), { icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => shareDialog() }), canWrite() ? primary(t('add_expense'), { icon: 'plus', size: 'sm', class: 'addb', onclick: () => openExpense() }) : null, groupMenu());
   const title = h('div.rtitle', h('span.rk', icon(groupIcon(g)), t('k_' + g.kind)), h('h1', g.name), h('p.muted', [people.map((m) => m.name).join(', '), t('updated_w', { w: when(g.updated) })].filter(Boolean).join(' · ')), g.notes ? h('p.gnotes', g.notes) : null);
   const st = (label, value, ic, cls) => h('sav-card.stat', h('div.sti', icon(ic)), h('div', h('small.muted', label), h('strong' + (cls ? '.' + cls : ''), value)));
   const ex = d.expenses.filter((e) => e.kind === 'expense'), mine = me ? +d.balance[me] || 0 : null;
@@ -230,10 +230,11 @@ function settleCard() {
   const d = G();
   const pay = d.settle.map((p) => {
     const to = member(p.to);
-    return h('div.prow2', h('div.pp', face(memberName(p.from), null, 28), h('b', memberName(p.from)), icon('arrow-right', { class: 'parr' }), face(memberName(p.to), null, 28), h('b', memberName(p.to)), h('span.spacer'), h('strong.pamt', fmt(p.amount))),
-      to?.pay || canWrite() || canRemind(p) ? h('div.pact', to?.pay ? btn(t('how_to_pay'), { size: 'sm', icon: 'wallet', appearance: 'ghost', onclick: () => payInfo(to, p.amount) }) : null,
+    // the names on their own row (never cut), the amount on the row of its buttons
+    return h('div.prow2', h('div.pp', face(memberName(p.from), null, 28), h('b', memberName(p.from)), icon('arrow-right', { class: 'parr' }), face(memberName(p.to), null, 28), h('b', memberName(p.to))),
+      h('div.pact', h('strong.pamt', fmt(p.amount)), to?.pay ? btn(t('how_to_pay'), { size: 'sm', icon: 'wallet', appearance: 'ghost', onclick: () => payInfo(to, p.amount) }) : null,
         canRemind(p) ? btn(t('remind_mail'), { size: 'sm', icon: 'bell', appearance: 'ghost', onclick: () => remindMail(p) }) : null,
-        canWrite() ? btn(t('mark_paid'), { size: 'sm', variant: 'primary', appearance: 'soft', icon: 'check', onclick: () => markPaid(p) }) : null) : null);
+        canWrite() ? btn(t('mark_paid'), { size: 'sm', variant: 'primary', appearance: 'soft', icon: 'check', onclick: () => markPaid(p) }) : null));
   });
   return h('sav-card.scard2', h('div.bhead', h('h2', t('to_settle')), h('span.spacer'), d.settle.length ? [iconBtn('mail', t('send_savmail'), () => sendSavmail()), iconBtn('copy', t('copy_summary'), () => copyText(summaryText()))] : null),
     d.settle.length ? [h('small.muted.bnote', t(d.settle.length === 1 ? 'settle_one' : 'settle_n', { n: d.settle.length })), h('div.plist', pay)] : h('div.alleven', icon('circle-check'), h('div', h('b', t('all_even')), h('small.muted', t('all_even_t')))));
@@ -331,7 +332,7 @@ function peopleTab() {
     h('small.muted.bnote', t('tables_t')), tables.length ? quotasGrid(tables) : empty('building', t('no_tables'), t('no_tables_t'))) : null;
   const mine = d.members.find((m) => m.id === d.me);
   return h('div.ptab',
-    h('section.bsec', h('div.bhead', h('h2', t('people')), h('span.spacer'), canWrite() ? btn(t('add_person'), { size: 'sm', icon: 'user-plus', onclick: () => memberDialog() }) : null),
+    h('section.bsec', h('div.bhead', h('h2', t('n_people', { n: d.members.filter((m) => m.active).length })), h('span.spacer'), canWrite() ? btn(t('add_person'), { size: 'sm', icon: 'user-plus', onclick: () => memberDialog() }) : null),
       h('div.mlist', d.members.filter((m) => m.active).map(card)), d.members.some((m) => !m.active) ? h('sav-details', { summary: t('left_n', { n: d.members.filter((m) => !m.active).length }), appearance: 'plain' }, h('div.mlist', d.members.filter((m) => !m.active).map(card))) : null),
     tbl,
     mine && d.role !== 'owner' ? h('section.bsec', h('div.prow.wrap', h('small.muted.grow', t('leave_t')), btn(t('leave'), { size: 'sm', icon: 'log-out', variant: 'danger', appearance: 'outline', onclick: () => leaveGroup() }))) : null);
@@ -432,10 +433,9 @@ function groupMenu() {
   const d = G();
   const account = d.via === 'account';
   return drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'outline', size: 'sm', square: true }), () => [
-    canWrite() && account ? ['settings', t('group_settings'), () => settingsDialog()] : null,
-    personal() ? null : ['user-plus', t('share'), () => shareDialog()],
+    // «Edit» (the settings of the group) and «Share» are buttons of the bar: not here again
     d.me && canWrite() && account ? ['file-up', t('import_bank'), () => importBank()] : null,
-    '-',
+    d.me && canWrite() && account ? '-' : null,
     ['download', t('save_savspl'), () => import('./files.js').then((m) => m.saveSavspl(G()))],
     ['download', t('save_csv'), () => import('./files.js').then((m) => m.saveCsv(G()))],
     // «Save a copy in SavDrive» (SavOffice.driveItem): only for a group of the account (driveGroup)
@@ -444,7 +444,7 @@ function groupMenu() {
     d.me ? '-' : null,
     d.me ? (d.archived ? ['archive', t('unarchive'), () => archive(false)] : ['archive', t('archive'), () => archive(true)]) : null,
     d.me && d.role !== 'owner' ? ['log-out', t('leave'), () => leaveGroup(), { danger: true }] : null,
-    d.role === 'owner' ? ['trash', t('delete_group'), () => deleteGroup(), { danger: true }] : null,
+    d.role === 'owner' ? ['trash-2', t('delete_group'), () => deleteGroup(), { danger: true }] : null,
   ], { placement: 'bottom-end', label: t('more') });
 }
 
@@ -494,23 +494,23 @@ export function shareDialog() {
     put(body,
       h('p.muted', t('share_t')),
       can ? h('div.orow.flat', h('div.orow-t', h('b', t('link_on')), h('small', t('link_on_t'))), h('sav-switch', { checked: !!g2.link || null, 'aria-label': t('link_on'), onchange: async (e) => { try { await groupCall('splits.group.link', { on: e.currentTarget.checked }); paint(); redraw(); } catch (x) { fail(x); } } })) : null,
-      url ? h('section', h('div.linkrow', h('code', url), btn(t('copy'), { size: 'sm', icon: 'copy', variant: 'primary', appearance: 'solid', onclick: () => copyText(url, t('link_copied')) })),
+      url ? h('section', h('div.linkrow', h('code', url), btn(t('copy_link'), { size: 'sm', icon: 'link', onclick: () => copyText(url, t('link_copied')) })),
         navigator.share ? btn(t('send_link_app'), { size: 'sm', icon: 'share-2', onclick: () => navigator.share({ title: g2.name, text: t('share_text', { n: g2.name }), url }).catch(() => {}) }) : null) : null,
       url && can ? h('div.orow.flat', h('div.orow-t', h('b', t('link_can')), h('small', t(g2.linkRole === 'view' ? 'link_view_t' : 'link_edit_t'))),
         select(null, [['edit', t('link_edit')], ['view', t('link_view')]], g2.linkRole, async (v) => { try { await groupCall('splits.group.link', { role: v }); paint(); } catch (x) { fail(x); } }, { 'aria-label': t('link_can') })) : null,
       url && can ? btn(t('link_renew'), { size: 'sm', icon: 'refresh', appearance: 'ghost', onclick: async () => { if (!(await confirm(t('link_renew'), t('link_renew_t'), t('link_renew'), false))) return; await groupCall('splits.group.link', { renew: true }); paint(); toast(t('link_renewed'), 'success'); } }) : null,
       !url && !can ? h('sav-alert', { variant: 'neutral' }, t(d.src.code ? 'share_guest' : 'share_ask_owner')) : null,
-      d.src.code && !can ? h('div.linkrow', h('code', linkUrl(d.src.code)), btn(t('copy'), { size: 'sm', icon: 'copy', onclick: () => copyText(linkUrl(d.src.code), t('link_copied')) })) : null);
+      d.src.code && !can ? h('div.linkrow', h('code', linkUrl(d.src.code)), btn(t('copy_link'), { size: 'sm', icon: 'link', onclick: () => copyText(linkUrl(d.src.code), t('link_copied')) })) : null);
   };
   paint();
-  dialog({ title: t('share_title', { n: g.name }), width: '32rem', body, actions: [{ label: t('close') }] });
+  dialog({ title: t('share_title', { n: g.name }), width: '32rem', body, actions: [{ label: t('done'), primary: true }] });
 }
 
 /** A guest of the link: which of the people they are (or a new one), kept in this browser. */
 export function whoAreYou() {
   const d = G(), code = d.src.code, now = guestAs(code);
   let pick = now;
-  const list = h('sav-radio-group', { label: t('who_title'), value: now || '' }, d.members.filter((m) => m.active).map((m) => h('sav-radio', { value: m.id }, m.name)), h('sav-radio', { value: '' }, t('just_looking')));
+  const list = h('sav-radio-group', { 'aria-label': t('who_title'), value: now || '' }, d.members.filter((m) => m.active).map((m) => h('sav-radio', { value: m.id }, m.name)), h('sav-radio', { value: '' }, t('just_looking')));
   list.addEventListener('change', () => { pick = list.value; });
   const name = canWrite() ? h('sav-input', { label: t('not_listed'), placeholder: t('your_name'), maxlength: 80, size: 'sm' }) : null;
   dialog({ title: t('who_title'), width: '26rem', body: h('div.form', h('p.muted', t('who_t')), list, name), actions: [{ label: t('ok'), primary: true, run: async () => {

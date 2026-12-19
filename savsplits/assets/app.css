@@ -19,7 +19,8 @@ kbd { font: 500 .74rem/1 var(--sav-font); color: var(--sav-color-text-muted); }
 .stack { display: grid; gap: .6rem; grid-template-columns: minmax(0, 1fr); } .form { display: grid; gap: .95rem; grid-template-columns: minmax(0, 1fr); }
 .prow { display: flex; align-items: center; gap: .5rem; min-width: 0; } .prow.wrap { flex-wrap: wrap; } .prow.end { align-items: flex-end; } .prow0 { display: flex; align-items: center; } .prow > sav-number-input, .prow > sav-select, .prow > .cf { flex: 1; min-width: 0; }
 .grid2 { display: grid; gap: .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { display: grid; gap: .9rem; grid-template-columns: repeat(3, minmax(0, 1fr)); } .w9 { width: 10.5rem; }
-.flabel { font-size: .76rem; color: var(--sav-color-text-muted); display: block; margin-bottom: .2rem; }
+/* the label of a field made here (who paid for whom, photos, colour, icon): the same as the labels of the SavComponents fields */
+.flabel { font-size: .8125rem; font-weight: 600; line-height: 1.3; color: var(--sav-color-text); display: block; margin-bottom: .35rem; }
 .wait { min-height: 60dvh; display: grid; place-items: center; padding: 1rem; }
 sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide { display: block; } .ctxm { position: fixed; z-index: 70; }
 .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; }
@@ -74,7 +75,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .sgrid { columns: 2 26rem; column-gap: 1.2rem; margin-top: 1rem; } .scard { display: block; break-inside: avoid; margin-bottom: 1.2rem; } .shead { display: flex; gap: .6rem; align-items: center; } .shead sav-icon { color: var(--sav-color-primary); } .scard h4 { font-size: .9rem; margin-top: .4rem; }
 @media (max-width: 900px) {
   .hbody { grid-template-columns: minmax(0, 1fr); gap: .8rem; } .htop { flex-wrap: wrap; } .hsearch { order: 3; flex: 1 0 100%; margin: 0; }
-  .hside { position: static; flex-direction: row; overflow-x: auto; align-items: center; gap: .3rem; scrollbar-width: none; } .hside .newbtn { margin: 0; flex: none; } .hside sav-menu { flex: none; } .hside sav-menu::part(base) { display: flex; flex-direction: row; } .hside sav-menu-item { white-space: nowrap; } .hside sav-tree { min-width: 12rem; }
+  .hside { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .5rem; } .hside .sidelink { margin: 0; flex: none; order: 1; } .hside .sidebox { order: 2; flex: 1 1 100%; margin: 0; } .hside .newbtn { margin: 0; flex: none; } .hside sav-menu { flex: none; } .hside sav-menu::part(base) { display: flex; flex-direction: row; } .hside sav-menu-item { white-space: nowrap; } .hside sav-tree { min-width: 12rem; }
   .navh sav-label, .nofold, .quota { display: none; } .navh { padding: 0; }
   .qrow { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; overflow: visible; }
 }
@@ -160,7 +161,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .tstat strong.pos { color: var(--pos); } .tstat strong.neg { color: var(--neg); } .tstat strong.zero { color: var(--sav-color-text-muted); font-size: 1.15rem; }
 .qt .qpic, .pret sav-icon { color: var(--c, var(--sav-color-primary)); } .qt .qpic { background: color-mix(in oklab, var(--c, var(--sav-color-primary)) 13%, transparent); }
 .pret.on::part(base) { border-color: var(--c); box-shadow: 0 0 0 2px var(--c); }
-.sidelink { margin-top: .6rem; }
+.sidelink { margin-top: .8rem; } /* Open a link: a whole outline button under the two numbers, as Join a class in SavClasses */
 .condo-t { display: grid; gap: .4rem; padding: .8rem; border-radius: 12px; background: var(--sav-color-surface-2); }
 
 /* ------------------------------------------------------------------ a group: the same as the page of a schedule in SavSchedules */
@@ -209,7 +210,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .bval { font-variant-numeric: tabular-nums; text-align: right; } .bval.zero { color: var(--sav-color-text-muted); font-weight: 500; }
 .prow2 { display: grid; gap: .45rem; padding: .65rem 0; border-top: 1px solid var(--grid); } .prow2:first-child { border-top: 0; }
 .pp { display: flex; align-items: center; gap: .4rem; min-width: 0; } .pp b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .parr { color: var(--sav-color-text-muted); flex: none; }
-.pamt { font-size: 1.05rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; } .pact { display: flex; gap: .3rem; flex-wrap: wrap; justify-content: flex-end; }
+.pamt { font-size: 1.05rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; } .pact { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; justify-content: flex-end; } .pact .pamt { margin-right: auto; } /* the amount under the names, so the names are never cut */
 .mrow { display: flex; align-items: center; gap: .8rem; padding: .6rem .2rem; border-top: 1px solid var(--grid); } .mrow:first-child { border-top: 0; } .mrow.away { opacity: .65; }
 
 /* charts */
@@ -265,7 +266,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .hmain > sav-alert { display: block; margin-bottom: .9rem; } .hmain > .stats { margin-bottom: 1.1rem; }
 .bgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; margin-bottom: 1.1rem; align-items: start; }
 .bcard2 { --sav-card-padding: 1rem 1.1rem 1.1rem; min-width: 0; } .bcard2::part(body) { display: grid; gap: .7rem; min-width: 0; } .bcard2 h2, .hmain .bcard2 h2 { font-size: 1rem; margin: 0; }
-.bcard2 .catbox { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); justify-items: stretch; } .bcard2 sav-chart-pie { justify-self: center; width: 100%; max-width: 15rem; }
+.bcard2 .catbox { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); justify-items: stretch; } .bcard2 sav-chart-pie { justify-self: center; width: 100%; max-width: 15rem; }
 .blist2 .elist { max-height: 34rem; overflow-y: auto; margin: 0 -.3rem; padding: 0 .3rem; } .bmore { padding-top: .5rem; }
 .gdot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--c); margin-right: .35rem; vertical-align: 1px; }
 .caps { display: grid; gap: .9rem; } .caprow { display: grid; gap: .35rem; } .caphead { display: flex; align-items: center; gap: .55rem; } .caphead small { font-variant-numeric: tabular-nums; } .caprow sav-progress-bar { font-variant-numeric: tabular-nums; }
@@ -302,3 +303,12 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 @media (max-width: 480px) { .csvmap .grid3 { grid-template-columns: minmax(0, 1fr); } }
 
 @media print { .htop, .rhead, .gtabs::part(nav), .fab, .credit, .etools, .gban, .pact, sav-dropdown { display: none !important; } body, .resp { background: #fff !important; } .rbody { grid-template-columns: 1fr; } sav-card, .erow, .brow { break-inside: avoid; } }
+
+/* the version in the footer and the page of the changes (the same in every Sav app: SavSchedules, SavDocuments, SavTasks) */
+.credit .vlink { font-variant-numeric: tabular-nums; text-decoration: none; padding: .05rem .5rem; border-radius: 99px; border: 1px solid var(--sav-color-border); }
+.credit .vlink:hover { border-color: currentColor; }
+.chlog .vlist { display: grid; gap: 1rem; margin-top: 1.2rem; max-width: 46rem; }
+.vcard { background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 16px; padding: 1rem 1.2rem 1.1rem; }
+.chhead { display: flex; align-items: center; gap: .6rem; } .chhead .grow { flex: 1; } .chhead time { color: var(--sav-color-text-muted); font-size: .85rem; }
+.vnow { color: var(--sav-color-primary); font-weight: 600; }
+.vcard ul { margin: .75rem 0 0; padding-left: 1.2rem; display: grid; gap: .4rem; } .vcard li { line-height: 1.45; }

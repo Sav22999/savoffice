@@ -20,13 +20,13 @@ The sections are **All groups**, [[recent]], [[starred]], **My spending**, **To 
 
 ![The page of a group](shot:savsplits/d2.jpg "The four numbers, the balances and the Charts tab")
 
-- **The bar at the top**: [[back]] **My groups**, [[refresh]], [[edit]] (the [group settings](help:savsplits/group-settings)), [[share]], [[add]] **Add an expense** and [[more]].
+- **The bar at the top**: [[refresh]], [[edit]] (the [group settings](help:savsplits/group-settings)), [[share]], [[add]] **Add an expense** and [[more]].
 - **The title**: the kind of group, its name, the people and when it changed; below, the notes of the group.
 - **Four numbers**: **Total spent**, your balance (**You get back**, **You owe** or **Settled up**), **Expenses** and **Per person**.
 - **On the left**: **Balances** and **To settle up** ([Balances and settling up](help:savsplits/balances-settle-up)).
 - **The tabs**: **Expenses**, **Charts** ([The charts](help:savsplits/charts)), **People** ([The people](help:savsplits/people)) and **History** ([The history](help:savsplits/history)).
 
-The [[more]] menu has **Group settings**, [[share]], **Import from the bank (CSV)**, the two downloads, [[print]], [[archive]], **Leave the group** and **Delete the group**.
+The [[more]] menu has **Import from the bank (CSV)**, the two downloads, [[print]], [[archive]], **Leave the group** and **Delete the group**.
 
 ## The Expenses tab
 

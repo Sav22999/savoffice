@@ -39,7 +39,7 @@ Nella scheda **Tetti di …** (il mese) una barra per categoria mostra quanto ne
 
 ## Scaricare la vista
 
-[[download]] **Esporta CSV** scarica le spese mostrate, una riga per spesa, con la tua quota nella valuta del gruppo e in quella della vista.
+[[more]] › [[download]] **Scarica per fogli di calcolo (.csv)** scarica le spese mostrate, una riga per spesa, con la tua quota nella valuta del gruppo e in quella della vista.
 
 > [!note]
 > Le mie spese non collega conti bancari e non dà consigli: guarda solo quello che hai scritto (o [importato dalla banca](help:savsplits/bank-import)). SavSplits non manda email sui tetti: gli avvisi sono solo nell’app.

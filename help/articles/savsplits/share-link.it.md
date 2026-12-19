@@ -10,9 +10,9 @@ Chi ha il link apre il gruppo **senza account**. Con un account può anche tener
 
 ## Attivare e mandare il link
 
-1. Nel gruppo premi [[share]] (oppure [[more]] › [[share]]).
+1. Nel gruppo premi [[share]].
 2. Accendi **Link del gruppo**.
-3. Premi [[copy]] accanto all’indirizzo: compare **Link copiato**. Oppure, dove c’è, **Invia…** apre la condivisione del dispositivo (messaggi, chat, email).
+3. Premi [[icon:link|Copia il link]] accanto all’indirizzo: compare **Link copiato**. Oppure, dove c’è, **Invia…** apre la condivisione del dispositivo (messaggi, chat, email).
 
 ![La finestra Condividi](img:savsplits/share-dialog "Il link del gruppo, con chi lo ha e Crea un nuovo link")
 
