@@ -59,7 +59,7 @@ export async function guestsView(box, E, o = {}) {
       g.note ? h('blockquote.gnote', g.note) : null),
     dropBtn('ellipsis-vertical', t('more'), g.deleted ? [
       ['rotate-ccw', t('restore'), async () => { apply(await api('inv.guest.restore', { id: E.id, guests: [g.id] })); toast(t('restored'), 'success'); }],
-      '-', ['trash-2', t('delete_forever'), async () => { if (await confirm(t('delete_guest'), t('delete_guest_t', { n: g.name }), t('delete_forever'))) apply(await api('inv.guest.delete', { id: E.id, guests: [g.id] })); }, { danger: true }],
+      '-', ['trash-2', t('delete_forever'), async () => { if (await confirm(t('delete_forever'), t('delete_guest_t', { n: g.name }), t('delete_forever'))) apply(await api('inv.guest.delete', { id: E.id, guests: [g.id] })); }, { danger: true }],
     ] : [['pencil', t('edit'), () => editGuest(g)],
       g.email ? ['square-pen', t('write_savmail'), () => window.open(S.mailUrl + '#/compose?to=' + encodeURIComponent(`${g.name} <${g.email}>`), '_blank', 'noopener')] : null,
       ...['yes', 'maybe', 'no'].filter((k) => k !== g.answer).map((k) => [ANS[k][1], t('mark_as', { a: t('a_' + k) }), async () => apply(await api('inv.guest.save', { ...g, id: E.id, guest: g.id, answer: k }))]),

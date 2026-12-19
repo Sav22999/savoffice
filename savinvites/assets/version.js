@@ -1,7 +1,12 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.8.1';
+export const VERSION = '0.8.2';
 
 export const CHANGES = [
+  {
+    v: '0.8.2', date: '2026-12-19', items: [
+      ['The editor\'s title bar can be customised (⋮ → Customise the bars), ⌘S saves and ⌘J has the actions of ⋮; Star in the menu of a card; a click on an invitation in the trash offers to restore it; same words as the rest of SavOffice', 'La barra del titolo dell\'editor si personalizza (⋮ → Personalizza le barre), ⌘S salva e ⌘J ha le azioni di ⋮; Aggiungi ai preferiti nel menu di un invito; un clic su un invito nel cestino propone di ripristinarlo; stesse parole del resto di SavOffice'],
+    ],
+  },
   {
     v: '0.8.1', date: '2026-12-19', items: [
       ['A Trash for the guests too: «Move to the trash» in the menu of an answer, with Undo; in the trash it no longer counts, its places and what it was bringing are free again (who waits may come in), and its link no longer shows the answer', 'Un Cestino anche per gli ospiti: «Sposta nel cestino» nel menu di una risposta, con Annulla; nel cestino non conta più, i suoi posti e quello che portava tornano liberi (chi aspetta può entrare) e il suo link non mostra più la risposta'],

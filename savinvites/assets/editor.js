@@ -8,7 +8,7 @@ import { btn, colorPop, confirm, copyText, dialog, dropBtn, fail, field, h, icon
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { t } from './i18n.js';
 import { S, api, inviteHash, keep, shareLink, toTrash } from './store.js';
-import { commands, go, userMenu } from './account.js';
+import { commands, go, prefs, setPrefs, userMenu } from './account.js';
 import { ANIMS, ANIM_AMOUNT, ANIM_LEN, ANIM_WHEN, FONTS, FONT_STACK, FRAMES, GROUPS, KINDS, PALETTES, PATTERNS, STYLES, applyLook, kindIcon, lookOf, patternCss, styleOf } from './themes.js';
 import { animOpts, celebrate } from './anim.js';
 import { renderInvite, shareInvite } from './invite.js';
@@ -84,6 +84,11 @@ export async function editorScreen(root, id, tab = 'edit') {
   const saveSettings = (now) => save({ settings: E.settings }, now);
   const saveTheme = () => save({ theme: E.theme });
   const saveItems = () => save({ items });
+  // ⌘S / Ctrl+S: the invitation saves as one works, so the keys save at once instead of opening the browser's «Save page»
+  // (as SavForms and SavDocuments), also while writing in a field; with nothing left to save they just say «Saved»
+  const saveNow = () => { if (Object.keys(pending).length) flush(); else if (status.dataset.s !== 'saving') setStatus('saved'); };
+  const onSaveKey = (e) => { if (gone || !(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 's') return; e.preventDefault(); saveNow(); };
+  addEventListener('keydown', onSaveKey);
   const onUnload = (e) => { if (Object.keys(pending).length) { flush(); e.preventDefault(); e.returnValue = ''; } };
   addEventListener('beforeunload', onUnload);
 
@@ -114,6 +119,7 @@ export async function editorScreen(root, id, tab = 'edit') {
   }
   const openPreview = () => { flush(); window.open(inviteHash(E.id), '_blank', 'noopener'); };
   const downloadInv = async () => { await flush(); (await import('./files.js')).saveSavinv(E.id, false); };
+  const duplicate = async () => { await flush(); const x = await api('inv.duplicate', { id: E.id }); keep(x.event); go('#/e/' + x.event.id); };
   const moreList = () => [
     ['eye', t('preview'), openPreview],
     E.status !== 'draft' ? ['link', t('copy_link'), () => copyText(shareLink(E.id), t('link_copied'))] : null,
@@ -121,15 +127,35 @@ export async function editorScreen(root, id, tab = 'edit') {
     E.status === 'published' ? ['pencil', t('unpublish'), async () => { if (await confirm(t('unpublish'), t('unpublish_t'), t('unpublish'), false)) { save({ status: 'draft' }, true); } }] : null,
     E.status === 'published' ? ['ban', t('cancel_event'), async () => { if (await confirm(t('cancel_event'), t('cancel_event_t'), t('cancel_event'))) { save({ status: 'cancelled' }, true); } }] : null,
     E.status === 'cancelled' ? ['rotate-ccw', t('restore_event'), () => save({ status: 'published' }, true)] : null,
-    ['copy-plus', t('duplicate'), async () => { await flush(); const x = await api('inv.duplicate', { id: E.id }); keep(x.event); go('#/e/' + x.event.id); }],
+    ['copy-plus', t('duplicate'), duplicate],
     ['download', t('download_savinv'), downloadInv],
     ['printer', t('print_invite'), openPreview],
     '-', ['trash', t('to_trash'), async () => { await flush(); pending = {}; await toTrash(E); go('#/'); }, { danger: true }],
   ];
-  const top = h('header.etop', h('a.ehome', { href: '#/', title: t('back_invites'), 'aria-label': t('back_invites'), onclick: async (e) => { e.preventDefault(); await flush(); go('#/'); } }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })),
-    h('div.etitle', title, h('div.emeta', badge, status)), h('span.spacer'),
-    iconBtn('eye', t('preview'), openPreview, { size: 'md' }), guestsB, pubBtn, mobile() ? null : iconBtn('download', t('download_savinv'), () => downloadInv(), { size: 'md' }),
-    dropBtn('ellipsis-vertical', t('more'), moreList, { caret: false, placement: 'bottom-end' }), userMenu());
+  // the title bar, as in SavForms and the other editors of SavOffice: the logo and the title on the left, ⋮ and the account on
+  // the right (always); between them the buttons each person chooses, in their order (⋮ → Customise the bars, kept with the account)
+  const T2 = { preview: iconBtn('eye', t('preview'), openPreview, { size: 'md' }), guests: guestsB, share: pubBtn,
+    download: iconBtn('download', t('download_savinv'), () => downloadInv(), { size: 'md' }), duplicate: iconBtn('copy-plus', t('duplicate'), () => duplicate().catch(fail), { size: 'md' }),
+    print: iconBtn('printer', t('print_invite'), openPreview, { size: 'md' }) };
+  // the guests are the other page of the invitation (the tabs of SavForms): always in the bar
+  const TITLE_ITEMS = [['preview', 'eye', t('preview')], ['guests', 'users', t('tab_guests'), { lock: true }], ['share', 'user-plus', t('share')], ['download', 'download', t('download_savinv')], ['duplicate', 'copy-plus', t('duplicate')], ['print', 'printer', t('print_invite')]];
+  const TITLE_DEF = ['~', 'preview', 'guests', 'share', 'download'];
+  const BARS = window.SavOffice?.bars;
+  // phones: no room for the buttons that are also in ⋮
+  const barPick = () => { const l = BARS ? BARS.pick(prefs().bars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF; return mobile() ? l.filter((k) => !['download', 'duplicate', 'print'].includes(k)) : l; };
+  const fixedL = [h('a.ehome', { href: '#/', title: t('back_invites'), 'aria-label': t('back_invites'), onclick: async (e) => { e.preventDefault(); await flush(); go('#/'); } }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })),
+    h('div.etitle', title, h('div.emeta', badge, status))];
+  const fixedR = [dropBtn('ellipsis-vertical', t('more'), () => [...moreList(), ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : [])], { caret: false, placement: 'bottom-end' }), userMenu()];
+  const top = h('header.etop');
+  const layoutTitle = () => put(top, fixedL, (BARS ? BARS.layout(barPick()) : barPick()).map((k) => (k === '|' ? h('span.esep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('span.spacer') : T2[k])), fixedR);
+  /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice. */
+  function barsDialog() {
+    BARS.dialog({ bars: [{ id: 'title', items: TITLE_ITEMS, def: TITLE_DEF, before: [[null, E.title || t('untitled')]], after: [['ellipsis-vertical', t('more')], ['layout-grid', 'SavOffice'], ['user', t('g_account')]] }], value: { title: barPick() },
+      save: async (v) => { await setPrefs({ bars: { ...(prefs().bars || {}), ...v } }); layoutTitle(); } });
+  }
+  layoutTitle();
+  // a right click (a long press) on the bar or on one of its buttons: «Customise bar», the window of the bars on that bar
+  BARS?.attach?.({ title: top }, barsDialog);
   const left = h('aside.eleft'), center = h('section.ecenter'), panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
   const frame = h('div.editor' + (mobile() ? '' : '.left-open'), top, h('div.emain', left, center, panel, rail));
   put(root, frame);
@@ -393,11 +419,13 @@ export async function editorScreen(root, id, tab = 'edit') {
     paintPreview();
     document.title = (E.title || t('untitled')) + ' – SavInvites';
   }
-  commands([t('tab_edit'), [['send', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : shareDialog(E))], ['eye', t('preview'), openPreview], ['users', t('tab_guests'), () => show('guests')],
-    ...TABS.map(([k, ic, l]) => [ic, t(l), () => { show('edit'); setTab(k, true); }]), ['panel-left', t('parts_panel'), () => toggleLeft()]]]);
+  commands([t('tab_edit'), [[E.status === 'draft' ? 'send' : 'user-plus', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : shareDialog(E))], ['eye', t('preview'), openPreview], ['users', t('tab_guests'), () => show('guests')],
+    ...TABS.map(([k, ic, l]) => [ic, t(l), () => { show('edit'); setTab(k, true); }]), ['panel-left', t('parts_panel'), () => toggleLeft()]]],
+    // what ⋮ does, as in SavForms
+    [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ...moreList().filter((x) => Array.isArray(x) && x[0] !== 'eye').map(([ic, l, fn]) => [ic, l, fn]), BARS && !mobile() ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['arrow-left', t('back_invites'), '#/']].filter(Boolean)]);
   toggleLeft(frame.classList.contains('left-open'));
   await show(tab === 'guests' ? 'guests' : 'edit');
-  return () => { gone = true; leaveGuests?.(); flush(); removeEventListener('beforeunload', onUnload); };
+  return () => { gone = true; leaveGuests?.(); flush(); removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); };
 }
 
 export { kindIcon };

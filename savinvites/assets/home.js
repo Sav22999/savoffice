@@ -40,6 +40,8 @@ export function eventMenu(e, after = () => {}) {
     e.status !== 'draft' ? ['link', t('copy_link'), () => copyText(shareLink(e.id), t('link_copied'))] : null,
     '-',
     ['copy-plus', t('duplicate'), async () => { const r = await api('inv.duplicate', { id: e.id }); keep(r.event); toast(t('duplicated'), 'success'); after(); }],
+    // the star of the card, also from the menu (as in SavForms, SavSchedules and SavDocuments)
+    ['star' + (e.starred ? '-off' : ''), t(e.starred ? 'unstar' : 'star'), async () => { try { keep((await api('inv.save', { id: e.id, starred: !e.starred })).event); } catch (err) { fail(err); } after(); }],
     ['download', t('download_savinv'), () => import('./files.js').then((m) => m.saveSavinv(e.id, false))],
     [e.archived ? 'inbox' : 'archive', t(e.archived ? 'unarchive' : 'archive'), async () => { const r = await api('inv.save', { id: e.id, archived: !e.archived }); keep(r.event); after(); }],
     '-',
@@ -55,10 +57,17 @@ export function trashMenu(e, after = () => {}) {
     '-',
     ['trash-2', t('delete_forever'), async () => {
       const n = e.counts.yes + e.counts.maybe + e.counts.no + e.counts.wait;
-      if (!(await confirm(t('delete_invite'), n ? t('delete_invite_guests', { n }) : t('delete_invite_text'), t('delete_forever')))) return;
+      if (!(await confirm(t('delete_forever'), n ? t('delete_invite_guests', { n }) : t('delete_invite_text'), t('delete_forever')))) return;
       await api('inv.delete', { id: e.id }); drop(e.id); toast(t('deleted'), 'success'); after();
     }, { danger: true }],
   ];
+}
+
+/** A click on an invitation in the trash, as in SavDocuments and SavPdfs: it opens only once it is restored. */
+async function askRestore(e, after) {
+  if (!(await confirm(t('in_trash'), t('in_trash_t'), t('restore'), false))) return;
+  try { keep((await api('inv.restore', { id: e.id })).event); toast(t('restored'), 'success'); } catch (err) { fail(err); }
+  after();
 }
 
 /** New: a name and an occasion, then Create. As in SavForms; it is also "All occasions". */
@@ -129,7 +138,7 @@ export function homeScreen(root, wantNew = false, view = '') {
 
   const card = (e) => {
     // in the trash: no link (its page is gone for the guests too), only Restore and Delete forever
-    if (e.deleted) return h('sav-card.card.invc.away', { style: `--c:${e.color}`, 'data-id': e.id }, h('div.cthumb', thumb(e)),
+    if (e.deleted) return h('sav-card.card.invc.away', { style: `--c:${e.color}`, 'data-id': e.id }, h('a.cthumb', { href: '#/trash', 'aria-label': e.title || t('untitled'), onclick: (x) => { x.preventDefault(); askRestore(e, draw); } }, thumb(e)),
       h('div.cinfo', h('div', h('b', e.title || t('untitled')), h('small', dayLine(e)), h('small.ccount', t('trashed_on', { d: when(e.deleted) }))),
         dropBtn('ellipsis-vertical', t('more'), trashMenu(e, draw), { caret: false, placement: 'bottom-end' })));
     const star = h('sav-favourite-button.starb' + (e.starred ? '.on' : ''), { icon: 'star', pressed: e.starred || null, label: t(e.starred ? 'unstar' : 'star'), appearance: 'ghost', size: 'sm' });
