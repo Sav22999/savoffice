@@ -6,7 +6,7 @@ order: 10
 keywords: impostazioni, preferenze, qualità predefinita, dove vanno i risultati, motore, ffmpeg, ocr, rimuovere, tema, lingua, scarica i miei dati
 ---
 
-Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni sono a sinistra (in alto sul telefono). Le impostazioni valgono per il tuo account su ogni dispositivo; **Torna alle conversioni** riporta all’elenco.
+Apri le impostazioni dal menu della tua immagine › [[settings]]. Le sezioni sono a sinistra (in alto sul telefono). Le impostazioni valgono per il tuo account su ogni dispositivo; il logo, in alto a sinistra, riporta all’elenco.
 
 ![Le impostazioni](img:savconverter/settings "Impostazioni › Conversioni, con le scelte iniziali delle conversioni")
 

@@ -4,7 +4,6 @@ const T = {
   accept: ['I accept the', 'Accetto i'],
   actions_search: ['Search the actions', 'Cerca tra le azioni'],
   and_privacy: ['and the', 'e l’'],
-  back_list: ['Back to converting', 'Torna alle conversioni'],
   cancel: ['Cancel', 'Annulla'],
   cancel_all: ['Cancel all', 'Annulla tutto'],
   cancelled: ['Cancelled', 'Annullato'],

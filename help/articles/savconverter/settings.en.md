@@ -6,7 +6,7 @@ order: 10
 keywords: settings, preferences, default quality, where the results go, engine, ffmpeg, ocr, remove, theme, language, download my data
 ---
 
-Open the settings from the menu of your picture › [[settings]]. The sections are on the left (at the top on a phone). The settings apply to your account on every device; **Back to converting** takes you back to the list.
+Open the settings from the menu of your picture › [[settings]]. The sections are on the left (at the top on a phone). The settings apply to your account on every device; the logo, at the top left, takes you back to the list.
 
 ![The settings](img:savconverter/settings "Settings › Conversions, with the starting choices of the conversions")
 
