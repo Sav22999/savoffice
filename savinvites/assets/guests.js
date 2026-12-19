@@ -1,0 +1,104 @@
+/**
+ * The guests of an invitation, for its hosts: how many are coming (people, with who comes along), maybe, not coming and
+ * waiting; every answer with its note and the answers to the questions; an answer written by hand (who answered by
+ * phone), a reminder to who said "maybe", the CSV for a spreadsheet; who brings what; the board, where the hosts write
+ * news (also by email to the guests who left an address).
+ */
+import { btn, confirm, dialog, dropBtn, empty, fail, h, icon, num, put, segmented, select, toast } from './ui.js';
+import { t, when } from './i18n.js';
+import { S, api, keep } from './store.js';
+import { richText } from './invite.js';
+
+const ANS = { yes: ['success', 'circle-check-big'], maybe: ['warning', 'circle-help'], no: ['neutral', 'circle-x'], wait: ['primary', 'hourglass'] };
+export const answerBadge = (a) => h('sav-badge', { variant: ANS[a][0], appearance: 'soft', pill: true }, icon(ANS[a][1], { style: 'margin-right:.25rem' }), t('a_' + a));
+
+export async function guestsView(box, E, o = {}) {
+  put(box, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  let R = await api('inv.guests', undefined, { id: E.id });
+  let filter = 'all', query = '';
+  const apply = (res) => { R = { ...R, ...res }; if (res.event) { Object.assign(E, { counts: res.event.counts, state: res.event.state }); keep(res.event); o.refreshHead?.(); } draw(); };
+  const qs = () => R.event.settings.questions;
+  const answerText = (q, v) => (v == null ? '' : q.t === 'single' ? q.opts.find((x) => x.id === v)?.label || '' : q.t === 'multi' ? v.map((id) => q.opts.find((x) => x.id === id)?.label).filter(Boolean).join(', ') : String(v));
+
+  /** An answer written (or changed) by the hosts. */
+  function editGuest(g) {
+    const G = g ? { ...g, answers: { ...g.answers } } : { name: '', email: '', answer: 'yes', adults: 0, kids: 0, note: '', answers: {} };
+    const name = h('sav-input', { label: t('guest_name'), value: G.name, maxlength: 80, autofocus: true });
+    const email = h('sav-input', { label: t('guest_email'), type: 'email', value: G.email, maxlength: 190 });
+    const ans = segmented(t('answer'), G.answer, ['yes', 'maybe', 'no', 'wait'].map((k) => [k, '=' + t('a_' + k), t('a_' + k)]), (v) => { G.answer = v; }, { class: 'wide' });
+    const ad = num(t('host_adults'), G.adults, (v) => { G.adults = Math.round(v); }, { min: 0, max: 20 });
+    const kd = num(t('kids_with'), G.kids, (v) => { G.kids = Math.round(v); }, { min: 0, max: 20 });
+    const note = h('sav-textarea', { label: t('note_label'), value: G.note, rows: 2, resize: 'auto', maxlength: 1000 });
+    const qf = qs().map((q) => {
+      if (q.t === 'single' || q.t === 'multi') return select(q.title, [['', '—'], ...q.opts.map((x) => [x.id, x.label])], q.t === 'single' ? G.answers[q.id] || '' : (G.answers[q.id] || [])[0] || '', (v) => { G.answers[q.id] = q.t === 'single' ? v : v ? [v] : []; });
+      const i = h('sav-input', { label: q.title, value: G.answers[q.id] || '', maxlength: 300 }); i.addEventListener('input', () => { G.answers[q.id] = i.value; }); return i;
+    });
+    dialog({ title: t(g ? 'edit_guest' : 'add_guest'), width: '30rem', body: h('div.form', g?.byHost === false ? h('p.muted.small', t('edit_guest_t')) : null, name, email, ans, h('div.grid2', ad, kd), qf, note),
+      actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => { apply(await api('inv.guest.save', { id: E.id, guest: g?.id, name: name.value, email: email.value, answer: G.answer, adults: G.adults, kids: G.kids, note: note.value, answers: G.answers })); toast(t('saved'), 'success'); } }] });
+  }
+
+  function guestRow(g) {
+    const extra = qs().map((q) => [q.title, answerText(q, g.answers[q.id])]).filter(([, v]) => v);
+    const brings = R.items.flatMap((i) => (i.by || []).filter((b) => b.guest === g.id).map((b) => (b.qty > 1 ? b.qty + ' × ' : '') + i.label));
+    return h('li.grow', h('div.gmain', h('div.gname', h('b', g.name), g.answer !== 'no' && g.adults + g.kids ? h('span.gplus', '+' + (g.adults + g.kids)) : null, g.byHost ? h('small.muted', { title: t('by_host_t') }, icon('pencil')) : null),
+      h('div.gmeta', answerBadge(g.answer), g.email ? h('small.muted', g.email) : null, h('small.muted', when(g.updated))),
+      g.answer !== 'no' && (g.adults || g.kids) ? h('small', [g.adults ? t('n_adults', { n: g.adults }) : '', g.kids ? t('n_kids', { n: g.kids }) : ''].filter(Boolean).join(' · ')) : null,
+      extra.length ? h('dl.gans', extra.map(([k, v]) => [h('dt', k), h('dd', v)])) : null,
+      brings.length ? h('small.gbring', icon('gift'), ' ', brings.join(', ')) : null,
+      g.note ? h('blockquote.gnote', g.note) : null),
+    dropBtn('ellipsis-vertical', t('more'), [['pencil', t('edit'), () => editGuest(g)],
+      ...['yes', 'maybe', 'no'].filter((k) => k !== g.answer).map((k) => [ANS[k][1], t('mark_as', { a: t('a_' + k) }), async () => apply(await api('inv.guest.save', { ...g, id: E.id, guest: g.id, answer: k }))]),
+      '-', ['trash', t('delete'), async () => { if (await confirm(t('delete_guest'), t('delete_guest_t', { n: g.name }), t('delete'))) apply(await api('inv.guest.delete', { id: E.id, guests: [g.id] })); }, { danger: true }]], { caret: false, placement: 'bottom-end' }));
+  }
+
+  function draw() {
+    const c = R.event.counts, st = R.event.settings;
+    const stat = (k, n, label, ic) => h('button.gstat.a-' + k + (filter === k ? '.on' : ''), { type: 'button', onclick: () => { filter = filter === k ? 'all' : k; draw(); } }, icon(ic), h('strong', String(n)), h('small', label));
+    let list = R.guests.filter((g) => filter === 'all' || g.answer === filter);
+    if (query) { const qq = query.toLowerCase(); list = list.filter((g) => (g.name + ' ' + g.email + ' ' + g.note).toLowerCase().includes(qq)); }
+    const search = h('sav-input', { type: 'search', placeholder: t('search_guests'), clearable: true, pill: true, size: 'sm', value: query, 'aria-label': t('search_guests') }, icon('search', { slot: 'prefix' }));
+    search.addEventListener('input', () => { query = search.value.trim(); clearTimeout(search._t); search._t = setTimeout(() => { draw(); box.querySelector('.gsearch sav-input')?.focus(); }, 250); });
+    const kidsN = R.guests.filter((g) => g.answer === 'yes').reduce((a, g) => a + g.kids, 0);
+    const people = h('section.gcard.gpeople',
+      h('div.gstats', stat('yes', c.heads, t(c.heads === 1 ? 'person_coming' : 'people_coming'), 'circle-check-big'), stat('maybe', c.maybe, t('maybe_n'), 'circle-help'), stat('no', c.no, t('no_n'), 'circle-x'), c.wait || st.capacity ? stat('wait', c.wait, t('waiting_n'), 'hourglass') : null),
+      h('p.muted.small', [t('answers_n_line', { n: c.yes }), kidsN ? t('kids_line', { n: kidsN }) : '', st.capacity ? t('cap_line', { a: c.heads, b: st.capacity }) : ''].filter(Boolean).join(' · ')),
+      h('div.prow.wrap', btn(t('add_guest'), { icon: 'user-plus', size: 'sm', onclick: () => editGuest(null) }),
+        c.maybe ? btn(t('remind_maybe'), { icon: 'bell', size: 'sm', appearance: 'outline', onclick: async () => {
+          if (!(await confirm(t('remind_maybe'), t('remind_maybe_t'), t('send'), false))) return;
+          const res = await api('inv.remind', { id: E.id }); toast(res.sent ? t('reminded', { n: res.sent }) : t('reminded_none'), res.sent ? 'success' : 'neutral');
+        } }) : null,
+        R.guests.length ? btn(t('download_csv'), { icon: 'file-spreadsheet', size: 'sm', appearance: 'outline', href: `api/?r=inv.csv&id=${E.id}` }) : null,
+        E.status !== 'draft' ? btn(t('share'), { icon: 'share-2', size: 'sm', appearance: 'outline', onclick: () => o.shareDialog?.() }) : null,
+        btn(t('split_costs'), { icon: 'receipt', size: 'sm', appearance: 'ghost', title: t('split_costs_t'), href: S.splitsUrl, target: '_blank', rel: 'noopener' })));
+    const guests = h('section.gcard', h('div.ghead', h('h2', filter === 'all' ? t('guests') : t('a_' + filter)), h('div.spacer'), h('div.gsearch', search)),
+      list.length ? h('ul.glist', list.map(guestRow)) : R.guests.length ? empty('search', t('nothing_found'), '') : empty('users', t('no_guests'), t(E.status === 'draft' ? 'no_guests_draft' : 'no_guests_t'), E.status !== 'draft' ? btn(t('share'), { icon: 'share-2', onclick: () => o.shareDialog?.() }) : null));
+    put(box, h('div.gwrap', h('div.gcol', people, guests), h('div.gcol', bringCard(), boardCard())));
+  }
+
+  function bringCard() {
+    const st = R.event.settings;
+    if (!st.bring) return h('section.gcard', h('h2', t('bring_title')), h('p.muted.small', t('bring_off')), btn(t('turn_on'), { size: 'sm', icon: 'gift', onclick: () => { location.hash = '#/e/' + E.id; } }));
+    return h('section.gcard', h('h2', st.bringTitle || t('bring_title')), R.items.length ? h('ul.ilist.gitems', R.items.map((it) => h('li' + (it.taken >= it.qty ? '.full' : ''), h('div.grow',
+      h('b', it.label), h('div.ibar', h('i', { style: `width:${Math.min(100, (100 * it.taken) / it.qty)}%` })), h('small.muted', t('bring_count', { a: it.taken, b: it.qty })),
+      it.by?.length ? h('small', it.by.map((b) => b.name + (b.qty > 1 ? ' ×' + b.qty : '')).join(', ')) : null)))) : h('p.muted.small', t('no_items')));
+  }
+
+  function boardCard() {
+    const ta = h('sav-textarea', { rows: 3, resize: 'auto', maxlength: 3000, placeholder: t('news_ph'), 'aria-label': t('news') });
+    const mail = h('sav-switch', { size: 'sm', checked: true }, t('news_mail'));
+    const posts = R.posts;
+    return h('section.gcard', h('h2', t('board')), h('p.muted.small', t('board_host_t')),
+      h('div.icompose', ta, h('div.prow.wrap', S.config.mailReady === false ? null : mail, h('div.spacer'), btn(t('news_send'), { icon: 'megaphone', size: 'sm', variant: 'primary', appearance: 'solid', onclick: async () => {
+        if (!ta.value.trim()) return;
+        const res = await api('inv.post', { id: E.id, body: ta.value, mail: S.config.mailReady !== false && mail.checked });
+        R.posts = res.posts; draw(); toast(res.mailed ? t('news_mailed', { n: res.mailed }) : t('news_posted'), 'success');
+      } }))),
+      posts.length ? h('ul.iposts', posts.map((p) => h('li' + (p.host ? '.host' : ''), h('div.iph', p.host ? h('span.ihost', icon('megaphone'), t('from_hosts')) : null, h('b', p.name), h('small.muted', when(p.when)),
+        p.mailed ? h('small.muted', { title: t('mailed_t') }, icon('mail'), ' ', String(p.mailed)) : null, h('span.spacer'),
+        btn('', { icon: 'trash', size: 'sm', appearance: 'ghost', label: t('delete'), onclick: async () => { if (!(await confirm(t('delete_post'), t('delete_post_t'), t('delete')))) return; const res = await api('inv.post.delete', { id: E.id, post: p.id }); R.posts = res.posts; draw(); } })),
+      richText(p.body)))) : h('p.muted.small', t('board_empty')));
+  }
+
+  draw();
+  return () => {};
+}

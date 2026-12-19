@@ -1,0 +1,159 @@
+/**
+ * The invitations of the account: a row of occasions to start a new one, then the invitations as cards (their look, the
+ * day, who is coming, the new answers), with a search and a few sections on the side. As the homes of the other apps of
+ * SavOffice.
+ */
+import { btn, confirm, copyText, dialog, drop as dropDown, dropBtn, empty, fail, h, icon, item, mobile, primary, put, tile, toast } from './ui.js';
+import { t, when } from './i18n.js';
+import { S, api, drop, inviteHash, keep, shareLink } from './store.js';
+import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
+import { KINDS, kindIcon, lookOf, model, patternCss } from './themes.js';
+import { LOCAL_TZ } from './time.js';
+import { clock } from './invite.js';
+
+/** A new invitation of a kind (its look and what it starts with), then its editor. extra: {title, starts} */
+export async function createEvent(kind, extra = {}) {
+  const m = model(kind), p = prefs();
+  const settings = { ...m.settings };
+  if (p.notifyNew) settings.notify = true;
+  if (p.weatherNew === false) settings.weather = false;
+  const r = await api('inv.create', { title: extra.title || m.title, descr: m.descr, tz: p.tz || LOCAL_TZ, theme: lookOf(kind), settings, items: m.items, parts: m.parts, starts: extra.starts || undefined });
+  if (p.calNew === false) await api('inv.save', { id: r.event.id, inCalendar: false }).catch(() => {});
+  keep(r.event);
+  go('#/e/' + r.event.id);
+}
+
+export const stateBadge = (e) => {
+  const [variant, ic, key] = { draft: ['warning', 'pencil', 'st_draft'], open: ['success', 'send', 'st_open'], closed: ['neutral', 'door-closed', 'st_closed'], full: ['warning', 'users', 'st_full'], past: ['neutral', 'party-popper', 'st_past'], cancelled: ['danger', 'ban', 'st_cancelled'] }[e.state] || ['neutral', 'circle', 'st_open'];
+  return h('sav-badge', { variant, appearance: 'soft', pill: true }, icon(ic, { style: 'margin-right:.25rem' }), t(key));
+};
+
+/** The day of an event in a few words: "Sat 20 Jun · 18:30" (on the clock of its zone). */
+export const dayLine = (e) => (e.starts ? new Intl.DateTimeFormat(document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB', { timeZone: e.tz, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(e.starts)) + ' · ' + clock(e.starts, e.tz) : t('date_tbd'));
+
+export function eventMenu(e, after = () => {}) {
+  return () => [
+    ['pencil', t('edit'), () => go('#/e/' + e.id)],
+    ['users', t('see_guests'), () => go('#/g/' + e.id)],
+    ['eye', t('preview'), () => window.open(inviteHash(e.id), '_blank', 'noopener')],
+    e.status !== 'draft' ? ['link', t('copy_link'), () => copyText(shareLink(e.id), t('link_copied'))] : null,
+    '-',
+    ['copy-plus', t('duplicate'), async () => { const r = await api('inv.duplicate', { id: e.id }); keep(r.event); toast(t('duplicated'), 'success'); after(); }],
+    ['download', t('download_savinv'), () => import('./files.js').then((m) => m.saveSavinv(e.id, false))],
+    [e.archived ? 'inbox' : 'archive', t(e.archived ? 'unarchive' : 'archive'), async () => { const r = await api('inv.save', { id: e.id, archived: !e.archived }); keep(r.event); after(); }],
+    '-',
+    ['trash', t('delete'), async () => {
+      const n = e.counts.yes + e.counts.maybe + e.counts.no + e.counts.wait;
+      if (!(await confirm(t('delete_invite'), n ? t('delete_invite_guests', { n }) : t('delete_invite_text'), t('delete')))) return;
+      await api('inv.delete', { id: e.id }); drop(e.id); toast(t('deleted'), 'success'); after();
+    }, { danger: true }],
+  ];
+}
+
+/** New: a name and an occasion, then Create. As in SavForms; it is also "All occasions". */
+export function newEvent(want) {
+  let pick = KINDS.some((k) => k[0] === want) ? want : KINDS[0][0];
+  const name = h('sav-input', { label: t('inv_name'), placeholder: t('untitled'), maxlength: 160, autofocus: true });
+  const cards = {};
+  const mark = () => Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === pick));
+  const grid = h('div.mpick', KINDS.map(([k, ic, look]) => (cards[k] = tile(t('k_' + k), () => { pick = k; mark(); }, { class: 'qt mtile', style: `--c:${look.color};--b:${look.bg}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('k_' + k)), h('small.muted', t('k_' + k + '_t')))))));
+  mark();
+  const d = dialog({ title: t('new_invite'), width: '50rem', body: h('div.form', name, h('div', h('span.flabel', t('occasion')), grid)), actions: [{ label: t('cancel') }, { label: t('create'), icon: 'plus', primary: true, run: () => createEvent(pick, { title: name.value.trim() }) }] });
+  grid.addEventListener('dblclick', () => d.primary?.click());
+}
+
+/** The sections of the home (filters of the same page), in their own order (SavOffice.home). */
+export const sections = () => [['all', 'your_invites', 'layout-grid'], ['upcoming', 'f_upcoming', 'calendar-heart'], ['drafts', 'f_drafts', 'pencil'], ['past', 'f_past', 'history'], ['starred', 'f_starred', 'star'], ['archived', 'f_archived', 'archive']]
+  .map(([id, k, ic]) => ({ id, icon: ic, label: t(k), keep: id === 'all' || null }));
+
+/** The small picture of an invitation in its card: its colours, its pattern, its sign and the day. */
+export function thumb(e) {
+  const d = e.starts ? new Date(e.starts) : null;
+  const part = (o) => new Intl.DateTimeFormat(document.documentElement.lang === 'it' ? 'it-IT' : 'en-GB', { timeZone: e.tz, ...o }).format(d);
+  return h('div.ithumb', { style: `--ic:${e.color};--ibg:${e.bg};--ipat:${patternCss(lookOf(e.kind).pattern, e.color)}` },
+    h('span.ibadge', icon(kindIcon(e.kind))), d ? h('div.idate', h('small', part({ month: 'short' })), h('strong', part({ day: 'numeric' }))) : null);
+}
+
+export function homeScreen(root, wantNew = false) {
+  let filter = 'all', query = '';
+  const listBox = h('div'), main = h('main.hmain'), side = h('nav.hside', { 'aria-label': t('your_invites') });
+  const now = new Date().toISOString();
+  const upcoming = (e) => e.state !== 'past' && e.state !== 'cancelled' && e.status !== 'draft';
+  const sorts = { date: (a, b) => { const ua = a.starts && a.starts >= now, ub = b.starts && b.starts >= now; if (ua !== ub) return ua ? -1 : 1; return ua ? (a.starts > b.starts ? 1 : -1) : ((b.starts || '') > (a.starts || '') ? 1 : -1); },
+    updated: (a, b) => (b.updated > a.updated ? 1 : -1), title: (a, b) => a.title.localeCompare(b.title), answers: (a, b) => b.counts.heads - a.counts.heads };
+  const V = Object.fromEntries(sections().map((s) => [s.id, [s.label, s.icon]]));
+  const HOME = window.SavOffice?.home;
+  const defs = sections();
+  const bottom = () => {
+    const b = HOME ? HOME.bar('savinvites', defs) : { defs, max: 5 };
+    return window.SavOffice?.bottomNav?.({ label: t('your_invites'), current: filter, max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, run: () => { filter = d.id; draw(); } })) });
+  };
+  let bnav = bottom();
+  // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists)
+  const LS = window.SavOffice?.lists?.('savinvites', () => { if (main.isConnected) draw(); });
+
+  const card = (e) => {
+    const star = h('sav-favourite-button.starb' + (e.starred ? '.on' : ''), { icon: 'star', pressed: e.starred || null, label: t(e.starred ? 'unstar' : 'star'), appearance: 'ghost', size: 'sm' });
+    star.addEventListener('click', (x) => x.stopPropagation());
+    star.addEventListener('change', async (x) => { const on = !!x.detail?.pressed; star.classList.toggle('on', on); try { keep((await api('inv.save', { id: e.id, starred: on })).event); } catch (err) { star.toggleAttribute('pressed', !on); star.classList.toggle('on', !on); fail(err); } setTimeout(draw, 300); });
+    const c = e.counts;
+    return h('sav-card.card.invc' + (e.archived ? '.away' : ''), { style: `--c:${e.color}` },
+      h('a.cthumb', { href: (e.status === 'draft' ? '#/e/' : '#/g/') + e.id, 'aria-label': e.title || t('untitled') }, thumb(e),
+        h('div.cbadges', stateBadge(e), e.new ? h('sav-badge', { variant: 'primary', appearance: 'solid', pill: true }, t('new_n', { n: e.new })) : null)),
+      h('div.cinfo', h('div', h('b', e.title || t('untitled')), h('small', dayLine(e)), h('small.ccount', e.status === 'draft' ? t('draft_hint') : t('counts_line', { y: c.heads, m: c.maybe }) + (c.wait ? ' · ' + t('wait_n', { n: c.wait }) : ''))),
+        star, dropBtn('ellipsis-vertical', t('more'), () => (LS ? LS.into(eventMenu(e, draw)(), e.id, e.title || t('untitled')) : eventMenu(e, draw)()), { caret: false, placement: 'bottom-end' })));
+  };
+
+  const quick = () => h('sav-card.quick', { appearance: 'elevated' }, h('div.qhead', h('h2', t('start_new')), btn(t('all_occasions'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => newEvent() })),
+    h('div.qrow.mrow', KINDS.slice(0, mobile() ? 4 : 6).map(([k, ic, look]) => tile(t('k_' + k), () => createEvent(k).catch(fail), { class: 'qt mtile', style: `--c:${look.color};--b:${look.bg}` }, h('div.qpic', icon(ic)), h('div', h('strong', t('k_' + k)), h('small.muted', t('k_' + k + '_t')))))));
+
+  function drawSide() {
+    const count = { drafts: S.events.filter((e) => e.status === 'draft' && !e.archived).length, starred: S.events.filter((e) => e.starred && !e.archived).length, archived: S.events.filter((e) => e.archived).length };
+    const it = (v) => { const x = item(v, V[v][1], V[v][0]); x.toggleAttribute('current', filter === v); if (count[v]) x.append(h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: 'neutral', pill: true }, String(count[v]))); return x; };
+    const menu = h('sav-menu', { label: t('your_invites'), selectable: true }, HOME ? HOME.menu('savinvites', defs, (d) => it(d.id), filter) : defs.map((d) => it(d.id)));
+    menu.addEventListener('sav-select', (x) => { if (!V[x.detail.value]) return; filter = x.detail.value; draw(); });
+    bnav?.setCurrent(filter);
+    const coming = S.events.filter(upcoming).reduce((a, e) => a + e.counts.heads, 0), fresh = S.events.reduce((a, e) => a + (e.new || 0), 0);
+    put(side, primary(t('new_l'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newEvent() }), menu,
+      h('div.sidebox', h('div', h('strong', String(coming)), h('small.muted', t('people_upcoming'))), h('div', h('strong', String(fresh)), h('small.muted', t('new_answers')))));
+  }
+
+  function draw() {
+    drawSide();
+    const p = prefs(), sort = sorts[p.sort] ? p.sort : 'date';
+    let list = S.events.filter((e) => (filter === 'archived' ? e.archived : !e.archived));
+    if (filter === 'upcoming') list = list.filter(upcoming);
+    if (filter === 'drafts') list = list.filter((e) => e.status === 'draft');
+    if (filter === 'past') list = list.filter((e) => e.state === 'past' || e.state === 'cancelled');
+    if (filter === 'starred') list = list.filter((e) => e.starred);
+    if (query) { const qq = query.toLowerCase(); list = list.filter((e) => (e.title + ' ' + e.place + ' ' + e.hosts).toLowerCase().includes(qq)); }
+    list.sort(sorts[sort]);
+    if (LS) list = LS.pick(list, !['starred', 'archived'].includes(filter));
+    const sorter = dropDown(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), Object.keys(sorts).map((k) => ['', t('sort_' + k), () => setPrefs({ sort: k }).then(draw).catch(fail), { check: sort === k }]), { placement: 'bottom-end' });
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : query ? t('results_for', { q: query }) : V[filter][0]), h('div.spacer'), LS?.button(), sorter, btn(t('open_file'), { size: 'sm', icon: 'file-up', appearance: 'outline', variant: 'neutral', onclick: () => import('./files.js').then((m) => m.openFileDialog()) }));
+    const none = S.events.length ? empty('search', t('nothing_found'), '') : empty('party-popper', t('no_invites'), t('no_invites_t'), primary(t('new_l'), { icon: 'plus', onclick: () => newEvent() }));
+    put(listBox, list.length ? h('div.grid', list.map(card)) : none);
+    commands([t('new_l'), [['plus', t('new_invite'), () => newEvent()], ...KINDS.map(([k, ic]) => [ic, t('k_' + k), () => createEvent(k).catch(fail), null, t('k_' + k + '_t')]), ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
+      [t('home'), Object.keys(V).map((v) => [V[v][1], V[v][0], () => { filter = v; draw(); }])],
+      [t('recent'), (LS ? LS.out(S.events) : S.events).filter((e) => !e.archived).slice(0, 80).map((e) => [kindIcon(e.kind), e.title || t('untitled'), (e.status === 'draft' ? '#/e/' : '#/g/') + e.id, null, dayLine(e)])]);
+    const home = filter === 'all' && !query && !LS?.only();
+    put(main, head, home ? quick() : null, home && list.length ? h('h2', t('your_invites_list')) : null, listBox);
+  }
+
+  const search = h('sav-input', { type: 'search', placeholder: t('search_invites'), clearable: true, pill: true, 'aria-label': t('search_invites') }, icon('search', { slot: 'prefix' }));
+  search.addEventListener('input', () => { query = search.value.trim(); draw(); });
+  search.addEventListener('sav-clear', () => { query = ''; draw(); });
+
+  put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit(), bnav));
+  draw();
+  if (wantNew) setTimeout(() => newEvent(typeof wantNew === 'string' ? wantNew : undefined), 50);
+  if (S.pendingFile) import('./files.js').then((m) => m.openPending());
+  document.title = 'SavInvites';
+  const onHome = (x) => {
+    if (x.detail?.app !== 'savinvites' || !main.isConnected) return;
+    const nb = bottom(); if (bnav && nb) { bnav.replaceWith(nb); bnav = nb; }
+    draw();
+  };
+  addEventListener('savoffice-home', onHome);
+  return () => { LS?.stop(); removeEventListener('savoffice-home', onHome); };
+}

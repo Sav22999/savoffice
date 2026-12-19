@@ -1,0 +1,14 @@
+Inviti liberi e aperti per compleanni, matrimoni, lauree, battesimi, aperitivi e ogni altra festa, un’alternativa agli inviti di Apple, Evite e Paperless Post. Un invito bello da vedere, con un link da condividere su WhatsApp, Telegram o per email: gli ospiti rispondono senza account, dicono chi viene con loro e cosa portano. Ha lo stesso account delle altre app di SavOffice.
+
+• Dodici occasioni pronte: la tua foto, colori, caratteri, motivi e una piccola festa quando l’invito si apre
+• Rispondere senza account: sì, forse o no, adulti e bambini, le tue domande (menù, allergie, un passaggio) e una nota; un link personale per cambiare idea
+• Posti limitati con lista d’attesa: quando si libera un posto, chi aspetta entra e riceve un’email
+• Cose da portare o lista regali, con i regali che restano una sorpresa
+• Bacheca con le novità di chi invita, anche per email, e i messaggi degli ospiti
+• Quando e dove con i momenti della giornata, la mappa, il meteo del giorno, il conto alla rovescia e il file per il calendario
+• Gli ospiti uno per uno, risposte scritte a mano, un promemoria a chi ha detto forse, CSV; gli eventi in SavCalendar
+• Fa parte di SavOffice, app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Pensata per telefoni e tablet, chiara e scura
+
+Gratis, open source, senza pubblicità e senza tracciamento.
+Sviluppata da Saverio Morelli.

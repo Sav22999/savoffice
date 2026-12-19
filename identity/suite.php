@@ -32,7 +32,7 @@ const SUITE_APPS = ['savauthenticator', 'savbooks', 'savcalendar', 'savcompresse
 const SUITE_TABLES = ['users', 'auth_tokens', 'email_tokens'];
 /** Other places of the site that need to know who is signed in: the guide of SavOffice (its ratings and admin area), and the
  * apps still in experiment, which share the session before they join SUITE_APPS. */
-const SUITE_COOKIE_ALSO = ['help', 'savclasses'];
+const SUITE_COOKIE_ALSO = ['help', 'savclasses', 'savinvites'];
 
 /** Where the accounts are: the database and the prefix of SavSchedules. Null when SavSchedules has no credentials.php. */
 function suite_accounts(): ?array

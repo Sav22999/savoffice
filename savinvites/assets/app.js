@@ -1,0 +1,102 @@
+/** SavInvites — the app: start and addresses. No other module imports this one. */
+import { btn, empty, errText, fail, h, primary, put } from './ui.js';
+import { registerIcons } from './icons.js';
+import { getLang, setLang, t } from './i18n.js';
+import { S, api, loadEvents } from './store.js';
+import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
+import { LOCAL_TZ } from './time.js';
+
+const root = document.getElementById('app');
+let leave = null, turn = 0;
+
+/**
+ * Addresses:  #/ (the invitations of the account)  #/new[/<kind>] (a new invitation)  #/e/<invitation> (the editor)
+ *             #/g/<invitation> (its guests, things to bring and board)  #/settings/<section>
+ *             #/i/<invitation>[/g/<secret>] (the invitation, for the guests: no account needed; the secret of their link
+ *             finds their answer again)  ?i=<invitation> (the link to share: the server writes its preview, then here)
+ *             #/welcome  #/signin  #/signup  #/verify/<token>  #/reset/<token>  #/changelog (what's new)
+ */
+
+/** The settings of the account and the addresses of the other apps. */
+async function start() {
+  const r = await api('inv.init', undefined, { tz: LOCAL_TZ });
+  S.prefs = r.prefs && !Array.isArray(r.prefs) ? r.prefs : {};
+  S.calendarUrl = r.calendar || '../savcalendar/';
+  S.schedulesUrl = r.schedules || '../savschedules/';
+  S.splitsUrl = r.splits || '../savsplits/';
+  S.appUrl = r.app || '';
+  applyTheme();
+  await loadEvents();
+}
+
+async function boot() {
+  registerIcons();
+  document.documentElement.lang = getLang(); // not stored: a guest who never chose one sees the language of the hosts
+  applyTheme();
+  // the link to share (?i=<invitation>) opens the invitation; the secret of a guest's link stays in the hash
+  const shared = new URLSearchParams(location.search).get('i');
+  if (shared && /^[a-z0-9]{10}$/.test(shared)) history.replaceState(null, '', location.pathname + (/^#\/i\//.test(location.hash) ? location.hash : '#/i/' + shared));
+  try {
+    S.config = await api('auth.config');
+    if (S.config.installed) {
+      let me = await api('auth.me');
+      // signed in to SavSchedules before the apps shared the session: SavSchedules hands its session over
+      if (!me.user && !/^#\/i\//.test(location.hash)) { const r = await fetch('../savschedules/api/?r=auth.me', { cache: 'no-store' }).then((x) => x.json()).catch(() => null); if (r?.user) me = await api('auth.me'); }
+      if (me.user) setUser(me.user, me.csrf);
+    }
+  } catch (e) {
+    S.config = { installed: false, down: true };
+    if (e.code !== 'network') console.error(e);
+  }
+  window.Identity?.setup({ name: 'SavInvites', lang: getLang, accent: '#B4566A', accept: 'acceptTerms', acceptUrl: () => 'terms.html', body: () => ({ lang: getLang() }) });
+  const next = sessionStorage.getItem('savinvites-next');
+  if (S.user?.verified && next) { sessionStorage.removeItem('savinvites-next'); if (/^(#\/?(signin|signup|welcome)?)?$/.test(location.hash)) history.replaceState(null, '', next); }
+  // a file dropped anywhere on the home opens (SavOffice.dropOpen)
+  window.SavOffice?.dropOpen?.({ accept: '.savinv', fail, when: () => S.user?.verified && S.ready && !/^#\/(e|g|i|settings|changelog|verify|reset|signin|signup)\b/.test(location.hash),
+    open: ([f]) => import('./files.js').then((m) => m.openFile(f)) });
+  addEventListener('hashchange', route);
+  // a .savinv opened from the files of the device (installed app): it becomes a new invitation
+  { const take = async (p) => { const f = p.files?.[0]; if (!f) return; S.pendingFile = await f.getFile(); if (S.user?.verified) { if (S.ready) import('./files.js').then((m) => m.openPending()); else location.hash = '#/'; } };
+    window.launchQueue?.setConsumer(take);
+    window.SavOffice?.fromDrive?.(take); // a file opened from SavDrive (?savdrive=<id>), given like a file of the device
+  }
+  route();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+async function route() {
+  const [, a = '', ...rest] = location.hash.split('/'), n = ++turn;
+  leave?.();
+  leave = null;
+  commands(); // the search of actions (⌘J / Ctrl+J): the screen adds its own
+  document.querySelectorAll('sav-dialog').forEach((d) => d.hide?.());
+  document.title = 'SavInvites';
+  document.body.classList.remove('inviting');
+  try {
+    // the invitation: anybody with the link, signed in or not
+    if (a === 'i') { const { inviteScreen } = await import('./invite.js'); const x = await inviteScreen(root, rest[0], rest[1] === 'g' ? rest[2] : ''); if (n === turn) leave = x; else x?.(); return; }
+    if (a === 'verify') return verify(root, rest.join('/'));
+    if (a === 'reset') return reset(root, rest.join('/'));
+    if (a === 'changelog') { const { changelogScreen } = await import('./changelog.js'); return changelogScreen(root, 'SavInvites'); }
+    if (a === 'signin' || a === 'signup') { if (S.user) return go(sessionStorage.getItem('savinvites-next') || '#/'); leave = land(root, a); return; }
+    if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
+    if (!S.user.verified) return unverified(root);
+    if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await start(); if (n !== turn) return; }
+    if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, rest[0] || ''); }
+    if (a === 'e' || a === 'g') {
+      const { editorScreen } = await import('./editor.js');
+      const x = await editorScreen(root, rest[0], a === 'g' ? 'guests' : 'edit');
+      if (n === turn) leave = x; else x?.();
+      return;
+    }
+    const { homeScreen } = await import('./home.js');
+    const x = homeScreen(root, a === 'new' ? rest[0] || true : false);
+    if (n === turn) leave = x; else x?.();
+  } catch (e) {
+    if (n !== turn) return;
+    if (!e.code) console.error(e);
+    put(root, h('div.wait', empty('circle-alert', errText(e), '', h('div.prow', primary(t('home'), { href: '#/' }), btn(t('retry'), { onclick: () => route() })))));
+  }
+}
+
+boot();

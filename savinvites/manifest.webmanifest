@@ -1,0 +1,26 @@
+{
+  "name": "SavInvites",
+  "short_name": "SavInvites",
+  "description": "Free, open invitations: a beautiful invitation with a link to share, answers without an account, who comes along, what to bring. Part of SavOffice.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbf1ee",
+  "theme_color": "#b4566a",
+  "lang": "en",
+  "categories": ["productivity", "lifestyle", "social"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "New invitation", "short_name": "New", "url": "./#/new"}
+  ],
+  "file_handlers": [
+    {"action": "./", "accept": {"application/vnd.savinvites.invite+json": [".savinv"]}}
+  ],
+  "launch_handler": {"client_mode": "navigate-existing"}
+}
