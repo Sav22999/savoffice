@@ -1,60 +1,151 @@
-/** The home: the trackers of the account (favourites first), a new one from a template, a backup to open. */
-import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, primary, put, tile } from './ui.js';
+/**
+ * Home: the trackers of the account, as in SavSplits, SavSchedules, SavDocuments and SavPresentations: the side with "New",
+ * the sections and two numbers; the title with sort, grid or list and "Open a backup"; the box to start a tracker from a
+ * template; the cards.
+ */
+import { btn, confirm, dialog, drop, empty, fail, h, icon, iconBtn, item, primary, put, tile } from './ui.js';
 import { t, when } from './i18n.js';
-import { S, api, photoUrl } from './store.js';
-import { brand, commands, credit, go, userMenu } from './account.js';
+import { S, api, loadHome } from './store.js';
+import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
 import { TEMPLATES, TEMPLATE_LIST } from './templates.js';
 
-/** A new tracker from a template (its name can change at once). */
-export function newTrackerDialog(pre = '') {
-  let pick = pre || 'trips';
-  const name = h('sav-input', { label: t('tracker_name'), maxlength: 120, placeholder: TEMPLATE_LIST().find((x) => x[0] === pick)?.[3] || '' });
+const tplName = (k) => TEMPLATE_LIST().find((x) => x[0] === k)?.[3] || t('tpl_own');
+const openBackup = () => import('./backup.js').then((m) => m.restoreDialog());
+
+/** New: a template (as in New group of SavSplits) and the name; "Create". A tracker of one's own opens on its fields. */
+export function newTrackerDialog(pre = 'trips') {
+  let pick = TEMPLATES[pre] ? pre : 'trips';
+  const name = h('sav-input', { label: t('tracker_name'), maxlength: 120, autofocus: true });
   name.addEventListener('keydown', (e) => e.stopPropagation());
-  const grid = h('div.tplgrid', TEMPLATE_LIST().map(([k, ic, c, label, text]) => tile(label, () => { pick = k; grid.querySelectorAll('.tile').forEach((x) => x.classList.toggle('on', x.dataset.k === k)); name.placeholder = k === 'blank' ? t('tracker_name_ph') : label; }, { 'data-k': k, class: k === pick ? 'on' : '' },
-    h('div.tpl', { style: `--c:${c}` }, h('span.tico', icon(ic)), h('b', label), h('small', text)))));
-  dialog({
-    title: t('new_tracker'), width: '44rem', body: h('div.form', grid, name),
+  const cards = {};
+  const mark = () => { Object.entries(cards).forEach(([k, c]) => c.classList.toggle('on', k === pick)); name.placeholder = pick === 'blank' ? t('tracker_name_ph') : tplName(pick); };
+  const pre1 = ([k, ic, c, label, text]) => (cards[k] = tile(label, () => { pick = k; mark(); }, { class: 'pret', style: `--c:${c}` }, icon(ic), h('div', h('strong', label), h('small.muted', text))));
+  const body = h('div.form', name, h('sav-label', { appearance: 'plain', case: 'normal', variant: 'neutral' }, t('template')), h('div.presets', TEMPLATE_LIST().map(pre1)),
+    h('div', btn(t('open_backup'), { icon: 'archive-restore', size: 'sm', appearance: 'ghost', onclick: () => { d.hide(); openBackup(); } })));
+  mark();
+  const d = dialog({
+    title: t('new_tracker'), width: '46rem', body,
     actions: [{ label: t('cancel') }, {
-      label: t('create'), primary: true, run: async () => {
+      label: t('create'), icon: 'plus', primary: true, run: async () => {
         const tp = TEMPLATES[pick]();
-        const n = name.value.trim() || tp.name;
-        if (!n) { name.setAttribute('help', t('err_name_required')); return false; }
+        const n = name.value.trim() || tp.name || name.placeholder;
         const r = await api('trk.tracker.save', { name: n, icon: tp.icon, color: tp.color, template: pick, fields: tp.fields, settings: { ...tp.settings, shop: [] } });
         S.trackers.push({ ...r.tracker, count: 0, covers: [] });
         go(pick === 'blank' ? `#/t/${r.tracker.id}/fields` : `#/t/${r.tracker.id}`);
       },
     }],
   });
+  body.addEventListener('dblclick', (e) => { if (e.target.closest('.pret')) d.primary?.click(); });
 }
 
-function card(tr) {
-  const src = { id: tr.id };
-  const cover = h('div.tkcover', { style: `--c:${tr.color}` }, tr.covers?.length ? h('div.tkimgs', { class: 'n' + Math.min(3, tr.covers.length) }, tr.covers.slice(0, 3).map((p) => h('img', { src: photoUrl(p, true, src), alt: '', loading: 'lazy' }))) : null, h('span.tkicon', icon(tr.icon || 'list')));
-  const star = iconBtn('star', t('favourite'), (b, e) => { e?.preventDefault(); e?.stopPropagation(); tr.starred = !tr.starred; star.on(tr.starred); star.classList.toggle('on', tr.starred); api('trk.tracker.star', { id: tr.id, on: tr.starred }).catch(fail); });
-  star.classList.add('starb'); star.classList.toggle('on', !!tr.starred); star.on(tr.starred);
-  const menu = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true, onclick: (e) => { e.preventDefault(); e.stopPropagation(); } }), [
-    ['arrow-up-right', t('open'), () => go('#/t/' + tr.id)], ['sliders-horizontal', t('edit_fields'), () => go(`#/t/${tr.id}/fields`)], '-',
-    ['trash-2', t('tracker_delete'), async () => { if (!(await confirm(t('tracker_delete'), t('tracker_delete_t', { n: tr.name, c: tr.count }), t('delete_forever')))) return; await api('trk.tracker.delete', { id: tr.id }); S.trackers = S.trackers.filter((x) => x.id !== tr.id); go('#/'); }, { danger: true }],
-  ], { placement: 'bottom-end' });
-  menu.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
-  return h('a.tkcard', { href: '#/t/' + tr.id, style: `--c:${tr.color}` }, cover, h('div.cinfo', h('div', h('b', tr.name), h('small', t((tr.count) === 1 ? 'n_item' : 'n_items', { n: tr.count }) + (tr.count ? ' · ' + when(tr.last) : ''))), star, menu));
+/** The sections of the home, in their own order (v: the address, #/<v>); Recent is not pinned at first (SavOffice.home). */
+export const sections = () => [['all', '', 'all_trackers', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star']]
+  .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), keep: id === 'all' || null, off: id === 'recent' || null }));
+
+/** The picture of a card: the icon of the tracker on its colour, how many items, the template. */
+function thumb(tr) {
+  const tpl = TEMPLATE_LIST().find((x) => x[0] === tr.template);
+  return h('div.cthumb', { style: `--c:${tr.color}` }, h('div.gtile', icon(tr.icon || 'list-checks')),
+    h('div.tstat', h('strong', String(tr.count || 0)), h('small', t(tr.count === 1 ? 'item_1' : 'items_word'))), h('span.ckind', icon(tpl?.[1] || 'layout-template')));
 }
 
-export async function homeScreen(root) {
-  const list = [...S.trackers].sort((a, b) => (b.starred ? 1 : 0) - (a.starred ? 1 : 0));
-  const top = h('header.htop', brand(), h('div.spacer'), userMenu());
-  const tpls = h('div.tplrow', TEMPLATE_LIST().map(([k, ic, c, label]) => tile(label, () => newTrackerDialog(k), {}, h('div.tplmini', { style: `--c:${c}` }, h('span.tico', icon(ic)), h('b', label)))));
-  put(root, h('div.home', top, h('main.hmain2',
-    h('div.hhead', h('h1', t('my_trackers')), h('span.spacer'), btn(t('open_backup'), { icon: 'archive-restore', size: 'sm', appearance: 'ghost', onclick: () => import('./backup.js').then((m) => m.restoreDialog()) }), primary(t('new_tracker'), { icon: 'plus', size: 'sm', onclick: () => newTrackerDialog() })),
-    list.length ? h('div.tkgrid', list.map(card)) : empty('layout-template', t('home_empty'), t('home_empty_t')),
-    h('section.quick', h('h2', t('start_from')), tpls)), credit()));
-  document.title = 'SavTrackers';
-  commands([t('my_trackers'), [['plus', t('new_tracker'), () => newTrackerDialog(), 'N'], ['archive-restore', t('open_backup'), () => import('./backup.js').then((m) => m.restoreDialog())], ...list.map((tr) => [tr.icon || 'list', tr.name, '#/t/' + tr.id])]]);
-  const keys = (e) => { if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('sav-dialog[open]')) return; if (e.composedPath().some((x) => /^(input|textarea|sav-input)$/.test(x.localName || ''))) return; if (e.key === 'n') { e.preventDefault(); newTrackerDialog(); } };
-  addEventListener('keydown', keys);
-  // a .savtra dropped anywhere on the home opens as a new tracker
-  window.SavOffice?.dropOpen?.({ accept: '.savtra', fail, when: () => location.hash === '' || location.hash === '#/', open: ([f]) => import('./backup.js').then((m) => m.restore(f)) });
+export async function homeScreen(root, view = '') {
+  let term = '';
+  const mode = () => prefs().view || 'grid';
+  const main = h('main.hmain'), side = h('nav.hside', { 'aria-label': t('my_trackers') });
+  const q = h('sav-input', { type: 'search', placeholder: t('search_trackers'), 'aria-label': t('search'), clearable: true, pill: true }, icon('search', { slot: 'prefix' }));
+  q.addEventListener('input', () => { term = q.value.trim().toLowerCase(); draw(); });
+  q.addEventListener('sav-clear', () => { term = ''; draw(); });
+  q.addEventListener('keydown', (e) => e.stopPropagation());
+  put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', q), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit()));
+  if (!S.ready) { put(main, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await loadHome(); }
+  const reload = async () => { await loadHome(); if (main.isConnected) draw(); };
+
+  const V = {
+    '': ['all_trackers', 'layout-grid', () => S.trackers],
+    recent: ['recent', 'clock', () => [...S.trackers].filter((x) => x.count).sort((a, b) => (b.last || '').localeCompare(a.last || '')).slice(0, 50)],
+    starred: ['starred', 'star', () => S.trackers.filter((x) => x.starred)],
+  };
+  if (!V[view]) view = '';
+  const HOME = window.SavOffice?.home;
+  const defs = sections();
+  // phones and tablets: the pinned sections in the bar at the bottom of SavOffice (the menu on the side is left out)
+  let bnav = null;
+  const bottom = () => {
+    const b = HOME ? HOME.bar('savtrackers', defs) : { defs, max: 5 };
+    const nb = window.SavOffice?.bottomNav?.({ label: t('my_trackers'), current: view || 'all', max: b.max, items: b.defs.map((d) => ({ value: d.id, icon: d.icon, label: d.label, href: '#/' + d.v })) });
+    if (!nb) return;
+    if (bnav) bnav.replaceWith(nb); else root.firstElementChild?.append(nb);
+    bnav = nb;
+  };
+  bottom();
+  const onHome = (e) => { if (e.detail?.app === 'savtrackers' && main.isConnected) { bottom(); draw(); } };
+  addEventListener('savoffice-home', onHome);
+
+  function drawSide() {
+    const count = { starred: V.starred[2]().length };
+    const it = (v) => { const x = item(v, V[v][1], t(V[v][0])); x.toggleAttribute('current', view === v); if (count[v]) x.append(h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: 'neutral', pill: true }, String(count[v]))); return x; };
+    const make = (d) => it(d.v);
+    const menu = h('sav-menu', { label: t('my_trackers'), selectable: true }, HOME ? HOME.menu('savtrackers', defs, make, view || 'all') : defs.map(make));
+    menu.addEventListener('sav-select', (e) => { if (e.detail.value != null) go('#/' + e.detail.value); });
+    const items = S.trackers.reduce((a, x) => a + (x.count || 0), 0);
+    put(side, primary(t('new_tracker'), { icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: () => newTrackerDialog() }), menu,
+      h('div.sidebox', h('div', h('strong', String(S.trackers.length)), h('small.muted', t('trackers_word'))), h('div', h('strong', String(items)), h('small.muted', t('items_word')))),
+      btn(t('open_backup'), { icon: 'archive-restore', appearance: 'ghost', size: 'sm', class: 'sidelink', onclick: openBackup }));
+  }
+
+  // what was taken out of the list without deleting it: «Hidden» in the title (SavOffice.lists, ../../assets/savoffice/savoffice.js)
+  const LS = window.SavOffice?.lists?.('savtrackers', () => { if (main.isConnected) draw(); });
+  function menuOf(tr) {
+    return [['folder-open', t('open'), () => go('#/t/' + tr.id)], ['sliders-horizontal', t('edit_fields'), () => go(`#/t/${tr.id}/fields`)],
+      ['archive', t('backup'), () => import('./backup.js').then((m) => m.backup(tr))], '-',
+      ['trash', t('tracker_delete'), async () => { if (!(await confirm(t('tracker_delete'), t('tracker_delete_t', { n: tr.name, c: tr.count || 0 }), t('delete_forever')))) return; await api('trk.tracker.delete', { id: tr.id }); S.trackers = S.trackers.filter((x) => x.id !== tr.id); draw(); }, { danger: true }]];
+  }
+  // the favourite button of SavComponents, as in SavSplits and SavDocuments: the star fills when it is on
+  function star(tr) {
+    const x = h('sav-favourite-button.starb', { icon: 'star', appearance: 'ghost', size: 'sm', label: t('starred'), pressed: !!tr.starred, class: tr.starred ? 'on' : '', onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() });
+    x.addEventListener('change', async (e) => { const on = !!e.detail?.pressed; tr.starred = on; x.classList.toggle('on', on); try { await api('trk.tracker.star', { id: tr.id, on }); } catch (err) { tr.starred = !on; fail(err); } setTimeout(draw, 300); });
+    return x;
+  }
+  function card(tr) {
+    const meta = [tplName(tr.template), tr.count ? t('changed_w', { w: when(tr.last) }) : t('no_items_yet')].join(' · ');
+    const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), (LS ? LS.into(menuOf(tr), tr.id, tr.name) : menuOf(tr)).filter(Boolean), { placement: 'bottom-end' });
+    more.addEventListener('click', (e) => e.stopPropagation());
+    return tile(tr.name, () => go('#/t/' + tr.id), { class: 'card' }, thumb(tr), h('div.cinfo', h('div', h('b', tr.name), h('small', meta)), star(tr), more));
+  }
+  function quick() {
+    const tl = ([k, ic, c, label, text]) => tile(label, () => newTrackerDialog(k), { class: 'qt', style: `--c:${c}` }, h('div.qpic', icon(ic)), h('div', h('strong', label), h('small.muted', text)));
+    return h('sav-card.quick', h('div.qhead', h('h2', t('start_new')), btn(t('all_templates'), { size: 'sm', appearance: 'ghost', 'icon-end': 'arrow-right', onclick: () => newTrackerDialog() })), h('div.qrow', TEMPLATE_LIST().slice(0, 6).map(tl)));
+  }
+
+  function draw() {
+    drawSide();
+    let shown = V[view][2]();
+    if (term) shown = shown.filter((x) => x.name.toLowerCase().includes(term));
+    const sort = prefs().sort || 'updated';
+    const ordered = view !== 'recent' || !!term;
+    if (ordered) shown = [...shown].sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : sort === 'items' ? (b.count || 0) - (a.count || 0) : (b.last || b.updated || '').localeCompare(a.last || a.updated || '')));
+    if (LS) shown = LS.pick(shown, view !== 'starred');
+    const sorter = drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('hsort_' + sort)), ['updated', 'items', 'name'].map((k) => ['', t('hsort_' + k), () => setPrefs({ sort: k }).then(draw).catch(fail), { check: sort === k }]), { placement: 'bottom-end' });
+    const viewBtn = iconBtn(mode() === 'grid' ? 'list' : 'layout-grid', t(mode() === 'grid' ? 'as_list' : 'as_grid'), () => setPrefs({ view: mode() === 'grid' ? 'list' : 'grid' }).then(draw));
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : term ? t('results_for', { q: term }) : t(V[view][0])), h('div.spacer'), LS?.button(), ordered ? sorter : null, viewBtn,
+      btn(t('open_backup'), { size: 'sm', icon: 'archive-restore', appearance: 'outline', variant: 'neutral', onclick: openBackup }));
+    const none = term ? empty('search', t('nothing_found'), '') : view === 'starred' ? empty('star', t('empty_starred'), t('empty_starred_t')) : view === 'recent' ? empty('clock', t('no_recent'), t('no_recent_t'))
+      : empty('layout-template', t('home_empty'), t('home_empty_t'), primary(t('new_tracker'), { icon: 'plus', onclick: () => newTrackerDialog() }));
+    put(main, head, view === '' && !term && !LS?.only() ? quick() : null, view === '' && !term && shown.length && !LS?.only() ? h('h2', t('my_trackers')) : null,
+      shown.length ? h('div.' + (mode() === 'grid' ? 'grid' : 'rows'), shown.map(card)) : none);
+    commands([t('new_tracker'), [['plus', t('new_tracker'), () => newTrackerDialog(), 'Alt+Shift+N'], ...TEMPLATE_LIST().map(([k, ic, , label]) => [ic, label, () => newTrackerDialog(k)]), ['archive-restore', t('open_backup'), openBackup]]],
+      [t('my_trackers'), Object.keys(V).map((v) => [V[v][1], t(V[v][0]), '#/' + v])],
+      [t('recent'), (LS ? LS.out(S.trackers) : S.trackers).slice(0, 80).map((x) => [x.icon || 'list-checks', x.name, '#/t/' + x.id])]);
+  }
+  draw();
+  document.title = t(V[view][0]) + ' – SavTrackers';
   // a backup opened from SavDrive or the device before signing in
   if (S.pendingFile) { const f = S.pendingFile; S.pendingFile = null; import('./backup.js').then((m) => m.restore(f)); }
-  return () => removeEventListener('keydown', keys);
+  const onKey = (e) => { if (e.code === 'KeyN' && e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && !document.querySelector('sav-dialog[open]') && !e.composedPath().some((x) => /^(input|textarea|sav-input|sav-textarea|sav-select|sav-chip-input)$/.test(x.localName || ''))) { e.preventDefault(); newTrackerDialog(); } };
+  const onFocus = () => { if (document.visibilityState === 'visible') reload().catch(() => {}); };
+  addEventListener('keydown', onKey);
+  document.addEventListener('visibilitychange', onFocus);
+  return () => { LS?.stop(); removeEventListener('savoffice-home', onHome); removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onFocus); };
 }
+export { dialog };

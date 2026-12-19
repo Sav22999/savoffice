@@ -1,7 +1,14 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.2';
+export const VERSION = '0.1.3';
 
 export const CHANGES = [
+  {
+    v: '0.1.3', date: '2026-12-19', items: [
+      ['The home as in the other apps of SavOffice: New and the sections on the side (All, Recent, Favourites) with two numbers, the box to start from a template, the cards with the favourite star, grid or list, sort, hidden trackers, the bar at the bottom on phones', 'La home come nelle altre app di SavOffice: Nuovo e le sezioni di lato (Tutti, Recenti, Preferiti) con due numeri, il riquadro per partire da un modello, le schede con la stella dei preferiti, griglia o elenco, ordine, tracker nascosti, la barra in basso sul telefono'],
+      ['A tracker as the page of a group in SavSplits: the bar with Fields, Share and New, the title with its template, four numbers, the views as tabs with search, filters and order; on phones the views in the bar at the bottom and New as a round button', 'Un tracker come la pagina di un gruppo in SavSplits: la barra con Campi, Condividi e Nuovo, il titolo con il suo modello, quattro numeri, le viste come schede con ricerca, filtri e ordine; sul telefono le viste nella barra in basso e Nuovo come pulsante tondo'],
+      ['New from Alt+Shift+N, as in the other apps; a filled star for the favourites and the ratings', 'Nuovo con Alt+Shift+N, come nelle altre app; stella piena per i preferiti e i voti'],
+    ],
+  },
   {
     v: '0.1.2', date: '2026-12-19', items: [
       ['The items with a date show in SavCalendar by themselves (a layer of their own there), and an item opens in SavDocuments as a document, with its lists and the table of its days', 'Gli elementi con una data compaiono da soli in SavCalendar (lì hanno un livello tutto loro), e un elemento si apre in SavDocuments come documento, con i suoi elenchi e la tabella dei giorni'],

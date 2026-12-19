@@ -30,13 +30,12 @@ function coverBox(tracker, it, ctx, cls = 'ccover') {
   return h('div.' + cls, { style: `--c:${tracker.color}` }, it.cover ? h('img', { src: ctx.photo(it.cover, true), alt: '', loading: 'lazy', decoding: 'async' }) : icon(tracker.icon || 'list'));
 }
 const cardFields = (tracker) => tracker.fields.filter((f) => f.card);
+/** The favourite button of SavComponents, as on the cards of the home: the star fills when it is on. */
 function starBtn(it, ctx) {
   if (!ctx.own) return null;
-  const tip = iconBtn('star', t('favourite'), (b, e) => { e?.preventDefault(); e?.stopPropagation(); it.starred = !it.starred; tip.on(it.starred); tip.classList.toggle('on', it.starred); ctx.star(it); });
-  tip.classList.add('starb');
-  tip.classList.toggle('on', !!it.starred);
-  tip.on(it.starred);
-  return tip;
+  const x = h('sav-favourite-button.starb', { icon: 'star', appearance: 'ghost', size: 'sm', label: t('favourite'), pressed: !!it.starred, class: it.starred ? 'on' : '', onclick: (e) => { e.preventDefault(); e.stopPropagation(); }, onkeydown: (e) => e.stopPropagation() });
+  x.addEventListener('change', (e) => { it.starred = !!e.detail?.pressed; x.classList.toggle('on', it.starred); ctx.star(it); });
+  return x;
 }
 
 export function gridView(tracker, items, ctx) {

@@ -34,6 +34,9 @@ async function boot() {
   window.Identity?.setup({ name: 'SavTrackers', lang: getLang, accent: '#a8284f', accept: 'acceptTerms', acceptUrl: () => 'terms.html', body: () => ({ lang: getLang() }) });
   const next = sessionStorage.getItem('savtrackers-next');
   if (S.user?.verified && next) { sessionStorage.removeItem('savtrackers-next'); if (/^(#\/?(signin|signup|welcome)?)?$/.test(location.hash)) history.replaceState(null, '', next); }
+  // a .savtra dropped anywhere on the home opens as a new tracker (SavOffice.dropOpen)
+  window.SavOffice?.dropOpen?.({ accept: '.savtra', fail: (e) => import('./ui.js').then((m) => m.fail(e)), when: () => S.user?.verified && S.ready && /^(#\/?(recent|starred)?)?$/.test(location.hash),
+    open: ([f]) => import('./backup.js').then((m) => m.restore(f)) });
   addEventListener('hashchange', route);
   // a .savtra opened from the files of the device (installed app) or from SavDrive (?savdrive=<id>): it becomes a new
   // tracker, at once when signed in, else once the home opens after signing in (home.js takes S.pendingFile)
@@ -82,7 +85,7 @@ async function route() {
       return show(n, () => trackerScreen(root, { id: b }, c));
     }
     const { homeScreen } = await import('./home.js');
-    return show(n, () => homeScreen(root));
+    return show(n, () => homeScreen(root, ['recent', 'starred'].includes(a) ? a : ''));
   } catch (x) {
     if (n !== turn) return;
     if (!x.code) console.error(x);

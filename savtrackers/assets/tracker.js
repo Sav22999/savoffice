@@ -1,14 +1,18 @@
 /**
- * A tracker: its items in one of its views, with the search, the filters (favourites, the choices, the tags, a rating at
- * least), the order, a new item (N), a recipe from a link, the shopping list, the link to share it and its backups.
- * Opened from its read-only link it can only be read.
+ * A tracker, as the page of a group in SavSplits (and of a schedule in SavSchedules): the bar (back, fields, share, new,
+ * more), the title with its template, four numbers, then its views as tabs in a card, each with the search, the filters
+ * (favourites, the choices, the tags, a rating at least) and the order. A recipe from a link, the shopping list, the link
+ * to share it and its backups. Opened from its read-only link it can only be read.
  */
-import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, primary, put, segmented, select, toast } from './ui.js';
-import { t } from './i18n.js';
+import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, primary, put, select, toast } from './ui.js';
+import { t, when } from './i18n.js';
 import { S, api, loadTracker, photoUrl, setTracker } from './store.js';
-import { brand, commands, credit, go, userMenu } from './account.js';
+import { brand, commands, credit, go, langButton, userMenu } from './account.js';
+import { appsButton } from './office.js';
+import { TEMPLATE_LIST } from './templates.js';
 import { VIEW_FN, VIEW_ICONS, dateOf, ratingOf, viewsOf } from './views.js';
 import { itemWords } from './item.js';
+import { fmtNum } from './fields.js';
 import { parseLine, stepMinutes } from './kitchen.js';
 
 /** A recipe read from a page of the Internet becomes a new item, its fields filled by their role. */
@@ -114,44 +118,63 @@ export async function trackerScreen(root, src, want = '') {
     S.T.items.unshift(r.item);
     go(`${base}/i/${r.item.id}/edit`);
   }
-  const search = h('sav-input.hsearch', { placeholder: t('search_in', { n: tracker.name }), value: F.q, clearable: true, size: 'sm', 'aria-label': t('search') }, icon('search', { slot: 'prefix' }));
+  const search = h('sav-input.eq', { type: 'search', placeholder: t('search_in', { n: tracker.name }), value: F.q, clearable: true, size: 'sm', 'aria-label': t('search') }, icon('search', { slot: 'prefix' }));
   let st = 0;
   search.addEventListener('input', () => { clearTimeout(st); st = setTimeout(() => { F.q = search.value; keep(); draw(); }, 150); });
   search.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') { search.value = ''; F.q = ''; keep(); draw(); search.blur(); } });
-  const viewSel = segmented(t('view'), view, views.map((v) => [v, VIEW_ICONS[v], t('view_' + v)]), (v) => { view = v; history.replaceState(null, '', `${base}/${v}`); draw(); }, { class: 'vsel' });
-  const sortSel = select(null, [['updated', t('sort_updated')], ['created', t('sort_created')], ['date', t('sort_date')], ['date_asc', t('sort_date_asc')], ['title', t('sort_title')], ['rating', t('sort_rating')]], F.sort, (v) => { F.sort = v; keep(); draw(); }, { 'aria-label': t('sort'), style: 'width:11rem' });
+  const sortSel = select(null, [['updated', t('sort_updated')], ['created', t('sort_created')], ['date', t('sort_date')], ['date_asc', t('sort_date_asc')], ['title', t('sort_title')], ['rating', t('sort_rating')]], F.sort, (v) => { F.sort = v; keep(); draw(); }, { 'aria-label': t('sort'), size: 'sm', style: 'width:11rem' });
   const filterMenu = drop(h('sav-button', { icon: 'list-filter', size: 'sm', appearance: 'outline', caret: true }, t('filters')), () => [
     ['star', t('favourites_only'), () => { F.star = !F.star; keep(); draw(); }, { check: F.star }],
     ...choiceFields.flatMap((f) => [{ head: f.label }, ...f.opts.options.map((o) => [o.i || 'circle', o.l, () => { F.choice[f.k] = F.choice[f.k] === o.v ? '' : o.v; keep(); draw(); }, { check: F.choice[f.k] === o.v }])]),
     ...tagFields.flatMap((f) => { const all = [...new Set(S.T.items.flatMap((it) => it.data?.[f.k] || []))].sort().slice(0, 20); return all.length ? [{ head: f.label }, ...all.map((w) => ['tag', w, () => { F.tag = F.tag === w ? '' : w; keep(); draw(); }, { check: F.tag === w }])] : []; }),
     tracker.fields.some((f) => f.type === 'rating' && f.role !== 'effort') ? { head: t('rating') } : null,
     ...(tracker.fields.some((f) => f.type === 'rating' && f.role !== 'effort') ? [3, 4, 5].map((n) => ['star', t('rating_min', { n }), () => { F.min = F.min === n ? 0 : n; keep(); draw(); }, { check: F.min === n }]) : []),
-  ], { placement: 'bottom-start' });
-  const more = own ? drop(h('sav-button', { icon: 'ellipsis', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), () => [
-    ['sliders-horizontal', t('edit_fields'), () => go(`${base}/fields`)], ['link', t('share_tracker'), () => shareTracker(tracker)],
-    hasRecipe ? ['shopping-basket', t('shop_list'), () => import('./shop.js').then((m) => m.shopDialog(S.T.tracker))] : null,
+  ], { placement: 'bottom-end' });
+  const shop = () => import('./shop.js').then((m) => m.shopDialog(S.T.tracker));
+  const more = own ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), () => [
+    hasRecipe ? ['shopping-basket', t('shop_list'), shop] : null,
     hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null,
-    '-', { head: t('backup_export') },
+    hasRecipe ? '-' : null, { head: t('backup_export') },
     ['archive', t('backup'), () => import('./backup.js').then((m) => m.backup(tracker))], ['hard-drive-upload', t('backup_drive'), () => import('./backup.js').then((m) => m.backup(tracker, 'drive'))],
     ['sheet', t('export_csv'), () => import('./backup.js').then((m) => m.exportAs(tracker, 'csv'))], ['braces', t('export_json'), () => import('./backup.js').then((m) => m.exportAs(tracker, 'json'))],
     '-', ['trash-2', t('tracker_delete'), async () => { if (!(await confirm(t('tracker_delete'), t('tracker_delete_t', { n: tracker.name, c: S.T.items.length }), t('delete_forever')))) return; await api('trk.tracker.delete', { id: tracker.id }); S.trackers = S.trackers.filter((x) => x.id !== tracker.id); go('#/'); }, { danger: true }],
   ], { placement: 'bottom-end' }) : null;
 
-  const top = h('header.htop', brand(own ? '#/' : base), search, h('div.spacer'), S.user ? userMenu() : btn(t('sign_in'), { appearance: 'outline', size: 'sm', href: '#/signin' }));
-  const head = h('div.thead', h('div.ttitle', h('span.tico', { style: `--c:${tracker.color}` }, icon(tracker.icon || 'list')), h('div', h('h1', tracker.name), own ? count : h('small.muted', t('shared_by', { n: S.T.by || '' })))),
-    h('span.grow'), hasRecipe && own ? iconBtn('shopping-basket', t('shop_list'), () => import('./shop.js').then((m) => m.shopDialog(S.T.tracker))) : null,
-    own ? primary(t('new_item'), { icon: 'plus', size: 'sm', onclick: newItem }) : null, more);
-  const tools = h('div.ttools', viewSel, h('span.grow'), filterMenu, sortSel);
-  put(root, h('div.home.trackp', { style: `--tc:${tracker.color}` }, top, h('main.tmain', own ? h('div.tback', btn(t('my_trackers'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', href: '#/' })) : null, head, tools, filtersOn, body), credit()));
-  draw();
+  const top = h('header.htop', brand(own ? '#/' : base), h('div.spacer'),
+    S.user ? userMenu() : [langButton(), appsButton(), btn(t('sign_in'), { appearance: 'outline', size: 'sm', onclick: () => { sessionStorage.setItem('savtrackers-next', location.hash); go('#/signin'); } })]);
+  const head = h('div.rhead', own ? btn(t('my_trackers'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: () => go('#/') }) : null, h('span.spacer'),
+    own ? btn(t('fields'), { icon: 'sliders-horizontal', size: 'sm', class: 'rlb', label: t('fields'), onclick: () => go(`${base}/fields`) }) : null,
+    own ? btn(t('share'), { icon: 'link', size: 'sm', class: 'rlb', label: t('share'), onclick: () => shareTracker(tracker) }) : null,
+    own ? primary(t('new_item'), { icon: 'plus', size: 'sm', class: 'addb', onclick: newItem }) : null, more);
+  const tpl = TEMPLATE_LIST().find((x) => x[0] === tracker.template);
+  const last = S.T.items.reduce((a, it) => (it.updated > a ? it.updated : a), '');
+  const title = h('div.rtitle', h('span.rk', icon(tracker.icon || 'list-checks'), tpl ? tpl[3] : t('tpl_own')), h('h1', tracker.name),
+    h('p.muted', own ? [count, last ? ' · ' + t('changed_w', { w: when(last) }) : ''] : t('shared_by', { n: S.T.by || '' })));
+  // four numbers: how many, the favourites, the average rating (or the ones with photos), the last change
+  const stat = (label, value, ic) => h('sav-card.stat', h('div.sti', icon(ic)), h('div', h('small.muted', label), h('strong', value)));
+  const rated = S.T.items.map((it) => ratingOf(tracker, it)).filter((v) => v > 0);
+  const stats = h('div.stats', stat(t('items_n'), String(S.T.items.length), tracker.icon || 'list-checks'), stat(t('favourites'), String(S.T.items.filter((it) => it.starred).length), 'star'),
+    rated.length ? stat(t('avg_rating'), fmtNum(rated.reduce((a, b) => a + b, 0) / rated.length, 1), 'star-half') : stat(t('with_photos'), String(S.T.items.filter((it) => it.cover).length), 'image'),
+    stat(t('last_change'), last ? when(last) : '—', 'clock'));
+  // the views as tabs; the search, the filters and the order go with the tab open
+  const tools = h('div.etools', search, h('span.grow'), filterMenu, sortSel);
+  const tabs = h('sav-tabs.gtabs', { active: view }, views.map((v) => h('sav-tab', { name: v, label: t('view_' + v), icon: VIEW_ICONS[v] }, h('div.tabbody', { 'data-tab': v }))));
+  const fill = () => { const box = tabs.querySelector(`.tabbody[data-tab="${view}"]`); tabs.querySelectorAll('.tabbody').forEach((b) => { if (b !== box) b.replaceChildren(); }); box?.replaceChildren(tools, filtersOn, body); draw(); };
+  const setView = (v) => { view = v; if (tabs.active !== v) tabs.active = v; history.replaceState(null, '', `${base}/${v}`); fill(); };
+  tabs.addEventListener('sav-tab-show', (e) => { if (e.target !== tabs) return; setView(e.detail.name); });
+  const fab = own ? h('sav-button.fab', { variant: 'primary', appearance: 'solid', icon: 'plus', label: t('new_item'), size: 'lg', onclick: () => newItem().catch(fail) }) : null;
+  // phones and tablets: the views in the bar at the bottom of SavOffice (the row of tabs is left out)
+  const bnav = window.SavOffice?.bottomNav?.({ label: tracker.name, current: view, items: views.map((v) => ({ value: v, icon: VIEW_ICONS[v], label: t('view_' + v), run: () => setView(v) })) });
+  put(root, h('div.home.resp.trackp', { style: `--c:${tracker.color};--tc:${tracker.color}` }, top, h('main.rmain', head, title, stats, h('div.rbody.solo', h('sav-card.tcard', tabs))), credit(), fab, bnav));
+  fill();
   document.title = `${tracker.name} – SavTrackers`;
-  commands([tracker.name, [own ? ['plus', t('new_item'), newItem, 'N'] : null, own && hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null, own ? ['sliders-horizontal', t('edit_fields'), `${base}/fields`] : null, own ? ['link', t('share_tracker'), () => shareTracker(tracker)] : null, ...views.map((v) => [VIEW_ICONS[v], t('view_' + v), () => { view = v; viewSel.value = v; draw(); }])]]);
+  commands([tracker.name, [own ? ['plus', t('new_item'), newItem, 'Alt+Shift+N'] : null, own && hasRecipe ? ['download', t('import_recipe'), () => importRecipe(tracker)] : null, own && hasRecipe ? ['shopping-basket', t('shop_list'), shop] : null, own ? ['sliders-horizontal', t('edit_fields'), `${base}/fields`] : null, own ? ['link', t('share_tracker'), () => shareTracker(tracker)] : null, ...views.map((v) => [VIEW_ICONS[v], t('view_' + v), () => setView(v)])]]);
 
   const keys = (e) => {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('sav-dialog[open], sav-dropdown[open]')) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || document.querySelector('sav-dialog[open], sav-dropdown[open]')) return;
     if (e.composedPath().some((x) => /^(input|textarea|sav-input|sav-textarea|sav-select)$/.test(x.localName || ''))) return;
-    if (e.key === 'n' && own) { e.preventDefault(); newItem().catch(fail); }
-    if (e.key === '/') { e.preventDefault(); search.focus(); }
+    if (own && e.code === 'KeyN' && e.altKey && e.shiftKey) { e.preventDefault(); newItem().catch(fail); }
+    if (!e.altKey && e.key === '/') { e.preventDefault(); search.focus(); }
   };
   addEventListener('keydown', keys);
   return () => { removeEventListener('keydown', keys); body.querySelector('.wmap')?.destroy?.(); };

@@ -6,7 +6,8 @@
 import { btn, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, put, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, loadItem, loadTracker, photoUrl, setTracker, uploadPhoto } from './store.js';
-import { brand, commands, credit, go, userMenu } from './account.js';
+import { brand, commands, credit, go, langButton, userMenu } from './account.js';
+import { appsButton } from './office.js';
 import { block, chipOf, dayText, durText, fieldEditor, fmtNum, isEmpty, periodText, textOf } from './fields.js';
 import { geoMap } from './map.js';
 import { ingLine, shoppingLines } from './kitchen.js';
@@ -177,15 +178,17 @@ export async function itemScreen(root, src, iid, editing) {
     S.T?.items?.unshift(r.item);
     go(`${base}/i/${r.item.id}/edit`);
   };
-  const star = own ? iconBtn('star', t('favourite'), (b) => { item.starred = !item.starred; star.on(item.starred); api('trk.item.star', { tracker: tracker.id, id: item.id, on: item.starred }).catch(fail); }) : null;
-  star?.on(item.starred);
+  // the favourite button of SavComponents, as on the cards of the home: the star fills when it is on
+  const star = own ? h('sav-favourite-button', { icon: 'star', appearance: 'ghost', size: 'sm', label: t('favourite'), pressed: !!item.starred }) : null;
+  star?.addEventListener('change', (e) => { item.starred = !!e.detail?.pressed; api('trk.item.star', { tracker: tracker.id, id: item.id, on: item.starred }).catch(fail); });
   const toggle = own ? btn(editing ? t('done') : t('edit'), { icon: editing ? 'check' : 'pencil', variant: editing ? 'primary' : 'neutral', appearance: editing ? 'solid' : 'outline', size: 'sm', onclick: async () => { await save(); go(`${base}/i/${item.id}${editing ? '' : '/edit'}`); } }) : null;
-  const more = own ? drop(h('sav-button', { icon: 'ellipsis', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), () => [
+  const more = own ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), () => [
     ['link', t('share_item'), share], ['copy', t('duplicate'), duplicate], ['printer', t('print'), () => print()], '-', { head: t('other_apps') },
     dates() ? ['calendar-plus', t('to_calendar'), calendar] : null, splits && tracker.template === 'trips' ? ['wallet', t('to_splits'), splits] : null, ['party-popper', t('to_invites'), invite], ['file-text', t('to_documents'), () => toDocuments(tracker, draft, fields, textOf, ingLine).catch(fail)], ['calendar-arrow-down', t('ics'), ics], '-', ['trash-2', t('item_delete'), del, { danger: true }]], { placement: 'bottom-end' }) : null;
 
-  const top = h('header.htop', brand(own ? '#/' : base || '#/welcome'), h('div.spacer'), S.user ? userMenu() : btn(t('sign_in'), { appearance: 'outline', size: 'sm', href: '#/signin' }));
-  const bar = h('div.ibar', base ? btn(tracker.name, { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: async () => { await save(); go(base); } }) : null, h('span.grow'), status, star, own ? iconBtn('link', t('share_item'), share) : null, toggle, more);
+  const top = h('header.htop', brand(own ? '#/' : base || '#/welcome'), h('div.spacer'),
+    S.user ? userMenu() : [langButton(), appsButton(), btn(t('sign_in'), { appearance: 'outline', size: 'sm', onclick: () => { sessionStorage.setItem('savtrackers-next', location.hash); go('#/signin'); } })]);
+  const bar = h('div.rhead', base ? btn(tracker.name, { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: async () => { await save(); go(base); } }) : null, h('span.spacer'), status, star, own ? btn(t('share'), { icon: 'link', size: 'sm', onclick: share }) : null, toggle, more);
   put(root, h('div.home.itemp', { style: `--tc:${tracker.color}` }, top, h('div.iwrap', bar, main), credit()));
   draw();
   document.title = `${draft.title || t('untitled')} – ${tracker.name}`;

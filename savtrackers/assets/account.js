@@ -47,7 +47,7 @@ export function userMenu() {
 /** The keys of the app. */
 export function shortcutsDialog() {
   const K = (s) => s.replace('Mod', /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl');
-  const rows = [['Mod+J', t('k_commands')], ['N', t('k_new')], ['/', t('k_search')], ['Mod+S', t('k_save')], ['Esc', t('k_close')], ['← →', t('k_steps')], ['Mod+?', t('shortcuts')]];
+  const rows = [['Mod+J', t('k_commands')], ['Alt+Shift+N', t('k_new')], ['/', t('k_search')], ['Mod+S', t('k_save')], ['Esc', t('k_close')], ['← →', t('k_steps')], ['Mod+?', t('shortcuts')]];
   dialog({ title: t('shortcuts'), width: '26rem', body: h('div.keys', rows.map(([k, l]) => h('div.krow', h('span', l), h('kbd', K(k))))), actions: [{ label: t('close'), primary: true }] });
 }
 // ⌘? / Ctrl+? opens the keys on every page of the app, never over a dialog
