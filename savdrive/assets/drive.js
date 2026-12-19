@@ -466,7 +466,7 @@ const pick = (o = {}) => new Promise((res) => {
 let spaceBox = null;
 /** The space of the whole of SavOffice (one for each person): the bar, and what each app keeps, largest first. */
 // sub: the apps that keep their files in SavDrive (SavPhotos, SavPdfs, SavConverter, SavCompresser), shown under it: their bytes are already in SavDrive's
-const APP_NAMES = { savdrive: 'SavDrive', savphotos: 'SavPhotos', savpdfs: 'SavPdfs', savconverter: 'SavConverter', savcompresser: 'SavCompresser' };
+const APP_NAMES = { savdrive: 'SavDrive', savphotos: 'SavPhotos', savpdfs: 'SavPdfs', savconverter: 'SavConverter', savcompresser: 'SavCompresser', savclasses: 'SavClasses' };
 const partRow = (app, b, cls = 'li') => h(cls, app === 'versions' ? icon('file-clock', { class: 'qvic' }) : h('img', { src: `../${app}/icons/favicon.svg`, alt: '', width: 16, height: 16 }), h('span', app === 'versions' ? t('ver_space') : NAMES[app] || APP_NAMES[app] || app), h('b', bytes(b)));
 export const spaceParts = (parts, sub) => Object.entries(parts || {}).filter(([, b]) => b > 0).sort((a, b) => b[1] - a[1]).flatMap(([app, b]) => {
   const inner = app === 'savdrive' ? Object.entries(sub || {}).filter(([, x]) => x > 0).sort((x, y) => y[1] - x[1]) : [];
@@ -1229,7 +1229,7 @@ export async function home(root, a, b, c) {
       x.kind === 'folder' ? ['folder-open', t('open'), () => go('#/f/' + x.id)] : app ? ['external-link', t('open_in', { app: NAMES[app] }), () => openApp(x)] : ['eye', t('preview'), () => preview(x)],
       x.kind === 'file' && !app && editorOf(x.name) ? ['external-link', t('open_in', { app: NAMES[editorOf(x.name)] }), () => openApp(x)] : null, // an .xlsx, a .docx…: edited there, saved back in its format
       x.kind === 'file' && !app && alsoOf(x.name) ? ['external-link', t('open_in', { app: NAMES[alsoOf(x.name)] }), () => openApp(x, alsoOf(x.name))] : null, // a .md, a .txt: a list of SavTasks, saved back
-      x.special ? ['external-link', t('open_in', { app: APP_NAMES[x.special] || x.special }), () => window.open(`../${x.special}/`, '_blank', 'noopener')] : null, // the folder of an app: SavPhotos, SavPdfs, SavConverter, SavCompresser
+      x.special ? ['external-link', t('open_in', { app: APP_NAMES[x.special] || x.special }), () => window.open(`../${x.special}/`, '_blank', 'noopener')] : null, // the folder of an app: SavPhotos, SavPdfs, SavConverter, SavCompresser, SavClasses
       x.kind === 'file' && !app && ext(x.name) === 'pdf' ? ['external-link', t('pdf_open'), () => openPdf(x)] : null, // read and edited there
       x.kind === 'file' && can(x, 'read') && !x.special && convertible(x) ? ['arrow-right-left', t('cv_with'), () => convertWith([x])] : null, // another format, in SavConverter
       x.kind === 'file' && can(x, 'read') && !x.special && compressible(x) ? ['shrink', t('cp_with'), () => compressWith([x])] : null, // smaller, in SavCompresser

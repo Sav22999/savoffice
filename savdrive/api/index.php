@@ -806,7 +806,8 @@ switch ($r) {
             if ($can) foreach ($items as $i => $x) if ($x['kind'] === 'folder' && mb_strtolower($x['name']) === mb_strtolower(PHOTO_ROOT) && ($x['role'] ?? 'owner') === 'owner') { $items[$i]['special'] = 'savphotos'; break; }
             // the folders of the apps that keep their files in My drive, each one the folder of its app too (its name and
             // place stay, the app finds it so): "SavPdfs" (the PDFs opened there: keepInDrive of
-            // ../assets/savoffice/savoffice.js), "SavConverter" and "SavCompresser" (the results saved in SavDrive)
+            // ../assets/savoffice/savoffice.js), "SavConverter" and "SavCompresser" (the results saved in SavDrive), "SavClasses"
+            // (the files attached and handed in in the classes: ../savclasses/lib/drive.php)
             foreach (APP_FOLDERS as $app => $name) foreach ($items as $i => $x) if ($x['kind'] === 'folder' && mb_strtolower($x['name']) === mb_strtolower($name) && ($x['role'] ?? 'owner') === 'owner' && empty($x['special'])) { $items[$i]['special'] = $app; break; }
         }
         // the folder open, when it is yours: who reaches it, here or from a folder above (the chip in the head of the page)

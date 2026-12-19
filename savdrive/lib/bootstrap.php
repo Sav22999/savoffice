@@ -531,7 +531,7 @@ function space_parts(int $uid): array
 }
 
 /** The apps that keep their files in a folder of My drive named after them (besides SavPhotos: lib/photos.php). */
-const APP_FOLDERS = ['savpdfs' => 'SavPdfs', 'savconverter' => 'SavConverter', 'savcompresser' => 'SavCompresser'];
+const APP_FOLDERS = ['savpdfs' => 'SavPdfs', 'savconverter' => 'SavConverter', 'savcompresser' => 'SavCompresser', 'savclasses' => 'SavClasses'];
 
 /**
  * The part of SavDrive's files that belongs to an app that keeps its files there: what is in its folder of My drive
