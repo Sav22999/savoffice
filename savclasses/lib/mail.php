@@ -67,7 +67,7 @@ const MAIL_TEXT = [
         'footer' => 'Automatic email sent by SavOffice. Please do not reply to this message.',
         'hello' => 'Hi {name},', 'hello_plain' => 'Hi,',
         'work_subject' => 'New assignment in {class}: {title}', 'work_title' => 'A new assignment',
-        'work_body' => '{by} gave a new assignment in {class}: “{title}”.', 'work_due' => 'Due: {due} (UTC).', 'work_nodue' => 'No due date.',
+        'work_body' => '{by} gave a new assignment in {class}: “{title}”.', 'work_due' => 'Due: {due}.', 'work_nodue' => 'No due date.',
         'work_button' => 'Open the assignment',
         'post_subject' => 'New in {class}', 'post_title' => 'A new announcement', 'post_body' => '{by} wrote in {class}:',
         'post_button' => 'Open the class',
@@ -75,13 +75,20 @@ const MAIL_TEXT = [
         'back_grade' => 'Grade: {grade}', 'back_button' => 'See the grade and the comments',
         'added_subject' => 'You are in {class}', 'added_title' => 'You were added to a class', 'added_teacher' => '{by} added you to the class {class} as a teacher.',
         'added_student' => '{by} added you to the class {class} as a student.', 'added_button' => 'Open the class',
+        'remind_one' => 'Due soon: {title}', 'remind_many' => '{n} assignments due soon', 'remind_title' => 'Due in the next 24 hours',
+        'remind_intro' => 'You have not handed these in yet:', 'remind_line' => '{title} · {class} · due {due}', 'remind_button' => 'Open SavClasses',
+        'nudge_subject' => 'Reminder: {title}', 'nudge_title' => 'A reminder from your teacher', 'nudge_body' => '{by} reminds you to hand in “{title}” in {class}.',
+        'nudge_button' => 'Open the assignment',
+        'talk_subject' => 'Private comment on “{title}”', 'talk_title' => 'A private comment', 'talk_by_teacher' => '{by} wrote to you about your work on “{title}” in {class}:',
+        'talk_by_student' => '{by} wrote about their work on “{title}” in {class}:', 'talk_button' => 'Answer',
         'off' => 'You receive these emails because you are in the class. You can turn them off in the settings of SavClasses.',
+        'days' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], 'months' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
         'hello' => 'Ciao {name},', 'hello_plain' => 'Ciao,',
         'work_subject' => 'Nuovo compito in {class}: {title}', 'work_title' => 'Un nuovo compito',
-        'work_body' => '{by} ha assegnato un nuovo compito in {class}: «{title}».', 'work_due' => 'Scadenza: {due} (UTC).', 'work_nodue' => 'Nessuna scadenza.',
+        'work_body' => '{by} ha assegnato un nuovo compito in {class}: «{title}».', 'work_due' => 'Scadenza: {due}.', 'work_nodue' => 'Nessuna scadenza.',
         'work_button' => 'Apri il compito',
         'post_subject' => 'Novità in {class}', 'post_title' => 'Un nuovo annuncio', 'post_body' => '{by} ha scritto in {class}:',
         'post_button' => 'Apri la classe',
@@ -89,13 +96,35 @@ const MAIL_TEXT = [
         'back_grade' => 'Voto: {grade}', 'back_button' => 'Vedi il voto e i commenti',
         'added_subject' => 'Sei in {class}', 'added_title' => 'Sei stato aggiunto a una classe', 'added_teacher' => '{by} ti ha aggiunto alla classe {class} come docente.',
         'added_student' => '{by} ti ha aggiunto alla classe {class} come studente.', 'added_button' => 'Apri la classe',
+        'remind_one' => 'Scade presto: {title}', 'remind_many' => '{n} compiti scadono presto', 'remind_title' => 'In scadenza nelle prossime 24 ore',
+        'remind_intro' => 'Non li hai ancora consegnati:', 'remind_line' => '{title} · {class} · scade {due}', 'remind_button' => 'Apri SavClasses',
+        'nudge_subject' => 'Promemoria: {title}', 'nudge_title' => 'Un promemoria dal tuo insegnante', 'nudge_body' => '{by} ti ricorda di consegnare «{title}» in {class}.',
+        'nudge_button' => 'Apri il compito',
+        'talk_subject' => 'Commento privato su «{title}»', 'talk_title' => 'Un commento privato', 'talk_by_teacher' => '{by} ti ha scritto sul tuo lavoro «{title}» in {class}:',
+        'talk_by_student' => '{by} ha scritto sul suo lavoro «{title}» in {class}:', 'talk_button' => 'Rispondi',
         'off' => 'Ricevi queste email perché fai parte della classe. Puoi disattivarle nelle impostazioni di SavClasses.',
+        'days' => ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'], 'months' => ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'],
     ],
 ];
 
 function mail_t(string $lang): array
 {
     return MAIL_TEXT[$lang] ?? MAIL_TEXT['en'];
+}
+
+/** A moment (UTC) as the person reads it, in their time zone: "Wed 23 Dec, 23:59" / "mer 23 dic, 23:59" (the year when not this one). */
+function when_mail(?string $utc, string $lang, string $tz): string
+{
+    if (!$utc) return '';
+    $T = mail_t($lang);
+    try {
+        $d = new DateTime($utc, new DateTimeZone('UTC'));
+        $d->setTimezone(new DateTimeZone($tz));
+    } catch (Throwable $e) {
+        $d = new DateTime($utc, new DateTimeZone('UTC'));
+    }
+    return $T['days'][(int)$d->format('N') - 1] . ' ' . $d->format('j') . ' ' . $T['months'][(int)$d->format('n') - 1]
+        . ($d->format('Y') !== gmdate('Y') ? ' ' . $d->format('Y') : '') . ', ' . $d->format('H:i');
 }
 
 function fill(string $s, array $vars): string
@@ -162,21 +191,55 @@ function send_account_link(array $user, string $lang, string $purpose): void
 // ---------------------------------------------------------------- the emails of the classes
 
 /**
- * One email to each person of $people (rows with id, name, email, ui_lang), in their own language: $make($T, $person)
- * gives [subject, title, paragraphs, url, button]. Those who turned the emails of SavClasses off (cls_prefs.mail false)
- * are skipped.
+ * One email to each person of $people (rows with id, name, email, ui_lang), in their own language and time zone:
+ * $make($T, $person, $lang, $tz) gives [subject, title, paragraphs, url, button]. Those who turned the emails of
+ * SavClasses off (prefs.mail false), or this kind of email ($kind: prefs.<kind> false), are skipped.
  */
-function class_mail(array $people, callable $make): void
+function class_mail(array $people, callable $make, string $kind = ''): void
 {
     foreach (array_slice($people, 0, MAX_MEMBERS) as $who) {
-        if (!mail_wanted((int)$who['id'])) continue;
+        $prefs = person_prefs((int)$who['id']);
+        if (($prefs['mail'] ?? true) === false || ($kind !== '' && ($prefs[$kind] ?? true) === false)) continue;
         $lang = in_array($who['ui_lang'] ?? '', LANGS, true) ? $who['ui_lang'] : 'en';
         $T = mail_t($lang);
-        [$subject, $title, $paragraphs, $url, $button] = $make($T, $who);
+        [$subject, $title, $paragraphs, $url, $button] = $make($T, $who, $lang, person_tz($prefs));
         array_unshift($paragraphs, fill($T['hello'], ['name' => $who['name']]));
         $paragraphs[] = $T['off'];
         send_notice((string)$who['email'], (string)$who['name'], $lang, $subject, $title, $paragraphs, $url, $button);
     }
+}
+
+/** The settings of SavClasses of an account ([] before it opens the app). */
+function person_prefs(int $uid): array
+{
+    $p = q('SELECT prefs FROM ' . t('cls_profiles') . ' WHERE user_id = ?', [$uid])->fetchColumn();
+    $x = $p ? json_decode((string)$p, true) : null;
+    return is_array($x) ? $x : [];
+}
+
+/** The time zone of an account: the one of its browser, kept in its settings (prefs.tz), or Europe/Rome. */
+function person_tz(array $prefs): string
+{
+    $tz = (string)($prefs['tz'] ?? '');
+    return $tz !== '' && in_array($tz, DateTimeZone::listIdentifiers(), true) ? $tz : 'Europe/Rome';
+}
+
+/**
+ * The email of the reminders of one person (the run of cron/savclasses-reminders.php): the assignments of $items
+ * ([title, class, due (UTC), url]) due in the next 24 hours and not handed in. A message for smtp_send_all.
+ */
+function reminder_message(array $who, string $lang, string $tz, array $items): array
+{
+    $T = mail_t($lang);
+    $subject = count($items) === 1 ? fill($T['remind_one'], ['title' => $items[0]['title']]) : fill($T['remind_many'], ['n' => count($items)]);
+    $lines = array_map(fn($x) => fill($T['remind_line'], ['title' => $x['title'], 'class' => $x['class'], 'due' => when_mail($x['due'], $lang, $tz)]), $items);
+    $url = count($items) === 1 ? $items[0]['url'] : app_url() . '#/todo';
+    $blocks = [p_html(fill($T['hello'], ['name' => $who['name']])), p_html($T['remind_intro'])];
+    $blocks[] = '<ul style="margin:0 0 16px;padding-left:20px">' . implode('', array_map(fn($x, $l) => '<li style="margin:0 0 6px"><a href="' . e($x['url']) . '" style="color:#7d5536;font-weight:600">' . e($l) . '</a></li>', $items, $lines)) . '</ul>';
+    $blocks[] = '<div style="padding-top:6px">' . mail_button($url, $T['remind_button']) . '</div>';
+    $blocks[] = p_html($T['off'], 'margin:18px 0 0;font-size:13px;color:#5E6B7E');
+    $text = fill($T['hello'], ['name' => $who['name']]) . "\n\n" . $T['remind_intro'] . "\n" . implode("\n", array_map(fn($x, $l) => '- ' . $l . ': ' . $x['url'], $items, $lines)) . "\n\n" . $T['off'];
+    return ['to' => (string)$who['email'], 'name' => (string)$who['name'], 'subject' => $subject, 'html' => mail_layout($lang, $T['remind_title'], $blocks), 'text' => $text];
 }
 
 // ---------------------------------------------------------------- SMTP client (the same of the other projects)

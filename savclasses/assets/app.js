@@ -14,7 +14,7 @@ import { btn, empty, errText, h, primary, put, toast } from './ui.js';
 import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, loadHome } from './store.js';
-import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
+import { commands, applyTheme, go, land, prefs, reset, setPrefs, setUser, unverified, verify } from './account.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
@@ -67,7 +67,12 @@ async function route() {
     if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.loaded) await loadHome();
+    if (!S.loaded) {
+      await loadHome();
+      // the time zone of this browser, for the times in the emails (due moments, reminders)
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz && prefs().tz !== tz) setPrefs({ tz }).catch(() => {});
+    }
     if (n !== turn) return;
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     let x;

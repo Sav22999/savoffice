@@ -65,12 +65,18 @@ function review(r, sid, ro) {
   const p = r.post, rows = r.work;
   const count = (k) => h('div.wc', h('b', String(k[1])), h('small', t(k[0])));
   const counts = h('div.wcounts.big', count(['handed_short', r.counts.handed + r.counts.returned]), count(['assigned_short', Math.max(0, r.counts.students - r.counts.handed - r.counts.returned)]), count(['returned_short', r.counts.returned]));
+  // an email now to who has not handed in yet (at most every 6 hours; the day before the due moment it leaves by itself)
+  const missing = rows.filter((x) => x.state === 'draft').length;
+  const remind = !ro && missing ? btn(t('remind_late', { n: missing }), { icon: 'bell', size: 'sm', appearance: 'outline', class: 'wremind', onclick: async () => {
+    if (!(await confirm(t('remind_q'), t('remind_t', { n: missing }), t('remind_send'), false))) return;
+    try { const r2 = await api('cls.remind', { pid: p.pid }); toast(t('remind_done', { n: r2.sent }), 'success'); } catch (e) { fail(e); }
+  } }) : null;
   if (!rows.length) return h('aside.wside', h('sav-card.wcard', { appearance: 'outlined' }, empty('users', t('no_students'), t('no_students_t'))));
   const order = { handed_in: 0, draft: 1, returned: 2 };
   const sorted = rows.slice().sort((a, b) => (order[a.state] - order[b.state]) || a.student.name.localeCompare(b.student.name));
   const sel = sorted.find((x) => x.student.id === sid) || null;
   const list = h('div.slist', sorted.map((x) => h('a.srow', { href: `#/w/${p.pid}/${x.student.id}`, class: x === sel ? 'on' : '' }, who(x.student, 30), h('span.ptx', h('b', x.student.name), h('small.muted', x.handed ? when(x.handed) : '')), stateBadge(x, p.points), x.grade !== null && x.state !== 'returned' ? h('small.muted', fmtNum(x.grade) + '*') : null)));
-  return h('aside.wside', h('sav-card.wcard', { appearance: 'outlined' }, h('h2', t('student_work')), counts, list), sel ? grader(p, sel, ro) : h('p.muted.small.center', t('pick_student')));
+  return h('aside.wside', h('sav-card.wcard', { appearance: 'outlined' }, h('h2', t('student_work')), counts, remind, list), sel ? grader(p, sel, ro) : h('p.muted.small.center', t('pick_student')));
 }
 
 function grader(p, x, ro) {

@@ -30,8 +30,11 @@ export function settingsScreen(root, want = '') {
 
   // ---------------------------------------------------------------- emails
   const mailSw = h('sav-switch', { checked: p.mail !== false || null, 'aria-label': t('mail_classes') });
-  mailSw.addEventListener('change', () => save({ mail: mailSw.checked }));
-  const emails = () => section(t('g_mail'), t('g_mail_t'), row(t('mail_classes'), t('mail_classes_t'), mailSw));
+  // the reminders of the day before and the private comments: each one can be turned off, all of them with the first
+  const sub = (k, label) => { const x = h('sav-switch', { checked: p[k] !== false || null, disabled: p.mail === false || null, 'aria-label': label }); x.addEventListener('change', () => save({ [k]: x.checked })); return x; };
+  const remindSw = sub('remind', t('mail_remind')), talkSw = sub('talk', t('mail_talk'));
+  mailSw.addEventListener('change', () => { save({ mail: mailSw.checked }); remindSw.disabled = talkSw.disabled = !mailSw.checked; });
+  const emails = () => section(t('g_mail'), t('g_mail_t'), row(t('mail_classes'), t('mail_classes_t'), mailSw), row(t('mail_remind'), t('mail_remind_t'), remindSw), row(t('mail_talk'), t('mail_talk_t'), talkSw));
 
   // ---------------------------------------------------------------- look and language
   const lookApp = () => {

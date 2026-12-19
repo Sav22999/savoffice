@@ -177,6 +177,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .wrow { display: flex; align-items: center; gap: .8rem; padding: .6rem .4rem; border-bottom: 1px solid var(--sav-color-border); }
 .wcounts { display: flex; gap: 1rem; } .wcounts > span, .wcounts .wc { display: grid; justify-items: center; line-height: 1.1; } .wcounts b { font-size: 1.1rem; } .wcounts small { color: var(--sav-color-text-muted); font-size: .72rem; }
 .wcounts.big { gap: 1.6rem; margin: .6rem 0 .8rem; } .wcounts.big b { font-size: 1.6rem; }
+.wremind { margin: 0 0 .7rem; }
 /* people */
 .people { display: grid; gap: 1.2rem; max-width: 48rem; }
 .invite { --sav-card-padding: 1rem 1.1rem; display: block; } .invite sav-icon { font-size: 1.3rem; color: var(--sav-color-primary); } .bigcode { font-size: 1.3rem; padding: 0 .4rem; }

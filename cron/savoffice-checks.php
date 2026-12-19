@@ -22,6 +22,7 @@ const JOBS = [
     'savnewsletters-schedule.php',  // SavNewsletters: newsletters whose slot has come, the sending queue
     'savnewsletters-reminders.php', // SavNewsletters: proposals waiting for approval near their slot
     'savtasks-reminders.php',       // SavTasks: the reminders of the tasks by email
+    'savclasses-reminders.php',     // SavClasses: the reminder of the day before an assignment is due, by email
     // sharing on a schedule: who gets access now (with its email) and whose access ends, app by app
     'savoffice-shares.php?app=savdocuments',
     'savoffice-shares.php?app=savbooks',

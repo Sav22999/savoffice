@@ -1,7 +1,16 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 export const CHANGES = [
+  {
+    v: '0.2.0', date: '2026-12-19', items: [
+      ['The day before an assignment is due, the students who have not handed it in get a reminder by email (several assignments in one email); changing the due date sends it again', 'Il giorno prima della scadenza di un compito, gli studenti che non l’hanno consegnato ricevono un promemoria via email (più compiti in una sola email); cambiando la scadenza parte di nuovo'],
+      ['Teachers can remind by email, with one button, the students who have not handed in yet', 'Gli insegnanti possono ricordare via email, con un pulsante, agli studenti che non hanno ancora consegnato'],
+      ['An email for private comments: to the student when a teacher writes, to the teachers when the student writes', 'Un’email per i commenti privati: allo studente quando scrive un insegnante, agli insegnanti quando scrive lo studente'],
+      ['The times in the emails are in your time zone, no longer in UTC', 'Gli orari nelle email sono nel tuo fuso orario, non più in UTC'],
+      ['Settings: the reminders and the private comments can be turned off on their own', 'Impostazioni: i promemoria e i commenti privati si possono spegnere a parte'],
+    ],
+  },
   {
     v: '0.1.0', date: '2026-12-19', items: [
       ['SavClasses, in testing in SavOffice: classes for a school, a course or a group, an alternative to Google Classroom', 'SavClasses, in testing in SavOffice: classi per una scuola, un corso o un gruppo, un’alternativa a Google Classroom'],

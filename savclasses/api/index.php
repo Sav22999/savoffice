@@ -8,7 +8,7 @@
  * Classes:      cls.home, cls.todo, cls.prefs, cls.create, cls.update, cls.archive, cls.delete, cls.code, cls.join,
  *               cls.leave, cls.member, cls.invite, cls.owner, cls.get, cls.grades
  * Posts:        cls.post, cls.post.delete, cls.pin, cls.comment, cls.comment.delete
- * Work:         cls.work, cls.submit, cls.grade
+ * Work:         cls.work, cls.submit, cls.grade, cls.remind (a reminder to who has not handed in)
  * Files:        cls.file.put (POST, the bytes as the body: into the SavDrive of who sends it, lib/drive.php), cls.file (GET)
  *
  * Who may do what: lib/classes.php. Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
@@ -277,14 +277,28 @@ function notify_post(array $c, array $p, array $by): void
 {
     $students = people_of((int)$c['id'], 'student');
     $url = app_url() . ($p['kind'] === 'work' ? '#/w/' . $p['pid'] : '#/c/' . $c['cid']);
-    class_mail($students, function (array $T) use ($c, $p, $by, $url) {
+    class_mail($students, function (array $T, array $who, string $lang, string $tz) use ($c, $p, $by, $url) {
         $vars = ['class' => $c['name'], 'title' => $p['title'], 'by' => $by['name']];
         if ($p['kind'] === 'work') {
-            return [fill($T['work_subject'], $vars), $T['work_title'], [fill($T['work_body'], $vars), $p['due_at'] ? fill($T['work_due'], ['due' => substr($p['due_at'], 0, 16)]) : $T['work_nodue']], $url, $T['work_button']];
+            return [fill($T['work_subject'], $vars), $T['work_title'], [fill($T['work_body'], $vars), $p['due_at'] ? fill($T['work_due'], ['due' => when_mail($p['due_at'], $lang, $tz)]) : $T['work_nodue']], $url, $T['work_button']];
         }
         $text = mb_substr(trim((string)$p['body']), 0, 600);
         return [fill($T['post_subject'], $vars), $p['title'] !== '' ? $p['title'] : $T['post_title'], [fill($T['post_body'], $vars), $text], $url, $T['post_button']];
     });
+}
+
+/**
+ * The email of a private comment on an assignment: written by a teacher, to the student; written by the student, to
+ * the teachers of the class (prefs.talk false: not wanted).
+ */
+function notify_talk(array $c, array $p, array $by, string $role, int $student, string $text): void
+{
+    $to = $role === 'teacher'
+        ? q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$student])->fetchAll()
+        : array_values(array_filter(people_of((int)$c['id'], 'teacher'), fn($x) => (int)$x['id'] !== (int)$by['id']));
+    $url = app_url() . '#/w/' . $p['pid'] . ($role === 'teacher' ? '' : '/' . $student);
+    class_mail($to, fn(array $T) => [fill($T['talk_subject'], ['title' => $p['title']]), $T['talk_title'],
+        [fill($T[$role === 'teacher' ? 'talk_by_teacher' : 'talk_by_student'], ['by' => $by['name'], 'title' => $p['title'], 'class' => $c['name']]), mb_substr($text, 0, 1200)], $url, $T['talk_button']], 'talk');
 }
 
 /** The email to who was put in a class by one of its teachers (cls.invite). */
@@ -687,6 +701,8 @@ switch ($r) {
             $new = true;
         } else {
             q('UPDATE ' . t('cls_posts') . ' SET title = ?, body = ?, topic = ?, links = ?, due_at = ?, points = ?, updated_at = ? WHERE id = ?', [$title, $text, $topic, $links, $due, $points, now_utc(), $p['id']]);
+            // a new due moment: its reminder leaves again, the day before it (cron/savclasses-reminders.php)
+            if ($due !== $p['due_at']) q('UPDATE ' . t('cls_posts') . ' SET reminded_at = NULL WHERE id = ?', [$p['id']]);
             $new = false;
         }
         $p = q('SELECT * FROM ' . t('cls_posts') . ' WHERE pid = ?', [$pid])->fetch();
@@ -728,6 +744,7 @@ switch ($r) {
         if ((int)q('SELECT COUNT(*) FROM ' . t('cls_comments') . ' WHERE post_id = ?', [$p['id']])->fetchColumn() >= 5000) fail('cls_posts_full', 409);
         q('INSERT INTO ' . t('cls_comments') . ' (post_id, author_id, private_for, body, created_at) VALUES (?,?,?,?,?)', [$p['id'], $u['id'], $for, $text, now_utc()]);
         $k = q('SELECT k.*, u.name AS author_name FROM ' . t('cls_comments') . ' k JOIN ' . t('users') . ' u ON u.id = k.author_id WHERE k.id = ?', [(int)db()->lastInsertId()])->fetch();
+        if ($for !== null) notify_talk($c, $p, $u, $role, $for, $text);
         send_json(['ok' => true, 'comment' => out_comment($k, $u, $role) + ['for' => $for]]);
 
     case 'cls.comment.delete':
@@ -799,6 +816,22 @@ switch ($r) {
         }
         $s = sub_row((int)$p['id'], $who);
         send_json(['ok' => true, 'sub' => out_sub($s, $p, files_by('sub_id', [(int)$s['id']])[(int)$s['id']] ?? [])]);
+
+    case 'cls.remind':
+        // {pid}: an email now to the students who have not handed in an assignment (its teachers), at most once every
+        // 6 hours for the same assignment; how many got it
+        $u = writer();
+        [$p, $c] = need_post($u, body()['pid'] ?? '', true, true);
+        if ($p['kind'] !== 'work') fail('bad_request', 422);
+        if ($p['nudged_at'] && strtotime($p['nudged_at'] . ' UTC') > time() - 6 * 3600) fail('cls_reminded', 429);
+        $late = q('SELECT u.* FROM ' . t('cls_members') . ' m JOIN ' . t('users') . ' u ON u.id = m.user_id LEFT JOIN ' . t('cls_submissions') . " s ON s.post_id = ? AND s.student_id = u.id
+            WHERE m.class_id = ? AND m.role = 'student' AND (s.id IS NULL OR s.state = 'draft') ORDER BY u.name", [$p['id'], $c['id']])->fetchAll();
+        if (!$late) fail('cls_nobody_late', 409);
+        q('UPDATE ' . t('cls_posts') . ' SET nudged_at = ? WHERE id = ?', [now_utc(), $p['id']]);
+        $url = app_url() . '#/w/' . $p['pid'];
+        class_mail($late, fn(array $T, array $who, string $lang, string $tz) => [fill($T['nudge_subject'], ['title' => $p['title']]), $T['nudge_title'],
+            [fill($T['nudge_body'], ['by' => $u['name'], 'title' => $p['title'], 'class' => $c['name']]), $p['due_at'] ? fill($T['work_due'], ['due' => when_mail($p['due_at'], $lang, $tz)]) : ''], $url, $T['nudge_button']]);
+        send_json(['ok' => true, 'sent' => count($late)]);
 
     // ================================================================ files
 

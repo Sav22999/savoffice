@@ -63,14 +63,6 @@ function profile_prefs(array $p): array
     return is_array($x) ? $x : [];
 }
 
-/** Whether an account wants the emails of SavClasses (on unless turned off in its settings). */
-function mail_wanted(int $uid): bool
-{
-    $p = q('SELECT prefs FROM ' . t('cls_profiles') . ' WHERE user_id = ?', [$uid])->fetchColumn();
-    $x = $p ? json_decode((string)$p, true) : [];
-    return !is_array($x) || ($x['mail'] ?? true) !== false;
-}
-
 /** Whether this account may make classes (while it is an experiment, only the master admins). */
 function can_create(array $u): bool
 {

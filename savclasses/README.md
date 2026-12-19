@@ -41,6 +41,15 @@ first owns it.
 | `assets/account.js`, `shell.js`, `options.js`, `changelog.js`, `version.js`, `store.js`, `ui.js`, `i18n.js`, `icons.js` | First page and accounts, the frame, settings, what's new, helpers |
 | `sw.js` | Shell for installing the app: bump `CACHE` when the list of files changes |
 
+## Emails
+
+New assignments and announcements (when the teacher chooses), work returned, private comments, being added to a class,
+a reminder sent by a teacher (`cls.remind`, at most every 6 hours) and the reminder of the day before:
+[`../cron/savclasses-reminders.php`](../cron/savclasses-reminders.php), run every 30 minutes by
+`../cron/savoffice-checks.php`, writes to the students who have not handed in an assignment due in the next 24 hours.
+Times are written in the time zone of each person (its browser's, kept in its settings). Each person can turn off all
+the emails (`mail`), the reminders (`remind`) or the private comments (`talk`) in the settings.
+
 ## Who sees what
 
 All the members of a class see each other's names, the announcements, assignments, materials and public comments. Only

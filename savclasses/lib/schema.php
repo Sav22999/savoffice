@@ -12,7 +12,8 @@
  * cls_members      who is in a class and as what: teacher (as many as needed) or student
  * cls_posts        what the teachers write in a class: an announcement (post), an assignment (work) or a material.
  *                  title, body, topic, links (JSON), due_at (UTC, assignments), points (assignments: the highest grade, or
- *                  NULL when it has no grade), pinned
+ *                  NULL when it has no grade), pinned, reminded_at (the reminder of the day before left: the students
+ *                  who had not handed in got an email), nudged_at (the last reminder a teacher sent by hand)
  * cls_comments     a comment under a post, by a teacher or a student; private_for: the student of a private comment on
  *                  an assignment (seen only by that student and the teachers)
  * cls_submissions  the work of a student on an assignment: text, links (JSON), state (draft → handed_in → returned),
@@ -85,6 +86,8 @@ function cls_schema_statements(string $p): array
             `due_at` DATETIME NULL,
             `points` SMALLINT UNSIGNED NULL,
             `pinned` TINYINT(1) NOT NULL DEFAULT 0,
+            `reminded_at` DATETIME NULL,
+            `nudged_at` DATETIME NULL,
             `created_at` DATETIME NOT NULL,
             `updated_at` DATETIME NOT NULL,
             UNIQUE KEY `ux_pid` (`pid`),
@@ -157,5 +160,9 @@ function cls_schema_statements(string $p): array
 function install_cls_schema(PDO $pdo, string $prefix): void
 {
     foreach (cls_schema_statements($prefix) as $sql) $pdo->exec($sql);
+    // added after the first version (2): when the reminder of an assignment left, and the last reminder sent by hand
+    foreach (['reminded_at' => 'pinned', 'nudged_at' => 'reminded_at'] as $col => $after) {
+        if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}cls_posts` LIKE '$col'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}cls_posts` ADD COLUMN `$col` DATETIME NULL AFTER `$after`");
+    }
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('cls_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)CLS_SCHEMA_VERSION]);
 }

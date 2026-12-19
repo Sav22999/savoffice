@@ -55,6 +55,7 @@ fails or is missing does not stop the others. A run still going makes the next o
 | `savnewsletters-schedule.php` | SavNewsletters: newsletters whose slot has come, the sending queue |
 | `savnewsletters-reminders.php` | SavNewsletters: proposals waiting for approval near their slot |
 | `savtasks-reminders.php` | SavTasks: the reminders of the tasks by email |
+| `savclasses-reminders.php` | SavClasses: the day before an assignment is due, an email to the students who have not handed it in |
 | `savoffice-shares.php?app=…` | [Sharing on a schedule](#sharing-on-a-schedule): who gets access now (with the email) and whose access ends, once for each app that shares with people |
 | `backup.php` | The [backups](#backups): once a day, a little at each run until complete |
 | `indexnow.php` | [IndexNow](#indexnow): the pages of the site new or changed since the last run, told to Bing and the other engines of IndexNow |

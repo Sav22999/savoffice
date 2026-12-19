@@ -194,10 +194,16 @@ const T = {
   // settings
   name_t_cls: ['Shown to your teachers and classmates, and in every app of SavOffice.', 'Lo vedono i tuoi insegnanti e compagni, e compare in ogni app di SavOffice.'],
   g_mail: ['Emails', 'Email'], g_mail_t: ['What SavClasses sends to your address.', 'Cosa manda SavClasses al tuo indirizzo.'],
-  mail_classes: ['Emails of the classes', 'Email delle classi'], mail_classes_t: ['New assignments and announcements, and work returned with its grade.', 'Nuovi compiti e annunci, e lavori restituiti con il voto.'],
+  mail_classes: ['Emails of the classes', 'Email delle classi'], mail_classes_t: ['New assignments and announcements, and work returned with its grade. Off: no email from SavClasses.', 'Nuovi compiti e annunci, e lavori restituiti con il voto. Spente: nessuna email da SavClasses.'],
+  mail_remind: ['Reminders of the due dates', 'Promemoria delle scadenze'], mail_remind_t: ['The day before an assignment is due, if you have not handed it in yet.', 'Il giorno prima della scadenza di un compito, se non l’hai ancora consegnato.'],
+  mail_talk: ['Private comments', 'Commenti privati'], mail_talk_t: ['When someone writes to you privately about a piece of work.', 'Quando qualcuno ti scrive in privato su un compito.'],
+  remind_late: ['Remind the {n} who have not handed in', 'Ricorda ai {n} che non hanno consegnato'], remind_q: ['Send a reminder?', 'Mandare un promemoria?'],
+  remind_t: ['{n} students who have not handed in get an email now. The day before the due date a reminder also leaves by itself.', '{n} studenti che non hanno consegnato ricevono ora un’email. Il giorno prima della scadenza un promemoria parte anche da solo.'],
+  remind_send: ['Send the reminder', 'Manda il promemoria'], remind_done: ['Reminder sent to {n} students', 'Promemoria mandato a {n} studenti'],
+  err_cls_reminded: ['A reminder was sent less than 6 hours ago.', 'Un promemoria è stato mandato meno di 6 ore fa.'], err_cls_nobody_late: ['Everyone has handed it in.', 'L’hanno consegnato tutti.'],
   export_data_t: ['Your classes, what you wrote and handed in, your grades and the settings, as a JSON file.', 'Le tue classi, ciò che hai scritto e consegnato, i tuoi voti e le impostazioni, in un file JSON.'],
   your_data_t: ['Download or delete what SavClasses keeps about you.', 'Scarica o elimina ciò che SavClasses conserva di te.'],
-  delete_classes_warn: ['The classes you created are deleted with everything in them, also for their students.', 'Le classi che hai creato vengono eliminate con tutto ciò che contengono, anche per i loro studenti.'],
+  delete_classes_warn: ['The classes you own go to their other teachers; one with no other teacher is deleted, also for its students. Your files stay in your SavDrive until you delete it.', 'Le classi di cui sei proprietario passano agli altri insegnanti; una senza altri insegnanti viene eliminata, anche per i suoi studenti. I tuoi file restano nel tuo SavDrive finché non lo elimini.'],
   not_ready: ['Not ready yet', 'Non ancora pronto'],
   // errors
   err_not_found: ['It is not here, or you are not in this class.', 'Non c’è, oppure non fai parte di questa classe.'],
