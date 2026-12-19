@@ -496,7 +496,7 @@ export async function notebookScreen(root, id) {
       paintThumb(sh);
       list.append(tile);
     });
-    put(side, h('div.shead', h('b', t('sheets')), h('span.spacer'), h('small.muted', String(sheets.length))), list, btn(t('add_sheet'), { icon: 'plus', size: 'sm', appearance: 'outline', class: 'addsheet', onclick: () => addSheet(cur + 1) }));
+    put(side, h('div.shead', h('b', t('sheets')), h('span.spacer'), h('small.muted', String(sheets.length))), list, btn(t('add_sheet'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', class: 'addsheet', onclick: () => addSheet(cur + 1) }));
     markSide();
   }
   function paintThumb(sh) { const pic = thumbs.get(sh.id); if (pic) pic.innerHTML = sheetSVG(settings, dataOf(sh), { id: 'th' + sh.id }).replace(/ width="\d+" height="\d+"/, ''); }
@@ -1423,7 +1423,14 @@ export async function notebookScreen(root, id) {
   ];
   const downloadB = drop(h('sav-button', { icon: 'download', label: t('download_as'), title: t('download_as'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), dlList, { placement: 'bottom-end', label: t('download_as') });
   const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
+  // the whole notebook, as in SavWhiteboard and SavDiagrams: Duplicate opens the copy, Move to the trash goes home
+  const duplicateNb = async () => { await flush(); const r = await api('nb.duplicate', { id: N.id, lang: getLang() }); S.notebooks?.unshift(r.notebook); go('#/n/' + r.notebook.id); };
+  const trashNb = async () => { await flush(); await api('nb.trash', { ids: [N.id] }); const c = S.notebooks?.find((x) => x.id === N.id); if (c) c.trashed = new Date().toISOString(); toast(t('trashed'), 'neutral'); go('#/'); };
+  // as in SavWhiteboard and SavDiagrams: the copy in SavDrive first; the sheets, the notebook, the view; the bars and the keys;
+  // Move to the trash last
   const moreList = () => [
+    // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
+    ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
     ['file-plus', t('add_sheet_after'), () => addSheet(cur + 1)], ['copy-plus', t('sheet_dup'), () => dupSheet(sheets[cur])],
     mobile() ? ['notebook', t('sheet_paper'), () => paperB.button.click()] : null,
     ['settings', t('nb_settings'), () => notebookSettings()],
@@ -1431,9 +1438,9 @@ export async function notebookScreen(root, id) {
     // (on phones the button Download is not in the bar: its choices are here)
     '-', mobile() ? ['download', t('save_savnot'), () => exp(saveSavnot)] : null, mobile() ? ['printer', t('save_pdf'), () => exp(printNotebook)] : null, mobile() ? ['image', t('save_png'), () => exp(savePng, cur)] : null,
     ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
+    guest ? null : '-', guest ? null : ['copy-plus', t('duplicate'), () => duplicateNb().catch(fail)],
     '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
-    // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
-    ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? ['-', ['cloud-upload', d.label, d.run]] : []; })()),
+    ...(guest ? [] : ['-', ['trash', t('to_trash'), () => trashNb().catch(fail), { danger: true }]]),
   ];
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
 
@@ -1446,7 +1453,8 @@ export async function notebookScreen(root, id) {
   const backB = iconBtn('arrow-left', t('back_home'), () => go('#/'), { kbd: '' }), brandA = h('a.wbrand.mhide', { href: '#/', title: 'SavNotebooks' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), titleEl = h('div.wtitle', titleIn), accountEl = h('span.mhide', userMenu());
   const T2 = { undo: undoB, redo: redoB, paper: h('span.mhide', paperPop), download: h('span.mhide', downloadB) };
   const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['paper', 'notebook', t('sheet_paper')], ['download', 'download', t('download_as')]];
-  const TITLE_DEF = ['~', 'undo', 'redo', '|', 'paper', 'download'];
+  // undo and redo beside «Saved», as in SavWhiteboard and SavDiagrams
+  const TITLE_DEF = ['undo', 'redo', '~', 'paper', 'download'];
   const top = h('header.wtop');
   backB.classList.add('mback');
   const layoutTitle = () => put(top, backB, brandA, sideB, titleEl, status, barList('title', TITLE_DEF, TITLE_ITEMS).map((k) => barEl(k, T2)), moreB, h('span.tsep.mhide'), accountEl);
@@ -1460,7 +1468,8 @@ export async function notebookScreen(root, id) {
   }
   // a right click (a long press) on a bar or on one of its buttons: «Customise…», the window of the bars on that bar
   BARS?.attach?.({ title: top, tools, format: docbar }, barsDialog);
-  const zoom = h('div.zoom', pageLabel, h('span.tsep.mhide'), h('span.zbtns', iconBtn('zoom-out', t('zoom_out'), () => setZ(z / 1.2), { place: 'top', kbd: '-' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => setZ(z * 1.2), { place: 'top', kbd: '+' })), iconBtn('scan', t('zoom_fit'), () => fit(), { place: 'top', kbd: 'Shift+1' }));
+  // fit, −, the zoom, + in the order of SavWhiteboard and SavDiagrams
+  const zoom = h('div.zoom', pageLabel, h('span.tsep.mhide'), iconBtn('scan', t('zoom_fit'), () => fit(), { place: 'top', kbd: 'Shift+1' }), h('span.zbtns', iconBtn('zoom-out', t('zoom_out'), () => setZ(z / 1.2), { place: 'top', kbd: '-' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => setZ(z * 1.2), { place: 'top', kbd: '+' })));
   const dock = h('div.dock', props, h('div.dockrow', modeSel, tools, docbar));
   wrap.append(top, side, dock, zoom, h('div.sidescrim', { onclick: () => toggleSide(false) }));
   put(root, wrap);

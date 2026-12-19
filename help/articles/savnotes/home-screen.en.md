@@ -18,11 +18,11 @@ The home shows all your notebooks as covers on a shelf.
 
 Next to the title you find:
 
-[[bar:icon:arrow-up-down,view-list,icon:history,open-file]]
+[[bar:icon:history,icon:arrow-up-down,view-list,open-file]]
 
+- [[icon:history|Recent actions]]: the last actions done in the home, to undo (see [Undo recent actions](help:savoffice/undo-recent));
 - the order: **Last changed**, **Last opened** or **By title**;
 - [[view-list]] **Show as a list** / [[view-grid]] **Show as covers**;
-- [[icon:history|Recent actions]]: the last actions done in the home, to undo (see [Undo recent actions](help:savoffice/undo-recent));
 - [[open-file]]: opens a `.savnot` notebook (see [Download, print and open notebooks](help:savnotes/download-print)).
 
 The order and the view stay saved in your account.
@@ -51,7 +51,8 @@ Press a notebook to open it. The button [[more]] next to its title (or the right
 - [[rename]]
 - [[icon:tag|Tags]]: see [Use tags](help:savnotes/tags)
 - [[icon:copy-plus|Duplicate]]: a copy of the notebook
-- [[icon:download|SavNotebooks file (.savnot)]]: downloads the notebook
+- [[star]] **Star** / **Unstar**
+- [[icon:download|Download]]: the notebook as a `.savnot` file
 - [[icon:trash|Move to the trash]]
 
 ![The menu of a notebook](img:savnotes/home-card-menu "The ⋮ menu of a notebook in the home")

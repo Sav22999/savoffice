@@ -20,7 +20,7 @@ From left to right:
 - [[icon:panel-left|Show or hide the sheets]]: the panel of the sheets on the left.
 - The **title**: tap it to change it, then press [[key:Enter]].
 - The **saving status**: [[synced]], **Saving…** or **Offline** (see [Saving and undo](help:savnotes/saving-and-undo)).
-- [[undo]] and [[redo]].
+- [[undo]] and [[redo]], next to the status.
 - [[icon:notebook|Paper]]: the paper of the sheet in front (see [Change the paper](help:savnotes/paper)).
 - [[download]]: `.savnot` file, print or PDF, picture of the sheet (see [Download, print and open](help:savnotes/download-print)).
 - [[more]] **More**: the menu below.
@@ -30,13 +30,15 @@ Which buttons sit in the bar is up to you: see [Customise the bars](help:savnote
 
 ## The ⋮ More menu
 
+- **Save a copy in SavDrive**
 - [[icon:file-plus|New sheet after this]] and [[icon:copy-plus|Duplicate the sheet]]
 - [[icon:settings|Notebook settings]]: cover, size, typeface (see [Notebook settings](help:savnotes/notebook-settings))
 - [[icon:tag|Tags]]
 - [[fit]] and [[fullscreen]]
+- [[icon:copy-plus|Duplicate]]: a copy of the whole notebook, which opens
 - [[icon:settings-2|Customise the bars]]
 - [[shortcuts]]
-- **Save a copy in SavDrive**
+- [[icon:trash|Move to the trash]]: the notebook goes to the trash and you are back in the home
 
 ![The More menu](img:savnotes/more-menu "The ⋮ More menu of an open notebook")
 
@@ -52,7 +54,7 @@ The panel **Sheets** shows a small picture of each sheet with its number: press 
 
 ## The zoom
 
-At the top right: the number of the sheet in front (for example **1 / 2**), [[zoom-out]], the percentage (press it to go back to 100%), [[zoom-in]] and [[fit]]. See [View, zoom and scrolling](help:savnotes/view-and-zoom).
+At the top right: the number of the sheet in front (for example **1 / 2**), [[fit]], [[zoom-out]], the percentage (press it to go back to 100%) and [[zoom-in]]. See [View, zoom and scrolling](help:savnotes/view-and-zoom).
 
 ## The right click
 

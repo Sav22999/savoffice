@@ -1,7 +1,12 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.24';
+export const VERSION = '1.3.25';
 
 export const CHANGES = [
+  {
+    v: '1.3.25', date: '2026-12-19', items: [
+      ['Home and notebook in line with the suite: Recent actions first, whole card titles and template names, Duplicate and Move to the trash in ⋮, undo and redo beside Saved, all cover colours in New', 'Home e quaderno come nel resto della suite: Azioni recenti per prime, titoli e nomi dei modelli interi, Duplica e Sposta nel cestino nel ⋮, annulla e ripeti accanto a Salvato, tutti i colori della copertina in Nuovo'],
+    ],
+  },
   {
     v: '1.3.24', date: '2026-12-19', items: [
       ['The arrow before the logo is gone: the logo takes you home (on phones the arrow stays, where the logo is hidden)', 'Niente più freccia prima del logo: ci porta il logo (sui telefoni la freccia resta, dove il logo non c\'è)'],

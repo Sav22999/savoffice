@@ -18,11 +18,11 @@ La home mostra tutti i tuoi quaderni come copertine su uno scaffale.
 
 Accanto al titolo trovi:
 
-[[bar:icon:arrow-up-down,view-list,icon:history,open-file]]
+[[bar:icon:history,icon:arrow-up-down,view-list,open-file]]
 
+- [[icon:history|Azioni recenti]]: le ultime azioni fatte nella home, da annullare (vedi [Annullare le azioni recenti](help:savoffice/undo-recent));
 - l’ordine: **Ultima modifica**, **Ultima apertura** o **Per titolo**;
 - [[view-list]] **Mostra come elenco** / [[view-grid]] **Mostra come copertine**;
-- [[icon:history|Azioni recenti]]: le ultime azioni fatte nella home, da annullare (vedi [Annullare le azioni recenti](help:savoffice/undo-recent));
 - [[open-file]]: apre un quaderno `.savnot` (vedi [Scaricare, stampare e aprire i quaderni](help:savnotes/download-print)).
 
 L’ordine e la vista restano salvati nel tuo account.
@@ -51,7 +51,8 @@ Premi un quaderno per aprirlo. Il pulsante [[more]] accanto al titolo (o il clic
 - [[rename]]
 - [[icon:tag|Tag]]: vedi [Usare i tag](help:savnotes/tags)
 - [[icon:copy-plus|Duplica]]: una copia del quaderno
-- [[icon:download|File SavNotebooks (.savnot)]]: scarica il quaderno
+- [[star]] **Aggiungi ai preferiti** / **Togli dai preferiti**
+- [[icon:download|Scarica]]: il quaderno come file `.savnot`
 - [[to-trash]]
 
 ![Il menu di un quaderno](img:savnotes/home-card-menu "Il menu ⋮ di un quaderno nella home")

@@ -20,7 +20,7 @@ Da sinistra a destra:
 - [[icon:panel-left|Mostra o nascondi i fogli]]: il pannello dei fogli a sinistra.
 - Il **titolo**: toccalo per cambiarlo, poi premi [[key:Enter]].
 - Lo **stato del salvataggio**: [[synced]], **Salvataggio…** o **Senza connessione** (vedi [Salvataggio e annullare](help:savnotes/saving-and-undo)).
-- [[undo]] e [[redo]].
+- [[undo]] e [[redo]], accanto allo stato.
 - [[icon:notebook|Carta]]: la carta del foglio davanti (vedi [Cambiare la carta](help:savnotes/paper)).
 - [[download]]: file `.savnot`, stampa o PDF, immagine del foglio (vedi [Scaricare, stampare e aprire](help:savnotes/download-print)).
 - [[more]] **Altro**: il menu qui sotto.
@@ -30,13 +30,15 @@ Quali pulsanti stanno nella barra lo scegli tu: vedi [Personalizzare le barre](h
 
 ## Il menu ⋮ Altro
 
+- **Salva una copia in SavDrive**
 - [[icon:file-plus|Nuovo foglio dopo questo]] e [[icon:copy-plus|Duplica il foglio]]
 - [[icon:settings|Impostazioni del quaderno]]: copertina, formato, carattere (vedi [Impostazioni del quaderno](help:savnotes/notebook-settings))
 - [[icon:tag|Tag]]
 - [[fit]] e [[fullscreen]]
+- [[icon:copy-plus|Duplica]]: una copia di tutto il quaderno, che si apre
 - [[icon:settings-2|Personalizza le barre]]
 - [[shortcuts]]
-- **Salva una copia in SavDrive**
+- [[icon:trash|Sposta nel cestino]]: il quaderno va nel cestino e torni alla home
 
 ![Il menu Altro](img:savnotes/more-menu "Il menu ⋮ Altro del quaderno aperto")
 
@@ -52,7 +54,7 @@ Il pannello **Fogli** mostra una miniatura di ogni foglio con il suo numero: pre
 
 ## Lo zoom
 
-In alto a destra: il numero del foglio davanti (per esempio **1 / 2**), [[zoom-out]], la percentuale (premila per tornare al 100%), [[zoom-in]] e [[fit]]. Vedi [Vista, zoom e scorrimento](help:savnotes/view-and-zoom).
+In alto a destra: il numero del foglio davanti (per esempio **1 / 2**), [[fit]], [[zoom-out]], la percentuale (premila per tornare al 100%) e [[zoom-in]]. Vedi [Vista, zoom e scorrimento](help:savnotes/view-and-zoom).
 
 ## Il clic destro
 
