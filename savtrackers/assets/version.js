@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '0.1.11';
+export const VERSION = '0.1.12';
 
 export const CHANGES = [
+  {
+    v: '0.1.12', date: '2026-12-19', items: [
+      ['The shared media file is kept for offline use', 'Il file condiviso dei media è tenuto per l\'uso offline'],
+    ],
+  },
   {
     v: '0.1.11', date: '2026-12-19', items: [
       ['Countries and towns in Italian in the Italian app: on the map, in the statistics and when you look for a place (Milano, Roma, Monaco di Baviera…)', 'Paesi e città in italiano nell’app in italiano: sulla mappa, nelle statistiche e quando cerchi un luogo (Milano, Roma, Monaco di Baviera…)'],
