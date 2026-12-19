@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.21';
+export const VERSION = '1.4.22';
 
 export const CHANGES = [
+  {
+    v: '1.4.22', date: '2026-12-19', items: [
+      ['The exchange rate of an expense in another currency is written with a comma in Italian', 'Il cambio di una spesa in un’altra valuta si scrive con la virgola in italiano'],
+    ],
+  },
   {
     v: '1.4.21', date: '2026-12-19', items: [
       ['«Save a copy in SavDrive» in the ⋮ menu of a group and in ⌘J: the group goes into SavDrive as a .savspl file', '«Salva una copia in SavDrive» nel menu ⋮ di un gruppo e in ⌘J: il gruppo va in SavDrive come file .savspl'],

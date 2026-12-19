@@ -4,7 +4,7 @@
  * exact amounts or a table of thousandths). The parts are shown as they will be saved; the server checks them again.
  */
 import { btn, dialog, face, fail, h, icon, put, select, segmented, toast } from './ui.js';
-import { t, when } from './i18n.js';
+import { getLang, t, when } from './i18n.js';
 import { S, api, canWrite, groupCall, meId, memberName, photoUrl, uploadPhoto } from './store.js';
 import { CATS, catName, curOptions, dec, isSum, money, parseAmount, previewSplit, toInput } from './money.js';
 import { longDay, todayKey } from './time.js';
@@ -45,7 +45,9 @@ export function expenseDialog(e, preset = {}) {
   const title = h('sav-input', { label: t('what'), value: e?.title || '', maxlength: 120, autofocus: !e });
   const amount = h('sav-input', { label: t('amount'), value: e ? toInput(e.amount, e.currency) : '', inputmode: 'decimal', autocomplete: 'off', class: 'eamount', help: ' ' });
   const curSel = select(t('currency'), curOptions(), st.cur, (v) => { st.cur = v || g.currency; askRate(); paint(); }, { searchable: true, class: 'ecur' });
-  const rate = h('sav-input', { value: String(st.rate), inputmode: 'decimal', size: 'sm', class: 'erate', 'aria-label': t('rate') });
+  // the rate as it is written in the language of the page (a comma in Italian); the field reads both
+  const rateText = (v) => { const x = String(+(+v).toFixed(6)); return getLang() === 'it' ? x.replace('.', ',') : x; };
+  const rate = h('sav-input', { value: rateText(st.rate), inputmode: 'decimal', size: 'sm', class: 'erate', 'aria-label': t('rate') });
   const rateNote = h('small.muted');
   const rateRow = h('div.raterow', h('span.rl'), rate, h('span.rr'), btn(t('rate_ecb'), { size: 'sm', appearance: 'ghost', icon: 'refresh', onclick: () => askRate(true) }), rateNote);
   const day = h('sav-date-picker', { 'sheet-on-mobile': true, label: t('day'), value: e?.day || preset.day || todayKey(), size: 'md' });
@@ -64,7 +66,7 @@ export function expenseDialog(e, preset = {}) {
     if (!force && e && e.currency === st.cur) return;
     try {
       const r = await api('splits.rate', undefined, { from: st.cur, to: g.currency, ...(d.src.code ? { code: d.src.code } : {}) });
-      if (r.rate) { st.rate = r.rate.rate; rate.value = String(+r.rate.rate.toFixed(6)); rateNote.textContent = t('rate_from', { d: r.rate.day ? longDay(r.rate.day) : '' }); } else rateNote.textContent = t('rate_none');
+      if (r.rate) { st.rate = r.rate.rate; rate.value = rateText(r.rate.rate); rateNote.textContent = t('rate_from', { d: r.rate.day ? longDay(r.rate.day) : '' }); } else rateNote.textContent = t('rate_none');
       paintSums();
     } catch (x) { rateNote.textContent = t('rate_none'); }
   }
