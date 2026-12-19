@@ -14,6 +14,8 @@ La rubrica è una sola per tutto SavOffice: con lo stesso account, le altre app 
 - Dalla scheda di un contatto, [[icon:square-pen|Scrivi con SavMail]] apre un nuovo messaggio già indirizzato.
 - Il giorno di un compleanno, **Fai gli auguri** apre SavMail con l’oggetto già scritto (vedi [Compleanni](help:savcontacts/birthdays)).
 
+![La scheda di un contatto](img:savcontacts/contact-card "La scheda di un contatto, con Scrivi con SavMail accanto a Email e Chiama")
+
 ## SavCalendar
 
 I compleanni dei tuoi contatti compaiono in SavCalendar come un calendario a parte, **Compleanni dei contatti**, ogni anno e con gli anni che compiono. Per cambiare una data, modifica il contatto in SavContacts.

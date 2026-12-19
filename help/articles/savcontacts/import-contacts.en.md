@@ -23,6 +23,8 @@ The file can be at most 8 MB.
 2. In SavContacts press [[new]] and choose **Import a file**.
 3. Choose the file.
 
+![The New menu](img:savcontacts/new-menu "The New menu, with Import a file")
+
 At the bottom you see how many contacts were **added** and how many **updated**; those without a name or any details are **left out**.
 
 You can also:

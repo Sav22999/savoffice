@@ -14,6 +14,8 @@ There is one address book for the whole of SavOffice: with the same account, the
 - From a contact’s card, [[icon:square-pen|Write with SavMail]] opens a new message already addressed.
 - On someone’s birthday, **Send your wishes** opens SavMail with the subject already written (see [Birthdays](help:savcontacts/birthdays)).
 
+![The card of a contact](img:savcontacts/contact-card "The card of a contact, with Write with SavMail next to Email and Call")
+
 ## SavCalendar
 
 Your contacts’ birthdays show in SavCalendar as a calendar of their own, **Birthdays of the contacts**, every year and with the age they turn. To change a date, edit the contact in SavContacts.

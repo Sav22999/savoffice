@@ -12,6 +12,8 @@ keywords: search, find, sort, order, first name, last name, alphabetical
 2. Type a few letters: the list narrows as you type and the title becomes **Results for “…”**.
 3. Press a contact, or [[key:Enter]] to open the first one found.
 
+![The results of a search](img:savcontacts/search-results "Results for “studio”: contacts found by their company too")
+
 To go back to all contacts press [[key:Esc]] or the [[icon:x|×]] in the box.
 
 The search looks everywhere: name, nickname, company, role, department, notes, emails, phones (also written without spaces), addresses, websites, the names of the groups and the relationship (“mum” finds the person you marked as your mother). It ignores capitals and accents: “lucre” finds “Lucrèzia”. With several words, it finds the contacts that hold them all.

@@ -14,3 +14,6 @@
 - device-password: The password of the device: The password, shown only once, with the server, the user name and Try the connection (asked by sync-setup)
 - trash: The Trash: The Trash with the deleted contacts and the Empty the trash button (asked by trash)
 - settings: SavContacts settings: Settings › Contacts: sort by, names shown as, birthday today, birthdays coming (asked by settings)
+- new-menu: The New menu: The New menu open over the contacts, with New contact, New group and Import a file; press New (asked by import-contacts)
+- search-results: The results of a search: The list after typing studio in Search the contacts, with three contacts found by their company; type in the search box (asked by search-sort)
+- contact-card: The card of a contact: The card of a contact with Email, Write with SavMail and Call, the email, the phone and the birthday; press a contact (asked by other-apps)

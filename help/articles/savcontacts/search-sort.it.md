@@ -12,6 +12,8 @@ keywords: cercare, trovare, ricerca, ordinare, nome, cognome, ordine alfabetico
 2. Scrivi qualche lettera: l’elenco si restringe mentre scrivi e il titolo diventa **Risultati per «…»**.
 3. Premi un contatto, oppure [[key:Enter]] per aprire il primo trovato.
 
+![I risultati di una ricerca](img:savcontacts/search-results "Risultati per «studio»: i contatti trovati anche per azienda")
+
 Per tornare a tutti i contatti premi [[key:Esc]] o la [[icon:x|×]] nella casella.
 
 La ricerca guarda dappertutto: nome, soprannome, azienda, ruolo, reparto, note, email, telefoni (anche scritti senza spazi), indirizzi, siti, i nomi dei gruppi e la relazione (“mamma” trova chi hai segnato come madre). Non tiene conto di maiuscole e accenti: “lucre” trova “Lucrèzia”. Con più parole, trova i contatti che le contengono tutte.
