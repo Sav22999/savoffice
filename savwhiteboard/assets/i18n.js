@@ -159,7 +159,7 @@ const T = {
   // home
   new_board: ['New board', 'Nuova lavagna'], my_boards: ['My boards', 'Le mie lavagne'], search_boards: ['Search boards', 'Cerca lavagne'], trash: ['Trash', 'Cestino'], recent: ['Recent', 'Recenti'],
   starred: ['Starred', 'Preferiti'], star: ['Star', 'Aggiungi ai preferiti'], unstar: ['Unstar', 'Togli dai preferiti'], empty_starred: ['Nothing starred yet', 'Ancora nessun preferito'], empty_starred_t: ['Press the star of a board to find it here.', 'Premi la stella di una lavagna per ritrovarla qui.'],
-  empty_recent: ['Nothing opened yet', 'Ancora nulla di aperto'], empty_recent_t: ['The boards you open, yours and the ones shared with you, are found here, the latest first.', 'Le lavagne che apri, tue e condivise con te, si ritrovano qui, dalla più recente.'],
+  empty_recent: ['Nothing opened yet', 'Ancora niente aperto'], empty_recent_t: ['The boards you open, yours and the ones shared with you, are found here, the latest first.', 'Le lavagne che apri, tue e condivise con te, si ritrovano qui, dalla più recente.'],
   tools: ['Tools', 'Strumenti'], new_l: ['New', 'Nuova'], all_templates: ['All templates', 'Tutti i modelli'], paper_l: ['Paper', 'Carta'],
   start_with: ['Start a board', 'Inizia una lavagna'], open_file: ['Open a file', 'Apri un file'], opened_file: ['Board opened from the file', 'Lavagna aperta dal file'],
   none_yet: ['No boards yet', 'Ancora nessuna lavagna'], none_yet_t: ['Pick a paper above and start writing.', 'Scegli una carta qui sopra e inizia a scrivere.'],

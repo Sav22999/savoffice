@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.24';
+export const VERSION = '1.3.25';
 
 export const CHANGES = [
+  {
+    v: '1.3.25', date: '2026-12-19', items: [
+      ['Buttons and messages use the same words as the rest of SavOffice', 'Pulsanti e messaggi usano le stesse parole del resto di SavOffice («Ancora niente aperto»…)'],
+    ],
+  },
   {
     v: '1.3.24', date: '2026-12-19', items: [
       ['The file icon of the first page shows again; boards inserted in other apps show their pen icon there too; Delete a picture uses the same bin icon as the rest of SavOffice; the shared levels file is kept for offline use', 'Torna a vedersi l\'icona dei file nella prima pagina; le lavagne inserite nelle altre app mostrano anche lì la loro icona della penna; Elimina di un\'immagine usa lo stesso cestino del resto di SavOffice; il file condiviso dei livelli è tenuto per l\'uso offline'],
