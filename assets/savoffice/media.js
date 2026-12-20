@@ -229,8 +229,8 @@ export function mediaDialog(o = {}) {
   // a tab is filled the first time it is seen: most of them ask the server, or another app of the suite, for a list
   // a guest (SavOffice.guest): the tabs that read the account (SavDrive and the other apps) say why they need one
   const guest = !!SO?.guest?.on?.();
-  const acct = (name) => el('div', { class: 'so-media-tab' }, el('sav-empty-state', { heading: tx('acct'), description: tx('acct_t'), icon: 'so-m-drive' },
-    el('sav-button', { slot: 'actions', size: 'sm', appearance: 'outline', variant: 'neutral', onclick: () => { close(); SO.guest.need(name); } }, tx('acct_btn'))));
+  const acct = (name) => el('div', { class: 'so-media-tab' }, el('sav-empty-state', { heading: tx('acct'), text: tx('acct_t'), icon: 'so-m-drive' },
+    el('sav-button', { size: 'sm', appearance: 'outline', variant: 'neutral', onclick: () => { close(); SO.guest.need(name); } }, tx('acct_btn'))));
   const lazy = (make, name) => {
     if (guest) return acct(name);
     const box = el('div', { class: 'so-media-tab' }, el('sav-spinner'));
