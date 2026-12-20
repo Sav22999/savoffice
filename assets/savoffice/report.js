@@ -58,7 +58,16 @@ const el = (tag, attrs = {}, ...kids) => {
   n.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
   return n;
 };
+// the two icons of reporting and of suspended content, drawn here (Lucide): an app whose rules keep out the icons of
+// savcomponents.com has them too. Registered when this module loads, only where the app has not got them already.
+const ICONS = {
+  flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+};
+function icons() { for (const [k, v] of Object.entries(ICONS)) if (!window.Sav?.icons?.[k]) window.Sav?.registerIcon?.(k, v); }
+icons();
 function setup() {
+  icons();
   if (document.getElementById('so-rep-css')) return;
   document.head.append(Object.assign(document.createElement('style'), { id: 'so-rep-css', textContent: CSS }));
 }

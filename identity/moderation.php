@@ -263,7 +263,8 @@ function mod_route(string $r, array $o): void
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     if ($r === 'report.add') {
         if ($method !== 'POST') fail('method_not_allowed', 405);
-        if (too_many_attempts('report', 5, 60)) fail('rate_limited', 429);
+        // the attempts are counted by address for the whole suite (the apps of SavSchedules share the table): 10 an hour
+        if (too_many_attempts('report', 10, 60)) fail('rate_limited', 429);
         $u = current_user();
         if ($u && $u['status'] !== 'active') $u = null;
         if ($u) require_csrf($u);

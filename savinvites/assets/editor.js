@@ -4,6 +4,7 @@
  * works (inv.save, only the parts that changed). Its guests, things to bring and board are the other tab (guests.js).
  * A draft is seen only by its hosts: "Publish" gives it its link.
  */
+import '../../assets/savoffice/report.js'; // the icon of a suspended item (ban), where the icons of savcomponents.com are kept out
 import { btn, colorPop, confirm, copyText, dialog, dropBtn, fail, field, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { t } from './i18n.js';

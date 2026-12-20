@@ -4,6 +4,7 @@
  * question to add (Elements) and the look (colour, font, background, picture on top) are panels of the rail on the right,
  * as in SavDocuments; on narrow screens the look is a dialog.
  */
+import '../../assets/savoffice/report.js'; // the icon of a suspended item (ban), where the icons of savcomponents.com are kept out
 import { btn, colorPop, copyText, dialog, drop, dropBtn, empty, fail, h, icon, iconBtn, mobile, put, sec, segmented, select, tile, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { getLang, t } from './i18n.js';
