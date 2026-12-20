@@ -2,8 +2,8 @@
    the SavComponents tokens with its own primary: the raspberry of SavTrackers. --tc is the colour of the tracker on screen,
    --c the colour of a thing drawn (a tracker card, a choice, a place). */
 :root, .sav-theme-light { --sav-color-primary: #a828a0; --sav-color-on-primary: #fff; --sav-color-bg: #faf4fa; --sav-color-surface: #fff; --sav-color-surface-2: #f3e3f3; --sav-color-text: #2a0d28; --sav-color-text-muted: #7a5577; --sav-color-border: #efd9ee; --sav-indicator-l: .55; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --c: #a828a0; --tc: #a828a0; --sun: #ffd166; --sun-ink: #5b3f00; --grid: #f2e2f2; --tint: 9%; --line2: #a828a0; }
-.sav-theme-dark { --sav-color-primary: #f08aea; --sav-color-on-primary: #3b0737; --sav-color-bg: #170d16; --sav-color-surface: #211320; --sav-color-surface-2: #2c1a2b; --sav-color-text: #f7e6f6; --sav-color-text-muted: #c09abe; --sav-color-border: #3e263d; --sav-color-input-bg: #1b101a; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #312133; --tint: 20%; --line2: #f08aea; }
-@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #f08aea; --sav-color-on-primary: #3b0737; --sav-color-bg: #170d16; --sav-color-surface: #211320; --sav-color-surface-2: #2c1a2b; --sav-color-text: #f7e6f6; --sav-color-text-muted: #c09abe; --sav-color-border: #3e263d; --sav-color-input-bg: #1b101a; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #312133; --tint: 20%; --line2: #f08aea; } }
+.sav-theme-dark { --sav-indicator-l: 1; --sav-color-primary: #f08aea; --sav-color-on-primary: #3b0737; --sav-color-bg: #170d16; --sav-color-surface: #211320; --sav-color-surface-2: #2c1a2b; --sav-color-text: #f7e6f6; --sav-color-text-muted: #c09abe; --sav-color-border: #3e263d; --sav-color-input-bg: #1b101a; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #312133; --tint: 20%; --line2: #f08aea; }
+@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-indicator-l: 1; --sav-color-primary: #f08aea; --sav-color-on-primary: #3b0737; --sav-color-bg: #170d16; --sav-color-surface: #211320; --sav-color-surface-2: #2c1a2b; --sav-color-text: #f7e6f6; --sav-color-text-muted: #c09abe; --sav-color-border: #3e263d; --sav-color-input-bg: #1b101a; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #312133; --tint: 20%; --line2: #f08aea; } }
 
 *, ::before, ::after { box-sizing: border-box; }
 html { height: 100%; -webkit-text-size-adjust: 100%; }
@@ -448,3 +448,9 @@ body.cooking { overflow: hidden; }
 @media (max-width: 640px) { .fmt { flex-wrap: wrap; padding: .25rem .4rem .45rem; row-gap: .35rem; } .fmt > i.sep { display: none; } .fmt > .evsel { order: 1; } .fmt > .spacer { order: 2; } .fmt > .efilt { order: 3; } .fmt > .enew { order: 4; } .fmt > .eq { order: 5; flex: 1 1 10rem; } .fmt .esort { order: 6; width: 8.5rem; } }
 /* every star has one colour, the yellow of the stars in the lists: the star buttons too (in the bar and on the cards), as in SavMail */
 sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; }
+/* coloured icons (a colour of their own in --c): 3:1 on the page in both themes, whatever the colour */
+@supports (color: oklch(from red l c h)) {
+    :is(.qt .qpic, .pret sav-icon) { color: oklch(from var(--c, var(--sav-color-primary)) min(l, 0.58) c h); }
+    .sav-theme-dark :is(.qt .qpic, .pret sav-icon) { color: oklch(from var(--c, var(--sav-color-primary)) max(l, 0.72) c h); }
+    @media (prefers-color-scheme: dark) { .sav-theme-auto :is(.qt .qpic, .pret sav-icon) { color: oklch(from var(--c, var(--sav-color-primary)) max(l, 0.72) c h); } }
+}

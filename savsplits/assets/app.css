@@ -2,8 +2,8 @@
    the SavComponents tokens with its own primary: the green of SavSplits, and the yellow of the suite. --c is the colour of
    a group on screen; --pos and --neg are what someone gets back and owes. */
 :root, .sav-theme-light { --sav-color-primary: #377d00; --sav-color-on-primary: #fff; --sav-color-bg: #f3f8f2; --sav-color-surface: #fff; --sav-color-surface-2: #e4f1e1; --sav-color-text: #102608; --sav-color-text-muted: #56714e; --sav-color-border: #d6e8d2; --sav-indicator-l: .55; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --c: #377d00; --sun: #ffd166; --sun-ink: #5b3f00; --grid: #e3f0e0; --pos: #288000; --pos-bg: #dcf4db; --neg: #c0362c; --neg-bg: #fde4e1; --tint: 9%; }
-.sav-theme-dark { --sav-color-primary: #74d857; --sav-color-on-primary: #092600; --sav-color-bg: #0f170e; --sav-color-surface: #162113; --sav-color-surface-2: #1e2c1b; --sav-color-text: #e6f5e2; --sav-color-text-muted: #9dbb95; --sav-color-border: #2b3e26; --sav-color-input-bg: #121c10; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #243720; --pos: #61d955; --pos-bg: #123116; --neg: #ff8a7f; --neg-bg: #3a1714; --tint: 20%; }
-@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #74d857; --sav-color-on-primary: #092600; --sav-color-bg: #0f170e; --sav-color-surface: #162113; --sav-color-surface-2: #1e2c1b; --sav-color-text: #e6f5e2; --sav-color-text-muted: #9dbb95; --sav-color-border: #2b3e26; --sav-color-input-bg: #121c10; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #243720; --pos: #61d955; --pos-bg: #123116; --neg: #ff8a7f; --neg-bg: #3a1714; --tint: 20%; } }
+.sav-theme-dark { --sav-indicator-l: 1; --sav-color-primary: #74d857; --sav-color-on-primary: #092600; --sav-color-bg: #0f170e; --sav-color-surface: #162113; --sav-color-surface-2: #1e2c1b; --sav-color-text: #e6f5e2; --sav-color-text-muted: #9dbb95; --sav-color-border: #2b3e26; --sav-color-input-bg: #121c10; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #243720; --pos: #61d955; --pos-bg: #123116; --neg: #ff8a7f; --neg-bg: #3a1714; --tint: 20%; }
+@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-indicator-l: 1; --sav-color-primary: #74d857; --sav-color-on-primary: #092600; --sav-color-bg: #0f170e; --sav-color-surface: #162113; --sav-color-surface-2: #1e2c1b; --sav-color-text: #e6f5e2; --sav-color-text-muted: #9dbb95; --sav-color-border: #2b3e26; --sav-color-input-bg: #121c10; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #243720; --pos: #61d955; --pos-bg: #123116; --neg: #ff8a7f; --neg-bg: #3a1714; --tint: 20%; } }
 
 *, ::before, ::after { box-sizing: border-box; }
 html { height: 100%; -webkit-text-size-adjust: 100%; }
@@ -310,3 +310,9 @@ sav-stat.pos::part(value) { color: var(--pos); } sav-stat.neg::part(value) { col
 .chhead { display: flex; align-items: center; gap: .6rem; } .chhead .grow { flex: 1; } .chhead time { color: var(--sav-color-text-muted); font-size: .85rem; }
 .vnow { color: var(--sav-color-primary); font-weight: 600; }
 .vcard ul { margin: .75rem 0 0; padding-left: 1.2rem; display: grid; gap: .4rem; } .vcard li { line-height: 1.45; }
+/* coloured icons (a colour of their own in --c): 3:1 on the page in both themes, whatever the colour */
+@supports (color: oklch(from red l c h)) {
+    :is(.qt .qpic, .pret sav-icon) { color: oklch(from var(--c, var(--sav-color-primary)) min(l, 0.58) c h); }
+    .sav-theme-dark :is(.qt .qpic, .pret sav-icon) { color: oklch(from var(--c, var(--sav-color-primary)) max(l, 0.72) c h); }
+    @media (prefers-color-scheme: dark) { .sav-theme-auto :is(.qt .qpic, .pret sav-icon) { color: oklch(from var(--c, var(--sav-color-primary)) max(l, 0.72) c h); } }
+}

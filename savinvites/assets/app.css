@@ -3,8 +3,8 @@
    invitation has its own look (chosen by its hosts): --ic (accent), --ibg (background), --iink (text), --ifont, --ipat
    (the pattern of the background), set by themes.js applyLook(). */
 :root, .sav-theme-light { --sav-color-primary: #b4566a; --sav-color-on-primary: #fff; --sav-color-bg: #fbf4f2; --sav-color-surface: #fff; --sav-color-surface-2: #f6e7e6; --sav-color-text: #3a1d26; --sav-color-text-muted: #7a5560; --sav-color-border: #f0dcdc; --sav-indicator-l: .55; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --c: #b4566a; --fc-dark: 0; --sun: #ffd166; --sun-ink: #5b3f00; --grid: #f5e6e6; --grid-2: #fdf9f8; --ok: #138a52; --ok-bg: #dcf4e7; --mid: #a66400; --mid-bg: #fff0cc; --no: #b42335; --tint: 9%; }
-.sav-theme-dark { --sav-color-primary: #eda3b2; --sav-color-on-primary: #3a0f1b; --sav-color-bg: #181012; --sav-color-surface: #22171a; --sav-color-surface-2: #2e2023; --sav-color-text: #f6e9ec; --sav-color-text-muted: #c3a6ad; --sav-color-border: #3e2c31; --sav-color-input-bg: #1c1315; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #3a2b2f; --grid-2: #1c1315; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; }
-@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #eda3b2; --sav-color-on-primary: #3a0f1b; --sav-color-bg: #181012; --sav-color-surface: #22171a; --sav-color-surface-2: #2e2023; --sav-color-text: #f6e9ec; --sav-color-text-muted: #c3a6ad; --sav-color-border: #3e2c31; --sav-color-input-bg: #1c1315; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #3a2b2f; --grid-2: #1c1315; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; } }
+.sav-theme-dark { --sav-indicator-l: 1; --sav-color-primary: #eda3b2; --sav-color-on-primary: #3a0f1b; --sav-color-bg: #181012; --sav-color-surface: #22171a; --sav-color-surface-2: #2e2023; --sav-color-text: #f6e9ec; --sav-color-text-muted: #c3a6ad; --sav-color-border: #3e2c31; --sav-color-input-bg: #1c1315; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #3a2b2f; --grid-2: #1c1315; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; }
+@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-indicator-l: 1; --sav-color-primary: #eda3b2; --sav-color-on-primary: #3a0f1b; --sav-color-bg: #181012; --sav-color-surface: #22171a; --sav-color-surface-2: #2e2023; --sav-color-text: #f6e9ec; --sav-color-text-muted: #c3a6ad; --sav-color-border: #3e2c31; --sav-color-input-bg: #1c1315; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #3a2b2f; --grid-2: #1c1315; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; } }
 
 *, ::before, ::after { box-sizing: border-box; }
 html { height: 100%; -webkit-text-size-adjust: 100%; }
@@ -356,7 +356,7 @@ body.inviting { background: var(--sav-color-bg); }
 .umenu { display: flex; align-items: center; gap: .25rem; }
 .orow-c sav-number-input { width: 9.5rem; }
 .iph .spacer { flex: 1; }
-.ndate { display: block; } .ndate a { color: var(--sav-color-primary); }
+.ndate { display: block; } .ndate a { color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint), var(--sav-color-text)); }
 
 /* the look tab: ready styles, fonts, patterns and frames as small pictures */
 .stys { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4rem, 1fr)); gap: .55rem; }
@@ -391,3 +391,6 @@ body.inviting { background: var(--sav-color-bg); }
 .epanel .orow-c:has(> sav-switch) { max-width: none; flex: none; } .epanel .orow-t { min-width: 0; }
 .tact { margin-left: .3rem; } /* Undo in a message */
 
+
+/* the icon of a kind of invitation, on the light paper of its card in both themes: 3:1 whatever its colour */
+@supports (color: oklch(from red l c h)) { .mtile .qpic { color: oklch(from var(--c) min(l, 0.55) c h); } }

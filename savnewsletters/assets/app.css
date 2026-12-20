@@ -58,6 +58,7 @@
 
 @media (prefers-color-scheme: dark) {
     :root, .sav-theme-auto {
+        --sav-indicator-l: 1;
         --sav-color-primary: #f27bb5;
         --sav-color-on-primary: #2a0617;
         --sav-color-bg: #151013;

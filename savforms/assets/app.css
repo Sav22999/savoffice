@@ -2,8 +2,8 @@
    the SavComponents tokens (Soft style) with its own primary: the plum of SavForms, and the yellow of the suite. --fc is the
    colour of a form (chosen by its author): the page of the form, its charts and its controls take it. */
 :root, .sav-theme-light { --sav-color-primary: #86329e; --sav-color-on-primary: #fff; --sav-color-bg: #f8f3fa; --sav-color-surface: #fff; --sav-color-surface-2: #f1e6f5; --sav-color-text: #24132b; --sav-color-text-muted: #6e5a78; --sav-color-border: #e6d8ee; --sav-indicator-l: .55; --sav-font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --c: #86329e; --fc-dark: 0; --sun: #ffd166; --sun-ink: #5b3f00; --grid: #efe5f3; --grid-2: #fbf8fc; --ok: #138a52; --ok-bg: #dcf4e7; --mid: #a66400; --mid-bg: #fff0cc; --no: #b42335; --tint: 9%; }
-.sav-theme-dark { --sav-color-primary: #d99cf0; --sav-color-on-primary: #2a0d35; --sav-color-bg: #151018; --sav-color-surface: #1f1724; --sav-color-surface-2: #2a2030; --sav-color-text: #f1e8f5; --sav-color-text-muted: #b9a6c2; --sav-color-border: #3a2c42; --sav-color-input-bg: #1a131e; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #33283a; --grid-2: #1a131e; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; }
-@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-color-primary: #d99cf0; --sav-color-on-primary: #2a0d35; --sav-color-bg: #151018; --sav-color-surface: #1f1724; --sav-color-surface-2: #2a2030; --sav-color-text: #f1e8f5; --sav-color-text-muted: #b9a6c2; --sav-color-border: #3a2c42; --sav-color-input-bg: #1a131e; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #33283a; --grid-2: #1a131e; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; } }
+.sav-theme-dark { --sav-indicator-l: 1; --sav-color-primary: #d99cf0; --sav-color-on-primary: #2a0d35; --sav-color-bg: #151018; --sav-color-surface: #1f1724; --sav-color-surface-2: #2a2030; --sav-color-text: #f1e8f5; --sav-color-text-muted: #b9a6c2; --sav-color-border: #3a2c42; --sav-color-input-bg: #1a131e; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #33283a; --grid-2: #1a131e; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; }
+@media (prefers-color-scheme: dark) { .sav-theme-auto { --sav-indicator-l: 1; --sav-color-primary: #d99cf0; --sav-color-on-primary: #2a0d35; --sav-color-bg: #151018; --sav-color-surface: #1f1724; --sav-color-surface-2: #2a2030; --sav-color-text: #f1e8f5; --sav-color-text-muted: #b9a6c2; --sav-color-border: #3a2c42; --sav-color-input-bg: #1a131e; --sun: #f5c451; --sun-ink: #2a1d00; --grid: #33283a; --grid-2: #1a131e; --ok: #4fd18f; --ok-bg: #12301f; --mid: #f0b44a; --mid-bg: #33260c; --no: #ff8090; --tint: 20%; } }
 
 *, ::before, ::after { box-sizing: border-box; }
 html { height: 100%; -webkit-text-size-adjust: 100%; }
@@ -350,3 +350,9 @@ body.filling { background: var(--sav-color-bg); }
 /* the trash: Undo in a message, what the trash keeps and for how long */
 .tact { margin-left: .3rem; }
 .tnote { margin: -.4rem 0 1rem; }
+/* coloured icons (a colour of their own in --c): 3:1 on the page in both themes, whatever the colour */
+@supports (color: oklch(from red l c h)) {
+    :is(.mtile .qpic) { color: oklch(from var(--c) min(l, 0.58) c h); }
+    .sav-theme-dark :is(.mtile .qpic) { color: oklch(from var(--c) max(l, 0.72) c h); }
+    @media (prefers-color-scheme: dark) { .sav-theme-auto :is(.mtile .qpic) { color: oklch(from var(--c) max(l, 0.72) c h); } }
+}
