@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.14.0';
+export const VERSION = '1.15.0';
 
 export const CHANGES = [
+  {
+    v: '1.15.0', date: '2026-12-20', items: [
+      ['Settings › Messages › Open the map with: OpenStreetMap, the maps of the device (Apple Maps on Apple devices, the app chosen on Android), Google Maps or Apple Maps', 'Impostazioni › Messaggi › Apri la mappa con: OpenStreetMap, le mappe del dispositivo (Mappe di Apple sui dispositivi Apple, l’app scelta su Android), Google Maps o Apple Maps'],
+    ],
+  },
   {
     v: '1.14.0', date: '2026-12-20', items: [
       ['Link previews: a card under a message with the title, the description and the picture of its first link, made while you write (× to send without) and sent encrypted with it: who gets it does not open the site; Settings › Messages › Link previews', 'Anteprima dei link: una scheda sotto il messaggio con titolo, descrizione e immagine del primo link, preparata mentre scrivi (× per inviarlo senza) e inviata cifrata con il messaggio: chi lo riceve non apre il sito; Impostazioni › Messaggi › Anteprima dei link'],

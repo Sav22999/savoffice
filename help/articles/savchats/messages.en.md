@@ -43,7 +43,7 @@ The **spoiler** arrives strongly blurred and is read by pressing it (pressed aga
 
 Press [[icon:plus|Attach]] next to the box, then [[icon:map-pin|Position]]. The first time the browser asks for the permission. SavChats finds where you are and shows it on a small map, with the nearest large town, the coordinates and how precise it is. If you like, give a **Name of the place** (e.g. Home), then **Send**; [[icon:locate-fixed|Find again]] tries again.
 
-Only the position of that moment goes, once: it does not follow where you go. It is encrypted end to end as every message. The map is drawn in the app, without services on the internet. **Open the map** opens OpenStreetMap at that place, and only then does the OpenStreetMap site get the coordinates. **Copy** copies the coordinates.
+Only the position of that moment goes, once: it does not follow where you go. It is encrypted end to end as every message. The map is drawn in the app, without services on the internet. **Open the map** opens OpenStreetMap at that place, and only then does the site get the coordinates. In [[menu:Settings > Messages > Open the map with]] you can choose instead the maps of the device (Apple Maps on iPhone, iPad and Mac, the app you chose on Android, Google Maps in the browser elsewhere), Google Maps or Apple Maps. **Copy** copies the coordinates.
 
 ## The ticks
 

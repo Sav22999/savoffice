@@ -9,6 +9,7 @@
 import { btn, copyText, dialog, fail, h, icon, put } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { sendMsg } from './sync.js';
+import { pref } from './data.js';
 
 const BASE = '../assets/savoffice/geo/';
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -49,6 +50,28 @@ const townName = (n) => (getLang() === 'it' && IT_TOWNS[n]) || n;
 
 export const coords = (l) => `${l.lat.toFixed(5)}, ${l.lon.toFixed(5)}`;
 export const osmLink = (l) => `https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lon}#map=16/${l.lat}/${l.lon}`;
+/** This device: iPhone, iPad and Mac open Apple Maps from maps.apple.com; Android opens the app chosen there from geo:. */
+const apple = () => /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const android = () => /Android/i.test(navigator.userAgent);
+const where = (l) => encodeURIComponent(l.name || `${l.lat},${l.lon}`);
+const LINKS = {
+  osm: osmLink,
+  google: (l) => `https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lon}`,
+  apple: (l) => `https://maps.apple.com/?ll=${l.lat},${l.lon}&q=${where(l)}`,
+  geo: (l) => `geo:${l.lat},${l.lon}?q=${l.lat},${l.lon}(${where(l)})`,
+};
+/**
+ * Where «Open the map» goes (Settings › Messages › Maps): OpenStreetMap, Google Maps, Apple Maps, or the maps of this
+ * device (Apple Maps on Apple devices, the app chosen on Android, Google Maps in the browser elsewhere).
+ */
+export function mapLink(l) {
+  const k = pref('maps') || 'osm';
+  if (k === 'device') return (apple() ? LINKS.apple : android() ? LINKS.geo : LINKS.google)(l);
+  return (LINKS[k] || osmLink)(l);
+}
+const mapAttrs = (l) => { const href = mapLink(l); return /^geo:/.test(href) ? { href } : { href, target: '_blank', rel: 'noopener noreferrer' }; };
+const MAP_NAME = { osm: 'OpenStreetMap', google: 'Google Maps', apple: 'Apple Maps' };
+const mapTitle = () => { const k = pref('maps') || 'osm'; return k === 'device' ? t('loc_open_dev') : t('loc_open_t', { app: MAP_NAME[k] || 'OpenStreetMap' }); };
 /** The words of a position: its name, or «Position». */
 export const locName = (l) => l?.name || t('loc_shared');
 
@@ -88,7 +111,7 @@ function miniMap(l) {
   });
   return s;
 }
-const mapBox = (l, link) => h(link ? 'a.lmapbox' : 'div.lmapbox', link ? { href: osmLink(l), target: '_blank', rel: 'noopener noreferrer', title: t('loc_open_t') } : {}, miniMap(l), icon('map-pin', { class: 'lpin' }));
+const mapBox = (l, link) => h(link ? 'a.lmapbox' : 'div.lmapbox', link ? { ...mapAttrs(l), title: mapTitle() } : {}, miniMap(l), icon('map-pin', { class: 'lpin' }));
 
 /** A position in its bubble: the small map, its name, the nearest town, the coordinates, Open the map and Copy. */
 export function locView(m) {
@@ -98,7 +121,7 @@ export function locView(m) {
     mapBox(l, true),
     h('div.linfo', h('b', icon('map-pin'), ' ', locName(l)), near, h('small.lcoord', coords(l) + (l.acc ? ' · ± ' + t('loc_m', { m: l.acc }) : ''))),
     h('div.lacts',
-      h('a.lact', { href: osmLink(l), target: '_blank', rel: 'noopener noreferrer', title: t('loc_open_t') }, icon('external-link'), t('loc_open')),
+      h('a.lact', { ...mapAttrs(l), title: mapTitle() }, icon('external-link'), t('loc_open')),
       h('button.lact', { type: 'button', onclick: () => copyText(coords(l), t('loc_copied')) }, icon('copy'), t('loc_copy'))));
 }
 
