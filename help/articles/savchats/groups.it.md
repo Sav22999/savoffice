@@ -59,7 +59,7 @@ Il sondaggio e i voti sono cifrati end to end come i messaggi: il server non li 
 
 Nei gruppi, sopra e accanto ai messaggi degli altri compaiono il nome e l’immagine di chi scrive. Si tolgono in [[menu:Impostazioni > Messaggi > Nei gruppi]].
 
-Chi non è tra i tuoi contatti compare con il suo soprannome, o con il suo ID.
+Chi non è tra i tuoi contatti compare con **il nome che condivide**, appena entri nel gruppo; se lo cambia lo vedi cambiare, e se non lo condivide (o smette di farlo) compare con il suo ID. Per dargli un nome tuo, aggiungilo ai contatti.
 
 ## Uscire da un gruppo
 

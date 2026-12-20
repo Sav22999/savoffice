@@ -59,7 +59,7 @@ The poll and the votes are encrypted end to end as messages: the server cannot r
 
 In groups, above and next to the messages of the others you see the name and the picture of who writes. They are turned off in [[menu:Settings > Messages > In groups]].
 
-Somebody who is not among your contacts shows with their nickname, or with their ID.
+Somebody who is not among your contacts shows with **the name they share**, as soon as you are in the group; if they change it you see it change, and if they do not share one (or stop) they show with their ID. To give them a name of your own, add them to your contacts.
 
 ## Leave a group
 

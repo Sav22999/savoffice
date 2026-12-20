@@ -254,6 +254,12 @@ export function tellName() {
       if (k.blocked || k.trashed || !k.pub) continue;
       await sendTo(directWith(k.id), { k: 'hi', upd: 1, nick: n }, { to: [k.id] }).catch(() => {});
     }
+    // the people of the groups who are not contacts: one envelope each, in the group
+    for (const c of [...S.convs.values()]) {
+      if (c.type !== 'g' || c.left || c.trashed) continue;
+      const to = others(c).filter((id) => !contact(id));
+      if (to.length) await sendTo(c, { k: 'hi', g: c.gid, upd: 1, nick: n }, { to }).catch(() => {});
+    }
   }, 2500);
 }
 
@@ -273,7 +279,7 @@ export async function sysMsg(c, o) {
 export async function sendGroup(c, removed = []) {
   const members = await Promise.all((c.members || []).map(async (id) => ({ id, pub: id === S.me.id ? S.me.pub : pubOf(id, c) })));
   const obj = { k: 'grp', gid: c.gid, name: c.name, members: members.filter((x) => x.pub), admins: [...new Set([ownerOf(c), ...(c.admins || [])].filter(Boolean))], owner: ownerOf(c) || undefined, mods: c.mods || {},
-    ...Object.fromEntries(RULE_KEYS.map((k) => [k, c[k] ? 1 : undefined])), at: now() };
+    ...Object.fromEntries(RULE_KEYS.map((k) => [k, c[k] ? 1 : undefined])), nicks: groupNicks(c), at: now() };
   await sendTo(c, obj, { to: [...others(c), ...removed] });
 }
 /** A new group: its people (IDs with a known key) and its name. */
@@ -309,6 +315,22 @@ export function roleOf(c, id = S.me.id) {
 export const isAdmin = (c, id = S.me.id) => c.type === 'g' && RANK[roleOf(c, id)] >= 2;
 /** May this person moderate the others' messages (what: del | edit)? Admins and the owner always, a moderator if given. */
 export const canModerate = (c, what, id = S.me.id) => c.type === 'g' && (isAdmin(c, id) || (roleOf(c, id) === 'mod' && !!c.mods?.[id]?.[what]));
+/**
+ * The names the people of a group share, as this account knows them (its own, the contacts', the others' from the group):
+ * sent with the group, so whoever is not a contact of somebody still sees a name. What a person says of themself (their
+ * messages, a hi in the group) wins over what came with the group. c.nicks {ID: name} for who is not a contact.
+ */
+function groupNicks(c) {
+  const out = {};
+  const mine = nick();
+  if (mine) out[S.me.id] = mine;
+  for (const id of c.members || []) {
+    if (id === S.me.id) continue;
+    const n = contact(id) ? contact(id).nick : c.nicks?.[id];
+    if (n) out[id] = String(n).slice(0, 40);
+  }
+  return out;
+}
 /** Who takes the group when its owner goes: an admin, else a moderator, else anybody; the first by ID, the same for all. */
 function nextOwner(c, gone) {
   const m = (c.members || []).filter((x) => x !== gone);
@@ -509,6 +531,16 @@ async function handle(e, ctx) {
   // the name they share (a message or a hi says it; '' when they no longer share one)
   const shared = typeof o.nick === 'string' && ['msg', 'hi'].includes(o.k) ? o.nick.trim().slice(0, 40) : null;
   if (shared !== null && contact(e.from) && (contact(e.from).nick || '') !== shared) putContact({ id: e.from, nick: shared });
+  else if (shared !== null && c.type === 'g' && !contact(e.from)) {
+    const was = c.nicks?.[e.from] || '', told = (c.told || []).includes(e.from);
+    if (was !== shared || !told) {
+      c.nicks = { ...(c.nicks || {}) };
+      if (shared) c.nicks[e.from] = shared; else delete c.nicks[e.from];
+      c.told = [...new Set([...(c.told || []), e.from])];
+      putConv(c);
+      tell('contacts'); // the names on screen
+    }
+  }
   if (key.changed) await sysMsg(c, { k: 'key', who: e.from, val: await fingerprint(e.pub) });
   const box = S.typing.get(c.uid);
   if (box) delete box[e.from];
@@ -667,10 +699,25 @@ async function onGroup(e, o, c) {
   if (!ownerOf(c)) c.owner = e.from;
   c.keys = {};
   for (const x of members) if (x.id !== S.me.id && !contact(x.id)) c.keys[x.id] = x.pub;
+  // the shared names that came with the group: only for who is not a contact and has not told us one themself
+  const nicks = o.nicks && typeof o.nicks === 'object' ? o.nicks : {};
+  c.nicks = Object.fromEntries(Object.entries(c.nicks || {}).filter(([id]) => ids.includes(id)));
+  c.told = (c.told || []).filter((id) => ids.includes(id));
+  for (const [id, n] of Object.entries(nicks)) {
+    if (!ids.includes(id) || id === S.me.id || contact(id) || typeof n !== 'string') continue;
+    if (id !== e.from && c.told.includes(id)) continue;
+    const v = n.trim().slice(0, 40);
+    if (v) c.nicks[id] = v; else delete c.nicks[id];
+    if (id === e.from && !c.told.includes(id)) c.told.push(id);
+  }
   c.left = !ids.includes(S.me.id);
   // the rules of the group come with it when this account joins; later they change only by a proposal
   if (!before.size) Object.assign(c, cleanRules(c, o));
   await putConv(c, { now: true });
+  if (!before.size && !c.left) { // just joined: our name to the people who are not contacts
+    const to = ids.filter((id) => id !== S.me.id && !contact(id));
+    if (to.length) sendTo(c, { k: 'hi', g: c.gid, upd: 1, nick: nick() }, { to }).catch(() => {});
+  }
   if (!before.size) { await sysMsg(c, { k: 'added', by: e.from, who: S.me.id }); if (RULE_KEYS.some((k) => c[k])) await sysMsg(c, { k: 'rules', by: e.from, val: cleanRules(c, c) }); return; }
   if (c.left && before.has(S.me.id)) await sysMsg(c, { k: 'removed', by: e.from, who: S.me.id });
   for (const id of ids) if (!before.has(id) && id !== S.me.id) await sysMsg(c, { k: 'added', by: e.from, who: id });

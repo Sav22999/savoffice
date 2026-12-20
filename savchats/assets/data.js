@@ -8,7 +8,8 @@
  *   chat     {type: d (two people) | g (group), peer (d: the ID of the other one), gid, name, members, admins, keys (g: the
  *            public keys of the members who are not contacts), creator, left, muted, pinned, archived, timer (seconds:
  *            messages that go by themselves), color, wall, draft, created, trashed (when it went to the trash), noDel, noEdit (the
- *            rules: deleting for everyone, editing off), ruleProp (a change of the rules waiting for everybody's yes: sync.js)}
+ *            rules: deleting for everyone, editing off), ruleProp (a change of the rules waiting for everybody's yes: sync.js), nicks {ID: name} (in a group, the names shared
+ *            by who is not a contact), told [IDs] (who said their name themself)}
  *
  * The trash: a chat or a contact moved there keeps everything (its messages, its keys, the group it is in) and only gets
  * «trashed», sealed with it, so the server never knows; it leaves the lists, the counts and the notifications. After
@@ -158,7 +159,12 @@ export const nick = () => (pref('shareName') ? myName() : '');
 
 export const contact = (id) => S.contacts.get(id) || null;
 /** The name of an ID as this account sees it: the name given, the name they share, or the ID. */
-export const nameOf = (id) => { if (id === S.me?.id) return t('you'); const c = contact(id); return c?.alias || c?.nick || fmtId(id); };
+export const nameOf = (id) => { if (id === S.me?.id) return t('you'); const c = contact(id); return c?.alias || c?.nick || groupNick(id) || fmtId(id); };
+/** The name somebody who is not a contact shares in a group of this account (the first group that knows one). */
+export function groupNick(id) {
+  for (const c of S.convs.values()) if (c.type === 'g' && c.nicks?.[id]) return c.nicks[id];
+  return '';
+}
 export const fmtId = (id) => (id ? id.slice(0, 4) + ' ' + id.slice(4) : '');
 export function putContact(c) {
   let x = contact(c.id);

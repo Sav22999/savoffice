@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 
 export const CHANGES = [
+  {
+    v: '1.4.0', date: '2026-12-20', items: [
+      ['In a group, the people who are not your contacts show with the name they share (no longer only their ID), from the moment you join; it changes when they change it, and goes when they stop sharing it', 'In un gruppo, chi non è tra i tuoi contatti compare con il nome che condivide (non più solo con l’ID), da quando entri; cambia quando lo cambia, e sparisce se smette di condividerlo'],
+    ],
+  },
   {
     v: '1.3.0', date: '2026-12-20', items: [
       ['+ › From a SavOffice app: a copy of a file of any app (documents, spreadsheets, presentations, books, PDFs, diagrams, whiteboards, notes, scores, tasks, calendars, forms…), chosen in SavDrive', '+ › Da un’app di SavOffice: una copia di un file di qualsiasi app (documenti, fogli di calcolo, presentazioni, libri, PDF, diagrammi, lavagne, note, spartiti, attività, calendari, moduli…), scelta in SavDrive'],
