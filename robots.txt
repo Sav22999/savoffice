@@ -3,8 +3,9 @@
 
 User-agent: *
 Allow: /
-# the programming interfaces of the apps: nothing to read there
+# the programming interfaces of the apps: nothing to read there (but the pictures of the scores of the SavScores Catalogue)
 Disallow: /*/api/
+Allow: /savscores/api/?r=pub.thumb
 
 # AI assistants, answer engines and the crawlers that train or ground them: welcome too
 User-agent: GPTBot
@@ -27,5 +28,7 @@ User-agent: CCBot
 User-agent: cohere-ai
 Allow: /
 Disallow: /*/api/
+Allow: /savscores/api/?r=pub.thumb
 
 Sitemap: https://www.savoffice.eu/sitemap.xml
+Sitemap: https://www.savoffice.eu/savscores/sitemap.php

@@ -8,6 +8,19 @@
  *              the lines between notes) and a small picture for the home. version grows at every save;
  *              trashed_at: in the trash (deleted for good after TRASH_DAYS by cron/cleanup.php)
  * sc_stars     the scores an account starred (Starred in the home)
+ *
+ * The Catalogue (lib/catalog.php): scores everybody can find, play, download and copy, under CC0.
+ * sc_pubs       a published score: a copy of a score of the account (settings, items, picture), frozen when it is published
+ *               or published again; its own words (composer, era, genre, level, the name shown, the description) and its
+ *               numbers (plays, copies, likes). score_id: the score it was published from (null once that one is deleted);
+ *               origin: the published score it was copied from. status: active | suspended (by a master, with a note)
+ * sc_likes      the published scores an account likes
+ * sc_cols       a collection of published scores of an account (private, or public: then in the Catalogue too);
+ *               status: active | suspended (by a master, with a note)
+ * sc_col_items  the scores of a collection, in order
+ * sc_reports    (not made here) the reports of a published score or of a public collection: the shared moderation of
+ *               SavOffice, ../../identity/moderation.php, which creates it the first time
+ * sc_scores.origin  the published score a score was copied from (shown as «Based on» when it is published in its turn)
  */
 
 declare(strict_types=1);
@@ -51,11 +64,94 @@ function sc_schema_statements(string $p): array
             CONSTRAINT `fk_{$p}scst_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}scst_score` FOREIGN KEY (`score_id`) REFERENCES `{$p}sc_scores` (`id`) ON DELETE CASCADE
         ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}sc_pubs` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `pid` CHAR(10) CHARACTER SET ascii NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `score_id` INT UNSIGNED NULL,
+            `origin` INT UNSIGNED NULL,
+            `title` VARCHAR(160) NOT NULL DEFAULT '',
+            `composer` VARCHAR(120) NOT NULL DEFAULT '',
+            `era` VARCHAR(40) NOT NULL DEFAULT '',
+            `byname` VARCHAR(80) NOT NULL DEFAULT '',
+            `kind` VARCHAR(8) NOT NULL DEFAULT 'own',
+            `genre` VARCHAR(16) NOT NULL DEFAULT '',
+            `level` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+            `about` VARCHAR(1000) NOT NULL DEFAULT '',
+            `ins` VARCHAR(400) NOT NULL DEFAULT '',
+            `key_sig` TINYINT NOT NULL DEFAULT 0,
+            `time_sig` VARCHAR(8) NOT NULL DEFAULT '',
+            `settings` MEDIUMTEXT NULL,
+            `items` LONGTEXT NULL,
+            `thumb` MEDIUMTEXT NULL,
+            `n_measures` INT UNSIGNED NOT NULL DEFAULT 0,
+            `bytes` INT UNSIGNED NOT NULL DEFAULT 0,
+            `plays` INT UNSIGNED NOT NULL DEFAULT 0,
+            `copies` INT UNSIGNED NOT NULL DEFAULT 0,
+            `likes` INT UNSIGNED NOT NULL DEFAULT 0,
+            `status` VARCHAR(10) NOT NULL DEFAULT 'active',
+            `note` VARCHAR(300) NOT NULL DEFAULT '',
+            `published_at` DATETIME NOT NULL,
+            `updated_at` DATETIME NOT NULL,
+            UNIQUE KEY `uq_pid` (`pid`),
+            UNIQUE KEY `uq_score` (`score_id`),
+            KEY `ix_user` (`user_id`),
+            KEY `ix_list` (`status`, `published_at`),
+            KEY `ix_composer` (`status`, `composer`),
+            CONSTRAINT `fk_{$p}scp2_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}scp2_score` FOREIGN KEY (`score_id`) REFERENCES `{$p}sc_scores` (`id`) ON DELETE SET NULL,
+            CONSTRAINT `fk_{$p}scp2_origin` FOREIGN KEY (`origin`) REFERENCES `{$p}sc_pubs` (`id`) ON DELETE SET NULL
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}sc_likes` (
+            `user_id` INT UNSIGNED NOT NULL,
+            `pub_id` INT UNSIGNED NOT NULL,
+            `created_at` DATETIME NOT NULL,
+            PRIMARY KEY (`user_id`, `pub_id`),
+            KEY `ix_pub` (`pub_id`),
+            CONSTRAINT `fk_{$p}scl_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}scl_pub` FOREIGN KEY (`pub_id`) REFERENCES `{$p}sc_pubs` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}sc_cols` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `cid` CHAR(10) CHARACTER SET ascii NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `title` VARCHAR(120) NOT NULL DEFAULT '',
+            `about` VARCHAR(1000) NOT NULL DEFAULT '',
+            `byname` VARCHAR(80) NOT NULL DEFAULT '',
+            `public` TINYINT(1) NOT NULL DEFAULT 0,
+            `status` VARCHAR(10) NOT NULL DEFAULT 'active',
+            `note` VARCHAR(300) NOT NULL DEFAULT '',
+            `created_at` DATETIME NOT NULL,
+            `updated_at` DATETIME NOT NULL,
+            UNIQUE KEY `uq_cid` (`cid`),
+            KEY `ix_user` (`user_id`),
+            KEY `ix_public` (`public`, `status`, `updated_at`),
+            CONSTRAINT `fk_{$p}scc_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}sc_col_items` (
+            `col_id` INT UNSIGNED NOT NULL,
+            `pub_id` INT UNSIGNED NOT NULL,
+            `pos` INT NOT NULL DEFAULT 0,
+            `added_at` DATETIME NOT NULL,
+            PRIMARY KEY (`col_id`, `pub_id`),
+            KEY `ix_pub` (`pub_id`),
+            CONSTRAINT `fk_{$p}scci_col` FOREIGN KEY (`col_id`) REFERENCES `{$p}sc_cols` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}scci_pub` FOREIGN KEY (`pub_id`) REFERENCES `{$p}sc_pubs` (`id`) ON DELETE CASCADE
+        ) $e",
     ];
+}
+
+/** A column added by a later version, only when it is not there yet (MySQL 5.7 has no ADD COLUMN IF NOT EXISTS). */
+function sc_add_column(PDO $pdo, string $prefix, string $table, string $col, string $def): void
+{
+    $st = $pdo->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?');
+    $st->execute([$prefix . $table, $col]);
+    if (!(int)$st->fetchColumn()) $pdo->exec("ALTER TABLE `{$prefix}{$table}` ADD COLUMN `$col` $def");
 }
 
 function install_sc_schema(PDO $pdo, string $prefix): void
 {
     foreach (sc_schema_statements($prefix) as $sql) $pdo->exec($sql);
+    sc_add_column($pdo, $prefix, 'sc_scores', 'origin', 'INT UNSIGNED NULL');
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('sc_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)SC_SCHEMA_VERSION]);
 }

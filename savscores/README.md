@@ -27,6 +27,33 @@ chord symbols, played back and printed. Part of [SavOffice](../), at `/savscores
 - **Files** — `.savsco` (a ZIP with `mimetype` and `score.json`) and MusicXML 4.0 (`.musicxml`, `.xml`, compressed
   `.mxl`) open and save; PDF (vector), MIDI, PNG and SVG are written; printing uses the same pages.
 - **Without an account** — a guest writes a score in the page and downloads it; it is not saved.
+- **The Catalogue** — scores everybody can find, play, download and copy, free under CC0 (see below).
+
+## The Catalogue
+
+Published scores with addresses of their own, so search engines find them and links can be shared:
+`?catalog` (search, instrument, genre, level, sort; `&composer=` the page of a composer), `?catalog=collections`,
+`?catalog=composers`, `?c=<id>` a score, `?collection=<id>` a collection. `index.php` writes the title, the
+description, the picture, structured data (`MusicComposition`) and plain links of these pages before the app draws them
+(`catalog_page()` in `lib/catalog.php`); `sitemap.php` lists them (named in `../robots.txt`, which lets crawlers read the
+pictures, `api/?r=pub.thumb`).
+
+- **Publishing** — ⋮ › Publish to the Catalogue in the editor (`publishDialog` in `assets/catalog.js`): the score is
+  saved, then copied (`sc_pubs`: its settings, items and picture, frozen until it is published again) with the composer,
+  period, genre, level, description, the name to show and what it is (own work, or a public-domain work written out);
+  the person confirms they have the right to publish it under CC0 (`terms.html#catalog`). At most 20 new ones a day,
+  500 in all. Taking it out deletes the copy, its likes, its places in collections and its reports.
+- **Using** — a score of the Catalogue is drawn with the engraver of the app and plays with the marker on the notes
+  (with the speed); it downloads in every format, is copied among the scores of the account (`sc_scores.origin`: shown
+  as «Based on» when the copy is published in its turn) or, without an account, opened as a guest score. Likes,
+  collections (private or public, ordered with `sav-sortable`), share, report.
+- **In the home** — Catalogue (the list) and My Catalogue (`#/published`: what the account published, its
+  collections, what it likes).
+- **Moderation** — anybody can report a score or a public collection with the Report window of every app
+  (`../assets/savoffice/report.js`, `report.add` of the shared moderation `../identity/moderation.php`). SavOffice Admin ›
+  SavScores has the Catalogue (search, reported, suspended) and the Reports tab of every app: a suspended score or
+  collection leaves the Catalogue (its `status`, with a note its owner reads). Actions go to the log of the
+  administrators (`admin_log`).
 
 ## With the other apps
 
@@ -50,10 +77,11 @@ Same structure as SavDiagrams, whose account, session, saving and offline model 
 | | |
 |---|---|
 | `index.php` | the page (CSP, SavComponents, the SavOffice button, SavAccount) |
-| `api/index.php` | JSON API: the accounts of SavSchedules (`auth.*`) and `sc.init`, `sc.prefs`, `sc.get`, `sc.create`, `sc.save`, `sc.duplicate`, `sc.star`, `sc.trash`, `sc.restore`, `sc.delete`, `sc.empty_trash`; `master.overview` for SavOffice Admin |
+| `api/index.php` | JSON API: the accounts of SavSchedules (`auth.*`) and `sc.init`, `sc.prefs`, `sc.get`, `sc.create`, `sc.save`, `sc.duplicate`, `sc.star`, `sc.trash`, `sc.restore`, `sc.delete`, `sc.empty_trash`; the Catalogue `pub.*` and `col.*`; `master.overview`, `master.pubs`, `master.pub`, `master.reports`, `master.report` for SavOffice Admin |
 | `lib/bootstrap.php` | database, session (cookie shared with SavSchedules, SavCalendar, SavWhiteboard…), helpers |
 | `lib/scores.php` | what a score may contain (the same rules as `assets/model.js`), saving by changes |
-| `lib/schema.php` | tables `sch_sc_profiles`, `sch_sc_scores`, `sch_sc_stars`, created by the API the first time |
+| `lib/schema.php` | tables `sch_sc_profiles`, `sch_sc_scores`, `sch_sc_stars` and, for the Catalogue, `sch_sc_pubs`, `sch_sc_likes`, `sch_sc_cols`, `sch_sc_col_items`, `sch_sc_reports`, created by the API the first time |
+| `lib/catalog.php`, `assets/catalog.js`, `sitemap.php` | the Catalogue: its rules and lists, its pages in the app, its pages for search engines |
 | `assets/editor.js`, `assets/edit.js`, `assets/panels.js` | the editor, the changes to the music, the palettes and windows |
 | `assets/model.js` | measures, events, instruments, templates, cleaning |
 | `assets/engrave.js`, `assets/render.js`, `assets/glyphs.js` | layout in staff spaces, SVG, the Emmentaler glyphs |
@@ -77,4 +105,5 @@ service. The trash is emptied after 30 days by `../cron/cleanup.php`. The icons 
 
 - An Android app, as the other apps have (`../mobile/android/`): not made yet.
 - MIDI import; grace notes, more than two voices per staff, figured bass and tablature (also from MusicXML).
-- Parts extracted from the full score, and sharing a score with other accounts.
+- Parts extracted from the full score, and sharing a score with other accounts (to change it together).
+- The Catalogue: comments, and a page for each person who publishes.

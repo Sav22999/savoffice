@@ -1,12 +1,12 @@
-/** SavScores — the app: start and addresses (#/ home · #/recent · #/starred · #/templates · #/trash · #/s/<id> a score · #/settings · #/changelog). */
+/** SavScores — the app: start and addresses (#/ home · #/recent · #/starred · #/templates · #/published · #/trash · #/s/<id> a score · #/settings · #/changelog; the Catalogue: ?catalog, ?c=<id>, ?collection=<id>). */
 import { btn, empty, errText, fail, h, primary, put } from './ui.js';
 import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, isGuest } from './store.js';
-import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
+import { commands, applyTheme, go, isCatalog, land, reset, setUser, unverified, verify } from './account.js';
 
 const root = document.getElementById('app');
-let leave = null, turn = 0;
+let leave = null, turn = 0, shown = '';
 
 /** The settings and the list of scores of the account. */
 async function start() {
@@ -39,7 +39,12 @@ async function boot() {
   // a file dropped anywhere on the home opens (SavOffice.dropOpen)
   window.SavOffice?.dropOpen?.({ accept: '.savsco,.musicxml,.mxl,.xml', fail, when: () => (!S.user || S.user.verified) && !/^#\/(s|settings|changelog|verify|reset|signin|signup)\b/.test(location.hash),
     open: ([f]) => take({ files: [{ getFile: async () => f }] }) });
-  addEventListener('hashchange', route);
+  // the hash moves between the pages of the app; the pages of the Catalogue have addresses of their own (?catalog, ?c=…,
+  // ?collection=…: account.js, nav), so going back and forth among them comes as popstate. Going back from a page with a
+  // hash to one with another search fires both: the second, the same address already drawn, is let go
+  addEventListener('hashchange', (e) => { if (e.isTrusted && location.search + location.hash === shown) return; route(); });
+  addEventListener('popstate', () => { if (location.search + location.hash !== shown) route(); });
+  addEventListener('savscores-nav', () => route());
   // a .savsco (or MusicXML) opened from the files of the device (installed app): it becomes a new score
   { window.launchQueue?.setConsumer(take);
     window.SavOffice?.fromDrive?.(take); // a file opened from SavDrive (?savdrive=<id>), given like a file of the device
@@ -70,6 +75,23 @@ async function route() {
   document.body.classList.toggle('onboard', a === 's');
   document.title = 'SavScores';
   try {
+    // a page of the Catalogue (catalog.js), for everybody: with a hash of the app (#/signin, #/settings… from its bar) it
+    // stops being one, and that page of the app is drawn
+    if (isCatalog()) {
+      if (/^#\/./.test(location.hash)) {
+        if (/^#\/(signin|signup)\b/.test(location.hash)) sessionStorage.setItem('savscores-back', location.search);
+        history.replaceState(null, '', location.pathname + location.hash);
+      } else {
+        shown = location.search + location.hash;
+        document.body.classList.remove('onboard');
+        if (S.user?.verified && !S.sc) await start().catch(() => {});
+        const { catalogScreen } = await import('./catalog.js');
+        const x = await catalogScreen(root);
+        if (n === turn) leave = x; else x?.();
+        return;
+      }
+    }
+    shown = location.search + location.hash;
     if (a === 'verify') return verify(root, b);
     if (a === 'reset') return reset(root, b);
     if (a === 'changelog') { const { changelogScreen } = await import('./changelog.js'); return changelogScreen(root, 'SavScores'); }
@@ -83,7 +105,7 @@ async function route() {
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 's' && b) { const { editorScreen } = await import('./editor.js'); const x = await editorScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     const { homeScreen } = await import('./home.js');
-    const x = homeScreen(root, a === 'trash' || a === 'templates' || a === 'starred' || a === 'recent' ? a : '');
+    const x = homeScreen(root, a === 'trash' || a === 'templates' || a === 'starred' || a === 'recent' || a === 'published' ? a : '');
     if (n === turn) leave = x; else x?.();
   } catch (e) {
     if (n !== turn) return;

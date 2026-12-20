@@ -232,6 +232,16 @@ const S = {
   r_reopen: ['Reopen', 'Riapri'],
   rd_lede: ['The reports of the people: look at what was reported, then decide. Removing suspends the content: the owner keeps it but cannot share or change it until an administrator restores it.', 'Le segnalazioni delle persone: guarda cosa è stato segnalato, poi decidi. Rimuovere sospende il contenuto: il proprietario lo conserva ma non può condividerlo né modificarlo finché un amministratore non lo riattiva.'],
   rd_sus_doc: ['Suspend the document', 'Sospendi il documento'],
+  tab_catalog: ['Catalogue', 'Catalogo'],
+  n_published: ['In the Catalogue', 'Nel Catalogo'],
+  n_collections: ['Collections', 'Raccolte'],
+  n_likes: ['Likes', 'Mi piace'],
+  n_copies_plays: ['{c} copies · {p} plays', '{c} copie · {p} ascolti'],
+  sc_f_all: ['All', 'Tutti'],
+  sc_f_reported: ['Reported', 'Segnalati'],
+  sc_f_suspended: ['Suspended', 'Sospesi'],
+  sc_published_by: ['Shown as {x}', 'Mostrato come {x}'],
+  sc_look_t: ['The Catalogue is public: every score and public collection in it can be looked at. A suspended one leaves the Catalogue (only its owner still sees it, with your note); the scores of the accounts stay private.', 'Il Catalogo è pubblico: ogni spartito e raccolta pubblica che contiene si può guardare. Uno sospeso esce dal Catalogo (lo vede solo chi l’ha pubblicato, con la tua nota); gli spartiti degli account restano privati.'],
   rd_sus_sheet: ['Suspend the spreadsheet', 'Sospendi il foglio di calcolo'],
   rd_sus_book: ['Suspend the book', 'Sospendi il libro'],
   rd_sus_sch: ['Suspend the schedule', 'Sospendi la pianificazione'],
@@ -241,7 +251,7 @@ const S = {
   // what a report points to, in the apps of the shared moderation (mod_route of identity/moderation.php)
   mk_form: ['Form', 'Modulo'], mk_event: ['Invitation', 'Invito'], mk_album: ['Album', 'Album'], mk_tracker: ['Tracker', 'Tracker'], mk_item: ['Item', 'Elemento'],
   mk_group: ['Group', 'Gruppo'], mk_newsletter: ['Newsletter', 'Newsletter'], mk_board: ['Board', 'Lavagna'], mk_notebook: ['Notebook', 'Quaderno'],
-  mk_diagram: ['Diagram', 'Diagramma'], mk_score: ['Score', 'Spartito'], mk_list: ['List', 'Lista'], mk_calendar: ['Calendar', 'Calendario'], mk_class: ['Class', 'Classe'], mk_post: ['Post', 'Post'],
+  mk_diagram: ['Diagram', 'Diagramma'], mk_score: ['Score', 'Spartito'], mk_collection: ['Collection', 'Raccolta'], mk_list: ['List', 'Lista'], mk_calendar: ['Calendar', 'Calendario'], mk_class: ['Class', 'Classe'], mk_post: ['Post', 'Post'],
   rd_blocked_already: ['The owner is already blocked in every app.', 'Il proprietario è già bloccato in tutte le app.'],
   rd_reopen_t: ['Back among those to decide', 'Torna tra quelle da decidere'],
   r_none: ['No reports.', 'Nessuna segnalazione.'],
@@ -432,7 +442,7 @@ const APPS = [ // every app of the suite; basic: no administration of its own, o
   { key: 'savpresentations', name: 'SavPresentations', tabs: ['overview', 'decks', 'reports', 'log'] },
   { key: 'savreads', name: 'SavReads', tabs: ['overview', 'log'], basic: [['articles', 'newspaper'], ['feeds', 'rss']] },
   { key: 'savschedules', name: 'SavSchedules', tabs: ['overview', 'schedules', 'reports', 'log'] },
-  { key: 'savscores', name: 'SavScores', tabs: ['overview', 'log'], basic: [['scores', 'file-music']] },
+  { key: 'savscores', name: 'SavScores', tabs: ['overview', 'catalog', 'reports', 'log'], mod: true },
   { key: 'savsplits', name: 'SavSplits', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['groups', 'users'], ['expenses', 'receipt']] },
   { key: 'savspreadsheets', name: 'SavSpreadsheets', kind: 'sheet', tabs: ['overview', 'sheets', 'reports', 'log'] },
   { key: 'savtasks', name: 'SavTasks', tabs: ['overview', 'log'], basic: [['lists', 'list'], ['tasks', 'list-checks']] },
@@ -964,6 +974,43 @@ const emptyState = (ic, text) => h('sav-empty-state', { icon: ic, heading: text 
 const ownerCell = (name, email) => [h('b', name || email || '—'), email ? h('div.muted.small', email) : null];
 
 const SECTIONS = {
+  // ------------------------------------------------ SavScores: its numbers and the Catalogue (its reports: modReports, the shared moderation)
+  async savscores(content, tab) {
+    const A = 'savscores';
+    const look = (url) => h('sav-button', { size: 'sm', appearance: 'outline', href: url, target: '_blank' }, icon('eye', 'prefix'), t('view'));
+    const act = async (body, done) => { await call(A, 'master.pub', body); toast(t('done'), 'success'); await done(); };
+    const suspend = (body, done) => {
+      const note = h('sav-textarea', { label: t('suspend_note'), rows: '2', maxlength: '300' });
+      dialog(t('suspend'), h('div.rd', note), [{ label: t('cancel') }, { label: t('suspend'), variant: 'danger', icon: 'ban', run: () => act({ ...body, do: 'suspend', note: note.value }, done) }]);
+    };
+    const susBtn = (body, isSus, done) => isSus
+      ? btn(t('unsuspend'), 'circle-check', () => act({ ...body, do: 'restore' }, done).catch((e) => toast(errText(e), 'danger')))
+      : h('sav-button', { size: 'sm', variant: 'danger', appearance: 'soft', onclick: () => suspend(body, done) }, icon('ban', 'prefix'), t('suspend'));
+    if (tab === 'catalog') {
+      let f = '', q = '', page = 0;
+      const box = h('div.slist');
+      const filt = h('sav-radio-group', { appearance: 'buttons', size: 'sm', label: t('status'), value: 'all' },
+        [['all', t('sc_f_all')], ['reported', t('sc_f_reported')], ['suspended', t('sc_f_suspended')]].map(([v, l]) => h('sav-radio', { value: v }, l)));
+      filt.addEventListener('change', () => { f = filt.value === 'all' ? '' : filt.value; page = 0; load().catch((e) => toast(errText(e), 'danger')); });
+      async function load() {
+        const r = await call(A, 'master.pubs', undefined, { q, f, page });
+        fill(box, r.pubs.length ? table([t('n_scores'), t('owner'), t('tab_reports'), t('updated'), ''], r.pubs.map((p) => [
+          [h('b', p.title), p.status === 'suspended' ? [' ', badge('danger', t('suspended'))] : null, h('div.muted.small', [p.composer, t('sc_published_by', { x: p.by })].filter(Boolean).join(' · ')), p.note ? h('div.muted.small', p.note) : null],
+          ownerCell(p.owner, p.email), num(p.reports), ago(p.updated),
+          h('div.sacts', look(`/${A}/?c=${encodeURIComponent(p.id)}`), susBtn({ id: p.id }, p.status === 'suspended', load))])) : emptyState('file-music', t('no_results')),
+        page || r.more ? h('div.spager', btn(t('prev'), 'chevron-left', () => { page--; load(); }, { disabled: !page || null }), h('span', String(page + 1)), btn(t('next'), 'chevron-right', () => { page++; load(); }, { disabled: !r.more || null })) : null);
+      }
+      fill(content, h('p.muted.small', t('sc_look_t')), h('div.sfilters', search((v) => { q = v; page = 0; load().catch((e) => toast(errText(e), 'danger')); }), filt), box);
+      await load();
+      return;
+    }
+    const o = await call(A, 'master.overview');
+    state.badges[A] = o.reports; drawNav();
+    fill(content, h('div.stats', stat(t('b_users'), o.users, 'users'), stat(t('n_scores'), o.scores, 'file-music'), stat(t('n_published'), o.published, 'globe', t('n_copies_plays', { c: num(o.copies), p: num(o.plays) })),
+      stat(t('n_collections'), o.collections, 'library'), stat(t('n_likes'), o.likes, 'heart'), stat(t('sc_f_suspended'), o.suspended, 'ban'), stat(t('n_reports'), o.reports, 'flag')),
+      h('p.muted.small', t('sc_look_t')), accountsNote());
+  },
+
   // ------------------------------------------------ SavDrive: the numbers, the reports of the shared links
   async savdrive(content, tab) {
     if (tab === 'overview') {

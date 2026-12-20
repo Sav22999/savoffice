@@ -6,6 +6,11 @@
  *               (and the routes of ../identity/identity.php), auth.resend, auth.verify, auth.logout, auth.password, auth.forgot,
  *               auth.reset, auth.profile, auth.export, auth.delete
  * Scores:       sc.init, sc.prefs, sc.get, sc.create, sc.save, sc.duplicate, sc.star, sc.trash, sc.restore, sc.delete, sc.empty_trash
+ * Catalogue:    without an account: pub.list, pub.get, pub.thumb, pub.composers, pub.cols, pub.col, pub.played;
+ *               with one: pub.of, pub.publish, pub.unpublish, pub.copy, pub.like, pub.mine, col.save, col.delete, col.add,
+ *               col.remove, col.order (lib/catalog.php)
+ * Reports:      report.add (anybody: a score or a public collection of the Catalogue), master.reports, master.report,
+ *               master.suspend: the shared moderation of SavOffice (mod_route() of ../../identity/moderation.php)
  *
  * SavDocuments, SavPresentations, SavBooks and SavNotebooks read sc.init and sc.get from their own pages ("Insert a score"):
  * same site, and the cookie of the session goes with every request to /savscores/.
@@ -13,7 +18,8 @@
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in).
  *
  * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
- * for the masters (master_emails) only; Settings of /admin/ asks it.
+ * for the masters (master_emails) only; Settings of /admin/ asks it. The Catalogue: master.pubs, master.pub (suspend or
+ * restore).
  */
 
 declare(strict_types=1);
@@ -21,6 +27,7 @@ require_once dirname(__DIR__, 2) . '/include/maintenance-gate.php'; // SavOffice
 
 require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/scores.php';
+require __DIR__ . '/../lib/catalog.php';
 
 header('X-Robots-Tag: noindex');
 set_exception_handler(function (Throwable $e) {
@@ -170,6 +177,34 @@ identity_setup([
 ]);
 identity_route($r);
 
+// Reports of what the Catalogue shows (a published score, a public collection) and their review by the masters: the same
+// routes in every app. A suspension is the status of the score or of the collection, with the note its owner reads.
+require_once dirname(__DIR__, 2) . '/identity/moderation.php';
+mod_setup('savscores', 'sc_');
+mod_route($r, [
+    'kinds' => ['score', 'collection'],
+    'find' => function (array $b, ?array $u): ?array {
+        $u = $u ? visitor() : null;
+        if (($b['kind'] ?? '') === 'collection') { $c = col_seen((string)($b['id'] ?? ''), $u); return ['kind' => 'collection', 'id' => (int)$c['id'], 'token' => null, 'owner_id' => (int)$c['user_id']]; }
+        $p = pub_seen((string)($b['id'] ?? ''), $u);
+        return ['kind' => 'score', 'id' => (int)$p['id'], 'token' => null, 'owner_id' => (int)$p['user_id']];
+    },
+    'describe' => function (array $x): ?array {
+        if ($x['content_kind'] === 'collection') {
+            $c = q('SELECT cid, title FROM ' . t('sc_cols') . ' WHERE id = ?', [(int)$x['content_id']])->fetch();
+            return $c ? ['title' => $c['title'], 'look' => '/savscores/?collection=' . $c['cid']] : null;
+        }
+        $p = q('SELECT pid, title, composer FROM ' . t('sc_pubs') . ' WHERE id = ?', [(int)$x['content_id']])->fetch();
+        return $p ? ['title' => $p['title'] . ($p['composer'] !== '' ? ' – ' . $p['composer'] : ''), 'look' => '/savscores/?c=' . $p['pid']] : null;
+    },
+    'owner' => function (string $k, int $id): ?int {
+        $o = q('SELECT user_id FROM ' . t($k === 'collection' ? 'sc_cols' : 'sc_pubs') . ' WHERE id = ?', [$id])->fetchColumn();
+        return $o !== false ? (int)$o : null;
+    },
+    'suspended' => fn(string $k, int $id) => q('SELECT status FROM ' . t($k === 'collection' ? 'sc_cols' : 'sc_pubs') . ' WHERE id = ?', [$id])->fetchColumn() === 'suspended',
+    'suspend' => fn(array $admin, string $k, int $id, bool $on, string $note) => pub_suspend($admin, $k, $id, $on, $note),
+]);
+
 switch ($r) {
 
     // ================================================================ SavOffice Admin
@@ -177,7 +212,10 @@ switch ($r) {
     case 'master.overview':
         // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
         if (!is_master(require_user())) fail('forbidden', 403);
-        send_json(['ok' => true] + admin_numbers(['users' => 'sc_profiles', 'scores' => 'sc_scores']));
+        $one = fn(string $sql) => (int)db()->query($sql)->fetchColumn();
+        send_json(['ok' => true] + admin_numbers(['users' => 'sc_profiles', 'scores' => 'sc_scores', 'published' => 'sc_pubs', 'collections' => 'sc_cols', 'likes' => 'sc_likes'])
+            + ['suspended' => $one('SELECT COUNT(*) FROM ' . t('sc_pubs') . " WHERE status = 'suspended'"), 'reports' => mod_open_count(),
+                'copies' => $one('SELECT COALESCE(SUM(copies),0) FROM ' . t('sc_pubs')), 'plays' => $one('SELECT COALESCE(SUM(plays),0) FROM ' . t('sc_pubs'))]);
 
     // ================================================================ accounts
 
@@ -326,8 +364,14 @@ switch ($r) {
         foreach ($scores as &$b) unset($b['thumb']);
         unset($b);
         header('Content-Disposition: attachment; filename="savscores-data.json"');
+        $pubs = array_map(fn($x) => pub_card($x, false, true) + ['about' => $x['about']], q('SELECT ' . PUB_CARD_COLS . ' FROM ' . t('sc_pubs') . ' p WHERE p.user_id = ? ORDER BY p.published_at', [$u['id']])->fetchAll());
+        foreach ($pubs as &$x) unset($x['thumb'], $x['score']);
+        unset($x);
+        $cols = array_map(fn($c) => ['title' => $c['title'], 'about' => $c['about'], 'by' => $c['byname'], 'public' => (bool)(int)$c['public'], 'created' => iso($c['created_at']),
+            'scores' => q('SELECT p.pid FROM ' . t('sc_col_items') . ' i JOIN ' . t('sc_pubs') . ' p ON p.id = i.pub_id WHERE i.col_id = ? ORDER BY i.pos', [$c['id']])->fetchAll(PDO::FETCH_COLUMN)], q('SELECT * FROM ' . t('sc_cols') . ' WHERE user_id = ?', [$u['id']])->fetchAll());
+        $likes = q('SELECT p.pid FROM ' . t('sc_likes') . ' l JOIN ' . t('sc_pubs') . ' p ON p.id = l.pub_id WHERE l.user_id = ?', [$u['id']])->fetchAll(PDO::FETCH_COLUMN);
         send_json(['app' => 'SavScores', 'exported' => gmdate('c'), 'account' => ['name' => $u['name'], 'email' => $u['email'], 'created' => iso($u['created_at'])],
-            'prefs' => profile_prefs($p), 'scores' => $scores]);
+            'prefs' => profile_prefs($p), 'scores' => $scores, 'catalogue' => ['published' => $pubs, 'collections' => $cols, 'likes' => $likes]]);
 
     case 'auth.delete':
         $u = writer(true);
@@ -439,6 +483,238 @@ switch ($r) {
     case 'sc.empty_trash':
         $u = writer();
         q('DELETE FROM ' . t('sc_scores') . ' WHERE user_id = ? AND trashed_at IS NOT NULL', [$u['id']]);
+        send_json(['ok' => true]);
+
+    // ================================================================ the Catalogue (lib/catalog.php)
+
+    case 'pub.list':
+        // anybody: the published scores, with the filters of the Catalogue
+        only('GET');
+        $u = visitor();
+        [$rows, $more] = pub_search($_GET);
+        send_json(['ok' => true, 'scores' => pub_cards($rows, $u), 'more' => $more]);
+
+    case 'pub.get':
+        // anybody: a published score, to look at, play, download and copy. Its owner and the masters see it also when suspended
+        only('GET');
+        $u = visitor();
+        $p = pub_seen((string)($_GET['id'] ?? ''), $u, true);
+        $own = $u && (int)$p['user_id'] === (int)$u['id'];
+        $origin = $p['origin'] ? q('SELECT pid, title, byname FROM ' . t('sc_pubs') . " WHERE id = ? AND status = 'active'", [$p['origin']])->fetch() : null;
+        $score = $own && $p['score_id'] ? q('SELECT sid FROM ' . t('sc_scores') . ' WHERE id = ? AND trashed_at IS NULL', [$p['score_id']])->fetchColumn() : null;
+        $out = pub_card($p, $u ? (bool)liked_set($u, [(int)$p['id']]) : false, $own || ($u && is_master($u))) + ['about' => $p['about'], 'settings' => clean_settings(json_decode((string)$p['settings'], true)), 'list' => json_decode((string)$p['items'], true) ?: [],
+            'origin' => $origin ? ['id' => $origin['pid'], 'title' => $origin['title'], 'by' => $origin['byname']] : null, 'mine' => $own];
+        $out['score'] = $score ?: null; // the score it was published from, for its owner (to change it and publish it again)
+        // the collections of the account, and which hold this score: for «Add to a collection»
+        $cols = $u ? array_map(fn($c) => ['id' => $c['cid'], 'title' => $c['title'], 'has' => (bool)(int)$c['has']], q('SELECT c.cid, c.title, EXISTS(SELECT 1 FROM ' . t('sc_col_items') . ' i WHERE i.col_id = c.id AND i.pub_id = ?) AS has FROM ' . t('sc_cols') . ' c WHERE c.user_id = ? ORDER BY c.updated_at DESC', [$p['id'], $u['id']])->fetchAll()) : [];
+        send_json(['ok' => true, 'score' => $out, 'cols' => $cols]);
+
+    case 'pub.thumb':
+        // anybody: the small picture of a published score (the cards, the preview of a shared link)
+        only('GET');
+        $p = q('SELECT thumb, updated_at, status FROM ' . t('sc_pubs') . ' WHERE pid = ?', [valid_code($_GET['id'] ?? '')])->fetch();
+        if (!$p || $p['status'] !== 'active' || !preg_match('#^data:(image/(?:png|jpeg|webp));base64,(.+)$#', (string)$p['thumb'], $m)) { http_response_code(404); exit; }
+        header('Content-Type: ' . $m[1]);
+        header('Cache-Control: public, max-age=604800');
+        header('X-Content-Type-Options: nosniff');
+        header_remove('X-Robots-Tag');
+        echo base64_decode($m[2]);
+        exit;
+
+    case 'pub.composers':
+        // anybody: the composers of the Catalogue, with how many scores each
+        only('GET');
+        send_json(['ok' => true, 'composers' => array_map(fn($x) => ['name' => $x['composer'], 'n' => (int)$x['n']], q('SELECT composer, COUNT(*) n FROM ' . t('sc_pubs') . " WHERE status = 'active' AND composer <> '' GROUP BY composer ORDER BY composer LIMIT 2000")->fetchAll())]);
+
+    case 'pub.played':
+        // anybody: a score of the Catalogue was played (once a page; a few hundred an hour from one address at most)
+        only('POST');
+        if (too_many_attempts('play', 200, 60)) send_json(['ok' => true]);
+        record_attempt('play');
+        q('UPDATE ' . t('sc_pubs') . " SET plays = plays + 1 WHERE pid = ? AND status = 'active'", [valid_code(body()['id'] ?? '')]);
+        send_json(['ok' => true]);
+
+    case 'pub.of':
+        // the publication of a score of the account (the window «Publish to the Catalogue» of the editor), or null
+        $u = reader();
+        $sc = own_score($u, $_GET['id'] ?? '');
+        $p = q('SELECT ' . PUB_CARD_COLS . ' FROM ' . t('sc_pubs') . ' p WHERE p.score_id = ?', [$sc['id']])->fetch();
+        send_json(['ok' => true, 'pub' => $p ? pub_card($p, false, true) + ['about' => $p['about']] : null, 'name' => $u['name']]);
+
+    case 'pub.publish':
+        // {id: the score, title, composer, era, byname, kind, genre, level, about, agree}: published, or published again (the
+        // copy in the Catalogue becomes the score as it is now; its address stays)
+        $u = writer();
+        $b = body();
+        if (empty($b['agree'])) fail('agree_required', 422);
+        $sc = own_score($u, $b['id'] ?? '');
+        $f = pub_fields($b, ui_lang($b));
+        $items = json_decode((string)$sc['items'], true) ?: [];
+        if (!pub_has_notes($items)) fail('pub_empty', 422);
+        $settings = clean_settings(json_decode((string)$sc['settings'], true));
+        [$key, $time] = pub_start($items);
+        $ins = implode(',', pub_instruments($settings));
+        $was = q('SELECT id, pid, status FROM ' . t('sc_pubs') . ' WHERE score_id = ?', [$sc['id']])->fetch();
+        if ($was && $was['status'] !== 'active') fail('pub_suspended', 403);
+        $origin = $sc['origin'] ? (int)q('SELECT id FROM ' . t('sc_pubs') . ' WHERE id = ?', [$sc['origin']])->fetchColumn() : 0;
+        if ($was && $origin === (int)$was['id']) $origin = 0;
+        $vals = [$f['title'], $f['composer'], $f['era'], $f['byname'], $f['kind'], $f['genre'], $f['level'], $f['about'], $ins, $key, $time, json_out($settings), (string)$sc['items'], (string)$sc['thumb'], (int)$sc['n_measures'], (int)$sc['bytes'], $origin ?: null, now_utc()];
+        if ($was) {
+            q('UPDATE ' . t('sc_pubs') . ' SET title = ?, composer = ?, era = ?, byname = ?, kind = ?, genre = ?, level = ?, about = ?, ins = ?, key_sig = ?, time_sig = ?, settings = ?, items = ?, thumb = ?, n_measures = ?, bytes = ?, origin = ?, updated_at = ? WHERE id = ?', array_merge($vals, [$was['id']]));
+            $pid = $was['pid'];
+        } else {
+            if ((int)q('SELECT COUNT(*) FROM ' . t('sc_pubs') . ' WHERE user_id = ?', [$u['id']])->fetchColumn() >= PUB_MAX) fail('pub_limit', 422);
+            if ((int)q('SELECT COUNT(*) FROM ' . t('sc_pubs') . ' WHERE user_id = ? AND published_at > ?', [$u['id'], gmdate('Y-m-d H:i:s', time() - 86400)])->fetchColumn() >= PUB_PER_DAY) fail('pub_today', 429);
+            $pid = new_code('sc_pubs', 'pid');
+            q('INSERT INTO ' . t('sc_pubs') . ' (title, composer, era, byname, kind, genre, level, about, ins, key_sig, time_sig, settings, items, thumb, n_measures, bytes, origin, updated_at, pid, user_id, score_id, published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                array_merge($vals, [$pid, $u['id'], $sc['id'], now_utc()]));
+        }
+        $p = pub_row($pid);
+        send_json(['ok' => true, 'pub' => pub_card($p, false, true) + ['about' => $p['about']], 'url' => pub_url($pid)]);
+
+    case 'pub.unpublish':
+        // {id}: out of the Catalogue (its likes, its places in collections and its reports go with it). The copies others
+        // made stay theirs (CC0)
+        $u = writer();
+        $p = q('SELECT id FROM ' . t('sc_pubs') . ' WHERE pid = ? AND user_id = ?', [valid_code(body()['id'] ?? ''), $u['id']])->fetch();
+        if (!$p) fail('pub_not_found', 404);
+        q('DELETE FROM ' . t('sc_pubs') . ' WHERE id = ?', [$p['id']]);
+        send_json(['ok' => true]);
+
+    case 'pub.copy':
+        // {id}: a copy of a published score among the scores of the account (it remembers where it comes from)
+        $u = writer();
+        $p = pub_seen((string)(body()['id'] ?? ''), $u, true);
+        $score = create_score($u, (string)$p['title'], json_decode((string)$p['settings'], true) ?: [], json_decode((string)$p['items'], true) ?: [], (string)$p['thumb']);
+        q('UPDATE ' . t('sc_scores') . ' SET origin = ? WHERE id = ?', [$p['id'], $score['id']]);
+        if ((int)$p['user_id'] !== (int)$u['id']) q('UPDATE ' . t('sc_pubs') . ' SET copies = copies + 1 WHERE id = ?', [$p['id']]);
+        send_json(['ok' => true, 'score' => out_score_card($score)]);
+
+    case 'pub.like':
+        // {id, on}: the account likes a published score, or not any more
+        $u = writer();
+        $b = body();
+        $p = pub_seen((string)($b['id'] ?? ''), $u);
+        if (!empty($b['on'])) q('INSERT IGNORE INTO ' . t('sc_likes') . ' (user_id, pub_id, created_at) VALUES (?,?,?)', [$u['id'], $p['id'], now_utc()]);
+        else q('DELETE FROM ' . t('sc_likes') . ' WHERE user_id = ? AND pub_id = ?', [$u['id'], $p['id']]);
+        q('UPDATE ' . t('sc_pubs') . ' SET likes = (SELECT COUNT(*) FROM ' . t('sc_likes') . ' WHERE pub_id = ?) WHERE id = ?', [$p['id'], $p['id']]);
+        send_json(['ok' => true, 'likes' => (int)q('SELECT likes FROM ' . t('sc_pubs') . ' WHERE id = ?', [$p['id']])->fetchColumn()]);
+
+    case 'pub.mine':
+        // what the account has in the Catalogue: its publications (also suspended, with the note), its collections, what it likes
+        $u = reader();
+        $mine = q('SELECT ' . PUB_CARD_COLS . ', s.sid FROM ' . t('sc_pubs') . ' p LEFT JOIN ' . t('sc_scores') . ' s ON s.id = p.score_id AND s.trashed_at IS NULL WHERE p.user_id = ? ORDER BY p.updated_at DESC', [$u['id']])->fetchAll();
+        $cards = pub_cards($mine, $u, true);
+        foreach ($cards as $i => &$c) $c['score'] = $mine[$i]['sid'] ?: null;
+        unset($c);
+        $liked = q('SELECT ' . PUB_CARD_COLS . ' FROM ' . t('sc_likes') . ' l JOIN ' . t('sc_pubs') . " p ON p.id = l.pub_id WHERE l.user_id = ? AND p.status = 'active' ORDER BY l.created_at DESC LIMIT 500", [$u['id']])->fetchAll();
+        send_json(['ok' => true, 'pubs' => $cards, 'cols' => array_map(fn($c) => col_card($c, true), q('SELECT * FROM ' . t('sc_cols') . ' WHERE user_id = ? ORDER BY updated_at DESC', [$u['id']])->fetchAll()),
+            'liked' => pub_cards($liked, $u), 'name' => $u['name']]);
+
+    case 'pub.cols':
+        // anybody: the public collections, newest first (q: in their title or description)
+        only('GET');
+        $page = max(0, min(200, (int)($_GET['page'] ?? 0)));
+        $like = '%' . addcslashes(s($_GET, 'q', 80), '%_\\') . '%';
+        $rows = q('SELECT c.* FROM ' . t('sc_cols') . " c WHERE c.public = 1 AND c.status = 'active' AND (c.title LIKE ? OR c.about LIKE ? OR c.byname LIKE ?) AND EXISTS (SELECT 1 FROM " . t('sc_col_items') . ' i JOIN ' . t('sc_pubs') . " p ON p.id = i.pub_id WHERE i.col_id = c.id AND p.status = 'active') ORDER BY c.updated_at DESC LIMIT " . (PUB_PAGE + 1) . ' OFFSET ' . $page * PUB_PAGE, [$like, $like, $like])->fetchAll();
+        send_json(['ok' => true, 'cols' => array_map('col_card', array_slice($rows, 0, PUB_PAGE)), 'more' => count($rows) > PUB_PAGE]);
+
+    case 'pub.col':
+        // anybody: a public collection and its scores (its owner: a private one too, and every score it holds)
+        only('GET');
+        $u = visitor();
+        $c = col_seen((string)($_GET['id'] ?? ''), $u);
+        $own = $u && (int)$c['user_id'] === (int)$u['id'];
+        $rows = q('SELECT ' . PUB_CARD_COLS . ' FROM ' . t('sc_col_items') . ' i JOIN ' . t('sc_pubs') . ' p ON p.id = i.pub_id WHERE i.col_id = ?' . ($own ? '' : " AND p.status = 'active'") . ' ORDER BY i.pos, i.added_at', [$c['id']])->fetchAll();
+        send_json(['ok' => true, 'col' => col_card($c, $own || ($u && is_master($u))) + ['mine' => $own], 'scores' => pub_cards($rows, $u, $own)]);
+
+    case 'col.save':
+        // {id?, title, about, byname, public, add?}: a new collection (add: a published score to put in it at once), or its words
+        $u = writer();
+        $b = body();
+        $title = s($b, 'title', 120);
+        if ($title === '') fail('col_title', 422);
+        $by = s($b, 'byname', 80) ?: (string)$u['name'];
+        if (!empty($b['id'])) {
+            $c = own_col($u, $b['id']);
+            q('UPDATE ' . t('sc_cols') . ' SET title = ?, about = ?, byname = ?, public = ?, updated_at = ? WHERE id = ?', [$title, multiline($b, 'about', 1000), $by, empty($b['public']) ? 0 : 1, now_utc(), $c['id']]);
+        } else {
+            if ((int)q('SELECT COUNT(*) FROM ' . t('sc_cols') . ' WHERE user_id = ?', [$u['id']])->fetchColumn() >= COL_MAX) fail('col_limit', 422);
+            $cid = new_code('sc_cols', 'cid');
+            q('INSERT INTO ' . t('sc_cols') . ' (cid, user_id, title, about, byname, public, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)', [$cid, $u['id'], $title, multiline($b, 'about', 1000), $by, empty($b['public']) ? 0 : 1, now_utc(), now_utc()]);
+            $c = own_col($u, $cid);
+            if (!empty($b['add'])) { $p = pub_seen((string)$b['add'], $u); q('INSERT IGNORE INTO ' . t('sc_col_items') . ' (col_id, pub_id, pos, added_at) VALUES (?,?,0,?)', [$c['id'], $p['id'], now_utc()]); }
+        }
+        send_json(['ok' => true, 'col' => col_card(own_col($u, $c['cid']), true)]);
+
+    case 'col.delete':
+        $u = writer();
+        $c = own_col($u, body()['id'] ?? '');
+        q('DELETE FROM ' . t('sc_cols') . ' WHERE id = ?', [$c['id']]);
+        send_json(['ok' => true]);
+
+    case 'col.add':
+    case 'col.remove':
+        // {id: the collection, pub: the published score}
+        $u = writer();
+        $b = body();
+        $c = own_col($u, $b['id'] ?? '');
+        $p = pub_row((string)($b['pub'] ?? ''));
+        if (!$p) fail('pub_not_found', 404);
+        if ($r === 'col.add') {
+            if ($p['status'] !== 'active' && (int)$p['user_id'] !== (int)$u['id']) fail('pub_not_found', 404);
+            if ((int)q('SELECT COUNT(*) FROM ' . t('sc_col_items') . ' WHERE col_id = ?', [$c['id']])->fetchColumn() >= COL_ITEMS_MAX) fail('col_full', 422);
+            $pos = (int)q('SELECT COALESCE(MAX(pos), 0) + 1 FROM ' . t('sc_col_items') . ' WHERE col_id = ?', [$c['id']])->fetchColumn();
+            q('INSERT IGNORE INTO ' . t('sc_col_items') . ' (col_id, pub_id, pos, added_at) VALUES (?,?,?,?)', [$c['id'], $p['id'], $pos, now_utc()]);
+        } else q('DELETE FROM ' . t('sc_col_items') . ' WHERE col_id = ? AND pub_id = ?', [$c['id'], $p['id']]);
+        q('UPDATE ' . t('sc_cols') . ' SET updated_at = ? WHERE id = ?', [now_utc(), $c['id']]);
+        send_json(['ok' => true]);
+
+    case 'col.order':
+        // {id, pubs: [ids in the new order]}
+        $u = writer();
+        $b = body();
+        $c = own_col($u, $b['id'] ?? '');
+        $n = 0;
+        foreach (array_slice(is_array($b['pubs'] ?? null) ? $b['pubs'] : [], 0, COL_ITEMS_MAX) as $pid) {
+            $p = pub_row((string)$pid);
+            if ($p) q('UPDATE ' . t('sc_col_items') . ' SET pos = ? WHERE col_id = ? AND pub_id = ?', [++$n, $c['id'], $p['id']]);
+        }
+        send_json(['ok' => true]);
+
+    // ================================================================ SavOffice Admin: the Catalogue
+
+    case 'master.pubs':
+        // the published scores (q: title, composer, name shown, owner, address; f: '' | reported | suspended), 50 a page
+        require_master();
+        $q2 = s($_GET, 'q', 80);
+        $like = '%' . addcslashes($q2, '%_\\') . '%';
+        $f = (string)($_GET['f'] ?? '');
+        $open = '(SELECT COUNT(*) FROM ' . mod_t('reports') . " r WHERE r.content_kind = 'score' AND r.content_id = p.id AND r.status = 'open')";
+        $where = $f === 'suspended' ? " AND p.status = 'suspended'" : ($f === 'reported' ? " AND $open > 0" : '');
+        $page = max(0, (int)($_GET['page'] ?? 0));
+        // the reports table of the shared moderation is made with the first report: mod_tables() makes it when it is missing
+        $rows = mod_tables(fn() => q('SELECT ' . PUB_CARD_COLS . ", u.name AS owner, u.email, $open AS reports FROM " . t('sc_pubs') . ' p JOIN ' . t('users') . " u ON u.id = p.user_id
+            WHERE (p.title LIKE ? OR p.composer LIKE ? OR p.byname LIKE ? OR u.email LIKE ? OR p.pid = ?)$where ORDER BY p.published_at DESC LIMIT 51 OFFSET " . $page * 50, [$like, $like, $like, $like, $q2])->fetchAll());
+        send_json(['ok' => true, 'more' => count($rows) > 50, 'pubs' => array_map(fn($p) => pub_card($p, false, true) + ['owner' => $p['owner'], 'email' => $p['email'], 'reports' => (int)$p['reports']], array_slice($rows, 0, 50))]);
+
+    case 'master.pub':
+        // {id | col, do: suspend | restore, note}: a published score (or a public collection) out of the Catalogue, or back
+        only('POST');
+        $u = require_master();
+        require_csrf($u);
+        $b = body();
+        $on = ($b['do'] ?? '') === 'suspend';
+        $note = $on ? multiline($b, 'note', 300) : '';
+        if (!empty($b['col'])) {
+            $id = q('SELECT id FROM ' . t('sc_cols') . ' WHERE cid = ?', [valid_code($b['col'])])->fetchColumn();
+            if (!$id) fail('col_not_found', 404);
+            pub_suspend($u, 'collection', (int)$id, $on, $note);
+        } else {
+            $p = pub_row((string)($b['id'] ?? ''));
+            if (!$p) fail('pub_not_found', 404);
+            pub_suspend($u, 'score', (int)$p['id'], $on, $note);
+        }
         send_json(['ok' => true]);
 
     default:

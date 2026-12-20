@@ -226,6 +226,22 @@ export async function editorScreen(root, id) {
     }
   }
   const keepHere = () => (guest ? undefined : keepOff('savscores', D.id, { title, settings: clone(settings), list: all(), version, dirty: [...dirty], titleDirty, lookDirty }));
+  /** Everything saved now, with a new small picture (before the Catalogue copies the score as the server has it). */
+  async function saveNow() {
+    thumbDirty = true;
+    for (let i = 0; i < 60 && (busy() || saving || thumbDirty); i++) {
+      await flush(true);
+      if (busy() || saving) await new Promise((r) => setTimeout(r, 150));
+    }
+    if (busy()) throw Object.assign(new Error('not_saved'), { code: 'not_saved' });
+  }
+  /** «Publish to the Catalogue» (catalog.js): the score of the account, never one of a visit without an account. */
+  const publish = async () => {
+    closeText();
+    if (guest) return window.SavOffice?.guest?.need?.(t('pub_menu'));
+    const { publishDialog } = await import('./catalog.js');
+    await publishDialog({ id: D.id, title, composer: settings.composer, save: saveNow });
+  };
   /** Another window saved this score: its measures come here (nothing waits to leave from this one). */
   async function refresh() {
     const x = (await api('sc.get', undefined, { id: D.id, quiet: 1 })).score;
@@ -858,6 +874,8 @@ export async function editorScreen(root, id) {
     ['panel-top', t('page_setup'), () => setTab('page')],
     ['audio-lines', t('mixer'), () => setTab('sound')],
     ['arrow-up-down', t('transpose'), () => transposeDialog(ed)],
+    '-',
+    ['send', t('pub_menu'), () => publish()],
     '-',
     ['plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }], ['between-vertical-start', t('insert_measure'), () => insertMeasures(1), { kbd: 'Ins' }], ['trash-2', t('delete_measures'), () => deleteMeasures(), { kbd: 'Mod+Del' }],
     ['file-up', t('add_from_file'), () => importFile()],

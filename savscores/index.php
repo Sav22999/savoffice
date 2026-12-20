@@ -9,14 +9,44 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
 header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.savaccount.eu; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.savaccount.eu https://savcomponents.com https://www.savcomponents.com; font-src 'self' data:; connect-src 'self' https://www.savaccount.eu; object-src 'none'; base-uri 'self'; form-action 'self' https://www.savaccount.eu; frame-ancestors 'self'");
 $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f) ?: 1);
+// A page of the Catalogue (?catalog, ?c=<id>, ?collection=<id>): its own title, words and picture for search engines and
+// link previews, and its words and links as plain HTML until the app draws the page (lib/catalog.php, catalog_page)
+$cat = null;
+if (isset($_GET['catalog']) || isset($_GET['c']) || isset($_GET['collection'])) {
+    try {
+        require __DIR__ . '/lib/bootstrap.php';
+        require __DIR__ . '/lib/scores.php';
+        require __DIR__ . '/lib/catalog.php';
+        $cat = credentials() ? catalog_page($_GET, ($_GET['lang'] ?? '') === 'it' || (!isset($_GET['lang']) && stripos((string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''), 'it') === 0)) : null;
+    } catch (Throwable $err) {
+        error_log('SavScores catalogue page: ' . $err->getMessage());
+        $cat = null;
+    }
+    if (!$cat) header('X-Robots-Tag: noindex');
+}
+$x = static fn(string $s): string => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 ?><!doctype html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<?php if ($cat): ?>
+    <title><?= $x($cat['title']) ?></title>
+    <meta name="description" content="<?= $x($cat['desc']) ?>">
+    <link rel="canonical" href="<?= $x($cat['url']) ?>">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SavOffice">
+    <meta property="og:title" content="<?= $x($cat['title']) ?>">
+    <meta property="og:description" content="<?= $x($cat['desc']) ?>">
+    <meta property="og:url" content="<?= $x($cat['url']) ?>">
+    <meta property="og:image" content="<?= $x($cat['image'] ?: 'https://www.savoffice.eu/savscores/icons/icon-512.png') ?>">
+    <meta name="twitter:card" content="<?= $cat['image'] ? 'summary_large_image' : 'summary' ?>">
+    <script type="application/ld+json"><?= json_encode($cat['ld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<?php else: ?>
     <title>SavScores</title>
 <?php require_once dirname(__DIR__) . '/include/app-meta.php'; app_meta('savscores'); ?>
     <meta name="description" content="Free, open music notation: write scores for piano, voice, choir, band or orchestra, with notes, rests, keys, clefs, lyrics and chords; listen to them, print them, export MusicXML, PDF and MIDI. Part of SavOffice.">
+<?php endif; ?>
     <meta name="theme-color" content="#7a1f3d">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="icon" href="icons/favicon.ico" sizes="32x32">
@@ -31,6 +61,9 @@ $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f
 </head>
 <body>
 <div id="app">
+<?php if ($cat): ?>
+    <main class="seo"><?= $cat['html'] ?></main>
+<?php endif; ?>
     <noscript>SavScores needs JavaScript.</noscript>
 </div>
 <script defer src="<?= $v('../assets/sav/sav.js') ?>"></script>

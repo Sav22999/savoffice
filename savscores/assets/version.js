@@ -1,7 +1,15 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.17';
+export const VERSION = '1.1.0';
 
 export const CHANGES = [
+  {
+    v: '1.1.0', date: '2026-12-20', items: [
+      ['The Catalogue: scores everybody can find, play, download and copy, free under CC0. Search by title, composer, instrument, genre and level; the page of each composer; the most popular', 'Il Catalogo: spartiti che tutti possono trovare, ascoltare, scaricare e copiare, liberi con licenza CC0. Si cerca per titolo, compositore, strumento, genere e difficoltà; la pagina di ogni compositore; i più popolari'],
+      ['Publish a score from the editor (⋮ › Publish to the Catalogue): a copy of it as it is now, with the composer, the period, the genre, the level and the name to show; publish it again to update it, or take it out', 'Pubblica uno spartito dall’editor (⋮ › Pubblica nel Catalogo): ne va una copia com’è adesso, con il compositore, l’epoca, il genere, la difficoltà e il nome da mostrare; ripubblicalo per aggiornarlo, o toglilo'],
+      ['Copy a score of the Catalogue among yours to change it (it remembers where it comes from), like it, gather scores in collections, private or public, and report what breaks the rules', 'Copia uno spartito del Catalogo tra i tuoi per modificarlo (ricorda da dove viene), mettigli «Mi piace», raccogli gli spartiti in raccolte, private o pubbliche, e segnala ciò che viola le regole'],
+      ['Catalogue and My Catalogue in the home: every published score, and what you published, your collections, what you like', 'Catalogo e Il mio Catalogo nella home: tutti gli spartiti pubblicati, e quello che hai pubblicato, le tue raccolte, quello che ti piace'],
+    ],
+  },
   {
     v: '1.0.17', date: '2026-12-20', items: [
       ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],

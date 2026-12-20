@@ -9,6 +9,16 @@ import { exampleScore } from './model.js';
 import { fromTemplate, scorePreview } from './home.js';
 
 export const go = (x) => { if (location.hash === x) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = x; };
+/** Whether the address is a page of the Catalogue (?catalog, ?c=<id>, ?collection=<id>: catalog.js). */
+export const isCatalog = () => { const q = new URLSearchParams(location.search); return q.has('catalog') || q.has('c') || q.has('collection'); };
+/** To another address of the app without loading the page again (a page of the Catalogue, or out of it: app.js draws it). */
+export function nav(url) {
+  const to = new URL(url, location.href);
+  if (to.href === location.href) return;
+  history.pushState(null, '', to.href);
+  dispatchEvent(new Event('savscores-nav'));
+  scrollTo(0, 0);
+}
 
 // ------------------------------------------------------------------ preferences (kept in the account, or in this browser)
 
@@ -91,8 +101,11 @@ export function commands(...groups) {
 
 export function signedIn(r) {
   setUser(r.user, r.csrf);
-  const next = sessionStorage.getItem('savscores-next');
+  const next = sessionStorage.getItem('savscores-next'), back = sessionStorage.getItem('savscores-back');
   sessionStorage.removeItem('savscores-next');
+  sessionStorage.removeItem('savscores-back');
+  // signed in from a page of the Catalogue: back to it
+  if (!next && back && /^\?(catalog|c=|collection=)/.test(back)) return nav('./' + back);
   go(next || '#/');
 }
 function authCard(mode) {
@@ -156,7 +169,8 @@ export function land(root, mode, note) {
   const feat = (ic, k) => h('div.feat', icon(ic), h('h3', t(k)), h('p', t(k + '_t')));
   const step = (n, k) => h('li', h('span.num', String(n)), h('div', h('strong', t(k)), h('span.muted', t(k + '_t'))));
   put(root, h('div.landing', top(btn(t('sign_in'), { appearance: 'outline', href: '#/signin' })),
-    h('main.lmain', h('section.hero', h('div.hero-t', h('span.kicker', icon('music'), ' ', t('land_kicker')), h('h1', t('land_title')), h('p', t('land_text')), h('div.prow', primary(t('l_cta'), { size: 'lg', href: '#/signup' }), btn(t('sign_in'), { size: 'lg', appearance: 'ghost', href: '#/signin' })), h('small', t('l_small')), h('div.lguest', btn(t('guest_try'), { size: 'sm', appearance: 'outline', variant: 'neutral', icon: 'user', onclick: () => import('./home.js').then((m) => m.guestStart()).catch(fail) }), h('small.muted', t('guest_try_t')))), stage),
+    h('main.lmain', h('section.hero', h('div.hero-t', h('span.kicker', icon('music'), ' ', t('land_kicker')), h('h1', t('land_title')), h('p', t('land_text')), h('div.prow', primary(t('l_cta'), { size: 'lg', href: '#/signup' }), btn(t('sign_in'), { size: 'lg', appearance: 'ghost', href: '#/signin' })), h('small', t('l_small')),
+      h('div.lguest', btn(t('browse'), { size: 'sm', appearance: 'outline', variant: 'neutral', icon: 'globe', href: '?catalog', onclick: (e) => { e.preventDefault(); nav('?catalog'); } }), h('small.muted', t('browse_t'))), h('div.lguest', btn(t('guest_try'), { size: 'sm', appearance: 'outline', variant: 'neutral', icon: 'user', onclick: () => import('./home.js').then((m) => m.guestStart()).catch(fail) }), h('small.muted', t('guest_try_t')))), stage),
       h('section.feats', feat('music', 'ft_notes'), feat('play', 'ft_play'), feat('mic-vocal', 'ft_lyrics'), feat('languages', 'ft_names'), feat('file-down', 'ft_files'), feat('shield', 'ft_free')),
       h('section.how', h('h2', t('how_title')), h('ol.steps', step(1, 'how_1'), step(2, 'how_2'), step(3, 'how_3')))), credit()));
   return heroDeck(stage, cards);
