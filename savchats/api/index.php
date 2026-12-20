@@ -221,9 +221,15 @@ function in_list(array $ids, string $col = 'uid'): string
     return $col . ' IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
 }
 
+/** The order of the writes of the items: microseconds (ch_items.seq). */
+function seq_now(): int
+{
+    return (int)floor(microtime(true) * 1000000);
+}
+
 function out_item(array $x): array
 {
-    $o = ['id' => (int)$x['id'], 'uid' => $x['uid'], 'kind' => $x['kind'], 'data' => $x['data'], 'rev' => (int)$x['rev'], 'created' => iso($x['created_at']), 'updated' => iso($x['updated_at'])];
+    $o = ['id' => (int)$x['id'], 'seq' => (int)($x['seq'] ?? 0), 'uid' => $x['uid'], 'kind' => $x['kind'], 'data' => $x['data'], 'rev' => (int)$x['rev'], 'created' => iso($x['created_at']), 'updated' => iso($x['updated_at'])];
     if ($x['kind'] === 'm') $o['conv'] = $x['conv'];
     if ($x['kind'] === 'c') $o['mark'] = (int)$x['mark'];
     return $o;
@@ -262,12 +268,12 @@ function put_items(int $uid, $list): array
         if (!$x) {
             if ($rev) { $conflicts[] = ['uid' => $id, 'gone' => true]; continue; }
             if ($room-- <= 0) fail('ch_full', 409);
-            q('INSERT INTO ' . t('ch_items') . ' (user_id, uid, kind, conv, data, rev, created_at, updated_at) VALUES (?,?,?,?,?,1,?,?)', [$uid, $id, $kind, $conv, $data, now_utc(), now_utc()]);
+            q('INSERT INTO ' . t('ch_items') . ' (user_id, uid, kind, conv, data, rev, seq, created_at, updated_at) VALUES (?,?,?,?,?,1,?,?,?)', [$uid, $id, $kind, $conv, $data, seq_now(), now_utc(), now_utc()]);
         } elseif ($x['kind'] !== $kind || $rev !== (int)$x['rev']) {
             $conflicts[] = out_item($x);
             continue;
         } else {
-            q('UPDATE ' . t('ch_items') . ' SET data = ?, rev = rev + 1, updated_at = ? WHERE id = ?', [$data, now_utc(), $x['id']]);
+            q('UPDATE ' . t('ch_items') . ' SET data = ?, rev = rev + 1, seq = ?, updated_at = ? WHERE id = ?', [$data, seq_now(), now_utc(), $x['id']]);
         }
         $done[] = $id;
     }
@@ -511,7 +517,7 @@ switch ($r) {
         }
         $last = $lastIds ? q('SELECT * FROM ' . t('ch_items') . ' WHERE user_id = ? AND ' . in_list($lastIds, 'id'), array_merge([$u['id']], $lastIds))->fetchAll() : [];
         send_json(['ok' => true, 'setup' => !empty($p['proof']) && !empty($p['pub']), 'me' => ['id' => $p['chat_id'], 'pub' => $p['pub'], 'keybox' => $p['keybox']],
-            'items' => array_map('out_item', $rows), 'last' => array_map('out_item', $last), 'unread' => (object)$unread, 'top' => (int)q('SELECT MAX(id) FROM ' . t('ch_items') . ' WHERE user_id = ?', [$u['id']])->fetchColumn(),
+            'items' => array_map('out_item', $rows), 'last' => array_map('out_item', $last), 'unread' => (object)$unread, 'top' => (int)q('SELECT MAX(id) FROM ' . t('ch_items') . ' WHERE user_id = ?', [$u['id']])->fetchColumn(), 'seq' => seq_now(),
             'limits' => ['group' => GROUP_MAX, 'file' => FILE_MAX, 'part' => PART_MAX, 'items' => MAX_ITEMS], 'space' => space_of($u['id']), 'now' => (int)round(microtime(true) * 1000)]);
 
     case 'ch.setup':
@@ -655,10 +661,15 @@ switch ($r) {
         $more = count($rows) > 200;
         // {since}: what another session of this account wrote after it (another tab, the phone: an envelope goes to the
         // first that asks), and how far each chat was read, so every open session follows (SavChats sync.js catchUp)
+        // {seq}: also what was changed (a reaction, an edit, a tick): every write after it, 5 seconds back for writes still
+        // being committed (the browser skips what it already has, by rev). {since} alone: SavChats 1.16.3, new items only
         $since = (int)(body()['since'] ?? 0);
+        $seq = (int)(body()['seq'] ?? 0);
         $news = $marks = [];
-        if ($since > 0) {
-            $news = array_map('out_item', q('SELECT * FROM ' . t('ch_items') . ' WHERE id > ? AND user_id = ? ORDER BY id LIMIT 300', [$since, $u['id']])->fetchAll());
+        if ($seq > 0 || $since > 0) {
+            $news = array_map('out_item', $seq > 0
+                ? q('SELECT * FROM ' . t('ch_items') . ' WHERE user_id = ? AND seq > ? ORDER BY seq LIMIT 300', [$u['id'], max(0, $seq - 5000000)])->fetchAll()
+                : q('SELECT * FROM ' . t('ch_items') . ' WHERE id > ? AND user_id = ? ORDER BY id LIMIT 300', [$since, $u['id']])->fetchAll());
             foreach (q('SELECT uid, mark FROM ' . t('ch_items') . " WHERE user_id = ? AND kind = 'c'", [$u['id']])->fetchAll() as $x) if ((int)$x['mark']) $marks[$x['uid']] = (int)$x['mark'];
         }
         send_json(['ok' => true, 'items' => $news, 'marks' => (object)$marks, 'env' => array_map(fn($x) => ['id' => (int)$x['id'], 'from' => $x['chat_id'], 'pub' => $x['pub'], 'data' => $x['data'], 'eph' => (bool)$x['eph'], 'at' => iso($x['created_at'])], array_slice($rows, 0, 200)),

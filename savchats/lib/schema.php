@@ -104,5 +104,8 @@ function ch_schema_statements(string $p): array
 function install_ch_schema(PDO $pdo, string $prefix): void
 {
     foreach (ch_schema_statements($prefix) as $sql) $pdo->exec($sql);
+    // 2: seq, the time (in microseconds) an item was last written: every open session of the account asks what changed
+    // after the last one it saw (ch.poll), so a reaction, an edit, a tick taken by another session show at once
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}ch_items` LIKE 'seq'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}ch_items` ADD COLUMN `seq` BIGINT UNSIGNED NOT NULL DEFAULT 0, ADD KEY `ix_user_seq` (`user_id`, `seq`)");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('ch_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)CH_SCHEMA_VERSION]);
 }

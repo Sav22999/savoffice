@@ -21,7 +21,7 @@ import { S, api, now, tell } from './store.js';
 import { isOpen, awake, uidOf } from './vault.js';
 import { openFrom, sealFor, newId, fingerprint } from './crypto.js';
 import { wordsOf } from './files.js';
-import { hideSpoilers, addMsg, cleanLoc, cleanPoll, locFallback, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead, wrote, openMsg } from './data.js';
+import { hideSpoilers, addMsg, cleanLoc, cleanPoll, locFallback, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead, wrote, openMsg, pending, holderOf, keepLook, SETTINGS_UID } from './data.js';
 import { newUid, seal } from './vault.js';
 import { t } from './i18n.js';
 
@@ -497,7 +497,7 @@ async function poll() {
   polling = true;
   try {
     for (let round = 0; round < 10; round++) {
-      const r = await api('ch.poll', { since: S.top || 0 }); // a POST: never an old answer kept for offline use (offline-sw.js keeps GETs)
+      const r = await api('ch.poll', { since: S.top || 0, seq: S.seq || 0 }); // a POST: never an old answer kept for offline use (offline-sw.js keeps GETs)
       await catchUp(r).catch((x) => console.warn('SavChats catch up', x));
       if (!r.env.length) break;
       if (r.env.some((e) => !e.eph)) hurry(15000); // a conversation going on: its receipts and replies follow soon
@@ -518,32 +518,56 @@ async function poll() {
 }
 
 /**
- * What another session of this account did meanwhile (another tab, the phone): the messages, chats and contacts it
- * kept (an envelope goes to the first session that asks for it), and the chats it read. Without it, a second session
- * would miss those messages and keep counting as unread what was read elsewhere, until reloaded.
+ * What another session of this account did meanwhile (another tab, the phone): the messages, chats and contacts it kept
+ * (an envelope goes to the first session that asks for it) or changed (a reaction, an edit, a tick, a chat renamed, the
+ * settings), and the chats it read. Without it, a second session would miss all that until reloaded. A change waiting
+ * here to be written is left alone (the write merges the two); one this session already has (same rev) is skipped.
  */
+const handled = new Map(); // uid -> rev taken by catchUp (the server gives the last seconds again)
 async function catchUp(r) {
-  let changed = false;
+  let changed = false, prefs = false;
+  const { open } = await import('./vault.js');
   for (const x of r.items || []) {
     S.top = Math.max(S.top || 0, x.id || 0);
-    if (wrote.has(x.uid)) continue; // written here
+    S.seq = Math.max(S.seq || 0, x.seq || 0);
+    if (pending(x.uid) || (handled.get(x.uid) || 0) >= (x.rev || 0)) continue;
+    if (handled.size > 5000) handled.clear();
+    handled.set(x.uid, x.rev || 0);
     if (x.kind === 'm') {
       const c = S.convs.get(x.conv);
-      if (!c || findMsg(x.conv, x.uid)) continue;
+      if (!c) continue;
+      const box = S.msgs.get(x.conv), inBox = box?.list.find((m) => m.uid === x.uid), last = S.last.get(x.conv);
+      const known = inBox || (last?.uid === x.uid ? last : null);
+      if (known) {
+        if ((x.rev || 0) <= (known.rev || 0)) continue;
+        const m = await openMsg(x);
+        if (!m) continue;
+        for (const k of [inBox, last?.uid === x.uid ? last : null]) if (k) { for (const f of Object.keys(k)) if (!(f in m) && f !== 'st') delete k[f]; Object.assign(k, m); }
+        changed = true;
+        continue;
+      }
+      if (wrote.has(x.uid)) continue; // written here, not in memory any more
       const m = await openMsg(x);
       if (!m) continue;
       addMsg(x.conv, m);
       changed = true;
       const seen = S.open === x.conv && !document.hidden;
       if (!m.me && m.t !== 'sys' && (m.id || 0) > (c.mark || 0) && !seen) S.unread.set(x.conv, (S.unread.get(x.conv) || 0) + 1);
-    } else if (x.kind === 'c' && !S.convs.has(x.uid)) {
-      const { open } = await import('./vault.js');
+    } else if (x.kind === 'c' || x.kind === 'k') {
+      const have = x.kind === 'c' ? S.convs.get(x.uid) : holderOf('k', x.uid);
+      if (have && (x.rev || 0) <= (have.rev || 0)) continue;
+      if (!have && wrote.has(x.uid)) continue;
       const o = await open(x);
-      if (o) { S.convs.set(x.uid, { ...o, uid: x.uid, rev: x.rev, mark: x.mark }); changed = true; }
-    } else if (x.kind === 'k') {
-      const { open } = await import('./vault.js');
+      if (!o) continue;
+      if (x.kind === 'c') { if (have) Object.assign(have, o, { rev: x.rev }); else S.convs.set(x.uid, { ...o, uid: x.uid, rev: x.rev, mark: x.mark }); }
+      else if (typeof o.id === 'string') { const k = have || S.contacts.get(o.id); if (k) Object.assign(k, o, { uid: x.uid, rev: x.rev }); else S.contacts.set(o.id, { ...o, uid: x.uid, rev: x.rev }); }
+      S.raw.set(x.uid, x);
+      changed = true;
+    } else if (x.kind === 's' && x.uid === SETTINGS_UID && (x.rev || 0) > (S.settingsRev || 0)) {
       const o = await open(x);
-      if (o && typeof o.id === 'string' && !S.contacts.has(o.id)) { S.contacts.set(o.id, { ...o, uid: x.uid, rev: x.rev }); changed = true; }
+      if (!o) continue;
+      S.prefs = o.prefs || {}; S.settingsRev = x.rev;
+      prefs = true;
     }
   }
   // read elsewhere: what is still unread here is only what came after
@@ -556,7 +580,8 @@ async function catchUp(r) {
     if (n) S.unread.set(uid, n); else S.unread.delete(uid);
     changed = true;
   }
-  if (changed) { tell('msgs'); tell('unread'); }
+  if (prefs) { keepLook(); window.Sav?.setMode(pref('theme')); tell('prefs'); }
+  if (changed) { tell('convs'); tell('contacts'); tell('msgs'); tell('unread'); }
 }
 
 /** The key of who sent an envelope, checked against the one known: a new one is noted, the chat warns. */

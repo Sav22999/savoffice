@@ -55,6 +55,7 @@ export async function loadAll() {
   S.lastRaw = r.last || [];
   S.unread = new Map(Object.entries(r.unread || {}));
   S.top = Math.max(S.top || 0, +r.top || 0);
+  S.seq = Math.max(S.seq || 0, +r.seq || 0);
   S.loaded = true;
   if (isOpen()) await openArchive();
 }
@@ -83,7 +84,9 @@ export function save(kind, uid, get, o = {}) {
   timer = setTimeout(flush, 600);
   return running || Promise.resolve();
 }
-const holderOf = (kind, uid, conv) => (kind === 's' ? { rev: S.settingsRev } : kind === 'k' ? [...S.contacts.values()].find((c) => c.uid === uid) : kind === 'c' ? S.convs.get(uid) : findMsg(conv, uid));
+/** An item waiting here to be written (sync.js catchUp: a change from elsewhere does not overwrite it). */
+export const pending = (uid) => queue.has(uid);
+export const holderOf = (kind, uid, conv) => (kind === 's' ? { rev: S.settingsRev } : kind === 'k' ? [...S.contacts.values()].find((c) => c.uid === uid) : kind === 'c' ? S.convs.get(uid) : findMsg(conv, uid));
 export async function flush() {
   clearTimeout(timer);
   if (running) { await running; if (!queue.size) return; }
@@ -143,7 +146,7 @@ export const DEFAULTS = {
 };
 export const pref = (k) => (S.prefs?.[k] ?? DEFAULTS[k]);
 /** What the page needs before the Vault opens (the theme, how long the Vault stays open): kept in this browser, nothing else. */
-function keepLook() { emojiLook(pref('emoji')); try { localStorage.setItem(LOOK, JSON.stringify({ theme: pref('theme'), lock: pref('lock'), emoji: pref('emoji') })); } catch { /* private mode */ } }
+export function keepLook() { emojiLook(pref('emoji')); try { localStorage.setItem(LOOK, JSON.stringify({ theme: pref('theme'), lock: pref('lock'), emoji: pref('emoji') })); } catch { /* private mode */ } }
 /** The font of the emojis (Settings › Look): html[data-emoji], app.css. */
 export const emojiLook = (v) => { document.documentElement.dataset.emoji = ['savemojis', 'system', 'twemoji', 'noto'].includes(v) ? v : 'twemoji'; };
 export const look = () => { try { return JSON.parse(localStorage.getItem(LOOK) || '{}'); } catch { return {}; } };
