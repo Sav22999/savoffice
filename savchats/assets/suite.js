@@ -1,7 +1,9 @@
 /**
  * SavChats — something made in another app of SavOffice, sent in a chat (the + menu, «From a SavOffice app»):
- *   - a copy: the file as it is kept in SavDrive (the apps keep their files there), chosen with SavOffice.pickDrive among
- *     the kinds of file of that app; it goes as any file;
+ *   - a copy: one of the documents of that app (the list it keeps in SavDrive, office.get), made into its file by the app
+ *     itself: the document opens in a frame out of sight (?so-copy=…), its editor makes the file as «Download» does and
+ *     hands it back (SavOffice.exporter in savoffice.js); it goes as any file. «Choose in SavDrive» takes files of SavDrive
+ *     instead (SavOffice.pickDrive, the kinds of file of that app);
  *   - a link to take part (the apps where a document is shared with single-use links: SavDocuments, SavSpreadsheets,
  *     SavBooks, SavPresentations): one link for each person of the chat, made in that app (same site, its cookie) and sealed
  *     only for that person, so nobody opens the link of another. Whoever opens it first, signed in, gets the access chosen
@@ -24,11 +26,11 @@ export const APPS = [
   { app: 'savnotes', name: 'SavNotes', ext: ['savnot'] },
   { app: 'savscores', name: 'SavScores', ext: ['savsco', 'musicxml', 'mxl'] },
   { app: 'savtasks', name: 'SavTasks', ext: ['savtas'] },
-  { app: 'savcalendar', name: 'SavCalendar', ext: ['savcal', 'ics'] },
+  { app: 'savcalendar', name: 'SavCalendar', ext: ['savcal', 'ics'], drive: true },
   { app: 'savforms', name: 'SavForms', ext: ['savfor'] },
   { app: 'savsplits', name: 'SavSplits', ext: ['savspl'] },
   { app: 'savschedules', name: 'SavSchedules', ext: ['savsch'] },
-  { app: 'savcontacts', name: 'SavContacts', ext: ['savcon', 'vcf'] },
+  { app: 'savcontacts', name: 'SavContacts', ext: ['savcon', 'vcf'], drive: true },
 ];
 export const appOf = (id) => APPS.find((a) => a.app === id) || null;
 export const appLogo = (id, size = 28) => h('img.applogo', { src: `../${id}/icons/favicon.svg`, alt: '', width: size, height: size, draggable: false });
@@ -54,6 +56,37 @@ async function myDocs(a) {
   }
   const j = await call(a.app, 'doc.list');
   return (j.docs || []).filter((d) => d.role === 'owner' && !d.deleted && (!d.status || d.status === 'active')).map((d) => ({ id: d.id, title: d.title || t('untitled'), updated: d.updated }));
+}
+/** What this account keeps in the app, as the app lists it for SavDrive: [{id, title, updated, open}] (newest first). */
+async function appItems(a) {
+  const r = await fetch(`../savdrive/api/?r=office.get&app=${a.app}`, { credentials: 'same-origin', cache: 'no-store' });
+  if (r.status === 404) return [];
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j?.ok) throw new Error('suite_failed');
+  return (j.items || []).map((d) => ({ id: String(d[0]), title: String(d[1] || t('untitled')), updated: d[4] || null, open: String(d[5] || '') }))
+    .sort((x, y) => String(y.updated || '').localeCompare(String(x.updated || '')));
+}
+/** A document of the app made into its file by the app itself (in a frame out of sight): a File, or an error. */
+function makeCopy(a, item) {
+  return new Promise((ok, bad) => {
+    const tok = (Math.random().toString(36).slice(2, 12) + Date.now().toString(36)).slice(0, 30);
+    let u;
+    try { u = new URL(`../${a.app}/${item.open.replace(/^\/+/, '')}`, location.href); } catch { return bad(new Error('suite_failed')); }
+    if (u.origin !== location.origin || !u.pathname.startsWith(`/${a.app}/`)) return bad(new Error('suite_failed'));
+    u.searchParams.set('so-copy', tok);
+    const frame = h('iframe', { src: u.href, title: '', 'aria-hidden': 'true', tabindex: '-1', style: 'position:fixed;left:-12000px;top:0;width:1280px;height:900px;border:0;visibility:hidden' });
+    const end = () => { clearTimeout(slow); window.removeEventListener('message', got); frame.remove(); };
+    const got = (e) => {
+      if (e.origin !== location.origin || e.data?.soCopy !== tok) return;
+      end();
+      const b = e.data.blob;
+      if (b instanceof Blob && b.size) ok(new File([b], String(e.data.name || item.title).slice(0, 180), { type: b.type || '' }));
+      else bad(new Error('suite_copy_fail'));
+    };
+    const slow = setTimeout(() => { end(); bad(new Error('suite_copy_fail')); }, 60000);
+    window.addEventListener('message', got);
+    document.body.append(frame);
+  });
 }
 /** One single-use link for each person: {ID: url}. */
 async function makeLinks(a, doc, role, hours, people, csrf) {
@@ -94,11 +127,60 @@ export function suiteDialog({ people, sendFiles, send }) {
   const grid = () => {
     body.replaceChildren(h('p.muted.small', t('suite_intro')), h('div.suiteapps', APPS.map((a) => h('button.suiteapp', { type: 'button', onclick: () => chose(a) }, appLogo(a.app, 30), h('span.suitename', h('b', a.name), h('small.muted', t(a.link ? 'suite_link_too' : 'suite_copy_only')))))));
   };
-  const copy = async (a) => {
+  const head = (a) => h('div.suitehead', appLogo(a.app, 30), h('b', a.name));
+  const backTo = (fn) => btn(t('back'), { size: 'sm', icon: 'arrow-left', appearance: 'ghost', variant: 'neutral', onclick: fn });
+  /** The files of SavDrive of the kinds of that app (who keeps a .docx in SavDrive, not in SavDocuments). */
+  const fromDrive = async (a) => {
     close();
     if (!window.SavOffice?.pickDrive) return;
-    const files = await window.SavOffice.pickDrive({ multiple: true, ext: a.ext, title: t('suite_copy_from', { app: a.name }) });
+    const files = await window.SavOffice.pickDrive({ multiple: true, ext: a.ext, title: t('suite_drive_title', { app: a.name }) });
     if (files?.length) await sendFiles(files);
+  };
+  const driveBtn = (a) => btn(t('suite_drive'), { size: 'sm', icon: 'hard-drive', appearance: 'outline', variant: 'neutral', onclick: () => fromDrive(a) });
+  /** A copy: the documents of that app (only those), one or more, each made into its file by the app. */
+  const copy = async (a) => {
+    if (a.drive) return fromDrive(a);
+    body.replaceChildren(head(a), h('p.muted', t('loading')));
+    const back = a.link ? () => chose(a) : grid;
+    if (!(await meIn(a.app))) {
+      body.replaceChildren(head(a), h('p', t('suite_signin_copy', { app: a.name })),
+        h('div.prow.wrap', h('a.sav-link', { href: `../${a.app}/`, target: '_blank', rel: 'noopener' }, t('suite_open', { app: a.name })), h('span.spacer'), backTo(back), driveBtn(a)));
+      return;
+    }
+    let items = [];
+    try { items = await appItems(a); } catch { body.replaceChildren(head(a), h('p', t('suite_failed')), h('div.prow.wrap', backTo(back), h('span.spacer'), driveBtn(a))); return; }
+    if (!items.length) { body.replaceChildren(head(a), h('p', t('suite_noitems', { app: a.name })), h('div.prow.wrap', backTo(back), h('span.spacer'), driveBtn(a))); return; }
+    const picked = new Set();
+    const q = h('sav-input', { label: t('suite_search'), clearable: true });
+    const list = h('div.suitedocs', { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': t('suite_docs') });
+    const state = h('p.muted.small.suitestate', { 'aria-live': 'polite' });
+    const go = btn(t('suite_copy_send', { n: 0 }), { icon: 'send-horizontal', variant: 'primary', appearance: 'solid', disabled: true, onclick: async () => {
+      if (!picked.size || go.loading) return;
+      go.loading = true;
+      const files = [], bad = [];
+      for (const x of items.filter((y) => picked.has(y))) {
+        state.textContent = t('suite_copy_prep', { title: x.title });
+        try { files.push(await makeCopy(a, x)); } catch { bad.push(x.title); }
+      }
+      go.loading = false;
+      state.textContent = '';
+      if (bad.length) { const { toast } = await import('./ui.js'); toast(t('suite_copy_fail', { title: bad.join(', '), app: a.name }), 'danger'); }
+      if (!files.length) return;
+      close();
+      await sendFiles(files);
+    } });
+    const paintGo = () => { go.disabled = !picked.size; go.textContent = t('suite_copy_send', { n: picked.size }); };
+    const draw = () => {
+      const s = (q.value || '').trim().toLowerCase();
+      list.replaceChildren(...items.filter((x) => !s || x.title.toLowerCase().includes(s)).slice(0, 300).map((x) => h('button.suitedoc', { type: 'button', role: 'option', 'aria-selected': picked.has(x) ? 'true' : 'false', onclick: (e) => {
+        if (picked.has(x)) picked.delete(x); else if (picked.size < 10) picked.add(x);
+        e.currentTarget.setAttribute('aria-selected', picked.has(x) ? 'true' : 'false'); paintGo();
+      } }, appLogo(a.app, 22), h('span.grow', x.title), x.updated ? h('small.muted', new Date(String(x.updated).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(x.updated)) ? '' : 'Z')).toLocaleDateString()) : null)));
+    };
+    q.addEventListener('sav-input', draw); q.addEventListener('input', draw);
+    draw(); paintGo();
+    body.replaceChildren(head(a), h('p.muted.small', t('suite_copy_how', { app: a.name })), q, list, state,
+      h('div.prow.wrap', backTo(back), driveBtn(a), h('span.spacer'), go));
   };
   const chose = (a) => {
     if (!a.link) return copy(a);

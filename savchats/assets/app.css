@@ -178,8 +178,12 @@ sav-empty-state .prow { margin-top: .6rem; }
 .msg.me { align-self: flex-end; flex-direction: row-reverse; } .msg.them { align-self: flex-start; }
 .bcol { display: grid; min-width: 0; justify-items: start; } .msg.me .bcol { justify-items: end; }
 .avsp { width: 30px; flex: none; }
-.bub { position: relative; min-width: 4.5rem; max-width: 100%; padding: .42rem .7rem .32rem; border-radius: var(--r); background: var(--theirs, var(--theirs-def)); color: var(--sav-color-text); box-shadow: 0 1px 1px rgb(0 0 0 / .07); overflow-wrap: anywhere; font-size: var(--fs, .95rem); line-height: 1.38; }
-.sav-theme-dark .bub, .sav-theme-auto .bub { --theirs: unset; }
+.bub { position: relative; min-width: 4.5rem; max-width: 100%; padding: .42rem .7rem .32rem; border-radius: var(--r); background: var(--tb, var(--theirs-def)); color: var(--sav-color-text); box-shadow: 0 1px 1px rgb(0 0 0 / .07); overflow-wrap: anywhere; font-size: var(--fs, .95rem); line-height: 1.38; }
+/* the bubbles of the others: the colour chosen (Appearance, light tints) as it is in the light theme; in the dark one a
+   dark shade of it, so the light words stay readable (an unset custom property inherits: it would not take it away) */
+.msg, .popt { --tb: var(--theirs, var(--theirs-def)); }
+.sav-theme-dark .msg, .sav-theme-dark .popt { --tb: color-mix(in oklab, var(--theirs, var(--theirs-def)) 14%, var(--theirs-def)); }
+@media (prefers-color-scheme: dark) { .sav-theme-auto .msg, .sav-theme-auto .popt { --tb: color-mix(in oklab, var(--theirs, var(--theirs-def)) 14%, var(--theirs-def)); } }
 .msg.me .bub { background: var(--mine); color: var(--mine-ink); }
 .msg.them.first .bub { border-top-left-radius: var(--rs); } .msg.me.first .bub { border-top-right-radius: var(--rs); }
 .msg.them:not(.first) .bub { border-top-left-radius: var(--rs); } .msg.them:not(.last) .bub { border-bottom-left-radius: var(--rs); }
@@ -395,7 +399,7 @@ video.vimg { width: 100%; background: #000; }
 .popt:focus-visible, .pwho:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: 1px; }
 .pmark { flex: none; display: grid; place-items: center; width: 1.2rem; height: 1.2rem; margin-top: .05rem; border-radius: 50%; border: 2px solid currentColor; opacity: .55; font-size: .8rem; box-sizing: border-box; }
 .popt.multi .pmark { border-radius: 5px; }
-.popt.on .pmark { opacity: 1; background: currentColor; } .popt.on .pmark sav-icon { color: var(--theirs, var(--sav-color-surface)); }
+.popt.on .pmark { opacity: 1; background: currentColor; } .popt.on .pmark sav-icon { color: var(--tb, var(--sav-color-surface)); }
 .msg.me .popt.on .pmark sav-icon { color: var(--mine, var(--sav-color-primary)); }
 .plbody { flex: 1; min-width: 0; display: grid; gap: .3rem; }
 .plrow { display: flex; gap: .5rem; align-items: baseline; } .ptxt { flex: 1; min-width: 0; overflow-wrap: anywhere; } .pn { flex: none; font-size: .8rem; opacity: .8; font-variant-numeric: tabular-nums; }

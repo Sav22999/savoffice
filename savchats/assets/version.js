@@ -1,7 +1,13 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.8.1';
+export const VERSION = '1.8.2';
 
 export const CHANGES = [
+  {
+    v: '1.8.2', date: '2026-12-20', items: [
+      ['From a SavOffice app › A copy: only the documents of that app (search, up to 10), each made into its file by the app itself; «Choose in SavDrive» takes files of SavDrive instead', 'Da un’app di SavOffice › Una copia: solo i documenti di quell’app (con ricerca, fino a 10), ognuno trasformato in file dall’app stessa; «Scegli in SavDrive» prende invece i file di SavDrive'],
+      ['In the dark theme the colour chosen for the bubbles of the others becomes a dark shade of it, so the words stay readable', 'Nel tema scuro il colore scelto per i fumetti degli altri diventa una sua sfumatura scura, così le parole restano leggibili'],
+    ],
+  },
   {
     v: '1.8.1', date: '2026-12-20', items: [
       ['In the list of chats and in quotes, an icon of the app says what a message holds (voice message, photo, video, video message, audio, file, link, poll, position, spoiler), in place of an emoji; notifications say it in words', 'Nell’elenco delle chat e nelle citazioni, un’icona dell’app dice cosa contiene un messaggio (vocale, foto, video, messaggio video, audio, file, link, sondaggio, posizione, spoiler), al posto di un’emoji; le notifiche lo dicono a parole'],

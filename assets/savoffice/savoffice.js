@@ -1365,6 +1365,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       return r.ok;
     } catch { return false; } // the document stays: never in the way of SavDrive
   }
+  const COPY_ASK = (() => { try { return window.parent !== window && window.parent.location.origin === location.origin ? (/^[a-z0-9]{8,40}$/.exec(new URLSearchParams(location.search).get('so-copy') || '') || [])[0] || '' : ''; } catch { return ''; } })();
+  let copyGiven = false;
   window.SavOffice = Object.assign(window.SavOffice || {}, {
     paintDrive,
     exporter(x) {
@@ -1375,6 +1377,16 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       // back: an app that used to take its files in only (driveOpened) and now writes them back: its documents of before
       // that were only taken in from a file go back into it from now on
       if (exp && x.back) { const k = linkKey(), l = links()[k], ext = extOf(l?.name); if (l?.only) setLink(k, { ...l, only: undefined, ...(ext && ext !== OWN_EXT[appId] ? { orig: l.h } : {}) }); }
+      // opened by another page of the suite only to make its file (SavChats «Copy» of a document: ?so-copy=… in a frame
+      // of that page, same site): the file in its own format goes back to that page, once
+      if (exp && COPY_ASK && !copyGiven) {
+        copyGiven = true;
+        const cur = exp;
+        setTimeout(async () => {
+          try { const r = await cur.make(); window.parent.postMessage({ soCopy: COPY_ASK, blob: r?.blob || null, name: r?.name || 'file' }, location.origin); }
+          catch (e) { window.parent.postMessage({ soCopy: COPY_ASK, error: String(e?.message || e || 'failed') }, location.origin); }
+        }, 800);
+      }
       // the first document opened after a file of SavDrive was handed over is that file
       // (file: an editor that says which file its document came from takes only that one)
       if (exp && pending && Date.now() - pending.at < 120000 && (!('file' in x) || x.file === pending.file)) takePending(linkKey(), here(), true);
