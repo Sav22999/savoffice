@@ -1011,6 +1011,7 @@ async function convView(pane, c, o = {}) {
     ['images', t('from_photos'), () => fromPhotos()], // photos and videos of SavPhotos, several together (an album)
     ['layout-grid', t('suite_menu'), () => fromSuite()], // a copy of a file of another app, or a link to take part in it
     canRecordVideo() ? ['video', t('vmsg_menu'), () => videoMsgDialog()] : null, // a video message, from the front camera
+    pref('quickRec') !== 'voice' && canRecord() ? ['mic', t('voice_msg'), () => { if (!c.left) startRec(); }] : null, // when the voice message is not next to the box
     ['user-round', t('card_contact'), () => { if (!c.left) contactCard(); }], // a contact of SavContacts, as a card
     ['map-pin', t('loc_menu'), () => { if (!c.left) locDialog(c); }], // the position of now
     ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }], // a poll: in groups and between two people
@@ -1111,8 +1112,12 @@ async function convView(pane, c, o = {}) {
     const done = activity(c, 'pick'); // «is choosing photos or videos…» while the window is open
     md?.closed?.then(done, done);
   }
-  // a voice message: the microphone takes the place of Send while nothing is written (where the browser can record)
-  const micBtn = canRecord() ? h('sav-button.sendb.micb', { icon: 'mic', label: t('voice_rec'), title: t('voice_rec'), variant: 'primary', appearance: 'solid', square: true, disabled: c.left ? true : null, onclick: () => startRec() }) : null;
+  // while nothing is written, Send gives its place to a voice message or a video message (the setting quickRec, where
+  // the browser can record); with none, Send always stays
+  const quick = pref('quickRec');
+  const micBtn = quick === 'voice' && canRecord() ? h('sav-button.sendb.micb', { icon: 'mic', label: t('voice_rec'), title: t('voice_rec'), variant: 'primary', appearance: 'solid', square: true, disabled: c.left ? true : null, onclick: () => startRec() })
+    : quick === 'video' && canRecordVideo() ? h('sav-button.sendb.micb', { icon: 'video', label: t('vmsg_rec'), title: t('vmsg_rec'), variant: 'primary', appearance: 'solid', square: true, disabled: c.left ? true : null, onclick: () => { if (!c.left) videoMsgDialog(); } })
+    : null;
   // the emojis: a picker that stays open, each one written where the cursor is
   const emoBtn = h('sav-button.emob', { icon: 'smile', label: t('emoji_pick'), title: t('emoji_pick'), appearance: 'ghost', variant: 'neutral', square: true, disabled: c.left ? true : null });
   emoBtn.addEventListener('click', () => emojiPicker(emoBtn, (e) => {

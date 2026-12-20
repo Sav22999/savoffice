@@ -121,6 +121,7 @@ export async function settingsScreen(root, want = '') {
   // ---------------------------------------------------------------- chats: writing, files, the list
   const chats = () => (!open ? needVault(t('g_chats')) : section(t('g_chats'), t('g_chats_t'),
     sw('enter', t('enter_sends'), t('enter_sends_t')),
+    pick('quickRec', t('quick_rec'), t('quick_rec_t'), [['voice', t('voice_msg')], ['video', t('vmsg_menu')], ['none', t('quick_none')]]),
     sw('preview', t('list_preview'), t('list_preview_t')),
     pick('photo', t('photo_quality'), t('photo_quality_t'), [['standard', t('photo_standard')], ['original', t('photo_original')]]),
     row(t('files_space'), t('files_space_t'), h('span', `${size(S.space.used || 0)} / ${size(S.space.total || 0)}`))));

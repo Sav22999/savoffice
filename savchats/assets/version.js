@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.18.0';
+export const VERSION = '1.19.0';
 
 export const CHANGES = [
+  {
+    v: '1.19.0', date: '2026-12-20', items: [
+      ['Settings › Chats › Button next to the box: a voice message, a video message or none in the place of Send while nothing is written; the voice message is in the + menu when it is not there', 'Impostazioni › Chat › Pulsante accanto alla casella: un messaggio vocale, un messaggio video o niente al posto di Invia quando non hai scritto niente; il vocale è nel menu + quando non è lì'],
+    ],
+  },
   {
     v: '1.18.0', date: '2026-12-20', items: [
       ['SavContacts: link somebody of SavChats to a contact you already have (or save a new one), and they show with its name and picture; Unlink takes it away. A setting turns it off', 'SavContacts: collega qualcuno di SavChats a un contatto che hai già (o salvane uno nuovo) e compare con il suo nome e la sua foto; Scollega lo toglie. Un’impostazione lo spegne'],
