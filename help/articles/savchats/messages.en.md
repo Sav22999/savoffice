@@ -12,6 +12,8 @@ Write in the **Write a message** box, at the bottom of the chat, and press [[key
 
 A message can be up to 20,000 characters long. Web addresses become links, and a message of emoji only is shown large (both are changed in [[menu:Settings > Messages]]).
 
+To write an emoji press the face next to **+**: the emojis are by category, the ones used last on top, and you find them by their name in English or Italian. The box stays open, so you can pick more than one. To react with an emoji that is not among the six offered, press the face with the **+** at the end of the reactions.
+
 ## The format of the words
 
 Select some words in the box: a bar with the formats shows over it, and the same formats are at the top of the right-click menu (or a long press, on phones). Or use the keys, or write the marks yourself. Pressed again on words already formatted, the format goes.

@@ -12,6 +12,8 @@ Scrivi nel riquadro **Scrivi un messaggio**, in fondo alla chat, e premi [[key:E
 
 Un messaggio può essere lungo fino a 20.000 caratteri. Gli indirizzi web diventano link, e un messaggio di sole emoji si mostra grande (si cambiano in [[menu:Impostazioni > Messaggi]]).
 
+Per scrivere un’emoji premi la faccina accanto a **+**: le emoji sono divise per categorie, con quelle usate di recente in cima, e si cercano per nome in italiano o in inglese. Il riquadro resta aperto, così puoi sceglierne più di una. Per reagire con un’emoji che non è tra le sei proposte, premi la faccina con il **+** in fondo alle reazioni.
+
 ## Il formato delle parole
 
 Seleziona delle parole nel riquadro: sopra compare una barra con i formati, e gli stessi formati sono in cima al menu del tasto destro (o tenendo premuto, sul telefono). Oppure usa i tasti, o scrivi i segni tu stesso. Premuto di nuovo su parole già formattate, il formato si toglie.

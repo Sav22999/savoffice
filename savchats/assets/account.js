@@ -4,11 +4,11 @@ import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { VERSION } from './version.js';
 import { isOpen, lock } from './vault.js';
-import { look } from './data.js';
+import { look, emojiLook } from './data.js';
 
 export const go = (x) => { if (location.hash === x) dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = x; };
 
-export const applyTheme = () => window.Sav?.setMode((S.prefs?.theme) || look().theme || 'auto');
+export const applyTheme = () => { window.Sav?.setMode((S.prefs?.theme) || look().theme || 'auto'); emojiLook(S.prefs?.emoji || look().emoji); };
 export function setUser(u, csrf) {
   S.user = u;
   if (csrf) S.csrf = csrf;

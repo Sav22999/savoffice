@@ -107,9 +107,10 @@ export async function settingsScreen(root, want = '') {
         sw('names', t('show_names'), t('show_names_t')),
         sw('avatars', t('show_avatars'), t('show_avatars_t')),
         h('div.osub', t('content')),
+        pick('emoji', t('emoji_font'), t('emoji_font_t'), [['savemojis', 'SavEmojis Color'], ['system', t('emoji_system')], ['twemoji', 'Twemoji'], ['noto', 'Noto Color Emoji']]),
         sw('bigEmoji', t('big_emoji'), t('big_emoji_t')),
         sw('linkify', t('linkify'), t('linkify_t')),
-        row(t('reset_look'), t('reset_look_t'), small(t('reset'), { icon: 'rotate-ccw', onclick: async () => { const keys = ['tickSent', 'tickDelivered', 'tickRead', 'showTime', 'clock', 'seconds', 'dateSep', 'names', 'avatars', 'bigEmoji', 'bubble', 'theirs', 'shape', 'size', 'density', 'wall', 'linkify']; await setPrefs(Object.fromEntries(keys.map((k) => [k, DEFAULTS[k]]))); saved(); go('#/settings/messages'); } })))));
+        row(t('reset_look'), t('reset_look_t'), small(t('reset'), { icon: 'rotate-ccw', onclick: async () => { const keys = ['tickSent', 'tickDelivered', 'tickRead', 'showTime', 'clock', 'seconds', 'dateSep', 'names', 'avatars', 'emoji', 'bigEmoji', 'bubble', 'theirs', 'shape', 'size', 'density', 'wall', 'linkify']; await setPrefs(Object.fromEntries(keys.map((k) => [k, DEFAULTS[k]]))); saved(); go('#/settings/messages'); } })))));
   };
 
   // ---------------------------------------------------------------- chats: writing, files, the list

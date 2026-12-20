@@ -569,4 +569,27 @@ a.xrow:hover span, a.xrow:focus-visible span { text-decoration: underline; } .xr
 .tlbody { display: grid; gap: .7rem; width: min(17rem, 80vw); color: var(--sav-color-text); font-size: .9rem; white-space: normal; overflow-wrap: anywhere; }
 .tlnow { margin: 0; display: grid; gap: .15rem; } .tlnow span { color: var(--sav-color-text-muted); font-size: .85rem; }
 .tlbody sav-timeline-item.tloff { opacity: .55; } .tlnote { font-size: .78rem; }
+/* the emojis, drawn with the font chosen in Settings › Look (data.js emojiLook): only the code points of emojis take it */
+@font-face { font-family: "SavEmojis Color"; src: url(../../assets/fonts/emoji/savemojis-color.woff2) format("woff2"); font-display: swap; unicode-range: U+203C, U+2049, U+231A-23FF, U+24C2, U+25AA-27BF, U+2934-2935, U+2B05-2B55, U+3030, U+303D, U+3297, U+3299, U+200D, U+20E3, U+FE0F, U+1F000-1FAFF, U+E0020-E007F; }
+@font-face { font-family: "SavChats Twemoji"; src: url(../../assets/fonts/emoji/twemoji.woff2) format("woff2"); font-display: swap; unicode-range: U+203C, U+2049, U+231A-23FF, U+24C2, U+25AA-27BF, U+2934-2935, U+2B05-2B55, U+3030, U+303D, U+3297, U+3299, U+200D, U+20E3, U+FE0F, U+1F000-1FAFF, U+E0020-E007F; }
+@font-face { font-family: "SavChats Noto Emoji"; src: url(../../assets/fonts/emoji/notocoloremoji.woff2) format("woff2"); font-display: swap; unicode-range: U+203C, U+2049, U+231A-23FF, U+24C2, U+25AA-27BF, U+2934-2935, U+2B05-2B55, U+3030, U+303D, U+3297, U+3299, U+200D, U+20E3, U+FE0F, U+1F000-1FAFF, U+E0020-E007F; }
+html[data-emoji="savemojis"] { --sav-font: "SavEmojis Color", Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --emo-font: "SavEmojis Color"; }
+html[data-emoji="twemoji"] { --sav-font: "SavChats Twemoji", Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --emo-font: "SavChats Twemoji"; }
+html[data-emoji="noto"] { --sav-font: "SavChats Noto Emoji", Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; --emo-font: "SavChats Noto Emoji"; }
+.remo, .emo, .emotab { font-family: var(--emo-font, "Apple Color Emoji"), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+.remore { color: var(--sav-color-text-muted); font-size: 1.1rem; } .remore sav-icon { font-size: 1.15rem; }
+/* the picker */
+.emopop { position: fixed; z-index: 90; width: 22rem; max-width: calc(100vw - 16px); height: 24rem; max-height: calc(100vh - 16px); display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: .35rem;
+  padding: .55rem; border-radius: 16px; background: var(--sav-color-surface); color: var(--sav-color-text); border: 1px solid var(--sav-color-border); box-shadow: var(--shadow); }
+.emopop.sheet { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none; height: min(26rem, 60vh); border-radius: 18px 18px 0 0; padding-bottom: max(.55rem, env(safe-area-inset-bottom)); }
+.emotabs { display: flex; gap: .1rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--sav-color-border); padding-bottom: .3rem; }
+.emotab { all: unset; cursor: pointer; flex: 0 0 auto; font-size: 1.15rem; width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 8px; }
+.emotab:hover, .emotab:focus-visible { background: var(--sav-color-surface-2); } .emotab:focus-visible { outline: 2px solid var(--sav-color-primary); }
+.emogrid { overflow-y: auto; overscroll-behavior: contain; position: relative; }
+.emosec { content-visibility: auto; contain-intrinsic-size: auto 20rem; }
+.emoh { position: sticky; top: 0; z-index: 1; margin: 0; padding: .3rem .2rem; font-size: .75rem; font-weight: 600; color: var(--sav-color-text-muted); background: var(--sav-color-surface); }
+.emocells { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr)); }
+.emo { all: unset; cursor: pointer; font-size: 1.45rem; height: 2.25rem; display: grid; place-items: center; border-radius: 8px; line-height: 1; }
+.emo:hover, .emo:focus-visible { background: var(--sav-color-surface-2); } .emo:focus-visible { outline: 2px solid var(--sav-color-primary); }
+.emowait { padding: 1rem; text-align: center; }
 

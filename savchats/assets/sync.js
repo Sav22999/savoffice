@@ -666,7 +666,7 @@ async function onChange(c, from, o) {
   const found = await msgsByMid(c.uid, [o.mid]);
   const m = found.get(o.mid);
   if (!m) return;
-  if (o.k === 'react') { m.re = { ...(m.re || {}) }; if (o.e && [...String(o.e)].length <= 4) m.re[from] = String(o.e); else delete m.re[from]; }
+  if (o.k === 'react') { m.re = { ...(m.re || {}) }; if (o.e && [...String(o.e)].length <= 16 && !/[\s<>]/.test(o.e)) m.re[from] = String(o.e); else delete m.re[from]; }
   else if (o.k === 'vote') {
     // a vote in a poll (still open): only answers it has, one unless more may be chosen; none takes the vote back
     if (m.t !== 'poll' || !m.poll || m.poll.closed || m.del) return;

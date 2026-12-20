@@ -20,6 +20,7 @@ import { pollDialog, pollView, closePoll } from './polls.js';
 import { locDialog, locName, locView } from './location.js';
 import { inviteView } from './suite.js';
 import { cardView, cardText, cardDialog } from './cards.js';
+import { emojiPicker, closePicker } from './emoji.js';
 import { draw as drawFormat, hasMarks, MARKS } from './format.js';
 import { canRecordVideo, isVidMsg, MAX_VIDEO_MSG, openCamera, recordVideo, ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, kindOf, KINDS, splitKind, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
@@ -928,16 +929,19 @@ async function convView(pane, c, o = {}) {
   function reactPop(anchor, c, m) {
     const r = anchor.getBoundingClientRect();
     const items = REACTIONS.map((e) => h('button.remo', { type: 'button', class: m.re?.[S.me.id] === e ? 'on' : '', onclick: () => { pop.remove(); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); } }, e));
+    const more = h('button.remo.remore', { type: 'button', title: t('emoji_more'), 'aria-label': t('emoji_more'), onclick: () => emojiPicker(more, (e) => { pop.remove(); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); }) }, icon('smile-plus'));
+    items.push(more);
     const pop = h('div.rpop', { role: 'menu', style: `left:${Math.max(8, Math.min(innerWidth - 300, r.left - 120))}px;top:${Math.max(8, r.top - 56)}px` }, items);
     document.body.append(pop);
-    const off = (e) => { if (!pop.contains(e.target)) { pop.remove(); removeEventListener('pointerdown', off, true); } };
+    const off = (e) => { if (!pop.contains(e.target) && !e.target.closest?.('.emopop')) { pop.remove(); removeEventListener('pointerdown', off, true); } };
     setTimeout(() => addEventListener('pointerdown', off, true), 0);
   }
 
   function msgMenu(c, m) {
     const mine = !!m.me, txt = m.text;
     return [
-      { head: h('div.rrow', REACTIONS.map((e) => h('button.remo', { type: 'button', class: m.re?.[S.me.id] === e ? 'on' : '', onclick: () => { document.querySelectorAll('.ctxm, .so-ctx').forEach((x) => x.hide?.()); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); } }, e))) },
+      { head: h('div.rrow', REACTIONS.map((e) => h('button.remo', { type: 'button', class: m.re?.[S.me.id] === e ? 'on' : '', onclick: () => { document.querySelectorAll('.ctxm, .so-ctx').forEach((x) => x.hide?.()); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); } }, e)),
+        h('button.remo.remore', { type: 'button', title: t('emoji_more'), 'aria-label': t('emoji_more'), onclick: (ev) => { const b = ev.currentTarget; emojiPicker(b, (e) => react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail)); setTimeout(() => document.querySelectorAll('.ctxm, .so-ctx').forEach((x) => x.hide?.()), 0); } }, icon('smile-plus'))) },
       ['reply', t('reply'), () => startReply(m)],
       txt ? ['copy', t('copy'), () => copyText(txt)] : null,
       canEdit(c, m) ? ['pencil', t('edit'), () => startEdit(m)] : null,
@@ -1094,7 +1098,15 @@ async function convView(pane, c, o = {}) {
   }
   // a voice message: the microphone takes the place of Send while nothing is written (where the browser can record)
   const micBtn = canRecord() ? h('sav-button.sendb.micb', { icon: 'mic', label: t('voice_rec'), title: t('voice_rec'), variant: 'primary', appearance: 'solid', square: true, disabled: c.left ? true : null, onclick: () => startRec() }) : null;
-  const vrow = h('div.vrow', attachBtn, ta, sendBtn, micBtn);
+  // the emojis: a picker that stays open, each one written where the cursor is
+  const emoBtn = h('sav-button.emob', { icon: 'smile', label: t('emoji_pick'), title: t('emoji_pick'), appearance: 'ghost', variant: 'neutral', square: true, disabled: c.left ? true : null });
+  emoBtn.addEventListener('click', () => emojiPicker(emoBtn, (e) => {
+    const el = field(), v = String(ta.value || ''), a = el?.selectionStart ?? v.length, b = el?.selectionEnd ?? v.length;
+    ta.value = v.slice(0, a) + e + v.slice(b); swap();
+    const at = a + e.length;
+    setTimeout(() => { try { field()?.setSelectionRange(at, at); } catch { /* not a text field */ } }, 0);
+  }, { stay: true }));
+  const vrow = h('div.vrow', attachBtn, emoBtn, ta, sendBtn, micBtn);
   const recRow = h('div.vrow.vrec', { hidden: true, role: 'group', 'aria-label': t('voice_msg') });
   put(composer, replyBar, fmtBar, vrow, recRow);
   const swap = () => { if (!micBtn) return; const words = !!String(ta.value || '').trim() || !!editing; sendBtn.hidden = !words; micBtn.hidden = words; };

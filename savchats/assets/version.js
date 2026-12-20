@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.11.1';
+export const VERSION = '1.12.0';
 
 export const CHANGES = [
+  {
+    v: '1.12.0', date: '2026-12-20', items: [
+      ['An emoji picker next to the box to write: by category, the ones used last on top, a search by name in English and Italian; it stays open to pick more than one', 'Un selettore di emoji accanto al riquadro per scrivere: per categorie, quelle usate di recente in cima, una ricerca per nome in italiano e in inglese; resta aperto per sceglierne più di una'],
+      ['React with any emoji: the face with the + at the end of the reactions', 'Reagisci con qualsiasi emoji: la faccina con il + in fondo alle reazioni'],
+      ['Settings › Look › Emojis: SavEmojis Color (the first choice), those of the system, Twemoji or Noto Color Emoji', 'Impostazioni › Aspetto › Emoji: SavEmojis Color (la scelta iniziale), quelle del sistema, Twemoji o Noto Color Emoji'],
+    ],
+  },
   {
     v: '1.11.1', date: '2026-12-20', items: [
       ['A chat opens at the first message not read yet, or all the way down when everything was read', 'Una chat si apre al primo messaggio non letto, oppure fino in fondo se hai già letto tutto'],
