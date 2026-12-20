@@ -290,7 +290,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .osub { padding: .9rem 1.2rem .3rem; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--sav-color-text-muted); border-bottom: 1px solid var(--sav-color-border); }
 .osec.withpv { max-width: 52rem; }
 .pvwrap { position: sticky; top: 4.6rem; z-index: 2; margin-bottom: .6rem; }
-.cview.preview { display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: 1px solid var(--sav-color-border); border-radius: 16px; height: min(23rem, 46vh); } .cview.preview .vmsgs { padding: .6rem 1rem; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; } .cview.preview .vinner { min-height: 0; width: 100%; }
+.cview.preview { display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: 1px solid var(--sav-color-border); border-radius: 16px; height: min(23rem, 46vh); overflow: clip; } /* only to look at: the wheel and the finger scroll the page (clip: no box to scroll that would hold them) */ .cview.preview .vmsgs { padding: .6rem 1rem; overflow: clip; overscroll-behavior: auto; display: flex; flex-direction: column; justify-content: flex-end; } .cview.preview .vinner { min-height: 0; width: 100%; }
 .cview.preview .msg { max-width: 82%; }
 .osec .swatches .sw small { font-weight: 700; }
 /* the state of the Vault, at the bottom of the side */

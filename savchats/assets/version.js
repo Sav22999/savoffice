@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.12.0';
+export const VERSION = '1.12.1';
 
 export const CHANGES = [
+  {
+    v: '1.12.1', date: '2026-12-20', items: [
+      ['Settings › Messages: the wheel or the finger over the example scroll the page again', 'Impostazioni › Messaggi: la rotella o il dito sopra l’esempio fanno di nuovo scorrere la pagina'],
+    ],
+  },
   {
     v: '1.12.0', date: '2026-12-20', items: [
       ['An emoji picker next to the box to write: by category, the ones used last on top, a search by name in English and Italian; it stays open to pick more than one', 'Un selettore di emoji accanto al riquadro per scrivere: per categorie, quelle usate di recente in cima, una ricerca per nome in italiano e in inglese; resta aperto per sceglierne più di una'],
