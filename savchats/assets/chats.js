@@ -185,10 +185,12 @@ export const PLUS = [
   { id: 'loc', icon: 'map-pin', label: () => t('loc_menu') },
   { id: 'poll', icon: 'vote', label: () => t('poll_new') },
 ];
-/** The items of +, in the order chosen (the ones it does not name, as a new one, after them in their first order). */
+/** The items of +, in the order chosen (the ones it does not name, as a new one, after them in their first order), each
+ *  with hidden: true when it is not to be shown (plusHidden). */
 export function plusItems() {
   const at = new Map((Array.isArray(pref('plusOrder')) ? pref('plusOrder') : []).map((id, i) => [id, i]));
-  return PLUS.map((x, i) => ({ ...x, i })).sort((a, b) => (at.get(a.id) ?? 100 + a.i) - (at.get(b.id) ?? 100 + b.i));
+  const off = new Set(Array.isArray(pref('plusHidden')) ? pref('plusHidden') : []);
+  return PLUS.map((x, i) => ({ ...x, i, hidden: off.has(x.id) })).sort((a, b) => (at.get(a.id) ?? 100 + a.i) - (at.get(b.id) ?? 100 + b.i));
 }
 export const personFace = (id, sz) => (id === S.me?.id && S.user?.name ? face(S.user.name, null, sz) : face(nameOf(id), hue(id), sz, photoOf(id)));
 /** The picture of a person or of a group. */
@@ -1035,8 +1037,10 @@ async function convView(pane, c, o = {}) {
     loc: () => { if (!c.left) locDialog(c); }, // the position of now
     poll: () => { if (!c.left) pollDialog(c); }, // a poll: in groups and between two people
   };
-  const attachBtn = drop(h('sav-button', { icon: 'plus', label: t('attach'), appearance: 'ghost', variant: 'neutral', square: true }),
-    plusItems().filter((x) => plusRun[x.id]).map((x) => [x.icon, x.label(), plusRun[x.id]]), { placement: 'top-start' });
+  // the ones hidden in Settings › Chats are left out; with none left, no + (pasting and dropping files still work)
+  const plusShown = plusItems().filter((x) => plusRun[x.id] && !x.hidden);
+  const attachBtn = plusShown.length ? drop(h('sav-button', { icon: 'plus', label: t('attach'), appearance: 'ghost', variant: 'neutral', square: true }),
+    plusShown.map((x) => [x.icon, x.label(), plusRun[x.id]]), { placement: 'top-start' }) : null;
   // a contact of SavContacts sent as a card (cards.js); «Choose in SavDrive»: its .vcf / .savcon files instead
   const contactCard = () => cardDialog('contact', {
     send: async (card) => { await sendMsg(c, { t: 'card', card, text: cardText(card) }); },

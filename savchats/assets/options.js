@@ -123,12 +123,23 @@ export async function settingsScreen(root, want = '') {
     const box = h('div.plusbox');
     const draw = () => {
       const list = h('sav-sortable.plusorder', { grip: '', handle: 'grip', 'aria-label': t('plus_order') },
-        plusItems().map((x) => h('div.plusitem', { 'data-id': x.id, 'aria-label': x.label() }, h('sav-icon', { name: x.icon, 'aria-hidden': 'true' }), h('span', x.label()))));
+        plusItems().map((x) => {
+          // the switch: shown in the menu or not (plusHidden)
+          const on = h('sav-switch', { checked: x.hidden ? null : true, size: 'sm', 'aria-label': t('plus_show', { item: x.label() }), title: t('plus_show', { item: x.label() }) });
+          const it = h('div.plusitem', { 'data-id': x.id, 'aria-label': x.label(), class: x.hidden ? 'off' : '' }, h('sav-icon', { name: x.icon, 'aria-hidden': 'true' }), h('span', x.label()), on);
+          on.addEventListener('change', () => {
+            const off = new Set(Array.isArray(pref('plusHidden')) ? pref('plusHidden') : []);
+            on.checked ? off.delete(x.id) : off.add(x.id);
+            it.classList.toggle('off', !on.checked);
+            save({ plusHidden: PLUS.map((p) => p.id).filter((id) => off.has(id)) });
+          });
+          return it;
+        }));
       list.addEventListener('sav-sort', (e) => save({ plusOrder: e.detail.order.filter((id) => PLUS.some((x) => x.id === id)) }));
       put(box, list);
     };
     draw();
-    const reset = small(t('reset'), { icon: 'rotate-ccw', onclick: () => { save({ plusOrder: [] }); draw(); } });
+    const reset = small(t('reset'), { icon: 'rotate-ccw', onclick: () => { save({ plusOrder: [], plusHidden: [] }); draw(); } });
     return h('div.orow.orow-wide', h('div.prow', h('div.orow-t', h('b', t('plus_order')), h('small', t('plus_order_t'))), reset), box);
   };
   // ---------------------------------------------------------------- chats: writing, files, the list

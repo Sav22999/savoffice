@@ -39,7 +39,7 @@ In [[menu:Impostazioni > Chat]]:
 
 - **Invio manda il messaggio**: se è spento, [[key:Enter]] va a capo e [[key:Mod+Enter]] invia;
 - **Pulsante accanto alla casella**: cosa prende il posto di [[icon:send-horizontal|Invia]] quando non hai scritto niente: **Messaggio vocale**, **Messaggio video** o **Nessuno (solo Invia)**. È solo una scorciatoia: vocale e video sono sempre anche nel menu [[icon:plus|Allega]];
-- **Ordine del menu +**: trascina le voci del menu [[icon:plus|Allega]] dalla maniglia [[icon:grip-vertical|Maniglia]] nell’ordine che preferisci (oppure selezionane una, premi [[key:Space]] e spostala con le frecce); **Ripristina** rimette l’ordine iniziale;
+- **Voci del menu +**: trascina le voci del menu [[icon:plus|Allega]] dalla maniglia [[icon:grip-vertical|Maniglia]] nell’ordine che preferisci (oppure selezionane una, premi [[key:Space]] e spostala con le frecce); con il suo interruttore una voce si mostra o si nasconde. Se le nascondi tutte, [[icon:plus|Allega]] sparisce (incollare e trascinare i file funziona comunque). **Ripristina** rimette l’ordine iniziale e mostra di nuovo tutte le voci;
 - **Anteprima nell’elenco**: l’ultimo messaggio sotto il nome di ogni chat; spenta, al suo posto c’è “Nuovo messaggio”, utile se altri guardano il tuo schermo;
 - **Foto inviate**: **Più leggere** o **Originali**;
 - **Spazio per i file**: quanto occupano i file che hai inviato.

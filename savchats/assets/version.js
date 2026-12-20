@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.20.0';
+export const VERSION = '1.20.1';
 
 export const CHANGES = [
+  {
+    v: '1.20.1', date: '2026-12-20', items: [
+      ['Settings › Chats › Items of the + menu: a switch on each item hides it from the menu (with all hidden, the + goes away); Reset shows them all again', 'Impostazioni › Chat › Voci del menu +: un interruttore su ogni voce la nasconde dal menu (nascoste tutte, il + sparisce); Ripristina le mostra di nuovo tutte'],
+    ],
+  },
   {
     v: '1.20.0', date: '2026-12-20', items: [
       ['Settings › Chats › Order of the + menu: drag the items into the order you like (or move them with the keyboard); Reset puts the first order back', 'Impostazioni › Chat › Ordine del menu +: trascina le voci nell’ordine che preferisci (o spostale con la tastiera); Ripristina rimette l’ordine iniziale'],
