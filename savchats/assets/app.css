@@ -475,3 +475,9 @@ video.vimg { width: 100%; background: #000; }
 /* the line under a chat of the list: the text is cut with «…» (the line is a flex row: the cut goes on its own span) */
 .prev .ptxt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .prev > b, .prev > .tk { flex: none; }
 .prev b.cdraft { color: var(--sav-color-danger, #d33); }
+/* the roles of a group: a small badge beside the name (words, not only a colour) */
+.rbadge { flex: none; display: inline-block; padding: .08rem .5rem; border-radius: 99px; font-size: .72rem; font-weight: 650; border: 1px solid currentColor; white-space: nowrap; }
+.rbadge.r-owner { color: #a86b00; } .rbadge.r-admin { color: var(--sav-color-primary); } .rbadge.r-mod { color: #1f7a4a; } .rbadge.r-user { color: var(--sav-color-text-muted); }
+.sav-theme-dark .rbadge.r-owner { color: #f0b84a; } .sav-theme-dark .rbadge.r-mod { color: #5fd08f; }
+.mhead { align-items: center; margin: .2rem 0 .3rem; } .mrow { gap: .6rem; }
+.tklpic .rbadge { font-size: .68rem; } .roleslegend .tklpic { width: auto; min-width: 6.5rem; justify-content: flex-start; }

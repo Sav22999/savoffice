@@ -1,9 +1,9 @@
 ---
 title: Group chats
-summary: Create a group of up to 64 people, add and remove people, choose the admins, run polls, rename it or leave.
+summary: Create a group of up to 64 people, add and remove people, give roles (owner, admins, moderators), run polls, rename it or leave.
 category: share
 order: 10
-keywords: group, group chat, poll, polls, vote, voting, new group, members, admin, administrator, add people, remove, rename, leave the group, 64 people
+keywords: group, group chat, poll, polls, vote, voting, new group, members, roles, owner, hand over the group, admin, administrator, moderator, permissions, rules of the group, add people, remove, rename, leave the group, 64 people
 ---
 
 A group is a chat with several people, up to **64** including you. In groups too every message is encrypted end to end: it is encrypted once for each member, with their key.
@@ -15,25 +15,35 @@ A group is a chat with several people, up to **64** including you. In groups too
 3. Tick the contacts to put in the group: you can search them by name or ID.
 4. Press **Create the group**.
 
-The chat shows **You created the group “…”**, and everyone gets the group. Whoever creates it is its **admin**.
+The chat shows **You created the group “…”**, and everyone gets the group. Whoever creates it is its **owner**. In the same window you choose the **Rules of the chat** of the group: see [The rules of the chat](help:savchats/messages).
 
 > [!note]
 > Only people who are already among your contacts, and whom you have not blocked, can be added. Add them first: see [Add contacts](help:savchats/add-contacts).
 
 ## The Members panel
 
-In the chat of the group, the [[icon:users|Members]] panel on the right (on a phone in the [[more]] menu) shows everyone, with their ID and who is **admin**.
+In the chat of the group, the [[icon:users|Members]] panel on the right (on a phone in the [[more]] menu) shows everyone, with their ID and their role; the [[icon:circle-help|i]] next to the number of people explains them.
+
+| Role | What they can do |
+| --- | --- |
+| **Owner** | everything an admin does, and also makes admins and **Hands the group over** to another member (staying an admin). One per group |
+| **Admin** | everything a moderator does, and also adds and removes people, makes moderators (or members again), renames the group and changes the disappearing messages |
+| **Moderator** | what they were allowed: **delete messages** of the others for everybody and/or **edit messages** of the others, at any time. The chat says who did, and the versions before stay visible |
+| **Member** | writes, reacts, votes and proposes new rules |
+
+If the owner leaves, the group goes to an admin; if there is none, to a moderator; otherwise to another member. The chat says who the new owner is.
 
 ![The Members panel](img:savchats/group-members "The Members panel of a group, with Add people, Rename and the menu of a member")
 
-The admins can:
+The owner and the admins have **Add people** (up to 64 in all) and **Rename**; from the [[more]] menu next to a person: **Make moderator**, **Moderator permissions**, **Make a member**, **Remove from the group** and, the owner only, **Make admin** and **Hand the group over**. An admin cannot change the role of another admin nor remove them.
 
-- **Add people**: choose other contacts, up to 64 people in all;
-- **Rename** the group;
-- from the [[more]] menu next to a person, **Make admin** or **No longer admin**, and **Remove from the group**: they will no longer get the messages of the group;
-- change the **Disappearing messages** of the group, in the **Details** panel.
+A moderator finds **Edit as moderator** and **Delete as moderator** in the menu of the others' messages, as their permissions allow.
 
-Every change shows as a line in the chat (**You added …**, **… removed …**, **… named the group “…”**).
+Every change shows as a line in the chat (**You added …**, **… removed …**, **… made … moderator**, **… handed the group over to …**).
+
+## The rules of the group
+
+The rules are changed in the **Details** panel with a proposal. In a group with at least **two admins** (the owner counts) it holds once **every admin** has accepted it; with fewer than two, once at least **half of the group** has. After a no, the same proposal can be made again only after 24 hours.
 
 ## Polls
 

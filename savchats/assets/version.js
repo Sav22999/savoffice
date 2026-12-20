@@ -1,7 +1,17 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 export const CHANGES = [
+  {
+    v: '1.2.0', date: '2026-12-20', items: [
+      ['Roles in groups: owner, admins, moderators and members, with a badge and an «i» that says what each can do', 'Ruoli nei gruppi: proprietario, amministratori, moderatori e membri, con un’etichetta e una «i» che dice cosa può fare ciascuno'],
+      ['The owner makes admins and can hand the group over; when the owner leaves, the group goes to an admin, else a moderator, else another member', 'Il proprietario nomina gli amministratori e può cedere il gruppo; se esce, il gruppo passa a un amministratore, altrimenti a un moderatore, altrimenti a un altro membro'],
+      ['Moderators delete and/or edit the others’ messages, as allowed; the chat says who did, and the versions before stay visible', 'I moderatori eliminano e/o modificano i messaggi degli altri, come gli è permesso; la chat dice chi l’ha fatto, e le versioni precedenti restano visibili'],
+      ['The rules of a group change when every admin accepts (with fewer than two admins, half of the group)', 'Le regole di un gruppo cambiano quando le accettano tutti gli amministratori (con meno di due amministratori, metà del gruppo)'],
+      ['Two more rules for groups: receipts and «is writing» for everybody, whatever their own settings', 'Due regole in più per i gruppi: conferme e «sta scrivendo» per tutti, qualunque siano le impostazioni di ciascuno'],
+      ['A declined change of the rules can be proposed again by the same person after 24 hours; a different one at once', 'Una modifica delle regole rifiutata si può riproporre dalla stessa persona dopo 24 ore; una diversa subito'],
+    ],
+  },
   {
     v: '1.1.0', date: '2026-12-20', items: [
       ['Adding somebody keeps the chat in your list before the first message, and makes it appear for them too, with a line that says so', 'Aggiungere qualcuno tiene la chat nel tuo elenco prima del primo messaggio, e la fa comparire anche all’altra persona, con una riga che lo dice'],

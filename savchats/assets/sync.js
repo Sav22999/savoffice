@@ -9,7 +9,7 @@
  *   rcpt   got (s: d) or read (s: r) {mids}
  *   typ    writing now {g, on} (of the moment: gone from the server after 30 seconds)
  *   edit   {mid, text} · del {mid} (deleted for everybody) · react {mid, e}
- *   grp    the state of a group, from one of its admins {gid, name, members: [{id, pub}], admins}
+ *   grp    the state of a group, from its owner or an admin {gid, name, members: [{id, pub}], owner, admins, mods, rules}
  *   leave  {gid}: who sends it left the group · timer {g, ttl}: messages that go by themselves, on or off
  *   pres   {s: on | busy | off | na, ask} (of the moment, like typ): the status shared with the contacts, ask: tell me yours
  *   hi     {nick, upd}: who sends it added this account (the empty chat appears on both sides, its name shared if it is),
@@ -90,7 +90,7 @@ export async function deliver(c, m) {
  *  while it lasts, and once when it stops). */
 let typedAt = 0, typedConv = null, typedKind = '';
 export function typing(c, on, kind = '') {
-  if (!pref('sendTyping') || !isOpen()) return;
+  if ((!pref('sendTyping') && !c.typ) || !isOpen()) return; // a group may ask everybody to tell it (its rules)
   const n = Date.now();
   if (on && typedConv === c.uid && typedKind === kind && n - typedAt < 4000) return;
   if (!on && typedConv !== c.uid) return;
@@ -128,46 +128,80 @@ const LATE = 2 * 60000;
 export const canDeleteAll = (c, m) => !!m.me && !m.del && m.st !== 'failed' && !c.noDel && now() - (m.at || 0) <= DEL_WINDOW;
 export const canEdit = (c, m) => !!m.me && !m.del && !['poll', 'loc', 'sys'].includes(m.t) && !!m.text && !c.noEdit && now() - (m.at || 0) <= EDIT_WINDOW;
 /**
- * The rules chosen when a chat is made (Add a contact): they hold at once, for both. The others accept them only while the
- * chat is new (init, within RULES_INIT of its making on their side); any later change is a proposal (proposeRules).
+ * The rules of a chat: noDel (no deleting for everyone), noEdit (no editing); in a group also rcpt (everybody tells when a
+ * message arrived and was read, whatever their own Settings › Privacy) and typ (everybody tells when they are writing).
+ * Chosen when the chat is made (they hold at once; the others take them only while the chat is new: RULES_INIT); any later
+ * change is a proposal (proposeRules).
  */
 const RULES_INIT = 10 * 60000;
+export const RULE_KEYS = ['noDel', 'noEdit', 'rcpt', 'typ'];
+/** The rules asked, cleaned: the group ones only in a group. */
+export const cleanRules = (c, r = {}) => Object.fromEntries(RULE_KEYS.filter((k) => c.type === 'g' || (k !== 'rcpt' && k !== 'typ')).map((k) => [k, !!r[k]]));
+const sameRules = (c, v) => Object.keys(v).every((k) => !!c[k] === !!v[k]);
 export async function initRules(c, r) {
-  c.noDel = !!r.noDel; c.noEdit = !!r.noEdit;
+  const v = cleanRules(c, r);
+  Object.assign(c, v);
   await putConv(c);
-  await sysMsg(c, { k: 'rules', by: S.me.id, val: { noDel: c.noDel, noEdit: c.noEdit } });
-  await sendTo(c, { k: 'rules', g: c.type === 'g' ? c.gid : undefined, noDel: c.noDel, noEdit: c.noEdit, init: 1 });
+  await sysMsg(c, { k: 'rules', by: S.me.id, val: v });
+  await sendTo(c, { k: 'rules', g: c.type === 'g' ? c.gid : undefined, ...v, init: 1 });
 }
 /**
- * A change of the rules of a chat, proposed by anybody in it: it holds only once everybody in the chat has accepted it
- * (one «no» drops it); until then the rules before stay. A new proposal takes the place of one still waiting.
- *   c.ruleProp {pid, by, val: {noDel, noEdit}, ok: {ID: true | false}, at}
+ * A change of the rules of a chat, proposed by anybody in it. Between two people both must accept it; in a group every
+ * admin (the owner too) when there are at least two of them, otherwise at least half of the members (ruleVote). One «no»
+ * of those who must all agree, or too many «no» for half to be reached, drops it, and then the same change cannot be proposed
+ * again by the same person for RULE_WAIT (another change can). Until it holds, the rules before stay. A new proposal takes
+ * the place of one still waiting.
+ *   c.ruleProp {pid, by, val, ok: {ID: true | false}, at} · c.ruleNo {by, val, until}: the last one declined
  */
+export const RULE_WAIT = 24 * 3600000;
+const sameVal = (a = {}, b = {}) => RULE_KEYS.every((k) => !!a[k] === !!b[k]);
+export function proposeWait(c, val) {
+  const n = c.ruleNo;
+  return n && n.by === S.me.id && sameVal(n.val, val) && now() < n.until ? n.until : 0;
+}
 export async function proposeRules(c, r) {
-  const val = { noDel: !!r.noDel, noEdit: !!r.noEdit }, g = c.type === 'g' ? c.gid : undefined;
-  if (!!c.noDel === val.noDel && !!c.noEdit === val.noEdit) { if (c.ruleProp) { c.ruleProp = null; await putConv(c); } return; }
+  const val = cleanRules(c, r), g = c.type === 'g' ? c.gid : undefined;
+  if (sameRules(c, val)) { if (c.ruleProp) { c.ruleProp = null; await putConv(c); } return; }
+  const wait = proposeWait(c, val);
+  if (wait) throw Object.assign(new Error('ch_prop_wait'), { code: 'ch_prop_wait', until: wait });
   const pid = newId();
   c.ruleProp = { pid, by: S.me.id, val, ok: { [S.me.id]: true }, at: now() };
   await putConv(c);
   await sysMsg(c, { k: 'ruleprop', by: S.me.id, pid, val });
-  await sendTo(c, { k: 'rulesq', g, pid, noDel: val.noDel, noEdit: val.noEdit });
+  await sendTo(c, { k: 'rulesq', g, pid, ...val });
+  await settleRules(c, S.me.id); // a group where this account's yes is enough (half of two people)
 }
 /** This account says yes or no to the proposal waiting in a chat. */
 export async function answerRules(c, yes) {
   const p = c.ruleProp;
-  if (!p || p.ok[S.me.id] !== undefined) return;
+  if (!p || p.ok[S.me.id] !== undefined || !ruleVote(c).voters.includes(S.me.id)) return;
   p.ok = { ...p.ok, [S.me.id]: !!yes };
   await sendTo(c, { k: 'rulesa', g: c.type === 'g' ? c.gid : undefined, pid: p.pid, yes: yes ? 1 : 0 });
   await settleRules(c, S.me.id);
 }
-/** Who must accept a proposal: everybody in the chat. */
-export const ruleVoters = (c) => (c.type === 'g' ? (c.members || []) : [S.me.id, c.peer]);
+/** Who decides on a proposal and how many yes it needs (all: every one of them). */
+export function ruleVote(c) {
+  if (c.type !== 'g') return { voters: [S.me.id, c.peer], need: 2, all: true };
+  const members = c.members || [], leaders = members.filter((id) => RANK[roleOf(c, id)] >= 2);
+  if (leaders.length >= 2) return { voters: leaders, need: leaders.length, all: true };
+  return { voters: members, need: Math.max(1, Math.ceil(members.length / 2)), all: false };
+}
+export const ruleVoters = (c) => ruleVote(c).voters;
 async function settleRules(c, who) {
   const p = c.ruleProp;
   if (!p) return;
-  if (p.ok[who] === false) { c.ruleProp = null; await putConv(c); await sysMsg(c, { k: 'ruleno', by: who }); return; }
-  if (ruleVoters(c).every((id) => p.ok[id])) {
-    c.noDel = p.val.noDel; c.noEdit = p.val.noEdit; c.ruleProp = null;
+  const { voters, need, all } = ruleVote(c);
+  const yes = voters.filter((id) => p.ok[id] === true).length, no = voters.filter((id) => p.ok[id] === false).length;
+  if ((all && no > 0) || (!all && voters.length - no < need)) {
+    const until = now() + RULE_WAIT;
+    c.ruleProp = null;
+    c.ruleNo = { by: p.by, val: p.val, until };
+    await putConv(c);
+    await sysMsg(c, { k: 'ruleno', by: who, who: p.by, until });
+    return;
+  }
+  if (yes >= need) {
+    Object.assign(c, cleanRules(c, p.val)); c.ruleProp = null;
     await putConv(c);
     await sysMsg(c, { k: 'rules', by: p.by, val: p.val, agreed: 1 });
     return;
@@ -183,6 +217,17 @@ export async function deleteForAll(c, m) {
   tell('msgs');
   await sendTo(c, { k: 'del', g: c.type === 'g' ? c.gid : undefined, mid: m.mid, at: now() });
   if (f.length) api('ch.file.unref', { uids: f }).catch(() => {});
+}
+/** A moderator (or admin) of a group changes or deletes somebody else's message, for everybody, at any time; it says who. */
+export async function moderate(c, m, what, text) {
+  if (m.me || !canModerate(c, what)) throw Object.assign(new Error('ch_no_right'), { code: 'ch_no_right' });
+  if (what === 'edit') {
+    m.hist = [...(m.hist || []), { text: m.text, at: m.edited || m.at, by: m.editedPrev || undefined }].slice(-HIST_MAX);
+    m.text = text; m.edited = now(); m.editedBy = S.me.id; m.editedPrev = S.me.id;
+  } else Object.assign(m, { del: true, delBy: S.me.id, text: '', file: null, album: undefined, reply: null, re: {}, hist: undefined });
+  putMsg(c.uid, m);
+  tell('msgs');
+  await sendTo(c, { k: what, g: c.gid, mid: m.mid, text: what === 'edit' ? text : undefined, at: now(), mod: 1 });
 }
 /** The messages of a chat that live only for a while, on or off (for both people; in a group, only an admin). */
 export async function setTimer(c, ttl) {
@@ -225,23 +270,86 @@ export async function sysMsg(c, o) {
 /** The state of a group sent to its people (and to who was taken out: removed, so they know). */
 export async function sendGroup(c, removed = []) {
   const members = await Promise.all((c.members || []).map(async (id) => ({ id, pub: id === S.me.id ? S.me.pub : pubOf(id, c) })));
-  const obj = { k: 'grp', gid: c.gid, name: c.name, members: members.filter((x) => x.pub), admins: c.admins || [], noDel: c.noDel ? 1 : undefined, noEdit: c.noEdit ? 1 : undefined, at: now() };
+  const obj = { k: 'grp', gid: c.gid, name: c.name, members: members.filter((x) => x.pub), admins: c.admins || [], owner: ownerOf(c) || undefined, mods: c.mods || {},
+    ...Object.fromEntries(RULE_KEYS.map((k) => [k, c[k] ? 1 : undefined])), at: now() };
   await sendTo(c, obj, { to: [...others(c), ...removed] });
 }
 /** A new group: its people (IDs with a known key) and its name. */
 export async function newGroup(name, ids, rules = {}) {
-  const c = { uid: newUid(), rev: 0, mark: 0, type: 'g', gid: newId(), name, members: [S.me.id, ...ids], admins: [S.me.id], creator: S.me.id, keys: {}, created: Date.now(), noDel: !!rules.noDel, noEdit: !!rules.noEdit };
+  const c = { uid: newUid(), rev: 0, mark: 0, type: 'g', gid: newId(), name, members: [S.me.id, ...ids], owner: S.me.id, admins: [], mods: {}, creator: S.me.id, keys: {}, created: Date.now() };
+  Object.assign(c, cleanRules(c, rules));
   for (const id of ids) { const p = contact(id)?.pub; if (p) c.keys[id] = p; }
   await putConv(c, { now: true });
   await sysMsg(c, { k: 'created', by: S.me.id, val: name });
-  if (c.noDel || c.noEdit) await sysMsg(c, { k: 'rules', by: S.me.id, val: { noDel: c.noDel, noEdit: c.noEdit } });
+  if (RULE_KEYS.some((k) => c[k])) await sysMsg(c, { k: 'rules', by: S.me.id, val: cleanRules(c, c) });
   await sendGroup(c);
   return c;
 }
-export const isAdmin = (c, id = S.me.id) => c.type === 'g' && (c.admins || []).includes(id);
+/**
+ * The roles of a group: owner (one: an admin who also makes admins and hands the group over), admin (a moderator who also
+ * adds and removes people, makes moderators and changes the name), moderator (with the permissions given: del, deleting
+ * the others' messages for everyone; edit, changing them), user. c.owner, c.admins [IDs], c.mods {ID: {del, edit}}. A
+ * group made before the roles has no owner: its creator, if still an admin, or the first admin by ID.
+ */
+export const RANK = { owner: 3, admin: 2, mod: 1, user: 0 };
+export function ownerOf(c) {
+  const m = c.members || [];
+  if (c.owner && m.includes(c.owner)) return c.owner;
+  const adm = (c.admins || []).filter((x) => m.includes(x));
+  return adm.includes(c.creator) ? c.creator : [...adm].sort()[0] || null;
+}
+export function roleOf(c, id = S.me.id) {
+  if (c.type !== 'g' || !(c.members || []).includes(id)) return null;
+  if (id === ownerOf(c)) return 'owner';
+  if ((c.admins || []).includes(id)) return 'admin';
+  return c.mods?.[id] ? 'mod' : 'user';
+}
+export const isAdmin = (c, id = S.me.id) => c.type === 'g' && RANK[roleOf(c, id)] >= 2;
+/** May this person moderate the others' messages (what: del | edit)? Admins and the owner always, a moderator if given. */
+export const canModerate = (c, what, id = S.me.id) => c.type === 'g' && (isAdmin(c, id) || (roleOf(c, id) === 'mod' && !!c.mods?.[id]?.[what]));
+/** Who takes the group when its owner goes: an admin, else a moderator, else anybody; the first by ID, the same for all. */
+function nextOwner(c, gone) {
+  const m = (c.members || []).filter((x) => x !== gone);
+  const pick = (list) => [...list].filter((x) => m.includes(x) && x !== gone).sort()[0];
+  return pick(c.admins || []) || pick(Object.keys(c.mods || {})) || pick(m) || null;
+}
+/** The owner gone (left, or this account leaving): the next one takes the group, everybody sees it. */
+async function handOver(c, gone) {
+  if (ownerOf(c) !== gone && c.owner !== gone) return;
+  const n = nextOwner(c, gone);
+  c.owner = n;
+  if (n) { c.admins = (c.admins || []).filter((x) => x !== n); if (c.mods) delete c.mods[n]; }
+  await putConv(c);
+  if (n) await sysMsg(c, { k: 'owner', who: n, auto: 1 });
+}
+/** A change of the roles (a person, a role: admin | mod | user, perms for a moderator), from who may make it. */
+export async function setRole(c, id, role, perms) {
+  const me = roleOf(c), was = roleOf(c, id);
+  if (!me || !was || was === 'owner' || id === S.me.id) return;
+  const toAdmin = role === 'admin' || was === 'admin';
+  if (toAdmin ? me !== 'owner' : RANK[me] < 2) throw Object.assign(new Error('ch_no_right'), { code: 'ch_no_right' });
+  c.admins = (c.admins || []).filter((x) => x !== id);
+  c.mods = { ...(c.mods || {}) }; delete c.mods[id];
+  if (role === 'admin') c.admins.push(id);
+  if (role === 'mod') c.mods[id] = { del: !!perms?.del, edit: !!perms?.edit };
+  await putConv(c);
+  await sysMsg(c, { k: 'role', by: S.me.id, who: id, val: role, perms: role === 'mod' ? c.mods[id] : undefined });
+  await sendGroup(c);
+}
+/** The group handed over to another member by its owner, who stays as an admin. */
+export async function giveOwner(c, id) {
+  if (roleOf(c) !== 'owner' || !(c.members || []).includes(id) || id === S.me.id) return;
+  c.owner = id;
+  c.admins = [...(c.admins || []).filter((x) => x !== id && x !== S.me.id), S.me.id];
+  if (c.mods) { c.mods = { ...c.mods }; delete c.mods[id]; }
+  await putConv(c);
+  await sysMsg(c, { k: 'owner', by: S.me.id, who: id });
+  await sendGroup(c);
+}
 /** Leaving a group: the others are told, the chat stays (read only). */
 export async function leaveGroup(c) {
   await sendTo(c, { k: 'leave', gid: c.gid });
+  await handOver(c, S.me.id); // the owner leaving: the next one takes the group (the others do the same on their side)
   c.left = true;
   c.members = (c.members || []).filter((x) => x !== S.me.id);
   c.admins = (c.admins || []).filter((x) => x !== S.me.id);
@@ -350,7 +458,7 @@ async function poll() {
       }
       await flush();
       // got: told to who sent the messages (one envelope each)
-      if (pref('sendDelivered')) for (const [key, mids] of ctx.receipts) { const [c, id] = key; await sendTo(c, { k: 'rcpt', s: 'd', mids, g: c.type === 'g' ? c.gid : undefined }, { to: [id] }).catch(() => {}); }
+      for (const [key, mids] of ctx.receipts) { const [c, id] = key; if (!pref('sendDelivered') && !c.rcpt) continue; await sendTo(c, { k: 'rcpt', s: 'd', mids, g: c.type === 'g' ? c.gid : undefined }, { to: [id] }).catch(() => {}); }
       await api('ch.ack', { ids: ctx.acks });
       tell('msgs');
       notify(ctx.notes);
@@ -416,16 +524,20 @@ async function handle(e, ctx) {
     case 'rules': { // the rules chosen when the chat was made: only while it is new here
       if (!o.init || Date.now() - (c.created || 0) > RULES_INIT) return;
       if (c.type === 'g' && !isAdmin(c, e.from)) return;
-      c.noDel = !!o.noDel; c.noEdit = !!o.noEdit;
+      const v = cleanRules(c, o);
+      Object.assign(c, v);
       await putConv(c);
-      return sysMsg(c, { k: 'rules', by: e.from, val: { noDel: c.noDel, noEdit: c.noEdit } });
+      return sysMsg(c, { k: 'rules', by: e.from, val: v });
     }
     case 'rulesq': { // a change proposed: waits for everybody's yes
       if (typeof o.pid !== 'string' || !/^[\w-]{8,32}$/.test(o.pid) || c.left) return;
-      const val = { noDel: !!o.noDel, noEdit: !!o.noEdit };
+      const val = cleanRules(c, o);
+      // the same change they had declined from them less than RULE_WAIT ago: not asked again
+      if (c.ruleNo && c.ruleNo.by === e.from && sameVal(c.ruleNo.val, val) && now() < c.ruleNo.until) return;
       c.ruleProp = { pid: o.pid, by: e.from, val, ok: { [e.from]: true }, at: now() };
       await putConv(c);
-      return sysMsg(c, { k: 'ruleprop', by: e.from, pid: o.pid, val });
+      await sysMsg(c, { k: 'ruleprop', by: e.from, pid: o.pid, val });
+      return settleRules(c, e.from);
     }
     case 'rulesa': { // somebody's answer to the proposal waiting
       if (!c.ruleProp || c.ruleProp.pid !== o.pid || c.ruleProp.ok[e.from] !== undefined) return;
@@ -492,17 +604,20 @@ async function onChange(c, from, o) {
     m.votes = { ...(m.votes || {}) };
     if (ids.length) m.votes[from] = ids; else delete m.votes[from];
   } else {
-    if (m.from !== from) return; // only who wrote it may change or delete it
+    // only who wrote it may change or delete it; in a group also a moderator with that permission (at any time)
+    const mod = m.from !== from;
+    if (mod && !(o.mod && (o.k === 'edit' || o.k === 'del') && canModerate(c, o.k, from))) return;
     if (o.k === 'pollend' && m.poll && !m.poll.closed) m.poll = { ...m.poll, closed: now() };
     // the rules of the chat: off, or too late after the message was sent (by the time the change carries), it is refused
     const when = Math.min(+o.at || now(), now() + 60000), age = when - (m.at || 0);
-    if (o.k === 'edit' && (c.noEdit || age > EDIT_WINDOW + LATE)) return;
-    if (o.k === 'del' && (c.noDel || age > DEL_WINDOW + LATE)) return;
+    if (!mod && o.k === 'edit' && (c.noEdit || age > EDIT_WINDOW + LATE)) return;
+    if (!mod && o.k === 'del' && (c.noDel || age > DEL_WINDOW + LATE)) return;
+    if (mod) { if (o.k === 'edit') m.editedBy = from; else m.delBy = from; }
     if (o.k === 'edit' && !m.del && m.t !== 'poll' && m.t !== 'loc') {
       const text = String(o.text || '').slice(0, 20000);
       if (text === m.text) return;
-      m.hist = [...(m.hist || []), { text: m.text, at: m.edited || m.at }].slice(-HIST_MAX); // the versions before stay visible
-      m.text = text; m.edited = when;
+      m.hist = [...(m.hist || []), { text: m.text, at: m.edited || m.at, by: m.editedPrev || undefined }].slice(-HIST_MAX); // the versions before stay visible
+      m.text = text; m.edited = when; m.editedPrev = mod ? from : undefined;
     }
     if (o.k === 'del') { m.hist = undefined; const fs = filesOf(m).map((x) => x.fuid).filter(Boolean); if (fs.length) api('ch.file.unref', { uids: fs }).catch(() => {}); Object.assign(m, { del: true, text: '', file: null, album: undefined, reply: null, re: {} }); }
   }
@@ -513,39 +628,66 @@ async function onGroup(e, o, c) {
   if (typeof o.gid !== 'string' || !/^[\w-]{8,32}$/.test(o.gid)) return;
   const members = (Array.isArray(o.members) ? o.members : []).slice(0, S.limits.group || 64).filter((x) => x && /^[A-HJ-NP-Z2-9]{8}$/.test(x.id) && typeof x.pub === 'string');
   const ids = members.map((x) => x.id);
-  if (c) { if (!isAdmin(c, e.from)) return; } // only an admin changes a group
-  else {
+  const admins = (Array.isArray(o.admins) ? o.admins : []).filter((x) => ids.includes(x));
+  const mods = {};
+  for (const [id, p] of Object.entries(o.mods && typeof o.mods === 'object' ? o.mods : {})) if (ids.includes(id)) mods[id] = { del: !!p?.del, edit: !!p?.edit };
+  const fresh = !c;
+  if (c) {
+    // a change from who may make it: only the owner makes admins and hands the group over; an admin adds and removes
+    // users and moderators, makes moderators and renames; otherwise the whole state is refused
+    const from = roleOf(c, e.from), owner = ownerOf(c);
+    if (RANK[from] < 2) return;
+    const newOwner = o.owner && ids.includes(o.owner) ? o.owner : owner;
+    const isOwner = from === 'owner';
+    if (newOwner !== owner && !isOwner) return;
+    const was = new Set((c.admins || []).filter((x) => x !== owner)), now2 = new Set(admins.filter((x) => x !== newOwner));
+    const adminsChanged = [...was].some((x) => !now2.has(x) && x !== newOwner && ids.includes(x)) || [...now2].some((x) => !was.has(x) && x !== owner);
+    if (adminsChanged && !isOwner) return;
+    const removed = (c.members || []).filter((x) => !ids.includes(x));
+    if (removed.includes(owner) && !(isOwner && newOwner !== owner)) return; // nobody removes the owner
+    if (!isOwner && removed.some((x) => RANK[roleOf(c, x)] >= 2)) return; // an admin does not remove admins
+  } else {
     if (!ids.includes(S.me.id)) return; // not for this account
-    c = { uid: newUid(), rev: 0, mark: 0, type: 'g', gid: o.gid, members: [], admins: [], keys: {}, creator: e.from, created: Date.now() };
+    c = { uid: newUid(), rev: 0, mark: 0, type: 'g', gid: o.gid, members: [], admins: [], mods: {}, keys: {}, creator: e.from, created: Date.now() };
     S.convs.set(c.uid, c);
   }
-  const before = new Set(c.members || []), wasName = c.name;
+  const before = new Set(c.members || []), wasName = c.name, rolesBefore = Object.fromEntries((c.members || []).map((x) => [x, roleOf(c, x)])), modsBefore = { ...(c.mods || {}) };
   c.name = String(o.name || '').slice(0, 80) || t('group');
   c.members = ids;
-  c.admins = (Array.isArray(o.admins) ? o.admins : []).filter((x) => ids.includes(x));
-  if (!c.admins.length) c.admins = [e.from];
+  if (o.owner && ids.includes(o.owner)) c.owner = o.owner; else if (fresh) c.owner = ids.includes(e.from) ? e.from : null;
+  c.admins = admins.filter((x) => x !== c.owner);
+  c.mods = mods;
+  if (!ownerOf(c)) c.owner = e.from;
   c.keys = {};
   for (const x of members) if (x.id !== S.me.id && !contact(x.id)) c.keys[x.id] = x.pub;
   c.left = !ids.includes(S.me.id);
-  // the rules of the group come with it when this account joins; later they change only by a proposal everybody accepts
-  if (!before.size) { c.noDel = !!o.noDel; c.noEdit = !!o.noEdit; }
+  // the rules of the group come with it when this account joins; later they change only by a proposal
+  if (!before.size) Object.assign(c, cleanRules(c, o));
   await putConv(c, { now: true });
-  if (!before.size) { await sysMsg(c, { k: 'added', by: e.from, who: S.me.id }); if (c.noDel || c.noEdit) await sysMsg(c, { k: 'rules', by: e.from, val: { noDel: c.noDel, noEdit: c.noEdit } }); return; }
-  {
-    if (c.left && before.has(S.me.id)) await sysMsg(c, { k: 'removed', by: e.from, who: S.me.id });
-    for (const id of ids) if (!before.has(id) && id !== S.me.id) await sysMsg(c, { k: 'added', by: e.from, who: id });
-    for (const id of before) if (!ids.includes(id) && id !== S.me.id) await sysMsg(c, { k: 'removed', by: e.from, who: id });
-    if (wasName && wasName !== c.name) await sysMsg(c, { k: 'name', by: e.from, val: c.name });
+  if (!before.size) { await sysMsg(c, { k: 'added', by: e.from, who: S.me.id }); if (RULE_KEYS.some((k) => c[k])) await sysMsg(c, { k: 'rules', by: e.from, val: cleanRules(c, c) }); return; }
+  if (c.left && before.has(S.me.id)) await sysMsg(c, { k: 'removed', by: e.from, who: S.me.id });
+  for (const id of ids) if (!before.has(id) && id !== S.me.id) await sysMsg(c, { k: 'added', by: e.from, who: id });
+  for (const id of before) if (!ids.includes(id) && id !== S.me.id) await sysMsg(c, { k: 'removed', by: e.from, who: id });
+  if (wasName && wasName !== c.name) await sysMsg(c, { k: 'name', by: e.from, val: c.name });
+  // the roles that changed, one line each
+  for (const id of ids) {
+    if (!before.has(id)) continue;
+    const r = roleOf(c, id);
+    if (r === rolesBefore[id] && !(r === 'mod' && JSON.stringify(mods[id]) !== JSON.stringify(modsBefore[id]))) continue;
+    if (r === 'owner') await sysMsg(c, { k: 'owner', by: e.from, who: id });
+    else if (r !== rolesBefore[id]) await sysMsg(c, { k: 'role', by: e.from, who: id, val: r, perms: r === 'mod' ? mods[id] : undefined });
   }
 }
 
 async function onLeave(c, from) {
   if (c.type !== 'g' || !(c.members || []).includes(from)) return;
   c.members = c.members.filter((x) => x !== from);
+  const wasOwner = ownerOf({ ...c, members: [...c.members, from] }) === from;
   c.admins = (c.admins || []).filter((x) => x !== from);
-  if (!c.admins.length && c.members.length) c.admins = [[...c.members].sort()[0]]; // nobody left to lead: the first ID, the same for everybody
+  if (c.mods) { c.mods = { ...c.mods }; delete c.mods[from]; }
   await putConv(c);
   await sysMsg(c, { k: 'left', who: from });
+  if (wasOwner) { c.owner = from; await handOver(c, from); } // the owner went: the next one, the same for everybody
 }
 
 function onTyping(from, o) {
@@ -580,7 +722,7 @@ export async function readNow(c) {
   await markRead(c);
   if (!fresh.length) return;
   c.readSent = Math.max(...fresh.map((m) => m.id || 0), c.readSent || 0);
-  if (!pref('sendRead')) return;
+  if (!pref('sendRead') && !c.rcpt) return; // a group may ask everybody to tell it (its rules)
   const by = new Map();
   for (const m of fresh) by.set(m.from, [...(by.get(m.from) || []), m.mid]);
   for (const [id, mids] of by) await sendTo(c, { k: 'rcpt', s: 'r', mids, g: c.type === 'g' ? c.gid : undefined }, { to: [id] }).catch(() => {});

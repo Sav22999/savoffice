@@ -54,9 +54,11 @@ Move over a message: **React**, [[reply]] and [[icon:ellipsis|More]] appear. A r
 
 ## The rules of the chat
 
-When you add a contact or make a group, in **Rules of the chat** you choose whether in the chat one can **Delete for everyone** (within 10 minutes of sending) and **Edit messages** (within 30 minutes; the previous versions can always be seen). They hold for everybody in the chat.
+When you add a contact or make a group, in **Rules of the chat** you choose whether in the chat one can **Delete for everyone** (within 10 minutes of sending) and **Edit messages** (within 30 minutes; the previous versions can always be seen). They hold for everybody in the chat. A group has two more rules: **Receipts for everybody** (everybody tells when a message arrived and was read, whatever their own privacy settings) and **«Is writing» for everybody**.
 
-Later they are changed in the [[icon:info|Details]] panel, by anybody in the chat, but every change is a **proposal**: it shows in the chat with **Accept** and **Decline**, and holds only once everybody has accepted it. One no drops it; until everybody accepts, the rules before hold.
+Later they are changed in the [[icon:info|Details]] panel, by anybody in the chat, but every change is a **proposal**: it shows in the chat with **Accept** and **Decline**, and holds only once everybody has accepted it. One no drops it; until everybody accepts, the rules before hold. In a group the admins decide (see [Group chats](help:savchats/groups)).
+
+After a no, who proposed the change can propose **the same one** again only after **24 hours**: the chat says from when. A different change can be proposed at once.
 
 ## Older messages and the search
 

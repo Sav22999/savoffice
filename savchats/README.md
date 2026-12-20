@@ -31,6 +31,12 @@ of [SavOffice](../), at `/savchats/`. Italian and English.
 - **Rules of a chat** — deleting for everyone (within 10 minutes) and editing (within 30 minutes) can be turned off when the
   chat is made; later changes are proposals (`rulesq`, answered with `rulesa`) that hold once everybody accepted. The versions
   before an edit stay visible to everybody.
+- **Roles of a group** — owner (makes admins, hands the group over; when they leave the group goes to an admin, else a
+  moderator, else anybody: the first by ID, the same for everybody), admins (people, moderators, name), moderators (deleting
+  and/or editing the others' messages, with who did shown), members. Every device checks a `grp` against the roles it knows
+  before applying it. The rules of a group change once every admin accepts, or half of the group with fewer than two admins;
+  groups also have «receipts for everybody» and «is writing for everybody». A declined change waits 24 hours for the same
+  person to propose it again.
 - **As one likes** — Settings › Messages, with a preview: the ticks of sent, delivered to the device and read each on
   or off; the time (24 or 12 hours, seconds); days between messages; the colour of one's bubbles and of the others',
   their shape (round, with a tail, square), the size of the text, the space, the background (six, drawn in CSS); names

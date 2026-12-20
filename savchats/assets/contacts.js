@@ -186,11 +186,14 @@ async function keepChat(id, rules) {
  * The rules of a chat being made: deleting messages for everyone and editing them, each allowed or not (both allowed unless
  * turned off). get() gives {noDel, noEdit}.
  */
-function rulesBox() {
+function rulesBox(group = false) {
   const del = h('sav-switch', { checked: true, 'aria-label': t('rule_del') }), edit = h('sav-switch', { checked: true, 'aria-label': t('rule_edit') });
+  // in a group also: receipts and «is writing» for everybody, whatever their own settings
+  const rcpt = h('sav-switch', { 'aria-label': t('rule_rcpt') }), typ = h('sav-switch', { 'aria-label': t('rule_typ') });
   const line = (label, help, sw) => h('div.prow2.rulerow', h('div.grow', h('b', label), h('small.muted', help)), sw);
-  const el = h('div.rulebox', h('div.rulehd', t('rules_title')), line(t('rule_del'), t('rule_del_t'), del), line(t('rule_edit'), t('rule_edit_t'), edit));
-  return { el, get: () => ({ noDel: !del.checked, noEdit: !edit.checked }) };
+  const el = h('div.rulebox', h('div.rulehd', t('rules_title')), line(t('rule_del'), t('rule_del_t'), del), line(t('rule_edit'), t('rule_edit_t'), edit),
+    group ? line(t('rule_rcpt'), t('rule_rcpt_t'), rcpt) : null, group ? line(t('rule_typ'), t('rule_typ_t'), typ) : null);
+  return { el, get: () => ({ noDel: !del.checked, noEdit: !edit.checked, rcpt: group && !!rcpt.checked, typ: group && !!typ.checked }) };
 }
 
 export function addContactDialog(prefill = '') {
@@ -284,7 +287,7 @@ export async function newChatDialog() {
 export async function newGroupDialog() {
   if (!(await ensureOpen())) return;
   const name = h('sav-input', { label: t('group_name'), maxlength: 80, autofocus: true });
-  const rules = rulesBox();
+  const rules = rulesBox(true);
   const ids = await pickContacts(t('new_group'), [], { top: h('div.stack', name, rules.el), ok: t('group_create'), need: true });
   const n = String(name.value || '').trim();
   if (!ids.length) return;

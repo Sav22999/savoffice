@@ -54,9 +54,11 @@ Passa sopra un messaggio: compaiono **Reagisci**, [[reply]] e [[icon:ellipsis|Al
 
 ## Le regole della chat
 
-Quando aggiungi un contatto o crei un gruppo, in **Regole della chat** scegli se nella chat si potrà **Eliminare per tutti** (entro 10 minuti dall’invio) e **Modificare i messaggi** (entro 30 minuti; le versioni precedenti si vedono sempre). Valgono per tutti nella chat.
+Quando aggiungi un contatto o crei un gruppo, in **Regole della chat** scegli se nella chat si potrà **Eliminare per tutti** (entro 10 minuti dall’invio) e **Modificare i messaggi** (entro 30 minuti; le versioni precedenti si vedono sempre). Valgono per tutti nella chat. Un gruppo ha due regole in più: **Conferme per tutti** (tutti fanno sapere quando un messaggio è arrivato ed è stato letto, qualunque siano le loro impostazioni di privacy) e **«Sta scrivendo» per tutti**.
 
-Dopo si cambiano nel pannello [[icon:info|Dettagli]], da chiunque nella chat, ma ogni modifica è una **proposta**: compare nella chat con **Accetta** e **Rifiuta**, e vale solo quando l’hanno accettata tutti. Un solo rifiuto la annulla; finché non accettano tutti, valgono le regole di prima.
+Dopo si cambiano nel pannello [[icon:info|Dettagli]], da chiunque nella chat, ma ogni modifica è una **proposta**: compare nella chat con **Accetta** e **Rifiuta**, e vale solo quando l’hanno accettata tutti. Un solo rifiuto la annulla; finché non accettano tutti, valgono le regole di prima. In un gruppo decidono gli amministratori (vedi [Le chat di gruppo](help:savchats/groups)).
+
+Dopo un rifiuto, chi aveva proposto la modifica può riproporre **la stessa** solo dopo **24 ore**: la chat dice da quando. Una modifica diversa si può proporre subito.
 
 ## I messaggi precedenti e la ricerca
 

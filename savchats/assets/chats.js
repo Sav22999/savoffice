@@ -12,7 +12,7 @@ import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuA
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
 import { contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
-import { canDeleteAll, canEdit, deleteForAll, deliver, editMsg, isAdmin, leaveGroup, presenceOf, proposeRules, answerRules, ruleVoters, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
+import { canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
@@ -39,15 +39,15 @@ const fmtWhen = (ms) => { const d = new Date(ms), n = new Date(); if (d.toDateSt
 export const TIMER_LABEL = (s) => (!s ? t('timer_off') : s < 60 ? t('sec_n', { n: s }) : s < 3600 ? t('min_n', { n: s / 60 }) : s < 86400 ? t(s === 3600 ? 'hour_1' : 'hour_n', { n: s / 3600 }) : s < 604800 ? t(s === 86400 ? 'day_1' : 'day_n', { n: s / 86400 }) : s < 2592000 ? t('week_1') : t('month_1'));
 
 /** The state of a message of this account: failed, sending, sent, delivered, read (as the settings show it: '' for nothing). */
-export function stateOf(m) {
+export function stateOf(m, c) {
   if (m.st === 'failed') return 'failed';
   if (m.st === 'sending') return 'sending';
   const to = (m.to || []).filter((x) => x !== S.me?.id);
   let s = 'sent';
   if (to.length && to.every((x) => m.rd?.[x])) s = 'read';
   else if (to.length && to.every((x) => m.dl?.[x])) s = 'delivered';
-  if (s === 'read' && !seesRead()) s = 'delivered';
-  if (s === 'delivered' && !seesDelivered()) s = 'sent';
+  if (s === 'read' && !seesRead(c)) s = 'delivered';
+  if (s === 'delivered' && !seesDelivered(c)) s = 'sent';
   if (s === 'sent' && !pref('tickSent')) s = '';
   return s;
 }
@@ -55,8 +55,8 @@ export function stateOf(m) {
  * Receipts go both ways: who does not tell when they got or read a message (Settings › Privacy) does not see it from the
  * others either; and each can be hidden in Settings › Messages.
  */
-export const seesDelivered = () => pref('tickDelivered') && pref('sendDelivered');
-export const seesRead = () => pref('tickRead') && pref('sendRead');
+export const seesDelivered = (c) => pref('tickDelivered') && (pref('sendDelivered') || !!c?.rcpt); // a group whose rules ask everybody
+export const seesRead = (c) => pref('tickRead') && (pref('sendRead') || !!c?.rcpt);
 const ONE = '<path d="M5 8.6l3.6 3.6L17 3.8"/>', TWO = '<path d="M1.5 8.6l3.6 3.6L13.5 3.8"/><path d="M9.6 11.6l.6.6L18.6 3.8"/>';
 /** Read: the two ticks cut out of a filled badge, so it differs from Delivered by its shape too, not only by its colour. */
 const READ = '<rect x=".5" y=".5" width="25" height="15" rx="7.5" fill="currentColor" stroke="none"/><g class="tkon" transform="translate(3.2 1.6) scale(.95 .82)"><path d="M1.5 8.6l3.6 3.6L13.5 3.8"/><path d="M9.6 11.6l.6.6L18.6 3.8"/></g>';
@@ -87,8 +87,8 @@ export function levelsHelp(placement = 'bottom') {
   const one = (l) => h('div.tklrow', h('span.tklpic', levelDots(l)), h('span', h('b', t('level_' + l)), h('small', t('lvl_how_' + l))));
   return h('sav-info-tip.lvlhelp', { heading: t('lvl_title'), placement, size: 'sm', style: '--width: 22rem' }, h('div.tkl', one(1), one(2), one(3), h('p.tklnote', t('lvl_key'))));
 }
-export function ticks(m) {
-  const s = stateOf(m);
+export function ticks(m, c) {
+  const s = stateOf(m, c);
   if (!s) return null;
   if (s === 'failed') return h('span.tk.failed', { title: t('st_failed') }, icon('circle-alert'));
   if (s === 'sending') return h('span.tk.sending', { title: t('st_sending') }, icon('clock'));
@@ -120,19 +120,35 @@ const preview = (m) => {
 export function proposalBox(c, after) {
   const p = c.ruleProp;
   if (!p) return null;
-  const voters = ruleVoters(c), yes = voters.filter((id) => p.ok[id]).length;
-  const mine = p.by === S.me?.id, asked = !mine && p.ok[S.me?.id] === undefined;
+  const { voters, need, all } = ruleVote(c), yes = voters.filter((id) => p.ok[id] === true).length;
+  const mine = p.by === S.me?.id, asked = voters.includes(S.me?.id) && p.ok[S.me?.id] === undefined;
   const go = (v) => async () => { await answerRules(c, v).catch(fail); after?.(); };
-  return h('div.rprop', h('div.rproph', icon('scale'), h('span', h('b', mine ? t('prop_mine') : t('prop_theirs', { who: nameOf(p.by) })), h('small', t(rulesWhat(p.val))))),
-    h('small.muted', t('prop_count', { n: yes, of: voters.length })),
+  return h('div.rprop', h('div.rproph', icon('scale'), h('span', h('b', mine ? t('prop_mine') : t('prop_theirs', { who: nameOf(p.by) })), h('small', rulesDesc(p.val, c.type === 'g')))),
+    h('small.muted', c.type !== 'g' ? t('prop_count', { n: yes, of: need }) : t(all ? 'prop_who_admins' : 'prop_who_half', { n: yes, need })),
     asked ? h('div.prow.wrap', btn(t('prop_yes'), { size: 'sm', icon: 'check', variant: 'primary', appearance: 'solid', onclick: go(true) }), btn(t('prop_no'), { size: 'sm', icon: 'x', appearance: 'outline', onclick: go(false) })) : null);
 }
-const rulesWhat = (v = {}) => (v.noDel && v.noEdit ? 'rules_both_off' : v.noDel ? 'rules_del_off' : v.noEdit ? 'rules_edit_off' : 'rules_on');
+/** The rules in words: deleting and editing allowed or not; in a group, whether receipts and «is writing» are for all. */
+export function rulesDesc(v = {}, group = 'rcpt' in v) {
+  const parts = [t(v.noDel ? 'rules_del_off' : 'rules_del_on'), t(v.noEdit ? 'rules_edit_off' : 'rules_edit_on')];
+  if (group) parts.push(t(v.rcpt ? 'rules_rcpt_on' : 'rules_rcpt_off'), t(v.typ ? 'rules_typ_on' : 'rules_typ_off'));
+  return parts.join('; ');
+}
+const modPermsText = (p = {}) => [p.del ? t('perm_del') : null, p.edit ? t('perm_edit') : null].filter(Boolean).join(', ') || t('perm_none');
+/** What the roles of a group can do (by an «i» in Members). */
+export function rolesLegend() {
+  const one = (r) => h('div.tklrow', h('span.tklpic', h('span.rbadge.r-' + r, t('role_' + r))), h('span', h('small', t('rolel_' + r))));
+  return h('sav-info-tip.roleslegend', { heading: t('rolel_title'), placement: 'left', size: 'sm', style: '--width: 24rem' }, h('div.tkl', one('owner'), one('admin'), one('mod'), one('user'), h('p.tklnote', t('rolel_rules'))));
+}
 /** A line about the rules of a chat: what is on and off now. */
 function rulesText(m, mine, by) {
-  const what = t(rulesWhat(m.val));
+  const what = rulesDesc(m.val);
   if (m.k === 'ruleprop') return t(mine ? 'sys_prop_me' : 'sys_prop', { by, what });
-  if (m.k === 'ruleno') return t(mine ? 'sys_propno_me' : 'sys_propno', { by });
+  if (m.k === 'ruleno') {
+    const when = m.until ? new Date(m.until).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+    const base = t(mine ? 'sys_propno_me' : 'sys_propno', { by });
+    if (!when) return base;
+    return base.replace(/[.!]?$/, '.') + ' ' + (m.who === S.me?.id ? t('prop_again_me', { when }) : t('prop_again', { who: nameOf(m.who), when }));
+  }
   return t(m.agreed ? 'sys_rules_agreed' : mine ? 'sys_rules_me' : 'sys_rules', { by, what });
 }
 export function sysText(m) {
@@ -148,6 +164,8 @@ export function sysText(m) {
     case 'name': return t(k('sys_name'), { by, name: m.val });
     case 'hi': return mine ? t('sys_hi_me', { who }) : t('sys_hi', { by });
     case 'rules': case 'ruleprop': case 'ruleno': return rulesText(m, mine, by);
+    case 'owner': return m.auto ? t(m.who === S.me?.id ? 'sys_owner_auto_me' : 'sys_owner_auto', { who }) : t(m.who === S.me?.id ? 'sys_owner_you' : mine ? 'sys_owner_me' : 'sys_owner', { by, who });
+    case 'role': return t(m.who === S.me?.id ? 'sys_role_you' : mine ? 'sys_role_me' : 'sys_role', { by, who, role: t('role_' + m.val).toLowerCase() }) + (m.val === 'mod' && m.perms ? ' (' + modPermsText(m.perms) + ')' : '');
     case 'timer': return m.val ? t(k('sys_timer_on'), { by, time: TIMER_LABEL(m.val) }) : t(k('sys_timer_off'), { by });
     default: return '';
   }
@@ -424,7 +442,7 @@ function chatRow(c) {
   if (who.length && pref('showTyping')) line = h('span.typing', typingText(c, who, nameOf(who[0])));
   // a draft left in a chat that is not the one open: said before the last message, as the mail apps do
   else if (c.draft && c.uid !== current && String(c.draft).trim()) line = h('span.prev', h('b.cdraft', t('draft') + ': '), h('span.ptxt', String(c.draft).replace(/\s+/g, ' ')));
-  else if (m) line = h('span.prev', m.me && m.t !== 'sys' && !m.del ? ticks(m) : null, c.type === 'g' && m.from && m.t !== 'sys' ? h('b', nameOf(m.from) + ': ') : m.me && c.type === 'g' && m.t !== 'sys' ? h('b', t('you') + ': ') : null, h('span.ptxt', pref('preview') ? preview(m) : (m.t === 'sys' ? preview(m) : t('msg_hidden'))));
+  else if (m) line = h('span.prev', m.me && m.t !== 'sys' && !m.del ? ticks(m, c) : null, c.type === 'g' && m.from && m.t !== 'sys' ? h('b', nameOf(m.from) + ': ') : m.me && c.type === 'g' && m.t !== 'sys' ? h('b', t('you') + ': ') : null, h('span.ptxt', pref('preview') ? preview(m) : (m.t === 'sys' ? preview(m) : t('msg_hidden'))));
   else line = h('span.prev.muted', c.type === 'g' ? t('group_n', { n: (c.members || []).length }) : fmtId(c.peer));
   const ps = c.type === 'd' ? presenceOf(c.peer) : null;
   const row = h('a.crow', { href: '#/' + (c.archived ? 'archived/' : 'c/') + c.uid, role: 'listitem', class: (c.uid === current ? 'on ' : '') + (n ? 'unread' : ''), 'data-uid': c.uid },
@@ -566,7 +584,7 @@ async function convView(pane, c, o = {}) {
    */
   let gen = 0, cache = new Map(), drawnOnce = false, newestAt = 0;
   const seen = new Set();
-  const msgSig = (m, o) => JSON.stringify([m.text, m.del, m.edited, m.st, stateOf(m), m.re, m.votes, m.poll, m.loc, m.reply?.mid, m.exp, m.missing,
+  const msgSig = (m, o) => JSON.stringify([m.text, m.del, m.edited, m.st, stateOf(m, c), m.re, m.delBy, m.editedBy, m.votes, m.poll, m.loc, m.reply?.mid, m.exp, m.missing,
     m.file?.fuid, (m.album || []).map((f) => f.fuid), m.hist?.length, o.first, o.last, m.from ? nameOf(m.from) : '', m.k === 'ruleprop' && c.ruleProp?.pid === m.pid ? c.ruleProp.ok : null, gen]);
   /** The children of a box made the same as kids, moving or touching only the nodes that differ. */
   const sync = (parent, kids) => {
@@ -638,7 +656,7 @@ async function convView(pane, c, o = {}) {
     const av = c.type === 'g' && !mine && pref('avatars') ? (o.last ? face(nameOf(m.from), hue(m.from), 30) : h('span.avsp')) : null;
     const b = h('div.bub');
     if (showName) b.append(h('div.bname', { style: `--h:${hue(m.from)}` }, nameOf(m.from)));
-    if (m.del) b.append(h('div.btext.deleted', icon('ban'), ' ', t(mine ? 'msg_deleted_me' : 'msg_deleted')));
+    if (m.del) b.append(h('div.btext.deleted', icon('ban'), ' ', m.delBy && m.delBy !== m.from ? (m.delBy === S.me.id ? t('msg_deleted_by_me') : t('msg_deleted_by', { who: nameOf(m.delBy) })) : t(mine ? 'msg_deleted_me' : 'msg_deleted')));
     else {
       if (m.reply) b.append(h('button.bquote', { type: 'button', onclick: () => jump(m.reply.mid) }, h('b', { style: `--h:${hue(m.reply.from || '')}` }, m.reply.from === S.me.id || m.reply.me ? t('you') : nameOf(m.reply.from)), h('span', m.reply.text || t('file'))));
       if (m.file) b.append(fileView(m));
@@ -649,7 +667,7 @@ async function convView(pane, c, o = {}) {
         b.append(h('div.btext' + (big ? '.bigemoji' : ''), richText(m.text)));
       }
     }
-    const meta = h('span.bmeta', m.edited && !m.del ? (m.hist?.length ? h('button.bedited', { type: 'button', title: t('versions'), onclick: (e) => { e.stopPropagation(); versions(m); } }, t('edited')) : h('i', t('edited'))) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtTime(m.at)) : null, mine && !m.del ? ticks(m) : null);
+    const meta = h('span.bmeta', m.edited && !m.del ? (m.hist?.length ? h('button.bedited', { type: 'button', title: t('versions'), onclick: (e) => { e.stopPropagation(); versions(m); } }, t('edited')) : h('i', t('edited'))) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtTime(m.at)) : null, mine && !m.del ? ticks(m, c) : null);
     b.append(meta);
     if (m.st === 'failed') b.append(h('div.bfail', btn(t('send_again'), { size: 'sm', appearance: 'outline', icon: 'refresh-cw', onclick: async () => { m.st = 'sending'; drawMsgs(); await deliver(c, m); } })));
     const re = Object.entries(m.re || {});
@@ -765,6 +783,8 @@ async function convView(pane, c, o = {}) {
       ['info', t('msg_info'), () => msgInfo(c, m)],
       '-',
       ['trash', t('delete_me'), () => deleteMine(c, [m]), { danger: true }],
+      !m.me && !m.del && m.t !== 'sys' && m.text && !['poll', 'loc'].includes(m.t) && canModerate(c, 'edit') ? ['pencil', t('mod_edit'), () => modEdit(m)] : null,
+      !m.me && !m.del && m.t !== 'sys' && canModerate(c, 'del') ? ['shield-alert', t('mod_del'), async () => { if (await confirm(t('mod_del_q'), t('mod_del_t', { who: nameOf(m.from) }), t('mod_del'))) await moderate(c, m, 'del').catch(fail); }, { danger: true }] : null,
       canDeleteAll(c, m) ? ['trash', t('delete_all'), async () => { if (await confirm(t('delete_all_q'), t('delete_all_t'), t('delete_all'))) await deleteForAll(c, m); }, { danger: true }] : null,
     ];
   }
@@ -774,16 +794,23 @@ async function convView(pane, c, o = {}) {
     drawMsgs();
   }
   /** The versions of an edited message, the first one at the top: always visible, to everybody in the chat. */
+  /** A moderator changes somebody else's message: in a small window, the old text kept among the versions. */
+  async function modEdit(m) {
+    const { ask } = await import('./ui.js');
+    const v = await ask(t('mod_edit'), t('mod_edit_t', { who: nameOf(m.from) }), m.text);
+    if (v === null || v === m.text || !String(v).trim()) return;
+    await moderate(c, m, 'edit', String(v).slice(0, 20000)).catch(fail);
+  }
   function versions(m) {
     const when = (x) => new Date(x).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    const all = [...(m.hist || []).map((x, i) => ({ ...x, label: i ? t('version_n', { n: i + 1 }) : t('version_first') })), { text: m.text, at: m.edited || m.at, label: t('version_now'), now: true }];
+    const all = [...(m.hist || []).map((x, i) => ({ ...x, label: i ? t('version_n', { n: i + 1 }) : t('version_first') })), { text: m.text, at: m.edited || m.at, by: m.editedPrev, label: t('version_now'), now: true }];
     dialog({ title: t('versions'), width: '30rem', body: h('div.vers', h('p.muted.small', t('versions_t')),
-      all.map((x) => h('div.ver' + (x.now ? '.now' : ''), h('div.verh', h('b', x.label), h('small.muted', when(x.at))), h('div.vert', richText(x.text || ''))))),
+      all.map((x) => h('div.ver' + (x.now ? '.now' : ''), h('div.verh', h('b', x.label, x.by ? h('small.muted', ' · ' + t('version_by', { who: nameOf(x.by) })) : null), h('small.muted', when(x.at))), h('div.vert', richText(x.text || ''))))),
     actions: [{ label: t('close'), primary: true }] });
   }
   function msgInfo(c, m) {
     const row = (label, val) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', val));
-    const people = (m.me ? m.to || [] : []).map((id) => row(nameOf(id), h('span.muted', m.rd?.[id] && seesRead() ? t('st_read') + ' · ' + new Date(m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : (m.dl?.[id] || m.rd?.[id]) && seesDelivered() ? t('st_delivered') + ' · ' + new Date(m.dl[id] || m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : t('st_sent'))));
+    const people = (m.me ? m.to || [] : []).map((id) => row(nameOf(id), h('span.muted', m.rd?.[id] && seesRead(c) ? t('st_read') + ' · ' + new Date(m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : (m.dl?.[id] || m.rd?.[id]) && seesDelivered(c) ? t('st_delivered') + ' · ' + new Date(m.dl[id] || m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : t('st_sent'))));
     dialog({ title: t('msg_info'), width: '28rem', body: h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
       row(t(m.me ? 'sent_at' : 'received_at'), new Date(m.me ? m.at : m.rx || m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')),
       !m.me ? row(t('sent_at'), new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
@@ -1141,7 +1168,12 @@ function panelBody(c, tab, ctx, redraw) {
   // which holds once everybody has accepted it (the switches show the rules that hold now)
   const rule = (key, label, help) => {
     const x = h('sav-switch', { checked: c[key] ? null : true, disabled: c.left || c.ruleProp ? true : null, 'aria-label': label });
-    x.addEventListener('change', async () => { await proposeRules(c, { noDel: c.noDel, noEdit: c.noEdit, [key]: !x.checked }).catch(fail); redraw(); });
+    const on = key === 'rcpt' || key === 'typ'; // these two are «for everybody» when on; the others are «allowed» when on
+    x.checked = on ? !!c[key] : !c[key];
+    x.addEventListener('change', async () => {
+      try { await proposeRules(c, { ...cleanRules(c, c), [key]: on ? !!x.checked : !x.checked }); } catch (e) { if (e.code === 'ch_prop_wait') toast(t('prop_wait', { when: new Date(e.until).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }), 'neutral'); else fail(e); }
+      redraw();
+    });
     return row(label, help, x);
   };  if (tab === 'info') {
     return [
@@ -1152,8 +1184,10 @@ function panelBody(c, tab, ctx, redraw) {
         sw('pinned', t('pin'), null),
         row(t('timer'), t(c.type === 'g' && !isAdmin(c) ? 'timer_admins' : 'timer_t'), select(null, TIMERS.map((x) => [String(x), TIMER_LABEL(x)]), String(c.timer || 0), async (v) => { await setTimer(c, +v).catch(fail); redraw(); }, { size: 'sm', 'aria-label': t('timer'), disabled: (c.type === 'g' && !isAdmin(c)) || c.left ? true : null })),
         rule('noDel', t('rule_del'), t('rule_del_t')),
-        rule('noEdit', t('rule_edit'), t('rule_edit_t')))),
-      c.ruleProp ? proposalBox(c, redraw) : h('p.muted.small.rulenote', t('rules_change_t')),
+        rule('noEdit', t('rule_edit'), t('rule_edit_t')),
+        c.type === 'g' ? rule('rcpt', t('rule_rcpt'), t('rule_rcpt_t')) : null,
+        c.type === 'g' ? rule('typ', t('rule_typ'), t('rule_typ_t')) : null)),
+      c.ruleProp ? proposalBox(c, redraw) : h('p.muted.small.rulenote', t(c.type !== 'g' ? 'rules_change_t' : ruleVote(c).all ? 'rules_change_admins' : 'rules_change_half')),
       h('div.tklline', ticksLegend('left')),
       sec(null, h('div.pacts',
         c.rev ? btn(t('export_chat'), { icon: 'file-down', size: 'sm', appearance: 'outline', variant: 'neutral', onclick: () => import('./backup.js').then((b) => b.exportDialog(c)) }) : null,
@@ -1164,14 +1198,40 @@ function panelBody(c, tab, ctx, redraw) {
     ];
   }
   if (tab === 'members') {
-    const admin = isAdmin(c) && !c.left;
-    const people = (c.members || []).map((id) => h('div.mrow', personFace(id, 34), h('div.grow', h('b', nameOf(id)), h('small.muted', fmtId(id), isAdmin(c, id) ? ' · ' + t('admin') : '')),
-      admin && id !== S.me.id ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), [
-        [isAdmin(c, id) ? 'shield-off' : 'shield', t(isAdmin(c, id) ? 'admin_remove' : 'admin_make'), async () => { c.admins = isAdmin(c, id) ? c.admins.filter((x) => x !== id) : [...(c.admins || []), id]; await putConv(c); await sendGroup(c); redraw(); }],
-        ['user-minus', t('member_remove'), async () => { if (!(await confirm(t('member_remove_q'), t('member_remove_t', { who: nameOf(id) }), t('member_remove')))) return; c.members = c.members.filter((x) => x !== id); c.admins = (c.admins || []).filter((x) => x !== id); await putConv(c); await sysMsg(c, { k: 'removed', by: S.me.id, who: id }); await sendGroup(c, [id]); redraw(); }, { danger: true }],
-      ], { placement: 'bottom-end' }) : null));
+    const me = roleOf(c), lead = RANK[me] >= 2 && !c.left;
+    // what this account may do to a member: the owner to everybody; an admin to users and moderators; nothing to oneself
+    const acts = (id) => {
+      const r = roleOf(c, id);
+      if (!lead || id === S.me.id || r === 'owner' || (r === 'admin' && me !== 'owner')) return [];
+      const go = (role, perms) => async () => { await setRole(c, id, role, perms).catch(fail); redraw(); };
+      return [
+        me === 'owner' && r !== 'admin' ? ['shield', t('role_make_admin'), go('admin')] : null,
+        me === 'owner' && r === 'admin' ? ['shield-off', t('role_make_user'), go('user')] : null,
+        r === 'user' ? ['shield-check', t('role_make_mod'), async () => { const p = await permsDialog(id, { del: true, edit: false }); if (p) await go('mod', p)(); }] : null,
+        r === 'mod' ? ['sliders-horizontal', t('role_perms'), async () => { const p = await permsDialog(id, c.mods?.[id]); if (p) await go('mod', p)(); }] : null,
+        r === 'mod' ? ['shield-off', t('role_make_user'), go('user')] : null,
+        me === 'owner' ? ['crown', t('owner_give'), async () => { if (!(await confirm(t('owner_give_q', { who: nameOf(id) }), t('owner_give_t', { who: nameOf(id) }), t('owner_give'), false))) return; await giveOwner(c, id).catch(fail); redraw(); }] : null,
+        '-',
+        ['user-minus', t('member_remove'), async () => { if (!(await confirm(t('member_remove_q'), t('member_remove_t', { who: nameOf(id) }), t('member_remove')))) return; c.members = c.members.filter((x) => x !== id); c.admins = (c.admins || []).filter((x) => x !== id); if (c.mods) { c.mods = { ...c.mods }; delete c.mods[id]; } await putConv(c); await sysMsg(c, { k: 'removed', by: S.me.id, who: id }); await sendGroup(c, [id]); redraw(); }, { danger: true }],
+      ].filter(Boolean);
+    };
+    /** The permissions of a moderator: deleting and changing the others' messages. */
+    const permsDialog = (id, cur = {}) => new Promise((res) => {
+      const del = h('sav-switch', { checked: cur.del ? true : null, 'aria-label': t('perm_del') }), edit = h('sav-switch', { checked: cur.edit ? true : null, 'aria-label': t('perm_edit') });
+      const line = (label, help, sw) => h('div.prow2.rulerow', h('div.grow', h('b', label), h('small.muted', help)), sw);
+      let out = null;
+      dialog({ title: t('role_perms_title', { who: nameOf(id) }), width: '28rem', body: h('div.rulebox', line(t('perm_del'), t('perm_del_t'), del), line(t('perm_edit'), t('perm_edit_t'), edit)),
+        actions: [{ label: t('cancel') }, { label: t('done'), primary: true, run: () => { out = { del: !!del.checked, edit: !!edit.checked }; } }], onclose: () => res(out) });
+    });
+    const order = (id) => -RANK[roleOf(c, id) || 'user'];
+    const people = [...(c.members || [])].sort((a, b) => order(a) - order(b) || nameOf(a).localeCompare(nameOf(b))).map((id) => {
+      const r = roleOf(c, id), list = acts(id);
+      return h('div.mrow', personFace(id, 34), h('div.grow', h('b', nameOf(id)), h('small.muted', fmtId(id), r === 'mod' && c.mods?.[id] ? ' · ' + modPermsText(c.mods[id]) : '')),
+        r && r !== 'user' ? h('span.rbadge.r-' + r, t('role_' + r)) : null,
+        list.length ? drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', square: true, size: 'sm' }), list, { placement: 'bottom-end' }) : null);
+    });
     return [
-      admin ? h('div.pacts', btn(t('member_add'), { size: 'sm', icon: 'user-plus', onclick: async () => {
+      lead ? h('div.pacts', btn(t('member_add'), { size: 'sm', icon: 'user-plus', onclick: async () => {
         const m = await import('./contacts.js');
         const ids = await m.pickContacts(t('member_add'), (c.members || []));
         if (!ids.length) return;
@@ -1190,7 +1250,7 @@ function panelBody(c, tab, ctx, redraw) {
         if (!v || v === c.name) return;
         c.name = v.slice(0, 80); await putConv(c); await sysMsg(c, { k: 'name', by: S.me.id, val: c.name }); await sendGroup(c); redraw();
       } })) : null,
-      h('small.muted.pnote', t('group_n', { n: (c.members || []).length })),
+      h('div.prow.mhead', h('small.muted.pnote', t('group_n', { n: (c.members || []).length }), me ? ' · ' + t('role_yours', { role: t('role_' + me) }) : ''), h('span.spacer'), rolesLegend()),
       h('div.mlist', people),
     ];
   }
