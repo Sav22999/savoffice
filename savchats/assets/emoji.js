@@ -9,7 +9,13 @@ import { getLang, t } from './i18n.js';
 
 const RECENT = 'savchats-emoji-recent';
 export const recent = () => { try { return (JSON.parse(localStorage.getItem(RECENT) || '[]') || []).filter((x) => typeof x === 'string').slice(0, 24); } catch { return []; } };
+// the recent ones keep {{skin_tone}}: they follow the tone chosen
 const used = (e) => { try { localStorage.setItem(RECENT, JSON.stringify([e, ...recent().filter((x) => x !== e)].slice(0, 24))); } catch { /* private mode */ } };
+// the skin tone of the emojis of people: their names in emoji-data.js have {{skin_tone}} where it goes (also inside a
+// sequence), put with the tone chosen in the picker ('' the yellow one), kept in this browser
+const SKIN = 'savchats-emoji-skin', TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}'];
+const skin = () => { try { const s = localStorage.getItem(SKIN) || ''; return TONES.includes(s) ? s : ''; } catch { return ''; } };
+const toned = (e, s = skin()) => e.split('{{skin_tone}}').join(s);
 const fold = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 let data = null;
@@ -29,7 +35,12 @@ export async function emojiPicker(anchor, onPick, { stay = false } = {}) {
   const q = h('sav-input.emoq', { type: 'search', size: 'sm', clearable: '', placeholder: t('emoji_search'), 'aria-label': t('emoji_search'), autocomplete: 'off' }, h('sav-icon', { slot: 'prefix', name: 'search' }));
   const tabs = h('div.emotabs', { role: 'tablist', 'aria-label': t('emoji_cats') });
   const grid = h('div.emogrid', h('p.muted.emowait', t('loading')));
-  const pop = h('div.emopop', { role: 'dialog', 'aria-label': t('emoji_pick') }, q, tabs, grid);
+  // the skin tones: one of six, the emojis of people drawn again with it
+  const tones = h('div.emoskin', { role: 'radiogroup', 'aria-label': t('emoji_skin') });
+  const drawTones = () => tones.replaceChildren(...TONES.map((s, i) => h('button.emotone', { type: 'button', role: 'radio', 'aria-checked': String(skin() === s), title: t('emoji_skin_' + i), 'aria-label': t('emoji_skin_' + i),
+    onclick: () => { try { localStorage.setItem(SKIN, s); } catch { /* private mode */ } drawTones(); if (typeof draw === 'function') draw(); } }, '\u{1F44B}' + s)));
+  drawTones();
+  const pop = h('div.emopop', { role: 'dialog', 'aria-label': t('emoji_pick') }, h('div.emotop', q, tones), tabs, grid);
   document.body.append(pop);
   const r0 = anchor.getBoundingClientRect(); // the anchor may go (a menu that closes): its place when the picker opened
   const place = () => {
@@ -54,7 +65,7 @@ export async function emojiPicker(anchor, onPick, { stay = false } = {}) {
   if (!cats) { grid.replaceChildren(h('p.muted.emowait', t('emoji_error'))); return; }
   const name = new Map();
   for (const c of cats) for (const [e, en, itn, words] of c.list) name.set(e, { n: it ? itn : en, s: fold(`${en} ${itn} ${words}`) });
-  const cell = (e) => h('button.emo', { type: 'button', title: name.get(e)?.n || '', 'aria-label': name.get(e)?.n || e, onclick: () => { used(e); onPick(e); if (!stay) close(); } }, e);
+  const cell = (e) => { const x = toned(e); return h('button.emo', { type: 'button', title: name.get(e)?.n || '', 'aria-label': name.get(e)?.n || x, onclick: () => { used(e); onPick(toned(e)); if (!stay) close(); } }, x); };
   const section = (id, title, list) => h('section.emosec', { id: 'emo-' + id }, h('h3.emoh', title), h('div.emocells', list.map(cell)));
   const all = () => {
     const r = recent();
@@ -63,7 +74,7 @@ export async function emojiPicker(anchor, onPick, { stay = false } = {}) {
   const go = (id) => { const s = grid.querySelector('#emo-' + id); if (s) grid.scrollTop = s.offsetTop - grid.offsetTop; };
   tabs.replaceChildren(...[...(recent().length ? [['recent', '🕒', t('emoji_recent')]] : []), ...cats.map((c, i) => [i, c.e, it ? c.it : c.en])]
     .map(([id, e, label]) => h('button.emotab', { type: 'button', role: 'tab', title: label, 'aria-label': label, onclick: () => { if (q.value) { q.value = ''; draw(); } go(id); } }, e)));
-  const draw = () => {
+  var draw = () => { // var: the tones above draw again with it
     const s = fold((q.value || '').trim());
     if (!s) { grid.replaceChildren(...all()); return; }
     const hits = [...name].filter(([, x]) => x.s.includes(s)).sort((a, b) => (fold(a[1].n).startsWith(s) ? 0 : 1) - (fold(b[1].n).startsWith(s) ? 0 : 1)).slice(0, 160).map(([e]) => e);

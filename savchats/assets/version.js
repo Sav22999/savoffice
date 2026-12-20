@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.20.1';
+export const VERSION = '1.20.2';
 
 export const CHANGES = [
+  {
+    v: '1.20.2', date: '2026-12-20', items: [
+      ['Emoji panel: the emojis of people show again instead of «{{skin_tone}}», and a choice of six skin tones at the top', 'Pannello emoji: le emoji delle persone si vedono di nuovo al posto di «{{skin_tone}}», e in alto una scelta tra sei toni della pelle'],
+    ],
+  },
   {
     v: '1.20.1', date: '2026-12-20', items: [
       ['Settings › Chats › Items of the + menu: a switch on each item hides it from the menu (with all hidden, the + goes away); Reset shows them all again', 'Impostazioni › Chat › Voci del menu +: un interruttore su ogni voce la nasconde dal menu (nascoste tutte, il + sparisce); Ripristina le mostra di nuovo tutte'],

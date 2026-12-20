@@ -14,7 +14,7 @@ Un messaggio può essere lungo fino a 20.000 caratteri. Gli indirizzi web divent
 
 Quando scrivi un link, sopra il riquadro compare la sua **anteprima** (titolo, descrizione e immagine della pagina): parte con il messaggio, sotto il fumetto. Premi **×** per inviarlo senza. Per prepararla l’indirizzo è letto dal server di SavChats, che non conserva niente; chi riceve il messaggio non apre il sito. Si spegne in [[menu:Impostazioni > Messaggi > Anteprima dei link]].
 
-Per scrivere un’emoji premi la faccina accanto a **+**: le emoji sono divise per categorie, con quelle usate di recente in cima, e si cercano per nome in italiano o in inglese. Il riquadro resta aperto, così puoi sceglierne più di una. Per reagire con un’emoji che non è tra le sei proposte, premi la faccina con il **+** in fondo alle reazioni.
+Per scrivere un’emoji premi la faccina accanto a **+**: le emoji sono divise per categorie, con quelle usate di recente in cima, e si cercano per nome in italiano o in inglese. Il riquadro resta aperto, così puoi sceglierne più di una. In alto scegli il tono della pelle delle emoji di persone (sei mani, dalla gialla alla più scura): resta per le volte successive. Per reagire con un’emoji che non è tra le sei proposte, premi la faccina con il **+** in fondo alle reazioni.
 
 ## Il formato delle parole
 

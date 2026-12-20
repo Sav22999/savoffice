@@ -14,7 +14,7 @@ A message can be up to 20,000 characters long. Web addresses become links, and a
 
 When you write a link, its **preview** shows above the box (the title, the description and the picture of the page): it goes with the message, under the bubble. Press **×** to send it without. To make it the address is read by the server of SavChats, which keeps nothing; who gets the message does not open the site. It is turned off in [[menu:Settings > Messages > Link previews]].
 
-To write an emoji press the face next to **+**: the emojis are by category, the ones used last on top, and you find them by their name in English or Italian. The box stays open, so you can pick more than one. To react with an emoji that is not among the six offered, press the face with the **+** at the end of the reactions.
+To write an emoji press the face next to **+**: the emojis are by category, the ones used last on top, and you find them by their name in English or Italian. The box stays open, so you can pick more than one. At the top choose the skin tone of the emojis of people (six hands, from the yellow one to the darkest): it stays for the next times. To react with an emoji that is not among the six offered, press the face with the **+** at the end of the reactions.
 
 ## The format of the words
 

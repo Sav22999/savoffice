@@ -685,6 +685,8 @@ const T = {
   emoji_pick: ['Emojis', 'Emoji'],
   emoji_more: ['Other emojis', 'Altre emoji'],
   emoji_search: ['Find an emoji…', 'Cerca un’emoji…'],
+  emoji_skin: ['Skin tone', 'Tono della pelle'], emoji_skin_0: ['Default skin tone', 'Tono predefinito'], emoji_skin_1: ['Light skin tone', 'Tono chiaro'],
+  emoji_skin_2: ['Medium-light skin tone', 'Tono medio-chiaro'], emoji_skin_3: ['Medium skin tone', 'Tono medio'], emoji_skin_4: ['Medium-dark skin tone', 'Tono medio-scuro'], emoji_skin_5: ['Dark skin tone', 'Tono scuro'],
   emoji_cats: ['Categories', 'Categorie'],
   emoji_recent: ['Used last', 'Usate di recente'],
   emoji_found: ['Found', 'Trovate'],
