@@ -4,9 +4,9 @@
  * Open SavOffice, Settings and Quit. What it shows is chosen in the settings of SavOffice (S.opts, see settings.js).
  */
 const W = {
-  it: { find: 'Cerca un’app…', none: 'Nessuna app installata: aprile da SavOffice.', nothing: 'Nessuna app trovata', show: 'Apri SavOffice', quit: 'Esci', left: 'Ancora {left} file su {n} · {pc}%',
+  it: { find: 'Cerca un’app…', none: 'Nessuna app installata: aprile da SavOffice.', nothing: 'Nessuna app trovata', show: 'Apri SavOffice', quit: 'Esci', left: 'Ancora {left} file su {n} · {pc}%', since: 'In corso da {t}', eta: 'ancora circa {t}', eta_wait: 'stima del tempo rimasto…',
     cloud: 'SavDrive', cloud_t: '{u} di {q} usati', cloud_unl: '{u} usati', cloud_full: 'Spazio quasi esaurito', upd1: '1 aggiornamento pronto', updn: '{n} aggiornamenti pronti', settings: 'Impostazioni' },
-  en: { find: 'Find an app…', none: 'No app installed yet: get them in SavOffice.', nothing: 'No app found', show: 'Open SavOffice', quit: 'Quit', left: '{left} of {n} files left · {pc}%',
+  en: { find: 'Find an app…', none: 'No app installed yet: get them in SavOffice.', nothing: 'No app found', show: 'Open SavOffice', quit: 'Quit', left: '{left} of {n} files left · {pc}%', since: 'Going for {t}', eta: 'about {t} left', eta_wait: 'working out the time left…',
     cloud: 'SavDrive', cloud_t: '{u} of {q} used', cloud_unl: '{u} used', cloud_full: 'Almost out of space', upd1: '1 update ready', updn: '{n} updates ready', settings: 'Settings' },
 };
 const ALL = { search: true, apps: true, cloud: false, uploads: true, updates: true };
@@ -24,6 +24,29 @@ function h(sel, attrs, ...kids) {
   }
   for (const k of kids.flat()) if (k != null && k !== false) el.append(k);
   return el;
+}
+/**
+ * A length of time, short and rounded as an estimate should be (as ../../assets/savoffice/eta.js writes it): "45 s",
+ * "3 min 20 s", "12 min", "1 h 05 min", "3 days 4 h". about: rounded a little more (a time still to go).
+ */
+function duration(sec, it, about) {
+  let s = Math.max(0, Math.round(sec));
+  if (about) s = s < 60 ? Math.max(5, Math.ceil(s / 5) * 5) : s < 600 ? Math.ceil(s / 10) * 10 : Math.ceil(s / 60) * 60;
+  if (s < 60) return `${s} s`;
+  const m = Math.floor(s / 60), r = s % 60;
+  if (m < 10) return r ? `${m} min ${r} s` : `${m} min`;
+  if (m < 60) return `${m} min`;
+  const hh = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
+  if (hh < 48) return `${hh} h ${mm} min`;
+  const d = Math.floor(hh / 24);
+  return `${d} ${it ? 'giorni' : 'days'} ${hh % 24} h`;
+}
+/** How long an upload has been going, and how long it still needs (estimated by its app: uploads.js), as of now. */
+function timing(u) {
+  const it = S.lang === 'it', now = Date.now(), parts = [t('since', { t: duration((now - u.since) / 1000, it) })];
+  // the estimate was made at u.at: the time passed since then is taken off (never below a few seconds: it ends when it ends)
+  parts.push(u.eta != null ? t('eta', { t: duration(Math.max(5, u.eta - (now - u.at) / 1000), it, true) }) : t('eta_wait'));
+  return parts.join(' · ');
 }
 const iconOf = (slug) => h('img', { src: `../launcher/icons/${slug}.svg`, alt: '' });
 // not among the icons built into SavComponents, and the panel may not fetch the others (connect-src 'none'): Lucide, here
@@ -53,11 +76,14 @@ function drawGrid() {
     : [h('div.tnone', { style: 'grid-column:1/-1' }, t('nothing'))]) : [h('div.tnone', { style: 'grid-column:1/-1' }, t('none'))]));
   fit();
 }
+// the times move every second, between the states the tray sends (every 1.5 s, when something changed)
+setInterval(() => { for (const el of ups.querySelectorAll('.ttime')) { const u = S.uploads.find((x) => x.slug === el.dataset.slug); if (u) el.textContent = timing(u); } }, 1000);
 function drawUps() {
   drawExtra();
   if (!O().uploads) { ups.hidden = true; ups.replaceChildren(); fit(); return; }
   ups.replaceChildren(...S.uploads.map((u) => h('div.tup', { role: 'button', tabindex: '0', title: u.name, onclick: () => window.savtray.open(u.slug) },
-    iconOf(u.slug), h('div', h('b', u.name), ' ', h('small', t('left', u))), h('sav-progress-bar', { value: u.pc, max: 100, 'aria-label': u.name }))));
+    iconOf(u.slug), h('div', h('b', u.name), ' ', h('small', t('left', u))), h('sav-progress-bar', { value: u.pc, max: 100, 'aria-label': u.name }),
+    u.since ? h('small.ttime', { 'data-slug': u.slug }, timing(u)) : null)));
   ups.hidden = !S.uploads.length;
   fit();
 }

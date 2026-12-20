@@ -15,7 +15,8 @@ html.mac body { background: color-mix(in srgb, var(--sav-color-surface, Canvas) 
 .tups { display: grid; gap: 8px; }
 .tup { display: grid; grid-template-columns: 28px 1fr; gap: 4px 10px; align-items: center; padding: 8px 10px; border-radius: 12px; cursor: pointer;
   background: color-mix(in srgb, var(--sav-color-primary, #646af9) 10%, transparent); }
-.tup img { width: 28px; height: 28px; grid-row: span 2; }
+.tup img { width: 28px; height: 28px; grid-row: span 3; }
+.tup .ttime { font-variant-numeric: tabular-nums; }
 .tup small { opacity: .75; }
 .textra { display: grid; gap: 8px; }
 .trow { display: grid; grid-template-columns: 28px 1fr; gap: 4px 10px; align-items: center; padding: 8px 10px; border-radius: 12px; cursor: pointer;

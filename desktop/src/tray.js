@@ -5,7 +5,8 @@
  *                  of the SavOffice button in the apps; the uploads going on; Open SavOffice, Quit
  *   right click    the same as a menu (on Linux the only way: most trays there give no click to the app)
  *   uploading      while SavDrive, SavPhotos or SavPdfs upload files (uploads.js), a ring turns over the corner of the icon and its
- *                  tooltip says how far it is
+ *                  tooltip says how far it is and, estimated, how long it still needs; the panel also says for how long it has
+ *                  been going
  * The mark in colour, as the rules of the logo want (savoffice.eu/logos/), or in one colour if chosen in the settings
  * (trayLook: automatic, black or white); the ring over it is an exception chosen on purpose. The pictures are drawn by
  * tools/tray.js into tray/. What the panel shows is chosen in the settings too (traySearch, trayApps, trayCloud, …).
@@ -21,8 +22,8 @@ const { lang } = require('./common');
 const MAC = process.platform === 'darwin';
 const DIR = path.join(__dirname, 'tray');
 const W = {
-  it: { show: 'Apri SavOffice', quit: 'Esci da SavOffice', left: '{app}: ancora {left} file su {n} ({pc}%)', none: 'Nessuna app installata' },
-  en: { show: 'Open SavOffice', quit: 'Quit SavOffice', left: '{app}: {left} of {n} files left ({pc}%)', none: 'No app installed' },
+  it: { show: 'Apri SavOffice', quit: 'Esci da SavOffice', left: '{app}: ancora {left} file su {n} ({pc}%)', eta: 'ancora circa {t}', none: 'Nessuna app installata' },
+  en: { show: 'Open SavOffice', quit: 'Quit SavOffice', left: '{app}: {left} of {n} files left ({pc}%)', eta: 'about {t} left', none: 'No app installed' },
 };
 const t = (k, v = {}) => W[lang()][k].replace(/\{(\w+)\}/g, (m, x) => v[x] ?? m);
 
@@ -56,7 +57,24 @@ const opts = () => ({ search: settings.get('traySearch') !== false, apps: settin
 
 const pc = (u) => (u.size ? Math.min(99, Math.floor((u.sent / u.size) * 100)) : 0);
 const nameOf = (slug) => deps.apps(true).find((a) => a.slug === slug)?.name || slug;
-const upText = (u) => t('left', { app: nameOf(u.slug), left: u.left, n: u.n, pc: pc(u) });
+/**
+ * A length of time, short and rounded as an estimate should be (as ../../assets/savoffice/eta.js writes it): "45 s",
+ * "3 min 20 s", "12 min", "1 h 05 min", "3 days 4 h". about: rounded a little more (a time still to go).
+ */
+function duration(sec, it, about) {
+  let s = Math.max(0, Math.round(sec));
+  if (about) s = s < 60 ? Math.max(5, Math.ceil(s / 5) * 5) : s < 600 ? Math.ceil(s / 10) * 10 : Math.ceil(s / 60) * 60;
+  if (s < 60) return `${s} s`;
+  const m = Math.floor(s / 60), r = s % 60;
+  if (m < 10) return r ? `${m} min ${r} s` : `${m} min`;
+  if (m < 60) return `${m} min`;
+  const hh = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
+  if (hh < 48) return `${hh} h ${mm} min`;
+  const d = Math.floor(hh / 24);
+  return `${d} ${it ? 'giorni' : 'days'} ${hh % 24} h`;
+}
+const upText = (u) => t('left', { app: nameOf(u.slug), left: u.left, n: u.n, pc: pc(u) })
+  + (u.eta != null ? ' · ' + t('eta', { t: duration(Math.max(5, u.eta - (Date.now() - u.at) / 1000), lang() === 'it', true) }) : '');
 
 /** The tallest the panel can be: the screen of the icon, less a margin, and never more than MAX_H. */
 const MAX_H = 720, MIN_H = 160;
