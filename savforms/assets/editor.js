@@ -136,7 +136,9 @@ export async function editorScreen(root, id, tab = 'questions') {
   const body = h('div.ebody');
   // phones and tablets: the three tabs in the bar at the bottom of SavOffice (the tabs on top are left out); computers keep them on top
   const bnav = window.SavOffice?.bottomNav?.({ label: t('tabs'), current: tab, items: [['questions', 'clipboard-list'], ['answers', 'chart-column'], ['settings', 'settings']].map(([v, ic]) => ({ value: v, icon: ic, label: t('tab_' + v), run: () => { tabs.value = v; history.replaceState(null, '', '#/e/' + F.id + '/' + v); show(v); } })) });
-  const tabbar = h('div.etabbar', tabs), frame = h('div.editor', bar, tabbar, body, bnav);
+  // suspended by the administrators after a report: the owner keeps it and reads why (DSA art. 17); nobody answers it
+  const susNote = F.suspended ? h('sav-alert.esus', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('b', t('form_suspended')), ' ', t('form_suspended_own'), F.suspended.note ? h('div', h('small', t('form_suspended_why', { w: F.suspended.note }))) : null) : null;
+  const tabbar = h('div.etabbar', tabs), frame = h('div.editor', bar, tabbar, susNote, body, bnav);
   put(root, frame);
   // how tall the two bars are: the panel and the rail of the questions stay right under them (app.css: --bars)
   // (and the bar of the tabs right under the title bar: --etop)

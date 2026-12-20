@@ -3,6 +3,7 @@
  * needed unless the form asks for one. Pages start at every "section"; the answers being written are kept in this browser
  * until they are sent (a closed tab loses nothing). The look is the one chosen by the author: colour, font, background.
  */
+import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
 import { btn, copyText, empty, errText, h, icon, primary, put, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api, formLink } from './store.js';
@@ -50,7 +51,8 @@ export async function fillScreen(root, id, editToken = '') {
   put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
   let r;
   try { r = await api('pub.form', undefined, { id, edit: editToken }); } catch (e) {
-    put(root, h('div.fill.themed.back-tint', h('main.fwrap', h('section.fcard', empty(e.code === 'not_found' ? 'circle-x' : 'cloud-off', e.code === 'not_found' ? t('form_missing') : errText(e), e.code === 'not_found' ? t('form_missing_t') : '')))));
+    const sus = e.code === 'suspended'; // suspended by the administrators after a report (identity/moderation.php)
+    put(root, h('div.fill.themed.back-tint', h('main.fwrap', h('section.fcard', empty(sus ? 'ban' : e.code === 'not_found' ? 'circle-x' : 'cloud-off', sus ? t('form_suspended') : e.code === 'not_found' ? t('form_missing') : errText(e), sus ? t('form_suspended_t') : e.code === 'not_found' ? t('form_missing_t') : '')))));
     return () => {};
   }
   const f = r.form, set = f.settings, me = r.me, mine = r.mine;
@@ -60,7 +62,11 @@ export async function fillScreen(root, id, editToken = '') {
   const top = h('header.ftop', h('a.fbrand', { href: './', title: 'SavForms' }, h('img', { src: 'icons/favicon.svg', width: 22, height: 22, alt: '' }), h('span', 'Sav', h('b', 'Forms'))), h('div.spacer'),
     f.isOwner ? btn(t('edit_form'), { icon: 'pencil', size: 'sm', appearance: 'outline', href: '#/e/' + f.id }) : null, langButton());
   put(root, page);
-  page.append(top, main, h('footer.ffoot', h('span', t('made_with'), ' ', h('a', { href: './' }, 'SavForms')), h('a', { href: 'privacy.html' }, 'Privacy'), h('a', { href: 'terms.html' }, t('terms_c')), h('span.muted', t('never_passwords'))));
+  // «Report» (DSA): whoever has the link and is not the owner (../../assets/savoffice/report.js, report.add of the API)
+  const report = f.isOwner ? null : reportButton(() => reportDialog({ what: f.title || t('untitled'), signedIn: !!me, send: (b) => api('report.add', { kind: 'form', id: f.id, ...b }) }));
+  page.append(top, main, h('footer.ffoot', h('span', t('made_with'), ' ', h('a', { href: './' }, 'SavForms')), h('a', { href: 'privacy.html' }, 'Privacy'), h('a', { href: 'terms.html' }, t('terms_c')), h('span.muted', t('never_passwords')), report));
+  // suspended: only the owner (who reads why in the editor) or an administrator reviewing a report gets here
+  if (f.suspended) main.before(h('sav-alert.fsus', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), t('form_suspended_look')));
 
   const stop = (ic, title, text, ...kids) => put(main, headCard(f), h('section.fcard.fstop', empty(ic, title, text || '', ...kids)));
   const summaryBtn = () => (set.showSummary ? btn(t('see_results'), { icon: 'chart-column', href: '#/s/' + f.id }) : null);

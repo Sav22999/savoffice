@@ -402,7 +402,9 @@ function out_brief(array $f, int $new = 0): array
 /** A whole form for its owner (the editor). */
 function out_form(array $f): array
 {
-    return array_merge(out_brief($f), ['descr' => (string)$f['descr'], 'items' => questions_of($f), 'settings' => settings_of($f), 'theme' => theme_of($f), 'accepting' => (bool)$f['accepting']]);
+    // suspended by an administrator after a report (../../identity/moderation.php): the owner keeps it and reads why
+    return array_merge(out_brief($f), ['descr' => (string)$f['descr'], 'items' => questions_of($f), 'settings' => settings_of($f), 'theme' => theme_of($f), 'accepting' => (bool)$f['accepting'],
+        'suspended' => function_exists('mod_suspension') ? mod_suspension('form', (int)$f['id']) : null]);
 }
 
 /** What anybody with the link sees: never the right answers of a quiz, never the answers of others. */

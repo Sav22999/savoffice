@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.33';
+export const VERSION = '1.1.34';
 
 export const CHANGES = [
+  {
+    v: '1.1.34', date: '2026-12-20', items: [
+      ['Report: anyone who opens a form can report it to the administrators (illegal content, phishing, spam…); a form they suspend takes no answers and its owner reads why in the editor', 'Segnala: chi apre un modulo può segnalarlo agli amministratori (contenuti illeciti, phishing, spam…); un modulo sospeso non accetta risposte e il proprietario legge il motivo nell\'editor'],
+    ],
+  },
   {
     v: '1.1.33', date: '2026-12-19', items: [
       ['Forms in short on phones; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Moduli in breve sul telefono; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

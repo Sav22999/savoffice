@@ -9,6 +9,9 @@
  *               forms.restore, forms.delete, forms.empty_trash, forms.export, forms.import
  * Answers:      forms.summary (the charts), forms.answers (one by one), forms.answers.delete, forms.csv
  * Answering:    pub.form, pub.submit, pub.summary (no account needed, unless the form asks for one)
+ * Reports:      report.add {kind: 'form', id} (anyone who has the link), master.reports, master.report, master.suspend: the
+ *               shared moderation of SavOffice (mod_route() of ../../identity/moderation.php); a suspended form takes no
+ *               answers and shows to nobody but its owner (who reads why) and the masters
  *
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in). The deadlines of the forms show in
  * SavCalendar, which reads these tables itself (savcalendar/lib/cal.php, form_items()).
@@ -172,6 +175,30 @@ identity_setup([
 ]);
 identity_route($r);
 
+// Reports of a form (anyone with its link) and their review by the masters: the same routes in every app
+require_once dirname(__DIR__, 2) . '/identity/moderation.php';
+mod_setup('savforms', 'form_');
+mod_route($r, [
+    'kinds' => ['form'],
+    'find' => function (array $b, ?array $u): ?array {
+        $f = form_by_fid($b['id'] ?? '');
+        return $f ? ['kind' => 'form', 'id' => (int)$f['id'], 'token' => null, 'owner_id' => (int)$f['user_id']] : null;
+    },
+    'describe' => function (array $x): ?array {
+        $f = q('SELECT fid, title FROM ' . t('form_forms') . ' WHERE id = ? AND deleted_at IS NULL', [(int)$x['content_id']])->fetch();
+        return $f ? ['title' => $f['title'] !== '' ? $f['title'] : $f['fid'], 'look' => '/savforms/#/f/' . $f['fid']] : null;
+    },
+    'owner' => fn(string $k, int $id) => ($o = q('SELECT user_id FROM ' . t('form_forms') . ' WHERE id = ?', [$id])->fetchColumn()) !== false ? (int)$o : null,
+]);
+
+/** A suspended form: only its owner and the masters see it, nobody answers it. */
+function not_suspended(array $f, ?array $u, bool $look = true): void
+{
+    if (!mod_is_suspended('form', (int)$f['id'])) return;
+    if ($look && $u && ((int)$u['id'] === (int)$f['user_id'] || is_master($u))) return;
+    fail('suspended', 403);
+}
+
 switch ($r) {
 
     // ================================================================ SavOffice Admin
@@ -179,7 +206,7 @@ switch ($r) {
     case 'master.overview':
         // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
         if (!is_master(require_user())) fail('forbidden', 403);
-        send_json(['ok' => true] + admin_numbers(['users' => 'form_profiles', 'forms' => 'form_forms', 'responses' => 'form_responses']));
+        send_json(['ok' => true] + admin_numbers(['users' => 'form_profiles', 'forms' => 'form_forms', 'responses' => 'form_responses']) + ['reports' => mod_open_count()]);
 
     // ================================================================ accounts
 
@@ -373,7 +400,8 @@ switch ($r) {
         form_purge((int)$u['id']); // the trash keeps a form TRASH_DAYS, then it goes for good with its answers
         $rows = q('SELECT f.*, (SELECT COUNT(*) FROM ' . t('form_responses') . ' r WHERE r.form_id = f.id AND r.created_at > COALESCE(f.seen_at, \'1970-01-01\')) AS fresh
             FROM ' . t('form_forms') . ' f WHERE f.user_id = ? ORDER BY f.updated_at DESC LIMIT ' . MAX_FORMS, [$u['id']])->fetchAll();
-        send_json(['ok' => true, 'forms' => array_map(fn($f) => out_brief($f, (int)$f['fresh']), $rows)]);
+        $sus = array_flip(mod_suspended_ids('form', array_column($rows, 'id')));
+        send_json(['ok' => true, 'forms' => array_map(fn($f) => out_brief($f, (int)$f['fresh']) + ['suspended' => isset($sus[(int)$f['id']])], $rows)]);
 
     case 'forms.get':
         $u = reader();
@@ -607,6 +635,7 @@ switch ($r) {
         if (!$f) fail('not_found', 404);
         $u = current_user();
         if ($u && $u['status'] !== 'active') $u = null;
+        not_suspended($f, $u);
         $set = settings_of($f);
         $mine = null;
         $edit = (string)($_GET['edit'] ?? '');
@@ -614,6 +643,7 @@ switch ($r) {
         if (!$mine && $u && ($set['onePerPerson'] || $set['requireSignin'])) $mine = q('SELECT * FROM ' . t('form_responses') . ' WHERE form_id = ? AND user_id = ? ORDER BY id DESC LIMIT 1', [$f['id'], $u['id']])->fetch() ?: null;
         $x = public_form($f);
         $x['isOwner'] = $u && (int)$u['id'] === (int)$f['user_id'];
+        $x['suspended'] = mod_is_suspended('form', (int)$f['id']); // only the owner or a master gets here then: they look, nobody answers
         send_json(['ok' => true, 'form' => $x, 'me' => $u ? ['name' => $u['name'], 'email' => $u['email'], 'verified' => !empty($u['email_verified_at'])] : null,
             'mine' => $mine ? ['id' => $mine['rid'], 'answers' => $set['allowEdit'] ? (object)(json_decode((string)$mine['answers'], true) ?: []) : null, 'when' => iso($mine['created_at']), 'email' => $mine['email'], 'name' => $mine['name']] : null]);
 
@@ -629,6 +659,7 @@ switch ($r) {
         $set = settings_of($f);
         $u = current_user();
         if ($u && $u['status'] !== 'active') $u = null;
+        not_suspended($f, $u, false);
         if ($u) require_csrf($u); // signed in: the answers may carry the account, so a page elsewhere cannot send them
         if ($set['requireSignin'] && (!$u || empty($u['email_verified_at']))) fail('signin_required', 401);
         $items = questions_of($f);
@@ -692,6 +723,7 @@ switch ($r) {
         $f = form_by_fid($_GET['id'] ?? '');
         if (!$f) fail('not_found', 404);
         $u = current_user();
+        not_suspended($f, $u);
         if (!settings_of($f)['showSummary'] && !($u && (int)$u['id'] === (int)$f['user_id'])) fail('forbidden', 403);
         $sum = summarize($f);
         // texts written by people stay private: only the counts of the choices, scales and numbers are shown
