@@ -3,7 +3,7 @@ title: Guardare i file senza scaricarli
 summary: L’anteprima di immagini, PDF, video, musica, testo, file Word, Excel, PowerPoint e di SavOffice e archivi, e le anteprime sulle schede.
 category: features
 order: 10
-keywords: anteprima, Word, Excel, PowerPoint, docx, xlsx, pptx, ppt, odt, Keynote, Pages, Numbers, key, iWork, epub, vedere, aprire, foto, immagine, HEIC, PDF, video, musica, audio, testo, codice, zip, rar, archivio, miniatura
+keywords: anteprima, savpdf, savfor, savsch, savnew, savinv, savcla, savspl, savtra, savrea, savcha, Word, Excel, PowerPoint, docx, xlsx, pptx, ppt, odt, Keynote, Pages, Numbers, key, iWork, epub, vedere, aprire, foto, immagine, HEIC, PDF, video, musica, audio, testo, codice, zip, rar, archivio, miniatura
 ---
 
 Tocca un file per aprirne l’anteprima in una finestra grande. Le frecce ai lati, oppure [[key:Left]] e [[key:Right]], passano al file prima o dopo nella stessa cartella.
@@ -22,6 +22,10 @@ Tocca un file per aprirne l’anteprima in una finestra grande. Le frecce ai lat
 | Presentazioni di SavPresentations, PowerPoint (PPTX, PPT), OpenDocument (ODP) | Le slide, una sotto l’altra. |
 | Keynote, Pages e Numbers | L’immagine della prima pagina che l’app tiene nel file. SavOffice non può aprire questi file: esportali dalla loro app come PowerPoint, Word o Excel per modificarli qui. |
 | Lavagne, diagrammi (anche draw.io), quaderni ed elenchi di SavOffice | Il disegno, le pagine o l’elenco. |
+| PDF di SavPdfs (.savpdf) | Le pagine del PDF che contiene, da scorrere. |
+| Moduli, sondaggi, newsletter, inviti e classi di SavOffice | Il loro contenuto, come un documento: le domande con le scelte, le opzioni, i blocchi con le immagini, quando e dove, i post. |
+| Gruppi di SavSplits, tracker di SavTrackers, librerie di SavReads | Una tabella: le spese, gli elementi, gli articoli. |
+| Archivi di SavChats | Quante chat e quanti messaggi contengono e quando sono stati salvati: i messaggi sono cifrati, e solo l’account che li ha salvati può leggerli, in SavChats. |
 | Calendari (ICS) e contatti (VCF) | Una tabella, con un evento o un contatto per riga. |
 | Testo, Markdown, JSON, codice | La prima parte del file. |
 | ZIP, TAR, TAR.GZ, GZ, RAR | Cosa c’è dentro (nomi, cartelle, dimensioni), letto senza estrarre nulla. |

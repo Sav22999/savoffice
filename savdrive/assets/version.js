@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.63';
+export const VERSION = '1.2.64';
 
 export const CHANGES = [
+  {
+    v: '1.2.64', date: '2026-12-20', items: [
+      ['Every file of SavOffice now has a preview: a .savpdf shows its PDF; forms, schedules, newsletters, invitations and classes are shown as a document; groups of expenses, trackers and SavReads libraries as a table; a SavChats archive says what it holds (its messages stay encrypted)', 'Ogni file di SavOffice ora ha l\'anteprima: un .savpdf mostra il suo PDF; moduli, sondaggi, newsletter, inviti e classi si vedono come un documento; gruppi di spese, tracker e librerie di SavReads come una tabella; un archivio di SavChats dice cosa contiene (i messaggi restano cifrati)'],
+    ],
+  },
   {
     v: '1.2.63', date: '2026-12-20', items: [
       ['The preview of .ppt files works again; Keynote, Pages and Numbers files show the picture of their first page, also on the cards (of a large file only that picture is downloaded)', 'L\'anteprima dei file .ppt funziona di nuovo; i file Keynote, Pages e Numbers mostrano l\'immagine della prima pagina, anche sulle schede (di un file grande si scarica solo quell\'immagine)'],

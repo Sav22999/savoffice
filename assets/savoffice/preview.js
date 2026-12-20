@@ -117,9 +117,13 @@ export const READS = Object.fromEntries(Object.entries({
   document: 'docx doc odt rtf', book: 'epub fb2', sheet: 'xlsx xlsm xls ods csv tsv', slides: 'pptx ppt odp',
   rows: 'ics ical vcf vcard savcal savcon', drawing: 'savwhi savdia drawio savnot savtas', score: 'savsco musicxml mxl',
   iwork: 'key pages numbers', // no app of SavOffice opens them: the picture of the first page their app keeps inside (./foreign.js)
+  savpdf: 'savpdf', // the PDF inside it
+  app: 'savfor savsch savnew savinv savcla savcha savspl savtra savrea', // forms, schedules… as a document or a workbook (./appfiles.js)
 }).flatMap(([kind, list]) => list.split(' ').map((e) => [e, kind])));
 /** The app that draws each kind of file not its own, for the line under the preview. */
 const DRAWN_BY = { document: 'savdocuments', book: 'savbooks', sheet: 'savspreadsheets', slides: 'savpresentations', drawing: 'savdiagrams', score: 'savscores' }; // (a drawing not of SavOffice: draw.io)
+/** Read from parts of the file at its address (HTTP ranges): only the picture of an iWork file, the PDF of a .savpdf. */
+const PARTS = new Set(['iwork', 'savpdf']);
 /** Read whole in the browser: above this, only the download. */
 const MAX_FOREIGN = 40e6;
 /** Archives whose contents can be listed (7z only says why it cannot). */
@@ -542,7 +546,7 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
       const mine = !raw && (read || !source.office);
       if (!read) raw = await (source.office ? source.office(x) : bytesOf(x, source).then(async (b) => officeFrom(new Uint8Array(await b.arrayBuffer()))));
       // of a long .csv its beginning is enough
-      else if (!raw && READS[e] === 'iwork' && source.url) raw = await (await import('./foreign.js')).iworkPicture(rangesOf(source.url(x), x.size));
+      else if (!raw && PARTS.has(READS[e]) && source.url) raw = await (await import('./foreign.js')).fromParts(READS[e], rangesOf(source.url(x), x.size));
       else if (!raw) raw = await foreignFrom(/^[ct]sv$/.test(e) && source.text ? new Blob([(await source.text(x, true)).text]) : await bytesOf(x, source), x.name);
       if (raw._as === 'text') return textView(raw.text, big);
       if (raw._as === 'picture' || raw._as === 'pdf') return drawnView(x, raw, big, keep);
@@ -590,7 +594,7 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
     const inside = read ? any : k === 'text' ? source.text || source.blob : OFFICE_PREVIEW.includes(e) ? source.office || any : isArchive(x.name) && source.archive;
     if (!source.url && isSvg(x)) k = 'image';
     if (!inside && !/^(image|pdf|video|audio)$/.test(k)) return gone();
-    const cut = (/^[ct]sv$/.test(e) && source.text) || (read === 'iwork' && source.url); // only its beginning is read; of a Keynote, Pages or Numbers file only its picture
+    const cut = (/^[ct]sv$/.test(e) && source.text) || (PARTS.has(read) && source.url); // only its beginning is read; of a Keynote, Pages or Numbers file only its picture, of a .savpdf its PDF
     if ((max && x.size > max) || (read && !cut && x.size > MAX_FOREIGN)) return put(stage, noneView(x, t('pv_big')));
     const wait = () => put(stage, h('sav-spinner', { style: 'font-size:2rem' }));
     try {

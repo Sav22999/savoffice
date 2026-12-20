@@ -14,7 +14,9 @@
  *                                 picture, a notebook as a PDF
  *     {text}                      a list of tasks                                _as: 'text'
  *   A file of Keynote, Pages or Numbers is not read: the picture of its first page that its app keeps inside is shown
- *   (iworkPicture, also from parts of a file at an address, so a large one is not downloaded whole).
+ *   (iworkPicture, also from parts of a file at an address, so a large one is not downloaded whole); of a .savpdf, the PDF
+ *   inside it (savpdfPdf, the same way). The files of the other apps (forms, schedules, newsletters, invitations, classes,
+ *   chat archives, groups of expenses, trackers, libraries) are read by ./appfiles.js, as documents or as workbooks.
  *   The pictures of the first two and of the presentations come with _names and _part, as in officeParts.
  *   An error with the code 'empty' (nothing in it), 'no_picture' (an iWork file saved without its picture) or 'bad_file':
  *   damaged, protected by a password, or not what its name says.
@@ -110,36 +112,52 @@ async function readScore(file) {
 }
 
 /**
- * The picture a file of Keynote, Pages or Numbers keeps of its first page: preview.jpg (since 2013), or the Quick Look ones of
- * iWork '09 (a PDF of the whole file, or a small picture). file: {size, get(start, end) -> Uint8Array}. Only the index at the
- * end of the ZIP and the picture are read.
+ * One of the files inside a ZIP, read from parts of it: only the index at its end and that file. zip: {size, get(start,
+ * end) -> Uint8Array}; picks: [[path, as, type]], the first one found is read; max: its largest size. -> {blob} with _as.
  */
-export async function iworkPicture(file) {
+async function zipEntry(zip, picks, max) {
   const bad = () => Object.assign(new Error('bad_file'), { code: 'bad_file' });
-  const tail = Math.min(file.size, 65557), end = await file.get(file.size - tail, file.size), v = new DataView(end.buffer, end.byteOffset, end.length);
+  const tail = Math.min(zip.size, 65557), end = await zip.get(zip.size - tail, zip.size), v = new DataView(end.buffer, end.byteOffset, end.length);
   let e = end.length - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
   if (e < 0) throw bad();
   const n = v.getUint16(e + 10, true), dirSize = v.getUint32(e + 12, true), dirAt = v.getUint32(e + 16, true);
-  if (dirAt + dirSize > file.size) throw bad(); // ZIP64: a file over 4 GB
-  const dir = await file.get(dirAt, dirAt + dirSize), d = new DataView(dir.buffer, dir.byteOffset, dir.length), found = new Map();
+  if (dirAt + dirSize > zip.size) throw bad(); // ZIP64: a file over 4 GB
+  const dir = await zip.get(dirAt, dirAt + dirSize), d = new DataView(dir.buffer, dir.byteOffset, dir.length), found = new Map();
   for (let i = 0, p = 0; i < n && p + 46 <= dir.length && d.getUint32(p, true) === 0x02014b50; i++) {
     const nl = d.getUint16(p + 28, true), name = new TextDecoder().decode(dir.subarray(p + 46, p + 46 + nl));
     found.set(name, { method: d.getUint16(p + 10, true), csize: d.getUint32(p + 20, true), size: d.getUint32(p + 24, true), off: d.getUint32(p + 42, true) });
     p += 46 + nl + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
   }
-  const pick = [['preview.jpg', 'picture', 'image/jpeg'], ['QuickLook/Preview.pdf', 'pdf', 'application/pdf'], ['QuickLook/Thumbnail.jpg', 'picture', 'image/jpeg']].find(([k]) => found.has(k));
-  if (!pick) throw Object.assign(new Error('no_picture'), { code: 'no_picture' }); // saved without a preview: nothing to show
+  const pick = picks.find(([k]) => found.has(k));
+  if (!pick) throw Object.assign(new Error('no_picture'), { code: 'no_picture' });
   const f = found.get(pick[0]);
-  if (f.size > 40e6 || (f.method !== 0 && f.method !== 8)) throw bad();
-  const head = await file.get(f.off, f.off + 30), hv = new DataView(head.buffer, head.byteOffset, 30), at = f.off + 30 + hv.getUint16(26, true) + hv.getUint16(28, true);
-  let bytes = await file.get(at, at + f.csize);
+  if (f.size > max || (f.method !== 0 && f.method !== 8)) throw bad();
+  const head = await zip.get(f.off, f.off + 30), hv = new DataView(head.buffer, head.byteOffset, 30), at = f.off + 30 + hv.getUint16(26, true) + hv.getUint16(28, true);
+  let bytes = await zip.get(at, at + f.csize);
   if (f.method === 8) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   return Object.defineProperty({ blob: new Blob([bytes], { type: pick[2] }) }, '_as', { value: pick[1] });
 }
+
+/**
+ * The picture a file of Keynote, Pages or Numbers keeps of its first page: preview.jpg (since 2013), or the Quick Look ones of
+ * iWork '09 (a PDF of the whole file, or a small picture). file: {size, get(start, end) -> Uint8Array}. Only the index at the
+ * end of the ZIP and the picture are read. An error 'no_picture': saved without one, nothing to show.
+ */
+export const iworkPicture = (file) => zipEntry(file, [['preview.jpg', 'picture', 'image/jpeg'], ['QuickLook/Preview.pdf', 'pdf', 'application/pdf'], ['QuickLook/Thumbnail.jpg', 'picture', 'image/jpeg']], 40e6);
+/** The PDF inside a .savpdf of SavPdfs (document.pdf, kept as it is), from parts of the file: any size. */
+export const savpdfPdf = (file) => zipEntry(file, [['document.pdf', 'pdf', 'application/pdf']], 600e6).catch((e) => { throw e?.code === 'no_picture' ? Object.assign(new Error('bad_file'), { code: 'bad_file' }) : e; });
+/** What a file of Keynote, Pages or Numbers, or a .savpdf, shows, from parts of it: only what is needed is read. */
+export const fromParts = (kind, file) => (kind === 'savpdf' ? savpdfPdf(file) : iworkPicture(file));
+
+/** A form, a schedule, a newsletter, an invitation, a class, a chat archive, a group of expenses, a tracker, a library (./appfiles.js). */
+async function readApp(file, e) {
+  const [d, as, pics] = await (await import('./appfiles.js')).readAppFile(file, e);
+  return withPictures(d, as, pics);
+}
 const blobParts = (b) => ({ size: b.size, get: async (s, e) => new Uint8Array(await b.slice(s, e).arrayBuffer()) });
 
-const KINDS = { document: (f) => readDocument(f, 'savdocuments'), book: (f) => readDocument(f, 'savbooks'), sheet: readWorkbook, rows: readRows, slides: readSlides, drawing: readDrawing, score: readScore, iwork: (f) => iworkPicture(blobParts(f)) };
+const KINDS = { document: (f) => readDocument(f, 'savdocuments'), book: (f) => readDocument(f, 'savbooks'), sheet: readWorkbook, rows: readRows, slides: readSlides, drawing: readDrawing, score: readScore, savpdf: (f) => savpdfPdf(blobParts(f)), app: readApp, iwork: (f) => iworkPicture(blobParts(f)) };
 
 /** file: its bytes (a Blob); e: its extension; kind: how it is read (READS of ./preview.js). */
 export async function readForeign(file, e, kind) {

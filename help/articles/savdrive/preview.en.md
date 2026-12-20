@@ -3,7 +3,7 @@ title: Look at files without downloading them
 summary: The preview of pictures, PDF, videos, music, text, Word, Excel, PowerPoint and SavOffice files and archives, and the previews on the cards.
 category: features
 order: 10
-keywords: preview, Word, Excel, PowerPoint, docx, xlsx, pptx, ppt, odt, Keynote, Pages, Numbers, key, iWork, epub, view, open, photo, picture, HEIC, PDF, video, music, audio, text, code, zip, rar, archive, thumbnail
+keywords: preview, savpdf, savfor, savsch, savnew, savinv, savcla, savspl, savtra, savrea, savcha, Word, Excel, PowerPoint, docx, xlsx, pptx, ppt, odt, Keynote, Pages, Numbers, key, iWork, epub, view, open, photo, picture, HEIC, PDF, video, music, audio, text, code, zip, rar, archive, thumbnail
 ---
 
 Press a file to open its preview in a large window. The arrows on the sides, or [[key:Left]] and [[key:Right]], go to the file before or after in the same folder.
@@ -22,6 +22,10 @@ Press a file to open its preview in a large window. The arrows on the sides, or 
 | Presentations of SavPresentations, PowerPoint (PPTX, PPT), OpenDocument (ODP) | The slides, one under the other. |
 | Keynote, Pages and Numbers | The picture of the first page that the app keeps inside the file. SavOffice cannot open these files: export them from their app as PowerPoint, Word or Excel to change them here. |
 | Boards, diagrams (draw.io too), notebooks and lists of SavOffice | The drawing, the pages or the list. |
+| PDF of SavPdfs (.savpdf) | The pages of the PDF inside it, to scroll. |
+| Forms, schedules, newsletters, invitations and classes of SavOffice | What they hold, as a document: the questions with their choices, the options, the blocks with their pictures, when and where, the posts. |
+| Groups of SavSplits, trackers of SavTrackers, libraries of SavReads | A table: the expenses, the items, the articles. |
+| Archives of SavChats | How many chats and messages they hold and when they were saved: the messages are encrypted, and only the account that saved them can read them, in SavChats. |
 | Calendars (ICS) and contacts (VCF) | A table, with one event or contact per row. |
 | Text, Markdown, JSON, code | The first part of the file. |
 | ZIP, TAR, TAR.GZ, GZ, RAR | What is inside (names, folders, sizes), read without extracting anything. |

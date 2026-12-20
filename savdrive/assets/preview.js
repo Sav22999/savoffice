@@ -89,8 +89,9 @@ async function officeOf(x) {
  * on the cards too, and kept read while the page is open: the cards are drawn again often, and the window opens at once.
  */
 const SMALL = 2e6;
-// a Keynote, Pages or Numbers file of any size: only the picture inside it is read (in parts, ../../assets/savoffice/preview.js)
-export const cardShows = (x) => !!READS[ext(x.name)] && ext(x.name) !== 'savnot' && (x.size <= SMALL || READS[ext(x.name)] === 'iwork');
+// a Keynote, Pages or Numbers file of any size: only the picture inside it is read (in parts, ../../assets/savoffice/preview.js);
+// a .savpdf keeps its icon, as a PDF does (its pages only in the window)
+export const cardShows = (x) => !!READS[ext(x.name)] && !/^sav(not|pdf)$/.test(ext(x.name)) && (x.size <= SMALL || READS[ext(x.name)] === 'iwork');
 function foreignOf(x, big) {
   if (x.size > SMALL || /^[ct]sv$/.test(ext(x.name))) return null; // the preview reads it by itself, and forgets it
   const key = `f|${x.id}|${x.updated}`;
