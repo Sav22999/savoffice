@@ -323,7 +323,7 @@ const T = {
   encryption: ['Encryption', 'Cifratura'],
   enter_sends: ['Enter sends', 'Invio manda il messaggio'],
   quick_rec: ['Button next to the box', 'Pulsante accanto alla casella'],
-  quick_rec_t: ['What takes the place of Send while nothing is written. The others stay in the + menu.', 'Cosa prende il posto di Invia quando non hai scritto niente. Gli altri restano nel menu +.'],
+  quick_rec_t: ['A shortcut in the place of Send while nothing is written. Voice and video messages are always in the + menu too.', 'Una scorciatoia al posto di Invia quando non hai scritto niente. Vocale e video sono sempre anche nel menu +.'],
   quick_none: ['None (Send only)', 'Nessuno (solo Invia)'],
   vmsg_rec: ['Record a video message', 'Registra un messaggio video'],
   enter_sends_t: ['Off: Enter makes a new line and Ctrl/⌘+Enter sends.', 'Se disattivato: Invio va a capo e Ctrl/⌘+Invio invia.'],

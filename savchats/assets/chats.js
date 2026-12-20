@@ -1010,8 +1010,8 @@ async function convView(pane, c, o = {}) {
     ['hard-drive', driveLabel(), async () => { const files = await fromDrive(); if (files?.length) await sendFiles(files); }],
     ['images', t('from_photos'), () => fromPhotos()], // photos and videos of SavPhotos, several together (an album)
     ['layout-grid', t('suite_menu'), () => fromSuite()], // a copy of a file of another app, or a link to take part in it
+    canRecord() ? ['mic', t('voice_msg'), () => { if (!c.left) startRec(); }] : null, // a voice message (also the shortcut next to the box, quickRec)
     canRecordVideo() ? ['video', t('vmsg_menu'), () => videoMsgDialog()] : null, // a video message, from the front camera
-    pref('quickRec') !== 'voice' && canRecord() ? ['mic', t('voice_msg'), () => { if (!c.left) startRec(); }] : null, // when the voice message is not next to the box
     ['user-round', t('card_contact'), () => { if (!c.left) contactCard(); }], // a contact of SavContacts, as a card
     ['map-pin', t('loc_menu'), () => { if (!c.left) locDialog(c); }], // the position of now
     ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }], // a poll: in groups and between two people

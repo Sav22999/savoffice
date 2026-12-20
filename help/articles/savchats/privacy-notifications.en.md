@@ -38,7 +38,7 @@ A **muted** chat gives neither notifications nor sound: see [Organise your chats
 In [[menu:Settings > Chats]]:
 
 - **Enter sends**: when it is off, [[key:Enter]] makes a new line and [[key:Mod+Enter]] sends;
-- **Button next to the box**: what takes the place of [[icon:send-horizontal|Send]] while nothing is written: **Voice message**, **Video message** or **None (Send only)**. The one you do not choose stays in the [[icon:plus|Attach]] menu;
+- **Button next to the box**: what takes the place of [[icon:send-horizontal|Send]] while nothing is written: **Voice message**, **Video message** or **None (Send only)**. It is only a shortcut: voice and video messages are always in the [[icon:plus|Attach]] menu too;
 - **Preview in the list**: the last message under the name of each chat; off, “New message” shows in its place, handy if others look at your screen;
 - **Photos sent**: **Lighter** or **Original**;
 - **Space for files**: how much the files you sent take.

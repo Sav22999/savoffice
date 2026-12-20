@@ -33,7 +33,7 @@ Se hai scritto qualcosa nel riquadro e invii un solo file, il testo parte con il
 
 ## I messaggi vocali
 
-Quando il riquadro è vuoto, al posto di [[icon:send-horizontal|Invia]] c’è [[icon:mic|Registra un messaggio vocale]]: premilo e parla. Mentre registri vedi il tempo e le barre che seguono la voce, e chi è nella chat vede **sta registrando un vocale…** (se in [[menu:Impostazioni > Privacy]] fai sapere quando stai scrivendo). Se preferisci, in [[menu:Impostazioni > Chat]] › **Pulsante accanto alla casella** al suo posto metti [[icon:video|Registra un messaggio video]] o niente: il vocale lo trovi allora in [[icon:plus|Allega]] › **Messaggio vocale**.
+Quando il riquadro è vuoto, al posto di [[icon:send-horizontal|Invia]] c’è [[icon:mic|Registra un messaggio vocale]]: premilo e parla. Mentre registri vedi il tempo e le barre che seguono la voce, e chi è nella chat vede **sta registrando un vocale…** (se in [[menu:Impostazioni > Privacy]] fai sapere quando stai scrivendo). Se preferisci, in [[menu:Impostazioni > Chat]] › **Pulsante accanto alla casella** al suo posto metti [[icon:video|Registra un messaggio video]] o niente. Il vocale c’è comunque sempre anche in [[icon:plus|Allega]] › **Messaggio vocale**.
 
 - [[icon:trash-2|Elimina la registrazione]] (o [[key:Esc]]) la butta via: non parte niente;
 - [[icon:square|Ferma e ascolta prima]] la ferma, per riascoltarla e poi inviarla o eliminarla;

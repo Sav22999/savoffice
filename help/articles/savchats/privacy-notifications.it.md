@@ -38,7 +38,7 @@ Una chat **silenziata** non dà né notifiche né suono: vedi [Organizzare le ch
 In [[menu:Impostazioni > Chat]]:
 
 - **Invio manda il messaggio**: se è spento, [[key:Enter]] va a capo e [[key:Mod+Enter]] invia;
-- **Pulsante accanto alla casella**: cosa prende il posto di [[icon:send-horizontal|Invia]] quando non hai scritto niente: **Messaggio vocale**, **Messaggio video** o **Nessuno (solo Invia)**. Quello che non scegli resta nel menu [[icon:plus|Allega]];
+- **Pulsante accanto alla casella**: cosa prende il posto di [[icon:send-horizontal|Invia]] quando non hai scritto niente: **Messaggio vocale**, **Messaggio video** o **Nessuno (solo Invia)**. È solo una scorciatoia: vocale e video sono sempre anche nel menu [[icon:plus|Allega]];
 - **Anteprima nell’elenco**: l’ultimo messaggio sotto il nome di ogni chat; spenta, al suo posto c’è “Nuovo messaggio”, utile se altri guardano il tuo schermo;
 - **Foto inviate**: **Più leggere** o **Originali**;
 - **Spazio per i file**: quanto occupano i file che hai inviato.

@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.19.0';
+export const VERSION = '1.19.1';
 
 export const CHANGES = [
+  {
+    v: '1.19.1', date: '2026-12-20', items: [
+      ['The + menu always has Voice message and Video message: the button next to the box is only a shortcut', 'Il menu + ha sempre Messaggio vocale e Messaggio video: il pulsante accanto alla casella è solo una scorciatoia'],
+    ],
+  },
   {
     v: '1.19.0', date: '2026-12-20', items: [
       ['Settings › Chats › Button next to the box: a voice message, a video message or none in the place of Send while nothing is written; the voice message is in the + menu when it is not there', 'Impostazioni › Chat › Pulsante accanto alla casella: un messaggio vocale, un messaggio video o niente al posto di Invia quando non hai scritto niente; il vocale è nel menu + quando non è lì'],

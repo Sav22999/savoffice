@@ -33,7 +33,7 @@ If you wrote something in the box and send a single file, the text goes with the
 
 ## Voice messages
 
-While the box is empty, [[icon:mic|Record a voice message]] takes the place of [[icon:send-horizontal|Send]]: press it and speak. While you record you see the time and bars following your voice, and the people in the chat see **is recording a voice message…** (if in [[menu:Settings > Privacy]] you say when you are writing). If you prefer, in [[menu:Settings > Chats]] › **Button next to the box** put [[icon:video|Record a video message]] or nothing in its place: the voice message is then in [[icon:plus|Attach]] › **Voice message**.
+While the box is empty, [[icon:mic|Record a voice message]] takes the place of [[icon:send-horizontal|Send]]: press it and speak. While you record you see the time and bars following your voice, and the people in the chat see **is recording a voice message…** (if in [[menu:Settings > Privacy]] you say when you are writing). If you prefer, in [[menu:Settings > Chats]] › **Button next to the box** put [[icon:video|Record a video message]] or nothing in its place. The voice message is always in [[icon:plus|Attach]] › **Voice message** too.
 
 - [[icon:trash-2|Delete the recording]] (or [[key:Esc]]) throws it away: nothing is sent;
 - [[icon:square|Stop and listen first]] stops it, to hear it and then send it or delete it;
