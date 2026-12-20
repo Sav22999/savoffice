@@ -1,7 +1,13 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.44';
+export const VERSION = '1.1.45';
 
 export const CHANGES = [
+  {
+    v: '1.1.45', date: '2026-12-20', items: [
+      ['An .fb2 opened from SavDrive is saved back as a FictionBook written by SavBooks, never as a .savboo (chapters, poems, quotes, tables, pictures, cover, footnotes); the links and the footnotes of an .fb2 are now read', 'Un .fb2 aperto da SavDrive si risalva come FictionBook scritto da SavBooks, mai come .savboo (capitoli, poesie, citazioni, tabelle, immagini, copertina, note); i link e le note di un .fb2 ora si leggono'],
+      ['The format of a file of another program (.EPUB, .FB2…) is shown right after its name: pressed, it says the file is not one of SavBooks, what that format keeps, and offers the conversion', 'Il formato di un file di un altro programma (.EPUB, .FB2…) si vede subito dopo il suo nome: premuto, dice che il file non è di SavBooks, cosa conserva quel formato e propone la conversione'],
+    ],
+  },
   {
     v: '1.1.44', date: '2026-12-19', items: [
       ['Shared in short on phones; ⌘ after ⋮; Done outline in Share; Starred and Shared empty states; cover buttons on one line in the Book panel; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Condivisi in breve sul telefono; ⌘ dopo ⋮; Fatto a contorno in Condividi; Preferiti e Condivisi vuoti spiegati; pulsanti della copertina su una riga nel pannello Libro; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

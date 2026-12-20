@@ -1,7 +1,12 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.24';
+export const VERSION = '1.2.25';
 
 export const CHANGES = [
+  {
+    v: '1.2.25', date: '2026-12-20', items: [
+      ['The .xml of draw.io opened from SavDrive is saved back in its format as the .drawio is; the format of the file (.DRAWIO) is shown right after its name: pressed, it says the file is not one of SavDiagrams, what that format keeps, and offers the conversion', 'L’.xml di draw.io aperto da SavDrive si risalva nel suo formato come il .drawio; il formato del file (.DRAWIO) si vede subito dopo il suo nome: premuto, dice che il file non è di SavDiagrams, cosa conserva quel formato e propone la conversione'],
+    ],
+  },
   {
     v: '1.2.24', date: '2026-12-19', items: [
       ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

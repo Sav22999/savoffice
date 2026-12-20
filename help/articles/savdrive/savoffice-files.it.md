@@ -45,26 +45,24 @@ Anche i file di altri programmi si aprono nell’app di SavOffice che li legge: 
 
 | File | Si apre in | Le modifiche tornano nel file come |
 |---|---|---|
-| .xlsx, .xls, .ods, .csv, .tsv | SavSpreadsheets | lo stesso formato |
-| .xlsm (con macro) | SavSpreadsheets | — |
-| .docx, .odt | SavDocuments | lo stesso formato |
-| .doc, .rtf | SavDocuments | — |
-| .epub | SavBooks | EPUB, scritto da SavBooks |
-| .fb2 | SavBooks | — |
+| .xlsx, .xlsm, .xls, .ods, .csv, .tsv | SavSpreadsheets | lo stesso formato (un .xlsm senza le sue macro) |
+| .docx, .odt, .doc, .rtf | SavDocuments | lo stesso formato |
+| .epub, .fb2 | SavBooks | lo stesso formato, scritto da SavBooks |
 | .pptx, .odp | SavPresentations | lo stesso formato |
 | .ppt | SavPresentations | — |
 | .pdf | SavPdfs | lo stesso formato |
 | .ics | SavCalendar | lo stesso formato |
 | .md, .txt | SavTasks | lo stesso formato |
 | .drawio | SavDiagrams | lo stesso formato |
+| .musicxml, .mxl | SavScores | lo stesso formato |
 
-- **Si salva nel suo formato.** Un .xlsx resta un .xlsx: le modifiche tornano da sole nel file, come per i file di SavOffice. Finché non cambi niente, il file resta com’era.
+- **Si salva nel suo formato.** Un .xlsx resta un .xlsx: le modifiche tornano da sole nel file, come per i file di SavOffice, e non nasce nessun file dell’app (.savspr). Finché non cambi niente, il file resta com’era.
 - **Il contenuto di prima resta tra le versioni** del file: la prima volta che l’app lo riscrive, il file com’era si trova in [[icon:file-clock|Versioni]].
-- **Accanto alla nuvola c’è il formato** (per esempio **.XLSX**). Toccalo per vedere cosa quel formato non conserva: in un .xlsx, per esempio, grafici e immagini di SavSpreadsheets. Prima di usare una di quelle funzioni l’app te lo chiede: puoi annullare, usarla comunque (resta nell’app ma non arriva nel file) o convertire il documento.
+- **Accanto al nome del file c’è il formato** (per esempio **.XLSX**): ricorda che non stai modificando un file di SavOffice ma uno di quel formato. Toccalo per vedere cosa quel formato non conserva: in un .xlsx, per esempio, grafici e immagini di SavSpreadsheets. Prima di usare una di quelle funzioni l’app te lo chiede: puoi annullare, usarla comunque (resta nell’app ma non arriva nel file) o convertire il documento.
 - **Converti in …** crea nella stessa cartella un file dell’app (per esempio **Budget.savspr**) con tutte le sue funzioni: da quel momento il documento si salva lì, e il file originale resta com’è.
 - **Un formato che l’app non sa scrivere** (quelli con —) non viene mai sovrascritto: le modifiche restano nell’app, e il pulsante del formato è giallo. Puoi convertirlo.
 - **Calendari e liste.** Un .ics diventa un calendario di SavCalendar, un .md o un .txt una lista di SavTasks (per questi due **Apri in SavTasks** c’è solo nel menu [[more]]: un file di testo non è per forza una lista). Le modifiche tornano nel file: in SavCalendar poco dopo ogni modifica, in SavTasks mentre la lista è aperta. Nel pannello dell’evento o del compito un avviso dice cosa il file non conserva: in un .ics i colori e gli invitati, in un .md o .txt le note, la priorità e i promemoria. Un .ics aggiunto a un calendario che esisteva già viene solo importato, e il file resta com’è.
-- **Un file con parti che l’app non legge** (per esempio un .xlsx con grafici, tabelle pivot o macro, un .pptx con tabelle o animazioni, un .ics con promemoria o invitati, un .drawio con più pagine, immagini o tabelle) non viene sovrascritto, perché le perderebbe. Il pulsante del formato lo dice e propone **Converti in …** oppure **Salva comunque**.
+- **Un file con parti che l’app non legge** (per esempio un .xlsx con grafici, tabelle pivot o macro, un .pptx con tabelle o animazioni, un .doc di Word 97–2003, di cui non si legge la formattazione, un .ics con promemoria o invitati, un .drawio con più pagine, immagini o tabelle) non viene sovrascritto, perché le perderebbe. Il pulsante del formato lo dice e propone **Converti in …** oppure **Salva comunque**.
 
 ## Ciò che conservano le app: la sezione App di SavOffice
 

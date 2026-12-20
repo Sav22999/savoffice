@@ -68,7 +68,7 @@ export async function openWriter(root, pid, opt = {}) {
   const undoB = iconBtn('undo-2', t('undo'), () => ed.undo(), { kbd: 'Mod+Z', size: 'md' }), redoB = iconBtn('redo-2', t('redo'), () => ed.undo(true), { kbd: 'Mod+Shift+Z', size: 'md' });
   const shareB = !isLocal && data.doc.role === 'owner' ? btn(h('span.lbl', t('share')), { icon: 'user-plus', label: t('share'), variant: 'primary', appearance: 'soft', onclick: () => shareDialog(W) }) : isLocal && S.user?.verified ? btn(h('span.lbl', t('save_account')), { icon: 'cloud-upload', label: t('save_account'), variant: 'primary', appearance: 'soft', onclick: () => toAccount() }) : isGuest ? btn(h('span.lbl', t('save_account')), { icon: 'cloud-upload', label: t('save_account'), variant: 'primary', appearance: 'soft', onclick: () => needAccount(t('save_account')) }) : null;
   // downloading: a window of cards, one per format, the same as SavPresentations
-  const DL = [['pdf', 'file-text', 'PDF'], ['docx', 'file-type', t('dl_docx')], ['odt', 'file-text', t('dl_odt')], ['doc', 'file-type', t('dl_doc')], ['savdoc', 'file-box', t('dl_savdoc')], ['html', 'globe', t('dl_html')], ['epub', 'book-open', t('dl_epub')], ['md', 'hash', t('dl_md')], ['txt', 'file', t('dl_txt')]];
+  const DL = [['pdf', 'file-text', 'PDF'], ['docx', 'file-type', t('dl_docx')], ['odt', 'file-text', t('dl_odt')], ['doc', 'file-type', t('dl_doc')], ['rtf', 'file-text', t('dl_rtf')], ['savdoc', 'file-box', t('dl_savdoc')], ['html', 'globe', t('dl_html')], ['epub', 'book-open', t('dl_epub')], ['md', 'hash', t('dl_md')], ['txt', 'file', t('dl_txt')]];
   const dlItems = () => lim.noDownload ? [] : [['download', t('download'), () => downloadDialog()]];
   function downloadDialog() {
     let d = null;
@@ -79,7 +79,7 @@ export async function openWriter(root, pid, opt = {}) {
   const downB = iconBtn('download', t('download'), () => downloadDialog(), { size: 'md' });
   const menuB = drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => moreItems(), { placement: 'bottom-end', label: data.doc.title });
   // the pieces of the bars that each person may show or not, and in what order (⋮ → Customise the bars, kept with the account)
-  const homeA = h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', title, status), accountEl = S.user ? userMenu() : h('span.umenu', h('savoffice-apps', { current: 'savdocuments' }), mobile() ? null : btn(t('sign_in'), { appearance: 'outline', variant: 'neutral', href: '#/signin' })); // on the right, always: ⋮, the apps of SavOffice, the account
+  const homeA = h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', { 'data-so-name': '' }, title, status), accountEl = S.user ? userMenu() : h('span.umenu', h('savoffice-apps', { current: 'savdocuments' }), mobile() ? null : btn(t('sign_in'), { appearance: 'outline', variant: 'neutral', href: '#/signin' })); // on the right, always: ⋮, the apps of SavOffice, the account
   const T2 = { undo: editable ? undoB : null, redo: editable ? redoB : null, people, share: shareB, download: mobile() || lim.noDownload ? null : downB }; // ⌘ is the one of SavOffice after ⋮ (savoffice-apps), as in every app of the suite: it opens this editor's palette
   const top = h('header.etop');
   const note = editable ? null : h('sav-alert.robar', { variant: data.doc.review ? 'warning' : 'neutral', noicon: true }, data.doc.review ? t('a_review_bar') : data.doc.role === 'commenter' ? t('can_comment') : t('read_only'));
@@ -828,17 +828,34 @@ export async function openWriter(root, pid, opt = {}) {
   }
   W.bundle = bundle;
   // SavDrive: the cloud next to the grid of the apps saves this file into the drive (../assets/savoffice/savoffice.js)
-  // a file of another format (a .docx, an .odt of SavDrive) goes back in its format; what it does not keep is said on its
-  // button next to the cloud and asked before it is used (SavOffice.driveNeeds); a .doc or an .rtf is never written
+  // a file of another format (a .docx, .odt, .doc or .rtf of SavDrive) goes back in its format, never as a .savdoc; what it
+  // does not keep is said on its button next to the cloud and asked before it is used (SavOffice.driveNeeds). A file with
+  // parts SavDocuments does not read (unread: the formatting of a Word 97-2003 .doc, the objects of an .rtf…) is not
+  // written over unless the person chooses so
   const OBJECTS = ['Charts, diagrams and other objects drawn in the document (saved as pictures: they can no longer be edited)', 'Grafici, schemi e altri oggetti disegnati nel documento (si salvano come immagini: non si modificano più)'];
   const FORMATS = {
     docx: { name: 'Word', lost: { objects: OBJECTS }, unread: /^word\/(comments|charts\/|embeddings\/|diagrams\/|vbaProject)/i, why: ['comments, charts, embedded objects or SmartArt', 'commenti, grafici, oggetti incorporati o SmartArt'] },
     odt: { name: 'OpenDocument', lost: { objects: OBJECTS }, unread: /^(Object \d+|ObjectReplacements)\//i, why: ['charts or embedded objects', 'grafici o oggetti incorporati'] },
+    // a .doc is written as Word opens it (a web page in one file, odf.js): what SavDocuments wrote or a web page reads back
+    // whole; of a binary Word 97-2003 file only the text, the paragraphs and the tables are read
+    doc: { name: 'Word 97–2003', lost: { objects: OBJECTS },
+      unread: async (names, read) => {
+        if (names.length) return names.some((n) => /^word\/(comments|charts\/|embeddings\/|diagrams\/|vbaProject)/i.test(n)); // a .docx with the name of a .doc
+        const txt = await read();
+        if (/^\s*\{\\rtf/.test(txt)) return (await import('./rtf.js')).rtfUnread(txt);
+        return !/^\s*(MIME-Version:|Content-Type:\s*multipart|<!DOCTYPE|<html)/i.test(txt);
+      },
+      why: ['the formatting of a Word 97–2003 file: SavDocuments reads its text, paragraphs and tables', 'la formattazione di un file Word 97–2003: SavDocuments ne legge il testo, i paragrafi e le tabelle'] },
+    rtf: { name: 'RTF', lost: { objects: OBJECTS, formulas: ['Formulas (saved as their text)', 'Formule (si salvano come testo)'], page: ['Table of contents, page border, watermark and page colour', 'Indice, bordo della pagina, filigrana e colore della pagina'] },
+      unread: async (names, read) => (await import('./rtf.js')).rtfUnread(await read()),
+      why: ['embedded objects, drawn shapes, comments or pictures that are not PNG or JPEG', 'oggetti incorporati, forme disegnate, commenti o immagini che non sono PNG o JPEG'] },
   };
   if (!lim.noDownload) window.SavOffice?.exporter?.({ key: pid, formats: FORMATS, make: async (ext) => {
     const b = await bundle();
     if (ext === 'docx') return { blob: await (await import('./docx.js')).toDocx(b), name: fileName(b.title, 'docx') };
     if (ext === 'odt') return { blob: await (await import('./odf.js')).toOdt(b), name: fileName(b.title, 'odt') };
+    if (ext === 'doc') return { blob: await (await import('./odf.js')).toDoc(b), name: fileName(b.title, 'doc') };
+    if (ext === 'rtf') return { blob: await (await import('./rtf.js')).toRtf(b), name: fileName(b.title, 'rtf') };
     return { blob: await toSavdoc(b), name: fileName(b.title, 'savdoc') };
   } });
   // a guest: the bar that invites to an account; signing in from it brings this document along (SavOffice.guest)
@@ -849,7 +866,7 @@ export async function openWriter(root, pid, opt = {}) {
     try {
       const b = await bundle();
       // PDF: the file itself; where the browser does not allow drawing the pages (some Safari), the print window as before
-      const make = { pdf: () => pdfFile().catch((e) => { console.warn(e); n.remove(); toast(t('pdf_hint'), 'neutral'); printDoc(); return null; }), savdoc: () => toSavdoc(b), docx: async () => (await import('./docx.js')).toDocx(b), odt: async () => (await import('./odf.js')).toOdt(b), doc: async () => (await import('./odf.js')).toDoc(b), html: () => toHtml(b), epub: () => toEpub(b), md: () => toMarkdown(b), txt: () => toText(b) };
+      const make = { pdf: () => pdfFile().catch((e) => { console.warn(e); n.remove(); toast(t('pdf_hint'), 'neutral'); printDoc(); return null; }), savdoc: () => toSavdoc(b), docx: async () => (await import('./docx.js')).toDocx(b), odt: async () => (await import('./odf.js')).toOdt(b), doc: async () => (await import('./odf.js')).toDoc(b), rtf: async () => (await import('./rtf.js')).toRtf(b), html: () => toHtml(b), epub: () => toEpub(b), md: () => toMarkdown(b), txt: () => toText(b) };
       const out = await make[kind]();
       if (out) download(out, fileName(b.title, kind));
       if (out && kind === 'pdf') window.SavOffice?.pdfMade?.(out, fileName(b.title, kind)); // «Open in SavPdfs»

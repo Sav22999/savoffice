@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.30';
+export const VERSION = '1.4.31';
 
 export const CHANGES = [
+  {
+    v: '1.4.31', date: '2026-12-20', items: [
+      ['A list made from an .md or .txt of SavDrive shows the format of the file right after its name: pressed, it says the file is not one of SavTasks, what that format keeps, and offers the conversion', 'Una lista nata da un .md o .txt di SavDrive mostra il formato del file subito dopo il suo nome: premuto, dice che il file non è di SavTasks, cosa conserva quel formato e propone la conversione'],
+    ],
+  },
   {
     v: '1.4.30', date: '2026-12-19', items: [
       ['Moving a task or list to the trash stops its timer; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Spostare un\'attività o una lista nel cestino ferma il suo timer; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

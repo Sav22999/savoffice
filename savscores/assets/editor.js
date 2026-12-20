@@ -874,7 +874,7 @@ export async function editorScreen(root, id) {
   const homeA = h('a.ehome', { href: guest ? '#/welcome' : '#/', title: t('back_home'), 'aria-label': t('back_home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
   const insB = h('span.ins.mhide', iconBtn('mic-vocal', t('lyrics'), () => startText('lyr'), { kbd: 'Mod+L' }), iconBtn('hash', t('chord'), () => startText('ch'), { kbd: 'Mod+K' }), iconBtn('type', t('staff_text'), () => startText('tx'), { kbd: 'Mod+T' }),
     iconBtn('m-mark', t('rehearsal'), () => measureProps({ mark: nextMark() }), { kbd: 'Mod+M' }), iconBtn('plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }));
-  const top = h('header.stop', homeA, h('div.etitle', titleIn, status), h('span.hist', undoB, redoB), insB, h('span.spacer'), playG, h('span.tsep.mhide'), downloadB, moreB, h('span.mhide', userMenu()));
+  const top = h('header.stop', homeA, h('div.etitle', { 'data-so-name': '' }, titleIn, status), h('span.hist', undoB, redoB), insB, h('span.spacer'), playG, h('span.tsep.mhide'), downloadB, moreB, h('span.mhide', userMenu()));
 
   // the panels, from the rail on the right (as in SavDocuments and SavPresentations): one open at a time, with its title
   // and its close button; on phones the rail is at the bottom and a panel opens as a sheet over the score
@@ -1202,12 +1202,16 @@ export async function editorScreen(root, id) {
       h('p.muted.small', t('k_hint'))) });
   }
 
-  // a .musicxml opened from SavDrive goes back into that file in its format (SavOffice.exporter); an .mxl becomes a score of the account
+  // a .musicxml, .xml or .mxl opened from SavDrive goes back into that file in its format, never as a .savsco (SavOffice.exporter);
+  // an .mxl with more than its score inside (pictures, other parts) is not written over unless the person chooses so
   const MXL = { name: 'MusicXML', lost: { layout: ['Breaks, sizes and positions chosen by the other program', 'Interruzioni, dimensioni e posizioni scelte dall’altro programma'], more: ['Voices beyond the second of a staff, grace notes, figured bass and tablature', 'Voci oltre la seconda di un pentagramma, abbellimenti, basso continuo e intavolature'] } };
-  window.SavOffice?.exporter?.({ key: id, formats: { musicxml: MXL, xml: MXL }, make: async (ext) => {
+  const ZIPPED = { ...MXL, name: 'MusicXML (compressed)', unread: (names) => names.filter((n) => !/^(mimetype|META-INF\/.*)$/i.test(n) && !/\/$/.test(n)).length > 1,
+    why: ['This .mxl holds more than its score (pictures or other files)', 'Questo .mxl contiene più della sua partitura (immagini o altri file)'] };
+  window.SavOffice?.exporter?.({ key: id, formats: { musicxml: MXL, xml: MXL, mxl: ZIPPED }, make: async (ext) => {
     closeText();
     const f = await import('./files.js');
     if (ext === 'musicxml' || ext === 'xml') return { blob: await f.makeMusicXML(doc()), name: f.fileName(title, ext) };
+    if (ext === 'mxl') return { blob: await f.makeMxl(doc()), name: f.fileName(title, 'mxl') };
     return { blob: await f.makeSavsco(doc()), name: f.fileName(title, 'savsco') };
   } });
   if (guest) window.SavOffice?.guest?.start?.({ app: 'SavScores', exportNow: async () => { closeText(); const f = await import('./files.js'); return { blob: await f.makeSavsco(doc()), name: f.fileName(title, 'savsco') }; }, signIn: () => { location.hash = '#/signin'; }, signUp: () => { location.hash = '#/signup'; }, dirty: () => guestDirty || !!busy() });

@@ -44,6 +44,15 @@ sites. Every app lives in its own folder with its own README, and they share the
 | `mobile/android/` | [SavOffice for Android](mobile/android/README.md): one app each, and SavOffice with all of them in it, written by `generate.mjs` |
 | `tools/` | Store pictures, shared link pictures, signing keys |
 
+### Files of other formats stay in their format
+
+A rule for every app: a file of a standard format that an app opens and edits (a `.docx` in SavDocuments, an `.xlsx` in
+SavSpreadsheets, an `.ics` in SavCalendar…) is saved back **in that same format**, never turned into a file of the app
+(`.savdoc`, `.savspr`…). Next to the name of the file the editor shows its format (`.DOCX`): pressed, it says that the
+file is not one of SavOffice, what that format keeps, and offers «Convert to <app>», the only way a file of the app is made
+from it. A file with parts the app does not read is not written over unless the person chooses so. How an app takes part,
+and the formats each one writes back, are in the comment at the top of `assets/savoffice/savoffice.js`.
+
 ## Run it
 
 The site alone needs only PHP:

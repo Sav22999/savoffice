@@ -62,7 +62,7 @@ export async function openWriter(root, pid, opt = {}) {
   const downB = iconBtn('download', t('download'), () => downloadDialog(), { size: 'md' });
   const menuB = drop(h('sav-button', { icon: 'ellipsis-vertical', appearance: 'ghost', variant: 'neutral', square: true, label: t('more') }), () => moreItems(), { placement: 'bottom-end', label: data.doc.title });
   // the pieces of the bars that each person may show or not, and in what order (⋮ → Customise the bars, kept with the account)
-  const homeA = h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', title, status), accountEl = S.user ? userMenu() : h('span.umenu', h('savoffice-apps', { current: 'savbooks' }), mobile() ? null : btn(t('sign_in'), { appearance: 'outline', variant: 'neutral', href: '#/signin' })); // on the right, always: ⋮, the apps of SavOffice, the account
+  const homeA = h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', { 'data-so-name': '' }, title, status), accountEl = S.user ? userMenu() : h('span.umenu', h('savoffice-apps', { current: 'savbooks' }), mobile() ? null : btn(t('sign_in'), { appearance: 'outline', variant: 'neutral', href: '#/signin' })); // on the right, always: ⋮, the apps of SavOffice, the account
   const readB = isGuest || data.doc.deleted ? null : iconBtn('book-open', t('rr_read'), () => toReader(), { size: 'md' });
   const T2 = { undo: editable ? undoB : null, redo: editable ? redoB : null, people, share: shareB, read: mobile() ? null : readB, download: mobile() || lim.noDownload ? null : downB }; // ⌘ is the one of SavOffice after ⋮ (savoffice-apps), as in every app of the suite: it opens this editor's palette
   const top = h('header.etop');
@@ -850,17 +850,21 @@ export async function openWriter(root, pid, opt = {}) {
   }
   W.bundle = bundle;
   // SavDrive: the cloud next to the grid of the apps saves this file into the drive (../assets/savoffice/savoffice.js)
-  // a file of another format (an .epub of SavDrive) goes back in its format, written by SavBooks as «Download» writes it;
-  // what it does not keep is said on its button next to the cloud (SavOffice.driveNeeds); an .fb2 is never written
+  // a file of another format (an .epub or .fb2 of SavDrive) goes back in its format, written by SavBooks as «Download» writes
+  // it, never as a .savboo; what it does not keep is said on its button next to the cloud (SavOffice.driveNeeds)
   const OBJECTS = ['Charts, diagrams and other objects drawn in the book (saved as pictures: they can no longer be edited)', 'Grafici, schemi e altri oggetti disegnati nel libro (si salvano come immagini: non si modificano più)'];
   const FORMATS = {
     epub: { name: 'EPUB', lost: { objects: OBJECTS, look: ['The look of the original EPUB: SavBooks writes it with its own pages, styles and cover', 'L’aspetto dell’EPUB originale: SavBooks lo scrive con le sue pagine, i suoi stili e la sua copertina'] } },
     docx: { name: 'Word', lost: { objects: OBJECTS }, unread: /^word\/(comments|charts\/|embeddings\/|diagrams\/|vbaProject)/i, why: ['comments, charts, embedded objects or SmartArt', 'commenti, grafici, oggetti incorporati o SmartArt'] },
     odt: { name: 'OpenDocument', lost: { objects: OBJECTS }, unread: /^(Object \d+|ObjectReplacements)\//i, why: ['charts or embedded objects', 'grafici o oggetti incorporati'] },
+    // FictionBook (files.js: toFb2): it has no lists and no look of its own
+    fb2: { name: 'FictionBook', lost: { objects: OBJECTS, lists: ['Lists (they become paragraphs with their bullets or numbers)', 'Elenchi (diventano paragrafi con i loro punti o numeri)'], look: ['Typefaces, colours, alignment and the layout of the pages: FictionBook leaves them to the reader', 'Caratteri, colori, allineamento e impaginazione: FictionBook li lascia al lettore'],
+      details: ['The details of the printed edition and the history of the file', 'I dati dell’edizione a stampa e la cronologia del file'] } },
   };
   if (!lim.noDownload) window.SavOffice?.exporter?.({ key: pid, formats: FORMATS, make: async (ext) => {
     const b = await bundle();
     if (ext === 'epub') return { blob: await toBookEpub(b), name: fileName(b.title, 'epub') };
+    if (ext === 'fb2') return { blob: await (await import('./files.js')).toFb2(b), name: fileName(b.title, 'fb2') };
     if (ext === 'docx') return { blob: await (await import('./docx.js')).toDocx(b), name: fileName(b.title, 'docx') };
     if (ext === 'odt') return { blob: await (await import('./odf.js')).toOdt(b), name: fileName(b.title, 'odt') };
     return { blob: await toSavboo(b), name: fileName(b.title, 'savboo') };

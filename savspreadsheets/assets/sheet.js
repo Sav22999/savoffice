@@ -113,7 +113,7 @@ export async function openSheet(root, pid, opt = {}) {
   // the pieces of the title bar and of the status bar that each person may show or not (⋮ → Customise the bars)
   const SB = { addSheet: editable ? iconBtn('plus', t('add_sheet'), () => addSheet(), { place: 'top' }) : null, sheets: dropBtn('menu', t('all_sheets'), () => book.sheets.map((s) => [s.hidden ? 'eye-off' : 'sheet', s.name, () => { if (s.hidden && editable) change([{ t: 'sheet', id: s.id, p: { hidden: false } }]); switchTo(s.id); }, { check: s === sh }]), { placement: 'top-start', caret: false }), stats: statsEl, zoom: zoomEl };
   const bottom = h('div.sbottom');
-  const homeA = h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', title, status);
+  const homeA = h('a.ehome', { href: '#/', title: t('home'), 'aria-label': t('home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })), etitle = h('div.etitle', { 'data-so-name': '' }, title, status);
   // on the right, always: ⋮, the apps of SavOffice and the account (signed out too: the apps, then Sign in)
   const accountEl = S.user ? userMenu() : h('span.umenu', h('savoffice-apps', { current: 'savspreadsheets' }), mobile() ? null : btn(t('sign_in'), { appearance: 'outline', variant: 'neutral', href: '#/signin' }));
   const TB2 = { undo: editable ? undoB : null, redo: editable ? redoB : null, people, share: shareB, download: mobile() || lim.noDownload ? null : downB,
@@ -2013,7 +2013,8 @@ export async function openSheet(root, pid, opt = {}) {
   W.download = downloadDialog;
   // SavDrive: the cloud next to the grid of the apps saves this workbook into the drive (../assets/savoffice/savoffice.js)
   // a file of another format (an .xlsx, an .ods… of SavDrive) goes back in its format: what each one does not keep is
-  // said on its button next to the cloud, and asked before it is used (keeps, below); an .xlsm (its macros) is never written
+  // said on its button next to the cloud, and asked before it is used (keeps, below); an .xlsm with macros is not written
+  // over unless the person chooses so (SavSpreadsheets does not keep the macros)
   const FL = {
     charts: ['Charts', 'Grafici'], images: ['Pictures', 'Immagini'], protect: ['Protected cells and the permissions of the sheets', 'Celle protette e permessi dei fogli'],
     cf: ['Conditional formatting', 'Formattazione condizionale'], cf_some: ['Conditional formatting beyond the simplest rules', 'Formattazione condizionale oltre le regole più semplici'],
@@ -2027,6 +2028,7 @@ export async function openSheet(root, pid, opt = {}) {
   const FORMATS = {
     xlsx: { name: 'Excel', lost: fl('charts', 'images', 'protect', 'cf_some', 'dv_check'), unread: /^xl\/(charts|drawings|media|pivotTables|pivotCache|vbaProject|comments|threadedComments|embeddings)\b/i, why: ZIPPED },
     ods: { name: 'OpenDocument', lost: fl('charts', 'images', 'protect', 'cf', 'dv', 'filter', 'freeze', 'tabcolor'), unread: /^(Object \d+|Pictures)\//i, why: ['charts or pictures', 'grafici o immagini'] },
+    xlsm: { name: 'Excel (macros)', lost: fl('charts', 'images', 'protect', 'cf_some', 'dv_check'), unread: /^xl\/(charts|drawings|media|pivotTables|pivotCache|vbaProject|comments|threadedComments|embeddings)\b/i, why: ['macros, charts, pictures, pivot tables or comments', 'macro, grafici, immagini, tabelle pivot o commenti'] },
     xls: { name: 'Excel 97–2003', lost: fl('charts', 'images', 'protect', 'cf', 'dv', 'filter', 'tabcolor', 'f_new') },
     csv: { name: 'CSV', lost: fl('sheets', 'formulas', 'look', 'charts', 'images', 'protect', 'cf', 'dv', 'filter', 'freeze', 'tabcolor') },
     tsv: { name: 'TSV', lost: fl('sheets', 'formulas', 'look', 'charts', 'images', 'protect', 'cf', 'dv', 'filter', 'freeze', 'tabcolor') },

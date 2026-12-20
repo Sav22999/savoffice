@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.15';
+export const VERSION = '1.0.16';
 
 export const CHANGES = [
+  {
+    v: '1.0.16', date: '2026-12-20', items: [
+      ['An .mxl (compressed MusicXML) opened from SavDrive is saved back as an .mxl (before, its changes stayed in SavScores); one holding more than its score is written over only after «Save as .mxl anyway»', 'Un .mxl (MusicXML compresso) aperto da SavDrive si risalva come .mxl (prima le modifiche restavano in SavScores); uno che contiene più della sua partitura si sovrascrive solo dopo «Salva comunque in .mxl»'],
+      ['The format of a MusicXML file is shown right after its name: pressed, it says the file is not one of SavScores, what that format keeps, and offers the conversion', 'Il formato di un file MusicXML si vede subito dopo il suo nome: premuto, dice che il file non è di SavScores, cosa conserva quel formato e propone la conversione'],
+    ],
+  },
   {
     v: '1.0.15', date: '2026-12-19', items: [
       ['While playing, the marker stays on the note being played: it no longer starts in the middle of the measure (on the rest of another staff) and then goes back', 'Durante la riproduzione l\'indicatore resta sulla nota che suona: non parte più da metà battuta (sulla pausa di un altro rigo) per poi tornare indietro'],

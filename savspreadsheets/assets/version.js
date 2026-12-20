@@ -1,7 +1,13 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.44';
+export const VERSION = '1.1.45';
 
 export const CHANGES = [
+  {
+    v: '1.1.45', date: '2026-12-20', items: [
+      ['An .xlsm opened from SavDrive is saved back as an .xlsm, never as a .savspr; one with macros (which SavSpreadsheets does not keep) is written over only after «Save as .xlsm anyway»', 'Un .xlsm aperto da SavDrive si risalva come .xlsm, mai come .savspr; uno con macro (che SavSpreadsheets non conserva) si sovrascrive solo dopo «Salva comunque in .xlsm»'],
+      ['The format of a file of another program (.XLSX, .ODS, .CSV…) is shown right after its name: pressed, it says the file is not one of SavSpreadsheets, what that format keeps, and offers the conversion', 'Il formato di un file di un altro programma (.XLSX, .ODS, .CSV…) si vede subito dopo il suo nome: premuto, dice che il file non è di SavSpreadsheets, cosa conserva quel formato e propone la conversione'],
+    ],
+  },
   {
     v: '1.1.44', date: '2026-12-19', items: [
       ['Phone bar with short names (Sheets, Shared); ⌘ after ⋮ as in the whole suite; Done in the Share window is outline; Starred and Shared with me say what fills them; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Barra del telefono con nomi brevi (Fogli, Condivisi); ⌘ dopo ⋮ come in tutta la suite; Fatto nella finestra Condividi è a contorno; Preferiti e Condivisi con me dicono cosa li riempie; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

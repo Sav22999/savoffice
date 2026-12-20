@@ -139,6 +139,13 @@ export async function savePng(d) {
 }
 export async function saveMidi(d) { const { toMidi } = await import('./midi.js'); download(toMidi(d), fileName(d.title, 'mid')); }
 export async function makeMusicXML(d) { const { toMusicXML } = await import('./musicxml.js'); return new Blob([toMusicXML(d)], { type: 'application/vnd.recordare.musicxml+xml' }); }
+/** Compressed MusicXML (.mxl): the same score in a ZIP, named by META-INF/container.xml (as every program reads it). */
+export async function makeMxl(d) {
+  const { toMusicXML } = await import('./musicxml.js'), MXL = 'application/vnd.recordare.musicxml';
+  return zip([['mimetype', MXL, { store: true }],
+    ['META-INF/container.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<container><rootfiles><rootfile full-path="score.musicxml" media-type="application/vnd.recordare.musicxml+xml"/></rootfiles></container>'],
+    ['score.musicxml', toMusicXML(d)]], MXL);
+}
 export async function saveMusicXML(d) { download(await makeMusicXML(d), fileName(d.title, 'musicxml')); }
 
 /** Printing: the pages in a frame of their own, each the size of the paper. */

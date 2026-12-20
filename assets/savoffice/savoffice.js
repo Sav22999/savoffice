@@ -25,11 +25,22 @@
  * long as the file has not changed in SavDrive meanwhile (h: its hash, the times inside the ZIP and the moment of the
  * export left out; next: the hash of a save still on its way; v: 2 for this hash). A file changed in SavDrive opens as
  * it is there now, and its document of before goes to the trash of the app: one document in the list for one file.
- * A file of another format (an .xlsx opened in SavSpreadsheets, a .docx in SavDocuments) is saved back in its own format
- * when the editor can write it (exporter: formats, make(ext)), never as the format of the app; what that format cannot
- * keep is said on the button of the format next to the cloud, and asked before it is used (SavOffice.driveNeeds). A
- * format the editor cannot write, or a file with parts the editor does not read, is never written over: its changes stay
- * in the app, and «Convert to <app>» makes a file of the app next to it (SavOffice.driveConvert).
+ *
+ * RULE FOR EVERY APP — files of other formats stay in their format. Every standard format an app opens and edits (an .xlsx
+ * opened in SavSpreadsheets, a .docx in SavDocuments) must be saved back in that same format: the editor lists it in
+ * exporter({formats}) and makes it in make(ext), and a new format an app learns to open comes with its writer. It is never
+ * turned into the format of the app (.savdoc, .savspr…) on its own: only «Convert to <app>» makes a file of the app
+ * (SavOffice.driveConvert). The format is shown right after the name of the file in the editor (the element marked with
+ * data-so-name; next to the cloud where there is none) as «.DOCX»: pressed, it says the file is not one of SavOffice but of
+ * that format, what the format does not keep (asked again before such a feature is used: SavOffice.driveNeeds), and
+ * offers the conversion. A file with parts the editor does not read (formats[ext].unread) is not written over unless the
+ * person chooses «Save as .<ext> anyway». The formats written back today:
+ *   SavDocuments .docx .odt .doc .rtf · SavBooks .epub .fb2 .docx .odt · SavSpreadsheets .xlsx .xlsm .xls .ods .csv .tsv
+ *   SavPresentations .pptx .odp · SavDiagrams .drawio .xml · SavScores .musicxml .xml .mxl · SavCalendar .ics .ical
+ *   SavTasks .md .markdown .txt
+ * The one exception: SavPresentations opens a .ppt (PowerPoint 97-2003) but cannot write it; the button says so and its
+ * changes stay in the app until it is converted. Apps that only take a file in (SavContacts, SavReads, SavPodcasts…:
+ * their contents join what the account has) have no file to write back.
  * An app that shows many documents at once (SavCalendar: every calendar together) gives them with SavOffice.driveDocs([{key,
  * make, formats}]): each one linked to a file of SavDrive goes back into it the same way, in the background, after the app
  * says it changed (SavOffice.driveChanged(key)), with no cloud button.
@@ -1115,20 +1126,40 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       : link ? (l ? 'Collegato a SavDrive (si salva da solo) · ' : 'Linked to SavDrive (saves on its own) · ') + link.name : (l ? 'Salva una copia in SavDrive' : 'Save a copy in SavDrive');
     b.setAttribute('label', text); b.setAttribute('title', text);
     b.loading = busy;
-    // a file of another format: its button next to the cloud (.XLSX), which says what that format keeps and converts
-    let f = el.querySelector(':scope > .so-fmt');
-    if (!fmt) { f?.remove(); return; }
+  }
+  /**
+   * A file of another format (a .docx in SavDocuments): its button, «.DOCX», right after the name of the file in the
+   * editor (the element the editor marks with data-so-name), or next to the cloud where the editor has no name on
+   * screen. It says that the file is not one of SavOffice but of that standard format, which it keeps; pressed, it says
+   * what that format keeps (formatDialog) and offers «Convert to <app>».
+   */
+  let fmtWatch = null;
+  function paintFormat() {
+    const fmt = exp && exp.button !== false ? fmtNow() : null;
+    let f = document.querySelector('.so-fmt');
+    // an editor that lays its bar out again takes the button away with it: it comes back (once the page is still again)
+    if (fmt && !fmtWatch) { let q = 0; fmtWatch = new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; const g = document.querySelector('.so-fmt'), at = g?.previousElementSibling; if (!g || !at?.matches('[data-so-name], savoffice-apps > .so-save') || !at.getClientRects().length) paintFormat(); }); }); fmtWatch.observe(document.body, { childList: true, subtree: true }); }
+    if (!fmt) { fmtWatch?.disconnect(); fmtWatch = null; f?.remove(); return; }
+    const name = [...document.querySelectorAll('[data-so-name]')].find((n) => n.getClientRects().length);
+    const cloud = [...document.querySelectorAll('savoffice-apps > .so-save')].find((n) => n.getClientRects().length) || document.querySelector('savoffice-apps > .so-save');
+    const at = name || cloud;
+    if (!at) { f?.remove(); return; }
+    const l = it();
     if (!f) {
       f = document.createElement('sav-button');
       f.className = 'so-fmt';
-      Object.entries({ appearance: 'outline', size: el.getAttribute('size') || 'sm' }).forEach(([k, v]) => f.setAttribute(k, v));
+      f.setAttribute('appearance', 'outline');
       f.addEventListener('click', () => formatDialog());
-      b.after(f);
     }
+    f.setAttribute('size', at.closest('savoffice-apps')?.getAttribute('size') || 'sm');
+    f.classList.toggle('so-fmt-name', !!name);
+    if (at.nextElementSibling !== f) at.after(f);
     f.setAttribute('variant', fmt.ok ? 'neutral' : 'warning');
     f.textContent = '.' + fmt.ext.toUpperCase();
-    const ft = (l ? 'Formato del file: ' : 'File format: ') + (fmt.f?.name ? fmt.f.name + ' (.' + fmt.ext + ')' : '.' + fmt.ext);
+    const ft = (l ? `Non è un file di ${appName()}: è un file ${fmt.f?.name || ''} (.${fmt.ext})` : `Not a file of ${appName()}: its format is ${fmt.f?.name ? fmt.f.name + ' ' : ''}(.${fmt.ext})`).replace(/  +/g, ' ')
+      + (fmt.ok ? (l ? ', e si salva in quel formato' : ', and it is saved in it') : l ? ' · le modifiche ora non tornano nel file' : ' · your changes do not go back into the file now');
     f.setAttribute('label', ft); f.setAttribute('title', ft);
+    if (!document.getElementById('so-fmt-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'so-fmt-css', textContent: '.so-fmt.so-fmt-name{flex:none;margin-inline:.1rem .15rem;align-self:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}' }));
   }
   /** A window of SavOffice (sav-dialog): title, the body (nodes), the buttons [{label, primary, variant, run}] (run: false keeps it open). */
   function soDialog(title, body, buttons, width = '30rem') {
@@ -1159,6 +1190,10 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     const l = it(), I = l ? 1 : 0, app = appName(), own = fmt.link.name.replace(/\.[^.]+$/, '') + '.' + OWN_EXT[appId];
     const fname = fmt.f?.name ? `${fmt.f.name} (.${fmt.ext})` : '.' + fmt.ext;
     const body = [];
+    // first what the file is: not a file of the app, but of a format every program uses, which stays as it is
+    body.push(para((l ? `Stai modificando un file ${fname}, non un file di ${app} (.${OWN_EXT[appId]}).` : `This is a file in the ${fname} format, not a file of ${app} (.${OWN_EXT[appId]}).`)
+      + (!fmt.ok ? '' : l ? ` ${app} lo salva nel suo formato: resta un file .${fmt.ext}, che si apre con gli altri programmi come prima, e non nasce nessun file .${OWN_EXT[appId]}.`
+        : ` ${app} saves it in its own format: it stays a .${fmt.ext} file that other programs open as before, and no .${OWN_EXT[appId]} file is made.`)));
     if (fmt.ok) {
       body.push(para(l ? `Le modifiche tornano da sole in «${fmt.link.name}», in formato ${fname}.` : `Your changes go back into “${fmt.link.name}” on their own, as ${fname}.`));
       const lost = Object.values(fmt.f.lost || {});
@@ -1212,7 +1247,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       return false;
     } finally { busy = false; paintAll(); }
   }
-  const paintAll = () => document.querySelectorAll('savoffice-apps').forEach((el) => paintDrive(el));
+  const paintAll = () => { document.querySelectorAll('savoffice-apps').forEach((el) => paintDrive(el)); paintFormat(); };
   /**
    * The file of SavDrive handed over just now (pending) became the document `now` ("<app>:<key>"), at href: linked to it.
    * The document it had become before (the file changed in SavDrive since) is no longer its document: with trash, it goes

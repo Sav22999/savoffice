@@ -175,12 +175,16 @@ async function fromFb2(src) {
     const q = (n, sel) => n?.getElementsByTagName(sel)[0], all = (n, sel) => [...(n?.getElementsByTagName(sel) || [])];
     const info = q(x, 'title-info'), images = {}, ids = {};
     for (const b of all(x, 'binary')) { try { const type = b.getAttribute('content-type') || 'image/jpeg'; if (!/^image\/(png|jpeg|gif|webp)$/.test(type)) continue; const bin = Uint8Array.from(atob(b.textContent.replace(/\s+/g, '')), (c) => c.charCodeAt(0)); ids[b.getAttribute('id')] = hexId(); images[ids[b.getAttribute('id')]] = new Blob([bin], {type}); } catch { /* a broken picture stays out */ } }
+    // the notes (a body of their own, named «notes»): {id: text}; a link to one becomes a footnote
+    const notes = {};
+    for (const b of all(x, 'body').filter((y) => y.getAttribute('name') === 'notes')) for (const sec of all(b, 'section')) { const id = sec.getAttribute('id'); if (id) notes[id] = [...sec.children].filter((c) => c.localName !== 'title').map((c) => c.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' '); }
+    const hrefOf = (n) => n.getAttribute('l:href') || n.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || '';
     const imgOf = (n) => { const href = (n.getAttribute('l:href') || n.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || '').replace(/^#/, ''); return ids[href] ? `<figure data-a="c"><img data-i="${ids[href]}" alt=""></figure>` : ''; };
     const inline = (n) => [...n.childNodes].map((c) => {
         if (c.nodeType === 3) return esc(c.nodeValue);
         if (c.nodeType !== 1) return '';
         const k = c.localName, inner = inline(c);
-        return k === 'emphasis' ? `<em>${inner}</em>` : k === 'strong' ? `<strong>${inner}</strong>` : k === 'strikethrough' ? `<s>${inner}</s>` : k === 'sup' ? `<sup>${inner}</sup>` : k === 'sub' ? `<sub>${inner}</sub>` : k === 'a' ? inner : k === 'image' ? '' : inner;
+        return k === 'emphasis' ? `<em>${inner}</em>` : k === 'strong' ? `<strong>${inner}</strong>` : k === 'strikethrough' ? `<s>${inner}</s>` : k === 'sup' ? `<sup>${inner}</sup>` : k === 'sub' ? `<sub>${inner}</sub>` : k === 'a' ? (notes[hrefOf(c).replace(/^#/, '')] != null ? `<sup class="fn" data-n="${esc(notes[hrefOf(c).replace(/^#/, '')])}"></sup>` : /^(https?:|mailto:)/i.test(hrefOf(c)) ? `<a href="${esc(hrefOf(c))}">${inner}</a>` : inner) : k === 'code' ? `<code>${inner}</code>` : k === 'image' ? '' : inner;
     }).join('');
     const out = [];
     const walk = (sec, depth) => {
@@ -206,6 +210,104 @@ async function fromFb2(src) {
     const blocks = cleanBlocks(out.join('')).map((hh) => ({id: newId(), h: hh}));
     const lang = (q(info, 'lang')?.textContent || '').trim().slice(0, 2).toLowerCase();
     return {title: cleanMeta(q(info, 'book-title')?.textContent), settings: {...DEFAULTS, ...(/^[a-z]{2}$/.test(lang) ? {lang} : {}), book: {author: all(info, 'author').map(name).filter(Boolean).join('; '), desc: cleanMeta(q(info, 'annotation')?.textContent), subjects: all(info, 'genre').map((g) => g.textContent.trim()).join(', '), date: (q(info, 'date')?.getAttribute('value') || '').slice(0, 10), cover: coverId, cv: coverId ? 'art' : 'classic'}}, blocks, images};
+}
+
+// ------------------------------------------------------------------ writing .fb2
+
+/**
+ * FictionBook 2, as fromFb2 reads it back: the details of the book (author, description, subjects, date, language, cover),
+ * a section for each heading (one inside the other by their level), paragraphs with bold, italic, strikethrough,
+ * superscript, subscript, code and links; a paragraph with line breaks as a poem (its lines), quotes as citations,
+ * tables, pictures (PNG or JPEG) and footnotes (the body of the notes). Lists become paragraphs with their bullets.
+ */
+export async function toFb2({title, settings, blocks, images}) {
+    const x = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+    const bk = settings.book || {}, bins = new Map(), notes = [];
+    // the pictures every reader shows (PNG or JPEG), named by an XML id
+    const bin = async (id) => {
+        if (bins.has(id)) return bins.get(id);
+        let b = images[id];
+        if (!b) return null;
+        if (!/^image\/(png|jpeg)$/.test(b.type)) { try { const bmp = await createImageBitmap(b), c = new OffscreenCanvas(bmp.width, bmp.height); c.getContext('2d').drawImage(bmp, 0, 0); b = await c.convertToBlob({type: 'image/png'}); } catch { return null; } }
+        const u8 = new Uint8Array(await b.arrayBuffer());
+        let s2 = '';
+        for (let i = 0; i < u8.length; i += 32768) s2 += String.fromCharCode(...u8.subarray(i, i + 32768));
+        const r = {name: `img${id}.${b.type === 'image/png' ? 'png' : 'jpg'}`, type: b.type, data: btoa(s2).replace(/.{76}/g, '$&\n')};
+        bins.set(id, r);
+        return r;
+    };
+    const inline = async (n) => (await Promise.all([...n.childNodes].map(async (c) => {
+        if (c.nodeType === 3) return x(c.nodeValue.replace(/\s+/g, ' '));
+        if (c.nodeType !== 1) return '';
+        const k = c.localName, inner = () => inline(c);
+        if (k === 'strong' || k === 'b') return `<strong>${await inner()}</strong>`;
+        if (k === 'em' || k === 'i') return `<emphasis>${await inner()}</emphasis>`;
+        if (k === 's') return `<strikethrough>${await inner()}</strikethrough>`;
+        if (k === 'sub') return `<sub>${await inner()}</sub>`;
+        if (k === 'code') return `<code>${await inner()}</code>`;
+        if (k === 'sup') {
+            if (!c.classList.contains('fn')) return `<sup>${await inner()}</sup>`;
+            notes.push(new DOMParser().parseFromString(`<body>${c.dataset.n || ''}</body>`, 'text/html').body.textContent);
+            return `<a l:href="#n${notes.length}" type="note">[${notes.length}]</a>`;
+        }
+        if (k === 'a') { const href = c.getAttribute('href') || ''; return /^(https?:|mailto:)/i.test(href) ? `<a l:href="${x(href)}">${await inner()}</a>` : inner(); }
+        if (k === 'img') { const b = await bin(c.dataset.i); return b ? `<image l:href="#${b.name}"/>` : ''; }
+        return inner();
+    }))).join('');
+    const para = async (n) => {
+        // the lines of a paragraph with line breaks: a poem
+        const parts = n.innerHTML.split(/<br\s*\/?>/i).filter((v, i, a) => v.trim() || i < a.length - 1);
+        if (parts.length > 1) { const lines = await Promise.all(parts.map((v) => inline(new DOMParser().parseFromString(`<body>${v}</body>`, 'text/html').body))); return `<poem><stanza>${lines.map((l) => `<v>${l}</v>`).join('')}</stanza></poem>`; }
+        const t = await inline(n);
+        return t.trim() ? `<p>${t}</p>` : '<empty-line/>';
+    };
+    const out = [];
+    let depth = 0;
+    const open = (l, head) => { while (depth >= l) { out.push('</section>'); depth--; } while (depth < l) { depth++; out.push(depth === l && head != null ? `<section><title><p>${head}</p></title>` : '<section>'); } };
+    const block = async (n) => {
+        const k = n.localName;
+        if (/^h[1-4]$/.test(k)) return open(+k[1], await inline(n));
+        if (!depth) open(1, null); // the text before the first heading: a section of its own
+        if (k === 'p') return out.push(await para(n));
+        if (k === 'ul' || k === 'ol') {
+            const items = (l, lvl) => [...l.children].filter((li) => li.localName === 'li').flatMap((li, i) => {
+                const own = li.cloneNode(true), subs = [...own.querySelectorAll(':scope > ul, :scope > ol')];
+                subs.forEach((y) => y.remove());
+                return [[own, lvl, l.localName === 'ol' ? `${i + 1}. ` : l.classList.contains('check') ? (li.hasAttribute('data-c') ? '☑ ' : '☐ ') : '• '], ...subs.flatMap((y) => items(y, lvl + 1))];
+            });
+            for (const [li, lvl, mark] of items(n, 0)) out.push(`<p>${'\u00a0'.repeat(lvl * 4)}${x(mark)}${await inline(li)}</p>`);
+            return;
+        }
+        if (k === 'blockquote') {
+            const kids = [...n.children].some((y) => y.localName === 'p') ? [...n.children] : [n];
+            const lines = [];
+            for (const y of kids) for (const v of y.innerHTML.split(/<br\s*\/?>/i)) { const t = await inline(new DOMParser().parseFromString(`<body>${v}</body>`, 'text/html').body); if (t.trim()) lines.push(`<p>${t}</p>`); }
+            return out.push(`<cite>${lines.join('')}</cite>`);
+        }
+        if (k === 'table') {
+            const rows = [];
+            for (const r of n.querySelectorAll('tr')) rows.push(`<tr>${(await Promise.all([...r.children].map(async (c) => `<td>${await inline(c)}</td>`))).join('')}</tr>`);
+            return out.push(`<table>${rows.join('')}</table>`);
+        }
+        if (k === 'figure') { const img = n.querySelector('img'), b = img && await bin(img.dataset.i); if (b) out.push(`<image l:href="#${b.name}"/>`); const cap = n.querySelector('figcaption'); if (cap?.textContent.trim()) out.push(`<p><emphasis>${await inline(cap)}</emphasis></p>`); return; }
+        if (k === 'pre') return out.push(...n.textContent.split('\n').map((l) => (l.trim() ? `<p><code>${x(l)}</code></p>` : '<empty-line/>')));
+        if (k === 'hr') return out.push('<empty-line/>');
+        if (k === 'div') { if (n.classList.contains('callout')) { const t = await inline(n); if (t.trim()) out.push(`<p>${t}</p>`); return; } for (const y of n.children) await block(y); return; }
+        const t = await inline(n);
+        if (t.trim()) out.push(`<p>${t}</p>`);
+    };
+    const doc = new DOMParser();
+    for (const b of blocks) for (const n of doc.parseFromString(b.h, 'text/html').body.children) await block(n);
+    if (!depth) open(1, null);
+    while (depth) { out.push('</section>'); depth--; }
+    const cover = bk.cover ? await bin(bk.cover) : null;
+    const authors = String(bk.author || '').split(/\s*;\s*/).filter(Boolean).map((a) => { const w = a.split(/\s+/); return w.length > 1 ? `<author><first-name>${x(w.slice(0, -1).join(' '))}</first-name><last-name>${x(w.at(-1))}</last-name></author>` : `<author><nickname>${x(a)}</nickname></author>`; });
+    const genres = String(bk.subjects || '').split(/\s*,\s*/).filter(Boolean);
+    const info = `<title-info>${(genres.length ? genres : ['prose']).map((g) => `<genre>${x(g)}</genre>`).join('')}${authors.join('') || '<author><nickname></nickname></author>'}<book-title>${x(title)}</book-title>${bk.desc ? `<annotation><p>${x(bk.desc)}</p></annotation>` : ''}${bk.date ? `<date value="${x(bk.date)}">${x(bk.date)}</date>` : ''}${cover ? `<coverpage><image l:href="#${cover.name}"/></coverpage>` : ''}<lang>${x((settings.lang || 'en').slice(0, 2))}</lang></title-info>`;
+    const docInfo = `<document-info><author><nickname>SavBooks</nickname></author><program-used>SavBooks</program-used><date value="${new Date().toISOString().slice(0, 10)}">${new Date().toISOString().slice(0, 10)}</date><id>${x(bk.uid || crypto.randomUUID())}</id><version>1.0</version></document-info>`;
+    const noteBody = notes.length ? `<body name="notes"><title><p>Notes</p></title>${notes.map((t, i) => `<section id="n${i + 1}"><title><p>${i + 1}</p></title><p>${x(t)}</p></section>`).join('')}</body>` : '';
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink"><description>${info}${docInfo}</description><body><title><p>${x(title)}</p></title>${out.join('')}</body>${noteBody}${[...bins.values()].map((b) => `<binary id="${b.name}" content-type="${b.type}">${b.data}</binary>`).join('')}</FictionBook>\n`;
+    return new Blob([xml], {type: 'application/x-fictionbook+xml'});
 }
 
 /** Text of a block with line breaks. */

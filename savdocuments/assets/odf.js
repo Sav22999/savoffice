@@ -1,10 +1,10 @@
 /**
- * OpenDocument text (.odt) and Word 97-2003 (.doc), writing and reading, without libraries.
+ * OpenDocument text (.odt) and Word 97-2003 (.doc), writing and reading, without libraries (.rtf: rtf.js).
  *   .odt  written from the clean HTML of the document (standalone in files.js): paragraphs, headings, lists, tables,
  *         pictures (objects become pictures), footnotes, page size, margins, header and footer. Read back the same way.
  *   .doc  written as Word opens it: a web page in one file (MHTML) with its pictures. Read: the binary files of Word 97-2003
  *         (the text and its paragraphs and tables: the formatting of those files is not kept), and the .doc files that are
- *         in fact web pages, MHTML or RTF.
+ *         in fact web pages, MHTML or RTF (rtf.js).
  */
 import { text, unzip, zip } from './zip.js';
 import { cleanBlocks, esc, newId } from './clean.js';
@@ -20,7 +20,7 @@ const x = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<':
 const cm = (mm) => (mm / 10).toFixed(3) + 'cm';
 
 /** Pictures every program shows (PNG or JPEG), with their size; objects (charts, diagrams…) drawn as pictures. */
-async function prepare(d) {
+export async function prepare(d) {
   const images = { ...d.images }, look = { accent: d.settings.accent || '#0f6e56', ink: d.settings.color }, done = {};
   const blocks = [];
   for (const b of d.blocks) {
@@ -391,7 +391,7 @@ export async function fromDoc(buf) {
   const b = new Uint8Array(buf), head = new TextDecoder('latin1').decode(b.subarray(0, 600));
   if (b[0] === 0xd0 && b[1] === 0xcf) return word97(b);
   if (b[0] === 0x50 && b[1] === 0x4b) return (await import('./docx.js')).fromDocx(buf);
-  if (/^\s*\{\\rtf/.test(head)) return pack(rtfParas(new TextDecoder('latin1').decode(b)).map((p) => `<p>${esc(p) || '<br>'}</p>`).join(''));
+  if (/^\s*\{\\rtf/.test(head)) return (await import('./rtf.js')).fromRtf(b); // also an .rtf (files.js)
   if (/MIME-Version:|Content-Type:\s*multipart/i.test(head)) return mhtml(new TextDecoder('latin1').decode(b));
   const t = new TextDecoder().decode(b);
   if (/<html|<body|<p[\s>]/i.test(t)) return pack(t);
@@ -456,31 +456,6 @@ function word97(b) {
 }
 const WIN = '€\x81‚ƒ„…†‡ˆ‰Š‹Œ\x8dŽ\x8f\x90‘’“”•–—˜™š›œ\x9džŸ';
 const cp1252 = (u8) => { let s = ''; for (const c of u8) s += c >= 0x80 && c < 0xa0 ? WIN[c - 0x80] : String.fromCharCode(c); return s; };
-
-/** RTF: the text of its paragraphs (the formatting is not kept). */
-function rtfParas(rtf) {
-  let out = '', depth = 0;
-  const skip = [];
-  for (let i = 0; i < rtf.length; i++) {
-    const c = rtf[i];
-    if (c === '{') { depth++; const m = rtf.slice(i + 1, i + 40).match(/^\\\*|^\\(fonttbl|colortbl|stylesheet|info|pict|object|header|footer|listtable|listoverridetable|rsidtbl|themedata|colorschememapping|datastore|latentstyles|generator)\b/); if (m && !skip.length) skip.push(depth); continue; }
-    if (c === '}') { if (skip.at(-1) === depth) skip.pop(); depth--; continue; }
-    if (skip.length) continue;
-    if (c === '\\') {
-      const m = rtf.slice(i + 1).match(/^([a-z]+)(-?\d+)? ?|^'([0-9a-f]{2})|^(.)/i);
-      if (!m) continue;
-      i += m[0].length;
-      if (m[3]) out += cp1252([parseInt(m[3], 16)]);
-      else if (m[4]) out += m[4] === '~' ? ' ' : /[\\{}]/.test(m[4]) ? m[4] : '';
-      else if (m[1] === 'par' || m[1] === 'line') out += '\n';
-      else if (m[1] === 'tab') out += '\t';
-      else if (m[1] === 'u' && m[2]) { out += String.fromCharCode((+m[2] + 65536) % 65536); if (rtf[i + 1] === '?') i++; }
-      continue;
-    }
-    if (c !== '\r' && c !== '\n') out += c;
-  }
-  return out.split('\n').map((l) => l.trim());
-}
 
 /** MHTML (a web page in one file): its page and its pictures. */
 function mhtml(t) {

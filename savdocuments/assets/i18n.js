@@ -553,8 +553,10 @@ const T = {
     current_v: ['current version', 'versione attuale'],
     dl_odt: ['OpenDocument (.odt)', 'OpenDocument (.odt)'],
     dl_doc: ['Word 97-2003 (.doc)', 'Word 97-2003 (.doc)'],
+    dl_rtf: ['Rich Text Format (.rtf)', 'Rich Text Format (.rtf)'],
     dlt_odt: ['For LibreOffice Writer and other open programs', 'Per LibreOffice Writer e altri programmi aperti'],
     dlt_doc: ['For old versions of Word', 'Per le vecchie versioni di Word'],
+    dlt_rtf: ['For WordPad, TextEdit and almost every program', 'Per WordPad, TextEdit e quasi ogni programma'],
 };
 
 let lang = localStorage.getItem('savdocuments-lang') || (navigator.language.startsWith('it') ? 'it' : 'en');

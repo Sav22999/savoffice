@@ -235,7 +235,8 @@ function drawMain(main, sc) {
   if (d.trashView) return trashView(main, d, sc);
   const head = h('div.vhead', { style: `--c:${d.color || 'var(--sav-color-primary)'}` },
     h('span.vicon', icon(d.icon || 'list-checks')),
-    h('div.vtitle', h('h1', d.title), h('small.muted', d.sub || (l ? count(l.view === 'habits' ? 'n_habits' : 'n_open', liveTasks().filter((x) => x.list === l.id && !x.done).length) : d.count !== undefined ? count(d.schedulesView ? 'n_items' : 'n_tasks', d.count) : ''))),
+    // data-so-name: a list from a file of SavDrive (.md, .txt) shows its format right after its name (assets/savoffice/savoffice.js)
+    h('div.vtitle', l ? { 'data-so-name': '' } : {}, h('h1', d.title), h('small.muted', d.sub || (l ? count(l.view === 'habits' ? 'n_habits' : 'n_open', liveTasks().filter((x) => x.list === l.id && !x.done).length) : d.count !== undefined ? count(d.schedulesView ? 'n_items' : 'n_tasks', d.count) : ''))),
     h('div.spacer'),
     // the type of a list (list, table, kanban, Gantt, matrix, habits) is chosen once in "New" and never changes: no switch
     l && l.view === 'list' && !asTable(l) ? sortMenu(l, sc) : null,

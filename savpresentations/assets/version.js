@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.38';
+export const VERSION = '1.2.39';
 
 export const CHANGES = [
+  {
+    v: '1.2.39', date: '2026-12-20', items: [
+      ['The format of a file of another program (.PPTX, .ODP, .PPT) is shown right after its name: pressed, it says the file is not one of SavPresentations, what that format keeps, and offers the conversion (a .ppt cannot be written: its changes stay in the app until it is converted)', 'Il formato di un file di un altro programma (.PPTX, .ODP, .PPT) si vede subito dopo il suo nome: premuto, dice che il file non è di SavPresentations, cosa conserva quel formato e propone la conversione (un .ppt non si può scrivere: le modifiche restano nell’app finché non lo converti)'],
+    ],
+  },
   {
     v: '1.2.38', date: '2026-12-19', items: [
       ['Phone bar with short names (Mine, Shared); ⌘ after ⋮; Done outline in Share; no New in an empty Starred; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Barra del telefono con nomi brevi (Le mie, Condivise); ⌘ dopo ⋮; Fatto a contorno in Condividi; niente Nuova in Preferiti vuoti; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

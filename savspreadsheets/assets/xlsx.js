@@ -161,7 +161,8 @@ const RGB = (c) => 'FF' + c.slice(1).toUpperCase();
 /** A formula as Excel keeps it: without "=", with the prefix of the newer functions. */
 export const xlFormula = (f) => f.slice(1).replace(/("(?:[^"]|"")*")|\b([A-Z][A-Z0-9.]*)(?=\()/g, (m, q, n) => (q ? q : XLFN.has(n) ? '_xlfn.' + n : n));
 
-export async function writeXlsx(b) {
+/** An .xlsx; macro: an .xlsm (the same workbook, its content type of a workbook with macros, without macros in it). */
+export async function writeXlsx(b, macro = false) {
   const fonts = ['<font><sz val="11"/><name val="Calibri"/><family val="2"/></font>'], fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], borders = ['<border><left/><right/><top/><bottom/><diagonal/></border>'], numFmts = [], xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
   const fontIx = new Map(), fillIx = new Map(), borderIx = new Map(), fmtIx = new Map(), xfIx = new Map([['{}', 0]]), dxfs = [];
   const builtinIx = Object.fromEntries(Object.entries(BUILTIN).map(([k, v]) => [v, +k]));
@@ -248,5 +249,7 @@ export async function writeXlsx(b) {
     ['xl/styles.xml', styles],
     ['xl/sharedStrings.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<sst xmlns="${NS}" count="${sst.length}" uniqueCount="${sst.length}">${sst.map((s) => `<si><t xml:space="preserve">${esc(s)}</t></si>`).join('')}</sst>`],
   ];
-  return new Blob([await zip(out)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  // Excel opens an .xlsm only when its workbook says it is one
+  if (macro) out[0][1] = out[0][1].replace('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml', 'application/vnd.ms-excel.sheet.macroEnabled.main+xml');
+  return new Blob([await zip(out)], { type: macro ? 'application/vnd.ms-excel.sheet.macroEnabled.12' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }

@@ -13,7 +13,7 @@ import { cellFrom, machine } from './tools.js';
 import { t } from './i18n.js';
 
 export const MIME = 'application/vnd.savspreadsheets.workbook+zip';
-export const TYPES = { savspr: MIME, xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', ods: 'application/vnd.oasis.opendocument.spreadsheet', csv: 'text/csv', tsv: 'text/tab-separated-values', html: 'text/html' };
+export const TYPES = { savspr: MIME, xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12', xls: 'application/vnd.ms-excel', ods: 'application/vnd.oasis.opendocument.spreadsheet', csv: 'text/csv', tsv: 'text/tab-separated-values', html: 'text/html' };
 export const ACCEPT = '.savspr,.xlsx,.xlsm,.xls,.ods,.csv,.tsv,.txt';
 export const fileName = (title, ext) => (title.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 100) || 'spreadsheet') + '.' + ext;
 
@@ -96,7 +96,7 @@ function readCsv(buf, ext) {
 
 export async function write(kind, b, sh) {
   if (kind === 'savspr') return new Blob([await zip([['mimetype', MIME, { store: true }], ['workbook.json', JSON.stringify({ format: 'savspr', version: 1, title: b.title, settings: b.settings, sheets: b.sheets })]])], { type: MIME });
-  if (kind === 'xlsx') return (await import('./xlsx.js')).writeXlsx(b);
+  if (kind === 'xlsx' || kind === 'xlsm') return (await import('./xlsx.js')).writeXlsx(b, kind === 'xlsm');
   if (kind === 'ods') return (await import('./ods.js')).writeOds(b);
   if (kind === 'xls') return (await import('./xls.js')).writeXls(b);
   if (kind === 'csv' || kind === 'tsv') return new Blob(['﻿' + delimited(b, sh, kind === 'csv' ? ',' : '\t')], { type: TYPES[kind] + ';charset=utf-8' });

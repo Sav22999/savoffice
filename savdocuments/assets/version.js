@@ -1,7 +1,14 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.37';
+export const VERSION = '1.2.38';
 
 export const CHANGES = [
+  {
+    v: '1.2.38', date: '2026-12-20', items: [
+      ['A .doc or an .rtf opened from SavDrive is saved back in its own format, never as a .savdoc: an .rtf keeps headings, lists, tables, pictures, footnotes, links, colours, header and footer, and is now read with all of them; a Word 97–2003 .doc, whose formatting is not read, is written over only after «Save as .doc anyway»', 'Un .doc o un .rtf aperto da SavDrive si risalva nel suo formato, mai come .savdoc: un .rtf conserva titoli, elenchi, tabelle, immagini, note, link, colori, intestazione e piè di pagina, e ora si legge con tutto questo; un .doc di Word 97–2003, di cui non si legge la formattazione, si sovrascrive solo dopo «Salva comunque in .doc»'],
+      ['The format of a file of another program (.DOCX, .ODT, .RTF…) is shown right after its name: pressed, it says the file is not one of SavDocuments, what that format keeps, and offers the conversion', 'Il formato di un file di un altro programma (.DOCX, .ODT, .RTF…) si vede subito dopo il suo nome: premuto, dice che il file non è di SavDocuments, cosa conserva quel formato e propone la conversione'],
+      ['Download: Rich Text Format (.rtf)', 'Scarica: Rich Text Format (.rtf)'],
+    ],
+  },
   {
     v: '1.2.37', date: '2026-12-19', items: [
       ['Phone bar with short names (Documents, Shared); ⌘ after ⋮ as in the whole suite; Done in the Share window is outline; Starred and Shared with me say what fills them; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Barra del telefono con nomi brevi (Documenti, Condivisi); ⌘ dopo ⋮ come in tutta la suite; Fatto nella finestra Condividi è a contorno; Preferiti e Condivisi con me dicono cosa li riempie; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

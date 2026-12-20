@@ -1074,16 +1074,17 @@ export async function editorScreen(root, id) {
   const undoB = iconBtn('undo-2', t('undo'), () => undo(), { kbd: 'Mod+Z' }), redoB = iconBtn('redo-2', t('redo'), () => redo(), { kbd: 'Mod+Shift+Z' });
   const whole = () => ({ title, settings, items: all() });
   // SavDrive: the cloud next to the grid of the apps saves this diagram into the drive (../assets/savoffice/savoffice.js)
-  // a .drawio opened from SavDrive goes back into it as a .drawio (drawio-write.js); one with parts SavDiagrams does not read
+  // a .drawio (or the .xml of draw.io) opened from SavDrive goes back into it as draw.io writes it (drawio-write.js), never as
+  // a .savdia; one with parts SavDiagrams does not read
   // (more pages, pictures, tables, layers…) is not written over
   const DRAWIO = { name: 'draw.io', lost: { shapes: ['Shapes draw.io does not have: there they look like similar shapes (SavDiagrams reads them back as they were)', 'Forme che draw.io non ha: lì appaiono come forme simili (SavDiagrams le rilegge com’erano)'],
     look: ['A grid shown without snapping to it, or the reverse', 'Una griglia mostrata senza aggancio, o il contrario'], blank_lines: ['Empty lines and spaces at the start or end of a text', 'Righe vuote e spazi all’inizio o alla fine di un testo'] },
     unread: async (names, read) => (await import('./drawio-write.js')).drawioUnread(await read(), { patched: true }),
     why: ['This .drawio file has parts SavDiagrams does not read (more pages, pictures, tables, layers…)', 'Questo file .drawio ha parti che SavDiagrams non legge (più pagine, immagini, tabelle, livelli…)'] };
-  window.SavOffice?.exporter?.({ key: id, formats: { drawio: DRAWIO }, make: async (ext) => {
+  window.SavOffice?.exporter?.({ key: id, formats: { drawio: DRAWIO, xml: DRAWIO }, make: async (ext) => {
     finishEdit();
     const d = whole(), f = await import('./files.js');
-    if (ext === 'drawio') return { blob: (await import('./drawio-write.js')).toDrawio(d), name: f.fileName(d.title, 'drawio') };
+    if (ext === 'drawio' || ext === 'xml') return { blob: (await import('./drawio-write.js')).toDrawio(d), name: f.fileName(d.title, ext) };
     return { blob: await f.makeSavdia(d), name: f.fileName(d.title, 'savdia') };
   } });
   const exp = async (name) => { finishEdit(); const f = await import('./files.js'); if (!items.size && name !== 'saveSavdia') return toast(t('export_empty'), 'neutral'); try { await f[name](whole()); if (guest && name === 'saveSavdia' && !busy()) guestDirty = false; /* a guest kept it as a file */ } catch (e) { fail(e); } };
@@ -1118,7 +1119,7 @@ export async function editorScreen(root, id) {
 
   const titleIn = h('sav-input.dtitle', { value: title, maxlength: 160, size: 'sm', 'aria-label': t('rename'), spellcheck: 'false' });
   titleIn.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') titleIn.blur(); });
-  const titleBox = h('div.wtitle', titleIn);
+  const titleBox = h('div.wtitle', { 'data-so-name': '' }, titleIn);
   const fitTitle = () => { titleBox.style.width = Math.round(Math.min(352, Math.max(96, measure(titleIn.value || t('untitled'), '600 15.7px Inter, system-ui, sans-serif') + 30))) + 'px'; };
   titleIn.addEventListener('input', fitTitle);
   fitTitle();
