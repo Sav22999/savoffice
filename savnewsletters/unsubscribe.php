@@ -58,5 +58,7 @@ echo '</section>';
 echo '<section data-step="done" hidden><div class="pub-check" aria-hidden="true"></div><h1>' . e($P['unsub_done_title']) . '</h1><p>' . e(fill($P['unsub_done_body'], $vars)) . '</p>'
     . '<a class="pub-btn pub-btn-ghost" href="subscribe.php?g=' . e(rawurlencode($g['slug'])) . '&lang=' . e($lang) . '">' . e($P['resubscribe']) . '</a></section>';
 echo '<section data-step="sent" hidden><div class="pub-check pub-mail" aria-hidden="true"></div><p>' . e($P['unsub_check']) . '</p></section>';
+// «Report» (DSA): a newsletter that is spam or a scam goes to the administrators (report.php, with the token of the link)
+echo '<p class="pub-note pub-report"><a class="pub-link" href="report.php?' . ($sub ? 't=' . e($token) : 'g=' . e(rawurlencode($g['slug']))) . '&lang=' . e($lang) . '">' . e($lang === 'it' ? 'Segnala queste newsletter come spam o abuso' : 'Report these newsletters as spam or abuse') . '</a></p>';
 echo '</div>';
 page_close($lang, false);

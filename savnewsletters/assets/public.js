@@ -155,6 +155,32 @@
         });
     }
 
+    // ---- report a group to the administrators (report.php): the shared moderation of SavOffice, report.add
+    var rep = root.querySelector('form[data-report]');
+    if (rep) {
+        rep.addEventListener('submit', function (ev) {
+            ev.preventDefault();
+            var f = rep.elements;
+            var say = function (text) {
+                var p = rep.querySelector('.pub-error');
+                p.textContent = text || '';
+                p.hidden = !text;
+            };
+            var email = f.email.value.trim();
+            if (!f.faith.checked) return say(rep.getAttribute('data-need-faith'));
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say(rep.getAttribute('data-bad-email'));
+            say('');
+            busy(rep, true);
+            var body = {kind: 'group', reason: f.reason.value, note: f.note.value.trim(), email: email};
+            body[rep.getAttribute('data-report') === 'token' ? 'token' : 'group'] = rep.getAttribute('data-report-id');
+            api('report.add', body).then(function (r) {
+                busy(rep, false);
+                if (r.ok) step('done');
+                else say(rep.getAttribute(r.error === 'rate_limited' ? 'data-rate' : 'data-error'));
+            });
+        });
+    }
+
     // ---- inside the widget: the parent page sizes the iframe to the content
     function resize() {
         if (!embedded || window.parent === window) return;

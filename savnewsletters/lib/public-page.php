@@ -44,7 +44,7 @@ function page_open(?array $g, string $lang, string $title, bool $embed, ?array $
     // the widget may ask for another look than the one saved (data-style on its div)
     $style = in_array($_GET['style'] ?? '', PAGE_STYLES, true) ? $_GET['style'] : $p['style'];
     $ink = on_color($accent);
-    $v = '?v=5';
+    $v = '?v=6';
     echo '<!doctype html><html lang="' . e($lang) . '" data-theme="' . e($theme) . '" data-style="' . e($style) . '"' . ($override ? ' data-preview="1"' : '') . ($embed ? ' data-embed="1"' : '') . '><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
         . '<title>' . e($title) . '</title><link rel="icon" href="icons/favicon.ico" sizes="32x32"><link rel="icon" href="icons/favicon.svg" type="image/svg+xml">'
@@ -76,7 +76,7 @@ function page_close(string $lang, bool $embed): void
     $P = pub_t($lang);
     echo '</div><a class="pub-powered" href="' . e(app_url()) . '" target="_blank" rel="noopener"><span>' . e($P['powered']) . '</span> '
         . '<img src="icons/favicon.svg" width="16" height="16" alt=""> <strong>SavNewsletters</strong></a>'
-        . '</main><script src="assets/public.js?v=5" defer></script></body></html>';
+        . '</main><script src="assets/public.js?v=6" defer></script></body></html>';
 }
 
 /** Texts the script needs (errors), in the page language. */

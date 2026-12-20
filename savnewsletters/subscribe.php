@@ -75,5 +75,7 @@ if ($confirm !== '') {
     echo '</form></section>';
     echo '<section data-step="sent" hidden><div class="pub-check pub-mail" aria-hidden="true"></div><p>' . e($P['check_email']) . '</p></section>';
 }
+// «Report» (DSA): report.php, a plain page (not inside the widget of other sites)
+if (!$embed && !$preview) echo '<p class="pub-note pub-report"><a class="pub-link" href="report.php?g=' . e(rawurlencode($g['slug'])) . '&lang=' . e($lang) . '">' . e($lang === 'it' ? 'Segnala questo gruppo' : 'Report this group') . '</a></p>';
 echo '</div>';
 page_close($lang, $embed);

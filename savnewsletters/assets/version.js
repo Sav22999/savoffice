@@ -1,7 +1,12 @@
 /** The version of SavNewsletters (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.27';
+export const VERSION = '1.2.28';
 
 export const CHANGES = [
+  {
+    v: '1.2.28', date: '2026-12-20', items: [
+      ['Report: the subscription page and the unsubscription page of a newsletter have a link to report the group to the administrators (spam, phishing, illegal content…); they review it in Admin and can suspend the group', 'Segnala: la pagina di iscrizione e quella di disiscrizione di una newsletter hanno un link per segnalare il gruppo agli amministratori (spam, phishing, contenuti illeciti…); lo esaminano in Admin e possono sospendere il gruppo'],
+    ],
+  },
   {
     v: '1.2.27', date: '2026-12-19', items: [
       ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

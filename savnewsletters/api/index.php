@@ -14,6 +14,9 @@
  * Images:       img.upload, img (public)
  * Public:       pub.subscribe, pub.confirm, pub.unsubscribe, pub.unsubRequest (subscription pages and widget)
  * Master admin: master.overview, master.group, master.status, master.preview (asked by SavOffice Admin, ../admin/settings/)
+ * Reports:      report.add {kind: 'group', group | token} (anyone: report.php, from the subscription page or from a newsletter),
+ *               master.reports, master.report, master.suspend: the shared moderation of SavOffice (mod_route() of
+ *               ../../identity/moderation.php); suspending a group is the status «disabled» of master.status
  *
  * Every POST of a signed-in user needs the X-CSRF-Token header (given at sign-in). Roles: see lib/groups.php.
  */
@@ -246,6 +249,28 @@ identity_setup([
     'writer' => fn() => writer(),
 ]);
 identity_route($r);
+
+// Reports of a group (report.php, anyone) and their review by the masters: the same routes in every app; a suspension is the
+// status of the group SavNewsletters already has (disabled: nothing can be changed or sent, its pages say not found)
+require_once dirname(__DIR__, 2) . '/identity/moderation.php';
+mod_setup('savnewsletters', '');
+mod_route($r, [
+    'kinds' => ['group'],
+    'find' => function (array $b, ?array $u): ?array {
+        $tok = preg_replace('/[^a-f0-9]/', '', (string)($b['token'] ?? ''));
+        $sub = $tok !== '' ? subscriber_by_token($tok) : null;
+        $g = $sub ? group_row((int)$sub['group_id']) : group_by_slug(s($b, 'group', 40));
+        return $g ? ['kind' => 'group', 'id' => (int)$g['id'], 'token' => null, 'owner_id' => (int)$g['owner_id']] : null;
+    },
+    'describe' => fn(array $x): ?array => ($g = group_row((int)$x['content_id'])) ? ['title' => $g['name'], 'look' => '/savnewsletters/subscribe.php?g=' . rawurlencode($g['slug'])] : null,
+    'owner' => fn(string $k, int $id): ?int => ($g = group_row($id)) ? (int)$g['owner_id'] : null,
+    'suspended' => fn(string $k, int $id): bool => ($g = group_row($id)) !== null && $g['status'] !== 'active',
+    'suspend' => function (array $a, string $k, int $id, bool $on, string $note): void {
+        db()->prepare('UPDATE ' . t('groups') . ' SET status = ?, updated_at = ? WHERE id = ?')->execute([$on ? 'disabled' : 'active', now_utc(), $id]);
+        $g = group_row($id);
+        admin_log('savnewsletters', $a, $on ? 'group_suspend' : 'group_active', $g ? $g['name'] . ' (' . $g['slug'] . ')' : '#' . $id, $note);
+    },
+]);
 
 switch ($r) {
 
@@ -1052,7 +1077,7 @@ switch ($r) {
             'subscribers' => (int)db()->query('SELECT COUNT(*) FROM ' . t('subscribers') . " WHERE status = 'active'")->fetchColumn(),
             'sent' => (int)db()->query('SELECT COALESCE(SUM(sent_count),0) FROM ' . t('newsletters'))->fetchColumn(),
         ];
-        send_json(['ok' => true, 'totals' => $totals, 'groups' => array_map(fn($g) => [
+        send_json(['ok' => true, 'totals' => $totals, 'reports' => mod_open_count(), 'groups' => array_map(fn($g) => [
             'id' => (int)$g['id'], 'slug' => $g['slug'], 'name' => $g['name'], 'status' => $g['status'], 'fromEmail' => $g['from_email'], 'sendingReady' => (bool)$g['has_smtp'],
             'owner' => $g['owner'], 'ownerEmail' => $g['owner_email'], 'members' => (int)$g['members'], 'subscribers' => (int)$g['subscribers'], 'sent' => (int)$g['sent'],
             'upcoming' => (int)$g['upcoming'], 'createdAt' => iso($g['created_at']), 'langs' => json_decode($g['langs'], true), 'timezone' => $g['timezone']], $groups)]);
