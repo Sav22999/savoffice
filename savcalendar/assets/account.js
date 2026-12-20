@@ -119,7 +119,7 @@ function forgot() {
 // ------------------------------------------------------------------ first page
 
 const wd = (i, o = 'short') => new Intl.DateTimeFormat((getLang() === 'it' ? 'it-IT' : 'en-GB'), { weekday: o, timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i)));
-const C = { red: '#c93a2f', coral: '#e0532f', amber: '#c27a06', green: '#0f8a63', blue: '#1f56d1', violet: '#6a2cf0' };
+const C = { red: '#c93a2f', coral: '#c4461c', amber: '#a16207', green: '#0e7b58', blue: '#1f56d1', violet: '#6a2cf0' };
 /** Small pages of calendars for the fan of the first page: drawn, not real, the same in both themes. */
 function pages() {
   const bar = (title) => h('div.lp-bar', h('i.lp-dot'), h('b', title));

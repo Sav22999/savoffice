@@ -19,7 +19,7 @@ import { driveCals, readCalendarFile, saveCsv, saveIcs, saveSavcal } from './fil
 import { firstDay } from './week.js';
 import { invitation, shareDialog } from './people.js';
 
-const CAL_COLORS = ['#c93a2f', '#e0532f', '#c27a06', '#0f8a63', '#0b8494', '#1f56d1', '#6a2cf0', '#c2307a', '#4a5875', '#7a5c3e'];
+const CAL_COLORS = ['#c93a2f', '#c4461c', '#a16207', '#0e7b58', '#0b7685', '#1f56d1', '#6a2cf0', '#c2307a', '#4a5875', '#7a5c3e'];
 const webcal = (u) => u.replace(/^https?:\/\//, 'webcal://');
 const setCal = (c) => { const i = S.calendars.findIndex((x) => x.id === c.id); if (i >= 0) S.calendars[i] = c; else S.calendars.push(c); };
 

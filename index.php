@@ -168,7 +168,7 @@ $appLd = function (string $s) use ($projects, $lang, $site, $person, $files): ar
         'operatingSystem' => 'Web', 'inLanguage' => $P['langs'], 'isAccessibleForFree' => true, 'image' => is_file(__DIR__ . "/assets/projects/$s.png") ? "$site/assets/projects/$s.png" : "$site/$s/icons/favicon.svg",
         'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'], 'author' => $person, 'sameAs' => ['https://github.com/Sav22999/savoffice/tree/main/' . $P['source']],
         'mainEntityOfPage' => "$site/apps/$s/?lang=$lang"];
-    if (!empty($files[$s])) $x['fileFormat'] = $files[$s];
+    if ($ff = array_values(array_filter($files[$s] ?? [], fn($f) => $f !== 'Ogni file'))) $x['fileFormat'] = $ff; // the formats, not «any file»
     if (($d = (int)($P['desk'] ?? 0)) > 0) $x['screenshot'] = array_map(fn($j) => "$site/assets/projects/$s/d$j.jpg", range(1, $d));
     return $x;
 };
@@ -772,7 +772,7 @@ $graph = $legal !== ''
         $grouped = array_merge($main, [$drive], ...array_map(fn($g) => $g[4], array_values($groups)));
         foreach (array_keys($apps) as $s) if (!in_array($s, $grouped, true)) $groups['make'][4][] = $s;
         $keep = $q !== '' ? '?lang=' . $lang : '';
-        $fmt = fn(string $f): string => '<li><sav-tag size="sm"' . (str_starts_with($f, '.sav') ? ' variant="primary"' : '') . '>' . $h($f) . '</sav-tag></li>';
+        $fmt = fn(string $f): string => '<li><sav-tag size="sm"' . (str_starts_with($f, '.sav') ? ' variant="primary"' : '') . '>' . $h($f === 'Ogni file' ? $L('Ogni file', 'Any file') : $f) . '</sav-tag></li>';
         ?>
         <section class="block" id="apps" aria-labelledby="apps-h">
             <div class="head">

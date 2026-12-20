@@ -100,7 +100,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .tear b { display: block; background: var(--c); color: #fff; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; padding: .18rem 0; } .tear span { display: block; font-size: 1.45rem; font-weight: 700; padding: .1rem 0 .25rem; letter-spacing: -.03em; }
 .tstat { position: relative; z-index: 1; flex: 1; min-width: 0; display: grid; gap: .1rem; } .tstat strong { font-size: 1.5rem; letter-spacing: -.03em; line-height: 1.1; } .tstat small { color: var(--sav-color-text-muted); } .tstat sav-progress-bar { margin-top: .35rem; }
 .ckind { position: absolute; z-index: 1; right: .7rem; bottom: .55rem; color: var(--c); font-size: 1.1rem; opacity: .8; }
-.cthumb.guest { flex-direction: column; justify-content: center; gap: .4rem; color: var(--c); font-weight: 600; } .cthumb.guest sav-icon { font-size: 1.8rem; }
+.cthumb.guest { flex-direction: column; justify-content: center; gap: .4rem; color: color-mix(in oklab, var(--c) 50%, var(--sav-color-text)); font-weight: 600; } .cthumb.guest sav-icon { font-size: 1.8rem; }
 .cbadges { position: absolute; left: .6rem; top: .6rem; z-index: 2; display: flex; gap: .3rem; flex-wrap: wrap; }
 .card { position: relative; } .card.away { opacity: .7; }
 .rows .card::part(body) { display: grid; grid-template-columns: 11rem minmax(0, 1fr); align-items: center; } .rows .cthumb { aspect-ratio: auto; height: 4.6rem; border-radius: 15px 0 0 15px; padding: 0 .7rem; gap: .6rem; } .rows .tear { width: 2.9rem; } .rows .tear span { font-size: 1.1rem; } .rows .tstat strong { font-size: 1.05rem; } .rows .tstat small, .rows .ckind { display: none; } .rows .cbadges { position: static; grid-column: 2; grid-row: 1; justify-self: end; padding-right: 3rem; }
@@ -193,6 +193,13 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .chip .dot, .arow .dot, .srow .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--c); flex: none; }
 .chip b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sav-color-text-muted); flex: none; } .chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .chip.full { background: var(--c); color: #fff; font-weight: 550; } .chip.full:hover { background: color-mix(in oklab, var(--c) 86%, #000); } .chip.full .lk { opacity: .9; }
+/* white text on the colour of an event or a calendar: any colour (imported, chosen by hand, the older lighter ones of the
+   palette) is darkened just enough to keep 4.5:1; the darker ones stay as they are */
+@supports (color: oklch(from red l c h)) {
+    .tear b, .chip.full { background: oklch(from var(--c) min(l, 0.52) min(c, 0.2) h); }
+    .chip.full:hover { background: oklch(from var(--c) min(l, 0.46) min(c, 0.2) h); }
+    .ccheck { --sav-color-primary: oklch(from var(--c) min(l, 0.52) min(c, 0.2) h); }
+}
 .chip.tent, .blk.tent, .arow.tent { background-image: repeating-linear-gradient(-45deg, transparent 0 5px, color-mix(in oklab, var(--c) 18%, transparent) 5px 10px); }
 .chip.full.tent { background-color: color-mix(in oklab, var(--c) 22%, var(--sav-color-surface)); color: var(--sav-color-text); box-shadow: inset 0 0 0 1px var(--c); }
 .chip.cont-l { border-top-left-radius: 0; border-bottom-left-radius: 0; } .chip.cont-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }

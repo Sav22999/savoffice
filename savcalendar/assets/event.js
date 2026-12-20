@@ -12,7 +12,7 @@ import { prefs } from './account.js';
 import { addDays, clock, dayKey, keyParts, longDay, parts, zoned, ZONES, dayLabel, weekday } from './time.js';
 import { describe, parseRule, ruleText, DAYS } from './rrule.js';
 
-const CAL_COLORS = ['#c93a2f', '#e0532f', '#c27a06', '#0f8a63', '#0b8494', '#1f56d1', '#6a2cf0', '#c2307a', '#4a5875', '#7a5c3e'];
+const CAL_COLORS = ['#c93a2f', '#c4461c', '#a16207', '#0e7b58', '#0b7685', '#1f56d1', '#6a2cf0', '#c2307a', '#4a5875', '#7a5c3e'];
 const iso = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
 const own = () => S.calendars.filter(canWrite);
 const pad = (n) => String(n).padStart(2, '0');

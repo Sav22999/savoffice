@@ -123,7 +123,7 @@ $body = '<div class="card">'
     . ($e['descr'] !== null && trim((string)$e['descr']) !== '' ? '<p class="descr">' . e(mb_substr((string)$e['descr'], 0, 4000)) . '</p>' : '')
     . '<form method="post" action="' . e(app_url() . 'invite/' . $token) . '">'
     . '<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;font-size:1.05rem">' . e($T['going']) . '</legend>'
-    . '<div class="answers">' . $radio('yes', 'accepted', '#0f8a63') . $radio('maybe', 'tentative', '#c27a06') . $radio('no', 'declined', '#4a5875') . '</div></fieldset>'
+    . '<div class="answers">' . $radio('yes', 'accepted', '#0e7b58') . $radio('maybe', 'tentative', '#a16207') . $radio('no', 'declined', '#4a5875') . '</div></fieldset>'
     . '<label class="note" for="note">' . e($T['note']) . '</label><textarea id="note" name="note" maxlength="500">' . e($g['comment']) . '</textarea>'
     . '<button class="send" type="submit">' . e($T['send']) . '</button></form></div>'
     . '<div class="foot"><a href="' . e(app_url() . 'invite/' . $token . '.ics') . '">' . e($T['add']) . '</a><a href="' . e(app_url()) . '">' . e($T['made']) . '</a></div>';

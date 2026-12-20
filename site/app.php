@@ -102,7 +102,7 @@ $next = $order[($i + 1) % count($order)];
                 <div><dt>Account</dt><dd><?= $h($strings['account'][$P['account']]) ?></dd></div>
                 <div><dt>Offline</dt><dd><?= $h($P['offline'] ? $strings['yes_offline'] : $strings['no_offline']) ?></dd></div>
                 <div><dt><?= $L('Lingue', 'Languages') ?></dt><dd><?= $h(ucfirst(implode(', ', array_map(fn($l) => $strings['lang_names'][$l], $P['langs'])))) ?></dd></div>
-                <div><dt><?= $L('File', 'Files') ?></dt><dd><div class="fmt"><?php foreach ($files[$app] as $f): ?><sav-tag size="sm"<?= str_starts_with($f, '.sav') ? ' variant="primary"' : '' ?>><?= $h($f) ?></sav-tag><?php endforeach; ?></div></dd></div>
+                <div><dt><?= $L('File', 'Files') ?></dt><dd><div class="fmt"><?php foreach ($files[$app] as $f): ?><sav-tag size="sm"<?= str_starts_with($f, '.sav') ? ' variant="primary"' : '' ?>><?= $h($f === 'Ogni file' ? $L('Ogni file', 'Any file') : $f) ?></sav-tag><?php endforeach; ?></div></dd></div>
                 <div><dt>Privacy</dt><dd><a href="<?= $h($open . $P['privacy']) ?>"><?= $L('Informativa dell’app', 'Privacy notice of the app') ?></a></dd></div>
                 <div><dt><?= $L('Servizi', 'Services') ?></dt><dd><a href="https://www.savoffice.eu/status/?lang=<?= $lang ?>#<?= $app ?>"><?= $L('Vedi lo stato', 'See the status') ?></a></dd></div>
                 <div><dt><?= $L('Codice', 'Code') ?></dt><dd><?php if ($src): ?><a href="<?= $h($src) ?>">Open source</a><?php else: ?>Open source<?php endif; ?></dd></div>

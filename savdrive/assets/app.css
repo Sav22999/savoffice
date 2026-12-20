@@ -129,6 +129,13 @@ sav-menu-item.over, sav-breadcrumb-item.over { outline: 2px dashed var(--sav-col
 .dthumb { position: relative; aspect-ratio: 4 / 3; margin: 0; border-radius: 15px 15px 0 0; background: var(--thumb); display: grid; place-items: center; overflow: hidden; }
 .dinfo { display: flex; align-items: center; gap: .4rem; padding: .7rem .4rem .7rem .9rem; } /* the cover to the edges of the card, the foot as in SavDocuments */
 .tic { display: grid; place-items: center; color: var(--fc); font-size: 1.35rem; position: relative; } .tic.big, .dthumb .tic { font-size: 2.6rem; } .tic em { position: absolute; bottom: -.15rem; right: -1.1rem; font: 700 .58rem/1 var(--sav-font); text-transform: uppercase; color: #fff; background: var(--fc); padding: .18rem .32rem; border-radius: 5px; letter-spacing: .02em; }
+/* the colour of a kind of file or of a folder: the label of the extension keeps 4.5:1 under its white letters, and in the dark
+   theme the icons are lightened just enough to stand out on the dark cards (any colour, the ones chosen by hand too) */
+@supports (color: oklch(from red l c h)) {
+    .tic em { background: oklch(from var(--fc) min(l, 0.52) min(c, 0.2) h); }
+    .sav-theme-dark :is(.tic, .fic, .hfi, .mfi, .fstack .ftile) { color: oklch(from var(--fc) max(l, 0.72) c h); }
+    @media (prefers-color-scheme: dark) { .sav-theme-auto :is(.tic, .fic, .hfi, .mfi, .fstack .ftile) { color: oklch(from var(--fc) max(l, 0.72) c h); } }
+}
 .tic.img { position: absolute; inset: 0; } .tic.img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* a video: its cover, with the mark that it plays (the video itself loads only in the preview) */
 .tic.vcov .vplay { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; display: grid; place-items: center; background: rgb(0 0 0 / .55); color: #fff; pointer-events: none; }

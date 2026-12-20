@@ -9,9 +9,9 @@
 
 declare(strict_types=1);
 
-const CAL_COLORS = ['#c93a2f', '#e0532f', '#c27a06', '#0f8a63', '#0b8494', '#1f56d1', '#6a2cf0', '#c2307a', '#4a5875', '#7a5c3e'];
+const CAL_COLORS = ['#c93a2f', '#c4461c', '#a16207', '#0e7b58', '#0b7685', '#1f56d1', '#6a2cf0', '#c2307a', '#4a5875', '#7a5c3e'];
 const SUB_REFRESH_MINUTES = 180;       // a subscription is read again after this long (when somebody looks at it)
-const SCH_COLORS = ['blue' => '#1f56d1', 'violet' => '#6a2cf0', 'green' => '#0f8a63', 'coral' => '#e0532f', 'amber' => '#c27a06', 'pink' => '#c2307a', 'teal' => '#0b8494', 'slate' => '#4a5875'];
+const SCH_COLORS = ['blue' => '#1f56d1', 'violet' => '#6a2cf0', 'green' => '#0e7b58', 'coral' => '#c4461c', 'amber' => '#a16207', 'pink' => '#c2307a', 'teal' => '#0b7685', 'slate' => '#4a5875'];
 
 function new_code(string $table, string $col): string
 {

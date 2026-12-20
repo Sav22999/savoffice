@@ -316,7 +316,7 @@ function invite_mail(array $cal, array $owner, array $rows, array $guests, strin
     } else {
         $btn = fn(string $a, string $label, string $color) => '<td style="padding:0 8px 8px 0">' . mail_button($page . '?a=' . $a, $label, $color) . '</td>';
         $blocks[] = '<p style="margin:0 0 10px;font-weight:700">' . e($T['going']) . '</p><table role="presentation" cellpadding="0" cellspacing="0"><tr>'
-            . $btn('yes', $T['yes'], '#0f8a63') . $btn('maybe', $T['maybe'], '#c27a06') . $btn('no', $T['no'], '#4a5875') . '</tr></table>'
+            . $btn('yes', $T['yes'], '#0e7b58') . $btn('maybe', $T['maybe'], '#a16207') . $btn('no', $T['no'], '#4a5875') . '</tr></table>'
             . '<p style="margin:8px 0 0;font-size:13px"><a href="' . e($page) . '" style="color:#C93A2F">' . e($T['answer_page']) . '</a></p>';
         $text[] = '';
         $text[] = $T['going'] . ' ' . $page;
