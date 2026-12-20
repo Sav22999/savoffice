@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.32';
+export const VERSION = '1.0.33';
 
 export const CHANGES = [
+  {
+    v: '1.0.33', date: '2026-12-20', items: [
+      ['The time of the uploads in the same words as the menu bar of SavOffice for Mac: «Going for 3 min · about 2 min left»', 'Il tempo dei caricamenti con le stesse parole della barra dei menu di SavOffice per Mac: «In corso da 3 min · ancora circa 2 min»'],
+    ],
+  },
   {
     v: '1.0.32', date: '2026-12-20', items: [
       ['A PDF of SavDrive shows .PDF after its name: pressed, it says it stays a PDF and what only a .savpdf keeps, and can convert it; a .savpdf opened from SavDrive now saves your changes back into it, and renaming keeps it a .savpdf', 'Un PDF di SavDrive mostra .PDF dopo il nome: premuto, spiega che resta un PDF e cosa tiene solo un .savpdf, e può convertirlo; un .savpdf aperto da SavDrive ora riceve le modifiche, e rinominandolo resta un .savpdf'],

@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.19';
+export const VERSION = '1.3.20';
 export const CHANGES = [
+  {
+    v: '1.3.20', date: '2026-12-20', items: [
+      ['The time of the uploads in the same words as the menu bar of SavOffice for Mac: «Going for 3 min · about 2 min left»', 'Il tempo dei caricamenti con le stesse parole della barra dei menu di SavOffice per Mac: «In corso da 3 min · ancora circa 2 min»'],
+    ],
+  },
   {
     v: '1.3.19', date: '2026-12-19', items: [
       ['The viewer opens without a focus ring on the close button; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Il visore si apre senza riquadro di focus sulla X; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

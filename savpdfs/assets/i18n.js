@@ -6,7 +6,7 @@ const T = {
   // the uploads into SavDrive (upload.js, ../../assets/savoffice/uppanel.js and upask.js: the same words as SavDrive)
   collapse: ['Collapse', 'Riduci'], expand: ['Expand', 'Espandi'], cancel_all: ['Cancel all', 'Annulla tutto'], cancelled: ['Cancelled', 'Annullato'],
   uploading: ['Uploading {n}…', 'Caricamento di {n}…'], uploaded: ['{n} uploaded', '{n} caricati'],
-  up_elapsed: ['{t} elapsed', '{t} trascorsi'], up_left: ['about {t} left', 'circa {t} alla fine'], up_left_wait: ['working out the time left…', 'calcolo del tempo rimanente…'],
+  up_elapsed: ['Going for {t}', 'In corso da {t}'], up_left: ['about {t} left', 'ancora circa {t}'], up_left_wait: ['working out the time left…', 'stima del tempo rimasto…'],
   up_preparing: ['Getting the upload ready…', 'Preparazione del caricamento…'],
   up_look: ['Looking at what is already in SavDrive', 'Controllo di ciò che c’è già in SavDrive'], up_look_t: ['{n} PDFs to upload', '{n} PDF da caricare'], up_look_ask: ['Some are already there: waiting for your choice', 'Alcuni sono già presenti: in attesa della tua scelta'],
   up_folder_making: ['Creating the folder…', 'Creazione della cartella…'], up_folder_made: ['Folder created', 'Cartella creata'],

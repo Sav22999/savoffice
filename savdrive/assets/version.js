@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.65';
+export const VERSION = '1.2.66';
 
 export const CHANGES = [
+  {
+    v: '1.2.66', date: '2026-12-20', items: [
+      ['The time of the uploads in the same words as the menu bar of SavOffice for Mac: «Going for 3 min · about 2 min left»', 'Il tempo dei caricamenti con le stesse parole della barra dei menu di SavOffice per Mac: «In corso da 3 min · ancora circa 2 min»'],
+    ],
+  },
   {
     v: '1.2.65', date: '2026-12-20', items: [
       ['Vault in SavOffice for Mac: Touch ID turned on in one app now works in the others too, after typing the PIN once in each (it used to say It did not work)', "Vault in SavOffice per Mac: Touch ID attivato in un'app ora funziona anche nelle altre, dopo aver scritto il PIN una volta in ciascuna (prima diceva Non ha funzionato)"],
