@@ -19,6 +19,7 @@ import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
 import { pollDialog, pollView, closePoll } from './polls.js';
 import { locDialog, locName, locView } from './location.js';
 import { inviteView } from './suite.js';
+import { cardView, cardText, cardDialog } from './cards.js';
 import { draw as drawFormat, hasMarks, MARKS } from './format.js';
 import { canRecordVideo, isVidMsg, MAX_VIDEO_MSG, openCamera, recordVideo, ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, kindOf, KINDS, splitKind, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
@@ -131,7 +132,7 @@ const preview = (m) => {
   if (m.del) return t('msg_deleted');
   if (m.t === 'sys') return sysText(m);
   if (m.t === 'file' && (isVoice(m.file) || isVidMsg(m.file))) return fileLabel(m.file);
-  if (m.t === 'poll' || m.t === 'loc' || m.t === 'inv' || m.t === 'file') return (m.t === 'file' && !m.spoiler && hideSpoilers(m.text)) || labelOf(m);
+  if (m.t === 'poll' || m.t === 'loc' || m.t === 'inv' || m.t === 'card' || m.t === 'file') return (m.t === 'file' && !m.spoiler && hideSpoilers(m.text)) || labelOf(m);
   return hideSpoilers(m.text);
 };
 /** An icon of the kind of message, before its words (a small SVG of the app). */
@@ -706,6 +707,7 @@ async function convView(pane, c, o = {}) {
       if (m.t === 'poll' && m.poll) b.append(pollView(c, m));
       if (m.t === 'loc' && m.loc) b.append(locView(m));
       if (m.t === 'inv' && m.inv) b.append(inviteView(m));
+      if (m.t === 'card' && m.card) b.append(cardView(m));
       if (m.text) {
         const big = pref('bigEmoji') && !m.file && onlyEmoji(m.text);
         b.append(h('div.btext' + (big ? '.bigemoji' : ''), richText(m.text)));
@@ -1005,7 +1007,8 @@ async function convView(pane, c, o = {}) {
     if (c.left) return;
     const { suiteDialog } = await import('./suite.js');
     const people = others(c).filter((id) => !contact(id)?.blocked).map((id) => ({ id, label: (nameOf(id) || id) + ' · SavChats' }));
-    suiteDialog({ people, sendFiles, send: async ({ app, title, role, urls }) => { await sendMsg(c, { t: 'inv', inv: { app, title, role, n: Object.keys(urls).length }, invUrls: urls, text: '' }); } });
+    suiteDialog({ people, sendFiles, send: async ({ app, title, role, urls }) => { await sendMsg(c, { t: 'inv', inv: { app, title, role, n: Object.keys(urls).length }, invUrls: urls, text: '' }); },
+      card: (kind, drive) => cardDialog(kind, { drive, send: async (card) => { await sendMsg(c, { t: 'card', card, text: cardText(card) }); } }) });
   }
   /** SavPhotos (the same account, the window «Insert media» of the suite on its tab): what is chosen is sent as from the device. */
   async function fromPhotos() {

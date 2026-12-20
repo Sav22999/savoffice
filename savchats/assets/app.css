@@ -553,3 +553,13 @@ video.vimg { width: 100%; background: #000; }
 .kicon { font-size: .95em; vertical-align: -.14em; margin-inline-end: .28em; opacity: .85; flex: none; }
 /* a spoiler of mine opened by the others: a small open eye by the time */
 .spseen { display: inline-flex; opacity: .85; } .spseen sav-icon { font-size: .8rem; }
+/* a card: a contact, an event, an invitation (cards.js) */
+.xcard { display: grid; gap: .5rem; min-width: min(17rem, 70vw); margin-bottom: .2rem; }
+.xhead { display: flex; gap: .6rem; align-items: center; } .xhead .grow { display: grid; min-width: 0; } .xhead b { overflow-wrap: anywhere; }
+.xav { flex: none; width: 2.3rem; height: 2.3rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .9rem; background: color-mix(in oklab, currentColor 14%, transparent); }
+.xav.xic sav-icon { font-size: 1.15rem; }
+.xrows { display: grid; gap: .25rem; } .xrow { display: flex; gap: .45rem; align-items: center; color: inherit; text-decoration: none; min-width: 0; } .xrow span { overflow-wrap: anywhere; }
+a.xrow:hover span, a.xrow:focus-visible span { text-decoration: underline; } .xrow sav-icon { flex: none; opacity: .75; }
+.xdesc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+.xcard sav-button { justify-self: start; }
+

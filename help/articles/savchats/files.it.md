@@ -20,7 +20,8 @@ In una chat:
 
 Con [[icon:plus|Allega]] › **Da un’app di SavOffice** scegli l’app, poi:
 
-- **Una copia del file**: scegli in SavDrive uno o più file di quell’app (un documento, un foglio di calcolo, un diagramma, uno spartito, un PDF…). Partono come gli altri file: ciò che gli altri cambiano nella loro copia resta loro. Vale per tutte le app.
+- **Una copia del file**: compaiono solo i tuoi documenti di quell’app (con la ricerca); scegline fino a 10 e premi **Invia**. L’app stessa prepara il file di ognuno, com’è adesso, come farebbe **Scarica**; partono come gli altri file e ciò che gli altri cambiano nella loro copia resta loro. Con **Scegli in SavDrive** prendi invece i file di quel tipo che hai in SavDrive (per esempio un .docx caricato a mano).
+- **Un contatto** (SavContacts), **un evento** (SavCalendar) o **un invito** (SavInvites): scegli quale e parte come una scheda. Chi la riceve vede nome, numeri ed email, oppure data, ora e luogo, e con **Aggiungi ai contatti** o **Aggiungi al calendario** lo mette nel suo account; un invito si apre con **Apri l’invito**.
 - **Link per partecipare** (SavDocuments, SavSpreadsheets, SavPresentations e SavBooks): scegli uno dei tuoi documenti, cosa possono fare (**modificare**, **commentare** o **vedere**) e per quanto vale il link (1, 7 o 30 giorni), poi **Invia i link**. Ognuno nella chat riceve **il suo** link, che vale una volta sola e con il suo account: preme **Partecipa** e lavora sullo stesso documento. Chi è entrato, e il suo accesso da cambiare o togliere, li vedi nella condivisione del documento.
 
 Se hai scritto qualcosa nel riquadro e invii un solo file, il testo parte con il file come didascalia.

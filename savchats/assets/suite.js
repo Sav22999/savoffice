@@ -26,11 +26,12 @@ export const APPS = [
   { app: 'savnotes', name: 'SavNotes', ext: ['savnot'] },
   { app: 'savscores', name: 'SavScores', ext: ['savsco', 'musicxml', 'mxl'] },
   { app: 'savtasks', name: 'SavTasks', ext: ['savtas'] },
-  { app: 'savcalendar', name: 'SavCalendar', ext: ['savcal', 'ics'], drive: true },
+  { app: 'savcalendar', name: 'SavCalendar', ext: ['savcal', 'ics'], card: 'event' },
   { app: 'savforms', name: 'SavForms', ext: ['savfor'] },
   { app: 'savsplits', name: 'SavSplits', ext: ['savspl'] },
   { app: 'savschedules', name: 'SavSchedules', ext: ['savsch'] },
-  { app: 'savcontacts', name: 'SavContacts', ext: ['savcon', 'vcf'], drive: true },
+  { app: 'savcontacts', name: 'SavContacts', ext: ['savcon', 'vcf'], card: 'contact' },
+  { app: 'savinvites', name: 'SavInvites', ext: [], card: 'invite' },
 ];
 export const appOf = (id) => APPS.find((a) => a.app === id) || null;
 export const appLogo = (id, size = 28) => h('img.applogo', { src: `../${id}/icons/favicon.svg`, alt: '', width: size, height: size, draggable: false });
@@ -120,12 +121,12 @@ export const okUrl = (app, url) => !!cleanUrl(app, url);
  * The window: the apps; then, for one that shares by link, Link to take part or A copy; a copy is chosen in SavDrive
  * (sendFiles), a link goes as a message (send). people: [{id, label}] the others in the chat.
  */
-export function suiteDialog({ people, sendFiles, send }) {
+export function suiteDialog({ people, sendFiles, send, card }) {
   const body = h('div.suitepick');
   const d = dialog({ title: t('suite_title'), width: '34rem', body, actions: [{ label: t('cancel') }] });
   const close = () => d.hide();
   const grid = () => {
-    body.replaceChildren(h('p.muted.small', t('suite_intro')), h('div.suiteapps', APPS.map((a) => h('button.suiteapp', { type: 'button', onclick: () => chose(a) }, appLogo(a.app, 30), h('span.suitename', h('b', a.name), h('small.muted', t(a.link ? 'suite_link_too' : 'suite_copy_only')))))));
+    body.replaceChildren(h('p.muted.small', t('suite_intro')), h('div.suiteapps', APPS.map((a) => h('button.suiteapp', { type: 'button', onclick: () => chose(a) }, appLogo(a.app, 30), h('span.suitename', h('b', a.name), h('small.muted', t(a.card ? 'suite_card_' + a.card : a.link ? 'suite_link_too' : 'suite_copy_only')))))));
   };
   const head = (a) => h('div.suitehead', appLogo(a.app, 30), h('b', a.name));
   const backTo = (fn) => btn(t('back'), { size: 'sm', icon: 'arrow-left', appearance: 'ghost', variant: 'neutral', onclick: fn });
@@ -183,6 +184,8 @@ export function suiteDialog({ people, sendFiles, send }) {
       h('div.prow.wrap', backTo(back), driveBtn(a), h('span.spacer'), go));
   };
   const chose = (a) => {
+    // a contact, an event, an invitation: a card (cards.js), or files of SavDrive (.vcf, .ics)
+    if (a.card && card) { close(); return card(a.card, a.ext.length ? () => fromDrive(a) : null); }
     if (!a.link) return copy(a);
     body.replaceChildren(
       h('div.suitehead', appLogo(a.app, 30), h('b', a.name)),

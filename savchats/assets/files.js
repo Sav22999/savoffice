@@ -36,13 +36,14 @@ export const fileLabel = (f) => (!f ? '' : isVoice(f) ? t('voice_msg') + (f.dur 
 /** The words for several photos and videos sent together. */
 export const albumText = (list) => t(list.every(isImage) ? 'album_photos' : list.every(isVideo) ? 'album_videos' : 'album_media', { n: list.length });
 /** The words for the file(s) of a message, in a quote or a preview. */
-export const labelOf = (m) => (m?.t === 'loc' ? m.loc?.name || t('loc_shared') : m?.t === 'poll' ? m.poll?.q || t('poll') : m?.t === 'inv' ? m.inv?.title || '' : m?.spoiler ? t('spoiler_media') : m?.album?.length > 1 ? albumText(m.album) : fileLabel(m?.file));
+export const labelOf = (m) => (m?.t === 'loc' ? m.loc?.name || t('loc_shared') : m?.t === 'poll' ? m.poll?.q || t('poll') : m?.t === 'inv' ? m.inv?.title || '' : m?.t === 'card' ? (m.card?.k === 'contact' ? m.card.name : m.card?.title) || '' : m?.spoiler ? t('spoiler_media') : m?.album?.length > 1 ? albumText(m.album) : fileLabel(m?.file));
 /** The icon of what a message holds, before its words in a preview or a quote (an SVG of the app, not an emoji); null for words. */
 export function kindOf(m) {
   if (!m || m.del) return null;
   if (m.t === 'poll') return 'vote';
   if (m.t === 'loc') return 'map-pin';
   if (m.t === 'inv') return 'link';
+  if (m.t === 'card') return m.card?.k === 'contact' ? 'user-round' : m.card?.k === 'event' ? 'calendar' : 'mail-open';
   if (m.t !== 'file' || !m.file) return null;
   if (m.spoiler) return 'eye-off';
   if (isVoice(m.file)) return 'mic';
@@ -50,7 +51,7 @@ export function kindOf(m) {
   if (m.album?.length > 1) return 'images';
   return isImage(m.file) ? 'image' : isVideo(m.file) ? 'film' : isAudio(m.file) ? 'music' : 'paperclip';
 }
-export const KINDS = ['vote', 'map-pin', 'link', 'eye-off', 'mic', 'video', 'images', 'image', 'film', 'music', 'paperclip'];
+export const KINDS = ['user-round', 'calendar', 'mail-open', 'vote', 'map-pin', 'link', 'eye-off', 'mic', 'video', 'images', 'image', 'film', 'music', 'paperclip'];
 /** A quote written before 1.9, with an emoji in front: its icon and the words after it. */
 const OLD = { '📊': 'vote', '📍': 'map-pin', '🔗': 'link', '🙈': 'eye-off', '🎤': 'mic', '📹': 'video', '📷': 'image', '🎬': 'film', '🎵': 'music', '📎': 'paperclip' };
 export function splitKind(text) {
@@ -62,6 +63,7 @@ export function wordsOf(m) {
   if (m.t === 'poll') return t('poll') + ': ' + (m.poll?.q || '');
   if (m.t === 'loc') return t('loc_menu') + ': ' + (m.loc?.name || t('loc_shared'));
   if (m.t === 'inv') return m.inv?.title || '';
+  if (m.t === 'card') return t(m.card?.k === 'contact' ? 'card_contact' : m.card?.k === 'event' ? 'card_event' : 'card_invite') + ': ' + labelOf(m);
   if (m.t === 'file') return m.spoiler ? t('spoiler_media') : isVoice(m.file) || isVidMsg(m.file) ? fileLabel(m.file) : String(m.text || '').trim() ? null : labelOf(m);
   return null; // the words of the message
 }

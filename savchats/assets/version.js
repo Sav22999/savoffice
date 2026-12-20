@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.9.0';
+export const VERSION = '1.10.0';
 
 export const CHANGES = [
+  {
+    v: '1.10.0', date: '2026-12-20', items: [
+      ['Send a contact of SavContacts, an event of SavCalendar or an invitation of SavInvites as a card (From a SavOffice app)', 'Invia un contatto di SavContacts, un evento di SavCalendar o un invito di SavInvites come scheda (Da un’app di SavOffice)'],
+      ['A card received: Add to contacts, Add to calendar, Open the invitation', 'Una scheda ricevuta: Aggiungi ai contatti, Aggiungi al calendario, Apri l’invito'],
+      ['HEIC and TIFF photos from SavPhotos and SavDrive open again (the page did not allow their converter)', 'Le foto HEIC e TIFF da SavPhotos e SavDrive si aprono di nuovo (la pagina non permetteva il loro convertitore)'],
+    ],
+  },
   {
     v: '1.9.0', date: '2026-12-20', items: [
       ['Spoiler opened: when the others press a spoiler of yours (words or a photo), a small open eye shows by the time, and Message info says when; same rules as Read', 'Spoiler aperto: quando gli altri premono un tuo spoiler (parole o foto), accanto all’ora compare un piccolo occhio aperto, e le Info del messaggio dicono quando; stesse regole di Letto'],

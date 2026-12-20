@@ -54,7 +54,7 @@ const ttlOf = (c) => (c.timer ? c.timer * 1000 : 0);
 export async function sendMsg(c, body) {
   awake();
   const at = now(), mid = newId();
-  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, poll: body.poll || undefined, loc: body.loc || undefined, spoiler: body.spoiler ? 1 : undefined, inv: body.inv || undefined, invUrls: body.invUrls || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
+  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, poll: body.poll || undefined, loc: body.loc || undefined, spoiler: body.spoiler ? 1 : undefined, inv: body.inv || undefined, invUrls: body.invUrls || undefined, card: body.card || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
   if (c.timer) m.exp = at + ttlOf(c);
   m.uid = await uidOf(mid);
   m.rev = 0;
@@ -66,7 +66,7 @@ export async function sendMsg(c, body) {
 }
 /** Sends (again) a message of this account. */
 export async function deliver(c, m) {
-  const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || (m.poll ? '📊 ' + m.poll.q : m.loc ? locFallback(m.loc) : undefined), reply: m.reply || undefined, file: m.file || undefined, album: m.album?.length ? m.album : undefined, poll: m.poll ? { q: m.poll.q, opts: m.poll.opts, multi: m.poll.multi } : undefined, loc: m.loc || undefined, spoiler: m.spoiler || undefined, ttl: c.timer || undefined, nick: nick() };
+  const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || (m.poll ? '📊 ' + m.poll.q : m.loc ? locFallback(m.loc) : undefined), reply: m.reply || undefined, file: m.file || undefined, album: m.album?.length ? m.album : undefined, poll: m.poll ? { q: m.poll.q, opts: m.poll.opts, multi: m.poll.multi } : undefined, loc: m.loc || undefined, card: m.card || undefined, spoiler: m.spoiler || undefined, ttl: c.timer || undefined, nick: nick() };
   try {
     // a link to take part (suite.js): each person gets their own, and only it (the words are for an older SavChats)
     const each = m.t === 'inv' ? (id, o) => ({ ...o, inv: { app: m.inv.app, title: m.inv.title, role: m.inv.role, url: m.invUrls?.[id] }, text: `🔗 ${m.inv.title}: ${m.invUrls?.[id] ? location.origin + m.invUrls[id] : ''}` }) : undefined;
@@ -153,7 +153,7 @@ export async function editMsg(c, m, text) {
 export const DEL_WINDOW = 10 * 60000, EDIT_WINDOW = 30 * 60000, HIST_MAX = 20;
 const LATE = 2 * 60000;
 export const canDeleteAll = (c, m) => !!m.me && !m.del && m.st !== 'failed' && !c.noDel && now() - (m.at || 0) <= DEL_WINDOW;
-export const canEdit = (c, m) => !!m.me && !m.del && !['poll', 'loc', 'sys', 'inv'].includes(m.t) && !!m.text && !c.noEdit && now() - (m.at || 0) <= EDIT_WINDOW;
+export const canEdit = (c, m) => !!m.me && !m.del && !['poll', 'loc', 'sys', 'inv', 'card'].includes(m.t) && !!m.text && !c.noEdit && now() - (m.at || 0) <= EDIT_WINDOW;
 /**
  * The rules of a chat: noDel (no deleting for everyone), noEdit (no editing); in a group also rcpt (everybody tells when a
  * message arrived and was read, whatever their own Settings › Privacy) and typ (everybody tells when they are writing).
@@ -619,6 +619,11 @@ async function onMsg(c, e, o, ctx) {
     const app = String(o.inv.app || ''), url = cleanUrl(app, String(o.inv.url || ''));
     if (appOf(app) && url) { m.t = 'inv'; m.inv = { app, title: String(o.inv.title || '').slice(0, 160), role: ['editor', 'commenter', 'viewer'].includes(o.inv.role) ? o.inv.role : 'viewer', url }; m.text = ''; }
   }
+  if (o.t === 'card' && o.card && typeof o.card === 'object') { // a contact, an event, an invitation (cards.js)
+    const { cleanCard } = await import('./cards.js');
+    const k = cleanCard(o.card);
+    if (k) { m.t = 'card'; m.card = k; m.text = ''; }
+  }
   if (o.t === 'poll') { const p = cleanPoll(o.poll); if (p) { m.t = 'poll'; m.poll = p; m.votes = {}; m.text = ''; } } // a poll (its text is for an older SavChats: the question)
   if (o.spoiler && (m.file || m.album)) m.spoiler = 1; // pictures and videos hidden until pressed
   if (o.ttl) m.exp = m.rx + Math.min(31536000, +o.ttl) * 1000;
@@ -680,7 +685,7 @@ async function onChange(c, from, o) {
     if (!mod && o.k === 'edit' && (c.noEdit || age > EDIT_WINDOW + LATE)) return;
     if (!mod && o.k === 'del' && (c.noDel || age > DEL_WINDOW + LATE)) return;
     if (mod) { if (o.k === 'edit') m.editedBy = from; else m.delBy = from; }
-    if (o.k === 'edit' && !m.del && m.t !== 'poll' && m.t !== 'loc' && m.t !== 'inv') {
+    if (o.k === 'edit' && !m.del && m.t !== 'poll' && m.t !== 'loc' && m.t !== 'inv' && m.t !== 'card') {
       const text = String(o.text || '').slice(0, 20000);
       if (text === m.text) return;
       m.hist = [...(m.hist || []), { text: m.text, at: m.edited || m.at, by: m.editedPrev || undefined }].slice(-HIST_MAX); // the versions before stay visible

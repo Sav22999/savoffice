@@ -20,7 +20,8 @@ In a chat:
 
 With [[icon:plus|Attach]] › **From a SavOffice app** you choose the app, then:
 
-- **A copy of the file**: choose in SavDrive one or more files of that app (a document, a spreadsheet, a diagram, a score, a PDF…). They go as any other file: what the others change in their copy stays theirs. Every app has it.
+- **A copy of the file**: only your documents of that app show (with a search); choose up to 10 and press **Send**. The app itself makes the file of each, as it is now, as **Download** would; they go as any other file and what the others change in their copy stays theirs. With **Choose in SavDrive** you take instead the files of that kind you keep in SavDrive (a .docx uploaded by hand, for example).
+- **A contact** (SavContacts), **an event** (SavCalendar) or **an invitation** (SavInvites): choose which and it goes as a card. Who gets it sees the name, numbers and emails, or the date, time and place, and with **Add to contacts** or **Add to calendar** puts it in their own account; an invitation opens with **Open the invitation**.
 - **Link to take part** (SavDocuments, SavSpreadsheets, SavPresentations and SavBooks): choose one of your documents, what they can do (**edit**, **comment** or **view**) and how long the link works (1, 7 or 30 days), then **Send the links**. Everyone in the chat gets **their own** link, which works once and only with their account: they press **Take part** and work on the same document. Who joined, and their access to change or take away, are in the sharing of the document.
 
 If you wrote something in the box and send a single file, the text goes with the file as its caption.
