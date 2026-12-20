@@ -1,12 +1,12 @@
 /*!
- * SavComponents v1.3.19 — web components, no dependencies
+ * SavComponents v1.3.20 — web components, no dependencies
  * Load dist/sav.css first: every component reads its --sav-* custom properties.
  */
 (() => {
   'use strict';
   if (window.Sav && window.Sav.version) return;
 
-  const Sav = (window.Sav = { version: '1.3.19' });
+  const Sav = (window.Sav = { version: '1.3.20' });
 
   /* ------------------------------------------------------------------ helpers */
 
@@ -4209,7 +4209,8 @@
       if (trig.includes('click')) this.addEventListener('click', (e) => { if (e.composedPath().includes(this.$('.tip'))) return; this.open ? this.hide() : this.show(); });
       this.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.open) { e.stopPropagation(); this.hide(); } });
     }
-    disconnectedCallback() { this.hide(); }
+    // taken out of the page: closed, and an opening still waiting for its delay (the pointer was on it) does not come
+    disconnectedCallback() { clearTimeout(this._s); clearTimeout(this._h); this.hide(); }
     changed() { this.sync(); }
     sync() {
       const t = this.$('.txt'); if (!t) return;
@@ -4220,7 +4221,7 @@
     }
     get open() { return this.hasAttribute('open'); }
     show() {
-      if (this.disabled || (!this.content && !this.querySelector('[slot="content"]'))) return;
+      if (!this.isConnected || this.disabled || (!this.content && !this.querySelector('[slot="content"]'))) return;
       const tip = this.$('.tip');
       showPop(tip);
       const anchor = this.querySelector(':scope > :not([slot])') || this;
