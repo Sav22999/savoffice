@@ -1183,7 +1183,8 @@
            transform: rotate(${TILT}); }
       :host([appearance="accent"]) .a { border-radius: var(--sav-radius-sm); }
       :host([appearance="accent"]) .a::before { border-width: 0 0 0 4px; border-color: var(--_c); }
-      .ic { color: var(--_c); margin-top: .1em; display: flex; }
+      /* the icon keeps 3:1 on the tinted box: in the light theme (--sav-indicator-l under 1) a light colour such as warning is capped at a lightness of .6; the dark theme (1) keeps it */
+      .ic { color: oklch(from var(--_c) min(l, clamp(.6, (var(--sav-indicator-l, 1) - .9) * 100, 1)) c h); margin-top: .1em; display: flex; }
       :host([appearance="solid"]) .ic { color: inherit; }
       .ic svg, ::slotted([slot="icon"]) { width: 1.25em; height: 1.25em; font-size: 1.25em; }
       :host([noicon]) .ic { display: none; }
@@ -9370,7 +9371,7 @@
       :host([data-state="locked"]) .l { color: var(--sav-color-text-muted); }
       .st { display: inline-flex; gap: 2px; margin-top: -.2rem; padding: .05rem .3rem; border-radius: var(--sav-radius-sm); background: var(--sav-level-label-bg, var(--sav-color-bg)); }
       .st svg, .st sav-icon { width: .95rem; height: .95rem; font-size: .95rem; }
-      .st .on { color: var(--sav-color-warning); fill: currentColor; }
+      .st .on { color: oklch(from var(--sav-color-warning) min(l, clamp(.6, (var(--sav-indicator-l, 1) - .9) * 100, 1)) c h); fill: currentColor; }
       .st .off { color: var(--sav-color-border-strong); }
     `];
     static get observedAttributes() { return ['label', 'icon', 'href', 'target', 'value', 'stars', 'status', 'milestone', 'variant', 'data-state', 'data-n', 'data-of', 'data-go']; }
