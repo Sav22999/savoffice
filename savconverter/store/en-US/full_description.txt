@@ -9,7 +9,7 @@ Convert documents, PDFs, presentations, spreadsheets, pictures, videos, audio, s
 • SavOffice files too: documents, sheets, presentations, books, boards, diagrams, notebooks, lists, contacts and calendars, read and written as their own apps do
 • Opens and saves: PDF, .docx, .xlsx, .pptx, HEIC, MP4, GIF, SRT, vCard, .ics, .savdoc
 • Works offline: what you open stays on your device, and the changes are saved when the connection is back
-• Part of SavOffice, 24 free apps with one account: the installed apps open each other and you sign in only once
+• Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, in light and dark
 
 Free, open source, no ads, no trackers.

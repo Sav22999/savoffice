@@ -7,7 +7,7 @@ Emails, phones, addresses and birthdays of the people you know, in groups and wi
 • The other apps find them: SavMail suggests recipients, SavCalendar remembers birthdays
 • Opens and saves: .savcon, vCard, CSV
 • Works offline: what you open stays on your device, and the changes are saved when the connection is back
-• Part of SavOffice, 24 free apps with one account: the installed apps open each other and you sign in only once
+• Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, in light and dark
 
 Free, open source, no ads, no trackers.

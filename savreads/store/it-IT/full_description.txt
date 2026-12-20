@@ -7,7 +7,7 @@ Un’alternativa libera a Pocket e Instapaper, con un lettore di feed: salvi un 
 • I feed accanto: RSS, Atom e JSON in cartelle, OPML, import da Pocket e Instapaper
 • Apre e salva: .savrea, RSS, OPML, Pocket, Instapaper
 • Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
-• Fa parte di SavOffice, 24 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Fa parte di SavOffice, 29 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
 • Pensata per telefoni e tablet, chiara e scura
 
 Gratis, open source, senza pubblicità e senza tracciamento.

@@ -7,7 +7,7 @@ Free, open music notation for piano, voice, choir, string quartet, band or orche
 • MusicXML, PDF and MIDI: opens and saves the format of MuseScore, Finale and Sibelius; print, PDF, MIDI, PNG and SVG
 • Opens and saves: .savsco, MusicXML, PDF, MIDI, PNG, SVG
 • Works offline: what you open stays on your device, and the changes are saved when the connection is back
-• Part of SavOffice, 25 free apps with one account: the installed apps open each other and you sign in only once
+• Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, in light and dark
 
 Free, open source, no ads, no trackers.

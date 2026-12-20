@@ -6,7 +6,7 @@ Chi gestisce la newsletter di un’associazione raramente è una persona sola: q
 • Invio programmato: all’ora che scegli, e l’invio compare in SavCalendar
 • Iscritti in più lingue: pagina di iscrizione e widget per qualsiasi sito; ogni gruppo dal suo indirizzo
 • Apre e salva: .savnew
-• Fa parte di SavOffice, 24 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Fa parte di SavOffice, 29 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
 • Pensata per telefoni e tablet, chiara e scura
 
 Gratis, open source, senza pubblicità e senza tracciamento.

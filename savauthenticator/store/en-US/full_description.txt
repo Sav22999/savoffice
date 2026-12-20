@@ -11,7 +11,7 @@ The two-step verification codes of every site, outside SavOffice too, synced wit
 • Takes out: a backup file encrypted with a password of your own, or a code as a QR code or an otpauth:// link for another app
 • Works offline: the codes are made on the device from an encrypted copy, with the clock corrected against the server; adding or changing codes needs the connection
 • Needs a free SavOffice account: the same codes on your phone, tablet and computer
-• Part of SavOffice, 24 free apps with one account: the installed apps open each other and you sign in only once
+• Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, in light and dark
 
 Free, open source, no ads, no trackers.

@@ -6,7 +6,7 @@ The email addresses of any provider, Gmail, Outlook, Yahoo, iCloud, Aruba, Liber
 • Reply and forward: reply, reply all and forward with attachments; drafts stay in the mailbox
 • A name and signature per address: each mailbox’s folders and all of them together
 • Opens and saves: EML, attachments
-• Part of SavOffice, 24 free apps with one account: the installed apps open each other and you sign in only once
+• Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, in light and dark
 
 Free, open source, no ads, no trackers.

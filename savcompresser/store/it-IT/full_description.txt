@@ -8,7 +8,7 @@ Riduci PDF, foto, video, audio e documenti Office con la qualità che scegli, di
 • Dalle altre app: «Comprimi con SavCompresser» in SavDrive e SavPhotos porta qui i loro file; i risultati si scaricano o si salvano in SavDrive
 • Apre e salva: PDF, JPEG, PNG, HEIC, MP4, MP3, .docx, .pptx, .xlsx, EPUB
 • Funziona anche offline: comprime sul dispositivo, e il motore di video e audio, una volta scaricato, resta
-• Fa parte di SavOffice, 24 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
+• Fa parte di SavOffice, 29 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola
 • Pensata per telefoni e tablet, chiara e scura
 
 Gratis, open source, senza pubblicità e senza tracciamento.

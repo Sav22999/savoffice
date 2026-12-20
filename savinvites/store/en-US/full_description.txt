@@ -7,7 +7,7 @@ Free, open invitations for birthdays, weddings, graduations, baptisms, aperitifs
 • A board with the news of the hosts, also by email, and the messages of the guests
 • When and where with the moments of the day, the map, the weather of the day, a countdown and the file for any calendar
 • The guests one by one, answers written by hand, a reminder to who said maybe, CSV; the events in SavCalendar
-• Part of SavOffice, free apps with a single account: installed apps open each other and you sign in once
+• Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once
 • Made for phones and tablets, light and dark
 
 Free, open source, no ads and no tracking.
