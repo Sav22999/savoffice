@@ -34,6 +34,7 @@ const ELEMENT_FIELDS = [
     'bold' => ['bool'], 'italic' => ['bool'], 'under' => ['bool'], 'caps' => ['bool'], 'pad' => ['num', 0, 400],
     'fill' => ['fill'], 'stroke' => ['color'], 'sw' => ['num', 0, 200], 'dash' => ['enum', ['', 'dash', 'dot']],
     'rad' => ['num', 0, 2000], 'shadow' => ['num', 0, 3],
+    'cmds' => ['path'], 'open' => ['bool'], // a free form read from a file of another program: its outline, in the size of the element
     'shape' => ['enum', SHAPES], 'h1' => ['enum', ['', 'arrow', 'dot']], 'h2' => ['enum', ['', 'arrow', 'dot']],
     'src' => ['media'], 'fit' => ['enum', ['cover', 'contain']], 'fx' => ['num', 0, 1], 'fy' => ['num', 0, 1], 'zoom' => ['num', 1, 8],
     'flip' => ['bool'], 'mask' => ['enum', SHAPES], 'alt' => ['text', 300], 'credit' => ['text', 300], 'creditUrl' => ['url'], 'cite' => ['enum', ['', 'in', 'below']],
@@ -157,6 +158,25 @@ function clean_rect($v): ?array
     return in_array(null, $v, true) || $v[2] <= 0 || $v[3] <= 0 ? null : $v;
 }
 
+/** The outline of a free form: at most 4000 steps, M and L with a point, C with three, Z with none. */
+function clean_path($v): ?array
+{
+    if (!is_array($v) || !$v || count($v) > 4000) return null;
+    $n = ['M' => 2, 'L' => 2, 'C' => 6, 'Z' => 0];
+    $out = [];
+    foreach ($v as $c) {
+        if (!is_array($c) || !isset($n[$c[0] ?? '']) || count($c) !== $n[$c[0]] + 1) return null;
+        $one = [$c[0]];
+        for ($i = 1; $i <= $n[$c[0]]; $i++) {
+            $x = clean_num($c[$i], -20000, 20000);
+            if ($x === null) return null;
+            $one[] = $x;
+        }
+        $out[] = $one;
+    }
+    return count($out) > 1 ? $out : null;
+}
+
 /** The cells of a table: at most 30 rows of 12 plain texts. */
 function clean_cells($v): ?array
 {
@@ -226,6 +246,9 @@ function clean_fields($src, array $fields): array
                 break;
             case 'grid':
                 $v = clean_grid($v);
+                break;
+            case 'path':
+                $v = clean_path($v);
                 break;
             case 'cells':
                 $v = clean_cells($v);

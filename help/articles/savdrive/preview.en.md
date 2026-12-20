@@ -3,7 +3,7 @@ title: Look at files without downloading them
 summary: The preview of pictures, PDF, videos, music, text, Word, Excel, PowerPoint and SavOffice files and archives, and the previews on the cards.
 category: features
 order: 10
-keywords: preview, Word, Excel, PowerPoint, docx, xlsx, pptx, odt, epub, view, open, photo, picture, HEIC, PDF, video, music, audio, text, code, zip, rar, archive, thumbnail
+keywords: preview, Word, Excel, PowerPoint, docx, xlsx, pptx, ppt, odt, Keynote, Pages, Numbers, key, iWork, epub, view, open, photo, picture, HEIC, PDF, video, music, audio, text, code, zip, rar, archive, thumbnail
 ---
 
 Press a file to open its preview in a large window. The arrows on the sides, or [[key:Left]] and [[key:Right]], go to the file before or after in the same folder.
@@ -20,6 +20,7 @@ Press a file to open its preview in a large window. The arrows on the sides, or 
 | Documents of SavDocuments and SavBooks, Word (DOCX, DOC), OpenDocument (ODT), RTF, e-books (EPUB, FB2) | The pages, to scroll. |
 | Spreadsheets of SavSpreadsheets, Excel (XLSX, XLS), OpenDocument (ODS), CSV | The cells; with more than one sheet, their tabs at the bottom. |
 | Presentations of SavPresentations, PowerPoint (PPTX, PPT), OpenDocument (ODP) | The slides, one under the other. |
+| Keynote, Pages and Numbers | The picture of the first page that the app keeps inside the file. SavOffice cannot open these files: export them from their app as PowerPoint, Word or Excel to change them here. |
 | Boards, diagrams (draw.io too), notebooks and lists of SavOffice | The drawing, the pages or the list. |
 | Calendars (ICS) and contacts (VCF) | A table, with one event or contact per row. |
 | Text, Markdown, JSON, code | The first part of the file. |
@@ -44,4 +45,4 @@ Opening a file in the preview puts it in **Recent**.
 
 ## Previews on the cards
 
-In the **Cards** view, files can show what is inside them: a small copy of pictures, the cover of videos, the first lines of texts, the first page of SavOffice files and of Word, Excel and PowerPoint ones up to 2 MB, the contents of archives. Each kind makes folders a little slower to open, so you choose which ones in [[menu:Settings > Drive > Previews of files]]. See [Settings of SavDrive](help:savdrive/settings).
+In the **Cards** view, files can show what is inside them: a small copy of pictures, the cover of videos, the first lines of texts, the first page of SavOffice files and of Word, Excel and PowerPoint ones up to 2 MB, the picture of Keynote, Pages and Numbers files, the contents of archives. Each kind makes folders a little slower to open, so you choose which ones in [[menu:Settings > Drive > Previews of files]]. See [Settings of SavDrive](help:savdrive/settings).

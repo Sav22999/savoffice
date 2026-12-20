@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.40';
+export const VERSION = '1.2.41';
 
 export const CHANGES = [
+  {
+    v: '1.2.41', date: '2026-12-20', items: [
+      ['Free shapes and icons of a PowerPoint file keep their outline after saving (they no longer turn into rectangles) and grow with the shape when resized; the shapes of SavPresentations come back as themselves from a .ppt', 'Le forme libere e le icone di un file PowerPoint mantengono il loro contorno dopo il salvataggio (non diventano più rettangoli) e crescono con la forma quando la ridimensioni; le forme di SavPresentations tornano tali da un .ppt'],
+    ],
+  },
   {
     v: '1.2.40', date: '2026-12-20', items: [
       ['A .ppt (PowerPoint 97–2003) opened from SavDrive is saved back as .ppt, like every other format, and it can be downloaded as .ppt: PowerPoint opens it with its texts, shapes, pictures, backgrounds and notes, and SavPresentations reopens it exactly as it was. A .ppt made by PowerPoint now opens with its layout too (places, shapes, formatting, pictures, backgrounds), not only its texts', 'Un .ppt (PowerPoint 97–2003) aperto da SavDrive si salva di nuovo come .ppt, come ogni altro formato, e si può scaricare in .ppt: PowerPoint lo apre con testi, forme, immagini, sfondi e note, e SavPresentations lo riapre esattamente com’era. Un .ppt fatto con PowerPoint ora si apre anche con la sua impaginazione (posizioni, forme, formattazione, immagini, sfondi), non solo con i testi'],

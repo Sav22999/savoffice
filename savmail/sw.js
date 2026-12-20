@@ -4,7 +4,7 @@
  *   pages, scripts and styles: network first, the kept copy when offline · icons and typefaces: kept copy first
  */
 importScripts('../assets/savoffice/offline-sw.js'); // the last answers of the API, for when there is no connection (SavOfficeData)
-const CACHE = 'savmail-70';
+const CACHE = 'savmail-71';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/downloads.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/eta.js', '../identity/identity.css?v=3', '../identity/identity.js?v=4', '../savdrive/assets/vaultcore.js', '../savdrive/assets/vaultui.js', '../savdrive/assets/vaultkeys.js', '../assets/savoffice/decode.js', '../assets/savoffice/preview.js', '../assets/savoffice/foreign.js', '../assets/savoffice/preview.css', '../assets/savoffice/pdfview.js', '../savdrive/assets/office.js', '../savdrive/assets/zip.js',
   ...['account.js', 'addresses.js', 'app.css', 'app.js', 'changelog.js', 'compose.js', 'down.js', 'drivevault.js', 'hero.js', 'i18n.js', 'icons.js', 'mail.js', 'office.js', 'options.js', 'shell.js', 'store.js', 'ui.js', 'vault.js', 'version.js'].map((f) => 'assets/' + f)];
 

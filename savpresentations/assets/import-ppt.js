@@ -17,6 +17,7 @@ import {context, FONTS} from './themes.js';
 import {uid, uploadPicture} from './core.js';
 import {esc} from './richtext.js';
 import {fixSlide} from './model.js';
+import {SHAPES} from './shapes.js';
 
 const MU = 6; // master units in a CSS pixel (576 an inch)
 const WIN = '€\x81‚ƒ„…†‡ˆ‰Š‹Œ\x8dŽ\x8f\x90‘’“”•–—˜™š›œ\x9džŸ';
@@ -26,6 +27,9 @@ const rgbHex = (r, g, b) => '#' + hex2(r & 255) + hex2(g & 255) + hex2(b & 255);
 // MSOSPT, the shapes of PowerPoint, as those of SavPresentations (shapes.js); the others become rectangles
 const SPT = {1: 'rect', 2: 'round', 3: 'ellipse', 4: 'diamond', 5: 'triangle', 6: 'rtriangle', 7: 'parallelogram', 8: 'trapezoid', 9: 'hexagon', 10: 'octagon', 11: 'plus', 12: 'star', 13: 'arrow', 15: 'homeplate', 21: 'round', 23: 'ring', 55: 'chevron', 56: 'pentagon', 58: 'burst', 59: 'burst', 60: 'burst', 61: 'speech', 62: 'speech', 64: 'wave', 69: 'arrow2', 71: 'burst', 72: 'burst', 74: 'heart', 92: 'burst', 95: 'arch', 106: 'cloud', 184: 'moon', 187: 'star4'};
 const LINES = new Set([20, 32, 33, 34, 35, 36, 37, 38, 39, 40]);
+/** The name of a shape (wzName): a shape of SavPresentations drawn as a free form by export-ppt.js carries its own. */
+const nameOf = (pr) => { const d = pr.get(0x0380)?.data; if (!d) return ''; const s = new TextDecoder('utf-16le').decode(d); return s.slice(0, s.indexOf('\0') < 0 ? s.length : s.indexOf('\0')); };
+
 
 /** The records of the stream of PowerPoint: {type, ver, inst, start, len, end}, and the children of a container. */
 function reader(doc) {
@@ -398,7 +402,8 @@ async function readDrawn(f, doc, title) {
       }
       if (fill.startsWith('pic:')) fill = '@surface';
       if (!fill && !stroke && (!html || !html.html)) return;
-      const preset = spt === 0 || (pr.has(0x0145) && !SPT[spt] && spt !== 202) ? null : SPT[spt] || 'rect';
+      const named = SHAPES.includes(nameOf(pr)) ? nameOf(pr) : null;
+      const preset = named || (spt === 0 || (pr.has(0x0145) && !SPT[spt] && spt !== 202) ? null : SPT[spt] || 'rect');
       const isText = (spt === 202 || preset === 'rect') && !fill && !stroke;
       if (isText) el.t = 'text';
       else {

@@ -3,7 +3,7 @@ title: Guardare i file senza scaricarli
 summary: L’anteprima di immagini, PDF, video, musica, testo, file Word, Excel, PowerPoint e di SavOffice e archivi, e le anteprime sulle schede.
 category: features
 order: 10
-keywords: anteprima, Word, Excel, PowerPoint, docx, xlsx, pptx, odt, epub, vedere, aprire, foto, immagine, HEIC, PDF, video, musica, audio, testo, codice, zip, rar, archivio, miniatura
+keywords: anteprima, Word, Excel, PowerPoint, docx, xlsx, pptx, ppt, odt, Keynote, Pages, Numbers, key, iWork, epub, vedere, aprire, foto, immagine, HEIC, PDF, video, musica, audio, testo, codice, zip, rar, archivio, miniatura
 ---
 
 Tocca un file per aprirne l’anteprima in una finestra grande. Le frecce ai lati, oppure [[key:Left]] e [[key:Right]], passano al file prima o dopo nella stessa cartella.
@@ -20,6 +20,7 @@ Tocca un file per aprirne l’anteprima in una finestra grande. Le frecce ai lat
 | Documenti di SavDocuments e SavBooks, Word (DOCX, DOC), OpenDocument (ODT), RTF, e-book (EPUB, FB2) | Le pagine, da scorrere. |
 | Fogli di calcolo di SavSpreadsheets, Excel (XLSX, XLS), OpenDocument (ODS), CSV | Le celle; se i fogli sono più di uno, le loro schede in basso. |
 | Presentazioni di SavPresentations, PowerPoint (PPTX, PPT), OpenDocument (ODP) | Le slide, una sotto l’altra. |
+| Keynote, Pages e Numbers | L’immagine della prima pagina che l’app tiene nel file. SavOffice non può aprire questi file: esportali dalla loro app come PowerPoint, Word o Excel per modificarli qui. |
 | Lavagne, diagrammi (anche draw.io), quaderni ed elenchi di SavOffice | Il disegno, le pagine o l’elenco. |
 | Calendari (ICS) e contatti (VCF) | Una tabella, con un evento o un contatto per riga. |
 | Testo, Markdown, JSON, codice | La prima parte del file. |
@@ -44,4 +45,4 @@ Aprire un file nell’anteprima lo mette in **Recenti**.
 
 ## Le anteprime sulle schede
 
-Nella vista **Schede** i file possono mostrare ciò che contengono: una piccola copia delle immagini, la copertina dei video, le prime righe dei testi, la prima pagina dei file di SavOffice e di quelli Word, Excel e PowerPoint fino a 2 MB, il contenuto degli archivi. Ogni tipo rende le cartelle un po’ più lente da aprire, quindi scegli tu quali in [[menu:Impostazioni > Drive > Anteprime dei file]]. Vedi [Le impostazioni di SavDrive](help:savdrive/settings).
+Nella vista **Schede** i file possono mostrare ciò che contengono: una piccola copia delle immagini, la copertina dei video, le prime righe dei testi, la prima pagina dei file di SavOffice e di quelli Word, Excel e PowerPoint fino a 2 MB, l’immagine dei file Keynote, Pages e Numbers, il contenuto degli archivi. Ogni tipo rende le cartelle un po’ più lente da aprire, quindi scegli tu quali in [[menu:Impostazioni > Drive > Anteprime dei file]]. Vedi [Le impostazioni di SavDrive](help:savdrive/settings).

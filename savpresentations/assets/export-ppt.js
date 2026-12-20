@@ -213,6 +213,8 @@ export async function exportPpt(deck, ctx, media, embed = null) {
         const spt = el.cmds ? 0 : el.t === 'text' ? 202 : shape === 'rect' && rad ? 2 : SPT[shape] ?? 0;
         const geo = spt === 0 ? freeform(el.cmds || shapePath(shape, el.w, el.h, rad), el.open) : spt === 2 ? [[0x0147, Math.round(Math.min(10800, ((rad || Math.min(el.w, el.h) * 0.16) / Math.min(el.w, el.h)) * 21600))]] : [];
         if (spt === 0) geo.push([0x0142, mu(el.w)], [0x0143, mu(el.h)]);
+        // a shape of SavPresentations drawn as a free form keeps its name (wzName), so it is that shape again when read back
+        if (spt === 0 && !el.cmds) geo.push([0x0380, utf16(shape + '\0')]);
         const sw = el.stroke || el.t === 'shape' ? el.sw || 0 : 0;
         const text = textbox(el, sc, fontRef);
         return out.push({ spt, flipH: el.flip, box: el, text, props: [rot, ...geo, [0x0081, pad], [0x0082, pad], [0x0083, pad], [0x0084, pad], [0x0085, 0], [0x0087, { top: 0, middle: 1, bottom: 2 }[st.va] ?? 0],

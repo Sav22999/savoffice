@@ -299,6 +299,8 @@ export function createStage(ed) {
       const nc = { x: c.x + ox * cos - oy * sin, y: c.y + ox * sin + oy * cos };
       const p = { x: r1(nc.x - w / 2), y: r1(nc.y - hh / 2), w: r1(w), h: r1(hh) };
       if (scaleText) p.size = r1(size0 * w / o.w);
+      // the outline of a free form (read from another program's file) is in the size of the element: it grows with it
+      if (o.cmds) p.cmds = o.cmds.map(([k, ...v]) => [k, ...v.map((n, i) => Math.round(n * (i % 2 ? hh / o.h : w / o.w) * 100) / 100)]);
       set(p);
     } };
   }

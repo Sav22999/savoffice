@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.62';
+export const VERSION = '1.2.63';
 
 export const CHANGES = [
+  {
+    v: '1.2.63', date: '2026-12-20', items: [
+      ['The preview of .ppt files works again; Keynote, Pages and Numbers files show the picture of their first page, also on the cards (of a large file only that picture is downloaded)', 'L\'anteprima dei file .ppt funziona di nuovo; i file Keynote, Pages e Numbers mostrano l\'immagine della prima pagina, anche sulle schede (di un file grande si scarica solo quell\'immagine)'],
+    ],
+  },
   {
     v: '1.2.62', date: '2026-12-19', items: [
       ['Search results no longer mark My drive, and emptying the search goes back to the place; Shared / By link in short on phones; Done outline in Share; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'I risultati della ricerca non segnano più Il mio drive e svuotare la ricerca torna al posto; Condivisi / Con link in breve sul telefono; Fatto a contorno in Condividi; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

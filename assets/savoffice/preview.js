@@ -67,6 +67,7 @@ const TX = {
   pv_edit: ['Open it in {app} to change it.', 'Aprilo in {app} per modificarlo.'],
   pv_foreign: ['Preview by {app}: the look may differ a little from the original.', 'Anteprima di {app}: l’aspetto può essere un po’ diverso dall’originale.'],
   pv_cut: ['Only the first part is shown.', 'È mostrata solo la prima parte.'],
+  pv_iwork: ['The first page, as {app} saved it in the file. SavOffice cannot open it: export it from {app} as {fmt} to change it here.', 'La prima pagina, come {app} l’ha salvata nel file. SavOffice non può aprirlo: esportalo da {app} come {fmt} per modificarlo qui.'],
   pv_bad: ['This file could not be read: it may be damaged or protected by a password. Download it to open it.', 'Non è stato possibile leggere questo file: potrebbe essere danneggiato o protetto da password. Scaricalo per aprirlo.'],
   pv_empty: ['This file is empty.', 'Questo file è vuoto.'],
   sheets: ['Sheets', 'Fogli'],
@@ -115,6 +116,7 @@ export const OFFICE_PREVIEW = ['savdoc', 'savboo', 'savspr', 'savpre'];
 export const READS = Object.fromEntries(Object.entries({
   document: 'docx doc odt rtf', book: 'epub fb2', sheet: 'xlsx xlsm xls ods csv tsv', slides: 'pptx ppt odp',
   rows: 'ics ical vcf vcard savcal savcon', drawing: 'savwhi savdia drawio savnot savtas', score: 'savsco musicxml mxl',
+  iwork: 'key pages numbers', // no app of SavOffice opens them: the picture of the first page their app keeps inside (./foreign.js)
 }).flatMap(([kind, list]) => list.split(' ').map((e) => [e, kind])));
 /** The app that draws each kind of file not its own, for the line under the preview. */
 const DRAWN_BY = { document: 'savdocuments', book: 'savbooks', sheet: 'savspreadsheets', slides: 'savpresentations', drawing: 'savdiagrams', score: 'savscores' }; // (a drawing not of SavOffice: draw.io)
@@ -143,7 +145,7 @@ export function kindOf(it) {
   if (m.startsWith('video/') || (g && EXT_VIDEO.test(e))) return { ic: 'file-video', c: '#c93a2f', k: 'video' };
   if (m.startsWith('audio/') || (g && EXT_AUDIO.test(e))) return { ic: 'file-audio', c: '#86329e', k: 'audio' };
   if (m === 'application/pdf' || (g && e === 'pdf')) return { ic: 'file-text', c: '#c62f3b', k: 'pdf' };
-  if (/^(xlsx|xls|ods|csv|tsv)$/.test(e)) return { ic: 'table-2', c: '#4d7c0f', k: e === 'csv' || e === 'tsv' ? 'text' : 'file' };
+  if (/^(xlsx|xls|ods|csv|tsv|numbers)$/.test(e)) return { ic: 'table-2', c: '#4d7c0f', k: e === 'csv' || e === 'tsv' ? 'text' : 'file' };
   if (/^(pptx|ppt|odp|key)$/.test(e)) return { ic: 'presentation', c: '#6d3bef', k: 'file' };
   if (/^(docx|doc|odt|rtf|pages|epub)$/.test(e)) return { ic: 'file-text', c: '#1f56d1', k: 'file' };
   if (/^(zip|rar|7z|tar|gz|tgz|bz2|xz)$/.test(e)) return { ic: 'file-archive', c: '#7b5434', k: 'file' };
@@ -202,6 +204,18 @@ export async function foreignFrom(blob, name) {
   const e = ext(name);
   return (await import('./foreign.js')).readForeign(blob, e, READS[e]);
 }
+/** The app of a file of Apple's iWork, and what to export it as to open it in SavOffice. */
+const IWORK = { key: { app: 'Keynote', fmt: '.pptx' }, pages: { app: 'Pages', fmt: '.docx' }, numbers: { app: 'Numbers', fmt: '.xlsx' } };
+/** Parts of a file at an address (HTTP ranges), for a large file of which only a few bytes are needed. */
+const rangesOf = (url, size) => ({
+  size,
+  async get(start, end) {
+    const r = await fetch(url, { credentials: 'same-origin', headers: { Range: `bytes=${start}-${end - 1}` } });
+    if (!r.ok) throw new Error('preview');
+    const b = new Uint8Array(await r.arrayBuffer());
+    return r.status === 206 ? b : b.subarray(start, end); // a server that gives the whole file
+  },
+});
 /** The bytes of a file: from the app, or from its address. */
 async function bytesOf(x, source) {
   if (source.blob) return source.blob(x);
@@ -528,6 +542,7 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
       const mine = !raw && (read || !source.office);
       if (!read) raw = await (source.office ? source.office(x) : bytesOf(x, source).then(async (b) => officeFrom(new Uint8Array(await b.arrayBuffer()))));
       // of a long .csv its beginning is enough
+      else if (!raw && READS[e] === 'iwork' && source.url) raw = await (await import('./foreign.js')).iworkPicture(rangesOf(source.url(x), x.size));
       else if (!raw) raw = await foreignFrom(/^[ct]sv$/.test(e) && source.text ? new Blob([(await source.text(x, true)).text]) : await bytesOf(x, source), x.name);
       if (raw._as === 'text') return textView(raw.text, big);
       if (raw._as === 'picture' || raw._as === 'pdf') return drawnView(x, raw, big, keep);
@@ -575,7 +590,7 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
     const inside = read ? any : k === 'text' ? source.text || source.blob : OFFICE_PREVIEW.includes(e) ? source.office || any : isArchive(x.name) && source.archive;
     if (!source.url && isSvg(x)) k = 'image';
     if (!inside && !/^(image|pdf|video|audio)$/.test(k)) return gone();
-    const cut = /^[ct]sv$/.test(e) && source.text; // only its beginning is read
+    const cut = (/^[ct]sv$/.test(e) && source.text) || (read === 'iwork' && source.url); // only its beginning is read; of a Keynote, Pages or Numbers file only its picture
     if ((max && x.size > max) || (read && !cut && x.size > MAX_FOREIGN)) return put(stage, noneView(x, t('pv_big')));
     const wait = () => put(stage, h('sav-spinner', { style: 'font-size:2rem' }));
     try {
@@ -588,7 +603,7 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
         if (!v) return gone();
         put(stage, v);
         const by = DRAWN_BY[read], note = h('p.pvnote.muted');
-        const say = () => { note.textContent = app ? t(v.pvCut ? 'pv_office' : 'pv_edit', { app: NAMES[app] || app }) : [by && t('pv_foreign', { app: NAMES[by] }), v.pvCut && t('pv_cut')].filter(Boolean).join(' '); };
+        const say = () => { note.textContent = app ? t(v.pvCut ? 'pv_office' : 'pv_edit', { app: NAMES[app] || app }) : read === 'iwork' ? t('pv_iwork', IWORK[e]) : [by && t('pv_foreign', { app: NAMES[by] }), v.pvCut && t('pv_cut')].filter(Boolean).join(' '); };
         say();
         v.addEventListener('pvcut', say); // another sheet of the same file
         if (note.textContent || read === 'sheet') stage.append(note);
@@ -630,7 +645,7 @@ export function previewKit(ui, { lang = () => 'en' } = {}) {
       put(stage, im, spin);
       if (im.complete && !im.naturalWidth && !isSvg(x)) bad();
       else if (im.complete) spin.remove();
-    } catch (err) { if (alive()) put(stage, noneView(x, t({ bad_file: 'pv_bad', empty: 'pv_empty' }[err?.code] || 'pv_failed'))); }
+    } catch (err) { if (alive()) put(stage, noneView(x, t({ bad_file: 'pv_bad', empty: 'pv_empty', no_picture: 'pv_none' }[err?.code] || 'pv_failed'))); }
   }
 
   /** The files in a large window, one at a time; the arrows (the keys too) go to the ones next to it. */
