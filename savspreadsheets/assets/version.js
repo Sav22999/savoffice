@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.45';
+export const VERSION = '1.1.46';
 
 export const CHANGES = [
+  {
+    v: '1.1.46', date: '2026-12-20', items: [
+      ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],
+    ],
+  },
   {
     v: '1.1.45', date: '2026-12-20', items: [
       ['An .xlsm opened from SavDrive is saved back as an .xlsm, never as a .savspr; one with macros (which SavSpreadsheets does not keep) is written over only after «Save as .xlsm anyway»', 'Un .xlsm aperto da SavDrive si risalva come .xlsm, mai come .savspr; uno con macro (che SavSpreadsheets non conserva) si sovrascrive solo dopo «Salva comunque in .xlsm»'],

@@ -88,9 +88,12 @@ export async function deckScreen(app, deckId, q) {
   const PARTS = ['Charts, tables and icons (they become empty boxes)', 'Grafici, tabelle e icone (diventano riquadri vuoti)'], ANIM = ['Animations of the elements', 'Animazioni degli elementi'];
   // what the reading of a PPTX or an ODP leaves out: written over, the file would lose it
   const slidesHave = (re, which) => async (names, read) => (await Promise.all(names.filter((n) => which.test(n)).map(read))).some((x) => re.test(x));
+  // tables, charts and SmartArt (graphicFrame), animations, transitions: an empty <p:timing/> or <p:transition/> (what some
+  // programs write on every slide; a transition with no effect, nor a time to go on by itself) has nothing in it
+  const PPTX_UNREAD = /<p:graphicFrame\b|<p:timing\b(?!\s*\/>)|<p:transition\b(?!(?![^>]*\badvTm)[^>]*\/>)|<mc:AlternateContent\b/;
   const FORMATS = {
     pptx: { name: 'PowerPoint', lost: { parts: PARTS, anim: ANIM },
-      unread: async (names, read) => names.some((n) => /^ppt\/(charts|diagrams|embeddings|comments|vbaProject)/i.test(n)) || slidesHave(/<p:graphicFrame\b|<p:timing\b|<p:transition\b|<mc:AlternateContent\b/, /^ppt\/slides\/slide\d+\.xml$/i)(names, read),
+      unread: async (names, read) => names.some((n) => /^ppt\/(charts|diagrams|embeddings|comments|vbaProject)/i.test(n)) || slidesHave(PPTX_UNREAD, /^ppt\/slides\/slide\d+\.xml$/i)(names, read),
       why: ['tables, charts, SmartArt, animations or transitions', 'tabelle, grafici, SmartArt, animazioni o transizioni'] },
     odp: { name: 'OpenDocument', lost: { parts: PARTS, anim: ANIM, trans: ['Transitions between the slides', 'Transizioni tra le diapositive'] },
       unread: async (names, read) => names.some((n) => /^Object \d+\//i.test(n)) || slidesHave(/<table:table\b|<draw:object\b|<anim:|presentation:transition|smil:type/, /^content\.xml$/)(names, read),

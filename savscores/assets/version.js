@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.16';
+export const VERSION = '1.0.17';
 
 export const CHANGES = [
+  {
+    v: '1.0.17', date: '2026-12-20', items: [
+      ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],
+      ['A .musicxml or .mxl open from SavDrive is no longer written again on another day when nothing changed', 'Un .musicxml o .mxl aperto da SavDrive non viene più riscritto in un altro giorno quando non è cambiato nulla'],
+    ],
+  },
   {
     v: '1.0.16', date: '2026-12-20', items: [
       ['An .mxl (compressed MusicXML) opened from SavDrive is saved back as an .mxl (before, its changes stayed in SavScores); one holding more than its score is written over only after «Save as .mxl anyway»', 'Un .mxl (MusicXML compresso) aperto da SavDrive si risalva come .mxl (prima le modifiche restavano in SavScores); uno che contiene più della sua partitura si sovrascrive solo dopo «Salva comunque in .mxl»'],

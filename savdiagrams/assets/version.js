@@ -1,7 +1,12 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.25';
+export const VERSION = '1.2.26';
 
 export const CHANGES = [
+  {
+    v: '1.2.26', date: '2026-12-20', items: [
+      ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],
+    ],
+  },
   {
     v: '1.2.25', date: '2026-12-20', items: [
       ['The .xml of draw.io opened from SavDrive is saved back in its format as the .drawio is; the format of the file (.DRAWIO) is shown right after its name: pressed, it says the file is not one of SavDiagrams, what that format keeps, and offers the conversion', 'L’.xml di draw.io aperto da SavDrive si risalva nel suo formato come il .drawio; il formato del file (.DRAWIO) si vede subito dopo il suo nome: premuto, dice che il file non è di SavDiagrams, cosa conserva quel formato e propone la conversione'],

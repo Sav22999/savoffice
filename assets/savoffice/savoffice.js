@@ -744,7 +744,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
           if (key && key !== k) setLink(key, null, false); // this browser had another document for it: no longer its own
           key = k;
           link = { id: driveId, name: f.name, href: acc.href, h: acc.h, v: 2, only: acc.only ? 1 : undefined, next: mine?.next, also: mine?.v === 2 ? mine.h : undefined,
-            ...(mine?.id === driveId ? { orig: mine.orig, unread: mine.unread, force: mine.force } : {}) }; // what this browser knows of a file of another format
+            ...(mine?.id === driveId ? { orig: mine.orig, unread: mine.unread, force: mine.force, base: mine.base } : {}) }; // what this browser knows of a file of another format
           setLink(key, link, false);
         }
         // the document is gone from the app, or in its trash: the file opens as a new document (nothing else to move)
@@ -859,6 +859,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
         // an iCalendar file (.ics) carries the moment it was written on every event (DTSTAMP): left out
         const head = new TextDecoder().decode(b.subarray(0, 64));
         if (/^\uFEFF?\s*BEGIN:VCALENDAR/i.test(head)) return 'c' + await hex(new TextEncoder().encode(new TextDecoder().decode(b).replace(/^DTSTAMP[:;][^\r\n]*(\r?\n[ \t][^\r\n]*)*\r?\n/gim, '')));
+        // an XML file (MusicXML, FictionBook, draw.io…): the moments it was written left out, as inside the ZIPs
+        if (/^\uFEFF?\s*</.test(head) && b.length < 40e6) return 'x' + await hex(new TextEncoder().encode(stamps(new TextDecoder().decode(b))));
         // a file that is JSON alone with the moment of its export in it (SavSplits: .savspl): left out, as inside the ZIPs
         if (/^\uFEFF?\s*\{/.test(head) && b.length < 20e6) {
           let j = null;
@@ -880,19 +882,29 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
         if (/\.json$/i.test(name)) { try { const j = JSON.parse(dec.decode(data)); if (j && typeof j === 'object' && 'exported' in j) { delete j.exported; data = enc.encode(JSON.stringify(j)); } } catch { /* as it is */ } }
         // the files of other formats (.xlsx, .docx, .pptx, .ods, .epub…) carry the moment they were written and, an EPUB,
         // an id of its own every time: left out, so the same document written twice makes the same hash
-        else if (/\.(xml|rels|opf|ncx)$/i.test(name)) data = enc.encode(dec.decode(data).replace(/\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)?/g, '').replace(/urn:uuid:[0-9a-f-]{36}/gi, ''));
+        else if (/\.(xml|rels|opf|ncx|musicxml)$/i.test(name)) data = enc.encode(stamps(dec.decode(data)));
         parts.push([name, await hex(data)]);
         p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
       }
       return 'z' + await hex(enc.encode(parts.sort((x, y) => (x[0] < y[0] ? -1 : 1)).map((x) => x.join(':')).join('\n')));
     } catch { return oldHash(blob); }
   }
+  /**
+   * An XML text without the moments it was written and the ids made anew each time: dates and times (ISO), the uuid of an
+   * EPUB, the day of a MusicXML (encoding-date), the day and id of a FictionBook (document-info), and the dc:date of an
+   * EPUB when it is only the day it was written (the day of dcterms:modified: a book without a date of its own).
+   */
+  const stamps = (s) => s.replace(/<dc:date>(\d{4}-\d\d-\d\d)<\/dc:date>(?=[\s\S]*dcterms:modified">\1T)/, '')
+    .replace(/<encoding-date>[^<]*<\/encoding-date>/g, '')
+    .replace(/<document-info>[\s\S]*?<\/document-info>/, (d) => d.replace(/<date\b[^>]*>[^<]*<\/date>|<id>[^<]*<\/id>/g, ''))
+    .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d(\.\d+)?)?(Z|[+-]\d\d:\d\d)?/g, '').replace(/urn:uuid:[0-9a-f-]{36}/gi, '');
   /** Whether the file of SavDrive is the one this link last knew: what it saved (h), or a save of it not yet said done (next). */
   async function sameFile(link, blob, h) {
     if (!link || !h) return false;
     if ((link.next && link.next === h) || (link.also && link.also === h)) return true;
-    // a hash of another kind than the one made now (a JSON file linked before its hash left the moment of export out): its bytes
-    if (link.v === 2) return link.h === h || (!!link.h && (link.h[0] === 'z') !== (h[0] === 'z') && link.h === await oldHash(blob));
+    // a hash of another kind than the one made now (a JSON or XML file linked before its hash left the moments out): its bytes
+    const kind = (x) => (/^[zx]/.test(x) ? x[0] : '');
+    if (link.v === 2) return link.h === h || (!!link.h && kind(link.h) !== kind(h) && link.h === await oldHash(blob));
     return !!link.h && link.h === await oldHash(blob); // a link made before version 2: the hash of the ZIP as it is
   }
   /** The hash of the links made before version 2: the bytes, the times of the ZIP entries left out. */
@@ -1276,7 +1288,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     const l = it(), app = appName(), f = cur?.formats?.[extOf(links()[now]?.name)] || null;
     if (f?.unread) { const bad = await unreadIn(f, file), k = links()[now]; if (k) setLink(now, { ...k, unread: bad ? 1 : 0 }, false); }
     paintAll();
-    startBase(cur);
+    startBase(cur, true);
     if (was && was !== now) { setLink(was, null); if (trash) await appTrash(was.slice(0, was.indexOf(':')), was.slice(was.indexOf(':') + 1), true); }
     const fmt = fmtNow(cur);
     if (!fmt) return;
@@ -1306,12 +1318,21 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
       startBase(cur);
     } catch { /* looked at the next time */ }
   }
-  /** The hash of the open document of another format as it is now (exp.base): a save that makes the same has nothing new. */
-  function startBase(cur = exp) {
+  /**
+   * The hash of the open document of another format as SavDrive has it (exp.base): a save that makes the same has nothing
+   * new. fresh: the file was just read from SavDrive, so the document is the file: its hash is kept in the link (base). Opened
+   * again later, the document of the app may have changes that never reached the file (the page closed before they were
+   * sent): then the measure is what SavDrive has, the base kept or the last file written (h), never the document as it is now.
+   */
+  function startBase(cur = exp, fresh = false) {
     const fmt = fmtNow(cur);
     if (!cur || !fmt?.f || cur.base) return; // also a file not written yet (parts not read): «Save anyway» compares with it as opened
+    const key = appId + ':' + cur.key, link = links()[key];
+    const known = fresh ? null : link?.base || (link?.v === 2 && link.h && link.orig && link.h !== link.orig ? link.h : null);
+    if (known) { cur.base = Promise.resolve(known); return; }
     // a moment later: what the editor works out when it opens (the results of the formulas…) is part of the file as opened
     cur.base = new Promise((res) => setTimeout(res, 800)).then(() => (still(cur) ? cur.make(fmt.ext) : null)).then((x) => (x ? fileHash(x.blob) : null)).catch(() => null);
+    if (fresh) cur.base.then((h) => { const k = links()[key]; if (h && k && k.id === link?.id && k.h === link.h) setLink(key, { ...k, base: h }, false); });
   }
   /**
    * How to ask an app for one of its documents (k: its key), to know whether it is still there and out of its trash: a

@@ -1,7 +1,13 @@
 /** The version of SavBooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.45';
+export const VERSION = '1.1.46';
 
 export const CHANGES = [
+  {
+    v: '1.1.46', date: '2026-12-20', items: [
+      ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],
+      ['An .fb2 or .epub open from SavDrive is no longer written again every half minute when nothing changed', 'Un .fb2 o .epub aperto da SavDrive non viene più riscritto ogni mezzo minuto quando non è cambiato nulla'],
+    ],
+  },
   {
     v: '1.1.45', date: '2026-12-20', items: [
       ['An .fb2 opened from SavDrive is saved back as a FictionBook written by SavBooks, never as a .savboo (chapters, poems, quotes, tables, pictures, cover, footnotes); the links and the footnotes of an .fb2 are now read', 'Un .fb2 aperto da SavDrive si risalva come FictionBook scritto da SavBooks, mai come .savboo (capitoli, poesie, citazioni, tabelle, immagini, copertina, note); i link e le note di un .fb2 ora si leggono'],

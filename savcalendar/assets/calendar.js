@@ -241,7 +241,9 @@ export async function calendarScreen(root, view = '', k = '') {
   await refresh(true);
   // a .savcal or .ics opened from the device (double click, "Open with")
   // (a file of SavDrive taken in before goes into the same calendar: SavOffice.driveBefore)
-  if (S.pendingFile) { const f = S.pendingFile; S.pendingFile = null; openFile(api_side(), f, window.SavOffice?.driveBefore?.()); }
+  // only by the screen still shown: a file of SavDrive arrives a moment after the first screen, which another one replaces
+  // (app.js: route) while this one waits for the events; its sidebar is no longer in the page, nor would the import show there
+  if (S.pendingFile && side.isConnected) { const f = S.pendingFile; S.pendingFile = null; openFile(api_side(), f, window.SavOffice?.driveBefore?.()); }
   return () => { leaving = true; removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); };
 }
 

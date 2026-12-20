@@ -1,7 +1,13 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.36';
+export const VERSION = '1.5.37';
 
 export const CHANGES = [
+  {
+    v: '1.5.37', date: '2026-12-20', items: [
+      ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],
+      ['A .ics opened from SavDrive shows its calendar and events at once, without reloading the page', 'Un .ics aperto da SavDrive mostra subito il suo calendario e gli eventi, senza ricaricare la pagina'],
+    ],
+  },
   {
     v: '1.5.36', date: '2026-12-20', items: [
       ['Darker event and calendar colours: the white text on them is easy to read, also on colours imported or chosen earlier; replies and the guest card readable in the dark theme', 'Colori di eventi e calendari più scuri: il testo bianco sopra si legge bene, anche sui colori importati o scelti prima; risposte e scheda ospite leggibili nel tema scuro'],

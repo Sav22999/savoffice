@@ -1,7 +1,13 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.42';
+export const VERSION = '1.2.43';
 
 export const CHANGES = [
+  {
+    v: '1.2.43', date: '2026-12-20', items: [
+      ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],
+      ['A .pptx with empty transitions or animations (as some programs write them) is saved back like any other', 'Un .pptx con transizioni o animazioni vuote (come le scrivono alcuni programmi) si salva come gli altri'],
+    ],
+  },
   {
     v: '1.2.42', date: '2026-12-20', items: [
       ['The settings are at #/settings, as in every app of SavOffice (old links to ?p=settings still open them), and «Settings» can be pinned among the sections of the home', 'Le impostazioni sono a #/settings, come in tutte le app di SavOffice (i vecchi link a ?p=settings le aprono ancora), e «Impostazioni» si può fissare tra le sezioni della home'],

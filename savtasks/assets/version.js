@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.31';
+export const VERSION = '1.4.32';
 
 export const CHANGES = [
+  {
+    v: '1.4.32', date: '2026-12-20', items: [
+      ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],
+    ],
+  },
   {
     v: '1.4.31', date: '2026-12-20', items: [
       ['A list made from an .md or .txt of SavDrive shows the format of the file right after its name: pressed, it says the file is not one of SavTasks, what that format keeps, and offers the conversion', 'Una lista nata da un .md o .txt di SavDrive mostra il formato del file subito dopo il suo nome: premuto, dice che il file non è di SavTasks, cosa conserva quel formato e propone la conversione'],

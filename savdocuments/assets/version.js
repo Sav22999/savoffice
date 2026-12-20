@@ -1,7 +1,12 @@
 /** The version of SavDocuments (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.38';
+export const VERSION = '1.2.39';
 
 export const CHANGES = [
+  {
+    v: '1.2.39', date: '2026-12-20', items: [
+      ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],
+    ],
+  },
   {
     v: '1.2.38', date: '2026-12-20', items: [
       ['A .doc or an .rtf opened from SavDrive is saved back in its own format, never as a .savdoc: an .rtf keeps headings, lists, tables, pictures, footnotes, links, colours, header and footer, and is now read with all of them; a Word 97–2003 .doc, whose formatting is not read, is written over only after «Save as .doc anyway»', 'Un .doc o un .rtf aperto da SavDrive si risalva nel suo formato, mai come .savdoc: un .rtf conserva titoli, elenchi, tabelle, immagini, note, link, colori, intestazione e piè di pagina, e ora si legge con tutto questo; un .doc di Word 97–2003, di cui non si legge la formattazione, si sovrascrive solo dopo «Salva comunque in .doc»'],
