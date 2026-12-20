@@ -10,6 +10,12 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
 
+    <!-- The microphone, only for the pages of savchats (getUserMedia), only for https://www.savoffice.eu: asked the first time the page wants
+         it. Not needed to install the app. MODIFY_AUDIO_SETTINGS: what the WebView needs to record. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+
     <!-- The location, only for the pages of savdiary, savchats, savtrackers (navigator.geolocation), only for https://www.savoffice.eu: asked the first time the page wants
          it. Not needed to install the app (devices without GPS). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>

@@ -85,14 +85,14 @@ import java.util.concurrent.ConcurrentHashMap;
  *  - printing (window.print), the share sheet (navigator.share), full-screen videos, the back gesture;
  *  - SavOffice, the app with all the others in it (../hub), is made of these too: one activity per app, each in its own
  *    task; it changes only where the other apps are and how they open (the methods under "what SavOffice changes");
- *  - the camera (getUserMedia), only in the apps whose manifest declares it (generate.mjs: CAMERA) and only for the pages
- *    of the site; every other request of a page (microphone, MIDI, protected media) is refused, as before;
+ *  - the camera and the microphone (getUserMedia), each only in the apps whose manifest declares it (generate.mjs: CAMERA,
+ *    MIC) and only for the pages of the site; every other request of a page (MIDI, protected media) is refused;
  *  - the location (navigator.geolocation), the same way: only in the apps that declare it (generate.mjs: LOCATION), only
  *    for the pages of the site, asked to Android the first time;
  *  - the Vault opened with the fingerprint or the face, in the apps that use it (generate.mjs: VAULT; Biometrics).
  */
 public class SavOfficeActivity extends Activity {
-    private static final int REQ_CHOOSE = 1, REQ_SAVE = 2, REQ_CAMERA = 3, REQ_LOCATION = 4;
+    private static final int REQ_CHOOSE = 1, REQ_SAVE = 2, REQ_MEDIA = 3, REQ_LOCATION = 4;
     private static final String FILE_PATH = "/__savoffice/file/";
     /** Files opened with an app, by token: read by the page (and by its service worker) from FILE_PATH. Process-wide. */
     private static final Map<String, Incoming> SERVED = new ConcurrentHashMap<>();
@@ -104,8 +104,10 @@ public class SavOfficeActivity extends Activity {
     private View fullscreen;
     private WebChromeClient.CustomViewCallback fullscreenCallback;
     private ValueCallback<Uri[]> chooseCallback;
-    /** A request of the page for the camera, waiting for the answer of the person to Android. */
-    private PermissionRequest cameraRequest;
+    /** A request of the page for the camera and/or the microphone, waiting for the answer of the person to Android. */
+    private PermissionRequest mediaRequest;
+    /** What of mediaRequest this app may give: the camera, the microphone. */
+    private boolean mediaVideo, mediaAudio;
     private volatile boolean onSitePage;
     private boolean loaded;
     /** The session the page on the screen was opened with, for the apps that share their cookies (SavOffice). */
@@ -159,7 +161,9 @@ public class SavOfficeActivity extends Activity {
     /** Another app of the suite can open its own pages: installed on its own, or in SavOffice. Otherwise they open here. */
     protected boolean has(String other) { return Suite.placeOf(this, other) != null; }
 
-    protected boolean usesCamera() { return declaresCamera(); }
+    protected boolean usesCamera() { return declares(Manifest.permission.CAMERA); }
+
+    protected boolean usesMicrophone() { return declares(Manifest.permission.RECORD_AUDIO); }
 
     protected boolean usesLocation() { return declares(Manifest.permission.ACCESS_FINE_LOCATION); }
 
@@ -455,7 +459,7 @@ public class SavOfficeActivity extends Activity {
         String at = view.getUrl();
         if (fullscreen != null) view.getWebChromeClient().onHideCustomView();
         if (chooseCallback != null) chooseCallback = null;
-        cameraRequest = null;
+        mediaRequest = null;
         onSitePage = false;
         root.removeView(view);
         view.destroy();
@@ -531,15 +535,15 @@ public class SavOfficeActivity extends Activity {
             return true;
         }
 
-        /** getUserMedia: the camera alone, for the pages of the site, in an app that declares it; anything else is refused. */
+        /** getUserMedia: the camera and the microphone, for the pages of the site, each in an app that declares it; anything else is refused. */
         @Override
         public void onPermissionRequest(PermissionRequest request) {
-            runOnUiThread(() -> camera(request));
+            runOnUiThread(() -> media(request));
         }
 
         @Override
         public void onPermissionRequestCanceled(PermissionRequest request) {
-            if (request == cameraRequest) cameraRequest = null;
+            if (request == mediaRequest) mediaRequest = null;
         }
 
         /** navigator.geolocation: for the pages of the site, in an app that declares it; anything else is refused. */
@@ -971,30 +975,56 @@ public class SavOfficeActivity extends Activity {
         web.evaluateJavascript("window.__savofficeBio&&__savofficeBio(" + call + "," + JSONObject.quote(status) + "," + JSONObject.quote(data) + ")", null);
     }
 
-    // ------------------------------------------------------------------ the camera
+    // ------------------------------------------------------------------ the camera and the microphone
 
-    private static final String[] VIDEO = {PermissionRequest.RESOURCE_VIDEO_CAPTURE};
-
-    private void camera(PermissionRequest request) {
+    /**
+     * getUserMedia: the camera (an app of CAMERA) and the microphone (an app of MIC), only what the page asked and the app
+     * declares: a page that asks for both in an app with the camera alone gets the camera alone. Android asks the person
+     * for what it does not have yet, both at once; the page gets what the person allowed, or is refused.
+     */
+    private void media(PermissionRequest request) {
         Uri from = request.getOrigin();
-        boolean video = false;
-        for (String r : request.getResources()) if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) video = true;
-        if (!video || !usesCamera() || from == null || !"https".equals(from.getScheme()) || !Suite.HOST.equals(from.getHost())) {
+        boolean video = false, audio = false;
+        for (String r : request.getResources()) {
+            if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) video = true;
+            else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) audio = true;
+        }
+        video = video && usesCamera();
+        audio = audio && usesMicrophone();
+        if ((!video && !audio) || from == null || !"https".equals(from.getScheme()) || !Suite.HOST.equals(from.getHost())) {
             request.deny();
             return;
         }
-        // only the camera, even when the page also asked for the microphone
-        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            request.grant(VIDEO);
+        List<String> ask = new ArrayList<>();
+        if (video && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.CAMERA);
+        if (audio && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.RECORD_AUDIO);
+        if (ask.isEmpty()) {
+            request.grant(resources(video, audio));
             return;
         }
-        if (cameraRequest != null) cameraRequest.deny();
-        cameraRequest = request;
-        requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAMERA);
+        if (mediaRequest != null) mediaRequest.deny();
+        mediaRequest = request;
+        mediaVideo = video;
+        mediaAudio = audio;
+        requestPermissions(ask.toArray(new String[0]), REQ_MEDIA);
     }
 
-    /** The app asks for the camera in its manifest (generate.mjs: CAMERA): the other apps never get it. */
-    private boolean declaresCamera() { return declares(Manifest.permission.CAMERA); }
+    /** The answer of the person to Android: the page gets what is allowed now of what it may have. */
+    private void mediaAnswered() {
+        PermissionRequest r = mediaRequest;
+        mediaRequest = null;
+        boolean video = mediaVideo && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        boolean audio = mediaAudio && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+        if (video || audio) r.grant(resources(video, audio));
+        else r.deny();
+    }
+
+    private static String[] resources(boolean video, boolean audio) {
+        List<String> out = new ArrayList<>();
+        if (video) out.add(PermissionRequest.RESOURCE_VIDEO_CAPTURE);
+        if (audio) out.add(PermissionRequest.RESOURCE_AUDIO_CAPTURE);
+        return out.toArray(new String[0]);
+    }
 
     /** Whether the manifest of this app asks for a permission. */
     private boolean declares(String permission) {
@@ -1039,11 +1069,7 @@ public class SavOfficeActivity extends Activity {
             c.invoke(locationOrigin, any, false);
             return;
         }
-        if (requestCode != REQ_CAMERA || cameraRequest == null) return;
-        PermissionRequest r = cameraRequest;
-        cameraRequest = null;
-        if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) r.grant(VIDEO);
-        else r.deny();
+        if (requestCode == REQ_MEDIA && mediaRequest != null) mediaAnswered();
     }
 
     // ------------------------------------------------------------------ life

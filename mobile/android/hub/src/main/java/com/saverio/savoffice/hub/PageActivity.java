@@ -53,6 +53,13 @@ public abstract class PageActivity extends SavOfficeActivity {
         return false;
     }
 
+    /** The same for the microphone: only the pages of the apps that record (Suite.MIC: SavChats). */
+    @Override
+    protected boolean usesMicrophone() {
+        for (String s : Suite.MIC) if (s.equals(slug())) return true;
+        return false;
+    }
+
     /** The same for the location: only the pages of the apps that ask for it (Suite.LOCATION). */
     @Override
     protected boolean usesLocation() {

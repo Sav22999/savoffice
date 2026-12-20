@@ -8,7 +8,7 @@
  *   3. one sign-in: a cookie put in one page is in the others, and a page already open is opened again (a made-up token);
  *   4. files: "Open with" and "Share" reach the page, on a cold start and with the app open;
  *   5. Android offers SavOffice for the files of each app;
- *   6. the camera: only for the pages of SavAuthenticator and SavChats;
+ *   6. the camera: only for the pages of SavAuthenticator and SavChats; the microphone: only for SavChats;
  *   7. the process of the pages stops: the app stays, and the page comes back;
  *   8. (--alone) SavNotebooks installed on its own: it alone is offered for its files and links, and SavOffice again once it is
  *      removed. It is installed and REMOVED by the test: use a device where SavNotebooks is not installed.
@@ -159,16 +159,20 @@ if (runs(5)) for (const [ext, mime, want] of [
   step(`5 .${ext}`, JSON.stringify(got) === JSON.stringify(want.map((w) => 'hub:' + w)), got.join(' ') || 'none');
 }
 
-// ---------------------------------------------------------------- 6. the camera
+// ---------------------------------------------------------------- 6. the camera and the microphone
 if (runs(6)) await safe('6 camera', async () => {
   shell('pm', 'grant', PKG, 'android.permission.CAMERA');
-  const ask = `try { const s = await navigator.mediaDevices.getUserMedia({ video: true }); s.getTracks().forEach((t) => t.stop()); return 'granted'; } catch (e) { return e.name || String(e); }`;
-  for (const [s, want] of [['savauthenticator', true], ['savchats', true], ['savnotes', false]]) {
+  shell('pm', 'grant', PKG, 'android.permission.RECORD_AUDIO');
+  // what a page gets: the kinds of its tracks (video, audio), or the name of the error
+  const ask = (c) => `try { const s = await navigator.mediaDevices.getUserMedia(${JSON.stringify(c)}); const k = s.getTracks().map((t) => t.kind).sort().join('+'); s.getTracks().forEach((t) => t.stop()); return k; } catch (e) { return e.name || String(e); }`;
+  for (const [s, cam, mic] of [['savauthenticator', true, false], ['savchats', true, true], ['savnotes', false, false]]) {
     stop(); link(s);
     const p = await page(s); await ready(p, s);
-    const got = await p.eval(ask);
+    const v = await p.eval(ask({ video: true })), a = await p.eval(ask({ audio: true })), both = await p.eval(ask({ video: true, audio: true }));
     p.close();
-    step(`6 ${s} ${want ? 'gets' : 'does not get'} the camera`, (got === 'granted') === want, got);
+    step(`6 ${s} ${cam ? 'gets' : 'does not get'} the camera`, (v === 'video') === cam, v);
+    step(`6 ${s} ${mic ? 'gets' : 'does not get'} the microphone`, (a === 'audio') === mic, a);
+    if (cam && mic) step(`6 ${s} gets both for a video message`, both === 'audio+video', both);
   }
 });
 

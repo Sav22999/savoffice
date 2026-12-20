@@ -50,9 +50,22 @@ const EXTRA = {
 /**
  * The apps whose page uses the camera (getUserMedia: SavAuthenticator and SavChats read QR codes with it). Only they
  * declare it: Android asks the person the first time the page wants it, and SavOfficeActivity gives it to the pages of
- * the site alone (never the microphone: the voice messages of SavChats are not recorded in the Android apps).
+ * the site alone (SavChats also records video messages with it).
  */
 const CAMERA = new Set(['savauthenticator', 'savchats']);
+/**
+ * The apps whose page uses the microphone (getUserMedia: SavChats records voice messages, and the sound of video messages).
+ * Only they declare it, as the camera: Android asks the person the first time the page wants it, and SavOfficeActivity gives
+ * it to the pages of the site alone; the pages of every other app never get it.
+ */
+const MIC = new Set(['savchats']);
+const MIC_XML = (who) => `
+    <!-- The microphone, only for ${who} (getUserMedia), only for https://${HOST}: asked the first time the page wants
+         it. Not needed to install the app. MODIFY_AUDIO_SETTINGS: what the WebView needs to record. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+`;
 /**
  * The apps whose page asks for the location (navigator.geolocation: SavDiary, SavChats and SavTrackers, when the person
  * presses for it). Only they declare it: Android asks the person the first time, and SavOfficeActivity gives it to the
@@ -369,7 +382,7 @@ ${CAMERA.has(slug) ? `
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-` : ''}${LOCATION.has(slug) ? LOCATION_XML('the page') : ''}${VAULT.has(slug) ? BIOMETRIC : ''}
+` : ''}${MIC.has(slug) ? MIC_XML('the page') : ''}${LOCATION.has(slug) ? LOCATION_XML('the page') : ''}${VAULT.has(slug) ? BIOMETRIC : ''}
     <application
             android:allowBackup="true"
             android:icon="@mipmap/ic_launcher"
@@ -459,7 +472,7 @@ ${catalog.map((a) => `    public static class ${classOf(a)} extends PageActivity
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-${LOCATION_XML('the pages of ' + [...LOCATION].join(', '))}${BIOMETRIC}
+${MIC_XML('the pages of ' + [...MIC].join(', '))}${LOCATION_XML('the pages of ' + [...LOCATION].join(', '))}${BIOMETRIC}
     <application
             android:allowBackup="true"
             android:icon="@mipmap/ic_launcher"
@@ -593,6 +606,8 @@ public final class Suite {
     public static final int[] BACKGROUND = {${catalog.map((a) => '0xFF' + coloursOf(a).background.slice(1)).join(', ')}};
     /** The apps whose page uses the camera (generate.mjs: CAMERA). */
     public static final String[] CAMERA = {${[...CAMERA].map(jstr).join(', ')}};
+    /** The apps whose page uses the microphone (generate.mjs: MIC). */
+    public static final String[] MIC = {${[...MIC].map(jstr).join(', ')}};
     /** The apps whose page asks for the location (generate.mjs: LOCATION). */
     public static final String[] LOCATION = {${[...LOCATION].map(jstr).join(', ')}};
     /** The types of the formats of the suite, by extension (Android does not know them). */
