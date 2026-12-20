@@ -3,7 +3,7 @@ title: Foto, video e file
 summary: Invia foto, video, audio, messaggi vocali e file fino a 100 MB, anche da SavDrive e dalle altre app, e apri quelli ricevuti nell’app giusta.
 category: files
 order: 10
-keywords: foto, immagini, più foto, album, foto insieme, video, audio, messaggi vocali, vocale, microfono, registrare, file, allegato, allegare, inviare file, SavDrive, SavPhotos, Invia in SavChats, app di SavOffice, link per partecipare, invito, documento condiviso, lavorare insieme, 100 MB, spazio, SavConverter, SavCompresser, apri in
+keywords: messaggio video, video messaggio, fotocamera, spoiler, foto spoiler, sfocate, foto, immagini, più foto, album, foto insieme, video, audio, messaggi vocali, vocale, microfono, registrare, file, allegato, allegare, inviare file, SavDrive, SavPhotos, Invia in SavChats, app di SavOffice, link per partecipare, invito, documento condiviso, lavorare insieme, 100 MB, spazio, SavConverter, SavCompresser, apri in
 ---
 
 Anche le foto e i file sono cifrati end to end: ognuno con una sua chiave, che viaggia solo dentro il messaggio. Il server conserva pezzi che non può leggere.
@@ -39,6 +39,16 @@ Quando il riquadro è vuoto, al posto di [[icon:send-horizontal|Invia]] c’è [
 - [[icon:send-horizontal|Invia]] la invia subito.
 
 Un vocale dura al massimo 15 minuti ed è cifrato come ogni file. Nella chat si ascolta con [[icon:play|Riproduci]]: le barre si riempiono man mano, un clic sulle barre va a quel punto (anche con le frecce) e il pulsante accanto al tempo cambia la velocità tra 1×, 1,5× e 2×. La prima volta il browser chiede il permesso di usare il microfono.
+
+## I messaggi video
+
+Per chi non parla, o preferisce farsi vedere: [[icon:plus|Allega]] › **Messaggio video** apre la fotocamera frontale in un cerchio. Premi **Registra**, poi **Ferma** (al massimo un minuto: poi si ferma da sola), riguardalo e premi **Invia**, oppure **Rifai**. **Con audio** si può spegnere: il video parte muto, e lo stesso succede se il microfono non c’è o non è permesso.
+
+Nella chat il messaggio video è un cerchio con la sua durata: premilo per guardarlo lì (premuto di nuovo, si ferma); un anello si riempie man mano. Un video senza audio ha il segno [[icon:volume-x|Senza audio]].
+
+## Foto e video spoiler
+
+[[icon:plus|Allega]] › **Foto o video spoiler** fa scegliere foto e video che arrivano **sfocati**, sotto la scritta **Spoiler**: si vedono premendoli. Lo stesso con **Nascondi come spoiler** nella finestra **Invia foto e video**. Anche nel pannello Foto e file restano sfocati.
 
 ## Le foto
 

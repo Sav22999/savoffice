@@ -3,7 +3,7 @@ title: Photos, videos and files
 summary: Send photos, videos, audio, voice messages and files up to 100 MB, also from SavDrive and the other apps, and open the ones you get in the right app.
 category: files
 order: 10
-keywords: photos, pictures, images, several photos, album, photos together, video, audio, voice messages, voice, microphone, record, file, attachment, attach, send file, SavDrive, SavPhotos, SavOffice apps, link to take part, invite, shared document, work together, Send in SavChats, 100 MB, space, SavConverter, SavCompresser, open in
+keywords: video message, camera, spoiler, spoiler photos, blurred, photos, pictures, images, several photos, album, photos together, video, audio, voice messages, voice, microphone, record, file, attachment, attach, send file, SavDrive, SavPhotos, SavOffice apps, link to take part, invite, shared document, work together, Send in SavChats, 100 MB, space, SavConverter, SavCompresser, open in
 ---
 
 Photos and files are encrypted end to end too: each with a key of its own, which travels only inside the message. The server keeps pieces it cannot read.
@@ -39,6 +39,16 @@ While the box is empty, [[icon:mic|Record a voice message]] takes the place of [
 - [[icon:send-horizontal|Send]] sends it at once.
 
 A voice message lasts at most 15 minutes and is encrypted as every file. In the chat you hear it with [[icon:play|Play]]: the bars fill as it goes, a click on the bars goes to that point (the arrows too) and the button beside the time changes the speed between 1×, 1.5× and 2×. The first time the browser asks to use the microphone.
+
+## Video messages
+
+For who does not speak, or would rather be seen: [[icon:plus|Attach]] › **Video message** opens the front camera in a circle. Press **Record**, then **Stop** (at most a minute: then it stops by itself), watch it again and press **Send**, or **Again**. **With sound** can be turned off: the video goes silent, as it does when there is no microphone or it is not allowed.
+
+In the chat the video message is a circle with its length: press it to watch it there (pressed again, it stops); a ring fills as it plays. A video without sound has the [[icon:volume-x|Without sound]] mark.
+
+## Spoiler photos and videos
+
+[[icon:plus|Attach]] › **Spoiler photos or videos** lets you choose photos and videos that arrive **blurred**, under the word **Spoiler**: they show when pressed. The same with **Hide as a spoiler** in the **Send photos and videos** window. In the Photos and files panel too they stay blurred.
 
 ## Photos
 

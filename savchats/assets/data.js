@@ -129,7 +129,7 @@ addEventListener('pagehide', () => { flush().catch(() => {}); });
 // ------------------------------------------------------------------ settings
 
 export const DEFAULTS = {
-  theme: 'auto', lock: 30, nick: '', shareName: true, sharePresence: true, presence: 'auto',
+  theme: 'auto', lock: 30, nick: '', shareName: true, sharePresence: true, presence: 'auto', vmsgAudio: true,
   tickSent: true, tickDelivered: true, tickRead: true, showTime: true, clock: 'auto', seconds: false,
   dateSep: true, names: true, avatars: true, bigEmoji: true, bubble: '', theirs: '', shape: 'round', size: 'md', density: 'cozy', wall: 'none',
   enter: true, preview: true, photo: 'standard', linkify: true,
@@ -159,6 +159,9 @@ export const nick = () => (pref('shareName') ? myName() : '');
 
 export const contact = (id) => S.contacts.get(id) || null;
 /** The name of an ID as this account sees it: the name given, the name they share, or the ID. */
+/** Words hidden as a spoiler: ||like this|| (shown only when pressed). In a preview, a notification or a quote they stay hidden. */
+export const SPOIL_RE = /\|\|(?!\|)([\s\S]+?)\|\|/g;
+export const hideSpoilers = (s) => String(s || '').replace(SPOIL_RE, '▒▒▒▒');
 export const nameOf = (id) => { if (id === S.me?.id) return t('you'); const c = contact(id); return c?.alias || c?.nick || groupNick(id) || fmtId(id); };
 /** The name somebody who is not a contact shares in a group of this account (the first group that knows one). */
 export function groupNick(id) {

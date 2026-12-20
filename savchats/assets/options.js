@@ -8,7 +8,7 @@ import { btn, confirm, dialog, fail, h, mobile, put, select, toast, face, hue } 
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, download, size } from './store.js';
 import { brand, credit, go, setUser, signOut, userMenu } from './account.js';
-import { sections } from './shell.js';
+import { bottomBar, sections } from './shell.js';
 import { AUTO, isOpen, lock, unlock, vaults } from './vault.js';
 import { DEFAULTS, fmtId, pref, setPrefs } from './data.js';
 import { nameIn, shareSwitch } from './contacts.js';
@@ -195,6 +195,6 @@ export async function settingsScreen(root, want = '') {
   tabs.addEventListener('sav-tab-show', (e) => history.replaceState(null, '', '#/settings/' + e.detail.name));
 
   put(root, h('div.home.setp', h('header.htop', brand(), h('div.spacer'), userMenu()),
-    h('main.smain', h('div.shd', h('h1', t('settings'))) /* no way back to the home: the logo is it */, h('p.muted', t('settings_t')), tabs), credit()));
+    h('main.smain', h('div.shd', h('h1', t('settings'))) /* back to the chats: the logo, or the bar at the bottom on phones */, h('p.muted', t('settings_t')), tabs), credit(), bottomBar('settings')));
   document.title = t('settings') + ' – SavChats';
 }

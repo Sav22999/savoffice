@@ -31,6 +31,9 @@ of [SavOffice](../), at `/savchats/`. Italian and English.
 - **Rules of a chat** — deleting for everyone (within 10 minutes) and editing (within 30 minutes) can be turned off when the
   chat is made; later changes are proposals (`rulesq`, answered with `rulesa`) that hold once everybody accepted. The versions
   before an edit stay visible to everybody.
+- **Spoilers and video messages** — `||words||` covered until pressed (hidden in previews, notifications and quotes);
+  pictures and videos sent with `spoiler` arrive blurred; a video message is a file with `vmsg` (and `dur`, `mute` when
+  without sound), recorded from the front camera (`files.js` openCamera, recordVideo), at most a minute.
 - **From a SavOffice app** (`assets/suite.js`) — a copy of a file of another app, chosen in SavDrive by its kinds of file;
   or, for SavDocuments, SavSpreadsheets, SavPresentations and SavBooks, a link to take part: one single-use link per
   person, made by that app (`invite.create`, `share.link`) and sealed only for that person (the message `inv`). Only the

@@ -20,7 +20,7 @@
 import { S, api, now, tell } from './store.js';
 import { isOpen, awake, uidOf } from './vault.js';
 import { openFrom, sealFor, newId, fingerprint } from './crypto.js';
-import { addMsg, cleanLoc, cleanPoll, locFallback, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead } from './data.js';
+import { hideSpoilers, addMsg, cleanLoc, cleanPoll, locFallback, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead } from './data.js';
 import { newUid, seal } from './vault.js';
 import { t } from './i18n.js';
 
@@ -53,7 +53,7 @@ const ttlOf = (c) => (c.timer ? c.timer * 1000 : 0);
 export async function sendMsg(c, body) {
   awake();
   const at = now(), mid = newId();
-  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, poll: body.poll || undefined, loc: body.loc || undefined, inv: body.inv || undefined, invUrls: body.invUrls || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
+  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, poll: body.poll || undefined, loc: body.loc || undefined, spoiler: body.spoiler ? 1 : undefined, inv: body.inv || undefined, invUrls: body.invUrls || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
   if (c.timer) m.exp = at + ttlOf(c);
   m.uid = await uidOf(mid);
   m.rev = 0;
@@ -65,7 +65,7 @@ export async function sendMsg(c, body) {
 }
 /** Sends (again) a message of this account. */
 export async function deliver(c, m) {
-  const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || (m.poll ? '📊 ' + m.poll.q : m.loc ? locFallback(m.loc) : undefined), reply: m.reply || undefined, file: m.file || undefined, album: m.album?.length ? m.album : undefined, poll: m.poll ? { q: m.poll.q, opts: m.poll.opts, multi: m.poll.multi } : undefined, loc: m.loc || undefined, ttl: c.timer || undefined, nick: nick() };
+  const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || (m.poll ? '📊 ' + m.poll.q : m.loc ? locFallback(m.loc) : undefined), reply: m.reply || undefined, file: m.file || undefined, album: m.album?.length ? m.album : undefined, poll: m.poll ? { q: m.poll.q, opts: m.poll.opts, multi: m.poll.multi } : undefined, loc: m.loc || undefined, spoiler: m.spoiler || undefined, ttl: c.timer || undefined, nick: nick() };
   try {
     // a link to take part (suite.js): each person gets their own, and only it (the words are for an older SavChats)
     const each = m.t === 'inv' ? (id, o) => ({ ...o, inv: { app: m.inv.app, title: m.inv.title, role: m.inv.role, url: m.invUrls?.[id] }, text: `🔗 ${m.inv.title}: ${m.invUrls?.[id] ? location.origin + m.invUrls[id] : ''}` }) : undefined;
@@ -595,6 +595,7 @@ async function onMsg(c, e, o, ctx) {
     if (appOf(app) && url) { m.t = 'inv'; m.inv = { app, title: String(o.inv.title || '').slice(0, 160), role: ['editor', 'commenter', 'viewer'].includes(o.inv.role) ? o.inv.role : 'viewer', url }; m.text = ''; }
   }
   if (o.t === 'poll') { const p = cleanPoll(o.poll); if (p) { m.t = 'poll'; m.poll = p; m.votes = {}; m.text = ''; } } // a poll (its text is for an older SavChats: the question)
+  if (o.spoiler && (m.file || m.album)) m.spoiler = 1; // pictures and videos hidden until pressed
   if (o.ttl) m.exp = m.rx + Math.min(31536000, +o.ttl) * 1000;
   if (!c.rev) await putConv(c, { now: true });
   if (c.archived && !c.muted) { c.archived = false; putConv(c); }
@@ -813,7 +814,7 @@ function notify(notes) {
   const last = shown[shown.length - 1];
   const name = convName(last.c);
   const who = last.c.type === 'g' ? nameOf(last.m.from) + ': ' : '';
-  const body = pref('notifyText') ? who + (last.m.t === 'loc' ? '📍 ' + (last.m.loc?.name || t('loc_shared')) : last.m.t === 'inv' ? '🔗 ' + (last.m.inv?.title || '') : last.m.t === 'poll' ? '📊 ' + (last.m.poll?.q || '') : last.m.t === 'file' ? (last.m.album?.length > 1 ? '📷 ' + t(last.m.album.every((f) => /^image\//.test(f.mime || '')) ? 'album_photos' : 'album_media', { n: last.m.album.length }) : last.m.file?.voice ? '🎤 ' + t('voice_msg') : '📎 ' + (last.m.file?.name || t('file'))) : last.m.text) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
+  const body = pref('notifyText') ? who + (last.m.t === 'loc' ? '📍 ' + (last.m.loc?.name || t('loc_shared')) : last.m.t === 'inv' ? '🔗 ' + (last.m.inv?.title || '') : last.m.t === 'poll' ? '📊 ' + (last.m.poll?.q || '') : last.m.t === 'file' ? (last.m.album?.length > 1 ? '📷 ' + t(last.m.album.every((f) => /^image\//.test(f.mime || '')) ? 'album_photos' : 'album_media', { n: last.m.album.length }) : last.m.file?.voice ? '🎤 ' + t('voice_msg') : last.m.file?.vmsg ? '📹 ' + t('video_msg') : last.m.spoiler ? '🙈 ' + t('spoiler_media') : '📎 ' + (last.m.file?.name || t('file'))) : hideSpoilers(last.m.text)) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
   try {
     const n = new Notification(pref('notifyText') ? name : 'SavChats', { body: body.slice(0, 180), tag: 'savchats-' + last.c.uid, icon: 'icons/icon-192.png', silent: true });
     n.onclick = () => { focus(); location.hash = '#/c/' + last.c.uid; n.close(); };

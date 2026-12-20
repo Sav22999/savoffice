@@ -111,8 +111,9 @@ sav-empty-state .prow { margin-top: .6rem; }
 .hmain { min-width: 0; }
 .hhead { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; } .hhead h1 { font-size: 1.5rem; letter-spacing: -.025em; } .hhead .spacer { flex: 1; }
 /* the list of the home in a white card with its border, as the list of SavContacts and SavMail; its rows edge to edge */
-.hlist { display: grid; gap: 0; margin: 0; padding: .3rem 0; font-size: inherit; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 16px; overflow: hidden; }
-.hlist .crow { border-radius: 0; padding: .6rem 1rem; }
+.hlist { display: grid; gap: 0; margin: 0; padding: 0; font-size: inherit; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 16px; overflow: hidden; }
+.hlist .crow { border-radius: 0; padding: .75rem 1rem; } /* no padding around the rows: a row pointed at fills the card to its edges (its corners are the card's) */
+.hlist .crow + .crow { border-top: 1px solid color-mix(in oklab, var(--sav-color-border) 55%, transparent); }
 /* the trash: its note under the title, the chats and the contacts each under its own heading when both are there */
 .tnote { margin: -.4rem 0 1rem; font-size: .85rem; } .binsub { font-size: .95rem; margin: 1.2rem 0 .5rem; } .binrow time { white-space: nowrap; }
 .hempty, .hmain > .clocked { display: grid; place-items: center; padding: 3rem 1rem; }
@@ -497,4 +498,31 @@ video.vimg { width: 100%; background: #000; }
 .invgo { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .45rem .9rem; border-radius: 99px; background: var(--sav-color-primary); color: var(--sav-color-on-primary, #fff); text-decoration: none; font-weight: 600; }
 .invgo:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: 2px; } .invnote { font-size: .76rem; }
 .msg.me .invcard small.muted { color: inherit; opacity: .85; }
+/* spoilers: words covered until pressed (a pattern, not only a colour), pictures blurred under a cover */
+.spoiler { cursor: pointer; border-radius: 4px; padding: 0 .15em; background: repeating-linear-gradient(135deg, color-mix(in oklab, currentColor 55%, transparent) 0 3px, color-mix(in oklab, currentColor 40%, transparent) 3px 6px); color: transparent; transition: color .2s, background .2s; -webkit-user-select: none; user-select: none; }
+.spoiler a { color: transparent; pointer-events: none; } .spoiler.shown { color: inherit; background: color-mix(in oklab, currentColor 12%, transparent); -webkit-user-select: text; user-select: text; } .spoiler.shown a { color: inherit; pointer-events: auto; }
+.spoiler:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: 1px; }
+.spoilbox { position: relative; display: grid; } .spoilbox.hidden > :first-child { filter: blur(22px) saturate(.6); pointer-events: none; overflow: hidden; } .spoilbox { overflow: hidden; border-radius: 12px; }
+.spoilcover { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .2rem; color: #fff; background: rgb(0 0 0 / .35); text-shadow: 0 1px 2px rgb(0 0 0 / .6); font-weight: 650; }
+.spoilcover sav-icon { font-size: 1.6rem; } .spoilcover small { font-weight: 500; opacity: .95; } .spoilcover:focus-visible { outline: 3px solid var(--sav-color-primary); outline-offset: -3px; }
+.mpic.spoil img, .agrid.spoil img, .agrid.spoil video { filter: blur(14px); } .aspoil { margin-top: .2rem; }
+/* a video message: a circle with its time; a ring that fills as it plays */
+.bvmsg { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: block; width: min(15rem, 62vw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #000; --p: 0; }
+.bvmsg > img, .bvmsg > video { width: 100%; height: 100%; object-fit: cover; display: block; } .vmnone { display: grid; place-items: center; height: 100%; color: #fff; font-size: 2rem; }
+.bvmsg::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--sav-color-primary) calc(var(--p) * 360deg), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); pointer-events: none; }
+.vmicon { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; background: rgb(0 0 0 / .5); color: #fff; font-size: 1.3rem; transition: opacity .2s; }
+.bvmsg.playing .vmicon { opacity: 0; } .bvmsg.playing:hover .vmicon, .bvmsg.playing:focus-visible .vmicon { opacity: 1; } .bvmsg.loading .vmicon { animation: vmpulse 1s ease-in-out infinite; }
+@keyframes vmpulse { 50% { opacity: .4; } }
+.vmdur { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); padding: .1rem .5rem; border-radius: 99px; background: rgb(0 0 0 / .55); color: #fff; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.vmmute { position: absolute; right: 16%; bottom: 9%; padding: .15rem; border-radius: 50%; background: rgb(0 0 0 / .55); color: #fff; font-size: .8rem; display: grid; }
+.bvmsg:focus-visible { outline: 3px solid var(--sav-color-primary); outline-offset: 2px; }
+.msg:has(.bvmsg) .bub { background: transparent !important; box-shadow: none !important; padding: 0 !important; border: 0 !important; } .msg:has(.bvmsg) .bmeta { color: var(--sav-color-text-muted); }
+/* the window that records it */
+.vmrec { display: grid; justify-items: center; gap: .7rem; }
+.vmring { --p: 0; position: relative; width: min(17rem, 70vw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #000; }
+.vmring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#e5484d calc(var(--p) * 360deg), color-mix(in oklab, #fff 25%, transparent) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); pointer-events: none; opacity: 0; transition: opacity .2s; }
+.vmring.rec::after { opacity: 1; } .vmlive { width: 100%; height: 100%; object-fit: cover; display: block; } .vmlive.mirror { transform: scaleX(-1); }
+.vmtime { font-variant-numeric: tabular-nums; font-weight: 600; } .vmnote { text-align: center; min-height: 1em; } .vmnote:empty { display: none; }
+.vmbtns { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { .spoiler { transition: none; } .bvmsg.loading .vmicon { animation: none; } }
 

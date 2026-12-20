@@ -11,7 +11,7 @@
 import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuAt, mobile, put, select, sharedLongPress, toast, face, hue, copyText } from './ui.js';
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
-import { contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
+import { hideSpoilers, SPOIL_RE, setPrefs, contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
 import { canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
@@ -19,7 +19,7 @@ import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
 import { pollDialog, pollView, closePoll } from './polls.js';
 import { locDialog, locName, locView } from './location.js';
 import { inviteView } from './suite.js';
-import { ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
+import { canRecordVideo, isVidMsg, MAX_VIDEO_MSG, openCamera, recordVideo, ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 export const TIMERS = [0, 30, 300, 3600, 28800, 86400, 604800, 2592000];
@@ -114,9 +114,11 @@ const preview = (m) => {
   if (m.t === 'loc') return '📍 ' + locName(m.loc);
   if (m.t === 'inv') return '🔗 ' + (m.inv?.title || '');
   if (m.t === 'file' && isVoice(m.file)) return '🎤 ' + fileLabel(m.file);
-  if (m.t === 'file' && m.album?.length > 1) return '📷 ' + (m.text || albumText(m.album));
-  if (m.t === 'file') return (isImage(m.file) ? '📷 ' : isVideo(m.file) ? '🎬 ' : isAudio(m.file) ? '🎵 ' : '📎 ') + (m.text || m.file?.name || t('file'));
-  return m.text || '';
+  if (m.t === 'file' && isVidMsg(m.file)) return '📹 ' + fileLabel(m.file);
+  if (m.t === 'file' && m.spoiler) return '🙈 ' + (hideSpoilers(m.text) || t('spoiler_media'));
+  if (m.t === 'file' && m.album?.length > 1) return '📷 ' + (hideSpoilers(m.text) || albumText(m.album));
+  if (m.t === 'file') return (isImage(m.file) ? '📷 ' : isVideo(m.file) ? '🎬 ' : isAudio(m.file) ? '🎵 ' : '📎 ') + (hideSpoilers(m.text) || m.file?.name || t('file'));
+  return hideSpoilers(m.text);
 };
 /** The proposal waiting in a chat: what it changes, who accepted, and Accept / Decline for who has not answered yet. */
 export function proposalBox(c, after) {
@@ -178,6 +180,27 @@ export function sysText(m) {
 const URL_RE = /\b((?:https?:\/\/|www\.)[^\s<>"']+[^\s<>"'.,;:!?)\]])/gi;
 /** The words of a message, with its links (only http and https) when the settings say so. */
 export function richText(s) {
+  // ||words|| are a spoiler: covered until pressed (the cover is a button; pressed again it covers them back)
+  if (SPOIL_RE.test(s)) {
+    SPOIL_RE.lastIndex = 0;
+    const out = [];
+    let last = 0;
+    for (const m of s.matchAll(SPOIL_RE)) {
+      out.push(...linkText(s.slice(last, m.index)));
+      const sp = h('span.spoiler', { role: 'button', tabindex: 0, 'aria-label': t('spoiler_show'), 'aria-expanded': 'false', title: t('spoiler_show') }, ...linkText(m[1]));
+      const flip = (e) => { if (e.target.closest('a') && sp.classList.contains('shown')) return; e.preventDefault(); e.stopPropagation(); const on = sp.classList.toggle('shown'); sp.setAttribute('aria-expanded', String(on)); sp.setAttribute('aria-label', t(on ? 'spoiler_hide' : 'spoiler_show')); sp.title = t(on ? 'spoiler_hide' : 'spoiler_show'); };
+      sp.addEventListener('click', flip);
+      sp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') flip(e); });
+      out.push(sp);
+      last = m.index + m[0].length;
+    }
+    out.push(...linkText(s.slice(last)));
+    SPOIL_RE.lastIndex = 0;
+    return out;
+  }
+  return linkText(s);
+}
+function linkText(s) {
   const out = [];
   let last = 0;
   if (pref('linkify')) for (const m of s.matchAll(URL_RE)) {
@@ -194,6 +217,7 @@ const onlyEmoji = (s) => { const x = s.trim(); return x && x.length <= 16 && /^(
 // ------------------------------------------------------------------ the screen
 
 let current = null; // the chat open now (uid)
+const revealed = new Set(); // the spoiler pictures pressed (mid), while the page stays
 
 export async function chatsScreen(root, place, openUid) {
   const archived = place === 'archived', bin = place === 'trash';
@@ -689,8 +713,18 @@ async function convView(pane, c, o = {}) {
   }
 
   function fileView(m) {
+    const el = fileViewOf(m);
+    if (!m.spoiler || revealed.has(m.mid) || !el || isVidMsg(m.file)) return el;
+    // a spoiler: the pictures blurred under a cover; pressed, they show (and stay shown while the page stays)
+    const cover = h('button.spoilcover', { type: 'button', 'aria-label': t('spoiler_media_show') }, icon('eye-off'), h('span', t('spoiler_media')), h('small', t('spoiler_tap')));
+    const box = h('div.spoilbox.hidden', el, cover);
+    cover.addEventListener('click', (e) => { e.stopPropagation(); revealed.add(m.mid); box.classList.remove('hidden'); cover.remove(); });
+    return box;
+  }
+  function fileViewOf(m) {
     const f = m.file;
     const all = filesOf(m);
+    if (isVidMsg(f)) return vidMsgView(m, f);
     if (all.length > 1) {
       // an album: up to four tiles (the fourth says how many more), each opening the viewer at its photo
       const shown = all.slice(0, 4), more = all.length - shown.length;
@@ -715,6 +749,34 @@ async function convView(pane, c, o = {}) {
     }
     const bar = h('sav-progress-bar', { value: 0, hidden: true });
     return h('div', h('button.bfile', { type: 'button', title: t('download'), onclick: async () => { bar.hidden = false; try { download(await fetchFile(f, (p) => { bar.value = Math.round(p * 100); }), f.name); } catch (e) { fail(e); } finally { bar.hidden = true; } } }, icon(/pdf$/i.test(f.name) ? 'file-text' : 'file'), h('span', h('b', f.name), h('small', size(f.size || 0))), icon('download')), bar);
+  }
+
+  /** A video message: a circle with its first frame and its length; pressed, it plays there (with its sound, if it has one). */
+  function vidMsgView(m, f) {
+    const time = h('span.vmdur', fmtDur(f.dur));
+    const box = h('button.bvmsg', { type: 'button', 'aria-label': t('video_msg') + ', ' + fmtDur(f.dur) + (f.mute ? ', ' + t('vmsg_silent') : ''), title: t('video_msg') },
+      f.thumb ? h('img', { src: f.thumb, alt: '' }) : h('span.vmnone', icon('video')), h('span.vmicon', icon('play')), time, f.mute ? h('span.vmmute', icon('volume-x')) : null);
+    let v = null;
+    box.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!v) {
+        box.classList.add('loading');
+        try {
+          const b = await fetchFile(f);
+          v = h('video', { src: URL.createObjectURL(b), playsinline: true, preload: 'auto' });
+          v.addEventListener('timeupdate', () => { const d = v.duration && isFinite(v.duration) ? v.duration : f.dur || 1; box.style.setProperty('--p', String(Math.min(1, v.currentTime / d))); time.textContent = fmtDur(Math.max(0, d - v.currentTime)); });
+          v.addEventListener('ended', () => { box.classList.remove('playing'); box.style.setProperty('--p', '0'); time.textContent = fmtDur(f.dur); put(box.querySelector('.vmicon'), icon('play')); });
+          box.querySelector('img, .vmnone')?.remove();
+          box.prepend(v);
+        } catch (err) { fail(err); return; } finally { box.classList.remove('loading'); }
+      }
+      if (v.paused) {
+        document.querySelectorAll('.bvmsg video').forEach((x) => { if (x !== v) x.pause(); });
+        await v.play().catch(() => {});
+        box.classList.add('playing'); put(box.querySelector('.vmicon'), icon('pause'));
+      } else { v.pause(); box.classList.remove('playing'); put(box.querySelector('.vmicon'), icon('play')); }
+    });
+    return box;
   }
 
   async function viewer(m, start = 0) {
@@ -832,10 +894,31 @@ async function convView(pane, c, o = {}) {
     ['file', t('attach_file'), () => pickFiles()],
     ['hard-drive', driveLabel(), async () => { const files = await fromDrive(); if (files?.length) await sendFiles(files); }],
     ['images', t('from_photos'), () => fromPhotos()], // photos and videos of SavPhotos, several together (an album)
-    ['layout-grid', t('suite_menu'), () => fromSuite()], // a copy of a file of another app, or a link to take part in it
+    ['layout-grid', t('suite_menu'), () => fromSuite()],
+    canRecordVideo() ? ['video', t('vmsg_menu'), () => videoMsgDialog()] : null, // a video message, from the front camera
+    ['eye-off', t('spoiler_text_menu'), () => spoilerText()], // ||words|| covered until pressed
+    ['image', t('spoiler_media_menu'), () => pickSpoiler()], // pictures and videos hidden under a cover // a copy of a file of another app, or a link to take part in it
     ['map-pin', t('loc_menu'), () => { if (!c.left) locDialog(c); }], // the position of now
     ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }], // a poll: in groups and between two people
   ].filter(Boolean), { placement: 'top-start' });
+  /** The words selected in the box become a spoiler (||…||); nothing selected: the marks, with the cursor between them. */
+  function spoilerText() {
+    if (c.left) return;
+    const el = ta.shadowRoot?.querySelector('textarea') || ta.querySelector?.('textarea');
+    const v = String(ta.value || ''), a = el?.selectionStart ?? v.length, b = el?.selectionEnd ?? v.length;
+    const sel = v.slice(a, b);
+    ta.value = v.slice(0, a) + '||' + sel + '||' + v.slice(b);
+    swap();
+    setTimeout(() => { ta.focus(); const at = a + 2 + sel.length; try { el?.setSelectionRange(sel ? at + 2 : a + 2, sel ? at + 2 : a + 2); } catch { /* not a text field */ } }, 30);
+  }
+  /** Pictures and videos chosen to go as a spoiler: the window of the album, with «Hide as a spoiler» on. */
+  function pickSpoiler() {
+    if (c.left) return;
+    const inp = h('input', { type: 'file', multiple: true, accept: 'image/*,video/*', hidden: true });
+    inp.addEventListener('change', () => { const list = [...inp.files].filter((f) => (isImage(f) || isVideo(f)) && f.size <= (S.limits.file || 104857600)); inp.remove(); if (list.length) albumDialog(list, { spoiler: true }); });
+    document.body.append(inp);
+    inp.click();
+  }
   /** Another app of SavOffice: a copy of a file (SavDrive) or, where the app shares by link, a link to take part for each person. */
   async function fromSuite() {
     if (c.left) return;
@@ -873,7 +956,7 @@ async function convView(pane, c, o = {}) {
     awake();
     typing(c, false);
     if (editing) { const m = editing; editing = null; ta.value = ''; showReply(); if (text !== m.text) await editMsg(c, m, text).catch(fail); drawMsgs(); return; }
-    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (replyTo.text || labelOf(replyTo)).slice(0, 160) } : null;
+    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160) } : null;
     replyTo = null; showReply();
     ta.value = '';
     swap();
@@ -940,13 +1023,15 @@ async function convView(pane, c, o = {}) {
   window.__savchatsSend = sendFiles; // a file handed over by another app goes here (app.js)
 
   // the window of an album: the photos and videos chosen (one can be taken away, others added), a caption, Send
-  function albumDialog(first) {
+  function albumDialog(first, opt = {}) {
     let items = first.slice();
     const urls = new Map();
     const urlOf = (f) => { if (!urls.has(f)) urls.set(f, URL.createObjectURL(f)); return urls.get(f); };
     const grid = h('div.agrid'), note = h('p.anote');
     const words = String(ta.value || '').trim();
     const cap = h('sav-input', { label: t('caption'), value: words, size: 'sm', maxlength: 2000 });
+    const spoil = h('sav-switch.aspoil', { checked: opt.spoiler ? true : null, size: 'sm' }, t('spoiler_switch'));
+    spoil.addEventListener('change', () => grid.classList.toggle('spoil', !!spoil.checked));
     let d = null;
     const add = () => {
       const inp = h('input', { type: 'file', multiple: true, accept: 'image/*,video/*', hidden: true });
@@ -959,17 +1044,18 @@ async function convView(pane, c, o = {}) {
         isVideo(f) ? [h('video', { src: urlOf(f), muted: true, preload: 'metadata', playsinline: true }), icon('play', { class: 'mplay' })] : h('img', { src: urlOf(f), alt: f.name }),
         h('button.arm', { type: 'button', 'aria-label': t('album_remove') + ': ' + f.name, title: t('album_remove'), onclick: () => { items = items.filter((x) => x !== f); if (items.length) draw(); else d?.hide(); } }, icon('x')))),
         h('button.aadd', { type: 'button', onclick: add }, icon('plus'), h('small', t('album_add'))));
+      grid.classList.toggle('spoil', !!spoil.checked);
       note.textContent = items.length > ALBUM ? t('album_split', { n: items.length, k: Math.ceil(items.length / ALBUM) }) : t('album_n_sel', { n: items.length });
     };
     draw();
-    d = dialog({ title: t('album_title'), width: '40rem', cls: 'albdlg', body: [grid, note, cap], onclose: () => urls.forEach((u) => URL.revokeObjectURL(u)), actions: [
+    d = dialog({ title: t('album_title'), width: '40rem', cls: 'albdlg', body: [grid, note, cap, spoil], onclose: () => urls.forEach((u) => URL.revokeObjectURL(u)), actions: [
       { label: t('cancel') },
       { label: t('send'), icon: 'send-horizontal', primary: true, run: () => {
         if (words) { ta.value = ''; swap(); if (c.draft) { c.draft = ''; putConv(c); } }
-        sendAlbum(items.slice(), String(cap.value || '').trim());
+        sendAlbum(items.slice(), String(cap.value || '').trim(), !!spoil.checked);
       } }] });
   }
-  async function sendAlbum(items, text) {
+  async function sendAlbum(items, text, spoiler = false) {
     for (let k = 0; k < items.length; k += ALBUM) {
       const part = items.slice(k, k + ALBUM);
       const bar = h('sav-progress-bar', { value: 0 }), label = h('span', t('album_up', { i: 1, n: part.length }));
@@ -985,8 +1071,8 @@ async function convView(pane, c, o = {}) {
           out.push(f);
         }
         card.remove();
-        if (out.length === 1) await sendMsg(c, { t: 'file', file: out[0], text: k === 0 ? text : '' });
-        else await sendMsg(c, { t: 'file', file: { ...out[0], thumb: undefined }, album: out, text: k === 0 ? text : '' });
+        if (out.length === 1) await sendMsg(c, { t: 'file', file: out[0], text: k === 0 ? text : '', spoiler });
+        else await sendMsg(c, { t: 'file', file: { ...out[0], thumb: undefined }, album: out, text: k === 0 ? text : '', spoiler });
       } catch (e) { card.remove(); fail(e); }
     }
   }
@@ -1039,7 +1125,7 @@ async function convView(pane, c, o = {}) {
   }
   async function sendVoice(v) {
     if (c.left) return;
-    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (replyTo.text || labelOf(replyTo)).slice(0, 160) } : null;
+    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160) } : null;
     replyTo = null; showReply();
     const card = h('div.upl', icon('mic'), h('span', t('voice_msg') + ' · ' + fmtDur(v.dur)), h('sav-progress-bar', { value: 0 }));
     inner.append(card);
@@ -1047,6 +1133,78 @@ async function convView(pane, c, o = {}) {
     try {
       const f = await upload(v.file, (p) => { card.querySelector('sav-progress-bar').value = Math.round(p * 100); });
       Object.assign(f, { voice: 1, dur: v.dur, wave: v.wave });
+      card.remove();
+      await sendMsg(c, { t: 'file', file: f, reply });
+    } catch (e) { card.remove(); fail(e); }
+  }
+  // ---------------------------------------------------------------- video messages
+  // the front camera in a circle: Record, then Stop (at most a minute: then it stops by itself); it is seen again before
+  // Send, or done again. With sound or without: for who does not speak, a video message is what a voice message is to others.
+  async function videoMsgDialog() {
+    if (c.left || contact(c.peer)?.blocked) return;
+    let cam = null, rec = null, got = null, tick = null, url = '', wantAudio = pref('vmsgAudio') !== false;
+    const live = h('video.vmlive', { muted: true, playsinline: true, autoplay: true });
+    const ring = h('div.vmring', live);
+    const time = h('span.vmtime', { role: 'timer' }, `0:00 / ${fmtDur(MAX_VIDEO_MSG)}`);
+    const note = h('small.muted.vmnote');
+    const sound = h('sav-switch', { checked: wantAudio ? true : null, size: 'sm' }, t('vmsg_audio'));
+    const row = h('div.vmbtns');
+    const body = h('div.vmrec', ring, time, sound, note, row);
+    const stopCam = () => { cam?.stream.getTracks().forEach((x) => x.stop()); cam = null; };
+    const d = dialog({ title: t('vmsg_title'), width: '24rem', cls: 'vmdlg', body, actions: [{ label: t('cancel') }], onclose: () => { clearInterval(tick); rec?.cancel(); stopCam(); if (url) URL.revokeObjectURL(url); typing(c, false); } });
+    const start = async () => {
+      stopCam();
+      note.textContent = '';
+      try { cam = await openCamera(wantAudio); }
+      catch (e) { note.textContent = t(e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? 'cam_denied' : 'cam_none'); put(row); return; }
+      if (wantAudio && !cam.audio) note.textContent = t('vmsg_noaudio');
+      live.srcObject = cam.stream; live.muted = true; live.classList.add('mirror'); live.controls = false;
+      await live.play().catch(() => {});
+      ring.style.setProperty('--p', '0'); ring.classList.remove('rec');
+      time.textContent = `0:00 / ${fmtDur(MAX_VIDEO_MSG)}`;
+      sound.disabled = false;
+      put(row, btn(t('vmsg_start'), { icon: 'circle', variant: 'danger', appearance: 'solid', onclick: record }));
+    };
+    const record = () => {
+      if (!cam) return;
+      rec = recordVideo(cam.stream);
+      sound.disabled = true;
+      ring.classList.add('rec');
+      tick = setInterval(() => { const s = rec.secs(); time.textContent = `${fmtDur(s)} / ${fmtDur(MAX_VIDEO_MSG)}`; ring.style.setProperty('--p', String(Math.min(1, s / MAX_VIDEO_MSG))); if (s >= MAX_VIDEO_MSG) stop(); }, 200);
+      put(row, btn(t('vmsg_stop'), { icon: 'square', variant: 'neutral', appearance: 'solid', onclick: stop }));
+    };
+    const stop = async () => {
+      if (!rec || rec.stopping) return;
+      rec.stopping = true;
+      clearInterval(tick);
+      got = await rec.stop();
+      rec = null;
+      stopCam();
+      ring.classList.remove('rec');
+      if (got.dur < 1 || !got.file.size) { toast(t('vmsg_short')); got = null; return start(); }
+      // seen again: the recording plays in the circle (press to pause), then Do it again or Send
+      url = URL.createObjectURL(got.file);
+      live.srcObject = null; live.classList.remove('mirror'); live.src = url; live.muted = !got.audio; live.loop = true;
+      live.play().catch(() => {});
+      live.onclick = () => (live.paused ? live.play() : live.pause());
+      time.textContent = fmtDur(got.dur) + (got.audio ? '' : ' · ' + t('vmsg_silent'));
+      put(row,
+        btn(t('vmsg_again'), { icon: 'rotate-ccw', appearance: 'outline', variant: 'neutral', onclick: () => { live.pause(); live.removeAttribute('src'); live.onclick = null; URL.revokeObjectURL(url); url = ''; got = null; start(); } }),
+        btn(t('send'), { icon: 'send-horizontal', variant: 'primary', appearance: 'solid', onclick: () => { const v = got; got = null; d.hide(); sendVideoMsg(v); } }));
+    };
+    sound.addEventListener('change', () => { wantAudio = !!sound.checked; setPrefs({ vmsgAudio: wantAudio }); if (!rec) start(); });
+    start();
+  }
+  async function sendVideoMsg(v) {
+    if (c.left || !v) return;
+    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160) } : null;
+    replyTo = null; showReply();
+    const card = h('div.upl', icon('video'), h('span', t('video_msg') + ' · ' + fmtDur(v.dur)), h('sav-progress-bar', { value: 0 }));
+    inner.append(card);
+    scroller.scrollTop = scroller.scrollHeight;
+    try {
+      const f = await upload(v.file, (p) => { card.querySelector('sav-progress-bar').value = Math.round(p * 100); });
+      Object.assign(f, { vmsg: 1, dur: v.dur, mute: v.audio ? undefined : 1 });
       card.remove();
       await sendMsg(c, { t: 'file', file: f, reply });
     } catch (e) { card.remove(); fail(e); }
@@ -1273,7 +1431,7 @@ function panelBody(c, tab, ctx, redraw) {
     const more = ctx.hasMore?.() ? btn(t('older'), { size: 'sm', appearance: 'outline', variant: 'neutral', onclick: async () => { if (await ctx.more()) redraw(); } }) : null;
     if (!files.length) return [h('div.pempty', empty('images', t('media_none'), t('media_none_t'))), more];
     return [
-      pics.length ? sec(t('media_pics'), h('div.mgrid', pics.map(({ m, f, i }) => h('button.mpic', { type: 'button', title: f.name, onclick: () => ctx.viewer?.(m, i) },
+      pics.length ? sec(t('media_pics'), h('div.mgrid', pics.map(({ m, f, i }) => h('button.mpic', { type: 'button', title: f.name, class: m.spoiler ? 'spoil' : '', onclick: () => ctx.viewer?.(m, i) },
         // a preview (with ▶ on a video); a video sent before previews existed: its icon and its name
         f.thumb ? [h('img', { src: f.thumb, alt: f.name, loading: 'lazy' }), isVideo(f) ? icon('play', { class: 'mplay' }) : null] : h('span.mnone', icon(isVideo(f) ? 'film' : 'image'), h('small', f.name)))))) : null,
       voices.length ? sec(t('media_voice'), h('div.mfiles', voices.map((m) => h('button.mfile', { type: 'button', onclick: () => goTo(m) }, icon('mic'),

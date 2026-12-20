@@ -1,7 +1,16 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 
 export const CHANGES = [
+  {
+    v: '1.5.0', date: '2026-12-20', items: [
+      ['Video messages: + › Video message records the front camera in a circle, up to a minute, with or without sound; in the chat it plays in its circle', 'Messaggi video: + › Messaggio video registra la fotocamera frontale in un cerchio, fino a un minuto, con o senza audio; nella chat si guarda nel suo cerchio'],
+      ['Spoiler text: ||words|| arrive covered and show when pressed (+ › Spoiler text puts the marks around the words selected); covered also in the list, notifications and replies', 'Testo spoiler: ||parole|| arrivano coperte e si mostrano premendole (+ › Testo spoiler mette i segni attorno alle parole selezionate); coperte anche nell’elenco, nelle notifiche e nelle risposte'],
+      ['Spoiler photos and videos: blurred under a cover until pressed (+ › Spoiler photos or videos, or «Hide as a spoiler» when sending several)', 'Foto e video spoiler: sfocati sotto una copertura finché non li premi (+ › Foto o video spoiler, o «Nascondi come spoiler» inviandone più d’uno)'],
+      ['Settings is in the side menu and, on phones, in the bar at the bottom (also while in Settings)', 'Le Impostazioni sono nel menu laterale e, sul telefono, nella barra in basso (anche mentre sei nelle Impostazioni)'],
+      ['Fixed: pointing at a chat of the list no longer leaves two strips of the card above and below it', 'Corretto: puntando una chat dell’elenco non restano più due strisce del riquadro sopra e sotto'],
+    ],
+  },
   {
     v: '1.4.0', date: '2026-12-20', items: [
       ['In a group, the people who are not your contacts show with the name they share (no longer only their ID), from the moment you join; it changes when they change it, and goes when they stop sharing it', 'In un gruppo, chi non è tra i tuoi contatti compare con il nome che condivide (non più solo con l’ID), da quando entri; cambia quando lo cambia, e sparisce se smette di condividerlo'],

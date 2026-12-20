@@ -27,10 +27,12 @@ export const isAudio = (f) => /^audio\//.test(f?.mime || f?.type || '');
 
 /** A voice message: recorded in the chat, with its length (seconds) and the shape of its sound (48 levels 0–15, in hex). */
 export const isVoice = (f) => !!f?.voice && isAudio(f);
+/** A video message: recorded in the chat with the front camera (in a circle), with its length; with or without sound. */
+export const isVidMsg = (f) => !!f?.vmsg && isVideo(f);
 export const fmtDur = (s) => { s = Math.max(0, Math.round(Number(s) || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const waveOf = (f) => { const w = [...String(f?.wave || '').slice(0, 96)].map((ch) => parseInt(ch, 16) || 0); return w.length ? w : Array(48).fill(3); };
 /** The words for a file in a quote, a preview, a notification: a voice message has no name of its own. */
-export const fileLabel = (f) => (!f ? '' : isVoice(f) ? t('voice_msg') + (f.dur ? ' · ' + fmtDur(f.dur) : '') : f.name || t('file'));
+export const fileLabel = (f) => (!f ? '' : isVoice(f) ? t('voice_msg') + (f.dur ? ' · ' + fmtDur(f.dur) : '') : isVidMsg(f) ? t('video_msg') + (f.dur ? ' · ' + fmtDur(f.dur) : '') : f.name || t('file'));
 /** The words for several photos and videos sent together. */
 export const albumText = (list) => t(list.every(isImage) ? 'album_photos' : list.every(isVideo) ? 'album_videos' : 'album_media', { n: list.length });
 /** The words for the file(s) of a message, in a quote or a preview. */
@@ -106,6 +108,50 @@ export async function recordVoice(onLevel = () => {}) {
         const d = new Date(), p = (n) => String(n).padStart(2, '0');
         const name = `${t('voice_file')}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
         res({ file: new File(parts, name, { type: mime }), dur, wave: shape(levels) });
+      };
+      try { rec.stop(); } catch { rec.onstop(); }
+    }),
+  };
+}
+
+// ------------------------------------------------------------------ video messages
+
+/** What this browser records for a video message: WebM (VP9 or VP8, Opus) or MP4 on Safari. */
+const VIDEO_MIME = typeof MediaRecorder === 'undefined' ? '' : ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4;codecs=avc1,mp4a', 'video/mp4'].find((m) => MediaRecorder.isTypeSupported?.(m)) || '';
+export const canRecordVideo = () => !!(VIDEO_MIME && window.isSecureContext && navigator.mediaDevices?.getUserMedia);
+export const MAX_VIDEO_MSG = 60;
+/**
+ * The front camera, square, for a video message: with the microphone when asked and when it can be had (else only the
+ * picture: a video message without sound is fine, for who does not or cannot speak). {stream, audio}.
+ */
+export async function openCamera(audio = true) {
+  const video = { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 }, aspectRatio: { ideal: 1 }, frameRate: { ideal: 30, max: 30 } };
+  if (audio) {
+    try { return { stream: await navigator.mediaDevices.getUserMedia({ video, audio: { echoCancellation: true, noiseSuppression: true } }), audio: true }; } catch (e) { if (e?.name === 'NotAllowedError' && !(await camAllowed())) throw e; }
+  }
+  return { stream: await navigator.mediaDevices.getUserMedia({ video }), audio: false };
+}
+const camAllowed = async () => { try { return (await navigator.permissions?.query({ name: 'camera' }))?.state !== 'denied'; } catch { return true; } };
+/** A video message being recorded from that stream: stop() gives {file, dur}, cancel() throws it away. Nothing leaves the browser meanwhile. */
+export function recordVideo(stream) {
+  const withAudio = stream.getAudioTracks().length > 0;
+  const mime = withAudio ? VIDEO_MIME : VIDEO_MIME.replace(/,opus|,mp4a/, '');
+  let rec;
+  try { rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported(mime) ? mime : VIDEO_MIME, videoBitsPerSecond: 900000, audioBitsPerSecond: 48000 }); } catch { rec = new MediaRecorder(stream); }
+  const parts = [], t0 = performance.now();
+  const secs = () => (performance.now() - t0) / 1000;
+  rec.ondataavailable = (e) => { if (e.data?.size) parts.push(e.data); };
+  rec.start(500);
+  return {
+    secs,
+    cancel: () => { rec.onstop = null; try { rec.stop(); } catch { /* stopped */ } },
+    stop: () => new Promise((res) => {
+      const dur = Math.round(secs() * 10) / 10;
+      rec.onstop = () => {
+        const type = (rec.mimeType || VIDEO_MIME).split(';')[0] || 'video/webm', ext = type === 'video/mp4' ? 'mp4' : 'webm';
+        const d = new Date(), p = (n) => String(n).padStart(2, '0');
+        const name = `${t('video_file')}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.${ext}`;
+        res({ file: new File(parts, name, { type }), dur, audio: withAudio });
       };
       try { rec.stop(); } catch { rec.onstop(); }
     }),

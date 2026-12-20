@@ -12,6 +12,8 @@ Write in the **Write a message** box, at the bottom of the chat, and press [[key
 
 A message can be up to 20,000 characters long. Web addresses become links, and a message of emoji only is shown large (both are changed in [[menu:Settings > Messages]]).
 
+**Spoiler text**: the words between two pairs of bars, `||like this||`, arrive covered and are read by pressing them (pressed again, they are covered). Select the words in the box and choose [[icon:plus|Attach]] › **Spoiler text** to do it; with nothing selected, the bars show with the cursor between them. In the list of chats, in notifications and in replies they stay covered.
+
 > [!tip]
 > What you leave written without sending stays: it is the **draft** of that chat, and you find it again when you come back, also on another device.
 

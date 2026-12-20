@@ -12,6 +12,8 @@ Scrivi nel riquadro **Scrivi un messaggio**, in fondo alla chat, e premi [[key:E
 
 Un messaggio può essere lungo fino a 20.000 caratteri. Gli indirizzi web diventano link, e un messaggio di sole emoji si mostra grande (si cambiano in [[menu:Impostazioni > Messaggi]]).
 
+**Testo spoiler**: le parole tra due coppie di barre, `||così||`, arrivano coperte e si leggono premendole (premute di nuovo, si coprono). Seleziona le parole nel riquadro e scegli [[icon:plus|Allega]] › **Testo spoiler** per metterle tu; senza selezione, le barre compaiono con il cursore in mezzo. Nell’elenco delle chat, nelle notifiche e nelle risposte restano coperte.
+
 > [!tip]
 > Quello che lasci scritto senza inviare resta: è la **bozza** di quella chat, e la ritrovi quando ci torni, anche su un altro dispositivo.
 
