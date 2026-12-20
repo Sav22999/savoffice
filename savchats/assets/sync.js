@@ -5,12 +5,15 @@
  * this account in the same request (ch.send). Fetching: while the Vault is open the page asks the server for envelopes every
  * few seconds (more slowly when it is hidden), opens them, keeps what they carry in the archive and only then tells the
  * server it can forget them (ch.ack). The kinds of envelope:
- *   msg    a message {mid, at, g (the group), t, text, reply, file, ttl (seconds it lives), nick (the name of who sends)}
+ *   msg    a message {mid, at, g (the group), t, text, reply, file, ttl (seconds it lives), nick (the name of who sends, '' if not shared)}
  *   rcpt   got (s: d) or read (s: r) {mids}
  *   typ    writing now {g, on} (of the moment: gone from the server after 30 seconds)
  *   edit   {mid, text} · del {mid} (deleted for everybody) · react {mid, e}
  *   grp    the state of a group, from one of its admins {gid, name, members: [{id, pub}], admins}
  *   leave  {gid}: who sends it left the group · timer {g, ttl}: messages that go by themselves, on or off
+ *   pres   {s: on | busy | off | na, ask} (of the moment, like typ): the status shared with the contacts, ask: tell me yours
+ *   hi     {nick, upd}: who sends it added this account (the empty chat appears on both sides, its name shared if it is),
+ *          or (upd) only the name it shares now ('' when it no longer shares one)
  * An envelope that does not open (a key that changed, made up on the way) is thrown away. An envelope from a key that is not
  * the one known for that ID warns the person in the chat (the contact goes back to level 1).
  */
@@ -73,6 +76,7 @@ export async function deliver(c, m) {
     for (const x of r.items || []) if (x.uid === m.uid) { m.id = x.id; m.rev = x.rev; }
     if (missing.length || r.missing?.length) m.missing = [...new Set([...missing, ...(r.missing || [])])];
     if (m.id > (c.mark || 0)) { c.mark = m.id; api('ch.read', { conv: c.uid, mark: m.id }).catch(() => {}); }
+    hurry(30000); // its two ticks, and the reply, come sooner
   } catch (e) {
     m.st = 'failed';
     tell('msgs');
@@ -106,19 +110,78 @@ export async function react(c, m, e) {
 }
 /** A message of this account changed, for everybody. */
 export async function editMsg(c, m, text) {
+  if (!canEdit(c, m)) throw Object.assign(new Error('ch_edit_late'), { code: c.noEdit ? 'ch_edit_off' : 'ch_edit_late' });
+  m.hist = [...(m.hist || []), { text: m.text, at: m.edited || m.at }].slice(-HIST_MAX); // the versions before stay visible
   m.text = text;
   m.edited = now();
   putMsg(c.uid, m);
   tell('msgs');
-  await sendTo(c, { k: 'edit', g: c.type === 'g' ? c.gid : undefined, mid: m.mid, text });
+  await sendTo(c, { k: 'edit', g: c.type === 'g' ? c.gid : undefined, mid: m.mid, text, at: m.edited });
+}
+/**
+ * The rules of a chat, the same for everybody in it: deleting for everyone and editing can be turned off (when the chat is
+ * made, or later: in a group by an admin), and even when on they are possible only for a while after sending (the others
+ * refuse a change that comes later, by the time it carries, with a little room for a slow delivery).
+ */
+export const DEL_WINDOW = 10 * 60000, EDIT_WINDOW = 30 * 60000, HIST_MAX = 20;
+const LATE = 2 * 60000;
+export const canDeleteAll = (c, m) => !!m.me && !m.del && m.st !== 'failed' && !c.noDel && now() - (m.at || 0) <= DEL_WINDOW;
+export const canEdit = (c, m) => !!m.me && !m.del && !['poll', 'loc', 'sys'].includes(m.t) && !!m.text && !c.noEdit && now() - (m.at || 0) <= EDIT_WINDOW;
+/**
+ * The rules chosen when a chat is made (Add a contact): they hold at once, for both. The others accept them only while the
+ * chat is new (init, within RULES_INIT of its making on their side); any later change is a proposal (proposeRules).
+ */
+const RULES_INIT = 10 * 60000;
+export async function initRules(c, r) {
+  c.noDel = !!r.noDel; c.noEdit = !!r.noEdit;
+  await putConv(c);
+  await sysMsg(c, { k: 'rules', by: S.me.id, val: { noDel: c.noDel, noEdit: c.noEdit } });
+  await sendTo(c, { k: 'rules', g: c.type === 'g' ? c.gid : undefined, noDel: c.noDel, noEdit: c.noEdit, init: 1 });
+}
+/**
+ * A change of the rules of a chat, proposed by anybody in it: it holds only once everybody in the chat has accepted it
+ * (one «no» drops it); until then the rules before stay. A new proposal takes the place of one still waiting.
+ *   c.ruleProp {pid, by, val: {noDel, noEdit}, ok: {ID: true | false}, at}
+ */
+export async function proposeRules(c, r) {
+  const val = { noDel: !!r.noDel, noEdit: !!r.noEdit }, g = c.type === 'g' ? c.gid : undefined;
+  if (!!c.noDel === val.noDel && !!c.noEdit === val.noEdit) { if (c.ruleProp) { c.ruleProp = null; await putConv(c); } return; }
+  const pid = newId();
+  c.ruleProp = { pid, by: S.me.id, val, ok: { [S.me.id]: true }, at: now() };
+  await putConv(c);
+  await sysMsg(c, { k: 'ruleprop', by: S.me.id, pid, val });
+  await sendTo(c, { k: 'rulesq', g, pid, noDel: val.noDel, noEdit: val.noEdit });
+}
+/** This account says yes or no to the proposal waiting in a chat. */
+export async function answerRules(c, yes) {
+  const p = c.ruleProp;
+  if (!p || p.ok[S.me.id] !== undefined) return;
+  p.ok = { ...p.ok, [S.me.id]: !!yes };
+  await sendTo(c, { k: 'rulesa', g: c.type === 'g' ? c.gid : undefined, pid: p.pid, yes: yes ? 1 : 0 });
+  await settleRules(c, S.me.id);
+}
+/** Who must accept a proposal: everybody in the chat. */
+export const ruleVoters = (c) => (c.type === 'g' ? (c.members || []) : [S.me.id, c.peer]);
+async function settleRules(c, who) {
+  const p = c.ruleProp;
+  if (!p) return;
+  if (p.ok[who] === false) { c.ruleProp = null; await putConv(c); await sysMsg(c, { k: 'ruleno', by: who }); return; }
+  if (ruleVoters(c).every((id) => p.ok[id])) {
+    c.noDel = p.val.noDel; c.noEdit = p.val.noEdit; c.ruleProp = null;
+    await putConv(c);
+    await sysMsg(c, { k: 'rules', by: p.by, val: p.val, agreed: 1 });
+    return;
+  }
+  await putConv(c);
 }
 /** A message of this account deleted for everybody: its words and its file go, a trace stays. */
 export async function deleteForAll(c, m) {
   const f = filesOf(m).map((x) => x.fuid).filter(Boolean);
-  Object.assign(m, { del: true, text: '', file: null, album: undefined, reply: null, re: {} });
+  if (!canDeleteAll(c, m)) throw Object.assign(new Error('ch_del_late'), { code: c.noDel ? 'ch_del_off' : 'ch_del_late' });
+  Object.assign(m, { del: true, text: '', file: null, album: undefined, reply: null, re: {}, hist: undefined });
   putMsg(c.uid, m);
   tell('msgs');
-  await sendTo(c, { k: 'del', g: c.type === 'g' ? c.gid : undefined, mid: m.mid });
+  await sendTo(c, { k: 'del', g: c.type === 'g' ? c.gid : undefined, mid: m.mid, at: now() });
   if (f.length) api('ch.file.unref', { uids: f }).catch(() => {});
 }
 /** The messages of a chat that live only for a while, on or off (for both people; in a group, only an admin). */
@@ -127,6 +190,24 @@ export async function setTimer(c, ttl) {
   await putConv(c);
   await sysMsg(c, { k: 'timer', by: S.me.id, val: c.timer });
   await sendTo(c, { k: 'timer', g: c.type === 'g' ? c.gid : undefined, ttl: c.timer });
+}
+
+/** Somebody just added: told so (the chat with this account appears for them too, with the name it shares). */
+export async function sayHi(id) {
+  await sendTo(directWith(id), { k: 'hi', nick: nick() }, { to: [id] });
+}
+/** The name shared now (or no name) told to every contact, once the changes stop for a moment. */
+let nameT = 0;
+export function tellName() {
+  clearTimeout(nameT);
+  nameT = setTimeout(async () => {
+    if (!isOpen()) return;
+    const n = nick();
+    for (const k of [...S.contacts.values()]) {
+      if (k.blocked || k.trashed || !k.pub) continue;
+      await sendTo(directWith(k.id), { k: 'hi', upd: 1, nick: n }, { to: [k.id] }).catch(() => {});
+    }
+  }, 2500);
 }
 
 /** A line of the chat about what happened (a key that changed, somebody who joined…), kept like a message. */
@@ -144,15 +225,16 @@ export async function sysMsg(c, o) {
 /** The state of a group sent to its people (and to who was taken out: removed, so they know). */
 export async function sendGroup(c, removed = []) {
   const members = await Promise.all((c.members || []).map(async (id) => ({ id, pub: id === S.me.id ? S.me.pub : pubOf(id, c) })));
-  const obj = { k: 'grp', gid: c.gid, name: c.name, members: members.filter((x) => x.pub), admins: c.admins || [], at: now() };
+  const obj = { k: 'grp', gid: c.gid, name: c.name, members: members.filter((x) => x.pub), admins: c.admins || [], noDel: c.noDel ? 1 : undefined, noEdit: c.noEdit ? 1 : undefined, at: now() };
   await sendTo(c, obj, { to: [...others(c), ...removed] });
 }
 /** A new group: its people (IDs with a known key) and its name. */
-export async function newGroup(name, ids) {
-  const c = { uid: newUid(), rev: 0, mark: 0, type: 'g', gid: newId(), name, members: [S.me.id, ...ids], admins: [S.me.id], creator: S.me.id, keys: {}, created: Date.now() };
+export async function newGroup(name, ids, rules = {}) {
+  const c = { uid: newUid(), rev: 0, mark: 0, type: 'g', gid: newId(), name, members: [S.me.id, ...ids], admins: [S.me.id], creator: S.me.id, keys: {}, created: Date.now(), noDel: !!rules.noDel, noEdit: !!rules.noEdit };
   for (const id of ids) { const p = contact(id)?.pub; if (p) c.keys[id] = p; }
   await putConv(c, { now: true });
   await sysMsg(c, { k: 'created', by: S.me.id, val: name });
+  if (c.noDel || c.noEdit) await sysMsg(c, { k: 'rules', by: S.me.id, val: { noDel: c.noDel, noEdit: c.noEdit } });
   await sendGroup(c);
   return c;
 }
@@ -167,12 +249,77 @@ export async function leaveGroup(c) {
   await sysMsg(c, { k: 'left', who: S.me.id });
 }
 
+// ------------------------------------------------------------------ status: online, busy, offline, not available
+
+/**
+ * The status of this account, told to its contacts (envelopes of the moment, encrypted as everything): online while the app
+ * is open (Automatic; away from the page for PRES_IDLE it becomes offline), busy or offline when chosen, na when it is not
+ * shared. It goes both ways: who does not share their status sees nobody's. An online or busy that is not said again within
+ * PRES_TTL becomes offline (the page was closed).
+ */
+const PRES_TTL = 3 * 60000, PRES_EVERY = 100000, PRES_IDLE = 2 * 60000;
+let presSent = '', presAt = 0, hiddenAt = 0;
+export function myPresence() {
+  if (!pref('sharePresence')) return 'na';
+  const p = pref('presence');
+  if (p === 'busy') return 'busy';
+  if (p === 'offline') return 'off';
+  return document.hidden && hiddenAt && Date.now() - hiddenAt > PRES_IDLE ? 'off' : 'on';
+}
+/** Who hears the status of this account: its contacts with a key, not blocked nor in the trash. */
+const presTo = () => [...S.contacts.values()].filter((k) => k.pub && !k.blocked && !k.trashed).map((k) => k.id);
+/** The status told to the contacts, when it changed or to say it again before it runs out (o.ask: and asks theirs). */
+export async function sendPresence(o = {}) {
+  if (!isOpen() || !S.setup) return;
+  const s = myPresence(), live = s === 'on' || s === 'busy';
+  if (!o.force && !o.ask && s === presSent && (!live || Date.now() - presAt < PRES_EVERY)) return;
+  presSent = s; presAt = Date.now();
+  const ids = o.to || presTo();
+  const ask = o.ask && pref('sharePresence') ? 1 : undefined; // who does not share does not ask
+  for (const id of ids) await sendTo(directWith(id), { k: 'pres', s, ask }, { to: [id], eph: true }).catch(() => {});
+}
+/** The status of a contact as this account sees it: on, busy, off, na, or null when this account does not share its own. */
+export function presenceOf(id) {
+  if (!pref('sharePresence')) return null;
+  const x = S.presence.get(id), k = contact(id);
+  if (x?.s === 'na' || (!x && k?.noPres)) return 'na';
+  if (x && (x.s === 'on' || x.s === 'busy') && Date.now() - x.at < PRES_TTL) return x.s;
+  return 'off';
+}
+async function onPresence(from, o) {
+  const k = contact(from);
+  if (!k || k.blocked) return;
+  const s = ['on', 'busy', 'off', 'na'].includes(o.s) ? o.s : 'off';
+  S.presence.set(from, { s, at: Date.now() });
+  if ((s === 'na') !== !!k.noPres) putContact({ id: from, noPres: s === 'na' }); // kept: it is not said again
+  if (o.ask) sendPresence({ to: [from], force: true }).catch(() => {});
+  tell('presence');
+}
+let presCheck = Date.now();
+setInterval(() => {
+  sendPresence().catch(() => {});
+  // somebody whose online or busy ran out since the last look: shown as offline now
+  const n = Date.now(), gone = [...S.presence.values()].some((x) => (x.s === 'on' || x.s === 'busy') && x.at + PRES_TTL > presCheck && x.at + PRES_TTL <= n);
+  presCheck = n;
+  if (gone) tell('presence');
+}, 30000);
+document.addEventListener('visibilitychange', () => { hiddenAt = document.hidden ? Date.now() : 0; if (!document.hidden) sendPresence().catch(() => {}); });
+
 // ------------------------------------------------------------------ fetching
 
-let pollTimer = 0, polling = false, started = false, pollNow = null;
-const delay = () => (document.hidden ? 20000 : document.hasFocus() ? 2500 : 6000);
+let pollTimer = 0, polling = false, started = false, pollNow = null, fastUntil = 0;
+// every second for a while when an answer is likely (a message just sent or come in, somebody writing): the ticks and the
+// replies show almost at once; otherwise every 2.5 s in front, 6 s visible, 20 s in the background
+const delay = () => (document.hidden ? 20000 : Date.now() < fastUntil ? 1000 : document.hasFocus() ? 2500 : 6000);
+/** Asks the server more often for a while (ms), from now. */
+export function hurry(ms = 20000) {
+  const was = fastUntil > Date.now();
+  fastUntil = Math.max(fastUntil, Date.now() + ms);
+  if (!was) poke();
+}
 /** Fetching starts once the Vault is open; stops by itself while it is closed. */
 export function startSync() {
+  setTimeout(() => sendPresence({ ask: true }).catch(() => {}), 2000); // this account is here, and the others?
   if (started) { poke(); return; }
   started = true;
   const loop = async () => {
@@ -195,6 +342,7 @@ async function poll() {
     for (let round = 0; round < 10; round++) {
       const r = await api('ch.poll', {}); // a POST: never an old answer kept for offline use (offline-sw.js keeps GETs)
       if (!r.env.length) break;
+      if (r.env.some((e) => !e.eph)) hurry(15000); // a conversation going on: its receipts and replies follow soon
       const ctx = { acks: [], receipts: new Map(), touched: new Set(), notes: [] };
       for (const e of r.env) {
         try { await handle(e, ctx); } catch (x) { console.warn('SavChats envelope', x); }
@@ -226,6 +374,7 @@ async function handle(e, ctx) {
   if (!o || e.from === S.me.id) return;
   const k = contact(e.from);
   if (k?.blocked) return;
+  if (o.k === 'pres') return onPresence(e.from, o);
   if (e.eph || o.k === 'typ') return onTyping(e.from, o);
   const key = await keyCheck(e.from, e.pub);
   // the chat it belongs to
@@ -242,11 +391,14 @@ async function handle(e, ctx) {
     }
   } else {
     if (o.k === 'grp') return;
-    if (key.fresh && o.k !== 'msg') return; // only a message opens a chat with somebody new
+    // only a message, or being added (hi), opens a chat with somebody new
+    if (key.fresh && o.k !== 'msg' && !(o.k === 'hi' && !o.upd)) return;
     c = directWith(e.from);
     if (key.fresh) await putContact({ id: e.from, pub: e.pub, nick: String(o.nick || '').slice(0, 40), level: 1 });
   }
-  if (o.nick && contact(e.from) && contact(e.from).nick !== o.nick) putContact({ id: e.from, nick: String(o.nick).slice(0, 40) });
+  // the name they share (a message or a hi says it; '' when they no longer share one)
+  const shared = typeof o.nick === 'string' && ['msg', 'hi'].includes(o.k) ? o.nick.trim().slice(0, 40) : null;
+  if (shared !== null && contact(e.from) && (contact(e.from).nick || '') !== shared) putContact({ id: e.from, nick: shared });
   if (key.changed) await sysMsg(c, { k: 'key', who: e.from, val: await fingerprint(e.pub) });
   const box = S.typing.get(c.uid);
   if (box) delete box[e.from];
@@ -255,11 +407,31 @@ async function handle(e, ctx) {
     case 'rcpt': return onReceipt(c, e.from, o);
     case 'edit': case 'del': case 'react': case 'vote': case 'pollend': return onChange(c, e.from, o);
     case 'leave': return onLeave(c, e.from);
+    case 'hi': return c.type === 'd' && !o.upd ? onHi(c, e.from) : undefined;
     case 'timer':
       if (c.type === 'g' && !isAdmin(c, e.from)) return;
       c.timer = Math.max(0, Math.min(31536000, +o.ttl || 0));
       await putConv(c);
       return sysMsg(c, { k: 'timer', by: e.from, val: c.timer });
+    case 'rules': { // the rules chosen when the chat was made: only while it is new here
+      if (!o.init || Date.now() - (c.created || 0) > RULES_INIT) return;
+      if (c.type === 'g' && !isAdmin(c, e.from)) return;
+      c.noDel = !!o.noDel; c.noEdit = !!o.noEdit;
+      await putConv(c);
+      return sysMsg(c, { k: 'rules', by: e.from, val: { noDel: c.noDel, noEdit: c.noEdit } });
+    }
+    case 'rulesq': { // a change proposed: waits for everybody's yes
+      if (typeof o.pid !== 'string' || !/^[\w-]{8,32}$/.test(o.pid) || c.left) return;
+      const val = { noDel: !!o.noDel, noEdit: !!o.noEdit };
+      c.ruleProp = { pid: o.pid, by: e.from, val, ok: { [e.from]: true }, at: now() };
+      await putConv(c);
+      return sysMsg(c, { k: 'ruleprop', by: e.from, pid: o.pid, val });
+    }
+    case 'rulesa': { // somebody's answer to the proposal waiting
+      if (!c.ruleProp || c.ruleProp.pid !== o.pid || c.ruleProp.ok[e.from] !== undefined) return;
+      c.ruleProp.ok = { ...c.ruleProp.ok, [e.from]: !!o.yes };
+      return settleRules(c, e.from);
+    }
     default:
   }
 }
@@ -285,6 +457,13 @@ async function onMsg(c, e, o, ctx) {
   for (const [kk, v] of ctx.receipts) if (kk[0] === c && kk[1] === e.from) list = v;
   if (list) list.push(o.mid); else ctx.receipts.set(key, [o.mid]);
   if (!c.muted) ctx.notes.push({ c, m });
+}
+
+/** Added by somebody: the chat with them kept (empty, with a line that says so) and the name of this account told back. */
+async function onHi(c, from) {
+  if (!c.rev) await sysMsg(c, { k: 'hi', by: from });
+  else if (c.trashed && !c.muted) { c.trashed = 0; putConv(c); }
+  await sendTo(c, { k: 'hi', upd: 1, nick: nick() }, { to: [from] }).catch(() => {});
 }
 
 async function onReceipt(c, from, o) {
@@ -315,8 +494,17 @@ async function onChange(c, from, o) {
   } else {
     if (m.from !== from) return; // only who wrote it may change or delete it
     if (o.k === 'pollend' && m.poll && !m.poll.closed) m.poll = { ...m.poll, closed: now() };
-    if (o.k === 'edit' && !m.del && m.t !== 'poll' && m.t !== 'loc') { m.text = String(o.text || '').slice(0, 20000); m.edited = now(); }
-    if (o.k === 'del') { const fs = filesOf(m).map((x) => x.fuid).filter(Boolean); if (fs.length) api('ch.file.unref', { uids: fs }).catch(() => {}); Object.assign(m, { del: true, text: '', file: null, album: undefined, reply: null, re: {} }); }
+    // the rules of the chat: off, or too late after the message was sent (by the time the change carries), it is refused
+    const when = Math.min(+o.at || now(), now() + 60000), age = when - (m.at || 0);
+    if (o.k === 'edit' && (c.noEdit || age > EDIT_WINDOW + LATE)) return;
+    if (o.k === 'del' && (c.noDel || age > DEL_WINDOW + LATE)) return;
+    if (o.k === 'edit' && !m.del && m.t !== 'poll' && m.t !== 'loc') {
+      const text = String(o.text || '').slice(0, 20000);
+      if (text === m.text) return;
+      m.hist = [...(m.hist || []), { text: m.text, at: m.edited || m.at }].slice(-HIST_MAX); // the versions before stay visible
+      m.text = text; m.edited = when;
+    }
+    if (o.k === 'del') { m.hist = undefined; const fs = filesOf(m).map((x) => x.fuid).filter(Boolean); if (fs.length) api('ch.file.unref', { uids: fs }).catch(() => {}); Object.assign(m, { del: true, text: '', file: null, album: undefined, reply: null, re: {} }); }
   }
   putMsg(c.uid, m);
 }
@@ -339,9 +527,11 @@ async function onGroup(e, o, c) {
   c.keys = {};
   for (const x of members) if (x.id !== S.me.id && !contact(x.id)) c.keys[x.id] = x.pub;
   c.left = !ids.includes(S.me.id);
+  // the rules of the group come with it when this account joins; later they change only by a proposal everybody accepts
+  if (!before.size) { c.noDel = !!o.noDel; c.noEdit = !!o.noEdit; }
   await putConv(c, { now: true });
-  if (!before.size) await sysMsg(c, { k: 'added', by: e.from, who: S.me.id });
-  else {
+  if (!before.size) { await sysMsg(c, { k: 'added', by: e.from, who: S.me.id }); if (c.noDel || c.noEdit) await sysMsg(c, { k: 'rules', by: e.from, val: { noDel: c.noDel, noEdit: c.noEdit } }); return; }
+  {
     if (c.left && before.has(S.me.id)) await sysMsg(c, { k: 'removed', by: e.from, who: S.me.id });
     for (const id of ids) if (!before.has(id) && id !== S.me.id) await sysMsg(c, { k: 'added', by: e.from, who: id });
     for (const id of before) if (!ids.includes(id) && id !== S.me.id) await sysMsg(c, { k: 'removed', by: e.from, who: id });
@@ -363,7 +553,7 @@ function onTyping(from, o) {
   const c = o.g ? groupOf(o.g) : [...S.convs.values()].find((x) => x.type === 'd' && x.peer === from);
   if (!c) return;
   const box = S.typing.get(c.uid) || {};
-  if (o.on) box[from] = Date.now() + 7000; else delete box[from];
+  if (o.on) { box[from] = Date.now() + 7000; hurry(15000); } else delete box[from];
   S.typing.set(c.uid, box);
   const rb = recs.get(c.uid) || new Set();
   if (o.on && o.rec) rb.add(from); else rb.delete(from);

@@ -25,6 +25,12 @@ of [SavOffice](../), at `/savchats/`. Italian and English.
   with 2–12 answers, votes sent as `{k: 'vote'}` to the group and counted on every device, closed by who made it); the position of now
   (`assets/location.js`: a message `t: 'loc'` {lat, lon, acc, name}, shown on a small map drawn from `../assets/savoffice/geo/`
   with the nearest large town, OpenStreetMap only when «Open the map» is pressed; `.htaccess` allows geolocation). The microphone is allowed by `.htaccess` (Permissions-Policy).
+- **Names and status** — the name shared with the contacts (or not), sent encrypted when somebody is added (`hi`) and with
+  the messages; the status (online, busy, offline, or not available when hidden), sent as envelopes of the moment (`pres`) to
+  the contacts. Receipts and status go both ways: who hides them does not see the others'.
+- **Rules of a chat** — deleting for everyone (within 10 minutes) and editing (within 30 minutes) can be turned off when the
+  chat is made; later changes are proposals (`rulesq`, answered with `rulesa`) that hold once everybody accepted. The versions
+  before an edit stay visible to everybody.
 - **As one likes** — Settings › Messages, with a preview: the ticks of sent, delivered to the device and read each on
   or off; the time (24 or 12 hours, seconds); days between messages; the colour of one's bubbles and of the others',
   their shape (round, with a tail, square), the size of the text, the space, the background (six, drawn in CSS); names
@@ -60,8 +66,9 @@ All Web Crypto, nothing else.
 - **Files** — a random AES-256-GCM key per file, pieces of 2 MB each with `savchats-file-v1|n`; the key travels only
   inside the message. A file stays while a chat holds it (`ch_file_refs`).
 
-Envelope kinds: `msg`, `rcpt` (delivered or read, by message id), `typ` (gone after 30 s), `edit`, `del`, `react`, `grp`
-(the state of a group, from an admin), `leave`, `timer`. They wait in `ch_inbox` until a device takes them (`ch.ack`),
+Envelope kinds: `msg`, `rcpt` (delivered or read, by message id), `typ` and `pres` (gone after 30 s), `edit`, `del`, `react`,
+`grp` (the state of a group, from an admin), `leave`, `timer`, `hi` (added, or the name shared now), `rules` (the rules of a
+new chat), `rulesq` and `rulesa` (a change of the rules and the answers). They wait in `ch_inbox` until a device takes them (`ch.ack`),
 at most 30 days. The browser asks every 2.5 s while the page is in front, 6 s when visible, 20 s in the background.
 
 While the Vault is closed nothing can be read and nothing arrives: the envelopes wait on the server. If the Vault is

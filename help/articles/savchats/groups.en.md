@@ -37,7 +37,7 @@ Every change shows as a line in the chat (**You added …**, **… removed …**
 
 ## Polls
 
-In a group, press [[icon:plus|Attach]] next to the box, then [[icon:vote|Poll]]. Write the **Question** and at least two **Answers** (up to 12: [[icon:list-plus|Add an answer]], or [[key:Enter]] from the last one); turn on **More than one answer may be chosen** if needed, then **Send**.
+In a group, or in a chat between two people, press [[icon:plus|Attach]] next to the box, then [[icon:vote|Poll]]. Write the **Question** and at least two **Answers** (up to 12: [[icon:list-plus|Add an answer]], or [[key:Enter]] from the last one); turn on **More than one answer may be chosen** if needed, then **Send**.
 
 - To vote, press an answer in the bubble; press it again to take the vote back. When more answers may be chosen, mark as many as you like.
 - Each answer shows how many chose it, with a bar. **See who** opens the list of who voted what: in the group votes are not secret.

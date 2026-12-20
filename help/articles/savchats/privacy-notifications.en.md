@@ -12,9 +12,10 @@ In [[menu:Settings > Privacy]]:
 
 ![Settings › Privacy](img:savchats/settings-privacy "Settings › Privacy: the nickname, the delivery and read receipts, is writing and the blocked contacts")
 
-- **Your nickname**: sent with your messages, so who has not saved you sees a name. Optional: if it is empty, the name of your account is used.
-- **Say when a message arrived**: the two ticks for whoever writes to you.
-- **Say when you read**: the two coloured ticks for whoever writes to you.
+- **Share your name** and **Your name**: the name your contacts see beside your ID. It reaches them, encrypted, when you add them and with your messages; if it is empty, the name of your account is used. Off, they see only your ID and the name they give you.
+- **Show your status** and **Your status**: your contacts see whether you are **Online** (green dot, while SavChats is open), **Busy** (red dot with a bar) or **Offline** (empty circle). **Automatic** goes from online to offline by itself; you can also choose **Busy** or **Offline (always)**. Off, the others see **Not available** (dashed circle) and you no longer see theirs: the [[icon:circle-help|i]] beside it explains the signs.
+- **Say when a message arrived**: the two ticks for whoever writes to you. Off, you no longer see them from the others either.
+- **Say when you read**: the read ticks for whoever writes to you. Off, you no longer see when the others read yours either.
 - **Say when you are writing**: “is writing…” in their chat.
 - **Show who is writing**: if you turn it off, you no longer see “is writing…” of the others, neither in the list nor in the chat.
 - **Blocked contacts**: how many there are. Their messages do not reach you; unblock them from the **Contacts** page ([Add contacts](help:savchats/add-contacts)).

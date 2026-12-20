@@ -18,14 +18,15 @@ Press [[new]] › **My ID** (or **My ID** in the account menu, at the top right)
 - **The QR code**: let whoever is with you frame it. Scanned in person, it also verifies your key ([Verify contacts](help:savchats/verify-contacts)).
 - **Share the link**: on a phone it opens the sharing of the system; elsewhere it copies the link. Whoever opens it adds you in one step.
 - **Invite by email**: see below.
-- **Your nickname**: the name that travels with your messages, so who has not saved you yet sees who you are. Left empty, the name of your account is used.
+- **Share your name** and **Your name**: the name your contacts see, if you share it. Left empty, the name of your account is used.
 
 ## Add somebody
 
 1. Press [[new]] › **Add a contact**, or **Add a contact** on the **Contacts** page.
 2. In **SavChats ID** write the eight characters, with or without the space, or paste the link they gave you.
 3. In **Name for you** write, if you like, what to call them: only you see it.
-4. Press [[add]]: the chat opens and the contact is **Added by its ID**.
+4. In **Rules of the chat** choose whether one can delete for everyone and edit messages ([Messages](help:savchats/messages)).
+5. Press [[add]]: the chat opens and the contact is **Added by its ID**. The chat stays in your list even before the first message, and appears for the other person too, with the line **added you to their contacts** (and your name, if you share it).
 
 ![Add a contact](img:savchats/add-contact "The Add a contact window, with the ID, Name for you, Scan a QR code and Invite by email")
 
@@ -49,7 +50,8 @@ The email carries only your ID and the link to add you, nothing else.
 In the side menu, **Contacts** lists everyone you added, with the three dots of the level of verification and the ID. Press one to open it:
 
 - **Message** opens the chat; **Verify** compares the keys in person;
-- **Name for you** can be changed whenever you like; **Their nickname** is the one they chose for themselves;
+- **Name for you** can be changed whenever you like; **Their name** is the one they chose and share with you (**Not shared** if they do not); **Status**: online, busy, offline or not available, if you both show it;
+- the three dots: the [[icon:circle-help|i]] beside the level explains what each one means and how to go up, to **Verified in person** with **Verify**;
 - **Fingerprint of the key**: it must be the same as what they see as their own;
 - **SavContacts**: **Save in SavContacts** puts the name and the ID in your address book, or **Open in SavContacts** if it is already there. The address book is not in the Vault: there the name and the ID are not encrypted;
 - **Block**: their messages no longer reach you, until you press **Unblock**;

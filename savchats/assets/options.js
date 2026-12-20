@@ -10,8 +10,9 @@ import { S, api, download, size } from './store.js';
 import { brand, credit, go, setUser, signOut, userMenu } from './account.js';
 import { sections } from './shell.js';
 import { AUTO, isOpen, lock, unlock, vaults } from './vault.js';
-import { DEFAULTS, fmtId, nick, pref, setPrefs } from './data.js';
-import { COLORS, WALLS, fmtTime, inkOn, richText, ticks, lockedPane } from './chats.js';
+import { DEFAULTS, fmtId, pref, setPrefs } from './data.js';
+import { nameIn, shareSwitch } from './contacts.js';
+import { COLORS, WALLS, fmtTime, inkOn, richText, ticks, ticksLegend, presenceLegend, lockedPane } from './chats.js';
 import { fingerprint } from './crypto.js';
 
 export async function settingsScreen(root, want = '') {
@@ -22,6 +23,11 @@ export async function settingsScreen(root, want = '') {
   const section = (title, text, ...rows) => h('div.osec', h('h2', title), text ? h('p.muted', text) : null, h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', rows.filter(Boolean))));
   const small = (label, o) => btn(label, { size: 'sm', appearance: 'outline', ...o });
   const sw = (k, label, help) => { const s = h('sav-switch', { checked: pref(k) ? true : null, 'aria-label': label }); s.addEventListener('change', () => save({ [k]: s.checked })); return row(label, help, s); };
+  // a tick that goes both ways: off (and not to be turned on here) while this account does not tell it to the others
+  const both = (k, send, label, help) => {
+    if (pref(send)) return sw(k, label, help);
+    return row(label, t('tick_off_privacy'), h('sav-switch', { checked: null, disabled: true, 'aria-label': label }));
+  };
   const pick = (k, label, help, options) => row(label, help, select(null, options, String(pref(k)), (v) => save({ [k]: /^\d+$/.test(v) ? +v : v }), { ...md, 'aria-label': label }));
   const open = isOpen();
   const needVault = (title) => h('div.osec', h('h2', title), h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', h('div', lockedPane()))));
@@ -78,10 +84,10 @@ export async function settingsScreen(root, want = '') {
     return h('div.osec.withpv', h('h2', t('g_messages')), h('p.muted', t('g_messages_t')),
       h('div.pvwrap', pv),
       h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
-        h('div.osub', t('ticks')),
+        h('div.osub', t('ticks'), ' ', ticksLegend('bottom', false)),
         sw('tickSent', t('tick_sent'), t('tick_sent_t')),
-        sw('tickDelivered', t('tick_delivered'), t('tick_delivered_t')),
-        sw('tickRead', t('tick_read'), t('tick_read_t')),
+        both('tickDelivered', 'sendDelivered', t('tick_delivered'), t('tick_delivered_t')),
+        both('tickRead', 'sendRead', t('tick_read'), t('tick_read_t')),
         h('div.osub', t('time')),
         sw('showTime', t('show_time'), t('show_time_t')),
         pick('clock', t('clock'), t('clock_t'), [['auto', t('clock_auto')], ['24', t('clock_24')], ['12', t('clock_12')]]),
@@ -113,10 +119,16 @@ export async function settingsScreen(root, want = '') {
   // ---------------------------------------------------------------- privacy: what the others learn
   const privacy = () => {
     if (!open) return needVault(t('g_privacy'));
-    const nickIn = h('sav-input', { value: nick(), maxlength: 40, size: 'sm', 'aria-label': t('nick') });
-    nickIn.addEventListener('change', () => save({ nick: String(nickIn.value || '').trim().slice(0, 40) }, false));
+    const nickIn = nameIn({ 'aria-label': t('nick') });
+    // the status shown to the contacts (both ways: who hides it sees nobody's), and which one
+    const presSel = select(null, [['auto', t('my_pres_auto')], ['busy', t('pres_busy')], ['offline', t('my_pres_off')]], pref('presence'), (v) => save({ presence: v }), { ...md, 'aria-label': t('my_pres'), disabled: pref('sharePresence') ? null : true });
+    const presSw = h('sav-switch', { checked: pref('sharePresence') ? true : null, 'aria-label': t('share_pres') });
+    presSw.addEventListener('change', () => { save({ sharePresence: !!presSw.checked }); presSel.disabled = !presSw.checked; });
     return section(t('g_privacy'), t('g_privacy_t'),
+      row(t('share_name'), t('share_name_t'), shareSwitch(nickIn)),
       row(t('nick'), t('nick_t'), nickIn),
+      row(h('span', t('share_pres'), ' ', presenceLegend('bottom')), t('share_pres_t'), presSw),
+      row(t('my_pres'), t('my_pres_t'), presSel),
       sw('sendDelivered', t('send_delivered'), t('send_delivered_t')),
       sw('sendRead', t('send_read'), t('send_read_t')),
       sw('sendTyping', t('send_typing'), t('send_typing_t')),

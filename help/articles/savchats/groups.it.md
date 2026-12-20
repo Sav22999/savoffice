@@ -37,7 +37,7 @@ Ogni cambiamento compare come una riga nella chat (**Hai aggiunto …**, **… h
 
 ## I sondaggi
 
-In un gruppo, premi [[icon:plus|Allega]] accanto al riquadro, poi [[icon:vote|Sondaggio]]. Scrivi la **Domanda** e almeno due **Risposte** (fino a 12: [[icon:list-plus|Aggiungi una risposta]], oppure [[key:Enter]] dall’ultima); attiva **Si può scegliere più di una risposta** se serve, poi **Invia**.
+In un gruppo, o in una chat a due, premi [[icon:plus|Allega]] accanto al riquadro, poi [[icon:vote|Sondaggio]]. Scrivi la **Domanda** e almeno due **Risposte** (fino a 12: [[icon:list-plus|Aggiungi una risposta]], oppure [[key:Enter]] dall’ultima); attiva **Si può scegliere più di una risposta** se serve, poi **Invia**.
 
 - Per votare premi una risposta nella bolla; premendola di nuovo ritiri il voto. Con più risposte possibili, ne segni quante vuoi.
 - Ogni risposta mostra quanti l’hanno scelta, con una barra. **Vedi chi** apre l’elenco di chi ha votato cosa: nel gruppo i voti non sono segreti.

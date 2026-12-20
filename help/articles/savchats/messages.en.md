@@ -30,10 +30,10 @@ Under each of your messages, next to the time:
 | [[icon:clock|Sending]] | it is leaving |
 | one tick | **Sent**: the server got it |
 | two ticks | **Delivered**: it reached a device of the other person |
-| two coloured ticks | **Read**: they read it, if they let it be known |
+| two ticks in a coloured badge | **Read**: they read it, if they let it be known |
 | [[icon:circle-alert|Not sent]] | it did not leave: press **Send again** |
 
-In a group the ticks become two when the message reached everyone, coloured when everyone read it. Which ticks to see is chosen in [[menu:Settings > Messages]]; what to let others know in [[menu:Settings > Privacy]] ([Privacy and notifications](help:savchats/privacy-notifications)).
+In a group the ticks become two when the message reached everyone, in the badge when everyone read it. **What the ticks mean**, in the [[icon:info|Details]] panel of every chat and in Message info, explains them with their signs. Delivered and Read go both ways: if you do not let the others know them, you do not see them from the others either. Which ticks to see is chosen in [[menu:Settings > Messages]]; what to let others know in [[menu:Settings > Privacy]] ([Privacy and notifications](help:savchats/privacy-notifications)).
 
 ## Reply, react and the other commands
 
@@ -44,17 +44,23 @@ Move over a message: **React**, [[reply]] and [[icon:ellipsis|More]] appear. A r
 - **React**: 👍 ❤️ 😂 😮 😢 🙏. One reaction a person: press yours again to take it away. Under the message, each reaction shows how many people chose it.
 - **Reply** (or double-click the message): the quoted message shows above your reply. Pressing the quote takes you to the original message.
 - **Copy** copies the text.
-- **Edit**, only for your text messages: change the text and send. Everyone sees **edited**. With the box empty, [[key:Up]] edits your last message; [[key:Esc]] cancels.
+- **Edit**, only for your text messages, within 30 minutes of sending and if the chat allows it: change the text and send. Everyone sees **edited**: press it, or choose **Previous versions** in the menu, to see every version of the message, which always stay visible. With the box empty, [[key:Up]] edits your last message; [[key:Esc]] cancels.
 - **Message info**: when it was sent or received, whether it was edited, when it disappears, and for each person whether it is **Sent**, **Delivered** or **Read**, with the time.
 
 ## Delete a message
 
 - **Delete for me**: it goes from your chats on every device. The others keep their copy.
-- **Delete for everyone**, only for your messages: on the devices of everyone in the chat it is replaced by **This message was deleted**.
+- **Delete for everyone**, only for your messages, within 10 minutes of sending and if the chat allows it: on the devices of everyone in the chat it is replaced by **This message was deleted**.
+
+## The rules of the chat
+
+When you add a contact or make a group, in **Rules of the chat** you choose whether in the chat one can **Delete for everyone** (within 10 minutes of sending) and **Edit messages** (within 30 minutes; the previous versions can always be seen). They hold for everybody in the chat.
+
+Later they are changed in the [[icon:info|Details]] panel, by anybody in the chat, but every change is a **proposal**: it shows in the chat with **Accept** and **Decline**, and holds only once everybody has accepted it. One no drops it; until everybody accepts, the rules before hold.
 
 ## Older messages and the search
 
-A long chat shows the last messages first: at the top, **Older messages** loads the ones before. When you open a chat with new messages, the **Unread messages** line marks where they begin.
+A long chat shows the last messages first: at the top, **Older messages** loads the ones before. When you open a chat with new messages, the **Unread messages** line marks where they begin, and goes by itself a few seconds later.
 
 To find a word, open the [[icon:search|Find]] panel on the right (on a phone in the [[more]] menu): press a result to go to that message. It looks among the messages opened on this device: **Older messages** brings back the ones before.
 

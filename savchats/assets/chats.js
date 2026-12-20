@@ -12,7 +12,7 @@ import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuA
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
 import { contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
-import { deleteForAll, deliver, editMsg, isAdmin, leaveGroup, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
+import { canDeleteAll, canEdit, deleteForAll, deliver, editMsg, isAdmin, leaveGroup, presenceOf, proposeRules, answerRules, ruleVoters, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
@@ -46,18 +46,53 @@ export function stateOf(m) {
   let s = 'sent';
   if (to.length && to.every((x) => m.rd?.[x])) s = 'read';
   else if (to.length && to.every((x) => m.dl?.[x])) s = 'delivered';
-  if (s === 'read' && !pref('tickRead')) s = 'delivered';
-  if (s === 'delivered' && !pref('tickDelivered')) s = 'sent';
+  if (s === 'read' && !seesRead()) s = 'delivered';
+  if (s === 'delivered' && !seesDelivered()) s = 'sent';
   if (s === 'sent' && !pref('tickSent')) s = '';
   return s;
 }
+/**
+ * Receipts go both ways: who does not tell when they got or read a message (Settings › Privacy) does not see it from the
+ * others either; and each can be hidden in Settings › Messages.
+ */
+export const seesDelivered = () => pref('tickDelivered') && pref('sendDelivered');
+export const seesRead = () => pref('tickRead') && pref('sendRead');
 const ONE = '<path d="M5 8.6l3.6 3.6L17 3.8"/>', TWO = '<path d="M1.5 8.6l3.6 3.6L13.5 3.8"/><path d="M9.6 11.6l.6.6L18.6 3.8"/>';
+/** Read: the two ticks cut out of a filled badge, so it differs from Delivered by its shape too, not only by its colour. */
+const READ = '<rect x=".5" y=".5" width="25" height="15" rx="7.5" fill="currentColor" stroke="none"/><g class="tkon" transform="translate(3.2 1.6) scale(.95 .82)"><path d="M1.5 8.6l3.6 3.6L13.5 3.8"/><path d="M9.6 11.6l.6.6L18.6 3.8"/></g>';
+const tickSvg = (s) => (s === 'read' ? `<svg viewBox="0 0 26 16" width="22" height="13.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${READ}</svg>`
+  : `<svg viewBox="0 0 20 15" width="17" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s === 'sent' ? ONE : TWO}</svg>`);
+/** What the ticks mean, with the ticks themselves: in a small window by an «i» (the settings, the details of a chat). */
+export function ticksLegend(placement = 'bottom', withLabel = true) {
+  const one = (s, pic) => h('div.tklrow', h('span.tklpic', pic), h('span', h('b', t('st_' + s)), h('small', t('tkl_' + s))));
+  const pic = (s) => h('span.tk.' + s, { html: tickSvg(s) });
+  return h('sav-info-tip.tklegend', { heading: t('tkl_title'), label: withLabel ? t('tkl_label') : null, placement, size: 'sm', style: '--width: 22rem' },
+    h('div.tkl', one('sending', h('span.tk.sending', icon('clock'))), one('sent', pic('sent')), one('delivered', pic('delivered')), one('read', pic('read')), one('failed', h('span.tk.failed', icon('circle-alert'))),
+      h('p.tklnote', t('tkl_both'))));
+}
+/** The status of a contact: a coloured dot and its word (nothing when this account does not share its own). */
+export function presDot(id, withWord = true) {
+  const s = presenceOf(id);
+  if (!s) return null;
+  return h('span.pres.p-' + s, { title: t('pres_' + s) }, h('i'), withWord ? h('span', t('pres_' + s)) : null);
+}
+/** What the statuses mean, and that they go both ways. */
+export function presenceLegend(placement = 'bottom', withLabel = false) {
+  const one = (s) => h('div.tklrow', h('span.tklpic', h('span.pres.p-' + s, h('i'))), h('span', h('b', t('pres_' + s)), h('small', t('presl_' + s))));
+  return h('sav-info-tip.preslegend', { heading: t('presl_title'), label: withLabel ? t('presl_title') : null, placement, size: 'sm', style: '--width: 22rem' },
+    h('div.tkl', one('on'), one('busy'), one('off'), one('na'), h('p.tklnote', t('presl_both'))));
+}
+/** The three dots of a contact explained: what each level means and how to go up. */
+export function levelsHelp(placement = 'bottom') {
+  const one = (l) => h('div.tklrow', h('span.tklpic', levelDots(l)), h('span', h('b', t('level_' + l)), h('small', t('lvl_how_' + l))));
+  return h('sav-info-tip.lvlhelp', { heading: t('lvl_title'), placement, size: 'sm', style: '--width: 22rem' }, h('div.tkl', one(1), one(2), one(3), h('p.tklnote', t('lvl_key'))));
+}
 export function ticks(m) {
   const s = stateOf(m);
   if (!s) return null;
   if (s === 'failed') return h('span.tk.failed', { title: t('st_failed') }, icon('circle-alert'));
   if (s === 'sending') return h('span.tk.sending', { title: t('st_sending') }, icon('clock'));
-  return h('span.tk.' + s, { title: t('st_' + s), html: `<svg viewBox="0 0 20 15" width="17" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s === 'sent' ? ONE : TWO}</svg>` });
+  return h('span.tk.' + s, { title: t('st_' + s), role: 'img', 'aria-label': t('st_' + s), html: tickSvg(s) });
 }
 /** The picture of one person: yours shows the initials and colour of your account, as the avatar at the top (nameOf says "You"). */
 export const personFace = (id, sz) => (id === S.me?.id && S.user?.name ? face(S.user.name, null, sz) : face(nameOf(id), hue(id), sz));
@@ -81,6 +116,25 @@ const preview = (m) => {
   if (m.t === 'file') return (isImage(m.file) ? '📷 ' : isVideo(m.file) ? '🎬 ' : isAudio(m.file) ? '🎵 ' : '📎 ') + (m.text || m.file?.name || t('file'));
   return m.text || '';
 };
+/** The proposal waiting in a chat: what it changes, who accepted, and Accept / Decline for who has not answered yet. */
+export function proposalBox(c, after) {
+  const p = c.ruleProp;
+  if (!p) return null;
+  const voters = ruleVoters(c), yes = voters.filter((id) => p.ok[id]).length;
+  const mine = p.by === S.me?.id, asked = !mine && p.ok[S.me?.id] === undefined;
+  const go = (v) => async () => { await answerRules(c, v).catch(fail); after?.(); };
+  return h('div.rprop', h('div.rproph', icon('scale'), h('span', h('b', mine ? t('prop_mine') : t('prop_theirs', { who: nameOf(p.by) })), h('small', t(rulesWhat(p.val))))),
+    h('small.muted', t('prop_count', { n: yes, of: voters.length })),
+    asked ? h('div.prow.wrap', btn(t('prop_yes'), { size: 'sm', icon: 'check', variant: 'primary', appearance: 'solid', onclick: go(true) }), btn(t('prop_no'), { size: 'sm', icon: 'x', appearance: 'outline', onclick: go(false) })) : null);
+}
+const rulesWhat = (v = {}) => (v.noDel && v.noEdit ? 'rules_both_off' : v.noDel ? 'rules_del_off' : v.noEdit ? 'rules_edit_off' : 'rules_on');
+/** A line about the rules of a chat: what is on and off now. */
+function rulesText(m, mine, by) {
+  const what = t(rulesWhat(m.val));
+  if (m.k === 'ruleprop') return t(mine ? 'sys_prop_me' : 'sys_prop', { by, what });
+  if (m.k === 'ruleno') return t(mine ? 'sys_propno_me' : 'sys_propno', { by });
+  return t(m.agreed ? 'sys_rules_agreed' : mine ? 'sys_rules_me' : 'sys_rules', { by, what });
+}
 export function sysText(m) {
   const by = m.by ? nameOf(m.by) : '', who = m.who ? nameOf(m.who) : '';
   // what this account did itself has its own words («Hai creato…», not «Tu ha creato…»)
@@ -92,6 +146,8 @@ export function sysText(m) {
     case 'removed': return m.who === S.me?.id ? t('sys_removed_you', { by }) : t(k('sys_removed'), { by, who });
     case 'left': return t(m.who === S.me?.id ? 'sys_left_me' : 'sys_left', { who });
     case 'name': return t(k('sys_name'), { by, name: m.val });
+    case 'hi': return mine ? t('sys_hi_me', { who }) : t('sys_hi', { by });
+    case 'rules': case 'ruleprop': case 'ruleno': return rulesText(m, mine, by);
     case 'timer': return m.val ? t(k('sys_timer_on'), { by, time: TIMER_LABEL(m.val) }) : t(k('sys_timer_off'), { by });
     default: return '';
   }
@@ -137,7 +193,7 @@ export async function chatsScreen(root, place, openUid) {
   let raf = 0;
   const onChange = (e) => {
     if (!main.isConnected) return;
-    if (['msgs', 'convs', 'unread', 'typing', 'contacts', 'prefs', 'all'].includes(e.detail)) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+    if (['msgs', 'convs', 'unread', 'typing', 'contacts', 'prefs', 'all', 'presence'].includes(e.detail)) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
     if (e.detail === 'vault') go(location.hash);
   };
   addEventListener('ch-change', onChange);
@@ -324,7 +380,7 @@ async function chatScreen(root, c, archived) {
     if (!screen.isConnected) return;
     const d = e.detail;
     if (['convs', 'unread', 'all'].includes(d)) reg();
-    if (['msgs', 'convs', 'unread', 'typing', 'contacts', 'prefs', 'all'].includes(d)) { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (leftOn) drawLeft(); titleCount(); }); }
+    if (['msgs', 'convs', 'unread', 'typing', 'contacts', 'prefs', 'all', 'presence'].includes(d)) { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (leftOn) drawLeft(); titleCount(); }); }
     if (['convs', 'contacts', 'all'].includes(d) && tab && tab !== 'find') drawPanel();
     if (d === 'msgs' && tab === 'media') drawPanel();
     if (d === 'vault') go(location.hash);
@@ -366,10 +422,13 @@ function chatRow(c) {
   const k = c.type === 'd' ? contact(c.peer) : null;
   let line;
   if (who.length && pref('showTyping')) line = h('span.typing', typingText(c, who, nameOf(who[0])));
-  else if (m) line = h('span.prev', m.me && m.t !== 'sys' && !m.del ? ticks(m) : null, c.type === 'g' && m.from && m.t !== 'sys' ? h('b', nameOf(m.from) + ': ') : m.me && c.type === 'g' && m.t !== 'sys' ? h('b', t('you') + ': ') : null, pref('preview') ? preview(m) : (m.t === 'sys' ? preview(m) : t('msg_hidden')));
+  // a draft left in a chat that is not the one open: said before the last message, as the mail apps do
+  else if (c.draft && c.uid !== current && String(c.draft).trim()) line = h('span.prev', h('b.cdraft', t('draft') + ': '), h('span.ptxt', String(c.draft).replace(/\s+/g, ' ')));
+  else if (m) line = h('span.prev', m.me && m.t !== 'sys' && !m.del ? ticks(m) : null, c.type === 'g' && m.from && m.t !== 'sys' ? h('b', nameOf(m.from) + ': ') : m.me && c.type === 'g' && m.t !== 'sys' ? h('b', t('you') + ': ') : null, h('span.ptxt', pref('preview') ? preview(m) : (m.t === 'sys' ? preview(m) : t('msg_hidden'))));
   else line = h('span.prev.muted', c.type === 'g' ? t('group_n', { n: (c.members || []).length }) : fmtId(c.peer));
+  const ps = c.type === 'd' ? presenceOf(c.peer) : null;
   const row = h('a.crow', { href: '#/' + (c.archived ? 'archived/' : 'c/') + c.uid, role: 'listitem', class: (c.uid === current ? 'on ' : '') + (n ? 'unread' : ''), 'data-uid': c.uid },
-    avatar(c, 46),
+    h('span.cav', avatar(c, 46), ps === 'on' || ps === 'busy' ? h('i.cpres.p-' + ps, { title: t('pres_' + ps), 'aria-label': t('pres_' + ps), role: 'img' }) : null),
     h('div.cmid', h('div.ctop', h('b.cname', convName(c)), k?.level === 3 ? icon('badge-check', { class: 'vok', title: t('level_3') }) : null, c.timer ? icon('timer', { class: 'muted', title: TIMER_LABEL(c.timer) }) : null, h('span.spacer'), m ? h('time', fmtWhen(m.at)) : null),
       h('div.cbot', line, h('span.spacer'), c.muted ? icon('bell-off', { class: 'muted' }) : null, c.pinned ? icon('pin', { class: 'muted' }) : null, n ? h('sav-badge', { variant: c.muted ? 'neutral' : 'primary', pill: true, size: 'sm' }, n > 99 ? '99+' : String(n)) : null)));
   // its right click (a long press on phones) and «For the selection» in the search of actions (⌘J): SavOffice.context, as the
@@ -448,7 +507,7 @@ async function convView(pane, c, o = {}) {
     const who = typers(c), k = c.type === 'd' ? contact(c.peer) : null;
     const sub = who.length && pref('showTyping') ? h('small.typing', typingText(c, who, who.map(nameOf).join(', ')))
       : c.type === 'g' ? h('small', c.left ? t('group_left') : (c.members || []).map(nameOf).join(', '))
-        : h('small', levelDots(k?.level || 1), ' ', fmtId(c.peer), c.timer ? [' · ', icon('timer'), ' ', TIMER_LABEL(c.timer)] : null);
+        : h('small', levelDots(k?.level || 1), ' ', fmtId(c.peer), presenceOf(c.peer) ? [' · ', presDot(c.peer)] : null, c.timer ? [' · ', icon('timer'), ' ', TIMER_LABEL(c.timer)] : null);
     put(header,
       h('button.vwho', { type: 'button', onclick: info, title: t('chat_info') }, avatar(c, 36), h('span.vname', h('b', convName(c)), sub)),
       h('span.spacer'),
@@ -479,14 +538,19 @@ async function convView(pane, c, o = {}) {
   let firstUnread = Math.max(0, S.unread.get(c.uid) || 0);
   // who is writing: a bubble with three dots moving, at the bottom of the chat (Settings › Privacy › Show who is writing)
   const typeBox = h('div.vtyping', { 'aria-live': 'polite' });
+  let typeSig = '';
   const drawTyping = () => {
     const who = pref('showTyping') && !c.left ? typers(c) : [];
     const was = !typeBox.hidden;
     const stick = nearBottom();
     typeBox.hidden = !who.length;
-    if (!who.length) { typeBox.replaceChildren(); return; }
+    if (!who.length) { typeBox.replaceChildren(); typeSig = ''; return; }
     const id = who[0], group = c.type === 'g', said = typingText(c, who, who.map(nameOf).join(', '));
     const rec = who.every((x) => recorders(c).includes(x)); // a voice message being recorded: a microphone before the dots
+    // drawn again only when who is writing changes: the bubble pops in once, its dots keep moving
+    const sig = [who.join(), rec, said, gen].join('|');
+    if (was && sig === typeSig && typeBox.firstChild) return;
+    typeSig = sig;
     put(typeBox, h('div.msg.them.first.last.typingb', { title: said },
       group && pref('avatars') ? face(nameOf(id), hue(id), 30) : null,
       h('div.bcol', h('div.bub.dots', { role: 'img', 'aria-label': said },
@@ -494,26 +558,56 @@ async function convView(pane, c, o = {}) {
         h('span.tdots', rec ? icon('mic', { class: 'tmic' }) : null, h('i'), h('i'), h('i'))))));
     if (!was && stick) scroller.scrollTop = scroller.scrollHeight;
   };
+  /*
+   * The messages are drawn again on every change (a receipt, a reaction, a new message), but a bubble whose content did not
+   * change is kept as it is (cache: key -> {sig, el}) and only what changed is put in its place: a video or a voice message
+   * that is playing goes on, a selected text stays selected, nothing flickers. A message that was not there before comes in
+   * with a short animation (not the ones on the first drawing, nor older ones loaded above).
+   */
+  let gen = 0, cache = new Map(), drawnOnce = false, newestAt = 0;
+  const seen = new Set();
+  const msgSig = (m, o) => JSON.stringify([m.text, m.del, m.edited, m.st, stateOf(m), m.re, m.votes, m.poll, m.loc, m.reply?.mid, m.exp, m.missing,
+    m.file?.fuid, (m.album || []).map((f) => f.fuid), m.hist?.length, o.first, o.last, m.from ? nameOf(m.from) : '', m.k === 'ruleprop' && c.ruleProp?.pid === m.pid ? c.ruleProp.ok : null, gen]);
+  /** The children of a box made the same as kids, moving or touching only the nodes that differ. */
+  const sync = (parent, kids) => {
+    let cur = parent.firstChild;
+    for (const k of kids) {
+      if (k === cur) { cur = cur.nextSibling; continue; }
+      parent.insertBefore(k, cur);
+    }
+    while (cur) { const n = cur.nextSibling; cur.remove(); cur = n; }
+  };
   const drawMsgs = (stick) => {
     const keep = !stick && !nearBottom(), from = scroller.scrollHeight - scroller.scrollTop;
     const list = box.list.filter((m) => !m.exp || m.exp > now());
+    const next = new Map();
+    const reuse = (key, sig, make) => { const x = cache.get(key); const el = x && x.sig === sig ? x.el : make(); next.set(key, { sig, el }); return el; };
     const kids = [];
-    if (box.more) kids.push(h('div.vmore', btn(t('older'), { size: 'sm', appearance: 'outline', onclick: async () => { box = await loadMsgs(c.uid, true); drawMsgs(false); } })));
-    if (!list.length) kids.push(h('div.vfirst', icon('lock-keyhole'), h('p', t('e2e_note'))));
+    if (box.more) kids.push(reuse('more', String(gen), () => h('div.vmore', btn(t('older'), { size: 'sm', appearance: 'outline', onclick: async () => { box = await loadMsgs(c.uid, true); drawMsgs(false); } }))));
+    if (!list.length) kids.push(reuse('first', String(gen), () => h('div.vfirst', icon('lock-keyhole'), h('p', t('e2e_note')))));
     let day = '', prev = null;
     const unreadAt = firstUnread ? list.length - firstUnread : -1;
     list.forEach((m, i) => {
       const d = new Date(m.at).toDateString();
-      if (pref('dateSep') && d !== day) { kids.push(h('div.vday', h('span', fmtDay(m.at)))); prev = null; }
+      if (pref('dateSep') && d !== day) { kids.push(reuse('day:' + d, String(gen), () => h('div.vday', h('span', fmtDay(m.at))))); prev = null; }
       day = d;
-      if (i === unreadAt && unreadAt > 0) kids.push(h('div.vunread', h('span', t('unread_here'))));
-      const next = list[i + 1];
+      if (i === unreadAt && unreadAt > 0) kids.push(reuse('unread', String(gen), () => h('div.vunread', h('span', t('unread_here')))));
+      const nx = list[i + 1];
       const same = (a, b) => a && b && a.t !== 'sys' && b.t !== 'sys' && !!a.me === !!b.me && a.from === b.from && Math.abs(a.at - b.at) < 300000 && new Date(a.at).toDateString() === new Date(b.at).toDateString();
-      kids.push(bubble(c, m, { first: !same(prev, m), last: !same(m, next) }));
+      const o = { first: !same(prev, m), last: !same(m, nx) };
+      const was = cache.has('m:' + m.uid);
+      const el = reuse('m:' + m.uid, msgSig(m, o), () => bubble(c, m, o));
+      // new since the last drawing, and newer than what was there (not an older page loaded above): it comes in
+      if (drawnOnce && !was && !seen.has(m.uid) && (m.at || 0) >= newestAt) el.classList.add('fresh');
+      seen.add(m.uid);
+      kids.push(el);
       prev = m;
     });
-    put(inner, kids);
-    inner.append(typeBox);
+    kids.push(typeBox);
+    sync(inner, kids);
+    cache = next;
+    drawnOnce = true;
+    newestAt = Math.max(newestAt, ...list.map((m) => m.at || 0));
     drawTyping();
     if (stick || !keep) scroller.scrollTop = scroller.scrollHeight;
     else scroller.scrollTop = scroller.scrollHeight - from;
@@ -521,9 +615,22 @@ async function convView(pane, c, o = {}) {
   drawMsgs(true);
   requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; });
   readNow(c).catch(() => {});
-  setTimeout(() => { firstUnread = 0; }, 4000);
+  // «Unread messages» goes by itself a few seconds after the chat was seen (fading), not only at the next message
+  let unreadT = 0;
+  const dropUnread = () => {
+    if (!firstUnread || unreadT || document.hidden) return;
+    unreadT = setTimeout(() => {
+      firstUnread = 0;
+      const el = inner.querySelector('.vunread');
+      if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) { drawMsgs(); return; }
+      el.style.height = el.offsetHeight + 'px';
+      requestAnimationFrame(() => { el.classList.add('going'); setTimeout(() => drawMsgs(), 420); });
+    }, 5000);
+  };
+  dropUnread();
 
   function bubble(c, m, o) {
+    if (m.t === 'sys' && m.k === 'ruleprop' && c.ruleProp?.pid === m.pid) return h('div.vsys.vprop', { 'data-mid': m.mid }, proposalBox(c, () => drawMsgs()), h('small.muted', fmtTime(m.at)));
     if (m.t === 'sys') return h('div.vsys', { 'data-mid': m.mid }, h('span', sysText(m), ' · ', fmtTime(m.at)));
     const mine = !!m.me;
     const el = h('div.msg', { class: (mine ? 'me ' : 'them ') + (o.first ? 'first ' : '') + (o.last ? 'last ' : '') + (m.del ? 'del ' : ''), 'data-mid': m.mid });
@@ -542,7 +649,7 @@ async function convView(pane, c, o = {}) {
         b.append(h('div.btext' + (big ? '.bigemoji' : ''), richText(m.text)));
       }
     }
-    const meta = h('span.bmeta', m.edited && !m.del ? h('i', t('edited')) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtTime(m.at)) : null, mine && !m.del ? ticks(m) : null);
+    const meta = h('span.bmeta', m.edited && !m.del ? (m.hist?.length ? h('button.bedited', { type: 'button', title: t('versions'), onclick: (e) => { e.stopPropagation(); versions(m); } }, t('edited')) : h('i', t('edited'))) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtTime(m.at)) : null, mine && !m.del ? ticks(m) : null);
     b.append(meta);
     if (m.st === 'failed') b.append(h('div.bfail', btn(t('send_again'), { size: 'sm', appearance: 'outline', icon: 'refresh-cw', onclick: async () => { m.st = 'sending'; drawMsgs(); await deliver(c, m); } })));
     const re = Object.entries(m.re || {});
@@ -648,7 +755,8 @@ async function convView(pane, c, o = {}) {
       { head: h('div.rrow', REACTIONS.map((e) => h('button.remo', { type: 'button', class: m.re?.[S.me.id] === e ? 'on' : '', onclick: () => { document.querySelectorAll('.ctxm, .so-ctx').forEach((x) => x.hide?.()); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); } }, e))) },
       ['reply', t('reply'), () => startReply(m)],
       txt ? ['copy', t('copy'), () => copyText(txt)] : null,
-      mine && m.t === 'text' && !m.del ? ['pencil', t('edit'), () => startEdit(m)] : null,
+      canEdit(c, m) ? ['pencil', t('edit'), () => startEdit(m)] : null,
+      m.hist?.length && !m.del ? ['history', t('versions'), () => versions(m)] : null,
       m.album?.length > 1 ? ['download', t('download_all'), async () => { for (const f of m.album) download(await fetchFile(f), f.name); }] : null,
       m.album?.length > 1 ? ['hard-drive', t('save_drive_all'), async () => { for (const f of m.album) await saveToDrive(f); }] : null,
       m.file && !(m.album?.length > 1) ? ['download', t('download'), async () => download(await fetchFile(m.file), m.file.name)] : null,
@@ -657,7 +765,7 @@ async function convView(pane, c, o = {}) {
       ['info', t('msg_info'), () => msgInfo(c, m)],
       '-',
       ['trash', t('delete_me'), () => deleteMine(c, [m]), { danger: true }],
-      mine && !m.del && m.st !== 'failed' ? ['trash', t('delete_all'), async () => { if (await confirm(t('delete_all_q'), t('delete_all_t'), t('delete_all'))) await deleteForAll(c, m); }, { danger: true }] : null,
+      canDeleteAll(c, m) ? ['trash', t('delete_all'), async () => { if (await confirm(t('delete_all_q'), t('delete_all_t'), t('delete_all'))) await deleteForAll(c, m); }, { danger: true }] : null,
     ];
   }
   async function deleteMine(c, list) {
@@ -665,16 +773,24 @@ async function convView(pane, c, o = {}) {
     await dropMsgs(c.uid, list);
     drawMsgs();
   }
+  /** The versions of an edited message, the first one at the top: always visible, to everybody in the chat. */
+  function versions(m) {
+    const when = (x) => new Date(x).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const all = [...(m.hist || []).map((x, i) => ({ ...x, label: i ? t('version_n', { n: i + 1 }) : t('version_first') })), { text: m.text, at: m.edited || m.at, label: t('version_now'), now: true }];
+    dialog({ title: t('versions'), width: '30rem', body: h('div.vers', h('p.muted.small', t('versions_t')),
+      all.map((x) => h('div.ver' + (x.now ? '.now' : ''), h('div.verh', h('b', x.label), h('small.muted', when(x.at))), h('div.vert', richText(x.text || ''))))),
+    actions: [{ label: t('close'), primary: true }] });
+  }
   function msgInfo(c, m) {
     const row = (label, val) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', val));
-    const people = (m.me ? m.to || [] : []).map((id) => row(nameOf(id), h('span.muted', m.rd?.[id] ? t('st_read') + ' · ' + new Date(m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : m.dl?.[id] ? t('st_delivered') + ' · ' + new Date(m.dl[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : t('st_sent'))));
+    const people = (m.me ? m.to || [] : []).map((id) => row(nameOf(id), h('span.muted', m.rd?.[id] && seesRead() ? t('st_read') + ' · ' + new Date(m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : (m.dl?.[id] || m.rd?.[id]) && seesDelivered() ? t('st_delivered') + ' · ' + new Date(m.dl[id] || m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : t('st_sent'))));
     dialog({ title: t('msg_info'), width: '28rem', body: h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
       row(t(m.me ? 'sent_at' : 'received_at'), new Date(m.me ? m.at : m.rx || m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')),
       !m.me ? row(t('sent_at'), new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
       m.edited ? row(t('edited'), new Date(m.edited).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
       m.exp ? row(t('goes_at'), new Date(m.exp).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
       m.album?.length > 1 ? row(t('file'), `${albumText(m.album)} · ${size(m.album.reduce((a, f) => a + (f.size || 0), 0))}`) : m.file ? row(t('file'), `${m.file.name} · ${size(m.file.size || 0)}`) : null,
-      people, row(t('encryption'), h('span.muted', t('e2e_short'))))), actions: [{ label: t('close'), primary: true }] });
+      people, row(t('encryption'), h('span.muted', t('e2e_short'))), m.me ? h('div.orow', ticksLegend('top')) : null)), actions: [{ label: t('close'), primary: true }] });
   }
 
   // ---------------------------------------------------------------- writing
@@ -685,9 +801,17 @@ async function convView(pane, c, o = {}) {
     ['image', t('attach_photo'), () => pickFiles('image/*,video/*')],
     ['file', t('attach_file'), () => pickFiles()],
     ['hard-drive', driveLabel(), async () => { const files = await fromDrive(); if (files?.length) await sendFiles(files); }],
+    ['images', t('from_photos'), () => fromPhotos()], // photos and videos of SavPhotos, several together (an album)
     ['map-pin', t('loc_menu'), () => { if (!c.left) locDialog(c); }], // the position of now
-    c.type === 'g' ? ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }] : null, // a poll: in groups
+    ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }], // a poll: in groups and between two people
   ].filter(Boolean), { placement: 'top-start' });
+  /** SavPhotos (the same account, the window «Insert media» of the suite on its tab): what is chosen is sent as from the device. */
+  async function fromPhotos() {
+    if (c.left) return;
+    const { mediaDialog } = await import('../../assets/savoffice/media.js');
+    const take = { onFiles: async () => {} };
+    mediaDialog({ open: 'photos', multiple: true, image: take, video: take, onAny: async (files) => { sendFiles(files).catch(fail); } });
+  }
   // a voice message: the microphone takes the place of Send while nothing is written (where the browser can record)
   const micBtn = canRecord() ? h('sav-button.sendb.micb', { icon: 'mic', label: t('voice_rec'), title: t('voice_rec'), variant: 'primary', appearance: 'solid', square: true, disabled: c.left ? true : null, onclick: () => startRec() }) : null;
   const vrow = h('div.vrow', attachBtn, ta, sendBtn, micBtn);
@@ -724,7 +848,8 @@ async function convView(pane, c, o = {}) {
       // Enter sends (Settings › Chats), or only Ctrl/⌘+Enter; Shift+Enter is always a new line
       if (pref('enter') || e.metaKey || e.ctrlKey) { e.preventDefault(); send(); }
     } else if (e.key === 'ArrowUp' && !ta.value) {
-      const last = [...box.list].reverse().find((m) => m.me && m.t === 'text' && !m.del);
+      const last = [...box.list].reverse().find((m) => m.me && !m.del && m.t !== 'sys');
+      if (last && !canEdit(c, last)) { if (last.text) toast(t(c.noEdit ? 'err_ch_edit_off' : 'err_ch_edit_late'), 'neutral'); return; }
       if (last) { e.preventDefault(); startEdit(last); }
     } else if (e.key === 'Escape' && (replyTo || editing)) { e.preventDefault(); e.stopPropagation(); if (editing) ta.value = ''; replyTo = null; editing = null; showReply(); }
   });
@@ -895,12 +1020,14 @@ async function convView(pane, c, o = {}) {
     if (!pane.isConnected) return;
     const d = e.detail;
     if (d === 'msgs' || d === 'all') { const stick = nearBottom(); box = S.msgs.get(c.uid) || box; drawMsgs(stick); readNow(c).catch(() => {}); drawHead(); }
+    if (d === 'presence') drawHead();
     if (d === 'typing' || d === 'contacts' || d === 'convs') { drawHead(); drawBanner(); drawTyping(); }
     if (d === 'contacts') ta.toggleAttribute('disabled', !!(c.left || contact(c.peer)?.blocked));
-    if (d === 'prefs' || d === 'convs') { look(); drawMsgs(); }
+    if (d === 'prefs' || d === 'contacts' || d === 'all') gen++; // names, ticks, times: every bubble drawn again
+    if (d === 'prefs' || d === 'convs' || d === 'contacts') { look(); drawMsgs(); }
   };
   addEventListener('ch-change', onChange);
-  const onVis = () => { if (!document.hidden) readNow(c).catch(() => {}); };
+  const onVis = () => { if (!document.hidden) { readNow(c).catch(() => {}); dropUnread(); } };
   document.addEventListener('visibilitychange', onVis);
   addEventListener('focus', onVis);
   const tick = setInterval(() => { if (box.list.some((m) => m.exp && m.exp < now())) sweep(c).then(() => drawMsgs()).catch(() => {}); }, 15000);
@@ -1010,14 +1137,24 @@ function panelBody(c, tab, ctx, redraw) {
   const row = (label, help, control) => h('div.orow', h('div.orow-t', h('b', label), help ? h('small', help) : null), h('div.orow-c', control));
   const sw = (key, label, help, after) => { const x = h('sav-switch', { checked: !!c[key] || null, 'aria-label': label }); x.addEventListener('change', () => { c[key] = x.checked; putConv(c); after?.(); }); return row(label, help, x); };
   const sec = (title, ...kids) => h('section.psec', title ? h('h3', title) : null, kids);
-  if (tab === 'info') {
+  // deleting for everyone and editing, allowed or not in this chat: the same for everybody; anybody in it proposes a change,
+  // which holds once everybody has accepted it (the switches show the rules that hold now)
+  const rule = (key, label, help) => {
+    const x = h('sav-switch', { checked: c[key] ? null : true, disabled: c.left || c.ruleProp ? true : null, 'aria-label': label });
+    x.addEventListener('change', async () => { await proposeRules(c, { noDel: c.noDel, noEdit: c.noEdit, [key]: !x.checked }).catch(fail); redraw(); });
+    return row(label, help, x);
+  };  if (tab === 'info') {
     return [
-      h('div.ihead', avatar(c, 72), h('h2', convName(c)), c.type === 'd' ? h('div.prow.center', levelDots(k?.level || 1), h('span.muted', t('level_' + (k?.level || 1)))) : h('span.muted', t('group_n', { n: (c.members || []).length })),
+      h('div.ihead', avatar(c, 72), h('h2', convName(c)), c.type === 'd' ? [h('div.lvlline', levelDots(k?.level || 1), ' ', h('span.muted', t('level_' + (k?.level || 1))), ' ', levelsHelp()), presenceOf(c.peer) ? h('div.lvlline', presDot(c.peer), ' ', presenceLegend()) : null] : h('span.muted', t('group_n', { n: (c.members || []).length })),
         c.type === 'd' ? h('div.prow.center.wrap', btn(t('contact_open'), { size: 'sm', icon: 'contact', onclick: () => go('#/contacts/' + c.peer) }), btn(t('verify'), { size: 'sm', icon: 'scan-line', onclick: async () => (await import('./contacts.js')).verifyDialog(c.peer) })) : null),
       h('div.ocard.pcard', h('div.orows',
         sw('muted', t('mute'), t('mute_t'), () => tell('unread')),
         sw('pinned', t('pin'), null),
-        row(t('timer'), t(c.type === 'g' && !isAdmin(c) ? 'timer_admins' : 'timer_t'), select(null, TIMERS.map((x) => [String(x), TIMER_LABEL(x)]), String(c.timer || 0), async (v) => { await setTimer(c, +v).catch(fail); redraw(); }, { size: 'sm', 'aria-label': t('timer'), disabled: (c.type === 'g' && !isAdmin(c)) || c.left ? true : null })))),
+        row(t('timer'), t(c.type === 'g' && !isAdmin(c) ? 'timer_admins' : 'timer_t'), select(null, TIMERS.map((x) => [String(x), TIMER_LABEL(x)]), String(c.timer || 0), async (v) => { await setTimer(c, +v).catch(fail); redraw(); }, { size: 'sm', 'aria-label': t('timer'), disabled: (c.type === 'g' && !isAdmin(c)) || c.left ? true : null })),
+        rule('noDel', t('rule_del'), t('rule_del_t')),
+        rule('noEdit', t('rule_edit'), t('rule_edit_t')))),
+      c.ruleProp ? proposalBox(c, redraw) : h('p.muted.small.rulenote', t('rules_change_t')),
+      h('div.tklline', ticksLegend('left')),
       sec(null, h('div.pacts',
         c.rev ? btn(t('export_chat'), { icon: 'file-down', size: 'sm', appearance: 'outline', variant: 'neutral', onclick: () => import('./backup.js').then((b) => b.exportDialog(c)) }) : null,
         c.type === 'd' && k ? btn(t(k.blocked ? 'unblock' : 'block'), { icon: 'ban', size: 'sm', appearance: 'soft', variant: k.blocked ? 'neutral' : 'danger', onclick: async () => { await putContact({ id: k.id, blocked: !k.blocked }); redraw(); } }) : null,

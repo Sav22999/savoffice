@@ -1,7 +1,21 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.1';
+export const VERSION = '1.1.0';
 
 export const CHANGES = [
+  {
+    v: '1.1.0', date: '2026-12-20', items: [
+      ['Adding somebody keeps the chat in your list before the first message, and makes it appear for them too, with a line that says so', 'Aggiungere qualcuno tiene la chat nel tuo elenco prima del primo messaggio, e la fa comparire anche all’altra persona, con una riga che lo dice'],
+      ['Share your name or not (Settings › Privacy): contacts see the name you share beside the one they give you', 'Condividi il tuo nome oppure no (Impostazioni › Privacy): i contatti vedono il nome che condividi accanto a quello che ti danno loro'],
+      ['Your status for your contacts: online, busy or offline, or not available if you do not show it (then you do not see theirs either)', 'Il tuo stato per i contatti: online, occupato o offline, oppure non disponibile se non lo mostri (e allora non vedi nemmeno il loro)'],
+      ['Ticks arrive almost at once while you are chatting; Read is two ticks in a coloured badge, not only a colour; Delivered and Read go both ways', 'Le spunte arrivano quasi subito mentre chatti; Letto sono due spunte in un bollino colorato, non solo un colore; Consegnato e Letto valgono nei due sensi'],
+      ['What the ticks, the three dots of a contact and the statuses mean, by an «i» where they are shown', 'Cosa significano le spunte, i tre pallini di un contatto e gli stati, con una «i» dove compaiono'],
+      ['Rules of the chat: deleting for everyone (within 10 minutes) and editing (within 30 minutes) can be turned off when the chat is made; later changes are proposals everybody must accept', 'Regole della chat: eliminare per tutti (entro 10 minuti) e modificare (entro 30 minuti) si possono spegnere creando la chat; le modifiche successive sono proposte che tutti devono accettare'],
+      ['The previous versions of an edited message can always be seen: press «edited»', 'Le versioni precedenti di un messaggio modificato si vedono sempre: premi «modificato»'],
+      ['New messages come in with a short animation, and the chat no longer redraws what did not change (a video playing goes on); «Unread messages» goes by itself', 'I nuovi messaggi entrano con una breve animazione, e la chat non ridisegna più ciò che non è cambiato (un video in riproduzione continua); «Messaggi non letti» sparisce da sola'],
+      ['Polls in chats between two people too, and photos and videos from SavPhotos in the + menu', 'Sondaggi anche nelle chat a due, e foto e video da SavPhotos nel menu +'],
+      ['The list of chats shows drafts and the status of each contact, and cuts long lines with «…»', 'L’elenco delle chat mostra le bozze e lo stato di ogni contatto, e taglia le righe lunghe con «…»'],
+    ],
+  },
   {
     v: '1.0.1', date: '2026-12-19', items: [
       ['Among the members of a group your picture shows your initials, no longer the Y of “You”', 'Tra i membri di un gruppo la tua immagine mostra le tue iniziali, non più la T di «Tu»'],

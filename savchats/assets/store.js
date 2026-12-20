@@ -13,7 +13,7 @@ import { getLang } from './i18n.js';
  */
 export const S = {
   user: null, csrf: '', config: {}, setup: false, me: null, prefs: {}, raw: new Map(), contacts: new Map(), convs: new Map(), last: new Map(), unread: new Map(),
-  msgs: new Map(), typing: new Map(), limits: { group: 64, file: 104857600, part: 4194304 }, space: { used: 0, total: 0 }, skew: 0, offline: false, loaded: false, open: null,
+  msgs: new Map(), typing: new Map(), presence: new Map(), limits: { group: 64, file: 104857600, part: 4194304 }, space: { used: 0, total: 0 }, skew: 0, offline: false, loaded: false, open: null,
 };
 
 /** The proof of the open Vault, sent with every change (set by vault.js). */

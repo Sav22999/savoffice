@@ -12,9 +12,10 @@ In [[menu:Impostazioni > Privacy]]:
 
 ![Impostazioni › Privacy](img:savchats/settings-privacy "Impostazioni › Privacy: il soprannome, le conferme di consegna e di lettura, sta scrivendo e i contatti bloccati")
 
-- **Il tuo soprannome**: inviato con i tuoi messaggi, così chi non ti ha salvato vede un nome. Facoltativo: se è vuoto, si usa il nome del tuo account.
-- **Fai sapere quando un messaggio è arrivato**: le due spunte per chi ti scrive.
-- **Fai sapere quando leggi**: le due spunte colorate per chi ti scrive.
+- **Condividi il tuo nome** e **Il tuo nome**: il nome che i tuoi contatti vedono accanto al tuo ID. Arriva, cifrato, quando li aggiungi e con i tuoi messaggi; se è vuoto, si usa il nome del tuo account. Spento, vedono solo il tuo ID e il nome che ti danno loro.
+- **Mostra il tuo stato** e **Il tuo stato**: i tuoi contatti vedono se sei **Online** (pallino verde, mentre SavChats è aperto), **Occupato** (pallino rosso con una barra) o **Offline** (cerchio vuoto). **Automatico** passa da solo da online a offline; puoi scegliere anche **Occupato** o **Offline (sempre)**. Spento, gli altri vedono **Non disponibile** (cerchio tratteggiato) e tu non vedi più il loro: la [[icon:circle-help|i]] accanto spiega i segni.
+- **Fai sapere quando un messaggio è arrivato**: le due spunte per chi ti scrive. Spento, non le vedi più nemmeno dagli altri.
+- **Fai sapere quando leggi**: le spunte di lettura per chi ti scrive. Spento, non vedi più nemmeno quando gli altri leggono i tuoi.
 - **Fai sapere quando stai scrivendo**: “sta scrivendo…” nella loro chat.
 - **Mostra chi sta scrivendo**: se lo spegni, non vedi più “sta scrivendo…” degli altri, né nell’elenco né nella chat.
 - **Contatti bloccati**: quanti sono. I loro messaggi non ti arrivano; li sblocchi dalla pagina **Contatti** ([Aggiungere i contatti](help:savchats/add-contacts)).

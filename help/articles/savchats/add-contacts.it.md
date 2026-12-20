@@ -18,14 +18,15 @@ Premi [[new]] › **Il mio ID** (o **Il mio ID** nel menu dell’account, in alt
 - **Il codice QR**: fallo inquadrare a chi è con te. Inquadrato di persona, verifica anche la tua chiave ([Verificare i contatti](help:savchats/verify-contacts)).
 - **Condividi il link**: sul telefono apre la condivisione del sistema; altrove copia il link. Chi lo apre ti aggiunge con un solo passo.
 - **Invita per email**: vedi sotto.
-- **Il tuo soprannome**: il nome che viaggia con i tuoi messaggi, così chi non ti ha ancora salvato vede chi sei. Se lo lasci vuoto si usa il nome del tuo account.
+- **Condividi il tuo nome** e **Il tuo nome**: il nome che vedono i tuoi contatti, se lo condividi. Se lo lasci vuoto si usa il nome del tuo account.
 
 ## Aggiungere qualcuno
 
 1. Premi [[new]] › **Aggiungi un contatto**, oppure **Aggiungi un contatto** nella pagina **Contatti**.
 2. In **ID SavChats** scrivi gli otto caratteri, con o senza spazio, oppure incolla il link che ti hanno dato.
 3. In **Nome per te** scrivi, se vuoi, come chiamarlo: lo vedi solo tu.
-4. Premi [[add]]: la chat si apre e il contatto è **Aggiunto dal suo ID**.
+4. In **Regole della chat** scegli se si potrà eliminare per tutti e modificare i messaggi ([I messaggi](help:savchats/messages)).
+5. Premi [[add]]: la chat si apre e il contatto è **Aggiunto dal suo ID**. La chat resta nel tuo elenco anche prima del primo messaggio, e compare anche all’altra persona, con la riga **ti ha aggiunto ai suoi contatti** (e il tuo nome, se lo condividi).
 
 ![Aggiungi un contatto](img:savchats/add-contact "La finestra Aggiungi un contatto, con l’ID, Nome per te, Inquadra un codice QR e Invita per email")
 
@@ -49,7 +50,8 @@ L’email contiene solo il tuo ID e il link per aggiungerti, nient’altro.
 Nel menu laterale, **Contatti** elenca tutte le persone che hai aggiunto, con i tre puntini del livello di verifica e l’ID. Premine uno per aprirlo:
 
 - **Scrivi** apre la chat; **Verifica** confronta le chiavi di persona;
-- **Nome per te** lo cambi quando vuoi; **Il suo soprannome** è quello che ha scelto per sé;
+- **Nome per te** lo cambi quando vuoi; **Il suo nome** è quello che ha scelto e condivide con te (**Non condiviso** se non lo fa); **Stato**: online, occupato, offline o non disponibile, se lo mostrate tutti e due;
+- i tre puntini: la [[icon:circle-help|i]] accanto al livello spiega cosa vuol dire ognuno e come salire, fino a **Verificato di persona** con **Verifica**;
 - **Impronta della chiave**: deve essere uguale a quella che vede come sua;
 - **SavContacts**: **Salva in SavContacts** mette il nome e l’ID nella tua rubrica, oppure **Apri in SavContacts** se c’è già. La rubrica non è nel Vault: lì nome e ID non sono cifrati;
 - **Blocca**: i suoi messaggi non ti arrivano più, finché non premi **Sblocca**;

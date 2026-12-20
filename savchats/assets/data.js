@@ -3,18 +3,20 @@
  * back to the server encrypted (vault.js seal). Changes of the same item close together leave as one write; one changed
  * meanwhile on another device comes back as a conflict, is opened again and merged (merge of the kind).
  *
- *   contact  {id, pub, nick, alias, level (1 known from a message, 2 added by its ID, 3 verified in person), blocked, was (the
- *            key before it changed), added, trashed (when it went to the trash)}
+ *   contact  {id, pub, nick (the name they share), alias, level (1 known from a message, 2 added by its ID, 3 verified in person),
+ *            blocked, was (the key before it changed), added, trashed (when it went to the trash), noPres (they hide their status)}
  *   chat     {type: d (two people) | g (group), peer (d: the ID of the other one), gid, name, members, admins, keys (g: the
  *            public keys of the members who are not contacts), creator, left, muted, pinned, archived, timer (seconds:
- *            messages that go by themselves), color, wall, draft, created, trashed (when it went to the trash)}
+ *            messages that go by themselves), color, wall, draft, created, trashed (when it went to the trash), noDel, noEdit (the
+ *            rules: deleting for everyone, editing off), ruleProp (a change of the rules waiting for everybody's yes: sync.js)}
  *
  * The trash: a chat or a contact moved there keeps everything (its messages, its keys, the group it is in) and only gets
  * «trashed», sealed with it, so the server never knows; it leaves the lists, the counts and the notifications. After
  * TRASH_DAYS it is deleted for good the first time the archive is opened (purgeTrash), the way «Delete forever» does it.
  *   message  {mid, me (sent from this account) | from (the ID of who sent it), at, t (text | file | sys), text, reply, file,
  *            st (sending | sent | failed), to (who it was for), dl and rd (who got it, who read it: ID -> time), edited, del,
- *            re (reactions: ID -> emoji), exp (when it goes by itself), k, by, who, val (sys: what happened)}
+ *            re (reactions: ID -> emoji), exp (when it goes by itself), hist (the versions before an edit: [{text, at}]), k, by,
+ *            who, val, pid (sys: what happened)}
  */
 import { S, api, setSkew, tell } from './store.js';
 import { isOpen, newUid, open, seal, uidOf } from './vault.js';
@@ -126,7 +128,7 @@ addEventListener('pagehide', () => { flush().catch(() => {}); });
 // ------------------------------------------------------------------ settings
 
 export const DEFAULTS = {
-  theme: 'auto', lock: 30, nick: '',
+  theme: 'auto', lock: 30, nick: '', shareName: true, sharePresence: true, presence: 'auto',
   tickSent: true, tickDelivered: true, tickRead: true, showTime: true, clock: 'auto', seconds: false,
   dateSep: true, names: true, avatars: true, bigEmoji: true, bubble: '', theirs: '', shape: 'round', size: 'md', density: 'cozy', wall: 'none',
   enter: true, preview: true, photo: 'standard', linkify: true,
@@ -142,15 +144,20 @@ export function setPrefs(p) {
   keepLook();
   window.Sav?.setMode(pref('theme'));
   tell('prefs');
+  // the name the contacts see changed (or is no longer shared): they are told (sync.js, after a pause)
+  if ('nick' in p || 'shareName' in p) import('./sync.js').then((x) => x.tellName()).catch(() => {});
+  if ('presence' in p || 'sharePresence' in p) import('./sync.js').then((x) => x.sendPresence({ force: true })).catch(() => {});
   return save('s', SETTINGS_UID, () => ({ prefs: S.prefs, rev: S.settingsRev }), { merge: (theirs, mine) => ({ prefs: { ...theirs.prefs, ...p, ...mine.prefs } }) });
 }
-/** The nickname the others see: the one chosen, or the name of the account. */
-export const nick = () => (pref('nick') || S.user?.name || '').slice(0, 40);
+/** The name of this account in SavChats: the one chosen, or the name of the account. */
+export const myName = () => (pref('nick') || S.user?.name || '').slice(0, 40);
+/** The name the others see: myName, only when it is shared ('' otherwise: they see the ID and the name they give). */
+export const nick = () => (pref('shareName') ? myName() : '');
 
 // ------------------------------------------------------------------ contacts
 
 export const contact = (id) => S.contacts.get(id) || null;
-/** The name of an ID as this account sees it: the name given, the nickname, or the ID. */
+/** The name of an ID as this account sees it: the name given, the name they share, or the ID. */
 export const nameOf = (id) => { if (id === S.me?.id) return t('you'); const c = contact(id); return c?.alias || c?.nick || fmtId(id); };
 export const fmtId = (id) => (id ? id.slice(0, 4) + ' ' + id.slice(4) : '');
 export function putContact(c) {

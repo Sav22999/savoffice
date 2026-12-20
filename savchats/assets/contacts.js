@@ -13,13 +13,13 @@
 import { btn, confirm, dialog, empty, fail, h, icon, iconBtn, put, toast, face, hue, copyText, ask, mobile } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api } from './store.js';
-import { contact, directWith, fmtId, nameOf, nick, putContact, putConv, restoreContact, setPrefs, trashContact } from './data.js';
+import { contact, directWith, flush, fmtId, markRead, nameOf, myName, pref, putContact, putConv, restoreContact, setPrefs, trashContact } from './data.js';
 import { fingerprint, keyHash } from './crypto.js';
-import { newGroup } from './sync.js';
+import { initRules, newGroup, sayHi, sysMsg } from './sync.js';
 import { frame, head, titleCount } from './shell.js';
 import { go } from './account.js';
 import { isOpen, unlock } from './vault.js';
-import { avatar, levelDots, lockedPane } from './chats.js';
+import { avatar, levelDots, levelsHelp, lockedPane, presDot, presenceLegend } from './chats.js';
 
 const ID_RE = /^[A-HJ-NP-Z2-9]{8}$/;
 export const cleanId = (s) => String(s || '').toUpperCase().replace(/[\s-]/g, '').replace(/.*#\/ADD\//, '').slice(0, 8);
@@ -84,15 +84,26 @@ export async function myProfile() {
   const hash = await keyHash(S.me.pub);
   const qr = h('div.qr', { html: await qrSvg(myLink(hash)) });
   const fp = await fingerprint(S.me.pub);
-  const nickIn = h('sav-input', { label: t('nick'), value: nick(), maxlength: 40, help: t('nick_t'), size: 'sm' });
-  nickIn.addEventListener('change', () => setPrefs({ nick: String(nickIn.value || '').trim().slice(0, 40) }));
+  const nickIn = nameIn({ label: t('nick'), help: t('nick_t') });
+  const shareSw = shareSwitch(nickIn);
   dialog({
     title: t('my_id'), width: '30rem', cls: 'medlg',
     body: h('div.myid', h('p.muted', t('my_id_t')), h('div.meid', h('span', fmtId(S.me.id)), iconBtn('copy', t('copy'), () => copyText(S.me.id))), qr, h('p.muted.small.center', t('qr_t')),
       h('div.prow.center.wrap', btn(t('share_link'), { icon: 'share-2', size: 'sm', onclick: () => share() }), btn(t('invite_contact'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog() })),
-      h('div.fpbox', h('small', t('fingerprint')), h('code', fp), h('small.muted', t('fingerprint_t'))), nickIn),
+      h('div.fpbox', h('small', t('fingerprint')), h('code', fp), h('small.muted', t('fingerprint_t'))), h('div.prow2', h('div.grow', h('b', t('share_name')), h('small.muted', t('share_name_t'))), shareSw), nickIn),
     actions: [{ label: t('close'), primary: true }],
   });
+}
+/** The name of this account in SavChats (empty: the name of the account), and the switch that shares it with the contacts. */
+export function nameIn(o = {}) {
+  const x = h('sav-input', { value: myName(), placeholder: S.user?.name || '', maxlength: 40, size: 'sm', ...o, disabled: pref('shareName') ? null : true });
+  x.addEventListener('change', () => setPrefs({ nick: String(x.value || '').trim().slice(0, 40) }));
+  return x;
+}
+export function shareSwitch(input) {
+  const s = h('sav-switch', { checked: pref('shareName') ? true : null, 'aria-label': t('share_name') });
+  s.addEventListener('change', () => { setPrefs({ shareName: !!s.checked }); if (input) input.disabled = !s.checked; });
+  return s;
 }
 async function share() {
   const url = myLink(), text = t('invite_text', { id: fmtId(S.me.id), url });
@@ -152,19 +163,47 @@ export async function addById(id, k = '', o = {}) {
   const changed = old && old.pub && old.pub !== pub;
   // added again while in the trash: it comes back out
   await putContact({ id, pub, level: verified ? 3 : Math.max(old && !changed ? old.level || 1 : 1, 2), was: changed ? old.pub : old?.was || null, alias: o.alias ?? old?.alias ?? '', trashed: 0 });
+  await keepChat(id, o.rules);
   return contact(id);
+}
+/**
+ * The chat with somebody just added kept at once, even before a message (with a line that says so), and the same empty
+ * chat made on their side by a hi, which carries the name of this account when it is shared.
+ */
+async function keepChat(id, rules) {
+  const c = directWith(id);
+  const fresh = !c.rev;
+  if (fresh) {
+    await sysMsg(c, { k: 'hi', by: S.me.id, who: id });
+    await flush(); // kept now: the chat that opens next finds the line, which is not unread for who wrote it
+    await markRead(c).catch(() => {});
+  } else if (c.trashed) { c.trashed = 0; await putConv(c); }
+  await sayHi(id).catch((e) => console.warn('SavChats hi', e));
+  // the rules chosen for a new chat (deleting for everyone, editing), told after the hi so the chat is there on their side
+  if (fresh && rules && (rules.noDel || rules.noEdit)) await initRules(c, rules).catch((e) => console.warn('SavChats rules', e));
+}
+/**
+ * The rules of a chat being made: deleting messages for everyone and editing them, each allowed or not (both allowed unless
+ * turned off). get() gives {noDel, noEdit}.
+ */
+function rulesBox() {
+  const del = h('sav-switch', { checked: true, 'aria-label': t('rule_del') }), edit = h('sav-switch', { checked: true, 'aria-label': t('rule_edit') });
+  const line = (label, help, sw) => h('div.prow2.rulerow', h('div.grow', h('b', label), h('small.muted', help)), sw);
+  const el = h('div.rulebox', h('div.rulehd', t('rules_title')), line(t('rule_del'), t('rule_del_t'), del), line(t('rule_edit'), t('rule_edit_t'), edit));
+  return { el, get: () => ({ noDel: !del.checked, noEdit: !edit.checked }) };
 }
 
 export function addContactDialog(prefill = '') {
   if (!isOpen()) { unlock().then((ok) => ok && addContactDialog(prefill)); return; }
   const idIn = h('sav-input', { label: t('their_id'), placeholder: 'ABCD 2345', value: prefill, maxlength: 60, autofocus: true, help: t('their_id_t'), class: 'idin' });
   const alias = h('sav-input', { label: t('alias'), maxlength: 60, help: t('alias_t') });
+  const rules = rulesBox();
   let res = null;
   const d = dialog({
     title: t('add_contact'), width: '28rem',
-    body: h('div.form', idIn, alias, h('div.prow.wrap', btn(t('scan_qr'), { icon: 'scan-line', size: 'sm', onclick: async () => { const txt = await scanQr(t('scan_qr')); const x = readLink(txt); if (!x) { if (txt) toast(t('err_ch_bad_qr'), 'danger'); return; } try { const c = await addById(x.id, x.k, { alias: alias.value }); d.hide(); done(c); } catch (e) { fail(e); } } }),
-      btn(t('invite_contact'), { icon: 'mail', size: 'sm', appearance: 'ghost', onclick: () => { d.hide(); inviteDialog(); } }))),
-    actions: [{ label: t('cancel') }, { label: t('add'), primary: true, icon: 'user-plus', run: async () => { const x = readLink(idIn.value); if (!x) throw Object.assign(new Error('ch_bad_id'), { code: 'ch_bad_id' }); res = await addById(x.id, x.k, { alias: String(alias.value || '').trim() }); } }],
+    body: h('div.form', idIn, alias, h('div.prow.wrap', btn(t('scan_qr'), { icon: 'scan-line', size: 'sm', onclick: async () => { const txt = await scanQr(t('scan_qr')); const x = readLink(txt); if (!x) { if (txt) toast(t('err_ch_bad_qr'), 'danger'); return; } try { const c = await addById(x.id, x.k, { alias: alias.value, rules: rules.get() }); d.hide(); done(c); } catch (e) { fail(e); } } }),
+      btn(t('invite_contact'), { icon: 'mail', size: 'sm', appearance: 'ghost', onclick: () => { d.hide(); inviteDialog(); } })), rules.el),
+    actions: [{ label: t('cancel') }, { label: t('add'), primary: true, icon: 'user-plus', run: async () => { const x = readLink(idIn.value); if (!x) throw Object.assign(new Error('ch_bad_id'), { code: 'ch_bad_id' }); res = await addById(x.id, x.k, { alias: String(alias.value || '').trim(), rules: rules.get() }); } }],
     onclose: () => { if (res) done(res); },
   });
   const done = (c) => { toast(t('contact_added', { who: nameOf(c.id) }), 'success'); const conv = directWith(c.id); go('#/c/' + conv.uid); };
@@ -245,10 +284,11 @@ export async function newChatDialog() {
 export async function newGroupDialog() {
   if (!(await ensureOpen())) return;
   const name = h('sav-input', { label: t('group_name'), maxlength: 80, autofocus: true });
-  const ids = await pickContacts(t('new_group'), [], { top: name, ok: t('group_create'), need: true });
+  const rules = rulesBox();
+  const ids = await pickContacts(t('new_group'), [], { top: h('div.stack', name, rules.el), ok: t('group_create'), need: true });
   const n = String(name.value || '').trim();
   if (!ids.length) return;
-  const c = await newGroup(n || ids.map(nameOf).slice(0, 3).join(', '), ids.slice(0, (S.limits.group || 64) - 1));
+  const c = await newGroup(n || ids.map(nameOf).slice(0, 3).join(', '), ids.slice(0, (S.limits.group || 64) - 1), rules.get());
   go('#/c/' + c.uid);
 }
 
@@ -351,13 +391,14 @@ async function contactView(k) {
   const alias = h('sav-input', { value: k.alias || '', placeholder: k.nick || fmtId(k.id), maxlength: 60, size: 'sm', 'aria-label': t('alias') });
   alias.addEventListener('change', () => putContact({ id: k.id, alias: String(alias.value || '').trim() }));
   return h('div.kview',
-    h('div.ihead', face(nameOf(k.id), hue(k.id), 84), h('h2', nameOf(k.id)), h('div.prow.center', levelDots(k.level), h('span.muted', t('level_' + k.level))),
+    h('div.ihead', face(nameOf(k.id), hue(k.id), 84), h('h2', nameOf(k.id)), h('div.lvlline', levelDots(k.level), ' ', h('span.muted', t('level_' + k.level)), ' ', levelsHelp()),
       h('div.prow.center.wrap', btn(t('message'), { icon: 'message-circle', variant: 'primary', appearance: 'solid', size: 'sm', onclick: () => go('#/c/' + directWith(k.id).uid) }), btn(t('verify'), { icon: 'scan-line', size: 'sm', onclick: () => verifyDialog(k.id) }))),
     k.was ? h('sav-alert', { variant: 'warning', appearance: 'soft' }, h('sav-icon', { name: 'key-round', slot: 'icon' }), t('key_changed_t', { who: nameOf(k.id) })) : null,
     h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
       row(t('their_id'), null, h('div.prow', h('code.idc', fmtId(k.id)), iconBtn('copy', t('copy'), () => copyText(k.id)))),
       row(t('alias'), t('alias_t'), alias),
-      row(t('nick_theirs'), t('nick_theirs_t'), h('span', k.nick || '—')),
+      row(t('nick_theirs'), t('nick_theirs_t'), k.nick ? h('span', k.nick) : h('span.muted', t('name_not_shared'))),
+      presDot(k.id) ? row(t('pres_row'), null, h('span.prow', presDot(k.id), presenceLegend('left'))) : null,
       row(t('fingerprint'), t('fingerprint_c'), h('code.fpc', fp)),
       contactsRow(k, row),
       row(t('added_on'), null, h('span', k.added ? new Date(k.added).toLocaleDateString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '—')))),

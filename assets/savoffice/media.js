@@ -18,6 +18,7 @@
  *     image: { tabs: [{label, icon, node: () => node}], onFiles: async (files, from) => …, help },
  *     video: { tabs: […], onFiles: async (files, from) => …, help },   only the apps that take videos
  *     onSheet: async (x) => …,     cells or a chart chosen in SavSpreadsheets (../../savspreadsheets/assets/embed.js)
+ *     onAny: async (files, from) => …,  pictures and videos chosen together, all to one place (instead of image/video onFiles)
  *     note (a line under the tabs), extra (a node under the tabs), errText: (e) => the words of an error of the app
  *   });
  *   w.close() · await w.closed · w.busy(fn)
@@ -215,6 +216,7 @@ export function mediaDialog(o = {}) {
   /** Files, wherever they come from: the pictures to what the app does with pictures, a video to what it does with videos. */
   const give = (files, from) => {
     const list = [...(files || [])].filter(Boolean), pics = list.filter((f) => !f.type || f.type.startsWith('image/')), vids = list.filter((f) => f.type.startsWith('video/'));
+    if (o.onAny && list.length) return run(() => o.onAny(o.multiple ? list : list.slice(0, 1), from)); // an app that takes pictures and videos together (SavChats)
     if (pics.length && kinds.image) return run(() => kinds.image.onFiles(o.multiple ? pics : pics.slice(0, 1), from));
     if (vids.length && kinds.video) return run(() => kinds.video.onFiles(vids.slice(0, 1), from));
     if (vids.length) say(tx('no_video'));

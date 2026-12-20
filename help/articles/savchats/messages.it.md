@@ -30,10 +30,10 @@ Sotto ogni tuo messaggio, accanto all’ora:
 | [[icon:clock|Invio in corso]] | sta partendo |
 | una spunta | **Inviato**: il server l’ha ricevuto |
 | due spunte | **Consegnato**: è arrivato a un dispositivo dell’altra persona |
-| due spunte colorate | **Letto**: l’ha letto, se lo fa sapere |
+| due spunte in un bollino colorato | **Letto**: l’ha letto, se lo fa sapere |
 | [[icon:circle-alert|Non inviato]] | non è partito: premi **Invia di nuovo** |
 
-In un gruppo le spunte diventano due quando il messaggio è arrivato a tutti, colorate quando l’hanno letto tutti. Quali spunte vedere si sceglie in [[menu:Impostazioni > Messaggi]]; cosa far sapere agli altri in [[menu:Impostazioni > Privacy]] ([Privacy e notifiche](help:savchats/privacy-notifications)).
+In un gruppo le spunte diventano due quando il messaggio è arrivato a tutti, nel bollino quando l’hanno letto tutti. **Cosa significano le spunte**, nel pannello [[icon:info|Dettagli]] di ogni chat e in Info messaggio, le spiega con i loro segni. Consegnato e Letto valgono nei due sensi: se non li fai sapere agli altri, non li vedi nemmeno dagli altri. Quali spunte vedere si sceglie in [[menu:Impostazioni > Messaggi]]; cosa far sapere agli altri in [[menu:Impostazioni > Privacy]] ([Privacy e notifiche](help:savchats/privacy-notifications)).
 
 ## Rispondere, reagire e gli altri comandi
 
@@ -44,17 +44,23 @@ Passa sopra un messaggio: compaiono **Reagisci**, [[reply]] e [[icon:ellipsis|Al
 - **Reagisci**: 👍 ❤️ 😂 😮 😢 🙏. Una reazione per persona: premi di nuovo la tua per toglierla. Sotto il messaggio, ogni reazione mostra quante persone l’hanno scelta.
 - **Rispondi** (o doppio clic sul messaggio): il messaggio citato compare sopra la tua risposta. Premere la citazione porta al messaggio originale.
 - **Copia** copia il testo.
-- **Modifica**, solo per i tuoi messaggi di testo: cambia il testo e invia. Per tutti compare **modificato**. Con il riquadro vuoto, [[key:Up]] modifica il tuo ultimo messaggio; [[key:Esc]] annulla.
+- **Modifica**, solo per i tuoi messaggi di testo, entro 30 minuti dall’invio e se la chat lo permette: cambia il testo e invia. Per tutti compare **modificato**: premilo, o scegli **Versioni precedenti** nel menu, per vedere tutte le versioni del messaggio, che restano sempre visibili. Con il riquadro vuoto, [[key:Up]] modifica il tuo ultimo messaggio; [[key:Esc]] annulla.
 - **Info messaggio**: quando è stato inviato o ricevuto, se è stato modificato, quando sparisce, e per ogni persona se è **Inviato**, **Consegnato** o **Letto**, con l’ora.
 
 ## Eliminare un messaggio
 
 - **Elimina per me**: sparisce dalle tue chat su ogni dispositivo. Gli altri conservano la loro copia.
-- **Elimina per tutti**, solo per i tuoi messaggi: sui dispositivi di tutti nella chat viene sostituito da **Questo messaggio è stato eliminato**.
+- **Elimina per tutti**, solo per i tuoi messaggi, entro 10 minuti dall’invio e se la chat lo permette: sui dispositivi di tutti nella chat viene sostituito da **Questo messaggio è stato eliminato**.
+
+## Le regole della chat
+
+Quando aggiungi un contatto o crei un gruppo, in **Regole della chat** scegli se nella chat si potrà **Eliminare per tutti** (entro 10 minuti dall’invio) e **Modificare i messaggi** (entro 30 minuti; le versioni precedenti si vedono sempre). Valgono per tutti nella chat.
+
+Dopo si cambiano nel pannello [[icon:info|Dettagli]], da chiunque nella chat, ma ogni modifica è una **proposta**: compare nella chat con **Accetta** e **Rifiuta**, e vale solo quando l’hanno accettata tutti. Un solo rifiuto la annulla; finché non accettano tutti, valgono le regole di prima.
 
 ## I messaggi precedenti e la ricerca
 
-Una chat lunga mostra prima gli ultimi messaggi: in cima, **Messaggi precedenti** carica quelli di prima. Quando apri una chat con messaggi nuovi, la riga **Messaggi non letti** segna dove cominciano.
+Una chat lunga mostra prima gli ultimi messaggi: in cima, **Messaggi precedenti** carica quelli di prima. Quando apri una chat con messaggi nuovi, la riga **Messaggi non letti** segna dove cominciano, e sparisce da sola pochi secondi dopo.
 
 Per trovare una parola, apri il pannello [[icon:search|Trova]] a destra (sul telefono nel menu [[more]]): premi un risultato per andare a quel messaggio. Cerca tra i messaggi aperti su questo dispositivo: **Messaggi precedenti** riporta quelli di prima.
 
