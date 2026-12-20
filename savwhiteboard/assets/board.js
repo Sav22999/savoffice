@@ -19,6 +19,7 @@ import { readSavwhi, savePdf, savePng, saveSavwhi, saveSvg, thumbnail, toServer 
 import { keepPicture, pickPicture, uploadPicture } from './pictures.js';
 import { keep as keepOff, take as takeOff, drop as dropOff } from '../../assets/savoffice/offline-keep.js';
 import { confirmRemove, shareLabel, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
+import { reportDialog } from '../../assets/savoffice/report.js';
 import { did, undoSetup } from '../../assets/savoffice/undo.js';
 
 const DEF = {
@@ -46,6 +47,7 @@ export async function boardScreen(root, id) {
     if (!g) throw Object.assign(new Error('guest_gone'), { code: 'guest_gone' }); // after a reload: it was never saved
     B = { id, title: g.title, settings: { ...g.settings }, list: g.list.slice(), version: 0, role: 'owner', people: [] };
   } else B = (await api('wb.get', undefined, { id })).board;
+  const srvList = B.list; // what the server has: each item with its version (v), the base of the changes made here
   if (B.trashed) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
   // opened now: first in «Recent» of the home (the server keeps it too, for the boards of the account; the «opened» of a
   // board shared with this person is its owner's, so here it is «seen», for this visit only)
@@ -58,6 +60,8 @@ export async function boardScreen(root, id) {
   // over theirs: the copy used to replace everything, and what they had drawn in the meantime was deleted.
   const kept = isGuest ? null : await takeOff('savwhiteboard', B.id), newer = !!kept && Array.isArray(kept.dirty) && kept.version !== B.version, server = kept && !newer ? { list: B.list } : null;
   if (kept && !newer) Object.assign(B, { list: kept.list, title: kept.title, settings: kept.settings });
+  // without a network the copy also kept the version each changed item had: a change made meanwhile by somebody else is
+  // then not overwritten, it comes back as a conflict (below, conflicts())
   if (newer) {
     const mine = new Map(kept.list.map((i) => [i.id, i])), ids = new Set(kept.dirty), there = new Set(B.list.map((i) => i.id));
     B.list = [...B.list.filter((i) => !ids.has(i.id) || mine.has(i.id)).map((i) => (ids.has(i.id) ? mine.get(i.id) : i)), ...kept.dirty.filter((id) => mine.has(id) && !there.has(id)).map((id) => mine.get(id))];
@@ -74,9 +78,16 @@ export async function boardScreen(root, id) {
   for (const i of B.list) { items.set(i.id, i); order.push(i.id); }
   const settings = { ...B.settings };
   let title = B.title, version = B.version, dark = isDark(settings.bg);
-  // a board shared with others: who may change it (owner, editor) or only look at it (viewer); the people on it now
+  // a board shared with others: who may change it (owner, editor) or only look at it (viewer); the people on it now.
+  // Suspended by the administrators after a report: its owner only looks at it, and reads why; a master looks at a
+  // reported board (review). Without an account, a board open by its link: only to look at it
   let role = B.role || 'owner', people = B.people || [], here = [];
-  const canEdit = () => role !== 'viewer';
+  const suspended = B.suspended || null, review = !!B.review, anon = !isGuest && !S.user;
+  const canEdit = () => role !== 'viewer' && !suspended && !review;
+  // the version of every item as the server has it, and the item itself: the base of what is changed here. A save sends
+  // with each item the version it was changed from; one changed meanwhile by somebody else comes back refused (conflicts())
+  const base = new Map((srvList || []).map((i) => [i.id, { v: i.v || 1, item: i }]));
+  if (newer && kept.vs) for (const x of kept.dirty) if (x in kept.vs) base.set(x, { v: kept.vs[x], item: null });
   const saved = settings.view ? { ...settings.view } : null; // kept around the centre of the window: it fits any size of screen
   let V = { x: 0, y: 0, z: 1 };
   let tool = TOOLS.some((x) => x[0] === P.tool) && P.tool !== 'laser' ? P.tool : 'pen';
@@ -229,13 +240,16 @@ export async function boardScreen(root, id) {
   async function flush(leaving = false) {
     clearTimeout(timer);
     if (isGuest) return keepGuest();
+    // who only looks at it keeps the view to themselves (only who edits saves where the board is looked at)
+    if (!canEdit()) { viewDirty = thumbDirty = false; if (!dirty.size && !orderDirty && !titleDirty && !lookDirty) return; }
     if (saving) { again = true; return; }
     if (!dirty.size && !orderDirty && !titleDirty && !lookDirty && !viewDirty && !(leaving && thumbDirty)) { if (status.dataset.k !== 'error' && status.dataset.k !== 'offline') setStatus('saved'); return; }
     const put = [], del = [];
     for (const x of dirty) { const i = items.get(x); if (i) put.push(i); else del.push(x); }
     const body = { id: B.id, base: version, lang: getLang() };
-    if (put.length) body.put = put;
-    if (del.length) body.del = del;
+    // each item with the version it was changed from (0: made here); the same for what is deleted
+    if (put.length) body.put = put.map((i) => ({ ...i, v: base.get(i.id)?.v ?? 0 }));
+    if (del.length) { body.del = del; body.delv = Object.fromEntries(del.filter((x) => base.has(x)).map((x) => [x, base.get(x).v])); }
     if (orderDirty) body.order = order.slice();
     if (titleDirty) body.title = title;
     if (lookDirty || viewDirty) body.settings = { ...settings, view: { x: r2(V.x - size().w / 2), y: r2(V.y - size().h / 2), z: r2(V.z) } };
@@ -249,6 +263,11 @@ export async function boardScreen(root, id) {
       const res = await api('wb.save', body);
       version = res.version;
       fails = 0;
+      // what went in is now the base of the next changes; what was refused comes back as it is on the server
+      const back = new Set((res.refused || []).map((x) => x.id));
+      for (const i of body.put || []) if (!back.has(i.id) && res.vs?.[i.id]) base.set(i.id, { v: res.vs[i.id], item: i });
+      for (const x of del) if (!back.has(x)) base.delete(x);
+      if (back.size) await conflicts(res.refused);
       if (!dirty.size && !orderDirty && !titleDirty && !lookDirty) dropOff('savwhiteboard', B.id); // everything left
       setStatus(dirty.size ? 'wait' : 'saved');
       const card = S.boards.find((b) => b.id === B.id);
@@ -261,7 +280,7 @@ export async function boardScreen(root, id) {
       fails++;
       setStatus(e.code === 'network' ? 'offline' : 'error');
       if (e.code === 'network') keepHere(); // no network: a copy stays in this browser, even if the page is closed
-      if (e.code === 'board_big' || e.code === 'not_found' || e.code === 'unauthenticated') { fail(e); if (e.code !== 'board_big') return; }
+      if (['board_big', 'not_found', 'unauthenticated', 'forbidden', 'suspended'].includes(e.code)) { fail(e); if (e.code !== 'board_big') return; }
       if (!gone) timer = setTimeout(() => flush(), Math.min(30000, 1500 * 2 ** fails));
     } finally {
       saving = false;
@@ -276,16 +295,20 @@ export async function boardScreen(root, id) {
     setStatus('guest');
   }
   /** The board as it is here, kept in this browser until it can be saved. */
-  const keepHere = () => isGuest ? undefined : keepOff('savwhiteboard', B.id, { title, settings: { ...settings }, list: order.map((x) => items.get(x)).filter(Boolean), version, dirty: [...dirty], titleDirty, lookDirty });
+  const keepHere = () => isGuest || !canEdit() ? undefined : keepOff('savwhiteboard', B.id, { title, settings: { ...settings }, list: order.map((x) => items.get(x)).filter(Boolean), version, dirty: [...dirty], vs: Object.fromEntries([...dirty].map((x) => [x, base.get(x)?.v ?? 0])), titleDirty, lookDirty });
   /** Someone else (or another window) saved this board: their items come here, and the ones changed here and not saved yet
    *  stay as they are (they leave with the next save; the server merges by item). quiet: from the news of the board. */
   async function refresh(quiet = false) {
     const r2_ = await api('wb.get', undefined, { id: B.id, quiet: 1 });
-    const b = r2_.board, now = JSON.stringify(order.map((x) => items.get(x)));
+    const b = r2_.board, plain = (list) => JSON.stringify(list.map((i) => { const { v, ...rest } = i || {}; return rest; }));
     version = b.version;
     if (b.role) role = b.role;
     if (b.people) people = b.people;
-    if (JSON.stringify(b.list) === now) return;
+    // the base of what was not changed here follows the server; what was changed here keeps the version it was changed from
+    const there = new Set();
+    for (const i of b.list) { there.add(i.id); if (!dirty.has(i.id)) base.set(i.id, { v: i.v || 1, item: i }); }
+    for (const x of [...base.keys()]) if (!there.has(x) && !dirty.has(x)) base.delete(x);
+    if (plain(b.list) === plain(order.map((x) => items.get(x)))) return;
     const mine = new Map([...dirty].map((x) => [x, items.get(x)])), wasOrder = orderDirty ? order.slice() : null;
     items.clear(); order = [];
     for (const i of b.list) { items.set(i.id, i); order.push(i.id); }
@@ -295,6 +318,54 @@ export async function boardScreen(root, id) {
     redrawAll(); afterChange();
     if (!quiet) toast(t('stale'), 'neutral');
   }
+  /**
+   * Somebody else changed (or deleted) some items at the same time, and the server refused the changes made here over the
+   * older versions. An item where the two changes touch different things (one moved it, the other changed its colour or
+   * its text) gets both, and goes again. Where both changed the same thing, their version is shown and «Keep mine» puts
+   * this one back over it (one step of the history: it can be undone). A deletion refused because it was changed
+   * meanwhile: it comes back as they left it, and «Keep mine» deletes it.
+   */
+  async function conflicts(list) {
+    const lost = [];
+    let merged = 0;
+    for (const { id, item: theirs } of list) {
+      const mine = items.get(id), was = base.get(id)?.item;
+      base.set(id, { v: theirs.v || 1, item: theirs });
+      const m = mine ? merge3(was, mine, theirs) : null;
+      if (m) { items.set(id, m); dirty.add(id); merged++; continue; }
+      lost.push([id, mine || null]);
+      dirty.delete(id);
+      items.set(id, theirs);
+      if (!order.includes(id)) order.push(id);
+    }
+    await refresh(true).catch(() => {}); // their items, in their place
+    for (const { id } of list) draw(id);
+    restack();
+    afterChange();
+    const back = lost.filter(([id]) => items.has(id));
+    if (dirty.size) queueSave(300);
+    if (back.length) {
+      const tt = toast(t(back.length === 1 ? 'conflict_one' : 'conflict_n', { n: back.length }), 'warning', { duration: 12000 });
+      if (tt?.append) {
+        const keep = h('sav-button', { size: 'sm', appearance: 'outline', variant: 'neutral' }, t('conflict_keep'));
+        keep.addEventListener('click', () => { tt.remove?.(); if (!gone) change(back.map(([id, mine]) => [id, items.get(id) || null, mine])); });
+        tt.append(keep);
+      }
+    } else if (merged) toast(t('conflict_merged'), 'neutral');
+  }
+  /** The two changes of one item together, when they touch different things; null when both changed the same thing. */
+  function merge3(was, mine, theirs) {
+    if (!was || mine.t !== theirs.t) return null;
+    const J = (x) => JSON.stringify(x ?? null), out = {};
+    for (const k of new Set([...Object.keys(was), ...Object.keys(mine), ...Object.keys(theirs)])) {
+      if (k === 'v') continue;
+      const a = J(mine[k]), b = J(theirs[k]), o = J(was[k]);
+      const pick = a === b || a === o ? theirs : b === o ? mine : null;
+      if (!pick) return null;
+      if (pick[k] !== undefined) out[k] = pick[k];
+    }
+    return out;
+  }
   /** The news of the board, every few seconds while it is on screen: when its version changed, the others' changes come in;
    *  and who is on it now (their faces in the title bar). Not while writing a text (it would move under the caret). */
   let pollT = 0, polling = false, windows = 1;
@@ -303,10 +374,15 @@ export async function boardScreen(root, id) {
   async function poll() {
     clearTimeout(pollT);
     if (gone || isGuest) return; // a guest's board is only here
-    if (!document.hidden && !polling && S.user && navigator.onLine) {
+    if (!document.hidden && !polling && navigator.onLine) {
       polling = true;
       try {
-        const r = await api('wb.poll', { id: B.id, client }).catch(() => null);
+        const r = await api('wb.poll', { id: B.id, client }).catch((e) => {
+          // suspended, no longer shared or no longer open by its link: the board is opened again (and says why)
+          if (['suspended', 'not_found', 'unauthenticated'].includes(e.code) && !gone) { gone = true; setTimeout(() => dispatchEvent(new HashChangeEvent('hashchange'))); }
+          return null;
+        });
+        if (r && !!r.suspended !== !!suspended && !gone) { gone = true; setTimeout(() => dispatchEvent(new HashChangeEvent('hashchange'))); return; }
         if (r) {
           here = r.here || []; windows = r.windows || 1; drawHere();
           if (r.role && r.role !== role) { role = r.role; applyRole(); }
@@ -1062,7 +1138,9 @@ export async function boardScreen(root, id) {
   const trashBoard = async () => { await flush(); await api('wb.trash', { ids: [B.id] }); const c = S.boards?.find((x) => x.id === B.id); if (c) c.trashed = new Date().toISOString(); toast(t('trashed'), 'neutral'); go('#/'); };
   // as in SavDocuments and SavPresentations: the copy in SavDrive first; Download, Duplicate, Copy the link; the bars and the
   // keys; Move to the trash last
-  const moreList = () => [
+  // no line first, last or twice (a board only to look at has fewer entries)
+  const tidy = (list) => list.filter(Boolean).filter((x, i, l) => x !== '-' || (i > 0 && l[i - 1] !== '-' && i < l.length - 1));
+  const moreList = () => tidy([
     // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
     mobile() ? ['palette', t('board_look'), () => lookB.button.click()] : null,
@@ -1071,14 +1149,15 @@ export async function boardScreen(root, id) {
     canEdit() ? ['clipboard-paste', t('paste'), () => pasteFromMenu(...toWorld(size().l + size().w / 2, size().t + size().h / 2)), { kbd: 'Mod+V' }] : null,
     canEdit() ? ['image', t('insert_image'), () => pickImage()] : null,
     // from the sketch to the diagram: SavDiagrams (same account) reads this board and makes a diagram of its shapes, texts and arrows
-    ['workflow', t('to_diagram'), async () => { if (isGuest) return needAccount(t('guest_diagram')); await flush(); window.open('../savdiagrams/#/from-board/' + B.id, '_blank', 'noopener'); }],
+    anon ? null : ['workflow', t('to_diagram'), async () => { if (isGuest) return needAccount(t('guest_diagram')); await flush(); window.open('../savdiagrams/#/from-board/' + B.id, '_blank', 'noopener'); }],
     '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
     // Share is in the title bar; here only when it was taken out of the bar
-    role === 'owner' && !barPick('title', TITLE_DEF, TITLE_ITEMS).includes('share') ? ['user-plus', t('share_board'), () => shareDialog()] : null,
-    '-', ['download', t('download'), () => downloadMenu()], isGuest ? null : ['copy-plus', t('duplicate'), () => duplicateBoard()], isGuest ? null : ['link', t('copy_link'), () => copyText(location.href, t('link_copied'))],
+    role === 'owner' && !suspended && !barPick('title', TITLE_DEF, TITLE_ITEMS).includes('share') ? ['user-plus', t('share_board'), () => shareDialog()] : null,
+    '-', ['download', t('download'), () => downloadMenu()], isGuest || anon || suspended || review ? null : ['copy-plus', t('duplicate'), () => duplicateBoard()], isGuest ? null : ['link', t('copy_link'), () => copyText(location.href, t('link_copied'))],
     '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
     ...(role === 'owner' && !isGuest ? ['-', ['trash', t('to_trash'), () => trashBoard(), { danger: true }]] : []),
-  ];
+    ...(role !== 'owner' && !isGuest && !review ? ['-', ['flag', t('report'), () => report()]] : []),
+  ]);
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
   moreB.style.setProperty('--max-height', '40rem'); // every item in sight when the window is tall enough
 
@@ -1094,7 +1173,7 @@ export async function boardScreen(root, id) {
 
   // the title bar: back, the logo and the title on the left, ⋮ and the account on the right (always); between them the list
   // the logo leads home; the arrow only where the logo is hidden (phones: app.css .mback)
-  const backB = iconBtn('arrow-left', t('back_home'), () => go('#/'), { kbd: '' }), brandA = h('a.wbrand', { href: '#/', title: 'SavWhiteboard' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), accountEl = h('span.mhide', isGuest ? h('div.umenu', appsButton()) : userMenu()); // a guest: no account (the bar of SavOffice.guest signs in)
+  const backB = iconBtn('arrow-left', t('back_home'), () => go('#/'), { kbd: '' }), brandA = h('a.wbrand', { href: '#/', title: 'SavWhiteboard' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), accountEl = h('span.mhide', isGuest ? h('div.umenu', appsButton()) : anon ? h('div.umenu', appsButton(), btn(t('sign_in'), { size: 'sm', appearance: 'outline', onclick: () => { sessionStorage.setItem('savwhiteboard-next', '#/b/' + B.id); go('#/signin'); } })) : userMenu()); // a guest: no account (the bar of SavOffice.guest signs in); by link without an account: sign in
   // the people on the board now (their faces), and sharing it (its owner)
   const hereEl = h('span.here', { 'aria-label': t('here_now') });
   function drawHere() {
@@ -1103,13 +1182,17 @@ export async function boardScreen(root, id) {
     hereEl.title = others.length ? t('here_now') + ': ' + others.map((p) => p.name).join(', ') : '';
   }
   const L = shareLevels(VIEWER_EDITOR);
+  // general access (private, or anyone with the link) and the single-use links: only its owner gets them
+  let access = { visibility: B.visibility || 'private', linkRole: B.linkRole || 'viewer', links: B.links || [] };
+  /** How many have it besides its owner: the people, the link when it is open, the single-use links still to be used. */
+  const shareCount = () => people.filter((p) => p.role !== 'owner').length + (access.visibility === 'link' ? 1 : 0) + access.links.filter((l) => !l.used && new Date(l.expires) > new Date()).length;
   // Share: a soft primary button with the user-plus, as in SavDocuments and SavPresentations
-  const shareB = iconBtn('user-plus', shareLabel(people.filter((p) => p.role !== 'owner').length), () => shareDialog(), { appearance: 'soft', variant: 'primary' });
+  const shareB = iconBtn('user-plus', shareLabel(shareCount()), () => shareDialog(), { appearance: 'soft', variant: 'primary' });
   /** «Share», or «Manage sharing» once somebody else is in (the words of SavOffice, ../../assets/savoffice/levels.js). */
-  const shareTip = () => { const l = shareLabel(people.filter((p) => p.role !== 'owner').length); shareB.setAttribute('content', l); shareB.button?.setAttribute('label', l); };
+  const shareTip = () => { const l = shareLabel(shareCount()); shareB.setAttribute('content', l); shareB.button?.setAttribute('label', l); };
   function shareDialog() {
     if (isGuest) return needAccount(t('guest_share'));
-    if (role !== 'owner') return;
+    if (role !== 'owner' || suspended) return;
     let dlg = null;
     const errWord = (e) => t(e.code === 'no_account' ? 'share_no_account' : e.code === 'share_self' ? 'share_self' : e.code === 'bad_window' ? 'err_bad_window' : e.code === 'already_shared' ? 'err_already_shared' : 'error');
     // «People»: the email, the permission and «Share», the email to the person (or not) and the schedule (the email then
@@ -1125,7 +1208,7 @@ export async function boardScreen(root, id) {
     const soon = (iso) => (iso && new Date(iso) > new Date() ? iso : '');
     const list = h('div.people');
     // the permissions of SavOffice (the ones of SavDrive), each with what it allows; the permission of a person changes here too
-    const draw = () => { shareTip(); dlg?.setAttribute('label', L.title(title, people.filter((p) => p.role !== 'owner').length)); return put(list, people.map((p) => h('div.prow', face(p.name, null, 30), h('div.grow', h('b', p.name, L.waiting(p)), h('small.muted', p.email), span(p)), p.role === 'owner' ? L.owner()
+    const draw = () => { shareTip(); drawAccess(); dlg?.setAttribute('label', L.title(title, shareCount())); return put(list, people.map((p) => h('div.prow', face(p.name, null, 30), h('div.grow', h('b', p.name, L.waiting(p)), h('small.muted', p.email), span(p)), p.role === 'owner' ? L.owner()
       : [L.select(p.role === 'viewer' ? 'viewer' : 'editor', async (v) => { try { people = (await api('wb.share', { id: B.id, ...(p.plan ? { plan: p.plan } : { email: p.email }), role: v })).people; toast(t('share_done'), 'success'); } catch { toast(t('err_server'), 'warning'); } draw(); }, { 'aria-label': t('share_role') }), iconBtn('x', L.word('rm_title'), async () => {
         // asked first (the same window in every app), then it can be undone: the same person back with the same permission
         // (no email is sent; who waited waits again, with the email at the start if it was chosen) and the same end
@@ -1135,11 +1218,43 @@ export async function boardScreen(root, id) {
         undoSetup({ toast, fail });
         did(t('h_share_off', { who: p.name || p.email, name: title }), async () => { people = (await api('wb.share', { id: B.id, email: p.email, role: p.role === 'viewer' ? 'viewer' : 'editor', notify: !!(p.plan && p.notify), starts: p.plan ? soon(p.starts) : '', ends: soon(p.ends) })).people; if (list.isConnected) draw(); else shareTip(); }, { variant: 'neutral', icon: 'user' });
       })]))); };
+    // General access: only the people added, or anyone with the link (without an account only to look at it, as in
+    // SavDocuments: editing by link needs an account); then the single-use links, as many as needed, each with a name
+    const link = `${location.origin}${location.pathname}#/b/${B.id}`, md = { size: 'md' };
+    const gen = h('section.wsh'), once = h('section.wsh');
+    let fresh = null;
+    const took = (r) => { people = r.people || people; access = { visibility: r.visibility, linkRole: r.linkRole, links: r.links || [] }; draw(); return r; };
+    const call = (r, b) => api(r, { id: B.id, ...b }).then(took).catch((e) => { toast(t(e.code === 'too_many' ? 'once_too_many' : 'err_server'), 'warning'); return null; });
+    const label = h('sav-input', { placeholder: t('once_label'), maxlength: 60, 'aria-label': t('once_label'), class: 'grow' });
+    const onceRole = L.select('viewer', null, { ...md, 'aria-label': t('share_role'), class: 'rolesel narrow' });
+    const hours = h('sav-select', { ...md, value: '168', 'aria-label': t('once_lasts'), class: 'rolesel narrow' }, [['1', 'exp_h1'], ['24', 'exp_h24'], ['168', 'exp_d7'], ['720', 'exp_d30']].map(([v, k]) => h('option', { value: v }, t(k))));
+    const make = async () => { const r = await call('wb.invite.create', { role: onceRole.value, hours: +hours.value, label: label.value.trim() }); if (r) { fresh = r.url; label.value = ''; drawAccess(); } };
+    function drawAccess() {
+      const radios = h('sav-radio-group', { value: access.visibility, class: 'access', 'aria-label': t('sh_general') },
+        h('sav-radio', { value: 'private' }, h('span.acc', icon('lock'), h('span', h('b', t('v_private')), h('small', t('v_private_t'))))),
+        h('sav-radio', { value: 'link' }, h('span.acc', icon('globe'), h('span', h('b', t('v_link')), h('small', t('v_link_t'))))));
+      radios.addEventListener('change', () => call('wb.share.visibility', { visibility: radios.value, role: access.linkRole }).then((r) => r && toast(t('share_done'), 'success')));
+      const anyone = access.visibility === 'link' ? h('div.prow.lr', h('span.grow', t('sh_anyone')), L.select(access.linkRole, (v) => call('wb.share.visibility', { visibility: 'link', role: v }).then((r) => r && toast(t('share_done'), 'success')), { ...md, 'aria-label': t('sh_anyone'), class: 'rolesel' })) : null;
+      put(gen, h('h3', t('sh_general')), radios, anyone, h('div.linkrow', h('code', link), btn(t('copy_link'), { icon: 'link', size: 'sm', appearance: 'outline', onclick: () => copyText(link, t('link_copied')) })));
+      const row = (l) => {
+        const dead = !!l.used || new Date(l.expires) < new Date();
+        return h('div.prow.lnk' + (dead ? '.dead' : ''), h('span.lic', icon(l.used ? 'circle-check' : 'timer')),
+          h('div.grow', h('b', l.label || L.name(l.role)), h('small.muted', l.used ? t('once_used', { name: l.by || '—', when: new Date(l.used).toLocaleString() }) : dead ? t('once_dead') : t('once_until', { when: new Date(l.expires).toLocaleString() }), ' · ', L.name(l.role))),
+          iconBtn('x', t('remove'), async () => { if (await confirmRemove('', title, { link: true })) await call('wb.invite.remove', { invite: l.id }); }));
+      };
+      put(once, h('h3', t('once_title')), h('p.muted.small', t('once_text')), h('div.prow.inv', label, onceRole, hours, btn(t('once_make'), { onclick: make })),
+        fresh ? h('sav-alert', { variant: 'success', open: true }, h('b', t('once_ready')), h('div.linkrow', h('code', fresh), btn(t('copy'), { size: 'sm', icon: 'link', onclick: () => copyText(fresh, t('link_copied')) })), h('small', t('once_note'))) : null,
+        access.links.map(row));
+    }
     draw();
-    dlg = dialog({ title: L.title(title, people.filter((p) => p.role !== 'owner').length), width: '38rem', body: h('div.form', h('p.muted', t('share_t')), form.el, list, L.help()), actions: [{ label: L.word('done') }] }); // «Done» outline: «Share» is the one solid
+    dlg = dialog({ title: L.title(title, shareCount()), width: '38rem', body: h('div.form.wshare', h('p.muted', t('share_t')), form.el, list, L.help(), gen, once), actions: [{ label: L.word('done') }] }); // «Done» outline: «Share» is the one solid
+    // the people, the access and the links as they are now (another window of the owner may have changed them)
+    api('wb.share.list', undefined, { id: B.id }).then(took).catch(() => {});
   }
+  /** «Report» (DSA): whoever can open a board that is not theirs, with or without an account (../../assets/savoffice/report.js). */
+  const report = () => reportDialog({ what: title, signedIn: !!S.user, send: (b) => api('report.add', { kind: 'board', id: B.id, ...b }) });
   const T2 = { undo: undoB, redo: redoB, look: h('span.lookw', lookPop), download: downloadB, share: shareB };
-  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('board_look')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]].filter(([k]) => k !== 'share' || role === 'owner');
+  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('board_look')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]].filter(([k]) => k !== 'share' || (role === 'owner' && !suspended));
   const TITLE_DEF = ['undo', 'redo', '~', 'look', 'share', 'download']; // undo and redo by the title, Share before Download, as in SavDocuments and SavPresentations
   const top = h('header.wtop');
   backB.classList.add('mback');
@@ -1157,7 +1272,12 @@ export async function boardScreen(root, id) {
   // fit, −, the zoom, + (in this order, as in the status bar of SavDocuments and SavPresentations)
   const zoom = h('div.zoom', iconBtn('scan', t('zoom_fit'), () => fit(), { place: 'top', kbd: 'Shift+1' }), iconBtn('zoom-out', t('zoom_out'), () => zoomTo(V.z / 1.25), { place: 'top', kbd: '-' }), zoomLabel, iconBtn('zoom-in', t('zoom_in'), () => zoomTo(V.z * 1.25), { place: 'top', kbd: '+' }));
   const dock = h('div.dock', props, tools);
-  wrap.append(top, dock, zoom);
+  // suspended by the administrators: its owner reads why (DSA art. 17); a master looking at a reported board is told it is
+  // written in the log; without an account, a board open by its link can only be looked at
+  const notice = suspended ? h('sav-alert.wnote', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('b', t('wb_suspended')), ' ', t('wb_suspended_own'), suspended.note ? h('div', h('small', t('suspended_why', { w: suspended.note }))) : null)
+    : review ? h('sav-alert.wnote', { variant: 'warning', open: true }, icon('flag', { slot: 'icon' }), t('wb_review'))
+      : anon && B.role === 'viewer' ? h('sav-alert.wnote', { variant: 'neutral', open: true, closable: true }, icon('eye', { slot: 'icon' }), t('wb_anon'), ' ', h('a', { href: '#/signin', onclick: () => sessionStorage.setItem('savwhiteboard-next', '#/b/' + B.id) }, t('sign_in'))) : null;
+  wrap.append(top, dock, zoom, notice || '');
   /** Only to look at (a board shared to look at): no tools, no changes, the title stays as it is. */
   function applyRole() {
     const ro = !canEdit();

@@ -91,10 +91,12 @@ function serve_media(string $id): void
 {
     $m = null;
     if (preg_match('/^[a-f0-9]{32}$/', $id)) {
-        $st = db()->prepare('SELECT m.mime, m.bytes FROM ' . t('wb_media') . ' m JOIN ' . t('users') . ' u ON u.id = m.user_id WHERE m.id = ? AND u.status = \'active\'');
+        $st = db()->prepare('SELECT m.mime, m.bytes, m.user_id FROM ' . t('wb_media') . ' m JOIN ' . t('users') . ' u ON u.id = m.user_id WHERE m.id = ? AND u.status = \'active\'');
         $st->execute([$id]);
         $m = $st->fetch();
     }
+    // drawn on a board the administrators suspended: only for who owns it (lib/boards.php wb_media_blocked)
+    if ($m && function_exists('wb_media_blocked') && wb_media_blocked($id, (int)$m['user_id'])) $m = null;
     if (!$m || !is_file(media_path($id))) {
         http_response_code(404);
         exit;

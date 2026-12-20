@@ -1,4 +1,5 @@
-/** SavWhiteboard — the app: start and addresses (#/ home · #/recent · #/starred · #/templates · #/trash · #/b/<id> a board · #/settings · #/changelog). */
+/** SavWhiteboard — the app: start and addresses (#/ home · #/recent · #/starred · #/templates · #/trash · #/b/<id> a board, also
+ *  without an account when it is open to anyone with its link · #/invite/<token> a single-use link · #/settings · #/changelog). */
 import { btn, empty, errText, fail, h, primary, put } from './ui.js';
 import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
@@ -82,10 +83,22 @@ async function route() {
     if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
     // a guest (no account, SavOffice.guest): the board of this visit, only in the memory of the page
     if (a === 'b' && isGuestId(b) && !S.user) { const { boardScreen } = await import('./board.js'); const x = await boardScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
+    // a board open to anyone with its link: looked at without an account (a private one asks to sign in, then opens)
+    if (a === 'b' && b && !S.user) {
+      const { boardScreen } = await import('./board.js');
+      try { const x = await boardScreen(root, b); if (n === turn) leave = x; else x?.(); return; } catch (e) { if (n !== turn) return; if (e.code !== 'unauthenticated') throw e; }
+      sessionStorage.setItem('savwhiteboard-next', '#/b/' + b);
+      leave = land(root, 'signin');
+      return;
+    }
+    // a single-use link: first the account, then the board
+    if (a === 'invite' && !S.user) { sessionStorage.setItem('savwhiteboard-next', location.hash); leave = land(root, 'signin', h('sav-alert', { variant: 'primary', open: true }, t('invite_signin'))); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
     if (!S.wb) await start();
     if (S.pendingFile) return openPending();
+    // the single-use link opened with the account: a press takes it (a page that only looks at the address takes nothing)
+    if (a === 'invite' && b) return void put(root, h('div.wait', empty('user-plus', t('invite_title'), t('invite_text'), h('div.prow', primary(t('invite_open'), { icon: 'arrow-right', onclick: async () => { const r = await api('wb.invite.accept', { token: b }); S.wb = null; location.replace('#/b/' + r.board); } }), btn(t('home'), { appearance: 'ghost', href: '#/' })))));
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 'b' && b) { const { boardScreen } = await import('./board.js'); const x = await boardScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     const { homeScreen } = await import('./home.js');

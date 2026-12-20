@@ -12,6 +12,8 @@
  * wb_shares    the people a board is shared with (editor or viewer) · wb_here: who is on a board now, window by window
  * wb_stars     the boards an account starred, its own or shared with it (Starred in the home), as the visits of SavDocuments
  * wb_cache     results of the searches of free pictures, for 12 hours (the import only accepts what a search found)
+ * wb_invites   single-use links of a board: whoever opens one first, signed in, gets the board with its role (8)
+ * The reports and the suspended boards (wb_reports, wb_suspended) are made by ../../identity/moderation.php when first needed.
  */
 
 declare(strict_types=1);
@@ -109,5 +111,22 @@ function install_wb_schema(PDO $pdo, string $prefix): void
     foreach (wb_schema_statements($prefix) as $sql) $pdo->exec($sql);
     // 6: sharing on a schedule: who waits for their start, and the end of a share (../../identity/share-plans.php)
     share_plans_install($pdo, $prefix . 'wb_share_plans', $prefix . 'wb_shares', 'role');
+    // 8: general access (private, or anyone with the link with a role: without an account only to look) and single-use links
+    if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}wb_boards` LIKE 'visibility'")->fetch())
+        $pdo->exec("ALTER TABLE `{$prefix}wb_boards` ADD COLUMN `visibility` VARCHAR(8) NOT NULL DEFAULT 'private' AFTER `version`, ADD COLUMN `link_role` VARCHAR(10) NOT NULL DEFAULT 'viewer' AFTER `visibility`");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}wb_invites` (
+        `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `board_id` INT UNSIGNED NOT NULL,
+        `token_hash` CHAR(64) CHARACTER SET ascii NOT NULL,
+        `role` VARCHAR(10) NOT NULL DEFAULT 'viewer',
+        `label` VARCHAR(60) NULL,
+        `used_by` INT UNSIGNED NULL,
+        `used_at` DATETIME NULL,
+        `created_at` DATETIME NOT NULL,
+        `expires_at` DATETIME NOT NULL,
+        UNIQUE KEY `uq_token` (`token_hash`),
+        KEY `ix_board` (`board_id`),
+        CONSTRAINT `fk_{$prefix}wbi_board` FOREIGN KEY (`board_id`) REFERENCES `{$prefix}wb_boards` (`id`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('wb_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)WB_SCHEMA_VERSION]);
 }

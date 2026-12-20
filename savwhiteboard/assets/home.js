@@ -119,7 +119,7 @@ export function homeScreen(root, view = '') {
     const info = b.items === 0 ? t('items_0') : b.items === 1 ? t('items_1') : t('items_n', { n: b.items });
     const pic = b.thumb ? h('div.thumbw', { style: `background:${b.bg}` }, h('img', { src: b.thumb, alt: '', loading: 'lazy' })) : paper({ bg: b.bg, pat: b.pat, gap: 24 }, isDark(b.bg) ? '.dk' : '');
     return h('sav-card.card' + (trash ? '.away' : ''), { interactive: !trash || null, onclick: (e) => { if (!trash && !e.composedPath().some((x) => x.localName === 'sav-dropdown')) go('#/b/' + b.id); } },
-      h('div.cthumb', pic), h('div.cinfo', h('div', h('b', b.title), h('small', info + ' · ' + when(b.updated))), trash ? null : star(b), menu));
+      h('div.cthumb', pic), h('div.cinfo', h('div', h('b', b.title), h('small', info + ' · ' + when(b.updated)), b.suspended ? h('small.wcard-sus', icon('ban'), t('suspended_mark')) : null), trash ? null : star(b), menu));
   };
 
   function draw() {

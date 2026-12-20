@@ -12,7 +12,9 @@
  * The same list lives in assets/model.js (clean): keep them in step. Coordinates are in units of the board, unlimited.
  *
  * Saving sends changes, not the whole board: put (items new or changed), del (ids), order (the ids in the new order, only
- * when it changed). Two tabs of the same account can both save: each item is the last version that arrived.
+ * when it changed). Every item keeps its own version v (1 when new, one more at every change, as the blocks of
+ * SavDocuments): a change made over an older version of an item (somebody else changed it meanwhile) is refused and the
+ * item as it is now goes back to the browser, which shows it (apply_item_changes). The other items of the save go in.
  */
 
 declare(strict_types=1);
@@ -196,23 +198,99 @@ function own_board(array $u, $bid, bool $trashed = false, bool $lock = false): a
 }
 
 /**
- * A board this person may open: their own, or one shared with them. role: owner, editor (shared to edit) or viewer (only to
- * look at it); $need 'editor' refuses who may only look. $lock: for a change (FOR UPDATE).
+ * A board this person may open ($u null: nobody signed in): their own, one shared with them, or one open to anyone with
+ * the link (without an account only to look at it: editing by link needs an account, as in SavDocuments). role: owner,
+ * editor or viewer, the strongest of the share and of the link; $need 'editor' refuses who may only look. $lock: for a
+ * change (FOR UPDATE). Suspended by the administrators after a report (../../identity/moderation.php): only its owner
+ * opens it, only to look at it, and reads why (suspended); a master opens a board while a report on it is open (review).
  */
-function board_for(array $u, $bid, string $need = 'viewer', bool $lock = false): array
+function board_for(?array $u, $bid, string $need = 'viewer', bool $lock = false): array
 {
     $bid = valid_code($bid);
     if ($bid === '') fail('not_found', 404);
-    $b = q('SELECT b.*, s.role AS share_role FROM ' . t('wb_boards') . ' b LEFT JOIN ' . t('wb_shares') . ' s ON s.board_id = b.id AND s.user_id = ? WHERE b.bid = ? AND (b.user_id = ? OR s.user_id IS NOT NULL)' . ($lock ? ' FOR UPDATE' : ''), [$u['id'], $bid, $u['id']])->fetch();
-    if (!$b || $b['trashed_at']) fail('not_found', 404);
-    $b['role'] = (int)$b['user_id'] === (int)$u['id'] ? 'owner' : ($b['share_role'] === 'viewer' ? 'viewer' : 'editor');
-    if ($need === 'editor' && $b['role'] === 'viewer') fail('forbidden', 403);
+    if ($u && ($u['status'] !== 'active' || empty($u['email_verified_at']))) $u = null;
+    $uid = $u ? (int)$u['id'] : 0;
+    $b = q('SELECT b.*, s.role AS share_role, o.status AS owner_status FROM ' . t('wb_boards') . ' b JOIN ' . t('users') . ' o ON o.id = b.user_id LEFT JOIN ' . t('wb_shares') . ' s ON s.board_id = b.id AND s.user_id = ? WHERE b.bid = ?' . ($lock ? ' FOR UPDATE' : ''), [$uid, $bid])->fetch();
+    if (!$b || $b['trashed_at'] || $b['owner_status'] !== 'active') fail('not_found', 404);
+    $role = null;
+    if ($uid && (int)$b['user_id'] === $uid) $role = 'owner';
+    elseif ($b['share_role'] !== null) $role = $b['share_role'] === 'viewer' ? 'viewer' : 'editor';
+    if ($role !== 'owner' && ($b['visibility'] ?? 'private') === 'link') {
+        $link = $u && $b['link_role'] === 'editor' ? 'editor' : 'viewer';
+        if ($role === null || $link === 'editor') $role = $link;
+    }
+    $b['review'] = false;
+    $b['suspended'] = board_suspension((int)$b['id']);
+    // a master who is not one of its people (at most someone with the link) looks at a reported board: only to look, in the log
+    if ($role !== 'owner' && $b['share_role'] === null && $u && is_master($u) && board_reported((int)$b['id'])) { $role = 'viewer'; $b['review'] = true; }
+    if ($role === null) fail($u ? 'not_found' : 'unauthenticated', $u ? 404 : 401);
+    if ($b['suspended'] && $role !== 'owner' && !$b['review'] && !($u && is_master($u))) fail('suspended', 403);
+    if ($b['suspended'] && $role !== 'owner') $role = 'viewer';
+    $b['role'] = $role;
+    if ($need === 'editor' && $role === 'viewer') fail('forbidden', 403);
+    if ($need === 'editor' && $b['suspended']) fail('suspended', 403);
     return $b;
 }
 
-/** The people of a board: its owner first, then the ones it is shared with, with their role. */
-function board_people(array $b): array
+/** The suspension of a board by the administrators: ['note' => why, 'at' => when] or null. */
+function board_suspension(int $id): ?array
 {
+    return function_exists('mod_suspension') ? mod_suspension('board', $id) : null;
+}
+
+/** Whether a report on this board waits for a decision (a master may then look at it, and it is written in the log). */
+function board_reported(int $id): bool
+{
+    if (!function_exists('mod_t')) return false;
+    try {
+        return (bool)q('SELECT 1 FROM ' . mod_t('reports') . " WHERE content_kind = 'board' AND content_id = ? AND status = 'open' LIMIT 1", [$id])->fetchColumn();
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+/** A board of its owner that can be shared and changed: not suspended. */
+function own_board_free(array $u, $bid, bool $lock = false): array
+{
+    $b = own_board($u, $bid, false, $lock);
+    if (board_suspension((int)$b['id'])) fail('suspended', 403);
+    return $b;
+}
+
+/**
+ * A picture of the accounts (m:<id>) drawn on a suspended board: not served to anybody but who owns the picture, the owner
+ * of the board and the masters. One cheap query when nothing is suspended (the table may even be missing).
+ */
+function wb_media_blocked(string $id, int $mediaOwner): bool
+{
+    if (!function_exists('mod_t')) return false;
+    try {
+        $owners = q('SELECT b.user_id FROM ' . mod_t('suspended') . ' s JOIN ' . t('wb_boards') . " b ON b.id = s.content_id WHERE s.kind = 'board' AND b.items LIKE ?", ['%"m:' . $id . '"%'])->fetchAll(PDO::FETCH_COLUMN);
+    } catch (PDOException $e) {
+        return false;
+    }
+    if (!$owners) return false;
+    $u = current_user();
+    if (!$u || $u['status'] !== 'active') return true;
+    return (int)$u['id'] !== $mediaOwner && !in_array((int)$u['id'], array_map('intval', $owners), true) && !is_master($u);
+}
+
+// ---------------------------------------------------------------- general access and single-use links
+
+/** What the Share window shows besides the people: the general access and the single-use links (used and expired ones for 30 days). */
+function board_access(array $b): array
+{
+    $links = q('SELECT i.id, i.role, i.label, i.used_at, i.expires_at, u.name AS by_name FROM ' . t('wb_invites') . ' i LEFT JOIN ' . t('users') . ' u ON u.id = i.used_by WHERE i.board_id = ? AND COALESCE(i.used_at, i.expires_at) > ? ORDER BY i.id DESC LIMIT 100',
+        [$b['id'], gmdate('Y-m-d H:i:s', time() - 30 * 86400)])->fetchAll();
+    return ['visibility' => ($b['visibility'] ?? 'private') === 'link' ? 'link' : 'private', 'linkRole' => ($b['link_role'] ?? '') === 'editor' ? 'editor' : 'viewer',
+        'links' => array_map(fn($l) => ['id' => (int)$l['id'], 'role' => $l['role'] === 'editor' ? 'editor' : 'viewer', 'label' => (string)($l['label'] ?? ''), 'used' => iso($l['used_at']), 'by' => $l['by_name'], 'expires' => iso($l['expires_at'])], $links)];
+}
+
+/** The people of a board: its owner first, then the ones it is shared with, with their role. Without $emails (who is not
+ *  its owner) only names and roles: their addresses and who waits for a share stay with the owner. */
+function board_people(array $b, bool $emails = true): array
+{
+    if (!$emails) return array_map(fn($p) => ['id' => $p['id'], 'name' => $p['name'], 'role' => $p['role']], array_values(array_filter(board_people($b), fn($p) => empty($p['plan']))));
     $out = [];
     $o = q('SELECT id, name, email FROM ' . t('users') . ' WHERE id = ?', [$b['user_id']])->fetch();
     if ($o) $out[] = ['id' => (int)$o['id'], 'name' => $o['name'], 'email' => $o['email'], 'role' => 'owner'];
@@ -283,7 +361,10 @@ function share_tick(): array
 /** The boards shared with this person (not in the bin of their owner), for the home: whose they are and what they may do. */
 function boards_shared_with(int $uid): array
 {
+    // (a board suspended by the administrators is not there: only its owner opens it)
     $rows = q('SELECT b.id, b.bid, b.title, b.settings, b.thumb, b.n_items, b.bytes, b.version, b.trashed_at, b.opened_at, b.created_at, b.updated_at, s.role, u.name AS owner_name FROM ' . t('wb_shares') . ' s JOIN ' . t('wb_boards') . ' b ON b.id = s.board_id JOIN ' . t('users') . ' u ON u.id = b.user_id WHERE s.user_id = ? AND b.trashed_at IS NULL ORDER BY b.updated_at DESC', [$uid])->fetchAll();
+    $sus = function_exists('mod_suspended_ids') ? array_flip(mod_suspended_ids('board', array_column($rows, 'id'))) : [];
+    $rows = array_values(array_filter($rows, fn($b) => !isset($sus[(int)$b['id']])));
     return array_map(fn($b) => out_board_card($b) + ['shared' => true, 'role' => $b['role'] === 'viewer' ? 'viewer' : 'editor', 'owner' => $b['owner_name']], $rows);
 }
 
@@ -301,9 +382,10 @@ function out_board_card(array $b): array
         'version' => (int)$b['version'], 'trashed' => iso($b['trashed_at']), 'opened' => iso($b['opened_at']), 'created' => iso($b['created_at']), 'updated' => iso($b['updated_at'])];
 }
 
+/** A board with its items, each with its version v (1 for the items saved before the versions). */
 function out_board(array $b): array
 {
-    return out_board_card($b) + ['settings' => clean_settings(json_decode((string)$b['settings'], true)), 'list' => json_decode((string)$b['items'], true) ?: []];
+    return out_board_card($b) + ['settings' => clean_settings(json_decode((string)$b['settings'], true)), 'list' => array_map(fn($i) => $i + ['v' => 1], json_decode((string)$b['items'], true) ?: [])];
 }
 
 function boards_of(int $uid): array
@@ -322,17 +404,48 @@ function create_board(array $u, string $title, array $settings, array $items, st
     return own_board($u, $bid);
 }
 
-/** Applies the changes of a save to the list of items: put (new or changed), del (ids), order (ids). */
-function apply_changes(array $items, array $put, array $del, ?array $order): array
+/** The same item, its version apart. */
+function wb_same(array $a, array $b): bool
+{
+    unset($a['v'], $b['v']);
+    return $a == $b;
+}
+
+/**
+ * Applies the changes of a save to the list of items: put (new or changed), del (ids), order (ids). $base: for the items
+ * of put, the version the browser changed (0: one it made); $delBase: the same for del. A change over an older version
+ * (somebody else changed the item meanwhile) is refused: [$items, refused [{id, item: as it is now}], versions {id: v}].
+ * A browser that sends no version (a page opened before the versions) is not checked: the last change wins, as before.
+ * An item deleted by somebody else while it was being changed comes back (as the blocks of SavDocuments).
+ */
+function apply_item_changes(array $items, array $put, array $del, ?array $order, array $base = [], array $delBase = []): array
 {
     $pos = [];
     foreach ($items as $n => $i) $pos[$i['id']] = $n;
+    $refused = [];
+    $vs = [];
     foreach ($put as $p) {
-        if (isset($pos[$p['id']])) $items[$pos[$p['id']]] = $p;
-        else { $pos[$p['id']] = count($items); $items[] = $p; }
+        $id = $p['id'];
+        if (isset($pos[$id])) {
+            $cur = $items[$pos[$id]];
+            $cv = (int)($cur['v'] ?? 1);
+            if (wb_same($cur, $p)) { $vs[$id] = $cv; continue; } // nothing new (also a save sent again after its answer was lost)
+            if (array_key_exists($id, $base) && $base[$id] !== $cv) { $refused[] = ['id' => $id, 'item' => $cur + ['v' => $cv]]; continue; }
+            $p['v'] = $cv + 1;
+            $items[$pos[$id]] = $p;
+        } else {
+            $p['v'] = 1;
+            $pos[$id] = count($items);
+            $items[] = $p;
+        }
+        $vs[$id] = $p['v'];
     }
     if ($del) {
-        $gone = array_flip($del);
+        $gone = [];
+        foreach ($del as $id) {
+            if (isset($pos[$id], $delBase[$id]) && (int)($items[$pos[$id]]['v'] ?? 1) !== $delBase[$id]) $refused[] = ['id' => $id, 'item' => $items[$pos[$id]] + ['v' => 1]];
+            else $gone[$id] = true;
+        }
         $items = array_values(array_filter($items, fn($i) => !isset($gone[$i['id']])));
     }
     if ($order) {
@@ -342,5 +455,5 @@ function apply_changes(array $items, array $put, array $del, ?array $order): arr
         foreach ($order as $id) if (is_string($id) && isset($by[$id])) { $out[] = $by[$id]; unset($by[$id]); }
         $items = array_merge($out, array_values($by)); // what the order did not name (added by another tab) stays on top
     }
-    return $items;
+    return [$items, $refused, $vs];
 }

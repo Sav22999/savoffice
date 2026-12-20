@@ -1,7 +1,15 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.28';
+export const VERSION = '1.4.0';
 
 export const CHANGES = [
+  {
+    v: '1.4.0', date: '2026-12-20', items: [
+      ['Share by link: only the people added, or anyone with the link, who can look at the board or (with an account) edit it; single-use links, each with its permission, how long it lasts and who it is for', 'Condividi con un link: solo le persone aggiunte, oppure chiunque abbia il link, che può guardare la lavagna o (con un account) modificarla; link usa e getta, ognuno con il suo permesso, quanto dura e per chi è'],
+      ['Two people changing the same item at the same time: if they changed different things (one moved it, the other changed its colour) both stay; if the same, the other version is shown and «Keep mine» puts yours back. Nothing is lost silently any more', 'Due persone che cambiano lo stesso elemento nello stesso momento: se hanno cambiato cose diverse (una lo sposta, l’altra ne cambia il colore) restano entrambe; se la stessa, è mostrata l’altra versione e «Tieni la mia» rimette la tua. Niente si perde più in silenzio'],
+      ['Report a board that is not yours (⋮ → Report), also without an account; the administrators review it and can suspend it: then only its owner opens it, only to look, and reads why', 'Segnala una lavagna che non è tua (⋮ → Segnala), anche senza account; gli amministratori la esaminano e possono sospenderla: allora solo chi l’ha creata la apre, solo per guardarla, e legge perché'],
+      ['Who only looks at a board no longer tries to save where they look at it', 'Chi guarda soltanto una lavagna non prova più a salvare dove la sta guardando'],
+    ],
+  },
   {
     v: '1.3.28', date: '2026-12-19', items: [
       ['Boards in short on phones; Done outline in Share; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Lavagne in breve sul telefono; Fatto a contorno in Condividi; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

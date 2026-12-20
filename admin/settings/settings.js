@@ -447,7 +447,7 @@ const APPS = [ // every app of the suite; basic: no administration of its own, o
   { key: 'savspreadsheets', name: 'SavSpreadsheets', kind: 'sheet', tabs: ['overview', 'sheets', 'reports', 'log'] },
   { key: 'savtasks', name: 'SavTasks', tabs: ['overview', 'log'], basic: [['lists', 'list'], ['tasks', 'list-checks']] },
   { key: 'savtrackers', name: 'SavTrackers', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['trackers', 'layout-grid'], ['items', 'list'], ['photos', 'image']] },
-  { key: 'savwhiteboard', name: 'SavWhiteboard', tabs: ['overview', 'log'], basic: [['boards', 'presentation'], ['media', 'images']] },
+  { key: 'savwhiteboard', name: 'SavWhiteboard', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['boards', 'presentation'], ['media', 'images']] },
 ];
 const appOf = (k) => APPS.find((a) => a.key === k);
 

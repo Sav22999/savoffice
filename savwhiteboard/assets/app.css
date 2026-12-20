@@ -237,3 +237,14 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
    bottom nor the zoom on the right; on a phone under the zoom, across the width */
 body.onboard .so-guest { top: calc(max(.6rem, env(safe-area-inset-top)) + 3.6rem); bottom: auto; left: max(.6rem, env(safe-area-inset-left)); transform: none; max-width: min(46rem, calc(100vw - 10rem)); }
 @media (max-width: 640px) { body.onboard .so-guest { top: calc(max(.6rem, env(safe-area-inset-top)) + 6.6rem); right: max(.6rem, env(safe-area-inset-right)); max-width: none; } }
+
+/* sharing by link and single-use links (as in SavDocuments), the notices of a board suspended, reported or open by its link */
+.wshare .wsh { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; } .wshare .wsh h3 { margin: .2rem 0 0; font-size: .95rem; }
+.wshare .acc { display: inline-flex; gap: .6rem; align-items: start; } .wshare .acc b, .wshare .acc small { display: block; font-weight: 600; } .wshare .acc small { color: var(--sav-color-text-muted); font-weight: 400; }
+.wshare .linkrow { display: flex; gap: .6rem; align-items: center; } .wshare .linkrow code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--sav-color-surface-2); padding: .5rem .7rem; border-radius: 8px; }
+.wshare .inv { display: flex; gap: .5rem; align-items: center; } .wshare .inv > sav-input { flex: 1 1 8rem; min-width: 7rem; } .wshare .inv > sav-select { flex: 0 0 9.8rem; width: 9.8rem; min-width: 0; } .wshare .inv > sav-select:last-of-type { flex-basis: 7.6rem; width: 7.6rem; } .wshare .inv > sav-button { flex: none; }
+.wshare .lr > sav-select { flex: 0 1 10.5rem; width: 10.5rem; } .wshare .lnk { display: flex; align-items: center; gap: .6rem; padding: .3rem 0; } .wshare .lnk .grow { flex: 1; min-width: 0; display: grid; } .wshare .lnk small { overflow: hidden; text-overflow: ellipsis; }
+.wshare .lnk.dead { opacity: .55; } .wshare .lic { font-size: 1.2rem; color: var(--sav-color-primary); display: inline-flex; }
+@media (max-width: 640px) { .wshare .inv { flex-wrap: wrap; } .wshare .inv > sav-input { flex-basis: 100%; } }
+.wb .wnote { position: absolute; top: 3.6rem; left: 50%; transform: translateX(-50%); width: min(40rem, calc(100% - 1.5rem)); z-index: 6; box-shadow: var(--sav-shadow-md, 0 4px 14px rgba(0,0,0,.12)); }
+.wcard-sus { display: inline-flex; align-items: center; gap: .25rem; font-size: .72rem; font-weight: 600; color: var(--sav-color-danger, #b3261e); }
