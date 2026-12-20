@@ -6176,6 +6176,10 @@ window.SAVOFFICE_DETAILS = {
                 [
                     "MusicXML, PDF e MIDI",
                     "Apre e salva il formato di MuseScore, Finale e Sibelius; stampa, PDF, MIDI, PNG e SVG."
+                ],
+                [
+                    "Il Catalogo",
+                    "Spartiti gratuiti di pubblico dominio da cercare, ascoltare e copiare, anche senza account; pubblica i tuoi."
                 ]
             ],
             "extra": "Scrivi le note con la tastiera e le senti subito; il testo della canzone va sotto la melodia, sillaba per sillaba, e i nomi delle note possono stare sotto ogni nota, in Do Re Mi o C D E. Apre e salva MusicXML, il formato di MuseScore, Finale e Sibelius.",
@@ -6243,6 +6247,14 @@ window.SAVOFFICE_DETAILS = {
                         "PDF, MIDI, PNG e SVG; stampa su A4 o Letter",
                         "Si usa anche senza account"
                     ]
+                ],
+                [
+                    "Il Catalogo",
+                    [
+                        "Spartiti gratuiti (CC0) da cercare per titolo, compositore, strumento, genere e difficoltà",
+                        "Si ascoltano, si scaricano e si copiano nei tuoi spartiti, anche senza account",
+                        "Pubblica i tuoi spartiti, mettine insieme altri in raccolte, metti Mi piace"
+                    ]
                 ]
             ],
             "level": "Stabile",
@@ -6273,6 +6285,10 @@ window.SAVOFFICE_DETAILS = {
                 [
                     "MusicXML, PDF and MIDI",
                     "Opens and saves the format of MuseScore, Finale and Sibelius; print, PDF, MIDI, PNG and SVG."
+                ],
+                [
+                    "The Catalogue",
+                    "Free public-domain scores to search, play and copy, also without an account; publish yours."
                 ]
             ],
             "extra": "Type the notes on the keyboard and hear them at once; the words of the song go under the melody, syllable by syllable, and the names of the notes can sit under each note, as C D E or Do Re Mi. Opens and saves MusicXML, the format of MuseScore, Finale and Sibelius.",
@@ -6339,6 +6355,14 @@ window.SAVOFFICE_DETAILS = {
                         "Opens and saves MusicXML (.musicxml, .mxl) and .savsco",
                         "PDF, MIDI, PNG and SVG; prints on A4 or Letter",
                         "It can be used without an account too"
+                    ]
+                ],
+                [
+                    "The Catalogue",
+                    [
+                        "Free scores (CC0) to search by title, composer, instrument, genre and level",
+                        "Play them, download them and copy them into your scores, also without an account",
+                        "Publish your scores, gather others in collections, like them"
                     ]
                 ]
             ],

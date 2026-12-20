@@ -20,6 +20,7 @@
  "savpresentations": { "code": 9, "name": "1.2.3" },
  "savreads": { "code": 7, "name": "1.2.3" },
  "savschedules": { "code": 9, "name": "1.2.3" },
+ "savscores": { "code": 1, "name": "1.2.3", "hold": true },
  "savsplits": { "code": 7, "name": "1.2.3" },
  "savspreadsheets": { "code": 9, "name": "1.2.3" },
  "savtasks": { "code": 9, "name": "1.2.3" },

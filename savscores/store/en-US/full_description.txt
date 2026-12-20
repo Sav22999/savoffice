@@ -5,6 +5,7 @@ Free, open music notation for piano, voice, choir, string quartet, band or orche
 • Lyrics and chords: the words under the melody, syllable by syllable and verse by verse; the chord symbols above
 • C D E or Do Re Mi: the names of the notes in English, Italian, German, French or Spanish, even written under each note
 • MusicXML, PDF and MIDI: opens and saves the format of MuseScore, Finale and Sibelius; print, PDF, MIDI, PNG and SVG
+• The Catalogue: free public-domain scores to search, play and copy, also without an account; publish yours
 • Opens and saves: .savsco, MusicXML, PDF, MIDI, PNG, SVG
 • Works offline: what you open stays on your device, and the changes are saved when the connection is back
 • Part of SavOffice, 29 free apps with one account: the installed apps open each other and you sign in only once

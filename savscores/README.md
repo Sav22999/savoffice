@@ -103,7 +103,8 @@ service. The trash is emptied after 30 days by `../cron/cleanup.php`. The icons 
 
 ## Next steps
 
-- An Android app, as the other apps have (`../mobile/android/`): not made yet.
+- The Android app (`../mobile/android/savscores`, `com.saverio.savscores`) is generated and builds, but stays on hold in
+  `versions.json` until its upload key and its Google Play listing exist (`tools/android/savoffice-keys.sh … savscores`).
 - MIDI import; grace notes, more than two voices per staff, figured bass and tablature (also from MusicXML).
 - Parts extracted from the full score, and sharing a score with other accounts (to change it together).
 - The Catalogue: comments, and a page for each person who publishes.

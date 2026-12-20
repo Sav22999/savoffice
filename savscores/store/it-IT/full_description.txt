@@ -5,6 +5,7 @@ Spartiti liberi e aperti per pianoforte, voce, coro, quartetto d’archi, banda 
 • Testo e accordi: le parole sotto la melodia, sillaba per sillaba e strofa per strofa; le sigle degli accordi sopra
 • Do Re Mi o C D E: i nomi delle note in italiano, inglese, tedesco, francese o spagnolo, anche scritti sotto ogni nota
 • MusicXML, PDF e MIDI: apre e salva il formato di MuseScore, Finale e Sibelius; stampa, PDF, MIDI, PNG e SVG
+• Il Catalogo: spartiti gratuiti di pubblico dominio da cercare, ascoltare e copiare, anche senza account; pubblica i tuoi
 • Apre e salva: .savsco, MusicXML, PDF, MIDI, PNG, SVG
 • Funziona anche offline: ciò che apri resta sul dispositivo e le modifiche si salvano quando torna la connessione
 • Fa parte di SavOffice, 29 app gratuite con un solo account: le app installate si aprono a vicenda e accedi una volta sola

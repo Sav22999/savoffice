@@ -190,6 +190,7 @@ $signature = [
         ['Testo e accordi', 'Le parole sotto la melodia, sillaba per sillaba e strofa per strofa; le sigle degli accordi sopra.', 'Lyrics and chords', 'The words under the melody, syllable by syllable and verse by verse; the chord symbols above.'],
         ['Do Re Mi o C D E', 'I nomi delle note in italiano, inglese, tedesco, francese o spagnolo, anche scritti sotto ogni nota.', 'C D E or Do Re Mi', 'The names of the notes in English, Italian, German, French or Spanish, even written under each note.'],
         ['MusicXML, PDF e MIDI', 'Apre e salva il formato di MuseScore, Finale e Sibelius; stampa, PDF, MIDI, PNG e SVG.', 'MusicXML, PDF and MIDI', 'Opens and saves the format of MuseScore, Finale and Sibelius; print, PDF, MIDI, PNG and SVG.'],
+        ['Il Catalogo', 'Spartiti gratuiti di pubblico dominio da cercare, ascoltare e copiare, anche senza account; pubblica i tuoi.', 'The Catalogue', 'Free public-domain scores to search, play and copy, also without an account; publish yours.'],
     ],
     'savnotes' => [
         ['Fogli veri', 'Quaderni divisi in fogli di formato fisso: a quadretti, a righe, Cornell o puntini.', 'Real sheets', 'Notebooks made of fixed-size sheets: squares, lines, Cornell or dots.'],
@@ -605,6 +606,11 @@ $everything = [
             ['Apre e salva MusicXML (.musicxml, .mxl) e .savsco', 'Opens and saves MusicXML (.musicxml, .mxl) and .savsco'],
             ['PDF, MIDI, PNG e SVG; stampa su A4 o Letter', 'PDF, MIDI, PNG and SVG; prints on A4 or Letter'],
             ['Si usa anche senza account', 'It can be used without an account too'],
+        ]],
+        ['Il Catalogo', 'The Catalogue', [
+            ['Spartiti gratuiti (CC0) da cercare per titolo, compositore, strumento, genere e difficoltà', 'Free scores (CC0) to search by title, composer, instrument, genre and level'],
+            ['Si ascoltano, si scaricano e si copiano nei tuoi spartiti, anche senza account', 'Play them, download them and copy them into your scores, also without an account'],
+            ['Pubblica i tuoi spartiti, mettine insieme altri in raccolte, metti Mi piace', 'Publish your scores, gather others in collections, like them'],
         ]],
     ],
     'savnotes' => [

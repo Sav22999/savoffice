@@ -1,6 +1,6 @@
 # SavOffice for Android
 
-The 24 apps of SavOffice as Android apps, for phones and tablets: each one is an app of its own (`com.saverio.<app>`,
+The 25 apps of SavOffice as Android apps, for phones and tablets: each one is an app of its own (`com.saverio.<app>`,
 its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a full-screen WebView. And **SavOffice**
 (`com.saverio.savoffice`), one app with all of them in it: see [below](#savoffice-all-the-apps-in-one).
 
@@ -56,8 +56,8 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
 
 ## SavOffice: all the apps in one
 
-`com.saverio.savoffice` opens on a grid of the apps, all 29 of the catalog (also SavChats, SavClasses, SavInvites,
-SavScores and SavTrackers, which have no Android app of their own yet: their icons are made from their `icons/`); each
+`com.saverio.savoffice` opens on a grid of the apps, all 29 of the catalog (also SavChats, SavClasses, SavInvites
+and SavTrackers, which have no Android app of their own yet: their icons are made from their `icons/`); each
 one is the same `SavOfficeActivity` as in its own app, in the same process:
 
 - **Its own place**: each app has an activity of its own (`savoffice/…/Apps.java`, empty classes) with its task, name and
@@ -103,7 +103,7 @@ SavOffice has its key as the others (`savoffice-keys.sh "<keys folder>" savoffic
 
 ## Publish
 
-`.github/workflows/savoffice-android.yml`: at every push to main that touches this folder it builds the 24 apps and
+`.github/workflows/savoffice-android.yml`: at every push to main that touches this folder it builds the 25 apps and
 publishes `savoffice-android-<app>-v<version>` on GitHub (the signed APK) for every version not published yet; by hand
 it can also send the AABs to Play Console as drafts (`PLAY_SERVICE_ACCOUNT_JSON`). So: raise the version in
 `versions.json`, `node generate.mjs`, add the notes to `releases.js`, push.

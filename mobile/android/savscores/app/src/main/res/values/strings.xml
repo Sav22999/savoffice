@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by mobile/android/generate.mjs: do not edit by hand.  -->
+<resources>
+    <string name="app_name" translatable="false">SavScores</string>
+    <string name="savoffice_app_name" translatable="false">SavScores</string>
+    <string name="savoffice_slug" translatable="false">savscores</string>
+    <string name="savoffice_short">Scores</string>
+</resources>

@@ -1,4 +1,4 @@
-# SavOffice for Android (mobile/android): the 24 apps, and SavOffice with all of them in it, signed, as APK and AAB.
+# SavOffice for Android (mobile/android): the 25 apps, and SavOffice with all of them in it, signed, as APK and AAB.
 #
 #   - at every push to main that touches mobile/android/ (or the web manifests and icons it is made from):
 #     builds every app; an app whose versionName is NOT on GitHub yet gets a public release
