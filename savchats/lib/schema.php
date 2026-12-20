@@ -58,6 +58,16 @@ function ch_schema_statements(string $p): array
             KEY `ix_user_conv` (`user_id`, `conv`, `id`),
             CONSTRAINT `fk_{$p}chi_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
         ) $e",
+        // what was deleted for good (ch.drop, ch.clear), for a day: the other open sessions of the account take it away too
+        "CREATE TABLE IF NOT EXISTS `{$p}ch_gone` (
+            `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `user_id` INT UNSIGNED NOT NULL,
+            `uid` VARCHAR(24) CHARACTER SET ascii NOT NULL,
+            `kind` CHAR(1) CHARACTER SET ascii NOT NULL,
+            `conv` VARCHAR(24) CHARACTER SET ascii NULL,
+            `seq` BIGINT UNSIGNED NOT NULL,
+            KEY `ix_user_seq` (`user_id`, `seq`)
+        ) $e",
         "CREATE TABLE IF NOT EXISTS `{$p}ch_inbox` (
             `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             `to_user` INT UNSIGNED NOT NULL,

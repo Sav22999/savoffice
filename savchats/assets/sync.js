@@ -570,6 +570,34 @@ async function catchUp(r) {
       prefs = true;
     }
   }
+  // deleted for good elsewhere: a message, a contact, a chat (with its messages), or every message of a chat (x)
+  for (const g of r.gone || []) {
+    S.seq = Math.max(S.seq || 0, g.seq || 0);
+    const key = 'gone:' + g.uid + ':' + g.seq;
+    if (handled.has(key)) continue;
+    handled.set(key, 1);
+    if (g.kind === 'm' && g.conv) {
+      const box = S.msgs.get(g.conv), i = box ? box.list.findIndex((m) => m.uid === g.uid) : -1;
+      const m = i >= 0 ? box.list[i] : S.last.get(g.conv)?.uid === g.uid ? S.last.get(g.conv) : null;
+      if (!m) continue;
+      if (i >= 0) box.list.splice(i, 1);
+      if (S.last.get(g.conv)?.uid === g.uid) { const l = box?.list.at(-1); if (l) S.last.set(g.conv, l); else S.last.delete(g.conv); }
+      const c = S.convs.get(g.conv);
+      if (c && !m.me && m.t !== 'sys' && (m.id || 0) > (c.mark || 0) && S.unread.get(g.conv)) { const n = S.unread.get(g.conv) - 1; if (n > 0) S.unread.set(g.conv, n); else S.unread.delete(g.conv); }
+      changed = true;
+    } else if (g.kind === 'x') {
+      if (S.msgs.has(g.uid)) S.msgs.set(g.uid, { list: [], more: false });
+      S.last.delete(g.uid); S.unread.delete(g.uid);
+      changed = true;
+    } else if (g.kind === 'c' && S.convs.has(g.uid)) {
+      S.convs.delete(g.uid); S.msgs.delete(g.uid); S.last.delete(g.uid); S.unread.delete(g.uid);
+      if (S.open === g.uid) location.hash = '#/';
+      changed = true;
+    } else if (g.kind === 'k') {
+      const k = holderOf('k', g.uid);
+      if (k) { S.contacts.delete(k.id); changed = true; }
+    }
+  }
   // read elsewhere: what is still unread here is only what came after
   for (const [uid, mark] of Object.entries(r.marks || {})) {
     const c = S.convs.get(uid);

@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.16.4';
+export const VERSION = '1.16.5';
 
 export const CHANGES = [
+  {
+    v: '1.16.5', date: '2026-12-20', items: [
+      ['SavChats open in two places: messages deleted for you, chats emptied or deleted for good and contacts removed go at once from the other one too', 'SavChats aperto in due posti: i messaggi eliminati per te, le chat svuotate o eliminate per sempre e i contatti tolti spariscono subito anche dall’altro'],
+    ],
+  },
   {
     v: '1.16.4', date: '2026-12-20', items: [
       ['SavChats open in two places: reactions, edits, ticks, changes to chats and contacts and the settings show at once in the other one too', 'SavChats aperto in due posti: reazioni, modifiche, spunte, cambi a chat e contatti e le impostazioni compaiono subito anche nell’altro'],

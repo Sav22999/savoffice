@@ -221,6 +221,14 @@ function in_list(array $ids, string $col = 'uid'): string
     return $col . ' IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
 }
 
+/** Items deleted for good, noted for a day (ch_gone): the other sessions of the account follow (ch.poll). */
+function gone_note(int $uid, array $rows): void
+{
+    $seq = seq_now();
+    foreach ($rows as $r) q('INSERT INTO ' . t('ch_gone') . ' (user_id, uid, kind, conv, seq) VALUES (?,?,?,?,?)', [$uid, $r['uid'], $r['kind'], $r['conv'] ?: null, $seq]);
+    if (random_int(1, 50) === 1) q('DELETE FROM ' . t('ch_gone') . ' WHERE seq < ?', [$seq - 86400 * 1000000]);
+}
+
 /** The order of the writes of the items: microseconds (ch_items.seq). */
 function seq_now(): int
 {
@@ -567,6 +575,7 @@ switch ($r) {
         $ids = uids_of(body()['uids'] ?? []);
         if ($ids) {
             $convs = q('SELECT uid FROM ' . t('ch_items') . " WHERE user_id = ? AND kind = 'c' AND " . in_list($ids), array_merge([$u['id']], $ids))->fetchAll(PDO::FETCH_COLUMN);
+            gone_note($u['id'], q('SELECT uid, kind, conv FROM ' . t('ch_items') . ' WHERE user_id = ? AND ' . in_list($ids), array_merge([$u['id']], $ids))->fetchAll());
             if ($convs) q('DELETE FROM ' . t('ch_items') . ' WHERE user_id = ? AND ' . in_list($convs, 'conv'), array_merge([$u['id']], $convs));
             q('DELETE FROM ' . t('ch_items') . ' WHERE user_id = ? AND ' . in_list($ids), array_merge([$u['id']], $ids));
         }
@@ -579,6 +588,7 @@ switch ($r) {
         $conv = uid_of(body()['conv'] ?? '');
         if ($conv === '') fail('bad_request', 422);
         q('DELETE FROM ' . t('ch_items') . ' WHERE user_id = ? AND conv = ?', [$u['id'], $conv]);
+        gone_note($u['id'], [['uid' => $conv, 'kind' => 'x', 'conv' => $conv]]); // x: the messages of the chat
         send_json(['ok' => true]);
 
     case 'ch.read':
@@ -672,7 +682,9 @@ switch ($r) {
                 : q('SELECT * FROM ' . t('ch_items') . ' WHERE id > ? AND user_id = ? ORDER BY id LIMIT 300', [$since, $u['id']])->fetchAll());
             foreach (q('SELECT uid, mark FROM ' . t('ch_items') . " WHERE user_id = ? AND kind = 'c'", [$u['id']])->fetchAll() as $x) if ((int)$x['mark']) $marks[$x['uid']] = (int)$x['mark'];
         }
-        send_json(['ok' => true, 'items' => $news, 'marks' => (object)$marks, 'env' => array_map(fn($x) => ['id' => (int)$x['id'], 'from' => $x['chat_id'], 'pub' => $x['pub'], 'data' => $x['data'], 'eph' => (bool)$x['eph'], 'at' => iso($x['created_at'])], array_slice($rows, 0, 200)),
+        $gone = $seq > 0 ? array_map(fn($x) => ['uid' => $x['uid'], 'kind' => $x['kind'], 'conv' => $x['conv'], 'seq' => (int)$x['seq']],
+            q('SELECT uid, kind, conv, seq FROM ' . t('ch_gone') . ' WHERE user_id = ? AND seq > ? ORDER BY seq LIMIT 500', [$u['id'], max(0, $seq - 5000000)])->fetchAll()) : [];
+        send_json(['ok' => true, 'items' => $news, 'marks' => (object)$marks, 'gone' => $gone, 'env' => array_map(fn($x) => ['id' => (int)$x['id'], 'from' => $x['chat_id'], 'pub' => $x['pub'], 'data' => $x['data'], 'eph' => (bool)$x['eph'], 'at' => iso($x['created_at'])], array_slice($rows, 0, 200)),
             'more' => $more, 'now' => (int)round(microtime(true) * 1000)]);
 
     case 'ch.ack':
