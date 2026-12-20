@@ -94,7 +94,7 @@ function osmMap(l) {
   for (let dx = -2; dx <= 2; dx++) for (let dy = -1; dy <= 1; dy++) {
     const y = ty + dy;
     if (y < 0 || y >= n) continue;
-    const img = h('img', { src: `${OSM_TILES}${z}/${(((tx + dx) % n) + n) % n}/${y}.png`, alt: '', draggable: 'false', decoding: 'async', referrerpolicy: 'no-referrer',
+    const img = h('img', { src: `${OSM_TILES}${z}/${(((tx + dx) % n) + n) % n}/${y}.png`, alt: '', draggable: 'false', decoding: 'async', referrerpolicy: 'strict-origin', // OpenStreetMap refuses tiles asked without the site they are for (its policy): only the origin goes, never the page
       style: `left:calc(50% + ${Math.round((tx + dx) * 256 - px)}px);top:calc(50% + ${Math.round(y * 256 - py)}px)` });
     img.addEventListener('error', () => { img.style.visibility = 'hidden'; });
     layer.append(img);

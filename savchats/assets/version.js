@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.16.1';
+export const VERSION = '1.16.2';
 
 export const CHANGES = [
+  {
+    v: '1.16.2', date: '2026-12-20', items: [
+      ['More detailed maps: the map of OpenStreetMap shows again instead of «Access blocked»', 'Mappe più dettagliate: la mappa di OpenStreetMap si vede di nuovo al posto di «Access blocked»'],
+    ],
+  },
   {
     v: '1.16.1', date: '2026-12-20', items: [
       ['Link previews: the picture of the page is shown large on top of the card, and the icon of the site is next to its name', 'Anteprima dei link: l’immagine della pagina è grande in cima alla scheda, e l’icona del sito è accanto al suo nome'],
