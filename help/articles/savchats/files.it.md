@@ -48,7 +48,7 @@ Nella chat il messaggio video è un cerchio con la sua durata: premilo per guard
 
 ## Foto e video spoiler
 
-[[icon:plus|Allega]] › **Foto o video spoiler** fa scegliere foto e video che arrivano **sfocati**, sotto la scritta **Spoiler**: si vedono premendoli. Lo stesso con **Nascondi come spoiler** nella finestra **Invia foto e video**. Anche nel pannello Foto e file restano sfocati.
+Foto e video, da dove vuoi (il dispositivo, SavPhotos, SavDrive, trascinati o incollati), passano prima dalla finestra **Invia foto e video**, anche se è uno solo: lì scrivi la **Didascalia** e, con **Nascondi come spoiler**, li fai arrivare **sfocati**, sotto la scritta **Spoiler**, finché chi li riceve non li preme. Anche nel pannello Foto e file restano sfocati.
 
 ## Le foto
 

@@ -136,7 +136,6 @@ const T = {
   rules_title: ['Rules of the chat', 'Regole della chat'],
   suite_menu: ['From a SavOffice app', 'Da un’app di SavOffice'],
   spoiler_text_menu: ['Spoiler text', 'Testo spoiler'],
-  spoiler_media_menu: ['Spoiler photos or videos', 'Foto o video spoiler'],
   spoiler_show: ['Spoiler: press to show', 'Spoiler: premi per mostrare'],
   spoiler_hide: ['Spoiler shown: press to hide', 'Spoiler visibile: premi per nascondere'],
   spoiler_media: ['Spoiler', 'Spoiler'],

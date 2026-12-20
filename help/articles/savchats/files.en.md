@@ -48,7 +48,7 @@ In the chat the video message is a circle with its length: press it to watch it 
 
 ## Spoiler photos and videos
 
-[[icon:plus|Attach]] › **Spoiler photos or videos** lets you choose photos and videos that arrive **blurred**, under the word **Spoiler**: they show when pressed. The same with **Hide as a spoiler** in the **Send photos and videos** window. In the Photos and files panel too they stay blurred.
+Photos and videos, from wherever you like (the device, SavPhotos, SavDrive, dragged or pasted), first go through the **Send photos and videos** window, even a single one: there you write the **Caption** and, with **Hide as a spoiler**, make them arrive **blurred**, under the word **Spoiler**, until whoever gets them presses them. In the Photos and files panel too they stay blurred.
 
 ## Photos
 

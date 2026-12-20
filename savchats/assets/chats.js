@@ -894,10 +894,9 @@ async function convView(pane, c, o = {}) {
     ['file', t('attach_file'), () => pickFiles()],
     ['hard-drive', driveLabel(), async () => { const files = await fromDrive(); if (files?.length) await sendFiles(files); }],
     ['images', t('from_photos'), () => fromPhotos()], // photos and videos of SavPhotos, several together (an album)
-    ['layout-grid', t('suite_menu'), () => fromSuite()],
+    ['layout-grid', t('suite_menu'), () => fromSuite()], // a copy of a file of another app, or a link to take part in it
     canRecordVideo() ? ['video', t('vmsg_menu'), () => videoMsgDialog()] : null, // a video message, from the front camera
     ['eye-off', t('spoiler_text_menu'), () => spoilerText()], // ||words|| covered until pressed
-    ['image', t('spoiler_media_menu'), () => pickSpoiler()], // pictures and videos hidden under a cover // a copy of a file of another app, or a link to take part in it
     ['map-pin', t('loc_menu'), () => { if (!c.left) locDialog(c); }], // the position of now
     ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }], // a poll: in groups and between two people
   ].filter(Boolean), { placement: 'top-start' });
@@ -910,14 +909,6 @@ async function convView(pane, c, o = {}) {
     ta.value = v.slice(0, a) + '||' + sel + '||' + v.slice(b);
     swap();
     setTimeout(() => { ta.focus(); const at = a + 2 + sel.length; try { el?.setSelectionRange(sel ? at + 2 : a + 2, sel ? at + 2 : a + 2); } catch { /* not a text field */ } }, 30);
-  }
-  /** Pictures and videos chosen to go as a spoiler: the window of the album, with «Hide as a spoiler» on. */
-  function pickSpoiler() {
-    if (c.left) return;
-    const inp = h('input', { type: 'file', multiple: true, accept: 'image/*,video/*', hidden: true });
-    inp.addEventListener('change', () => { const list = [...inp.files].filter((f) => (isImage(f) || isVideo(f)) && f.size <= (S.limits.file || 104857600)); inp.remove(); if (list.length) albumDialog(list, { spoiler: true }); });
-    document.body.append(inp);
-    inp.click();
   }
   /** Another app of SavOffice: a copy of a file (SavDrive) or, where the app shares by link, a link to take part for each person. */
   async function fromSuite() {
@@ -995,10 +986,12 @@ async function convView(pane, c, o = {}) {
   }
   async function sendFiles(files) {
     if (c.left) return;
-    // two or more photos and videos: chosen together, they go in one message (an album), after a look at them
+    // photos and videos, wherever they come from (the device, SavPhotos, SavDrive, dragged, pasted): a look at them first,
+    // in the window «Send photos and videos», where a caption is written and they can be hidden as a spoiler; two or more
+    // go in one message (an album)
     const big = S.limits.file || 104857600;
     const media = files.filter((f) => (isImage(f) || isVideo(f)) && f.size <= big);
-    if (media.length > 1) {
+    if (media.length) {
       albumDialog(media);
       const rest = files.filter((f) => !media.includes(f));
       if (rest.length) await sendEach(rest, false);
