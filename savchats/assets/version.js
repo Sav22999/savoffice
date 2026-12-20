@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.16.5';
+export const VERSION = '1.17.0';
 
 export const CHANGES = [
+  {
+    v: '1.17.0', date: '2026-12-20', items: [
+      ['Photos and files: the video messages in a section of their own (round, with their length), and the links written in the chat, with the title and the icon of the site when there is a preview', 'Foto e file: i messaggi video in una sezione a parte (rotondi, con la durata) e i link scritti nella chat, con il titolo e l’icona del sito quando c’è l’anteprima'],
+    ],
+  },
   {
     v: '1.16.5', date: '2026-12-20', items: [
       ['SavChats open in two places: messages deleted for you, chats emptied or deleted for good and contacts removed go at once from the other one too', 'SavChats aperto in due posti: i messaggi eliminati per te, le chat svuotate o eliminate per sempre e i contatti tolti spariscono subito anche dall’altro'],

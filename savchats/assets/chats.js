@@ -1634,20 +1634,40 @@ function panelBody(c, tab, ctx, redraw) {
     ];
   }
   if (tab === 'media') {
-    const files = (ctx.msgs?.() || []).filter((m) => m.file && !m.del).reverse();
-    const pics = files.flatMap((m) => filesOf(m).map((f, i) => ({ m, f, i }))).filter((x) => isImage(x.f) || isVideo(x.f));
-    const voices = files.filter((m) => isVoice(m.file)), rest = files.filter((m) => !pics.some((x) => x.m === m) && !voices.includes(m));
+    const all = (ctx.msgs?.() || []).filter((m) => !m.del).reverse();
+    const files = all.filter((m) => m.file);
+    const vmsgs = files.filter((m) => isVidMsg(m.file)); // the round video messages: a section of their own
+    const pics = files.filter((m) => !vmsgs.includes(m)).flatMap((m) => filesOf(m).map((f, i) => ({ m, f, i }))).filter((x) => isImage(x.f) || isVideo(x.f));
+    const voices = files.filter((m) => isVoice(m.file)), rest = files.filter((m) => !pics.some((x) => x.m === m) && !voices.includes(m) && !vmsgs.includes(m));
+    // the links written in the messages, the newest first, each once (with the preview the message carries, if any)
+    const links = [], seenUrl = new Set();
+    for (const m of all) {
+      if (!m.text || m.t === 'sys') continue;
+      for (const x of m.text.matchAll(URL_RE)) {
+        const href = /^www\./i.test(x[0]) ? 'https://' + x[0] : x[0];
+        if (seenUrl.has(href)) continue;
+        seenUrl.add(href);
+        links.push({ m, href, lp: m.lp && cleanPreview(m.lp, m.text) && (m.lp.u === href || m.lp.u === x[0]) ? m.lp : null });
+      }
+    }
+    const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
     const goTo = (m) => { ctx.jump?.(m.mid); if (mobile()) ctx.setTab?.('media'); };
     const more = ctx.hasMore?.() ? btn(t('older'), { size: 'sm', appearance: 'outline', variant: 'neutral', onclick: async () => { if (await ctx.more()) redraw(); } }) : null;
-    if (!files.length) return [h('div.pempty', empty('images', t('media_none'), t('media_none_t'))), more];
+    if (!files.length && !links.length) return [h('div.pempty', empty('images', t('media_none'), t('media_none_t'))), more];
     return [
       pics.length ? sec(t('media_pics'), h('div.mgrid', pics.map(({ m, f, i }) => h('button.mpic', { type: 'button', title: f.name, class: m.spoiler ? 'spoil' : '', onclick: () => ctx.viewer?.(m, i) },
         // a preview (with ▶ on a video); a video sent before previews existed: its icon and its name
         f.thumb ? [h('img', { src: f.thumb, alt: f.name, loading: 'lazy' }), isVideo(f) ? icon('play', { class: 'mplay' }) : null] : h('span.mnone', icon(isVideo(f) ? 'film' : 'image'), h('small', f.name)))))) : null,
+      vmsgs.length ? sec(t('media_vmsg'), h('div.mgrid.mround', vmsgs.map((m) => h('button.mpic', { type: 'button', title: (m.me ? t('you') : nameOf(m.from)) + ' · ' + fmtDur(m.file.dur) + ' · ' + fmtDay(m.at), onclick: () => goTo(m) },
+        m.file.thumb ? [h('img', { src: m.file.thumb, alt: '', loading: 'lazy' }), icon('play', { class: 'mplay' })] : h('span.mnone', icon('video')), h('small.mdur', fmtDur(m.file.dur)))))) : null,
       voices.length ? sec(t('media_voice'), h('div.mfiles', voices.map((m) => h('button.mfile', { type: 'button', onclick: () => goTo(m) }, icon('mic'),
         h('span.grow', h('b', m.me ? t('you') : nameOf(m.from)), h('small.muted', fmtDur(m.file.dur) + ' · ' + fmtDay(m.at))))))) : null,
       rest.length ? sec(t('media_files'), h('div.mfiles', rest.map((m) => h('button.mfile', { type: 'button', onclick: () => goTo(m) }, icon(isAudio(m.file) ? 'audio-lines' : 'file'),
         h('span.grow', h('b', m.file.name), h('small.muted', size(m.file.size || 0) + ' · ' + fmtDay(m.at))))))) : null,
+      links.length ? sec(t('media_links'), h('div.mfiles', links.map(({ m, href, lp }) => h('div.mlink',
+        h('a.mfile', { href, target: '_blank', rel: 'noopener noreferrer nofollow', title: href }, lp?.f ? h('img.mfav', { src: lp.f, alt: '' }) : icon('link'),
+          h('span.grow', h('b', lp?.t || hostOf(href)), h('small.muted', (lp ? hostOf(href) + ' · ' : href.replace(/^https?:\/\//, '').slice(0, 60) + ' · ') + (m.me ? t('you') : nameOf(m.from)) + ' · ' + fmtDay(m.at)))),
+        iconBtn('message-circle', t('media_goto'), () => goTo(m), { place: 'left' }))))) : null,
       more,
     ];
   }

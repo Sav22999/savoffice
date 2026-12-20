@@ -69,7 +69,7 @@ Le foto compaiono subito nel messaggio, con un’anteprima piccola; premine una 
 
 ## Il pannello Foto e file
 
-Il pannello [[icon:images|Foto e file]] a destra (sul telefono nel menu [[more]]) raccoglie ciò che è stato inviato nella chat: **Foto e video** come miniature, poi i **Messaggi vocali** con chi li ha inviati e la durata, poi **File** con dimensione e data. Premi una foto per aprirla, un file per andare al suo messaggio. **Messaggi precedenti** carica quelli più vecchi.
+Il pannello [[icon:images|Foto e file]] a destra (sul telefono nel menu [[more]]) raccoglie ciò che è stato inviato nella chat: **Foto e video** come miniature, i **Messaggi video** rotondi, i **Messaggi vocali** con chi li ha inviati e la durata, i **File** con dimensione e data e i **Link** scritti nei messaggi, con il titolo della pagina quando c’è l’anteprima. Premi una foto per aprirla, un messaggio video o un file per andare al suo messaggio, un link per aprirlo (il pulsante accanto porta al messaggio). **Messaggi precedenti** carica quelli più vecchi.
 
 ![Il pannello Foto e file](img:savchats/photos-files "Il pannello Foto e file, con le miniature delle foto e l’elenco dei file")
 

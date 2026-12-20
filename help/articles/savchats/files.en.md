@@ -69,7 +69,7 @@ Photos show at once in the message, with a small preview; press one to see it la
 
 ## The Photos and files panel
 
-The [[icon:images|Photos and files]] panel on the right (on a phone in the [[more]] menu) gathers what was sent in the chat: **Photos and videos** as thumbnails, then the **Voice messages** with who sent them and how long they are, then **Files** with their size and date. Press a photo to open it, a file to go to its message. **Older messages** loads the earlier ones.
+The [[icon:images|Photos and files]] panel on the right (on a phone in the [[more]] menu) gathers what was sent in the chat: **Photos and videos** as thumbnails, the round **Video messages**, the **Voice messages** with who sent them and how long they are, the **Files** with their size and date and the **Links** written in the messages, with the title of the page when there is a preview. Press a photo to open it, a video message or a file to go to its message, a link to open it (the button next to it goes to the message). **Older messages** loads the earlier ones.
 
 ![The Photos and files panel](img:savchats/photos-files "The Photos and files panel, with the thumbnails of the photos and the list of files")
 

@@ -112,7 +112,7 @@ const T = {
   rename: ['Rename', 'Rinomina'],
   tab_info: ['Details', 'Dettagli'], tab_members: ['Members', 'Membri'], tab_media: ['Photos and files', 'Foto e file'], rail_media: ['Media', 'Media'], tab_find: ['Find', 'Trova'], tab_look: ['Look', 'Aspetto'],
   media_none: ['No photos or files yet', 'Ancora nessuna foto o file'], media_none_t: ['What is sent in this chat shows here.', 'Qui compare ciò che viene inviato in questa chat.'],
-  media_pics: ['Photos and videos', 'Foto e video'], media_files: ['Files', 'File'], media_voice: ['Voice messages', 'Messaggi vocali'],
+  media_pics: ['Photos and videos', 'Foto e video'], media_files: ['Files', 'File'], media_voice: ['Voice messages', 'Messaggi vocali'], media_vmsg: ['Video messages', 'Messaggi video'], media_links: ['Links', 'Link'], media_goto: ['Go to the message', 'Vai al messaggio'],
   find_ph: ['Words in the messages', 'Parole nei messaggi'], find_t: ['Write a word to find the messages that have it.', 'Scrivi una parola per trovare i messaggi che la contengono.'],
   find_chat: ['Find in this chat', 'Trova in questa chat'], find_chat_t: ['The words of its messages', 'Le parole dei suoi messaggi'],
   find_n: ['Messages found: {n}', 'Messaggi trovati: {n}'], find_loaded: ['It looks among the messages opened on this device: «Older messages» in the chat brings back the ones before.', 'Cerca tra i messaggi aperti su questo dispositivo: «Messaggi precedenti» nella chat riporta quelli di prima.'],

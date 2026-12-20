@@ -616,4 +616,9 @@ a.lp:hover { border-color: var(--sav-color-border-strong, var(--sav-color-text-m
 .ltiles { position: absolute; inset: 0; overflow: hidden; background: #f2efe9; }
 .ltiles img { position: absolute; width: 256px; height: 256px; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .lcredit { position: absolute; right: .35rem; bottom: .25rem; z-index: 1; font-size: .62rem; background: rgb(255 255 255 / .85); color: #333; padding: 0 .3rem; border-radius: 4px; }
+/* Media: the video messages round, as in the chat; the links with their site icon and a button to go to the message */
+.mround .mpic { border-radius: 50%; position: relative; } .mround .mpic img { border-radius: 50%; }
+.mdur { position: absolute; bottom: 6%; left: 50%; translate: -50% 0; font-size: .7rem; padding: 0 .35rem; border-radius: 99px; background: rgb(0 0 0 / .55); color: #fff; }
+.mlink { display: flex; align-items: center; gap: .2rem; min-width: 0; } .mlink > .mfile { flex: 1; color: inherit; text-decoration: none; }
+.mfav { width: 1.2rem; height: 1.2rem; flex: none; border-radius: 4px; background: #fff; padding: 1px; box-sizing: border-box; object-fit: contain; }
 
