@@ -97,6 +97,54 @@ export function levelsHelp(placement = 'bottom') {
   const one = (l) => h('div.tklrow', h('span.tklpic', levelDots(l)), h('span', h('b', t('level_' + l)), h('small', t('lvl_how_' + l))));
   return h('sav-info-tip.lvlhelp', { heading: t('lvl_title'), placement, size: 'sm', style: '--width: 22rem' }, h('div.tkl', one(1), one(2), one(3), h('p.tklnote', t('lvl_key'))));
 }
+/** The ticks of a message of this account as a button: pressed, what they mean and how far the message got (statusPop). */
+function tickButton(m, c) {
+  const tk = ticks(m, c);
+  if (!tk) return null;
+  const b = h('button.tkbtn', { type: 'button', title: t('st_info'), 'aria-label': t('st_info') + ': ' + (tk.getAttribute('aria-label') || tk.title || '') }, tk);
+  b.addEventListener('click', (e) => { e.stopPropagation(); statusPop(m, c, b); });
+  return b;
+}
+/**
+ * How far a message of this account got, as a line of time: Sent, Delivered, Read (and Listened / Watched, Spoiler opened),
+ * each with its time; the steps not reached yet in grey; in a group how many of how many. Opened from its ticks, in a
+ * popover made only then (the ticks go in it as its trigger, and back when it closes).
+ */
+function statusPop(m, c, b) {
+  if (b.closest('sav-popover')) return;
+  const L = getLang() === 'it' ? 'it-IT' : 'en-GB';
+  const when = (ms) => { const d = new Date(ms); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString(L, { hour: '2-digit', minute: '2-digit' }) : d.toLocaleString(L, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  const to = (m.to || []).filter((x) => x !== S.me?.id), k = to.length, group = k > 1;
+  const s = stateOf(m, c) || 'sent';
+  const step = (key, map, shown, ic) => {
+    const got = to.filter((x) => map?.[x]), n = got.length, all = k && n === k;
+    const last = n ? Math.max(...got.map((x) => +map[x] || 0)) : 0;
+    let variant = 'neutral', text = t('tl_not_yet');
+    if (!shown) text = t('tl_hidden');
+    else if (all) { variant = 'success'; text = when(last); }
+    else if (n) { variant = 'primary'; text = t('tl_some', { n, k }); }
+    return h('sav-timeline-item', { heading: t('st_' + key) + (group && shown && n && all ? ' · ' + t('tl_all', { k }) : ''), time: text, variant: variant === 'primary' ? null : variant, icon: ic || null, class: n || variant === 'success' ? 'tlon' : 'tloff' });
+  };
+  const failed = m.st === 'failed', sending = m.st === 'sending';
+  const items = [
+    h('sav-timeline-item', { heading: t(failed ? 'st_failed' : sending ? 'st_sending' : 'st_sent'), time: when(m.at), variant: failed ? 'danger' : sending ? 'warning' : 'success', class: 'tlon' }),
+    failed || sending ? null : step('delivered', { ...(m.dl || {}), ...Object.fromEntries(Object.entries(m.rd || {}).filter(([x]) => !m.dl?.[x])) }, seesDelivered(c)),
+    failed || sending ? null : step('read', m.rd, seesRead(c)),
+    failed || sending || !playKind(m) ? null : step(playKind(m), m.pl, seesRead(c), playKind(m) === 'heard' ? 'headphones' : 'eye'),
+    failed || sending || !(m.spoiler || /\|\|/.test(m.text || '')) ? null : (() => { const x = step('read', m.so, seesRead(c), 'eye'); x.setAttribute('heading', t('spoiler_opened') + (x.getAttribute('heading') || '').replace(/^[^·]*/, '')); return x; })(),
+  ].filter(Boolean);
+  const pop = h('sav-popover.tlpop', { placement: 'top-end', heading: t('st_title'), 'sheet-on-mobile': '' },
+    h('div.tlbody', h('p.tlnow', h('b', t('st_' + s)), h('span', t('tkl_' + s))), h('sav-timeline', { label: t('st_title') }, items), h('small.muted.tlnote', t('tkl_both'))));
+  const spot = b.parentNode, next = b.nextSibling;
+  b.slot = 'trigger';
+  spot.insertBefore(pop, next);
+  pop.prepend(b);
+  pop.addEventListener('sav-hide', (e) => {
+    if (e.target !== pop) return;
+    setTimeout(() => { if (!pop.isConnected) return; b.removeAttribute('slot'); pop.replaceWith(b); b.focus?.(); }, 250);
+  });
+  customElements.whenDefined('sav-popover').then(() => requestAnimationFrame(() => (pop.show ? pop.show() : pop.setAttribute('open', ''))));
+}
 /** A spoiler of this account opened by the others: a small open eye by the time (who and when: Message info). Rules of Read. */
 function spoilSeen(m, c) {
   const n = Object.keys(m.so || {}).length;
@@ -713,7 +761,7 @@ async function convView(pane, c, o = {}) {
         b.append(h('div.btext' + (big ? '.bigemoji' : ''), richText(m.text)));
       }
     }
-    const meta = h('span.bmeta', m.edited && !m.del ? (m.hist?.length ? h('button.bedited', { type: 'button', title: t('versions'), onclick: (e) => { e.stopPropagation(); versions(m); } }, t('edited')) : h('i', t('edited'))) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtTime(m.at)) : null, mine && !m.del ? spoilSeen(m, c) : null, mine && !m.del ? ticks(m, c) : null);
+    const meta = h('span.bmeta', m.edited && !m.del ? (m.hist?.length ? h('button.bedited', { type: 'button', title: t('versions'), onclick: (e) => { e.stopPropagation(); versions(m); } }, t('edited')) : h('i', t('edited'))) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtTime(m.at)) : null, mine && !m.del ? spoilSeen(m, c) : null, mine && !m.del ? tickButton(m, c) : null);
     b.append(meta);
     if (m.st === 'failed') b.append(h('div.bfail', btn(t('send_again'), { size: 'sm', appearance: 'outline', icon: 'refresh-cw', onclick: async () => { m.st = 'sending'; drawMsgs(); await deliver(c, m); } })));
     const re = Object.entries(m.re || {});

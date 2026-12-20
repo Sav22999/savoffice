@@ -56,6 +56,8 @@ Sotto ogni tuo messaggio, accanto all’ora:
 | un occhio aperto [[icon:eye|Spoiler aperto]] accanto all’ora | **Spoiler aperto**: ha premuto lo spoiler del messaggio (nei gruppi, quanti l’hanno aperto) |
 | [[icon:circle-alert|Non inviato]] | non è partito: premi **Invia di nuovo** |
 
+**Premi le spunte** di un tuo messaggio: un riquadro dice cosa significano e mostra a che punto è, su una linea del tempo con l’ora di ogni passaggio (quelli non ancora raggiunti sono in grigio; in un gruppo, quanti su quanti).
+
 In un gruppo le spunte diventano due quando il messaggio è arrivato a tutti, nel bollino quando l’hanno letto tutti. **Cosa significano le spunte**, nel pannello [[icon:info|Dettagli]] di ogni chat e in Info messaggio, le spiega con i loro segni. Consegnato e Letto valgono nei due sensi: se non li fai sapere agli altri, non li vedi nemmeno dagli altri. Quali spunte vedere si sceglie in [[menu:Impostazioni > Messaggi]]; cosa far sapere agli altri in [[menu:Impostazioni > Privacy]] ([Privacy e notifiche](help:savchats/privacy-notifications)).
 
 ## Rispondere, reagire e gli altri comandi

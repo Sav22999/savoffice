@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.10.0';
+export const VERSION = '1.11.0';
 
 export const CHANGES = [
+  {
+    v: '1.11.0', date: '2026-12-20', items: [
+      ['Press the ticks of a message of yours: what they mean, and where the message is on a line of time (Sent, Delivered, Read, Listened / Watched, Spoiler opened), each with its time; in a group, how many of how many', 'Premi le spunte di un tuo messaggio: cosa significano, e a che punto è il messaggio su una linea del tempo (Inviato, Consegnato, Letto, Ascoltato / Visto, Spoiler aperto), ciascuno con la sua ora; in un gruppo, quanti su quanti'],
+    ],
+  },
   {
     v: '1.10.0', date: '2026-12-20', items: [
       ['Send a contact of SavContacts, an event of SavCalendar or an invitation of SavInvites as a card (From a SavOffice app)', 'Invia un contatto di SavContacts, un evento di SavCalendar o un invito di SavInvites come scheda (Da un’app di SavOffice)'],

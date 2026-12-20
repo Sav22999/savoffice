@@ -56,6 +56,8 @@ Under each of your messages, next to the time:
 | an open eye [[icon:eye|Spoiler opened]] by the time | **Spoiler opened**: they pressed the spoiler of the message (in groups, how many opened it) |
 | [[icon:circle-alert|Not sent]] | it did not leave: press **Send again** |
 
+**Press the ticks** of a message of yours: a box says what they mean and shows where the message is, on a line of time with the time of each step (the ones not reached yet in grey; in a group, how many of how many).
+
 In a group the ticks become two when the message reached everyone, in the badge when everyone read it. **What the ticks mean**, in the [[icon:info|Details]] panel of every chat and in Message info, explains them with their signs. Delivered and Read go both ways: if you do not let the others know them, you do not see them from the others either. Which ticks to see is chosen in [[menu:Settings > Messages]]; what to let others know in [[menu:Settings > Privacy]] ([Privacy and notifications](help:savchats/privacy-notifications)).
 
 ## Reply, react and the other commands

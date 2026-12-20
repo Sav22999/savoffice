@@ -562,4 +562,11 @@ video.vimg { width: 100%; background: #000; }
 a.xrow:hover span, a.xrow:focus-visible span { text-decoration: underline; } .xrow sav-icon { flex: none; opacity: .75; }
 .xdesc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
 .xcard sav-button { justify-self: start; }
+/* the ticks as a button: what they mean and how far the message got, in a popover with a line of time */
+.tkbtn { all: unset; display: inline-flex; align-items: center; cursor: pointer; border-radius: 6px; padding: 1px; margin: -1px; }
+.tkbtn:hover { background: color-mix(in oklab, currentColor 12%, transparent); } .tkbtn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.tlpop { --sav-popover-width: 19rem; white-space: normal; text-align: start; font-size: 1rem; line-height: 1.4; }
+.tlbody { display: grid; gap: .7rem; width: min(17rem, 80vw); color: var(--sav-color-text); font-size: .9rem; white-space: normal; overflow-wrap: anywhere; }
+.tlnow { margin: 0; display: grid; gap: .15rem; } .tlnow span { color: var(--sav-color-text-muted); font-size: .85rem; }
+.tlbody sav-timeline-item.tloff { opacity: .55; } .tlnote { font-size: .78rem; }
 
