@@ -164,7 +164,9 @@ export async function editorScreen(root, id, tab = 'edit') {
   // a right click (a long press) on the bar or on one of its buttons: «Customise bar», the window of the bars on that bar
   BARS?.attach?.({ title: top }, barsDialog);
   const left = h('aside.eleft'), center = h('section.ecenter'), panel = h('aside.epanel'), rail = h('sav-bottom-nav.rail', { label: t('panels') });
-  const frame = h('div.editor' + (mobile() ? '' : '.left-open'), top, h('div.emain', left, center, panel, rail));
+  // suspended by the administrators after a report: the host keeps it and reads why (DSA art. 17); nobody else opens it
+  const susNote = E.suspended ? h('sav-alert.esus', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('b', t('inv_suspended')), ' ', t('inv_suspended_own'), E.suspended.note ? h('div', h('small', t('inv_suspended_why', { w: E.suspended.note }))) : null) : null;
+  const frame = h('div.editor' + (mobile() ? '' : '.left-open'), susNote ? h('div', top, susNote) : top, h('div.emain', left, center, panel, rail));
   put(root, frame);
 
   // ---------------------------------------------------------------- the invitation in the middle, and its status bar

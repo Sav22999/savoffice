@@ -1,7 +1,12 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 export const CHANGES = [
+  {
+    v: '1.0.1', date: '2026-12-20', items: [
+      ['Report: anyone who opens an invitation can report it to the administrators (illegal content, phishing, spam…); an invitation they suspend takes no answers and its hosts read why in the editor', 'Segnala: chi apre un invito può segnalarlo agli amministratori (contenuti illeciti, phishing, spam…); un invito sospeso non accetta risposte e gli organizzatori leggono il motivo nell\'editor'],
+    ],
+  },
   {
     v: '1.0.0', date: '2026-12-19', items: [
       ['SavInvites is stable: no longer in testing', 'SavInvites è stabile: non è più in prova'],

@@ -7,6 +7,7 @@
  * The secret of a guest's answer is kept in this browser (store.js myToken), so the same guest finds it again without
  * the link; the link of the email works on any device. The editor draws the same invitation (renderInvite) as its preview.
  */
+import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
 import { btn, copyText, dropBtn, empty, errText, fail, h, icon, primary, put, toast } from './ui.js';
 import { getLang, softLang, t, when } from './i18n.js';
 import { S, api, inviteHash, keepToken, myToken, shareLink } from './store.js';
@@ -99,7 +100,8 @@ export async function inviteScreen(root, id, linkToken = '') {
   put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
   let token = linkToken || myToken(id), r;
   try { r = await api('pub.event', undefined, { id, g: token }); } catch (e) {
-    put(root, h('div.ipage', h('main.iwrap', h('section.icard.iplain', empty(e.code === 'not_found' ? 'circle-x' : 'cloud-off', e.code === 'not_found' ? t('inv_missing') : errText(e), e.code === 'not_found' ? t('inv_missing_t') : '')))));
+    const sus = e.code === 'suspended'; // suspended by the administrators after a report (identity/moderation.php)
+    put(root, h('div.ipage', h('main.iwrap', h('section.icard.iplain', empty(sus ? 'ban' : e.code === 'not_found' ? 'circle-x' : 'cloud-off', sus ? t('inv_suspended') : e.code === 'not_found' ? t('inv_missing') : errText(e), sus ? t('inv_suspended_t') : e.code === 'not_found' ? t('inv_missing_t') : '')))));
     return () => {};
   }
   let E = r.event, mine = r.mine, editing = !mine;
@@ -113,7 +115,11 @@ export async function inviteScreen(root, id, linkToken = '') {
   const top = h('header.itop', h('a.ibrand', { href: './', title: 'SavInvites' }, h('img', { src: 'icons/favicon.svg', width: 22, height: 22, alt: '' }), h('span', 'Sav', h('b', 'Invites'))), h('div.spacer'),
     E.isHost ? btn(t('edit_invite'), { icon: 'pencil', size: 'sm', appearance: 'outline', href: '#/e/' + E.id }) : null, langButton());
   put(root, page);
-  page.append(top, main, h('footer.ifoot', h('span', t('made_with'), ' ', h('a', { href: './' }, 'SavInvites')), h('a', { href: 'privacy.html' }, 'Privacy'), h('a', { href: 'terms.html' }, t('terms_c')), h('span.muted', t('never_passwords'))));
+  // «Report» (DSA): whoever has the link and is not a host (../../assets/savoffice/report.js, report.add of the API)
+  const report = E.isHost ? null : reportButton(() => reportDialog({ what: E.title || t('untitled'), signedIn: !!me, send: (b) => api('report.add', { kind: 'event', id: E.id, ...b }) }));
+  page.append(top, main, h('footer.ifoot', h('span', t('made_with'), ' ', h('a', { href: './' }, 'SavInvites')), h('a', { href: 'privacy.html' }, 'Privacy'), h('a', { href: 'terms.html' }, t('terms_c')), h('span.muted', t('never_passwords')), report));
+  // suspended: only a host (who reads why in the editor) or an administrator reviewing a report gets here
+  if (E.suspended) main.before(h('sav-alert.isus', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), t('inv_suspended_look')));
   let stopAnim = () => {};
   // the celebration, at the moments the hosts chose (when it opens, when a guest says yes, both)
   const partyWhen = E.theme?.animWhen || 'both'; // not «when»: that name is the date formatter of i18n.js, used by the board

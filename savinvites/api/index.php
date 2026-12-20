@@ -10,6 +10,9 @@
  * Guests:       inv.guests (answers, things to bring, board), inv.guest.save (an answer written by the hosts),
  *               inv.guest.trash, inv.guest.restore, inv.guest.delete, inv.guest.empty_trash, inv.items (the things to bring), inv.post (news of the hosts, also by email),
  *               inv.post.delete, inv.remind (to who said "maybe"), inv.csv
+ * Reports:     report.add {kind: 'event', id} (anyone with the link), master.reports, master.report, master.suspend: the
+ *               shared moderation of SavOffice (mod_route() of ../../identity/moderation.php); a suspended invitation
+ *               opens only for its hosts (who read why) and the masters, and takes no answers
  * Guests' side: pub.event, pub.rsvp, pub.claim, pub.post, pub.post.delete, pub.ics (no account needed), pub.cover (the
  *               picture of an invitation, for the previews of chats)
  *
@@ -167,6 +170,8 @@ function event_for_page($eid, ?array $u): array
 {
     $e = event_by_eid($eid);
     if (!$e || ($e['status'] === 'draft' && !is_host($u, $e))) fail('not_found', 404);
+    // suspended by the administrators after a report: only the hosts and the masters see it, and only to look at it
+    if (mod_is_suspended('event', (int)$e['id']) && !(($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && $u && (is_host($u, $e) || is_master($u)))) fail('suspended', 403);
     return $e;
 }
 
@@ -210,6 +215,23 @@ identity_setup([
 ]);
 identity_route($r);
 
+// Reports of an invitation (anyone with its link) and their review by the masters: the same routes in every app
+require_once dirname(__DIR__, 2) . '/identity/moderation.php';
+mod_setup('savinvites', 'inv_');
+mod_route($r, [
+    'kinds' => ['event'],
+    'find' => function (array $b, ?array $u): ?array {
+        $e = event_by_eid($b['id'] ?? '');
+        if (!$e || ($e['status'] === 'draft' && !is_host($u, $e))) return null;
+        return ['kind' => 'event', 'id' => (int)$e['id'], 'token' => null, 'owner_id' => (int)$e['user_id']];
+    },
+    'describe' => function (array $x): ?array {
+        $e = q('SELECT eid, title FROM ' . t('inv_events') . ' WHERE id = ? AND deleted_at IS NULL', [(int)$x['content_id']])->fetch();
+        return $e ? ['title' => $e['title'] !== '' ? $e['title'] : $e['eid'], 'look' => '/savinvites/#/i/' . $e['eid']] : null;
+    },
+    'owner' => fn(string $k, int $id) => ($o = q('SELECT user_id FROM ' . t('inv_events') . ' WHERE id = ?', [$id])->fetchColumn()) !== false ? (int)$o : null,
+]);
+
 switch ($r) {
 
     // ================================================================ SavOffice Admin
@@ -217,7 +239,7 @@ switch ($r) {
     case 'master.overview':
         // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
         if (!is_master(require_user())) fail('forbidden', 403);
-        send_json(['ok' => true] + admin_numbers(['users' => 'inv_profiles', 'events' => 'inv_events', 'guests' => 'inv_guests']));
+        send_json(['ok' => true] + admin_numbers(['users' => 'inv_profiles', 'events' => 'inv_events', 'guests' => 'inv_guests']) + ['reports' => mod_open_count()]);
 
     // ================================================================ accounts
 
@@ -402,13 +424,15 @@ switch ($r) {
         q('DELETE FROM ' . t('inv_events') . ' WHERE user_id = ? AND deleted_at IS NOT NULL AND deleted_at < ?', [$u['id'], gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
         $rows = q('SELECT e.*, (SELECT COUNT(*) FROM ' . t('inv_guests') . ' g WHERE g.event_id = e.id AND g.updated_at > COALESCE(e.seen_at, \'1970-01-01\') AND g.by_host = 0 AND g.deleted_at IS NULL) AS fresh
             FROM ' . t('inv_events') . ' e WHERE e.user_id = ? ORDER BY e.updated_at DESC LIMIT ' . MAX_EVENTS, [$u['id']])->fetchAll();
-        send_json(['ok' => true, 'events' => array_map(fn($e) => out_brief($e, (int)$e['fresh']), $rows)]);
+        $sus = array_flip(mod_suspended_ids('event', array_column($rows, 'id')));
+        send_json(['ok' => true, 'events' => array_map(fn($e) => out_brief($e, (int)$e['fresh']) + ['suspended' => isset($sus[(int)$e['id']])], $rows)]);
 
     case 'inv.get':
         $u = reader();
         $e = event_of($u, $_GET['id'] ?? '');
         if (!$e) fail('not_found', 404);
-        send_json(['ok' => true, 'event' => out_event($e), 'items' => items_of((int)$e['id'])]);
+        // suspended after a report (../../identity/moderation.php): the host keeps it and reads why (DSA art. 17)
+        send_json(['ok' => true, 'event' => out_event($e) + ['suspended' => mod_suspension('event', (int)$e['id'])], 'items' => items_of((int)$e['id'])]);
 
     case 'inv.create':
         // A new invitation: from a model of the app (title, text, look, settings, questions, things to bring) or empty; a draft
@@ -758,6 +782,7 @@ switch ($r) {
         $mine = guest_by_token($e, $_GET['g'] ?? '') ?? guest_of_user($e, $u);
         $x = public_event($e);
         $x['isHost'] = is_host($u, $e);
+        $x['suspended'] = mod_is_suspended('event', (int)$e['id']); // only a host or a master gets here then
         if ($mine && $x['items'] && settings_of($e)['bringHide']) $x['items'] = items_of((int)$e['id'], false, (int)$mine['id']);
         elseif ($mine && $x['items']) $x['items'] = items_of((int)$e['id'], true, (int)$mine['id']);
         send_json(['ok' => true, 'event' => $x, 'me' => $u ? ['name' => $u['name'], 'email' => $u['email']] : null, 'mine' => $mine ? out_mine($mine) : null]);
@@ -911,6 +936,7 @@ switch ($r) {
         // The picture of a published invitation, as an image (the previews of chats and social networks read it)
         only('GET');
         $e = event_by_eid($_GET['id'] ?? '');
+        if ($e && mod_is_suspended('event', (int)$e['id'])) $e = null; // a suspended invitation shows nothing in previews either
         $th = $e && $e['status'] !== 'draft' ? theme_of($e) : null;
         if (!$th || !preg_match('#^data:(image/(?:png|jpeg|webp));base64,(.+)$#', $th['cover'], $m)) fail('not_found', 404);
         header_remove('Cache-Control');
