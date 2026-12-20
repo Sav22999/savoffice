@@ -75,13 +75,16 @@ async function route() {
   try {
     if (a === 'verify') return verify(root, b);
     if (a === 'reset') return reset(root, b);
-    if (a === 'changelog') { const { changelogScreen } = await import('./changelog.js'); return changelogScreen(root, 'SavTasks'); }
+    if (a === 'changelog') { const { changelogScreen } = await import('./changelog.js'); if (n !== turn) return; return changelogScreen(root, 'SavTasks'); }
     if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
     if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await start(); if (n !== turn) return; }
-    if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
+    // after each wait, a newer address may have come (a file of SavDrive that opens its list right after the page): only
+    // the newest is drawn, or the home of before would be drawn over that list and take its link to SavDrive away
+    if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); if (n !== turn) return; return settingsScreen(root, b); }
     const { tasksScreen } = await import('./tasks.js');
+    if (n !== turn) return;
     const view = VIEWS.includes(a) ? a : S.prefs.home || 'today';
     const x = await tasksScreen(root, view, b);
     if (n === turn) leave = x; else x?.();

@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.32';
+export const VERSION = '1.4.33';
 
 export const CHANGES = [
+  {
+    v: '1.4.33', date: '2026-12-20', items: [
+      ['A list opened from SavDrive no longer shows Today instead of the list now and then, nor loses its link to the file (and its .MD or .TXT button)', 'Una lista aperta da SavDrive non mostra più ogni tanto Oggi al posto della lista, né perde il collegamento al file (e il suo pulsante .MD o .TXT)'],
+    ],
+  },
   {
     v: '1.4.32', date: '2026-12-20', items: [
       ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],
