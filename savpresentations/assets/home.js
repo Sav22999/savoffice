@@ -65,7 +65,7 @@ export function userMenu() {
         }, av,
         h('sav-menu-label', u.email), item('settings', 'settings', t('settings')), item('keys', 'keyboard', t('shortcuts')), u.master && item('admin', 'shield', t('admin')), h('sav-divider'), item('out', 'log-out', t('sign_out')));
     d.addEventListener('sav-select', (e) => ({
-        settings: () => go('?p=settings'),
+        settings: () => go('./#/settings'),
         keys: () => showShortcuts(),
         admin: () => go('?p=admin'),
         out: logout
@@ -302,7 +302,7 @@ export async function homeScreen(app, q) {
             {label: t('new'), items: [cmd('plus', t('new_deck'), () => newDialog(folder, data)), ...TEMPLATES.map((x) => cmd('presentation', tplName(x), () => newDialog(0, data, x), t('tc_' + x.cat))), cmd('file-up', t('open_file'), async () => { const [file] = await pickFile('.savpre,.pptx,.ppt,.odp,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint,application/vnd.oasis.opendocument.presentation'); if (file) openFile(file, folder); })]},
             {label: t('home'), items: defs.map((d) => cmd(d.icon, d.label, () => set(d.v))).concat(data.folders.map((f) => cmd('folder', f.name, () => set('folder', f.id), t('folders'))))},
             {label: t('recent'), items: (LS ? (l) => LS.out(l, uidOf) : (l) => l)([...data.decks.filter((d) => d.status === 'active'), ...data.shared]).slice(0, 80).map((d) => cmd('presentation', d.title, () => go('?d=' + d.uid), d.owner || ''))},
-            {label: 'SavPresentations', items: [cmd('settings', t('settings'), () => go('?p=settings')), state.user?.master ? cmd('shield', t('admin'), () => go('?p=admin')) : null, cmd('sparkles', t('changelog'), () => go('?p=changelog')), cmd('log-out', t('sign_out'), () => logout())].filter(Boolean)},
+            {label: 'SavPresentations', items: [cmd('settings', t('settings'), () => go('./#/settings')), state.user?.master ? cmd('shield', t('admin'), () => go('?p=admin')) : null, cmd('sparkles', t('changelog'), () => go('?p=changelog')), cmd('log-out', t('sign_out'), () => logout())].filter(Boolean)},
         ]);
         // «On this device»: a section of the home like the others (its side menu and bottom bar stay)
         main.classList.toggle('lview', view === 'local');

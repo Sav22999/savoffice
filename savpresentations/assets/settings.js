@@ -102,10 +102,10 @@ export function settingsScreen(app, q) {
             }, {size: 'sm', appearance: 'outline', variant: 'neutral', icon: 'download'})),
             row(t('delete_account'), t('delete_account_short'), btn(t('delete_account'), deleteAccount, {size: 'sm', variant: 'danger', appearance: 'soft', icon: 'trash-2'})))],
     ];
-    const want = q?.get('s') || 'account';
+    const want = location.hash.match(/^#\/settings\/([a-z]+)/)?.[1] || 'account';
     const tabs = h('sav-tabs.stabs', {placement: mobile() ? null : 'start', active: SECTIONS.some((s) => s[0] === want) ? want : 'account'},
         ...SECTIONS.map(([k, ic, label, body]) => h('sav-tab', {name: k, label, icon: ic}, body())));
-    tabs.addEventListener('sav-tab-show', (e) => history.replaceState(null, '', '?p=settings&s=' + e.detail.name));
+    tabs.addEventListener('sav-tab-show', (e) => history.replaceState(null, '', './#/settings/' + e.detail.name));
 
     app.append(h('header.htop', brand(), h('div.spacer'), userMenu()),
         h('main.smain', h('div.hhead', h('h1', t('settings'))), h('p.muted.ssub', t('settings_t')), tabs), credit());

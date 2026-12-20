@@ -2402,7 +2402,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     label: ['Sections of the home', 'Sezioni della home'], more: ['More sections', 'Altre sezioni'],
     help: ['Which sections are pinned in the side menu (and in the bar at the bottom on phones), and in which order: Recent, Starred, Shared… The others are under «More sections».', 'Quali sezioni sono fissate nel menu laterale (e nella barra in basso sui telefoni), e in che ordine: Recenti, Speciali, Condivisi… Le altre sono in «Altre sezioni».'],
     hint: ['Pin the sections you use and drag them in the order you like; the others stay under «More sections», at the end of the menu. It is kept with your account.', 'Fissa le sezioni che usi e trascinale nell’ordine che preferisci; le altre restano in «Altre sezioni», in fondo al menu. Resta salvato nel tuo account.'],
-    always: ['Always pinned', 'Sempre fissata'], pin: ['Pinned', 'Fissata'], reset: ['Reset', 'Ripristina'], cancel: ['Cancel', 'Annulla'], save: ['Save', 'Salva'], order: ['Sections of the home', 'Sezioni della home'],
+    settings: ['Settings', 'Impostazioni'], always: ['Always pinned', 'Sempre fissata'], pin: ['Pinned', 'Fissata'], reset: ['Reset', 'Ripristina'], cancel: ['Cancel', 'Annulla'], save: ['Save', 'Salva'], order: ['Sections of the home', 'Sezioni della home'],
     open: ['Open', 'Apri'], new_tab: ['Open in a new tab', 'Apri in una nuova scheda'], expand: ['Expand', 'Espandi'], collapse: ['Collapse', 'Comprimi'], pin_it: ['Pin to the menu', 'Fissa nel menu'], unpin_it: ['Move to «More sections»', 'Sposta in «Altre sezioni»'], customise_more: ['Customise the home…', 'Personalizza la home…'],
   };
   const w = (k) => W[k][it() ? 1 : 0];
@@ -2454,13 +2454,31 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     });
     return order.map((x) => { const d = defs.find((y) => y.id === x); return { ...d, on: !!d.keep || (d.off ? k.s.includes(x) : !k.h.includes(x)) }; });
   }
-  // «More sections» only opens its submenu: it is not a place, the app never hears it chosen
-  addEventListener('sav-select', (e) => { if (e.detail?.value === 'so-hm-more') e.stopImmediatePropagation(); }, true);
-  const split = (app, defs) => { pull(); ctx(); const l = layout(app, defs); return { pinned: l.filter((d) => d.on), other: l.filter((d) => !d.on) }; };
+  /*
+   * «Settings» is a section of every app, as in SavChats: not pinned at first, so it waits under «More sections» (and under
+   * «More» of the bar at the bottom) until it is pinned. It opens the settings of the app, #/settings in every app; an app
+   * with a section «settings» of its own keeps it. Its item in the side menu is made here and opened here: the app never
+   * hears it chosen. The apps that make their links from a section build #/settings from it (id, v, to, href).
+   */
+  const SET = 'settings', SET_URL = '#/settings';
+  const withSettings = (defs) => (!Array.isArray(defs) || defs.some((d) => d.id === SET) ? defs
+    : [...defs, { id: SET, v: SET, to: SET_URL, href: SET_URL, icon: 'settings', label: w('settings'), off: true, soSettings: true }]);
+  const openSettings = () => { location.hash = SET_URL; };
+  // «More sections» only opens its submenu: it is not a place, the app never hears it chosen; neither does it hear «Settings»
+  addEventListener('sav-select', (e) => {
+    if (e.detail?.value === 'so-hm-more') { e.stopImmediatePropagation(); return; }
+    if (e.detail?.value !== SET) return;
+    const mine = e.composedPath().some((n) => n?.soSettings) || !!e.target?.querySelector?.('sav-menu-item[value="settings"]')?.soSettings;
+    if (mine) { e.stopImmediatePropagation(); openSettings(); }
+  }, true);
+  const split = (app, defs) => { pull(); ctx(); const l = layout(app, withSettings(defs)); return { pinned: l.filter((d) => d.on), other: l.filter((d) => !d.on) }; };
   /** the side menu: the pinned sections, then «More sections» (folded unless the place on screen is one of them) */
   function menu(app, defs, make, current) {
     ctx();
-    const tag = (d) => { const x = make(d); if (x) x.soHome = { app, defs, id: d.id }; return x; };
+    defs = withSettings(defs);
+    // «Settings» added here: its item is made here too (the app's make knows only its own sections)
+    const own = (d) => { const x = el('sav-menu-item', { value: SET, current: current === SET || null }, el('sav-icon', { slot: 'prefix', name: d.icon }), d.label); x.soSettings = true; return x; };
+    const tag = (d) => { const x = d.soSettings ? own(d) : make(d); if (x) x.soHome = { app, defs, id: d.id }; return x; };
     const { pinned, other } = split(app, defs), out = pinned.map(tag);
     if (other.length) { // nothing left out: no «More sections»
       const sub = el('sav-menu', { slot: 'submenu', label: w('more') }, other.map(tag));
@@ -2513,7 +2531,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
     let n = target;
     while (n && !n.soHome) n = n.parentElement || n.getRootNode?.().host;
     if (!n) return null;
-    const { app, defs, id } = n.soHome, open = [icon(), w('customise_more'), () => dialog(app, defs)];
+    const { app, id } = n.soHome, defs = withSettings(n.soHome.defs), open = [icon(), w('customise_more'), () => dialog(app, defs)];
     // «More sections» itself: open or fold it
     if (!id) return [n.open ? ['so-hm-up', w('collapse'), () => { n.open = false; }] : ['so-hm-down', w('expand'), () => { n.open = true; }], '-', open];
     const l = layout(app, defs), me = l.find((d) => d.id === id);
@@ -2532,6 +2550,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   }
 
   function dialog(app, defs) {
+    defs = withSettings(defs);
     if (!document.getElementById('so-hm-css')) document.head.append(el('style', { id: 'so-hm-css' }, CSS));
     const list = el('sav-sortable', { class: 'so-hm-list', handle: '.so-hm-grip', 'aria-label': w('order') });
     const row = (d) => {
@@ -3058,7 +3077,8 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   /** The bar at the bottom of an app on phones and tablets: up to five places, "More" and an action sheet beyond. */
   function bottomNav({ label = '', items = [], current = null, more = [], max = 5 } = {}) {
     css();
-    const all = items.filter(Boolean), fits = all.length <= max;
+    // «Settings» (SavOffice.home): the settings of the app, whatever link the app made from the section
+    const all = items.filter(Boolean).map((x) => (x.value === 'settings' && !x.run ? { ...x, href: '#/settings' } : x)), fits = all.length <= max;
     const shown = fits ? all : all.slice(0, max - 1), rest = fits ? [] : all.slice(max - 1);
     const nav = make('sav-bottom-nav', { class: 'so-bnav', label: label || null, fixed: true });
     const go = (x) => { if (x.run) x.run(); else if (x.href) location.href = x.href; };

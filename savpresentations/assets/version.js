@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.41';
+export const VERSION = '1.2.42';
 
 export const CHANGES = [
+  {
+    v: '1.2.42', date: '2026-12-20', items: [
+      ['The settings are at #/settings, as in every app of SavOffice (old links to ?p=settings still open them), and «Settings» can be pinned among the sections of the home', 'Le impostazioni sono a #/settings, come in tutte le app di SavOffice (i vecchi link a ?p=settings le aprono ancora), e «Impostazioni» si può fissare tra le sezioni della home'],
+    ],
+  },
   {
     v: '1.2.41', date: '2026-12-20', items: [
       ['Free shapes and icons of a PowerPoint file keep their outline after saving (they no longer turn into rectangles) and grow with the shape when resized; the shapes of SavPresentations come back as themselves from a .ppt', 'Le forme libere e le icone di un file PowerPoint mantengono il loro contorno dopo il salvataggio (non diventano più rettangoli) e crescono con la forma quando la ridimensioni; le forme di SavPresentations tornano tali da un .ppt'],

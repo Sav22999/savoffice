@@ -33,21 +33,27 @@ const take = async (p) => {
     (await import('./files.js')).openFile(f, 0, state.user ? false : 'guest');
 };
 
+/** The settings: #/settings (#/settings/<section>), as in every app of SavOffice. */
+const atSettings = () => /^#\/settings(?:\/|$)/.test(location.hash);
+
 async function route() {
+    // the old address of the settings (?p=settings&s=<section>, from bookmarks and old links): the one of every app
+    const old = new URLSearchParams(location.search);
+    if (old.get('p') === 'settings') history.replaceState(null, '', './#/settings' + (/^[a-z]+$/.test(old.get('s') || '') ? '/' + old.get('s') : ''));
     const q = new URLSearchParams(location.search);
     // signed in after a guest visit: the presentation that was open comes into the account (SavOffice.guest)
     if (state.user?.verified) window.SavOffice?.guest?.claim?.(take);
     if (current?.leave) await current.leave();
     current = null;
     // the search of actions (⌘J / Ctrl+J): the pages of the app; the home and the editor add their own
-    window.SavOffice?.commands(state.user ? [{label: 'SavPresentations', items: [{icon: 'layout-grid', label: t('my_decks'), run: () => go('./')}, {icon: 'settings', label: t('settings'), run: () => go('?p=settings')}, state.user.master ? {icon: 'shield', label: t('admin'), run: () => go('?p=admin')} : null, {icon: 'sparkles', label: t('changelog'), run: () => go('?p=changelog')}].filter(Boolean)}] : []);
+    window.SavOffice?.commands(state.user ? [{label: 'SavPresentations', items: [{icon: 'layout-grid', label: t('my_decks'), run: () => go('./')}, {icon: 'settings', label: t('settings'), run: () => go('./#/settings')}, state.user.master ? {icon: 'shield', label: t('admin'), run: () => go('?p=admin')} : null, {icon: 'sparkles', label: t('changelog'), run: () => go('?p=changelog')}].filter(Boolean)}] : []);
     document.body.className = 'sav-base';
     app.textContent = '';
     document.querySelectorAll('body > sav-dialog').forEach((d) => d.hide?.());
     document.title = 'SavPresentations';
     const u = state.user;
     const need = () => {
-        sessionStorage.setItem('sp-back', location.pathname + location.search);
+        sessionStorage.setItem('sp-back', location.pathname + location.search + location.hash); // #/settings too
     };
     const show = async (mod, fn, ...a) => {
         const m = await mod;
@@ -64,6 +70,10 @@ async function route() {
         return show(import('./share.js'), 'joinScreen', q.get('join'));
     }
     if (q.get('speaker')) return show(import('./speaker.js'), 'speakerScreen', q.get('speaker'));
+    if (atSettings()) {
+        if (!u) { need(); return show(import('./auth.js'), 'authScreen', {}); }
+        return show(import('./settings.js'), 'settingsScreen', q);
+    }
     if (q.get('d')) return show(import('./editor.js'), 'deckScreen', q.get('d'), q);
     // presentations kept only in this browser: no account needed (a guest starts or opens one only for this visit); with an
     // account it is a section of the home (homeScreen, ?p=local)
@@ -76,7 +86,6 @@ async function route() {
         return show(import('./auth.js'), 'authScreen', {mode: q.get('signin')});
     }
     if (!u) return show(import('./auth.js'), 'landing');
-    if (q.get('p') === 'settings') return show(import('./settings.js'), 'settingsScreen', q);
     // the administration is in SavOffice Admin (../admin/settings/): the menu item and old links go there; a presentation
     // to look at, opened from there, is the only page of it left here
     if (q.get('p') === 'admin' && u.master) return location.replace(`../admin/settings/${lang() === 'it' ? '?lang=it' : ''}#/savpresentations`);
@@ -90,7 +99,7 @@ window.SavOffice?.dropOpen?.({
     accept: '.savpre,.pptx,.ppt,.odp',
     when: () => {
         const q = new URLSearchParams(location.search);
-        return state.config && (!state.user || state.user.verified) && !['verify', 'reset', 'join', 'speaker', 'd', 'l', 'g', 'signin'].some((k) => q.get(k)) && (!q.get('p') || q.get('p') === 'local');
+        return state.config && (!state.user || state.user.verified) && !['verify', 'reset', 'join', 'speaker', 'd', 'l', 'g', 'signin'].some((k) => q.get(k)) && (!q.get('p') || q.get('p') === 'local') && !atSettings();
     },
     open: async ([f]) => {
         const q = new URLSearchParams(location.search);
