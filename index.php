@@ -71,8 +71,8 @@ if ($path === '/sitemap.xml') { require __DIR__ . '/site/sitemap.php'; return; }
 if ($path === '/llms.txt' || $path === '/llms-full.txt') { $full = $path === '/llms-full.txt'; require __DIR__ . '/site/llms.php'; return; }
 $app = (string)($_GET['app'] ?? '');
 if ($app !== '' && !isset($apps[$app])) { $known = false; $app = ''; }
-if (!$known) { http_response_code(404); header('X-Robots-Tag: noindex'); }
-$legal = !$known ? 'missing' : (in_array($_GET['page'] ?? '', ['terms', 'privacy'], true) ? $_GET['page'] : ''); // site/legal.php
+if (!$known) { $errCode = 404; require __DIR__ . '/error.php'; return; } // the page of the errors, the same as in the apps
+$legal = in_array($_GET['page'] ?? '', ['terms', 'privacy'], true) ? $_GET['page'] : ''; // site/legal.php
 $status = !$app && ($_GET['page'] ?? '') === 'status'; // /status/ (status/index.php): the service status of the suite (status.php)
 $logos = !$app && !$status && ($_GET['page'] ?? '') === 'logos'; // /logos/ (logos/index.php): the name and logos of the suite and of its apps (logos.php)
 // /help/ (help/index.php): the guide (help.php, help/lib.php); /help/<app>/ and /help/<app>/<slug>/ (.htaccess)
@@ -114,8 +114,8 @@ $statusBar = '<span class="sb" aria-hidden="true"><span>9:41</span><svg viewBox=
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php if ($legal !== ''): ?>
-    <title><?= $h($strings[$legal === 'missing' ? 'nf_title' : $legal . '_title']) ?> — SavOffice</title>
-    <meta name="description" content="<?= $h($strings[$legal === 'missing' ? 'nf_p' : $legal . '_desc']) ?>">
+    <title><?= $h($strings[$legal . '_title']) ?> — SavOffice</title>
+    <meta name="description" content="<?= $h($strings[$legal . '_desc']) ?>">
 <?php elseif ($status): ?>
     <title><?= $L('Stato dei servizi', 'Service status') ?> — SavOffice</title>
     <meta name="description" content="<?= $L("Lo stato in tempo reale di SavOffice: le $n app, i loro database, le email e l’account che condividono, controllati ogni minuto.", "Live status of SavOffice: the $n apps, their databases, their emails and the account they share, checked every minute.") ?>">
@@ -134,7 +134,7 @@ $statusBar = '<span class="sb" aria-hidden="true"><span>9:41</span><svg viewBox=
 <?php endif; ?>
     <meta name="theme-color" content="#f6f5f3" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
-    <meta name="robots" content="<?= ($help && $hQ !== '') || $legal === 'missing' ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' ?>">
+    <meta name="robots" content="<?= $help && $hQ !== '' ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' ?>">
     <link rel="canonical" href="<?= $pageUrl ?>?lang=<?= $lang ?>">
     <link rel="alternate" hreflang="it" href="<?= $pageUrl ?>?lang=it">
     <link rel="alternate" hreflang="en" href="<?= $pageUrl ?>?lang=en">
@@ -148,8 +148,8 @@ $statusBar = '<span class="sb" aria-hidden="true"><span>9:41</span><svg viewBox=
     <meta property="og:locale" content="<?= $it ? 'it_IT' : 'en_GB' ?>">
     <meta property="og:locale:alternate" content="<?= $it ? 'en_GB' : 'it_IT' ?>">
     <meta property="og:site_name" content="SavOffice">
-    <meta property="og:title" content="<?= $legal !== '' ? $h($strings[$legal === 'missing' ? 'nf_title' : $legal . '_title']) . ' · SavOffice' : ($app ? $h($projects[$app]['name']) . ' · SavOffice' : ($status ? $L('Stato dei servizi', 'Service status') . ' · SavOffice' : ($logos ? $L('Nome e loghi', 'Name and logos') . ' · SavOffice' : ($help ? $h($helpTitle) . ' · SavOffice' : 'SavOffice')))) ?>">
-    <meta property="og:description" content="<?= $legal !== '' ? $h($strings[$legal === 'missing' ? 'nf_p' : $legal . '_desc']) : ($help ? $h($helpDesc) : ($app ? $h($projects[$app][$lang][0] . ' ' . ($it ? 'Gratuita e open source, parte di SavOffice.' : 'Free and open source, part of SavOffice.')) : $L('Un ufficio libero, aperto, tuo: ' . $n . ' app gratuite e open source che lavorano insieme.', 'A free, open office of your own: ' . $n . ' free, open-source apps that work together.'))) ?>">
+    <meta property="og:title" content="<?= $legal !== '' ? $h($strings[$legal . '_title']) . ' · SavOffice' : ($app ? $h($projects[$app]['name']) . ' · SavOffice' : ($status ? $L('Stato dei servizi', 'Service status') . ' · SavOffice' : ($logos ? $L('Nome e loghi', 'Name and logos') . ' · SavOffice' : ($help ? $h($helpTitle) . ' · SavOffice' : 'SavOffice')))) ?>">
+    <meta property="og:description" content="<?= $legal !== '' ? $h($strings[$legal . '_desc']) : ($help ? $h($helpDesc) : ($app ? $h($projects[$app][$lang][0] . ' ' . ($it ? 'Gratuita e open source, parte di SavOffice.' : 'Free and open source, part of SavOffice.')) : $L('Un ufficio libero, aperto, tuo: ' . $n . ' app gratuite e open source che lavorano insieme.', 'A free, open office of your own: ' . $n . ' free, open-source apps that work together.'))) ?>">
     <meta property="og:url" content="<?= $pageUrl ?>?lang=<?= $lang ?>">
 <?php $ogPic = $app && is_file(__DIR__ . "/assets/site/og/$app-$lang.png") ? "assets/site/og/$app-$lang.png" : "assets/site/og-$lang.png"; // an app: its own picture (tools/og.sh) ?>
     <meta property="og:image" content="https://www.savoffice.eu/<?= $ogPic ?>?v=<?= @filemtime(__DIR__ . '/' . $ogPic) ?>">
@@ -174,7 +174,7 @@ $appLd = function (string $s) use ($projects, $lang, $site, $person, $files): ar
 };
 $ldOrder = array_values(array_unique(array_merge(['savdocuments', 'savspreadsheets', 'savpresentations', 'savdrive'], array_keys($apps)))); // the three main apps and SavDrive first, as on the page
 $graph = $legal !== ''
-    ? [['@type' => 'WebPage', 'url' => "$pageUrl?lang=$lang", 'name' => $strings[$legal === 'missing' ? 'nf_title' : $legal . '_title'] . ' — SavOffice', 'inLanguage' => $lang]]
+    ? [['@type' => 'WebPage', 'url' => "$pageUrl?lang=$lang", 'name' => $strings[$legal . '_title'] . ' — SavOffice', 'inLanguage' => $lang]]
     : ($help
     ? [['@type' => $hArticle ? 'TechArticle' : 'WebPage', 'url' => "$pageUrl?lang=$lang", 'name' => $helpTitle . ' — SavOffice', 'description' => $helpDesc, 'inLanguage' => $hArticle ? $hArticle['lang'] : $lang]
         + ($hArticle && $hArticle['updated'] ? ['dateModified' => gmdate('c', strtotime($hArticle['updated'] . ' UTC'))] : []),

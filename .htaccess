@@ -1,5 +1,23 @@
 DirectoryIndex index.php index.html
 
+# The errors Apache makes itself (an address that is not there, a folder or a file closed to the browser, a request too
+# large…) show the page of SavOffice, with the app of the folder next to it (error.php); the folders of the apps inherit it
+ErrorDocument 400 /error.php
+ErrorDocument 401 /error.php
+ErrorDocument 403 /error.php
+ErrorDocument 404 /error.php
+ErrorDocument 405 /error.php
+ErrorDocument 408 /error.php
+ErrorDocument 410 /error.php
+ErrorDocument 413 /error.php
+ErrorDocument 414 /error.php
+ErrorDocument 429 /error.php
+ErrorDocument 500 /error.php
+ErrorDocument 501 /error.php
+ErrorDocument 502 /error.php
+ErrorDocument 503 /error.php
+ErrorDocument 504 /error.php
+
 # Nothing to see in hidden files, data, notes and credentials (each app has its own rules too)
 <FilesMatch "^\.|^credentials([-.].*)?\.php$|^maintenance-sample\.json$|\.(sql|sql\.gz|enc|part|log|bak|old|swp|ini|env|md|jks|keystore|properties|gradle|kts)$|~$">
   <IfModule mod_authz_core.c>

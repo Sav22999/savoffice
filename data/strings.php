@@ -24,7 +24,6 @@ return [
         'lang_names' => ['en' => 'inglese', 'it' => 'italiano', 'fr' => 'francese', 'de' => 'tedesco', 'es' => 'spagnolo'],
         'privacy_title' => 'Privacy', 'privacy_desc' => 'Come il sito di SavOffice tratta i dati di chi lo visita.', 'privacy_h1' => 'Privacy del sito',
         'terms_title' => 'Termini d’uso', 'terms_desc' => 'I termini d’uso comuni di SavOffice e delle sue app: chi li fornisce, chi risponde di cosa, come segnalare un contenuto illecito.', 'terms_h1' => 'Termini d’uso di SavOffice',
-        'nf_title' => 'Pagina non trovata', 'nf_h1' => 'Questa pagina non c’è.', 'nf_p' => 'L’indirizzo è sbagliato oppure la pagina ha cambiato posto.',
         // the privacy notice and the common terms of use (site/legal.php): an app with notices of its own adds to these
         'privacy' => [
             ['In due righe', 'Le pagine di presentazione, la guida e lo stato di SavOffice non usano cookie, non hanno statistiche e non caricano nulla da altri siti: caratteri, icone e componenti sono tutti ospitati qui. Le app usano solo il cookie tecnico della sessione, quando accedi.'],
@@ -77,7 +76,6 @@ return [
         'lang_names' => ['en' => 'English', 'it' => 'Italian', 'fr' => 'French', 'de' => 'German', 'es' => 'Spanish'],
         'privacy_title' => 'Privacy', 'privacy_desc' => 'How the site of SavOffice handles the data of its visitors.', 'privacy_h1' => 'Privacy of the site',
         'terms_title' => 'Terms of use', 'terms_desc' => 'The common terms of use of SavOffice and its apps: who provides them, who answers for what, how to report illegal content.', 'terms_h1' => 'Terms of use of SavOffice',
-        'nf_title' => 'Page not found', 'nf_h1' => 'This page is not here.', 'nf_p' => 'The address is wrong, or the page has moved.',
         // the privacy notice and the common terms of use (site/legal.php): an app with notices of its own adds to these
         'privacy' => [
             ['In two lines', 'The presentation pages, the guide and the status of SavOffice use no cookies, have no statistics and load nothing from other sites: fonts, icons and components are all hosted here. The apps use only the technical cookie of the session, when you sign in.'],
