@@ -7,6 +7,8 @@
  *                      done yet, or nothing done for longer than the window)
  *   e.reset()          forget the pace (after a pause, a while in the background, a change of what is done)
  *
+ *   aboutLeft(sec)     a time still to go, rounded up as an estimate should be (the same as the menu bar of SavOffice for Mac,
+ *                      desktop/src/tray.js): to 5 s under a minute, to 10 s under ten minutes, to the minute beyond
  *   duration(sec)      a length of time, short: "45 s", "3 min 20 s", "1 h 05 min", "30 h 00 min"; past 48 hours "3 days 4 h",
  *                      "5 weeks 2 days", "4 months 1 week", "2 years 3 months" (in the language of the page, en or it)
  *
@@ -43,6 +45,11 @@ const UNITS = {
   en: { day: ['day', 'days'], week: ['week', 'weeks'], month: ['month', 'months'], year: ['year', 'years'] },
   it: { day: ['giorno', 'giorni'], week: ['settimana', 'settimane'], month: ['mese', 'mesi'], year: ['anno', 'anni'] },
 };
+/** A time still to go, rounded up: "about 45 s", "about 3 min 20 s", "about 12 min", never under 5 s (see the top). */
+export function aboutLeft(sec) {
+  const s = Math.max(0, Math.round(sec));
+  return s < 60 ? Math.max(5, Math.ceil(s / 5) * 5) : s < 600 ? Math.ceil(s / 10) * 10 : Math.ceil(s / 60) * 60;
+}
 export function duration(sec, lang = globalThis.document?.documentElement?.lang) {
   sec = Math.max(0, Math.round(sec));
   if (sec < 60) return Math.max(1, sec) + ' s';

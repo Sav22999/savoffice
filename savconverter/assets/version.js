@@ -1,7 +1,12 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.19';
+export const VERSION = '1.0.20';
 
 export const CHANGES = [
+  {
+    v: '1.0.20', date: '2026-12-20', items: [
+      ['The time left of the uploads is rounded as in the menu bar of SavOffice for Mac: to 5 s, to 10 s, then to the minute, so it no longer jumps second by second', 'Il tempo rimasto dei caricamenti è arrotondato come nella barra dei menu di SavOffice per Mac: a 5 s, a 10 s, poi al minuto, così non salta più di secondo in secondo'],
+    ],
+  },
   {
     v: '1.0.19', date: '2026-12-20', items: [
       ['The time of the uploads in the same words as the menu bar of SavOffice for Mac: «Going for 3 min · about 2 min left»', 'Il tempo dei caricamenti con le stesse parole della barra dei menu di SavOffice per Mac: «In corso da 3 min · ancora circa 2 min»'],

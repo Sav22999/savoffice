@@ -6,7 +6,7 @@
 import { qr } from './qr.js';
 import { ask, btn, renameDialog, bytes, confirm, copyText, ctxAt, dialog, drop, empty, errText, face, fail, h, icon, iconBtn, item, menuAt, mobile, primary, put, segmented, select, toast } from './ui.js';
 import { getLang, has, t, when } from './i18n.js';
-import { eta, duration } from '../../assets/savoffice/eta.js';
+import { eta, duration, aboutLeft } from '../../assets/savoffice/eta.js';
 import { S, api, apiAgain, readable, fileUrl, heicThumb, lazyImg, sendCover, setExtraRequests, setUploading, thumbFor, thumbUrl, upload, onOtherTab } from './store.js';
 import { videoCover } from '../../assets/savoffice/cover.js';
 import { canDecode, decodeJpeg } from '../../assets/savoffice/decode.js';
@@ -83,7 +83,7 @@ function timing() {
   const { max: total, value: sent } = totals();
   pace.add(sent);
   const left = pace.left(total - sent), parts = [t('up_elapsed', { t: duration((Date.now() - batchStart) / 1000) })];
-  parts.push(left != null ? t('up_left', { t: duration(left) }) : total > sent ? t('up_left_wait') : '');
+  parts.push(left != null ? t('up_left', { t: duration(aboutLeft(left)) }) : total > sent ? t('up_left_wait') : '');
   return parts.filter(Boolean).join(' · ');
 }
 /** SavOffice for Mac, Windows and Linux: the uploads going on, for its icon in the menu bar or tray (nothing on the site). */
@@ -207,7 +207,7 @@ function unzipDraw() {
   if (live.length) {
     zpace.add(got);
     const left = live.some((z) => !z.size) ? null : zpace.left(total - got);
-    time = [t('up_elapsed', { t: duration((Date.now() - unzipAt) / 1000) }), left != null ? t('up_left', { t: duration(left) }) : t('up_left_wait')].join(' · ');
+    time = [t('up_elapsed', { t: duration((Date.now() - unzipAt) / 1000) }), left != null ? t('up_left', { t: duration(aboutLeft(left)) }) : t('up_left_wait')].join(' · ');
   }
   const skipped = unzips.flatMap((z) => z.skipped), more = unzips.reduce((n, z) => n + z.nSkipped, 0);
   zpanel.draw({

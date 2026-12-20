@@ -9,7 +9,7 @@
  * The files opened from the device (installed app, manifest.webmanifest file_handlers) are a navigation like any other.
  */
 importScripts('../assets/savoffice/offline-sw.js');
-const CACHE = 'savconverter-24';
+const CACHE = 'savconverter-25';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', '../assets/sav/sav.css', '../assets/brand/credit.css', '../assets/sav/sav.js', '../assets/savoffice/savoffice.js', '../assets/savoffice/uppanel.js', '../assets/savoffice/uppanel.css', '../assets/savoffice/upask.js', '../assets/savoffice/slots.js', '../assets/savoffice/eta.js', '../assets/savoffice/downloads.js', '../identity/identity.css?v=3', '../identity/identity.js?v=4',
   'render/doc.html', 'render/doc.js', 'render/slides.html', 'render/slides.js',
   'vendor/ffmpeg/index.js', 'vendor/ffmpeg/classes.js', 'vendor/ffmpeg/const.js', 'vendor/ffmpeg/errors.js', 'vendor/ffmpeg/types.js', 'vendor/ffmpeg/utils.js', 'vendor/ffmpeg/worker.js', 'vendor/ffmpeg/ffmpeg-core.js',

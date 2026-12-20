@@ -11,6 +11,7 @@ import { getLang, t } from './i18n.js';
 import { S, api, upload } from './store.js';
 import { brand, credit, langButton, reportDialog, userMenu } from './account.js';
 import { duration, kindOf } from './drive.js';
+import { aboutLeft } from '../../assets/savoffice/eta.js';
 import { down } from './down.js';
 
 export const tempLink = (tok) => new URL(`#/t/${tok}`, location.href.split('#')[0]).href;
@@ -141,7 +142,7 @@ export function tempDialog({ items = null, files: initial = [], onDone } = {}) {
         const r = await upload(f, null, { temp: link.id, signal: abort.signal, onProgress: (b) => {
           const sent = base + b, secs = (Date.now() - t0) / 1000;
           bar.value = sent;
-          line.textContent = `${bytes(sent)} / ${bytes(sum)}` + (secs > 3 && sent ? ' · ' + t('up_left', { t: duration(((sum - sent) / sent) * secs) }) : '');
+          line.textContent = `${bytes(sent)} / ${bytes(sum)}` + (secs > 3 && sent ? ' · ' + t('up_left', { t: duration(aboutLeft(((sum - sent) / sent) * secs)) }) : '');
         } });
         base += f.size;
         if (r.used !== undefined && S.user) { S.user.used = r.used; S.user.quota = r.quota; }

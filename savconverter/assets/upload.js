@@ -13,7 +13,7 @@ import { driveConfig, driveMe, drivePost } from './drive.js';
 import { upPanel } from '../../assets/savoffice/uppanel.js';
 import { askClash } from '../../assets/savoffice/upask.js';
 import { slots } from '../../assets/savoffice/slots.js';
-import { duration, eta } from '../../assets/savoffice/eta.js';
+import { duration, eta, aboutLeft } from '../../assets/savoffice/eta.js';
 
 export const FOLDER = 'SavConverter';
 
@@ -33,7 +33,7 @@ function timing() {
   const { max, value } = totals();
   pace.add(value);
   const left = pace.left(max - value);
-  return [t('up_elapsed', { t: duration((Date.now() - batchStart) / 1000) }), left != null ? t('up_left', { t: duration(left) }) : max > value ? t('up_left_wait') : ''].filter(Boolean).join(' · ');
+  return [t('up_elapsed', { t: duration((Date.now() - batchStart) / 1000) }), left != null ? t('up_left', { t: duration(aboutLeft(left)) }) : max > value ? t('up_left_wait') : ''].filter(Boolean).join(' · ');
 }
 /** SavOffice for Mac, Windows and Linux: the uploads going on, for its icon in the menu bar or tray (nothing on the site). */
 let told = false;

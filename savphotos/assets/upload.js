@@ -15,7 +15,7 @@ import { t } from './i18n.js';
 import { S, api, setExtraRequests, setUploading, toBase64, upload, uploadOne, waitLeft } from './store.js';
 import { slots } from '../../assets/savoffice/slots.js';
 import { canDecode, decodePicture } from '../../assets/savoffice/decode.js';
-import { duration, eta } from '../../assets/savoffice/eta.js';
+import { duration, eta, aboutLeft } from '../../assets/savoffice/eta.js';
 import { upPanel } from '../../assets/savoffice/uppanel.js';
 import { askClash } from '../../assets/savoffice/upask.js';
 
@@ -588,7 +588,7 @@ function timing(j, n) {
   j.pace.add(n.sent);
   const left = j.pace.left(n.size - n.sent), parts = [t('up_elapsed', { t: duration((Date.now() - j.at) / 1000) })];
   // nothing is sent while the files are checked (what is already in the drive): no estimate until the first bytes travel
-  parts.push(left != null ? t('up_left', { t: duration(left) }) : n.size > n.sent ? t('up_left_wait') : '');
+  parts.push(left != null ? t('up_left', { t: duration(aboutLeft(left)) }) : n.size > n.sent ? t('up_left_wait') : '');
   return parts.filter(Boolean).join(' · ');
 }
 setInterval(() => { if (job?.running) draw(); }, 1000);
