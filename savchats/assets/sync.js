@@ -270,7 +270,7 @@ export async function sysMsg(c, o) {
 /** The state of a group sent to its people (and to who was taken out: removed, so they know). */
 export async function sendGroup(c, removed = []) {
   const members = await Promise.all((c.members || []).map(async (id) => ({ id, pub: id === S.me.id ? S.me.pub : pubOf(id, c) })));
-  const obj = { k: 'grp', gid: c.gid, name: c.name, members: members.filter((x) => x.pub), admins: c.admins || [], owner: ownerOf(c) || undefined, mods: c.mods || {},
+  const obj = { k: 'grp', gid: c.gid, name: c.name, members: members.filter((x) => x.pub), admins: [...new Set([ownerOf(c), ...(c.admins || [])].filter(Boolean))], owner: ownerOf(c) || undefined, mods: c.mods || {},
     ...Object.fromEntries(RULE_KEYS.map((k) => [k, c[k] ? 1 : undefined])), at: now() };
   await sendTo(c, obj, { to: [...others(c), ...removed] });
 }
