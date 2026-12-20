@@ -142,7 +142,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 @media (max-width: 360px) { .ltop .brand span, .ltop .brand b { display: none; } }
 
 /* ------------------------------------------------------------------ first page: the small calendars of the fan */
-.kicker { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: var(--sav-color-primary); font-size: .82rem; font-weight: 600; }
+.kicker { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint), var(--sav-color-text)); font-size: .82rem; font-weight: 600; }
 .lp { position: absolute; inset: 0; padding: 9% 8%; display: flex; flex-direction: column; gap: 5%; color: #2b1614; font: 500 11px/1.2 var(--sav-font); }
 .lp-bar { display: flex; align-items: center; gap: 6px; } .lp-bar b { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lp-dot { width: 10px; height: 10px; border-radius: 3px; background: #c93a2f; flex: none; }
 .lp-mnames { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; color: #79595a; font-size: 8px; text-transform: uppercase; }
@@ -329,5 +329,5 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
 .gnote2:empty { display: none; }
 .glist { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .35rem; } .ginv { display: flex; align-items: center; gap: .6rem; } .ginv .pinfo small.gnote { white-space: normal; font-style: italic; }
 .gst { flex: none; display: inline-flex; align-items: center; gap: .25rem; font-size: .8rem; font-weight: 600; color: var(--sav-color-text-muted); }
-.gst.accepted, .gs.accepted { color: #0f8a63; } .gst.tentative, .gs.tentative { color: #b26d05; } .gst.declined, .gs.declined { color: #8a4a52; }
+.gst.accepted, .gs.accepted { color: color-mix(in oklab, var(--sav-color-success) var(--sav-tint), var(--sav-color-text)); } .gst.tentative, .gs.tentative { color: color-mix(in oklab, var(--sav-color-warning) var(--sav-tint), var(--sav-color-text)); } .gst.declined, .gs.declined { color: color-mix(in oklab, var(--sav-color-danger) var(--sav-tint), var(--sav-color-text)); }
 .gwrite { margin-top: .55rem; }

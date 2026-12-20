@@ -323,7 +323,7 @@ function drawSide(nav, side) {
         return x;
     };
     const hashOf = (v) => (v === 'home' ? '#/' : v === 'account' ? '#/account' : v === 'master' ? '#/master' : '#/g/' + v.slice(2));
-    const dot = (g) => h('span.gdot', {slot: 'prefix', style: '--g:' + (g.accent || 'var(--sav-color-primary)'), 'aria-hidden': 'true'}, (g.name || '?')[0].toUpperCase());
+    const dot = (g) => h('span.gdot', {slot: 'prefix', style: '--g:' + (g.accent || '#c2307a'), 'aria-hidden': 'true'}, (g.name || '?')[0].toUpperCase());
     const groups = cache.groups || [];
     const menu = h('sav-menu', {label: t('my_groups'), selectable: true},
         item('home', icon('layout-grid', {slot: 'prefix'}), t('my_groups')),
@@ -604,7 +604,7 @@ async function dashboard() {
     const cardMenu = (g) => () => [...openItems('#/g/' + g.id), '-', ['user-plus', t('share'), async () => shareDialog(await loadGroup(g.id))],
         atLeast(g.role, 'admin') ? ['settings', t('open_settings'), () => go('#/g/' + g.id + '/settings')] : null].filter(Boolean);
     const card = (g) => Object.assign(h('sav-card.gcard', {
-            interactive: true, role: 'link', tabindex: 0, style: '--g:' + (g.accent || 'var(--sav-color-primary)'),
+            interactive: true, role: 'link', tabindex: 0, style: '--g:' + (g.accent || '#c2307a'),
             onclick: () => go('#/g/' + g.id), onkeydown: (ev) => {
                 if (ev.key === 'Enter' && ev.target === ev.currentTarget) go('#/g/' + g.id);
             }

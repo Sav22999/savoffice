@@ -83,7 +83,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 
 
 .umenu { display: flex; align-items: center; gap: .35rem; }
-.kicker { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: var(--sav-color-primary); font-size: .82rem; font-weight: 600; }
+.kicker { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint), var(--sav-color-text)); font-size: .82rem; font-weight: 600; }
 /* ------------------------------------------------------------------ first page: the small pages of the fan (drawn, the same in both themes) */
 .lp { position: absolute; inset: 0; padding: 9% 8%; display: flex; flex-direction: column; gap: 4%; color: #27150b; font: 500 11px/1.2 var(--sav-font); }
 .lp-bar { display: flex; align-items: center; gap: 7px; margin-bottom: 3%; } .lp-bar b { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -275,7 +275,7 @@ sav-avatar.cav { flex: none; color: #fff; }
 .bdnowl small { color: var(--sav-color-text-muted); }
 .bdwish { display: flex; gap: .4rem; flex-wrap: wrap; }
 .bdlater { display: block; margin-top: .35rem; font-size: .9rem; }
-.cdays.today { background: var(--sav-color-success, #1a7f37); color: #fff; font-weight: 700; }
+.cdays.today { background: var(--sav-color-success, #1a7f37); color: var(--sav-color-on-success, #fff); font-weight: 700; }
 .cbtoday { margin-left: .35rem; color: var(--sav-color-success, #1a7f37); vertical-align: -.1em; }
 
 /* the picture of a contact chosen among the faces of SavPhotos */

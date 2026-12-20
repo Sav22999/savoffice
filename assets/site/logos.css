@@ -60,10 +60,12 @@
 .bk .bk-yellow a, .bk .bk-blue a { color: #2a1430; }
 .bk .bk-plum a { color: #f3ecf7; }
 .bk .bk-so-blue { background: #646af9; color: #ececf1; }
-.bk .bk-so-teal { background: #199388; color: #1d1d22; }
+.bk .bk-so-teal { background: #199388; color: #0e0e12; }
 .bk .bk-so-red { background: #de365a; color: #ececf1; }
 .bk .bk-so-blue a, .bk .bk-so-red a { color: #ececf1; }
-.bk .bk-so-teal a { color: #1d1d22; }
+.bk .bk-so-teal a { color: #0e0e12; }
+/* light text on the violet and on the red of the suite: a darker pill behind the caption keeps 4.5:1 */
+.bk :is(.bk-so-blue, .bk-so-red) figcaption { padding: .15em .7em; border-radius: 99px; background: rgb(0 0 0 / .28); }
 .bk .bk-ex.bk-banner { flex-direction: column; gap: .7em; }
 .bk .bk-banner .bk-text { font-weight: 500; }
 .bk .bk-light a { color: #1d4ed8; }

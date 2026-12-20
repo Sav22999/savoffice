@@ -114,7 +114,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 
 
 .umenu { display: flex; align-items: center; gap: .35rem; }
-.kicker { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: var(--sav-color-primary); font-size: .82rem; font-weight: 600; }
+.kicker { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint), var(--sav-color-text)); font-size: .82rem; font-weight: 600; }
 
 .icgrid { display: flex; flex-wrap: wrap; gap: .25rem; }
 .cf { display: grid; } .cbtn { --c: transparent; } .cbtn::part(base) { background: var(--c); min-width: 3rem; } .cpop { display: grid; gap: .6rem; }

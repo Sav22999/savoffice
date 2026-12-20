@@ -122,7 +122,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 @media (max-width: 360px) { .ltop .brand span, .ltop .brand b { display: none; } }
 
 /* ------------------------------------------------------------------ first page: the small calendars of the fan */
-.kicker { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: var(--sav-color-primary); font-size: .82rem; font-weight: 600; }
+.kicker { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint), var(--sav-color-text)); font-size: .82rem; font-weight: 600; }
 /* the version in the footer and the page of the changes (the same in every Sav app) */
 .credit .vlink { font-variant-numeric: tabular-nums; text-decoration: none; padding: .05rem .5rem; border-radius: 99px; border: 1px solid var(--sav-color-border); }
 .credit .vlink:hover { border-color: currentColor; }

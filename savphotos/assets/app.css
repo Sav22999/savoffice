@@ -439,9 +439,9 @@ button.cglobe:focus-visible { outline: 2px solid var(--sav-color-primary); outli
 .rvface img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--thumb); }
 .rvwrap.on .rvface img { opacity: .55; }
 .rvface small { font-size: .72rem; color: var(--muted, #6b7280); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.rvx { position: absolute; top: .55rem; left: .55rem; display: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--sav-color-danger, #b91c1c); color: #fff; align-items: center; justify-content: center; font-size: .9rem; }
+.rvx { position: absolute; top: .55rem; left: .55rem; display: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--sav-color-danger, #b91c1c); color: var(--sav-color-on-danger, #fff); align-items: center; justify-content: center; font-size: .9rem; }
 .rvwrap.on .rvx { display: flex; }
-.rvhand { position: absolute; bottom: 1.9rem; left: .55rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--sav-color-success, #15803d); color: #fff; display: flex; align-items: center; justify-content: center; font-size: .75rem; }
+.rvhand { position: absolute; bottom: 1.9rem; left: .55rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--sav-color-success, #15803d); color: var(--sav-color-on-success, #fff); display: flex; align-items: center; justify-content: center; font-size: .75rem; }
 .rvlook { position: absolute; top: .4rem; right: .4rem; background: color-mix(in srgb, var(--card, #fff) 85%, transparent); border-radius: 50%; }
 .rvmore { display: flex; justify-content: center; padding: .4rem 0; }
 @media (max-width: 600px) { .rvgrid { grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .45rem; } }

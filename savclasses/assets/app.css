@@ -33,7 +33,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; padding: clamp(1.5rem, 6vh, 5rem) 0 5rem; }
 .hero h1 { font-size: clamp(2.3rem, 5vw, 4rem); line-height: 1.02; letter-spacing: -.045em; font-weight: 700; text-wrap: balance; }
 .hero-t > p { margin: 1.2rem 0 1.6rem; font-size: 1.12rem; color: var(--sav-color-text-muted); max-width: 34rem; text-wrap: pretty; } .hero-t small { display: block; margin-top: 1rem; color: var(--sav-color-text-muted); }
-.kicker { text-decoration: none; display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: var(--sav-color-primary); font-size: .82rem; font-weight: 600; }
+.kicker { text-decoration: none; display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint), var(--sav-color-text)); font-size: .82rem; font-weight: 600; }
 .l-stage { position: relative; display: grid; gap: .55rem; padding: 1.2rem; border-radius: 22px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); box-shadow: var(--shadow); }
 .feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem 2.5rem; padding: 2rem 0 3rem; border-top: 1px solid var(--sav-color-border); }
 .feat sav-icon { font-size: 1.5rem; color: var(--sav-color-primary); } .feat h3 { margin: .5rem 0 .2rem; font-size: 1.05rem; } .feat p { color: var(--sav-color-text-muted); }
@@ -120,7 +120,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 @media (max-width: 600px) { .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
 .cf { display: grid; align-content: start; } .cf .flabel { font-size: var(--sav-font-size-sm); font-weight: var(--sav-font-weight-semibold); line-height: 1.3; color: var(--sav-color-text); margin-bottom: .4rem; } /* the label of a sav-input, so «Colour» sits level with «Room» */ .cbtn { width: 2.4rem; } .cbtn::part(base) { background: var(--c); }
 .pic { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; background: color-mix(in oklab, var(--sav-color-primary) 13%, transparent); color: var(--sav-color-primary); }
-.pic.material { background: color-mix(in oklab, #0e7490 13%, transparent); color: #0e7490; } .sav-theme-dark .pic.material { color: #67c6dc; }
+.pic.material { background: color-mix(in oklab, #0e7490 13%, transparent); color: #0c6a84; } .sav-theme-dark .pic.material { color: #67c6dc; } @media (prefers-color-scheme: dark) { .sav-theme-auto .pic.material { color: #67c6dc; } }
 .ptx { display: grid; min-width: 0; gap: .05rem; } .ptx b { overflow-wrap: anywhere; } .ptx small { font-size: .8rem; }
 .pbody { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
 .pmeta { display: flex; flex-wrap: wrap; gap: .2rem .9rem; color: var(--sav-color-text-muted); font-size: .84rem; }
@@ -130,8 +130,8 @@ sav-empty-state .prow { margin-top: .6rem; }
 .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
 .ccard { --sav-card-padding: 0; overflow: hidden; display: flex; flex-direction: column; min-height: 13.5rem; }
 .ccard::part(base) { padding: 0; display: flex; flex-direction: column; height: 100%; }
-.cban { display: grid; gap: .1rem; padding: 1rem 1.1rem 1.1rem; color: #fff; background: linear-gradient(135deg, color-mix(in oklab, var(--c) 82%, #fff), var(--c)); }
-.cban .cn { font-size: 1.2rem; letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cban small { opacity: .9; } .cban .cown { margin-top: .35rem; opacity: .8; }
+.cban { display: grid; gap: .1rem; padding: 1rem 1.1rem 1.1rem; color: #fff; background: linear-gradient(135deg, color-mix(in oklab, var(--c) 88%, #000), color-mix(in oklab, var(--c) 70%, #000)); }
+.cban .cn { font-size: 1.2rem; letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cban small { opacity: .9; } .cban .cown { margin-top: .35rem; opacity: .85; }
 .ccard.arch .cban { filter: grayscale(.7); }
 .cbody { flex: 1; padding: .8rem 1.1rem; } .cnext { margin: 0; padding: 0; list-style: none; display: grid; gap: .35rem; font-size: .9rem; }
 .cnext li { display: grid; } .cnext a { color: inherit; font-weight: 550; text-decoration: none; } .cnext a:hover { text-decoration: underline; } .cnext small { color: var(--sav-color-text-muted); font-size: .78rem; }
@@ -147,7 +147,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .qpic { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; background: color-mix(in oklab, var(--c, var(--sav-color-primary)) 13%, transparent); color: var(--c, var(--sav-color-primary)); }
 .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .6rem; } .pret::part(body) { display: flex; gap: .7rem; align-items: center; padding: .7rem .8rem; } .pret sav-icon { font-size: 1.2rem; color: var(--c, var(--sav-color-primary)); flex: none; } .pret > div { display: grid; min-width: 0; } .pret strong { font-size: .9rem; }
 .pret.on::part(base) { border-color: var(--c); box-shadow: 0 0 0 2px var(--c); }
-.sav-theme-dark .qpic, .sav-theme-dark .pret sav-icon { color: color-mix(in oklab, var(--c) 55%, #fff); }
+.sav-theme-dark .qpic, .sav-theme-dark .pret sav-icon { color: color-mix(in oklab, var(--c) 55%, #fff); } @media (prefers-color-scheme: dark) { .sav-theme-auto .qpic, .sav-theme-auto .pret sav-icon { color: color-mix(in oklab, var(--c) 55%, #fff); } }
 /* the star of a card: shown on hover, always once it is on (as in SavSplits) */
 .ccard .starb { opacity: 0; transition: opacity .15s; } .ccard:hover .starb, .ccard:focus-within .starb, .ccard .starb.on { opacity: 1; }
 sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the yellow of the suite's stars, not the theme's darker indicator (SavMail rule) */
@@ -216,7 +216,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the yellow of
 .gtable thead th a { display: block; color: inherit; font-weight: 600; overflow: hidden; text-overflow: ellipsis; max-width: 10rem; } .gtable thead th small { display: block; color: var(--sav-color-text-muted); font-weight: 400; font-size: .72rem; }
 .gtable .gs { position: sticky; left: 0; z-index: 1; background: var(--sav-color-surface); text-align: start; } .gsn { display: flex; align-items: center; gap: .5rem; } .gtable thead .gs { z-index: 3; background: var(--sav-color-surface-2); }
 .gc a { color: inherit; text-decoration: none; display: block; } .gc.g a { font-weight: 650; } .gc.h a { color: #15803d; } .gc.m a { color: #b91c1c; } .gc small { color: var(--sav-color-text-muted); font-size: .7rem; } .gavg { font-weight: 650; }
-.sav-theme-dark .gc.h a { color: #6ee7a0; } .sav-theme-dark .gc.m a { color: #fca5a5; }
+.sav-theme-dark .gc.h a { color: #6ee7a0; } .sav-theme-dark .gc.m a { color: #fca5a5; } @media (prefers-color-scheme: dark) { .sav-theme-auto .gc.h a { color: #6ee7a0; } .sav-theme-auto .gc.m a { color: #fca5a5; } }
 
 /* ------------------------------------------------------------------ an assignment */
 .wgrid { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.6rem; align-items: start; } .wgrid.teach { grid-template-columns: minmax(0, 1fr) 26rem; }
@@ -236,7 +236,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the yellow of
 .tcls { display: inline-flex; align-items: center; gap: .3rem; } .tcls::before { content: ""; width: .55rem; height: .55rem; border-radius: 3px; background: var(--c); }
 
 /* ------------------------------------------------------------------ the first page: a class drawn */
-.l-banner { display: grid; padding: 1.1rem 1.2rem; border-radius: 14px; color: #fff; background: linear-gradient(135deg, #4a9e6a, #2f7a4c); } .l-banner b { font-size: 1.3rem; } .l-banner small { opacity: .9; }
+.l-banner { display: grid; padding: 1.1rem 1.2rem; border-radius: 14px; color: #fff; background: linear-gradient(135deg, #2b6f45, #1f5536); } .l-banner b { font-size: 1.3rem; } .l-banner small { opacity: .9; }
 .l-row { display: flex; align-items: center; gap: .8rem; padding: .7rem .4rem; border-bottom: 1px solid var(--sav-color-border); animation: lin .5s both; } .l-row:last-child { border-bottom: 0; }
 .l-row:nth-child(3) { animation-delay: .1s; } .l-row:nth-child(4) { animation-delay: .2s; } .l-row:nth-child(5) { animation-delay: .3s; }
 .l-ic { width: 2.3rem; height: 2.3rem; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklab, var(--sav-color-primary) 13%, transparent); color: var(--sav-color-primary); flex: none; }
@@ -288,7 +288,7 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; } /* the yellow of
 .xbody { flex: 1; overflow: auto; padding: 0 1rem 1.6rem; scrollbar-width: thin; }
 .outl { flex: 1; overflow: auto; padding: 0 .5rem 1rem; scrollbar-width: thin; min-width: 16rem; }
 .oic { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-size: .9rem; background: color-mix(in oklab, var(--sav-color-primary) 12%, transparent); color: var(--sav-color-primary); }
-.oic.material { background: color-mix(in oklab, #0e7490 12%, transparent); color: #0e7490; } .sav-theme-dark .oic.material { color: #67c6dc; }
+.oic.material { background: color-mix(in oklab, #0e7490 12%, transparent); color: #0c6a84; } .sav-theme-dark .oic.material { color: #67c6dc; } @media (prefers-color-scheme: dark) { .sav-theme-auto .oic.material { color: #67c6dc; } }
 .otx { flex: 1; display: grid; min-width: 0; line-height: 1.25; } .otx span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .otx small { color: var(--sav-color-text-muted); font-size: .74rem; font-weight: 400; }
 .odone { color: var(--sav-color-success, #2e7d4f); flex: none; } .omenu sav-menu-item::part(label) { min-width: 0; } .oitem .oic { margin-inline-end: .1rem; } /* the classwork as the side menu of the homes */ .oempty { padding: 0 1rem; margin: 0; }
 .lscrim { display: none; } /* phones: the page behind the panel on the left, a tap closes it */

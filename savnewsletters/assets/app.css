@@ -1363,7 +1363,7 @@ body { font: 400 15px/1.5 var(--sav-font); -webkit-tap-highlight-color: transpar
 .wait { min-height: 40dvh; }
 
 /* the side menu: groups with their initial on their colour */
-.gdot { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 7px; flex: none; background: var(--g, var(--sav-color-primary)); color: #fff; font-size: .72rem; font-weight: 700; }
+.gdot { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 7px; flex: none; background: var(--g, #c2307a); color: #fff; font-size: .72rem; font-weight: 700; }
 .gdot.big { width: 3rem; height: 3rem; border-radius: 14px; font-size: 1.3rem; }
 .hside sav-menu-item { min-width: 0; }
 

@@ -505,24 +505,24 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
 .sos-month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .sos-month b { font-size: 10px; text-align: center; color: var(--sav-color-text-muted, #888); font-weight: 650; }
 .sos-day { position: relative; min-height: 46px; padding: 4px; border-radius: 8px; background: var(--sav-color-surface-2, rgba(127,127,127,.07)); font-size: 10px; color: var(--sav-color-text-muted, #888); display: flex; flex-direction: column; gap: 3px; }
-.sos-day.today > span { align-self: flex-start; padding: 1px 5px; border-radius: 99px; background: var(--k); color: #fff; font-weight: 700; }
+.sos-day.today > span { align-self: flex-start; padding: 1px 5px; border-radius: 99px; background: var(--k); color: var(--sav-color-on-primary, #fff); font-weight: 700; }
 .sos-ev { height: 7px; border-radius: 4px; background: var(--e, var(--k)); }
 .sos-toast { justify-self: end; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--sav-color-text, #222); color: var(--sav-color-surface, #fff); font-size: 12px; font-weight: 600; }
 .sos-toast img { width: 18px; height: 18px; }
 /* tasks */
 .sos-task { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; background: var(--sav-color-surface-2, rgba(127,127,127,.06)); }
 .sos-ck { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2px solid var(--sav-color-border-strong, #aaa); display: grid; place-items: center; transition: background .3s, border-color .3s; }
-.sos-ck svg { width: 11px; height: 11px; opacity: 0; transition: opacity .2s; color: #fff; }
+.sos-ck svg { width: 11px; height: 11px; opacity: 0; transition: opacity .2s; color: var(--sav-color-on-primary, #fff); }
 .sos-task.done .sos-ck { background: var(--k); border-color: var(--k); } .sos-task.done .sos-ck svg { opacity: 1; }
 .sos-task > span:not(.sos-ck) { flex: 1; transition: color .3s; } .sos-task.done > span:not(.sos-ck) { color: var(--sav-color-text-muted, #999); text-decoration: line-through; }
-.sos-task small { font-size: 11px; color: var(--sav-color-text-muted, #888); } .sos-task small.late { color: #c2410c; font-weight: 650; }
+.sos-task small { font-size: 11px; color: var(--sav-color-text-muted, #888); } .sos-task small.late { color: color-mix(in oklab, var(--sav-color-danger, #c2410c) var(--sav-tint, 100%), var(--sav-color-text, #000)); font-weight: 650; }
 /* poll */
 .sos-poll { display: grid; grid-template-columns: 74px repeat(4, 1fr); gap: 5px; align-items: center; text-align: center; }
 .sos-poll .hd { font-size: 11px; font-weight: 700; padding: 6px 0; border-radius: 8px; transition: background .3s, color .3s; } .sos-poll .hd small { display: block; font-weight: 500; color: var(--sav-color-text-muted, #888); }
 .sos-poll .who { display: flex; align-items: center; gap: 6px; --size: 24px; text-align: left; font-size: 12px; font-weight: 600; }
 .sos-vote { height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--sav-color-surface-2, rgba(127,127,127,.07)); font-weight: 800; }
-.sos-vote.y { background: color-mix(in oklab, #16a34a 18%, transparent); color: #15803d; } .sos-vote.n { color: var(--sav-color-text-muted, #aaa); }
-.sos-poll .best { background: var(--k); color: #fff; } .sos-poll .best small { color: rgb(255 255 255 / .8); }
+.sos-vote.y { background: color-mix(in oklab, var(--sav-color-success, #16a34a) 18%, transparent); color: color-mix(in oklab, var(--sav-color-success, #15803d) var(--sav-tint, 100%), var(--sav-color-text, #000)); } .sos-vote.n { color: var(--sav-color-text-muted, #aaa); }
+.sos-poll .best { background: var(--k); color: var(--sav-color-on-primary, #fff); } .sos-poll .best small { color: color-mix(in srgb, var(--sav-color-on-primary, #fff) 85%, transparent); }
 /* balances */
 .sos-exp { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--sav-color-surface-2, rgba(127,127,127,.06)); }
 .sos-exp span { flex: 1; } .sos-exp b { font-variant-numeric: tabular-nums; }
@@ -533,7 +533,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
 .sos-win.settled .sos-bal .bar i { width: 0; }
 .sos-bal em { font-style: normal; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 .sos-pay { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; border: 1.5px dashed var(--k); font-weight: 650; }
-.sos-pay svg { width: 16px; height: 16px; color: var(--k); } .sos-pay span { margin-left: auto; color: #15803d; }
+.sos-pay svg { width: 16px; height: 16px; color: var(--k); } .sos-pay span { margin-left: auto; color: color-mix(in oklab, var(--sav-color-success, #15803d) var(--sav-tint, 100%), var(--sav-color-text, #000)); }
 /* mail */
 .sos-mail { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; }
 .sos-mail.unread { background: color-mix(in oklab, var(--k) 8%, transparent); } .sos-mail.unread b::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--k); vertical-align: 1px; }
@@ -545,7 +545,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
 .sos-card.a { left: 0; } .sos-card.b { left: 38%; }
 .sos-win.merged .sos-card.a, .sos-win.merged .sos-card.b { left: 19%; opacity: 0; transform: scale(.9); }
 .sos-card.m { left: 19%; opacity: 0; transform: scale(.9); } .sos-win.merged .sos-card.m { opacity: 1; transform: none; }
-.sos-card.m .ok { justify-self: start; margin-top: 4px; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: color-mix(in oklab, #16a34a 16%, transparent); color: #15803d; }
+.sos-card.m .ok { justify-self: start; margin-top: 4px; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: color-mix(in oklab, var(--sav-color-success, #16a34a) 16%, transparent); color: color-mix(in oklab, var(--sav-color-success, #15803d) var(--sav-tint, 100%), var(--sav-color-text, #000)); }
 @media (prefers-reduced-motion: reduce) { .sos .st, .sos-card, .sos-bal .bar i { transition: none !important; } }`;
   const CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
   const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';

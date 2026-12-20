@@ -220,6 +220,8 @@ $graph = $legal !== ''
         @font-face { font-family: Inter; src: url('/assets/fonts/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212, U+2215; }
         @font-face { font-family: Inter; src: url('/assets/fonts/inter-latin-ext-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; unicode-range: U+0100-024F, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF, U+2C60-2C7F, U+A720-A7FF; }
         :root { color-scheme: light dark; --bg: light-dark(#f6f5f3, #121214); --bg2: light-dark(#efedea, #18181b); --card: light-dark(#fff, #1c1c20); --text: light-dark(#1d1d22, #ececf1); --muted: light-dark(#5e5e68, #a2a2ad); --line: light-dark(#e4e2de, #2c2c33); --sun: #ffd166; --violet: #646af9; --green: #199388; --pink: #de365a; --r: 22px; }
+        /* the colour of an app as text (--c is set on the element): 4.5:1 on the page and on the soft fills of the colour, in both themes */
+        [style*="--c:"] { --ci: light-dark(color-mix(in oklab, var(--c) 86%, #000), color-mix(in oklab, var(--c) 52%, #fff)); }
         * { box-sizing: border-box; }
         html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
@@ -314,13 +316,13 @@ $graph = $legal !== ''
         .app .name { display: flex; align-items: center; gap: .8rem; margin-bottom: .9rem; }
         .app .name img { width: 52px; height: 52px; }
         .app .name h4 { margin: 0; font-size: 1.45rem; letter-spacing: -.03em; line-height: 1.1; }
-        .app .name small { display: block; color: var(--c); font-weight: 700; font-size: .92rem; letter-spacing: -.01em; filter: brightness(1.1); }
+        .app .name small { display: block; color: var(--ci); font-weight: 700; font-size: .92rem; letter-spacing: -.01em; }
         .app .desc { margin: 0 0 1rem; color: var(--muted); }
         .app ul.feat { list-style: none; padding: 0; margin: 0 0 1.1rem; display: grid; gap: .45rem; }
         .app ul.feat li { position: relative; padding-left: 1.6rem; font-size: .95rem; }
         .app ul.feat li::before { content: ""; position: absolute; left: 0; top: .42em; width: .95rem; height: .95rem; border-radius: 5px; background: color-mix(in oklab, var(--c) 18%, transparent); box-shadow: inset 0 0 0 2px var(--c); }
         .app .edge { display: flex; gap: .7rem; padding: .9rem 1rem; border-radius: 16px; background: color-mix(in oklab, var(--c) 9%, var(--card)); border: 1px solid color-mix(in oklab, var(--c) 22%, transparent); font-size: .95rem; margin-bottom: 1.2rem; }
-        .app .edge b { color: var(--c); filter: brightness(1.05); white-space: nowrap; }
+        .app .edge b { color: var(--ci); white-space: nowrap; }
         .app .acts { display: flex; flex-wrap: wrap; gap: .6rem; }
         .app .acts .btn { padding: .65rem 1.05rem; border-radius: 12px; font-size: .95rem; }
         .app .acts .btn.main { background: var(--c); color: #fff; }
@@ -410,7 +412,7 @@ $graph = $legal !== ''
         .name.big { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
         .name.big img { width: 72px; height: 72px; }
         .name.big h1 { font-size: clamp(2.2rem, 5vw, 3.3rem); margin: 0; line-height: 1; }
-        .name.big small { display: block; color: var(--c); font-weight: 700; font-size: 1.05rem; margin-top: .3rem; filter: brightness(1.1); }
+        .name.big small { display: block; color: var(--ci); font-weight: 700; font-size: 1.05rem; margin-top: .3rem; }
         .detail .lead { max-width: none; font-size: 1.08rem; }
         .btn.app-c { background: var(--c); color: #fff; } .btn.app-c:hover { transform: translateY(-2px); box-shadow: 0 12px 28px color-mix(in oklab, var(--c) 35%, transparent); }
 
@@ -422,7 +424,7 @@ $graph = $legal !== ''
         .detail ul.feat li { position: relative; padding-left: 1.8rem; font-size: 1.02rem; }
         .detail ul.feat li::before { content: ""; position: absolute; left: 0; top: .38em; width: 1.05rem; height: 1.05rem; border-radius: 5px; background: color-mix(in oklab, var(--c) 18%, transparent); box-shadow: inset 0 0 0 2px var(--c); }
         .detail .edge { display: flex; gap: .7rem; padding: 1rem 1.1rem; border-radius: 16px; background: color-mix(in oklab, var(--c) 9%, var(--card)); border: 1px solid color-mix(in oklab, var(--c) 22%, transparent); margin: 0; }
-        .detail .edge b { color: var(--c); white-space: nowrap; filter: brightness(1.05); }
+        .detail .edge b { color: var(--ci); white-space: nowrap; }
         .gallery h3 { font-size: .85rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 1.4rem 0 .6rem; }
         .gallery ul { list-style: none; margin: 0 -.3rem; padding: .3rem .3rem .8rem; display: grid; grid-auto-flow: column; gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
         .gallery li { scroll-snap-align: start; }
@@ -435,7 +437,7 @@ $graph = $legal !== ''
         /* "What you can do": the features that set the app apart, by name */
         .detail .feat.sig { gap: 1rem; margin-bottom: 1.3rem; }
         .detail .feat.sig li { display: grid; gap: .15rem; }
-        .detail .feat.sig li b { color: var(--c); filter: brightness(1.06); font-size: 1.04rem; letter-spacing: -.01em; }
+        .detail .feat.sig li b { color: var(--ci); font-size: 1.04rem; letter-spacing: -.01em; }
         .detail .feat.sig li span { color: var(--muted); font-size: .97rem; line-height: 1.5; }
         .detail .seeall { margin: 1.2rem 0 0; } .detail .seeall sav-button { --sav-color-primary: var(--c); }
         /* "Works with": one row per app, opening to the features the two share */
@@ -443,7 +445,7 @@ $graph = $legal !== ''
         .flows-acc .wf-ic { display: flex; } .flows-acc .wf-ic img { width: 30px; height: 30px; }
         .flows-acc [slot="summary"] b { font-weight: 700; } .flows-acc .wf-tag { color: var(--muted); font-weight: 400; }
         .flows-acc ul.feat { margin: .35rem 0 0; } /* the shared features, tucked under the row */
-        .flows-acc .wf-open { display: inline-block; margin-top: .8rem; color: var(--c); filter: brightness(1.05); font-weight: 650; font-size: .92rem; text-decoration: none; }
+        .flows-acc .wf-open { display: inline-block; margin-top: .8rem; color: var(--ci); font-weight: 650; font-size: .92rem; text-decoration: none; }
         .flows-acc .wf-open:hover { text-decoration: underline; }
         @media (max-width: 560px) { .flows-acc .wf-tag { display: none; } } /* on a phone the tagline waits inside the row */
         /* the foot of the page: every feature, grouped */
@@ -452,7 +454,7 @@ $graph = $legal !== ''
         .allfeat-sub { color: var(--muted); margin: 0 0 1.3rem; }
         .allfeat-acc { max-width: 62rem; --sav-color-primary: var(--c); }
         .allfeat-acc [slot="summary"] { font-weight: 700; }
-        .allfeat-acc .count { margin-left: .55rem; padding: .05rem .5rem; border-radius: 99px; background: color-mix(in oklab, var(--c) 14%, transparent); color: var(--c); filter: brightness(1.05); font-size: .78rem; font-weight: 700; vertical-align: 1px; }
+        .allfeat-acc .count { margin-left: .55rem; padding: .05rem .5rem; border-radius: 99px; background: color-mix(in oklab, var(--c) 14%, transparent); color: var(--ci); font-size: .78rem; font-weight: 700; vertical-align: 1px; }
         .allfeat-acc ul.feat { margin: 0; }
         .facts { position: sticky; top: 5rem; padding: 1.4rem; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); }
         .facts h2 { font-size: 1.15rem !important; margin: 0 0 .8rem !important; }
@@ -493,7 +495,7 @@ $graph = $legal !== ''
         .big-name img { flex: none; width: 56px; height: 56px; }
         .big-name > span { display: grid; gap: .1rem; min-width: 0; }
         .big-name b { font-size: 1.45rem; letter-spacing: -.03em; line-height: 1.1; }
-        .big-name small { color: light-dark(var(--c), color-mix(in oklab, var(--c) 45%, #fff)); font-weight: 650; font-size: .95rem; line-height: 1.3; }
+        .big-name small { color: var(--ci); font-weight: 650; font-size: .95rem; line-height: 1.3; }
         .big-edge { margin: 0 0 1rem; color: var(--muted); font-size: .96rem; line-height: 1.55; }
         .card-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
         .more-h { margin: clamp(2.6rem, 6vw, 4rem) 0 1.4rem; }
@@ -533,7 +535,7 @@ $graph = $legal !== ''
         .drive-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); }
         .drive-text { padding: clamp(1.3rem, 3vw, 2.2rem) clamp(1.3rem, 3vw, 2.2rem) 1.2rem; align-self: center; }
         .drive-foot { padding: 1.2rem clamp(1.3rem, 3vw, 2.2rem) clamp(1.3rem, 3vw, 2.2rem); }
-        .drive-text .kicker { color: light-dark(var(--c), color-mix(in oklab, var(--c) 45%, #fff)); }
+        .drive-text .kicker { color: var(--ci); }
         .drive-text h3 { font-size: clamp(1.45rem, 2.6vw, 2rem); line-height: 1.12; letter-spacing: -.035em; margin: .2rem 0 .7rem; }
         .drive-text > p { margin: 0; color: var(--muted); font-size: 1.02rem; line-height: 1.55; max-width: 38rem; }
         .drive .big-name { margin: .2rem 0 1rem; }
@@ -602,7 +604,7 @@ $graph = $legal !== ''
         .sth { font-size: clamp(1.3rem, 2.4vw, 1.7rem) !important; letter-spacing: -.03em; margin: 0 0 .2rem !important; }
         .sts { color: var(--muted); margin: 0 0 1rem; } .sts.small { font-size: .88rem; margin-top: 1rem; }
         .dot { flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--st); box-shadow: 0 0 0 3px color-mix(in oklab, var(--st) 20%, transparent); }
-        .stl { flex: none; font-size: .78rem; font-weight: 700; padding: .2rem .6rem; border-radius: 99px; color: color-mix(in oklab, var(--st) 80%, var(--text)); background: color-mix(in oklab, var(--st) 13%, transparent); white-space: nowrap; }
+        .stl { flex: none; font-size: .78rem; font-weight: 700; padding: .2rem .6rem; border-radius: 99px; color: color-mix(in oklab, var(--st) 62%, var(--text)); background: color-mix(in oklab, var(--st) 13%, transparent); white-space: nowrap; }
         .stchk { display: flex; align-items: center; gap: .75rem; min-width: 0; }
         .stchk .stn { flex: 1; min-width: 0; font-size: .93rem; }
         .stchk .std { color: var(--muted); font-size: .8rem; text-align: right; font-variant-numeric: tabular-nums; }
@@ -635,7 +637,7 @@ $graph = $legal !== ''
         .stapp li .std { order: 5; flex-basis: 100%; text-align: left; padding-left: 1.4rem; margin-top: -.15rem; }
         .stapp li .std:empty { display: none; }
         .stgo { display: flex; gap: 1rem; margin: 0; padding: .7rem 1.05rem .95rem; font-size: .86rem; font-weight: 650; }
-        .stgo a { color: var(--c); filter: brightness(1.05); text-decoration: none; } .stgo a:hover { text-decoration: underline; }
+        .stgo a { color: var(--ci); text-decoration: none; } .stgo a:hover { text-decoration: underline; }
         .stgo a + a { color: var(--muted); filter: none; }
         .stnone { padding: 2rem; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 20px; }
         .stapi { margin-top: clamp(2.5rem, 5vw, 3.5rem); padding: clamp(1.3rem, 3vw, 1.9rem); border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line); }

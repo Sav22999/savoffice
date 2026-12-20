@@ -83,7 +83,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
   .landing > .credit, .authp > .credit { padding-left: 1rem; padding-right: 1rem; }
 }
 @media (max-width: 360px) { .ltop .brand span, .ltop .brand b { display: none; } }
-.kicker { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: var(--sav-color-primary); font-size: .82rem; font-weight: 600; }
+.kicker { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: 1rem; padding: .25rem .7rem; border-radius: 999px; background: color-mix(in oklab, var(--sav-color-primary) 11%, transparent); color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint), var(--sav-color-text)); font-size: .82rem; font-weight: 600; }
 /* the version in the footer and the page of the changes (the same in every Sav app) */
 .credit .vlink { font-variant-numeric: tabular-nums; text-decoration: none; padding: .05rem .5rem; border-radius: 99px; border: 1px solid var(--sav-color-border); }
 .credit .vlink:hover { border-color: currentColor; }
@@ -128,7 +128,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .hmain { min-width: 0; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); }
 .hside { min-width: 0; } .hside sav-menu-item { min-width: 0; } .mlab { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hside sav-menu-item[current] { font-weight: 650; }
-.gdot { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 7px; flex: none; background: var(--g, var(--sav-color-primary)); color: #fff; font-size: .72rem; font-weight: 700; }
+.gdot { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 7px; flex: none; background: var(--g, #27449c); color: #fff; font-size: .72rem; font-weight: 700; }
 .gdot.small { width: .62rem; height: .62rem; border-radius: 50%; font-size: 0; } .gdot.big { width: 3rem; height: 3rem; border-radius: 14px; font-size: 1.3rem; }
 .alabel { display: flex; align-items: center; gap: .45rem; text-transform: none; letter-spacing: 0; overflow: hidden; } .alabel span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aerr { color: var(--sav-color-danger, #b3261e); }
