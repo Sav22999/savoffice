@@ -12,7 +12,7 @@ import { bottomBar, sections } from './shell.js';
 import { AUTO, isOpen, lock, unlock, vaults } from './vault.js';
 import { DEFAULTS, fmtId, pref, setPrefs } from './data.js';
 import { nameIn, shareSwitch } from './contacts.js';
-import { COLORS, WALLS, fmtTime, inkOn, richText, ticks, ticksLegend, presenceLegend, lockedPane } from './chats.js';
+import { COLORS, WALLS, fmtTime, fmtStamp, inkOn, richText, ticks, ticksLegend, presenceLegend, lockedPane } from './chats.js';
 import { fingerprint } from './crypto.js';
 
 export async function settingsScreen(root, want = '') {
@@ -63,7 +63,7 @@ export async function settingsScreen(root, want = '') {
       const sample = (mine, text, st, ago, o = {}) => {
         const m = { me: mine, at: at + ago * 60000, st: 'sent', to: ['X'], dl: st >= 1 ? { X: 1 } : {}, rd: st >= 2 ? { X: 1 } : {} };
         if (st === -1) m.st = 'sending';
-        const meta = h('span.bmeta', o.edited ? h('i', t('edited')) : null, pref('showTime') ? h('time', fmtTime(m.at)) : null, mine ? ticks(m) : null);
+        const meta = h('span.bmeta', o.edited ? h('i', t('edited')) : null, pref('showTime') ? h('time', fmtStamp(m.at)) : null, mine ? ticks(m) : null);
         return h('div.msg', { class: mine ? 'me' : 'them', 'data-pv': mine ? 'me' : o.big ? 'big' : 'them' }, !mine && pref('avatars') && o.group ? face('Anna', hue('ANNA2345'), 30) : null,
           h('div.bcol', h('div.bub', !mine && pref('names') && o.group ? h('div.bname', { style: `--h:${hue('ANNA2345')}` }, 'Anna') : null, h('div.btext' + (o.big && pref('bigEmoji') ? '.bigemoji' : ''), richText(text)), meta)));
       };
@@ -95,6 +95,7 @@ export async function settingsScreen(root, want = '') {
         sw('showTime', t('show_time'), t('show_time_t')),
         pick('clock', t('clock'), t('clock_t'), [['auto', t('clock_auto')], ['24', t('clock_24')], ['12', t('clock_12')]]),
         sw('seconds', t('seconds'), t('seconds_t')),
+        sw('showDate', t('show_date'), t('show_date_t')),
         sw('dateSep', t('date_sep'), t('date_sep_t')),
         h('div.osub', t('bubbles')),
         row(t('bubble_color'), t('bubble_color_t'), h('div.swatches', COLORS.map((c) => swatch('bubble', c, c || t('as_theme'))))),
@@ -107,10 +108,10 @@ export async function settingsScreen(root, want = '') {
         sw('names', t('show_names'), t('show_names_t')),
         sw('avatars', t('show_avatars'), t('show_avatars_t')),
         h('div.osub', t('content')),
-        pick('emoji', t('emoji_font'), t('emoji_font_t'), [['savemojis', 'SavEmojis Color'], ['system', t('emoji_system')], ['twemoji', 'Twemoji'], ['noto', 'Noto Color Emoji']]),
+        pick('emoji', t('emoji_font'), t('emoji_font_t'), [['twemoji', 'Twemoji'], ['savemojis', 'SavEmojis Color'], ['noto', 'Noto Color Emoji'], ['system', t('emoji_system')]]),
         sw('bigEmoji', t('big_emoji'), t('big_emoji_t')),
         sw('linkify', t('linkify'), t('linkify_t')),
-        row(t('reset_look'), t('reset_look_t'), small(t('reset'), { icon: 'rotate-ccw', onclick: async () => { const keys = ['tickSent', 'tickDelivered', 'tickRead', 'showTime', 'clock', 'seconds', 'dateSep', 'names', 'avatars', 'emoji', 'bigEmoji', 'bubble', 'theirs', 'shape', 'size', 'density', 'wall', 'linkify']; await setPrefs(Object.fromEntries(keys.map((k) => [k, DEFAULTS[k]]))); saved(); go('#/settings/messages'); } })))));
+        row(t('reset_look'), t('reset_look_t'), small(t('reset'), { icon: 'rotate-ccw', onclick: async () => { const keys = ['tickSent', 'tickDelivered', 'tickRead', 'showTime', 'clock', 'seconds', 'showDate', 'dateSep', 'names', 'avatars', 'emoji', 'bigEmoji', 'bubble', 'theirs', 'shape', 'size', 'density', 'wall', 'linkify']; await setPrefs(Object.fromEntries(keys.map((k) => [k, DEFAULTS[k]]))); saved(); go('#/settings/messages'); } })))));
   };
 
   // ---------------------------------------------------------------- chats: writing, files, the list

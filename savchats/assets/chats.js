@@ -33,6 +33,12 @@ export const WALLS = ['none', 'dots', 'grid', 'waves', 'paper', 'stars'];
 
 const hour12 = () => (pref('clock') === '12' ? true : pref('clock') === '24' ? false : undefined);
 export const fmtTime = (ms) => new Date(ms).toLocaleTimeString(getLang() === 'it' ? 'it-IT' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: pref('seconds') ? '2-digit' : undefined, hour12: hour12() });
+/** The time of a message in its bubble; with Settings › Messages › Always show the date, its day too (the year when not this one). */
+export const fmtStamp = (ms) => {
+  if (!pref('showDate')) return fmtTime(ms);
+  const d = new Date(ms), L = getLang() === 'it' ? 'it-IT' : 'en-GB';
+  return d.toLocaleDateString(L, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) + ', ' + fmtTime(ms);
+};
 export function fmtDay(ms) {
   const d = new Date(ms), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1);
   if (d.toDateString() === n.toDateString()) return t('today');
@@ -787,7 +793,7 @@ async function convView(pane, c, o = {}) {
         b.append(h('div.btext' + (big ? '.bigemoji' : ''), richText(m.text)));
       }
     }
-    const meta = h('span.bmeta', m.edited && !m.del ? (m.hist?.length ? h('button.bedited', { type: 'button', title: t('versions'), onclick: (e) => { e.stopPropagation(); versions(m); } }, t('edited')) : h('i', t('edited'))) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtTime(m.at)) : null, mine && !m.del ? spoilSeen(m, c) : null, mine && !m.del ? tickButton(m, c) : null);
+    const meta = h('span.bmeta', m.edited && !m.del ? (m.hist?.length ? h('button.bedited', { type: 'button', title: t('versions'), onclick: (e) => { e.stopPropagation(); versions(m); } }, t('edited')) : h('i', t('edited'))) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtStamp(m.at)) : null, mine && !m.del ? spoilSeen(m, c) : null, mine && !m.del ? tickButton(m, c) : null);
     b.append(meta);
     if (m.st === 'failed') b.append(h('div.bfail', btn(t('send_again'), { size: 'sm', appearance: 'outline', icon: 'refresh-cw', onclick: async () => { m.st = 'sending'; drawMsgs(); await deliver(c, m); } })));
     const re = Object.entries(m.re || {});

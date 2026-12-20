@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.12.1';
+export const VERSION = '1.13.0';
 
 export const CHANGES = [
+  {
+    v: '1.13.0', date: '2026-12-20', items: [
+      ['Settings › Messages › Always show the date: each message shows its day next to its time, today’s too (off at first)', 'Impostazioni › Messaggi › Mostra sempre la data: ogni messaggio mostra il giorno accanto all’ora, anche quelli di oggi (spento all’inizio)'],
+      ['The reactions under the messages are bigger', 'Le reazioni sotto i messaggi sono più grandi'],
+      ['Emojis: Twemoji is the first choice (who chose another font keeps it)', 'Emoji: Twemoji è la scelta iniziale (chi ha scelto un altro font lo tiene)'],
+    ],
+  },
   {
     v: '1.12.1', date: '2026-12-20', items: [
       ['Settings › Messages: the wheel or the finger over the example scroll the page again', 'Impostazioni › Messaggi: la rotella o il dito sopra l’esempio fanno di nuovo scorrere la pagina'],

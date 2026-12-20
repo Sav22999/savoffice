@@ -207,9 +207,9 @@ sav-empty-state .prow { margin-top: .6rem; }
 .bfile { all: unset; cursor: pointer; display: flex; align-items: center; gap: .6rem; padding: .45rem .6rem; margin: 0 -.3rem .3rem; border-radius: 10px; background: rgb(0 0 0 / .06); min-width: 12rem; max-width: 100%; box-sizing: border-box; }
 .msg.me .bfile { background: rgb(255 255 255 / .14); } .bfile > span { display: grid; min-width: 0; flex: 1; } .bfile b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .bfile small { opacity: .75; font-size: .78rem; } .bfile > sav-icon { font-size: 1.3rem; flex: none; }
 .bfail { margin-top: .4rem; }
-.breact { display: flex; flex-wrap: wrap; gap: .2rem; margin-top: -.35rem; padding: 0 .4rem; position: relative; z-index: 1; }
-.rchip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .15rem; padding: .05rem .4rem; border-radius: 99px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); font-size: .85rem; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
-.rchip.on { border-color: var(--sav-color-primary); background: color-mix(in oklab, var(--sav-color-primary) 12%, var(--sav-color-surface)); } .rchip small { font-size: .72rem; color: var(--sav-color-text-muted); }
+.breact { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: -.4rem; padding: 0 .4rem; position: relative; z-index: 1; }
+.rchip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .25rem; padding: .12rem .5rem; border-radius: 99px; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); font-size: 1.15rem; line-height: 1.25; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.rchip.on { border-color: var(--sav-color-primary); background: color-mix(in oklab, var(--sav-color-primary) 12%, var(--sav-color-surface)); } .rchip small { font-size: .78rem; font-weight: 600; color: var(--sav-color-text-muted); }
 .btools { display: flex; align-items: center; opacity: 0; transition: opacity .12s; align-self: center; }
 .msg:hover .btools, .msg:focus-within .btools { opacity: 1; }
 @media (hover: none) { .btools { display: none; } }

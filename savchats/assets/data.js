@@ -131,8 +131,8 @@ addEventListener('pagehide', () => { flush().catch(() => {}); });
 
 export const DEFAULTS = {
   theme: 'auto', lock: 30, nick: '', shareName: true, sharePresence: true, presence: 'auto', vmsgAudio: true,
-  tickSent: true, tickDelivered: true, tickRead: true, showTime: true, clock: 'auto', seconds: false,
-  dateSep: true, names: true, avatars: true, bigEmoji: true, emoji: 'savemojis', bubble: '', theirs: '', shape: 'round', size: 'md', density: 'cozy', wall: 'none',
+  tickSent: true, tickDelivered: true, tickRead: true, showTime: true, clock: 'auto', seconds: false, showDate: false,
+  dateSep: true, names: true, avatars: true, bigEmoji: true, emoji: 'twemoji', bubble: '', theirs: '', shape: 'round', size: 'md', density: 'cozy', wall: 'none',
   enter: true, preview: true, photo: 'standard', linkify: true,
   sendDelivered: true, sendRead: true, sendTyping: true, showTyping: true,
   notify: false, notifyText: false, sound: true,
@@ -141,7 +141,7 @@ export const pref = (k) => (S.prefs?.[k] ?? DEFAULTS[k]);
 /** What the page needs before the Vault opens (the theme, how long the Vault stays open): kept in this browser, nothing else. */
 function keepLook() { emojiLook(pref('emoji')); try { localStorage.setItem(LOOK, JSON.stringify({ theme: pref('theme'), lock: pref('lock'), emoji: pref('emoji') })); } catch { /* private mode */ } }
 /** The font of the emojis (Settings › Look): html[data-emoji], app.css. */
-export const emojiLook = (v) => { document.documentElement.dataset.emoji = ['savemojis', 'system', 'twemoji', 'noto'].includes(v) ? v : 'savemojis'; };
+export const emojiLook = (v) => { document.documentElement.dataset.emoji = ['savemojis', 'system', 'twemoji', 'noto'].includes(v) ? v : 'twemoji'; };
 export const look = () => { try { return JSON.parse(localStorage.getItem(LOOK) || '{}'); } catch { return {}; } };
 export function setPrefs(p) {
   S.prefs = { ...S.prefs, ...p };

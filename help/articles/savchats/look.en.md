@@ -33,7 +33,8 @@ How the messages look is up to you, in [[menu:Settings > Messages]]. At the top 
 ## In groups and content
 
 - **Names** above the messages of each person and **Pictures** next to them, in groups.
-- **Emojis**: how the emojis are drawn: SavEmojis Color (in 3D, the first choice), those of your system, Twemoji or Noto Color Emoji. It is only yours: the others see them with their own choice.
+- **Always show the date**: each message shows its day next to its time, today’s too (off at first).
+- **Emojis**: how the emojis are drawn: Twemoji (the first choice), SavEmojis Color (in 3D), Noto Color Emoji or those of your system. It is only yours: the others see them with their own choice.
 - **Large emoji**: a message of emoji only is shown large.
 - **Links**: web addresses can be clicked.
 
