@@ -119,7 +119,10 @@ const ask = (f, ...args) => new Promise((res) => {
   A()[f](n, ...args);
 });
 const bioId = async (st, email) => b64(await vaultId(st, email));
-/** Touch ID in SavOffice for Mac for this Vault: '' (not there), 'off', 'on' or 'expired' (the PIN once, then on again). */
+/**
+ * Touch ID in SavOffice for Mac for this Vault: '' (not there), 'off', 'on', 'expired' (the PIN once, then on again) or 'pin'
+ * (turned on in another app of SavOffice on this Mac: the PIN once in this one, then on here too).
+ */
 const macState = async (st, email) => (M() && st.key ? M().state(await macId(st, email)) : '');
 /** Whether the fingerprint, the face or Touch ID opens this Vault in this app. */
 export const bioOn = async (st, email) => (M() ? (await macState(st, email)) === 'on' : !!A() && !!st.key && A().bioState(await bioId(st, email)) === 'on');
@@ -144,12 +147,13 @@ export const bioForget = async () => { if (M()) await M().forget(); else A()?.bi
 /** How the Vault can be opened here without the PIN: {kind ('': not on this device), can: something is set up}. */
 export async function keysState(st, email) {
   const kind = await keysKind();
-  if (kind === 'mac') { const s = await macState(st, email); return { kind, can: s === 'on', expired: s === 'expired' }; }
+  if (kind === 'mac') { const s = await macState(st, email); return { kind, can: s === 'on', expired: s === 'expired', here: s === 'pin' }; }
   return { kind, can: kind === 'android' ? await bioOn(st, email) : kind === 'web' && !!st.key?.passkeys?.length };
 }
 /**
  * The master key, after the fingerprint, the face or the passkey (whoever gets it wipes it); null when the person closed the
  * window. Errors: key_gone (the fingerprints of the device changed: only the PIN, then set up again), key_gone_mac (a new PIN),
+ * key_here (Touch ID turned on in another app of SavOffice for Mac: the PIN once here),
  * key_expired (30 days: the PIN once), key_none, key_failed.
  */
 export async function masterFromKeys(st, email, { title, cancel, reason }) {
@@ -157,7 +161,7 @@ export async function masterFromKeys(st, email, { title, cancel, reason }) {
     const r = await M().open(await macId(st, email), reason);
     if (r?.status === 'ok') return unb64(r.data);
     if (r?.status === 'cancelled') return null;
-    throw oops(r?.status === 'expired' ? 'key_expired' : r?.status === 'gone' ? 'key_gone_mac' : 'key_failed');
+    throw oops(r?.status === 'expired' ? 'key_expired' : r?.status === 'pin' ? 'key_here' : r?.status === 'gone' ? 'key_gone_mac' : 'key_failed');
   }
   if (A()) {
     const r = await ask('bioOpen', await bioId(st, email), title, cancel);

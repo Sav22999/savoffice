@@ -65,6 +65,8 @@ const T = {
   k_on_done_m: ['From now on Touch ID opens the Vault on this Mac', 'Da ora Touch ID apre il Vault su questo Mac'],
   k_expired: ['Touch ID: 30 days have passed. Type the PIN once and it works again.', 'Touch ID: sono passati 30 giorni. Scrivi il PIN una volta e torna a funzionare.'],
   k_reason: ['open the Vault', 'aprire il Vault'], k_reason_on: ['use Touch ID for the Vault', 'usare Touch ID per il Vault'],
+  key_here: ['Touch ID was turned on in another app of SavOffice: type the PIN once here, then Touch ID works here too.', 'Touch ID è stato attivato in un’altra app di SavOffice: scrivi qui il PIN una volta, poi Touch ID funziona anche qui.'],
+  k_here: ['Touch ID: type the PIN once in this app, then it works here too.', 'Touch ID: scrivi il PIN una volta in questa app, poi funziona anche qui.'],
   key_expired: ['30 days have passed since the PIN: type it once, then Touch ID works again.', 'Sono passati 30 giorni dal PIN: scrivilo una volta, poi Touch ID torna a funzionare.'],
   key_gone_mac: ['The PIN of the Vault has changed: type it, then turn Touch ID on again.', 'Il PIN del Vault è cambiato: scrivilo, poi riattiva Touch ID.'],
   k_close: ['Close', 'Chiudi'], k_prompt: ['Open the Vault', 'Apri il Vault'], k_prompt_pin: ['Use the PIN', 'Usa il PIN'],
@@ -234,7 +236,7 @@ export function vaultUi(ui, { lang, email }) {
       const s = await keysState(st, email());
       box.hidden = !s.kind;
       if (!s.kind) return;
-      if (s.expired) return void box.replaceChildren(small(t('k_expired')));
+      if (s.expired || s.here) return void box.replaceChildren(small(t(s.here ? 'k_here' : 'k_expired')));
       const b = s.can ? btn(t(s.kind === 'android' ? 'k_open_a' : s.kind === 'mac' ? 'k_open_m' : 'k_open'), { icon: 'fingerprint', size: 'sm', variant: 'primary', appearance: 'soft', onclick: async () => { if (!(await openWithKey(st, open))) draw(); } })
         : btn(t('k_set'), { icon: 'fingerprint', size: 'sm', appearance: 'ghost', onclick: async () => { await keys(); try { Object.assign(st, await vapi('vault.state')); } catch { /* as it was */ } draw(); } });
       box.replaceChildren(b);

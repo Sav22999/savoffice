@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.64';
+export const VERSION = '1.2.65';
 
 export const CHANGES = [
+  {
+    v: '1.2.65', date: '2026-12-20', items: [
+      ['Vault in SavOffice for Mac: Touch ID turned on in one app now works in the others too, after typing the PIN once in each (it used to say It did not work)', "Vault in SavOffice per Mac: Touch ID attivato in un'app ora funziona anche nelle altre, dopo aver scritto il PIN una volta in ciascuna (prima diceva Non ha funzionato)"],
+    ],
+  },
   {
     v: '1.2.64', date: '2026-12-20', items: [
       ['Every file of SavOffice now has a preview: a .savpdf shows its PDF; forms, schedules, newsletters, invitations and classes are shown as a document; groups of expenses, trackers and SavReads libraries as a table; a SavChats archive says what it holds (its messages stay encrypted)', 'Ogni file di SavOffice ora ha l\'anteprima: un .savpdf mostra il suo PDF; moduli, sondaggi, newsletter, inviti e classi si vedono come un documento; gruppi di spese, tracker e librerie di SavReads come una tabella; un archivio di SavChats dice cosa contiene (i messaggi restano cifrati)'],
