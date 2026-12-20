@@ -643,6 +643,14 @@ async function convView(pane, c, o = {}) {
 
   // ---------------------------------------------------------------- messages
   const nearBottom = () => scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 120;
+  // kept at the bottom while it is there: a photo, a video, a card that takes its height after it is drawn (it loads)
+  // makes the chat taller, and the last message would go out of sight; the person scrolling up lets it go
+  let pinned = true;
+  // let go only when the chat moves up (the person scrolling): a message drawn, a photo loaded, the dots of «writing» going
+  // change the height under the view, not where it is
+  let lastTop = 0;
+  scroller.addEventListener('scroll', () => { const top = scroller.scrollTop; if (nearBottom()) pinned = true; else if (top < lastTop - 2) pinned = false; lastTop = top; }, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (pinned && scroller.isConnected) scroller.scrollTop = scroller.scrollHeight; }).observe(inner);
   let firstUnread = Math.max(0, S.unread.get(c.uid) || 0);
   // who is writing: a bubble with three dots moving, at the bottom of the chat (Settings › Privacy › Show who is writing)
   const typeBox = h('div.vtyping', { 'aria-live': 'polite' });
@@ -672,7 +680,7 @@ async function convView(pane, c, o = {}) {
    * that is playing goes on, a selected text stays selected, nothing flickers. A message that was not there before comes in
    * with a short animation (not the ones on the first drawing, nor older ones loaded above).
    */
-  let gen = 0, cache = new Map(), drawnOnce = false, newestAt = 0;
+  let gen = 0, cache = new Map(), drawnOnce = false, newestAt = 0, firstUid = '';
   const seen = new Set();
   const msgSig = (m, o) => JSON.stringify([m.text, m.del, m.edited, m.st, stateOf(m, c), m.re, m.delBy, m.editedBy, m.votes, m.poll, m.loc, m.reply?.mid, m.exp, m.missing,
     m.file?.fuid, (m.album || []).map((f) => f.fuid), m.hist?.length, o.first, o.last, m.so ? Object.keys(m.so).length : 0, m.from ? nameOf(m.from) : '', m.k === 'ruleprop' && c.ruleProp?.pid === m.pid ? c.ruleProp.ok : null, gen]);
@@ -686,8 +694,12 @@ async function convView(pane, c, o = {}) {
     while (cur) { const n = cur.nextSibling; cur.remove(); cur = n; }
   };
   const drawMsgs = (stick) => {
-    const keep = !stick && !nearBottom(), from = scroller.scrollHeight - scroller.scrollTop;
+    const keep = !stick && !nearBottom(), from = scroller.scrollHeight - scroller.scrollTop, top = scroller.scrollTop;
     const list = box.list.filter((m) => !m.exp || m.exp > now());
+    // older messages put on top keep the view where it was from the bottom; anything else (a message at the bottom, a change)
+    // keeps it where it was from the top, so who reads higher up is not moved
+    const older = !!firstUid && list[0]?.uid !== firstUid && list.some((m) => m.uid === firstUid);
+    firstUid = list[0]?.uid || '';
     const next = new Map();
     const reuse = (key, sig, make) => { const x = cache.get(key); const el = x && x.sig === sig ? x.el : make(); next.set(key, { sig, el }); return el; };
     const kids = [];
@@ -718,10 +730,23 @@ async function convView(pane, c, o = {}) {
     newestAt = Math.max(newestAt, ...list.map((m) => m.at || 0));
     drawTyping();
     if (stick || !keep) scroller.scrollTop = scroller.scrollHeight;
-    else scroller.scrollTop = scroller.scrollHeight - from;
+    else scroller.scrollTop = older ? scroller.scrollHeight - from : top;
   };
   drawMsgs(true);
-  requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; });
+  // opened: at the first message not read yet (the line «Unread messages» near the top), or all the way down when every
+  // message was read; again a moment later, as long as the person did not move it (photos take their height)
+  let placedAt = -1;
+  const place = () => {
+    if (placedAt >= 0 && Math.abs(scroller.scrollTop - placedAt) > 2) return; // moved by the person meanwhile
+    const u = firstUnread ? inner.querySelector('.vunread') : null;
+    if (u) scroller.scrollTop += u.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12;
+    else scroller.scrollTop = scroller.scrollHeight;
+    pinned = !u || nearBottom();
+    placedAt = scroller.scrollTop;
+  };
+  requestAnimationFrame(place);
+  setTimeout(place, 450);
+  setTimeout(place, 1200);
   readNow(c).catch(() => {});
   // «Unread messages» goes by itself a few seconds after the chat was seen (fading), not only at the next message
   let unreadT = 0;
@@ -1362,7 +1387,7 @@ async function convView(pane, c, o = {}) {
   const onChange = (e) => {
     if (!pane.isConnected) return;
     const d = e.detail;
-    if (d === 'msgs' || d === 'all') { const stick = nearBottom(); box = S.msgs.get(c.uid) || box; drawMsgs(stick); readNow(c).catch(() => {}); drawHead(); }
+    if (d === 'msgs' || d === 'all') { const stick = pinned || nearBottom(); box = S.msgs.get(c.uid) || box; drawMsgs(stick); readNow(c).catch(() => {}); drawHead(); }
     if (d === 'presence') drawHead();
     if (d === 'typing' || d === 'contacts' || d === 'convs') { drawHead(); drawBanner(); drawTyping(); }
     if (d === 'contacts') ta.toggleAttribute('disabled', !!(c.left || contact(c.peer)?.blocked));

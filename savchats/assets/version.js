@@ -1,7 +1,13 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.11.0';
+export const VERSION = '1.11.1';
 
 export const CHANGES = [
+  {
+    v: '1.11.1', date: '2026-12-20', items: [
+      ['A chat opens at the first message not read yet, or all the way down when everything was read', 'Una chat si apre al primo messaggio non letto, oppure fino in fondo se hai già letto tutto'],
+      ['At the bottom, it stays there while a photo, a video or a card takes its height; a new message no longer moves the view of who reads higher up', 'In fondo ci resta mentre una foto, un video o una scheda prendono la loro altezza; un nuovo messaggio non sposta più la vista di chi legge più in alto'],
+    ],
+  },
   {
     v: '1.11.0', date: '2026-12-20', items: [
       ['Press the ticks of a message of yours: what they mean, and where the message is on a line of time (Sent, Delivered, Read, Listened / Watched, Spoiler opened), each with its time; in a group, how many of how many', 'Premi le spunte di un tuo messaggio: cosa significano, e a che punto è il messaggio su una linea del tempo (Inviato, Consegnato, Letto, Ascoltato / Visto, Spoiler aperto), ciascuno con la sua ora; in un gruppo, quanti su quanti'],
