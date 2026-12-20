@@ -1,4 +1,4 @@
-All of SavOffice in a single app: 24 apps with one account and one sign-in, from documents and spreadsheets to mail, calendar, photos and notes.
+All of SavOffice in a single app: 29 apps with one account and one sign-in, from documents and spreadsheets to mail, calendar, photos and notes.
 
 • One grid with every app: each one opens as an app of its own, with its name and icon among the recent apps
 • Sign in once: every app is ready, and they open each other
@@ -12,6 +12,8 @@ The apps:
 • SavAuthenticator: verification codes
 • SavBooks: books
 • SavCalendar: calendar
+• SavChats: messages
+• SavClasses: classes
 • SavCompresser: compress files
 • SavContacts: contacts
 • SavConverter: convert files
@@ -20,6 +22,7 @@ The apps:
 • SavDocuments: documents
 • SavDrive: files and folders
 • SavForms: forms
+• SavInvites: invitations
 • SavMail: email
 • SavNewsletters: newsletters
 • SavNotebooks: notebooks
@@ -29,9 +32,11 @@ The apps:
 • SavPresentations: presentations
 • SavReads: read later
 • SavSchedules: polls and slots
+• SavScores: scores
 • SavSplits: shared expenses
 • SavSpreadsheets: spreadsheets
 • SavTasks: tasks
+• SavTrackers: trips, recipes and more
 • SavWhiteboard: whiteboard
 
 Free, open source, no ads, no trackers.

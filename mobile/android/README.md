@@ -39,7 +39,7 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
   already call) and a download of the site: Android asks where to keep it, one file at a time. A file of the page comes in
   pieces of 3 MB (`savoffice-android.js` reads the blob a slice at a time), written into a file of the cache, then copied
   where the person chose and deleted (also when they cancel), so files of several GB are saved with flat memory.
-- **The camera**: only the apps that need it (`CAMERA` in `generate.mjs`: SavAuthenticator, for QR codes) declare
+- **The camera**: only the apps that need it (`CAMERA` in `generate.mjs`: SavAuthenticator and SavChats, for QR codes) declare
   `android.permission.CAMERA` (not required to install them). When the page calls `getUserMedia`, `SavOfficeActivity`
   asks Android the first time and gives the page the camera alone (never the microphone), only for `https://www.savoffice.eu`;
   every other app, and every other request of a page, is refused as before.
@@ -54,8 +54,9 @@ its name, its icon), with its web app (`https://www.savoffice.eu/<app>/`) in a f
 
 ## SavOffice: all the apps in one
 
-`com.saverio.savoffice` opens on a grid of the apps; each one is the same `SavOfficeActivity` as in its own app, in the
-same process:
+`com.saverio.savoffice` opens on a grid of the apps, all 29 of the catalog (also SavChats, SavClasses, SavInvites,
+SavScores and SavTrackers, which have no Android app of their own yet: their icons are made from their `icons/`); each
+one is the same `SavOfficeActivity` as in its own app, in the same process:
 
 - **Its own place**: each app has an activity of its own (`savoffice/…/Apps.java`, empty classes) with its task, name and
   icon, so it is one of the recent apps. Holding an app in the grid offers to put it on the home screen.
@@ -69,7 +70,8 @@ same process:
   tells SavOffice only when an app is removed, not when one is installed: the doors are looked at again each time the grid
   or a door opens. The doors lead to `EntryActivity`, which passes on what was given to it: turning off the name a task
   was started with would close the task.
-- **The camera** is asked by the whole app, and given only to the pages of `CAMERA` (SavAuthenticator).
+- **The camera** is asked by the whole app, and given only to the pages of `CAMERA` (SavAuthenticator, SavChats); the
+  location likewise, only to the pages of `LOCATION` (SavDiary, SavChats, SavTrackers).
 - All the pages share one renderer process: when it stops (out of memory) the pages are made again as they are seen.
 
 ## Build

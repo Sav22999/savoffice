@@ -9,6 +9,8 @@
         <package android:name="com.saverio.savauthenticator"/>
         <package android:name="com.saverio.savbooks"/>
         <package android:name="com.saverio.savcalendar"/>
+        <package android:name="com.saverio.savchats"/>
+        <package android:name="com.saverio.savclasses"/>
         <package android:name="com.saverio.savcompresser"/>
         <package android:name="com.saverio.savcontacts"/>
         <package android:name="com.saverio.savconverter"/>
@@ -17,6 +19,7 @@
         <package android:name="com.saverio.savdocuments"/>
         <package android:name="com.saverio.savdrive"/>
         <package android:name="com.saverio.savforms"/>
+        <package android:name="com.saverio.savinvites"/>
         <package android:name="com.saverio.savmail"/>
         <package android:name="com.saverio.savnewsletters"/>
         <package android:name="com.saverio.savnotes"/>
@@ -26,9 +29,11 @@
         <package android:name="com.saverio.savpresentations"/>
         <package android:name="com.saverio.savreads"/>
         <package android:name="com.saverio.savschedules"/>
+        <package android:name="com.saverio.savscores"/>
         <package android:name="com.saverio.savsplits"/>
         <package android:name="com.saverio.savspreadsheets"/>
         <package android:name="com.saverio.savtasks"/>
+        <package android:name="com.saverio.savtrackers"/>
         <package android:name="com.saverio.savwhiteboard"/>
         <package android:name="com.saverio.savoffice"/>
         <intent>

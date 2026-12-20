@@ -48,15 +48,17 @@ const EXTRA = {
   savpodcasts: [['opml', 'text/x-opml']],
 };
 /**
- * The apps whose page uses the camera (getUserMedia: SavAuthenticator reads QR codes with it). Only they declare it: Android
- * asks the person the first time the page wants it, and SavOfficeActivity gives it to the pages of the site alone.
+ * The apps whose page uses the camera (getUserMedia: SavAuthenticator and SavChats read QR codes with it). Only they
+ * declare it: Android asks the person the first time the page wants it, and SavOfficeActivity gives it to the pages of
+ * the site alone (never the microphone: the voice messages of SavChats are not recorded in the Android apps).
  */
-const CAMERA = new Set(['savauthenticator']);
+const CAMERA = new Set(['savauthenticator', 'savchats']);
 /**
- * The apps whose page asks for the location (navigator.geolocation: SavDiary, when the person presses for it). Only they
- * declare it: Android asks the person the first time, and SavOfficeActivity gives it to the pages of the site alone.
+ * The apps whose page asks for the location (navigator.geolocation: SavDiary, SavChats and SavTrackers, when the person
+ * presses for it). Only they declare it: Android asks the person the first time, and SavOfficeActivity gives it to the
+ * pages of the site alone.
  */
-const LOCATION = new Set(['savdiary']);
+const LOCATION = new Set(['savdiary', 'savchats', 'savtrackers']);
 const LOCATION_XML = (who) => `
     <!-- The location, only for ${who} (navigator.geolocation), only for https://${HOST}: asked the first time the page wants
          it. Not needed to install the app (devices without GPS). -->
@@ -532,9 +534,16 @@ ${fileFilters(filesOf(a.slug).files).replace(/^\n/, '')}
 `);
   look(res, { primary, background, iconBg });
   icons(path.join(ROOT, 'icons'), res, iconBg);
-  // the icon of each app, from its own Android project (generated above): one size, the launchers make it smaller
+  // the icon of each app, from its own Android project (generated above): one size, the launchers make it smaller. An app
+  // with no Android project of its own yet (SavChats…) gets the same icons made here, from its icons/, in a folder of TMPDIR
+  const made = [];
   for (const { slug: s } of catalog) {
-    const from = path.join(HERE, s, 'app/src/main/res');
+    let from = path.join(HERE, s, 'app/src/main/res');
+    if (!fs.existsSync(path.join(from, 'mipmap-xxhdpi/ic_launcher.png'))) {
+      from = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', `savoffice-${s}-`));
+      made.push(from);
+      icons(path.join(ROOT, s, 'icons'), from, cornerColour(path.join(ROOT, s, 'icons/icon-maskable-512.png')));
+    }
     write(path.join(res, `mipmap-xxhdpi/app_${s}.png`), fs.readFileSync(path.join(from, 'mipmap-xxhdpi/ic_launcher.png')));
     write(path.join(res, `mipmap-xxhdpi/app_${s}_foreground.png`), fs.readFileSync(path.join(from, 'mipmap-xxhdpi/ic_launcher_foreground.png')));
     write(path.join(res, `drawable-nodpi/grid_${s}.png`), fs.readFileSync(path.join(ROOT, s, 'icons/icon-192.png')));
@@ -544,6 +553,7 @@ ${fileFilters(filesOf(a.slug).files).replace(/^\n/, '')}
 </adaptive-icon>
 `);
   }
+  for (const d of made) fs.rmSync(d, { recursive: true, force: true });
   write(path.join(res, 'values/apps.xml'), `${xmlHead('The background of the icon of each app.')}<resources>
 ${catalog.map((a) => `    <color name="app_${a.slug}">${cornerColour(path.join(ROOT, a.slug, 'icons/icon-maskable-512.png'))}</color>\n`).join('')}</resources>
 `);

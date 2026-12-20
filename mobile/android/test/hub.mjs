@@ -8,7 +8,7 @@
  *   3. one sign-in: a cookie put in one page is in the others, and a page already open is opened again (a made-up token);
  *   4. files: "Open with" and "Share" reach the page, on a cold start and with the app open;
  *   5. Android offers SavOffice for the files of each app;
- *   6. the camera: only for the pages of SavAuthenticator;
+ *   6. the camera: only for the pages of SavAuthenticator and SavChats;
  *   7. the process of the pages stops: the app stays, and the page comes back;
  *   8. (--alone) SavNotebooks installed on its own: it alone is offered for its files and links, and SavOffice again once it is
  *      removed. It is installed and REMOVED by the test: use a device where SavNotebooks is not installed.
@@ -163,7 +163,7 @@ if (runs(5)) for (const [ext, mime, want] of [
 if (runs(6)) await safe('6 camera', async () => {
   shell('pm', 'grant', PKG, 'android.permission.CAMERA');
   const ask = `try { const s = await navigator.mediaDevices.getUserMedia({ video: true }); s.getTracks().forEach((t) => t.stop()); return 'granted'; } catch (e) { return e.name || String(e); }`;
-  for (const [s, want] of [['savauthenticator', true], ['savnotes', false]]) {
+  for (const [s, want] of [['savauthenticator', true], ['savchats', true], ['savnotes', false]]) {
     stop(); link(s);
     const p = await page(s); await ready(p, s);
     const got = await p.eval(ask);
