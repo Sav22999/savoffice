@@ -4,6 +4,7 @@
  * left; its items in the middle with the status bar under them; on the right the panels with their rail (details,
  * fields, look, opening, share, the shopping list of the recipes, backup). Opened from its read-only link it can only be read.
  */
+import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
 import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, mobile, primary, put, select, tile, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, loadTracker, photoUrl, setTracker } from './store.js';
@@ -319,6 +320,8 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
       body = [h('section.psec', kv(t('items_n'), String(items.length)), kv(t('favourites'), String(items.filter((it) => it.starred).length)),
         rated.length ? kv(t('avg_rating'), fmtNum(rated.reduce((a, b) => a + b, 0) / rated.length, 1)) : null, kv(t('with_photos'), String(items.filter((it) => it.cover).length)), kv(t('last_change'), last ? when(last) : '—')),
         h('section.psec', kv(t('template'), tpl ? tpl[3] : t('tpl_own')), kv(t('fields'), String(tracker.fields.length)), !own && S.T.by ? kv(t('shared_by_l'), S.T.by) : null),
+        // «Report» (DSA): who opened the read-only link (../../assets/savoffice/report.js, report.add of the API)
+        !own ? h('section.psec', reportButton(() => reportDialog({ what: tracker.name || t('untitled'), signedIn: !!S.user, send: (b) => api('report.add', { kind: 'tracker', s: src.s, ...b }) }))) : null,
         views.includes('stats') ? h('section.psec', btn(t('view_stats'), { icon: VIEW_ICONS.stats, size: 'sm', onclick: () => setView('stats') })) : null];
     } else if (tab === 'fields') body = [forms.fields()];
     // Look, then Opening (what was its own panel: how the tracker opens), as a section of it
@@ -327,7 +330,9 @@ export async function trackerScreen(root, src, want = '', wantPanel = '') {
     put(panel, h('div.phead', h('h2', tabName(tab)), iconBtn('x', t('close'), () => setTab(tab))), h('div.pbody', body));
   }
 
-  const frame = h('div.writer.trackw', { style: `--tc:${tracker.color}` }, top, tools, h('div.emain', left, h('section.ecenter', h('div.desk', h('div.tpaper', backRow, body)), bottom), panel, rail));
+  // suspended by the administrators after a report: the owner keeps it and reads why (DSA art. 17); its link does not open
+  const susNote = own && tracker.suspended ? h('sav-alert.esus', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('b', t('trk_suspended')), ' ', t('trk_suspended_own'), tracker.suspended.note ? h('div', h('small', t('suspended_why', { w: tracker.suspended.note }))) : null) : null;
+  const frame = h('div.writer.trackw', { style: `--tc:${tracker.color}` }, susNote ? h('div', top, susNote) : top, tools, h('div.emain', left, h('section.ecenter', h('div.desk', h('div.tpaper', backRow, body)), bottom), panel, rail));
   if (hasLeft && !mobile() && localStorage.getItem(LK) !== '0') frame.classList.add('left-open');
   leftB?.on(frame.classList.contains('left-open'));
   if (tab) frame.classList.add('has-panel');

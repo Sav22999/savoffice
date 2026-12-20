@@ -139,6 +139,7 @@ function shared_tracker($code): array
     $code = id_of($code, 24);
     $t = $code ? q('SELECT * FROM ' . t('tracker_trackers') . ' WHERE share_code = ? AND deleted_at IS NULL', [$code])->fetch() : null;
     if (!$t) fail('not_found', 404);
+    trk_not_suspended('tracker', (int)$t['id']);
     return $t;
 }
 
@@ -159,7 +160,21 @@ function shared_item($code): array
     if (!$i) fail('not_found', 404);
     $t = q('SELECT * FROM ' . t('tracker_trackers') . ' WHERE id = ? AND deleted_at IS NULL', [$i['tracker_id']])->fetch();
     if (!$t) fail('not_found', 404);
+    trk_not_suspended('tracker', (int)$t['id']);
+    trk_not_suspended('item', (int)$i['id']);
     return [$t, $i];
+}
+
+/**
+ * Suspended by the administrators after a report (../../identity/moderation.php): its read-only link opens only for a
+ * master, who looks at what was reported. The owner keeps it in the app and reads why.
+ */
+function trk_not_suspended(string $kind, int $id): void
+{
+    if (!function_exists('mod_is_suspended') || !mod_is_suspended($kind, $id)) return;
+    $u = current_user();
+    if ($u && $u['status'] === 'active' && is_master($u)) return;
+    fail('suspended', 403);
 }
 
 // ---------------------------------------------------------------- the schema of a tracker
@@ -500,7 +515,11 @@ function tracker_page(array $t, bool $own, bool $full = false): array
     // the items in the trash stay out of the page (and so of its counts, map, timeline, statistics and exports): the
     // owner gets them apart, light, for the Trash of the tracker
     $items = q('SELECT * FROM ' . t('tracker_items') . ' WHERE tracker_id = ? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT ' . MAX_ITEMS, [$t['id']])->fetchAll();
+    // through the read-only link, the items the administrators suspended stay out (their own link does not open either)
+    if (!$own && function_exists('mod_suspended_ids') && ($sus = array_flip(mod_suspended_ids('item', array_column($items, 'id'))))) $items = array_values(array_filter($items, fn($i) => !isset($sus[(int)$i['id']])));
     $out = ['tracker' => out_tracker($t, $own), 'items' => array_map(fn($i) => out_item($i, $fields, !$full, $own), $items)];
+    // the owner reads why a tracker was suspended (DSA art. 17)
+    if ($own && function_exists('mod_suspension')) $out['tracker']['suspended'] = mod_suspension('tracker', (int)$t['id']);
     if ($own && !$full) $out['trash'] = array_map(fn($i) => out_item($i, $fields, true, true), q('SELECT * FROM ' . t('tracker_items') . ' WHERE tracker_id = ? AND deleted_at IS NOT NULL ORDER BY deleted_at DESC LIMIT ' . MAX_ITEMS, [$t['id']])->fetchAll());
     return $out;
 }

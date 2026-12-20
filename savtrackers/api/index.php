@@ -14,6 +14,9 @@
  * Import:    trk.import (a recipe from the address of a page)
  * Other apps: trk.cal.create (the dates of an item become an event of SavCalendar, the same account; SavSplits, SavTasks
  *            and SavDrive are asked by the browser through their own API, with the same session)
+ * Reports:   report.add {kind: 'tracker' | 'item', s | si} (anyone with a read-only link), master.reports, master.report,
+ *            master.suspend: the shared moderation of SavOffice (mod_route() of ../../identity/moderation.php); what is
+ *            suspended opens only for its owner (who reads why) and the masters
  * Shared:    trk.shared (GET, without an account: a tracker by its read-only link, or one of its items), trk.shared.item
  *            (an item by its own read-only link)
  *
@@ -151,6 +154,35 @@ identity_setup([
 ]);
 identity_route($r);
 
+// Reports of what a read-only link shows (a tracker, an item) and their review by the masters: the same routes in every app
+require_once dirname(__DIR__, 2) . '/identity/moderation.php';
+mod_setup('savtrackers', 'tracker_');
+mod_route($r, [
+    'kinds' => ['tracker', 'item'],
+    'find' => function (array $b, ?array $u): ?array {
+        // what the reporter sees: a whole tracker (s), one item of it (s + i) or an item by its own link (si)
+        if (!empty($b['si'])) { [$t, $i] = shared_item($b['si']); return ['kind' => 'item', 'id' => (int)$i['id'], 'token' => null, 'owner_id' => (int)$t['owner_id']]; }
+        $t = shared_tracker($b['s'] ?? '');
+        if (!empty($b['i'])) { $i = need_item($t, $b['i']); return ['kind' => 'item', 'id' => (int)$i['id'], 'token' => null, 'owner_id' => (int)$t['owner_id']]; }
+        return ['kind' => 'tracker', 'id' => (int)$t['id'], 'token' => null, 'owner_id' => (int)$t['owner_id']];
+    },
+    'describe' => function (array $x): ?array {
+        if ($x['content_kind'] === 'item') {
+            $i = q('SELECT i.title, i.iid, i.share_code, t.share_code ts FROM ' . t('tracker_items') . ' i JOIN ' . t('tracker_trackers') . ' t ON t.id = i.tracker_id WHERE i.id = ? AND i.deleted_at IS NULL AND t.deleted_at IS NULL', [(int)$x['content_id']])->fetch();
+            if (!$i) return null;
+            $look = $i['share_code'] ? '/savtrackers/#/si/' . $i['share_code'] : ($i['ts'] ? '/savtrackers/#/s/' . $i['ts'] . '/i/' . $i['iid'] : null);
+            return ['title' => $i['title'] !== '' ? $i['title'] : $i['iid'], 'look' => $look];
+        }
+        $t = q('SELECT name, tkid, share_code FROM ' . t('tracker_trackers') . ' WHERE id = ? AND deleted_at IS NULL', [(int)$x['content_id']])->fetch();
+        return $t ? ['title' => $t['name'] !== '' ? $t['name'] : $t['tkid'], 'look' => $t['share_code'] ? '/savtrackers/#/s/' . $t['share_code'] : null] : null;
+    },
+    'owner' => function (string $k, int $id): ?int {
+        $o = $k === 'item' ? q('SELECT t.owner_id FROM ' . t('tracker_items') . ' i JOIN ' . t('tracker_trackers') . ' t ON t.id = i.tracker_id WHERE i.id = ?', [$id])->fetchColumn()
+            : q('SELECT owner_id FROM ' . t('tracker_trackers') . ' WHERE id = ?', [$id])->fetchColumn();
+        return $o !== false ? (int)$o : null;
+    },
+]);
+
 // ---------- what the routes share ----------
 
 /** INSERT INTO `table` (a, b…) VALUES (?, ?…); the new id. */
@@ -186,7 +218,7 @@ switch ($r) {
     case 'master.overview':
         // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
         if (!is_master(require_user())) fail('forbidden', 403);
-        send_json(['ok' => true] + admin_numbers(['users' => 'tracker_profiles', 'trackers' => 'tracker_trackers', 'items' => 'tracker_items', 'photos' => 'tracker_photos']));
+        send_json(['ok' => true] + admin_numbers(['users' => 'tracker_profiles', 'trackers' => 'tracker_trackers', 'items' => 'tracker_items', 'photos' => 'tracker_photos']) + ['reports' => mod_open_count()]);
 
     // ================================================================ accounts
 
@@ -610,7 +642,11 @@ switch ($r) {
         if (too_many_attempts('trk_shared', 3000, 10)) fail('rate_limited', 429);
         $t = shared_tracker($_GET['s'] ?? '');
         $owner = user_row((int)$t['owner_id']);
-        if (!empty($_GET['i'])) send_json(['ok' => true, 'by' => (string)($owner['name'] ?? ''), 'tracker' => out_tracker($t, false), 'item' => out_item(need_item($t, $_GET['i']), jdec($t['fields']), false, false)]);
+        if (!empty($_GET['i'])) {
+            $i = need_item($t, $_GET['i']);
+            trk_not_suspended('item', (int)$i['id']); // an item the administrators suspended does not open through the tracker either
+            send_json(['ok' => true, 'by' => (string)($owner['name'] ?? ''), 'tracker' => out_tracker($t, false), 'item' => out_item($i, jdec($t['fields']), false, false)]);
+        }
         send_json(['ok' => true, 'by' => (string)($owner['name'] ?? '')] + tracker_page($t, false));
 
     case 'trk.shared.item':

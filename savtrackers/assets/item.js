@@ -5,6 +5,7 @@
  * To read (the fields that say something, the map of its places and tracks, the totals of its rows) and to write (every
  * field; saved by itself a moment after each change, ⌘S at once). Opened from a read-only link it can only be read.
  */
+import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
 import { btn, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, mobile, put, tile, toast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, loadItem, loadTracker, photoUrl, plain, setTracker, uploadPhoto } from './store.js';
@@ -287,6 +288,8 @@ export async function itemScreen(root, src, iid, editing) {
     if (tab === 'details') {
       const totals = fields.filter((f) => f.type === 'section' && draft.data[f.k]?.length).flatMap((f) => [[f.label, String(draft.data[f.k].length)], ...sectionTotals(f, draft.data[f.k]).map(([sf, n]) => [sf.label, totalText(sf, n)])]);
       body = [sec(null, kv(t('tracker'), tracker.name), kv(t('item_created'), dayText(item.created?.slice(0, 10))), kv(t('item_changed'), dayText(item.updated?.slice(0, 10))), kv(t('fields'), t('fields_filled', { n: filled, of: fields.length })), !own && S.T?.by ? kv(t('shared_by_l'), S.T.by) : null),
+        // «Report» (DSA): who opened a read-only link (../../assets/savoffice/report.js, report.add of the API)
+        !own ? sec(null, reportButton(() => reportDialog({ what: item.title || t('untitled'), signedIn: !!S.user, send: (b) => api('report.add', { kind: 'item', ...(src.si ? { si: src.si } : { s: src.s, i: item.id }), ...b }) }))) : null,
         totals.length ? sec(t('totals'), ...totals.map(([l, v]) => kv(l, v))) : null,
         own ? sec(null, btn(t('edit_fields'), { icon: 'sliders-horizontal', size: 'sm', onclick: () => leave(`#/t/${tracker.id}/fields`) })) : null,
         // what was the «Other apps» panel: a section at the bottom of Details, as «With SavOffice» in SavTasks

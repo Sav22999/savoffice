@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 export const CHANGES = [
+  {
+    v: '1.0.1', date: '2026-12-20', items: [
+      ['Report: who opens a read-only link (a tracker or an item) can report it to the administrators; what they suspend no longer opens with its link, and the owner reads why', 'Segnala: chi apre un link in sola lettura (un tracker o un elemento) può segnalarlo agli amministratori; ciò che sospendono non si apre più con il suo link, e il proprietario legge il motivo'],
+    ],
+  },
   {
     v: '1.0.0', date: '2026-12-19', items: [
       ['SavTrackers is stable: no longer in testing', 'SavTrackers è stabile: non è più in prova'],
