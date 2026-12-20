@@ -525,7 +525,7 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
 .sos-ck { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2px solid var(--sav-color-border-strong, #aaa); display: grid; place-items: center; transition: background .3s, border-color .3s; }
 .sos-ck svg { width: 11px; height: 11px; opacity: 0; transition: opacity .2s; color: var(--sav-color-on-primary, #fff); }
 .sos-task.done .sos-ck { background: var(--k); border-color: var(--k); } .sos-task.done .sos-ck svg { opacity: 1; }
-.sos-task > span:not(.sos-ck) { flex: 1; transition: color .3s; } .sos-task.done > span:not(.sos-ck) { color: var(--sav-color-text-muted, #999); text-decoration: line-through; }
+.sos-task > span:not(.sos-ck) { flex: 1; transition: color .3s; } .sos-task.done > span:not(.sos-ck) { color: color-mix(in oklab, var(--sav-color-text-muted, #777) 80%, var(--sav-color-text, #222)); text-decoration: line-through; }
 .sos-task small { font-size: 11px; color: var(--sav-color-text-muted, #888); } .sos-task small.late { color: color-mix(in oklab, var(--sav-color-danger, #c2410c) var(--sav-tint, 100%), var(--sav-color-text, #000)); font-weight: 650; }
 /* poll */
 .sos-poll { display: grid; grid-template-columns: 74px repeat(4, 1fr); gap: 5px; align-items: center; text-align: center; }
