@@ -36,6 +36,9 @@ const T = {
   cut: ['Only the first {r} rows and {c} columns go in.', 'Entrano solo le prime {r} righe e {c} colonne.'],
 };
 const tx = (k, lang, v = {}) => T[k][String(lang || '').startsWith('it') ? 1 : 0].replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+/** The picture of its empty state, drawn here: the app that shows the workbooks may not carry this icon, and one it lacks is
+ * fetched from the icon set of SavComponents, which the CSP blocks (an empty tile). Registered when it is needed. */
+const art = () => { window.Sav?.registerIcon?.('table', '<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>'); return 'table'; };
 const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v === true ? '' : v); } n.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false)); return n; };
 /** A day as people write it (19 Dec 2026, 19 dic 2026); '' when there is none. */
 const day = (iso, lang) => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? d.toLocaleDateString(String(lang || '').startsWith('it') ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
@@ -130,7 +133,7 @@ export function sheetsPanel(onpick, lang = document.documentElement.lang, opt = 
     const box = el('div', { class: 'ss-embed' }, el('sav-spinner'));
     const add = el('sav-button', { size: 'sm', variant: 'primary', appearance: 'solid', hidden: true }, tx('table', lang));
     const done = (x) => onpick(x);
-    const empty = (k, k2) => box.replaceChildren(el('sav-empty-state', { icon: 'table', heading: tx(k, lang), text: k2 ? tx(k2, lang) : '' }, el('sav-button', { href: BASE, target: '_blank', appearance: 'outline', size: 'sm' }, tx('open', lang))));
+    const empty = (k, k2) => box.replaceChildren(el('sav-empty-state', { icon: art(), heading: tx(k, lang), text: k2 ? tx(k2, lang) : '' }, el('sav-button', { href: BASE, target: '_blank', appearance: 'outline', size: 'sm' }, tx('open', lang))));
     let take = null; // what «Insert the table» does now
     add.addEventListener('click', () => take?.());
 

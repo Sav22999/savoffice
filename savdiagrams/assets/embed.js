@@ -17,6 +17,9 @@ const T = {
   hint: ['The diagram stays linked to SavDiagrams: when you change it there, it is drawn again here too.', 'Il diagramma resta collegato a SavDiagrams: quando lo modifichi lì, si ridisegna anche qui.'],
 };
 const tx = (k, lang) => T[k][lang === 'it' ? 1 : 0];
+/** The picture of its empty state, drawn here: the app that shows the diagrams may not carry this icon, and one it lacks is
+ * fetched from the icon set of SavComponents, which the CSP blocks (an empty tile). Registered when it is needed. */
+const art = () => { window.Sav?.registerIcon?.('workflow', '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>'); return 'workflow'; };
 const el = (tag, attrs = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v === true ? '' : v); } n.append(...kids.filter(Boolean)); return n; };
 const get = (r, q = '') => fetch(BASE + 'api/?r=' + r + q, { credentials: 'same-origin', cache: 'no-store' }).then((x) => x.json());
 
@@ -54,7 +57,7 @@ function later(id) {
 
 export function diagramsPanel(onpick, lang = document.documentElement.lang) {
   const grid = el('div', { class: 'dg-embed', style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.7rem;max-height:52vh;overflow:auto;padding:4px;min-height:6rem' }, el('sav-spinner'));
-  const empty = (k, t2) => grid.replaceChildren(el('sav-empty-state', { icon: 'workflow', heading: tx(k, lang), text: t2 ? tx(t2, lang) : '', style: 'grid-column:1/-1' }, el('sav-button', { href: BASE, target: '_blank', appearance: 'outline', size: 'sm' }, tx('open', lang))));
+  const empty = (k, t2) => grid.replaceChildren(el('sav-empty-state', { icon: art(), heading: tx(k, lang), text: t2 ? tx(t2, lang) : '', style: 'grid-column:1/-1' }, el('sav-button', { href: BASE, target: '_blank', appearance: 'outline', size: 'sm' }, tx('open', lang))));
   get('dg.init').then((r) => {
     const list = (r.diagrams || []).filter((d) => !d.trashed && d.items > 0);
     if (!r.ok) return empty('off');
