@@ -65,7 +65,9 @@ export function sidebar(screen) {
       : c.kind === 'shared' ? h('small.muted', t(c.role === 'edit' ? 'shared_by_edit' : 'shared_by_view', { who: c.owner }))
       : c.shares || c.feed ? h('small.muted', c.shares ? [icon('users'), ' ', t(c.shares === 1 ? 'shared_1' : 'shared_n', { n: c.shares })] : null, c.shares && c.feed ? ' · ' : null, c.feed ? [icon('rss'), ' ', t('shared_feed')] : null) : null;
     // the right click (a long press) on the row: the same actions as its ⋮
-    return h('div.crow', { soMenu: () => items }, cb, h('div.cname', h('span', c.name), note), c.readOnly ? h('sav-icon.lk', { name: 'lock', label: t('read_only') }) : null, more);
+    // a calendar made from a file of SavDrive of another format (.ics): «.ICS» after its name (../../assets/savoffice/savoffice.js)
+    const fmt = c.kind === 'local' ? window.SavOffice?.formatButton?.(c.id) : null;
+    return h('div.crow', { soMenu: () => items }, cb, h('div.cname', h('span.cnm', h('span', c.name), fmt), note), c.readOnly ? h('sav-icon.lk', { name: 'lock', label: t('read_only') }) : null, more);
   };
   const layer = (key, label, ic, color, sub, link) => {
     const sw = h('sav-checkbox.ccheck', { checked: prefs()[key] !== false || null, style: `--c:${color}`, 'aria-label': label });

@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.31';
+export const VERSION = '1.0.32';
 
 export const CHANGES = [
+  {
+    v: '1.0.32', date: '2026-12-20', items: [
+      ['A PDF of SavDrive shows .PDF after its name: pressed, it says it stays a PDF and what only a .savpdf keeps, and can convert it; a .savpdf opened from SavDrive now saves your changes back into it, and renaming keeps it a .savpdf', 'Un PDF di SavDrive mostra .PDF dopo il nome: premuto, spiega che resta un PDF e cosa tiene solo un .savpdf, e può convertirlo; un .savpdf aperto da SavDrive ora riceve le modifiche, e rinominandolo resta un .savpdf'],
+    ],
+  },
   {
     v: '1.0.31', date: '2026-12-19', items: [
       ['Night hours as 21:00 CET; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Orari della notte come 21:00 CET; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

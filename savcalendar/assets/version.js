@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.37';
+export const VERSION = '1.5.38';
 
 export const CHANGES = [
+  {
+    v: '1.5.38', date: '2026-12-20', items: [
+      ['A calendar made from an .ics of SavDrive shows .ICS after its name: pressed, it says what that format keeps, and can convert it to SavCalendar', 'Un calendario nato da un .ics di SavDrive mostra .ICS dopo il nome: premuto, spiega cosa tiene quel formato, e può convertirlo in SavCalendar'],
+    ],
+  },
   {
     v: '1.5.37', date: '2026-12-20', items: [
       ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],

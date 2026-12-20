@@ -29,6 +29,8 @@ import { TOOLS, mb, runTool, toolsDialog as pdfTools } from './tools.js';
 
 const ZOOMS = [10, 25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500];
 const GAP = 12;                // between the pages (CSS pixels)
+/** A PDF of SavDrive (not a .savpdf): what it does not keep, for its «.PDF» button (SavOffice.exporter formats). */
+const PDF_FORMAT = { pdf: { name: 'PDF', lost: { marks: ['The bookmarks and the page where you were: SavPdfs keeps them in your account, the PDF file does not (a .savpdf does)', 'I segnalibri e la pagina a cui eri: li tiene SavPdfs nel tuo account, il file PDF no (un .savpdf sì)'] } } };
 const MAX_PIXELS = 16e6;       // of one canvas (Safari on phones draws nothing beyond about 16.7 million)
 const KEEP_DRAWN = 12;         // pages drawn at most at once: the farthest ones are let go
 
@@ -140,7 +142,8 @@ export async function viewerScreen(root, id) {
     put(status, icon({ saved: 'cloud-check', saving: 'refresh-cw', unsaved: 'cloud-off', local: 'hard-drive' }[s]), h('span', t({ saved: 'saved', saving: 'saving', unsaved: 'unsaved', local: 'local_note' }[s])));
   };
   note(null);
-  const title = h('div.vtitle', nameIn, status);
+  // data-so-name: a .pdf of SavDrive shows «.PDF» right after it (its file is not a .savpdf: ../../assets/savoffice/savoffice.js)
+  const title = h('div.vtitle', { 'data-so-name': '' }, nameIn, status);
   // the fields of a form filled: saved from here (in the edit mode its bar has its own Save)
   const formSave = drop(h('sav-button', { icon: 'save', size: 'sm', variant: 'primary', appearance: 'solid', caret: true, class: 'vfsave', hidden: true }, h('span.lbl', t('save'))), () => formSaveItems(), { placement: 'bottom-end', label: t('save') });
   const bar = h('header.vbar');
@@ -1080,7 +1083,10 @@ export async function viewerScreen(root, id) {
   // the document can be saved into SavDrive (over the file it came from, or as a copy) from the ⋮ menu and ⌘J
   if (V.file && window.SavOffice?.exporter) {
     if (V.file.driveId) await linkDrive(V.file, await seal(V.bytes));
-    window.SavOffice.exporter({ key: V.file.key, button: false /* it lives in SavDrive and saves itself: «Saved» under the name says so */, make: async () => ({ blob: new Blob([await outBytes()], { type: 'application/pdf' }), name: fileName() }), saved: () => { if (V.dirty && !V.editing) { ctx.setDirty(false); outBytes().then((b) => ctx.saved(b)).catch(() => {}); } } }); // saved in SavDrive: the copy on this device (the recent file) is this version too
+    // its own file is the .savpdf (the PDF with its bookmarks and the page of now); a .pdf of SavDrive goes back as a PDF,
+    // and says so with «.PDF» after its name
+    window.SavOffice.exporter({ key: V.file.key, button: false /* it lives in SavDrive and saves itself: «Saved» under the name says so */, formats: PDF_FORMAT,
+      make: async (ext) => (ext === 'pdf' ? { blob: new Blob([await outBytes()], { type: 'application/pdf' }), name: fileName() } : { blob: await toSavpdf(await outBytes(), { name: V.name, page: V.page, bookmarks: V.bookmarks }), name: savpdfName(V.name) }), saved: () => { if (V.dirty && !V.editing) { ctx.setDirty(false); outBytes().then((b) => ctx.saved(b)).catch(() => {}); } } }); // saved in SavDrive: the copy on this device (the recent file) is this version too
     // a PDF opened from the device (or made here) goes into SavDrive at once, in the folder SavPdfs, and stays linked to
     // it: from then on what changes (pages, text, highlights, notes, fields) goes back there on its own (settings: off)
     // the account learns which file of SavDrive it is, so the home can rename it, trash it, show it in SavDrive and open it
@@ -1132,7 +1138,10 @@ async function linkDrive(f, bytes) {
     const app = 'savpdfs', key = app + ':' + f.key, all = JSON.parse(localStorage.getItem('savoffice-drive-links') || '{}') || {};
     if (all[key]?.id === f.driveId) return;
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    all[key] = { id: f.driveId, name: f.name, href: location.pathname + location.search + '#/v/' + f.id, h: [...d].map((x) => x.toString(16).padStart(2, '0')).join('') };
+    // the name of its file in SavDrive, which may be a .savpdf (the name in SavPdfs is the one of the PDF)
+    let name = f.name;
+    try { const i = await fetch(new URL('../../savdrive/api/?r=node.info&id=' + encodeURIComponent(f.driveId), import.meta.url), { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json()); if (i?.info?.name) name = i.info.name; } catch { /* the name in SavPdfs */ }
+    all[key] = { id: f.driveId, name, href: location.pathname + location.search + '#/v/' + f.id, h: [...d].map((x) => x.toString(16).padStart(2, '0')).join('') };
     localStorage.setItem('savoffice-drive-links', JSON.stringify(all));
   } catch { /* private mode */ }
 }

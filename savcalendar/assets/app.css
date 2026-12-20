@@ -184,6 +184,8 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .crow > sav-dropdown { opacity: 0; } .crow:hover > sav-dropdown, .crow:focus-within > sav-dropdown { opacity: 1; }
 .ccheck { --sav-color-primary: var(--c); --sav-color-on-primary: #fff; } .ccheck::part(control) { border-color: var(--c); }
 .cname { flex: 1; min-width: 0; display: grid; line-height: 1.25; } .cname span { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cname small { font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cname small.err { color: var(--sav-color-danger); }
+/* a calendar made from an .ics of SavDrive: «.ICS» after its name (SavOffice.formatButton) */
+.cname .cnm { display: flex; align-items: center; gap: .35rem; min-width: 0; overflow: visible; } .cname .cnm > span:first-child { min-width: 0; } .cname .so-fmt-at { flex: none; overflow: visible; display: inline-flex; } .cname .so-fmt-at:empty { display: none; } .so-fmt-doc { --sav-control-sm: 1.35rem; --sav-font-size-sm: .68rem; letter-spacing: .02em; }
 .subopt { padding: .1rem 0 .3rem 2.2rem; } .sfoot { padding-top: 1rem; }
 .cdot { width: .8rem; height: .8rem; border-radius: 50%; background: var(--c); flex: none; }
 

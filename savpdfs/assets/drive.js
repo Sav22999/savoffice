@@ -32,7 +32,9 @@ const post = (r, body) => drivePost(r, body);
 let cfg = null;
 export const driveConfig = () => (cfg ||= fetch(api('auth.config'), { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json()).catch(() => ({})));
 
-export const driveRename = (id, name) => post('node.rename', { id, name });
+/** Renames the file of SavDrive of a PDF: a .savpdf there stays a .savpdf (the name in SavPdfs ends in .pdf). */
+export const driveRename = (id, name) => post('node.rename', { id, name: /\.savpdf$/i.test(linkedName(id)) ? name.replace(/\.pdf$/i, '') + '.savpdf' : name });
+const linkedName = (id) => { try { return Object.values(JSON.parse(localStorage.getItem('savoffice-drive-links') || '{}') || {}).find((l) => l?.id === id)?.name || ''; } catch { return ''; } };
 export const driveTrash = (id) => post('node.trash', { ids: [id] });
 export const driveRestore = (id) => post('node.restore', { ids: [id] });
 
