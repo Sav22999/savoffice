@@ -3,7 +3,7 @@ title: Write messages
 summary: Send, reply, react, edit and delete a message, the ticks, drafts, the search, the position and disappearing messages.
 category: create
 order: 10
-keywords: message, position, location, send location, where I am, map, write, send, reply, reaction, emoji, edit, delete, delete for everyone, ticks, read, delivered, draft, search, disappearing messages, timer
+keywords: message, position, location, send location, where I am, map, write, send, reply, reaction, emoji, edit, delete, delete for everyone, ticks, read, delivered, draft, search, disappearing messages, timer, bold, italic, underline, strikethrough, overline, spoiler, code, monospace, quote, formatting
 ---
 
 ## Write and send
@@ -12,7 +12,23 @@ Write in the **Write a message** box, at the bottom of the chat, and press [[key
 
 A message can be up to 20,000 characters long. Web addresses become links, and a message of emoji only is shown large (both are changed in [[menu:Settings > Messages]]).
 
-**Spoiler text**: the words between two pairs of bars, `||like this||`, arrive covered and are read by pressing them (pressed again, they are covered). Select the words in the box and choose [[icon:plus|Attach]] › **Spoiler text** to do it; with nothing selected, the bars show with the cursor between them. In the list of chats, in notifications and in replies they stay covered.
+## The format of the words
+
+Select some words in the box: a bar with the formats shows over it. Or use the keys, or write the marks yourself. Pressed again on words already formatted, the format goes.
+
+| Format | Keys | Marks |
+| --- | --- | --- |
+| **Bold** | [[key:Mod+B]] | `**words**` |
+| *Italic* | [[key:Mod+I]] | `__words__` |
+| Underline | [[key:Mod+U]] | `++words++` |
+| Overline | [[key:Mod+Shift+O]] | `^^words^^` |
+| Strikethrough | [[key:Mod+Shift+X]] | `~~words~~` |
+| Spoiler | [[key:Mod+Shift+P]] | `\|\|words\|\|` |
+| Code (monospace) | [[key:Mod+Shift+M]] | `` `words` `` |
+| Quote | [[key:Mod+Shift+.]] | `> ` at the start of the line |
+| Link with words | [[key:Mod+K]] | `[words](https://…)` |
+
+The **spoiler** arrives strongly blurred and is read by pressing it (pressed again, it is covered). In the list of chats, in notifications and in replies the words show without marks, and spoilers stay covered.
 
 > [!tip]
 > What you leave written without sending stays: it is the **draft** of that chat, and you find it again when you come back, also on another device.

@@ -526,4 +526,14 @@ video.vimg { width: 100%; background: #000; }
 .vmtime { font-variant-numeric: tabular-nums; font-weight: 600; } .vmnote { text-align: center; min-height: 1em; } .vmnote:empty { display: none; }
 .vmbtns { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .spoiler { transition: none; } .bvmsg.loading .vmicon { animation: none; } }
+/* the format of the words: in the bubbles, and the bar over the box when words are selected */
+.btext strong { font-weight: 700; } .btext u { text-decoration-thickness: 1px; text-underline-offset: 2px; } .btext .fovl { text-decoration: overline; text-decoration-thickness: 1px; }
+.btext .fcode { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; padding: .05em .35em; border-radius: 5px; background: color-mix(in oklab, currentColor 12%, transparent); white-space: pre-wrap; overflow-wrap: anywhere; }
+.btext .fquote { margin: .15rem 0 .25rem; padding: .15rem 0 .15rem .65rem; border-left: 3px solid color-mix(in oklab, currentColor 45%, transparent); opacity: .92; white-space: pre-wrap; }
+.btext .fquote:first-child { margin-top: 0; }
+.fmtbar { display: flex; align-items: center; gap: .1rem; flex-wrap: wrap; width: fit-content; max-width: 100%; margin: 0 auto .35rem; padding: .2rem; border: 1px solid var(--sav-color-border); border-radius: 12px; background: var(--sav-color-surface); box-shadow: 0 4px 16px rgb(0 0 0 / .12); }
+.fmtbar[hidden] { display: none; } .fmtsep { width: 1px; align-self: stretch; margin: .25rem .2rem; background: var(--sav-color-border); }
+.fmtb { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 8px; color: var(--sav-color-text); font-size: 1.05rem; }
+.fmtb:hover { background: var(--sav-color-surface-2); } .fmtb:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: -2px; }
+@media (max-width: 600px) { .fmtb { width: 2.4rem; height: 2.4rem; } }
 

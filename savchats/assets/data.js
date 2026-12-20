@@ -19,6 +19,7 @@
  *            re (reactions: ID -> emoji), exp (when it goes by itself), hist (the versions before an edit: [{text, at}]), k, by,
  *            who, val, pid (sys: what happened)}
  */
+import { plain } from './format.js';
 import { S, api, setSkew, tell } from './store.js';
 import { isOpen, newUid, open, seal, uidOf } from './vault.js';
 import { t } from './i18n.js';
@@ -159,9 +160,8 @@ export const nick = () => (pref('shareName') ? myName() : '');
 
 export const contact = (id) => S.contacts.get(id) || null;
 /** The name of an ID as this account sees it: the name given, the name they share, or the ID. */
-/** Words hidden as a spoiler: ||like this|| (shown only when pressed). In a preview, a notification or a quote they stay hidden. */
-export const SPOIL_RE = /\|\|(?!\|)([\s\S]+?)\|\|/g;
-export const hideSpoilers = (s) => String(s || '').replace(SPOIL_RE, '▒▒▒▒');
+/** The words of a message without their format marks, spoilers covered (format.js): for previews, notifications, quotes. */
+export const hideSpoilers = plain;
 export const nameOf = (id) => { if (id === S.me?.id) return t('you'); const c = contact(id); return c?.alias || c?.nick || groupNick(id) || fmtId(id); };
 /** The name somebody who is not a contact shares in a group of this account (the first group that knows one). */
 export function groupNick(id) {

@@ -11,7 +11,7 @@
 import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuAt, mobile, put, select, sharedLongPress, toast, face, hue, copyText } from './ui.js';
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
-import { hideSpoilers, SPOIL_RE, setPrefs, contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
+import { hideSpoilers, setPrefs, contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
 import { canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
@@ -19,6 +19,7 @@ import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
 import { pollDialog, pollView, closePoll } from './polls.js';
 import { locDialog, locName, locView } from './location.js';
 import { inviteView } from './suite.js';
+import { draw as drawFormat, hasMarks, MARKS } from './format.js';
 import { canRecordVideo, isVidMsg, MAX_VIDEO_MSG, openCamera, recordVideo, ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -180,25 +181,16 @@ export function sysText(m) {
 const URL_RE = /\b((?:https?:\/\/|www\.)[^\s<>"']+[^\s<>"'.,;:!?)\]])/gi;
 /** The words of a message, with its links (only http and https) when the settings say so. */
 export function richText(s) {
-  // ||words|| are a spoiler: covered until pressed (the cover is a button; pressed again it covers them back)
-  if (SPOIL_RE.test(s)) {
-    SPOIL_RE.lastIndex = 0;
-    const out = [];
-    let last = 0;
-    for (const m of s.matchAll(SPOIL_RE)) {
-      out.push(...linkText(s.slice(last, m.index)));
-      const sp = h('span.spoiler', { role: 'button', tabindex: 0, 'aria-label': t('spoiler_show'), 'aria-expanded': 'false', title: t('spoiler_show') }, ...linkText(m[1]));
-      const flip = (e) => { if (e.target.closest('a') && sp.classList.contains('shown')) return; e.preventDefault(); e.stopPropagation(); const on = sp.classList.toggle('shown'); sp.setAttribute('aria-expanded', String(on)); sp.setAttribute('aria-label', t(on ? 'spoiler_hide' : 'spoiler_show')); sp.title = t(on ? 'spoiler_hide' : 'spoiler_show'); };
-      sp.addEventListener('click', flip);
-      sp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') flip(e); });
-      out.push(sp);
-      last = m.index + m[0].length;
-    }
-    out.push(...linkText(s.slice(last)));
-    SPOIL_RE.lastIndex = 0;
-    return out;
-  }
-  return linkText(s);
+  // the format of the words (format.js): bold, italic, underline, overline, strikethrough, spoiler, code, quotes, links with words
+  return hasMarks(s) ? drawFormat(s, { text: linkText, spoiler: spoilerNode }) : linkText(s);
+}
+/** Words covered as a spoiler (strongly blurred) until pressed; pressed again they are covered back. */
+function spoilerNode(kids) {
+  const sp = h('span.spoiler', { role: 'button', tabindex: 0, 'aria-label': t('spoiler_show'), 'aria-expanded': 'false', title: t('spoiler_show') }, ...kids);
+  const flip = (e) => { if (e.target.closest('a') && sp.classList.contains('shown')) return; e.preventDefault(); e.stopPropagation(); const on = sp.classList.toggle('shown'); sp.setAttribute('aria-expanded', String(on)); sp.setAttribute('aria-label', t(on ? 'spoiler_hide' : 'spoiler_show')); sp.title = t(on ? 'spoiler_hide' : 'spoiler_show'); };
+  sp.addEventListener('click', flip);
+  sp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') flip(e); });
+  return sp;
 }
 function linkText(s) {
   const out = [];
@@ -896,20 +888,75 @@ async function convView(pane, c, o = {}) {
     ['images', t('from_photos'), () => fromPhotos()], // photos and videos of SavPhotos, several together (an album)
     ['layout-grid', t('suite_menu'), () => fromSuite()], // a copy of a file of another app, or a link to take part in it
     canRecordVideo() ? ['video', t('vmsg_menu'), () => videoMsgDialog()] : null, // a video message, from the front camera
-    ['eye-off', t('spoiler_text_menu'), () => spoilerText()], // ||words|| covered until pressed
     ['map-pin', t('loc_menu'), () => { if (!c.left) locDialog(c); }], // the position of now
     ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }], // a poll: in groups and between two people
   ].filter(Boolean), { placement: 'top-start' });
-  /** The words selected in the box become a spoiler (||…||); nothing selected: the marks, with the cursor between them. */
-  function spoilerText() {
-    if (c.left) return;
-    const el = ta.shadowRoot?.querySelector('textarea') || ta.querySelector?.('textarea');
-    const v = String(ta.value || ''), a = el?.selectionStart ?? v.length, b = el?.selectionEnd ?? v.length;
-    const sel = v.slice(a, b);
-    ta.value = v.slice(0, a) + '||' + sel + '||' + v.slice(b);
-    swap();
-    setTimeout(() => { ta.focus(); const at = a + 2 + sel.length; try { el?.setSelectionRange(sel ? at + 2 : a + 2, sel ? at + 2 : a + 2); } catch { /* not a text field */ } }, 30);
+  // ---------------------------------------------------------------- the format of the words
+  // words selected in the box: a bar over it (bold, italic, underline, overline, strikethrough, spoiler, code, quote, link),
+  // and the same with the keys; pressed again on words already marked, the mark goes
+  const field = () => ta.shadowRoot?.querySelector('textarea') || ta.querySelector?.('textarea');
+  const mod = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl+';
+  const keyName = (x) => mod + (x.shift ? '⇧' : '') + x.key.toUpperCase();
+  function mark(m) {
+    const el = field();
+    if (!el || c.left) return;
+    const v = String(ta.value || ''), a = el.selectionStart ?? v.length, b = el.selectionEnd ?? v.length, n = m.length;
+    let nv, sa, sb;
+    if (a >= n && v.slice(a - n, a) === m && v.slice(b, b + n) === m) { nv = v.slice(0, a - n) + v.slice(a, b) + v.slice(b + n); sa = a - n; sb = b - n; } // marked around: unmarked
+    else if (b - a >= 2 * n && v.slice(a, a + n) === m && v.slice(b - n, b) === m) { nv = v.slice(0, a) + v.slice(a + n, b - n) + v.slice(b); sa = a; sb = b - 2 * n; } // marked inside
+    else {
+      // the spaces at the edges of the selection stay outside the marks (a mark holds only around words)
+      let x = a, y = b;
+      while (x < y && /\s/.test(v[x])) x++;
+      while (y > x && /\s/.test(v[y - 1])) y--;
+      nv = v.slice(0, x) + m + v.slice(x, y) + m + v.slice(y); sa = x + n; sb = y + n;
+    }
+    ta.value = nv; swap();
+    setTimeout(() => { ta.focus(); try { field()?.setSelectionRange(sa, sb); } catch { /* not a text field */ } showBar(); }, 0);
   }
+  function quote() {
+    const el = field();
+    if (!el || c.left) return;
+    const v = String(ta.value || ''), a = v.lastIndexOf('\n', (el.selectionStart ?? 0) - 1) + 1;
+    let b = v.indexOf('\n', el.selectionEnd ?? v.length); if (b === -1) b = v.length;
+    const lines = v.slice(a, b).split('\n'), all = lines.every((l) => /^>\s?/.test(l));
+    const out = lines.map((l) => (all ? l.replace(/^>\s?/, '') : '> ' + l)).join('\n');
+    ta.value = v.slice(0, a) + out + v.slice(b); swap();
+    setTimeout(() => { ta.focus(); try { field()?.setSelectionRange(a, a + out.length); } catch { /* not a text field */ } showBar(); }, 0);
+  }
+  async function linkWords() {
+    const el = field();
+    if (!el || c.left) return;
+    const v = String(ta.value || ''), a = el.selectionStart ?? v.length, b = el.selectionEnd ?? v.length, words = v.slice(a, b).trim();
+    const { ask } = await import('./ui.js');
+    const url = await ask(t('fmt_link'), t('fmt_link_url'), /^https?:\/\//.test(words) ? words : 'https://', t('fmt_link_put'));
+    if (!url || !/^https?:\/\/\S+$/.test(url.trim())) { setTimeout(() => ta.focus(), 30); return; }
+    const put2 = `[${(words || url.trim()).replace(/[\[\]]/g, '')}](${url.trim()})`;
+    ta.value = v.slice(0, a) + put2 + v.slice(b); swap();
+    setTimeout(() => { ta.focus(); try { field()?.setSelectionRange(a + put2.length, a + put2.length); } catch { /* not a text field */ } }, 30);
+  }
+  const fmtBtn = (ic, label, keys, run) => { const b = h('button.fmtb', { type: 'button', title: label + (keys ? ` (${keys})` : ''), 'aria-label': label }, icon(ic)); b.addEventListener('pointerdown', (e) => e.preventDefault()); b.addEventListener('click', run); return b; };
+  const fmtBar = h('div.fmtbar', { role: 'toolbar', 'aria-label': t('fmt_bar'), hidden: true },
+    MARKS.map((x) => fmtBtn(x.icon, t('fmt_' + x.k), keyName(x), () => mark(x.m))),
+    h('span.fmtsep'),
+    fmtBtn('text-quote', t('fmt_quote'), mod + '⇧.', quote),
+    fmtBtn('link', t('fmt_link'), mod + 'K', linkWords));
+  function showBar() {
+    const el = field();
+    const on = !!el && document.activeElement === ta && el.selectionEnd > el.selectionStart && !c.left;
+    if (fmtBar.hidden === !on) return;
+    fmtBar.hidden = !on;
+  }
+  document.addEventListener('selectionchange', () => { if (!fmtBar.isConnected) return; showBar(); });
+  ta.addEventListener('focusout', () => setTimeout(() => { if (!fmtBar.matches(':hover')) fmtBar.hidden = true; }, 120));
+  ta.addEventListener('keydown', (e) => {
+    if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const m = MARKS.find((x) => x.key.toLowerCase() === k && !!x.shift === e.shiftKey);
+    if (m) { e.preventDefault(); e.stopPropagation(); mark(m.m); return; }
+    if (k === 'k' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); linkWords(); return; }
+    if ((k === '.' || k === '>') && e.shiftKey) { e.preventDefault(); e.stopPropagation(); quote(); }
+  }, true);
   /** Another app of SavOffice: a copy of a file (SavDrive) or, where the app shares by link, a link to take part for each person. */
   async function fromSuite() {
     if (c.left) return;
@@ -928,7 +975,7 @@ async function convView(pane, c, o = {}) {
   const micBtn = canRecord() ? h('sav-button.sendb.micb', { icon: 'mic', label: t('voice_rec'), title: t('voice_rec'), variant: 'primary', appearance: 'solid', square: true, disabled: c.left ? true : null, onclick: () => startRec() }) : null;
   const vrow = h('div.vrow', attachBtn, ta, sendBtn, micBtn);
   const recRow = h('div.vrow.vrec', { hidden: true, role: 'group', 'aria-label': t('voice_msg') });
-  put(composer, replyBar, vrow, recRow);
+  put(composer, replyBar, fmtBar, vrow, recRow);
   const swap = () => { if (!micBtn) return; const words = !!String(ta.value || '').trim() || !!editing; sendBtn.hidden = !words; micBtn.hidden = words; };
   swap();
   if (c.draft) { customElements.whenDefined('sav-textarea').then(() => { ta.value = c.draft; swap(); }); }

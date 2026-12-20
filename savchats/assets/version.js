@@ -1,7 +1,15 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.1';
+export const VERSION = '1.6.0';
 
 export const CHANGES = [
+  {
+    v: '1.6.0', date: '2026-12-20', items: [
+      ['The format of the words: bold, italic, underline, overline, strikethrough, spoiler, code (monospace), quotes and links with words', 'Il formato delle parole: grassetto, corsivo, sottolineato, linea sopra, barrato, spoiler, codice (monospazio), citazioni e link con parole'],
+      ['A bar of formats over the box when words are selected, and keys (⌘/Ctrl+B, I, U, ⇧O, ⇧X, ⇧P, ⇧M, ⇧., K); pressed again, the format goes', 'Una barra di formati sopra il riquadro quando selezioni delle parole, e i tasti (⌘/Ctrl+B, I, U, ⇧O, ⇧X, ⇧P, ⇧M, ⇧., K); premuto di nuovo, il formato si toglie'],
+      ['Spoiler text is a format (no longer in the + menu)', 'Il testo spoiler è un formato (non più nel menu +)'],
+      ['In the list of chats, notifications and replies the words show without marks; spoilers stay covered', 'Nell’elenco delle chat, nelle notifiche e nelle risposte le parole compaiono senza segni; gli spoiler restano coperti'],
+    ],
+  },
   {
     v: '1.5.1', date: '2026-12-20', items: [
       ['Spoiler text is strongly blurred, so it shows at a glance that something is hidden', 'Il testo spoiler è molto sfocato, così si vede subito che qualcosa è nascosto'],

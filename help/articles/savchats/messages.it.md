@@ -3,7 +3,7 @@ title: Scrivere i messaggi
 summary: Inviare, rispondere, reagire, modificare ed eliminare un messaggio, le spunte, le bozze, la ricerca, la posizione e i messaggi a scomparsa.
 category: create
 order: 10
-keywords: messaggio, posizione, inviare la posizione, dove sono, mappa, scrivere, inviare, rispondere, risposta, reazione, emoji, modificare, eliminare, elimina per tutti, spunte, letto, consegnato, bozza, cercare, messaggi a scomparsa, timer
+keywords: messaggio, posizione, inviare la posizione, dove sono, mappa, scrivere, inviare, rispondere, risposta, reazione, emoji, modificare, eliminare, elimina per tutti, spunte, letto, consegnato, bozza, cercare, messaggi a scomparsa, timer, grassetto, corsivo, sottolineato, barrato, linea sopra, spoiler, codice, monospazio, citazione, formattazione
 ---
 
 ## Scrivere e inviare
@@ -12,7 +12,23 @@ Scrivi nel riquadro **Scrivi un messaggio**, in fondo alla chat, e premi [[key:E
 
 Un messaggio può essere lungo fino a 20.000 caratteri. Gli indirizzi web diventano link, e un messaggio di sole emoji si mostra grande (si cambiano in [[menu:Impostazioni > Messaggi]]).
 
-**Testo spoiler**: le parole tra due coppie di barre, `||così||`, arrivano coperte e si leggono premendole (premute di nuovo, si coprono). Seleziona le parole nel riquadro e scegli [[icon:plus|Allega]] › **Testo spoiler** per metterle tu; senza selezione, le barre compaiono con il cursore in mezzo. Nell’elenco delle chat, nelle notifiche e nelle risposte restano coperte.
+## Il formato delle parole
+
+Seleziona delle parole nel riquadro: sopra compare una barra con i formati. Oppure usa i tasti, o scrivi i segni tu stesso. Premuto di nuovo su parole già formattate, il formato si toglie.
+
+| Formato | Tasti | Segni |
+| --- | --- | --- |
+| **Grassetto** | [[key:Mod+B]] | `**parole**` |
+| *Corsivo* | [[key:Mod+I]] | `__parole__` |
+| Sottolineato | [[key:Mod+U]] | `++parole++` |
+| Linea sopra | [[key:Mod+Shift+O]] | `^^parole^^` |
+| Barrato | [[key:Mod+Shift+X]] | `~~parole~~` |
+| Spoiler | [[key:Mod+Shift+P]] | `\|\|parole\|\|` |
+| Codice (monospazio) | [[key:Mod+Shift+M]] | `` `parole` `` |
+| Citazione | [[key:Mod+Shift+.]] | `> ` all’inizio della riga |
+| Link con parole | [[key:Mod+K]] | `[parole](https://…)` |
+
+Lo **spoiler** arriva molto sfocato e si legge premendolo (premuto di nuovo, si copre). Nell’elenco delle chat, nelle notifiche e nelle risposte le parole compaiono senza segni, e gli spoiler restano coperti.
 
 > [!tip]
 > Quello che lasci scritto senza inviare resta: è la **bozza** di quella chat, e la ritrovi quando ci torni, anche su un altro dispositivo.
