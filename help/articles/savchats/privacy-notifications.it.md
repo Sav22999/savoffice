@@ -3,7 +3,7 @@ title: Privacy e notifiche
 summary: Cosa sanno di te gli altri (consegna, lettura, sta scrivendo, soprannome), i contatti bloccati, le notifiche e il suono.
 category: customise
 order: 20
-keywords: privacy, conferme di lettura, spunte blu, consegna, sta scrivendo, soprannome, bloccati, notifiche, suono, anteprima, silenzia
+keywords: privacy, conferme di lettura, spunte blu, consegna, sta scrivendo, soprannome, bloccati, notifiche, suono, anteprima, silenzia, sta registrando, sta inviando, sta scegliendo
 ---
 
 ## Cosa sanno di te gli altri
@@ -16,7 +16,7 @@ In [[menu:Impostazioni > Privacy]]:
 - **Mostra il tuo stato** e **Il tuo stato**: i tuoi contatti vedono se sei **Online** (pallino verde, mentre SavChats è aperto), **Occupato** (pallino rosso con una barra) o **Offline** (cerchio vuoto). **Automatico** passa da solo da online a offline; puoi scegliere anche **Occupato** o **Offline (sempre)**. Spento, gli altri vedono **Non disponibile** (cerchio tratteggiato) e tu non vedi più il loro: la [[icon:circle-help|i]] accanto spiega i segni.
 - **Fai sapere quando un messaggio è arrivato**: le due spunte per chi ti scrive. Spento, non le vedi più nemmeno dagli altri.
 - **Fai sapere quando leggi**: le spunte di lettura per chi ti scrive. Spento, non vedi più nemmeno quando gli altri leggono i tuoi.
-- **Fai sapere quando stai scrivendo**: “sta scrivendo…” nella loro chat.
+- **Fai sapere quando stai scrivendo**: “sta scrivendo…” nella loro chat. Con la stessa impostazione vedono anche cosa stai facendo: “sta registrando un vocale…” o “un messaggio video…”, “sta scegliendo foto o video…” (con la finestra di invio o SavPhotos aperte) e “sta inviando foto…”, “un video…”, “un vocale…”, “un audio…” o “un file…” mentre si carica.
 - **Mostra chi sta scrivendo**: se lo spegni, non vedi più “sta scrivendo…” degli altri, né nell’elenco né nella chat.
 - **Contatti bloccati**: quanti sono. I loro messaggi non ti arrivano; li sblocchi dalla pagina **Contatti** ([Aggiungere i contatti](help:savchats/add-contacts)).
 

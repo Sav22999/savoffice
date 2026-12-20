@@ -12,7 +12,7 @@ import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuA
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
 import { hideSpoilers, setPrefs, contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
-import { markPlayed, canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
+import { markPlayed, activity, actOf, canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
@@ -457,11 +457,17 @@ export function lockedPane() {
 
 // ------------------------------------------------------------------ the list
 
-/** "is writing…", or "is recording a voice message…" when all the ones writing are recording. */
+/** What the ones writing are doing, when they all do the same: '' (writing), 'rec', 'vrec', 'pick', 'send…' (sync.js ACTS). */
+const sameAct = (c, who) => { const k = actOf(c, who[0]); return who.every((id) => actOf(c, id) === k) ? k : ''; };
+/** "is writing…", or what they are all doing: "is recording a voice message…", "is sending photos…"… */
 function typingText(c, who, names) {
-  const rec = recorders(c), all = who.length && who.every((id) => rec.includes(id));
-  return c.type === 'g' ? t(all ? 'rec_who' : 'typing_who', { who: names }) : t(all ? 'recording' : 'typing');
+  const k = who.length ? sameAct(c, who) : '';
+  if (!k) return c.type === 'g' ? t('typing_who', { who: names }) : t('typing');
+  if (k === 'rec') return c.type === 'g' ? t('rec_who', { who: names }) : t('recording');
+  return c.type === 'g' ? names + ' ' + t('act_' + k) : t('act_' + k);
 }
+/** The icon before the moving dots: what is being done. */
+const ACT_ICON = { rec: 'mic', vrec: 'video', pick: 'images', sendimg: 'upload', sendvid: 'upload', sendmedia: 'upload', sendvoice: 'upload', sendvmsg: 'upload', sendaud: 'upload', sendfile: 'upload' };
 
 function chatRow(c) {
   const m = S.last.get(c.uid), n = S.unread.get(c.uid) || 0, who = typers(c);
@@ -592,7 +598,7 @@ async function convView(pane, c, o = {}) {
     typeBox.hidden = !who.length;
     if (!who.length) { typeBox.replaceChildren(); typeSig = ''; return; }
     const id = who[0], group = c.type === 'g', said = typingText(c, who, who.map(nameOf).join(', '));
-    const rec = who.every((x) => recorders(c).includes(x)); // a voice message being recorded: a microphone before the dots
+    const rec = sameAct(c, who); // something else than writing: its icon before the dots
     // drawn again only when who is writing changes: the bubble pops in once, its dots keep moving
     const sig = [who.join(), rec, said, gen].join('|');
     if (was && sig === typeSig && typeBox.firstChild) return;
@@ -601,7 +607,7 @@ async function convView(pane, c, o = {}) {
       group && pref('avatars') ? face(nameOf(id), hue(id), 30) : null,
       h('div.bcol', h('div.bub.dots', { role: 'img', 'aria-label': said },
         group && pref('names') ? h('div.bname', { style: `--h:${hue(id)}` }, who.length > 1 ? who.map(nameOf).join(', ') : nameOf(id)) : null,
-        h('span.tdots', rec ? icon('mic', { class: 'tmic' }) : null, h('i'), h('i'), h('i'))))));
+        h('span.tdots', rec ? icon(ACT_ICON[rec] || 'mic', { class: 'tmic' }) : null, h('i'), h('i'), h('i'))))));
     if (!was && stick) scroller.scrollTop = scroller.scrollHeight;
   };
   /*
@@ -997,7 +1003,9 @@ async function convView(pane, c, o = {}) {
     if (c.left) return;
     const { mediaDialog } = await import('../../assets/savoffice/media.js');
     const take = { onFiles: async () => {} };
-    mediaDialog({ open: 'photos', multiple: true, image: take, video: take, onAny: async (files) => { sendFiles(files).catch(fail); } });
+    const md = mediaDialog({ open: 'photos', multiple: true, image: take, video: take, onAny: async (files) => { sendFiles(files).catch(fail); } });
+    const done = activity(c, 'pick'); // «is choosing photos or videos…» while the window is open
+    md?.closed?.then(done, done);
   }
   // a voice message: the microphone takes the place of Send while nothing is written (where the browser can record)
   const micBtn = canRecord() ? h('sav-button.sendb.micb', { icon: 'mic', label: t('voice_rec'), title: t('voice_rec'), variant: 'primary', appearance: 'solid', square: true, disabled: c.left ? true : null, onclick: () => startRec() }) : null;
@@ -1078,6 +1086,7 @@ async function convView(pane, c, o = {}) {
     const caption = withCaption ? String(ta.value || '').trim() : '';
     if (caption && files.length === 1) { ta.value = ''; swap(); }
     for (const file of files) {
+      const done = activity(c, isImage(file) ? 'sendimg' : isVideo(file) ? 'sendvid' : isAudio(file) ? 'sendaud' : 'sendfile');
       const card = h('div.upl', icon('upload'), h('span', file.name), h('sav-progress-bar', { value: 0 }));
       inner.append(card);
       scroller.scrollTop = scroller.scrollHeight;
@@ -1085,7 +1094,7 @@ async function convView(pane, c, o = {}) {
         const f = await upload(file, (p) => { card.querySelector('sav-progress-bar').value = Math.round(p * 100); });
         card.remove();
         await sendMsg(c, { t: 'file', file: f, text: files.length === 1 ? caption : '' });
-      } catch (e) { card.remove(); fail(e); }
+      } catch (e) { card.remove(); fail(e); } finally { done(); }
     }
   }
   window.__savchatsSend = sendFiles; // a file handed over by another app goes here (app.js)
@@ -1116,7 +1125,8 @@ async function convView(pane, c, o = {}) {
       note.textContent = items.length > ALBUM ? t('album_split', { n: items.length, k: Math.ceil(items.length / ALBUM) }) : t('album_n_sel', { n: items.length });
     };
     draw();
-    d = dialog({ title: t('album_title'), width: '40rem', cls: 'albdlg', body: [grid, note, cap, spoil], onclose: () => urls.forEach((u) => URL.revokeObjectURL(u)), actions: [
+    const done = activity(c, 'pick'); // «is choosing photos or videos…» while the window is open
+    d = dialog({ title: t('album_title'), width: '40rem', cls: 'albdlg', body: [grid, note, cap, spoil], onclose: () => { done(); urls.forEach((u) => URL.revokeObjectURL(u)); }, actions: [
       { label: t('cancel') },
       { label: t('send'), icon: 'send-horizontal', primary: true, run: () => {
         if (words) { ta.value = ''; swap(); if (c.draft) { c.draft = ''; putConv(c); } }
@@ -1124,6 +1134,11 @@ async function convView(pane, c, o = {}) {
       } }] });
   }
   async function sendAlbum(items, text, spoiler = false) {
+    const vids = items.filter(isVideo).length;
+    const done = activity(c, !vids ? 'sendimg' : vids === items.length ? 'sendvid' : 'sendmedia');
+    try { await sendAlbumParts(items, text, spoiler); } finally { done(); }
+  }
+  async function sendAlbumParts(items, text, spoiler) {
     for (let k = 0; k < items.length; k += ALBUM) {
       const part = items.slice(k, k + ALBUM);
       const bar = h('sav-progress-bar', { value: 0 }), label = h('span', t('album_up', { i: 1, n: part.length }));
@@ -1198,19 +1213,20 @@ async function convView(pane, c, o = {}) {
     const card = h('div.upl', icon('mic'), h('span', t('voice_msg') + ' · ' + fmtDur(v.dur)), h('sav-progress-bar', { value: 0 }));
     inner.append(card);
     scroller.scrollTop = scroller.scrollHeight;
+    const done = activity(c, 'sendvoice');
     try {
       const f = await upload(v.file, (p) => { card.querySelector('sav-progress-bar').value = Math.round(p * 100); });
       Object.assign(f, { voice: 1, dur: v.dur, wave: v.wave });
       card.remove();
       await sendMsg(c, { t: 'file', file: f, reply });
-    } catch (e) { card.remove(); fail(e); }
+    } catch (e) { card.remove(); fail(e); } finally { done(); }
   }
   // ---------------------------------------------------------------- video messages
   // the front camera in a circle: Record, then Stop (at most a minute: then it stops by itself); it is seen again before
   // Send, or done again. With sound or without: for who does not speak, a video message is what a voice message is to others.
   async function videoMsgDialog() {
     if (c.left || contact(c.peer)?.blocked) return;
-    let cam = null, rec = null, got = null, tick = null, url = '', wantAudio = pref('vmsgAudio') !== false;
+    let cam = null, rec = null, got = null, tick = null, url = '', wantAudio = pref('vmsgAudio') !== false, recAct = null;
     const live = h('video.vmlive', { muted: true, playsinline: true, autoplay: true });
     const ring = h('div.vmring', live);
     const time = h('span.vmtime', { role: 'timer' }, `0:00 / ${fmtDur(MAX_VIDEO_MSG)}`);
@@ -1219,7 +1235,7 @@ async function convView(pane, c, o = {}) {
     const row = h('div.vmbtns');
     const body = h('div.vmrec', ring, time, sound, note, row);
     const stopCam = () => { cam?.stream.getTracks().forEach((x) => x.stop()); cam = null; };
-    const d = dialog({ title: t('vmsg_title'), width: '24rem', cls: 'vmdlg', body, actions: [{ label: t('cancel') }], onclose: () => { clearInterval(tick); rec?.cancel(); stopCam(); if (url) URL.revokeObjectURL(url); typing(c, false); } });
+    const d = dialog({ title: t('vmsg_title'), width: '24rem', cls: 'vmdlg', body, actions: [{ label: t('cancel') }], onclose: () => { clearInterval(tick); rec?.cancel(); stopCam(); if (url) URL.revokeObjectURL(url); recAct?.(); recAct = null; } });
     const start = async () => {
       stopCam();
       note.textContent = '';
@@ -1236,6 +1252,7 @@ async function convView(pane, c, o = {}) {
     const record = () => {
       if (!cam) return;
       rec = recordVideo(cam.stream);
+      recAct = activity(c, 'vrec'); // «is recording a video message…»
       sound.disabled = true;
       ring.classList.add('rec');
       tick = setInterval(() => { const s = rec.secs(); time.textContent = `${fmtDur(s)} / ${fmtDur(MAX_VIDEO_MSG)}`; ring.style.setProperty('--p', String(Math.min(1, s / MAX_VIDEO_MSG))); if (s >= MAX_VIDEO_MSG) stop(); }, 200);
@@ -1245,6 +1262,7 @@ async function convView(pane, c, o = {}) {
       if (!rec || rec.stopping) return;
       rec.stopping = true;
       clearInterval(tick);
+      recAct?.(); recAct = null;
       got = await rec.stop();
       rec = null;
       stopCam();
@@ -1270,12 +1288,13 @@ async function convView(pane, c, o = {}) {
     const card = h('div.upl', icon('video'), h('span', t('video_msg') + ' · ' + fmtDur(v.dur)), h('sav-progress-bar', { value: 0 }));
     inner.append(card);
     scroller.scrollTop = scroller.scrollHeight;
+    const done = activity(c, 'sendvmsg');
     try {
       const f = await upload(v.file, (p) => { card.querySelector('sav-progress-bar').value = Math.round(p * 100); });
       Object.assign(f, { vmsg: 1, dur: v.dur, mute: v.audio ? undefined : 1 });
       card.remove();
       await sendMsg(c, { t: 'file', file: f, reply });
-    } catch (e) { card.remove(); fail(e); }
+    } catch (e) { card.remove(); fail(e); } finally { done(); }
   }
   composer.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !recRow.hidden) { e.preventDefault(); e.stopPropagation(); if (recording) cancelRec(); else closeRec(); } }, true); // before the tooltip of the button in focus takes Escape
 

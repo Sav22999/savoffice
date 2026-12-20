@@ -3,7 +3,7 @@ title: Privacy and notifications
 summary: What others learn about you (delivery, reading, is writing, nickname), blocked contacts, notifications and sound.
 category: customise
 order: 20
-keywords: privacy, read receipts, blue ticks, delivery, is writing, typing, nickname, blocked, notifications, sound, preview, mute
+keywords: privacy, read receipts, blue ticks, delivery, is writing, typing, nickname, blocked, notifications, sound, preview, mute, recording, sending, choosing
 ---
 
 ## What others learn about you
@@ -16,7 +16,7 @@ In [[menu:Settings > Privacy]]:
 - **Show your status** and **Your status**: your contacts see whether you are **Online** (green dot, while SavChats is open), **Busy** (red dot with a bar) or **Offline** (empty circle). **Automatic** goes from online to offline by itself; you can also choose **Busy** or **Offline (always)**. Off, the others see **Not available** (dashed circle) and you no longer see theirs: the [[icon:circle-help|i]] beside it explains the signs.
 - **Say when a message arrived**: the two ticks for whoever writes to you. Off, you no longer see them from the others either.
 - **Say when you read**: the read ticks for whoever writes to you. Off, you no longer see when the others read yours either.
-- **Say when you are writing**: “is writing…” in their chat.
+- **Say when you are writing**: “is writing…” in their chat. With the same setting they also see what you are doing: “is recording a voice message…” or “a video message…”, “is choosing photos or videos…” (with the send window or SavPhotos open) and “is sending photos…”, “a video…”, “a voice message…”, “an audio…” or “a file…” while it uploads.
 - **Show who is writing**: if you turn it off, you no longer see “is writing…” of the others, neither in the list nor in the chat.
 - **Blocked contacts**: how many there are. Their messages do not reach you; unblock them from the **Contacts** page ([Add contacts](help:savchats/add-contacts)).
 

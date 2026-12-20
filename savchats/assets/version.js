@@ -1,7 +1,13 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.7.0';
+export const VERSION = '1.8.0';
 
 export const CHANGES = [
+  {
+    v: '1.8.0', date: '2026-12-20', items: [
+      ['What the others are doing, beside «is writing»: recording a voice message or a video message, choosing photos or videos, sending photos, a video, a voice message, an audio or a file', 'Cosa stanno facendo gli altri, oltre a «sta scrivendo»: registra un vocale o un messaggio video, sceglie foto o video, invia foto, un video, un vocale, un audio o un file'],
+      ['Shown in the chat (with its icon before the dots) and in the list; same settings and group rules as «is writing»', 'Si vede nella chat (con la sua icona prima dei puntini) e nell’elenco; stesse impostazioni e regole dei gruppi di «sta scrivendo»'],
+    ],
+  },
   {
     v: '1.7.0', date: '2026-12-20', items: [
       ['Listened and Watched: a voice message, an audio, a video or a video message heard or watched (almost) to the end shows it on its ticks and in the message info; same rules as Read', 'Ascoltato e Visto: un vocale, un audio, un video o un messaggio video ascoltato o guardato (quasi) fino alla fine lo mostra sulle spunte e nelle info del messaggio; stesse regole di Letto'],

@@ -88,7 +88,7 @@ export async function deliver(c, m) {
   return m;
 }
 
-/** "Writing…" (or, with kind 'rec', "recording a voice message…") told to the people of a chat (at most every 4 seconds
+/** "Writing…" (or, with a kind, what else is being done: ACTS) told to the people of a chat (at most every 4 seconds
  *  while it lasts, and once when it stops). */
 let typedAt = 0, typedConv = null, typedKind = '';
 export function typing(c, on, kind = '') {
@@ -99,7 +99,31 @@ export function typing(c, on, kind = '') {
   typedAt = on ? n : 0;
   typedConv = on ? c.uid : null;
   typedKind = on ? kind : '';
-  sendTo(c, { k: 'typ', g: c.type === 'g' ? c.gid : undefined, on: !!on, rec: on && kind === 'rec' ? true : undefined }, { eph: true }).catch(() => {});
+  // rec: what devices before 1.8 understand (a voice message); act: the kind of activity (writing when none)
+  sendTo(c, { k: 'typ', g: c.type === 'g' ? c.gid : undefined, on: !!on, rec: on && kind === 'rec' ? true : undefined, act: on && kind ? kind : undefined }, { eph: true }).catch(() => {});
+}
+/**
+ * What can be done in a chat besides writing, told as «is writing» is (same Settings and group rules): recording a voice
+ * message or a video message, choosing photos or videos (the send window, SavPhotos), sending them (while they upload).
+ */
+export const ACTS = ['rec', 'vrec', 'pick', 'sendimg', 'sendvid', 'sendmedia', 'sendvoice', 'sendvmsg', 'sendaud', 'sendfile'];
+const doing = []; // what this device is doing now, the last one first told
+let doingTimer = 0;
+/** Starts an activity in a chat and keeps telling it while it lasts (every 4.5 s); the function returned ends it. */
+export function activity(c, kind) {
+  const a = { c, kind };
+  doing.push(a);
+  const beat = () => { const top = doing[doing.length - 1]; if (top) typing(top.c, true, top.kind); };
+  beat();
+  if (!doingTimer) doingTimer = setInterval(beat, 4500);
+  return () => {
+    const i = doing.indexOf(a);
+    if (i < 0) return;
+    doing.splice(i, 1);
+    if (doing.length) return beat();
+    clearInterval(doingTimer); doingTimer = 0;
+    typing(c, false);
+  };
 }
 
 /** A reaction to a message ('' takes it away). */
@@ -753,16 +777,19 @@ function onTyping(from, o) {
   const box = S.typing.get(c.uid) || {};
   if (o.on) { box[from] = Date.now() + 7000; hurry(15000); } else delete box[from];
   S.typing.set(c.uid, box);
-  const rb = recs.get(c.uid) || new Set();
-  if (o.on && o.rec) rb.add(from); else rb.delete(from);
-  recs.set(c.uid, rb);
+  const ab = acts.get(c.uid) || {};
+  const kind = ACTS.includes(o.act) ? o.act : o.rec ? 'rec' : '';
+  if (o.on && kind) ab[from] = kind; else delete ab[from];
+  acts.set(c.uid, ab);
   tell('typing');
 }
 /** Who is writing in a chat now. */
 export const typers = (c) => { const box = S.typing.get(c.uid) || {}, n = Date.now(); return Object.keys(box).filter((id) => box[id] > n); };
-const recs = new Map(); // chat -> who is recording a voice message (among the ones writing)
+const acts = new Map(); // chat -> {SavChats ID: kind of activity} (among the ones writing; none: writing)
+/** What one of the ones writing in a chat is doing: '' (writing) or one of ACTS. */
+export const actOf = (c, id) => acts.get(c.uid)?.[id] || '';
 /** Who, of the ones writing in a chat, is recording a voice message. */
-export const recorders = (c) => typers(c).filter((id) => recs.get(c.uid)?.has(id));
+export const recorders = (c) => typers(c).filter((id) => actOf(c, id) === 'rec');
 setInterval(() => { if (S.typing.size) tell('typing'); }, 3000);
 
 // ------------------------------------------------------------------ read

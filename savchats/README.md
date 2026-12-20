@@ -34,6 +34,8 @@ of [SavOffice](../), at `/savchats/`. Italian and English.
 - **Format of the words** (`assets/format.js`) — plain-text marks: `**bold**`, `__italic__`, `++underline++`, `^^overline^^`,
   `~~strike~~`, `||spoiler||`, `` `code` ``, `^{sup}`, `_{sub}`, `> quote`, `[words](https://…)`; a bar over the box on a selection,
   the same items in the right-click menu (`ta.soMenu`), and keys.
+- **Activities** — `activity(c, kind)` (sync.js) keeps telling a kind of `typ` (`act`: recording, choosing, sending…) every
+  4.5 s while it lasts; same settings and rules as «is writing».
 - **Listened / Watched** — a receipt `{k:'rcpt', s:'p'}` when a voice message, audio, video or video message is played to 90 %
   (`markPlayed`); kept in `m.pl`, shown as the Read badge with headphones or an eye; same rules as Read.
 - **Spoilers and video messages** — `||words||` blurred until pressed (previews, notifications and quotes show `plain()`);
