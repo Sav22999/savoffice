@@ -551,4 +551,5 @@ video.vimg { width: 100%; background: #000; }
 .msg.me:has(.bvmsg) .tk.read { color: var(--read); } .msg.me:has(.bvmsg) .tk.read .tkon { stroke: var(--sav-color-surface); }
 /* the kind of a message (photo, voice message, poll…) before its words in a preview or a quote: an icon of the app */
 .kicon { font-size: .95em; vertical-align: -.14em; margin-inline-end: .28em; opacity: .85; flex: none; }
-
+/* a spoiler of mine opened by the others: a small open eye by the time */
+.spseen { display: inline-flex; opacity: .85; } .spseen sav-icon { font-size: .8rem; }

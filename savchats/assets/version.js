@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.8.3';
+export const VERSION = '1.9.0';
 
 export const CHANGES = [
+  {
+    v: '1.9.0', date: '2026-12-20', items: [
+      ['Spoiler opened: when the others press a spoiler of yours (words or a photo), a small open eye shows by the time, and Message info says when; same rules as Read', 'Spoiler aperto: quando gli altri premono un tuo spoiler (parole o foto), accanto all’ora compare un piccolo occhio aperto, e le Info del messaggio dicono quando; stesse regole di Letto'],
+    ],
+  },
   {
     v: '1.8.3', date: '2026-12-20', items: [
       ['Bubbles «With a tail»: the tail of the icon of SavChats (a small wedge under the bubble, near its corner), only on the last bubble of a group', 'Fumetti «Con la coda»: la coda dell’icona di SavChats (un piccolo triangolo sotto il fumetto, vicino all’angolo), solo sull’ultimo fumetto di un gruppo'],

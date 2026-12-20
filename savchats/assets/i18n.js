@@ -641,6 +641,8 @@ const T = {
   st_delivered: ['Delivered', 'Consegnato'],
   st_failed: ['Not sent', 'Non inviato'],
   st_heard: ['Listened', 'Ascoltato'],
+  spoiler_opened: ['Spoiler opened', 'Spoiler aperto'],
+  spoiler_opened_n: ['Spoiler opened by {n} of {k}', 'Spoiler aperto da {n} su {k}'],
   st_seen: ['Watched', 'Visto'],
   tkl_heard: ['The voice message or the audio was heard (almost) to the end, by everybody it went to. Headphones beside the badge.', 'Il vocale o l’audio è stato ascoltato (quasi) fino alla fine, da tutti quelli a cui è andato. Le cuffie accanto al bollino.'],
   tkl_seen: ['The video or the video message was watched (almost) to the end, by everybody it went to. An eye beside the badge.', 'Il video o il messaggio video è stato guardato (quasi) fino alla fine, da tutti quelli a cui è andato. Un occhio accanto al bollino.'],

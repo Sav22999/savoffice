@@ -651,7 +651,8 @@ async function onReceipt(c, from, o) {
   for (const m of found.values()) {
     if (!m.me) continue;
     if (o.s === 'p') m.pl = { ...(m.pl || {}), [from]: m.pl?.[from] || at }; // listened to or watched (almost) to the end
-    if (o.s === 'r' || o.s === 'p') { m.rd = { ...(m.rd || {}), [from]: m.rd?.[from] || at }; m.dl = { ...(m.dl || {}), [from]: m.dl?.[from] || at }; } else m.dl = { ...(m.dl || {}), [from]: m.dl?.[from] || at };
+    if (o.s === 's') m.so = { ...(m.so || {}), [from]: m.so?.[from] || at }; // a spoiler of it opened
+    if (o.s === 'r' || o.s === 'p' || o.s === 's') { m.rd = { ...(m.rd || {}), [from]: m.rd?.[from] || at }; m.dl = { ...(m.dl || {}), [from]: m.dl?.[from] || at }; } else m.dl = { ...(m.dl || {}), [from]: m.dl?.[from] || at };
     putMsg(c.uid, m);
   }
 }
@@ -823,6 +824,14 @@ export async function markPlayed(c, m) {
   putMsg(c.uid, m);
   if (!pref('sendRead') && !c.rcpt) return;
   await sendTo(c, { k: 'rcpt', s: 'p', mids: [m.mid], g: c.type === 'g' ? c.gid : undefined }, { to: [m.from] }).catch(() => {});
+}
+/** A spoiler of a message of somebody else opened (its words or its photo): told to who sent it, once, as Read is. */
+export async function markSpoiler(c, m) {
+  if (!m || m.me || m.spoilSeen || m.del || !m.from) return;
+  m.spoilSeen = now();
+  putMsg(c.uid, m);
+  if (!pref('sendRead') && !c.rcpt) return;
+  await sendTo(c, { k: 'rcpt', s: 's', mids: [m.mid], g: c.type === 'g' ? c.gid : undefined }, { to: [m.from] }).catch(() => {});
 }
 /** Messages that live only for a while and whose time is over: gone from the chat and the archive. */
 export async function sweep(c) {

@@ -53,6 +53,7 @@ Under each of your messages, next to the time:
 | two ticks in a coloured badge | **Read**: they read it, if they let it be known |
 | the badge with headphones [[icon:headphones|Listened]] | **Listened**: they heard the voice message or the audio (almost) to the end |
 | the badge with an eye [[icon:eye|Watched]] | **Watched**: they watched the video or the video message (almost) to the end |
+| an open eye [[icon:eye|Spoiler opened]] by the time | **Spoiler opened**: they pressed the spoiler of the message (in groups, how many opened it) |
 | [[icon:circle-alert|Not sent]] | it did not leave: press **Send again** |
 
 In a group the ticks become two when the message reached everyone, in the badge when everyone read it. **What the ticks mean**, in the [[icon:info|Details]] panel of every chat and in Message info, explains them with their signs. Delivered and Read go both ways: if you do not let the others know them, you do not see them from the others either. Which ticks to see is chosen in [[menu:Settings > Messages]]; what to let others know in [[menu:Settings > Privacy]] ([Privacy and notifications](help:savchats/privacy-notifications)).
@@ -67,7 +68,7 @@ Move over a message: **React**, [[reply]] and [[icon:ellipsis|More]] appear. A r
 - **Reply** (or double-click the message): the quoted message shows above your reply. Pressing the quote takes you to the original message.
 - **Copy** copies the text.
 - **Edit**, only for your text messages, within 30 minutes of sending and if the chat allows it: change the text and send. Everyone sees **edited**: press it, or choose **Previous versions** in the menu, to see every version of the message, which always stay visible. With the box empty, [[key:Up]] edits your last message; [[key:Esc]] cancels.
-- **Message info**: when it was sent or received, whether it was edited, when it disappears, and for each person whether it is **Sent**, **Delivered**, **Read**, **Listened** or **Watched**, with the time. «Listened» and «Watched» follow the rules of «Read»: only who tells when they read sees them, and in a group that asks for it they hold for everybody.
+- **Message info**: when it was sent or received, whether it was edited, when it disappears, and for each person whether it is **Sent**, **Delivered**, **Read**, **Listened** or **Watched**, with the time. «Listened», «Watched» and «Spoiler opened» follow the rules of «Read»: only who tells when they read sees them, and in a group that asks for it they hold for everybody.
 
 ## Delete a message
 

@@ -12,7 +12,7 @@ import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuA
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
 import { hideSpoilers, setPrefs, contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
-import { markPlayed, activity, actOf, canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
+import { markPlayed, markSpoiler, activity, actOf, canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
@@ -95,6 +95,14 @@ export function presenceLegend(placement = 'bottom', withLabel = false) {
 export function levelsHelp(placement = 'bottom') {
   const one = (l) => h('div.tklrow', h('span.tklpic', levelDots(l)), h('span', h('b', t('level_' + l)), h('small', t('lvl_how_' + l))));
   return h('sav-info-tip.lvlhelp', { heading: t('lvl_title'), placement, size: 'sm', style: '--width: 22rem' }, h('div.tkl', one(1), one(2), one(3), h('p.tklnote', t('lvl_key'))));
+}
+/** A spoiler of this account opened by the others: a small open eye by the time (who and when: Message info). Rules of Read. */
+function spoilSeen(m, c) {
+  const n = Object.keys(m.so || {}).length;
+  if (!n || !seesRead(c)) return null;
+  const to = (m.to || []).filter((x) => x !== S.me?.id).length;
+  const said = c.type === 'g' && to > 1 ? t('spoiler_opened_n', { n, k: to }) : t('spoiler_opened');
+  return h('span.spseen', { title: said, role: 'img', 'aria-label': said }, icon('eye'));
 }
 /** Listened to / watched: the badge of Read with headphones or an eye beside it (a shape more, not a colour). */
 const playedTicks = (s, title) => h('span.tk.read.played', { title: title || t('st_' + s), role: 'img', 'aria-label': t('st_' + s) }, h('span', { html: tickSvg('read') }), icon(s === 'heard' ? 'headphones' : 'eye'));
@@ -618,7 +626,7 @@ async function convView(pane, c, o = {}) {
   let gen = 0, cache = new Map(), drawnOnce = false, newestAt = 0;
   const seen = new Set();
   const msgSig = (m, o) => JSON.stringify([m.text, m.del, m.edited, m.st, stateOf(m, c), m.re, m.delBy, m.editedBy, m.votes, m.poll, m.loc, m.reply?.mid, m.exp, m.missing,
-    m.file?.fuid, (m.album || []).map((f) => f.fuid), m.hist?.length, o.first, o.last, m.from ? nameOf(m.from) : '', m.k === 'ruleprop' && c.ruleProp?.pid === m.pid ? c.ruleProp.ok : null, gen]);
+    m.file?.fuid, (m.album || []).map((f) => f.fuid), m.hist?.length, o.first, o.last, m.so ? Object.keys(m.so).length : 0, m.from ? nameOf(m.from) : '', m.k === 'ruleprop' && c.ruleProp?.pid === m.pid ? c.ruleProp.ok : null, gen]);
   /** The children of a box made the same as kids, moving or touching only the nodes that differ. */
   const sync = (parent, kids) => {
     let cur = parent.firstChild;
@@ -685,6 +693,8 @@ async function convView(pane, c, o = {}) {
     if (m.t === 'sys') return h('div.vsys', { 'data-mid': m.mid }, h('span', sysText(m), ' · ', fmtTime(m.at)));
     const mine = !!m.me;
     const el = h('div.msg', { class: (mine ? 'me ' : 'them ') + (o.first ? 'first ' : '') + (o.last ? 'last ' : '') + (m.del ? 'del ' : ''), 'data-mid': m.mid });
+    // a spoiler of somebody else opened: «Spoiler opened» goes to who sent it (before the spoiler handles the press)
+    if (!mine && !m.del) el.addEventListener('click', (e) => { if (e.target.closest?.('.spoiler:not(.shown), .spoilcover')) markSpoiler(c, m).catch(() => {}); }, true);
     const showName = c.type === 'g' && !mine && o.first && pref('names');
     const av = c.type === 'g' && !mine && pref('avatars') ? (o.last ? face(nameOf(m.from), hue(m.from), 30) : h('span.avsp')) : null;
     const b = h('div.bub');
@@ -701,7 +711,7 @@ async function convView(pane, c, o = {}) {
         b.append(h('div.btext' + (big ? '.bigemoji' : ''), richText(m.text)));
       }
     }
-    const meta = h('span.bmeta', m.edited && !m.del ? (m.hist?.length ? h('button.bedited', { type: 'button', title: t('versions'), onclick: (e) => { e.stopPropagation(); versions(m); } }, t('edited')) : h('i', t('edited'))) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtTime(m.at)) : null, mine && !m.del ? ticks(m, c) : null);
+    const meta = h('span.bmeta', m.edited && !m.del ? (m.hist?.length ? h('button.bedited', { type: 'button', title: t('versions'), onclick: (e) => { e.stopPropagation(); versions(m); } }, t('edited')) : h('i', t('edited'))) : null, m.exp ? icon('timer') : null, pref('showTime') ? h('time', { title: new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') }, fmtTime(m.at)) : null, mine && !m.del ? spoilSeen(m, c) : null, mine && !m.del ? ticks(m, c) : null);
     b.append(meta);
     if (m.st === 'failed') b.append(h('div.bfail', btn(t('send_again'), { size: 'sm', appearance: 'outline', icon: 'refresh-cw', onclick: async () => { m.st = 'sending'; drawMsgs(); await deliver(c, m); } })));
     const re = Object.entries(m.re || {});
@@ -892,7 +902,7 @@ async function convView(pane, c, o = {}) {
   }
   function msgInfo(c, m) {
     const row = (label, val) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', val));
-    const people = (m.me ? m.to || [] : []).map((id) => row(nameOf(id), h('span.muted', m.pl?.[id] && playKind(m) && seesRead(c) ? t('st_' + playKind(m)) + ' · ' + new Date(m.pl[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : m.rd?.[id] && seesRead(c) ? t('st_read') + ' · ' + new Date(m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : (m.dl?.[id] || m.rd?.[id]) && seesDelivered(c) ? t('st_delivered') + ' · ' + new Date(m.dl[id] || m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : t('st_sent'))));
+    const people = (m.me ? m.to || [] : []).map((id) => row(nameOf(id), h('span.muted', (m.pl?.[id] && playKind(m) && seesRead(c) ? t('st_' + playKind(m)) + ' · ' + new Date(m.pl[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : m.rd?.[id] && seesRead(c) ? t('st_read') + ' · ' + new Date(m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : (m.dl?.[id] || m.rd?.[id]) && seesDelivered(c) ? t('st_delivered') + ' · ' + new Date(m.dl[id] || m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : t('st_sent')) + (m.so?.[id] && seesRead(c) ? ' · ' + t('spoiler_opened') + ' ' + new Date(m.so[id]).toLocaleTimeString(getLang() === 'it' ? 'it-IT' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : ''))));
     dialog({ title: t('msg_info'), width: '28rem', body: h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
       row(t(m.me ? 'sent_at' : 'received_at'), new Date(m.me ? m.at : m.rx || m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')),
       !m.me ? row(t('sent_at'), new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
