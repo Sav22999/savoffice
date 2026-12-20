@@ -129,7 +129,7 @@ function styleOf(b, inner = false) {
     return b.style;
 }
 
-const PRESET_COLORS = ['#C2307A', '#0E8A6A', '#E2553B', '#D97706', '#2563EB', '#5B3DF5', '#111827', '#8A5A2B'];
+const PRESET_COLORS = ['#C2307A', '#0B7C5E', '#C4461C', '#B45309', '#2563EB', '#5B3DF5', '#111827', '#8A5A2B'];
 
 function newBlock(type) {
     const b = {id: uid(), type};
@@ -1646,8 +1646,9 @@ export function editorView(root, {group, nl, tpl, role, onBack, onChange, frame 
 function onColor(hex) {
     const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
     if (!m) return '#fff';
-    const l = (0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16)) / 255;
-    return l > 0.62 ? '#17152B' : '#FFFFFF';
+    const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const l = 0.2126 * lin(parseInt(m[1], 16)) + 0.7152 * lin(parseInt(m[2], 16)) + 0.0722 * lin(parseInt(m[3], 16));
+    return l > 0.2 ? '#17152B' : '#FFFFFF';
 }
 
 export {fmtDate};

@@ -7,7 +7,7 @@ import { t } from './i18n.js';
 
 /** [kind, icon, look] — the order of the "new invitation" tiles (within their groups, GROUPS). */
 export const KINDS = [
-  ['birthday', 'cake', { color: '#e0532f', bg: '#fff4ea', ink: '#3d1a0c', font: 'rounded', pattern: 'confetti', anim: 'confetti' }],
+  ['birthday', 'cake', { color: '#c4461c', bg: '#fff4ea', ink: '#3d1a0c', font: 'rounded', pattern: 'confetti', anim: 'confetti' }],
   ['kids', 'party-popper', { color: '#1f8fd1', bg: '#eef8ff', ink: '#0f2a3d', font: 'rounded', pattern: 'dots', anim: 'bubbles' }],
   ['wedding', 'gem', { color: '#b08a3e', bg: '#fbf8f2', ink: '#3b3226', font: 'script', pattern: 'leaves', anim: 'petals', frame: 'double' }],
   ['graduation', 'graduation-cap', { color: '#9b1c2e', bg: '#fbf3ea', ink: '#3a1414', font: 'serif', pattern: 'leaves', anim: 'cannons', frame: 'line' }],
@@ -53,7 +53,7 @@ export const lookOf = (k) => ({ kind: k, frame: 'none', ...kindRow(k)[2] });
 
 /** Ready colours for the editor: [accent, background, ink]. */
 export const PALETTES = [
-  ['#c46778', '#fbf1ee', '#3a1d26'], ['#e0532f', '#fff4ea', '#3d1a0c'], ['#b08a3e', '#fbf8f2', '#3b3226'], ['#9b1c2e', '#fbf3ea', '#3a1414'],
+  ['#c46778', '#fbf1ee', '#3a1d26'], ['#c4461c', '#fff4ea', '#3d1a0c'], ['#b08a3e', '#fbf8f2', '#3b3226'], ['#9b1c2e', '#fbf3ea', '#3a1414'],
   ['#1f8fd1', '#eef8ff', '#0f2a3d'], ['#5b8fc9', '#f2f7fd', '#1d2e44'], ['#0f6e56', '#f2f8f5', '#12302a'], ['#6a2cf0', '#f4f0ff', '#1e1240'],
   ['#c2307a', '#fff0f6', '#3b0f26'], ['#e0702f', '#fff5ec', '#3d1d0c'], ['#4a5875', '#f3f5f8', '#1d2433'], ['#f5c451', '#1c1626', '#fbf3e4'],
   ['#e8a0b4', '#24131b', '#fbe9ef'], ['#7fd1c7', '#0f2427', '#e6f6f4'], ['#d4af37', '#121212', '#f5f1e6'], ['#ff3ea5', '#120b1f', '#f4eaff'],
@@ -206,6 +206,7 @@ export function applyLook(box, th) {
   box.style.setProperty('--ibg', th.bg);
   box.style.setProperty('--iink', th.ink);
   box.style.setProperty('--ion', onColor(th.color));
+  box.style.setProperty('--ict', inkAccent(th.color, th.bg, th.ink));
   box.style.setProperty('--ifont', FONT_STACK[th.font] || FONT_STACK.serif);
   box.style.setProperty('--ipat', patternCss(th.pattern, th.color));
   // a dark background: the cards of the page are dark too
@@ -215,7 +216,17 @@ export function applyLook(box, th) {
   return box;
 }
 /** The colour of what is written on the accent: dark on a light accent (a yellow, a gold), white otherwise. */
-export const onColor = (hex) => (luminance(hex) > .45 ? '#1a1014' : '#fff');
+// .19: where white and #1a1014 read equally well on the colour
+export const onColor = (hex) => (luminance(hex) > .19 ? '#1a1014' : '#fff');
+const contrast = (a, b) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+const mixHex = (a, b, t) => { const n = (h) => parseInt(h.slice(1), 16), p = n(a), q = n(b); return '#' + [16, 8, 0].map((s) => Math.round((p >> s & 255) * (1 - t) + (q >> s & 255) * t).toString(16).padStart(2, '0')).join(''); };
+/** The accent as words and icons: mixed toward the ink until it reads at 4.5:1 on the background and on the white or dark cards. */
+export function inkAccent(color, bg, ink) {
+  if (!/^#[0-9a-f]{6}$/i.test(color || '') || !/^#[0-9a-f]{6}$/i.test(bg || '') || !/^#[0-9a-f]{6}$/i.test(ink || '')) return color;
+  const card = luminance(bg) < .35 ? mixHex(bg, '#000000', .18) : mixHex(bg, '#ffffff', .88);
+  for (let t = 0; t < 1; t += .05) { const c = mixHex(color, ink, t); if (Math.min(contrast(c, bg), contrast(c, card)) >= 4.5) return c; }
+  return ink;
+}
 export function luminance(hex) {
   const n = parseInt(String(hex).slice(1), 16);
   if (!Number.isFinite(n)) return 1;

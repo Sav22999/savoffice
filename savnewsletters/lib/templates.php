@@ -34,7 +34,7 @@ function builtin_templates(string $lang): array
                 $b('social', ['links' => [], 'align' => 'center']),
             ]]],
         ['id' => 'b:digest', 'name' => $T('Digest', 'Raccolta'), 'description' => $T('Several stories, one card each', 'Più notizie, una scheda ciascuna'),
-            'doc' => ['theme' => $theme(['accent' => '#0E8A6A', 'bg' => '#EEF5F1']), 'blocks' => [
+            'doc' => ['theme' => $theme(['accent' => '#0B7C5E', 'bg' => '#EEF5F1']), 'blocks' => [
                 $b('heading', ['text' => $T('This week', 'Questa settimana'), 'level' => 1, 'align' => 'left']),
                 $b('text', ['html' => '<p>' . $T('A short introduction to this issue.', 'Una breve introduzione a questo numero.') . '</p>', 'align' => 'left']),
                 $b('card', ['src' => '', 'title' => $T('First story', 'Prima notizia'), 'html' => '<p>' . $T('A few lines about it.', 'Qualche riga per raccontarla.') . '</p>', 'label' => $T('Read', 'Leggi'), 'href' => 'https://']),
@@ -42,7 +42,7 @@ function builtin_templates(string $lang): array
                 $b('card', ['src' => '', 'title' => $T('Third story', 'Terza notizia'), 'html' => '<p>' . $T('A few lines about it.', 'Qualche riga per raccontarla.') . '</p>', 'label' => $T('Read', 'Leggi'), 'href' => 'https://']),
             ]]],
         ['id' => 'b:event', 'name' => $T('Event', 'Evento'), 'description' => $T('Date, place and a booking button', 'Data, luogo e un pulsante per prenotare'),
-            'doc' => ['theme' => $theme(['accent' => '#E2553B', 'bg' => '#FBF1EC', 'radius' => 20]), 'blocks' => [
+            'doc' => ['theme' => $theme(['accent' => '#C4461C', 'bg' => '#FBF1EC', 'radius' => 20]), 'blocks' => [
                 $b('heading', ['text' => $T('You are invited', 'Sei invitato'), 'level' => 3, 'align' => 'center']),
                 $b('heading', ['text' => $T('Name of the event', 'Nome dell’evento'), 'level' => 1, 'align' => 'center']),
                 $b('image', ['src' => '', 'alt' => '', 'href' => '', 'width' => 100, 'align' => 'center', 'rounded' => true]),
@@ -68,7 +68,7 @@ function builtin_templates(string $lang): array
                 $b('heading', ['text' => '-20%', 'level' => 1, 'align' => 'center', 'style' => ['pt' => 24, 'pb' => 24, 'size' => 64, 'color' => '#FFFFFF', 'bg' => '#DB2777']]),
                 $b('text', ['html' => '<p>' . $T('Use the code <strong>WELCOME20</strong> at checkout.', 'Usa il codice <strong>BENVENUTO20</strong> alla cassa.') . '</p>', 'align' => 'center', 'style' => ['pt' => 20, 'size' => 18]]),
                 $b('button', ['label' => $T('Shop now', 'Approfitta ora'), 'href' => 'https://', 'align' => 'center', 'color' => '', 'full' => true, 'style' => ['pt' => 12, 'pb' => 12]]),
-                $b('text', ['html' => '<p>' . $T('Valid until Sunday at midnight. Cannot be combined with other offers.', 'Valido fino a domenica a mezzanotte. Non cumulabile con altre offerte.') . '</p>', 'align' => 'center', 'style' => ['size' => 12, 'color' => '#8A7A84']]),
+                $b('text', ['html' => '<p>' . $T('Valid until Sunday at midnight. Cannot be combined with other offers.', 'Valido fino a domenica a mezzanotte. Non cumulabile con altre offerte.') . '</p>', 'align' => 'center', 'style' => ['size' => 12, 'color' => '#75656F']]),
             ]]],
         ['id' => 'b:update', 'name' => $T('Monthly update', 'Aggiornamento mensile'), 'description' => $T('Stories with an image beside the text', 'Notizie con l’immagine accanto al testo'),
             'doc' => ['theme' => $theme(['accent' => '#0F766E', 'bg' => '#ECF5F3', 'font' => 'system']), 'blocks' => [
@@ -81,7 +81,7 @@ function builtin_templates(string $lang): array
                 $b('social', ['links' => [], 'align' => 'center']),
             ]]],
         ['id' => 'b:links', 'name' => $T('Link roundup', 'Raccolta di link'), 'description' => $T('A list of things worth reading', 'Un elenco di cose da leggere'),
-            'doc' => ['theme' => $theme(['accent' => '#D97706', 'bg' => '#FBF6EC', 'font' => 'verdana', 'radius' => 8]), 'blocks' => [
+            'doc' => ['theme' => $theme(['accent' => '#B45309', 'bg' => '#FBF6EC', 'font' => 'verdana', 'radius' => 8]), 'blocks' => [
                 $b('heading', ['text' => $T('5 links for your weekend', '5 link per il tuo fine settimana'), 'level' => 2, 'align' => 'left']),
                 $b('text', ['html' => '<ol><li><a href="https://">' . $T('Title of the first article', 'Titolo del primo articolo') . '</a> — ' . $T('why it is worth it', 'perché vale la pena') . '</li><li><a href="https://">' . $T('Second article', 'Secondo articolo') . '</a> — ' . $T('one line', 'una riga') . '</li><li><a href="https://">' . $T('Third article', 'Terzo articolo') . '</a> — ' . $T('one line', 'una riga') . '</li><li><a href="https://">' . $T('Fourth article', 'Quarto articolo') . '</a> — ' . $T('one line', 'una riga') . '</li><li><a href="https://">' . $T('Fifth article', 'Quinto articolo') . '</a> — ' . $T('one line', 'una riga') . '</li></ol>', 'align' => 'left', 'style' => ['lh' => 1.8]]),
                 $b('quote', ['text' => $T('The quote of the week.', 'La citazione della settimana.'), 'cite' => '', 'style' => ['pt' => 16, 'pb' => 16]]),
@@ -112,7 +112,7 @@ function builtin_templates(string $lang): array
                 $b('button', ['label' => $T('Discover it', 'Scoprilo'), 'href' => 'https://', 'align' => 'center', 'color' => '', 'full' => true, 'style' => ['pt' => 12, 'pb' => 16]]),
             ]]],
         ['id' => 'b:thanks', 'name' => $T('Thank you', 'Grazie'), 'description' => $T('After a purchase, a donation or a sign-up', 'Dopo un acquisto, una donazione o un’iscrizione'),
-            'doc' => ['theme' => $theme(['accent' => '#059669', 'bg' => '#ECFDF5', 'radius' => 20, 'width' => 560]), 'blocks' => [
+            'doc' => ['theme' => $theme(['accent' => '#047857', 'bg' => '#ECFDF5', 'radius' => 20, 'width' => 560]), 'blocks' => [
                 $b('heading', ['text' => $T('Thank you!', 'Grazie!'), 'level' => 1, 'align' => 'center', 'style' => ['pt' => 24, 'size' => 44]]),
                 $b('text', ['html' => '<p>' . $T('Your support means a lot to us. Here is what happens next.', 'Il tuo sostegno conta molto per noi. Ecco cosa succede adesso.') . '</p>', 'align' => 'center']),
                 $b('text', ['html' => '<ol><li>' . $T('You will get a receipt in a few minutes.', 'Riceverai una ricevuta tra pochi minuti.') . '</li><li>' . $T('We will write to you when it is on its way.', 'Ti scriveremo quando sarà in viaggio.') . '</li><li>' . $T('Questions? Just reply to this email.', 'Domande? Rispondi a questa email.') . '</li></ol>', 'align' => 'left', 'style' => ['pt' => 8, 'pb' => 8]]),

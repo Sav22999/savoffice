@@ -191,7 +191,7 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
   border: 1.5px dashed color-mix(in srgb, var(--sav-color-text-muted) 45%, transparent); border-radius: 10px; width: calc(var(--W) * var(--z) * 1px); height: 4.2rem; flex: none; transition: color .15s, border-color .15s, background .15s; }
 .addend:hover, .addend:focus-visible { color: var(--sav-color-primary); border-color: var(--sav-color-primary); background: color-mix(in srgb, var(--sav-color-primary) 7%, transparent); }
 .addend:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: 2px; }
-.addend.first { height: 2.2rem; opacity: .55; } .addend.first:hover, .addend.first:focus-visible { opacity: 1; }
+.addend.first { height: 2.2rem; opacity: .8; } .addend.first:hover, .addend.first:focus-visible { opacity: 1; }
 .nb.fh .addend { width: 4.6rem; height: calc(var(--H) * var(--z) * 1px); flex-direction: column; text-align: center; padding: 0 .4rem; }
 .nb.fh .addend.first { width: 2.4rem; }
 /* going on past an end fills the tile of a new sheet (--pull 0…1); full, it says to let go */

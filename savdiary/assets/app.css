@@ -135,7 +135,7 @@ sav-empty-state .prow { margin-top: .6rem; }
   background: color-mix(in oklab, var(--c) 16%, transparent); color: color-mix(in oklab, var(--c) 45%, var(--sav-color-text)); }
 .emo::before { content: ""; width: .45rem; height: .45rem; border-radius: 50%; background: var(--c); }
 .emo.more::before { display: none; } .emo.more { --c: var(--sav-color-text-muted); }
-.emo small { opacity: .7; font-weight: 500; }
+.emo small { font-weight: 500; }
 /* a chip chosen in the colour of its emotion (the inner colours of sav-chip, set from outside) */
 sav-chip.cchip { --_c: var(--c); --_c-soft: color-mix(in oklab, var(--c) 24%, var(--sav-color-surface)); --_c-text: color-mix(in oklab, var(--c) 50%, var(--sav-color-text)); }
 .swatches { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -359,3 +359,13 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; }
 .backl { display: flex; margin: -.3rem 0 .3rem -.55rem; }
 /* the box that makes the Vault: as in SavChats */
 .vbox { width: min(28rem, 100%); margin: 0 auto; padding: 1rem 0; } .vbox > h2 { margin: 0 0 1rem; }
+/* the yellow star of a favourite: 3:1 on the white cards of the light theme */
+@supports (color: oklch(from red l c h)) {
+    .efav { color: oklch(from var(--sun) min(l, 0.64) c h); }
+    .sav-theme-dark .efav { color: var(--sun); }
+    @media (prefers-color-scheme: dark) { .sav-theme-auto .efav { color: var(--sun); } }
+}
+/* the check on the chosen colour: white on a dark colour, black on a light one */
+@supports (color: oklch(from red l c h)) {
+    .sw { color: oklch(from var(--c) clamp(0, (0.6 - l) * 1000, 1) 0 h); }
+}

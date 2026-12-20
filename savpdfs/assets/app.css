@@ -162,7 +162,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .viewer[data-dir="ltr"] .vpages, .viewer[data-dir="rtl"] .vpages { flex-direction: row; width: max-content; min-width: 100%; }
 .pg { position: relative; flex: none; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .18), 0 6px 18px rgb(0 0 0 / .08); border-radius: 2px; overflow: hidden; }
 .viewer.single .vpages { justify-content: center; justify-content: safe center; } .viewer.single .pg:not(.cur) { display: none; }
-.pg-n { position: absolute; inset: 0; display: grid; place-items: center; font: 600 1.4rem/1 var(--sav-font); color: #cabfc0; }
+.pg-n { position: absolute; inset: 0; display: grid; place-items: center; font: 600 1.4rem/1 var(--sav-font); color: #7a6d6f; }
 .pg.drawn .pg-n { display: none; }
 .pg-c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* dark pages: the colours turned round (the pictures too, as in most readers), and a dark desk */

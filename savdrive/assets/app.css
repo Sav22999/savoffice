@@ -135,6 +135,8 @@ sav-menu-item.over, sav-breadcrumb-item.over { outline: 2px dashed var(--sav-col
     .tic em { background: oklch(from var(--fc) min(l, 0.52) min(c, 0.2) h); }
     .sav-theme-dark :is(.tic, .fic, .hfi, .mfi, .fstack .ftile) { color: oklch(from var(--fc) max(l, 0.72) c h); }
     @media (prefers-color-scheme: dark) { .sav-theme-auto :is(.tic, .fic, .hfi, .mfi, .fstack .ftile) { color: oklch(from var(--fc) max(l, 0.72) c h); } }
+    .sav-theme-dark .fstack .fs.fpk { color: oklch(from var(--pc) max(l, 0.72) c h); }
+    @media (prefers-color-scheme: dark) { .sav-theme-auto .fstack .fs.fpk { color: oklch(from var(--pc) max(l, 0.72) c h); } }
 }
 .tic.img { position: absolute; inset: 0; } .tic.img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* a video: its cover, with the mark that it plays (the video itself loads only in the preview) */
@@ -265,7 +267,7 @@ button.lnk { border: 0; background: none; padding: .15rem; border-radius: 6px; }
 /* the space, app by app (one space for the whole of SavOffice) */
 .qparts { list-style: none; margin: .3rem 0 0; padding: 0; display: grid; gap: .25rem; font-size: .78rem; color: var(--sav-color-text-muted); }
 .qparts li { display: flex; align-items: center; gap: .4rem; min-width: 0; } .qparts img { border-radius: 4px; flex: none; } .qparts span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qparts b { font-weight: 600; color: var(--sav-color-text); }
-.qparts li.qsub { padding-left: 1.1rem; position: relative; opacity: .85; } .qparts li.qsub::before { content: ''; position: absolute; left: .4rem; top: -.15rem; width: .45rem; height: .6rem; border-left: 1px solid currentColor; border-bottom: 1px solid currentColor; border-bottom-left-radius: 3px; opacity: .5; }
+.qparts li.qsub { padding-left: 1.1rem; position: relative; } .qparts li.qsub::before { content: ''; position: absolute; left: .4rem; top: -.15rem; width: .45rem; height: .6rem; border-left: 1px solid currentColor; border-bottom: 1px solid currentColor; border-bottom-left-radius: 3px; opacity: .5; }
 .qparts.row li.qsub { padding-left: 0; } .qparts.row li.qsub::before { display: none; }
 .qparts.row { display: flex; flex-wrap: wrap; gap: .2rem .8rem; } .qparts.row span { flex: none; }
 @media (max-width: 900px) { .quota .qparts { display: none; } }

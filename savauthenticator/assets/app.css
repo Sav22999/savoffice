@@ -190,3 +190,9 @@ sav-empty-state .prow { margin-top: .6rem; }
 .vask { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.1rem; }
 .vask.vask > * { margin: 0; } .vask > sav-alert, .vask > sav-input, .vask > sav-button { justify-self: stretch; } .vask [hidden] { display: none; }
 .vways { display: grid; justify-items: start; gap: .35rem; } .vways sav-button[appearance="ghost"] { margin-inline-start: -.8rem; } /* their words in line with the rest */
+/* the yellow star of a favourite: 3:1 on the white cards of the light theme */
+@supports (color: oklch(from red l c h)) {
+    .cfav { color: oklch(from var(--sun) min(l, 0.64) c h); }
+    .sav-theme-dark .cfav { color: var(--sun); }
+    @media (prefers-color-scheme: dark) { .sav-theme-auto .cfav { color: var(--sun); } }
+}

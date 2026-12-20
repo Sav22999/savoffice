@@ -29,7 +29,7 @@ const ANIMS = ['none', 'confetti', 'streamers', 'hearts', 'bubbles', 'stars', 'p
 const FRAMES = ['none', 'line', 'double', 'corners', 'dashed', 'thick'];
 const Q_TYPES = ['short', 'long', 'single', 'multi'];
 const ANSWERS = ['yes', 'maybe', 'no', 'wait'];
-const INV_COLORS = ['#c46778', '#86329e', '#1f56d1', '#0b7a87', '#0f8a63', '#c27a06', '#e0532f', '#c93a2f', '#4a5875', '#b08a3e'];
+const INV_COLORS = ['#c46778', '#86329e', '#1f56d1', '#0b7a87', '#0e7b58', '#a16207', '#c4461c', '#c93a2f', '#4a5875', '#b08a3e'];
 
 function q(string $sql, array $args = []): PDOStatement
 {

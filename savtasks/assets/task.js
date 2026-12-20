@@ -21,7 +21,7 @@ const today = () => todayKey(tz());
 const pad = (n) => String(n).padStart(2, '0');
 const stop = (n) => { n.addEventListener('keydown', (e) => e.stopPropagation()); return n; };
 // the first is the colour of a new inbox: the brown of SavTasks (app.css --sav-color-primary), as lib/tasks.php LIST_COLORS
-export const LIST_COLORS = ['#6f4321', '#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#e0532f', '#c27a06', '#0f8a63', '#4a5875'];
+export const LIST_COLORS = ['#6f4321', '#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#c4461c', '#a16207', '#0e7b58', '#4a5875'];
 export const LIST_ICONS = ['', 'list-checks', 'square-kanban', 'chart-gantt', 'grid-2x2', 'calendar-days', 'repeat', 'flame', 'table', 'briefcase', 'house', 'shopping-cart', 'book-open', 'heart', 'plane', 'graduation-cap', 'dumbbell', 'lightbulb', 'users', 'star', 'flag', 'inbox'];
 
 // ------------------------------------------------------------------ repetitions

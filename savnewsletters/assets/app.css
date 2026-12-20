@@ -613,7 +613,7 @@ p {
     padding: 30px 16px;
     border: 2px dashed color-mix(in srgb, var(--t-text) 20%, transparent);
     border-radius: 12px;
-    color: color-mix(in srgb, var(--t-text) 55%, transparent);
+    color: color-mix(in srgb, var(--t-text) 72%, transparent);
     font-family: var(--ui);
     font-size: 13px;
 }
@@ -758,7 +758,7 @@ p {
     margin: 18px auto 0;
     text-align: center;
     font: 12px/1.6 Helvetica, Arial, sans-serif;
-    opacity: .55;
+    opacity: .65;
 }
 
 .ed-footer p {
@@ -1537,7 +1537,7 @@ sav-input.bad::part(base) { border-color: var(--sav-color-danger); }
 .rmain { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: .4rem clamp(.8rem, 3vw, 2rem) 2.5rem; display: grid; gap: 1.1rem; align-content: start; grid-template-columns: minmax(0, 1fr); }
 .rhead { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
 .rtitle { display: grid; gap: .3rem; justify-items: start; } .rtitle h1 { font-size: clamp(1.5rem, 3.6vw, 2.1rem); letter-spacing: -.03em; line-height: 1.15; margin: 0; } .rtitle p { margin: 0; }
-.rk { display: inline-flex; gap: .35rem; align-items: center; font-size: .82rem; font-weight: 600; color: color-mix(in oklab, var(--c) 80%, var(--sav-color-text)); }
+.rk { display: inline-flex; gap: .35rem; align-items: center; font-size: .82rem; font-weight: 600; color: color-mix(in oklab, var(--c) 70%, var(--sav-color-text)); }
 .uplink { margin-left: -.6rem; }
 .rmain > .stats { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); } .rmain > .stats sav-stat { --sav-color-primary: var(--c); --sav-stat-size: 1.5rem; }
 .tabcard { --sav-card-padding: .4rem 1.1rem 1.1rem; min-width: 0; }
@@ -1565,3 +1565,8 @@ sav-input.bad::part(base) { border-color: var(--sav-color-danger); }
 @media (max-width: 640px) { .share .inv { flex-wrap: wrap; } .share .inv > sav-input { flex-basis: 100%; } .share .inv > sav-select { flex: 1; width: auto; } }
 /* phones: the bar of the editor keeps the page's own actions and ⋮, as SavForms (the apps and the account are on the other pages) */
 @media (max-width: 760px) { .ed-actions > .eframe { display: none; } .tabcard .tab-body { padding-top: .4rem; } }
+
+/* white letters on a group colour of any lightness: darkened just enough for 4.5:1 */
+@supports (color: oklch(from red l c h)) {
+    .gdot { background-color: oklch(from var(--g, #c2307a) min(l, 0.52) min(c, 0.2) h); }
+}

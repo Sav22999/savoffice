@@ -269,7 +269,7 @@ sav-tab > * { padding-top: 1rem; }
 .hd { background: var(--head); }
 .hd .h { position: absolute; display: flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: 11px; color: var(--sav-color-text-muted); border-right: 1px solid var(--hgl, var(--gl)); border-bottom: 1px solid var(--hgl, var(--gl)); font-variant-numeric: tabular-nums; cursor: default; }
 .ch .h { top: 0; height: var(--hh); } .rh .h { left: 0; width: var(--hw); }
-.hd .h.on { background: var(--headon); color: var(--sav-color-primary); font-weight: 600; } .hd .h.all { background: var(--sav-color-primary); color: var(--sav-color-on-primary); }
+.hd .h.on { background: var(--headon); color: color-mix(in oklab, var(--sav-color-primary) 60%, var(--sav-color-text)); font-weight: 600; } .hd .h.all { background: var(--sav-color-primary); color: var(--sav-color-on-primary); }
 .ch .h.on { box-shadow: inset 0 -2px 0 var(--sav-color-primary); } .rh .h.on { box-shadow: inset -2px 0 0 var(--sav-color-primary); }
 .corner { position: absolute; inset: 0; border-right: 1px solid var(--hgl, var(--gl)); border-bottom: 1px solid var(--hgl, var(--gl)); background: linear-gradient(135deg, transparent 62%, var(--hgl, var(--gl)) 62% 70%, transparent 70%); cursor: pointer; }
 .hd .hid { position: absolute; z-index: 2; background: var(--sav-color-primary); opacity: .55; cursor: pointer; pointer-events: auto; border-radius: 2px; }
@@ -423,3 +423,7 @@ table.mini.big { font-size: 12px; } table.mini.big td { height: 22px; padding: 0
 .form > .person .lic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sav-color-surface-2); color: var(--sav-color-text-muted); flex: none; }
 .permsel { width: 12rem; flex: none; }
 @media (max-width: 640px) { .permsel { width: 9rem; } }
+/* white text on a colour of its own (also one saved before the darker palette, or chosen by hand): darkened just enough for 4.5:1 */
+@supports (color: oklch(from red l c h)) {
+    :is(.sl .pp span) { background-color: oklch(from var(--k) min(l, 0.52) min(c, 0.2) h); }
+}

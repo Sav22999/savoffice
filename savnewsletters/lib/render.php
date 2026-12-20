@@ -310,9 +310,11 @@ function style_rich(string $html, array $th, string $align, string $color): stri
 /** Readable text on a coloured background: white or near-black. */
 function on_color(string $hex): string
 {
+    // The ink with more contrast: white up to a relative luminance of about 0.2, where both read equally well
+    $lin = fn(int $v) => ($v /= 255) <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
     [$r, $g, $b] = sscanf($hex, '#%02x%02x%02x');
-    $l = (0.299 * $r + 0.587 * $g + 0.114 * $b) / 255;
-    return $l > 0.62 ? '#17152B' : '#FFFFFF';
+    $l = 0.2126 * $lin($r) + 0.7152 * $lin($g) + 0.0722 * $lin($b);
+    return $l > 0.2 ? '#17152B' : '#FFFFFF';
 }
 
 /** A colour between two others (t = how much of the second one). */
@@ -486,7 +488,7 @@ function render_email(array $doc, array $group, array $ctx): array
     $P = pub_t($lang);
     $rows = implode('', array_map(fn($b) => block_html($b, $th), $doc['blocks']));
     $font = FONTS[$th['font']];
-    $muted = mix($th['text'], $th['bg'], .45);
+    $muted = mix($th['text'], $th['bg'], .35); // 4.9:1 on the light theme backgrounds
     $unsub = $ctx['unsubscribe'] ?? '#';
     $logo = app_url() . 'icons/icon-64.png?v=' . @filemtime(dirname(__DIR__) . '/icons/icon-64.png'); // also shown in the browser (preview), so a web address, versioned: mail clients keep images by address
     $footer = '<tr><td style="padding:22px 24px 8px;text-align:center;font-size:12px;line-height:1.6;color:' . $muted . '">'

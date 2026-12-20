@@ -1632,7 +1632,7 @@ function tabSettings(g, body) {
             reloadPv();
         }, '.danger-ico') : null);
     drawLogo();
-    const accent = bind('accent', h('sav-color-picker', { 'sheet-on-mobile': true, value: p.accent, swatches: '#C2307A,#0E8A6A,#E2553B,#D97706,#2563EB,#5B3DF5,#111827'}));
+    const accent = bind('accent', h('sav-color-picker', { 'sheet-on-mobile': true, value: p.accent, swatches: '#C2307A,#0B7C5E,#C4461C,#B45309,#2563EB,#5B3DF5,#111827'}));
     const pageSec = h('sav-card.scard.wide', h('div.shead', icon('palette'), h('h3', t('page_custom'))), h('p.muted.small', t('page_custom_text')),
         h('div.split',
             h('div.form',

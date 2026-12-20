@@ -475,7 +475,7 @@ function settingsDialog() {
   const icons = h('div.icgrid', { role: 'radiogroup', 'aria-label': t('icon') });
   const paintIcons = () => put(icons, GROUP_ICONS.map((x) => h('sav-button', { icon: x, label: x, square: true, size: 'sm', appearance: x === ic ? 'solid' : 'ghost', variant: x === ic ? 'primary' : 'neutral', role: 'radio', 'aria-checked': String(x === ic), onclick: () => { ic = x; paintIcons(); } })));
   paintIcons();
-  const colr = colorPop(t('color'), color, (v) => { color = v || g.color; }, { list: ['#1a7f37', '#b7791f', '#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#e0532f', '#0f8a63', '#4a5875', '#7a5c3e'] });
+  const colr = colorPop(t('color'), color, (v) => { color = v || g.color; }, { list: ['#1a7f37', '#b7791f', '#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#c4461c', '#0e7b58', '#4a5875', '#7a5c3e'] });
   const locked = d.role !== 'owner' || d.expenses.length > 0;
   const currency = select(t('currency'), curOptions(), g.currency, null, { searchable: true, disabled: locked || null, help: locked ? t(d.role !== 'owner' ? 'currency_owner' : 'currency_locked_t') : t('currency_t') });
   const notes = h('sav-textarea', { label: t('notes'), value: g.notes || '', maxlength: 2000, rows: 3, resize: 'auto', placeholder: t('group_notes_ph') });

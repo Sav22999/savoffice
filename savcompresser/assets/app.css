@@ -223,3 +223,9 @@ sav-empty-state .prow { margin-top: .6rem; }
   .hrow { gap: .6rem; padding: .5rem .5rem .5rem .6rem; }
 }
 @media (max-width: 380px) { .kinds { grid-template-columns: minmax(0, 1fr); } }
+/* the label of a kind of file: its white letters keep 4.5:1 on the colour of the kind in the light theme */
+@supports (color: oklch(from red l c h)) {
+    .jtag { background: oklch(from var(--k) min(l, 0.52) min(c, 0.2) h); }
+    .sav-theme-dark .jtag { background: var(--k); }
+    @media (prefers-color-scheme: dark) { .sav-theme-auto .jtag { background: var(--k); } }
+}

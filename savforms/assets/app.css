@@ -157,7 +157,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .lp-choice { display: flex; align-items: center; gap: 6px; } .lp-choice i { width: 9px; height: 9px; border-radius: 50%; border: 1.6px solid #b9a6c2; flex: none; } .lp-choice.sq i { border-radius: 2px; } .lp-choice.on i { border-color: #86329e; background: radial-gradient(#86329e 45%, transparent 50%); } .lp-choice.sq.on i { background: #86329e; }
 .lp-hbar { display: flex; align-items: center; gap: 5px; } .lp-hbar i { height: 9px; border-radius: 2px 4px 4px 2px; background: var(--c); } .lp-hbar em { font-style: normal; font-size: 8px; color: #6e5a78; }
 .lp-cols { margin: 0 7%; flex: 1; display: flex; align-items: flex-end; gap: 6%; min-height: 25%; border-bottom: 1px solid #e7dcec; } .lp-cols i { flex: 1; border-radius: 3px 3px 0 0; background: #1f56d1; }
-.lp-stars { display: flex; gap: 2px; color: #e3d6ea; font-size: 13px; } .lp-stars .on { color: #c27a06; }
+.lp-stars { display: flex; gap: 2px; color: #e3d6ea; font-size: 13px; } .lp-stars .on { color: #a16207; }
 .lp-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; } .lp-scale b { text-align: center; padding: 2px 0; border-radius: 4px; border: 1px solid #e3d6ea; font-size: 8px; } .lp-scale b.on { background: #a66400; border-color: #a66400; color: #fff; }
 .lp-sync { justify-content: center; align-items: center; gap: 6%; padding: 9% 8%; } .lp-ticket { width: 100%; border: 1px dashed #d9c3e3; border-radius: 10px; padding: 8px; display: grid; gap: 3px; } .lp-ticket small { color: #86329e; font-weight: 700; } .lp-ticket strong { font-size: 13px; } .lp-ticket i { height: 5px; width: 60%; border-radius: 3px; background: #e7dcec; }
 .lp-arrow { color: #86329e; transform: rotate(90deg); font-size: 18px; } .lp-mini { width: 100%; display: grid; gap: 5px; } .lp-mini i { height: 16px; border-radius: 5px; background: #fbefed; } .lp-mini i.on { background: color-mix(in oklab, #c93a2f 18%, #fff); border-left: 3px solid #c93a2f; }
@@ -237,7 +237,7 @@ body.filling { background: var(--sav-color-bg); }
 .etitle { width: 100%; min-width: 0; } .etitle::part(input) { font-weight: 600; font-size: 1.05rem; letter-spacing: -.01em; text-overflow: ellipsis; }
 .emeta { display: flex; align-items: center; gap: .5rem; padding-left: .65rem; font-size: .74rem; } .ebadge sav-badge { --sav-badge-font-size: .7rem; } .savest { display: inline-flex; align-items: center; gap: .3rem; color: var(--sav-color-text-muted); white-space: nowrap; } .savest[data-s="not_saved"] { color: var(--sav-color-danger, #c93a2f); }
 .etabbar { display: flex; justify-content: center; padding: .1rem 1rem .6rem; border-bottom: 1px solid var(--sav-color-border); background: color-mix(in oklab, var(--sav-color-bg) 90%, transparent); position: sticky; top: var(--etop, 3.6rem); z-index: 29; backdrop-filter: blur(10px); }
-.etabs sav-radio { white-space: nowrap; } .tcount { margin-left: .35rem; padding: 0 .4rem; border-radius: 99px; font-size: .72rem; background: color-mix(in oklab, var(--sav-color-primary) 16%, transparent); }
+.etabs sav-radio { white-space: nowrap; } .tcount { margin-left: .35rem; padding: 0 .4rem; border-radius: 99px; font-size: .72rem; background: color-mix(in oklab, var(--sav-color-primary) 16%, transparent); color: var(--sav-color-text); }
 .ebody { flex: 1; display: flex; flex-direction: column; }
 /* the form in the middle, a panel and the rail of panels on the right: the measures of SavDocuments (panel 320px, rail 84px);
    the page scrolls, so the panel and the rail stay under the bars (--bars: their height, kept by editor.js) */
@@ -260,7 +260,7 @@ body.filling { background: var(--sav-color-bg); }
 .qcard:not(.on):hover { box-shadow: 0 0 0 1px color-mix(in oklab, var(--fci) 35%, transparent); }
 .qlist { display: grid; gap: .9rem; } .qcard { display: grid; gap: .7rem; } .qcard.dragging { opacity: .4; } .qcard.dropto { box-shadow: 0 -3px 0 var(--fci); }
 .qgrip { position: absolute; top: .1rem; left: 50%; transform: translateX(-50%) rotate(90deg); color: var(--sav-color-text-muted); opacity: 0; cursor: grab; padding: .1rem .5rem; font-size: .9rem; } .qcard:hover .qgrip, .qcard.on .qgrip { opacity: .6; }
-.qprev { pointer-events: none; } .qcard:not(.on) .qprev { opacity: .85; }
+.qprev { pointer-events: none; } .qcard:not(.on) .qprev { opacity: .93; }
 .qsec { border-top: 6px solid var(--fci); } .secmark { display: inline-flex; align-items: center; gap: .3rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--fci); }
 /* the fields of the editor are fields of SavComponents (sav-input, sav-textarea): only the size of their text changes */
 .ce { width: 100%; display: block; }
@@ -311,8 +311,12 @@ body.filling { background: var(--sav-color-bg); }
 .texts { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; max-height: 22rem; overflow-y: auto; } .texts li { padding: .5rem .75rem; border-radius: 9px; background: var(--sav-color-surface-2); overflow-wrap: anywhere; } .texts.long li { white-space: pre-wrap; }
 .same { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin-bottom: .5rem; } .others summary { cursor: pointer; color: var(--sav-color-text-muted); font-size: .88rem; margin-bottom: .4rem; }
 .heat { border-collapse: separate; border-spacing: 3px; font-size: .86rem; min-width: 100%; } .heat th { font-weight: 500; padding: .3rem .5rem; } .heat thead th { color: var(--sav-color-text-muted); font-size: .8rem; } .heat tbody th { text-align: left; }
-.heat td { text-align: center; padding: .45rem .3rem; border-radius: 6px; background: color-mix(in oklab, var(--fci) var(--a), var(--sav-color-surface-2)); min-width: 3.2rem; } .heat td b { display: block; font-variant-numeric: tabular-nums; } .heat td small { font-size: .72rem; color: var(--sav-color-text-muted); }
-.heat td.dark { color: var(--sav-color-on-primary); } .heat td.dark small { color: inherit; opacity: .85; }
+.heat td { text-align: center; padding: .45rem .3rem; border-radius: 6px; background: color-mix(in oklab, var(--fci) var(--a), var(--sav-color-surface-2)); min-width: 3.2rem; } .heat td b { display: block; font-variant-numeric: tabular-nums; } .heat td small { font-size: .72rem; color: color-mix(in oklab, var(--sav-color-text-muted) 35%, var(--sav-color-text)); }
+.heat td.dark { color: var(--sav-color-on-primary); } .heat td.dark small { color: inherit; }
+/* the most chosen cells are close to the full colour, so their words read at 4.5:1; in the dark theme the others stay dark */
+.heat td.dark { background: color-mix(in oklab, var(--fci) calc(var(--a) * .3 + 70%), var(--sav-color-surface-2)); }
+.sav-theme-dark .heat td:not(.dark) { background: color-mix(in oklab, var(--fci) calc(var(--a) * .7), var(--sav-color-surface-2)); }
+@media (prefers-color-scheme: dark) { .sav-theme-auto .heat td:not(.dark) { background: color-mix(in oklab, var(--fci) calc(var(--a) * .7), var(--sav-color-surface-2)); } }
 .rankres { margin: 0; padding-left: 1.4rem; display: grid; gap: .45rem; } .rankres li { padding-left: .2rem; } .rankres li > * { margin-right: .5rem; }
 .obnav { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; } .obnav sav-input { width: min(18rem, 100%); } .obpos { font-variant-numeric: tabular-nums; min-width: 4.5rem; text-align: center; font-weight: 600; }
 .obview { display: grid; gap: .7rem; } .obhead { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; } .obhead > div { display: grid; } .obscore { text-align: right; }
@@ -355,4 +359,14 @@ body.filling { background: var(--sav-color-bg); }
     :is(.mtile .qpic) { color: oklch(from var(--c) min(l, 0.58) c h); }
     .sav-theme-dark :is(.mtile .qpic) { color: oklch(from var(--c) max(l, 0.72) c h); }
     @media (prefers-color-scheme: dark) { .sav-theme-auto :is(.mtile .qpic) { color: oklch(from var(--c) max(l, 0.72) c h); } }
+}
+/* white text on a colour of its own (also one saved before the darker palette, or chosen by hand): darkened just enough for 4.5:1 */
+@supports (color: oklch(from red l c h)) {
+    :is(.tear b) { background-color: oklch(from var(--c) min(l, 0.52) min(c, 0.2) h); }
+}
+/* a form colour of any lightness (also one saved before the darker palette): white words on it read at 4.5:1 in the light theme */
+@supports (color: oklch(from red l c h)) {
+    /* the dark theme keeps its lighter colour: those rules are more specific */
+    .themed { --fci: oklch(from var(--fc) min(l, 0.52) min(c, 0.2) h); }
+    .results:not(.themed) { --fci: oklch(from var(--fc) min(l, 0.52) min(c, 0.2) h); }
 }

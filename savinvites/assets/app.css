@@ -226,13 +226,13 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .invc .cthumb { display: block; padding: 0; aspect-ratio: 16 / 8; text-decoration: none; color: inherit; overflow: hidden; background: none; } .invc .cthumb::after { display: none; }
 .ithumb { position: absolute; inset: 0; background-color: var(--ibg); background-image: var(--ipat); display: grid; place-items: center; }
 .ithumb .ibadge { width: 3.4rem; height: 3.4rem; font-size: 1.5rem; }
-.idate { position: absolute; right: .8rem; bottom: .7rem; display: grid; justify-items: center; min-width: 3rem; padding: .25rem .5rem .3rem; border-radius: 12px; background: #fff; color: var(--ic); box-shadow: 0 6px 18px rgb(70 20 35 / .14); line-height: 1.05; }
+.idate { position: absolute; right: .8rem; bottom: .7rem; display: grid; justify-items: center; min-width: 3rem; padding: .25rem .5rem .3rem; border-radius: 12px; background: #fff; color: var(--ict, var(--ic)); box-shadow: 0 6px 18px rgb(70 20 35 / .14); line-height: 1.05; }
 .idate small { font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; } .idate strong { font-size: 1.35rem; letter-spacing: -.03em; }
 .mtile .qpic { background: var(--b, color-mix(in oklab, var(--c) 14%, transparent)); }
 
 /* ------------------------------------------------------------------ the invitation (its page, and the preview of the editor) */
 .ipage { --ic: #c46778; --ibg: #fbf1ee; --iink: #3a1d26; --ifont: Georgia, serif; --ipat: none; --isurf: color-mix(in oklab, #fff 88%, var(--ibg)); --iline: color-mix(in oklab, var(--ic) 18%, transparent);
-  --sav-color-primary: var(--ic); --sav-color-on-primary: #fff; --sav-color-focus: var(--ic); --sav-color-text: var(--iink); --sav-color-text-muted: color-mix(in oklab, var(--iink) 62%, var(--ibg));
+  --sav-color-primary: var(--ict, var(--ic)); --sav-color-on-primary: #fff; --sav-color-focus: var(--ic); --sav-color-text: var(--iink); --sav-color-text-muted: color-mix(in oklab, var(--iink) 74%, var(--ibg));
   --sav-color-surface: var(--isurf); --sav-color-surface-2: color-mix(in oklab, var(--ic) 8%, var(--isurf)); --sav-color-border: var(--iline); --sav-color-bg: var(--ibg);
   min-height: 100dvh; display: flex; flex-direction: column; background-color: var(--ibg); background-image: var(--ipat); color: var(--iink); }
 .ipage.idark { --isurf: color-mix(in oklab, #000 18%, var(--ibg)); --sav-color-on-primary: #1a1014; --sav-color-input-bg: color-mix(in oklab, #000 30%, var(--ibg)); }
@@ -251,7 +251,7 @@ body.inviting { background: var(--sav-color-bg); }
 .ideco { height: 8.5rem; display: grid; place-items: center; background-color: color-mix(in oklab, var(--ic) 16%, var(--isurf)); background-image: var(--ipat); border-bottom: 1px solid var(--iline); }
 .ibadge { width: 4.2rem; height: 4.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--ic); color: var(--ion, #fff); font-size: 1.9rem; box-shadow: 0 0 0 6px color-mix(in oklab, var(--isurf) 80%, transparent), 0 12px 30px -10px var(--ic); }
 .iin { padding: 1.6rem clamp(1.2rem, 5vw, 2.6rem) 1.8rem; display: grid; gap: .9rem; justify-items: center; }
-.ikick { margin: 0; color: var(--ic); font-weight: 700; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; }
+.ikick { margin: 0; color: var(--ict, var(--ic)); font-weight: 700; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; }
 .ititle { margin: 0; font: 700 clamp(2rem, 7vw, 3.1rem)/1.05 var(--ifont); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
 .ipage.font-script .ititle { font-weight: 500; }
 /* handwriting only for the big words: the message and the titles of the boxes in an elegant serif */
@@ -276,21 +276,21 @@ body.inviting { background: var(--sav-color-bg); }
     linear-gradient(var(--k), var(--k)) bottom right / 34px 2px, linear-gradient(var(--k), var(--k)) bottom right / 2px 34px; background-repeat: no-repeat; }
 .iinfo { display: grid; gap: .55rem; width: 100%; max-width: 30rem; margin-top: .3rem; text-align: left; }
 .irow { display: flex; align-items: center; gap: .8rem; padding: .7rem .9rem; border-radius: 14px; background: color-mix(in oklab, var(--ic) 7%, transparent); }
-.irow > sav-icon { flex: none; color: var(--ic); font-size: 1.3rem; } .irow > div { flex: 1; min-width: 0; display: grid; } .irow b::first-letter { text-transform: uppercase; } .irow span, .irow small { color: var(--sav-color-text-muted); font-size: .9rem; overflow-wrap: anywhere; }
+.irow > sav-icon { flex: none; color: var(--ict, var(--ic)); font-size: 1.3rem; } .irow > div { flex: 1; min-width: 0; display: grid; } .irow b::first-letter { text-transform: uppercase; } .irow span, .irow small { color: var(--sav-color-text-muted); font-size: .9rem; overflow-wrap: anywhere; }
 .irow.none span { color: var(--sav-color-text-muted); }
 .ichips { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
-.ichip { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem; border-radius: 99px; background: color-mix(in oklab, var(--ic) 12%, transparent); font-size: .86rem; } .ichip sav-icon { color: var(--ic); }
+.ichip { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .75rem; border-radius: 99px; background: color-mix(in oklab, var(--ic) 12%, transparent); font-size: .86rem; } .ichip sav-icon { color: var(--ict, var(--ic)); }
 .iweather b { font-variant-numeric: tabular-nums; } .iweather small { color: var(--sav-color-text-muted); }
 .idescr { max-width: 32rem; font-size: 1.05rem; line-height: 1.6; font-family: var(--ifont); }
 .iparts { list-style: none; margin: .2rem 0 0; padding: 0; width: 100%; max-width: 30rem; display: grid; gap: 0; text-align: left; }
 .iparts li { display: flex; gap: .9rem; padding: .55rem 0; border-top: 1px dashed var(--iline); } .iparts li:first-child { border-top: 0; }
-.ipt { flex: none; min-width: 3.4rem; font-weight: 700; color: var(--ic); font-variant-numeric: tabular-nums; } .iparts li > div { display: grid; } .iparts small { color: var(--sav-color-text-muted); }
+.ipt { flex: none; min-width: 3.4rem; font-weight: 700; color: var(--ict, var(--ic)); font-variant-numeric: tabular-nums; } .iparts li > div { display: grid; } .iparts small { color: var(--sav-color-text-muted); }
 .iacts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; justify-content: center; }
 /* the answer */
 .irsvp { text-align: center; display: grid; gap: .8rem; } .irsvp h2 { margin: 0; font-size: 1.5rem; }
 .ichoice { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: .6rem; }
 .ich { display: grid; justify-items: center; gap: .35rem; padding: .95rem .5rem; border-radius: 16px; border: 1.5px solid var(--iline); background: var(--isurf); color: inherit; font: 600 .98rem var(--sav-font); cursor: pointer; transition: transform .12s, background .15s, border-color .15s; }
-.ich sav-icon { font-size: 1.6rem; color: var(--ic); } .ich:hover { border-color: var(--ic); } .ich:active { transform: scale(.97); }
+.ich sav-icon { font-size: 1.6rem; color: var(--ict, var(--ic)); } .ich:hover { border-color: var(--ic); } .ich:active { transform: scale(.97); }
 .ich.on { background: var(--ic); border-color: var(--ic); color: var(--sav-color-on-primary); } .ich.on sav-icon { color: inherit; }
 .ich.a-no:not(.on) sav-icon { color: var(--sav-color-text-muted); }
 .iform { display: grid; gap: .9rem; text-align: left; } .igrid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .9rem; }
@@ -301,20 +301,20 @@ body.inviting { background: var(--sav-color-bg); }
 .imic { flex: none; width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; background: var(--ic); color: var(--ion, #fff); font-size: 1.5rem; }
 .imine.a-no .imic { background: var(--sav-color-text-muted); } .imine.a-wait .imic { background: var(--sun); color: var(--sun-ink); }
 .ilinkhelp { display: block; }
-.istop { display: flex; align-items: center; gap: .9rem; text-align: left; } .istop > sav-icon { font-size: 1.8rem; color: var(--ic); } .istop > div { display: grid; } .istop span { color: var(--sav-color-text-muted); }
+.istop { display: flex; align-items: center; gap: .9rem; text-align: left; } .istop > sav-icon { font-size: 1.8rem; color: var(--ict, var(--ic)); } .istop > div { display: grid; } .istop span { color: var(--sav-color-text-muted); }
 /* who comes, things to bring, board */
-.icounts { display: flex; gap: 1.6rem; flex-wrap: wrap; } .icounts > div { display: grid; } .icounts strong { font: 700 2rem/1 var(--ifont); color: var(--ic); } .icounts small { color: var(--sav-color-text-muted); }
+.icounts { display: flex; gap: 1.6rem; flex-wrap: wrap; } .icounts > div { display: grid; } .icounts strong { font: 700 2rem/1 var(--ifont); color: var(--ict, var(--ic)); } .icounts small { color: var(--sav-color-text-muted); }
 .inames { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .8rem; }
-.iname { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem; border-radius: 99px; background: color-mix(in oklab, var(--ic) 11%, transparent); font-size: .88rem; } .iname em { font-style: normal; font-size: .76rem; color: var(--ic); font-weight: 700; } .iname.a-maybe { background: transparent; border: 1px dashed var(--iline); }
+.iname { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .65rem; border-radius: 99px; background: color-mix(in oklab, var(--ic) 11%, transparent); font-size: .88rem; } .iname em { font-style: normal; font-size: .76rem; color: color-mix(in oklab, var(--ict, var(--ic)) 80%, var(--iink, currentColor)); font-weight: 700; } .iname.a-maybe { background: transparent; border: 1px dashed var(--iline); }
 .ilist { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; }
 .ilist li { display: flex; align-items: center; gap: .8rem; padding: .7rem 0; border-top: 1px solid var(--iline); } .ilist li:first-child { border-top: 0; } .ilist li > .grow { display: grid; gap: .2rem; }
 .ilist li.full b { color: var(--sav-color-text-muted); }
 .ibar { height: 6px; border-radius: 99px; background: color-mix(in oklab, var(--ic) 12%, transparent); overflow: hidden; max-width: 16rem; } .ibar i { display: block; height: 100%; background: var(--ic); border-radius: inherit; }
-.ilink { color: var(--ic); display: inline-flex; } .imy { min-width: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }
+.ilink { color: var(--ict, var(--ic)); display: inline-flex; } .imy { min-width: 1.6rem; text-align: center; font-variant-numeric: tabular-nums; }
 .icompose { display: grid; gap: .5rem; margin-bottom: .8rem; } .icompose > sav-button { justify-self: end; }
 .iposts { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
 .iposts li { padding: .7rem .9rem; border-radius: 14px; background: color-mix(in oklab, var(--ic) 5%, transparent); display: grid; gap: .3rem; } .iposts li.host { background: color-mix(in oklab, var(--ic) 13%, transparent); }
-.iph { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; } .ihost { display: inline-flex; align-items: center; gap: .25rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ic); }
+.iph { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; } .ihost { display: inline-flex; align-items: center; gap: .25rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ict, var(--ic)); }
 .celebrate { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 90; }
 .eprevpage .celebrate { position: absolute; }
 @media (max-width: 560px) { .icard { padding: 1.1rem 1rem; border-radius: 18px; } .inv { padding: 0; } .ideco { height: 6.5rem; } .irsvp h2 { font-size: 1.3rem; } }
@@ -350,7 +350,7 @@ body.inviting { background: var(--sav-color-bg); }
 .gans { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .15rem .7rem; margin: .1rem 0 0; font-size: .88rem; } .gans dt { color: var(--sav-color-text-muted); } .gans dd { margin: 0; overflow-wrap: anywhere; }
 .gbring { color: var(--sav-color-text-muted); } .gnote { margin: .2rem 0 0; padding: .1rem 0 .1rem .7rem; border-left: 3px solid var(--sav-color-border); color: var(--sav-color-text-muted); font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .gcard .ilist li { border-color: var(--sav-color-border); } .gcard .ilist sav-progress-bar { max-width: 16rem; }
-.gcard .iposts li { background: var(--sav-color-surface-2); } .gcard .ihost { color: var(--sav-color-primary); }
+.gcard .iposts li { background: var(--sav-color-surface-2); } .gcard .ihost { color: color-mix(in oklab, var(--sav-color-primary) var(--sav-tint), var(--sav-color-text)); }
 @media (max-width: 960px) { .gbody { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .gstats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .gstats sav-stat { --sav-stat-size: 1.5rem; } .gtool > .gfilter { flex: 1 1 100%; } }
 .umenu { display: flex; align-items: center; gap: .25rem; }
@@ -394,3 +394,7 @@ body.inviting { background: var(--sav-color-bg); }
 
 /* the icon of a kind of invitation, on the light paper of its card in both themes: 3:1 whatever its colour */
 @supports (color: oklch(from red l c h)) { .mtile .qpic { color: oklch(from var(--c) min(l, 0.55) c h); } }
+/* white text on a colour of its own (also one saved before the darker palette, or chosen by hand): darkened just enough for 4.5:1 */
+@supports (color: oklch(from red l c h)) {
+    :is(.tear b) { background-color: oklch(from var(--c) min(l, 0.52) min(c, 0.2) h); }
+}

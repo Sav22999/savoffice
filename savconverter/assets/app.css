@@ -122,7 +122,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .recent { display: grid; gap: .7rem; } .rhead { display: flex; justify-content: space-between; align-items: center; } .rhead h2 { margin: 0; }
 .hsub { font-size: 1.05rem; }
 .tag { display: inline-block; font: 700 .66rem/1 var(--sav-font); letter-spacing: .04em; padding: .28rem .4rem; border-radius: 6px; background: var(--sav-color-surface-2); color: var(--sav-color-text-muted); white-space: nowrap; }
-.tag.to { background: color-mix(in oklab, var(--sav-color-primary) 16%, transparent); color: var(--sav-color-primary); } .tag.more { background: transparent; border: 1px dashed var(--sav-color-border); }
+.tag.to { background: color-mix(in oklab, var(--sav-color-primary) 16%, transparent); color: color-mix(in oklab, var(--sav-color-primary) 75%, var(--sav-color-text)); } .tag.more { background: transparent; border: 1px dashed var(--sav-color-border); }
 .enote { display: block; }
 .privacy { display: flex; align-items: center; gap: .35rem; margin: 0; } .privacy sav-icon { color: var(--sav-color-primary); flex: none; }
 

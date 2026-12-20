@@ -157,7 +157,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .tear { position: relative; z-index: 1; flex: none; width: 3.6rem; border-radius: 10px; overflow: hidden; background: var(--sav-color-surface); box-shadow: 0 6px 16px rgb(20 30 60 / .14); text-align: center; }
 .tear b { display: block; background: var(--c); color: #fff; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; padding: .18rem 0; } .tear span { display: block; font-size: 1.45rem; font-weight: 700; padding: .1rem 0 .25rem; letter-spacing: -.03em; }
 .tstat { position: relative; z-index: 1; flex: 1; min-width: 0; display: grid; gap: .1rem; } .tstat strong { font-size: 1.5rem; letter-spacing: -.03em; line-height: 1.1; } .tstat small { color: var(--sav-color-text-muted); } .tstat sav-progress-bar { margin-top: .35rem; }
-.ckind { position: absolute; z-index: 1; right: .7rem; bottom: .55rem; color: var(--c); font-size: 1.1rem; opacity: .8; }
+.ckind { position: absolute; z-index: 1; right: .7rem; bottom: .55rem; color: var(--c); font-size: 1.1rem; }
 .cthumb.guest { flex-direction: column; justify-content: center; gap: .4rem; color: var(--c); font-weight: 600; } .cthumb.guest sav-icon { font-size: 1.8rem; }
 .cbadges { position: absolute; left: .6rem; top: .6rem; z-index: 2; display: flex; gap: .3rem; flex-wrap: wrap; }
 .card { position: relative; } .card.away { opacity: .7; }
@@ -453,4 +453,25 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; }
     :is(.qt .qpic, .pret sav-icon) { color: oklch(from var(--c, var(--sav-color-primary)) min(l, 0.58) c h); }
     .sav-theme-dark :is(.qt .qpic, .pret sav-icon) { color: oklch(from var(--c, var(--sav-color-primary)) max(l, 0.72) c h); }
     @media (prefers-color-scheme: dark) { .sav-theme-auto :is(.qt .qpic, .pret sav-icon) { color: oklch(from var(--c, var(--sav-color-primary)) max(l, 0.72) c h); } }
+}
+/* white text on a colour of its own (also one saved before the darker palette, or chosen by hand): darkened just enough for 4.5:1 */
+@supports (color: oklch(from red l c h)) {
+    :is(.tear b, .gtile) { background-color: oklch(from var(--c) min(l, 0.52) min(c, 0.2) h); }
+    :is(.tile.on .tico) { background-color: oklch(from var(--c, var(--tc)) min(l, 0.52) min(c, 0.2) h); }
+    :is(.snum, .icgrid button.on) { background-color: oklch(from var(--tc) min(l, 0.52) min(c, 0.2) h); }
+}
+/* words and icons in the colour of a tracker (--c, --tc): 4.5:1 for words, 3:1 for icons, in both themes */
+@supports (color: oklch(from red l c h)) {
+    :is(.ldot, .ckind, .ith.ic) { color: oklch(from var(--c) min(l, 0.55) c h); }
+    .flab sav-icon { color: oklch(from var(--tc) min(l, 0.55) c h); }
+    .iq { color: oklch(from var(--tc) min(l, 0.5) c h); }
+    :is(.rate, .ist) { color: oklch(from var(--sav-color-warning) min(l, 0.62) c h); }
+    .sav-theme-dark :is(.ldot, .ckind, .ith.ic, .etk, .cbadge) { color: oklch(from var(--c) max(l, 0.76) c h); }
+    .sav-theme-dark :is(.flab sav-icon, .iq) { color: oklch(from var(--tc) max(l, 0.76) c h); }
+    .sav-theme-dark :where(.rate, .ist) { color: var(--sav-color-warning); }
+    @media (prefers-color-scheme: dark) {
+        .sav-theme-auto :is(.ldot, .ckind, .ith.ic, .etk, .cbadge) { color: oklch(from var(--c) max(l, 0.76) c h); }
+        .sav-theme-auto :is(.flab sav-icon, .iq) { color: oklch(from var(--tc) max(l, 0.76) c h); }
+        .sav-theme-auto :where(.rate, .ist) { color: var(--sav-color-warning); }
+    }
 }

@@ -9,7 +9,7 @@ import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './accoun
 import { curOptions, money } from './money.js';
 
 /** The templates of a group: [kind, icon, colour]. The condominium starts with a table of thousandths. */
-export const KINDS = [['trip', 'plane', '#1f56d1'], ['home', 'house', '#0b7a87'], ['couple', 'heart', '#c2307a'], ['event', 'party-popper', '#6a2cf0'], ['team', 'users', '#0f8a63'], ['condo', 'building', '#4a5875'], ['personal', 'user', '#7a5c3e'], ['generic', 'wallet', '#1a7f37']];
+export const KINDS = [['trip', 'plane', '#1f56d1'], ['home', 'house', '#0b7a87'], ['couple', 'heart', '#c2307a'], ['event', 'party-popper', '#6a2cf0'], ['team', 'users', '#0e7b58'], ['condo', 'building', '#4a5875'], ['personal', 'user', '#7a5c3e'], ['generic', 'wallet', '#1a7f37']];
 export const kindOf = (k) => KINDS.find((x) => x[0] === k) || KINDS[KINDS.length - 1];
 export const groupIcon = (g) => g.icon || kindOf(g.kind)[1];
 const linkUrl = (code) => location.origin + location.pathname.replace(/[^/]*$/, '') + '#/j/' + code;

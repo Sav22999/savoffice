@@ -18,7 +18,7 @@ import { LOCAL_TZ, ZONES, fromLocalInput, moment, toLocalInput } from './time.js
 // the side panel of the look shows above 1000px (app.css hides .qside below); under it the Look button opens it in a window
 const narrow = () => matchMedia('(max-width: 1000px)').matches;
 
-const COLORS = ['#86329e', '#6a2cf0', '#1f56d1', '#0b7a87', '#0f8a63', '#c27a06', '#e0532f', '#c93a2f', '#c2307a', '#4a5875'];
+const COLORS = ['#86329e', '#6a2cf0', '#1f56d1', '#0b7a87', '#0e7b58', '#a16207', '#c4461c', '#c93a2f', '#c2307a', '#4a5875'];
 const GRADED = ['single', 'dropdown', 'multi', 'short'];
 /** The panels of the rail of the questions, as in SavDocuments: [key, icon, word]. */
 const PANELS = [['elements', 'shapes', 'tab_elements'], ['look', 'palette', 'look']];

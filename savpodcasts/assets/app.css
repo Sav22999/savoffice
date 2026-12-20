@@ -117,10 +117,10 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .ep-foot { display: flex; align-items: center; gap: .55rem; font-size: .78rem; color: var(--sav-color-text-muted); margin-top: .15rem; min-height: 1.1rem; }
 .ep-prog { width: 4.5rem; height: 4px; border-radius: 4px; background: var(--sav-color-surface-2); overflow: hidden; flex: none; } .ep-prog i { display: block; height: 100%; background: var(--sav-color-primary); border-radius: inherit; }
 .ep-done { display: inline-flex; align-items: center; gap: .25rem; color: var(--sav-color-text-muted); } .ep-done sav-icon { font-size: .95rem; }
-.ep-star { color: #d99a00; font-size: .9rem; } .ep-q { font-size: .9rem; }
+.ep-star { color: #a87700; font-size: .9rem; } .ep-q { font-size: .9rem; }
 .ep-act { flex: none; display: flex; align-items: center; gap: .15rem; }
 .ep-play { --sav-button-radius: 50%; }
-.ep.done .ep-title, .ep.done .ep-cv { opacity: .55; }
+.ep.done .ep-title { opacity: .72; } .ep.done .ep-cv { opacity: .55; }
 .ep.cur .ep-title { color: var(--sav-color-primary); }
 
 /* ------------------------------------------------------------------ home: continue listening */
@@ -173,7 +173,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .eptools sav-input { flex: 1 1 14rem; max-width: 22rem; } .eptools sav-select { width: 10rem; }
 .eh-pod { font-weight: 600; color: var(--sav-color-primary); text-decoration: none; } .eh-pod:hover { text-decoration: underline; }
 .eh-info { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; color: var(--sav-color-text-muted); font-size: .9rem; }
-.eh-prog { display: inline-flex; align-items: center; gap: .5rem; } .ep-starred { display: inline-flex; align-items: center; gap: .25rem; } .ep-starred sav-icon { color: #d99a00; }
+.eh-prog { display: inline-flex; align-items: center; gap: .5rem; } .ep-starred { display: inline-flex; align-items: center; gap: .25rem; } .ep-starred sav-icon { color: #a87700; }
 .enotes { max-width: 46rem; border-top: 1px solid var(--sav-color-border); padding-top: 1.2rem; } .enotes h2 { font-size: 1.05rem; margin-bottom: .6rem; }
 .notes { line-height: 1.62; overflow-wrap: anywhere; } .notes p, .notes ul, .notes ol, .notes blockquote, .notes pre { margin: 0 0 .8rem; } .notes h4 { margin: 1rem 0 .4rem; font-size: 1rem; }
 .notes blockquote { padding-left: 1rem; border-left: 3px solid var(--sav-color-border); color: var(--sav-color-text-muted); } .notes pre { white-space: pre-wrap; background: var(--sav-color-surface-2); padding: .6rem .8rem; border-radius: 8px; }

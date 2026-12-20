@@ -33,7 +33,7 @@ const byPos = (a, b) => a.position - b.position || (a.created < b.created ? -1 :
 const dueKey = (x) => (x.due || '9999-99-99') + (x.time || '99:99');
 const SORTS = { manual: byPos, due: (a, b) => dueKey(a).localeCompare(dueKey(b)) || byPos(a, b), priority: (a, b) => b.priority - a.priority || dueKey(a).localeCompare(dueKey(b)) || byPos(a, b), title: (a, b) => a.title.localeCompare(b.title, getLang()), created: (a, b) => (a.created < b.created ? 1 : -1) };
 export const PRIO = ['', 'low', 'medium', 'high'];
-export const PRIO_COLOR = ['', '#1f56d1', '#c27a06', '#c93a2f'];
+export const PRIO_COLOR = ['', '#1f56d1', '#a16207', '#c93a2f'];
 
 /** The ones of a smart view or a list, with the title of the view: {title, icon, color, tasks, list, groups} */
 function viewData(view, arg) {
@@ -47,7 +47,7 @@ function viewData(view, arg) {
     const all = openOnes().filter((x) => x.due && x.due <= k);
     const late = all.filter((x) => x.due < k).sort(SORTS.due), now = all.filter((x) => x.due === k).sort(SORTS.due);
     const sch = [...S.schedules, ...(S.classes || [])].filter((i) => schDay(i) && schDay(i) <= k);
-    return { title: t('v_today'), sub: longDay(k), icon: 'sun', color: '#c27a06', groups: [[t('overdue'), late, 'late'], [t('today'), now, 'today']], sch, count: all.length };
+    return { title: t('v_today'), sub: longDay(k), icon: 'sun', color: '#a16207', groups: [[t('overdue'), late, 'late'], [t('today'), now, 'today']], sch, count: all.length };
   }
   if (view === 'upcoming') {
     const later = openOnes().filter((x) => x.due && x.due > k).sort(SORTS.due);
@@ -60,12 +60,12 @@ function viewData(view, arg) {
     groups.sort((a, b) => String(a[3] || 'z').localeCompare(String(b[3] || 'z')));
     return { title: t('v_upcoming'), icon: 'calendar-days', color: '#1f56d1', groups, sch: [...S.schedules, ...(S.classes || [])].filter((i) => schDay(i) && schDay(i) > k), count: later.length };
   }
-  if (view === 'starred') { const list = openOnes().filter((x) => x.starred).sort(SORTS.due); return { title: t('v_starred'), icon: 'star', color: '#c27a06', groups: [[null, list]], count: list.length }; }
+  if (view === 'starred') { const list = openOnes().filter((x) => x.starred).sort(SORTS.due); return { title: t('v_starred'), icon: 'star', color: '#a16207', groups: [[null, list]], count: list.length }; }
   if (view === 'done') {
     const list = liveTasks().filter((x) => x.done).sort((a, b) => (a.done < b.done ? 1 : -1));
     const m = new Map();
     for (const x of list) { const g = new Intl.DateTimeFormat('en-CA', { timeZone: tz() }).format(new Date(x.done)); if (!m.has(g)) m.set(g, []); m.get(g).push(x); }
-    return { title: t('v_done'), icon: 'circle-check', color: '#0f8a63', groups: [...m.entries()].map(([g, l]) => [relDay(g, t, tz()), l]), count: list.length, doneView: true };
+    return { title: t('v_done'), icon: 'circle-check', color: '#0e7b58', groups: [...m.entries()].map(([g, l]) => [relDay(g, t, tz()), l]), count: list.length, doneView: true };
   }
   if (view === 'schedules') return { title: t('v_schedules'), icon: 'vote', color: '#1f56d1', schedulesView: true, count: S.schedules.length };
   if (view === 'classes') return { title: t('v_classes'), icon: 'graduation-cap', color: '#2f7a4c', schedulesView: true, classesView: true, count: (S.classes || []).length };

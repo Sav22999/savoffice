@@ -1,13 +1,13 @@
 /** Kinds, colours, ready-made starts and the slot generator, shared by the home and the editor. */
 import { addDays, LOCAL_TZ, mondayOf, todayKey, zoned, keyParts } from './time.js';
 
-export const COLORS = { blue: '#1f56d1', violet: '#6a2cf0', green: '#0f8a63', coral: '#e0532f', amber: '#c27a06', pink: '#c2307a', teal: '#0b8494', slate: '#4a5875' };
+export const COLORS = { blue: '#1f56d1', violet: '#6a2cf0', green: '#0e7b58', coral: '#c4461c', amber: '#a16207', pink: '#c2307a', teal: '#0b7685', slate: '#4a5875' };
 /** A colour of a schedule: one of the names above, or any other one as #rrggbb. */
 export const colorOf = (c) => COLORS[c] || (/^#[0-9a-f]{6}$/.test(c || '') ? c : COLORS.blue);
 /** How it is kept: the suggested ones by name. */
 export const colorKey = (hex) => Object.keys(COLORS).find((k) => COLORS[k] === hex) || hex;
 /** What is written over it: white, or dark on a light colour. */
-const inkOver = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.36 ? '#1c1c1c' : '#fff'; };
+const inkOver = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.2 ? '#1c1c1c' : '#fff'; }; // 0.2: where white and #1c1c1c read equally well
 /** The colour on an element: --c, and --ci for the words over it. */
 export const tintStyle = (c) => `--c:${colorOf(c)};--ci:${inkOver(colorOf(c))}`;
 export const tint = (el, c) => { el.style.setProperty('--c', colorOf(c)); el.style.setProperty('--ci', inkOver(colorOf(c))); };

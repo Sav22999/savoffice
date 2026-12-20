@@ -25,7 +25,7 @@
 declare(strict_types=1);
 
 const GROUP_KINDS = ['generic', 'trip', 'home', 'couple', 'event', 'team', 'condo', 'personal'];
-const GROUP_COLORS = ['#1a7f37', '#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#e0532f', '#0f8a63', '#4a5875', '#7a5c3e'];
+const GROUP_COLORS = ['#1a7f37', '#0b7a87', '#1f56d1', '#6a2cf0', '#c2307a', '#c93a2f', '#c4461c', '#0e7b58', '#4a5875', '#7a5c3e'];
 const GROUP_ICONS = ['', 'user', 'wallet', 'plane', 'house', 'heart', 'party-popper', 'users', 'building', 'utensils', 'car', 'tent', 'gift', 'shopping-cart', 'graduation-cap', 'dumbbell', 'music', 'briefcase', 'coffee', 'globe', 'star'];
 const CATEGORIES = ['', 'food', 'groceries', 'drinks', 'transport', 'fuel', 'stay', 'rent', 'bills', 'shopping', 'fun', 'tickets', 'health', 'gifts', 'home', 'maintenance', 'cleaning', 'insurance', 'fees', 'other'];
 const REPEATS = ['', 'week', 'month', 'quarter', 'year'];

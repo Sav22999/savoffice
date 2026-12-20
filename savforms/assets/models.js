@@ -46,14 +46,14 @@ export function models() {
       items: [q('short', L('Name', 'Nome'), { req: true }), q('email', 'Email', { req: true }), q('dropdown', L('About', 'Argomento'), { opts: opts(L('A question', 'Una domanda'), L('A problem', 'Un problema'), L('An idea', 'Un’idea'), L('Something else', 'Altro')) }), q('long', L('Message', 'Messaggio'), { req: true })],
       settings: { notify: true },
     })],
-    ['event', 'calendar-check', '#0f8a63', () => ({
+    ['event', 'calendar-check', '#0e7b58', () => ({
       title: L('Event registration', 'Iscrizione all’evento'), descr: L('Save your place: we will write to you with the details.', 'Prenota il tuo posto: ti scriveremo con i dettagli.'),
       items: [q('short', L('Name and surname', 'Nome e cognome'), { req: true }), q('single', L('Will you come?', 'Parteciperai?'), { req: true, opts: opts(L('Yes', 'Sì'), L('No', 'No'), L('Maybe', 'Forse')) }),
         q('number', L('How many people, you included?', 'Quante persone, te compreso?'), { min: 1, max: 10, int: true }), q('multi', L('Which days?', 'Quali giorni?'), { opts: opts(L('Friday', 'Venerdì'), L('Saturday', 'Sabato'), L('Sunday', 'Domenica')) }),
         q('single', L('Food', 'Cibo'), { opts: opts(L('Anything', 'Di tutto'), L('Vegetarian', 'Vegetariano'), L('Vegan', 'Vegano')), other: true }), q('long', L('Anything else we should know?', 'Altro che dovremmo sapere?'))],
       settings: { collectEmail: 'ask', allowEdit: true },
     })],
-    ['feedback', 'messages-square', '#c27a06', () => ({
+    ['feedback', 'messages-square', '#a16207', () => ({
       title: L('How did it go?', 'Com’è andata?'), descr: L('Two minutes to help us do better. Answers are anonymous.', 'Due minuti per aiutarci a fare meglio. Le risposte sono anonime.'),
       items: [q('rating', L('Overall, how satisfied are you?', 'Nel complesso, quanto sei soddisfatto?'), { req: true }),
         q('scale', L('How likely are you to recommend us to a friend?', 'Quanto è probabile che ci consigli a un amico?'), { min: 0, max: 10, minLabel: L('Not at all', 'Per niente'), maxLabel: L('Very likely', 'Molto probabile') }),
@@ -66,7 +66,7 @@ export function models() {
       items: [q('single', L('Which do you prefer?', 'Quale preferisci?'), { req: true, opts: opts(L('Option A', 'Opzione A'), L('Option B', 'Opzione B'), L('Option C', 'Opzione C')) }), q('ranking', L('Put them in order, the best first', 'Mettile in ordine, la migliore prima'), { opts: opts(L('Price', 'Prezzo'), L('Quality', 'Qualità'), L('Speed', 'Velocità')) })],
       settings: { showSummary: true, onePerPerson: false },
     })],
-    ['quiz', 'trophy', '#e0532f', () => {
+    ['quiz', 'trophy', '#c4461c', () => {
       const a = opts(L('Rome', 'Roma'), L('Milan', 'Milano'), L('Turin', 'Torino')), b = opts('2', '3', '4'), c = opts(L('Mercury', 'Mercurio'), L('Venus', 'Venere'), L('Earth', 'Terra'), L('Mars', 'Marte'));
       return {
         title: L('Quiz', 'Quiz'), descr: L('Three questions, one point each. Good luck!', 'Tre domande, un punto ciascuna. Buona fortuna!'),

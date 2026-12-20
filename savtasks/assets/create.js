@@ -44,7 +44,7 @@ function thumb(kind) {
   if (kind === 'table') return h('div.nth.ntable', [0, 1, 2, 3].map((r) => h('div.ntr' + (r ? '' : '.head'), [44, 22, 18].map((w) => h('span.nl', { style: `width:${w}%` })))));
   if (kind === 'gantt') return h('div.nth.ngantt', [[4, 34], [24, 30], [46, 40], [80, 0]].map(([a, w]) => h('div.ngrow', w ? h('i.nbar', { style: `left:${a}%;width:${w}%` }) : h('i.ndia', { style: `left:${a}%` }))));
   if (kind === 'habits') return h('div.nth.nhabits', [[1, 1, 1, 0, 1, 1, 0], [1, 0, 1, 1, 0, 0, 0], [0, 1, 1, 1, 1, 0, 0]].map((r) => h('div.nhrow', r.map((on) => h('i.nhd' + (on ? '.on' : ''))))));
-  return h('div.nth.nmatrix', ['#c93a2f', '#0b7a87', '#c27a06', '#8a8f9d'].map((c) => h('i.nq', { style: `--q:${c}` }, line(60), line(40))));
+  return h('div.nth.nmatrix', ['#c93a2f', '#0b7a87', '#a16207', '#8a8f9d'].map((c) => h('i.nq', { style: `--q:${c}` }, line(60), line(40))));
 }
 
 // ------------------------------------------------------------------ templates
@@ -56,7 +56,7 @@ function baseTemplates(kind) {
   const cl = (...items) => items.map(([en, it]) => ({ t: L(en, it), d: false }));
   const blank = ['blank', 'plus', L('Empty', 'Vuota'), {}];
   if (kind === 'list') return [blank,
-    ['groceries', 'shopping-cart', L('Groceries', 'Spesa'), { color: '#0f8a63', icon: 'shopping-cart', tasks: [tk('Bread', 'Pane'), tk('Milk', 'Latte'), tk('Fruit', 'Frutta'), tk('Vegetables', 'Verdura'), tk('Eggs', 'Uova'), tk('Coffee', 'Caffè'), tk('Washing-up liquid', 'Detersivo per i piatti')] }],
+    ['groceries', 'shopping-cart', L('Groceries', 'Spesa'), { color: '#0e7b58', icon: 'shopping-cart', tasks: [tk('Bread', 'Pane'), tk('Milk', 'Latte'), tk('Fruit', 'Frutta'), tk('Vegetables', 'Verdura'), tk('Eggs', 'Uova'), tk('Coffee', 'Caffè'), tk('Washing-up liquid', 'Detersivo per i piatti')] }],
     ['trip', 'plane', L('Trip', 'Viaggio'), { color: '#1f56d1', icon: 'plane', tasks: [tk('Check passport or ID card', 'Controllare passaporto o carta d’identità', { due: d(3) }), tk('Book the accommodation', 'Prenotare l’alloggio', { due: d(5), priority: 3 }),
       tk('Travel insurance', 'Assicurazione di viaggio', { due: d(10) }), tk('Pack the suitcase', 'Preparare la valigia', { due: d(20), checklist: cl(['Chargers', 'Caricabatterie'], ['Medicines', 'Medicine'], ['Clothes', 'Vestiti'], ['Toiletries', 'Beauty case']) }), tk('Check in online', 'Fare il check-in online', { due: d(21) })] }],
     ['home', 'house', L('Home', 'Casa'), { color: '#7a5c3e', icon: 'house', tasks: [tk('Laundry', 'Lavatrice', { due: k, rrule: 'FREQ=WEEKLY' }), tk('Water the plants', 'Annaffiare le piante', { due: d(1), rrule: 'FREQ=DAILY;INTERVAL=3' }),
@@ -82,12 +82,12 @@ function baseTemplates(kind) {
       tk('Testing', 'Test', { start: d(26), due: d(34) }), tk('Release', 'Rilascio', { due: d(36), priority: 3 })] }],
     ['event', 'users', L('Event', 'Evento'), { color: '#c2307a', icon: 'users', tasks: [tk('Choose the date', 'Scegliere la data', { start: k, due: d(3) }), tk('Book the place', 'Prenotare il luogo', { start: d(2), due: d(9) }), tk('Send the invitations', 'Mandare gli inviti', { start: d(10), due: d(14) }),
       tk('Catering', 'Catering', { start: d(10), due: d(20) }), tk('The event', 'L’evento', { due: d(30), priority: 3 })] }],
-    ['move', 'house', L('Moving house', 'Trasloco'), { color: '#c27a06', icon: 'house', tasks: [tk('Quotes from movers', 'Preventivi dei traslocatori', { start: k, due: d(6) }), tk('Boxes and packing', 'Scatole e imballaggi', { start: d(7), due: d(24) }),
+    ['move', 'house', L('Moving house', 'Trasloco'), { color: '#a16207', icon: 'house', tasks: [tk('Quotes from movers', 'Preventivi dei traslocatori', { start: k, due: d(6) }), tk('Boxes and packing', 'Scatole e imballaggi', { start: d(7), due: d(24) }),
       tk('Change of address and utilities', 'Cambio di residenza e utenze', { start: d(14), due: d(26) }), tk('Moving day', 'Giorno del trasloco', { due: d(28), priority: 3 })] }]];
   if (kind === 'habits') return [blank,
-    ['health', 'heart', L('Health', 'Salute'), { color: '#0f8a63', icon: 'heart', tasks: [tk('Drink 2 litres of water', 'Bere 2 litri d’acqua'), tk('Walk 30 minutes', 'Camminare 30 minuti'), tk('Gym', 'Palestra', { rrule: 'FREQ=WEEKLY;BYDAY=MO,WE,FR' }), tk('In bed by 23:00', 'A letto entro le 23')] }],
+    ['health', 'heart', L('Health', 'Salute'), { color: '#0e7b58', icon: 'heart', tasks: [tk('Drink 2 litres of water', 'Bere 2 litri d’acqua'), tk('Walk 30 minutes', 'Camminare 30 minuti'), tk('Gym', 'Palestra', { rrule: 'FREQ=WEEKLY;BYDAY=MO,WE,FR' }), tk('In bed by 23:00', 'A letto entro le 23')] }],
     ['mind', 'book-open', L('Mind', 'Mente'), { color: '#6a2cf0', icon: 'book-open', tasks: [tk('Read 20 minutes', 'Leggere 20 minuti'), tk('Ten minutes of meditation', 'Dieci minuti di meditazione'), tk('Practise a language', 'Esercitarsi con una lingua', { rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR' }), tk('Write a diary', 'Scrivere un diario')] }],
-    ['home', 'house', L('Home', 'Casa'), { color: '#c27a06', icon: 'house', tasks: [tk('Tidy up for ten minutes', 'Riordinare per dieci minuti'), tk('Water the plants', 'Annaffiare le piante', { rrule: 'FREQ=WEEKLY;BYDAY=MO,TH' }), tk('Cook something at home', 'Cucinare qualcosa a casa')] }]];
+    ['home', 'house', L('Home', 'Casa'), { color: '#a16207', icon: 'house', tasks: [tk('Tidy up for ten minutes', 'Riordinare per dieci minuti'), tk('Water the plants', 'Annaffiare le piante', { rrule: 'FREQ=WEEKLY;BYDAY=MO,TH' }), tk('Cook something at home', 'Cucinare qualcosa a casa')] }]];
   if (kind === 'matrix') return [blank,
     ['priorities', 'flag', L('Priorities of the week', 'Priorità della settimana'), { color: '#c93a2f', icon: 'flag', tasks: [tk('Deadline of tomorrow', 'Scadenza di domani', { col: 'q1', due: d(1), priority: 3 }), tk('Plan the next month', 'Pianificare il mese prossimo', { col: 'q2' }),
       tk('Answer the emails', 'Rispondere alle email', { col: 'q3', due: k }), tk('Tidy up the desktop', 'Riordinare la scrivania', { col: 'q4' })] }]];
