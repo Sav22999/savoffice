@@ -2,6 +2,7 @@
  * Albums: the list, a new one, adding photos to one (from the photos chosen or the viewer), the link to share one, and the
  * page of an album shared with a link (anyone can see it and download its photos, with or without an account).
  */
+import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
 import { ask, btn, copyText, ctxAt, dialog, drop, empty, errText, fail, h, icon, iconBtn, menuAt, primary, put, toast } from './ui.js';
 import { bandSelect } from './band.js';
 import { getLang, t } from './i18n.js';
@@ -460,7 +461,9 @@ export async function publicAlbum(root, tok) {
   const addB = r.album.canAdd ? addButton(tok, again) : null;
   // the right click on the empty space of the page: what its buttons do
   pageMenu(() => [addB ? ['image-plus', t('pub_add'), () => addB.click()] : null, r.items.length ? ['download', t('download_all'), () => downloadAlbum(r.album, tok)] : null]);
-  put(root, h('div.home.pubp', top(), h('main.pubm', h('div.dhead', h('h1', r.album.name), h('small.dcount', t('pub_by', { name: r.album.owner }) + ' · ' + countText(r.album)), h('span.grow'), r.items.length ? btn(h('span.lbl', t('download_all')), { icon: 'download', size: 'sm', label: t('download_all'), onclick: () => downloadAlbum(r.album, tok) }) : null, addB),
+  // «Report» (DSA): who opened the link (../../assets/savoffice/report.js; report.send of SavDrive, which keeps the reports of its links)
+  const repB = reportButton(() => reportDialog({ what: r.album.name, signedIn: false, send: (b) => api('report.send', { t: tok, category: b.reason, detail: b.note, email: b.email }) }));
+  put(root, h('div.home.pubp', top(), h('main.pubm', h('div.dhead', h('h1', r.album.name), h('small.dcount', t('pub_by', { name: r.album.owner }) + ' · ' + countText(r.album)), h('span.grow'), r.items.length ? btn(h('span.lbl', t('download_all')), { icon: 'download', size: 'sm', label: t('download_all'), onclick: () => downloadAlbum(r.album, tok) }) : null, addB, repB),
     r.album.canAdd ? h('p.muted.small.pubaddt', t('pub_can_add')) : null, r.items.length ? feed : h('div.dempty', empty('album', t('album_empty'), r.album.canAdd ? t('pub_add_first') : ''))), credit()));
   // files dropped on the page are added too, when the owner allows it
   if (r.album.canAdd) {

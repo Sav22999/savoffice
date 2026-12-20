@@ -277,6 +277,7 @@ const S = {
   dr_all: ['All', 'Tutte'],
   dr_kind_share: ['Public link', 'Link pubblico'],
   dr_kind_temp: ['Temporary link', 'Link temporaneo'],
+  dr_kind_album: ['Album of SavPhotos', 'Album di SavPhotos'],
   dr_st_open: ['To decide', 'Da decidere'],
   dr_st_removed: ['Removed', 'Rimosso'],
   dr_st_dismissed: ['Dismissed', 'Archiviata'],
@@ -1008,7 +1009,9 @@ const SECTIONS = {
           ? rep.file.folder
             ? h('div.sfile', h('span', rep.file.name), badge('neutral', t('dr_folder')), rep.file.token ? btn(t('dr_open_link'), 'external-link', () => window.open('/savdrive/#/s/' + rep.file.token, '_blank', 'noopener')) : null)
             : h('div.sfile', h('span', `${rep.file.name} · ${size(rep.file.size)}`), look(rep))
-          : h('div.sstack', (rep.temp.items || []).map((it) => h('div.sfile', h('span', `${it.name} · ${size(it.size)}`), it.folder ? badge('neutral', t('dr_folder')) : look(rep, it.id))));
+          : rep.kind === 'album'
+            ? h('div.sfile', h('span', rep.album.name), rep.album.token ? btn(t('dr_open_link'), 'external-link', () => window.open('/savphotos/#/a/' + rep.album.token, '_blank', 'noopener')) : null)
+            : h('div.sstack', (rep.temp.items || []).map((it) => h('div.sfile', h('span', `${it.name} · ${size(it.size)}`), it.folder ? badge('neutral', t('dr_folder')) : look(rep, it.id))));
       return h('sav-card.srep', {}, h('div.sstack',
         h('div.srephead', badge(rep.reason === 'csam' ? 'danger' : 'neutral', reason(rep.reason)), badge('neutral', t('dr_kind_' + rep.kind)),
           badge(s === 'open' ? 'warning' : s === 'removed' ? 'danger' : 'neutral', t('dr_st_' + s)), h('span.grow'), h('small.muted', { title: longDate(rep.created) }, ago(rep.created))),

@@ -1963,6 +1963,14 @@ switch ($r) {
             $st = db()->prepare('SELECT id, user_id FROM ' . t('temp_links') . ' WHERE token = ? AND ready = 1');
             $st->execute([$tok]);
             if ($row = $st->fetch()) $content = ['kind' => 'temp', 'id' => (int)$row['id'], 'token' => $tok, 'owner_id' => (int)$row['user_id']];
+            else {
+                // the link of an album of SavPhotos (photos.album.share): the album, never the Vault (its albums have no link)
+                try {
+                    $st = db()->prepare('SELECT id, user_id FROM ' . t('albums') . ' WHERE share_token = ?');
+                    $st->execute([$tok]);
+                    if ($row = $st->fetch()) $content = ['kind' => 'album', 'id' => (int)$row['id'], 'token' => $tok, 'owner_id' => (int)$row['user_id']];
+                } catch (PDOException $e) { /* SavPhotos not installed on this host */ }
+            }
         }
         if (!$content) fail('not_found', 404);
         record_attempt('report');
@@ -2037,6 +2045,7 @@ switch ($r) {
         $owners = $pick('users', 'name, email, status', array_values(array_filter(array_map(fn($r) => (int)$r['owner_id'], $reps))));
         $nodes = $pick('nodes', 'kind, name, size, mime, trashed_at, share_token', $idsOf('share'));
         $links = $pick('temp_links', 'mode, expires_at', $idsOf('temp'));
+        $albums = $idsOf('album') ? $pick('albums', 'uid, name, share_token', $idsOf('album')) : [];
         // the items of the temporary links that are still there: the masters view each from its own id (report.file?i=)
         $linkIds = $idsOf('temp');
         $items = [];
@@ -2046,9 +2055,10 @@ switch ($r) {
             $is->execute($linkIds);
             foreach ($is->fetchAll() as $it) $items[(int)$it['link_id']][] = ['id' => (int)$it['id'], 'name' => $it['name'], 'mime' => $it['mime'], 'size' => (int)$it['size'], 'folder' => $it['bkey'] === null && $it['node_kind'] === 'folder'];
         }
-        $out = array_map(function ($r) use ($owners, $nodes, $links, $items) {
+        $out = array_map(function ($r) use ($owners, $nodes, $links, $items, $albums) {
             $kind = $r['content_kind']; $cid = $r['content_id'] !== null ? (int)$r['content_id'] : null;
-            $gone = $kind === 'share' ? ($cid === null || !isset($nodes[$cid]) || $nodes[$cid]['trashed_at'] !== null) : ($cid === null || !isset($links[$cid]));
+            $gone = $kind === 'share' ? ($cid === null || !isset($nodes[$cid]) || $nodes[$cid]['trashed_at'] !== null)
+                : ($kind === 'album' ? ($cid === null || !isset($albums[$cid])) : ($cid === null || !isset($links[$cid])));
             $o = $r['owner_id'] !== null && isset($owners[(int)$r['owner_id']]) ? $owners[(int)$r['owner_id']] : null;
             return [
                 'id' => (int)$r['id'], 'kind' => $kind, 'reason' => $r['reason'], 'note' => $r['note'],
@@ -2060,6 +2070,8 @@ switch ($r) {
                 'file' => $kind === 'share' && !$gone ? ['name' => $nodes[$cid]['name'], 'size' => (int)$nodes[$cid]['size'], 'mime' => $nodes[$cid]['mime'], 'folder' => $nodes[$cid]['kind'] === 'folder',
                     'token' => $nodes[$cid]['kind'] === 'folder' && $nodes[$cid]['share_token'] !== null && $nodes[$cid]['share_token'] === $r['token'] ? $r['token'] : null] : null,
                 'temp' => $kind === 'temp' && !$gone ? ['mode' => $links[$cid]['mode'], 'expires' => iso($links[$cid]['expires_at']), 'items' => $items[$cid] ?? []] : null,
+                // an album of SavPhotos: its page, while the reported link still works
+                'album' => $kind === 'album' && !$gone ? ['name' => $albums[$cid]['name'], 'token' => $albums[$cid]['share_token'] !== null && $albums[$cid]['share_token'] === $r['token'] ? $r['token'] : null] : null,
             ];
         }, $reps);
         send_json(['ok' => true, 'reports' => $out]);
@@ -2082,6 +2094,7 @@ switch ($r) {
         if ($decision === 'removed') {
             if (in_array('disable_link', $acts, true)) {
                 if ($rep['content_kind'] === 'share' && $cid) { db()->prepare('UPDATE ' . t('nodes') . ' SET share_token = NULL WHERE id = ?')->execute([$cid]); $done[] = 'disable_link'; }
+                if ($rep['content_kind'] === 'album' && $cid) { db()->prepare('UPDATE ' . t('albums') . ' SET share_token = NULL, share_add = 0 WHERE id = ?')->execute([$cid]); $done[] = 'disable_link'; }
                 if ($rep['content_kind'] === 'temp' && $cid) {
                     $ts = db()->prepare('SELECT * FROM ' . t('temp_links') . ' WHERE id = ?'); $ts->execute([$cid]);
                     if ($tl = $ts->fetch()) { temp_delete($tl); $done[] = 'disable_link'; }

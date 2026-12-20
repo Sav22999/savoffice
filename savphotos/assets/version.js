@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.20';
+export const VERSION = '1.3.21';
 export const CHANGES = [
+  {
+    v: '1.3.21', date: '2026-12-20', items: [
+      ['Report: who opens the link of an album can report it to the administrators, who review it in Admin (SavDrive → Reports) and can switch the link off', 'Segnala: chi apre il link di un album può segnalarlo agli amministratori, che lo esaminano in Admin (SavDrive → Segnalazioni) e possono disattivare il link'],
+    ],
+  },
   {
     v: '1.3.20', date: '2026-12-20', items: [
       ['The time of the uploads in the same words as the menu bar of SavOffice for Mac: «Going for 3 min · about 2 min left»', 'Il tempo dei caricamenti con le stesse parole della barra dei menu di SavOffice per Mac: «In corso da 3 min · ancora circa 2 min»'],
