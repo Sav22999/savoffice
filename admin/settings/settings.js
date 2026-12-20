@@ -236,6 +236,12 @@ const S = {
   rd_sus_book: ['Suspend the book', 'Sospendi il libro'],
   rd_sus_sch: ['Suspend the schedule', 'Sospendi la pianificazione'],
   rd_sus_deck: ['Suspend the presentation', 'Sospendi la presentazione'],
+  rd_sus_any: ['Suspend it: the owner keeps it, nobody else can open it', 'Sospendilo: il proprietario lo conserva, nessun altro può aprirlo'],
+  rd_gone: ['No longer there', 'Non c’è più'],
+  // what a report points to, in the apps of the shared moderation (mod_route of identity/moderation.php)
+  mk_form: ['Form', 'Modulo'], mk_event: ['Invitation', 'Invito'], mk_album: ['Album', 'Album'], mk_tracker: ['Tracker', 'Tracker'], mk_item: ['Item', 'Elemento'],
+  mk_group: ['Group', 'Gruppo'], mk_newsletter: ['Newsletter', 'Newsletter'], mk_board: ['Board', 'Lavagna'], mk_notebook: ['Notebook', 'Quaderno'],
+  mk_diagram: ['Diagram', 'Diagramma'], mk_score: ['Score', 'Spartito'], mk_list: ['List', 'Lista'], mk_calendar: ['Calendar', 'Calendario'], mk_class: ['Class', 'Classe'], mk_post: ['Post', 'Post'],
   rd_blocked_already: ['The owner is already blocked in every app.', 'Il proprietario è già bloccato in tutte le app.'],
   rd_reopen_t: ['Back among those to decide', 'Torna tra quelle da decidere'],
   r_none: ['No reports.', 'Nessuna segnalazione.'],
@@ -414,7 +420,7 @@ const APPS = [ // every app of the suite; basic: no administration of its own, o
   { key: 'savdiary', name: 'SavDiary', tabs: ['overview', 'log'], basic: [['entries', 'book-open'], ['photos', 'image']] },
   { key: 'savdocuments', name: 'SavDocuments', kind: 'doc', tabs: ['overview', 'docs', 'reports', 'log'] },
   { key: 'savdrive', name: 'SavDrive', tabs: ['overview', 'reports', 'log'] },
-  { key: 'savforms', name: 'SavForms', tabs: ['overview', 'log'], basic: [['forms', 'clipboard-list'], ['responses', 'inbox']] },
+  { key: 'savforms', name: 'SavForms', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['forms', 'clipboard-list'], ['responses', 'inbox']] },
   { key: 'savinvites', name: 'SavInvites', tabs: ['overview', 'log'], basic: [['events', 'party-popper'], ['guests', 'user-check']] },
   { key: 'savmail', name: 'SavMail', tabs: ['overview', 'log'], basic: [['mailboxes', 'mail']] },
   { key: 'savnewsletters', name: 'SavNewsletters', tabs: ['groups', 'log'] },
@@ -602,6 +608,7 @@ function counts() {
   const ask = { savdrive: ['master.overview', (o) => o.reports], savdocuments: ['master.overview', (o) => o.reports], savspreadsheets: ['master.overview', (o) => o.reports],
     savbooks: ['master.overview', (o) => o.reports], savpresentations: ['admin.overview', (o) => o.reports], savschedules: ['master.overview', (o) => o.reports] };
   call('backups', 'maintenance.status').then((o) => { state.maint = !!o.maintenance?.on; drawNav(); }).catch(() => {});
+  for (const x of APPS) if (x.mod) ask[x.key] = ['master.overview', (o) => o.reports];
   for (const [k, [r, pick]] of Object.entries(ask)) {
     call(k, r).then((o) => { state.badges[k] = Number(pick(o)) || 0; drawNav(); }).catch(() => {});
   }
@@ -640,6 +647,7 @@ async function route() {
     tabs, content);
   try {
     if (tab === 'log') await logTab(content, x);
+    else if (tab === 'reports' && x.mod) await modReports(content, x);
     else if (x.basic) await basicSection(content, x);
     else await SECTIONS[x.key](content, tab, p.slice(2), x);
   } catch (e) {
@@ -1210,9 +1218,27 @@ async function logTab(content, x) {
 /** An app without an administration of its own: its numbers (master.overview of its API, counts only). */
 async function basicSection(content, x) {
   const o = await call(x.key, 'master.overview');
+  if (x.mod) { state.badges[x.key] = Number(o.reports) || 0; drawNav(); }
   fill(content, h('p.muted', t('b_lede', { a: x.name })),
-    h('div.stats', stat(t('b_users'), o.users, 'users'), x.basic.map(([k, ic]) => stat(t('n_' + k), o[k], ic))),
-    accountsNote());
+    h('div.stats', stat(t('b_users'), o.users, 'users'), x.basic.map(([k, ic]) => stat(t('n_' + k), o[k], ic)), x.mod ? stat(t('n_reports'), o.reports, 'flag') : null),
+    x.mod ? h('p.muted.small', t('privacy')) : null, accountsNote());
+}
+
+/**
+ * The reports of an app of the shared moderation (mod_route() of ../../identity/moderation.php: report.add,
+ * master.reports, master.report, master.suspend): the same box as every app, its content suspended through the shared table.
+ */
+async function modReports(content, x) {
+  const A = x.key;
+  await decideBox(content, {
+    sus: 'rd_sus_any', note: true,
+    load: async (show) => (await call(A, 'master.reports', undefined, { show })).reports.map((r) => ({ id: r.id, open: r.open, at: r.at, reason: r.reason,
+      title: `${t('mk_' + r.kind)} · ${r.gone ? t('rd_gone') : r.title}`, owner: r.email ? { name: r.owner, email: r.email } : null,
+      note: r.note, by: r.by, suspended: r.suspended, look: r.gone ? null : r.look, kind: r.kind, cid: r.cid })),
+    suspend: (r, on, note) => call(A, 'master.suspend', { kind: r.kind, id: r.cid, on, note: note || '' }),
+    close: (r) => call(A, 'master.report', { id: r.id, closed: true }),
+    reopen: (r) => call(A, 'master.report', { id: r.id, closed: false }),
+  });
 }
 
 /** SavDocuments, SavSpreadsheets and SavBooks: the same administration, a different content. */
