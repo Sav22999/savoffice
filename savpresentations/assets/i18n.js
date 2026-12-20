@@ -130,6 +130,7 @@ dist_v|Space evenly down|Distribuisci in verticale
 dl_odp|For LibreOffice Impress|Per LibreOffice Impress
 dl_pdf|To read and print: selectable text|Da leggere e stampare: testo selezionabile
 dl_pptx|To edit in PowerPoint, Keynote, Google Slides|Da modificare in PowerPoint, Keynote, Google Slides
+dl_ppt|For PowerPoint 97–2003 and older programs|Per PowerPoint 97–2003 e programmi meno recenti
 dl_savpre|The complete file: opens again here|Il file completo: si riapre qui
 done|Done|Fatto
 download|Download|Scarica

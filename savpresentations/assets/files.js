@@ -1,4 +1,4 @@
-/** Files: downloads (PDF, PPTX, ODP, SAVPRE, pictures) and opening of SAVPRE, PPTX, ODP and PPT files. */
+/** Files: downloads (PDF, PPTX, PPT, ODP, SAVPRE, pictures) and opening of SAVPRE, PPTX, ODP and PPT files. */
 import { state, api, get, h, icon, btn, tile, go, oops, ok, toast, dialog, saveBlob, fileName, uploadPicture, uploadVideo, uid } from './core.js';
 import { t } from './i18n.js';
 import { zip, unzip } from './zip.js';
@@ -41,6 +41,8 @@ export async function makeSavpre(deck) {
 export async function build(deck, ctx, kind, onProgress) {
   if (kind === 'pdf') return (await import('./export-pdf.js')).exportPdf(deck, ctx, { onProgress });
   if (kind === 'pptx') return (await import('./export-pptx.js')).exportPptx(deck, ctx, await loadMedia(deck));
+  // a .ppt carries the presentation too: SavPresentations opens its own file as it was (import-ppt.js)
+  if (kind === 'ppt') return (await import('./export-ppt.js')).exportPpt(deck, ctx, await loadMedia(deck), { app: 'SavPresentations', version: 1, title: deck.title, meta: deck.meta, slides: deck.order().map((s) => ({ sid: s.sid, pos: s.pos, d: s.d })) });
   if (kind === 'odp') return (await import('./export-odp.js')).exportOdp(deck, ctx, await loadMedia(deck));
   return makeSavpre(deck);
 }
@@ -53,7 +55,7 @@ export function downloadMenu(ed) {
     try { const out = await build(ed.deck, ed.ctx, kind, () => {}); await saveBlob(out, fileName(ed.deck.title, kind)); dlg.close(true); if (kind === 'pdf' && window.SavOffice?.pdfMade) window.SavOffice.pdfMade(out, fileName(ed.deck.title, kind)); else ok(t('downloaded')); } catch (x) { oops(x); } // a PDF: «Open in SavPdfs»
     b.classList.remove('busy');
   }, { class: 'dl' }, icon(ic), h('b', label), h('small', t('dl_' + kind))); return b; };
-  return dialog(t('download'), h('div.dls', card('pdf', 'file-text', 'PDF'), card('pptx', 'presentation', 'PowerPoint (.pptx)'), card('odp', 'file-chart-column', 'OpenDocument (.odp)'), card('savpre', 'file-box', 'SavPresentations (.savpre)')), [], { width: '34rem', ref: (d) => (dlg = d) });
+  return dialog(t('download'), h('div.dls', card('pdf', 'file-text', 'PDF'), card('pptx', 'presentation', 'PowerPoint (.pptx)'), card('ppt', 'history', 'PowerPoint 97–2003 (.ppt)'), card('odp', 'file-chart-column', 'OpenDocument (.odp)'), card('savpre', 'file-box', 'SavPresentations (.savpre)')), [], { width: '34rem', ref: (d) => (dlg = d) });
 }
 
 /** Download from the home, without opening the presentation. */
@@ -72,7 +74,7 @@ export async function openFile(file, folder = 0, here = false) {
     // PowerPoint 97-2003 is not a ZIP: its container comes first
     const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
     const z = head[0] === 0xd0 && head[1] === 0xcf ? null : await unzip(file);
-    const data = !z ? (await import('./import-ppt.js')).readPpt(new Uint8Array(await file.arrayBuffer()), file.name)
+    const data = !z ? await (await import('./import-ppt.js')).readPpt(new Uint8Array(await file.arrayBuffer()), file.name)
       : z.names.includes('deck.json') ? await readSavpre(z) : z.names.includes('ppt/presentation.xml') ? await (await import('./import-pptx.js')).readPptx(z, file.name)
       : z.names.includes('content.xml') ? await (await import('./import-odp.js')).readOdp(z, file.name) : null;
     if (!data) throw new Error('unknown file');

@@ -26,12 +26,9 @@ While the file is read you see **Opening …**. Then the editor opens on the new
 | **.savpre** (SavPresentations) | everything: slides, theme, pictures, uploaded videos, notes |
 | **.pptx** (PowerPoint, Keynote, Google Slides) | text boxes, shapes, pictures, backgrounds and speaker notes, with their place and main formatting |
 | **.odp** (LibreOffice Impress) | as for .pptx |
-| **.ppt** (PowerPoint 97-2003) | only the texts of each slide and the speaker notes, on the layouts of SavPresentations |
+| **.ppt** (PowerPoint 97-2003) | as for .pptx; one saved by SavPresentations opens exactly as it was |
 
 The pictures of the file go into your [SavOffice space](help:savoffice/account).
-
-> [!tip]
-> For an old .ppt file, if you can, save it as .pptx from PowerPoint first: pictures, positions and formatting will come too.
 
 ## Without an account or only on this device
 

@@ -1162,6 +1162,11 @@ sav-menu-item.over, sav-tree-item.over, .folders sav-button.over {
     gap: .8rem;
 }
 
+/* an odd number of formats: the last one takes the whole row */
+.dls > .dl:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
 .dl {
     --sav-card-padding: 1rem;
 }

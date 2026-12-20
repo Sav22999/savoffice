@@ -32,7 +32,7 @@ keywords: problemi, aiuto, domande frequenti, FAQ, non funziona, errore, popup, 
 
 ## File e spazio
 
-**Un file non si apre ("Questo file non si può aprire").** SavPresentations apre .pptx, .ppt, .odp e .savpre. Un file .key di Keynote va prima esportato in PowerPoint. Di un vecchio .ppt arrivano solo i testi e le note. Vedi [Aprire i file](help:savpresentations/open-files).
+**Un file non si apre ("Questo file non si può aprire").** SavPresentations apre .pptx, .ppt, .odp e .savpre. Un file .key di Keynote va prima esportato in PowerPoint. Vedi [Aprire i file](help:savpresentations/open-files).
 
 **"Il tuo spazio di SavOffice è pieno".** Immagini e video usano lo spazio di SavOffice, condiviso con SavDrive. Liberane un po’ in SavDrive (svuota anche il cestino). Vedi [L’account](help:savoffice/account).
 

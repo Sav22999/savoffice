@@ -3,7 +3,7 @@ title: Scaricare in PDF, PowerPoint o OpenDocument, e stampare
 summary: Scaricare la presentazione come PDF da leggere e stampare, come file PowerPoint o OpenDocument da modificare altrove, o come .savpre; salvarla in SavDrive.
 category: files
 order: 20
-keywords: scarica, esporta, PDF, PowerPoint, pptx, odp, Impress, Keynote, Google Slides, stampa, savpre, SavDrive, copia
+keywords: scarica, esporta, PDF, PowerPoint, pptx, ppt, odp, Impress, Keynote, Google Slides, stampa, savpre, SavDrive, copia
 ---
 
 ## Scaricare
@@ -11,12 +11,13 @@ keywords: scarica, esporta, PDF, PowerPoint, pptx, odp, Impress, Keynote, Google
 1. Premi [[download]] in alto a destra, oppure [[menu:⋮ > Scarica]] (dalla home: [[more]] > [[download]] sulla scheda, senza aprirla).
 2. Scegli il formato. Il file si scarica con il titolo della presentazione.
 
-![La finestra Scarica](img:savpresentations/download-dialog "I quattro formati: PDF, PowerPoint, OpenDocument e SavPresentations")
+![La finestra Scarica](img:savpresentations/download-dialog "I cinque formati: PDF, PowerPoint, PowerPoint 97–2003, OpenDocument e SavPresentations")
 
 | Formato | A cosa serve |
 |---|---|
 | **PDF** | da leggere e stampare: il testo resta selezionabile, i link funzionano |
 | **PowerPoint (.pptx)** | da modificare in PowerPoint, Keynote, Google Slides |
+| **PowerPoint 97–2003 (.ppt)** | per PowerPoint 97–2003 e programmi meno recenti; si riapre qui esattamente com’era |
 | **OpenDocument (.odp)** | per LibreOffice Impress |
 | **SavPresentations (.savpre)** | il file completo: si riapre qui, con immagini e video caricati |
 

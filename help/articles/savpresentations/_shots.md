@@ -14,7 +14,7 @@
 - share-dialog: The Share window of an owner: people with their permissions, General access, What viewers can do, Page permissions, Single-use links (asked by share)
 - comments-panel: The Comments panel with a comment pointing at an element and a reply (asked by comments-notes)
 - page-permissions: The Page permissions window with two pages chosen and the permissions of Everyone else and two people (right click on a slide > Page permissions) (asked by page-permissions)
-- download-dialog: The Download window with PDF, PowerPoint, OpenDocument and SavPresentations (asked by download-print)
+- download-dialog: The Download window with PDF, PowerPoint, PowerPoint 97–2003, OpenDocument and SavPresentations (asked by download-print)
 - settings: The settings page with the sections on the left and New presentations open (picture menu > Settings) (asked by settings)
 - presentation-options: The Presentation options window, General tab with the formats (⋮ > Presentation options) (asked by presentation-options)
 - customise-bars: The Customise the bars window on the Insert bar tab, with the preview (⋮ > Customise the bars) (asked by toolbar)

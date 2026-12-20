@@ -3,7 +3,7 @@ title: Create and open SavOffice files
 summary: Make a new document, spreadsheet, presentation, book, whiteboard, notebook or diagram in the drive, open it in its app and save it back.
 category: create
 order: 30
-keywords: savdoc, savspr, savpre, savboo, savwhi, savnot, savdia, xlsx, ods, csv, docx, odt, pptx, odp, epub, document, spreadsheet, presentation, Word, Excel, PowerPoint, PDF, SavPdfs, open in app, save to drive
+keywords: savdoc, savspr, savpre, savboo, savwhi, savnot, savdia, xlsx, ods, csv, docx, odt, pptx, ppt, odp, epub, document, spreadsheet, presentation, Word, Excel, PowerPoint, PDF, SavPdfs, open in app, save to drive
 ---
 
 SavDrive makes the files of the other SavOffice apps and opens them there, in a new tab: the drive stays where it is.
@@ -48,8 +48,7 @@ Files of other programs open in the SavOffice app that reads them too: [[icon:ex
 | .xlsx, .xlsm, .xls, .ods, .csv, .tsv | SavSpreadsheets | the same format (an .xlsm without its macros) |
 | .docx, .odt, .doc, .rtf | SavDocuments | the same format |
 | .epub, .fb2 | SavBooks | the same format, written by SavBooks |
-| .pptx, .odp | SavPresentations | the same format |
-| .ppt | SavPresentations | — |
+| .pptx, .ppt, .odp | SavPresentations | the same format |
 | .pdf | SavPdfs | the same format |
 | .ics | SavCalendar | the same format |
 | .md, .txt | SavTasks | the same format |
@@ -60,9 +59,8 @@ Files of other programs open in the SavOffice app that reads them too: [[icon:ex
 - **What it had before stays among the versions** of the file: the first time the app writes it again, the file as it was is in [[icon:file-clock|Versions]].
 - **The format is next to the name of the file** (for example **.XLSX**): it reminds you that you are not editing a file of SavOffice but one of that format. Press it to see what that format does not keep: in an .xlsx, for example, the charts and pictures of SavSpreadsheets. Before you use one of those features the app asks: you can cancel, use it anyway (it stays in the app but does not reach the file) or convert the document.
 - **Convert to …** makes a file of the app in the same folder (for example **Budget.savspr**) with all its features: from then on the document saves there, and the original file stays as it is.
-- **A format the app cannot write** (the ones with —) is never written over: the changes stay in the app, and the button of the format is yellow. You can convert it.
 - **Calendars and lists.** An .ics becomes a calendar of SavCalendar, an .md or a .txt a list of SavTasks (for these two **Open in SavTasks** is only in the [[more]] menu: a text file is not always a list). The changes go back into the file: in SavCalendar a moment after each change, in SavTasks while the list is open. In the panel of the event or of the task a note says what the file does not keep: in an .ics the colours and the guests, in an .md or .txt the notes, the priority and the reminders. An .ics added to a calendar that already existed is only taken in, and the file stays as it is.
-- **A file with parts the app does not read** (for example an .xlsx with charts, pivot tables or macros, a .pptx with tables or animations, a .doc of Word 97–2003, whose formatting is not read, an .ics with reminders or guests, a .drawio with more pages, pictures or tables) is not written over, because it would lose them. The button of the format says so and offers **Convert to …** or **Save anyway**.
+- **A file with parts the app does not read** (for example an .xlsx with charts, pivot tables or macros, a .pptx with tables or animations, a .ppt with charts, animations or transitions, a .doc of Word 97–2003, whose formatting is not read, an .ics with reminders or guests, a .drawio with more pages, pictures or tables) is not written over, because it would lose them. The button of the format says so and offers **Convert to …** or **Save anyway**.
 
 ## What the apps keep: the SavOffice apps section
 

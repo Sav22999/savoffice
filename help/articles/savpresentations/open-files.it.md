@@ -26,12 +26,9 @@ Mentre legge il file vedi **Apro …**. Poi si apre l’editor sulla nuova prese
 | **.savpre** (SavPresentations) | tutto: slide, tema, immagini, video caricati, note |
 | **.pptx** (PowerPoint, Keynote, Google Slides) | riquadri di testo, forme, immagini, sfondi e note del relatore, con posizione e formattazione principale |
 | **.odp** (LibreOffice Impress) | come per .pptx |
-| **.ppt** (PowerPoint 97-2003) | solo i testi di ogni slide e le note del relatore, sui layout di SavPresentations |
+| **.ppt** (PowerPoint 97-2003) | come per .pptx; uno salvato da SavPresentations si riapre esattamente com’era |
 
 Le immagini del file entrano nel tuo [spazio di SavOffice](help:savoffice/account).
-
-> [!tip]
-> Per un vecchio file .ppt, se puoi, salvalo prima come .pptx da PowerPoint: arriveranno anche immagini, posizioni e formattazione.
 
 ## Senza account o solo su questo dispositivo
 

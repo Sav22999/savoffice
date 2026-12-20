@@ -1,6 +1,7 @@
 /**
  * The container of the old Office files (.doc, .ppt, .xls): Compound File Binary, "OLE2". Only reading, without libraries:
- * cfb(bytes).stream('WordDocument') gives the bytes of a stream, or null. The same file is in SavDocuments.
+ * cfb(bytes).stream('WordDocument') gives the bytes of a stream, or null. The same reader is in SavDocuments; here also checkOf,
+ * for the .ppt files SavPresentations writes (export-ppt.js).
  */
 export function cfb(buf) {
   const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf), v = new DataView(b.buffer, b.byteOffset, b.byteLength);
@@ -46,4 +47,11 @@ export function cfb(buf) {
       return e.size < cutoff ? small(e.start, e.size) : big(e.start, e.size);
     },
   };
+}
+
+/** The check SavPresentations keeps of the stream of PowerPoint it wrote (FNV-1a and the length): another program changed it. */
+export function checkOf(bytes) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16) + ':' + bytes.length;
 }

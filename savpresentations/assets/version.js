@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.39';
+export const VERSION = '1.2.40';
 
 export const CHANGES = [
+  {
+    v: '1.2.40', date: '2026-12-20', items: [
+      ['A .ppt (PowerPoint 97–2003) opened from SavDrive is saved back as .ppt, like every other format, and it can be downloaded as .ppt: PowerPoint opens it with its texts, shapes, pictures, backgrounds and notes, and SavPresentations reopens it exactly as it was. A .ppt made by PowerPoint now opens with its layout too (places, shapes, formatting, pictures, backgrounds), not only its texts', 'Un .ppt (PowerPoint 97–2003) aperto da SavDrive si salva di nuovo come .ppt, come ogni altro formato, e si può scaricare in .ppt: PowerPoint lo apre con testi, forme, immagini, sfondi e note, e SavPresentations lo riapre esattamente com’era. Un .ppt fatto con PowerPoint ora si apre anche con la sua impaginazione (posizioni, forme, formattazione, immagini, sfondi), non solo con i testi'],
+    ],
+  },
   {
     v: '1.2.39', date: '2026-12-20', items: [
       ['The format of a file of another program (.PPTX, .ODP, .PPT) is shown right after its name: pressed, it says the file is not one of SavPresentations, what that format keeps, and offers the conversion (a .ppt cannot be written: its changes stay in the app until it is converted)', 'Il formato di un file di un altro programma (.PPTX, .ODP, .PPT) si vede subito dopo il suo nome: premuto, dice che il file non è di SavPresentations, cosa conserva quel formato e propone la conversione (un .ppt non si può scrivere: le modifiche restano nell’app finché non lo converti)'],

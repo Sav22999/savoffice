@@ -32,7 +32,7 @@ keywords: problems, help, frequently asked questions, FAQ, not working, error, p
 
 ## Files and space
 
-**A file does not open ("This file cannot be opened").** SavPresentations opens .pptx, .ppt, .odp and .savpre. A Keynote .key file must be exported to PowerPoint first. From an old .ppt only the texts and notes come through. See [Open files](help:savpresentations/open-files).
+**A file does not open ("This file cannot be opened").** SavPresentations opens .pptx, .ppt, .odp and .savpre. A Keynote .key file must be exported to PowerPoint first. See [Open files](help:savpresentations/open-files).
 
 **"Your space of SavOffice is full".** Pictures and videos use the SavOffice space, shared with SavDrive. Free some in SavDrive (empty its trash too). See [The account](help:savoffice/account).
 

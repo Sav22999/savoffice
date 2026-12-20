@@ -3,7 +3,7 @@ title: Download as PDF, PowerPoint or OpenDocument, and print
 summary: Download the presentation as a PDF to read and print, as a PowerPoint or OpenDocument file to edit elsewhere, or as .savpre; save it to SavDrive.
 category: files
 order: 20
-keywords: download, export, PDF, PowerPoint, pptx, odp, Impress, Keynote, Google Slides, print, savpre, SavDrive, copy
+keywords: download, export, PDF, PowerPoint, pptx, ppt, odp, Impress, Keynote, Google Slides, print, savpre, SavDrive, copy
 ---
 
 ## Download
@@ -11,12 +11,13 @@ keywords: download, export, PDF, PowerPoint, pptx, odp, Impress, Keynote, Google
 1. Press [[download]] at the top right, or [[menu:⋮ > Download]] (from the home: [[more]] > [[download]] on the card, without opening it).
 2. Choose the format. The file downloads with the title of the presentation.
 
-![The Download window](img:savpresentations/download-dialog "The four formats: PDF, PowerPoint, OpenDocument and SavPresentations")
+![The Download window](img:savpresentations/download-dialog "The five formats: PDF, PowerPoint, PowerPoint 97–2003, OpenDocument and SavPresentations")
 
 | Format | What it is for |
 |---|---|
 | **PDF** | to read and print: the text stays selectable, links work |
 | **PowerPoint (.pptx)** | to edit in PowerPoint, Keynote, Google Slides |
+| **PowerPoint 97–2003 (.ppt)** | for PowerPoint 97–2003 and older programs; it opens again here exactly as it was |
 | **OpenDocument (.odp)** | for LibreOffice Impress |
 | **SavPresentations (.savpre)** | the complete file: it opens again here, with uploaded pictures and videos |
 

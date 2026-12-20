@@ -36,11 +36,10 @@
  * offers the conversion. A file with parts the editor does not read (formats[ext].unread) is not written over unless the
  * person chooses «Save as .<ext> anyway». The formats written back today:
  *   SavDocuments .docx .odt .doc .rtf · SavBooks .epub .fb2 .docx .odt · SavSpreadsheets .xlsx .xlsm .xls .ods .csv .tsv
- *   SavPresentations .pptx .odp · SavDiagrams .drawio .xml · SavScores .musicxml .xml .mxl · SavCalendar .ics .ical
+ *   SavPresentations .pptx .ppt .odp · SavDiagrams .drawio .xml · SavScores .musicxml .xml .mxl · SavCalendar .ics .ical
  *   SavTasks .md .markdown .txt
- * The one exception: SavPresentations opens a .ppt (PowerPoint 97-2003) but cannot write it; the button says so and its
- * changes stay in the app until it is converted. Apps that only take a file in (SavContacts, SavReads, SavPodcasts…:
- * their contents join what the account has) have no file to write back.
+ * Apps that only take a file in (SavContacts, SavReads, SavPodcasts…: their contents join what the account has) have no
+ * file to write back.
  * An app that shows many documents at once (SavCalendar: every calendar together) gives them with SavOffice.driveDocs([{key,
  * make, formats}]): each one linked to a file of SavDrive goes back into it the same way, in the background, after the app
  * says it changed (SavOffice.driveChanged(key)), with no cloud button.
@@ -827,15 +826,15 @@ body:has([data-so-palette]) savoffice-apps > .so-cmd { display: none; }
   }
   /**
    * Whether a file of another format has parts the editor does not read (f.unread: a RegExp of the names of its entries, or
-   * (names, read) -> boolean). A file that is not a ZIP (an .ics, an .md): the RegExp is tried on its text, and the
-   * function has no names and read() gives its text.
+   * (names, read, file) -> boolean). A file that is not a ZIP (an .ics, an .md): the RegExp is tried on its text, and the
+   * function has no names and read() gives its text; file is the file itself, for a binary format (a .ppt).
    */
   async function unreadIn(f, file) {
     if (!f?.unread || !file) return false;
     try {
       const z = await zipEntries(file);
-      if (!z.names.length) { const txt = await file.text(); return f.unread instanceof RegExp ? f.unread.test(txt) : !!(await f.unread([], async () => txt)); }
-      return f.unread instanceof RegExp ? z.names.some((n) => f.unread.test(n)) : !!(await f.unread(z.names, z.read));
+      if (!z.names.length) { const txt = await file.text(); return f.unread instanceof RegExp ? f.unread.test(txt) : !!(await f.unread([], async () => txt, file)); }
+      return f.unread instanceof RegExp ? z.names.some((n) => f.unread.test(n)) : !!(await f.unread(z.names, z.read, file));
     } catch { return true; } // it cannot be told: not written over
   }
   let exp = null, pending = null, me = null, busy = false, driveOk = null; // driveOk: this account can use SavDrive (null: not asked yet)

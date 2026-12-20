@@ -81,8 +81,10 @@ export async function deckScreen(app, deckId, q) {
   ed.share = () => (deck.guest ? needAccount(t('share')) : shareDialog(deck.uid, deck.title, ed)); // also from the palette (⌘J)
   ed.copyLink = () => copyText(deckUrl(deck.uid));
   // SavDrive: the cloud next to the grid of the apps saves this presentation into the drive (../assets/savoffice/savoffice.js)
-  // a file of another format (a .pptx, an .odp of SavDrive) goes back in its format, as «Download» writes it; what it does
-  // not keep is said on its button next to the cloud and asked before it is used (keeps); a .ppt is never written
+  // a file of another format (a .pptx, a .ppt, an .odp of SavDrive) goes back in its format, as «Download» writes it; what it
+  // does not keep is said on its button next to the cloud and asked before it is used (keeps). A .ppt keeps everything for
+  // SavPresentations (export-ppt.js carries the presentation too); one of another program is not written over when it has
+  // what import-ppt.js does not read (pptUnread)
   const PARTS = ['Charts, tables and icons (they become empty boxes)', 'Grafici, tabelle e icone (diventano riquadri vuoti)'], ANIM = ['Animations of the elements', 'Animazioni degli elementi'];
   // what the reading of a PPTX or an ODP leaves out: written over, the file would lose it
   const slidesHave = (re, which) => async (names, read) => (await Promise.all(names.filter((n) => which.test(n)).map(read))).some((x) => re.test(x));
@@ -93,6 +95,9 @@ export async function deckScreen(app, deckId, q) {
     odp: { name: 'OpenDocument', lost: { parts: PARTS, anim: ANIM, trans: ['Transitions between the slides', 'Transizioni tra le diapositive'] },
       unread: async (names, read) => names.some((n) => /^Object \d+\//i.test(n)) || slidesHave(/<table:table\b|<draw:object\b|<anim:|presentation:transition|smil:type/, /^content\.xml$/)(names, read),
       why: ['tables, charts, animations or transitions', 'tabelle, grafici, animazioni o transizioni'] },
+    ppt: { name: 'PowerPoint 97–2003', lost: { video: ['Uploaded videos (only their first picture stays)', 'Video caricati (resta solo la prima immagine)'] },
+      unread: async (names, read, file) => !file || (await import('./import-ppt.js')).pptUnread(new Uint8Array(await file.arrayBuffer())),
+      why: ['objects, charts, tables, animations, transitions, links or comments', 'oggetti, grafici, tabelle, animazioni, transizioni, collegamenti o commenti'] },
   };
   if (deck.canEdit || deck.meta.opts?.download !== false) window.SavOffice?.exporter?.({ key: localId ? 'l' + localId : deckId, formats: FORMATS, make: async (ext) => {
     const F = await import('./files.js');
