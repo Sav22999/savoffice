@@ -54,6 +54,7 @@ export async function loadAll() {
   S.raw = new Map(r.items.map((x) => [x.uid, x]));
   S.lastRaw = r.last || [];
   S.unread = new Map(Object.entries(r.unread || {}));
+  S.top = Math.max(S.top || 0, +r.top || 0);
   S.loaded = true;
   if (isOpen()) await openArchive();
 }
@@ -72,7 +73,10 @@ let timer = 0, running = null;
  * An item to write: the object is asked again when it leaves (the last state wins), its rev is the one kept now.
  * o.now: leave at once (a message that is being sent).
  */
+/** The items this session wrote (sync.js catchUp: not news when the server gives them back). */
+export const wrote = new Set();
 export function save(kind, uid, get, o = {}) {
+  wrote.add(uid);
   queue.set(uid, { kind, conv: o.conv, get, merge: o.merge });
   clearTimeout(timer);
   if (o.now) return flush();

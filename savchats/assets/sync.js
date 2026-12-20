@@ -21,7 +21,7 @@ import { S, api, now, tell } from './store.js';
 import { isOpen, awake, uidOf } from './vault.js';
 import { openFrom, sealFor, newId, fingerprint } from './crypto.js';
 import { wordsOf } from './files.js';
-import { hideSpoilers, addMsg, cleanLoc, cleanPoll, locFallback, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead } from './data.js';
+import { hideSpoilers, addMsg, cleanLoc, cleanPoll, locFallback, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead, wrote, openMsg } from './data.js';
 import { newUid, seal } from './vault.js';
 import { t } from './i18n.js';
 
@@ -497,7 +497,8 @@ async function poll() {
   polling = true;
   try {
     for (let round = 0; round < 10; round++) {
-      const r = await api('ch.poll', {}); // a POST: never an old answer kept for offline use (offline-sw.js keeps GETs)
+      const r = await api('ch.poll', { since: S.top || 0 }); // a POST: never an old answer kept for offline use (offline-sw.js keeps GETs)
+      await catchUp(r).catch((x) => console.warn('SavChats catch up', x));
       if (!r.env.length) break;
       if (r.env.some((e) => !e.eph)) hurry(15000); // a conversation going on: its receipts and replies follow soon
       const ctx = { acks: [], receipts: new Map(), touched: new Set(), notes: [] };
@@ -514,6 +515,48 @@ async function poll() {
       if (!r.more) break;
     }
   } finally { polling = false; }
+}
+
+/**
+ * What another session of this account did meanwhile (another tab, the phone): the messages, chats and contacts it
+ * kept (an envelope goes to the first session that asks for it), and the chats it read. Without it, a second session
+ * would miss those messages and keep counting as unread what was read elsewhere, until reloaded.
+ */
+async function catchUp(r) {
+  let changed = false;
+  for (const x of r.items || []) {
+    S.top = Math.max(S.top || 0, x.id || 0);
+    if (wrote.has(x.uid)) continue; // written here
+    if (x.kind === 'm') {
+      const c = S.convs.get(x.conv);
+      if (!c || findMsg(x.conv, x.uid)) continue;
+      const m = await openMsg(x);
+      if (!m) continue;
+      addMsg(x.conv, m);
+      changed = true;
+      const seen = S.open === x.conv && !document.hidden;
+      if (!m.me && m.t !== 'sys' && (m.id || 0) > (c.mark || 0) && !seen) S.unread.set(x.conv, (S.unread.get(x.conv) || 0) + 1);
+    } else if (x.kind === 'c' && !S.convs.has(x.uid)) {
+      const { open } = await import('./vault.js');
+      const o = await open(x);
+      if (o) { S.convs.set(x.uid, { ...o, uid: x.uid, rev: x.rev, mark: x.mark }); changed = true; }
+    } else if (x.kind === 'k') {
+      const { open } = await import('./vault.js');
+      const o = await open(x);
+      if (o && typeof o.id === 'string' && !S.contacts.has(o.id)) { S.contacts.set(o.id, { ...o, uid: x.uid, rev: x.rev }); changed = true; }
+    }
+  }
+  // read elsewhere: what is still unread here is only what came after
+  for (const [uid, mark] of Object.entries(r.marks || {})) {
+    const c = S.convs.get(uid);
+    if (!c || !(mark > (c.mark || 0))) continue;
+    c.mark = mark;
+    const box = S.msgs.get(uid);
+    const n = box ? box.list.filter((m) => !m.me && m.t !== 'sys' && (m.id || 0) > mark).length : (S.last.get(uid)?.id || 0) > mark ? S.unread.get(uid) || 0 : 0;
+    if (n) S.unread.set(uid, n); else S.unread.delete(uid);
+    changed = true;
+  }
+  if (changed) { tell('msgs'); tell('unread'); }
 }
 
 /** The key of who sent an envelope, checked against the one known: a new one is noted, the chat warns. */

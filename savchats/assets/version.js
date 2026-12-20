@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.16.2';
+export const VERSION = '1.16.3';
 
 export const CHANGES = [
+  {
+    v: '1.16.3', date: '2026-12-20', items: [
+      ['SavChats open in two places (two tabs, the phone and the computer): each one shows at once the messages the other received or sent, and the unread go when you read on either', 'SavChats aperto in due posti (due schede, il telefono e il computer): ognuno mostra subito i messaggi ricevuti o inviati dall’altro, e i non letti spariscono quando leggi su uno dei due'],
+    ],
+  },
   {
     v: '1.16.2', date: '2026-12-20', items: [
       ['More detailed maps: the map of OpenStreetMap shows again instead of «Access blocked»', 'Mappe più dettagliate: la mappa di OpenStreetMap si vede di nuovo al posto di «Access blocked»'],

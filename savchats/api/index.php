@@ -511,7 +511,7 @@ switch ($r) {
         }
         $last = $lastIds ? q('SELECT * FROM ' . t('ch_items') . ' WHERE user_id = ? AND ' . in_list($lastIds, 'id'), array_merge([$u['id']], $lastIds))->fetchAll() : [];
         send_json(['ok' => true, 'setup' => !empty($p['proof']) && !empty($p['pub']), 'me' => ['id' => $p['chat_id'], 'pub' => $p['pub'], 'keybox' => $p['keybox']],
-            'items' => array_map('out_item', $rows), 'last' => array_map('out_item', $last), 'unread' => (object)$unread,
+            'items' => array_map('out_item', $rows), 'last' => array_map('out_item', $last), 'unread' => (object)$unread, 'top' => (int)q('SELECT MAX(id) FROM ' . t('ch_items') . ' WHERE user_id = ?', [$u['id']])->fetchColumn(),
             'limits' => ['group' => GROUP_MAX, 'file' => FILE_MAX, 'part' => PART_MAX, 'items' => MAX_ITEMS], 'space' => space_of($u['id']), 'now' => (int)round(microtime(true) * 1000)]);
 
     case 'ch.setup':
@@ -653,7 +653,15 @@ switch ($r) {
         $rows = q('SELECT x.id, x.data, x.eph, x.created_at, p.chat_id, p.pub FROM ' . t('ch_inbox') . ' x JOIN ' . t('ch_profiles') . ' p ON p.user_id = x.from_user
             WHERE x.to_user = ? ORDER BY x.id LIMIT 201', [$u['id']])->fetchAll();
         $more = count($rows) > 200;
-        send_json(['ok' => true, 'env' => array_map(fn($x) => ['id' => (int)$x['id'], 'from' => $x['chat_id'], 'pub' => $x['pub'], 'data' => $x['data'], 'eph' => (bool)$x['eph'], 'at' => iso($x['created_at'])], array_slice($rows, 0, 200)),
+        // {since}: what another session of this account wrote after it (another tab, the phone: an envelope goes to the
+        // first that asks), and how far each chat was read, so every open session follows (SavChats sync.js catchUp)
+        $since = (int)(body()['since'] ?? 0);
+        $news = $marks = [];
+        if ($since > 0) {
+            $news = array_map('out_item', q('SELECT * FROM ' . t('ch_items') . ' WHERE id > ? AND user_id = ? ORDER BY id LIMIT 300', [$since, $u['id']])->fetchAll());
+            foreach (q('SELECT uid, mark FROM ' . t('ch_items') . " WHERE user_id = ? AND kind = 'c'", [$u['id']])->fetchAll() as $x) if ((int)$x['mark']) $marks[$x['uid']] = (int)$x['mark'];
+        }
+        send_json(['ok' => true, 'items' => $news, 'marks' => (object)$marks, 'env' => array_map(fn($x) => ['id' => (int)$x['id'], 'from' => $x['chat_id'], 'pub' => $x['pub'], 'data' => $x['data'], 'eph' => (bool)$x['eph'], 'at' => iso($x['created_at'])], array_slice($rows, 0, 200)),
             'more' => $more, 'now' => (int)round(microtime(true) * 1000)]);
 
     case 'ch.ack':
