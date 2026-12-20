@@ -198,6 +198,22 @@ identity_setup([
 ]);
 identity_route($r);
 
+// Reports of a group opened from its link (anyone who has it) and their review by the masters: the same routes in every app
+require_once dirname(__DIR__, 2) . '/identity/moderation.php';
+mod_setup('savsplits', 'split_');
+mod_route($r, [
+    'kinds' => ['group'],
+    'find' => function (array $b, ?array $u): ?array {
+        $g = group_by_link($b['code'] ?? '');
+        return $g ? ['kind' => 'group', 'id' => (int)$g['id'], 'token' => null, 'owner_id' => (int)$g['owner_id']] : null;
+    },
+    'describe' => function (array $x): ?array {
+        $g = q('SELECT name, gid, link_code FROM ' . t('split_groups') . ' WHERE id = ?', [(int)$x['content_id']])->fetch();
+        return $g ? ['title' => $g['name'] !== '' ? $g['name'] : $g['gid'], 'look' => $g['link_code'] ? '/savsplits/#/j/' . $g['link_code'] : null] : null;
+    },
+    'owner' => fn(string $k, int $id) => ($o = q('SELECT owner_id FROM ' . t('split_groups') . ' WHERE id = ?', [$id])->fetchColumn()) !== false ? (int)$o : null,
+]);
+
 switch ($r) {
 
     // ================================================================ SavOffice Admin
@@ -205,7 +221,7 @@ switch ($r) {
     case 'master.overview':
         // the numbers of the app for SavOffice Admin (Settings), only for the masters (master_emails): counts, never the content
         if (!is_master(require_user())) fail('forbidden', 403);
-        send_json(['ok' => true] + admin_numbers(['users' => 'split_profiles', 'groups' => 'split_groups', 'expenses' => 'split_expenses']));
+        send_json(['ok' => true] + admin_numbers(['users' => 'split_profiles', 'groups' => 'split_groups', 'expenses' => 'split_expenses']) + ['reports' => mod_open_count()]);
 
     // ================================================================ accounts
 

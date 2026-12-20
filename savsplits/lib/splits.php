@@ -263,6 +263,10 @@ function access(array $src, bool $write = false): array
     }
     if (!$role && $via === 'link') $role = $g['link_role'] === 'edit' ? 'editor' : 'viewer';
     if (!$role) fail('not_found', 404);
+    // suspended by the administrators after a report (../../identity/moderation.php): its link opens for nobody but a master
+    // (who looks at what was reported); the owner and the people of the group keep it
+    if ($via === 'link' && !($role === 'owner' || $member) && function_exists('mod_is_suspended') && mod_is_suspended('group', (int)$g['id'])
+        && !($u && is_master($u) && !$write)) fail('suspended', 403);
     if ($write && $role === 'viewer') fail('forbidden', 403);
     return ['group' => $g, 'role' => $role, 'member' => $member, 'user' => $u, 'via' => $u && ($role === 'owner' || $member) ? 'account' : $via];
 }
@@ -559,6 +563,8 @@ function group_payload(array $a): array
             // the link: only who may share it sees it (the owner and the editors with an account)
             'link' => ($owner || ($a['role'] === 'editor' && $a['via'] === 'account')) && $g['link_code'] ? $g['link_code'] : null, 'linkRole' => $g['link_role'],
             'owner' => (int)$g['owner_id'] === (int)($a['user']['id'] ?? 0), 'total' => $total,
+            // suspended after a report: its people read why (DSA art. 17)
+            'suspended' => function_exists('mod_suspension') ? mod_suspension('group', (int)$g['id']) : null,
         ],
         'role' => $a['role'], 'via' => $a['via'], 'me' => $a['member']['mid'] ?? null, 'archived' => (bool)($a['member']['archived'] ?? false),
         'members' => array_map('out_member', $members),

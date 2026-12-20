@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.26';
+export const VERSION = '1.4.27';
 
 export const CHANGES = [
+  {
+    v: '1.4.27', date: '2026-12-20', items: [
+      ['Report: who opens a group from its link can report it to the administrators; a group they suspend no longer opens with its link, and its people read why', 'Segnala: chi apre un gruppo dal suo link può segnalarlo agli amministratori; un gruppo sospeso non si apre più con il suo link, e le sue persone leggono il motivo'],
+    ],
+  },
   {
     v: '1.4.26', date: '2026-12-19', items: [
       ['Groups and Spending in short on phones; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Gruppi e Spese in breve sul telefono; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

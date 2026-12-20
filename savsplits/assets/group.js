@@ -4,6 +4,7 @@
  * a guest of the link says who they are (kept in this browser) and may join with an account at any time.
  * A personal group (kind "personal") has only its owner: no balances, no people, no link; its expenses count in My spending.
  */
+import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
 import { btn, colorPop, confirm, copyText, dialog, drop, empty, face, fail, h, icon, iconBtn, mobile, primary, put, select, toast, K } from './ui.js';
 import { getLang, t, when } from './i18n.js';
 import { S, api, canWrite, groupCall, guestAs, loadGroup, meId, member, memberName, setGuestAs } from './store.js';
@@ -120,7 +121,7 @@ function draw(root) {
   // phones and tablets: the tabs of the group in the bar at the bottom of SavOffice (the row of tabs is left out)
   const bnav = window.SavOffice?.bottomNav?.({ label: g.name, current: sc.tab, items: tabsOf().map(([k, ic]) => ({ value: k, icon: ic, label: t('tab_' + k), run: () => setTab(k) })) });
   const el = h('div.home.resp', { style: `--c:${g.color}` }, top,
-    h('main.rmain', head, title, banner(me), stats, personal() ? h('div.rbody.solo', h('sav-card.tcard', tabs)) : h('div.rbody', h('div.rside', balancesCard(), settleCard()), h('sav-card.tcard', tabs))), credit(), fab, bnav);
+    h('main.rmain', head, title, susBanner(), banner(me), stats, personal() ? h('div.rbody.solo', h('sav-card.tcard', tabs)) : h('div.rbody', h('div.rside', balancesCard(), settleCard()), h('sav-card.tcard', tabs))), credit(), fab, bnav);
   put(root, el);
   sc.el = el;
   fillTab(tabs);
@@ -136,6 +137,13 @@ function fillTab(tabs) {
 }
 
 /** A guest of the link: who they are, and joining with an account. An account not yet among the people: which one it is. */
+/** Suspended by the administrators after a report: the people of the group read why (DSA art. 17); its link does not open. */
+function susBanner() {
+  const s = G().group.suspended;
+  return s ? h('sav-alert.gban', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('div.gban-t', h('b', t('group_suspended')), h('small', t('group_suspended_t')), s.note ? h('small', t('suspended_why', { w: s.note })) : null)) : null;
+}
+/** «Report» (DSA): who opened the group from its link (../../assets/savoffice/report.js, report.add of the API). */
+const reportBtn = () => reportButton(() => reportDialog({ what: G().group.name, signedIn: !!S.user, send: (b) => api('report.add', { kind: 'group', code: G().src.code, ...b }) }));
 function banner(me) {
   const d = G();
   if (personal()) return h('sav-alert.gban', { variant: 'neutral', appearance: 'soft' }, icon('user', { slot: 'icon' }), h('div.gban-t', h('b', t('personal_title')), h('small', t('personal_ban_t'))),
@@ -144,7 +152,7 @@ function banner(me) {
     const who = me ? memberName(me) : '';
     return h('sav-alert.gban', { variant: 'neutral', appearance: 'soft' }, icon('link', { slot: 'icon' }),
       h('div.gban-t', h('b', who ? t('guest_as', { n: who }) : t('guest_title')), h('small', d.role === 'viewer' ? t('guest_view_t') : t('guest_edit_t'))),
-      h('div.prow.wrap', btn(who ? t('change') : t('who_btn'), { size: 'sm', onclick: () => whoAreYou() }), btn(t('keep_group'), { size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => { sessionStorage.setItem('savsplits-next', location.hash); go('#/signup'); } })));
+      h('div.prow.wrap', btn(who ? t('change') : t('who_btn'), { size: 'sm', onclick: () => whoAreYou() }), btn(t('keep_group'), { size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => { sessionStorage.setItem('savsplits-next', location.hash); go('#/signup'); } }), reportBtn()));
   }
   if (S.user?.verified && !d.me) {
     const free = d.members.filter((m) => !m.linked && m.active);
