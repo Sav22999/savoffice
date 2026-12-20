@@ -255,6 +255,9 @@ function mod_suspend(array $admin, string $kind, int $id, bool $on, string $note
  *     find    fn(array $body, ?array $user): ?array  the content the reporter sees: ['kind','id','token','owner_id'] or null
  *     describe fn(array $report): ?array  ['title' => …, 'look' => address for the master or null] (null: gone)
  *     owner   fn(string $kind, int $id): ?int  the owner of a content (for master.suspend; optional)
+ *     suspended fn(string $kind, int $id): bool, suspend fn(array $admin, string $kind, int $id, bool $on, string $note)
+ *             an app that already has a suspension of its own (SavNewsletters: the status of a group) uses it instead of
+ *             the shared table (both optional, together)
  * Returns only when $r is none of these routes.
  */
 function mod_route(string $r, array $o): void
@@ -267,7 +270,9 @@ function mod_route(string $r, array $o): void
         if (too_many_attempts('report', 10, 60)) fail('rate_limited', 429);
         $u = current_user();
         if ($u && $u['status'] !== 'active') $u = null;
-        if ($u) require_csrf($u);
+        // signed in, the account is the reporter only with its CSRF token (a page elsewhere cannot report in its name); a
+        // public page without the token (a plain form) reports as anybody
+        if ($u && !hash_equals((string)$u['csrf_token'], (string)($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''))) $u = null;
         $b = body();
         $c = ($o['find'])($b, $u);
         if (!$c || !in_array($c['kind'] ?? '', $o['kinds'], true)) fail('not_found', 404);
@@ -299,7 +304,7 @@ function mod_route(string $r, array $o): void
             $out[] = ['id' => (int)$x['id'], 'kind' => $x['content_kind'], 'cid' => $x['content_id'] !== null ? (int)$x['content_id'] : null, 'open' => $x['status'] === 'open',
                 'at' => iso($x['created_at']), 'reason' => $x['reason'], 'note' => $x['note'], 'by' => (string)($x['reporter_email'] ?? ''),
                 'title' => $d['title'] ?? '—', 'look' => $d['look'] ?? null, 'gone' => $d === null,
-                'suspended' => $x['content_id'] !== null && mod_is_suspended((string)$x['content_kind'], (int)$x['content_id']),
+                'suspended' => $x['content_id'] !== null && (isset($o['suspended']) ? ($o['suspended'])((string)$x['content_kind'], (int)$x['content_id']) : mod_is_suspended((string)$x['content_kind'], (int)$x['content_id'])),
                 'owner' => $own['name'] ?? null, 'email' => $own['email'] ?? null, 'decided' => (string)$x['action']];
         }
         send_json(['ok' => true, 'reports' => $out]);
@@ -322,6 +327,8 @@ function mod_route(string $r, array $o): void
     $id = (int)($b['id'] ?? 0);
     if (!in_array($kind, $o['kinds'], true) || $id <= 0) fail('bad_request', 422);
     if (isset($o['owner']) && ($o['owner'])($kind, $id) === null) fail('not_found', 404);
-    mod_suspend($u, $kind, $id, !empty($b['on']), trim(mb_substr((string)($b['note'] ?? ''), 0, 500)));
+    $note = trim(mb_substr((string)($b['note'] ?? ''), 0, 500));
+    if (isset($o['suspend'])) ($o['suspend'])($u, $kind, $id, !empty($b['on']), $note);
+    else mod_suspend($u, $kind, $id, !empty($b['on']), $note);
     send_json(['ok' => true]);
 }
