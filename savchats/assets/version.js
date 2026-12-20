@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.8.2';
+export const VERSION = '1.8.3';
 
 export const CHANGES = [
+  {
+    v: '1.8.3', date: '2026-12-20', items: [
+      ['Bubbles «With a tail»: the tail of the icon of SavChats (a small wedge under the bubble, near its corner), only on the last bubble of a group', 'Fumetti «Con la coda»: la coda dell’icona di SavChats (un piccolo triangolo sotto il fumetto, vicino all’angolo), solo sull’ultimo fumetto di un gruppo'],
+      ['The preview of Appearance groups the bubbles as a chat does', 'L’anteprima dell’Aspetto raggruppa i fumetti come una chat'],
+      ['The notices inside the cards of Settings have room from the edges', 'Gli avvisi dentro le schede delle Impostazioni hanno spazio dai bordi'],
+    ],
+  },
   {
     v: '1.8.2', date: '2026-12-20', items: [
       ['From a SavOffice app › A copy: only the documents of that app (search, up to 10), each made into its file by the app itself; «Choose in SavDrive» takes files of SavDrive instead', 'Da un’app di SavOffice › Una copia: solo i documenti di quell’app (con ricerca, fino a 10), ognuno trasformato in file dall’app stessa; «Scegli in SavDrive» prende invece i file di SavDrive'],

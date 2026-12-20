@@ -64,7 +64,7 @@ export async function settingsScreen(root, want = '') {
         const m = { me: mine, at: at + ago * 60000, st: 'sent', to: ['X'], dl: st >= 1 ? { X: 1 } : {}, rd: st >= 2 ? { X: 1 } : {} };
         if (st === -1) m.st = 'sending';
         const meta = h('span.bmeta', o.edited ? h('i', t('edited')) : null, pref('showTime') ? h('time', fmtTime(m.at)) : null, mine ? ticks(m) : null);
-        return h('div.msg', { class: (mine ? 'me' : 'them') + ' first last' }, !mine && pref('avatars') && o.group ? face('Anna', hue('ANNA2345'), 30) : null,
+        return h('div.msg', { class: mine ? 'me' : 'them', 'data-pv': mine ? 'me' : o.big ? 'big' : 'them' }, !mine && pref('avatars') && o.group ? face('Anna', hue('ANNA2345'), 30) : null,
           h('div.bcol', h('div.bub', !mine && pref('names') && o.group ? h('div.bname', { style: `--h:${hue('ANNA2345')}` }, 'Anna') : null, h('div.btext' + (o.big && pref('bigEmoji') ? '.bigemoji' : ''), richText(text)), meta)));
       };
       put(pv, h('div.vmsgs', h('div.vinner',
@@ -76,6 +76,9 @@ export async function settingsScreen(root, want = '') {
         sample(true, t('pv_4'), 0, 3),
         sample(true, t('pv_5'), -1, 3),
         pref('showTyping') ? h('div.msg.them.first.last', h('div.bcol', h('div.bub.dots', { title: t('typing') }, h('span.tdots', h('i'), h('i'), h('i'))))) : null)));
+      // first and last of a group, as in a chat: the bubbles of the same side one after the other
+      const ms = [...pv.querySelectorAll('.vinner > .msg[data-pv]')];
+      ms.forEach((m, i) => { const same = (x) => x && x.dataset.pv === m.dataset.pv && m.dataset.pv !== 'big'; m.classList.toggle('first', !same(ms[i - 1])); m.classList.toggle('last', !same(ms[i + 1])); });
     };
     drawPv();
     addEventListener('ch-change', function f(e) { if (!pv.isConnected) { removeEventListener('ch-change', f); return; } if (e.detail === 'prefs') drawPv(); });

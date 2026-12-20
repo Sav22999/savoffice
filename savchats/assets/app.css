@@ -235,9 +235,12 @@ sav-empty-state .prow { margin-top: .6rem; }
 [data-density="compact"] { --gap: 1px; --first: .25rem; } [data-density="compact"] .bub { padding-top: .3rem; padding-bottom: .22rem; }
 [data-shape="square"] .msg { --r: 6px; --rs: 3px; }
 [data-shape="round"] .msg { --rs: var(--r); } [data-shape="round"] .msg .bub { border-radius: var(--r) !important; }
-[data-shape="tail"] .msg.last .bub::after { content: ""; position: absolute; bottom: 0; width: 12px; height: 14px; background: inherit; }
-[data-shape="tail"] .msg.them.last .bub { border-bottom-left-radius: 0; } [data-shape="tail"] .msg.them.last .bub::after { left: -7px; clip-path: path("M12 0 C12 8 9 12 0 14 L12 14 Z"); }
-[data-shape="tail"] .msg.me.last .bub { border-bottom-right-radius: 0; } [data-shape="tail"] .msg.me.last .bub::after { right: -7px; clip-path: path("M0 0 C0 8 3 12 12 14 L0 14 Z"); }
+/* the tail as in the icon of SavChats: the bubble stays round, a small wedge comes out under it, near its corner, only
+   on the last bubble of a group (the bubbles of one person a few minutes apart) */
+[data-shape="tail"] .msg.last .bub { margin-bottom: 7px; }
+[data-shape="tail"] .msg.last .bub::after { content: ""; position: absolute; bottom: -7px; width: 17px; height: 8px; background: inherit; }
+[data-shape="tail"] .msg.them.last .bub::after { left: 5px; clip-path: polygon(7px 0, 17px 0, 0 100%); }
+[data-shape="tail"] .msg.me.last .bub::after { right: 5px; clip-path: polygon(0 0, 10px 0, 100% 100%); }
 [data-shape="tail"] .msg:has(.bigemoji) .bub::after { display: none; }
 /* the backgrounds: drawn with gradients, nothing to fetch */
 [data-wall="dots"] .vmsgs, .wsw[data-wall="dots"] { background-image: radial-gradient(color-mix(in oklab, var(--sav-color-text) 13%, transparent) 1.2px, transparent 1.4px); background-size: 18px 18px; }
@@ -307,7 +310,8 @@ sav-empty-state .prow { margin-top: .6rem; }
 .smain { width: 100%; max-width: 1080px; margin: 0 auto; padding: 1rem clamp(.8rem, 3vw, 2rem) 2rem; } .shd { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; flex-wrap: wrap; } .shd h1 { font-size: 1.5rem; letter-spacing: -.025em; }
 .otabs { margin-top: 1rem; --sav-tab-vertical-rail: transparent; } .otabs[placement="start"] { min-height: 60vh; }
 .osec { display: grid; gap: .5rem; max-width: 46rem; } .osec h2 { font-size: 1.25rem; letter-spacing: -.015em; margin: 0; } .osec > .muted { margin: 0 0 .4rem; }
-.ocard { --sav-card-padding: 0; margin: 0; } .orows { display: grid; } 
+.ocard { --sav-card-padding: 0; margin: 0; } .orows { display: grid; }
+.orows > sav-alert { margin: .75rem 1rem; } /* a notice in a card of the settings: room from its edges */ 
 .orow { display: flex; align-items: center; gap: 1rem 1.6rem; padding: .95rem 1.2rem; border-bottom: 1px solid var(--sav-color-border); } .orow:last-child { border-bottom: 0; }
 .orow-t { flex: 1; min-width: 0; display: grid; gap: .15rem; } .orow-t small { color: var(--sav-color-text-muted); font-size: .84rem; } .orow-c { flex: none; max-width: 55%; display: flex; justify-content: flex-end; } .orow-c > sav-select, .orow-c > sav-input { width: 15rem; max-width: 100%; }
 @media (max-width: 700px) { .orow { flex-wrap: wrap; } .orow-c { max-width: 100%; width: 100%; justify-content: flex-start; } .orow-c > sav-select, .orow-c > sav-input { width: 100%; } }
