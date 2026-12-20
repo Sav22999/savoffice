@@ -162,4 +162,3 @@ export function inviteView(m) {
         : h('small.muted', t('suite_nolink')),
     m.me ? null : h('small.muted.invnote', t('suite_once')));
 }
-export const inviteText = (m) => '🔗 ' + (m.inv?.title || t('untitled'));

@@ -541,3 +541,6 @@ video.vimg { width: 100%; background: #000; }
 .btext sup, .btext sub { font-size: .72em; line-height: 0; } .btext sup { vertical-align: .55em; } .btext sub { vertical-align: -.25em; }
 /* the ticks of a video message are on the page, not on a bubble: the colour of Read of the page */
 .msg.me:has(.bvmsg) .tk.read { color: var(--read); } .msg.me:has(.bvmsg) .tk.read .tkon { stroke: var(--sav-color-surface); }
+/* the kind of a message (photo, voice message, poll…) before its words in a preview or a quote: an icon of the app */
+.kicon { font-size: .95em; vertical-align: -.14em; margin-inline-end: .28em; opacity: .85; flex: none; }
+

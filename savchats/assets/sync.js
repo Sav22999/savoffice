@@ -20,6 +20,7 @@
 import { S, api, now, tell } from './store.js';
 import { isOpen, awake, uidOf } from './vault.js';
 import { openFrom, sealFor, newId, fingerprint } from './crypto.js';
+import { wordsOf } from './files.js';
 import { hideSpoilers, addMsg, cleanLoc, cleanPoll, locFallback, filesOf, contact, convName, directWith, findMsg, flush, groupOf, msgsByMid, nameOf, nick, others, pref, pubOf, putContact, putConv, putMsg, afterPut, dropMsgs, markRead } from './data.js';
 import { newUid, seal } from './vault.js';
 import { t } from './i18n.js';
@@ -854,7 +855,7 @@ function notify(notes) {
   const last = shown[shown.length - 1];
   const name = convName(last.c);
   const who = last.c.type === 'g' ? nameOf(last.m.from) + ': ' : '';
-  const body = pref('notifyText') ? who + (last.m.t === 'loc' ? '📍 ' + (last.m.loc?.name || t('loc_shared')) : last.m.t === 'inv' ? '🔗 ' + (last.m.inv?.title || '') : last.m.t === 'poll' ? '📊 ' + (last.m.poll?.q || '') : last.m.t === 'file' ? (last.m.album?.length > 1 ? '📷 ' + t(last.m.album.every((f) => /^image\//.test(f.mime || '')) ? 'album_photos' : 'album_media', { n: last.m.album.length }) : last.m.file?.voice ? '🎤 ' + t('voice_msg') : last.m.file?.vmsg ? '📹 ' + t('video_msg') : last.m.spoiler ? '🙈 ' + t('spoiler_media') : '📎 ' + (last.m.file?.name || t('file'))) : hideSpoilers(last.m.text)) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
+  const body = pref('notifyText') ? who + (wordsOf(last.m) ?? hideSpoilers(last.m.text)) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
   try {
     const n = new Notification(pref('notifyText') ? name : 'SavChats', { body: body.slice(0, 180), tag: 'savchats-' + last.c.uid, icon: 'icons/icon-192.png', silent: true });
     n.onclick = () => { focus(); location.hash = '#/c/' + last.c.uid; n.close(); };

@@ -1,7 +1,13 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.8.0';
+export const VERSION = '1.8.1';
 
 export const CHANGES = [
+  {
+    v: '1.8.1', date: '2026-12-20', items: [
+      ['In the list of chats and in quotes, an icon of the app says what a message holds (voice message, photo, video, video message, audio, file, link, poll, position, spoiler), in place of an emoji; notifications say it in words', 'Nell’elenco delle chat e nelle citazioni, un’icona dell’app dice cosa contiene un messaggio (vocale, foto, video, messaggio video, audio, file, link, sondaggio, posizione, spoiler), al posto di un’emoji; le notifiche lo dicono a parole'],
+      ['Several photos from SavPhotos: read one after the other; one that does not open no longer stops the others, and the message says how many did not', 'Più foto da SavPhotos: lette una dopo l’altra; una che non si apre non ferma più le altre, e l’avviso dice quante non si sono aperte'],
+    ],
+  },
   {
     v: '1.8.0', date: '2026-12-20', items: [
       ['What the others are doing, beside «is writing»: recording a voice message or a video message, choosing photos or videos, sending photos, a video, a voice message, an audio or a file', 'Cosa stanno facendo gli altri, oltre a «sta scrivendo»: registra un vocale o un messaggio video, sceglie foto o video, invia foto, un video, un vocale, un audio o un file'],

@@ -36,7 +36,7 @@ const T = {
   ph_more: ['Show more', 'Mostra altre'], ph_insert: ['Insert', 'Inserisci'], ph_in: ['To choose your photos sign in to ', 'Per scegliere le tue foto accedi a '],
   ph_offacct: ['SavPhotos is not on for this account.', 'SavPhotos non è attivo per questo account.'], ph_none: ['There are no photos here.', 'Qui non ci sono foto.'],
   ph_nofind: ['No photo with this name.', 'Nessuna foto con questo nome.'], ph_noalb: ['No albums yet: make them in SavPhotos.', 'Ancora nessun album: si creano in SavPhotos.'],
-  ph_err: ['The photo did not open.', 'La foto non si è aperta.'], ph_items: ['items', 'elementi'],
+  ph_err: ['The photo did not open.', 'La foto non si è aperta.'], ph_err_n: ['{n} of the photos did not open: the others are inserted.', '{n} delle foto non si sono aperte: le altre vengono inserite.'], ph_items: ['items', 'elementi'],
   search: ['Search the web', 'Cerca sul web'], mine_image: ['My pictures', 'Le mie immagini'], mine_video: ['My videos', 'I miei video'], link: ['From an address', 'Da un indirizzo'],
 };
 const ICONS = {
@@ -102,16 +102,21 @@ function photosPanel({ kind, multiple }, give, tx) {
     const blob = await r.blob(), mime = x.mime || blob.type || '';
     const dec = await import('./decode.js');
     if (dec.canDecode(mime, x.name)) return new File([await dec.decodeJpeg(blob, mime, x.name, 4096, 0.9)], x.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
-    return new File([blob], x.name, { type: mime });
+    return new File([blob], x.name || 'photo', { type: mime });
   };
   const insert = async (list, tile) => {
     tile?.classList.add('busy'); ok.loading = true;
     try {
-      const files = await Promise.all(list.map(read));
+      // one after the other (decoding a HEIC takes memory); one that does not open leaves the others in
+      const files = [];
+      let bad = 0;
+      for (const x of list) { try { files.push(await read(x)); } catch (e) { bad++; console.warn('SavPhotos: ' + (x.name || x.id), e); } }
+      if (bad) window.Sav?.toast?.(files.length ? tx('ph_err_n').replace('{n}', bad) : tx('ph_err'), { variant: files.length ? 'warning' : 'danger' });
+      if (!files.length) return;
       chosen.clear(); paintOk();
       for (const t of grid.querySelectorAll('[aria-pressed=true]')) t.setAttribute('aria-pressed', 'false');
       give(files, list.length === 1 ? { title: list[0].name, width: list[0].w, height: list[0].h } : {});
-    } catch (e) { console.warn(e); window.Sav?.toast?.({ message: tx('ph_err'), variant: 'danger' }); }
+    } catch (e) { console.warn(e); window.Sav?.toast?.(tx('ph_err'), { variant: 'danger' }); }
     finally { tile?.classList.remove('busy'); ok.loading = false; }
   };
   /** The small pictures, 40 at a time; the ones not drawn yet come in a later round. */

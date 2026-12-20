@@ -20,7 +20,7 @@ import { pollDialog, pollView, closePoll } from './polls.js';
 import { locDialog, locName, locView } from './location.js';
 import { inviteView } from './suite.js';
 import { draw as drawFormat, hasMarks, MARKS } from './format.js';
-import { canRecordVideo, isVidMsg, MAX_VIDEO_MSG, openCamera, recordVideo, ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
+import { canRecordVideo, isVidMsg, MAX_VIDEO_MSG, openCamera, recordVideo, ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, kindOf, KINDS, splitKind, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 export const TIMERS = [0, 30, 300, 3600, 28800, 86400, 604800, 2592000];
@@ -117,20 +117,19 @@ export function avatar(c, sz = 40) {
 export function levelDots(level = 1) {
   return h('span.lvl.l' + level, { title: t('level_' + level) }, h('i'), h('i'), h('i'));
 }
+/** The words of the last message of a chat (its icon apart: kindOf). */
 const preview = (m) => {
   if (!m) return '';
   if (m.del) return t('msg_deleted');
   if (m.t === 'sys') return sysText(m);
-  if (m.t === 'poll') return '📊 ' + (m.poll?.q || '');
-  if (m.t === 'loc') return '📍 ' + locName(m.loc);
-  if (m.t === 'inv') return '🔗 ' + (m.inv?.title || '');
-  if (m.t === 'file' && isVoice(m.file)) return '🎤 ' + fileLabel(m.file);
-  if (m.t === 'file' && isVidMsg(m.file)) return '📹 ' + fileLabel(m.file);
-  if (m.t === 'file' && m.spoiler) return '🙈 ' + (hideSpoilers(m.text) || t('spoiler_media'));
-  if (m.t === 'file' && m.album?.length > 1) return '📷 ' + (hideSpoilers(m.text) || albumText(m.album));
-  if (m.t === 'file') return (isImage(m.file) ? '📷 ' : isVideo(m.file) ? '🎬 ' : isAudio(m.file) ? '🎵 ' : '📎 ') + (hideSpoilers(m.text) || m.file?.name || t('file'));
+  if (m.t === 'file' && (isVoice(m.file) || isVidMsg(m.file))) return fileLabel(m.file);
+  if (m.t === 'poll' || m.t === 'loc' || m.t === 'inv' || m.t === 'file') return (m.t === 'file' && !m.spoiler && hideSpoilers(m.text)) || labelOf(m);
   return hideSpoilers(m.text);
 };
+/** An icon of the kind of message, before its words (a small SVG of the app). */
+/** The words of a quote, with the icon of what it quotes (from its kind, or from the emoji of a quote before 1.9). */
+const quoteBits = (r) => { const [old, words] = splitKind(r.text); const k = KINDS.includes(r.k) ? r.k : old; return [kindIcon(k), words || t('file')]; };
+const kindIcon = (k) => (k ? icon(k, { class: 'kicon', 'aria-hidden': 'true' }) : null);
 /** The proposal waiting in a chat: what it changes, who accepted, and Accept / Decline for who has not answered yet. */
 export function proposalBox(c, after) {
   const p = c.ruleProp;
@@ -476,7 +475,7 @@ function chatRow(c) {
   if (who.length && pref('showTyping')) line = h('span.typing', typingText(c, who, nameOf(who[0])));
   // a draft left in a chat that is not the one open: said before the last message, as the mail apps do
   else if (c.draft && c.uid !== current && String(c.draft).trim()) line = h('span.prev', h('b.cdraft', t('draft') + ': '), h('span.ptxt', String(c.draft).replace(/\s+/g, ' ')));
-  else if (m) line = h('span.prev', m.me && m.t !== 'sys' && !m.del ? ticks(m, c) : null, c.type === 'g' && m.from && m.t !== 'sys' ? h('b', nameOf(m.from) + ': ') : m.me && c.type === 'g' && m.t !== 'sys' ? h('b', t('you') + ': ') : null, h('span.ptxt', pref('preview') ? preview(m) : (m.t === 'sys' ? preview(m) : t('msg_hidden'))));
+  else if (m) line = h('span.prev', m.me && m.t !== 'sys' && !m.del ? ticks(m, c) : null, c.type === 'g' && m.from && m.t !== 'sys' ? h('b', nameOf(m.from) + ': ') : m.me && c.type === 'g' && m.t !== 'sys' ? h('b', t('you') + ': ') : null, h('span.ptxt', pref('preview') ? [kindIcon(kindOf(m)), preview(m)] : (m.t === 'sys' ? preview(m) : t('msg_hidden'))));
   else line = h('span.prev.muted', c.type === 'g' ? t('group_n', { n: (c.members || []).length }) : fmtId(c.peer));
   const ps = c.type === 'd' ? presenceOf(c.peer) : null;
   const row = h('a.crow', { href: '#/' + (c.archived ? 'archived/' : 'c/') + c.uid, role: 'listitem', class: (c.uid === current ? 'on ' : '') + (n ? 'unread' : ''), 'data-uid': c.uid },
@@ -692,7 +691,7 @@ async function convView(pane, c, o = {}) {
     if (showName) b.append(h('div.bname', { style: `--h:${hue(m.from)}` }, nameOf(m.from)));
     if (m.del) b.append(h('div.btext.deleted', icon('ban'), ' ', m.delBy && m.delBy !== m.from ? (m.delBy === S.me.id ? t('msg_deleted_by_me') : t('msg_deleted_by', { who: nameOf(m.delBy) })) : t(mine ? 'msg_deleted_me' : 'msg_deleted')));
     else {
-      if (m.reply) b.append(h('button.bquote', { type: 'button', onclick: () => jump(m.reply.mid) }, h('b', { style: `--h:${hue(m.reply.from || '')}` }, m.reply.from === S.me.id || m.reply.me ? t('you') : nameOf(m.reply.from)), h('span', m.reply.text || t('file'))));
+      if (m.reply) b.append(h('button.bquote', { type: 'button', onclick: () => jump(m.reply.mid) }, h('b', { style: `--h:${hue(m.reply.from || '')}` }, m.reply.from === S.me.id || m.reply.me ? t('you') : nameOf(m.reply.from)), h('span', ...quoteBits(m.reply))));
       if (m.file) b.append(fileView(m));
       if (m.t === 'poll' && m.poll) b.append(pollView(c, m));
       if (m.t === 'loc' && m.loc) b.append(locView(m));
@@ -1020,7 +1019,7 @@ async function convView(pane, c, o = {}) {
     swap();
     replyBar.hidden = !x;
     if (!x) return;
-    put(replyBar, icon(editing ? 'pencil' : 'reply'), h('div.rq', h('b', editing ? t('editing') : x.me ? t('you') : nameOf(x.from)), h('span', x.text || labelOf(x))), iconBtn('x', t('cancel'), () => { if (editing) ta.value = ''; replyTo = null; editing = null; showReply(); }));
+    put(replyBar, icon(editing ? 'pencil' : 'reply'), h('div.rq', h('b', editing ? t('editing') : x.me ? t('you') : nameOf(x.from)), h('span', editing ? null : kindIcon(kindOf(x)), hideSpoilers(x.text) || labelOf(x))), iconBtn('x', t('cancel'), () => { if (editing) ta.value = ''; replyTo = null; editing = null; showReply(); }));
   };
   const startReply = (m) => { editing = null; replyTo = m; showReply(); ta.focus(); };
   const startEdit = (m) => { replyTo = null; editing = m; ta.value = m.text; showReply(); ta.focus(); };
@@ -1030,7 +1029,7 @@ async function convView(pane, c, o = {}) {
     awake();
     typing(c, false);
     if (editing) { const m = editing; editing = null; ta.value = ''; showReply(); if (text !== m.text) await editMsg(c, m, text).catch(fail); drawMsgs(); return; }
-    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160) } : null;
+    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160), k: kindOf(replyTo) || undefined } : null;
     replyTo = null; showReply();
     ta.value = '';
     swap();
@@ -1208,7 +1207,7 @@ async function convView(pane, c, o = {}) {
   }
   async function sendVoice(v) {
     if (c.left) return;
-    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160) } : null;
+    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160), k: kindOf(replyTo) || undefined } : null;
     replyTo = null; showReply();
     const card = h('div.upl', icon('mic'), h('span', t('voice_msg') + ' · ' + fmtDur(v.dur)), h('sav-progress-bar', { value: 0 }));
     inner.append(card);
@@ -1283,7 +1282,7 @@ async function convView(pane, c, o = {}) {
   }
   async function sendVideoMsg(v) {
     if (c.left || !v) return;
-    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160) } : null;
+    const reply = replyTo ? { mid: replyTo.mid, from: replyTo.me ? S.me.id : replyTo.from, text: (hideSpoilers(replyTo.text) || labelOf(replyTo)).slice(0, 160), k: kindOf(replyTo) || undefined } : null;
     replyTo = null; showReply();
     const card = h('div.upl', icon('video'), h('span', t('video_msg') + ' · ' + fmtDur(v.dur)), h('sav-progress-bar', { value: 0 }));
     inner.append(card);
