@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.20.3';
+export const VERSION = '1.20.4';
 
 export const CHANGES = [
+  {
+    v: '1.20.4', date: '2026-12-20', items: [
+      ['Emoji panel: the recent emojis of one person or hand follow the skin tone chosen even when they were kept with another tone', 'Pannello emoji: le emoji recenti di una persona o di una mano seguono il tono della pelle scelto anche se erano salvate con un altro tono'],
+    ],
+  },
   {
     v: '1.20.3', date: '2026-12-20', items: [
       ['Reactions: 👍 and 🙏 follow the skin tone chosen in the emoji panel', 'Reazioni: 👍 e 🙏 seguono il tono della pelle scelto nel pannello emoji'],

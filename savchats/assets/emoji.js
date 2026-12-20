@@ -15,10 +15,12 @@ const used = (e) => { try { localStorage.setItem(RECENT, JSON.stringify([e, ...r
 // sequence), put with the tone chosen in the picker ('' the yellow one), kept in this browser
 const SKIN = 'savchats-emoji-skin', TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}'];
 const skin = () => { try { const s = localStorage.getItem(SKIN) || ''; return TONES.includes(s) ? s : ''; } catch { return ''; } };
-const toned = (e, s = skin()) => e.split('{{skin_tone}}').join(s);
+const toned = (e, s = skin()) => (e.includes('{{skin_tone}}') ? e.split('{{skin_tone}}').join(s) : one(e, s));
+// one person or hand kept without {{skin_tone}}, or with a tone of its own (a recent one saved so): the tone chosen
+const one = (e, s) => { const b = String(e).replace(/\uFE0F/g, '').replace(/\p{Emoji_Modifier}/gu, ''); return /^\p{Emoji_Modifier_Base}$/u.test(b) ? b + s : e; };
 /** An emoji of one person or hand (👍, 🙏…) with the skin tone chosen in the picker; any other as it is (the quick
  *  reactions). */
-export const withSkin = (e) => { const b = String(e).replace(/\uFE0F/g, ''); return skin() && /^\p{Emoji_Modifier_Base}$/u.test(b) ? b + skin() : e; };
+export const withSkin = (e) => one(e, skin());
 const fold = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 let data = null;
