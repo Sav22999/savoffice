@@ -18,6 +18,7 @@ import { commands, go, showShortcuts, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
 import { pollDialog, pollView, closePoll } from './polls.js';
 import { locDialog, locName, locView } from './location.js';
+import { inviteView } from './suite.js';
 import { ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -111,6 +112,7 @@ const preview = (m) => {
   if (m.t === 'sys') return sysText(m);
   if (m.t === 'poll') return '📊 ' + (m.poll?.q || '');
   if (m.t === 'loc') return '📍 ' + locName(m.loc);
+  if (m.t === 'inv') return '🔗 ' + (m.inv?.title || '');
   if (m.t === 'file' && isVoice(m.file)) return '🎤 ' + fileLabel(m.file);
   if (m.t === 'file' && m.album?.length > 1) return '📷 ' + (m.text || albumText(m.album));
   if (m.t === 'file') return (isImage(m.file) ? '📷 ' : isVideo(m.file) ? '🎬 ' : isAudio(m.file) ? '🎵 ' : '📎 ') + (m.text || m.file?.name || t('file'));
@@ -662,6 +664,7 @@ async function convView(pane, c, o = {}) {
       if (m.file) b.append(fileView(m));
       if (m.t === 'poll' && m.poll) b.append(pollView(c, m));
       if (m.t === 'loc' && m.loc) b.append(locView(m));
+      if (m.t === 'inv' && m.inv) b.append(inviteView(m));
       if (m.text) {
         const big = pref('bigEmoji') && !m.file && onlyEmoji(m.text);
         b.append(h('div.btext' + (big ? '.bigemoji' : ''), richText(m.text)));
@@ -829,9 +832,17 @@ async function convView(pane, c, o = {}) {
     ['file', t('attach_file'), () => pickFiles()],
     ['hard-drive', driveLabel(), async () => { const files = await fromDrive(); if (files?.length) await sendFiles(files); }],
     ['images', t('from_photos'), () => fromPhotos()], // photos and videos of SavPhotos, several together (an album)
+    ['layout-grid', t('suite_menu'), () => fromSuite()], // a copy of a file of another app, or a link to take part in it
     ['map-pin', t('loc_menu'), () => { if (!c.left) locDialog(c); }], // the position of now
     ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }], // a poll: in groups and between two people
   ].filter(Boolean), { placement: 'top-start' });
+  /** Another app of SavOffice: a copy of a file (SavDrive) or, where the app shares by link, a link to take part for each person. */
+  async function fromSuite() {
+    if (c.left) return;
+    const { suiteDialog } = await import('./suite.js');
+    const people = others(c).filter((id) => !contact(id)?.blocked).map((id) => ({ id, label: (nameOf(id) || id) + ' · SavChats' }));
+    suiteDialog({ people, sendFiles, send: async ({ app, title, role, urls }) => { await sendMsg(c, { t: 'inv', inv: { app, title, role, n: Object.keys(urls).length }, invUrls: urls, text: '' }); } });
+  }
   /** SavPhotos (the same account, the window «Insert media» of the suite on its tab): what is chosen is sent as from the device. */
   async function fromPhotos() {
     if (c.left) return;

@@ -3,7 +3,7 @@ title: Foto, video e file
 summary: Invia foto, video, audio, messaggi vocali e file fino a 100 MB, anche da SavDrive e dalle altre app, e apri quelli ricevuti nell’app giusta.
 category: files
 order: 10
-keywords: foto, immagini, più foto, album, foto insieme, video, audio, messaggi vocali, vocale, microfono, registrare, file, allegato, allegare, inviare file, SavDrive, SavPhotos, Invia in SavChats, 100 MB, spazio, SavConverter, SavCompresser, apri in
+keywords: foto, immagini, più foto, album, foto insieme, video, audio, messaggi vocali, vocale, microfono, registrare, file, allegato, allegare, inviare file, SavDrive, SavPhotos, Invia in SavChats, app di SavOffice, link per partecipare, invito, documento condiviso, lavorare insieme, 100 MB, spazio, SavConverter, SavCompresser, apri in
 ---
 
 Anche le foto e i file sono cifrati end to end: ognuno con una sua chiave, che viaggia solo dentro il messaggio. Il server conserva pezzi che non può leggere.
@@ -12,9 +12,16 @@ Anche le foto e i file sono cifrati end to end: ognuno con una sua chiave, che v
 
 In una chat:
 
-- premi [[icon:plus|Allega]] accanto al riquadro, poi **Foto e video**, **Un file**, **Da SavDrive** o **Foto e video da SavPhotos** (le tue foto, i preferiti e gli album: scegline quante vuoi); oppure [[attach]] nella barra in alto;
+- premi [[icon:plus|Allega]] accanto al riquadro, poi **Foto e video**, **Un file**, **Da SavDrive** **Foto e video da SavPhotos** (le tue foto, i preferiti e gli album: scegline quante vuoi) o **Da un’app di SavOffice**; oppure [[attach]] nella barra in alto;
 - **incolla** un’immagine nel riquadro ([[key:Mod+V]]);
 - **trascina** uno o più file sulla chat.
+
+## Da un’app di SavOffice
+
+Con [[icon:plus|Allega]] › **Da un’app di SavOffice** scegli l’app, poi:
+
+- **Una copia del file**: scegli in SavDrive uno o più file di quell’app (un documento, un foglio di calcolo, un diagramma, uno spartito, un PDF…). Partono come gli altri file: ciò che gli altri cambiano nella loro copia resta loro. Vale per tutte le app.
+- **Link per partecipare** (SavDocuments, SavSpreadsheets, SavPresentations e SavBooks): scegli uno dei tuoi documenti, cosa possono fare (**modificare**, **commentare** o **vedere**) e per quanto vale il link (1, 7 o 30 giorni), poi **Invia i link**. Ognuno nella chat riceve **il suo** link, che vale una volta sola e con il suo account: preme **Partecipa** e lavora sullo stesso documento. Chi è entrato, e il suo accesso da cambiare o togliere, li vedi nella condivisione del documento.
 
 Se hai scritto qualcosa nel riquadro e invii un solo file, il testo parte con il file come didascalia.
 

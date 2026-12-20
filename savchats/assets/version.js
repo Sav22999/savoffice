@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 
 export const CHANGES = [
+  {
+    v: '1.3.0', date: '2026-12-20', items: [
+      ['+ › From a SavOffice app: a copy of a file of any app (documents, spreadsheets, presentations, books, PDFs, diagrams, whiteboards, notes, scores, tasks, calendars, forms…), chosen in SavDrive', '+ › Da un’app di SavOffice: una copia di un file di qualsiasi app (documenti, fogli di calcolo, presentazioni, libri, PDF, diagrammi, lavagne, note, spartiti, attività, calendari, moduli…), scelta in SavDrive'],
+      ['Or, for SavDocuments, SavSpreadsheets, SavPresentations and SavBooks, a link to take part: each person in the chat gets their own single-use link, to edit, comment or view the same document', 'Oppure, per SavDocuments, SavSpreadsheets, SavPresentations e SavBooks, un link per partecipare: ogni persona nella chat riceve il suo link monouso, per modificare, commentare o vedere lo stesso documento'],
+      ['Group roles: the role names inside the lines of the chat are written in small letters', 'Ruoli dei gruppi: i nomi dei ruoli nelle righe della chat sono scritti in minuscolo'],
+    ],
+  },
   {
     v: '1.2.0', date: '2026-12-20', items: [
       ['Roles in groups: owner, admins, moderators and members, with a badge and an «i» that says what each can do', 'Ruoli nei gruppi: proprietario, amministratori, moderatori e membri, con un’etichetta e una «i» che dice cosa può fare ciascuno'],

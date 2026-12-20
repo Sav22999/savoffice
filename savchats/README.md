@@ -31,6 +31,10 @@ of [SavOffice](../), at `/savchats/`. Italian and English.
 - **Rules of a chat** — deleting for everyone (within 10 minutes) and editing (within 30 minutes) can be turned off when the
   chat is made; later changes are proposals (`rulesq`, answered with `rulesa`) that hold once everybody accepted. The versions
   before an edit stay visible to everybody.
+- **From a SavOffice app** (`assets/suite.js`) — a copy of a file of another app, chosen in SavDrive by its kinds of file;
+  or, for SavDocuments, SavSpreadsheets, SavPresentations and SavBooks, a link to take part: one single-use link per
+  person, made by that app (`invite.create`, `share.link`) and sealed only for that person (the message `inv`). Only the
+  path of a link is kept, so it always opens on this site.
 - **Roles of a group** — owner (makes admins, hands the group over; when they leave the group goes to an admin, else a
   moderator, else anybody: the first by ID, the same for everybody), admins (people, moderators, name), moderators (deleting
   and/or editing the others' messages, with who did shown), members. Every device checks a `grp` against the roles it knows

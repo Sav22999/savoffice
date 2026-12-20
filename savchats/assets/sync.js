@@ -32,7 +32,7 @@ async function envelopes(c, obj, o = {}) {
   for (const id of o.to || others(c)) {
     const pub = pubOf(id, c);
     if (!pub || contact(id)?.blocked) { if (!pub) missing.push(id); continue; }
-    out.push({ to: id, data: await sealFor(id, pub, obj), eph: o.eph ? 1 : undefined });
+    out.push({ to: id, data: await sealFor(id, pub, o.each ? o.each(id, obj) : obj), eph: o.eph ? 1 : undefined }); // each: what only this person gets
   }
   return { env: out, missing };
 }
@@ -53,7 +53,7 @@ const ttlOf = (c) => (c.timer ? c.timer * 1000 : 0);
 export async function sendMsg(c, body) {
   awake();
   const at = now(), mid = newId();
-  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, poll: body.poll || undefined, loc: body.loc || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
+  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, poll: body.poll || undefined, loc: body.loc || undefined, inv: body.inv || undefined, invUrls: body.invUrls || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
   if (c.timer) m.exp = at + ttlOf(c);
   m.uid = await uidOf(mid);
   m.rev = 0;
@@ -67,7 +67,9 @@ export async function sendMsg(c, body) {
 export async function deliver(c, m) {
   const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || (m.poll ? '📊 ' + m.poll.q : m.loc ? locFallback(m.loc) : undefined), reply: m.reply || undefined, file: m.file || undefined, album: m.album?.length ? m.album : undefined, poll: m.poll ? { q: m.poll.q, opts: m.poll.opts, multi: m.poll.multi } : undefined, loc: m.loc || undefined, ttl: c.timer || undefined, nick: nick() };
   try {
-    const { env, missing } = await envelopes(c, payload, { to: m.to?.length ? m.to : others(c) });
+    // a link to take part (suite.js): each person gets their own, and only it (the words are for an older SavChats)
+    const each = m.t === 'inv' ? (id, o) => ({ ...o, inv: { app: m.inv.app, title: m.inv.title, role: m.inv.role, url: m.invUrls?.[id] }, text: `🔗 ${m.inv.title}: ${m.invUrls?.[id] ? location.origin + m.invUrls[id] : ''}` }) : undefined;
+    const { env, missing } = await envelopes(c, payload, { to: (m.to?.length ? m.to : others(c)).filter((id) => !each || m.invUrls?.[id]), each });
     m.st = 'sent';
     const { uid: _u, rev, id: _i, conv: _c, ...clean } = m;
     const item = { uid: m.uid, kind: 'm', conv: c.uid, data: await seal(m.uid, 'm', clean), rev: rev || undefined };
@@ -126,7 +128,7 @@ export async function editMsg(c, m, text) {
 export const DEL_WINDOW = 10 * 60000, EDIT_WINDOW = 30 * 60000, HIST_MAX = 20;
 const LATE = 2 * 60000;
 export const canDeleteAll = (c, m) => !!m.me && !m.del && m.st !== 'failed' && !c.noDel && now() - (m.at || 0) <= DEL_WINDOW;
-export const canEdit = (c, m) => !!m.me && !m.del && !['poll', 'loc', 'sys'].includes(m.t) && !!m.text && !c.noEdit && now() - (m.at || 0) <= EDIT_WINDOW;
+export const canEdit = (c, m) => !!m.me && !m.del && !['poll', 'loc', 'sys', 'inv'].includes(m.t) && !!m.text && !c.noEdit && now() - (m.at || 0) <= EDIT_WINDOW;
 /**
  * The rules of a chat: noDel (no deleting for everyone), noEdit (no editing); in a group also rcpt (everybody tells when a
  * message arrived and was read, whatever their own Settings › Privacy) and typ (everybody tells when they are writing).
@@ -555,6 +557,11 @@ async function onMsg(c, e, o, ctx) {
   const at = Math.min(+o.at || now(), now() + 60000);
   const m = { mid: o.mid, from: e.from, at, rx: now(), t: ['text', 'file'].includes(o.t) ? o.t : 'text', text: String(o.text || '').slice(0, 20000), reply: o.reply || null, file: o.file || null, album: Array.isArray(o.album) && o.album.length > 1 ? o.album.slice(0, 20).filter((x) => x && typeof x === 'object' && x.fuid) : undefined, re: {}, uid, rev: 0 };
   if (o.t === 'loc') { const l = cleanLoc(o.loc); if (l) { m.t = 'loc'; m.loc = l; m.text = ''; } } // a position (its text is for an older SavChats)
+  if (o.t === 'inv' && o.inv && typeof o.inv === 'object') { // a link to take part in a document of another app (suite.js)
+    const { appOf, cleanUrl } = await import('./suite.js');
+    const app = String(o.inv.app || ''), url = cleanUrl(app, String(o.inv.url || ''));
+    if (appOf(app) && url) { m.t = 'inv'; m.inv = { app, title: String(o.inv.title || '').slice(0, 160), role: ['editor', 'commenter', 'viewer'].includes(o.inv.role) ? o.inv.role : 'viewer', url }; m.text = ''; }
+  }
   if (o.t === 'poll') { const p = cleanPoll(o.poll); if (p) { m.t = 'poll'; m.poll = p; m.votes = {}; m.text = ''; } } // a poll (its text is for an older SavChats: the question)
   if (o.ttl) m.exp = m.rx + Math.min(31536000, +o.ttl) * 1000;
   if (!c.rev) await putConv(c, { now: true });
@@ -613,7 +620,7 @@ async function onChange(c, from, o) {
     if (!mod && o.k === 'edit' && (c.noEdit || age > EDIT_WINDOW + LATE)) return;
     if (!mod && o.k === 'del' && (c.noDel || age > DEL_WINDOW + LATE)) return;
     if (mod) { if (o.k === 'edit') m.editedBy = from; else m.delBy = from; }
-    if (o.k === 'edit' && !m.del && m.t !== 'poll' && m.t !== 'loc') {
+    if (o.k === 'edit' && !m.del && m.t !== 'poll' && m.t !== 'loc' && m.t !== 'inv') {
       const text = String(o.text || '').slice(0, 20000);
       if (text === m.text) return;
       m.hist = [...(m.hist || []), { text: m.text, at: m.edited || m.at, by: m.editedPrev || undefined }].slice(-HIST_MAX); // the versions before stay visible
@@ -759,7 +766,7 @@ function notify(notes) {
   const last = shown[shown.length - 1];
   const name = convName(last.c);
   const who = last.c.type === 'g' ? nameOf(last.m.from) + ': ' : '';
-  const body = pref('notifyText') ? who + (last.m.t === 'loc' ? '📍 ' + (last.m.loc?.name || t('loc_shared')) : last.m.t === 'poll' ? '📊 ' + (last.m.poll?.q || '') : last.m.t === 'file' ? (last.m.album?.length > 1 ? '📷 ' + t(last.m.album.every((f) => /^image\//.test(f.mime || '')) ? 'album_photos' : 'album_media', { n: last.m.album.length }) : last.m.file?.voice ? '🎤 ' + t('voice_msg') : '📎 ' + (last.m.file?.name || t('file'))) : last.m.text) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
+  const body = pref('notifyText') ? who + (last.m.t === 'loc' ? '📍 ' + (last.m.loc?.name || t('loc_shared')) : last.m.t === 'inv' ? '🔗 ' + (last.m.inv?.title || '') : last.m.t === 'poll' ? '📊 ' + (last.m.poll?.q || '') : last.m.t === 'file' ? (last.m.album?.length > 1 ? '📷 ' + t(last.m.album.every((f) => /^image\//.test(f.mime || '')) ? 'album_photos' : 'album_media', { n: last.m.album.length }) : last.m.file?.voice ? '🎤 ' + t('voice_msg') : '📎 ' + (last.m.file?.name || t('file'))) : last.m.text) : t(shown.length > 1 ? 'n_new_many' : 'n_new_one', { n: shown.length });
   try {
     const n = new Notification(pref('notifyText') ? name : 'SavChats', { body: body.slice(0, 180), tag: 'savchats-' + last.c.uid, icon: 'icons/icon-192.png', silent: true });
     n.onclick = () => { focus(); location.hash = '#/c/' + last.c.uid; n.close(); };

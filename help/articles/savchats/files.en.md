@@ -3,7 +3,7 @@ title: Photos, videos and files
 summary: Send photos, videos, audio, voice messages and files up to 100 MB, also from SavDrive and the other apps, and open the ones you get in the right app.
 category: files
 order: 10
-keywords: photos, pictures, images, several photos, album, photos together, video, audio, voice messages, voice, microphone, record, file, attachment, attach, send file, SavDrive, SavPhotos, Send in SavChats, 100 MB, space, SavConverter, SavCompresser, open in
+keywords: photos, pictures, images, several photos, album, photos together, video, audio, voice messages, voice, microphone, record, file, attachment, attach, send file, SavDrive, SavPhotos, SavOffice apps, link to take part, invite, shared document, work together, Send in SavChats, 100 MB, space, SavConverter, SavCompresser, open in
 ---
 
 Photos and files are encrypted end to end too: each with a key of its own, which travels only inside the message. The server keeps pieces it cannot read.
@@ -12,9 +12,16 @@ Photos and files are encrypted end to end too: each with a key of its own, which
 
 In a chat:
 
-- press [[icon:plus|Attach]] next to the box, then **Photos and videos**, **A file**, **From SavDrive** or **Photos and videos from SavPhotos** (your photos, starred ones and albums: choose as many as you like); or [[attach]] in the bar at the top;
+- press [[icon:plus|Attach]] next to the box, then **Photos and videos**, **A file**, **From SavDrive** **Photos and videos from SavPhotos** (your photos, starred ones and albums: choose as many as you like) or **From a SavOffice app**; or [[attach]] in the bar at the top;
 - **paste** a picture in the box ([[key:Mod+V]]);
 - **drag** one or more files onto the chat.
+
+## From a SavOffice app
+
+With [[icon:plus|Attach]] › **From a SavOffice app** you choose the app, then:
+
+- **A copy of the file**: choose in SavDrive one or more files of that app (a document, a spreadsheet, a diagram, a score, a PDF…). They go as any other file: what the others change in their copy stays theirs. Every app has it.
+- **Link to take part** (SavDocuments, SavSpreadsheets, SavPresentations and SavBooks): choose one of your documents, what they can do (**edit**, **comment** or **view**) and how long the link works (1, 7 or 30 days), then **Send the links**. Everyone in the chat gets **their own** link, which works once and only with their account: they press **Take part** and work on the same document. Who joined, and their access to change or take away, are in the sharing of the document.
 
 If you wrote something in the box and send a single file, the text goes with the file as its caption.
 
