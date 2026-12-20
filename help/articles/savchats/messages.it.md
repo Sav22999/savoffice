@@ -43,7 +43,7 @@ Lo **spoiler** arriva molto sfocato e si legge premendolo (premuto di nuovo, si 
 
 Premi [[icon:plus|Allega]] accanto al riquadro, poi [[icon:map-pin|Posizione]]. La prima volta il browser chiede il permesso. SavChats trova dove sei e lo mostra su una piccola mappa, con la città grande più vicina, le coordinate e la precisione. Se vuoi, dai un **Nome del luogo** (es. Casa), poi **Invia**; [[icon:locate-fixed|Cerca di nuovo]] riprova.
 
-Parte solo la posizione di quel momento, una volta: non segue i tuoi spostamenti. È cifrata end to end come ogni messaggio. La mappa è disegnata nell’app, senza servizi su internet. **Apri la mappa** apre OpenStreetMap in quel punto, e solo allora il sito riceve le coordinate. In [[menu:Impostazioni > Messaggi > Apri la mappa con]] puoi scegliere invece le mappe del dispositivo (Mappe di Apple su iPhone, iPad e Mac, l’app che hai scelto su Android, Google Maps nel browser altrove), Google Maps o Apple Maps. **Copia** copia le coordinate.
+Parte solo la posizione di quel momento, una volta: non segue i tuoi spostamenti. È cifrata end to end come ogni messaggio. La mappa è disegnata nell’app, senza servizi su internet; con [[menu:Impostazioni > Messaggi > Mappe più dettagliate con OpenStreetMap]] mostra invece le strade e i luoghi di OpenStreetMap, e il browser chiede quella zona ai suoi server. **Apri la mappa** apre OpenStreetMap in quel punto, e solo allora il sito riceve le coordinate. In [[menu:Impostazioni > Messaggi > Apri la mappa con]] puoi scegliere invece le mappe del dispositivo (Mappe di Apple su iPhone, iPad e Mac, l’app che hai scelto su Android, Google Maps nel browser altrove), Google Maps o Apple Maps. **Copia** copia le coordinate.
 
 ## Le spunte
 

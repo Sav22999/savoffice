@@ -112,6 +112,7 @@ export async function settingsScreen(root, want = '') {
         sw('bigEmoji', t('big_emoji'), t('big_emoji_t')),
         sw('linkify', t('linkify'), t('linkify_t')),
         sw('linkPreview', t('link_preview'), t('link_preview_t')),
+        sw('osmMaps', t('osm_maps'), t('osm_maps_t')),
         pick('maps', t('maps'), t('maps_t'), [['osm', 'OpenStreetMap'], ['device', t('maps_device')], ['google', 'Google Maps'], ['apple', 'Apple Maps']]),
         row(t('reset_look'), t('reset_look_t'), small(t('reset'), { icon: 'rotate-ccw', onclick: async () => { const keys = ['tickSent', 'tickDelivered', 'tickRead', 'showTime', 'clock', 'seconds', 'showDate', 'dateSep', 'names', 'avatars', 'emoji', 'bigEmoji', 'linkPreview', 'bubble', 'theirs', 'shape', 'size', 'density', 'wall', 'linkify']; await setPrefs(Object.fromEntries(keys.map((k) => [k, DEFAULTS[k]]))); saved(); go('#/settings/messages'); } })))));
   };

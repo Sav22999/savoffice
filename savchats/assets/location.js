@@ -85,8 +85,26 @@ async function nearTown(l) {
 const nearText = (n) => (n.km < 2 ? t('loc_in', { town: n.town }) : t('loc_near', { km: Math.round(n.km).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB'), town: n.town }));
 
 const svg = (tag, attrs = {}) => { const n = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+// Settings › Messages › More detailed maps (off unless turned on): the pictures of the map of OpenStreetMap (ODbL) around
+// the point, as in SavPhotos; then the browser asks the servers of OpenStreetMap for them (they see that area)
+const OSM_TILES = 'https://tile.openstreetmap.org/';
+function osmMap(l) {
+  const z = 15, n = 2 ** z, [mx, my] = merc(l.lat, l.lon), px = (mx / 1000) * 256 * n, py = (my / 1000) * 256 * n;
+  const tx = Math.floor(px / 256), ty = Math.floor(py / 256), layer = h('div.ltiles', { 'aria-hidden': 'true' });
+  for (let dx = -2; dx <= 2; dx++) for (let dy = -1; dy <= 1; dy++) {
+    const y = ty + dy;
+    if (y < 0 || y >= n) continue;
+    const img = h('img', { src: `${OSM_TILES}${z}/${(((tx + dx) % n) + n) % n}/${y}.png`, alt: '', draggable: 'false', decoding: 'async', referrerpolicy: 'no-referrer',
+      style: `left:calc(50% + ${Math.round((tx + dx) * 256 - px)}px);top:calc(50% + ${Math.round(y * 256 - py)}px)` });
+    img.addEventListener('error', () => { img.style.visibility = 'hidden'; });
+    layer.append(img);
+  }
+  layer.append(h('small.lcredit', '© OpenStreetMap'));
+  return layer;
+}
 /** A small map around the point (about 200 km wide), the point in the middle (a pin drawn over it, in the page). */
 function miniMap(l) {
+  if (pref('osmMaps')) return osmMap(l);
   const [x, y] = merc(l.lat, l.lon), W = 5, H = 2.6;
   const box = [x - W / 2, y - H / 2, x + W / 2, y + H / 2];
   const s = svg('svg', { viewBox: `${box[0]} ${box[1]} ${W} ${H}`, class: 'lmap', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' });

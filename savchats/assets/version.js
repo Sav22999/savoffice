@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.15.0';
+export const VERSION = '1.16.0';
 
 export const CHANGES = [
+  {
+    v: '1.16.0', date: '2026-12-20', items: [
+      ['Settings › Messages › More detailed maps with OpenStreetMap (off at first, as in SavPhotos): the map of a position shows streets and places', 'Impostazioni › Messaggi › Mappe più dettagliate con OpenStreetMap (spento all’inizio, come in SavPhotos): la mappa di una posizione mostra strade e luoghi'],
+    ],
+  },
   {
     v: '1.15.0', date: '2026-12-20', items: [
       ['Settings › Messages › Open the map with: OpenStreetMap, the maps of the device (Apple Maps on Apple devices, the app chosen on Android), Google Maps or Apple Maps', 'Impostazioni › Messaggi › Apri la mappa con: OpenStreetMap, le mappe del dispositivo (Mappe di Apple sui dispositivi Apple, l’app scelta su Android), Google Maps o Apple Maps'],

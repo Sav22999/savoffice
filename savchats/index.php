@@ -13,7 +13,7 @@ require_once dirname(__DIR__) . '/include/maintenance-gate.php'; // SavOffice in
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 header('X-Frame-Options: SAMEORIGIN');
-header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.savaccount.eu; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.savaccount.eu https://savcomponents.com https://www.savcomponents.com; media-src 'self' blob:; font-src 'self' data: blob:; connect-src 'self' blob: data: https://www.savaccount.eu; worker-src 'self' blob:; object-src 'none'; frame-src 'self'; base-uri 'self'; form-action 'self' https://www.savaccount.eu; frame-ancestors 'self'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.savaccount.eu; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://www.savaccount.eu https://savcomponents.com https://www.savcomponents.com; media-src 'self' blob:; font-src 'self' data: blob:; connect-src 'self' blob: data: https://www.savaccount.eu; worker-src 'self' blob:; object-src 'none'; frame-src 'self'; base-uri 'self'; form-action 'self' https://www.savaccount.eu; frame-ancestors 'self'");
 $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f) ?: 1);
 ?><!doctype html>
 <html lang="en">

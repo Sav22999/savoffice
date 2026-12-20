@@ -773,6 +773,8 @@ const T = {
   loc_open: ['Open the map', 'Apri la mappa'],
   loc_open_t: ['Opens {app} at this place', 'Apre {app} in questo punto'],
   loc_open_dev: ['Opens the maps of this device at this place', 'Apre le mappe di questo dispositivo in questo punto'],
+  osm_maps: ['More detailed maps with OpenStreetMap', 'Mappe più dettagliate con OpenStreetMap'],
+  osm_maps_t: ['The map of a position shows the streets and places of OpenStreetMap instead of the simple map drawn by SavChats. Your browser then asks the servers of OpenStreetMap for that area, so they see your IP address and the area (not the messages).', 'La mappa di una posizione mostra le strade e i luoghi di OpenStreetMap al posto della mappa semplice disegnata da SavChats. Il browser chiede allora quella zona ai server di OpenStreetMap, che vedono il tuo indirizzo IP e la zona (non i messaggi).'],
   maps: ['Open the map with', 'Apri la mappa con'],
   maps_t: ['Where «Open the map» of a position goes. The maps of the device: Apple Maps on iPhone, iPad and Mac, the app you chose on Android, Google Maps in the browser elsewhere.', 'Dove porta «Apri la mappa» di una posizione. Le mappe del dispositivo: Mappe di Apple su iPhone, iPad e Mac, l’app che hai scelto su Android, Google Maps nel browser altrove.'],
   maps_device: ['The maps of the device', 'Le mappe del dispositivo'],
