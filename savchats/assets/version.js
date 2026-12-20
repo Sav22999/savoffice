@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.13.0';
+export const VERSION = '1.14.0';
 
 export const CHANGES = [
+  {
+    v: '1.14.0', date: '2026-12-20', items: [
+      ['Link previews: a card under a message with the title, the description and the picture of its first link, made while you write (× to send without) and sent encrypted with it: who gets it does not open the site; Settings › Messages › Link previews', 'Anteprima dei link: una scheda sotto il messaggio con titolo, descrizione e immagine del primo link, preparata mentre scrivi (× per inviarlo senza) e inviata cifrata con il messaggio: chi lo riceve non apre il sito; Impostazioni › Messaggi › Anteprima dei link'],
+    ],
+  },
   {
     v: '1.13.0', date: '2026-12-20', items: [
       ['Settings › Messages › Always show the date: each message shows its day next to its time, today’s too (off at first)', 'Impostazioni › Messaggi › Mostra sempre la data: ogni messaggio mostra il giorno accanto all’ora, anche quelli di oggi (spento all’inizio)'],

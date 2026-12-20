@@ -54,7 +54,7 @@ const ttlOf = (c) => (c.timer ? c.timer * 1000 : 0);
 export async function sendMsg(c, body) {
   awake();
   const at = now(), mid = newId();
-  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, poll: body.poll || undefined, loc: body.loc || undefined, spoiler: body.spoiler ? 1 : undefined, inv: body.inv || undefined, invUrls: body.invUrls || undefined, card: body.card || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
+  const m = { mid, me: true, at, t: body.t || 'text', text: body.text || '', reply: body.reply || null, file: body.file || null, album: body.album || undefined, poll: body.poll || undefined, loc: body.loc || undefined, spoiler: body.spoiler ? 1 : undefined, inv: body.inv || undefined, invUrls: body.invUrls || undefined, card: body.card || undefined, lp: body.lp || undefined, st: 'sending', to: others(c), dl: {}, rd: {}, re: {} };
   if (c.timer) m.exp = at + ttlOf(c);
   m.uid = await uidOf(mid);
   m.rev = 0;
@@ -66,7 +66,7 @@ export async function sendMsg(c, body) {
 }
 /** Sends (again) a message of this account. */
 export async function deliver(c, m) {
-  const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || (m.poll ? '📊 ' + m.poll.q : m.loc ? locFallback(m.loc) : undefined), reply: m.reply || undefined, file: m.file || undefined, album: m.album?.length ? m.album : undefined, poll: m.poll ? { q: m.poll.q, opts: m.poll.opts, multi: m.poll.multi } : undefined, loc: m.loc || undefined, card: m.card || undefined, spoiler: m.spoiler || undefined, ttl: c.timer || undefined, nick: nick() };
+  const payload = { k: 'msg', mid: m.mid, at: m.at, g: c.type === 'g' ? c.gid : undefined, t: m.t, text: m.text || (m.poll ? '📊 ' + m.poll.q : m.loc ? locFallback(m.loc) : undefined), reply: m.reply || undefined, file: m.file || undefined, album: m.album?.length ? m.album : undefined, poll: m.poll ? { q: m.poll.q, opts: m.poll.opts, multi: m.poll.multi } : undefined, loc: m.loc || undefined, card: m.card || undefined, lp: m.lp || undefined, spoiler: m.spoiler || undefined, ttl: c.timer || undefined, nick: nick() };
   try {
     // a link to take part (suite.js): each person gets their own, and only it (the words are for an older SavChats)
     const each = m.t === 'inv' ? (id, o) => ({ ...o, inv: { app: m.inv.app, title: m.inv.title, role: m.inv.role, url: m.invUrls?.[id] }, text: `🔗 ${m.inv.title}: ${m.invUrls?.[id] ? location.origin + m.invUrls[id] : ''}` }) : undefined;
@@ -624,6 +624,7 @@ async function onMsg(c, e, o, ctx) {
     const k = cleanCard(o.card);
     if (k) { m.t = 'card'; m.card = k; m.text = ''; }
   }
+  if (o.lp && m.t === 'text' && m.text) { const { cleanPreview } = await import('./links.js'); const p = cleanPreview(o.lp, m.text); if (p) m.lp = p; } // the preview of its first link
   if (o.t === 'poll') { const p = cleanPoll(o.poll); if (p) { m.t = 'poll'; m.poll = p; m.votes = {}; m.text = ''; } } // a poll (its text is for an older SavChats: the question)
   if (o.spoiler && (m.file || m.album)) m.spoiler = 1; // pictures and videos hidden until pressed
   if (o.ttl) m.exp = m.rx + Math.min(31536000, +o.ttl) * 1000;

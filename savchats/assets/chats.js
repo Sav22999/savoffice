@@ -21,6 +21,7 @@ import { locDialog, locName, locView } from './location.js';
 import { inviteView } from './suite.js';
 import { cardView, cardText, cardDialog } from './cards.js';
 import { emojiPicker, closePicker } from './emoji.js';
+import { firstLink, makePreview, previewView, cleanPreview } from './links.js';
 import { draw as drawFormat, hasMarks, MARKS } from './format.js';
 import { canRecordVideo, isVidMsg, MAX_VIDEO_MSG, openCamera, recordVideo, ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, kindOf, KINDS, splitKind, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
@@ -799,7 +800,9 @@ async function convView(pane, c, o = {}) {
     const re = Object.entries(m.re || {});
     const reBox = re.length ? h('div.breact', Object.entries(re.reduce((a, [id, e]) => { (a[e] = a[e] || []).push(id); return a; }, {})).map(([e, ids]) => h('button.rchip', { type: 'button', class: ids.includes(S.me.id) ? 'on' : '', title: ids.map(nameOf).join(', '), onclick: () => react(c, m, ids.includes(S.me.id) ? '' : e).catch(fail) }, e, ids.length > 1 ? h('small', String(ids.length)) : null))) : null;
     const tools = m.del ? null : h('div.btools', iconBtn('heart-plus', t('react'), (bt) => reactPop(bt.button || bt, c, m), { place: 'top' }), iconBtn('reply', t('reply'), () => startReply(m), { place: 'top' }), iconBtn('ellipsis', t('more'), (bt, e) => { const r = (bt.button || bt).getBoundingClientRect(); menuAt(r.left, r.bottom, msgMenu(c, m)); }, { place: 'top' }));
-    el.append(...[av, h('div.bcol', b, reBox), tools].filter(Boolean)); // (append writes a null as the text "null")
+    // the preview of its first link (links.js): a card of its own under the bubble, while the link is still in the text
+    const lpBox = !m.del && m.lp && pref('linkPreview') && cleanPreview(m.lp, m.text) ? previewView(m.lp) : null;
+    el.append(...[av, h('div.bcol', ...[b, reBox, lpBox].filter(Boolean)), tools].filter(Boolean)); // (append writes a null as the text "null")
     el.addEventListener('contextmenu', (e) => { if (e.target.closest('a')) return; e.preventDefault(); if (!m.del) ctxAt(e.clientX, e.clientY, msgMenu(c, m)); });
     el.soMenu = () => (m.del ? [] : msgMenu(c, m)); // «For the selection» in the search of actions (⌘J), once clicked
     el.addEventListener('dblclick', (e) => { if (!m.del && !e.target.closest('a,button,img,video,audio')) startReply(m); });
@@ -1113,8 +1116,21 @@ async function convView(pane, c, o = {}) {
     setTimeout(() => { try { field()?.setSelectionRange(at, at); } catch { /* not a text field */ } }, 0);
   }, { stay: true }));
   const vrow = h('div.vrow', attachBtn, emoBtn, ta, sendBtn, micBtn);
+  // the preview of the first link written (links.js): made a moment after the typing stops, shown above the box with
+  // its × (the link then goes without one); it goes with the message
+  const lpBar = h('div.lpbar', { hidden: true });
+  let lpUrl = '', lpData = null, lpT = 0;
+  const lpGone = new Set();
+  const lpDraw = () => { lpBar.hidden = !lpData; put(lpBar, lpData ? previewView(lpData, () => { lpGone.add(lpUrl); lpData = null; lpDraw(); ta.focus(); }) : null); };
+  const lpCheck = () => {
+    const u = !editing && pref('linkPreview') ? firstLink(ta.value) : '';
+    if (!u || lpGone.has(u)) { lpUrl = u; if (lpData) { lpData = null; lpDraw(); } return; }
+    if (u === lpUrl) return;
+    lpUrl = u; lpData = null; lpDraw();
+    makePreview(u).then((p) => { if (lpUrl === u && p) { lpData = p; lpDraw(); } });
+  };
   const recRow = h('div.vrow.vrec', { hidden: true, role: 'group', 'aria-label': t('voice_msg') });
-  put(composer, replyBar, fmtBar, vrow, recRow);
+  put(composer, replyBar, fmtBar, lpBar, vrow, recRow);
   const swap = () => { if (!micBtn) return; const words = !!String(ta.value || '').trim() || !!editing; sendBtn.hidden = !words; micBtn.hidden = words; };
   swap();
   if (c.draft) { customElements.whenDefined('sav-textarea').then(() => { ta.value = c.draft; swap(); }); }
@@ -1138,7 +1154,9 @@ async function convView(pane, c, o = {}) {
     ta.value = '';
     swap();
     if (c.draft) { c.draft = ''; putConv(c); }
-    try { await sendMsg(c, { text, reply }); } catch (e) { fail(e); }
+    const lp = lpData && pref('linkPreview') ? cleanPreview(lpData, text) || undefined : undefined;
+    lpUrl = ''; lpData = null; lpGone.clear(); lpDraw();
+    try { await sendMsg(c, { text, reply, lp }); } catch (e) { fail(e); }
   };
   sendBtn.addEventListener('click', send);
   ta.addEventListener('keydown', (e) => {
@@ -1154,6 +1172,7 @@ async function convView(pane, c, o = {}) {
   let draftT = 0;
   ta.addEventListener('input', () => {
     swap();
+    clearTimeout(lpT); lpT = setTimeout(lpCheck, 700);
     typing(c, !!ta.value);
     clearTimeout(draftT);
     draftT = setTimeout(() => { if (!editing && (c.draft || '') !== ta.value && c.rev) { c.draft = ta.value.slice(0, 4000); putConv(c); } }, 1500);

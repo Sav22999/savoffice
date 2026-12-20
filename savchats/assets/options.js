@@ -111,7 +111,8 @@ export async function settingsScreen(root, want = '') {
         pick('emoji', t('emoji_font'), t('emoji_font_t'), [['twemoji', 'Twemoji'], ['savemojis', 'SavEmojis Color'], ['noto', 'Noto Color Emoji'], ['system', t('emoji_system')]]),
         sw('bigEmoji', t('big_emoji'), t('big_emoji_t')),
         sw('linkify', t('linkify'), t('linkify_t')),
-        row(t('reset_look'), t('reset_look_t'), small(t('reset'), { icon: 'rotate-ccw', onclick: async () => { const keys = ['tickSent', 'tickDelivered', 'tickRead', 'showTime', 'clock', 'seconds', 'showDate', 'dateSep', 'names', 'avatars', 'emoji', 'bigEmoji', 'bubble', 'theirs', 'shape', 'size', 'density', 'wall', 'linkify']; await setPrefs(Object.fromEntries(keys.map((k) => [k, DEFAULTS[k]]))); saved(); go('#/settings/messages'); } })))));
+        sw('linkPreview', t('link_preview'), t('link_preview_t')),
+        row(t('reset_look'), t('reset_look_t'), small(t('reset'), { icon: 'rotate-ccw', onclick: async () => { const keys = ['tickSent', 'tickDelivered', 'tickRead', 'showTime', 'clock', 'seconds', 'showDate', 'dateSep', 'names', 'avatars', 'emoji', 'bigEmoji', 'linkPreview', 'bubble', 'theirs', 'shape', 'size', 'density', 'wall', 'linkify']; await setPrefs(Object.fromEntries(keys.map((k) => [k, DEFAULTS[k]]))); saved(); go('#/settings/messages'); } })))));
   };
 
   // ---------------------------------------------------------------- chats: writing, files, the list

@@ -697,6 +697,16 @@ switch ($r) {
         if ($done) q('UPDATE ' . t('ch_files') . ' SET done = 1, bytes = ? WHERE id = ?', [(int)$have['b'], $f['id']]);
         send_json(['ok' => true, 'done' => $done, 'space' => space_of($u['id'])]);
 
+    case 'ch.link':
+        // {url}: the preview of a link, for a message being written (lib/links.php); nothing is kept
+        $u = member(writer());
+        if (too_many_attempts('link', 60, 10)) fail('rate_limited', 429);
+        record_attempt('link');
+        require_once __DIR__ . '/../lib/links.php';
+        $url = (string)(body()['url'] ?? '');
+        if ($url === '' || strlen($url) > 2000) fail('bad_request', 400);
+        send_json(link_preview($url));
+
     case 'ch.file':
         // ?uid=…&n=…: piece n of a file, for who sent it or got it (encrypted: opened in the browser). They never change
         $u = member(reader());
