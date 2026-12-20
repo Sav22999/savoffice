@@ -596,11 +596,18 @@ html[data-emoji="noto"] { --sav-font: "SavChats Noto Emoji", Inter, system-ui, -
 .lp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .45rem; border-radius: 12px; color: var(--sav-color-text); text-decoration: none;
   background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); box-shadow: 0 1px 2px rgb(0 0 0 / .08); max-width: min(24rem, 100%); box-sizing: border-box; }
 .bcol > a.lp { margin-top: .3rem; }
+/* under a message: one column, the picture of the page large on top (cut at most a little), the words under it */
+a.lp.lpcard { grid-template-columns: minmax(0, 1fr); padding: 0; overflow: hidden; width: min(22rem, 100%); }
+a.lp.lpcard .lpbody { padding: .55rem .7rem .6rem; }
+.lpbig { display: block; width: 100%; aspect-ratio: 1.91 / 1; object-fit: cover; background: var(--sav-color-surface-2); border-bottom: 1px solid var(--sav-color-border); }
+.lpfav { width: 16px; height: 16px; flex: none; border-radius: 3px; object-fit: contain; font-size: 14px; }
+img.lpfav { background: #fff; padding: 1px; box-sizing: border-box; border-radius: 4px; } /* a dark icon stays visible in the dark theme */
+.lpsite { display: flex; align-items: center; gap: .35rem; } .lpsite > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.lp:hover { border-color: var(--sav-color-border-strong, var(--sav-color-text-muted)); } a.lp:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: 2px; }
 .lp:not(:has(.lpimg)) { grid-template-columns: minmax(0, 1fr) auto; }
 .lpimg { width: 4.2rem; height: 4.2rem; object-fit: cover; border-radius: 8px; display: block; background: rgb(0 0 0 / .08); }
 .lpbody { display: grid; gap: .1rem; min-width: 0; line-height: 1.3; }
-.lpsite { font-size: .72rem; color: var(--sav-color-text-muted); text-transform: lowercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lpsite { font-size: .72rem; color: var(--sav-color-text-muted); min-width: 0; }
 .lptitle { font-size: .88rem; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lpdesc { font-size: .8rem; color: var(--sav-color-text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lpbar { padding: .35rem clamp(.6rem, 3vw, 2.2rem) 0; } .lpbar .lp { max-width: none; background: var(--sav-color-surface-2); box-shadow: none; }
