@@ -199,6 +199,6 @@ export const confirm = (title, text, label, danger = true) => new Promise((res) 
 export const ask = (title, label, value = '', okLabel = t('save')) => new Promise((res) => { let out = null; const i = h('sav-input', { label, value, maxlength: 160, autofocus: true }); dialog({ title, width: '26rem', body: i, actions: [{ label: t('cancel') }, { label: okLabel, primary: true, run: () => { const v = i.value.trim(); if (!v) return false; out = v; } }], onclose: () => res(out) }); });
 
 export const hue = (n) => [...(n || '')].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 360, 7);
-export const face = (name, hh, size = 32) => h('sav-avatar', { label: name, title: name, style: `--size:${size}px;--sav-avatar-size:${size}px;background:hsl(${hh ?? hue(name)} 48% 38%);color:#fff;border-radius:50%` });
+export const face = (name, hh, size = 32, image = null) => h('sav-avatar', { label: name, title: name, image: image || null, style: `--size:${size}px;--sav-avatar-size:${size}px;background:hsl(${hh ?? hue(name)} 48% 38%);color:#fff;border-radius:50%` });
 export const copyText = async (s, msg) => { try { await navigator.clipboard.writeText(s); toast(msg || t('copied'), 'success'); } catch { dialog({ title: t('copy'), body: h('sav-input', { value: s, readonly: true }) }); } };
 export const empty = (ic, heading, text, ...kids) => h('sav-empty-state', { icon: ic, heading, text: text || '' }, ...kids);

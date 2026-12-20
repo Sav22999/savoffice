@@ -53,9 +53,14 @@ Nel menu laterale, **Contatti** elenca tutte le persone che hai aggiunto, con i 
 - **Nome per te** lo cambi quando vuoi; **Il suo nome** è quello che ha scelto e condivide con te (**Non condiviso** se non lo fa); **Stato**: online, occupato, offline o non disponibile, se lo mostrate tutti e due;
 - i tre puntini: la [[icon:circle-help|i]] accanto al livello spiega cosa vuol dire ognuno e come salire, fino a **Verificato di persona** con **Verifica**;
 - **Impronta della chiave**: deve essere uguale a quella che vede come sua;
-- **SavContacts**: **Salva in SavContacts** mette il nome e l’ID nella tua rubrica, oppure **Apri in SavContacts** se c’è già. La rubrica non è nel Vault: lì nome e ID non sono cifrati;
+- **SavContacts**: collega la persona alla tua rubrica. **Salva in SavContacts** crea un contatto nuovo con il nome e l’ID; **Collega un contatto** aggiunge l’ID a un contatto che hai già (cerca e scegli: il resto del contatto non cambia). Da collegata compaiono **Apri in SavContacts** e **Scollega**, che toglie l’ID dal contatto. La rubrica non è nel Vault: lì nome e ID non sono cifrati;
 - **Blocca**: i suoi messaggi non ti arrivano più, finché non premi **Sblocca**;
 - **Sposta nel cestino**: il contatto va nel **Cestino**, con **Annulla**; ripristinato, torna com’era. Eliminato per sempre (dopo 30 giorni, o con **Elimina per sempre**), le chat con questa persona restano, e se ti scrive di nuovo appare come non verificata.
+
+
+## Nomi e foto da SavContacts
+
+Quando l’ID SavChats di una persona è in un tuo contatto di SavContacts (con **Collega un contatto**, **Salva in SavContacts** o scritto nel campo **SavChats** di SavContacts), in SavChats quella persona compare con il nome e la foto del contatto: nell’elenco delle chat, in alto nella chat, nei gruppi e tra i contatti. Il **Nome per te** viene comunque prima. In SavContacts, **Scrivi in SavChats** apre direttamente la chat. Lo spegni in [[menu:Impostazioni > Messaggi]] › **Nomi e foto di SavContacts**. Lo stesso collegamento c’è anche in **Dettagli** di una chat a due.
 
 ## Qualcuno che non conosci
 

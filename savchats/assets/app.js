@@ -29,7 +29,7 @@ let leave = null, turn = 0, asked = false;
 const shut = () => S.config?.mastersOnly !== false && !S.user?.master; // kept to the master admins, and this account is not one
 
 // the Vault opened: the archive read again and opened, and the messages start to arrive
-onOpen(async () => { await loadAll(); applyTheme(); startSync(); if (S.pending) setTimeout(shareFiles, 50); });
+onOpen(async () => { await loadAll(); applyTheme(); startSync(); import('./contacts.js').then((m) => { m.loadBook(true); setInterval(() => m.loadBook(), 300000); addEventListener('focus', () => m.loadBook()); }).catch(() => {}); if (S.pending) setTimeout(shareFiles, 50); });
 
 /** Files given by another app: to which chat? */
 async function shareFiles() {

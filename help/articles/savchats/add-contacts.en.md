@@ -53,9 +53,14 @@ In the side menu, **Contacts** lists everyone you added, with the three dots of 
 - **Name for you** can be changed whenever you like; **Their name** is the one they chose and share with you (**Not shared** if they do not); **Status**: online, busy, offline or not available, if you both show it;
 - the three dots: the [[icon:circle-help|i]] beside the level explains what each one means and how to go up, to **Verified in person** with **Verify**;
 - **Fingerprint of the key**: it must be the same as what they see as their own;
-- **SavContacts**: **Save in SavContacts** puts the name and the ID in your address book, or **Open in SavContacts** if it is already there. The address book is not in the Vault: there the name and the ID are not encrypted;
+- **SavContacts**: links the person to your address book. **Save in SavContacts** makes a new contact with the name and the ID; **Link a contact** adds the ID to a contact you already have (search and choose: the rest of the contact stays as it is). Once linked, **Open in SavContacts** and **Unlink** show, and **Unlink** takes the ID away from the contact. The address book is not in the Vault: there the name and the ID are not encrypted;
 - **Block**: their messages no longer reach you, until you press **Unblock**;
 - **Move to the trash**: the contact goes to the **Trash**, with **Undo**; restored, it comes back as it was. Deleted for good (after 30 days, or with **Delete forever**), the chats with them stay, and if they write again they show as not verified.
+
+
+## Names and pictures from SavContacts
+
+When the SavChats ID of somebody is in one of your contacts of SavContacts (with **Link a contact**, **Save in SavContacts** or written in the **SavChats** field of SavContacts), in SavChats that person shows with the name and picture of the contact: in the list of chats, at the top of the chat, in groups and among the contacts. Your **Name for you** still comes first. In SavContacts, **Write in SavChats** opens the chat straight away. Turn it off in [[menu:Settings > Messages]] › **Names and pictures of SavContacts**. The same link is also in the **Details** of a chat between two.
 
 ## Somebody you do not know
 

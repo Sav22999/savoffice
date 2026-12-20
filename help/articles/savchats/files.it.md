@@ -12,7 +12,7 @@ Anche le foto e i file sono cifrati end to end: ognuno con una sua chiave, che v
 
 In una chat:
 
-- premi [[icon:plus|Allega]] accanto al riquadro, poi **Foto e video**, **Un file**, **Da SavDrive** **Foto e video da SavPhotos** (le tue foto, i preferiti e gli album: scegline quante vuoi) o **Da un’app di SavOffice**; oppure [[attach]] nella barra in alto;
+- premi [[icon:plus|Allega]] accanto al riquadro, poi **Foto e video**, **Un file**, **Da SavDrive** **Foto e video da SavPhotos** (le tue foto, i preferiti e gli album: scegline quante vuoi) o **Da un’app di SavOffice**; **Contatto** manda subito un contatto di SavContacts come scheda; oppure [[attach]] nella barra in alto;
 - **incolla** un’immagine nel riquadro ([[key:Mod+V]]);
 - **trascina** uno o più file sulla chat.
 

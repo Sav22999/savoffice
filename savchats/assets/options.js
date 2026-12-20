@@ -107,6 +107,7 @@ export async function settingsScreen(root, want = '') {
         h('div.osub', t('in_groups')),
         sw('names', t('show_names'), t('show_names_t')),
         sw('avatars', t('show_avatars'), t('show_avatars_t')),
+        sw('useContacts', t('use_contacts'), t('use_contacts_t')),
         h('div.osub', t('content')),
         pick('emoji', t('emoji_font'), t('emoji_font_t'), [['twemoji', 'Twemoji'], ['savemojis', 'SavEmojis Color'], ['noto', 'Noto Color Emoji'], ['system', t('emoji_system')]]),
         sw('bigEmoji', t('big_emoji'), t('big_emoji_t')),

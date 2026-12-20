@@ -138,7 +138,7 @@ addEventListener('pagehide', () => { flush().catch(() => {}); });
 
 export const DEFAULTS = {
   theme: 'auto', lock: 30, nick: '', shareName: true, sharePresence: true, presence: 'auto', vmsgAudio: true,
-  tickSent: true, tickDelivered: true, tickRead: true, showTime: true, clock: 'auto', seconds: false, showDate: false, linkPreview: true, maps: 'osm', osmMaps: false,
+  tickSent: true, tickDelivered: true, tickRead: true, showTime: true, clock: 'auto', seconds: false, showDate: false, linkPreview: true, useContacts: true, maps: 'osm', osmMaps: false,
   dateSep: true, names: true, avatars: true, bigEmoji: true, emoji: 'twemoji', bubble: '', theirs: '', shape: 'round', size: 'md', density: 'cozy', wall: 'none',
   enter: true, preview: true, photo: 'standard', linkify: true,
   sendDelivered: true, sendRead: true, sendTyping: true, showTyping: true,
@@ -171,7 +171,11 @@ export const contact = (id) => S.contacts.get(id) || null;
 /** The name of an ID as this account sees it: the name given, the name they share, or the ID. */
 /** The words of a message without their format marks, spoilers covered (format.js): for previews, notifications, quotes. */
 export const hideSpoilers = plain;
-export const nameOf = (id) => { if (id === S.me?.id) return t('you'); const c = contact(id); return c?.alias || c?.nick || groupNick(id) || fmtId(id); };
+/** The contact of SavContacts that has this SavChats ID (contacts.js loadBook), when its names and pictures are used. */
+export const bookOf = (id) => (pref('useContacts') ? S.book?.get(id) || null : null);
+export const nameOf = (id) => { if (id === S.me?.id) return t('you'); const c = contact(id); return c?.alias || bookOf(id)?.name || c?.nick || groupNick(id) || fmtId(id); };
+/** The picture of somebody: the one of SavContacts, if any. */
+export const photoOf = (id) => bookOf(id)?.photo || null;
 /** The name somebody who is not a contact shares in a group of this account (the first group that knows one). */
 export function groupNick(id) {
   for (const c of S.convs.values()) if (c.type === 'g' && c.nicks?.[id]) return c.nicks[id];

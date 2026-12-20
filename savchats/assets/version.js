@@ -1,7 +1,15 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.17.0';
+export const VERSION = '1.18.0';
 
 export const CHANGES = [
+  {
+    v: '1.18.0', date: '2026-12-20', items: [
+      ['SavContacts: link somebody of SavChats to a contact you already have (or save a new one), and they show with its name and picture; Unlink takes it away. A setting turns it off', 'SavContacts: collega qualcuno di SavChats a un contatto che hai già (o salvane uno nuovo) e compare con il suo nome e la sua foto; Scollega lo toglie. Un’impostazione lo spegne'],
+      ['«Write in SavChats» of SavContacts opens the chat straight away when the person is already among your contacts', '«Scrivi in SavChats» di SavContacts apre subito la chat se la persona è già tra i tuoi contatti'],
+      ['Contact in the + menu: a contact of SavContacts as a card in one step', 'Contatto nel menu +: un contatto di SavContacts come scheda in un passo'],
+      ['When another app of SavOffice does not answer, the message says why; the invitations list no longer shows «null»', 'Quando un’altra app di SavOffice non risponde, il messaggio dice perché; l’elenco degli inviti non mostra più «null»'],
+    ],
+  },
   {
     v: '1.17.0', date: '2026-12-20', items: [
       ['Photos and files: the video messages in a section of their own (round, with their length), and the links written in the chat, with the title and the icon of the site when there is a preview', 'Foto e file: i messaggi video in una sezione a parte (rotondi, con la durata) e i link scritti nella chat, con il titolo e l’icona del sito quando c’è l’anteprima'],

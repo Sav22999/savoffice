@@ -11,7 +11,7 @@
 import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuAt, mobile, put, select, sharedLongPress, toast, face, hue, copyText } from './ui.js';
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
-import { hideSpoilers, setPrefs, contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
+import { hideSpoilers, photoOf, setPrefs, contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
 import { markPlayed, markSpoiler, activity, actOf, canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
@@ -172,7 +172,7 @@ export function ticks(m, c) {
   return h('span.tk.' + s, { title: t('st_' + s), role: 'img', 'aria-label': t('st_' + s), html: tickSvg(s) });
 }
 /** The picture of one person: yours shows the initials and colour of your account, as the avatar at the top (nameOf says "You"). */
-export const personFace = (id, sz) => (id === S.me?.id && S.user?.name ? face(S.user.name, null, sz) : face(nameOf(id), hue(id), sz));
+export const personFace = (id, sz) => (id === S.me?.id && S.user?.name ? face(S.user.name, null, sz) : face(nameOf(id), hue(id), sz, photoOf(id)));
 /** The picture of a person or of a group. */
 export function avatar(c, sz = 40) {
   if (c.type === 'g') return h('span.gav', { style: `--h:${hue(c.gid)};width:${sz}px;height:${sz}px` }, icon('users'));
@@ -337,7 +337,7 @@ function trashList() {
   const left = (x) => { const d = Math.max(1, Math.ceil((x.trashed + TRASH_DAYS * 86400000 - Date.now()) / 86400000)); return d === 1 ? t('trash_left_1') : t('trash_left', { n: d }); };
   const row = (pic, name, sub, x, ask, menu) => { const r = h('a.crow.binrow', { href: '#/trash', role: 'listitem', onclick: (e) => { e.preventDefault(); ask(); } }, pic, h('div.cmid', h('div.ctop', h('b.cname', name), h('span.spacer'), h('time', left(x))), h('div.cbot', h('span.prev', sub)))); r.soMenu = menu; return r; };
   const chatRows = cs.map((c) => row(avatar(c, 46), convName(c), c.type === 'g' ? t('group_n', { n: (c.members || []).length }) : fmtId(c.peer), c, () => askRestore(c), () => binMenu(c)));
-  const contactRows = ks.map((k) => row(face(nameOf(k.id), hue(k.id), 46), nameOf(k.id), fmtId(k.id), k, () => askRestoreContact(k), () => binContactMenu(k)));
+  const contactRows = ks.map((k) => row(face(nameOf(k.id), hue(k.id), 46, photoOf(k.id)), nameOf(k.id), fmtId(k.id), k, () => askRestoreContact(k), () => binContactMenu(k)));
   const group = (title, rows) => (rows.length ? [cs.length && ks.length ? h('h2.binsub', title) : null, h('div.clist.hlist', { role: 'list', 'aria-label': title }, rows)] : null);
   return [top, h('p.muted.tnote', t('trash_t'), ' ', t('trash_back_note')), group(t('nav_chats'), chatRows), group(t('nav_contacts'), contactRows)];
 }
@@ -676,7 +676,7 @@ async function convView(pane, c, o = {}) {
     if (was && sig === typeSig && typeBox.firstChild) return;
     typeSig = sig;
     put(typeBox, h('div.msg.them.first.last.typingb', { title: said },
-      group && pref('avatars') ? face(nameOf(id), hue(id), 30) : null,
+      group && pref('avatars') ? face(nameOf(id), hue(id), 30, photoOf(id)) : null,
       h('div.bcol', h('div.bub.dots', { role: 'img', 'aria-label': said },
         group && pref('names') ? h('div.bname', { style: `--h:${hue(id)}` }, who.length > 1 ? who.map(nameOf).join(', ') : nameOf(id)) : null,
         h('span.tdots', rec ? icon(ACT_ICON[rec] || 'mic', { class: 'tmic' }) : null, h('i'), h('i'), h('i'))))));
@@ -778,7 +778,7 @@ async function convView(pane, c, o = {}) {
     // a spoiler of somebody else opened: «Spoiler opened» goes to who sent it (before the spoiler handles the press)
     if (!mine && !m.del) el.addEventListener('click', (e) => { if (e.target.closest?.('.spoiler:not(.shown), .spoilcover')) markSpoiler(c, m).catch(() => {}); }, true);
     const showName = c.type === 'g' && !mine && o.first && pref('names');
-    const av = c.type === 'g' && !mine && pref('avatars') ? (o.last ? face(nameOf(m.from), hue(m.from), 30) : h('span.avsp')) : null;
+    const av = c.type === 'g' && !mine && pref('avatars') ? (o.last ? face(nameOf(m.from), hue(m.from), 30, photoOf(m.from)) : h('span.avsp')) : null;
     const b = h('div.bub');
     if (showName) b.append(h('div.bname', { style: `--h:${hue(m.from)}` }, nameOf(m.from)));
     if (m.del) b.append(h('div.btext.deleted', icon('ban'), ' ', m.delBy && m.delBy !== m.from ? (m.delBy === S.me.id ? t('msg_deleted_by_me') : t('msg_deleted_by', { who: nameOf(m.delBy) })) : t(mine ? 'msg_deleted_me' : 'msg_deleted')));
@@ -1011,9 +1011,15 @@ async function convView(pane, c, o = {}) {
     ['images', t('from_photos'), () => fromPhotos()], // photos and videos of SavPhotos, several together (an album)
     ['layout-grid', t('suite_menu'), () => fromSuite()], // a copy of a file of another app, or a link to take part in it
     canRecordVideo() ? ['video', t('vmsg_menu'), () => videoMsgDialog()] : null, // a video message, from the front camera
+    ['user-round', t('card_contact'), () => { if (!c.left) contactCard(); }], // a contact of SavContacts, as a card
     ['map-pin', t('loc_menu'), () => { if (!c.left) locDialog(c); }], // the position of now
     ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }], // a poll: in groups and between two people
   ].filter(Boolean), { placement: 'top-start' });
+  // a contact of SavContacts sent as a card (cards.js); «Choose in SavDrive»: its .vcf / .savcon files instead
+  const contactCard = () => cardDialog('contact', {
+    send: async (card) => { await sendMsg(c, { t: 'card', card, text: cardText(card) }); },
+    drive: async () => { const files = await window.SavOffice?.pickDrive?.({ multiple: true, ext: ['vcf', 'savcon'], title: t('suite_drive_title', { app: 'SavContacts' }) }); if (files?.length) await sendFiles(files); },
+  });
   // ---------------------------------------------------------------- the format of the words
   // words selected in the box: a bar over it (bold, italic, underline, overline, strikethrough, spoiler, code, quote, link),
   // and the same with the keys; pressed again on words already marked, the mark goes
@@ -1566,6 +1572,8 @@ function panelBody(c, tab, ctx, redraw) {
         rule('noEdit', t('rule_edit'), t('rule_edit_t')),
         c.type === 'g' ? rule('rcpt', t('rule_rcpt'), t('rule_rcpt_t')) : null,
         c.type === 'g' ? rule('typ', t('rule_typ'), t('rule_typ_t')) : null)),
+      // the person in SavContacts: linked (open, unlink) or not (save, link a contact) — contacts.js
+      c.type === 'd' && k ? (() => { const box = h('div.ocard.pcard'); import('./contacts.js').then((x) => put(box, h('div.orows', x.contactsRow(k, row)))).catch(() => box.remove()); return box; })() : null,
       c.ruleProp ? proposalBox(c, redraw) : h('p.muted.small.rulenote', t(c.type !== 'g' ? 'rules_change_t' : ruleVote(c).all ? 'rules_change_admins' : 'rules_change_half')),
       h('div.tklline', ticksLegend('left')),
       sec(null, h('div.pacts',

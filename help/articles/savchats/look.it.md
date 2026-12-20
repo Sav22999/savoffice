@@ -33,6 +33,7 @@ Come appaiono i messaggi lo scegli tu, in [[menu:Impostazioni > Messaggi]]. In a
 ## Nei gruppi e contenuto
 
 - **Nomi** sopra i messaggi di ogni persona e **Immagini** accanto, nei gruppi.
+- **Nomi e foto di SavContacts**: chi ha il suo ID SavChats in un tuo contatto compare con quel nome e quella foto (attivo all’inizio).
 - **Mostra sempre la data**: ogni messaggio mostra il giorno accanto all’ora, anche quelli di oggi (spento all’inizio).
 - **Emoji**: come sono disegnate le emoji: Twemoji (la scelta iniziale), SavEmojis Color (in 3D), Noto Color Emoji o quelle del tuo sistema. Vale solo per te: gli altri le vedono con la loro scelta.
 - **Emoji grandi**: un messaggio di sole emoji si mostra grande.

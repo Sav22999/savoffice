@@ -38,7 +38,7 @@ To read the chats without a connection, the browser keeps an **encrypted** copy 
 ## What leaves SavChats
 
 - **Notifications with the text** show the message on the screen: they are off at the start ([Privacy and notifications](help:savchats/privacy-notifications)).
-- **Save in SavContacts** puts the name and the ID of a contact in your address book, which is not in the Vault.
+- **Save in SavContacts** and **Link a contact** put the name and the ID of a contact in your address book, which is not in the Vault. The name and picture taken from there stay in this browser and go to nobody.
 - **Save in SavDrive** and **Open in …** put a file in clear in your drive or in another app: from there the security of that app applies.
 - **The invitation by email** holds only your ID and the link to add you.
 

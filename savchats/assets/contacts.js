@@ -12,8 +12,8 @@
  */
 import { btn, confirm, dialog, empty, fail, h, icon, iconBtn, put, toast, face, hue, copyText, ask, mobile } from './ui.js';
 import { getLang, t } from './i18n.js';
-import { S, api } from './store.js';
-import { contact, directWith, flush, fmtId, markRead, nameOf, myName, pref, putContact, putConv, restoreContact, setPrefs, trashContact } from './data.js';
+import { S, api, tell } from './store.js';
+import { contact, directWith, flush, fmtId, markRead, nameOf, myName, photoOf, pref, putContact, putConv, restoreContact, setPrefs, trashContact } from './data.js';
 import { fingerprint, keyHash } from './crypto.js';
 import { initRules, newGroup, sayHi, sysMsg } from './sync.js';
 import { frame, head, titleCount } from './shell.js';
@@ -215,6 +215,9 @@ export function addContactDialog(prefill = '') {
 /** #/add/<ID>?k=…: the link of somebody (or their QR code read by the camera of the device). */
 export async function addFromLink(id, k) {
   if (!(await ensureOpen())) { go('#/'); return; }
+  // already among the contacts (as from «Write in SavChats» of SavContacts): straight to the chat, nothing added again
+  const was = contact(cleanId(id));
+  if (was && !was.trashed && !k) { go('#/c/' + directWith(was.id).uid); return; }
   try {
     const c = await addById(id, k);
     toast(t(c.level === 3 ? 'contact_verified' : 'contact_added', { who: nameOf(c.id) }), 'success');
@@ -332,7 +335,7 @@ function listPage() {
   const shown = all.filter((c) => !q || nameOf(c.id).toLowerCase().includes(q) || c.id.toLowerCase().includes(q.replace(/\s/g, '')));
   if (!shown.length) return [top, h('div.hempty', q ? empty('search', t('no_results'), '') : empty('contact', t('no_contacts'), t('no_contacts_t'), h('div.prow.center', btn(t('add_contact'), { icon: 'user-plus', variant: 'primary', appearance: 'solid', onclick: () => addContactDialog() }), btn(t('invite_contact'), { icon: 'mail', appearance: 'outline', variant: 'neutral', onclick: () => inviteDialog() }))))];
   return [top, h('div.clist.hlist', { role: 'list', 'aria-label': t('nav_contacts') }, shown.map((c) => {
-    const r = h('a.crow', { href: '#/contacts/' + c.id, role: 'listitem' }, face(nameOf(c.id), hue(c.id), 42),
+    const r = h('a.crow', { href: '#/contacts/' + c.id, role: 'listitem' }, face(nameOf(c.id), hue(c.id), 42, photoOf(c.id)),
       h('div.cmid', h('div.ctop', h('b.cname', nameOf(c.id)), c.level === 3 ? icon('badge-check', { class: 'vok' }) : null, h('span.spacer'), c.blocked ? icon('ban', { class: 'muted', title: t('blocked') }) : null),
         h('div.cbot', h('span.prev', levelDots(c.level), ' ', fmtId(c.id), c.nick && c.alias ? ' · ' + c.nick : ''))));
     r.soMenu = () => contactMenu(c); // its right click (a long press on phones) and «For the selection» of ⌘J (SavOffice.context)
@@ -374,15 +377,77 @@ async function toContacts(k) {
   if (!res.ok || !j?.contact?.id) throw Object.assign(new Error('contacts_failed'), { code: 'contacts_failed' });
   return j.contact;
 }
-function contactsRow(k, row) {
-  const box = h('span.muted', '…');
+/** The contacts of SavContacts that have a SavChats ID: their names and pictures shown in SavChats (S.book, data.js bookOf). */
+let bookAt = 0;
+export async function loadBook(force = false) {
+  if (!force && Date.now() - bookAt < 60000) return;
+  bookAt = Date.now();
+  if (!pref('useContacts')) { if (S.book?.size) { S.book = new Map(); tell('contacts'); } return; }
+  const r = await fetch(SC + 'con.search&need=chats&limit=50&q=', { cache: 'no-store', credentials: 'same-origin' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+  if (!r) return; // SavContacts not reached (not used, signed out): the names of SavChats
+  const next = new Map();
+  for (const c of r.contacts || []) if (c.chats && !next.has(c.chats)) next.set(c.chats, { cid: c.id, name: String(c.name || '').slice(0, 80), photo: c.photo || null });
+  const was = JSON.stringify([...(S.book || new Map())]), now = JSON.stringify([...next]);
+  S.book = next;
+  if (was !== now) tell('contacts');
+}
+/** SavContacts, its security code asked each time (it changes when signing in there again). */
+async function scPost(r, body) {
+  const me = await fetch(SC + 'auth.me', { cache: 'no-store', credentials: 'same-origin' }).then((x) => x.json()).catch(() => null);
+  if (!me?.csrf) throw Object.assign(new Error('contacts_off'), { code: 'contacts_off' });
+  const res = await fetch(SC + r, { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': me.csrf }, body: JSON.stringify(body) });
+  const j = await res.json().catch(() => null);
+  if (!res.ok || !j?.ok) throw Object.assign(new Error(j?.error || 'contacts_failed'), { code: j?.error === 'unauthenticated' ? 'contacts_off' : 'contacts_failed' });
+  return j;
+}
+const chatsUrl = (id) => new URL('../savchats/#/add/' + id, location.href.split('#')[0]).href;
+const CHATS_RE = /\/savchats\/#\/add\/[A-HJ-NP-Z2-9]{8}(?![A-Z0-9])/;
+/** A contact of SavContacts given this SavChats ID (or none: unlinked), every other field of it kept as it is. */
+async function setChatsId(cid, id) {
+  const r = await fetch(SC + 'con.contact&id=' + encodeURIComponent(cid), { cache: 'no-store', credentials: 'same-origin' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+  const c = r?.contact;
+  if (!c) throw Object.assign(new Error('contacts_failed'), { code: 'contacts_failed' });
+  const { photo: _p, me: _m, extra: _e, created: _c, updated: _u, deleted: _d, ...keep } = c;
+  keep.urls = [...(c.urls || []).filter((x) => !CHATS_RE.test(x.value || '')), ...(id ? [{ label: 'SavChats', value: chatsUrl(id) }] : [])];
+  return (await scPost('con.contact.save', keep)).contact;
+}
+/** A contact of SavContacts chosen for somebody of SavChats (the search of SavContacts). */
+function pickBook(k) {
+  return new Promise((done) => {
+    const q = h('sav-input', { type: 'search', size: 'sm', clearable: true, placeholder: t('book_find'), 'aria-label': t('book_find') }, icon('search', { slot: 'prefix' }));
+    const list = h('div.suitedocs', { role: 'listbox' });
+    let timer = 0, seq = 0, chosen = null;
+    const d = dialog({ title: t('book_pick'), width: '30rem', body: h('div.form', h('p.muted', t('book_pick_t', { who: nameOf(k.id) })), q, list), actions: [{ label: t('cancel') }], onclose: () => done(chosen) });
+    const load = async () => {
+      const mine = ++seq;
+      const r = await fetch(SC + 'con.search&limit=50&q=' + encodeURIComponent(String(q.value || '').trim()), { cache: 'no-store', credentials: 'same-origin' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+      if (mine !== seq) return;
+      const cs = (r?.contacts || []).filter((c) => !c.me);
+      put(list, cs.length ? cs.map((c) => h('button.suitedoc', { type: 'button', role: 'option', onclick: () => { chosen = c; d.hide(); } },
+        face(c.name || '?', null, 30, c.photo), h('span.grow', h('b', c.name || '—'), c.company ? h('small.muted', ' · ' + c.company) : null), c.chats && c.chats !== k.id ? h('small.muted', t('book_other_id')) : null)) : h('p.muted', r ? t('book_none') : t('contacts_off_t')));
+    };
+    q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 220); });
+    load();
+  });
+}
+/** The row «SavContacts» of somebody: linked (open it, unlink) or not (save as a new contact, link an existing one). */
+export function contactsRow(k, row) {
+  const box = h('span.prow.wrap', h('span.muted', '…'));
+  const busy = async (e, run) => { const b = e.currentTarget; b.loading = true; try { await run(); } catch (er) { fail(er); } finally { b.loading = false; } };
   const show = (c) => {
-    if (c === null) return put(box, h('span.muted', '—'));
-    if (c) return put(box, btn(t('open_contacts'), { size: 'sm', icon: 'external-link', href: '../savcontacts/#/c/' + c.id, target: '_blank' }));
-    put(box, btn(t('save_contacts'), { size: 'sm', icon: 'user-plus', onclick: async (e) => {
-      const b = e.currentTarget; b.loading = true;
-      try { show(await toContacts(k)); toast(t('saved_contacts'), 'success'); } catch (er) { fail(er); } finally { b.loading = false; }
-    } }));
+    if (c === null) return put(box, h('span.muted', t('contacts_off_t')));
+    if (c) return put(box, h('span', c.name), btn(t('open_contacts'), { size: 'sm', icon: 'external-link', appearance: 'outline', variant: 'neutral', href: '../savcontacts/#/c/' + c.id, target: '_blank' }),
+      btn(t('book_unlink'), { size: 'sm', icon: 'x', appearance: 'ghost', variant: 'neutral', onclick: (e) => busy(e, async () => { await setChatsId(c.id, ''); await loadBook(true); show(false); toast(t('book_unlinked'), 'neutral'); }) }));
+    put(box,
+      btn(t('save_contacts'), { size: 'sm', icon: 'user-plus', onclick: (e) => busy(e, async () => { show(await toContacts(k)); await loadBook(true); toast(t('saved_contacts'), 'success'); }) }),
+      btn(t('book_link'), { size: 'sm', icon: 'link', appearance: 'outline', variant: 'neutral', onclick: (e) => busy(e, async () => {
+        const c = await pickBook(k);
+        if (!c) return;
+        await setChatsId(c.id, k.id);
+        await loadBook(true);
+        show({ id: c.id, name: c.name });
+        toast(t('book_linked', { name: c.name }), 'success');
+      }) }));
   };
   inContacts(k.id).then(show);
   return row('SavContacts', t('save_contacts_t'), box);
@@ -394,7 +459,7 @@ async function contactView(k) {
   const alias = h('sav-input', { value: k.alias || '', placeholder: k.nick || fmtId(k.id), maxlength: 60, size: 'sm', 'aria-label': t('alias') });
   alias.addEventListener('change', () => putContact({ id: k.id, alias: String(alias.value || '').trim() }));
   return h('div.kview',
-    h('div.ihead', face(nameOf(k.id), hue(k.id), 84), h('h2', nameOf(k.id)), h('div.lvlline', levelDots(k.level), ' ', h('span.muted', t('level_' + k.level)), ' ', levelsHelp()),
+    h('div.ihead', face(nameOf(k.id), hue(k.id), 84, photoOf(k.id)), h('h2', nameOf(k.id)), h('div.lvlline', levelDots(k.level), ' ', h('span.muted', t('level_' + k.level)), ' ', levelsHelp()),
       h('div.prow.center.wrap', btn(t('message'), { icon: 'message-circle', variant: 'primary', appearance: 'solid', size: 'sm', onclick: () => go('#/c/' + directWith(k.id).uid) }), btn(t('verify'), { icon: 'scan-line', size: 'sm', onclick: () => verifyDialog(k.id) }))),
     k.was ? h('sav-alert', { variant: 'warning', appearance: 'soft' }, h('sav-icon', { name: 'key-round', slot: 'icon' }), t('key_changed_t', { who: nameOf(k.id) })) : null,
     h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',

@@ -8,11 +8,12 @@
  * What arrives is cleaned (cleanCard): short words, a few items in each list, a path of this site.
  */
 import { getLang, t } from './i18n.js';
-import { btn, dialog, h, icon, toast } from './ui.js';
+import { btn, dialog, fail, h, icon, toast } from './ui.js';
 import { appLogo } from './suite.js';
 
 /** The app each kind of card comes from, its name and its icon. */
 export const CARD_APPS = { contact: ['savcontacts', 'SavContacts', 'user-round'], event: ['savcalendar', 'SavCalendar', 'calendar'], invite: ['savinvites', 'SavInvites', 'mail-open'] };
+const APP_NAME = { savcontacts: 'SavContacts', savcalendar: 'SavCalendar', savinvites: 'SavInvites' };
 const str = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n);
 const list = (v) => (Array.isArray(v) ? v : []).slice(0, 8).map((x) => ({ label: str(x?.label, 30) || 'other', value: str(x?.value, 190) })).filter((x) => x.value);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -70,14 +71,23 @@ async function meIn(app) {
 async function get(app, r, q = '') {
   const res = await fetch(`../${app}/api/?r=${r}${q}`, { credentials: 'same-origin', cache: 'no-store' });
   const j = await res.json().catch(() => null);
-  if (!res.ok || !j || j.ok === false) throw new Error(j?.error || 'server');
+  if (!res.ok || !j || j.ok === false) throw Object.assign(new Error(j?.error || 'http_' + res.status), { code: j?.error || 'http_' + res.status, app });
   return j;
 }
-async function post(app, r, body, csrf) {
+async function post(app, r, body, csrf, again = true) {
   const res = await fetch(`../${app}/api/?r=${r}`, { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) });
   const j = await res.json().catch(() => null);
-  if (!res.ok || !j || j.ok === false) throw new Error(j?.error || 'server');
+  // the security code of that app changed meanwhile (signed in again there): asked again, and tried once more
+  if (again && (res.status === 403 || /csrf/i.test(j?.error || ''))) { const me = await meIn(app); if (me?.csrf) return post(app, r, body, me.csrf, false); }
+  if (!res.ok || !j || j.ok === false) throw Object.assign(new Error(j?.error || 'http_' + res.status), { code: j?.error || 'http_' + res.status, app });
   return j;
+}
+/** What went wrong with another app, said: its reason too (and in the console), so it can be told and fixed. */
+function failed(e, app) {
+  console.warn('SavChats', app, e);
+  const why = String(e?.code || e?.message || '');
+  if (why === 'unauthenticated') return toast(t('card_need', { app: APP_NAME[app] || app }), 'neutral');
+  toast(t('suite_failed') + (why && why !== 'server' ? ' (' + why + ')' : ''), 'danger');
 }
 
 // ---------------------------------------------------------------- choosing what to send
@@ -119,20 +129,20 @@ export function cardDialog(kind, { send, drive }) {
     const draw = (rows) => box.replaceChildren(...(rows.length ? rows.slice(0, 150).map((x) => h('button.suitedoc', { type: 'button', role: 'option', disabled: !x.card || null, onclick: async () => {
       if (!x.card) return;
       d.hide();
-      try { await send(x.card); } catch (e) { toast(t('suite_failed'), 'danger'); }
+      try { await send(x.card); } catch (e) { console.warn('SavChats card', e); fail(e); }
     } }, icon(ic), h('span.grow', h('b', x.label), x.sub ? h('small.muted', ' · ' + x.sub) : null), x.right ? h('small.muted', x.right) : null)) : [h('p.muted', t('card_none'))]));
     const load = async () => {
       const mine = ++seq, s = String(q.value || '').trim();
       try {
         if (kind === 'contact' || !all.length) all = await itemsOf(kind, kind === 'contact' ? s : '');
-      } catch { if (mine === seq) box.replaceChildren(h('p', t('suite_failed'))); return; }
+      } catch (e) { console.warn('SavChats', app, e); if (mine === seq) box.replaceChildren(h('p', t('suite_failed') + (e?.code ? ' (' + e.code + ')' : ''))); return; }
       if (mine !== seq) return;
       const low = s.toLowerCase();
       draw(kind === 'contact' || !low ? all : all.filter((x) => (x.label + ' ' + x.sub).toLowerCase().includes(low)));
     };
     const later = () => { clearTimeout(timer); timer = setTimeout(load, 220); };
     q.addEventListener('sav-input', later); q.addEventListener('input', later);
-    body.replaceChildren(head(), q, box, foot);
+    body.replaceChildren(...[head(), q, box, foot].filter(Boolean)); // no «Choose in SavDrive» for invitations
     load();
   })();
   return d;
@@ -150,7 +160,7 @@ async function addContact(k, b) {
     await post('savcontacts', 'con.contact.save', { first, last: k.last, company: k.company, title: k.title, emails: k.emails, phones: k.phones, birthday: k.birthday }, me.csrf);
     toast(t('card_added_contact'), 'success');
     b.disabled = true;
-  } catch { toast(t('suite_failed'), 'danger'); } finally { b.loading = false; }
+  } catch (e) { failed(e, 'savcontacts'); } finally { b.loading = false; }
 }
 async function addEvent(k, b) {
   b.loading = true;
@@ -164,7 +174,7 @@ async function addEvent(k, b) {
     await post('savcalendar', 'cal.event.save', { cal: cal.id, title: k.title, start: k.start, end: k.end, allDay: k.allDay, tz: k.tz || tz, place: k.place, descr: k.descr }, me.csrf);
     toast(t('card_added_event'), 'success');
     b.disabled = true;
-  } catch { toast(t('suite_failed'), 'danger'); } finally { b.loading = false; }
+  } catch (e) { failed(e, 'savcalendar'); } finally { b.loading = false; }
 }
 const add = (label, ic, run) => { const b = btn(label, { size: 'sm', icon: ic, appearance: 'outline', variant: 'neutral' }); b.addEventListener('click', (e) => { e.stopPropagation(); run(b); }); return b; };
 

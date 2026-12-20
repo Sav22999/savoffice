@@ -38,7 +38,7 @@ Per leggere le chat senza connessione, il browser conserva una copia **cifrata**
 ## Quello che esce da SavChats
 
 - **Le notifiche con il testo** mostrano il messaggio sullo schermo: sono spente all’inizio ([Privacy e notifiche](help:savchats/privacy-notifications)).
-- **Salva in SavContacts** mette il nome e l’ID di un contatto nella tua rubrica, che non è nel Vault.
+- **Salva in SavContacts** e **Collega un contatto** mettono il nome e l’ID di un contatto nella tua rubrica, che non è nel Vault. Il nome e la foto presi da lì restano in questo browser e non vanno a nessuno.
 - **Salva in SavDrive** e **Apri in …** mettono un file in chiaro nel tuo drive o in un’altra app: da lì vale la sicurezza di quell’app.
 - **L’invito per email** contiene solo il tuo ID e il link per aggiungerti.
 
