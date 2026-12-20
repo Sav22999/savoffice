@@ -12,7 +12,7 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('X-Frame-Options: SAMEORIGIN');
 // everything from here: the PDFs are read in the page (pdf.js, vendor/) and in its worker; pictures of the pages are blob:
-header("Content-Security-Policy: default-src 'self'; script-src 'self' https://www.savaccount.eu; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; img-src 'self' data: blob: https://www.savaccount.eu https://savcomponents.com https://www.savcomponents.com; media-src 'none'; font-src 'self' data: blob: https://fonts.bunny.net; connect-src 'self' https://www.savaccount.eu https://fonts.bunny.net; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://www.savaccount.eu; frame-ancestors 'self'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.savaccount.eu; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; img-src 'self' data: blob: https://www.savaccount.eu https://savcomponents.com https://www.savcomponents.com; media-src 'none'; font-src 'self' data: blob: https://fonts.bunny.net; connect-src 'self' https://www.savaccount.eu https://fonts.bunny.net; worker-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self' https://www.savaccount.eu; frame-ancestors 'self'");
 $v = static fn(string $f): string => $f . '?v=' . (@filemtime(__DIR__ . '/' . $f) ?: 1);
 $drive = preg_match('/^[A-Za-z0-9]{16}$/', (string)($_GET['savdrive'] ?? '')) ? (string)$_GET['savdrive'] : '';
 ?><!doctype html>
