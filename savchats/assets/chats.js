@@ -172,6 +172,24 @@ export function ticks(m, c) {
   return h('span.tk.' + s, { title: t('st_' + s), role: 'img', 'aria-label': t('st_' + s), html: tickSvg(s) });
 }
 /** The picture of one person: yours shows the initials and colour of your account, as the avatar at the top (nameOf says "You"). */
+/** The items of the menu + of a chat, in their first order: each one with its id (kept in plusOrder), icon and words. */
+export const PLUS = [
+  { id: 'photo', icon: 'image', label: () => t('attach_photo') },
+  { id: 'file', icon: 'file', label: () => t('attach_file') },
+  { id: 'drive', icon: 'hard-drive', label: () => driveLabel() },
+  { id: 'photos', icon: 'images', label: () => t('from_photos') },
+  { id: 'suite', icon: 'layout-grid', label: () => t('suite_menu') },
+  { id: 'voice', icon: 'mic', label: () => t('voice_msg') },
+  { id: 'video', icon: 'video', label: () => t('vmsg_menu') },
+  { id: 'contact', icon: 'user-round', label: () => t('card_contact') },
+  { id: 'loc', icon: 'map-pin', label: () => t('loc_menu') },
+  { id: 'poll', icon: 'vote', label: () => t('poll_new') },
+];
+/** The items of +, in the order chosen (the ones it does not name, as a new one, after them in their first order). */
+export function plusItems() {
+  const at = new Map((Array.isArray(pref('plusOrder')) ? pref('plusOrder') : []).map((id, i) => [id, i]));
+  return PLUS.map((x, i) => ({ ...x, i })).sort((a, b) => (at.get(a.id) ?? 100 + a.i) - (at.get(b.id) ?? 100 + b.i));
+}
 export const personFace = (id, sz) => (id === S.me?.id && S.user?.name ? face(S.user.name, null, sz) : face(nameOf(id), hue(id), sz, photoOf(id)));
 /** The picture of a person or of a group. */
 export function avatar(c, sz = 40) {
@@ -1004,18 +1022,21 @@ async function convView(pane, c, o = {}) {
   const ta = h('sav-textarea.comp', { rows: 1, resize: 'auto', placeholder: t(c.left ? 'group_left' : 'write'), 'aria-label': t('write'), maxlength: 20000, disabled: c.left || contact(c.peer)?.blocked ? true : null });
   const replyBar = h('div.vreply', { hidden: true });
   const sendBtn = h('sav-button.sendb', { icon: 'send-horizontal', label: t('send'), variant: 'primary', appearance: 'solid', square: true, disabled: c.left ? true : null });
-  const attachBtn = drop(h('sav-button', { icon: 'plus', label: t('attach'), appearance: 'ghost', variant: 'neutral', square: true }), [
-    ['image', t('attach_photo'), () => pickFiles('image/*,video/*')],
-    ['file', t('attach_file'), () => pickFiles()],
-    ['hard-drive', driveLabel(), async () => { const files = await fromDrive(); if (files?.length) await sendFiles(files); }],
-    ['images', t('from_photos'), () => fromPhotos()], // photos and videos of SavPhotos, several together (an album)
-    ['layout-grid', t('suite_menu'), () => fromSuite()], // a copy of a file of another app, or a link to take part in it
-    canRecord() ? ['mic', t('voice_msg'), () => { if (!c.left) startRec(); }] : null, // a voice message (also the shortcut next to the box, quickRec)
-    canRecordVideo() ? ['video', t('vmsg_menu'), () => videoMsgDialog()] : null, // a video message, from the front camera
-    ['user-round', t('card_contact'), () => { if (!c.left) contactCard(); }], // a contact of SavContacts, as a card
-    ['map-pin', t('loc_menu'), () => { if (!c.left) locDialog(c); }], // the position of now
-    ['vote', t('poll_new'), () => { if (!c.left) pollDialog(c); }], // a poll: in groups and between two people
-  ].filter(Boolean), { placement: 'top-start' });
+  // the items of +, in the order chosen in Settings › Chats (PLUS, plusOrder)
+  const plusRun = {
+    photo: () => pickFiles('image/*,video/*'),
+    file: () => pickFiles(),
+    drive: async () => { const files = await fromDrive(); if (files?.length) await sendFiles(files); },
+    photos: () => fromPhotos(), // photos and videos of SavPhotos, several together (an album)
+    suite: () => fromSuite(), // a copy of a file of another app, or a link to take part in it
+    voice: canRecord() ? () => { if (!c.left) startRec(); } : null, // a voice message (also the shortcut next to the box, quickRec)
+    video: canRecordVideo() ? () => videoMsgDialog() : null, // a video message, from the front camera
+    contact: () => { if (!c.left) contactCard(); }, // a contact of SavContacts, as a card
+    loc: () => { if (!c.left) locDialog(c); }, // the position of now
+    poll: () => { if (!c.left) pollDialog(c); }, // a poll: in groups and between two people
+  };
+  const attachBtn = drop(h('sav-button', { icon: 'plus', label: t('attach'), appearance: 'ghost', variant: 'neutral', square: true }),
+    plusItems().filter((x) => plusRun[x.id]).map((x) => [x.icon, x.label(), plusRun[x.id]]), { placement: 'top-start' });
   // a contact of SavContacts sent as a card (cards.js); «Choose in SavDrive»: its .vcf / .savcon files instead
   const contactCard = () => cardDialog('contact', {
     send: async (card) => { await sendMsg(c, { t: 'card', card, text: cardText(card) }); },

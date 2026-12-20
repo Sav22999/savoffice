@@ -12,7 +12,7 @@ Photos and files are encrypted end to end too: each with a key of its own, which
 
 In a chat:
 
-- press [[icon:plus|Attach]] next to the box, then **Photos and videos**, **A file**, **From SavDrive** **Photos and videos from SavPhotos** (your photos, starred ones and albums: choose as many as you like) or **From a SavOffice app**; **Contact** sends a contact of SavContacts as a card at once; or [[attach]] in the bar at the top;
+- press [[icon:plus|Attach]] next to the box, then **Photos and videos**, **A file**, **From SavDrive** **Photos and videos from SavPhotos** (your photos, starred ones and albums: choose as many as you like) or **From a SavOffice app**; **Contact** sends a contact of SavContacts as a card at once (choose the order of the items in [[menu:Settings > Chats]] › **Order of the + menu**); or [[attach]] in the bar at the top;
 - **paste** a picture in the box ([[key:Mod+V]]);
 - **drag** one or more files onto the chat.
 

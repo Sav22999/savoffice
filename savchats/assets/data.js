@@ -140,7 +140,7 @@ export const DEFAULTS = {
   theme: 'auto', lock: 30, nick: '', shareName: true, sharePresence: true, presence: 'auto', vmsgAudio: true,
   tickSent: true, tickDelivered: true, tickRead: true, showTime: true, clock: 'auto', seconds: false, showDate: false, linkPreview: true, useContacts: true, maps: 'osm', osmMaps: false,
   dateSep: true, names: true, avatars: true, bigEmoji: true, emoji: 'twemoji', bubble: '', theirs: '', shape: 'round', size: 'md', density: 'cozy', wall: 'none',
-  enter: true, quickRec: 'voice', preview: true, photo: 'standard', linkify: true,
+  enter: true, quickRec: 'voice', plusOrder: [], preview: true, photo: 'standard', linkify: true,
   sendDelivered: true, sendRead: true, sendTyping: true, showTyping: true,
   notify: false, notifyText: false, sound: true,
 };

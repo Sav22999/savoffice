@@ -39,6 +39,7 @@ In [[menu:Settings > Chats]]:
 
 - **Enter sends**: when it is off, [[key:Enter]] makes a new line and [[key:Mod+Enter]] sends;
 - **Button next to the box**: what takes the place of [[icon:send-horizontal|Send]] while nothing is written: **Voice message**, **Video message** or **None (Send only)**. It is only a shortcut: voice and video messages are always in the [[icon:plus|Attach]] menu too;
+- **Order of the + menu**: drag the items of the [[icon:plus|Attach]] menu by their handle [[icon:grip-vertical|Handle]] into the order you like (or select one, press [[key:Space]] and move it with the arrows); **Reset** puts the first order back;
 - **Preview in the list**: the last message under the name of each chat; off, “New message” shows in its place, handy if others look at your screen;
 - **Photos sent**: **Lighter** or **Original**;
 - **Space for files**: how much the files you sent take.

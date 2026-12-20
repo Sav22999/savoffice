@@ -325,6 +325,8 @@ const T = {
   quick_rec: ['Button next to the box', 'Pulsante accanto alla casella'],
   quick_rec_t: ['A shortcut in the place of Send while nothing is written. Voice and video messages are always in the + menu too.', 'Una scorciatoia al posto di Invia quando non hai scritto niente. Vocale e video sono sempre anche nel menu +.'],
   quick_none: ['None (Send only)', 'Nessuno (solo Invia)'],
+  plus_order: ['Order of the + menu', 'Ordine del menu +'],
+  plus_order_t: ['Drag an item by its handle (or select it, press Space and move it with the arrows).', 'Trascina una voce dalla maniglia (oppure selezionala, premi Spazio e spostala con le frecce).'],
   vmsg_rec: ['Record a video message', 'Registra un messaggio video'],
   enter_sends_t: ['Off: Enter makes a new line and Ctrl/⌘+Enter sends.', 'Se disattivato: Invio va a capo e Ctrl/⌘+Invio invia.'],
   err_bad_credentials: ['Wrong email or password.', 'Email o password errate.'],

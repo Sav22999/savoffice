@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.19.1';
+export const VERSION = '1.20.0';
 
 export const CHANGES = [
+  {
+    v: '1.20.0', date: '2026-12-20', items: [
+      ['Settings › Chats › Order of the + menu: drag the items into the order you like (or move them with the keyboard); Reset puts the first order back', 'Impostazioni › Chat › Ordine del menu +: trascina le voci nell’ordine che preferisci (o spostale con la tastiera); Ripristina rimette l’ordine iniziale'],
+    ],
+  },
   {
     v: '1.19.1', date: '2026-12-20', items: [
       ['The + menu always has Voice message and Video message: the button next to the box is only a shortcut', 'Il menu + ha sempre Messaggio vocale e Messaggio video: il pulsante accanto alla casella è solo una scorciatoia'],

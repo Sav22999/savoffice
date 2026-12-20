@@ -12,7 +12,7 @@ import { bottomBar, sections } from './shell.js';
 import { AUTO, isOpen, lock, unlock, vaults } from './vault.js';
 import { DEFAULTS, fmtId, pref, setPrefs } from './data.js';
 import { nameIn, shareSwitch } from './contacts.js';
-import { COLORS, WALLS, fmtTime, fmtStamp, inkOn, richText, ticks, ticksLegend, presenceLegend, lockedPane } from './chats.js';
+import { PLUS, plusItems, COLORS, WALLS, fmtTime, fmtStamp, inkOn, richText, ticks, ticksLegend, presenceLegend, lockedPane } from './chats.js';
 import { fingerprint } from './crypto.js';
 
 export async function settingsScreen(root, want = '') {
@@ -118,10 +118,24 @@ export async function settingsScreen(root, want = '') {
         row(t('reset_look'), t('reset_look_t'), small(t('reset'), { icon: 'rotate-ccw', onclick: async () => { const keys = ['tickSent', 'tickDelivered', 'tickRead', 'showTime', 'clock', 'seconds', 'showDate', 'dateSep', 'names', 'avatars', 'emoji', 'bigEmoji', 'linkPreview', 'bubble', 'theirs', 'shape', 'size', 'density', 'wall', 'linkify']; await setPrefs(Object.fromEntries(keys.map((k) => [k, DEFAULTS[k]]))); saved(); go('#/settings/messages'); } })))));
   };
 
+  // ---------------------------------------------------------------- the order of the menu + (dragged by the handle, or Space and the arrows)
+  const plusRow = () => {
+    const box = h('div.plusbox');
+    const draw = () => {
+      const list = h('sav-sortable.plusorder', { grip: '', handle: 'grip', 'aria-label': t('plus_order') },
+        plusItems().map((x) => h('div.plusitem', { 'data-id': x.id, 'aria-label': x.label() }, h('sav-icon', { name: x.icon, 'aria-hidden': 'true' }), h('span', x.label()))));
+      list.addEventListener('sav-sort', (e) => save({ plusOrder: e.detail.order.filter((id) => PLUS.some((x) => x.id === id)) }));
+      put(box, list);
+    };
+    draw();
+    const reset = small(t('reset'), { icon: 'rotate-ccw', onclick: () => { save({ plusOrder: [] }); draw(); } });
+    return h('div.orow.orow-wide', h('div.prow', h('div.orow-t', h('b', t('plus_order')), h('small', t('plus_order_t'))), reset), box);
+  };
   // ---------------------------------------------------------------- chats: writing, files, the list
   const chats = () => (!open ? needVault(t('g_chats')) : section(t('g_chats'), t('g_chats_t'),
     sw('enter', t('enter_sends'), t('enter_sends_t')),
     pick('quickRec', t('quick_rec'), t('quick_rec_t'), [['voice', t('voice_msg')], ['video', t('vmsg_menu')], ['none', t('quick_none')]]),
+    plusRow(),
     sw('preview', t('list_preview'), t('list_preview_t')),
     pick('photo', t('photo_quality'), t('photo_quality_t'), [['standard', t('photo_standard')], ['original', t('photo_original')]]),
     row(t('files_space'), t('files_space_t'), h('span', `${size(S.space.used || 0)} / ${size(S.space.total || 0)}`))));
