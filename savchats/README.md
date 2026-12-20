@@ -32,7 +32,10 @@ of [SavOffice](../), at `/savchats/`. Italian and English.
   chat is made; later changes are proposals (`rulesq`, answered with `rulesa`) that hold once everybody accepted. The versions
   before an edit stay visible to everybody.
 - **Format of the words** (`assets/format.js`) — plain-text marks: `**bold**`, `__italic__`, `++underline++`, `^^overline^^`,
-  `~~strike~~`, `||spoiler||`, `` `code` ``, `> quote`, `[words](https://…)`; a bar over the box on a selection, and keys.
+  `~~strike~~`, `||spoiler||`, `` `code` ``, `^{sup}`, `_{sub}`, `> quote`, `[words](https://…)`; a bar over the box on a selection,
+  the same items in the right-click menu (`ta.soMenu`), and keys.
+- **Listened / Watched** — a receipt `{k:'rcpt', s:'p'}` when a voice message, audio, video or video message is played to 90 %
+  (`markPlayed`); kept in `m.pl`, shown as the Read badge with headphones or an eye; same rules as Read.
 - **Spoilers and video messages** — `||words||` blurred until pressed (previews, notifications and quotes show `plain()`);
   pictures and videos sent with `spoiler` arrive blurred; a video message is a file with `vmsg` (and `dur`, `mute` when
   without sound), recorded from the front camera (`files.js` openCamera, recordVideo), at most a minute.

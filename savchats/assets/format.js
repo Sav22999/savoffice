@@ -1,7 +1,7 @@
 /**
  * SavChats — the format of the words of a message. It travels as plain text with marks, so an older SavChats (or a
  * notification) still shows every word:
- *   **bold**  __italic__  ++underline++  ^^overline^^  ~~strikethrough~~  ||spoiler||  `code`
+ *   **bold**  __italic__  ++underline++  ^^overline^^  ~~strikethrough~~  ||spoiler||  `code`  ^{superscript}  _{subscript}
  *   > a quote (a line that starts with «> »)     [words](https://…) a link with its words
  * Marks nest (**__bold and italic__**); code is shown as written. A mark holds only around words: it does not start or end
  * with a space, and ** __ do not touch a letter outside (snake__case stays as it is).
@@ -18,9 +18,11 @@ export const MARKS = [
   { k: 's', m: '~~', tag: 's', icon: 'strikethrough', key: 'X', shift: true },
   { k: 'sp', m: '||', tag: null, icon: 'eye-off', key: 'P', shift: true },
   { k: 'code', m: '`', tag: 'code.fcode', icon: 'code', key: 'M', shift: true },
+  { k: 'sup', m: '^{', e: '}', tag: 'sup', icon: 'superscript', key: '.' },
+  { k: 'sub', m: '_{', e: '}', tag: 'sub', icon: 'subscript', key: ',' },
 ];
 const BY = new Map(MARKS.map((x) => [x.m, x]));
-const OPEN = /\*\*|__|\+\+|\^\^|~~|\|\||`|\[/g;
+const OPEN = /\^\{|_\{|\*\*|__|\+\+|\^\^|~~|\|\||`|\[/g;
 const WORD = /[\p{L}\p{N}_]/u;
 const LINK = /^\[([^\]\n]{1,300})\]\((https?:\/\/[^\s)]{1,2000})\)/;
 
@@ -34,15 +36,16 @@ function nextSpan(s, i) {
       if (l) return { at, end: at + l[0].length, link: l[2], inner: l[1] };
       continue;
     }
-    const from = at + mk.length;
+    const from = at + mk.length, mark = BY.get(mk), end = mark.e || mk;
     if (!s[from] || /\s/.test(s[from])) continue; // no space after the opening mark
     if (mk === '__' && at > 0 && WORD.test(s[at - 1])) continue; // snake__case
-    let close = s.indexOf(mk, from + 1);
-    while (close !== -1 && /\s/.test(s[close - 1])) close = s.indexOf(mk, close + 1); // no space before the closing mark
+    let close = s.indexOf(end, from + 1);
+    while (close !== -1 && /\s/.test(s[close - 1])) close = s.indexOf(end, close + 1); // no space before the closing mark
+    if (mark.e && close !== -1 && s.slice(from, close).includes('\n')) continue; // ^{…} _{…} on one line
     if (close === -1) continue;
     if (mk === '__' && WORD.test(s[close + mk.length] || '')) continue;
     if (mk !== '`' && s.slice(from, close).includes('\n\n')) continue; // not across paragraphs
-    return { at, end: close + mk.length, mark: BY.get(mk), inner: s.slice(from, close) };
+    return { at, end: close + end.length, mark, inner: s.slice(from, close) };
   }
   return null;
 }
@@ -80,7 +83,7 @@ export function draw(s, o) {
   return out;
 }
 /** True when the text has a mark (else it is drawn as before, links only). */
-export const hasMarks = (s) => /\*\*|__|\+\+|\^\^|~~|\|\||`|\[[^\]]+\]\(https?:|^>/m.test(String(s || ''));
+export const hasMarks = (s) => /\^\{|_\{|\*\*|__|\+\+|\^\^|~~|\|\||`|\[[^\]]+\]\(https?:|^>/m.test(String(s || ''));
 
 /** The words without their marks (a preview, a notification, a quote of a reply): spoilers covered. */
 export function plain(s) {

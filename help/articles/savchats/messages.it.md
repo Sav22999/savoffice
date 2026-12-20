@@ -3,7 +3,7 @@ title: Scrivere i messaggi
 summary: Inviare, rispondere, reagire, modificare ed eliminare un messaggio, le spunte, le bozze, la ricerca, la posizione e i messaggi a scomparsa.
 category: create
 order: 10
-keywords: messaggio, posizione, inviare la posizione, dove sono, mappa, scrivere, inviare, rispondere, risposta, reazione, emoji, modificare, eliminare, elimina per tutti, spunte, letto, consegnato, bozza, cercare, messaggi a scomparsa, timer, grassetto, corsivo, sottolineato, barrato, linea sopra, spoiler, codice, monospazio, citazione, formattazione
+keywords: messaggio, posizione, inviare la posizione, dove sono, mappa, scrivere, inviare, rispondere, risposta, reazione, emoji, modificare, eliminare, elimina per tutti, spunte, letto, consegnato, bozza, cercare, messaggi a scomparsa, timer, grassetto, corsivo, sottolineato, barrato, linea sopra, spoiler, codice, monospazio, citazione, formattazione, apice, pedice, ascoltato, visto
 ---
 
 ## Scrivere e inviare
@@ -14,7 +14,7 @@ Un messaggio può essere lungo fino a 20.000 caratteri. Gli indirizzi web divent
 
 ## Il formato delle parole
 
-Seleziona delle parole nel riquadro: sopra compare una barra con i formati. Oppure usa i tasti, o scrivi i segni tu stesso. Premuto di nuovo su parole già formattate, il formato si toglie.
+Seleziona delle parole nel riquadro: sopra compare una barra con i formati, e gli stessi formati sono in cima al menu del tasto destro (o tenendo premuto, sul telefono). Oppure usa i tasti, o scrivi i segni tu stesso. Premuto di nuovo su parole già formattate, il formato si toglie.
 
 | Formato | Tasti | Segni |
 | --- | --- | --- |
@@ -25,6 +25,8 @@ Seleziona delle parole nel riquadro: sopra compare una barra con i formati. Oppu
 | Barrato | [[key:Mod+Shift+X]] | `~~parole~~` |
 | Spoiler | [[key:Mod+Shift+P]] | `\|\|parole\|\|` |
 | Codice (monospazio) | [[key:Mod+Shift+M]] | `` `parole` `` |
+| Apice (x²) | [[key:Mod+.]] | `^{parole}` |
+| Pedice (H₂O) | [[key:Mod+,]] | `_{parole}` |
 | Citazione | [[key:Mod+Shift+.]] | `> ` all’inizio della riga |
 | Link con parole | [[key:Mod+K]] | `[parole](https://…)` |
 
@@ -49,6 +51,8 @@ Sotto ogni tuo messaggio, accanto all’ora:
 | una spunta | **Inviato**: il server l’ha ricevuto |
 | due spunte | **Consegnato**: è arrivato a un dispositivo dell’altra persona |
 | due spunte in un bollino colorato | **Letto**: l’ha letto, se lo fa sapere |
+| il bollino con le cuffie [[icon:headphones|Ascoltato]] | **Ascoltato**: ha ascoltato il vocale o l’audio (quasi) fino alla fine |
+| il bollino con l’occhio [[icon:eye|Visto]] | **Visto**: ha guardato il video o il messaggio video (quasi) fino alla fine |
 | [[icon:circle-alert|Non inviato]] | non è partito: premi **Invia di nuovo** |
 
 In un gruppo le spunte diventano due quando il messaggio è arrivato a tutti, nel bollino quando l’hanno letto tutti. **Cosa significano le spunte**, nel pannello [[icon:info|Dettagli]] di ogni chat e in Info messaggio, le spiega con i loro segni. Consegnato e Letto valgono nei due sensi: se non li fai sapere agli altri, non li vedi nemmeno dagli altri. Quali spunte vedere si sceglie in [[menu:Impostazioni > Messaggi]]; cosa far sapere agli altri in [[menu:Impostazioni > Privacy]] ([Privacy e notifiche](help:savchats/privacy-notifications)).
@@ -63,7 +67,7 @@ Passa sopra un messaggio: compaiono **Reagisci**, [[reply]] e [[icon:ellipsis|Al
 - **Rispondi** (o doppio clic sul messaggio): il messaggio citato compare sopra la tua risposta. Premere la citazione porta al messaggio originale.
 - **Copia** copia il testo.
 - **Modifica**, solo per i tuoi messaggi di testo, entro 30 minuti dall’invio e se la chat lo permette: cambia il testo e invia. Per tutti compare **modificato**: premilo, o scegli **Versioni precedenti** nel menu, per vedere tutte le versioni del messaggio, che restano sempre visibili. Con il riquadro vuoto, [[key:Up]] modifica il tuo ultimo messaggio; [[key:Esc]] annulla.
-- **Info messaggio**: quando è stato inviato o ricevuto, se è stato modificato, quando sparisce, e per ogni persona se è **Inviato**, **Consegnato** o **Letto**, con l’ora.
+- **Info messaggio**: quando è stato inviato o ricevuto, se è stato modificato, quando sparisce, e per ogni persona se è **Inviato**, **Consegnato**, **Letto**, **Ascoltato** o **Visto**, con l’ora. «Ascoltato» e «Visto» seguono le regole di «Letto»: li vede solo chi fa sapere quando legge, e in un gruppo che lo chiede valgono per tutti.
 
 ## Eliminare un messaggio
 

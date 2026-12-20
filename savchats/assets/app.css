@@ -536,4 +536,8 @@ video.vimg { width: 100%; background: #000; }
 .fmtb { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 8px; color: var(--sav-color-text); font-size: 1.05rem; }
 .fmtb:hover { background: var(--sav-color-surface-2); } .fmtb:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: -2px; }
 @media (max-width: 600px) { .fmtb { width: 2.4rem; height: 2.4rem; } }
-
+/* Listened / Watched: the badge of Read with headphones or an eye */
+.tk.played { display: inline-flex; align-items: center; gap: .15rem; } .tk.played > span { display: inline-flex; } .tk.played sav-icon { font-size: .82rem; }
+.btext sup, .btext sub { font-size: .72em; line-height: 0; } .btext sup { vertical-align: .55em; } .btext sub { vertical-align: -.25em; }
+/* the ticks of a video message are on the page, not on a bubble: the colour of Read of the page */
+.msg.me:has(.bvmsg) .tk.read { color: var(--read); } .msg.me:has(.bvmsg) .tk.read .tkon { stroke: var(--sav-color-surface); }

@@ -3,7 +3,7 @@ title: Write messages
 summary: Send, reply, react, edit and delete a message, the ticks, drafts, the search, the position and disappearing messages.
 category: create
 order: 10
-keywords: message, position, location, send location, where I am, map, write, send, reply, reaction, emoji, edit, delete, delete for everyone, ticks, read, delivered, draft, search, disappearing messages, timer, bold, italic, underline, strikethrough, overline, spoiler, code, monospace, quote, formatting
+keywords: message, position, location, send location, where I am, map, write, send, reply, reaction, emoji, edit, delete, delete for everyone, ticks, read, delivered, draft, search, disappearing messages, timer, bold, italic, underline, strikethrough, overline, spoiler, code, monospace, quote, formatting, superscript, subscript, listened, watched
 ---
 
 ## Write and send
@@ -14,7 +14,7 @@ A message can be up to 20,000 characters long. Web addresses become links, and a
 
 ## The format of the words
 
-Select some words in the box: a bar with the formats shows over it. Or use the keys, or write the marks yourself. Pressed again on words already formatted, the format goes.
+Select some words in the box: a bar with the formats shows over it, and the same formats are at the top of the right-click menu (or a long press, on phones). Or use the keys, or write the marks yourself. Pressed again on words already formatted, the format goes.
 
 | Format | Keys | Marks |
 | --- | --- | --- |
@@ -25,6 +25,8 @@ Select some words in the box: a bar with the formats shows over it. Or use the k
 | Strikethrough | [[key:Mod+Shift+X]] | `~~words~~` |
 | Spoiler | [[key:Mod+Shift+P]] | `\|\|words\|\|` |
 | Code (monospace) | [[key:Mod+Shift+M]] | `` `words` `` |
+| Superscript (x²) | [[key:Mod+.]] | `^{words}` |
+| Subscript (H₂O) | [[key:Mod+,]] | `_{words}` |
 | Quote | [[key:Mod+Shift+.]] | `> ` at the start of the line |
 | Link with words | [[key:Mod+K]] | `[words](https://…)` |
 
@@ -49,6 +51,8 @@ Under each of your messages, next to the time:
 | one tick | **Sent**: the server got it |
 | two ticks | **Delivered**: it reached a device of the other person |
 | two ticks in a coloured badge | **Read**: they read it, if they let it be known |
+| the badge with headphones [[icon:headphones|Listened]] | **Listened**: they heard the voice message or the audio (almost) to the end |
+| the badge with an eye [[icon:eye|Watched]] | **Watched**: they watched the video or the video message (almost) to the end |
 | [[icon:circle-alert|Not sent]] | it did not leave: press **Send again** |
 
 In a group the ticks become two when the message reached everyone, in the badge when everyone read it. **What the ticks mean**, in the [[icon:info|Details]] panel of every chat and in Message info, explains them with their signs. Delivered and Read go both ways: if you do not let the others know them, you do not see them from the others either. Which ticks to see is chosen in [[menu:Settings > Messages]]; what to let others know in [[menu:Settings > Privacy]] ([Privacy and notifications](help:savchats/privacy-notifications)).
@@ -63,7 +67,7 @@ Move over a message: **React**, [[reply]] and [[icon:ellipsis|More]] appear. A r
 - **Reply** (or double-click the message): the quoted message shows above your reply. Pressing the quote takes you to the original message.
 - **Copy** copies the text.
 - **Edit**, only for your text messages, within 30 minutes of sending and if the chat allows it: change the text and send. Everyone sees **edited**: press it, or choose **Previous versions** in the menu, to see every version of the message, which always stay visible. With the box empty, [[key:Up]] edits your last message; [[key:Esc]] cancels.
-- **Message info**: when it was sent or received, whether it was edited, when it disappears, and for each person whether it is **Sent**, **Delivered** or **Read**, with the time.
+- **Message info**: when it was sent or received, whether it was edited, when it disappears, and for each person whether it is **Sent**, **Delivered**, **Read**, **Listened** or **Watched**, with the time. «Listened» and «Watched» follow the rules of «Read»: only who tells when they read sees them, and in a group that asks for it they hold for everybody.
 
 ## Delete a message
 

@@ -625,7 +625,8 @@ async function onReceipt(c, from, o) {
   const at = now();
   for (const m of found.values()) {
     if (!m.me) continue;
-    if (o.s === 'r') { m.rd = { ...(m.rd || {}), [from]: m.rd?.[from] || at }; m.dl = { ...(m.dl || {}), [from]: m.dl?.[from] || at }; } else m.dl = { ...(m.dl || {}), [from]: m.dl?.[from] || at };
+    if (o.s === 'p') m.pl = { ...(m.pl || {}), [from]: m.pl?.[from] || at }; // listened to or watched (almost) to the end
+    if (o.s === 'r' || o.s === 'p') { m.rd = { ...(m.rd || {}), [from]: m.rd?.[from] || at }; m.dl = { ...(m.dl || {}), [from]: m.dl?.[from] || at }; } else m.dl = { ...(m.dl || {}), [from]: m.dl?.[from] || at };
     putMsg(c.uid, m);
   }
 }
@@ -783,6 +784,18 @@ export async function readNow(c) {
   for (const [id, mids] of by) await sendTo(c, { k: 'rcpt', s: 'r', mids, g: c.type === 'g' ? c.gid : undefined }, { to: [id] }).catch(() => {});
 }
 
+/**
+ * A voice message, an audio, a video or a video message of somebody else heard or watched (almost) to its end: kept, and
+ * told to who sent it as «Listened» / «Watched» (a receipt «p»), with the same rules as Read: only by who tells Read (or in
+ * a group whose rules ask everybody), and seen only by who tells it.
+ */
+export async function markPlayed(c, m) {
+  if (!m || m.me || m.played || m.del || !m.from) return;
+  m.played = now();
+  putMsg(c.uid, m);
+  if (!pref('sendRead') && !c.rcpt) return;
+  await sendTo(c, { k: 'rcpt', s: 'p', mids: [m.mid], g: c.type === 'g' ? c.gid : undefined }, { to: [m.from] }).catch(() => {});
+}
 /** Messages that live only for a while and whose time is over: gone from the chat and the archive. */
 export async function sweep(c) {
   const box = S.msgs.get(c.uid);

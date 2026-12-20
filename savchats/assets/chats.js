@@ -12,7 +12,7 @@ import { btn, confirm, ctxAt, dialog, drop, empty, fail, h, icon, iconBtn, menuA
 import { getLang, has, t } from './i18n.js';
 import { S, now, tell, download, size } from './store.js';
 import { hideSpoilers, setPrefs, contact, convName, deleteConvForever, dropContact, dropMsgs, filesOf, fmtId, loadMsgs, nameOf, others, pref, putConv, putContact, restoreContact, restoreConv, trashConv, trashed, TRASH_DAYS } from './data.js';
-import { canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
+import { markPlayed, canDeleteAll, canEdit, canModerate, cleanRules, deleteForAll, deliver, editMsg, giveOwner, isAdmin, leaveGroup, moderate, presenceOf, proposeRules, proposeWait, answerRules, roleOf, RANK, ruleVote, ruleVoters, setRole, react, readNow, recorders, sendMsg, setTimer, sweep, sysMsg, typers, typing, sendGroup } from './sync.js';
 import { frame, head, newCommands, titleCount, vaultCommand } from './shell.js';
 import { commands, go, showShortcuts, userMenu } from './account.js';
 import { isOpen, unlock, vaultError, vaultForm, awake } from './vault.js';
@@ -46,12 +46,18 @@ export function stateOf(m, c) {
   if (m.st === 'sending') return 'sending';
   const to = (m.to || []).filter((x) => x !== S.me?.id);
   let s = 'sent';
-  if (to.length && to.every((x) => m.rd?.[x])) s = 'read';
+  if (to.length && playKind(m) && to.every((x) => m.pl?.[x])) s = playKind(m); // listened to / watched, by all
+  else if (to.length && to.every((x) => m.rd?.[x])) s = 'read';
   else if (to.length && to.every((x) => m.dl?.[x])) s = 'delivered';
-  if (s === 'read' && !seesRead(c)) s = 'delivered';
+  if ((s === 'heard' || s === 'seen' || s === 'read') && !seesRead(c)) s = 'delivered';
   if (s === 'delivered' && !seesDelivered(c)) s = 'sent';
   if (s === 'sent' && !pref('tickSent')) s = '';
   return s;
+}
+/** What a message is to be heard or watched as: 'heard' (a voice message, an audio), 'seen' (a video, a video message), or null. */
+export function playKind(m) {
+  if (!m || m.t !== 'file' || !m.file || m.album?.length > 1) return null;
+  return isVoice(m.file) || isAudio(m.file) ? 'heard' : isVideo(m.file) ? 'seen' : null;
 }
 /**
  * Receipts go both ways: who does not tell when they got or read a message (Settings › Privacy) does not see it from the
@@ -62,14 +68,15 @@ export const seesRead = (c) => pref('tickRead') && (pref('sendRead') || !!c?.rcp
 const ONE = '<path d="M5 8.6l3.6 3.6L17 3.8"/>', TWO = '<path d="M1.5 8.6l3.6 3.6L13.5 3.8"/><path d="M9.6 11.6l.6.6L18.6 3.8"/>';
 /** Read: the two ticks cut out of a filled badge, so it differs from Delivered by its shape too, not only by its colour. */
 const READ = '<rect x=".5" y=".5" width="25" height="15" rx="7.5" fill="currentColor" stroke="none"/><g class="tkon" transform="translate(3.2 1.6) scale(.95 .82)"><path d="M1.5 8.6l3.6 3.6L13.5 3.8"/><path d="M9.6 11.6l.6.6L18.6 3.8"/></g>';
-const tickSvg = (s) => (s === 'read' ? `<svg viewBox="0 0 26 16" width="22" height="13.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${READ}</svg>`
+const tickSvg = (s) => (s === 'read' || s === 'heard' || s === 'seen' ? `<svg viewBox="0 0 26 16" width="22" height="13.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${READ}</svg>`
   : `<svg viewBox="0 0 20 15" width="17" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${s === 'sent' ? ONE : TWO}</svg>`);
 /** What the ticks mean, with the ticks themselves: in a small window by an «i» (the settings, the details of a chat). */
 export function ticksLegend(placement = 'bottom', withLabel = true) {
   const one = (s, pic) => h('div.tklrow', h('span.tklpic', pic), h('span', h('b', t('st_' + s)), h('small', t('tkl_' + s))));
   const pic = (s) => h('span.tk.' + s, { html: tickSvg(s) });
   return h('sav-info-tip.tklegend', { heading: t('tkl_title'), label: withLabel ? t('tkl_label') : null, placement, size: 'sm', style: '--width: 22rem' },
-    h('div.tkl', one('sending', h('span.tk.sending', icon('clock'))), one('sent', pic('sent')), one('delivered', pic('delivered')), one('read', pic('read')), one('failed', h('span.tk.failed', icon('circle-alert'))),
+    h('div.tkl', one('sending', h('span.tk.sending', icon('clock'))), one('sent', pic('sent')), one('delivered', pic('delivered')), one('read', pic('read')),
+      one('heard', playedTicks('heard')), one('seen', playedTicks('seen')), one('failed', h('span.tk.failed', icon('circle-alert'))),
       h('p.tklnote', t('tkl_both'))));
 }
 /** The status of a contact: a coloured dot and its word (nothing when this account does not share its own). */
@@ -89,9 +96,12 @@ export function levelsHelp(placement = 'bottom') {
   const one = (l) => h('div.tklrow', h('span.tklpic', levelDots(l)), h('span', h('b', t('level_' + l)), h('small', t('lvl_how_' + l))));
   return h('sav-info-tip.lvlhelp', { heading: t('lvl_title'), placement, size: 'sm', style: '--width: 22rem' }, h('div.tkl', one(1), one(2), one(3), h('p.tklnote', t('lvl_key'))));
 }
+/** Listened to / watched: the badge of Read with headphones or an eye beside it (a shape more, not a colour). */
+const playedTicks = (s, title) => h('span.tk.read.played', { title: title || t('st_' + s), role: 'img', 'aria-label': t('st_' + s) }, h('span', { html: tickSvg('read') }), icon(s === 'heard' ? 'headphones' : 'eye'));
 export function ticks(m, c) {
   const s = stateOf(m, c);
   if (!s) return null;
+  if (s === 'heard' || s === 'seen') return playedTicks(s);
   if (s === 'failed') return h('span.tk.failed', { title: t('st_failed') }, icon('circle-alert'));
   if (s === 'sending') return h('span.tk.sending', { title: t('st_sending') }, icon('clock'));
   return h('span.tk.' + s, { title: t('st_' + s), role: 'img', 'aria-label': t('st_' + s), html: tickSvg(s) });
@@ -731,10 +741,10 @@ async function convView(pane, c, o = {}) {
       if (isFetched(f)) fetchFile(f).then((b) => { img.src = URL.createObjectURL(b); });
       return wrap;
     }
-    if (isVoice(f)) return voicePlayer({ dur: f.dur, wave: waveOf(f), load: () => fetchFile(f) });
+    if (isVoice(f)) return voicePlayer({ dur: f.dur, wave: waveOf(f), load: () => fetchFile(f), onAudio: (a) => watchPlay(a, m) });
     if ((isVideo(f) || isAudio(f))) {
       const holder = h('div.bmedia');
-      const show = async () => { const b = await fetchFile(f, (p) => { bar.value = Math.round(p * 100); }); put(holder, h(isVideo(f) ? 'video' : 'audio', { src: URL.createObjectURL(b), poster: isVideo(f) ? f.thumb || null : null, controls: true, preload: 'metadata', playsinline: true })); };
+      const show = async () => { const b = await fetchFile(f, (p) => { bar.value = Math.round(p * 100); }); const el = h(isVideo(f) ? 'video' : 'audio', { src: URL.createObjectURL(b), poster: isVideo(f) ? f.thumb || null : null, controls: true, preload: 'metadata', playsinline: true }); watchPlay(el, m); put(holder, el); };
       const bar = h('sav-progress-bar', { value: 0, hidden: true });
       if (isFetched(f)) show(); else put(holder, h('button.bfile', { type: 'button', onclick: async () => { bar.hidden = false; try { await show(); } catch (e) { fail(e); bar.hidden = true; } } }, icon(isVideo(f) ? 'film' : 'audio-lines'), h('span', h('b', f.name), h('small', size(f.size || 0))), icon('play')), bar);
       return holder;
@@ -743,6 +753,15 @@ async function convView(pane, c, o = {}) {
     return h('div', h('button.bfile', { type: 'button', title: t('download'), onclick: async () => { bar.hidden = false; try { download(await fetchFile(f, (p) => { bar.value = Math.round(p * 100); }), f.name); } catch (e) { fail(e); } finally { bar.hidden = true; } } }, icon(/pdf$/i.test(f.name) ? 'file-text' : 'file'), h('span', h('b', f.name), h('small', size(f.size || 0))), icon('download')), bar);
   }
 
+  /** Heard or watched (almost) to the end, once: «Listened» / «Watched» goes to who sent it (sync.js markPlayed). */
+  function watchPlay(media, m) {
+    if (!media || m.me || m.played) return;
+    let done = false;
+    const go = () => { if (done) return; done = true; media.removeEventListener('timeupdate', chk); markPlayed(c, m).catch(() => {}); };
+    const chk = () => { const d = media.duration; if (d && isFinite(d) && d > 0 && media.currentTime / d >= 0.9) go(); };
+    media.addEventListener('timeupdate', chk);
+    media.addEventListener('ended', go, { once: true });
+  }
   /** A video message: a circle with its first frame and its length; pressed, it plays there (with its sound, if it has one). */
   function vidMsgView(m, f) {
     const time = h('span.vmdur', fmtDur(f.dur));
@@ -756,6 +775,7 @@ async function convView(pane, c, o = {}) {
         try {
           const b = await fetchFile(f);
           v = h('video', { src: URL.createObjectURL(b), playsinline: true, preload: 'auto' });
+          watchPlay(v, m);
           v.addEventListener('timeupdate', () => { const d = v.duration && isFinite(v.duration) ? v.duration : f.dur || 1; box.style.setProperty('--p', String(Math.min(1, v.currentTime / d))); time.textContent = fmtDur(Math.max(0, d - v.currentTime)); });
           v.addEventListener('ended', () => { box.classList.remove('playing'); box.style.setProperty('--p', '0'); time.textContent = fmtDur(f.dur); put(box.querySelector('.vmicon'), icon('play')); });
           box.querySelector('img, .vmnone')?.remove();
@@ -804,7 +824,7 @@ async function convView(pane, c, o = {}) {
         const b = await fetchFile(f, (p) => { ring.value = Math.round(p * 100); });
         if (my !== seq) return;
         if (isImage(f)) { if (img) img.src = URL.createObjectURL(b); else put(stage, h('img.vimg', { src: URL.createObjectURL(b), alt: f.name })); }
-        else put(stage, h('video.vimg', { src: URL.createObjectURL(b), poster: f.thumb || null, controls: true, autoplay: true, playsinline: true }));
+        else { const vv = h('video.vimg', { src: URL.createObjectURL(b), poster: f.thumb || null, controls: true, autoplay: true, playsinline: true }); if (list.length === 1) watchPlay(vv, m); put(stage, vv); }
       } catch (e) { if (my === seq) fail(e); } finally { ring.remove(); }
       // the next one fetched meanwhile, so going on is quick
       if (many && my === seq) { const nx = list[(i + 1) % list.length]; if (!isFetched(nx) && nx.size < 15e6) fetchFile(nx).catch(() => {}); }
@@ -867,7 +887,7 @@ async function convView(pane, c, o = {}) {
   }
   function msgInfo(c, m) {
     const row = (label, val) => h('div.orow', h('div.orow-t', h('b', label)), h('div.orow-c', val));
-    const people = (m.me ? m.to || [] : []).map((id) => row(nameOf(id), h('span.muted', m.rd?.[id] && seesRead(c) ? t('st_read') + ' · ' + new Date(m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : (m.dl?.[id] || m.rd?.[id]) && seesDelivered(c) ? t('st_delivered') + ' · ' + new Date(m.dl[id] || m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : t('st_sent'))));
+    const people = (m.me ? m.to || [] : []).map((id) => row(nameOf(id), h('span.muted', m.pl?.[id] && playKind(m) && seesRead(c) ? t('st_' + playKind(m)) + ' · ' + new Date(m.pl[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : m.rd?.[id] && seesRead(c) ? t('st_read') + ' · ' + new Date(m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : (m.dl?.[id] || m.rd?.[id]) && seesDelivered(c) ? t('st_delivered') + ' · ' + new Date(m.dl[id] || m.rd[id]).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB') : t('st_sent'))));
     dialog({ title: t('msg_info'), width: '28rem', body: h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows',
       row(t(m.me ? 'sent_at' : 'received_at'), new Date(m.me ? m.at : m.rx || m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')),
       !m.me ? row(t('sent_at'), new Date(m.at).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB')) : null,
@@ -897,19 +917,19 @@ async function convView(pane, c, o = {}) {
   const field = () => ta.shadowRoot?.querySelector('textarea') || ta.querySelector?.('textarea');
   const mod = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl+';
   const keyName = (x) => mod + (x.shift ? '⇧' : '') + x.key.toUpperCase();
-  function mark(m) {
+  function mark(m, e = m) {
     const el = field();
     if (!el || c.left) return;
-    const v = String(ta.value || ''), a = el.selectionStart ?? v.length, b = el.selectionEnd ?? v.length, n = m.length;
+    const v = String(ta.value || ''), a = el.selectionStart ?? v.length, b = el.selectionEnd ?? v.length, n = m.length, k = e.length;
     let nv, sa, sb;
-    if (a >= n && v.slice(a - n, a) === m && v.slice(b, b + n) === m) { nv = v.slice(0, a - n) + v.slice(a, b) + v.slice(b + n); sa = a - n; sb = b - n; } // marked around: unmarked
-    else if (b - a >= 2 * n && v.slice(a, a + n) === m && v.slice(b - n, b) === m) { nv = v.slice(0, a) + v.slice(a + n, b - n) + v.slice(b); sa = a; sb = b - 2 * n; } // marked inside
+    if (a >= n && v.slice(a - n, a) === m && v.slice(b, b + k) === e) { nv = v.slice(0, a - n) + v.slice(a, b) + v.slice(b + k); sa = a - n; sb = b - n; } // marked around: unmarked
+    else if (b - a >= n + k && v.slice(a, a + n) === m && v.slice(b - k, b) === e) { nv = v.slice(0, a) + v.slice(a + n, b - k) + v.slice(b); sa = a; sb = b - n - k; } // marked inside
     else {
       // the spaces at the edges of the selection stay outside the marks (a mark holds only around words)
       let x = a, y = b;
       while (x < y && /\s/.test(v[x])) x++;
       while (y > x && /\s/.test(v[y - 1])) y--;
-      nv = v.slice(0, x) + m + v.slice(x, y) + m + v.slice(y); sa = x + n; sb = y + n;
+      nv = v.slice(0, x) + m + v.slice(x, y) + e + v.slice(y); sa = x + n; sb = y + n;
     }
     ta.value = nv; swap();
     setTimeout(() => { ta.focus(); try { field()?.setSelectionRange(sa, sb); } catch { /* not a text field */ } showBar(); }, 0);
@@ -937,7 +957,7 @@ async function convView(pane, c, o = {}) {
   }
   const fmtBtn = (ic, label, keys, run) => { const b = h('button.fmtb', { type: 'button', title: label + (keys ? ` (${keys})` : ''), 'aria-label': label }, icon(ic)); b.addEventListener('pointerdown', (e) => e.preventDefault()); b.addEventListener('click', run); return b; };
   const fmtBar = h('div.fmtbar', { role: 'toolbar', 'aria-label': t('fmt_bar'), hidden: true },
-    MARKS.map((x) => fmtBtn(x.icon, t('fmt_' + x.k), keyName(x), () => mark(x.m))),
+    MARKS.map((x) => fmtBtn(x.icon, t('fmt_' + x.k), keyName(x), () => mark(x.m, x.e))),
     h('span.fmtsep'),
     fmtBtn('text-quote', t('fmt_quote'), mod + '⇧.', quote),
     fmtBtn('link', t('fmt_link'), mod + 'K', linkWords));
@@ -948,12 +968,20 @@ async function convView(pane, c, o = {}) {
     fmtBar.hidden = !on;
   }
   document.addEventListener('selectionchange', () => { if (!fmtBar.isConnected) return; showBar(); });
+  // the right click (a long press on phones) on words selected in the box: the same formats, with their keys
+  ta.soMenu = () => {
+    const el = field();
+    if (!el || c.left || !(el.selectionEnd > el.selectionStart)) return null;
+    return [{ head: t('fmt_bar') },
+      ...MARKS.map((x) => [x.icon, t('fmt_' + x.k), () => mark(x.m, x.e), { kbd: 'Mod+' + (x.shift ? 'Shift+' : '') + x.key.toUpperCase() }]),
+      ['text-quote', t('fmt_quote'), quote, { kbd: 'Mod+Shift+.' }], ['link', t('fmt_link'), linkWords, { kbd: 'Mod+K' }]];
+  };
   ta.addEventListener('focusout', () => setTimeout(() => { if (!fmtBar.matches(':hover')) fmtBar.hidden = true; }, 120));
   ta.addEventListener('keydown', (e) => {
     if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const m = MARKS.find((x) => x.key.toLowerCase() === k && !!x.shift === e.shiftKey);
-    if (m) { e.preventDefault(); e.stopPropagation(); mark(m.m); return; }
+    if (m) { e.preventDefault(); e.stopPropagation(); mark(m.m, m.e); return; }
     if (k === 'k' && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); linkWords(); return; }
     if ((k === '.' || k === '>') && e.shiftKey) { e.preventDefault(); e.stopPropagation(); quote(); }
   }, true);
@@ -1298,7 +1326,7 @@ addEventListener('ch-lock', stopVoices);
  * A voice message to hear: play/pause, its bars (filled as it plays; a click or the arrows go to a point), the time, the
  * speed (1×, 1.5×, 2×, kept in this browser). load() gives the sound, fetched and opened only at the first play.
  */
-function voicePlayer({ dur, wave, load }) {
+function voicePlayer({ dur, wave, load, onAudio }) {
   dur = Number(dur) || 0;
   const bars = (wave?.length ? wave : Array(48).fill(3)).map((v) => h('i', { style: `--v:${Math.max(1, Math.min(15, v))}` }));
   const line = h('div.vwave', { role: 'slider', tabindex: 0, 'aria-label': t('voice_pos'), 'aria-valuemin': 0, 'aria-valuemax': Math.round(dur), 'aria-valuenow': 0, 'aria-valuetext': fmtDur(0) }, bars);
@@ -1329,6 +1357,7 @@ function voicePlayer({ dur, wave, load }) {
       audio.addEventListener('timeupdate', paint);
       audio.addEventListener('play', () => { if (playing && playing !== audio) playing.pause(); playing = audio; shown(true); });
       audio.addEventListener('pause', () => { if (playing === audio) playing = null; shown(false); });
+      onAudio?.(audio); // before its own end: «Listened» is told at the end, then it goes back to the start
       audio.addEventListener('ended', () => { audio.currentTime = 0; shown(false); paint(); });
       return audio;
     } catch (e) { wait = null; throw e; } finally { play.classList.remove('busy'); }

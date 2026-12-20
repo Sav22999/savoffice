@@ -1,7 +1,14 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.0';
+export const VERSION = '1.7.0';
 
 export const CHANGES = [
+  {
+    v: '1.7.0', date: '2026-12-20', items: [
+      ['Listened and Watched: a voice message, an audio, a video or a video message heard or watched (almost) to the end shows it on its ticks and in the message info; same rules as Read', 'Ascoltato e Visto: un vocale, un audio, un video o un messaggio video ascoltato o guardato (quasi) fino alla fine lo mostra sulle spunte e nelle info del messaggio; stesse regole di Letto'],
+      ['Superscript and subscript (⌘/Ctrl+. and ⌘/Ctrl+,)', 'Apice e pedice (⌘/Ctrl+. e ⌘/Ctrl+,)'],
+      ['The formats also in the right-click menu (a long press on phones) on the selected words, with their keys', 'I formati anche nel menu del tasto destro (tenendo premuto sul telefono) sulle parole selezionate, con i loro tasti'],
+    ],
+  },
   {
     v: '1.6.0', date: '2026-12-20', items: [
       ['The format of the words: bold, italic, underline, overline, strikethrough, spoiler, code (monospace), quotes and links with words', 'Il formato delle parole: grassetto, corsivo, sottolineato, linea sopra, barrato, spoiler, codice (monospazio), citazioni e link con parole'],
