@@ -20,7 +20,7 @@ import { pollDialog, pollView, closePoll } from './polls.js';
 import { locDialog, locName, locView } from './location.js';
 import { inviteView } from './suite.js';
 import { cardView, cardText, cardDialog } from './cards.js';
-import { emojiPicker, closePicker } from './emoji.js';
+import { emojiPicker, closePicker, withSkin } from './emoji.js';
 import { firstLink, makePreview, previewView, cleanPreview } from './links.js';
 import { draw as drawFormat, hasMarks, MARKS } from './format.js';
 import { canRecordVideo, isVidMsg, MAX_VIDEO_MSG, openCamera, recordVideo, ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, kindOf, KINDS, splitKind, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
@@ -957,7 +957,7 @@ async function convView(pane, c, o = {}) {
 
   function reactPop(anchor, c, m) {
     const r = anchor.getBoundingClientRect();
-    const items = REACTIONS.map((e) => h('button.remo', { type: 'button', class: m.re?.[S.me.id] === e ? 'on' : '', onclick: () => { pop.remove(); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); } }, e));
+    const items = REACTIONS.map(withSkin).map((e) => h('button.remo', { type: 'button', class: m.re?.[S.me.id] === e ? 'on' : '', onclick: () => { pop.remove(); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); } }, e));
     const more = h('button.remo.remore', { type: 'button', title: t('emoji_more'), 'aria-label': t('emoji_more'), onclick: () => emojiPicker(more, (e) => { pop.remove(); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); }) }, icon('smile-plus'));
     items.push(more);
     const pop = h('div.rpop', { role: 'menu', style: `left:${Math.max(8, Math.min(innerWidth - 300, r.left - 120))}px;top:${Math.max(8, r.top - 56)}px` }, items);
@@ -969,7 +969,7 @@ async function convView(pane, c, o = {}) {
   function msgMenu(c, m) {
     const mine = !!m.me, txt = m.text;
     return [
-      { head: h('div.rrow', REACTIONS.map((e) => h('button.remo', { type: 'button', class: m.re?.[S.me.id] === e ? 'on' : '', onclick: () => { document.querySelectorAll('.ctxm, .so-ctx').forEach((x) => x.hide?.()); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); } }, e)),
+      { head: h('div.rrow', REACTIONS.map(withSkin).map((e) => h('button.remo', { type: 'button', class: m.re?.[S.me.id] === e ? 'on' : '', onclick: () => { document.querySelectorAll('.ctxm, .so-ctx').forEach((x) => x.hide?.()); react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail); } }, e)),
         h('button.remo.remore', { type: 'button', title: t('emoji_more'), 'aria-label': t('emoji_more'), onclick: (ev) => { const b = ev.currentTarget; emojiPicker(b, (e) => react(c, m, m.re?.[S.me.id] === e ? '' : e).catch(fail)); setTimeout(() => document.querySelectorAll('.ctxm, .so-ctx').forEach((x) => x.hide?.()), 0); } }, icon('smile-plus'))) },
       ['reply', t('reply'), () => startReply(m)],
       txt ? ['copy', t('copy'), () => copyText(txt)] : null,

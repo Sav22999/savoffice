@@ -16,6 +16,9 @@ const used = (e) => { try { localStorage.setItem(RECENT, JSON.stringify([e, ...r
 const SKIN = 'savchats-emoji-skin', TONES = ['', '\u{1F3FB}', '\u{1F3FC}', '\u{1F3FD}', '\u{1F3FE}', '\u{1F3FF}'];
 const skin = () => { try { const s = localStorage.getItem(SKIN) || ''; return TONES.includes(s) ? s : ''; } catch { return ''; } };
 const toned = (e, s = skin()) => e.split('{{skin_tone}}').join(s);
+/** An emoji of one person or hand (👍, 🙏…) with the skin tone chosen in the picker; any other as it is (the quick
+ *  reactions). */
+export const withSkin = (e) => { const b = String(e).replace(/\uFE0F/g, ''); return skin() && /^\p{Emoji_Modifier_Base}$/u.test(b) ? b + skin() : e; };
 const fold = (x) => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 let data = null;
