@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.1';
+export const VERSION = '1.6.2';
 
 export const CHANGES = [
+  {
+    v: '1.6.2', date: '2026-12-21', items: [
+      ['In English, the template Lead sheet has a name that fits its card in the New score window', 'In inglese il modello Lead sheet ha un nome che sta nella sua scheda della finestra Nuovo spartito'],
+    ],
+  },
   {
     v: '1.6.1', date: '2026-12-21', items: [
       ['Customise the bars (⋮ → Customise the bars, or a right click on a bar): choose the buttons of the bar of the notes and of the bar at the top and their order, as in the other apps of SavOffice; the bar of the notes can also hold the 64th note, double flat and sharp, octave up and down, staccato, tenuto, accent, marcato, fermata, slur, crescendo and diminuendo. Kept with your account', 'Personalizza le barre (⋮ → Personalizza le barre, o clic destro su una barra): scegli i pulsanti della barra delle note e della barra in alto e il loro ordine, come nelle altre app di SavOffice; la barra delle note può avere anche la semibiscroma, doppio bemolle e doppio diesis, un’ottava sopra e sotto, staccato, tenuto, accento, marcato, corona, legatura di portamento, crescendo e diminuendo. Resta salvato nel tuo account'],

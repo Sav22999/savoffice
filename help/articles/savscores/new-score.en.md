@@ -38,7 +38,7 @@ A time signature not in the list, another tempo or a change of key halfway are p
 | **Choir SATB** | soprano, alto, tenor, bass |
 | **Choir and piano** | the four voices of the choir and the piano |
 | **String quartet** | violin I, violin II, viola, cello |
-| **Lead sheet (melody and chords)** | one staff with no name, for a melody, its lyrics and chord symbols |
+| **Lead sheet** (melody and chords) | one staff with no name, for a melody, its lyrics and chord symbols |
 | **Guitar** | guitar (treble clef an octave down) |
 | **Jazz band** | trumpet, alto sax, tenor sax, piano, bass guitar, drum set |
 | **Wind quintet** | flute, oboe, clarinet, horn, bassoon |

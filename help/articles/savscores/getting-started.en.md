@@ -19,7 +19,7 @@ SavScores is for **writing sheet music**: notes and rests on the staff, clefs, k
 
 1. Open [SavScores](app:savscores) and press [[new]] at the top left (or **All templates**).
 2. Write a title and, if you like, the composer.
-3. Choose a template: **Piano**, **Melody**, **Voice and piano**, **Choir SATB**, **Lead sheet (melody and chords)**, **String quartet**, **Guitar**, **Drums** and others.
+3. Choose a template: **Piano**, **Melody**, **Voice and piano**, **Choir SATB**, **Lead sheet** (melody and chords), **String quartet**, **Guitar**, **Drums** and others.
 4. Choose the key, the time signature, the tempo and how many measures to begin with; a pickup measure if the piece starts before the first beat.
 5. Press **Create**: the score opens, with empty measures ready for the notes.
 

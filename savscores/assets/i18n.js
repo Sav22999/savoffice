@@ -231,7 +231,7 @@ const T = {
   t_choir: ["Choir SATB", "Coro SATB"],
   t_choir_piano: ["Choir and piano", "Coro e pianoforte"],
   t_quartet: ["String quartet", "Quartetto d’archi"],
-  t_lead: ["Lead sheet (melody and chords)", "Melodia e accordi"],
+  t_lead: ["Lead sheet", "Melodia e accordi"],
   t_guitar: ["Guitar", "Chitarra"],
   t_band: ["Jazz band", "Gruppo jazz"],
   t_winds: ["Wind quintet", "Quintetto di fiati"],

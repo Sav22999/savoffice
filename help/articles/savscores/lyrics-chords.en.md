@@ -26,4 +26,4 @@ The chord symbol is also corrected or removed in the **Chord symbol** field of t
 To hear the chords while the score plays, turn on **Play the chord symbols** in the [[icon:audio-lines|Sound]] panel.
 
 > [!tip]
-> The **Lead sheet (melody and chords)** template is a single staff ready for a melody, its words and its chords. Some examples in **Templates** already have chord symbols: look at them to see how they are written.
+> The **Lead sheet** template (melody and chords) is a single staff ready for a melody, its words and its chords. Some examples in **Templates** already have chord symbols: look at them to see how they are written.
