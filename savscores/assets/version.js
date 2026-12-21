@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.3';
+export const VERSION = '1.6.4';
 
 export const CHANGES = [
+  {
+    v: '1.6.4', date: '2026-12-21', items: [
+      ['Note input is easier to see: its name is written on the button (on phones the pencil, outlined), the button is solid while it is on and a line runs under the bar of the notes; typing a note or playing the piano keyboard with it off and nothing selected says how to write, and so does the line at the bottom', 'Inserimento note si vede meglio: il nome è scritto sul pulsante (sui telefoni la matita, con il bordo), il pulsante è pieno quando è attivo e una linea corre sotto la barra delle note; scrivere una nota o suonare la tastiera quando è spento e non c’è niente di selezionato dice come scrivere, e lo dice anche la riga in basso'],
+      ['The buttons of the bar at the top that phones do not show are hidden again also when the window becomes narrow', 'I pulsanti della barra in alto che i telefoni non mostrano si nascondono di nuovo anche quando la finestra diventa stretta'],
+    ],
+  },
   {
     v: '1.6.3', date: '2026-12-21', items: [
       ['In English, the template Lead sheet has a name that fits its card in the New score window', 'In inglese il modello Lead sheet ha un nome che sta nella sua scheda della finestra Nuovo spartito'],

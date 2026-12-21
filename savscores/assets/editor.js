@@ -841,7 +841,16 @@ export async function editorScreen(root, id) {
   const durB = {};
   const DUR_KEYS = { 1: '7', 2: '6', 4: '5', 8: '4', 16: '3', 32: '2', 64: '1' };
   for (const d of [1, 2, 4, 8, 16, 32, 64]) durB[d] = iconBtn('m-n' + d, t('dur_' + d), () => setDuration(d, 0), { kbd: DUR_KEYS[d] });
-  const inputB = iconBtn('m-pencil', t('input_mode'), () => setInput(!input.on), { kbd: 'N' });
+  // Note input has its name written out (not only the pencil): without it clicks and letters select and change, they
+  // do not write; solid while it is on
+  const inBtn = h('sav-button.inb', { size: 'sm', variant: 'neutral', appearance: 'outline', 'aria-pressed': 'false' }, icon('m-pencil', { slot: 'prefix' }), h('span.intx', t('input_mode')));
+  inBtn.addEventListener('click', () => setInput(!input.on));
+  const inputB = h('sav-tooltip', { content: `${t('input_how_t')} (${K('N')})`, placement: 'bottom', delay: 350 }, inBtn);
+  inputB.button = inBtn;
+  inputB.on = (v) => { inBtn.variant = v ? 'primary' : 'neutral'; inBtn.appearance = v ? 'solid' : 'outline'; inBtn.setAttribute('aria-pressed', String(!!v)); };
+  // what to do to write, when something was tried with Note input off and nothing to change (not more than every few seconds)
+  let hinted = 0;
+  const inputHint = () => { if (Date.now() - hinted < 6000) return; hinted = Date.now(); toast(t('input_how'), 'neutral'); };
   const dotB = iconBtn('m-dot', t('dot'), () => toggleDot(1), { kbd: '.' }), ddotB = iconBtn('m-ddot', t('ddot'), () => toggleDot(2));
   // a rest: written at the cursor while entering notes, or what the selection becomes; with neither, how to do it
   const restHow = () => toast(t('rest_how'), 'neutral');
@@ -933,7 +942,7 @@ export async function editorScreen(root, id) {
   const TB_DEF = ['undo', 'redo', '|', 'lyrics', 'chord', 'text', 'mark', 'append', '~', 'play', '|', 'download'];
   const NARROW = new Set(['lyrics', 'chord', 'text', 'mark', 'append', '|', '_']); // not on phones (as before: room for the title)
   const top = h('header.stop'), titleBox = h('div.etitle', { 'data-so-name': '' }, titleIn, status), accountBox = h('span.mhide', userMenu());
-  const layoutTitle = () => { let l = barList('title', TB_DEF, TB_ITEMS); if (mobile()) l = BARS ? BARS.layout(l.filter((k) => !NARROW.has(k))) : l; if (!l.includes('~')) l = [...l, '~']; top.replaceChildren(homeA, titleBox, ...l.map((k) => barEl(k, TB)).filter(Boolean), moreB, accountBox); };
+  const layoutTitle = () => { let l = barList('title', TB_DEF, TB_ITEMS); if (!l.includes('~')) l = [...l, '~']; top.replaceChildren(homeA, titleBox, ...l.map((k) => { const e = barEl(k, TB); e?.classList.toggle('mhide', NARROW.has(k)); return e; }).filter(Boolean), moreB, accountBox); };
   layoutTitle();
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice, a tab for each bar. */
   function barsDialog() {
@@ -1036,7 +1045,7 @@ export async function editorScreen(root, id) {
     const st = steps[sp], a = black ? (flats ? -1 : 1) : 0;
     const n = { s: oct * 7 + st, ...(a ? { a } : {}) };
     const p = partOf(sk);
-    if (!input.on && !chord) { ensurePlayer().preview(m + (p?.tr || 0) * 0, p?.ins || 'piano'); const x = selEv(); if (x && !x.e.r) mapNotes(() => n); return; }
+    if (!input.on && !chord) { ensurePlayer().preview(m + (p?.tr || 0) * 0, p?.ins || 'piano'); const x = selEv(); if (x && !x.e.r) mapNotes(() => n); else if (!x) inputHint(); return; }
     if (chord || (input.on && false)) return addNote(n);
     enter([n]);
   }
@@ -1233,6 +1242,7 @@ export async function editorScreen(root, id) {
       const x = selEv();
       if (x && !x.e.r) { mapNotes((n) => { const s = E.nearest(L2, n.s), a = keyAlters(keyOf(x.mi, x.sk))[L2]; return { ...n, s, a: a || undefined }; }); const y = selEv(); if (y) previewNotes(y.e.n, y.sk); }
       else if (x) { setInput(true); enter([noteFor(L2, x.mi, x.sk)]); }
+      else inputHint();
       return;
     }
   }
