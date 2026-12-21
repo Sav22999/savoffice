@@ -1,5 +1,24 @@
 /** Texts of the app, in English and Italian: the ones shared with the other apps of SavOffice (accounts, settings), then the groups and their expenses. */
 const T = {
+  // comments (comments.js)
+  comments: ['Comments', 'Commenti'], comment: ['Comment', 'Commento'],
+  cm_ph: ['Write a comment…', 'Scrivi un commento…'], cm_send: ['Comment', 'Commenta'], cm_reply: ['Reply…', 'Rispondi…'],
+  cm_resolve: ['Resolve', 'Risolvi'], cm_reopen: ['Reopen', 'Riapri'], cm_resolved: ['Resolved', 'Risolti'], cm_edited: ['edited', 'modificato'],
+  cm_all: ['All', 'Tutti'], cm_here: ['Here', 'Qui'],
+  cm_none: ['No comments yet.', 'Ancora nessun commento.'], cm_none_here: ['No comments here.', 'Nessun commento qui.'], cm_none_exp: ['No comments on this expense yet.', 'Ancora nessun commento su questa spesa.'],
+  cm_replies_1: ['1 reply', '1 risposta'], cm_replies_n: ['{n} replies', '{n} risposte'],
+  cm_del_t: ['The comment is deleted.', 'Il commento viene eliminato.'], cm_del_thread_t: ['The comment and its replies are deleted.', 'Il commento e le sue risposte vengono eliminati.'],
+  cm_only_read: ['You can read the comments, but not write them.', 'Puoi leggere i commenti, ma non scriverli.'],
+  cm_whole: ['The whole group', 'Tutto il gruppo'], cm_gone: ['An expense no longer there', 'Una spesa che non c’è più'],
+  cm_on: ['On {x}', 'Su: {x}'], cm_on_whole: ['On the whole group', 'Su tutto il gruppo'],
+  cm_who: ['Say who you are to write comments.', 'Di’ chi sei per scrivere commenti.'],
+  cm_who_account: ['{n} has an account: sign in to comment as {n}, or choose another person.', '{n} ha un account: accedi per commentare come {n}, oppure scegli un’altra persona.'],
+  g_mail: ['Emails', 'Email'], g_mail_t: ['When SavSplits writes to you.', 'Quando SavSplits ti scrive.'],
+  mail_cm: ['Email me about new comments', 'Avvisami via email dei nuovi commenti'], mail_cm_t: ['In the groups you own and in the threads you started.', 'Nei gruppi che hai creato e nelle discussioni che hai iniziato.'],
+  err_comment_not_found: ['This comment is no longer there.', 'Questo commento non c’è più.'], err_text_required: ['Write something first.', 'Scrivi prima qualcosa.'],
+  err_too_many_comments: ['Too many comments here.', 'Troppi commenti qui.'],
+  err_who_required: ['Say who you are first (Who are you?).', 'Prima di’ chi sei (Chi sei?).'], err_who_account: ['This person has an account: sign in to comment as them.', 'Questa persona ha un account: accedi per commentare a suo nome.'],
+
   // general
   cancel: ['Cancel', 'Annulla'], close: ['Close', 'Chiudi'], save: ['Save', 'Salva'], delete: ['Delete', 'Elimina'], create: ['Create', 'Crea'], add: ['Add', 'Aggiungi'], ok: ['OK', 'OK'],
   copy: ['Copy', 'Copia'], copied: ['Copied', 'Copiato'], more: ['More', 'Altro'], retry: ['Try again', 'Riprova'], remove: ['Remove', 'Rimuovi'], name: ['Name', 'Nome'], search: ['Search', 'Cerca'],

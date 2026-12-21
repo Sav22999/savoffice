@@ -77,7 +77,9 @@ const MAIL_TEXT = [
         'final_button' => 'Open the schedule',
         'share_subject' => '{by} shared the board “{title}” with you', 'share_title' => 'A board for you',
         'share_body' => '{by} shared the board “{title}” with you. You can: {role}.', 'share_button' => 'Open the board',
-        'role_viewer' => 'look at it', 'role_editor' => 'write and draw on it',
+        'role_viewer' => 'look at it', 'role_commenter' => 'look at it and comment on it', 'role_editor' => 'write and draw on it',
+        'cm_subject' => '{by} commented on “{title}”', 'cm_title' => 'A new comment',
+        'cm_body' => '{by} wrote a comment on the board “{title}”:', 'cm_button' => 'Open the board',
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -93,7 +95,9 @@ const MAIL_TEXT = [
         'final_button' => 'Apri la pianificazione',
         'share_subject' => '{by} ha condiviso con te la lavagna «{title}»', 'share_title' => 'Una lavagna per te',
         'share_body' => '{by} ha condiviso con te la lavagna «{title}». Puoi: {role}.', 'share_button' => 'Apri la lavagna',
-        'role_viewer' => 'guardarla', 'role_editor' => 'scriverci e disegnarci',
+        'role_viewer' => 'guardarla', 'role_commenter' => 'guardarla e commentarla', 'role_editor' => 'scriverci e disegnarci',
+        'cm_subject' => '{by} ha commentato «{title}»', 'cm_title' => 'Un nuovo commento',
+        'cm_body' => '{by} ha scritto un commento sulla lavagna «{title}»:', 'cm_button' => 'Apri la lavagna',
     ],
 ];
 

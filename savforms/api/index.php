@@ -11,9 +11,12 @@
  * Together:     forms.sync (the own changes as operations, those of the others since a revision, who is there: see
  *               lib/collab.php; forms.save sends whole parts and is turned into operations too)
  * Sharing:      share.get, share.add, share.role, share.until, share.window, share.remove, share.link (the link for
- *               collaborators: off, viewer, editor; renew: a new key), invite.create, invite.remove, invite.accept,
- *               link.open (the owner only, except the last two). Roles: viewer (the form and its answers, to look at),
- *               editor (changes the form, manages the answers), owner (also shares, trashes, deletes)
+ *               collaborators: off, viewer, commenter, editor; renew: a new key), invite.create, invite.remove,
+ *               invite.accept, link.open (the owner only, except the last two). Roles: viewer (the form and its answers, to
+ *               look at), commenter (also comments), editor (changes the form, manages the answers), owner (also shares,
+ *               trashes, deletes)
+ * Comments:     comment.list, comment.add, comment.edit, comment.delete, comment.resolve: the people who work on the form
+ *               only (never who answers it); forms.sync gives their stamp, so new ones arrive by themselves
  * Answers:      forms.summary (the charts), forms.answers (one by one), forms.answers.delete, forms.csv
  * Answering:    pub.form, pub.submit, pub.summary (no account needed, unless the form asks for one)
  * Reports:      report.add {kind: 'form', id} (anyone who has the link), master.reports, master.report, master.suspend: the
@@ -545,7 +548,8 @@ switch ($r) {
         $item = valid_item_id($b['item'] ?? null) || ($b['item'] ?? '') === 'head' ? (string)$b['item'] : '';
         $people = form_presence($f, $u, $client, $item);
         $state = form_state($f);
-        $info = ['state' => $state['state'], 'why' => $state['why'], 'responses' => (int)$f['responses'], 'updated' => iso($f['updated_at']), 'lastResponse' => iso($f['last_response_at'])];
+        $info = ['state' => $state['state'], 'why' => $state['why'], 'responses' => (int)$f['responses'], 'updated' => iso($f['updated_at']), 'lastResponse' => iso($f['last_response_at']),
+            'comments' => form_comments_stamp($f)]; // changed: the editor reads the comments again
         // a gap (the operations kept are fewer than the revisions missed): the browser loads the form again
         if ($since < $rev && (count($news) < $rev - $since || (int)$news[0]['rev'] !== $since + 1)) send_json(['ok' => true, 'reload' => true, 'rev' => $rev, 'applied' => $applied, 'refused' => $refused, 'role' => $role, 'people' => $people] + $info);
         $others = [];
@@ -719,6 +723,62 @@ switch ($r) {
         });
         fclose($out);
         exit;
+
+    // ================================================================ comments (as in SavPresentations)
+    // the people who work on the form: everybody who can open it reads them; Comment and Write add them and answer;
+    // their writer edits them; the writer of a thread and Write resolve it; the writer and the owner delete them
+
+    case 'comment.list':
+        $u = reader();
+        [$f] = require_form($u, $_GET['id'] ?? '');
+        send_json(['ok' => true, 'comments' => form_comments($f), 'stamp' => form_comments_stamp($f)]);
+
+    case 'comment.add':
+        // on a question (a: its id) or on the whole form (a: ''), or a reply (parent: the thread)
+        $u = writer();
+        $b = body();
+        [$f] = require_form($u, $b['id'] ?? '', 'commenter');
+        if (too_many_attempts('comment', 60, 10)) fail('rate_limited', 429);
+        $text = form_comment_text($b);
+        if ($text === '') fail('text_required', 422);
+        $parent = null;
+        $starter = 0;
+        $anchor = '';
+        if (!empty($b['parent'])) {
+            $th = q('SELECT id, user_id, anchor FROM ' . t('form_comments') . ' WHERE id = ? AND form_id = ? AND parent_id IS NULL', [(int)$b['parent'], $f['id']])->fetch();
+            if (!$th) fail('comment_not_found', 404);
+            [$parent, $starter, $anchor] = [(int)$th['id'], (int)$th['user_id'], (string)$th['anchor']];
+        } elseif (is_string($b['a'] ?? null) && preg_match('/^[A-Za-z0-9_-]{1,24}$/', $b['a'])) $anchor = $b['a'];
+        if ((int)q('SELECT COUNT(*) FROM ' . t('form_comments') . ' WHERE form_id = ?', [$f['id']])->fetchColumn() >= 2000) fail('too_many_comments', 422);
+        record_attempt('comment');
+        q('INSERT INTO ' . t('form_comments') . ' (form_id, parent_id, user_id, anchor, body, created_at) VALUES (?,?,?,?,?,?)', [$f['id'], $parent, $u['id'], $anchor, $text, now_utc()]);
+        $cid = (int)db()->lastInsertId();
+        form_comment_mail($f, $u, $text, $starter);
+        send_json(['ok' => true, 'id' => $cid, 'comments' => form_comments($f), 'stamp' => form_comments_stamp($f)]);
+
+    case 'comment.edit':
+    case 'comment.delete':
+    case 'comment.resolve':
+        $u = writer();
+        $b = body();
+        [$f, $role] = require_form($u, $b['id'] ?? '', 'commenter');
+        $c = q('SELECT * FROM ' . t('form_comments') . ' WHERE id = ? AND form_id = ?', [(int)($b['cid'] ?? 0), $f['id']])->fetch();
+        if (!$c) fail('comment_not_found', 404);
+        $own = (int)$c['user_id'] === (int)$u['id'];
+        if ($r === 'comment.edit') {
+            if (!$own) fail('forbidden', 403);
+            $text = form_comment_text($b);
+            if ($text === '') fail('text_required', 422);
+            q('UPDATE ' . t('form_comments') . ' SET body = ?, edited_at = ? WHERE id = ?', [$text, now_utc(), $c['id']]);
+        } elseif ($r === 'comment.delete') {
+            if (!$own && $role !== 'owner') fail('forbidden', 403);
+            q('DELETE FROM ' . t('form_comments') . ' WHERE id = ?', [$c['id']]);
+        } else {
+            if ($c['parent_id'] !== null) fail('bad_request', 422);
+            if (!$own && form_role_rank($role) < form_role_rank('editor')) fail('forbidden', 403);
+            q('UPDATE ' . t('form_comments') . ' SET resolved_at = ? WHERE id = ?', [empty($b['on']) ? null : now_utc(), $c['id']]);
+        }
+        send_json(['ok' => true, 'comments' => form_comments($f), 'stamp' => form_comments_stamp($f)]);
 
     // ================================================================ sharing with people (the owner), as in SavDocuments
 

@@ -6,13 +6,13 @@
 import { btn, copyText, dialog, errText, face, fail, h, icon, iconBtn, put, select, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, listById } from './store.js';
-import { confirmRemove, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
+import { confirmRemove, shareLevels, DOC_LEVELS } from '../../assets/savoffice/levels.js';
 import { reportDialog } from '../../assets/savoffice/report.js';
 import { syncSoon } from './together.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
 
-// the permissions of SavOffice (the ones of SavDrive): Read only and Write, each with what it allows
-const L = shareLevels(VIEWER_EDITOR);
+// the permissions of SavOffice (the ones of SavDrive): Read only, Comment and Write, each with what it allows
+const L = shareLevels(DOC_LEVELS);
 const roleSel = (value, onChange, o = {}) => L.select(value, onChange, { 'aria-label': t('a_access'), class: 'rolesel', ...o });
 const HOURS = () => [['1', t('exp_h1')], ['24', t('exp_h24')], ['168', t('exp_d7')], ['720', t('exp_d30')]];
 /** «Share» or, once somebody (or the link) has it, «Manage sharing»: the words of the button of a list. */

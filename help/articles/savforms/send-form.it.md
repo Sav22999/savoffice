@@ -38,5 +38,10 @@ modulo: anche le risposte che invii lì contano, quindi eliminale dopo se erano 
 > Il link non cambia mai: puoi mandarlo prima che il modulo apra. Fino ad allora, chi lo apre legge quando apre
 > ([Aprire e chiudere un modulo](help:savforms/open-and-close)).
 
-Ai moduli si risponde, non li modificano altre persone: SavForms non ha la modifica condivisa. Per le basi della
-condivisione in SavOffice vedi [Condividere in SavOffice](help:savoffice/share-basics).
+## Lavorare al modulo con altre persone
+
+Nella stessa finestra, **Persone che lavorano sul modulo** è un’altra cosa dal link per rispondere: scrivi l’indirizzo
+email e scegli **Scrittura** (cambia domande e impostazioni e gestisce le risposte), **Commento** (guarda il modulo e le
+risposte e lascia [commenti](help:savforms/comments)) o **Sola lettura** (guarda soltanto). Gli stessi permessi valgono
+per il link per i collaboratori e per i link usa e getta. Per le basi della condivisione in SavOffice vedi
+[Condividere in SavOffice](help:savoffice/share-basics).

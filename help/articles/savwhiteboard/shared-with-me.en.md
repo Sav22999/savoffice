@@ -13,6 +13,7 @@ Boards other people share with you show in the home, below yours, under **Shared
 Under the title is who shared it with you and what you can do:
 
 - **From Anna · you can edit**: you have the **Write** permission and draw together with the others;
+- **From Anna · you can comment**: you have **Comment**, you look at it and leave [comments](help:savwhiteboard/comments);
 - **From Anna · only to look**: you have **Read only**.
 
 ![Shared with me](img:savwhiteboard/shared-with-me "Under your boards, the boards shared with you, with who shared them and what you can do")
@@ -21,7 +22,7 @@ You can add them to [[starred]] with the [[star]], and they show in [[recent]] t
 
 ## On a board only to look at
 
-The tools disappear and **Move the board** stays: you can move, zoom, copy and download, but not change anything. The right click offers only what does not change the board.
+With **Read only** or **Comment** the tools disappear and **Move the board** stays: you can move, zoom, copy and download, but not change anything. With **Comment** the comments open by themselves and you can pin new ones to the board. The right click offers only what does not change the board.
 
 ## A copy of your own
 

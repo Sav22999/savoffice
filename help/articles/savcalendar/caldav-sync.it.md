@@ -46,7 +46,7 @@ Poi configura il dispositivo:
 
 - **I tuoi calendari**: nei due sensi. Eventi, ripetizioni con le loro eccezioni, invitati.
 - **I calendari condivisi con te**: col nome *Nome (Proprietario)*. Nei due sensi con permesso di **Scrittura**; con
-  **Sola lettura** il dispositivo non può cambiarli.
+  **Sola lettura** o **Commento** il dispositivo non può cambiarli (i [commenti](help:savcalendar/comments) restano nell’app).
 - **Non si sincronizzano**: le iscrizioni e ciò che arriva dalle altre app di SavOffice (SavSchedules, SavTasks…).
   Restano qui; il link privato di [[icon:refresh-cw|Sincronizza con altri calendari]] può mostrarli altrove
   ([Mostrare SavCalendar in altri calendari](help:savcalendar/show-elsewhere)).

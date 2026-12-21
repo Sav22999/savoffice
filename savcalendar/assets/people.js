@@ -13,9 +13,11 @@ import { confirmRemove, shareLevels } from '../../assets/savoffice/levels.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 // the permissions of SavOffice (the ones of SavDrive): the same names and words in every app, each with what it allows.
-// A calendar: Read only (view), Add only (add: new events, and the ones the person made) and Write (edit)
-export const CAL_LEVELS = { view: 'read', add: 'add', edit: 'write' };
+// A calendar: Read only (view), Comment (comment: Read only, and the comments on the events), Add only (add: new events,
+// and the ones the person made) and Write (edit). The link of a calendar (anyone with it) has no Comment: L_LINK
+export const CAL_LEVELS = { view: 'read', comment: 'comment', add: 'add', edit: 'write' };
 export const L = shareLevels(CAL_LEVELS);
+const L_LINK = shareLevels({ view: 'read', add: 'add', edit: 'write' });
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const STATUS_ICON = { accepted: 'circle-check', tentative: 'circle-help', declined: 'circle-x', 'needs-action': 'clock' };
 /** A small button for a row that goes away when it is pressed: no tooltip (it would try to open on a removed row). */
@@ -109,7 +111,7 @@ export async function shareDialog(c, onchange) {
       h('sav-radio', { value: 'private' }, h('span.acc', icon('lock'), h('span', h('b', t('v_private')), h('small', t('v_private_t'))))),
       h('sav-radio', { value: 'link' }, h('span.acc', icon('globe'), h('span', h('b', t('v_link')), h('small', t('v_link_t'))))));
     access.addEventListener('change', () => call('cal.share.link', { role: access.value === 'link' ? 'view' : 'none' }));
-    const linkRole = roleSel(link.role === 'none' ? 'view' : link.role, (v) => call('cal.share.link', { role: v }), md);
+    const linkRole = L_LINK.select(link.role === 'none' ? 'view' : link.role, (v) => call('cal.share.link', { role: v }), { 'aria-label': t('share_role'), class: 'rolesel', ...md });
     const general = h('section', h('h3', t('sh_general')), access,
       link.url ? [h('div.prow.lr', h('span', t('sh_anyone')), linkRole),
         h('div.linkrow', h('code', link.url), btn(t('copy_link'), { icon: 'link', size: 'sm', appearance: 'outline', onclick: () => copyText(link.url, t('link_copied')) })),
@@ -155,7 +157,7 @@ export async function shareLink(token, done) {
 export function invitation(x, done) {
   const other = x.email && S.user?.email && x.email.toLowerCase() !== S.user.email.toLowerCase();
   dialog({ title: t('share_title_in'), width: '28rem',
-    body: h('div.form', h('div.prow', h('i.cdot.big', { style: `--c:${x.color || '#c93a2f'}` }), h('div.pinfo', h('b', x.name), h('small', t(x.role === 'edit' ? 'share_in_edit' : x.role === 'add' ? 'share_in_add' : 'share_in_view', { who: x.owner })))),
+    body: h('div.form', h('div.prow', h('i.cdot.big', { style: `--c:${x.color || '#c93a2f'}` }), h('div.pinfo', h('b', x.name), h('small', t(x.role === 'edit' ? 'share_in_edit' : x.role === 'add' ? 'share_in_add' : x.role === 'comment' ? 'share_in_comment' : 'share_in_view', { who: x.owner })))),
       other ? h('sav-alert', { variant: 'warning', appearance: 'soft' }, icon('circle-alert', { slot: 'icon' }), t('share_other_email', { email: x.email })) : null),
     actions: [
       { label: t('share_decline'), run: async () => { await api('cal.share.decline', { token: x.token }); S.invites = (S.invites || []).filter((i) => i.token !== x.token); toast(t('share_declined'), 'neutral'); done?.(); } },

@@ -569,6 +569,7 @@ switch ($method) {
         $gone = array_diff(array_values($byRid), array_values($kept));
         if ($gone) q('DELETE FROM ' . t('cal_events') . ' WHERE id IN (' . implode(',', array_map('intval', $gone)) . ')');
         db()->commit();
+        if ($gone) cal_comments_prune((int)$cal['id']); // the comments of the occurrences that went (lib/people.php)
         if ($wanted !== null) {
             set_guests($cal, $evUid, $wanted, $before, false); // beyond the invitations of a day, the others wait for a next save
         }
@@ -590,6 +591,7 @@ switch ($method) {
         if ($ifMatch !== '' && $ifMatch !== '*' && !in_array(etag($now), array_map('trim', explode(',', $ifMatch)), true)) { db()->rollBack(); plain(412, 'It changed meanwhile'); }
         q('DELETE FROM ' . t('cal_events') . ' WHERE id IN (' . implode(',', array_map(fn($r) => (int)$r['id'], $now['rows'])) . ')');
         db()->commit();
+        cal_comments_prune((int)$cal['id']); // and its comments
         // the guests: a cancellation (or an update, when other rows of the event stay)
         if (series_rows((int)$cal['id'], $o['uid'])) set_guests($cal, $o['uid'], null, $before);
         else cancel_guests($cal, $o['uid'], $before);

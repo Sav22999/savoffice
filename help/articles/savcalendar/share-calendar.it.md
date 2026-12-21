@@ -1,20 +1,21 @@
 ---
 title: Condividere un calendario
-summary: Condividi un tuo calendario per email, da vedere o anche da modificare, e accetta i calendari condivisi con te.
+summary: Condividi un tuo calendario per email, da vedere, da commentare o anche da modificare, e accetta i calendari condivisi con te.
 category: share
 order: 10
-keywords: condividere, calendario condiviso, calendario di famiglia, calendario del gruppo, permessi, sola lettura, scrittura, accettare, invito
+keywords: condividere, calendario condiviso, calendario di famiglia, calendario del gruppo, permessi, sola lettura, commento, scrittura, accettare, invito
 ---
 
 Puoi condividere un tuo calendario con altre persone per email, così lo vedono accanto ai loro. Ogni persona può avere
-**Sola lettura** o anche **Scrittura** (modificarne gli eventi). Per la condivisione in generale vedi
+**Sola lettura**, **Commento** (guardarlo e [commentarne gli eventi](help:savcalendar/comments)), **Solo aggiunta**
+(aggiungere eventi e cambiare solo i propri) o anche **Scrittura** (modificarne gli eventi). Per la condivisione in generale vedi
 [Condividere in SavOffice](help:savoffice/share-basics).
 
 ## Condividere un tuo calendario
 
 1. Nel pannello laterale premi [[more]] accanto al calendario, poi [[share]].
 2. Scrivi l’**Indirizzo email**.
-3. Lì accanto scegli **Sola lettura** o **Scrittura**.
+3. Lì accanto scegli **Sola lettura**, **Commento**, **Solo aggiunta** o **Scrittura**.
 4. Premi [[share]]: se lasci scelto **Invia un’email alla persona** riceve un’email; senza, l’invito la aspetta nel suo SavCalendar.
 
 ![Condividere un calendario](img:savcalendar/share-calendar "La finestra Condividi: le persone e cosa può fare ognuna")
@@ -41,15 +42,15 @@ nome tuo, il proprietario.
 Ricevi un’email con un link. Aprilo dopo aver fatto l’accesso e scegli **Aggiungi ai miei calendari** o **No, grazie**.
 Gli inviti in attesa compaiono anche in **Condivisi con me** nel pannello laterale: premi **Vedi**.
 
-Il calendario compare poi in **Condivisi con me**, con chi l’ha condiviso (*Anna · solo lettura* o *Anna · puoi
-modificare*). Il suo menu [[more]] ha:
+Il calendario compare poi in **Condivisi con me**, con chi l’ha condiviso (*Anna · solo lettura*, *Anna · puoi
+commentare* o *Anna · puoi modificare*). Il suo menu [[more]] ha:
 
 - [[icon:palette|Colore del calendario]]: il colore lo scegli tu; il nome è del proprietario;
 - [[icon:eye|Mostra solo questo]];
 - [[download]] una copia (.savcal, .ics, .csv);
 - [[icon:log-out|Togli dai miei calendari]]: sparisce da qui; resta del proprietario, che può condividerlo di nuovo con te.
 
-Gli eventi di un calendario che puoi solo vedere hanno [[icon:lock]]. I calendari condivisi si sincronizzano anche con
+Gli eventi di un calendario che puoi solo vedere (o vedere e commentare) hanno [[icon:lock]]. I calendari condivisi si sincronizzano anche con
 telefono e computer, col nome *Nome (Proprietario)* ([Sincronizzare con telefono e computer](help:savcalendar/caldav-sync)).
 
 > [!note]

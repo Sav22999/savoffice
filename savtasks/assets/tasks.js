@@ -20,6 +20,7 @@ import { getLang, has, t, when } from './i18n.js';
 import { S, api, canWrite, forMe, fromTrash, inbox, isOwn, keep, listById, loadAll, personName, pick, taskById, toTrash } from './store.js';
 import { peopleOn, seeing, syncSoon } from './together.js';
 import { reportList, shareDialog, sharedBy } from './share.js';
+import { cmBadge, cmButton, cmOn, commentsPanel } from './threads.js';
 import { shareLabel } from '../../assets/savoffice/levels.js';
 import { brand, commands, go, homeDefs, prefs, setPrefs, userMenu } from './account.js';
 import { addDays, clock, dayLabel, daysBetween, longDay, relDay, todayKey } from './time.js';
@@ -113,6 +114,7 @@ export async function tasksScreen(root, view, arg) {
       const r = await api('tasks.list.open', undefined, { id: arg });
       if (!listById(r.list.id)) S.lists.push(r.review ? { ...r.list, review: true, role: 'viewer' } : r.list);
       for (const x of r.tasks) keep(x);
+      Object.assign(S.cm, r.comments && !Array.isArray(r.comments) ? r.comments : {});
       syncSoon();
     } catch (e) {
       toast(e.code === 'list_suspended' ? t('err_list_suspended') : e.code === 'not_found' ? t('err_list_gone') : errText(e), 'danger');
@@ -190,7 +192,7 @@ function build(root) {
     const d = e.detail || {};
     if (sc.view === 'l' && (d.lost || []).includes(sc.arg)) { toast(t('err_list_gone'), 'warning'); go('#/today'); return; }
     // only who is on the list changed: their faces, without drawing everything again
-    if (!d.tasks?.length && !d.lists?.length && !d.lost?.length) return paintPeople(main);
+    if (!d.tasks?.length && !d.lists?.length && !d.lost?.length && !d.comments?.length) return paintPeople(main);
     pending = true;
     flush();
   };
@@ -290,6 +292,8 @@ function drawMain(main, sc) {
     l?.shared ? h('div.people.vpeople') : null,
     // an own list is shared from here: «Share», or «Manage sharing» once somebody has it
     l && shareable(l) ? btn(h('span.lbl', shareLabel(l.shared ? 1 : 0)), { icon: l.shared ? 'users' : 'user-plus', size: 'sm', appearance: 'outline', class: 'addb shareb', title: shareLabel(l.shared ? 1 : 0), onclick: () => shareDialog(l, () => sc.draw()) }) : null,
+    // the comments of a list with other people (threads.js): all its threads in a panel on the side
+    l ? cmButton(l, () => commentsPanel(l, (id) => openTask(id, ctx))) : null,
     // the type of a list (list, table, kanban, Gantt, matrix, habits) is chosen once in "New" and never changes: no switch
     l && l.view === 'list' && !asTable(l) ? sortMenu(l, sc) : null,
     l && canWrite(l) && (l.view !== 'board' || asTable(l)) ? addButton(l, sc) : null, // a kanban board and a matrix add from the "Add a card" of each column
@@ -323,7 +327,7 @@ function drawMain(main, sc) {
 function listNotes(l) {
   if (l.suspended) return h('sav-alert.lnote', { variant: 'danger', appearance: 'soft' }, icon('ban', { slot: 'icon' }), h('b', t('suspended_t')), ' ', l.suspended.note ? t('suspended_why', { why: l.suspended.note }) : '', ' ', t('suspended_only'));
   if (l.review) return h('sav-alert.lnote', { variant: 'warning', appearance: 'soft' }, icon('flag', { slot: 'icon' }), t('review_note'));
-  if (!canWrite(l)) return h('sav-alert.lnote', { variant: 'neutral', appearance: 'soft' }, icon('eye', { slot: 'icon' }), t('read_only_note'));
+  if (!canWrite(l)) return h('sav-alert.lnote', { variant: 'neutral', appearance: 'soft' }, icon(l.role === 'commenter' ? 'message-square' : 'eye', { slot: 'icon' }), t(l.role === 'commenter' ? 'read_cm_note' : 'read_only_note'));
   return null;
 }
 
@@ -493,6 +497,8 @@ export function metaOf(x, o = {}) {
   if (x.remind && !x.done && Date.parse(x.remind) > Date.now()) bits.push(h('span.m', { title: t('reminder') + ': ' + whenText(x.remind) }, icon('bell')));
   if (x.checklist.length) { const dn = x.checklist.filter((c) => c.d).length; bits.push(h('span.m' + (dn === x.checklist.length ? '.ok' : ''), icon('list-checks'), `${dn}/${x.checklist.length}`)); }
   if (x.notes) bits.push(h('span.m', { title: t('notes') }, icon('text')));
+  const cm = cmBadge(x); // open comments on it (a list with other people)
+  if (cm) bits.push(cm);
   const tm = timeMeta(x);
   if (tm) bits.push(tm);
   if (x.calEvent && S.linked.events[x.calEvent]) bits.push(h('span.m.app', { title: t('in_calendar') }, icon('calendar-check')));
@@ -705,6 +711,7 @@ function listItems(l, sc) {
     own ? ['pencil', t('edit_list'), () => listDialog(l, ctx)] : null,
     l.view === 'board' && !isMatrix(l) && w ? ['columns-3', t('edit_columns'), () => import('./board.js').then((m) => m.columnsDialog(l, ctx))] : null,
     shareable(l) ? ['user-plus', shareLabel(l.shared ? 1 : 0), () => shareDialog(l, () => sc.draw())] : null,
+    cmOn(l) ? ['message-square', t('comments'), () => commentsPanel(l, (id) => openTask(id, ctx))] : null,
     '-', { head: t('files') },
     ['download', t('save_savtas'), () => import('./files.js').then((m) => m.saveSavtas(l.id))],
     ['download', t('save_csv'), () => import('./files.js').then((m) => m.saveCsv(l.id))],

@@ -8,9 +8,11 @@
  * Diagrams:     dg.init, dg.prefs, dg.get, dg.create, dg.sync, dg.rename, dg.save (the pages opened before dg.sync), dg.duplicate,
  *               dg.star, dg.leave, dg.trash, dg.restore, dg.delete, dg.empty_trash
  * Sharing:      share.get, share.visibility, share.add, share.role, share.until, share.window, share.remove, invite.create,
- *               invite.remove, invite.accept, as in SavDocuments (roles: viewer, editor, owner; a person can get access from a
+ *               invite.remove, invite.accept, as in SavDocuments (roles: viewer, commenter, editor, owner; a person can get access from a
  *               time and/or until a time; anyone with the link, without an account too, can look)
  * Working together: dg.sync, the operations of each browser on the items, with the version of each (lib/diagrams.php)
+ * Comments:     comment.list, comment.add, comment.edit, comment.delete, comment.resolve (as in SavPresentations): threads on
+ *               a shape or a connector, or on the whole diagram; dg.sync says when they changed (comments: their stamp)
  * Abuse:        report.add, master.reports, master.report, master.suspend: the shared moderation of SavOffice (mod_route()
  *               of ../../identity/moderation.php); a suspended diagram opens only for its owner (who reads why) and the masters
  *
@@ -152,10 +154,10 @@ function signed_in(int $uid): void
     send_json(['ok' => true, 'user' => public_user(user_row($uid)), 'csrf' => $csrf]);
 }
 
-/** The permission a person is given (viewer or editor); anything else is a bad request. */
+/** The permission a person is given (viewer, commenter or editor); anything else is a bad request. */
 function dg_share_role($v): string
 {
-    if (!in_array($v, ['viewer', 'editor'], true)) fail('bad_request', 422);
+    if (!in_array($v, ['viewer', 'commenter', 'editor'], true)) fail('bad_request', 422);
     return $v;
 }
 
@@ -506,9 +508,11 @@ switch ($r) {
         $rev = max((int)$row['version'], $last);
         $people = dg_presence($row, $u, $client, is_array($b['sel'] ?? null) ? $b['sel'] : []);
         // a gap (saved by an older page, old operations already deleted): the browser reads the diagram again
-        if ($since < $rev && count($news) < $rev - $since) send_json(['ok' => true, 'reload' => true, 'rev' => $rev, 'refused' => $refused, 'role' => $role, 'people' => $people]);
+        // the comments (only for an account): when their stamp changes, the browser reads them again (comment.list)
+        $cm = $u ? dg_comments_stamp($row) : null;
+        if ($since < $rev && count($news) < $rev - $since) send_json(['ok' => true, 'reload' => true, 'rev' => $rev, 'refused' => $refused, 'role' => $role, 'people' => $people, 'comments' => $cm]);
         $log = array_map(fn($n) => ['mine' => $client !== '' && $n['client'] === $client, 'ops' => json_decode($n['ops'], true) ?: []], $news);
-        send_json(['ok' => true, 'rev' => $rev, 'log' => $log, 'refused' => $refused, 'role' => $role, 'people' => $people, 'n' => $last > (int)$row['version'] ? null : (int)$row['n_items']]);
+        send_json(['ok' => true, 'rev' => $rev, 'log' => $log, 'refused' => $refused, 'role' => $role, 'people' => $people, 'comments' => $cm, 'n' => $last > (int)$row['version'] ? null : (int)$row['n_items']]);
 
     case 'dg.rename':
         // The title, from the home (who can change the diagram): the people who have it open see it at once
@@ -611,6 +615,62 @@ switch ($r) {
         $u = writer();
         q('DELETE FROM ' . t('dg_diagrams') . ' WHERE user_id = ? AND trashed_at IS NOT NULL', [$u['id']]);
         send_json(['ok' => true]);
+
+    // ================================================================ comments (as in SavPresentations)
+    // everybody who can open the diagram with an account reads them; Comment and Write add them and answer; their writer
+    // edits them; the writer of a thread and Write resolve it; the writer and the owner delete them. anchor: the id of a
+    // shape or a connector ('' = the whole diagram); a comment stays when its item is deleted (the panel says so)
+
+    case 'comment.list':
+        $u = reader();
+        [$row] = require_diagram($u, $_GET['id'] ?? '', 'viewer');
+        send_json(['ok' => true, 'comments' => dg_comments($row), 'stamp' => dg_comments_stamp($row)]);
+
+    case 'comment.add':
+        $u = writer();
+        $b = body();
+        [$row] = require_diagram($u, $b['id'] ?? '', 'commenter');
+        if (too_many_attempts('comment', 60, 10)) fail('rate_limited', 429);
+        $text = dg_comment_text($b);
+        if ($text === '') fail('text_required', 422);
+        $parent = null;
+        $starter = 0;
+        $anchor = '';
+        if (!empty($b['parent'])) {
+            $th = q('SELECT id, user_id, anchor FROM ' . t('dg_comments') . ' WHERE id = ? AND diagram_id = ? AND parent_id IS NULL', [(int)$b['parent'], $row['id']])->fetch();
+            if (!$th) fail('comment_not_found', 404);
+            [$parent, $starter, $anchor] = [(int)$th['id'], (int)$th['user_id'], (string)$th['anchor']];
+        } elseif (is_string($b['a'] ?? null)) $anchor = dg_id($b['a']);
+        if ((int)q('SELECT COUNT(*) FROM ' . t('dg_comments') . ' WHERE diagram_id = ?', [$row['id']])->fetchColumn() >= 2000) fail('too_many_comments', 422);
+        record_attempt('comment');
+        q('INSERT INTO ' . t('dg_comments') . ' (diagram_id, parent_id, user_id, anchor, body, created_at) VALUES (?,?,?,?,?,?)', [$row['id'], $parent, $u['id'], $anchor, $text, now_utc()]);
+        $cid = (int)db()->lastInsertId();
+        dg_comment_mail($row, $u, $text, $starter);
+        send_json(['ok' => true, 'id' => $cid, 'comments' => dg_comments($row), 'stamp' => dg_comments_stamp($row)]);
+
+    case 'comment.edit':
+    case 'comment.delete':
+    case 'comment.resolve':
+        $u = writer();
+        $b = body();
+        [$row, $role] = require_diagram($u, $b['id'] ?? '', 'commenter');
+        $c = q('SELECT * FROM ' . t('dg_comments') . ' WHERE id = ? AND diagram_id = ?', [(int)($b['cid'] ?? 0), $row['id']])->fetch();
+        if (!$c) fail('comment_not_found', 404);
+        $own = (int)$c['user_id'] === (int)$u['id'];
+        if ($r === 'comment.edit') {
+            if (!$own) fail('forbidden', 403);
+            $text = dg_comment_text($b);
+            if ($text === '') fail('text_required', 422);
+            q('UPDATE ' . t('dg_comments') . ' SET body = ?, edited_at = ? WHERE id = ?', [$text, now_utc(), $c['id']]);
+        } elseif ($r === 'comment.delete') {
+            if (!$own && $role !== 'owner') fail('forbidden', 403);
+            q('DELETE FROM ' . t('dg_comments') . ' WHERE id = ?', [$c['id']]);
+        } else {
+            if ($c['parent_id'] !== null) fail('bad_request', 422);
+            if (!$own && dg_rank($role) < dg_rank('editor')) fail('forbidden', 403);
+            q('UPDATE ' . t('dg_comments') . ' SET resolved_at = ? WHERE id = ?', [empty($b['on']) ? null : now_utc(), $c['id']]);
+        }
+        send_json(['ok' => true, 'comments' => dg_comments($row), 'stamp' => dg_comments_stamp($row)]);
 
     // ================================================================ sharing (only the owner), as in SavDocuments
 

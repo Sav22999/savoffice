@@ -17,6 +17,8 @@
  * dg_invites   single-use links: the first signed-in person who opens one gets access
  * dg_visits    when an account last opened a diagram of someone else, and where it was looking (view)
  * dg_presence  who has a diagram open now, and what they have selected
+ * version 4, comments (as SavDocuments and SavPresentations): the role commenter (shares, invites, the link) and
+ * dg_comments  threads on a shape or a connector (anchor: its id; '' = the whole diagram), with their replies (parent_id)
  */
 
 declare(strict_types=1);
@@ -43,7 +45,7 @@ function dg_schema_statements(string $p): array
             `bytes` INT UNSIGNED NOT NULL DEFAULT 0,
             `version` INT UNSIGNED NOT NULL DEFAULT 1,
             `visibility` ENUM('private','link') NOT NULL DEFAULT 'private',
-            `link_role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `link_role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer',
             `vers` MEDIUMTEXT NULL,
             `updated_by` INT UNSIGNED NULL,
             `trashed_at` DATETIME NULL,
@@ -80,7 +82,7 @@ function dg_schema_statements(string $p): array
             `diagram_id` INT UNSIGNED NOT NULL,
             `user_id` INT UNSIGNED NULL,
             `email` VARCHAR(190) NOT NULL,
-            `role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer',
             `write_until` DATETIME NULL,
             `created_at` DATETIME NOT NULL,
             UNIQUE KEY `uq_diagram_email` (`diagram_id`, `email`),
@@ -93,7 +95,7 @@ function dg_schema_statements(string $p): array
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             `diagram_id` INT UNSIGNED NOT NULL,
             `token_hash` CHAR(64) NOT NULL,
-            `role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer',
             `label` VARCHAR(60) NULL,
             `created_at` DATETIME NOT NULL,
             `expires_at` DATETIME NOT NULL,
@@ -123,6 +125,22 @@ function dg_schema_statements(string $p): array
             CONSTRAINT `fk_{$p}dgpr_diagram` FOREIGN KEY (`diagram_id`) REFERENCES `{$p}dg_diagrams` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}dgpr_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
         ) $e",
+        // version 4: the comments, threads on an item of the diagram (anchor: its id; '' = the whole diagram) with their replies
+        "CREATE TABLE IF NOT EXISTS `{$p}dg_comments` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `diagram_id` INT UNSIGNED NOT NULL,
+            `parent_id` INT UNSIGNED NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `anchor` VARCHAR(24) NOT NULL DEFAULT '',
+            `body` VARCHAR(2000) NOT NULL,
+            `resolved_at` DATETIME NULL,
+            `edited_at` DATETIME NULL,
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_dgcm` (`diagram_id`),
+            CONSTRAINT `fk_{$p}dgcm_diagram` FOREIGN KEY (`diagram_id`) REFERENCES `{$p}dg_diagrams` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}dgcm_parent` FOREIGN KEY (`parent_id`) REFERENCES `{$p}dg_comments` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}dgcm_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
     ];
 }
 
@@ -136,6 +154,9 @@ function install_dg_schema(PDO $pdo, string $prefix): void
         ADD COLUMN `link_role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer' AFTER `visibility`, ADD COLUMN `vers` MEDIUMTEXT NULL AFTER `items`, ADD COLUMN `updated_by` INT UNSIGNED NULL"); } catch (PDOException $e) {
         if (($e->errorInfo[1] ?? 0) !== 1060) throw $e; // another request added them in the meantime
     }
+    // version 4, Comment: the tables made before it get the role too (the shares, the single-use links, the link)
+    foreach (['dg_shares', 'dg_invites'] as $tb) $pdo->exec("ALTER TABLE `{$prefix}$tb` MODIFY `role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer'");
+    $pdo->exec("ALTER TABLE `{$prefix}dg_diagrams` MODIFY `link_role` ENUM('viewer','commenter','editor') NOT NULL DEFAULT 'viewer'");
     // access on a schedule: the people still waiting for their start, and the end of an access (../../identity/share-plans.php)
     require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
     share_plans_install($pdo, $prefix . 'dg_share_plans', $prefix . 'dg_shares', 'write_until');

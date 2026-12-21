@@ -14,6 +14,9 @@
  *               share.window, share.remove, invite.create, invite.remove, invite.accept (only the owner, as in SavDocuments;
  *               lib/share.php). A change of a task carries `base` (the fields as the app saw them): a field changed by
  *               somebody else meanwhile is refused with 409 conflict and the task as it is now (`force` writes it anyway)
+ * Comments:     comment.list, comment.add, comment.edit, comment.delete, comment.resolve: threads on a task of a shared list
+ *               or on the whole list, with replies (as in SavPresentations; lib/share.php). Everybody who opens the list
+ *               reads them; commenter, editor and owner write them; tasks.sync gives a stamp of them for each list
  * Reports:      report.add {kind: 'list', id} (who opens a list of someone else), master.reports, master.report,
  *               master.suspend: the shared moderation of SavOffice (../../identity/moderation.php); a suspended list opens
  *               only for its owner (who reads why) and for a master while a report on it is open (logged)
@@ -429,7 +432,8 @@ switch ($r) {
         $tasks = tasks_of(array_merge($lists, $others));
         $prefs = profile_prefs(profile($u));
         $run = running_time($u);
-        send_json(['ok' => true, 'lists' => all_lists_out($u, $lists, $others), 'tasks' => $tasks, 'trash' => trash_of($u), 'timer' => $run ? out_time($run) : null, 'timeTotals' => (object)time_totals($u),
+        send_json(['ok' => true, 'lists' => all_lists_out($u, $lists, $others), 'tasks' => $tasks, 'trash' => trash_of($u),
+            'comments' => (object)lists_comments_info(array_merge($lists, $others)), // the lists with comments: their open threads by task 'timer' => $run ? out_time($run) : null, 'timeTotals' => (object)time_totals($u),
             'schedules' => ($prefs['schedules'] ?? true) !== false ? schedule_todos($u) : [],
             'classes' => ($prefs['classes'] ?? true) !== false ? class_todos($u) : null,
             'linked' => ['events' => (object)linked_events($u, array_column($tasks, 'calEvent')), 'schedules' => (object)linked_schedules(array_column($tasks, 'schedule'))]]);
@@ -755,7 +759,7 @@ switch ($r) {
         if (!$role) fail(list_suspended((int)$l['id']) && !$l['deleted_at'] ? 'list_suspended' : 'not_found', $u ? 404 : 401);
         if ($role !== 'owner' && $l['visibility'] === 'link') q('INSERT INTO ' . t('task_visits') . ' (user_id, list_id, opened_at) VALUES (?,?,?) ON DUPLICATE KEY UPDATE opened_at = VALUES(opened_at)', [$u['id'], $l['id'], now_utc()]);
         $l['_role'] = $role;
-        send_json(['ok' => true, 'list' => list_out($l), 'tasks' => tasks_of([$l])]);
+        send_json(['ok' => true, 'list' => list_out($l), 'tasks' => tasks_of([$l]), 'comments' => (object)lists_comments_info([$l])]);
 
     case 'tasks.list.leave':
         // A list of someone else goes away from the own app (the people added: their access with it; the link: until opened again)
@@ -769,6 +773,66 @@ switch ($r) {
         touch_list_only($l, (int)$u['id']);
         db()->commit();
         send_json(['ok' => true]);
+
+    // ---------------------------------------------------------------- comments (as in SavPresentations and SavNotebooks)
+    // everybody who opens the list reads them; Comment, Write and the owner add them and answer; their writer edits
+    // them; the writer of a thread, Write and the owner resolve it; the writer and the owner delete them
+
+    case 'comment.list':
+        $u = reader();
+        $l = need_list($u, $_GET['id'] ?? '');
+        send_json(['ok' => true, 'comments' => list_comments($l), 'stamp' => list_comments_stamp($l)]);
+
+    case 'comment.add':
+        $u = writer();
+        $b = body();
+        $l = need_list($u, $b['id'] ?? '', 'commenter');
+        if (too_many_attempts('comment', 60, 10)) fail('rate_limited', 429);
+        $text = comment_text($b);
+        if ($text === '') fail('text_required', 422);
+        $parent = null;
+        $starter = 0;
+        $anchor = '';
+        if (!empty($b['parent'])) {
+            // a reply: on the task of its thread
+            $th = q('SELECT id, user_id, anchor FROM ' . t('task_comments') . ' WHERE id = ? AND list_id = ? AND parent_id IS NULL', [(int)$b['parent'], $l['id']])->fetch();
+            if (!$th) fail('comment_not_found', 404);
+            [$parent, $starter, $anchor] = [(int)$th['id'], (int)$th['user_id'], (string)$th['anchor']];
+        } elseif (is_string($b['a'] ?? null) && $b['a'] !== '') {
+            // on a task: one of this list (not in the trash)
+            $anchor = valid_code($b['a']);
+            if ($anchor === '' || !q('SELECT 1 FROM ' . t('task_items') . ' WHERE tid = ? AND list_id = ? AND deleted_at IS NULL', [$anchor, $l['id']])->fetchColumn()) fail('not_found', 404);
+        }
+        if ((int)q('SELECT COUNT(*) FROM ' . t('task_comments') . ' WHERE list_id = ?', [$l['id']])->fetchColumn() >= 2000) fail('too_many_comments', 422);
+        record_attempt('comment');
+        q('INSERT INTO ' . t('task_comments') . ' (list_id, parent_id, user_id, anchor, body, created_at) VALUES (?,?,?,?,?,?)', [$l['id'], $parent, $u['id'], $anchor, $text, now_utc()]);
+        $cid = (int)db()->lastInsertId();
+        comment_mail($l, $u, $text, $starter, $anchor);
+        send_json(['ok' => true, 'id' => $cid, 'comments' => list_comments($l), 'stamp' => list_comments_stamp($l)]);
+
+    case 'comment.edit':
+    case 'comment.delete':
+    case 'comment.resolve':
+        $u = writer();
+        $b = body();
+        $l = need_list($u, $b['id'] ?? '', 'commenter');
+        $c = q('SELECT * FROM ' . t('task_comments') . ' WHERE id = ? AND list_id = ?', [(int)($b['cid'] ?? 0), $l['id']])->fetch();
+        if (!$c) fail('comment_not_found', 404);
+        $own = (int)$c['user_id'] === (int)$u['id'];
+        if ($r === 'comment.edit') {
+            if (!$own) fail('forbidden', 403);
+            $text = comment_text($b);
+            if ($text === '') fail('text_required', 422);
+            q('UPDATE ' . t('task_comments') . ' SET body = ?, edited_at = ? WHERE id = ?', [$text, now_utc(), $c['id']]);
+        } elseif ($r === 'comment.delete') {
+            if (!$own && $l['_role'] !== 'owner') fail('forbidden', 403);
+            q('DELETE FROM ' . t('task_comments') . ' WHERE id = ?', [$c['id']]);
+        } else {
+            if ($c['parent_id'] !== null) fail('bad_request', 422);
+            if (!$own && role_rank($l['_role']) < role_rank('editor')) fail('forbidden', 403);
+            q('UPDATE ' . t('task_comments') . ' SET resolved_at = ? WHERE id = ?', [empty($b['on']) ? null : now_utc(), $c['id']]);
+        }
+        send_json(['ok' => true, 'comments' => list_comments($l), 'stamp' => list_comments_stamp($l)]);
 
     // ---------------------------------------------------------------- sharing (only the owner; as SavDocuments)
 

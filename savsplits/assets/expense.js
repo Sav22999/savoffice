@@ -5,13 +5,15 @@
  *
  * Two people on the same expense: the editor says who else has it open and when it changed meanwhile; a save goes with
  * the version it was made on, and a change made in between is put together with mine or shown side by side (clash.js).
+ * Below it, its comments (comments.js), for whoever may only look too.
  */
 import { btn, confirm, dialog, face, fail, h, icon, put, select, segmented, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
-import { S, api, canWrite, groupCall, meId, memberName, photoUrl, uploadPhoto } from './store.js';
+import { S, api, canWrite, groupCall, meId, memberName, photoUrl, src, uploadPhoto } from './store.js';
 import { CATS, catName, curOptions, dec, isSum, money, parseAmount, previewSplit, toInput } from './money.js';
 import { longDay, todayKey } from './time.js';
-import { redraw, reload } from './group.js';
+import { cmBlocked, expenseName, redraw, reload } from './group.js';
+import { comments } from './comments.js';
 import { diff, liveNote, merge, reviewNote, sameAs, saveChecked } from './clash.js';
 
 /**
@@ -43,6 +45,24 @@ function eshow(k, x) {
 /** What the server takes for an expense written as the app keeps it. */
 const toBody = (x) => ({ eid: x.id, kind: x.kind, title: x.title, category: x.category, day: x.day, amount: x.amount, currency: x.currency, rate: x.rate, notes: x.notes, repeat: x.repeat,
   payers: x.payers, split: x.split, photos: (x.photos || []).map((p) => p.id) });
+
+/**
+ * The threads of an expense, at the bottom of its window: a reading of the comments of its own, read again when the
+ * others write (S.cmStamp, from the polling of group.js) or the guest says who they are. {el, stop}; null for an expense
+ * not saved yet or a personal group.
+ */
+function expenseComments(e) {
+  if (!e?.id || e.waiting || S.G?.group.kind === 'personal') return null;
+  const cm = comments({ where: src, role: () => S.G.role, here: () => e.id, only: true, label: () => expenseName(e), go: () => {}, blocked: cmBlocked,
+    // a comment written here: the poll tells the list of the group at once (the marks on the expenses)
+    onChange: () => { if (S.cmStamp !== cm.stamp()) dispatchEvent(new Event('savsplits-pollnow')); } });
+  const again = () => { if (S.cmStamp && S.cmStamp !== cm.stamp()) cm.load().catch(() => {}); };
+  const who = () => cm.load().catch(() => {});
+  addEventListener('savsplits-poll', again);
+  addEventListener('savsplits-who', who);
+  cm.load().catch(() => {});
+  return { el: h('section.ecmts', h('span.flabel', t('comments')), cm.el), stop: () => { removeEventListener('savsplits-poll', again); removeEventListener('savsplits-who', who); } };
+}
 
 const MODES = [['equal', 'equal'], ['shares', 'split'], ['percent', 'percent'], ['exact', 'hash'], ['table', 'building']];
 
@@ -310,10 +330,11 @@ export function expenseDialog(e, preset = {}) {
     setTimeout(() => expenseDialog(merge(EFIELDS, theirs, mine, keep), { base: theirs, review: rows.length ? { rows, by: [...seen].join(', ') } : null }), 50);
     if (!rows.length) toast(t('live_merged'), 'success');
   }
+  const cmx = expenseComments(preset.review ? null : e);
   const dlg = dialog({ title: e ? t('edit_expense') : t(st.kind === 'transfer' ? 'add_transfer' : 'add_expense'), width: '40rem', cls: 'edlg',
     body: h('div.form.eform', reviewNote(preset.review), live.el, kind, title, h('div.amtrow', amount, curSel), rateRow, who, split, sumNote, h('div.grid2', day, cat), photos, repeat, h('sav-details.efold', { summary: t('notes'), appearance: 'plain', open: !!e?.notes || null }, notes),
-      e ? h('small.muted.emeta', t('created_by', { n: e.by || t('someone'), w: when(e.created) })) : null),
-    actions, onclose: () => { removeEventListener('savsplits-poll', onPoll); if (S.editing === was?.id) { S.editing = ''; dispatchEvent(new Event('savsplits-pollnow')); } } });
+      e ? h('small.muted.emeta', t('created_by', { n: e.by || t('someone'), w: when(e.created) })) : null, cmx?.el),
+    actions, onclose: () => { cmx?.stop(); removeEventListener('savsplits-poll', onPoll); if (S.editing === was?.id) { S.editing = ''; dispatchEvent(new Event('savsplits-pollnow')); } } });
   if (was) { S.editing = was.id; addEventListener('savsplits-poll', onPoll); dispatchEvent(new Event('savsplits-pollnow')); onPoll(); }
   dlg.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); dlg.primary?.click(); } });
   dlg.addEventListener('paste', (ev) => { const f = [...(ev.clipboardData?.files || [])]; if (f.length) { ev.preventDefault(); addFiles(f); } });
@@ -354,11 +375,12 @@ function readOnly(e) {
   const d = S.G, cur = d.group.currency;
   const row = (l, v) => h('div.drow', h('span.muted', l), h('b', v));
   const parts = Object.entries(e.alloc).map(([id, v]) => h('div.pr', face(memberName(id), null, 24), h('span.grow', memberName(id)), h('b', money(Math.abs(v), cur))));
+  const cmx = expenseComments(e);
   dialog({ title: e.title || t('k_' + e.kind), width: '30rem', body: h('div.form',
     row(t('amount'), money(e.amount, e.currency) + (e.currency !== cur ? ` · ${money(e.base, cur)}` : '')), row(t('day'), longDay(e.day)), e.category ? row(t('category'), catName(e.category)) : null,
     row(e.kind === 'income' ? t('received_by_l') : e.kind === 'transfer' ? t('from_who') : t('paid_by_l'), Object.entries(e.payers).map(([id, v]) => memberName(id) + (Object.keys(e.payers).length > 1 ? ' ' + money(v, e.currency) : '')).join(', ')),
     h('div', h('span.flabel', e.kind === 'transfer' ? t('to_who') : t('for_whom')), h('div.plist2', parts)), e.notes ? h('p.enotes', e.notes) : null,
     e.photos?.length ? h('div', h('span.flabel', t('photos')), h('div.phgrid', e.photos.map((p, i) => h('div.ph', h('sav-image', { src: photoUrl(p.id), ratio: '1', fit: 'cover', zoom: true, alt: t('photo_n', { n: i + 1 }) }))))) : null,
-    h('small.muted', t('created_by', { n: e.by || t('someone'), w: when(e.created) }))), actions: [{ label: t('close') }] });
+    h('small.muted', t('created_by', { n: e.by || t('someone'), w: when(e.created) })), cmx?.el), actions: [{ label: t('close') }], onclose: () => cmx?.stop() });
 }
 

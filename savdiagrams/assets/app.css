@@ -295,3 +295,30 @@ body.onboard { overflow: hidden; overscroll-behavior: none; position: fixed; ins
 @media (max-width: 640px) { .robar { max-width: calc(100vw - 1.2rem); } .wtop .shareb .lbl { display: none; } }
 /* the home: a mark on the picture of a shared or suspended diagram */
 .cthumb { position: relative; } .cmark { position: absolute; top: .45rem; left: .45rem; }
+/* comments (comments.js): the panel on the right, under the title bar; the marks of the items with open comments over the
+   canvas (a layer of the page: never in what is downloaded or printed); the count on the button of the title bar */
+.cpanel { position: absolute; z-index: 6; top: calc(max(.6rem, env(safe-area-inset-top)) + 3.6rem); right: max(.6rem, env(safe-area-inset-right)); bottom: max(.8rem, env(safe-area-inset-bottom)); width: min(21rem, calc(100vw - 1.2rem)); display: flex; flex-direction: column; gap: .5rem; padding: .6rem .6rem .5rem; background: var(--bar); border: 1px solid var(--bar-line); box-shadow: var(--shadow); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 14px; color: var(--sav-color-text); transform: translateX(calc(100% + 2rem)); transition: transform .2s; visibility: hidden; }
+.dg.cmopen .cpanel { transform: none; visibility: visible; }
+.cpanel .chead { display: flex; align-items: center; padding: 0 .2rem 0 .3rem; font-size: .9rem; } .cpanel .spacer { flex: 1; } .cpanel .cbody { flex: 1; min-height: 0; overflow: auto; padding: .1rem; }
+.cmarks { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.cmk { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: .15rem; height: 1.3rem; padding: 0 .35rem; border: 0; border-radius: 999px 999px 999px 3px; background: #f2b33d; color: #3d2a00; font: 600 .72rem/1 Inter, system-ui, sans-serif; box-shadow: 0 1px 3px rgb(0 0 0 / .25); cursor: pointer; pointer-events: auto; }
+.cmk[hidden] { display: none; } .cmk sav-icon { --size: 11px; font-size: 11px; } .cmk:hover { background: #f5c060; } .cmk:focus-visible { outline: 2px solid var(--sav-color-primary); outline-offset: 2px; }
+.cmbw { position: relative; display: inline-flex; } .cmcount { position: absolute; top: -.15rem; right: -.2rem; min-width: 1rem; height: 1rem; padding: 0 .25rem; border-radius: 999px; background: #f2b33d; color: #3d2a00; font-size: .65rem; line-height: 1rem; text-align: center; pointer-events: none; } .cmcount[hidden] { display: none; }
+.cmts { display: grid; gap: .8rem; } .cmts .cmnew { display: grid; gap: .45rem; } .cmts .cmrow { display: flex; align-items: center; gap: .5rem; } .cmts .spacer { flex: 1; }
+.cmts .cmf { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.cmts .cml { display: grid; gap: .55rem; } .cmts .cmempty { margin: .4rem 0; }
+.cmts .cmt { display: grid; gap: .5rem; padding: .6rem .7rem; border: 1px solid var(--sav-color-border); border-radius: 10px; background: var(--sav-color-surface); cursor: pointer; }
+.cmts .cmt.on { border-color: var(--sav-color-primary); box-shadow: 0 0 0 1px var(--sav-color-primary); cursor: default; } .cmts .cmt.done { opacity: .7; }
+.cmts .cmw { justify-self: start; font: inherit; font-size: .78rem; color: var(--sav-color-text-muted); background: var(--sav-color-surface-2); border: 0; border-radius: 999px; padding: .1rem .55rem; cursor: pointer; } .cmts .cmw:disabled { cursor: default; text-decoration: line-through; }
+.cmts .cm { display: flex; gap: .55rem; align-items: flex-start; } .cmts .cmb { flex: 1; min-width: 0; }
+.cmts .cmh { display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; } .cmts .cmh b { font-size: .88rem; } .cmts .cmh small, .cmts .cmn { color: var(--sav-color-text-muted); font-size: .76rem; }
+.cmts .cm p { margin: .15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.4; }
+.cmts .cma { display: flex; gap: .2rem; margin-left: -.4rem; }
+/* the panel open: the zoom, the minimap and the bars at the bottom make room for it (on phones the zoom goes) */
+.dg.cmopen .zoom, .dg.cmopen .minimap { right: calc(min(21rem, calc(100vw - 1.2rem)) + 1.1rem); transition: right .2s; }
+/* the bars at the bottom: centred in the room left free by the panel and the zoom; where that room is too small the zoom and the
+   minimap give theirs up */
+@media (min-width: 1101px) { .dg.cmopen .dock, .dg.cmopen .robar { left: calc((100vw - 36rem) / 2); max-width: calc(100vw - 37rem); } }
+@media (min-width: 761px) and (max-width: 1100px) { .dg.cmopen .dock, .dg.cmopen .robar { left: calc((100vw - 22.2rem) / 2); max-width: calc(100vw - 23rem); } .dg.cmopen .zoom, .dg.cmopen .minimap { display: none; } }
+@media (max-width: 760px) { .dg.cmopen .zoom, .dg.cmopen .minimap { display: none; } }
+@media print { .cmarks, .cpanel { display: none !important; } }

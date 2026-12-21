@@ -8,6 +8,9 @@
  * when somebody else is on it), so the changes of the others come in by themselves (only when the group changed: rev)
  * and the faces of who is on it show in the bar. A change of the group, a person or an expense goes with the version it
  * was made on; one made meanwhile by somebody else is put together with it or shown side by side (clash.js).
+ *
+ * Comments (comments.js): threads on an expense or on the whole group, in a panel on the side (the button in the bar, or
+ * #/g/<id>/comments from an email); an expense with open threads shows how many; the others' arrive with the polling.
  */
 import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
 import { confirmRemove, shareLabel, shareLevels, VIEW_EDIT, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
@@ -21,6 +24,7 @@ import { CATS, catHue, catIcon, catName, curOptions, major, money, toInput, pars
 import { dayHead, monthKey, monthLabel, todayKey } from './time.js';
 import { KINDS, groupIcon, kindOf } from './home.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
+import { comments } from './comments.js';
 
 const TABS = [['expenses', 'receipt'], ['stats', 'pie-chart'], ['people', 'users'], ['activity', 'history']];
 // the permissions of SavOffice (../../assets/savoffice/levels.js): the people with an account, and whoever has the link
@@ -46,13 +50,18 @@ export async function groupScreen(root, where, tab) {
     // an account that belongs to the group and opened its link: the address of the group of its own
     if (where.code && G().via === 'account') { history.replaceState(null, '', '#/g/' + G().group.id + (tab ? '/' + tab : '')); where = { id: G().group.id }; S.G.src = where; }
     sc = { key: JSON.stringify(where), el: null, tab: 'expenses', filter: { q: '', who: '', cat: '' } };
+    groupComments();
   }
+  // #/g/<id>/comments (the link of the email about a new comment): the group, with the panel of the comments open
+  const showCm = tab === 'comments';
   sc.tab = tabsOf().some((x) => x[0] === tab) ? tab : tabsOf().some((x) => x[0] === sc.tab) ? sc.tab : 'expenses';
+  if (showCm) history.replaceState(null, '', base() + '/' + sc.tab);
   driveGroup();
   draw(root);
+  if (showCm && sc.cm) setTimeout(() => commentsPanel(), 200);
   if (first && G().src.code && !G().me && !guestAs(G().src.code) && G().members.length) setTimeout(() => whoAreYou(), 250);
   commands([G().group.name, [canWrite() ? ['plus', t('add_expense'), () => openExpense(), 'Alt+Shift+N'] : null, canWrite() ? ['hand-coins', t('add_transfer'), () => openExpense(null, { kind: 'transfer' })] : null,
-    ...tabsOf().map(([k, ic], i) => [ic, t('tab_' + k), () => setTab(k), String(i + 1)]), personal() ? null : ['user-plus', t('share'), () => shareDialog()],
+    ...tabsOf().map(([k, ic], i) => [ic, t('tab_' + k), () => setTab(k), String(i + 1)]), personal() ? null : ['message-square', t('comments'), () => commentsPanel()], personal() ? null : ['user-plus', t('share'), () => shareDialog()],
     G().me && canWrite() && G().via === 'account' ? ['file-up', t('import_bank'), () => importBank()] : null, S.user ? ['pie-chart', t('my_spending'), '#/spending'] : null, S.user ? ['layout-grid', t('my_groups'), '#/'] : null]]);
   const onKey = (e) => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || document.querySelector('sav-dialog[open], sav-drawer[open]')) return;
@@ -73,7 +82,64 @@ export async function groupScreen(root, where, tab) {
   addEventListener('keydown', onKey);
   addEventListener('savsplits-budget', onBudget);
   document.addEventListener('visibilitychange', onVis);
-  return () => { stop(); removeEventListener('keydown', onKey); removeEventListener('savsplits-budget', onBudget); document.removeEventListener('visibilitychange', onVis); };
+  return () => { stop(); cmPanel?.hide?.(); removeEventListener('keydown', onKey); removeEventListener('savsplits-budget', onBudget); document.removeEventListener('visibilitychange', onVis); };
+}
+
+// ------------------------------------------------------------------ comments (comments.js)
+
+/** The comments of the group open now: one reading kept for the screen, the panel and the marks on the expenses. */
+function groupComments() {
+  sc.cm = null;
+  S.cmOpen = new Map();
+  if (personal()) return;
+  sc.cm = comments({
+    where: src, role: () => S.G.role, here: () => '',
+    label: (a) => { if (!a) return ''; const e = S.G.expenses.find((x) => x.id === a); return e ? expenseName(e) : null; },
+    go: (a) => { const e = S.G.expenses.find((x) => x.id === a); if (e) { cmPanel?.hide(); openExpense(e); } },
+    blocked: cmBlocked,
+    onChange: (list) => { S.cmOpen = new Map(); for (const c of list) if (!c.parent && !c.resolved && c.a) S.cmOpen.set(c.a, (S.cmOpen.get(c.a) || 0) + 1); S.cmCount = list.filter((c) => !c.parent && !c.resolved).length; markCm(); },
+  });
+  sc.cm.load().catch(() => {});
+}
+/** The name of an expense in a comment (a payback: who gave to whom). */
+export const expenseName = (e) => (e.kind === 'transfer' ? memberName(Object.keys(e.payers)[0]) + ' → ' + memberName(Object.keys(e.alloc)[0]) : e.title || t('k_' + e.kind));
+
+/**
+ * Who cannot write a comment yet, though they may add expenses: a guest of the link (or an account not among the people)
+ * who has not said which person they are, or chose one with an account (that person signs in to write). Null: they can.
+ */
+export function cmBlocked() {
+  const d = G();
+  if (!d || !canWrite() || d.via === 'account') return null;
+  const m = member(guestAs(d.src.code));
+  if (m && m.active && !m.linked) return null;
+  return h('div.cmwho', h('small.muted', m?.linked ? t('cm_who_account', { n: m.name }) : t('cm_who')),
+    m?.linked && isGuest() ? btn(t('sign_in'), { size: 'sm', onclick: () => { sessionStorage.setItem('savsplits-next', location.hash); go('#/signin'); } }) : null,
+    btn(t(m ? 'change' : 'who_btn'), { size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => whoAreYou() }));
+}
+
+/** How many threads are open on an expense, in its row of the list. */
+const cmMark = (eid) => { const n = S.cmOpen?.get(eid) || 0; return n ? [' · ', icon('message-square', { class: 'rep', label: t('comments') }), ' ', String(n)] : []; };
+/** How many threads are open on each expense of the list, and in all on the button of the bar. */
+function markCm() {
+  if (!sc?.el) return;
+  for (const row of sc.el.querySelectorAll('.erow[data-id]')) { const box = row.querySelector('.ecm'); if (box) put(box, cmMark(row.dataset.id)); }
+  const b = sc.el.querySelector('.cmbtn');
+  if (b) { b.setAttribute('icon', S.cmCount ? 'message-square-text' : 'message-square'); const c = b.querySelector('.cmc'); if (c) { c.textContent = S.cmCount ? String(S.cmCount) : ''; c.hidden = !S.cmCount; } }
+}
+
+/** The panel of the comments of the group, on the side. */
+let cmPanel = null;
+function commentsPanel() {
+  if (!sc?.cm) return;
+  if (cmPanel) { cmPanel.show?.(); return; }
+  const d = h('sav-drawer.cmpanel', { label: t('comments'), placement: 'end', style: '--size:min(24rem, 94vw)' }, sc.cm.el);
+  d.addEventListener('sav-after-hide', (e) => { if (e.target !== d) return; d.remove(); if (cmPanel === d) cmPanel = null; });
+  document.body.append(d);
+  cmPanel = d;
+  sc.cm.open('');
+  customElements.whenDefined('sav-drawer').then(() => d.show());
+  sc.cm.load().catch(fail);
 }
 
 // ------------------------------------------------------------------ live: the others' changes, and who is on the group
@@ -99,6 +165,9 @@ function live() {
         const r = await api('splits.poll', { ...src(), client, rev: S.G.group.rev, on: S.editing || undefined });
         if (stopped) return;
         S.here = r.here || []; S.windows = r.windows || 1;
+        // the comments changed (someone wrote, resolved or deleted one): read again (the window of an expense reads S.cmStamp)
+        S.cmStamp = r.comments;
+        if (sc?.cm && r.comments && r.comments !== sc.cm.stamp()) sc.cm.load().catch(() => {});
         if (r.data) { S.G = { ...r.data, src: S.G.src }; await replay(); sc.later = true; }
         // not while writing in the page (a search, a share of a table): it would lose the caret; right after
         if (sc.later && !typing()) { sc.later = false; const y = scrollY; redraw(); scrollTo(0, y); }
@@ -188,6 +257,7 @@ function draw(root) {
   const people = d.members.filter((m) => m.active);
   const head = h('div.rhead', h('span.spacer'), h('span.here', { role: 'group' }),
     iconBtn('refresh-cw', t('refresh'), () => refresh(true)), canWrite() && d.via === 'account' ? btn(t('edit'), { icon: 'pencil', size: 'sm', onclick: () => settingsDialog() }) : null,
+    sc.cm ? h('sav-tooltip', { content: t('comments'), placement: 'bottom', delay: 350 }, h('sav-button.cmbtn', { icon: S.cmCount ? 'message-square-text' : 'message-square', size: 'sm', appearance: 'outline', variant: 'neutral', label: t('comments'), onclick: () => commentsPanel() }, h('span.lbl', t('comments')), h('span.cmc', { hidden: !S.cmCount || null }, S.cmCount ? String(S.cmCount) : ''))) : null,
     personal() ? null : btn(shareLabel(sharedWith()), { icon: 'user-plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => shareDialog() }), canWrite() ? primary(t('add_expense'), { icon: 'plus', size: 'sm', class: 'addb', onclick: () => openExpense() }) : null, groupMenu());
   const title = h('div.rtitle', h('span.rk', icon(groupIcon(g)), t('k_' + g.kind)), h('h1', g.name), h('p.muted', [people.map((m) => m.name).join(', '), t('updated_w', { w: when(g.updated) })].filter(Boolean).join(' · ')), g.notes ? h('p.gnotes', g.notes) : null);
   // the four numbers as sav-stat, as the results of SavForms and the work of SavClasses; what you get back or owe keeps its green or red
@@ -209,6 +279,7 @@ function draw(root) {
   sc.el = el;
   fillTab(tabs);
   drawHere();
+  markCm();
   document.title = g.name + ' – SavSplits';
 }
 
@@ -219,6 +290,7 @@ function fillTab(tabs) {
   const f = { expenses: expensesTab, stats: statsTab, people: peopleTab, activity: activityTab }[sc.tab];
   put(box, f());
   drawHere();
+  markCm();
 }
 
 /** A guest of the link: who they are, and joining with an account. An account not yet among the people: which one it is. */
@@ -308,7 +380,7 @@ function expenseRow(e, me) {
   const hue = tr ? 150 : inc ? 140 : catHue(e.category);
   const n = h('div.erow', { 'data-id': e.id, tabindex: 0, role: 'button', 'aria-label': (e.title || t('k_' + e.kind)) + ', ' + money(e.amount, e.currency), onclick: () => openExpense(e), onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openExpense(e); } } },
     h('span.eic' + (tr ? '.tr' : ''), { style: `--h:${hue}` }, icon(ic)),
-    h('div.emid', title, h('small.eedit'), h('small.muted', sub, e.waiting ? [' · ', icon('clock', { class: 'rep' }), ' ', t('waiting_net')] : null, e.repeat ? [' · ', icon('repeat', { class: 'rep' }), ' ', t('rep_' + e.repeat)] : null, e.repeatOf ? [' · ', icon('repeat', { class: 'rep' })] : null, e.photos?.length ? [' · ', icon('camera', { class: 'rep', label: t('n_photos', { n: e.photos.length }) }), ' ', String(e.photos.length)] : null)),
+    h('div.emid', title, h('small.eedit'), h('small.muted', sub, e.waiting ? [' · ', icon('clock', { class: 'rep' }), ' ', t('waiting_net')] : null, e.repeat ? [' · ', icon('repeat', { class: 'rep' }), ' ', t('rep_' + e.repeat)] : null, e.repeatOf ? [' · ', icon('repeat', { class: 'rep' })] : null, e.photos?.length ? [' · ', icon('camera', { class: 'rep', label: t('n_photos', { n: e.photos.length }) }), ' ', String(e.photos.length)] : null, h('span.ecm', cmMark(e.id)))),
     h('div.eamt', h('strong' + (inc ? '.inc' : ''), (inc ? '+' : '') + money(e.amount, e.currency)), e.currency !== cur() ? h('small.muted', fmt(e.base)) : null, impact));
   // the right click (a long press) on an expense: open it, or delete it (with «Undo» in the note, as from its window)
   n.soMenu = () => [['folder-open', t('open'), () => openExpense(e)], canWrite() ? '-' : null, canWrite() ? ['trash', t('delete'), () => import('./expense.js').then((m) => m.removeExpense(e)).catch(fail), { danger: true }] : null];
@@ -668,6 +740,9 @@ export function whoAreYou() {
     if (name && name.value.trim()) { const r = await groupCall('splits.member.save', { name: name.value.trim() }); pick = r.mid; }
     setGuestAs(code, pick);
     redraw();
+    // the comments read again: which are mine changes with the person (and the window of an expense draws its own again)
+    sc?.cm?.load().catch(() => {});
+    dispatchEvent(new Event('savsplits-who'));
   } }] });
 }
 

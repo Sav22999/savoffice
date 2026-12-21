@@ -36,5 +36,10 @@ the answers you send there count too, so delete them afterwards if they were onl
 > The link never changes: you can send it before the form opens. Until then, who opens it reads when it opens
 > ([Open and close a form](help:savforms/open-and-close)).
 
-Forms are answered, not edited by others: SavForms has no shared editing. For the basics of sharing in SavOffice see
+## Work on the form with other people
+
+In the same window, **People who work on the form** is apart from the link to answer: type the email address and
+choose **Write** (changes the questions and settings and manages the answers), **Comment** (looks at the form and its
+answers and leaves [comments](help:savforms/comments)) or **Read only** (only looks). The same permissions hold for the
+link for collaborators and for single-use links. For the basics of sharing in SavOffice see
 [Share in SavOffice](help:savoffice/share-basics).

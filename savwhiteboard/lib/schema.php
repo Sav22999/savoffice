@@ -9,10 +9,12 @@
  *              trashed_at: in the trash (deleted for good after TRASH_DAYS by cron/cleanup.php)
  * wb_media     a picture of an account (uploaded or found with the search), kept as a file in the storage folder and
  *              served by its random id; boards point to it as "m:<id>"
- * wb_shares    the people a board is shared with (editor or viewer) · wb_here: who is on a board now, window by window
+ * wb_shares    the people a board is shared with (editor, commenter or viewer) · wb_here: who is on a board now, window by window
  * wb_stars     the boards an account starred, its own or shared with it (Starred in the home), as the visits of SavDocuments
  * wb_cache     results of the searches of free pictures, for 12 hours (the import only accepts what a search found)
  * wb_invites   single-use links of a board: whoever opens one first, signed in, gets the board with its role (8)
+ * wb_comments  comments on a board, as in SavPresentations: threads pinned to a point of the board (anchor "p:<x>,<y>",
+ *              board coordinates rounded; '' = the whole board) with their replies (parent_id) (9)
  * The reports and the suspended boards (wb_reports, wb_suspended) are made by ../../identity/moderation.php when first needed.
  */
 
@@ -127,6 +129,23 @@ function install_wb_schema(PDO $pdo, string $prefix): void
         UNIQUE KEY `uq_token` (`token_hash`),
         KEY `ix_board` (`board_id`),
         CONSTRAINT `fk_{$prefix}wbi_board` FOREIGN KEY (`board_id`) REFERENCES `{$prefix}wb_boards` (`id`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // 9: comments, and the Comment permission (role 'commenter': wb_shares, wb_invites and wb_boards.link_role are
+    // VARCHAR(10), so the new role needs no change of the columns)
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}wb_comments` (
+        `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `board_id` INT UNSIGNED NOT NULL,
+        `parent_id` INT UNSIGNED NULL,
+        `user_id` INT UNSIGNED NOT NULL,
+        `anchor` VARCHAR(24) NOT NULL DEFAULT '',
+        `body` VARCHAR(2000) NOT NULL,
+        `resolved_at` DATETIME NULL,
+        `edited_at` DATETIME NULL,
+        `created_at` DATETIME NOT NULL,
+        KEY `ix_board` (`board_id`),
+        CONSTRAINT `fk_{$prefix}wbcm_board` FOREIGN KEY (`board_id`) REFERENCES `{$prefix}wb_boards` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$prefix}wbcm_parent` FOREIGN KEY (`parent_id`) REFERENCES `{$prefix}wb_comments` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$prefix}wbcm_user` FOREIGN KEY (`user_id`) REFERENCES `{$prefix}users` (`id`) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('wb_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)WB_SCHEMA_VERSION]);
 }

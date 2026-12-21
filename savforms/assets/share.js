@@ -2,26 +2,27 @@
  * The window Share of a form, in two clearly separate parts:
  *   - the link to answer: for the people who fill the form in (anybody with it, or signed in, as its settings say);
  *   - the people who work on the form, as in SavDocuments: by email with a permission (Read only: the questions, the
- *     settings and the answers, to look at; Write: changes them and manages the answers), writing until a time, access on
- *     a schedule, the link for collaborators (anyone signed in who opens it, while it is on) and single-use links.
+ *     settings and the answers, to look at; Comment: also comments on them; Write: changes them and manages the
+ *     answers), writing until a time, access on a schedule, the link for collaborators (anyone signed in who opens it,
+ *     while it is on) and single-use links.
  * The second part is the owner's; whoever else opens the window reads whose the form is and what they may do.
  */
 import { btn, copyText, dialog, errText, face, fail, h, icon, iconBtn, put, select, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { api, formLink, keep } from './store.js';
 import { moment } from './time.js';
-import { confirmRemove, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
+import { confirmRemove, shareLevels, DOC_LEVELS } from '../../assets/savoffice/levels.js';
 import { did } from '../../assets/savoffice/undo.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 // the permissions of SavOffice (the ones of SavDrive): the same names and words in every app, each with what it allows
-const L = shareLevels(VIEWER_EDITOR);
+const L = shareLevels(DOC_LEVELS);
 const roleSel = (value, onChange, o = {}) => L.select(value, onChange, { 'aria-label': t('permission'), class: 'rolesel', ...o });
 const HOURS = () => [['1', t('exp_h1')], ['24', t('exp_h24')], ['168', t('exp_d7')], ['720', t('exp_d30')]];
 const appBase = () => new URL('./', location.href.split('#')[0]).href;
 
 /**
- * o.F: the form (from the editor: the whole one; from the home: its card), o.isOwner, o.canEdit; from the editor
+ * o.F: the form (from the editor: the whole one; from the home: its card), o.isOwner, o.canEdit, o.role; from the editor
  * setAccepting(v) and openSettings(); o.brief: from the home (no switch of the answers); o.after: the home drawn again.
  */
 export async function shareDialog(o) {
@@ -30,8 +31,10 @@ export async function shareDialog(o) {
   // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
   const dlg = dialog({ title: L.title(title, F.people || 0), width: '40rem', cls: 'sharedlg', body: h('div.share', answer, team), actions: [{ label: t('done') }], onclose: () => o.after?.() });
   drawAnswer();
+  // what I may do on a form shared with me: Write, Comment or Read only
+  const mine = o.canEdit ? 'editor' : o.role === 'commenter' ? 'commenter' : 'viewer';
   if (!o.isOwner) return put(team, h('section', h('h3', icon('users'), ' ', t('sh_team')), h('div.plist', h('div.person', face(F.owner || '?', null, 34), h('div.pinfo', h('b', F.owner || ''), h('small', t('sh_owner_is'))), L.owner())),
-    h('sav-alert', { variant: 'neutral', appearance: 'soft' }, icon(o.canEdit ? 'pencil' : 'eye', { slot: 'icon' }), h('b', L.name(o.canEdit ? 'editor' : 'viewer')), ' — ', L.text(o.canEdit ? 'editor' : 'viewer', { you: true }))));
+    h('sav-alert', { variant: 'neutral', appearance: 'soft' }, icon({ editor: 'pencil', commenter: 'message-square', viewer: 'eye' }[mine], { slot: 'icon' }), h('b', L.name(mine)), ' — ', L.text(mine, { you: true }))));
 
   /** The link to answer: who answers is not who works on the form. */
   function drawAnswer() {

@@ -78,7 +78,9 @@ const MAIL_TEXT = [
         'dg_share_subject' => '{by} shared “{title}” with you', 'dg_share_title' => 'A diagram for you',
         'dg_share_body' => '{by} shared the diagram “{title}” with you. You can: {role}.',
         'dg_share_signup' => 'Sign in, or create a SavOffice account with this email address, to open it.', 'dg_share_button' => 'Open the diagram',
-        'dg_roles' => ['viewer' => 'look at it', 'editor' => 'look at it and change it'],
+        'dg_roles' => ['viewer' => 'look at it', 'commenter' => 'look at it and comment on it', 'editor' => 'look at it and change it'],
+        'dg_cm_subject' => '{by} commented on “{title}”', 'dg_cm_title' => 'A new comment',
+        'dg_cm_body' => '{by} wrote a comment in the diagram “{title}”:', 'dg_cm_button' => 'Open the comments',
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -95,7 +97,9 @@ const MAIL_TEXT = [
         'dg_share_subject' => '{by} ha condiviso con te «{title}»', 'dg_share_title' => 'Un diagramma per te',
         'dg_share_body' => '{by} ha condiviso con te il diagramma «{title}». Puoi: {role}.',
         'dg_share_signup' => 'Accedi, o crea un account SavOffice con questo indirizzo email, per aprirlo.', 'dg_share_button' => 'Apri il diagramma',
-        'dg_roles' => ['viewer' => 'guardarlo', 'editor' => 'guardarlo e modificarlo'],
+        'dg_roles' => ['viewer' => 'guardarlo', 'commenter' => 'guardarlo e commentarlo', 'editor' => 'guardarlo e modificarlo'],
+        'dg_cm_subject' => '{by} ha commentato «{title}»', 'dg_cm_title' => 'Un nuovo commento',
+        'dg_cm_body' => '{by} ha scritto un commento nel diagramma «{title}»:', 'dg_cm_button' => 'Apri i commenti',
     ],
 ];
 

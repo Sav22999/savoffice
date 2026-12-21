@@ -199,8 +199,9 @@ function own_board(array $u, $bid, bool $trashed = false, bool $lock = false): a
 
 /**
  * A board this person may open ($u null: nobody signed in): their own, one shared with them, or one open to anyone with
- * the link (without an account only to look at it: editing by link needs an account, as in SavDocuments). role: owner,
- * editor or viewer, the strongest of the share and of the link; $need 'editor' refuses who may only look. $lock: for a
+ * the link (without an account only to look at it: editing and commenting by link need an account, as in SavDocuments).
+ * role: owner, editor, commenter or viewer, the strongest of the share and of the link; $need refuses a weaker role
+ * ('editor': who may only look or comment; 'commenter': who may only look). $lock: for a
  * change (FOR UPDATE). Suspended by the administrators after a report (../../identity/moderation.php): only its owner
  * opens it, only to look at it, and reads why (suspended); a master opens a board while a report on it is open (review).
  */
@@ -214,10 +215,10 @@ function board_for(?array $u, $bid, string $need = 'viewer', bool $lock = false)
     if (!$b || $b['trashed_at'] || $b['owner_status'] !== 'active') fail('not_found', 404);
     $role = null;
     if ($uid && (int)$b['user_id'] === $uid) $role = 'owner';
-    elseif ($b['share_role'] !== null) $role = $b['share_role'] === 'viewer' ? 'viewer' : 'editor';
+    elseif ($b['share_role'] !== null) $role = wb_share_role($b['share_role'], 'editor');
     if ($role !== 'owner' && ($b['visibility'] ?? 'private') === 'link') {
-        $link = $u && $b['link_role'] === 'editor' ? 'editor' : 'viewer';
-        if ($role === null || $link === 'editor') $role = $link;
+        $link = $u ? wb_share_role($b['link_role'], 'viewer') : 'viewer';
+        if ($role === null || wb_rank($link) > wb_rank($role)) $role = $link;
     }
     $b['review'] = false;
     $b['suspended'] = board_suspension((int)$b['id']);
@@ -227,9 +228,25 @@ function board_for(?array $u, $bid, string $need = 'viewer', bool $lock = false)
     if ($b['suspended'] && $role !== 'owner' && !$b['review'] && !($u && is_master($u))) fail('suspended', 403);
     if ($b['suspended'] && $role !== 'owner') $role = 'viewer';
     $b['role'] = $role;
-    if ($need === 'editor' && $role === 'viewer') fail('forbidden', 403);
-    if ($need === 'editor' && $b['suspended']) fail('suspended', 403);
+    if (wb_rank($role) < wb_rank($need)) fail('forbidden', 403);
+    if ($need !== 'viewer' && $b['suspended']) fail('suspended', 403);
     return $b;
+}
+
+// commenter: looks at the board and comments on it (as in SavDocuments and SavPresentations), without changing it
+const WB_ROLES = ['viewer', 'commenter', 'editor', 'owner'];
+
+/** The place of a role among the others, from the weakest (-1: none). */
+function wb_rank(?string $r): int
+{
+    $i = array_search($r, WB_ROLES, true);
+    return $i === false ? -1 : (int)$i;
+}
+
+/** The role a share, a link or a single-use link may have (what the window sends): Write, Comment or Read only. */
+function wb_share_role($r, string $default = 'viewer'): string
+{
+    return in_array($r, ['viewer', 'commenter', 'editor'], true) ? $r : $default;
 }
 
 /** The suspension of a board by the administrators: ['note' => why, 'at' => when] or null. */
@@ -282,8 +299,8 @@ function board_access(array $b): array
 {
     $links = q('SELECT i.id, i.role, i.label, i.used_at, i.expires_at, u.name AS by_name FROM ' . t('wb_invites') . ' i LEFT JOIN ' . t('users') . ' u ON u.id = i.used_by WHERE i.board_id = ? AND COALESCE(i.used_at, i.expires_at) > ? ORDER BY i.id DESC LIMIT 100',
         [$b['id'], gmdate('Y-m-d H:i:s', time() - 30 * 86400)])->fetchAll();
-    return ['visibility' => ($b['visibility'] ?? 'private') === 'link' ? 'link' : 'private', 'linkRole' => ($b['link_role'] ?? '') === 'editor' ? 'editor' : 'viewer',
-        'links' => array_map(fn($l) => ['id' => (int)$l['id'], 'role' => $l['role'] === 'editor' ? 'editor' : 'viewer', 'label' => (string)($l['label'] ?? ''), 'used' => iso($l['used_at']), 'by' => $l['by_name'], 'expires' => iso($l['expires_at'])], $links)];
+    return ['visibility' => ($b['visibility'] ?? 'private') === 'link' ? 'link' : 'private', 'linkRole' => wb_share_role($b['link_role'] ?? ''),
+        'links' => array_map(fn($l) => ['id' => (int)$l['id'], 'role' => wb_share_role($l['role']), 'label' => (string)($l['label'] ?? ''), 'used' => iso($l['used_at']), 'by' => $l['by_name'], 'expires' => iso($l['expires_at'])], $links)];
 }
 
 /** The people of a board: its owner first, then the ones it is shared with, with their role. Without $emails (who is not
@@ -295,11 +312,11 @@ function board_people(array $b, bool $emails = true): array
     $o = q('SELECT id, name, email FROM ' . t('users') . ' WHERE id = ?', [$b['user_id']])->fetch();
     if ($o) $out[] = ['id' => (int)$o['id'], 'name' => $o['name'], 'email' => $o['email'], 'role' => 'owner'];
     foreach (q('SELECT u.id, u.name, u.email, s.role, s.ends_at FROM ' . t('wb_shares') . ' s JOIN ' . t('users') . ' u ON u.id = s.user_id WHERE s.board_id = ? ORDER BY s.created_at', [$b['id']])->fetchAll() as $p)
-        $out[] = ['id' => (int)$p['id'], 'name' => $p['name'], 'email' => $p['email'], 'role' => $p['role'] === 'viewer' ? 'viewer' : 'editor', 'ends' => iso($p['ends_at'])];
+        $out[] = ['id' => (int)$p['id'], 'name' => $p['name'], 'email' => $p['email'], 'role' => wb_share_role($p['role'], 'editor'), 'ends' => iso($p['ends_at'])];
     // who waits for the start of their share (plan)
     foreach (share_plans_of(t('wb_share_plans'), (string)$b['id']) as $p) {
         $who = q('SELECT name FROM ' . t('users') . ' WHERE email = ?', [$p['email']])->fetch();
-        $out[] = ['id' => 0, 'plan' => $p['id'], 'scheduled' => !$p['ended'], 'expired' => $p['ended'] !== null, 'name' => $who ? $who['name'] : $p['email'], 'email' => $p['email'], 'role' => $p['role'] === 'viewer' ? 'viewer' : 'editor',
+        $out[] = ['id' => 0, 'plan' => $p['id'], 'scheduled' => !$p['ended'], 'expired' => $p['ended'] !== null, 'name' => $who ? $who['name'] : $p['email'], 'email' => $p['email'], 'role' => wb_share_role($p['role'], 'editor'),
             'starts' => $p['starts'], 'ends' => $p['ends'], 'notify' => $p['notify']];
     }
     return $out;
@@ -338,7 +355,7 @@ function grant_board_planned(array $p): void
     if (!$b || $b['trashed_at']) return;
     $by = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$b['user_id']])->fetch();
     if (!$by || $by['status'] !== 'active') return;
-    grant_board($b, $by, $p['email'], $p['role'] === 'viewer' ? 'viewer' : 'editor', $p['ends'], $p['notify']);
+    grant_board($b, $by, $p['email'], wb_share_role($p['role'], 'editor'), $p['ends'], $p['notify']);
 }
 
 /** Whose end has come goes, as when the owner removes them (also from who is on the board now). */
@@ -365,7 +382,7 @@ function boards_shared_with(int $uid): array
     $rows = q('SELECT b.id, b.bid, b.title, b.settings, b.thumb, b.n_items, b.bytes, b.version, b.trashed_at, b.opened_at, b.created_at, b.updated_at, s.role, u.name AS owner_name FROM ' . t('wb_shares') . ' s JOIN ' . t('wb_boards') . ' b ON b.id = s.board_id JOIN ' . t('users') . ' u ON u.id = b.user_id WHERE s.user_id = ? AND b.trashed_at IS NULL ORDER BY b.updated_at DESC', [$uid])->fetchAll();
     $sus = function_exists('mod_suspended_ids') ? array_flip(mod_suspended_ids('board', array_column($rows, 'id'))) : [];
     $rows = array_values(array_filter($rows, fn($b) => !isset($sus[(int)$b['id']])));
-    return array_map(fn($b) => out_board_card($b) + ['shared' => true, 'role' => $b['role'] === 'viewer' ? 'viewer' : 'editor', 'owner' => $b['owner_name']], $rows);
+    return array_map(fn($b) => out_board_card($b) + ['shared' => true, 'role' => wb_share_role($b['role'], 'editor'), 'owner' => $b['owner_name']], $rows);
 }
 
 /** The boards this account starred (its own or shared with it): their ids (bid) as keys. */
@@ -456,4 +473,63 @@ function apply_item_changes(array $items, array $put, array $del, ?array $order,
         $items = array_merge($out, array_values($by)); // what the order did not name (added by another tab) stays on top
     }
     return [$items, $refused, $vs];
+}
+
+// ---------------------------------------------------------------- comments (as in SavPresentations)
+
+/** The comments of a board, oldest first, for the panel. */
+function wb_comments(array $b): array
+{
+    $st = q('SELECT c.*, u.name FROM ' . t('wb_comments') . ' c JOIN ' . t('users') . ' u ON u.id = c.user_id WHERE c.board_id = ? ORDER BY c.id LIMIT 2000', [$b['id']]);
+    return array_map(fn($c) => ['id' => (int)$c['id'], 'parent' => $c['parent_id'] ? (int)$c['parent_id'] : null, 'user' => (int)$c['user_id'], 'name' => $c['name'],
+        'hue' => ((int)$c['user_id'] * 137) % 360, 'a' => $c['anchor'], 'body' => $c['body'], 'resolved' => $c['resolved_at'] !== null, 'edited' => $c['edited_at'] !== null, 'at' => iso($c['created_at'])], $st->fetchAll());
+}
+
+/** A mark that changes with every new, changed, resolved or deleted comment: the polling reads the comments again. */
+function wb_comments_stamp(array $b): string
+{
+    $r = q('SELECT COUNT(*), COALESCE(MAX(id), 0), COUNT(resolved_at), COALESCE(SUM(CRC32(body)), 0), COUNT(edited_at) FROM ' . t('wb_comments') . ' WHERE board_id = ?', [$b['id']])->fetch(PDO::FETCH_NUM);
+    return implode('.', $r);
+}
+
+/** The text of a comment: up to 2000 characters, its lines kept. */
+function wb_comment_text(array $src): string
+{
+    $v = is_string($src['body'] ?? null) ? str_replace(["\r\n", "\r"], "\n", $src['body']) : '';
+    $v = trim(preg_replace('/[\x00-\x09\x0B-\x1F\x7F]/u', '', $v) ?? '');
+    return mb_substr(preg_replace("/\n{3,}/", "\n\n", $v), 0, 2000);
+}
+
+/** Where a new thread is pinned: a point of the board, "p:<x>,<y>" (whole numbers, board coordinates); '' = the whole board. */
+function wb_comment_anchor($a): string
+{
+    if (!is_string($a) || !preg_match('/^p:(-?\d{1,7}),(-?\d{1,7})$/', $a, $m)) return '';
+    return 'p:' . (int)$m[1] . ',' . (int)$m[2];
+}
+
+/** The settings of an account in SavWhiteboard (wb_profiles), without creating them. */
+function wb_prefs_of(int $uid): array
+{
+    $p = q('SELECT prefs FROM ' . t('wb_profiles') . ' WHERE user_id = ?', [$uid])->fetch();
+    return $p ? profile_prefs($p) : [];
+}
+
+/** A new comment: an email to the owner and, for a reply, to who started the thread (unless they turned it off). */
+function wb_comment_mail(array $b, array $by, string $text, int $starter): void
+{
+    foreach (array_unique([(int)$b['user_id'], $starter]) as $to) {
+        if (!$to || $to === (int)$by['id']) continue;
+        $row = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$to])->fetch();
+        if (!$row || $row['status'] !== 'active' || empty($row['email_verified_at'])) continue;
+        if ((wb_prefs_of($to)['mailComments'] ?? true) === false) continue;
+        // who can no longer open the board is not told what is said on it
+        $reaches = $to === (int)$b['user_id'] || ($b['visibility'] ?? 'private') === 'link'
+            || q('SELECT 1 FROM ' . t('wb_shares') . ' WHERE board_id = ? AND user_id = ?', [$b['id'], $to])->fetchColumn();
+        if (!$reaches) continue;
+        $lang = (string)($row['ui_lang'] ?: 'en');
+        $T = mail_t($lang);
+        $v = ['by' => $by['name'], 'title' => $b['title'] ?: 'SavWhiteboard'];
+        send_notice($row['email'], (string)$row['name'], $lang, fill($T['cm_subject'], $v), $T['cm_title'],
+            [fill($T['hello'], ['name' => $row['name']]), fill($T['cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/b/' . $b['bid'], $T['cm_button']);
+    }
 }

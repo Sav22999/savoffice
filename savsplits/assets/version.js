@@ -1,7 +1,14 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.4';
+export const VERSION = '1.6.0';
 
 export const CHANGES = [
+  {
+    v: '1.6.0', date: '2026-12-21', items: [
+      ['Comments: on an expense (at the bottom of its window) or on the whole group (Comments in the bar), with replies; resolve, edit and delete them. The expenses show how many threads are open, and new comments arrive by themselves', 'Commenti: su una spesa (in fondo alla sua finestra) o su tutto il gruppo (Commenti nella barra), con le risposte; si risolvono, si modificano e si eliminano. Le spese mostrano quante discussioni sono aperte, e i commenti nuovi arrivano da soli'],
+      ['Whoever can add expenses comments as the person they are, also from the link without an account (after saying who they are); whoever can only look reads them', 'Chi può aggiungere spese commenta come la persona che è, anche dal link senza account (dopo aver detto chi è); chi può solo guardare li legge'],
+      ['An email to the owner of the group and to whoever started the thread for each new comment (it can be turned off in Settings)', 'Un’email al proprietario del gruppo e a chi ha iniziato la discussione per ogni nuovo commento (si può disattivare nelle Impostazioni)'],
+    ],
+  },
   {
     v: '1.5.4', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

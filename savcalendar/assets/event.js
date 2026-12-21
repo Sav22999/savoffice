@@ -2,7 +2,8 @@
  * One event: what it says (and, when it cannot be changed here, why), the editor, the quick box of a new one, moving
  * and deleting with the choice "only this / this and the following / all" for repetitions, the dialog that turns the
  * dates chosen in the calendar into a poll or a sheet of slots of SavSchedules, and the search. The guests of an event
- * (invited by email, with their answers) come from assets/people.js.
+ * (invited by email, with their answers) come from assets/people.js; its comments (in a calendar shared with somebody)
+ * from assets/comments.js.
  */
 import { btn, colorPop, confirm, copyText, dialog, empty, errText, fail, h, icon, primary, put, select, toast, toggle } from './ui.js';
 import { t, getLang, when } from './i18n.js';
@@ -12,6 +13,7 @@ import { prefs } from './account.js';
 import { addDays, clock, dayKey, keyParts, longDay, parts, zoned, ZONES, dayLabel, weekday } from './time.js';
 import { describe, parseRule, ruleText, DAYS } from './rrule.js';
 import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
+import { comments } from './comments.js';
 
 const CAL_COLORS = ['#c93a2f', '#c4461c', '#a16207', '#0e7b58', '#0b7685', '#1f56d1', '#6a2cf0', '#c2307a', '#4a5875', '#7a5c3e'];
 const iso = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
@@ -34,7 +36,7 @@ export function readOnlyWhy(o) {
   const e = o.e;
   if (o.source === 'cal') {
     const c = o.cal;
-    if (c?.kind === 'shared') return { text: t(c.role === 'add' ? 'ro_add' : 'ro_shared', { name: c.name, who: c.owner }), icon: 'users' };
+    if (c?.kind === 'shared') return { text: t(c.role === 'add' ? 'ro_add' : c.role === 'comment' ? 'ro_comment' : 'ro_shared', { name: c.name, who: c.owner }), icon: 'users' };
     return { text: t('ro_sub', { name: c?.name || '' }), icon: 'rss', refresh: c?.id };
   }
   if (o.source === 'schedules') {
@@ -54,8 +56,28 @@ export function readOnlyWhy(o) {
 /** The text of a description with its links clickable (nothing else is read as HTML). */
 const linkify = (s) => h('p.edescr', String(s).split(/(https?:\/\/[^\s<>"]+)/g).map((x, i) => (i % 2 ? h('a', { href: x, target: '_blank', rel: 'noopener noreferrer' }, x) : x)));
 
-export function openItem(o, ctx) {
+/**
+ * The comments of an event in its window (assets/comments.js): only in a calendar shared with somebody (cal.cm: what
+ * this account does with them; never in subscriptions nor for what comes from the other apps). The threads are on the
+ * event as a whole (a repeating one: every time it happens). Folded, open when some are still open or asked (open).
+ */
+function commentsBox(o, open) {
+  const e = o.e, role = o.source === 'cal' && /^[a-z0-9]{10}$/.test(e.id || '') ? o.cal?.cm : null;
+  if (!role) return null;
+  const label = (n) => t('comments') + (n ? ' · ' + n : '');
+  let n = e.cm || 0;
+  const cm = comments({ id: o.cal.id, role: () => role, here: () => e.id, label: () => o.title, go: () => {}, fixed: true,
+    onChange: (list) => { n = list.filter((c) => !c.parent && !c.resolved).length; box.summary = label(n); } });
+  const box = h('sav-details.pfold.ecm', { summary: label(n), open: open || n ? true : null, appearance: 'plain' }, icon('message-square', { slot: 'prefix' }),
+    e.rrule ? h('small.muted.ecm-note', t('cm_series')) : null, cm.el);
+  cm.load().catch(fail);
+  if (open) setTimeout(() => box.scrollIntoView?.({ block: 'nearest' }), 300);
+  return { el: box, cm, open: () => n, was: e.cm || 0 };
+}
+
+export function openItem(o, ctx, opts = {}) {
   const tz = ctx.tz(), e = o.e, why = readOnlyWhy(o);
+  const cmb = commentsBox(o, !!opts.comments);
   const rule = e.rrule ? describe(e.rrule, t, getLang()) : e.recurId ? t('changed_occurrence') : '';
   const srcName = o.source === 'schedules' ? 'SavSchedules' : o.source === 'newsletters' ? 'SavNewsletters' : o.source === 'tasks' ? 'SavTasks · ' + (e.list || '') : o.source === 'forms' ? 'SavForms' : o.source === 'classes' ? 'SavClasses · ' + (e.class || '') : o.source === 'invites' ? 'SavInvites' : o.source === 'birthdays' ? 'SavContacts' : o.source === 'trackers' ? 'SavTrackers · ' + (e.tracker || '') : (o.cal?.name || '') + (o.cal?.kind === 'shared' ? ' · ' + o.cal.owner : '');
   const otherTz = !o.allDay && e.tz && e.tz !== tz ? `${clock(o.s, e.tz)} – ${clock(o.en, e.tz)} ${t('in_zone', { z: e.tz.replace(/_/g, ' ') })}` : '';
@@ -88,7 +110,8 @@ export function openItem(o, ctx) {
     // in a calendar of more people: who changed it last (not oneself), and «Report» for an event of somebody else
     o.source === 'cal' && e.by ? line('history', t('changed_by', { who: e.by, when: when(e.updated) })) : null,
     o.source === 'cal' && o.cal?.kind === 'shared' ? h('div.prow', reportButton(() => reportDialog({ send: (b) => api('report.add', { cal: o.cal.id, event: e.id, ...b }), signedIn: true, what: o.title }))) : null,
-    line(o.source === 'cal' ? (o.cal?.kind === 'sub' ? 'rss' : o.cal?.kind === 'shared' ? 'users' : 'calendar') : o.source === 'schedules' ? 'vote' : o.source === 'tasks' ? 'list-checks' : o.source === 'forms' ? 'hourglass' : o.source === 'classes' ? 'graduation-cap' : o.source === 'invites' ? 'party-popper' : o.source === 'birthdays' ? 'cake' : o.source === 'trackers' ? 'layout-grid' : 'mail', srcName, o.source === 'cal' && e.busy === false ? h('small.muted', ' · ' + t('shown_free')) : null));
+    line(o.source === 'cal' ? (o.cal?.kind === 'sub' ? 'rss' : o.cal?.kind === 'shared' ? 'users' : 'calendar') : o.source === 'schedules' ? 'vote' : o.source === 'tasks' ? 'list-checks' : o.source === 'forms' ? 'hourglass' : o.source === 'classes' ? 'graduation-cap' : o.source === 'invites' ? 'party-popper' : o.source === 'birthdays' ? 'cake' : o.source === 'trackers' ? 'layout-grid' : 'mail', srcName, o.source === 'cal' && e.busy === false ? h('small.muted', ' · ' + t('shown_free')) : null),
+    cmb?.el);
   const actions = [];
   if (!o.readOnly) {
     actions.push({ label: t('delete'), icon: 'trash', run: async () => { if (await deleteItem(o, ctx)) return; return false; } });
@@ -99,10 +122,15 @@ export function openItem(o, ctx) {
     actions.push({ label: t('close') });
     actions.push({ label: t(e.done ? 'task_reopen' : 'task_done'), icon: 'circle-check', primary: true, run: async () => { const r = await taskDone(e.tid, !e.done); toast(t(e.done ? 'task_reopened' : r.next ? 'task_done_next' : 'task_done_ok'), 'success'); ctx.changed(); } });
   } else actions.push({ label: t('close'), primary: true });
-  const onLive = (ev) => { if (o.source === 'cal') watch(ev.detail.events, e, e.version, liveNote); };
+  const onLive = (ev) => {
+    if (o.source !== 'cal') return;
+    watch(ev.detail.events, e, e.version, liveNote);
+    // somebody else wrote, answered or resolved a comment (the mark of the calendar in cal.poll moved): read them again
+    if (cmb && (S.cmStamps?.[o.cal.id] ?? '') !== cmb.cm.stamp()) cmb.cm.load().catch(() => {});
+  };
   addEventListener('savcalendar-live', onLive);
   const d = dialog({ title: t(o.source === 'tasks' ? 'task' : o.source === 'forms' ? 'form_deadline' : o.source === 'classes' ? 'class_deadline' : o.source === 'invites' ? 'invite_event' : o.source === 'birthdays' ? 'birthday' : o.source === 'trackers' ? 'tracker_item' : 'event'), width: '30rem', body, actions, cls: 'edlg',
-    onclose: () => removeEventListener('savcalendar-live', onLive) });
+    onclose: () => { removeEventListener('savcalendar-live', onLive); if (cmb && cmb.open() !== cmb.was) ctx.changed(); } }); // the mark on the event, at once
 }
 
 // ------------------------------------------------------------------ working together: the versions of an event

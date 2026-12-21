@@ -24,7 +24,8 @@
  *                 browser), link_role and link_key (the link for collaborators, apart from the link to answer: NULL =
  *                 only the people added; a secret key, so the link to answer never opens the editor)
  * form_shares     the people a form is shared with: their email (an account may come later), their role (viewer: sees the
- *                 form and its answers; editor: changes it and manages the answers), until when they write
+ *                 form and its answers; commenter: also comments on it (version 4); editor: changes it and manages the
+ *                 answers), until when they write
  *                 (write_until) and until when they have access (ends_at, ../../identity/share-plans.php)
  * form_share_plans the people whose access starts later (and the ones whose access ended: «Expired»)
  * form_invites    single-use links: whoever opens one first, signed in, gets its role
@@ -32,6 +33,11 @@
  *                 collaborators it was opened with (the access by link holds while the key is the same)
  * form_ops        the changes saved, by revision: what the others receive (forms.sync)
  * form_presence   who has the form open, and on which question
+ *
+ * Comments (version 4), as in SavPresentations:
+ * form_comments   threads of the people who work on a form (never of who answers it): on a question (anchor: its id) or
+ *                 on the whole form (''), with their replies (parent_id); resolved_at, edited_at. The role commenter fits
+ *                 the VARCHAR(10) of form_shares, form_invites and link_role: no column changes
  */
 
 declare(strict_types=1);
@@ -158,6 +164,22 @@ function form_schema_statements(string $p): array
             KEY `ix_seen` (`seen_at`),
             CONSTRAINT `fk_{$p}formpr_form` FOREIGN KEY (`form_id`) REFERENCES `{$p}form_forms` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}formpr_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        // version 4: the comments of the people who work on a form, on a question (anchor: its id; '' = the whole form)
+        "CREATE TABLE IF NOT EXISTS `{$p}form_comments` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `form_id` INT UNSIGNED NOT NULL,
+            `parent_id` INT UNSIGNED NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `anchor` VARCHAR(24) NOT NULL DEFAULT '',
+            `body` VARCHAR(2000) NOT NULL,
+            `resolved_at` DATETIME NULL,
+            `edited_at` DATETIME NULL,
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_form` (`form_id`),
+            CONSTRAINT `fk_{$p}formcm_form` FOREIGN KEY (`form_id`) REFERENCES `{$p}form_forms` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}formcm_parent` FOREIGN KEY (`parent_id`) REFERENCES `{$p}form_comments` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}formcm_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
         ) $e",
     ];
 }

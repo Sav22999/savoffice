@@ -13,6 +13,8 @@
  *            splits.share.remove (the owner takes the account away from its person)
  * Expenses:  splits.expense.save, splits.expense.delete, splits.expense.restore, splits.log, splits.rate
  * Photos:    splits.photo.upload (the body is the image itself), splits.photo (the image, to whoever can open the group)
+ * Comments:  comment.list (GET), comment.add, comment.edit, comment.delete, comment.resolve: on an expense or on the
+ *            whole group, by whoever can open it (to read) or add expenses (to write), as one of its people
  * Budget:    splits.mine (the share of the account in the expenses of all its groups, its caps and keywords),
  *            splits.budget.save, splits.expense.import (the rows of a bank statement, read in the browser)
  *
@@ -522,7 +524,8 @@ switch ($r) {
         $on = valid_code($b['on'] ?? '');
         $h = here_touch($a, $b, $client, $on);
         $rev = (int)q('SELECT rev FROM ' . t('split_groups') . ' WHERE id = ?', [$a['group']['id']])->fetchColumn();
-        $out = ['ok' => true, 'rev' => $rev, 'role' => $a['role'], 'via' => $a['via']] + $h;
+        // comments: their stamp (lib/splits.php); when it changes the app reads them again (comment.list)
+        $out = ['ok' => true, 'rev' => $rev, 'role' => $a['role'], 'via' => $a['via'], 'comments' => split_comments_stamp((int)$a['group']['id'])] + $h;
         if ((int)($b['rev'] ?? 0) !== $rev) $out['data'] = group_payload($a);
         send_json($out);
 
@@ -804,6 +807,70 @@ switch ($r) {
         $n = import_rows($a, is_array($b['rows'] ?? null) ? $b['rows'] : [], ($b['for'] ?? '') === 'all' ? 'all' : 'me', mb_substr(who($a, $b), 0, 80));
         log_event($a, $b, 'expense.import', null, ['n' => $n]);
         send_json(['ok' => true, 'imported' => $n] + group_payload(access($b)));
+
+    // ================================================================ comments (as in SavPresentations)
+    // On an expense (a: its id) or on the whole group (''), with their replies. Whoever can open the group reads them;
+    // whoever can add expenses (the owner, Write, the link to add) writes them, as the person they are: a guest of the
+    // link first says who (one of the people without an account, lib/splits.php cm_author). Their writer edits them;
+    // the writer of a thread and the owner resolve it; the writer and the owner delete.
+
+    case 'comment.list':
+        only('GET');
+        $a = access($_GET);
+        send_json(['ok' => true, 'comments' => split_comments((int)$a['group']['id'], cm_author($a, $_GET)), 'stamp' => split_comments_stamp((int)$a['group']['id'])]);
+
+    case 'comment.add':
+        $b = poster();
+        $a = access($b, true);
+        $gid = (int)$a['group']['id'];
+        $w = cm_author($a, $b, true);
+        if (too_many_attempts('split_comment', 60, 10)) fail('rate_limited', 429);
+        $text = split_comment_text($b);
+        if ($text === '') fail('text_required', 422);
+        $root = null;
+        $anchor = '';
+        if (!empty($b['parent'])) {
+            $root = q('SELECT * FROM ' . t('split_comments') . ' WHERE id = ? AND group_id = ? AND parent_id IS NULL', [(int)$b['parent'], $gid])->fetch() ?: null;
+            if (!$root) fail('comment_not_found', 404);
+            $anchor = (string)$root['anchor'];
+        } elseif (($eid = valid_code($b['a'] ?? '')) !== '') {
+            if (!q('SELECT 1 FROM ' . t('split_expenses') . ' WHERE group_id = ? AND eid = ? AND deleted_at IS NULL', [$gid, $eid])->fetchColumn()) fail('not_found', 404);
+            $anchor = $eid;
+        }
+        if ((int)q('SELECT COUNT(*) FROM ' . t('split_comments') . ' WHERE group_id = ?', [$gid])->fetchColumn() >= 2000) fail('too_many_comments', 422);
+        grows($a);
+        record_attempt('split_comment');
+        q('INSERT INTO ' . t('split_comments') . ' (group_id, parent_id, member_id, user_id, name, anchor, body, created_at) VALUES (?,?,?,?,?,?,?,?)',
+            [$gid, $root ? (int)$root['id'] : null, $w['mid'], $w['uid'], mb_substr($w['name'], 0, 80), $anchor, $text, now_utc()]);
+        $cid = (int)db()->lastInsertId();
+        split_comment_mail($a['group'], $w, $text, $root, $anchor);
+        send_json(['ok' => true, 'id' => $cid, 'comments' => split_comments($gid, $w), 'stamp' => split_comments_stamp($gid)]);
+
+    case 'comment.edit':
+    case 'comment.delete':
+    case 'comment.resolve':
+        $b = poster();
+        $a = access($b, true);
+        $gid = (int)$a['group']['id'];
+        $w = cm_author($a, $b);
+        $c = q('SELECT * FROM ' . t('split_comments') . ' WHERE id = ? AND group_id = ?', [(int)($b['cid'] ?? 0), $gid])->fetch();
+        if (!$c) fail('comment_not_found', 404);
+        $own = cm_mine($c, $w);
+        $owner = $a['role'] === 'owner';
+        if ($r === 'comment.edit') {
+            if (!$own) fail('forbidden', 403);
+            $text = split_comment_text($b);
+            if ($text === '') fail('text_required', 422);
+            q('UPDATE ' . t('split_comments') . ' SET body = ?, edited_at = ? WHERE id = ?', [$text, now_utc(), $c['id']]);
+        } elseif ($r === 'comment.delete') {
+            if (!$own && !$owner) fail('forbidden', 403);
+            q('DELETE FROM ' . t('split_comments') . ' WHERE id = ?', [$c['id']]);
+        } else {
+            if ($c['parent_id'] !== null) fail('bad_request', 422);
+            if (!$own && !$owner) fail('forbidden', 403);
+            q('UPDATE ' . t('split_comments') . ' SET resolved_at = ? WHERE id = ?', [empty($b['on']) ? null : now_utc(), $c['id']]);
+        }
+        send_json(['ok' => true, 'comments' => split_comments($gid, $w), 'stamp' => split_comments_stamp($gid)]);
 
     case 'splits.mine':
         // My spending: the share of the account in the expenses of its groups (from: the first day, optional), the

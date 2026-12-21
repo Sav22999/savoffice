@@ -175,7 +175,7 @@ export function homeScreen(root, view = '') {
     ]), { placement: 'bottom-end', label: b.title });
     const pic = b.thumb ? h('div.thumbw', { style: `background:${b.bg}` }, h('img', { src: b.thumb, alt: '', loading: 'lazy' })) : paper({ bg: b.bg, pat: b.pat, gap: 24 }, isDark(b.bg) ? '.dk' : '');
     return h('sav-card.card', { interactive: true, onclick: (e) => { if (!e.composedPath().some((x) => x.localName === 'sav-dropdown')) go('#/b/' + b.id); } },
-      h('div.cthumb', pic), h('div.cinfo', h('div', h('b', b.title), h('small', t(b.role === 'viewer' ? 'shared_by_view' : 'shared_by_edit', { n: b.owner || '' }) + ' · ' + t('changed_w', { w: when(b.updated) }))), star(b), menu));
+      h('div.cthumb', pic), h('div.cinfo', h('div', h('b', b.title), h('small', t(b.role === 'viewer' ? 'shared_by_view' : b.role === 'commenter' ? 'shared_by_comment' : 'shared_by_edit', { n: b.owner || '' }) + ' · ' + t('changed_w', { w: when(b.updated) }))), star(b), menu));
   };
 
   // the sections of the home: which are pinned and in which order is chosen in Settings (SavOffice.home,

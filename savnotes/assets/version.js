@@ -1,7 +1,12 @@
 /** The version of SavNotebooks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.0';
+export const VERSION = '1.5.1';
 
 export const CHANGES = [
+  {
+    v: '1.5.1', date: '2026-12-21', items: [
+      ['Comments: a new comment from somebody else no longer takes away the box you are writing in, and a comment is edited in a window with all its text (up to 2000 characters)', 'Commenti: un nuovo commento di un’altra persona non toglie più il riquadro in cui stai scrivendo, e un commento si modifica in una finestra con tutto il suo testo (fino a 2000 caratteri)'],
+    ],
+  },
   {
     v: '1.5.0', date: '2026-12-21', items: [
       ['Comments: on a sheet or on the whole notebook, with replies, in a panel on the right; resolve, edit and delete them. The small sheets show how many are open, and new ones arrive by themselves', 'Commenti: su un foglio o su tutto il quaderno, con le risposte, in un pannello a destra; si risolvono, si modificano e si eliminano. I fogli piccoli mostrano quanti sono aperti, e i nuovi arrivano da soli'],

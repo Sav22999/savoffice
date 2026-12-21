@@ -13,6 +13,7 @@ Le lavagne che altre persone condividono con te compaiono nella home, sotto le t
 Sotto il titolo c’è chi te l’ha condivisa e cosa puoi fare:
 
 - **Di Anna · puoi modificare**: hai il permesso **Scrittura**, disegni insieme agli altri;
+- **Di Anna · puoi commentare**: hai **Commento**, la guardi e lasci [commenti](help:savwhiteboard/comments);
 - **Di Anna · solo da guardare**: hai **Sola lettura**.
 
 ![Condivise con me](img:savwhiteboard/shared-with-me "Sotto le tue lavagne, quelle condivise con te, con chi le ha condivise e cosa puoi fare")
@@ -21,7 +22,7 @@ Puoi metterle tra i [[starred]] con la [[star]], e compaiono anche in [[recent]]
 
 ## Su una lavagna da guardare
 
-Gli strumenti spariscono e resta **Sposta la lavagna**: puoi spostarti, ingrandire, copiare e scaricare, ma non cambiare niente. Il clic destro offre solo ciò che non modifica la lavagna.
+Con **Sola lettura** o **Commento** gli strumenti spariscono e resta **Sposta la lavagna**: puoi spostarti, ingrandire, copiare e scaricare, ma non cambiare niente. Con **Commento** i commenti si aprono da soli e puoi appuntarne di nuovi sulla lavagna. Il clic destro offre solo ciò che non modifica la lavagna.
 
 ## Una copia tua
 

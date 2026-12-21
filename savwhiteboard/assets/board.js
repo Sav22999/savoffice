@@ -8,6 +8,7 @@
  * Every change goes into the history (undo/redo) and into the next save, which sends only what changed.
  */
 import { btn, colorPop, confirm, copyText, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, mobile, put, toast } from './ui.js';
+import { comments } from './comments.js';
 import { getLang, t } from './i18n.js';
 import { S, api, guests, isGuestId } from './store.js';
 import { commands, go, prefs, ownShortcuts, setPrefs, userMenu } from './account.js';
@@ -18,7 +19,7 @@ import { BACKS, FONTS, HIGHLIGHT, PAPERS, cleanItems, freshIds, inkOn, inksFor, 
 import { readSavwhi, savePdf, savePng, saveSavwhi, saveSvg, thumbnail, toServer } from './files.js';
 import { keepPicture, pickPicture, uploadPicture } from './pictures.js';
 import { keep as keepOff, take as takeOff, drop as dropOff } from '../../assets/savoffice/offline-keep.js';
-import { confirmRemove, shareLabel, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
+import { confirmRemove, shareLabel, shareLevels, DOC_LEVELS } from '../../assets/savoffice/levels.js';
 import { reportDialog } from '../../assets/savoffice/report.js';
 import { did, undoSetup } from '../../assets/savoffice/undo.js';
 
@@ -28,8 +29,9 @@ const DEF = {
 };
 const SIZES = { pen: [2, 4, 7, 12, 20], pencil: [1.5, 3, 5, 8], marker: [12, 24, 36, 56], shape: [2, 4, 7, 12], eraser: [14, 28, 56, 100] };
 const FS = [16, 24, 32, 48, 72, 120];
-// the key of each tool: its letter with ⌥⇧ (Alt+Shift), never the letter alone
-const TOOLS = [['select', 'mouse-pointer-2', 'Alt+Shift+V'], ['hand', 'hand', 'Alt+Shift+H'], ['pen', 'pen', 'Alt+Shift+P'], ['pencil', 'pencil', 'Alt+Shift+C'], ['marker', 'highlighter', 'Alt+Shift+M'], ['eraser', 'eraser', 'Alt+Shift+E'], ['laser', 'laser', 'Alt+Shift+L'], ['text', 'type', 'Alt+Shift+T'], ['note', 'sticky-note', 'Alt+Shift+N'], ['shape', 'square', 'Alt+Shift+R'], ['image', 'image', 'Alt+Shift+I']];
+// the key of each tool: its letter with ⌥⇧ (Alt+Shift), never the letter alone; comment: a pin on a point of the board
+// (only for an account that reaches the board, see boardScreen)
+const ALL_TOOLS = [['select', 'mouse-pointer-2', 'Alt+Shift+V'], ['hand', 'hand', 'Alt+Shift+H'], ['pen', 'pen', 'Alt+Shift+P'], ['pencil', 'pencil', 'Alt+Shift+C'], ['marker', 'highlighter', 'Alt+Shift+M'], ['eraser', 'eraser', 'Alt+Shift+E'], ['laser', 'laser', 'Alt+Shift+L'], ['text', 'type', 'Alt+Shift+T'], ['note', 'sticky-note', 'Alt+Shift+N'], ['shape', 'square', 'Alt+Shift+R'], ['image', 'image', 'Alt+Shift+I'], ['comment', 'message-square-plus', 'Alt+Shift+K']];
 const SHAPE_ICONS = { rect: 'square', ellipse: 'circle', diamond: 'diamond', triangle: 'triangle', line: 'line', arrow: 'move-up-right' };
 const svgEl = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -83,14 +85,20 @@ export async function boardScreen(root, id) {
   // reported board (review). Without an account, a board open by its link: only to look at it
   let role = B.role || 'owner', people = B.people || [], here = [];
   const suspended = B.suspended || null, review = !!B.review, anon = !isGuest && !S.user;
-  const canEdit = () => role !== 'viewer' && !suspended && !review;
+  // commenter (Comment): looks at it and comments on it, as a viewer does not; only owner and editor change it
+  const canEdit = () => (role === 'owner' || role === 'editor') && !suspended && !review;
+  // comments need an account that reaches the board (not a guest, not who opens it by its link without an account)
+  const withComments = !isGuest && !anon;
+  const TOOLS = ALL_TOOLS.filter(([k]) => k !== 'comment' || withComments);
+  // the comments (comments.js): cm the panel, cmAt the point being looked at ('' none), pins the open threads on the board
+  let cm = null, cmAt = '', cmOpenP = false, pinData = new Map();
   // the version of every item as the server has it, and the item itself: the base of what is changed here. A save sends
   // with each item the version it was changed from; one changed meanwhile by somebody else comes back refused (conflicts())
   const base = new Map((srvList || []).map((i) => [i.id, { v: i.v || 1, item: i }]));
   if (newer && kept.vs) for (const x of kept.dirty) if (x in kept.vs) base.set(x, { v: kept.vs[x], item: null });
   const saved = settings.view ? { ...settings.view } : null; // kept around the centre of the window: it fits any size of screen
   let V = { x: 0, y: 0, z: 1 };
-  let tool = TOOLS.some((x) => x[0] === P.tool) && P.tool !== 'laser' ? P.tool : 'pen';
+  let tool = TOOLS.some((x) => x[0] === P.tool) && P.tool !== 'laser' && P.tool !== 'comment' ? P.tool : 'pen';
   const sel = new Set();
   let hist = [], fut = [], editing = null, spaceDown = false, gone = false;
 
@@ -111,7 +119,10 @@ export async function boardScreen(root, id) {
   const liveSvg = svgEl('svg', { class: 'live', 'aria-hidden': 'true' });
   liveSvg.append(liveWorld, cursorG);
 
-  const wrap = h('div.wb', svg, liveSvg);
+  // the pins of the comments: buttons over the board, at their point but always as big (not part of the board, so never
+  // in a picture or a PDF of it)
+  const pinsEl = h('div.pins');
+  const wrap = h('div.wb', svg, liveSvg, pinsEl);
   const status = h('span.wstatus', { role: 'status' });
   const zoomLabel = h('sav-button.zl', { size: 'sm', appearance: 'ghost', variant: 'neutral', title: t('zoom_100') }, '100%');
   zoomLabel.addEventListener('click', () => zoomTo(1));
@@ -135,6 +146,7 @@ export async function boardScreen(root, id) {
     drawPattern();
     drawOverlay();
     placeEditor();
+    placePins();
     zoomLabel.textContent = Math.round(V.z * 100) + '%';
     viewDirty = true;
     clearTimeout(viewTimer);
@@ -385,7 +397,9 @@ export async function boardScreen(root, id) {
         if (r && !!r.suspended !== !!suspended && !gone) { gone = true; setTimeout(() => dispatchEvent(new HashChangeEvent('hashchange'))); return; }
         if (r) {
           here = r.here || []; windows = r.windows || 1; drawHere();
-          if (r.role && r.role !== role) { role = r.role; applyRole(); }
+          if (r.role && r.role !== role) { role = r.role; applyRole(); cm?.draw(); }
+          // somebody commented, answered, resolved…: the comments are read again
+          if (cm && r.comments && r.comments !== cm.stamp()) cm.load().catch(() => {});
           if (r.version !== version && !editing && !saving && !dirty.size && !orderDirty) await refresh(true);
         }
       } catch { /* the next time */ } finally { polling = false; }
@@ -715,6 +729,23 @@ export async function boardScreen(root, id) {
     };
   }
 
+  /** The comment tool: a press without moving pins a new comment there; dragging moves the board, as the hand does. */
+  function commentAction(e) {
+    const sx = e.clientX, sy = e.clientY;
+    let px = sx, py = sy, moving = false;
+    return {
+      id: e.pointerId,
+      move(ev) {
+        if (!moving && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
+        if (!moving) { moving = true; wrap.classList.add('panning'); }
+        V = { ...V, x: V.x + ev.clientX - px, y: V.y + ev.clientY - py }; px = ev.clientX; py = ev.clientY;
+        applyView();
+      },
+      up() { wrap.classList.remove('panning'); if (!moving) pinAt(...toWorld(sx, sy)); },
+      cancel() { wrap.classList.remove('panning'); },
+    };
+  }
+
   // ---------------------------------------------------------------- typing on the board
   let editor = null;
   function startEdit(item, isNew = false) {
@@ -773,7 +804,7 @@ export async function boardScreen(root, id) {
   // a long press of a stylus or a finger is not a right click: browsers turn it into "contextmenu" (and select text),
   // which picked the item under the pen and opened a menu while writing
   let lastType = 'mouse', overRaf = 0; // overRaf: the circle of the eraser is drawn once per frame, not at every move
-  const drawing = () => !['select', 'hand'].includes(tool);
+  const drawing = () => !['select', 'hand', 'comment'].includes(tool);
   function onDown(e) {
     unbox(); // a press measures the board anew (size())
     lastType = e.pointerType || 'mouse';
@@ -790,9 +821,10 @@ export async function boardScreen(root, id) {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
     if (e.pointerType === 'pen' && !P.penOnly) { setPrefs({ penOnly: true }).catch(() => {}); P = prefs(); markDraw(); toast(t('stylus_seen'), 'neutral'); }
     if (e.pointerType === 'touch' && touchList().length >= 2) { cancelAction(); startPinch(); return; }
-    if (e.pointerType === 'touch' && P.penOnly && tool !== 'select' && tool !== 'hand') { gesture = { kind: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+    if (e.pointerType === 'touch' && P.penOnly && tool !== 'select' && tool !== 'hand' && tool !== 'comment') { gesture = { kind: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
     if (e.button === 1 || spaceDown || tool === 'hand') { e.preventDefault(); gesture = { kind: 'pan', id: e.pointerId, x: e.clientX, y: e.clientY }; wrap.classList.add('panning'); return; }
     if (gesture) return;
+    if (tool === 'comment') { action = commentAction(e); return; }
     if (tool === 'laser') { laserAdd(e.clientX, e.clientY); action = { id: e.pointerId, move(ev) { for (const c of coalesced(ev)) laserAdd(c.clientX, c.clientY); }, up() {}, cancel() {} }; return; }
     if (tool === 'pen' || tool === 'pencil' || tool === 'marker') action = strokeAction(e, tool);
     else if (tool === 'eraser') action = eraserAction(e);
@@ -832,12 +864,14 @@ export async function boardScreen(root, id) {
   svg.addEventListener('pointerup', onUp);
   svg.addEventListener('pointercancel', onUp);
   svg.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') { eraserAt = null; drawOverlay(); } });
-  svg.addEventListener('wheel', (e) => {
+  const onWheel = (e) => {
     e.preventDefault();
     const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? size().h : 1, dx = e.deltaX * k, dy = e.deltaY * k;
     if (e.ctrlKey || e.metaKey || (P.wheel === 'zoom' && !e.shiftKey)) zoomAt(e.clientX, e.clientY, Math.exp(-dy * (e.ctrlKey && Math.abs(dy) < 40 ? .012 : .0022)));
     else { V = { ...V, x: V.x - (e.shiftKey && !dx ? dy : dx), y: V.y - (e.shiftKey && !dx ? 0 : dy) }; applyView(); }
-  }, { passive: false });
+  };
+  svg.addEventListener('wheel', onWheel, { passive: false });
+  pinsEl.addEventListener('wheel', onWheel, { passive: false }); // the wheel over a pin of a comment moves the board too
   // Safari: the pinch of the trackpad
   let gs = 1;
   svg.addEventListener('gesturestart', (e) => { e.preventDefault(); gs = 1; });
@@ -864,9 +898,11 @@ export async function boardScreen(root, id) {
       ed ? ['scissors', t('cut_sel'), () => copySel(true), { kbd: 'Mod+X' }] : null, ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }], ed ? ['clipboard-paste', t('paste'), () => pasteFromMenu(x, y), { kbd: 'Mod+V' }] : null, ed ? ['copy-plus', t('duplicate_sel'), () => duplicate(), { kbd: 'Mod+D' }] : null,
       ed && canRefresh(one) ? ['refresh-cw', t('obj_refresh'), () => refreshObject(one.id)] : null, one?.lk ? ['external-link', t('obj_open', { app: appOf(one.lk) }), () => openSource(one.lk)] : null, ed && one?.lk ? ['unlink', t('obj_detach'), () => detach(one.id)] : null,
       ...(ed ? ['-', ['bring-to-front', t('front'), () => arrange(true), { kbd: ']' }], ['send-to-back', t('back'), () => arrange(false), { kbd: '[' }], '-', ['trash', t('delete_sel'), () => removeSel(), { danger: true, kbd: 'Del' }]] : []),
+      canComment() ? '-' : null, canComment() ? ['message-square-plus', t('cm_pin'), () => pinAt(x, y)] : null,
     ] : [
       ed ? ['clipboard-paste', t('paste'), () => pasteFromMenu(x, y), { kbd: 'Mod+V' }] : null, ed ? ['square-check', t('select_all'), () => { setTool('select'); select(order); }, { kbd: 'Mod+A', disabled: !order.length }] : null, ed ? ['image', t('insert_image'), () => pickImage([x, y])] : null,
       '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], ed ? ['palette', t('board_look'), () => lookB.button.click()] : null,
+      canComment() ? '-' : null, canComment() ? ['message-square-plus', t('cm_pin'), () => pinAt(x, y)] : null,
     ];
   };
   function markDraw() { svg.toggleAttribute('data-so-draw', drawing() && !P.penOnly); }
@@ -994,8 +1030,9 @@ export async function boardScreen(root, id) {
 
   // ---------------------------------------------------------------- the bars
   const tb = {};
-  function setToolQuiet(k) { tool = k; for (const [n, b] of Object.entries(tb)) b.on(n === k); svg.dataset.tool = k; markDraw(); }
+  function setToolQuiet(k) { tool = k; for (const [n, b] of Object.entries(tb)) b.on(n === k); svg.dataset.tool = k; markDraw(); pinB?.on(k === 'comment'); }
   function setTool(k) {
+    if (k === 'comment' && !canComment()) return;
     finishEdit();
     if (k === 'image') { pickImage(); return; }
     setToolQuiet(k);
@@ -1003,13 +1040,15 @@ export async function boardScreen(root, id) {
     eraserAt = null;
     drawOverlay();
     buildProps();
-    if (k !== 'laser') setPrefs({ tool: k }).catch(() => {});
+    if (k !== 'laser' && k !== 'comment') setPrefs({ tool: k }).catch(() => {});
+    // the comment tool: the panel opens, where the comment pinned with the next press is written
+    if (k === 'comment' && !cmOpenP) toggleComments(true);
   }
   const tools = h('nav.tools', { 'aria-label': t('tool_select') });
   // every tool has its button; which ones the dock shows and in what order is a choice of each person (⋮ → Customise the bars)
   for (const [k, ic, key] of TOOLS) tb[k] = iconBtn(k === 'shape' ? SHAPE_ICONS[opt('shape').k] : ic, t('tool_' + k), () => setTool(k), { place: 'top', kbd: key, size: matchMedia('(max-width: 640px)').matches ? 'sm' : 'md' });
   const TL_ITEMS = TOOLS.map(([k, ic]) => [k, ic, t('tool_' + k)]);
-  const TL_DEF = TOOLS.flatMap(([k]) => (k === 'hand' || k === 'laser' ? [k, '|'] : [k]));
+  const TL_DEF = TOOLS.flatMap(([k]) => (k === 'hand' || k === 'laser' || (k === 'image' && withComments) ? [k, '|'] : [k]));
   /** A bar as each person chose it (kept with the account): its list, in order, with '|' a separator, '_' a fixed space and
    *  '~' an adaptive one (SavOffice.bars); what it has at first when nothing was chosen. */
   const BARS = window.SavOffice?.bars;
@@ -1153,6 +1192,7 @@ export async function boardScreen(root, id) {
     '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }], document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), fullscreen] : null,
     // Share is in the title bar; here only when it was taken out of the bar
     role === 'owner' && !suspended && !barPick('title', TITLE_DEF, TITLE_ITEMS).includes('share') ? ['user-plus', t('share_board'), () => shareDialog()] : null,
+    cm && !barPick('title', TITLE_DEF, TITLE_ITEMS).includes('comments') ? ['message-square', t('comments'), () => toggleComments()] : null,
     '-', ['download', t('download'), () => downloadMenu()], isGuest || anon || suspended || review ? null : ['copy-plus', t('duplicate'), () => duplicateBoard()], isGuest ? null : ['link', t('copy_link'), () => copyText(location.href, t('link_copied'))],
     '-', !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
     ...(role === 'owner' && !isGuest ? ['-', ['trash', t('to_trash'), () => trashBoard(), { danger: true }]] : []),
@@ -1181,7 +1221,7 @@ export async function boardScreen(root, id) {
     put(hereEl, others.slice(0, 5).map((p) => face(p.name, null, 26)), others.length > 5 ? h('small.more', '+' + (others.length - 5)) : null);
     hereEl.title = others.length ? t('here_now') + ': ' + others.map((p) => p.name).join(', ') : '';
   }
-  const L = shareLevels(VIEWER_EDITOR);
+  const L = shareLevels(DOC_LEVELS);
   // general access (private, or anyone with the link) and the single-use links: only its owner gets them
   let access = { visibility: B.visibility || 'private', linkRole: B.linkRole || 'viewer', links: B.links || [] };
   /** How many have it besides its owner: the people, the link when it is open, the single-use links still to be used. */
@@ -1209,14 +1249,14 @@ export async function boardScreen(root, id) {
     const list = h('div.people');
     // the permissions of SavOffice (the ones of SavDrive), each with what it allows; the permission of a person changes here too
     const draw = () => { shareTip(); drawAccess(); dlg?.setAttribute('label', L.title(title, shareCount())); return put(list, people.map((p) => h('div.prow', face(p.name, null, 30), h('div.grow', h('b', p.name, L.waiting(p)), h('small.muted', p.email), span(p)), p.role === 'owner' ? L.owner()
-      : [L.select(p.role === 'viewer' ? 'viewer' : 'editor', async (v) => { try { people = (await api('wb.share', { id: B.id, ...(p.plan ? { plan: p.plan } : { email: p.email }), role: v })).people; toast(t('share_done'), 'success'); } catch { toast(t('err_server'), 'warning'); } draw(); }, { 'aria-label': t('share_role') }), iconBtn('x', L.word('rm_title'), async () => {
+      : [L.select(p.role, async (v) => { try { people = (await api('wb.share', { id: B.id, ...(p.plan ? { plan: p.plan } : { email: p.email }), role: v })).people; toast(t('share_done'), 'success'); } catch { toast(t('err_server'), 'warning'); } draw(); }, { 'aria-label': t('share_role') }), iconBtn('x', L.word('rm_title'), async () => {
         // asked first (the same window in every app), then it can be undone: the same person back with the same permission
         // (no email is sent; who waited waits again, with the email at the start if it was chosen) and the same end
         if (!(await confirmRemove(p.name || p.email, title))) return;
         people = (await api('wb.share', { id: B.id, ...who(p), remove: true })).people; draw();
         if (p.expired) return; // who had it until an end now past: nothing to give back
         undoSetup({ toast, fail });
-        did(t('h_share_off', { who: p.name || p.email, name: title }), async () => { people = (await api('wb.share', { id: B.id, email: p.email, role: p.role === 'viewer' ? 'viewer' : 'editor', notify: !!(p.plan && p.notify), starts: p.plan ? soon(p.starts) : '', ends: soon(p.ends) })).people; if (list.isConnected) draw(); else shareTip(); }, { variant: 'neutral', icon: 'user' });
+        did(t('h_share_off', { who: p.name || p.email, name: title }), async () => { people = (await api('wb.share', { id: B.id, email: p.email, role: p.role, notify: !!(p.plan && p.notify), starts: p.plan ? soon(p.starts) : '', ends: soon(p.ends) })).people; if (list.isConnected) draw(); else shareTip(); }, { variant: 'neutral', icon: 'user' });
       })]))); };
     // General access: only the people added, or anyone with the link (without an account only to look at it, as in
     // SavDocuments: editing by link needs an account); then the single-use links, as many as needed, each with a name
@@ -1253,9 +1293,95 @@ export async function boardScreen(root, id) {
   }
   /** «Report» (DSA): whoever can open a board that is not theirs, with or without an account (../../assets/savoffice/report.js). */
   const report = () => reportDialog({ what: title, signedIn: !!S.user, send: (b) => api('report.add', { kind: 'board', id: B.id, ...b }) });
-  const T2 = { undo: undoB, redo: redoB, look: h('span.lookw', lookPop), download: downloadB, share: shareB };
-  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('board_look')], ['download', 'download', t('download_as')], ['share', 'user-plus', t('share')]].filter(([k]) => k !== 'share' || (role === 'owner' && !suspended));
-  const TITLE_DEF = ['undo', 'redo', '~', 'look', 'share', 'download']; // undo and redo by the title, Share before Download, as in SavDocuments and SavPresentations
+
+  // ---------------------------------------------------------------- comments (comments.js)
+  // Threads pinned to a point of the board ("p:<x>,<y>", board coordinates rounded) or on the whole board (''), in a panel
+  // on the right. The point is what is commented, not an item: strokes are cut in pieces by the eraser and items come and
+  // go, a point stays where it was put. Each point with open threads has a pin on the board with how many comments it has
+  const cmRole = () => (suspended || review ? 'viewer' : role);
+  const canComment = () => !!cm && ['owner', 'editor', 'commenter'].includes(cmRole());
+  const ptOf = (a) => { const m = /^p:(-?\d+),(-?\d+)$/.exec(a || ''); return m ? [+m[1], +m[2]] : null; };
+  const cpanel = h('aside.cpanel', { 'aria-label': t('comments') });
+  if (withComments) cm = comments({
+    id: B.id, role: cmRole,
+    here: () => cmAt,
+    label: (a) => (!a ? '' : ptOf(a) ? t('cm_point') : null),
+    go: (a) => showPoint(a),
+    onChange: (list) => {
+      pinData = new Map();
+      for (const c of list) {
+        if (c.parent || c.resolved || !ptOf(c.a)) continue;
+        const p = pinData.get(c.a) || { n: 0, first: c };
+        p.n += 1 + list.filter((r) => r.parent === c.id).length;
+        pinData.set(c.a, p);
+      }
+      drawPins(); markCm();
+    },
+  });
+  /** The pins: one for each point with open threads (and the point just chosen, while its first comment is written). */
+  function drawPins() {
+    if (!cm) return;
+    const list = [...pinData].map(([a, p]) => [a, p]);
+    if (cmOpenP && cmAt && ptOf(cmAt) && !pinData.has(cmAt)) list.push([cmAt, null]);
+    put(pinsEl, list.map(([a, p]) => {
+      const b = h('button.pin' + (cmOpenP && a === cmAt ? '.on' : '') + (p ? '' : '.new'), { type: 'button', 'data-a': a, title: p ? `${p.first.name}: ${p.first.body.slice(0, 80)}` : t('cm_point'), 'aria-label': p ? t('cm_pin_n', { n: p.n }) : t('cm_point') }, p ? (p.n > 99 ? '99+' : String(p.n)) : '+');
+      b.addEventListener('click', () => openPin(a));
+      return b;
+    }));
+    placePins();
+  }
+  /** The pins where their point is on screen now (after every move and zoom of the board). */
+  function placePins() {
+    for (const b of pinsEl.children) { const p = ptOf(b.dataset.a); if (!p) continue; const [x, y] = toScreen(p[0], p[1]); b.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; }
+  }
+  /** How many threads are open, on the button of the title bar. */
+  function markCm() {
+    const n = cm ? cm.count() : 0;
+    cmCount.textContent = n > 99 ? '99+' : String(n);
+    cmCount.hidden = !n;
+    cmB.button?.setAttribute('icon', n ? 'message-square-text' : 'message-square');
+  }
+  /** A new comment pinned to a point (the comment tool, the right click): the panel opens on it. */
+  function pinAt(x, y) {
+    if (!canComment()) return;
+    cmAt = `p:${clamp(Math.round(x), -9999999, 9999999)},${clamp(Math.round(y), -9999999, 9999999)}`;
+    toggleComments(true, cmAt);
+  }
+  /** A pin pressed: its threads in the panel. */
+  function openPin(a) { cmAt = a; toggleComments(true, a); }
+  /** A point of the board in the middle of what can be seen (beside the panel), its pin marked. */
+  function showPoint(a) {
+    const p = ptOf(a);
+    if (!p) return;
+    cmAt = a;
+    const s = size(), w = s.w - (cmOpenP && !mobile() ? cpanel.offsetWidth + 16 : 0);
+    V = { ...V, x: w / 2 - p[0] * V.z, y: s.h / 2 - p[1] * V.z };
+    applyView();
+    drawPins();
+  }
+  /** The panel of the comments: open (on a point, or the whole board) or closed. */
+  function toggleComments(v = !cmOpenP, a = '') {
+    if (!cm) return;
+    cmOpenP = v;
+    wrap.classList.toggle('cmopen', v);
+    cmB.on(v);
+    if (v) {
+      cmAt = a;
+      pinB = canComment() ? iconBtn('message-square-plus', t('cm_pin'), () => setTool(tool === 'comment' ? (canEdit() ? 'select' : 'hand') : 'comment'), { kbd: 'Alt+Shift+K' }) : null;
+      pinB?.on(tool === 'comment');
+      put(cpanel, h('div.chead', h('b', t('comments')), h('span.spacer'), pinB, iconBtn('x', t('close'), () => toggleComments(false))), h('div.cbody', cm.el));
+      cm.open(a);
+    } else {
+      cmAt = '';
+      if (tool === 'comment') setTool(canEdit() ? 'select' : 'hand');
+    }
+    drawPins();
+  }
+  let pinB = null;
+  const cmB = iconBtn('message-square', t('comments'), () => toggleComments(), { kbd: '' }), cmCount = h('b.cmc', { hidden: true, 'aria-hidden': 'true' });
+  const T2 = { undo: undoB, redo: redoB, look: h('span.lookw', lookPop), download: downloadB, share: shareB, comments: h('span.cmbw', cmB, cmCount) };
+  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('board_look')], ['download', 'download', t('download_as')], ['comments', 'message-square', t('comments')], ['share', 'user-plus', t('share')]].filter(([k]) => (k !== 'share' || (role === 'owner' && !suspended)) && (k !== 'comments' || withComments));
+  const TITLE_DEF = ['undo', 'redo', '~', 'look', 'comments', 'share', 'download']; // undo and redo by the title, Share before Download, as in SavDocuments and SavPresentations
   const top = h('header.wtop');
   backB.classList.add('mback');
   const layoutTitle = () => put(top, backB, brandA, titleBox, status, hereEl, barList('title', TITLE_DEF, TITLE_ITEMS).map((k) => barEl(k, T2)), moreB, h('span.tsep.mhide'), accountEl);
@@ -1277,20 +1403,22 @@ export async function boardScreen(root, id) {
   const notice = suspended ? h('sav-alert.wnote', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('b', t('wb_suspended')), ' ', t('wb_suspended_own'), suspended.note ? h('div', h('small', t('suspended_why', { w: suspended.note }))) : null)
     : review ? h('sav-alert.wnote', { variant: 'warning', open: true }, icon('flag', { slot: 'icon' }), t('wb_review'))
       : anon && B.role === 'viewer' ? h('sav-alert.wnote', { variant: 'neutral', open: true, closable: true }, icon('eye', { slot: 'icon' }), t('wb_anon'), ' ', h('a', { href: '#/signin', onclick: () => sessionStorage.setItem('savwhiteboard-next', '#/b/' + B.id) }, t('sign_in'))) : null;
-  wrap.append(top, dock, zoom, notice || '');
-  /** Only to look at (a board shared to look at): no tools, no changes, the title stays as it is. */
+  wrap.append(top, cpanel, dock, zoom, notice || '');
+  /** Only to look at, or to look at and comment on (Read only, Comment): no tools, no changes, the title stays as it is.
+   *  Who can comment keeps the comment tool (in the panel of the comments). */
   function applyRole() {
     const ro = !canEdit();
-    dock.hidden = ro; titleIn.readonly = ro || null; undoB.hidden = ro; redoB.hidden = ro;
+    dock.hidden = ro; titleIn.readonly = ro || null; undoB.hidden = ro; redoB.hidden = ro; T2.look.hidden = ro;
     wrap.classList.toggle('viewonly', ro);
-    if (ro && tool !== 'hand') setTool('hand');
+    if (ro && tool !== 'hand' && !(tool === 'comment' && canComment())) setTool('hand');
+    if (cmOpenP) toggleComments(true, cmAt); // the panel again, with or without the comment tool
   }
   applyRole();
   put(root, wrap);
   // the search of actions (⌘J / Ctrl+J): the tools, the menu and the downloads, as in the bar
   const asCmd = (list) => list.filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]);
   commands([t('tools'), TOOLS.map(([k, ic, key]) => [ic, t('tool_' + k), () => setTool(k), key])],
-    [t('more_tools'), [['undo-2', t('undo'), () => undo(), 'Mod+Z'], ['redo-2', t('redo'), () => redo(), 'Mod+Shift+Z'], ['palette', t('board_look'), () => lookB.button.click()], ...asCmd(moreList())]],
+    [t('more_tools'), [...(cm ? [['message-square', t('comments'), () => toggleComments()]] : []), ['undo-2', t('undo'), () => undo(), 'Mod+Z'], ['redo-2', t('redo'), () => redo(), 'Mod+Shift+Z'], ['palette', t('board_look'), () => lookB.button.click()], ...asCmd(moreList())]],
     [t('download_as'), asCmd(dlList)]);
   document.title = title + ' – SavWhiteboard';
   setStatus('saved');
@@ -1407,6 +1535,11 @@ export async function boardScreen(root, id) {
     else { fit(undefined, false); viewDirty = false; clearTimeout(viewTimer); }
   });
   if (S.pendingImport) { const list = S.pendingImport; S.pendingImport = null; void list; }
+  // shared with Read only or Comment: a word on what can be done; who comments finds the comments open (not on phones,
+  // where they would cover the board), who only reads finds them open when there are some
+  const roShared = cm && !review && !suspended && (role === 'viewer' || role === 'commenter');
+  if (roShared) toast(t(role === 'commenter' ? 'sh_ro_cm' : 'sh_ro'), 'neutral');
+  if (cm) cm.load().then(() => { if (!gone && roShared && !mobile() && !cmOpenP && (role === 'commenter' || cm.count())) toggleComments(true); }).catch(() => {});
 
   return () => {
     if (isGuest) window.SavOffice?.guest?.stop?.();

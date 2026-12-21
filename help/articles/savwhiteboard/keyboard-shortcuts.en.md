@@ -25,6 +25,7 @@ With a board open, [[more]] › [[shortcuts]] (or [[key:Mod+?]]) shows the keys 
 | [[key:Alt+Shift+O]] | Ellipse |
 | [[key:Alt+Shift+A]] | Arrow |
 | [[key:Alt+Shift+I]] | Picture |
+| [[key:Alt+Shift+K]] | Comment ([Comments](help:savwhiteboard/comments)) |
 
 ## Edit
 

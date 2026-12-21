@@ -24,13 +24,15 @@
  *                or the client, with its hourly rate (task_lists.rate, optional). The title of the task is kept, so
  *                the time stays readable once the task is deleted
  * task_shares    the people a list is shared with (by email; user_id once they have an account), with a role (viewer,
- *                editor), an end of the writing (write_until) and an end of the access (ends_at); task_share_plans the
+ *                commenter, editor), an end of the writing (write_until) and an end of the access (ends_at); task_share_plans the
  *                ones whose access starts later (../../identity/share-plans.php); task_invites the single-use links
  * task_visits    the lists of others opened by their link (anyone with the link), so they stay in the app of who opened them
  * task_changes   what changed in a list, by revision (task_lists.rev): the tasks changed (tid) or the list itself (''), so
  *                every person on the list gets the changes of the others (tasks.sync); a task has its version (ver),
  *                raised at every change of it, and the revision of the list at its last change (rev)
  * task_presence  who has a list open (and which task), seen in the last seconds
+ * task_comments  the comments on a list with other people: threads on one of its tasks (anchor: its tid) or on the whole
+ *                list (''), with their replies (parent_id), resolved or not
  */
 
 declare(strict_types=1);
@@ -207,6 +209,23 @@ function install_task_schema(PDO $pdo, string $prefix): void
         `seen_at` DATETIME NOT NULL,
         PRIMARY KEY (`list_id`, `client`),
         KEY `ix_seen` (`seen_at`)
+    ) $e");
+    // version 7: the comments on a shared list (on one of its tasks: anchor = its tid; '' = the whole list), with their
+    // replies (parent_id); the role commenter fits the role columns above (VARCHAR) as it is
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}task_comments` (
+        `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `list_id` INT UNSIGNED NOT NULL,
+        `parent_id` INT UNSIGNED NULL,
+        `user_id` INT UNSIGNED NOT NULL,
+        `anchor` VARCHAR(24) CHARACTER SET ascii NOT NULL DEFAULT '',
+        `body` VARCHAR(2000) NOT NULL,
+        `resolved_at` DATETIME NULL,
+        `edited_at` DATETIME NULL,
+        `created_at` DATETIME NOT NULL,
+        KEY `ix_list` (`list_id`),
+        CONSTRAINT `fk_{$prefix}taskcm_list` FOREIGN KEY (`list_id`) REFERENCES `{$prefix}task_lists` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$prefix}taskcm_parent` FOREIGN KEY (`parent_id`) REFERENCES `{$prefix}task_comments` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$prefix}taskcm_user` FOREIGN KEY (`user_id`) REFERENCES `{$prefix}users` (`id`) ON DELETE CASCADE
     ) $e");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('task_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)TASK_SCHEMA_VERSION]);
 }

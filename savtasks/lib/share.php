@@ -5,8 +5,9 @@
  * Who can open a list (list_role): its owner; the people it is shared with (task_shares: by email, a role, writing until
  * a time, access until a time; the ones whose access starts later wait in task_share_plans, ../../identity/share-plans.php);
  * with general access «anyone with the link», every signed-in account that opens it (it stays in their app: task_visits).
- * Roles: viewer (opens and reads it, downloads it) and editor (adds, changes, ticks, moves and puts into the trash the
- * tasks, changes the columns of a board). Only the owner renames it, shares it, archives it, puts it into the trash or
+ * Roles: viewer (opens and reads it, downloads it), commenter (as viewer, and comments on its tasks and on the list:
+ * task_comments) and editor (adds, changes, ticks, moves and puts into the trash the tasks, changes the columns of a
+ * board; comments too). Only the owner renames it, shares it, archives it, puts it into the trash or
  * deletes tasks for good from the trash. The inbox and the lists of habits are personal: they are never shared.
  * A list the administrators suspended (../../identity/moderation.php, kind 'list') opens only for its owner, who reads
  * why, and for a master while a report on it is open.
@@ -27,13 +28,13 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
 
-const LIST_ROLES = ['viewer', 'editor'];
+const LIST_ROLES = ['viewer', 'commenter', 'editor'];
 const MAX_LIST_PEOPLE = 200;
 const KEEP_CHANGES = 1000;            // revisions of the log of a list kept (older: the app reads the whole list again)
 
 function role_rank(?string $r): int
 {
-    return ['viewer' => 1, 'editor' => 2, 'owner' => 3][$r ?? ''] ?? 0;
+    return ['viewer' => 1, 'commenter' => 2, 'editor' => 3, 'owner' => 4][$r ?? ''] ?? 0;
 }
 
 function share_role($v): string
@@ -69,7 +70,7 @@ function shareable(array $l): bool
     return !$l['inbox'] && $l['view'] !== 'habits';
 }
 
-/** The role of an account on a list (owner, editor, viewer) or null when it cannot open it. */
+/** The role of an account on a list (owner, editor, commenter, viewer) or null when it cannot open it. */
 function list_role(array $l, ?array $u): ?string
 {
     if (!$u || $u['status'] !== 'active' || empty($u['email_verified_at'])) return null;
@@ -207,9 +208,11 @@ function sync_lists(array $u, array $revs): array
 {
     $out = ['lists' => (object)[], 'lost' => []];
     $lists = [];
+    $reach = []; // id => lid of every list still reached: the stamps of their comments
     foreach (array_slice($revs, 0, 400, true) as $lid => $since) {
         $l = list_access($u, $lid);
         if (!$l) { $out['lost'][] = (string)$lid; continue; }
+        $reach[(int)$l['id']] = (string)$l['lid'];
         $since = max(0, (int)$since);
         $cur = (int)$l['rev'];
         if ($since >= $cur) continue;
@@ -231,6 +234,8 @@ function sync_lists(array $u, array $revs): array
         $lists[$l['lid']] = $x;
     }
     $out['lists'] = (object)$lists;
+    // the comments: a stamp per list (lists_comments_stamps), so the app reads them again when somebody else commented
+    $out['comments'] = (object)lists_comments_stamps($reach);
     return $out;
 }
 
@@ -451,4 +456,92 @@ function all_lists_out(array $u, array $own, array $others): array
 {
     $sh = shared_ids($own);
     return array_merge(array_map(fn($l) => list_out($l, 'owner', isset($sh[(int)$l['id']])), $own), array_map(fn($l) => list_out($l), $others));
+}
+
+// ------------------------------------------------------------------ comments (as in SavPresentations and SavNotebooks)
+
+/**
+ * The comments of a list, oldest first: threads on one of its tasks (a: its id) or on the whole list (a: ''), with their
+ * replies (parent). Everybody who opens the list reads them; commenter, editor and owner write them.
+ */
+function list_comments(array $l): array
+{
+    $st = q('SELECT c.*, u.name FROM ' . t('task_comments') . ' c JOIN ' . t('users') . ' u ON u.id = c.user_id WHERE c.list_id = ? ORDER BY c.id LIMIT 2000', [$l['id']]);
+    return array_map(fn($c) => ['id' => (int)$c['id'], 'parent' => $c['parent_id'] ? (int)$c['parent_id'] : null, 'user' => (int)$c['user_id'], 'name' => $c['name'],
+        'hue' => ((int)$c['user_id'] * 137) % 360, 'a' => $c['anchor'], 'body' => $c['body'], 'resolved' => $c['resolved_at'] !== null, 'edited' => $c['edited_at'] !== null, 'at' => iso($c['created_at'])], $st->fetchAll());
+}
+
+/** A mark that changes with every new, changed, resolved or deleted comment of a list ('0.0.0.0.0' without comments). */
+function list_comments_stamp(array $l): string
+{
+    return lists_comments_stamps([(int)$l['id'] => (string)$l['lid']])[(string)$l['lid']];
+}
+
+/** The same for several lists at once ($ids: id => lid): lid => stamp. */
+function lists_comments_stamps(array $ids): array
+{
+    $out = [];
+    foreach ($ids as $lid) $out[(string)$lid] = '0.0.0.0.0';
+    if (!$ids) return $out;
+    $in = implode(',', array_map('intval', array_keys($ids)));
+    foreach (q('SELECT list_id, COUNT(*), COALESCE(MAX(id), 0), COUNT(resolved_at), COALESCE(SUM(CRC32(body)), 0), COUNT(edited_at) FROM ' . t('task_comments') . " WHERE list_id IN ($in) GROUP BY list_id")->fetchAll(PDO::FETCH_NUM) as $r) {
+        $out[(string)$ids[(int)$r[0]]] = implode('.', array_slice($r, 1));
+    }
+    return $out;
+}
+
+/**
+ * What the app needs to mark the tasks with comments, for the lists that have any ($lists: rows of task_lists): lid =>
+ * {stamp, n: how many comments, open: {anchor: open threads}}.
+ */
+function lists_comments_info(array $lists): array
+{
+    $ids = [];
+    foreach ($lists as $l) $ids[(int)$l['id']] = (string)$l['lid'];
+    if (!$ids) return [];
+    $in = implode(',', array_keys($ids));
+    $has = q('SELECT DISTINCT list_id FROM ' . t('task_comments') . " WHERE list_id IN ($in)")->fetchAll(PDO::FETCH_COLUMN);
+    if (!$has) return [];
+    $ids = array_intersect_key($ids, array_flip(array_map('intval', $has)));
+    $out = [];
+    foreach (lists_comments_stamps($ids) as $lid => $stamp) $out[$lid] = ['stamp' => $stamp, 'n' => (int)explode('.', $stamp)[0], 'open' => []];
+    $in = implode(',', array_keys($ids));
+    foreach (q('SELECT list_id, anchor, COUNT(*) n FROM ' . t('task_comments') . " WHERE list_id IN ($in) AND parent_id IS NULL AND resolved_at IS NULL GROUP BY list_id, anchor")->fetchAll() as $r) {
+        $out[$ids[(int)$r['list_id']]]['open'][(string)$r['anchor']] = (int)$r['n'];
+    }
+    foreach ($out as &$x) $x['open'] = (object)$x['open'];
+    return $out;
+}
+
+/** The text of a comment: up to 2000 characters, its lines kept. */
+function comment_text(array $src): string
+{
+    $v = is_string($src['body'] ?? null) ? str_replace(["\r\n", "\r"], "\n", $src['body']) : '';
+    $v = trim(preg_replace('/[\x00-\x09\x0B-\x1F\x7F]/u', '', $v) ?? '');
+    return mb_substr(preg_replace("/\n{3,}/", "\n\n", $v), 0, 2000);
+}
+
+/**
+ * A new comment: an email to the owner of the list and, for a reply, to who started the thread (never to who wrote it;
+ * not to who turned it off in the settings, mailComments; not to who can no longer open the list). $anchor: the task
+ * it is on ('' = the whole list), for the link of the email.
+ */
+function comment_mail(array $l, array $by, string $text, int $starter, string $anchor): void
+{
+    foreach (array_unique([(int)$l['user_id'], $starter]) as $to) {
+        if (!$to || $to === (int)$by['id']) continue;
+        $row = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$to])->fetch();
+        if (!$row || $row['status'] !== 'active' || empty($row['email_verified_at'])) continue;
+        $prefs = json_decode((string)q('SELECT prefs FROM ' . t('task_profiles') . ' WHERE user_id = ?', [$to])->fetchColumn(), true) ?: [];
+        if (($prefs['mailComments'] ?? true) === false) continue;
+        if (role_rank(list_role($l, $row)) < role_rank('viewer')) continue;
+        require_once __DIR__ . '/mail.php';
+        $lang = (string)($row['ui_lang'] ?? '') === 'it' ? 'it' : 'en';
+        $T = mail_t($lang);
+        $task = $anchor !== '' ? (string)q('SELECT title FROM ' . t('task_items') . ' WHERE tid = ? AND list_id = ?', [$anchor, $l['id']])->fetchColumn() : '';
+        $v = ['by' => $by['name'], 'title' => $l['name'], 'task' => $task];
+        send_notice($row['email'], (string)$row['name'], $lang, fill($T['cm_subject'], $v), $T['cm_title'],
+            [fill($T['hello'], ['name' => $row['name']]), fill($T[$task !== '' ? 'cm_body_task' : 'cm_body'], $v), mb_substr($text, 0, 500)],
+            app_url() . ($task !== '' ? '#/t/' . $anchor : '#/l/' . $l['lid']), $T['cm_button']);
+    }
 }

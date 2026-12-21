@@ -35,6 +35,7 @@ Le impostazioni comuni a tutte le app sono spiegate in [Le impostazioni di SavOf
 - **Per tutto il giorno, alle**: l’ora del promemoria delle attività senza ora (dalle 06:00 alle 22:00).
 - **Con un orario**: **All’ora** oppure da 5 minuti a 2 ore prima.
 - **Promemoria via email**: al tuo indirizzo, che l’app sia aperta o no.
+- **Liste condivise con me** e **Commenti**: un’email quando qualcuno condivide una lista con te, e per i nuovi [commenti](help:savtasks/comments) sulle tue liste e nelle discussioni che hai iniziato.
 - **Notifiche in questo browser**: premi **Consenti**; poi compare **Attive**.
 
 Vedi [Scadenze, orari e promemoria](help:savtasks/due-dates-reminders).

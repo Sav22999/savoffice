@@ -57,6 +57,8 @@ export function settingsScreen(root, want = '') {
     sw('mailReminders', t('mail_reminders'), S.config.mailReady === false ? t('mail_off') : t('mail_reminders_t', { e: u.email })),
     // the email when somebody shares a list with the account (lib/share.php grant_share)
     sw('mailShare', t('mail_share'), S.config.mailReady === false ? t('mail_off') : t('mail_share_t', { e: u.email })),
+    // the email about a new comment on an own list or in a thread started (lib/share.php comment_mail)
+    sw('mailComments', t('mail_cm'), S.config.mailReady === false ? t('mail_off') : t('mail_cm_t', { e: u.email })),
     row(t('notify'), t('notify_t'), notifyBtn()));
 
   const office = () => section(t('with_office'), t('with_office_t'),

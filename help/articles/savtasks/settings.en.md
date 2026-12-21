@@ -35,6 +35,7 @@ It is your SavOffice account, the same in every app:
 - **For the whole day, at**: the time of the reminder of tasks with no time (from 06:00 to 22:00).
 - **With a time**: **At the time** or from 5 minutes to 2 hours before.
 - **Reminders by email**: to your address, whether the app is open or not.
+- **Lists shared with me** and **Comments**: an email when somebody shares a list with you, and for new [comments](help:savtasks/comments) on your lists and in the threads you started.
 - **Notifications in this browser**: press **Allow**; then it says **On**.
 
 See [Due days, times and reminders](help:savtasks/due-dates-reminders).

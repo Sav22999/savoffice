@@ -42,6 +42,8 @@ export function settingsScreen(root, want = '') {
     row(t('default_view'), null, select(null, [['day', t('v_day')], ['week', t('v_week')], ['month', t('v_month')], ['agenda', t('v_agenda')]], p.view || 'week', (v) => save({ view: v }), { ...md, 'aria-label': t('default_view') })),
     row(t('day_starts'), t('day_starts_t'), select(null, Array.from({ length: 13 }, (_, i) => [String(i), String(i).padStart(2, '0') + ':00']), String(p.dayStart ?? 8), (v) => save({ dayStart: +v }), { ...md, 'aria-label': t('day_starts') })),
     row(t('default_length'), null, select(null, [15, 30, 45, 60, 90, 120].map((m) => [String(m), t('minutes_n', { n: m })]), String(p.duration || 60), (v) => save({ duration: +v }), { ...md, 'aria-label': t('default_length') })),
+    // the email about a new comment on an event (comment.add in api/index.php)
+    sw('mailComments', t('mail_cm'), t('mail_cm_t')),
     cals.length > 1 ? row(t('default_cal'), null, select(null, cals.map((c) => [c.id, c.name]), p.defaultCal || cals[0].id, (v) => save({ defaultCal: v }), { ...md, 'aria-label': t('default_cal') })) : null);
 
   const office = () => section(t('with_office'), t('from_office_t'),

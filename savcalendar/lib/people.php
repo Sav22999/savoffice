@@ -9,7 +9,8 @@
  * change to the time, the place or the title reaches the guests as an update (SEQUENCE + 1); a guest taken away and an
  * event deleted reach them as a cancellation (method CANCEL).
  *
- * Shares (cal_shares): a calendar of one's own shared with a person by email, to see it or also to change its events.
+ * Shares (cal_shares): a calendar of one's own shared with a person by email, to see it (and comment on its events) or
+ * also to change its events.
  * The person accepts with an account of SavCalendar (any account: the link of the email is the key, and it works once);
  * until then, and if they prefer, the same key is a private read-only link for any other calendar (feed/<token>.ics).
  */
@@ -20,7 +21,9 @@ const MAX_GUESTS = 100;          // guests of one event
 const MAX_SHARES = 50;           // people one calendar is shared with
 const MAX_INVITES_DAY = 300;     // new guests and shares of one account in 24 hours (each one is an email)
 const ANSWERS = ['needs-action', 'accepted', 'tentative', 'declined'];
-const CAL_ROLES = ['view', 'add', 'edit']; // the permissions of a calendar, from the weakest: read only, add only, write
+// the permissions of a calendar, from the weakest: read only, comment (read only, and the comments), add only, write
+const CAL_ROLES = ['view', 'comment', 'add', 'edit'];
+const MAX_COMMENTS = 1000;       // comments (and replies) on one event
 const MAX_LINKS = 50;            // single-use links of one calendar (the used and expired ones stay listed 30 days)
 
 const PEOPLE_TEXT = [
@@ -39,6 +42,7 @@ const PEOPLE_TEXT = [
         'sh_view' => '{name} shared their calendar “{cal}” with you: you can see its events.',
         'sh_edit' => '{name} shared their calendar “{cal}” with you: you can see its events and change them.',
         'sh_add' => '{name} shared their calendar “{cal}” with you: you can see its events and add new ones.',
+        'sh_comment' => '{name} shared their calendar “{cal}” with you: you can see its events and comment on them.',
         'sh_button' => 'Add it to SavCalendar', 'sh_account' => 'With a free account of SavCalendar (or of SavOffice) the calendar appears next to yours, and stays up to date.',
         'sh_feed' => 'Prefer another calendar (Google, Outlook, Apple…)? Subscribe to this private link, read-only: {url}',
         'sh_foot' => 'You received this email because {email} shared a calendar with you with SavCalendar. Replying to it writes to them.',
@@ -48,6 +52,8 @@ const PEOPLE_TEXT = [
         'every' => ['DAILY' => 'every day', 'WEEKLY' => 'every week', 'MONTHLY' => 'every month', 'YEARLY' => 'every year'],
         'every_n' => ['DAILY' => 'every {n} days', 'WEEKLY' => 'every {n} weeks', 'MONTHLY' => 'every {n} months', 'YEARLY' => 'every {n} years'],
         'on' => 'on {d}', 'until' => 'until {d}', 'times' => '{n} times', 'and' => 'and',
+        'cm_subject' => '{by} commented on “{title}”', 'cm_title' => 'A new comment',
+        'cm_body' => '{by} wrote a comment on the event “{title}” of the calendar “{cal}”:', 'cm_button' => 'Open the comments',
     ],
     'it' => [
         'inv_subject' => 'Invito: {title} · {when}', 'inv_title' => '{name} ti ha invitato',
@@ -64,6 +70,7 @@ const PEOPLE_TEXT = [
         'sh_view' => '{name} ha condiviso con te il calendario «{cal}»: puoi vederne gli eventi.',
         'sh_edit' => '{name} ha condiviso con te il calendario «{cal}»: puoi vederne gli eventi e cambiarli.',
         'sh_add' => '{name} ha condiviso con te il calendario «{cal}»: puoi vederne gli eventi e aggiungerne di nuovi.',
+        'sh_comment' => '{name} ha condiviso con te il calendario «{cal}»: puoi vederne gli eventi e commentarli.',
         'sh_button' => 'Aggiungilo a SavCalendar', 'sh_account' => 'Con un account gratuito di SavCalendar (o di SavOffice) il calendario compare accanto ai tuoi, sempre aggiornato.',
         'sh_feed' => 'Preferisci un altro calendario (Google, Outlook, Apple…)? Iscriviti a questo link privato, in sola lettura: {url}',
         'sh_foot' => 'Hai ricevuto questa email perché {email} ha condiviso con te un calendario con SavCalendar. Se rispondi, scrivi a questa persona.',
@@ -73,6 +80,8 @@ const PEOPLE_TEXT = [
         'every' => ['DAILY' => 'ogni giorno', 'WEEKLY' => 'ogni settimana', 'MONTHLY' => 'ogni mese', 'YEARLY' => 'ogni anno'],
         'every_n' => ['DAILY' => 'ogni {n} giorni', 'WEEKLY' => 'ogni {n} settimane', 'MONTHLY' => 'ogni {n} mesi', 'YEARLY' => 'ogni {n} anni'],
         'on' => 'di {d}', 'until' => 'fino al {d}', 'times' => '{n} volte', 'and' => 'e',
+        'cm_subject' => '{by} ha commentato «{title}»', 'cm_title' => 'Un nuovo commento',
+        'cm_body' => '{by} ha scritto un commento sull’evento «{title}» del calendario «{cal}»:', 'cm_button' => 'Apri i commenti',
     ],
 ];
 
@@ -347,8 +356,9 @@ function answer_mail(array $cal, array $g, string $title, string $answer, string
 /** The calendars shared with an account and accepted: rows of cal_calendars with the share (role, visible, color, owner). */
 function shared_with(int $uid): array
 {
-    // writing for a time: once write_until is past, who could add or change events only reads (share_role 'view')
-    $rows = q('SELECT c.*, s.id share_id, IF(s.write_until IS NOT NULL AND s.write_until <= UTC_TIMESTAMP(), \'view\', s.role) share_role, s.role share_given, s.write_until share_until,
+    // writing for a time: once write_until is past, who could add or change events only reads (share_role 'view').
+    // Comment is Read only for everything but the comments (the app, CalDAV, the feeds): share_role 'view', share_given 'comment'
+    $rows = q('SELECT c.*, s.id share_id, IF(s.role = \'comment\' OR (s.write_until IS NOT NULL AND s.write_until <= UTC_TIMESTAMP()), \'view\', s.role) share_role, s.role share_given, s.write_until share_until,
             s.visible share_visible, s.color share_color, s.user_id viewer_id, u.name owner_name, u.email owner_email
         FROM ' . t('cal_shares') . ' s JOIN ' . t('cal_calendars') . ' c ON c.id = s.calendar_id JOIN ' . t('users') . " u ON u.id = c.user_id
         WHERE s.user_id = ? AND s.accepted_at IS NOT NULL AND c.kind = 'local' AND u.status = 'active' ORDER BY c.name, c.id", [$uid])->fetchAll();
@@ -364,8 +374,8 @@ function calendars_seen(int $uid): array
 }
 
 /**
- * A calendar of one's own or shared with the account, with what the account may do in it ('access': owner, edit, view;
- * a subscription is 'view'). Null when it cannot see it.
+ * A calendar of one's own or shared with the account, with what the account may do in it ('access': owner, edit, add,
+ * view; a subscription is 'view'; Comment is 'view', see cal_comment_role). Null when it cannot see it.
  */
 function calendar_access(array $u, $cid): ?array
 {
@@ -375,6 +385,12 @@ function calendar_access(array $u, $cid): ?array
     if ($c) return $c + ['access' => $c['kind'] === 'local' ? 'owner' : 'view'];
     foreach (shared_with((int)$u['id']) as $s) if ($s['cid'] === $cid) return $s + ['access' => $s['share_role']];
     return null;
+}
+
+/** Does this permission add or change events (then it may have an end of the writing, write_until)? */
+function cal_writes(string $role): bool
+{
+    return $role === 'add' || $role === 'edit';
 }
 
 /** The people a calendar is shared with, for its owner. */
@@ -404,10 +420,10 @@ require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
 function grant_cal_share(array $c, string $email, string $role, ?string $ends, bool $notify, ?string $until = null): void
 {
     $have = q('SELECT * FROM ' . t('cal_shares') . ' WHERE calendar_id = ? AND email = ?', [$c['id'], $email])->fetch();
-    if ($have) q('UPDATE ' . t('cal_shares') . ' SET role = ?, ends_at = ?, write_until = ? WHERE id = ?', [$role, $ends, $role === 'view' ? null : $until, $have['id']]);
+    if ($have) q('UPDATE ' . t('cal_shares') . ' SET role = ?, ends_at = ?, write_until = ? WHERE id = ?', [$role, $ends, cal_writes($role) ? $until : null, $have['id']]);
     else {
         $token = new_token();
-        q('INSERT INTO ' . t('cal_shares') . ' (calendar_id, email, role, write_until, token, invited_at, ends_at) VALUES (?,?,?,?,?,?,?)', [$c['id'], $email, $role, $role === 'view' ? null : $until, $token, now_utc(), $ends]);
+        q('INSERT INTO ' . t('cal_shares') . ' (calendar_id, email, role, write_until, token, invited_at, ends_at) VALUES (?,?,?,?,?,?,?)', [$c['id'], $email, $role, cal_writes($role) ? $until : null, $token, now_utc(), $ends]);
         if ($notify) share_mail($c, owner_of($c), ['email' => $email, 'role' => $role, 'token' => $token, 'ends' => $ends]);
     }
     share_plan_drop_email(t('cal_share_plans'), (string)$c['id'], $email);
@@ -440,10 +456,100 @@ function share_mail(array $cal, array $owner, array $s): void
     $T = people_t($lang);
     $vars = ['name' => $owner['name'] ?: $owner['email'], 'email' => $owner['email'], 'cal' => $cal['name'], 'url' => feed_url($s['token'])];
     $url = app_url() . '#/share/' . $s['token'];
-    $paras = array_values(array_filter([fill($T[['edit' => 'sh_edit', 'add' => 'sh_add'][$s['role']] ?? 'sh_view'], $vars), share_ends_line($s['ends'] ?? null, $lang), $T['sh_account']]));
+    $paras = array_values(array_filter([fill($T[['edit' => 'sh_edit', 'add' => 'sh_add', 'comment' => 'sh_comment'][$s['role']] ?? 'sh_view'], $vars), share_ends_line($s['ends'] ?? null, $lang), $T['sh_account']]));
     $blocks = array_map(fn($p) => p_html($p), $paras);
     $blocks[] = '<div style="padding:6px 0 16px">' . mail_button($url, $T['sh_button']) . '</div>';
     $blocks[] = p_html(fill($T['sh_feed'], $vars), 'margin:0;font-size:13px;color:#79595A;word-break:break-all');
     queue_mail($s['email'], '', fill($T['sh_subject'], $vars), mail_layout($lang, $T['sh_title'], $blocks, fill($T['sh_foot'], $vars)),
         implode("\n\n", array_merge($paras, [$url, fill($T['sh_feed'], $vars)])), ['headers' => [reply_to($owner['email'], $owner['name'])]]);
+}
+
+// ------------------------------------------------------------------ comments (as in SavPresentations, SavNotebooks)
+// On an event of a calendar shared with somebody (anchor: the eid of the event row, a series with all its occurrences).
+// Who sees the calendar reads them; the owner, Write, Add only and Comment add them and answer; their writer edits them;
+// the writer of a thread and Write resolve it; the writer and the owner delete them. Never on subscriptions.
+
+const CM_RANK = ['viewer' => 0, 'commenter' => 1, 'editor' => 2, 'owner' => 3];
+
+/**
+ * What an account does with the comments of a calendar it sees (a row of calendar_access): owner, editor (Write),
+ * commenter (Comment, Add only), viewer (Read only, a writing that ended). Null: no comments there (a subscription, or a
+ * calendar of one's own shared with nobody).
+ */
+function cal_comment_role(array $c): ?string
+{
+    if ($c['kind'] !== 'local') return null;
+    if (($c['access'] ?? '') === 'owner') return cal_is_shared((int)$c['id']) ? 'owner' : null;
+    if (!isset($c['share_role'])) return null;
+    if ($c['share_role'] === 'edit') return 'editor';
+    if ($c['share_role'] === 'add' || ($c['share_given'] ?? '') === 'comment') return 'commenter';
+    return 'viewer';
+}
+
+/** Whether a calendar is shared with somebody (people, invited or accepted): only then its events have comments. */
+function cal_is_shared(int $calId): bool
+{
+    static $memo = [];
+    return $memo[$calId] ??= (bool)q('SELECT 1 FROM ' . t('cal_shares') . ' WHERE calendar_id = ? LIMIT 1', [$calId])->fetchColumn();
+}
+
+/** The comments on an event of a calendar, oldest first, for its window. */
+function cal_comments(int $calId, string $anchor): array
+{
+    $st = q('SELECT c.*, u.name, u.email FROM ' . t('cal_comments') . ' c JOIN ' . t('users') . ' u ON u.id = c.user_id WHERE c.calendar_id = ? AND c.anchor = ? ORDER BY c.id LIMIT ' . MAX_COMMENTS, [$calId, $anchor]);
+    return array_map(fn($c) => ['id' => (int)$c['id'], 'parent' => $c['parent_id'] ? (int)$c['parent_id'] : null, 'user' => (int)$c['user_id'], 'name' => $c['name'] !== '' ? $c['name'] : $c['email'],
+        'hue' => ((int)$c['user_id'] * 137) % 360, 'a' => $c['anchor'], 'body' => $c['body'], 'resolved' => $c['resolved_at'] !== null, 'edited' => $c['edited_at'] !== null, 'at' => iso($c['created_at'])], $st->fetchAll());
+}
+
+/** A mark of the comments of some calendars that changes with every new, changed, resolved or deleted one: [calendar_id => mark]. */
+function cal_comments_stamps(array $calIds): array
+{
+    if (!$calIds) return [];
+    $out = [];
+    foreach (q('SELECT calendar_id, COUNT(*), COALESCE(MAX(id), 0), COUNT(resolved_at), COALESCE(SUM(CRC32(body)), 0), COUNT(edited_at) FROM ' . t('cal_comments')
+        . ' WHERE calendar_id IN (' . implode(',', array_map('intval', $calIds)) . ') GROUP BY calendar_id')->fetchAll(PDO::FETCH_NUM) as $r) $out[(int)array_shift($r)] = implode('.', $r);
+    return $out;
+}
+
+/** How many threads are open on each event of some calendars: [calendar_id . ' ' . anchor => n] (the mark on the events). */
+function cal_comments_open(array $calIds): array
+{
+    if (!$calIds) return [];
+    $out = [];
+    foreach (q('SELECT calendar_id, anchor, COUNT(*) n FROM ' . t('cal_comments') . ' WHERE calendar_id IN (' . implode(',', array_map('intval', $calIds))
+        . ") AND parent_id IS NULL AND resolved_at IS NULL AND anchor <> '' GROUP BY calendar_id, anchor")->fetchAll() as $r) $out[$r['calendar_id'] . ' ' . $r['anchor']] = (int)$r['n'];
+    return $out;
+}
+
+/** The comments of the events that are no longer there (deleted, here or from a device) go with them. */
+function cal_comments_prune(int $calId): void
+{
+    q('DELETE c FROM ' . t('cal_comments') . ' c LEFT JOIN ' . t('cal_events') . ' e ON e.calendar_id = c.calendar_id AND e.eid = c.anchor WHERE c.calendar_id = ? AND e.id IS NULL', [$calId]);
+}
+
+/** The text of a comment: up to 2000 characters, its lines kept. */
+function cal_comment_text(array $src): string
+{
+    $v = is_string($src['body'] ?? null) ? str_replace(["\r\n", "\r"], "\n", $src['body']) : '';
+    $v = trim(preg_replace('/[\x00-\x09\x0B-\x1F\x7F]/u', '', $v) ?? '');
+    return mb_substr(preg_replace("/\n{3,}/", "\n\n", $v), 0, 2000);
+}
+
+/** A new comment: an email to the owner of the calendar and, for a reply, to who started the thread (unless they turned it off). */
+function cal_comment_mail(array $c, array $by, array $event, string $text, int $starter): void
+{
+    foreach (array_unique([(int)$c['user_id'], $starter]) as $to) {
+        if (!$to || $to === (int)$by['id']) continue;
+        $row = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$to])->fetch();
+        if (!$row || $row['status'] !== 'active' || empty($row['email_verified_at'])) continue;
+        $p = q('SELECT prefs FROM ' . t('cal_profiles') . ' WHERE user_id = ?', [$to])->fetchColumn();
+        if (((json_decode((string)$p, true) ?: [])['mailComments'] ?? true) === false) continue;
+        // who can no longer see the calendar is not told what is said in it
+        if ($to !== (int)$c['user_id'] && !calendar_access(['id' => $to], $c['cid'])) continue;
+        $lang = $row['ui_lang'] === 'it' ? 'it' : 'en';
+        $T = people_t($lang);
+        $v = ['by' => $by['name'] !== '' ? $by['name'] : $by['email'], 'title' => $event['title'] !== '' ? $event['title'] : '—', 'cal' => $c['name']];
+        send_notice($row['email'], (string)$row['name'], $lang, fill($T['cm_subject'], $v), $T['cm_title'],
+            [fill(mail_t($lang)['hello'], ['name' => $row['name']]), fill($T['cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/event/' . $event['eid'], $T['cm_button']);
+    }
 }

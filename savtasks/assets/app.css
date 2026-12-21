@@ -502,3 +502,19 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .tonit { display: inline-flex; gap: 2px; margin-left: .3rem; flex: none; } .m.who { display: inline-flex; align-items: center; gap: .25rem; } .dwho:not(:empty) { margin-top: .9rem; }
 .clash .clrowx { display: grid; gap: .3rem; } .clash .cver { background: var(--sav-color-surface-2); border-radius: 8px; padding: .5rem .7rem; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 12rem; overflow: auto; } .clash .cver.mine { outline: 2px solid color-mix(in oklab, var(--sav-color-primary) 40%, transparent); }
 .tcell.ro { cursor: default; }
+/* comments (comments.js, threads.js): the count on a task, the section of the task window, the panel of a list */
+.m.cmc { color: var(--mid); font-weight: 600; } .ttl .m.cmc { flex: none; font-size: .76rem; }
+.dcm { margin-top: 1.1rem; }
+.cmpanel { --size: min(24rem, 100vw); }
+@media (max-width: 640px) { .cmb { display: none; } } /* on phones the panel opens from the ⋮ of the list: the head keeps room for the title */
+.cmside { display: grid; gap: .8rem; } .cmpick { display: flex; align-items: flex-end; gap: .4rem; flex-wrap: wrap; } .cmpick sav-select { flex: 1; min-width: 12rem; }
+.cmts { display: grid; gap: .8rem; } .cmts .cmnew { display: grid; gap: .45rem; } .cmts .cmrow { display: flex; align-items: center; gap: .5rem; } .cmts .spacer { flex: 1; }
+.cmts .cmf { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.cmts .cml { display: grid; gap: .55rem; } .cmts .cmempty { margin: .4rem 0; }
+.cmts .cmt { display: grid; gap: .5rem; padding: .6rem .7rem; border: 1px solid var(--sav-color-border); border-radius: 10px; background: var(--sav-color-surface); cursor: pointer; }
+.cmts .cmt.on { border-color: var(--sav-color-primary); box-shadow: 0 0 0 1px var(--sav-color-primary); cursor: default; } .cmts .cmt.done { opacity: .7; }
+.cmts .cmw { justify-self: start; font: inherit; font-size: .78rem; color: var(--sav-color-text-muted); background: var(--sav-color-surface-2); border: 0; border-radius: 999px; padding: .1rem .55rem; cursor: pointer; } .cmts .cmw:disabled { cursor: default; text-decoration: line-through; }
+.cmts .cm { display: flex; gap: .55rem; align-items: flex-start; } .cmts .cmb { flex: 1; min-width: 0; }
+.cmts .cmh { display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; } .cmts .cmh b { font-size: .88rem; } .cmts .cmh small, .cmts .cmn { color: var(--sav-color-text-muted); font-size: .76rem; }
+.cmts .cm p { margin: .15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.4; }
+.cmts .cma { display: flex; gap: .2rem; margin-left: -.4rem; }

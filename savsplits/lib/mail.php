@@ -67,10 +67,16 @@ const MAIL_TEXT = [
     'en' => [
         'footer' => 'Automatic email sent by SavOffice. Please do not reply to this message.',
         'hello' => 'Hi {name},', 'hello_plain' => 'Hi,',
+        'sp_cm_subject' => '{by} commented in “{title}”', 'sp_cm_title' => 'A new comment',
+        'sp_cm_body' => '{by} wrote a comment in the group “{title}”:', 'sp_cm_body_e' => '{by} wrote a comment on “{what}” in the group “{title}”:',
+        'sp_cm_kind' => ['expense' => 'an expense', 'transfer' => 'a payback', 'income' => 'money in'], 'sp_cm_button' => 'Open the comments',
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
         'hello' => 'Ciao {name},', 'hello_plain' => 'Ciao,',
+        'sp_cm_subject' => '{by} ha commentato in «{title}»', 'sp_cm_title' => 'Un nuovo commento',
+        'sp_cm_body' => '{by} ha scritto un commento nel gruppo «{title}»:', 'sp_cm_body_e' => '{by} ha scritto un commento su «{what}» nel gruppo «{title}»:',
+        'sp_cm_kind' => ['expense' => 'una spesa', 'transfer' => 'un rimborso', 'income' => 'un’entrata'], 'sp_cm_button' => 'Apri i commenti',
     ],
 ];
 

@@ -9,7 +9,10 @@
  *               wb.share.list, wb.share, wb.share.window (owner: who else may edit or look at a board, from and until when),
  *               wb.share.visibility (owner: private, or anyone with the link as viewer or editor; without an account only to
  *               look), wb.invite.create, wb.invite.remove (owner: single-use links), wb.invite.accept (who opens one, signed in),
- *               wb.poll (news of a board open: its version, who is on it; also without an account, for a board open by link)
+ *               wb.poll (news of a board open: its version, who is on it, a stamp of its comments; also without an account,
+ *               for a board open by link)
+ * Comments:     comment.list (whoever can open the board, signed in), comment.add (Comment, Write, the owner), comment.edit
+ *               (its writer), comment.delete (its writer, the owner), comment.resolve (who started the thread, Write, the owner)
  * Reports:      report.add {kind: 'board', id} (whoever can open a board that is not theirs), master.reports, master.report,
  *               master.suspend: the shared moderation of SavOffice (mod_route() of ../../identity/moderation.php); a suspended
  *               board opens only for its owner (only to look, with why) and the masters, its pictures are not served to others
@@ -403,14 +406,14 @@ switch ($r) {
         send_json(['ok' => true, 'people' => board_people($b)] + board_access($b));
 
     case 'wb.share.visibility':
-        // {id, visibility: private | link, role: viewer | editor}: who else opens the board, besides the people added. By
-        // link without an account only to look at it; to edit, an account is needed (as in SavDocuments)
+        // {id, visibility: private | link, role: viewer | commenter | editor}: who else opens the board, besides the people
+        // added. By link without an account only to look at it; to comment or edit, an account is needed (as in SavDocuments)
         $u = writer();
         $b = body();
         $row = own_board_free($u, $b['id'] ?? '');
         $v = $b['visibility'] ?? '';
         if (!in_array($v, ['private', 'link'], true)) fail('bad_request', 422);
-        q('UPDATE ' . t('wb_boards') . ' SET visibility = ?, link_role = ? WHERE id = ?', [$v, ($b['role'] ?? '') === 'editor' ? 'editor' : 'viewer', $row['id']]);
+        q('UPDATE ' . t('wb_boards') . ' SET visibility = ?, link_role = ? WHERE id = ?', [$v, wb_share_role($b['role'] ?? ''), $row['id']]);
         $row = own_board($u, $b['id']);
         send_json(['ok' => true, 'people' => board_people($row)] + board_access($row));
 
@@ -428,7 +431,7 @@ switch ($r) {
         $token = bin2hex(random_bytes(20));
         q('DELETE FROM ' . t('wb_invites') . ' WHERE COALESCE(used_at, expires_at) < ?', [gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
         q('INSERT INTO ' . t('wb_invites') . ' (board_id, token_hash, role, label, created_at, expires_at) VALUES (?,?,?,?,?,?)',
-            [$row['id'], hash('sha256', $token), ($b['role'] ?? '') === 'editor' ? 'editor' : 'viewer', s($b, 'label', 60) ?: null, now_utc(), gmdate('Y-m-d H:i:s', time() + $hours * 3600)]);
+            [$row['id'], hash('sha256', $token), wb_share_role($b['role'] ?? ''), s($b, 'label', 60) ?: null, now_utc(), gmdate('Y-m-d H:i:s', time() + $hours * 3600)]);
         send_json(['ok' => true, 'url' => app_url() . '#/invite/' . $token, 'people' => board_people($row)] + board_access($row));
 
     case 'wb.invite.remove':
@@ -455,14 +458,14 @@ switch ($r) {
         if ((int)$i['owner_id'] !== (int)$u['id']) {
             $old = q('SELECT role FROM ' . t('wb_shares') . ' WHERE board_id = ? AND user_id = ?', [$i['board_id'], $u['id']])->fetchColumn();
             if ($old === false) q('INSERT INTO ' . t('wb_shares') . ' (board_id, user_id, role, created_at) VALUES (?,?,?,?)', [$i['board_id'], $u['id'], $i['role'], now_utc()]);
-            elseif ($old === 'viewer' && $i['role'] === 'editor') q('UPDATE ' . t('wb_shares') . " SET role = 'editor' WHERE board_id = ? AND user_id = ?", [$i['board_id'], $u['id']]);
+            elseif (wb_rank(wb_share_role($i['role'])) > wb_rank(wb_share_role($old, 'editor'))) q('UPDATE ' . t('wb_shares') . ' SET role = ? WHERE board_id = ? AND user_id = ?', [wb_share_role($i['role']), $i['board_id'], $u['id']]);
             q('UPDATE ' . t('wb_invites') . ' SET used_by = ?, used_at = ? WHERE id = ?', [$u['id'], now_utc(), $i['id']]);
         }
         db()->commit();
         send_json(['ok' => true, 'board' => $i['bid']]);
 
     case 'wb.share':
-        // {id, email, role, notify, starts, ends}: the board shared with an account of SavOffice (role: editor | viewer),
+        // {id, email, role, notify, starts, ends}: the board shared with an account of SavOffice (role: editor | commenter | viewer),
         // or its role changed; notify: an email to them; on a schedule from a time (they wait, the email leaves at the start)
         // and/or until a time. {id, user, remove: true}: no longer shared with them. {id, plan, role | remove}: who waits
         // for the start. Only its owner.
@@ -472,7 +475,7 @@ switch ($r) {
         if (empty($b['remove']) && board_suspension((int)$row['id'])) fail('suspended', 403); // taking people off stays possible
         if (isset($b['plan'])) {
             if (!empty($b['remove'])) share_plan_remove(t('wb_share_plans'), (string)$row['id'], (int)$b['plan']);
-            else share_plan_role(t('wb_share_plans'), (string)$row['id'], (int)$b['plan'], ($b['role'] ?? '') === 'viewer' ? 'viewer' : 'editor');
+            else share_plan_role(t('wb_share_plans'), (string)$row['id'], (int)$b['plan'], wb_share_role($b['role'] ?? '', 'editor'));
             send_json(['ok' => true, 'people' => board_people($row)]);
         }
         if (!empty($b['remove'])) {
@@ -480,7 +483,7 @@ switch ($r) {
             q('DELETE FROM ' . t('wb_here') . ' WHERE board_id = ? AND user_id = ?', [$row['id'], (int)($b['user'] ?? 0)]);
         } else {
             $email = mb_strtolower(trim((string)($b['email'] ?? '')));
-            $role = ($b['role'] ?? '') === 'viewer' ? 'viewer' : 'editor';
+            $role = wb_share_role($b['role'] ?? '', 'editor');
             $p = $email !== '' ? q('SELECT id FROM ' . t('users') . " WHERE email = ? AND status = 'active'", [$email])->fetch() : null;
             if (!$p) fail('no_account', 404);
             if ((int)$p['id'] === (int)$u['id']) fail('share_self', 422);
@@ -525,7 +528,66 @@ switch ($r) {
         if (random_int(1, 50) === 1) q('DELETE FROM ' . t('wb_here') . ' WHERE seen_at < ?', [gmdate('Y-m-d H:i:s', time() - 3600)]);
         $rows = q('SELECT u.id, u.name, MAX(p.seen_at) AS seen, COUNT(*) AS n FROM ' . t('wb_here') . ' p JOIN ' . t('users') . ' u ON u.id = p.user_id WHERE p.board_id = ? AND p.seen_at > ? GROUP BY u.id, u.name ORDER BY seen DESC', [$row['id'], $since])->fetchAll();
         send_json(['ok' => true, 'version' => (int)$row['version'], 'role' => $row['role'], 'suspended' => $row['suspended'] !== null, 'windows' => array_sum(array_map(fn($p) => (int)$p['n'], $rows)),
+            'comments' => $u ? wb_comments_stamp($row) : '', // the comments are read again when it changes
             'here' => array_map(fn($p) => ['id' => (int)$p['id'], 'name' => $p['name']], $rows)]);
+
+    // ================================================================ comments (as in SavPresentations)
+    // everybody signed in who can open the board reads them; Comment and Write (and the owner) add them and answer; their
+    // writer edits them; the writer of a thread and Write resolve it; the writer and the owner delete them. A thread is
+    // pinned to a point of the board (wb_comment_anchor) or is on the whole board
+
+    case 'comment.list':
+        $u = reader();
+        $row = board_for($u, $_GET['id'] ?? '');
+        send_json(['ok' => true, 'comments' => wb_comments($row), 'stamp' => wb_comments_stamp($row)]);
+
+    case 'comment.add':
+        // {id, body, a: the point | parent: the thread answered}
+        $u = writer();
+        $b = body();
+        $row = board_for($u, $b['id'] ?? '', 'commenter');
+        if (too_many_attempts('comment', 60, 10)) fail('rate_limited', 429);
+        $text = wb_comment_text($b);
+        if ($text === '') fail('text_required', 422);
+        $parent = null;
+        $starter = 0;
+        $anchor = '';
+        if (!empty($b['parent'])) {
+            $th = q('SELECT id, user_id, anchor FROM ' . t('wb_comments') . ' WHERE id = ? AND board_id = ? AND parent_id IS NULL', [(int)$b['parent'], $row['id']])->fetch();
+            if (!$th) fail('comment_not_found', 404);
+            [$parent, $starter, $anchor] = [(int)$th['id'], (int)$th['user_id'], (string)$th['anchor']];
+        } else $anchor = wb_comment_anchor($b['a'] ?? '');
+        if ((int)q('SELECT COUNT(*) FROM ' . t('wb_comments') . ' WHERE board_id = ?', [$row['id']])->fetchColumn() >= 2000) fail('too_many_comments', 422);
+        record_attempt('comment');
+        q('INSERT INTO ' . t('wb_comments') . ' (board_id, parent_id, user_id, anchor, body, created_at) VALUES (?,?,?,?,?,?)', [$row['id'], $parent, $u['id'], $anchor, $text, now_utc()]);
+        $cid = (int)db()->lastInsertId();
+        wb_comment_mail($row, $u, $text, $starter);
+        send_json(['ok' => true, 'id' => $cid, 'comments' => wb_comments($row), 'stamp' => wb_comments_stamp($row)]);
+
+    case 'comment.edit':
+    case 'comment.delete':
+    case 'comment.resolve':
+        // {id, cid, body (edit) | on (resolve)}
+        $u = writer();
+        $b = body();
+        $row = board_for($u, $b['id'] ?? '', 'commenter');
+        $c = q('SELECT * FROM ' . t('wb_comments') . ' WHERE id = ? AND board_id = ?', [(int)($b['cid'] ?? 0), $row['id']])->fetch();
+        if (!$c) fail('comment_not_found', 404);
+        $own = (int)$c['user_id'] === (int)$u['id'];
+        if ($r === 'comment.edit') {
+            if (!$own) fail('forbidden', 403);
+            $text = wb_comment_text($b);
+            if ($text === '') fail('text_required', 422);
+            q('UPDATE ' . t('wb_comments') . ' SET body = ?, edited_at = ? WHERE id = ?', [$text, now_utc(), $c['id']]);
+        } elseif ($r === 'comment.delete') {
+            if (!$own && $row['role'] !== 'owner') fail('forbidden', 403);
+            q('DELETE FROM ' . t('wb_comments') . ' WHERE id = ?', [$c['id']]);
+        } else {
+            if ($c['parent_id'] !== null) fail('bad_request', 422);
+            if (!$own && wb_rank($row['role']) < wb_rank('editor')) fail('forbidden', 403);
+            q('UPDATE ' . t('wb_comments') . ' SET resolved_at = ? WHERE id = ?', [empty($b['on']) ? null : now_utc(), $c['id']]);
+        }
+        send_json(['ok' => true, 'comments' => wb_comments($row), 'stamp' => wb_comments_stamp($row)]);
 
     case 'wb.prefs':
         // Settings of the boards (tools, colours, sizes, theme, home view…): read only by the app

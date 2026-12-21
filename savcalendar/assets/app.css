@@ -260,7 +260,7 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .aday { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .8rem; padding: .55rem 0; border-bottom: 1px solid var(--grid); }
 .ahead { display: flex; align-items: center; gap: .5rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: .2rem 0; align-self: start; } .ahead b { flex: none; width: 2.2ch; font-size: 1.5rem; letter-spacing: -.03em; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; } .ahead span { line-height: 1.3; } .ahead span { font-size: .8rem; color: var(--sav-color-text-muted); text-transform: capitalize; }
 .aday.today .ahead b { color: var(--sav-color-primary); }
-.alist { display: grid; gap: .1rem; } .arow { display: grid; grid-template-columns: 7.5rem .6rem minmax(0, 1fr) auto auto; gap: .6rem; align-items: center; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: .4rem .5rem; border-radius: 9px; cursor: pointer; }
+.alist { display: grid; gap: .1rem; } .arow { display: grid; grid-template-columns: 7.5rem .6rem minmax(0, 1fr) auto auto auto; gap: .6rem; align-items: center; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: .4rem .5rem; border-radius: 9px; cursor: pointer; }
 .arow:hover { background: var(--sav-color-surface-2); } .atime { font-size: .84rem; color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; } .atitle { display: grid; min-width: 0; } .atitle b, .atitle small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .atitle b { font-weight: 600; }
 
 /* the tray of the dates chosen for SavSchedules */
@@ -298,7 +298,7 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
   .cbody { grid-template-columns: minmax(0, 1fr); } .cside { display: none; } .only-mobile { display: inline-flex; } .cwrap { padding: 0 .4rem .4rem; }
   .ctop { flex-wrap: wrap; gap: .4rem; } .ctop .brand span { display: none; } .chead { order: 5; flex: 1 0 100%; } .vsel { order: 3; } .ctop > sav-dropdown { order: 4; margin-left: auto; } .ctop > .spacer { display: none; } .umenu { order: 4; }
   .ctitle { font-size: 1.05rem; } .cmain { border-radius: 14px; } .cdrawer { --size: min(20rem, 88vw); } .cdrawer .side { padding: .2rem; }
-  .aday { grid-template-columns: minmax(0, 1fr); gap: .2rem; } .arow { grid-template-columns: 5.5rem .6rem minmax(0, 1fr) auto auto; gap: .45rem; }
+  .aday { grid-template-columns: minmax(0, 1fr); gap: .2rem; } .arow { grid-template-columns: 5.5rem .6rem minmax(0, 1fr) auto auto auto; gap: .45rem; }
   .choice2 { grid-template-columns: 1fr; }
   /* the views are in the bar at the bottom (SavOffice.bottomNav): the calendar fills the window above it */
   .vsel { display: none; } body:has(.so-bnav) .capp { height: calc(100dvh - 4.6rem - env(safe-area-inset-bottom)); }
@@ -355,3 +355,18 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
 .lkrow:hover, .lkrow:focus-visible { background: var(--sav-color-surface-2); } .lkrow:focus-visible { outline: 2px solid var(--sav-color-primary); }
 .lktime { width: 4.2rem; flex: none; font-variant-numeric: tabular-nums; color: var(--sav-color-text-muted); font-size: .88rem; } .lkbar { width: 4px; align-self: stretch; border-radius: 4px; background: var(--c); flex: none; }
 .lkt { display: grid; min-width: 0; } .lkt b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; } .lkfoot { display: flex; justify-content: flex-end; }
+
+/* comments on an event (comments.js, in its window: event.js); the mark of the open ones on the events (calendar.js) */
+.cmk { display: inline-flex; align-items: center; gap: .1rem; flex: none; font-size: .7rem; font-weight: 600; line-height: 1; opacity: .85; font-variant-numeric: tabular-nums; } .cmk sav-icon { font-size: .95em; } .cmk em { font-style: normal; } .chip .cmk em { display: none; }
+.ecm { margin-top: .2rem; } .ecm sav-icon[slot="prefix"] { color: var(--sav-color-text-muted); } .ecm-note { display: block; margin: 0 0 .5rem; }
+.cmts { display: grid; gap: .8rem; } .cmts .cmnew { display: grid; gap: .45rem; } .cmts .cmrow { display: flex; align-items: center; gap: .5rem; } .cmts .spacer { flex: 1; }
+.cmts .cmf { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.cmts .cml { display: grid; gap: .55rem; } .cmts .cmempty { margin: .2rem 0; font-size: .88rem; }
+.cmts .cmt { display: grid; gap: .5rem; padding: .6rem .7rem; border: 1px solid var(--sav-color-border); border-radius: 10px; background: var(--sav-color-surface); cursor: pointer; }
+.cmts .cmt.on { border-color: var(--sav-color-primary); box-shadow: 0 0 0 1px var(--sav-color-primary); cursor: default; } .cmts .cmt.done { opacity: .7; }
+.cmts .cmw { justify-self: start; font: inherit; font-size: .78rem; color: var(--sav-color-text-muted); background: var(--sav-color-surface-2); border: 0; border-radius: 999px; padding: .1rem .55rem; cursor: pointer; } .cmts .cmw:disabled { cursor: default; text-decoration: line-through; }
+.cmts .cm { display: flex; gap: .55rem; align-items: flex-start; } .cmts .cmb { flex: 1; min-width: 0; }
+.cmts .cmh { display: flex; gap: .4rem; align-items: baseline; flex-wrap: wrap; } .cmts .cmh b { font-size: .88rem; } .cmts .cmh small, .cmts .cmn { color: var(--sav-color-text-muted); font-size: .76rem; }
+.cmts .cm p { margin: .15rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.4; }
+.cmts .cma { display: flex; gap: .2rem; margin-left: -.4rem; }
+.blk:has(.cmk) b { padding-right: 2.4rem; }

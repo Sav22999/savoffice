@@ -1,16 +1,17 @@
 /**
  * Sharing a diagram, as in SavDocuments: people by email with a permission (Read only or Write, writing until a time,
  * access on a schedule), general access (only the people added, or anyone with the link) and single-use links. The
- * permissions are the ones of SavOffice (../../assets/savoffice/levels.js): viewer = Read only, editor = Write.
+ * permissions are the ones of SavOffice (../../assets/savoffice/levels.js): viewer = Read only, commenter = Comment,
+ * editor = Write.
  */
 import { btn, copyText, dialog, errText, face, fail, h, icon, iconBtn, put, select, toast } from './ui.js';
 import { t, when } from './i18n.js';
 import { api } from './store.js';
-import { confirmRemove, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
+import { confirmRemove, shareLevels, DOC_LEVELS } from '../../assets/savoffice/levels.js';
 import { did } from '../../assets/savoffice/undo.js';
 import { skeleton } from '../../assets/savoffice/skeleton.js';
 
-const L = shareLevels(VIEWER_EDITOR);
+const L = shareLevels(DOC_LEVELS);
 const roleSel = (value, onChange, o = {}) => L.select(value, onChange, { 'aria-label': t('sh_access'), class: 'rolesel', ...o });
 const HOURS = () => [['1', t('exp_h1')], ['24', t('exp_h24')], ['168', t('exp_d7')], ['720', t('exp_d30')]];
 

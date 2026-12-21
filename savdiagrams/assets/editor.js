@@ -11,8 +11,11 @@
  * Working together (as SavDocuments): the people the diagram is shared with, or anyone with its link, open it at the same
  * time. What changes here leaves as operations on whole items, each with the version it started from (dg.sync of the API);
  * what the others do comes back at every save and every few seconds, merged with what is being changed here (collab.js),
- * so nobody's change is lost. Who can only look (viewer, a master reviewing a report, the owner of a suspended diagram)
- * moves around and selects, never changes. The faces of the others are on the title bar, their selection on the diagram.
+ * so nobody's change is lost. Who can only look (viewer, commenter, a master reviewing a report, the owner of a suspended
+ * diagram) moves around and selects, never changes. The faces of the others are on the title bar, their selection on the diagram.
+ *
+ * Comments (comments.js, as in SavPresentations): threads on a shape or a connector (its id) or on the whole diagram, in a
+ * panel on the right; a small mark beside each item with open comments, over the canvas (never in what is downloaded).
  */
 import { btn, colorPop, confirm, copyText, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, menuAt, mobile, put, toast } from './ui.js';
 import { both, getLang, t } from './i18n.js';
@@ -24,6 +27,7 @@ import { layoutTree, rootOf } from './layout.js';
 import { keep as keepOff, take as takeOff, drop as dropOff } from '../../assets/savoffice/offline-keep.js';
 import { reportDialog } from '../../assets/savoffice/report.js';
 import { merge3, moveIn, moves, same } from './collab.js';
+import { comments } from './comments.js';
 
 const R2 = (v) => Math.round(v * 100) / 100;
 const svgEl = (tag, attrs = {}) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
@@ -46,8 +50,8 @@ export async function editorScreen(root, id, opt = {}) {
   if (guest && S.user) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
   if (guest && !guests.has(id)) { const e = new Error('guest_gone'); e.code = 'guest_gone'; throw e; }
   const D = guest ? { ...guests.get(id), version: 0, role: 'owner', mine: true } : (await api('dg.get', undefined, { id, review: opt.review ? 1 : undefined })).diagram;
-  // owner | editor | viewer; read only: who only looks, a master reviewing, the owner of a suspended diagram
-  const role = D.role || 'owner', ro = !guest && (role === 'viewer' || !!D.review || !!D.suspended), own = role === 'owner' && !D.review;
+  // owner | editor | commenter | viewer; read only: who only looks (or comments), a master reviewing, the owner of a suspended diagram
+  const role = D.role || 'owner', ro = !guest && (role === 'viewer' || role === 'commenter' || !!D.review || !!D.suspended), own = role === 'owner' && !D.review;
   let guestDirty = false;
   if (D.trashed) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
   // opened now: first in «Recent» of the home (the server keeps it too)
@@ -119,6 +123,80 @@ export async function editorScreen(root, id, opt = {}) {
   let hist = [], fut = [], editing = null, spaceDown = false, gone = false, hover = null, guides = [], marquee = null, target = null, showMap = P.map !== false;
   const get = (k) => { const i = items.get(k); return i && i.t === 'node' ? i : undefined; };
   const all = () => order.map((k) => items.get(k)).filter(Boolean);
+
+  // ---------------------------------------------------------------- comments (comments.js)
+  // on a shape or a connector (anchor: its id, unique in the diagram) or on the whole diagram (''), in a panel on the right.
+  // Only with an account (not a guest, not a visitor of the link without one, not a master reviewing). The marks: a small
+  // badge beside each item with open comments, in a layer of the page over the canvas (it follows the view; it is not part
+  // of the diagram, so nothing downloaded or printed has it)
+  const cm = guest || D.review || !S.user ? null : comments({
+    id: D.id, role: () => (D.suspended ? 'viewer' : role),
+    here: () => (sel.size === 1 ? [...sel][0] : ''),
+    label: (a) => {
+      if (!a) return '';
+      const i = items.get(a);
+      if (!i) return null;
+      const x = String(i.text || '').split('\n').map((l) => l.trim()).find((l) => l && l !== '--') || '', s = x.length > 28 ? x.slice(0, 27) + '…' : x;
+      return i.t === 'edge' ? (s ? t('cm_edge', { x: s }) : t('cm_edge_n')) : s ? t('cm_shape', { x: s }) : t('cm_shape_n');
+    },
+    go: (a) => { const i = items.get(a); if (!i) return; select([a]); showItem(i); },
+    onChange: (list) => { cmOpen = new Map(); for (const c of list) if (!c.parent && !c.resolved && c.a) cmOpen.set(c.a, (cmOpen.get(c.a) || 0) + 1); markCm(); },
+  });
+  let cmOpen = new Map(), cmOpenP = false;
+  const cpanel = h('aside.cpanel', { 'aria-label': t('comments') }), cmarks = h('div.cmarks');
+  const cmCount = h('b.cmcount', { hidden: true }), cmB = cm ? iconBtn('message-square', t('comments'), () => toggleComments()) : null;
+  const cmBox = cm ? h('span.cmbw', cmB, cmCount) : null;
+  /** An item brought into sight (the zoom stays), when it is out of it. */
+  function showItem(i) {
+    const b = bounds(i, get), s = size();
+    if (!b) return;
+    const [x1, y1] = toScreen(b.x, b.y), [x2, y2] = toScreen(b.x + b.w, b.y + b.h), right = cmOpenP && !mobile() ? cpanel.getBoundingClientRect().width + 20 : 0;
+    if (x1 >= 10 && y1 >= 70 && x2 <= s.w - 10 - right && y2 <= s.h - 90) return;
+    V = { ...V, x: (s.w - right) / 2 - (b.x + b.w / 2) * V.z, y: s.h / 2 - (b.y + b.h / 2) * V.z };
+    applyView();
+  }
+  /** The marks of the items with open comments (made again when the comments change; placed again by placeCm). */
+  function markCm() {
+    put(cmarks, [...cmOpen].map(([a, n]) => h('button.cmk', { type: 'button', 'data-a': a, title: t(n === 1 ? 'cm_open_1' : 'cm_open_n', { n }), 'aria-label': t(n === 1 ? 'cm_open_1' : 'cm_open_n', { n }),
+      onpointerdown: (e) => e.stopPropagation(),
+      onclick: (e) => { e.stopPropagation(); select([a]); toggleComments(true); } }, icon('message-square'), String(n))));
+    const n = cm?.count() || 0;
+    cmCount.hidden = !n; cmCount.textContent = String(n);
+    cmB?.button?.setAttribute('icon', n ? 'message-square-text' : 'message-square');
+    placeCm();
+  }
+  /** The point halfway along a line of points. */
+  const halfway = (pts) => {
+    const seg = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
+    let left = seg.reduce((a, b) => a + b, 0) / 2;
+    for (let k = 0; k < seg.length; k++) { if (left <= seg[k] && seg[k]) { const f = left / seg[k]; return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f]; } left -= seg[k]; }
+    return pts[0];
+  };
+  /** Each mark beside its item, where the view puts it: the top right corner of a shape, the middle of a connector. */
+  function placeCm() {
+    for (const m of cmarks.children) {
+      const i = items.get(m.dataset.a);
+      let at = null;
+      if (i?.t === 'node') { const b = bounds(i, get); at = toScreen(b.x + b.w, b.y); }
+      else if (i) { const g = route(i, get); if (g) at = toScreen(...halfway(sample(g))); }
+      m.hidden = !at;
+      // (a shape: just out of its corner, clear of the handle that resizes it; a connector: on its middle)
+      if (at) m.style.transform = i.t === 'node' ? `translate(${r2(at[0] + 8)}px, ${r2(at[1] - 26)}px)` : `translate(${r2(at[0] - 10)}px, ${r2(at[1] - 10)}px)`;
+    }
+  }
+  /** The panel of the comments: open (on what is selected) or closed. */
+  function toggleComments(v = !cmOpenP) {
+    if (!cm) return;
+    cmOpenP = v;
+    wrap.classList.toggle('cmopen', v);
+    cmB?.on?.(v);
+    if (!v) return;
+    put(cpanel, h('div.chead', h('b', t('comments')), h('span.spacer'), iconBtn('x', t('close'), () => toggleComments(false))), h('div.cbody', cm.el));
+    cm.open(cm.here());
+    // what the comment is on, out from under the panel
+    const one = cm.here() && items.get(cm.here());
+    if (one) showItem(one);
+  }
 
   // ---------------------------------------------------------------- the stage
   const svg = svgEl('svg', { class: 'stage', role: 'application', 'aria-label': title });
@@ -260,10 +338,10 @@ export async function editorScreen(root, id, opt = {}) {
   function afterChange() { if (undoB) { undoB.button.disabled = !hist.length; redoB.button.disabled = !fut.length; } drawOverlay(); buildProps(); drawMap(); }
 
   let saving = false, again = false, timer = 0, fails = 0, lastThumb = 0, thumbDirty = false, stopped = false;
-  const STATUS = { saved: ['cloud-check', 'saved'], saving: ['cloud-upload', 'saving'], wait: ['cloud-upload', 'saving'], error: ['cloud-off', 'not_saved'], offline: ['cloud-off', 'offline_wait'], ro: ['eye', 'read_only'] };
+  const STATUS = { saved: ['cloud-check', 'saved'], saving: ['cloud-upload', 'saving'], wait: ['cloud-upload', 'saving'], error: ['cloud-off', 'not_saved'], offline: ['cloud-off', 'offline_wait'], ro: ['eye', 'read_only'], rocm: ['message-square', 'comment'] };
   const setStatus = (k) => {
     if (guest) { status.dataset.k = 'guest'; status.replaceChildren(icon('cloud-off'), h('span.lbl', t('guest_note'))); status.title = t('guest_note_t'); return; }
-    if (ro && k !== 'offline' && k !== 'error') k = 'ro';
+    if (ro && k !== 'offline' && k !== 'error') k = role === 'commenter' ? 'rocm' : 'ro';
     status.dataset.k = k; status.replaceChildren(icon(STATUS[k][0]), h('span.lbl', t(STATUS[k][1]))); status.title = t(STATUS[k][1]); };
   const busy = () => dirty.size || orderDirty || titleDirty || lookDirty;
   function queueSave(delay = 900) {
@@ -369,6 +447,8 @@ export async function editorScreen(root, id, opt = {}) {
     if (res.role && res.role !== role) { stopped = true; toast(t('role_changed'), 'neutral'); reopen(); return; }
     peers = res.people || [];
     drawPeople();
+    // the comments changed (someone wrote, resolved, deleted): read again
+    if (cm && res.comments && res.comments !== cm.stamp()) cm.load().catch(() => {});
     const pend = new Set([...dirty, ...ops.sent.dirty]), touched = new Set();
     let restacked = false, looked = false, reload = !!res.reload;
     const pendingTitle = () => titleDirty || ops.sent.title, pendingLook = () => lookDirty || ops.sent.look;
@@ -494,7 +574,7 @@ export async function editorScreen(root, id, opt = {}) {
   const selNodes = () => selItems().filter((i) => i.t === 'node');
   /** A click on a member of a group selects the whole group. */
   const withGroups = (ids) => { const gs = new Set(ids.map((k) => items.get(k)?.g).filter(Boolean)); return gs.size ? [...new Set([...ids, ...order.filter((k) => gs.has(items.get(k)?.g))])] : ids; };
-  function select(ids, add = false) { if (!add) sel.clear(); for (const x of withGroups(ids)) sel.add(x); drawOverlay(); buildProps(); }
+  function select(ids, add = false) { if (!add) sel.clear(); for (const x of withGroups(ids)) sel.add(x); drawOverlay(); buildProps(); if (cmOpenP) cm?.draw(); }
   const PORT_R = () => (matchMedia('(pointer: coarse)').matches ? 9 : 5.5);
   function drawOverlay() {
     const parts = [], list = selItems(), sc = (x, y) => toScreen(x, y).map(r2);
@@ -524,6 +604,7 @@ export async function editorScreen(root, id, opt = {}) {
     for (const g of guides) { const [x1, y1] = sc(g[0], g[1]), [x2, y2] = sc(g[2], g[3]); parts.push(`<line class="guide" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`); }
     if (marquee) { const [x1, y1] = sc(Math.min(marquee.x0, marquee.x1), Math.min(marquee.y0, marquee.y1)); parts.push(`<rect class="marq" x="${x1}" y="${y1}" width="${r2(Math.abs(marquee.x1 - marquee.x0) * V.z)}" height="${r2(Math.abs(marquee.y1 - marquee.y0) * V.z)}"/>`); }
     over.innerHTML = parts.join('');
+    placeCm();
   }
 
   // ---------------------------------------------------------------- actions of the pointer
@@ -865,10 +946,12 @@ export async function editorScreen(root, id, opt = {}) {
     // on an empty spot: the menu of the canvas, not the one of what was chosen
     if (hit && !sel.has(hit.id)) select([hit.id]); else if (!hit && sel.size) select([]);
     const [x, y] = toWorld(cx, cy), list = selItems(), one = list.length === 1 ? list[0] : null;
-    if (ro) return ctxAt(cx, cy, [list.length ? ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }] : null, ['square-check', t('select_all'), () => select(order), { kbd: 'Mod+A', disabled: !order.length }], '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }]]);
+    // a comment on what is under the pointer (or on the whole diagram), for who can comment
+    const cmIt = cm && ['commenter', 'editor', 'owner'].includes(role) && !D.suspended ? ['message-square', t('cm_add'), () => toggleComments(true)] : null;
+    if (ro) return ctxAt(cx, cy, [list.length ? ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }] : null, cmIt, ['square-check', t('select_all'), () => select(order), { kbd: 'Mod+A', disabled: !order.length }], '-', ['scan', t('zoom_fit'), () => fit(), { kbd: 'Shift+1' }]]);
     // (the line after «Edit the text» only when it is there: this menu is shown as it is, a line on top would stay)
     ctxAt(cx, cy, list.length ? [
-      ...(one ? [['type', t('edit_text'), () => startEdit(one), { kbd: 'Enter' }], one.t === 'node' ? ['git-branch-plus', t('add_child'), () => addChild(one), { kbd: 'Tab' }] : null, '-'] : []),
+      ...(one ? [['type', t('edit_text'), () => startEdit(one), { kbd: 'Enter' }], one.t === 'node' ? ['git-branch-plus', t('add_child'), () => addChild(one), { kbd: 'Tab' }] : null, one && cmIt ? cmIt : null, '-'] : []),
       ['scissors', t('cut_sel'), () => copySel(true), { kbd: 'Mod+X' }], ['copy', t('copy_sel'), () => copySel(), { kbd: 'Mod+C' }], ['clipboard-paste', t('paste'), () => pasteFromMenu(x, y), { kbd: 'Mod+V' }], ['copy-plus', t('duplicate_sel'), () => duplicate(), { kbd: 'Mod+D' }],
       '-', ['bring-to-front', t('front'), () => arrange('front'), { kbd: ']' }], ['send-to-back', t('back'), () => arrange('back'), { kbd: '[' }],
       list.length > 1 ? ['group', t('group'), () => group(true), { kbd: 'Mod+G' }] : null, list.some((i) => i.g) ? ['ungroup', t('ungroup'), () => group(false), { kbd: 'Mod+Shift+G' }] : null,
@@ -1318,6 +1401,7 @@ export async function editorScreen(root, id, opt = {}) {
     // the copy in SavDrive (a document linked to a file of the drive has the cloud button instead)
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? [['cloud-upload', d.label, d.run], '-'] : []; })()),
     shareB ? ['user-plus', t('share'), () => openShare()] : null,
+    cm ? ['message-square', t('comments'), () => toggleComments()] : null,
     mobile() && !ro ? ['palette', t('diagram_look'), () => lookB.button.click()] : null,
     mobile() && !ro ? ['network', t('layout'), () => layoutB.querySelector('sav-button')?.click()] : null,
     ['square-check', t('select_all'), () => { setTool('select'); select(order); }, { kbd: 'Mod+A' }],
@@ -1344,10 +1428,10 @@ export async function editorScreen(root, id, opt = {}) {
   // the title bar: back, the logo and the title on the left, ⋮ and the account on the right (always); between them the list
   // the logo leads home; the arrow only where the logo is hidden (phones: app.css .mback)
   const backB = iconBtn('arrow-left', t('back_home'), () => go('#/')), brandA = h('a.wbrand', { href: '#/', title: 'SavDiagrams' }, h('img', { src: 'icons/favicon.svg', width: 26, height: 26, alt: '' })), accountEl = h('span.mhide', userMenu());
-  const T2 = { undo: undoB, redo: redoB, look: ro ? null : h('span.lookw', lookPop), layout: ro ? null : h('span.lookw', layoutB), people, share: shareB, download: downloadB };
+  const T2 = { undo: undoB, redo: redoB, look: ro ? null : h('span.lookw', lookPop), layout: ro ? null : h('span.lookw', layoutB), people, comments: cmBox, share: shareB, download: downloadB };
   // (the people and Share are new: who had already chosen the bar finds Share in ⋮ too)
-  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('diagram_look')], ['layout', 'network', t('layout')], ['people', 'users', t('bar_people')], ['share', 'user-plus', t('share')], ['download', 'download', t('download_as')]];
-  const TITLE_DEF = ['undo', 'redo', '~', 'people', 'share', 'look', 'layout', 'download']; // undo and redo by the title, as in SavDocuments and SavPresentations
+  const TITLE_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['look', 'palette', t('diagram_look')], ['layout', 'network', t('layout')], ['people', 'users', t('bar_people')], ['comments', 'message-square', t('comments')], ['share', 'user-plus', t('share')], ['download', 'download', t('download_as')]];
+  const TITLE_DEF = ['undo', 'redo', '~', 'people', 'comments', 'share', 'look', 'layout', 'download']; // undo and redo by the title, as in SavDocuments and SavPresentations
   const top = h('header.wtop');
   backB.classList.add('mback');
   const layoutTitle = () => put(top, backB, brandA, titleBox, status, barList('title', TITLE_DEF, TITLE_ITEMS).map((k) => barEl(k, T2)), moreB, h('span.tsep.mhide'), accountEl);
@@ -1366,8 +1450,9 @@ export async function editorScreen(root, id, opt = {}) {
   // what only looks says so, and why: a master reviewing a report, the owner of a suspended diagram (with the reason), a viewer
   const note = D.review ? h('sav-alert.robar', { variant: 'warning', open: true }, icon('flag', { slot: 'icon' }), t('review_bar'))
     : D.suspended ? h('sav-alert.robar', { variant: 'danger', open: true }, icon('ban', { slot: 'icon' }), h('b', t('dg_suspended')), ' ', t('dg_suspended_own'), D.suspended.note ? h('div', h('small', t('dg_suspended_why', { w: D.suspended.note }))) : null)
+      : ro && role === 'commenter' ? h('sav-alert.robar', { variant: 'neutral', open: true }, icon('message-square', { slot: 'icon' }), t('ro_bar_cm', { owner: D.owner || '' }))
       : ro ? h('sav-alert.robar', { variant: 'neutral', open: true }, icon('eye', { slot: 'icon' }), S.user ? t('ro_bar', { owner: D.owner || '' }) : [t('ro_bar_anon'), ' ', h('a', { href: '#/signin', onclick: () => sessionStorage.setItem('savdiagrams-next', '#/d/' + D.id) }, t('sign_in'))]) : null;
-  wrap.append(top, ro ? null : h('div.dock', props, tools), note, zoom, map);
+  wrap.append(cmarks, top, ro ? null : h('div.dock', props, tools), note, zoom, map, cm ? cpanel : null);
   put(root, wrap);
   const asCmd = (list) => list.filter(Array.isArray).map(([ic, l, fn, o]) => [ic, l, fn, o?.kbd || null]);
   if (ro) commands([t('more_tools'), asCmd(moreList())], [t('download_as'), asCmd(dlList)]);
@@ -1486,10 +1571,13 @@ export async function editorScreen(root, id, opt = {}) {
     // the first save, and from then on the others every few seconds (dg.sync)
     if (!guest) queueSave(busy() ? 400 : 1200);
   });
+  // the comments: who can only comment finds them open (and who only reads, when there are some); not on phones, where
+  // the panel covers the diagram
+  if (cm) cm.load().then(() => { if (!gone && ro && !own && !D.suspended && !mobile() && (role === 'commenter' || cm.count())) toggleComments(true); }).catch(() => {});
 
   // a test hook for the browser checks, and for whoever wants to drive the editor from the console
   window.__savdia = { items, get order() { return order; }, sel, change, select, autoLayout, addChild, startEdit, finishEdit, setTool, fit, undo, redo, flush, get V() { return V; }, toScreen,
-    get rev() { return rev; }, base, get baseOrder() { return baseOrder; }, dirty, get peers() { return peers; }, role, ro };
+    get rev() { return rev; }, base, get baseOrder() { return baseOrder; }, dirty, get peers() { return peers; }, role, ro, cm, toggleComments };
 
   return () => {
     if (guest) window.SavOffice?.guest?.stop?.();

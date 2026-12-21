@@ -72,6 +72,8 @@ function live(changed, here) {
       try {
         const r = await api('cal.poll', { client: CLIENT, cals: S.calendars.filter((c) => c.visible && c.kind !== 'sub').map((c) => c.id), rev });
         S.here = r.here || {};
+        // the comments of each calendar (a mark that moves with every new one): an open event reads them again (event.js)
+        S.cmStamps = r.cm || {};
         quick = Object.keys(S.here).length > 0;
         const moved = rev && r.rev !== rev;
         // the calendars as they are now (shared, renamed, gone…) only when something moved: the side is drawn again then
@@ -95,14 +97,12 @@ function live(changed, here) {
  *  readOnly, occ (the original start of an occurrence of a repetition), source}
  */
 export function occurrences(a, b) {
-  const tz = viewTz(), on = new Set(S.calendars.filter((c) => c.visible).map((c) => c.id)), out = [];
+  const on = new Set(S.calendars.filter((c) => c.visible).map((c) => c.id)), out = [];
   const changed = new Map();
   const norm = (e, x) => (e.allDay ? x.slice(0, 10) : String(Date.parse(x)));
   for (const e of D.events) if (e.recurId) { const k = e.cal + '|' + e.uid; if (!changed.has(k)) changed.set(k, new Set()); changed.get(k).add(norm(e, e.recurId)); }
   const add = (e, cal, start, end, occ, source) => {
-    const o = { key: (e.id || '') + '@' + start, e, cal, source, title: e.title || t('no_title'), color: e.color || cal?.color || '#888', allDay: !!e.allDay, readOnly: !!e.readOnly, occ };
-    if (o.allDay) { o.startKey = start.slice(0, 10); o.endKey = end.slice(0, 10) > o.startKey ? end.slice(0, 10) : addDays(o.startKey, 1); o.s = startOfDay(o.startKey, tz); o.en = startOfDay(o.endKey, tz); }
-    else { o.s = Date.parse(start); o.en = Math.max(o.s, Date.parse(end)); o.startKey = dayKey(o.s, tz); o.endKey = addDays(dayKey(Math.max(o.s, o.en - 1), tz), 1); }
+    const o = occOne(e, cal, start, end, occ, source);
     if (o.en > a && o.s < b || (o.s === o.en && o.s >= a && o.s < b)) out.push(o);
   };
   for (const e of D.events) {
@@ -124,13 +124,36 @@ export function occurrences(a, b) {
   return out.sort((x, y) => x.s - y.s || (y.en - y.s) - (x.en - x.s));
 }
 
+/** One occurrence of an item (see occurrences), from its start and end as the server writes them. */
+function occOne(e, cal, start, end, occ, source) {
+  const tz = viewTz();
+  const o = { key: (e.id || '') + '@' + start, e, cal, source, title: e.title || t('no_title'), color: e.color || cal?.color || '#888', allDay: !!e.allDay, readOnly: !!e.readOnly, occ };
+  if (o.allDay) { o.startKey = start.slice(0, 10); o.endKey = end.slice(0, 10) > o.startKey ? end.slice(0, 10) : addDays(o.startKey, 1); o.s = startOfDay(o.startKey, tz); o.en = startOfDay(o.endKey, tz); }
+  else { o.s = Date.parse(start); o.en = Math.max(o.s, Date.parse(end)); o.startKey = dayKey(o.s, tz); o.endKey = addDays(dayKey(Math.max(o.s, o.en - 1), tz), 1); }
+  return o;
+}
+
+/**
+ * An event opened by its link (#/event/<id>, the email of a new comment): the day it is on, the next time it happens for
+ * a repeating one (from today), and that occurrence (o).
+ */
+export function eventOcc(e) {
+  let x = { start: e.start, end: e.end };
+  if (e.rrule) {
+    const today = startOfDay(todayKey(viewTz()));
+    x = expand(e, today, today + 400 * 864e5)[0] || expand(e, Date.parse(e.allDay ? e.start + 'T00:00:00Z' : e.start), today + 864e5).pop() || x;
+  }
+  const o = occOne(e, calById(e.cal), x.start, x.end, e.rrule ? x.start : e.recurId, 'cal');
+  return { day: o.startKey, o };
+}
+
 /** Whole days, and timed events of 24 hours or more, go in the row above the hours. */
 const longOne = (o) => o.allDay || o.en - o.s >= 864e5;
 const tentative = (o) => o.e.status === 'tentative';
 
 // ------------------------------------------------------------------ the screen
 
-export async function calendarScreen(root, view = '', k = '') {
+export async function calendarScreen(root, view = '', k = '', opts = {}) {
   view = VIEWS.includes(view) ? view : prefs().view || (mobile() ? 'day' : 'week');
   k = /^\d{4}-\d{2}-\d{2}$/.test(k) ? k : todayKey(viewTz());
   const pick = { on: false, list: [] }; // choosing dates for SavSchedules
@@ -282,6 +305,11 @@ export async function calendarScreen(root, view = '', k = '') {
   drawSide();
   put(main, view === 'agenda' ? skeleton('rows', { head: false }) : skeleton('calendar', { head: false }));
   await refresh(true);
+  // the link of an email about a comment (#/event/<id>, app.js): the event opens on its day, with its comments
+  if (opts.open && side.isConnected) {
+    const [a, b] = range(), list = occurrences(a, b).filter((o) => o.source === 'cal' && o.e.id === opts.open.e.id);
+    openItem(list.find((o) => o.startKey <= k && o.endKey > k) || list[0] || opts.open, ctx, { comments: true });
+  }
   // a .savcal or .ics opened from the device (double click, "Open with")
   // (a file of SavDrive taken in before goes into the same calendar: SavOffice.driveBefore)
   // only by the screen still shown: a file of SavDrive arrives a moment after the first screen, which another one replaces
@@ -299,6 +327,8 @@ function weekTitle(a, b) {
 // ------------------------------------------------------------------ pieces
 
 const lockOf = (o) => (o.readOnly ? h('sav-icon.lk', { name: 'lock', label: t('read_only') }) : null);
+/** The open comments of an event of a shared calendar: a small speech bubble with how many (only the bubble in the small chips). */
+const cmMark = (o) => (o.source === 'cal' && o.e.cm ? h('small.cmk', { title: t(o.e.cm === 1 ? 'cm_open_1' : 'cm_open_n', { n: o.e.cm }) }, h('sav-icon', { name: 'message-square', 'aria-hidden': 'true' }), h('em', String(o.e.cm))) : null);
 const srcIcon = (o) => (o.source === 'schedules' ? h('sav-icon.lk', { name: o.e.kind === 'slots' ? 'ticket' : 'vote' }) : o.source === 'newsletters' ? h('sav-icon.lk', { name: 'mail' }) : o.source === 'tasks' ? h('sav-icon.lk', { name: o.e.done ? 'circle-check' : 'list-checks' }) : o.source === 'forms' ? h('sav-icon.lk', { name: 'hourglass' }) : o.source === 'classes' ? h('sav-icon.lk', { name: 'graduation-cap' }) : o.source === 'invites' ? h('sav-icon.lk', { name: 'party-popper' }) : o.source === 'birthdays' ? h('sav-icon.lk', { name: 'cake' }) : o.source === 'trackers' ? h('sav-icon.lk', { name: 'layout-grid' }) : o.e.rrule || o.e.recurId ? h('sav-icon.lk', { name: 'repeat' }) : null);
 const timeText = (o, tz) => (o.allDay ? t('all_day') : clock(o.s, tz));
 /** What can be done with an event: open it, change it, a copy, one day later, away (what cannot be changed only opens,
@@ -326,7 +356,7 @@ const placeMenu = (pick, create, day, showDay = true) => () => (pick.on ? null :
 function chip(o, ctx, opts = {}) {
   const tz = ctx.tz(), full = o.allDay || opts.bar;
   const b = h('button.chip' + (full ? '.full' : '') + (tentative(o) ? '.tent' : '') + (o.readOnly ? '.ro' : ''), { type: 'button', style: `--c:${o.color}`, title: `${o.title}${o.readOnly ? ' · ' + t('read_only') : ''}`, onclick: (e) => { e.stopPropagation(); openItem(o, ctx); } },
-    full ? null : h('i.dot'), full || o.allDay ? null : h('b', clock(o.s, tz)), h('span', o.title), srcIcon(o), lockOf(o));
+    full ? null : h('i.dot'), full || o.allDay ? null : h('b', clock(o.s, tz)), h('span', o.title), cmMark(o), srcIcon(o), lockOf(o));
   b.soMenu = evMenu(o, ctx);
   return b;
 }
@@ -375,7 +405,7 @@ function agendaView(k0, k1, list, ctx) {
     days.push(h('section.aday' + (d === today ? '.today' : ''), h('button.ahead', { type: 'button', onclick: () => go(`#/day/${d}`) }, h('b', String(keyParts(d)[2])), h('span', dayLabel(d, { weekday: 'long', month: 'long' }))),
       h('div.alist', items.length ? items.map((o) => h('button.arow' + (tentative(o) ? '.tent' : ''), { type: 'button', style: `--c:${o.color}`, onclick: () => openItem(o, ctx), soMenu: evMenu(o, ctx) },
         h('span.atime', o.allDay || (o.startKey < d && o.endKey > addDays(d, 1)) ? t('all_day') : o.startKey < d ? t('until_t', { t: clock(o.en, tz) }) : `${clock(o.s, tz)}${o.en > o.s ? ' – ' + clock(o.en, tz) : ''}`),
-        h('i.dot'), h('span.atitle', h('b', o.title), o.e.place ? h('small.muted', o.e.place) : null), srcIcon(o), lockOf(o))) : h('p.muted.small', t('nothing_today')))));
+        h('i.dot'), h('span.atitle', h('b', o.title), o.e.place ? h('small.muted', o.e.place) : null), cmMark(o), srcIcon(o), lockOf(o))) : h('p.muted.small', t('nothing_today')))));
   }
   return h('div.agenda', days.length ? days : empty('calendar-days', t('agenda_empty'), t('agenda_empty_t'), primary(t('new_event'), { icon: 'plus', onclick: () => ctx.newEvent() })));
 }
@@ -503,7 +533,7 @@ function block(it, ctx, tz) {
     role: 'button', tabindex: 0, style: `--c:${o.color};top:${it.top * HH / 60}px;height:${(it.bottom - it.top) * HH / 60 - 2}px;left:calc(${(it.col / it.n) * 100}% + 2px);width:calc(${100 / it.n}% - 4px)`,
     title: `${o.title} · ${clock(o.s, tz)}–${clock(o.en, tz)}${o.readOnly ? ' · ' + t('read_only') : ''}`,
     onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openItem(o, ctx); } }, soMenu: evMenu(o, ctx),
-  }, h('b', o.title), h('small', `${clock(o.s, tz)}${short ? '' : ' – ' + clock(o.en, tz)}`), o.e.place && !short ? h('small', o.e.place) : null, h('span.blk-ic', srcIcon(o), lockOf(o)), o.readOnly ? null : h('div.rz', { 'aria-hidden': 'true' }));
+  }, h('b', o.title), h('small', `${clock(o.s, tz)}${short ? '' : ' – ' + clock(o.en, tz)}`), o.e.place && !short ? h('small', o.e.place) : null, h('span.blk-ic', cmMark(o), srcIcon(o), lockOf(o)), o.readOnly ? null : h('div.rz', { 'aria-hidden': 'true' }));
   dragBlock(b, o, ctx, tz);
   return b;
 }

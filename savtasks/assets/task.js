@@ -11,7 +11,8 @@
  * server (base). What somebody else changes meanwhile arrives here (together.js) and is shown at once, except in the
  * field being written; a change of a field somebody else changed too is refused by the server, and a window shows both
  * versions to choose from (theirs, mine, or both for the notes). Who else has the task open is shown in its head; a task
- * can be given to one of the people of the list. Who only reads the list sees everything and changes nothing.
+ * can be given to one of the people of the list. Who only reads the list sees everything and changes nothing; with
+ * Comment they also write in «Comments», the threads on the task (threads.js), outside the fields that lock.
  */
 import { btn, colorPop, dialog, empty, face, fail, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
 import { getLang, t, when } from './i18n.js';
@@ -22,6 +23,7 @@ import { addDays, dayLabel, longDay, relDay, todayKey, weekday } from './time.js
 import { PRIO, PRIO_COLOR, defaultRemind, toggleDone, trashTasks, whenText, zonedMs } from './tasks.js';
 import { streaks } from './habits.js';
 import { currency, taskTime } from './track.js';
+import { taskComments } from './threads.js';
 
 const tz = () => prefs().tz || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const today = () => todayKey(tz());
@@ -270,7 +272,7 @@ export function openTask(id, ctx, init = {}) {
   drawer.append(h('div.dbody',
     h('div.dhead', tick, title),
     peopleBox,
-    ro ? h('sav-alert', { variant: 'neutral', appearance: 'soft' }, icon('eye', { slot: 'icon' }), t('read_only_task')) : null,
+    ro ? h('sav-alert', { variant: 'neutral', appearance: 'soft' }, icon(listById(x.list)?.role === 'commenter' ? 'message-square' : 'eye', { slot: 'icon' }), t(listById(x.list)?.role === 'commenter' ? 'read_cm_task' : 'read_only_task')) : null,
     lost.length ? h('sav-alert', { variant: 'neutral', appearance: 'soft' }, icon('file-text', { slot: 'icon' }), t('drive_lost', { ext: fmt.ext, what: lost.map((w) => w[getLang() === 'it' ? 1 : 0].toLowerCase()).join(', ') })) : null,
     put(fields,
       h('div.grid2', listSel, colBox),
@@ -281,6 +283,7 @@ export function openTask(id, ctx, init = {}) {
       sec(t('subtasks'), clBox, ro ? null : addCl),
       sec(null, notes)),
     isNew || habit ? null : taskTime(x, ctx),
+    isNew ? null : taskComments(x, (id) => openTask(id, ctx)),
     ro ? null : links,
     isNew ? null : h('small.muted.dinfo', t('created_w', { w: when(x.created) }) + (x.updated !== x.created ? ' · ' + t('updated_w', { w: when(x.updated) }) : ''))), ...foot);
   paintDue(); paintCl(); paintLinks(); paintPeople();

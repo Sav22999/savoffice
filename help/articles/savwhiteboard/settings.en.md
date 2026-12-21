@@ -25,6 +25,7 @@ How a new board starts and how the tools behave:
 - **Pressure of the pen**: a stylus that feels pressure makes the line thicker or thinner.
 - **Smoothing**: how much lines drawn by hand are smoothed.
 - **Mouse wheel**: **Moves the board** or **Zooms** (with [[key:Mod]] it always zooms).
+- **Email me about new comments**: an email for each new comment on your boards and in the threads you started ([Comments](help:savwhiteboard/comments)).
 
 ## Look
 

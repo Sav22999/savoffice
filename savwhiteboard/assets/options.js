@@ -39,7 +39,9 @@ export function settingsScreen(root, want = '') {
     row(t('def_pat'), null, select(null, PATTERNS.map((k) => [k, t('pat_' + k)]), p.pat || 'dots', (v) => save({ pat: v }), { ...md, 'aria-label': t('def_pat') })),
     sw('penOnly', t('pen_only'), t('pen_only_t'), false), sw('pressure', t('pressure'), t('pressure_t')),
     row(t('smooth'), t('smooth_t'), h('sav-range', { min: 0, max: 0.85, step: 0.05, value: p.smooth ?? 0.45, 'aria-label': t('smooth'), onchange: (e) => save({ smooth: +e.currentTarget.value }) })),
-    row(t('wheel_zoom'), t('wheel_zoom_t'), select(null, [['scroll', t('w_scroll')], ['zoom', t('w_zoom')]], p.wheel || 'scroll', (v) => save({ wheel: v }), { ...md, 'aria-label': t('wheel_zoom') })));
+    row(t('wheel_zoom'), t('wheel_zoom_t'), select(null, [['scroll', t('w_scroll')], ['zoom', t('w_zoom')]], p.wheel || 'scroll', (v) => save({ wheel: v }), { ...md, 'aria-label': t('wheel_zoom') })),
+    // the email about a new comment (comment.add in api/index.php, wb_comment_mail in lib/boards.php)
+    sw('mailComments', t('mail_cm'), t('mail_cm_t')));
 
   // ---------------------------------------------------------------- look and language
   const look = () => {

@@ -1,18 +1,18 @@
 ---
 title: Share a board
-summary: Invite other people with their SavOffice account, choose whether they can write or only look, draw together and remove someone.
+summary: Invite other people with their SavOffice account, choose whether they can write, comment or only look, draw together and remove someone.
 category: share
 order: 10
-keywords: share, invite, collaborate, together, real time, people, permissions, write, read only
+keywords: share, invite, collaborate, together, real time, people, permissions, write, comment, read only
 ---
 
-The people you add see the board and, if they may edit it, write and draw on it with you at the same time. They need a SavOffice account.
+The people you add see the board and, if they may comment, comment on it; if they may edit it, they write and draw on it with you at the same time. They need a SavOffice account.
 
 ## Add a person
 
 1. Open the board and press [[share]] in the title bar (if you took it out of the bar: [[more]] › **Share the board**).
 2. Under **People**, type the **Email address** of their SavOffice account.
-3. Next to it choose **Read only** or **Write**.
+3. Next to it choose **Read only**, **Comment** or **Write**.
 4. Press [[share]]: **Shared with…** shows, and the person joins the list.
 
 ![The Share the board window](img:savwhiteboard/share-dialog "The people of the board with their permission, the General access and the single-use links")
@@ -22,7 +22,8 @@ If the address has no account, **No SavOffice account with this email** shows. O
 | Permission | What they can do |
 |---|---|
 | **Write** | Draws, writes, moves and deletes on the board, together with you |
-| **Read only** | Looks at the board, moves and zooms, copies and downloads; changes nothing |
+| **Comment** | As Read only, and leaves [comments](help:savwhiteboard/comments) pinned to the board or on the whole board; changes nothing |
+| **Read only** | Looks at the board, moves and zooms, copies and downloads, reads the comments; changes nothing |
 
 Once it is shared, the button becomes **Manage sharing**.
 

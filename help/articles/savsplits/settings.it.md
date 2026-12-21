@@ -1,6 +1,6 @@
 ---
 title: Le impostazioni di SavSplits
-summary: Ogni sezione delle impostazioni: account, nuovi gruppi, aspetto e i tuoi dati.
+summary: Ogni sezione delle impostazioni: account, nuovi gruppi, email, aspetto e i tuoi dati.
 category: customise
 order: 10
 keywords: impostazioni, preferenze, valuta predefinita, tema, lingua, sezioni, dati, eliminare account
@@ -19,6 +19,10 @@ Le impostazioni comuni a tutte le app sono spiegate in [Le impostazioni di SavOf
 ## Nuovi gruppi
 
 - **Valuta**: la valuta di un nuovo gruppo (ogni gruppo può avere la sua). Vedi [Valute e cambi](help:savsplits/currencies).
+
+## Email
+
+- **Avvisami via email dei nuovi commenti**: un’email per ogni nuovo commento nei gruppi che hai creato e nelle discussioni che hai iniziato ([Commenti](help:savsplits/comments)).
 
 ## Aspetto
 

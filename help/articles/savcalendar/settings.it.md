@@ -34,6 +34,7 @@ Come il calendario mostra orari e giorni.
 | **Vista all’apertura** | **Giorno**, **Settimana**, **Mese** o **Agenda** |
 | **La giornata inizia alle** | l’ora (dalle 00:00 alle 12:00) dove si aprono le viste giorno e settimana |
 | **Durata di un nuovo evento** | da 15 minuti a 2 ore |
+| **Avvisami via email dei nuovi commenti** | un’email per ogni nuovo [commento](help:savcalendar/comments) sugli eventi dei tuoi calendari condivisi e nelle discussioni che hai iniziato |
 | **Calendario dei nuovi eventi** | dove vanno gli eventi nuovi, se hai più di un calendario in cui puoi scrivere |
 
 ### La tua settimana

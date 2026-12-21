@@ -17,6 +17,8 @@
  *               cal.invite.accept (single-use links), cal.link.peek, cal.link.events (the page of a link, no account),
  *               cal.link.join; cal.poll (what changed in the calendars open, and who else has them open). Every event and
  *               calendar has a version: a change sent for an older one is refused (409 conflict, with the current one)
+ * Comments:     comment.list, comment.add, comment.edit, comment.delete, comment.resolve: threads on an event of a calendar
+ *               shared with somebody (lib/people.php); new ones reach the others through cal.poll (cm: a mark per calendar)
  * Reports:      report.add {kind: 'calendar' | 'event', link | cal | invite, event}, master.reports, master.report,
  *               master.suspend (the shared moderation of SavOffice, ../../identity/moderation.php), cal.review (a master
  *               looks at what was reported while its report is open: written in the log of the administrators)
@@ -189,7 +191,7 @@ function conflict_event(array $u, int $id): void
         'by' => $x ? user_name_of((int)$x['updated_by']) : null, 'gone' => !$x], 409);
 }
 
-/** May this account change this event? owner and edit: yes; add: only the events it made; view: no. */
+/** May this account change this event? owner and edit: yes; add: only the events it made; view (and comment): no. */
 function may_change(array $c, array $row, array $u): bool
 {
     if ($c['kind'] !== 'local' || $c['access'] === 'view') return false;
@@ -201,6 +203,24 @@ function not_suspended(array $c, ?array $row = null): void
 {
     if (cal_suspension('calendar', (int)$c['id'])) fail('suspended', 403);
     if ($row && cal_event_suspended((int)$c['id'], (string)$row['uid'])) fail('suspended', 403);
+}
+
+/**
+ * The calendar and the event of a comment, for an account that needs at least $need (viewer, commenter…): [calendar
+ * (calendar_access), its role for the comments (lib/people.php, cal_comment_role), the event row]. No comments on
+ * subscriptions, on a calendar shared with nobody, on what the administrators suspended.
+ */
+function comment_target(array $u, $cid, $eid, string $need): array
+{
+    $c = calendar_access($u, $cid);
+    $role = $c ? cal_comment_role($c) : null;
+    if (!$role) fail('not_found', 404);
+    if (CM_RANK[$role] < CM_RANK[$need]) fail('forbidden', 403);
+    $ev = q('SELECT eid, uid, title FROM ' . t('cal_events') . ' WHERE calendar_id = ? AND eid = ?', [$c['id'], valid_code($eid)])->fetch();
+    if (!$ev) fail('not_found', 404);
+    if ($role !== 'owner' && cal_event_suspended((int)$c['id'], (string)$ev['uid'])) fail('not_found', 404);
+    if ($need !== 'viewer') not_suspended($c, $ev);
+    return [$c, $role, $ev];
 }
 
 /** The sharing of a calendar of one's own, for its window: people, the link and its permission, the single-use links. */
@@ -253,7 +273,7 @@ function public_events(array $c, string $from, string $to, bool $all = false): a
 {
     $c['share_role'] = 'view'; // read-only, and the suspended events stay out
     $c['viewer_id'] = 0;
-    return array_map(function ($e) { unset($e['guests'], $e['by']); $e['readOnly'] = true; $e['why'] = 'link'; return $e; }, events_between([$c], $from, $to));
+    return array_map(function ($e) { unset($e['guests'], $e['by'], $e['cm']); $e['readOnly'] = true; $e['why'] = 'link'; return $e; }, events_between([$c], $from, $to));
 }
 
 function range_of(array $src): array
@@ -412,7 +432,11 @@ switch ($r) {
         }
         // the version: the calendars as the account sees them, their events (how many, the last change, the versions) and the answers of the guests
         $ids = array_map(fn($c) => (int)$c['id'], $seen);
-        $parts = [array_map(fn($c) => [$c['cid'], $c['name'], $c['color'], $c['descr'], $c['tz'], $c['visible'], $c['version'] ?? 1, $c['link_role'] ?? '', $c['share_role'] ?? '', $c['share_color'] ?? '', $c['share_visible'] ?? '', $c['updated_at']], $seen)];
+        $parts = [array_map(fn($c) => [$c['cid'], $c['name'], $c['color'], $c['descr'], $c['tz'], $c['visible'], $c['version'] ?? 1, $c['link_role'] ?? '', $c['share_role'] ?? '', $c['share_given'] ?? '', $c['share_color'] ?? '', $c['share_visible'] ?? '', $c['updated_at']], $seen)];
+        // the comments of the calendars (a mark each): a new one, a reply, a resolved thread move the version too
+        $cm = [];
+        foreach (cal_comments_stamps(array_map(fn($c) => (int)$c['id'], array_filter($seen, fn($c) => $c['kind'] === 'local'))) as $id => $st) foreach ($seen as $c) if ((int)$c['id'] === $id) $cm[$c['cid']] = $st;
+        $parts[] = $cm;
         if ($ids) {
             $in = implode(',', $ids);
             $parts[] = q('SELECT calendar_id, COUNT(*), MAX(updated_at), SUM(version), SUM(CRC32(eid)) FROM ' . t('cal_events') . " WHERE calendar_id IN ($in) GROUP BY calendar_id ORDER BY calendar_id")->fetchAll(PDO::FETCH_NUM);
@@ -420,7 +444,7 @@ switch ($r) {
             try { $parts[] = q('SELECT kind, content_id FROM ' . mod_t('suspended') . ' ORDER BY kind, content_id')->fetchAll(PDO::FETCH_NUM); } catch (PDOException $e) { /* none yet */ }
         }
         $rev = substr(md5(json_out($parts)), 0, 16);
-        $out = ['ok' => true, 'rev' => $rev, 'here' => (object)$here];
+        $out = ['ok' => true, 'rev' => $rev, 'here' => (object)$here, 'cm' => (object)$cm];
         // the calendars themselves, when the app's version is another one (shared, renamed, gone…)
         if (($b['rev'] ?? '') !== $rev) $out['calendars'] = array_map('out_calendar', $seen);
         send_json($out);
@@ -882,6 +906,8 @@ switch ($r) {
                 if ((int)$row['calendar_id'] !== (int)$cal['id']) {
                     q('UPDATE ' . t('cal_events') . ' SET calendar_id = ? WHERE calendar_id = ? AND uid = ?', [$cal['id'], $row['calendar_id'], $row['uid']]);
                     q('UPDATE ' . t('cal_guests') . ' SET calendar_id = ? WHERE calendar_id = ? AND uid = ?', [$cal['id'], $row['calendar_id'], $row['uid']]);
+                    // and its comments (in a calendar shared with nobody they wait, unseen, until it is)
+                    q('UPDATE ' . t('cal_comments') . ' SET calendar_id = ? WHERE calendar_id = ? AND anchor IN (SELECT eid FROM ' . t('cal_events') . ' WHERE calendar_id = ? AND uid = ?)', [$cal['id'], $row['calendar_id'], $cal['id'], $row['uid']]);
                 }
                 // the times of the series changed: its changed occurrences no longer match the series
                 if ($row['rrule'] !== '' && ($row['starts_at'] !== $e['starts_at'] || $row['rrule'] !== $e['rrule'])) q('DELETE FROM ' . t('cal_events') . ' WHERE calendar_id = ? AND uid = ? AND recur_id IS NOT NULL', [$cal['id'], $row['uid']]);
@@ -889,6 +915,8 @@ switch ($r) {
             }
         }
         db()->commit();
+        // the comments of the changed occurrences that went (the times of the series changed)
+        foreach (array_unique([(int)$cal['id'], (int)($row['calendar_id'] ?? $cal['id'])]) as $x) cal_comments_prune($x);
         foreach ($after as [$c, $uid, $w, $was]) set_guests($c, $uid, $w, $was);
         $x = q('SELECT * FROM ' . t('cal_events') . ' WHERE eid = ?', [$eid])->fetch();
         $xc = calendar_access($u, q('SELECT cid FROM ' . t('cal_calendars') . ' WHERE id = ?', [$x['calendar_id']])->fetchColumn());
@@ -931,9 +959,67 @@ switch ($r) {
             }
         }
         db()->commit();
+        cal_comments_prune((int)$row['calendar_id']); // the comments of the rows that went go with them
         if (series_rows((int)$row['calendar_id'], $row['uid'])) set_guests($rc, $row['uid'], null, $before);
         else cancel_guests($rc, $row['uid'], $before);
         send_json(['ok' => true]);
+
+    // ================================================================ comments on the events (lib/people.php)
+    // On an event of a calendar shared with somebody: everybody who sees the calendar reads them; the owner, Write, Add
+    // only and Comment add them and answer; their writer edits them; the writer of a thread and Write resolve it; the
+    // writer and the owner delete them. {id: the calendar, a: the event (its id)}
+
+    case 'comment.list':
+        $u = reader();
+        [$c, $role, $ev] = comment_target($u, $_GET['id'] ?? '', $_GET['a'] ?? '', 'viewer');
+        send_json(['ok' => true, 'comments' => cal_comments((int)$c['id'], $ev['eid']), 'stamp' => cal_comments_stamps([(int)$c['id']])[(int)$c['id']] ?? '']);
+
+    case 'comment.add':
+        $u = writer();
+        $b = body();
+        $parent = null;
+        $starter = 0;
+        $a = $b['a'] ?? '';
+        if (!empty($b['parent'])) {
+            // a reply: on the event of its thread
+            $th = q('SELECT m.id, m.user_id, m.anchor FROM ' . t('cal_comments') . ' m JOIN ' . t('cal_calendars') . ' c ON c.id = m.calendar_id WHERE m.id = ? AND c.cid = ? AND m.parent_id IS NULL', [(int)$b['parent'], valid_code($b['id'] ?? '')])->fetch();
+            if (!$th) fail('comment_not_found', 404);
+            [$parent, $starter, $a] = [(int)$th['id'], (int)$th['user_id'], (string)$th['anchor']];
+        }
+        [$c, $role, $ev] = comment_target($u, $b['id'] ?? '', $a, 'commenter');
+        if (too_many_attempts('comment', 60, 10)) fail('rate_limited', 429);
+        $text = cal_comment_text($b);
+        if ($text === '') fail('text_required', 422);
+        if ((int)q('SELECT COUNT(*) FROM ' . t('cal_comments') . ' WHERE calendar_id = ? AND anchor = ?', [$c['id'], $ev['eid']])->fetchColumn() >= MAX_COMMENTS) fail('too_many_comments', 422);
+        record_attempt('comment');
+        q('INSERT INTO ' . t('cal_comments') . ' (calendar_id, parent_id, user_id, anchor, body, created_at) VALUES (?,?,?,?,?,?)', [$c['id'], $parent, $u['id'], $ev['eid'], $text, now_utc()]);
+        $cid = (int)db()->lastInsertId();
+        cal_comment_mail($c, $u, $ev, $text, $starter);
+        send_json(['ok' => true, 'id' => $cid, 'comments' => cal_comments((int)$c['id'], $ev['eid']), 'stamp' => cal_comments_stamps([(int)$c['id']])[(int)$c['id']] ?? '']);
+
+    case 'comment.edit':
+    case 'comment.delete':
+    case 'comment.resolve':
+        $u = writer();
+        $b = body();
+        $m = q('SELECT m.* FROM ' . t('cal_comments') . ' m JOIN ' . t('cal_calendars') . ' c ON c.id = m.calendar_id WHERE m.id = ? AND c.cid = ?', [(int)($b['cid'] ?? 0), valid_code($b['id'] ?? '')])->fetch();
+        if (!$m) fail('comment_not_found', 404);
+        [$c, $role, $ev] = comment_target($u, $b['id'] ?? '', $m['anchor'], 'commenter');
+        $own = (int)$m['user_id'] === (int)$u['id'];
+        if ($r === 'comment.edit') {
+            if (!$own) fail('forbidden', 403);
+            $text = cal_comment_text($b);
+            if ($text === '') fail('text_required', 422);
+            q('UPDATE ' . t('cal_comments') . ' SET body = ?, edited_at = ? WHERE id = ?', [$text, now_utc(), $m['id']]);
+        } elseif ($r === 'comment.delete') {
+            if (!$own && $role !== 'owner') fail('forbidden', 403);
+            q('DELETE FROM ' . t('cal_comments') . ' WHERE id = ?', [$m['id']]);
+        } else {
+            if ($m['parent_id'] !== null) fail('bad_request', 422);
+            if (!$own && CM_RANK[$role] < CM_RANK['editor']) fail('forbidden', 403);
+            q('UPDATE ' . t('cal_comments') . ' SET resolved_at = ? WHERE id = ?', [empty($b['on']) ? null : now_utc(), $m['id']]);
+        }
+        send_json(['ok' => true, 'comments' => cal_comments((int)$c['id'], $ev['eid']), 'stamp' => cal_comments_stamps([(int)$c['id']])[(int)$c['id']] ?? '']);
 
     // ================================================================ calendars shared with other people
 
@@ -1015,12 +1101,12 @@ switch ($r) {
         $until = clean_until($b['until'] ?? '');
         if (isset($b['plan'])) {
             $p = share_plan_get(t('cal_share_plans'), (string)$c['id'], (int)$b['plan']);
-            if ($p && $p['role'] !== 'view') share_plan_role(t('cal_share_plans'), (string)$c['id'], (int)$p['id'], $p['role'], $until ? ['until' => $until] : []);
-        } else q('UPDATE ' . t('cal_shares') . " SET write_until = ? WHERE id = ? AND calendar_id = ? AND role <> 'view'", [$until, (int)($b['share'] ?? 0), $c['id']]);
+            if ($p && cal_writes($p['role'])) share_plan_role(t('cal_share_plans'), (string)$c['id'], (int)$p['id'], $p['role'], $until ? ['until' => $until] : []);
+        } else q('UPDATE ' . t('cal_shares') . " SET write_until = ? WHERE id = ? AND calendar_id = ? AND role IN ('add', 'edit')", [$until, (int)($b['share'] ?? 0), $c['id']]);
         send_json(share_state($c));
 
     case 'cal.share.add':
-        // A calendar of one's own shared with a person by email (view or edit): they get an email with the link to accept
+        // A calendar of one's own shared with a person by email (view, comment, add or edit): they get an email with the link to accept
         // it (notify: false = no email, the invitation waits in their SavCalendar). The same address again: its right
         // changes (no new email, unless resend). On a schedule: from a time (starts: the invitation and its email come
         // then) and/or until a time (ends: then the share goes)
@@ -1033,7 +1119,7 @@ switch ($r) {
         if ($email === strtolower((string)$u['email'])) fail('own_email', 422);
         not_suspended($c);
         $role = in_array($b['role'] ?? '', CAL_ROLES, true) ? $b['role'] : 'view';
-        $until = $role === 'view' ? null : clean_until($b['until'] ?? '');
+        $until = cal_writes($role) ? clean_until($b['until'] ?? '') : null;
         $notify = !array_key_exists('notify', $b) || !empty($b['notify']);
         [$starts, $ends] = share_window($b);
         $have = q('SELECT * FROM ' . t('cal_shares') . ' WHERE calendar_id = ? AND email = ?', [$c['id'], $email])->fetch();

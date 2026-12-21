@@ -3,7 +3,7 @@ title: Condividere un gruppo con un link
 summary: Attivare il link del gruppo, scegliere se chi lo ha può scrivere o solo guardare, mandarlo, crearne uno nuovo e disattivarlo.
 category: share
 order: 10
-keywords: condividere, link, invitare, gruppo, senza account, sola lettura, scrittura, nuovo link, disattivare
+keywords: condividere, link, invitare, gruppo, senza account, sola lettura, scrittura, commenti, nuovo link, disattivare
 ---
 
 Chi ha il link apre il gruppo **senza account**. Con un account può anche tenerlo tra i suoi.
@@ -24,8 +24,8 @@ In **Chi ha il link** scegli:
 
 | Permesso | Cosa può fare |
 |---|---|
-| **Scrittura** | Aggiunge, modifica ed elimina spese, aggiunge persone |
-| **Sola lettura** | Vede spese e saldi, non cambia niente |
+| **Scrittura** | Aggiunge, modifica ed elimina spese, aggiunge persone, scrive [commenti](help:savsplits/comments) (dopo aver detto chi è) |
+| **Sola lettura** | Vede spese, saldi e commenti, non cambia niente |
 
 ## Un link nuovo
 
@@ -42,4 +42,4 @@ Il link lo gestisce chi può modificare il gruppo con il suo account. Chi ha ape
 Ogni cambio del link resta nella [cronologia](help:savsplits/history).
 
 > [!note]
-> Un gruppo personale non ha link. Chiunque abbia il link vede le spese, i saldi, le foto e come pagare le persone: mandalo solo a chi fa parte del gruppo.
+> Un gruppo personale non ha link. Chiunque abbia il link vede le spese, i saldi, le foto, i commenti e come pagare le persone: mandalo solo a chi fa parte del gruppo.

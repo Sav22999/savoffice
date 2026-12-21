@@ -37,6 +37,8 @@ export function settingsScreen(root, want = '') {
   const diagrams = () => section(t('g_diagrams'), t('g_diagrams_t'),
     row(t('def_bg'), null, colorPop(t('def_bg'), p.bg || '#ffffff', (v) => { if (v) save({ bg: v }); }, { list: BACKS, placement: 'bottom-end' })),
     sw('grid', t('def_grid'), t('def_grid_t')), sw('snap', t('def_snap'), t('def_snap_t')), sw('keepTool', t('keep_tool'), t('keep_tool_t'), false), sw('mailShare', t('mail_share'), t('mail_share_t')),
+    // the email about a new comment (comment.add in api/index.php)
+    sw('mailComments', t('mail_cm'), t('mail_cm_t')),
     row(t('wheel_zoom'), t('wheel_zoom_t'), select(null, [['scroll', t('w_scroll')], ['zoom', t('w_zoom')]], p.wheel || 'scroll', (v) => save({ wheel: v }), { ...md, 'aria-label': t('wheel_zoom') })));
 
   // ---------------------------------------------------------------- look and language

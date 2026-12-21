@@ -25,6 +25,7 @@ Come inizia una nuova lavagna e come si comportano gli strumenti:
 - **Pressione della penna**: un pennino sensibile alla pressione rende il tratto più spesso o più sottile.
 - **Arrotondamento**: quanto vengono ammorbiditi i tratti a mano libera.
 - **Rotellina del mouse**: **Sposta la lavagna** oppure **Ingrandisce** (con [[key:Mod]] ingrandisce sempre).
+- **Avvisami via email dei nuovi commenti**: un’email per ogni nuovo commento sulle tue lavagne e nelle discussioni che hai iniziato ([Commenti](help:savwhiteboard/comments)).
 
 ## Aspetto
 

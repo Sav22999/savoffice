@@ -38,6 +38,8 @@ export function settingsScreen(root, want = '') {
     row(t('timezone'), t('timezone_forms_t'), select(null, ZONES.map((z) => [z, z.replace(/_/g, ' ')]), p.tz || LOCAL_TZ, (v) => save({ tz: v }), { ...md, searchable: true, 'aria-label': t('timezone') })),
     sw('notifyNew', t('notify_default'), S.config.mailReady === false ? t('mail_off') : t('notify_default_t', { e: u.email }), false),
     sw('calNew', t('cal_default'), t('cal_default_t')),
+    // the email about a new comment on a form (comment.add in api/index.php, form_comment_mail in lib/collab.php)
+    sw('mailComments', t('mail_cm'), S.config.mailReady === false ? t('mail_off') : t('mail_cm_t')),
     row(t('sort_forms'), null, select(null, [['updated', t('sort_updated')], ['created', t('sort_created')], ['title', t('sort_title')], ['answers', t('sort_answers')]], p.sort || 'updated', (v) => save({ sort: v }), { ...md, 'aria-label': t('sort_forms') })));
 
   const office = () => section(t('with_office'), t('with_office_t'),

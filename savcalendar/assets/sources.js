@@ -66,7 +66,7 @@ export function sidebar(screen) {
         { head: t('download_copy') }, ['download', t('save_savcal'), () => saveSavcal(c.id)], ['download', t('save_ics'), () => saveIcs(c.id, c.name)], '-', ['trash', t('unsubscribe'), () => deleteCalendar(c, screen), { danger: true }]];
     const more = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', size: 'sm', square: true }), items, { placement: 'bottom-end' });
     const note = c.kind === 'sub' ? (c.error ? h('small.err', icon('circle-alert'), ' ', t('err_' + c.error)) : h('small.muted', c.refreshed ? t('updated_w', { w: when(c.refreshed) }) : ''))
-      : c.kind === 'shared' ? h('small.muted', t(c.role === 'edit' ? 'shared_by_edit' : c.role === 'add' ? 'shared_by_add' : 'shared_by_view', { who: c.owner }))
+      : c.kind === 'shared' ? h('small.muted', t(c.role === 'edit' ? 'shared_by_edit' : c.role === 'add' ? 'shared_by_add' : c.role === 'comment' ? 'shared_by_comment' : 'shared_by_view', { who: c.owner }))
       : c.suspended ? h('small.err', { title: c.suspended.note || '' }, icon('ban'), ' ', t('suspended_cal'))
       : c.shares || c.feed || c.link ? h('small.muted', c.shares ? [icon('users'), ' ', t(c.shares === 1 ? 'shared_1' : 'shared_n', { n: c.shares })] : null, c.shares && (c.feed || c.link) ? ' · ' : null,
         c.link ? [icon('globe'), ' ', t('shared_link')] : null, c.link && c.feed ? ' · ' : null, c.feed ? [icon('rss'), ' ', t('shared_feed')] : null) : null;

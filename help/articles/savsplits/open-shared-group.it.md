@@ -18,7 +18,7 @@ Qualcuno ti ha mandato il link di un gruppo di SavSplits? Aprilo: vedi spese e s
 
 Così spese e saldi parlano di te (**hai prestato**, **devi**). La scelta resta in questo browser; la cambi con **Cambia** nel riquadro in alto.
 
-Il riquadro dice anche cosa puoi fare: **Puoi vedere spese e saldi.** oppure **Puoi anche aggiungere spese.**
+Il riquadro dice anche cosa puoi fare: **Puoi vedere spese e saldi.** oppure **Puoi anche aggiungere spese.** Se puoi aggiungere spese puoi anche scrivere [commenti](help:savsplits/comments), con il nome che hai scelto (uno di una persona senza account: chi ha un account accede per commentare).
 
 ## Con un account
 

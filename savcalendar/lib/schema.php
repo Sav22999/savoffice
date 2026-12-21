@@ -18,12 +18,14 @@
  *                email, with or without an account: their answer (status) and the key of the page where they give it
  *                (token, invite/<token>). The organizer is the owner of the calendar; cal_events.sequence counts the
  *                changes the guests were told about (SEQUENCE of RFC 5545, so their calendars replace the old version)
- * cal_shares     a calendar of one's own shared with a person by email: view (read-only), add (new events only, and the
- *                ones the person made) or edit; write_until: after it, add and edit read only. The invitation is
+ * cal_shares     a calendar of one's own shared with a person by email: view (read-only), comment (read-only, and the
+ *                comments), add (new events only, and the ones the person made) or edit; write_until: after it, add and edit read only. The invitation is
  *                accepted with an account (user_id, accepted_at); until then, and for people without an account, the key
  *                (token) is also a private read-only link (feed/<token>.ics). visible and color: the ones the person chose
  * cal_invites    single-use links of a calendar (only their hash): whoever opens one first, signed in, gets the permission
  * cal_here       who has a calendar open now (the app asks every few seconds): the faces next to it, quicker updates
+ * cal_comments   comments on an event of a shared calendar (anchor: the eid of the event row, a series with all its
+ *                occurrences), with their replies (parent_id); the owner and who has Comment, Add only or Write write them
  * The link of a calendar (cal_calendars.link_role, link_token): anyone with it sees it read-only on a page (and as a
  * feed); signed in, they can keep it among their calendars with the permission of the link (view, add, edit).
  * cal_events.version / cal_calendars.version: +1 at every change; a change sent for an older version is refused.
@@ -133,7 +135,7 @@ function cal_schema_statements(string $p): array
             `calendar_id` INT UNSIGNED NOT NULL,
             `email` VARCHAR(190) NOT NULL,
             `user_id` INT UNSIGNED NULL,
-            `role` ENUM('view','edit') NOT NULL DEFAULT 'view',
+            `role` ENUM('view','comment','add','edit') NOT NULL DEFAULT 'view',
             `token` CHAR(32) CHARACTER SET ascii NOT NULL,
             `color` CHAR(7) CHARACTER SET ascii NOT NULL DEFAULT '',
             `visible` TINYINT(1) NOT NULL DEFAULT 1,
@@ -170,7 +172,7 @@ function install_cal_schema(PDO $pdo, string $prefix): void
         `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         `calendar_id` INT UNSIGNED NOT NULL,
         `token_hash` CHAR(64) CHARACTER SET ascii NOT NULL,
-        `role` ENUM('view','add','edit') NOT NULL DEFAULT 'view',
+        `role` ENUM('view','comment','add','edit') NOT NULL DEFAULT 'view',
         `label` VARCHAR(60) NULL,
         `created_at` DATETIME NOT NULL,
         `expires_at` DATETIME NOT NULL,
@@ -188,6 +190,23 @@ function install_cal_schema(PDO $pdo, string $prefix): void
         `seen_at` DATETIME NOT NULL,
         PRIMARY KEY (`calendar_id`, `user_id`, `client`),
         KEY `ix_seen` (`seen_at`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    // version 7 (comments): Comment for the people and the single-use links, and the comments on the events
+    foreach (['cal_shares', 'cal_invites'] as $tb) $pdo->exec("ALTER TABLE `{$prefix}$tb` MODIFY `role` ENUM('view','comment','add','edit') NOT NULL DEFAULT 'view'");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}cal_comments` (
+        `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `calendar_id` INT UNSIGNED NOT NULL,
+        `parent_id` INT UNSIGNED NULL,
+        `user_id` INT UNSIGNED NOT NULL,
+        `anchor` VARCHAR(24) NOT NULL DEFAULT '',
+        `body` VARCHAR(2000) NOT NULL,
+        `resolved_at` DATETIME NULL,
+        `edited_at` DATETIME NULL,
+        `created_at` DATETIME NOT NULL,
+        KEY `ix_calcm` (`calendar_id`, `anchor`),
+        CONSTRAINT `fk_{$prefix}calcm_cal` FOREIGN KEY (`calendar_id`) REFERENCES `{$prefix}cal_calendars` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$prefix}calcm_parent` FOREIGN KEY (`parent_id`) REFERENCES `{$prefix}cal_comments` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$prefix}calcm_user` FOREIGN KEY (`user_id`) REFERENCES `{$prefix}users` (`id`) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('cal_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)CAL_SCHEMA_VERSION]);
 }

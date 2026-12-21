@@ -727,6 +727,93 @@ function split_bytes(int $uid): int
     $n = (int)$st->fetchColumn();
     $n += (int)q('SELECT COALESCE(SUM(LENGTH(name) + COALESCE(LENGTH(notes), 0) + COALESCE(LENGTH(tables), 0) + 300), 0) FROM ' . t('split_groups') . ' WHERE owner_id = ?', [$uid])->fetchColumn();
     $n += (int)q('SELECT COALESCE(SUM(p.bytes), 0) FROM ' . t('split_photos') . ' p JOIN ' . t('split_groups') . ' g ON g.id = p.group_id WHERE g.owner_id = ?', [$uid])->fetchColumn();
+    $n += (int)q('SELECT COALESCE(SUM(LENGTH(c.body) + 80), 0) FROM ' . t('split_comments') . ' c JOIN ' . t('split_groups') . ' g ON g.id = c.group_id WHERE g.owner_id = ?', [$uid])->fetchColumn();
     $n += (int)q('SELECT COALESCE(SUM(COALESCE(LENGTH(caps), 0) + COALESCE(LENGTH(rules), 0) + COALESCE(LENGTH(csv), 0)), 0) FROM ' . t('split_budget') . ' WHERE user_id = ?', [$uid])->fetchColumn();
     return $n;
+}
+
+// ------------------------------------------------------------------ comments (as in SavPresentations)
+
+/**
+ * Who writes or reads the comments, as a person of the group: an account of the group (the owner, or the account of one
+ * of its people) as itself; whoever opened the link (with or without an account) as the person they said they are (as),
+ * one without an account (the people with one sign in to write as themselves). ['uid', 'mid' (split_members.id), 'name'];
+ * null when they have not said who they are. $need: that refusal is the answer (who_required / who_account).
+ */
+function cm_author(array $a, array $src, bool $need = false): ?array
+{
+    if ($a['user'] && $a['via'] === 'account') {
+        $m = $a['member'];
+        return ['uid' => (int)$a['user']['id'], 'mid' => $m ? (int)$m['id'] : null, 'name' => $m ? (string)$m['name'] : (string)$a['user']['name']];
+    }
+    $mid = valid_code($src['as'] ?? '');
+    $m = $mid ? q('SELECT id, name, user_id, active FROM ' . t('split_members') . ' WHERE group_id = ? AND mid = ?', [$a['group']['id'], $mid])->fetch() : null;
+    if (!$m || !$m['active']) {
+        if ($need) fail('who_required', 409);
+        return null;
+    }
+    if ($m['user_id'] !== null) {
+        if ($need) fail('who_account', 409);
+        return null;
+    }
+    return ['uid' => null, 'mid' => (int)$m['id'], 'name' => (string)$m['name']];
+}
+
+/** Whether $w (cm_author) wrote the comment $c: the same account, or, written without one, the same person. */
+function cm_mine(array $c, ?array $w): bool
+{
+    if (!$w) return false;
+    if ($c['user_id'] !== null) return $w['uid'] !== null && (int)$c['user_id'] === $w['uid'];
+    return $c['member_id'] !== null && $w['mid'] !== null && (int)$c['member_id'] === $w['mid'];
+}
+
+/** The comments of a group, oldest first, for the app ($w: who asks, for «mine»; the accounts are never sent). */
+function split_comments(int $gid, ?array $w): array
+{
+    $rows = q('SELECT c.*, m.name AS mname, m.mid FROM ' . t('split_comments') . ' c LEFT JOIN ' . t('split_members') . ' m ON m.id = c.member_id WHERE c.group_id = ? ORDER BY c.id LIMIT 2000', [$gid])->fetchAll();
+    return array_map(fn($c) => ['id' => (int)$c['id'], 'parent' => $c['parent_id'] ? (int)$c['parent_id'] : null, 'name' => (string)($c['mname'] ?? $c['name']), 'member' => $c['mid'],
+        'mine' => cm_mine($c, $w), 'a' => $c['anchor'], 'body' => $c['body'], 'resolved' => $c['resolved_at'] !== null, 'edited' => $c['edited_at'] !== null, 'at' => iso($c['created_at'])], $rows);
+}
+
+/** A mark that changes with every new, changed, resolved or deleted comment: the polling reads the comments again. */
+function split_comments_stamp(int $gid): string
+{
+    $r = q('SELECT COUNT(*), COALESCE(MAX(id), 0), COUNT(resolved_at), COALESCE(SUM(CRC32(body)), 0), COUNT(edited_at) FROM ' . t('split_comments') . ' WHERE group_id = ?', [$gid])->fetch(PDO::FETCH_NUM);
+    return implode('.', $r);
+}
+
+/** The text of a comment: up to 2000 characters, its lines kept. */
+function split_comment_text(array $src): string
+{
+    $v = is_string($src['body'] ?? null) ? str_replace(["\r\n", "\r"], "\n", $src['body']) : '';
+    $v = trim(preg_replace('/[\x00-\x09\x0B-\x1F\x7F]/u', '', $v) ?? '');
+    return mb_substr(preg_replace("/\n{3,}/", "\n\n", $v), 0, 2000);
+}
+
+/**
+ * A new comment: an email to the owner of the group and, for a reply, to who started the thread when they have an
+ * account (never to the writer; not to whoever turned it off in Settings, mailComments, or no longer reaches the group).
+ */
+function split_comment_mail(array $g, array $w, string $text, ?array $root, string $anchor): void
+{
+    $to = [(int)$g['owner_id']];
+    if ($root) {
+        $uid = $root['user_id'] !== null ? (int)$root['user_id'] : (int)($root['member_id'] ? q('SELECT user_id FROM ' . t('split_members') . ' WHERE id = ?', [$root['member_id']])->fetchColumn() : 0);
+        if ($uid) $to[] = $uid;
+    }
+    $what = $anchor !== '' ? q('SELECT kind, title FROM ' . t('split_expenses') . ' WHERE group_id = ? AND eid = ?', [$g['id'], $anchor])->fetch() : null;
+    foreach (array_unique($to) as $uid) {
+        if ($uid === $w['uid']) continue;
+        $row = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$uid])->fetch();
+        if (!$row || $row['status'] !== 'active' || empty($row['email_verified_at'])) continue;
+        // who can no longer open the group is not told what is said in it
+        if ($uid !== (int)$g['owner_id'] && !q('SELECT 1 FROM ' . t('split_members') . ' WHERE group_id = ? AND user_id = ?', [$g['id'], $uid])->fetchColumn()) continue;
+        $prefs = jdec((string)q('SELECT prefs FROM ' . t('split_profiles') . ' WHERE user_id = ?', [$uid])->fetchColumn());
+        if (($prefs['mailComments'] ?? true) === false) continue;
+        $lang = (string)($row['ui_lang'] ?: 'en');
+        $T = mail_t($lang);
+        $v = ['by' => $w['name'], 'title' => $g['name'], 'what' => $what ? ($what['title'] !== '' ? $what['title'] : $T['sp_cm_kind'][$what['kind']] ?? '') : ''];
+        send_notice((string)$row['email'], (string)$row['name'], $lang, fill($T['sp_cm_subject'], $v), $T['sp_cm_title'],
+            [fill($T['hello'], ['name' => $row['name']]), fill($T[$what ? 'sp_cm_body_e' : 'sp_cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/g/' . $g['gid'] . '/comments', $T['sp_cm_button']);
+    }
 }

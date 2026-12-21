@@ -1,7 +1,14 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.1';
+export const VERSION = '1.4.0';
 
 export const CHANGES = [
+  {
+    v: '1.4.0', date: '2026-12-21', items: [
+      ['Comments for the people who work on a form: on a question or on the whole form, with replies, in a panel on the right; resolve, edit and delete them. The questions show how many are open, and new ones arrive by themselves. Who answers the form never sees them', 'Commenti per chi lavora a un modulo: su una domanda o su tutto il modulo, con le risposte, in un pannello a destra; si risolvono, si modificano e si eliminano. Le domande mostrano quanti sono aperti, e i nuovi arrivano da soli. Chi compila il modulo non li vede mai'],
+      ['Share › People has the Comment permission too (also for single-use links and the link for collaborators): look at the form and its answers and comment on them, without changing anything', 'Condividi › Persone ha anche il permesso Commento (anche per i link usa e getta e il link per i collaboratori): guardare il modulo e le sue risposte e commentarli, senza modificare nulla'],
+      ['An email for each new comment to the owner and to who started the thread (it can be turned off in Settings)', 'Un’email per ogni nuovo commento al proprietario e a chi ha iniziato la discussione (si può disattivare nelle Impostazioni)'],
+    ],
+  },
   {
     v: '1.3.1', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

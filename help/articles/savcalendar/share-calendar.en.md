@@ -1,20 +1,21 @@
 ---
 title: Share a calendar
-summary: Share one of your calendars by email, to see it or also to change its events, and accept the calendars shared with you.
+summary: Share one of your calendars by email, to see it, to comment on it or also to change its events, and accept the calendars shared with you.
 category: share
 order: 10
-keywords: share, shared calendar, family calendar, team calendar, permissions, read only, write, accept, invitation
+keywords: share, shared calendar, family calendar, team calendar, permissions, read only, comment, write, accept, invitation
 ---
 
-You can share a calendar of your own with other people by email, so they see it next to theirs. Each person can
-**Read only** or also **Write** (change its events). For sharing in general see
+You can share a calendar of your own with other people by email, so they see it next to theirs. Each person can have
+**Read only**, **Comment** (see it and [comment on its events](help:savcalendar/comments)), **Add only** (add events and
+change only their own) or also **Write** (change its events). For sharing in general see
 [Sharing in SavOffice](help:savoffice/share-basics).
 
 ## Share one of your calendars
 
 1. In the side panel press [[more]] next to the calendar, then [[share]].
 2. Write the **Email address**.
-3. In **What they can do** choose **Read only** or **Write**.
+3. In **What they can do** choose **Read only**, **Comment**, **Add only** or **Write**.
 4. Press [[share]]: if you leave **Send them an email** ticked they get an email; without it, the invitation waits in their SavCalendar.
 
 ![Sharing a calendar](img:savcalendar/share-calendar "The window Share: the people and what each one can do")
@@ -41,7 +42,7 @@ owner.
 You get an email with a link. Open it, signed in, and choose **Add to my calendars** or **No, thanks**. The invitations
 still waiting also show under **Shared with me** in the side panel: press **See**.
 
-The calendar then shows under **Shared with me**, with who shared it (*Anna · can see* or *Anna · can change*). Its
+The calendar then shows under **Shared with me**, with who shared it (*Anna · can see*, *Anna · can comment* or *Anna · can change*). Its
 [[more]] menu has:
 
 - [[icon:palette|Colour of the calendar]]: the colour is yours to choose; the name belongs to the owner;
@@ -50,7 +51,7 @@ The calendar then shows under **Shared with me**, with who shared it (*Anna · c
 - [[icon:log-out|Remove from my calendars]]: it disappears from here; it stays the owner’s, who can share it with you
   again.
 
-Events of a calendar you can only see carry [[icon:lock]]. Shared calendars also sync with your phone and computer, named
+Events of a calendar you can only see (or see and comment on) carry [[icon:lock]]. Shared calendars also sync with your phone and computer, named
 *Name (Owner)* ([Sync with your phone and computer](help:savcalendar/caldav-sync)).
 
 > [!note]

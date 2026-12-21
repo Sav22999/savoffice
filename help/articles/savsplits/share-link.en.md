@@ -3,7 +3,7 @@ title: Share a group with a link
 summary: Switch on the link of the group, choose whether whoever has it can write or only look, send it, make a new one and switch it off.
 category: share
 order: 10
-keywords: share, link, invite, group, without an account, read only, write, new link, switch off
+keywords: share, link, invite, group, without an account, read only, write, comments, new link, switch off
 ---
 
 Whoever has the link opens the group **without an account**. With an account they can also keep it among theirs.
@@ -24,8 +24,8 @@ In **Whoever has the link** choose:
 
 | Permission | What they can do |
 |---|---|
-| **Write** | Adds, changes and deletes expenses, adds people |
-| **Read only** | Sees expenses and balances, changes nothing |
+| **Write** | Adds, changes and deletes expenses, adds people, writes [comments](help:savsplits/comments) (after saying who they are) |
+| **Read only** | Sees expenses, balances and comments, changes nothing |
 
 ## A new link
 
@@ -42,4 +42,4 @@ The link is managed by whoever can change the group with their account. Whoever 
 Every change of the link stays in the [history](help:savsplits/history).
 
 > [!note]
-> A personal group has no link. Anyone with the link sees the expenses, balances, photos and how to pay people: send it only to those who are part of the group.
+> A personal group has no link. Anyone with the link sees the expenses, balances, photos, comments and how to pay people: send it only to those who are part of the group.

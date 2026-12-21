@@ -3,8 +3,8 @@
  * SavForms — working together on a form, as in SavDocuments.
  *
  * Who can open a form (form_role): its owner; the people it is shared with (form_shares: viewer sees the questions,
- * the settings and the answers; editor also changes them and deletes answers; writing can end at a time, then they
- * only read); whoever opened the link for collaborators while it is on (link_role, link_key). The link to answer
+ * the settings and the answers; commenter also comments on them; editor also changes them and deletes answers; writing
+ * can end at a time, then they only read); whoever opened the link for collaborators while it is on (link_role, link_key). The link to answer
  * (#/f/<form>) is another thing: it never opens the editor. A form in the trash or suspended by the administrators
  * opens only for its owner.
  *
@@ -22,7 +22,8 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
 
-const FORM_ROLES = ['viewer', 'editor', 'owner'];
+// commenter: reads and comments (as in SavDocuments and SavPresentations), without changing the form or its answers
+const FORM_ROLES = ['viewer', 'commenter', 'editor', 'owner'];
 const META_KEYS = ['title', 'descr', 'theme', 'settings', 'accepting', 'opens', 'closes', 'tz', 'inCalendar'];
 
 function form_role_rank(string $r): int
@@ -48,7 +49,7 @@ function clean_until($v): ?string
 
 function share_role($v): string
 {
-    if (!in_array($v, ['viewer', 'editor'], true)) fail('bad_request', 422);
+    if (!in_array($v, ['viewer', 'commenter', 'editor'], true)) fail('bad_request', 422);
     return $v;
 }
 
@@ -57,7 +58,7 @@ function form_suspended(array $f): bool
     return function_exists('mod_is_suspended') && mod_is_suspended('form', (int)$f['id']);
 }
 
-/** The role of a person on a form (owner, editor, viewer), or null when they cannot open it. */
+/** The role of a person on a form (owner, editor, commenter, viewer), or null when they cannot open it. */
 function form_role(array $f, ?array $u): ?string
 {
     if (!$u || $u['status'] !== 'active' || empty($u['email_verified_at'])) return null;
@@ -434,4 +435,50 @@ function visit(int $formId, int $uid, array $set): void
     $cols = array_keys($set);
     q('INSERT INTO ' . t('form_visits') . ' (user_id, form_id, ' . implode(', ', $cols) . ') VALUES (?,?' . str_repeat(',?', count($cols)) . ') ON DUPLICATE KEY UPDATE ' . implode(', ', array_map(fn($c) => "$c = VALUES($c)", $cols)),
         array_merge([$uid, $formId], array_values($set)));
+}
+
+// ------------------------------------------------------------------ comments (as in SavPresentations)
+// for the people who work on a form, never for who answers it: the routes of the answers (pub.*) do not read them
+
+/** The comments of a form, oldest first, for the panel of the editor. */
+function form_comments(array $f): array
+{
+    $st = q('SELECT c.*, u.name FROM ' . t('form_comments') . ' c JOIN ' . t('users') . ' u ON u.id = c.user_id WHERE c.form_id = ? ORDER BY c.id LIMIT 2000', [$f['id']]);
+    return array_map(fn($c) => ['id' => (int)$c['id'], 'parent' => $c['parent_id'] ? (int)$c['parent_id'] : null, 'user' => (int)$c['user_id'], 'name' => $c['name'],
+        'hue' => ((int)$c['user_id'] * 137) % 360, 'a' => $c['anchor'], 'body' => $c['body'], 'resolved' => $c['resolved_at'] !== null, 'edited' => $c['edited_at'] !== null, 'at' => iso($c['created_at'])], $st->fetchAll());
+}
+
+/** A mark that changes with every new, changed, resolved or deleted comment: forms.sync gives it, the editor reads them again. */
+function form_comments_stamp(array $f): string
+{
+    $r = q('SELECT COUNT(*), COALESCE(MAX(id), 0), COUNT(resolved_at), COALESCE(SUM(CRC32(body)), 0), COUNT(edited_at) FROM ' . t('form_comments') . ' WHERE form_id = ?', [$f['id']])->fetch(PDO::FETCH_NUM);
+    return implode('.', $r);
+}
+
+/** The text of a comment: up to 2000 characters, its lines kept. */
+function form_comment_text(array $src): string
+{
+    $v = is_string($src['body'] ?? null) ? str_replace(["\r\n", "\r"], "\n", $src['body']) : '';
+    $v = trim(preg_replace('/[\x00-\x09\x0B-\x1F\x7F]/u', '', $v) ?? '');
+    return mb_substr(preg_replace("/\n{3,}/", "\n\n", $v), 0, 2000);
+}
+
+/** A new comment: an email to the owner and, for a reply, to who started the thread (never to its writer; unless they turned it off). */
+function form_comment_mail(array $f, array $by, string $text, int $starter): void
+{
+    foreach (array_unique([(int)$f['user_id'], $starter]) as $to) {
+        if (!$to || $to === (int)$by['id']) continue;
+        $row = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$to])->fetch();
+        if (!$row || $row['status'] !== 'active' || empty($row['email_verified_at'])) continue;
+        $p = json_decode((string)q('SELECT prefs FROM ' . t('form_profiles') . ' WHERE user_id = ?', [$to])->fetchColumn(), true);
+        if (is_array($p) && ($p['mailComments'] ?? true) === false) continue;
+        // who can no longer open the form is not told what is said in it
+        if (form_role($f, $row) === null) continue;
+        require_once __DIR__ . '/mail.php';
+        $lang = ($row['ui_lang'] ?? '') === 'it' ? 'it' : 'en';
+        $T = mail_t($lang);
+        $v = ['by' => $by['name'], 'title' => (string)$f['title'] !== '' ? (string)$f['title'] : $T['no_title']];
+        send_notice((string)$row['email'], (string)$row['name'], $lang, fill($T['cm_subject'], $v), $T['cm_title'],
+            [fill($T['hello'], ['name' => $row['name']]), fill($T['cm_body'], $v), mb_substr($text, 0, 500), $T['cm_off']], app_url() . '#/e/' . $f['fid'], $T['cm_button']);
+    }
 }

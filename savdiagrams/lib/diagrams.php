@@ -283,7 +283,8 @@ function apply_changes(array $items, array $put, array $del, ?array $order): arr
 
 // ------------------------------------------------------------------ sharing and working together (as SavDocuments)
 
-const DG_ROLES = ['viewer', 'editor', 'owner'];
+// commenter: looks and comments (as in SavDocuments and SavPresentations), without changing the diagram
+const DG_ROLES = ['viewer', 'commenter', 'editor', 'owner'];
 const DG_KEEP_OPS = 600; // operations kept for the people who have the diagram open; older ones reload it
 
 function dg_rank(?string $r): int
@@ -334,7 +335,7 @@ function dg_suspension(array $b): ?array
 }
 
 /**
- * The role of a person (null: not signed in) on a diagram: owner, editor or viewer; null when it cannot open it. A
+ * The role of a person (null: not signed in) on a diagram: owner, editor, commenter or viewer; null when it cannot open it. A
  * suspended diagram opens only for its owner (who reads why, and cannot change or share it).
  */
 function dg_role(array $b, ?array $u): ?string
@@ -551,5 +552,48 @@ function dg_has_report(int $id): bool
         return (bool)q('SELECT 1 FROM ' . mod_t('reports') . " WHERE content_kind = 'diagram' AND content_id = ? AND status = 'open' LIMIT 1", [$id])->fetchColumn();
     } catch (PDOException $e) {
         return false;
+    }
+}
+
+// ------------------------------------------------------------------ comments (as in SavPresentations)
+
+/** The comments of a diagram, oldest first, for the panel. a: the id of the item they are on ('' = the whole diagram). */
+function dg_comments(array $b): array
+{
+    $st = q('SELECT c.*, u.name FROM ' . t('dg_comments') . ' c JOIN ' . t('users') . ' u ON u.id = c.user_id WHERE c.diagram_id = ? ORDER BY c.id LIMIT 2000', [$b['id']]);
+    return array_map(fn($c) => ['id' => (int)$c['id'], 'parent' => $c['parent_id'] ? (int)$c['parent_id'] : null, 'user' => (int)$c['user_id'], 'name' => $c['name'],
+        'hue' => ((int)$c['user_id'] * 137) % 360, 'a' => $c['anchor'], 'body' => $c['body'], 'resolved' => $c['resolved_at'] !== null, 'edited' => $c['edited_at'] !== null, 'at' => iso($c['created_at'])], $st->fetchAll());
+}
+
+/** A mark that changes with every new, changed, resolved or deleted comment: the polling (dg.sync) reads the comments again. */
+function dg_comments_stamp(array $b): string
+{
+    $r = q('SELECT COUNT(*), COALESCE(MAX(id), 0), COUNT(resolved_at), COALESCE(SUM(CRC32(body)), 0), COUNT(edited_at) FROM ' . t('dg_comments') . ' WHERE diagram_id = ?', [$b['id']])->fetch(PDO::FETCH_NUM);
+    return implode('.', $r);
+}
+
+/** The text of a comment: up to 2000 characters, its lines kept. */
+function dg_comment_text(array $src): string
+{
+    $v = is_string($src['body'] ?? null) ? str_replace(["\r\n", "\r"], "\n", $src['body']) : '';
+    $v = trim(preg_replace('/[\x00-\x09\x0B-\x1F\x7F]/u', '', $v) ?? '');
+    return mb_substr(preg_replace("/\n{3,}/", "\n\n", $v), 0, 2000);
+}
+
+/** A new comment: an email to the owner and, for a reply, to who started the thread (never to its writer; unless they turned it off). */
+function dg_comment_mail(array $b, array $by, string $text, int $starter): void
+{
+    foreach (array_unique([(int)$b['user_id'], $starter]) as $to) {
+        if (!$to || $to === (int)$by['id']) continue;
+        $row = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$to])->fetch();
+        if (!$row || $row['status'] !== 'active' || empty($row['email_verified_at'])) continue;
+        if ((dg_prefs_of($to)['mailComments'] ?? true) === false) continue;
+        // who can no longer open the diagram is not told what is said in it
+        if (dg_rank(dg_role($b, $row)) < dg_rank('viewer')) continue;
+        $lang = (string)($row['ui_lang'] ?: 'en');
+        $T = mail_t($lang);
+        $v = ['by' => $by['name'], 'title' => $b['title']];
+        send_notice($row['email'], (string)$row['name'], $lang, fill($T['dg_cm_subject'], $v), $T['dg_cm_title'],
+            [fill($T['hello'], ['name' => $row['name']]), fill($T['dg_cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/d/' . $b['did'], $T['dg_cm_button']);
     }
 }

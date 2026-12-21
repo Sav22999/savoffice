@@ -73,7 +73,9 @@ const MAIL_TEXT = [
         'resp_off' => 'You can switch these emails off in the settings of the form (Settings → Notifications).', 'no_title' => '(no title)',
         'share_subject' => '{by} shared the form “{title}” with you', 'share_title' => 'A form shared with you',
         'share_body' => '{by} shared the form “{title}” with you: you can {what}.', 'share_signup' => 'Sign in (or create a free account) with this email address to open it.',
-        'share_button' => 'Open the form', 'roles' => ['viewer' => 'see its questions and its answers', 'editor' => 'change its questions and settings and manage its answers'],
+        'share_button' => 'Open the form', 'roles' => ['viewer' => 'see its questions and its answers', 'commenter' => 'see its questions and its answers and comment on them', 'editor' => 'change its questions and settings and manage its answers'],
+        'cm_subject' => '{by} commented on “{title}”', 'cm_title' => 'A new comment', 'cm_body' => '{by} wrote a comment in the form “{title}”:',
+        'cm_button' => 'Open the comments', 'cm_off' => 'You can switch these emails off in the Settings of SavForms.',
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -84,7 +86,9 @@ const MAIL_TEXT = [
         'resp_off' => 'Puoi disattivare queste email nelle impostazioni del modulo (Impostazioni → Notifiche).', 'no_title' => '(senza titolo)',
         'share_subject' => '{by} ha condiviso con te il modulo «{title}»', 'share_title' => 'Un modulo condiviso con te',
         'share_body' => '{by} ha condiviso con te il modulo «{title}»: puoi {what}.', 'share_signup' => 'Accedi (o crea un account gratuito) con questo indirizzo email per aprirlo.',
-        'share_button' => 'Apri il modulo', 'roles' => ['viewer' => 'vederne le domande e le risposte', 'editor' => 'modificarne domande e impostazioni e gestirne le risposte'],
+        'share_button' => 'Apri il modulo', 'roles' => ['viewer' => 'vederne le domande e le risposte', 'commenter' => 'vederne le domande e le risposte e commentarle', 'editor' => 'modificarne domande e impostazioni e gestirne le risposte'],
+        'cm_subject' => '{by} ha commentato «{title}»', 'cm_title' => 'Un nuovo commento', 'cm_body' => '{by} ha scritto un commento nel modulo «{title}»:',
+        'cm_button' => 'Apri i commenti', 'cm_off' => 'Puoi disattivare queste email nelle Impostazioni di SavForms.',
     ],
 ];
 

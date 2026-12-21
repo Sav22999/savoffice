@@ -1,5 +1,5 @@
 /** SavCalendar — the app: start and addresses. No other module imports this one. */
-import { btn, empty, errText, fail, h, primary, put } from './ui.js';
+import { btn, empty, errText, fail, h, primary, put, toast } from './ui.js';
 import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
@@ -96,6 +96,18 @@ async function route() {
       const { joinLink } = await import('./link.js');
       await joinLink(b);
       return route();
+    }
+    if (a === 'event' && /^[a-z0-9]{10}$/.test(b)) {
+      // the link of an email about a new comment: the event on its day (the next time it happens), with its comments
+      const { calendarScreen, eventOcc } = await import('./calendar.js');
+      const r = await api('cal.event.get', undefined, { id: b }).catch(() => null);
+      if (n !== turn) return;
+      if (!r?.event) { history.replaceState(null, '', '#/'); toast(t('event_gone'), 'neutral'); return route(); }
+      const { day, o } = eventOcc(r.event);
+      history.replaceState(null, '', `#/day/${day}`);
+      const x = await calendarScreen(root, 'day', day, { open: o });
+      if (n === turn) leave = x; else x?.();
+      return;
     }
     if (a === 'review' && /^(calendar|event)$/.test(b) && /^\d+$/.test(c)) {
       // a master looks at what was reported (SavOffice Admin → SavCalendar → Reports): written in the log

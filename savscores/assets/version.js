@@ -1,7 +1,12 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.11.0';
+export const VERSION = '1.11.1';
 
 export const CHANGES = [
+  {
+    v: '1.11.1', date: '2026-12-21', items: [
+      ['Comments: a new comment from somebody else no longer takes away the box you are writing in, and a comment is edited in a window with all its text (up to 2000 characters)', 'Commenti: un nuovo commento di un’altra persona non toglie più il riquadro in cui stai scrivendo, e un commento si modifica in una finestra con tutto il suo testo (fino a 2000 caratteri)'],
+    ],
+  },
   {
     v: '1.11.0', date: '2026-12-21', items: [
       ['Comments: on a measure or on the whole score, with replies; resolve, edit and delete them. A yellow mark shows the measures with open comments, and new ones arrive by themselves', 'Commenti: su una battuta o su tutto lo spartito, con le risposte; si risolvono, si modificano e si eliminano. Un segno giallo indica le battute con commenti aperti, e i nuovi arrivano da soli'],

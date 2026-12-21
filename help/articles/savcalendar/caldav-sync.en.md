@@ -44,8 +44,8 @@ Then set up the device:
 ## What is synced
 
 - **Your own calendars**: both ways. Events, repetitions and their exceptions, guests.
-- **Calendars shared with you**: named *Name (Owner)*. Both ways with **Write** rights; with **Read only** the device
-  cannot change them.
+- **Calendars shared with you**: named *Name (Owner)*. Both ways with **Write** rights; with **Read only** or **Comment** the device
+  cannot change them (the [comments](help:savcalendar/comments) stay in the app).
 - **Not synced**: subscriptions and what comes from the other apps of SavOffice (SavSchedules, SavTasks…). They stay
   here; the private link of [[icon:refresh-cw|Sync with other calendars]] can show them elsewhere
   ([Show SavCalendar in other calendars](help:savcalendar/show-elsewhere)).

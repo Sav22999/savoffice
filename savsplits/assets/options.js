@@ -36,6 +36,11 @@ export function settingsScreen(root, want = '') {
   const groups = () => section(t('g_groups'), t('g_groups_t'),
     row(t('default_currency'), t('default_currency_t'), select(null, curOptions(), p.currency || 'EUR', (v) => save({ currency: v }), { ...md, searchable: true, 'aria-label': t('default_currency') })));
 
+  // ---------------------------------------------------------------- emails
+  // the email about a new comment (comment.add in api/index.php, split_comment_mail in lib/splits.php)
+  const mail = () => section(t('g_mail'), t('g_mail_t'),
+    row(t('mail_cm'), t('mail_cm_t'), h('sav-switch', { checked: p.mailComments !== false || null, 'aria-label': t('mail_cm'), onchange: (e) => save({ mailComments: e.currentTarget.checked }) })));
+
   // ---------------------------------------------------------------- look and language
   const look = () => {
     const theme = h('sav-theme-choice', { value: p.theme || 'auto', appearance: 'buttons', size: 'sm', 'aria-label': t('theme') });
@@ -55,7 +60,7 @@ export function settingsScreen(root, want = '') {
     row(t('open_file'), t('open_file_t'), small(t('open_file'), { icon: 'file-up', onclick: () => import('./files.js').then((m) => m.openFileDialog()) })),
     row(t('delete_account'), t('delete_account_short'), btn(t('delete_account'), { icon: 'trash-2', variant: 'danger', appearance: 'soft', size: 'sm', onclick: del })));
 
-  const SECTIONS = [['account', 'user', t('g_account'), account], ['groups', 'plus', t('g_groups'), groups], ['look', 'palette', t('look_app'), look], ['data', 'database', t('your_data'), data]];
+  const SECTIONS = [['account', 'user', t('g_account'), account], ['groups', 'plus', t('g_groups'), groups], ['mail', 'mail', t('g_mail'), mail], ['look', 'palette', t('look_app'), look], ['data', 'database', t('your_data'), data]];
   const tabs = h('sav-tabs.otabs', { placement: mobile() ? null : 'start', active: SECTIONS.some((s) => s[0] === want) ? want : 'account' }, SECTIONS.map(([k, ic, label, body]) => h('sav-tab', { name: k, label, icon: ic }, body())));
   tabs.addEventListener('sav-tab-show', (e) => history.replaceState(null, '', '#/settings/' + e.detail.name));
 

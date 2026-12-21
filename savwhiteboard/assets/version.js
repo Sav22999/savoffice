@@ -1,7 +1,15 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.2';
+export const VERSION = '1.6.0';
 
 export const CHANGES = [
+  {
+    v: '1.6.0', date: '2026-12-21', items: [
+      ['Comments: pinned to a point of the board or on the whole board, with replies, in a panel on the right; resolve, edit and delete them. Each point with open comments has a pin on the board, and new ones arrive by themselves', 'Commenti: appuntati su un punto della lavagna o su tutta la lavagna, con le risposte, in un pannello a destra; si risolvono, si modificano e si eliminano. Ogni punto con commenti aperti ha una puntina sulla lavagna, e i nuovi arrivano da soli'],
+      ['The Comment tool (Alt+Shift+K, or the right click › Comment on a point): a press on the board starts a comment there', 'Lo strumento Commento (Alt+Shift+K, o il clic destro › Commenta un punto): una pressione sulla lavagna inizia un commento lì'],
+      ['Share › People, anyone with the link and single-use links have the Comment permission too: look at the board and comment on it, without changing it', 'Condividi › Persone, chiunque abbia il link e i link usa e getta hanno anche il permesso Commento: guardare la lavagna e commentarla, senza modificarla'],
+      ['An email for each new comment (it can be turned off in Settings)', 'Un’email per ogni nuovo commento (si può disattivare nelle Impostazioni)'],
+    ],
+  },
   {
     v: '1.5.2', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

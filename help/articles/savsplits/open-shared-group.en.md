@@ -18,7 +18,7 @@ Someone sent you the link of a SavSplits group? Open it: you see the expenses an
 
 This way the expenses and balances speak about you (**you lent**, **you owe**). The choice stays in this browser; change it with **Change** in the box at the top.
 
-The box also says what you can do: **You can look at expenses and balances.** or **You can add expenses too.**
+The box also says what you can do: **You can look at expenses and balances.** or **You can add expenses too.** If you can add expenses you can also write [comments](help:savsplits/comments), with the name you chose (one of a person without an account: who has an account signs in to comment).
 
 ## With an account
 

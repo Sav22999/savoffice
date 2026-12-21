@@ -1,7 +1,14 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.1';
+export const VERSION = '1.5.0';
 
 export const CHANGES = [
+  {
+    v: '1.5.0', date: '2026-12-21', items: [
+      ['Comments: on a shape, on a connector or on the whole diagram, with replies, in a panel on the right; resolve, edit and delete them. A small mark beside each shape with open comments leads to them, the button in the top bar shows how many are open, and new ones arrive by themselves', 'Commenti: su una forma, su un connettore o su tutto il diagramma, con le risposte, in un pannello a destra; si risolvono, si modificano e si eliminano. Un piccolo segno accanto a ogni forma con commenti aperti porta a loro, il pulsante nella barra in alto mostra quanti sono aperti, e i nuovi arrivano da soli'],
+      ['Share has the Comment permission too (people, anyone with the link, single-use links): look at the diagram and comment on it, without changing it', 'Condividi ha anche il permesso Commento (persone, chiunque abbia il link, link usa e getta): guardare il diagramma e commentarlo, senza modificarlo'],
+      ['An email for each new comment (it can be turned off in Settings)', 'Un’email per ogni nuovo commento (si può disattivare nelle Impostazioni)'],
+    ],
+  },
   {
     v: '1.4.1', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

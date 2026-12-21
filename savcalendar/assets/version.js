@@ -1,7 +1,14 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.7.1';
+export const VERSION = '1.8.0';
 
 export const CHANGES = [
+  {
+    v: '1.8.0', date: '2026-12-21', items: [
+      ['Comments on the events of a shared calendar: in the window of an event, with replies; resolve, edit and delete them. The events with open comments show a small speech bubble with how many, and new ones arrive by themselves', 'Commenti sugli eventi di un calendario condiviso: nella finestra di un evento, con le risposte; si risolvono, si modificano e si eliminano. Gli eventi con commenti aperti mostrano un piccolo fumetto con quanti sono, e i nuovi arrivano da soli'],
+      ['Share › People and single-use links have the Comment permission too: see the calendar and comment on its events, without changing them (on phones and in other calendars it is Read only)', 'Condividi › Persone e i link usa e getta hanno anche il permesso Commento: vedere il calendario e commentarne gli eventi, senza modificarli (sui telefoni e negli altri calendari è Sola lettura)'],
+      ['An email to the owner of the calendar and to whoever started the thread for each new comment, with a button that opens the event (it can be turned off in Settings)', 'Un’email al proprietario del calendario e a chi ha iniziato la discussione per ogni nuovo commento, con un pulsante che apre l’evento (si può disattivare nelle Impostazioni)'],
+    ],
+  },
   {
     v: '1.7.1', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

@@ -31,6 +31,10 @@
  * Versions (5): every expense and every person has v, the group fv (its name, look, notes and tables): each grows at
  *                 every change, and a change sent with the version it was made on is refused when it is old (409 changed,
  *                 with what is there now): two people changing the same thing at once never overwrite each other unseen.
+ * split_comments  (version 6) the comments of a group: threads on an expense (anchor: its eid; '' = the whole group), with
+ *                 their replies (parent_id). The writer is a person of the group (member_id, kept NULL when the person
+ *                 goes) and, when they wrote with their account, that account (user_id): a guest of the link writes as
+ *                 one of the people without an account. name keeps the name they had, for a person no longer there.
  * split_budget    the light personal budget of an account (lib/budget.php): the currency of "My spending", a monthly cap
  *                 for some categories (JSON {category: minor units}), the keywords that give a category to the rows of a
  *                 bank statement (JSON [{k, c}]) and how the last CSV of the bank was read (columns, separators, dates).
@@ -174,6 +178,25 @@ function split_schema_statements(string $p): array
             PRIMARY KEY (`group_id`, `client`),
             KEY `ix_seen` (`group_id`, `seen_at`),
             CONSTRAINT `fk_{$p}splith_group` FOREIGN KEY (`group_id`) REFERENCES `{$p}split_groups` (`id`) ON DELETE CASCADE
+        ) $e",
+        // version 6: the comments (on an expense or on the whole group) and their replies
+        "CREATE TABLE IF NOT EXISTS `{$p}split_comments` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `group_id` INT UNSIGNED NOT NULL,
+            `parent_id` INT UNSIGNED NULL,
+            `member_id` INT UNSIGNED NULL,
+            `user_id` INT UNSIGNED NULL,
+            `name` VARCHAR(80) NOT NULL DEFAULT '',
+            `anchor` VARCHAR(24) CHARACTER SET ascii NOT NULL DEFAULT '',
+            `body` VARCHAR(2000) NOT NULL,
+            `resolved_at` DATETIME NULL,
+            `edited_at` DATETIME NULL,
+            `created_at` DATETIME NOT NULL,
+            KEY `ix_group` (`group_id`),
+            CONSTRAINT `fk_{$p}splitcm_group` FOREIGN KEY (`group_id`) REFERENCES `{$p}split_groups` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}splitcm_parent` FOREIGN KEY (`parent_id`) REFERENCES `{$p}split_comments` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}splitcm_member` FOREIGN KEY (`member_id`) REFERENCES `{$p}split_members` (`id`) ON DELETE SET NULL,
+            CONSTRAINT `fk_{$p}splitcm_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE SET NULL
         ) $e",
         "CREATE TABLE IF NOT EXISTS `{$p}split_rates` (
             `currency` CHAR(3) CHARACTER SET ascii NOT NULL PRIMARY KEY,

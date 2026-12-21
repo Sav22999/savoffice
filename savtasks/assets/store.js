@@ -9,9 +9,9 @@ import { offlineQueue, tmp } from '../../assets/savoffice/offline-queue.js';
  * trash: the lists and the tasks in the trash ({lists, tasks}: in no other list, view, count or reminder)
  * A list has the role of the account on it (owner, editor, viewer: lists of others shared with it, lib/share.php), its
  * revision (rev) and, when it is with other people, shared: true and people [{id, name, role}]. A task has its version
- * (ver), who it is given to (assignee) and who changed it last (by).
+ * (ver), who it is given to (assignee) and who changed it last (by). cm: the comments of the lists that have any (threads.js).
  */
-export const S = { user: null, csrf: '', config: {}, prefs: {}, lists: [], tasks: [], trash: { lists: [], tasks: [] }, schedules: [], timer: null, timeTotals: {}, linked: { events: {}, schedules: {} }, schedulesUrl: '../savschedules/', calendarUrl: '../savcalendar/', ready: false };
+export const S = { user: null, csrf: '', config: {}, prefs: {}, lists: [], tasks: [], trash: { lists: [], tasks: [] }, schedules: [], timer: null, timeTotals: {}, linked: { events: {}, schedules: {} }, schedulesUrl: '../savschedules/', calendarUrl: '../savcalendar/', cm: {}, ready: false };
 
 /** The API as it is (the network): changes made offline go through the queue below first. */
 async function send(r, body, query = {}) {
@@ -107,6 +107,7 @@ export async function loadAll() {
   S.timer = r.timer || null;
   S.timeTotals = r.timeTotals && !Array.isArray(r.timeTotals) ? r.timeTotals : {};
   S.linked = { events: r.linked?.events || {}, schedules: r.linked?.schedules || {} };
+  S.cm = r.comments && !Array.isArray(r.comments) ? r.comments : {}; // {list: {stamp, n, open: {task: threads}}}
   await Q.replay();
   S.ready = true;
 }

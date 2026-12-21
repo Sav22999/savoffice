@@ -1,6 +1,6 @@
 ---
 title: SavSplits settings
-summary: Every section of the settings: account, new groups, look and your data.
+summary: Every section of the settings: account, new groups, emails, look and your data.
 category: customise
 order: 10
 keywords: settings, preferences, default currency, theme, language, sections, data, delete account
@@ -19,6 +19,10 @@ It is your SavOffice account, the same in every app: **Your name**, **Password**
 ## New groups
 
 - **Currency**: the currency of a new group (each group can have its own). See [Currencies and rates](help:savsplits/currencies).
+
+## Emails
+
+- **Email me about new comments**: an email for each new comment in the groups you made and in the threads you started ([Comments](help:savsplits/comments)).
 
 ## Look
 

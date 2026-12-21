@@ -166,7 +166,11 @@ const ICONS = {
 "cloud-arch": "<path d=\"M7 10a4 4 0 0 1 7.6-1.5A3 3 0 1 1 17 14H7a2 2 0 0 1 0-4z\"/><rect x=\"3\" y=\"17\" width=\"5\" height=\"4\" rx=\"1\"/><rect x=\"16\" y=\"17\" width=\"5\" height=\"4\" rx=\"1\"/><path d=\"M12 14v2h-6.5v1M12 16h6.5v1\"/>",
 "circuit": "<path d=\"M2 12h4l1.5-3 3 6 3-6 3 6 1.5-3h4\"/><path d=\"M2 12v7h20v-7\"/>",
 "floorplan": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"18\"/><path d=\"M12 3v9H2\"/><path d=\"M12 16v5\"/><path d=\"M16 12h6\"/><path d=\"M8 12a4 4 0 0 0 4 4\"/>",
-"dot-line": "<path d=\"M3 12h.01M7.5 12h.01M12 12h.01M16.5 12h.01M21 12h.01\" stroke-width=\"3\"/>"
+"dot-line": "<path d=\"M3 12h.01M7.5 12h.01M12 12h.01M16.5 12h.01M21 12h.01\" stroke-width=\"3\"/>",
+"send": "<path d=\"M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z\"/><path d=\"m21.854 2.147-10.94 10.939\"/>",
+"message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>",
+"message-square-text": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/><path d=\"M7 11h10\"/><path d=\"M7 15h6\"/><path d=\"M7 7h8\"/>",
+"circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>"
 };
 
 /** An icon as SVG markup (24×24, stroked with currentColor). */

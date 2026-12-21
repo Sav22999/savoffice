@@ -73,7 +73,9 @@ const MAIL_TEXT = [
         'share_subject' => '{by} shared the list “{title}” with you', 'share_title' => 'A list shared with you',
         'share_body' => '{by} shared the list “{title}” of SavTasks with you: you can {role}.', 'share_button' => 'Open the list',
         'share_signup' => 'To open it, create a free SavOffice account with this email address.',
-        'roles' => ['viewer' => 'see its tasks', 'editor' => 'see, add and change its tasks'],
+        'roles' => ['viewer' => 'see its tasks', 'commenter' => 'see its tasks and comment on them', 'editor' => 'see, add and change its tasks'],
+        'cm_subject' => '{by} commented on “{title}”', 'cm_title' => 'A new comment',
+        'cm_body' => '{by} wrote a comment in the list “{title}”:', 'cm_body_task' => '{by} wrote a comment on “{task}” in the list “{title}”:', 'cm_button' => 'Open the comments',
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -84,7 +86,9 @@ const MAIL_TEXT = [
         'share_subject' => '{by} ha condiviso con te la lista «{title}»', 'share_title' => 'Una lista condivisa con te',
         'share_body' => '{by} ha condiviso con te la lista «{title}» di SavTasks: puoi {role}.', 'share_button' => 'Apri la lista',
         'share_signup' => 'Per aprirla, crea un account SavOffice gratuito con questo indirizzo email.',
-        'roles' => ['viewer' => 'vederne le attività', 'editor' => 'vederne, aggiungerne e modificarne le attività'],
+        'roles' => ['viewer' => 'vederne le attività', 'commenter' => 'vederne e commentarne le attività', 'editor' => 'vederne, aggiungerne e modificarne le attività'],
+        'cm_subject' => '{by} ha commentato «{title}»', 'cm_title' => 'Un nuovo commento',
+        'cm_body' => '{by} ha scritto un commento nella lista «{title}»:', 'cm_body_task' => '{by} ha scritto un commento su «{task}» nella lista «{title}»:', 'cm_button' => 'Apri i commenti',
     ],
 ];
 

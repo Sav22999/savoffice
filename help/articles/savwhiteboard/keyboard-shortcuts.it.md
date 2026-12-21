@@ -25,6 +25,7 @@ Con una lavagna aperta, [[more]] › [[shortcuts]] (oppure [[key:Mod+?]]) mostra
 | [[key:Alt+Shift+O]] | Ellisse |
 | [[key:Alt+Shift+A]] | Freccia |
 | [[key:Alt+Shift+I]] | Immagine |
+| [[key:Alt+Shift+K]] | Commento ([Commenti](help:savwhiteboard/comments)) |
 
 ## Modificare
 

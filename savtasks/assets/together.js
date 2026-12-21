@@ -7,9 +7,10 @@
  * What arrives is done on the state of the app (a task newer than the one here replaces it; the tasks that left a list go;
  * a list that is no longer reachable goes with its tasks) and told with the event «savtasks-remote» {tasks, lists, lost},
  * which the screen and the open task use to draw themselves again. A new list shared with the account: everything is
- * read again.
+ * read again. The comments of each list come with a stamp: when it changes they are read again (threads.js).
  */
 import { S, api, drop, keep, listById, loadAll } from './store.js';
+import { syncComments } from './threads.js';
 
 const CLIENT = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 /** What is open here: the list on screen and the task in its window; the others on that list (people). */
@@ -93,6 +94,8 @@ async function apply(r) {
   }
   // a list of others the app does not know yet (just shared with the account): everything again
   if ((r.others || []).some((id) => !listById(id))) { try { await loadAll(); } catch { /* the next time */ } lists.add('*'); }
+  // new, changed or resolved comments (threads.js tells the screen itself)
+  await syncComments(r.comments);
   if (changed.size || lists.size || lost.length || peopleMoved) dispatchEvent(new CustomEvent('savtasks-remote', { detail: { tasks: [...changed], lists: [...lists], lost, people: peopleMoved } }));
 }
 

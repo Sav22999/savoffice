@@ -34,6 +34,7 @@ How the calendar shows times and days.
 | **View when it opens** | **Day**, **Week**, **Month** or **Agenda** |
 | **The day starts at** | the hour (from 00:00 to 12:00) where the day and week views open |
 | **Length of a new event** | from 15 minutes to 2 hours |
+| **Email me about new comments** | an email for each new [comment](help:savcalendar/comments) on the events of your shared calendars and in the threads you started |
 | **Calendar of new events** | where new events go, if you have more than one calendar you can write in |
 
 ### Your week

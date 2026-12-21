@@ -109,9 +109,10 @@ function out_calendar(array $c): array
     $n = (int)q('SELECT COUNT(*) FROM ' . t('cal_events') . ' WHERE calendar_id = ?', [$c['id']])->fetchColumn();
     if (isset($c['share_role'])) {
         // a calendar somebody shared with this account: their name, its colour and visibility as this person chose them.
-        // role: view, add (new events, and changes to the ones this person made) or edit; until: the end of the writing
+        // role: view, comment (view, and the comments), add (new events, and changes to the ones this person made) or
+        // edit; until: the end of the writing; cm: what the person does with the comments (lib/people.php, cal_comment_role)
         return [
-            'id' => $c['cid'], 'kind' => 'shared', 'role' => $c['share_role'], 'owner' => $c['owner_name'] ?: $c['owner_email'], 'ownerEmail' => $c['owner_email'],
+            'id' => $c['cid'], 'kind' => 'shared', 'role' => ($c['share_given'] ?? '') === 'comment' ? 'comment' : $c['share_role'], 'cm' => cal_comment_role($c), 'owner' => $c['owner_name'] ?: $c['owner_email'], 'ownerEmail' => $c['owner_email'],
             'name' => $c['name'], 'color' => $c['share_color'] ?: $c['color'], 'descr' => $c['descr'], 'tz' => $c['tz'],
             'visible' => (bool)$c['share_visible'], 'events' => $n, 'url' => null, 'refreshed' => null, 'error' => null, 'feed' => null,
             'readOnly' => $c['share_role'] === 'view', 'until' => iso($c['share_until'] ?? null), 'version' => (int)($c['version'] ?? 1),
@@ -125,7 +126,9 @@ function out_calendar(array $c): array
         'refreshed' => iso($c['refreshed_at']), 'error' => $c['fetch_error'] ?: null,
         'feed' => $c['feed_token'] ? feed_url($c['feed_token']) : null,
         'readOnly' => $c['kind'] === 'sub', 'version' => (int)($c['version'] ?? 1),
-        'shares' => $local ? (int)q('SELECT COUNT(*) FROM ' . t('cal_shares') . ' WHERE calendar_id = ?', [$c['id']])->fetchColumn() : 0,
+        'shares' => $shares = $local ? (int)q('SELECT COUNT(*) FROM ' . t('cal_shares') . ' WHERE calendar_id = ?', [$c['id']])->fetchColumn() : 0,
+        // comments on its events: only while it is shared with somebody
+        'cm' => $shares ? 'owner' : null,
         // the link of the calendar (anyone with it, with its permission) and, when the administrators suspended it, why
         'link' => $local && ($c['link_role'] ?? 'none') !== 'none' && !empty($c['link_token']) ? $c['link_role'] : null,
         'suspended' => $local ? cal_suspension('calendar', (int)$c['id']) : null,
@@ -152,7 +155,7 @@ function out_event(array $e, array $c, ?array $guests = null): array
         'updated' => iso($e['updated_at']),
         // the version the change of a person starts from (a change of an older one is refused), and who changed it last
         'version' => (int)($e['version'] ?? 1), 'by' => $by && $by !== (int)($c['viewer_id'] ?? $c['user_id']) ? user_name_of($by) : null,
-    ] + ($guests ? ['guests' => $guests] : []) + (!empty($e['suspended']) ? ['suspended' => $e['suspended']] : []);
+    ] + ($guests ? ['guests' => $guests] : []) + (!empty($e['cm']) ? ['cm' => (int)$e['cm']] : []) + (!empty($e['suspended']) ? ['suspended' => $e['suspended']] : []);
 }
 
 /**
@@ -173,12 +176,15 @@ function events_between(array $cals, string $from, string $to): array
     $guests = guests_by_event(array_keys($byId));
     // an event the administrators suspended: only its owner sees it (with why); for the others it is not there
     $hidden = cal_hidden_events(array_keys($byId));
+    // the threads still open on each event (the mark of the comments), in the calendars of one's own and shared ones
+    $open = cal_comments_open(array_keys(array_filter($byId, fn($c) => $c['kind'] === 'local')));
     $out = [];
     foreach ($rows as $e) {
         $c = $byId[(int)$e['calendar_id']];
         $s = $hidden[$e['calendar_id'] . ' ' . $e['uid']] ?? null;
         if ($s && isset($c['share_role'])) continue;
         if ($s) $e['suspended'] = $s;
+        $e['cm'] = $open[$e['calendar_id'] . ' ' . $e['eid']] ?? 0;
         $out[] = out_event($e, $c, $guests[$e['calendar_id'] . ' ' . $e['uid']] ?? null);
     }
     return $out;

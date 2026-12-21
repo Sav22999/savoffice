@@ -4,7 +4,7 @@
  * edits them; the writer of a thread and Write resolve it; the writer and the owner delete them.
  * The same file in SavScores (editor.js) and SavNotebooks (notebook.js).
  */
-import { ask, confirm, face, fail, h, put } from './ui.js';
+import { confirm, dialog, face, fail, h, put } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api } from './store.js';
 
@@ -39,12 +39,23 @@ export function comments(o) {
   };
   text.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } });
 
+  /** A comment changed in a window of its own (up to 2000 characters, its lines kept). */
+  const edit = (c) => {
+    const box = h('sav-textarea', { label: t('comment'), value: c.body, rows: 4, maxlength: 2000, resize: 'auto' });
+    box.addEventListener('keydown', (e) => e.stopPropagation());
+    dialog({ title: t('edit'), width: '30rem', body: box, actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => {
+      const v = box.value.trim();
+      if (!v) return false;
+      if (v !== c.body) await act('comment.edit', { cid: c.id, body: v });
+    } }] });
+  };
+
   /** One comment, with what can be done with it. */
   const one = (c, reply) => {
     const mine = c.user === me();
     const links = [
       !reply && can('commenter') && (mine || can('editor')) ? [c.resolved ? t('cm_reopen') : t('cm_resolve'), () => act('comment.resolve', { cid: c.id, on: !c.resolved })] : null,
-      mine && can('commenter') ? [t('edit'), async () => { const v = await ask(t('edit'), t('comment'), c.body); if (v && v !== c.body) act('comment.edit', { cid: c.id, body: v }); }] : null,
+      mine && can('commenter') ? [t('edit'), () => edit(c)] : null,
       (mine && can('commenter')) || o.role() === 'owner' ? [t('delete'), async () => { if (await confirm(t('delete'), t(reply ? 'cm_del_t' : 'cm_del_thread_t'), t('delete'))) act('comment.delete', { cid: c.id }); }] : null,
     ].filter(Boolean);
     return h('div.cm', face(c.name, c.hue, 26), h('div.cmb',
@@ -58,13 +69,22 @@ export function comments(o) {
   };
   const thread = (c) => {
     const inp = h('sav-input', { size: 'sm', placeholder: t('cm_reply'), maxlength: 2000, 'aria-label': t('cm_reply') });
-    inp.addEventListener('keydown', async (e) => { e.stopPropagation(); if (e.key === 'Enter' && inp.value.trim()) { if (await act('comment.add', { parent: c.id, body: inp.value.trim() })) openId = c.id, draw(); } });
+    inp.addEventListener('keydown', async (e) => {
+      e.stopPropagation();
+      const v = inp.value.trim();
+      if (e.key !== 'Enter' || !v) return;
+      inp.value = ''; // emptied first: the redraw after the answer keeps what is in the box
+      if (await act('comment.add', { parent: c.id, body: v })) openId = c.id, draw(); else inp.value = v;
+    });
     const replies = list.filter((r) => r.parent === c.id);
     return h('div.cmt' + (openId === c.id ? '.on' : '') + (c.resolved ? '.done' : ''), { onclick: () => { if (openId !== c.id) { openId = c.id; if (o.label(c.a)) o.go(c.a); draw(); queueMicrotask(() => el.querySelector('.cmt.on sav-input')?.focus?.()); } } },
       about(c), one(c), replies.map((r) => one(r, true)), openId === c.id && can('commenter') ? inp : !replies.length || openId === c.id ? null : h('small.muted.cmn', t(replies.length === 1 ? 'cm_replies_1' : 'cm_replies_n', { n: replies.length })));
   };
 
   function draw() {
+    // a redraw (new comments from the others) keeps the box being written in, and its focus
+    const f = document.activeElement, old = el.querySelector('.cmt.on sav-input');
+    const inText = f === text || text.contains(f), reply = old ? { v: old.value, f: f === old || old.contains(f) } : null;
     const here = o.here(), hl = here ? o.label(here) : '';
     const where = h('sav-chip-group', { value: filter, 'aria-label': t('comments'), onchange: (e) => { filter = e.detail?.value ?? e.target.value; draw(); } },
       h('sav-chip', { value: 'all', size: 'sm', selected: filter === 'all' || null }, t('cm_all')), h('sav-chip', { value: 'here', size: 'sm', selected: filter === 'here' || null, disabled: !here || null }, hl || t('cm_here')));
@@ -75,6 +95,9 @@ export function comments(o) {
       : h('p.muted.small', t('cm_only_read'));
     const ts = threads();
     put(el, composer, h('div.cmf', where, done), ts.length ? h('div.cml', ts.map(thread)) : h('p.muted.cmempty', t(filter === 'here' ? 'cm_none_here' : 'cm_none')));
+    if (inText) text.focus?.();
+    const inp = reply && el.querySelector('.cmt.on sav-input');
+    if (inp) { if (reply.v) inp.value = reply.v; if (reply.f) inp.focus?.(); }
   }
   draw();
   return {
