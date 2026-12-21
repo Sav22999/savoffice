@@ -29,7 +29,7 @@ I commenti e le note seguono la loro cella quando inserisci, elimini o sposti ri
 
 ## Avvisi via email
 
-Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento (mai per le note personali), con un pulsante **Apri i commenti** che apre il pannello dei commenti su quella discussione e sceglie la cella commentata. Si può disattivare nelle [Impostazioni](help:savspreadsheets/settings): **Avvisami via email dei nuovi commenti**.
+Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento (mai per le note personali). L’email mostra il commento in un riquadro e dice su quale cella è (e su quale foglio, se il foglio di calcolo ne ha più di uno). Ha un pulsante **Apri i commenti** che apre il pannello dei commenti su quella discussione e sceglie la cella commentata. Si può disattivare nelle [Impostazioni](help:savspreadsheets/settings): **Avvisami via email dei nuovi commenti**.
 
 ## Note personali
 

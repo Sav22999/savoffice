@@ -29,7 +29,7 @@ Comments and notes go with their cell when you insert, delete or move rows and c
 
 ## Email
 
-The owner and whoever started a thread get an email for each new comment (never for personal notes), with an **Open the comments** button that opens the comments panel at that thread and selects the cell it is about. It can be turned off in the [Settings](help:savspreadsheets/settings): **Email me about new comments**.
+The owner and whoever started a thread get an email for each new comment (never for personal notes). The email shows the comment in a box and says which cell it is on (and on which sheet, if the spreadsheet has more than one). It has an **Open the comments** button that opens the comments panel at that thread and selects the cell it is about. It can be turned off in the [Settings](help:savspreadsheets/settings): **Email me about new comments**.
 
 ## Personal notes
 

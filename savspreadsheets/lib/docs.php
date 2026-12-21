@@ -224,6 +224,12 @@ function grant_share(array $d, array $by, string $email, string $role, ?string $
 function comment_mail(array $d, array $by, string $text, int $starter, int $thread, string $block = ''): void
 {
     $sheet = explode('!', $block)[0];
+    $cell = $block !== '' ? (string)(explode('!', $block)[1] ?? '') : '';
+    $sheets = doc_data($d)['sheets'] ?? [];
+    $sheetName = null;
+    foreach ($sheets as $s) if ($s['id'] === $sheet) $sheetName = (string)$s['name'];
+    // the cell only while its sheet still exists, and the sheet's name only when there is more than one
+    $key = $cell === '' || $sheetName === null ? 'cm_body' : (count($sheets) > 1 ? 'cm_body_sheet' : 'cm_body_cell');
     foreach (array_unique([(int)$d['owner_id'], $starter]) as $to) {
         if (!$to || $to === (int)$by['id']) continue;
         $st = db()->prepare('SELECT * FROM ' . t('users') . ' WHERE id = ?');
@@ -238,9 +244,9 @@ function comment_mail(array $d, array $by, string $text, int $starter, int $thre
         if ($sheet !== '' && in_array($sheet, hidden_sheets(doc_data($d), $role, $row), true)) continue;
         $lang = (string)($row['ui_lang'] ?: 'en');
         $T = mail_t($lang);
-        $v = ['by' => $by['name'], 'title' => $d['title']];
+        $v = ['by' => $by['name'], 'title' => $d['title'], 'cell' => $cell, 'sheet' => (string)$sheetName];
         send_notice((string)$row['email'], (string)$row['name'], $lang, fill($T['cm_subject'], $v), $T['cm_title'],
-            [fill($T['hello'], ['name' => $row['name']]), fill($T['cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/d/' . $d['pid'] . '/comments/' . $thread, $T['cm_button']);
+            [fill($T['hello'], ['name' => $row['name']]), fill($T[$key], $v)], app_url() . '#/d/' . $d['pid'] . '/comments/' . $thread, $T['cm_button'], mb_substr($text, 0, 500));
     }
 }
 

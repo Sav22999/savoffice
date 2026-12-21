@@ -72,6 +72,8 @@ const MAIL_TEXT = [
         'roles' => ['viewer' => 'read it', 'commenter' => 'read and comment', 'editor' => 'read, comment and edit'],
         'cm_subject' => '{by} commented on “{title}”', 'cm_title' => 'A new comment',
         'cm_body' => '{by} wrote a comment in the spreadsheet “{title}”:', 'cm_button' => 'Open the comments',
+        'cm_body_cell' => '{by} wrote a comment in the spreadsheet “{title}”, on cell {cell}:',
+        'cm_body_sheet' => '{by} wrote a comment in the spreadsheet “{title}”, on cell {cell} of the sheet “{sheet}”:',
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -82,6 +84,8 @@ const MAIL_TEXT = [
         'roles' => ['viewer' => 'leggerlo', 'commenter' => 'leggerlo e commentarlo', 'editor' => 'leggerlo, commentarlo e modificarlo'],
         'cm_subject' => '{by} ha commentato «{title}»', 'cm_title' => 'Un nuovo commento',
         'cm_body' => '{by} ha scritto un commento nel foglio di calcolo «{title}»:', 'cm_button' => 'Apri i commenti',
+        'cm_body_cell' => '{by} ha scritto un commento nel foglio di calcolo «{title}», sulla cella {cell}:',
+        'cm_body_sheet' => '{by} ha scritto un commento nel foglio di calcolo «{title}», sulla cella {cell} del foglio «{sheet}»:',
     ],
 ];
 
@@ -124,12 +128,13 @@ function p_html(string $text, string $style = 'margin:0 0 14px'): string
     return '<p style="' . $style . '">' . nl2br(e($text)) . '</p>';
 }
 
-/** A platform notice: title, paragraphs, optional button. */
-function send_notice(string $to, string $name, string $lang, string $subject, string $title, array $paragraphs, ?string $url = null, string $button = ''): void
+/** A platform notice: title, paragraphs, an optional quoted text in a box (a comment), optional button. */
+function send_notice(string $to, string $name, string $lang, string $subject, string $title, array $paragraphs, ?string $url = null, string $button = '', string $quote = ''): void
 {
     $blocks = array_map(fn($p) => p_html($p), array_filter($paragraphs, fn($p) => $p !== ''));
+    if ($quote !== '') $blocks[] = '<div style="margin:0 0 16px;padding:12px 16px;border-left:3px solid #007E74;background:#ECF6F3;border-radius:0 10px 10px 0">' . p_html($quote, 'margin:0') . '</div>';
     if ($url) $blocks[] = '<div style="padding-top:6px">' . mail_button($url, $button) . '</div>';
-    $text = implode("\n\n", array_filter($paragraphs, fn($p) => $p !== '')) . ($url ? "\n\n$url" : '');
+    $text = implode("\n\n", array_filter([...$paragraphs, $quote], fn($p) => $p !== '')) . ($url ? "\n\n$url" : '');
     queue_mail($to, $name, $subject, mail_layout($lang, $title, $blocks), $text);
 }
 
