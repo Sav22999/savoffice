@@ -1,7 +1,16 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 export const CHANGES = [
+  {
+    v: '1.1.0', date: '2026-12-21', items: [
+      ['Several teachers at once: a class open updates by itself (new posts, comments, work handed in, grades, people), quicker when others are on it, and the bar shows which teachers are there', 'Più insegnanti insieme: una classe aperta si aggiorna da sola (nuovi post, commenti, lavori consegnati, voti, persone), più spesso quando ci sono altri, e la barra mostra quali insegnanti ci sono'],
+      ['A post, an assignment, the settings of the class or a grade changed by another teacher while you edit it is no longer overwritten: the window says so, and you choose whether to keep yours', 'Un post, un compito, le impostazioni della classe o un voto cambiati da un altro insegnante mentre li modifichi non vengono più sovrascritti: la finestra lo dice e scegli se tenere i tuoi'],
+      ['Invite as in the rest of SavOffice: by email as a student or a teacher, with or without the email, from a time and until a time; the links of the students and of the teachers can each be switched off, made new or set to work until a time', 'Invita come nel resto di SavOffice: per email come studente o insegnante, con o senza email, da un momento e fino a un momento; i link degli studenti e degli insegnanti si possono disattivare, rinnovare o far funzionare fino a un momento'],
+      ['Teachers can hide a post or a comment from the students', 'Gli insegnanti possono nascondere un post o un commento agli studenti'],
+      ['Report a class, a post, a comment or a piece of work of someone else; the administrators review the reports in Admin and can suspend it (only its author still sees it, and reads why)', 'Segnala una classe, un post, un commento o un lavoro di qualcun altro; gli amministratori esaminano le segnalazioni in Admin e possono sospenderlo (lo vede solo chi l’ha scritto, con il motivo)'],
+    ],
+  },
   {
     v: '1.0.0', date: '2026-12-19', items: [
       ['SavClasses is stable: no longer in testing', 'SavClasses è stabile: non è più in prova'],

@@ -7,7 +7,8 @@
  * opens it), a new empty document of those apps is made right in an assignment or in a piece of work (the same empty
  * file SavDrive makes, ../savdrive/assets/office.js), and a form of SavForms is attached as a link to answer it.
  */
-import { ask, btn, confirm, dialog, dropBtn, fail, fold, h, icon, iconBtn, put, select, toast } from './ui.js';
+import { ask, btn, confirm, dialog, dropBtn, fail, fold, h, icon, put, select, toast } from './ui.js';
+import { reportDialog } from '../../assets/savoffice/report.js';
 import { blankFile, editorOf, NAMES } from '../../savdrive/assets/office.js';
 import { moment, t, when } from './i18n.js';
 import { api, fileUrl, size, upload } from './store.js';
@@ -145,10 +146,27 @@ export function attachBox(cid, files = [], links = [], cls = null, o = {}) {
 
 // ------------------------------------------------------------------ comments
 
-/** A comment: who, when, the words; × for who wrote it and for the teachers. */
-function comment(k, ondelete) {
-  return h('div.cmt', who({ name: k.by, picture: k.picture }, 28), h('div.cmtb', h('div.cmth', h('b', k.by), h('small.muted', when(k.at))), h('p', k.body)),
-    k.canDelete ? iconBtn('trash', t('delete'), async () => { if (!(await confirm(t('del_comment_q'), t('del_comment_t'), t('delete')))) return; await api('cls.comment.delete', { id: k.id }); ondelete(); }) : null);
+/** «Report»: the window shared by the apps of SavOffice (a member reports what somebody else wrote: api report.add). */
+export const report = (body, what) => reportDialog({ send: (b) => api('report.add', { ...body, ...b }), signedIn: true, what });
+
+/** The suspension of something by the administrators, as its author reads it (why). */
+export const suspension = (s, key) => (s ? h('sav-alert.susp', { variant: 'danger' }, icon('ban', { slot: 'icon' }), t(key, { why: s.note || t('no_why') })) : null);
+
+/**
+ * A comment: who, when, the words; its menu: hidden from the students or shown again (the teachers), reported (who did
+ * not write it), deleted (who wrote it and the teachers). Hidden: the students no longer see it, its author and the
+ * teachers see it marked; suspended by the administrators: only its author sees it, with why.
+ */
+function comment(k, ondelete, onchange) {
+  const items = [
+    k.canHide ? [k.hidden ? 'eye' : 'eye-off', t(k.hidden ? 'show_students' : 'hide_students'), async () => { await api('cls.hide', { id: k.id, on: !k.hidden }); k.hidden = !k.hidden; toast(t(k.hidden ? 'hidden_done' : 'shown_done'), 'success'); onchange(); }] : null,
+    !k.mine ? ['flag', t('report'), () => report({ kind: 'comment', id: k.id }, t('what_comment'))] : null,
+    k.canDelete ? '-' : null,
+    k.canDelete ? ['trash', t('delete'), async () => { if (!(await confirm(t('del_comment_q'), t('del_comment_t'), t('delete')))) return; await api('cls.comment.delete', { id: k.id }); ondelete(); }, { danger: true }] : null,
+  ].filter(Boolean).filter((x, i, a) => !(x === '-' && (i === 0 || i === a.length - 1)));
+  return h('div.cmt', { class: k.hidden ? 'ishidden' : '' }, who({ name: k.by, picture: k.picture }, 28), h('div.cmtb', h('div.cmth', h('b', k.by), h('small.muted', when(k.at)),
+    k.hidden ? h('sav-badge.hidtag', { variant: 'neutral', appearance: 'soft', pill: true, title: t('hidden_by_teacher') }, icon('eye-off'), ' ', t('hidden_students')) : null), h('p', k.body), suspension(k.suspended, 'suspended_post')),
+    items.length ? dropBtn('more-vertical', t('more'), items, { placement: 'bottom-end', caret: false }) : null);
 }
 
 /**
@@ -176,7 +194,7 @@ export function comments(pid, list, o = {}) {
     const shown = open ? L : L.slice(-1);
     put(box,
       !open && L.length > 1 ? h('sav-button.cmore', { appearance: 'ghost', size: 'sm', icon: 'message-square', onclick: () => paint(true) }, t('comments_n', { n: L.length })) : null,
-      ...shown.map((k) => comment(k, () => { L = L.filter((x) => x !== k); paint(); })),
+      ...shown.map((k) => comment(k, () => { L = L.filter((x) => x !== k); paint(); }, () => paint())),
       o.readOnly ? null : h('div.cmtf', field, sendB));
   };
   paint();
@@ -231,7 +249,10 @@ export function postDialog(cls, kind, post = null, topics = [], done = () => {},
   const notify = post ? null : h('sav-switch', { checked: true, size: 'sm' }, t('notify_students'));
   const titleOf = { post: post ? 'edit_ann' : 'new_ann', work: post ? 'edit_work' : 'new_work', material: post ? 'edit_mat' : 'new_mat' }[kind];
   const heading = work && wt0 !== 'assignment' ? (post ? t('edit_typed', { type: t('wt_' + wt0) }) : t('new_wt_' + wt0)) : t(titleOf);
-  dialog({ title: heading, width: '40rem', cls: 'keep',
+  // the version of the post as it was read: changed by another teacher meanwhile, the save is refused (cls_conflict) and
+  // says so; pressed again, it keeps this version over theirs
+  let version = post?.version;
+  const d = dialog({ title: heading, width: '40rem', cls: 'keep',
     body: h('div.form', work ? h('div.grid2', title, wtype) : title, body, work ? h('div.grid3', due, time, h('div', points, other)) : null, schedule, topic, topicList, h('div', h('span.flabel', t('attachments')), att.el, work ? h('small.muted.drivenote', icon('copy'), t('copy_each_t')) : null), notify),
     actions: [{ label: t('cancel') }, { label: t(post ? 'save' : ann ? 'publish' : 'assign_btn_' + kind), primary: true, icon: post ? null : 'send', run: async () => {
       if (att.busy()) throw Object.assign(new Error(), { code: 'uploading' });
@@ -246,8 +267,14 @@ export function postDialog(cls, kind, post = null, topics = [], done = () => {},
         closes = momentOf(closesD, closesT, '23:59');
         if (opens && closes && Date.parse(closes) <= Date.parse(opens)) throw Object.assign(new Error(), { code: 'cls_times' });
       }
-      const r = await api('cls.post', { cid: cls.cid, pid: post?.pid, kind, title: title?.value || '', body: body.value, topic: topic?.value || '', due: dueIso, points: p, links: att.links(), files: att.files(), notify: notify?.checked,
-        ...(work ? { opens, closes, afterClose: afterClose.value, copies: att.copies(), wtype: wtype.value || 'assignment' } : {}) });
+      let r;
+      try {
+        r = await api('cls.post', { cid: cls.cid, pid: post?.pid, version, kind, title: title?.value || '', body: body.value, topic: topic?.value || '', due: dueIso, points: p, links: att.links(), files: att.files(), notify: notify?.checked,
+          ...(work ? { opens, closes, afterClose: afterClose.value, copies: att.copies(), wtype: wtype.value || 'assignment' } : {}) });
+      } catch (e) {
+        if (e.code === 'cls_conflict') { version = e.data?.version; if (d.primary) d.primary.textContent = t('save_anyway'); }
+        throw e;
+      }
       toast(t(post ? 'saved' : ann ? 'published' : opens && Date.parse(opens) > Date.now() ? 'scheduled_toast' : 'assigned'), 'success');
       done(r.pid);
     } }] });

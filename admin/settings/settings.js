@@ -423,7 +423,7 @@ const APPS = [ // every app of the suite; basic: no administration of its own, o
   { key: 'savbooks', name: 'SavBooks', kind: 'book', tabs: ['overview', 'books', 'reports', 'log'] },
   { key: 'savcalendar', name: 'SavCalendar', tabs: ['overview', 'log'], basic: [['calendars', 'calendar'], ['events', 'calendar-days']] },
   { key: 'savchats', name: 'SavChats', tabs: ['overview', 'log'], basic: [['items', 'lock'], ['envelopes', 'mail'], ['files', 'paperclip']] },
-  { key: 'savclasses', name: 'SavClasses', tabs: ['overview', 'log'], basic: [['classes', 'graduation-cap'], ['members', 'users'], ['posts', 'megaphone'], ['work', 'file-check'], ['files', 'paperclip']] },
+  { key: 'savclasses', name: 'SavClasses', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['classes', 'graduation-cap'], ['members', 'users'], ['posts', 'megaphone'], ['work', 'file-check'], ['files', 'paperclip']] },
   { key: 'savcompresser', name: 'SavCompresser', tabs: ['overview', 'log'], basic: [['jobs', 'archive']] },
   { key: 'savcontacts', name: 'SavContacts', tabs: ['overview', 'log'], basic: [['contacts', 'contact'], ['groups', 'users']] },
   { key: 'savconverter', name: 'SavConverter', tabs: ['overview', 'log'], basic: [['jobs', 'refresh-cw']] },

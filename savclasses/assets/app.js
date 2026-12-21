@@ -3,6 +3,7 @@
  *   #/ the classes · #/todo the work to do (a student) or to review (a teacher) · #/join/<code> join a class
  *   #/c/<cid>[/work|/people|/grades] a class: its stream, its classwork, its people, its register
  *   #/w/<pid>[/<student id>] an assignment: the instructions and the work (one's own, or every student's for a teacher)
+ *   #/look/<report> what a report points to, for an administrator of SavOffice while the report is open (look.js)
  *   #/recent, #/starred, #/teaching, #/enrolled, #/archived the other sections of the home
  *   #/settings[/<section>] · #/changelog · #/welcome, #/signin, #/signup, #/verify/<token>, #/reset/<token>
  *
@@ -68,7 +69,9 @@ async function route() {
   commands(); // the search of actions (⌘J / Ctrl+J): the screen adds its own
   document.querySelectorAll('sav-dialog:not(.keep)').forEach((d) => d.hide?.());
   document.title = 'SavClasses';
-  scrollTo(0, 0);
+  // a live update of a class (live.js) keeps its place; any other address starts from the top
+  if (S.keep && S.keep.hash !== location.hash) S.keep = null;
+  if (!S.keep) scrollTo(0, 0);
   try {
     if (a === 'verify') return verify(root, b);
     if (a === 'reset') return reset(root, b);
@@ -89,6 +92,7 @@ async function route() {
     if (a === 'join') { const { joinScreen } = await import('./home.js'); x = await joinScreen(root, decodeURIComponent(b)); }
     else if (a === 'c') { const { classScreen } = await import('./klass.js'); x = await classScreen(root, b, c || 'stream'); }
     else if (a === 'w') { const { workScreen } = await import('./work.js'); x = await workScreen(root, b, c ? +c : null); }
+    else if (a === 'look') { const { lookScreen } = await import('./look.js'); x = await lookScreen(root, +b || 0); } // an administrator, a reported item
     else if (a === 'todo') { const { todoScreen } = await import('./todo.js'); x = await todoScreen(root); }
     else { const { homeScreen } = await import('./home.js'); x = await homeScreen(root, a); } // the sections of the home: #/recent, #/starred, #/teaching, #/enrolled, #/archived
     if (n === turn) leave = x; else await x?.();

@@ -79,11 +79,13 @@ export function space(root, r, o = {}) {
   const VIEWS = [['stream', 'megaphone', 'nav_stream'], ['work', 'clipboard-list', 'rail_work'], ['people', 'users', 'nav_people'], teacher ? ['grades', 'table', 'nav_grades'] : null].filter(Boolean);
   put(rail, VIEWS.map(([k, ic, label]) => h('sav-bottom-nav-item', { label: t(label), icon: ic, value: k, current: o.view === k || null })));
   rail.addEventListener('sav-select', (e) => { e.stopPropagation(); const k = e.detail.value; if (o.onView) o.onView(k); else go(`#/c/${c.cid}` + (k === 'stream' ? '' : '/' + k)); });
-  const closePanel = () => { panel = null; frame.classList.remove('has-panel'); side.replaceChildren(); };
+  // the panel open is kept in S.panel: a live update draws the page again with it open (live.js keep)
+  const closePanel = () => { panel = null; S.panel = null; frame.classList.remove('has-panel'); side.replaceChildren(); };
   const openPanel = (name) => {
     const p = o.panels?.[name];
     if (!p || panel === name) return closePanel();
     panel = name;
+    S.panel = name;
     put(side, h('div.xhead', h('h2', p[0]), iconBtn('x', t('close'), closePanel)), h('div.xbody', p[2]()));
     frame.classList.add('has-panel');
   };
@@ -92,6 +94,7 @@ export function space(root, r, o = {}) {
   // phones and tablets: the panel opens over the page; a tap beside it closes it, as the side of SavNotes
   const scrim = h('div.lscrim', { onclick: () => toggleLeft(false) });
   const frame = h('div.space', top, h('div.emain', left, scrim, h('section.ecenter', h('div.desk', center)), side, rail));
+  S.panel = null;
   drawLeft();
   toggleLeft(leftOn, false); // the choice is kept only when the person makes it
   put(root, frame);

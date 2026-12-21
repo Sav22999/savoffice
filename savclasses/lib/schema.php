@@ -32,6 +32,16 @@
  *                  the id of the file it was made from; level: what the student was given on it in SavDrive (write while
  *                  the assignment is open and the work not handed in, then read; lib/classes.php copy_levels)
  * cls_folders      the folder of SavDrive of each person for each class (My drive › SavClasses › <class>)
+ * cls_here         who has a class open now (asked by api cls.poll every few seconds): the open pages follow each other
+ *                  quicker when more than one person is on it
+ * cls_invites      a person put in a class from a time to come (and until a time, or not): they join it when it starts
+ *                  (lib/classes.php cls_tick), with the email if chosen; cls_members.ends_at: who is in it until a time
+ *
+ * (4) cls_classes.version and cls_posts.version: the settings of a class and a post as they were read; a change from an
+ * older version is refused (cls_conflict). cls_classes.rev: grows at every change in the class (its posts, comments,
+ * work, people): the pages open on it read it again. code_until / tjoining / tcode_until: the code (link) of the
+ * students working until a time, the code of the teachers switched on or off and working until a time. hidden_at /
+ * hidden_by: a post or a comment hidden by a teacher (the students no longer see it; its author reads that it was).
  *
  * Deleting an account takes away its memberships, its work and its comments; the classes it made stay with their other
  * teachers (a class left with no teacher is deleted by the daily sweep); the posts it wrote stay, under the name of the
@@ -165,6 +175,30 @@ function cls_schema_statements(string $p): array
             CONSTRAINT `fk_{$p}clsf_post` FOREIGN KEY (`post_id`) REFERENCES `{$p}cls_posts` (`id`) ON DELETE CASCADE,
             CONSTRAINT `fk_{$p}clsf_sub` FOREIGN KEY (`sub_id`) REFERENCES `{$p}cls_submissions` (`id`) ON DELETE CASCADE
         ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}cls_here` (
+            `class_id` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `client` VARCHAR(16) CHARACTER SET ascii NOT NULL,
+            `seen_at` DATETIME NOT NULL,
+            PRIMARY KEY (`class_id`, `user_id`, `client`),
+            KEY `ix_seen` (`seen_at`),
+            CONSTRAINT `fk_{$p}clsh_class` FOREIGN KEY (`class_id`) REFERENCES `{$p}cls_classes` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clsh_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}cls_invites` (
+            `class_id` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `role` ENUM('teacher','student') NOT NULL DEFAULT 'student',
+            `starts_at` DATETIME NOT NULL,
+            `ends_at` DATETIME NULL,
+            `notify` TINYINT(1) NOT NULL DEFAULT 1,
+            `by_id` INT UNSIGNED NULL,
+            `created_at` DATETIME NOT NULL,
+            PRIMARY KEY (`class_id`, `user_id`),
+            KEY `ix_starts` (`starts_at`),
+            CONSTRAINT `fk_{$p}clsi_class` FOREIGN KEY (`class_id`) REFERENCES `{$p}cls_classes` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}clsi_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
         "CREATE TABLE IF NOT EXISTS `{$p}cls_folders` (
             `class_id` INT UNSIGNED NOT NULL,
             `user_id` INT UNSIGNED NOT NULL,
@@ -194,5 +228,21 @@ function install_cls_schema(PDO $pdo, string $prefix): void
         if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}$table` LIKE '$col'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}$table` ADD COLUMN `$col` $def");
     }
     if (!$pdo->query("SHOW INDEX FROM `{$prefix}cls_files` WHERE Key_name = 'ix_copy_of'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}cls_files` ADD KEY `ix_copy_of` (`copy_of`)");
+    // (4) several teachers at once: a version of the settings of a class and of each post (a stale change is refused), a
+    // revision of the whole class (what is open follows it: api cls.poll), who is on a class now (cls_here); the links to
+    // join switched on or off and working until a time; a person put in a class until a time, or from a time
+    // (cls_invites, until it starts); a post or a comment hidden by a teacher; the version of a grade
+    $more = [
+        'cls_classes' => ['version' => 'INT UNSIGNED NOT NULL DEFAULT 1 AFTER `archived_at`', 'rev' => 'INT UNSIGNED NOT NULL DEFAULT 1 AFTER `version`',
+            'code_until' => 'DATETIME NULL AFTER `joining`', 'tjoining' => 'TINYINT(1) NOT NULL DEFAULT 1 AFTER `code_until`', 'tcode_until' => 'DATETIME NULL AFTER `tjoining`'],
+        'cls_members' => ['ends_at' => 'DATETIME NULL AFTER `joined_at`'],
+        'cls_posts' => ['version' => 'INT UNSIGNED NOT NULL DEFAULT 1 AFTER `notify_pending`', 'hidden_at' => 'DATETIME NULL AFTER `version`', 'hidden_by' => 'INT UNSIGNED NULL AFTER `hidden_at`'],
+        'cls_comments' => ['hidden_at' => 'DATETIME NULL AFTER `body`', 'hidden_by' => 'INT UNSIGNED NULL AFTER `hidden_at`'],
+        'cls_submissions' => ['version' => 'INT UNSIGNED NOT NULL DEFAULT 1 AFTER `returned_at`'],
+    ];
+    foreach ($more as $table => $cols) foreach ($cols as $col => $def) {
+        if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}$table` LIKE '$col'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}$table` ADD COLUMN `$col` $def");
+    }
+    if (!$pdo->query("SHOW INDEX FROM `{$prefix}cls_members` WHERE Key_name = 'ix_ends'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}cls_members` ADD KEY `ix_ends` (`ends_at`)");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('cls_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)CLS_SCHEMA_VERSION]);
 }

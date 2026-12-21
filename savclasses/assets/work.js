@@ -14,7 +14,8 @@ import { moment, t, when } from './i18n.js';
 import { S, api } from './store.js';
 import { commands, go } from './account.js';
 import { kindIcon, who } from './shell.js';
-import { attList, attachBox, comments, meta, postDialog, stateItems } from './post.js';
+import { attList, attachBox, comments, meta, postDialog, report, stateItems, suspension } from './post.js';
+import { keep, live, redraw } from './live.js';
 
 import { classSpace, fmtNum, plainItems, stateBadge } from './klass.js';
 
@@ -24,12 +25,22 @@ export async function workScreen(root, pid, sid) {
   const r = await api('cls.work', null, { pid });
   const c = r.class, p = r.post, teacher = c.role === 'teacher', ro = !!c.archived;
   const k = await api('cls.get', null, { cid: c.cid }); // the class around it: the classwork on the left, the bar
-  const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
-  // the menu of the assignment (teachers), also in the search of actions (⌘J)
-  const workItems = [['pencil', t('edit'), () => postDialog(c, 'work', p, k.topics || [], reload)], ...stateItems(p, reload), '-', ['trash', t('delete'), async () => { if (!(await confirm(t('del_post_q'), t('del_work_t'), t('delete')))) return; await api('cls.post.delete', { pid }); go('#/c/' + c.cid + '/work'); }, { danger: true }]];
+  // drawn again where it was, after a change of one's own as after one of others (live.js)
+  const reload = redraw;
+  // the menu of the assignment (teachers: edit, open or close, hide, delete; everybody but its author: Report), also in
+  // the search of actions (⌘J)
+  const mineP = p.byId === S.user?.id;
+  const workItems = [
+    ...(teacher && !ro ? [['pencil', t('edit'), () => postDialog(c, 'work', p, k.topics || [], reload)], ...stateItems(p, reload),
+      [p.hidden ? 'eye' : 'eye-off', t(p.hidden ? 'show_students' : 'hide_students'), async () => { await api('cls.hide', { pid, on: !p.hidden }); toast(t(p.hidden ? 'shown_done' : 'hidden_done'), 'success'); reload(); }]] : []),
+    !mineP ? ['flag', t('report'), () => report({ kind: 'post', pid }, p.title)] : null,
+    ...(teacher && !ro ? ['-', ['trash', t('delete'), async () => { if (!(await confirm(t('del_post_q'), t('del_work_t'), t('delete')))) return; await api('cls.post.delete', { pid }); go('#/c/' + c.cid + '/work'); }, { danger: true }]] : []),
+  ].filter(Boolean);
   const info = h('div.winfo',
     h('div.whead', h('span.pic.work', kindIcon('work', p.wtype)), h('div.ptx', h('h1', p.title), meta(p)), h('span.spacer'),
-      teacher && !ro ? dropBtn('more-vertical', t('more'), workItems, { placement: 'bottom-end', caret: false }) : null),
+      workItems.length ? dropBtn('more-vertical', t('more'), workItems, { placement: 'bottom-end', caret: false }) : null),
+    suspension(p.suspended, 'suspended_post'),
+    p.hidden ? h('sav-alert.wnote', { variant: 'neutral' }, icon('eye-off', { slot: 'icon' }), t('hidden_by_teacher')) : null,
     // for a teacher: the assignment not shown to the students yet, or closed
     teacher && p.state === 'scheduled' ? h('sav-alert.wnote', { variant: 'warning' }, t('scheduled_note', { when: p.opens ? moment(p.opens) : '—' })) : null,
     p.state === 'closed' ? h('sav-alert.wnote', { variant: 'neutral' }, t(teacher ? (p.afterClose === 'hidden' ? 'closed_note_hidden' : 'closed_note_t') : 'closed_note_s')) : null,
@@ -39,7 +50,7 @@ export async function workScreen(root, pid, sid) {
   let side;
   if (!teacher) side = mine(r, ro, reload);
   else side = review(r, sid, ro);
-  const { sp, commandGroups } = classSpace(root, k, { view: null, current: pid });
+  const { sp, commandGroups, here } = classSpace(root, k, { view: null, current: pid });
   // the way back to the class's Classwork, above the page as «My groups» above a group in SavSplits (also on phones)
   const back = h('div.backl', btn(t('nav_work'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: () => go('#/c/' + c.cid + '/work') }));
   put(sp.center, back, h('div.wgrid', { class: teacher ? 'teach' : '' }, info, side));
@@ -50,7 +61,9 @@ export async function workScreen(root, pid, sid) {
   else if (!teacher) requestAnimationFrame(() => { const d = sp.frame.querySelector('.desk'); if (d) d.scrollTop = 0; });
   // the search of actions (⌘J): the assignment (teachers), then what the class can do
   commands(teacher && !ro ? [p.title, plainItems(workItems)] : null, ...commandGroups());
-  return null;
+  keep(sp);
+  // live: the work handed in, the grades and the comments appear by themselves; the teachers see who else is on it
+  return live(c.cid, k.class.rev, { onHere: here });
 }
 
 /** "Your work", for a student. */
@@ -73,7 +86,7 @@ function mine(r, ro, reload) {
     ? btn(t('unhand'), { block: true, onclick: send('unhand') })
     : h('div.stack', primary(m.state === 'returned' ? t('hand_again') : t('hand_in'), { block: true, icon: 'send', onclick: send('hand') }), btn(t('save_draft'), { block: true, appearance: 'ghost', onclick: send('save') }));
   return h('aside.wside',
-    h('sav-card.wcard', h('div.prow', h('h2', t('your_work')), h('span.spacer'), stateBadge(m, p.points)), h('p.muted.small', status), grade,
+    h('sav-card.wcard', h('div.prow', h('h2', t('your_work')), h('span.spacer'), stateBadge(m, p.points)), h('p.muted.small', status), suspension(m.suspended, 'suspended_work'), grade,
       closed ? h('p.small.wclosed', icon('lock'), ' ', t('work_closed')) : null,
       r.copyMissing ? h('sav-alert', { variant: 'warning' }, t('copy_missing', { n: r.copyMissing })) : null,
       m.files.some((f) => f.isCopy) && !locked ? h('p.muted.small', icon('copy'), ' ', t('copy_yours_t')) : null,
@@ -117,14 +130,22 @@ function quizBox(p, x, grade, ro) {
 }
 
 function grader(p, x, ro) {
+  let version = x.version || null; // the grade as it was read (cls_conflict when another teacher changed it meanwhile)
   const grade = h('sav-number-input', { label: p.points ? t('grade_of', { n: p.points }) : t('grade'), value: x.grade ?? '', min: 0, max: p.points || 100000, step: 0.5, size: 'md', limits: 'never' });
   grade.addEventListener('keydown', (e) => e.stopPropagation());
   const feedback = h('sav-textarea', { label: t('feedback'), value: x.feedback || '', rows: 3, resize: 'auto', maxlength: 8000, placeholder: t('feedback_ph') });
   const save = (ret) => async () => {
     const g = String(grade.value ?? '').trim();
-    await api('cls.grade', { pid: p.pid, student: x.student.id, grade: g === '' ? null : +g.replace(',', '.'), feedback: feedback.value, ret });
+    const send = () => api('cls.grade', { pid: p.pid, student: x.student.id, version, grade: g === '' ? null : +g.replace(',', '.'), feedback: feedback.value, ret });
+    try { await send(); } catch (e) {
+      if (e.code !== 'cls_conflict') throw e;
+      // another teacher graded it meanwhile: keep these over theirs, or look at theirs first (the page drawn again)
+      if (!(await confirm(t('conflict_grade_q'), t('conflict_grade_t'), t('keep_mine'), false))) { redraw(); return; }
+      version = e.data?.version;
+      await send();
+    }
     toast(t(ret ? 'returned_toast' : 'grade_saved'), 'success');
-    dispatchEvent(new HashChangeEvent('hashchange'));
+    redraw();
   };
   // back to the list of the students' work (above it in the same column: the student chosen is let go, the list in view)
   const toList = () => { listNext = true; history.replaceState(null, '', '#/w/' + p.pid); dispatchEvent(new HashChangeEvent('hashchange')); };
@@ -132,7 +153,10 @@ function grader(p, x, ro) {
     h('div.backl', btn(t('student_work'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: toList })),
     h('div.prow', who(x.student, 36), h('div.ptx', h('b', x.student.name), h('small.muted', x.student.email)), h('span.spacer'), stateBadge(x, p.points)),
     h('p.muted.small', x.handed ? t('handed_on', { when: when(x.handed) }) + (x.late ? ' · ' + t('late') : '') : x.late ? t('state_missing') : t('not_handed')),
-    attList(x.files, x.links, { teacher: true }), x.text ? h('div.pbody.stext', x.text) : null, quizBox(p, x, grade, ro), !x.files.length && !x.links.length && !x.text ? h('p.muted.small', t('nothing_attached')) : null,
+    // suspended by the administrators: what it holds is not shown; otherwise it can be reported (once handed in)
+    x.suspended ? h('sav-alert.susp', { variant: 'danger' }, icon('ban', { slot: 'icon' }), t('suspended_work_t')) : null,
+    attList(x.files, x.links, { teacher: true }), x.text ? h('div.pbody.stext', x.text) : null, quizBox(p, x, grade, ro), !x.suspended && !x.files.length && !x.links.length && !x.text ? h('p.muted.small', t('nothing_attached')) : null,
+    !x.suspended && x.state !== 'draft' ? h('div.prow', h('span.spacer'), btn(t('report_work'), { icon: 'flag', size: 'sm', appearance: 'ghost', onclick: () => report({ kind: 'work', pid: p.pid, student: x.student.id }, `${p.title} – ${x.student.name}`) })) : null,
     ro ? null : h('div.form.gform', grade, feedback, h('div.prow.wrap', primary(t(x.state === 'returned' ? 'return_again' : 'return'), { icon: 'send', onclick: save(true) }), btn(t('save_grade'), { onclick: save(false) }))),
     x.state !== 'returned' && !ro ? h('p.muted.small', t('return_t')) : null,
     h('h3.csub', icon('lock'), ' ', t('private_with', { name: x.student.name })), comments(p.pid, x.talk, { private: true, student: x.student.id, readOnly: ro }));

@@ -42,7 +42,9 @@ function card(c, redraw) {
   const star = favBtn(isStarred(c), async (on) => { await setStar(c, on); redraw(); }, { tips: [t('star'), t('unstar')], label: t('starred') });
   star.classList.add('starb');
   return tile(c.name, open, { class: 'ccard' + (c.archived ? ' arch' : ''), style: `--c:${c.color}`, 'data-cid': c.cid },
-    h('div.cban', h('b.cn', c.name), sub ? h('small', sub) : null, h('small.cown', c.role === 'teacher' ? t(c.mine ? 'you_teach' : 'co_teacher') : c.owner)),
+    h('div.cban', h('b.cn', c.name), sub ? h('small', sub) : null, h('small.cown', c.role === 'teacher' ? t(c.mine ? 'you_teach' : 'co_teacher') : c.owner),
+      // suspended by the administrators: only its owner still finds it
+      c.suspended ? h('sav-badge', { variant: 'danger', appearance: 'soft', pill: true, title: c.suspended.note || '' }, icon('ban'), ' ', t('suspended_badge')) : null),
     h('div.cbody', info),
     h('div.cfoot', h('span.muted.small', icon('users'), ' ', t(c.students === 1 ? 'students_1' : 'students_n', { n: c.students })), h('span.spacer'),
       star, more(c, redraw)));
@@ -177,11 +179,17 @@ export function classDialog(c = null, tpl = '') {
     presets = h('div', h('span.flabel', t('template')), h('div.presets', TEMPLATES.map(([k, ic, cl]) => (cards[k] = tile(t('tpl_' + k), () => pick(k), { class: 'pret', style: `--c:${cl}` }, icon(ic), h('div', h('strong', t('tpl_' + k)), h('small.muted', t('tpl_' + k + '_t'))))))));
     if (tpl) pick(tpl);
   }
-  dialog({ title: t(c ? 'edit_class' : 'create_class'), width: presets ? '44rem' : '32rem',
+  // the version of the settings as they were read: another teacher changed them meanwhile, the save is refused
+  // (cls_conflict) and says so; pressed again, it keeps these over theirs
+  let version = c?.version;
+  const d = dialog({ title: t(c ? 'edit_class' : 'create_class'), width: presets ? '44rem' : '32rem',
     body: h('div.form', presets, name, h('div.grid2', section, subject), h('div.grid2', room, h('div.cf', h('span.flabel', t('color')), col)), descr, c ? null : h('p.muted.small', t('create_note'))),
     actions: [{ label: t('cancel') }, { label: t(c ? 'save' : 'create'), primary: true, run: async () => {
       const data = { name: name.value, section: section.value, subject: subject.value, room: room.value, descr: descr.value, color };
-      if (c) { await api('cls.update', { cid: c.cid, ...data }); await loadHome(); toast(t('saved'), 'success'); dispatchEvent(new HashChangeEvent('hashchange')); return; }
+      if (c) {
+        try { await api('cls.update', { cid: c.cid, version, ...data }); } catch (e) { if (e.code === 'cls_conflict') { version = e.data?.version; if (d.primary) d.primary.textContent = t('save_anyway'); } throw e; }
+        await loadHome(); toast(t('saved'), 'success'); dispatchEvent(new HashChangeEvent('hashchange')); return;
+      }
       const r = await api('cls.create', data);
       await loadHome();
       go('#/c/' + r.cid + '/people');

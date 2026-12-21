@@ -14,8 +14,10 @@ import { S, api, download, loadHome, size } from './store.js';
 import { commands, go, prefs, setPrefs } from './account.js';
 import { WORK_TYPES, WTYPE_ICON, head, kindIcon, who } from './shell.js';
 import { space } from './space.js';
-import { attList, comments, meta, postDialog, stateItems, workState } from './post.js';
+import { attList, comments, meta, postDialog, report, stateItems, suspension, workState } from './post.js';
 import { classDialog, markOpened } from './home.js';
+import { keep, live, redraw } from './live.js';
+import { confirmRemove, shareLevels } from '../../assets/savoffice/levels.js';
 
 const STATE = { draft: ['state_todo', 'neutral'], handed_in: ['state_handed', 'success'], returned: ['state_returned', 'primary'] };
 /** The state of a student's work as a badge: to do, missing (late), handed in, returned (with the grade). */
@@ -34,30 +36,27 @@ export const fmtNum = (n) => (n === null || n === undefined ? '' : Number(n).toL
 export async function classScreen(root, cid, tab) {
   const r = await api('cls.get', null, { cid });
   const c = r.class, teacher = c.role === 'teacher', ro = !!c.archived;
-  markOpened(cid); // for Recent and the order «Last opened» of the home
-  const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
+  if (!S.keep) markOpened(cid); // for Recent and the order «Last opened» of the home (not again at each live update)
+  // drawn again where it was (the same section, place and panel), after a change of one's own as after one of others
+  const reload = redraw;
   // the space of the class: its bar, the classwork on the left, the rail of the sections (a section chosen is shown here)
-  const { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn } = classSpace(root, r, { view: ['stream', 'work', 'people', 'grades'].includes(tab) ? tab : 'stream',
+  const { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn, here, memberItems, windowOf } = classSpace(root, r, { view: ['stream', 'work', 'people', 'grades'].includes(tab) ? tab : 'stream',
     onView: (k) => { history.replaceState(null, '', `#/c/${cid}` + (k === 'stream' ? '' : '/' + k)); show(k); } });
 
   // ---------------------------------------------------------------- stream
   const works = r.posts.filter((p) => p.kind === 'work');
   const postCard = (p) => {
-    const actions = teacher && !ro ? dropBtn('more-vertical', t('more'), [
-      p.kind === 'post' ? [p.pinned ? 'pin-off' : 'pin', t(p.pinned ? 'unpin' : 'pin'), async () => { await api('cls.pin', { pid: p.pid, on: !p.pinned }); reload(); }] : null,
-      ['pencil', t('edit'), () => write(p.kind, p)],
-      ...stateItems(p, reload),
-      '-',
-      ['trash', t('delete'), () => deletePost(p, reload), { danger: true }],
-    ], { placement: 'bottom-end', caret: false }) : null;
+    const actions = postMenu(p, { teacher, ro, write, reload, pin: true });
+    const tags = [p.hidden ? h('sav-badge.hidtag', { variant: 'neutral', appearance: 'soft', pill: true, title: t('hidden_by_teacher') }, icon('eye-off'), ' ', t('hidden_students')) : null,
+      p.suspended ? h('sav-badge', { variant: 'danger', appearance: 'soft', pill: true }, icon('ban'), ' ', t('suspended_badge')) : null];
     if (p.kind !== 'post') {
       // an assignment or a material: one line in the stream, the whole of it on its own page (or in Classwork)
       const to = p.kind === 'work' ? '#/w/' + p.pid : `#/c/${cid}/work`;
-      return h('sav-card.pline', h('a.plink', { href: to }, h('span.pic', { class: p.kind }, kindIcon(p.kind, p.wtype)), h('span.ptx', h('b', p.kind === 'work' && p.wtype && p.wtype !== 'assignment' ? t('posted_wt', { who: p.by || t('teacher'), type: t('wt_' + p.wtype), title: p.title }) : t(p.kind === 'work' ? 'posted_work' : 'posted_mat', { who: p.by || t('teacher'), title: p.title })), h('span.prow.wrap.pwhen', h('small.muted', when(shownAt(p))), p.kind === 'work' ? workState(p) : null))), !teacher && p.kind === 'work' ? stateBadge(p.mine, p.points) : null, actions);
+      return h('sav-card.pline', { class: p.hidden ? 'ishidden' : '' }, h('a.plink', { href: to }, h('span.pic', { class: p.kind }, kindIcon(p.kind, p.wtype)), h('span.ptx', h('b', p.kind === 'work' && p.wtype && p.wtype !== 'assignment' ? t('posted_wt', { who: p.by || t('teacher'), type: t('wt_' + p.wtype), title: p.title }) : t(p.kind === 'work' ? 'posted_work' : 'posted_mat', { who: p.by || t('teacher'), title: p.title })), h('span.prow.wrap.pwhen', h('small.muted', when(shownAt(p))), p.kind === 'work' ? workState(p) : null, tags))), !teacher && p.kind === 'work' ? stateBadge(p.mine, p.points) : null, actions);
     }
-    return h('sav-card.pcard', { class: p.pinned ? 'pinned' : '' },
-      h('div.phead', who({ name: p.by || t('teacher') }, 36), h('div.ptx', h('b', p.by || t('teacher')), h('small.muted', when(p.created), p.pinned ? [' · ', icon('pin'), ' ', t('pinned')] : null)), h('span.spacer'), actions),
-      p.body ? h('div.pbody', p.body) : null, attList(p.files, p.links), comments(p.pid, p.comments, { readOnly: ro }));
+    return h('sav-card.pcard', { class: [p.pinned ? 'pinned' : '', p.hidden ? 'ishidden' : ''].join(' ') },
+      h('div.phead', who({ name: p.by || t('teacher') }, 36), h('div.ptx', h('b', p.by || t('teacher')), h('small.muted', when(p.created), p.pinned ? [' · ', icon('pin'), ' ', t('pinned')] : null)), tags, h('span.spacer'), actions),
+      suspension(p.suspended, 'suspended_post'), p.body ? h('div.pbody', p.body) : null, attList(p.files, p.links), comments(p.pid, p.comments, { readOnly: ro }));
   };
   const composer = teacher && !ro ? h('sav-card.compose', { interactive: true, role: 'button', tabindex: 0, onclick: () => write('post'), onkeydown: (e) => { if (e.key === 'Enter') write('post'); } }, who(S.user, 36), h('span.muted', t('ann_prompt'))) : null;
   const streamPosts = r.posts.slice().sort((a, b) => (b.pinned - a.pinned) || Date.parse(shownAt(b)) - Date.parse(shownAt(a)));
@@ -73,7 +72,8 @@ export async function classScreen(root, cid, tab) {
     const open = p.kind === 'work' ? () => go('#/w/' + p.pid) : () => material(p);
     return h('div.wrow', h('button.wmain', { type: 'button', onclick: open }, h('span.pic', { class: p.kind }, kindIcon(p.kind, p.wtype)), h('span.ptx', h('b', p.title), h('small.muted', p.kind === 'work' ? (p.due ? t('due_on', { when: moment(p.due) }) : t('no_due')) : t('posted_on', { when: when(p.created) })))),
       workState(p), counts, !teacher && p.kind === 'work' ? stateBadge(p.mine, p.points) : null,
-      teacher && !ro ? dropBtn('more-vertical', t('more'), [['pencil', t('edit'), () => write(p.kind, p)], ...stateItems(p, reload), '-', ['trash', t('delete'), () => deletePost(p, reload), { danger: true }]], { placement: 'bottom-end', caret: false }) : null);
+      p.hidden ? h('sav-badge.hidtag', { variant: 'neutral', appearance: 'soft', pill: true, title: t('hidden_by_teacher') }, icon('eye-off')) : null,
+      postMenu(p, { teacher, ro, write, reload }));
   };
   const material = (p) => {
     const d = h('sav-dialog', { label: p.title, style: '--width:min(40rem, calc(100vw - 2rem))', 'sheet-on-mobile': true }, meta(p), p.body ? h('div.pbody', p.body) : null, attList(p.files, p.links), h('h3.csub', t('class_comments')), comments(p.pid, p.comments, { open: true, readOnly: ro }));
@@ -87,6 +87,7 @@ export async function classScreen(root, cid, tab) {
   // ---------------------------------------------------------------- people
   const act = (label, ic, run, opt) => [ic, label, async () => { try { await run(); } catch (e) { fail(e); } }, opt];
   const member = (p, op) => api('cls.member', { cid, user: p.id, op }).then(reload);
+  const LV = shareLevels({});
   // a student: any teacher makes them teacher or takes them out; another teacher: only the owner (never the owner itself)
   const menuOf = (p) => (p.role === 'student' ? [
     act(t('make_teacher'), 'graduation-cap', async () => { if (await confirm(t('make_teacher_q'), t('make_teacher_t', { name: p.name }), t('make_teacher'), false)) await member(p, 'teacher'); }),
@@ -117,16 +118,26 @@ export async function classScreen(root, cid, tab) {
   const personRow = (p) => {
     const write = teacher && p.email && p.id !== S.user.id ? [act(t('write_savmail'), 'mail', () => mailTo({ to: addr(p) }))] : [];
     const own = teacher && !ro && p.id !== c.ownerId && p.id !== S.user.id ? menuOf(p) : null;
-    const items = write.length || own ? [...write, ...(write.length && own ? ['-'] : []), ...(own || [])] : null;
-    return h('div.prs', who(p, 36), h('div.ptx', h('b.pname', p.name, p.id === S.user.id ? h('sav-badge', { variant: 'primary', appearance: 'soft', pill: true }, t('you')) : null, c.ownerId === p.id ? h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, icon('crown'), ' ', t('owner')) : null), p.email ? h('small.muted', p.email) : null), h('span.spacer'),
+    // in it until a time (as an access on a schedule of the other apps): the window, which its managers change
+    const manages = !!own;
+    const items = write.length || own ? [...write, ...(write.length && own ? ['-'] : []), ...(own ? [...memberItems(p), ...own] : [])] : null;
+    return h('div.prs', who(p, 36), h('div.ptx', h('b.pname', p.name, p.id === S.user.id ? h('sav-badge', { variant: 'primary', appearance: 'soft', pill: true }, t('you')) : null, c.ownerId === p.id ? h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, icon('crown'), ' ', t('owner')) : null), p.email ? h('small.muted', p.email) : null,
+      teacher && p.ends ? windowOf(p, !manages) : null), h('span.spacer'),
       items ? dropBtn('more-vertical', t('more'), items, { placement: 'bottom-end', caret: false }) : null);
   };
+  // the people put in the class from a time to come: «Scheduled», their window, and taking the invitation back
+  const waitingRow = (p) => {
+    const manages = !ro && (p.role === 'student' || c.mine);
+    return h('div.prs', who(p, 36), h('div.ptx', h('b.pname', p.name, LV.waiting({ plan: true })), h('small.muted', p.email), windowOf({ ...p, scheduled: true }, !manages)), h('span.spacer'),
+      manages ? dropBtn('more-vertical', t('more'), [...memberItems({ ...p, scheduled: true }), act(t('remove_access'), 'user-x', async () => { if (await confirmRemove(p.name, c.name)) await member(p, 'remove'); }, { danger: true })], { placement: 'bottom-end', caret: false }) : null);
+  };
+  const waitingOf = (role) => (r.waiting || []).filter((p) => p.role === role);
   const invite = () => (teacher && !ro ? h('sav-card.invite', h('div.prow.wrap', icon('user-plus'), h('div.ptx', h('b', t('invite_title')), h('small.muted', c.joining ? t('invite_t') : t('invite_off'))), h('span.spacer'),
-    c.joining ? [h('b.mono.bigcode', c.code), btn(t('copy_code'), { icon: 'copy', size: 'sm', onclick: () => copyText(c.code) }), btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(joinUrl(), t('link_copied')) })] : btn(t('code_on'), { icon: 'lock-open', size: 'sm', onclick: async () => { await api('cls.code', { cid, op: 'on' }); reload(); } }),
+    c.joining ? [h('b.mono.bigcode', c.code), btn(t('copy_code'), { icon: 'copy', size: 'sm', onclick: () => copyText(c.code) }), btn(t('copy_link'), { icon: 'link', size: 'sm', onclick: () => copyText(joinUrl(), t('link_copied')) })] : btn(t('code_on'), { icon: 'lock-open', size: 'sm', onclick: async () => { await api('cls.code', c.codeOn ? { cid, op: 'until', which: 'code', until: '' } : { cid, op: 'on' }); reload(); } }),
     primary(t('invite_by_email'), { icon: 'mail', size: 'sm', onclick: () => inviteDialog('student') }))) : null);
   const people = h('div.people',
-    h('sav-card.tpanel', h('div.bhead', h('h2', t('teachers')), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, String(teachers.length))), teachers.map(personRow)),
-    h('sav-card.tpanel', h('div.bhead', h('h2', t('students')), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, String(students.length))), students.length ? students.map(personRow) : h('p.muted.tpempty', t(teacher ? 'no_students_t' : 'no_students')), !students.length ? invite() : null));
+    h('sav-card.tpanel', h('div.bhead', h('h2', t('teachers')), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, String(teachers.length))), teachers.map(personRow), waitingOf('teacher').map(waitingRow)),
+    h('sav-card.tpanel', h('div.bhead', h('h2', t('students')), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, String(students.length))), students.length ? students.map(personRow) : h('p.muted.tpempty', t(teacher ? 'no_students_t' : 'no_students')), waitingOf('student').map(waitingRow), !students.length ? invite() : null));
 
   // ---------------------------------------------------------------- grades (loaded when the tab opens)
   const gradesBox = h('div.grades', h('div.wait.small', h('sav-spinner')));
@@ -143,9 +154,32 @@ export async function classScreen(root, cid, tab) {
     sp.frame.querySelector('.desk').scrollTop = 0;
   };
   show(tab);
+  // suspended by the administrators: only its owner opens it, and reads why
+  if (c.suspended) sp.center.prepend(suspension(c.suspended, 'suspended_class'));
+  keep(sp);
   document.title = c.name + ' – SavClasses';
   commands(...commandGroups()); // the search of actions (⌘J): create, the sections, invite, the menu of the class
-  return null;
+  // live: new posts, comments, hand-ins and people appear by themselves (live.js); the teachers see who else is on it
+  return live(cid, c.rev, { onHere: here });
+}
+
+/**
+ * The menu of a post, an assignment or a material: for its teachers pin (announcements, o.pin), edit, open or close by hand,
+ * hide from the students, delete; for everybody but its author, Report. null when empty.
+ */
+export function postMenu(p, o) {
+  const { teacher, ro, write, reload } = o;
+  const mine = p.byId === S.user?.id;
+  const items = [
+    teacher && !ro && o.pin && p.kind === 'post' ? [p.pinned ? 'pin-off' : 'pin', t(p.pinned ? 'unpin' : 'pin'), async () => { await api('cls.pin', { pid: p.pid, on: !p.pinned }); reload(); }] : null,
+    teacher && !ro ? ['pencil', t('edit'), () => write(p.kind, p)] : null,
+    ...(teacher && !ro ? stateItems(p, reload) : []),
+    teacher && !ro ? [p.hidden ? 'eye' : 'eye-off', t(p.hidden ? 'show_students' : 'hide_students'), async () => { await api('cls.hide', { pid: p.pid, on: !p.hidden }); toast(t(p.hidden ? 'shown_done' : 'hidden_done'), 'success'); reload(); }] : null,
+    !mine ? ['flag', t('report'), () => report({ kind: 'post', pid: p.pid }, p.title || t('what_ann'))] : null,
+    teacher && !ro ? '-' : null,
+    teacher && !ro ? ['trash', t('delete'), () => deletePost(p, reload), { danger: true }] : null,
+  ].filter(Boolean).filter((x, i, a) => !(x === '-' && (i === 0 || i === a.length - 1 || a[i - 1] === '-')));
+  return items.length ? dropBtn('more-vertical', t('more'), items, { placement: 'bottom-end', caret: false }) : null;
 }
 
 /**
@@ -156,7 +190,12 @@ export async function classScreen(root, cid, tab) {
  */
 export function classSpace(root, r, o = {}) {
   const c = r.class, cid = c.cid, teacher = c.role === 'teacher', ro = !!c.archived;
-  const reload = () => dispatchEvent(new HashChangeEvent('hashchange'));
+  const reload = redraw;
+  // the permissions as every app of SavOffice shows them (../../assets/savoffice/levels.js): here the two roles of a class,
+  // each with the icon and the words of the level it is closest to
+  const LV = shareLevels({});
+  const roleSelect = (value) => LV.select(value, null, { size: 'md', class: 'rolesel', 'aria-label': t('role') },
+    [['student', t('student'), t('role_student_t'), LV.icon('add')], ['teacher', t('teacher'), t('role_teacher_t'), LV.icon('write')]]);
   const write = (kind, post = null, wtype) => postDialog(c, kind, post, r.topics, () => reload(), wtype);
   const joinUrl = (code = c.code) => new URL('#/join/' + code, location.href.split('#')[0]).href;
   const teachers = r.people.filter((p) => p.role === 'teacher').sort((a, b) => (b.id === c.ownerId) - (a.id === c.ownerId)), // the owner first
@@ -171,6 +210,8 @@ export function classSpace(root, r, o = {}) {
     teacher ? ['download', t('cla_save'), () => import('./files.js').then((m) => m.saveSavcla(cid))] : null,
     teacher ? '-' : null,
     c.mine ? [c.archived ? 'archive-restore' : 'archive', t(c.archived ? 'unarchive' : 'archive'), async () => { if (!c.archived && !(await confirm(t('archive_q'), t('archive_t'), t('archive'), false))) return; await api('cls.archive', { cid, on: !c.archived }); await loadHome(); reload(); }] : null,
+    // a member reports the class (to the administrators of SavOffice); not its owner
+    !c.mine ? ['flag', t('report_class'), () => report({ kind: 'class', cid }, c.name)] : null,
     !c.mine || teachers.length > 1 ? ['log-out', t('leave_class'), async () => { if (!(await confirm(t('leave_q'), t(c.mine ? 'leave_owner_t' : 'leave_t'), t('leave_class')))) return; await api('cls.leave', { cid }); await loadHome(); go('#/'); }, { danger: true }] : null,
     c.mine ? '-' : null,
     c.mine ? ['trash', t('delete_class'), () => deleteClass(c), { danger: true }] : null,
@@ -203,30 +244,81 @@ export function classSpace(root, r, o = {}) {
       save: async (v) => { await setPrefs({ bars: { ...(prefs().bars || {}), ...v } }); layoutTitle(); } });
   }
 
-  /** An account of SavOffice put in the class by its email, as a teacher or a student (cls.invite: they get an email). */
+  /**
+   * «People», as at the top of every sharing window of SavOffice (LV.people): an account of SavOffice put in the class by
+   * its email, as a student or a teacher, told by email or not, from now or from a time to come and until a time
+   * (cls.invite). Its own words under it.
+   */
+  const peopleForm = (role = 'student', after) => {
+    const f = LV.people(async (v) => {
+      try {
+        const r2 = await api('cls.invite', { cid, email: v.email, role: v.role, notify: v.notify, starts: v.starts, ends: v.ends });
+        toast(t(r2.already ? 'invite_already' : r2.scheduled ? 'invite_sched_done' : v.role === 'teacher' ? 'invite_done_t' : 'invite_done_s', { name: r2.name || '' }), 'success');
+        after?.();
+        reload();
+        return true;
+      } catch (e) { fail(e); throw e; }
+    }, { select: roleSelect(role) });
+    return { el: h('div.ipeople', f.el, h('p.muted.small', t('invite_people_t'))), focus: f.focus };
+  };
+  /** The same form in a window (People, ⌘J): who is invited as a student or a teacher. */
   const inviteDialog = (role) => {
-    const mail = h('sav-input', { type: 'email', label: t('invite_email_l'), autocomplete: 'off', autofocus: true });
-    dialog({ title: t(role === 'teacher' ? 'invite_teachers' : 'invite_title'), width: '28rem',
-      body: [h('p.muted', t(role === 'teacher' ? 'invite_email_tt' : 'invite_email_st')), mail],
-      actions: [{ label: t('cancel') }, { label: t('add'), icon: 'user-plus', primary: true, run: async () => {
-        const r2 = await api('cls.invite', { cid, email: String(mail.value || '').trim(), role });
-        toast(t(r2.already ? 'invite_already' : role === 'teacher' ? 'invite_done_t' : 'invite_done_s', { name: r2.name || '' }), 'success');
+    let d = null;
+    const f = peopleForm(role, () => d?.hide());
+    d = dialog({ title: t(role === 'teacher' ? 'invite_teachers' : 'invite_title'), width: '34rem', body: [f.el], actions: [{ label: t('close') }] });
+    requestAnimationFrame(() => f.focus());
+  };
+  /** How long a link (and its code) works: always, 1, 7 or 30 days, until a day and time (as the temporary links of SavDrive). */
+  const untilDialog = (which, current) => {
+    let pick = current ? 'date' : 'ever';
+    const pad = (n) => String(n).padStart(2, '0'), local = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    const at = h('sav-date-picker', { mode: 'datetime', label: t('until_when'), value: local(current ? new Date(current) : new Date(Date.now() + 7 * 86400000)), min: local(new Date()), 'sheet-on-mobile': true, size: 'sm', hidden: pick !== 'date' });
+    const seg = h('sav-radio-group', { appearance: 'buttons', size: 'sm', value: pick, label: t('link_lasts') }, [['ever', 'until_ever'], ['1d', 'until_1d'], ['7d', 'until_7d'], ['30d', 'until_30d'], ['date', 'until_date']].map(([v, k]) => h('sav-radio', { value: v }, t(k))));
+    seg.addEventListener('change', () => { pick = seg.value; at.hidden = pick !== 'date'; });
+    dialog({ title: t('link_until_title'), width: '30rem', body: h('div.form', h('p.muted.small', t('link_until_t')), seg, at),
+      actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: async () => {
+        const H = { '1d': 24, '7d': 168, '30d': 720 };
+        let until = '';
+        if (H[pick]) until = new Date(Date.now() + H[pick] * 3600000).toISOString();
+        else if (pick === 'date') { const v = new Date(String(at.value || '')); if (!at.value || Number.isNaN(+v) || +v < Date.now() + 60000) throw Object.assign(new Error(), { code: 'cls_times' }); until = v.toISOString(); }
+        await api('cls.code', { cid, op: 'until', which, until });
         reload();
       } }] });
   };
-  /** The panel Invite (from the bar, as Share in the editors): the code and the link of the students, the link of the teachers, by email. */
+  /** A link to join: switched on or off (sav-switch), how long it works (a press changes it), a new one. */
+  const linkBox = (which) => {
+    const on = which === 'code' ? c.codeOn : c.tcodeOn, until = which === 'code' ? c.codeUntil : c.tcodeUntil, works = which === 'code' ? c.joining : c.tjoining;
+    const ended = on && until && !works;
+    const sw = h('sav-switch', { checked: on || null }, t(which === 'code' ? 'link_on' : 'tlink_on'));
+    sw.addEventListener('change', async () => { try { await api('cls.code', { cid, op: which === 'code' ? (sw.checked ? 'on' : 'off') : (sw.checked ? 'ton' : 'toff') }); reload(); } catch (e) { sw.checked = !sw.checked; fail(e); } });
+    const date = (iso) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const until_ = on ? h('button.so-lv-until' + (ended ? '.expired' : until ? '.set' : ''), { type: 'button', onclick: () => untilDialog(which, ended ? null : until) },
+      icon('so-lv-timer'), h('span', ended ? t('link_ended', { date: date(until) }) : until ? t('link_until', { date: date(until) }) : t('link_ever'))) : h('small.muted', t('link_off_t'));
+    return h('div.lnk', sw, until_);
+  };
+  /** Under a person in it until a time, or waiting for the start: the window of the access; a press changes it (its managers). */
+  const windowOf = (p, readonly) => LV.window({ starts: p.starts || '', ends: p.ends || '', scheduled: !!p.scheduled, notify: p.notify }, (w) => saveWindow(p, w), { readonly });
+  const saveWindow = async (p, w) => { try { await api('cls.member', { cid, user: p.id, op: 'window', starts: w.starts, ends: w.ends }); toast(t('saved'), 'success'); reload(); } catch (e) { fail(e); throw e; } };
+  /** «Access on a schedule» in the menu of a person (its managers). */
+  const memberItems = (p) => [['calendar-clock', t('access_window'), () => LV.windowDialog({ starts: p.starts || '', ends: p.ends || '', scheduled: !!p.scheduled, notify: p.notify }, (w) => saveWindow(p, w))]];
+  /**
+   * The panel Invite (from the bar, as Share in the editors): «People» (by email, as a student or a teacher, from a time
+   * and until a time, as in every app), then the link and the code of the students and the link of the teachers, each
+   * switched on or off, working until a time, made new.
+   */
   const invitePanel = () => h('div.ipanel',
-    h('section.psec3', h('h3', icon('user'), ' ', t('students')), h('p.muted.small', c.joining ? t('invite_t') : t('invite_off')),
+    h('section.psec3', peopleForm('student').el),
+    h('section.psec3', h('h3', icon('user'), ' ', t('students')), h('p.muted.small', c.joining ? t('invite_t') : t('invite_off')), linkBox('code'),
       c.joining ? h('div.icode', h('b.mono', c.code), iconBtn('copy', t('copy_code'), () => copyText(c.code))) : null,
       h('div.stack', c.joining ? btn(t('copy_link'), { icon: 'link', block: true, onclick: () => copyText(joinUrl(), t('link_copied')) }) : null,
-        primary(t('invite_by_email'), { icon: 'mail', block: true, onclick: () => inviteDialog('student') }),
-        h('div.prow.wrap.iminor', btn(t(c.joining ? 'code_off' : 'code_on'), { icon: c.joining ? 'lock' : 'lock-open', size: 'sm', appearance: 'ghost', onclick: async () => { await api('cls.code', { cid, op: c.joining ? 'off' : 'on' }); reload(); } }),
-          btn(t('new_code'), { icon: 'refresh-cw', size: 'sm', appearance: 'ghost', onclick: async () => { if (!(await confirm(t('new_code_q'), t('new_code_t'), t('new_code'), false))) return; await api('cls.code', { cid, op: 'new' }); reload(); } })))),
-    h('section.psec3', h('h3', icon('graduation-cap'), ' ', t('teachers')), h('p.muted.small', t('invite_teachers_t')),
-      h('div.stack', btn(t('copy_link'), { icon: 'link', block: true, onclick: () => copyText(joinUrl(c.tcode), t('link_copied')) }),
-        primary(t('invite_by_email'), { icon: 'mail', block: true, onclick: () => inviteDialog('teacher') }),
+        h('div.prow.wrap.iminor', btn(t('new_code'), { icon: 'refresh-cw', size: 'sm', appearance: 'ghost', onclick: async () => { if (!(await confirm(t('new_code_q'), t('new_code_t'), t('new_code'), false))) return; await api('cls.code', { cid, op: 'new' }); reload(); } })))),
+    h('section.psec3', h('h3', icon('graduation-cap'), ' ', t('teachers')), h('p.muted.small', t('invite_teachers_t')), linkBox('tcode'),
+      h('div.stack', c.tjoining ? btn(t('copy_link'), { icon: 'link', block: true, onclick: () => copyText(joinUrl(c.tcode), t('link_copied')) }) : null,
         h('div.prow.wrap.iminor', btn(t('new_tcode'), { icon: 'refresh-cw', size: 'sm', appearance: 'ghost', onclick: async () => { if (!(await confirm(t('new_tcode_q'), t('new_tcode_t'), t('new_tcode'), false))) return; await api('cls.code', { cid, op: 'tnew' }); reload(); } })))));
-  const sp = space(root, r, { ...o, spaced: true, actions: [acts, classMenu],
+  // the other teachers on the class now (api cls.poll), as the people on a document in the editors
+  const hereBox = h('span.here');
+  const here = (list) => put(hereBox, list.slice(0, 4).map((p) => h('sav-tooltip', { content: t('here_too', { name: p.name }), delay: 250 }, who(p, 28))));
+  const sp = space(root, r, { ...o, spaced: true, actions: [acts, hereBox, classMenu],
     panels: teacher && !ro ? { invite: [t('invite_short'), 'user-plus', invitePanel] } : null });
   layoutTitle();
   // a right click (a long press) on the bar or on one of its buttons: «Customise bar», the window of the bars
@@ -245,14 +337,14 @@ export function classSpace(root, r, o = {}) {
         ['user-plus', t('invite_short'), () => { if (!sp.frame.querySelector('.ipanel')) sp.openPanel('invite'); }],
         c.joining ? ['copy', t('copy_code'), () => copyText(c.code)] : null,
         c.joining ? ['link', t('copy_link'), () => copyText(joinUrl(), t('link_copied'))] : null,
-        ['link', t('copy_tlink'), () => copyText(joinUrl(c.tcode), t('link_copied'))],
+        c.tjoining ? ['link', t('copy_tlink'), () => copyText(joinUrl(c.tcode), t('link_copied'))] : null,
         ['mail', t('invite_by_email'), () => inviteDialog('student')],
         ['graduation-cap', t('invite_teachers'), () => inviteDialog('teacher')],
       ]] : null,
       ((l) => (l.length ? [t('class_settings'), l] : null))(plainItems(menuItems())),
     ];
   };
-  return { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn };
+  return { sp, write, inviteDialog, joinUrl, teachers, students, commandGroups, createBtn, here, memberItems, windowOf };
 }
 
 /** The items of a menu ([icon, label, run, options] | '-') as commands of ⌘J: no separators nor options, errors shown. */

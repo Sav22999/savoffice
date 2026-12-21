@@ -92,7 +92,8 @@ function is_owner(array $c, int $uid): bool
 
 function role_in(int $classId, int $uid): ?string
 {
-    $r = q('SELECT role FROM ' . t('cls_members') . ' WHERE class_id = ? AND user_id = ?', [$classId, $uid])->fetchColumn();
+    // who was in it until a time now past is out (cls_tick takes them away)
+    $r = q('SELECT role FROM ' . t('cls_members') . ' WHERE class_id = ? AND user_id = ? AND (ends_at IS NULL OR ends_at > UTC_TIMESTAMP())', [$classId, $uid])->fetchColumn();
     return $r === false ? null : (string)$r;
 }
 
@@ -105,6 +106,8 @@ function need_class(array $u, $cid, bool $teacher = false, bool $write = false):
     $c = class_row(is_string($cid) ? $cid : '');
     $role = $c ? role_in((int)$c['id'], $u['id']) : null;
     if (!$c || !$role) fail('not_found', 404);
+    // suspended by the administrators after a report: only its owner opens it (and reads why)
+    if (cls_suspension('class', (int)$c['id']) && !is_owner($c, $u['id'])) fail('cls_suspended', 403);
     if ($teacher && $role !== 'teacher') fail('forbidden', 403);
     if ($write && $c['archived_at']) fail('archived', 409);
     return [$c, $role];
@@ -117,8 +120,92 @@ function need_post(array $u, $pid, bool $teacher = false, bool $write = false): 
     if (!$p) fail('not_found', 404);
     $cid = (string)q('SELECT cid FROM ' . t('cls_classes') . ' WHERE id = ?', [$p['class_id']])->fetchColumn();
     [$c, $role] = need_class($u, $cid, $teacher, $write);
-    if ($role === 'student' && post_hidden($p)) fail('not_found', 404); // not open yet, or closed and hidden
+    if ($role === 'student' && post_hidden($p)) fail('not_found', 404); // not open yet, closed and hidden, or hidden by a teacher
+    // suspended by the administrators: only who wrote it still opens it (and reads why)
+    if ((int)$p['author_id'] !== $u['id'] && cls_suspension('post', (int)$p['id'])) fail('not_found', 404);
     return [$p, $c, $role];
+}
+
+// ---------------------------------------------------------------- several teachers at once
+
+/**
+ * Something changed in a class (a post, a comment, a piece of work, its people, its settings): its revision grows, and the
+ * pages open on it read it again (api cls.poll).
+ */
+function touch_class(int $classId): void
+{
+    q('UPDATE ' . t('cls_classes') . ' SET rev = rev + 1 WHERE id = ?', [$classId]);
+}
+
+/**
+ * UPDATE <table> SET $set (with $args), its version one up, WHERE id = $id: made from the version $sent (as the browser
+ * read it), it is refused when somebody else changed it in between (cls_conflict, with the version now), in one
+ * statement, so two changes at the same moment cannot both pass. No version sent (a page from before): it goes through.
+ * The version now.
+ */
+function save_versioned(string $table, string $set, array $args, int $id, $sent): int
+{
+    $known = $sent !== null && $sent !== '' && is_numeric($sent) && (int)$sent > 0;
+    $st = q('UPDATE ' . t($table) . " SET $set, version = version + 1 WHERE id = ?" . ($known ? ' AND version = ?' : ''), array_merge($args, [$id], $known ? [(int)$sent] : []));
+    $now = (int)q('SELECT version FROM ' . t($table) . ' WHERE id = ?', [$id])->fetchColumn();
+    if ($known && !$st->rowCount()) send_json(['ok' => false, 'error' => 'cls_conflict', 'version' => $now], 409);
+    return $now;
+}
+
+/** {starts, ends} sent by the browser (ISO or empty) as UTC datetimes: a start to come or null (now), an end after both. */
+function window_of(array $b): array
+{
+    $starts = utc_of($b['starts'] ?? null);
+    $ends = utc_of($b['ends'] ?? null);
+    if ($starts !== null && $starts <= gmdate('Y-m-d H:i:s', time() + 30)) $starts = null;
+    if ($ends !== null && ($ends <= gmdate('Y-m-d H:i:s', time() + 30) || ($starts !== null && $ends <= $starts))) fail('cls_times', 422);
+    return [$starts, $ends];
+}
+
+/** What the administrators decided on a content after a report (../identity/moderation.php): ['note', 'at'] or null. */
+function cls_suspension(string $kind, int $id): ?array
+{
+    return function_exists('mod_suspension') ? mod_suspension($kind, $id) : null;
+}
+
+/** The ids among $ids of a kind suspended by the administrators. */
+function cls_suspended_ids(string $kind, array $ids): array
+{
+    return function_exists('mod_suspended_ids') && $ids ? array_flip(mod_suspended_ids($kind, $ids)) : [];
+}
+
+/**
+ * The people put in a class from a time to come join it when it comes (with the email if chosen), and who was in it
+ * until a time now past leaves it (their work stays for the teachers, as when they leave). Asked at every call of the
+ * API: two light reads when nothing is due.
+ */
+function cls_tick(): void
+{
+    try {
+        if (q('SELECT 1 FROM ' . t('cls_members') . ' WHERE ends_at IS NOT NULL AND ends_at <= UTC_TIMESTAMP() LIMIT 1')->fetchColumn()) {
+            $gone = q('SELECT DISTINCT class_id FROM ' . t('cls_members') . ' WHERE ends_at IS NOT NULL AND ends_at <= UTC_TIMESTAMP() LIMIT 500')->fetchAll(PDO::FETCH_COLUMN);
+            q('DELETE FROM ' . t('cls_members') . ' WHERE ends_at IS NOT NULL AND ends_at <= UTC_TIMESTAMP()');
+            foreach ($gone as $id) touch_class((int)$id);
+        }
+        if (!q('SELECT 1 FROM ' . t('cls_invites') . ' WHERE starts_at <= UTC_TIMESTAMP() LIMIT 1')->fetchColumn()) return;
+        $due = q('SELECT * FROM ' . t('cls_invites') . ' WHERE starts_at <= UTC_TIMESTAMP() ORDER BY starts_at LIMIT 100')->fetchAll();
+        foreach ($due as $x) {
+            // taken once: two calls at the same moment do not both send the email
+            if (!q('DELETE FROM ' . t('cls_invites') . ' WHERE class_id = ? AND user_id = ? AND starts_at = ?', [$x['class_id'], $x['user_id'], $x['starts_at']])->rowCount()) continue;
+            $c = q('SELECT * FROM ' . t('cls_classes') . ' WHERE id = ?', [$x['class_id']])->fetch();
+            $p = q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$x['user_id']])->fetch();
+            if (!$c || !$p || $p['status'] !== 'active' || ($x['ends_at'] !== null && $x['ends_at'] <= gmdate('Y-m-d H:i:s'))) continue;
+            $now = role_in((int)$c['id'], (int)$p['id']);
+            if ($now === 'teacher' || $now === $x['role']) continue;
+            if ($now === 'student') q('UPDATE ' . t('cls_members') . " SET role = 'teacher', ends_at = ? WHERE class_id = ? AND user_id = ?", [$x['ends_at'], $c['id'], $p['id']]);
+            else q('INSERT IGNORE INTO ' . t('cls_members') . ' (class_id, user_id, role, joined_at, ends_at) VALUES (?,?,?,?,?)', [$c['id'], $p['id'], $x['role'], now_utc(), $x['ends_at']]);
+            touch_class((int)$c['id']);
+            $by = $x['by_id'] ? q('SELECT * FROM ' . t('users') . ' WHERE id = ?', [$x['by_id']])->fetch() : null;
+            if ($x['notify'] && function_exists('notify_added')) notify_added($c, $p, $by ?: ['name' => $c['name']], (string)$x['role']);
+        }
+    } catch (PDOException $e) {
+        error_log('SavClasses tick: ' . $e->getMessage()); // the tables of the version 4 not there yet
+    }
 }
 
 // ---------------------------------------------------------------- when an assignment is open
@@ -139,6 +226,7 @@ function post_state(array $p): string
 /** Whether the students do not see a post: not open yet, or closed and hidden (after_close). */
 function post_hidden(array $p): bool
 {
+    if (!empty($p['hidden_at'])) return true; // hidden by a teacher
     $st = post_state($p);
     return $st === 'scheduled' || ($st === 'closed' && $p['after_close'] === 'hidden');
 }
@@ -146,7 +234,7 @@ function post_hidden(array $p): bool
 /** post_hidden in SQL, for the posts (as $a) a student sees: NOT (…). */
 function shown_sql(string $a = 'p'): string
 {
-    return "($a.force_state = 'open' OR ($a.force_state = 'closed' AND $a.after_close = 'readonly')
+    return "$a.hidden_at IS NULL AND ($a.force_state = 'open' OR ($a.force_state = 'closed' AND $a.after_close = 'readonly')
         OR ($a.force_state IS NULL AND ($a.opens_at IS NULL OR $a.opens_at <= UTC_TIMESTAMP())
             AND ($a.after_close = 'readonly' OR $a.closes_at IS NULL OR $a.closes_at > UTC_TIMESTAMP())))";
 }
@@ -162,15 +250,15 @@ function need_open(array $p): void
 
 function people_of(int $classId, ?string $role = null): array
 {
-    return q('SELECT u.*, m.role, m.joined_at FROM ' . t('cls_members') . ' m JOIN ' . t('users') . ' u ON u.id = m.user_id
-        WHERE m.class_id = ?' . ($role ? ' AND m.role = ?' : '') . ' ORDER BY m.role = \'teacher\' DESC, u.name', $role ? [$classId, $role] : [$classId])->fetchAll();
+    return q('SELECT u.*, m.role, m.joined_at, m.ends_at FROM ' . t('cls_members') . ' m JOIN ' . t('users') . ' u ON u.id = m.user_id
+        WHERE m.class_id = ? AND (m.ends_at IS NULL OR m.ends_at > UTC_TIMESTAMP())' . ($role ? ' AND m.role = ?' : '') . ' ORDER BY m.role = \'teacher\' DESC, u.name', $role ? [$classId, $role] : [$classId])->fetchAll();
 }
 
 /** A person as the browser sees them: the email only to the teachers (the students see names). */
 function out_person(array $p, bool $teacherSees): array
 {
     return ['id' => (int)$p['id'], 'name' => (string)$p['name'], 'email' => $teacherSees ? (string)$p['email'] : null, 'role' => $p['role'] ?? null,
-        'picture' => function_exists('ident_picture') ? ident_picture($p) : null, 'joined' => iso($p['joined_at'] ?? null)];
+        'picture' => function_exists('ident_picture') ? ident_picture($p) : null, 'joined' => iso($p['joined_at'] ?? null), 'ends' => $teacherSees ? iso($p['ends_at'] ?? null) : null];
 }
 
 function out_class(array $c, string $role, array $extra = []): array
@@ -179,8 +267,20 @@ function out_class(array $c, string $role, array $extra = []): array
     $owner = $oid ? q('SELECT name FROM ' . t('users') . ' WHERE id = ?', [$oid])->fetchColumn() : '';
     return array_merge(['cid' => $c['cid'], 'name' => $c['name'], 'section' => $c['section'], 'subject' => $c['subject'], 'room' => $c['room'], 'descr' => (string)$c['descr'],
         'color' => $c['color'], 'role' => $role, 'owner' => (string)$owner, 'ownerId' => $oid, 'mine' => false, 'archived' => iso($c['archived_at']), 'created' => iso($c['created_at']),
-        // the codes only to its teachers: they choose who receives them (tcode: to join as a teacher)
-        'code' => $role === 'teacher' ? $c['code'] : null, 'joining' => $role === 'teacher' ? (bool)$c['joining'] : null, 'tcode' => $role === 'teacher' ? $c['tcode'] : null], $extra);
+        // the codes only to its teachers: they choose who receives them (tcode: to join as a teacher), switched on or off
+        // and working until a time (codeUntil, tcodeUntil)
+        'code' => $role === 'teacher' ? $c['code'] : null, 'joining' => $role === 'teacher' ? code_works($c, 'code') : null, 'tcode' => $role === 'teacher' ? $c['tcode'] : null,
+        'tjoining' => $role === 'teacher' ? code_works($c, 'tcode') : null, 'codeOn' => $role === 'teacher' ? (bool)$c['joining'] : null, 'tcodeOn' => $role === 'teacher' ? (bool)($c['tjoining'] ?? 1) : null, 'codeUntil' => $role === 'teacher' ? iso($c['code_until'] ?? null) : null, 'tcodeUntil' => $role === 'teacher' ? iso($c['tcode_until'] ?? null) : null,
+        // the version of its settings (a change from an older one is refused) and the revision of everything in it
+        'version' => (int)($c['version'] ?? 1), 'rev' => (int)($c['rev'] ?? 1)], $extra);
+}
+
+/** Whether a code of a class lets people in now: switched on and its time not passed. $which: code (students) | tcode (teachers). */
+function code_works(array $c, string $which): bool
+{
+    $on = $which === 'code' ? (bool)$c['joining'] : (bool)($c['tjoining'] ?? 1);
+    $until = $c[$which === 'code' ? 'code_until' : 'tcode_until'] ?? null;
+    return $on && ($until === null || $until > gmdate('Y-m-d H:i:s'));
 }
 
 /** The fields of a class sent by the browser, checked. */
@@ -241,10 +341,13 @@ function files_by(string $col, array $ids): array
     return $out;
 }
 
-function out_comment(array $k, array $u, string $role): array
+function out_comment(array $k, array $u, string $role, ?array $suspended = null): array
 {
+    // hidden: by a teacher (the students no longer see it; its author and the teachers do); suspended: by the
+    // administrators (only its author sees it, with why)
     return ['id' => (int)$k['id'], 'body' => $k['body'], 'by' => (string)($k['author_name'] ?? ''), 'byId' => (int)$k['author_id'], 'picture' => null, 'at' => iso($k['created_at']),
-        'private' => $k['private_for'] !== null, 'mine' => (int)$k['author_id'] === $u['id'], 'canDelete' => (int)$k['author_id'] === $u['id'] || $role === 'teacher'];
+        'private' => $k['private_for'] !== null, 'mine' => (int)$k['author_id'] === $u['id'], 'canDelete' => (int)$k['author_id'] === $u['id'] || $role === 'teacher',
+        'hidden' => !empty($k['hidden_at']), 'canHide' => $role === 'teacher', 'suspended' => $suspended];
 }
 
 /**
@@ -260,8 +363,15 @@ function comments_of(array $postIds, array $u, string $role, bool $private): arr
     if ($private && $role !== 'teacher') $args[] = $u['id'];
     $rows = q('SELECT k.*, u.name AS author_name FROM ' . t('cls_comments') . ' k JOIN ' . t('users') . " u ON u.id = k.author_id
         WHERE k.post_id IN ($in) AND $where ORDER BY k.created_at, k.id LIMIT 20000", $args)->fetchAll();
+    $sus = cls_suspended_ids('comment', array_map(fn($k) => (int)$k['id'], $rows));
     $out = [];
-    foreach ($rows as $k) $out[(int)$k['post_id']][] = out_comment($k, $u, $role) + ['for' => $k['private_for'] !== null ? (int)$k['private_for'] : null];
+    foreach ($rows as $k) {
+        $own = (int)$k['author_id'] === $u['id'];
+        // hidden by a teacher: out for the students but its author; suspended: out for everybody but its author
+        if (!empty($k['hidden_at']) && $role !== 'teacher' && !$own) continue;
+        if (isset($sus[(int)$k['id']]) && !$own) continue;
+        $out[(int)$k['post_id']][] = out_comment($k, $u, $role, isset($sus[(int)$k['id']]) ? cls_suspension('comment', (int)$k['id']) : null) + ['for' => $k['private_for'] !== null ? (int)$k['private_for'] : null];
+    }
     return $out;
 }
 
@@ -272,7 +382,7 @@ function out_post(array $p, array $files = [], array $comments = [], array $extr
         'files' => $files, 'due' => iso($p['due_at']), 'points' => $p['points'] === null ? null : (int)$p['points'], 'pinned' => (bool)$p['pinned'],
         'by' => $author === false ? '' : (string)$author, 'byId' => $p['author_id'] ? (int)$p['author_id'] : null, 'created' => iso($p['created_at']), 'updated' => iso($p['updated_at']),
         'comments' => $comments, 'wtype' => $p['wtype'] ?? 'assignment', 'opens' => iso($p['opens_at']), 'closes' => iso($p['closes_at']), 'force' => $p['force_state'], 'afterClose' => $p['after_close'],
-        'state' => post_state($p)] + $extra;
+        'state' => post_state($p), 'version' => (int)($p['version'] ?? 1), 'hidden' => !empty($p['hidden_at'])] + $extra;
 }
 
 /** Whether a piece of work is late: handed in after the due moment, or not handed in and the moment passed. */
@@ -303,7 +413,7 @@ function out_sub(?array $s, array $post, array $files = []): array
 {
     return ['state' => $s ? $s['state'] : 'draft', 'text' => $s ? (string)$s['text'] : '', 'links' => $s ? links_out($s['links']) : [], 'files' => $files,
         'handed' => iso($s['handed_at'] ?? null), 'grade' => $s ? grade_out($s['grade']) : null, 'feedback' => $s ? (string)$s['feedback'] : '',
-        'returned' => iso($s['returned_at'] ?? null), 'late' => late($post, $s), 'updated' => iso($s['updated_at'] ?? null)];
+        'returned' => iso($s['returned_at'] ?? null), 'late' => late($post, $s), 'updated' => iso($s['updated_at'] ?? null), 'version' => (int)($s['version'] ?? 0)];
 }
 
 function sub_row(int $postId, int $uid): ?array
@@ -410,12 +520,16 @@ function may_read_file(array $f, array $u): bool
 {
     $role = role_in((int)$f['class_id'], $u['id']);
     if (!$role) return false;
+    // suspended by the administrators: the files of a post only to who wrote it, those of a piece of work only to its student
+    if ($f['post_id'] !== null && cls_suspension('post', (int)$f['post_id']) && (int)q('SELECT author_id FROM ' . t('cls_posts') . ' WHERE id = ?', [$f['post_id']])->fetchColumn() !== $u['id']) return false;
+    if ($f['sub_id'] !== null && $role === 'teacher' && cls_suspension('work', (int)$f['sub_id'])) return false;
     if ($role === 'teacher') return $f['post_id'] !== null || $f['sub_id'] !== null || (int)$f['owner_id'] === $u['id'];
     // a student: never the files of an assignment they no longer see (or not yet), their copies included
     $postId = $f['post_id'] ?? q('SELECT post_id FROM ' . t('cls_submissions') . ' WHERE id = ?', [$f['sub_id']])->fetchColumn();
     if ($postId) {
         $p = q('SELECT * FROM ' . t('cls_posts') . ' WHERE id = ?', [$postId])->fetch();
         if (!$p || post_hidden($p)) return false;
+        if ($f['post_id'] !== null && cls_suspension('post', (int)$p['id']) && (int)$p['author_id'] !== $u['id']) return false;
     }
     if ($f['sub_id'] !== null) return (int)q('SELECT student_id FROM ' . t('cls_submissions') . ' WHERE id = ?', [$f['sub_id']])->fetchColumn() === $u['id'];
     if ($f['post_id'] !== null) return true;
