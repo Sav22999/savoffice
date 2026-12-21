@@ -1,14 +1,16 @@
 /**
  * The editor of an invitation: on the side what it says (the event), how it looks, how guests answer and what they can
  * bring; next to it the invitation as the guests will see it, drawn again at every change. It saves by itself while one
- * works (inv.save, only the parts that changed). Its guests, things to bring and board are the other tab (guests.js).
- * A draft is seen only by its hosts: "Publish" gives it its link.
+ * works, together with its co-hosts: only the parts that changed leave, and the changes of the others come in while one
+ * works (collab.js, inv.sync). Its guests, things to bring and board are the other tab (guests.js). A draft is seen only
+ * by its hosts: "Publish" gives it its link. A co-host who can only look sees everything and changes nothing.
  */
 import '../../assets/savoffice/report.js'; // the icon of a suspended item (ban), where the icons of savcomponents.com are kept out
-import { btn, colorPop, confirm, copyText, dialog, dropBtn, fail, field, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
+import { btn, colorPop, confirm, copyText, dialog, dropBtn, errText, face, fail, field, h, icon, iconBtn, mobile, num, primary, put, segmented, select, toast } from './ui.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { t } from './i18n.js';
-import { S, api, inviteHash, keep, shareLink, toTrash } from './store.js';
+import { S, api, drop, inviteHash, keep, shareLink, toTrash } from './store.js';
+import { Sync, itemCode } from './collab.js';
 import { commands, go, prefs, setPrefs, userMenu } from './account.js';
 import { ANIMS, ANIM_AMOUNT, ANIM_LEN, ANIM_WHEN, FONTS, FONT_STACK, FRAMES, GROUPS, KINDS, PALETTES, PATTERNS, STYLES, applyLook, kindIcon, lookOf, patternCss, styleOf } from './themes.js';
 import { animOpts, celebrate } from './anim.js';
@@ -37,7 +39,7 @@ export async function shrinkImage(file, side = 1600, limit = 420000) {
   } finally { URL.revokeObjectURL(url); }
 }
 
-const uid = () => Math.random().toString(36).slice(2, 10);
+const uid = () => itemCode().slice(0, 8); // the id of a new question, choice or moment: kept by the server as it is
 
 /** The window to share an invitation: its link, the system's sheet, and the usual chats. */
 export function shareDialog(E, o = {}) {
@@ -61,48 +63,72 @@ export function shareDialog(E, o = {}) {
 export async function editorScreen(root, id, tab = 'edit') {
   const r = await api('inv.get', undefined, { id });
   const E = r.event;
-  let items = r.items.map((i) => ({ id: i.id, label: i.label, qty: i.qty, link: i.link }));
-  let pending = {}, timer = 0, saving = null, gone = false;
+  // the things to bring are part of the invitation for editing together (E.items): the same array all along
+  E.items = r.items.map((i) => ({ id: i.id, label: i.label, qty: i.qty, link: i.link }));
+  const items = E.items;
+  const ro = E.role === 'viewer'; // a co-host who only looks
+  let gone = false;
   const status = h('span.savest', { 'aria-live': 'polite' });
   const setStatus = (k) => { status.textContent = k ? t(k) : ''; status.dataset.s = k; };
 
-  // ---------------------------------------------------------------- saving as one works
-  async function flush() {
-    clearTimeout(timer);
-    if (!Object.keys(pending).length) return saving;
-    const body = { id: E.id, ...pending };
-    pending = {};
-    setStatus('saving');
-    saving = api('inv.save', body).then((res) => {
-      const x = res.event;
-      // the ids the server gave to new questions, choices and moments
-      if ('settings' in body) E.settings.questions.forEach((q, i) => { const s = x.settings.questions[i]; if (!s) return; q.id = s.id; (q.opts || []).forEach((o, j) => { if (s.opts?.[j]) o.id = s.opts[j].id; }); });
-      if ('parts' in body && x.parts.length === E.parts.length) E.parts.forEach((p, i) => { p.id = x.parts[i].id; });
-      if (res.items) items.forEach((it, i) => { if (res.items[i]) it.id = res.items[i].id; });
-      Object.assign(E, { state: x.state, status: x.status, counts: x.counts, updated: x.updated, weather: x.weather, lat: x.lat, lng: x.lng });
-      keep(x);
-      if (!Object.keys(pending).length) setStatus('saved');
-      refreshHead();
-      paintPreview();
-    }).catch((e) => { setStatus('not_saved'); Object.assign(pending, { ...body, ...pending }); delete pending.id; fail(e); });
-    return saving;
-  }
-  const save = (part, now = false) => { Object.assign(pending, part); setStatus('changed'); clearTimeout(timer); timer = setTimeout(flush, now ? 0 : 700); paintPreview(); };
-  const saveSettings = (now) => save({ settings: E.settings }, now);
-  const saveTheme = () => save({ theme: E.theme });
-  const saveItems = () => save({ items });
+  // ---------------------------------------------------------------- saving as one works, together with the co-hosts
+  const reloadEditor = () => { if (gone) return; gone = true; sync.stop(); dispatchEvent(new HashChangeEvent('hashchange')); };
+  const sync = new Sync(E, {
+    state: (k) => setStatus(ro ? '' : k),
+    brief: (b) => { if (!b || gone) return; Object.assign(E, { state: b.state, counts: b.counts, updated: b.updated }); keep({ ...b, starred: E.starred, archived: E.archived, role: E.role, shared: E.shared, owner: E.owner }); refreshHead(); },
+    weather: (w) => { E.weather = w; paintPreview(); },
+    remote: (touched) => remote(touched),
+    people: (list) => drawPeople(list),
+    role: reloadEditor,
+    reload: reloadEditor,
+    // the access ended, or the invitation went (its owner removed this person, put it in the trash, it was suspended)
+    gone: (e) => { if (gone) return; toast(['not_found', 'forbidden', 'suspended'].includes(e.code) ? t('ch_gone') : errText(e), 'danger'); if (['not_found', 'forbidden', 'suspended'].includes(e.code)) { drop(E.id); go('#/'); } },
+    bad: (c) => toast(errText({ code: c }), 'danger'),
+  });
+  const flush = () => sync.flush();
+  const save = (part, now = false) => { if (ro) return; sync.changed(now); paintPreview(); };
+  const saveSettings = (now) => save(null, now);
+  const saveTheme = () => save();
+  const saveItems = () => save();
   // ⌘S / Ctrl+S: the invitation saves as one works, so the keys save at once instead of opening the browser's «Save page»
   // (as SavForms and SavDocuments), also while writing in a field; with nothing left to save they just say «Saved»
-  const saveNow = () => { if (Object.keys(pending).length) flush(); else if (status.dataset.s !== 'saving') setStatus('saved'); };
+  const saveNow = () => { if (sync.pending) flush(); else if (status.dataset.s !== 'saving' && !ro) setStatus('saved'); };
   const onSaveKey = (e) => { if (gone || !(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 's') return; e.preventDefault(); saveNow(); };
   addEventListener('keydown', onSaveKey);
-  const onUnload = (e) => { if (Object.keys(pending).length) { flush(); e.preventDefault(); e.returnValue = ''; } };
+  const onUnload = (e) => { if (!ro && sync.pending) { flush(); e.preventDefault(); e.returnValue = ''; } };
   addEventListener('beforeunload', onUnload);
+
+  /** What the others changed is in E: the title, the head, the invitation and the panel follow (a field being written keeps its place). */
+  let stale = false;
+  function remote() {
+    if (gone) return;
+    if (title.value !== (E.title || '')) title.value = E.title || '';
+    refreshHead(true);
+    paintPreview();
+    if (mode !== 'edit') return;
+    if (panel.matches(':focus-within')) {
+      panel.querySelectorAll('sav-input, sav-textarea').forEach((n) => { if (!n._get) return; const v = n._get() ?? ''; if (n.value !== v) n.value = v; });
+      stale = true;
+    } else redrawPanel();
+  }
+  function redrawPanel() {
+    const top = panel.querySelector('.pbody')?.scrollTop || 0;
+    drawSide();
+    const nb = panel.querySelector('.pbody');
+    if (nb && top) nb.scrollTop = top;
+  }
+  /** Who else has it open: their faces in the bar, with where they are. */
+  const peopleBox = h('div.epeople');
+  const PART_WORDS = { event: 'p_event', look: 'p_look', answers: 'p_answers', bring: 'p_bring', guests: 'tab_guests' };
+  function drawPeople(list) {
+    const seen = new Set();
+    put(peopleBox, list.filter((p) => !seen.has(p.name) && seen.add(p.name)).slice(0, 5).map((p) => { const f = face(p.name, p.hue, 28); const w = t('ch_here', { n: p.name }) + (PART_WORDS[p.part] ? ' · ' + t(PART_WORDS[p.part]) : ''); f.title = w; f.setAttribute('aria-label', w); return f; }));
+  }
 
   // ---------------------------------------------------------------- the frame, as in the other editors of SavOffice
   // the bar on top (logo, title, status, actions), the parts of the invitation on the left, the invitation in the middle with
   // its status bar, the panel of what is chosen on the right and its rail (at the bottom on phones)
-  const title = h('sav-input.dtitle', { value: E.title || '', maxlength: 200, size: 'sm', placeholder: t('untitled'), 'aria-label': t('f_title'), spellcheck: 'false' });
+  const title = h('sav-input.dtitle', { value: E.title || '', maxlength: 200, size: 'sm', placeholder: t('untitled'), 'aria-label': t('f_title'), spellcheck: 'false', readonly: ro || null });
   title.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') title.blur(); });
   title.addEventListener('input', () => { E.title = title.value; save({ title: title.value }); refreshHead(true); });
   const badge = h('span.ebadge');
@@ -114,14 +140,27 @@ export async function editorScreen(root, id, tab = 'edit') {
     put(badge, stateBadge(E));
     put(guestsB, h('span.lbl', t('tab_guests')), E.counts.heads ? h('span.tcount', String(E.counts.heads)) : null);
     guestsB.variant = mode === 'guests' ? 'primary' : 'neutral'; guestsB.appearance = mode === 'guests' ? 'soft' : 'ghost';
-    put(pubBtn, E.status === 'draft' ? primary(t('publish'), { icon: 'send', size: 'sm', onclick: publish }) : primary(t('share'), { icon: 'user-plus', size: 'sm', onclick: () => share() }));
+    put(pubBtn, E.status === 'draft' ? (ro ? null : primary(t('publish'), { icon: 'send', size: 'sm', onclick: publish })) : primary(t('share'), { icon: 'user-plus', size: 'sm', onclick: () => share() }));
+    if (coB) put(coB, h('span.lbl', t('cohosts')), E.people ? h('span.tcount', String(E.people)) : null);
     drawOutline();
+  };
+  // the co-hosts (only the owner shares): the people who organise it, apart from the link of the guests
+  const coB = E.role === 'owner' ? h('sav-button.cbtn', { icon: 'users-round', appearance: 'ghost', variant: 'neutral', size: 'md', label: t('cohosts'), title: t('cohosts_t') }) : null;
+  const openCohosts = async () => { await flush(); (await import('./cohosts.js')).cohostsDialog(E, (n) => { E.people = n; refreshHead(); }); };
+  coB?.addEventListener('click', openCohosts);
+  // a co-host sees whose it is and what they can do
+  const sharedNote = E.role !== 'owner' ? h('span.eshared', { title: t(ro ? 'ch_you_view' : 'ch_you_edit') }, icon('users-round'), ' ', t(ro ? 'ch_by_view' : 'ch_by_edit', { n: E.owner || '' })) : null;
+  const leaveIt = async () => {
+    if (!(await confirm(t('ch_leave'), t('ch_leave_t'), t('ch_leave')))) return;
+    await flush(); sync.stop(); gone = true;
+    await api('inv.leave', { id: E.id }); drop(E.id); toast(t('ch_left'), 'success'); go('#/');
   };
   // the panel Answers is where who can answer is chosen: «More settings» of the window to share opens it
   const share = () => shareDialog(E, { settings: () => { show('edit'); setTab('answers', true); } });
+  const setState = (v) => { E.status = v; save(null, true); refreshHead(); };
   async function publish() {
     if (!E.starts) { toast(t('err_date_required'), 'danger'); show('edit'); setTab('event', true); return; }
-    save({ status: 'published' }, true);
+    setState('published');
     await flush();
     if (E.status === 'published') { toast(t('published'), 'success'); share(); }
   }
@@ -132,13 +171,15 @@ export async function editorScreen(root, id, tab = 'edit') {
     ['eye', t('preview'), openPreview],
     E.status !== 'draft' ? ['link', t('copy_link'), () => copyText(shareLink(E.id), t('link_copied'))] : null,
     '-',
-    E.status === 'published' ? ['pencil', t('unpublish'), async () => { if (await confirm(t('unpublish'), t('unpublish_t'), t('unpublish'), false)) { save({ status: 'draft' }, true); } }] : null,
-    E.status === 'published' ? ['ban', t('cancel_event'), async () => { if (await confirm(t('cancel_event'), t('cancel_event_t'), t('cancel_event'))) { save({ status: 'cancelled' }, true); } }] : null,
-    E.status === 'cancelled' ? ['rotate-ccw', t('restore_event'), () => save({ status: 'published' }, true)] : null,
+    !ro && E.status === 'published' ? ['pencil', t('unpublish'), async () => { if (await confirm(t('unpublish'), t('unpublish_t'), t('unpublish'), false)) setState('draft'); }] : null,
+    !ro && E.status === 'published' ? ['ban', t('cancel_event'), async () => { if (await confirm(t('cancel_event'), t('cancel_event_t'), t('cancel_event'))) setState('cancelled'); }] : null,
+    !ro && E.status === 'cancelled' ? ['rotate-ccw', t('restore_event'), () => setState('published')] : null,
     ['copy-plus', t('duplicate'), duplicate],
     ['download', t('download_savinv'), downloadInv],
     ['printer', t('print_invite'), openPreview],
-    '-', ['trash', t('to_trash'), async () => { await flush(); pending = {}; await toTrash(E); go('#/'); }, { danger: true }],
+    E.role === 'owner' ? ['users-round', t('cohosts'), openCohosts] : null,
+    // the trash is the owner's; a co-host takes it away from their own list
+    '-', E.role === 'owner' ? ['trash', t('to_trash'), async () => { await flush(); sync.stop(); gone = true; await toTrash(E); go('#/'); }, { danger: true }] : ['log-out', t('ch_leave'), leaveIt, { danger: true }],
   ];
   // the title bar, as in SavForms and the other editors of SavOffice: the logo and the title on the left, ⋮ and the account on
   // the right (always); between them the buttons each person chooses, in their order (⋮ → Customise the bars, kept with the account)
@@ -152,8 +193,8 @@ export async function editorScreen(root, id, tab = 'edit') {
   // phones: no room for the buttons that are also in ⋮
   const barPick = () => { const l = BARS ? BARS.pick(prefs().bars?.title, TITLE_DEF, TITLE_ITEMS) : TITLE_DEF; return mobile() ? l.filter((k) => !['download', 'duplicate', 'print'].includes(k)) : l; };
   const fixedL = [h('a.ehome', { href: '#/', title: t('back_invites'), 'aria-label': t('back_invites'), onclick: async (e) => { e.preventDefault(); await flush(); go('#/'); } }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' })),
-    h('div.etitle', title, h('div.emeta', badge, status))];
-  const fixedR = [dropBtn('ellipsis-vertical', t('more'), () => [...moreList(), ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : [])], { caret: false, placement: 'bottom-end' }), userMenu()];
+    h('div.etitle', title, h('div.emeta', badge, sharedNote, status))];
+  const fixedR = [peopleBox, coB, dropBtn('ellipsis-vertical', t('more'), () => [...moreList(), ...(!mobile() && BARS ? ['-', ['settings-2', BARS.menuLabel(), () => barsDialog()]] : [])], { caret: false, placement: 'bottom-end' }), userMenu()];
   const top = h('header.etop');
   const layoutTitle = () => put(top, fixedL, (BARS ? BARS.layout(barPick()) : barPick()).map((k) => (k === '|' ? h('span.esep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('span.spacer') : T2[k])), fixedR);
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice. */
@@ -227,7 +268,8 @@ export async function editorScreen(root, id, tab = 'edit') {
   const group = (title, ...rows) => h('div.osec', title ? h('h3', title) : null, h('sav-card.ocard', { appearance: 'outlined' }, h('div.orows', rows.filter(Boolean))));
   const sw = (on, label, help, onchange) => { const s = h('sav-switch', { checked: on || null, 'aria-label': label }); s.addEventListener('change', () => onchange(s.checked)); return row(label, help, s); };
   const setSw = (k, label, help, o = {}) => sw(E.settings[k], label, help, (v) => { E.settings[k] = v; saveSettings(); o.then?.(v); });
-  const text = (label, value, onchange, o = {}) => { const n = h(o.multi ? 'sav-textarea' : 'sav-input', { label, value: value || '', maxlength: o.max || 200, rows: o.multi ? o.rows || 4 : null, resize: o.multi ? 'auto' : null, placeholder: o.ph || null, help: o.help || null, size: o.size || null }); n.addEventListener('keydown', (e) => e.stopPropagation()); n.addEventListener('input', () => onchange(n.value)); return n; };
+  // o.get: where the value is, so that a change of a co-host shows in the field even while it is being written
+  const text = (label, value, onchange, o = {}) => { const n = h(o.multi ? 'sav-textarea' : 'sav-input', { label, value: value || '', maxlength: o.max || 200, rows: o.multi ? o.rows || 4 : null, resize: o.multi ? 'auto' : null, placeholder: o.ph || null, help: o.help || null, size: o.size || null }); n._get = o.get || null; n.addEventListener('keydown', (e) => e.stopPropagation()); n.addEventListener('input', () => onchange(n.value)); return n; };
   const datePick = (label, iso, onchange, o = {}) => {
     const i = h('sav-date-picker', { 'sheet-on-mobile': true, mode: 'datetime', 'time-zone': E.tz || LOCAL_TZ, value: toLocalInput(iso, E.tz), placeholder: t('not_set'), size: 'sm', label: o.bare ? null : label, 'aria-label': label });
     i.addEventListener('change', () => onchange(fromLocalInput(i.value, E.tz)));
@@ -238,26 +280,26 @@ export async function editorScreen(root, id, tab = 'edit') {
   function eventTab() {
     const box = h('div.stack');
     const draw = () => put(box,
-      text(t('f_hosts'), E.hosts, (v) => { E.hosts = v; save({ hosts: v }); }, { max: 200, ph: t('f_hosts_ph'), help: t('f_hosts_t') }),
+      text(t('f_hosts'), E.hosts, (v) => { E.hosts = v; save({ hosts: v }); }, { max: 200, ph: t('f_hosts_ph'), help: t('f_hosts_t'), get: () => E.hosts }),
       h('div.grid2', { 'data-k': 'when' }, datePick(t('f_starts'), E.starts, (v) => { E.starts = v; save({ starts: v }); }), datePick(t('f_ends'), E.ends, (v) => { E.ends = v; save({ ends: v }); }, { clear: true, redraw: draw })),
       select(t('timezone'), ZONES.map((z) => [z, z.replace(/_/g, ' ')]), E.tz || LOCAL_TZ, (v) => { E.tz = v; save({ tz: v }); draw(); }, { searchable: true }),
       h('sav-divider'),
-      h('div.stack', { 'data-k': 'where' }, text(t('f_place'), E.place, (v) => { E.place = v; save({ place: v }); }, { max: 200, ph: t('f_place_ph') }),
-      text(t('f_address'), E.address, (v) => { E.address = v; save({ address: v }); }, { max: 400, ph: t('f_address_ph') }),
+      h('div.stack', { 'data-k': 'where' }, text(t('f_place'), E.place, (v) => { E.place = v; save({ place: v }); }, { max: 200, ph: t('f_place_ph'), get: () => E.place }),
+      text(t('f_address'), E.address, (v) => { E.address = v; save({ address: v }); }, { max: 400, ph: t('f_address_ph'), get: () => E.address }),
       h('div.prow.wrap', btn(t('find_map'), { icon: 'map-pin', size: 'sm', onclick: () => findPlace(draw) }),
         E.lat != null ? h('sav-badge', { variant: 'success', appearance: 'soft', pill: true }, icon('check'), ' ', t('on_map')) : h('small.muted', t('on_map_t')),
         E.lat != null ? btn(t('remove'), { size: 'sm', appearance: 'ghost', onclick: () => { E.lat = E.lng = null; save({ lat: null, lng: null }); draw(); } }) : null)),
       h('sav-divider'),
-      h('div', { 'data-k': 'descr' }, text(t('f_descr'), E.descr, (v) => { E.descr = v; save({ descr: v }); }, { multi: true, max: 5000, rows: 5, ph: t('f_descr_ph') })),
+      h('div', { 'data-k': 'descr' }, text(t('f_descr'), E.descr, (v) => { E.descr = v; save({ descr: v }); }, { multi: true, max: 5000, rows: 5, ph: t('f_descr_ph'), get: () => E.descr })),
       h('div.osec', { 'data-k': 'parts' }, h('h3', t('parts')), h('p.muted.small', t('parts_t')), partsBox()));
     draw();
     return box;
   }
   function partsBox() {
     const box = h('div.stack');
-    const draw = () => put(box, E.parts.map((p, i) => h('div.epart', h('div.grow.stack', h('div.grid2', text(t('part_title'), p.title, (v) => { p.title = v; save({ parts: E.parts }); }, { max: 120, ph: t('part_title_ph'), size: 'sm' }),
-      datePick(t('part_time'), p.time, (v) => { p.time = v; save({ parts: E.parts }); })), text(t('part_place'), p.place, (v) => { p.place = v; save({ parts: E.parts }); }, { max: 200, size: 'sm', ph: t('part_place_ph') })),
-    iconBtn('trash', t('remove'), () => { E.parts.splice(i, 1); save({ parts: E.parts }); draw(); }))),
+    const draw = () => put(box, E.parts.map((p, i) => h('div.epart', h('div.grow.stack', h('div.grid2', text(t('part_title'), p.title, (v) => { p.title = v; save({ parts: E.parts }); }, { max: 120, ph: t('part_title_ph'), size: 'sm', get: () => p.title }),
+      datePick(t('part_time'), p.time, (v) => { p.time = v; save({ parts: E.parts }); })), text(t('part_place'), p.place, (v) => { p.place = v; save({ parts: E.parts }); }, { max: 200, size: 'sm', ph: t('part_place_ph'), get: () => p.place })),
+    iconBtn('trash', t('remove'), () => { const k = E.parts.indexOf(p); if (k >= 0) E.parts.splice(k, 1); save({ parts: E.parts }); draw(); }))),
     E.parts.length < 8 ? btn(t('add_part'), { icon: 'plus', size: 'sm', appearance: 'outline', onclick: () => { E.parts.push({ id: uid(), title: '', time: E.starts || null, place: '' }); save({ parts: E.parts }); draw(); } }) : null);
     draw();
     return box;
@@ -359,18 +401,18 @@ export async function editorScreen(root, id, tab = 'edit') {
     const qs = E.settings.questions, box = h('div.stack');
     const draw = () => put(box, qs.map((q, i) => {
       const opts = q.t === 'single' || q.t === 'multi' ? h('div.qopts', (q.opts || []).map((o, j) => h('div.prow', icon(q.t === 'single' ? 'circle' : 'square'),
-        h('div.grow', text(null, o.label, (v) => { o.label = v; saveSettings(); }, { max: 200, size: 'sm', ph: t('option_n', { n: j + 1 }) })),
-        iconBtn('x', t('remove'), () => { q.opts.splice(j, 1); saveSettings(); draw(); }))),
+        h('div.grow', text(null, o.label, (v) => { o.label = v; saveSettings(); }, { max: 200, size: 'sm', ph: t('option_n', { n: j + 1 }), get: () => o.label })),
+        iconBtn('x', t('remove'), () => { const k = q.opts.indexOf(o); if (k >= 0) q.opts.splice(k, 1); saveSettings(); draw(); }))),
       btn(t('add_option'), { icon: 'plus', size: 'sm', appearance: 'ghost', onclick: () => { q.opts.push({ id: uid(), label: '' }); saveSettings(); draw(); } })) : null;
       return h('sav-card.qcard', { appearance: 'outlined' }, h('div.stack',
-        h('div.prow', h('div.grow', text(null, q.title, (v) => { q.title = v; saveSettings(); }, { max: 300, ph: t('q_title_ph'), size: 'sm' })),
+        h('div.prow', h('div.grow', text(null, q.title, (v) => { q.title = v; saveSettings(); }, { max: 300, ph: t('q_title_ph'), size: 'sm', get: () => q.title })),
           select(null, [['short', t('qt_short')], ['long', t('qt_long')], ['single', t('qt_single')], ['multi', t('qt_multi')]], q.t, (v) => { q.t = v; if ((v === 'single' || v === 'multi') && !q.opts?.length) q.opts = [{ id: uid(), label: '' }, { id: uid(), label: '' }]; saveSettings(); draw(); }, { 'aria-label': t('q_type') })),
         opts,
         h('div.prow.wrap.qfoot', select(null, [['yes', t('q_who_yes')], ['all', t('q_who_all')]], q.who, (v) => { q.who = v; saveSettings(); }, { 'aria-label': t('q_who'), class: 'qwho' }),
           (() => { const s = h('sav-switch', { checked: q.req || null, size: 'sm' }, t('required')); s.addEventListener('change', () => { q.req = s.checked; saveSettings(); }); return s; })(), h('div.spacer'),
-          i > 0 ? iconBtn('arrow-up', t('move_up'), () => { qs.splice(i - 1, 0, qs.splice(i, 1)[0]); saveSettings(); draw(); }) : null,
-          i < qs.length - 1 ? iconBtn('arrow-down', t('move_down'), () => { qs.splice(i + 1, 0, qs.splice(i, 1)[0]); saveSettings(); draw(); }) : null,
-          iconBtn('trash', t('remove'), () => { qs.splice(i, 1); saveSettings(); draw(); }))));
+          i > 0 ? iconBtn('arrow-up', t('move_up'), () => { const k = qs.indexOf(q); if (k > 0) { qs.splice(k - 1, 0, qs.splice(k, 1)[0]); sync.moved('questions', q.id); } draw(); }) : null,
+          i < qs.length - 1 ? iconBtn('arrow-down', t('move_down'), () => { const k = qs.indexOf(q); if (k >= 0 && k < qs.length - 1) { qs.splice(k + 1, 0, qs.splice(k, 1)[0]); sync.moved('questions', q.id); } draw(); }) : null,
+          iconBtn('trash', t('remove'), () => { const k = qs.indexOf(q); if (k >= 0) qs.splice(k, 1); saveSettings(); draw(); }))));
     }), qs.length < 20 ? btn(t('add_question'), { icon: 'plus', size: 'sm', appearance: 'outline', onclick: () => { qs.push({ id: uid(), t: 'short', title: '', req: false, who: 'yes' }); saveSettings(); draw(); } }) : null);
     draw();
     return box;
@@ -381,16 +423,16 @@ export async function editorScreen(root, id, tab = 'edit') {
     const st = E.settings, box = h('div.stack');
     const draw = () => put(box,
       group(null, setSw('bring', t('s_bring'), t('s_bring_t'), { then: () => draw() }),
-        st.bring ? row(t('s_bring_title'), null, text(null, st.bringTitle, (v) => { st.bringTitle = v; saveSettings(); }, { max: 80, ph: t('bring_title'), size: 'sm' })) : null,
+        st.bring ? row(t('s_bring_title'), null, text(null, st.bringTitle, (v) => { st.bringTitle = v; saveSettings(); }, { max: 80, ph: t('bring_title'), size: 'sm', get: () => st.bringTitle })) : null,
         st.bring ? setSw('bringHide', t('s_bring_hide'), t('s_bring_hide_t')) : null),
-      st.bring ? h('div.osec', h('h3', t('items')), h('div.stack', items.map((it, i) => h('div.eitem', h('div.grow.stack', h('div.prow', h('div.grow', text(null, it.label, (v) => { it.label = v; saveItems(); }, { max: 200, ph: t('item_ph'), size: 'sm' })),
+      st.bring ? h('div.osec', h('h3', t('items')), h('div.stack', items.map((it, i) => h('div.eitem', h('div.grow.stack', h('div.prow', h('div.grow', text(null, it.label, (v) => { it.label = v; saveItems(); }, { max: 200, ph: t('item_ph'), size: 'sm', get: () => it.label })),
           num(null, it.qty, (v) => { it.qty = Math.max(1, Math.round(v)); saveItems(); }, { min: 1, max: 999, 'aria-label': t('item_qty'), style: 'max-width:7.5rem' })),
-        text(null, it.link, (v) => { it.link = v; saveItems(); }, { max: 500, ph: t('item_link_ph'), size: 'sm' })),
+        text(null, it.link, (v) => { it.link = v; saveItems(); }, { max: 500, ph: t('item_link_ph'), size: 'sm', get: () => it.link })),
         // what can be done to a thing of the list: one ⋮, not a row of bare icons
-        dropBtn('ellipsis-vertical', t('more'), () => [i > 0 ? ['arrow-up', t('move_up'), () => { items.splice(i - 1, 0, items.splice(i, 1)[0]); saveItems(); draw(); }] : null,
-          i < items.length - 1 ? ['arrow-down', t('move_down'), () => { items.splice(i + 1, 0, items.splice(i, 1)[0]); saveItems(); draw(); }] : null,
-          i > 0 || i < items.length - 1 ? '-' : null, ['trash', t('remove'), () => { items.splice(i, 1); saveItems(); draw(); }, { danger: true }]], { caret: false, placement: 'bottom-end' }))),
-      items.length < 100 ? btn(t('add_item'), { icon: 'plus', size: 'sm', appearance: 'outline', onclick: () => { items.push({ label: '', qty: 1, link: '' }); draw(); } }) : null)) : null);
+        dropBtn('ellipsis-vertical', t('more'), () => { const k = items.indexOf(it); return [k > 0 ? ['arrow-up', t('move_up'), () => { const x = items.indexOf(it); if (x > 0) { items.splice(x - 1, 0, items.splice(x, 1)[0]); sync.moved('items', it.id); } draw(); }] : null,
+          k >= 0 && k < items.length - 1 ? ['arrow-down', t('move_down'), () => { const x = items.indexOf(it); if (x >= 0 && x < items.length - 1) { items.splice(x + 1, 0, items.splice(x, 1)[0]); sync.moved('items', it.id); } draw(); }] : null,
+          k > 0 || k < items.length - 1 ? '-' : null, ['trash', t('remove'), () => { const x = items.indexOf(it); if (x >= 0) items.splice(x, 1); saveItems(); draw(); }, { danger: true }]]; }, { caret: false, placement: 'bottom-end' }))),
+      items.length < 100 ? btn(t('add_item'), { icon: 'plus', size: 'sm', appearance: 'outline', onclick: () => { items.push({ id: itemCode(), label: '', qty: 1, link: '' }); draw(); } }) : null)) : null);
     draw();
     return box;
   }
@@ -407,11 +449,16 @@ export async function editorScreen(root, id, tab = 'edit') {
   function drawSide() {
     frame.classList.toggle('has-panel', mode === 'edit' && !!panelTab);
     drawRail();
+    sync.at(mode === 'guests' ? 'guests' : panelTab);
+    stale = false;
     if (mode !== 'edit' || !panelTab) return put(panel);
     const [, , l, make] = TABS.find((x) => x[0] === panelTab);
-    put(panel, h('div.phead', h('h2', t(l)), iconBtn('x', t('close'), () => setTab(panelTab))), h('div.pbody', make()));
+    put(panel, h('div.phead', h('h2', t(l)), iconBtn('x', t('close'), () => setTab(panelTab))),
+      h('div.pbody', ro ? [h('sav-alert.ronote', { variant: 'neutral', appearance: 'soft', open: true }, icon('eye', { slot: 'icon' }), t('ch_ro_note', { n: E.owner || '' })), h('div.roform', { inert: true }, make())] : make()));
     return undefined;
   }
+  // a field left: what the others changed meanwhile is drawn now
+  panel.addEventListener('focusout', () => setTimeout(() => { if (stale && !gone && !panel.matches(':focus-within')) { stale = false; redrawPanel(); } }, 60));
   async function show(v) {
     leaveGuests?.(); leaveGuests = null;
     mode = v;
@@ -425,7 +472,7 @@ export async function editorScreen(root, id, tab = 'edit') {
       if (gone) return;
       const gbox = h('div.eguests');
       put(center, gbox);
-      leaveGuests = await guestsView(gbox, E, { refreshHead, shareDialog: () => share(), back: () => show('edit'), panel: (k) => { show('edit'); setTab(k, true); } });
+      leaveGuests = await guestsView(gbox, E, { role: E.role, refreshHead, shareDialog: () => share(), back: () => show('edit'), panel: (k) => { show('edit'); setTab(k, true); } });
       document.title = t('tab_guests') + ' – ' + (E.title || t('untitled'));
       return;
     }
@@ -433,13 +480,14 @@ export async function editorScreen(root, id, tab = 'edit') {
     paintPreview();
     document.title = (E.title || t('untitled')) + ' – SavInvites';
   }
-  commands([t('tab_edit'), [[E.status === 'draft' ? 'send' : 'user-plus', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : share())], ['eye', t('preview'), openPreview], ['users', t('tab_guests'), () => show('guests')],
+  commands([t('tab_edit'), [ro && E.status === 'draft' ? null : [E.status === 'draft' ? 'send' : 'user-plus', t(E.status === 'draft' ? 'publish' : 'share'), () => (E.status === 'draft' ? publish() : share())], ['eye', t('preview'), openPreview], ['users', t('tab_guests'), () => show('guests')],
+    coB ? ['users-round', t('cohosts'), openCohosts] : null,
     ...TABS.map(([k, ic, l]) => [ic, t(l), () => { show('edit'); setTab(k, true); }]), ['panel-left', t('parts_panel'), () => toggleLeft()]]],
     // what ⋮ does, as in SavForms
     [t('more'), [['save', t('save'), saveNow, 'Mod+S'], ...moreList().filter((x) => Array.isArray(x) && x[0] !== 'eye').map(([ic, l, fn]) => [ic, l, fn]), BARS && !mobile() ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['arrow-left', t('back_invites'), '#/']].filter(Boolean)]);
   toggleLeft(frame.classList.contains('left-open'));
   await show(tab === 'guests' ? 'guests' : 'edit');
-  return () => { gone = true; leaveGuests?.(); flush(); removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); };
+  return () => { const was = gone; gone = true; leaveGuests?.(); if (!was) flush().finally(() => sync.stop()); else sync.stop(); removeEventListener('beforeunload', onUnload); removeEventListener('keydown', onSaveKey); };
 }
 
 export { kindIcon };

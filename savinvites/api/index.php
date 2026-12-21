@@ -10,6 +10,10 @@
  * Guests:       inv.guests (answers, things to bring, board), inv.guest.save (an answer written by the hosts),
  *               inv.guest.trash, inv.guest.restore, inv.guest.delete, inv.guest.empty_trash, inv.items (the things to bring), inv.post (news of the hosts, also by email),
  *               inv.post.delete, inv.remind (to who said "maybe"), inv.csv
+ * Co-hosts:    share.get, share.add, share.role, share.until, share.window, share.remove (the owner shares by email, with a
+ *               role: viewer or editor), invite.create, invite.remove (single-use links), invite.accept, inv.leave (lib/collab.php)
+ * Together:    inv.sync {id, client, rev, ops, part}: the own operations on the parts of the invitation, and the ones of the
+ *               others since `rev`, with who else has it open (lib/collab.php)
  * Reports:     report.add {kind: 'event', id} (anyone with the link), master.reports, master.report, master.suspend: the
  *               shared moderation of SavOffice (mod_route() of ../../identity/moderation.php); a suspended invitation
  *               opens only for its hosts (who read why) and the masters, and takes no answers
@@ -28,6 +32,8 @@ require_once dirname(__DIR__, 2) . '/include/maintenance-gate.php'; // SavOffice
 
 require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/invites.php';
+require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+require __DIR__ . '/../lib/collab.php';
 
 header('X-Robots-Tag: noindex');
 set_exception_handler(function (Throwable $e) {
@@ -44,6 +50,7 @@ if (!credentials()) fail('not_installed', 503);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) fail('bad_request', 415);
 remember_app_url();
+share_tick(); // co-hosts whose access starts or ends now (../../identity/share-plans.php)
 
 function only(string $method): void
 {
@@ -131,12 +138,6 @@ function signed_in(int $uid): void
     send_json(['ok' => true, 'user' => public_user(user_row($uid)), 'csrf' => $csrf]);
 }
 
-/** Whether the signed-in person is one of the hosts of an invitation. */
-function is_host(?array $u, array $e): bool
-{
-    return $u && (int)$u['id'] === (int)$e['user_id'];
-}
-
 /** The signed-in person, or null (a disabled account counts as nobody). */
 function someone(): ?array
 {
@@ -171,7 +172,7 @@ function event_for_page($eid, ?array $u): array
     $e = event_by_eid($eid);
     if (!$e || ($e['status'] === 'draft' && !is_host($u, $e))) fail('not_found', 404);
     // suspended by the administrators after a report: only the hosts and the masters see it, and only to look at it
-    if (mod_is_suspended('event', (int)$e['id']) && !(($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && $u && (is_host($u, $e) || is_master($u)))) fail('suspended', 403);
+    if (mod_is_suspended('event', (int)$e['id']) && !(($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && $u && ((int)$u['id'] === (int)$e['user_id'] || is_master($u)))) fail('suspended', 403);
     return $e;
 }
 
@@ -425,14 +426,90 @@ switch ($r) {
         $rows = q('SELECT e.*, (SELECT COUNT(*) FROM ' . t('inv_guests') . ' g WHERE g.event_id = e.id AND g.updated_at > COALESCE(e.seen_at, \'1970-01-01\') AND g.by_host = 0 AND g.deleted_at IS NULL) AS fresh
             FROM ' . t('inv_events') . ' e WHERE e.user_id = ? ORDER BY e.updated_at DESC LIMIT ' . MAX_EVENTS, [$u['id']])->fetchAll();
         $sus = array_flip(mod_suspended_ids('event', array_column($rows, 'id')));
-        send_json(['ok' => true, 'events' => array_map(fn($e) => out_brief($e, (int)$e['fresh']) + ['suspended' => isset($sus[(int)$e['id']])], $rows)]);
+        $out = array_map(fn($e) => out_brief($e, (int)$e['fresh']) + ['suspended' => isset($sus[(int)$e['id']]), 'role' => 'owner'], $rows);
+        // the invitations of others where the account is a co-host (not those in their trash, nor the suspended ones), with
+        // its own star, archive and new answers
+        claim_shares($u);
+        $shared = q('SELECT e.*, s.role AS s_role, s.write_until AS s_until, s.starred AS s_starred, s.archived AS s_archived, o.name AS owner_name,
+                (SELECT COUNT(*) FROM ' . t('inv_guests') . ' g WHERE g.event_id = e.id AND g.updated_at > COALESCE(s.seen_at, s.created_at) AND g.by_host = 0 AND g.deleted_at IS NULL) AS fresh
+            FROM ' . t('inv_shares') . ' s JOIN ' . t('inv_events') . ' e ON e.id = s.event_id JOIN ' . t('users') . " o ON o.id = e.user_id AND o.status = 'active'
+            WHERE s.user_id = ? AND e.deleted_at IS NULL AND (s.ends_at IS NULL OR s.ends_at > ?) ORDER BY e.updated_at DESC LIMIT " . MAX_EVENTS, [$u['id'], now_utc()])->fetchAll();
+        $sus = array_flip(mod_suspended_ids('event', array_column($shared, 'id')));
+        foreach ($shared as $e) if (!isset($sus[(int)$e['id']])) $out[] = array_merge(out_brief($e, (int)$e['fresh']), ['starred' => (bool)$e['s_starred'], 'archived' => (bool)$e['s_archived'],
+            'role' => inv_write_role((string)$e['s_role'], $e['s_until']), 'owner' => $e['owner_name'], 'shared' => true]);
+        send_json(['ok' => true, 'events' => $out]);
 
     case 'inv.get':
+        // For every host: the role says what they can do; rev and vers are where editing together starts from
         $u = reader();
-        $e = event_of($u, $_GET['id'] ?? '');
+        $e = event_of($u, $_GET['id'] ?? '', false, false, 'viewer');
         if (!$e) fail('not_found', 404);
-        // suspended after a report (../../identity/moderation.php): the host keeps it and reads why (DSA art. 17)
-        send_json(['ok' => true, 'event' => out_event($e) + ['suspended' => mod_suspension('event', (int)$e['id'])], 'items' => items_of((int)$e['id'])]);
+        $mine = $e['my_role'] === 'owner';
+        $sh = $mine ? null : share_of($e, $u);
+        $owner = $mine ? $u['name'] : (string)q('SELECT name FROM ' . t('users') . ' WHERE id = ?', [$e['user_id']])->fetchColumn();
+        $more = ['role' => $e['my_role'], 'owner' => $owner, 'shared' => !$mine, 'rev' => (int)$e['rev'], 'vers' => (object)inv_versions($e),
+            'people' => $mine ? (int)q('SELECT COUNT(*) FROM ' . t('inv_shares') . ' WHERE event_id = ?', [$e['id']])->fetchColumn() : 0,
+            'until' => $sh && $sh['role'] === 'editor' ? iso($sh['write_until']) : null];
+        if ($sh) $more += ['starred' => (bool)$sh['starred'], 'archived' => (bool)$sh['archived']];
+        // suspended after a report (../../identity/moderation.php): the owner keeps it and reads why (DSA art. 17)
+        send_json(['ok' => true, 'event' => array_merge(out_event($e), $more, ['suspended' => mod_suspension('event', (int)$e['id'])]), 'items' => items_of((int)$e['id'])]);
+
+    case 'inv.sync':
+        // Editing together (lib/collab.php): the own operations (editors), then those of the others since `rev`, who else
+        // has it open and how it stands now. Asked every few seconds while the invitation is open.
+        only('POST');
+        $b = body();
+        $ops = is_array($b['ops'] ?? null) ? $b['ops'] : [];
+        $u = $ops ? writer() : require_user();
+        if (!$ops) require_csrf($u);
+        $client = client_id($b['client'] ?? '');
+        $since = max(0, (int)($b['rev'] ?? 0));
+        $applied = $refused = $errors = [];
+        $promoted = [];
+        $cancelled = false;
+        $weather = false;
+        if ($ops) {
+            if ($client === '') fail('bad_request', 422);
+            db()->beginTransaction();
+            $e = event_of($u, $b['id'] ?? '', true, false, 'editor');
+            if (!$e) fail('not_found', 404);
+            $st = inv_state($e);
+            [$done, $refused, $errors, $changed] = inv_apply_ops($st, $ops, (int)$e['id']);
+            if ($done) {
+                inv_save_ops($e, $st, $done, $changed, $client, (int)$u['id']);
+                // places changed (a larger limit, or none): who waits and fits comes in
+                if (!empty($changed['settings'])) $promoted = promote_waiting(event_by_eid($e['eid']));
+                $cancelled = $st['row']['status'] === 'cancelled' && $e['status'] !== 'cancelled';
+                $weather = !empty($changed['starts']) || !empty($changed['ends']) || !empty($changed['geo']) || !empty($changed['settings']);
+                $applied = array_map(fn($o) => array_intersect_key($o, array_flip(['t', 'k', 'l', 'id', 'v', 'was'])), $done);
+            }
+            db()->commit();
+            if ($done) {
+                $e = event_by_eid($e['eid']) ?? $e;
+                if ($promoted) send_to_guests($e, $promoted, fn($T, $g) => [fill($T['promo_subject'], ['title' => title_or($e, $T)]), $T['promo_title'], [fill($T['promo_body'], ['title' => title_or($e, $T)])], '']);
+                if ($cancelled) {
+                    $to = q('SELECT * FROM ' . t('inv_guests') . " WHERE event_id = ? AND answer IN ('yes','maybe','wait') AND email <> ''", [$e['id']])->fetchAll();
+                    send_to_guests($e, $to, fn($T, $g) => [fill($T['cancel_subject'], ['title' => title_or($e, $T)]), $T['cancel_title'], [fill($T['cancel_body'], ['title' => title_or($e, $T)])], '']);
+                }
+            }
+        }
+        $e = event_of($u, $b['id'] ?? '', false, false, 'viewer');
+        if (!$e) fail('not_found', 404);
+        $rev = (int)$e['rev'];
+        $news = $since < $rev ? q('SELECT rev, client, ops FROM ' . t('inv_ops') . ' WHERE event_id = ? AND rev > ? ORDER BY rev', [$e['id'], $since])->fetchAll() : [];
+        $out = ['ok' => true, 'rev' => $rev, 'applied' => $applied, 'refused' => $refused, 'errors' => $errors, 'role' => $e['my_role'], 'brief' => out_brief($e)];
+        // a gap (a change made outside the operations, or operations already deleted): the browser loads it again
+        if ($since < $rev && count($news) < $rev - $since) send_json($out + ['reload' => true]);
+        $others = [];
+        foreach ($news as $n) {
+            if ($client !== '' && $n['client'] === $client) continue;
+            foreach (json_decode($n['ops'], true) ?: [] as $o) {
+                $others[] = $o;
+                if (($o['t'] ?? '') === 'set' && in_array(explode('.', (string)($o['k'] ?? ''))[0], ['starts', 'ends', 'geo', 'settings'], true)) $weather = true;
+            }
+        }
+        $part = is_string($b['part'] ?? null) && preg_match('/^[a-z]{0,20}$/', $b['part']) ? $b['part'] : '';
+        send_json($out + ['ops' => $others, 'people' => presence($e, $u, $client, $part), 'weather' => $weather ? weather_of($e) : false]);
 
     case 'inv.create':
         // A new invitation: from a model of the app (title, text, look, settings, questions, things to bring) or empty; a draft
@@ -455,8 +532,15 @@ switch ($r) {
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $e = event_of($u, $b['id'] ?? '', true);
+        $e = event_of($u, $b['id'] ?? '', true, false, 'viewer');
         if (!$e) fail('not_found', 404);
+        // a co-host's star and archive are their own (any role); every other change needs an editor
+        if ($e['my_role'] !== 'owner') {
+            $mineOnly = array_intersect_key($b, ['starred' => 1, 'archived' => 1]);
+            foreach ($mineOnly as $k => $v) q('UPDATE ' . t('inv_shares') . " SET $k = ? WHERE event_id = ? AND user_id = ?", [!empty($v) ? 1 : 0, $e['id'], $u['id']]);
+            unset($b['starred'], $b['archived']);
+            if (array_diff(array_keys($b), ['id']) && inv_rank($e['my_role']) < inv_rank('editor')) fail('forbidden', 403);
+        }
         $set = [];
         $args = [];
         $line = ['title' => 200, 'hosts' => 200, 'place' => 200, 'address' => 400];
@@ -492,29 +576,31 @@ switch ($r) {
         if (array_key_exists('archived', $b)) { $set[] = 'archived = ?'; $args[] = !empty($b['archived']) ? 1 : 0; }
         if ($set) {
             // starring or archiving is not a change of the invitation: it keeps its place in the list
-            $touch = array_diff(array_keys($b), ['id', 'starred', 'archived', 'items']) ? ', updated_at = ?' : '';
+            $touch = array_diff(array_keys($b), ['id', 'starred', 'archived', 'items']) ? ', updated_at = ?, rev = rev + 1' : '';
             if ($touch) $args[] = now_utc();
             $args[] = $e['id'];
             q('UPDATE ' . t('inv_events') . ' SET ' . implode(', ', $set) . $touch . ' WHERE id = ?', $args);
         }
-        if (array_key_exists('items', $b)) save_items((int)$e['id'], $b['items']);
-        $e = event_of($u, $e['eid']);
+        if (array_key_exists('items', $b)) { save_items((int)$e['id'], $b['items']); inv_bump((int)$e['id']); }
+        $e = event_of($u, $e['eid'], false, false, 'viewer');
         if ($e['starts_at'] && $e['ends_at'] && $e['ends_at'] <= $e['starts_at']) fail('dates_order', 422);
         // places changed (a larger limit, or none): who waits and fits comes in
         $promoted = array_key_exists('settings', $b) ? promote_waiting($e) : [];
         db()->commit();
-        $e = event_of($u, $e['eid']);
+        $e = event_of($u, $e['eid'], false, false, 'viewer');
         if ($promoted) send_to_guests($e, $promoted, fn($T, $g) => [fill($T['promo_subject'], ['title' => title_or($e, $T)]), $T['promo_title'], [fill($T['promo_body'], ['title' => title_or($e, $T)])], '']);
         if ($cancelled) {
             $to = q('SELECT * FROM ' . t('inv_guests') . " WHERE event_id = ? AND answer IN ('yes','maybe','wait') AND email <> ''", [$e['id']])->fetchAll();
             send_to_guests($e, $to, fn($T, $g) => [fill($T['cancel_subject'], ['title' => title_or($e, $T)]), $T['cancel_title'], [fill($T['cancel_body'], ['title' => title_or($e, $T)])], '']);
         }
-        send_json(['ok' => true, 'event' => out_event($e), 'items' => array_key_exists('items', $b) ? items_of((int)$e['id']) : null]);
+        $x = out_event($e);
+        if ($e['my_role'] !== 'owner' && ($sh = share_of($e, $u))) $x = array_merge($x, ['starred' => (bool)$sh['starred'], 'archived' => (bool)$sh['archived'], 'role' => $e['my_role'], 'shared' => true]);
+        send_json(['ok' => true, 'event' => $x, 'items' => array_key_exists('items', $b) ? items_of((int)$e['id']) : null]);
 
     case 'inv.duplicate':
         // A copy of the text, the look, the settings and the things to bring (no guests, no board), as a draft
         $u = writer();
-        $e = event_of($u, body()['id'] ?? '');
+        $e = event_of($u, body()['id'] ?? '', false, false, 'viewer');
         if (!$e) fail('not_found', 404);
         if ((int)q('SELECT COUNT(*) FROM ' . t('inv_events') . ' WHERE user_id = ?', [$u['id']])->fetchColumn() >= MAX_EVENTS) fail('too_many_events', 422);
         db()->beginTransaction();
@@ -552,7 +638,7 @@ switch ($r) {
     case 'inv.export':
         // A whole invitation for its .savinv file (built by the app), with its guests when asked
         $u = reader();
-        $e = event_of($u, $_GET['id'] ?? '');
+        $e = event_of($u, $_GET['id'] ?? '', false, false, 'viewer');
         if (!$e) fail('not_found', 404);
         $x = out_event($e);
         unset($x['weather']);
@@ -595,6 +681,139 @@ switch ($r) {
         db()->commit();
         send_json(['ok' => true, 'event' => out_event(event_by_eid($eid)), 'guests' => $n]);
 
+    // ================================================================ co-hosts (only the owner shares; lib/collab.php)
+
+    case 'share.get':
+        $u = reader();
+        $e = event_of($u, $_GET['id'] ?? '');
+        if (!$e) fail('not_found', 404);
+        send_json(out_share($e));
+
+    case 'share.add':
+        // By email, with a role; writing until a time (editors); on a schedule (from a time: then the person waits, and the
+        // email leaves at the start) and/or until a time
+        $u = writer();
+        $b = body();
+        $e = event_of($u, $b['id'] ?? '');
+        if (!$e) fail('not_found', 404);
+        if (too_many_attempts('share', 60, 60)) fail('rate_limited', 429);
+        $email = mb_strtolower(s($b, 'email', 190));
+        valid_email($email);
+        $role = share_role_of($b['role'] ?? '');
+        $until = $role === 'editor' ? clean_until($b['until'] ?? '') : null;
+        [$starts, $ends] = share_window($b);
+        if ($email === mb_strtolower((string)$u['email'])) fail('share_self', 422);
+        $n = (int)q('SELECT (SELECT COUNT(*) FROM ' . t('inv_shares') . ' WHERE event_id = ?) + (SELECT COUNT(*) FROM ' . t('inv_share_plans') . ' WHERE item = ?)', [$e['id'], (string)$e['id']])->fetchColumn();
+        if ($n >= 100) fail('too_many_people', 422);
+        record_attempt('share');
+        if ($starts !== null) {
+            // who already has access keeps it as it is: their end can be changed, a start to come would take it away now
+            if (q('SELECT 1 FROM ' . t('inv_shares') . ' WHERE event_id = ? AND email = ?', [$e['id'], $email])->fetchColumn()) fail('already_shared', 409);
+            share_plan_put(t('inv_share_plans'), (string)$e['id'], $email, $role, $until ? ['until' => $until] : null, !empty($b['notify']), $starts, $ends, (int)$u['id']);
+        } else {
+            grant_share($e, $u, $email, $role, $until, $ends, !empty($b['notify']));
+        }
+        send_json(out_share($e));
+
+    case 'share.role':
+        $u = writer();
+        $b = body();
+        $e = event_of($u, $b['id'] ?? '');
+        if (!$e) fail('not_found', 404);
+        // another role: an end of the writing set before no longer holds
+        if (!empty($b['plan'])) share_plan_role(t('inv_share_plans'), (string)$e['id'], (int)($b['person'] ?? 0), share_role_of($b['role'] ?? ''), []);
+        else q('UPDATE ' . t('inv_shares') . ' SET role = ?, write_until = NULL WHERE id = ? AND event_id = ?', [share_role_of($b['role'] ?? ''), (int)($b['person'] ?? 0), $e['id']]);
+        send_json(out_share($e));
+
+    case 'share.until':
+        // Writing for a time: the end of the writing of an editor ('' = no end)
+        $u = writer();
+        $b = body();
+        $e = event_of($u, $b['id'] ?? '');
+        if (!$e) fail('not_found', 404);
+        $until = clean_until($b['until'] ?? '');
+        if (!empty($b['plan'])) {
+            $p = share_plan_get(t('inv_share_plans'), (string)$e['id'], (int)($b['person'] ?? 0));
+            if ($p && $p['role'] === 'editor') share_plan_role(t('inv_share_plans'), (string)$e['id'], (int)$p['id'], 'editor', $until ? ['until' => $until] : []);
+        } else q('UPDATE ' . t('inv_shares') . " SET write_until = ? WHERE id = ? AND event_id = ? AND role = 'editor'", [$until, (int)($b['person'] ?? 0), $e['id']]);
+        send_json(out_share($e));
+
+    case 'share.window':
+        // Access on a schedule: {person, plan, starts, ends}. For who waits, a start now gives the access at once (email
+        // included, if chosen); for who is in, only the end ('' = no end)
+        $u = writer();
+        $b = body();
+        $e = event_of($u, $b['id'] ?? '');
+        if (!$e) fail('not_found', 404);
+        [$starts, $ends] = share_window($b);
+        if (!empty($b['plan'])) share_plan_window(t('inv_share_plans'), (string)$e['id'], (int)($b['person'] ?? 0), $starts, $ends, 'grant_planned');
+        else q('UPDATE ' . t('inv_shares') . ' SET ends_at = ? WHERE id = ? AND event_id = ?', [$ends, (int)($b['person'] ?? 0), $e['id']]);
+        send_json(out_share($e));
+
+    case 'share.remove':
+        $u = writer();
+        $b = body();
+        $e = event_of($u, $b['id'] ?? '');
+        if (!$e) fail('not_found', 404);
+        if (!empty($b['plan'])) share_plan_remove(t('inv_share_plans'), (string)$e['id'], (int)($b['person'] ?? 0));
+        else q('DELETE FROM ' . t('inv_shares') . ' WHERE id = ? AND event_id = ?', [(int)($b['person'] ?? 0), $e['id']]);
+        send_json(out_share($e));
+
+    case 'invite.create':
+        // A single-use link: whoever opens it first, signed in, becomes a co-host with its role. A name (who it is for) is
+        // optional; it lasts 1 hour, 1 day, 7 or 30 days. Used and expired links stay listed for 30 days.
+        $u = writer();
+        $b = body();
+        $e = event_of($u, $b['id'] ?? '');
+        if (!$e) fail('not_found', 404);
+        if (too_many_attempts('share', 60, 60)) fail('rate_limited', 429);
+        record_attempt('share');
+        $hours = (int)($b['hours'] ?? 168);
+        if (!in_array($hours, [1, 24, 168, 720], true)) $hours = 168;
+        $token = bin2hex(random_bytes(20));
+        q('DELETE FROM ' . t('inv_invites') . ' WHERE COALESCE(used_at, expires_at) < ?', [gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
+        q('INSERT INTO ' . t('inv_invites') . ' (event_id, token_hash, role, label, created_at, expires_at) VALUES (?,?,?,?,?,?)',
+            [$e['id'], hash('sha256', $token), share_role_of($b['role'] ?? ''), clean_line($b['label'] ?? '', 60) ?: null, now_utc(), gmdate('Y-m-d H:i:s', time() + $hours * 3600)]);
+        send_json(['url' => app_url() . '#/cohost/' . $token] + out_share($e));
+
+    case 'invite.remove':
+        $u = writer();
+        $b = body();
+        $e = event_of($u, $b['id'] ?? '');
+        if (!$e) fail('not_found', 404);
+        q('DELETE FROM ' . t('inv_invites') . ' WHERE id = ? AND event_id = ?', [(int)($b['link'] ?? 0), $e['id']]);
+        send_json(out_share($e));
+
+    case 'invite.accept':
+        // The single-use link, opened signed in: the account becomes a co-host (a higher role than the one it has, or none)
+        $u = writer();
+        if (too_many_attempts('invite', 30, 15)) fail('rate_limited', 429);
+        db()->beginTransaction();
+        $i = q('SELECT i.*, e.eid, e.user_id AS owner_id FROM ' . t('inv_invites') . ' i JOIN ' . t('inv_events') . ' e ON e.id = i.event_id AND e.deleted_at IS NULL
+            WHERE i.token_hash = ? AND i.expires_at > ? AND i.used_at IS NULL FOR UPDATE', [hash('sha256', (string)(body()['token'] ?? '')), now_utc()])->fetch();
+        if (!$i || mod_is_suspended('event', (int)$i['event_id'])) {
+            db()->rollBack();
+            record_attempt('invite');
+            fail('token_invalid', 410);
+        }
+        if ((int)$i['owner_id'] !== (int)$u['id']) {
+            $email = mb_strtolower((string)$u['email']);
+            $old = q('SELECT role FROM ' . t('inv_shares') . ' WHERE event_id = ? AND email = ?', [$i['event_id'], $email])->fetchColumn();
+            if (!$old || inv_rank($i['role']) > inv_rank((string)$old))
+                q('INSERT INTO ' . t('inv_shares') . ' (event_id, user_id, email, role, created_by, created_at) VALUES (?,?,?,?,?,?) ON DUPLICATE KEY UPDATE role = VALUES(role), write_until = NULL, user_id = VALUES(user_id)',
+                    [$i['event_id'], $u['id'], $email, $i['role'], (int)$i['owner_id'], now_utc()]);
+            q('UPDATE ' . t('inv_invites') . ' SET used_by = ?, used_at = ? WHERE id = ?', [$u['id'], now_utc(), $i['id']]);
+        }
+        db()->commit();
+        send_json(['ok' => true, 'id' => $i['eid']]);
+
+    case 'inv.leave':
+        // A co-host takes an invitation of someone else away from their list
+        $u = writer();
+        $e = event_by_eid(body()['id'] ?? '');
+        if ($e) q('DELETE FROM ' . t('inv_shares') . ' WHERE event_id = ? AND user_id = ?', [$e['id'], $u['id']]);
+        send_json(['ok' => true]);
+
     case 'inv.geocode':
         // Places on the map for a text (OpenStreetMap), for the hosts only: a few a minute
         $u = reader();
@@ -609,10 +828,11 @@ switch ($r) {
     case 'inv.guests':
         // The answers, the things to bring and the board; looking at them marks the answers as seen
         $u = reader();
-        $e = event_of($u, $_GET['id'] ?? '');
+        $e = event_of($u, $_GET['id'] ?? '', false, false, 'viewer');
         if (!$e) fail('not_found', 404);
-        q('UPDATE ' . t('inv_events') . ' SET seen_at = ? WHERE id = ?', [now_utc(), $e['id']]);
-        send_json(['ok' => true] + guests_out($e));
+        if ($e['my_role'] === 'owner') q('UPDATE ' . t('inv_events') . ' SET seen_at = ? WHERE id = ?', [now_utc(), $e['id']]);
+        else q('UPDATE ' . t('inv_shares') . ' SET seen_at = ? WHERE event_id = ? AND user_id = ?', [now_utc(), $e['id'], $u['id']]); // the new answers are counted for each host
+        send_json(['ok' => true, 'role' => $e['my_role']] + guests_out($e));
 
     case 'inv.guest.save':
         // An answer written by the hosts (somebody who answered by phone), or a change to one; the places are not checked:
@@ -620,7 +840,7 @@ switch ($r) {
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $e = event_of($u, $b['id'] ?? '', true);
+        $e = event_of($u, $b['id'] ?? '', true, false, 'editor');
         if (!$e) fail('not_found', 404);
         $set = settings_of($e);
         [$answer, $name, $email, $adults, $kids, $note, $answers] = host_guest_fields($b, $set);
@@ -635,9 +855,9 @@ switch ($r) {
                 [new_code('inv_guests', 'gid'), $e['id'], $name, $email, $answer, $adults, $kids, $note, json_out((object)$answers), now_utc(), now_utc()]);
         }
         recount((int)$e['id']);
-        $promoted = promote_waiting(event_of($u, $e['eid']));
+        $promoted = promote_waiting(event_by_eid($e['eid']));
         db()->commit();
-        $e = event_of($u, $e['eid']);
+        $e = event_by_eid($e['eid']);
         if ($promoted) send_to_guests($e, $promoted, fn($T, $g) => [fill($T['promo_subject'], ['title' => title_or($e, $T)]), $T['promo_title'], [fill($T['promo_body'], ['title' => title_or($e, $T)])], '']);
         send_json(['ok' => true] + guests_out($e));
 
@@ -649,7 +869,7 @@ switch ($r) {
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $e = event_of($u, $b['id'] ?? '', true);
+        $e = event_of($u, $b['id'] ?? '', true, false, $r === 'inv.guest.empty_trash' ? 'owner' : 'editor');
         if (!$e) fail('not_found', 404);
         $ids = array_values(array_filter(array_map('valid_code', array_slice((array)($b['guests'] ?? []), 0, 1000))));
         $in = $ids ? ' AND gid IN (' . implode(',', array_fill(0, count($ids), '?')) . ')' : '';
@@ -657,9 +877,9 @@ switch ($r) {
         elseif ($ids && $r === 'inv.guest.trash') q('UPDATE ' . t('inv_guests') . " SET was_answer = answer, answer = 'trash', deleted_at = ? WHERE event_id = ? AND deleted_at IS NULL" . $in, array_merge([now_utc(), $e['id']], $ids));
         elseif ($ids) q('UPDATE ' . t('inv_guests') . " SET answer = COALESCE(was_answer, 'no'), was_answer = NULL, deleted_at = NULL WHERE event_id = ? AND deleted_at IS NOT NULL" . $in, array_merge([$e['id']], $ids));
         recount((int)$e['id']);
-        $promoted = promote_waiting(event_of($u, $e['eid']));
+        $promoted = promote_waiting(event_by_eid($e['eid']));
         db()->commit();
-        $e = event_of($u, $e['eid']);
+        $e = event_by_eid($e['eid']);
         if ($promoted) send_to_guests($e, $promoted, fn($T, $g) => [fill($T['promo_subject'], ['title' => title_or($e, $T)]), $T['promo_title'], [fill($T['promo_body'], ['title' => title_or($e, $T)])], '']);
         send_json(['ok' => true] + guests_out($e));
 
@@ -672,9 +892,9 @@ switch ($r) {
         $ids = array_values(array_filter(array_map('valid_code', array_slice((array)($b['guests'] ?? []), 0, 1000))));
         if ($ids) q('DELETE FROM ' . t('inv_guests') . ' WHERE event_id = ? AND gid IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', array_merge([$e['id']], $ids));
         recount((int)$e['id']);
-        $promoted = promote_waiting(event_of($u, $e['eid']));
+        $promoted = promote_waiting(event_by_eid($e['eid']));
         db()->commit();
-        $e = event_of($u, $e['eid']);
+        $e = event_by_eid($e['eid']);
         if ($promoted) send_to_guests($e, $promoted, fn($T, $g) => [fill($T['promo_subject'], ['title' => title_or($e, $T)]), $T['promo_title'], [fill($T['promo_body'], ['title' => title_or($e, $T)])], '']);
         send_json(['ok' => true] + guests_out($e));
 
@@ -683,9 +903,10 @@ switch ($r) {
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $e = event_of($u, $b['id'] ?? '', true);
+        $e = event_of($u, $b['id'] ?? '', true, false, 'editor');
         if (!$e) fail('not_found', 404);
         save_items((int)$e['id'], $b['items'] ?? []);
+        inv_bump((int)$e['id']);
         db()->commit();
         send_json(['ok' => true, 'items' => items_of((int)$e['id'])]);
 
@@ -693,7 +914,7 @@ switch ($r) {
         // News of the hosts on the board; with `mail` also by email to the guests who come (or might) and gave an address
         $u = writer();
         $b = body();
-        $e = event_of($u, $b['id'] ?? '');
+        $e = event_of($u, $b['id'] ?? '', false, false, 'editor');
         if (!$e) fail('not_found', 404);
         $body = multiline($b, 'body', 3000);
         if ($body === '') fail('text_required', 422);
@@ -712,7 +933,7 @@ switch ($r) {
     case 'inv.post.delete':
         $u = writer();
         $b = body();
-        $e = event_of($u, $b['id'] ?? '');
+        $e = event_of($u, $b['id'] ?? '', false, false, 'editor');
         if (!$e) fail('not_found', 404);
         q('DELETE FROM ' . t('inv_posts') . ' WHERE event_id = ? AND pid = ?', [$e['id'], valid_code($b['post'] ?? '')]);
         send_json(['ok' => true, 'posts' => posts_of((int)$e['id'])]);
@@ -721,7 +942,7 @@ switch ($r) {
         // An email to who said "maybe" and gave an address: a new link of their own (the old one stops working), once a day
         $u = writer();
         $b = body();
-        $e = event_of($u, $b['id'] ?? '');
+        $e = event_of($u, $b['id'] ?? '', false, false, 'editor');
         if (!$e) fail('not_found', 404);
         if (event_state($e) !== 'open') fail('event_' . event_state($e), 409);
         if (too_many_attempts('remind_' . $e['eid'], 1, 60 * 20)) fail('rate_limited', 429);
@@ -742,7 +963,7 @@ switch ($r) {
     case 'inv.csv':
         // The guests as a CSV file (UTF-8 with BOM, so spreadsheets read the accents): one row per answer
         $u = reader();
-        $e = event_of($u, $_GET['id'] ?? '');
+        $e = event_of($u, $_GET['id'] ?? '', false, false, 'viewer');
         if (!$e) fail('not_found', 404);
         $it = ($u['ui_lang'] ?? '') === 'it';
         $set = settings_of($e);

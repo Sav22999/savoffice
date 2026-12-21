@@ -15,6 +15,7 @@ let leave = null, turn = 0;
  *             #/i/<invitation>[/g/<secret>] (the invitation, for the guests: no account needed; the secret of their link
  *             finds their answer again)  ?i=<invitation> (the link to share: the server writes its preview, then here)
  *             #/welcome  #/signin  #/signup  #/verify/<token>  #/reset/<token>  #/changelog (what's new)
+ *             #/cohost/<token> (a single-use link of an owner: who opens it, signed in, becomes a co-host)
  */
 
 /** The settings of the account and the addresses of the other apps. */
@@ -84,6 +85,12 @@ async function route() {
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
     if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await start(); if (n !== turn) return; }
+    if (a === 'cohost') {
+      const res = await api('invite.accept', { token: rest[0] || '' });
+      await loadEvents();
+      if (n === turn) history.replaceState(null, '', '#/g/' + res.id);
+      return route();
+    }
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, rest[0] || ''); }
     if (a === 'e' || a === 'g') {
       const { editorScreen } = await import('./editor.js');

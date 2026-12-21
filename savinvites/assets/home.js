@@ -44,9 +44,13 @@ export function eventMenu(e, after = () => {}) {
     ['star' + (e.starred ? '-off' : ''), t(e.starred ? 'unstar' : 'star'), async () => { try { keep((await api('inv.save', { id: e.id, starred: !e.starred })).event); } catch (err) { fail(err); } after(); }],
     ['download', t('download_savinv'), () => import('./files.js').then((m) => m.saveSavinv(e.id, false))],
     [e.archived ? 'inbox' : 'archive', t(e.archived ? 'unarchive' : 'archive'), async () => { const r = await api('inv.save', { id: e.id, archived: !e.archived }); keep(r.event); after(); }],
+    // the people who organise it with the owner (only the owner shares)
+    e.shared ? null : ['users-round', t('cohosts'), () => import('./cohosts.js').then((m) => m.cohostsDialog(e))],
     '-',
-    // to the trash, as in the other apps: Undo in the message, and 30 days to restore it from Trash
-    ['trash', t('to_trash'), () => toTrash(e, after), { danger: true }],
+    // to the trash, as in the other apps: Undo in the message, and 30 days to restore it from Trash; a co-host takes it
+    // away from their own list (it stays for the others)
+    e.shared ? ['log-out', t('ch_leave'), async () => { if (!(await confirm(t('ch_leave'), t('ch_leave_t'), t('ch_leave')))) return; await api('inv.leave', { id: e.id }); drop(e.id); toast(t('ch_left'), 'success'); after(); }, { danger: true }]
+      : ['trash', t('to_trash'), () => toTrash(e, after), { danger: true }],
   ];
 }
 
@@ -114,7 +118,7 @@ export function newEvent(want) {
 /** The sections of the home, in their own order (v: the address, #/<v>), as in SavDocuments and SavSchedules; Recent is
  *  not pinned at first (SavOffice.home). Occasions is the page of every occasion to start from (the templates of the others). */
 export const sections = () => [['all', '', 'your_invites', 'layout-grid'], ['recent', 'recent', 'recent', 'clock'], ['upcoming', 'upcoming', 'f_upcoming', 'calendar-heart'], ['drafts', 'drafts', 'f_drafts', 'pencil'], ['past', 'past', 'f_past', 'history'],
-  ['starred', 'starred', 'f_starred', 'star'], ['archived', 'archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash', 'trash']]
+  ['shared', 'shared', 'f_shared', 'users-round'], ['starred', 'starred', 'f_starred', 'star'], ['archived', 'archived', 'f_archived', 'archive'], ['trash', 'trash', 'trash', 'trash']]
   .map(([id, v, k, ic]) => ({ id, v, icon: ic, label: t(k), short: id === 'all' ? t('your_invites_s') : null, keep: id === 'all' || null, off: id === 'recent' || null }));
 /** The section of an address (#/<v>): '' or an unknown one is "Your invitations". */
 export const sectionOf = (v) => sections().find((s) => s.v === v)?.id || 'all';
@@ -128,7 +132,7 @@ export function thumb(e) {
 }
 
 /** What a section with nothing in it says: [icon, key] (key_t its line). */
-const EMPTY = { trash: ['trash', 'e_trash'], recent: ['clock', 'e_recent'], upcoming: ['calendar-heart', 'e_upcoming'], drafts: ['pencil', 'e_drafts'], past: ['history', 'e_past'], starred: ['star', 'e_starred'], archived: ['archive', 'e_archived'] };
+const EMPTY = { shared: ['users-round', 'e_shared'], trash: ['trash', 'e_trash'], recent: ['clock', 'e_recent'], upcoming: ['calendar-heart', 'e_upcoming'], drafts: ['pencil', 'e_drafts'], past: ['history', 'e_past'], starred: ['star', 'e_starred'], archived: ['archive', 'e_archived'] };
 
 export function homeScreen(root, wantNew = false, view = '') {
   // «All occasions» is the window of New (as «All templates» in the other apps): its old page opens it on the home
@@ -167,7 +171,9 @@ export function homeScreen(root, wantNew = false, view = '') {
     // the day is on the picture: under the title the time and who comes (a draft: its day, or that it has none yet)
     const line = e.status === 'draft' || !e.starts ? dayLine(e) : [clock(e.starts, e.tz), t('counts_line', { y: c.heads, m: c.maybe }) + (c.wait ? ' · ' + t('wait_n', { n: c.wait }) : '')].join(' · ');
     return tile(e.title || t('untitled'), (x) => { if (!inMenu(x)) go((e.status === 'draft' ? '#/e/' : '#/g/') + e.id); }, { class: 'card invc' + (e.archived ? ' away' : ''), style: `--c:${e.color}`, 'data-id': e.id },
-      h('div.cthumb', thumb(e), h('div.cbadges', stateBadge(e), e.new ? h('sav-badge', { variant: 'primary', appearance: 'solid', pill: true }, t('new_n', { n: e.new })) : null)),
+      h('div.cthumb', thumb(e), h('div.cbadges', stateBadge(e), e.new ? h('sav-badge', { variant: 'primary', appearance: 'solid', pill: true }, t('new_n', { n: e.new })) : null,
+        // of someone else, who made this account a co-host
+        e.shared ? h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true, title: t(e.role === 'viewer' ? 'ch_by_view' : 'ch_by_edit', { n: e.owner || '' }) }, icon('users-round', { style: 'margin-right:.25rem' }), e.owner || '') : null)),
       h('div.cinfo', h('div', h('b', e.title || t('untitled')), h('small', line)),
         star, dropBtn('ellipsis-vertical', t('more'), () => (LS ? LS.into(eventMenu(e, draw)(), e.id, e.title || t('untitled')) : eventMenu(e, draw)()), { caret: false, placement: 'bottom-end' })));
   };
@@ -177,7 +183,7 @@ export function homeScreen(root, wantNew = false, view = '') {
     h('div.qrow.mrow', KINDS.slice(0, mobile() ? 4 : 6).map(kindTile)));
   function drawSide() {
     const live = S.events.filter((e) => !e.deleted);
-    const count = { trash: S.events.length - live.length, drafts: live.filter((e) => e.status === 'draft' && !e.archived).length, starred: live.filter((e) => e.starred && !e.archived).length, archived: live.filter((e) => e.archived).length };
+    const count = { shared: live.filter((e) => e.shared && !e.archived).length, trash: S.events.length - live.length, drafts: live.filter((e) => e.status === 'draft' && !e.archived).length, starred: live.filter((e) => e.starred && !e.archived).length, archived: live.filter((e) => e.archived).length };
     const it = (v) => { const x = item(v, V[v][1], V[v][0]); x.toggleAttribute('current', filter === v); if (count[v]) x.append(h('sav-badge', { slot: 'suffix', appearance: 'soft', variant: 'neutral', pill: true }, String(count[v]))); return x; };
     const menu = h('sav-menu', { label: t('your_invites'), selectable: true }, HOME ? HOME.menu('savinvites', defs, (d) => it(d.id), filter) : defs.map((d) => it(d.id)));
     menu.addEventListener('sav-select', (x) => { if (V[x.detail.value]) goSec(x.detail.value); });
@@ -205,6 +211,7 @@ export function homeScreen(root, wantNew = false, view = '') {
     if (filter === 'drafts') list = list.filter((e) => e.status === 'draft');
     if (filter === 'past') list = list.filter((e) => e.state === 'past' || e.state === 'cancelled');
     if (filter === 'starred') list = list.filter((e) => e.starred);
+    if (filter === 'shared') list = list.filter((e) => e.shared);
     const recent = filter === 'recent' && !query;
     if (query) { const qq = query.toLowerCase(); list = list.filter((e) => (e.title + ' ' + e.place + ' ' + e.hosts).toLowerCase().includes(qq)); }
     // Recent keeps its own order (the latest changed first), as in the other apps: no sort menu

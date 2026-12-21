@@ -22,6 +22,12 @@
  * inv_items     things to bring (or gifts): a label, how many are needed, a link, their place in the list
  * inv_claims    who brings what: a guest takes some of a thing
  * inv_posts     the board: news of the hosts (host = 1, also sent by email when asked) and messages of the guests
+ * inv_shares    the co-hosts of an invitation (lib/collab.php): who (email, the account once it exists), the role (viewer,
+ *               editor), writing until a time, the end of the access, and their own star, archive and last look at the answers
+ * inv_share_plans  the co-hosts whose access starts later (../../identity/share-plans.php)
+ * inv_invites   single-use links that make who opens them a co-host
+ * inv_ops       the changes of the editors, one revision each (the others receive them), with inv_events.rev and .vers
+ * inv_presence  who has the invitation open now
  */
 
 declare(strict_types=1);
@@ -147,5 +153,65 @@ function install_inv_schema(PDO $pdo, string $prefix): void
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}inv_events` LIKE 'deleted_at'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}inv_events` ADD `deleted_at` DATETIME NULL AFTER `archived`");
     // version 3: the trash of the guests
     if (!$pdo->query("SHOW COLUMNS FROM `{$prefix}inv_guests` LIKE 'deleted_at'")->fetch()) $pdo->exec("ALTER TABLE `{$prefix}inv_guests` ADD `was_answer` VARCHAR(5) CHARACTER SET ascii NULL AFTER `by_host`, ADD `deleted_at` DATETIME NULL AFTER `was_answer`");
+    // version 4: co-hosts and editing together (lib/collab.php); the invitations keep everything they had
+    $p = $prefix;
+    $e = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    if (!$pdo->query("SHOW COLUMNS FROM `{$p}inv_events` LIKE 'rev'")->fetch()) $pdo->exec("ALTER TABLE `{$p}inv_events` ADD `rev` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `deleted_at`, ADD `vers` TEXT NULL AFTER `rev`");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}inv_shares` (
+        `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `event_id` INT UNSIGNED NOT NULL,
+        `user_id` INT UNSIGNED NULL,
+        `email` VARCHAR(190) NOT NULL,
+        `role` VARCHAR(10) CHARACTER SET ascii NOT NULL DEFAULT 'viewer',
+        `write_until` DATETIME NULL,
+        `ends_at` DATETIME NULL,
+        `starred` TINYINT(1) NOT NULL DEFAULT 0,
+        `archived` TINYINT(1) NOT NULL DEFAULT 0,
+        `seen_at` DATETIME NULL,
+        `created_by` INT UNSIGNED NULL,
+        `created_at` DATETIME NOT NULL,
+        UNIQUE KEY `uq_event_email` (`event_id`, `email`),
+        KEY `ix_user` (`user_id`),
+        KEY `ix_ends` (`ends_at`),
+        CONSTRAINT `fk_{$p}invs_event` FOREIGN KEY (`event_id`) REFERENCES `{$p}inv_events` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$p}invs_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+    ) $e");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}inv_invites` (
+        `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `event_id` INT UNSIGNED NOT NULL,
+        `token_hash` CHAR(64) CHARACTER SET ascii NOT NULL,
+        `role` VARCHAR(10) CHARACTER SET ascii NOT NULL DEFAULT 'viewer',
+        `label` VARCHAR(60) NULL,
+        `created_at` DATETIME NOT NULL,
+        `expires_at` DATETIME NOT NULL,
+        `used_by` INT UNSIGNED NULL,
+        `used_at` DATETIME NULL,
+        UNIQUE KEY `uq_token` (`token_hash`),
+        KEY `ix_event` (`event_id`),
+        CONSTRAINT `fk_{$p}invin_event` FOREIGN KEY (`event_id`) REFERENCES `{$p}inv_events` (`id`) ON DELETE CASCADE,
+        CONSTRAINT `fk_{$p}invin_user` FOREIGN KEY (`used_by`) REFERENCES `{$p}users` (`id`) ON DELETE SET NULL
+    ) $e");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}inv_ops` (
+        `event_id` INT UNSIGNED NOT NULL,
+        `rev` INT UNSIGNED NOT NULL,
+        `client` CHAR(12) CHARACTER SET ascii NOT NULL DEFAULT '',
+        `user_id` INT UNSIGNED NULL,
+        `ops` MEDIUMTEXT NOT NULL,
+        `created_at` DATETIME NOT NULL,
+        PRIMARY KEY (`event_id`, `rev`),
+        CONSTRAINT `fk_{$p}invop_event` FOREIGN KEY (`event_id`) REFERENCES `{$p}inv_events` (`id`) ON DELETE CASCADE
+    ) $e");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$p}inv_presence` (
+        `event_id` INT UNSIGNED NOT NULL,
+        `client` CHAR(12) CHARACTER SET ascii NOT NULL,
+        `user_id` INT UNSIGNED NOT NULL,
+        `part` VARCHAR(20) CHARACTER SET ascii NOT NULL DEFAULT '',
+        `seen_at` DATETIME NOT NULL,
+        PRIMARY KEY (`event_id`, `client`),
+        KEY `ix_seen` (`seen_at`),
+        CONSTRAINT `fk_{$p}invpr_event` FOREIGN KEY (`event_id`) REFERENCES `{$p}inv_events` (`id`) ON DELETE CASCADE
+    ) $e");
+    require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+    share_plans_install($pdo, $p . 'inv_share_plans', $p . 'inv_shares');
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('inv_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)INV_SCHEMA_VERSION]);
 }

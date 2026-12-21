@@ -1,7 +1,14 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.1';
+export const VERSION = '1.1.0';
 
 export const CHANGES = [
+  {
+    v: '1.1.0', date: '2026-12-21', items: [
+      ['Co-hosts: share an invitation with the people who organise it with you, by email or with a single-use link, as Read only (they see it, its guests and their answers) or Write (they change it, answer for guests and post news); writing until a time and access on a schedule, as in SavDocuments. The link of the guests stays apart, under Share', 'Co-organizzatori: condividi un invito con chi lo organizza con te, per email o con un link monouso, in Sola lettura (vede l’invito, gli ospiti e le loro risposte) o Scrittura (lo modifica, risponde per gli ospiti e manda novità); scrittura a tempo e accesso programmato, come in SavDocuments. Il link degli ospiti resta a parte, in Condividi'],
+      ['Editing together: several people can change the same invitation at once without losing each other’s changes (two changes of one text are merged; the questions, moments and things to bring are merged one by one); who else has it open shows in the bar', 'Modifica insieme: più persone possono cambiare lo stesso invito nello stesso momento senza perdere le modifiche degli altri (due modifiche dello stesso testo vengono unite; domande, momenti e cose da portare vengono uniti uno per uno); chi altro ha l’invito aperto compare nella barra'],
+      ['The invitations shared with you are in the home («Shared with me») and in your SavCalendar; a suspended invitation opens only for its owner', 'Gli inviti condivisi con te sono nella home («Condivisi con me») e nel tuo SavCalendar; un invito sospeso si apre solo a chi lo ha creato'],
+    ],
+  },
   {
     v: '1.0.1', date: '2026-12-20', items: [
       ['Report: anyone who opens an invitation can report it to the administrators (illegal content, phishing, spam…); an invitation they suspend takes no answers and its hosts read why in the editor', 'Segnala: chi apre un invito può segnalarlo agli amministratori (contenuti illeciti, phishing, spam…); un invito sospeso non accetta risposte e gli organizzatori leggono il motivo nell\'editor'],

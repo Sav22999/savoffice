@@ -32,6 +32,7 @@ const JOBS = [
     'savoffice-shares.php?app=savcalendar',
     'savoffice-shares.php?app=savwhiteboard',
     'savoffice-shares.php?app=savforms',
+    'savoffice-shares.php?app=savinvites',
     'backup.php',                   // the backups: once a day (backup_hour), a little at each call until complete
     'indexnow.php',                 // IndexNow: the pages new or changed since the last run, told to Bing and the others
 ];

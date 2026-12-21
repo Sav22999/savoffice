@@ -248,12 +248,22 @@ function event_by_eid($eid): ?array
     return q('SELECT * FROM ' . t('inv_events') . ' WHERE eid = ? AND deleted_at IS NULL', [$eid])->fetch() ?: null;
 }
 
-/** An invitation of one's own, or null; one in the trash only with $trash (to restore it or delete it for good). */
-function event_of(array $u, $eid, bool $lock = false, bool $trash = false): ?array
+/**
+ * An invitation the person hosts with at least the role $min (owner, editor or viewer: lib/collab.php), with that role in
+ * `my_role`; null when they cannot open it (a 403 when they can, but their role is too small). One in the trash only for
+ * its owner, with $trash (to restore it or delete it for good).
+ */
+function event_of(array $u, $eid, bool $lock = false, bool $trash = false, string $min = 'owner'): ?array
 {
     $eid = valid_code($eid);
     if ($eid === '') return null;
-    return q('SELECT * FROM ' . t('inv_events') . ' WHERE eid = ? AND user_id = ?' . ($trash ? '' : ' AND deleted_at IS NULL') . ($lock ? ' FOR UPDATE' : ''), [$eid, $u['id']])->fetch() ?: null;
+    $e = q('SELECT * FROM ' . t('inv_events') . ' WHERE eid = ?' . ($lock ? ' FOR UPDATE' : ''), [$eid])->fetch();
+    if (!$e || ($e['deleted_at'] !== null && (!$trash || (int)$e['user_id'] !== (int)$u['id']))) return null;
+    $role = event_role($e, $u);
+    if ($role === null) return null;
+    if (inv_rank($role) < inv_rank($min)) fail('forbidden', 403);
+    $e['my_role'] = $role;
+    return $e;
 }
 
 /**

@@ -2,7 +2,8 @@
  * The guests of an invitation, for its hosts: how many are coming (people, with who comes along), maybe, not coming and
  * waiting; every answer with its note and the answers to the questions; an answer written by hand (who answered by
  * phone), a reminder to who said "maybe", the CSV for a spreadsheet; who brings what; the board, where the hosts write
- * news (also by email to the guests who left an address).
+ * news (also by email to the guests who left an address). A co-host who only looks (o.role 'viewer') sees all of it and
+ * changes nothing; deleting answers for good is for the owner.
  */
 import { btn, confirm, dialog, dropBtn, empty, fail, h, icon, iconBtn, num, put, segmented, select, toast } from './ui.js';
 import { t, when } from './i18n.js';
@@ -16,6 +17,7 @@ export async function guestsView(box, E, o = {}) {
   put(box, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
   let R = await api('inv.guests', undefined, { id: E.id });
   let filter = 'all', query = '';
+  const can = o.role !== 'viewer', own = !o.role || o.role === 'owner';
   const apply = (res) => { R = { ...R, ...res }; if (res.event) { Object.assign(E, { counts: res.event.counts, state: res.event.state }); keep(res.event); o.refreshHead?.(); } draw(); };
   const qs = () => R.event.settings.questions;
   const answerText = (q, v) => (v == null ? '' : q.t === 'single' ? q.opts.find((x) => x.id === v)?.label || '' : q.t === 'multi' ? v.map((id) => q.opts.find((x) => x.id === id)?.label).filter(Boolean).join(', ') : String(v));
@@ -57,13 +59,13 @@ export async function guestsView(box, E, o = {}) {
       extra.length ? h('dl.gans', extra.map(([k, v]) => [h('dt', k), h('dd', v)])) : null,
       brings.length ? h('small.gbring', icon('gift'), ' ', brings.join(', ')) : null,
       g.note ? h('blockquote.gnote', g.note) : null),
-    dropBtn('ellipsis-vertical', t('more'), g.deleted ? [
+    (g.deleted ? can : can || g.email) ? dropBtn('ellipsis-vertical', t('more'), g.deleted ? [
       ['rotate-ccw', t('restore'), async () => { apply(await api('inv.guest.restore', { id: E.id, guests: [g.id] })); toast(t('restored'), 'success'); }],
-      '-', ['trash-2', t('delete_forever'), async () => { if (await confirm(t('delete_forever'), t('delete_guest_t', { n: g.name }), t('delete_forever'))) apply(await api('inv.guest.delete', { id: E.id, guests: [g.id] })); }, { danger: true }],
-    ] : [['pencil', t('edit'), () => editGuest(g)],
+      own ? '-' : null, own ? ['trash-2', t('delete_forever'), async () => { if (await confirm(t('delete_forever'), t('delete_guest_t', { n: g.name }), t('delete_forever'))) apply(await api('inv.guest.delete', { id: E.id, guests: [g.id] })); }, { danger: true }] : null,
+    ] : [can ? ['pencil', t('edit'), () => editGuest(g)] : null,
       g.email ? ['square-pen', t('write_savmail'), () => window.open(S.mailUrl + '#/compose?to=' + encodeURIComponent(`${g.name} <${g.email}>`), '_blank', 'noopener')] : null,
-      ...['yes', 'maybe', 'no'].filter((k) => k !== g.answer).map((k) => [ANS[k][1], t('mark_as', { a: t('a_' + k) }), async () => apply(await api('inv.guest.save', { ...g, id: E.id, guest: g.id, answer: k }))]),
-      '-', ['trash', t('to_trash'), () => trashGuests([g.id], g.name), { danger: true }]], { caret: false, placement: 'bottom-end' }));
+      ...(can ? ['yes', 'maybe', 'no'].filter((k) => k !== g.answer).map((k) => [ANS[k][1], t('mark_as', { a: t('a_' + k) }), async () => apply(await api('inv.guest.save', { ...g, id: E.id, guest: g.id, answer: k }))]) : []),
+      can ? '-' : null, can ? ['trash', t('to_trash'), () => trashGuests([g.id], g.name), { danger: true }] : null], { caret: false, placement: 'bottom-end' }) : null);
   }
 
   /** The file of the answers for a spreadsheet: a download, the page stays. */
@@ -87,12 +89,12 @@ export async function guestsView(box, E, o = {}) {
     const back = trash ? btn(t('back_guests'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: () => { filter = 'all'; draw(); } })
       : btn(t('back_invite'), { icon: 'arrow-left', appearance: 'ghost', size: 'sm', onclick: () => o.back?.() });
     const more = trash ? null : dropBtn('ellipsis-vertical', t('more'), () => [
-      c.maybe ? ['bell', t('remind_maybe'), remindMaybe] : null,
+      c.maybe && can ? ['bell', t('remind_maybe'), remindMaybe] : null,
       live().length ? ['file-spreadsheet', t('download_csv'), downloadCsv] : null,
       ['receipt', t('split_costs'), () => window.open(splitsLink(), '_blank', 'noopener')],
     ], { caret: false, appearance: 'outline', placement: 'bottom-end' });
-    const head = h('div.rhead', back, h('span.spacer'), trash ? (binned().length ? btn(t('empty_trash'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: emptyBin }) : null)
-      : [btn(t('add_guest'), { icon: 'plus', size: 'sm', onclick: () => editGuest(null) }), more]);
+    const head = h('div.rhead', back, h('span.spacer'), trash ? (binned().length && own ? btn(t('empty_trash'), { size: 'sm', icon: 'trash-2', variant: 'danger', appearance: 'outline', onclick: emptyBin }) : null)
+      : [can ? btn(t('add_guest'), { icon: 'plus', size: 'sm', onclick: () => editGuest(null) }) : null, more]);
     const kidsN = live().filter((g) => g.answer === 'yes').reduce((a, g) => a + g.kids, 0);
     const title = h('div.rtitle', h('h1', trash ? t('trash') : t('guests')), h('p.muted', trash ? t('guests_trash_t') : [t('answers_n_line', { n: c.yes }), kidsN === 1 ? t('one_kid') : kidsN ? t('kids_line', { n: kidsN }) : ''].filter(Boolean).join(' · ')));
     const stat = (label, value, ic, caption) => h('sav-stat', { label, value: String(value), icon: ic, caption: caption || null });
@@ -108,13 +110,13 @@ export async function guestsView(box, E, o = {}) {
     // nothing to search yet: only the empty state, not a search and a filter of nothing
     const guests = h('sav-card.gcard.glistc', trash || live().length || nBin ? tool : null,
       list.length ? h('ul.glist', list.map(guestRow)) : trash ? empty('trash', t('e_trash'), t('guests_trash_e')) : live().length ? empty('search', t('nothing_found'), '')
-        : empty('users', t('no_guests'), t(E.status === 'draft' ? 'no_guests_draft' : 'no_guests_t'), E.status !== 'draft' ? btn(t('share'), { icon: 'user-plus', onclick: () => o.shareDialog?.() }) : null));
+        : empty('users', t('no_guests'), t(E.status === 'draft' ? 'no_guests_draft' : 'no_guests_t'), E.status !== 'draft' && can ? btn(t('share'), { icon: 'user-plus', onclick: () => o.shareDialog?.() }) : null));
     put(box, h('div.gwrap', head, title, stats, trash ? guests : h('div.gbody', guests, h('div.gcol', bringCard(), boardCard()))));
   }
 
   function bringCard() {
     const st = R.event.settings;
-    if (!st.bring) return h('sav-card.gcard', h('h2', t('bring_title')), h('p.muted.small', t('bring_off')), h('div', btn(t('turn_on'), { size: 'sm', icon: 'gift', onclick: () => o.panel?.('bring') })));
+    if (!st.bring) return h('sav-card.gcard', h('h2', t('bring_title')), h('p.muted.small', t('bring_off')), can ? h('div', btn(t('turn_on'), { size: 'sm', icon: 'gift', onclick: () => o.panel?.('bring') })) : null);
     return h('sav-card.gcard', h('h2', st.bringTitle || t('bring_title')), R.items.length ? h('ul.ilist.gitems', R.items.map((it) => h('li' + (it.taken >= it.qty ? '.full' : ''), h('div.grow',
       h('b', it.label), h('sav-progress-bar', { value: it.taken, max: it.qty, 'aria-label': t('bring_count', { a: it.taken, b: it.qty }), variant: it.taken >= it.qty ? 'success' : 'primary', style: '--height:.4rem' }), h('small.muted', t('bring_count', { a: it.taken, b: it.qty })),
       it.by?.length ? h('small', it.by.map((b) => b.name + (b.qty > 1 ? ' ×' + b.qty : '')).join(', ')) : null)))) : h('p.muted.small', t('no_items')));
@@ -125,14 +127,14 @@ export async function guestsView(box, E, o = {}) {
     const mail = h('sav-switch', { size: 'sm', checked: true }, t('news_mail'));
     const posts = R.posts;
     return h('sav-card.gcard', h('h2', t('board')), h('p.muted.small', t('board_host_t')),
-      h('div.icompose', ta, h('div.prow.wrap', S.config.mailReady === false ? null : mail, h('div.spacer'), btn(t('news_send'), { icon: 'megaphone', size: 'sm', variant: 'primary', appearance: 'soft', onclick: async () => {
+      !can ? null : h('div.icompose', ta, h('div.prow.wrap', S.config.mailReady === false ? null : mail, h('div.spacer'), btn(t('news_send'), { icon: 'megaphone', size: 'sm', variant: 'primary', appearance: 'soft', onclick: async () => {
         if (!ta.value.trim()) return;
         const res = await api('inv.post', { id: E.id, body: ta.value, mail: S.config.mailReady !== false && mail.checked });
         R.posts = res.posts; draw(); toast(res.mailed ? t('news_mailed', { n: res.mailed }) : t('news_posted'), 'success');
       } }))),
       posts.length ? h('ul.iposts', posts.map((p) => h('li' + (p.host ? '.host' : ''), h('div.iph', p.host ? h('span.ihost', icon('megaphone'), t('from_hosts')) : null, h('b', p.name), h('small.muted', when(p.when)),
         p.mailed ? h('small.muted', { title: t('mailed_t') }, icon('mail'), ' ', String(p.mailed)) : null, h('span.spacer'),
-        iconBtn('trash', t('delete'), async () => { if (!(await confirm(t('delete_post'), t('delete_post_t'), t('delete')))) return; const res = await api('inv.post.delete', { id: E.id, post: p.id }); R.posts = res.posts; draw(); })),
+        !can ? null : iconBtn('trash', t('delete'), async () => { if (!(await confirm(t('delete_post'), t('delete_post_t'), t('delete')))) return; const res = await api('inv.post.delete', { id: E.id, post: p.id }); R.posts = res.posts; draw(); })),
       richText(p.body)))) : h('p.muted.small', t('board_empty')));
   }
 

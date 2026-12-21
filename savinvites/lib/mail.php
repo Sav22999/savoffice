@@ -84,6 +84,11 @@ const MAIL_TEXT = [
         'remind_by' => 'Please answer by {w}.',
         'promo_subject' => 'A place for you – {title}', 'promo_title' => 'A place freed up', 'promo_body' => 'Good news: a place freed up and you are now on the list of those coming to “{title}”.',
         'cancel_subject' => 'Cancelled: {title}', 'cancel_title' => 'The event is cancelled', 'cancel_body' => 'The hosts cancelled “{title}”.',
+        'share_subject' => '{by} added you as a co-host of “{title}”', 'share_title' => 'You are a co-host',
+        'share_body' => '{by} added you as a co-host of the invitation “{title}” on SavInvites ({role}).',
+        'share_viewer' => 'You can see the invitation, the guests and their answers.', 'share_editor' => 'You can change the invitation, answer for guests and post news to them.',
+        'role_viewer' => 'can look', 'role_editor' => 'can edit',
+        'share_signup' => 'To open it, sign in to SavOffice with this email address (or create an account with it: it is free).', 'share_button' => 'Open the invitation',
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -103,6 +108,11 @@ const MAIL_TEXT = [
         'remind_by' => 'Rispondi entro {w}.',
         'promo_subject' => 'Un posto per te – {title}', 'promo_title' => 'Si è liberato un posto', 'promo_body' => 'Bella notizia: si è liberato un posto e ora sei tra chi viene a «{title}».',
         'cancel_subject' => 'Annullato: {title}', 'cancel_title' => 'L’evento è annullato', 'cancel_body' => 'Chi ti ha invitato ha annullato «{title}».',
+        'share_subject' => '{by} ti ha aggiunto tra chi organizza «{title}»', 'share_title' => 'Organizzi anche tu',
+        'share_body' => '{by} ti ha aggiunto tra chi organizza l’invito «{title}» su SavInvites ({role}).',
+        'share_viewer' => 'Puoi vedere l’invito, gli ospiti e le loro risposte.', 'share_editor' => 'Puoi modificare l’invito, rispondere per gli ospiti e mandare loro novità.',
+        'role_viewer' => 'può guardare', 'role_editor' => 'può modificare',
+        'share_signup' => 'Per aprirlo, accedi a SavOffice con questo indirizzo email (o crea un account con questo indirizzo: è gratis).', 'share_button' => 'Apri l’invito',
     ],
 ];
 

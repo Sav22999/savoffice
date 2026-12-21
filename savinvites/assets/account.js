@@ -136,7 +136,7 @@ function pages() {
  * Signing in and creating an account have a page of their own (#/signin, #/signup).
  */
 export function land(root, mode, note) {
-  if (/^#\/(e|g|new|settings)\b/.test(location.hash)) sessionStorage.setItem('savinvites-next', location.hash);
+  if (/^#\/(e|g|new|settings|cohost)\b/.test(location.hash)) sessionStorage.setItem('savinvites-next', location.hash);
   const top = (...right) => h('header.ltop', brand('#/welcome'), h('div.spacer'), langButton(), appsButton(), ...right);
   document.title = 'SavInvites';
   if (mode === 'signin' || mode === 'signup') {
