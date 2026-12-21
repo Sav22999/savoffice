@@ -49,6 +49,11 @@ pictures, `api/?r=pub.thumb`).
   collections (private or public, ordered with `sav-sortable`), share, report.
 - **In the home** — Catalogue (the list) and My Catalogue (`#/published`: what the account published, its
   collections, what it likes).
+- **The SavOffice library** — scores of works in the public domain written out by hand for the Catalogue (our own
+  transcriptions, CC0): `tools/library.mjs` holds them in a few letters, checks that every measure is full and writes
+  `lib/library.json`; a master publishes them from SavOffice Admin › SavScores › Catalogue (`master.library`,
+  `lib/library.php`), as «SavOffice» in the name of their account. Each piece keeps its address, so publishing again
+  updates them (plays, copies and likes stay) and adds the new ones.
 - **Moderation** — anybody can report a score or a public collection with the Report window of every app
   (`../assets/savoffice/report.js`, `report.add` of the shared moderation `../identity/moderation.php`). SavOffice Admin ›
   SavScores has the Catalogue (search, reported, suspended) and the Reports tab of every app: a suspended score or
@@ -81,6 +86,7 @@ Same structure as SavDiagrams, whose account, session, saving and offline model 
 | `lib/bootstrap.php` | database, session (cookie shared with SavSchedules, SavCalendar, SavWhiteboard…), helpers |
 | `lib/scores.php` | what a score may contain (the same rules as `assets/model.js`), saving by changes |
 | `lib/schema.php` | tables `sch_sc_profiles`, `sch_sc_scores`, `sch_sc_stars` and, for the Catalogue, `sch_sc_pubs`, `sch_sc_likes`, `sch_sc_cols`, `sch_sc_col_items`, `sch_sc_reports`, created by the API the first time |
+| `lib/library.php`, `lib/library.json`, `tools/library.mjs` | the library of SavOffice: the scores in the public domain written out for the Catalogue |
 | `lib/catalog.php`, `assets/catalog.js`, `sitemap.php` | the Catalogue: its rules and lists, its pages in the app, its pages for search engines |
 | `assets/editor.js`, `assets/edit.js`, `assets/panels.js` | the editor, the changes to the music, the palettes and windows |
 | `assets/model.js` | measures, events, instruments, templates, cleaning |

@@ -241,6 +241,11 @@ const S = {
   sc_f_reported: ['Reported', 'Segnalati'],
   sc_f_suspended: ['Suspended', 'Sospesi'],
   sc_published_by: ['Shown as {x}', 'Mostrato come {x}'],
+  sc_lib_t: ['The SavOffice library', 'La biblioteca di SavOffice'],
+  sc_lib_d: ['{n} scores of works in the public domain (Bach, Beethoven, Mozart…), written out for the Catalogue and published as «SavOffice», in the name of your account: {p} are in it. Publishing again updates them, and adds the new ones.', '{n} spartiti di opere di pubblico dominio (Bach, Beethoven, Mozart…), trascritti per il Catalogo e pubblicati come «SavOffice», a nome del tuo account: {p} ci sono già. Pubblicarli di nuovo li aggiorna e aggiunge quelli nuovi.'],
+  sc_lib_go: ['Publish them', 'Pubblicali'],
+  sc_lib_again: ['Update them', 'Aggiornali'],
+  sc_lib_done: ['{a} added, {u} updated', '{a} aggiunti, {u} aggiornati'],
   sc_look_t: ['The Catalogue is public: every score and public collection in it can be looked at. A suspended one leaves the Catalogue (only its owner still sees it, with your note); the scores of the accounts stay private.', 'Il Catalogo è pubblico: ogni spartito e raccolta pubblica che contiene si può guardare. Uno sospeso esce dal Catalogo (lo vede solo chi l’ha pubblicato, con la tua nota); gli spartiti degli account restano privati.'],
   rd_sus_sheet: ['Suspend the spreadsheet', 'Sospendi il foglio di calcolo'],
   rd_sus_book: ['Suspend the book', 'Sospendi il libro'],
@@ -1001,8 +1006,20 @@ const SECTIONS = {
           h('div.sacts', look(`/${A}/?c=${encodeURIComponent(p.id)}`), susBtn({ id: p.id }, p.status === 'suspended', load))])) : emptyState('file-music', t('no_results')),
         page || r.more ? h('div.spager', btn(t('prev'), 'chevron-left', () => { page--; load(); }, { disabled: !page || null }), h('span', String(page + 1)), btn(t('next'), 'chevron-right', () => { page++; load(); }, { disabled: !r.more || null })) : null);
       }
-      fill(content, h('p.muted.small', t('sc_look_t')), h('div.sfilters', search((v) => { q = v; page = 0; load().catch((e) => toast(errText(e), 'danger')); }), filt), box);
-      await load();
+      // the library of SavOffice: the scores in the public domain written out for the Catalogue (lib/library.php)
+      const lib = h('div');
+      const drawLib = async () => {
+        const L = await call(A, 'master.library');
+        if (!L.total) return fill(lib);
+        const go = h('sav-button', { size: 'sm', variant: 'primary', appearance: L.published ? 'outline' : null }, icon('library', 'prefix'), t(L.published ? 'sc_lib_again' : 'sc_lib_go'));
+        go.addEventListener('click', async () => {
+          go.loading = true;
+          try { const r = await call(A, 'master.library', {}); toast(t('sc_lib_done', { a: r.added, u: r.updated }), 'success'); await drawLib(); await load(); } catch (e) { toast(errText(e), 'danger'); } finally { go.loading = false; }
+        });
+        fill(lib, h('sav-card', { appearance: 'outlined' }, h('b', t('sc_lib_t')), h('p.muted.small', t('sc_lib_d', { n: L.total, p: L.published })), go));
+      };
+      fill(content, h('p.muted.small', t('sc_look_t')), lib, h('div.sfilters', search((v) => { q = v; page = 0; load().catch((e) => toast(errText(e), 'danger')); }), filt), box);
+      await Promise.all([load(), drawLib().catch(() => {})]);
       return;
     }
     const o = await call(A, 'master.overview');

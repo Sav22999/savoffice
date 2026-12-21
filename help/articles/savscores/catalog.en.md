@@ -21,6 +21,8 @@ On its page you see it as it is printed and you can:
 - **Copy it to your scores** to change it: the copy remembers where it comes from. Without an account you can change it at once, but it is not saved;
 - **Like** it, **add it to a collection**, **share** it or **report** it.
 
+The scores published by **SavOffice** are its library: works in the public domain by Bach, Beethoven, Mozart and other great composers, written out for the Catalogue.
+
 Every score in the Catalogue is free under **CC0**: anybody can use it, change it and share it, also for money, without asking.
 
 ## Publishing a score

@@ -19,7 +19,7 @@
  *
  * SavOffice Admin: master.overview, the numbers of the app (accounts, and how many of its things: never their content),
  * for the masters (master_emails) only; Settings of /admin/ asks it. The Catalogue: master.pubs, master.pub (suspend or
- * restore).
+ * restore), master.library (the scores of SavOffice in the public domain: how many, or POST: published or updated).
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ require_once dirname(__DIR__, 2) . '/include/maintenance-gate.php'; // SavOffice
 require __DIR__ . '/../lib/bootstrap.php';
 require __DIR__ . '/../lib/scores.php';
 require __DIR__ . '/../lib/catalog.php';
+require __DIR__ . '/../lib/library.php';
 
 header('X-Robots-Tag: noindex');
 set_exception_handler(function (Throwable $e) {
@@ -697,6 +698,17 @@ switch ($r) {
         $rows = mod_tables(fn() => q('SELECT ' . PUB_CARD_COLS . ", u.name AS owner, u.email, $open AS reports FROM " . t('sc_pubs') . ' p JOIN ' . t('users') . " u ON u.id = p.user_id
             WHERE (p.title LIKE ? OR p.composer LIKE ? OR p.byname LIKE ? OR u.email LIKE ? OR p.pid = ?)$where ORDER BY p.published_at DESC LIMIT 51 OFFSET " . $page * 50, [$like, $like, $like, $like, $q2])->fetchAll());
         send_json(['ok' => true, 'more' => count($rows) > 50, 'pubs' => array_map(fn($p) => pub_card($p, false, true) + ['owner' => $p['owner'], 'email' => $p['email'], 'reports' => (int)$p['reports']], array_slice($rows, 0, 50))]);
+
+    case 'master.library':
+        // GET: how many scores the library of SavOffice has and how many are in the Catalogue; POST: all of them published
+        // (the new ones) or updated (lib/library.php)
+        $u = require_master();
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            require_csrf($u);
+            [$added, $updated] = library_publish($u);
+            send_json(['ok' => true, 'added' => $added, 'updated' => $updated] + library_status());
+        }
+        send_json(['ok' => true] + library_status());
 
     case 'master.pub':
         // {id | col, do: suspend | restore, note}: a published score (or a public collection) out of the Catalogue, or back

@@ -21,6 +21,8 @@ Nella sua pagina lo vedi com’è stampato e puoi:
 - **Copiarlo nei tuoi spartiti** per modificarlo: la copia ricorda da dove viene. Senza account puoi modificarlo subito, ma non si salva;
 - mettergli **Mi piace**, **aggiungerlo a una raccolta**, **condividerlo** o **segnalarlo**.
 
+Gli spartiti pubblicati da **SavOffice** sono la sua biblioteca: opere di pubblico dominio di Bach, Beethoven, Mozart e altri grandi compositori, trascritte per il Catalogo.
+
 Tutti gli spartiti del Catalogo sono liberi con licenza **CC0**: chiunque può usarli, modificarli e condividerli, anche a pagamento, senza chiedere il permesso.
 
 ## Pubblicare uno spartito
