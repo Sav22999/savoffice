@@ -43,7 +43,7 @@ suggestions, choices as coloured buttons, ratings to press. A few fields more:
 
 - **Photos**: drag them onto **Drop photos here or choose them**, or click it; [[icon:image-plus|From SavDrive or SavPhotos]] opens **Insert media**. The first one is the cover ([Photos of an item](help:savtrackers/photos)).
 - **Checklist** and **Links**: one line after another; in the checklist you can paste a whole list.
-- **Section that repeats**: **Add a day** adds a row (with a date, the day after the last one written); each row moves or is deleted with the buttons at its foot ([Day by day: sections that repeat](help:savtrackers/sections)).
+- **Section that repeats**: **Add day** adds a row (with a date, the day after the last one written); each row moves or is deleted with the buttons at its foot ([Day by day: sections that repeat](help:savtrackers/sections)).
 - **Log**: each time with date, rating and note.
 - **Seasons and episodes**: **Add a season**, then how many **Episodes** and how many **Watched** ([Logs, episodes and progress](help:savtrackers/logs-and-episodes)).
 

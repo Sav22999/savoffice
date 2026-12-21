@@ -13,7 +13,7 @@ went, photos), in **Workouts** the **Exercises** (exercise, sets, reps, weight).
 ## Add a row
 
 1. Open the item in **Edit** and go to the section.
-2. Press **Add a day** (the button takes the name of the row: in Workouts it adds an exercise).
+2. Press **Add day** (the button takes the name of the row: in Workouts it adds an exercise).
 3. The new row opens: fill in its fields. If the section has a date, it is already written: the day after the last one, or for the first row the first day of the item (the start of **When**).
 
 The title of each row says its number, its date and its first text: “Day 3 · Mon 4 Aug · Florence – Siena”. A click on the
