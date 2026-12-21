@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.34';
+export const VERSION = '1.0.35';
 
 export const CHANGES = [
+  {
+    v: '1.0.35', date: '2026-12-21', items: [
+      ['Your changes to a PDF kept in SavDrive no longer write over a newer version saved meanwhile (by somebody you share it with, or by you on another device or window): you choose to keep both (the PDF goes on in its copy), replace (what it had stays as a version) or discard yours (the PDF opens as it is now)', 'Le tue modifiche a un PDF conservato in SavDrive non scrivono più sopra una versione più recente salvata nel frattempo (da chi lo condivide con te, o da te su un altro dispositivo o in un’altra finestra): scegli se mantenere entrambi (il PDF continua nella sua copia), sostituire (il contenuto di prima resta come versione) o scartare le tue (il PDF si apre com’è ora)'],
+    ],
+  },
   {
     v: '1.0.34', date: '2026-12-20', items: [
       ['The time left of the uploads is rounded as in the menu bar of SavOffice for Mac: to 5 s, to 10 s, then to the minute, so it no longer jumps second by second', 'Il tempo rimasto dei caricamenti è arrotondato come nella barra dei menu di SavOffice per Mac: a 5 s, a 10 s, poi al minuto, così non salta più di secondo in secondo'],

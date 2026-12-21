@@ -21,7 +21,7 @@ import { askPassword, bytesOf, download, openFile, pdfName, pickFiles, savpdfNam
 import { lockMay, lockName } from './crypt.js';
 import { CSS_UNITS, openDoc, pageCanvas, pdfjs, thumbOf } from './engine.js';
 import { ROOM, keep } from './offline.js';
-import { driveRename, driveTrash, linkedDriveId } from './drive.js';
+import { driveRename, driveTrash, linkedDriveId, revOf, setRev } from './drive.js';
 import { VIEW_DEF, VIEW_ITEMS, barEl, barList, canCustomise, customiseLabel, toolsDialog } from './bars.js';
 import { filledBytes, flatBytes, formInfo, formLayer } from './forms.js';
 import { setupNotes } from './notes.js';
@@ -1011,6 +1011,7 @@ export async function viewerScreen(root, id) {
         if (V.editing) return note('unsaved');
         const r = await window.SavOffice.saveToDrive(true).catch(() => false);
         if (r === 'busy') V.driveT = setTimeout(run, 1500); // another save was running: once more in a moment
+        // (false: not saved, e.g. the file changed in SavDrive meanwhile and the person chooses later: «not saved»)
         else if (V.dirty) note(r ? 'saving' : 'unsaved'); // saved, but changed again meanwhile: the next save follows
       };
       V.driveT = setTimeout(run, 4000);
@@ -1086,7 +1087,18 @@ export async function viewerScreen(root, id) {
     // its own file is the .savpdf (the PDF with its bookmarks and the page of now); a .pdf of SavDrive goes back as a PDF,
     // and says so with «.PDF» after its name
     window.SavOffice.exporter({ key: V.file.key, button: false /* it lives in SavDrive and saves itself: «Saved» under the name says so */, formats: PDF_FORMAT,
-      make: async (ext) => (ext === 'pdf' ? { blob: new Blob([await outBytes()], { type: 'application/pdf' }), name: fileName() } : { blob: await toSavpdf(await outBytes(), { name: V.name, page: V.page, bookmarks: V.bookmarks }), name: savpdfName(V.name) }), saved: () => { if (V.dirty && !V.editing) { ctx.setDirty(false); outBytes().then((b) => ctx.saved(b)).catch(() => {}); } } }); // saved in SavDrive: the copy on this device (the recent file) is this version too
+      make: async (ext) => (ext === 'pdf' ? { blob: new Blob([await outBytes()], { type: 'application/pdf' }), name: fileName() } : { blob: await toSavpdf(await outBytes(), { name: V.name, page: V.page, bookmarks: V.bookmarks }), name: savpdfName(V.name) }),
+      // the revision of SavDrive the bytes of this browser come from: a save over a file changed meanwhile is refused and
+      // the window of ../../assets/savoffice/conflict.js asks (keep both, replace, discard)
+      rev: () => revOf(V.file.key),
+      // «Discard mine»: the PDF opens again from SavDrive as it is now, without asking to keep these changes
+      discard: () => { V.dirty = false; clearTimeout(V.driveT); },
+      saved: (item) => {
+        if (item?.rev) setRev(V.file.key, item.rev);
+        // «Keep both»: from now on the PDF is its copy in SavDrive
+        if (item?.id && item.id !== V.file.driveId) { V.file.driveId = item.id; if (S.open && String(S.open.id) === String(V.id)) S.open.driveId = item.id; api('pdf.update', { id: V.file.id, driveId: item.id, ...(item.name ? { name: item.name.replace(/\.savpdf$/i, '.pdf') } : {}) }).catch(() => {}); }
+        if (V.dirty && !V.editing) { ctx.setDirty(false); outBytes().then((b) => ctx.saved(b)).catch(() => {}); }
+      } }); // saved in SavDrive: the copy on this device (the recent file) is this version too
     // a PDF opened from the device (or made here) goes into SavDrive at once, in the folder SavPdfs, and stays linked to
     // it: from then on what changes (pages, text, highlights, notes, fields) goes back there on its own (settings: off)
     // the account learns which file of SavDrive it is, so the home can rename it, trash it, show it in SavDrive and open it

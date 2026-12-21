@@ -38,6 +38,17 @@ const linkedName = (id) => { try { return Object.values(JSON.parse(localStorage.
 export const driveTrash = (id) => post('node.trash', { ids: [id] });
 export const driveRestore = (id) => post('node.restore', { ids: [id] });
 
+/**
+ * The revision of the content of SavDrive the copy of this browser holds (file.get X-SavDrive-Rev, or the answer of a
+ * save), by the key of the PDF: a save over the file sends it, and SavDrive refuses it when somebody saved meanwhile.
+ */
+const REVS = 'savpdfs-revs';
+export const revOf = (key) => { try { return (JSON.parse(localStorage.getItem(REVS) || '{}') || {})[key] || ''; } catch { return ''; } };
+export function setRev(key, rev) {
+  if (!key || !rev) return;
+  try { const all = JSON.parse(localStorage.getItem(REVS) || '{}') || {}; all[key] = rev; const ks = Object.keys(all); if (ks.length > 3000) delete all[ks[0]]; localStorage.setItem(REVS, JSON.stringify(all)); } catch { /* private mode */ }
+}
+
 /** The file of SavDrive a PDF of this browser is linked to (SavOffice keeps the links: localStorage savoffice-drive-links). */
 export function linkedDriveId(key) {
   try { return (JSON.parse(localStorage.getItem('savoffice-drive-links') || '{}') || {})['savpdfs:' + key]?.id || null; } catch { return null; }

@@ -9,7 +9,7 @@ import { dialog, errText, h, select, toast, unToast } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, setCounts } from './store.js';
 import { go } from './account.js';
-import { linkedDriveId } from './drive.js';
+import { linkedDriveId, setRev } from './drive.js';
 import { fileKey, looksPdf } from './engine.js';
 import { lockedPdf, maybeLocked, sealPdf } from './crypt.js';
 import { ROOM, getKept, keep } from './offline.js';
@@ -123,6 +123,7 @@ export async function openFile(file, { from = 'device', driveId = null, known = 
     key = r.file?.key || key; // a file of SavDrive the account already has under another key: that PDF, with its key
     // kept on this device (up to the room of the settings), so it opens again from the recent files
     keep(key, name, new Blob([bytes], { type: 'application/pdf' }), ROOM); // the cache of this browser (it opens again at once, also offline)
+    if (driveId && file.soRev) setRev(key, file.soRev); // read from SavDrive just now (../../assets/savoffice/savoffice.js): the revision of these bytes
     setCounts(r);
     // a .savpdf brings its bookmarks (the ones not there yet) and the page where it was
     let bookmarks = r.bookmarks || [];
@@ -226,7 +227,7 @@ export async function bytesOf(f) {
       const r = await fetch('../savdrive/api/?r=file.get&inline=1&id=' + encodeURIComponent(did), { credentials: 'same-origin', cache: 'no-store' });
       if (r.ok) {
         const b = new Uint8Array(await r.arrayBuffer());
-        if (looksPdf(b)) { keep(f.key, f.name, new Blob([b], { type: 'application/pdf' }), ROOM); return b; }
+        if (looksPdf(b)) { keep(f.key, f.name, new Blob([b], { type: 'application/pdf' }), ROOM); setRev(f.key, r.headers.get('X-SavDrive-Rev')); return b; }
       }
     } catch { /* not reachable: asked again */ }
   }
