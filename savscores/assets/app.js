@@ -67,6 +67,8 @@ async function openPending() {
 async function route() {
   // signed in after a guest visit: the score that was open comes into the account, as a file of the device (SavOffice.guest)
   if (S.user?.verified) window.SavOffice?.guest?.claim?.(take);
+  // #/s/<id>/comments[/<part>]: the link of the email of a comment; the score opens with its comments on that part (once)
+  { const m = location.hash.match(/^#\/s\/([^/]+)\/comments(?:\/([^/]*))?$/); if (m) { sessionStorage.setItem('savscores-cm', JSON.stringify({ id: m[1], a: decodeURIComponent(m[2] || '') })); history.replaceState(null, '', '#/s/' + m[1]); } }
   const [, a = '', b = ''] = location.hash.split('/'), n = ++turn;
   leave?.();
   leave = null;

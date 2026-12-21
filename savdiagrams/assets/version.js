@@ -1,7 +1,13 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.0';
+export const VERSION = '1.5.1';
 
 export const CHANGES = [
+  {
+    v: '1.5.1', date: '2026-12-21', items: [
+      ['The button of the email about a new comment opens the comments on the shape or connector it is about', 'Il pulsante dell’email di un nuovo commento apre i commenti su la forma o il connettore di cui si parla'],
+      ['A part whose threads are all resolved shows them, instead of «No comments here»', 'Una parte con solo discussioni risolte le mostra, invece di «Nessun commento qui»'],
+    ],
+  },
   {
     v: '1.5.0', date: '2026-12-21', items: [
       ['Comments: on a shape, on a connector or on the whole diagram, with replies, in a panel on the right; resolve, edit and delete them. A small mark beside each shape with open comments leads to them, the button in the top bar shows how many are open, and new ones arrive by themselves', 'Commenti: su una forma, su un connettore o su tutto il diagramma, con le risposte, in un pannello a destra; si risolvono, si modificano e si eliminano. Un piccolo segno accanto a ogni forma con commenti aperti porta a loro, il pulsante nella barra in alto mostra quanti sono aperti, e i nuovi arrivano da soli'],

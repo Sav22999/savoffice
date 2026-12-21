@@ -103,7 +103,8 @@ async function route() {
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, rest[0] || ''); }
     if (a === 'e' || a === 'g') {
       const { editorScreen } = await import('./editor.js');
-      const x = await editorScreen(root, rest[0], a === 'g' ? 'guests' : 'edit');
+      // #/e/<id>/comments[/<part>]: the link of the email of a comment, the invitation with its comments open on that part
+      const x = await editorScreen(root, rest[0], a === 'g' ? 'guests' : 'edit', rest[1] === 'comments' ? decodeURIComponent(rest[2] || '') : null);
       if (n === turn) leave = x; else x?.();
       return;
     }

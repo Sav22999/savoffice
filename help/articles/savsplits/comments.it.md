@@ -31,4 +31,4 @@ Premi [[icon:message-square|Commenti]] nella barra del gruppo: il pannello si ap
 - Chi apre il link senza account prima dice chi è con **Chi sei?** ([Aprire un gruppo condiviso](help:savsplits/open-shared-group)). Le persone che hanno un account commentano accedendo con il loro account.
 - Chi ha **Sola lettura** legge i commenti ma non li scrive.
 
-I commenti nuovi arrivano da soli dopo pochi secondi, mentre il gruppo è aperto. Chi ha creato il gruppo e chi ha iniziato una discussione (se ha un account) ricevono un’email per ogni nuovo commento; si può disattivare in [[settings]] › **Email**.
+I commenti nuovi arrivano da soli dopo pochi secondi, mentre il gruppo è aperto. Chi ha creato il gruppo e chi ha iniziato una discussione (se ha un account) ricevono un’email per ogni nuovo commento, con un pulsante che apre i commenti su ciò di cui si parla; si può disattivare in [[settings]] › **Email**.

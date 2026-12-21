@@ -33,4 +33,4 @@ Premi [[icon:message-square|Commenti]] nella barra del titolo e scrivi: senza un
 
 Il proprietario e chi ha **Scrittura** o **Commento** ([Condividere una lavagna](help:savwhiteboard/share-board)); con **Sola lettura** i commenti si leggono, non si scrivono. Chi ha **Commento** apre la lavagna senza gli strumenti di disegno, con i commenti già aperti (non sui telefoni). Chi apre la lavagna dal suo link senza account non vede i commenti.
 
-I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento; si può disattivare in [[settings]] › **Lavagne** › **Avvisami via email dei nuovi commenti**.
+I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento, con un pulsante che apre i commenti su ciò di cui si parla; si può disattivare in [[settings]] › **Lavagne** › **Avvisami via email dei nuovi commenti**.

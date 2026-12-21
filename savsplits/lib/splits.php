@@ -814,6 +814,6 @@ function split_comment_mail(array $g, array $w, string $text, ?array $root, stri
         $T = mail_t($lang);
         $v = ['by' => $w['name'], 'title' => $g['name'], 'what' => $what ? ($what['title'] !== '' ? $what['title'] : $T['sp_cm_kind'][$what['kind']] ?? '') : ''];
         send_notice((string)$row['email'], (string)$row['name'], $lang, fill($T['sp_cm_subject'], $v), $T['sp_cm_title'],
-            [fill($T['hello'], ['name' => $row['name']]), fill($T[$what ? 'sp_cm_body_e' : 'sp_cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/g/' . $g['gid'] . '/comments', $T['sp_cm_button']);
+            [fill($T['hello'], ['name' => $row['name']]), fill($T[$what ? 'sp_cm_body_e' : 'sp_cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/g/' . $g['gid'] . '/comments' . ($what ? '/' . rawurlencode($anchor) : ''), $T['sp_cm_button']);
     }
 }

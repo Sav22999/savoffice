@@ -31,4 +31,4 @@ Press [[icon:message-square|Comments]] in the bar of the group: the panel opens 
 - Whoever opens the link without an account first says who they are with **Who are you?** ([Open a shared group](help:savsplits/open-shared-group)). People who have an account comment by signing in with it.
 - With **Read only** the comments can be read, not written.
 
-New comments arrive by themselves within a few seconds while the group is open. Who made the group and whoever started a thread (if they have an account) get an email for each new comment; it can be turned off in [[settings]] › **Emails**.
+New comments arrive by themselves within a few seconds while the group is open. Who made the group and whoever started a thread (if they have an account) get an email for each new comment, with a button that opens the comments on what it is about; it can be turned off in [[settings]] › **Emails**.

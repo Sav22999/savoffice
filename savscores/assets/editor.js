@@ -32,6 +32,8 @@ const r2 = (v) => Math.round(v * 100) / 100;
 const MM = 96 / 25.4;
 let player = null;
 
+/** The comments asked for by the link of an email (app.js), once, for this score: the part ('' all of it) or null. */
+const cmLink = (id) => { const v = JSON.parse(sessionStorage.getItem('savscores-cm') || 'null'); if (!v || v.id !== id) return null; sessionStorage.removeItem('savscores-cm'); return v.a; };
 export async function editorScreen(root, id) {
   registerMusicIcons();
   // guest-…: a score of a visit without an account (SavOffice.guest): only in memory while the page is open
@@ -1478,7 +1480,13 @@ export async function editorScreen(root, id) {
   /** From Write to Read only or Comment while the score is open: without the tools from now on. */
   function goRo() { wrap.classList.add('ro'); roBits(); TABS = ALL_TABS.filter((x) => x[0] === 'comments'); setInput?.(false); setTab(mobile() ? '' : 'comments'); }
   if (ro) titleIn.setAttribute('readonly', '');
-  cm?.load().catch(() => {});
+  const cmWant = cm ? cmLink(id) : null;
+  cm?.load().then(() => {
+    if (gone || cmWant === null) return;
+    const i = cmWant ? cmMi(cmWant) : -1;
+    if (i >= 0) { select({ k: 'range', m0: i, m1: i, s0: 0, s1: 0 }); scrollToMeasure(i); }
+    openComments(i >= 0 ? cmWant : '');
+  }).catch(() => {});
   poll();
 
   window.__savsco = { ed, get L() { return L; }, enter, setInput, select, locate, measures, undo, redo, get sel() { return sel; }, get caret() { return caret; }, startText, addLine };

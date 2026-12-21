@@ -464,7 +464,7 @@ function form_comment_text(array $src): string
 }
 
 /** A new comment: an email to the owner and, for a reply, to who started the thread (never to its writer; unless they turned it off). */
-function form_comment_mail(array $f, array $by, string $text, int $starter): void
+function form_comment_mail(array $f, array $by, string $text, int $starter, string $anchor = ''): void
 {
     foreach (array_unique([(int)$f['user_id'], $starter]) as $to) {
         if (!$to || $to === (int)$by['id']) continue;
@@ -479,6 +479,6 @@ function form_comment_mail(array $f, array $by, string $text, int $starter): voi
         $T = mail_t($lang);
         $v = ['by' => $by['name'], 'title' => (string)$f['title'] !== '' ? (string)$f['title'] : $T['no_title']];
         send_notice((string)$row['email'], (string)$row['name'], $lang, fill($T['cm_subject'], $v), $T['cm_title'],
-            [fill($T['hello'], ['name' => $row['name']]), fill($T['cm_body'], $v), mb_substr($text, 0, 500), $T['cm_off']], app_url() . '#/e/' . $f['fid'], $T['cm_button']);
+            [fill($T['hello'], ['name' => $row['name']]), fill($T['cm_body'], $v), mb_substr($text, 0, 500), $T['cm_off']], app_url() . '#/e/' . $f['fid'] . '/comments' . ($anchor !== '' ? '/' . rawurlencode($anchor) : ''), $T['cm_button']);
     }
 }

@@ -26,4 +26,4 @@ In the list of sheets, those with open comments show how many beside their numbe
 
 The owner and the people with **Write** or **Comment** ([Share a notebook](help:savnotes/share)). The people with **Comment** open the notebook without the tools, with the comments already open.
 
-New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment; it can be turned off in [[menu:Settings]].
+New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment, with a button that opens the comments on what it is about; it can be turned off in [[menu:Settings]].

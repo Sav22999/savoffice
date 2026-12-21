@@ -27,4 +27,4 @@ Sopra le battute con commenti aperti compare un segno giallo con il loro numero:
 
 Il proprietario e chi ha **Scrittura** o **Commento** ([Condividere uno spartito](help:savscores/share-link)). Chi ha **Commento** o **Sola lettura** apre lo spartito senza gli strumenti: lo guarda, lo ascolta e legge i commenti. Chi apre lo spartito solo con il link non vede i commenti.
 
-I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento; si può disattivare in [[menu:Impostazioni]].
+I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento, con un pulsante che apre i commenti su ciò di cui si parla; si può disattivare in [[menu:Impostazioni]].

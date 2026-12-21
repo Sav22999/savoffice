@@ -25,7 +25,8 @@ export function comments(o) {
   const el = h('div.cmts');
   const text = h('sav-textarea', { placeholder: t('cm_ph'), rows: 2, maxlength: 2000, 'aria-label': t('comment') });
 
-  function set(r) { list = r.comments || []; stamp = r.stamp || ''; draw(); o.onChange?.(list); }
+  let first = true;
+  function set(r) { list = r.comments || []; stamp = r.stamp || ''; if (first && o.only && onlyDone(o.here())) showDone = true; first = false; draw(); o.onChange?.(list); }
   async function load() { set(await api('comment.list', undefined, o.where())); }
   const act = async (route, data) => {
     if (busy) return false;
@@ -33,6 +34,8 @@ export function comments(o) {
     try { set(await api(route, { ...o.where(), ...data })); return true; } catch (e) { fail(e); return false; } finally { busy = false; }
   };
   const threads = () => list.filter((c) => !c.parent && (showDone || !c.resolved) && (filter === 'all' || c.a === o.here()));
+  /** Only resolved threads on a part (a: undefined, all of them): then they show, not «nothing here» (a reply to one, from an email). */
+  const onlyDone = (a) => { const on = list.filter((c) => !c.parent && (a === undefined || c.a === a)); return on.length > 0 && on.every((c) => c.resolved); };
   const linkify = (s) => s.split(/(https?:\/\/[^\s<>"']+)/).map((p, i) => (i % 2 ? h('a', { href: p, target: '_blank', rel: 'noopener noreferrer nofollow' }, p) : p));
   const send = async () => {
     const v = text.value.trim();
@@ -109,7 +112,7 @@ export function comments(o) {
     el, load, draw, here: o.here,
     stamp: () => stamp,
     /** The panel on a part: its threads, and a new comment goes there. */
-    open(a) { filter = a ? 'here' : 'all'; onHere = true; draw(); },
+    open(a) { filter = a ? 'here' : 'all'; if (onlyDone(a || undefined)) showDone = true; onHere = true; draw(); },
     count: (a) => list.filter((c) => !c.parent && !c.resolved && (a === undefined || c.a === a)).length,
   };
 }

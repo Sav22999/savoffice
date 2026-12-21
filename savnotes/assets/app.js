@@ -73,6 +73,8 @@ async function openPending() {
 async function route() {
   // signed in after a guest visit: the notebook that was open comes into the account, as a file of the device (SavOffice.guest)
   if (S.user?.verified) window.SavOffice?.guest?.claim?.(take);
+  // #/n/<id>/comments[/<part>]: the link of the email of a comment; the notebook opens with its comments on that part (once)
+  { const m = location.hash.match(/^#\/n\/([^/]+)\/comments(?:\/([^/]*))?$/); if (m) { sessionStorage.setItem('savnotes-cm', JSON.stringify({ id: m[1], a: decodeURIComponent(m[2] || '') })); history.replaceState(null, '', '#/n/' + m[1]); } }
   const [, a = '', b = ''] = location.hash.split('/'), n = ++turn;
   leave?.();
   leave = null;

@@ -26,4 +26,4 @@ Nell’elenco dei fogli, quelli con commenti aperti mostrano il loro numero acca
 
 Il proprietario e chi ha **Scrittura** o **Commento** ([Condividere un quaderno](help:savnotes/share)). Chi ha **Commento** apre il quaderno senza gli strumenti, con i commenti già aperti.
 
-I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento; si può disattivare in [[menu:Impostazioni]].
+I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento, con un pulsante che apre i commenti su ciò di cui si parla; si può disattivare in [[menu:Impostazioni]].

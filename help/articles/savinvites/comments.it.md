@@ -40,4 +40,4 @@ Chi ha **Commento** apre l’invito senza poterlo modificare, con i commenti gi�
 leggere i commenti, non scriverli.
 
 I commenti nuovi arrivano da soli dopo pochi secondi. Chi ha creato l’invito e chi ha iniziato una discussione ricevono
-un’email per ogni nuovo commento; si può disattivare in [[menu:Impostazioni > Inviti > Avvisami via email dei nuovi commenti]].
+un’email per ogni nuovo commento, con un pulsante che apre i commenti su ciò di cui si parla; si può disattivare in [[menu:Impostazioni > Inviti > Avvisami via email dei nuovi commenti]].

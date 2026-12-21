@@ -552,7 +552,7 @@ function sc_comment_text(array $src): string
 }
 
 /** A new comment: an email to the owner and, for a reply, to who started the thread (unless they turned it off). */
-function sc_comment_mail(array $b, array $by, string $text, int $starter): void
+function sc_comment_mail(array $b, array $by, string $text, int $starter, string $anchor = ''): void
 {
     foreach (array_unique([(int)$b['user_id'], $starter]) as $to) {
         if (!$to || $to === (int)$by['id']) continue;
@@ -566,7 +566,7 @@ function sc_comment_mail(array $b, array $by, string $text, int $starter): void
         $T = mail_t($lang);
         $v = ['by' => $by['name'], 'title' => $b['title']];
         send_notice($row['email'], (string)$row['name'], $lang, fill($T['sc_cm_subject'], $v), $T['sc_cm_title'],
-            [fill($T['hello'], ['name' => $row['name']]), fill($T['sc_cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/s/' . $b['sid'], $T['sc_cm_button']);
+            [fill($T['hello'], ['name' => $row['name']]), fill($T['sc_cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/s/' . $b['sid'] . '/comments' . ($anchor !== '' ? '/' . rawurlencode($anchor) : ''), $T['sc_cm_button']);
     }
 }
 

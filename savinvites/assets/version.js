@@ -1,7 +1,13 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 
 export const CHANGES = [
+  {
+    v: '1.2.1', date: '2026-12-21', items: [
+      ['The button of the email about a new comment opens the comments on the part of the invitation it is about', 'Il pulsante dell’email di un nuovo commento apre i commenti su la parte dell’invito di cui si parla'],
+      ['A part whose threads are all resolved shows them, instead of «No comments here»', 'Una parte con solo discussioni risolte le mostra, invece di «Nessun commento qui»'],
+    ],
+  },
   {
     v: '1.2.0', date: '2026-12-21', items: [
       ['Comments for the hosts: on a part of the invitation (title, when, where, a moment, a question, a thing to bring, the look, the guests…) or on the whole of it, with replies, in a panel on the right; resolve, edit and delete them. A small yellow mark with how many are open shows on the parts and cards that have some, the button in the top bar shows how many are open, and new ones arrive by themselves. Only the owner and the co-hosts see them, never the guests', 'Commenti per gli organizzatori: su una parte dell’invito (titolo, quando, dove, un momento, una domanda, una cosa da portare, l’aspetto, gli ospiti…) o su tutto l’invito, con le risposte, in un pannello a destra; si risolvono, si modificano e si eliminano. Un piccolo segno giallo con quanti sono aperti compare sulle parti e sulle schede che ne hanno, il pulsante nella barra in alto mostra quanti sono aperti, e i nuovi arrivano da soli. Li vedono solo chi ha creato l’invito e i co-organizzatori, mai gli ospiti'],

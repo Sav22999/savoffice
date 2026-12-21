@@ -27,4 +27,4 @@ Le attività con commenti aperti mostrano quanti sono, nella lista, nella bachec
 
 Il proprietario e chi ha **Scrittura** o **Commento**. Si sceglie quando condividi la lista con [[icon:user-plus|Condividi]] nella sua intestazione: per le persone, per chiunque abbia il link e per i link usa e getta. Chi ha **Commento** vede la lista e le sue attività senza poterle modificare, e può commentarle; chi ha **Sola lettura** legge anche i commenti, ma non li scrive.
 
-I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento; si può disattivare in [[menu:Impostazioni]] › **Promemoria**.
+I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento, con un pulsante che apre i commenti su ciò di cui si parla; si può disattivare in [[menu:Impostazioni]] › **Promemoria**.

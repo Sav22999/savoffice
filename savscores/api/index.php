@@ -543,7 +543,7 @@ switch ($r) {
         record_attempt('comment');
         q('INSERT INTO ' . t('sc_comments') . ' (score_id, parent_id, user_id, anchor, body, created_at) VALUES (?,?,?,?,?,?)', [$row['id'], $parent, $u['id'], $anchor, $text, now_utc()]);
         $cid = (int)db()->lastInsertId();
-        sc_comment_mail($row, $u, $text, $starter);
+        sc_comment_mail($row, $u, $text, $starter, $anchor);
         send_json(['ok' => true, 'id' => $cid, 'comments' => sc_comments($row), 'stamp' => sc_comments_stamp($row)]);
 
     case 'comment.edit':

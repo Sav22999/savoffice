@@ -1,7 +1,13 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.0';
+export const VERSION = '1.4.1';
 
 export const CHANGES = [
+  {
+    v: '1.4.1', date: '2026-12-21', items: [
+      ['The button of the email about a new comment opens the comments on the question it is about', 'Il pulsante dell’email di un nuovo commento apre i commenti su la domanda di cui si parla'],
+      ['A part whose threads are all resolved shows them, instead of «No comments here»', 'Una parte con solo discussioni risolte le mostra, invece di «Nessun commento qui»'],
+    ],
+  },
   {
     v: '1.4.0', date: '2026-12-21', items: [
       ['Comments for the people who work on a form: on a question or on the whole form, with replies, in a panel on the right; resolve, edit and delete them. The questions show how many are open, and new ones arrive by themselves. Who answers the form never sees them', 'Commenti per chi lavora a un modulo: su una domanda o su tutto il modulo, con le risposte, in un pannello a destra; si risolvono, si modificano e si eliminano. Le domande mostrano quanti sono aperti, e i nuovi arrivano da soli. Chi compila il modulo non li vede mai'],

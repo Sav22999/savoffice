@@ -38,6 +38,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** The positions a move carries (browsers group fast moves); the move itself when there are none. */
 const coalesced = (e) => { const l = e.getCoalescedEvents?.(); return l?.length ? l : [e]; };
 
+/** The comments asked for by the link of an email (app.js), once, for this board: the part ('' all of it) or null. */
+const cmLink = (id) => { const v = JSON.parse(sessionStorage.getItem('savwhiteboard-cm') || 'null'); if (!v || v.id !== id) return null; sessionStorage.removeItem('savwhiteboard-cm'); return v.a; };
 export async function boardScreen(root, id) {
   // guest-…: a board of a visit without an account (SavOffice.guest): it comes from the memory of the page (a new board or
   // a .savwhi of the device, its pictures inside it) and nothing is saved by itself: no server, no copy in the browser
@@ -1539,7 +1541,12 @@ export async function boardScreen(root, id) {
   // where they would cover the board), who only reads finds them open when there are some
   const roShared = cm && !review && !suspended && (role === 'viewer' || role === 'commenter');
   if (roShared) toast(t(role === 'commenter' ? 'sh_ro_cm' : 'sh_ro'), 'neutral');
-  if (cm) cm.load().then(() => { if (!gone && roShared && !mobile() && !cmOpenP && (role === 'commenter' || cm.count())) toggleComments(true); }).catch(() => {});
+  const cmWant = cmLink(id);
+  if (cm) cm.load().then(() => {
+    if (gone) return;
+    if (cmWant !== null) { toggleComments(true, cmWant); if (cmWant) showPoint(cmWant); return; } // the panel first: the point is centred in the room left
+    if (roShared && !mobile() && !cmOpenP && (role === 'commenter' || cm.count())) toggleComments(true);
+  }).catch(() => {});
 
   return () => {
     if (isGuest) window.SavOffice?.guest?.stop?.();

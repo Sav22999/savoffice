@@ -27,4 +27,4 @@ Le domande con commenti aperti mostrano un segno giallo con il loro numero: prem
 
 Il proprietario e chi ha **Scrittura** o **Commento** ([Condividere un modulo](help:savforms/send-form)). Chi ha **Commento** apre il modulo senza gli strumenti, con i commenti già aperti: vede domande, impostazioni e risposte, ma non cambia nulla. Chi ha **Sola lettura** legge i commenti, ma non li scrive.
 
-I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento; si può disattivare in [[menu:Impostazioni]].
+I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento, con un pulsante che apre i commenti su ciò di cui si parla; si può disattivare in [[menu:Impostazioni]].

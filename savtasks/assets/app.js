@@ -77,6 +77,8 @@ async function boot() {
 }
 
 async function route() {
+  // #/t/<task>/comments, #/l/<list>/comments: the link of the email of a comment; the task (or the list) with its comments (once)
+  { const m = location.hash.match(/^#\/([tl])\/([^/]+)\/comments$/); if (m) { sessionStorage.setItem('savtasks-cm', m[2]); history.replaceState(null, '', '#/' + m[1] + '/' + m[2]); } }
   const [, a = '', ...rest] = location.hash.split('/'), n = ++turn;
   const b = decodeURIComponent(rest.join('/'));
   leave?.();

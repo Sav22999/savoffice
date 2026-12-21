@@ -30,6 +30,8 @@ export function comments(o) {
     try { set(await api(route, { id: o.id, ...data })); return true; } catch (e) { fail(e); return false; } finally { busy = false; }
   };
   const threads = () => list.filter((c) => !c.parent && (showDone || !c.resolved) && (filter === 'all' || c.a === o.here()));
+  /** Only resolved threads on a part (a: undefined, all of them): then they show, not «nothing here» (a reply to one, from an email). */
+  const onlyDone = (a) => { const on = list.filter((c) => !c.parent && (a === undefined || c.a === a)); return on.length > 0 && on.every((c) => c.resolved); };
   const linkify = (s) => s.split(/(https?:\/\/[^\s<>"']+)/).map((p, i) => (i % 2 ? h('a', { href: p, target: '_blank', rel: 'noopener noreferrer nofollow' }, p) : p));
   const send = async () => {
     const v = text.value.trim();
@@ -104,7 +106,7 @@ export function comments(o) {
     el, load, draw, here: o.here,
     stamp: () => stamp,
     /** The panel on a part: its threads, and a new comment goes there. */
-    open(a) { filter = a ? 'here' : 'all'; onHere = true; draw(); queueMicrotask(() => text.focus?.()); },
+    open(a) { filter = a ? 'here' : 'all'; if (onlyDone(a || undefined)) showDone = true; onHere = true; draw(); queueMicrotask(() => text.focus?.()); },
     count: (a) => list.filter((c) => !c.parent && !c.resolved && (a === undefined || c.a === a)).length,
   };
 }

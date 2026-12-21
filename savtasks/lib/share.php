@@ -542,6 +542,6 @@ function comment_mail(array $l, array $by, string $text, int $starter, string $a
         $v = ['by' => $by['name'], 'title' => $l['name'], 'task' => $task];
         send_notice($row['email'], (string)$row['name'], $lang, fill($T['cm_subject'], $v), $T['cm_title'],
             [fill($T['hello'], ['name' => $row['name']]), fill($T[$task !== '' ? 'cm_body_task' : 'cm_body'], $v), mb_substr($text, 0, 500)],
-            app_url() . ($task !== '' ? '#/t/' . $anchor : '#/l/' . $l['lid']), $T['cm_button']);
+            app_url() . ($task !== '' ? '#/t/' . $anchor : '#/l/' . $l['lid']) . '/comments', $T['cm_button']);
     }
 }

@@ -71,6 +71,8 @@ async function boot() {
 }
 
 async function route() {
+  // #/e/<id>/comments[/<part>]: the link of the email of a comment; the form opens with its comments on that part (once)
+  { const m = location.hash.match(/^#\/e\/([^/]+)\/comments(?:\/([^/]*))?$/); if (m) { sessionStorage.setItem('savforms-cm', JSON.stringify({ id: m[1], a: decodeURIComponent(m[2] || '') })); history.replaceState(null, '', '#/e/' + m[1]); } }
   const [, a = '', ...rest] = location.hash.split('/'), n = ++turn;
   leave?.();
   leave = null;

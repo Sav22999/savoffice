@@ -27,4 +27,4 @@ The questions with open comments show a yellow mark with how many: press it to r
 
 The owner and the people with **Write** or **Comment** ([Share a form](help:savforms/send-form)). The people with **Comment** open the form without the tools, with the comments already open: they see the questions, the settings and the answers, but change nothing. The people with **Read only** read the comments but do not write them.
 
-New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment; it can be turned off in [[menu:Settings]].
+New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment, with a button that opens the comments on what it is about; it can be turned off in [[menu:Settings]].

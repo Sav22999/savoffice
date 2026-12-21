@@ -716,7 +716,7 @@ switch ($r) {
         record_attempt('comment');
         q('INSERT INTO ' . t('inv_comments') . ' (event_id, parent_id, user_id, anchor, body, created_at) VALUES (?,?,?,?,?,?)', [$e['id'], $parent, $u['id'], $anchor, $text, now_utc()]);
         $cid = (int)db()->lastInsertId();
-        inv_comment_mail($e, $u, $text, $starter);
+        inv_comment_mail($e, $u, $text, $starter, $anchor);
         send_json(['ok' => true, 'id' => $cid, 'comments' => inv_comments($e), 'stamp' => inv_comments_stamp($e)]);
 
     case 'comment.edit':

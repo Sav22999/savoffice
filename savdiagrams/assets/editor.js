@@ -42,6 +42,8 @@ const presetOf = (id) => PRESETS.get(id) || PRESETS.get('rect');
 const WIDTHS = [1, 2, 3, 5, 8];
 const FS = [12, 14, 16, 20, 24, 32, 48];
 
+/** The comments asked for by the link of an email (app.js), once, for this diagram: the part ('' all of it) or null. */
+const cmLink = (id) => { const v = JSON.parse(sessionStorage.getItem('savdiagrams-cm') || 'null'); if (!v || v.id !== id) return null; sessionStorage.removeItem('savdiagrams-cm'); return v.a; };
 /** opt.review: a master looks at a reported diagram (read only, written in the log of the administrators). */
 export async function editorScreen(root, id, opt = {}) {
   // guest-…: a diagram of a visit without an account (SavOffice.guest): it lives only in memory while the page is open,
@@ -1573,7 +1575,12 @@ export async function editorScreen(root, id, opt = {}) {
   });
   // the comments: who can only comment finds them open (and who only reads, when there are some); not on phones, where
   // the panel covers the diagram
-  if (cm) cm.load().then(() => { if (!gone && ro && !own && !D.suspended && !mobile() && (role === 'commenter' || cm.count())) toggleComments(true); }).catch(() => {});
+  const cmWant = cmLink(id);
+  if (cm) cm.load().then(() => {
+    if (gone) return;
+    if (cmWant !== null) { const i = cmWant && items.get(cmWant); if (i) select([cmWant]); toggleComments(true); if (!i) cm.open(''); return; }
+    if (ro && !own && !D.suspended && !mobile() && (role === 'commenter' || cm.count())) toggleComments(true);
+  }).catch(() => {});
 
   // a test hook for the browser checks, and for whoever wants to drive the editor from the console
   window.__savdia = { items, get order() { return order; }, sel, change, select, autoLayout, addChild, startEdit, finishEdit, setTool, fit, undo, redo, flush, get V() { return V; }, toScreen,

@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.11.1';
+export const VERSION = '1.11.2';
 
 export const CHANGES = [
+  {
+    v: '1.11.2', date: '2026-12-21', items: [
+      ['The button of the email about a new comment opens the comments on the measure it is about', 'Il pulsante dell’email di un nuovo commento apre i commenti su la battuta di cui si parla'],
+      ['A part whose threads are all resolved shows them, instead of «No comments here»', 'Una parte con solo discussioni risolte le mostra, invece di «Nessun commento qui»'],
+    ],
+  },
   {
     v: '1.11.1', date: '2026-12-21', items: [
       ['Comments: a new comment from somebody else no longer takes away the box you are writing in, and a comment is edited in a window with all its text (up to 2000 characters)', 'Commenti: un nuovo commento di un’altra persona non toglie più il riquadro in cui stai scrivendo, e un commento si modifica in una finestra con tutto il suo testo (fino a 2000 caratteri)'],

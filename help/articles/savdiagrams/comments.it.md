@@ -28,4 +28,4 @@ Le forme e i connettori con commenti aperti mostrano un piccolo segno giallo con
 
 Il proprietario e chi ha **Scrittura** o **Commento**: lo dai in [[icon:user-plus|Condividi]] › **Persone**, con un link usa e getta o a chiunque abbia il link. Chi ha **Commento** apre il diagramma senza gli strumenti, con i commenti già aperti; chi ha **Sola lettura** può leggere i commenti, non scriverli. Per vedere i commenti serve aver fatto l’accesso.
 
-I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento; si può disattivare in [[menu:Impostazioni > Diagrammi]].
+I commenti nuovi arrivano da soli dopo pochi secondi. Il proprietario e chi ha iniziato una discussione ricevono un’email per ogni nuovo commento, con un pulsante che apre i commenti su ciò di cui si parla; si può disattivare in [[menu:Impostazioni > Diagrammi]].

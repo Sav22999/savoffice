@@ -28,4 +28,4 @@ The shapes and connectors with open comments show a small yellow mark with how m
 
 The owner and the people with **Write** or **Comment**: give it in [[icon:user-plus|Share]] › **People**, with a single-use link or to anyone with the link. The people with **Comment** open the diagram without the tools, with the comments already open; those with **Read only** can read the comments, not write them. You need to be signed in to see the comments.
 
-New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment; it can be turned off in [[menu:Settings > Diagrams]].
+New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment, with a button that opens the comments on what it is about; it can be turned off in [[menu:Settings > Diagrams]].

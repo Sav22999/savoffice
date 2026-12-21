@@ -581,7 +581,7 @@ function dg_comment_text(array $src): string
 }
 
 /** A new comment: an email to the owner and, for a reply, to who started the thread (never to its writer; unless they turned it off). */
-function dg_comment_mail(array $b, array $by, string $text, int $starter): void
+function dg_comment_mail(array $b, array $by, string $text, int $starter, string $anchor = ''): void
 {
     foreach (array_unique([(int)$b['user_id'], $starter]) as $to) {
         if (!$to || $to === (int)$by['id']) continue;
@@ -594,6 +594,6 @@ function dg_comment_mail(array $b, array $by, string $text, int $starter): void
         $T = mail_t($lang);
         $v = ['by' => $by['name'], 'title' => $b['title']];
         send_notice($row['email'], (string)$row['name'], $lang, fill($T['dg_cm_subject'], $v), $T['dg_cm_title'],
-            [fill($T['hello'], ['name' => $row['name']]), fill($T['dg_cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/d/' . $b['did'], $T['dg_cm_button']);
+            [fill($T['hello'], ['name' => $row['name']]), fill($T['dg_cm_body'], $v), mb_substr($text, 0, 500)], app_url() . '#/d/' . $b['did'] . '/comments' . ($anchor !== '' ? '/' . rawurlencode($anchor) : ''), $T['dg_cm_button']);
     }
 }

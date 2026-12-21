@@ -52,6 +52,9 @@ export const PRIO = ['', 'low', 'medium', 'high'];
 export const PRIO_COLOR = ['', '#1f56d1', '#a16207', '#c93a2f'];
 
 /** The ones of a smart view or a list, with the title of the view: {title, icon, color, tasks, list, groups} */
+/** Whether the link of the email of a comment asked for the comments of this task or list (app.js): once. */
+const cmFromMail = (id) => { if (sessionStorage.getItem('savtasks-cm') !== id) return false; sessionStorage.removeItem('savtasks-cm'); return true; };
+
 function viewData(view, arg) {
   const k = today();
   if (view === 'l' || view === 't') {
@@ -130,7 +133,14 @@ export async function tasksScreen(root, view, arg) {
     screen.arg = y.list;
     screen.draw();
     openTask(y.id, screen.ctx);
-  } else screen.draw();
+    // from the email of a comment: down to the comments of the task, once its window shows them
+    if (cmFromMail(arg)) { let n = 0; const down = () => { const s = document.querySelector('.dcm'); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); else if (++n < 60) requestAnimationFrame(down); }; requestAnimationFrame(down); }
+  } else {
+    screen.draw();
+    // from the email of a comment on the whole list: its comments open
+    const l = view === 'l' && cmFromMail(arg) ? listById(arg) : null;
+    if (l) commentsPanel(l, (id) => openTask(id, screen.ctx));
+  }
   // the search of actions (⌘J / Ctrl+J): new, the views of the side, the lists to open
   commands([t('new_l'), [['plus', t('new_l'), () => newTaskDialog(screen)], ['list-plus', t('new_list_dots'), () => newDialog(screen.ctx, { kind: 'list' })], ['file-up', t('open_file'), () => import('./files.js').then((m) => m.openFileDialog())]]],
     [t('views'), [['sun', t('v_today'), '#/today'], ['calendar-days', t('v_upcoming'), '#/upcoming'], ['inbox', inbox()?.name || t('inbox'), '#/inbox'], ['star', t('v_starred'), '#/starred'], ['circle-check', t('v_done'), '#/done'], prefs().schedules !== false ? ['vote', t('v_schedules'), '#/schedules'] : null, S.classes && prefs().classes !== false ? ['graduation-cap', t('v_classes'), '#/classes'] : null, ['timer', t('v_time'), '#/time'], ['trash', t('trash'), '#/trash'], S.timer ? ['square', t('tt_stop'), () => stopTimer().then(() => screen.draw()).catch(fail)] : null]],

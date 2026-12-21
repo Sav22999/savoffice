@@ -27,4 +27,4 @@ A yellow mark with their number shows over the measures with open comments: pres
 
 The owner and the people with **Write** or **Comment** ([Share a score](help:savscores/share-link)). The people with **Comment** or **Read only** open the score without the tools: they look at it, listen to it and read the comments. Whoever opens the score only through its link does not see the comments.
 
-New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment; it can be turned off in [[menu:Settings]].
+New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment, with a button that opens the comments on what it is about; it can be turned off in [[menu:Settings]].

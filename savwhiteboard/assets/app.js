@@ -75,6 +75,8 @@ async function openPending() {
 async function route() {
   // signed in after a guest visit: the board that was open comes into the account (SavOffice.guest)
   if (S.user?.verified) window.SavOffice?.guest?.claim?.(take);
+  // #/b/<id>/comments[/<part>]: the link of the email of a comment; the board opens with its comments on that part (once)
+  { const m = location.hash.match(/^#\/b\/([^/]+)\/comments(?:\/([^/]*))?$/); if (m) { sessionStorage.setItem('savwhiteboard-cm', JSON.stringify({ id: m[1], a: decodeURIComponent(m[2] || '') })); history.replaceState(null, '', '#/b/' + m[1]); } }
   const [, a = '', b = ''] = location.hash.split('/'), n = ++turn;
   leave?.();
   leave = null;

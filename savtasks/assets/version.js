@@ -1,7 +1,13 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.0';
+export const VERSION = '1.6.1';
 
 export const CHANGES = [
+  {
+    v: '1.6.1', date: '2026-12-21', items: [
+      ['The button of the email about a new comment opens the task down at its comments (or the comments of the whole list)', 'Il pulsante dell’email di un nuovo commento apre l’attività già sui suoi commenti (o i commenti di tutta la lista)'],
+      ['A part whose threads are all resolved shows them, instead of «No comments here»', 'Una parte con solo discussioni risolte le mostra, invece di «Nessun commento qui»'],
+    ],
+  },
   {
     v: '1.6.0', date: '2026-12-21', items: [
       ['Comments on a shared list: on a task or on the whole list, with replies; resolve, edit and delete them. They are in the window of the task, under «Comments», and all together in the panel opened by «Comments» in the head of the list. A task with open comments shows how many in the list, on the board and in the table, and new ones arrive by themselves', 'Commenti su una lista condivisa: su un’attività o su tutta la lista, con le risposte; si risolvono, si modificano e si eliminano. Sono nella finestra dell’attività, in «Commenti», e tutti insieme nel pannello che si apre con «Commenti» nell’intestazione della lista. Un’attività con commenti aperti mostra quanti sono nella lista, nella bacheca e nella tabella, e i nuovi arrivano da soli'],

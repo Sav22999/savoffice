@@ -33,4 +33,4 @@ Press [[icon:message-square|Comments]] in the title bar and write: without a poi
 
 The owner and the people with **Write** or **Comment** ([Share a board](help:savwhiteboard/share-board)); with **Read only** the comments can be read, not written. Who has **Comment** opens the board without the drawing tools, with the comments already open (not on phones). Who opens the board by its link without an account does not see the comments.
 
-New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment; it can be turned off in [[settings]] › **Boards** › **Email me about new comments**.
+New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment, with a button that opens the comments on what it is about; it can be turned off in [[settings]] › **Boards** › **Email me about new comments**.

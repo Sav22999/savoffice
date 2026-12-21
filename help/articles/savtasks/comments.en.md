@@ -27,4 +27,4 @@ Tasks with open comments show how many, in the list, on the board and in the tab
 
 The owner and the people with **Write** or **Comment**. You choose it when you share the list with [[icon:user-plus|Share]] in its head: for people, for anyone with the link and for single-use links. The people with **Comment** see the list and its tasks without being able to change them, and can comment on them; the people with **Read only** read the comments too, but cannot write them.
 
-New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment; it can be turned off in [[menu:Settings]] › **Reminders**.
+New comments arrive by themselves within a few seconds. The owner and whoever started a thread get an email for each new comment, with a button that opens the comments on what it is about; it can be turned off in [[menu:Settings]] › **Reminders**.

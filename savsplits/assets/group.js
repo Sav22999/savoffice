@@ -52,13 +52,21 @@ export async function groupScreen(root, where, tab) {
     sc = { key: JSON.stringify(where), el: null, tab: 'expenses', filter: { q: '', who: '', cat: '' } };
     groupComments();
   }
-  // #/g/<id>/comments (the link of the email about a new comment): the group, with the panel of the comments open
-  const showCm = tab === 'comments';
+  // #/g/<id>/comments[/<expense>] (the link of the email about a new comment): the group, with the panel of the comments
+  // open; for a comment on an expense, the window of the expense, down at its comments
+  const showCm = tab === 'comments' || String(tab || '').startsWith('comments/'), cmExp = showCm ? String(tab).slice(9) : '';
   sc.tab = tabsOf().some((x) => x[0] === tab) ? tab : tabsOf().some((x) => x[0] === sc.tab) ? sc.tab : 'expenses';
   if (showCm) history.replaceState(null, '', base() + '/' + sc.tab);
   driveGroup();
   draw(root);
-  if (showCm && sc.cm) setTimeout(() => commentsPanel(), 200);
+  if (showCm && sc.cm) setTimeout(() => {
+    const e = cmExp && S.G.expenses.find((x) => x.id === cmExp);
+    if (!e) return commentsPanel();
+    openExpense(e);
+    let n = 0;
+    const down = () => { const s = document.querySelector('.ecmts'); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); else if (++n < 60) requestAnimationFrame(down); };
+    requestAnimationFrame(down);
+  }, 200);
   if (first && G().src.code && !G().me && !guestAs(G().src.code) && G().members.length) setTimeout(() => whoAreYou(), 250);
   commands([G().group.name, [canWrite() ? ['plus', t('add_expense'), () => openExpense(), 'Alt+Shift+N'] : null, canWrite() ? ['hand-coins', t('add_transfer'), () => openExpense(null, { kind: 'transfer' })] : null,
     ...tabsOf().map(([k, ic], i) => [ic, t('tab_' + k), () => setTab(k), String(i + 1)]), personal() ? null : ['message-square', t('comments'), () => commentsPanel()], personal() ? null : ['user-plus', t('share'), () => shareDialog()],

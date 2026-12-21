@@ -66,7 +66,8 @@ export function shareDialog(E, o = {}) {
   return d;
 }
 
-export async function editorScreen(root, id, tab = 'edit') {
+/** cmLink: the part of a comment (from the link of its email, '' the whole invitation): the comments open on it; null: as usual. */
+export async function editorScreen(root, id, tab = 'edit', cmLink = null) {
   const r = await api('inv.get', undefined, { id });
   const E = r.event;
   // the things to bring are part of the invitation for editing together (E.items): the same array all along
@@ -625,7 +626,16 @@ export async function editorScreen(root, id, tab = 'edit') {
   // the panel covers the invitation
   if (cm) {
     markCards();
-    cm.load().then(() => { if (!gone && ro && !E.suspended && !mobile() && (E.role === 'commenter' || cm.count())) toggleComments(true); }).catch(() => {});
+    cm.load().then(() => {
+      if (gone) return;
+      if (cmLink !== null) {
+        // from the email: the address goes back to the invitation's own, so that reloading does not open them again
+        history.replaceState(null, '', '#/e/' + E.id);
+        if (cmLink) openCmOn(cmLink); else { cmAt = ''; toggleComments(true); }
+        return;
+      }
+      if (ro && !E.suspended && !mobile() && (E.role === 'commenter' || cm.count())) toggleComments(true);
+    }).catch(() => {});
   }
   // a test hook for the browser checks
   window.__savinv = { E, get cmAt() { return cmAt; }, cm, toggleComments, openCmOn, cmGo, ro };

@@ -1,7 +1,13 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.0';
+export const VERSION = '1.6.1';
 
 export const CHANGES = [
+  {
+    v: '1.6.1', date: '2026-12-21', items: [
+      ['The button of the email about a new comment on an expense opens the expense down at its comments', 'Il pulsante dell’email di un nuovo commento su una spesa apre la spesa già sui suoi commenti'],
+      ['A part whose threads are all resolved shows them, instead of «No comments here»', 'Una parte con solo discussioni risolte le mostra, invece di «Nessun commento qui»'],
+    ],
+  },
   {
     v: '1.6.0', date: '2026-12-21', items: [
       ['Comments: on an expense (at the bottom of its window) or on the whole group (Comments in the bar), with replies; resolve, edit and delete them. The expenses show how many threads are open, and new comments arrive by themselves', 'Commenti: su una spesa (in fondo alla sua finestra) o su tutto il gruppo (Commenti nella barra), con le risposte; si risolvono, si modificano e si eliminano. Le spese mostrano quante discussioni sono aperte, e i commenti nuovi arrivano da soli'],

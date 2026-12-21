@@ -40,4 +40,4 @@ People with **Comment** open the invitation without being able to change it, wit
 **Read only** can read the comments, not write them.
 
 New comments arrive by themselves within a few seconds. The person who created the invitation and whoever started a
-thread get an email for each new comment; it can be turned off in [[menu:Settings > Invitations > Email me about new comments]].
+thread get an email for each new comment, with a button that opens the comments on what it is about; it can be turned off in [[menu:Settings > Invitations > Email me about new comments]].

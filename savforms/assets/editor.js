@@ -66,6 +66,8 @@ function grow(tag, value, placeholder, oninput, o = {}) {
   return n;
 }
 
+/** The comments asked for by the link of an email (app.js), once, for this form: the part ('' all of it) or null. */
+const cmLink = (id) => { const v = JSON.parse(sessionStorage.getItem('savforms-cm') || 'null'); if (!v || v.id !== id) return null; sessionStorage.removeItem('savforms-cm'); return v.a; };
 export async function editorScreen(root, id, tab = 'questions') {
   const r = await api('forms.get', undefined, { id });
   const F = r.form;
@@ -626,7 +628,8 @@ export async function editorScreen(root, id, tab = 'questions') {
   } });
 
   show(tab);
-  cm.load().catch(() => {});
+  const cmWant = cmLink(id);
+  cm.load().then(() => { if (!gone && cmWant !== null) openComments(cmWant); }).catch(() => {});
   // who can comment and not change it: told once, as the form opens without the tools
   if (role === 'commenter') toast(t('sh_ro_cm'), 'neutral');
   addEventListener('keydown', onSaveKey);

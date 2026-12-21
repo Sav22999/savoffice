@@ -44,6 +44,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const coalesced = (e) => { const l = e.getCoalescedEvents?.(); return l?.length ? l : [e]; };
 const GAP = 28; // pixels between two sheets on screen
 
+/** The comments asked for by the link of an email (app.js), once, for this notebook: the part ('' all of it) or null. */
+const cmLink = (id) => { const v = JSON.parse(sessionStorage.getItem('savnotes-cm') || 'null'); if (!v || v.id !== id) return null; sessionStorage.removeItem('savnotes-cm'); return v.a; };
 export async function notebookScreen(root, id) {
   // guest-…: a notebook of a visit without an account (SavOffice.guest): it lives only in memory while the page is open,
   // nothing is saved (no server, nothing kept in this browser); «Download» keeps it
@@ -1689,7 +1691,17 @@ export async function notebookScreen(root, id) {
   const roBits = () => { for (const b of [T2.undo, T2.redo, T2.paper]) if (b) b.style.display = ro ? 'none' : ''; };
   roBits();
   // who can only read and comment: the comments open with the notebook (not on phones, where they cover the sheets)
-  if (cm) cm.load().then(() => { if (ro && !mine && !mobile()) toggleComments(true); }).catch(() => {});
+  const cmWant = cm ? cmLink(id) : null;
+  if (cm) cm.load().then(() => {
+    if (cmWant !== null) {
+      const i = cmWant ? sheets.findIndex((x) => x.id === cmWant) : -1;
+      if (i >= 0) goSheet(i);
+      toggleComments(true);
+      if (i < 0) cm.open('');
+      return;
+    }
+    if (ro && !mine && !mobile()) toggleComments(true);
+  }).catch(() => {});
   poll();
 
   return () => {

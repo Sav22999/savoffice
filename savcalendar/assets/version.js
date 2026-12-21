@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.8.0';
+export const VERSION = '1.8.1';
 
 export const CHANGES = [
+  {
+    v: '1.8.1', date: '2026-12-21', items: [
+      ['A part whose threads are all resolved shows them, instead of «No comments here»', 'Una parte con solo discussioni risolte le mostra, invece di «Nessun commento qui»'],
+    ],
+  },
   {
     v: '1.8.0', date: '2026-12-21', items: [
       ['Comments on the events of a shared calendar: in the window of an event, with replies; resolve, edit and delete them. The events with open comments show a small speech bubble with how many, and new ones arrive by themselves', 'Commenti sugli eventi di un calendario condiviso: nella finestra di un evento, con le risposte; si risolvono, si modificano e si eliminano. Gli eventi con commenti aperti mostrano un piccolo fumetto con quanti sono, e i nuovi arrivano da soli'],

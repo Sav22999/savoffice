@@ -1,7 +1,13 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.0';
+export const VERSION = '1.6.1';
 
 export const CHANGES = [
+  {
+    v: '1.6.1', date: '2026-12-21', items: [
+      ['The button of the email about a new comment opens the comments on the point of the board it is about, in the middle of the screen', 'Il pulsante dell’email di un nuovo commento apre i commenti su il punto della lavagna di cui si parla, al centro dello schermo'],
+      ['A part whose threads are all resolved shows them, instead of «No comments here»', 'Una parte con solo discussioni risolte le mostra, invece di «Nessun commento qui»'],
+    ],
+  },
   {
     v: '1.6.0', date: '2026-12-21', items: [
       ['Comments: pinned to a point of the board or on the whole board, with replies, in a panel on the right; resolve, edit and delete them. Each point with open comments has a pin on the board, and new ones arrive by themselves', 'Commenti: appuntati su un punto della lavagna o su tutta la lavagna, con le risposte, in un pannello a destra; si risolvono, si modificano e si eliminano. Ogni punto con commenti aperti ha una puntina sulla lavagna, e i nuovi arrivano da soli'],
