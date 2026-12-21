@@ -1,7 +1,13 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.0';
+export const VERSION = '1.6.1';
 
 export const CHANGES = [
+  {
+    v: '1.6.1', date: '2026-12-21', items: [
+      ['Terms and privacy: the account is the SavOffice account, the common terms and privacy notice of SavOffice always apply too; sharing by link, single-use links, who changed an event and reports described', 'Termini e privacy: l’account è quello di SavOffice, valgono sempre anche i termini e l’informativa comuni di SavOffice; descritti la condivisione con link, i link usa e getta, chi ha modificato un evento e le segnalazioni'],
+      ['The notice in a card of the settings keeps its room from the edges again', 'L’avviso in una scheda delle impostazioni ha di nuovo spazio dai bordi'],
+    ],
+  },
   {
     v: '1.6.0', date: '2026-12-21', items: [
       ['Share a calendar by its link: only the people added, or anyone with the link, who sees it on a page and can subscribe from other calendars; signed in, they add it to their calendars as Read only, Add only or Write', 'Condividi un calendario con il suo link: solo le persone aggiunte, oppure chiunque abbia il link, che lo vede in una pagina e può iscriversi da altri calendari; con l’accesso lo aggiunge ai suoi calendari in Sola lettura, Solo aggiunta o Scrittura'],
