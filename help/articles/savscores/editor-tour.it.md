@@ -29,7 +29,7 @@ Da sinistra:
 
 ## Personalizzare le barre
 
-Sul computer scegli quali pulsanti stanno nella barra delle note e nella barra in alto, e in che ordine: [[menu:Altro > Personalizza le barre]], oppure clic destro su una delle due barre. Alla barra delle note puoi aggiungere anche la semibiscroma, il doppio bemolle e il doppio diesis, **Un’ottava sopra** e **Un’ottava sotto**, staccato, tenuto, accento, marcato, corona, legatura di portamento, crescendo e diminuendo; puoi togliere quelli che non usi e aggiungere separatori e spazi. **Ripristina** torna alle barre di partenza. La scelta resta nel tuo account ([Personalizzare le barre](help:savoffice/customise-toolbar)).
+Sul computer scegli quali pulsanti stanno nella barra delle note e nella barra in alto, e in che ordine: [[menu:Altro > Personalizza le barre]], oppure clic destro su una delle due barre. Alla barra delle note puoi aggiungere anche una pausa per ogni durata, dalla semibreve alla semibiscroma, la semibiscroma, il doppio bemolle e il doppio diesis, **Un’ottava sopra** e **Un’ottava sotto**, staccato, tenuto, accento, marcato, corona, legatura di portamento, crescendo e diminuendo; puoi togliere quelli che non usi e aggiungere separatori e spazi. **Ripristina** torna alle barre di partenza. La scelta resta nel tuo account ([Personalizzare le barre](help:savoffice/customise-toolbar)).
 
 ## A sinistra: le pagine
 

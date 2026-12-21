@@ -843,7 +843,22 @@ export async function editorScreen(root, id) {
   for (const d of [1, 2, 4, 8, 16, 32, 64]) durB[d] = iconBtn('m-n' + d, t('dur_' + d), () => setDuration(d, 0), { kbd: DUR_KEYS[d] });
   const inputB = iconBtn('m-pencil', t('input_mode'), () => setInput(!input.on), { kbd: 'N' });
   const dotB = iconBtn('m-dot', t('dot'), () => toggleDot(1), { kbd: '.' }), ddotB = iconBtn('m-ddot', t('ddot'), () => toggleDot(2));
-  const restB = iconBtn('m-rest', t('rest'), () => (input.on ? enter(null) : toRest()), { kbd: '0' }), tieB = iconBtn('m-tie', t('tie'), () => toggleTie(), { kbd: '+' });
+  // a rest: written at the cursor while entering notes, or what the selection becomes; with neither, how to do it
+  const restHow = () => toast(t('rest_how'), 'neutral');
+  const restOf = (d) => {
+    if (!input.on && !selEv() && sel?.k !== 'range') return restHow();
+    if (d) { input.d = d; input.dt = 0; syncBar(); }
+    if (input.on) return enter(null);
+    const x = d && selEv();
+    if (!x) return toRest();
+    // the note selected becomes a rest of that length, in one step (one undo)
+    const at = E.startOf(measures()[x.mi].s[x.sk][x.v], info[x.mi].len, x.ei);
+    const r = E.write(measures(), settings, x.mi, x.sk, x.v, at, plainTicks(d, 0), { notes: null });
+    applyMeasures(r.measures);
+    sel = { k: 'ev', id: r.id || x.e.id, ni: -1 };
+    paint(); refreshProps();
+  };
+  const restB = iconBtn('m-rest', t('rest'), () => restOf(0), { kbd: '0' }), tieB = iconBtn('m-tie', t('tie'), () => toggleTie(), { kbd: '+' });
   const flatB = iconBtn('m-flat', t('flat'), () => setAcc(-1), { kbd: '-' }), natB = iconBtn('m-natural', t('natural'), () => setAcc(0), { kbd: '=' }), sharpB = iconBtn('m-sharp', t('sharp'), () => setAcc(1), { kbd: '↑' });
   const tupB = iconBtn('m-tuplet', t('triplet'), () => tuplet(3), { kbd: 'Mod+3' }), flipB = iconBtn('flip-vertical-2', t('flip'), () => flipStem(), { kbd: 'X' });
   const v1B = h('sav-button.vb', { size: 'sm', appearance: 'ghost', variant: 'neutral', title: t('voice') + ' 1 (' + K('Mod+Alt+1') + ')' }, '1'), v2B = h('sav-button.vb', { size: 'sm', appearance: 'ghost', variant: 'neutral', title: t('voice') + ' 2 (' + K('Mod+Alt+2') + ')' }, '2');
@@ -860,6 +875,7 @@ export async function editorScreen(root, id) {
   // every button of the bar of the notes has an id: which ones the bar shows and in what order is a choice of each person
   // (⋮ → Customise the bars, the window shared by the apps of SavOffice, kept with the account in prefs().bars.tools)
   const NB = { input: inputB, ...Object.fromEntries(Object.entries(durB).map(([d, b]) => ['d' + d, b])), dot: dotB, ddot: ddotB, rest: restB, tie: tieB,
+    ...Object.fromEntries([1, 2, 4, 8, 16, 32, 64].map((d) => ['r' + d, iconBtn('m-r' + d, t('rest_' + d), () => restOf(d))])),
     dflat: iconBtn('m-dflat', t('dflat'), () => setAcc(-2)), flat: flatB, natural: natB, sharp: sharpB, dsharp: iconBtn('m-dsharp', t('dsharp'), () => setAcc(2)),
     voices: h('span.vbs', v1B, v2B), tuplet: tupB, flip: flipB,
     octUp: iconBtn('arrow-up', t('oct_up'), () => transposeSel('oct', true), { kbd: 'Mod+↑' }), octDown: iconBtn('arrow-down', t('oct_down'), () => transposeSel('oct', false), { kbd: 'Mod+↓' }),
@@ -867,7 +883,7 @@ export async function editorScreen(root, id) {
     slur: iconBtn('m-slur', t('slur'), () => addLine('slur')), cresc: iconBtn('m-cresc', t('cresc'), () => addLine('cresc')), dim: iconBtn('m-dim', t('dim'), () => addLine('dim')),
     keyboard: kbdB };
   const NB_ITEMS = [['input', 'm-pencil', t('input_mode')], ...[64, 32, 16, 8, 4, 2, 1].map((d) => ['d' + d, 'm-n' + d, t('dur_' + d)]), ['dot', 'm-dot', t('dot')], ['ddot', 'm-ddot', t('ddot')],
-    ['rest', 'm-rest', t('rest')], ['tie', 'm-tie', t('tie')], ['dflat', 'm-dflat', t('dflat')], ['flat', 'm-flat', t('flat')], ['natural', 'm-natural', t('natural')], ['sharp', 'm-sharp', t('sharp')], ['dsharp', 'm-dsharp', t('dsharp')],
+    ['rest', 'm-rest', t('rest')], ...[1, 2, 4, 8, 16, 32, 64].map((d) => ['r' + d, 'm-r' + d, t('rest_' + d)]), ['tie', 'm-tie', t('tie')], ['dflat', 'm-dflat', t('dflat')], ['flat', 'm-flat', t('flat')], ['natural', 'm-natural', t('natural')], ['sharp', 'm-sharp', t('sharp')], ['dsharp', 'm-dsharp', t('dsharp')],
     ['voices', 'layers', t('voices')], ['tuplet', 'm-tuplet', t('triplet')], ['flip', 'flip-vertical-2', t('flip')], ['octUp', 'arrow-up', t('oct_up')], ['octDown', 'arrow-down', t('oct_down')],
     ...['stac', 'ten', 'acc', 'marc', 'ferm'].map((a) => [a, 'm-' + a, t('art_' + a)]), ['slur', 'm-slur', t('slur')], ['cresc', 'm-cresc', t('cresc')], ['dim', 'm-dim', t('dim')], ['keyboard', 'piano', t('keyboard')]];
   const NB_DEF = ['input', '|', 'd32', 'd16', 'd8', 'd4', 'd2', 'd1', 'dot', 'ddot', '|', 'rest', 'tie', '|', 'flat', 'natural', 'sharp', '|', 'voices', '|', 'tuplet', 'flip', '~', 'keyboard'];
@@ -1196,7 +1212,7 @@ export async function editorScreen(root, id) {
     if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); if (e.shiftKey && sel) { const mi = selMeasure(), ks = keys(), si = ks.indexOf(selStaff()); const a = sel.k === 'range' ? sel : { m0: mi, m1: mi, s0: si, s1: si }; const m1 = Math.max(a.m0, Math.min(measures().length - 1, a.m1 + (k === 'ArrowRight' ? 1 : -1))); select({ k: 'range', m0: a.m0, m1, s0: a.s0, s1: a.s1 }, true); return; } step(k === 'ArrowLeft' ? -1 : 1); return; }
     if (/^Digit[1-7]$/.test(e.code) && !e.altKey && !e.shiftKey) { e.preventDefault(); setDuration([64, 32, 16, 8, 4, 2, 1][+e.code.slice(5) - 1], 0); return; }
     if (e.altKey && /^Digit[2-9]$/.test(e.code)) { e.preventDefault(); addInterval(+e.code.slice(5)); return; }
-    if (k === '0' || e.code === 'Digit0') { e.preventDefault(); if (input.on) enter(null); else toRest(); return; }
+    if (k === '0' || e.code === 'Digit0') { e.preventDefault(); restOf(0); return; }
     if (k === '.') { e.preventDefault(); toggleDot(1); return; }
     if (k === '+') { e.preventDefault(); toggleTie(); return; }
     if (k === '-' && !e.altKey) { e.preventDefault(); setAcc(-1); return; }

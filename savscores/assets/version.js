@@ -4,7 +4,7 @@ export const VERSION = '1.6.2';
 export const CHANGES = [
   {
     v: '1.6.2', date: '2026-12-21', items: [
-      ['In English, the template Lead sheet has a name that fits its card in the New score window', 'In inglese il modello Lead sheet ha un nome che sta nella sua scheda della finestra Nuovo spartito'],
+      ['Rest, with nothing selected and note input off, says how to write a rest instead of doing nothing; a rest of each duration, from the whole rest to the 64th, can go in the bar of the notes (⋮ → Customise the bars)', 'Pausa, senza niente di selezionato e con l’inserimento note spento, dice come scrivere una pausa invece di non fare niente; una pausa per ogni durata, dalla semibreve alla semibiscroma, può andare nella barra delle note (⋮ → Personalizza le barre)'],
     ],
   },
   {

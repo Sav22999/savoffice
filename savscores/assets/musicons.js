@@ -42,7 +42,7 @@ export const MUSIC_ICONS = {
   'm-n1': note(1), 'm-n2': note(2), 'm-n4': note(4), 'm-n8': note(8), 'm-n16': note(16), 'm-n32': note(32), 'm-n64': note(64),
   'm-dot': icon([['dots.dot', 0, 0, 1.6]], [-.3, -.7, 1.3, 1.4]),
   'm-ddot': icon([['dots.dot', 0, 0, 1.4], ['dots.dot', 1, 0, 1.4]], [-.3, -.7, 2, 1.4]),
-  'm-rest': glyph('rests.2'), 'm-r1': glyph('rests.0', 1, .6), 'm-r8': glyph('rests.3'),
+  'm-rest': glyph('rests.2'), 'm-r1': glyph('rests.0', 1, .6), 'm-r2': glyph('rests.1', 1, .6), 'm-r4': glyph('rests.2'), 'm-r8': glyph('rests.3'), 'm-r16': glyph('rests.4'), 'm-r32': glyph('rests.5'), 'm-r64': glyph('rests.6'),
   'm-tie': icon([{ d: 'M0 0C.8 1.1 3.2 1.1 4 0C3.2 .8 .8 .8 0 0Z' }], [-.2, -1, 4.4, 2.2]),
   'm-slur': icon([{ d: 'M0 1C.9-.7 3.1-.7 4 1C3.1-.4 .9-.4 0 1Z' }], [-.2, -.8, 4.4, 2.4]),
   'm-flat': glyph('accidentals.flat'), 'm-natural': glyph('accidentals.natural'), 'm-sharp': glyph('accidentals.sharp'),

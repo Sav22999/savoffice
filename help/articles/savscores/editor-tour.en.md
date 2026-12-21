@@ -29,7 +29,7 @@ From the left:
 
 ## Customise the bars
 
-On a computer you choose which buttons the bar of the notes and the bar at the top hold, and in what order: [[menu:More > Customise the bars]], or right-click one of the two bars. To the bar of the notes you can also add the 64th note, double flat and double sharp, **Octave up** and **Octave down**, staccato, tenuto, accent, marcato, fermata, slur, crescendo and diminuendo; you can take away the ones you don't use and add separators and spaces. **Reset** goes back to the bars you started with. The choice is kept with your account ([Customise the bars](help:savoffice/customise-toolbar)).
+On a computer you choose which buttons the bar of the notes and the bar at the top hold, and in what order: [[menu:More > Customise the bars]], or right-click one of the two bars. To the bar of the notes you can also add a rest of each duration, from the whole rest to the 64th rest, the 64th note, double flat and double sharp, **Octave up** and **Octave down**, staccato, tenuto, accent, marcato, fermata, slur, crescendo and diminuendo; you can take away the ones you don't use and add separators and spaces. **Reset** goes back to the bars you started with. The choice is kept with your account ([Customise the bars](help:savoffice/customise-toolbar)).
 
 ## On the left: the pages
 
