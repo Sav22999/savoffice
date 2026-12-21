@@ -1,5 +1,5 @@
 /** SavScores — the app: start and addresses (#/ home · #/recent · #/starred · #/templates · #/published · #/trash · #/s/<id> a score · #/settings · #/changelog; the Catalogue: ?catalog, ?c=<id>, ?collection=<id>). */
-import { btn, empty, errText, fail, h, primary, put } from './ui.js';
+import { btn, empty, errText, fail, h, primary, put, toast } from './ui.js';
 import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, isGuest } from './store.js';
@@ -102,10 +102,18 @@ async function route() {
     if (!S.user.verified) return unverified(root);
     if (!S.sc) await start();
     if (S.pendingFile) return openPending();
+    // a single-use link of a shared score (share.js): this account gets in, then the score opens
+    if (a === 'invite' && b) {
+      put(root, h('div.wait', h('sav-spinner'), h('p.muted', t('inv_wait'))));
+      const r = await api('invite.accept', { token: b });
+      S.sc = null; // its list now has the score
+      toast(t('inv_done'), 'success');
+      return go('#/s/' + r.score);
+    }
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 's' && b) { if (!root.querySelector('.skel')) root.innerHTML = window.savSkel?.('editor') || ''; const { editorScreen } = await import('./editor.js'); const x = await editorScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     const { homeScreen } = await import('./home.js');
-    const x = homeScreen(root, a === 'trash' || a === 'templates' || a === 'starred' || a === 'shared' || a === 'recent' || a === 'published' ? a : '');
+    const x = homeScreen(root, a === 'trash' || a === 'templates' || a === 'starred' || a === 'shared' || a === 'withme' || a === 'recent' || a === 'published' ? a : '');
     if (n === turn) leave = x; else x?.();
   } catch (e) {
     if (n !== turn) return;

@@ -6,7 +6,7 @@ order: 20
 keywords: publish, share, Catalogue, catalog, CC0, public domain, copyright, name shown, update, take out, unpublish, suspended
 ---
 
-Publishing puts a copy of the score in the [Catalogue](help:savscores/catalog): everybody can find it, listen to it, download it and copy it, also without an account. You need an account. To let only the people you choose open it, share it with a link instead ([Share a score with a link](help:savscores/share-link)).
+Publishing puts a copy of the score in the [Catalogue](help:savscores/catalog): everybody can find it, listen to it, download it and copy it, also without an account. You need an account. To let only the people you choose open it, or write it together, share it instead ([Share a score](help:savscores/share-link)).
 
 ## Publish a score
 

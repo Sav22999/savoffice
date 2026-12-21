@@ -41,6 +41,8 @@ export function settingsScreen(root, want = '') {
     sw('sound', t('sound_input'), t('sound_input_t')),
     sw('metronome', t('metronome'), t('metronome_t'), false),
     sw('playChords', t('play_chords'), t('play_chords_t'), false),
+    // the email when somebody shares a score with this account (sc_grant_share in lib/scores.php)
+    sw('mailShare', t('mail_share'), t('mail_share_t')),
     row(t('def_paper'), t('def_paper_t'), select(null, [['a4', 'A4'], ['letter', 'Letter']], p.paper || 'a4', (v) => save({ paper: v }), { ...md, 'aria-label': t('def_paper') })),
     row(t('def_sp'), t('def_sp_t'), select(null, [['1.5', t('sp_small')], ['1.75', t('sp_normal')], ['2', t('sp_large')], ['2.3', t('sp_huge')]], String(p.sp || 1.75), (v) => save({ sp: +v }), { ...md, 'aria-label': t('def_sp') })));
 

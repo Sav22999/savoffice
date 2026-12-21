@@ -9,7 +9,7 @@
  * note, a rest or a measure; the palettes put on the selection what they hold. Every change goes into the history
  * (undo/redo) and into the next save, which sends only the measures that changed.
  */
-import { btn, confirm, ctxAt, dialog, drop, fail, h, icon, iconBtn, K, mobile, put, toast } from './ui.js';
+import { btn, confirm, ctxAt, dialog, drop, face, fail, h, icon, iconBtn, K, mobile, put, toast } from './ui.js';
 import { getLang, t } from './i18n.js';
 import { S, api, guests, isGuest } from './store.js';
 import { commands, go, ownShortcuts, prefs, setPrefs, userMenu } from './account.js';
@@ -40,6 +40,9 @@ export async function editorScreen(root, id) {
   const D = guest ? { ...guests.get(id), version: 0 } : (await api('sc.get', undefined, { id })).score;
   let guestDirty = false;
   if (D.trashed) { const e = new Error('not_found'); e.code = 'not_found'; throw e; }
+  // shared with Read only: its page, where it is looked at, played, downloaded and copied (catalog.js, sharedScreen)
+  if (!guest && D.role === 'viewer') { location.replace('./?s=' + D.id); return () => {}; }
+  const mine = guest || D.mine !== false;
   if (!guest) { const c = S.scores?.find((x) => x.id === D.id); if (c) c.opened = new Date().toISOString(); }
   if (window.SavOffice) window.SavOffice.offlineEdit = true;
   // changes made without a network and kept in this browser (offline-keep.js), as in SavDiagrams
@@ -253,10 +256,11 @@ export async function editorScreen(root, id) {
     if (guest) return window.SavOffice?.guest?.need?.(t('share'));
     await saveNow().catch(() => {});
     const { shareDialog } = await import('./share.js');
-    shareDialog({ id: D.id, title, publish, onChange: (on) => { D.shared = on; const c = S.scores?.find((x) => x.id === D.id); if (c) c.shared = on; syncShare(); } });
+    shareDialog({ id: D.id, title, publish, onChange: (on, people) => { const was = together(); D.shared = on; D.people = people; const c = S.scores?.find((x) => x.id === D.id); if (c) Object.assign(c, { shared: on, people }); syncShare(); if (!was && together()) poll(); } });
   };
-  /** Another window saved this score: its measures come here (nothing waits to leave from this one). */
-  async function refresh() {
+  /** Another window, or another person, saved this score: its measures come here (nothing waits to leave from this one).
+   *  quiet: from the polling of working together, without a message each time. */
+  async function refresh(quiet) {
     const x = (await api('sc.get', undefined, { id: D.id, quiet: 1 })).score;
     version = x.version;
     if (JSON.stringify(x.list) === JSON.stringify(all()) && JSON.stringify(x.settings.parts) === JSON.stringify(settings.parts)) return;
@@ -267,7 +271,49 @@ export async function editorScreen(root, id) {
     if (sel?.k === 'ev' && !locate(sel.id)) sel = null;
     info = walk(all(), settings);
     render(); refreshProps();
-    toast(t('stale'), 'neutral');
+    if (!quiet) toast(t('stale'), 'neutral');
+  }
+
+  // ---------------------------------------------------------------- working together (sc.poll)
+  // While other people can change the score (it is shared with somebody, or it is somebody else's), every few seconds:
+  // its version (newer: what they saved comes here, when nothing of this window waits to leave), and who else has it
+  // open now, with a mark on the measure each one is at. Write that ended: the page of the score, to look at it.
+  const client = Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6).padStart(6, '0');
+  const hereBox = h('span.here', { hidden: true });
+  let peers = [], pollT = 0, polling = false;
+  const together = () => !guest && (!mine || (D.people || 0) > 0);
+  async function poll() {
+    clearTimeout(pollT);
+    if (gone || !together()) return;
+    if (!document.hidden && !polling) {
+      polling = true;
+      try {
+        const mi = sel?.k === 'range' ? sel.m0 : sel?.mi ?? (input.on ? caret?.mi : -1) ?? -1;
+        const r = await api('sc.poll', { id: D.id, client, mi: mi ?? -1 });
+        if (r.role === 'viewer' && !mine) { toast(t('sh_lost'), 'warning'); gone = true; location.replace('./?s=' + D.id); return; }
+        peers = r.here;
+        put(hereBox, peers.slice(0, 4).map((p) => h('span', { title: p.mi >= 0 ? t('sh_here_at', { x: p.name, n: p.mi + 1 }) : p.name }, face(p.name, p.hue, 26))));
+        hereBox.hidden = !peers.length;
+        hereBox.title = peers.length ? t('sh_here', { x: [...new Set(peers.map((p) => p.name))].join(', ') }) : '';
+        paint();
+        if (r.version > version && !dirty.size && !saving && !busy()) await refresh(true);
+      } catch {}
+      polling = false;
+    }
+    pollT = setTimeout(poll, peers.length ? 4000 : 8000);
+  }
+  /** The measure each of the others is at, framed on the page in their colour. */
+  function markPeers() {
+    if (!L) return;
+    for (const p of peers) {
+      if (p.mi < 0) continue;
+      for (const b of L.boxes) {
+        if (b.mi !== p.mi) continue;
+        const el = pageEls[b.page];
+        if (!el?.over) continue;
+        el.over.append(svgEl('rect', { class: 'peermi', x: b.x0, y: b.top - 2, width: b.x1 - b.x0, height: 8, rx: .6, stroke: `hsl(${p.hue} 65% 45%)` }));
+      }
+    }
   }
 
   // ---------------------------------------------------------------- the pages
@@ -301,6 +347,7 @@ export async function editorScreen(root, id) {
   function paint() {
     sheets.querySelectorAll('.sel').forEach((n) => n.classList.remove('sel'));
     for (const el of pageEls) el.over.replaceChildren();
+    markPeers();
     const ks = keys();
     if (sel?.k === 'ev') {
       const x = selEv();
@@ -946,8 +993,8 @@ export async function editorScreen(root, id) {
     ['audio-lines', t('mixer'), () => setTab('sound')],
     ['arrow-up-down', t('transpose'), () => transposeDialog(ed)],
     '-',
-    ['user-plus', t('share') + '…', () => openShare()],
-    ['send', t('pub_menu'), () => publish()],
+    mine ? ['user-plus', t('share') + '…', () => openShare()] : null,
+    mine ? ['send', t('pub_menu'), () => publish()] : null,
     '-',
     ['plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }], ['between-vertical-start', t('insert_measure'), () => insertMeasures(1), { kbd: 'Ins' }], ['trash-2', t('delete_measures'), () => deleteMeasures(), { kbd: 'Mod+Del' }],
     ['file-up', t('add_from_file'), () => importFile()],
@@ -959,7 +1006,7 @@ export async function editorScreen(root, id) {
   ];
   // «Share» in the title bar: a globe while anybody with the link can open the score
   const shareB = h('sav-button', { icon: 'user-plus', label: t('share'), title: t('share'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true, onclick: () => openShare() });
-  const syncShare = () => { shareB.setAttribute('icon', D.shared ? 'globe' : 'user-plus'); shareB.title = t(D.shared ? 'sh_is_on' : 'share'); };
+  const syncShare = () => { shareB.setAttribute('icon', D.shared ? 'globe' : D.people ? 'users' : 'user-plus'); shareB.title = t(D.shared ? 'sh_is_on' : 'share'); shareB.hidden = !mine; };
   syncShare();
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
   const setTitle = (v) => { if (!v || v === title) return; title = v; titleIn.value = v; titleDirty = true; document.title = title + ' – SavScores'; render(); queueSave(300); };
@@ -974,7 +1021,7 @@ export async function editorScreen(root, id) {
   const TB_DEF = ['undo', 'redo', '|', 'lyrics', 'chord', 'text', 'mark', 'append', '~', 'play', '|', 'download', 'share'];
   const NARROW = new Set(['lyrics', 'chord', 'text', 'mark', 'append', '|', '_']); // not on phones (as before: room for the title)
   const top = h('header.stop'), titleBox = h('div.etitle', { 'data-so-name': '' }, titleIn, status), accountBox = h('span.mhide', userMenu());
-  const layoutTitle = () => { let l = barList('title', TB_DEF, TB_ITEMS); if (!l.includes('~')) l = [...l, '~']; top.replaceChildren(homeA, titleBox, ...l.map((k) => { const e = barEl(k, TB); e?.classList.toggle('mhide', NARROW.has(k)); return e; }).filter(Boolean), moreB, accountBox); };
+  const layoutTitle = () => { let l = barList('title', TB_DEF, TB_ITEMS); if (!l.includes('~')) l = [...l, '~']; top.replaceChildren(homeA, titleBox, ...l.map((k) => { const e = barEl(k, TB); e?.classList.toggle('mhide', NARROW.has(k)); return e; }).filter(Boolean), hereBox, moreB, accountBox); };
   layoutTitle();
   /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice, a tab for each bar. */
   function barsDialog() {
@@ -1366,6 +1413,8 @@ export async function editorScreen(root, id) {
   if (!guest && !D.thumb) { thumbDirty = true; viewDirty = true; queueSave(1500); }
   document.fonts?.ready.then(() => { if (!gone) render(); });
 
+  poll();
+
   window.__savsco = { ed, get L() { return L; }, enter, setInput, select, locate, measures, undo, redo, get sel() { return sel; }, get caret() { return caret; }, startText, addLine };
 
   return () => {
@@ -1374,6 +1423,7 @@ export async function editorScreen(root, id) {
     closeText();
     stopPlay();
     gone = true;
+    clearTimeout(pollT);
     flush(true);
     delete window.__savsco;
     removeEventListener('keydown', onKey);

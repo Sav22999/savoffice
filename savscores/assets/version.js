@@ -1,7 +1,15 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.9.1';
+export const VERSION = '1.10.0';
 
 export const CHANGES = [
+  {
+    v: '1.10.0', date: '2026-12-21', items: [
+      ['Write a score together: Share › People, with the email address and Write or Read only, as in the other apps of SavOffice (an email to the person, access on a schedule, writing until a time, single-use links)', 'Scrivi uno spartito insieme: Condividi › Persone, con l’indirizzo email e Scrittura o Sola lettura, come nelle altre app di SavOffice (un’email alla persona, accesso programmato, scrittura fino a un’ora, link usa e getta)'],
+      ['The changes of the others arrive by themselves within a few seconds; their initials show in the title bar and the measure where each one is gets framed in their colour', 'Le modifiche degli altri arrivano da sole dopo pochi secondi; le loro iniziali compaiono nella barra del titolo e la battuta dove si trova ognuno è contornata del suo colore'],
+      ['Shared with me in the home: the scores other people share with you; who has Read only opens the page of the score, to look at it, play it, download it and copy it', 'Condivisi con me nella pagina iniziale: gli spartiti che altre persone condividono con te; chi ha Sola lettura apre la pagina dello spartito, per guardarlo, ascoltarlo, scaricarlo e copiarlo'],
+      ['Settings: the email when somebody shares a score with you can be turned off', 'Impostazioni: l’email quando qualcuno condivide uno spartito con te si può disattivare'],
+    ],
+  },
   {
     v: '1.9.1', date: '2026-12-21', items: [
       ['Shared, in the more sections of the home: the scores that anybody with the link can open', 'Condivisi, nelle altre sezioni della pagina iniziale: gli spartiti che chiunque abbia il link può aprire'],

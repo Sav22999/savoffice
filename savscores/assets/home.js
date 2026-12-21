@@ -115,7 +115,7 @@ export { newScore_ as newScore };
 
 /** The sections of the home, in their own order (v: the address, #/<v>; short: the name in the bar at the bottom); Recent is
  *  not pinned at first (SavOffice.home). */
-export const sections = () => [['all', '', 'my_scores', 'layout-grid', 'nav_scores'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['shared', 'shared', 'sh_section', 'link'], ['templates', 'templates', 'nav_templates', 'library'],
+export const sections = () => [['all', '', 'my_scores', 'layout-grid', 'nav_scores'], ['recent', 'recent', 'recent', 'clock'], ['starred', 'starred', 'starred', 'star'], ['withme', 'withme', 'sh_with_me', 'users'], ['shared', 'shared', 'sh_section', 'link'], ['templates', 'templates', 'nav_templates', 'library'],
   ['catalog', '', 'catalog', 'globe'], ['published', 'published', 'pubs_title', 'send', 'nav_pubs'], ['trash', 'trash', 'trash', 'trash']]
   .map(([id, v, k, icon, s]) => ({ id, v, icon, label: t(k), short: s ? t(s) : null, keep: id === 'all' || null, off: id === 'recent' || id === 'shared' || null, href: id === 'catalog' ? '?catalog' : '#/' + v }));
 /** To a section of the home: the Catalogue has an address of its own (catalog.js). */
@@ -158,7 +158,7 @@ function templatesView(pickFile) {
 
 /** view: '' (every score) | 'recent' | 'starred' | 'shared' (its link is on: share.js) | 'templates' | 'published' | 'trash'. Returns what to do when it is left. */
 export function homeScreen(root, view = '') {
-  const p = prefs(), trash = view === 'trash', tpls = view === 'templates', starred = view === 'starred', shared = view === 'shared', recent = view === 'recent', published = view === 'published';
+  const p = prefs(), trash = view === 'trash', tpls = view === 'templates', starred = view === 'starred', shared = view === 'shared', withme = view === 'withme', recent = view === 'recent', published = view === 'published';
   // undo in the home (as in SavDocuments and SavNotebooks): «Undo» in the message, «Recent actions», ⌘/Ctrl+Z while the list is on screen
   undoSetup({ toast, fail });
   if (!window.__soUndoKeys) { window.__soUndoKeys = true; undoKeys(() => !!document.querySelector('.home .hhead')); }
@@ -192,11 +192,16 @@ export function homeScreen(root, view = '') {
     const menu = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), trash ? [
       ['rotate-ccw', t('restore'), async () => { await api('sc.restore', { ids: [b.id] }); b.trashed = null; did(t('h_restored', { name: b.title }), () => toTrash(b.id), { icon: 'rotate-ccw' }); draw(); }],
       ['trash-2', t('delete_forever'), async () => { if (!(await confirm(t('delete_forever'), t('delete_forever_t'), t('delete_forever')))) return; await api('sc.delete', { ids: [b.id] }); S.scores = S.scores.filter((x) => x !== b); did(t('h_deleted', { name: b.title }), null, { variant: 'neutral', icon: 'trash-2' }); draw(); }, { danger: true }],
-    ] : into(b, [
+    ] : b.mine === false ? [
+      // a score of somebody else: open it, its star, a copy of it into my scores
       ['folder-open', t('open'), () => go('#/s/' + b.id)],
+      ['star' + (b.starred ? '-off' : ''), t(b.starred ? 'unstar' : 'star'), () => setStar(b, !b.starred)],
+      ['copy-plus', t('open_in'), async () => { const r = await api('shared.copy', { id: b.id }); S.scores.unshift({ ...r.score, mine: true, role: 'owner' }); did(t('h_copied', { name: r.score.title }), () => toTrash(r.score.id), { icon: 'copy-plus' }); draw(); }],
+      ['download', t('download'), async () => { const r = await api('sc.get', undefined, { id: b.id, quiet: 1 }); await saveSavsco({ title: r.score.title, settings: r.score.settings, items: r.score.list }); }],
+    ] : into(b, [
       ['pencil', t('rename'), async () => { const v = await ask(t('rename'), t('title_l'), b.title); if (!v || v === b.title) return; const was = b.title; const r = await api('sc.save', { id: b.id, base: b.version, title: v, lang: getLang() }); b.version = r.version; b.title = v; draw();
         did(t('h_renamed', { from: was, name: v }), async () => { const x = byId(b.id) || b; const r2 = await api('sc.save', { id: b.id, base: x.version, title: was, lang: getLang() }); x.version = r2.version; x.title = was; repaint(); }, { icon: 'pencil' }); }],
-      ['user-plus', t('share') + '…', async () => { const { shareDialog } = await import('./share.js'); shareDialog({ id: b.id, title: b.title, onChange: (on) => { b.shared = on; draw(); } }); }],
+      ['user-plus', t('share') + '…', async () => { const { shareDialog } = await import('./share.js'); shareDialog({ id: b.id, title: b.title, onChange: (on, people) => { b.shared = on; b.people = people; draw(); } }); }],
       ['copy-plus', t('duplicate'), async () => { const r = await api('sc.duplicate', { id: b.id, lang: getLang() }); S.scores.unshift(r.score); did(t('h_copied', { name: r.score.title }), () => toTrash(r.score.id), { icon: 'copy-plus' }); draw(); }],
       // the star of the card, also from the menu (as in SavDocuments)
       ['star' + (b.starred ? '-off' : ''), t(b.starred ? 'unstar' : 'star'), () => setStar(b, !b.starred)],
@@ -204,10 +209,10 @@ export function homeScreen(root, view = '') {
       '-', ['trash', t('to_trash'), async () => { await toTrash(b.id, false); did(t('h_trashed', { name: b.title }), async () => { await api('sc.restore', { ids: [b.id] }); const x = byId(b.id); if (x) x.trashed = null; repaint(); }, { variant: 'neutral', icon: 'trash' }); draw(); }, { danger: true }],
     ]), { placement: 'bottom-end', label: b.title });
     // as in SavDocuments: when, then how long (and who wrote it)
-    const info = [when(b.updated), b.measures === 1 ? t('measures_1') : t('measures_n', { n: b.measures || 0 }), b.composer].filter(Boolean).join(' · ');
+    const info = [b.mine === false ? t('sh_of', { x: b.owner }) : '', when(b.updated), b.measures === 1 ? t('measures_1') : t('measures_n', { n: b.measures || 0 }), b.composer].filter(Boolean).join(' · ');
     const pic = h('div.thumbw', b.thumb ? h('img', { src: b.thumb, alt: '', loading: 'lazy' }) : icon('file-music'));
     return h('sav-card.card' + (trash ? '.away' : ''), { interactive: !trash || null, onclick: (e) => { if (!trash && !e.composedPath().some((x) => x.localName === 'sav-dropdown')) go('#/s/' + b.id); } },
-      h('div.cthumb', pic, b.shared && !trash ? h('span.cshared', { title: t('sh_is_on') }, icon('globe')) : null), h('div.cinfo', h('div', h('b', b.title), h('small', info)), trash ? null : star(b), menu));
+      h('div.cthumb', pic, b.shared && !trash ? h('span.cshared', { title: t('sh_is_on') }, icon('globe')) : b.people > 0 && !trash ? h('span.cshared', { title: t('sh_people') }, icon('users')) : null), h('div.cinfo', h('div', h('b', b.title), h('small', info)), trash ? null : star(b), menu));
   };
 
   function draw() {
@@ -215,14 +220,14 @@ export function homeScreen(root, view = '') {
     if (starIt) count(starIt, S.scores.filter((b) => b.starred && !b.trashed).length);
     if (tpls) return void put(list, templatesView(pickFile));
     if (published) return void import('./catalog.js').then((m) => m.publishedView(list)).catch(fail);
-    let ds = S.scores.filter((b) => !!b.trashed === trash && (!starred || b.starred) && (!shared || b.shared) && (!q || b.title.toLowerCase().includes(q)));
+    let ds = S.scores.filter((b) => !!b.trashed === trash && (!starred || b.starred) && (!shared || (b.mine !== false && (b.shared || b.people > 0))) && (withme ? b.mine === false : starred || recent || q || b.mine !== false) && (!q || b.title.toLowerCase().includes(q)));
     // Recent: the latest opened first (or changed, when never opened), up to 50; no sort of its own
     if (recent) ds = ds.sort((a, b) => String(b.opened || b.updated || '').localeCompare(String(a.opened || a.updated || ''))).slice(0, 50);
     else ds = ds.sort(sort === 'title' ? (a, b) => a.title.localeCompare(b.title, getLang()) : sort === 'opened' ? (a, b) => String(b.opened || '').localeCompare(String(a.opened || '')) : (a, b) => String(b.updated).localeCompare(String(a.updated)));
-    if (LS) ds = LS.pick(ds, !trash && !starred && !shared);
+    if (LS) ds = LS.pick(ds, !trash && !starred && !shared && !withme);
     // «Recent actions» (as in SavDrive), in the trash too; first in the row, as in SavDocuments
     const historyB = iconBtn(HISTORY_ICON, undoText('history'), () => historyDialog());
-    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : starred ? t('starred') : shared ? t('sh_section') : recent ? t('recent') : t('my_scores')), h('span.spacer'),
+    const head = h('div.hhead', h('h1', LS?.title() ? LS.title() : trash ? t('trash') : q ? t('results_for', { q }) : starred ? t('starred') : shared ? t('sh_section') : withme ? t('sh_with_me') : recent ? t('recent') : t('my_scores')), h('span.spacer'),
       trash ? [historyB, ds.length ? btn(t('empty_trash'), { icon: 'trash-2', size: 'sm', variant: 'danger', appearance: 'soft', onclick: async () => { if (!(await confirm(t('empty_trash'), t('empty_trash_t'), t('delete_forever')))) return; await api('sc.empty_trash', {}); S.scores = S.scores.filter((b) => !b.trashed); did(t('h_emptied'), null, { variant: 'neutral', icon: 'trash-2' }); draw(); } }) : null]
         : [historyB, LS?.button(), recent ? null : drop(h('sav-button', { caret: true, appearance: 'ghost', variant: 'neutral', size: 'sm' }, t('sort_' + sort)), ['updated', 'opened', 'title'].map((k) => ['', t('sort_' + k), () => { sort = k; setPrefs({ sort }).catch(() => {}); draw(); }, { check: sort === k }]), { placement: 'bottom-end' }),
           iconBtn(asList ? 'layout-grid' : 'list', t(asList ? 'as_grid' : 'as_list'), () => { asList = !asList; setPrefs({ list: asList }).catch(() => {}); draw(); }),
@@ -230,9 +235,9 @@ export function homeScreen(root, view = '') {
     commands([t('new_l'), [['plus', t('new_score'), () => newScore_()], ...TEMPLATES.map(([k, ic]) => [ic, t('t_' + k), () => fromTpl(k).catch(fail)]), ['file-up', t('open_file'), () => pickFile()]]],
       [t('home'), sections().map((d) => [d.icon, d.label, () => toSection(d)])],
       [t('recent'), (LS ? LS.out(S.scores) : S.scores).filter((b) => !b.trashed).slice(0, 80).map((b) => ['file-music', b.title, '#/s/' + b.id])]);
-    put(list, head, LS?.only() || trash || starred || shared || recent || q ? null : starts, !LS?.only() && !trash && !starred && !shared && !recent && !q && ds.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
+    put(list, head, LS?.only() || trash || starred || shared || withme || recent || q ? null : starts, !LS?.only() && !trash && !starred && !shared && !withme && !recent && !q && ds.length ? h('h2', t('recent')) : null, trash ? h('p.muted.tnote', t('trash_t', { n: S.trashDays })) : null,
       ds.length ? h('div.' + (asList ? 'rows' : 'grid'), ds.map(card))
-        : trash ? empty('trash', t('trash_empty'), '') : q ? empty('search', t('nothing_found'), '') : starred ? empty('star', t('empty_starred'), t('empty_starred_t')) : shared ? empty('link', t('sh_empty'), t('sh_empty_t')) : recent ? empty('clock', t('empty_recent'), t('empty_recent_t')) : empty('file-music', t('none_yet'), t('none_yet_t')));
+        : trash ? empty('trash', t('trash_empty'), '') : q ? empty('search', t('nothing_found'), '') : starred ? empty('star', t('empty_starred'), t('empty_starred_t')) : shared ? empty('link', t('sh_empty'), t('sh_empty_t')) : withme ? empty('users', t('sh_with_me_empty'), t('sh_with_me_empty_t')) : recent ? empty('clock', t('empty_recent'), t('empty_recent_t')) : empty('file-music', t('none_yet'), t('none_yet_t')));
   }
 
   // the sections of the home: which are pinned and in which order is chosen in Settings (SavOffice.home,
@@ -251,7 +256,7 @@ export function homeScreen(root, view = '') {
     door('globe', t('catalog'), t('cat_door_t'), '?catalog'));
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', search), h('div.spacer'), userMenu()),
     h('div.hbody', nav, h('main.hmain', list)), credit(), bottomNav(place)));
-  document.title = (trash ? t('trash') + ' – ' : tpls ? t('nav_templates') + ' – ' : starred ? t('starred') + ' – ' : shared ? t('sh_section') + ' – ' : recent ? t('recent') + ' – ' : published ? t('pubs_title') + ' – ' : '') + 'SavScores';
+  document.title = (trash ? t('trash') + ' – ' : tpls ? t('nav_templates') + ' – ' : starred ? t('starred') + ' – ' : shared ? t('sh_section') + ' – ' : withme ? t('sh_with_me') + ' – ' : recent ? t('recent') + ' – ' : published ? t('pubs_title') + ' – ' : '') + 'SavScores';
   // the sections pinned, or their order, chosen again (here, in another tab, from the account): the side menu drawn again
   // (the bar at the bottom draws itself again: bottomNav)
   repaint = () => { if (list.isConnected) draw(); };

@@ -50,7 +50,7 @@ Molti computer, come i Mac, non lo hanno: usa [[more]] › **Inserisci una battu
 
 ## Posso condividere uno spartito con qualcuno per scriverci insieme?
 
-Non per scriverlo insieme: solo tu modifichi i tuoi spartiti. Con un link altri possono guardarlo, ascoltarlo, scaricarlo e copiarlo tra i loro ([Condividere uno spartito con un link](help:savscores/share-link)); oppure pubblicalo nel Catalogo ([Pubblicare nel Catalogo](help:savscores/publish)).
+Sì: [[icon:user-plus|Condividi]], scrivi il suo indirizzo email e scegli **Scrittura**; le modifiche di ognuno arrivano agli altri dopo pochi secondi ([Condividere uno spartito](help:savscores/share-link)).
 
 ## Posso tornare a una versione precedente?
 

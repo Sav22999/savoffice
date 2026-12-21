@@ -33,6 +33,7 @@ const JOBS = [
     'savoffice-shares.php?app=savwhiteboard',
     'savoffice-shares.php?app=savtasks',
     'savoffice-shares.php?app=savdiagrams',
+    'savoffice-shares.php?app=savscores',
     'savoffice-shares.php?app=savforms',
     'savoffice-shares.php?app=savinvites',
     'backup.php',                   // the backups: once a day (backup_hour), a little at each call until complete

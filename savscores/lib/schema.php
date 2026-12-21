@@ -157,9 +157,64 @@ function sc_add_column(PDO $pdo, string $prefix, string $table, string $col, str
     if (!(int)$st->fetchColumn()) $pdo->exec("ALTER TABLE `{$prefix}{$table}` ADD COLUMN `$col` $def");
 }
 
+/**
+ * 6: working together, as in SavDiagrams. sc_shares: people with access to a score (an account, or an address with no
+ * account yet), Read only (viewer) or Write (editor), writing until a time; sc_share_plans: access on a schedule
+ * (../../identity/share-plans.php, which also adds ends_at to sc_shares); sc_invites: single-use links; sc_presence: who
+ * has a score open now.
+ */
+function sc_people_statements(string $p): array
+{
+    $e = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+    return [
+        "CREATE TABLE IF NOT EXISTS `{$p}sc_shares` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `score_id` INT UNSIGNED NOT NULL,
+            `user_id` INT UNSIGNED NULL,
+            `email` VARCHAR(190) NOT NULL,
+            `role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `write_until` DATETIME NULL,
+            `opened_at` DATETIME NULL,
+            `created_at` DATETIME NOT NULL,
+            UNIQUE KEY `uq_score_email` (`score_id`, `email`),
+            KEY `ix_user` (`user_id`),
+            KEY `ix_email` (`email`),
+            CONSTRAINT `fk_{$p}scsh_score` FOREIGN KEY (`score_id`) REFERENCES `{$p}sc_scores` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}scsh_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}sc_invites` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            `score_id` INT UNSIGNED NOT NULL,
+            `token_hash` CHAR(64) NOT NULL,
+            `role` ENUM('viewer','editor') NOT NULL DEFAULT 'viewer',
+            `label` VARCHAR(60) NULL,
+            `created_at` DATETIME NOT NULL,
+            `expires_at` DATETIME NOT NULL,
+            `used_by` INT UNSIGNED NULL,
+            `used_at` DATETIME NULL,
+            UNIQUE KEY `uq_token` (`token_hash`),
+            CONSTRAINT `fk_{$p}sci_score` FOREIGN KEY (`score_id`) REFERENCES `{$p}sc_scores` (`id`) ON DELETE CASCADE
+        ) $e",
+        "CREATE TABLE IF NOT EXISTS `{$p}sc_presence` (
+            `score_id` INT UNSIGNED NOT NULL,
+            `client` CHAR(12) NOT NULL,
+            `user_id` INT UNSIGNED NOT NULL,
+            `mi` INT NOT NULL DEFAULT -1,
+            `seen_at` DATETIME NOT NULL,
+            PRIMARY KEY (`score_id`, `client`),
+            KEY `ix_seen` (`seen_at`),
+            CONSTRAINT `fk_{$p}scpr_score` FOREIGN KEY (`score_id`) REFERENCES `{$p}sc_scores` (`id`) ON DELETE CASCADE,
+            CONSTRAINT `fk_{$p}scpr_user` FOREIGN KEY (`user_id`) REFERENCES `{$p}users` (`id`) ON DELETE CASCADE
+        ) $e",
+    ];
+}
+
 function install_sc_schema(PDO $pdo, string $prefix): void
 {
     foreach (sc_schema_statements($prefix) as $sql) $pdo->exec($sql);
+    foreach (sc_people_statements($prefix) as $sql) $pdo->exec($sql);
+    require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+    share_plans_install($pdo, $prefix . 'sc_share_plans', $prefix . 'sc_shares', 'write_until');
     sc_add_column($pdo, $prefix, 'sc_scores', 'origin', 'INT UNSIGNED NULL');
     // 5: a score anybody with its link may look at, play, download and copy (?s=<sid>): 'private' or 'link'
     sc_add_column($pdo, $prefix, 'sc_scores', 'visibility', "VARCHAR(8) NOT NULL DEFAULT 'private'");

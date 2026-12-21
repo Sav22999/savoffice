@@ -6,7 +6,7 @@ order: 20
 keywords: pubblica, pubblicare, condividi, Catalogo, CC0, pubblico dominio, diritto d’autore, copyright, nome mostrato, aggiorna, togli, sospeso
 ---
 
-Pubblicare mette una copia dello spartito nel [Catalogo](help:savscores/catalog): tutti possono trovarlo, ascoltarlo, scaricarlo e copiarlo, anche senza account. Serve un account. Per farlo aprire solo a chi vuoi, condividilo invece con un link ([Condividere uno spartito con un link](help:savscores/share-link)).
+Pubblicare mette una copia dello spartito nel [Catalogo](help:savscores/catalog): tutti possono trovarlo, ascoltarlo, scaricarlo e copiarlo, anche senza account. Serve un account. Per farlo aprire, o scriverlo insieme, solo a chi vuoi, condividilo invece ([Condividere uno spartito](help:savscores/share-link)).
 
 ## Pubblicare uno spartito
 

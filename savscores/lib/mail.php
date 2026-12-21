@@ -75,6 +75,10 @@ const MAIL_TEXT = [
         'mine_keep' => 'Keep this email: the button opens your answer, so you can change or withdraw it.', 'mine_button' => 'Open my answer',
         'final_subject' => '“{title}”: the date is set', 'final_title' => 'The date is set', 'final_body' => '{by} chose the date of “{title}”:',
         'final_button' => 'Open the schedule',
+        'sc_share_subject' => '{by} shared “{title}” with you', 'sc_share_title' => 'A score for you',
+        'sc_share_body' => '{by} shared the score “{title}” with you. You can: {role}.',
+        'sc_share_signup' => 'Sign in, or create a SavOffice account with this email address, to open it.', 'sc_share_button' => 'Open the score',
+        'sc_roles' => ['viewer' => 'look at it and listen to it', 'editor' => 'look at it and change it'],
     ],
     'it' => [
         'footer' => 'Email automatica inviata da SavOffice. Non rispondere a questo messaggio.',
@@ -88,6 +92,10 @@ const MAIL_TEXT = [
         'mine_keep' => 'Conserva questa email: il pulsante apre la tua risposta, così puoi cambiarla o ritirarla.', 'mine_button' => 'Apri la mia risposta',
         'final_subject' => '«{title}»: la data è decisa', 'final_title' => 'La data è decisa', 'final_body' => '{by} ha scelto la data di «{title}»:',
         'final_button' => 'Apri la pianificazione',
+        'sc_share_subject' => '{by} ha condiviso con te «{title}»', 'sc_share_title' => 'Uno spartito per te',
+        'sc_share_body' => '{by} ha condiviso con te lo spartito «{title}». Puoi: {role}.',
+        'sc_share_signup' => 'Accedi, o crea un account SavOffice con questo indirizzo email, per aprirlo.', 'sc_share_button' => 'Apri lo spartito',
+        'sc_roles' => ['viewer' => 'guardarlo e ascoltarlo', 'editor' => 'guardarlo e modificarlo'],
     ],
 ];
 

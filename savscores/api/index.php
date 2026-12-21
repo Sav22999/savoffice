@@ -49,6 +49,8 @@ if (!credentials()) fail('not_installed', 503);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') !== 0) fail('bad_request', 415);
 remember_app_url();
+// access on a schedule: the people whose start has come get in, those whose end has come go (../../identity/share-plans.php)
+share_tick();
 
 function only(string $method): void
 {
@@ -178,6 +180,9 @@ identity_setup([
     },
     'accepted' => fn(array $b) => !empty($b['acceptTerms']),
     'create' => fn(array $who, array $b) => new_user($who['name'] ?: explode('@', $who['email'])[0], $who['email'], '', null, ui_lang($b)),
+    'after' => function (int $uid, array $b): void {
+        sc_claim_shares(user_row($uid));
+    },
     'writer' => fn() => writer(),
 ]);
 identity_route($r);
@@ -398,11 +403,15 @@ switch ($r) {
     // ================================================================ scores
 
     case 'sc.init':
-        // Everything the home needs: the settings and the scores (without their items)
+        // Everything the home needs: the settings, the own scores (without their items) and the ones of other people
+        // shared with this account (mine: false, role: editor | viewer, owner: their name)
         $u = reader();
         $p = profile($u);
+        sc_claim_shares($u);
         $stars = starred_scores((int)$u['id']);
-        send_json(['ok' => true, 'prefs' => (object)profile_prefs($p), 'scores' => array_map(fn($b) => out_score_card($b) + ['starred' => isset($stars[(int)$b['id']])], scores_of($u['id'])), 'trashDays' => TRASH_DAYS]);
+        $list = array_map(fn($b) => out_score_card($b) + ['starred' => isset($stars[(int)$b['id']]), 'mine' => true, 'role' => 'owner', 'people' => (int)$b['people']], scores_of($u['id']));
+        foreach (shared_scores_of($u) as $b) $list[] = out_score_card($b) + ['starred' => isset($stars[(int)$b['id']]), 'mine' => false, 'role' => sc_write_role((string)$b['role'], $b['write_until']), 'owner' => $b['owner_name']];
+        send_json(['ok' => true, 'prefs' => (object)profile_prefs($p), 'scores' => $list, 'trashDays' => TRASH_DAYS]);
 
     case 'sc.prefs':
         // Settings of the scores (note names, sound, theme, home view…): read only by the app
@@ -414,10 +423,28 @@ switch ($r) {
         send_json(['ok' => true]);
 
     case 'sc.get':
+        // A score, for its owner (also in the bin) and the people it is shared with. role: owner | editor | viewer (who
+        // can only look opens its page, ?s=); people: how many it is shared with (its owner)
         $u = reader();
-        $b = own_score($u, $_GET['id'] ?? '', true);
-        if (empty($_GET['quiet'])) q('UPDATE ' . t('sc_scores') . ' SET opened_at = ? WHERE id = ?', [now_utc(), $b['id']]);
-        send_json(['ok' => true, 'score' => out_score($b)]);
+        $b = score_by_sid($_GET['id'] ?? '');
+        if ($b && (int)$b['user_id'] === (int)$u['id']) $role = 'owner';
+        else [$b, $role] = require_score($u, $_GET['id'] ?? '', 'viewer');
+        $mine = $role === 'owner';
+        if (empty($_GET['quiet'])) {
+            if ($mine) q('UPDATE ' . t('sc_scores') . ' SET opened_at = ? WHERE id = ?', [now_utc(), $b['id']]);
+            else q('UPDATE ' . t('sc_shares') . ' SET opened_at = ? WHERE score_id = ? AND user_id = ?', [now_utc(), $b['id'], $u['id']]);
+        }
+        $people = $mine ? (int)q('SELECT COUNT(*) FROM ' . t('sc_shares') . ' WHERE score_id = ?', [$b['id']])->fetchColumn() : 0;
+        send_json(['ok' => true, 'score' => out_score($b) + ['role' => $role, 'mine' => $mine, 'owner' => (string)$b['owner'], 'people' => $people]]);
+
+    case 'sc.poll':
+        // Working together: every few seconds while a score is open, its version (newer: what the others saved, to read
+        // again) and who else has it open now, at which measure (mi). {id, client, mi}
+        only('POST');
+        $u = writer();
+        $b = body();
+        [$row, $role] = require_score($u, $b['id'] ?? '', 'viewer');
+        send_json(['ok' => true, 'version' => (int)$row['version'], 'role' => $role, 'title' => $row['title'], 'here' => sc_presence($row, $u, (string)($b['client'] ?? ''), (int)($b['mi'] ?? -1))]);
 
     case 'sc.create':
         // A new score: empty, from a template, or opened from a .savsco or MusicXML file (the items come cleaned)
@@ -430,10 +457,12 @@ switch ($r) {
     case 'sc.save':
         // The changes of the editor: put (items new or changed), del (ids), order (ids), title, settings, thumb.
         // base: the version the browser had; when another tab saved in between, stale tells it to read the score again.
+        // The people with Write save into it too: each change is of whole measures, so two people on different measures
+        // never undo each other (on the same measure the last one saved stays)
         $u = writer();
         $b = body();
         db()->beginTransaction();
-        $row = own_score($u, $b['id'] ?? '', false, true);
+        [$row] = require_score($u, $b['id'] ?? '', 'editor', true);
         $stale = (int)($b['base'] ?? 0) !== (int)$row['version'];
         $sets = [];
         $args = [];
@@ -479,8 +508,112 @@ switch ($r) {
         $row = own_score($u, $b['id'] ?? '');
         $on = array_key_exists('on', $b) ? !empty($b['on']) : $row['visibility'] === 'link';
         if (array_key_exists('on', $b)) q('UPDATE ' . t('sc_scores') . ' SET visibility = ? WHERE id = ?', [$on ? 'link' : 'private', $row['id']]);
-        $sus = mod_suspension('sharedscore', (int)$row['id']);
-        send_json(['ok' => true, 'shared' => $on, 'url' => app_url() . '?s=' . $row['sid'], 'suspended' => $sus !== null, 'note' => (string)($sus['note'] ?? '')]);
+        send_json(sc_out_share(score_by_sid($row['sid'])));
+
+    // ---- the people (only the owner), as in SavDiagrams: Read only or Write, writing until a time, access on a
+    // schedule, an email to whoever gets it; single-use links
+
+    case 'share.add':
+        $u = writer();
+        [$row] = require_score($u, body()['id'] ?? '', 'owner');
+        if (too_many_attempts('share', 60, 60)) fail('rate_limited', 429);
+        $b = body();
+        $email = mb_strtolower(s($b, 'email', 190));
+        valid_email($email);
+        $role = ($b['role'] ?? '') === 'editor' ? 'editor' : 'viewer';
+        $until = $role === 'editor' ? sc_clean_until($b['until'] ?? '') : null;
+        require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+        [$starts, $ends] = share_window($b);
+        if ($email === mb_strtolower((string)$u['email'])) fail('share_self', 422);
+        if ((int)q('SELECT (SELECT COUNT(*) FROM ' . t('sc_shares') . ' WHERE score_id = ?) + (SELECT COUNT(*) FROM ' . t('sc_share_plans') . ' WHERE item = ?)', [$row['id'], (string)$row['id']])->fetchColumn() >= 200) fail('too_many_people', 422);
+        record_attempt('share');
+        if ($starts !== null) {
+            if (q('SELECT 1 FROM ' . t('sc_shares') . ' WHERE score_id = ? AND email = ?', [$row['id'], $email])->fetchColumn()) fail('already_shared', 409);
+            share_plan_put(t('sc_share_plans'), (string)$row['id'], $email, $role, $until ? ['until' => $until] : null, !empty($b['notify']), $starts, $ends, (int)$u['id']);
+        } else sc_grant_share($row, $u, $email, $role, $until, $ends, !empty($b['notify']));
+        send_json(sc_out_share($row));
+
+    case 'share.role':
+        $u = writer();
+        [$row] = require_score($u, body()['id'] ?? '', 'owner');
+        require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+        $role = (body()['role'] ?? '') === 'editor' ? 'editor' : 'viewer';
+        if (!empty(body()['plan'])) share_plan_role(t('sc_share_plans'), (string)$row['id'], (int)(body()['person'] ?? 0), $role, []);
+        else q('UPDATE ' . t('sc_shares') . ' SET role = ?, write_until = NULL WHERE id = ? AND score_id = ?', [$role, (int)(body()['person'] ?? 0), $row['id']]);
+        send_json(sc_out_share($row));
+
+    case 'share.until':
+        // Writing for a time: the end of the writing of a person who can change the score ('' = no end)
+        $u = writer();
+        [$row] = require_score($u, body()['id'] ?? '', 'owner');
+        require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+        $until = sc_clean_until(body()['until'] ?? '');
+        $pid = (int)(body()['person'] ?? 0);
+        if (!empty(body()['plan'])) {
+            $p = share_plan_get(t('sc_share_plans'), (string)$row['id'], $pid);
+            if ($p && $p['role'] === 'editor') share_plan_role(t('sc_share_plans'), (string)$row['id'], (int)$p['id'], 'editor', $until ? ['until' => $until] : []);
+        } else q('UPDATE ' . t('sc_shares') . " SET write_until = ? WHERE id = ? AND score_id = ? AND role = 'editor'", [$until, $pid, $row['id']]);
+        send_json(sc_out_share($row));
+
+    case 'share.window':
+        // Access on a schedule: {person, plan, starts, ends}
+        $u = writer();
+        [$row] = require_score($u, body()['id'] ?? '', 'owner');
+        require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+        [$starts, $ends] = share_window(body());
+        $pid = (int)(body()['person'] ?? 0);
+        if (!empty(body()['plan'])) share_plan_window(t('sc_share_plans'), (string)$row['id'], $pid, $starts, $ends, 'sc_grant_planned');
+        else q('UPDATE ' . t('sc_shares') . ' SET ends_at = ? WHERE id = ? AND score_id = ?', [$ends, $pid, $row['id']]);
+        send_json(sc_out_share($row));
+
+    case 'share.remove':
+        $u = writer();
+        [$row] = require_score($u, body()['id'] ?? '', 'owner');
+        require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
+        if (!empty(body()['plan'])) share_plan_remove(t('sc_share_plans'), (string)$row['id'], (int)(body()['person'] ?? 0));
+        else q('DELETE FROM ' . t('sc_shares') . ' WHERE id = ? AND score_id = ?', [(int)(body()['person'] ?? 0), $row['id']]);
+        send_json(sc_out_share($row));
+
+    case 'invite.create':
+        // A single-use link: whoever opens it first, signed in, gets access. It lasts 1 hour, 1 day, 7 or 30 days
+        $u = writer();
+        [$row] = require_score($u, body()['id'] ?? '', 'owner');
+        if (too_many_attempts('share', 60, 60)) fail('rate_limited', 429);
+        record_attempt('share');
+        $b = body();
+        $hours = (int)($b['hours'] ?? 168);
+        if (!in_array($hours, [1, 24, 168, 720], true)) $hours = 168;
+        $token = bin2hex(random_bytes(20));
+        q('DELETE FROM ' . t('sc_invites') . ' WHERE COALESCE(used_at, expires_at) < ?', [gmdate('Y-m-d H:i:s', time() - 30 * 86400)]);
+        q('INSERT INTO ' . t('sc_invites') . ' (score_id, token_hash, role, label, created_at, expires_at) VALUES (?,?,?,?,?,?)',
+            [$row['id'], hash('sha256', $token), ($b['role'] ?? '') === 'editor' ? 'editor' : 'viewer', mb_substr(s($b, 'label', 60), 0, 60) ?: null, now_utc(), gmdate('Y-m-d H:i:s', time() + $hours * 3600)]);
+        send_json(['url' => app_url() . '#/invite/' . $token] + sc_out_share($row));
+
+    case 'invite.remove':
+        $u = writer();
+        [$row] = require_score($u, body()['id'] ?? '', 'owner');
+        q('DELETE FROM ' . t('sc_invites') . ' WHERE id = ? AND score_id = ?', [(int)(body()['link'] ?? 0), $row['id']]);
+        send_json(sc_out_share($row));
+
+    case 'invite.accept':
+        $u = writer();
+        if (too_many_attempts('invite', 30, 15)) fail('rate_limited', 429);
+        $hash = hash('sha256', (string)(body()['token'] ?? ''));
+        db()->beginTransaction();
+        $i = q('SELECT i.*, s.sid, s.user_id owner_id FROM ' . t('sc_invites') . ' i JOIN ' . t('sc_scores') . ' s ON s.id = i.score_id WHERE i.token_hash = ? AND i.expires_at > ? AND i.used_at IS NULL FOR UPDATE', [$hash, now_utc()])->fetch();
+        if (!$i) {
+            db()->rollBack();
+            record_attempt('invite');
+            fail('token_invalid', 410);
+        }
+        if ((int)$i['owner_id'] !== (int)$u['id']) {
+            $old = q('SELECT role FROM ' . t('sc_shares') . ' WHERE score_id = ? AND email = ?', [$i['score_id'], $u['email']])->fetchColumn();
+            if (!$old || sc_rank($i['role']) > sc_rank((string)$old))
+                q('INSERT INTO ' . t('sc_shares') . ' (score_id, user_id, email, role, created_at) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE role = VALUES(role), write_until = NULL, user_id = VALUES(user_id)', [$i['score_id'], $u['id'], $u['email'], $i['role'], now_utc()]);
+            q('UPDATE ' . t('sc_invites') . ' SET used_by = ?, used_at = ? WHERE id = ?', [$u['id'], now_utc(), $i['id']]);
+        }
+        db()->commit();
+        send_json(['ok' => true, 'score' => $i['sid']]);
 
     case 'shared.get':
         // anybody with the link: a shared score, to look at, play, download and copy (its owner and the masters also when
@@ -504,7 +637,7 @@ switch ($r) {
         // place in the home and its version
         $u = writer();
         $b = body();
-        $row = own_score($u, $b['id'] ?? '');
+        [$row] = require_score($u, $b['id'] ?? '', 'viewer');
         if (!empty($b['on'])) q('INSERT IGNORE INTO ' . t('sc_stars') . ' (user_id, score_id, created_at) VALUES (?,?,?)', [$u['id'], $row['id'], now_utc()]);
         else q('DELETE FROM ' . t('sc_stars') . ' WHERE user_id = ? AND score_id = ?', [$u['id'], $row['id']]);
         send_json(['ok' => true]);

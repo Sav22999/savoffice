@@ -567,7 +567,7 @@ async function sharedPage(main, id) {
   const state = () => put(stateBox, p.suspended ? h('sav-alert', { variant: 'danger', open: true }, t('sh_suspended'))
     : p.mine && !p.shared ? h('sav-alert', { variant: 'warning', open: true }, icon('lock', { slot: 'icon' }), t('shared_off')) : null);
   state();
-  const own = p.mine ? h('div.pown', btn(t('pub_mine_edit'), { size: 'sm', icon: 'pencil', onclick: () => toApp('#/s/' + p.id) }), btn(t('sh_manage'), { size: 'sm', icon: 'user-plus', onclick: sharing })) : null;
+  const own = !p.mine && p.role === 'editor' ? h('div.pown', btn(t('pub_mine_edit'), { size: 'sm', icon: 'pencil', onclick: () => toApp('#/s/' + p.id) })) : p.mine ? h('div.pown', btn(t('pub_mine_edit'), { size: 'sm', icon: 'pencil', onclick: () => toApp('#/s/' + p.id) }), btn(t('sh_manage'), { size: 'sm', icon: 'user-plus', onclick: sharing })) : null;
   const m0 = d.items.find((x) => x.t === 'm') || {};
   const row = (k, v) => (v ? h('div.irow', h('dt', t(k)), h('dd', v)) : null);
   const info = h('aside.pinfo',
