@@ -259,7 +259,7 @@ $graph = $legal !== ''
         .eyebrow { display: inline-flex; align-items: center; gap: .5rem; font-size: .85rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 1rem; }
         .eyebrow img { width: 22px; height: 22px; }
         h1 { font-size: clamp(2.5rem, 6vw, 4.4rem); line-height: 1; letter-spacing: -.05em; margin: 0 0 1.2rem; font-weight: 800; }
-        h1 em { font-style: normal; background: linear-gradient(90deg, var(--violet), var(--green) 55%, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        h1 em { font-style: normal; background: linear-gradient(90deg, var(--violet), var(--green) 55%, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .1em; margin-right: -.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; } /* the gradient is painted only inside the box: with the tight letter spacing the last letter stuck out of it and lost its right edge */
         h1 em::selection { color: #fff; -webkit-text-fill-color: #fff; background: var(--violet); }
         .lead { font-size: clamp(1.08rem, 1.6vw, 1.25rem); color: var(--muted); margin: 0 0 1.8rem; max-width: 34rem; }
         .ctas { display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: 1.6rem; }

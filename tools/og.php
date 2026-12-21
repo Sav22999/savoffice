@@ -99,7 +99,7 @@ if ($one !== ''):
     .brand span { font-size: 56px; letter-spacing: -.04em; line-height: 1; font-weight: 400; }
     .brand b { font-weight: 800; }
     h1 { position: absolute; left: 76px; top: 196px; width: 560px; font-size: 62px; line-height: 1.02; letter-spacing: -.05em; font-weight: 800; }
-    h1 em { font-style: normal; background: linear-gradient(90deg, #646af9, #199388 55%, #de365a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    h1 em { font-style: normal; background: linear-gradient(90deg, #646af9, #199388 55%, #de365a); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .1em; margin-right: -.1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; } /* the gradient is painted only inside the box: with the tight letter spacing the last letter stuck out of it and lost its right edge */
     .lede { position: absolute; left: 78px; top: 362px; width: 540px; font-size: 23px; line-height: 1.38; color: #5e5e68; font-weight: 500; }
     .pills { position: absolute; left: 76px; bottom: 62px; display: flex; flex-wrap: wrap; gap: 10px; width: 640px; }
     .pills li { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 99px; background: #fff; border: 1px solid #e4e2de; font-size: 17px; font-weight: 600; }
