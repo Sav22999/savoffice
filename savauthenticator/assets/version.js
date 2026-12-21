@@ -1,7 +1,13 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.15';
+export const VERSION = '1.0.16';
 
 export const CHANGES = [
+  {
+    v: '1.0.16', date: '2026-12-21', items: [
+      ['The warning on the code of SavOffice no longer says it is your second step when two-step verification is not on yet: it says what happens if you make it so', 'L’avviso sul codice di SavOffice non dice più che è la tua seconda conferma quando la verifica in due passaggi non è ancora attiva: dice cosa succede se la attivi con quel codice'],
+      ['In the trash, «In the trash since…» sits under the name of the code', 'Nel cestino, «Nel cestino dal…» sta sotto il nome del codice'],
+    ],
+  },
   {
     v: '1.0.15', date: '2026-12-21', items: [
       ['While SavAuthenticator opens you now see the shape of your codes in soft grey instead of an empty page', 'Mentre SavAuthenticator si apre ora vedi la forma dei tuoi codici in grigio chiaro al posto di una pagina vuota'],

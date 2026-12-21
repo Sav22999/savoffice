@@ -99,7 +99,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .codes.manual > .code[data-sav-dragging] { opacity: 1; background: var(--sav-color-surface, #fff); border-color: color-mix(in oklab, var(--sav-color-primary) 45%, var(--sav-color-border)); }
 .code { --sav-card-padding: .8rem .6rem .8rem .9rem; display: block; cursor: pointer; transition: border-color .15s, box-shadow .15s; min-width: 0; }
 .cin { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) auto auto; grid-template-areas: "av meta meta more" "av num ring more"; /* the name and the account take the room above the ring */ column-gap: .75rem; row-gap: .05rem; align-items: center; min-width: 0; }
-.cin > .cav { grid-area: av; align-self: start; margin-top: .15rem; } .cin > .cmeta { grid-area: meta; } .cin > .cnum { grid-area: num; } .cin > .cring, .cin > .chotp, .cin > .ctrash { grid-area: ring; } .cin > sav-dropdown { grid-area: more; }
+.cin > .cav { grid-area: av; align-self: start; margin-top: .15rem; } .cin > .cmeta { grid-area: meta; } .cin > .cnum { grid-area: num; } .cin > .cring, .cin > .chotp { grid-area: ring; } .cin > .ctrash { grid-row: 2; grid-column: 2 / 4; } /* in the trash: under the name, where the code was */ .cin > sav-dropdown { grid-area: more; }
 .code.bad { cursor: default; } .code.bad .cin { grid-template-columns: 2.6rem minmax(0, 1fr) auto; grid-template-areas: "av meta more"; }
 .cav { width: 2.6rem; height: 2.6rem; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: 1.1rem; color: #fff; background: oklch(52% 0.12 var(--h, 190)); flex: none; }
 .code.bad .cav { background: var(--sav-color-surface-2); color: var(--sav-color-text-muted); }
@@ -112,7 +112,7 @@ sav-empty-state .prow { margin-top: .6rem; }
 .code.hid .cval { letter-spacing: .12em; color: var(--sav-color-text-muted); }
 .cnext { color: var(--sav-color-text-muted); font-variant-numeric: tabular-nums; font-size: .78rem; white-space: nowrap; }
 .cring { --size: 2.3rem; --track-width: 11px; --sav-motion: 0; } .csec { font-size: .7rem; font-weight: 600; color: var(--sav-color-text-muted); }
-.ctrash { color: var(--sav-color-text-muted); font-size: .78rem; text-align: right; white-space: nowrap; }
+.ctrash { color: var(--sav-color-text-muted); font-size: .78rem; }
 .code[data-uid]:has(.ctrash) { cursor: default; }
 .code:hover { border-color: color-mix(in oklab, var(--sav-color-primary) 35%, var(--sav-color-border)); }
 /* the card has the corners of its inside, so the rings of «copied» and of dragging follow them */

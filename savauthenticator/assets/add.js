@@ -45,15 +45,15 @@ function parse(text) {
 function loopNote() {
   const text = h('div.small'), note = h('sav-alert.loopn', { variant: 'warning', appearance: 'soft', hidden: true }, icon('triangle-alert', { slot: 'icon' }), h('b', t('loop')), text);
   const u = S.user;
-  let last = [], keys = 0;
+  let last = [], keys = 0, totp = true; // until auth.2fa answers, as if the codes were already the second step
   note.look = (codes) => {
     last = codes;
     const kinds = codes.map(opensSavOffice);
-    const why = u?.savLinked ? (kinds.includes('account') ? (u.hasPassword ? 'loop_pw' : 'loop_t') : '') : u?.hasPassword && !keys && kinds.includes('office') ? 'loop_own' : '';
+    const why = u?.savLinked ? (kinds.includes('account') ? (u.hasPassword ? 'loop_pw' : 'loop_t') : '') : u?.hasPassword && !keys && kinds.includes('office') ? (totp ? 'loop_own' : 'loop_soon') : '';
     note.hidden = !why;
     if (why) text.textContent = t(why);
   };
-  if (u?.hasPassword && !u.savLinked) api('auth.2fa').then((d) => { keys = (d.keys || []).length; note.look(last); }, () => { /* not known: the warning stays */ });
+  if (u?.hasPassword && !u.savLinked) api('auth.2fa').then((d) => { keys = (d.keys || []).length; totp = d.totp !== false; note.look(last); }, () => { /* not known: the warning stays */ });
   return note;
 }
 
