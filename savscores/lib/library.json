@@ -79,6 +79,26 @@
   {
    "key": "schubert-quartet-death-maiden",
    "hash": "e6a54c8e7d6e577b"
+  },
+  {
+   "key": "beethoven-fur-elise",
+   "hash": "d5579abf74c5a0aa"
+  },
+  {
+   "key": "satie-gymnopedie-1",
+   "hash": "182bedb3d4094199"
+  },
+  {
+   "key": "grieg-mountain-king",
+   "hash": "bc5bf6e5f033b992"
+  },
+  {
+   "key": "mozart-kleine-nachtmusik",
+   "hash": "a097f029cc0e37e6"
+  },
+  {
+   "key": "beethoven-fifth-1",
+   "hash": "c5ca91117d27e7d5"
   }
  ]
 }

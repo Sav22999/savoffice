@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.2';
+export const VERSION = '1.6.0';
 
 export const CHANGES = [
+  {
+    v: '1.6.0', date: '2026-12-21', items: [
+      ['Five more whole works in the library, each explained: Beethoven’s Für Elise, Satie’s first Gymnopédie, Grieg’s In the Hall of the Mountain King, Mozart’s Eine kleine Nachtmusik (all four movements) and the first movement of Beethoven’s Fifth Symphony for piano, from public-domain editions and checked page by page', 'Cinque opere complete in più nella libreria, ciascuna spiegata: Per Elisa di Beethoven, la prima Gymnopédie di Satie, Nell’antro del re della montagna di Grieg, Eine kleine Nachtmusik di Mozart (tutti e quattro i movimenti) e il primo movimento della Quinta sinfonia di Beethoven per pianoforte, da edizioni di pubblico dominio e controllate pagina per pagina'],
+      ['MusicXML: a measure marked shorter than its time (a first ending, a pickup in the middle of the piece) stays short instead of being filled with rests', 'MusicXML: una battuta segnata più corta del suo tempo (una prima volta, un’anacrusi a metà brano) resta corta invece di essere riempita di pause'],
+    ],
+  },
   {
     v: '1.5.2', date: '2026-12-21', items: [
       ['Ties are drawn between their two notes again: since 1.5.1 some of them started from the beginning of the line', 'Le legature di valore tornano a unire le loro due note: dalla 1.5.1 alcune partivano dall’inizio del rigo'],

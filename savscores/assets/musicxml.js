@@ -459,7 +459,8 @@ function readPart(pe, lines) {
     void pendingRepeat;
     // the voices of each staff, in order, with rests where they had holes
     const full = measureTicks(curTs);
-    if (mi === 0 && maxPos > 0 && maxPos < full - 1 && (me.getAttribute('implicit') === 'yes' || maxPos < full)) attrs.pu = maxPos;
+    // a measure shorter than its time: the upbeat at the start; later, one marked implicit (the first ending, a pickup)
+    if (maxPos > 0 && maxPos < full - 1 && (mi === 0 ? me.getAttribute('implicit') === 'yes' || maxPos < full : me.getAttribute('implicit') === 'yes')) attrs.pu = maxPos;
     const len = attrs.pu || full;
     const stavesOut = [];
     for (let st = 0; st < staves; st++) {

@@ -51,7 +51,8 @@ pictures, `api/?r=pub.thumb`).
   collections, what it likes).
 - **The SavScores library** — whole works in the public domain for the Catalogue (CC0): short ones written out by hand
   in `tools/library.mjs` (in a few letters), longer ones read from public-domain MusicXML editions with the app's own
-  import and kept in `tools/library-src/<key>.json`, their explanations and parts named in `tools/library.mjs`. It checks
+  import (or, for LilyPond sources, turned into MusicXML first by `tools/lilypond.mjs`: `node tools/lilypond.mjs piece.ly > piece.musicxml`)
+  and kept in `tools/library-src/<key>.json`, their explanations and parts named in `tools/library.mjs`. It checks
   that every voice of every measure is full and writes each piece to `lib/library/<key>.json`, their keys and hashes to
   `lib/library.json`, and a `.savsco` of each piece in `library/` (to open in SavScores or share as they are); a master
   publishes them from SavOffice Admin › SavScores › Catalogue (`master.library`,
