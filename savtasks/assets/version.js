@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.0';
+export const VERSION = '1.5.1';
 
 export const CHANGES = [
+  {
+    v: '1.5.1', date: '2026-12-21', items: [
+      ['Terms and privacy: the account is the SavOffice account, the same in every app; the common terms and privacy notice of SavOffice always apply too, and the account’s data is described there', 'Termini e privacy: l’account è quello di SavOffice, lo stesso in tutte le app; valgono sempre anche i termini e l’informativa privacy comuni di SavOffice, che descrivono i dati dell’account'],
+    ],
+  },
   {
     v: '1.5.0', date: '2026-12-21', items: [
       ['Share a list: with people by email, each as a viewer or an editor, writing until a time or with access on a schedule; to anyone with the link (viewer or editor); or with single-use links. The inbox and the habits stay yours', 'Condividi una lista: con persone via email, ognuna come lettore o editor, con scrittura fino a un orario o accesso a orari; con chiunque abbia il link (lettore o editor); o con link monouso. In arrivo e le abitudini restano tue'],
