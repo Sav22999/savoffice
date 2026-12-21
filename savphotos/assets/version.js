@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.22';
+export const VERSION = '1.3.23';
 export const CHANGES = [
+  {
+    v: '1.3.23', date: '2026-12-21', items: [
+      ['A photo or video edited and saved over the original no longer writes over a newer version: if somebody saved the file meanwhile, you choose to keep both, replace (what it had stays as a version) or discard yours', 'Una foto o un video modificati e salvati sopra l’originale non scrivono più sopra una versione più recente: se qualcuno ha salvato il file nel frattempo, scegli se mantenere entrambi, sostituire (il contenuto di prima resta come versione) o scartare le tue modifiche'],
+    ],
+  },
   {
     v: '1.3.22', date: '2026-12-20', items: [
       ['The time left of the uploads is rounded as in the menu bar of SavOffice for Mac: to 5 s, to 10 s, then to the minute, so it no longer jumps second by second', 'Il tempo rimasto dei caricamenti è arrotondato come nella barra dei menu di SavOffice per Mac: a 5 s, a 10 s, poi al minuto, così non salta più di secondo in secondo'],

@@ -37,7 +37,7 @@ async function keep(x, r, saved) {
   let id;
   if (r.replace) {
     // over the original: its name, folder, albums and star stay
-    const u = await upload(file, null, { ...sent, replace: x.id, version: r.version });
+    const u = await upload(file, null, { ...sent, replace: x.id, version: r.version, base: r.base }); // refused when changed meanwhile: the editor asks
     id = u.item?.id || x.id;
     await added(id);
   } else {
