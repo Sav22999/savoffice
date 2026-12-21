@@ -76,6 +76,29 @@ function calendar_of(array $u, $cid): ?array
     return $c ?: null;
 }
 
+/**
+ * Who is changing things in this request (the account of the API, of a device): the events keep who made them and who
+ * changed them last, and «Add only» lets a person change the events they made themselves.
+ */
+function cal_actor(?int $set = null): ?int
+{
+    static $id = null;
+    if ($set !== null) $id = $set;
+    return $id;
+}
+
+/** The name of an account (or its address), remembered for the request. */
+function user_name_of(?int $id): ?string
+{
+    static $memo = [];
+    if (!$id) return null;
+    if (!array_key_exists($id, $memo)) {
+        $r = q('SELECT name, email FROM ' . t('users') . ' WHERE id = ?', [$id])->fetch();
+        $memo[$id] = $r ? ($r['name'] !== '' ? $r['name'] : $r['email']) : null;
+    }
+    return $memo[$id];
+}
+
 function feed_url(string $token): string
 {
     return app_url() . 'feed/' . $token . '.ics';
@@ -85,22 +108,27 @@ function out_calendar(array $c): array
 {
     $n = (int)q('SELECT COUNT(*) FROM ' . t('cal_events') . ' WHERE calendar_id = ?', [$c['id']])->fetchColumn();
     if (isset($c['share_role'])) {
-        // a calendar somebody shared with this account: their name, its colour and visibility as this person chose them
+        // a calendar somebody shared with this account: their name, its colour and visibility as this person chose them.
+        // role: view, add (new events, and changes to the ones this person made) or edit; until: the end of the writing
         return [
             'id' => $c['cid'], 'kind' => 'shared', 'role' => $c['share_role'], 'owner' => $c['owner_name'] ?: $c['owner_email'], 'ownerEmail' => $c['owner_email'],
             'name' => $c['name'], 'color' => $c['share_color'] ?: $c['color'], 'descr' => $c['descr'], 'tz' => $c['tz'],
             'visible' => (bool)$c['share_visible'], 'events' => $n, 'url' => null, 'refreshed' => null, 'error' => null, 'feed' => null,
-            'readOnly' => $c['share_role'] !== 'edit',
+            'readOnly' => $c['share_role'] === 'view', 'until' => iso($c['share_until'] ?? null), 'version' => (int)($c['version'] ?? 1),
         ];
     }
+    $local = $c['kind'] === 'local';
     return [
         'id' => $c['cid'], 'kind' => $c['kind'], 'name' => $c['name'], 'color' => $c['color'], 'descr' => $c['descr'], 'tz' => $c['tz'],
         'visible' => (bool)$c['visible'], 'events' => $n,
         'url' => $c['kind'] === 'sub' ? $c['url'] : null,
         'refreshed' => iso($c['refreshed_at']), 'error' => $c['fetch_error'] ?: null,
         'feed' => $c['feed_token'] ? feed_url($c['feed_token']) : null,
-        'readOnly' => $c['kind'] === 'sub',
-        'shares' => $c['kind'] === 'local' ? (int)q('SELECT COUNT(*) FROM ' . t('cal_shares') . ' WHERE calendar_id = ?', [$c['id']])->fetchColumn() : 0,
+        'readOnly' => $c['kind'] === 'sub', 'version' => (int)($c['version'] ?? 1),
+        'shares' => $local ? (int)q('SELECT COUNT(*) FROM ' . t('cal_shares') . ' WHERE calendar_id = ?', [$c['id']])->fetchColumn() : 0,
+        // the link of the calendar (anyone with it, with its permission) and, when the administrators suspended it, why
+        'link' => $local && ($c['link_role'] ?? 'none') !== 'none' && !empty($c['link_token']) ? $c['link_role'] : null,
+        'suspended' => $local ? cal_suspension('calendar', (int)$c['id']) : null,
     ];
 }
 
@@ -109,7 +137,9 @@ function out_calendar(array $c): array
 /** An event as the app sees it ($guests: the people invited to it, when it has any). */
 function out_event(array $e, array $c, ?array $guests = null): array
 {
-    $view = $c['kind'] === 'sub' || (isset($c['share_role']) && $c['share_role'] !== 'edit');
+    // «Add only»: the events this person made can still be changed by them, the others not
+    $view = $c['kind'] === 'sub' || (isset($c['share_role']) && ($c['share_role'] === 'view' || ($c['share_role'] === 'add' && (int)($e['created_by'] ?? 0) !== (int)($c['viewer_id'] ?? -1))));
+    $by = isset($e['updated_by']) ? (int)$e['updated_by'] : 0;
     return [
         'id' => $e['eid'], 'cal' => $c['cid'], 'uid' => $e['uid'], 'title' => $e['title'], 'descr' => (string)$e['descr'], 'place' => $e['place'], 'url' => $e['url'],
         'allDay' => (bool)$e['all_day'],
@@ -118,9 +148,11 @@ function out_event(array $e, array $c, ?array $guests = null): array
         'tz' => $e['tz'], 'rrule' => $e['rrule'], 'exdates' => json_decode((string)($e['exdates'] ?? '[]'), true) ?: [],
         'recurId' => $e['recur_id'] ? ($e['all_day'] ? substr($e['recur_id'], 0, 10) : iso($e['recur_id'])) : null,
         'status' => $e['status'], 'busy' => (bool)$e['busy'], 'color' => $e['color'] ?: null,
-        'readOnly' => $view, 'why' => $view ? ($c['kind'] === 'sub' ? 'sub' : 'shared') : null,
+        'readOnly' => $view, 'why' => $view ? ($c['kind'] === 'sub' ? 'sub' : (($c['share_role'] ?? '') === 'add' ? 'add' : 'shared')) : null,
         'updated' => iso($e['updated_at']),
-    ] + ($guests ? ['guests' => $guests] : []);
+        // the version the change of a person starts from (a change of an older one is refused), and who changed it last
+        'version' => (int)($e['version'] ?? 1), 'by' => $by && $by !== (int)($c['viewer_id'] ?? $c['user_id']) ? user_name_of($by) : null,
+    ] + ($guests ? ['guests' => $guests] : []) + (!empty($e['suspended']) ? ['suspended' => $e['suspended']] : []);
 }
 
 /**
@@ -139,7 +171,50 @@ function events_between(array $cals, string $from, string $to): array
             OR (recur_id IS NOT NULL AND recur_id < ? AND recur_id >= ?)
         ) ORDER BY starts_at LIMIT 8000", [$to, $from, $from, $to, $to, $from, $to, gmdate('Y-m-d H:i:s', strtotime($from . ' UTC') - 86400 * 2)])->fetchAll();
     $guests = guests_by_event(array_keys($byId));
-    return array_map(fn($e) => out_event($e, $byId[(int)$e['calendar_id']], $guests[$e['calendar_id'] . ' ' . $e['uid']] ?? null), $rows);
+    // an event the administrators suspended: only its owner sees it (with why); for the others it is not there
+    $hidden = cal_hidden_events(array_keys($byId));
+    $out = [];
+    foreach ($rows as $e) {
+        $c = $byId[(int)$e['calendar_id']];
+        $s = $hidden[$e['calendar_id'] . ' ' . $e['uid']] ?? null;
+        if ($s && isset($c['share_role'])) continue;
+        if ($s) $e['suspended'] = $s;
+        $out[] = out_event($e, $c, $guests[$e['calendar_id'] . ' ' . $e['uid']] ?? null);
+    }
+    return $out;
+}
+
+// ------------------------------------------------------------------ reports and suspension (../../identity/moderation.php)
+
+/** The suspension of a calendar or an event (['note', 'at']) or null; null too before the moderation tables exist. */
+function cal_suspension(string $kind, int $id): ?array
+{
+    if (!function_exists('mod_suspension')) return null;
+    return mod_suspension($kind, $id);
+}
+
+/**
+ * The suspended events of some calendars: [calendar_id . ' ' . uid => ['note', 'at']]. An event is suspended by the id of
+ * one of its rows (the one reported): the whole series goes with it.
+ */
+function cal_hidden_events(array $calIds): array
+{
+    if (!$calIds || !function_exists('mod_t')) return [];
+    try {
+        $rows = q('SELECT e.calendar_id, e.uid, s.note, s.created_at FROM ' . mod_t('suspended') . ' s JOIN ' . t('cal_events') . " e ON e.id = s.content_id
+            WHERE s.kind = 'event' AND e.calendar_id IN (" . implode(',', array_map('intval', $calIds)) . ')')->fetchAll();
+    } catch (PDOException $e) {
+        return [];
+    }
+    $out = [];
+    foreach ($rows as $r) $out[$r['calendar_id'] . ' ' . $r['uid']] = ['note' => (string)$r['note'], 'at' => iso($r['created_at'])];
+    return $out;
+}
+
+/** Whether a series is suspended (by any of its rows). */
+function cal_event_suspended(int $calId, string $uid): bool
+{
+    return isset(cal_hidden_events([$calId])[$calId . ' ' . $uid]);
 }
 
 /** A row of cal_events from what the app sends (null when the times are not valid). */
@@ -184,17 +259,18 @@ function clean_event(array $b, string $defTz): ?array
 function insert_event(int $calId, array $e, string $uid, ?string $recurId = null): string
 {
     $eid = new_code('cal_events', 'eid');
-    q('INSERT INTO ' . t('cal_events') . ' (eid, calendar_id, uid, recur_id, title, descr, place, url, all_day, starts_at, ends_at, tz, rrule, rrule_until, exdates, status, busy, color, created_at, updated_at)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [$eid, $calId, $uid, $recurId, $e['title'], $e['descr'], $e['place'], $e['url'], $e['all_day'], $e['starts_at'], $e['ends_at'], $e['tz'],
-        $e['rrule'], $e['rrule'] ? ($e['rrule_until'] ?? rrule_until($e['rrule'], $e['tz'])) : null, json_out($e['exdates'] ?? []), $e['status'], $e['busy'], $e['color'] ?? '', now_utc(), now_utc()]);
+    q('INSERT INTO ' . t('cal_events') . ' (eid, calendar_id, uid, recur_id, title, descr, place, url, all_day, starts_at, ends_at, tz, rrule, rrule_until, exdates, status, busy, color, created_by, updated_by, created_at, updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [$eid, $calId, $uid, $recurId, $e['title'], $e['descr'], $e['place'], $e['url'], $e['all_day'], $e['starts_at'], $e['ends_at'], $e['tz'],
+        $e['rrule'], $e['rrule'] ? ($e['rrule_until'] ?? rrule_until($e['rrule'], $e['tz'])) : null, json_out($e['exdates'] ?? []), $e['status'], $e['busy'], $e['color'] ?? '', cal_actor(), cal_actor(), now_utc(), now_utc()]);
     return $eid;
 }
 
 function update_event(int $id, array $e): void
 {
-    q('UPDATE ' . t('cal_events') . ' SET title = ?, descr = ?, place = ?, url = ?, all_day = ?, starts_at = ?, ends_at = ?, tz = ?, rrule = ?, rrule_until = ?, exdates = ?, status = ?, busy = ?, color = ?, updated_at = ? WHERE id = ?',
+    // version + 1: whoever started from the old one is told, instead of writing over this change
+    q('UPDATE ' . t('cal_events') . ' SET title = ?, descr = ?, place = ?, url = ?, all_day = ?, starts_at = ?, ends_at = ?, tz = ?, rrule = ?, rrule_until = ?, exdates = ?, status = ?, busy = ?, color = ?, updated_at = ?, version = version + 1, updated_by = COALESCE(?, updated_by) WHERE id = ?',
         [$e['title'], $e['descr'], $e['place'], $e['url'], $e['all_day'], $e['starts_at'], $e['ends_at'], $e['tz'], $e['rrule'], $e['rrule'] ? ($e['rrule_until'] ?? rrule_until($e['rrule'], $e['tz'])) : null,
-            json_out($e['exdates'] ?? []), $e['status'], $e['busy'], $e['color'] ?? '', now_utc(), $id]);
+            json_out($e['exdates'] ?? []), $e['status'], $e['busy'], $e['color'] ?? '', now_utc(), cal_actor(), $id]);
 }
 
 function new_uid(): string
@@ -495,32 +571,21 @@ function class_items(array $u, string $from, string $to, array $prefs): array
 
 // ------------------------------------------------------------------ SavInvites
 
-/** Whether the account has invitations of SavInvites (its own, answered with the account, or of which it is a co-host): the layer is shown only then. */
+/** Whether the account has invitations of SavInvites (its own, or answered with the account): the layer is shown only then. */
 function in_invites(int $uid): bool
 {
     try {
         return (bool)q('SELECT 1 FROM ' . t('inv_events') . " WHERE user_id = ? AND status <> 'draft' AND deleted_at IS NULL LIMIT 1", [$uid])->fetchColumn()
-            || (bool)q('SELECT 1 FROM ' . t('inv_guests') . ' g JOIN ' . t('inv_events') . " e ON e.id = g.event_id WHERE g.user_id = ? AND g.answer IN ('yes','maybe','wait') AND e.deleted_at IS NULL LIMIT 1", [$uid])->fetchColumn()
-            || (invite_cohosts() && (bool)q('SELECT 1 FROM ' . t('inv_shares') . ' s JOIN ' . t('inv_events') . " e ON e.id = s.event_id WHERE s.user_id = ? AND e.status <> 'draft' AND e.deleted_at IS NULL LIMIT 1", [$uid])->fetchColumn());
+            || (bool)q('SELECT 1 FROM ' . t('inv_guests') . ' g JOIN ' . t('inv_events') . " e ON e.id = g.event_id WHERE g.user_id = ? AND g.answer IN ('yes','maybe','wait') AND e.deleted_at IS NULL LIMIT 1", [$uid])->fetchColumn();
     } catch (PDOException $e) {
         return false;
     }
 }
 
-/** Whether SavInvites has its co-hosts (its schema 4: the table inv_shares). */
-function invite_cohosts(): bool
-{
-    static $has = null;
-    if ($has === null) {
-        try { q('SELECT 1 FROM ' . t('inv_shares') . ' LIMIT 0'); $has = true; } catch (PDOException $e) { $has = false; }
-    }
-    return $has;
-}
-
 /**
  * The events of SavInvites in [from, to) (the same database: its tables sch_inv_*): the ones the account sends (not the
- * drafts nor those in its trash, and only those it keeps in SavCalendar), the ones of which it is a co-host (not drafts;
- * not while suspended), and the ones it answered yes, maybe or from the waiting list while signed in. From the start to the end (three hours when it has none), in the colour of the invitation. Read-only here,
+ * drafts nor those in its trash, and only those it keeps in SavCalendar), and the ones it answered yes, maybe or from the waiting list while
+ * signed in. From the start to the end (three hours when it has none), in the colour of the invitation. Read-only here,
  * never in the feed. [] when SavInvites never ran on this database.
  */
 function invite_items(array $u, string $from, string $to, array $prefs): array
@@ -528,30 +593,19 @@ function invite_items(array $u, string $from, string $to, array $prefs): array
     if (($prefs['invites'] ?? true) === false) return [];
     $app = rtrim(dirname(rtrim(app_url(), '/')), '/') . '/savinvites/';
     try {
-        // a co-host (SavInvites schema 4) sees it as a host, while the access lasts and it is not suspended
-        $co = invite_cohosts();
-        $coSel = $co ? ', (SELECT 1 FROM ' . t('inv_shares') . ' s WHERE s.event_id = e.id AND s.user_id = ? AND (s.ends_at IS NULL OR s.ends_at > UTC_TIMESTAMP())) AS cohost' : ', NULL AS cohost';
-        $rows = q('SELECT * FROM (SELECT e.eid, e.title, e.descr, e.place, e.address, e.starts_at, e.ends_at, e.theme, e.status, e.yes_n, e.heads, e.user_id, e.in_calendar, g.answer' . $coSel . ' FROM ' . t('inv_events') . ' e
+        $rows = q('SELECT e.eid, e.title, e.descr, e.place, e.address, e.starts_at, e.ends_at, e.theme, e.status, e.yes_n, e.heads, e.user_id, g.answer FROM ' . t('inv_events') . ' e
             LEFT JOIN ' . t('inv_guests') . " g ON g.event_id = e.id AND g.user_id = ? AND e.user_id <> ?
-            WHERE e.status <> 'draft' AND e.deleted_at IS NULL AND e.starts_at IS NOT NULL AND e.starts_at < ? AND COALESCE(e.ends_at, e.starts_at + INTERVAL 3 HOUR) > ?) x
-            WHERE (x.user_id = ? AND x.in_calendar = 1) OR x.answer IN ('yes','maybe','wait') OR x.cohost = 1
-            ORDER BY x.starts_at LIMIT 500", array_merge($co ? [$u['id']] : [], [$u['id'], $u['id'], $to, $from, $u['id']]))->fetchAll();
+            WHERE e.status <> 'draft' AND e.deleted_at IS NULL AND e.starts_at IS NOT NULL AND e.starts_at < ? AND COALESCE(e.ends_at, e.starts_at + INTERVAL 3 HOUR) > ?
+              AND ((e.user_id = ? AND e.in_calendar = 1) OR g.answer IN ('yes','maybe','wait'))
+            ORDER BY e.starts_at LIMIT 500", [$u['id'], $u['id'], $to, $from, $u['id']])->fetchAll();
     } catch (PDOException $e) {
         return [];
-    }
-    // a suspended invitation is the owner's only (the table of suspensions is made when first needed)
-    if (array_filter(array_column($rows, 'cohost'))) {
-        try {
-            $sus = array_flip(array_map('strval', q('SELECT e.eid FROM ' . t('inv_suspended') . ' x JOIN ' . t('inv_events') . " e ON e.id = x.content_id WHERE x.kind = 'event'")->fetchAll(PDO::FETCH_COLUMN)));
-            $rows = array_values(array_filter($rows, fn($r) => empty($r['cohost']) || (int)$r['user_id'] === (int)$u['id'] || $r['answer'] !== null || !isset($sus[$r['eid']])));
-        } catch (PDOException $e) {
-        }
     }
     $out = [];
     foreach ($rows as $r) {
         $th = json_decode((string)$r['theme'], true) ?: [];
         $color = preg_match('/^#[0-9a-f]{6}$/i', (string)($th['color'] ?? '')) ? $th['color'] : '#b4566a';
-        $host = (int)$r['user_id'] === (int)$u['id'] || !empty($r['cohost']);
+        $host = (int)$r['user_id'] === (int)$u['id'];
         $end = $r['ends_at'] ?: gmdate('Y-m-d H:i:s', strtotime($r['starts_at'] . ' UTC') + 3 * 3600);
         $out[] = [
             'id' => 'invite-' . $r['eid'], 'source' => 'invites', 'eid' => $r['eid'], 'title' => ($r['status'] === 'cancelled' ? '✕ ' : '') . ($r['title'] !== '' ? $r['title'] : '…'),
@@ -705,14 +759,20 @@ function schedule_rows(array $u): array
     return $rows;
 }
 
-/** Rows of cal_events ready for ics_write(). */
-function feed_rows(array $calIds): array
+/** Rows of cal_events ready for ics_write(). $owner: the owner reads them, the suspended events included. */
+function feed_rows(array $calIds, bool $owner = false): array
 {
     if (!$calIds) return [];
     // the cancelled occurrences go too (STATUS:CANCELLED): they take that occurrence away in the other calendar
     $rows = q('SELECT * FROM ' . t('cal_events') . ' WHERE calendar_id IN (' . implode(',', array_map('intval', $calIds)) . ') ORDER BY recur_id IS NOT NULL, starts_at LIMIT 20000')->fetchAll();
-    foreach ($rows as &$r) $r['exdates'] = json_decode((string)($r['exdates'] ?? '[]'), true) ?: [];
-    return $rows;
+    $hidden = $owner ? [] : cal_hidden_events($calIds);
+    $out = [];
+    foreach ($rows as $r) {
+        if (isset($hidden[$r['calendar_id'] . ' ' . $r['uid']])) continue;
+        $r['exdates'] = json_decode((string)($r['exdates'] ?? '[]'), true) ?: [];
+        $out[] = $r;
+    }
+    return $out;
 }
 
 // ------------------------------------------------------------------ devices that sync (CalDAV, dav/index.php)
@@ -734,3 +794,7 @@ function app_passwords_of(int $uid): array
 }
 
 require_once __DIR__ . '/people.php';
+// reports of calendars and events, and what the administrators suspend: the shared moderation of SavOffice, in tables of
+// its own (sch_cal_reports, sch_cal_suspended, created when first needed)
+require_once dirname(__DIR__, 2) . '/identity/moderation.php';
+mod_setup('savcalendar', 'cal_');

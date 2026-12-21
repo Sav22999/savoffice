@@ -75,10 +75,26 @@ async function route() {
     if (a === 'reset') return reset(root, b);
     if (a === 'changelog') { const { changelogScreen } = await import('./changelog.js'); return changelogScreen(root, 'SavCalendar'); }
     if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
+    // the link of a calendar: a page anyone with it can read, with or without an account (assets/link.js)
+    if (a === 'l' && /^[a-f0-9]{32}$/.test(b)) { const { linkScreen } = await import('./link.js'); const x = await linkScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
     if (!S.calendars.length) await start();
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
+    if (a === 'join' && /^[a-f0-9]{40}$/.test(b)) {
+      // a single-use link: the calendar is added to this account (the calendar shows behind)
+      history.replaceState(null, '', '#/');
+      const { joinLink } = await import('./link.js');
+      await joinLink(b);
+      return route();
+    }
+    if (a === 'review' && /^(calendar|event)$/.test(b) && /^\d+$/.test(c)) {
+      // a master looks at what was reported (SavOffice Admin → SavCalendar → Reports): written in the log
+      const { reviewScreen } = await import('./link.js');
+      const x = await reviewScreen(root, b, c);
+      if (n === turn) leave = x; else x?.();
+      return;
+    }
     if (a === 'share' && /^[a-f0-9]{32}$/.test(b)) {
       // the link of an email: a calendar shared with this account, to accept (the calendar shows behind)
       history.replaceState(null, '', '#/');
@@ -89,7 +105,6 @@ async function route() {
     const { calendarScreen } = await import('./calendar.js');
     const x = await calendarScreen(root, a, b);
     if (n === turn) leave = x; else x?.();
-    void c;
   } catch (e) {
     if (n !== turn) return;
     if (!e.code) console.error(e);

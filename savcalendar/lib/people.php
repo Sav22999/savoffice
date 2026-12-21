@@ -20,6 +20,8 @@ const MAX_GUESTS = 100;          // guests of one event
 const MAX_SHARES = 50;           // people one calendar is shared with
 const MAX_INVITES_DAY = 300;     // new guests and shares of one account in 24 hours (each one is an email)
 const ANSWERS = ['needs-action', 'accepted', 'tentative', 'declined'];
+const CAL_ROLES = ['view', 'add', 'edit']; // the permissions of a calendar, from the weakest: read only, add only, write
+const MAX_LINKS = 50;            // single-use links of one calendar (the used and expired ones stay listed 30 days)
 
 const PEOPLE_TEXT = [
     'en' => [
@@ -36,6 +38,7 @@ const PEOPLE_TEXT = [
         'sh_subject' => '{name} shared the calendar “{cal}” with you', 'sh_title' => 'A calendar for you',
         'sh_view' => '{name} shared their calendar “{cal}” with you: you can see its events.',
         'sh_edit' => '{name} shared their calendar “{cal}” with you: you can see its events and change them.',
+        'sh_add' => '{name} shared their calendar “{cal}” with you: you can see its events and add new ones.',
         'sh_button' => 'Add it to SavCalendar', 'sh_account' => 'With a free account of SavCalendar (or of SavOffice) the calendar appears next to yours, and stays up to date.',
         'sh_feed' => 'Prefer another calendar (Google, Outlook, Apple…)? Subscribe to this private link, read-only: {url}',
         'sh_foot' => 'You received this email because {email} shared a calendar with you with SavCalendar. Replying to it writes to them.',
@@ -60,6 +63,7 @@ const PEOPLE_TEXT = [
         'sh_subject' => '{name} ha condiviso con te il calendario «{cal}»', 'sh_title' => 'Un calendario per te',
         'sh_view' => '{name} ha condiviso con te il calendario «{cal}»: puoi vederne gli eventi.',
         'sh_edit' => '{name} ha condiviso con te il calendario «{cal}»: puoi vederne gli eventi e cambiarli.',
+        'sh_add' => '{name} ha condiviso con te il calendario «{cal}»: puoi vederne gli eventi e aggiungerne di nuovi.',
         'sh_button' => 'Aggiungilo a SavCalendar', 'sh_account' => 'Con un account gratuito di SavCalendar (o di SavOffice) il calendario compare accanto ai tuoi, sempre aggiornato.',
         'sh_feed' => 'Preferisci un altro calendario (Google, Outlook, Apple…)? Iscriviti a questo link privato, in sola lettura: {url}',
         'sh_foot' => 'Hai ricevuto questa email perché {email} ha condiviso con te un calendario con SavCalendar. Se rispondi, scrivi a questa persona.',
@@ -293,6 +297,8 @@ function invite_ics(array $owner, array $rows, array $guests, string $method): s
 /** One email to one guest: 'new', 'update' or 'cancel'. */
 function invite_mail(array $cal, array $owner, array $rows, array $guests, string $kind, array $g): void
 {
+    // what the administrators suspended reaches nobody by email (the owner keeps it, and reads why)
+    if (cal_suspension('calendar', (int)$cal['id']) || ($rows && cal_event_suspended((int)$cal['id'], (string)$rows[0]['uid']))) return;
     $lang = $owner['ui_lang'] === 'it' ? 'it' : 'en';
     $T = people_t($lang);
     $e = $rows[0];
@@ -341,9 +347,14 @@ function answer_mail(array $cal, array $g, string $title, string $answer, string
 /** The calendars shared with an account and accepted: rows of cal_calendars with the share (role, visible, color, owner). */
 function shared_with(int $uid): array
 {
-    return q('SELECT c.*, s.id share_id, s.role share_role, s.visible share_visible, s.color share_color, u.name owner_name, u.email owner_email
+    // writing for a time: once write_until is past, who could add or change events only reads (share_role 'view')
+    $rows = q('SELECT c.*, s.id share_id, IF(s.write_until IS NOT NULL AND s.write_until <= UTC_TIMESTAMP(), \'view\', s.role) share_role, s.role share_given, s.write_until share_until,
+            s.visible share_visible, s.color share_color, s.user_id viewer_id, u.name owner_name, u.email owner_email
         FROM ' . t('cal_shares') . ' s JOIN ' . t('cal_calendars') . ' c ON c.id = s.calendar_id JOIN ' . t('users') . " u ON u.id = c.user_id
         WHERE s.user_id = ? AND s.accepted_at IS NOT NULL AND c.kind = 'local' AND u.status = 'active' ORDER BY c.name, c.id", [$uid])->fetchAll();
+    // a calendar the administrators suspended: only its owner (and the masters) see it
+    $off = $rows ? mod_suspended_ids('calendar', array_column($rows, 'id')) : [];
+    return $off ? array_values(array_filter($rows, fn($c) => !in_array((int)$c['id'], $off, true))) : $rows;
 }
 
 /** Every calendar an account sees: its own ones, then the ones shared with it. */
@@ -370,11 +381,13 @@ function calendar_access(array $u, $cid): ?array
 function shares_of(int $calId): array
 {
     // ends: the end of the share; after them, who waits for the start of theirs (plan)
-    $out = array_map(fn($s) => ['id' => (int)$s['id'], 'email' => $s['email'], 'name' => $s['uname'] ?? null, 'role' => $s['role'], 'accepted' => iso($s['accepted_at']), 'invited' => iso($s['invited_at']), 'ends' => iso($s['ends_at'])],
+    // until: the end of the writing (ended: past, the person now only reads)
+    $out = array_map(fn($s) => ['id' => (int)$s['id'], 'email' => $s['email'], 'name' => $s['uname'] ?? null, 'role' => $s['role'], 'accepted' => iso($s['accepted_at']), 'invited' => iso($s['invited_at']), 'ends' => iso($s['ends_at']),
+        'until' => iso($s['write_until']), 'ended' => $s['write_until'] !== null && $s['write_until'] <= now_utc()],
         q('SELECT s.*, u.name uname FROM ' . t('cal_shares') . ' s LEFT JOIN ' . t('users') . ' u ON u.id = s.user_id WHERE s.calendar_id = ? ORDER BY s.id', [$calId])->fetchAll());
     foreach (share_plans_of(t('cal_share_plans'), (string)$calId) as $p) {
         $out[] = ['id' => $p['id'], 'plan' => true, 'scheduled' => !$p['ended'], 'expired' => $p['ended'] !== null, 'email' => $p['email'], 'name' => q('SELECT name FROM ' . t('users') . ' WHERE email = ?', [$p['email']])->fetchColumn() ?: null,
-            'role' => $p['role'], 'accepted' => null, 'invited' => null, 'starts' => $p['starts'], 'ends' => $p['ends'], 'notify' => $p['notify']];
+            'role' => $p['role'], 'accepted' => null, 'invited' => null, 'starts' => $p['starts'], 'ends' => $p['ends'], 'notify' => $p['notify'], 'until' => iso($p['extra']['until'] ?? null)];
     }
     return $out;
 }
@@ -388,13 +401,13 @@ require_once dirname(__DIR__, 2) . '/identity/share-plans.php';
  * already there takes the new right and end; a new one gets the invitation to accept (by email when $notify, otherwise
  * it waits in their SavCalendar). $ends: the end of the share (then it goes, link and feed too).
  */
-function grant_cal_share(array $c, string $email, string $role, ?string $ends, bool $notify): void
+function grant_cal_share(array $c, string $email, string $role, ?string $ends, bool $notify, ?string $until = null): void
 {
     $have = q('SELECT * FROM ' . t('cal_shares') . ' WHERE calendar_id = ? AND email = ?', [$c['id'], $email])->fetch();
-    if ($have) q('UPDATE ' . t('cal_shares') . ' SET role = ?, ends_at = ? WHERE id = ?', [$role, $ends, $have['id']]);
+    if ($have) q('UPDATE ' . t('cal_shares') . ' SET role = ?, ends_at = ?, write_until = ? WHERE id = ?', [$role, $ends, $role === 'view' ? null : $until, $have['id']]);
     else {
         $token = new_token();
-        q('INSERT INTO ' . t('cal_shares') . ' (calendar_id, email, role, token, invited_at, ends_at) VALUES (?,?,?,?,?,?)', [$c['id'], $email, $role, $token, now_utc(), $ends]);
+        q('INSERT INTO ' . t('cal_shares') . ' (calendar_id, email, role, write_until, token, invited_at, ends_at) VALUES (?,?,?,?,?,?,?)', [$c['id'], $email, $role, $role === 'view' ? null : $until, $token, now_utc(), $ends]);
         if ($notify) share_mail($c, owner_of($c), ['email' => $email, 'role' => $role, 'token' => $token, 'ends' => $ends]);
     }
     share_plan_drop_email(t('cal_share_plans'), (string)$c['id'], $email);
@@ -407,7 +420,10 @@ function grant_cal_planned(array $p): void
     if (!$c || $c['kind'] !== 'local') return;
     $o = q('SELECT status, email FROM ' . t('users') . ' WHERE id = ?', [$c['user_id']])->fetch();
     if (!$o || $o['status'] !== 'active' || strtolower((string)$o['email']) === $p['email']) return;
-    grant_cal_share($c, $p['email'], $p['role'] === 'edit' ? 'edit' : 'view', $p['ends'], $p['notify']);
+    $until = !empty($p['extra']['until']) ? (string)$p['extra']['until'] : null;
+    $role = in_array($p['role'], CAL_ROLES, true) ? $p['role'] : 'view';
+    if ($until !== null && $until <= now_utc()) [$role, $until] = ['view', null]; // the writing ended before the access started
+    grant_cal_share($c, $p['email'], $role, $p['ends'], $p['notify'], $until);
 }
 
 /** What has come of the sharing on a schedule: at the start of every request (API, CalDAV, feeds) and from cron. */
@@ -424,7 +440,7 @@ function share_mail(array $cal, array $owner, array $s): void
     $T = people_t($lang);
     $vars = ['name' => $owner['name'] ?: $owner['email'], 'email' => $owner['email'], 'cal' => $cal['name'], 'url' => feed_url($s['token'])];
     $url = app_url() . '#/share/' . $s['token'];
-    $paras = array_values(array_filter([fill($T[$s['role'] === 'edit' ? 'sh_edit' : 'sh_view'], $vars), share_ends_line($s['ends'] ?? null, $lang), $T['sh_account']]));
+    $paras = array_values(array_filter([fill($T[['edit' => 'sh_edit', 'add' => 'sh_add'][$s['role']] ?? 'sh_view'], $vars), share_ends_line($s['ends'] ?? null, $lang), $T['sh_account']]));
     $blocks = array_map(fn($p) => p_html($p), $paras);
     $blocks[] = '<div style="padding:6px 0 16px">' . mail_button($url, $T['sh_button']) . '</div>';
     $blocks[] = p_html(fill($T['sh_feed'], $vars), 'margin:0;font-size:13px;color:#79595A;word-break:break-all');

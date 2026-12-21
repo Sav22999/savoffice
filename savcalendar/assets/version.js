@@ -1,7 +1,16 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.38';
+export const VERSION = '1.6.0';
 
 export const CHANGES = [
+  {
+    v: '1.6.0', date: '2026-12-21', items: [
+      ['Share a calendar by its link: only the people added, or anyone with the link, who sees it on a page and can subscribe from other calendars; signed in, they add it to their calendars as Read only, Add only or Write', 'Condividi un calendario con il suo link: solo le persone aggiunte, oppure chiunque abbia il link, che lo vede in una pagina e può iscriversi da altri calendari; con l’accesso lo aggiunge ai suoi calendari in Sola lettura, Solo aggiunta o Scrittura'],
+      ['Single-use links (1 hour to 30 days, with a name), the new Add only permission (new events, and changes only to one’s own) and writing until a time, as in SavDocuments', 'Link usa e getta (da 1 ora a 30 giorni, con un nome), il nuovo permesso Solo aggiunta (eventi nuovi, e modifiche solo ai propri) e la scrittura a tempo, come in SavDocuments'],
+      ['Working together without losing changes: every event has a version, so a change made over an older one is not saved and the window says who changed it and what it says now (keep theirs or put yours over it); moves, deletions, changes made offline and devices that sync (CalDAV, If-Match) follow the same rule', 'Lavorare insieme senza perdere modifiche: ogni evento ha una versione, così una modifica fatta su una più vecchia non viene salvata e la finestra dice chi l’ha cambiato e cosa dice ora (tieni la sua o metti la tua sopra); spostamenti, eliminazioni, modifiche fatte offline e dispositivi sincronizzati (CalDAV, If-Match) seguono la stessa regola'],
+      ['The changes of the others appear without reloading, quicker while somebody else has the calendar open; their faces next to the calendar, and «Last changed by» in each event', 'Le modifiche degli altri compaiono senza ricaricare, più in fretta mentre qualcun altro ha il calendario aperto; i loro volti accanto al calendario, e «Modificato l’ultima volta da» in ogni evento'],
+      ['Report a calendar or an event shared with you or by link, and an invitation from its page; the administrators review the reports in SavOffice Admin and can suspend it (only its owner sees it, with why; its link, feed and emails stop)', 'Segnala un calendario o un evento condiviso con te o per link, e un invito dalla sua pagina; gli amministratori esaminano le segnalazioni in SavOffice Admin e possono sospenderlo (lo vede solo chi lo possiede, con il motivo; link, feed ed email si fermano)'],
+    ],
+  },
   {
     v: '1.5.38', date: '2026-12-20', items: [
       ['A calendar made from an .ics of SavDrive shows .ICS after its name: pressed, it says what that format keeps, and can convert it to SavCalendar', 'Un calendario nato da un .ics di SavDrive mostra .ICS dopo il nome: premuto, spiega cosa tiene quel formato, e può convertirlo in SavCalendar'],

@@ -7,6 +7,17 @@ export const S = { user: null, csrf: '', config: {}, cal: {}, calendars: [], sch
 
 /** The API as it is (the network): changes made offline go through the queue below first. */
 async function send(r, body, query = {}) {
+  // a change made offline that meets a newer version of somebody else when it leaves: kept aside, not lost, and the app
+  // asks what to keep (event.js, offlineConflicts); the queue then goes on with the next one
+  const queued = !!body?._queued;
+  if (queued) { body = { ...body }; delete body._queued; }
+  try { return await sendNow(r, body, query); } catch (e) {
+    if (!queued || e.code !== 'conflict') throw e;
+    dispatchEvent(new CustomEvent('savcalendar-conflict', { detail: { r, body, now: e.data?.event || null, by: e.data?.by || null } }));
+    return { ok: true, conflict: true };
+  }
+}
+async function sendNow(r, body, query = {}) {
   const q = Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join('');
   const headers = { 'X-Lang': getLang() };
   if (body) { headers['Content-Type'] = 'application/json'; if (S.csrf) headers['X-CSRF-Token'] = S.csrf; }
@@ -27,6 +38,7 @@ async function send(r, body, query = {}) {
 const series = (b) => !!(b.rrule || b.scope || b.occurrence || b.recurId);
 function local(r, b) {
   if (r === 'cal.prefs') return { ok: true };
+  if (r !== 'cal.prefs' && b && b.version !== undefined) b._queued = 1; // waits in this browser: a conflict when it leaves is asked, not thrown
   if (r === 'cal.event.delete') return b.scope && b.scope !== 'all' ? null : { ok: true };
   if (r === 'cal.event.save') {
     if (series(b)) return null;

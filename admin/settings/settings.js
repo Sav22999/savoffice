@@ -421,7 +421,7 @@ function t(k, v = {}) {
 const APPS = [ // every app of the suite; basic: no administration of its own, only its numbers (master.overview) and the log
   { key: 'savauthenticator', name: 'SavAuthenticator', tabs: ['overview', 'log'], basic: [['codes', 'key-round']] },
   { key: 'savbooks', name: 'SavBooks', kind: 'book', tabs: ['overview', 'books', 'reports', 'log'] },
-  { key: 'savcalendar', name: 'SavCalendar', tabs: ['overview', 'log'], basic: [['calendars', 'calendar'], ['events', 'calendar-days']] },
+  { key: 'savcalendar', name: 'SavCalendar', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['calendars', 'calendar'], ['events', 'calendar-days']] },
   { key: 'savchats', name: 'SavChats', tabs: ['overview', 'log'], basic: [['items', 'lock'], ['envelopes', 'mail'], ['files', 'paperclip']] },
   { key: 'savclasses', name: 'SavClasses', tabs: ['overview', 'reports', 'log'], mod: true, basic: [['classes', 'graduation-cap'], ['members', 'users'], ['posts', 'megaphone'], ['work', 'file-check'], ['files', 'paperclip']] },
   { key: 'savcompresser', name: 'SavCompresser', tabs: ['overview', 'log'], basic: [['jobs', 'archive']] },

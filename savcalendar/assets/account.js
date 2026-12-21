@@ -144,7 +144,7 @@ function pages() {
  * Signing in and creating an account have a page of their own (#/signin, #/signup).
  */
 export function land(root, mode, note) {
-  if (/^#\/(day|week|month|agenda|e|settings|share)\b/.test(location.hash)) sessionStorage.setItem('savcalendar-next', location.hash);
+  if (/^#\/(day|week|month|agenda|e|settings|share|join|review|l)\b/.test(location.hash)) sessionStorage.setItem('savcalendar-next', location.hash);
   const top = (...right) => h('header.ltop', brand('#/welcome'), h('div.spacer'), langButton(), appsButton(), ...right);
   document.title = 'SavCalendar';
   if (mode === 'signin' || mode === 'signup') {

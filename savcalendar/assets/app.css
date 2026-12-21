@@ -117,7 +117,6 @@ sav-dialog h3 { font-size: .98rem; } .dlg-err { margin-top: .8rem; } .segm.wide 
 .otabs { margin-top: 1rem; --sav-tab-vertical-rail: transparent; } .otabs[placement="start"] { min-height: 60vh; }
 .osec { display: grid; gap: .5rem; max-width: 46rem; } .osec h2 { font-size: 1.25rem; letter-spacing: -.015em; margin: 0; } .osec > .muted { margin: 0 0 .4rem; }
 .ocard { --sav-card-padding: 0; margin: 0; } .orows { display: grid; }
-.orows > sav-alert { margin: .75rem 1rem; } /* a notice in a card of the settings (e.g. the shared SavOffice account): room from its edges */
 .orow { display: flex; align-items: center; gap: 1rem 1.6rem; padding: .95rem 1.2rem; border-bottom: 1px solid var(--sav-color-border); } .orow:last-child { border-bottom: 0; }
 .orow-t { flex: 1; min-width: 0; display: grid; gap: .15rem; } .orow-t small { color: var(--sav-color-text-muted); font-size: .84rem; } .orow-c { flex: none; max-width: 55%; display: flex; justify-content: flex-end; } .orow-c > sav-select, .orow-c > sav-input { width: 15rem; max-width: 100%; }
 @media (max-width: 700px) { .orow { flex-wrap: wrap; } .orow-c { max-width: 100%; width: 100%; justify-content: flex-start; } .orow-c > sav-select, .orow-c > sav-input { width: 100%; } }
@@ -341,3 +340,17 @@ sav-dialog h3 { font-size: 1rem; margin-top: .4rem; }
 .gst { flex: none; display: inline-flex; align-items: center; gap: .25rem; font-size: .8rem; font-weight: 600; color: var(--sav-color-text-muted); }
 .gst.accepted, .gs.accepted { color: color-mix(in oklab, var(--sav-color-success) var(--sav-tint), var(--sav-color-text)); } .gst.tentative, .gs.tentative { color: color-mix(in oklab, var(--sav-color-warning) var(--sav-tint), var(--sav-color-text)); } .gst.declined, .gs.declined { color: color-mix(in oklab, var(--sav-color-danger) var(--sav-tint), var(--sav-color-text)); }
 .gwrite { margin-top: .55rem; }
+
+/* working together: the sharing window (as SavDocuments), who is here, the page of a link */
+.share .lr { display: flex; gap: .6rem; align-items: center; } .rolesel.narrow { width: 8.4rem; flex-basis: 8.4rem; }
+.acc { display: inline-flex; gap: .6rem; align-items: start; } .acc b, .acc small { display: block; font-weight: 600; } .acc small { color: var(--sav-color-text-muted); font-weight: 400; }
+.person.dead { opacity: .55; } .lic { font-size: 1.2rem; color: var(--sav-color-primary); }
+.chere { display: inline-flex; flex: none; margin-right: .2rem; } .chere sav-avatar + sav-avatar { margin-left: -6px; box-shadow: 0 0 0 2px var(--sav-color-surface); }
+.lkpage { min-height: 100vh; display: flex; flex-direction: column; } .lkmain { width: min(46rem, 100%); margin: 0 auto; padding: 1rem 1rem 3rem; box-sizing: border-box; display: grid; gap: 1rem; flex: 1; align-content: start; }
+.lkhead { display: flex; gap: .9rem; align-items: start; } .lkhead h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; letter-spacing: -.02em; } .lkhead p { margin: .4rem 0 0; } .lkhead .cdot.big { margin-top: .5rem; }
+.lkacts { flex-wrap: wrap; } .lknav { display: flex; align-items: center; gap: .3rem; } .lkmonth { margin: 0 .4rem; font-size: 1.15rem; min-width: 10rem; text-align: center; }
+.lklist { display: grid; gap: .9rem; } .lkday h3 { margin: 0 0 .3rem; font-size: .9rem; color: var(--sav-color-text-muted); font-weight: 600; } .lkday.today h3 { color: var(--sav-color-primary); }
+.lkrow { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: .7rem; align-items: center; width: 100%; padding: .5rem .6rem; border-radius: 10px; }
+.lkrow:hover, .lkrow:focus-visible { background: var(--sav-color-surface-2); } .lkrow:focus-visible { outline: 2px solid var(--sav-color-primary); }
+.lktime { width: 4.2rem; flex: none; font-variant-numeric: tabular-nums; color: var(--sav-color-text-muted); font-size: .88rem; } .lkbar { width: 4px; align-self: stretch; border-radius: 4px; background: var(--c); flex: none; }
+.lkt { display: grid; min-width: 0; } .lkt b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; } .lkfoot { display: flex; justify-content: flex-end; }

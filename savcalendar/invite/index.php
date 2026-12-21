@@ -5,6 +5,9 @@
  *   invite/<token>        the page (?a=yes|maybe|no: the button of the email, chosen but not sent yet: a mail filter that
  *                         opens the links must never answer for the guest, so the answer is sent only with POST)
  *   invite/<token>.ics    the event, to add it to any calendar by hand
+ *   invite/<token>?report the form to report the invitation to the administrators of SavOffice (DSA art. 16; a plain
+ *                         form, sent with POST to this page: the shared moderation of ../../identity/moderation.php)
+ * An event (or a calendar) the administrators suspended has no page: its guests read that it was suspended.
  */
 
 declare(strict_types=1);
@@ -28,13 +31,27 @@ const PAGE = [
         'yes' => 'Yes', 'maybe' => 'Maybe', 'no' => 'No', 'note' => 'A note for the organizer (optional)', 'send' => 'Send my answer',
         'saved' => 'Your answer was sent to {name}. You can change it here whenever you like.', 'yours' => 'Your answer: {a}',
         'add' => 'Add to my calendar (.ics)', 'made' => 'Made with SavCalendar', 'cancelled' => 'This event was cancelled.',
-        's_accepted' => 'yes', 's_tentative' => 'maybe', 's_declined' => 'no', 's_needs-action' => 'no answer yet', 'you' => 'you'],
+        's_accepted' => 'yes', 's_tentative' => 'maybe', 's_declined' => 'no', 's_needs-action' => 'no answer yet', 'you' => 'you',
+        'report' => 'Report', 'rep_title' => 'Report this invitation', 'rep_intro' => 'If this invitation is spam, a scam or breaks the law or the rules of SavOffice, tell the administrators. A person reviews every report.',
+        'rep_reason' => 'What is wrong', 'rep_note' => 'Details (optional)', 'rep_email' => 'Your email (optional)', 'rep_email_t' => 'Only to follow up on your report.',
+        'rep_faith' => 'I am reporting this in good faith.', 'rep_send' => 'Send report', 'rep_done' => 'Thank you: the report has been sent and a person will review it.',
+        'rep_need_faith' => 'Confirm that you report it in good faith.', 'rep_bad_email' => 'This email is not valid.', 'rep_rate' => 'Too many reports in a short time: try again in a minute.', 'back' => 'Back to the invitation',
+        'r_spam' => 'Spam (I never asked for it)', 'r_phishing' => 'Phishing or a scam', 'r_illegal' => 'Illegal or against the rules', 'r_abuse' => 'Abusive, hateful or violent',
+        'r_copyright' => 'Copyright infringement', 'r_privacy' => 'Someone’s private data', 'r_malware' => 'Malware', 'r_csam' => 'Material that exploits minors', 'r_other' => 'Something else',
+        'suspended' => 'This invitation is not available', 'suspended_t' => 'The administrators of SavOffice suspended it after a report.'],
     'it' => ['title' => 'Invito', 'gone' => 'Questo invito non esiste più', 'gone_t' => 'L’evento è stato annullato, oppure non sei più tra gli invitati.',
         'organizer' => 'Organizza', 'when' => 'Quando', 'where' => 'Dove', 'repeats' => 'Si ripete', 'guests' => 'Invitati', 'going' => 'Ci sarai?',
         'yes' => 'Sì', 'maybe' => 'Forse', 'no' => 'No', 'note' => 'Una nota per chi organizza (facoltativa)', 'send' => 'Invia la mia risposta',
         'saved' => 'La tua risposta è arrivata a {name}. Puoi cambiarla qui quando vuoi.', 'yours' => 'La tua risposta: {a}',
         'add' => 'Aggiungi al mio calendario (.ics)', 'made' => 'Creato con SavCalendar', 'cancelled' => 'Questo evento è stato annullato.',
-        's_accepted' => 'sì', 's_tentative' => 'forse', 's_declined' => 'no', 's_needs-action' => 'non ha ancora risposto', 'you' => 'tu'],
+        's_accepted' => 'sì', 's_tentative' => 'forse', 's_declined' => 'no', 's_needs-action' => 'non ha ancora risposto', 'you' => 'tu',
+        'report' => 'Segnala', 'rep_title' => 'Segnala questo invito', 'rep_intro' => 'Se questo invito è spam, una truffa o viola la legge o le regole di SavOffice, segnalalo agli amministratori. Ogni segnalazione è esaminata da una persona.',
+        'rep_reason' => 'Cosa c’è che non va', 'rep_note' => 'Dettagli (facoltativo)', 'rep_email' => 'La tua email (facoltativo)', 'rep_email_t' => 'Solo per dare seguito alla tua segnalazione.',
+        'rep_faith' => 'Segnalo in buona fede.', 'rep_send' => 'Invia segnalazione', 'rep_done' => 'Grazie: la segnalazione è stata inviata e una persona la esaminerà.',
+        'rep_need_faith' => 'Conferma che segnali in buona fede.', 'rep_bad_email' => 'Questa email non è valida.', 'rep_rate' => 'Troppe segnalazioni in poco tempo: riprova tra un minuto.', 'back' => 'Torna all’invito',
+        'r_spam' => 'Spam (non l’ho mai chiesto)', 'r_phishing' => 'Phishing o truffa', 'r_illegal' => 'Illecito o contro le regole', 'r_abuse' => 'Offensivo, d’odio o violento',
+        'r_copyright' => 'Violazione del diritto d’autore', 'r_privacy' => 'Dati personali di qualcuno', 'r_malware' => 'Malware', 'r_csam' => 'Materiale che sfrutta minori', 'r_other' => 'Altro',
+        'suspended' => 'Questo invito non è disponibile', 'suspended_t' => 'Gli amministratori di SavOffice lo hanno sospeso dopo una segnalazione.'],
 ];
 $T = PAGE[$lang];
 
@@ -78,6 +95,42 @@ $owner = owner_of($cal);
 $rows = series_rows((int)$g['calendar_id'], $g['uid']);
 if (!$rows) $gone();
 $e = $rows[0];
+// suspended by the administrators (the event, or its whole calendar): its guests only read that
+if (cal_suspension('calendar', (int)$g['calendar_id']) || cal_event_suspended((int)$g['calendar_id'], $g['uid'])) {
+    page($lang, $T['suspended'], '<div class="card"><h1>' . e($T['suspended']) . '</h1><p>' . e($T['suspended_t']) . '</p></div>', 410);
+}
+
+// reporting the invitation: a plain form (this page has no scripts), sent to this page with POST
+if (isset($_GET['report'])) {
+    $err = '';
+    $was = ['reason' => 'spam', 'note' => '', 'email' => ''];
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $was = ['reason' => (string)($_POST['reason'] ?? ''), 'note' => trim(mb_substr(str_replace("\r", '', (string)($_POST['note'] ?? '')), 0, 1000)), 'email' => mb_strtolower(trim((string)($_POST['email'] ?? '')))];
+        if (!in_array($was['reason'], REPORT_REASONS, true)) $was['reason'] = 'other';
+        if (empty($_POST['faith'])) $err = $T['rep_need_faith'];
+        elseif ($was['email'] !== '' && (!filter_var($was['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($was['email']) > 190)) $err = $T['rep_bad_email'];
+        elseif (too_many_attempts('report', 10, 60)) $err = $T['rep_rate'];
+        else {
+            record_attempt('report');
+            // the event is reported by its first row (the series): a master can look at it and suspend it in SavOffice Admin
+            $first = q('SELECT id FROM ' . t('cal_events') . ' WHERE calendar_id = ? AND uid = ? ORDER BY recur_id IS NOT NULL, id LIMIT 1', [$g['calendar_id'], $g['uid']])->fetchColumn();
+            mod_report(['kind' => 'event', 'id' => (int)$first, 'token' => null, 'owner_id' => (int)$cal['user_id']], $was['reason'], $was['note'], $was['email'] !== '' ? $was['email'] : null, client_ip());
+            page($lang, $T['rep_title'], '<div class="card"><h1>' . e($T['rep_title']) . '</h1><p class="ok" role="status">' . e($T['rep_done']) . '</p><p><a href="' . e(app_url() . 'invite/' . $token) . '" style="color:#c93a2f">' . e($T['back']) . '</a></p></div>');
+        }
+    }
+    $opts = implode('', array_map(fn($k) => '<option value="' . $k . '"' . ($was['reason'] === $k ? ' selected' : '') . '>' . e($T['r_' . $k]) . '</option>', ['spam', 'phishing', 'illegal', 'abuse', 'copyright', 'privacy', 'malware', 'csam', 'other']));
+    $field = 'width:100%;box-sizing:border-box;padding:.6rem .75rem;border-radius:12px;border:1px solid var(--sav-border,#e8cfca);font:inherit;background:var(--sav-surface,#fff);color:inherit;margin:0 0 .9rem';
+    page($lang, $T['rep_title'], '<div class="card"><h1>' . e($T['rep_title']) . '</h1><p class="descr">' . e($T['rep_intro']) . '</p>'
+        . ($err !== '' ? '<p class="ok" role="alert" style="background:#fbe4e1;color:#8a2a21">' . e($err) . '</p>' : '')
+        . '<form method="post" action="' . e(app_url() . 'invite/' . $token . '?report=1') . '">'
+        . '<label class="note" for="reason">' . e($T['rep_reason']) . '</label><select id="reason" name="reason" style="' . $field . '">' . $opts . '</select>'
+        . '<label class="note" for="note">' . e($T['rep_note']) . '</label><textarea id="note" name="note" maxlength="1000" style="margin:0 0 .9rem">' . e($was['note']) . '</textarea>'
+        . '<label class="note" for="email">' . e($T['rep_email']) . '</label><input id="email" type="email" name="email" maxlength="190" autocomplete="email" value="' . e($was['email']) . '" style="' . $field . ';margin-bottom:.2rem">'
+        . '<p class="note" style="margin:0 0 .9rem">' . e($T['rep_email_t']) . '</p>'
+        . '<label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" name="faith" value="1"> ' . e($T['rep_faith']) . '</label>'
+        . '<button class="send" type="submit">' . e($T['rep_send']) . '</button></form></div>'
+        . '<div class="foot"><a href="' . e(app_url() . 'invite/' . $token) . '">' . e($T['back']) . '</a></div>', $err !== '' ? 422 : 200);
+}
 
 if (!empty($_GET['ics'])) {
     $all = guests_of((int)$g['calendar_id'], $g['uid']);
@@ -126,5 +179,5 @@ $body = '<div class="card">'
     . '<div class="answers">' . $radio('yes', 'accepted', '#0e7b58') . $radio('maybe', 'tentative', '#a16207') . $radio('no', 'declined', '#4a5875') . '</div></fieldset>'
     . '<label class="note" for="note">' . e($T['note']) . '</label><textarea id="note" name="note" maxlength="500">' . e($g['comment']) . '</textarea>'
     . '<button class="send" type="submit">' . e($T['send']) . '</button></form></div>'
-    . '<div class="foot"><a href="' . e(app_url() . 'invite/' . $token . '.ics') . '">' . e($T['add']) . '</a><a href="' . e(app_url()) . '">' . e($T['made']) . '</a></div>';
+    . '<div class="foot"><a href="' . e(app_url() . 'invite/' . $token . '.ics') . '">' . e($T['add']) . '</a><a href="' . e(app_url() . 'invite/' . $token . '?report=1') . '">⚑ ' . e($T['report']) . '</a><a href="' . e(app_url()) . '">' . e($T['made']) . '</a></div>';
 page($lang, $T['title'] . ': ' . $e['title'], $body);

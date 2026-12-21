@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 
 export const CHANGES = [
+  {
+    v: '1.1.1', date: '2026-12-21', items: [
+      ['Terms and privacy: the account is the SavOffice account, and the common terms and privacy notice of SavOffice apply too; what reports, live updates and hidden posts mean for your data', 'Termini e privacy: l’account è quello di SavOffice, e valgono anche i termini e l’informativa privacy comuni di SavOffice; cosa significano per i tuoi dati le segnalazioni, gli aggiornamenti in tempo reale e i post nascosti'],
+    ],
+  },
   {
     v: '1.1.0', date: '2026-12-21', items: [
       ['Several teachers at once: a class open updates by itself (new posts, comments, work handed in, grades, people), quicker when others are on it, and the bar shows which teachers are there', 'Più insegnanti insieme: una classe aperta si aggiorna da sola (nuovi post, commenti, lavori consegnati, voti, persone), più spesso quando ci sono altri, e la barra mostra quali insegnanti ci sono'],

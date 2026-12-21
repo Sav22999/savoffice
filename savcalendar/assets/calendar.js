@@ -16,7 +16,7 @@ import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './accoun
 import { addDays, dayKey, keyParts, LOCAL_TZ, parts, todayKey, weekday, zoned, clock, hm, monthLabel, dayLabel, longDay } from './time.js';
 import { expand } from './rrule.js';
 import { sidebar, openFile } from './sources.js';
-import { openItem, editEvent, quickCreate, moveEvent, deleteItem, scheduleDialog, searchDialog, readOnlyWhy, fromOcc } from './event.js';
+import { openItem, editEvent, quickCreate, moveEvent, deleteItem, scheduleDialog, searchDialog, readOnlyWhy, fromOcc, offlineConflict } from './event.js';
 import { firstDay, shownDays, weekPanel } from './week.js';
 export { firstDay, shownDays };
 
@@ -51,6 +51,41 @@ export async function load(a, b, force) {
 }
 export const forget = () => { D.from = D.to = 0; };
 export const allEvents = () => D.events;
+
+// ------------------------------------------------------------------ working together: what the others change, who is here
+
+const CLIENT = Math.random().toString(36).slice(2, 12).padEnd(10, '0'); // this window (a person may have two open)
+let rev = '';
+/**
+ * Asks the server every few seconds (cal.poll) for the version of what this account sees and who else has the same
+ * calendars open: every 15 s, every 5 s while somebody else is there, never while the page is hidden. changed(): the
+ * version moved (somebody added, changed or deleted something, an answer came, a calendar was shared…); here(): the
+ * people changed. Returns the function that stops it.
+ */
+function live(changed, here) {
+  let timer = 0, stop = false, last = '';
+  const tick = async () => {
+    if (stop) return;
+    let quick = false;
+    if (document.visibilityState === 'visible' && navigator.onLine !== false && S.user) {
+      try {
+        const r = await api('cal.poll', { client: CLIENT, cals: S.calendars.filter((c) => c.visible && c.kind !== 'sub').map((c) => c.id), rev });
+        S.here = r.here || {};
+        quick = Object.keys(S.here).length > 0;
+        const moved = rev && r.rev !== rev;
+        // the calendars as they are now (shared, renamed, gone…) only when something moved: the side is drawn again then
+        if (moved && Array.isArray(r.calendars)) S.calendars = r.calendars;
+        rev = r.rev;
+        const who = JSON.stringify(S.here);
+        if (moved) changed(); else if (who !== last) here();
+        last = who;
+      } catch { /* the next time */ }
+    }
+    if (!stop) timer = setTimeout(tick, quick ? 5000 : 15000);
+  };
+  timer = setTimeout(tick, 1200);
+  return () => { stop = true; clearTimeout(timer); };
+}
 
 /**
  * The occurrences in [a, b): every event once, or every time it repeats (minus its exceptions and the occurrences
@@ -165,6 +200,8 @@ export async function calendarScreen(root, view = '', k = '') {
   async function refresh(force) {
     const [a, b] = range();
     try { if (await load(a, b, force) || force) draw(); } catch (e) { if (!leaving) fail(e); }
+    // the windows open on an event (assets/event.js) see whether somebody else changed it meanwhile
+    dispatchEvent(new CustomEvent('savcalendar-live', { detail: { events: D.events } }));
   }
   /** After any change: the data again, then the screen. */
   const changed = async () => { forget(); await refresh(true); drawSide(); };
@@ -234,6 +271,11 @@ export async function calendarScreen(root, view = '', k = '') {
   addEventListener('keydown', onKey);
   const onVis = () => { if (document.visibilityState === 'visible') refresh(true).catch(() => {}); };
   document.addEventListener('visibilitychange', onVis);
+  // the changes of the others appear without reloading; who else has the calendars open shows next to them
+  const stopLive = live(() => { if (!leaving) { forget(); refresh(true); drawSide(); } }, () => { if (!leaving) drawSide(); });
+  // a change made offline that met a newer version when it left: asked here, never lost
+  const onConflict = (ev) => offlineConflict(ev.detail, ctx);
+  addEventListener('savcalendar-conflict', onConflict);
 
   if (prefs().view !== view && VIEWS.includes(view)) setPrefs({ view }).catch(() => {});
   drawSide();
@@ -244,7 +286,7 @@ export async function calendarScreen(root, view = '', k = '') {
   // only by the screen still shown: a file of SavDrive arrives a moment after the first screen, which another one replaces
   // (app.js: route) while this one waits for the events; its sidebar is no longer in the page, nor would the import show there
   if (S.pendingFile && side.isConnected) { const f = S.pendingFile; S.pendingFile = null; openFile(api_side(), f, window.SavOffice?.driveBefore?.()); }
-  return () => { leaving = true; removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); };
+  return () => { leaving = true; stopLive(); removeEventListener('savcalendar-conflict', onConflict); removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onVis); };
 }
 
 function weekTitle(a, b) {

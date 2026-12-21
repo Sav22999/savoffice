@@ -18,9 +18,15 @@
  *                email, with or without an account: their answer (status) and the key of the page where they give it
  *                (token, invite/<token>). The organizer is the owner of the calendar; cal_events.sequence counts the
  *                changes the guests were told about (SEQUENCE of RFC 5545, so their calendars replace the old version)
- * cal_shares     a calendar of one's own shared with a person by email: view (read-only) or edit. The invitation is
+ * cal_shares     a calendar of one's own shared with a person by email: view (read-only), add (new events only, and the
+ *                ones the person made) or edit; write_until: after it, add and edit read only. The invitation is
  *                accepted with an account (user_id, accepted_at); until then, and for people without an account, the key
  *                (token) is also a private read-only link (feed/<token>.ics). visible and color: the ones the person chose
+ * cal_invites    single-use links of a calendar (only their hash): whoever opens one first, signed in, gets the permission
+ * cal_here       who has a calendar open now (the app asks every few seconds): the faces next to it, quicker updates
+ * The link of a calendar (cal_calendars.link_role, link_token): anyone with it sees it read-only on a page (and as a
+ * feed); signed in, they can keep it among their calendars with the permission of the link (view, add, edit).
+ * cal_events.version / cal_calendars.version: +1 at every change; a change sent for an older version is refused.
  */
 
 declare(strict_types=1);
@@ -153,5 +159,35 @@ function install_cal_schema(PDO $pdo, string $prefix): void
     if (!$has) $pdo->exec("ALTER TABLE `{$prefix}cal_events` ADD COLUMN `sequence` INT UNSIGNED NOT NULL DEFAULT 0 AFTER `alarms`");
     // version 4 (sharing on a schedule): who waits for their start, and the end of a share (../../identity/share-plans.php)
     share_plans_install($pdo, $prefix . 'cal_share_plans', $prefix . 'cal_shares', 'role');
+    // version 6 (working together): a version per event and per calendar (a change made on an old version is refused, not
+    // written over the one of somebody else), who made and last changed an event, the link of a calendar with its
+    // permission, «Add only» and writing until a time for the people, single-use links, who has a calendar open now
+    $col = fn(string $t, string $c) => (bool)$pdo->query("SHOW COLUMNS FROM `{$prefix}$t` LIKE '$c'")->fetch();
+    if (!$col('cal_events', 'version')) $pdo->exec("ALTER TABLE `{$prefix}cal_events` ADD COLUMN `version` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `sequence`, ADD COLUMN `created_by` INT UNSIGNED NULL AFTER `version`, ADD COLUMN `updated_by` INT UNSIGNED NULL AFTER `created_by`");
+    if (!$col('cal_calendars', 'version')) $pdo->exec("ALTER TABLE `{$prefix}cal_calendars` ADD COLUMN `version` INT UNSIGNED NOT NULL DEFAULT 1 AFTER `last_modified`, ADD COLUMN `link_role` ENUM('none','view','add','edit') NOT NULL DEFAULT 'none' AFTER `version`, ADD COLUMN `link_token` CHAR(32) CHARACTER SET ascii NULL AFTER `link_role`, ADD UNIQUE KEY `uq_link` (`link_token`)");
+    if (!$col('cal_shares', 'write_until')) $pdo->exec("ALTER TABLE `{$prefix}cal_shares` MODIFY `role` ENUM('view','add','edit') NOT NULL DEFAULT 'view', ADD COLUMN `write_until` DATETIME NULL AFTER `role`");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}cal_invites` (
+        `id` INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        `calendar_id` INT UNSIGNED NOT NULL,
+        `token_hash` CHAR(64) CHARACTER SET ascii NOT NULL,
+        `role` ENUM('view','add','edit') NOT NULL DEFAULT 'view',
+        `label` VARCHAR(60) NULL,
+        `created_at` DATETIME NOT NULL,
+        `expires_at` DATETIME NOT NULL,
+        `used_by` INT UNSIGNED NULL,
+        `used_name` VARCHAR(120) NULL,
+        `used_at` DATETIME NULL,
+        UNIQUE KEY `uq_token` (`token_hash`),
+        KEY `ix_cal` (`calendar_id`),
+        CONSTRAINT `fk_{$prefix}calinv_cal` FOREIGN KEY (`calendar_id`) REFERENCES `{$prefix}cal_calendars` (`id`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$prefix}cal_here` (
+        `calendar_id` INT UNSIGNED NOT NULL,
+        `user_id` INT UNSIGNED NOT NULL,
+        `client` VARCHAR(16) CHARACTER SET ascii NOT NULL,
+        `seen_at` DATETIME NOT NULL,
+        PRIMARY KEY (`calendar_id`, `user_id`, `client`),
+        KEY `ix_seen` (`seen_at`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     $pdo->prepare("INSERT INTO `{$prefix}meta` (k, v) VALUES ('cal_schema_version', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([(string)CAL_SCHEMA_VERSION]);
 }

@@ -4,13 +4,14 @@
  * dates chosen in the calendar into a poll or a sheet of slots of SavSchedules, and the search. The guests of an event
  * (invited by email, with their answers) come from assets/people.js.
  */
-import { btn, colorPop, confirm, copyText, dialog, empty, fail, h, icon, primary, select, toast, toggle } from './ui.js';
-import { t, getLang } from './i18n.js';
+import { btn, colorPop, confirm, copyText, dialog, empty, errText, fail, h, icon, primary, put, select, toast, toggle } from './ui.js';
+import { t, getLang, when } from './i18n.js';
 import { S, api, calById, canWrite, taskDone } from './store.js';
 import { guestsField, guestsList, guestsSummary } from './people.js';
 import { prefs } from './account.js';
 import { addDays, clock, dayKey, keyParts, longDay, parts, zoned, ZONES, dayLabel, weekday } from './time.js';
 import { describe, parseRule, ruleText, DAYS } from './rrule.js';
+import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
 
 const CAL_COLORS = ['#c93a2f', '#c4461c', '#a16207', '#0e7b58', '#0b7685', '#1f56d1', '#6a2cf0', '#c2307a', '#4a5875', '#7a5c3e'];
 const iso = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
@@ -33,7 +34,7 @@ export function readOnlyWhy(o) {
   const e = o.e;
   if (o.source === 'cal') {
     const c = o.cal;
-    if (c?.kind === 'shared') return { text: t('ro_shared', { name: c.name, who: c.owner }), icon: 'users' };
+    if (c?.kind === 'shared') return { text: t(c.role === 'add' ? 'ro_add' : 'ro_shared', { name: c.name, who: c.owner }), icon: 'users' };
     return { text: t('ro_sub', { name: c?.name || '' }), icon: 'rss', refresh: c?.id };
   }
   if (o.source === 'schedules') {
@@ -67,7 +68,11 @@ export function openItem(o, ctx) {
   if (o.source === 'forms') extra.push(line('chart-column', t('form_answers_n', { n: e.answers ?? 0 }), e.accepting === false ? h('small.muted', ' · ' + t('form_stopped')) : null));
   if (o.source === 'invites') extra.push(line(e.cancelled ? 'ban' : 'users', e.cancelled ? t('invite_cancelled') : e.host ? t('invite_coming', { n: e.coming ?? 0 }) : t('invite_' + (e.answer || 'yes'))));
   if (o.source === 'classes' && !e.teacher) extra.push(line(e.handed ? 'circle-check' : 'hourglass', t(e.handed ? 'class_handed' : 'class_to_hand')));
+  // what somebody else changes while the window is open: said at the top (the calendar behind is already drawn again)
+  const liveNote = h('div');
   const body = h('div.edetail', { style: `--c:${o.color}` },
+    liveNote,
+    e.suspended ? h('sav-alert', { variant: 'danger', appearance: 'soft' }, icon('ban', { slot: 'icon' }), h('b', t('suspended_ev')), ' ', t('suspended_ev_t'), e.suspended.note ? h('div', '“' + e.suspended.note + '”') : null) : null,
     h('div.ehead', h('span.esw'), h('div', h('h2', o.title), h('div.muted', whenText(o, tz)), otherTz ? h('small.muted', otherTz) : null)),
     why ? h('sav-alert.ro-why', { variant: 'neutral', appearance: 'soft' }, icon('lock', { slot: 'icon' }), h('div', h('b', t('read_only_because')), ' ', why.text),
       why.link ? btn(why.label, { size: 'sm', icon: 'external-link', appearance: 'outline', href: why.link, target: o.source === 'cal' ? null : '_self', class: 'ro-go' }) : null,
@@ -80,6 +85,9 @@ export function openItem(o, ctx) {
     tentativeText(o) ? line('circle-alert', tentativeText(o)) : null,
     e.guests?.length ? line('users', h('b', guestsSummary(e.guests)), guestsList(e.guests), writeGuests(o)) : null,
     e.descr ? line('text', linkify(e.descr)) : null,
+    // in a calendar of more people: who changed it last (not oneself), and «Report» for an event of somebody else
+    o.source === 'cal' && e.by ? line('history', t('changed_by', { who: e.by, when: when(e.updated) })) : null,
+    o.source === 'cal' && o.cal?.kind === 'shared' ? h('div.prow', reportButton(() => reportDialog({ send: (b) => api('report.add', { cal: o.cal.id, event: e.id, ...b }), signedIn: true, what: o.title }))) : null,
     line(o.source === 'cal' ? (o.cal?.kind === 'sub' ? 'rss' : o.cal?.kind === 'shared' ? 'users' : 'calendar') : o.source === 'schedules' ? 'vote' : o.source === 'tasks' ? 'list-checks' : o.source === 'forms' ? 'hourglass' : o.source === 'classes' ? 'graduation-cap' : o.source === 'invites' ? 'party-popper' : o.source === 'birthdays' ? 'cake' : o.source === 'trackers' ? 'layout-grid' : 'mail', srcName, o.source === 'cal' && e.busy === false ? h('small.muted', ' · ' + t('shown_free')) : null));
   const actions = [];
   if (!o.readOnly) {
@@ -91,7 +99,55 @@ export function openItem(o, ctx) {
     actions.push({ label: t('close') });
     actions.push({ label: t(e.done ? 'task_reopen' : 'task_done'), icon: 'circle-check', primary: true, run: async () => { const r = await taskDone(e.tid, !e.done); toast(t(e.done ? 'task_reopened' : r.next ? 'task_done_next' : 'task_done_ok'), 'success'); ctx.changed(); } });
   } else actions.push({ label: t('close'), primary: true });
-  const d = dialog({ title: t(o.source === 'tasks' ? 'task' : o.source === 'forms' ? 'form_deadline' : o.source === 'classes' ? 'class_deadline' : o.source === 'invites' ? 'invite_event' : o.source === 'birthdays' ? 'birthday' : o.source === 'trackers' ? 'tracker_item' : 'event'), width: '30rem', body, actions, cls: 'edlg' });
+  const onLive = (ev) => { if (o.source === 'cal') watch(ev.detail.events, e, e.version, liveNote); };
+  addEventListener('savcalendar-live', onLive);
+  const d = dialog({ title: t(o.source === 'tasks' ? 'task' : o.source === 'forms' ? 'form_deadline' : o.source === 'classes' ? 'class_deadline' : o.source === 'invites' ? 'invite_event' : o.source === 'birthdays' ? 'birthday' : o.source === 'trackers' ? 'tracker_item' : 'event'), width: '30rem', body, actions, cls: 'edlg',
+    onclose: () => removeEventListener('savcalendar-live', onLive) });
+}
+
+// ------------------------------------------------------------------ working together: the versions of an event
+
+/**
+ * A window open on an event, when the calendar is read again: somebody else changed it (another version) or deleted
+ * it meanwhile? Said in box (once each). Returns the event as it is now, or null when gone.
+ */
+function watch(events, e, version, box) {
+  if (!e.id) return null;
+  const now = events.find((x) => x.id === e.id);
+  if (now && now.version === version) return now;
+  if (box.dataset.said === String(now?.version ?? 'gone')) return now || null;
+  box.dataset.said = String(now?.version ?? 'gone');
+  put(box, h('sav-alert', { variant: 'warning', appearance: 'soft' }, icon('users', { slot: 'icon' }), now ? (now.by ? t('live_changed_by', { who: now.by }) : t('live_changed')) : t('live_gone')));
+  return now || null;
+}
+
+/** The words of a version of somebody else: who, and what it says now (title and time). */
+function theirs(err) {
+  const x = err.data?.event, who = err.data?.by;
+  if (!x) return t('conflict_gone');
+  const at = x.allDay ? x.start : new Date(x.start).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  return (who ? t('conflict_by', { who }) : t('conflict_t')) + ' ' + t('conflict_now', { title: x.title || t('no_title'), when: at });
+}
+
+/**
+ * A change (a move, a delete) refused because somebody else changed the event meanwhile: keep theirs, or do it anyway on
+ * top of their version. retry(version): the same change again from their version.
+ */
+export function conflictDialog(err, retry, ctx) {
+  ctx.changed();
+  if (!err.data?.event) { toast(t('conflict_gone'), 'neutral'); return; }
+  dialog({ title: t('conflict_title'), width: '28rem', body: h('div.form', h('p', theirs(err))),
+    actions: [{ label: t('conflict_theirs') }, { label: t('conflict_mine'), primary: true, run: async () => { await retry(err.data.event.version); ctx.changed(); } }] });
+}
+
+/** A change made offline met a newer version when it left (assets/store.js): kept, and asked here. */
+export function offlineConflict(x, ctx) {
+  const err = { data: { event: x.now, by: x.by } };
+  const mine = x.body || {};
+  ctx.changed();
+  if (!x.now) { if (x.r === 'cal.event.delete') return; toast(t('conflict_gone'), 'neutral'); return; }
+  dialog({ title: t('conflict_offline'), width: '28rem', body: h('div.form', h('p', t('conflict_offline_t', { title: mine.title || x.now.title || t('no_title') })), h('p.muted', theirs(err))),
+    actions: [{ label: t('conflict_theirs') }, { label: t(x.r === 'cal.event.delete' ? 'conflict_delete' : 'conflict_mine'), primary: true, run: async () => { await api(x.r, { ...mine, version: x.now.version }); toast(t('saved'), 'success'); ctx.changed(); } }] });
 }
 /**
  * «Write to the guests» with SavMail: a new message to the guests of an event (not the ones who said no), its title as the
@@ -135,7 +191,8 @@ const occOf = (o) => (o.e.recurId || o.occ || null);
 
 /** What cal.event.save needs, from an event and some changes. */
 function payload(e, x = {}) {
-  return { id: e.id, cal: e.cal, title: e.title, descr: e.descr, place: e.place, url: e.url, allDay: e.allDay, start: e.start, end: e.end, tz: e.tz, rrule: e.rrule, exdates: e.exdates, status: e.status, busy: e.busy, color: e.color || '', ...x };
+  // version: the one this change starts from (refused when somebody else changed the event meanwhile); none for a new one
+  return { id: e.id, cal: e.cal, title: e.title, descr: e.descr, place: e.place, url: e.url, allDay: e.allDay, start: e.start, end: e.end, tz: e.tz, rrule: e.rrule, exdates: e.exdates, status: e.status, busy: e.busy, color: e.color || '', ...(e.id ? { version: e.version } : {}), ...x };
 }
 
 /**
@@ -172,8 +229,14 @@ export async function moveEvent(o, s, en, ctx) {
   // whole days are dates (s and en: midnights in the zone of the view), moved by whole days
   const nd = Math.round((s - o.s) / 864e5);
   const x = o.allDay ? { start: addDays(o.startKey, nd), end: addDays(o.endKey, nd) } : { start: iso(s), end: iso(en) };
-  const r = await saveChange(o, x, ctx, t('move_repeating'));
-  if (r) toast(t('moved'), 'success');
+  try {
+    const r = await saveChange(o, x, ctx, t('move_repeating'));
+    if (r) toast(t('moved'), 'success');
+  } catch (err) {
+    if (err.code !== 'conflict') throw err;
+    // somebody else changed it meanwhile: theirs, or this move on top of their version
+    conflictDialog(err, (v) => saveChange({ ...o, e: { ...err.data.event, version: v } }, x, ctx, t('move_repeating')), ctx);
+  }
 }
 
 export async function deleteItem(o, ctx) {
@@ -183,7 +246,15 @@ export async function deleteItem(o, ctx) {
     await api('cal.event.delete', { id: o.e.id, scope, occurrence: occOf(o) });
   } else {
     if (!(await confirm(t('delete_event'), t('delete_event_t', { t: o.title }) + (o.e.guests?.length ? ' ' + t('guests_cancel_note') : ''), t('delete')))) return false;
-    await api('cal.event.delete', { id: o.e.id, scope: o.e.recurId ? 'one' : 'all' });
+    // from the version seen: what somebody else changed meanwhile is shown first, not deleted unseen
+    const del = (v) => api('cal.event.delete', { id: o.e.id, scope: o.e.recurId ? 'one' : 'all', version: v });
+    try { await del(o.e.version); } catch (err) {
+      if (err.code !== 'conflict') throw err;
+      if (!err.data?.event) { ctx.changed(); return true; } // already gone
+      dialog({ title: t('conflict_title'), width: '28rem', body: h('div.form', h('p', theirs(err))),
+        actions: [{ label: t('conflict_theirs'), run: () => ctx.changed() }, { label: t('conflict_delete'), danger: true, run: async () => { await del(err.data.event.version); toast(t('deleted'), 'neutral'); ctx.changed(); } }] });
+      return true;
+    }
   }
   toast(t('deleted'), 'neutral');
   ctx.changed();
@@ -326,13 +397,18 @@ export function editEvent(o, init, ctx) {
   const guests = e.recurId ? null : guestsField(o ? e.guests || [] : (e.guests || []).map((g) => ({ email: g.email, name: g.name })));
   // a calendar that goes back into an .ics of SavDrive: what that file does not keep is said here
   const fileNote = h('div');
+  // working together: the version this editing starts from; somebody else's change meanwhile is said at the top
+  let base = e.version, asNew = false;
+  const liveNote = h('div');
+  const onLive = (ev) => { if (o && !asNew) watch(ev.detail.events, e, base, liveNote); };
+  addEventListener('savcalendar-live', onLive);
   const paintNote = () => {
     const f = window.SavOffice?.driveFormat?.(calSel.value), lost = f?.ok ? Object.values(f.lost || {}) : [];
     fileNote.replaceChildren(...(lost.length ? [h('sav-alert', { variant: 'neutral', appearance: 'soft' }, icon('file-text', { slot: 'icon' }), t('drive_lost', { ext: f.ext, what: lost.map((w) => w[getLang() === 'it' ? 1 : 0].toLowerCase()).join(', ') }))] : []));
   };
   calSel.addEventListener('change', paintNote);
   paintNote();
-  const body = h('div.form.eform', title, fileNote, h('div.erow', allSw), h('div.grid2', d1, t1), h('div.grid2', d2, t2), zoneBox, rep, customBox, h('div.prow.end', calSel, h('div.cf', h('span.flabel', t('color')), colorBtn)), place, guests?.el,
+  const body = h('div.form.eform', liveNote, title, fileNote, h('div.erow', allSw), h('div.grid2', d1, t1), h('div.grid2', d2, t2), zoneBox, rep, customBox, h('div.prow.end', calSel, h('div.cf', h('span.flabel', t('color')), colorBtn)), place, guests?.el,
     h('sav-details.pfold', { summary: t('more_details'), appearance: 'plain' }, h('div.stack', url, descr, toggle(t('show_busy'), busy, (v) => { busy = v; }), toggle(t('tentative_l'), tent, (v) => { tent = v; }))));
   times();
   drawCustom();
@@ -346,13 +422,24 @@ export function editEvent(o, init, ctx) {
     else { const a = startMs(), b = endMs(); if (b < a) throw Object.assign(new Error(), { code: 'end_before' }); start = iso(a); end = iso(b); }
     if (!start) throw Object.assign(new Error(), { code: 'bad_time' });
     const x = { cal: calSel.value, title: title.value.trim(), allDay: all, start, end, tz, rrule: ruleNow(), place: place.value.trim(), url: url.value.trim(), descr: descr.value, busy, status: tent ? 'tentative' : 'confirmed', color, ...(guests ? { guests: guests.value() } : {}) };
-    if (!o) { await api('cal.event.save', x); toast(t('saved'), 'success'); ctx.changed(); return; }
-    const r = await saveChange(o, x, ctx);
+    // deleted by somebody else meanwhile: saved again as a new event
+    if (!o || asNew) { await api('cal.event.save', x); toast(t('saved'), 'success'); ctx.changed(); return; }
+    let r;
+    try { r = await saveChange({ ...o, e: { ...o.e, version: base } }, x, ctx); } catch (err) {
+      if (err.code !== 'conflict') throw err;
+      // somebody else changed it meanwhile: nothing is written; what they did is said, and Save again keeps these changes over theirs
+      if (err.data?.event) base = err.data.event.version; else asNew = true;
+      liveNote.dataset.said = '';
+      put(liveNote, h('sav-alert', { variant: 'warning', appearance: 'soft' }, icon('users', { slot: 'icon' }), h('b', t('conflict_title')), ' ', theirs(err), ' ', t(asNew ? 'conflict_save_new' : 'conflict_save_again')));
+      liveNote.scrollIntoView?.({ block: 'nearest' });
+      ctx.changed();
+      return false;
+    }
     if (!r) return false;
     toast(t('saved'), 'success');
     ctx.changed();
   };
-  dialog({ title: t(o ? 'edit_event' : 'new_event'), width: '34rem', body, cls: 'eedit', actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: save }] });
+  dialog({ title: t(o ? 'edit_event' : 'new_event'), width: '34rem', body, cls: 'eedit', actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: save }], onclose: () => removeEventListener('savcalendar-live', onLive) });
   void viewTz;
 }
 
@@ -391,4 +478,4 @@ export async function searchDialog(term, goDay) {
   const d = dialog({ title: t('results_for', { q: term }), width: '30rem', body: rows.length ? h('div.slist', rows) : empty('search', t('nothing_found'), ''), actions: [{ label: t('close') }] });
 }
 
-void copyText; void primary;
+void copyText; void primary; void errText;

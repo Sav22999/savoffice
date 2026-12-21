@@ -112,6 +112,7 @@ function dav_user(): array
 
 $u = dav_user();
 $uid = $u['id'];
+cal_actor($uid); // the events keep who made them and who changed them last (as in the app)
 profile($u);
 
 $P = [
@@ -165,7 +166,14 @@ function dav_cal(array $c): array
 }
 function can_write(array $c): bool
 {
-    return ($c['access'] ?? 'owner') !== 'view';
+    return ($c['access'] ?? 'owner') !== 'view' && !cal_suspension('calendar', (int)$c['id']);
+}
+/** «Add only»: an event that exists can be changed or deleted only by who made it. */
+function may_touch(array $c, ?array $o): bool
+{
+    if (!$o || ($c['access'] ?? 'owner') !== 'add') return true;
+    foreach ($o['rows'] as $r) if ((int)($r['created_by'] ?? 0) !== (int)$GLOBALS['uid']) return false;
+    return true;
 }
 function cal_href(array $c): string
 {
@@ -174,7 +182,7 @@ function cal_href(array $c): string
 
 // what tells a change of a row: its code, when it changed and a checksum of what it says
 const ROW_SUM = "CRC32(CONCAT_WS('|', title, descr, place, url, all_day, starts_at, ends_at, tz, rrule, exdates, status, busy, color, alarms, recur_id, dav_name, uid))";
-const ROW_COLS = 'id, eid, uid, dav_name, recur_id, all_day, starts_at, ends_at, rrule, rrule_until, updated_at, ' . ROW_SUM . ' AS sm';
+const ROW_COLS = 'id, eid, uid, dav_name, recur_id, all_day, starts_at, ends_at, rrule, rrule_until, updated_at, version, created_by, ' . ROW_SUM . ' AS sm';
 
 /**
  * The events of a calendar: [name => ['name', 'uid', 'rows' => light rows, 'updated']]. The rows of one uid are one
@@ -183,7 +191,10 @@ const ROW_COLS = 'id, eid, uid, dav_name, recur_id, all_day, starts_at, ends_at,
 function objects(array $c): array
 {
     $out = [];
+    // an event the administrators suspended: only its owner syncs it
+    $hidden = ($c['access'] ?? 'owner') === 'owner' ? [] : cal_hidden_events([(int)$c['id']]);
     foreach (q('SELECT ' . ROW_COLS . ' FROM ' . t('cal_events') . ' WHERE calendar_id = ? ORDER BY id', [$c['id']])->fetchAll() as $r) {
+        if (isset($hidden[$c['id'] . ' ' . $r['uid']])) continue;
         $k = $r['uid'];
         if (!isset($out[$k])) $out[$k] = ['uid' => $r['uid'], 'name' => '', 'rows' => [], 'updated' => $r['updated_at']];
         $out[$k]['rows'][] = $r;
@@ -204,6 +215,7 @@ function object_of(array $c, string $name): ?array
     $rows = q('SELECT ' . ROW_COLS . ' FROM ' . t('cal_events') . ' WHERE calendar_id = ? AND dav_name = ? ORDER BY id', [$c['id'], $name])->fetchAll();
     if (!$rows) $rows = q('SELECT ' . ROW_COLS . ' FROM ' . t('cal_events') . ' WHERE calendar_id = ? AND uid = ? AND (dav_name IS NULL OR dav_name = \'\') ORDER BY id', [$c['id'], $uidOf])->fetchAll();
     if (!$rows) return null;
+    if (($c['access'] ?? 'owner') !== 'owner' && cal_event_suspended((int)$c['id'], (string)$rows[0]['uid'])) return null;
     return ['uid' => $rows[0]['uid'], 'name' => $name, 'rows' => $rows, 'updated' => max(array_column($rows, 'updated_at'))];
 }
 function obj_href(array $c, array $o): string
@@ -212,7 +224,9 @@ function obj_href(array $c, array $o): string
 }
 function etag(array $o): string
 {
-    return '"' . md5(implode('#', array_map(fn($r) => $r['eid'] . ':' . $r['updated_at'] . ':' . $r['sm'], $o['rows']))) . '"';
+    // the version of each row too: a change made in the app (or by another device) always gives another ETag, so an
+    // If-Match of a device that read it before is refused (412) instead of writing over it
+    return '"' . md5(implode('#', array_map(fn($r) => $r['eid'] . ':' . $r['updated_at'] . ':' . ($r['version'] ?? 1) . ':' . $r['sm'], $o['rows']))) . '"';
 }
 /** The CTag of a calendar: changes whenever one of its events is added, changed or deleted, or its name or colour. */
 function ctag(array $c): string
@@ -497,6 +511,8 @@ switch ($method) {
         $ifNone = trim((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
         if ($ifNone === '*' && $old) plain(412, 'It exists already');
         if ($ifMatch !== '' && ($ifMatch === '*' ? !$old : (!$old || !in_array(etag($old), array_map('trim', explode(',', $ifMatch)), true)))) plain(412, 'It changed meanwhile');
+        if (!may_touch($cal, $old)) plain(403, 'You can add events to this calendar, not change the ones of others');
+        if ($old && cal_event_suspended((int)$cal['id'], (string)$old['uid'])) plain(403, 'This event was suspended by the administrators');
         // the same UID under another name of this calendar: the same event (the client may have lost track of its name)
         if (!$old) {
             $rows = q('SELECT ' . ROW_COLS . ' FROM ' . t('cal_events') . ' WHERE calendar_id = ? AND uid = ? ORDER BY id', [$cal['id'], $evUid])->fetchAll();
@@ -527,6 +543,12 @@ switch ($method) {
         $colors = [];
         if ($old) {
             $full = q('SELECT id, recur_id, color FROM ' . t('cal_events') . ' WHERE id IN (' . implode(',', array_map(fn($r) => (int)$r['id'], $old['rows'])) . ') FOR UPDATE')->fetchAll();
+            // the If-Match again, now that the rows are locked: a change that came in between (the app, another device) wins
+            if ($ifMatch !== '' && $ifMatch !== '*') {
+                $rows = q('SELECT ' . ROW_COLS . ' FROM ' . t('cal_events') . ' WHERE id IN (' . implode(',', array_map(fn($r) => (int)$r['id'], $old['rows'])) . ') ORDER BY id')->fetchAll();
+                $now = ['rows' => $rows];
+                if (!in_array(etag($now), array_map('trim', explode(',', $ifMatch)), true)) { db()->rollBack(); plain(412, 'It changed meanwhile'); }
+            }
             foreach ($full as $r) { $byRid[(string)$r['recur_id']] = (int)$r['id']; $colors[(string)$r['recur_id']] = $r['color']; }
         }
         $kept = [];
@@ -558,10 +580,16 @@ switch ($method) {
         $o = object_of($cal, (string)$objName);
         if (!$o) plain(404, 'Not found');
         $ifMatch = trim((string)($_SERVER['HTTP_IF_MATCH'] ?? ''));
-        if (!can_write($cal)) plain(403, 'This calendar is shared with you to see it only');
-        if ($ifMatch !== '' && $ifMatch !== '*' && !in_array(etag($o), array_map('trim', explode(',', $ifMatch)), true)) plain(412, 'It changed meanwhile');
+        if (!can_write($cal) || !may_touch($cal, $o)) plain(403, 'This calendar is shared with you to see it only');
         $before = series_rows((int)$cal['id'], $o['uid']);
-        q('DELETE FROM ' . t('cal_events') . ' WHERE id IN (' . implode(',', array_map(fn($r) => (int)$r['id'], $o['rows'])) . ')');
+        // checked with the rows locked: a change that came in between is not deleted without the device seeing it first
+        db()->beginTransaction();
+        q('SELECT id FROM ' . t('cal_events') . ' WHERE id IN (' . implode(',', array_map(fn($r) => (int)$r['id'], $o['rows'])) . ') FOR UPDATE');
+        $now = object_of($cal, (string)$objName);
+        if (!$now) { db()->rollBack(); plain(404, 'Not found'); }
+        if ($ifMatch !== '' && $ifMatch !== '*' && !in_array(etag($now), array_map('trim', explode(',', $ifMatch)), true)) { db()->rollBack(); plain(412, 'It changed meanwhile'); }
+        q('DELETE FROM ' . t('cal_events') . ' WHERE id IN (' . implode(',', array_map(fn($r) => (int)$r['id'], $now['rows'])) . ')');
+        db()->commit();
         // the guests: a cancellation (or an update, when other rows of the event stay)
         if (series_rows((int)$cal['id'], $o['uid'])) set_guests($cal, $o['uid'], null, $before);
         else cancel_guests($cal, $o['uid'], $before);
