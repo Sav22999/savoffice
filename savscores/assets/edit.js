@@ -24,12 +24,29 @@ export function fill(from, to, dots = false) {
   return out;
 }
 
+// the beat of a compound measure (6/8: a dotted quarter) while write() works in it: the rests it leaves follow the beats
+// (8th 8th 8th | dotted quarter, not 8th quarter quarter, which hides the second beat). 0 elsewhere: powers of two do it
+let BEAT = 0;
+const compoundBeat = (ts) => (ts && ts[1] >= 8 && ts[0] > 3 && ts[0] % 3 === 0 ? (3 * WHOLE) / ts[1] : 0);
+/** The rests that fill [from, to): by the beats of a compound measure, a whole beat as one dotted rest. */
+function restFill(from, to, ratio) {
+  if (!BEAT || ratio) return fill(from, to);
+  const out = [];
+  let p = from;
+  while (p < to - .5) {
+    const next = Math.min(to, (Math.floor(p / BEAT) + 1) * BEAT);
+    if (p % BEAT === 0 && next - p === BEAT) out.push({ d: WHOLE / (BEAT / 1.5), dt: 1 });
+    else out.push(...fill(p, next));
+    p = next;
+  }
+  return out;
+}
 const tickLen = (e, len) => (e.d ? ticksOf(e) : len);
 const withoutUndef = (e) => { for (const k of Object.keys(e)) if (e[k] === undefined) delete e[k]; return e; };
 
 /** The pieces of an event cut to [from, to): the first keeps it (id, words), the others are tied copies; rests stay rests. */
 function pieces(e, from, to, ratio = null) {
-  const ds = fill(from, to, !e.r);
+  const ds = e.r ? restFill(from, to, ratio) : fill(from, to, true);
   return ds.map((x, j) => {
     if (e.r) return restEvent(x.d, { ...(x.dt ? { dt: x.dt } : {}), ...(ratio ? { tp: ratio } : {}), ...(e.hid ? { hid: 1 } : {}) });
     const base = j === 0 ? { ...e } : { id: uid(), n: e.n };
@@ -37,7 +54,7 @@ function pieces(e, from, to, ratio = null) {
   });
 }
 /** Rests for [from, to). */
-const rests = (from, to, ratio = null, hid = false) => fill(from, to).map((x) => restEvent(x.d, { ...(ratio ? { tp: ratio } : {}), ...(hid ? { hid: 1 } : {}) }));
+const rests = (from, to, ratio = null, hid = false) => restFill(from, to, ratio).map((x) => restEvent(x.d, { ...(x.dt ? { dt: x.dt } : {}), ...(ratio ? { tp: ratio } : {}), ...(hid ? { hid: 1 } : {}) }));
 
 /** The full timeline of a voice (an empty voice 2 is made of hidden rests to write into). */
 function timelineOf(voice, len, v) {
@@ -141,10 +158,12 @@ export function write(measures, settings, mi, sk, v, a, L, spec) {
       ...(spec.notes ? { n: spec.notes.map((n) => withoutUndef({ ...n, ti: more ? 1 : n.ti })) } : { r: 1 }),
       ...(isFirst ? spec.extra || {} : {}),
     });
+    BEAT = compoundBeat(w.ts);
     const r = writeInMeasure(vs[v], len, v, at, take, make, left);
+    BEAT = 0;
     vs[v] = r.voice;
     while (vs.length <= v) vs.push([]);
-    list[m] = { ...cur, s: { ...cur.s, [sk]: tidy(vs, len) } };
+    list[m] = { ...cur, s: { ...cur.s, [sk]: tidy(vs, len, !spec.notes) } }; // a rest written stays as written
     changed.add(m);
     if (isFirst) first = r.id;
     if (r.inTuplet) { at = r.end; left = 0; } // inside a tuplet: it ends there, at the latest with the tuplet
@@ -153,12 +172,16 @@ export function write(measures, settings, mi, sk, v, a, L, spec) {
   }
   return { measures: list, changed, id: first, next: { mi: m, at }, added };
 }
-/** The voices of a staff tidied: voice 2 gone when it holds only rests, voice 1 a whole rest when empty. */
-export function tidy(vs, len) {
+/**
+ * The voices of a staff tidied: voice 2 gone when it holds only rests, voice 1 a whole rest when empty. keep: rests were
+ * written on purpose (Rest, 0, a rest of a length): they stay as written, in voice 1 and in voice 2 (its visible ones).
+ */
+export function tidy(vs, len, keep = false) {
   const out = vs.map((x) => x || []);
   const v1 = out[0];
-  if (!v1.length || (v1.every((e) => e.r && !e.dyn && !e.lyr && !e.ch && !e.tx && !e.tp) && v1.length > 0)) out[0] = [v1.length === 1 && v1[0].d === 0 ? v1[0] : restEvent(0)];
-  if (out[1] && out[1].every((e) => e.r && !e.dyn && !e.lyr && !e.ch && !e.tx)) out.length = 1;
+  const plain = (e) => e.r && !e.dyn && !e.lyr && !e.ch && !e.tx;
+  if (!v1.length || (!keep && v1.length > 0 && v1.every((e) => plain(e) && !e.tp))) out[0] = [v1.length === 1 && v1[0].d === 0 ? v1[0] : restEvent(0)];
+  if (out[1] && out[1].every((e) => plain(e) && (!keep || e.hid))) out.length = 1;
   void len;
   return out;
 }

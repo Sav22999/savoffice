@@ -422,7 +422,13 @@ export const voiceLen = (voice, len) => (voice || []).reduce((a, e) => a + (e.d 
 export function fixVoice(voice, len, first) {
   let v = (voice || []).filter(Boolean);
   const plain = (e) => e.r && !e.dyn && !e.lyr?.length && !e.ch && !e.tx;
-  if (!v.length || v.every(plain)) return first ? [v.length === 1 && v[0].d === 0 ? v[0] : restEvent(0)] : [];
+  if (!v.length) return first ? [restEvent(0)] : [];
+  if (v.every(plain)) {
+    // only rests: a whole rest (voice 2: nothing). Several rests in a row in voice 1, and the visible rests of voice 2,
+    // stay as written: Rest writes them on purpose, and an edition may print them so
+    const kept = first ? v.length > 1 && !v.some((e) => e.d === 0) : v.some((e) => !e.hid);
+    if (!kept) return first ? [v.length === 1 && v[0].d === 0 ? v[0] : restEvent(0)] : [];
+  }
   v = v.map((e) => (e.d === 0 && !e.r ? { ...e, d: 1 } : e));
   if (v.some((e) => e.d === 0) && v.length > 1) v = v.filter((e) => e.d !== 0);
   if (v.length === 1 && v[0].d === 0) return v;

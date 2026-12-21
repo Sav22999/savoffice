@@ -15,6 +15,9 @@ import { S, api, guests, isGuest } from './store.js';
 import { commands, go, ownShortcuts, prefs, setPrefs, userMenu } from './account.js';
 import { CLEF_MID, DURS, INSTRUMENT, STEPS, cleanItems, cleanSettings, clone, drumAt, emptyMeasure, fixAll, keyAlters, midiOf, nameOf, plainTicks, restEvent, staffKeys, ticksOf, uid, walk } from './model.js';
 import { layout, writtenKey } from './engrave.js';
+import { G } from './glyphs.js';
+// the symbol of each rest (as engrave.js draws them), for the rest that follows the mouse with the Rest tool
+const REST_GLYPH = { 1: 'rests.0', 2: 'rests.1', 4: 'rests.2', 8: 'rests.3', 16: 'rests.4', 32: 'rests.5', 64: 'rests.6' };
 import { pageSVG } from './render.js';
 import * as E from './edit.js';
 import { createPlayer } from './play.js';
@@ -67,7 +70,8 @@ export async function editorScreen(root, id) {
 
   /** sel: null | {k: 'ev', id, ni (-1: the whole event)} | {k: 'range', m0, m1, s0, s1}. input: the bar of the notes. */
   let sel = null, caret = null, ghost = null, playAt = null, gone = false, textEd = null;
-  const input = { on: false, d: 4, dt: 0, v: 0 };
+  // rest: the Rest tool is on (a click on a staff writes a rest of d, as a click writes a note with it off)
+  const input = { on: false, d: 4, dt: 0, v: 0, rest: false };
   let zoom = P.zoom || (mobile() ? .8 : 1), lastStep = null;
   /** The language of the names of the notes: chosen in the settings, else the one of the score, else of the app. */
   const noteLang = () => P.noteLang || settings.nl || (it ? 'it' : 'en');
@@ -312,9 +316,13 @@ export async function editorScreen(root, id) {
     if (ghost && input.on) {
       const b = ghost.box, y = b.top + 2 - ghost.pos * .5, o = pageEls[b.page]?.over;
       if (o) {
-        for (let p = 6; p <= ghost.pos; p += 2) o.append(svgEl('line', { class: 'gl', x1: ghost.x - .35, x2: ghost.x + 1.65, y1: b.top + 2 - p * .5, y2: b.top + 2 - p * .5 }));
-        for (let p = -6; p >= ghost.pos; p -= 2) o.append(svgEl('line', { class: 'gl', x1: ghost.x - .35, x2: ghost.x + 1.65, y1: b.top + 2 - p * .5, y2: b.top + 2 - p * .5 }));
-        o.append(svgEl('ellipse', { class: 'ghost' + (input.v ? ' v2' : ''), cx: ghost.x + .65, cy: y, rx: .66, ry: .52 }));
+        if (!input.rest) for (let p = 6; p <= ghost.pos; p += 2) o.append(svgEl('line', { class: 'gl', x1: ghost.x - .35, x2: ghost.x + 1.65, y1: b.top + 2 - p * .5, y2: b.top + 2 - p * .5 }));
+        if (!input.rest) for (let p = -6; p >= ghost.pos; p -= 2) o.append(svgEl('line', { class: 'gl', x1: ghost.x - .35, x2: ghost.x + 1.65, y1: b.top + 2 - p * .5, y2: b.top + 2 - p * .5 }));
+        if (input.rest) {
+          // the rest that a click writes there: its symbol, on the middle line (a whole rest hangs from the fourth one)
+          const g = G[REST_GLYPH[input.d] || 'rests.2'];
+          o.append(svgEl('path', { class: 'ghost' + (input.v ? ' v2' : ''), d: g[0], transform: `translate(${ghost.x} ${b.top + (input.d <= 1 ? 1 : 2)})` }));
+        } else o.append(svgEl('ellipse', { class: 'ghost' + (input.v ? ' v2' : ''), cx: ghost.x + .65, cy: y, rx: .66, ry: .52 }));
       }
     }
     if (playAt) {
@@ -381,7 +389,7 @@ export async function editorScreen(root, id) {
   function setInput(on) {
     input.on = on;
     if (on) { startCaret(); const x = selEv(); if (x && !x.e.r) lastStep = x.e.n[sel.ni >= 0 ? sel.ni : x.e.n.length - 1].s; }
-    else { caret = null; ghost = null; }
+    else { caret = null; ghost = null; input.rest = false; }
     wrap.classList.toggle('inputting', on);
     syncBar(); paint();
   }
@@ -852,12 +860,18 @@ export async function editorScreen(root, id) {
   let hinted = 0;
   const inputHint = () => { if (Date.now() - hinted < 6000) return; hinted = Date.now(); toast(t('input_how'), 'neutral'); };
   const dotB = iconBtn('m-dot', t('dot'), () => toggleDot(1), { kbd: '.' }), ddotB = iconBtn('m-ddot', t('ddot'), () => toggleDot(2));
-  // a rest: written at the cursor while entering notes, or what the selection becomes; with neither, how to do it
-  const restHow = () => toast(t('rest_how'), 'neutral');
-  const restOf = (d) => {
-    if (!input.on && !selEv() && sel?.k !== 'range') return restHow();
-    if (d) { input.d = d; input.dt = 0; syncBar(); }
+  // Rest, as the durations: a tool. While entering notes it is chosen (or put away) and a click on a staff writes a rest
+  // there, as a click writes a note; 0 writes one at once at the cursor, as the letters do for notes. With Note input off
+  // the selection becomes a rest; with nothing selected Note input starts with the Rest tool on
+  const restTool = (on) => { input.rest = on; if (ghost) paint(); syncBar(); };
+  const restKey = () => {
     if (input.on) return enter(null);
+    return restOf(0);
+  };
+  const restOf = (d) => {
+    if (input.on) { if (d) { input.d = d; input.dt = 0; } restTool(d ? true : !input.rest); return; }
+    if (!selEv() && sel?.k !== 'range') { if (d) { input.d = d; input.dt = 0; } setInput(true); restTool(true); toast(t('rest_click'), 'neutral'); return; }
+    if (d) { input.d = d; input.dt = 0; syncBar(); }
     const x = d && selEv();
     if (!x) return toRest();
     // the note selected becomes a rest of that length, in one step (one undo)
@@ -867,6 +881,8 @@ export async function editorScreen(root, id) {
     sel = { k: 'ev', id: r.id || x.e.id, ni: -1 };
     paint(); refreshProps();
   };
+  // the rests of one length (optional buttons of the bar): the Rest tool with that duration
+  const restBs = Object.fromEntries([1, 2, 4, 8, 16, 32, 64].map((d) => [d, iconBtn('m-r' + d, t('rest_' + d), () => restOf(d))]));
   const restB = iconBtn('m-rest', t('rest'), () => restOf(0), { kbd: '0' }), tieB = iconBtn('m-tie', t('tie'), () => toggleTie(), { kbd: '+' });
   const flatB = iconBtn('m-flat', t('flat'), () => setAcc(-1), { kbd: '-' }), natB = iconBtn('m-natural', t('natural'), () => setAcc(0), { kbd: '=' }), sharpB = iconBtn('m-sharp', t('sharp'), () => setAcc(1), { kbd: '↑' });
   const tupB = iconBtn('m-tuplet', t('triplet'), () => tuplet(3), { kbd: 'Mod+3' }), flipB = iconBtn('flip-vertical-2', t('flip'), () => flipStem(), { kbd: 'X' });
@@ -876,6 +892,8 @@ export async function editorScreen(root, id) {
   const kbdB = iconBtn('piano', t('keyboard'), () => toggleKeys());
   function syncBar() {
     inputB.on(input.on);
+    restB.on(input.on && input.rest);
+    for (const [d, b] of Object.entries(restBs)) b.on(input.on && input.rest && +d === input.d);
     for (const [d, b] of Object.entries(durB)) b.on(+d === input.d);
     dotB.on(input.dt === 1); ddotB.on(input.dt === 2);
     for (const [b, v] of [[v1B, 0], [v2B, 1]]) { b.variant = input.v === v ? 'primary' : 'neutral'; b.appearance = input.v === v ? 'soft' : 'ghost'; }
@@ -884,7 +902,7 @@ export async function editorScreen(root, id) {
   // every button of the bar of the notes has an id: which ones the bar shows and in what order is a choice of each person
   // (⋮ → Customise the bars, the window shared by the apps of SavOffice, kept with the account in prefs().bars.tools)
   const NB = { input: inputB, ...Object.fromEntries(Object.entries(durB).map(([d, b]) => ['d' + d, b])), dot: dotB, ddot: ddotB, rest: restB, tie: tieB,
-    ...Object.fromEntries([1, 2, 4, 8, 16, 32, 64].map((d) => ['r' + d, iconBtn('m-r' + d, t('rest_' + d), () => restOf(d))])),
+    ...Object.fromEntries(Object.entries(restBs).map(([d, b]) => ['r' + d, b])),
     dflat: iconBtn('m-dflat', t('dflat'), () => setAcc(-2)), flat: flatB, natural: natB, sharp: sharpB, dsharp: iconBtn('m-dsharp', t('dsharp'), () => setAcc(2)),
     voices: h('span.vbs', v1B, v2B), tuplet: tupB, flip: flipB,
     octUp: iconBtn('arrow-up', t('oct_up'), () => transposeSel('oct', true), { kbd: 'Mod+↑' }), octDown: iconBtn('arrow-down', t('oct_down'), () => transposeSel('oct', false), { kbd: 'Mod+↓' }),
@@ -1013,7 +1031,7 @@ export async function editorScreen(root, id) {
   function updateStatusLine() {
     const x = selEv();
     let s = '';
-    if (input.on) s = t('st_input', { d: t('dur_' + input.d) + (input.dt ? (input.dt === 2 ? ' ' + t('ddot').toLowerCase() : ' ' + t('dot').toLowerCase()) : ''), v: input.v + 1 });
+    if (input.on) s = t(input.rest ? 'st_rest' : 'st_input', { d: t('dur_' + input.d) + (input.dt ? (input.dt === 2 ? ' ' + t('ddot').toLowerCase() : ' ' + t('dot').toLowerCase()) : ''), v: input.v + 1 });
     else if (x) {
       const p = partOf(x.sk), beat = 1 + Math.floor(E.startOf(measures()[x.mi].s[x.sk][x.v], info[x.mi].len, x.ei) / (1920 / info[x.mi].ts[1]));
       const what = x.e.r ? t('rest') + (x.e.d ? ' · ' + t('dur_' + x.e.d) : '') : (sel.ni >= 0 ? nameOf(x.e.n[sel.ni], noteLang()) : x.e.n.map((n) => nameOf(n, noteLang())).join(' ')) + ' · ' + t('dur_' + x.e.d);
@@ -1047,6 +1065,7 @@ export async function editorScreen(root, id) {
     const p = partOf(sk);
     if (!input.on && !chord) { ensurePlayer().preview(m + (p?.tr || 0) * 0, p?.ins || 'piano'); const x = selEv(); if (x && !x.e.r) mapNotes(() => n); else if (!x) inputHint(); return; }
     if (chord || (input.on && false)) return addNote(n);
+    if (input.rest) restTool(false); // a key of the piano writes a note: the Rest tool is put away
     enter([n]);
   }
   const toggleKeys = () => { keysBox.hidden = !keysBox.hidden; if (!keysBox.hidden && !keysBox.firstChild) buildKeys(); kbdB.on(!keysBox.hidden); ed.setPref({ keys: !keysBox.hidden }); };
@@ -1095,6 +1114,7 @@ export async function editorScreen(root, id) {
       const s = spotAt(pt);
       if (!s) return;
       caret = { mi: s.box.mi, sk: s.box.sk, v: input.v, at: s.at };
+      if (input.rest) { enter(null); return; } // the Rest tool: a rest of the duration chosen, where the click is
       lastStep = s.box.mid + s.pos;
       const letter = ((s.box.mid + s.pos) % 7 + 7) % 7;
       const n = { s: s.box.mid + s.pos };
@@ -1221,7 +1241,7 @@ export async function editorScreen(root, id) {
     if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); if (e.shiftKey && sel) { const mi = selMeasure(), ks = keys(), si = ks.indexOf(selStaff()); const a = sel.k === 'range' ? sel : { m0: mi, m1: mi, s0: si, s1: si }; const m1 = Math.max(a.m0, Math.min(measures().length - 1, a.m1 + (k === 'ArrowRight' ? 1 : -1))); select({ k: 'range', m0: a.m0, m1, s0: a.s0, s1: a.s1 }, true); return; } step(k === 'ArrowLeft' ? -1 : 1); return; }
     if (/^Digit[1-7]$/.test(e.code) && !e.altKey && !e.shiftKey) { e.preventDefault(); setDuration([64, 32, 16, 8, 4, 2, 1][+e.code.slice(5) - 1], 0); return; }
     if (e.altKey && /^Digit[2-9]$/.test(e.code)) { e.preventDefault(); addInterval(+e.code.slice(5)); return; }
-    if (k === '0' || e.code === 'Digit0') { e.preventDefault(); restOf(0); return; }
+    if (k === '0' || e.code === 'Digit0') { e.preventDefault(); restKey(); return; }
     if (k === '.') { e.preventDefault(); toggleDot(1); return; }
     if (k === '+') { e.preventDefault(); toggleTie(); return; }
     if (k === '-' && !e.altKey) { e.preventDefault(); setAcc(-1); return; }
@@ -1238,7 +1258,7 @@ export async function editorScreen(root, id) {
     if (L2 >= 0 && !e.altKey && low.length === 1) {
       e.preventDefault();
       if (e.shiftKey) { addToChord(L2); return; }
-      if (input.on) { const c = caret || (startCaret(), caret); if (c) enter([noteFor(L2, c.mi, c.sk)]); return; }
+      if (input.on) { if (input.rest) restTool(false); const c = caret || (startCaret(), caret); if (c) enter([noteFor(L2, c.mi, c.sk)]); return; }
       const x = selEv();
       if (x && !x.e.r) { mapNotes((n) => { const s = E.nearest(L2, n.s), a = keyAlters(keyOf(x.mi, x.sk))[L2]; return { ...n, s, a: a || undefined }; }); const y = selEv(); if (y) previewNotes(y.e.n, y.sk); }
       else if (x) { setInput(true); enter([noteFor(L2, x.mi, x.sk)]); }

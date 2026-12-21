@@ -1,7 +1,15 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.7.1';
+export const VERSION = '1.8.0';
 
 export const CHANGES = [
+  {
+    v: '1.8.0', date: '2026-12-21', items: [
+      ['Rest works like a duration: press it (it stays on) and click on the staff where each rest goes, with the rest shown under the mouse; 0 still writes one at once at the cursor, and Rest again or a letter goes back to notes. With nothing selected it turns on Note input with Rest on', 'Pausa funziona come una durata: premila (resta accesa) e fai clic sul pentagramma dove va ogni pausa, con la pausa che segue il mouse; 0 la scrive ancora subito al cursore, e di nuovo Pausa o una lettera tornano alle note. Senza nulla di selezionato accende Inserimento note con Pausa attiva'],
+      ['A rest written in an empty measure, or in voice 2, stays as written instead of disappearing into the whole-measure rest, also when the score is opened again', 'Una pausa scritta in una battuta vuota, o nella voce 2, resta com’è scritta invece di sparire nella pausa di battuta intera, anche quando riapri lo spartito'],
+      ['In 6/8, 9/8 and 12/8 the rests around what you write follow the beats (eighth, eighth, eighth, then a dotted quarter rest)', 'In 6/8, 9/8 e 12/8 le pause attorno a quello che scrivi seguono i movimenti (croma, croma, croma, poi una pausa di semiminima puntata)'],
+      ['MusicXML: hidden rests are saved hidden and opened hidden, and the rests of a file are opened as the edition writes them', 'MusicXML: le pause nascoste si salvano e si aprono nascoste, e le pause di un file si aprono come le scrive l’edizione'],
+    ],
+  },
   {
     v: '1.7.1', date: '2026-12-21', items: [
       ['In English the stars are now called favourites: «Add to favourites», «Remove from favourites» and the «Favourites» list, as «Preferiti» in Italian', 'In inglese le stelle ora si chiamano favourites: «Add to favourites», «Remove from favourites» e l’elenco «Favourites», come «Preferiti» in italiano'],

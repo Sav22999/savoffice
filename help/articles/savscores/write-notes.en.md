@@ -20,7 +20,7 @@ Click the measure where you want to begin, then press **Note input** in the bar 
 
 | Keys | What they do |
 |---|---|
-| [[key:0]] | a rest of the chosen duration |
+| [[key:0]] | a rest of the chosen duration, at once at the cursor |
 | [[key:.]] | the dot for the notes you write next; again to remove it (**Double dot** in the bar for two) |
 | [[key:+]] | writes the last note again, tied to it |
 | [[key:Up]] [[key:Down]] | the last note up or down a semitone |
@@ -32,6 +32,8 @@ The letters are always the English ones, even when the names of the notes are in
 ## With the mouse or a finger
 
 With note input on, move over the staff: a preview of the note shows where it will go. Click (or touch) at the right height to write it. The duration is the one chosen in the bar of the notes.
+
+Rests are written the same way: press **Rest** in the bar of the notes (it stays on), choose the duration and click on the staff where each rest goes; the preview shows the rest. **Rest** again, or a letter, to go back to notes. With note input off and nothing selected, **Rest** turns it on this way. With a note selected and note input off, **Rest** turns the note into a rest instead.
 
 ## With the piano keyboard
 

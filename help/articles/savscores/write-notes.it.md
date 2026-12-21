@@ -20,7 +20,7 @@ Fai clic sulla battuta da cui vuoi iniziare, poi premi **Inserimento note** nell
 
 | Tasti | Cosa fanno |
 |---|---|
-| [[key:0]] | una pausa della durata scelta |
+| [[key:0]] | una pausa della durata scelta, subito al cursore |
 | [[key:.]] | il punto per le note che scrivi dopo; di nuovo per toglierlo (**Doppio punto** nella barra per due) |
 | [[key:+]] | scrive di nuovo l’ultima nota, legata a quella (legatura di valore) |
 | [[key:Up]] [[key:Down]] | l’ultima nota su o giù di un semitono |
@@ -32,6 +32,8 @@ Le lettere sono sempre quelle inglesi, anche se i nomi delle note sono in un’a
 ## Con il mouse o un dito
 
 Con l’inserimento note attivo, passa sul pentagramma: un’anteprima della nota mostra dove andrà. Fai clic (o tocca) all’altezza giusta per scriverla. La durata è quella scelta nella barra delle note.
+
+Le pause si scrivono allo stesso modo: premi **Pausa** nella barra delle note (resta acceso), scegli la durata e fai clic sul pentagramma dove va ogni pausa; l’anteprima mostra la pausa. Di nuovo **Pausa**, o una lettera, per tornare alle note. Se l’inserimento note è spento e non hai selezionato nulla, **Pausa** lo accende già così. Con una nota selezionata e l’inserimento note spento, invece, **Pausa** trasforma la nota in pausa.
 
 ## Con la tastiera del pianoforte
 

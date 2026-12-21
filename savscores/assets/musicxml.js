@@ -91,7 +91,7 @@ export function toMusicXML(score) {
             if (e.ch) x += harmony(e.ch, staffTag);
             const notes = e.r ? [null] : e.n;
             notes.forEach((n, ni) => {
-              x += '      <note>';
+              x += e.r && e.hid ? '      <note print-object="no">' : '      <note>'; // a hidden rest (what fills voice 2) stays hidden
               if (ni > 0) x += '<chord/>';
               if (!n) x += e.d === 0 ? '<rest measure="yes"/>' : '<rest/>';
               else if (drums) { const [step, oct] = [STEPS[((n.s % 7) + 7) % 7], Math.floor(n.s / 7)]; x += `<unpitched><display-step>${step}</display-step><display-octave>${oct}</display-octave></unpitched>`; }
@@ -259,7 +259,7 @@ export function fromMusicXML(text, fallbackTitle = '') {
     const wi = w.find((q) => q.m === x), s = {};
     for (const k of keys) {
       const vs = x.s[k] || [[restEvent(0)]], len = wi.len;
-      s[k] = tidy(vs.map((v, j) => padVoice(v, len, j)), len);
+      s[k] = tidy(vs.map((v, j) => padVoice(v, len, j)), len, true); // the rests as the edition prints them (fixVoice: a lone one becomes a whole rest)
     }
     return { ...x, s };
   });
@@ -410,7 +410,7 @@ function readPart(pe, lines) {
           delete pendingLineStarts[st]; delete pendingLineStops[st];
           lastEventByStaff[st] = ev.id;
         }
-        if (rest) { if (!ev.n) ev.r = 1; }
+        if (rest) { if (!ev.n) { ev.r = 1; if (el.getAttribute('print-object') === 'no') ev.hid = 1; } } // a rest not printed: hidden here too
         else {
           const p = kid(el, 'pitch'), up = kid(el, 'unpitched');
           let note = null;
