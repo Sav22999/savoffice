@@ -1,7 +1,12 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.0';
+export const VERSION = '1.3.1';
 
 export const CHANGES = [
+  {
+    v: '1.3.1', date: '2026-12-21', items: [
+      ['The privacy notice and the terms speak of the SavOffice account, the same in every app, and link the common ones of SavOffice, which always apply too; the notice in a card of the settings keeps its room from the edges', 'L’informativa privacy e i termini parlano dell’account di SavOffice, lo stesso in tutte le app, e rimandano a quelli comuni di SavOffice, che valgono sempre anche loro; l’avviso in una scheda delle impostazioni ritrova lo spazio dai bordi'],
+    ],
+  },
   {
     v: '1.3.0', date: '2026-12-21', items: [
       ['Share a diagram as in SavDocuments: people by email who can look at it or edit it (editing until a date, or access only at some times), anyone with the link as viewer or editor (editing needs an account), and single-use invite links; shared diagrams are in «Shared with me»', 'Condividi un diagramma come in SavDocuments: persone per email che possono guardarlo o modificarlo (modifica fino a una data, o accesso solo in certi orari), chiunque abbia il link come lettore o editor (per modificare serve un account) e link d’invito monouso; i diagrammi condivisi sono in «Condivisi con me»'],
