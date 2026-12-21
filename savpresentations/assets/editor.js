@@ -21,10 +21,11 @@ import { sampleChart, sampleTable, CHARTS, CHART_ICONS } from './parts.js';
 import { gridPanel, GRIDS, gridOf, firstFree, cellRect, arrange, inCell, readOne, growGrid, nextGrid, assign, makeRoom } from './grid.js';
 import { pageRulesDialog, pageName } from './pages.js';
 import { plain, textToHtml, fragment, serialize, okLink } from './richtext.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 export async function deckScreen(app, deckId, q) {
   document.body.classList.add('ed');
-  app.append(h('div.center', h('sav-spinner', { style: 'font-size:2rem' })));
+  app.append(h('div', { style: 'padding:0 1rem' }, skeleton('page')));
   let data, x = null;
   // ?g=: a presentation of a guest (no account, SavOffice.guest): like one of this browser, but only in memory (local.js)
   const guestId = q.get('g') || '', localId = q.get('l') || guestId;

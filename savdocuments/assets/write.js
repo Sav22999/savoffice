@@ -14,6 +14,7 @@ import { charsDialog, diagramDialog, drawDialog, linkDialog, mathDialog, noteDia
 import { reportDialog, shareDialog } from './share.js';
 import { can, importFile, pickFile } from './actions.js';
 import { prefs, ownShortcuts, setPrefs, userMenu } from './account.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const TYPES = ['p', 'title', 'subtitle', 'h1', 'h2', 'h3', 'h4', 'lead', 'small', 'drop', 'blockquote', 'pre'];
 const TYPE_ICONS = { p: 'pilcrow', title: 'type', subtitle: 'case-sensitive', h1: 'heading-1', h2: 'heading-2', h3: 'heading-3', h4: 'heading-4', lead: 'text-cursor-input', small: 'baseline', drop: 'a-large-small', blockquote: 'quote', pre: 'square-code' };
@@ -749,7 +750,7 @@ export async function openWriter(root, pid, opt = {}) {
 
   async function drawHistory() {
     const body = W.pbody;
-    put(body, h('sav-spinner'));
+    put(body, skeleton('rows', { n: 4, head: false }));
     try {
       await W.sync?.flush();
       const { versions } = await api('version.list', undefined, { doc: pid });

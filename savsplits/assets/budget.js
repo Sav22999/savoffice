@@ -11,6 +11,7 @@ import { S, api, hasPersonal, loadGroups, loadMine } from './store.js';
 import { go, prefs } from './account.js';
 import { CATS, catHue, catIcon, catName, convert, curOptions, dec, major, money, parseAmount, toInput } from './money.js';
 import { dayLabel, monthKey, monthLabel, todayKey } from './time.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const PERIODS = ['this_month', 'prev_month', '3m', '12m', 'year', 'all'];
 const st = { period: 'this_month', group: '', shown: 60 };
@@ -62,7 +63,7 @@ function capUse(rows, mk) {
 
 export async function spendingView(main, term = '') {
   if (!S.mine) {
-    put(main, h('div.wait.small', h('sav-spinner', { style: 'font-size:2rem' })));
+    put(main, skeleton('rows', { n: 6 }));
     await loadMine();
   }
   paint(main, term);

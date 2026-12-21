@@ -9,6 +9,7 @@ import { commands, go, prefs, setPrefs } from './account.js';
 import { frame, head } from './shell.js';
 import { epRow, podCard } from './eps.js';
 import { needAccount } from './guest.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** The podcasts of an OPML text followed by the account; quiet: no message when nothing new was added. Returns how many. */
 export async function importOpmlText(text, quiet = false) {
@@ -69,7 +70,7 @@ export function libraryScreen(root, tab = 'podcasts') {
         : empty('podcast', t('none_following'), t('welcome_t'), btn(t('find_podcasts'), { icon: 'compass', variant: 'primary', appearance: 'solid', href: '#/discover' })));
       return;
     }
-    put(pane, h('div.wait.small', h('sav-spinner')));
+    put(pane, skeleton('rows', { head: false, n: 6 }));
     try {
       let r = await api('pod.library', undefined, { tab: k });
       let eps = keep(r.episodes);

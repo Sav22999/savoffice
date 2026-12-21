@@ -1,7 +1,12 @@
 /** The version of SavTrackers (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.1';
+export const VERSION = '1.0.2';
 
 export const CHANGES = [
+  {
+    v: '1.0.2', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the cards of the trackers, a tracker, an item) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede dei tracker, un tracker, un elemento) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.0.1', date: '2026-12-20', items: [
       ['Report: who opens a read-only link (a tracker or an item) can report it to the administrators; what they suspend no longer opens with its link, and the owner reads why', 'Segnala: chi apre un link in sola lettura (un tracker o un elemento) può segnalarlo agli amministratori; ciò che sospendono non si apre più con il suo link, e il proprietario legge il motivo'],

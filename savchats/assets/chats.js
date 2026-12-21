@@ -23,6 +23,7 @@ import { cardView, cardText, cardDialog } from './cards.js';
 import { emojiPicker, closePicker, withSkin } from './emoji.js';
 import { firstLink, makePreview, previewView, cleanPreview } from './links.js';
 import { draw as drawFormat, hasMarks, MARKS } from './format.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 import { canRecordVideo, isVidMsg, MAX_VIDEO_MSG, openCamera, recordVideo, ALBUM, albumBudget, albumText, canRecord, fetchFile, fileLabel, fitThumb, labelOf, kindOf, KINDS, splitKind, saveToDrive, fmtDur, fromDrive, driveLabel, isAudio, isFetched, isImage, isVideo, isVoice, MAX_VOICE, recordVoice, suiteActions, upload, waveOf } from './files.js';
 
 export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
@@ -635,6 +636,7 @@ async function convView(pane, c, o = {}) {
   const composer = h('div.vcomp');
   put(pane, ...(o.head ? [] : [header]), banner, scroller, composer);
   let replyTo = null, editing = null, box;
+  put(inner, skeleton('rows', { head: false, n: 6 })); // the messages' shape while they arrive (drawMsgs replaces it)
   try { box = await loadMsgs(c.uid); } catch (e) { put(inner, empty('cloud-off', t('err_server'), '')); fail(e); return () => {}; }
   await sweep(c).catch(() => {});
 

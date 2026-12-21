@@ -8,6 +8,7 @@ import { t, when } from './i18n.js';
 import { S, api, loadHome } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
 import { TEMPLATES, TEMPLATE_LIST } from './templates.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const tplName = (k) => TEMPLATE_LIST().find((x) => x[0] === k)?.[3] || t('tpl_own');
 const openBackup = () => import('./backup.js').then((m) => m.restoreDialog());
@@ -59,7 +60,7 @@ export async function homeScreen(root, view = '') {
   q.addEventListener('sav-clear', () => { term = ''; draw(); });
   q.addEventListener('keydown', (e) => e.stopPropagation());
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', q), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit()));
-  if (!S.ready) { put(main, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await loadHome(); }
+  if (!S.ready) { put(main, skeleton('cards')); await loadHome(); }
   const reload = async () => { await loadHome(); if (main.isConnected) draw(); };
 
   const V = {

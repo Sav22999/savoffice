@@ -3,6 +3,7 @@ import { btn, confirm, copyText, dialog, empty, fail, h, iconBtn, mobile, primar
 import { getLang, setLang, t, when } from './i18n.js';
 import { S, api } from './store.js';
 import { brand, credit, go, homeDefs, prefs, setPrefs, setUser, signOut, userMenu } from './account.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
 
@@ -82,7 +83,7 @@ export function settingsScreen(root, want = '') {
 
   // ---------------------------------------------------------------- phones and other apps (CardDAV, dav/index.php)
   const devices = () => {
-    const box = h('div.stack', h('div.wait', h('sav-spinner')));
+    const box = h('div.stack', skeleton('panel', { n: 6 }));
     const draw = (d) => {
       const list = d.passwords.length
         ? d.passwords.map((p) => row(p.name, p.used ? t('dav_used', { w: when(p.used) }) : t('dav_never'), btn(t('dav_revoke'), { size: 'sm', appearance: 'outline', icon: 'trash', onclick: async () => {

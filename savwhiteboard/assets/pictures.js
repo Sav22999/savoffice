@@ -9,6 +9,7 @@ import { S, api } from './store.js';
 import { mediaUrl } from './model.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { linkOf } from '../../assets/savoffice/links.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 export const MAX_PICTURE = 15 * 1048576;
 const bad = (code) => Object.assign(new Error(code), { code });
@@ -125,7 +126,10 @@ export function searchPanel(onpick) {
 
 /** The pictures of the account, with room for more (dropped or chosen) and the space used. */
 export function libraryPanel(onpick, bare = false) { // bare: without its own area for dropped files («Insert media» has one)
-  const grid = h('div.mgrid'), info = h('small.muted');
+  // the shape of the pictures while the first list comes (skeleton.js); a later draw (after a delete) keeps the pictures on screen
+  const wait = skeleton('cards', { head: false, n: 6 });
+  wait.style.flex = '1 1 100%';
+  const grid = h('div.mgrid', wait), info = h('small.muted');
   const draw = async () => {
     try {
       const r = await api('media.list');
@@ -134,7 +138,7 @@ export function libraryPanel(onpick, bare = false) { // bare: without its own ar
         h('img', { src: mediaUrl(m.src), alt: m.name, loading: 'lazy', draggable: 'false' }),
         iconBtn('trash', t('delete'), async () => { if (await confirm(t('delete_picture'), t('delete_picture_t'), t('delete'))) { try { await api('media.delete', { id: m.id }); draw(); } catch (e) { fail(e); } } }, { size: 'sm', place: 'left' }))));
       if (!grid.children.length) grid.replaceChildren(empty('image', t('no_pictures'), ''));
-    } catch (e) { fail(e); }
+    } catch (e) { wait.remove(); fail(e); }
   };
   draw();
   const dz = h('sav-dropzone', { accept: 'image/*', multiple: true, 'max-size': MAX_PICTURE, label: t('drop_pictures'), help: t('max_picture') });

@@ -2,6 +2,7 @@
 import {$, get, go, h, state} from './core.js';
 import {lang, setLang, t} from './i18n.js';
 import {fontFaces} from './themes.js';
+import {skeleton} from '../../assets/savoffice/skeleton.js';
 
 document.head.append(h('style', fontFaces()));
 const app = $('#app');
@@ -128,6 +129,8 @@ function failed(e) {
 (async () => {
     setLang(localStorage.getItem('sp-lang') || navigator.language);
     applyMode();
+    // while the account is asked: the shape of what comes (a presentation, or the list of the presentations), not an empty page
+    { const q = new URLSearchParams(location.search); app.append(h('div', {style: 'padding:0 1rem'}, skeleton(q.get('d') || q.get('l') || q.get('g') ? 'page' : 'cards'))); }
     try {
         const [cfg, me] = await Promise.all([get('auth.config'), get('auth.me')]);
         state.config = cfg;

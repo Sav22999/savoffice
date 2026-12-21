@@ -5,7 +5,7 @@
  * fields, look, opening, share, the shopping list of the recipes, backup). Opened from its read-only link it can only be read.
  */
 import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
-import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, mobile, primary, put, select, tile, toast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop, empty, fail, h, icon, iconBtn, mobile, primary, put, select, tile, toast, waiting } from './ui.js';
 import { t, when } from './i18n.js';
 import { S, api, loadTracker, photoUrl, setTracker } from './store.js';
 import { commands, go, langButton, prefs, setPrefs, userMenu } from './account.js';
@@ -60,7 +60,7 @@ function shareBox(tracker) {
 
 export async function trackerScreen(root, src, want = '', wantPanel = '') {
   const own = !!src.id;
-  if (!own || S.T?.src?.id !== src.id || S.T?.src?.s !== src.s) put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  if (!own || S.T?.src?.id !== src.id || S.T?.src?.s !== src.s) waiting(root, 'cards');
   await loadTracker(src);
   const tracker = S.T.tracker;
   let views = viewsOf(tracker);

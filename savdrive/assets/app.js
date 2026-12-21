@@ -7,6 +7,7 @@ import { PLACES, applyTheme, brand, commands, credit, go, land, langButton, plac
 import { CHANGES, VERSION } from './version.js';
 import { KIT } from './preview.js';
 import { stuck } from '../../assets/savoffice/stuck.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 stuck('.dhead'); // the head of the page, stuck below the top bar: a light shadow while the page scrolls under it
 
 const root = document.getElementById('app');
@@ -16,6 +17,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  put(root, h('div', { style: 'padding:0 1rem' }, skeleton('cards'))); // while the account is asked: the shape of the drive, not an empty page
   try {
     S.config = await api('auth.config');
     if (S.config.installed) { const me = await api('auth.me'); if (me.user) setUser(me.user, me.csrf); }
@@ -105,7 +107,7 @@ function watchShare(tok, decide) {
 const fmtLeft = (ms) => { const p = (x) => String(x).padStart(2, '0'); let s = Math.max(0, Math.floor(ms / 1000)); const d = Math.floor(s / 86400); s -= d * 86400; const hr = Math.floor(s / 3600); s -= hr * 3600; const mi = Math.floor(s / 60); s -= mi * 60; return (d ? d + t('emb_d') + ' ' : '') + `${p(hr)}:${p(mi)}:${p(s)}`; };
 
 async function shared(tok, sub = '') {
-  if (!root.querySelector('.pubf')) put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); // inside a folder link: the page stays until the next folder is there
+  if (!root.querySelector('.pubf')) put(root, h('div.home', pubHeader(), h('main.pubm', skeleton('page')))); // inside a folder link: the page stays until the next folder is there
   let info;
   const n = turn; // another address meanwhile (a click on the next folder before this one arrived): this answer is not drawn
   try { info = await api('pub.info', undefined, { t: tok, in: sub || undefined }); } catch (e) {

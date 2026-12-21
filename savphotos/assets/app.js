@@ -7,6 +7,7 @@ import { applyTheme, brand, commands, credit, driveWaiting, land, langButton, se
 import { CHANGES, VERSION } from './version.js';
 import { stuck } from '../../assets/savoffice/stuck.js';
 import { undoKeys, undoSetup } from '../../assets/savoffice/undo.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 stuck('.dhead'); // the head of the page, stuck below the top bar: a light shadow while the page scrolls under it
 
 const root = document.getElementById('app');
@@ -19,6 +20,7 @@ async function boot() {
   // undo (../../assets/savoffice/undo.js): the messages of this app, and ⌘/Ctrl+Z while the photos or the albums are on screen
   undoSetup({ toast, fail });
   undoKeys(() => !!document.querySelector('.photos:not(.picking) .dhead') && !document.querySelector('sav-dialog[open], sav-drawer[open]'));
+  put(root, h('div', { style: 'padding:0 1rem' }, skeleton('cards'))); // while the account is asked: the shape of the photos, not an empty page
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {

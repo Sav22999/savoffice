@@ -10,9 +10,19 @@ import { S, api, keep, local, offline, openBook } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { openFile } from './actions.js';
 import { ACCEPT } from './files.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 import { undoKeys, undoSetup } from '../../assets/savoffice/undo.js';
 
 const root = document.getElementById('app');
+// the shape of the screen that is coming while it loads, padded as the screens are; put once, so the same skeleton never
+// fades in twice (from the start of the app to the screen that waits for its data)
+function waiting(kind) {
+  if (!kind || root.querySelector(`:scope > div > .skel-${kind}`)) return;
+  put(root, h('div', { style: 'padding:.6rem clamp(.8rem, 2vw, 1.6rem)' }, skeleton(kind)));
+}
+/** The skeleton of an address: a book (to write, to read, or the one an invitation or a document leads to), the settings,
+ * the home; none for the pages of the account (sign in, verify, what's new). */
+const kindOf = (a) => (['d', 'r', 'e', 'invite', 'from'].includes(a) ? 'page' : a === 'settings' ? 'form' : ['verify', 'reset', 'signin', 'signup', 'welcome', 'changelog', 'admin'].includes(a) ? '' : 'cards');
 let writer = null, leave = null, turn = 0;
 const landing = async (mode, note) => { const { heroPages } = await import('./home.js'); leave = land(root, mode, note, heroPages()); };
 
@@ -24,6 +34,7 @@ async function boot() {
   undoKeys(() => !!document.querySelector('.home .hhead'));
   setLang(getLang());
   applyTheme();
+  waiting(kindOf(location.hash.split('/')[1] || '')); // at once, while the account is asked for
   try {
     S.config = await api('auth.config');
     if (S.config.installed) { const me = await api('auth.me'); if (me.user) setUser(me.user, me.csrf); else offline.rememberUser(null); }
@@ -77,7 +88,7 @@ async function route() {
     if (a === 'invite') return await invite(b);
     if (a === 'from' && b) return await fromDocument(b);
     if ((a === 'd' || a === 'r') && b) {
-      put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2.2rem' })));
+      waiting('page');
       const review = location.hash.endsWith('/review'), got = await openBook(b, { review });
       if (n !== turn) return;
       const reads = a === 'r' || (got.data.doc.role === 'viewer' && !got.data.doc.deleted && !review && !location.hash.endsWith('/pages'));
@@ -89,7 +100,7 @@ async function route() {
     }
     if (a === 'e' && b) {
       if (!S.user && !b.startsWith('guest-')) { sessionStorage.setItem('savbooks-next', location.hash); return await landing('signin'); }
-      put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2.2rem' })));
+      waiting('page');
       const [m, got] = await Promise.all([import('./reader.js'), import('./shelf.js').then((x) => x.openEpub(b))]);
       if (n !== turn) return void got.book.close();
       const w = await m.openReader(root, b, await m.shelfBook(b, got));

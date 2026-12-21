@@ -7,6 +7,7 @@ import { KINDS, PRESETS, colorOf, tintStyle } from './plan.js';
 import { download, fileName, readSavsch, toSavsch } from './files.js';
 
 import { publicUrl } from './share.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** A .savsch from the device becomes a new schedule (without its answers). */
 export async function importFile(file) {
@@ -67,7 +68,7 @@ export async function home(root, view = '') {
   q.addEventListener('input', () => { term = q.value.trim().toLowerCase(); draw(); });
   q.addEventListener('sav-clear', () => { term = ''; draw(); });
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', q), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit()));
-  put(main, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  put(main, skeleton('cards'));
   const load = async () => { const d = await api('sch.list'); list = d.schedules; answered = d.answered; };
   const reload = async () => { await load(); draw(); };
   await load();

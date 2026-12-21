@@ -5,9 +5,18 @@ import { getLang, setLang, t } from './i18n.js';
 import { S, api, loadAll } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { LOCAL_TZ } from './time.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+// the shape of the screen that is coming while it loads, padded as the screens are; put once, so the same skeleton never
+// fades in twice (from the start of the app to the screen that waits for its data)
+function waiting(kind) {
+  if (!kind || root.querySelector(`:scope > div > .skel-${kind}`)) return;
+  put(root, h('div', { style: 'padding:.6rem clamp(.8rem, 2vw, 1.6rem)' }, skeleton(kind)));
+}
+/** The skeleton of an address (none for the pages of the account: sign in, verify, what's new). */
+const kindOf = (a) => (['verify', 'reset', 'signin', 'signup', 'welcome', 'changelog'].includes(a) ? '' : a === 'settings' ? 'form' : 'rows');
 
 /**
  * Addresses:  #/today  #/upcoming  #/inbox  #/starred  #/done  #/schedules (what SavSchedules asks)  #/l/<list>
@@ -33,6 +42,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  waiting(kindOf(location.hash.split('/')[1] || '')); // at once, while the account is asked for
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -81,7 +91,7 @@ async function route() {
     if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await start(); if (n !== turn) return; }
+    if (!S.ready) { waiting(kindOf(a)); await start(); if (n !== turn) return; }
     // after each wait, a newer address may have come (a file of SavDrive that opens its list right after the page): only
     // the newest is drawn, or the home of before would be drawn over that list and take its link to SavDrive away
     // a single-use link to a list of someone else: the account gets in, then the list opens

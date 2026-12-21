@@ -14,6 +14,7 @@ import { addBtn, epubCard, onDevice, shelfNote } from './shelf.js';
 import { shareLabel } from '../../assets/savoffice/levels.js';
 import { download, fileName, imageIds, toHtml, toMarkdown, toSavboo, toText } from './files.js';
 import { coverThumb, fetchSavDocument, savDocumentsDialog, toBookEpub } from './book.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const tplDoc = (id) => fromTemplate(id, id === 'blank' ? prefs().defaults || {} : {});
 const imgUrl = (id) => `api/?r=img&id=${id}`;
@@ -76,7 +77,7 @@ export async function home(root, view = '', arg = '') {
   q.addEventListener('input', () => { term = q.value.trim().toLowerCase(); draw(); });
   q.addEventListener('sav-clear', () => { term = ''; draw(); });
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', q), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit()));
-  put(main, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  put(main, skeleton('cards'));
 
   /** The list comes from the account, or (offline) from the copy of the last visit. */
   async function load() {

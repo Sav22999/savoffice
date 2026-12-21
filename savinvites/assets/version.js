@@ -1,7 +1,12 @@
 /** The version of SavInvites (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 
 export const CHANGES = [
+  {
+    v: '1.1.1', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the cards of your invitations, the invitation, the guests) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede dei tuoi inviti, l’invito, gli ospiti) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.1.0', date: '2026-12-21', items: [
       ['Co-hosts: share an invitation with the people who organise it with you, by email or with a single-use link, as Read only (they see it, its guests and their answers) or Write (they change it, answer for guests and post news); writing until a time and access on a schedule, as in SavDocuments. The link of the guests stays apart, under Share', 'Co-organizzatori: condividi un invito con chi lo organizza con te, per email o con un link monouso, in Sola lettura (vede l’invito, gli ospiti e le loro risposte) o Scrittura (lo modifica, risponde per gli ospiti e manda novità); scrittura a tempo e accesso programmato, come in SavDocuments. Il link degli ospiti resta a parte, in Condividi'],

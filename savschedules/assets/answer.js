@@ -12,6 +12,7 @@ import { tint } from './plan.js';
 import { byDay, dayLabel, LOCAL_TZ, longDay, span, zoneName } from './time.js';
 import { download, fileName, toIcs } from './files.js';
 import { publicUrl } from './share.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const keyFromUrl = (pid, k) => { if (/^[a-f0-9]{48}$/.test(k || '')) { keys.set(pid, k); history.replaceState(null, '', '#/s/' + pid); } return keys.get(pid); };
 
@@ -19,7 +20,7 @@ export async function answerPage(root, pid, urlKey) {
   let key = keyFromUrl(pid, urlKey), s, me = null, choices = {}, editing = true, busy = false, poll = 0;
   const tz = LOCAL_TZ;
   const load = async () => { const d = await api('pub.get', undefined, { id: pid, key }); s = d.schedule; me = d.me; };
-  put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  if (!root.firstElementChild?.classList.contains('skel-form')) put(root, skeleton('form')); // the start may have put it already
   try { await load(); } catch (e) {
     put(root, h('div.pub', header(), h('main.pmain', h('div.wait', empty(e.code === 'suspended' ? 'shield' : 'calendar-x', t(e.code === 'suspended' ? 'sch_suspended' : 'sch_missing'), t(e.code === 'suspended' ? 'sch_suspended_t' : 'sch_missing_t'), primary(t('make_own'), { href: '#/welcome' })))), credit()));
     return () => {};

@@ -6,7 +6,7 @@
  * field; saved by itself a moment after each change, ⌘S at once). Opened from a read-only link it can only be read.
  */
 import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
-import { btn, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, mobile, put, tile, toast } from './ui.js';
+import { btn, confirm, copyText, dialog, drop, fail, h, icon, iconBtn, mobile, put, tile, toast, waiting } from './ui.js';
 import { t } from './i18n.js';
 import { S, api, loadItem, loadTracker, photoUrl, plain, setTracker, uploadPhoto } from './store.js';
 import { commands, go, langButton, prefs, setPrefs, userMenu } from './account.js';
@@ -59,6 +59,8 @@ export async function addToShop(tracker, v, k, from) {
 export async function itemScreen(root, src, iid, editing) {
   const own = !!src.id;
   let tracker, item;
+  // a read-only link opened from outside (not from its tracker, already on screen): the shape of the item while it comes
+  if (!own && (!src.s || S.T?.src?.s !== src.s)) waiting(root, 'split');
   if (own) {
     if (S.T?.src?.id !== src.id) await loadTracker(src);
     tracker = S.T.tracker;

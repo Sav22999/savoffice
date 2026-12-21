@@ -10,6 +10,7 @@ import { btn, confirm, copyText, dialog, errText, face, fail, h, icon, put, sele
 import { t, when } from './i18n.js';
 import { S, api, calById } from './store.js';
 import { confirmRemove, shareLevels } from '../../assets/savoffice/levels.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 // the permissions of SavOffice (the ones of SavDrive): the same names and words in every app, each with what it allows.
 // A calendar: Read only (view), Add only (add: new events, and the ones the person made) and Write (edit)
@@ -75,7 +76,7 @@ export function guestsField(initial = []) {
  * onchange(state): {shares, link, links} after every change (the side shows how it is shared).
  */
 export async function shareDialog(c, onchange) {
-  const body = h('div.share', h('div.wait', h('sav-spinner')));
+  const body = h('div.share', skeleton('rows', { n: 3, head: false }));
   // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
   const dlg = dialog({ title: L.title(c.name), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done') }] });
   const call = (r, b) => api(r, { id: c.id, ...b }).then((d) => { draw(d); onchange?.(d); return d; }).catch(fail);

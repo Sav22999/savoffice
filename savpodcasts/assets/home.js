@@ -11,6 +11,7 @@ import { frame, head, section } from './shell.js';
 import { cover, dur, epContext, epMenu, epRow, forget } from './eps.js';
 import { clock, current, isPlaying, play, position } from './player.js';
 import { importOpml } from './library.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 let refreshing = null, lastRefresh = 0;
 
@@ -75,7 +76,7 @@ function againCard(ep) {
 
 export async function homeScreen(root) {
   const status = h('span.hstatus');
-  const body = h('div.homeb', h('div.wait', h('sav-spinner')));
+  const body = h('div.homeb', skeleton('rows', { head: false }));
   const main = frame(root, 'home', head(t('nav_home'), status), body);
   document.title = 'SavPodcasts';
   commands();

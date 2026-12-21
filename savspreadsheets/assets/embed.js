@@ -21,6 +21,7 @@ import { Engine } from './formula.js';
 import { chartData, chartSVG } from './chart.js';
 import { loadWorld } from '../../assets/savoffice/worldmap.js';
 import { miniSheet } from './thumbs.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const BASE = new URL('../', import.meta.url).href; // the folder of SavSpreadsheets, wherever the page is
 const MAX_ROWS = 200, MAX_COLS = 26;
@@ -130,7 +131,7 @@ export function sheetsPanel(onpick, lang = document.documentElement.lang, opt = 
   {
     const chartsOnly = opt.only === 'chart';
     if (!document.getElementById('ss-embed-css')) document.head.append(Object.assign(document.createElement('style'), { id: 'ss-embed-css', textContent: CSS }));
-    const box = el('div', { class: 'ss-embed' }, el('sav-spinner'));
+    const box = el('div', { class: 'ss-embed' }, skeleton('cards', { n: 4, head: false }));
     const add = el('sav-button', { size: 'sm', variant: 'primary', appearance: 'solid', hidden: true }, tx('table', lang));
     const done = (x) => onpick(x);
     const empty = (k, k2) => box.replaceChildren(el('sav-empty-state', { icon: art(), heading: tx(k, lang), text: k2 ? tx(k2, lang) : '' }, el('sav-button', { href: BASE, target: '_blank', appearance: 'outline', size: 'sm' }, tx('open', lang))));
@@ -139,7 +140,7 @@ export function sheetsPanel(onpick, lang = document.documentElement.lang, opt = 
 
     function list() {
       add.hidden = true; take = null;
-      box.replaceChildren(el('sav-spinner'));
+      box.replaceChildren(skeleton('cards', { n: 4, head: false }));
       get('doc.list').then((r) => {
         if (!r.ok) return empty('off');
         const docs = (r.docs || []).filter((x) => !x.deleted && !x.deleted_at && !x.trashed);
@@ -174,7 +175,7 @@ export function sheetsPanel(onpick, lang = document.documentElement.lang, opt = 
     }
 
     async function book(pid) {
-      box.replaceChildren(el('sav-spinner'));
+      box.replaceChildren(skeleton('table', { n: 6, head: false }));
       let w;
       try { w = await workbook(pid); if (w.book.sheets.some((x) => x.charts.some((ch) => ch.k === 'map'))) await loadWorld(); } catch { return empty('off'); }
       const sheets = w.book.sheets.filter((s) => !s.hidden);

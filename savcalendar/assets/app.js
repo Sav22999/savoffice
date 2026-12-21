@@ -5,9 +5,17 @@ import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { LOCAL_TZ } from './time.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+
+/** While a screen loads, its shape in grey: the page of a link (its list of days), the settings (a column of blocks) or
+ *  the calendar. The same shape already there stays, so it does not blink when the start goes on. */
+function waiting(a) {
+  const kind = a === 'l' || a === 'review' ? 'rows' : a === 'settings' ? 'form' : 'calendar';
+  if (!root.firstElementChild?.classList.contains('skel-' + kind)) put(root, skeleton(kind));
+}
 
 /** The calendar of the account: its settings and calendars (the first time, a calendar of its own is made). */
 async function start() {
@@ -30,6 +38,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  waiting(location.hash.split('/')[1] || '');
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -79,7 +88,7 @@ async function route() {
     if (a === 'l' && /^[a-f0-9]{32}$/.test(b)) { const { linkScreen } = await import('./link.js'); const x = await linkScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.calendars.length) await start();
+    if (!S.calendars.length) { waiting(a); await start(); }
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 'join' && /^[a-f0-9]{40}$/.test(b)) {
       // a single-use link: the calendar is added to this account (the calendar shows behind)

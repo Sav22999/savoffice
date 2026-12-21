@@ -1,7 +1,12 @@
 /** The version of SavSchedules (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.25';
+export const VERSION = '1.5.26';
 
 export const CHANGES = [
+  {
+    v: '1.5.26', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the cards of your schedules, the page to answer) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede delle tue pianificazioni, la pagina da compilare) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.5.25', date: '2026-12-19', items: [
       ['CET in the time pickers; short names on phones (Mine, Assign); dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'CET nei selettori dell\'ora; nomi brevi sul telefono (Le mie, Assegna); date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

@@ -6,6 +6,7 @@ import { S, api, local, offline } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { ACCEPT, openFile } from './actions.js';
 import { undoKeys, undoSetup } from '../../assets/savoffice/undo.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let writer = null, leave = null, turn = 0;
@@ -19,6 +20,8 @@ async function boot() {
   undoKeys(() => !!document.querySelector('.home .hhead'));
   setLang(getLang());
   applyTheme();
+  // while the account is asked: the shape of what comes (a document, or the list of the documents), not an empty page
+  put(root, h('div', { style: 'padding:0 1rem' }, skeleton(location.hash.startsWith('#/d/') ? 'page' : 'cards')));
   try {
     S.config = await api('auth.config');
     if (S.config.installed) { const me = await api('auth.me'); if (me.user) setUser(me.user, me.csrf); else offline.rememberUser(null); }
@@ -67,7 +70,7 @@ async function route() {
     if (a === 'reset') return reset(root, b);
     if (a === 'invite') return await invite(b);
     if (a === 'd' && b) {
-      put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2.2rem' })));
+      put(root, h('div', { style: 'padding:0 1rem' }, skeleton('page')));
       const { openWriter } = await import('./write.js');
       const w = await openWriter(root, b, { review: location.hash.endsWith('/review'), onReload: (x) => { writer = x; } });
       if (n !== turn) w.close(); else writer = w;

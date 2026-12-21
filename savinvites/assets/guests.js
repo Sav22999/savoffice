@@ -9,12 +9,13 @@ import { btn, confirm, dialog, dropBtn, empty, fail, h, icon, iconBtn, num, put,
 import { t, when } from './i18n.js';
 import { S, api, keep } from './store.js';
 import { richText } from './invite.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const ANS = { yes: ['success', 'circle-check-big'], maybe: ['warning', 'circle-help'], no: ['neutral', 'circle-x'], wait: ['primary', 'hourglass'] };
 export const answerBadge = (a) => { if (!ANS[a]) a = 'no'; return h('sav-badge', { variant: ANS[a][0], appearance: 'soft', pill: true }, icon(ANS[a][1], { style: 'margin-right:.25rem' }), t('a_' + a)); };
 
 export async function guestsView(box, E, o = {}) {
-  put(box, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  put(box, skeleton('rows', { n: 6, head: false }));
   let R = await api('inv.guests', undefined, { id: E.id });
   let filter = 'all', query = '';
   const can = o.role !== 'viewer', own = !o.role || o.role === 'owner';

@@ -18,6 +18,7 @@ import { expand } from './rrule.js';
 import { sidebar, openFile } from './sources.js';
 import { openItem, editEvent, quickCreate, moveEvent, deleteItem, scheduleDialog, searchDialog, readOnlyWhy, fromOcc, offlineConflict } from './event.js';
 import { firstDay, shownDays, weekPanel } from './week.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 export { firstDay, shownDays };
 
 export const VIEWS = ['day', 'week', 'month', 'agenda'];
@@ -279,7 +280,7 @@ export async function calendarScreen(root, view = '', k = '') {
 
   if (prefs().view !== view && VIEWS.includes(view)) setPrefs({ view }).catch(() => {});
   drawSide();
-  put(main, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  put(main, view === 'agenda' ? skeleton('rows', { head: false }) : skeleton('calendar', { head: false }));
   await refresh(true);
   // a .savcal or .ics opened from the device (double click, "Open with")
   // (a file of SavDrive taken in before goes into the same calendar: SavOffice.driveBefore)

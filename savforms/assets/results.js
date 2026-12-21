@@ -11,6 +11,7 @@ import { OTHER, STATIC, kindIcon } from './models.js';
 import { answerText } from './inputs.js';
 import { headCard, themed } from './fill.js';
 import { addDays, dayLabel, duration, moment } from './time.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const pct = (n, of) => (of ? Math.round((100 * n) / of) : 0);
 const fmtNum = (n) => (n == null ? '–' : new Intl.NumberFormat(getLang(), { maximumFractionDigits: 2 }).format(n));
@@ -128,7 +129,7 @@ function oneByOne(box, F, onDelete, canEdit = true) {
   let at = 0, total = 0, find = '', cur = null;
   const nav = h('div.obnav'), view = h('div.obview');
   async function load() {
-    put(view, h('div.wait.small', h('sav-spinner')));
+    put(view, skeleton('form', { n: 2 }));
     const r = await api('forms.answers', undefined, { id: F.id, offset: at, limit: 1, q: find });
     total = r.total; cur = r.answers[0] || null;
     draw();
@@ -156,7 +157,7 @@ function oneByOne(box, F, onDelete, canEdit = true) {
 }
 
 export async function ownerResults(box, F, ctx = {}) {
-  put(box, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  put(box, skeleton('form'));
   let r;
   try { r = await api('forms.summary', undefined, { id: F.id }); } catch (e) { put(box, h('div.wait', empty('circle-alert', errText(e), ''))); return; }
   const form = r.form, sum = r.summary;
@@ -196,7 +197,7 @@ export async function ownerResults(box, F, ctx = {}) {
 
 /** The charts for who answered (#/s/<form>), when the form shows them. */
 export async function publicSummary(root, id) {
-  put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  if (!root.firstElementChild?.classList.contains('skel-form')) put(root, skeleton('form')); // the start may have put it already
   try {
     const r = await api('pub.summary', undefined, { id });
     const f = r.form;

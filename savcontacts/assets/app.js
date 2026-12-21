@@ -4,9 +4,18 @@ import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, loadAll } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+// the shape of the screen that is coming while it loads, padded as the screens are; put once, so the same skeleton never
+// fades in twice (from the start of the app to the screen that waits for its data)
+function waiting(kind) {
+  if (!kind || root.querySelector(`:scope > div > .skel-${kind}`)) return;
+  put(root, h('div', { style: 'padding:.6rem clamp(.8rem, 2vw, 1.6rem)' }, skeleton(kind)));
+}
+/** The skeleton of an address (none for the pages of the account: sign in, verify, what's new). */
+const kindOf = (a) => (['verify', 'reset', 'signin', 'signup', 'welcome', 'changelog'].includes(a) ? '' : a === 'settings' ? 'form' : 'rows');
 
 /**
  * Addresses:  #/ the contacts · #/fav · #/birthdays · #/duplicates · #/trash · #/g/<group> — each with /c/<contact> for
@@ -17,6 +26,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  waiting(kindOf(decodeURIComponent(location.hash.replace(/^#\/?/, '').split('/')[0]))); // at once, while the account is asked for
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -61,7 +71,7 @@ async function route() {
     if (a === 'signin' || a === 'signup') { commands(); if (S.user) return go('#/'); leave = land(root, a); return; }
     if (!S.user) { commands(); leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) { commands(); return unverified(root); }
-    if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await loadAll(); if (n !== turn) return; applyTheme(); if (S.pendingFile) import('./files.js').then((m) => m.openPending()); }
+    if (!S.ready) { waiting(kindOf(a)); await loadAll(); if (n !== turn) return; applyTheme(); if (S.pendingFile) import('./files.js').then((m) => m.openPending()); }
     if (a === 'settings') { commands(); scrollTo(0, 0); document.title = t('settings') + ' – SavContacts'; const { settingsScreen } = await import('./options.js'); return settingsScreen(root, parts[1] || ''); }
     // the place and the contact open in it
     let view = { kind: 'all' }, rest = parts;

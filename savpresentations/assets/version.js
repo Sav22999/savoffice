@@ -1,7 +1,12 @@
 /** The version of SavPresentations (in the footer) and what changed in each one (the page ?p=changelog). Newest first. */
-export const VERSION = '1.2.43';
+export const VERSION = '1.2.44';
 
 export const CHANGES = [
+  {
+    v: '1.2.44', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (your presentations, the one being opened) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le tue presentazioni, quella che si apre) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.2.43', date: '2026-12-20', items: [
       ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],

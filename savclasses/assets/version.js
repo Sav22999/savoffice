@@ -1,7 +1,12 @@
 /** The version of SavClasses (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.1';
+export const VERSION = '1.1.2';
 
 export const CHANGES = [
+  {
+    v: '1.1.2', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the cards of your classes, a class, the grades) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede delle tue classi, una classe, i voti) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.1.1', date: '2026-12-21', items: [
       ['Terms and privacy: the account is the SavOffice account, and the common terms and privacy notice of SavOffice apply too; what reports, live updates and hidden posts mean for your data', 'Termini e privacy: l’account è quello di SavOffice, e valgono anche i termini e l’informativa privacy comuni di SavOffice; cosa significano per i tuoi dati le segnalazioni, gli aggiornamenti in tempo reale e i post nascosti'],

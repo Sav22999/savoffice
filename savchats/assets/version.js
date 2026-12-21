@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.21.1';
+export const VERSION = '1.21.2';
 
 export const CHANGES = [
+  {
+    v: '1.21.2', date: '2026-12-21', items: [
+      ['While SavChats loads you now see its shape in soft grey (the chats, the messages, the invitations) instead of a spinner', 'Mentre SavChats si carica ora vedi la sua forma in grigio chiaro (le chat, i messaggi, gli inviti) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.21.1', date: '2026-12-21', items: [
       ['Terms and privacy: the account is the SavOffice account, the same in every app; the common Terms of use and Privacy notice of SavOffice apply too, always together with these; reporting a chat, franking and invitation links described', 'Termini e privacy: l’account è l’account di SavOffice, lo stesso in tutte le app; valgono anche i Termini d’uso e l’Informativa privacy comuni di SavOffice, sempre insieme a questi; descritte la segnalazione di una chat, il franking e i link di invito'],

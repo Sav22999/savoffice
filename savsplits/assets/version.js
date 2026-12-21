@@ -1,7 +1,12 @@
 /** The version of SavSplits (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.1';
+export const VERSION = '1.5.2';
 
 export const CHANGES = [
+  {
+    v: '1.5.2', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the cards of your groups, the expenses, what happened) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede dei tuoi gruppi, le spese, cosa è successo) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.5.1', date: '2026-12-21', items: [
       ['Terms and privacy: the account is the SavOffice account, and the common terms and privacy notice of SavOffice apply together with these; a notice in a card of the settings has room from its edges again', 'Termini e privacy: l’account è quello di SavOffice, e i termini e l’informativa comuni di SavOffice valgono insieme a questi; un avviso in una scheda delle impostazioni ha di nuovo spazio dai bordi'],

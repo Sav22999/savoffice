@@ -17,6 +17,7 @@ import { commands, go, prefs, setPrefs } from './account.js';
 import { ROLES, roleBox, shell, sumUnread } from './shell.js';
 import { down } from './down.js';
 import { kindOf, previewKit } from '../../assets/savoffice/preview.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** How often new mail is checked while the mail is on screen and the tab in front (settings: 30 s … 15 min, or by hand only). */
 const every = () => { const v = Number(prefs().every ?? 60); return [30, 60, 120, 300, 600, 900, 0].includes(v) ? v : 60; };
@@ -162,7 +163,7 @@ export async function mailScreen(root, path, compose) {
   // the folders come later on a page opened from its address: then the list says the folder's own name (Spam, not Junk)
   if (!Object.keys(S.folders).length) loadFolders().then(() => { drawNav(); setTitle(); const t1 = els?.head.querySelector('.lttl h1'); if (t1) t1.textContent = viewName(); }).catch(fail);
   if (!same) {
-    put(els.list, skeleton());
+    put(els.list, skeleton('rows', { head: false }));
     els.head.replaceChildren(listHead());
     try { await loadList(); } catch (e) { if (e.code === 'vault_locked') throw e; put(els.list, empty('circle-alert', errText(e), e.data?.server || '', btn(t('retry'), { onclick: () => mailScreen(root, path, compose) }))); return stop; }
     drawList();
@@ -205,7 +206,6 @@ function build(root) {
 /** The item of the side menu of this view. */
 const current = (v = M.view) => v.kind === 'all' ? 'all:' + v.role : `f:${v.a}:${v.f}`;
 
-const skeleton = () => h('div.skel', Array.from({ length: 8 }, () => h('div.srow', h('sav-skeleton', { variant: 'circle', style: 'width:32px;height:32px' }), h('div.grow', h('sav-skeleton', { style: 'width:40%' }), h('sav-skeleton', { style: 'width:80%;margin-top:.4rem' })))));
 
 function viewName(v = M.view) {
   if (v.kind === 'all') return t('role_' + v.role);
@@ -413,7 +413,7 @@ async function more() {
   try { await loadList(true); drawList(); } catch (e) { fail(e); }
 }
 async function reload() {
-  put(els.list, skeleton());
+  put(els.list, skeleton('rows', { head: false }));
   try { await loadList(); drawList(); } catch (e) { put(els.list, empty('circle-alert', errText(e), e.data?.server || '')); }
 }
 async function refreshCounts() {
@@ -492,7 +492,7 @@ async function openMessage(m, fromUrl = false) {
   if (M.view.kind === 'box' && location.hash !== href) history.replaceState(history.state, '', href);
   // on phones the message is a step of its own: Back closes it
   if (mobile() && !fromUrl && !history.state?.ml) history.pushState({ ml: 1 }, '', location.href);
-  showReader(h('div.rload', h('sav-spinner')));
+  showReader(skeleton('page', { n: 9 }));
   try {
     const got = await ask(m);
     if (!M.open || key(M.open) !== key(m)) return;
@@ -513,7 +513,7 @@ async function openWindow(m) {
   const box = h('div.mwin'), w = win = { m: { ...m }, show: (c) => put(box, c), on: (x) => win === w && w.m === x };
   w.d = dialog({ title: m.subject || t('no_subject'), width: '64rem', cls: 'msgdlg', body: box, onclose: () => { if (win === w) win = null; } });
   const load = async () => {
-    w.show(h('div.rload', h('sav-spinner')));
+    w.show(skeleton('page', { n: 9 }));
     try {
       // the click before the double click has asked for it, or it is already in the pane
       const got = M.open && key(M.open) === key(m) && M.open.html !== undefined ? M.open : await ask(m);

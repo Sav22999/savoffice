@@ -9,6 +9,7 @@
  *   pickDiagram(lang)            the same grid in a dialog; resolves {title, blob, width, height} or null
  */
 import { pngOf, rasterize } from './files.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const BASE = new URL('../', import.meta.url).href; // the folder of SavDiagrams, wherever the page is
 const T = {
@@ -55,8 +56,11 @@ function later(id) {
   return box;
 }
 
+/** The shape of the grid while the diagrams come (skeleton.js), across all its columns. */
+function shapeOfGrid() { const s = skeleton('cards', { head: false, n: 6 }); s.style.gridColumn = '1 / -1'; return s; }
+
 export function diagramsPanel(onpick, lang = document.documentElement.lang) {
-  const grid = el('div', { class: 'dg-embed', style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.7rem;max-height:52vh;overflow:auto;padding:4px;min-height:6rem' }, el('sav-spinner'));
+  const grid = el('div', { class: 'dg-embed', style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.7rem;max-height:52vh;overflow:auto;padding:4px;min-height:6rem' }, shapeOfGrid());
   const empty = (k, t2) => grid.replaceChildren(el('sav-empty-state', { icon: art(), heading: tx(k, lang), text: t2 ? tx(t2, lang) : '', style: 'grid-column:1/-1' }, el('sav-button', { href: BASE, target: '_blank', appearance: 'outline', size: 'sm' }, tx('open', lang))));
   get('dg.init').then((r) => {
     const list = (r.diagrams || []).filter((d) => !d.trashed && d.items > 0);

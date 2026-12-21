@@ -24,6 +24,7 @@ import { adminOnly, commands, applyTheme, go, land, reset, setUser, unverified, 
 import { isOpen, lock, onOpen, unlock } from './vault.js';
 import { convName, loadAll, flush } from './data.js';
 import { startSync } from './sync.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0, asked = false;
@@ -61,6 +62,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  shape(kindOf(location.hash.split('?')[0].split('/'))); // the screen's shape while the account is asked, instead of an empty page
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -120,11 +122,12 @@ async function route() {
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
     if (shut()) return adminOnly(root);
-    if (!S.loaded) { try { await start(); } catch (e) { if (e.code === 'not_admin') return adminOnly(root); throw e; } }
+    if (!S.loaded) { shape(kindOf(['', a])); try { await start(); } catch (e) { if (e.code === 'not_admin') return adminOnly(root); throw e; } }
     if (n !== turn) return;
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     // the first time on a page of chats or contacts: the Vault asked at once (SavChats is closed without it)
-    if (!isOpen() && !asked) { asked = true; const ok = await unlock(); if (n !== turn) return; if (ok) return route(); }
+    // the PIN alone, as always: no shape of loading behind it while it waits for the person
+    if (!isOpen() && !asked) { asked = true; if (root.querySelector(':scope > .skel')) put(root); const ok = await unlock(); if (n !== turn) return; if (ok) return route(); }
     if (a === 'add') { const { addFromLink } = await import('./contacts.js'); return addFromLink(b, new URLSearchParams(query).get('k') || ''); }
     if (a === 'i') { const { openInvite } = await import('./invites.js'); return openInvite(b, new URLSearchParams(query).get('k') || ''); }
     let x;
@@ -138,6 +141,11 @@ async function route() {
     put(root, h('div.wait', empty(off ? 'wifi-off' : 'cloud-off', off ? t('err_offline_page') : errText(e), '', h('div.prow', primary(t('home'), { href: '#/' }), btn(t('retry'), { onclick: () => route() })))));
   }
 }
+
+/** The shape of the screen that is coming, while the account or the archive load (once: one already there stays still). */
+function shape(kind) { if (!root.querySelector(':scope > .skel')) put(root, skeleton(kind)); }
+/** Which shape: the settings a column of blocks, the contacts a list, the rest the chats beside the one open. */
+const kindOf = ([, a = '']) => (a === 'settings' ? 'form' : a === 'contacts' ? 'rows' : 'split');
 
 boot();
 export { toast };

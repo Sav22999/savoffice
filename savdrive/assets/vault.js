@@ -38,6 +38,7 @@ import * as ui from './ui.js';
 import { vaultUi } from './vaultui.js';
 import { V, vaultSetup, subtle, makeVault, pinWrap, newRecovery, keysOf, masterFrom, masterFromRecovery, seal, nodes, onLock, lock, lockNow, remember as rememberVault, recall, wish, touch, vapi, plain, loadAll as loadCore, kids, inside, pathOf, sendFile, getFile, thumbOf as previewOf, canThumb, unseal, dropThumb } from './vaultcore.js';
 import { versionsDialog } from '../../assets/savoffice/versions.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const AUTO = [5, 10, 30, 60];
 const autoMin = () => (AUTO.includes(prefs().vaultLock) ? prefs().vaultLock : 10);
@@ -688,7 +689,7 @@ export async function vaultHome({ page, hbody, head, body, main, newSlot, folder
   };
   page.addEventListener('contextmenu', onMenu);
 
-  put(body, h('div.dwait', h('sav-spinner', { style: 'font-size:2rem' })));
+  put(body, skeleton(view() === 'list' ? 'rows' : 'cards', { head: false }));
   try {
     st = await vapi('vault.state');
     spaceOf(st);

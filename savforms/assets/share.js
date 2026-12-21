@@ -12,6 +12,7 @@ import { api, formLink, keep } from './store.js';
 import { moment } from './time.js';
 import { confirmRemove, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
 import { did } from '../../assets/savoffice/undo.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 // the permissions of SavOffice (the ones of SavDrive): the same names and words in every app, each with what it allows
 const L = shareLevels(VIEWER_EDITOR);
@@ -25,7 +26,7 @@ const appBase = () => new URL('./', location.href.split('#')[0]).href;
  */
 export async function shareDialog(o) {
   const F = o.F, title = F.title || t('untitled');
-  const answer = h('section.sh-answer'), team = h('div.sh-team', h('div.wait', h('sav-spinner')));
+  const answer = h('section.sh-answer'), team = h('div.sh-team', skeleton('rows', { n: 3, head: false }));
   // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
   const dlg = dialog({ title: L.title(title, F.people || 0), width: '40rem', cls: 'sharedlg', body: h('div.share', answer, team), actions: [{ label: t('done') }], onclose: () => o.after?.() });
   drawAnswer();

@@ -1,7 +1,12 @@
 /** The version of SavDrive (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.68';
+export const VERSION = '1.2.69';
 
 export const CHANGES = [
+  {
+    v: '1.2.69', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (your files and folders, the page of a shared link) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (i tuoi file e le cartelle, la pagina di un link condiviso) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.2.68', date: '2026-12-21', items: [
       ['Nothing is written over a newer version: when somebody saved a file after you opened it (another person, or you on another device), saving your changes from an app of SavOffice or from the picture and video editors asks what to do: keep both, replace (what it had stays as a version) or discard yours. «Save as a copy» of a picture shared with you now goes into My drive (it failed before)', 'Niente viene scritto sopra una versione più recente: se qualcuno ha salvato un file dopo che l’hai aperto (un’altra persona, o tu da un altro dispositivo), salvando le tue modifiche da un’app di SavOffice o dagli editor di immagini e video ti viene chiesto cosa fare: mantenere entrambi, sostituire (il contenuto di prima resta come versione) o scartare le tue. «Salva una copia» di un’immagine condivisa con te ora va in Il mio drive (prima non riusciva)'],

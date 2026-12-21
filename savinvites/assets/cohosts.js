@@ -7,6 +7,7 @@ import { btn, copyText, dialog, errText, face, fail, h, icon, iconBtn, put, sele
 import { t, when } from './i18n.js';
 import { api } from './store.js';
 import { confirmRemove, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 // the permissions of SavOffice, with the words of every app: Read only (viewer) and Write (editor)
 const L = shareLevels(VIEWER_EDITOR);
@@ -16,7 +17,7 @@ const HOURS = () => [['1', t('exp_h1')], ['24', t('exp_h24')], ['168', t('exp_d7
 /** E: the invitation (id, title). after(n): how many people (and live links) have it now. */
 export async function cohostsDialog(E, after = () => {}) {
   const title = E.title || t('untitled');
-  const body = h('div.share', h('div.wait', h('sav-spinner')));
+  const body = h('div.share', skeleton('rows', { n: 3, head: false }));
   const dlg = dialog({ title: t('ch_title', { t: title }), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done') }] });
   let fresh = null;
   const md = { size: 'md' };

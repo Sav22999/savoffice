@@ -1,7 +1,12 @@
 /** The version of SavPdfs (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.35';
+export const VERSION = '1.0.36';
 
 export const CHANGES = [
+  {
+    v: '1.0.36', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (your PDFs, the bookmarks, the PDF being opened) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (i tuoi PDF, i segnalibri, il PDF che si apre) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.0.35', date: '2026-12-21', items: [
       ['Your changes to a PDF kept in SavDrive no longer write over a newer version saved meanwhile (by somebody you share it with, or by you on another device or window): you choose to keep both (the PDF goes on in its copy), replace (what it had stays as a version) or discard yours (the PDF opens as it is now)', 'Le tue modifiche a un PDF conservato in SavDrive non scrivono più sopra una versione più recente salvata nel frattempo (da chi lo condivide con te, o da te su un altro dispositivo o in un’altra finestra): scegli se mantenere entrambi (il PDF continua nella sua copia), sostituire (il contenuto di prima resta come versione) o scartare le tue (il PDF si apre com’è ora)'],

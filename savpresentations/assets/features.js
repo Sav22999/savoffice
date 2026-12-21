@@ -23,6 +23,7 @@ import {context} from './themes.js';
 import {fixSlide} from './model.js';
 import {makeSlide} from './layouts.js';
 import {esc, plain} from './richtext.js';
+import {skeleton} from '../../assets/savoffice/skeleton.js';
 
 const STYLE = ['font', 'size', 'color', 'bold', 'italic', 'under', 'caps', 'align', 'va', 'lh', 'ls', 'pad', 'fill', 'stroke', 'sw', 'dash', 'rad', 'shadow', 'o'];
 
@@ -143,7 +144,7 @@ export function addFeatures(ed) {
     // ---------------------------------------------------------------- versions: a side panel, as in SavDocuments
     ed.versions = () => ed.setTab('history');
     ed.versionsPanel = () => {
-        const body = h('div.stack.versions', h('sav-spinner'));
+        const body = h('div.stack.versions', skeleton('rows', { n: 4, head: false }));
         const look = async (v) => {
             try {
                 const r = await get('version.get', {d: deck.uid, id: v.id});

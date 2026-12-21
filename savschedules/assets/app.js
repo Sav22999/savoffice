@@ -4,6 +4,7 @@ import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
@@ -12,6 +13,8 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  // while the account is read: the shape of the screen in grey (a page to answer, an editor or results; the home's cards)
+  put(root, skeleton(['s', 'e', 'new', 'r', 'settings'].includes(location.hash.split('/')[1]) ? 'form' : 'cards'));
   try {
     S.config = await api('auth.config');
     if (S.config.installed) { const me = await api('auth.me'); if (me.user) setUser(me.user, me.csrf); }

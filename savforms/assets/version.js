@@ -1,7 +1,12 @@
 /** The version of SavForms (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.0';
+export const VERSION = '1.2.1';
 
 export const CHANGES = [
+  {
+    v: '1.2.1', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the cards of your forms, the form to answer, the answers) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le schede dei tuoi moduli, il modulo da compilare, le risposte) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.2.0', date: '2026-12-20', items: [
       ['Work on a form together: share it by email with a permission (Read only: questions, settings and answers to look at; Write: changes them and manages the answers), writing until a time, access on a schedule, single-use links and a link for collaborators, all apart from the link to answer', 'Lavora a un modulo insieme: condividilo via email con un permesso (Sola lettura: domande, impostazioni e risposte da guardare; Scrittura: le modifica e gestisce le risposte), scrittura a tempo, accesso programmato, link usa e getta e un link per i collaboratori, tutto separato dal link per rispondere'],

@@ -13,6 +13,7 @@ import { openViewer } from './viewer.js';
 import { down } from './down.js';
 import { did, historyDialog, HISTORY_ICON, undoText } from '../../assets/savoffice/undo.js';
 import { addButton, sendToAlbum } from './pubadd.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** After an undo: the page on screen reads its photos and albums again (the viewer closes first: its list is the page's). */
 export const again = () => { document.querySelector('sav-dialog.pv')?.close?.(); dispatchEvent(new CustomEvent('savphotos-changed', { detail: { undo: true } })); };
@@ -434,7 +435,7 @@ export function shareAlbums(albums, done) {
 export async function publicAlbum(root, tok) {
   if (!/^[a-f0-9]{32}$/.test(tok)) throw Object.assign(new Error('not_found'), { code: 'not_found' });
   const top = () => h('header.htop', brand(S.user ? '#/' : '#/welcome'), h('div.spacer'), S.user ? userMenu() : [langButton(), btn(t('sign_in'), { appearance: 'outline', size: 'sm', onclick: () => toDrive('signin') })]);
-  put(root, h('div.home.pubp', top(), h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))));
+  put(root, h('div.home.pubp', top(), h('main.pubm', skeleton('cards'))));
   let r;
   try { r = await api('photos.pub.album', undefined, { t: tok }); } catch {
     put(root, h('div.home.pubp', top(), h('div.wait', empty('link-2-off', t('pub_gone'), t('pub_gone_t'))), credit()));

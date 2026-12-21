@@ -20,6 +20,7 @@ import { lockName, newLock } from './crypt.js';
 import { zip } from './zip.js';
 import { flatBytes } from './forms.js';
 import { scanDocument } from '../../assets/savoffice/scan.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** [id, icon, name, what it does] */
 export const TOOLS = [
@@ -63,7 +64,7 @@ const loadLib = async (bytes) => { const P = await pdfLib(); return [P, await P.
 function choosePdfs({ title, multiple = false, min = 1 }) {
   return new Promise((res) => {
     let out = null, list = null;
-    const order = [], box = h('div.tlpick', h('div.wait.small', h('sav-spinner')));
+    const order = [], box = h('div.tlpick', skeleton('rows', { n: 3, head: false }));
     const fromDevice = async () => {
       const files = await pickFiles('.pdf,application/pdf', multiple);
       if (!files?.length) return false;

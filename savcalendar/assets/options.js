@@ -6,6 +6,7 @@ import { brand, credit, go, prefs, setPrefs, setUser, signOut, userMenu } from '
 import { LOCAL_TZ, ZONES } from './time.js';
 import { weekPanel } from './week.js';
 import { download } from './files.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 
 export function settingsScreen(root, want = '') {
@@ -72,7 +73,7 @@ export function settingsScreen(root, want = '') {
 
   // ---------------------------------------------------------------- phones and other apps (CalDAV, dav/index.php), as in SavContacts
   const devices = () => {
-    const box = h('div.stack', h('div.wait', h('sav-spinner')));
+    const box = h('div.stack', skeleton('panel', { n: 6 }));
     const draw = (d) => {
       const list = d.passwords.length
         ? d.passwords.map((x) => row(x.name, x.used ? t('dav_used', { w: when(x.used) }) : t('dav_never'), btn(t('dav_revoke'), { size: 'sm', appearance: 'outline', icon: 'trash', onclick: async () => {

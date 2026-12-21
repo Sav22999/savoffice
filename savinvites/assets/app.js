@@ -5,9 +5,17 @@ import { getLang, setLang, t } from './i18n.js';
 import { S, api, loadEvents } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { LOCAL_TZ } from './time.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+
+/** While a screen loads, its shape in grey: the invitation or the editor (a column of blocks), the guests (a list) or
+ *  the cards of the home. The same shape already there stays, so it does not blink when the start goes on. */
+function waiting(a) {
+  const kind = a === 'g' || a === 'cohost' ? 'rows' : ['i', 'e', 'settings'].includes(a) ? 'form' : 'cards';
+  if (!root.firstElementChild?.classList.contains('skel-' + kind)) put(root, skeleton(kind));
+}
 
 /**
  * Addresses:  #/ (the invitations of the account)  #/new[/<kind>] (a new invitation)  #/e/<invitation> (the editor)
@@ -38,6 +46,7 @@ async function boot() {
   // the link to share (?i=<invitation>) opens the invitation; the secret of a guest's link stays in the hash
   const shared = new URLSearchParams(location.search).get('i');
   if (shared && /^[a-z0-9]{10}$/.test(shared)) history.replaceState(null, '', location.pathname + (/^#\/i\//.test(location.hash) ? location.hash : '#/i/' + shared));
+  waiting(location.hash.split('/')[1] || '');
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -84,7 +93,7 @@ async function route() {
     if (a === 'signin' || a === 'signup') { if (S.user) return go(sessionStorage.getItem('savinvites-next') || '#/'); leave = land(root, a); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await start(); if (n !== turn) return; }
+    if (!S.ready) { waiting(a); await start(); if (n !== turn) return; }
     if (a === 'cohost') {
       const res = await api('invite.accept', { token: rest[0] || '' });
       await loadEvents();

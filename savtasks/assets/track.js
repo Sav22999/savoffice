@@ -17,6 +17,7 @@ import { prefs, setPrefs } from './account.js';
 import { addDays, clock, dayLabel, keyParts, mondayOf, monthLabel, parts, todayKey, zoned } from './time.js';
 import { zip } from './zip.js';
 import { csvCell, download, fileName } from './files.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const tz = () => prefs().tz || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 const today = () => todayKey(tz());
@@ -308,7 +309,7 @@ export function timeView(main, ctx) {
   put(main, head, tools, body);
 
   const draw = () => {
-    if (cache.key !== key || !cache.entries) return put(body, h('div.wait', h('sav-spinner', { style: 'font-size:1.6rem' })));
+    if (cache.key !== key || !cache.entries) return put(body, skeleton('rows', { n: 6, head: false }));
     put(body, report(filtered(cache.entries), ctx, () => { cache.key = ''; redraw(); }));
   };
   draw();

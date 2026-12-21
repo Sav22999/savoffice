@@ -18,6 +18,7 @@ import { shrink } from './store.js';
 import { pickFile } from './actions.js';
 import { download, fileName, standalone, webCss } from './files.js';
 import { zip } from './zip.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 export const BOOK = {
   sub: '', author: '', series: '', seriesNo: '', publisher: '', date: '', isbn: '', desc: '', subjects: '', rights: '', dedication: '',
@@ -683,7 +684,7 @@ export function savDocumentsDialog(onpick, onfile) {
   };
   q.addEventListener('input', draw); q.addEventListener('sav-clear', draw); q.addEventListener('keydown', (e) => e.stopPropagation());
   d = dialog({ title: t('sd_title'), width: '36rem', body: h('div.form', h('p.muted', t('sd_text')), body), actions: [{ label: t('sd_file'), icon: 'file-up', appearance: 'ghost', run: () => onfile() }, { label: t('cancel') }] });
-  put(body, h('div.wait.small', h('sav-spinner')));
+  put(body, skeleton('rows', { n: 4, head: false }));
   (async () => {
     try {
       const me = await sd('auth.me');

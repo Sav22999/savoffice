@@ -10,6 +10,7 @@ import { frame } from './shell.js';
 import { cover, epRow, follow, playItem } from './eps.js';
 import { SPEEDS, epChanged, play } from './player.js';
 import { G, needAccount } from './guest.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** The notes of a podcast or an episode: HTML already cleaned by the server, cleaned once more here (only known tags, only links). */
 export function notes(html) {
@@ -52,7 +53,7 @@ export function podSettings(p, sub) {
 }
 
 export async function podcastScreen(root, id) {
-  const body = h('div.podb', h('div.wait', h('sav-spinner')));
+  const body = h('div.podb', skeleton('rows'));
   frame(root, 'p' + id, body);
   // a guest reads the public route (with the mark of a private feed, when pub.open gave one); nothing of theirs is kept
   const ask = (o = {}) => api(pod('podcast'), undefined, { id, k: S.user ? undefined : G.keys.get(+id), ...o });

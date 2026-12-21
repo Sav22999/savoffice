@@ -1,7 +1,12 @@
 /** The version of SavCalendar (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.1';
+export const VERSION = '1.6.2';
 
 export const CHANGES = [
+  {
+    v: '1.6.2', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the calendar, the agenda, the page of a shared calendar) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (il calendario, l’agenda, la pagina di un calendario condiviso) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.6.1', date: '2026-12-21', items: [
       ['Terms and privacy: the account is the SavOffice account, the common terms and privacy notice of SavOffice always apply too; sharing by link, single-use links, who changed an event and reports described', 'Termini e privacy: l’account è quello di SavOffice, valgono sempre anche i termini e l’informativa comuni di SavOffice; descritti la condivisione con link, i link usa e getta, chi ha modificato un evento e le segnalazioni'],

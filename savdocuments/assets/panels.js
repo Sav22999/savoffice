@@ -11,6 +11,7 @@ import { pickFile } from './actions.js';
 import { putSheet } from './inserts.js';
 import { mediaDialog } from '../../assets/savoffice/media.js';
 import { linkOf } from '../../assets/savoffice/links.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 function svgOf(inner, box, stroke) { const v = document.createElementNS(NS, 'svg'); v.setAttribute('viewBox', box); v.setAttribute('class', stroke ? 'drawn line' : 'drawn'); v.innerHTML = inner; return v; }
@@ -194,7 +195,7 @@ function searchPictures(W, onpick) {
     if (busy || q.value.trim().length < 2) return;
     busy = true;
     page = next ? page + 1 : 1;
-    if (!next) put(res, h('sav-spinner'));
+    if (!next) put(res, skeleton('cards', { n: 4, head: false }));
     try {
       const r = await api('img.search', undefined, { q: q.value.trim(), page });
       if (!next) put(res, r.images.length ? null : h('p.muted', t('no_match')));
@@ -217,7 +218,7 @@ function searchPictures(W, onpick) {
 
 /** The pictures of my documents, to use one again: onpick(id of the copy in this document). */
 function myPictures(W, onpick) {
-  const grid = h('div.imgs.mine', h('sav-spinner'));
+  const grid = h('div.imgs.mine', skeleton('cards', { n: 4, head: false }));
   api('img.mine').then((r) => {
     put(grid, r.images.length ? r.images.map((x) => { const card = tile(x.doc, async () => { if (card.classList.contains('busy')) return; card.classList.add('busy'); try { onpick(await W.store.copyImage(x.id)); } catch (e) { fail(e); } finally { card.classList.remove('busy'); } }, { class: 'imgt', title: x.doc }, h('img', { src: W.store.imageUrl(x.id), loading: 'lazy', alt: '', onerror: (e) => e.currentTarget.closest('sav-card').remove() }), h('small', x.doc)); return card; }) : h('sav-empty-state', { icon: 'images', heading: t('img_mine_none'), text: t('img_mine_none_t') }));
   }).catch((e) => { put(grid, h('p.muted', t('err_network'))); fail(e); });

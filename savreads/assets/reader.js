@@ -16,6 +16,7 @@ import { S, api, minutes, setCounts } from './store.js';
 import { commands, go, prefs, setPrefs, userMenu } from './account.js';
 import { articleMenu, hlName, hlStyle, isHex, readTime, tagsDialog } from './list.js';
 import { saveUrl } from './actions.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const COLORS = ['yellow', 'green', 'blue', 'pink', 'purple'];
 export const FONTS = { serif: '"Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, Cambria, "Times New Roman", serif', sans: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif', mono: 'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace' };
@@ -106,7 +107,8 @@ export async function readerScreen(root, kind, id) {
   const isItem = kind === 'i';
   const qs = new URLSearchParams(location.hash.split('?')[1] || '');
   id = String(id).split('?')[0];
-  put(root, h('div.wait', h('sav-spinner')));
+  // the article's shape while it arrives (the one put while the app started stays, without starting again)
+  if (!root.querySelector(':scope > .skel-page')) put(root, skeleton('page'));
   const r = await api(isItem ? 'rd.item' : 'rd.get', null, { id });
   const a = isItem ? { ...r.item, url: r.item.link, site: r.item.feedTitle, cover: null, tags: [], highlights: [] } : r.article;
   let hls = isItem ? [] : r.highlights;

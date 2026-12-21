@@ -10,6 +10,7 @@ import { S, api, setCounts } from './store.js';
 import { commands, go, prefs, setPrefs } from './account.js';
 import { frame, head } from './shell.js';
 import { addFeed, feedActions, folderActions, importFile, pickFile, refreshFeeds, saveUrl } from './actions.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 import { readTime } from './list.js';
 
 export async function feedsScreen(root, kind = '', arg = '') {
@@ -18,7 +19,7 @@ export async function feedsScreen(root, kind = '', arg = '') {
   const term = kind === 'q' ? decodeURIComponent(arg) : '';
   if (kind === 'f' && !feed) throw Object.assign(new Error(), { code: 'not_found' });
   const active = feed ? 'f' + feed.id : folder !== null ? 'd' + folder : 'feeds';
-  const main = frame(root, active, h('div.wait.small', h('sav-spinner')));
+  const main = frame(root, active, skeleton('rows'));
   const title = feed ? feed.title : folder !== null ? folder : term ? t('search_for', { q: term }) : t('nav_feeds');
   document.title = title + ' – SavReads';
   let unread = !term && prefs().feedsUnread !== false, offset = 0, more = false, items = [];

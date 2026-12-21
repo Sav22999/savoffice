@@ -1,6 +1,11 @@
 /** The version of SavPhotos (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.23';
+export const VERSION = '1.3.24';
 export const CHANGES = [
+  {
+    v: '1.3.24', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (your photos, a shared album) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le tue foto, un album condiviso) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.3.23', date: '2026-12-21', items: [
       ['A photo or video edited and saved over the original no longer writes over a newer version: if somebody saved the file meanwhile, you choose to keep both, replace (what it had stays as a version) or discard yours', 'Una foto o un video modificati e salvati sopra l’originale non scrivono più sopra una versione più recente: se qualcuno ha salvato il file nel frattempo, scegli se mantenere entrambi, sostituire (il contenuto di prima resta come versione) o scartare le tue modifiche'],

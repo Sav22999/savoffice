@@ -18,9 +18,14 @@ import { getLang, setLang, t } from './i18n.js';
 import { S, api, setCounts } from './store.js';
 import { adminOnly, commands, applyTheme, go, guestAllowed, guestOn, guestStart, guestStop, land, reset, setUser, unlockGuests, unverified, verify } from './account.js';
 import { droppedFiles, enqueue, fromDriveIds } from './files.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0, pending = [];
+/** While a screen loads, its shape (skeleton.js), unless the same shape is already there. */
+const shape = (kind) => { if (!root.querySelector(':scope > .skel-' + kind)) put(root, skeleton(kind)); };
+/** The shape of the screen an address leads to: the history (a list), the other pages (a column of blocks). */
+const shapeOf = (hash) => (/^#\/(history|recent)\b/.test(hash) ? 'rows' : 'form');
 const shut = () => S.config?.mastersOnly !== false && !S.user?.master; // the experiment is not open to this account
 const canUse = () => !!(S.user?.verified && !shut() && S.prefs) || guestOn();
 /** Files of the device (installed app), SavDrive or another app: into the list as soon as the app can take them (without an account: a guest visit). */
@@ -44,6 +49,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  shape(shapeOf(location.hash)); // the page is empty until the account is known: the shape of what is coming
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {

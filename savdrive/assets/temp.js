@@ -13,6 +13,7 @@ import { brand, credit, langButton, reportDialog, userMenu } from './account.js'
 import { duration, kindOf } from './drive.js';
 import { aboutLeft } from '../../assets/savoffice/eta.js';
 import { down } from './down.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 export const tempLink = (tok) => new URL(`#/t/${tok}`, location.href.split('#')[0]).href;
 const tmpUrl = (r, tok, k, i) => `api/?r=${r}&t=${encodeURIComponent(tok)}${k ? '&k=' + encodeURIComponent(k) : ''}${i ? '&i=' + i : ''}`;
@@ -189,7 +190,7 @@ export async function tempView({ head, body, reload, space }) {
   // soft, as the other buttons at the top of a page (the solid one is New in the side menu); hidden while the empty state offers it
   const newBtn = btn(t('temp_new'), { icon: 'plus', size: 'sm', variant: 'primary', appearance: 'soft', onclick: () => tempDialog({ onDone: (r) => { space?.(r); reload(); } }) });
   put(head, h('h1', t('temp')), h('span.grow'), newBtn);
-  put(body, h('div.dwait', h('sav-spinner', { style: 'font-size:2rem' })));
+  put(body, skeleton('rows', { n: 4, head: false }));
   let r;
   try { r = await api('temp.list'); } catch (e) { put(body, empty('cloud-off', errText(e), '', btn(t('retry'), { onclick: () => tempView({ head, body, reload, space }) }))); return; }
   space?.(r);
@@ -237,7 +238,7 @@ export async function tempPage(root, tok) {
   const keyName = 'savdrive-tk-' + tok;
   let key = '';
   try { key = sessionStorage.getItem(keyName) || ''; } catch { /* private mode */ }
-  put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  put(root, h('div.home.tpub', top(), h('main.tpm', skeleton('form', { n: 1 }))));
   document.title = 'SavDrive';
   let f;
   try { f = await api('tmp.info', undefined, { t: tok, k: key || undefined }); } catch {

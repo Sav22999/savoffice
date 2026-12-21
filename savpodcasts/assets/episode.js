@@ -11,6 +11,7 @@ import { frame } from './shell.js';
 import { cover, day, dur, epContext, epMenu, follow } from './eps.js';
 import { clock, current, isPlaying, play, playAt, position } from './player.js';
 import { notes } from './podcast.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** The times in the text of the notes as buttons. */
 function times(frag, ep) {
@@ -30,7 +31,7 @@ function times(frag, ep) {
 }
 
 export async function episodeScreen(root, id) {
-  const body = h('div.epb', h('div.wait', h('sav-spinner')));
+  const body = h('div.epb', skeleton('page', { n: 8 }));
   frame(root, 'ep', body);
   // a guest: the public route, with the mark of its feed when it is private (known from the podcast page of this visit)
   const r = await api(pod('episode'), undefined, { id, k: S.user ? undefined : G.keys.get(EPS.get(+id)?.feed) });

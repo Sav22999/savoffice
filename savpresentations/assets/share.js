@@ -3,6 +3,7 @@ import {ago, api, btn, copyText, dialog, get, go, h, icon, iconBtn, ok, oops, st
 import {t} from './i18n.js';
 import {confirmRemove, shareLabel, shareLevels, DOC_LEVELS} from '../../assets/savoffice/levels.js';
 import {did} from '../../assets/savoffice/undo.js';
+import {skeleton} from '../../assets/savoffice/skeleton.js';
 
 const ROLES = ['viewer', 'commenter', 'editor'];
 // the permissions of SavOffice (the ones of SavDrive): the same names and words in every app, each with what it allows
@@ -19,7 +20,7 @@ export const sharedCount = (s) => s.members.length + s.invites.length + (s.plans
  * o.shared: how many it is shared with, when known (the title says «Manage sharing»); o.onShare(n) and ed.onShare(n): told after each change.
  */
 export async function shareDialog(uid, title, ed = null, o = {}) {
-    const body = h('div.share', h('div.center', h('sav-spinner')));
+    const body = h('div.share', skeleton('panel'));
     const head = (n) => L.title(title, n); // the same words in every app
     let dlg = null;
     // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)

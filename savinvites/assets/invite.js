@@ -15,6 +15,7 @@ import { go, langButton } from './account.js';
 import { applyLook, kindIcon, weatherLook } from './themes.js';
 import { animOpts, celebrate } from './anim.js';
 import { moment } from './time.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** Text of the hosts with its line breaks, and the addresses in it as links. */
 export function richText(s, tag = 'p') {
@@ -97,7 +98,7 @@ const ANS = { yes: ['circle-check-big', 'a_yes'], maybe: ['circle-help', 'a_mayb
 
 export async function inviteScreen(root, id, linkToken = '') {
   scrollTo(0, 0);
-  put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  if (!root.firstElementChild?.classList.contains('skel-form')) put(root, skeleton('form')); // the start may have put it already
   let token = linkToken || myToken(id), r;
   try { r = await api('pub.event', undefined, { id, g: token }); } catch (e) {
     const sus = e.code === 'suspended'; // suspended by the administrators after a report (identity/moderation.php)

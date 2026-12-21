@@ -26,6 +26,7 @@ import { VIEW_DEF, VIEW_ITEMS, barEl, barList, canCustomise, customiseLabel, too
 import { filledBytes, flatBytes, formInfo, formLayer } from './forms.js';
 import { setupNotes } from './notes.js';
 import { TOOLS, mb, runTool, toolsDialog as pdfTools } from './tools.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const ZOOMS = [10, 25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500];
 const GAP = 12;                // between the pages (CSS pixels)
@@ -56,7 +57,7 @@ function missingScreen(root, f) {
 
 export async function viewerScreen(root, id) {
   const want = +((location.hash.split('?')[1] || '').match(/(?:^|&)p=(\d+)/) || [])[1] || 0;
-  put(root, h('div.wait', h('sav-spinner')));
+  put(root, h('div', { style: 'padding:0 1rem' }, skeleton('page')));
   // ------------------------------------------------------------- the file and its bytes
   let file = null, bookmarks = [], bytes = null, name = 'document.pdf';
   if (S.open && String(S.open.id) === String(id)) ({ file, bookmarks, bytes, name } = S.open);

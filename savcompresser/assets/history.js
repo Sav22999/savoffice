@@ -13,6 +13,7 @@ import { commands, go } from './account.js';
 import { frame, head } from './shell.js';
 import { FORMATS, tagOf } from './formats.js';
 import { showInDrive } from './drive.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const KIND_ICON = { pdf: 'file-type', image: 'image', video: 'film', audio: 'audio-lines', document: 'file-text' };
 const TITLE = { recent: 'nav_recent', all: 'nav_history', pdf: 'nav_pdfs', image: 'nav_images', video: 'nav_videos', audio: 'nav_audio', document: 'nav_documents' };
@@ -69,7 +70,7 @@ export async function historyScreen(root, kind = 'all') {
   const recent = kind === 'recent';
   const main = frame(root, kind === 'all' ? 'history' : kind);
   document.title = t(TITLE[kind]) + ' – SavCompresser';
-  const list = h('div.hlist', h('div.wait.small', h('sav-spinner')));
+  const list = h('div.hlist', skeleton('rows', { head: false, n: 6 }));
   const clearBtn = btn(h('span.lbl', t('clear_history')), { icon: 'trash-2', appearance: 'ghost', size: 'sm', label: t('clear_history'), onclick: async () => {
     if (!(await confirm(t('clear_history_q'), t('clear_history_t'), t('clear_history')))) return;
     try { setCounts(await api('cp.jobs.clear', {})); jobs = []; draw(); toast(t('history_cleared'), 'success'); } catch (e) { fail(e); }

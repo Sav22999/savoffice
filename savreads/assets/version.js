@@ -1,7 +1,12 @@
 /** The version of SavReads (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.27';
+export const VERSION = '1.1.28';
 
 export const CHANGES = [
+  {
+    v: '1.1.28', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the list, the article, the highlights) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (l’elenco, l’articolo, le evidenziazioni) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.1.27', date: '2026-12-19', items: [
       ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

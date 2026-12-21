@@ -1,7 +1,12 @@
 /** The version of SavPodcasts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.22';
+export const VERSION = '1.1.23';
 
 export const CHANGES = [
+  {
+    v: '1.1.23', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the covers, the episodes, the episode page) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le copertine, gli episodi, la pagina dell’episodio) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.1.22', date: '2026-12-19', items: [
       ['Copy the address of the feed on the podcasts you follow; dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Copia l\'indirizzo del feed sui podcast seguiti; date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

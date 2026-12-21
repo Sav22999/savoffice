@@ -1,7 +1,12 @@
 /** The version of SavAuthenticator (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.14';
+export const VERSION = '1.0.15';
 
 export const CHANGES = [
+  {
+    v: '1.0.15', date: '2026-12-21', items: [
+      ['While SavAuthenticator opens you now see the shape of your codes in soft grey instead of an empty page', 'Mentre SavAuthenticator si apre ora vedi la forma dei tuoi codici in grigio chiaro al posto di una pagina vuota'],
+    ],
+  },
   {
     v: '1.0.14', date: '2026-12-19', items: [
       ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

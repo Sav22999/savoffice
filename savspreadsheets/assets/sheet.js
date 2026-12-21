@@ -18,6 +18,7 @@ import { reportDialog, shareDialog } from './share.js';
 import { shareLabel } from '../../assets/savoffice/levels.js';
 import { commands, prefs, ownShortcuts, setPrefs, userMenu } from './account.js';
 import { SIG, desc } from './sigs.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const SIZES = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72];
 const REFCOLORS = ['#2563eb', '#dc2626', '#7c3aed', '#059669', '#d97706', '#db2777', '#0891b2', '#4d7c0f'];
@@ -1948,7 +1949,7 @@ export async function openSheet(root, pid, opt = {}) {
   }
   async function drawHistory() {
     const body = W.pbody;
-    put(body, h('sav-spinner'));
+    put(body, skeleton('rows', { n: 4, head: false }));
     try {
       await W.sync?.flush();
       const { versions } = await api('version.list', undefined, { doc: pid });

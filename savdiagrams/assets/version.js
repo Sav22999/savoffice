@@ -1,7 +1,12 @@
 /** The version of SavDiagrams (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.1';
+export const VERSION = '1.3.2';
 
 export const CHANGES = [
+  {
+    v: '1.3.2', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the diagrams, the diagram you open, the boards to pick, the sharing window) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (i diagrammi, il diagramma che apri, le lavagne da scegliere, la finestra di condivisione) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.3.1', date: '2026-12-21', items: [
       ['The privacy notice and the terms speak of the SavOffice account, the same in every app, and link the common ones of SavOffice, which always apply too; the notice in a card of the settings keeps its room from the edges', 'L’informativa privacy e i termini parlano dell’account di SavOffice, lo stesso in tutte le app, e rimandano a quelli comuni di SavOffice, che valgono sempre anche loro; l’avviso in una scheda delle impostazioni ritrova lo spazio dai bordi'],

@@ -1,7 +1,12 @@
 /** The version of SavWhiteboard (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.4.1';
+export const VERSION = '1.4.2';
 
 export const CHANGES = [
+  {
+    v: '1.4.2', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the boards, the board you open, «My pictures») instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le lavagne, la lavagna che apri, «Le mie immagini») al posto della rotellina'],
+    ],
+  },
   {
     v: '1.4.1', date: '2026-12-21', items: [
       ['Terms and privacy: the account is the SavOffice account, and the common terms and privacy notice of SavOffice apply too; the email to the people you share a board with is now written in the privacy notice', 'Termini e privacy: l’account è quello di SavOffice e valgono anche i termini e l’informativa privacy comuni di SavOffice; l’email alle persone con cui condividi una lavagna ora è scritta nell’informativa'],

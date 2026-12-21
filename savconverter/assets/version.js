@@ -1,7 +1,12 @@
 /** The version of SavConverter (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.0.20';
+export const VERSION = '1.0.21';
 
 export const CHANGES = [
+  {
+    v: '1.0.21', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the page, the history) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (la pagina, la cronologia) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.0.20', date: '2026-12-20', items: [
       ['The time left of the uploads is rounded as in the menu bar of SavOffice for Mac: to 5 s, to 10 s, then to the minute, so it no longer jumps second by second', 'Il tempo rimasto dei caricamenti è arrotondato come nella barra dei menu di SavOffice per Mac: a 5 s, a 10 s, poi al minuto, così non salta più di secondo in secondo'],

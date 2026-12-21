@@ -11,6 +11,7 @@ import { S, api, keep } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { initPlayer } from './player.js';
 import { G, guestOpml, guestStart, guestStop, needAccount } from './guest.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
@@ -59,6 +60,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  shape(kindOf(location.hash.split('?')[0].split('/'))); // the screen's shape while the account is asked, instead of an empty page
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -100,7 +102,7 @@ async function route() {
     if (!S.user && G.on && a !== 'welcome') return await guestRoute(a, b);
     if (!S.user) { guestStop(); leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.prefs) await start();
+    if (!S.prefs) { shape(kindOf(['', a, b])); await start(); }
     if (n !== turn) return;
     bringGuest();
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
@@ -118,5 +120,10 @@ async function route() {
     put(root, h('div.wait', empty(e.code === 'not_found' ? 'podcast' : 'cloud-off', errText(e), '', h('div.prow', primary(t('home'), { href: '#/' }), btn(t('retry'), { onclick: () => route() })))));
   }
 }
+
+/** The shape of the screen that is coming, while the account and the podcasts followed load (once: one already there stays still). */
+function shape(kind) { if (!root.querySelector(':scope > .skel')) put(root, skeleton(kind)); }
+/** Which shape: covers for Discover and the Library, a page for an episode, a column of blocks for the settings, the rest a list. */
+const kindOf = ([, a = '', b = '']) => (['discover', 'author', 'category', 'library'].includes(a) ? 'cards' : a === 'e' && b ? 'page' : a === 'settings' ? 'form' : 'rows');
 
 boot();

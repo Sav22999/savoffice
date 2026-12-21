@@ -1,7 +1,12 @@
 /** The version of SavDiary (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.2.11';
+export const VERSION = '1.2.12';
 
 export const CHANGES = [
+  {
+    v: '1.2.12', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the pages, the calendar, the page that opens) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (le pagine, il calendario, la pagina che si apre) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.2.11', date: '2026-12-19', items: [
       ['Dates in British English; no focus ring when a window opens by click, one close button on phone menus', 'Date inglesi in formato britannico; nessun riquadro di focus quando una finestra si apre con un clic, un solo pulsante di chiusura nei menu del telefono'],

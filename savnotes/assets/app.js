@@ -4,9 +4,18 @@ import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, isGuest } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+// the shape of the screen that is coming while it loads, padded as the screens are; put once, so the same skeleton never
+// fades in twice (from the start of the app to the screen that waits for its data)
+function waiting(kind) {
+  if (!kind || root.querySelector(`:scope > div > .skel-${kind}`)) return;
+  put(root, h('div', { style: 'padding:.6rem clamp(.8rem, 2vw, 1.6rem)' }, skeleton(kind)));
+}
+/** The skeleton of an address: a notebook, the settings or the home; none for the pages of the account (sign in, verify, what's new). */
+const kindOf = (a, b) => (['verify', 'reset', 'signin', 'signup', 'welcome', 'changelog'].includes(a) ? '' : a === 'n' && b ? 'page' : a === 'settings' ? 'form' : 'cards');
 
 /** The settings and the list of notebooks of the account. */
 async function start() {
@@ -21,6 +30,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  { const [, a = '', b = ''] = location.hash.split('/'); waiting(kindOf(a, b)); } // at once, while the account is asked for
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -56,7 +66,8 @@ async function openPending() {
   if (!f) return;
   S.pendingFile = null;
   const { openFile } = await import('./home.js');
-  openFile(f).catch(fail);
+  // a file that cannot be read leaves no skeleton of the start behind: the screen of the address is drawn instead
+  openFile(f).catch((e) => { fail(e); if (root.querySelector(':scope > div > .skel')) route(); });
 }
 
 async function route() {
@@ -78,10 +89,11 @@ async function route() {
     if (!S.user && a === 'n' && isGuest(b)) { const { notebookScreen } = await import('./notebook.js'); const x = await notebookScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.nb) await start();
+    // (not with a file to open: that one draws its own screen, or leaves the page as it is when it cannot be read)
+    if (!S.nb) { if (!S.pendingFile) waiting(kindOf(a, b)); await start(); }
     if (S.pendingFile) return openPending();
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
-    if (a === 'n' && b) { const { notebookScreen } = await import('./notebook.js'); const x = await notebookScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
+    if (a === 'n' && b) { waiting('page'); const { notebookScreen } = await import('./notebook.js'); const x = await notebookScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     const { homeScreen } = await import('./home.js');
     const x = a === 'tag' && b ? homeScreen(root, 'tag', decodeURIComponent(b)) : homeScreen(root, a === 'trash' || a === 'starred' || a === 'recent' ? a : '');
     if (n === turn) leave = x; else x?.();

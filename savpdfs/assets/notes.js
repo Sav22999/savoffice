@@ -19,6 +19,7 @@ import { prefs, setPrefs } from './account.js';
 import { S } from './store.js';
 import { pdfLib } from './engine.js';
 import { filledBytes } from './forms.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 export const HL_COLORS = ['#ffd84d', '#7ee081', '#7cc4ff', '#ff8fb8'];
 const KINDS = new Set(['Highlight', 'Text', 'Underline', 'StrikeOut', 'Squiggly', 'FreeText']);
@@ -306,7 +307,7 @@ export function setupNotes(ctx) {
   let run = 0;
   async function refresh() {
     const me = ++run;
-    put(listPane, h('div.wait.small', h('sav-spinner')));
+    put(listPane, skeleton('panel'));
     const all = [];
     for (let n = 1; n <= V.n; n++) {
       if (me !== run) return;

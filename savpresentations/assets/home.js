@@ -33,6 +33,7 @@ import {downloadAs, guestNew, openFile} from './files.js';
 import {deckUrl, reportDialog, shareDialog} from './share.js';
 import {shareLabel} from '../../assets/savoffice/levels.js';
 import {did, historyDialog, HISTORY_ICON, undoKeys, undoSetup, undoText} from '../../assets/savoffice/undo.js';
+import {skeleton} from '../../assets/savoffice/skeleton.js';
 
 // what was done in the home can be taken back (a message with «Undo», «Recent actions», ⌘/Ctrl+Z on the list only):
 // the undo reloads the home that is on screen now, also after going to another view or folder
@@ -587,7 +588,7 @@ export async function homeScreen(app, q) {
         }], [t('move'), () => ({v: +sel.value})]], {width: '26rem'}).then((r) => (r ? r.v : null));
     }
 
-    main.append(h('div.center', h('sav-spinner')));
+    main.append(skeleton(mode === 'list' && view !== 'templates' ? 'rows' : 'cards'));
     try {
         await load();
     } catch (e) {
@@ -724,7 +725,7 @@ export function formatPicker(value, onpick) {
 export async function localHome(app) {
     document.body.classList.add('home');
     document.title = t('local_title') + ' – SavPresentations';
-    const main = h('main.hmain.localmain');
+    const main = h('main.hmain.localmain', skeleton('cards')); // until the presentations of this browser are read
     app.append(h('header.htop', brand(), h('div.spacer'), state.user ? userMenu() : btn(t('sign_in'), () => go('?signin=login'), {appearance: 'outline', variant: 'neutral'})), main, credit());
     await localView(main);
 }

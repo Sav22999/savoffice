@@ -13,6 +13,7 @@ import { getLang, setLang, t } from './i18n.js';
 import { S, api, setCounts } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { droppedFiles, isPdf, openDevice, openFile, openMany } from './files.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0, pending = null, here = location.hash, booted = false;
@@ -34,6 +35,8 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  // while the account is asked: the shape of what comes (a PDF, or the list of the PDFs), not an empty page
+  put(root, h('div', { style: 'padding:0 1rem' }, skeleton(location.hash.startsWith('#/v/') ? 'page' : 'cards')));
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {

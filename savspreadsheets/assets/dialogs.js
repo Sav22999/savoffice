@@ -8,6 +8,7 @@ import { CATS, FN, desc } from './sigs.js';
 import { FUNCTIONS } from './formula.js';
 import { CHART_KINDS } from './model.js';
 import { chartData, chartSVG, PALETTE } from './chart.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const field = (label, value, o = {}) => { const i = h('sav-input', { label, value: value ?? '', size: 'sm', ...o }); i.addEventListener('keydown', (e) => e.stopPropagation()); return i; };
 
@@ -230,7 +231,7 @@ const ROLE_LABEL = (r) => t({ editor: 'r_editor', commenter: 'r_commenter', view
  * workbook. "Hidden": for them the sheet does not exist (the server never sends it, nor its comments).
  */
 export async function permDialog(x, s) {
-  const body = h('div.form', h('div.wait', h('sav-spinner')));
+  const body = h('div.form', skeleton('panel'));
   const d = dialog({ title: t('perm_title', { name: s.name }), width: '36rem', body, actions: [{ label: t('cancel') }, { label: t('save'), primary: true, run: () => save() }] });
   let pp;
   try { pp = await people(x.W.pid); } catch (e) { put(body, h('sav-alert', { variant: 'danger' }, t('err_server'))); return; }

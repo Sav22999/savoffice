@@ -11,6 +11,7 @@ import { go, langButton } from './account.js';
 import { answered, control, problem, reqMark } from './inputs.js';
 import { OTHER, STATIC } from './models.js';
 import { moment } from './time.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const draftKey = (id) => 'savforms-draft-' + id;
 const readDraft = (id) => { try { return JSON.parse(localStorage.getItem(draftKey(id)) || 'null'); } catch { return null; } };
@@ -48,7 +49,7 @@ export function pagesOf(items) {
 
 export async function fillScreen(root, id, editToken = '') {
   scrollTo(0, 0);
-  put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  if (!root.firstElementChild?.classList.contains('skel-form')) put(root, skeleton('form')); // the start may have put it already
   let r;
   try { r = await api('pub.form', undefined, { id, edit: editToken }); } catch (e) {
     const sus = e.code === 'suspended'; // suspended by the administrators after a report (identity/moderation.php)

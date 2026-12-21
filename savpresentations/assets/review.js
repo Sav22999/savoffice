@@ -10,6 +10,7 @@ import {userMenu} from './home.js';
 import {context} from './themes.js';
 import {fluidThumb} from './render.js';
 import {fixSlide} from './model.js';
+import {skeleton} from '../../assets/savoffice/skeleton.js';
 
 export async function reviewScreen(app, q) {
     document.body.classList.add('admin');
@@ -17,7 +18,7 @@ export async function reviewScreen(app, q) {
     const body = h('main.hmain.abody');
     const back = h('sav-button', {appearance: 'outline', variant: 'neutral', size: 'sm', href: `../admin/settings/${lang() === 'it' ? '?lang=it' : ''}#/savpresentations`}, icon('arrow-left', {slot: 'prefix'}), 'SavOffice Admin');
     app.append(h('header.htop', brand(), h('sav-badge', {variant: 'primary', appearance: 'soft', pill: true}, t('admin')), h('div.spacer'), back, userMenu()), h('div.hbody', body), credit());
-    body.append(h('div.center', h('sav-spinner')));
+    body.append(skeleton('cards'));
     try {
         const r = await get('admin.view', {d: q.get('d') || ''});
         r.meta.theme.colors ||= {};

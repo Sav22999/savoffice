@@ -17,14 +17,24 @@ import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, loadHome } from './store.js';
 import { commands, applyTheme, go, land, prefs, reset, setPrefs, setUser, unverified, verify } from './account.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+
+/** While a screen loads, its shape in grey: a class (its banner and stream) or the settings as a column of blocks, an
+ *  assignment beside the classwork, the work to do as a list, or the cards of the home. The same shape already there
+ *  stays, so it does not blink when the start goes on. */
+function waiting(a) {
+  const kind = ['c', 'settings', 'join', 'look'].includes(a) ? 'form' : a === 'w' ? 'split' : a === 'todo' ? 'rows' : 'cards';
+  if (!root.firstElementChild?.classList.contains('skel-' + kind)) put(root, skeleton(kind));
+}
 
 async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  waiting(location.hash.split('/')[1] || '');
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -80,6 +90,7 @@ async function route() {
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
     if (!S.loaded) {
+      waiting(a);
       await loadHome();
       // the time zone of this browser, for the times in the emails (due moments, reminders)
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;

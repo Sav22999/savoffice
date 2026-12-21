@@ -18,6 +18,7 @@ import { attList, comments, meta, postDialog, report, stateItems, suspension, wo
 import { classDialog, markOpened } from './home.js';
 import { keep, live, redraw } from './live.js';
 import { confirmRemove, shareLevels } from '../../assets/savoffice/levels.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const STATE = { draft: ['state_todo', 'neutral'], handed_in: ['state_handed', 'success'], returned: ['state_returned', 'primary'] };
 /** The state of a student's work as a badge: to do, missing (late), handed in, returned (with the grade). */
@@ -140,7 +141,7 @@ export async function classScreen(root, cid, tab) {
     h('sav-card.tpanel', h('div.bhead', h('h2', t('students')), h('sav-badge', { variant: 'neutral', appearance: 'soft', pill: true }, String(students.length))), students.length ? students.map(personRow) : h('p.muted.tpempty', t(teacher ? 'no_students_t' : 'no_students')), waitingOf('student').map(waitingRow), !students.length ? invite() : null));
 
   // ---------------------------------------------------------------- grades (loaded when the tab opens)
-  const gradesBox = h('div.grades', h('div.wait.small', h('sav-spinner')));
+  const gradesBox = h('div.grades', skeleton('table', { n: 8, head: false }));
   let gradesLoaded = false;
   const loadGrades = async () => { if (gradesLoaded) return; gradesLoaded = true; try { put(gradesBox, gradesTable(await api('cls.grades', null, { cid }), c)); } catch (e) { gradesLoaded = false; put(gradesBox, empty('cloud-off', t('err_server'))); fail(e); } };
 

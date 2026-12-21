@@ -14,6 +14,7 @@ import { normalize } from './model.js';
 import { LOCALES } from './format.js';
 import { shareLabel } from '../../assets/savoffice/levels.js';
 import { did, historyDialog, HISTORY_ICON, undoKeys, undoSetup, undoText } from '../../assets/savoffice/undo.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 // what was done in the home can be taken back (a message with «Undo», «Recent actions», ⌘/Ctrl+Z on the list only):
 // the undo reloads the home that is on screen now, also after going to another view or folder
@@ -71,7 +72,7 @@ export async function home(root, view = '', arg = '') {
   q.addEventListener('input', () => { term = q.value.trim().toLowerCase(); draw(); });
   q.addEventListener('sav-clear', () => { term = ''; draw(); });
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', q), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit()));
-  put(main, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  put(main, skeleton(mode === 'list' ? 'rows' : 'cards'));
 
   /** The list comes from the account, or (offline) from the copy of the last visit. */
   async function load() {

@@ -1,7 +1,12 @@
 /** The version of SavContacts (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.3.23';
+export const VERSION = '1.3.24';
 
 export const CHANGES = [
+  {
+    v: '1.3.24', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the list of contacts, the duplicates, the trash) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (l’elenco dei contatti, i duplicati, il cestino) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.3.23', date: '2026-12-21', items: [
       ['A contact changed in two places at once is never overwritten without a word: if it was changed elsewhere (another tab, another device, a phone that syncs) while you were writing, the contact window says so and lets you see the new version or keep your changes; phones and Thunderbird that sync through CardDAV get the same check', 'Un contatto modificato in due posti insieme non viene mai sovrascritto in silenzio: se mentre scrivevi è stato modificato altrove (un’altra scheda, un altro dispositivo, un telefono sincronizzato), la finestra del contatto lo dice e ti fa vedere la nuova versione o tenere le tue modifiche; i telefoni e Thunderbird sincronizzati con CardDAV hanno lo stesso controllo'],

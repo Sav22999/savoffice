@@ -9,6 +9,7 @@ import { commands, go, prefs, setPrefs } from './account.js';
 import { frame, head, section } from './shell.js';
 import { openFeed, podCard } from './eps.js';
 import { importOpml } from './library.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** The address of a feed, typed by hand. */
 export function addFeed(value = '') {
@@ -33,7 +34,7 @@ export function discoverScreen(root, words = '') {
 
   async function search() {
     if (!words) { put(results); return; }
-    put(results, section(t('results')), h('div.wait.small', h('sav-spinner')));
+    put(results, section(t('results')), skeleton('cards', { head: false, n: 4 }));
     try {
       const r = await api(pod('search'), undefined, { q: words, lang: getLang() });
       if (r.url) { put(results); await openFeed(r.url); return; }
@@ -44,7 +45,7 @@ export function discoverScreen(root, words = '') {
   let lang = prefs().popLang ?? (getLang() === 'it' ? 'it' : 'en');
   async function popular() {
     const pick = segmented(t('popular_in'), lang || 'all', [['it', '=' + t('lang_it'), t('lang_it')], ['en', '=' + t('lang_en'), t('lang_en')], ['all', '=' + t('lang_all'), t('lang_all')]], (v) => { lang = v === 'all' ? '' : v; setPrefs({ popLang: lang }).catch(() => {}); popular(); });
-    put(pop, section(t('popular'), pick), h('div.wait.small', h('sav-spinner')));
+    put(pop, section(t('popular'), pick), skeleton('cards', { head: false }));
     try {
       const r = await api(pod('popular'), undefined, { lang });
       if (r.source && r.source !== S.catalog) { S.catalog = r.source; put(cred, credit()); } // a guest learns it here (no pod.init)
@@ -74,7 +75,7 @@ export function browseScreen(root, by, value) {
   document.title = title + ' – SavPodcasts';
   commands();
   async function load() {
-    put(box, h('div.wait.small', h('sav-spinner')));
+    put(box, skeleton('cards', { head: false }));
     count.textContent = '';
     try {
       const r = await api(pod('browse'), undefined, { by, v: value, lang: isCat ? lang : getLang() });

@@ -15,6 +15,7 @@ import { addDays, dayKey, dayLabel, keyParts, LOCAL_TZ, monthLabel, todayKey, zo
 import { describe, expand } from './rrule.js';
 import { whenText } from './event.js';
 import { reportButton, reportDialog } from '../../assets/savoffice/report.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const iso = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
 const tzNow = () => (S.user ? prefs().tz : '') || LOCAL_TZ;
@@ -73,7 +74,7 @@ async function page(root, src, o = {}) {
   async function load() {
     const n = ++turn, [y, m] = keyParts(k), a = zoned(y, m, 1, 0, 0, tz), next = addDays(k, 40).slice(0, 8) + '01', [y2, m2] = keyParts(next), b = zoned(y2, m2, 1, 0, 0, tz);
     title.textContent = monthLabel(k).charAt(0).toUpperCase() + monthLabel(k).slice(1);
-    put(list, h('div.wait', h('sav-spinner')));
+    put(list, skeleton('rows', { n: 5, head: false }));
     let r;
     try { r = await src.events(iso(a), iso(b)); } catch (e) { if (n === turn) put(list, h('sav-alert', { variant: 'danger' }, errText(e))); return; }
     if (n !== turn) return;

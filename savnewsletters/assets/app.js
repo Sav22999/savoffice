@@ -51,6 +51,7 @@ import {registerIcons} from './icons.js?v=25';
 import {heroDeck} from './hero.js?v=25';
 import {openSavnew, pickSavnew, saveSavnew} from './files.js?v=25';
 import {CHANGES, VERSION} from './version.js?v=25';
+import {skeleton} from '../../assets/savoffice/skeleton.js';
 
 const app = document.getElementById('app');
 const STATUS_ORDER = ['pending', 'scheduled', 'sending', 'draft', 'rejected', 'expired', 'sent', 'failed', 'cancelled'];
@@ -73,6 +74,7 @@ async function boot() {
     registerAppIcons();
     // the colours of SavComponents follow the system, as the rest of the app (light or dark)
     window.Sav?.setMode?.('auto');
+    put(app, loading(bootShape())); // the shape of the screen that is coming while the account is asked, instead of an empty page
     try {
         S.config = await api('auth.config');
     } catch (e) {
@@ -336,8 +338,15 @@ function drawSide(nav, side) {
     put(nav, side.action || primary(t('new_group'), {icon: 'plus', size: 'lg', block: true, class: 'newbtn', onclick: createGroup}), menu);
 }
 
-function loading() {
-    return h('div.wait', h('sav-spinner', {style: 'font-size:2rem', label: t('loading')}));
+/** While a page or a part of it loads: its shape in soft grey (../../assets/savoffice/skeleton.js; kind: cards, rows, page, table, form, panel…). */
+function loading(kind = 'panel', o = {}) {
+    return skeleton(kind, {label: t('loading'), ...o});
+}
+
+/** The shape of the page an address opens: a newsletter or a template is the editor, a group its list, the account a column of blocks, the rest the cards of the groups. */
+function bootShape() {
+    const [a, id, b, x] = location.hash.replace(/^#\/?/, '').split('/');
+    return a === 'g' && id ? ((b === 'n' || b === 't') && x ? 'page' : 'rows') : a === 'account' ? 'form' : 'cards';
 }
 
 /** The error of a page that could not be loaded, with the way back. */
@@ -592,7 +601,7 @@ function tplChoice(items, chosen, label, onPick) {
 // ---------------------------------------------------------------- dashboard
 
 async function dashboard() {
-    shell(loading());
+    shell(loading('cards'));
     let groups;
     try {
         groups = (await api('group.list')).groups;
@@ -819,7 +828,7 @@ async function groupPage(id, tab) {
         tab = tab === 'share' ? 'settings' : 'newsletters';
         history.replaceState(null, '', '#/g/' + id + '/' + tab);
     }
-    if (!gsc || gsc.g.id !== id || !document.body.contains(gsc.el)) detailFrame(loading());
+    if (!gsc || gsc.g.id !== id || !document.body.contains(gsc.el)) detailFrame(loading('rows'));
     let g, list;
     try {
         [g, list] = await Promise.all([loadGroup(id), api('nl.list', null, 'group=' + id).then((r) => r.newsletters)]);
@@ -882,7 +891,7 @@ async function fillTab() {
     const body = gsc.el.querySelector(`.tab-body[data-tab="${tab}"]`);
     if (!body) return;
     gsc.el.querySelectorAll('.tab-body').forEach((b) => { if (b !== body) b.replaceChildren(); });
-    put(body, loading());
+    put(body, loading({newsletters: 'rows', subscribers: 'table', templates: 'cards', settings: 'form'}[tab], {head: false}));
     const views = {newsletters: tabNewsletters, subscribers: tabSubscribers, templates: tabTemplates, settings: tabSettings};
     try {
         await views[tab](g, body);
@@ -1067,8 +1076,8 @@ function tplThumb(doc) {
 // ---------------------------------------------------------------- newsletter page (not editable: preview and review)
 
 async function newsletterPage(gid, nid) {
-    // it opens the editor most of the time (a page of its own): only the spinner meanwhile
-    put(app, loading());
+    // it opens the editor most of the time (a page of its own): only the editor's shape meanwhile
+    put(app, loading('page'));
     let g, r;
     try {
         [g, r] = await Promise.all([cache.group && cache.group.id === gid ? cache.group : loadGroup(gid), api('nl.get', null, 'id=' + nid)]);
@@ -1215,7 +1224,7 @@ async function tabSubscribers(g, body) {
     }
 
     async function load() {
-        put(table, loading());
+        put(table, loading('table', {head: false, n: 8}));
         try {
             const r = await api('sub.list', null, new URLSearchParams({group: g.id, ...state}).toString());
             if (!r.subscribers.length) {
@@ -1427,7 +1436,7 @@ async function tabTemplates(g, body) {
 
 /** A group template in the editor (template mode: no subject, no sending). */
 async function templatePage(gid, tid) {
-    put(app, loading());
+    put(app, loading('page'));
     let g, r;
     try {
         [g, r] = await Promise.all([cache.group && cache.group.id === gid ? cache.group : loadGroup(gid), api('tpl.list', null, 'group=' + gid)]);
@@ -1449,7 +1458,7 @@ async function templatePage(gid, tid) {
  * «Done» is outline: «Share» is the one solid button of the window.
  */
 function shareDialog(g) {
-    const body = h('div.share', loading());
+    const body = h('div.share', loading('rows', {head: false, n: 3}));
     const admin = atLeast(g.role, 'admin') && g.status === 'active';
     const owner = g.role === 'owner';
     const assignable = owner ? ['user', 'moderator', 'publisher', 'admin'] : ['user', 'moderator', 'publisher'];

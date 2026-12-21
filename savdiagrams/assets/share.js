@@ -8,6 +8,7 @@ import { t, when } from './i18n.js';
 import { api } from './store.js';
 import { confirmRemove, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
 import { did } from '../../assets/savoffice/undo.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const L = shareLevels(VIEWER_EDITOR);
 const roleSel = (value, onChange, o = {}) => L.select(value, onChange, { 'aria-label': t('sh_access'), class: 'rolesel', ...o });
@@ -16,7 +17,7 @@ const HOURS = () => [['1', t('exp_h1')], ['24', t('exp_h24')], ['168', t('exp_d7
 /** W: {id, title} of the diagram (from the editor or from the home); onChange(numberOfPeopleAndLinks) after each change. */
 export async function shareDialog(W) {
   const { id } = W, title = W.title || '';
-  const body = h('div.share', h('div.wait', h('sav-spinner')));
+  const body = h('div.share', skeleton('panel', { n: 6 }));
   // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
   const dlg = dialog({ title: L.title(title), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done') }] });
   const count = (d) => d.people.length + (d.visibility === 'link' ? 1 : 0) + (d.links || []).filter((l) => !l.used && new Date(l.expires) > new Date()).length;

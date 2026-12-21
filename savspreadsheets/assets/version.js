@@ -1,7 +1,12 @@
 /** The version of SavSpreadsheets (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.1.46';
+export const VERSION = '1.1.47';
 
 export const CHANGES = [
+  {
+    v: '1.1.47', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (your spreadsheets, the sheet being opened) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (i tuoi fogli di calcolo, il foglio che si apre) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.1.46', date: '2026-12-20', items: [
       ['A change made just before closing the page now reaches the file in SavDrive the next time it is opened', 'Una modifica fatta poco prima di chiudere la pagina ora arriva al file di SavDrive la volta dopo che lo apri'],

@@ -11,6 +11,7 @@ import { ACCEPT, readDiagramFile, saveSavdia } from './files.js';
 import { did, historyDialog, HISTORY_ICON, undoKeys, undoSetup, undoText } from '../../assets/savoffice/undo.js';
 import { reportDialog } from '../../assets/savoffice/report.js';
 import { shareLabel } from '../../assets/savoffice/levels.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** The home on screen draws itself again (an undo can come after it was left: then the next visit shows it). */
 let repaint = () => {};
@@ -71,7 +72,9 @@ export function pickBoard() {
   if (!S.user) { window.SavOffice?.guest?.need?.(t('from_board')); return Promise.resolve(null); }
   return new Promise((res) => {
     let out = null;
-    const grid = h('div.bpick', h('sav-spinner'));
+    const wait = skeleton('cards', { head: false, n: 6 });
+    wait.style.gridColumn = '1 / -1'; // across all the columns of the grid
+    const grid = h('div.bpick', wait);
     const d = dialog({ title: t('from_board'), width: '44rem', body: [h('p.muted', t('from_board_t')), grid], actions: [{ label: t('cancel') }], onclose: () => res(out) });
     fetch('../savwhiteboard/api/?r=wb.init', { cache: 'no-store', headers: { 'X-Lang': getLang() } }).then((r) => r.json()).then((r) => {
       const boards = (r.boards || []).filter((b) => !b.trashed);

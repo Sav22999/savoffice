@@ -16,6 +16,7 @@ import { frame } from './shell.js';
 import { bytesOf, download, fromImages, newBlank, openDevice, openDrive, openFolder, pdfName } from './files.js';
 import { driveRename, driveRestore, driveTrash, linkedDriveId, showInDrive } from './drive.js';
 import { TOOLS, runTool, toolsRow } from './tools.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const VIEWS = { mine: ['nav_mine', 'layout-grid'], recent: ['nav_recent', 'clock'], starred: ['nav_starred', 'star'], trash: ['nav_trash', 'trash'] };
 const coll = () => new Intl.Collator(getLang(), { numeric: true, sensitivity: 'base' });
@@ -34,7 +35,7 @@ export async function filesScreen(root, view = 'mine') {
   const title = t(VIEWS[view][0]);
   document.title = title + ' – SavPdfs';
   let term = S.homeQ || '', mode = prefs().view || 'grid', sort = prefs().sort && SORT[prefs().sort] ? prefs().sort : 'opened', files = [];
-  const main = frame(root, view, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  const main = frame(root, view, skeleton(mode === 'list' ? 'rows' : 'cards'));
   const r = await api('pdf.files', null, { view });
   files = r.files;
   setCounts(r);
@@ -172,7 +173,7 @@ export async function filesScreen(root, view = 'mine') {
 /** Every bookmark, grouped by file: a press opens the file at that page. */
 export async function bookmarksScreen(root) {
   document.title = t('nav_bookmarks') + ' – SavPdfs';
-  const main = frame(root, 'bookmarks', h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  const main = frame(root, 'bookmarks', skeleton('rows'));
   const r = await api('pdf.bookmarks');
   let list = r.bookmarks, term = (S.homeQ || '').trim().toLocaleLowerCase();
   const draw = () => {

@@ -10,6 +10,7 @@ import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, takeState } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
@@ -23,6 +24,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  shape(kindOf(location.hash.split('?')[0].split('/'))); // the screen's shape while the account is asked, instead of an empty page
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -64,7 +66,7 @@ async function route() {
     if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.vault) { await loadState(); checkVault(); }
+    if (!S.vault) { shape(kindOf(['', a])); await loadState(); checkVault(); }
     if (n !== turn) return;
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, rest[0] || ''); }
     // the Vault of SavOffice opens SavMail, and only it: connected before anything else (vault.js)
@@ -82,6 +84,11 @@ async function route() {
     put(root, h('div.wait', empty('mail', errText(e), '', h('div.prow', primary(t('mail'), { href: '#/' }), btn(t('retry'), { onclick: () => route() })))));
   }
 }
+
+/** The shape of the screen that is coming, while the account or the mailboxes load (once: one already there stays still). */
+function shape(kind) { if (!root.querySelector(':scope > .skel')) put(root, skeleton(kind)); }
+/** Which shape: the settings a column of blocks, the addresses a list, the rest the mail beside the one open. */
+const kindOf = ([, a = '']) => (a === 'settings' ? 'form' : a === 'addresses' ? 'rows' : 'split');
 
 export const reroute = () => route();
 

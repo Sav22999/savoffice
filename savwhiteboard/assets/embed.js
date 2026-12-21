@@ -8,6 +8,7 @@
  *   boardVersions()             Map id -> {v, title, gone} of the boards this person can open
  */
 import { rasterize } from './files.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const BASE = new URL('../', import.meta.url).href; // the folder of SavWhiteboard, wherever the page is
 const T = {
@@ -51,8 +52,11 @@ function later(id) {
   return box;
 }
 
+/** The shape of the grid while the boards come (skeleton.js), across all its columns. */
+function shapeOfGrid() { const s = skeleton('cards', { head: false, n: 6 }); s.style.gridColumn = '1 / -1'; return s; }
+
 export function boardsPanel(onpick, lang = document.documentElement.lang) {
-  const grid = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.7rem;max-height:52vh;overflow:auto;padding:4px;min-height:6rem' }, el('sav-spinner'));
+  const grid = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.7rem;max-height:52vh;overflow:auto;padding:4px;min-height:6rem' }, shapeOfGrid());
   const empty = (k, t2) => grid.replaceChildren(el('sav-empty-state', { icon: 'pen-line', heading: tx(k, lang), text: t2 ? tx(t2, lang) : '', style: 'grid-column:1/-1' }, el('sav-button', { href: BASE, target: '_blank', appearance: 'outline', size: 'sm' }, tx('open', lang))));
   get('wb.init').then((r) => {
     if (!r.ok) return empty('off');

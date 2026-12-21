@@ -1,7 +1,12 @@
 /** The version of SavTasks (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.5.1';
+export const VERSION = '1.5.2';
 
 export const CHANGES = [
+  {
+    v: '1.5.2', date: '2026-12-21', items: [
+      ['While a screen loads you now see its shape in soft grey (the list of tasks, the time tracked, the sharing window) instead of a spinner', 'Mentre una schermata si carica ora vedi la sua forma in grigio chiaro (l’elenco delle attività, il tempo tracciato, la finestra di condivisione) al posto della rotellina'],
+    ],
+  },
   {
     v: '1.5.1', date: '2026-12-21', items: [
       ['Terms and privacy: the account is the SavOffice account, the same in every app; the common terms and privacy notice of SavOffice always apply too, and the account’s data is described there', 'Termini e privacy: l’account è quello di SavOffice, lo stesso in tutte le app; valgono sempre anche i termini e l’informativa privacy comuni di SavOffice, che descrivono i dati dell’account'],

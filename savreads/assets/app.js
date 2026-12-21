@@ -13,6 +13,7 @@ import { S, api, setCounts } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { importDropped, importFile, readPending, refreshFeeds, savedFromAddress } from './actions.js';
 import { stuck } from '../../assets/savoffice/stuck.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 stuck('.dhead'); // the head of the page, stuck below the top bar: a light shadow while the page scrolls under it
 
 const root = document.getElementById('app');
@@ -35,6 +36,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  shape(kindOf(location.hash.split('?')[0].split('/'))); // the screen's shape while the account is asked, instead of an empty page
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -92,7 +94,7 @@ async function route() {
     if (a === 'signin' || a === 'signup') { if (S.user) return go('#/'); leave = land(root, a); return; }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.prefs) await start();
+    if (!S.prefs) { shape(kindOf(parts)); await start(); }
     if (n !== turn) return;
     // what waited for the sign-in, or came with the address
     const waiting = sessionStorage.getItem('savreads-save');
@@ -115,5 +117,10 @@ async function route() {
     put(root, h('div.wait', empty(off ? 'wifi-off' : e.code === 'not_found' ? 'newspaper' : 'cloud-off', off ? t('err_offline_page') : errText(e), '', h('div.prow', primary(t('home'), { href: '#/' }), btn(t('retry'), { onclick: () => route() })))));
   }
 }
+
+/** The shape of the screen that is coming, while the account and the library load (once: one already there stays still). */
+function shape(kind) { if (!root.querySelector(':scope > .skel')) put(root, skeleton(kind)); }
+/** Which shape: an article is a page, the settings a column of blocks, the highlights cards, the rest a list. */
+const kindOf = ([, a = '', b = '']) => ((a === 'a' || a === 'i') && b ? 'page' : a === 'settings' ? 'form' : a === 'highlights' ? 'cards' : 'rows');
 
 boot();

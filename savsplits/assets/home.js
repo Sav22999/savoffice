@@ -7,6 +7,7 @@ import { t, when } from './i18n.js';
 import { S, api, loadGroups } from './store.js';
 import { brand, commands, credit, go, prefs, setPrefs, userMenu } from './account.js';
 import { curOptions, money } from './money.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 /** The templates of a group: [kind, icon, colour]. The condominium starts with a table of thousandths. */
 export const KINDS = [['trip', 'plane', '#1f56d1'], ['home', 'house', '#0b7a87'], ['couple', 'heart', '#c2307a'], ['event', 'party-popper', '#6a2cf0'], ['team', 'users', '#0e7b58'], ['condo', 'building', '#4a5875'], ['personal', 'user', '#7a5c3e'], ['generic', 'wallet', '#1a7f37']];
@@ -43,7 +44,7 @@ export async function homeScreen(root, view = '') {
   q.addEventListener('input', () => { term = q.value.trim().toLowerCase(); draw(); });
   q.addEventListener('sav-clear', () => { term = ''; draw(); });
   put(root, h('div.home', h('header.htop', brand(), h('div.hsearch', q), h('div.spacer'), userMenu()), h('div.hbody', side, main), credit()));
-  put(main, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+  put(main, skeleton('cards'));
   await loadGroups();
   const reload = async () => { await loadGroups(); draw(); };
 

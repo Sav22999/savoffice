@@ -179,11 +179,12 @@ sav-favourite-button { --sav-indicator-l: 1; --sav-tint: 80%; --_h: 1.9rem; } /*
 .rstar:not(.on):focus-within { opacity: 1; pointer-events: auto; } .mrow:has(.rstar:not(.on):focus-within) .rdate { visibility: hidden; }
 @media (hover: hover) { .mrow:hover .rstar:not(.on) { opacity: 1; pointer-events: auto; } .mrow:hover:has(.rstar:not(.on)) .rdate { visibility: hidden; } }
 .mmore { display: grid; place-items: center; padding: .8rem; } .msent { height: 1px; }
-.skel { display: grid; } .srow { display: flex; gap: .8rem; align-items: center; padding: .8rem .9rem; border-bottom: 1px solid var(--sav-color-border); }
+/* the shapes while something loads (../../assets/savoffice/skeleton.js): kept off the edges of the screen and of the panes */
+.mrows > .skel { padding-inline: .85rem .5rem; } .mread > .skel, .mwin > .skel { padding: 1rem; }
 .mrows sav-empty-state { margin-top: 3rem; }
 /* the message */
 .mread { min-height: 0; background: var(--sav-color-surface); border: 1px solid var(--sav-color-border); border-radius: 0 16px 16px 0; overflow: hidden; display: flex; flex-direction: column; }
-.rempty, .rload { flex: 1; display: grid; place-items: center; padding: 2rem; color: var(--sav-color-text-muted); }
+.rempty { flex: 1; display: grid; place-items: center; padding: 2rem; color: var(--sav-color-text-muted); }
 .reader { display: flex; flex-direction: column; min-height: 0; flex: 1; }
 .rtool { display: flex; align-items: center; gap: .1rem; padding: .45rem .6rem; border-bottom: 1px solid var(--sav-color-border); min-height: 3.3rem; }
 .rtools { flex: 1; min-width: 0; display: flex; align-items: center; gap: .1rem; overflow: hidden; padding: .2rem 0; } .rtools > * { flex: none; } .rtool [hidden] { display: none !important; }

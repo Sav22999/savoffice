@@ -22,6 +22,7 @@ import { tempDialog, tempView } from './temp.js';
 import { versionsDialog } from './versions.js';
 import { shareLevels } from '../../assets/savoffice/levels.js';
 import { did, historyDialog, HISTORY_ICON, undoKeys, undoSetup, undoText } from '../../assets/savoffice/undo.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 // ------------------------------------------------------------------ small helpers
 
@@ -855,7 +856,7 @@ export async function home(root, a, b, c) {
   async function load(qq = q, quiet = false) {
     // "Temporary": the temporary links, drawn by assets/temp.js
     if (where === 'temp' && !qq) { data = { items: [], path: [] }; sel.clear(); setCommands([]); return tempView({ head, body, reload: () => load('', true), space: spaceOf }); }
-    if (!quiet) put(body, h('div.dwait', h('sav-spinner', { style: 'font-size:2rem' })));
+    if (!quiet) put(body, skeleton(view() === 'list' ? 'rows' : 'cards', { head: false }));
     try {
       if (office && !qq) data = officePlace(await api('office.get', undefined, { app: office.app }), office.folder);
       else data = await api('drive.list', undefined, qq ? { q: qq } : { in: where === 'search' || office ? 'root' : where });
@@ -1661,7 +1662,7 @@ export async function home(root, a, b, c) {
         rows.length ? h('div.plist2', rows) : h('p.muted', t('people_none')), L.help());
     };
     dialog({ title: L.title(x.name, x.people || x.peopleUp ? 1 : 0), width: '38rem', body: box, actions: [{ label: t('done') }] }); // «Done» outline: «Share» is the one solid
-    put(box, h('sav-spinner'));
+    put(box, skeleton('panel'));
     api('people.get', undefined, { id: x.id }).then((r) => drawPeople(r.people)).catch(fail);
   }
 
@@ -1678,7 +1679,7 @@ export async function home(root, a, b, c) {
     };
     const sendB = btn(t('comment_send'), { icon: 'send', variant: 'primary', appearance: 'solid', size: 'sm', onclick: async () => { const v = String(text.value || '').trim(); if (!v) return; await api('comment.add', { id: x.id, body: v }); text.value = ''; loadC(); } });
     dialog({ title: t('comments') + ': ' + x.name, width: '32rem', body: h('div.form', list, text, h('div.prow', h('span.grow'), sendB)), actions: [{ label: t('close') }] });
-    put(list, h('sav-spinner'));
+    put(list, skeleton('rows', { n: 3, head: false }));
     loadC();
   }
 

@@ -5,9 +5,17 @@ import { getLang, setLang, t } from './i18n.js';
 import { S, api } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { setCurrencies } from './money.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+
+/** While a screen loads, its shape in grey: a group (its list of expenses), the settings (a column of blocks) or the
+ *  cards of the home. The same shape already there stays, so it does not blink when the start goes on. */
+function waiting(a) {
+  const kind = a === 'g' || a === 'j' ? 'rows' : a === 'settings' ? 'form' : 'cards';
+  if (!root.firstElementChild?.classList.contains('skel-' + kind)) put(root, skeleton(kind));
+}
 
 /**
  * Addresses:  #/[get|owe|mine|archived] (the groups)  #/g/<group>[/<tab>] (a group of the account)  #/j/<link>[/<tab>] (a group opened from its
@@ -27,6 +35,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  waiting(location.hash.split('/')[1] || '');
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -82,7 +91,7 @@ async function route() {
     }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.prefsLoaded) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await start(); S.prefsLoaded = true; if (n !== turn) return; }
+    if (!S.prefsLoaded) { waiting(a); await start(); S.prefsLoaded = true; if (n !== turn) return; }
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 'g' && b) {
       const { groupScreen } = await import('./group.js');

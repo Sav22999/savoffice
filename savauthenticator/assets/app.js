@@ -17,6 +17,7 @@ import { getLang, setLang, t } from './i18n.js';
 import { S, api, loadRaw } from './store.js';
 import { adminOnly, commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { isOpen, openAll } from './vault.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
@@ -33,6 +34,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  shape(kindOf(location.hash.split('?')[0].split('/'))); // the screen's shape while the account is asked, instead of an empty page
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -78,7 +80,7 @@ async function route() {
     if (!S.user.verified) return unverified(root);
     // only the master admins of SavOffice, while EXPERIMENT_MASTERS_ONLY is on
     if (shut()) return adminOnly(root);
-    if (!S.loaded) { try { await start(); } catch (e) { if (e.code === 'not_admin') return adminOnly(root); throw e; } }
+    if (!S.loaded) { shape(kindOf(parts)); try { await start(); } catch (e) { if (e.code === 'not_admin') return adminOnly(root); throw e; } }
     if (n !== turn) return;
     if (a === 'settings') { const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     const place = a === 'favourites' ? 'favs' : a === 'trash' ? 'trash' : 'codes';
@@ -92,6 +94,11 @@ async function route() {
     put(root, h('div.wait', empty(off ? 'wifi-off' : 'cloud-off', off ? t('err_offline_page') : errText(e), '', h('div.prow', primary(t('home'), { href: '#/' }), btn(t('retry'), { onclick: () => route() })))));
   }
 }
+
+/** The shape of the screen that is coming, while the account and its codes load (once: one already there stays still). The PIN is asked later, on the page of the codes. */
+function shape(kind) { if (!root.querySelector(':scope > .skel')) put(root, skeleton(kind)); }
+/** Which shape: the settings a column of blocks, the codes a list (each with its letter, its name and its code). */
+const kindOf = ([, a = '']) => (a === 'settings' ? 'form' : 'rows');
 
 boot();
 export { toast };

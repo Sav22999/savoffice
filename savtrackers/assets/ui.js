@@ -1,6 +1,7 @@
 /** Helpers of the interface. Every control is a SavComponent (Soft style, as the other apps of SavOffice); what is composed here is made of them. */
 import { has, t } from './i18n.js';
 import { svg } from './icons.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 export const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
 export const mobile = () => matchMedia('(max-width: 900px)').matches;
@@ -25,6 +26,12 @@ export function h(sel, ...kids) {
   return n;
 }
 export const put = (box, ...kids) => { box.replaceChildren(...kids.flat(5).filter((x) => x !== null && x !== undefined && x !== false)); return box; };
+/** The shape of the screen that is coming while it loads (../../assets/savoffice/skeleton.js), padded as the screens are;
+ * put once, so the same skeleton never fades in twice (from the start of the app to the screen that waits for its data). */
+export function waiting(root, kind) {
+  if (!kind || root.querySelector(`:scope > div > .skel-${kind}`)) return;
+  put(root, h('div', { style: 'padding:.6rem clamp(.8rem, 2vw, 1.6rem)' }, skeleton(kind)));
+}
 export const icon = (name, attrs = {}) => h('sav-icon', { name, ...attrs });
 export const draw = (name, size = 18) => h('span.i', { html: svg(name, size), 'aria-hidden': 'true' });
 

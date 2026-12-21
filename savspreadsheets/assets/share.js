@@ -4,6 +4,7 @@ import { t, when } from './i18n.js';
 import { api } from './store.js';
 import { confirmRemove, shareLevels, DOC_LEVELS } from '../../assets/savoffice/levels.js';
 import { did } from '../../assets/savoffice/undo.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 // the permissions of SavOffice (the ones of SavDrive): the same names and words in every app, each with what it allows
 const L = shareLevels(DOC_LEVELS, { dlSwitch: true }); // downloading can be turned off for who reads (settings of the document)
@@ -16,7 +17,7 @@ export const sharedCount = (d) => (d.people?.length || 0) + (d.visibility === 'l
 /** W: the open document (pid, title, and from the editor the settings of what viewers can do); from the home only pid and title. W.onShare(n): told how many it is shared with, after each change. */
 export async function shareDialog(W) {
   const { pid } = W, title = W.title || W.doc?.title || '';
-  const body = h('div.share', h('div.wait', h('sav-spinner')));
+  const body = h('div.share', skeleton('panel'));
   const head = (n) => L.title(title, n); // the same words in every app
   // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
   const dlg = dialog({ title: head(W.shared || 0), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done') }] });

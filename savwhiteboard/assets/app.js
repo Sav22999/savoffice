@@ -5,9 +5,14 @@ import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, isGuestId } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+/** While a screen loads, its shape (skeleton.js), unless the same shape is already there. */
+const shape = (kind) => { if (!root.querySelector(':scope > .skel-' + kind)) put(root, skeleton(kind)); };
+/** The shape of the screen an address leads to: a board (its tools and a sheet), a page of settings or of the account, the home. */
+const shapeOf = (hash) => (/^#\/b\/./.test(hash) ? 'page' : /^#\/(settings|signin|signup|welcome|verify|reset|changelog|invite)\b/.test(hash) ? 'form' : 'cards');
 
 /** The settings and the list of boards of the account. */
 async function start() {
@@ -23,6 +28,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  shape(shapeOf(location.hash)); // the page is empty until the account is known: the shape of what is coming
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -85,6 +91,7 @@ async function route() {
     if (a === 'b' && isGuestId(b) && !S.user) { const { boardScreen } = await import('./board.js'); const x = await boardScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     // a board open to anyone with its link: looked at without an account (a private one asks to sign in, then opens)
     if (a === 'b' && b && !S.user) {
+      shape('page');
       const { boardScreen } = await import('./board.js');
       try { const x = await boardScreen(root, b); if (n === turn) leave = x; else x?.(); return; } catch (e) { if (n !== turn) return; if (e.code !== 'unauthenticated') throw e; }
       sessionStorage.setItem('savwhiteboard-next', '#/b/' + b);
@@ -100,7 +107,7 @@ async function route() {
     // the single-use link opened with the account: a press takes it (a page that only looks at the address takes nothing)
     if (a === 'invite' && b) return void put(root, h('div.wait', empty('user-plus', t('invite_title'), t('invite_text'), h('div.prow', primary(t('invite_open'), { icon: 'arrow-right', onclick: async () => { const r = await api('wb.invite.accept', { token: b }); S.wb = null; location.replace('#/b/' + r.board); } }), btn(t('home'), { appearance: 'ghost', href: '#/' })))));
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
-    if (a === 'b' && b) { const { boardScreen } = await import('./board.js'); const x = await boardScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
+    if (a === 'b' && b) { shape('page'); const { boardScreen } = await import('./board.js'); const x = await boardScreen(root, b); if (n === turn) leave = x; else x?.(); return; }
     const { homeScreen } = await import('./home.js');
     const x = homeScreen(root, a === 'trash' || a === 'templates' || a === 'starred' || a === 'recent' ? a : '');
     if (n === turn) leave = x; else x?.();

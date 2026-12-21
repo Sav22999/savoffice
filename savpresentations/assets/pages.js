@@ -2,6 +2,7 @@
 import {api, dialog, get, h, icon, ok, oops} from './core.js';
 import {t} from './i18n.js';
 import {confirmRemove} from '../../assets/savoffice/levels.js';
+import {skeleton} from '../../assets/savoffice/skeleton.js';
 
 const ROLES = ['none', 'viewer', 'commenter', 'editor'];
 export const pageName = (deck, s) => s.d.name || t('page') + ' ' + (deck.index(s.sid) + 1);
@@ -10,7 +11,7 @@ export const pageName = (deck, s) => s.d.name || t('page') + ' ' + (deck.index(s
 export function pageRulesDialog(ed, start) {
     const deck = ed.deck, order = deck.order();
     let pages = start?.length ? [...start] : [ed.sid], rules = [], share = null;
-    const body = h('div.stack', h('sav-spinner'));
+    const body = h('div.stack', skeleton('panel'));
     const who = h('sav-select', { 'sheet-on-mobile': true,
         label: t('pages'),
         multiple: true,

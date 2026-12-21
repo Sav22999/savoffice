@@ -5,9 +5,17 @@ import { getLang, setLang, t } from './i18n.js';
 import { S, api, loadForms } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
 import { LOCAL_TZ } from './time.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+
+/** While a screen loads, its shape in grey: a form (answering, the editor, settings) or the cards of the home. The same
+ *  shape already there stays, so it does not blink when the start goes on into the screen. */
+function waiting(a) {
+  const kind = ['f', 's', 'e', 'r', 'settings', 'invite', 'c'].includes(a) ? 'form' : 'cards';
+  if (!root.firstElementChild?.classList.contains('skel-' + kind)) put(root, skeleton(kind));
+}
 
 /**
  * Addresses:  #/ (the forms of the account)  #/new (a new form: the models)  #/e/<form>[/<tab>] (the editor: questions,
@@ -33,6 +41,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  waiting(location.hash.split('/')[1] || '');
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -81,7 +90,7 @@ async function route() {
     if (!S.user && (a === 'invite' || a === 'c')) sessionStorage.setItem('savforms-next', location.hash);
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await start(); if (n !== turn) return; }
+    if (!S.ready) { waiting(a); await start(); if (n !== turn) return; }
     if (a === 'invite' || a === 'c') {
       // a single-use link (invite.accept) or the link for collaborators (link.open): the form joins the list, then opens
       try { const x = a === 'invite' ? await api('invite.accept', { token: rest[0] || '' }) : await api('link.open', { key: rest[0] || '' }); await loadForms(); return go('#/e/' + x.form); } catch (e) { fail(e); return go('#/'); }

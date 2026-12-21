@@ -9,6 +9,7 @@ import { S, api, listById } from './store.js';
 import { confirmRemove, shareLevels, VIEWER_EDITOR } from '../../assets/savoffice/levels.js';
 import { reportDialog } from '../../assets/savoffice/report.js';
 import { syncSoon } from './together.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 // the permissions of SavOffice (the ones of SavDrive): Read only and Write, each with what it allows
 const L = shareLevels(VIEWER_EDITOR);
@@ -21,7 +22,7 @@ export const roleText = (role) => L.text(role, { you: true });
 
 /** The window of the sharing of an own list. after(): the list changed (shared or not any more). */
 export async function shareDialog(l, after) {
-  const body = h('div.share', h('div.wait', h('sav-spinner')));
+  const body = h('div.share', skeleton('panel', { n: 5 }));
   // «Done» is a neutral outline: the one solid button of the window is «Share» (one solid per window)
   const dlg = dialog({ title: L.title(l.name), width: '38rem', cls: 'sharedlg', body, actions: [{ label: t('done') }] });
   const link = `${location.origin}${location.pathname}#/l/${l.id}`, md = { size: 'md' };

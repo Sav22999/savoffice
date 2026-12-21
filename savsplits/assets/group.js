@@ -20,6 +20,7 @@ import { appsButton } from './office.js';
 import { CATS, catHue, catIcon, catName, curOptions, major, money, toInput, parseAmount } from './money.js';
 import { dayHead, monthKey, monthLabel, todayKey } from './time.js';
 import { KINDS, groupIcon, kindOf } from './home.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const TABS = [['expenses', 'receipt'], ['stats', 'pie-chart'], ['people', 'users'], ['activity', 'history']];
 // the permissions of SavOffice (../../assets/savoffice/levels.js): the people with an account, and whoever has the link
@@ -40,7 +41,7 @@ export async function groupScreen(root, where, tab) {
   // stale: the changes made offline went out (store.js): read again as the server has it, not as replayed here
   const first = !sc || sc.key !== JSON.stringify(where) || !root.contains(sc.el) || S.G?.stale;
   if (first) {
-    put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' })));
+    if (!root.firstElementChild?.classList.contains('skel-rows')) put(root, skeleton('rows')); // the start may have put it already
     await loadGroup(where);
     // an account that belongs to the group and opened its link: the address of the group of its own
     if (where.code && G().via === 'account') { history.replaceState(null, '', '#/g/' + G().group.id + (tab ? '/' + tab : '')); where = { id: G().group.id }; S.G.src = where; }
@@ -528,7 +529,7 @@ function tablesDialog(preset = {}) {
 // ------------------------------------------------------------------ what happened
 
 function activityTab() {
-  const box = h('div.atab', h('div.wait.small', h('sav-spinner')));
+  const box = h('div.atab', skeleton('rows', { n: 6, head: false }));
   api('splits.log', undefined, G().src.code ? { code: G().src.code } : { id: G().group.id }).then((r) => {
     if (!r.log.length) return put(box, empty('history', t('no_activity'), ''));
     put(box, h('div.alist', r.log.map((x) => h('div.arow', h('span.aic', icon(ACT_ICONS[x.action] || 'history')), h('div.grow', h('span', actText(x))), h('small.muted', { title: new Date(x.when).toLocaleString((getLang() === 'it' ? 'it-IT' : 'en-GB')) }, when(x.when))))));

@@ -11,6 +11,7 @@ import { commands, go, prefs, setPrefs } from './account.js';
 import { frame, head } from './shell.js';
 import { readPending, saveDialog, tagActions, toNotes, toTasks } from './actions.js';
 import { keepOffline } from './offline.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const TITLES = { unread: 'nav_unread', starred: 'nav_starred', archive: 'nav_archive' };
 
@@ -99,7 +100,7 @@ export async function listScreen(root, view, arg = '') {
   let items = [], offset = 0, more = false;
   const sort = () => prefs()['sort_' + view] || '';
   const title = view === 'tag' ? '#' + arg : view === 'search' ? t('search_for', { q: arg }) : t(TITLES[view]);
-  const main = frame(root, view === 'tag' ? 'tag:' + arg : view, h('div.wait.small', h('sav-spinner')));
+  const main = frame(root, view === 'tag' ? 'tag:' + arg : view, skeleton('rows'));
   const headBox = h('div'), list = h('div.alist'), foot = h('div.more');
   document.title = title + ' – SavReads';
   const ctx = {
@@ -167,7 +168,7 @@ export const hlName = (c) => (isHex(c) ? 'any' : c);
 export const hlStyle = (c) => (isHex(c) ? `--hl:${c};--hlb:color-mix(in srgb, ${c} 42%, transparent)` : null);
 
 export async function highlightsScreen(root) {
-  const main = frame(root, 'highlights', h('div.wait.small', h('sav-spinner')));
+  const main = frame(root, 'highlights', skeleton('cards', { n: 6 }));
   document.title = t('nav_highlights') + ' – SavReads';
   let offset = 0, more = false;
   const list = h('div.hlist'), foot = h('div.more');

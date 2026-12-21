@@ -1,5 +1,5 @@
 /** SavTrackers — the app: start and addresses. No other module imports this one. */
-import { btn, empty, errText, h, primary, put } from './ui.js';
+import { btn, empty, errText, h, primary, put, waiting } from './ui.js';
 import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, loadHome } from './store.js';
@@ -7,6 +7,8 @@ import { commands, applyTheme, go, land, reset, setUser, unverified, verify } fr
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+/** The skeleton of an address: an item, the settings, a tracker or the home; none for the pages of the account (sign in, verify, what's new). */
+const kindOf = ([a = '', , c = '', d = '']) => (['verify', 'reset', 'signin', 'signup', 'welcome', 'changelog'].includes(a) ? '' : a === 'settings' ? 'form' : a === 'si' || ((a === 't' || a === 's') && c === 'i' && d) ? 'split' : 'cards');
 
 /**
  * Addresses:  #/ (the trackers)  #/t/<tracker>[/<view>] (a tracker: grid, list, timeline, map, stats, progress)
@@ -19,6 +21,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  waiting(root, kindOf(location.hash.replace(/^#\/?/, '').split('/'))); // at once, while the account is asked for
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -77,7 +80,7 @@ async function route() {
     if (a === 'si' && b) { const { itemScreen } = await import('./item.js'); return await show(n, () => itemScreen(root, { si: b }, '', false)); }
     if (!S.user) { leave = land(root, a === 'welcome' || a === '' ? '' : 'signin'); return; }
     if (!S.user.verified) return unverified(root);
-    if (!S.ready) { put(root, h('div.wait', h('sav-spinner', { style: 'font-size:2rem' }))); await loadHome(); applyTheme(); if (n !== turn) return; }
+    if (!S.ready) { waiting(root, kindOf(parts)); await loadHome(); applyTheme(); if (n !== turn) return; }
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 't' && b) {
       if (c === 'i' && d) { const { itemScreen } = await import('./item.js'); return await show(n, () => itemScreen(root, { id: b }, d, e === 'edit')); }

@@ -9,6 +9,7 @@ import { K, btn, colorPop, confirm, dialog, drop, empty, fail, favBtn, h, icon, 
 import { getLang, locale, t, when } from './i18n.js';
 import { S, api, contact, group, loadChanges, putContact, setGroups, relinkPhotos } from './store.js';
 import { brand, commands, credit, go, homeDefs, prefs, setPrefs, userMenu } from './account.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 import { CHATS_RE, LABELS, avatar, bdayShown, chatsOf, chatsShown, birthdayText, daysText, fold, fullName, haystack, labelText, letterOf, nameNode, nextBirthday, relText, sortContacts, subline } from './people.js';
 
 const enc = encodeURIComponent;
@@ -386,7 +387,7 @@ function build(root, view, key) {
   async function drawDups() {
     head.classList.remove('sel');
     document.title = t('duplicates') + ' – SavContacts';
-    put(list, h('div.wait', h('sav-spinner', { style: 'font-size:1.6rem' })));
+    put(list, skeleton('rows', { n: 6, head: false }));
     if (!sets) { try { sets = (await api('con.duplicates')).sets; } catch (e) { fail(e); sets = []; } }
     const live = sets.map((s) => s.map(contact).filter(Boolean)).filter((s) => s.length > 1);
     // one solid button on the screen: «Merge all» when there are several sets, otherwise the Merge of the only one
@@ -612,7 +613,7 @@ function build(root, view, key) {
   async function start() {
     drawSide();
     drawBottom();
-    if (view.kind === 'trash' && !trash) { put(list, h('div.wait', h('sav-spinner'))); try { trash = (await api('con.trash')).contacts; } catch (e) { fail(e); trash = []; } }
+    if (view.kind === 'trash' && !trash) { put(list, skeleton('rows', { n: 6, head: false })); try { trash = (await api('con.trash')).contacts; } catch (e) { fail(e); trash = []; } }
     drawList();
     show(open);
   }

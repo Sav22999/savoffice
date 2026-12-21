@@ -6,9 +6,14 @@ import { registerIcons } from './icons.js';
 import { getLang, setLang, t } from './i18n.js';
 import { S, api, isGuest } from './store.js';
 import { commands, applyTheme, go, land, reset, setUser, unverified, verify } from './account.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const root = document.getElementById('app');
 let leave = null, turn = 0;
+/** While a screen loads, its shape (skeleton.js), unless the same shape is already there. */
+const shape = (kind) => { if (!root.querySelector(':scope > .skel-' + kind)) put(root, skeleton(kind)); };
+/** The shape of the screen an address leads to: a diagram, a page of settings or of the account, the home. */
+const shapeOf = (hash) => (/^#\/d\/./.test(hash) ? 'page' : /^#\/(settings|signin|signup|welcome|verify|reset|changelog|invite)\b/.test(hash) ? 'form' : 'cards');
 
 /** The settings and the list of diagrams of the account. */
 async function start() {
@@ -23,6 +28,7 @@ async function boot() {
   registerIcons();
   setLang(getLang());
   applyTheme();
+  shape(shapeOf(location.hash)); // the page is empty until the account is known: the shape of what is coming
   try {
     S.config = await api('auth.config');
     if (S.config.installed) {
@@ -85,7 +91,7 @@ async function route() {
     }
     // without an account: a diagram anyone with the link can look at (otherwise the sign-in, then back to it)
     if (!S.user && a === 'd' && b) {
-      try { const { editorScreen } = await import('./editor.js'); const x = await editorScreen(root, b); if (n === turn) leave = x; else x?.(); return; } catch (e) {
+      try { shape('page'); const { editorScreen } = await import('./editor.js'); const x = await editorScreen(root, b); if (n === turn) leave = x; else x?.(); return; } catch (e) {
         if (n !== turn) return;
         if (e.code !== 'diagram_signin' && e.code !== 'not_found') throw e;
         sessionStorage.setItem('savdiagrams-next', location.hash); toast(t('err_diagram_signin'), 'primary'); leave = land(root, 'signin'); return;
@@ -97,7 +103,7 @@ async function route() {
     if (S.pendingFile) return openPending();
     if (a === 'settings') { scrollTo(0, 0); const { settingsScreen } = await import('./options.js'); return settingsScreen(root, b); }
     if (a === 'from-board' && b) { const { convertBoard } = await import('./home.js'); return await convertBoard(b); }
-    if (a === 'd' && b) { const { editorScreen } = await import('./editor.js'); const x = await editorScreen(root, b, { review: c === 'review' }); if (n === turn) leave = x; else x?.(); return; }
+    if (a === 'd' && b) { shape('page'); const { editorScreen } = await import('./editor.js'); const x = await editorScreen(root, b, { review: c === 'review' }); if (n === turn) leave = x; else x?.(); return; }
     const { homeScreen } = await import('./home.js');
     const x = homeScreen(root, ['trash', 'templates', 'starred', 'recent', 'shared'].includes(a) ? a : '');
     if (n === turn) leave = x; else x?.();

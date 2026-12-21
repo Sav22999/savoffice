@@ -16,6 +16,7 @@ import { contact, directWith, nameOf, pref, setPrefs } from './data.js';
 import { keyHash } from './crypto.js';
 import { go } from './account.js';
 import { isOpen, unlock } from './vault.js';
+import { skeleton } from '../../assets/savoffice/skeleton.js';
 
 const linkOf = (token, k) => new URL(`#/i/${token}?k=${k}`, location.href.split('#')[0]).href;
 const when = (iso) => new Date(iso).toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -64,7 +65,7 @@ export async function invitesDialog() {
   dialog({ title: t('inv_title'), width: '34rem', cls: 'medlg',
     body: h('div.stack', h('p.muted', t('inv_t')), h('div.prow.wrap.invopts', days, uses), h('div', create), made, h('sav-divider'), h('b', t('inv_yours')), list),
     actions: [{ label: t('close'), primary: true }] });
-  put(list, h('sav-spinner'));
+  put(list, skeleton('rows', { head: false, n: 3 }));
   try { draw((await api('ch.invites')).invites); } catch (e) { put(list, h('p.muted.small', t('err_' + (e.code || 'server')))); }
 }
 
