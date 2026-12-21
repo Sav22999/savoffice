@@ -150,6 +150,8 @@ sav-empty-state .prow { margin-top: .6rem; }
 .pcard { border: 1px solid var(--sav-color-border); border-radius: 12px; } .pcard .orow { padding: .75rem .9rem; flex-wrap: nowrap; gap: .8rem; } .pcard .orow-c { max-width: 100%; width: auto; } /* phones too: the switch stays at the side of its words, not over them */
 /* a row with a choice (disappearing messages): the words on top, the choice under them at full width; never squeezed side by side */
 .pcard .orow:has(sav-select) { flex-direction: column; align-items: stretch; gap: .55rem; } .pcard .orow:has(sav-select) .orow-c { width: 100%; justify-content: stretch; } .pcard .orow:has(sav-select) sav-select { width: 100%; }
+/* a row whose control is a group of buttons (SavContacts in Details): the buttons go under its words, never over them */
+.pcard .orow:has(> .orow-c > .prow) { flex-direction: column; align-items: stretch; gap: .55rem; } .pcard .orow:has(> .orow-c > .prow) .orow-c { width: 100%; justify-content: flex-start; } .pcard .orow-c > .prow { flex-wrap: wrap; }
 .pacts { display: flex; flex-wrap: wrap; gap: .5rem; } .pnote { display: block; line-height: 1.45; } .pempty { padding: 2rem 0; }
 .lfind { padding: 0 .8rem .5rem; } .llist { display: block; margin: 0; padding: 0 .4rem .6rem; overflow: auto; flex: 1; min-height: 0; font-size: inherit; } .lnone { padding: 1rem; }
 .llist .crow { padding: .55rem .6rem; gap: .65rem; }

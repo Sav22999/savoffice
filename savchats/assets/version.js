@@ -1,7 +1,12 @@
 /** The version of SavChats (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.21.2';
+export const VERSION = '1.21.3';
 
 export const CHANGES = [
+  {
+    v: '1.21.3', date: '2026-12-21', items: [
+      ['Details of a chat: the buttons Save in SavContacts and Link a contact sit under their words, no longer over them', 'Dettagli di una chat: i pulsanti Salva in SavContacts e Collega un contatto stanno sotto le loro parole, non più sopra'],
+    ],
+  },
   {
     v: '1.21.2', date: '2026-12-21', items: [
       ['While SavChats loads you now see its shape in soft grey (the chats, the messages, the invitations) instead of a spinner', 'Mentre SavChats si carica ora vedi la sua forma in grigio chiaro (le chat, i messaggi, gli inviti) al posto della rotellina'],
