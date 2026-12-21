@@ -73,7 +73,7 @@ const WORDS = {
     d_status: 'Stato', d_account: 'Account', d_offline: 'Senza connessione', d_langs: 'Lingue', d_files: 'File', d_privacy: 'Privacy', d_privacy_l: 'Informativa dell’app',
     d_services: 'Servizi', d_services_l: 'Vedi lo stato', d_code: 'Codice', d_free: 'Gratis', d_all: 'Tutte le funzionalità', d_all_t: 'Tutto ciò che offre {app}, per gruppi.',
     d_site: 'Sul sito', d_site_t: 'La pagina di {app} su savoffice.eu, con le schermate su telefono, tablet e computer.', d_site_l: 'Apri la pagina', d_prev: 'Precedente', d_next: 'Successiva',
-    su_news: 'Novità', su_news_n: '{n} novità', su_news_1: '1 novità',
+    su_news: 'Novità', su_news_n: '{n} novità', su_news_1: '1 novità', news_vers: 'in {r} versioni',
     su_now: 'Aggiorna e riavvia', su_err: 'L’aggiornamento di SavOffice non è riuscito: {e}', su_err_nw: 'SavOffice.app non si può sostituire (appartiene a un altro utente del Mac): scarica il DMG dal sito.',
     su_current: 'aggiornata', su_checking: 'controllo…', su_new: 'nuova versione {v}',
     s_about: 'Informazioni', about_v: 'SavOffice per Mac {v}', about_t: 'Le app sono quelle di savoffice.eu: lo stesso account, gli stessi documenti, sempre sincronizzati.', site: 'SavOffice sul web', source: 'Codice sorgente',
@@ -142,7 +142,7 @@ const WORDS = {
     d_status: 'Status', d_account: 'Account', d_offline: 'Without a connection', d_langs: 'Languages', d_files: 'Files', d_privacy: 'Privacy', d_privacy_l: 'Privacy notice of the app',
     d_services: 'Services', d_services_l: 'See the status', d_code: 'Code', d_free: 'Free', d_all: 'Everything it does', d_all_t: 'All that {app} offers, by group.',
     d_site: 'On the site', d_site_t: 'The page of {app} on savoffice.eu, with its screenshots on a phone, a tablet and a computer.', d_site_l: 'Open the page', d_prev: 'Previous', d_next: 'Next',
-    su_news: 'What’s new', su_news_n: '{n} changes', su_news_1: '1 change',
+    su_news: 'What’s new', su_news_n: '{n} changes', su_news_1: '1 change', news_vers: 'in {r} versions',
     su_now: 'Update and restart', su_err: 'Updating SavOffice did not work: {e}', su_err_nw: 'SavOffice.app cannot be replaced (it belongs to another user of this Mac): download the DMG from the site.',
     su_current: 'up to date', su_checking: 'checking…', su_new: 'new version {v}',
     s_about: 'About', about_v: 'SavOffice for Mac {v}', about_t: 'The apps are the ones of savoffice.eu: the same account, the same documents, always in sync.', site: 'SavOffice on the web', source: 'Source code',
@@ -362,6 +362,25 @@ function newsBox(text) {
     h('ul.sunews-list', items.map((x) => h('li', x))));
 }
 
+/**
+ * What's new in an app: the releases of its assets/version.js between the version installed and the new one (store.js,
+ * changes.js), newest first, as "What's new" of SavOffice: closed until it is opened; with more releases, each under its
+ * number and date.
+ */
+function changesBox(releases) {
+  const k = L() === 'it' ? 1 : 0, loc = L() === 'it' ? 'it-IT' : 'en-GB';
+  const rel = (releases || []).map((r) => ({ v: r.v, date: r.date, items: (r.items || []).map((x) => x[k] || x[0]).filter(Boolean) })).filter((r) => r.items.length);
+  if (!rel.length) return null;
+  const n = rel.reduce((s, r) => s + r.items.length, 0);
+  const count = (n === 1 ? t('su_news_1') : t('su_news_n', { n })) + (rel.length > 1 ? ' ' + t('news_vers', { r: rel.length }) : '');
+  const day = (d) => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? '' : x.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: x.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }); };
+  const items = (list) => h('ul.sunews-list', list.map((x) => h('li', x)));
+  return h('sav-details.sunews', { appearance: 'plain' },
+    h('span.sunews-sum', { slot: 'summary' }, h('span.sunews-l', t('su_news')), h('span.sunews-t', count)),
+    rel.length === 1 ? items(rel[0].items)
+      : h('div.sunews-rels', rel.map((r) => h('div.sunews-rel', h('p.sunews-v', h('b', r.v), r.date && day(r.date) ? h('span', ' · ' + day(r.date)) : null), items(r.items)))));
+}
+
 /** The update of SavOffice in a note: its heading, what happens, what's new (closed), the button. */
 function selfBox(variant, iconName, heading, text, notes, button) {
   return h('sav-alert.offnote.selfnote', { variant, icon: iconName },
@@ -420,6 +439,8 @@ function controls(a, size = 'sm') {
     const waiting = a.staged && a.open && (S.settings.autoUpdate || a.applyOnClose);
     const v = a.staged || a.remote;
     state.push(h('div.upd' + (waiting ? '.wait' : ''), icon(waiting ? 'clock' : 'arrow-up'), waiting ? t('on_close') : v?.version ? t('new_v', { v: v.version + (v.cache ? ` (${String(v.cache).split('-').pop()})` : '') }) : t('new_any')));
+    // what the new version brings (as the notes of a new SavOffice)
+    if (a.news?.length) state.push(changesBox(a.news));
   }
   const main = [];
   if (!a.installed) {
@@ -609,7 +630,7 @@ function historyBox() {
       h('img.hicon', { src: `icons/${c.slug}.svg`, alt: '' }),
       h('div.hmid', h('div.hline',
         e.slug === 'savoffice' ? h('b', c.name) : h('button.hname', { type: 'button', onclick: () => openApp(e.slug) }, c.name),
-        h('span.hver', fromTo(e.from, e.to))), notes ? newsBox(notes) : null),
+        h('span.hver', fromTo(e.from, e.to))), e.changes?.length ? changesBox(e.changes) : notes ? newsBox(notes) : null),
       h('time.hwhen', { datetime: new Date(e.at).toISOString(), title: new Date(e.at).toLocaleString(L() === 'it' ? 'it-IT' : 'en-GB') }, when(e.at)));
   });
   return h('section.hist', h('div.hhead', h('h2', t('hist_h')), h('p', t('hist_p'))),

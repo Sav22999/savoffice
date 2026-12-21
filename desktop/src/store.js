@@ -15,7 +15,10 @@
  *   <HOME>/apps/<slug>/state.json        { current: 'v-<id>', staged: 'v-<id>' | null, applyOnClose }
  *   <HOME>/apps/<slug>/v-<id>/meta.json   { id, cache, version, at, files: { url: { f, t, n } } }
  *   <HOME>/apps/<slug>/v-<id>/files/<f>
- *   <HOME>/apps/history.json             the last updates made, newest first: [{ slug, from, to, at, notes? }]
+ *   <HOME>/apps/history.json             the last updates made, newest first: [{ slug, from, to, at, notes?, changes? }]
+ *
+ * What is new in a version is the CHANGES of its assets/version.js (changes.js): shown on an update waiting (news) and
+ * kept in the history with the update made (changes).
  */
 const fs = require('fs');
 const fsp = fs.promises;
@@ -25,6 +28,7 @@ const { EventEmitter } = require('events');
 const { session } = require('electron');
 
 const { ORIGIN, HOME } = require('./env');
+const { parseChanges, changesBetween } = require('./changes');
 const catalog = require('./catalog.json');
 const SLUGS = new Set(catalog.map((a) => a.slug));
 const MAX_FILE = 40 * 1048576; // a single file kept in a bundle, at most
@@ -129,6 +133,15 @@ class Bundle {
     return new Bundle(dir, JSON.parse(await fsp.readFile(path.join(dir, 'meta.json'), 'utf8')));
   }
   get id() { return this.meta.id; }
+  /** What changed, from its own assets/version.js (read once; [] without it). */
+  async changes() {
+    if (!this.changesRead) {
+      const key = this.loose(keyOf(`${ORIGIN}/${this.meta.slug || path.basename(path.dirname(this.dir))}/assets/version.js`));
+      const f = key ? await this.read(key) : null;
+      this.changesRead = parseChanges(f ? f.body.toString('utf8') : '');
+    }
+    return this.changesRead;
+  }
   get size() { return Object.values(this.meta.files).reduce((s, x) => s + (x.n || 0), 0); }
   has(key) { return !!this.meta.files[key]; }
   /** the same address without its query (as the service workers do offline: ignoreSearch) */
@@ -196,6 +209,7 @@ class Store extends EventEmitter {
         const s = JSON.parse(await fsp.readFile(path.join(root(), slug, 'state.json'), 'utf8'));
         if (s.current) st.bundle = await Bundle.open(path.join(root(), slug, s.current)).catch(() => null);
         if (s.staged) st.staged = await Bundle.open(path.join(root(), slug, s.staged)).catch(() => null);
+        await st.staged?.changes();
         st.applyOnClose = !!s.applyOnClose;
       } catch { /* not installed */ }
       await this.tidy(slug);
@@ -250,7 +264,7 @@ class Store extends EventEmitter {
     // the page of the app stamps its styles and the shared scripts with their date (?v=…): a change there is a new version too
     let page = '';
     try { const p = await netFetch(`${ORIGIN}/${slug}/`); if (p.ok) page = await p.text(); } catch { /* only sw.js then */ }
-    return { id: sha(src + '\n' + vsrc + '\n' + page).slice(0, 12), cache: CACHE, version, shell: SHELL.map((p) => keyOf(new URL(p, swUrl).href)) };
+    return { id: sha(src + '\n' + vsrc + '\n' + page).slice(0, 12), cache: CACHE, version, changes: parseChanges(vsrc), shell: SHELL.map((p) => keyOf(new URL(p, swUrl).href)) };
   }
 
   /** Downloads a version into its own folder; the folder is complete or it is not there. */
@@ -328,6 +342,7 @@ class Store extends EventEmitter {
       st.remote = remote;
       if (st.bundle?.id === remote.id) return;
       st.staged = await this.download(slug, remote);
+      await st.staged.changes();
       await this.writeState(slug);
       await this.tidy(slug);
     });
@@ -342,7 +357,10 @@ class Store extends EventEmitter {
     await this.writeState(slug);
     await this.tidy(slug);
     // a reinstall (same version, its id with a suffix) is not an update
-    if (was && !st.bundle.id.startsWith(was.id + '-')) this.record({ slug, from: { version: was.version, cache: was.cache }, to: { version: st.bundle.meta.version, cache: st.bundle.meta.cache } });
+    if (was && !st.bundle.id.startsWith(was.id + '-')) {
+      const changes = changesBetween(await st.bundle.changes(), was.version, st.bundle.meta.version);
+      this.record({ slug, from: { version: was.version, cache: was.cache }, to: { version: st.bundle.meta.version, cache: st.bundle.meta.cache }, ...(changes.length ? { changes } : {}) });
+    }
     this.changed();
     this.emit('updated', slug);
     return true;
@@ -410,12 +428,16 @@ class Store extends EventEmitter {
     return catalog.map((a) => {
       const st = this.apps.get(a.slug);
       const v = (b) => (b ? { version: b.meta.version, cache: b.meta.cache, at: b.meta.at } : null);
+      // what is new in the version waiting: the one downloaded, else the one online
+      const next = st.staged ? { version: st.staged.meta.version, changes: st.staged.changesRead } : st.remote;
+      const update = this.available(a.slug) || !!st.staged;
       return {
         slug: a.slug,
         installed: v(st.bundle),
         staged: v(st.staged),
         remote: st.remote ? { version: st.remote.version, cache: st.remote.cache } : null,
-        update: this.available(a.slug) || !!st.staged,
+        update,
+        news: update && st.bundle && next ? changesBetween(next.changes || [], st.bundle.meta.version, next.version) : [],
         applyOnClose: st.applyOnClose,
         open: this.isOpen(a.slug),
         busy: st.busy,
