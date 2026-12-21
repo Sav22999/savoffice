@@ -465,6 +465,7 @@ const T = {
   measure: ["Measure", "Battuta"],
   beat: ["beat", "battito"],
   voice: ["Voice", "Voce"],
+  voices: ["Voices 1 and 2", "Voci 1 e 2"], oct_up: ["Octave up", "Un’ottava sopra"], oct_down: ["Octave down", "Un’ottava sotto"],
   key: ["Key", "Tonalità"],
   dot: ["Dot", "Punto"],
   ddot: ["Double dot", "Doppio punto"],

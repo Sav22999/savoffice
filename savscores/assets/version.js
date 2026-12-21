@@ -1,7 +1,13 @@
 /** The version of SavScores (in the footer) and what changed in each one (the page #/changelog). Newest first. */
-export const VERSION = '1.6.0';
+export const VERSION = '1.6.1';
 
 export const CHANGES = [
+  {
+    v: '1.6.1', date: '2026-12-21', items: [
+      ['Customise the bars (⋮ → Customise the bars, or a right click on a bar): choose the buttons of the bar of the notes and of the bar at the top and their order, as in the other apps of SavOffice; the bar of the notes can also hold the 64th note, double flat and sharp, octave up and down, staccato, tenuto, accent, marcato, fermata, slur, crescendo and diminuendo. Kept with your account', 'Personalizza le barre (⋮ → Personalizza le barre, o clic destro su una barra): scegli i pulsanti della barra delle note e della barra in alto e il loro ordine, come nelle altre app di SavOffice; la barra delle note può avere anche la semibiscroma, doppio bemolle e doppio diesis, un’ottava sopra e sotto, staccato, tenuto, accento, marcato, corona, legatura di portamento, crescendo e diminuendo. Resta salvato nel tuo account'],
+      ['The music icons are drawn the same everywhere (in the window of the bars the stems were thick)', 'Le icone musicali sono disegnate uguali ovunque (nella finestra delle barre i gambi erano spessi)'],
+    ],
+  },
   {
     v: '1.6.0', date: '2026-12-21', items: [
       ['Five more whole works in the library, each explained: Beethoven’s Für Elise, Satie’s first Gymnopédie, Grieg’s In the Hall of the Mountain King, Mozart’s Eine kleine Nachtmusik (all four movements) and the first movement of Beethoven’s Fifth Symphony for piano, from public-domain editions and checked page by page', 'Cinque opere complete in più nella libreria, ciascuna spiegata: Per Elisa di Beethoven, la prima Gymnopédie di Satie, Nell’antro del re della montagna di Grieg, Eine kleine Nachtmusik di Mozart (tutti e quattro i movimenti) e il primo movimento della Quinta sinfonia di Beethoven per pianoforte, da edizioni di pubblico dominio e controllate pagina per pagina'],

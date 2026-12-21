@@ -7,9 +7,15 @@ import { G } from './glyphs.js';
 
 const n3 = (v) => Math.round(v * 1000) / 1000;
 /** parts: [[glyph, x, y, scale]] or {l: [x1, y1, x2, y2, w]} lines, in staff spaces; box: [x, y, w, h] that fills the icon. */
+/** A line as a filled shape (a stroke would take the stroke width of the icons around it: sav-icon draws every line 2 wide). */
+function bar([x1, y1, x2, y2], w) {
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / len * w / 2, ny = (x2 - x1) / len * w / 2, ex = (x2 - x1) / len * w / 2, ey = (y2 - y1) / len * w / 2;
+  const pt = (x, y) => `${n3(x)} ${n3(y)}`;
+  return `<path d="M${pt(x1 - ex + nx, y1 - ey + ny)}L${pt(x2 + ex + nx, y2 + ey + ny)}L${pt(x2 + ex - nx, y2 + ey - ny)}L${pt(x1 - ex - nx, y1 - ey - ny)}Z" fill="currentColor"/>`;
+}
 function icon(parts, box) {
   const [bx, by, bw, bh] = box, k = 20 / Math.max(bw, bh), ox = 2 + (20 - bw * k) / 2 - bx * k, oy = 2 + (20 - bh * k) / 2 - by * k;
-  const body = parts.map((p) => (p.l ? `<line x1="${n3(p.l[0])}" y1="${n3(p.l[1])}" x2="${n3(p.l[2])}" y2="${n3(p.l[3])}" stroke="currentColor" stroke-width="${n3(Math.max(p.l[4] || .14, 1.6 / k))}" stroke-linecap="round"/>`
+  const body = parts.map((p) => (p.l ? bar(p.l, Math.max(p.l[4] || .14, 1.6 / k))
     : p.d ? `<path d="${p.d}" fill="currentColor"/>`
       : `<path d="${G[p[0]][0]}" transform="translate(${n3(p[1])} ${n3(p[2])}) scale(${p[3] || 1})" fill="currentColor"/>`)).join('');
   return `<g transform="translate(${n3(ox)} ${n3(oy)}) scale(${n3(k)})" stroke="none">${body}</g>`;

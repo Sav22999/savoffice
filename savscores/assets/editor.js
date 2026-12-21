@@ -840,7 +840,7 @@ export async function editorScreen(root, id) {
   // the bar of the notes
   const durB = {};
   const DUR_KEYS = { 1: '7', 2: '6', 4: '5', 8: '4', 16: '3', 32: '2', 64: '1' };
-  for (const d of [1, 2, 4, 8, 16, 32]) durB[d] = iconBtn('m-n' + d, t('dur_' + d), () => setDuration(d, 0), { kbd: DUR_KEYS[d] });
+  for (const d of [1, 2, 4, 8, 16, 32, 64]) durB[d] = iconBtn('m-n' + d, t('dur_' + d), () => setDuration(d, 0), { kbd: DUR_KEYS[d] });
   const inputB = iconBtn('m-pencil', t('input_mode'), () => setInput(!input.on), { kbd: 'N' });
   const dotB = iconBtn('m-dot', t('dot'), () => toggleDot(1), { kbd: '.' }), ddotB = iconBtn('m-ddot', t('ddot'), () => toggleDot(2));
   const restB = iconBtn('m-rest', t('rest'), () => (input.on ? enter(null) : toRest()), { kbd: '0' }), tieB = iconBtn('m-tie', t('tie'), () => toggleTie(), { kbd: '+' });
@@ -857,8 +857,27 @@ export async function editorScreen(root, id) {
     for (const [b, v] of [[v1B, 0], [v2B, 1]]) { b.variant = input.v === v ? 'primary' : 'neutral'; b.appearance = input.v === v ? 'soft' : 'ghost'; }
     updateStatusLine();
   }
-  const sep = () => h('span.tsep');
-  const notebar = h('div.nbar', inputB, sep(), Object.values(durB).reverse(), dotB, ddotB, sep(), restB, tieB, sep(), flatB, natB, sharpB, sep(), h('span.vbs', v1B, v2B), sep(), tupB, flipB, h('span.spacer'), kbdB);
+  // every button of the bar of the notes has an id: which ones the bar shows and in what order is a choice of each person
+  // (⋮ → Customise the bars, the window shared by the apps of SavOffice, kept with the account in prefs().bars.tools)
+  const NB = { input: inputB, ...Object.fromEntries(Object.entries(durB).map(([d, b]) => ['d' + d, b])), dot: dotB, ddot: ddotB, rest: restB, tie: tieB,
+    dflat: iconBtn('m-dflat', t('dflat'), () => setAcc(-2)), flat: flatB, natural: natB, sharp: sharpB, dsharp: iconBtn('m-dsharp', t('dsharp'), () => setAcc(2)),
+    voices: h('span.vbs', v1B, v2B), tuplet: tupB, flip: flipB,
+    octUp: iconBtn('arrow-up', t('oct_up'), () => transposeSel('oct', true), { kbd: 'Mod+↑' }), octDown: iconBtn('arrow-down', t('oct_down'), () => transposeSel('oct', false), { kbd: 'Mod+↓' }),
+    ...Object.fromEntries(['stac', 'ten', 'acc', 'marc', 'ferm'].map((a) => [a, iconBtn('m-' + a, t('art_' + a), () => toggleArt(a))])),
+    slur: iconBtn('m-slur', t('slur'), () => addLine('slur')), cresc: iconBtn('m-cresc', t('cresc'), () => addLine('cresc')), dim: iconBtn('m-dim', t('dim'), () => addLine('dim')),
+    keyboard: kbdB };
+  const NB_ITEMS = [['input', 'm-pencil', t('input_mode')], ...[64, 32, 16, 8, 4, 2, 1].map((d) => ['d' + d, 'm-n' + d, t('dur_' + d)]), ['dot', 'm-dot', t('dot')], ['ddot', 'm-ddot', t('ddot')],
+    ['rest', 'm-rest', t('rest')], ['tie', 'm-tie', t('tie')], ['dflat', 'm-dflat', t('dflat')], ['flat', 'm-flat', t('flat')], ['natural', 'm-natural', t('natural')], ['sharp', 'm-sharp', t('sharp')], ['dsharp', 'm-dsharp', t('dsharp')],
+    ['voices', 'layers', t('voices')], ['tuplet', 'm-tuplet', t('triplet')], ['flip', 'flip-vertical-2', t('flip')], ['octUp', 'arrow-up', t('oct_up')], ['octDown', 'arrow-down', t('oct_down')],
+    ...['stac', 'ten', 'acc', 'marc', 'ferm'].map((a) => [a, 'm-' + a, t('art_' + a)]), ['slur', 'm-slur', t('slur')], ['cresc', 'm-cresc', t('cresc')], ['dim', 'm-dim', t('dim')], ['keyboard', 'piano', t('keyboard')]];
+  const NB_DEF = ['input', '|', 'd32', 'd16', 'd8', 'd4', 'd2', 'd1', 'dot', 'ddot', '|', 'rest', 'tie', '|', 'flat', 'natural', 'sharp', '|', 'voices', '|', 'tuplet', 'flip', '~', 'keyboard'];
+  const BARS = window.SavOffice?.bars;
+  const barPick = (id, def, items) => (BARS ? BARS.pick(P.bars?.[id], def, items) : def);
+  const barList = (id, def, items) => { const l = barPick(id, def, items); return BARS ? BARS.layout(l) : l; };
+  const barEl = (k, map) => (k === '|' ? h('span.tsep.so-sep') : k === '_' ? h('i.bgap') : k === '~' ? h('span.spacer') : map[k]);
+  const notebar = h('div.nbar');
+  const layoutNotes = () => notebar.replaceChildren(...barList('tools', NB_DEF, NB_ITEMS).map((k) => barEl(k, NB)).filter(Boolean));
+  layoutNotes();
 
   // the title bar
   const titleIn = h('sav-input.dtitle', { value: title, maxlength: 160, size: 'sm', 'aria-label': t('rename'), spellcheck: 'false' });
@@ -882,7 +901,7 @@ export async function editorScreen(root, id) {
     '-', ['square-check', t('select_all'), () => select({ k: 'range', m0: 0, m1: measures().length - 1, s0: 0, s1: keys().length - 1 }, true), { kbd: 'Mod+A' }],
     ['zoom-in', t('zoom_in'), () => setZoom(zoom * 1.15), { kbd: 'Mod+=' }], ['zoom-out', t('zoom_out'), () => setZoom(zoom / 1.15), { kbd: 'Mod+-' }], ['scan', t('zoom_width'), () => fitWidth()],
     document.documentElement.requestFullscreen ? ['maximize', t(document.fullscreenElement ? 'exit_full' : 'full_screen'), () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {})] : null,
-    ['keyboard', t('shortcuts'), () => shortcuts()],
+    !mobile() && BARS ? ['settings-2', BARS.menuLabel(), () => barsDialog()] : null, ['keyboard', t('shortcuts'), () => shortcuts()],
     ...((() => { const d = window.SavOffice?.driveItem?.(mobile()); return d ? ['-', ['cloud-upload', d.label, d.run]] : []; })()),
   ];
   const moreB = drop(h('sav-button', { icon: 'ellipsis-vertical', label: t('more_tools'), title: t('more_tools'), appearance: 'ghost', variant: 'neutral', size: 'sm', square: true }), moreList, { placement: 'bottom-end', label: t('more_tools') });
@@ -892,7 +911,22 @@ export async function editorScreen(root, id) {
   const homeA = h('a.ehome', { href: guest ? '#/welcome' : '#/', title: t('back_home'), 'aria-label': t('back_home') }, h('img', { src: 'icons/favicon.svg', width: 30, height: 30, alt: '' }));
   const insB = h('span.ins.mhide', iconBtn('mic-vocal', t('lyrics'), () => startText('lyr'), { kbd: 'Mod+L' }), iconBtn('hash', t('chord'), () => startText('ch'), { kbd: 'Mod+K' }), iconBtn('type', t('staff_text'), () => startText('tx'), { kbd: 'Mod+T' }),
     iconBtn('m-mark', t('rehearsal'), () => measureProps({ mark: nextMark() }), { kbd: 'Mod+M' }), iconBtn('plus', t('append_measures'), () => appendMeasures(1), { kbd: 'Mod+B' }));
-  const top = h('header.stop', homeA, h('div.etitle', { 'data-so-name': '' }, titleIn, status), h('span.hist', undoB, redoB), insB, h('span.spacer'), playG, h('span.tsep.mhide'), downloadB, moreB, h('span.mhide', userMenu()));
+  // between the title and ⋮ the buttons each person chose (⋮ → Customise the bars); Play is always there
+  const TB = { undo: undoB, redo: redoB, lyrics: insB.children[0], chord: insB.children[1], text: insB.children[2], mark: insB.children[3], append: insB.children[4], play: playG, download: downloadB };
+  const TB_ITEMS = [['undo', 'undo-2', t('undo')], ['redo', 'redo-2', t('redo')], ['lyrics', 'mic-vocal', t('lyrics')], ['chord', 'hash', t('chord')], ['text', 'type', t('staff_text')], ['mark', 'm-mark', t('rehearsal')], ['append', 'plus', t('append_measures')], ['play', 'play', t('play'), { lock: true }], ['download', 'download', t('download_as')]];
+  const TB_DEF = ['undo', 'redo', '|', 'lyrics', 'chord', 'text', 'mark', 'append', '~', 'play', '|', 'download'];
+  const NARROW = new Set(['lyrics', 'chord', 'text', 'mark', 'append', '|', '_']); // not on phones (as before: room for the title)
+  const top = h('header.stop'), titleBox = h('div.etitle', { 'data-so-name': '' }, titleIn, status), accountBox = h('span.mhide', userMenu());
+  const layoutTitle = () => { let l = barList('title', TB_DEF, TB_ITEMS); if (mobile()) l = BARS ? BARS.layout(l.filter((k) => !NARROW.has(k))) : l; if (!l.includes('~')) l = [...l, '~']; top.replaceChildren(homeA, titleBox, ...l.map((k) => barEl(k, TB)).filter(Boolean), moreB, accountBox); };
+  layoutTitle();
+  /** Customising the bars (⋮ → Customise the bars): the window shared by the apps of SavOffice, a tab for each bar. */
+  function barsDialog() {
+    if (!BARS) return;
+    BARS.dialog({ bars: [{ id: 'title', items: TB_ITEMS, def: TB_DEF, before: [[null, title]], after: [['ellipsis-vertical', t('more_tools')], ['user', t('account')]] }, { id: 'tools', items: NB_ITEMS, def: NB_DEF }],
+      value: { title: barPick('title', TB_DEF, TB_ITEMS), tools: barPick('tools', NB_DEF, NB_ITEMS) },
+      save: async (v) => { ed.setPref({ bars: { ...(P.bars || {}), ...v } }); layoutTitle(); layoutNotes(); syncBar(); } });
+  }
+  BARS?.attach?.({ title: top, tools: notebar }, barsDialog);
 
   // the panels, from the rail on the right (as in SavDocuments and SavPresentations): one open at a time, with its title
   // and its close button; on phones the rail is at the bottom and a panel opens as a sheet over the score

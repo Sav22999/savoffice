@@ -3,7 +3,7 @@ title: L’editor
 summary: Le barre in alto, la barra delle note, le pagine a sinistra, i pannelli a destra, la riga in basso con lo zoom e il menu Altro.
 category: interface
 order: 20
-keywords: editor, barra, barra delle note, pannelli, pagine, zoom, schermo intero, menu, altro, riga di stato, interfaccia
+keywords: editor, barra, barra delle note, personalizza le barre, pulsanti, pannelli, pagine, zoom, schermo intero, menu, altro, riga di stato, interfaccia
 ---
 
 Uno spartito aperto mostra le pagine come verranno stampate, con gli strumenti per scriverle attorno.
@@ -26,6 +26,10 @@ Da sinistra:
 ## La barra delle note
 
 **Inserimento note**, le sei durate dalla biscroma alla semibreve, punto e doppio punto, **Pausa**, **Legatura di valore**, bemolle, bequadro e diesis, le voci **1** e **2**, **Terzina**, **Capovolgi (gambo, legatura)**; in fondo a destra [[icon:piano|Tastiera del pianoforte]]. Ogni pulsante dice il suo tasto quando ci passi sopra. Vedi [Scrivere le note](help:savscores/write-notes).
+
+## Personalizzare le barre
+
+Sul computer scegli quali pulsanti stanno nella barra delle note e nella barra in alto, e in che ordine: [[menu:Altro > Personalizza le barre]], oppure clic destro su una delle due barre. Alla barra delle note puoi aggiungere anche la semibiscroma, il doppio bemolle e il doppio diesis, **Un’ottava sopra** e **Un’ottava sotto**, staccato, tenuto, accento, marcato, corona, legatura di portamento, crescendo e diminuendo; puoi togliere quelli che non usi e aggiungere separatori e spazi. **Ripristina** torna alle barre di partenza. La scelta resta nel tuo account ([Personalizzare le barre](help:savoffice/customise-toolbar)).
 
 ## A sinistra: le pagine
 
@@ -60,6 +64,7 @@ La riga di stato dice cosa è selezionato: battuta, movimento, strumento, voce, 
 - **Pubblica nel Catalogo** ([Pubblicare nel Catalogo](help:savscores/publish));
 - **Aggiungi battute alla fine**, **Inserisci una battuta prima**, **Elimina le battute**, **Aggiungi musica da un file** ([Battute](help:savscores/measures));
 - [[select-all]], [[zoom-in]], [[zoom-out]], [[fit]], [[fullscreen]];
+- **Personalizza le barre** (sopra);
 - [[shortcuts]] ([Le scorciatoie da tastiera](help:savscores/keyboard-shortcuts));
 - **Salva una copia in SavDrive** ([I file di SavDrive nelle app](help:savoffice/savdrive-files)).
 

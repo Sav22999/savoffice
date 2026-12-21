@@ -3,7 +3,7 @@ title: The editor
 summary: The bars at the top, the bar of the notes, the pages on the left, the panels on the right, the line at the bottom with the zoom, and the More menu.
 category: interface
 order: 20
-keywords: editor, toolbar, bar of the notes, panels, pages, zoom, full screen, menu, more, status line, interface
+keywords: editor, toolbar, bar of the notes, customise the bars, buttons, panels, pages, zoom, full screen, menu, more, status line, interface
 ---
 
 An open score shows its pages as they will be printed, with the tools to write them around.
@@ -26,6 +26,10 @@ From the left:
 ## The bar of the notes
 
 **Note input**, the six durations from the 32nd note to the whole note, dot and double dot, **Rest**, **Tie**, flat, natural and sharp, the voices **1** and **2**, **Triplet**, **Flip (stem, slur)**; at the far right [[icon:piano|Piano keyboard]]. Each button shows its key when you hover over it. See [Write the notes](help:savscores/write-notes).
+
+## Customise the bars
+
+On a computer you choose which buttons the bar of the notes and the bar at the top hold, and in what order: [[menu:More > Customise the bars]], or right-click one of the two bars. To the bar of the notes you can also add the 64th note, double flat and double sharp, **Octave up** and **Octave down**, staccato, tenuto, accent, marcato, fermata, slur, crescendo and diminuendo; you can take away the ones you don't use and add separators and spaces. **Reset** goes back to the bars you started with. The choice is kept with your account ([Customise the bars](help:savoffice/customise-toolbar)).
 
 ## On the left: the pages
 
@@ -60,6 +64,7 @@ The status line says what is selected: measure, beat, instrument, voice, name an
 - **Publish to the Catalogue** ([Publish to the Catalogue](help:savscores/publish));
 - **Add measures at the end**, **Insert a measure before**, **Delete the measures**, **Add music from a file** ([Measures](help:savscores/measures));
 - [[select-all]], [[zoom-in]], [[zoom-out]], [[fit]], [[fullscreen]];
+- **Customise the bars** (above);
 - [[shortcuts]] ([Keyboard shortcuts](help:savscores/keyboard-shortcuts));
 - **Save a copy in SavDrive** ([SavDrive files in the apps](help:savoffice/savdrive-files)).
 
